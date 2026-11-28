@@ -1432,3 +1432,25 @@ html.customer-design.overview-pilot-active-v457:not(.design-reservations-open) .
 /* v457: no assistant means no reserved assistant space. Only the original reminder is visible. */
 @media(min-height:541px){html.overview-pilot-active-v457:not(.bella-pilot-active-v450).customer-design #bookingTab:not(.hidden):has(#bellaOverviewScrollV454){height:calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)) - 68px - 6px)!important}}
 html.customer-design.overview-pilot-active-v457.design-reservations-open .bottom-nav #navBookAddV220:not(:disabled):not([aria-busy=true]){background:#ff7416!important;color:#fff!important;border:1px solid #ff7416!important;box-shadow:inset 0 1px 0 #ffffff35!important}
+
+/* v459: account-scoped reservation layout and stacked pass, no pricing or capacity changes. */
+html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459 .design-pass-meter-v452{margin:8px 0 3px;border-radius:6px}
+html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459>.design-validity{display:block;width:fit-content;max-width:100%;margin:0 0 3px auto;border:0!important;background:transparent!important;color:var(--pass-time-color,#247646)!important;padding:2px 0;font-size:12px}
+html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459 .design-ticket-usage{margin:5px 0 0}
+html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459 .design-paws{border-top:2px dashed #9c5b7d99!important;padding-top:8px!important;margin-top:5px}
+html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459.male .design-paws{border-top-color:#477aa699!important}
+html.overview-pilot-active-v457:not(.bella-pilot-active-v450).customer-design #bookingPickerV37 #bookingPickerDaysV37 .calendar-row-v438 .booking-day-v37.selected:not(.booked){background:#ff7416!important;border-color:#ff7416!important;color:#fff!important}
+html.overview-pilot-active-v457:not(.bella-pilot-active-v450).customer-design #bookingPickerV37 #bookingPickerDaysV37 .calendar-row-v438 .booking-day-v37.selected:not(.booked) :is(small,strong,span){color:#fff!important}
+html.overview-pilot-active-v457.customer-design #bookingPickerV37 #bookingPickerDaysV37 .booking-day-v37.selected .bella-capacity-v450{background:#a64e15}
+html.overview-pilot-active-v457.customer-design #bookingPickerV37 #bookingPickerDaysV37 .booking-day-v37.selected .bella-capacity-v450>i{background:#fff}
+#bookingPickerV37 #bookingPickerDaysV37 .calendar-controls-v459{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 6px 4px}
+#bookingPickerV37 .calendar-controls-v459 button{width:44px;height:44px;border-radius:10px;border:1px solid #e6dce4;background:#fff;color:#a8480b;font-size:24px;line-height:1;flex:none}
+#bookingPickerV37 .calendar-controls-v459 button:disabled{opacity:.35}
+html.customer-design #bookingPickerV37 .design-selected-day.selected-day-v459{grid-template-columns:minmax(0,1fr)!important;gap:7px!important}
+#bookingPickerV37 .taxi-dog-v459{min-width:0;display:grid;gap:5px}
+#bookingPickerV37 .taxi-grid-v459{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-items:stretch}
+#bookingPickerV37 .taxi-grid-v459 button{min-width:0;width:100%;min-height:44px;border:1px solid #e7dce4;border-radius:10px;background:#fff;color:#584b54;font-size:12px;font-weight:700;white-space:normal;overflow-wrap:anywhere;padding:6px}
+#bookingPickerV37 .taxi-grid-v459 button[aria-pressed=true]{background:#fff0e3;border-color:#ff7416;color:#a8480b}
+#bookingPickerV37 .taxi-directions-v459>div{border:1px solid #e7dce4;border-radius:10px;padding:4px;display:grid;gap:4px;min-width:0}
+#bookingPickerV37 .taxi-one-way-v459>strong{font-size:11px;text-align:center}
+#bookingPickerV37 .taxi-both-v459>button{height:100%}

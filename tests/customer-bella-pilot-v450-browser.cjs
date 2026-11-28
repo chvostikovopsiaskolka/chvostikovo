@@ -59,6 +59,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await previewNotice.locator(':scope > .lg-v3-material').waitFor({state:'attached'});
  assert.equal(await previewNotice.evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
  assert.match(await page.locator('#designTicket .design-validity').textContent(),/^Využite do .*23\.\s*12/);
+ assert(await meter.evaluate(el=>{const r=el.closest('#designTicket');return r.querySelector('.design-ticket-head').nextElementSibling===el&&el.nextElementSibling.classList.contains('design-validity')&&el.nextElementSibling.nextElementSibling.classList.contains('design-ticket-usage')&&getComputedStyle(r.querySelector('.design-paws')).borderTopStyle==='dashed'}),'stacked preview pass');
  // Simulate stale legacy content with unchanged data; recovery must rebuild the approved layout.
  await page.evaluate(()=>{const h=document.getElementById('customerNoticeOverviewV376');h.querySelector('.customer-notice-megaphone-v454').remove();window.dispatchEvent(new Event('pageshow'));});
  assert.equal(await previewNotice.locator('.customer-notice-megaphone-v454').textContent(),'📣');
@@ -74,6 +75,14 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await page.locator('#bookingDogProfile').evaluate(el=>el.getBoundingClientRect().top),profileTop,'profile fixed without assistant');
  await page.evaluate(()=>{document.getElementById('previewFixtureSpacer').remove();document.getElementById('bellaOverviewScrollV454').scrollTop=0;window.openBookingPickerV37();});
  assert.equal(await page.locator('#navBookAddV220').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 116, 22)','active booking dock filled');
+ const tile459=page.locator('.booking-day-v37[data-date="2026-11-30"]');if(!(await tile459.getAttribute('class')).includes('selected'))await tile459.click();
+ assert.equal(await tile459.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 116, 22)');
+ assert.equal(await tile459.locator('.bella-capacity-v450').count(),1);
+ const selected459=page.locator('.selected-day-v459').filter({has:page.locator('[data-taxi-toggle="2026-11-30"]')});
+ const taxi459=selected459.locator('[data-taxi-toggle]').first();await taxi459.click();
+ assert(await selected459.locator('.taxi-directions-v459').first().evaluate(el=>{const [a,b]=el.children;const x=a.getBoundingClientRect(),y=b.getBoundingClientRect();return Math.abs(x.width-y.width)<2&&Math.abs(x.top-y.top)<2}));
+ await selected459.locator('[data-taxi-mode="pickup_dropoff"]').first().click();assert.equal(await selected459.locator('[data-taxi-mode="pickup_dropoff"]').first().getAttribute('aria-pressed'),'true');
+ await selected459.locator('[data-taxi-none]').first().click();assert.equal(await selected459.locator('[data-taxi-none]').first().getAttribute('aria-pressed'),'true');
  await page.evaluate(()=>window.closeBookingPickerV305());
  assert.equal(await page.locator('#navBookAddV220').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)','inactive booking dock outlined');
  await page.evaluate(()=>{state.session.user.id='synthetic-bella-owner';renderAll();});

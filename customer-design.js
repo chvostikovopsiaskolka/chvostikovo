@@ -189,7 +189,9 @@
     const progress=match&&date?passValidityV452(source):null;
     root.classList.toggle('design-pass-validity-v452',!!progress);
     if(progress)root.dataset.validityLevel=progress.level;else delete root.dataset.validityLevel;
-    const presentationKey=JSON.stringify([originalTitle,counts,small,dog.sex,isEn,progress]);
+    const compactV459=overviewEnabledV457()&&!bellaEnabledV450();
+    root.classList.toggle('design-pass-stack-v459',compactV459);
+    const presentationKey=JSON.stringify([originalTitle,counts,small,dog.sex,isEn,progress,compactV459]);
     if(root.dataset.presentationKey===presentationKey)return;
     root.dataset.presentationKey=presentationKey;
     const material=root.querySelector(':scope > .lg-v3-material');
@@ -198,6 +200,7 @@
       const meter=document.createElement('div');meter.className='design-pass-meter-v452';meter.setAttribute('role','progressbar');meter.setAttribute('aria-label',isEn?'Pass validity elapsed':'Uplynutá platnosť permanentky');meter.setAttribute('aria-valuemin','0');meter.setAttribute('aria-valuemax','100');meter.setAttribute('aria-valuenow',String(Math.round(progress.elapsedPercent)));meter.setAttribute('aria-valuetext',isEn?`${progress.remaining} days remaining, including today`:`Zostávajúce dni vrátane dneška: ${progress.remaining}`);
       const fill=document.createElement('span');fill.style.width=progress.elapsedPercent+'%';meter.dataset.complete=String(progress.elapsedPercent===100);meter.append(fill);root.querySelector('.design-paws')?.before(meter);
     }
+    if(compactV459){const head=root.querySelector('.design-ticket-head'),meter=root.querySelector('.design-pass-meter-v452'),badge=root.querySelector('.design-validity');if(meter)head.after(meter);if(badge)(meter||head).after(badge);}
     if(material)root.prepend(material);
   }
   // A locale switch doesn't change the account data; repaint just its pass presentation.
@@ -277,7 +280,7 @@
       const assistant=!!BELLA_ASSISTANT_ACCOUNT_SHA256_V457&&hash===BELLA_ASSISTANT_ACCOUNT_SHA256_V457;
       if(hash!==BELLA_PILOT_ACCOUNT_SHA256_V450&&!assistant)return;
       bellaAllowedV450=id;bellaAssistantAllowedV457=assistant;ticket();renderBellaV450();window.customerRefreshNoticeOverviewV376?.();bellaMiddleV454();renderNotifications();
-      if(!byId('bookingPickerV37')?.classList.contains('hidden'))window.customerDesignPickerRender?.();
+      if(byId('bookingPickerV37')&&!byId('bookingPickerV37').classList.contains('hidden'))window.customerDesignRefreshCalendarV351?.();
     }).catch(()=>{if(epoch===bellaEpochV450&&id===bellaAccountV450())bellaCheckedV450='';});
   }
   // Recover the verified overview presentation on return from background independently of assistant mounting.
