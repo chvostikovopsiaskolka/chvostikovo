@@ -4,6 +4,10 @@ on:
     branches: [customer-portal-production]
   push:
     branches: [customer-portal-production]
+  workflow_dispatch:
+concurrency:
+  group: customer-ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
@@ -11,9 +15,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Verify QA impact selector
+        run: node --test tests/customer-ci-impact.test.cjs
+      - name: Select QA scope from exact candidate diff
+        id: impact
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          result="$(node tools/customer-ci-impact.cjs "$BASE_SHA" "$HEAD_SHA")"
+          printf '%s\n' "$result" >> "$GITHUB_OUTPUT"
+          echo "QA-SCOPE-01 base=$BASE_SHA head=$HEAD_SHA $result" >> "$GITHUB_STEP_SUMMARY"
       - name: Preflight customer release version contract
         run: node tests/customer-release-contract.cjs
       - name: Auth registration, confirmation and errors v418
@@ -39,6 +57,7 @@ jobs:
           node tests/security-handlers-v336.mjs
           node tests/admin-access-v336.cjs
       - name: Customer proof deletion and grouped errors v392
+        if: steps.impact.outputs.scope == 'full'
         run: |
           node tests/customer-proof-delete-v392.mjs
           node tests/customer-proof-delete-v392.cjs
@@ -47,8 +66,10 @@ jobs:
           node tests/customer-settings-heading-v427.cjs
           node tests/vaccination-first-review-l4-v420.cjs
       - name: Vaccination push grouping v343
+        if: steps.impact.outputs.scope == 'full'
         run: node tests/vaccine-push-batch-v343.cjs
       - name: Private OpenTelemetry ingestion and actual admin v345
+        if: steps.impact.outputs.scope == 'full'
         run: |
           npm ci --prefix tools/telemetry-runtime --ignore-scripts
           node tools/build-telemetry-v345.cjs
@@ -58,6 +79,7 @@ jobs:
           ADMIN_SOURCE=/tmp/admin-candidate-v345.html node tests/admin-runtime-v275.cjs
           ADMIN_SOURCE=/tmp/admin-candidate-v345.html node tests/admin-loader-auth-v323.cjs
       - name: Default capacity and admin boot v322
+        if: steps.impact.outputs.scope == 'full'
         run: |
           node tools/build-admin-capacity-v322.cjs
           node tests/admin-capacity-db-v322.mjs
@@ -65,6 +87,7 @@ jobs:
           ADMIN_SOURCE=/tmp/admin-candidate-v322.html node tests/admin-runtime-v275.cjs
           ADMIN_SOURCE=/tmp/admin-candidate-v322.html node tests/admin-proofs-v321.cjs
       - name: Admin loading and remembered-session regression v323
+        if: steps.impact.outputs.scope == 'full'
         run: |
           node tools/build-admin-loader-v323.cjs
           node tests/admin-loader-auth-v323.cjs
@@ -72,20 +95,25 @@ jobs:
           ADMIN_SOURCE=/tmp/admin-candidate-v323.html node tests/admin-capacity-ui-v322.cjs
           ADMIN_SOURCE=/tmp/admin-candidate-v323.html node tests/admin-proofs-v321.cjs
       - name: Assembled admin startup and analytics
+        if: steps.impact.outputs.scope == 'full'
         run: node tests/admin-runtime-v275.cjs
       - name: Account-scoped admin chat v325
+        if: steps.impact.outputs.scope == 'full'
         run: |
           node tools/build-admin-chat-v325.cjs
           node tests/admin-chat-v325.cjs
           ADMIN_SOURCE=/tmp/admin-candidate-v325.html node tests/admin-runtime-v275.cjs
           ADMIN_SOURCE=/tmp/admin-candidate-v325.html node tests/admin-proofs-v321.cjs
       - name: Customer locale signup, bilingual modal and terms safety v411
+        if: steps.impact.outputs.scope == 'full'
         run: |
           node tests/customer-locale-v409-browser.cjs
           node tests/customer-legal-v411.cjs
       - name: Customer loading motion lifecycle
+        if: steps.impact.outputs.scope == 'full'
         run: node tests/loading-motion-v317.cjs
       - name: Staff vaccination photo management v321
+        if: steps.impact.outputs.scope == 'full'
         run: |
           node tools/build-admin-proofs-v321.cjs
           node tests/admin-proofs-v321.cjs
@@ -93,13 +121,16 @@ jobs:
           ADMIN_SOURCE=/tmp/admin-candidate-v321.html node tests/admin-runtime-v275.cjs
           ADMIN_SOURCE=/tmp/admin-candidate-v321.html node tests/admin-existing-v275.cjs
       - name: Existing photo, CRM, booking and recovery invariants
+        if: steps.impact.outputs.scope == 'full'
         run: node tests/admin-existing-v275.cjs
       - name: Viewport transitions and push grammar
+        if: steps.impact.outputs.scope == 'full'
         run: |
           node tests/admin-nav-v275.cjs
           node tests/admin-push-v275.cjs
 
       - name: Vaccine and mobile stats regression against assembled v287
+        if: steps.impact.outputs.scope == 'full'
         run: |
           node tools/build-admin-mobile-v287.cjs
           node tests/customer-vaccine-v287.cjs
@@ -112,6 +143,7 @@ jobs:
           ADMIN_SOURCE=../admin-v287.html node tests/admin-batch-approval-v284.cjs
 
       - name: Customer reservation controls v326
+        if: steps.impact.outputs.scope == 'full'
         run: |
           node tests/customer-liquid-v3.cjs
           node tests/customer-liquid-v364.cjs
@@ -135,11 +167,13 @@ jobs:
 
 
       - name: Reservation replan and legacy taxi v327
+        if: steps.impact.outputs.scope == 'full'
         run: |
           node tests/customer-replan-auto-v327.mjs
           node tests/reservation-taxi-v327.mjs
 
       - name: Taxi directions, pricing and actual admin v329
+        if: steps.impact.outputs.scope == 'full'
         run: |
           node tools/build-admin-taxi-v329.cjs
           node tests/admin-taxi-v329.cjs
@@ -147,9 +181,11 @@ jobs:
           node tests/taxi-notification-v329.cjs
 
       - name: Booking requests until day-before 19:00 v331
+        if: steps.impact.outputs.scope == 'full'
         run: node tests/booking-deadline-v331.mjs
 
       - name: Owner booking review and actual admin update source v334
+        if: steps.impact.outputs.scope == 'full'
         run: |
           node tools/build-admin-owner-review-v334.cjs
           node tests/admin-owner-review-v334.cjs
@@ -157,11 +193,23 @@ jobs:
           ADMIN_SOURCE=/tmp/admin-candidate-v334.html node tests/admin-runtime-v275.cjs
 
       - name: Compact admin week and four taxi choices v335
+        if: steps.impact.outputs.scope == 'full'
         run: |
           node tools/build-admin-compact-week-v335.cjs
           ADMIN_SOURCE=/tmp/admin-candidate-v335.html node tests/admin-owner-review-v334.cjs
           ADMIN_SOURCE=/tmp/admin-candidate-v335.html node tests/admin-taxi-v329.cjs
           ADMIN_SOURCE=/tmp/admin-candidate-v335.html node tests/admin-runtime-v275.cjs
+
+      - name: Targeted customer presentation regression
+        if: steps.impact.outputs.scope != 'full'
+        run: |
+          node tests/customer-design.cjs
+          node tests/customer-mobile-v393.cjs
+          node tests/customer-locale-v409-browser.cjs
+          node tests/customer-legal-v411.cjs
+      - name: Guide module regression
+        if: steps.impact.outputs.scope == 'guide'
+        run: node tests/customer-guide-v358.cjs
 
   liquid-v3-browser:
     runs-on: ubuntu-latest
@@ -169,10 +217,25 @@ jobs:
       LIBGL_ALWAYS_SOFTWARE: "1"
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Verify QA impact selector
+        run: node --test tests/customer-ci-impact.test.cjs
+      - name: Select QA scope from exact candidate diff
+        id: impact
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          result="$(node tools/customer-ci-impact.cjs "$BASE_SHA" "$HEAD_SHA")"
+          printf '%s\n' "$result" >> "$GITHUB_OUTPUT"
+          echo "QA-SCOPE-01 base=$BASE_SHA head=$HEAD_SHA $result" >> "$GITHUB_STEP_SUMMARY"
       - name: Reproduce vendored optical bundle
+        if: steps.impact.outputs.scope == 'full'
         run: |
           npm ci --prefix tools/liquid-v3 --ignore-scripts
           node tools/build-liquid-v3.cjs
@@ -183,6 +246,7 @@ jobs:
           echo "CODEX_PRIMARY_RUNTIME_NODE_MODULES=$RUNNER_TEMP/chvo-v3-browser/node_modules" >> "$GITHUB_ENV"
           "$RUNNER_TEMP/chvo-v3-browser/node_modules/.bin/playwright" install --with-deps chromium webkit
       - name: Current customer browser regression and pixel proof
+        if: steps.impact.outputs.scope == 'full'
         run: |
           node tests/customer-session-rotation-browser.cjs
           V3_ENGINE=webkit node tests/customer-session-rotation-browser.cjs
@@ -230,6 +294,29 @@ jobs:
           V3_ENGINE=webkit node tests/customer-guide-browser-v358.cjs
           node tests/customer-bella-pilot-v450-browser.cjs
           V3_ENGINE=webkit node tests/customer-bella-pilot-v450-browser.cjs
+      - name: Scoped browser smoke and navigation in both engines
+        if: steps.impact.outputs.scope != 'full'
+        run: |
+          node tests/customer-mobile-v393-browser.cjs
+          V3_ENGINE=webkit node tests/customer-mobile-v393-browser.cjs
+          node tests/customer-en-nav-bulletins-v422-browser.cjs
+          V3_ENGINE=webkit node tests/customer-en-nav-bulletins-v422-browser.cjs
+          node tests/customer-bella-pilot-v450-browser.cjs
+          V3_ENGINE=webkit node tests/customer-bella-pilot-v450-browser.cjs
+      - name: Guide browser regression in both engines
+        if: steps.impact.outputs.scope == 'guide'
+        run: |
+          node tests/customer-guide-browser-v358.cjs
+          V3_ENGINE=webkit node tests/customer-guide-browser-v358.cjs
+          node tests/customer-welcome-v403-browser.cjs
+          V3_ENGINE=webkit node tests/customer-welcome-v403-browser.cjs
+      - name: Poll, menu and native dock browser regression
+        if: steps.impact.outputs.scope == 'poll'
+        run: |
+          node tests/customer-polls-pilot-v432-browser.cjs
+          V3_ENGINE=webkit node tests/customer-polls-pilot-v432-browser.cjs
+          V3_ENGINE=webkit node tests/customer-ios-menu-v426-browser.cjs
+          node tests/customer-android-dock-v389-browser.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
