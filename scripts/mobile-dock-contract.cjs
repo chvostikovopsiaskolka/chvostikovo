@@ -376,13 +376,14 @@ assert(hero.includes('hero-cta-primary min-h-[46px]') &&
        "Mobile Hero needs a smaller CTA and real-flow spacing without changing desktop");
 
 // Candidate-only impact selection must expand when a shared/unknown input changes.
-const { selectScope, ARIA_ROUTES } = require('./public-web-impact.cjs');
+const { selectScope, formChecksRequired, ARIA_ROUTES } = require('./public-web-impact.cjs');
 const ariaSource='src/components/site/AriaLeadAssistant.tsx';
 assert.strictEqual(selectScope([ariaSource,'scripts/check-web-runtime.cjs']),'aria');
 assert.strictEqual(selectScope([ariaSource,'src/styles.css']),'full');
 assert.strictEqual(selectScope([ariaSource,'src/components/site/Forms.tsx']),'full');
 assert.strictEqual(selectScope([ariaSource,'src/lib/submit-inquiry.ts']),'full');
-assert.strictEqual(selectScope(['scripts/check-web-runtime.cjs']),'aria-visual');
+assert.strictEqual(selectScope(['scripts/check-web-runtime.cjs']),'full');
+assert.strictEqual(formChecksRequired(['scripts/check-web-runtime.cjs']),true);
 assert.strictEqual(selectScope(['scripts/check-web-runtime.cjs','src/components/site/MobileDock.tsx']),'full');
 assert.strictEqual(selectScope(['src/routes/index.tsx']),'full');
 assert.strictEqual(selectScope([]),'full');

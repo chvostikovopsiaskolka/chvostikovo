@@ -3,7 +3,7 @@ name: Public web runtime
 on:
   pull_request:
     branches: [main]
-    paths: ['src/**', 'scripts/**', '.github/workflows/public-web-runtime.yml']
+    paths: ['src/**', 'scripts/**', 'public/**', 'supabase/**', 'package.json', 'bun.lock*', 'vite.config*', 'tsconfig*', 'AGENTS.md', '.github/workflows/**']
   workflow_dispatch:
   schedule:
     # Once daily at 07:17 UTC; this is a browser test, with no AI calls.
@@ -31,6 +31,8 @@ jobs:
         site: ["chvostikovo"]
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - name: Verify preview utilities and provide unzip fallback
         # Official image has Python and curl, but Bun setup expects a missing
         # unzip executable. Avoid apt mirrors and use Python's stdlib ZipFile.
@@ -72,13 +74,15 @@ jobs:
           node-version: '22'
       - name: Verify impact selection guards
         run: node --test scripts/public-web-impact.test.cjs
-      - name: Select affected candidate routes
+      - name: Select affected candidate routes from exact merge commit
         if: github.event_name == 'pull_request'
         env:
-          GITHUB_TOKEN: ${{ github.token }}
           IMPACT_BASE: ${{ github.event.pull_request.base.sha }}
-          IMPACT_HEAD: ${{ github.event.pull_request.head.sha }}
-        run: node scripts/public-web-impact.cjs "$IMPACT_BASE" "$IMPACT_HEAD" >> "$GITHUB_ENV"
+          IMPACT_HEAD: ${{ github.sha }}
+        run: |
+          result="$(node scripts/public-web-impact.cjs "$IMPACT_BASE" "$IMPACT_HEAD")"
+          printf '%s\n' "$result" >> "$GITHUB_ENV"
+          printf '%s\n' "QA-SCOPE-01 base=$IMPACT_BASE head=$IMPACT_HEAD" "$result" >> "$GITHUB_STEP_SUMMARY"
       - name: Install isolated browser test runtime
         run: |
           npm install --prefix /tmp/web-runtime --no-package-lock --no-audit --no-fund playwright@1.56.1

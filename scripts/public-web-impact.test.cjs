@@ -6,7 +6,8 @@ const before=css('.lead-brand-live [data-lead-hero-grid]{gap:12px;}');
 const after=css('@media(min-width:1024px){.lead-brand-live [data-lead-hero-grid]{gap:16px;}} [data-aria-chat-lead]{background:white;}');
 test('isolated LEAD CSS and its browser fixture select visual checks, not forms',()=>{
  assert.equal(selectScope(['src/styles.css','scripts/check-web-runtime.cjs'],{before,after}),'aria-visual');
- assert.equal(formChecksRequired(['src/styles.css','scripts/check-web-runtime.cjs']),false);
+ assert.equal(formChecksRequired(['src/styles.css','scripts/check-web-runtime.cjs'],{before,after}),false);
+ assert.equal(formChecksRequired(['src/styles.css','scripts/check-web-runtime.cjs']),true);
 });
 test('global CSS, escaped selectors, unknown rules or missing source fail closed',()=>{
  for(const changed of [after.replace('.shared {display:flex;}','.shared {display:none;}'),css('.lead-brand-live .x, body{display:none;}'),css('@import "global.css";'),css('@font-face{font-family:bad;}'),css('.lead-brand-live-other{color:red;}'),css('.lead-brand-live + body{display:none;}'),css('[data-aria-chat-lead] ~ .outside{display:none;}')]){
@@ -24,9 +25,9 @@ test('form, consent, attribution, backend, build and unknown changes retain full
  }
  assert.equal(selectScope([]),'full');assert.equal(formChecksRequired([]),true);
 });
-test('CI harness changes exercise the visual branch in both engines without unrelated form mocks',()=>{
+test('CI and selector changes require both full browser and form regression',()=>{
  const files=['scripts/public-web-impact.cjs','scripts/public-web-impact.test.cjs','scripts/check-web-runtime.cjs','.github/workflows/check-form-funnel.yml','.github/workflows/public-web-runtime.yml'];
- assert.equal(selectScope(files),'aria-visual');assert.equal(formChecksRequired(files),false);
+ assert.equal(selectScope(files),'full');assert.equal(formChecksRequired(files),true);
 });
 
 test('display greeting literal alone is visual; JS/import/form changes cannot use the exception',()=>{
@@ -96,7 +97,7 @@ test('content scope proves map/copy and the bounded paid section permutation',()
  for(const bad of [reordered.replace('{benefitsSection}','{unknownSection}'),reordered.replace('{friendshipSection}','{mosaic}'),reordered+'\nsubmitForm();',reordered.replace('{puppyChecker}','{conditionsSection}')])assert.equal(contentFileOnly(files[1],src,bad),false);
  assert.equal(contentFileOnly(files[2],en,en.replace('Healthy','Safe')+'submitForm()'),false);
  assert.equal(selectScope(files),'full');assert.equal(formChecksRequired(files),true);
- assert.equal(selectScope(['scripts/public-content-impact.cjs','scripts/check-web-runtime.cjs']),'content');
+ assert.equal(selectScope(['scripts/public-content-impact.cjs','scripts/check-web-runtime.cjs']),'full');
  assert.equal(orderProof(src).order.at(-1),'lead-faq');
 });
 
@@ -108,4 +109,16 @@ test('navigation scope preserves the entire later public CTA section byte-for-by
  const next=old.replace('gap: 2px','gap: 4px');
  assert.equal(selectScope(['src/styles.css'],{before:old,after:next}),'navigation');
  for(const bad of [next.replace('color: red','color: blue'),next.replace('margin: 0','margin: 1px'),next+'\nbody { color: red; }',next.replace('.mobile-dock[data-desktop-home-dock] .mobile-dock-compact-links','main .btn-coral')]) assert.equal(selectScope(['src/styles.css'],{before:old,after:bad}),'full');
+});
+
+
+test('shared CSS, unknown diff and policy changes never skip form checks',()=>{
+ const shared=after.replace('.shared {display:flex;}','.shared {display:none;}');
+ assert.equal(selectScope(['src/styles.css'],{before,after:shared}),'full');
+ assert.equal(formChecksRequired(['src/styles.css'],{before,after:shared}),true);
+ assert.equal(formChecksRequired(['src/styles.css']),true);
+ for(const file of ['scripts/public-web-impact.cjs','scripts/public-web-impact.test.cjs','scripts/public-content-impact.cjs','.github/workflows/public-web-runtime.yml','AGENTS.md']){
+  assert.equal(selectScope(['src/styles.css',file],{before,after}),'full');
+  assert.equal(formChecksRequired(['src/styles.css',file],{before,after}),true);
+ }
 });

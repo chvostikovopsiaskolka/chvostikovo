@@ -3,15 +3,17 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - "src/components/site/**"
-      - "src/styles.css"
-      - "src/lib/**"
-      - "supabase/functions/website-landing-event/**"
-      - "scripts/**"
-      - "public/sitemap.xml"
-      - "vite.config.pages.ts"
-      - "SEO_CHECKLIST.md"
-      - ".github/workflows/check-form-funnel.yml"
+      - 'src/**'
+      - 'scripts/**'
+      - 'supabase/**'
+      - 'public/**'
+      - 'package.json'
+      - 'bun.lock*'
+      - 'vite.config*'
+      - 'tsconfig*'
+      - 'AGENTS.md'
+      - 'SEO_CHECKLIST.md'
+      - '.github/workflows/**'
 concurrency:
   group: form-funnel-pr-${{ github.event.pull_request.number }}
   cancel-in-progress: true
@@ -23,13 +25,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - name: Verify impact selection guards
         run: node --test scripts/public-web-impact.test.cjs
-      - name: Select form dependencies
+      - name: Select form dependencies from exact candidate
         env:
-          GITHUB_TOKEN: ${{ github.token }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-        run: node scripts/public-web-impact.cjs "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}" >> "$GITHUB_ENV"
+          IMPACT_BASE: ${{ github.event.pull_request.base.sha }}
+          IMPACT_HEAD: ${{ github.sha }}
+        run: |
+          result="$(node scripts/public-web-impact.cjs "$IMPACT_BASE" "$IMPACT_HEAD")"
+          printf '%s\n' "$result" >> "$GITHUB_ENV"
+          printf '%s\n' "QA-SCOPE-01 base=$IMPACT_BASE head=$IMPACT_HEAD" "$result" >> "$GITHUB_STEP_SUMMARY"
       - name: Explain visual-only form gate
         if: env.FORM_CHECKS_REQUIRED == 'false'
         run: echo "Form, consent and attribution implementations unchanged; their regression is not required. Visual candidate checks run in Chromium and WebKit."
