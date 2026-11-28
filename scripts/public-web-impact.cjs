@@ -15,7 +15,6 @@ const tooling = new Set([
 ]);
 const plumbing = new Set([...tooling, 'scripts/critical-form-checks.ts', 'scripts/mobile-dock-contract.cjs', 'AGENTS.md']);
 const contentFixtures=new Set(['scripts/check-web-runtime.cjs','scripts/public-web-impact.test.cjs','scripts/mobile-dock-contract.cjs']);
-const contentHarness=new Set([...contentFixtures,'scripts/public-web-impact.cjs','scripts/public-content-impact.cjs','.github/workflows/public-web-runtime.yml']);
 const cssStart = '/* Paid campaign content only:';
 const cssEnd = '/* Keep decoration below the admission heading';
 function splitSelectors(header) {
@@ -95,57 +94,52 @@ function navigationOnly(files,css={}){
     (!files.includes('src/components/site/AriaReturnToTop.tsx')||files.includes('src/components/site/AriaLeadAssistant.tsx'));
 }
 
+// CI and impact policy changes must validate the full suite. The test
+// harness may accompany a proven isolated source change, never choose scope alone.
+const policyChanged=files=>files.some(file=>file.startsWith('.github/workflows/')||file==='AGENTS.md'||['scripts/public-web-impact.cjs','scripts/public-web-impact.test.cjs','scripts/public-content-impact.cjs','scripts/critical-form-checks.ts'].includes(file));
 function selectScope(files, css={}) {
+  if(!Array.isArray(files)||!files.length||policyChanged(files))return 'full';
   if(publicContentOnly(files,css,contentFixtures))return 'content';
-  // Exercise the new content fixture on harness-only PRs that modify it.
-  if(files.includes('scripts/public-content-impact.cjs')&&files.every(file=>contentHarness.has(file)))return 'content';
   if(navigationOnly(files,css))return 'navigation';
-  if(!files.length)return 'full';
   const scopedCss=files.includes('src/styles.css')&&scopedLeadCss(css.before,css.after);
-  if(files.every(file=>tooling.has(file)||(file==='src/styles.css'&&scopedCss)||(file==='src/components/site/AriaGuidedChat.tsx'&&introCopyOnly(css.copyBefore,css.copyAfter))) &&
-    (scopedCss||introCopyOnly(css.copyBefore,css.copyAfter)||files.every(file=>tooling.has(file))))return 'aria-visual';
+  const greeting=files.includes('src/components/site/AriaGuidedChat.tsx')&&introCopyOnly(css.copyBefore,css.copyAfter);
+  if(files.every(file=>tooling.has(file)||(file==='src/styles.css'&&scopedCss)||(file==='src/components/site/AriaGuidedChat.tsx'&&greeting)) && (scopedCss||greeting))return 'aria-visual';
   return files.some(file=>ariaSources.has(file))&&files.every(file=>ariaSources.has(file)||plumbing.has(file)||(file==='src/styles.css'&&scopedCss))?'aria':'full';
 }
-// These changes cannot alter form/consent/attribution implementations. Chat JS
-// retains its browser integration suite; form/lib/route/unknown changes fail closed.
+// The form gate uses the same proven source scope as browser CI. A shared
+// stylesheet, missing before/after evidence, or CI change is not visual-only.
 function formChecksRequired(files, css={}) {
-  if(publicContentOnly(files,css,contentFixtures)||(files.includes('scripts/public-content-impact.cjs')&&files.every(file=>contentHarness.has(file))))return false;
-  const presentation=new Set([...tooling,'src/styles.css','src/assets/aria-assistant-head-lead.webp']);
-  return !files.length||files.some(file=>!presentation.has(file)&&!(file==='src/components/site/AriaGuidedChat.tsx'&&introCopyOnly(css.copyBefore,css.copyAfter)));
+  const scope=selectScope(files,css);
+  if(scope==='content'||scope==='aria-visual')return false;
+  if(scope==='navigation'&&files.every(file=>file==='src/styles.css'||contentFixtures.has(file)))return false;
+  if(scope==='aria'&&files.every(file=>file==='src/assets/aria-assistant-head-lead.webp'))return false;
+  return true;
 }
 module.exports={selectScope,scopedLeadCss,introCopyOnly,formChecksRequired,ARIA_ROUTES,navigationCssOnly,homeDockOnly,ariaReturnOnly};
 if(require.main===module){
-(async()=>{
   const [base,head]=process.argv.slice(2);
-  if(![base,head].every(sha=>/^[a-f0-9]{40}$/.test(sha||'')))throw new Error('Expected exact base/head commit SHAs');
-  let files, css={content:{}};
-  if(process.env.GITHUB_TOKEN&&process.env.GITHUB_REPOSITORY){
-    const repo=process.env.GITHUB_REPOSITORY;
-    if(!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo))throw new Error('Invalid repository');
-    const headers={Authorization:'Bearer '+process.env.GITHUB_TOKEN,Accept:'application/vnd.github+json'};
-    const response=await fetch('https://api.github.com/repos/'+repo+'/compare/'+base+'...'+head,{headers});
-    if(!response.ok)throw new Error('Impact compare HTTP '+response.status);
-    const comparison=await response.json();
-    if(!Array.isArray(comparison.files))throw new Error('Impact compare omitted changed files');
-    files=comparison.files.length>=300?['unknown/truncated-comparison']:comparison.files.flatMap(file=>file.previous_filename?[file.filename,file.previous_filename]:[file.filename]);
-    const read=async (path,ref)=>{const r=await fetch('https://api.github.com/repos/'+repo+'/contents/'+path+'?ref='+ref,{headers:{...headers,Accept:'application/vnd.github.raw+json'}});if(!r.ok)throw new Error('Source impact HTTP '+r.status);return r.text();};
-    for(const [path,beforeKey,afterKey] of [['src/styles.css','before','after'],['src/components/site/AriaGuidedChat.tsx','copyBefore','copyAfter'],['src/components/site/MobileDock.tsx','dockBefore','dockAfter'],['src/components/site/AriaLeadAssistant.tsx','ariaBefore','ariaAfter']]){
-      if(files.includes(path))[css[beforeKey],css[afterKey]]=await Promise.all([read(path,base),read(path,head)]);
+  try{
+    if(![base,head].every(sha=>/^[a-f0-9]{40}$/.test(sha||''))||base===head)throw Error('Missing exact base/head SHA');
+    for(const sha of [base,head])execFileSync('git',['cat-file','-e',sha+'^{commit}'],{stdio:'ignore'});
+    const raw=execFileSync('git',['diff','--name-status','-z','--no-renames',base,head,'--'],{encoding:'utf8',maxBuffer:4*1024*1024});
+    const fields=raw.split('\0');if(fields.pop()!==''||fields.length%2)throw Error('Incomplete changed path list');
+    const files=[];for(let i=0;i<fields.length;i+=2){
+      if(fields[i]!=='M')throw Error('Added/deleted/renamed/type-changed path needs full scope');
+      files.push(fields[i+1]);
     }
-    for(const path of files.filter(path=>CONTENT_PATHS.has(path))){
-      const [before,after]=await Promise.all([read(path,base),read(path,head)]);
-      css.content[path]={before,after};
+    const css={content:{}};
+    const read=(file,ref)=>execFileSync('git',['show',ref+':'+file],{encoding:'utf8',maxBuffer:8*1024*1024});
+    for(const [file,beforeKey,afterKey] of [['src/styles.css','before','after'],['src/components/site/AriaGuidedChat.tsx','copyBefore','copyAfter'],['src/components/site/MobileDock.tsx','dockBefore','dockAfter'],['src/components/site/AriaLeadAssistant.tsx','ariaBefore','ariaAfter']]){
+      if(files.includes(file)){css[beforeKey]=read(file,base);css[afterKey]=read(file,head);}
     }
-  }else{
-    files=execFileSync('git',['diff','--name-only','--no-renames',base,head,'--'],{encoding:'utf8'}).trim().split(/\r?\n/).filter(Boolean);
-    for(const [path,beforeKey,afterKey] of [['src/styles.css','before','after'],['src/components/site/AriaGuidedChat.tsx','copyBefore','copyAfter'],['src/components/site/MobileDock.tsx','dockBefore','dockAfter'],['src/components/site/AriaLeadAssistant.tsx','ariaBefore','ariaAfter']]){
-      if(files.includes(path))for(const [key,ref] of [[beforeKey,base],[afterKey,head]])css[key]=execFileSync('git',['show',ref+':'+path],{encoding:'utf8'});
-    }
-    for(const path of files.filter(path=>CONTENT_PATHS.has(path)))css.content[path]={before:execFileSync('git',['show',base+':'+path],{encoding:'utf8'}),after:execFileSync('git',['show',head+':'+path],{encoding:'utf8'})};
+    for(const file of files.filter(file=>CONTENT_PATHS.has(file)))css.content[file]={before:read(file,base),after:read(file,head)};
+    const scope=selectScope(files,css);
+    console.error('QA-SCOPE-01 base='+base+' head='+head+' scope='+scope+' ('+files.length+' changed paths)');
+    console.log('WEB_RUNTIME_SCOPE='+scope);
+    console.log('FORM_CHECKS_REQUIRED='+formChecksRequired(files,css));
+  }catch(error){
+    console.error('QA-SCOPE-01 full fallback: '+error.message);
+    console.log('WEB_RUNTIME_SCOPE=full');
+    console.log('FORM_CHECKS_REQUIRED=true');
   }
-  const scope=selectScope(files,css);
-  console.error('Candidate runtime scope: '+scope+' ('+files.length+' changed paths)');
-  console.log('WEB_RUNTIME_SCOPE='+scope);
-  console.log('FORM_CHECKS_REQUIRED='+formChecksRequired(files,css));
-})().catch(error=>{console.error(error.message);process.exitCode=1;});
 }
