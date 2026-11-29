@@ -1,2 +1,2 @@
 #!/bin/sh
-exec node scripts/qa-test-sync.mjs --pre-push origin/main
+exec node scripts/qa-test-sync.mjs --pre-push origin/main "$1"

@@ -16,7 +16,7 @@ export function loadParser(){
  throw Error('pinned TypeScript parser unavailable; retain full suite');
 }
 const code=/\.(?:[cm]?js|jsx|ts|tsx|html|css|json|sql)$/i;
-const critical=/(?:^|[\/._-])(?:auth|session|security|rls|migration|payment|billing|storage|middleware|sw)(?:[\/._-]|$)|\.sql$/i;
+const critical=/(?:^|[\/._-])(?:auth|session|security|rls|migration|payment|billing|pricing|prices|storage|middleware|sw)(?:[\/._-]|$)|\.sql$/i;
 const testPath=/(?:^|\/)(?:tests?|__tests__)\/|\.(?:test|spec)\.[^.]+$/;
 function resolveReference(from,value,paths){
  if(typeof value!=='string'||/[\r\n\0]/.test(value)||/^(?:https?:|data:|node:)/.test(value))return [];

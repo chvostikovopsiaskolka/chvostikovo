@@ -31,3 +31,9 @@ test('numeric CSS literals follow actual selector consumers; global and structur
  assert.equal((await select(before['styles.css'].replace('.hero','body'))).mode,'full');
  assert.equal((await select(before['styles.css'].replace('padding:10px','display:none'))).mode,'full');
 });
+test('price calculation changes retain full regression even when import coverage is precise',async()=>{
+ const before={'src/pricing.mjs':'export function calculate(){return 40;}','src/hero.mjs':'export function hero(){return 1;}','tests/pricing.test.ts':'import {calculate} from "../src/pricing.mjs"; console.assert(calculate());','tests/hero.test.ts':'import {hero} from "../src/hero.mjs"; console.assert(hero());'};
+ const after={...before,'src/pricing.mjs':before['src/pricing.mjs'].replace('40','41')};
+ const result=preparePlan({base,head,changes:[{path:'src/pricing.mjs',status:'M'}],before:await adapter.snapshot(ctx(before)),after:await adapter.snapshot(ctx(after)),inventory:adapter.inventory(ctx(after))});
+ assert.equal(result.mode,'full');assert.match(result.reasons.join(' '),/critical/);
+});

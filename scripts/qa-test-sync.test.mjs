@@ -28,11 +28,34 @@ test('first and repeated feature pushes use the actual PR target, not the previo
  const calls=[],git=(file,args)=>{calls.push(args);return base+'\n';};
  for(const remoteHead of ['0'.repeat(40),'c'.repeat(40)]){
   assert.equal(pushReviewBase(head,'origin/customer-portal-production',{git,remoteRef:'refs/heads/codex/qa',remoteHead}),base);
-  assert.deepEqual(calls.pop(),['merge-base',head,'origin/customer-portal-production']);
+  assert.deepEqual(calls.pop(),['merge-base','--is-ancestor',base,head]);
+  assert.deepEqual(calls.pop(),['rev-parse','--verify','origin/customer-portal-production^{commit}']);
  }
  const advertised='d'.repeat(40);
  pushReviewBase(head,'origin/customer-portal-production',{git,remoteRef:'refs/heads/customer-portal-production',remoteHead:advertised});
- assert.deepEqual(calls.pop(),['merge-base',head,advertised]);
+ assert.deepEqual(calls.pop(),['merge-base','--is-ancestor',base,head]);
+ assert.deepEqual(calls.pop(),['rev-parse','--verify',advertised+'^{commit}']);
  assert.throws(()=>pushReviewBase(head,'--unsafe',{git}));
  assert.throws(()=>pushReviewBase(head,'origin/main',{git:()=>''}));
+});
+test('an advanced production tip must be integrated and the assertion review rebound',()=>{
+ const newer='d'.repeat(40);
+ assert.throws(()=>pushReviewBase(head,'origin/main',{git:(_f,args)=>{if(args[0]==='rev-parse')return newer;throw Error('not ancestor');}}),/integrate current PR target/);
+ assert.equal(pushReviewBase(head,'origin/main',{git:(_f,args)=>args[0]==='rev-parse'?newer:''}),newer);
+ assert.equal(assessTestSync({...input,base:newer,review}).complete,false);
+});
+test('missing production is bootstrap only for a neutral Starter root and verified empty remote',()=>{
+ const neutral=['.qa/baseline.json','.github/workflows/qa-ci.yml','.githooks/pre-push','scripts/qa-test-sync.mjs','scripts/qa-impact-core.mjs'].join('\n');
+ const make=({paths=neutral,heads='',root=base}={})=>(_file,args)=>{
+  if(args[0]==='rev-parse')throw Error('target absent');
+  if(args[0]==='config')return base;
+  if(args[0]==='rev-list')return root;
+  if(args[0]==='ls-tree')return paths;
+  if(args[0]==='ls-remote')return heads;
+  if(args[0]==='merge-base')return '';
+  throw Error('unexpected command');
+ };
+ assert.equal(pushReviewBase(head,'origin/main',{git:make(),remoteName:'origin'}),base);
+ for(const options of [{heads:head+' refs/heads/main'},{paths:neutral+'\nsrc/app.js'},{root:head}])assert.throws(()=>pushReviewBase(head,'origin/main',{git:make(options),remoteName:'origin'}),/verified empty remote/);
+ assert.throws(()=>pushReviewBase(head,'origin/main',{git:make()}),/fetch the configured target/);
 });
