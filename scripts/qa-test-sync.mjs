@@ -49,6 +49,16 @@ export async function checkFromGit(base,head,{git=execFileSync}={}){
   return assessTestSync({base,head,changes,read:p=>run(['show',head+':'+p]),review,expectedTests});
  }catch(e){return {complete:false,status:'blocked',reason:e.message};}
 }
+// Compare the whole candidate against its configured PR target on every push.
+// The remote feature tip is not the PR base, including after the first push.
+export function pushReviewBase(head,target='origin/main',{git=execFileSync,remoteRef,remoteHead}={}){
+ if(!sha(head)||!/^[-a-zA-Z0-9_./]+$/.test(target)||target.startsWith('-'))throw Error('invalid push target');
+ const targetBranch=target.replace(/^[^/]+\//,'');
+ const ref=remoteRef==='refs/heads/'+targetBranch&&sha(remoteHead)&&!/^0+$/.test(remoteHead)?remoteHead:target;
+ const base=git('git',['merge-base',head,ref],{encoding:'utf8'}).trim();
+ if(!sha(base))throw Error('unresolved PR target');
+ return base;
+}
 if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
  let [base,head]=process.argv.slice(2);
  if(base==='--pre-push'){
@@ -57,9 +67,7 @@ if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.u
   for(const line of lines){
    const fields=line.trim().split(/\s+/);head=fields[1];base=fields[3];
    if(/^0+$/.test(head))continue;
-   if(/^0+$/.test(base)){
-    try{base=execFileSync('git',['merge-base',head,process.argv[3]||'origin/main'],{encoding:'utf8'}).trim();}catch{base='';}
-   }
+   try{base=pushReviewBase(head,process.argv[3]||'origin/main',{remoteRef:fields[2],remoteHead:fields[3]});}catch{base='';}
    const result=await checkFromGit(base,head);console.error('qa.testSync '+JSON.stringify(result));failed ||= !result.complete;
   }
   process.exitCode=failed?1:0;

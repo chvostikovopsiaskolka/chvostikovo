@@ -69,9 +69,17 @@ jobs:
           node tests/customer-onboarding-v413.cjs
       - name: External product catalog dock v414
         run: node tests/customer-shop-v414.cjs
+      - name: Reuse pinned jsdom26.1.0-ts5.8.3-pglite0.5.10
+        uses: actions/cache@v4
+        id: customer-runtime-cache
+        with:
+          path: ${{ runner.temp }}/chvo-admin-deps/node_modules
+          key: customer-jsdom26.1.0-ts5.8.3-pglite0.5.10-${{ runner.os }}-${{ runner.arch }}-node22
       - name: Install pinned test runtime outside the app
-        run: |
-          npm install --prefix "$RUNNER_TEMP/chvo-admin-deps" --no-save --no-package-lock jsdom@26.1.0 typescript@5.8.3 @electric-sql/pglite@0.5.10
+        run: |-
+          if [ "${{ steps.customer-runtime-cache.outputs.cache-hit }}" != "true" ]; then
+            npm install --prefix "$RUNNER_TEMP/chvo-admin-deps" --no-save --no-package-lock jsdom@26.1.0 typescript@5.8.3 @electric-sql/pglite@0.5.10 --no-audit --no-fund
+          fi
           mkdir -p tests/shared-v244
           ln -s "$RUNNER_TEMP/chvo-admin-deps/node_modules" tests/shared-v244/node_modules
           echo "NODE_PATH=$RUNNER_TEMP/chvo-admin-deps/node_modules" >> "$GITHUB_ENV"
@@ -283,11 +291,25 @@ jobs:
           npm ci --prefix tools/liquid-v3 --ignore-scripts
           node tools/build-liquid-v3.cjs
           git diff --exit-code -- vendor/simple-liquid-glass/webgl.js
+      - name: Reuse pinned playwright1.62.1-pngjs7.0.0
+        uses: actions/cache@v4
+        id: customer-runtime-cache
+        with:
+          path: ${{ runner.temp }}/chvo-v3-browser/node_modules
+          key: customer-playwright1.62.1-pngjs7.0.0-${{ runner.os }}-${{ runner.arch }}-node22
       - name: Install browser test runtime
-        run: |
-          npm install --prefix "$RUNNER_TEMP/chvo-v3-browser" --no-save --no-package-lock playwright@1.62.1 pngjs@7.0.0
+        run: |-
+          if [ "${{ steps.customer-runtime-cache.outputs.cache-hit }}" != "true" ]; then
+            npm install --prefix "$RUNNER_TEMP/chvo-v3-browser" --no-save --no-package-lock playwright@1.62.1 pngjs@7.0.0 --no-audit --no-fund
+          fi
           echo "CODEX_PRIMARY_RUNTIME_NODE_MODULES=$RUNNER_TEMP/chvo-v3-browser/node_modules" >> "$GITHUB_ENV"
-          "$RUNNER_TEMP/chvo-v3-browser/node_modules/.bin/playwright" install --with-deps chromium webkit
+      - name: Reuse pinned Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.62.1-${{ runner.os }}-${{ runner.arch }}
+      - name: Install required browser system dependencies and missing binaries
+        run: '"$RUNNER_TEMP/chvo-v3-browser/node_modules/.bin/playwright" install --with-deps chromium webkit'
       - name: Current customer browser regression and pixel proof
         if: steps.impact.outputs.scope == 'full'
         run: |

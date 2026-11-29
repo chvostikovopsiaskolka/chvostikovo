@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {assessTestSync} from './qa-test-sync.mjs';
+import {assessTestSync,pushReviewBase} from './qa-test-sync.mjs';
 const hash=s=>createHash('sha256').update(s).digest('hex'),base='a'.repeat(40),head='b'.repeat(40);
 const files={'src/hero.js':'new approved hero','tests/hero.test.js':'current hero assertion'};
 const input={base,head,changes:[{path:'src/hero.js',status:'M'}],read:p=>files[p],expectedTests:['tests/hero.test.js']};
@@ -23,4 +23,16 @@ test('deleting a historical regression requires explicit proven-retirement evide
  const current={...review,fingerprint:assessTestSync(deleted).fingerprint};
  assert.match(assessTestSync({...deleted,review:current}).reason,/deleted regression/);
  assert.equal(assessTestSync({...deleted,review:{...current,removedTests:[{path:'tests/old.test.js',evidence:'identical assertions retained by current hero regression',approvedContract:'current Hero contract',securityPreserved:true}]}}).complete,true);
+});
+test('first and repeated feature pushes use the actual PR target, not the previous feature tip',()=>{
+ const calls=[],git=(file,args)=>{calls.push(args);return base+'\n';};
+ for(const remoteHead of ['0'.repeat(40),'c'.repeat(40)]){
+  assert.equal(pushReviewBase(head,'origin/customer-portal-production',{git,remoteRef:'refs/heads/codex/qa',remoteHead}),base);
+  assert.deepEqual(calls.pop(),['merge-base',head,'origin/customer-portal-production']);
+ }
+ const advertised='d'.repeat(40);
+ pushReviewBase(head,'origin/customer-portal-production',{git,remoteRef:'refs/heads/customer-portal-production',remoteHead:advertised});
+ assert.deepEqual(calls.pop(),['merge-base',head,advertised]);
+ assert.throws(()=>pushReviewBase(head,'--unsafe',{git}));
+ assert.throws(()=>pushReviewBase(head,'origin/main',{git:()=>''}));
 });
