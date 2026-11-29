@@ -1215,6 +1215,10 @@ async function assertLeadAcceptance(browser, engine) {
       const hero=page.locator('#top'),entry=hero.locator('[data-home-hero-interest-cta]');
       await hero.locator('#'+reviewId).waitFor({state:'visible'});
       if(await page.locator('#home-hero-interest').count()||await entry.getAttribute('aria-expanded')!=='false')throw Error('HOME mobile enquiry must not be pre-opened');
+      // Let the legacy cookie scroll lock and saved notice finish before
+      // issuing a native mobile pointer action (especially WebKit).
+      await page.locator('[data-cookie-consent][role="status"]').waitFor({state:'hidden',timeout:5000});
+      await page.waitForFunction(()=>document.body.style.position!=='fixed'&&document.documentElement.style.overflow!=='hidden');
       await activateFixtureControl(entry);
       await page.locator('#home-hero-interest [data-lead-step-form]').waitFor({state:'visible'});
       await page.setViewportSize({width:1440,height:900});
@@ -1293,7 +1297,9 @@ async function assertLeadAcceptance(browser, engine) {
         return {white:getComputedStyle(el).backgroundColor==='rgb(255, 255, 255)',padding:parseFloat(getComputedStyle(el).paddingTop),order:el.nextElementSibling?.id==='lead-pricing'&&document.getElementById('lead-first-visit')?.nextElementSibling?.id==='lead-photo-carousel',title:h.textContent.trim(),stars:p.textContent.includes('★★★★★')&&p.textContent.includes('5 z 5 na Google'),stack:b.top>=a.bottom,card:!!el.querySelector('[data-review-card]'),paws:!!el.querySelector('[aria-hidden="true"] svg')};
       });
       if(!reviewState.white||reviewState.padding<24||!reviewState.order||reviewState.title!=='Viac ako 100 spokojných psíkov'||!reviewState.stars||!reviewState.stack||!reviewState.card||!reviewState.paws)throw Error('LEAD reviews '+JSON.stringify(reviewState));
-      await centerFixtureControl(reviews.locator('[data-review-card]').first());
+      // The carousel cards intentionally move horizontally. Center the
+      // stationary section heading, not an endlessly moving card.
+      await centerFixtureControl(reviews.locator('[data-lead-review-heading]'));
       await page.waitForFunction(()=>getComputedStyle(document.querySelector('[data-aria-guide]')).visibility!=='hidden');
       console.log('PASS '+engine+' LEAD cookies/reviews/hero/submit/launcher '+(ua===safariUA?'Safari UA':'FB UA')+' restricted='+restricted);
     }finally{await context.close();}

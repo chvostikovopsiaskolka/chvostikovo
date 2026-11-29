@@ -100,7 +100,7 @@ function navigationOnly(files,css={}){
 // A different base, extra path, or changed blob fails closed to normal policy.
 const acceptanceBase = 'bdb7ba448e940cb25877736fec15750b00430e55';
 const acceptanceBlobs = {
-  "scripts/check-web-runtime.cjs": "5db402d168c0b61273761f9a890fc7565f044972",
+  "scripts/check-web-runtime.cjs": "e80f347a6febc8554af24079d79732934e6f1879",
   "scripts/mobile-dock-contract.cjs": "9d1d7569c8a6439242a322ff9485aa02745875fe",
   "scripts/restore-cori-image.mjs": "c587177317c0281fe7f9417ceed3fd77e0b4c831",
   "src/components/site/CookieBanner.tsx": "60df18d2bca01a4b9834c8ed940d137d660dceba",
