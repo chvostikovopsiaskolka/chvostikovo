@@ -1536,10 +1536,10 @@ html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-
   background:transparent!important;
  }
  html.customer-ios-v171.customer-design.customer-liquid-v364 .bottom-nav>.lg-v3-material::after{
-  display:block;
+  display:block!important;
  }
  html.customer-ios-v171.customer-design.customer-liquid-v364 .bottom-nav>.lg-v3-material>.lg-v3-output{
-  display:block;opacity:.35;
+  display:block!important;opacity:.35;
  }
  @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
   html.customer-ios-v171.customer-design.customer-liquid-v364 .bottom-nav.lg-v3-host{background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
