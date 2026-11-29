@@ -15,8 +15,7 @@ async function assertPawsTransmit(page,selector,background){
 (async()=>{
  const packed=process.env.PACKED_CHROMIUM?require(process.env.PACKED_CHROMIUM):null;
  const launch=()=>chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:packed?packed.args:['--no-sandbox']});
- let browser;try{for(const dogs of [1,2])for(const width of [320,360,390,430,844,1280]){
-  browser=await launch();
+ let browser;try{browser=await launch();for(const dogs of [1,2])for(const width of [320,360,390,430,844,1280]){
   const height=width===844?390:844,context=await browser.newContext({viewport:{width,height},isMobile:width<1280,hasTouch:true,serviceWorkers:'block',userAgent:'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/138.0.0.0 Mobile Safari/537.36'}),page=await context.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',async route=>{const url=new URL(route.request().url()),f=path.join(process.cwd(),url.pathname==='/'?'index.html':url.pathname);if(url.hostname==='inbox.fixture'&&fs.existsSync(f))await route.fulfill({body:fs.readFileSync(f),contentType:f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':f.endsWith('.png')?'image/png':'text/html'});else if(url.pathname.includes('/storage/'))await route.fulfill({body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j8WQAAAAASUVORK5CYII=','base64'),contentType:'image/png'});else await route.fulfill({body:'[]',contentType:'application/json'});});
@@ -24,6 +23,9 @@ async function assertPawsTransmit(page,selector,background){
   await page.goto('https://inbox.fixture/');await page.waitForTimeout(400);
   await page.evaluate(dogs=>{queueCustomerSync=()=>{};window.runCustomerOnboardingV75=()=>{};state.session={user:{id:'synthetic-browser'},access_token:'fixture',expires_at:Date.parse('2100-01-01T00:00:00Z')/1000};state.selectedDogId=1;state.data={profile:{status:'active',intro_guide_eligible:false,privacy_notice_acknowledged_at:'2026-01-01',push_prompt_answered_at:'2026-01-01'},dogs:Array.from({length:dogs},(_,i)=>({id:i+1,name:i?'Iris':'Bella',sex:i?'male':'female',default_entry_type:'single',photo_path:'fixture/dog',photo_url:i?null:'https://inbox.fixture/storage/fixture-dog.png',share_name_photo_at:'2026-01-01'})),messages:[],conversation_id:7,vaccinations:Array.from({length:dogs},(_,i)=>['rabies','infectious','kennel_cough'].map(vaccination_type=>({dog_id:i+1,vaccination_type,valid_until:'2099-12-31'}))).flat(),vaccination_proofs:Array.from({length:dogs},(_,i)=>({id:i+1,dog_id:i+1,storage_path:'fixture'})),dog_onboarding:Array.from({length:dogs},(_,i)=>({dog_id:i+1,details_prompt_answered_at:'2026-01-01'})),passes:[],requests:[],reservations:[],visits:[],pass_requests:[],monthly_totals:[],notifications:[],availability:{days:[]}};showApp();renderAll();loading(false);window.__customerOnboardingCompleteV75=true;return loadAnnouncements(true);},dogs);
   assert.equal(await page.locator('#designTicket').count(),0,'no single entry card in the DOM');
+  // The optical host adds the approved final dock dimensions asynchronously.
+  // Capture the baseline only after that real DOM state, not a fixed delay.
+  await page.waitForFunction(()=>document.querySelector('.bottom-nav.lg-v3-host > .lg-v3-material[data-renderer="fallback"]'));
   const nav=await page.locator('.bottom-nav').boundingBox();
   assert.equal(await page.locator('#navBooking').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 116, 22)');
   const visibleDock=await page.locator('.bottom-nav>:is(button,a)').evaluateAll(els=>els.filter(e=>getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().width>0).map(e=>({id:e.id,h:e.getBoundingClientRect().height,w:e.getBoundingClientRect().width})));assert.deepEqual(visibleDock.map(e=>e.id),['navBooking','customerMessagesV363','navBookAddV220','customerShopV414','navDog']);assert(visibleDock.every(e=>e.h>=52&&e.w>=44),'five original accessible targets');assert.equal(await page.locator('#customerMessagesV363 use').getAttribute('href'),'#ci-dock-message-v442');
@@ -198,6 +200,6 @@ async function assertPawsTransmit(page,selector,background){
   const cdp=await context.newCDPSession(page);await cdp.send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-transparency',value:'reduce'}]});assert(await page.evaluate(()=>matchMedia('(prefers-reduced-transparency:reduce)').matches));
   const fallback=await page.locator('#designNearest>.lg-v3-material').evaluate(el=>({bg:getComputedStyle(el).backgroundColor,blur:getComputedStyle(el).backdropFilter}));assert.equal(fallback.blur,'none');assert.equal(fallback.bg,'rgb(255, 249, 243)');
   await cdp.send('Emulation.setEmulatedMedia',{features:[]});
-  assert.deepEqual(await page.locator('.bottom-nav').boundingBox(),nav);assert.deepEqual(errors,[]);console.log('PASS Liquid browser 1/2 sex/long name/no single/active+queued/75%+header/calendar/fallback/nav',dogs,width);await context.close();await browser.close();
+  assert.deepEqual(await page.locator('.bottom-nav').boundingBox(),nav);assert.deepEqual(errors,[]);console.log('PASS Liquid browser 1/2 sex/long name/no single/active+queued/75%+header/calendar/fallback/nav',dogs,width);await context.close();
  }}finally{await browser?.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

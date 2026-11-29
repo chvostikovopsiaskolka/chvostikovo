@@ -1,0 +1,2 @@
+#!/bin/sh
+exec node scripts/qa-test-sync.mjs --pre-push origin/customer-portal-production
