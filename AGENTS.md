@@ -106,3 +106,10 @@ routine Drive read or claim a deployment.
 ## Product inquiries — owner decision 2 November 2026
 
 - Products use the existing direct inquiry forms on each product detail, not a cart or checkout. Do not restore a cart/link/drawer without explicit authorization. /kosik and /objednavka are noindex redirect aliases to /produkty. Retired frontend source is stored as noncompiled text under archive/future-product-cart, not in the production database. Preserve product inquiry transport, idempotency, validation, autofill and existing backend records.
+
+
+## Executable QA-SCOPE-01 baseline
+
+Before the first push run `node scripts/qa-test-sync.mjs BASE_SHA HEAD_SHA`. Review every affected current/historical assertion; record approved expectation updates in the candidate-bound `.qa/test-sync.json`, keeping functional/data/security coverage. CI runs the same guard for connector writes. `scripts/qa-project-adapter.mjs` discovers the actual runner inventory and static dependency graph through the shared versioned core; unknown/critical/CI changes keep the full original suite. Enable the versioned pre-push hook locally with `git config --local core.hooksPath .githooks`; never replace another existing hook silently. A new project uses the same Starter installer and validates its own adapter before narrowing. Final release evidence is checked with `node scripts/qa-release.mjs EVIDENCE_JSON`; a pending/blocked result is not LIVE.
+
+2026-11-29 rollout: local candidate only; private Actions, checked merge and hosting activation deferred until the authorized 2026-12-01 quota window. Budget remains 0 USD; no branch-protection or hosting setting is changed.

@@ -1,7 +1,7 @@
 name: Validate form tracking PR
 on:
   pull_request:
-    branches: [main]
+    branches: [ main ]
     paths:
       - 'src/**'
       - 'scripts/**'
@@ -26,7 +26,34 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Reuse pinned QA parser
+        uses: actions/cache@v4
+        id: qa-parser-cache
+        with:
+          path: ${{ runner.temp }}/qa-parser/node_modules
+          key: qa-parser-5.8.3-${{ runner.os }}-${{ runner.arch }}
+      - name: Install QA parser only on cache miss
+        if: steps.qa-parser-cache.outputs.cache-hit != 'true'
+        run: npm install --prefix "$RUNNER_TEMP/qa-parser" --no-save --no-package-lock --ignore-scripts --no-audit --no-fund typescript@5.8.3
+      - name: Verify canonical QA hashes and regression guards
+        env:
+          QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
+        run: |-
+          node scripts/qa-baseline-check.mjs
+          node --test scripts/qa-impact-core.test.mjs scripts/qa-impact-ci.test.mjs scripts/qa-source-graph.test.mjs scripts/qa-test-sync.test.mjs
+      - name: Preserve candidate assertions (qa.testSync)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.sha }}
+          QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
+        run: node scripts/qa-test-sync.mjs "$BASE_SHA" "$HEAD_SHA"
+      - name: Inspect candidate dependency selection without narrowing execution
+        run: QA_RUNTIME_NODE_MODULES="$RUNNER_TEMP/qa-parser/node_modules" node scripts/qa-impact-ci.mjs "${{ github.event.pull_request.base.sha || github.event.before }}" "${{ github.sha }}" unit --plan --shadow
       - name: Verify impact selection guards
         run: node --test scripts/public-web-impact.test.cjs
       - name: Select form dependencies from exact candidate

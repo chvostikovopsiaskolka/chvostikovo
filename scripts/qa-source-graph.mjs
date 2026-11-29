@@ -1,0 +1,126 @@
+// QA-SCOPE-01 source adapter. This is evidence about dependencies, not coverage.
+// TypeScript's parser is supplied by the project's pinned test runtime.
+import {createHash} from 'node:crypto';
+import {createRequire} from 'node:module';
+import path from 'node:path';
+import {cssUnits} from './qa-css-units.mjs';
+const posix=path.posix;
+export const digest=s=>createHash('sha256').update(s).digest('hex');
+const unique=x=>[...new Set(x)].sort();
+export function loadParser(){
+ const require=createRequire(import.meta.url);
+ for(const root of [process.env.QA_RUNTIME_NODE_MODULES,process.env.NODE_PATH,process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES].filter(Boolean)){
+  try{const ts=require(path.join(root,'typescript'));if(ts.version==='5.8.3')return ts;}catch{}
+ }
+ try{const ts=require('typescript');if(ts.version==='5.8.3')return ts;}catch{}
+ throw Error('pinned TypeScript parser unavailable; retain full suite');
+}
+const code=/\.(?:[cm]?js|jsx|ts|tsx|html|css|json|sql)$/i;
+const critical=/(?:^|[\/._-])(?:auth|session|security|rls|migration|payment|billing|storage|middleware|sw)(?:[\/._-]|$)|\.sql$/i;
+const testPath=/(?:^|\/)(?:tests?|__tests__)\/|\.(?:test|spec)\.[^.]+$/;
+function resolveReference(from,value,paths){
+ if(typeof value!=='string'||/[\r\n\0]/.test(value)||/^(?:https?:|data:|node:)/.test(value))return [];
+ const clean=value.split(/[?#]/)[0];
+ const candidates=clean.startsWith('@/')?['src/'+clean.slice(2)]:clean.startsWith('./')||clean.startsWith('../')?[posix.normalize(posix.join(posix.dirname(from),clean))]:[clean.replace(/^\//,''),posix.normalize(posix.join(posix.dirname(from),clean))];
+ return unique(candidates.flatMap(c=>[c,...['.js','.mjs','.cjs','.ts','.tsx','.jsx','/index.js','/index.ts','/index.tsx'].map(e=>c+e)]).filter(c=>paths.has(c)));
+}
+export function createSourceAdapter({groups,sourceFilter=p=>code.test(p),risk=(p,text)=>critical.test(p)||/\b(?:supabase|indexedDB|serviceWorker)\b|\.(?:rpc|signIn|signOut|setSession)\s*\(/.test(text)?'critical':'local',parser=loadParser,runner=['node','--test'],fallback,accepted=false}={}){
+ if(!groups||typeof groups!=='object')throw Error('explicit runner inventory required');
+ const inventory=(ctx,group='unit')=>{
+  const rule=groups[group];if(!rule)throw Error('unknown runner group '+group);
+  const list=typeof rule==='function'?rule(ctx):ctx.listPaths().filter(p=>rule.test(p));
+  if(!list.length)throw Error('empty runner inventory '+group);
+  return list.sort();
+ };
+ return {
+  approvedScopeVersion:1,scopeAccepted:accepted,reviewGroups:Object.keys(groups),inventory,
+  async snapshot(ctx,group='unit'){
+   const ts=parser(),paths=new Set(ctx.listPaths()),tests=inventory(ctx,group),testSet=new Set(tests);
+   const sources=[...paths].filter(p=>sourceFilter(p)&&!testPath.test(p)&&!/^scripts\/qa-/.test(p)&&!p.startsWith('.qa/')||testSet.has(p));
+   const known=new Set(sources),nodes=[],metadata=new Map();
+   // First index declarations and imports in both snapshots. Named imports
+   // can then point to the actual function, while file readers retain every
+   // declaration. Module initialization is a separate mandatory dependency.
+   for(const p of sources){
+    const text=ctx.read(p),refs=[],isTest=testSet.has(p),imports=[],functions=new Map(),shell=[];let opaque=false,ast;
+    if(/\.(?:[cm]?js|jsx|ts|tsx)$/.test(p)){
+     const kind=p.endsWith('.tsx')?ts.ScriptKind.TSX:p.endsWith('.jsx')?ts.ScriptKind.JSX:p.endsWith('.ts')?ts.ScriptKind.TS:ts.ScriptKind.JS;
+     ast=ts.createSourceFile(p,text,ts.ScriptTarget.Latest,true,kind);
+     if(ast.parseDiagnostics.length)throw Error('unparsed source '+p);
+     if(!isTest)for(const st of ast.statements){
+      let declarations=[];
+      if(ts.isFunctionDeclaration(st)&&st.body&&st.name)declarations=[{name:st.name.text,node:st}];
+      if(ts.isVariableStatement(st)&&st.declarationList.declarations.every(d=>ts.isIdentifier(d.name)&&d.initializer&&(ts.isArrowFunction(d.initializer)||ts.isFunctionExpression(d.initializer))))declarations=[...st.declarationList.declarations].map(d=>({name:d.name.text,node:d}));
+      if(declarations.length){for(const d of declarations){if(functions.has(d.name))throw Error('ambiguous function '+p+'#'+d.name);functions.set(d.name,d.node);}shell.push('function-declarations:'+declarations.map(d=>d.name).join(','));}
+      else shell.push(st.getFullText(ast));
+     }
+     function visit(n){
+      if(ts.isImportDeclaration(n)&&ts.isStringLiteralLike(n.moduleSpecifier)){
+       const targets=resolveReference(p,n.moduleSpecifier.text,paths).filter(v=>known.has(v));
+       if(/^(?:\.{1,2}\/|@\/)/.test(n.moduleSpecifier.text)&&!targets.length)opaque=true;
+       const bindings=n.importClause?.namedBindings;
+       const names=bindings&&ts.isNamedImports(bindings)?bindings.elements.map(e=>({local:e.name.text,exported:e.propertyName?.text||e.name.text})):[];
+       imports.push({targets,names,sideEffect:!n.importClause,whole:!n.importClause||!!n.importClause.name||!names.length});
+      }
+      if(ts.isStringLiteralLike(n)&&!ts.isImportDeclaration(n.parent))refs.push(n.text);
+      if(ts.isCallExpression(n)&&((n.expression.kind===ts.SyntaxKind.ImportKeyword)||n.expression.getText(ast)==='require')&&(!n.arguments.length||!ts.isStringLiteralLike(n.arguments[0])))opaque=true;
+      if(ts.isCallExpression(n)&&['eval','Function'].includes(n.expression.getText(ast)))opaque=true;
+      ts.forEachChild(n,visit);
+     }
+     visit(ast);
+    }else if(/\.(?:html|css)$/.test(p)){
+     for(const m of text.matchAll(/(?:src|href)\s*=\s*["']([^"']+)["']|(?:url\(\s*["']?|@import\s+["'])([^\s"')]+)|["']([^"'\r\n]+\.(?:js|mjs|css|html))["']/g))refs.push(m[1]||m[2]||m[3]);
+    }
+    const deps=unique(refs.flatMap(v=>resolveReference(p,v,paths)).filter(v=>known.has(v)&&v!==p));
+    // A browser/VM fixture without static production references cannot be
+    // used to exclude other tests. Retain it as an opaque integration test.
+    if(isTest&&(!deps.length&&!imports.some(i=>i.targets.length)||/\b(?:playwright|puppeteer|newContext|vm\.run|runInContext)\b/.test(text)))opaque=true;
+    const css=p.endsWith('.css')?cssUnits(text):null;
+    metadata.set(p,{p,text,deps,isTest,opaque,ast,imports,functions,shell,css});
+   }
+   const styleUnits=[...metadata.values()].filter(m=>m.css).flatMap(m=>m.css.units.map(u=>({...u,id:m.p+'#'+u.id})));
+   const styleDeps=text=>styleUnits.filter(u=>u.names.some(n=>text.includes(n))).map(u=>u.id);
+   for(const m of metadata.values()){
+    const {p,text,isTest,opaque,ast,imports,functions,shell}=m;
+    const split=!isTest&&functions.size>0;
+    const idFor=(target,name)=>metadata.get(target)?.functions.has(name)?target+'#'+name:target;
+    const imported=new Map();
+    for(const i of imports)for(const n of i.names)imported.set(n.local,unique([...(imported.get(n.local)||[]),...i.targets.map(t=>idFor(t,n.exported))]));
+    const shellId=t=>metadata.get(t)?.css||metadata.get(t)?.functions.size&&!metadata.get(t)?.isTest?t+'#shell':t;
+    const importDeps=unique(imports.flatMap(i=>i.targets.flatMap(t=>[
+     shellId(t),
+     ...(metadata.get(t)?.css&&i.sideEffect?[]:i.whole?[t]:i.names.map(n=>idFor(t,n.exported)))
+    ])));
+    const references=node=>{const out=new Set();const walk=n=>{if(ts.isIdentifier(n)){if(functions.has(n.text))out.add(p+'#'+n.text);for(const id of imported.get(n.text)||[])out.add(id);}ts.forEachChild(n,walk);};walk(node);return [...out];};
+    const deps=unique([...m.deps,...importDeps,...styleDeps(text)]);
+    if(m.css){
+     nodes.push({id:p,path:p,kind:'source',risk:'local',opaque:false,digest:digest('stylesheet '+p),deps:[p+'#shell',...m.css.units.map(u=>p+'#'+u.id)]});
+     nodes.push({id:p+'#shell',path:p,kind:'source',risk:'unknown',opaque:false,digest:digest(m.css.shell),deps:m.deps});
+     for(const u of m.css.units)nodes.push({id:p+'#'+u.id,path:p,kind:'source',risk:u.risk,opaque:false,digest:u.digest,deps:[]});
+     continue;
+    }
+    if(!split){nodes.push({id:p,path:p,kind:isTest?'test':'source',risk:isTest?'local':risk(p,text),opaque,digest:digest(text),deps});continue;}
+    const shellRefs=[];
+    for(const st of ast.statements){
+     if(ts.isImportDeclaration(st)||[...functions.values()].some(n=>n===st||n.parent===st.declarationList))continue;
+     shellRefs.push(...references(st));
+    }
+    const shells=imports.flatMap(i=>i.targets.map(shellId));
+    nodes.push({id:p,path:p,kind:'source',risk:'local',opaque:false,digest:digest('module '+p),deps:[p+'#shell',...[...functions.keys()].map(n=>p+'#'+n)]});
+    nodes.push({id:p+'#shell',path:p,kind:'source',risk:risk(p,shell.join('\n')),opaque,digest:digest(shell.join('\n')),deps:unique([...m.deps,...shells,...shellRefs,...styleDeps(shell.join('\n'))])});
+    for(const [name,node] of functions){
+     const body=node.getFullText(ast);
+     nodes.push({id:p+'#'+name,path:p,kind:'source',risk:risk(p,body),opaque:false,digest:digest(body),deps:unique([p+'#shell',...references(node),...styleDeps(body)]).filter(id=>id!==p+'#'+name)});
+    }
+   }
+   // A file reader consumes every executable slice. The synthetic aggregate
+   // itself is not executable and must not become a coverage gap on addition.
+   const splitPaths=new Set([...metadata.values()].filter(m=>!m.isTest&&(m.functions.size||m.css)).map(m=>m.p));
+   const slices=new Map([...splitPaths].map(p=>[p,nodes.filter(n=>n.path===p&&n.id!==p).map(n=>n.id)]));
+   const executable=nodes.filter(n=>!splitPaths.has(n.id)).map(n=>({...n,deps:unique(n.deps.flatMap(id=>slices.get(id)||[id]))}));
+   return {complete:true,nodes:executable,tests};
+  },
+  selectedCommand:(tests,group='unit')=>[...(Array.isArray(runner)?runner:runner[group]),...tests],
+  fullCommand:async group=>{if(fallback?.[group])return fallback[group];if(group==='unit')return ['npm','test'];throw Error('full runner not mapped for group '+group);}
+ };
+}
