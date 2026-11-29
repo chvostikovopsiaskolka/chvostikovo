@@ -1,10 +1,10 @@
 {
   "version": 1,
   "base": "8bd2409c479f9897dc482170655e3a81fc868339",
-  "fingerprint": "a8627d91eee17aa3563afb8d4d45851d10e0b6f30761ce2253d3a49380b42747",
+  "fingerprint": "290ec50bc1278d8f9ecc606e4063e0226d0722981d7be0eb016cb9543c1909ba",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Exact base/candidate QA-only diff reviewed. Product endpoints, data, permissions and visual assertions are unchanged; v364 waits for final optical-host DOM state and reuses isolated contexts. Existing current/historical assertions are retained; new QA guard assertions enforce fail-closed selection.",
+  "scopeEvidence": "Actual product remains v465 byte-identical. Corrupt fixture PNGs re-encoded with identical 1x1 white RGBA; strict CRC/inflate checks added. Inbox dock baseline waits for real optical host. Existing assertions retained; 35 of 36 affected browser variants validated after targeted correction, remaining Windows WebKit overscroll property unsupported and required Linux CI retained.",
   "tests": [
     {
       "path": "tests/admin-access-v336.cjs",
@@ -146,9 +146,11 @@
     },
     {
       "path": "tests/customer-image-network-v404.cjs",
-      "digest": "a704222eba3eb5bba7e4704e965f6e3bb46e3be7ecc98915d375a6832e34defd",
-      "status": "current",
-      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+      "digest": "dc442dc0f3ec831a43cc901bd454f27125a0af614f8a85730ae238e67cd3f0d6",
+      "status": "updated",
+      "evidence": "Strict actual PNG chunk CRC, complete stream, inflate and corrupted-payload rejection added; current network regression PASS.",
+      "approvedContract": "Owner QA-SCOPE-01 historical audit and existing v465 product contract; no product assertions weakened",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-inbox-v363.cjs",
@@ -408,9 +410,11 @@
     },
     {
       "path": "tests/customer-en-nav-bulletins-v422-browser.cjs",
-      "digest": "30b5d2b51dcf96d853999daf01cbbaa6ed23b785e7b48e18c561d3dfc2de6cb1",
-      "status": "current",
-      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+      "digest": "b7529c6361fd63a840b87714a8e7a1aba3a7d1bd4c0024fc8762a06ec2078dd0",
+      "status": "updated",
+      "evidence": "Same fixture pixel dimensions and RGBA preserved; real shared-fixture WebKit decode verified; affected browser variants executed with original workflow engine flags.",
+      "approvedContract": "Owner QA-SCOPE-01 historical audit and existing v465 product contract; no product assertions weakened",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-en-ui-v420-browser.cjs",
@@ -432,9 +436,11 @@
     },
     {
       "path": "tests/customer-inbox-browser-v363.cjs",
-      "digest": "cb68098cef7ca58892a2870da19503a0aaf320f06fc8a72d51d0ebed75bf899b",
-      "status": "current",
-      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+      "digest": "3168cad250f49b2e67024e18cf40543d9e58b814444ad7fb34553845fd1835ca",
+      "status": "updated",
+      "evidence": "Actual optical-host DOM readiness before unchanged geometry assertions; 12/12 scenarios PASS, isolated contexts with one browser.",
+      "approvedContract": "Owner QA-SCOPE-01 historical audit and existing v465 product contract; no product assertions weakened",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-ios-menu-v426-browser.cjs",
@@ -444,10 +450,10 @@
     },
     {
       "path": "tests/customer-liquid-browser-v364.cjs",
-      "digest": "f1abd3db7f5c1e799e2db94149786ab0de74653927d955761f5fc06568690f39",
+      "digest": "1fb893a421678082a0cca3c8584007fe81ea519ff0274e2afa226874fd218118",
       "status": "updated",
-      "evidence": "Reviewed changed QA/fixture assertions against QA-SCOPE-01 and APP-01; no functional or security assertion removed.",
-      "approvedContract": "QA-SCOPE-01 global audit request 29.11.2026; APP-01 deterministic fixture prerequisite; existing approved product assertions preserved",
+      "evidence": "Same fixture pixel dimensions and RGBA preserved; real shared-fixture WebKit decode verified; affected browser variants executed with original workflow engine flags.",
+      "approvedContract": "Owner QA-SCOPE-01 historical audit and existing v465 product contract; no product assertions weakened",
       "securityPreserved": true
     },
     {
@@ -470,9 +476,11 @@
     },
     {
       "path": "tests/customer-polish-v396-browser.cjs",
-      "digest": "0ac04a8271736fa544e250c67a1f220e98173018a9180157585c3ba04adabba3",
-      "status": "current",
-      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+      "digest": "7fb3ffe8975903342ed0b7f6eafcb1514a43e9103628e10d7f13e00624423d42",
+      "status": "updated",
+      "evidence": "Same fixture pixel dimensions and RGBA preserved; real shared-fixture WebKit decode verified; affected browser variants executed with original workflow engine flags.",
+      "approvedContract": "Owner QA-SCOPE-01 historical audit and existing v465 product contract; no product assertions weakened",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-polls-pilot-v432-browser.cjs",
@@ -540,6 +548,14 @@
       "status": "updated",
       "evidence": "Identical common fixture extracted; original assertion-body SHA256 preserved for both tests; both affected fixtures passed against current v465 with pinned jsdom.",
       "approvedContract": "Owner QA-SCOPE-01 historical duplication audit; existing current v465 assertions unchanged",
+      "securityPreserved": true
+    },
+    {
+      "path": "tests/liquid-v3-fixture.cjs",
+      "digest": "d5a6fc36de250a9aafd62e949612afc3e7c45c496ce78e4e3a85470c43dc6595",
+      "status": "updated",
+      "evidence": "Same fixture pixel dimensions and RGBA preserved; real shared-fixture WebKit decode verified; affected browser variants executed with original workflow engine flags.",
+      "approvedContract": "Owner QA-SCOPE-01 historical audit and existing v465 product contract; no product assertions weakened",
       "securityPreserved": true
     }
   ]
