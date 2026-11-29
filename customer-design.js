@@ -200,7 +200,13 @@
       const meter=document.createElement('div');meter.className='design-pass-meter-v452';meter.setAttribute('role','progressbar');meter.setAttribute('aria-label',isEn?'Pass validity elapsed':'Uplynutá platnosť permanentky');meter.setAttribute('aria-valuemin','0');meter.setAttribute('aria-valuemax','100');meter.setAttribute('aria-valuenow',String(Math.round(progress.elapsedPercent)));meter.setAttribute('aria-valuetext',isEn?`${progress.remaining} days remaining, including today`:`Zostávajúce dni vrátane dneška: ${progress.remaining}`);
       const fill=document.createElement('span');fill.style.width=progress.elapsedPercent+'%';meter.dataset.complete=String(progress.elapsedPercent===100);meter.append(fill);root.querySelector('.design-paws')?.before(meter);
     }
-    if(compactV459){const head=root.querySelector('.design-ticket-head'),meter=root.querySelector('.design-pass-meter-v452'),badge=root.querySelector('.design-validity');if(meter)head.after(meter);if(badge)(meter||head).after(badge);}
+    if(compactV459){
+      const head=root.querySelector('.design-ticket-head'),paws=root.querySelector('.design-paws'),usageRow=root.querySelector('.design-ticket-usage'),meter=root.querySelector('.design-pass-meter-v452'),badge=root.querySelector('.design-validity');
+      if(paws)head.after(paws);
+      (paws||head).after(usageRow);
+      if(meter)usageRow.after(meter);
+      if(badge)(meter||usageRow).after(badge);
+    }
     if(material)root.prepend(material);
   }
   // A locale switch doesn't change the account data; repaint just its pass presentation.
@@ -258,6 +264,7 @@
   }
   function clearBellaUiV450(){
     hideBellaAssistantV457();
+    window.customerBulletinResetPilotV460?.();
     document.documentElement.classList.remove('overview-pilot-active-v457');
     byId('bookingTab')?.style.removeProperty('--bella-height-v453');
     restoreBellaMiddleV454();

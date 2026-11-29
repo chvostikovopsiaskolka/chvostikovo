@@ -83,8 +83,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v459';
-const APP_VERSION='2.0.132';
+const APP_BUILD='v460';
+const APP_VERSION='2.0.133';
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
 const APP_TELEMETRY_BUILD='20261023-customer-'+APP_BUILD;
 const CUSTOMER_IOS_V171=(()=>{
@@ -5067,22 +5067,37 @@ function installVaccinationViewerZoomV244(modal){
     img.addEventListener('dblclick',e=>{e.preventDefault();scale=scale>1?1:2;render()});
     zoomModal.scroll.append(img);recordLayer('zoom');zoomModal.overlay.classList.remove('hidden');syncScrollLock();
   }
+  function resetPilotArticleV460(){
+    if(!articleModal?.overlay.classList.contains('customer-bulletin-pilot-v460'))return;
+    if(!articleModal.overlay.classList.contains('hidden'))articleModal.close();
+    articleModal.dialog.querySelector('.customer-bulletin-head-v229').prepend(articleModal.h);
+    articleModal.overlay.classList.remove('customer-bulletin-pilot-v460');
+  }
+  window.customerBulletinResetPilotV460=resetPilotArticleV460;
   function openArticle(row,fromHistory){
     if(!row||!loggedIn())return;
     ensureModals();
     historyReturn=!!fromHistory;recordLayer('article');$('notificationPopup')?.classList.add('hidden');
     archiveModal.overlay.classList.add('hidden');
+    const pilotArticle=window.customerOverviewPilotEnabledV457?.()===true&&window.customerBellaPilotEnabledV453?.()!==true;
+    articleModal.dialog.querySelector('.customer-bulletin-head-v229').prepend(articleModal.h);
+    articleModal.overlay.classList.toggle('customer-bulletin-pilot-v460',pilotArticle);
     articleModal.h.textContent=row.title||'Oznam';
     articleModal.scroll.replaceChildren();
     const generation=++articleEpochV358,userId=state.session?.user?.id;
     const photo=safePhoto(row.image_path);
-    // Show the message and CTA immediately, even when image transfer takes seconds.
-    articleModal.scroll.append(el('div','customer-bulletin-article-v229',row.body||''));
+    // Text is available immediately, even while the original photo loads above it.
+    const articleBody=el('div','customer-bulletin-article-v229',row.body||'');
+    if(!pilotArticle)articleModal.scroll.append(articleBody);
     let imageSlot=null;
     if(photo){
       imageSlot=el('div','customer-bulletin-photo-slot-v404');
       const wait=el('p','customer-bulletin-loading-v358','Načítavam fotografiu…');wait.setAttribute('role','status');
       imageSlot.append(wait);articleModal.scroll.append(imageSlot);
+    }
+    if(pilotArticle){
+      const box=el('section','customer-bulletin-article-box-v460');
+      box.append(articleModal.h,articleBody);articleModal.scroll.append(box);
     }
     if(row.cta_enabled&&(row.cta_title||row.cta_body||safeLink(row.cta_url))){
       const cta=el('section','customer-bulletin-cta-v229');cta.append(el('span','heart','♥'));
@@ -5092,6 +5107,10 @@ function installVaccinationViewerZoomV244(modal){
       const href=safeLink(row.cta_url);
       if(href){const a=el('a','',row.cta_button_label||'Zistiť viac');a.href=href;a.target='_blank';a.rel='noopener noreferrer';body.append(a)}
       cta.append(body);articleModal.scroll.append(cta);
+    }
+    if(pilotArticle){
+      const confirm=el('button','customer-bulletin-understand-v460',window.ChvostikovoLocale?.getLanguage?.()==='en'?'Understood':'Rozumiem');
+      confirm.type='button';confirm.onclick=()=>articleModal.close();articleModal.scroll.append(confirm);
     }
     articleModal.scroll.scrollTop=0;
     articleModal.overlay.classList.remove('hidden');syncScrollLock();

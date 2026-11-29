@@ -15,6 +15,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',async route=>{
  const url=new URL(route.request().url()),f=path.join(process.cwd(),url.pathname==='/'?'index.html':url.pathname);
+ if(url.pathname.endsWith('/fixture/notice.png'))return route.fulfill({body:'<svg xmlns="http://www.w3.org/2000/svg" width="100" height="160"><rect width="100" height="160" fill="pink"/></svg>',contentType:'image/svg+xml'});
  if(url.hostname==='inbox.fixture'&&fs.existsSync(f))return route.fulfill({body:url.pathname==='/customer-design.js'?syntheticDesign:fs.readFileSync(f),contentType:f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':f.endsWith('.png')?'image/png':f.endsWith('.webp')?'image/webp':'text/html'});
  return route.fulfill({body:'[]',contentType:'application/json'});
  });
@@ -23,6 +24,17 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
   await page.evaluate(dogs=>{queueCustomerSync=()=>{};window.runCustomerOnboardingV75=()=>{};state.session={user:{id:'synthetic-browser'},access_token:'fixture',expires_at:Date.parse('2100-01-01T00:00:00Z')/1000};state.selectedDogId=1;state.data={profile:{status:'active',intro_guide_eligible:false,privacy_notice_acknowledged_at:'2026-01-01',push_prompt_answered_at:'2026-01-01'},dogs:Array.from({length:dogs},(_,i)=>({id:i+1,name:i?'Iris':'Bella',sex:i?'male':'female',default_entry_type:'single',photo_path:'fixture/dog',photo_url:i?null:'https://inbox.fixture/storage/fixture-dog.png',share_name_photo_at:'2026-01-01'})),messages:[],conversation_id:7,vaccinations:Array.from({length:dogs},(_,i)=>['rabies','infectious','kennel_cough'].map(vaccination_type=>({dog_id:i+1,vaccination_type,valid_until:'2099-12-31'}))).flat(),vaccination_proofs:Array.from({length:dogs},(_,i)=>({id:i+1,dog_id:i+1,storage_path:'fixture'})),dog_onboarding:Array.from({length:dogs},(_,i)=>({dog_id:i+1,details_prompt_answered_at:'2026-01-01'})),passes:[],requests:[],reservations:[],visits:[],pass_requests:[],monthly_totals:[],notifications:[],availability:{days:[]}};showApp();renderAll();loading(false);window.__customerOnboardingCompleteV75=true;return loadAnnouncements(true);},dogs);
 
  await page.evaluate(()=>{window.__calendarTestNowV442='2026-11-28T08:00:00.000Z';state.data.availability.days=Array.from({length:5},(_,i)=>({date:['2026-11-30','2026-12-01','2026-12-02','2026-12-03','2026-12-04'][i],capacity:11,occupied:[2,7,10,11,0][i],available:[9,4,1,0,11][i],bookings_open:i!==4}));state.data.passes=[{id:81,dog_id:1,status:'active',used_entries:3,total_entries:10,valid_from:'2026-11-03',valid_until:'2026-12-23'}];renderAll();});
+ // WebKit can return an empty computed style while the optical host is reparented.
+ // Resolve the current connected host in one browser turn; still assert the actual color.
+ async function noticeBackground(){
+   const handle=await page.waitForFunction(()=>{
+     const host=document.getElementById('customerNoticeOverviewV376');
+     if(!host?.isConnected||!host.querySelector(':scope > .lg-v3-material'))return false;
+     const color=getComputedStyle(host).backgroundColor;
+     return color?{color}:false;
+   },null,{timeout:5000});
+   try{return (await handle.jsonValue()).color;}finally{await handle.dispose();}
+ }
  const count=()=>page.locator('#customerBellaPilotV450').count();
  const meter=page.locator('#designTicket .design-pass-meter-v452');
  assert.equal(await meter.count(),0,'ordinary account has no private pass meter');
@@ -42,7 +54,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  }
  assert(Math.abs(parseFloat(await page.locator('.booking-day-v37[data-date="2026-11-30"] .bella-capacity-v450>i').evaluate(el=>el.style.width))-200/11)<.01);
  // Announcements may already be rendered in legacy mode before the preview account is resolved.
- await page.evaluate(()=>{window.__noticeFixture=[{id:61,active:true,title:'Otváracie dni počas sviatkov 🟢🔴',body:'Fixture',overview_text:'Krátky popis.',valid_from:'2020-01-02',show_in_overview:true},{id:62,active:true,title:'Ďalší oznam',body:'Fixture',valid_from:'2020-01-01',show_in_overview:true}];return loadAnnouncements(true);});
+ await page.evaluate(()=>{window.__noticeFixture=[{id:61,active:true,title:'Otváracie dni počas sviatkov 🟢🔴',body:'Fixture',image_path:'fixture/notice.png',overview_text:'Krátky popis.',valid_from:'2020-01-02',show_in_overview:true},{id:62,active:true,title:'Ďalší oznam',body:'Fixture',valid_from:'2020-01-01',show_in_overview:true}];return loadAnnouncements(true);});
  assert.equal(await page.locator('#customerNoticeOverviewV376').getAttribute('data-pilot-v453'),'false');
  await page.evaluate(()=>{window.closeBookingPickerV305();state.session.user.id='synthetic-overview-owner';renderAll();});
  await meter.waitFor({state:'visible'});
@@ -57,9 +69,28 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await previewFirst.locator('.customer-notice-head-emoji-v454').textContent(),'🟢🔴');
  assert(await previewFirst.evaluate(el=>{const p=el.querySelector('.customer-notice-thumb-v363').getBoundingClientRect(),t=el.querySelector('.customer-notice-head-v363').getBoundingClientRect();return Math.abs(p.width-p.height)<1&&p.right<=t.left;}),'approved photo on left without Bella');
  await previewNotice.locator(':scope > .lg-v3-material').waitFor({state:'attached'});
- assert.equal(await previewNotice.evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
+ assert.equal(await noticeBackground(),'rgba(0, 0, 0, 0)');
  assert.match(await page.locator('#designTicket .design-validity').textContent(),/^Využite do .*23\.\s*12/);
- assert(await meter.evaluate(el=>{const r=el.closest('#designTicket');return r.querySelector('.design-ticket-head').nextElementSibling===el&&el.nextElementSibling.classList.contains('design-validity')&&el.nextElementSibling.nextElementSibling.classList.contains('design-ticket-usage')&&getComputedStyle(r.querySelector('.design-paws')).borderTopStyle==='dashed'}),'stacked preview pass');
+ assert(await meter.evaluate(el=>{
+   const r=el.closest('#designTicket'),head=r.querySelector('.design-ticket-head'),paws=r.querySelector('.design-paws'),usage=r.querySelector('.design-ticket-usage'),badge=r.querySelector('.design-validity'),m=el.getBoundingClientRect(),b=badge.getBoundingClientRect();
+   return head.nextElementSibling===paws&&paws.nextElementSibling===usage&&usage.nextElementSibling===el&&el.nextElementSibling===badge&&getComputedStyle(usage).borderTopStyle==='dashed'&&getComputedStyle(usage).justifyContent==='flex-end'&&Math.abs(b.top-m.bottom)<1&&Math.abs(b.right-m.right)<2&&getComputedStyle(badge).backgroundColor!=='rgba(0, 0, 0, 0)';
+ }),'pilot pass paws → dashed line → right usage → meter → attached date below');
+ await previewFirst.click();
+ const article460=page.locator('#customerBulletinArticleV229');
+ await article460.waitFor({state:'visible'});
+ assert((await article460.getAttribute('class')).includes('customer-bulletin-pilot-v460'));
+ const articlePhoto460=article460.locator('.customer-bulletin-photo-v229');
+ await articlePhoto460.waitFor({state:'visible'});
+ assert(await articlePhoto460.evaluate(img=>img.complete&&img.naturalHeight>0&&getComputedStyle(img).objectFit==='contain'));
+ assert(await article460.evaluate(el=>{const photo=el.querySelector('.customer-bulletin-photo-slot-v404'),box=el.querySelector('.customer-bulletin-article-box-v460');return photo.nextElementSibling===box&&photo.getBoundingClientRect().bottom<=box.getBoundingClientRect().top&&box.querySelector('h2')?.id==='customerBulletinArticleV229Title'&&box.querySelector('.customer-bulletin-article-v229')?.textContent==='Fixture';}),'original image first, separate heading/body box');
+ await article460.locator('.customer-bulletin-understand-v460').click();
+ await article460.waitFor({state:'hidden'});
+ await page.evaluate(()=>document.querySelector('#customerNoticeOverviewV376 [data-announcement-id="62"]').click());
+ await article460.waitFor({state:'visible'});
+ assert.equal(await article460.locator('.customer-bulletin-photo-slot-v404').count(),0,'text-only notice has no empty photo slot');
+ assert.equal(await article460.locator('.customer-bulletin-article-box-v460 h2').textContent(),'Ďalší oznam');
+ await article460.locator('.customer-bulletin-close-v229').click();
+ await article460.waitFor({state:'hidden'});
  // Simulate stale legacy content with unchanged data; recovery must rebuild the approved layout.
  await page.evaluate(()=>{const h=document.getElementById('customerNoticeOverviewV376');h.querySelector('.customer-notice-megaphone-v454').remove();window.dispatchEvent(new Event('pageshow'));});
  assert.equal(await previewNotice.locator('.customer-notice-megaphone-v454').textContent(),'📣');
@@ -175,7 +206,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await notice.locator('.customer-notice-megaphone-v454').textContent(),'📣');
  assert.equal(await notice.locator('.customer-notice-controls-v381').count(),0,'no visible arrows in pilot');
  await notice.locator(':scope > .lg-v3-material').waitFor({state:'attached'});
- assert.equal(await notice.evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
+ assert.equal(await noticeBackground(),'rgba(0, 0, 0, 0)');
  const rects=await first.evaluate(el=>{const box=s=>el.querySelector(s).getBoundingClientRect();const photo=box('.customer-notice-thumb-v363'),title=box('.customer-notice-head-v363'),cta=box('.customer-notice-action-v363'),content=box('.customer-notice-content-v363');return {square:Math.abs(photo.width-photo.height),left:photo.right<=title.left,top:Math.abs(photo.top-title.top),ctaRight:Math.abs(cta.right-content.right),bottom:Math.abs(photo.bottom-cta.bottom)}});
  assert(rects.square<1&&rects.left&&rects.top<8&&rects.ctaRight>=2&&rects.ctaRight<=5&&rects.bottom<8,'photo left, title top, CTA bottom right');
  assert(await track.evaluate(el=>{const second=el.children[1].getBoundingClientRect(),box=el.getBoundingClientRect();return second.left<box.right-2&&second.right>box.right}),'next notice peeks into carousel');
@@ -197,6 +228,13 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await page.locator('#customerNoticeOverviewV376').getAttribute('data-pilot-v453'),'false');
  assert(await page.evaluate(()=>document.getElementById('designNearest').nextElementSibling?.id==='customerNoticeOverviewV376'),'ordinary notice position restored on switch');
  assert.equal(await page.locator('#customerNoticeOverviewV376 [data-announcement-id="72"] .customer-notice-head-v363 strong').textContent(),'Veľmi dlhý testovací nadpis oznamu s ďalším textom a emoji 🐾🎄');
+ await page.evaluate(()=>document.querySelector('#customerNoticeOverviewV376 [data-announcement-id="71"]').click());
+ await article460.waitFor({state:'visible'});
+ assert(!(await article460.getAttribute('class')).includes('customer-bulletin-pilot-v460'),'ordinary article retains legacy layout');
+ assert.equal(await article460.locator('.customer-bulletin-article-box-v460,.customer-bulletin-understand-v460').count(),0);
+ assert.equal(await article460.locator('.customer-bulletin-head-v229 h2').textContent(),'Otváracie dni počas sviatkov 🟢🔴');
+ await article460.locator('.customer-bulletin-close-v229').click();
+ await article460.waitFor({state:'hidden'});
  assert.equal(await page.locator('#designTicket .design-paws').evaluate(el=>getComputedStyle(el).borderTopStyle),'dashed');
  await page.evaluate(()=>{window.openBookingPickerV37();window.customerDesignRefreshCalendarV351()});
  assert.equal(await page.locator('.bella-capacity-v450').count(),dogs===2?1:2,'unreserved public bars survive account switch');
