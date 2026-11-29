@@ -314,7 +314,7 @@ async function assertPaidAriaChat(page, {visualOnly=false}={}) {
     // Aria mounts the widget only when its preceding typed answer completes.
     await form.waitFor({state:'visible',timeout:15000});
     await form.getByRole('progressbar').waitFor({state:'visible',timeout:5000});
-    const questionLegend=await form.locator('legend').evaluate(el=>({hidden:el.classList.contains('sr-only'),text:el.textContent.trim()}));
+    const questionLegend=await form.locator('legend').filter({hasText:'Čo hľadáte pre svojho psíka?'}).evaluate(el=>({hidden:el.classList.contains('sr-only'),text:el.textContent.trim()}));
     if(!questionLegend.hidden||questionLegend.text!=='Čo hľadáte pre svojho psíka?')throw new Error('Chat enquiry keeps its accessible question without duplicate headline: '+JSON.stringify(questionLegend));
     await advanceLeadContact(form);
     await form.locator('input[name="meno"]').fill('Test Záujem');
