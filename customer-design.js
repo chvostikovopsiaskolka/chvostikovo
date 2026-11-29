@@ -191,27 +191,17 @@
     const date=small.match(/(?:Platí do|Valid until|\bdo)\s+(.*)/i)?.[1];
     const badge=date?(isEn?'Use by ':overviewEnabledV457()?'Využite do ':'Využiť do ')+date:validity.replace(/^(?:Platnosť |Validity )/,'');
     const compactV459=overviewEnabledV457()&&!bellaEnabledV450();
-    // Owner-only, view-local sample. Never mutate the source summary, pass data or booking state.
-    const previewAllowed=!!match&&compactV459&&window.customerPollOwnerPreviewV463?.()===true;
-    const preview20=previewAllowed&&root.dataset.preview20V463===String(dog.id);
-    if(!preview20)delete root.dataset.preview20V463;
-    const shownTotal=preview20?20:Number(match?.[2]),shownUsed=preview20?Math.min(20,Number(match[1])):Number(match?.[1]);
-    const usage=match?(preview20?(isEn?'Preview · ':'Náhľad · '):'')+(isEn?`Used <strong>${shownUsed} of ${shownTotal} visits</strong>`:`Použité <strong>${shownUsed} z ${shownTotal} vstupov</strong>`):'';
+    const usage=match?(isEn?`Used <strong>${Number(match[1])} of ${Number(match[2])} visits</strong>`:`Použité <strong>${Number(match[1])} z ${Number(match[2])} vstupov</strong>`):'';
     root.setAttribute('aria-label',isEn?'Pass and visits':'Permanentka a vstupy');
     const progress=match&&date?passValidityV452(source):null;
     root.classList.toggle('design-pass-validity-v452',!!progress);
     if(progress)root.dataset.validityLevel=progress.level;else delete root.dataset.validityLevel;
     root.classList.toggle('design-pass-stack-v459',compactV459);
-    const presentationKey=JSON.stringify([originalTitle,counts,small,dog.sex,isEn,progress,compactV459,previewAllowed,preview20]);
+    const presentationKey=JSON.stringify([originalTitle,counts,small,dog.sex,isEn,progress,compactV459]);
     if(root.dataset.presentationKey===presentationKey)return;
     root.dataset.presentationKey=presentationKey;
     const material=root.querySelector(':scope > .lg-v3-material');
-    root.innerHTML=`<div class="design-ticket-head"><h2 aria-label="${esc(originalTitle)}">${icon("ticket")}<span>${esc(originalTitle)}</span></h2></div><div class="design-ticket-usage">${match?`<p>${usage}</p>`:`<p class="design-single-entry"><strong>${esc(counts==='Jednorazový'?'Jednorazový vstup':counts)}</strong></p>`}${badge?`<span class="design-validity" title="${esc(small)}">${esc(badge)}</span>`:''}</div>${match?`<div class="design-paws" aria-hidden="true">${Array.from({length:shownTotal},(_,i)=>`<span class="${i<shownUsed?'used':''}">${icon('pass-paw')}</span>`).join('')}</div>`:''}`;
-    if(previewAllowed){
-      const button=document.createElement('button');button.type='button';button.className='design-pass-preview-v463';button.setAttribute('aria-pressed',String(preview20));button.textContent=preview20?(isEn?'Actual pass':'Skutočná permanentka'):(isEn?'Preview 20 visits':'Náhľad 20 vstupov');
-      button.onclick=()=>{if(window.customerPollOwnerPreviewV463?.()!==true||String(selectedDog()?.id)!==String(dog.id))return;if(preview20)delete root.dataset.preview20V463;else root.dataset.preview20V463=String(dog.id);ticket();root.querySelector('.design-pass-preview-v463')?.focus();};
-      root.querySelector('.design-ticket-head').append(button);
-    }
+    root.innerHTML=`<div class="design-ticket-head"><h2 aria-label="${esc(originalTitle)}">${icon("ticket")}<span>${esc(originalTitle)}</span></h2></div><div class="design-ticket-usage">${match?`<p>${usage}</p>`:`<p class="design-single-entry"><strong>${esc(counts==='Jednorazový'?'Jednorazový vstup':counts)}</strong></p>`}${badge?`<span class="design-validity" title="${esc(small)}">${esc(badge)}</span>`:''}</div>${match?`<div class="design-paws" aria-hidden="true">${Array.from({length:Number(match[2])},(_,i)=>`<span class="${i<Number(match[1])?'used':''}">${icon('pass-paw')}</span>`).join('')}</div>`:''}`;
     if(progress){
       const meter=document.createElement('div');meter.className='design-pass-meter-v452';meter.setAttribute('role','progressbar');meter.setAttribute('aria-label',isEn?'Pass validity elapsed':'Uplynutá platnosť permanentky');meter.setAttribute('aria-valuemin','0');meter.setAttribute('aria-valuemax','100');meter.setAttribute('aria-valuenow',String(Math.round(progress.elapsedPercent)));meter.setAttribute('aria-valuetext',isEn?`${progress.remaining} days remaining, including today`:`Zostávajúce dni vrátane dneška: ${progress.remaining}`);
       const fill=document.createElement('span');fill.style.width=progress.elapsedPercent+'%';meter.dataset.complete=String(progress.elapsedPercent===100);meter.append(fill);root.querySelector('.design-paws')?.before(meter);
@@ -288,8 +278,6 @@
     byId('bookingTab')?.style.removeProperty('--bella-height-v453');
     restoreBellaMiddleV454();
     const ticketRoot=byId('designTicket');
-    if(ticketRoot?.dataset.preview20V463){ticketRoot.remove();}
-    else if(ticketRoot?.querySelector('.design-pass-preview-v463')){ticketRoot.querySelector('.design-pass-preview-v463').remove();delete ticketRoot.dataset.presentationKey;}
     if(ticketRoot?.classList.contains('design-pass-validity-v452')){ticketRoot.classList.remove('design-pass-validity-v452');delete ticketRoot.dataset.validityLevel;delete ticketRoot.dataset.presentationKey;ticketRoot.querySelector('.design-pass-meter-v452')?.remove();}
     if(!bellaReadyV450())document.querySelectorAll('.bella-capacity-v450').forEach(el=>el.remove());
   }

@@ -82,13 +82,12 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert(await meter.evaluate(el=>{const hint=getComputedStyle(el.querySelector('.design-pass-remaining-v462')),date=getComputedStyle(el.nextElementSibling);return parseFloat(date.fontSize)===11&&parseFloat(date.fontSize)-parseFloat(hint.fontSize)<=1&&Number(date.fontWeight)<Number(hint.fontWeight); }),'expiry typography stays balanced with remaining weeks');
  assert(await meter.evaluate(el=>{const m=el.getBoundingClientRect(),b=el.nextElementSibling.getBoundingClientRect(),s=getComputedStyle(el,'::after'),track=getComputedStyle(el),top=m.top+parseFloat(track.borderTopWidth)+parseFloat(s.top);const right=m.right-parseFloat(track.borderRightWidth)-parseFloat(s.right);return parseFloat(s.width)===1&&parseFloat(s.width)===parseFloat(track.borderRightWidth)&&parseFloat(s.borderLeftWidth)===0&&parseFloat(s.borderRightWidth)===0&&top<=m.bottom&&top+parseFloat(s.height)>=b.top&&s.backgroundColor===track.borderRightColor&&Math.abs(right-b.right)<2;}),'one-pixel connector joins track outline and date badge without a thick bridge');
  await page.waitForFunction(()=>window.customerPollOwnerPreviewV463?.()===true);
- const passPreview=page.locator('#designTicket .design-pass-preview-v463');
- await passPreview.click();
+ assert.equal(await page.locator('#designTicket .design-pass-preview-v463').count(),0,'owner uses the same pass card as customers');
+ await page.evaluate(()=>{state.data.passes[0].total_entries=20;renderAll();});
  assert.equal(await page.locator('#designTicket .design-paws>span').count(),20);
- assert.match(await page.locator('#designTicket .design-ticket-usage').textContent(),/Náhľad.*3 z 20/);
- assert.equal(await page.evaluate(()=>state.data.passes[0].total_entries),10,'sample never changes actual pass');
+ assert.match(await page.locator('#designTicket .design-ticket-usage').textContent(),/3 z 20/);
  assert(await page.locator('#designTicket .design-paws').evaluate(el=>{const rs=[...el.children].map(c=>c.getBoundingClientRect());return rs.length===20&&Math.abs(rs[0].top-rs[9].top)<1&&rs[10].top>rs[0].bottom&&Math.abs(rs[10].top-rs[19].top)<1&&el.scrollWidth<=el.clientWidth+1;}),'20 paws fit two rows');
- await passPreview.click();
+ await page.evaluate(()=>{state.data.passes[0].total_entries=10;renderAll();});
  assert.equal(await page.locator('#designTicket .design-paws>span').count(),10);
  assert(await meter.locator('.design-pass-remaining-v462').evaluate(el=>{const h=el.getBoundingClientRect(),m=el.parentElement.getBoundingClientRect();const b=el.closest('#designTicket').querySelector('.design-validity').getBoundingClientRect();return Math.abs(h.left-m.left)<2&&h.top>=m.bottom&&Math.abs(h.top-b.top)<2&&h.right<=b.left-1}),'time hint left and expiry right on the same row without overlap');
 
@@ -154,10 +153,9 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await selected459.locator('[data-taxi-none]').first().evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)');
  await page.evaluate(()=>window.closeBookingPickerV305());
  assert.equal(await page.locator('#navBookAddV220').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)','inactive booking dock outlined');
- await passPreview.click();
  await page.evaluate(()=>{state.session.user.id='synthetic-bella-owner';renderAll();});
  await page.locator('#customerBellaPilotV450').waitFor({state:'visible'});
- assert.equal(await passPreview.count(),0,'switch removes private preview control');
+ assert.equal(await page.locator('#designTicket .design-pass-preview-v463').count(),0,'no private pass preview on account switch');
  assert.equal(await page.locator('#designTicket .design-paws>span').count(),10,'switch restores actual pass presentation');
  await meter.waitFor({state:'visible'});
  assert.equal(await meter.getAttribute('aria-valuenow'),'50');
