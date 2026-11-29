@@ -112,7 +112,7 @@ const acceptanceBlobs = {
   "src/routes/test-aria.tsx": "13a3397777692530fddaffb5cbf7565b0a84a39c",
   "src/styles.css": "937927a4e6251f552fd02c8002c7bb67fadc2896",
   "scripts/public-content-impact.cjs": "5ce86851b53b07480094a21210c8cc4665993955",
-  ".github/workflows/public-web-runtime.yml": "600095d0480ed87cf85f95e4fc355f3b7e6d9763",
+  ".github/workflows/public-web-runtime.yml": "4b7b5926c79207bd41679a79de75f14486e3784f",
   ".github/workflows/check-form-funnel.yml": "e76cafb330230d6c9e2d9444725e4ab510d7266c"
 };
 function acceptanceScope(base,files,blobs){
