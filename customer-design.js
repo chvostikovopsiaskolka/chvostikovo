@@ -173,7 +173,7 @@
   // Rounded calendar-duration hint, not a balance or a billing calculation.
   function passRemainingLabelV462(days,isEn){
     if(days===1)return isEn?'1 day remaining':'Zostáva 1 deň';
-    if(days>=28&&days<=31)return isEn?'About 1 month remaining':'Zostáva približne 1 mesiac';
+    if(days>=28&&days<=31)return isEn?'About 1 month left':'Zostáva cca 1 mesiac';
     if(days>=7&&days%7===0){const weeks=days/7;return isEn?weeks+' weeks remaining':weeks===1?'Zostáva 1 týždeň':weeks<=4?'Zostávajú '+weeks+' týždne':'Zostáva '+weeks+' týždňov';}
     if(days>=14){const weeks=Math.floor(days/7);return isEn?'Over '+weeks+' weeks remaining':'Zostáva viac ako '+weeks+(weeks<=4?' týždne':' týždňov');}
     return isEn?days+' days remaining':(days>=2&&days<=4?'Zostávajú ':'Zostáva ')+days+(days<=4?' dni':' dní');

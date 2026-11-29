@@ -1504,11 +1504,9 @@ html.overview-pilot-active-v457:not(.bella-pilot-active-v450) #bookingPickerV37 
 
 /* Time remaining is independent of used paw count. Keep the date connected at the endpoint. */
 html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459 .design-pass-meter-v452{position:relative;margin-top:8px}
-html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459 .design-pass-meter-v452>.design-pass-remaining-v462{position:absolute;left:50%;top:calc(100% + 5px);transform:translateX(-50%);width:max-content;max-width:100%;height:auto;background:none;color:var(--pass-time-color);font-size:10px;font-weight:750;line-height:1.2;text-align:center;pointer-events:none}
+html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459 .design-pass-meter-v452>.design-pass-remaining-v462{position:absolute;left:0;top:calc(100% + 5px);width:43%;max-width:43%;height:auto;min-height:26px;display:flex;align-items:center;background:none;color:var(--pass-time-color);font-size:10px;font-weight:750;line-height:1.2;text-align:left;overflow-wrap:anywhere;pointer-events:none}
 html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459 .design-pass-meter-v452>.design-pass-remaining-v462::after{content:none}
 
-/* Place the remaining-time hint on its own centered line under the track;
-   leave the end-connected expiry badge at the right without overlap. */
-html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459:has(.design-pass-remaining-v462) .design-pass-meter-v452>.design-pass-remaining-v462{top:calc(100% + 5px);max-width:calc(100% - 8px);white-space:normal}
-html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459:has(.design-pass-remaining-v462)>.design-validity{margin-top:22px}
-html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459:has(.design-pass-remaining-v462)>.design-validity::before{height:23px;top:-23px}
+/* Time left and end date share one compact row under the track. */
+html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459:has(.design-pass-remaining-v462)>.design-validity{margin-top:5px;max-width:54%;min-height:28px;display:flex;align-items:center}
+html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459:has(.design-pass-remaining-v462)>.design-validity::before{height:6px;top:-6px}

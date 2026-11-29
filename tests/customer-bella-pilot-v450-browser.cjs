@@ -73,11 +73,11 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.match(await page.locator('#designTicket .design-validity').textContent(),/^Využite do .*23\.\s*12/);
  assert(await meter.evaluate(el=>{
    const r=el.closest('#designTicket'),head=r.querySelector('.design-ticket-head'),paws=r.querySelector('.design-paws'),usage=r.querySelector('.design-ticket-usage'),badge=r.querySelector('.design-validity'),m=el.getBoundingClientRect(),b=badge.getBoundingClientRect();
-   return head.nextElementSibling===usage&&usage.nextElementSibling===paws&&paws.nextElementSibling===el&&el.nextElementSibling===badge&&getComputedStyle(paws).borderBottomStyle==='dashed'&&getComputedStyle(usage).justifyContent==='flex-end'&&b.top-m.bottom>=21&&b.top-m.bottom<=24&&Math.abs(b.right-m.right)<2&&getComputedStyle(badge,'::before').content!=='none'&&getComputedStyle(el.firstElementChild,'::after').content!=='none'&&getComputedStyle(badge).backgroundColor!=='rgba(0, 0, 0, 0)';
+   return head.nextElementSibling===usage&&usage.nextElementSibling===paws&&paws.nextElementSibling===el&&el.nextElementSibling===badge&&getComputedStyle(paws).borderBottomStyle==='dashed'&&getComputedStyle(usage).justifyContent==='flex-end'&&b.top-m.bottom>=4&&b.top-m.bottom<=7&&Math.abs(b.right-m.right)<2&&getComputedStyle(badge,'::before').content!=='none'&&getComputedStyle(el.firstElementChild,'::after').content!=='none'&&getComputedStyle(badge).backgroundColor!=='rgba(0, 0, 0, 0)';
  }),'public pass right usage → paws → dashed line → marker and end-connected date below');
  assert(await meter.locator('.design-pass-remaining-v462').isVisible());
  assert.match(await meter.locator('.design-pass-remaining-v462').textContent(),/Zostáva/);
- assert(await meter.locator('.design-pass-remaining-v462').evaluate(el=>{const h=el.getBoundingClientRect(),m=el.parentElement.getBoundingClientRect();const b=el.closest('#designTicket').querySelector('.design-validity').getBoundingClientRect();return Math.abs(h.left+h.width/2-m.left-m.width/2)<2&&h.top>=m.bottom&&h.bottom<=b.top}),'time hint centered below bar without overlapping expiry');
+ assert(await meter.locator('.design-pass-remaining-v462').evaluate(el=>{const h=el.getBoundingClientRect(),m=el.parentElement.getBoundingClientRect();const b=el.closest('#designTicket').querySelector('.design-validity').getBoundingClientRect();return Math.abs(h.left-m.left)<2&&h.top>=m.bottom&&Math.abs(h.top-b.top)<2&&h.right<=b.left-1}),'time hint left and expiry right on the same row without overlap');
 
  await previewFirst.click();
  const article460=page.locator('#customerBulletinArticleV229');
