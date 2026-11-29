@@ -169,8 +169,32 @@ async function assertHeroAriaEntry(page) {
   await activateFixtureControl(cta);
   await page.waitForFunction(()=>{const r=document.getElementById('lead-pricing')?.getBoundingClientRect();return r&&r.top>=-2&&r.top<130;},null,{timeout:5000});
   if(await page.locator('[data-aria-chat]').isVisible())throw new Error('Paid Hero CTA must navigate without opening chat');
-  await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
-  await page.waitForFunction(()=>scrollY<5);
+  // This is a fixture reset, not a test of the return-arrow UI. The real
+  // Pricing navigation above has already been asserted; settle its scroll
+  // before resetting the viewport, including restricted-storage browsers.
+  await centerFixtureControl(page.locator('#lead-pricing h2').first());
+  await page.evaluate(async ()=>{
+    const root=document.documentElement;
+    const value=root.style.getPropertyValue('scroll-behavior'),priority=root.style.getPropertyPriority('scroll-behavior');
+    root.style.setProperty('scroll-behavior','auto','important');
+    try {
+      const start=performance.now();let stable=0;
+      await new Promise((resolve,reject)=>{
+        const reset=now=>{
+          window.scrollTo({top:0,behavior:'instant'});
+          stable=window.scrollY<5?stable+1:0;
+          if(stable>=3){resolve();return;}
+          if(now-start>3000){reject(new Error('Fixture reset failed: '+window.scrollY));return;}
+          requestAnimationFrame(reset);
+        };
+        requestAnimationFrame(reset);
+      });
+    } finally {
+      if(value)root.style.setProperty('scroll-behavior',value,priority);
+      else root.style.removeProperty('scroll-behavior');
+    }
+  });
+  await page.waitForFunction(()=>scrollY<5,null,{timeout:5000});
 }
 async function assertPaidAriaAdEntry(page, freshConsent=false) {
   const url=new URL('/psia-skolka-kosice/?aria=open&utm_source=fixture&utm_campaign=aria&utm_content=aria_visual',base);
@@ -286,7 +310,11 @@ async function assertPaidAriaChat(page, {visualOnly=false}={}) {
     await chat.locator('[data-aria-chat-interest-cta]').click();
     const interest=chat.locator('[data-aria-chat-interest]');
     const form=interest.locator('[data-lead-step-form]');
-    if(!await form.locator('legend.sr-only').count() || !await form.getByRole('progressbar').isVisible())throw new Error('Chat enquiry keeps its accessible question and visible progress without duplicate headline');
+    // Aria mounts the widget only when its preceding typed answer completes.
+    await form.waitFor({state:'visible',timeout:15000});
+    await form.getByRole('progressbar').waitFor({state:'visible',timeout:5000});
+    const questionLegend=await form.locator('legend').evaluate(el=>({hidden:el.classList.contains('sr-only'),text:el.textContent.trim()}));
+    if(!questionLegend.hidden||questionLegend.text!=='Čo hľadáte pre svojho psíka?')throw new Error('Chat enquiry keeps its accessible question without duplicate headline: '+JSON.stringify(questionLegend));
     await advanceLeadContact(form);
     await form.locator('input[name="meno"]').fill('Test Záujem');
     await form.locator('input[name="plemeno"]').fill('Írsky vlkodav');
