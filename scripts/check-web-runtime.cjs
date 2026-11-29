@@ -527,13 +527,13 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
         // Test a shorter in-app-sized viewport and the full review cards, not only their heading.
         mobileLauncherLayout:(()=>{if(innerWidth>=640)return true;const service=box('[data-aria-service-group]'),speech=box('[data-aria-speech]');const form=document.querySelector('#aria-hero-form [data-lead-step-form]');const rect=form.getBoundingClientRect(),choices=[...form.querySelectorAll('label:has(input[name="zaujem"]) > span')];const guide=getComputedStyle(document.querySelector('[data-aria-guide]'));return choices.length===3&&rect.left>=0&&rect.right<=innerWidth+1&&rect.height<=210&&rect.top>=cta.bottom&&choices.every(el=>el.getBoundingClientRect().height>=44&&el.scrollWidth<=el.clientWidth+1)&&service.top<=64&&parseFloat(guide.bottom)>=12&&speech.bottom<=innerHeight-12;})(),
         dockInside:dock.top>=0&&dock.bottom<=innerHeight+1,
-        ctaHeight:cta.height,proofBottom:proof.bottom,ariaTop:aria.top,faceWidth:face?.width,
+        ctaHeight:cta.height,formLayout:proof.width>0&&proof.height<=210&&proof.top>=cta.bottom&&proof.left>=0&&proof.right<=innerWidth+1,proofBottom:proof.bottom,ariaTop:aria.top,faceWidth:face?.width,
         widget:(()=>{const speech=box('[data-aria-speech]');const tail=document.querySelector('[data-aria-speech] [data-aria-tail]');return dock.height<=1&&Math.abs(face.width-(innerWidth>=640?104:Math.min(84,Math.max(60,innerWidth*.2-4))))<2&&
           speech.left-face.right>=2&&speech.left-face.right<=5&&dock.top-speech.bottom>=8&&speech.left>=0&&speech.right<=innerWidth&&
           (innerWidth<1024||speech.width>=455&&speech.width<=482)&&!!tail&&Number(tail.dataset.tipX)<-8&&
           document.querySelectorAll('[data-aria-section-navigation]').length===0&&document.querySelectorAll('[data-aria-chat-trigger]').length===1&&document.querySelectorAll('[data-aria-panel], [data-aria-chat]').length===0;})()};
     });
-    if(!fold.galleryEdge||!fold.mobileOrder||!fold.admissionClear||!fold.locationBold||!fold.arrivalLayout||!fold.locationLayout||!fold.headingTwoLines||!fold.hoursRemoved||!fold.desktop||!fold.pairedBenefits||!fold.cards||!fold.cleanSections||!fold.certificateWidth||fold.pillCount!==3||!fold.pillBg||fold.overflow||!fold.dockInside||!fold.widget||fold.actionBg!=='rgb(255, 255, 255)'||fold.actionFg!=='rgb(169, 84, 0)'||fold.actionBorder!=='rgb(255, 164, 20)'||fold.actionArrow!=='rgb(184, 46, 127)'||!fold.actionArrowDecorative||!fold.pillBold||fold.pillGap<5||!fold.photoCrop||!fold.greetingFit||!fold.compactLauncher||!fold.mobileLauncherLayout||width<640&&(!fold.galleryBelow||fold.reviewGap<24)||fold.ctaHeight<44||
+    if(!fold.formLayout||!fold.galleryEdge||!fold.mobileOrder||!fold.admissionClear||!fold.locationBold||!fold.arrivalLayout||!fold.locationLayout||!fold.headingTwoLines||!fold.hoursRemoved||!fold.desktop||!fold.pairedBenefits||!fold.cards||!fold.cleanSections||!fold.certificateWidth||fold.pillCount!==3||!fold.pillBg||fold.overflow||!fold.dockInside||!fold.widget||fold.actionBg!=='rgb(255, 255, 255)'||fold.actionFg!=='rgb(169, 84, 0)'||fold.actionBorder!=='rgb(255, 164, 20)'||fold.actionArrow!=='rgb(184, 46, 127)'||!fold.actionArrowDecorative||!fold.pillBold||fold.pillGap<5||!fold.photoCrop||!fold.greetingFit||!fold.compactLauncher||!fold.mobileLauncherLayout||width<640&&(!fold.galleryBelow||fold.reviewGap<24)||fold.ctaHeight<44||
       (width<640&&(!fold.visible||fold.pillRows>2)))throw new Error('Campaign first fold '+width+'x'+height+': '+JSON.stringify(fold));
   }
   await assertPaidReturnArrow(page);
@@ -3425,7 +3425,7 @@ async function assertPublicContent(browser,engine){
                     mobileHeroPhotoOrder:innerWidth>=1024 || (() => {
                       const images=[...document.querySelectorAll('#top [data-home-hero-photo] img')];
                       const cta=document.querySelector('#top [data-home-hero-interest-cta]');
-                      const reviews=document.querySelector('#home-hero-interest');
+                      const reviews=document.querySelector('#home-hero-interest [data-lead-form-shell]');
                       if (images.length!==2 || !cta || !reviews) return false;
                       const a=images[0].getBoundingClientRect(), b=images[1].getBoundingClientRect();
                       const c=cta.getBoundingClientRect(), d=reviews.getBoundingClientRect();
@@ -3445,7 +3445,7 @@ async function assertPublicContent(browser,engine){
                       const title=section?.querySelector('h1')?.getBoundingClientRect();
                       const photos=section?.querySelector('[data-home-hero-photos]')?.getBoundingClientRect();
                       const cta=section?.querySelector('[data-home-hero-interest-cta]')?.getBoundingClientRect();
-                      const reviews=document.querySelector('#home-hero-interest')?.getBoundingClientRect();
+                      const reviews=document.querySelector('#home-hero-interest [data-lead-form-shell]')?.getBoundingClientRect();
                       if(!section || !title || !photos || !cta || !reviews) return false;
                       const shortNarrow=innerWidth<380 && innerHeight<=800;
                       const topSpace=parseFloat(getComputedStyle(section).paddingTop);

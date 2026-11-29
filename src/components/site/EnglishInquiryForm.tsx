@@ -164,7 +164,7 @@ export function EnglishInquiryForm({
         <h3 className="font-display text-lg font-bold leading-snug text-forest sm:text-xl">Contact details</h3>
         <p className="text-sm leading-relaxed text-forest/70">Leave your contact details and we will get in touch.</p>
         <InquiryDogFields idPrefix={`en-${formId}`} language="en" />
-        <div data-inquiry-owner-row className="grid min-w-0 grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] items-start gap-2 sm:grid-cols-2">
+        <div data-inquiry-owner-row className="grid min-w-0 grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] items-end gap-2 sm:grid-cols-2">
           <div className="min-w-0">
             <label className="label-sm" htmlFor={`en-${formId}-name`}>Your name *</label>
             <input id={`en-${formId}-name`} name="name" autoComplete="name" required className="field min-w-0 w-full" placeholder="Your name" />

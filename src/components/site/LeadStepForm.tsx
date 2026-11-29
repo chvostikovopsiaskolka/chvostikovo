@@ -201,7 +201,7 @@ export function LeadStepForm({ trackingSource, onSent, questionInHeading = false
           {t("Nechajte nám kontakt a ozveme sa vám ohľadom vášho záujmu.","Leave your contact details and we will get in touch.")}
         </p>
         <InquiryDogFields language={language} idPrefix={`lead-step-${formId}`} breed={breed} onBreedChange={(event) => setBreed(event.target.value)} />
-        <div data-inquiry-owner-row className="grid min-w-0 grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] items-start gap-2 sm:grid-cols-2">
+        <div data-inquiry-owner-row className="grid min-w-0 grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] items-end gap-2 sm:grid-cols-2">
           <div className="min-w-0">
             <label className="label-sm" htmlFor={`lead-step-${formId}-meno`}>{t("Meno majiteľa *","Owner’s name *")}</label>
             <input id={`lead-step-${formId}-meno`} name="meno" autoComplete="name" required className="field min-w-0 w-full" placeholder={t("Vaše meno","Your name")} />

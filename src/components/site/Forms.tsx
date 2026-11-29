@@ -192,7 +192,7 @@ export function ShortForm({
         <input id={`s-${formId}-meno`} name="meno" autoComplete="name" required className="field" placeholder="Vaše meno" />
       </div>
       </> : (
-          <div data-inquiry-owner-row className="grid min-w-0 grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] items-start gap-2 sm:grid-cols-2">
+          <div data-inquiry-owner-row className="grid min-w-0 grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] items-end gap-2 sm:grid-cols-2">
             <div className="min-w-0">
               <label className="label-sm" htmlFor={`s-${formId}-meno`}>
                 Meno majiteľa *
