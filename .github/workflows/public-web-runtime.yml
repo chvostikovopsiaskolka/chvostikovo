@@ -3,7 +3,7 @@ name: Public web runtime
 on:
   pull_request:
     branches: [ main ]
-    paths: [ 'src/**', 'scripts/**', 'public/**', 'supabase/**', 'package.json', 'bun.lock*', 'vite.config*', 'tsconfig*', 'AGENTS.md', '.github/workflows/**' ]
+    paths: [ 'src/**', 'scripts/**', 'public/**', 'supabase/**', 'package.json', 'bun.lock*', 'vite.config*', 'tsconfig*', 'AGENTS.md', '.github/workflows/**', scripts/qa-*.mjs, .qa/**, .githooks/**, .gitattributes ]
   workflow_dispatch:
   schedule:
     # Once daily at 07:17 UTC; this is a browser test, with no AI calls.

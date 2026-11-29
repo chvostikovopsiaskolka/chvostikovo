@@ -14,6 +14,10 @@ on:
       - 'AGENTS.md'
       - 'SEO_CHECKLIST.md'
       - '.github/workflows/**'
+      - scripts/qa-*.mjs
+      - .qa/**
+      - .githooks/**
+      - .gitattributes
 concurrency:
   group: form-funnel-pr-${{ github.event.pull_request.number }}
   cancel-in-progress: true
