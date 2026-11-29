@@ -128,10 +128,10 @@
    done.type='button';done.dataset.pollDone='true';
    root.append(success,done);refreshBellaPollV454();return;
   }
-  const h=el('h2','',active.title);h.id='customerPollMenuTitleV432';h.tabIndex=-1;
+  const h=el('h3','',active.title);h.id='customerPollMenuTitleV432';h.tabIndex=-1;
   const question=el('p','customer-poll-question-v432',active.question);
   const details=el('p','customer-poll-desc-v432',active.description);
-  const heading=el('h2','customer-poll-section-title-v463',text('🗳️ Hlasovanie','🗳️ Poll'));root.append(heading,h,question,details);
+  const heading=el('h2','customer-poll-section-title-v463',text('🗳️ Hlasovanie','🗳️ Poll'));heading.tabIndex=-1;root.append(heading,h,question,details);
   if(previewOnly)root.append(el('p','customer-poll-preview-v463',text('Náhľad · už ste hlasovali','Preview · already voted')));
   if(active.price_note)root.append(el('p','customer-poll-price-v433',active.price_note));
   const opts=el('div','customer-poll-options-v432');

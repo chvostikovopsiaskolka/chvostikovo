@@ -79,7 +79,7 @@ const {chromium,webkit}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'
    assert.match(await bubble.textContent(),/Škôlkarsky kalendár/);
    assert.equal(await bubble.locator('h2').evaluate(el=>getComputedStyle(el).color),'rgb(17, 17, 17)');
    assert.equal(await page.locator('#customerPollOverviewV432').count(),0);
-   assert.equal(await bubble.evaluate(el=>el.parentElement.id==='bookingTab'&&el.previousElementSibling.id==='upcomingBookings'),true);
+   assert.equal(await bubble.evaluate(el=>el.parentElement.id==='bookingTab'&&el.previousElementSibling.id==='customerNoticeOverviewV376'),true);
    await page.evaluate(()=>document.getElementById('customerNoticeOverviewV376').remove());
    await page.evaluate(()=>window.customerPollRefreshLayoutV454());
    assert.equal(await bubble.evaluate(el=>el.previousElementSibling.id),'upcomingBookings');
