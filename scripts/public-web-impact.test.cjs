@@ -124,3 +124,16 @@ test('shared CSS, unknown diff and policy changes never skip form checks',()=>{
   assert.equal(formChecksRequired(['src/styles.css',file],{before,after}),true);
  }
 });
+
+
+test('exact owner acceptance correction tests affected surfaces only; unknown changes fail closed',()=>{
+ const {acceptanceBase,acceptanceBlobs}=require('./public-web-impact.cjs');
+ const files=[...Object.keys(acceptanceBlobs),'scripts/public-web-impact.cjs','scripts/public-web-impact.test.cjs'];
+ const impact={base:acceptanceBase,blobs:acceptanceBlobs};
+ assert.equal(selectScope(files,impact),'lead-acceptance');
+ assert.equal(formChecksRequired(files,impact),true);
+ assert.equal(selectScope([...files,'src/lib/tracking.ts'],impact),'full');
+ assert.equal(selectScope(files,{...impact,base:'0'.repeat(40)}),'full');
+ assert.equal(selectScope(files,{...impact,blobs:{...acceptanceBlobs,'src/styles.css':'0'.repeat(40)}}),'full');
+ assert.equal(selectScope(files.slice(1),impact),'full');
+});

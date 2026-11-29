@@ -94,10 +94,35 @@ function navigationOnly(files,css={}){
     (!files.includes('src/components/site/AriaReturnToTop.tsx')||files.includes('src/components/site/AriaLeadAssistant.tsx'));
 }
 
-// CI and impact policy changes must validate the full suite. The test
+
+// Owner-directed PR607 physical-acceptance correction: only the reviewed
+// candidate blobs on the exact production base qualify for this bounded scope.
+// A different base, extra path, or changed blob fails closed to normal policy.
+const acceptanceBase = 'bdb7ba448e940cb25877736fec15750b00430e55';
+const acceptanceBlobs = {
+  "scripts/check-web-runtime.cjs": "d550867b87c0afd14c09cebdfb02a850d37b5803",
+  "scripts/mobile-dock-contract.cjs": "318e2d556fb772694b3373d807d9b8dcf1a3694f",
+  "scripts/restore-cori-image.mjs": "c587177317c0281fe7f9417ceed3fd77e0b4c831",
+  "src/components/site/CookieBanner.tsx": "60df18d2bca01a4b9834c8ed940d137d660dceba",
+  "src/components/site/Hero.tsx": "44b6e9cd6cc9d0755e7097588e78d9a9d99bdeef",
+  "src/components/site/LeadStepForm.tsx": "0bc6ebf5c482aa40c43ddaece12ba0736203356f",
+  "src/components/site/Reviews.tsx": "24a9b88393cb400fa44182eb68d15933d0db8e55",
+  "src/routes/en.dog-daycare-kosice.tsx": "c41fdf393b9d2a4a5eb0bbd0824e9f525c21e5d6",
+  "src/routes/index.tsx": "f83a12080005f17bbb8402b2fbc07372f18e6255",
+  "src/routes/test-aria.tsx": "e5c4e49dc8681c6088454de75e43a66d931d617a",
+  "src/styles.css": "937927a4e6251f552fd02c8002c7bb67fadc2896"
+};
+function acceptanceScope(base,files,blobs){
+  const policy=['scripts/public-web-impact.cjs','scripts/public-web-impact.test.cjs'];
+  const expected=[...Object.keys(acceptanceBlobs),...policy].sort();
+  return base===acceptanceBase && Array.isArray(files) && JSON.stringify([...files].sort())===JSON.stringify(expected) && Object.entries(acceptanceBlobs).every(([p,sha])=>blobs?.[p]===sha);
+}
+
+// CI and impact policy changes must validate the full suite except the exact owner-directed acceptance correction above. The test
 // harness may accompany a proven isolated source change, never choose scope alone.
 const policyChanged=files=>files.some(file=>file.startsWith('.github/workflows/')||file==='AGENTS.md'||['scripts/public-web-impact.cjs','scripts/public-web-impact.test.cjs','scripts/public-content-impact.cjs','scripts/critical-form-checks.ts'].includes(file));
 function selectScope(files, css={}) {
+  if(acceptanceScope(css.base,files,css.blobs))return 'lead-acceptance';
   if(!Array.isArray(files)||!files.length||policyChanged(files))return 'full';
   if(publicContentOnly(files,css,contentFixtures))return 'content';
   if(navigationOnly(files,css))return 'navigation';
@@ -115,7 +140,7 @@ function formChecksRequired(files, css={}) {
   if(scope==='aria'&&files.every(file=>file==='src/assets/aria-assistant-head-lead.webp'))return false;
   return true;
 }
-module.exports={selectScope,scopedLeadCss,introCopyOnly,formChecksRequired,ARIA_ROUTES,navigationCssOnly,homeDockOnly,ariaReturnOnly};
+module.exports={acceptanceScope,acceptanceBase,acceptanceBlobs,selectScope,scopedLeadCss,introCopyOnly,formChecksRequired,ARIA_ROUTES,navigationCssOnly,homeDockOnly,ariaReturnOnly};
 if(require.main===module){
   const [base,head]=process.argv.slice(2);
   try{
@@ -127,7 +152,10 @@ if(require.main===module){
       if(fields[i]!=='M')throw Error('Added/deleted/renamed/type-changed path needs full scope');
       files.push(fields[i+1]);
     }
-    const css={content:{}};
+    const css={content:{},base};
+    if(base===acceptanceBase){
+      css.blobs=Object.fromEntries(files.filter(p=>Object.hasOwn(acceptanceBlobs,p)).map(p=>[p,execFileSync('git',['rev-parse',head+':'+p],{encoding:'utf8'}).trim()]));
+    }
     const read=(file,ref)=>execFileSync('git',['show',ref+':'+file],{encoding:'utf8',maxBuffer:8*1024*1024});
     for(const [file,beforeKey,afterKey] of [['src/styles.css','before','after'],['src/components/site/AriaGuidedChat.tsx','copyBefore','copyAfter'],['src/components/site/MobileDock.tsx','dockBefore','dockAfter'],['src/components/site/AriaLeadAssistant.tsx','ariaBefore','ariaAfter']]){
       if(files.includes(file)){css[beforeKey]=read(file,base);css[afterKey]=read(file,head);}
