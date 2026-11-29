@@ -4,7 +4,10 @@ const {chromium,webkit}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'
  for(const dogs of [1,2])for(const width of [320,390,430,844]){
   const {page,context,errors}=await require('./liquid-v3-fixture.cjs')(browser,dogs,width,type.name());
   const layout=await page.evaluate(()=>{const el=document.querySelector('#bookingTab'),c=getComputedStyle(el);return {height:c.height,overflow:c.overflowY,padding:c.paddingBottom,content:el.scrollHeight,client:el.clientHeight,appPad:parseFloat(getComputedStyle(document.querySelector('#appView')).paddingBottom)}});
-  assert.equal(layout.overflow,'visible','overview uses document scrolling');assert.equal(layout.padding,'0px','dock space reserved once');assert.equal(layout.content,layout.client);assert(layout.appPad>=54);
+  assert.equal(layout.overflow,'visible','overview uses document scrolling');assert.equal(layout.padding,'0px','dock space reserved once');assert.equal(layout.content,layout.client);if(await page.locator('#bellaOverviewScrollV454').count()&&await page.evaluate(()=>innerHeight>540)){
+    const geometry=await page.evaluate(()=>{const scroll=document.getElementById('bellaOverviewScrollV454'),nav=document.querySelector('.bottom-nav');return {bottom:scroll.getBoundingClientRect().bottom,nav:nav.getBoundingClientRect().top,overflow:getComputedStyle(scroll).overflowY}});
+    assert(geometry.bottom<=geometry.nav+1&&geometry.overflow==='auto','public scroller reserves dock clearance '+JSON.stringify(geometry));
+  }else assert(layout.appPad>=54);
   const nav=await page.locator('.bottom-nav').boundingBox();await page.evaluate(()=>scrollTo(0,1e6));assert.deepEqual(await page.locator('.bottom-nav').boundingBox(),nav);await page.locator('#navDog').click();assert.equal(await page.evaluate(()=>scrollY),0,'new tab starts at top instead of inheriting overview offset');await page.locator('#navBooking').click();
   if(width===390){
    await page.route('**/storage/**',route=>route.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j8WQAAAAASUVORK5CYII=','base64')}));

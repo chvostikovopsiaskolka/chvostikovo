@@ -14,7 +14,7 @@
   return node;
  };
  let allowed='',sequence=0,loaded='',loading=null,active=null,choices=[],selection=null,
-     quantityValue='1',sending=false,thankYou=false,error='';
+     quantityValue='1',sending=false,thankYou=false,error='',previewOnly=false;
  function unmountUi(){
   $('customerPollMenuV432')?.remove();
   $('customerPollOverviewV432')?.remove();
@@ -23,7 +23,7 @@
   if(group){for(const child of [...group.children])group.before(child);group.remove()}
   document.documentElement.classList.remove('customer-menu-compact-v436');
  }
- function clear(){unmountUi();allowed='';loaded='';active=null;choices=[];selection=null;quantityValue='1';thankYou=false;error=''}
+ function clear(){unmountUi();allowed='';loaded='';active=null;choices=[];selection=null;quantityValue='1';thankYou=false;error='';previewOnly=false;}
  function menuLayout(showPoll){
   const menu=$('menuTab'),first=$('menuDogGroup');
   if(!menu||!first)return false;
@@ -66,10 +66,12 @@
   if(!pollRows.length)return {poll:null,options:[]};
   const votes=await getRows('portal_poll_votes_v433?user_id=eq.'+encodeURIComponent(id)+'&select=poll_id',id);
   const done=new Set(votes.map(row=>row.poll_id));
-  const poll=pollRows.find(row=>!done.has(row.id));
-  if(!poll)return {poll:null,options:[]};
+  const unvoted=pollRows.find(row=>!done.has(row.id));
+  const ownerPreview=window.customerPollOwnerPreviewV463?.()===true;
+  const poll=unvoted||(ownerPreview?pollRows.find(row=>done.has(row.id)):null);
+  if(!poll)return {poll:null,options:[],previewOnly:false};
   const options=await getRows('portal_poll_options_v433?poll_id=eq.'+encodeURIComponent(poll.id)+'&select=id,label,position,asks_quantity&order=position.asc',id);
-  return {poll:options.length>=2?poll:null,options};
+  return {poll:options.length>=2?poll:null,options,previewOnly:!unvoted};
  }
  async function refresh(id,force=false){
   if(!allowed||allowed!==id)return;
@@ -80,11 +82,11 @@
    try{
     const next=await fetchPolls(id);
     if(version!==sequence||allowed!==account())return;
-    active=next.poll;choices=next.options;loaded=id;error='';
+    active=next.poll;choices=next.options;previewOnly=!!next.previewOnly;loaded=id;error='';
    }catch(exc){
     if(version!==sequence||allowed!==account())return;
     // Fail closed: no stale poll offered when the server state cannot be confirmed.
-    active=null;choices=[];loaded='';error=safeError();
+    active=null;choices=[];previewOnly=false;loaded='';error=safeError();
    }finally{
     if(version===sequence&&allowed===account()){render();loading=null}
    }
@@ -93,26 +95,30 @@
  }
  function placePollV454(){
   const root=$('customerPollMenuV432');if(!root)return;
-  const target=window.customerOverviewPilotEnabledV457?.()===true?$('bellaOverviewScrollV454'):null;
-  if(target){if(root.parentElement!==target)target.append(root);const badge=$('customerPollNavBadgeV432');if(badge)badge.hidden=true;}
-  else if(root.parentElement!==$('menuTab')){$('menuTab')?.querySelector('.customer-social-v223')?.before(root);if(root.parentElement!==$('menuTab'))$('menuTab')?.append(root);}
+  const target=$('bellaOverviewScrollV454')||$('bookingTab');
+  if(!target)return;
+  const anchor=$('customerNoticeOverviewV376')||$('designNearest')||$('upcomingBookings');
+  if(anchor?.parentElement===target){if(anchor.nextElementSibling!==root)anchor.after(root);}
+  else if(root.parentElement!==target)target.append(root);
+  const badge=$('customerPollNavBadgeV432');if(badge)badge.hidden=true;
  }
- window.customerPollRestoreMenuV454=()=>{const root=$('customerPollMenuV432');if(root&&root.parentElement!==$('menuTab')){$('menuTab')?.querySelector('.customer-social-v223')?.before(root);if(root.parentElement!==$('menuTab'))$('menuTab')?.append(root);}const badge=$('customerPollNavBadgeV432');if(badge)badge.hidden=!active||thankYou||allowed!==account();};
+ window.customerPollRestoreMenuV454=()=>{const root=$('customerPollMenuV432');if(root&&allowed===account())$('bookingTab')?.append(root);};
+ window.customerPollRefreshOwnerPreviewV463=()=>{if(allowed&&allowed===account()&&!sending)void refresh(allowed,true);};
  window.customerPollRefreshLayoutV454=placePollV454;
- window.customerPollPriorityV454=()=>window.customerBellaPilotEnabledV453?.()===true&&allowed===account()&&active&&!thankYou&&$('customerPollMenuV432')?.parentElement===$('bellaOverviewScrollV454')?{id:active.id,title:active.title}:null;
+ window.customerPollPriorityV454=()=>window.customerBellaPilotEnabledV453?.()===true&&allowed===account()&&active&&!thankYou&&!previewOnly&&$('customerPollMenuV432')?.parentElement===$('bellaOverviewScrollV454')?{id:active.id,title:active.title}:null;
  window.customerPollOpenOverviewV454=()=>{if(!window.customerPollPriorityV454())return;const root=$('customerPollMenuV432'),scroll=$('bellaOverviewScrollV454');const behavior=matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth';if(scroll&&/auto|scroll/.test(getComputedStyle(scroll).overflowY)){scroll.scrollTo({top:Math.max(0,scroll.scrollTop+root.getBoundingClientRect().top-scroll.getBoundingClientRect().top-8),behavior});}else root.scrollIntoView({block:'start',behavior});root.querySelector('h2')?.focus({preventScroll:true});};
  function refreshBellaPollV454(){if(window.customerBellaPilotEnabledV453?.()===true&&typeof renderNotifications==='function')renderNotifications();else window.customerBellaRefreshV450?.();}
  function render(){
   if(!allowed||allowed!==account())return;
   const show=Boolean(active||thankYou);
   // The compact Menu is the standard design for all signed-in customers.
-  // Published, unvoted polls render below Menu; completed/out-of-scope polls stay hidden.
+  // Published unvoted polls render on Overview; a voted poll is read-only only for the verified owner.
   if(!menuLayout(show))return;
   if(!show){refreshBellaPollV454();return;}
   placePollV454();
   const root=$('customerPollMenuV432'),badge=$('customerPollNavBadgeV432');
-  root.hidden=false;root.replaceChildren();
-  if(badge)badge.hidden=!active||thankYou||root.parentElement===$('bellaOverviewScrollV454');
+  root.hidden=false;const material=root.querySelector(':scope > .lg-v3-material');root.replaceChildren(...(material?[material]:[]));
+  if(badge)badge.hidden=true;
   if(thankYou){
    const success=el('div','customer-poll-complete-v432');
    success.setAttribute('role','status');
@@ -125,7 +131,8 @@
   const h=el('h2','',active.title);h.id='customerPollMenuTitleV432';h.tabIndex=-1;
   const question=el('p','customer-poll-question-v432',active.question);
   const details=el('p','customer-poll-desc-v432',active.description);
-  root.append(el('span','customer-poll-kicker-v432',text('Hlasovanie','Poll')),h,question,details);
+  const heading=el('h2','customer-poll-section-title-v463',text('🗳️ Hlasovanie','🗳️ Poll'));root.append(heading,h,question,details);
+  if(previewOnly)root.append(el('p','customer-poll-preview-v463',text('Náhľad · už ste hlasovali','Preview · already voted')));
   if(active.price_note)root.append(el('p','customer-poll-price-v433',active.price_note));
   const opts=el('div','customer-poll-options-v432');
   opts.setAttribute('role','group');opts.setAttribute('aria-label',active.question);
@@ -134,7 +141,7 @@
    const button=el('button','customer-poll-choice-v432'+(selection===row.id?' selected-v433':''),row.label);
    button.type='button';button.dataset.pollChoice=row.id;
    button.setAttribute('aria-pressed',String(selection===row.id));
-   button.disabled=sending;
+   button.disabled=sending||previewOnly;
    wrap.append(button);
    if(selection===row.id&&row.asks_quantity){
     const qty=el('div','customer-poll-quantity-v433');
@@ -166,7 +173,7 @@
   }
  }
  async function submit(choice){
-  if(!allowed||allowed!==account()||!active||sending)return;
+  if(!allowed||allowed!==account()||!active||sending||previewOnly)return;
   const target=choices.find(x=>x.id===choice);
   if(!target)return;
   const count=Number(quantityValue);
@@ -201,7 +208,7 @@
   }finally{sending=false;if(userId===account())render()}
  }
  function click(event){
-  if(!allowed||allowed!==account())return;
+  if(!allowed||allowed!==account()||previewOnly)return;
   const button=event.target.closest('button');
   if(!button)return;
   if(button.dataset.pollDone){thankYou=false;loaded='';render();void refresh(allowed,true);return}
@@ -232,7 +239,7 @@
  }
  addCustomerHook('afterBootstrap',sync);
  addCustomerHook('afterRenderDog',()=>{if(allowed===account())render();else void sync()});
- addCustomerHook('afterSwitchTab',tab=>{if(allowed===account()){render();if((tab==='menu'||tab==='booking'&&window.customerOverviewPilotEnabledV457?.()===true)&&!sending)void refresh(allowed,true)}});
+ addCustomerHook('afterSwitchTab',tab=>{if(allowed===account()){render();if((tab==='menu'||tab==='booking')&&!sending)void refresh(allowed,true)}});
  document.addEventListener('click',event=>{
   if(event.target.closest?.('[data-customer-locale]')&&allowed===account())
    requestAnimationFrame(render);
