@@ -83,8 +83,18 @@ async function assertPawsTransmit(page,selector,background){
   for(const status of ['active','queued']){
    await page.evaluate(status=>{state.data.passes=[{id:1,dog_id:1,dog_ids:[1,2],total_entries:10,used_entries:status==='queued'?0:6,status,valid_until:'2099-12-31'}];renderPassSummary();renderDog();},status);
    assert(await page.locator('#designTicket').isVisible());
-   const validity=page.locator('#designTicket .design-validity');if(await validity.count()){const st=await validity.evaluate(el=>({bg:getComputedStyle(el).backgroundColor,border:getComputedStyle(el).borderTopWidth,color:getComputedStyle(el).color}));assert.deepEqual(st,{bg:'rgba(0, 0, 0, 0)',border:'0px',color:'rgb(36, 118, 70)'});}
-   for(const selector of ['#designTicket','#designNearest'])assert.match(await page.locator(selector).evaluate(el=>getComputedStyle(el).boxShadow),/rgba\(89, 58, 40, 0\.16\)/);assert((await page.locator('#designTicket').textContent()).includes('10'));assert.equal(await page.locator('.design-paws>span').count(),10);const divider=await page.locator('.design-paws').evaluate(el=>({style:getComputedStyle(el).borderTopStyle,width:getComputedStyle(el).borderTopWidth}));assert.equal(divider.style,'dashed');assert.equal(divider.width,'2px');if(width===390&&status==='active')await page.screenshot({path:'/tmp/glass-v369-pass-active-'+dogs+'.png'});
+   // v462 approved public pass stack supersedes transparent validity and top divider.
+   // Assert the current contract (not whatever CSS happens to be present).
+   const validity=page.locator('#designTicket .design-validity');
+   assert.equal(await validity.count(),1,'one validity label for '+status);
+   assert(await validity.isVisible(),'validity is visible for '+status);
+   assert.match(await validity.textContent(),/2099/,'full validity year retained');
+   const st=await validity.evaluate(el=>{const c=getComputedStyle(el);return {stack:el.parentElement.classList.contains('design-pass-stack-v459'),bg:c.backgroundColor,border:c.borderTopWidth,color:c.color};});
+   assert.equal(st.stack,true,'approved public pass layout');
+   assert.notEqual(st.bg,'rgba(0, 0, 0, 0)','validity has a visible background');
+   assert.equal(st.border,'1px','validity has approved top border');
+   assert.equal(st.color,'rgb(36, 118, 70)','validity retains green status for fixture');
+   for(const selector of ['#designTicket','#designNearest'])assert.match(await page.locator(selector).evaluate(el=>getComputedStyle(el).boxShadow),/rgba\(89, 58, 40, 0\.16\)/);assert((await page.locator('#designTicket').textContent()).includes('10'));assert.equal(await page.locator('.design-paws>span').count(),10);const divider=await page.locator('.design-paws').evaluate(el=>({style:getComputedStyle(el).borderBottomStyle,width:getComputedStyle(el).borderBottomWidth,top:getComputedStyle(el).borderTopWidth}));assert.equal(divider.style,'dashed');assert.equal(divider.width,'2px');assert.equal(divider.top,'0px','no historical top divider');if(width===390&&status==='active')await page.screenshot({path:'/tmp/glass-v369-pass-active-'+dogs+'.png'});
   }
   assert(await page.locator('#customerMessagesV363').isVisible()&&await page.locator('#customerShopV414').isVisible(),'messages and external shop dock actions remain visible after pass changes');
   if(width===390){await assertPawsTransmit(page, dogs===1?'.dog-overview-content':'.dual-dog-info-v254','body');await assertPawsTransmit(page,'#designTicket','body');await assertPawsTransmit(page,'#designNearest','body');await page.evaluate(()=>scrollTo(0,0));}
