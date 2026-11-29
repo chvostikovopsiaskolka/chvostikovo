@@ -1565,3 +1565,13 @@ html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-
   --overview-dock-clearance-v467:calc(68px + max(8px,env(safe-area-inset-bottom)) + var(--bella-height-v453,118px) + 10px);
  }
 }
+
+/* v468 iOS edge feedback: move only children within the existing clipped scrollport.
+   No extra scroll owner, body offset, dock transform or Android change. */
+@media(min-height:541px) and (prefers-reduced-motion:no-preference){
+ html.customer-ios-v171.overview-pilot-active-v457 #bellaOverviewScrollV454:is(.rubber-drag-v468,.rubber-return-v468)>*{
+  translate:0 var(--overview-rubber-y-v468,0px);
+ }
+ html.customer-ios-v171.overview-pilot-active-v457 #bellaOverviewScrollV454.rubber-drag-v468>*{transition:translate 0s}
+ html.customer-ios-v171.overview-pilot-active-v457 #bellaOverviewScrollV454.rubber-return-v468>*{transition:translate 230ms cubic-bezier(.2,.8,.25,1)}
+}

@@ -246,6 +246,68 @@
   const bellaEnabledV450=()=>bellaReadyV450()&&bellaAllowedV450===bellaAccountV450()&&bellaAssistantAllowedV457;
   window.customerOverviewPilotEnabledV457=overviewEnabledV457;
   window.customerBellaPilotEnabledV453=bellaEnabledV450;
+  // v468: local iOS edge elasticity. Never translate the scroll owner, profile or dock.
+  // A later Android bundle can explicitly opt in after WebView acceptance.
+  function installOverviewRubberV468(scroll){
+    const root=document.documentElement;
+    if(!(/iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Macintosh/i.test(navigator.userAgent)&&navigator.maxTouchPoints>1)))return;
+    if(scroll.__rubberCleanupV468)return;
+    const motion=matchMedia('(prefers-reduced-motion: reduce)'),portrait=matchMedia('(min-height:541px)');
+    let gesture=null,offset=0,timer=0;
+    const active=()=>scroll.isConnected&&root.classList.contains('customer-ios-v171')&&root.classList.contains('overview-pilot-active-v457')&&portrait.matches&&!motion.matches&&!document.hidden&&!scroll.closest('.hidden,[inert]')&&!root.matches('.design-modal-open,.design-reservations-open,.support-chat-open-v52,.dog-details-open')&&!document.querySelector('.bottom-nav[inert]')&&(window.visualViewport?.scale||1)<=1.01;
+    function clear(){
+      clearTimeout(timer);gesture=null;offset=0;
+      scroll.classList.remove('rubber-drag-v468','rubber-return-v468');
+      scroll.style.removeProperty('--overview-rubber-y-v468');
+    }
+    function finish(spring=true){
+      gesture=null;if(!offset||!spring||!active()){clear();return;}
+      offset=0;scroll.classList.remove('rubber-drag-v468');scroll.classList.add('rubber-return-v468');
+      scroll.style.setProperty('--overview-rubber-y-v468','0px');
+      clearTimeout(timer);timer=setTimeout(clear,280);
+    }
+    function start(event){
+      if(!active()||event.touches.length!==1||event.target.closest('input,textarea,select,[contenteditable=true],[role=slider]')){clear();return;}
+      clear();const t=event.touches[0],max=Math.max(0,scroll.scrollHeight-scroll.clientHeight);
+      gesture={id:t.identifier,x:t.clientX,y:t.clientY,top:scroll.scrollTop<=1,bottom:scroll.scrollTop>=max-1,dir:0};
+    }
+    function move(event){
+      if(!gesture)return;
+      if(!active()||event.touches.length!==1){finish(false);return;}
+      const t=event.touches[0];if(t.identifier!==gesture.id){finish(false);return;}
+      const dx=t.clientX-gesture.x,dy=t.clientY-gesture.y;
+      if(!gesture.dir){
+        if(Math.max(Math.abs(dx),Math.abs(dy))<8)return;
+        if(Math.abs(dx)>=Math.abs(dy)||!(dy>0&&gesture.top||dy<0&&gesture.bottom)){gesture=null;return;}
+        gesture.dir=Math.sign(dy);
+      }
+      if(!event.cancelable){finish(false);return;}
+      event.preventDefault();
+      const distance=Math.max(0,dy*gesture.dir-8);
+      offset=gesture.dir*36*distance/(distance+70);
+      scroll.classList.add('rubber-drag-v468');
+      scroll.style.setProperty('--overview-rubber-y-v468',offset.toFixed(2)+'px');
+    }
+    const end=()=>finish(true),cancel=()=>finish(false),guard=()=>{if(!active())cancel();};
+    scroll.addEventListener('touchstart',start,{passive:true});
+    scroll.addEventListener('touchmove',move,{passive:false});
+    scroll.addEventListener('touchend',end,{passive:true});
+    scroll.addEventListener('touchcancel',cancel,{passive:true});
+    document.addEventListener('visibilitychange',guard);
+    motion.addEventListener?.('change',guard);portrait.addEventListener?.('change',guard);
+    const observer=new MutationObserver(guard);
+    observer.observe(root,{attributes:true,attributeFilter:['class']});
+    observer.observe(byId('bookingTab'),{attributes:true,attributeFilter:['class','inert','hidden']});
+    const nav=document.querySelector('.bottom-nav');if(nav)observer.observe(nav,{attributes:true,attributeFilter:['inert','hidden']});
+    scroll.__rubberCleanupV468=()=>{
+      cancel();observer.disconnect();
+      scroll.removeEventListener('touchstart',start);scroll.removeEventListener('touchmove',move);
+      scroll.removeEventListener('touchend',end);scroll.removeEventListener('touchcancel',cancel);
+      document.removeEventListener('visibilitychange',guard);
+      motion.removeEventListener?.('change',guard);portrait.removeEventListener?.('change',guard);
+      delete scroll.__rubberCleanupV468;
+    };
+  }
   function bellaMiddleV454(){
     const overview=byId('bookingTab'),profile=byId('bookingDogProfile');if(!overview||!profile||!overviewEnabledV457())return;
     let scroll=byId('bellaOverviewScrollV454'),created=false;
@@ -257,10 +319,12 @@
       if(node!==target)scroll.insertBefore(node,target);previous=node;
     }
     if(created)window.customerPollRefreshLayoutV454?.();
+    installOverviewRubberV468(scroll);
     return scroll;
   }
   function restoreBellaMiddleV454(){
     const scroll=byId('bellaOverviewScrollV454');if(!scroll)return;
+    scroll.__rubberCleanupV468?.();
     window.customerPollRestoreMenuV454?.();
     while(scroll.firstChild)scroll.before(scroll.firstChild);scroll.remove();
   }
