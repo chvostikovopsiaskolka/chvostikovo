@@ -51,12 +51,27 @@ export async function checkFromGit(base,head,{git=execFileSync}={}){
 }
 // Compare the whole candidate against its configured PR target on every push.
 // The remote feature tip is not the PR base, including after the first push.
-export function pushReviewBase(head,target='origin/main',{git=execFileSync,remoteRef,remoteHead}={}){
+export function pushReviewBase(head,target='origin/main',{git=execFileSync,remoteRef,remoteHead,remoteName}={}){
  if(!sha(head)||!/^[-a-zA-Z0-9_./]+$/.test(target)||target.startsWith('-'))throw Error('invalid push target');
  const targetBranch=target.replace(/^[^/]+\//,'');
  const ref=remoteRef==='refs/heads/'+targetBranch&&sha(remoteHead)&&!/^0+$/.test(remoteHead)?remoteHead:target;
- const base=git('git',['merge-base',head,ref],{encoding:'utf8'}).trim();
+ const options={encoding:'utf8',stdio:['pipe','pipe','pipe'],env:{...process.env,GIT_TERMINAL_PROMPT:'0',GCM_INTERACTIVE:'Never'}};
+ let base;
+ try{base=git('git',['rev-parse','--verify',ref+'^{commit}'],options).trim();}
+ catch{
+  // Only a Starter-created neutral root and a verified empty remote permit
+  // the first project push. Missing/stale refs in existing repos still block.
+  if(!/^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(remoteName||''))throw Error('missing PR target; fetch the configured target before push');
+  try{
+   base=git('git',['config','--local','--get','qa.bootstrapSeed'],options).trim();
+   if(!sha(base)||git('git',['rev-list','--max-parents=0',base],options).trim()!==base)throw Error('invalid neutral seed');
+   const paths=git('git',['ls-tree','-r','--name-only',base],options).trim().split('\n');
+   if(['.qa/baseline.json','.github/workflows/qa-ci.yml','.githooks/pre-push','scripts/qa-test-sync.mjs','scripts/qa-impact-core.mjs'].some(p=>!paths.includes(p))||paths.some(p=>!/^scripts\/qa-[\w.-]+\.mjs$/.test(p)&&!['.qa/baseline.json','.github/workflows/qa-ci.yml','.githooks/pre-push','.gitattributes'].includes(p)))throw Error('seed contains product or unknown source');
+   if(git('git',['ls-remote','--heads',remoteName],options).trim())throw Error('remote is not empty');
+  }catch{throw Error('bootstrap requires a neutral Starter root and a verified empty remote; fetch existing production instead');}
+ }
  if(!sha(base))throw Error('unresolved PR target');
+ try{git('git',['merge-base','--is-ancestor',base,head],options);}catch{throw Error('candidate must integrate current PR target before push');}
  return base;
 }
 if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
@@ -67,7 +82,7 @@ if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.u
   for(const line of lines){
    const fields=line.trim().split(/\s+/);head=fields[1];base=fields[3];
    if(/^0+$/.test(head))continue;
-   try{base=pushReviewBase(head,process.argv[3]||'origin/main',{remoteRef:fields[2],remoteHead:fields[3]});}catch{base='';}
+   try{base=pushReviewBase(head,process.argv[3]||'origin/main',{remoteRef:fields[2],remoteHead:fields[3],remoteName:process.argv[4]});}catch(e){console.error('qa.testSync '+JSON.stringify({complete:false,status:'blocked',reason:e.message}));failed=true;continue;}
    const result=await checkFromGit(base,head);console.error('qa.testSync '+JSON.stringify(result));failed ||= !result.complete;
   }
   process.exitCode=failed?1:0;
