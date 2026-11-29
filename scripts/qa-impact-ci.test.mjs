@@ -16,7 +16,7 @@ test('new component needs no named exception',()=>{
  assert.deepEqual(preparePlan({...input,changes:[{status:'A',path:'src/new.js'},...changes('src/page.js')],after:snap(next)}).tests,['tests/hero.test.js']);
 });
 test('unknown, critical, build, missing inventory and policy fail closed',()=>{
- for(const patch of [{changes:changes('src/unknown.js')},{changes:changes('src/hero.js','package.json')},{changes:changes('src/hero.js','.github/workflows/ci.yml')},{inventory:['tests/hero.test.js']},{after:{...input.after,complete:false}},{changes:changes('src/crm.js'),after:snap(edit('src/crm.js'))},{changes:changes('src/hero.js'),after:snap(edit('src/hero.js','src/nav.js'))}])assert.equal(preparePlan({...input,...patch}).mode,'full');
+ for(const patch of [{changes:changes('src/unknown.js')},{changes:changes('src/hero.js','package.json')},{changes:changes('src/hero.js','.github/workflows/ci.yml')},...['tools/customer-ci-impact.cjs','scripts/public-web-impact.cjs','vercel.json','wrangler.toml','vite.config.pages.ts'].map(p=>({changes:changes('src/hero.js',p)})),{inventory:['tests/hero.test.js']},{after:{...input.after,complete:false}},{changes:changes('src/crm.js'),after:snap(edit('src/crm.js'))},{changes:changes('src/hero.js'),after:snap(edit('src/hero.js','src/nav.js'))}])assert.equal(preparePlan({...input,...patch}).mode,'full');
 });
 test('NUL diff parser rejects unsafe or incomplete Git evidence',()=>{assert.deepEqual(parseDiff('M\0src/hero.js\0'),changes('src/hero.js'));assert.throws(()=>parseDiff('M\0../escape\0'));assert.throws(()=>parseDiff('T\0src/a\0'));assert.throws(()=>parseDiff('M\0src/a'));});
 const git=(_cmd,args)=>args[0]==='rev-parse'?head+'\n':args[0]==='status'?'':args[0]==='diff'?'M\0src/hero.js\0':'';
