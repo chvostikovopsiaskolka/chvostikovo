@@ -1332,7 +1332,8 @@ async function assertPaidInterestModal(browser,engine){
         await page.setViewportSize({width,height:width===320?720:844});
         const g=await modal.evaluate((el,step)=>{
           const close=el.querySelector(':scope > button'),title=el.querySelector('[data-lead-dialog-intro] h2'),progress=el.querySelector('[aria-live="polite"]'),form=el.querySelector('[data-lead-step-form]'),label=el.querySelector('label.label-sm');
-          const r=close.getBoundingClientRect(),t=title.getBoundingClientRect(),p=progress.getBoundingClientRect(),m=el.getBoundingClientRect();
+          const textRange=document.createRange();textRange.selectNodeContents(title);
+          const r=close.getBoundingClientRect(),t=textRange.getBoundingClientRect(),p=progress.getBoundingClientRect(),m=el.getBoundingClientRect();
           const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
           const target=step===1?t:p;
           return {width:r.width,height:r.height,inside:r.right<=m.right&&r.top>=m.top,hit:close.contains(hit),clear:r.bottom<=target.top+1||r.left>=target.right-1||r.top>=target.bottom-1,progressClear:r.bottom<=p.top+1||r.left>=p.right-1||r.top>=p.bottom-1,align:getComputedStyle(title).textAlign,ink:getComputedStyle(form).getPropertyValue('--color-forest').trim(),labelColor:label?getComputedStyle(label).color:null,overflow:form.scrollWidth>form.clientWidth+1};
