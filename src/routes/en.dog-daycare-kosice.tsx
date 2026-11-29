@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Hero } from "@/components/site/Hero";
 import { MobileDock } from "@/components/site/MobileDock";
-import { ReviewReasons } from "@/components/site/Reviews";
+import { ReviewReasons, Reviews } from "@/components/site/Reviews";
 import { About, Care, FriendshipApplication, Partners } from "@/components/site/Story";
 import { Pricing, Requirements, FirstVisit, Faq } from "@/components/site/Info";
 import { DaycarePhotoCarousel } from "@/components/site/DaycarePhotoCarousel";
@@ -113,21 +113,22 @@ function EnglishDogDaycarePage() {
   }, [heroInquiryOpen]);
   return <div className="min-h-screen bg-background">
     <main>
-      <Hero language="en" mobileInquiryOpen={heroInquiryOpen} onMobileInquiryOpen={()=>{if(heroInquiryOpen)scrollToInquiry();else setHeroInquiryOpen(true);}} />
+      <Hero language="en" mobileInquiryOpen={true} onMobileInquiryOpen={()=>{if(heroInquiryOpen)scrollToInquiry();else setHeroInquiryOpen(true);}} />
       <EnglishHeader />
-      {heroInquiryOpen && <section id="home-hero-interest" ref={heroInquiryRef} data-home-hero-revealed-form className="relative scroll-mt-20 overflow-hidden bg-card px-4 pb-11 pt-6 lg:hidden">
+      <section id="home-hero-interest" ref={heroInquiryRef} data-home-hero-revealed-form className="relative scroll-mt-20 bg-card px-4 pb-8 pt-5 lg:hidden">
         <SectionAmbientPaws />
-        <div data-lead-form-shell className="form-liquid-surface relative z-10 mx-auto max-w-xl overflow-hidden rounded-[26px] px-4 py-6 min-[390px]:px-6">
-          <h2 data-lead-form-intro tabIndex={-1} className="font-display text-center text-lg font-bold text-forest focus:outline-none">What are you looking for for your dog?</h2>
-          <p data-lead-form-intro className="mt-2 mb-4 text-center text-sm text-muted-foreground">Fill in a short <strong className="font-bold text-forest">no-obligation enquiry</strong>. We will be in touch.</p>
+        <div data-lead-form-shell data-compact-hero-form className="form-liquid-surface relative z-10 mx-auto max-w-xl rounded-[26px] px-3 py-3 min-[390px]:px-4">
+          <h2 data-lead-form-intro tabIndex={-1} className="sr-only focus:outline-none">What are you looking for for your dog?</h2>
+          <p data-lead-form-intro className="sr-only">Fill in a short <strong className="font-bold text-forest">no-obligation enquiry</strong>. We will be in touch.</p>
           <EnglishInquiryForm trackingSource="en_hero_mobile_form" questionInHeading compact />
         </div>
-      </section>}
+      </section>
       <ReviewReasons variant="home" withVideo showCta={false} language="en" />
       <About language="en" homeLayout />
       <DaycarePhotoCarousel language="en" />
       <HomePuppyChecker language="en" />
       <Pricing interestMode homeLayout language="en" />
+      <Reviews variant="hero" language="en" />
       <FriendshipApplication language="en" />
       <Requirements id="requirements" language="en" title="What your dog needs before daycare" />
       <Care language="en" showEmbeddedFriendship={false} showInterest={false} showContextFaq={false} homeCombined />

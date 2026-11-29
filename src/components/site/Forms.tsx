@@ -174,12 +174,6 @@ export function ShortForm({
 
   return (
     <form onSubmit={onSubmit} onInputCapture={progress.onInputCapture} onBlurCapture={progress.onBlurCapture} onInvalidCapture={progress.onInvalidCapture} onChangeCapture={(e) => { onFormChange(); progress.onChangeCapture(e); }} className="space-y-3 text-left sm:space-y-3.5">
-      <div>
-        <label className="label-sm" htmlFor={`s-${formId}-meno`}>
-          Meno majiteľa *
-        </label>
-        <input id={`s-${formId}-meno`} name="meno" autoComplete="name" required className="field" placeholder="Vaše meno" />
-      </div>
       <InquiryDogFields idPrefix={`s-${formId}`} />
       {showChatDogFields && (
         <>
@@ -190,7 +184,24 @@ export function ShortForm({
           </div>
         </>
       )}
-      {!showQuestionField && <PhoneField id={`s-${formId}-tel`} name="telefon" />}
+      {showQuestionField ? <>
+      <div>
+        <label className="label-sm" htmlFor={`s-${formId}-meno`}>
+          Meno majiteľa *
+        </label>
+        <input id={`s-${formId}-meno`} name="meno" autoComplete="name" required className="field" placeholder="Vaše meno" />
+      </div>
+      </> : (
+          <div data-inquiry-owner-row className="grid min-w-0 grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] items-start gap-2 sm:grid-cols-2">
+            <div className="min-w-0">
+              <label className="label-sm" htmlFor={`s-${formId}-meno`}>
+                Meno majiteľa *
+              </label>
+              <input id={`s-${formId}-meno`} name="meno" autoComplete="name" required className="field min-w-0 w-full" placeholder="Vaše meno" />
+            </div>
+            <PhoneField className="min-w-0 [&_select]:px-1 [&_input]:px-1.5 sm:[&_select]:px-2 [&_input]:min-w-0" id={`s-${formId}-tel`} name="telefon" />
+          </div>
+      )}
       <div>
         <label className="label-sm" htmlFor={`s-${formId}-email`}>{showQuestionField ? "E-mail *" : "E-mail (nepovinné)"}</label>
         <input id={`s-${formId}-email`} name="email" type="email" autoComplete="email" maxLength={254} className="field" placeholder="vas@email.sk" required={showQuestionField} />

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Header } from "@/components/site/Header";
 import { Hero } from "@/components/site/Hero";
 import { Gallery } from "@/components/site/Gallery";
-import { ReviewReasons } from "@/components/site/Reviews";
+import { ReviewReasons, Reviews } from "@/components/site/Reviews";
 import { Care, About, Partners, FriendshipApplication } from "@/components/site/Story";
 import { Requirements, FirstVisit, Pricing, Faq, HOME_PRIMARY_FAQ } from "@/components/site/Info";
 import { UsefulInfo } from "@/components/site/UsefulInfo";
@@ -88,26 +88,25 @@ function Index() {
   return (
     <div className="min-h-screen bg-background">
       <main>
-        <Hero onMobileInquiryOpen={openHeroInquiry} mobileInquiryOpen={heroInquiryOpen} />
+        <Hero onMobileInquiryOpen={openHeroInquiry} mobileInquiryOpen={true} />
         <Header desktopHome />
-        {heroInquiryOpen && (
           <section id="home-hero-interest" ref={heroInquiryRef} data-home-hero-revealed-form
-            className="relative scroll-mt-20 overflow-hidden bg-card px-4 pb-11 pt-6 lg:hidden">
+            className="relative scroll-mt-20 bg-card px-4 pb-8 pt-5 lg:hidden">
             <SectionAmbientPaws />
-            <div data-lead-form-shell className="form-liquid-surface relative z-10 mx-auto max-w-xl overflow-hidden rounded-[26px] px-4 py-6 min-[390px]:px-6">
-              <h2 data-lead-form-intro tabIndex={-1} className="font-display text-center text-lg font-bold text-forest focus:outline-none">
+            <div data-lead-form-shell data-compact-hero-form className="form-liquid-surface relative z-10 mx-auto max-w-xl rounded-[26px] px-3 py-3 min-[390px]:px-4">
+              <h2 data-lead-form-intro tabIndex={-1} className="sr-only focus:outline-none">
                 {INQUIRY_TITLE}
               </h2>
-              <p data-lead-form-intro className="mt-2 mb-4 text-center text-sm text-muted-foreground">Vyplňte krátky <strong className="font-bold text-forest">nezáväzný formulár</strong>. Ozveme sa vám.</p>
+              <p data-lead-form-intro className="sr-only">Vyplňte krátky <strong className="font-bold text-forest">nezáväzný formulár</strong>. Ozveme sa vám.</p>
               <LeadStepForm trackingSource="home_hero_interest_mobile" questionInHeading compact />
             </div>
           </section>
-        )}
         <ReviewReasons variant="home" withVideo showCta={false} />
         <About homeLayout />
         <DaycarePhotoCarousel />
         <HomePuppyChecker />
         <Pricing interestMode homeLayout />
+        <Reviews variant="hero" />
         <FriendshipApplication />
         <Requirements />
         <Care showEmbeddedFriendship={false} showInterest={false} showContextFaq={false} homeCombined />

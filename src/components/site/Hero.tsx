@@ -5,9 +5,7 @@ import { useState } from "react";
 import { LeadStepForm } from "./LeadStepForm";
 import { LEAD_REVIEW_GAP_PHOTOS } from "./DaycarePhotoCarousel";
 import { PhotoLightbox } from "./PhotoLightbox";
-import { Reviews } from "./Reviews";
 import { PawTrailBackground } from "./PawTrailBackground";
-import { SchoolmatesFormCrown } from "./SchoolmatesFormCrown";
 import { trackMarketingInteraction } from "@/lib/analytics";
 import { trackCookielessInteraction } from "@/lib/cookieless-interactions";
 
@@ -63,8 +61,8 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
         </div>
 
         {/* Desktop layout */}
-        <div className="hidden lg:grid lg:grid-cols-[1.05fr_0.95fr] lg:items-end lg:gap-10">
-          <div className="home-hero-column self-start flex min-w-0 flex-col lg:pt-20">
+        <div className="hidden lg:grid lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-10">
+          <div className="home-hero-column flex min-w-0 flex-col">
             <p className="order-1 mx-0 mb-3 mt-0 font-display text-sm font-bold uppercase tracking-[0.16em] text-coral-dark">
               {t("Denná starostlivosť o stredných a veľkých psíkov", "Daycare for medium and large dogs")}
             </p>
@@ -85,21 +83,19 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
           </div>
 
           <div id="home-hero-inline-form" className="min-w-0">
-            <SchoolmatesFormCrown compact />
-            <div data-lead-form-shell data-home-form-panel className="form-liquid-surface rounded-4xl border border-white/50 bg-card/20 px-8 pt-9 pb-8 shadow-soft ring-1 ring-forest/8 backdrop-blur-[1px]">
-              <h2 data-lead-form-intro className={"text-center text-xl text-forest " + (language === "sk" ? "sm:whitespace-nowrap" : "")}>
+            <div data-lead-form-shell data-home-form-panel data-compact-hero-form className="form-liquid-surface rounded-4xl border border-white/50 bg-card/20 px-6 py-4 shadow-soft ring-1 ring-forest/8 backdrop-blur-[1px]">
+              <h2 data-lead-form-intro className="sr-only">
                 {t(INQUIRY_TITLE, "What are you looking for for your dog?")}
               </h2>
-              <p data-lead-form-intro className="mt-2 mb-4 text-center text-sm text-muted-foreground">
+              <p data-lead-form-intro className="sr-only">
                 {language === "en" ? <>Fill in a short <strong className="font-bold text-forest">no-obligation enquiry</strong>. We will be in touch.</> : <>Vyplňte krátky <strong className="font-bold text-forest">nezáväzný formulár</strong>. Ozveme sa vám.</>}
               </p>
 
-              {language === "en" ? <EnglishInquiryForm questionInHeading trackingSource="en_hero_desktop_inline" /> : <LeadStepForm questionInHeading trackingSource="hero_desktop_inline" />}
+              {language === "en" ? <EnglishInquiryForm questionInHeading compact trackingSource="en_hero_desktop_inline" /> : <LeadStepForm questionInHeading compact trackingSource="hero_desktop_inline" />}
             </div>
           </div>
         </div>
       </div>
-      <div className="relative z-10 mt-11 sm:mt-10 lg:mt-5"><Reviews variant="hero" language={language} /></div>
       <PhotoLightbox photos={LEAD_REVIEW_GAP_PHOTOS} active={activePhoto}
         onChange={setActivePhoto} onClose={() => setActivePhoto(null)} language={language} />
     </section>

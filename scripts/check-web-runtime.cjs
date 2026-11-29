@@ -115,6 +115,8 @@ async function assertLeadContactIntro(form) {
       modal:!modalIntro||(modalIntro.getBoundingClientRect().height<=1&&!!document.getElementById(title)?.textContent)};
   });
   if(!state.shell||!state.hidden||!state.modal)throw new Error('Shared form introduction remains in contact layout: '+JSON.stringify(state));
+  const rows=await form.evaluate(el=>{const dog=el.querySelector('[data-inquiry-dog-fields]'),owner=el.querySelector('[data-inquiry-owner-row]'),name=owner?.querySelector('input[autocomplete="name"]'),phone=owner?.querySelector('input[type="tel"]'),email=el.querySelector('input[type="email"]');if(!dog||!owner||!name||!phone||!email)return false;const a=dog.getBoundingClientRect(),b=owner.getBoundingClientRect(),c=email.getBoundingClientRect(),n=name.getBoundingClientRect(),p=phone.getBoundingClientRect();return a.bottom<=b.top+1&&b.bottom<=c.top+1&&Math.abs(n.top-p.top)<=4&&n.right<=p.left&&p.width>=60&&owner.scrollWidth<=owner.clientWidth+1;});
+  if(!rows)throw new Error('Enquiry contact rows must preserve dog first, name and phone side by side, email last');
 }
 
 
@@ -456,6 +458,7 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
     single:document.querySelector('#lead-pricing article')?.textContent,
   }),expected);
   if(structure.order.filter(id=>expected.order.includes(id)).join('|')!==expected.order.join('|')||
+    !await page.locator('section.hero-safe-top #aria-hero-form [data-lead-step-form]').count()||
     structure.faq.join('|')!=='eligibility|supervision|first-visit|first-group|taxi|puppies'||structure.forms!==2||structure.benefits!==3||structure.requirements!==4||
     structure.carousel!==1||!structure.checker||!structure.faqLast||!structure.health||!structure.inquiryHeadings||!structure.inquirySubtitles||structure.mapLinks.length<2||structure.mapLinks.some(link=>link!==expected.MAP_LINK)||structure.robots!=='noindex, follow'||!structure.separated||structure.daily!=='20 € / deň'||
     structure.single.includes('10 vstupov')||!structure.single.includes('Pondelok – piatok'))throw new Error('Campaign content structure: '+JSON.stringify(structure));
@@ -478,10 +481,10 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
         const left=Math.min(...children.map(r=>r.left)),right=Math.max(...children.map(r=>r.right)),top=Math.min(...children.map(r=>r.top)),bottom=Math.max(...children.map(r=>r.bottom));
         return {left,right,top,bottom,width:right-left,height:bottom-top};
       };
-      const title=box('main h1'),pills=box('[data-lead-hero-pills]'),photos=box('[data-lead-hero-photos]'),cta=box('[data-aria-lead-hero-cta]'),proof=box('#recenzie h2');
+      const title=box('main h1'),pills=box('[data-lead-hero-pills]'),photos=box('[data-lead-hero-photos]'),cta=box('[data-aria-lead-hero-cta]'),proof=box('#aria-hero-form [data-lead-step-form]');
       const aria=box('[data-aria-message]'),dock=box('[data-aria-dock]'),face=box('[data-aria-dock] img[alt^="Aria"]');
       const visiblePills=[...document.querySelectorAll('[data-lead-hero-pill]')].filter(el=>getComputedStyle(el).display!=='none');
-      const elements=[title,pills,photos,cta,proof];
+      const elements=[title,pills,photos,cta];
       return {overflow:document.documentElement.scrollWidth>innerWidth+1,
         visible:elements.every(r=>r&&r.width>0&&r.top>=0&&r.bottom<=Math.min(aria.top,face.top,dock.top)+1),
         desktop:(()=>{if(innerWidth<1024)return true;
@@ -517,12 +520,12 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
         pillBold:visiblePills.every(el=>Number(getComputedStyle(el).fontWeight)>=700),
         pillGap:parseFloat(getComputedStyle(document.querySelector('[data-lead-hero-pills]')).columnGap),
         photoCrop:(()=>{const imgs=[...document.querySelectorAll('[data-lead-hero-photo] img')],short=innerWidth<640&&innerHeight<=740;return imgs.length===2&&imgs.every(el=>getComputedStyle(el).objectFit==='cover'&&getComputedStyle(el).objectPosition===(innerWidth>=1024?'50% 0%':short?'50% 35%':innerWidth<640?'50% 58%':'50% 50%'))&&(!short||innerWidth<390||(imgs.every(el=>el.getBoundingClientRect().height>=108)&&cta.top-photos.bottom>=14));})(),
-        reviewGap:parseFloat(getComputedStyle(document.querySelector('[data-aria-lead-review-spacing]')).marginTop),
+        reviewGap:parseFloat(getComputedStyle(document.querySelector('[data-aria-lead-form-spacing]')).marginTop),
         galleryBelow:box('#lead-photo-carousel').top>=innerHeight-2,
         greetingFit:(()=>{const p=document.querySelector('[data-aria-bubble-greeting]'),range=document.createRange();range.selectNodeContents(p);const rects=[...range.getClientRects()].filter(r=>r.width>0&&r.height>0);const expected=innerWidth<640?'Ahoj, volám sa Aria. Čo ťa zaujíma?':'Ahoj, volám sa Aria. Čo ťa zaujíma v našej škôlke?';return p.innerText.replace(/\s+/g,' ').trim()===expected&&new Set(rects.map(r=>Math.round(r.top))).size===1&&p.scrollWidth<=p.clientWidth+1&&Math.abs(p.getBoundingClientRect().right-Math.max(...rects.map(r=>r.right))-parseFloat(getComputedStyle(p).paddingRight))<=2&&(innerWidth>=640||face.left>=6&&face.left<=10);})(),
         compactLauncher:(()=>{const buttons=[...document.querySelectorAll('[data-aria-bubble-question]')],s=box('[data-aria-speech]'),rs=buttons.map(e=>e.getBoundingClientRect());return rs.length===2&&Math.abs(rs[0].top-rs[1].top)<2&&rs[0].right<rs[1].left&&rs.every(r=>r.height>=44&&r.left>=s.left&&r.right<=s.right)&&buttons.every(e=>e.scrollWidth<=e.clientWidth+1&&Math.abs(parseFloat(getComputedStyle(e).borderTopLeftRadius)-12)<0.5&&Math.abs(parseFloat(getComputedStyle(e).borderBottomRightRadius)-12)<0.5);})(),
         // Test a shorter in-app-sized viewport and the full review cards, not only their heading.
-        mobileLauncherLayout:(()=>{if(innerWidth>=640)return true;const service=box('[data-aria-service-group]'),speech=box('[data-aria-speech]');const cards=[...document.querySelectorAll('#recenzie [data-review-card]')].map(e=>e.getBoundingClientRect());const cardBottom=Math.max(...cards.map(r=>r.bottom));const gap=Math.min(speech.top,face.top)-cardBottom;const guide=getComputedStyle(document.querySelector('[data-aria-guide]'));return cards.length>0&&service.top<=64&&parseFloat(guide.bottom)>=12&&speech.bottom<=innerHeight-12&&gap>=4;})(),
+        mobileLauncherLayout:(()=>{if(innerWidth>=640)return true;const service=box('[data-aria-service-group]'),speech=box('[data-aria-speech]');const form=document.querySelector('#aria-hero-form [data-lead-step-form]');const rect=form.getBoundingClientRect(),choices=[...form.querySelectorAll('label:has(input[name="zaujem"]) > span')];const guide=getComputedStyle(document.querySelector('[data-aria-guide]'));return choices.length===3&&rect.left>=0&&rect.right<=innerWidth+1&&rect.height<=210&&rect.top>=cta.bottom&&choices.every(el=>el.getBoundingClientRect().height>=44&&el.scrollWidth<=el.clientWidth+1)&&service.top<=64&&parseFloat(guide.bottom)>=12&&speech.bottom<=innerHeight-12;})(),
         dockInside:dock.top>=0&&dock.bottom<=innerHeight+1,
         ctaHeight:cta.height,proofBottom:proof.bottom,ariaTop:aria.top,faceWidth:face?.width,
         widget:(()=>{const speech=box('[data-aria-speech]');const tail=document.querySelector('[data-aria-speech] [data-aria-tail]');return dock.height<=1&&Math.abs(face.width-(innerWidth>=640?104:Math.min(84,Math.max(60,innerWidth*.2-4))))<2&&
@@ -2944,7 +2947,7 @@ async function assertPublicContent(browser,engine){
               await enquiry.getByRole('button', { name: 'Späť' }).click();
               const hasCorrectOrder = await page.evaluate(() => {
                 const ids = window.location.pathname === '/psia-skolka-kosice/'
-                  ? ['recenzie', 'lead-photo-carousel', 'lead-pricing', 'lead-first-visit', 'aria-hero-form', 'aria-first-visit-form', 'aria-caretakers', 'aria-about',
+                  ? ['aria-hero-form', 'aria-first-visit-form', 'lead-photo-carousel', 'lead-pricing', 'recenzie', 'lead-first-visit', 'aria-caretakers', 'aria-about',
                       'lead-benefits', 'lead-requirements', 'aria-puppy-check', 'aria-mosaic', 'lead-friendship-form', 'lead-faq']
                   : ['recenzie', 'aria-caretakers', 'aria-about', 'aria-early-faq', 'aria-mosaic',
                      'lead-benefits', 'lead-pricing', 'lead-requirements', 'lead-faq',
@@ -3369,9 +3372,9 @@ async function assertPublicContent(browser,engine){
                   if (await pair.count() !== 2 || !await button.isVisible() ||
                       (await button.innerText()).trim() !== 'Mám záujem o škôlku' ||
                       await hero.locator('[data-lead-step-form]:visible').count() !== 0 ||
-                      await page.locator('[data-home-hero-revealed-form]').count() !== 0 ||
+                      await page.locator('[data-home-hero-revealed-form]:visible').count() !== 1 ||
                       await hero.locator('.hero-cta-pair:visible').count())
-                    throw new Error('Mobile Hero must show two photos, CTA, then reviews, with form initially closed: ' + width);
+                    throw new Error('Mobile Hero must show two photos, CTA and one immediately available enquiry: ' + width);
                 } else {
                   if ((await primary.innerText()).trim() !== 'Chcem zistiť viac' || await hero.locator('.hero-cta-secondary').count())
                     throw new Error('Desktop home learn-more CTA changed: ' + width);
@@ -3384,7 +3387,7 @@ async function assertPublicContent(browser,engine){
                 if (width >= 1024 && !await hero.locator('[data-lead-step-form]:visible').first().isVisible())
                   throw new Error('Desktop home guided form missing');
                 const layout = await page.evaluate(expectedTitle => {
-                  const ids=['top','preco-chvostikovo','o-nas','aria-puppy-check','cennik','psie-priatelstva','podmienky','starostlivost','preco','priestory','prva-navsteva','prva-navsteva-form','faq','informujte-sa'];
+                  const ids=['top','preco-chvostikovo','o-nas','aria-puppy-check','cennik','recenzie','psie-priatelstva','podmienky','starostlivost','preco','priestory','prva-navsteva','prva-navsteva-form','faq','informujte-sa'];
                   const nodes=ids.map(id=>document.getElementById(id));
                   const photo=document.querySelector('#o-nas img'), benefits=document.querySelector('#o-nas [data-hero-benefits]');
                   const cutout=document.querySelector('[data-schoolmates-cutout]');
@@ -3422,7 +3425,7 @@ async function assertPublicContent(browser,engine){
                     mobileHeroPhotoOrder:innerWidth>=1024 || (() => {
                       const images=[...document.querySelectorAll('#top [data-home-hero-photo] img')];
                       const cta=document.querySelector('#top [data-home-hero-interest-cta]');
-                      const reviews=document.querySelector('#top #recenzie');
+                      const reviews=document.querySelector('#home-hero-interest');
                       if (images.length!==2 || !cta || !reviews) return false;
                       const a=images[0].getBoundingClientRect(), b=images[1].getBoundingClientRect();
                       const c=cta.getBoundingClientRect(), d=reviews.getBoundingClientRect();
@@ -3442,7 +3445,7 @@ async function assertPublicContent(browser,engine){
                       const title=section?.querySelector('h1')?.getBoundingClientRect();
                       const photos=section?.querySelector('[data-home-hero-photos]')?.getBoundingClientRect();
                       const cta=section?.querySelector('[data-home-hero-interest-cta]')?.getBoundingClientRect();
-                      const reviews=section?.querySelector('#recenzie')?.getBoundingClientRect();
+                      const reviews=document.querySelector('#home-hero-interest')?.getBoundingClientRect();
                       if(!section || !title || !photos || !cta || !reviews) return false;
                       const shortNarrow=innerWidth<380 && innerHeight<=800;
                       const topSpace=parseFloat(getComputedStyle(section).paddingTop);
@@ -3456,7 +3459,7 @@ async function assertPublicContent(browser,engine){
                       return !!third && getComputedStyle(third).borderTopWidth==='0px';
                     })(),
                     warmExplore:innerWidth<1024||(()=>{const style=getComputedStyle(document.getElementById('home-hero-learn-more'));return style.backgroundColor==='rgb(255, 255, 255)'&&style.color==='rgb(169, 84, 0)'&&style.boxShadow!=='none';})(),
-                    desktopCtaWithinForm:innerWidth<1024||document.getElementById('home-hero-learn-more').getBoundingClientRect().bottom<=document.querySelector('#home-hero-inline-form [data-home-form-panel]').getBoundingClientRect().bottom+2,
+                    desktopCtaWithinForm:innerWidth<1024||(()=>{const a=document.getElementById('home-hero-learn-more').getBoundingClientRect(),b=document.querySelector('#home-hero-inline-form [data-home-form-panel]').getBoundingClientRect();return a.right<=b.left+2&&b.width>0;})(),
                     friendshipInline:!!document.querySelector('[data-home-friendship-form] #home-friendship-application')&&!document.getElementById('zaujem-po-priatelstvach')&&!document.querySelector('#preco button')&&!!document.querySelector('#starostlivost #preco'),
                     freeVisitBadge:(()=>{const el=document.querySelector('#prva-navsteva [data-home-free-visit]');return !!el&&getComputedStyle(el).backgroundColor==='rgb(255, 164, 20)'&&parseFloat(getComputedStyle(el).paddingTop)>=10;})(),
                     pricing:cards.length===2 && Math.abs(cards[0].top-cards[1].top)<2 && Math.abs(cards[0].bottom-cards[1].bottom)<2 && cards[1].left>=cards[0].right+7 && included.top>=prices.bottom+7 && Math.abs(included.left-prices.left)<3 && Math.abs(included.right-prices.right)<3 && !document.querySelector('#cennik button'),
@@ -3498,7 +3501,7 @@ async function assertPublicContent(browser,engine){
                     formDepth:getComputedStyle(document.querySelector('#informujte-sa [data-home-inquiry-card]')).boxShadow.includes('rgb'),
                     heroFormOrDesktopCta: innerWidth < 1024
                       ? !!document.querySelector('#top [data-home-hero-interest-cta]') &&
-                        [...document.querySelectorAll('#top [data-lead-step-form]')].every(el=>el.getBoundingClientRect().height===0)
+                        [...document.querySelectorAll('#top [data-lead-step-form]')].every(el=>el.getBoundingClientRect().height===0)&&document.querySelector('#home-hero-interest [data-lead-step-form]').getBoundingClientRect().height>0
                       : getComputedStyle(document.querySelector('#top .home-hero-desktop-cta .hero-cta-primary')).boxShadow!=='none',
                     conditionsNext:document.getElementById('psie-priatelstva').nextElementSibling?.id==='podmienky',
                     opaqueCards:innerWidth<640 || getComputedStyle(videoGrid).backgroundColor==='rgba(0, 0, 0, 0)',
@@ -3560,15 +3563,15 @@ async function assertPublicContent(browser,engine){
                   // Narrow Android short viewport: review proof visible above
                   // the dock; controls remain >=44px despite compact mode.
                   await page.setViewportSize({width:320,height:760});
-                  await page.locator('#top #recenzie').scrollIntoViewIfNeeded();
+                  await page.locator('#home-hero-interest [data-lead-step-form]').scrollIntoViewIfNeeded();
                   const narrow=await page.evaluate(()=>{
-                    const review=document.querySelector('#top #recenzie [data-review-card]')?.getBoundingClientRect();
+                    const review=document.querySelector('#home-hero-interest [data-lead-step-form]')?.getBoundingClientRect();
                     const dock=document.querySelector('.mobile-dock[data-variant="main"]')?.getBoundingClientRect();
                     const item=document.querySelector('.mobile-dock[data-variant="main"] .mobile-dock-item')?.getBoundingClientRect();
                     return {visible:review&&dock?Math.min(review.bottom,dock.top)-review.top:0, buttonHeight:item?.height};
                   });
                   if (narrow.visible<110 || narrow.buttonHeight<44 || narrow.buttonHeight>55)
-                    throw new Error('Narrow Android reviews covered by dock: '+JSON.stringify(narrow));
+                    throw new Error('Narrow Android enquiry covered by dock: '+JSON.stringify(narrow));
                   await page.setViewportSize({width:320,height:844});
                   await page.evaluate(() => window.scrollTo(0, 0));
                 }

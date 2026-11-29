@@ -163,12 +163,14 @@ export function EnglishInquiryForm({
       <div className={step === 2 ? "space-y-3.5" : "hidden"} aria-hidden={step !== 2}>
         <h3 className="font-display text-lg font-bold leading-snug text-forest sm:text-xl">Contact details</h3>
         <p className="text-sm leading-relaxed text-forest/70">Leave your contact details and we will get in touch.</p>
-        <div>
-          <label className="label-sm" htmlFor={`en-${formId}-name`}>Your name *</label>
-          <input id={`en-${formId}-name`} name="name" autoComplete="name" required className="field" placeholder="Your name" />
-        </div>
         <InquiryDogFields idPrefix={`en-${formId}`} language="en" />
-        <PhoneField id={`en-${formId}-phone`} name="phone" label="Phone / WhatsApp *" language="en" />
+        <div data-inquiry-owner-row className="grid min-w-0 grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] items-start gap-2 sm:grid-cols-2">
+          <div className="min-w-0">
+            <label className="label-sm" htmlFor={`en-${formId}-name`}>Your name *</label>
+            <input id={`en-${formId}-name`} name="name" autoComplete="name" required className="field min-w-0 w-full" placeholder="Your name" />
+          </div>
+          <PhoneField className="min-w-0 [&_select]:px-1 [&_input]:px-1.5 sm:[&_select]:px-2 [&_input]:min-w-0" id={`en-${formId}-phone`} name="phone" label="Phone / WhatsApp *" language="en" />
+        </div>
         <div>
           <label className="label-sm" htmlFor={`en-${formId}-email`}>Email (optional)</label>
           <input id={`en-${formId}-email`} name="email" type="email" autoComplete="email" maxLength={254} className="field" placeholder="you@example.com" />
