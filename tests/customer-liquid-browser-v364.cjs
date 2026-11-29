@@ -12,27 +12,40 @@ async function assertPawsTransmit(page,selector,background){
  assert(visible>=20&&max>=8,selector+' must visibly transmit actual background paws: '+JSON.stringify({visible,max}));console.log('PASS actual paw transmission',selector,{visible,max});
 }
 
-(async()=>{
+const {test,after}=require('node:test');
+const output=process.env.V3_SCREENSHOTS||'/tmp';fs.mkdirSync(output,{recursive:true});
  const packed=process.env.PACKED_CHROMIUM?require(process.env.PACKED_CHROMIUM):null;
  const launch=()=>chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:packed?packed.args:['--no-sandbox']});
- let browser;try{browser=await launch();for(const dogs of [1,2])for(const width of [320,360,390,430,844,1280]){
+let browserPromise;
+async function createScenario(dogs,width){
+ const browser=await(browserPromise||=launch());
   const height=width===844?390:844,context=await browser.newContext({viewport:{width,height},isMobile:width<1280,hasTouch:true,serviceWorkers:'block',userAgent:'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/138.0.0.0 Mobile Safari/537.36'}),page=await context.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',async route=>{const url=new URL(route.request().url()),f=path.join(process.cwd(),url.pathname==='/'?'index.html':url.pathname);if(url.hostname==='inbox.fixture'&&fs.existsSync(f))await route.fulfill({body:fs.readFileSync(f),contentType:f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':f.endsWith('.png')?'image/png':'text/html'});else if(url.pathname.includes('/storage/'))await route.fulfill({body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4AWP4DwQACfsD/c8LaHIAAAAASUVORK5CYII=','base64'),contentType:'image/png'});else await route.fulfill({body:'[]',contentType:'application/json'});});
   await page.addInitScript(()=>{const NativeDate=Date;window.Date=class extends NativeDate{constructor(...args){super(...(args.length?args:[window.__calendarTestNowV442||NativeDate.now()]));}static now(){return window.__calendarTestNowV442?new NativeDate(window.__calendarTestNowV442).getTime():NativeDate.now();}};sessionStorage.setItem('chvostikovo_install_guide_seen_v1','1');Object.defineProperty(navigator,'serviceWorker',{value:undefined});window.__noticeFixture=[];window.__noticeReads=[];window.__calls=[];window.fetch=async(url,opts={})=>{window.__calls.push(String(url));let data=[];if(String(url).includes('portal_announcements?'))data=window.__noticeFixture;if(String(url).includes('portal_announcement_dismissals?')){if(opts.method==='POST')window.__noticeReads.push(JSON.parse(opts.body).announcement_id);else data=window.__noticeReads.map(announcement_id=>({announcement_id}));}return {ok:true,status:200,json:async()=>data,text:async()=>JSON.stringify(data),headers:{get:()=>''}};};});
   await page.goto('https://inbox.fixture/');await page.waitForTimeout(400);
   await page.evaluate(dogs=>{queueCustomerSync=()=>{};window.runCustomerOnboardingV75=()=>{};state.session={user:{id:'synthetic-browser'},access_token:'fixture',expires_at:Date.parse('2100-01-01T00:00:00Z')/1000};state.selectedDogId=1;state.data={profile:{status:'active',intro_guide_eligible:false,privacy_notice_acknowledged_at:'2026-01-01',push_prompt_answered_at:'2026-01-01'},dogs:Array.from({length:dogs},(_,i)=>({id:i+1,name:i?'Iris':'Bella',sex:i?'male':'female',default_entry_type:'single',photo_path:'fixture/dog',photo_url:i?null:'https://inbox.fixture/storage/fixture-dog.png',share_name_photo_at:'2026-01-01'})),messages:[],conversation_id:7,vaccinations:Array.from({length:dogs},(_,i)=>['rabies','infectious','kennel_cough'].map(vaccination_type=>({dog_id:i+1,vaccination_type,valid_until:'2099-12-31'}))).flat(),vaccination_proofs:Array.from({length:dogs},(_,i)=>({id:i+1,dog_id:i+1,storage_path:'fixture'})),dog_onboarding:Array.from({length:dogs},(_,i)=>({dog_id:i+1,details_prompt_answered_at:'2026-01-01'})),passes:[],requests:[],reservations:[],visits:[],pass_requests:[],monthly_totals:[],notifications:[],availability:{days:[]}};showApp();renderAll();loading(false);window.__customerOnboardingCompleteV75=true;return loadAnnouncements(true);},dogs);
-  assert.equal(await page.locator('#designTicket').count(),0,'no single entry card in the DOM');
   // The optical host adds the approved final dock dimensions asynchronously.
   // Capture the baseline only after that real DOM state, not a fixed delay.
   await page.waitForFunction(()=>document.querySelector('.bottom-nav.lg-v3-host > .lg-v3-material[data-renderer="fallback"]'));
-  const nav=await page.locator('.bottom-nav').boundingBox();
+ const nav=await page.locator('.bottom-nav').boundingBox();
+ return {page,context,height,errors,nav};
+}
+async function prepareNotice(page){
+  await page.evaluate(()=>{window.__noticeFixture=[{id:1,active:true,title:'Zbierka',body:'Synthetic full article',valid_from:'2020-01-01'}];return loadAnnouncements(true);});
+}
+const scenarios={
+"navigation":async({page,context,height,errors,nav},dogs,width)=>{
+  assert.equal(await page.locator('#designTicket').count(),0,'no single entry card in the DOM');
   assert.equal(await page.locator('#navBooking').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 116, 22)');
   const visibleDock=await page.locator('.bottom-nav>:is(button,a)').evaluateAll(els=>els.filter(e=>getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().width>0).map(e=>({id:e.id,h:e.getBoundingClientRect().height,w:e.getBoundingClientRect().width})));assert.deepEqual(visibleDock.map(e=>e.id),['navBooking','customerMessagesV363','navBookAddV220','customerShopV414','navDog']);assert(visibleDock.every(e=>e.h>=52&&e.w>=44),'five original accessible targets');assert.equal(await page.locator('#customerMessagesV363 use').getAttribute('href'),'#ci-dock-message-v442');
   const centre=await page.locator('#navBookAddV220').boundingBox(),edge=await page.locator('#navBooking').boundingBox();assert(centre.width>edge.width,'booking action wider than side tabs');assert.equal(centre.height,edge.height,'all nav buttons equal height');assert.equal(await page.locator('.bottom-nav').evaluate(el=>el.parentElement.tagName),'BODY');
   assert.equal(await page.locator('#navBookAddV220').getAttribute('aria-label'),'Rezervovať miesto');
   const icon=await page.locator('#navBookAddV220 svg').boundingBox(),label=await page.locator('.booking-action-label-v369').boundingBox();assert(icon.y+icon.height<=label.y+1,'compact booking icon above single-line label');assert(label.x+label.width<=centre.x+centre.width,'label fits');
 
+
+},
+"profile":async({page,context,height,errors,nav},dogs,width)=>{
   for(const sex of ['female','male']){
    await page.evaluate(sex=>{state.data.dogs[0].sex=sex;renderDog();},sex);await page.waitForTimeout(60);
    const style=await page.locator('#bookingDogProfile').evaluate(el=>({frame:getComputedStyle(el).borderColor,width:getComputedStyle(el).borderWidth,bg:getComputedStyle(el).backgroundColor}));
@@ -55,6 +68,16 @@ async function assertPawsTransmit(page,selector,background){
     const visual=await panel.evaluate(el=>{const p=el.querySelector('.dual-dog-picture-v241').getBoundingClientRect(),name=el.querySelector('.dual-dog-name-v241'),n=name.getBoundingClientRect(),info=el.querySelector('.dual-dog-info-v254');return{square:Math.abs(p.width-p.height),bg:getComputedStyle(info).backgroundColor,nameBg:getComputedStyle(name).backgroundColor,center:Math.abs(n.left+n.width/2-p.left-p.width/2),nameWidth:n.width,photoWidth:p.width};});assert(visual.square<1,'photo and placeholder stay square');assert.equal(visual.bg,'rgba(0, 0, 0, 0)','refractive card transparent white base, with bright sheen');assert.equal(visual.nameBg,'rgba(255, 255, 255, 0.94)','white name plaque');assert(visual.center<1,'centered name plaque');assert(visual.nameWidth<visual.photoWidth*.9,'content-width name plaque');
    }
   }
+  await page.waitForFunction(single=>!!document.querySelector(single?'.dog-overview-content':'.dual-dog-info-v254')?.querySelector('.lg-v3-material'),dogs===1);
+  const panel=await page.locator(dogs===1?'.dog-overview-content':'.dual-dog-info-v254').first().evaluate((el,single)=>({border:getComputedStyle(el).borderLeftWidth,blur:getComputedStyle(el.querySelector('.lg-v3-material')).backdropFilter}),dogs===1);if(dogs===1)assert.equal(panel.border,'0px');assert.match(panel.blur,/blur\((?:3|0\.65)px\)/,'information panel uses Safari fallback or measured SVG refraction');
+  await page.evaluate(()=>{state.data.dogs[0].sex='female';state.data.dogs[0].name='Alexandriana Veľmi dlhé meno';renderDog();});
+  // afterRenderDog schedules the actual presentation update in rAF.
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'long name no horizontal overflow');if(dogs===1){const p=await page.locator('#bookingDogAvatar').boundingBox(),i=await page.locator('.dog-overview-content').boundingBox();assert(Math.abs(p.height-i.height)<1,'long name keeps matching panel heights');}
+
+},
+"menu":async({page,context,height,errors,nav},dogs,width)=>{
+  await page.evaluate(()=>{state.data.dogs[0].sex='male';renderDog();});
   const backgrounds=await page.evaluate(()=>[document.documentElement,document.body].map(el=>getComputedStyle(el).backgroundColor));assert.equal(backgrounds[0],backgrounds[1]);
   await page.locator('#navDog').click();assert(await page.evaluate(()=>document.documentElement.classList.contains('customer-liquid-v364')));
   await page.waitForSelector('#menuContact>.lg-v3-material',{state:'attached'});
@@ -77,24 +100,29 @@ async function assertPawsTransmit(page,selector,background){
    await page.evaluate(()=>window.scrollTo(0,0));
   }
   if(width===390){await assertPawsTransmit(page,'#menuContact','body');await page.evaluate(()=>scrollTo(0,0));}
-  if(width===390)await page.screenshot({path:'/tmp/glass-v369-menu-'+dogs+'.png'});
+  if(width===390)await page.screenshot({path:path.join(output,'glass-v369-menu-'+dogs+'.png')});
   await page.locator('#navBooking').click();
 
-  const panel=await page.locator(dogs===1?'.dog-overview-content':'.dual-dog-info-v254').first().evaluate((el,single)=>({border:getComputedStyle(el).borderLeftWidth,blur:getComputedStyle(el.querySelector('.lg-v3-material')).backdropFilter}),dogs===1);if(dogs===1)assert.equal(panel.border,'0px');assert.match(panel.blur,/blur\((?:3|0\.65)px\)/,'information panel uses Safari fallback or measured SVG refraction');
+
+},
+"pass":async({page,context,height,errors,nav},dogs,width)=>{
   await page.evaluate(()=>{state.data.dogs[0].sex='female';renderDog();});
   for(const status of ['active','queued']){
    await page.evaluate(status=>{state.data.passes=[{id:1,dog_id:1,dog_ids:[1,2],total_entries:10,used_entries:status==='queued'?0:6,status,valid_until:'2099-12-31'}];renderPassSummary();renderDog();},status);
    assert(await page.locator('#designTicket').isVisible());
    const validity=page.locator('#designTicket .design-validity');if(await validity.count()){const st=await validity.evaluate(el=>({bg:getComputedStyle(el).backgroundColor,border:getComputedStyle(el).borderTopWidth,color:getComputedStyle(el).color}));assert.equal(st.color,'rgb(36, 118, 70)');assert.notEqual(st.bg,'rgba(0, 0, 0, 0)','approved green validity badge');assert.equal(st.border,'1px');assert.equal(await validity.evaluate(el=>el.parentElement.id),'designTicket');}
-   for(const selector of ['#designTicket','#designNearest'])assert.match(await page.locator(selector).evaluate(el=>getComputedStyle(el).boxShadow),/rgba\(89, 58, 40, 0\.16\)/);assert((await page.locator('#designTicket').textContent()).includes('10'));assert.equal(await page.locator('.design-paws>span').count(),10);const divider=await page.locator('.design-paws').evaluate(el=>({style:getComputedStyle(el).borderBottomStyle,width:getComputedStyle(el).borderBottomWidth}));assert.equal(divider.style,'dashed');assert.equal(divider.width,'2px');if(width===390&&status==='active')await page.screenshot({path:'/tmp/glass-v369-pass-active-'+dogs+'.png'});
+   for(const selector of ['#designTicket','#designNearest'])assert.match(await page.locator(selector).evaluate(el=>getComputedStyle(el).boxShadow),/rgba\(89, 58, 40, 0\.16\)/);assert((await page.locator('#designTicket').textContent()).includes('10'));assert.equal(await page.locator('.design-paws>span').count(),10);const divider=await page.locator('.design-paws').evaluate(el=>({style:getComputedStyle(el).borderBottomStyle,width:getComputedStyle(el).borderBottomWidth}));assert.equal(divider.style,'dashed');assert.equal(divider.width,'2px');if(width===390&&status==='active')await page.screenshot({path:path.join(output,'glass-v369-pass-active-'+dogs+'.png')});
   }
   assert(await page.locator('#customerMessagesV363').isVisible()&&await page.locator('#customerShopV414').isVisible(),'messages and external shop dock actions remain visible after pass changes');
   if(width===390){await assertPawsTransmit(page, dogs===1?'.dog-overview-content':'.dual-dog-info-v254','body');await assertPawsTransmit(page,'#designTicket','body');await assertPawsTransmit(page,'#designNearest','body');await page.evaluate(()=>scrollTo(0,0));}
   await page.waitForTimeout(80);if(width===390){
-   await page.screenshot({path:'/tmp/customer-liquid-v3-overview-'+dogs+'.png',animations:'disabled'});
+   await page.screenshot({path:path.join(output,'customer-liquid-v3-overview-'+dogs+'.png'),animations:'disabled'});
   }
   await page.evaluate(()=>{state.data.passes=[];renderPassSummary();renderDog();state.data.dogs[0].name='Alexandriana Veľmi dlhé meno';renderDog();});assert.equal(await page.locator('#designTicket').count(),0);
-  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'long name no horizontal overflow');if(dogs===1){const p=await page.locator('#bookingDogAvatar').boundingBox(),i=await page.locator('.dog-overview-content').boundingBox();assert(Math.abs(p.height-i.height)<1,'long name keeps matching panel heights');}
+
+},
+"calendar":async({page,context,height,errors,nav},dogs,width)=>{
+  await page.evaluate(()=>{state.data.dogs[0].sex='female';state.data.dogs[0].name='Alexandriana Veľmi dlhé meno';renderDog();});
   await page.evaluate(()=>{window.__calendarTestNowV442='2099-01-01T09:00:00.000Z';bratislavaToday=()=> '2099-01-01';state.data.availability={days:Array.from({length:15},(_,i)=>({date:'2099-01-'+String(5+i+Math.floor(i/5)*2).padStart(2,'0'),available:8,capacity:10,occupied:2,bookings_open:true,dogs:[]}))};});await page.locator('#navBookAddV220').click();await page.waitForTimeout(100);
   assert.equal(await page.locator('#navBookAddV220').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 116, 22)');assert.notEqual(await page.locator('#navBooking').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 116, 22)');
   assert.equal(await page.locator('#designCapacityLegend').count(),0);assert.equal(await page.locator('#designMyBookings').count(),0,'booking page does not repeat Overview reservations');assert(await page.locator('#bookingPickerDaysV37').isVisible());assert.equal(await page.locator('#bookingPickerV37').evaluate(el=>getComputedStyle(el).backgroundColor),await page.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor));
@@ -185,21 +213,39 @@ async function assertPawsTransmit(page,selector,background){
   assert(await popup.evaluateAll(rows=>rows.every(el=>{const r=[...el.querySelectorAll('button')].map(b=>b.getBoundingClientRect());return r.length===3&&r.every(b=>Math.abs(b.top-r[0].top)<2&&b.height>=44)&&el.scrollWidth<=el.clientWidth+1})),'three accessible transport choices in one row');
   await popup.locator('[data-taxi-mode="pickup"]').first().click();assert.equal(await popup.locator('[data-taxi-mode="pickup"]').first().getAttribute('aria-pressed'),'true');
   assert.equal(await taxiToggle.getAttribute('aria-pressed'),'true');
-  await page.waitForTimeout(80);if(width===390)await page.screenshot({path:'/tmp/liquid-v364-reservations-'+dogs+'.png'});
+  await page.waitForTimeout(80);if(width===390)await page.screenshot({path:path.join(output,'liquid-v364-reservations-'+dogs+'.png')});
   await page.evaluate(()=>window.closeBookingPickerV305());
-  await page.evaluate(()=>{window.__noticeFixture=[{id:1,active:true,title:'Zbierka',body:'Synthetic full article',valid_from:'2020-01-01'}];return loadAnnouncements(true);});
+
+},
+"chat":async({page,context,height,errors,nav},dogs,width)=>{
+  await prepareNotice(page);
   await page.locator('#customerMessagesV363').click();await page.waitForTimeout(70);
   const chat=await page.locator('.support-chat-card-v52').boundingBox();assert(Math.abs(chat.y+(chat.height/2)-height/2)<2,'chat initially centered');
   await page.evaluate(()=>{window.__originalV370={height:visualViewport.height,top:visualViewport.offsetTop};Object.defineProperty(visualViewport,'height',{configurable:true,value:Math.max(200,innerHeight/2)});Object.defineProperty(visualViewport,'offsetTop',{configurable:true,value:20});visualViewport.dispatchEvent(new Event('resize'));});await page.waitForTimeout(70);
   const keyboardChat=await page.locator('.support-chat-card-v52').boundingBox();assert(keyboardChat.y>=20&&keyboardChat.y+keyboardChat.height<=20+Math.max(200,height/2),'chat fits keyboard viewport');
   await page.evaluate(()=>{Object.defineProperty(visualViewport,'height',{configurable:true,value:window.__originalV370.height});Object.defineProperty(visualViewport,'offsetTop',{configurable:true,value:window.__originalV370.top});visualViewport.dispatchEvent(new Event('resize'));});await page.waitForTimeout(70);
   assert.deepEqual(await page.locator('.support-chat-card-v52').boundingBox(),chat,'chat restores original position after keyboard');await page.locator('#supportChatCloseV52').click();await page.waitForTimeout(70);
+
+},
+"announcements":async({page,context,height,errors,nav},dogs,width)=>{
+  await prepareNotice(page);
   await page.locator('#navDog').click();await page.locator('#menuDogGroup > summary').click();await page.locator('#menuBulletinV229').click();await page.locator('[data-announcement-id="1"]').click();
   const heading=await page.locator('#customerBulletinArticleV229 h2').boundingBox(),close=await page.locator('#customerBulletinArticleV229 .customer-bulletin-close-v229').boundingBox();assert(heading.y>=close.y+close.height-1,'public article title sits beneath the close control');assert.equal(await page.locator('#customerBulletinArticleV229 .customer-bulletin-article-box-v460 h2').count(),1);
   await page.locator('#customerBulletinArticleV229 .customer-bulletin-close-v229').click();await page.waitForTimeout(80);await page.locator('#customerBulletinHistoryV229 .customer-bulletin-close-v229').click();await page.waitForTimeout(80);await page.locator('#navBooking').click();
+
+},
+"fallback":async({page,context,height,errors,nav},dogs,width)=>{
   const cdp=await context.newCDPSession(page);await cdp.send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-transparency',value:'reduce'}]});assert(await page.evaluate(()=>matchMedia('(prefers-reduced-transparency:reduce)').matches));
   const fallback=await page.locator('#designNearest>.lg-v3-material').evaluate(el=>({bg:getComputedStyle(el).backgroundColor,blur:getComputedStyle(el).backdropFilter}));assert.equal(fallback.blur,'none');assert.equal(fallback.bg,'rgb(255, 249, 243)');
   await cdp.send('Emulation.setEmulatedMedia',{features:[]});
-  assert.deepEqual(await page.locator('.bottom-nav').boundingBox(),nav);assert.deepEqual(errors,[]);console.log('PASS Liquid browser 1/2 sex/long name/no single/active+queued/75%+header/calendar/fallback/nav',dogs,width);await context.close();
- }}finally{await browser?.close();}
-})().catch(e=>{console.error(e);process.exitCode=1});
+
+}
+};
+for(const[name,run]of Object.entries(scenarios))for(const dogs of [1,2])for(const width of [320,360,390,430,844,1280]){
+ test(name+' / '+dogs+' dogs / '+width+'px',async()=>{
+  const f=await createScenario(dogs,width),{page,context,errors,nav}=f;
+  try{await run(f,dogs,width);assert.deepEqual(await page.locator('.bottom-nav').boundingBox(),nav);assert.deepEqual(errors,[]);}
+  finally{await context.close();}
+ });
+}
+after(async()=>{if(browserPromise)await(await browserPromise).close();});
