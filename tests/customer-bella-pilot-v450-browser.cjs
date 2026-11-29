@@ -40,6 +40,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await meter.waitFor({state:'visible'});
  assert.equal(await page.locator('#designTicket').evaluate(el=>el.classList.contains('design-pass-stack-v459')),true,'public pass stack for ordinary account');
  assert.equal(await count(),0,'ordinary account has no Bella');
+ assert.equal(await page.locator('#designTicket .design-pass-preview-v463').count(),0,'ordinary account has no owner sample');
  await page.evaluate(()=>{window.openBookingPickerV37();window.customerDesignRefreshCalendarV351()});
  assert.equal(await page.locator('.bella-capacity-v450').count(),dogs===2?2:3,'public strips only on days with enough places for selected dogs');
  const onePlace=page.locator('.booking-day-v37[data-date="2026-12-02"]');
@@ -66,6 +67,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await previewNotice.locator('.customer-notice-megaphone-v454').textContent(),'📣');
  assert.equal(await previewNotice.locator('.customer-notice-controls-v381').count(),0);
  assert.equal(await previewFirst.locator('.customer-notice-excerpt-v363').textContent(),'Krátky popis.');
+ assert(await previewFirst.locator('.customer-notice-excerpt-v363').evaluate(el=>{const r=el.getBoundingClientRect(),h=el.previousElementSibling.getBoundingClientRect(),s=getComputedStyle(el);return s.fontSize==='11px'&&r.top>=h.bottom+4;}),'slightly larger excerpt with more separation');
  assert.equal(await previewFirst.locator('.customer-notice-head-emoji-v454').textContent(),'🟢🔴');
  assert(await previewFirst.evaluate(el=>{const p=el.querySelector('.customer-notice-thumb-v363').getBoundingClientRect(),t=el.querySelector('.customer-notice-head-v363').getBoundingClientRect();return Math.abs(p.width-p.height)<1&&p.right<=t.left;}),'approved photo on left without Bella');
  await previewNotice.locator(':scope > .lg-v3-material').waitFor({state:'attached'});
@@ -73,10 +75,20 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.match(await page.locator('#designTicket .design-validity').textContent(),/^Využite do .*23\.\s*12/);
  assert(await meter.evaluate(el=>{
    const r=el.closest('#designTicket'),head=r.querySelector('.design-ticket-head'),paws=r.querySelector('.design-paws'),usage=r.querySelector('.design-ticket-usage'),badge=r.querySelector('.design-validity'),m=el.getBoundingClientRect(),b=badge.getBoundingClientRect();
-   return head.nextElementSibling===usage&&usage.nextElementSibling===paws&&paws.nextElementSibling===el&&el.nextElementSibling===badge&&getComputedStyle(paws).borderBottomStyle==='dashed'&&getComputedStyle(usage).justifyContent==='flex-end'&&b.top-m.bottom>=4&&b.top-m.bottom<=7&&Math.abs(b.right-m.right)<2&&getComputedStyle(badge,'::before').content!=='none'&&getComputedStyle(el.firstElementChild,'::after').content!=='none'&&getComputedStyle(badge).backgroundColor!=='rgba(0, 0, 0, 0)';
+   return head.nextElementSibling===usage&&usage.nextElementSibling===paws&&paws.nextElementSibling===el&&el.nextElementSibling===badge&&getComputedStyle(paws).borderBottomStyle==='dashed'&&getComputedStyle(usage).justifyContent==='flex-end'&&b.top-m.bottom>=4&&b.top-m.bottom<=7&&Math.abs(b.right-m.right)<2&&getComputedStyle(badge,'::before').content==='none'&&getComputedStyle(el,'::after').content!=='none'&&getComputedStyle(el.firstElementChild,'::after').content!=='none'&&getComputedStyle(badge).backgroundColor!=='rgba(0, 0, 0, 0)';
  }),'public pass right usage → paws → dashed line → marker and end-connected date below');
  assert(await meter.locator('.design-pass-remaining-v462').isVisible());
- assert.match(await meter.locator('.design-pass-remaining-v462').textContent(),/Zostáva/);
+ assert.equal(await meter.locator('.design-pass-remaining-v462').textContent(),'Zostávajú 3 týždne');
+ assert(await meter.evaluate(el=>{const m=el.getBoundingClientRect(),b=el.nextElementSibling.getBoundingClientRect(),s=getComputedStyle(el,'::after'),track=getComputedStyle(el),top=m.top+parseFloat(track.borderTopWidth)+parseFloat(s.top);return parseFloat(s.width)===m.height&&top<=m.bottom&&top+parseFloat(s.height)>=b.top&&s.backgroundColor===track.backgroundColor&&Math.abs(m.right-b.right)<2;}),'endpoint continuously bridges gap with same width and color as the track');
+ await page.waitForFunction(()=>window.customerPollOwnerPreviewV463?.()===true);
+ const passPreview=page.locator('#designTicket .design-pass-preview-v463');
+ await passPreview.click();
+ assert.equal(await page.locator('#designTicket .design-paws>span').count(),20);
+ assert.match(await page.locator('#designTicket .design-ticket-usage').textContent(),/Náhľad.*3 z 20/);
+ assert.equal(await page.evaluate(()=>state.data.passes[0].total_entries),10,'sample never changes actual pass');
+ assert(await page.locator('#designTicket .design-paws').evaluate(el=>{const rs=[...el.children].map(c=>c.getBoundingClientRect());return rs.length===20&&Math.abs(rs[0].top-rs[9].top)<1&&rs[10].top>rs[0].bottom&&Math.abs(rs[10].top-rs[19].top)<1&&el.scrollWidth<=el.clientWidth+1;}),'20 paws fit two rows');
+ await passPreview.click();
+ assert.equal(await page.locator('#designTicket .design-paws>span').count(),10);
  assert(await meter.locator('.design-pass-remaining-v462').evaluate(el=>{const h=el.getBoundingClientRect(),m=el.parentElement.getBoundingClientRect();const b=el.closest('#designTicket').querySelector('.design-validity').getBoundingClientRect();return Math.abs(h.left-m.left)<2&&h.top>=m.bottom&&Math.abs(h.top-b.top)<2&&h.right<=b.left-1}),'time hint left and expiry right on the same row without overlap');
 
  await previewFirst.click();
@@ -88,6 +100,9 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert(await articlePhoto460.evaluate(img=>img.complete&&img.naturalHeight>0&&getComputedStyle(img).objectFit==='contain'));
  assert(await article460.evaluate(el=>{const photo=el.querySelector('.customer-bulletin-photo-slot-v404'),box=el.querySelector('.customer-bulletin-article-box-v460');return photo.nextElementSibling===box&&photo.getBoundingClientRect().bottom<=box.getBoundingClientRect().top&&box.querySelector('h2')?.id==='customerBulletinArticleV229Title'&&box.querySelector('.customer-bulletin-article-v229')?.textContent==='Fixture';}),'original image first, separate heading/body box');
  assert.equal(await article460.locator('.customer-bulletin-understand-v460').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 116, 22)');
+ assert.equal(await article460.locator('.customer-bulletin-understand-v460').textContent(),'Zavrieť oznam');
+ assert(await article460.locator('.customer-bulletin-understand-v460').evaluate(el=>{const b=el.getBoundingClientRect(),p=el.parentElement.getBoundingClientRect();return b.height>=44&&b.width<p.width-28&&Math.abs((b.left+b.right-p.left-p.right)/2)<2;}),'compact centered CTA retains touch target');
+
  await article460.locator('.customer-bulletin-understand-v460').click();
  await article460.waitFor({state:'hidden'});
  await page.evaluate(()=>document.querySelector('#customerNoticeOverviewV376 [data-announcement-id="62"]').click());
@@ -138,8 +153,11 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await selected459.locator('[data-taxi-none]').first().evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)');
  await page.evaluate(()=>window.closeBookingPickerV305());
  assert.equal(await page.locator('#navBookAddV220').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)','inactive booking dock outlined');
+ await passPreview.click();
  await page.evaluate(()=>{state.session.user.id='synthetic-bella-owner';renderAll();});
  await page.locator('#customerBellaPilotV450').waitFor({state:'visible'});
+ assert.equal(await passPreview.count(),0,'switch removes private preview control');
+ assert.equal(await page.locator('#designTicket .design-paws>span').count(),10,'switch restores actual pass presentation');
  await meter.waitFor({state:'visible'});
  assert.equal(await meter.getAttribute('aria-valuenow'),'50');
  assert.equal(await meter.locator('span').evaluate(el=>el.style.width),'50%');
