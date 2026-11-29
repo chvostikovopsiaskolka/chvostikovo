@@ -266,228 +266,40 @@ export function CookieBanner() {
     );
   }
 
-  if (!isPaidLead) {
-    return (
-      <div
-        // On slow mobile GPUs, avoid blurring the entire page behind the cookie modal.
-        // Consent text is the measured LCP element on first visit; retain the same panel and choices.
-        data-cookie-consent
-        className="fixed inset-0 z-[100] flex items-end justify-center bg-[#26322b]/35 px-2 pb-2 pt-16 sm:items-center sm:p-6 sm:backdrop-blur-[2px]"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="cookie-consent-title"
-      >
-        <div className={"relative w-full " + (showDetails ? "max-w-4xl" : "max-w-xl pt-7")}>
-          {!showDetails && (
-            <img src={ariaHead} alt="Aria, psia pomocníčka" width={512} height={474}
-              data-aria-cookie-head
-              className="pointer-events-none absolute left-3 top-2 z-20 size-[80px] object-contain drop-shadow-[0_5px_7px_rgba(0,0,0,.2)] sm:left-4 sm:size-[94px]" />
-          )}
-          <div data-cookie-panel data-aria-cookie-bubble={!showDetails ? "true" : undefined}
-            className={"relative max-h-[calc(100dvh-1rem)] w-full overflow-y-auto rounded-3xl border p-4 text-forest sm:p-6 " +
-              (!showDetails
-                ? "border-white/80 bg-card/95 shadow-[0_12px_50px_rgba(38,50,43,.22)] ring-1 ring-forest/15 backdrop-blur-xl"
-                : "border-forest/10 bg-card shadow-2xl")}>
-          <div className="flex items-start gap-2">
-            <div className="min-w-0 flex-1">
-              <p id="cookie-consent-title" className={!showDetails
-                  ? "flex min-h-[48px] items-center whitespace-nowrap pl-[76px] font-display text-[clamp(10px,3.1vw,17px)] font-bold leading-tight sm:pl-[94px] sm:text-xl"
-                  : "font-display text-lg font-bold sm:text-xl"}>
-                {showDetails
-                  ? isEnglish ? "Cookie settings" : "Nastavenia cookies"
-                  : isEnglish ? "We use cookies" : "Ahoj! Používame cookies 🍪"}
-              </p>
-  
-              {!showDetails && (
-                <p className={"mt-0 max-w-3xl text-sm leading-relaxed sm:text-base " + "font-medium text-forest/90"}>
-                  {isEnglish
-                    ? <>My name is Aria and welcome to our website!<br />Necessary cookies help the website work.<br />You decide whether to allow functional, analytics and marketing cookies.{" "}</>
-                    : <>Volám sa Aria a vítam ťa na našom webe!<br />Nevyhnutné cookies pomáhajú webu fungovať.<br />O funkčných, analytických a marketingových cookies rozhoduješ ty.{" "}</>}
-                  <a
-                    href={isEnglish ? "/en/cookies" : "/cookies"}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="font-semibold text-coral-dark underline underline-offset-2 hover:text-forest"
-                  >
-                    {isEnglish ? "Cookie policy" : "Pravidlá používania cookies"}
-                  </a>
-                </p>
-              )}
-  
-              {showDetails && (
-                <p className="mt-1 max-w-3xl text-sm leading-relaxed text-forest/70">
-                  {isEnglish
-                    ? "Choose which optional cookies you allow. You can also open each service below for more details."
-                    : "Vyberte si, ktoré voliteľné cookies povolíte. Nižšie si môžete rozkliknúť aj podrobnosti ku konkrétnym službám."}
-                </p>
-              )}
-            </div>
-  
-            {hasSavedConsent && (
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                aria-label={isEnglish ? "Close cookie settings" : "Zavrieť nastavenia cookies"}
-                className="flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary text-forest transition hover:bg-coral-dark hover:text-white sm:size-9"
-              >
-                <X className="size-4" />
-              </button>
-            )}
-          </div>
-  
-          {showDetails && (
-            <div className="mt-4 space-y-4">
-              <div className="grid gap-3 sm:grid-cols-2">
-                <CategoryToggle
-                  title={CATEGORY_TEXT.necessary[isEnglish ? "en" : "sk"]}
-                  description={isEnglish
-                    ? "Required for basic website functions and remembering your choice."
-                    : "Potrebné na základné fungovanie webu a uloženie vašej voľby."}
-                  checked
-                  disabled
-                  onChange={() => undefined}
-                />
-                <CategoryToggle
-                  title={CATEGORY_TEXT.functional[isEnglish ? "en" : "sk"]}
-                  description={isEnglish
-                    ? "Optional functions such as the Google map."
-                    : "Voliteľné funkcie, napríklad Google mapa."}
-                  checked={consent.functional}
-                  onChange={(checked) => toggleCategory("functional", checked)}
-                />
-                <CategoryToggle
-                  title={CATEGORY_TEXT.analytics[isEnglish ? "en" : "sk"]}
-                  description={isEnglish
-                    ? "Website traffic and usage measurement."
-                    : "Meranie návštevnosti a používania webu."}
-                  checked={consent.analytics}
-                  onChange={(checked) => toggleCategory("analytics", checked)}
-                />
-                <CategoryToggle
-                  title={CATEGORY_TEXT.marketing[isEnglish ? "en" : "sk"]}
-                  description={isEnglish
-                    ? "Advertising performance and conversion measurement."
-                    : "Meranie účinnosti reklám a konverzií."}
-                  checked={consent.marketing}
-                  onChange={(checked) => toggleCategory("marketing", checked)}
-                />
-              </div>
-  
-              <div className="border-t border-forest/10 pt-4">
-                <p className="font-display text-base font-bold text-forest">
-                  {isEnglish ? "Which services do we use?" : "Aké služby používame?"}
-                </p>
-                <p className="mt-1 text-sm text-forest/60">
-                  {isEnglish
-                    ? "Tap a service for purpose, processed data and retention information."
-                    : "Kliknite na službu a zobrazí sa účel, spracúvané údaje a informácia o uchovávaní."}
-                </p>
-  
-                <div className="mt-3 space-y-2">
-                  {SERVICES.map((service) => {
-                    const active =
-                      service.category === "necessary" ||
-                      (service.category === "functional" && consent.functional) ||
-                      (service.category === "analytics" && consent.analytics) ||
-                      (service.category === "marketing" && consent.marketing);
-                    const expanded = expandedService === service.name;
-  
-                    return (
-                      <div key={service.name} className="rounded-2xl border border-forest/10 bg-secondary/30 px-4 py-3">
-                        <button
-                          type="button"
-                          onClick={() => setExpandedService(expanded ? null : service.name)}
-                          className="flex w-full items-center justify-between gap-3 text-left"
-                        >
-                          <div className="min-w-0">
-                            <p className="font-display text-sm font-bold text-forest">{service.name}</p>
-                            <p className="mt-0.5 text-xs text-forest/55">{service.provider}</p>
-                          </div>
-                          <div className="flex shrink-0 items-center gap-2">
-                            <span className={`rounded-full px-2 py-1 text-[10px] font-semibold uppercase tracking-wide ${
-                              active ? "bg-card text-forest" : "bg-card/60 text-forest/40"
-                            }`}>
-                              {CATEGORY_TEXT[service.category][isEnglish ? "en" : "sk"]}
-                            </span>
-                            {expanded ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
-                          </div>
-                        </button>
-  
-                        {expanded && (
-                          <div className="mt-3 space-y-2 border-t border-forest/10 pt-3 text-sm leading-relaxed text-forest/70">
-                            <p>
-                              <strong className="text-forest">{isEnglish ? "Purpose:" : "Účel:"}</strong>{" "}
-                              {isEnglish ? service.purposeEn : service.purposeSk}
-                            </p>
-                            <p>
-                              <strong className="text-forest">{isEnglish ? "Processed data:" : "Spracúvané údaje:"}</strong>{" "}
-                              {isEnglish ? service.dataEn : service.dataSk}
-                            </p>
-                            <p>
-                              <strong className="text-forest">{isEnglish ? "Retention:" : "Uchovávanie:"}</strong>{" "}
-                              {isEnglish ? service.retentionEn : service.retentionSk}
-                            </p>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          )}
-  
-          <div data-cookie-actions className="mt-4 grid grid-cols-2 gap-2 sm:mt-5 sm:gap-3">
-            <button type="button" data-cookie-action="accept" onClick={acceptAll}
-              className="col-span-2 min-h-11 rounded-xl bg-coral px-5 py-3 font-display text-sm font-bold text-primary-foreground shadow-sm transition hover:bg-coral-dark hover:text-white sm:text-base">
-              {isEnglish ? "Accept all" : "Prijať všetky"}
-            </button>
-            <button type="button" data-cookie-action="necessary" onClick={rejectAll}
-              className="min-h-11 rounded-xl border border-coral-dark/25 bg-card px-2 py-3 font-display text-xs font-semibold text-forest transition hover:bg-secondary sm:px-4 sm:text-sm">
-              {isEnglish ? "Necessary only" : "Len nevyhnutné"}
-            </button>
-            <button type="button" data-cookie-action="customize"
-              onClick={() => { if (showDetails) savePreferences(); else setShowDetails(true); }}
-              className="min-h-11 rounded-xl border border-coral-dark/25 bg-secondary px-2 py-3 font-display text-xs font-semibold text-forest transition hover:bg-coral-soft sm:px-4 sm:text-sm">
-              {showDetails ? isEnglish ? "Save settings" : "Uložiť nastavenia" : isEnglish ? "Customize" : "Prispôsobiť"}
-            </button>
-          </div>
-  
-          {showDetails && (
-            <p className="mt-3 text-center text-xs text-forest/50">
-              {isEnglish
-                ? "You can change this choice at any time via Cookie settings in the footer."
-                : "Svoju voľbu môžete kedykoľvek zmeniť cez Nastavenia cookies v pätičke."}
-            </p>
-          )}
-          </div>
-        </div>
-      </div>
-    );
-  }
-
+  const compact = isPaidLead && !showDetails;
+  const acceptButton = (
+          <button type="button" data-cookie-action="accept" onClick={acceptAll}
+            className={"col-span-2 min-h-11 rounded-xl bg-coral px-5 font-display text-sm font-bold text-primary-foreground shadow-sm transition hover:bg-coral-dark hover:text-white sm:text-base " + (compact ? "py-1.5 border border-coral-dark/30" : "py-3")}>
+            {isEnglish ? "Accept all" : "Prijať všetky"}
+          </button>
+  );
   return (
     <div
       // On slow mobile GPUs, avoid blurring the entire page behind the cookie modal.
       // Consent text is the measured LCP element on first visit; retain the same panel and choices.
       data-cookie-consent
       ref={compactRef}
-      data-cookie-compact={!showDetails || undefined}
-      className={showDetails ? "fixed inset-0 z-[100] flex items-end justify-center bg-[#26322b]/35 px-2 pb-2 pt-16 sm:items-center sm:p-6 sm:backdrop-blur-[2px]" : "cookie-compact-notice fixed z-[100]"}
+      data-cookie-compact={compact || undefined}
+      className={compact ? "cookie-compact-notice fixed z-[100]" : "fixed inset-0 z-[100] flex items-end justify-center bg-[#26322b]/35 px-2 pb-2 pt-16 sm:items-center sm:p-6 sm:backdrop-blur-[2px]"}
       role="dialog"
-      aria-modal={showDetails}
+      aria-modal={!compact}
       aria-labelledby="cookie-consent-title"
     >
-      <div className={"relative w-full " + (showDetails ? "max-w-4xl" : "max-w-[680px]")}>
+      <div className={"relative w-full " + (compact ? "max-w-[680px]" : showDetails ? "max-w-4xl" : "max-w-xl pt-7")}>
+        {!showDetails && !compact && (
+          <img src={ariaHead} alt="Aria, psia pomocníčka" width={512} height={474}
+            data-aria-cookie-head
+            className="pointer-events-none absolute left-3 top-2 z-20 size-[80px] object-contain drop-shadow-[0_5px_7px_rgba(0,0,0,.2)] sm:left-4 sm:size-[94px]" />
+        )}
         <div data-cookie-panel data-aria-cookie-bubble={!showDetails ? "true" : undefined}
-          className={"relative w-full overflow-y-auto rounded-3xl border text-forest " +
+          className={"relative w-full overflow-y-auto rounded-3xl border text-forest " + (compact ? "cookie-compact-panel lead-cookie-liquid px-3 py-2 sm:px-4 sm:py-3 " : "max-h-[calc(100dvh-1rem)] p-4 sm:p-6 ") +
             (!showDetails
-              ? "cookie-compact-panel lead-cookie-liquid border-white/80 bg-card shadow-[0_8px_28px_rgba(38,50,43,.17)] ring-1 ring-forest/15 px-3 py-2 sm:px-4 sm:py-3"
-              : "max-h-[calc(100dvh-1rem)] border-forest/10 bg-card p-4 shadow-2xl sm:p-6")}>
+              ? "border-white/80 bg-card/95 shadow-[0_12px_50px_rgba(38,50,43,.22)] ring-1 ring-forest/15 backdrop-blur-xl"
+              : "border-forest/10 bg-card shadow-2xl")}>
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
             <p id="cookie-consent-title" className={!showDetails
-                ? "flex min-h-8 items-center font-display text-[clamp(13px,3.8vw,16px)] font-bold leading-tight sm:text-lg"
+                ? compact ? "flex min-h-8 items-center font-display text-[clamp(13px,3.8vw,16px)] font-bold leading-tight sm:text-lg" : "flex min-h-[48px] items-center whitespace-nowrap pl-[76px] font-display text-[clamp(10px,3.1vw,17px)] font-bold leading-tight sm:pl-[94px] sm:text-xl"
                 : "font-display text-lg font-bold sm:text-xl"}>
               {showDetails
                 ? isEnglish ? "Cookie settings" : "Nastavenia cookies"
@@ -495,10 +307,10 @@ export function CookieBanner() {
             </p>
 
             {!showDetails && (
-              <p className="mt-1 max-w-3xl text-[12px] leading-snug font-medium text-forest/90 sm:text-sm">
+              <p className={compact ? "mt-1 max-w-3xl text-[12px] leading-snug font-medium text-forest/90 sm:text-sm" : "mt-0 max-w-3xl text-sm leading-relaxed sm:text-base font-medium text-forest/90"}>
                 {isEnglish
-                  ? <>Necessary cookies help the website work.<br />You decide whether to allow functional, analytics and marketing cookies.{" "}</>
-                  : <>Nevyhnutné cookies pomáhajú webu fungovať.<br />O funkčných, analytických a marketingových cookies rozhoduješ ty.{" "}</>}
+                  ? <>{!compact && <>My name is Aria and welcome to our website!<br /></>}Necessary cookies help the website work.<br />You decide whether to allow functional, analytics and marketing cookies.{" "}</>
+                  : <>{!compact && <>Volám sa Aria a vítam ťa na našom webe!<br /></>}Nevyhnutné cookies pomáhajú webu fungovať.<br />O funkčných, analytických a marketingových cookies rozhoduješ ty.{" "}</>}
                 <a
                   href={isEnglish ? "/en/cookies" : "/cookies"}
                   target="_blank"
@@ -633,20 +445,18 @@ export function CookieBanner() {
           </div>
         )}
 
-        <div data-cookie-actions className={showDetails ? "mt-4 grid grid-cols-2 gap-2 sm:mt-5 sm:gap-3" : "mt-2 grid grid-cols-2 gap-1.5 sm:gap-2"}>
+        <div data-cookie-actions className={compact ? "mt-2 grid grid-cols-2 gap-1.5 sm:gap-2" : "mt-4 grid grid-cols-2 gap-2 sm:mt-5 sm:gap-3"}>
+          {!compact && acceptButton}
           <button type="button" data-cookie-action="necessary" onClick={rejectAll}
-            className="min-h-11 rounded-xl border border-coral-dark/25 bg-card px-2 py-1.5 font-display text-xs font-bold text-forest transition hover:bg-secondary sm:px-4 sm:text-sm">
+            className={"min-h-11 rounded-xl border border-coral-dark/25 bg-card px-2 font-display text-xs text-forest transition hover:bg-secondary sm:px-4 sm:text-sm " + (compact ? "py-1.5 font-bold" : "py-3 font-semibold")}>
             {isEnglish ? "Necessary only" : "Len nevyhnutné"}
           </button>
           <button type="button" data-cookie-action="customize"
             onClick={() => { if (showDetails) savePreferences(); else setShowDetails(true); }}
-            className="min-h-11 rounded-xl border border-coral-dark/25 bg-secondary px-2 py-1.5 font-display text-xs font-bold text-forest transition hover:bg-coral-soft sm:px-4 sm:text-sm">
+            className={"min-h-11 rounded-xl border border-coral-dark/25 bg-secondary px-2 font-display text-xs text-forest transition hover:bg-coral-soft sm:px-4 sm:text-sm " + (compact ? "py-1.5 font-bold" : "py-3 font-semibold")}>
             {showDetails ? isEnglish ? "Save settings" : "Uložiť nastavenia" : isEnglish ? "Customize" : "Prispôsobiť"}
           </button>
-          <button type="button" data-cookie-action="accept" onClick={acceptAll}
-            className="col-span-2 min-h-11 rounded-xl border border-coral-dark/30 bg-coral px-4 py-1.5 font-display text-sm font-bold text-primary-foreground shadow-sm transition hover:bg-coral-dark hover:text-white sm:text-base">
-            {isEnglish ? "Accept all" : "Prijať všetky"}
-          </button>
+          {compact && acceptButton}
         </div>
 
         {showDetails && (

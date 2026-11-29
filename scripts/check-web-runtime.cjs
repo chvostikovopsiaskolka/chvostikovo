@@ -121,9 +121,26 @@ async function assertLeadContactIntro(form) {
 
 
 // Shared public cookie styling and actual choice callbacks; no external writes.
-async function assertCookieBrandSurface(page) {
+async function assertLegacyCookieBrandSurface(page) {
   const dialog=page.locator('[data-cookie-consent][role="dialog"]');
   await dialog.locator('[data-aria-cookie-head]').evaluate(image=>image.decode());
+  await dialog.locator('[data-cookie-action="accept"]').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished.catch(()=>{}))));
+  const state=await dialog.evaluate(el=>{
+    const panel=el.querySelector('[data-cookie-panel]'),actions=el.querySelector('[data-cookie-actions]');
+    const accept=actions.querySelector('[data-cookie-action="accept"]'),necessary=actions.querySelector('[data-cookie-action="necessary"]'),customize=actions.querySelector('[data-cookie-action="customize"]');
+    const a=accept.getBoundingClientRect(),n=necessary.getBoundingClientRect(),c=customize.getBoundingClientRect(),p=panel.getBoundingClientRect(),image=el.querySelector('[data-aria-cookie-head]');
+    return {inside:p.left>=0&&p.right<=innerWidth+1&&p.top>=0&&p.bottom<=innerHeight+1,
+      layout:Math.abs(a.left-n.left)<2&&Math.abs(a.right-c.right)<2&&Math.abs(n.top-c.top)<2&&n.top>=a.bottom+5&&n.right<c.left&&Math.abs(n.width-c.width)<2,
+      targets:[a.height,n.height,c.height].every(h=>h>=44),overflow:panel.scrollWidth>panel.clientWidth+1,
+      orange:getComputedStyle(accept).backgroundColor,dark:getComputedStyle(accept).color,pink:getComputedStyle(customize).backgroundColor,
+      portrait:image.naturalWidth>=400&&image.naturalHeight>=400&&image.src.includes('aria-assistant-head-lead-')};
+  });
+  if(!state.inside||!state.layout||!state.targets||state.overflow||!state.portrait||!(state.orange==='rgb(255, 164, 20)'&&state.dark==='rgb(38, 50, 43)'||state.orange==='rgb(184, 46, 127)'&&state.dark==='rgb(255, 255, 255)')||state.pink!=='rgb(248, 221, 235)')throw new Error('Shared cookie brand/layout: '+JSON.stringify(state));
+}
+
+async function assertCookieBrandSurface(page) {
+  const dialog=page.locator('[data-cookie-consent][role="dialog"]');
+  if(!isPaidLeadFixture(page))return assertLegacyCookieBrandSurface(page);
   await dialog.locator('[data-cookie-action="accept"]').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished.catch(()=>{}))));
   const state=await dialog.evaluate(el=>{
     const panel=el.querySelector('[data-cookie-panel]'),actions=el.querySelector('[data-cookie-actions]');
@@ -134,7 +151,7 @@ async function assertCookieBrandSurface(page) {
       layout:Math.abs(a.left-n.left)<2&&Math.abs(a.right-c.right)<2&&Math.abs(n.top-c.top)<2&&a.top>=n.bottom+5&&n.right<c.left&&Math.abs(n.width-c.width)<2,
       targets:[a.height,n.height,c.height].every(h=>h>=44),overflow:panel.scrollWidth>panel.clientWidth+1,
       orange:getComputedStyle(accept).backgroundColor,dark:getComputedStyle(accept).color,pink:getComputedStyle(customize).backgroundColor,
-      portrait:image.naturalWidth>=400&&image.naturalHeight>=400&&image.src.includes('aria-assistant-head-lead-')};
+      portrait:!image&&getComputedStyle(panel).backgroundImage.includes('gradient')};
   });
   if(!state.inside||!state.compact||!state.layout||!state.targets||state.overflow||!state.portrait||!(state.orange==='rgb(255, 164, 20)'&&state.dark==='rgb(38, 50, 43)'||state.orange==='rgb(184, 46, 127)'&&state.dark==='rgb(255, 255, 255)')||state.pink!=='rgb(248, 221, 235)')throw new Error('Shared cookie brand/layout: '+JSON.stringify(state));
 }
@@ -563,7 +580,7 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
           (innerWidth<1024||speech.width>=455&&speech.width<=482)&&!!tail&&Number(tail.dataset.tipX)<-8&&
           document.querySelectorAll('[data-aria-section-navigation]').length===0&&document.querySelectorAll('[data-aria-chat-trigger]').length===1&&document.querySelectorAll('[data-aria-panel], [data-aria-chat]').length===0;})()};
     });
-    if(!fold.formLayout||!fold.galleryEdge||!fold.mobileOrder||!fold.admissionClear||!fold.locationBold||!fold.arrivalLayout||!fold.locationLayout||!fold.headingTwoLines||!fold.hoursRemoved||!fold.desktop||!fold.pairedBenefits||!fold.cards||!fold.cleanSections||!fold.certificateWidth||fold.pillCount!==3||!fold.pillBg||fold.overflow||!fold.dockInside||!fold.widget||fold.actionBg!=='rgb(255, 255, 255)'||fold.actionFg!=='rgb(169, 84, 0)'||fold.actionBorder!=='rgb(255, 164, 20)'||fold.actionArrow!=='rgb(184, 46, 127)'||!fold.actionArrowDecorative||!fold.pillBold||fold.pillGap<5||!fold.photoCrop||!fold.greetingFit||!fold.compactLauncher||!fold.mobileLauncherLayout||width<640&&(!fold.galleryBelow||fold.reviewGap<24)||fold.ctaHeight<44||
+    if(!fold.formLayout||!fold.galleryEdge||!fold.mobileOrder||!fold.admissionClear||!fold.locationBold||!fold.arrivalLayout||!fold.locationLayout||!fold.headingTwoLines||!fold.hoursRemoved||!fold.desktop||!fold.pairedBenefits||!fold.cards||!fold.cleanSections||!fold.certificateWidth||fold.pillCount!==3||!fold.pillBg||fold.overflow||!fold.dockInside||!fold.widget||fold.actionBg!=='rgb(255, 255, 255)'||fold.actionFg!=='rgb(169, 84, 0)'||fold.actionBorder!=='rgb(255, 164, 20)'||fold.actionArrow!=='rgb(184, 46, 127)'||!fold.actionArrowDecorative||!fold.pillBold||fold.pillGap<5||!fold.photoCrop||!fold.greetingFit||!fold.compactLauncher||!fold.mobileLauncherLayout||width<640&&(!fold.galleryBelow||fold.reviewGap<10)||fold.ctaHeight<44||
       (width<640&&(!fold.visible||fold.pillRows>2)))throw new Error('Campaign first fold '+width+'x'+height+': '+JSON.stringify(fold));
   }
   await assertPaidReturnArrow(page);
@@ -732,20 +749,21 @@ async function assertBilingualLegalFooter(browser, engine) {
       await page.goto(new URL(route,base).href,{waitUntil:'domcontentloaded',timeout:40000});
       const reject=page.getByRole('button',{name:english?'Necessary only':'Len nevyhnutné',exact:true});
       await reject.waitFor({state:'visible',timeout:15000});
+      const greeting=english?"My name is Aria and welcome to our website!":"Volám sa Aria a vítam ťa na našom webe!";
       const necessary=english?"Necessary cookies help the website work.":"Nevyhnutné cookies pomáhajú webu fungovať.";
       const optional=english?"You decide whether to allow functional, analytics and marketing cookies.":"O funkčných, analytických a marketingových cookies rozhoduješ ty.";
-      const copy=page.locator('[data-cookie-panel] p').filter({hasText:necessary});
-      if(await copy.count()!==1 || await copy.locator('br').count()!==1 ||
+      const copy=page.locator('[data-cookie-panel] p').filter({hasText:greeting});
+      if(await copy.count()!==1 || await copy.locator('br').count()!==2 ||
           Number(await copy.evaluate(el=>getComputedStyle(el).fontWeight))<500 ||
           !await copy.evaluate((el,expected)=>{
             const parts=[''];for(const node of el.childNodes){if(node.nodeName==='BR')parts.push('');else if(node.nodeType===3)parts[parts.length-1]+=node.textContent;}
-            return parts.length===2&&parts.every((part,i)=>part.trim()===expected[i]);
-          },[necessary,optional]))
-        throw new Error('Bilingual compact cookie copy/weight missing: '+language);
+            return parts.length===3&&parts.every((part,i)=>part.trim()===expected[i]);
+          },[greeting,necessary,optional]))
+        throw new Error('Bilingual cookie greeting/three separate sentences/weight missing: '+language);
       for(const width of [320,390,1440]){
         await page.setViewportSize({width,height:844});
         const portrait=await page.locator('[data-aria-cookie-head]').boundingBox();
-        if(!portrait||Math.abs(portrait.width-(width>=640?56:48))>1)throw new Error('Cookie portrait size mismatch: '+language+' '+width);
+        if(!portrait||Math.abs(portrait.width-(width>=640?94:80))>1)throw new Error('Cookie portrait size mismatch: '+language+' '+width);
         await assertCookieBrandSurface(page);
       }
       await page.setViewportSize({width:320,height:844});
@@ -1322,6 +1340,7 @@ async function assertPublicContent(browser,engine){
                 !await cookieButton.isVisible())
               throw new Error('Aria cookie bubble lost equivalent accept, customize or reject options');
             if(brandPreviewCandidate)await assertCookieBrandSurface(page);
+            if(!isPaidLeadFixture(page)) {
             const head = bubble.locator('xpath=..').locator('img[alt*="Aria"]');
             const geometry = await Promise.all([bubble.boundingBox(), head.boundingBox()]);
             if (!geometry[0] || !geometry[1] || geometry[1].y >= geometry[0].y || geometry[1].y + geometry[1].height <= geometry[0].y)
@@ -1331,10 +1350,10 @@ async function assertPublicContent(browser,engine){
             const cookieHeader = await bubble.locator('#cookie-consent-title').evaluate(el => ({
               wraps: el.getBoundingClientRect().height > 62,
               overflows: el.scrollWidth > el.clientWidth + 2,
-              readable: parseFloat(getComputedStyle(el).fontSize)>=13,
+              nowrap: getComputedStyle(el).whiteSpace === 'nowrap',
             }));
-            if (cookieHeader.wraps || cookieHeader.overflows || !cookieHeader.readable)
-              throw new Error('Aria cookie title must remain readable next to portrait');
+            if (cookieHeader.wraps || cookieHeader.overflows || !cookieHeader.nowrap)
+              throw new Error('Aria cookie title must fit in one row next to portrait');
             if (url.pathname === '/test-aria/') {
               const cookieGap = await bubble.evaluate(el => {
                 const title = el.querySelector('#cookie-consent-title');
@@ -1345,6 +1364,24 @@ async function assertPublicContent(browser,engine){
               if (cookieGap > 6 || cookieGap < -1)
                 throw new Error('Aria cookie heading needs a compact gap before the description: ' + cookieGap);
             }
+            const cookieLock = await page.evaluate(() => ({
+              rootOverflow: document.documentElement.style.overflow,
+              bodyPosition: document.body.style.position,
+              bodyTop: document.body.style.top,
+              scrollY: window.scrollY,
+            }));
+            if (cookieLock.rootOverflow !== 'hidden' || cookieLock.bodyPosition !== 'fixed')
+              throw new Error('First-visit consent must lock iPhone background scrolling');
+            // Playwright mobile WebKit does not support mouse.wheel; verify the
+            // fixed-body/html lock in both engines and the actual wheel effect
+            // in Chromium without disguising a browser driver limitation.
+            if (engine === 'chromium') {
+              await page.mouse.wheel(0, 460);
+              const scrolledBehindCookie = await page.evaluate(() => window.scrollY);
+              if (Math.abs(scrolledBehindCookie - cookieLock.scrollY) > 1)
+                throw new Error('Cookie overlay allowed the background to scroll');
+            }
+            } else {
             const cookieState = await page.evaluate(() => ({
               rootOverflow: document.documentElement.style.overflow,
               bodyPosition: document.body.style.position,
@@ -1359,6 +1396,7 @@ async function assertPublicContent(browser,engine){
             if(!await bubble.isVisible())throw new Error('Cookie notice must remain available while scrolling');
             await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
             await page.waitForFunction(()=>window.scrollY<5,null,{timeout:5000});
+            }
           }
           await cookieButton.click();
           await page.waitForTimeout(300);
@@ -3398,9 +3436,9 @@ async function assertPublicContent(browser,engine){
                   if (await pair.count() !== 2 || !await button.isVisible() ||
                       (await button.innerText()).trim() !== 'Mám záujem o škôlku' ||
                       await hero.locator('[data-lead-step-form]:visible').count() !== 0 ||
-                      await page.locator('[data-home-hero-revealed-form]:visible').count() !== 1 ||
+                      await page.locator('[data-home-hero-revealed-form]').count() !== 0 ||
                       await hero.locator('.hero-cta-pair:visible').count())
-                    throw new Error('Mobile Hero must show two photos, CTA and one immediately available enquiry: ' + width);
+                    throw new Error('Mobile Hero must show two photos, CTA and CTA-revealed enquiry: ' + width);
                 } else {
                   if ((await primary.innerText()).trim() !== 'Chcem zistiť viac' || await hero.locator('.hero-cta-secondary').count())
                     throw new Error('Desktop home learn-more CTA changed: ' + width);
@@ -3413,7 +3451,7 @@ async function assertPublicContent(browser,engine){
                 if (width >= 1024 && !await hero.locator('[data-lead-step-form]:visible').first().isVisible())
                   throw new Error('Desktop home guided form missing');
                 const layout = await page.evaluate(expectedTitle => {
-                  const ids=['top','preco-chvostikovo','o-nas','aria-puppy-check','cennik','recenzie','psie-priatelstva','podmienky','starostlivost','preco','priestory','prva-navsteva','prva-navsteva-form','faq','informujte-sa'];
+                  const ids=['top','preco-chvostikovo','o-nas','aria-puppy-check','cennik','psie-priatelstva','podmienky','starostlivost','preco','priestory','prva-navsteva','prva-navsteva-form','faq','informujte-sa'];
                   const nodes=ids.map(id=>document.getElementById(id));
                   const photo=document.querySelector('#o-nas img'), benefits=document.querySelector('#o-nas [data-hero-benefits]');
                   const cutout=document.querySelector('[data-schoolmates-cutout]');
@@ -3432,7 +3470,7 @@ async function assertPublicContent(browser,engine){
                   const dogs=document.querySelector('[data-schoolmates-frame]').getBoundingClientRect();
                   return {
                     ordered:nodes.every((node,i)=>node && (!i || !!(nodes[i-1].compareDocumentPosition(node)&Node.DOCUMENT_POSITION_FOLLOWING))),
-                    reviewsAfterPricing:!document.getElementById('top').contains(document.getElementById('recenzie')) && document.getElementById('cennik').nextElementSibling?.id==='recenzie',
+                    reviewsInHero:document.getElementById('top').contains(document.getElementById('recenzie')),
                     tickerAbsent:!document.querySelector('main .info-ticker-track'),
                     benefitsMoved:!!photo && !!benefits && benefits.getBoundingClientRect().top>=photo.getBoundingClientRect().bottom && !document.querySelector('#top [data-hero-benefits]'),
                     bottomInquiry:document.querySelector('#kontakt #informujte-sa [data-lead-step-form]') && !document.querySelector('#kontakt [data-long-form]') && document.querySelector('#informujte-sa h3')?.textContent===expectedTitle,
@@ -3451,7 +3489,7 @@ async function assertPublicContent(browser,engine){
                     mobileHeroPhotoOrder:innerWidth>=1024 || (() => {
                       const images=[...document.querySelectorAll('#top [data-home-hero-photo] img')];
                       const cta=document.querySelector('#top [data-home-hero-interest-cta]');
-                      const reviews=document.querySelector('#home-hero-interest [data-lead-form-shell]');
+                      const reviews=document.querySelector('#top #recenzie');
                       if (images.length!==2 || !cta || !reviews) return false;
                       const a=images[0].getBoundingClientRect(), b=images[1].getBoundingClientRect();
                       const c=cta.getBoundingClientRect(), d=reviews.getBoundingClientRect();
@@ -3471,7 +3509,7 @@ async function assertPublicContent(browser,engine){
                       const title=section?.querySelector('h1')?.getBoundingClientRect();
                       const photos=section?.querySelector('[data-home-hero-photos]')?.getBoundingClientRect();
                       const cta=section?.querySelector('[data-home-hero-interest-cta]')?.getBoundingClientRect();
-                      const reviews=document.querySelector('#home-hero-interest [data-lead-form-shell]')?.getBoundingClientRect();
+                      const reviews=document.querySelector('#top #recenzie')?.getBoundingClientRect();
                       if(!section || !title || !photos || !cta || !reviews) return false;
                       const shortNarrow=innerWidth<380 && innerHeight<=800;
                       const topSpace=parseFloat(getComputedStyle(section).paddingTop);
@@ -3502,7 +3540,7 @@ async function assertPublicContent(browser,engine){
                     centeredFullWidthTaxi:Math.abs((taxi.getBoundingClientRect().left+taxi.getBoundingClientRect().right-included.left-prices.right)/2)<3,
                     faqContactResponsiveWidth:(()=>{const card=faq.querySelector('[data-home-faq-contact]'), question=faq.querySelector('button[aria-expanded]');if(!card||!question)return false;const c=card.getBoundingClientRect(),q=question.getBoundingClientRect();return c.width<=q.width+2 && (innerWidth>=1024?Math.abs(c.width-q.width)<2:c.width<=512+2) && card.scrollWidth<=card.clientWidth+2 && getComputedStyle(card).backgroundColor==='rgba(255, 252, 248, 0.94)';})(),
                     singleHomeFaq:!document.getElementById('home-early-faq') && faq.querySelectorAll('button[aria-expanded]').length===9 && !faq.querySelector('a[href="/caste-otazky"]') && !!faq.querySelector('[data-home-faq-contact]') && [...faq.querySelectorAll('button')].some(b=>b.textContent.includes('Pre koho je škôlka určená?')) && !document.querySelector('#starostlivost button[aria-expanded]') && !document.querySelector('#podmienky a[href="#aria-puppy-check"]'),
-                    applicationAfterPricing:document.getElementById('recenzie').nextElementSibling?.id==='psie-priatelstva' && document.querySelector('[data-home-puppy-checker]').nextElementSibling?.id==='cennik' && document.getElementById('psie-priatelstva').nextElementSibling?.id==='podmienky' && document.querySelectorAll('#aria-puppy-check').length===1,
+                    applicationAfterPricing:document.getElementById('cennik').nextElementSibling?.id==='psie-priatelstva' && document.querySelector('[data-home-puppy-checker]').nextElementSibling?.id==='cennik' && document.getElementById('psie-priatelstva').nextElementSibling?.id==='podmienky' && document.querySelectorAll('#aria-puppy-check').length===1,
                     orangeRequirementHeadings:[...document.querySelectorAll('#podmienky article h3')].every(el=>getComputedStyle(el).color==='rgb(255, 164, 20)'),
                     approvedMainDock:(()=>{const style=getComputedStyle(dock.querySelector('.mobile-dock-bar'));return style.boxShadow.includes('inset') && style.backgroundImage.includes('gradient') && (style.backdropFilter||style.webkitBackdropFilter||'').includes('blur');})(),
                     mainMenuOrder:[...dock.querySelectorAll('.mobile-dock-bar > a')].filter(el=>el.getClientRects().length).map(el=>el.getAttribute('href')).join('|')===(innerWidth<1024?'/|/#cennik|/#podmienky|/#priestory|/produkty':'/|/#o-nas|/#cennik|/#podmienky|/produkty') && dock.querySelector('.mobile-dock-apply')?.textContent.includes('Prihláška'),

@@ -142,6 +142,56 @@ export function AriaPreviewPage() {
     setStandaloneIOSSafari(/iPhone|iPad|iPod/i.test(ua) && /Version\/[\d.]+.*Safari\//i.test(ua) && !/FBAN|FBAV|FB_IAB|FB4A|Instagram|CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua));
   }, [isLiveLead]);
 
+  // Keep the paid launcher out of an active inline enquiry only when their
+  // rectangles overlap. Scrolling past the form restores the launcher.
+  useEffect(() => {
+    if (!isLiveLead) return;
+    const root = document.querySelector<HTMLElement>(".lead-brand-live");
+    const shell = root?.querySelector<HTMLElement>("[data-paid-hero-inline]");
+    if (!root || !shell) return;
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const form = shell.querySelector<HTMLElement>("[data-lead-step-form]");
+      const guide = root.querySelector<HTMLElement>("[data-aria-guide]");
+      const speech = guide?.querySelector<HTMLElement>("[data-aria-message]");
+      const portrait = guide?.querySelector<HTMLElement>("[data-aria-chat-trigger]");
+      const r = form?.getBoundingClientRect();
+      const active = form && (form.dataset.leadStep === "2" || form.contains(document.activeElement));
+      const overlaps = r && [speech, portrait].some(node => {
+        if (!node) return false;
+        const b = node.getBoundingClientRect();
+        return b.width > 0 && b.height > 0 && b.top < window.innerHeight &&
+          r.top < b.bottom + 8 && r.bottom > b.top - 8 && r.left < b.right && r.right > b.left;
+      });
+      root.toggleAttribute("data-lead-form-occluded", window.innerWidth < 640 && !!active && !!overlaps);
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(measure); };
+    const resize = typeof ResizeObserver !== "undefined" ? new ResizeObserver(schedule) : null;
+    resize?.observe(shell);
+    const guide = root.querySelector<HTMLElement>("[data-aria-guide]");
+    if (guide) resize?.observe(guide);
+    const changes = new MutationObserver(schedule);
+    changes.observe(shell, {subtree:true, childList:true, attributes:true, attributeFilter:["data-lead-step"]});
+    window.addEventListener("scroll", schedule, {passive:true});
+    window.addEventListener("resize", schedule);
+    window.visualViewport?.addEventListener("resize", schedule);
+    shell.addEventListener("focusin", schedule);
+    shell.addEventListener("focusout", schedule);
+    schedule();
+    return () => {
+      cancelAnimationFrame(frame);
+      changes.disconnect();
+      resize?.disconnect();
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      window.visualViewport?.removeEventListener("resize", schedule);
+      shell.removeEventListener("focusin", schedule);
+      shell.removeEventListener("focusout", schedule);
+      root.removeAttribute("data-lead-form-occluded");
+    };
+  }, [isLiveLead]);
+
   // Paid creative already points to ?aria=open. Keep its UTM/fbclid intact,
   // and give the existing cookie choice priority (including opt-out).
   useEffect(() => {
