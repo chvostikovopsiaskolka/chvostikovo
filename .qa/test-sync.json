@@ -1,0 +1,534 @@
+{
+  "version": 1,
+  "base": "8bd2409c479f9897dc482170655e3a81fc868339",
+  "fingerprint": "3dabd91921a6dbf85a15b166b4d04751170ae2bdef153fd1c5be7b727a70c42b",
+  "complete": true,
+  "unresolved": 0,
+  "scopeEvidence": "Exact base/candidate QA-only diff reviewed. Product endpoints, data, permissions and visual assertions are unchanged; v364 waits for final optical-host DOM state and reuses isolated contexts. Existing current/historical assertions are retained; new QA guard assertions enforce fail-closed selection.",
+  "tests": [
+    {
+      "path": "tests/admin-access-v336.cjs",
+      "digest": "194d988197e324c4505e02291ed257c6a3c6b2e9e1ef93b92fc276729fabdbb7",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/admin-attendance-v283.cjs",
+      "digest": "ce71951da5fd5c212b3140e1d2c7418de7b3c91b72a196902f0ca74813bfd7c7",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/admin-batch-approval-v284.cjs",
+      "digest": "ac4ee32c1313cbac5207be05834aea134fad44376982b2434399b53bcfd0a5d4",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/admin-capacity-db-v322.mjs",
+      "digest": "18ff37b66fe686bcb0d202942ab6cf9d3fe9f3ebb736c7d77ad0b5c5c8d84cc8",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/admin-capacity-ui-v322.cjs",
+      "digest": "fdbf4026f6b5e03d82516ab18490c3757b4c7fae8a0e77456456e5fac7977316",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/admin-chat-v325.cjs",
+      "digest": "e9345f3e0cf62399610d33a608ac953f122b6003a09a745d8133ec6bc07ebd78",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/admin-existing-v275.cjs",
+      "digest": "5eae6469c8c13312da6c3c863ec34fd929502ddbc00941eef1b586111f7231ec",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/admin-loader-auth-v323.cjs",
+      "digest": "361440a74dd71c7c60b5105995f8235225a6e75ccb6bb73483430b2f80925e96",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/admin-mobile-v287.cjs",
+      "digest": "378c9b23743fc32ca593bc6de5ad9e758ea1b2bf955fb06d26a705a82f1e3013",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/admin-nav-v275.cjs",
+      "digest": "2d25e4065a2d99699dcb99e81287c00bb51e77a6b424e7817a1c927a7bc66486",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/admin-owner-review-v334.cjs",
+      "digest": "9d00cf06d11869ddbadade463e6ca7a1bd269d4c63b1a718c3a991fd81d30d29",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/admin-proofs-api-v321.mjs",
+      "digest": "191b84245a93bf81665f3a6af3caa6ef57de3950efc6d2aa2bb4ffb8a2af0fe4",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/admin-proofs-v321.cjs",
+      "digest": "11c3e359520634651d9fbfdce52b6b04568c6e947afcd48b4fbbc8f34ac7a7ae",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/admin-push-v275.cjs",
+      "digest": "ed8ed3717a0e3498d062b21cf36e8d280e090ee1df831ff10ba74b6bd163770b",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/admin-runtime-v275.cjs",
+      "digest": "c2ebcae043a347ac7aca63ae0575778c00b588fa10895cafcadcfd53b8821d93",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/admin-taxi-v329.cjs",
+      "digest": "bc8d5fbcee148ce5ec9bee2114d824ca5882f873f851b3d302da5024b5154897",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/booking-deadline-v331.mjs",
+      "digest": "3fb8347273463aec00f437c39f84117954d9b5c6fac2fa329610253e567582d0",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-auth-recovery-v418.cjs",
+      "digest": "5502b2bca24fea50a4b4a0d797514e1950c8160c8c60bbdb2f3e552a5d8354c1",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-ci-impact.test.cjs",
+      "digest": "5a37a9c373ec6396a5624155dd424d5bf56957ae057b1599d9a29f87cd1a7df7",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-compact-booking-v437.cjs",
+      "digest": "73a2c9252320b6f59a5db47483b9cc5874769c25d9c3b554dd95f8b0c0c673e9",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-design.cjs",
+      "digest": "f219f64a60db33d3fd6c874afacc353d5e699e7ddac74686b96412d65a6bec31",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-guide-db-v358.cjs",
+      "digest": "01bd67a3e9cbae8ef4d90e580804ac6818c3543af3325ee1b893b7d3d629a3fb",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-guide-v358.cjs",
+      "digest": "2cd9bcaf9b30bcbae716bf477fb2fe1a78e7d926ca587dc2fd5fc2ccd09e2dff",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-image-network-v404.cjs",
+      "digest": "a704222eba3eb5bba7e4704e965f6e3bb46e3be7ecc98915d375a6832e34defd",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-inbox-v363.cjs",
+      "digest": "bf541ee33a7da22402e10bb89c46f57be102a33572a266cbccd6df1f06a83cfd",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-legal-v411.cjs",
+      "digest": "92ab9dc2e4e82eb49c42d0f375fb24e6deff27ba2b79335d830d5b7a25c44e0e",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-liquid-v3.cjs",
+      "digest": "618766466c27de588aa14944a010ef4c9664d5f8df3fc56c800a382972fc67c7",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-liquid-v364.cjs",
+      "digest": "16fde183f45e2b65909ad4708c0c7edd96fd19fc990a289779e1b9f2ad17d09a",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-locale-v409-browser.cjs",
+      "digest": "f01ff8162b8312b500ce56103f0c8e72664530179725ee651eca327c3582feb0",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-locale-v409.cjs",
+      "digest": "6f4bbc8f1685a798694556a3ffdb823993564a34b3bd9d1f1e2725b3137252b5",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-magnetic-board-v362.cjs",
+      "digest": "120185d706be887cbdac83c138f3eb9d14186e6cc3692608f4b49444344a55b7",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-mobile-v393.cjs",
+      "digest": "12d1e1a995568062cae297c9457aeb3546f7799deb3b196c61dc5693023660e0",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-native-photo-input-v302.cjs",
+      "digest": "18e109a818a85df93326f65e20ad9fff86c561a9f1cc59e014e125b07e914867",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-onboarding-v413.cjs",
+      "digest": "1511fbd6698302379f1114e3e1bfb44be6e7e0276f04aa5b8efd62908bc8d5c3",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-proof-delete-db-v392.cjs",
+      "digest": "3e7d8efeeb6a1ab7142a0219bcdbddf94debacea85d26adcd150d9a5b83060d7",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-proof-delete-db-v427.cjs",
+      "digest": "01466c79bd8c2997490d642b436281f1e661333a18848f1d6836c298c67e66f4",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-proof-delete-v392.cjs",
+      "digest": "31341c27dbe14551d98297a1eae4666a1af76a4c2681f29c0bd3db41c8250292",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-proof-delete-v392.mjs",
+      "digest": "93f162c62799d1f2f872c6f7c775d0fc4e26be7ce45ddad8b3a4023bd36ada4d",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-push-routing-v363.cjs",
+      "digest": "da943d9ade42dd5ef62bf67e9ab6bccaf70ef56c0f0c13b11b08c4510e915dcf",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-read-recovery-v367.cjs",
+      "digest": "9259e8b2cf5d41b22d46765648f2c0bd0e453dc3b97550a7257166eb4cc44a1a",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-release-contract.cjs",
+      "digest": "3ac2d2eb5e575501008ca79158befeea4d36a83bb03b6a2633c966683218cbf7",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-replan-auto-v327.mjs",
+      "digest": "47f51abcf4cb8f3e325abdcfc8dd039a478ba5eed420f1606894e194b68536ad",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-roster-unlinked-v389.cjs",
+      "digest": "4a7b635545dbfbad20340c20d3d4107bf8e94264044d0aca83f713ab5f21282c",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-session-rotation.cjs",
+      "digest": "3300f9cd2c17be0a8a804bd9f5d7c571b50d4f0a079ed3cd9f6bc02e2c616ade",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-session-startup-v357.cjs",
+      "digest": "09aed78c0ebb15097fa46719b510c49070bea373d4d7cd049351abe33c3c929a",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-settings-heading-v427.cjs",
+      "digest": "b90eabeb80206ac8a01be46702b83b53755454a56194c842e13dbadbcb307966",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-shop-v414.cjs",
+      "digest": "6cdda94aafe981429956f7f7b1122f32787c6b671ecca41535517ee12b61e786",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-stable-vaccine-photos-v259.cjs",
+      "digest": "7f3a341c9472e2ab6298f2dd0a37dd7908678a143a42d7b7103ec8559169f293",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-surface-v361.cjs",
+      "digest": "ae48bb245b26525e77f86f6995cb9dffd520fbf50b54a0e59d660fd17cb47634",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-taxi-cancel-v326.mjs",
+      "digest": "2c99234ffb09c56bc5c8905e183bbdd9e06be34c743cc583bbad1096a3bc0077",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-transient-reads-v391.cjs",
+      "digest": "5d4975d298168edb19250a487c6ad7ddb2635617863a60e22f37b269aae9e70f",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-vaccine-v287.cjs",
+      "digest": "29e8d83cd19f05ae4132ad1ba1401a9a8a8cb655d07802ddb9126c43f9ec1487",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/loading-motion-v317.cjs",
+      "digest": "ce85988d608a480b40b164ca191ff450686ba52783afb617538a8c312cbdacd2",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/reservation-taxi-v327.mjs",
+      "digest": "39b13ad7307adee88e7a9cf7064440c66ca7b975c12f7572b1cf164f9acaec0b",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/security-access-v336.mjs",
+      "digest": "b869f9a4db3e64e2bb19861cf2b2481b852caa9fdbfa483d26cb05da27ea82ef",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/security-handlers-v336.mjs",
+      "digest": "f907968967b7135af1d5010ea01e8c0c3f650e72961a5812b76628f685adab3f",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/taxi-directions-v329.mjs",
+      "digest": "d39802d375651b1e0a33527d95cfaa60841124ab363912c0cc9dffff1f0f613d",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/taxi-notification-v326.cjs",
+      "digest": "eadd48a16aab0713acc8f405b8a171115521c7956b1b81c6dc2c3f1a4e322bf8",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/taxi-notification-v329.cjs",
+      "digest": "739a8462d9842c62766705eea5eceb05a14cd9762eb4c28f07c29308a1679de8",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/telemetry-db-v345.cjs",
+      "digest": "462f14de8afa7b29cb406af3056d5fb8779b359db864019dcd273b21e6d58069",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/vaccination-first-review-l4-v420.cjs",
+      "digest": "94ac4b21ee17f63cb71ccfe1eb6655096694f87c0d41bc4944e3386ba79af6d1",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/vaccine-push-batch-v343.cjs",
+      "digest": "41e57eaa644c86b8bf7b46a2d2634dfadf6f2239a559d1eccf7a3123dba2ddbd",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-android-dock-v389-browser.cjs",
+      "digest": "77abaa2cc12427362b1e17da44ea70ebf773b88e2c6a126f5d38e3d41b1447bd",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-auth-glass-v386-browser.cjs",
+      "digest": "2833ad2b8698461a863e9d358ba759aacc7d7c5541b838131397c1ca872fa201",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-auth-v418-browser.cjs",
+      "digest": "bb3e80bb455000797014734d7a463c1b63bd6206f72ee582e8730d794c8ef5db",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-bella-pilot-v450-browser.cjs",
+      "digest": "e0e3507b7d43ab0667459b988c58f8a0d03414d4e0824959eeb98ab69cf0ccfa",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-en-nav-bulletins-v422-browser.cjs",
+      "digest": "30b5d2b51dcf96d853999daf01cbbaa6ed23b785e7b48e18c561d3dfc2de6cb1",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-en-ui-v420-browser.cjs",
+      "digest": "4c915178ccc3f80174949daaf84e6c55170353dba78a2ac9dff6284b2d5b648c",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-followup-v376-browser.cjs",
+      "digest": "bec02081bf110ddce35608bf843d74ef813acaaf43418836c0177fad3b3a0cc3",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-guide-browser-v358.cjs",
+      "digest": "b6a997b9807aeb541501779d44229194a47daeca1b5e117ed45a5561991f059a",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-inbox-browser-v363.cjs",
+      "digest": "cb68098cef7ca58892a2870da19503a0aaf320f06fc8a72d51d0ebed75bf899b",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-ios-menu-v426-browser.cjs",
+      "digest": "0116bc90e493a65a0e838738c85871fdf998bbf6712fe5f4989cfdcf53620d12",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-liquid-browser-v364.cjs",
+      "digest": "f1abd3db7f5c1e799e2db94149786ab0de74653927d955761f5fc06568690f39",
+      "status": "updated",
+      "evidence": "Reviewed changed QA/fixture assertions against QA-SCOPE-01 and APP-01; no functional or security assertion removed.",
+      "approvedContract": "QA-SCOPE-01 global audit request 29.11.2026; APP-01 deterministic fixture prerequisite; existing approved product assertions preserved",
+      "securityPreserved": true
+    },
+    {
+      "path": "tests/customer-liquid-v3-browser.cjs",
+      "digest": "3cebdbce73ba56ae51cb6fbee1f2993b3458e5275a809ce5490ff04bc9c5ad41",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-mobile-v393-browser.cjs",
+      "digest": "1c1f01e68c8b19c9334f0b91be81537a1629cd262f70dd1f8e78884c421d0280",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-native-push-v426-browser.cjs",
+      "digest": "4cd99cd97305c4d0b28c6f7a5364a859bc72fe943dd6fa4c435a7a13e7dc3ae9",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-polish-v396-browser.cjs",
+      "digest": "0ac04a8271736fa544e250c67a1f220e98173018a9180157585c3ba04adabba3",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-polls-pilot-v432-browser.cjs",
+      "digest": "b7b6deaebea774434df43b0106554905ba425222156669cedcb51c5c93472a22",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-proof-delete-v392-browser.cjs",
+      "digest": "bfecae9ce163146f723e64bcb518c85d626733636da4eaab310e542754ed2b9a",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-push-onboarding-v398-browser.cjs",
+      "digest": "85856dd3b740b9f22203844973902b9a91d6dbfcb1ccd18b9524c21adfa9dd3b",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-reels-v385-browser.cjs",
+      "digest": "f4525c2730d3c9fd338001c7ed36ff3bb53ffc23a62ec108cd91cba90965f9c2",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-scroll-optics-v389-browser.cjs",
+      "digest": "dff158575c6631797ca8c138946b6d7af094498fc8fdaba22b8f9b22ddc6a13c",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-session-rotation-browser.cjs",
+      "digest": "882dee9dd21794a635c378e67e6975f9f1bcdb2dd2783ac85e9d3a5328efcdc3",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-vaccination-actions-v416-browser.cjs",
+      "digest": "1251fe33213d2968f92befbf925be6a40d20edf707027b796ae71e1991fdb45d",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-weight-v415-browser.cjs",
+      "digest": "20f4876e9178c61727d5cb0fe4edb561165f6594f470586592d6297da553d99c",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/customer-welcome-v403-browser.cjs",
+      "digest": "a5c46ac55a24e7d6e2010c31b69683da778257ca3cf94e83e565bf1d90a5c599",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/telemetry-browser-v345.cjs",
+      "digest": "6b336c820dc7a2fd0ebebd4c8a9c8d2d84fd14266575a6439cd23bf65cfdf5fb",
+      "status": "current",
+      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    }
+  ]
+}

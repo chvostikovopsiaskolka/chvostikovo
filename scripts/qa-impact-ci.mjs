@@ -10,7 +10,7 @@ import {pathToFileURL} from 'node:url';
 const sha=s=>typeof s==='string'&&/^[a-f0-9]{40}$/.test(s);
 const validPath=s=>typeof s==='string'&&s.length>0&&s.length<2048&&!/[\\\r\n\0]/.test(s)&&!s.startsWith('/')&&s.split('/').every(p=>p&&p!=='.'&&p!=='..');
 const uniq=x=>[...new Set(x)].sort();
-const policy=p=>p.startsWith('.github/')||p==='.gitattributes'||p==='AGENTS.md'||/^(package(?:-lock)?\.json|npm-shrinkwrap\.json|[a-z]+\.lock(?:b)?|pnpm-lock\.yaml)$/.test(p)||/^scripts\/qa-/.test(p);
+const policy=p=>p.startsWith('.github/')||p==='.gitattributes'||p==='AGENTS.md'||/^(package(?:-lock)?\.json|npm-shrinkwrap\.json|[a-z]+\.lock(?:b)?|pnpm-lock\.yaml|vercel\.json|wrangler\.(?:toml|jsonc?)|vite\.config(?:\.[\w-]+)?\.[cm]?[jt]s|tsconfig(?:\.[\w-]+)?\.json)$/.test(p)||/^scripts\/qa-/.test(p)||/^(?:scripts|tools)\/[^/]*(?:impact|selector)(?:[.-]|$)/.test(p);
 const full=reason=>({mode:'full',tests:[],reasons:[reason]});
 export function parseDiff(raw){
  const fields=raw.split('\0');
