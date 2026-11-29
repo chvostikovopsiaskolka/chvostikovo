@@ -254,7 +254,7 @@
     if(scroll.__rubberCleanupV468)return;
     const motion=matchMedia('(prefers-reduced-motion: reduce)'),portrait=matchMedia('(min-height:541px)');
     let gesture=null,offset=0,timer=0;
-    const active=()=>scroll.isConnected&&root.classList.contains('customer-ios-v171')&&root.classList.contains('overview-pilot-active-v457')&&portrait.matches&&!motion.matches&&!document.hidden&&!scroll.closest('.hidden,[inert]')&&!root.matches('.design-modal-open,.design-reservations-open,.support-chat-open-v52,.dog-details-open')&&!document.querySelector('.bottom-nav[inert]')&&(window.visualViewport?.scale||1)<=1.01;
+    const active=()=>scroll.isConnected&&root.classList.contains('customer-ios-v171')&&root.classList.contains('overview-pilot-active-v457')&&portrait.matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.hidden&&!scroll.closest('.hidden,[inert]')&&!root.matches('.design-modal-open,.design-reservations-open,.support-chat-open-v52,.dog-details-open')&&!document.querySelector('.bottom-nav[inert]')&&(window.visualViewport?.scale||1)<=1.01;
     function clear(){
       clearTimeout(timer);gesture=null;offset=0;
       scroll.classList.remove('rubber-drag-v468','rubber-return-v468');

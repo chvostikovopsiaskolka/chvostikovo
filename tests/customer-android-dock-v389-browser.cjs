@@ -29,7 +29,11 @@ async function rubberProof(page,ios){
  await fire('touchstart');assert.equal(await fire('touchmove',100,3),false);assert.equal(await value(),0);await reset();
  await fire('touchstart');assert.equal(await fire('touchmove',0,100,true),false);assert.equal(await value(),0);await reset();
  if(ios){
-  await page.emulateMedia({reducedMotion:'reduce'});await fire('touchstart');assert.equal(await fire('touchmove',0,100),false);assert.equal(await value(),0);await reset();await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.waitForFunction(()=>matchMedia('(prefers-reduced-motion: reduce)').matches,null,{timeout:5000});
+  await fire('touchstart');assert.equal(await fire('touchmove',0,100),false,'reduced motion must not intercept edge gestures');assert.equal(await value(),0);await reset();
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.waitForFunction(()=>matchMedia('(prefers-reduced-motion: no-preference)').matches,null,{timeout:5000});
  }
  await sc.evaluate(el=>{const probe=document.getElementById('rubberFixture');probe.style.height='1500px';el.scrollTop=200;});
  await fire('touchstart');assert.equal(await fire('touchmove',0,-100),false,'interior scroll is native');assert.equal(await value(),0);await reset();
