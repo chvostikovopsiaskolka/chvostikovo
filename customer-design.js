@@ -170,6 +170,14 @@
     const elapsedPercent=end===start?(today>=start?100:0):Math.max(0,Math.min(100,(today-start)/(end-start)*100));
     return {remaining,elapsedPercent,level:remaining<=3?'red':remaining/total<.25?'yellow':'green'};
   }
+  // Rounded calendar-duration hint, not a balance or a billing calculation.
+  function passRemainingLabelV462(days,isEn){
+    if(days===1)return isEn?'1 day remaining':'Zostáva 1 deň';
+    if(days>=28&&days<=31)return isEn?'About 1 month left':'Zostáva cca 1 mesiac';
+    if(days>=7&&days%7===0){const weeks=days/7;return isEn?weeks+' weeks remaining':weeks===1?'Zostáva 1 týždeň':weeks<=4?'Zostávajú '+weeks+' týždne':'Zostáva '+weeks+' týždňov';}
+    if(days>=14){const weeks=Math.floor(days/7);return isEn?'Over '+weeks+' weeks remaining':'Zostáva viac ako '+weeks+(weeks<=4?' týždne':' týždňov');}
+    return isEn?days+' days remaining':(days>=2&&days<=4?'Zostávajú ':'Zostáva ')+days+(days<=4?' dni':' dní');
+  }
   function ticket() {
     const source=byId('passSummary'),dog=selectedDog(); if(!source||!dog)return;
     let root=byId('designTicket');
@@ -204,7 +212,7 @@
       const head=root.querySelector('.design-ticket-head'),paws=root.querySelector('.design-paws'),usageRow=root.querySelector('.design-ticket-usage'),meter=root.querySelector('.design-pass-meter-v452'),badge=root.querySelector('.design-validity');
       head.after(usageRow);
       if(paws)usageRow.after(paws);
-      if(meter)(paws||usageRow).after(meter);
+      if(meter){(paws||usageRow).after(meter);const hint=document.createElement('span');hint.className='design-pass-remaining-v462';hint.textContent=passRemainingLabelV462(progress.remaining,isEn);hint.title=isEn?progress.remaining+' days including today':progress.remaining+' dní vrátane dneška';meter.append(hint);}
       if(badge)(meter||paws||usageRow).after(badge);
     }
     if(material)root.prepend(material);
@@ -229,21 +237,24 @@
   }
   // v450: visual-only, fail-closed account pilot. No account email or raw UUID in the bundle.
   const BELLA_PILOT_ACCOUNT_SHA256_V450='288c196a3d8f47da8e96737e2c1753be2db7b1864c406c95e312c7687e0dcd66';
-  // The current account retains the approved overview preview; no assistant account is assigned yet.
+  // Retain the former pilot identity for rollback. No assistant account is assigned yet.
   const BELLA_ASSISTANT_ACCOUNT_SHA256_V457='';
   let bellaCheckedV450='',bellaAllowedV450='',bellaAssistantAllowedV457=false,bellaEpochV450=0,bellaSizeObserverV453=null;
   const bellaAccountV450=()=>String(state.session?.user?.id||'');
   const bellaReadyV450=()=>!!bellaAccountV450()&&!!state.session?.access_token&&state.data?.profile?.status==='active'&&!!state.data?.dogs?.length;
-  const overviewEnabledV457=()=>bellaReadyV450()&&bellaAllowedV450===bellaAccountV450();
-  const bellaEnabledV450=()=>overviewEnabledV457()&&bellaAssistantAllowedV457;
+  // v462: approved public presentation; the assistant remains separately hash-gated.
+  const OVERVIEW_PUBLIC_V462=true;
+  const overviewEnabledV457=()=>bellaReadyV450()&&(OVERVIEW_PUBLIC_V462||bellaAllowedV450===bellaAccountV450());
+  const bellaEnabledV450=()=>bellaReadyV450()&&bellaAllowedV450===bellaAccountV450()&&bellaAssistantAllowedV457;
   window.customerOverviewPilotEnabledV457=overviewEnabledV457;
   window.customerBellaPilotEnabledV453=bellaEnabledV450;
+  window.customerPollOwnerPreviewV463=()=>bellaReadyV450()&&bellaAllowedV450===bellaAccountV450()&&!bellaAssistantAllowedV457;
   function bellaMiddleV454(){
     const overview=byId('bookingTab'),profile=byId('bookingDogProfile');if(!overview||!profile||!overviewEnabledV457())return;
     let scroll=byId('bellaOverviewScrollV454'),created=false;
     if(!scroll){scroll=document.createElement('div');scroll.id='bellaOverviewScrollV454';scroll.setAttribute('role','region');scroll.setAttribute('aria-label','Prehľad');scroll.tabIndex=0;profile.after(scroll);created=true;}
     let previous=null;
-    for(const id of ['customerInboxV363','designTicket','designNearest','customerNoticeOverviewV376','notificationList']){
+    for(const id of ['customerInboxV363','designTicket','designNearest','customerNoticeOverviewV376','customerPollMenuV432','notificationList']){
       const node=byId(id);if(!node)continue;
       const target=previous?previous.nextElementSibling:scroll.firstElementChild;
       if(node!==target)scroll.insertBefore(node,target);previous=node;
@@ -286,7 +297,7 @@
       const hash=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
       const assistant=!!BELLA_ASSISTANT_ACCOUNT_SHA256_V457&&hash===BELLA_ASSISTANT_ACCOUNT_SHA256_V457;
       if(hash!==BELLA_PILOT_ACCOUNT_SHA256_V450&&!assistant)return;
-      bellaAllowedV450=id;bellaAssistantAllowedV457=assistant;ticket();renderBellaV450();window.customerRefreshNoticeOverviewV376?.();bellaMiddleV454();renderNotifications();
+      bellaAllowedV450=id;bellaAssistantAllowedV457=assistant;window.customerPollRefreshOwnerPreviewV463?.();ticket();renderBellaV450();window.customerRefreshNoticeOverviewV376?.();bellaMiddleV454();renderNotifications();
       if(byId('bookingPickerV37')&&!byId('bookingPickerV37').classList.contains('hidden'))window.customerDesignRefreshCalendarV351?.();
     }).catch(()=>{if(epoch===bellaEpochV450&&id===bellaAccountV450())bellaCheckedV450='';});
   }

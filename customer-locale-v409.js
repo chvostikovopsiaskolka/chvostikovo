@@ -125,7 +125,7 @@
     ['Budúci týždeň','Next week'],['O dva týždne','In two weeks'],
     ['Vybraté dni ↓','Selected days ↓'],['Taxi podľa vybraného dňa','Taxi for the selected day'],
     ['Potrebujete odvoz? 🚕','Need transport? 🚕'],[' · Vybrané',' · Selected'],
-    ['Vybrané','Selected'],['Vyzdvihnutie aj dovoz','Pickup and drop-off'],
+    ['Vybrané','Selected'],['Bez odvozu','No transport'],['🚕 S odvozom','🚕 With transport'],['Vyzdvihnutie','Pickup'],['Vyzdvihnutie aj dovoz','Pickup and drop-off'],['Do škôlky','To daycare'],['Do/zo škôlky','Round trip'],['Zo škôlky','From daycare'],['Rezervujte dnes do 20:00.','Book today by 8 PM.'],['Plánované čerpanie','Planned visit'],['Predbežný plán. Skutočné čerpanie potvrdí škôlka.','Estimated visit. Daycare confirms actual use.'],
     ['Dovoz domov','Drop-off home'],['Pridať taxík','Add transport'],
     ['Upraviť taxi','Edit transport'],['Pridať taxi','Add transport'],
     ['Taxík čaká na schválenie','Transport awaiting approval'],
@@ -215,6 +215,7 @@
     if(match)return 'Daycare visits: '+match[1];
     match=text.match(/^Vyu(?:žiť|žite) do (.+)$/);
     if(match)return 'Use by '+match[1];
+    match=text.match(/^(?:(.*?) · )?Vstup (\d+) z (\d+)$/);if(match)return (match[1]?match[1]+' · ':'')+'Visit '+match[2]+' of '+match[3];
     match=text.match(/^(Na rezerváciu zostáva(?:jú)? (\d+) (?:deň|dni|dní)|Rezervujte dnes) · do nedele (.+?) do 20:00\.$/);
     if(match)return (match[2]?(Number(match[2])===1?'1 day left to book':match[2]+' days left to book'):'Book today')+' · Sunday '+match[3]+', 8:00 PM.';
     if(text==='Kliknite na Rezervovať miesto, vyberte deň, odošlite žiadosť a počkajte na schválenie v prípade voľného miesta.')return 'Tap Book a spot, choose a day, send a request and wait for approval if a spot is available.';

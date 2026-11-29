@@ -29,7 +29,7 @@ const {chromium,webkit}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'
   '.customer-social-v223{padding:12px;background:#fff}',
   '.bottom-nav{position:fixed;bottom:0;left:0;right:0;height:60px;background:#fff;display:flex;align-items:center;justify-content:center}',
   '</style><style>',css,'</style></head><body>',
-  '<section id="bookingTab"><div id="upcomingBookings"></div></section>',
+  '<section id="bookingTab"><div id="upcomingBookings"></div><section id="customerNoticeOverviewV376">Oznamy</section></section>',
   '<section id="menuTab"><h1>Menu</h1><details id="menuDogGroup" class="customer-menu-group">',
   '<summary>Môj psík</summary><button id="menuBulletinV229">Oznamy</button></details>',
   '<button id="menuContact" class="customer-menu-group">Moje kontaktné údaje</button>',
@@ -45,11 +45,12 @@ const {chromium,webkit}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'
   'window.addCustomerHook=(name,fn)=>{(window.__hooks[name]??=[]).push(fn)};',
   'window.switchTab=tab=>{window.__selectedTab=tab};',
   'window.ChvostikovoLocale={getLanguage:()=>window.__lang};',
+  'window.customerPollOwnerPreviewV463=()=>window.state.session.user.id==="synthetic-owner-preview";',
   'window.ensureCustomerSessionV357=async()=>window.state.session;',
   'window.customerReadJsonV391=async(url,id)=>{',
   ' let rows=[];const vote=JSON.parse(localStorage.getItem("__synthetic_server_vote_v433")||"null");',
-  ' if(url.includes("/portal_polls_v433?")&&id==="synthetic-customer-school-v433")rows=[{id:"poll-test",title:"Škôlkarsky kalendár",question:"Mali by ste záujem o kalendár Chvostíkova?",description:"Pripravujeme nápad na kalendár so škôlkarmi. Chceli by sme ním podporiť OZ Zvieratá východu.",price_note:"Predbežná cena je 15 € za kus. Celý výťažok poputuje OZ Zvieratá východu."}];',
-  ' if(url.includes("/portal_poll_votes_v433?"))rows=vote?[{id:"vote1",poll_id:"poll-test"}]:[];',
+  ' if(url.includes("/portal_polls_v433?")&&(id==="synthetic-customer-school-v433"||id==="synthetic-owner-preview"))rows=[{id:"poll-test",title:"Škôlkarsky kalendár",question:"Mali by ste záujem o kalendár Chvostíkova?",description:"Pripravujeme nápad na kalendár so škôlkarmi. Chceli by sme ním podporiť OZ Zvieratá východu.",price_note:"Predbežná cena je 15 € za kus. Celý výťažok poputuje OZ Zvieratá východu."}];',
+  ' if(url.includes("/portal_poll_votes_v433?"))rows=(vote||id==="synthetic-owner-preview")?[{id:"vote1",poll_id:"poll-test"}]:[];',
   ' if(url.includes("/portal_poll_options_v433?"))rows=[{id:"yes",label:"Áno, mám záujem",position:1,asks_quantity:true},{id:"no",label:"Nie, nemám záujem",position:2,asks_quantity:false}];',
   ' window.__calls.push({type:"read",url,id});return {response:{ok:true,status:200},rows};',
   '};',
@@ -78,19 +79,19 @@ const {chromium,webkit}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'
    assert.match(await bubble.textContent(),/Škôlkarsky kalendár/);
    assert.equal(await bubble.locator('h2').evaluate(el=>getComputedStyle(el).color),'rgb(17, 17, 17)');
    assert.equal(await page.locator('#customerPollOverviewV432').count(),0);
+   assert.equal(await bubble.evaluate(el=>el.parentElement.id==='bookingTab'&&el.previousElementSibling.id==='customerNoticeOverviewV376'),true);
+   await page.evaluate(()=>document.getElementById('customerNoticeOverviewV376').remove());
+   await page.evaluate(()=>window.customerPollRefreshLayoutV454());
+   assert.equal(await bubble.evaluate(el=>el.previousElementSibling.id),'upcomingBookings');
    await page.evaluate(()=>{window.customerBellaPilotEnabledV453=()=>true;window.customerOverviewPilotEnabledV457=()=>true;const s=document.createElement('div');s.id='bellaOverviewScrollV454';s.style.cssText='height:140px;overflow:auto';const spacer=document.createElement('div');spacer.style.height='300px';s.append(spacer);document.getElementById('bookingTab').append(s);window.__pollNode=document.getElementById('customerPollMenuV432');window.customerPollRefreshLayoutV454();});
    assert.equal(await bubble.evaluate(el=>el===window.__pollNode&&el.parentElement.id==='bellaOverviewScrollV454'),true);
    assert.equal(await page.evaluate(()=>window.customerPollPriorityV454()?.id),'poll-test');
    await page.evaluate(()=>window.customerPollOpenOverviewV454());
    await page.waitForFunction(()=>document.getElementById('bellaOverviewScrollV454').scrollTop>200);
    await page.evaluate(()=>{window.customerBellaPilotEnabledV453=()=>false;window.customerOverviewPilotEnabledV457=()=>false;window.customerPollRestoreMenuV454();document.getElementById('bellaOverviewScrollV454').remove();window.scrollTo(0,0);});
-   assert.equal(await bubble.evaluate(el=>el===window.__pollNode&&el.parentElement.id==='menuTab'),true);
+   assert.equal(await bubble.evaluate(el=>el===window.__pollNode&&el.parentElement.id==='bookingTab'),true);
    assert.equal(await page.locator('#customerMenuPrimaryV432>.customer-menu-group').count(),4);
-   assert.equal(await page.locator('#customerPollMenuV432').evaluate(el=>Boolean(document.querySelector('#customerMenuPrimaryV432').compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING)),true,
-     'poll invitation must follow the compact menu group');
-   assert.equal(await page.locator('#customerPollMenuV432').evaluate(el=>Boolean(el.compareDocumentPosition(document.querySelector('.customer-social-v223'))&Node.DOCUMENT_POSITION_FOLLOWING)),true,
-     'poll invitation must appear before social links');
-   assert.equal(await page.locator('#customerPollNavBadgeV432').isVisible(),true);
+   assert.equal(await page.locator('#customerPollNavBadgeV432').isVisible(),false);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
    assert.equal(await bubble.locator('[data-poll-expand]').count(),0);
    assert.match(await bubble.textContent(),/Zvieratá východu/);
@@ -159,6 +160,16 @@ const {chromium,webkit}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'
    await context.close();
    console.log((process.env.V3_ENGINE||'chromium')+' v436 poll '+width+'px PASS');
   }
+  const previewContext=await browser.newContext({viewport:{width:320,height:780}});
+  const previewPage=await previewContext.newPage();await previewPage.goto(url+'?account=synthetic-owner-preview');
+  const preview=previewPage.locator('#customerPollMenuV432');await preview.locator('[data-poll-choice="yes"]').waitFor();
+  assert.match(await preview.textContent(),/Náhľad · už ste hlasovali/);
+  assert.equal(await preview.locator('[data-poll-choice="yes"]').isDisabled(),true);
+  assert.equal(await preview.locator('[data-poll-choice="no"]').isDisabled(),true);
+  await preview.evaluate(el=>el.querySelector('[data-poll-choice="yes"]').dispatchEvent(new MouseEvent('click',{bubbles:true})));
+  assert.equal(await previewPage.evaluate(()=>window.__calls.filter(x=>x.type==='write').length),0);
+  await previewPage.evaluate(()=>{window.state.session.user.id='outsider-v433';window.__hooks.afterBootstrap.forEach(fn=>fn())});
+  await preview.waitFor({state:'detached'});await previewContext.close();
   const context=await browser.newContext({viewport:{width:390,height:780}});
   const page=await context.newPage();
   await page.goto(url);
