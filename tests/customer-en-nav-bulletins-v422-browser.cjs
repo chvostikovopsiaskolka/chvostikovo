@@ -39,15 +39,15 @@ const fixture=require('./liquid-v3-fixture.cjs');
    await available.click();await page.waitForTimeout(120);
    const selected=page.locator('#bookingPickerTaxiByDayV91 .design-selected-day');
    assert(await selected.count()>0,'selected date appears');
-   assert.match(await selected.first().locator('strong').innerText(),/Monday|Tuesday|Wednesday|Thursday|Friday/);
-   assert.match(await selected.first().locator('.design-taxi-disclosure').innerText(),/Need transport\?/);
+   assert.match(await selected.first().locator('.selected-day-head-v462 > strong').innerText(),/Monday|Tuesday|Wednesday|Thursday|Friday/);
+   assert.match(await selected.first().locator('[data-taxi-toggle]').first().innerText(),/With transport/);
    assert.match(await page.locator('#designSelectedDaysTitle').innerText(),/Selected days/);
-   await selected.first().locator('.design-taxi-disclosure').click();
+   await selected.first().locator('[data-taxi-toggle]').first().click();
    await page.waitForTimeout(120);
-   assert.match(await page.locator('#bookingPickerTaxiByDayV91').innerText(),/Round trip/);
+   assert.match(await page.locator('#bookingPickerTaxiByDayV91').innerText(),/Pickup and drop-off/);
    await page.evaluate(()=>window.ChvostikovoLocale.setLanguage('sk'));
    await page.waitForFunction(()=>document.querySelector('#navBooking')?.textContent?.includes('Prehľad'));
-   assert.match(await page.locator('#bookingPickerTaxiByDayV91').innerText(),/Tam aj späť/);
+   assert.match(await page.locator('#bookingPickerTaxiByDayV91').innerText(),/Vyzdvihnutie aj dovoz/);
    await page.locator('#bookingPickerCloseV37').click();
    // The customer rollout may precede the additive admin migration.
    await page.evaluate(()=>{

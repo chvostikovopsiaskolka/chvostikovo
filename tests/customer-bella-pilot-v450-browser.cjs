@@ -37,8 +37,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  }
  const count=()=>page.locator('#customerBellaPilotV450').count();
  const meter=page.locator('#designTicket .design-pass-meter-v452');
- assert.equal(await meter.count(),0,'ordinary account has no private pass meter');
- assert.equal(await page.locator('#designTicket .design-validity').evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)','ordinary date appearance unchanged');
+ await meter.waitFor({state:'visible'});
+ assert.equal(await page.locator('#designTicket').evaluate(el=>el.classList.contains('design-pass-stack-v459')),true,'public pass stack for ordinary account');
  assert.equal(await count(),0,'ordinary account has no Bella');
  await page.evaluate(()=>{window.openBookingPickerV37();window.customerDesignRefreshCalendarV351()});
  assert.equal(await page.locator('.bella-capacity-v450').count(),dogs===2?2:3,'public strips only on days with enough places for selected dogs');
@@ -53,9 +53,9 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    assert.equal(await onePlace.locator('.bella-capacity-v450').count(),0,'pair needs two places');
  }
  assert(Math.abs(parseFloat(await page.locator('.booking-day-v37[data-date="2026-11-30"] .bella-capacity-v450>i').evaluate(el=>el.style.width))-200/11)<.01);
- // Announcements may already be rendered in legacy mode before the preview account is resolved.
+ // Ordinary active accounts receive the approved public overview immediately.
  await page.evaluate(()=>{window.__noticeFixture=[{id:61,active:true,title:'Otváracie dni počas sviatkov 🟢🔴',body:'Fixture',image_path:'fixture/notice.png',overview_text:'Krátky popis.',valid_from:'2020-01-02',show_in_overview:true},{id:62,active:true,title:'Ďalší oznam',body:'Fixture',valid_from:'2020-01-01',show_in_overview:true}];return loadAnnouncements(true);});
- assert.equal(await page.locator('#customerNoticeOverviewV376').getAttribute('data-pilot-v453'),'false');
+ assert.equal(await page.locator('#customerNoticeOverviewV376').getAttribute('data-pilot-v453'),'true');
  await page.evaluate(()=>{window.closeBookingPickerV305();state.session.user.id='synthetic-overview-owner';renderAll();});
  await meter.waitFor({state:'visible'});
  await page.waitForFunction(()=>document.documentElement.classList.contains('overview-pilot-active-v457'));
@@ -73,8 +73,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.match(await page.locator('#designTicket .design-validity').textContent(),/^Využite do .*23\.\s*12/);
  assert(await meter.evaluate(el=>{
    const r=el.closest('#designTicket'),head=r.querySelector('.design-ticket-head'),paws=r.querySelector('.design-paws'),usage=r.querySelector('.design-ticket-usage'),badge=r.querySelector('.design-validity'),m=el.getBoundingClientRect(),b=badge.getBoundingClientRect();
-   return head.nextElementSibling===usage&&usage.nextElementSibling===paws&&paws.nextElementSibling===el&&el.nextElementSibling===badge&&getComputedStyle(paws).borderBottomStyle==='dashed'&&getComputedStyle(usage).justifyContent==='flex-end'&&Math.abs(b.top-m.bottom)<1&&Math.abs(b.right-m.right)<2&&getComputedStyle(badge).backgroundColor!=='rgba(0, 0, 0, 0)';
- }),'pilot pass right usage → paws → dashed line → meter → attached date below');
+   return head.nextElementSibling===usage&&usage.nextElementSibling===paws&&paws.nextElementSibling===el&&el.nextElementSibling===badge&&getComputedStyle(paws).borderBottomStyle==='dashed'&&getComputedStyle(usage).justifyContent==='flex-end'&&b.top-m.bottom>=4&&b.top-m.bottom<=7&&Math.abs(b.right-m.right)<2&&getComputedStyle(badge,'::before').content!=='none'&&getComputedStyle(el.firstElementChild,'::after').content!=='none'&&getComputedStyle(badge).backgroundColor!=='rgba(0, 0, 0, 0)';
+ }),'public pass right usage → paws → dashed line → marker and end-connected date below');
  await previewFirst.click();
  const article460=page.locator('#customerBulletinArticleV229');
  await article460.waitFor({state:'visible'});
@@ -119,18 +119,19 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await taxi459.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 233, 168)');
  const directions461=selected459.locator('.taxi-directions-v459').first();
  assert(!/€/.test(await directions461.textContent()),'no prices in compact choice labels');
- const summary461=directions461.locator('summary');
- assert.equal(await summary461.textContent(),'Vyzdvihnutie / dovoz');
- assert.equal(await summary461.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)');
- assert.equal(await directions461.locator('[data-taxi-mode="pickup"]').isVisible(),false);
- await summary461.click();
+ assert.equal(await directions461.locator('details,summary').count(),0,'no nested transport disclosure');
+ assert.equal(await directions461.locator('[data-taxi-mode="pickup"]').isVisible(),true);
+ assert.equal(await directions461.locator('[data-taxi-mode="pickup"]').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)');
+ assert.match(await selected459.locator('.selected-pass-badge-v462').textContent(),/Vstup 4 z 10/);
  await directions461.locator('[data-taxi-mode="pickup"]').click();
  assert.equal(await directions461.locator('[data-taxi-mode="pickup"]').getAttribute('aria-pressed'),'true');
+ assert.equal(await directions461.locator('[data-taxi-mode="pickup"]').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 233, 168)');
  await directions461.locator('[data-taxi-mode="dropoff"]').click();
  assert.equal(await directions461.locator('[data-taxi-mode="dropoff"]').getAttribute('aria-pressed'),'true');
  assert(await selected459.locator('.taxi-directions-v459').first().evaluate(el=>{const [a,b]=el.children;const x=a.getBoundingClientRect(),y=b.getBoundingClientRect();return Math.abs(x.width-y.width)<2&&Math.abs(x.top-y.top)<2}));
  await selected459.locator('[data-taxi-mode="pickup_dropoff"]').first().click();assert.equal(await selected459.locator('[data-taxi-mode="pickup_dropoff"]').first().getAttribute('aria-pressed'),'true');
  await selected459.locator('[data-taxi-none]').first().click();assert.equal(await selected459.locator('[data-taxi-none]').first().getAttribute('aria-pressed'),'true');
+ assert.equal(await selected459.locator('[data-taxi-none]').first().evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)');
  await page.evaluate(()=>window.closeBookingPickerV305());
  assert.equal(await page.locator('#navBookAddV220').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)','inactive booking dock outlined');
  await page.evaluate(()=>{state.session.user.id='synthetic-bella-owner';renderAll();});
@@ -238,23 +239,23 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await meter.waitFor({state:'visible'});
  await page.evaluate(()=>{state.session.user.id='synthetic-browser';renderAll();});
  assert.equal(await count(),0,'switch removes pilot immediately');
- assert.equal(await page.locator('#bellaOverviewScrollV454').count(),0,'ordinary account has no private scroll container');
- assert.equal(await page.locator('#navBookAddV220').evaluate(el=>getComputedStyle(el).borderTopWidth),'0px','ordinary dock unchanged on switch');
- assert.equal(await meter.count(),0,'switch removes private meter immediately');
+ assert.equal(await page.locator('#bellaOverviewScrollV454').count(),1,'ordinary account retains public scroll container');
+ assert.equal(await page.locator('#navBookAddV220').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)','ordinary public dock outlined');
+ await meter.waitFor({state:'visible'});
  await page.evaluate(()=>{return loadAnnouncements(true)});
- assert.equal(await page.locator('#customerNoticeOverviewV376').getAttribute('data-pilot-v453'),'false');
+ assert.equal(await page.locator('#customerNoticeOverviewV376').getAttribute('data-pilot-v453'),'true');
  assert(await page.evaluate(()=>document.getElementById('designNearest').nextElementSibling?.id==='customerNoticeOverviewV376'),'ordinary notice position restored on switch');
- assert.equal(await page.locator('#customerNoticeOverviewV376 [data-announcement-id="72"] .customer-notice-head-v363 strong').textContent(),'Veľmi dlhý testovací nadpis oznamu s ďalším textom a emoji 🐾🎄');
+ assert.equal(await page.locator('#customerNoticeOverviewV376 [data-announcement-id="72"] .customer-notice-head-v363 strong').getAttribute('title'),'Veľmi dlhý testovací nadpis oznamu s ďalším textom a emoji 🐾🎄');
  await page.evaluate(()=>document.querySelector('#customerNoticeOverviewV376 [data-announcement-id="71"]').click());
  await article460.waitFor({state:'visible'});
- assert(!(await article460.getAttribute('class')).includes('customer-bulletin-pilot-v460'),'ordinary article retains legacy layout');
- assert.equal(await article460.locator('.customer-bulletin-article-box-v460,.customer-bulletin-understand-v460').count(),0);
- assert.equal(await article460.locator('.customer-bulletin-head-v229 h2').textContent(),'Otváracie dni počas sviatkov 🟢🔴');
+ assert((await article460.getAttribute('class')).includes('customer-bulletin-pilot-v460'),'ordinary article uses approved public layout');
+ assert.equal(await article460.locator('.customer-bulletin-article-box-v460,.customer-bulletin-understand-v460').count(),2);
+ assert.equal(await article460.locator('.customer-bulletin-article-box-v460 h2').textContent(),'Otváracie dni počas sviatkov 🟢🔴');
  await article460.locator('.customer-bulletin-close-v229').click();
  await article460.waitFor({state:'hidden'});
- assert.equal(await page.locator('#designTicket .design-paws').evaluate(el=>getComputedStyle(el).borderTopStyle),'dashed');
+ assert.equal(await page.locator('#designTicket .design-paws').evaluate(el=>getComputedStyle(el).borderBottomStyle),'dashed');
  await page.evaluate(()=>{window.__calendarTestNowV442='2026-11-29T08:00:00.000Z';});
- assert.notEqual(await page.evaluate(()=>window.customerOverviewBookingGuidanceV442().next.text),'Rezervujte dnes do 20:00.');
+ assert.equal(await page.evaluate(()=>window.customerOverviewBookingGuidanceV442().next.text),'Rezervujte dnes do 20:00.');
  await page.evaluate(()=>{window.__calendarTestNowV442='2026-11-28T08:00:00.000Z';});
  await page.evaluate(()=>{window.openBookingPickerV37();window.customerDesignRefreshCalendarV351()});
  assert.equal(await page.locator('.bella-capacity-v450').count(),dogs===2?1:2,'unreserved public bars survive account switch');

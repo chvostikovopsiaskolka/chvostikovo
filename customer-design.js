@@ -229,13 +229,15 @@
   }
   // v450: visual-only, fail-closed account pilot. No account email or raw UUID in the bundle.
   const BELLA_PILOT_ACCOUNT_SHA256_V450='288c196a3d8f47da8e96737e2c1753be2db7b1864c406c95e312c7687e0dcd66';
-  // The current account retains the approved overview preview; no assistant account is assigned yet.
+  // Retain the former pilot identity for rollback. No assistant account is assigned yet.
   const BELLA_ASSISTANT_ACCOUNT_SHA256_V457='';
   let bellaCheckedV450='',bellaAllowedV450='',bellaAssistantAllowedV457=false,bellaEpochV450=0,bellaSizeObserverV453=null;
   const bellaAccountV450=()=>String(state.session?.user?.id||'');
   const bellaReadyV450=()=>!!bellaAccountV450()&&!!state.session?.access_token&&state.data?.profile?.status==='active'&&!!state.data?.dogs?.length;
-  const overviewEnabledV457=()=>bellaReadyV450()&&bellaAllowedV450===bellaAccountV450();
-  const bellaEnabledV450=()=>overviewEnabledV457()&&bellaAssistantAllowedV457;
+  // v462: approved public presentation; the assistant remains separately hash-gated.
+  const OVERVIEW_PUBLIC_V462=true;
+  const overviewEnabledV457=()=>bellaReadyV450()&&(OVERVIEW_PUBLIC_V462||bellaAllowedV450===bellaAccountV450());
+  const bellaEnabledV450=()=>bellaReadyV450()&&bellaAllowedV450===bellaAccountV450()&&bellaAssistantAllowedV457;
   window.customerOverviewPilotEnabledV457=overviewEnabledV457;
   window.customerBellaPilotEnabledV453=bellaEnabledV450;
   function bellaMiddleV454(){
