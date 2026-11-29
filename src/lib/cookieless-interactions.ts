@@ -1,5 +1,9 @@
 import { ariaEventSource, ariaFormKind, createAriaChatAnalytics, isLeadAriaPath, type AriaAction, type AriaEvent } from "./aria-chat-analytics";
 
+import { hasAnalyticsConsent } from "./consent";
+
+// Fixed creative labels only; never copy arbitrary campaign text or click IDs.
+const ARIA_CREATIVE_LABELS = new Set(["aria_visual", "dogs_video", "dogs_static", "cold_video", "puppy_static", "puppy_video"]);
 const ariaAnalytics = createAriaChatAnalytics();
 const ENDPOINT =
   "https://tlhcqwsluyqpywymjoxn.supabase.co/functions/v1/website-landing-event";
@@ -175,10 +179,13 @@ export async function trackCookielessInteraction(
     if (!aria || !isLeadAriaPath(url.pathname) || eventSource !== ariaEventSource(aria.action, aria.detail)) return;
     const safeTag = (value: string | null) => value && /^[a-zA-Z0-9_-]{1,80}$/.test(value) && !/\d{7,}/.test(value) ? value : "";
     const qa = url.searchParams.get("aria_qa") === "1" || /^(qa|test|demo)$/i.test(url.searchParams.get("utm_source") || "");
+    const creative = url.searchParams.get("utm_content") || "";
+    const attribution = hasAnalyticsConsent() && url.searchParams.get("utm_campaign") === "lead_web" && ARIA_CREATIVE_LABELS.has(creative)
+      ? { utm_campaign: "lead_web", utm_content: creative } : {};
     try {
       await fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true,
         body: JSON.stringify({ path: "/psia-skolka-kosice/", event_name: eventName, event_source: eventSource,
-          language: "sk", aria, aria_environment: qa ? "qa" : "production",
+          language: "sk", aria, aria_environment: qa ? "qa" : "production", ...attribution,
           utm_source: safeTag(url.searchParams.get("utm_source")), utm_medium: safeTag(url.searchParams.get("utm_medium")),
           has_fbclid: Boolean(url.searchParams.get("fbclid")), referrer_host: safeReferrerHost(), navigation_type: navigationType() }) });
     } catch { /* best effort, no UI dependency */ }
