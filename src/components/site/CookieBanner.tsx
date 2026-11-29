@@ -200,6 +200,8 @@ export function CookieBanner() {
     // The launcher can mount after hydration or change its content on scroll.
     const mutation = new MutationObserver(schedule);
     document.querySelectorAll("[data-aria-guide], .mobile-dock").forEach(node => mutation.observe(node, {subtree:true, childList:true, attributes:true, attributeFilter:["data-desktop-floating","data-intro","data-aria-stage"]}));
+    const leadRoot = document.querySelector(".lead-brand-live");
+    if (leadRoot) mutation.observe(leadRoot, {attributes:true, attributeFilter:["data-lead-form-occluded"]});
     window.addEventListener("resize", schedule);
     window.addEventListener("scroll", schedule, {passive:true});
     window.visualViewport?.addEventListener("resize", schedule);

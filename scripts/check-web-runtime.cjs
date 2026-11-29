@@ -7,12 +7,12 @@ const bellaris = process.env.WEB_SITE === 'bellaris';
 const { ARIA_ROUTES } = require('./public-web-impact.cjs');
 const {readPublicContent}=require('./public-content-impact.cjs');
 const runtimeScope = process.env.WEB_RUNTIME_SCOPE || 'full';
-if(!['full','aria','aria-visual','navigation','content'].includes(runtimeScope)||bellaris&&runtimeScope!=='full')throw new Error('Invalid public web runtime scope');
+if(!['full','aria','aria-visual','navigation','content','lead-acceptance'].includes(runtimeScope)||bellaris&&runtimeScope!=='full')throw new Error('Invalid public web runtime scope');
 const base = process.env.WEB_BASE_URL || (bellaris ? 'https://bellaris.sk' : 'https://chvostikovo.sk');
 const fullRoutes = bellaris ? ['/', '/cennik/', '/postup/'] : ['/', '/psia-skolka-kosice/', '/psia-skolka-pre-steniatka/', '/strazenie-psov-kosice/', '/en/dog-daycare-kosice/', '/test-aria/'];
 const urls = (runtimeScope === 'aria-visual' ? ['/psia-skolka-kosice/'] : runtimeScope === 'aria' ? ARIA_ROUTES : fullRoutes).map(route => new URL(route, base));
 const brandPreviewCandidate = new URL(base).hostname === '127.0.0.1';
-if(['aria-visual','navigation','content'].includes(runtimeScope)&&!brandPreviewCandidate)throw new Error('Visual assertions require a freshly built local candidate');
+if(['aria-visual','navigation','content','lead-acceptance'].includes(runtimeScope)&&!brandPreviewCandidate)throw new Error('Visual assertions require a freshly built local candidate');
 const out = process.env.RUNTIME_REPORT_DIR || 'runtime-report';
 fs.mkdirSync(out, { recursive: true });
 const results = [];
@@ -1195,10 +1195,121 @@ async function assertPublicContent(browser,engine){
   }finally{await context.close();}
 }
 
+
+async function assertLeadAcceptance(browser, engine) {
+  // Test only the restored HOME entry and the paid landing surfaces touched by
+  // this patch. Keep both engines, both browser UAs, and the restricted-storage case.
+  const safariUA='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
+  const facebookUA=safariUA+' [FBAN/FBIOS;FBAV/500.0.0.0.0;]';
+  for(const [route,reviewId] of [['/','recenzie'],['/en/dog-daycare-kosice/','reviews']]){
+    const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+    await context.route('**/*',r=>['GET','HEAD'].includes(r.request().method())&&new URL(r.request().url()).origin===new URL(base).origin?r.continue():r.abort());
+    const page=await context.newPage();
+    try{
+      await page.goto(new URL(route,base).href,{waitUntil:'domcontentloaded'});
+      const notice=page.locator('[data-cookie-consent][role="dialog"]');
+      await notice.waitFor({state:'visible'});
+      if(await notice.getAttribute('aria-modal')!=='true'||!await notice.locator('[data-aria-cookie-head]').isVisible())throw Error('HOME cookies must retain their former presentation');
+      await notice.locator('[data-cookie-action="necessary"]').click();
+      await notice.waitFor({state:'hidden'});
+      const hero=page.locator('#top'),entry=hero.locator('[data-home-hero-interest-cta]');
+      await hero.locator('#'+reviewId).waitFor({state:'visible'});
+      if(await page.locator('#home-hero-interest').count()||await entry.getAttribute('aria-expanded')!=='false')throw Error('HOME mobile enquiry must not be pre-opened');
+      await activateFixtureControl(entry);
+      await page.locator('#home-hero-interest [data-lead-step-form]').waitFor({state:'visible'});
+      await page.setViewportSize({width:1440,height:900});
+      await hero.locator('[data-home-form-panel] [data-lead-step-form]').waitFor({state:'visible'});
+      if(!await hero.locator('#'+reviewId).isVisible()||await page.locator('#home-hero-interest').isVisible())throw Error('HOME desktop layout not restored');
+      console.log('PASS '+engine+' restored HOME '+route+' mobile + desktop');
+    }finally{await context.close();}
+  }
+  for(const [ua,restricted] of [[safariUA,false],[facebookUA,false],[safariUA,true]]){
+    const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,userAgent:ua});
+    if(restricted)await context.addInitScript(()=>Object.defineProperty(window,'localStorage',{configurable:true,get(){throw new DOMException('Storage blocked','SecurityError')}}));
+    const page=await context.newPage();
+    const posted=[];
+    await context.route('**/*',r=>{
+      const req=r.request(),url=new URL(req.url());
+      if(url.pathname.endsWith('/functions/v1/web-form-submit')){
+        const headers={'access-control-allow-origin':'*','access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'content-type'};
+        if(req.method()==='OPTIONS')return r.fulfill({status:204,headers});
+        if(req.method()==='POST'){posted.push(req.postDataJSON());return r.fulfill({status:200,contentType:'application/json',headers,body:'{"ok":true}'});}
+      }
+      return ['GET','HEAD'].includes(req.method())&&url.origin===new URL(base).origin?r.continue():r.abort();
+    });
+    try{
+      await page.goto(new URL('/psia-skolka-kosice/',base).href,{waitUntil:'domcontentloaded'});
+      const notice=page.locator('[data-cookie-consent][role="dialog"]');
+      await notice.waitFor({state:'visible'});
+      await page.locator('.lead-brand-live[data-lead-ios-safari'+(ua===safariUA?'':':not(*)')+']').count(); // UA is asserted independently below.
+      await page.waitForFunction(expected=>document.querySelector('.lead-brand-live')?.hasAttribute('data-lead-ios-safari')===expected,ua===safariUA);
+      await assertCookieBrandSurface(page);
+      if(await page.evaluate(()=>document.body.style.position==='fixed'||document.documentElement.style.overflow==='hidden'))throw Error('LEAD notice locks scrolling');
+      await page.evaluate(()=>window.scrollTo({top:450,behavior:'instant'}));
+      await page.waitForFunction(()=>scrollY>100);
+      await notice.locator('[data-cookie-action="necessary"]').click();
+      await notice.waitFor({state:'hidden'});
+      // Saved toast must never occlude the visible launcher.
+      const toast=page.locator('[data-lead-cookie-saved]');
+      await toast.waitFor({state:'visible'});
+      await page.waitForFunction(()=>{
+        const t=document.querySelector('[data-lead-cookie-saved]');if(!t)return false;
+        const b=t.getBoundingClientRect();
+        return [...document.querySelectorAll('[data-aria-message],[data-aria-chat-trigger]')].every(e=>getComputedStyle(e).visibility==='hidden'||e.getBoundingClientRect().width===0||b.bottom<=e.getBoundingClientRect().top+1||b.left>=e.getBoundingClientRect().right||b.right<=e.getBoundingClientRect().left);
+      },null,{timeout:1300});
+      await toast.waitFor({state:'hidden'});
+      if(!restricted)await assertCookieChoices(page);
+      await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+      const form=page.locator('#aria-hero-form [data-lead-step-form]');
+      await form.waitFor({state:'visible'});
+      for(const width of [320,390,430]){
+        await page.setViewportSize({width,height:844});
+        const geometry=await page.evaluate(()=>{
+          const f=document.querySelector('#aria-hero-form [data-lead-step-form]'),cta=document.querySelector('[data-aria-lead-hero-cta]'),sp=document.querySelector('[data-aria-lead-form-spacing]');
+          const r=f.getBoundingClientRect(),c=cta.getBoundingClientRect();
+          return {width:r.width,gap:r.top-c.bottom,margin:parseFloat(getComputedStyle(sp).marginTop),overflow:f.scrollWidth>f.clientWidth+1};
+        });
+        if(geometry.width<=0||geometry.gap<0||geometry.overflow||geometry.margin>(ua===safariUA?11:35))throw Error('LEAD enquiry geometry '+width+': '+JSON.stringify(geometry));
+      }
+      await page.setViewportSize({width:390,height:844});
+      await advanceLeadContact(form);
+      await assertLeadContactIntro(form);
+      if(await form.getByText('Nechajte nám kontakt a ozveme sa vám ohľadom vášho záujmu.',{exact:true}).count())throw Error('LEAD hero retains the removed contact description');
+      await centerFixtureControl(form.locator('input[name="meno"]'));
+      await page.waitForFunction(()=>{
+        const f=document.querySelector('#aria-hero-form [data-lead-step-form]'),r=f.getBoundingClientRect();
+        return [...document.querySelectorAll('[data-aria-message],[data-aria-chat-trigger]')].every(e=>{const b=e.getBoundingClientRect();return getComputedStyle(e).visibility==='hidden'||b.width===0||b.bottom<=r.top||b.top>=r.bottom||b.right<=r.left||b.left>=r.right;});
+      });
+      await form.locator('input[name="plemeno"]').fill('Labrador');
+      await form.locator('input[name="meno"]').fill('Test Fixture');
+      await form.locator('input[name="telefon"]').fill('+421901234567');
+      await form.locator('input[type="checkbox"]').check();
+      await activateFixtureControl(form.getByRole('button',{name:'Odoslať záujem',exact:true}));
+      await page.locator('#aria-hero-form [data-lead-step-success]').waitFor({state:'visible'});
+      if(posted.length!==1||posted[0].cta_source!=='lead_landing_aria_hero_inline'||posted[0].marketing_consent!==false)throw Error('LEAD fixture payload/consent mismatch');
+      const reviews=page.locator('#recenzie');
+      await reviews.locator('[data-lead-review-heading]').waitFor({state:'visible'});
+      const reviewState=await reviews.evaluate(el=>{
+        const h=el.querySelector('h2'),p=el.querySelector('[data-lead-review-heading] p'),a=h.getBoundingClientRect(),b=p.getBoundingClientRect();
+        return {white:getComputedStyle(el).backgroundColor==='rgb(255, 255, 255)',padding:parseFloat(getComputedStyle(el).paddingTop),order:el.previousElementSibling?.id==='lead-pricing',title:h.textContent.trim(),stars:p.textContent.includes('★★★★★')&&p.textContent.includes('5 z 5 na Google'),stack:b.top>=a.bottom,card:!!el.querySelector('[data-review-card]'),paws:!!el.querySelector('[aria-hidden="true"] svg')};
+      });
+      if(!reviewState.white||reviewState.padding<24||!reviewState.order||reviewState.title!=='Viac ako 100 spokojných psíkov'||!reviewState.stars||!reviewState.stack||!reviewState.card||!reviewState.paws)throw Error('LEAD reviews '+JSON.stringify(reviewState));
+      await centerFixtureControl(reviews.locator('[data-review-card]').first());
+      await page.waitForFunction(()=>getComputedStyle(document.querySelector('[data-aria-guide]')).visibility!=='hidden');
+      console.log('PASS '+engine+' LEAD cookies/reviews/hero/submit/launcher '+(ua===safariUA?'Safari UA':'FB UA')+' restricted='+restricted);
+    }finally{await context.close();}
+  }
+}
+
 (async () => {
   for (const [engine, browserType] of selectedEngines) {
     const browser = await browserType.launch();
     try {
+    if(runtimeScope==='lead-acceptance'){
+      await assertLeadAcceptance(browser,engine);
+      results.push({engine,scope:'lead-acceptance',status:'PASS'});
+      continue;
+    }
     if(runtimeScope==='content'){
       await assertPublicContent(browser,engine);
       results.push({engine,scope:'content',status:'PASS'});

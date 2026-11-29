@@ -157,7 +157,7 @@ export function AriaPreviewPage() {
       const speech = guide?.querySelector<HTMLElement>("[data-aria-message]");
       const portrait = guide?.querySelector<HTMLElement>("[data-aria-chat-trigger]");
       const r = form?.getBoundingClientRect();
-      const active = form && (form.dataset.leadStep === "2" || form.contains(document.activeElement));
+      const active = form && (form.dataset.leadStep === "2" || form.contains(document.activeElement) || (r && r.top < window.innerHeight && r.bottom > 0));
       const overlaps = r && [speech, portrait].some(node => {
         if (!node) return false;
         const b = node.getBoundingClientRect();
