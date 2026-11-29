@@ -1,0 +1,37 @@
+/* Isolated opt-in preview. No Android or ordinary PWA release changes. */
+@media(max-width:760px){
+html.customer-ios-v171[data-ios-dock-preview] .bottom-nav{
+  --lg-v3-milk:.38;
+  background:rgba(255,255,255,.28)!important;
+  border:1px solid rgba(255,255,255,.65)!important;
+  box-shadow:0 6px 22px #3c2a3424!important;
+  transition:opacity 160ms ease!important;
+}
+html.customer-ios-v171[data-ios-dock-preview] .bottom-nav>.lg-v3-material{
+  background:rgba(255,255,255,.34)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(155%)!important;
+  backdrop-filter:blur(14px) saturate(155%)!important;
+  box-shadow:inset 0 1px 2px #ffffff90!important;
+}
+html.customer-ios-v171[data-ios-dock-preview][data-ios-dock-moving] .bottom-nav:not(:focus-within){
+  opacity:0!important;pointer-events:none!important;
+}
+}
+@media(max-width:760px) and (min-height:541px){
+/* Preserve the fixed profile and extend its existing single scrollport behind the dock.
+   Reserve the dock and (if present) Bella once INSIDE the scrollport, not above it. */
+html.customer-ios-v171[data-ios-dock-preview].overview-pilot-active-v457.customer-design:not(.design-reservations-open) #bookingTab:not(.hidden):not([inert]):has(#bellaOverviewScrollV454){
+ height:calc(100dvh - max(8px,env(safe-area-inset-top)))!important;
+}
+html.customer-ios-v171[data-ios-dock-preview].overview-pilot-active-v457.customer-design:not(.design-reservations-open) #bellaOverviewScrollV454{
+ padding-bottom:calc(var(--customer-nav-height,68px) + max(8px,env(safe-area-inset-bottom)) + var(--bella-height-v453,0px) + 18px)!important;
+ scroll-padding-bottom:calc(var(--customer-nav-height,68px) + max(8px,env(safe-area-inset-bottom)) + var(--bella-height-v453,0px) + 18px)!important;
+}
+}
+@media(prefers-reduced-motion:reduce){
+html.customer-ios-v171[data-ios-dock-preview] .bottom-nav{transition:none!important}
+html.customer-ios-v171[data-ios-dock-preview][data-ios-dock-moving] .bottom-nav{opacity:1!important;pointer-events:auto!important}
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
+html.customer-ios-v171[data-ios-dock-preview] .bottom-nav>.lg-v3-material{background:#fff9f3!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
