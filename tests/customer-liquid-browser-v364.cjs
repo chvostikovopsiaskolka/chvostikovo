@@ -83,8 +83,8 @@ async function assertPawsTransmit(page,selector,background){
   for(const status of ['active','queued']){
    await page.evaluate(status=>{state.data.passes=[{id:1,dog_id:1,dog_ids:[1,2],total_entries:10,used_entries:status==='queued'?0:6,status,valid_until:'2099-12-31'}];renderPassSummary();renderDog();},status);
    assert(await page.locator('#designTicket').isVisible());
-   const validity=page.locator('#designTicket .design-validity');if(await validity.count()){const st=await validity.evaluate(el=>({bg:getComputedStyle(el).backgroundColor,border:getComputedStyle(el).borderTopWidth,color:getComputedStyle(el).color}));assert.deepEqual(st,{bg:'rgba(0, 0, 0, 0)',border:'0px',color:'rgb(36, 118, 70)'});}
-   for(const selector of ['#designTicket','#designNearest'])assert.match(await page.locator(selector).evaluate(el=>getComputedStyle(el).boxShadow),/rgba\(89, 58, 40, 0\.16\)/);assert((await page.locator('#designTicket').textContent()).includes('10'));assert.equal(await page.locator('.design-paws>span').count(),10);const divider=await page.locator('.design-paws').evaluate(el=>({style:getComputedStyle(el).borderTopStyle,width:getComputedStyle(el).borderTopWidth}));assert.equal(divider.style,'dashed');assert.equal(divider.width,'2px');if(width===390&&status==='active')await page.screenshot({path:'/tmp/glass-v369-pass-active-'+dogs+'.png'});
+   const validity=page.locator('#designTicket .design-validity');if(await validity.count()){const st=await validity.evaluate(el=>({bg:getComputedStyle(el).backgroundColor,border:getComputedStyle(el).borderTopWidth,color:getComputedStyle(el).color}));assert.equal(st.color,'rgb(36, 118, 70)');assert.notEqual(st.bg,'rgba(0, 0, 0, 0)','approved green validity badge');assert.equal(st.border,'1px');assert.equal(await validity.evaluate(el=>el.parentElement.id),'designTicket');}
+   for(const selector of ['#designTicket','#designNearest'])assert.match(await page.locator(selector).evaluate(el=>getComputedStyle(el).boxShadow),/rgba\(89, 58, 40, 0\.16\)/);assert((await page.locator('#designTicket').textContent()).includes('10'));assert.equal(await page.locator('.design-paws>span').count(),10);const divider=await page.locator('.design-paws').evaluate(el=>({style:getComputedStyle(el).borderBottomStyle,width:getComputedStyle(el).borderBottomWidth}));assert.equal(divider.style,'dashed');assert.equal(divider.width,'2px');if(width===390&&status==='active')await page.screenshot({path:'/tmp/glass-v369-pass-active-'+dogs+'.png'});
   }
   assert(await page.locator('#customerMessagesV363').isVisible()&&await page.locator('#customerShopV414').isVisible(),'messages and external shop dock actions remain visible after pass changes');
   if(width===390){await assertPawsTransmit(page, dogs===1?'.dog-overview-content':'.dual-dog-info-v254','body');await assertPawsTransmit(page,'#designTicket','body');await assertPawsTransmit(page,'#designNearest','body');await page.evaluate(()=>scrollTo(0,0));}
@@ -164,15 +164,14 @@ async function assertPawsTransmit(page,selector,background){
   assert.deepEqual(tiles.slice(0,4).map(t=>t.label),['Voľné: 11','Voľné: 6','Voľné: 5',dogs===2?'Plno':'Voľné: 1']);
   assert.equal(tiles[3].full,String(dogs===2),'one remaining place cannot accept two selected dogs');assert.equal(tiles[3].contact,String(dogs===2));
   const dec=page.locator('.booking-day-v37[data-date="2026-12-02"]');if(!await dec.evaluate(el=>el.classList.contains('selected')))await dec.click();
-  const selectedStyle=await dec.evaluate(el=>({bg:getComputedStyle(el).backgroundColor,border:getComputedStyle(el).borderTopWidth,color:getComputedStyle(el.querySelector('strong')).color}));assert.deepEqual(selectedStyle,{bg:'rgb(255, 255, 255)',border:'2px',color:'rgb(33, 131, 78)'});
-  const taxiToggle=page.locator('#bookingPickerTaxiByDayV91 [data-taxi-toggle="2026-12-02"]');await taxiToggle.scrollIntoViewIfNeeded();
-  const row=taxiToggle.locator('..'),before=await row.boundingBox();await taxiToggle.click();
-  const popup=row.locator('.calendar-taxi-popover-v438');assert(await popup.isVisible());
-  const after=await row.boundingBox();assert(Math.abs(before.height-after.height)<1,'taxi popup does not increase selected row height');
+  const selectedStyle=await dec.evaluate(el=>({bg:getComputedStyle(el).backgroundColor,border:getComputedStyle(el).borderTopWidth,color:getComputedStyle(el.querySelector('strong')).color}));assert.equal(selectedStyle.bg,'rgb(255, 116, 22)');assert.equal(selectedStyle.color,'rgb(255, 255, 255)');assert(parseFloat(selectedStyle.border)>=1);assert.match(await dec.locator('strong').evaluate(el=>getComputedStyle(el,'::before').content),/✓/);
+  const taxiToggle=page.locator('#bookingPickerTaxiByDayV91 [data-taxi-toggle="2026-12-02"]').first();await taxiToggle.scrollIntoViewIfNeeded();
+  const row=page.locator('.selected-day-v459').filter({has:taxiToggle});await taxiToggle.click();
+  const popup=row.locator('.taxi-directions-v459');assert.equal(await popup.count(),dogs);
   assert.equal(await popup.locator('[data-taxi-mode]').count(),dogs*3);
-  assert(await popup.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'taxi choices do not overflow');
-  await popup.locator('[data-taxi-mode="pickup"]').first().click();assert.equal(await page.locator('.calendar-taxi-popover-v438').count(),0);
-  assert(await page.locator('[data-taxi-toggle="2026-12-02"]').textContent().then(s=>s.includes('Vybrané')));
+  assert(await popup.evaluateAll(rows=>rows.every(el=>{const r=[...el.querySelectorAll('button')].map(b=>b.getBoundingClientRect());return r.length===3&&r.every(b=>Math.abs(b.top-r[0].top)<2&&b.height>=44)&&el.scrollWidth<=el.clientWidth+1})),'three accessible transport choices in one row');
+  await popup.locator('[data-taxi-mode="pickup"]').first().click();assert.equal(await popup.locator('[data-taxi-mode="pickup"]').first().getAttribute('aria-pressed'),'true');
+  assert.equal(await taxiToggle.getAttribute('aria-pressed'),'true');
   await page.waitForTimeout(80);if(width===390)await page.screenshot({path:'/tmp/liquid-v364-reservations-'+dogs+'.png'});
   await page.evaluate(()=>window.closeBookingPickerV305());
   await page.evaluate(()=>{window.__noticeFixture=[{id:1,active:true,title:'Zbierka',body:'Synthetic full article',valid_from:'2020-01-01'}];return loadAnnouncements(true);});

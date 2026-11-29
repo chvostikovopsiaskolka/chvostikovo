@@ -170,6 +170,14 @@
     const elapsedPercent=end===start?(today>=start?100:0):Math.max(0,Math.min(100,(today-start)/(end-start)*100));
     return {remaining,elapsedPercent,level:remaining<=3?'red':remaining/total<.25?'yellow':'green'};
   }
+  // Rounded calendar-duration hint, not a balance or a billing calculation.
+  function passRemainingLabelV462(days,isEn){
+    if(days===1)return isEn?'1 day remaining':'Zostáva 1 deň';
+    if(days>=28&&days<=31)return isEn?'About 1 month remaining':'Zostáva približne 1 mesiac';
+    if(days>=7&&days%7===0){const weeks=days/7;return isEn?weeks+' weeks remaining':weeks===1?'Zostáva 1 týždeň':weeks<=4?'Zostávajú '+weeks+' týždne':'Zostáva '+weeks+' týždňov';}
+    if(days>=14){const weeks=Math.floor(days/7);return isEn?'Over '+weeks+' weeks remaining':'Zostáva viac ako '+weeks+(weeks<=4?' týždne':' týždňov');}
+    return isEn?days+' days remaining':(days>=2&&days<=4?'Zostávajú ':'Zostáva ')+days+(days<=4?' dni':' dní');
+  }
   function ticket() {
     const source=byId('passSummary'),dog=selectedDog(); if(!source||!dog)return;
     let root=byId('designTicket');
@@ -204,7 +212,7 @@
       const head=root.querySelector('.design-ticket-head'),paws=root.querySelector('.design-paws'),usageRow=root.querySelector('.design-ticket-usage'),meter=root.querySelector('.design-pass-meter-v452'),badge=root.querySelector('.design-validity');
       head.after(usageRow);
       if(paws)usageRow.after(paws);
-      if(meter)(paws||usageRow).after(meter);
+      if(meter){(paws||usageRow).after(meter);const hint=document.createElement('span');hint.className='design-pass-remaining-v462';hint.textContent=passRemainingLabelV462(progress.remaining,isEn);hint.title=isEn?progress.remaining+' days including today':progress.remaining+' dní vrátane dneška';meter.append(hint);}
       if(badge)(meter||paws||usageRow).after(badge);
     }
     if(material)root.prepend(material);
