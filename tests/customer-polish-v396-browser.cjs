@@ -10,7 +10,7 @@ const {chromium,webkit}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'
   }else assert(layout.appPad>=54);
   const nav=await page.locator('.bottom-nav').boundingBox();await page.evaluate(()=>scrollTo(0,1e6));assert.deepEqual(await page.locator('.bottom-nav').boundingBox(),nav);await page.locator('#navDog').click();assert.equal(await page.evaluate(()=>scrollY),0,'new tab starts at top instead of inheriting overview offset');await page.locator('#navBooking').click();
   if(width===390){
-   await page.route('**/storage/**',route=>route.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j8WQAAAAASUVORK5CYII=','base64')}));
+   await page.route('**/storage/**',route=>route.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4AWP4DwQACfsD/c8LaHIAAAAASUVORK5CYII=','base64')}));
    await page.route('**/*.preview-v423.webp',route=>route.abort('failed'));
    await page.evaluate(async()=>{
     state.data.dogs.forEach((dog,i)=>{dog.photo_path='fixture/dog-'+i;dog.photo_url='https://inbox.fixture/storage/private-dog-'+i+'.png?token=synthetic'});
