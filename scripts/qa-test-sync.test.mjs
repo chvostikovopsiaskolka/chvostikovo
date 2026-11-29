@@ -59,3 +59,12 @@ test('missing production is bootstrap only for a neutral Starter root and verifi
  for(const options of [{heads:head+' refs/heads/main'},{paths:neutral+'\nsrc/app.js'},{root:head}])assert.throws(()=>pushReviewBase(head,'origin/main',{git:make(options),remoteName:'origin'}),/verified empty remote/);
  assert.throws(()=>pushReviewBase(head,'origin/main',{git:make()}),/fetch the configured target/);
 });
+test('feature pushes verify the real remote production tip instead of trusting a stale tracking ref',()=>{
+ const newer='d'.repeat(40),calls=[];
+ const mock=({object=true,ancestor=true,remote=newer+'\trefs/heads/main\n'}={})=>(_f,args)=>{calls.push(args);if(args[0]==='rev-parse')return base;if(args[0]==='ls-remote')return remote;if(args[0]==='cat-file'&&!object)throw Error('not fetched');if(args[0]==='merge-base'&&!ancestor)throw Error('not integrated');return '';};
+ assert.throws(()=>pushReviewBase(head,'origin/main',{git:mock({object:false}),remoteName:'origin'}),/fetch current production target/);
+ assert.throws(()=>pushReviewBase(head,'origin/main',{git:mock({ancestor:false}),remoteName:'origin'}),/integrate current PR target/);
+ assert.throws(()=>pushReviewBase(head,'origin/main',{git:mock({remote:''}),remoteName:'origin'}),/absent or ambiguous/);
+ assert.equal(pushReviewBase(head,'origin/main',{git:mock(),remoteName:'origin'}),newer);
+ assert.ok(calls.some(a=>a[0]==='ls-remote'&&a[3]==='refs/heads/main'));
+});
