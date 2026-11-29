@@ -126,7 +126,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await directions461.locator('details,summary').count(),0,'no nested transport disclosure');
  assert.equal(await directions461.locator('[data-taxi-mode="pickup"]').isVisible(),true);
  assert.equal(await directions461.locator('[data-taxi-mode="pickup"]').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)');
- assert.match(await selected459.locator('.selected-pass-badge-v462').textContent(),/Vstup 4 z 10/);
+ assert.match(await selected459.locator('.selected-pass-badge-v462').first().textContent(),/Vstup 4 z 10/);
  await directions461.locator('[data-taxi-mode="pickup"]').click();
  assert.equal(await directions461.locator('[data-taxi-mode="pickup"]').getAttribute('aria-pressed'),'true');
  assert.equal(await directions461.locator('[data-taxi-mode="pickup"]').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 233, 168)');
