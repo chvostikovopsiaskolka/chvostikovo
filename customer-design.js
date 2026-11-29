@@ -246,7 +246,6 @@
   const bellaEnabledV450=()=>bellaReadyV450()&&bellaAllowedV450===bellaAccountV450()&&bellaAssistantAllowedV457;
   window.customerOverviewPilotEnabledV457=overviewEnabledV457;
   window.customerBellaPilotEnabledV453=bellaEnabledV450;
-  window.customerPollOwnerPreviewV463=()=>bellaReadyV450()&&bellaAllowedV450===bellaAccountV450()&&!bellaAssistantAllowedV457;
   function bellaMiddleV454(){
     const overview=byId('bookingTab'),profile=byId('bookingDogProfile');if(!overview||!profile||!overviewEnabledV457())return;
     let scroll=byId('bellaOverviewScrollV454'),created=false;
@@ -295,7 +294,7 @@
       const hash=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
       const assistant=!!BELLA_ASSISTANT_ACCOUNT_SHA256_V457&&hash===BELLA_ASSISTANT_ACCOUNT_SHA256_V457;
       if(hash!==BELLA_PILOT_ACCOUNT_SHA256_V450&&!assistant)return;
-      bellaAllowedV450=id;bellaAssistantAllowedV457=assistant;window.customerPollRefreshOwnerPreviewV463?.();ticket();renderBellaV450();window.customerRefreshNoticeOverviewV376?.();bellaMiddleV454();renderNotifications();
+      bellaAllowedV450=id;bellaAssistantAllowedV457=assistant;ticket();renderBellaV450();window.customerRefreshNoticeOverviewV376?.();bellaMiddleV454();renderNotifications();
       if(byId('bookingPickerV37')&&!byId('bookingPickerV37').classList.contains('hidden'))window.customerDesignRefreshCalendarV351?.();
     }).catch(()=>{if(epoch===bellaEpochV450&&id===bellaAccountV450())bellaCheckedV450='';});
   }

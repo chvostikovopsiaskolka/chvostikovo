@@ -14,7 +14,7 @@
   return node;
  };
  let allowed='',sequence=0,loaded='',loading=null,active=null,choices=[],selection=null,
-     quantityValue='1',sending=false,thankYou=false,error='',previewOnly=false;
+     quantityValue='1',sending=false,thankYou=false,error='';
  function unmountUi(){
   $('customerPollMenuV432')?.remove();
   $('customerPollOverviewV432')?.remove();
@@ -23,7 +23,7 @@
   if(group){for(const child of [...group.children])group.before(child);group.remove()}
   document.documentElement.classList.remove('customer-menu-compact-v436');
  }
- function clear(){unmountUi();allowed='';loaded='';active=null;choices=[];selection=null;quantityValue='1';thankYou=false;error='';previewOnly=false;}
+ function clear(){unmountUi();allowed='';loaded='';active=null;choices=[];selection=null;quantityValue='1';thankYou=false;error='';}
  function menuLayout(showPoll){
   const menu=$('menuTab'),first=$('menuDogGroup');
   if(!menu||!first)return false;
@@ -66,12 +66,10 @@
   if(!pollRows.length)return {poll:null,options:[]};
   const votes=await getRows('portal_poll_votes_v433?user_id=eq.'+encodeURIComponent(id)+'&select=poll_id',id);
   const done=new Set(votes.map(row=>row.poll_id));
-  const unvoted=pollRows.find(row=>!done.has(row.id));
-  const ownerPreview=window.customerPollOwnerPreviewV463?.()===true;
-  const poll=unvoted||(ownerPreview?pollRows.find(row=>done.has(row.id)):null);
-  if(!poll)return {poll:null,options:[],previewOnly:false};
+  const poll=pollRows.find(row=>!done.has(row.id));
+  if(!poll)return {poll:null,options:[]};
   const options=await getRows('portal_poll_options_v433?poll_id=eq.'+encodeURIComponent(poll.id)+'&select=id,label,position,asks_quantity&order=position.asc',id);
-  return {poll:options.length>=2?poll:null,options,previewOnly:!unvoted};
+  return {poll:options.length>=2?poll:null,options};
  }
  async function refresh(id,force=false){
   if(!allowed||allowed!==id)return;
@@ -82,11 +80,11 @@
    try{
     const next=await fetchPolls(id);
     if(version!==sequence||allowed!==account())return;
-    active=next.poll;choices=next.options;previewOnly=!!next.previewOnly;loaded=id;error='';
+    active=next.poll;choices=next.options;loaded=id;error='';
    }catch(exc){
     if(version!==sequence||allowed!==account())return;
     // Fail closed: no stale poll offered when the server state cannot be confirmed.
-    active=null;choices=[];previewOnly=false;loaded='';error=safeError();
+    active=null;choices=[];loaded='';error=safeError();
    }finally{
     if(version===sequence&&allowed===account()){render();loading=null}
    }
@@ -103,16 +101,15 @@
   const badge=$('customerPollNavBadgeV432');if(badge)badge.hidden=true;
  }
  window.customerPollRestoreMenuV454=()=>{const root=$('customerPollMenuV432');if(root&&allowed===account())$('bookingTab')?.append(root);};
- window.customerPollRefreshOwnerPreviewV463=()=>{if(allowed&&allowed===account()&&!sending)void refresh(allowed,true);};
  window.customerPollRefreshLayoutV454=placePollV454;
- window.customerPollPriorityV454=()=>window.customerBellaPilotEnabledV453?.()===true&&allowed===account()&&active&&!thankYou&&!previewOnly&&$('customerPollMenuV432')?.parentElement===$('bellaOverviewScrollV454')?{id:active.id,title:active.title}:null;
+ window.customerPollPriorityV454=()=>window.customerBellaPilotEnabledV453?.()===true&&allowed===account()&&active&&!thankYou&&$('customerPollMenuV432')?.parentElement===$('bellaOverviewScrollV454')?{id:active.id,title:active.title}:null;
  window.customerPollOpenOverviewV454=()=>{if(!window.customerPollPriorityV454())return;const root=$('customerPollMenuV432'),scroll=$('bellaOverviewScrollV454');const behavior=matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth';if(scroll&&/auto|scroll/.test(getComputedStyle(scroll).overflowY)){scroll.scrollTo({top:Math.max(0,scroll.scrollTop+root.getBoundingClientRect().top-scroll.getBoundingClientRect().top-8),behavior});}else root.scrollIntoView({block:'start',behavior});root.querySelector('h2')?.focus({preventScroll:true});};
  function refreshBellaPollV454(){if(window.customerBellaPilotEnabledV453?.()===true&&typeof renderNotifications==='function')renderNotifications();else window.customerBellaRefreshV450?.();}
  function render(){
   if(!allowed||allowed!==account())return;
   const show=Boolean(active||thankYou);
   // The compact Menu is the standard design for all signed-in customers.
-  // Published unvoted polls render on Overview; a voted poll is read-only only for the verified owner.
+  // Published unvoted polls render on Overview for every account; voted polls are hidden.
   if(!menuLayout(show))return;
   if(!show){refreshBellaPollV454();return;}
   placePollV454();
@@ -132,7 +129,6 @@
   const question=el('p','customer-poll-question-v432',active.question);
   const details=el('p','customer-poll-desc-v432',active.description);
   const heading=el('h2','customer-poll-section-title-v463',text('🗳️ Hlasovanie','🗳️ Poll'));heading.tabIndex=-1;root.append(heading,h,question,details);
-  if(previewOnly)root.append(el('p','customer-poll-preview-v463',text('Náhľad · už ste hlasovali','Preview · already voted')));
   if(active.price_note)root.append(el('p','customer-poll-price-v433',active.price_note));
   const opts=el('div','customer-poll-options-v432');
   opts.setAttribute('role','group');opts.setAttribute('aria-label',active.question);
@@ -141,7 +137,7 @@
    const button=el('button','customer-poll-choice-v432'+(selection===row.id?' selected-v433':''),row.label);
    button.type='button';button.dataset.pollChoice=row.id;
    button.setAttribute('aria-pressed',String(selection===row.id));
-   button.disabled=sending||previewOnly;
+   button.disabled=sending;
    wrap.append(button);
    if(selection===row.id&&row.asks_quantity){
     const qty=el('div','customer-poll-quantity-v433');
@@ -173,7 +169,7 @@
   }
  }
  async function submit(choice){
-  if(!allowed||allowed!==account()||!active||sending||previewOnly)return;
+  if(!allowed||allowed!==account()||!active||sending)return;
   const target=choices.find(x=>x.id===choice);
   if(!target)return;
   const count=Number(quantityValue);
@@ -208,7 +204,7 @@
   }finally{sending=false;if(userId===account())render()}
  }
  function click(event){
-  if(!allowed||allowed!==account()||previewOnly)return;
+  if(!allowed||allowed!==account())return;
   const button=event.target.closest('button');
   if(!button)return;
   if(button.dataset.pollDone){thankYou=false;loaded='';render();void refresh(allowed,true);return}
