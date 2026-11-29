@@ -5,12 +5,12 @@ const fixture=require('./liquid-v3-fixture.cjs');
 async function rubberProof(page,ios){
  const sc=page.locator('#bellaOverviewScrollV454'),nav=page.locator('.bottom-nav');
  const fixed=await page.evaluate(()=>({nav:document.querySelector('.bottom-nav').getBoundingClientRect().toJSON(),profile:document.getElementById('bookingDogProfile').getBoundingClientRect().toJSON()}));
- const fire=async(type,dx=0,dy=0,multi=false)=>sc.evaluate((el,{type,dx,dy,multi})=>{
+ const fire=async(type,dx=0,dy=0,multi=false,cancelable=true)=>sc.evaluate((el,{type,dx,dy,multi,cancelable})=>{
   const r=el.getBoundingClientRect(),t={identifier:1,clientX:r.left+40+dx,clientY:r.top+50+dy,target:el};
-  const e=new Event(type,{bubbles:true,cancelable:true});
+  const e=new Event(type,{bubbles:true,cancelable});
   Object.defineProperty(e,'touches',{value:type==='touchend'||type==='touchcancel'?[]:multi?[t,{...t,identifier:2}]:[t]});
   el.dispatchEvent(e);return e.defaultPrevented;
- },{type,dx,dy,multi});
+ },{type,dx,dy,multi,cancelable});
  const value=()=>sc.evaluate(el=>parseFloat(el.style.getPropertyValue('--overview-rubber-y-v468'))||0);
  const reset=async()=>{await fire('touchend');await page.waitForTimeout(330);assert.equal(await value(),0);assert(!(await sc.evaluate(el=>el.classList.contains('rubber-return-v468'))));};
  const short=await sc.evaluate(el=>{
@@ -20,12 +20,14 @@ async function rubberProof(page,ios){
   return {scroll:el.scrollHeight,client:el.clientHeight,y:probe.getBoundingClientRect().top};
  });
  assert(short.scroll<=short.client+1,'short fixture has no native scroll range');
+ if(ios){await page.waitForFunction(()=>document.getElementById('bellaOverviewScrollV454').classList.contains('rubber-short-v469'));assert.match(await sc.evaluate(el=>getComputedStyle(el).touchAction),/pan-x/);}
  for(const dy of [180,-180]){
   await fire('touchstart');assert.equal(await fire('touchmove',0,dy),ios);
   const delta=await value();if(ios){assert(Math.sign(delta)===Math.sign(dy)&&Math.abs(delta)>15&&Math.abs(delta)<=36,'bounded elasticity in both directions');const y=await page.locator('#rubberFixture').evaluate(el=>el.getBoundingClientRect().top);assert(Math.abs(y-short.y-delta)<1,'actual card pixels move');}else assert.equal(delta,0);
   assert.deepEqual(await page.evaluate(()=>({nav:document.querySelector('.bottom-nav').getBoundingClientRect().toJSON(),profile:document.getElementById('bookingDogProfile').getBoundingClientRect().toJSON()})),fixed,'fixed surfaces do not move');
   await reset();
  }
+ if(ios){await fire('touchstart');assert.equal(await fire('touchmove',0,160,false,false),false,'noncancelable short gesture');assert(await value()>15,'short edge feedback survives noncancelable WebKit move');await reset();}
  await fire('touchstart');assert.equal(await fire('touchmove',100,3),false);assert.equal(await value(),0);await reset();
  await fire('touchstart');assert.equal(await fire('touchmove',0,100,true),false);assert.equal(await value(),0);await reset();
  if(ios){
@@ -36,6 +38,7 @@ async function rubberProof(page,ios){
   await page.waitForFunction(()=>matchMedia('(prefers-reduced-motion: no-preference)').matches,null,{timeout:5000});
  }
  await sc.evaluate(el=>{const probe=document.getElementById('rubberFixture');probe.style.height='1500px';el.scrollTop=200;});
+ if(ios){await page.waitForFunction(()=>!document.getElementById('bellaOverviewScrollV454').classList.contains('rubber-short-v469'));assert.equal(await sc.evaluate(el=>getComputedStyle(el).touchAction),'auto');}
  await fire('touchstart');assert.equal(await fire('touchmove',0,-100),false,'interior scroll is native');assert.equal(await value(),0);await reset();
  await sc.evaluate(el=>el.scrollTop=el.scrollHeight);
  await fire('touchstart');assert.equal(await fire('touchmove',0,-120),ios);if(ios)assert(await value()<-10);await reset();
