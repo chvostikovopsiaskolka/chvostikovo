@@ -82,6 +82,19 @@ try {
     payload = JSON.parse(options.body);
     return new Response(JSON.stringify({ ok: true }), { status: 201 });
   }) as typeof fetch;
+  // Aria creative attribution: the existing chat transport only sends fixed labels with analytics consent.
+  const { trackCookielessInteraction } = await import("../src/lib/cookieless-interactions");
+  const aria = { chat_id: "11111111-1111-4111-8111-111111111111", visit_id: "22222222-2222-4222-8222-222222222222", sequence: 1, action: "open" as const, detail: null, form_attempt_id: null };
+  for (const [creative, analytics, expected] of [["aria_visual", true, "aria_visual"], ["dogs_static", true, "dogs_static"], ["dogs_video", true, "dogs_video"], ["private@example.invalid", true, undefined], ["aria_visual", false, undefined]] as const) {
+    dom.happyDOM.setURL("https://chvostikovo.sk/psia-skolka-kosice/?aria=open&utm_source=fb&utm_medium=paid_social&utm_campaign=lead_web&utm_content="+encodeURIComponent(creative)+"&fbclid=fixture");
+    dom.localStorage.setItem(CONSENT_STORAGE_KEY, JSON.stringify({ version: CONSENT_VERSION, savedAt: new Date().toISOString(), necessary: true, marketing: false, analytics, functional: false }));
+    await trackCookielessInteraction("aria_chat_event", "lead_landing_aria_chat_open", "sk", undefined, aria);
+    assert.equal(payload.utm_content, expected);
+    assert.equal(payload.utm_campaign, expected ? "lead_web" : undefined);
+    assert.equal(payload.meta_click_hash, undefined);
+    assert.equal(payload.utm_id, undefined);
+  }
+  dom.localStorage.clear();
   const broken = Object.fromEntries(Object.keys(TRACKING_LIMITS).map((key) => [key, { unexpected: true }]));
   await submitInquiry({ ...lead, ...broken } as InquiryInput);
   const huge = Object.fromEntries(Object.keys(TRACKING_LIMITS).map((key) => [key, "x".repeat(5000)]));

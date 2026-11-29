@@ -256,6 +256,7 @@ async function notifyFormError(input: Json, path: string, attemptId: string | nu
 }
 
 
+const ARIA_CREATIVE_LABELS = new Set(["aria_visual", "dogs_video", "dogs_static", "cold_video", "puppy_static", "puppy_video"]);
 const ARIA_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const ARIA_QUESTION_IDS = new Set(["pricing","requirements","caretakers","puppy","eligibility","first_visit","reservation","location","space","taxi"]);
 const ARIA_FORM_IDS = new Set(["interest","other","puppy_contact"]);
@@ -360,12 +361,15 @@ Deno.serve(async (req: Request) => {
       if (eventName === "aria_chat_event") {
         const aria = parseAriaEvent(input, path, origin);
         if (!aria) return response(origin, 400, { ok: false, error: "invalid_aria_event" });
+        // Accept only approved coarse creative labels, never arbitrary UTM values.
+        const attribution = sourceChannel === "meta_paid" && input.utm_campaign === "lead_web" && typeof input.utm_content === "string" && ARIA_CREATIVE_LABELS.has(input.utm_content)
+          ? { utm_campaign: "lead_web", utm_content: input.utm_content } : {};
         const insert = await fetch(`${SUPABASE_URL}/rest/v1/website_interaction_events`, {
           method: "POST",
           headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, "Content-Type": "application/json", Prefer: "return=minimal" },
           body: JSON.stringify({ path: "/psia-skolka-kosice/", language: "sk", event_name: eventName,
             // Versioned envelope for the new event type only; existing schema and report.
-            event_source: encodeAriaObservation(aria), source_channel: sourceChannel, has_fbclid: input.has_fbclid === true,
+            event_source: encodeAriaObservation(aria), source_channel: sourceChannel, ...attribution, has_fbclid: input.has_fbclid === true,
             browser_context, browser_family, device_type, navigation_type: navigationType }),
         });
         if (!insert.ok && insert.status !== 409) return response(origin, 500, { ok: false, error: "aria_insert_failed" });
