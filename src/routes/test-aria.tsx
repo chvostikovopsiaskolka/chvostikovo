@@ -390,7 +390,7 @@ export function AriaPreviewPage() {
       <div data-lead-form-shell data-lead-inline-card data-compact-hero-form className="form-liquid-surface relative mx-auto w-full max-w-2xl rounded-3xl border border-forest/10 bg-white px-3 py-3 shadow-card sm:px-5 sm:py-4">
         <h2 data-lead-form-intro className="sr-only">{INQUIRY_TITLE}</h2>
         <p data-lead-form-intro className="sr-only"><LeadFormIntro text={INQUIRY_SUBTITLE} /></p>
-        <LeadStepForm questionInHeading compact ariaPreview={false} trackingSource="lead_landing_aria_hero_inline" />
+        <LeadStepForm questionInHeading compact hideContactDescription ariaPreview={false} trackingSource="lead_landing_aria_hero_inline" />
       </div>
     </section>
   ) : (<section id="aria-hero-form" hidden={false} className="relative z-10 scroll-mt-24 overflow-hidden bg-white pb-8 pt-4 sm:pb-12 sm:pt-6">
@@ -408,7 +408,7 @@ export function AriaPreviewPage() {
             </div>
           </div>
         </section>);
-  const leadReviewsSection = <Reviews variant="hero" />;
+  const leadReviewsSection = <Reviews variant="lead" />;
   const visitFormSection = (<section id="aria-first-visit-form" className="relative overflow-hidden bg-card py-10 sm:py-14">
           <SectionAmbientPaws />
           <div data-lead-form-shell={!isLiveLead || undefined} className="relative z-10 mx-auto max-w-2xl px-4">

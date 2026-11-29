@@ -107,7 +107,7 @@ const pricing = info.slice(info.indexOf("export function Pricing("), info.indexO
 const friendshipApplication = story.slice(story.indexOf("export function FriendshipApplication("), story.indexOf("export function Why()"));
 assert(friendshipApplication.includes('data-home-friendship-form') && friendshipApplication.includes('<LongForm collapsible') && !friendshipApplication.includes('<FormDialog'), "Friendship uses a single expandable inline full application");
 assert(read("src/components/site/Forms.tsx").includes('hidden={!expanded} disabled={!expanded}') && read("src/components/site/Forms.tsx").includes('if (!expanded) return;'), "Collapsed registration must not submit");
-assert(read("src/routes/index.tsx").includes('<Pricing interestMode homeLayout />\n        <Reviews variant="hero" />\n        <FriendshipApplication />') && !read("src/routes/index.tsx").includes('<Why />'), "Registration follows pricing; no duplicate Why section");
+assert(read("src/routes/index.tsx").includes('<Pricing interestMode homeLayout />\n        <FriendshipApplication />') && !read("src/routes/index.tsx").includes('<Why />'), "Registration follows pricing; no duplicate Why section");
 assert(!why.includes("<LongForm") && !why.includes("<LeadStepForm") && !why.includes('href={`tel:') && !why.includes("home_why_application"), "Why retains article but not duplicated contact/application actions");
 assert(!friendshipApplication.includes("<LeadStepForm") && read("src/routes/index.tsx").includes("<FriendshipApplication />"), "Homepage friendship must not open a short inquiry");
 assert(first.includes("Dohodnúť úvodnú návštevu") && first.includes('trackingSource="home_first_visit_interest"') && !first.includes("hideInterest") && !first.includes("interestValue"), "Intro visit CTA must show the ordinary required interest options");
@@ -333,10 +333,11 @@ assert(hero.includes('data-home-hero-photos') &&
        hero.includes('data-home-form-panel') &&
        read('src/routes/index.tsx').includes('data-home-hero-revealed-form') &&
        read('src/routes/index.tsx').includes('trackingSource="home_hero_interest_mobile" questionInHeading compact'),
-       "Mobile home Hero retains photos and an immediately visible compact shared enquiry");
-assert(read('src/routes/index.tsx').indexOf('<Pricing interestMode homeLayout />') < read('src/routes/index.tsx').indexOf('<Reviews variant="hero" />') &&
-       read('src/routes/index.tsx').indexOf('<Reviews variant="hero" />') < read('src/routes/index.tsx').indexOf('<FirstVisit inlineForm leadStyle />') &&
-       !hero.includes('<Reviews') && !read('src/routes/index.tsx').includes('{heroInquiryOpen && (') &&
+       "Mobile home Hero retains photos and CTA-revealed compact shared enquiry");
+assert(hero.includes('<Reviews variant="hero" language={language} />') &&
+       read('src/routes/index.tsx').includes('{heroInquiryOpen && (') &&
+       english.includes('{heroInquiryOpen && <section') &&
+       !read('src/routes/index.tsx').includes('<Reviews variant="hero" />') &&
        hero.includes('data-lead-form-intro className={"text-center text-xl text-forest "') &&
        read('src/routes/index.tsx').includes('data-lead-form-intro tabIndex={-1} className="font-display text-center') &&
        english.includes('data-lead-form-intro tabIndex={-1} className="font-display text-center') &&
