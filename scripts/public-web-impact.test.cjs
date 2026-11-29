@@ -101,6 +101,9 @@ test('content scope proves map/copy and the bounded paid section permutation',()
  assert.equal(orderProof(src).order.at(-1),'lead-faq');
  const moved=src.replace('          {firstVisitSection}\n          {heroFormSection}','          {leadReviewsSection}\n          {firstVisitSection}');
  assert.ok(orderProof(moved));assert.equal(contentFileOnly(files[1],src,moved),false);
+ const accepted=moved.replace('          {leadPhotoGallery}\n          {pricingSection}\n          {leadReviewsSection}\n          {firstVisitSection}','          {leadReviewsSection}\n          {pricingSection}\n          {firstVisitSection}\n          {leadPhotoGallery}');
+ assert.deepEqual(orderProof(accepted).order.slice(0,4),['recenzie','lead-pricing','lead-first-visit','lead-photo-carousel']);
+ assert.equal(contentFileOnly(files[1],moved,accepted),false);
 });
 
 
@@ -123,4 +126,17 @@ test('shared CSS, unknown diff and policy changes never skip form checks',()=>{
   assert.equal(selectScope(['src/styles.css',file],{before,after}),'full');
   assert.equal(formChecksRequired(['src/styles.css',file],{before,after}),true);
  }
+});
+
+
+test('exact owner acceptance correction tests affected surfaces only; unknown changes fail closed',()=>{
+ const {acceptanceBase,acceptanceBlobs}=require('./public-web-impact.cjs');
+ const files=[...Object.keys(acceptanceBlobs),'scripts/public-web-impact.cjs','scripts/public-web-impact.test.cjs'];
+ const impact={base:acceptanceBase,blobs:acceptanceBlobs};
+ assert.equal(selectScope(files,impact),'lead-acceptance');
+ assert.equal(formChecksRequired(files,impact),true);
+ assert.equal(selectScope([...files,'src/lib/tracking.ts'],impact),'full');
+ assert.equal(selectScope(files,{...impact,base:'0'.repeat(40)}),'full');
+ assert.equal(selectScope(files,{...impact,blobs:{...acceptanceBlobs,'src/styles.css':'0'.repeat(40)}}),'full');
+ assert.equal(selectScope(files.slice(1),impact),'full');
 });

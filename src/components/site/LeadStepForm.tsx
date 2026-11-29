@@ -22,7 +22,7 @@ export const LEAD_STEP_INTERESTS = [
   { value: "Mám záujem využívať škôlku občasne", lines: ["Mám záujem", "občasne", "využívať škôlku"] },
 ] as const;
 
-export function LeadStepForm({ trackingSource, onSent, questionInHeading = false, compact = false, chatReceipt = false, presetInterest, ariaPreview = true, puppyCheck, language = "sk" }: { trackingSource: string; onSent?: () => void; questionInHeading?: boolean; compact?: boolean; chatReceipt?: boolean; presetInterest?: string | undefined; ariaPreview?: boolean; puppyCheck?: PuppyCheckInput | undefined; language?: "sk" | "en" }) {
+export function LeadStepForm({ trackingSource, onSent, questionInHeading = false, compact = false, hideContactDescription = false, chatReceipt = false, presetInterest, ariaPreview = true, puppyCheck, language = "sk" }: { trackingSource: string; onSent?: () => void; questionInHeading?: boolean; compact?: boolean; hideContactDescription?: boolean; chatReceipt?: boolean; presetInterest?: string | undefined; ariaPreview?: boolean; puppyCheck?: PuppyCheckInput | undefined; language?: "sk" | "en" }) {
   const t = (sk:string,en:string) => language === "en" ? en : sk;
   const formId = useId();
   const formRef = useRef<HTMLFormElement>(null);
@@ -197,9 +197,9 @@ export function LeadStepForm({ trackingSource, onSent, questionInHeading = false
             <p className="mt-1 text-forest/70">{t("Údaje odošleme spolu s kontaktom až po vašom potvrdení formulára.","We send these details with your contact only when you confirm the form.")}</p>
           </div>
         )}
-        <p className="text-sm leading-relaxed text-forest/70">
+        {!hideContactDescription && <p className="text-sm leading-relaxed text-forest/70">
           {t("Nechajte nám kontakt a ozveme sa vám ohľadom vášho záujmu.","Leave your contact details and we will get in touch.")}
-        </p>
+        </p>}
         <InquiryDogFields language={language} idPrefix={`lead-step-${formId}`} breed={breed} onBreedChange={(event) => setBreed(event.target.value)} />
         <div data-inquiry-owner-row className="grid min-w-0 grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] items-end gap-2 sm:grid-cols-2">
           <div className="min-w-0">

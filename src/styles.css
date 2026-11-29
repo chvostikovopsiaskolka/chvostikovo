@@ -2206,3 +2206,14 @@ body.site-brand:has(#top) #home-hero-learn-more:is(:hover, :active) {
 .cookie-compact-panel { max-height: max(140px, calc(100dvh - var(--cookie-clearance, 145px) - 24px)); overscroll-behavior: contain; }
 @media (min-width: 640px) { .cookie-compact-notice { left: 50%; right: auto; width: min(680px, calc(100% - 32px)); max-width: none; transform: translateX(-50%); } }
 body:has([data-form-dialog], [data-aria-chat], [data-aria-panel], [data-stand-lightbox], [role="dialog"][data-state="open"]) .cookie-compact-notice { visibility: hidden; pointer-events: none; }
+
+/* PR607 physical iPhone acceptance: LEAD only, preserve in-app spacing. */
+.lead-brand-live #recenzie { background-color: #fff; padding-top: 2rem; padding-bottom: 1.5rem; }
+@media (min-width: 640px) { .lead-brand-live #recenzie { padding-top: 3rem; padding-bottom: 2rem; } }
+@media (max-width: 639px) {
+  .lead-brand-live[data-lead-ios-safari] [data-aria-lead-form-spacing] { margin-top: 10px; }
+  /* Keep the fixed helper available during browsing, never over the active contact form. */
+  .lead-brand-live[data-lead-form-occluded] [data-aria-guide]:not(:has([data-aria-chat], [data-aria-chat-lead], [data-aria-panel])) { visibility: hidden; }
+}
+[data-cookie-compact] .lead-cookie-liquid { background-image: linear-gradient(145deg, rgba(255,255,255,.9), rgba(255,255,255,.55)), radial-gradient(ellipse at 5% 0%, #ffe1b5, transparent 70%), radial-gradient(ellipse at 95% 100%, #f8ddeb, transparent 70%); background-color: #fff; backdrop-filter: blur(12px); }
+.lead-cookie-saved { bottom: max(calc(12px + env(safe-area-inset-bottom, 0px)), var(--cookie-clearance, 145px)); }

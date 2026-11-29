@@ -388,7 +388,7 @@ for (const item of listingReplacements) {
 const englishRouteSource = await readFile(path.join(root, "src", "routes", "en.dog-daycare-kosice.tsx"), "utf8");
 const heroSource = await readFile(path.join(root, "src", "components", "site", "Hero.tsx"), "utf8");
 const reviewsSource = await readFile(path.join(root, "src", "components", "site", "Reviews.tsx"), "utf8");
-if (!englishRouteSource.includes('<Hero language="en"') || !englishRouteSource.includes('<Reviews variant="hero" language="en"') || !heroSource.includes('data-home-form-panel') || !reviewsSource.includes("Over 100 happy dogs")) {
+if (!englishRouteSource.includes('<Hero language="en"') || !heroSource.includes('<Reviews variant="hero" language={language}') || !heroSource.includes('data-home-form-panel') || !reviewsSource.includes("Over 100 happy dogs")) {
   throw new Error("Shared English review summary is missing");
 }
 console.log("Product images restored; shared bilingual reviews verified.");
