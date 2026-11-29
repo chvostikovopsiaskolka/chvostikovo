@@ -251,14 +251,19 @@
   function installOverviewRubberV468(scroll){
     const root=document.documentElement;
     if(!(/iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Macintosh/i.test(navigator.userAgent)&&navigator.maxTouchPoints>1)))return;
-    if(scroll.__rubberCleanupV468)return;
+    if(scroll.__rubberCleanupV468){scroll.__rubberRefreshV469?.();return;}
     const motion=matchMedia('(prefers-reduced-motion: reduce)'),portrait=matchMedia('(min-height:541px)');
     let gesture=null,offset=0,timer=0;
+    // Decide touch ownership before Safari starts a gesture, not after its first move.
+    function refreshShort(){
+      if(gesture||offset||scroll.classList.contains('rubber-return-v468'))return;
+      scroll.classList.toggle('rubber-short-v469',active()&&scroll.scrollHeight<=scroll.clientHeight+1);
+    }
     const active=()=>scroll.isConnected&&root.classList.contains('customer-ios-v171')&&root.classList.contains('overview-pilot-active-v457')&&portrait.matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.hidden&&!scroll.closest('.hidden,[inert]')&&!root.matches('.design-modal-open,.design-reservations-open,.support-chat-open-v52,.dog-details-open')&&!document.querySelector('.bottom-nav[inert]')&&(window.visualViewport?.scale||1)<=1.01;
     function clear(){
       clearTimeout(timer);gesture=null;offset=0;
       scroll.classList.remove('rubber-drag-v468','rubber-return-v468');
-      scroll.style.removeProperty('--overview-rubber-y-v468');
+      scroll.style.removeProperty('--overview-rubber-y-v468');refreshShort();
     }
     function finish(spring=true){
       gesture=null;if(!offset||!spring||!active()){clear();return;}
@@ -269,7 +274,7 @@
     function start(event){
       if(!active()||event.touches.length!==1||event.target.closest('input,textarea,select,[contenteditable=true],[role=slider]')){clear();return;}
       clear();const t=event.touches[0],max=Math.max(0,scroll.scrollHeight-scroll.clientHeight);
-      gesture={id:t.identifier,x:t.clientX,y:t.clientY,top:scroll.scrollTop<=1,bottom:scroll.scrollTop>=max-1,dir:0};
+      gesture={id:t.identifier,x:t.clientX,y:t.clientY,top:scroll.scrollTop<=1,bottom:scroll.scrollTop>=max-1,short:max<=1,dir:0};
     }
     function move(event){
       if(!gesture)return;
@@ -277,18 +282,21 @@
       const t=event.touches[0];if(t.identifier!==gesture.id){finish(false);return;}
       const dx=t.clientX-gesture.x,dy=t.clientY-gesture.y;
       if(!gesture.dir){
-        if(Math.max(Math.abs(dx),Math.abs(dy))<8)return;
+        if(Math.max(Math.abs(dx),Math.abs(dy))<2)return;
         if(Math.abs(dx)>=Math.abs(dy)||!(dy>0&&gesture.top||dy<0&&gesture.bottom)){gesture=null;return;}
         gesture.dir=Math.sign(dy);
       }
-      if(!event.cancelable){finish(false);return;}
-      event.preventDefault();
+      // A short scrollport owns vertical feedback via touch-action:pan-x; WebKit
+      // can deliver a non-cancelable move even though it has no vertical range.
+      // Do not discard that gesture. Long-content native scroll remains guarded.
+      if(!event.cancelable&&!gesture.short){finish(false);return;}
+      if(event.cancelable)event.preventDefault();
       const distance=Math.max(0,dy*gesture.dir-8);
       offset=gesture.dir*36*distance/(distance+70);
       scroll.classList.add('rubber-drag-v468');
       scroll.style.setProperty('--overview-rubber-y-v468',offset.toFixed(2)+'px');
     }
-    const end=()=>finish(true),cancel=()=>finish(false),guard=()=>{if(!active())cancel();};
+    const end=()=>finish(true),cancel=()=>finish(false),guard=()=>{if(!active())cancel();else refreshShort();};
     scroll.addEventListener('touchstart',start,{passive:true});
     scroll.addEventListener('touchmove',move,{passive:false});
     scroll.addEventListener('touchend',end,{passive:true});
@@ -296,11 +304,16 @@
     document.addEventListener('visibilitychange',guard);
     motion.addEventListener?.('change',guard);portrait.addEventListener?.('change',guard);
     const observer=new MutationObserver(guard);
+    const sizes=new ResizeObserver(refreshShort);
+    function watchChildren(){sizes.disconnect();sizes.observe(scroll);for(const child of scroll.children)sizes.observe(child);refreshShort();}
+    const children=new MutationObserver(watchChildren);children.observe(scroll,{childList:true});
+    scroll.__rubberRefreshV469=refreshShort;watchChildren();
     observer.observe(root,{attributes:true,attributeFilter:['class']});
     observer.observe(byId('bookingTab'),{attributes:true,attributeFilter:['class','inert','hidden']});
     const nav=document.querySelector('.bottom-nav');if(nav)observer.observe(nav,{attributes:true,attributeFilter:['inert','hidden']});
     scroll.__rubberCleanupV468=()=>{
-      cancel();observer.disconnect();
+      cancel();observer.disconnect();sizes.disconnect();children.disconnect();
+      scroll.classList.remove('rubber-short-v469');delete scroll.__rubberRefreshV469;
       scroll.removeEventListener('touchstart',start);scroll.removeEventListener('touchmove',move);
       scroll.removeEventListener('touchend',end);scroll.removeEventListener('touchcancel',cancel);
       document.removeEventListener('visibilitychange',guard);

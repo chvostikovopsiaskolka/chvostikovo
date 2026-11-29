@@ -1575,3 +1575,9 @@ html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-
  html.customer-ios-v171.overview-pilot-active-v457 #bellaOverviewScrollV454.rubber-drag-v468>*{transition:translate 0s}
  html.customer-ios-v171.overview-pilot-active-v457 #bellaOverviewScrollV454.rubber-return-v468>*{transition:translate 230ms cubic-bezier(.2,.8,.25,1)}
 }
+
+/* v469: claim only vertical gestures on an actually short iOS Overview before
+   WebKit's native pan arbitration. Horizontal carousels and pinch remain native. */
+@media(min-height:541px) and (prefers-reduced-motion:no-preference){
+ html.customer-ios-v171.overview-pilot-active-v457 #bellaOverviewScrollV454.rubber-short-v469{touch-action:pan-x pinch-zoom!important}
+}
