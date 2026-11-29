@@ -202,10 +202,10 @@
     }
     if(compactV459){
       const head=root.querySelector('.design-ticket-head'),paws=root.querySelector('.design-paws'),usageRow=root.querySelector('.design-ticket-usage'),meter=root.querySelector('.design-pass-meter-v452'),badge=root.querySelector('.design-validity');
-      if(paws)head.after(paws);
-      (paws||head).after(usageRow);
-      if(meter)usageRow.after(meter);
-      if(badge)(meter||usageRow).after(badge);
+      head.after(usageRow);
+      if(paws)usageRow.after(paws);
+      if(meter)(paws||usageRow).after(meter);
+      if(badge)(meter||paws||usageRow).after(badge);
     }
     if(material)root.prepend(material);
   }
