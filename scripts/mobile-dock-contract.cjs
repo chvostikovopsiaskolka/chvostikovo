@@ -330,13 +330,18 @@ assert(require('./public-content-impact.cjs').orderProof(paidLeadCurrent) &&
 assert(hero.includes('data-home-hero-photos') &&
        hero.includes('data-home-hero-interest-cta') &&
        hero.includes('LEAD_REVIEW_GAP_PHOTOS') &&
-       hero.includes('data-compact-hero-form') &&
+       hero.includes('data-home-form-panel') &&
        read('src/routes/index.tsx').includes('data-home-hero-revealed-form') &&
        read('src/routes/index.tsx').includes('trackingSource="home_hero_interest_mobile" questionInHeading compact'),
        "Mobile home Hero retains photos and an immediately visible compact shared enquiry");
 assert(read('src/routes/index.tsx').indexOf('<Pricing interestMode homeLayout />') < read('src/routes/index.tsx').indexOf('<Reviews variant="hero" />') &&
        read('src/routes/index.tsx').indexOf('<Reviews variant="hero" />') < read('src/routes/index.tsx').indexOf('<FirstVisit inlineForm leadStyle />') &&
        !hero.includes('<Reviews') && !read('src/routes/index.tsx').includes('{heroInquiryOpen && (') &&
+       hero.includes('data-lead-form-intro className={"text-center text-xl text-forest "') &&
+       read('src/routes/index.tsx').includes('data-lead-form-intro tabIndex={-1} className="font-display text-center') &&
+       english.includes('data-lead-form-intro tabIndex={-1} className="font-display text-center') &&
+       read('src/components/site/AriaGuidedChat.tsx').includes('trackingSource={formPrefix + "_interest"} questionInHeading compact chatReceipt') &&
+       paid.includes('data-lead-form-intro className="sr-only"') &&
        paid.includes('data-paid-hero-inline') && paid.includes('{heroFormSection}</div>') &&
        campaignOrder.indexOf('{pricingSection}') < campaignOrder.indexOf('{leadReviewsSection}') &&
        campaignOrder.indexOf('{leadReviewsSection}') < campaignOrder.indexOf('{firstVisitSection}'),

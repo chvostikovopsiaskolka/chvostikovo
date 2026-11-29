@@ -117,9 +117,9 @@ function EnglishDogDaycarePage() {
       <EnglishHeader />
       <section id="home-hero-interest" ref={heroInquiryRef} data-home-hero-revealed-form className="relative scroll-mt-20 bg-card px-4 pb-8 pt-5 lg:hidden">
         <SectionAmbientPaws />
-        <div data-lead-form-shell data-compact-hero-form className="form-liquid-surface relative z-10 mx-auto max-w-xl rounded-[26px] px-3 py-3 min-[390px]:px-4">
-          <h2 data-lead-form-intro tabIndex={-1} className="sr-only focus:outline-none">What are you looking for for your dog?</h2>
-          <p data-lead-form-intro className="sr-only">Fill in a short <strong className="font-bold text-forest">no-obligation enquiry</strong>. We will be in touch.</p>
+        <div data-lead-form-shell className="form-liquid-surface relative z-10 mx-auto max-w-xl rounded-[26px] px-3 py-3 min-[390px]:px-4">
+          <h2 data-lead-form-intro tabIndex={-1} className="font-display text-center text-lg font-bold text-forest focus:outline-none">What are you looking for for your dog?</h2>
+          <p data-lead-form-intro className="mt-2 mb-4 text-center text-sm text-muted-foreground">Fill in a short <strong className="font-bold text-forest">no-obligation enquiry</strong>. We will be in touch.</p>
           <EnglishInquiryForm trackingSource="en_hero_mobile_form" questionInHeading compact />
         </div>
       </section>

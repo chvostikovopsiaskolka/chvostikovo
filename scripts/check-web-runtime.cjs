@@ -286,6 +286,7 @@ async function assertPaidAriaChat(page, {visualOnly=false}={}) {
     await chat.locator('[data-aria-chat-interest-cta]').click();
     const interest=chat.locator('[data-aria-chat-interest]');
     const form=interest.locator('[data-lead-step-form]');
+    if(!await form.locator('legend.sr-only').count() || !await form.getByRole('progressbar').isVisible())throw new Error('Chat enquiry keeps its accessible question and visible progress without duplicate headline');
     await advanceLeadContact(form);
     await form.locator('input[name="meno"]').fill('Test Záujem');
     await form.locator('input[name="plemeno"]').fill('Írsky vlkodav');
@@ -2931,8 +2932,8 @@ async function assertPublicContent(browser,engine){
               const ownerName = await enquiry.locator('input[name="meno"]').boundingBox();
               const breedBox = await breed.boundingBox();
               const phoneBox = await enquiry.locator('input[name="telefon"]').boundingBox();
-              if (!ownerName || !breedBox || !phoneBox || !(ownerName.y < breedBox.y && breedBox.y < phoneBox.y))
-                throw new Error('Breed must be directly below owner name and before phone');
+              if (!ownerName || !breedBox || !phoneBox || !(breedBox.y+breedBox.height<=ownerName.y+1 && Math.abs(ownerName.y-phoneBox.y)<=4 && ownerName.x+ownerName.width<=phoneBox.x+1))
+                throw new Error('Breed must precede the shared owner/phone row');
               await breed.getByLabel('Plemeno psíka *').fill('Írsky vlkodav');
               await enquiry.getByRole('button', { name: 'Späť' }).click();
               await choiceLabels.nth(2).click();
@@ -3406,7 +3407,7 @@ async function assertPublicContent(browser,engine){
                   const dogs=document.querySelector('[data-schoolmates-frame]').getBoundingClientRect();
                   return {
                     ordered:nodes.every((node,i)=>node && (!i || !!(nodes[i-1].compareDocumentPosition(node)&Node.DOCUMENT_POSITION_FOLLOWING))),
-                    reviewsInHero:document.getElementById('top').contains(document.getElementById('recenzie')),
+                    reviewsAfterPricing:!document.getElementById('top').contains(document.getElementById('recenzie')) && document.getElementById('cennik').nextElementSibling?.id==='recenzie',
                     tickerAbsent:!document.querySelector('main .info-ticker-track'),
                     benefitsMoved:!!photo && !!benefits && benefits.getBoundingClientRect().top>=photo.getBoundingClientRect().bottom && !document.querySelector('#top [data-hero-benefits]'),
                     bottomInquiry:document.querySelector('#kontakt #informujte-sa [data-lead-step-form]') && !document.querySelector('#kontakt [data-long-form]') && document.querySelector('#informujte-sa h3')?.textContent===expectedTitle,
@@ -3476,7 +3477,7 @@ async function assertPublicContent(browser,engine){
                     centeredFullWidthTaxi:Math.abs((taxi.getBoundingClientRect().left+taxi.getBoundingClientRect().right-included.left-prices.right)/2)<3,
                     faqContactResponsiveWidth:(()=>{const card=faq.querySelector('[data-home-faq-contact]'), question=faq.querySelector('button[aria-expanded]');if(!card||!question)return false;const c=card.getBoundingClientRect(),q=question.getBoundingClientRect();return c.width<=q.width+2 && (innerWidth>=1024?Math.abs(c.width-q.width)<2:c.width<=512+2) && card.scrollWidth<=card.clientWidth+2 && getComputedStyle(card).backgroundColor==='rgba(255, 252, 248, 0.94)';})(),
                     singleHomeFaq:!document.getElementById('home-early-faq') && faq.querySelectorAll('button[aria-expanded]').length===9 && !faq.querySelector('a[href="/caste-otazky"]') && !!faq.querySelector('[data-home-faq-contact]') && [...faq.querySelectorAll('button')].some(b=>b.textContent.includes('Pre koho je škôlka určená?')) && !document.querySelector('#starostlivost button[aria-expanded]') && !document.querySelector('#podmienky a[href="#aria-puppy-check"]'),
-                    applicationAfterPricing:document.getElementById('cennik').nextElementSibling?.id==='psie-priatelstva' && document.querySelector('[data-home-puppy-checker]').nextElementSibling?.id==='cennik' && document.getElementById('psie-priatelstva').nextElementSibling?.id==='podmienky' && document.querySelectorAll('#aria-puppy-check').length===1,
+                    applicationAfterPricing:document.getElementById('recenzie').nextElementSibling?.id==='psie-priatelstva' && document.querySelector('[data-home-puppy-checker]').nextElementSibling?.id==='cennik' && document.getElementById('psie-priatelstva').nextElementSibling?.id==='podmienky' && document.querySelectorAll('#aria-puppy-check').length===1,
                     orangeRequirementHeadings:[...document.querySelectorAll('#podmienky article h3')].every(el=>getComputedStyle(el).color==='rgb(255, 164, 20)'),
                     approvedMainDock:(()=>{const style=getComputedStyle(dock.querySelector('.mobile-dock-bar'));return style.boxShadow.includes('inset') && style.backgroundImage.includes('gradient') && (style.backdropFilter||style.webkitBackdropFilter||'').includes('blur');})(),
                     mainMenuOrder:[...dock.querySelectorAll('.mobile-dock-bar > a')].filter(el=>el.getClientRects().length).map(el=>el.getAttribute('href')).join('|')===(innerWidth<1024?'/|/#cennik|/#podmienky|/#priestory|/produkty':'/|/#o-nas|/#cennik|/#podmienky|/produkty') && dock.querySelector('.mobile-dock-apply')?.textContent.includes('Prihláška'),

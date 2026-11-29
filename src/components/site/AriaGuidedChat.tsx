@@ -368,7 +368,7 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
                   )}
                   {message.widget === "interest" && (
                     <div data-aria-chat-interest data-lead-form-shell className="space-y-2">
-                      <LeadStepForm trackingSource={formPrefix + "_interest"} compact chatReceipt
+                      <LeadStepForm trackingSource={formPrefix + "_interest"} questionInHeading compact chatReceipt
                         onSent={() => track("interest_submitted")} />
                     </div>
                   )}
