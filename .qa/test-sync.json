@@ -1,10 +1,10 @@
 {
   "version": 1,
   "base": "8bd2409c479f9897dc482170655e3a81fc868339",
-  "fingerprint": "290ec50bc1278d8f9ecc606e4063e0226d0722981d7be0eb016cb9543c1909ba",
+  "fingerprint": "60915d6cea838b3693450120cefa34fa3e0c1f74d31ed12f56652b11cf1256ce",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Actual product remains v465 byte-identical. Corrupt fixture PNGs re-encoded with identical 1x1 white RGBA; strict CRC/inflate checks added. Inbox dock baseline waits for real optical host. Existing assertions retained; 35 of 36 affected browser variants validated after targeted correction, remaining Windows WebKit overscroll property unsupported and required Linux CI retained.",
+  "scopeEvidence": "Actual product remains v465 byte-identical. Corrupt fixture PNGs re-encoded with identical 1x1 white RGBA; strict CRC/inflate checks added. Inbox dock baseline waits for real optical host. Existing assertions retained; 35 of 36 affected browser variants validated after targeted correction, remaining Windows WebKit overscroll property unsupported and required Linux CI retained. V364 now exposes 96 native domain cases. All 187 original assertion and pixel-check calls are preserved by AST multiset comparison; 95 passed in the full execution and the only affected profile domain passed all 12 after waiting for the actual scheduled presentation frames. Domain decomposition alone does not prove automatic whole-product isolation.",
   "tests": [
     {
       "path": "tests/admin-access-v336.cjs",
@@ -450,10 +450,10 @@
     },
     {
       "path": "tests/customer-liquid-browser-v364.cjs",
-      "digest": "1fb893a421678082a0cca3c8584007fe81ea519ff0274e2afa226874fd218118",
+      "digest": "cddfcd785ddc2e0d056a3647418eeff814e43b4ace6f9aa54fc20f25a0cf92a8",
       "status": "updated",
-      "evidence": "Same fixture pixel dimensions and RGBA preserved; real shared-fixture WebKit decode verified; affected browser variants executed with original workflow engine flags.",
-      "approvedContract": "Owner QA-SCOPE-01 historical audit and existing v465 product contract; no product assertions weakened",
+      "evidence": "187 original assertion calls and pixel checks preserved byte-semantically. 84 unchanged non-profile cases passed in full execution; all 12 profile cases passed after two-rAF presentation barrier. Native domain filtering starts one browser only for selected cases.",
+      "approvedContract": "Owner QA-SCOPE-01 historical-regression audit against unchanged customer v465; no expectation weakened",
       "securityPreserved": true
     },
     {
