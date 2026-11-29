@@ -7,12 +7,12 @@ const bellaris = process.env.WEB_SITE === 'bellaris';
 const { ARIA_ROUTES } = require('./public-web-impact.cjs');
 const {readPublicContent}=require('./public-content-impact.cjs');
 const runtimeScope = process.env.WEB_RUNTIME_SCOPE || 'full';
-if(!['full','aria','aria-visual','navigation','content','lead-acceptance'].includes(runtimeScope)||bellaris&&runtimeScope!=='full')throw new Error('Invalid public web runtime scope');
+if(!['full','aria','aria-visual','navigation','content','lead-acceptance','lead-interest-modal'].includes(runtimeScope)||bellaris&&runtimeScope!=='full')throw new Error('Invalid public web runtime scope');
 const base = process.env.WEB_BASE_URL || (bellaris ? 'https://bellaris.sk' : 'https://chvostikovo.sk');
 const fullRoutes = bellaris ? ['/', '/cennik/', '/postup/'] : ['/', '/psia-skolka-kosice/', '/psia-skolka-pre-steniatka/', '/strazenie-psov-kosice/', '/en/dog-daycare-kosice/', '/test-aria/'];
 const urls = (runtimeScope === 'aria-visual' ? ['/psia-skolka-kosice/'] : runtimeScope === 'aria' ? ARIA_ROUTES : fullRoutes).map(route => new URL(route, base));
 const brandPreviewCandidate = new URL(base).hostname === '127.0.0.1';
-if(['aria-visual','navigation','content','lead-acceptance'].includes(runtimeScope)&&!brandPreviewCandidate)throw new Error('Visual assertions require a freshly built local candidate');
+if(['aria-visual','navigation','content','lead-acceptance','lead-interest-modal'].includes(runtimeScope)&&!brandPreviewCandidate)throw new Error('Visual assertions require a freshly built local candidate');
 const out = process.env.RUNTIME_REPORT_DIR || 'runtime-report';
 fs.mkdirSync(out, { recursive: true });
 const results = [];
@@ -1306,10 +1306,65 @@ async function assertLeadAcceptance(browser, engine) {
   }
 }
 
+
+async function assertPaidInterestModal(browser,engine){
+  const ua='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
+  const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,userAgent:ua});
+  try{
+    await context.addInitScript(()=>localStorage.setItem('chvostikovo-cookies',JSON.stringify({version:'2026-10-03-v2',savedAt:new Date().toISOString(),necessary:true,functional:false,analytics:false,marketing:false})));
+    await context.route('**/*',route=>{const req=route.request(),u=new URL(req.url());return u.origin===new URL(base).origin&&['GET','HEAD'].includes(req.method())?route.continue():route.abort();});
+    const page=await context.newPage();
+    await page.goto(new URL('/psia-skolka-kosice/',base).href,{waitUntil:'domcontentloaded'});
+    await page.locator('[data-aria-bubble-question="requirements"]').waitFor({state:'visible'});
+    const cookie=page.getByRole('button',{name:/Len nevyhnutné|Odmietnuť/}).first();
+    if(await cookie.isVisible()){await cookie.click();await page.locator('[data-cookie-consent][role="status"]').waitFor({state:'hidden'});}
+    await page.evaluate(()=>{const h=document.querySelector('main > section.hero-safe-top');scrollTo({top:scrollY+h.getBoundingClientRect().bottom+60,behavior:'instant'});});
+    const interest=page.locator('[data-aria-bubble-interest-cta]');
+    await interest.waitFor({state:'visible'});
+    await activateFixtureControl(interest);
+    const modal=page.locator('[data-paid-lead-interest-modal]'),form=modal.locator('[data-lead-step-form]');
+    await modal.waitFor({state:'visible'});
+    const title=modal.getByRole('heading',{name:'Chcete sa informovať o škôlke?',exact:true});
+    await title.waitFor({state:'visible'});
+    if(await modal.getByText('Vyplňte krátky nezáväzný formulár. Ozveme sa vám.',{exact:true}).count())throw Error('Old modal subtitle remains');
+    const verify=async(step)=>{
+      for(const width of [320,390,430,1280]){
+        await page.setViewportSize({width,height:width===320?720:844});
+        const g=await modal.evaluate((el,step)=>{
+          const close=el.querySelector(':scope > button'),title=el.querySelector('[data-lead-dialog-intro] h2'),progress=el.querySelector('[aria-live="polite"]'),form=el.querySelector('[data-lead-step-form]'),label=el.querySelector('label.label-sm');
+          const r=close.getBoundingClientRect(),t=title.getBoundingClientRect(),p=progress.getBoundingClientRect(),m=el.getBoundingClientRect();
+          const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+          const target=step===1?t:p;
+          return {width:r.width,height:r.height,inside:r.right<=m.right&&r.top>=m.top,hit:close.contains(hit),clear:r.bottom<=target.top+1||r.left>=target.right-1||r.top>=target.bottom-1,progressClear:r.bottom<=p.top+1||r.left>=p.right-1||r.top>=p.bottom-1,align:getComputedStyle(title).textAlign,ink:getComputedStyle(form).getPropertyValue('--color-forest').trim(),labelColor:label?getComputedStyle(label).color:null,overflow:form.scrollWidth>form.clientWidth+1};
+        },step);
+        if(g.width<44||g.height<44||!g.inside||!g.hit||!g.clear||!g.progressClear||g.align!=='center'||g.ink!=='#26322b'||g.overflow||(step===2&&g.labelColor!=='rgb(38, 50, 43)'))throw Error('Paid modal geometry '+step+' '+width+': '+JSON.stringify(g));
+      }
+      await page.setViewportSize({width:390,height:844});
+    };
+    await verify(1);
+    await advanceLeadContact(form);
+    await assertLeadContactIntro(form);
+    if(await form.getByText('Nechajte nám kontakt a ozveme sa vám ohľadom vášho záujmu.',{exact:true}).count())throw Error('Old contact description remains');
+    await verify(2);
+    await form.locator('input[name="meno"]').fill('Fixture');
+    await activateFixtureControl(form.getByRole('button',{name:'Späť',exact:true}));
+    await title.waitFor({state:'visible'});
+    await activateFixtureControl(modal.getByRole('button',{name:'Close',exact:true}));
+    await modal.waitFor({state:'hidden'});
+    await page.waitForFunction(()=>document.body.style.position!=='fixed'&&document.documentElement.style.overflow!=='hidden');
+    console.log('PASS '+engine+' paid Aria interest modal both steps at 320/390/430/1280, close and back');
+  }finally{await context.close();}
+}
+
 (async () => {
   for (const [engine, browserType] of selectedEngines) {
     const browser = await browserType.launch();
     try {
+    if(runtimeScope==='lead-interest-modal'){
+      await assertPaidInterestModal(browser,engine);
+      results.push({engine,scope:'lead-interest-modal',status:'PASS'});
+      continue;
+    }
     if(runtimeScope==='lead-acceptance'){
       await assertLeadAcceptance(browser,engine);
       results.push({engine,scope:'lead-acceptance',status:'PASS'});

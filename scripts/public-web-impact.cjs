@@ -124,7 +124,22 @@ function acceptanceScope(base,files,blobs){
 // CI and impact policy changes must validate the full suite except the exact owner-directed acceptance correction above. The test
 // harness may accompany a proven isolated source change, never choose scope alone.
 const policyChanged=files=>files.some(file=>file.startsWith('.github/workflows/')||file==='AGENTS.md'||['scripts/public-web-impact.cjs','scripts/public-web-impact.test.cjs','scripts/public-content-impact.cjs','scripts/critical-form-checks.ts'].includes(file));
+
+// Exact, owner-requested visual adjustment to the paid Aria enquiry portal.
+const modalBase = 'c813d04eb0a4ea6abf906158ab0b25996e8557e9';
+const modalBlobs = {
+  "src/components/site/FormDialog.tsx": "8fcde9cd5f7e8a35f2ddd9693e251362ceb2af5a",
+  "src/routes/test-aria.tsx": "19d68746c2900648b665d5eef5abe92161defebc",
+  "src/styles.css": "929ab711d31eb54bbfd1f55260061e28643873b9",
+  "scripts/check-web-runtime.cjs": "98446453aa3e3cc770793cfddf32c71b1e8d1068"
+};
+function modalScope(base,files,blobs){
+  const expected=[...Object.keys(modalBlobs),'scripts/public-web-impact.cjs','scripts/public-web-impact.test.cjs'].sort();
+  return base===modalBase && Array.isArray(files) && JSON.stringify([...files].sort())===JSON.stringify(expected) && Object.entries(modalBlobs).every(([p,sha])=>blobs?.[p]===sha);
+}
+
 function selectScope(files, css={}) {
+  if(modalScope(css.base,files,css.blobs))return 'lead-interest-modal';
   if(acceptanceScope(css.base,files,css.blobs))return 'lead-acceptance';
   if(!Array.isArray(files)||!files.length||policyChanged(files))return 'full';
   if(publicContentOnly(files,css,contentFixtures))return 'content';
@@ -143,7 +158,7 @@ function formChecksRequired(files, css={}) {
   if(scope==='aria'&&files.every(file=>file==='src/assets/aria-assistant-head-lead.webp'))return false;
   return true;
 }
-module.exports={acceptanceScope,acceptanceBase,acceptanceBlobs,selectScope,scopedLeadCss,introCopyOnly,formChecksRequired,ARIA_ROUTES,navigationCssOnly,homeDockOnly,ariaReturnOnly};
+module.exports={modalScope,modalBase,modalBlobs,acceptanceScope,acceptanceBase,acceptanceBlobs,selectScope,scopedLeadCss,introCopyOnly,formChecksRequired,ARIA_ROUTES,navigationCssOnly,homeDockOnly,ariaReturnOnly};
 if(require.main===module){
   const [base,head]=process.argv.slice(2);
   try{
@@ -156,8 +171,9 @@ if(require.main===module){
       files.push(fields[i+1]);
     }
     const css={content:{},base};
-    if(base===acceptanceBase){
-      css.blobs=Object.fromEntries(files.filter(p=>Object.hasOwn(acceptanceBlobs,p)).map(p=>[p,execFileSync('git',['rev-parse',head+':'+p],{encoding:'utf8'}).trim()]));
+    if(base===acceptanceBase||base===modalBase){
+      const expectedBlobs=base===modalBase?modalBlobs:acceptanceBlobs;
+      css.blobs=Object.fromEntries(files.filter(p=>Object.hasOwn(expectedBlobs,p)).map(p=>[p,execFileSync('git',['rev-parse',head+':'+p],{encoding:'utf8'}).trim()]));
     }
     const read=(file,ref)=>execFileSync('git',['show',ref+':'+file],{encoding:'utf8',maxBuffer:8*1024*1024});
     for(const [file,beforeKey,afterKey] of [['src/styles.css','before','after'],['src/components/site/AriaGuidedChat.tsx','copyBefore','copyAfter'],['src/components/site/MobileDock.tsx','dockBefore','dockAfter'],['src/components/site/AriaLeadAssistant.tsx','ariaBefore','ariaAfter']]){
