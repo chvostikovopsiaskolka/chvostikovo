@@ -2896,7 +2896,7 @@ async function evaluate(){if(!state.session||!state.data)return;window.__custome
       const mode=pickerTaxiV254(date,d.id),open=expandedDate===date,active=mode!=='none';
       const attrs=' data-taxi-date="'+date+'" data-taxi-dog="'+Number(d.id)+'"';
       const choice=(id,label)=>'<button type="button" data-taxi-mode="'+id+'"'+attrs+' aria-pressed="'+(mode===id)+'">'+label+'</button>';
-      return '<div class="taxi-dog-v459">'+(pairBookingV254?'<strong>'+esc(d.name)+'</strong>':'')+'<div class="taxi-grid-v459"><button type="button" data-taxi-none="true"'+attrs+' aria-pressed="'+(!active&&!open)+'">Bez odvozu</button><button type="button" data-taxi-toggle="'+date+'"'+attrs+' aria-expanded="'+open+'" aria-pressed="'+(active||open)+'">🚕 S odvozom</button></div>'+(open?'<div class="taxi-grid-v459 taxi-directions-v459"><div class="taxi-one-way-v459">'+choice('pickup','Vyzdvihnutie')+choice('dropoff','Dovoz domov')+'</div><div class="taxi-both-v459">'+choice('pickup_dropoff','Vyzdvihnutie aj dovoz')+'</div></div>':'')+'</div>';
+      return '<div class="taxi-dog-v459">'+(pairBookingV254?'<strong>'+esc(d.name)+'</strong>':'')+'<div class="taxi-grid-v459"><button type="button" data-taxi-none="true"'+attrs+' aria-pressed="'+(!active&&!open)+'">Bez odvozu</button><button type="button" data-taxi-toggle="'+date+'"'+attrs+' aria-expanded="'+open+'" aria-pressed="'+(active||open)+'">🚕 S odvozom</button></div>'+(open?'<div class="taxi-grid-v459 taxi-directions-v459">'+choice('pickup','Do škôlky')+choice('pickup_dropoff','Do/zo škôlky')+choice('dropoff','Zo škôlky')+'</div>':'')+'</div>';
     }).join('');
   }
   // Read-only estimate, never a booking or a debit. Uncertain assignments omit the ordinal.

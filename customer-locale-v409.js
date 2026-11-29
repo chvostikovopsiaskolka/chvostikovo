@@ -125,7 +125,7 @@
     ['Budúci týždeň','Next week'],['O dva týždne','In two weeks'],
     ['Vybraté dni ↓','Selected days ↓'],['Taxi podľa vybraného dňa','Taxi for the selected day'],
     ['Potrebujete odvoz? 🚕','Need transport? 🚕'],[' · Vybrané',' · Selected'],
-    ['Vybrané','Selected'],['Bez odvozu','No transport'],['🚕 S odvozom','🚕 With transport'],['Vyzdvihnutie','Pickup'],['Vyzdvihnutie aj dovoz','Pickup and drop-off'],['Rezervujte dnes do 20:00.','Book today by 8 PM.'],['Plánované čerpanie','Planned visit'],['Predbežný plán. Skutočné čerpanie potvrdí škôlka.','Estimated visit. Daycare confirms actual use.'],
+    ['Vybrané','Selected'],['Bez odvozu','No transport'],['🚕 S odvozom','🚕 With transport'],['Vyzdvihnutie','Pickup'],['Vyzdvihnutie aj dovoz','Pickup and drop-off'],['Do škôlky','To daycare'],['Do/zo škôlky','Round trip'],['Zo škôlky','From daycare'],['Rezervujte dnes do 20:00.','Book today by 8 PM.'],['Plánované čerpanie','Planned visit'],['Predbežný plán. Skutočné čerpanie potvrdí škôlka.','Estimated visit. Daycare confirms actual use.'],
     ['Dovoz domov','Drop-off home'],['Pridať taxík','Add transport'],
     ['Upraviť taxi','Edit transport'],['Pridať taxi','Add transport'],
     ['Taxík čaká na schválenie','Transport awaiting approval'],

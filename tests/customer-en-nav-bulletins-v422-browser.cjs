@@ -44,10 +44,10 @@ const fixture=require('./liquid-v3-fixture.cjs');
    assert.match(await page.locator('#designSelectedDaysTitle').innerText(),/Selected days/);
    await selected.first().locator('[data-taxi-toggle]').first().click();
    await page.waitForTimeout(120);
-   assert.match(await page.locator('#bookingPickerTaxiByDayV91').innerText(),/Pickup and drop-off/);
+   assert.match(await page.locator('#bookingPickerTaxiByDayV91').innerText(),/Round trip/);
    await page.evaluate(()=>window.ChvostikovoLocale.setLanguage('sk'));
    await page.waitForFunction(()=>document.querySelector('#navBooking')?.textContent?.includes('Prehľad'));
-   assert.match(await page.locator('#bookingPickerTaxiByDayV91').innerText(),/Vyzdvihnutie aj dovoz/);
+   assert.match(await page.locator('#bookingPickerTaxiByDayV91').innerText(),/Do\/zo škôlky/);
    await page.locator('#bookingPickerCloseV37').click();
    // The customer rollout may precede the additive admin migration.
    await page.evaluate(()=>{
