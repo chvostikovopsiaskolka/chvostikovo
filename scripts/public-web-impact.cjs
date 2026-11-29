@@ -131,7 +131,7 @@ const modalBlobs = {
   "src/components/site/FormDialog.tsx": "8fcde9cd5f7e8a35f2ddd9693e251362ceb2af5a",
   "src/routes/test-aria.tsx": "b4a5583ac7a88bf51ad45a6dcb58d389831f1aa7",
   "src/styles.css": "929ab711d31eb54bbfd1f55260061e28643873b9",
-  "scripts/check-web-runtime.cjs": "a1952445623dd6cfd3139cfe8149c6016debe009"
+  "scripts/check-web-runtime.cjs": "b4248e05d3848253299456baa4a1c7f17ff4f9fd"
 };
 function modalScope(base,files,blobs){
   const expected=[...Object.keys(modalBlobs),'scripts/public-web-impact.cjs','scripts/public-web-impact.test.cjs'].sort();

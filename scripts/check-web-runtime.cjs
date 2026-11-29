@@ -1309,18 +1309,21 @@ async function assertLeadAcceptance(browser, engine) {
 
 async function assertPaidInterestModal(browser,engine){
   const ua='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
-  const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,userAgent:ua});
+  const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,userAgent:ua,reducedMotion:'reduce'});
   try{
-    await context.addInitScript(()=>localStorage.setItem('chvostikovo-cookies',JSON.stringify({version:'2026-10-03-v2',savedAt:new Date().toISOString(),necessary:true,functional:false,analytics:false,marketing:false})));
     await context.route('**/*',route=>{const req=route.request(),u=new URL(req.url());return u.origin===new URL(base).origin&&['GET','HEAD'].includes(req.method())?route.continue():route.abort();});
     const page=await context.newPage();
     await page.goto(new URL('/psia-skolka-kosice/',base).href,{waitUntil:'domcontentloaded'});
-    await page.locator('[data-aria-bubble-question="requirements"]').waitFor({state:'visible'});
-    const cookie=page.getByRole('button',{name:/Len nevyhnutné|Odmietnuť/}).first();
-    if(await cookie.isVisible()){await cookie.click();await page.locator('[data-cookie-consent][role="status"]').waitFor({state:'hidden'});}
-    // Leave the entire Hero (including the inline form) and settle on a stationary section.
-    await centerFixtureControl(page.locator('#lead-pricing h2').first());
-    await page.waitForFunction(()=>document.querySelector('main > section.hero-safe-top').getBoundingClientRect().bottom<=0,null,{timeout:5000});
+    // Reuse the proven fresh-consent handshake; a visible SSR bubble alone is not hydration proof.
+    const notice=page.locator('[data-cookie-consent][role="dialog"]');
+    await notice.waitFor({state:'visible'});
+    await page.waitForFunction(()=>document.querySelector('.lead-brand-live')?.hasAttribute('data-lead-ios-safari'));
+    await notice.locator('[data-cookie-action="necessary"]').click();
+    await notice.waitFor({state:'hidden'});
+    await page.locator('[data-lead-cookie-saved]').waitFor({state:'hidden'});
+    await page.waitForFunction(()=>document.body.style.position!=='fixed'&&document.documentElement.style.overflow!=='hidden');
+    await activateFixtureControl(page.locator('[data-aria-lead-hero-cta]'));
+    await page.waitForFunction(()=>document.querySelector('main > section.hero-safe-top').getBoundingClientRect().bottom<=0,null,{timeout:5000}).catch(async cause=>{throw new Error('Hero not left: '+JSON.stringify(await page.evaluate(()=>({y:scrollY,hero:document.querySelector('main > section.hero-safe-top')?.getBoundingClientRect().toJSON(),pricing:document.querySelector('#lead-pricing')?.getBoundingClientRect().toJSON(),rootOverflow:document.documentElement.style.overflow,bodyPosition:document.body.style.position,occluded:document.querySelector('.lead-brand-live')?.hasAttribute('data-lead-form-occluded')}))),{cause});});
     const interest=page.locator('[data-aria-bubble-interest-cta]');
     await interest.waitFor({state:'visible',timeout:5000});
     // Fixed launcher: do not center it or scroll the document again.
