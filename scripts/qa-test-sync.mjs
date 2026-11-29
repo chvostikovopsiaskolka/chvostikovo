@@ -54,9 +54,10 @@ export async function checkFromGit(base,head,{git=execFileSync}={}){
 export function pushReviewBase(head,target='origin/main',{git=execFileSync,remoteRef,remoteHead,remoteName}={}){
  if(!sha(head)||!/^[-a-zA-Z0-9_./]+$/.test(target)||target.startsWith('-'))throw Error('invalid push target');
  const targetBranch=target.replace(/^[^/]+\//,'');
- const ref=remoteRef==='refs/heads/'+targetBranch&&sha(remoteHead)&&!/^0+$/.test(remoteHead)?remoteHead:target;
+ const advertisedTarget=remoteRef==='refs/heads/'+targetBranch&&sha(remoteHead)&&!/^0+$/.test(remoteHead);
+ const ref=advertisedTarget?remoteHead:target;
  const options={encoding:'utf8',stdio:['pipe','pipe','pipe'],env:{...process.env,GIT_TERMINAL_PROMPT:'0',GCM_INTERACTIVE:'Never'}};
- let base;
+ let base,bootstrapped=false;
  try{base=git('git',['rev-parse','--verify',ref+'^{commit}'],options).trim();}
  catch{
   // Only a Starter-created neutral root and a verified empty remote permit
@@ -68,9 +69,20 @@ export function pushReviewBase(head,target='origin/main',{git=execFileSync,remot
    const paths=git('git',['ls-tree','-r','--name-only',base],options).trim().split('\n');
    if(['.qa/baseline.json','.github/workflows/qa-ci.yml','.githooks/pre-push','scripts/qa-test-sync.mjs','scripts/qa-impact-core.mjs'].some(p=>!paths.includes(p))||paths.some(p=>!/^scripts\/qa-[\w.-]+\.mjs$/.test(p)&&!['.qa/baseline.json','.github/workflows/qa-ci.yml','.githooks/pre-push','.gitattributes'].includes(p)))throw Error('seed contains product or unknown source');
    if(git('git',['ls-remote','--heads',remoteName],options).trim())throw Error('remote is not empty');
+   bootstrapped=true;
   }catch{throw Error('bootstrap requires a neutral Starter root and a verified empty remote; fetch existing production instead');}
  }
  if(!sha(base))throw Error('unresolved PR target');
+ if(!bootstrapped&&!advertisedTarget&&remoteName){
+  if(!/^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(remoteName))throw Error('invalid remote name');
+  let line;try{line=git('git',['ls-remote','--heads',remoteName,'refs/heads/'+targetBranch],options).trim();}catch{throw Error('cannot verify current production target; resolve Git access before push');}
+  const match=/^([a-f0-9]{40})\s+(refs\/heads\/[^\r\n]+)$/.exec(line);
+  if(!match||match[2]!=='refs/heads/'+targetBranch)throw Error('production target is absent or ambiguous on configured remote');
+  if(match[1]!==base){
+   try{git('git',['cat-file','-e',match[1]+'^{commit}'],options);}catch{throw Error('fetch current production target before push');}
+   base=match[1];
+  }
+ }
  try{git('git',['merge-base','--is-ancestor',base,head],options);}catch{throw Error('candidate must integrate current PR target before push');}
  return base;
 }
