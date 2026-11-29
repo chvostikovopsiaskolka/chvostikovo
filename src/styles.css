@@ -2199,3 +2199,10 @@ body.site-brand:has(#top) #home-hero-learn-more:is(:hover, :active) {
 @media (max-width: 639px) {
   .lead-brand-live .hero-safe-top:has([data-paid-hero-inline] [data-lead-step="2"]) { padding-bottom: 7rem; }
 }
+
+/* Nonmodal initial consent notice. The detailed preference dialog retains its lock. */
+.cookie-compact-notice { left: 8px; right: 8px; bottom: max(calc(12px + env(safe-area-inset-bottom, 0px)), var(--cookie-clearance, 145px)); width: auto; max-width: 420px; pointer-events: none; }
+.cookie-compact-notice > div { pointer-events: auto; }
+.cookie-compact-panel { max-height: max(140px, calc(100dvh - var(--cookie-clearance, 145px) - 24px)); overscroll-behavior: contain; }
+@media (min-width: 640px) { .cookie-compact-notice { left: 50%; right: auto; width: min(680px, calc(100% - 32px)); max-width: none; transform: translateX(-50%); } }
+body:has([data-form-dialog], [data-aria-chat], [data-aria-panel], [data-stand-lightbox], [role="dialog"][data-state="open"]) .cookie-compact-notice { visibility: hidden; pointer-events: none; }

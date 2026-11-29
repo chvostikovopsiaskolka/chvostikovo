@@ -130,12 +130,13 @@ async function assertCookieBrandSurface(page) {
     const accept=actions.querySelector('[data-cookie-action="accept"]'),necessary=actions.querySelector('[data-cookie-action="necessary"]'),customize=actions.querySelector('[data-cookie-action="customize"]');
     const a=accept.getBoundingClientRect(),n=necessary.getBoundingClientRect(),c=customize.getBoundingClientRect(),p=panel.getBoundingClientRect(),image=el.querySelector('[data-aria-cookie-head]');
     return {inside:p.left>=0&&p.right<=innerWidth+1&&p.top>=0&&p.bottom<=innerHeight+1,
-      layout:Math.abs(a.left-n.left)<2&&Math.abs(a.right-c.right)<2&&Math.abs(n.top-c.top)<2&&n.top>=a.bottom+5&&n.right<c.left&&Math.abs(n.width-c.width)<2,
+      compact:el.getAttribute('aria-modal')==='false'&&el.hasAttribute('data-cookie-compact')&&p.height<=300,
+      layout:Math.abs(a.left-n.left)<2&&Math.abs(a.right-c.right)<2&&Math.abs(n.top-c.top)<2&&a.top>=n.bottom+5&&n.right<c.left&&Math.abs(n.width-c.width)<2,
       targets:[a.height,n.height,c.height].every(h=>h>=44),overflow:panel.scrollWidth>panel.clientWidth+1,
       orange:getComputedStyle(accept).backgroundColor,dark:getComputedStyle(accept).color,pink:getComputedStyle(customize).backgroundColor,
       portrait:image.naturalWidth>=400&&image.naturalHeight>=400&&image.src.includes('aria-assistant-head-lead-')};
   });
-  if(!state.inside||!state.layout||!state.targets||state.overflow||!state.portrait||!(state.orange==='rgb(255, 164, 20)'&&state.dark==='rgb(38, 50, 43)'||state.orange==='rgb(184, 46, 127)'&&state.dark==='rgb(255, 255, 255)')||state.pink!=='rgb(248, 221, 235)')throw new Error('Shared cookie brand/layout: '+JSON.stringify(state));
+  if(!state.inside||!state.compact||!state.layout||!state.targets||state.overflow||!state.portrait||!(state.orange==='rgb(255, 164, 20)'&&state.dark==='rgb(38, 50, 43)'||state.orange==='rgb(184, 46, 127)'&&state.dark==='rgb(255, 255, 255)')||state.pink!=='rgb(248, 221, 235)')throw new Error('Shared cookie brand/layout: '+JSON.stringify(state));
 }
 
 async function assertCookieChoices(page) {
@@ -731,21 +732,20 @@ async function assertBilingualLegalFooter(browser, engine) {
       await page.goto(new URL(route,base).href,{waitUntil:'domcontentloaded',timeout:40000});
       const reject=page.getByRole('button',{name:english?'Necessary only':'Len nevyhnutné',exact:true});
       await reject.waitFor({state:'visible',timeout:15000});
-      const greeting=english?"My name is Aria and welcome to our website!":"Volám sa Aria a vítam ťa na našom webe!";
       const necessary=english?"Necessary cookies help the website work.":"Nevyhnutné cookies pomáhajú webu fungovať.";
       const optional=english?"You decide whether to allow functional, analytics and marketing cookies.":"O funkčných, analytických a marketingových cookies rozhoduješ ty.";
-      const copy=page.locator('[data-cookie-panel] p').filter({hasText:greeting});
-      if(await copy.count()!==1 || await copy.locator('br').count()!==2 ||
+      const copy=page.locator('[data-cookie-panel] p').filter({hasText:necessary});
+      if(await copy.count()!==1 || await copy.locator('br').count()!==1 ||
           Number(await copy.evaluate(el=>getComputedStyle(el).fontWeight))<500 ||
           !await copy.evaluate((el,expected)=>{
             const parts=[''];for(const node of el.childNodes){if(node.nodeName==='BR')parts.push('');else if(node.nodeType===3)parts[parts.length-1]+=node.textContent;}
-            return parts.length===3&&parts.every((part,i)=>part.trim()===expected[i]);
-          },[greeting,necessary,optional]))
-        throw new Error('Bilingual cookie greeting/three separate sentences/weight missing: '+language);
+            return parts.length===2&&parts.every((part,i)=>part.trim()===expected[i]);
+          },[necessary,optional]))
+        throw new Error('Bilingual compact cookie copy/weight missing: '+language);
       for(const width of [320,390,1440]){
         await page.setViewportSize({width,height:844});
         const portrait=await page.locator('[data-aria-cookie-head]').boundingBox();
-        if(!portrait||Math.abs(portrait.width-(width>=640?94:80))>1)throw new Error('Cookie portrait size mismatch: '+language+' '+width);
+        if(!portrait||Math.abs(portrait.width-(width>=640?56:48))>1)throw new Error('Cookie portrait size mismatch: '+language+' '+width);
         await assertCookieBrandSurface(page);
       }
       await page.setViewportSize({width:320,height:844});
@@ -1331,10 +1331,10 @@ async function assertPublicContent(browser,engine){
             const cookieHeader = await bubble.locator('#cookie-consent-title').evaluate(el => ({
               wraps: el.getBoundingClientRect().height > 62,
               overflows: el.scrollWidth > el.clientWidth + 2,
-              nowrap: getComputedStyle(el).whiteSpace === 'nowrap',
+              readable: parseFloat(getComputedStyle(el).fontSize)>=13,
             }));
-            if (cookieHeader.wraps || cookieHeader.overflows || !cookieHeader.nowrap)
-              throw new Error('Aria cookie title must fit in one row next to portrait');
+            if (cookieHeader.wraps || cookieHeader.overflows || !cookieHeader.readable)
+              throw new Error('Aria cookie title must remain readable next to portrait');
             if (url.pathname === '/test-aria/') {
               const cookieGap = await bubble.evaluate(el => {
                 const title = el.querySelector('#cookie-consent-title');
@@ -1345,23 +1345,20 @@ async function assertPublicContent(browser,engine){
               if (cookieGap > 6 || cookieGap < -1)
                 throw new Error('Aria cookie heading needs a compact gap before the description: ' + cookieGap);
             }
-            const cookieLock = await page.evaluate(() => ({
+            const cookieState = await page.evaluate(() => ({
               rootOverflow: document.documentElement.style.overflow,
               bodyPosition: document.body.style.position,
-              bodyTop: document.body.style.top,
+              modal: document.querySelector('[data-cookie-compact]')?.getAttribute('aria-modal'),
               scrollY: window.scrollY,
             }));
-            if (cookieLock.rootOverflow !== 'hidden' || cookieLock.bodyPosition !== 'fixed')
-              throw new Error('First-visit consent must lock iPhone background scrolling');
-            // Playwright mobile WebKit does not support mouse.wheel; verify the
-            // fixed-body/html lock in both engines and the actual wheel effect
-            // in Chromium without disguising a browser driver limitation.
-            if (engine === 'chromium') {
-              await page.mouse.wheel(0, 460);
-              const scrolledBehindCookie = await page.evaluate(() => window.scrollY);
-              if (Math.abs(scrolledBehindCookie - cookieLock.scrollY) > 1)
-                throw new Error('Cookie overlay allowed the background to scroll');
-            }
+            if (cookieState.rootOverflow === 'hidden' || cookieState.bodyPosition === 'fixed' || cookieState.modal !== 'false')
+              throw new Error('Initial cookie notice must allow browsing without consent');
+            // Verify real document scroll without accepting optional cookies.
+            await page.evaluate(()=>window.scrollTo({top:300,behavior:'instant'}));
+            await page.waitForFunction(()=>window.scrollY>100,null,{timeout:5000});
+            if(!await bubble.isVisible())throw new Error('Cookie notice must remain available while scrolling');
+            await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+            await page.waitForFunction(()=>window.scrollY<5,null,{timeout:5000});
           }
           await cookieButton.click();
           await page.waitForTimeout(300);
