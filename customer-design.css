@@ -1434,11 +1434,14 @@ html.customer-design.overview-pilot-active-v457:not(.design-reservations-open) .
 html.customer-design.overview-pilot-active-v457.design-reservations-open .bottom-nav #navBookAddV220:not(:disabled):not([aria-busy=true]){background:#ff7416!important;color:#fff!important;border:1px solid #ff7416!important;box-shadow:inset 0 1px 0 #ffffff35!important}
 
 /* v459: account-scoped reservation layout and stacked pass, no pricing or capacity changes. */
-html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459 .design-pass-meter-v452{margin:8px 0 3px;border-radius:6px}
-html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459>.design-validity{display:block;width:fit-content;max-width:100%;margin:0 0 3px auto;border:0!important;background:transparent!important;color:var(--pass-time-color,#247646)!important;padding:2px 0;font-size:12px}
-html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459 .design-ticket-usage{margin:5px 0 0}
-html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459 .design-paws{border-top:2px dashed #9c5b7d99!important;padding-top:8px!important;margin-top:5px}
-html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459.male .design-paws{border-top-color:#477aa699!important}
+html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459 .design-pass-meter-v452{margin:6px 0 0;border-radius:6px 6px 0 6px}
+html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459>.design-validity{display:block;width:fit-content;max-width:100%;margin:0 0 0 auto;border:1px solid #b9ddc4!important;background:#edf9ef!important;color:var(--pass-time-color,#247646)!important;padding:4px 8px;font-size:12px;box-sizing:border-box;overflow-wrap:anywhere;border-radius:8px}
+html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459.design-pass-validity-v452>.design-validity{border-color:color-mix(in srgb,var(--pass-time-color) 20%,var(--pass-time-track))!important;border-top:0!important;border-radius:0 0 8px 8px!important;background:var(--pass-time-track)!important}
+html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459.design-pass-validity-v452:has(.design-pass-meter-v452[data-complete=true])>.design-validity{background:var(--pass-time-color)!important;color:#fff!important}
+html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459 .design-ticket-usage{margin:8px 0 0;justify-content:flex-end;text-align:right}
+html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459 .design-paws{border-top:0!important;padding-top:4px!important;margin-top:5px}
+html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459 .design-paws+.design-ticket-usage{border-top:2px dashed #9c5b7d99;padding-top:8px}
+html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459.male .design-paws+.design-ticket-usage{border-top-color:#477aa699}
 html.overview-pilot-active-v457:not(.bella-pilot-active-v450).customer-design #bookingPickerV37 #bookingPickerDaysV37 .calendar-row-v438 .booking-day-v37.selected:not(.booked){background:#ff7416!important;border-color:#ff7416!important;color:#fff!important}
 html.overview-pilot-active-v457:not(.bella-pilot-active-v450).customer-design #bookingPickerV37 #bookingPickerDaysV37 .calendar-row-v438 .booking-day-v37.selected:not(.booked) :is(small,strong,span){color:#fff!important}
 html.overview-pilot-active-v457.customer-design #bookingPickerV37 #bookingPickerDaysV37 .booking-day-v37.selected .bella-capacity-v450{background:#a64e15}
@@ -1454,3 +1457,13 @@ html.customer-design #bookingPickerV37 .design-selected-day.selected-day-v459{gr
 #bookingPickerV37 .taxi-directions-v459>div{border:1px solid #e7dce4;border-radius:10px;padding:4px;display:grid;gap:4px;min-width:0}
 #bookingPickerV37 .taxi-one-way-v459>strong{font-size:11px;text-align:center}
 #bookingPickerV37 .taxi-both-v459>button{height:100%}
+
+/* v460: existing overview-only account pilot, photo-first bulletin article. */
+#customerBulletinArticleV229.customer-bulletin-pilot-v460 .customer-bulletin-head-v229{justify-content:flex-end;padding:4px 10px 0;border:0;flex:none}
+#customerBulletinArticleV229.customer-bulletin-pilot-v460 .customer-bulletin-close-v229{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#293042;min-width:44px;min-height:44px}
+#customerBulletinArticleV229.customer-bulletin-pilot-v460 .customer-bulletin-scroll-v229{padding:0 14px 14px;display:flex;flex-direction:column;gap:12px}
+#customerBulletinArticleV229.customer-bulletin-pilot-v460 .customer-bulletin-scroll-v229>*{flex:none;min-width:0}
+#customerBulletinArticleV229.customer-bulletin-pilot-v460 .customer-bulletin-photo-v229{width:100%;height:auto;max-height:46dvh;object-fit:contain;display:block;margin:0;border-radius:12px;background:#faf4f8}
+#customerBulletinArticleV229.customer-bulletin-pilot-v460 .customer-bulletin-article-box-v460{background:#faf4f8;border:1px solid #eadce5;border-radius:14px;padding:14px;overflow-wrap:anywhere}
+#customerBulletinArticleV229.customer-bulletin-pilot-v460 .customer-bulletin-article-box-v460 h2{color:#812c70;font-size:clamp(18px,5vw,24px);line-height:1.3;margin:0 0 10px}
+#customerBulletinArticleV229.customer-bulletin-pilot-v460 .customer-bulletin-understand-v460{background:#a8501e;color:#fff;border:0;border-radius:12px;min-height:44px;width:100%;font-size:15px;font-weight:800;cursor:pointer}

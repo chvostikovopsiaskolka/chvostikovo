@@ -15,6 +15,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',async route=>{
  const url=new URL(route.request().url()),f=path.join(process.cwd(),url.pathname==='/'?'index.html':url.pathname);
+ if(url.pathname.endsWith('/fixture/notice.png'))return route.fulfill({body:'<svg xmlns="http://www.w3.org/2000/svg" width="100" height="160"><rect width="100" height="160" fill="pink"/></svg>',contentType:'image/svg+xml'});
  if(url.hostname==='inbox.fixture'&&fs.existsSync(f))return route.fulfill({body:url.pathname==='/customer-design.js'?syntheticDesign:fs.readFileSync(f),contentType:f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':f.endsWith('.png')?'image/png':f.endsWith('.webp')?'image/webp':'text/html'});
  return route.fulfill({body:'[]',contentType:'application/json'});
  });
@@ -42,7 +43,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  }
  assert(Math.abs(parseFloat(await page.locator('.booking-day-v37[data-date="2026-11-30"] .bella-capacity-v450>i').evaluate(el=>el.style.width))-200/11)<.01);
  // Announcements may already be rendered in legacy mode before the preview account is resolved.
- await page.evaluate(()=>{window.__noticeFixture=[{id:61,active:true,title:'Otváracie dni počas sviatkov 🟢🔴',body:'Fixture',overview_text:'Krátky popis.',valid_from:'2020-01-02',show_in_overview:true},{id:62,active:true,title:'Ďalší oznam',body:'Fixture',valid_from:'2020-01-01',show_in_overview:true}];return loadAnnouncements(true);});
+ await page.evaluate(()=>{window.__noticeFixture=[{id:61,active:true,title:'Otváracie dni počas sviatkov 🟢🔴',body:'Fixture',image_path:'fixture/notice.png',overview_text:'Krátky popis.',valid_from:'2020-01-02',show_in_overview:true},{id:62,active:true,title:'Ďalší oznam',body:'Fixture',valid_from:'2020-01-01',show_in_overview:true}];return loadAnnouncements(true);});
  assert.equal(await page.locator('#customerNoticeOverviewV376').getAttribute('data-pilot-v453'),'false');
  await page.evaluate(()=>{window.closeBookingPickerV305();state.session.user.id='synthetic-overview-owner';renderAll();});
  await meter.waitFor({state:'visible'});
@@ -59,7 +60,26 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await previewNotice.locator(':scope > .lg-v3-material').waitFor({state:'attached'});
  assert.equal(await previewNotice.evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
  assert.match(await page.locator('#designTicket .design-validity').textContent(),/^Využite do .*23\.\s*12/);
- assert(await meter.evaluate(el=>{const r=el.closest('#designTicket');return r.querySelector('.design-ticket-head').nextElementSibling===el&&el.nextElementSibling.classList.contains('design-validity')&&el.nextElementSibling.nextElementSibling.classList.contains('design-ticket-usage')&&getComputedStyle(r.querySelector('.design-paws')).borderTopStyle==='dashed'}),'stacked preview pass');
+ assert(await meter.evaluate(el=>{
+   const r=el.closest('#designTicket'),head=r.querySelector('.design-ticket-head'),paws=r.querySelector('.design-paws'),usage=r.querySelector('.design-ticket-usage'),badge=r.querySelector('.design-validity'),m=el.getBoundingClientRect(),b=badge.getBoundingClientRect();
+   return head.nextElementSibling===paws&&paws.nextElementSibling===usage&&usage.nextElementSibling===el&&el.nextElementSibling===badge&&getComputedStyle(usage).borderTopStyle==='dashed'&&getComputedStyle(usage).justifyContent==='flex-end'&&Math.abs(b.top-m.bottom)<1&&Math.abs(b.right-m.right)<2&&getComputedStyle(badge).backgroundColor!=='rgba(0, 0, 0, 0)';
+ }),'pilot pass paws → dashed line → right usage → meter → attached date below');
+ await previewFirst.click();
+ const article460=page.locator('#customerBulletinArticleV229');
+ await article460.waitFor({state:'visible'});
+ assert((await article460.getAttribute('class')).includes('customer-bulletin-pilot-v460'));
+ const articlePhoto460=article460.locator('.customer-bulletin-photo-v229');
+ await articlePhoto460.waitFor({state:'visible'});
+ assert(await articlePhoto460.evaluate(img=>img.complete&&img.naturalHeight>0&&getComputedStyle(img).objectFit==='contain'));
+ assert(await article460.evaluate(el=>{const photo=el.querySelector('.customer-bulletin-photo-slot-v404'),box=el.querySelector('.customer-bulletin-article-box-v460');return photo.nextElementSibling===box&&photo.getBoundingClientRect().bottom<=box.getBoundingClientRect().top&&box.querySelector('h2')?.id==='customerBulletinArticleV229Title'&&box.querySelector('.customer-bulletin-article-v229')?.textContent==='Fixture';}),'original image first, separate heading/body box');
+ await article460.locator('.customer-bulletin-understand-v460').click();
+ await article460.waitFor({state:'hidden'});
+ await page.evaluate(()=>document.querySelector('#customerNoticeOverviewV376 [data-announcement-id="62"]').click());
+ await article460.waitFor({state:'visible'});
+ assert.equal(await article460.locator('.customer-bulletin-photo-slot-v404').count(),0,'text-only notice has no empty photo slot');
+ assert.equal(await article460.locator('.customer-bulletin-article-box-v460 h2').textContent(),'Ďalší oznam');
+ await article460.locator('.customer-bulletin-close-v229').click();
+ await article460.waitFor({state:'hidden'});
  // Simulate stale legacy content with unchanged data; recovery must rebuild the approved layout.
  await page.evaluate(()=>{const h=document.getElementById('customerNoticeOverviewV376');h.querySelector('.customer-notice-megaphone-v454').remove();window.dispatchEvent(new Event('pageshow'));});
  assert.equal(await previewNotice.locator('.customer-notice-megaphone-v454').textContent(),'📣');
@@ -197,6 +217,13 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await page.locator('#customerNoticeOverviewV376').getAttribute('data-pilot-v453'),'false');
  assert(await page.evaluate(()=>document.getElementById('designNearest').nextElementSibling?.id==='customerNoticeOverviewV376'),'ordinary notice position restored on switch');
  assert.equal(await page.locator('#customerNoticeOverviewV376 [data-announcement-id="72"] .customer-notice-head-v363 strong').textContent(),'Veľmi dlhý testovací nadpis oznamu s ďalším textom a emoji 🐾🎄');
+ await page.evaluate(()=>document.querySelector('#customerNoticeOverviewV376 [data-announcement-id="71"]').click());
+ await article460.waitFor({state:'visible'});
+ assert(!(await article460.getAttribute('class')).includes('customer-bulletin-pilot-v460'),'ordinary article retains legacy layout');
+ assert.equal(await article460.locator('.customer-bulletin-article-box-v460,.customer-bulletin-understand-v460').count(),0);
+ assert.equal(await article460.locator('.customer-bulletin-head-v229 h2').textContent(),'Otváracie dni počas sviatkov 🟢🔴');
+ await article460.locator('.customer-bulletin-close-v229').click();
+ await article460.waitFor({state:'hidden'});
  assert.equal(await page.locator('#designTicket .design-paws').evaluate(el=>getComputedStyle(el).borderTopStyle),'dashed');
  await page.evaluate(()=>{window.openBookingPickerV37();window.customerDesignRefreshCalendarV351()});
  assert.equal(await page.locator('.bella-capacity-v450').count(),dogs===2?1:2,'unreserved public bars survive account switch');
