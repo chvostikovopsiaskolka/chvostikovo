@@ -24,6 +24,17 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
   await page.evaluate(dogs=>{queueCustomerSync=()=>{};window.runCustomerOnboardingV75=()=>{};state.session={user:{id:'synthetic-browser'},access_token:'fixture',expires_at:Date.parse('2100-01-01T00:00:00Z')/1000};state.selectedDogId=1;state.data={profile:{status:'active',intro_guide_eligible:false,privacy_notice_acknowledged_at:'2026-01-01',push_prompt_answered_at:'2026-01-01'},dogs:Array.from({length:dogs},(_,i)=>({id:i+1,name:i?'Iris':'Bella',sex:i?'male':'female',default_entry_type:'single',photo_path:'fixture/dog',photo_url:i?null:'https://inbox.fixture/storage/fixture-dog.png',share_name_photo_at:'2026-01-01'})),messages:[],conversation_id:7,vaccinations:Array.from({length:dogs},(_,i)=>['rabies','infectious','kennel_cough'].map(vaccination_type=>({dog_id:i+1,vaccination_type,valid_until:'2099-12-31'}))).flat(),vaccination_proofs:Array.from({length:dogs},(_,i)=>({id:i+1,dog_id:i+1,storage_path:'fixture'})),dog_onboarding:Array.from({length:dogs},(_,i)=>({dog_id:i+1,details_prompt_answered_at:'2026-01-01'})),passes:[],requests:[],reservations:[],visits:[],pass_requests:[],monthly_totals:[],notifications:[],availability:{days:[]}};showApp();renderAll();loading(false);window.__customerOnboardingCompleteV75=true;return loadAnnouncements(true);},dogs);
 
  await page.evaluate(()=>{window.__calendarTestNowV442='2026-11-28T08:00:00.000Z';state.data.availability.days=Array.from({length:5},(_,i)=>({date:['2026-11-30','2026-12-01','2026-12-02','2026-12-03','2026-12-04'][i],capacity:11,occupied:[2,7,10,11,0][i],available:[9,4,1,0,11][i],bookings_open:i!==4}));state.data.passes=[{id:81,dog_id:1,status:'active',used_entries:3,total_entries:10,valid_from:'2026-11-03',valid_until:'2026-12-23'}];renderAll();});
+ // WebKit can return an empty computed style while the optical host is reparented.
+ // Resolve the current connected host in one browser turn; still assert the actual color.
+ async function noticeBackground(){
+   const handle=await page.waitForFunction(()=>{
+     const host=document.getElementById('customerNoticeOverviewV376');
+     if(!host?.isConnected||!host.querySelector(':scope > .lg-v3-material'))return false;
+     const color=getComputedStyle(host).backgroundColor;
+     return color?{color}:false;
+   },null,{timeout:5000});
+   try{return (await handle.jsonValue()).color;}finally{await handle.dispose();}
+ }
  const count=()=>page.locator('#customerBellaPilotV450').count();
  const meter=page.locator('#designTicket .design-pass-meter-v452');
  assert.equal(await meter.count(),0,'ordinary account has no private pass meter');
@@ -58,7 +69,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await previewFirst.locator('.customer-notice-head-emoji-v454').textContent(),'🟢🔴');
  assert(await previewFirst.evaluate(el=>{const p=el.querySelector('.customer-notice-thumb-v363').getBoundingClientRect(),t=el.querySelector('.customer-notice-head-v363').getBoundingClientRect();return Math.abs(p.width-p.height)<1&&p.right<=t.left;}),'approved photo on left without Bella');
  await previewNotice.locator(':scope > .lg-v3-material').waitFor({state:'attached'});
- assert.equal(await previewNotice.evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
+ assert.equal(await noticeBackground(),'rgba(0, 0, 0, 0)');
  assert.match(await page.locator('#designTicket .design-validity').textContent(),/^Využite do .*23\.\s*12/);
  assert(await meter.evaluate(el=>{
    const r=el.closest('#designTicket'),head=r.querySelector('.design-ticket-head'),paws=r.querySelector('.design-paws'),usage=r.querySelector('.design-ticket-usage'),badge=r.querySelector('.design-validity'),m=el.getBoundingClientRect(),b=badge.getBoundingClientRect();
@@ -195,7 +206,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await notice.locator('.customer-notice-megaphone-v454').textContent(),'📣');
  assert.equal(await notice.locator('.customer-notice-controls-v381').count(),0,'no visible arrows in pilot');
  await notice.locator(':scope > .lg-v3-material').waitFor({state:'attached'});
- assert.equal(await notice.evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
+ assert.equal(await noticeBackground(),'rgba(0, 0, 0, 0)');
  const rects=await first.evaluate(el=>{const box=s=>el.querySelector(s).getBoundingClientRect();const photo=box('.customer-notice-thumb-v363'),title=box('.customer-notice-head-v363'),cta=box('.customer-notice-action-v363'),content=box('.customer-notice-content-v363');return {square:Math.abs(photo.width-photo.height),left:photo.right<=title.left,top:Math.abs(photo.top-title.top),ctaRight:Math.abs(cta.right-content.right),bottom:Math.abs(photo.bottom-cta.bottom)}});
  assert(rects.square<1&&rects.left&&rects.top<8&&rects.ctaRight>=2&&rects.ctaRight<=5&&rects.bottom<8,'photo left, title top, CTA bottom right');
  assert(await track.evaluate(el=>{const second=el.children[1].getBoundingClientRect(),box=el.getBoundingClientRect();return second.left<box.right-2&&second.right>box.right}),'next notice peeks into carousel');
