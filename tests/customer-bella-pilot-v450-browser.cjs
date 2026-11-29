@@ -79,6 +79,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  }),'public pass right usage → paws → dashed line → marker and end-connected date below');
  assert(await meter.locator('.design-pass-remaining-v462').isVisible());
  assert.equal(await meter.locator('.design-pass-remaining-v462').textContent(),'Zostávajú 3 týždne');
+ assert(await meter.evaluate(el=>{const hint=getComputedStyle(el.querySelector('.design-pass-remaining-v462')),date=getComputedStyle(el.nextElementSibling);return parseFloat(date.fontSize)===11&&parseFloat(date.fontSize)-parseFloat(hint.fontSize)<=1&&Number(date.fontWeight)<Number(hint.fontWeight); }),'expiry typography stays balanced with remaining weeks');
  assert(await meter.evaluate(el=>{const m=el.getBoundingClientRect(),b=el.nextElementSibling.getBoundingClientRect(),s=getComputedStyle(el,'::after'),track=getComputedStyle(el),top=m.top+parseFloat(track.borderTopWidth)+parseFloat(s.top);const right=m.right-parseFloat(track.borderRightWidth)-parseFloat(s.right);return parseFloat(s.width)===1&&parseFloat(s.width)===parseFloat(track.borderRightWidth)&&parseFloat(s.borderLeftWidth)===0&&parseFloat(s.borderRightWidth)===0&&top<=m.bottom&&top+parseFloat(s.height)>=b.top&&s.backgroundColor===track.borderRightColor&&Math.abs(right-b.right)<2;}),'one-pixel connector joins track outline and date badge without a thick bridge');
  await page.waitForFunction(()=>window.customerPollOwnerPreviewV463?.()===true);
  const passPreview=page.locator('#designTicket .design-pass-preview-v463');
