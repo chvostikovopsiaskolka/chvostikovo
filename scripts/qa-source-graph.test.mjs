@@ -1,10 +1,30 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {createSourceAdapter} from './qa-source-graph.mjs';
 import {preparePlan} from './qa-impact-ci.mjs';
+import {cssUnits,selectorRequirements} from './qa-css-units.mjs';
 const base='a'.repeat(40),head='b'.repeat(40);
 const files={'src/Hero.tsx':'export const Hero = () => "Hero";','src/CRM.ts':'export const submit = () => "submit";','src/Nav.ts':'export const Nav = () => "nav";','src/Page.tsx':'import {Hero} from "./Hero"; import {Nav} from "./Nav"; export const Page = () => Hero()+Nav();','tests/hero.test.ts':'import {Page} from "../src/Page"; console.assert(Page());','tests/crm.test.ts':'import {submit} from "../src/CRM"; console.assert(submit());'};
 const ctx=f=>({listPaths:()=>Object.keys(f),read:p=>f[p]});
 const adapter=createSourceAdapter({groups:{unit:/^tests\/.*\.test\.ts$/}});
+test('absolute page URLs are not relative source imports; actual public asset paths remain dependencies',async()=>{
+ const before={'src/routes/index.tsx':'export function Index(){return <h1>Hero</h1>}', 'src/routes/contact.tsx':'export function Contact(){return <><a href="/">Home</a><a href="#details">Details</a></>}', 'public/logo.svg':'<svg/>', 'src/Logo.tsx':'export function Logo(){return <img src="/logo.svg"/>}', 'tests/hero.test.ts':'import {Index} from "../src/routes/index";console.assert(Index());', 'tests/contact.test.ts':'import {Contact} from "../src/routes/contact";console.assert(Contact());','tests/logo.test.ts':'import {Logo} from "../src/Logo";console.assert(Logo());'};
+ before['src/routes/contact.tsx']+='\nexport const domain = "example.invalid".includes(".");';
+ const after={...before,'src/routes/index.tsx':before['src/routes/index.tsx'].replace('Hero','Approved')};
+ const result=preparePlan({base,head,changes:[{path:'src/routes/index.tsx',status:'M'}],before:await adapter.snapshot(ctx(before)),after:await adapter.snapshot(ctx(after)),inventory:adapter.inventory(ctx(after))});
+ assert.deepEqual(result.tests,['tests/hero.test.ts']);
+ assert((await adapter.snapshot(ctx(before))).nodes.find(n=>n.id==='src/Logo.tsx#shell').deps.includes('public/logo.svg'));
+});
+test('source-text contract readers do not execute missing generated imports; real imports remain opaque',async()=>{
+ const before={'src/hero.mjs':'export function hero(){return 1}', 'questionnaires/form.mjs':'import config from "./generated-config.mjs";export function form(){return config}', 'tests/hero.test.ts':'import {hero} from "../src/hero.mjs";console.assert(hero());', 'tests/form.test.ts':'import {readFileSync} from "node:fs";console.assert(readFileSync("questionnaires/form.mjs","utf8").includes("config"));'};
+ const next={...before,'src/hero.mjs':before['src/hero.mjs'].replace('1','2')};
+ const select=async(a,b)=>preparePlan({base,head,changes:[{path:'src/hero.mjs',status:'M'}],before:await adapter.snapshot(ctx(a)),after:await adapter.snapshot(ctx(b)),inventory:adapter.inventory(ctx(b))});
+ assert.deepEqual((await select(before,next)).tests,['tests/hero.test.ts']);
+ const runtime={...before,'tests/form.test.ts':'import {form} from "../questionnaires/form.mjs";console.assert(form());'};
+ assert.equal((await select(runtime,{...runtime,'src/hero.mjs':next['src/hero.mjs']})).mode,'full');
+ const formNext={...before,'questionnaires/form.mjs':before['questionnaires/form.mjs'].replace('return config','return {config}')};
+ const formPlan=preparePlan({base,head,changes:[{path:'questionnaires/form.mjs',status:'M'}],before:await adapter.snapshot(ctx(before)),after:await adapter.snapshot(ctx(formNext)),inventory:adapter.inventory(ctx(formNext))});
+ assert.deepEqual(formPlan.tests,['tests/form.test.ts']);
+});
 async function plan(next,paths){return preparePlan({base,head,changes:paths.map(path=>({path,status:files[path]?'M':'A'})),before:await adapter.snapshot(ctx(files)),after:await adapter.snapshot(ctx(next)),inventory:adapter.inventory(ctx(next))});}
 test('real TS parser follows TSX import consumers without executing source',async()=>{
  const r=await plan({...files,'src/Hero.tsx':files['src/Hero.tsx'].replace('"Hero"','"Approved"')},['src/Hero.tsx']);assert.equal(r.mode,'scoped');assert.deepEqual(r.tests,['tests/hero.test.ts']);
@@ -50,4 +70,59 @@ test('access and permission modules retain the critical fallback',async()=>{
  const before={'src/engine-access.mjs':'export function permitted(){return false}','tests/access.test.ts':'import {permitted} from "../src/engine-access.mjs"; console.assert(!permitted());','tests/other.test.ts':'console.assert(true);'};
  const after={...before,'src/engine-access.mjs':before['src/engine-access.mjs'].replace('false','true')};
  assert.equal(preparePlan({base,head,changes:[{path:'src/engine-access.mjs',status:'M'}],before:await adapter.snapshot(ctx(before)),after:await adapter.snapshot(ctx(after)),inventory:adapter.inventory(ctx(after))}).mode,'full');
+});
+
+test('actual test helper imports carry source dependencies without becoming extra runner entries',async()=>{
+ const before={'src/hero.mjs':'export function hero(){return 1}','src/crm.mjs':'export function crm(){return 2}','tests/helpers/render.mjs':'import {hero} from "../../src/hero.mjs";export function render(){return hero()}','tests/hero.test.ts':'import {render} from "./helpers/render.mjs";console.assert(render());','tests/crm.test.ts':'import {crm} from "../src/crm.mjs";console.assert(crm());'};
+ const after={...before,'src/hero.mjs':before['src/hero.mjs'].replace('return 1','return 3')};
+ const result=preparePlan({base,head,changes:[{path:'src/hero.mjs',status:'M'}],before:await adapter.snapshot(ctx(before)),after:await adapter.snapshot(ctx(after)),inventory:adapter.inventory(ctx(after))});
+ assert.deepEqual(result.tests,['tests/hero.test.ts']);assert.equal(adapter.inventory(ctx(after)).length,2);
+});
+
+test('unresolved literal require cannot silently exclude a possible source consumer',async()=>{
+ const before={'src/hero.mjs':'export function hero(){return 1}','tests/hero.test.ts':'const missing=require("../src/not-present.cjs");console.assert(missing);','tests/other.test.ts':'console.assert(true);'};
+ const after={...before,'src/hero.mjs':before['src/hero.mjs'].replace('1','2')};
+ assert.equal(preparePlan({base,head,changes:[{path:'src/hero.mjs',status:'M'}],before:await adapter.snapshot(ctx(before)),after:await adapter.snapshot(ctx(after)),inventory:adapter.inventory(ctx(after))}).mode,'full');
+});
+
+test('selector lists distinguish top-level commas from :is(), :not() and quoted attributes',()=>{
+ const local=cssUnits('#dialog :is(input[type="text"],input:not([type]),textarea), #dialog [data-label="a,b"]{min-height:44px}');
+ assert.equal(local.units.length,1);assert.equal(local.units[0].risk,'local');
+ assert.equal(cssUnits('#dialog :is(input,textarea), body{min-height:44px}').units[0].risk,'critical');
+ assert.throws(()=>cssUnits('#dialog :is(input,textarea{min-height:44px}'),/unclosed CSS selector/);
+});
+
+test('local test inputs outside the initial UI discovery roots are still followed',async()=>{
+ const scoped=createSourceAdapter({sourceFilter:p=>p.startsWith('src/'),groups:{unit:/^tests\/.*\.test\.ts$/}});
+ const before={'src/hero.mjs':'export function hero(){return 1}','server/format.mjs':'export function format(){return "a"}','tests/hero.test.ts':'import {hero} from "../src/hero.mjs";console.assert(hero());','tests/format.test.ts':'import {format} from "../server/format.mjs";console.assert(format());'};
+ const after={...before,'src/hero.mjs':before['src/hero.mjs'].replace('1','2')};
+ const result=preparePlan({base,head,changes:[{path:'src/hero.mjs',status:'M'}],before:await scoped.snapshot(ctx(before)),after:await scoped.snapshot(ctx(after)),inventory:scoped.inventory(ctx(after))});
+ assert.deepEqual(result.tests,['tests/hero.test.ts']);
+ const server={...before,'server/format.mjs':before['server/format.mjs'].replace('"a"','"b"')};
+ assert.deepEqual(preparePlan({base,head,changes:[{path:'server/format.mjs',status:'M'}],before:await scoped.snapshot(ctx(before)),after:await scoped.snapshot(ctx(server)),inventory:scoped.inventory(ctx(server))}).tests,['tests/format.test.ts']);
+});
+
+test('unexpanded Vite glob loaders preserve the unknown-runtime fallback',async()=>{
+ const before={'src/loader.ts':'export function load(){return import.meta.glob("./*.mjs")}','src/hero.mjs':'export function hero(){return 1}','tests/hero.test.ts':'import {hero} from "../src/hero.mjs";console.assert(hero());','tests/loader.test.ts':'import {load} from "../src/loader";console.assert(load());'};
+ const after={...before,'src/hero.mjs':before['src/hero.mjs'].replace('1','2')};
+ assert.equal(preparePlan({base,head,changes:[{path:'src/hero.mjs',status:'M'}],before:await adapter.snapshot(ctx(before)),after:await adapter.snapshot(ctx(after)),inventory:adapter.inventory(ctx(after))}).mode,'full');
+});
+
+test('selector requirements are conservative positive keys, never negative or quoted names',()=>{
+ assert.deepEqual(selectorRequirements('html.app #ticket:not(.disabled) .validity, #news [data-target="#fake"]'),[['app','ticket','validity'],['news']]);
+ assert.deepEqual(selectorRequirements('#picker :is(.previous,.next)'),[['picker']]);
+ assert.deepEqual(selectorRequirements('body:has(.child)'),[[]]);
+ assert.equal(cssUnits('html.app #ticket .validity{color:#123456}').units[0].risk,'local');
+ assert.equal(cssUnits('body:not(.app){color:#123456}').units[0].risk,'critical');
+ assert.equal(cssUnits('#picker + .global{color:#123456}').units[0].risk,'critical');
+});
+
+test('CSS variable fallback literals stay local while variable identities and definitions stay broad',async()=>{
+ const before={'styles.css':'.hero{color:var(--ink,#123456)}.crm{padding:20px}', 'src/Hero.tsx':'import "../styles.css";export function Hero(){return <div className="hero"/>}', 'src/CRM.tsx':'import "../styles.css";export function CRM(){return <form className="crm"/>}', 'tests/hero.test.ts':'import {Hero} from "../src/Hero";console.assert(Hero());','tests/crm.test.ts':'import {CRM} from "../src/CRM";console.assert(CRM());'};
+ const select=async css=>{const after={...before,'styles.css':css};return preparePlan({base,head,changes:[{path:'styles.css',status:'M'}],before:await adapter.snapshot(ctx(before)),after:await adapter.snapshot(ctx(after)),inventory:adapter.inventory(ctx(after))});};
+ assert.deepEqual((await select(before['styles.css'].replace('#123456','#654321'))).tests,['tests/hero.test.ts']);
+ assert.equal((await select(before['styles.css'].replace('--ink','--other'))).mode,'full');
+ assert.equal((await select(before['styles.css']+'\n:root{--ink:#123456}')).mode,'full');
+ const a=cssUnits(before['styles.css']),b=cssUnits(before['styles.css'].replace('#123456','#654321'));
+ assert.equal(a.shell,b.shell);assert.equal(a.units[0].property,'color');assert.equal(a.units[0].id,b.units[0].id);
 });

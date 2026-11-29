@@ -27,6 +27,11 @@ export function preparePlan({base,head,changes,before,after,inventory}={}){
  try{
   if(!sha(base)||!sha(head)||base===head||!Array.isArray(changes)||!changes.length)return full('unverified diff');
   if(changes.some(c=>!c||!validPath(c.path)||!['A','M','D'].includes(c.status)||policy(c.path)))return full('policy or unknown change');
+  // The independently required qa.testSync guard validates this receipt.
+  // Updating candidate-bound assertion evidence is not a product dependency;
+  // otherwise every properly reviewed product edit would silently run full.
+  changes=changes.filter(c=>c.path!=='.qa/test-sync.json');
+  if(!changes.length)return full('assertion review metadata only');
   if(!Array.isArray(inventory)||!inventory.length||inventory.some(id=>!validPath(id))||uniq(inventory).length!==inventory.length)return full('invalid runner inventory');
   if(JSON.stringify(uniq(inventory))!==JSON.stringify(uniq(after?.tests||[])))return full('inventory mismatch');
   if(!before?.complete||!after?.complete||!Array.isArray(before.nodes)||!Array.isArray(after.nodes))return full('incomplete graph');

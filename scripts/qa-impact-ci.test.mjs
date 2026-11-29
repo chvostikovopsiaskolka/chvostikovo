@@ -10,6 +10,11 @@ const changes=(...paths)=>paths.map(path=>({status:'M',path}));
 const edit=(...paths)=>nodes.map(n=>paths.includes(n.path)?{...n,digest:head}:n);
 const input={base,head,changes:changes('src/hero.js'),before:snap(nodes),after:snap(edit('src/hero.js')),inventory};
 test('isolated Hero does not run independent CRM',()=>{assert.equal(preparePlan(input).mode,'scoped');assert.deepEqual(preparePlan(input).tests,['tests/hero.test.js']);});
+test('the independently validated assertion receipt does not turn every reviewed edit into full regression',()=>{
+ assert.deepEqual(preparePlan({...input,changes:[...input.changes,...changes('.qa/test-sync.json')]}).tests,['tests/hero.test.js']);
+ assert.equal(preparePlan({...input,changes:changes('.qa/test-sync.json')}).mode,'full');
+ assert.equal(preparePlan({...input,changes:[...input.changes,...changes('.qa/baseline.json')]}).mode,'full');
+});
 test('multi-section and shared navigation union without duplicates',()=>{assert.deepEqual(preparePlan({...input,changes:changes('src/hero.js','src/nav.js'),after:snap(edit('src/hero.js','src/nav.js'))}).tests,['tests/hero.test.js','tests/other.test.js']);});
 test('new component needs no named exception',()=>{
  const next=nodes.map(n=>n.id==='page'?{...n,digest:head,deps:[...n.deps,'new']}:n).concat(n('new','src/new.js'));
