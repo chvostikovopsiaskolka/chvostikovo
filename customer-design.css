@@ -1503,6 +1503,12 @@ html.overview-pilot-active-v457:not(.bella-pilot-active-v450) #bookingPickerV37 
 html.overview-pilot-active-v457:not(.bella-pilot-active-v450) #bookingPickerV37 .taxi-grid-v459.taxi-directions-v459>button{width:100%;min-width:0;min-height:44px;padding:3px 2px;font-size:10px;line-height:1.15;overflow-wrap:normal;white-space:normal}
 
 /* Time remaining is independent of used paw count. Keep the date connected at the endpoint. */
-html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459 .design-pass-meter-v452{position:relative;margin-top:24px}
-html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459 .design-pass-meter-v452>.design-pass-remaining-v462{position:absolute;left:50%;bottom:calc(100% + 5px);transform:translateX(-50%);width:max-content;max-width:100%;height:auto;background:none;color:var(--pass-time-color);font-size:10px;font-weight:750;line-height:1.2;text-align:center;pointer-events:none}
+html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459 .design-pass-meter-v452{position:relative;margin-top:8px}
+html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459 .design-pass-meter-v452>.design-pass-remaining-v462{position:absolute;left:50%;top:calc(100% + 5px);transform:translateX(-50%);width:max-content;max-width:100%;height:auto;background:none;color:var(--pass-time-color);font-size:10px;font-weight:750;line-height:1.2;text-align:center;pointer-events:none}
 html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459 .design-pass-meter-v452>.design-pass-remaining-v462::after{content:none}
+
+/* Place the remaining-time hint on its own centered line under the track;
+   leave the end-connected expiry badge at the right without overlap. */
+html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459:has(.design-pass-remaining-v462) .design-pass-meter-v452>.design-pass-remaining-v462{top:calc(100% + 5px);max-width:calc(100% - 8px);white-space:normal}
+html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459:has(.design-pass-remaining-v462)>.design-validity{margin-top:22px}
+html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459:has(.design-pass-remaining-v462)>.design-validity::before{height:23px;top:-23px}
