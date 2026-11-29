@@ -1,6 +1,47 @@
 const assert=require('node:assert/strict');
 const {chromium,webkit}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'/playwright');
 const fixture=require('./liquid-v3-fixture.cjs');
+// Controlled touch events exercise the real boundary handler, not a standalone animation.
+async function rubberProof(page,ios){
+ const sc=page.locator('#bellaOverviewScrollV454'),nav=page.locator('.bottom-nav');
+ const fixed=await page.evaluate(()=>({nav:document.querySelector('.bottom-nav').getBoundingClientRect().toJSON(),profile:document.getElementById('bookingDogProfile').getBoundingClientRect().toJSON()}));
+ const fire=async(type,dx=0,dy=0,multi=false)=>sc.evaluate((el,{type,dx,dy,multi})=>{
+  const r=el.getBoundingClientRect(),t={identifier:1,clientX:r.left+40+dx,clientY:r.top+50+dy,target:el};
+  const e=new Event(type,{bubbles:true,cancelable:true});
+  Object.defineProperty(e,'touches',{value:type==='touchend'||type==='touchcancel'?[]:multi?[t,{...t,identifier:2}]:[t]});
+  el.dispatchEvent(e);return e.defaultPrevented;
+ },{type,dx,dy,multi});
+ const value=()=>sc.evaluate(el=>parseFloat(el.style.getPropertyValue('--overview-rubber-y-v468'))||0);
+ const reset=async()=>{await fire('touchend');await page.waitForTimeout(330);assert.equal(await value(),0);assert(!(await sc.evaluate(el=>el.classList.contains('rubber-return-v468'))));};
+ const short=await sc.evaluate(el=>{
+  const originals=[...el.children].map(c=>[c,c.style.display]);window.__rubberOriginals=originals;
+  for(const [c]of originals)c.style.display='none';
+  const probe=document.createElement('div');probe.id='rubberFixture';probe.style.cssText='height:35px;background:#aa8855';el.append(probe);el.scrollTop=0;
+  return {scroll:el.scrollHeight,client:el.clientHeight,y:probe.getBoundingClientRect().top};
+ });
+ assert(short.scroll<=short.client+1,'short fixture has no native scroll range');
+ for(const dy of [180,-180]){
+  await fire('touchstart');assert.equal(await fire('touchmove',0,dy),ios);
+  const delta=await value();if(ios){assert(Math.sign(delta)===Math.sign(dy)&&Math.abs(delta)>15&&Math.abs(delta)<=36,'bounded elasticity in both directions');const y=await page.locator('#rubberFixture').evaluate(el=>el.getBoundingClientRect().top);assert(Math.abs(y-short.y-delta)<1,'actual card pixels move');}else assert.equal(delta,0);
+  assert.deepEqual(await page.evaluate(()=>({nav:document.querySelector('.bottom-nav').getBoundingClientRect().toJSON(),profile:document.getElementById('bookingDogProfile').getBoundingClientRect().toJSON()})),fixed,'fixed surfaces do not move');
+  await reset();
+ }
+ await fire('touchstart');assert.equal(await fire('touchmove',100,3),false);assert.equal(await value(),0);await reset();
+ await fire('touchstart');assert.equal(await fire('touchmove',0,100,true),false);assert.equal(await value(),0);await reset();
+ if(ios){
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.waitForFunction(()=>matchMedia('(prefers-reduced-motion: reduce)').matches,null,{timeout:5000});
+  await fire('touchstart');assert.equal(await fire('touchmove',0,100),false,'reduced motion must not intercept edge gestures');assert.equal(await value(),0);await reset();
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.waitForFunction(()=>matchMedia('(prefers-reduced-motion: no-preference)').matches,null,{timeout:5000});
+ }
+ await sc.evaluate(el=>{const probe=document.getElementById('rubberFixture');probe.style.height='1500px';el.scrollTop=200;});
+ await fire('touchstart');assert.equal(await fire('touchmove',0,-100),false,'interior scroll is native');assert.equal(await value(),0);await reset();
+ await sc.evaluate(el=>el.scrollTop=el.scrollHeight);
+ await fire('touchstart');assert.equal(await fire('touchmove',0,-120),ios);if(ios)assert(await value()<-10);await reset();
+ await sc.evaluate(el=>{document.getElementById('rubberFixture').remove();for(const [c,display]of window.__rubberOriginals)c.style.display=display;delete window.__rubberOriginals;el.scrollTop=0;});
+ assert.deepEqual(await nav.boundingBox(),{x:fixed.nav.x,y:fixed.nav.y,width:fixed.nav.width,height:fixed.nav.height});
+}
 (async()=>{
 for(const type of [chromium,webkit]){
 const browser=await type.launch(type===chromium?{args:['--no-sandbox']}:{});
@@ -8,15 +49,19 @@ try{for(const width of [320,360,390,430,844]){
 const {page,context,errors}=await fixture(browser,1,width,type.name());
 await page.waitForSelector('.bottom-nav>.lg-v3-material',{state:'attached'});
 const nav=page.locator('.bottom-nav'),before=await nav.boundingBox();
+if(type===webkit)await page.waitForFunction(()=>document.querySelector('.bottom-nav>.lg-v3-material')?.dataset.renderer==='webgl',null,{timeout:15000});
 const style=await nav.locator(':scope>.lg-v3-material').evaluate(el=>({background:getComputedStyle(el).backgroundColor,image:getComputedStyle(el).backgroundImage,blur:getComputedStyle(el).backdropFilter,renderer:el.dataset.renderer}));
-assert.equal(style.renderer,'fallback');
-if(type===chromium){assert.match(style.image,/linear-gradient/);assert.match(style.blur,/blur\(20px\)/);assert.equal(style.background,'rgba(255, 255, 255, 0.92)');}
+if(type===chromium){assert.equal(style.renderer,'fallback');assert.match(style.image,/linear-gradient/);assert.match(style.blur,/blur\(20px\)/);assert.equal(style.background,'rgba(255, 255, 255, 0.92)');assert.equal(await nav.locator('.lg-v3-output').count(),0);}
 else{
- const host=await nav.evaluate(el=>({bg:getComputedStyle(el).backgroundImage,blur:getComputedStyle(el).backdropFilter||getComputedStyle(el).webkitBackdropFilter}));
- assert.match(host.bg,/linear-gradient/);assert.match(host.blur,/blur\(12px\)/);
- assert.equal(style.background,'rgba(0, 0, 0, 0)');assert.equal(style.blur,'none');
+ const host=await nav.evaluate(el=>({bg:getComputedStyle(el).backgroundColor,blur:getComputedStyle(el).backdropFilter||getComputedStyle(el).webkitBackdropFilter}));
+ assert.equal(host.bg,'rgba(0, 0, 0, 0)');assert.match(host.blur,/blur\(3px\)/);
+ assert.equal(style.renderer,'webgl');assert.equal(style.background,'rgba(0, 0, 0, 0)');assert.equal(style.blur,'none');
+ const material=await nav.locator(':scope>.lg-v3-material').evaluate(el=>({output:getComputedStyle(el.querySelector('.lg-v3-output')).display,opacity:getComputedStyle(el.querySelector('.lg-v3-output')).opacity,milk:getComputedStyle(el,'::after').backgroundColor,after:getComputedStyle(el,'::after').display}));
+ assert.equal(material.output,'block');assert.equal(material.opacity,'0.35');assert.equal(material.milk,'rgba(255, 255, 255, 0.24)');assert.equal(material.after,'block');
+ assert.equal(await nav.locator('.lg-v3-output').count(),1);
+ assert((await page.evaluate(()=>customerLiquidV3Diagnostics())).contexts<=2);
 }
-assert.equal(await nav.evaluate(el=>getComputedStyle(el).borderTopLeftRadius),'19px');assert.equal(await page.locator('#navBookAddV220').evaluate(el=>getComputedStyle(el).borderTopLeftRadius),'13px');assert.equal(await nav.locator('.lg-v3-output').count(),0);
+assert.equal(await nav.evaluate(el=>getComputedStyle(el).borderTopLeftRadius),'19px');assert.equal(await page.locator('#navBookAddV220').evaluate(el=>getComputedStyle(el).borderTopLeftRadius),'13px');
 await page.evaluate(()=>{window.__noticeFixture=[{id:51,active:true,show_in_overview:true,title:'Syntetický oznam',body:'Obrázok pod lištou',valid_from:'2020-01-01'}];return loadAnnouncements(true)});
 // Use the real public Overview scrollport and prove both overlap and end reachability.
 if(width!==844){
@@ -49,8 +94,10 @@ if(width!==844){
  await page.evaluate(()=>{document.getElementById('dockFixtureStripe').remove();document.getElementById('dockFixtureEnd').remove();document.getElementById('bellaOverviewScrollV454').scrollTop=0;});
  assert.deepEqual(await nav.boundingBox(),before);
 }
+if(width===390)await rubberProof(page,type===webkit);
 await page.evaluate(()=>scrollTo(0,document.body.scrollHeight));await page.waitForTimeout(100);assert.deepEqual(await nav.boundingBox(),before);
 await page.locator('#navDog').click();await page.waitForTimeout(100);assert.deepEqual(await nav.boundingBox(),before);
+if(type===webkit){await page.waitForFunction(()=>document.querySelector('.bottom-nav>.lg-v3-material')?.dataset.renderer==='fallback');assert.equal(await nav.locator('.lg-v3-output').count(),0);assert.equal(await nav.locator(':scope>.lg-v3-material').evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(255, 255, 255, 0.24)');}
 assert.deepEqual(errors,[]);assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'),'#ffffff');
 console.log('PASS dock milk/platform isolation/notice scroll/menu geometry',type.name(),width);
 await context.close();}
