@@ -2217,3 +2217,31 @@ body:has([data-form-dialog], [data-aria-chat], [data-aria-panel], [data-stand-li
 }
 [data-cookie-compact] .lead-cookie-liquid { background-image: linear-gradient(145deg, rgba(255,255,255,.9), rgba(255,255,255,.55)), radial-gradient(ellipse at 5% 0%, #ffe1b5, transparent 70%), radial-gradient(ellipse at 95% 100%, #f8ddeb, transparent 70%); background-color: #fff; backdrop-filter: blur(12px); }
 .lead-cookie-saved { bottom: max(calc(12px + env(safe-area-inset-bottom, 0px)), var(--cookie-clearance, 145px)); }
+
+/* Paid LEAD Aria direct interest dialog: same charcoal/warm palette as the inline form.
+   Reserve a native 44px close target on both steps without changing the shared scroll owner. */
+[data-paid-lead-interest-modal] {
+  --forest: #26322b;
+  --forest-deep: #1c2923;
+  --coral: #ffa414;
+  --coral-dark: #ffa414;
+  --primary: #b82e7f;
+  --ring: #b82e7f;
+  --color-forest: var(--forest);
+  --color-forest-deep: var(--forest-deep);
+  --color-coral: var(--coral);
+  --color-coral-dark: var(--coral-dark);
+  --color-ring: var(--ring);
+  color: #26322b;
+}
+[data-paid-lead-interest-modal] > [data-lead-dialog-intro] { min-height: 36px; justify-content: center; }
+[data-paid-lead-interest-modal] > [data-lead-dialog-intro] > h2 { padding-inline: 44px; text-align: center; }
+[data-paid-lead-interest-modal] > button:has(> svg.lucide-x) {
+  top: 8px; right: 8px; width: 44px; height: 44px; display: grid; place-items: center;
+  background: transparent; color: #26322b; border-radius: 50%; opacity: 1;
+}
+[data-paid-lead-interest-modal]:has([data-lead-step="2"]),
+[data-paid-lead-interest-modal]:has([data-lead-step-success]),
+[data-paid-lead-interest-modal].lead-contact-step { padding-top: 56px; }
+[data-paid-lead-interest-modal]:has([data-lead-step="2"]) > [data-lead-dialog-intro],
+[data-paid-lead-interest-modal].lead-contact-step > [data-lead-dialog-intro] { min-height: 0; }

@@ -140,3 +140,15 @@ test('exact owner acceptance correction tests affected surfaces only; unknown ch
  assert.equal(selectScope(files,{...impact,blobs:{...acceptanceBlobs,'src/styles.css':'0'.repeat(40)}}),'full');
  assert.equal(selectScope(files.slice(1),impact),'full');
 });
+
+
+test('paid interest modal scope matches only its exact candidate and retains form gate',()=>{
+ const {modalBase,modalBlobs}=require('./public-web-impact.cjs');
+ const files=[...Object.keys(modalBlobs),'scripts/public-web-impact.cjs','scripts/public-web-impact.test.cjs'];
+ const impact={base:modalBase,blobs:modalBlobs};
+ assert.equal(selectScope(files,impact),'lead-interest-modal');
+ assert.equal(formChecksRequired(files,impact),true);
+ assert.equal(selectScope([...files,'src/lib/analytics.ts'],impact),'full');
+ assert.equal(selectScope(files,{...impact,base:'0'.repeat(40)}),'full');
+ assert.equal(selectScope(files,{...impact,blobs:{...modalBlobs,'src/styles.css':'0'.repeat(40)}}),'full');
+});

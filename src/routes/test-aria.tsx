@@ -742,12 +742,13 @@ export function AriaPreviewPage() {
 
       <FormDialog
         previewBrand
+        paidLeadInterest={isLiveLead && leadModalSource === "lead_landing_aria_interest"}
         open={leadModalOpen}
         onOpenChange={setLeadModalOpen}
         title={INQUIRY_TITLE}
-        subtitle={INQUIRY_SUBTITLE}
+        {...(isLiveLead && leadModalSource === "lead_landing_aria_interest" ? {} : { subtitle: INQUIRY_SUBTITLE })}
       >
-        <LeadStepForm key={leadModalSource} questionInHeading ariaPreview trackingSource={leadModalSource} presetInterest={ariaPreset} puppyCheck={puppyCheck} />
+        <LeadStepForm key={leadModalSource} questionInHeading ariaPreview compact={isLiveLead && leadModalSource === "lead_landing_aria_interest"} hideContactDescription={isLiveLead && leadModalSource === "lead_landing_aria_interest"} trackingSource={leadModalSource} presetInterest={ariaPreset} puppyCheck={puppyCheck} />
       </FormDialog>
     </div>
   );

@@ -39,6 +39,7 @@ export function FormDialog({
   subtitle,
   hideHeader = false,
   previewBrand = false,
+  paidLeadInterest = false,
   children,
 }: {
   open: boolean;
@@ -49,6 +50,8 @@ export function FormDialog({
   hideHeader?: boolean;
   /** Test Aria only: carry its palette through the Radix portal. */
   previewBrand?: boolean;
+  /** Only the paid LEAD enquiry opened from the Aria bubble. */
+  paidLeadInterest?: boolean;
   children: ReactNode;
 }) {
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -143,6 +146,7 @@ export function FormDialog({
       <DialogContent
         positioning="form"
         data-form-dialog="simple-v300"
+        data-paid-lead-interest-modal={paidLeadInterest || undefined}
         data-lead-form-shell
         onOpenAutoFocus={(event) => {
           event.preventDefault();
