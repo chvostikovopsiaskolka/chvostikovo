@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "8bd2409c479f9897dc482170655e3a81fc868339",
-  "fingerprint": "3dabd91921a6dbf85a15b166b4d04751170ae2bdef153fd1c5be7b727a70c42b",
+  "fingerprint": "a8627d91eee17aa3563afb8d4d45851d10e0b6f30761ce2253d3a49380b42747",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Exact base/candidate QA-only diff reviewed. Product endpoints, data, permissions and visual assertions are unchanged; v364 waits for final optical-host DOM state and reuses isolated contexts. Existing current/historical assertions are retained; new QA guard assertions enforce fail-closed selection.",
@@ -152,9 +152,11 @@
     },
     {
       "path": "tests/customer-inbox-v363.cjs",
-      "digest": "bf541ee33a7da22402e10bb89c46f57be102a33572a266cbccd6df1f06a83cfd",
-      "status": "current",
-      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+      "digest": "76ca7de30466595bba79eb7a02c1b17b685fbca670a179f04737e7470332af50",
+      "status": "updated",
+      "evidence": "Identical common fixture extracted; original assertion-body SHA256 preserved for both tests; both affected fixtures passed against current v465 with pinned jsdom.",
+      "approvedContract": "Owner QA-SCOPE-01 historical duplication audit; existing current v465 assertions unchanged",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-legal-v411.cjs",
@@ -170,9 +172,11 @@
     },
     {
       "path": "tests/customer-liquid-v364.cjs",
-      "digest": "16fde183f45e2b65909ad4708c0c7edd96fd19fc990a289779e1b9f2ad17d09a",
-      "status": "current",
-      "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+      "digest": "c6a5fcb75c19874c2c95bb53ddc0abe1dc911b45d1744cafa13a86bd1c2b7ee8",
+      "status": "updated",
+      "evidence": "Identical common fixture extracted; original assertion-body SHA256 preserved for both tests; both affected fixtures passed against current v465 with pinned jsdom.",
+      "approvedContract": "Owner QA-SCOPE-01 historical duplication audit; existing current v465 assertions unchanged",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-locale-v409-browser.cjs",
@@ -529,6 +533,14 @@
       "digest": "6b336c820dc7a2fd0ebebd4c8a9c8d2d84fd14266575a6439cd23bf65cfdf5fb",
       "status": "current",
       "evidence": "Assertion source is byte-identical to the verified target base; retained during the QA-only change."
+    },
+    {
+      "path": "tests/shared-v244/customer-dom-fixture.cjs",
+      "digest": "ed3875b55858d47035384f6ee434399045d6a8f95784ba6fef0a5a896ea5385f",
+      "status": "updated",
+      "evidence": "Identical common fixture extracted; original assertion-body SHA256 preserved for both tests; both affected fixtures passed against current v465 with pinned jsdom.",
+      "approvedContract": "Owner QA-SCOPE-01 historical duplication audit; existing current v465 assertions unchanged",
+      "securityPreserved": true
     }
   ]
 }
