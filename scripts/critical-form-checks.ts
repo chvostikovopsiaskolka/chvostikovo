@@ -686,4 +686,15 @@ assert(ariaLandingTracking.includes("leadChat={isLiveLead}") && ariaDockTracking
     }
   }
   assert((await send({...payload,event_source:"lead_landing_aria_chat_question_offer_unknown",aria:{...payload.aria,action:"question_offer",detail:"unknown"}})).status===400,"Unknown offers rejected");
+  const paid = {...payload, utm_source:"fb", utm_medium:"paid_social", utm_campaign:"lead_web"};
+  for (const [index, creative] of ["aria_visual", "dogs_video", "dogs_static", "cold_video", "puppy_static", "puppy_video"].entries()) {
+    assert((await send({...paid,utm_content:creative,aria:{...payload.aria,sequence:20+index}})).status===201,"Approved creative accepted");
+    const last=records.at(-1)!;
+    assert(last.utm_campaign==="lead_web" && last.utm_content===creative && String(last.event_source).includes("|q|"),"Creative attribution survives collector without changing QA envelope");
+    assert(!("utm_source" in last) && !("meta_click_hash" in last) && !("utm_id" in last),"No additional identifiers");
+  }
+  for(const extra of [{utm_content:"private@example.invalid"},{utm_content:"aria_visual",utm_campaign:"unapproved"},{utm_content:"aria_visual",utm_source:"direct",utm_medium:"none"}]) {
+    assert((await send({...paid,...extra,aria:{...payload.aria,sequence:40}})).status===201,"Unknown attribution does not block the chat");
+    assert(!("utm_content" in records.at(-1)!) && !("utm_campaign" in records.at(-1)!),"Unapproved campaign, creative or source not stored");
+  }
 }
