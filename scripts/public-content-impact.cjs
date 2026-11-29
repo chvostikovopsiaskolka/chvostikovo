@@ -23,9 +23,10 @@ function siteProof(source){
   });
   return ok&&Object.keys(values).length===5&&healthCount===1?{normalized,values}:null;
 }
-const first=['leadPhotoGallery','pricingSection','firstVisitSection','heroFormSection'];
+const legacyFirst=['leadPhotoGallery','pricingSection','firstVisitSection','heroFormSection'];
+const currentFirst=['leadPhotoGallery','pricingSection','leadReviewsSection','firstVisitSection'];
 const movable=['caretakersSection','benefitsSection','conditionsSection','puppyChecker','mosaic','friendshipSection','campaignFaqSection'];
-const ids={leadPhotoGallery:'lead-photo-carousel',pricingSection:'lead-pricing',firstVisitSection:'lead-first-visit',heroFormSection:'aria-hero-form',caretakersSection:'aria-caretakers',benefitsSection:'lead-benefits',conditionsSection:'lead-knowledge',puppyChecker:'aria-puppy-check',mosaic:'aria-mosaic',friendshipSection:'lead-friendship-form',campaignFaqSection:'lead-faq'};
+const ids={leadPhotoGallery:'lead-photo-carousel',pricingSection:'lead-pricing',firstVisitSection:'lead-first-visit',heroFormSection:'aria-hero-form',leadReviewsSection:'recenzie',caretakersSection:'aria-caretakers',benefitsSection:'lead-benefits',conditionsSection:'lead-knowledge',puppyChecker:'aria-puppy-check',mosaic:'aria-mosaic',friendshipSection:'lead-friendship-form',campaignFaqSection:'lead-faq'};
 function orderProof(source){
   if(typeof source!=='string')return null;
   const start='{isLiveLead ? <>\n          {leadPhotoGallery}',end='\n        </> : <>';
@@ -33,9 +34,10 @@ function orderProof(source){
   if(a<0||b<a||source.indexOf(start,a+1)>=0)return null;
   const lines=source.slice(a+start.indexOf('\n')+1,b).split('\n');
   const order=lines.map(line=>line==='          <AriaMosaicGallery paidLead />'?'mosaic':/^ {10}\{([A-Za-z]+)\}$/.exec(line)?.[1]);
+  const first=order.slice(0,currentFirst.length).join('|')===currentFirst.join('|')?currentFirst:legacyFirst;
   const tail=order.slice(first.length);
   if(order.slice(0,first.length).join('|')!==first.join('|')||tail.length!==movable.length||new Set(tail).size!==movable.length||!movable.every(key=>tail.includes(key))||tail.at(-1)!=='campaignFaqSection'||tail.indexOf('puppyChecker')!==tail.indexOf('conditionsSection')+1||tail.indexOf('benefitsSection')>tail.indexOf('mosaic'))return null;
-  return {normalized:source.slice(0,a)+'<known paid lead section order>'+source.slice(b),order:order.map(key=>ids[key])};
+  return {normalized:source.slice(0,a)+'<known paid lead section order:'+first.join('|')+'>'+source.slice(b),order:order.map(key=>ids[key])};
 }
 function englishHealthProof(source){
   if(typeof source!=='string')return null;

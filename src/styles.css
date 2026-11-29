@@ -1380,7 +1380,7 @@
   color: #fff;
   text-shadow: 0 1px 2px rgb(0 0 0 / 20%);
 }
-.site-brand #top #recenzie { padding-bottom: 1.5rem; }
+.site-brand:has(#top) #recenzie { padding-bottom: 1.5rem; }
 .site-brand .paw-trail-background .paw-ambient-print,
 .site-brand .paw-trail-background .paw-trail-print {
   fill: none;
@@ -1745,7 +1745,7 @@ body.site-brand:has(#top) #home-hero-learn-more:is(:hover, :active) {
   .lead-brand-live [data-lead-hero-photo] { height: clamp(126px, calc(0.35 * (var(--lead-hero-visible) - 285px) + 6px), 181px); }
   .lead-brand-live [data-lead-hero-photo] img { object-position: 50% 58%; }
   .lead-brand-live [data-lead-hero-action] { grid-area: action; margin-top: 16px; }
-  .lead-brand-live [data-aria-lead-review-spacing] { margin-top: clamp(24px, calc(6svh - 16px), 34px); }
+  .lead-brand-live [data-aria-lead-form-spacing] { margin-top: clamp(24px, calc(6svh - 16px), 34px); }
 }
 
 /* Compact the first fold on short mobile browser viewports without hiding
@@ -1765,7 +1765,7 @@ body.site-brand:has(#top) #home-hero-learn-more:is(:hover, :active) {
 @media (min-width: 390px) and (max-width: 639px) and (max-height: 740px) {
   .lead-brand-live [data-lead-hero-photo] { height: clamp(112px, calc(0.35 * (var(--lead-hero-visible) - 285px) + 12px), 152px); }
   .lead-brand-live [data-lead-hero-action] { margin-top: 14px; }
-  .lead-brand-live [data-aria-lead-review-spacing] { margin-top: 24px; }
+  .lead-brand-live [data-aria-lead-form-spacing] { margin-top: 24px; }
 }
 
 /* Standalone iOS Safari only: reveal more of the top of the original portraits.
@@ -1817,13 +1817,13 @@ body.site-brand:has(#top) #home-hero-learn-more:is(:hover, :active) {
   .lead-brand-live [data-lead-hero-pill] { flex: 1 1 auto; white-space: nowrap; text-align: center; font-size: .875rem; padding: .5rem .75rem; }
   .lead-brand-live [data-lead-hero-action] { grid-area: action; width: var(--lead-desktop-row-width); margin: 0; max-width: none; align-items: stretch; }
   .lead-brand-live [data-aria-lead-hero-cta] { font-size: 1rem; }
-  .lead-brand-live [data-aria-lead-review-spacing] { margin-top: .75rem; }
+  .lead-brand-live [data-aria-lead-form-spacing] { margin-top: .75rem; }
 }
 
 @media (min-width: 1024px) and (max-height: 800px) {
   .lead-brand-live .hero-safe-top { padding-block-start: 4px; }
   .lead-brand-live [data-aria-hero-content] > div:first-child { padding-block: 0; }
-  .lead-brand-live [data-aria-lead-review-spacing] { margin-top: 0; }
+  .lead-brand-live [data-aria-lead-form-spacing] { margin-top: 0; }
 }
 
 /* Keep decoration below the admission heading, and emphasize practical location facts. */
@@ -2184,3 +2184,25 @@ body.site-brand:has(#top) #home-hero-learn-more:is(:hover, :active) {
   :is(body.site-brand:has(#top) #top .home-hero-cta .hero-cta-primary, .hero-cta-primary, main .btn-coral, [data-form-dialog] .btn-coral, [data-aria-chat] .btn-coral, [data-aria-chat-lead] .btn-coral, [data-aria-lead-hero-cta], [data-aria-chat-interest-cta], [data-aria-bubble-chat-cta]):not(:where(header *, footer *, .mobile-dock *, [data-cookie-consent] *, [data-aria-section-navigation] *, a[href^="tel:"], a[href="/#faq"], a[href*="instagram.com"], a[href*="facebook.com"]))::after { display: none; }
   :is(body.site-brand:has(#top) #top .home-hero-cta .hero-cta-primary, .hero-cta-primary, main .btn-coral, [data-form-dialog] .btn-coral, [data-aria-chat] .btn-coral, [data-aria-chat-lead] .btn-coral, [data-aria-lead-hero-cta], [data-aria-chat-interest-cta], [data-aria-bubble-chat-cta]):not(:where(header *, footer *, .mobile-dock *, [data-cookie-consent] *, [data-aria-section-navigation] *, a[href^="tel:"], a[href="/#faq"], a[href*="instagram.com"], a[href*="facebook.com"])):focus-visible { outline-color: Highlight; }
 }
+
+/* Compact enquiry in the former hero review slot; natural contact-step growth. */
+[data-compact-hero-form] [data-lead-step="1"] { min-width: 0; }
+[data-compact-hero-form] [data-lead-step="1"] label:has(input[name="zaujem"]) > span,
+[data-compact-hero-form] [data-lead-step="1"] label:has(input[name="interest"]) > span { min-height: 60px; padding-block: 6px; }
+[data-compact-hero-form] [data-lead-step="1"] label > span > span { font-size: 11px; }
+[data-compact-hero-form] [data-lead-step="1"] button { min-height: 44px; padding-block: 8px; }
+[data-inquiry-owner-row] > * { min-width: 0; }
+[data-compact-hero-form] [data-lead-step="2"] :is(input, select, button) { scroll-margin-block-end: 8rem; }
+@media (min-width: 640px) {
+  [data-compact-hero-form] [data-lead-step="1"] label > span > span { font-size: 12px; }
+}
+@media (max-width: 639px) {
+  .lead-brand-live .hero-safe-top:has([data-paid-hero-inline] [data-lead-step="2"]) { padding-bottom: 7rem; }
+}
+
+/* Nonmodal initial consent notice. The detailed preference dialog retains its lock. */
+.cookie-compact-notice { left: 8px; right: 8px; bottom: max(calc(12px + env(safe-area-inset-bottom, 0px)), var(--cookie-clearance, 145px)); width: auto; max-width: 420px; pointer-events: none; }
+.cookie-compact-notice > div { pointer-events: auto; }
+.cookie-compact-panel { max-height: max(140px, calc(100dvh - var(--cookie-clearance, 145px) - 24px)); overscroll-behavior: contain; }
+@media (min-width: 640px) { .cookie-compact-notice { left: 50%; right: auto; width: min(680px, calc(100% - 32px)); max-width: none; transform: translateX(-50%); } }
+body:has([data-form-dialog], [data-aria-chat], [data-aria-panel], [data-stand-lightbox], [role="dialog"][data-state="open"]) .cookie-compact-notice { visibility: hidden; pointer-events: none; }

@@ -99,6 +99,8 @@ test('content scope proves map/copy and the bounded paid section permutation',()
  assert.equal(selectScope(files),'full');assert.equal(formChecksRequired(files),true);
  assert.equal(selectScope(['scripts/public-content-impact.cjs','scripts/check-web-runtime.cjs']),'full');
  assert.equal(orderProof(src).order.at(-1),'lead-faq');
+ const moved=src.replace('          {firstVisitSection}\n          {heroFormSection}','          {leadReviewsSection}\n          {firstVisitSection}');
+ assert.ok(orderProof(moved));assert.equal(contentFileOnly(files[1],src,moved),false);
 });
 
 
