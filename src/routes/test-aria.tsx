@@ -157,7 +157,7 @@ export function AriaPreviewPage() {
       const speech = guide?.querySelector<HTMLElement>("[data-aria-message]");
       const portrait = guide?.querySelector<HTMLElement>("[data-aria-chat-trigger]");
       const r = form?.getBoundingClientRect();
-      const active = form && (form.dataset.leadStep === "2" || form.contains(document.activeElement) || (r && r.top < window.innerHeight && r.bottom > 0));
+      const active = form && (form.getAttribute("data-lead-step") === "2" || form.contains(document.activeElement) || (r && r.top < window.innerHeight && r.bottom > 0));
       const overlaps = r && [speech, portrait].some(node => {
         if (!node) return false;
         const b = node.getBoundingClientRect();
@@ -691,10 +691,10 @@ export function AriaPreviewPage() {
         </section>
 
         {isLiveLead ? <>
-          {leadPhotoGallery}
-          {pricingSection}
           {leadReviewsSection}
+          {pricingSection}
           {firstVisitSection}
+          {leadPhotoGallery}
           {caretakersSection}
           {benefitsSection}
           {conditionsSection}

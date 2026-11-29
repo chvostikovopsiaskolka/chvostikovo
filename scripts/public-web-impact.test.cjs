@@ -101,6 +101,9 @@ test('content scope proves map/copy and the bounded paid section permutation',()
  assert.equal(orderProof(src).order.at(-1),'lead-faq');
  const moved=src.replace('          {firstVisitSection}\n          {heroFormSection}','          {leadReviewsSection}\n          {firstVisitSection}');
  assert.ok(orderProof(moved));assert.equal(contentFileOnly(files[1],src,moved),false);
+ const accepted=moved.replace('          {leadPhotoGallery}\n          {pricingSection}\n          {leadReviewsSection}\n          {firstVisitSection}','          {leadReviewsSection}\n          {pricingSection}\n          {firstVisitSection}\n          {leadPhotoGallery}');
+ assert.deepEqual(orderProof(accepted).order.slice(0,4),['recenzie','lead-pricing','lead-first-visit','lead-photo-carousel']);
+ assert.equal(contentFileOnly(files[1],moved,accepted),false);
 });
 
 

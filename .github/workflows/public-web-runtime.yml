@@ -80,6 +80,9 @@ jobs:
           IMPACT_BASE: ${{ github.event.pull_request.base.sha }}
           IMPACT_HEAD: ${{ github.sha }}
         run: |
+          if ! git cat-file -e "$IMPACT_BASE^{commit}" 2>/dev/null; then
+            git fetch --no-tags --depth=1 origin "$IMPACT_BASE"
+          fi
           result="$(node scripts/public-web-impact.cjs "$IMPACT_BASE" "$IMPACT_HEAD")"
           printf '%s\n' "$result" >> "$GITHUB_ENV"
           printf '%s\n' "QA-SCOPE-01 base=$IMPACT_BASE head=$IMPACT_HEAD" "$result" >> "$GITHUB_STEP_SUMMARY"

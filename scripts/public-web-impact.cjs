@@ -100,8 +100,8 @@ function navigationOnly(files,css={}){
 // A different base, extra path, or changed blob fails closed to normal policy.
 const acceptanceBase = 'bdb7ba448e940cb25877736fec15750b00430e55';
 const acceptanceBlobs = {
-  "scripts/check-web-runtime.cjs": "d550867b87c0afd14c09cebdfb02a850d37b5803",
-  "scripts/mobile-dock-contract.cjs": "318e2d556fb772694b3373d807d9b8dcf1a3694f",
+  "scripts/check-web-runtime.cjs": "5db402d168c0b61273761f9a890fc7565f044972",
+  "scripts/mobile-dock-contract.cjs": "9d1d7569c8a6439242a322ff9485aa02745875fe",
   "scripts/restore-cori-image.mjs": "c587177317c0281fe7f9417ceed3fd77e0b4c831",
   "src/components/site/CookieBanner.tsx": "60df18d2bca01a4b9834c8ed940d137d660dceba",
   "src/components/site/Hero.tsx": "44b6e9cd6cc9d0755e7097588e78d9a9d99bdeef",
@@ -109,8 +109,11 @@ const acceptanceBlobs = {
   "src/components/site/Reviews.tsx": "24a9b88393cb400fa44182eb68d15933d0db8e55",
   "src/routes/en.dog-daycare-kosice.tsx": "c41fdf393b9d2a4a5eb0bbd0824e9f525c21e5d6",
   "src/routes/index.tsx": "f83a12080005f17bbb8402b2fbc07372f18e6255",
-  "src/routes/test-aria.tsx": "e5c4e49dc8681c6088454de75e43a66d931d617a",
-  "src/styles.css": "937927a4e6251f552fd02c8002c7bb67fadc2896"
+  "src/routes/test-aria.tsx": "13a3397777692530fddaffb5cbf7565b0a84a39c",
+  "src/styles.css": "937927a4e6251f552fd02c8002c7bb67fadc2896",
+  "scripts/public-content-impact.cjs": "5ce86851b53b07480094a21210c8cc4665993955",
+  ".github/workflows/public-web-runtime.yml": "600095d0480ed87cf85f95e4fc355f3b7e6d9763",
+  ".github/workflows/check-form-funnel.yml": "e76cafb330230d6c9e2d9444725e4ab510d7266c"
 };
 function acceptanceScope(base,files,blobs){
   const policy=['scripts/public-web-impact.cjs','scripts/public-web-impact.test.cjs'];
