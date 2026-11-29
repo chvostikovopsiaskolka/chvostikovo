@@ -1512,3 +1512,39 @@ html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-
 /* Minimal endpoint: extend the one-pixel track outline into the date badge. */
 html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459 .design-pass-meter-v452:has(+.design-validity)::after{content:'';position:absolute;right:-1px;top:calc(100% - 1px);width:1px;height:8px;box-sizing:border-box;background:color-mix(in srgb,var(--pass-time-color) 20%,var(--pass-time-track));border:0;border-radius:0;pointer-events:none}
 html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459 .design-pass-meter-v452[data-complete=true]::after{background:var(--pass-time-color)}
+
+/* v467 iOS: native live frosted glass over actual scrolling content.
+   Keep the existing fixed viewport dock, hit targets, active states and Android material. */
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ html.customer-ios-v171.customer-design.customer-liquid-v364 .bottom-nav.lg-v3-host{
+  background:linear-gradient(145deg,rgba(255,255,255,.52),rgba(247,248,251,.34))!important;
+  -webkit-backdrop-filter:blur(12px) saturate(155%)!important;
+  backdrop-filter:blur(12px) saturate(155%)!important;
+  box-shadow:0 6px 24px rgba(32,42,59,.13),inset 0 0 0 1px rgba(255,255,255,.76),inset 0 1px 2px rgba(255,255,255,.82)!important;
+  isolation:auto;
+ }
+ html.customer-ios-v171.customer-design.customer-liquid-v364 .bottom-nav>.lg-v3-material[data-renderer="fallback"]{
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+ }
+ @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
+  html.customer-ios-v171.customer-design.customer-liquid-v364 .bottom-nav.lg-v3-host{background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ }
+}
+/* The public Overview has a fixed profile and an existing inner vertical
+   scrollport. On iOS only, extend that SAME scrollport to the safe viewport
+   bottom; put dock/assistant clearance INSIDE its scrollable end padding.
+   Content can pass behind the glass but the final action can clear it. */
+@media(min-height:541px){
+ html.customer-ios-v171.overview-pilot-active-v457.customer-design #bookingTab:not(.hidden):has(#bellaOverviewScrollV454){
+  height:calc(100dvh - max(8px,env(safe-area-inset-top)))!important;
+ }
+ html.customer-ios-v171.overview-pilot-active-v457 #bellaOverviewScrollV454{
+  --overview-dock-clearance-v467:calc(68px + max(8px,env(safe-area-inset-bottom)) + 10px);
+  padding-bottom:var(--overview-dock-clearance-v467);
+  scroll-padding-bottom:var(--overview-dock-clearance-v467);
+ }
+ html.customer-ios-v171.overview-pilot-active-v457.bella-pilot-active-v450 #bellaOverviewScrollV454{
+  --overview-dock-clearance-v467:calc(68px + max(8px,env(safe-area-inset-bottom)) + var(--bella-height-v453,118px) + 10px);
+ }
+}
