@@ -37,3 +37,17 @@ test('price calculation changes retain full regression even when import coverage
  const result=preparePlan({base,head,changes:[{path:'src/pricing.mjs',status:'M'}],before:await adapter.snapshot(ctx(before)),after:await adapter.snapshot(ctx(after)),inventory:adapter.inventory(ctx(after))});
  assert.equal(result.mode,'full');assert.match(result.reasons.join(' '),/critical/);
 });
+
+test('existing static image imports resolve as leaves; image changes and missing imports stay broad',async()=>{
+ const before={'src/logo.svg':'<svg/>','src/Hero.tsx':'import logo from "./logo.svg"; export function Hero(){return <img src={logo} width="10"/>}', 'src/CRM.ts':'export function submit(){return true}', 'tests/hero.test.ts':'import {Hero} from "../src/Hero"; console.assert(Hero());','tests/crm.test.ts':'import {submit} from "../src/CRM"; console.assert(submit());'};
+ const select=async(next,paths)=>preparePlan({base,head,changes:paths.map(path=>({path,status:'M'})),before:await adapter.snapshot(ctx(before)),after:await adapter.snapshot(ctx(next)),inventory:adapter.inventory(ctx(next))});
+ assert.deepEqual((await select({...before,'src/Hero.tsx':before['src/Hero.tsx'].replace('width="10"','width="12"')},['src/Hero.tsx'])).tests,['tests/hero.test.ts']);
+ assert.equal((await select({...before,'src/logo.svg':'<svg><path/></svg>'},['src/logo.svg'])).mode,'full');
+ assert.equal((await select({...before,'src/Hero.tsx':before['src/Hero.tsx'].replace('./logo.svg','./missing.svg')},['src/Hero.tsx'])).mode,'full');
+});
+
+test('access and permission modules retain the critical fallback',async()=>{
+ const before={'src/engine-access.mjs':'export function permitted(){return false}','tests/access.test.ts':'import {permitted} from "../src/engine-access.mjs"; console.assert(!permitted());','tests/other.test.ts':'console.assert(true);'};
+ const after={...before,'src/engine-access.mjs':before['src/engine-access.mjs'].replace('false','true')};
+ assert.equal(preparePlan({base,head,changes:[{path:'src/engine-access.mjs',status:'M'}],before:await adapter.snapshot(ctx(before)),after:await adapter.snapshot(ctx(after)),inventory:adapter.inventory(ctx(after))}).mode,'full');
+});

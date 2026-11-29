@@ -16,7 +16,8 @@ export function loadParser(){
  throw Error('pinned TypeScript parser unavailable; retain full suite');
 }
 const code=/\.(?:[cm]?js|jsx|ts|tsx|html|css|json|sql)$/i;
-const critical=/(?:^|[\/._-])(?:auth|session|security|rls|migration|payment|billing|pricing|prices|storage|middleware|sw)(?:[\/._-]|$)|\.sql$/i;
+const asset=/\.(?:svg|png|jpe?g|webp|avif|gif|ico|woff2?|ttf|otf)$/i;
+const critical=/(?:^|[\/._-])(?:auth|access|permission|permissions|session|security|rls|migration|payment|billing|pricing|prices|storage|middleware|sw)(?:[\/._-]|$)|\.sql$/i;
 const testPath=/(?:^|\/)(?:tests?|__tests__)\/|\.(?:test|spec)\.[^.]+$/;
 function resolveReference(from,value,paths){
  if(typeof value!=='string'||/[\r\n\0]/.test(value)||/^(?:https?:|data:|node:)/.test(value))return [];
@@ -37,7 +38,11 @@ export function createSourceAdapter({groups,sourceFilter=p=>code.test(p),risk=(p
   async snapshot(ctx,group='unit'){
    const ts=parser(),paths=new Set(ctx.listPaths()),tests=inventory(ctx,group),testSet=new Set(tests);
    const sources=[...paths].filter(p=>sourceFilter(p)&&!testPath.test(p)&&!/^scripts\/qa-/.test(p)&&!p.startsWith('.qa/')||testSet.has(p));
-   const known=new Set(sources),nodes=[],metadata=new Map();
+   // A static asset import is resolved even though the asset is not JavaScript.
+   // Keep it as an unknown-risk leaf: changing it stays broad, but merely
+   // importing an existing SVG must not look like an unresolved runtime loader.
+   const assets=new Set([...paths].filter(p=>asset.test(p))),neededAssets=new Set();
+   const known=new Set([...sources,...assets]),nodes=[],metadata=new Map();
    // First index declarations and imports in both snapshots. Named imports
    // can then point to the actual function, while file readers retain every
    // declaration. Module initialization is a separate mandatory dependency.
@@ -57,6 +62,7 @@ export function createSourceAdapter({groups,sourceFilter=p=>code.test(p),risk=(p
      function visit(n){
       if(ts.isImportDeclaration(n)&&ts.isStringLiteralLike(n.moduleSpecifier)){
        const targets=resolveReference(p,n.moduleSpecifier.text,paths).filter(v=>known.has(v));
+       for(const target of targets)if(assets.has(target))neededAssets.add(target);
        if(/^(?:\.{1,2}\/|@\/)/.test(n.moduleSpecifier.text)&&!targets.length)opaque=true;
        const bindings=n.importClause?.namedBindings;
        const names=bindings&&ts.isNamedImports(bindings)?bindings.elements.map(e=>({local:e.name.text,exported:e.propertyName?.text||e.name.text})):[];
@@ -72,12 +78,14 @@ export function createSourceAdapter({groups,sourceFilter=p=>code.test(p),risk=(p
      for(const m of text.matchAll(/(?:src|href)\s*=\s*["']([^"']+)["']|(?:url\(\s*["']?|@import\s+["'])([^\s"')]+)|["']([^"'\r\n]+\.(?:js|mjs|css|html))["']/g))refs.push(m[1]||m[2]||m[3]);
     }
     const deps=unique(refs.flatMap(v=>resolveReference(p,v,paths)).filter(v=>known.has(v)&&v!==p));
+    for(const target of deps)if(assets.has(target))neededAssets.add(target);
     // A browser/VM fixture without static production references cannot be
     // used to exclude other tests. Retain it as an opaque integration test.
     if(isTest&&(!deps.length&&!imports.some(i=>i.targets.length)||/\b(?:playwright|puppeteer|newContext|vm\.run|runInContext)\b/.test(text)))opaque=true;
     const css=p.endsWith('.css')?cssUnits(text):null;
     metadata.set(p,{p,text,deps,isTest,opaque,ast,imports,functions,shell,css});
    }
+   for(const p of neededAssets)nodes.push({id:p,path:p,kind:'source',risk:'unknown',opaque:false,digest:digest(ctx.read(p)),deps:[]});
    const styleUnits=[...metadata.values()].filter(m=>m.css).flatMap(m=>m.css.units.map(u=>({...u,id:m.p+'#'+u.id})));
    const styleDeps=text=>styleUnits.filter(u=>u.names.some(n=>text.includes(n))).map(u=>u.id);
    for(const m of metadata.values()){
