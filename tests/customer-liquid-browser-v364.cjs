@@ -121,9 +121,20 @@ async function assertPawsTransmit(page,selector,background){
   assert.equal(await page.locator('[data-date="2027-01-01"].booking-day-v37').count(),0);
   await page.evaluate(()=>{window.__calendarTestNowV442='2026-11-27T09:00:00.000Z';state.data.availability.opening_preview=[{date:'2027-01-01',bookings_open:false},{date:'2027-01-06',bookings_open:null},{date:'2027-01-07',bookings_open:true}];window.customerDesignRefreshCalendarV351();});
   const rail=page.locator('.calendar-month-rail-v445');assert.equal(await rail.count(),1);assert.equal(await page.locator('.calendar-opening-preview-v445 [data-preview-date]').count(),21);assert.equal(await page.locator('[data-preview-date="2027-01-01"]').getAttribute('data-opening'),'closed');assert.equal(await page.locator('[data-preview-date="2027-01-06"]').getAttribute('data-opening'),'usual');assert.equal(await page.locator('.calendar-opening-preview-v445 button').count(),0);assert.equal(await page.locator('[data-date="2027-01-01"].booking-day-v37').count(),0);
-  assert.equal(await page.locator('.calendar-month-controls-v445 button').count(),0,'no arrows in swipe-only calendar');
-  assert.equal(await page.locator('.calendar-month-controls-v445').innerText(),'Posuňte doľava pre ďalší mesiac');
+  const controls=page.locator('.calendar-month-controls-v445');
+  assert.equal(await controls.locator('button').count(),2,'approved month navigation has two arrows');
+  assert.equal(await controls.locator('span').innerText(),'Posuňte doľava pre ďalší mesiac');
+  const prev=controls.getByRole('button',{name:'Predchádzajúci mesiac'}),next=controls.getByRole('button',{name:'Nasledujúci mesiac'});
   assert(await rail.evaluate(el=>el.scrollWidth>el.clientWidth));
+  await rail.evaluate(el=>{el.scrollLeft=0});
+  await page.waitForFunction(()=>Math.abs(document.querySelector('.calendar-month-rail-v445').scrollLeft)<2);
+  assert(await prev.isDisabled());assert(await next.isEnabled());
+  await next.click();
+  await page.waitForFunction(()=>{const el=document.querySelector('.calendar-month-rail-v445');return Math.abs(el.scrollLeft-(el.scrollWidth-el.clientWidth))<2});
+  assert(await next.isDisabled());assert(await prev.isEnabled());
+  await prev.click();
+  await page.waitForFunction(()=>Math.abs(document.querySelector('.calendar-month-rail-v445').scrollLeft)<2);
+  assert(await prev.isDisabled());
   // Scroll to the actual last snap point and assert geometry, not merely a positive scrollLeft.
   await rail.evaluate(el=>{el.scrollLeft=el.scrollWidth-el.clientWidth});
   await page.waitForFunction(()=>{const el=document.querySelector('.calendar-month-rail-v445'),pane=el.lastElementChild,r=el.getBoundingClientRect(),p=pane.getBoundingClientRect();return Math.abs(p.left-r.left)<2&&Math.abs(p.right-r.right)<2});
