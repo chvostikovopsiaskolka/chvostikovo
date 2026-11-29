@@ -1318,10 +1318,14 @@ async function assertPaidInterestModal(browser,engine){
     await page.locator('[data-aria-bubble-question="requirements"]').waitFor({state:'visible'});
     const cookie=page.getByRole('button',{name:/Len nevyhnutné|Odmietnuť/}).first();
     if(await cookie.isVisible()){await cookie.click();await page.locator('[data-cookie-consent][role="status"]').waitFor({state:'hidden'});}
-    await page.evaluate(()=>{const h=document.querySelector('main > section.hero-safe-top');scrollTo({top:scrollY+h.getBoundingClientRect().bottom+60,behavior:'instant'});});
+    // Leave the entire Hero (including the inline form) and settle on a stationary section.
+    await centerFixtureControl(page.locator('#lead-pricing h2').first());
+    await page.waitForFunction(()=>document.querySelector('main > section.hero-safe-top').getBoundingClientRect().bottom<=0,null,{timeout:5000});
     const interest=page.locator('[data-aria-bubble-interest-cta]');
-    await interest.waitFor({state:'visible'});
-    await activateFixtureControl(interest);
+    await interest.waitFor({state:'visible',timeout:5000});
+    // Fixed launcher: do not center it or scroll the document again.
+    const hit=await interest.evaluate(el=>{const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;if(!el.contains(document.elementFromPoint(x,y)))throw Error('Interest CTA occluded');return {x,y};});
+    await page.touchscreen.tap(hit.x,hit.y);
     const modal=page.locator('[data-paid-lead-interest-modal]'),form=modal.locator('[data-lead-step-form]');
     await modal.waitFor({state:'visible'});
     const title=modal.getByRole('heading',{name:'Chcete sa informovať o škôlke?',exact:true});

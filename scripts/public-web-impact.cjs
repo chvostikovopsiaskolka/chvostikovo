@@ -129,9 +129,9 @@ const policyChanged=files=>files.some(file=>file.startsWith('.github/workflows/'
 const modalBase = 'c813d04eb0a4ea6abf906158ab0b25996e8557e9';
 const modalBlobs = {
   "src/components/site/FormDialog.tsx": "8fcde9cd5f7e8a35f2ddd9693e251362ceb2af5a",
-  "src/routes/test-aria.tsx": "19d68746c2900648b665d5eef5abe92161defebc",
+  "src/routes/test-aria.tsx": "b4a5583ac7a88bf51ad45a6dcb58d389831f1aa7",
   "src/styles.css": "929ab711d31eb54bbfd1f55260061e28643873b9",
-  "scripts/check-web-runtime.cjs": "a2f5d160cb4e83c513dc0c428c0ff24859cc59e6"
+  "scripts/check-web-runtime.cjs": "a1952445623dd6cfd3139cfe8149c6016debe009"
 };
 function modalScope(base,files,blobs){
   const expected=[...Object.keys(modalBlobs),'scripts/public-web-impact.cjs','scripts/public-web-impact.test.cjs'].sort();
