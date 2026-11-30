@@ -9,4 +9,6 @@ assert(js.includes('stats.contextLimit'));
 assert(!js.includes('fetch(')&&!js.includes('setInterval('));
 assert(!css.split('/* Liquid Glass V3 preview')[1].split('/* v376:')[0].includes('border:1px'));
 for(const f of ['vendor/liquidlens/LICENSE','vendor/simple-liquid-glass/LICENSE','vendor/simple-liquid-glass/THIRD_PARTY_NOTICES.md'])assert(fs.existsSync(f));
+assert(js.includes("if(el.matches('.bottom-nav')&&!ios)"),'Android-only forced fallback; iOS uses existing optics');
+assert(js.includes("if(ios&&el.matches('.bottom-nav')&&!document.getElementById('menuTab')"),'preserve expanding iOS Menu fallback');
 console.log('PASS V3 real vendored optics, bounded maps/contexts, border-free material, no backend/polling');

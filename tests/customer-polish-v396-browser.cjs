@@ -5,8 +5,12 @@ const {chromium,webkit}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'
   const {page,context,errors}=await require('./liquid-v3-fixture.cjs')(browser,dogs,width,type.name());
   const layout=await page.evaluate(()=>{const el=document.querySelector('#bookingTab'),c=getComputedStyle(el);return {height:c.height,overflow:c.overflowY,padding:c.paddingBottom,content:el.scrollHeight,client:el.clientHeight,appPad:parseFloat(getComputedStyle(document.querySelector('#appView')).paddingBottom)}});
   assert.equal(layout.overflow,'visible','overview uses document scrolling');assert.equal(layout.padding,'0px','dock space reserved once');assert.equal(layout.content,layout.client);if(await page.locator('#bellaOverviewScrollV454').count()&&await page.evaluate(()=>innerHeight>540)){
-    const geometry=await page.evaluate(()=>{const scroll=document.getElementById('bellaOverviewScrollV454'),nav=document.querySelector('.bottom-nav');return {bottom:scroll.getBoundingClientRect().bottom,nav:nav.getBoundingClientRect().top,overflow:getComputedStyle(scroll).overflowY}});
-    assert(geometry.bottom<=geometry.nav+1&&geometry.overflow==='auto','public scroller reserves dock clearance '+JSON.stringify(geometry));
+    const geometry=await page.evaluate(()=>{const scroll=document.getElementById('bellaOverviewScrollV454'),nav=document.querySelector('.bottom-nav'),n=nav.getBoundingClientRect();return {bottom:scroll.getBoundingClientRect().bottom,nav:n.top,navBottom:n.bottom,padding:parseFloat(getComputedStyle(scroll).paddingBottom),overflow:getComputedStyle(scroll).overflowY,ios:document.documentElement.classList.contains('customer-ios-v171')}});
+    assert.equal(geometry.overflow,'auto','public scroller remains the scroll owner');
+    if(geometry.ios){
+      assert(geometry.bottom>=geometry.navBottom-1,'iOS content extends behind dock '+JSON.stringify(geometry));
+      assert(geometry.padding>=geometry.bottom-geometry.nav+4,'iOS end clearance is inside scrollport '+JSON.stringify(geometry));
+    }else assert(geometry.bottom<=geometry.nav+1,'non-iOS scroller reserves dock clearance '+JSON.stringify(geometry));
   }else assert(layout.appPad>=54);
   const nav=await page.locator('.bottom-nav').boundingBox();await page.evaluate(()=>scrollTo(0,1e6));assert.deepEqual(await page.locator('.bottom-nav').boundingBox(),nav);await page.locator('#navDog').click();assert.equal(await page.evaluate(()=>scrollY),0,'new tab starts at top instead of inheriting overview offset');await page.locator('#navBooking').click();
   if(width===390){

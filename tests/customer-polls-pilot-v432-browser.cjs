@@ -45,11 +45,10 @@ const {chromium,webkit}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'
   'window.addCustomerHook=(name,fn)=>{(window.__hooks[name]??=[]).push(fn)};',
   'window.switchTab=tab=>{window.__selectedTab=tab};',
   'window.ChvostikovoLocale={getLanguage:()=>window.__lang};',
-  'window.customerPollOwnerPreviewV463=()=>window.state.session.user.id==="synthetic-owner-preview";',
   'window.ensureCustomerSessionV357=async()=>window.state.session;',
   'window.customerReadJsonV391=async(url,id)=>{',
   ' let rows=[];const vote=JSON.parse(localStorage.getItem("__synthetic_server_vote_v433")||"null");',
-  ' if(url.includes("/portal_polls_v433?")&&(id==="synthetic-customer-school-v433"||id==="synthetic-owner-preview"))rows=[{id:"poll-test",title:"Škôlkarsky kalendár",question:"Mali by ste záujem o kalendár Chvostíkova?",description:"Pripravujeme nápad na kalendár so škôlkarmi. Chceli by sme ním podporiť OZ Zvieratá východu.",price_note:"Predbežná cena je 15 € za kus. Celý výťažok poputuje OZ Zvieratá východu."}];',
+  ' if(url.includes("/portal_polls_v433?")&&(id==="synthetic-customer-school-v433"||id==="synthetic-owner-preview"))rows=[{id:window.__newPoll?"new-poll-test":"poll-test",title:"Škôlkarsky kalendár",question:"Mali by ste záujem o kalendár Chvostíkova?",description:"Pripravujeme nápad na kalendár so škôlkarmi. Chceli by sme ním podporiť OZ Zvieratá východu.",price_note:"Predbežná cena je 15 € za kus. Celý výťažok poputuje OZ Zvieratá východu."}];',
   ' if(url.includes("/portal_poll_votes_v433?"))rows=(vote||id==="synthetic-owner-preview")?[{id:"vote1",poll_id:"poll-test"}]:[];',
   ' if(url.includes("/portal_poll_options_v433?"))rows=[{id:"yes",label:"Áno, mám záujem",position:1,asks_quantity:true},{id:"no",label:"Nie, nemám záujem",position:2,asks_quantity:false}];',
   ' window.__calls.push({type:"read",url,id});return {response:{ok:true,status:200},rows};',
@@ -162,11 +161,15 @@ const {chromium,webkit}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'
   }
   const previewContext=await browser.newContext({viewport:{width:320,height:780}});
   const previewPage=await previewContext.newPage();await previewPage.goto(url+'?account=synthetic-owner-preview');
-  const preview=previewPage.locator('#customerPollMenuV432');await preview.locator('[data-poll-choice="yes"]').waitFor();
-  assert.match(await preview.textContent(),/Náhľad · už ste hlasovali/);
-  assert.equal(await preview.locator('[data-poll-choice="yes"]').isDisabled(),true);
-  assert.equal(await preview.locator('[data-poll-choice="no"]').isDisabled(),true);
-  await preview.evaluate(el=>el.querySelector('[data-poll-choice="yes"]').dispatchEvent(new MouseEvent('click',{bubbles:true})));
+  const preview=previewPage.locator('#customerPollMenuV432');
+  await previewPage.waitForFunction(()=>window.__calls.some(x=>x.type==='read'&&x.url.includes('/portal_poll_votes_v433?')));
+  assert.equal(await preview.count(),0,'already-voted owner has no poll, just like every customer');
+  assert.equal(await previewPage.locator('#customerPollNavBadgeV432').count(),0);
+  assert.equal(await previewPage.evaluate(()=>window.__calls.some(x=>x.url?.includes('/portal_poll_options_v433?'))),false,'do not load options for completed polls');
+  await previewPage.evaluate(()=>{window.__newPoll=true;window.__hooks.afterSwitchTab.forEach(fn=>fn('booking'))});
+  await preview.locator('[data-poll-choice="yes"]').waitFor();
+  assert.equal(await preview.locator('[data-poll-choice="yes"]').isEnabled(),true,'owner can participate in a genuinely new poll normally');
+  assert.equal(await preview.locator('.customer-poll-preview-v463').count(),0);
   assert.equal(await previewPage.evaluate(()=>window.__calls.filter(x=>x.type==='write').length),0);
   await previewPage.evaluate(()=>{window.state.session.user.id='outsider-v433';window.__hooks.afterBootstrap.forEach(fn=>fn())});
   await preview.waitFor({state:'detached'});await previewContext.close();
