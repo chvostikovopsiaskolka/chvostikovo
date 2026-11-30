@@ -72,7 +72,7 @@
     if(!root){root=document.createElement('section');root.id='customerVaccineRenewalV470';root.className='design-vaccine-renewal-v470';}
     const anchor=byId('designTicket')||byId('customerInboxV363')||profile;
     if(anchor.nextElementSibling!==root)anchor.after(root);
-    const key=JSON.stringify([isEn,items.map(x=>[x.dog.id,x.dog.name,x.latest.map(v=>[v.vaccination_type,v.valid_until])])]);if(root.dataset.presentationKey===key)return;
+    const key=JSON.stringify([isEn,today,items.map(x=>[x.dog.id,x.dog.name,x.latest.map(v=>[v.vaccination_type,v.valid_until])])]);if(root.dataset.presentationKey===key)return;
     root.dataset.presentationKey=key;root.replaceChildren();
     for(const {dog,latest} of items){
       const block=document.createElement('div');block.className='design-vaccine-renewal-body-v470';

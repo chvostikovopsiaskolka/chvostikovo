@@ -942,7 +942,7 @@ function syncVaccineWizardV470(){
  for(const id of ['rabiesUntil','infectiousUntil','kennelUntil','leptoL4UntilV211']){const field=$(id);if(field)field.disabled=active&&!dates;}
  $('vaccWizardStepV470')?.classList.toggle('hidden',!photos&&!dates);
  if($('vaccWizardStepV470'))$('vaccWizardStepV470').textContent=photos?'1 / 2 · Fotografie':'2 / 2 · Dátumy platnosti';
- $('dogVaccinationsLaterV413')?.classList.toggle('hidden',!active||summary||!dogDetailsMandatoryV96||customerVaccinationsCompleteV96(selectedDog()));
+ const later=$('dogVaccinationsLaterV413');if(later){later.classList.toggle('hidden',!active||summary||!dogDetailsMandatoryV96||customerVaccinationsCompleteV96(selectedDog()));later.disabled=!!busy;}
 }
 function setVaccineWizardV470(view){vaccineWizardViewV470=view;syncVaccineWizardV470();renderVaccinationProofsV104(Number($('dogId')?.value||0));const modal=$('dogDetailsModal');if(modal){modal.scrollTop=0;modal.querySelector('.dog-details-card')?.scrollTo?.(0,0);}requestDogEditorFitV211();}
 
@@ -1389,7 +1389,7 @@ async function saveDog(e){
     const today=typeof bratislavaClockV95==='function'?bratislavaClockV95().date:new Date().toISOString().slice(0,10);
     const expiredVacc=vaccinations.find(v=>String(v.valid_until||'')<today);
     if(expiredVacc){
-      vaccineErrorV287('Očkovanie je po platnosti. Po skutočnom preočkovaní zadajte nový dátum „Platí do“ a priložte aktuálnu fotografiu dokladu. Dátum neposúvajte bez preočkovania. Rezervácia zostáva zablokovaná.');return;
+      vaccineErrorV287('Očkovanie je po platnosti. Po skutočnom preočkovaní zadajte nový dátum „Platí do“ a priložte aktuálnu fotografiu dokladu. Dátum neposúvajte bez preočkovania.');return;
     }
   }
   const l4Date=$('leptoL4UntilV211')?.value||'';
@@ -2063,7 +2063,7 @@ $('logoutBtn').addEventListener('click',async()=>{
   try{if(logoutToken)await authFetch('/auth/v1/logout?scope=local',{method:'POST',headers:{Authorization:'Bearer '+logoutToken}})}catch(_){}
 });
 $('navBooking').addEventListener('click',()=>switchTab('booking'));$('navDog').addEventListener('click',()=>switchTab('menu'));$('navMessages').addEventListener('click',()=>switchTab('messages'));$('navStaff').addEventListener('click',()=>switchTab('staff'));
-$('dogSelector').addEventListener('change',e=>{const editing=!$('dogDetailsModal')?.classList.contains('hidden'),mode=dogDetailsModeV96;rememberVaccineDraftV287();clearVaccinationProofStageV104();state.selectedDogId=Number(e.target.value);renderPassSummary();renderDog();if(editing)openDogDetails(mode,false)});['input','change'].forEach(type=>$('dogBirthDate').addEventListener(type,syncDogAgeField));
+$('dogSelector').addEventListener('change',e=>{const editing=!$('dogDetailsModal')?.classList.contains('hidden'),mode=dogDetailsModeV96,view=vaccineWizardViewV470;rememberVaccineDraftV287();clearVaccinationProofStageV104();state.selectedDogId=Number(e.target.value);renderPassSummary();renderDog();if(editing)openDogDetails(mode,false,view==='summary'?'summary':'photos')});['input','change'].forEach(type=>$('dogBirthDate').addEventListener(type,syncDogAgeField));
 $('dogSex').addEventListener('change',syncDogDetailsSexTintV297);
 mountDogInlineChoicesV297();['rabiesUntil','infectiousUntil','kennelUntil','leptoL4UntilV211'].forEach(id=>['input','change'].forEach(type=>$(id)?.addEventListener(type,()=>{$('vaccineErrorV287')?.remove();$(id)?.removeAttribute('aria-invalid');updateVaccinationStatusesV96();renderVaccinationProofsV104()})));$('dogForm').addEventListener('submit',saveDog);$('vaccWizardEditV470')?.addEventListener('click',()=>openDogDetails('vaccinations',false,'photos'));$('vaccWizardNextV470')?.addEventListener('click',()=>{if(!$('vaccWizardNextV470').disabled)setVaccineWizardV470('dates')});$('vaccWizardBackV470')?.addEventListener('click',()=>setVaccineWizardV470('photos'));$('dogVaccinationsLaterV413')?.addEventListener('click',()=>{
   const dog=selectedDog();if(!dog||dogDetailsModeV96!=='vaccinations')return;

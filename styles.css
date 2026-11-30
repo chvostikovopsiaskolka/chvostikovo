@@ -3366,3 +3366,5 @@ button span,button svg,button svg *{pointer-events:none}
 #vaccWizardNextV470[aria-busy=true]::before{content:'';display:inline-block;width:16px;height:16px;margin-right:8px;vertical-align:-3px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:vacc-wizard-spin-v470 .8s linear infinite}
 @keyframes vacc-wizard-spin-v470{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#vaccWizardNextV470[aria-busy=true]::before{animation:none}}
+
+#dogDetailsModal #vaccProofCountV104[hidden],#dogDetailsModal .vacc-wizard-add-v470.hidden{display:none!important}

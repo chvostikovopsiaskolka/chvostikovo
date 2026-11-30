@@ -293,9 +293,9 @@ async function scenario(count){
   photo=w.document.querySelector('.design-friend-strip img');
   run('renderDog();renderPassSummary()');assert.equal(w.document.querySelector('.design-friend-strip img'),photo,'unrelated render preserves friend image');
   const vax=w.document.querySelector(count===1?'#bookingVaccinationStatus':'[data-dog-open-v254="2"].dual-dog-status-v254');vax.click();
-  assert.equal(w.document.querySelectorAll('.design-vaccine-row').length,count===1?3:4);
+  assert.equal(w.document.getElementById('dogDetailsModal').dataset.vaccineView,'summary');assert(w.document.getElementById('rabiesUntil').disabled);
   assert.match(w.document.getElementById('customerDesignModalBody').textContent,/Platné ešte/);
-  w.document.getElementById('designOpenVaccines').click();assert(!w.document.getElementById('dogDetailsModal').classList.contains('hidden'));assert.equal(w.document.getElementById('dogId').value,String(count===1?1:2));
+  w.document.getElementById('vaccWizardEditV470').click();assert(!w.document.getElementById('dogDetailsModal').classList.contains('hidden'));assert.equal(w.document.getElementById('dogId').value,String(count===1?1:2));
   run('closeDogDetails(true)');
   // Opening a photo roster now awaits thumbnail warmup. Simulate instant browser
   // cache completion so this fixture tests the actual async click flow, not LTE.
