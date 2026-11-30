@@ -294,8 +294,12 @@ async function scenario(count){
   run('renderDog();renderPassSummary()');assert.equal(w.document.querySelector('.design-friend-strip img'),photo,'unrelated render preserves friend image');
   const vax=w.document.querySelector(count===1?'#bookingVaccinationStatus':'[data-dog-open-v254="2"].dual-dog-status-v254');vax.click();
   assert.equal(w.document.getElementById('dogDetailsModal').dataset.vaccineView,'summary');assert(w.document.getElementById('rabiesUntil').disabled);
-  assert.match(w.document.getElementById('customerDesignModalBody').textContent,/Platné ešte/);
-  w.document.getElementById('vaccWizardEditV470').click();assert(!w.document.getElementById('dogDetailsModal').classList.contains('hidden'));assert.equal(w.document.getElementById('dogId').value,String(count===1?1:2));
+  const vaccinationModal=w.document.getElementById('dogDetailsModal');
+  assert(!vaccinationModal.classList.contains('hidden'),'read-only vaccination summary is visible');
+  assert.match(w.document.getElementById('rabiesStatusV96').textContent,/Platnosť: ešte \d+ dní/);
+  assert.equal(w.document.getElementById('rabiesUntil').value,'2099-02-01');
+  assert(w.document.getElementById('vaccWizardNextV470').classList.contains('hidden'),'summary is read-only, not a wizard step');
+  w.document.getElementById('vaccWizardEditV470').click();assert(!vaccinationModal.classList.contains('hidden'));assert.equal(vaccinationModal.dataset.vaccineView,'photos');assert.equal(w.document.getElementById('dogId').value,String(count===1?1:2));assert(!w.document.getElementById('vaccWizardNextV470').disabled);
   run('closeDogDetails(true)');
   // Opening a photo roster now awaits thumbnail warmup. Simulate instant browser
   // cache completion so this fixture tests the actual async click flow, not LTE.

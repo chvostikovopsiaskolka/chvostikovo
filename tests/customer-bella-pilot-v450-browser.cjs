@@ -67,7 +67,14 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await previewNotice.locator('.customer-notice-megaphone-v454').textContent(),'📣');
  assert.equal(await previewNotice.locator('.customer-notice-controls-v381').count(),0);
  assert.equal(await previewFirst.locator('.customer-notice-excerpt-v363').textContent(),'Krátky popis.');
- assert(await previewFirst.locator('.customer-notice-excerpt-v363').evaluate(el=>{const r=el.getBoundingClientRect(),h=el.previousElementSibling.getBoundingClientRect(),s=getComputedStyle(el);return s.fontSize==='11px'&&r.top>=h.bottom+4;}),'slightly larger excerpt with more separation');
+ // The public announcement moves during the asynchronous account/pilot redraw.
+ // Wait for the existing approved geometry, not an arbitrary sleep or a weaker threshold.
+ const excerptSelector='#customerNoticeOverviewV376 [data-announcement-id="61"] .customer-notice-excerpt-v363';
+ const excerptGeometry=()=>{const el=document.querySelector('#customerNoticeOverviewV376 [data-announcement-id="61"] .customer-notice-excerpt-v363');if(!el||!el.previousElementSibling)return null;const r=el.getBoundingClientRect(),h=el.previousElementSibling.getBoundingClientRect(),s=getComputedStyle(el);return {font:s.fontSize,gap:r.top-h.bottom,visible:r.width>0&&r.height>0,display:s.display};};
+ await page.evaluate(()=>document.fonts?.ready);
+ try{await page.waitForFunction(()=>{const el=document.querySelector('#customerNoticeOverviewV376 [data-announcement-id="61"] .customer-notice-excerpt-v363');if(!el||!el.previousElementSibling)return false;const r=el.getBoundingClientRect(),h=el.previousElementSibling.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(el).fontSize==='11px'&&r.top>=h.bottom+4;},{},{timeout:5000});}
+ catch(e){throw Error('Approved announcement excerpt geometry failed: '+JSON.stringify(await page.evaluate(excerptGeometry)),{cause:e});}
+ const excerpt=await page.evaluate(excerptGeometry);assert(excerpt&&excerpt.visible&&excerpt.font==='11px'&&excerpt.gap>=4,'slightly larger excerpt with more separation: '+JSON.stringify(excerpt));
  assert.equal(await previewFirst.locator('.customer-notice-head-emoji-v454').textContent(),'🟢🔴');
  assert(await previewFirst.evaluate(el=>{const p=el.querySelector('.customer-notice-thumb-v363').getBoundingClientRect(),t=el.querySelector('.customer-notice-head-v363').getBoundingClientRect();return Math.abs(p.width-p.height)<1&&p.right<=t.left;}),'approved photo on left without Bella');
  await previewNotice.locator(':scope > .lg-v3-material').waitFor({state:'attached'});
