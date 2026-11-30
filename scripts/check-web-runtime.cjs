@@ -64,6 +64,13 @@ async function activateFixtureControl(control) {
   });
   try {
     await centerFixtureControl(control);
+    // Chromium can settle a deferred long-page layout with the first
+    // scrollIntoView still outside the viewport. Retry native scrolling once;
+    // never force-click or bypass the subsequent real hit test.
+    if(await control.evaluate(el=>{const r=el.getBoundingClientRect();return r.top+r.height/2<0||r.top+r.height/2>=innerHeight;})){
+      await control.scrollIntoViewIfNeeded({timeout:5000});
+      await centerFixtureControl(control);
+    }
     await control.evaluate(el=>{
       const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
       const hit=document.elementFromPoint(x,y);
@@ -226,22 +233,31 @@ async function assertPaidAriaAdEntry(page, freshConsent=false) {
     await chat.waitFor({state:'visible',timeout:8000});
     if(!await page.evaluate(search=>location.search===search,url.search))throw new Error('Aria ad entry lost attribution query');
     if(freshConsent){
-      await cookies.waitFor({state:'attached'});
-      await cookies.waitFor({state:'hidden'});
+      await chat.locator('[data-cookie-chat-overlay]').waitFor({state:'visible'});
+      for(const width of [320,390,430]){
+        if(viewport)await page.setViewportSize({...viewport,width});
+        const geometry=await cookies.evaluate(el=>{
+          const p=el.querySelector('[data-cookie-panel]'),r=p.getBoundingClientRect(),c=el.closest('[data-aria-chat]').getBoundingClientRect(),intro=el.closest('[data-aria-chat]').querySelector('[id$="-intro"]').getBoundingClientRect();
+          const buttons=[...el.querySelectorAll('[data-cookie-action]')];
+          return {inside:r.left>=c.left&&r.right<=c.right&&r.top>=intro.bottom-1&&r.bottom<=c.bottom,compact:r.height<=245,wide:r.width>=c.width-22,overflow:p.scrollWidth>p.clientWidth+1,targets:buttons.every(b=>{const a=b.getBoundingClientRect();return a.height>=44&&b.contains(document.elementFromPoint(a.x+a.width/2,a.y+a.height/2));})};
+        });
+        if(!geometry.inside||!geometry.compact||!geometry.wide||geometry.overflow||!geometry.targets)throw Error('Direct Aria cookie overlay '+width+' '+JSON.stringify(geometry));
+      }
       const state=await page.evaluate(()=>({consent:localStorage.getItem('chvostikovo-cookies'),pixel:typeof window.fbq!=='undefined'}));
       if(state.consent!==null||state.pixel)throw new Error('Functional Aria chat must not grant consent or initialize Meta Pixel');
     }
-    await chat.getByRole('button',{name:'Close',exact:true}).click();
-    await chat.waitFor({state:'hidden'});
     if(freshConsent){
-      await cookies.waitFor({state:'visible'});
-      for(const action of ['accept','necessary','customize']){
-        if(!await cookies.locator('[data-cookie-action="'+action+'"]').isVisible())throw new Error('Cookie choice unavailable after closing Aria: '+action);
-      }
+      await activateFixtureControl(cookies.locator('[data-cookie-action="customize"]'));
+      await chat.locator('[data-cookie-chat-overlay]').getByRole('switch',{name:'Marketingové',exact:true}).waitFor({state:'visible'});
       await activateFixtureControl(cookies.locator('[data-cookie-action="necessary"]'));
       await cookies.waitFor({state:'hidden'});
+      if(!await chat.isVisible())throw Error('Saving cookie choice must not close Aria');
+      const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('chvostikovo-cookies')));
+      if(saved.marketing||saved.analytics||saved.functional)throw Error('Necessary-only choice granted optional consent');
       if(await page.locator('[data-cookie-consent][role="status"]').count())throw new Error('Cookie save must not show a confirmation toast');
     }
+    await chat.getByRole('button',{name:'Close',exact:true}).click();
+    await chat.waitFor({state:'hidden'});
     await page.evaluate(()=>window.dispatchEvent(new Event('chvostikovo-consent-changed')));
     await page.waitForTimeout(250);
     if(await chat.isVisible())throw new Error('Closed ad chat must not reopen on repeated consent event');
@@ -778,7 +794,7 @@ async function assertBilingualLegalFooter(browser, engine) {
       for(const width of [320,390,1440]){
         await page.setViewportSize({width,height:844});
         const portrait=await page.locator('[data-aria-cookie-head]').boundingBox();
-        if(!portrait||Math.abs(portrait.width-(width>=640?94:80))>1)throw new Error('Cookie portrait size mismatch: '+language+' '+width);
+        if(!portrait||Math.abs(portrait.width-(width>=640?94:56))>1)throw new Error('Cookie portrait size mismatch: '+language+' '+width);
         await assertCookieBrandSurface(page);
       }
       await page.setViewportSize({width:320,height:844});
@@ -4205,6 +4221,9 @@ async function assertPaidInterestModal(browser,engine){
             // Freeze DOM indices instead of re-resolving a changing :visible list
             // while WebKit scrolls/paints the previously revealed homepage forms.
             const homeRoute=url.pathname==='/';
+            // The previous modal or carousel may still be releasing the page.
+            // Verify real unlocked scrolling, then keep the native hit-test.
+            await page.waitForFunction(()=>document.body.style.position!=='fixed'&&document.documentElement.style.overflow!=='hidden');
             const forms=page.locator('[data-lead-step-form]');
             const visibleIndices=await forms.evaluateAll(nodes=>nodes.flatMap((node,index)=>node.getClientRects().length&&node.getBoundingClientRect().height>0?[index]:[]));
             for(const i of visibleIndices){
