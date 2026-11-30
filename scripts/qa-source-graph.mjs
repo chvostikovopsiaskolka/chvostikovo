@@ -1,20 +1,13 @@
 // QA-SCOPE-01 source adapter. This is evidence about dependencies, not coverage.
 // TypeScript's parser is supplied by the project's pinned test runtime.
 import {createHash} from 'node:crypto';
-import {createRequire} from 'node:module';
 import path from 'node:path';
 import {cssUnits} from './qa-css-units.mjs';
+import assertionTools from './qa-assertions.cjs';
 const posix=path.posix;
 export const digest=s=>createHash('sha256').update(s).digest('hex');
 const unique=x=>[...new Set(x)].sort();
-export function loadParser(){
- const require=createRequire(import.meta.url);
- for(const root of [process.env.QA_RUNTIME_NODE_MODULES,process.env.NODE_PATH,process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES].filter(Boolean)){
-  try{const ts=require(path.join(root,'typescript'));if(ts.version==='5.8.3')return ts;}catch{}
- }
- try{const ts=require('typescript');if(ts.version==='5.8.3')return ts;}catch{}
- throw Error('pinned TypeScript parser unavailable; retain full suite');
-}
+export const loadParser=assertionTools.loadParser;
 const code=/\.(?:[cm]?js|jsx|ts|tsx|html|css|json|sql)$/i;
 const asset=/\.(?:svg|png|jpe?g|webp|avif|gif|ico|woff2?|ttf|otf)$/i;
 const critical=/(?:^|[\/._-])(?:auth|access|permission|permissions|session|security|rls|migration|payment|billing|pricing|prices|storage|middleware|sw)(?:[\/._-]|$)|\.sql$/i;
@@ -58,7 +51,8 @@ export function createSourceAdapter({groups,sourceFilter=p=>code.test(p),risk=(p
    // can then point to the actual function, while file readers retain every
    // declaration. Module initialization is a separate mandatory dependency.
    for(const p of sources){
-    const text=ctx.read(p),refs=[],isTest=testSet.has(p),imports=[],executionTargets=[],functions=new Map(),shell=[];let opaque=false,ast;
+    const isTest=testSet.has(p),assertions=isTest&&ctx.approvedTestUpdates?.includes(p)?assertionTools.splitAssertions(ctx.read(p),p,ts):null;
+    const text=assertions?assertions.shape:ctx.read(p),refs=[],imports=[],executionTargets=[],functions=new Map(),shell=[];let opaque=false,ast;
     if(/\.(?:[cm]?js|jsx|ts|tsx)$/.test(p)){
      const kind=p.endsWith('.tsx')?ts.ScriptKind.TSX:p.endsWith('.jsx')?ts.ScriptKind.JSX:p.endsWith('.ts')?ts.ScriptKind.TS:ts.ScriptKind.JS;
      ast=ts.createSourceFile(p,text,ts.ScriptTarget.Latest,true,kind);
@@ -101,7 +95,7 @@ export function createSourceAdapter({groups,sourceFilter=p=>code.test(p),risk=(p
     // used to exclude other tests. Retain it as an opaque integration test.
     if(isTest&&(!deps.length&&!imports.some(i=>i.targets.length)||/\b(?:playwright|puppeteer|newContext|vm\.run|runInContext)\b/.test(text)))opaque=true;
     const css=p.endsWith('.css')?cssUnits(text):null;
-    metadata.set(p,{p,text,deps,isTest,opaque,ast,imports,executionTargets,functions,shell,css});
+    metadata.set(p,{p,text,deps,isTest,opaque,ast,imports,executionTargets,functions,shell,css,assertions});
    }
    // Reading source bytes for a contract assertion does not execute its imports.
    // Only real import/require chains from runner entries establish execution.
@@ -125,7 +119,8 @@ export function createSourceAdapter({groups,sourceFilter=p=>code.test(p),risk=(p
      ...(metadata.get(t)?.css&&i.sideEffect?[]:i.whole?[t]:i.names.map(n=>idFor(t,n.exported)))
     ])));
     const references=node=>{const out=new Set();const walk=n=>{if(ts.isIdentifier(n)){if(functions.has(n.text))out.add(p+'#'+n.text);for(const id of imported.get(n.text)||[])out.add(id);}ts.forEachChild(n,walk);};walk(node);return [...out];};
-    const deps=unique([...m.deps,...importDeps,...styleDeps(text)]);
+    const deps=unique([...m.deps,...importDeps,...styleDeps(text),...(m.assertions?[p+'#expectations']:[])]);
+    if(m.assertions)nodes.push({id:p+'#expectations',path:p,kind:'source',risk:'local',opaque:false,digest:digest(JSON.stringify(m.assertions.sites.map(s=>[s.id,s.digest]))),deps:[]});
     if(m.css){
      nodes.push({id:p,path:p,kind:'source',risk:'local',opaque:false,digest:digest('stylesheet '+p),deps:[p+'#shell',...m.css.units.map(u=>p+'#'+u.id)]});
      nodes.push({id:p+'#shell',path:p,kind:'source',risk:'unknown',opaque:false,digest:digest(m.css.shell),deps:m.deps});

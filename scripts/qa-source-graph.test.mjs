@@ -2,10 +2,37 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {createSourceAdapter} from './qa-source-graph.mjs';
 import {preparePlan} from './qa-impact-ci.mjs';
 import {cssUnits,selectorRequirements} from './qa-css-units.mjs';
+import assertionTools from './qa-assertions.cjs';
 const base='a'.repeat(40),head='b'.repeat(40);
 const files={'src/Hero.tsx':'export const Hero = () => "Hero";','src/CRM.ts':'export const submit = () => "submit";','src/Nav.ts':'export const Nav = () => "nav";','src/Page.tsx':'import {Hero} from "./Hero"; import {Nav} from "./Nav"; export const Page = () => Hero()+Nav();','tests/hero.test.ts':'import {Page} from "../src/Page"; console.assert(Page());','tests/crm.test.ts':'import {submit} from "../src/CRM"; console.assert(submit());'};
 const ctx=f=>({listPaths:()=>Object.keys(f),read:p=>f[p]});
 const adapter=createSourceAdapter({groups:{unit:/^tests\/.*\.test\.ts$/}});
+
+test('expectation partition preserves assertion kinds, actual values, thresholds, fixtures and object keys',()=>{
+ const code='const assert=require("node:assert/strict");assert.deepEqual(render(),{title:"old",size:12});assert(width>=44);';
+ const before=assertionTools.splitAssertions(code,'tests/view.test.js');
+ const next=assertionTools.splitAssertions(code.replace('"old"','"approved"').replace('size:12','size:14'),'tests/view.test.js');
+ assert.equal(before.shapeDigest,next.shapeDigest);assert.equal(before.sites.length,1);assert.notEqual(before.sites[0].digest,next.sites[0].digest);
+ for(const edited of [code.replace('deepEqual','equal'),code.replace('render()','other()'),code.replace('>=44','>=0'),code.replace('title:','label:'),code+'\nsetup({width:12});'])assert.notEqual(assertionTools.splitAssertions(edited,'tests/view.test.js').shapeDigest,before.shapeDigest);
+ assert.notEqual(assertionTools.splitAssertions('/** @jsxImportSource other-runtime */\n'+code,'tests/view.test.js').shapeDigest,before.shapeDigest);
+ const vitest='import {expect as check} from "vitest";check(render()).toHaveAttribute("title","old");check(width).toBeGreaterThan(44);';
+ assert.equal(assertionTools.splitAssertions(vitest,'test.ts').shapeDigest,assertionTools.splitAssertions(vitest.replace('"old"','"new"'),'test.ts').shapeDigest);
+ for(const next of [vitest.replace('"title"','"other"'),vitest.replace('Than(44)','Than(0)')])assert.notEqual(assertionTools.splitAssertions(next,'test.ts').shapeDigest,assertionTools.splitAssertions(vitest,'test.ts').shapeDigest);
+});
+
+test('shadowed, reassigned and unknown assertion bindings are never treated as literal expectation sites',()=>{
+ for(const code of ['const assert=require("node:assert/strict");function f(assert){assert.equal(x,"old");}', 'const assert=require("node:assert/strict");assert.equal=custom;assert.equal(x,"old");','const assert=require("node:assert/strict");function f([assert]){assert.equal(x,"old");}', 'function f(require){const assert=require("node:assert/strict");assert.equal(x,"old");}', 'const assert=custom;assert.equal(x,"old");'])assert.equal(assertionTools.splitAssertions(code,'test.js').sites.length,0,code);
+});
+
+test('reviewed expectation changes select their existing consumer; unreviewed or structural test edits stay full',async()=>{
+ const before={'src/hero.mjs':'export function hero(){return "old"}', 'src/crm.mjs':'export function crm(){return "crm"}', 'tests/hero.test.ts':'import {strictEqual} from "node:assert";import {hero} from "../src/hero.mjs";strictEqual(hero(),"old");','tests/crm.test.ts':'import {crm} from "../src/crm.mjs";console.assert(crm());'};
+ const next={...before,'src/hero.mjs':before['src/hero.mjs'].replace('"old"','"approved"'),'tests/hero.test.ts':before['tests/hero.test.ts'].replace('"old"','"approved"')};
+ const context=(files,approved)=>({...ctx(files),approvedTestUpdates:approved});
+ const plan=async(a,b,approved)=>preparePlan({base,head,changes:[{path:'src/hero.mjs',status:'M'},{path:'tests/hero.test.ts',status:'M'}],before:await adapter.snapshot(context(a,approved)),after:await adapter.snapshot(context(b,approved)),inventory:adapter.inventory(ctx(b))});
+ assert.deepEqual((await plan(before,next,['tests/hero.test.ts'])).tests,['tests/hero.test.ts']);
+ assert.equal((await plan(before,next,[])).mode,'full');
+ assert.equal((await plan(before,{...next,'tests/hero.test.ts':next['tests/hero.test.ts'].replace('strictEqual(hero(),','strictEqual(true,')},['tests/hero.test.ts'])).mode,'full');
+});
 test('absolute page URLs are not relative source imports; actual public asset paths remain dependencies',async()=>{
  const before={'src/routes/index.tsx':'export function Index(){return <h1>Hero</h1>}', 'src/routes/contact.tsx':'export function Contact(){return <><a href="/">Home</a><a href="#details">Details</a></>}', 'public/logo.svg':'<svg/>', 'src/Logo.tsx':'export function Logo(){return <img src="/logo.svg"/>}', 'tests/hero.test.ts':'import {Index} from "../src/routes/index";console.assert(Index());', 'tests/contact.test.ts':'import {Contact} from "../src/routes/contact";console.assert(Contact());','tests/logo.test.ts':'import {Logo} from "../src/Logo";console.assert(Logo());'};
  before['src/routes/contact.tsx']+='\nexport const domain = "example.invalid".includes(".");';

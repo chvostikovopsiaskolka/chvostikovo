@@ -24,13 +24,19 @@ function assess({base,head,changes,read,review,expectedTests}={}){
  if(!Array.isArray(review.tests)||!review.tests.length||review.tests.some(t=>!t||!testFile(t.path)&&!expectedTests?.includes(t.path)||!['current','updated'].includes(t.status)||typeof t.evidence!=='string'||t.evidence.trim().length<12||t.digest!==hash(read(t.path))||(t.status==='updated'&&(!t.approvedContract||t.securityPreserved!==true))))return blocked('missing current assertion evidence, approved contract or preserved security');
  if(!Array.isArray(expectedTests)||!expectedTests.length||expectedTests.some(p=>!review.tests.some(t=>t.path===p)))return blocked('affected test inventory missing or not fully reviewed');
  if(new Set(review.tests.map(t=>t.path)).size!==review.tests.length)return blocked('duplicate reviewed tests');
- for(const c of product.filter(c=>testFile(c.path)&&c.status!=='D'))if(!review.tests.some(t=>t.path===c.path))return blocked('changed test was not reviewed: '+c.path);
+ for(const c of product.filter(c=>testFile(c.path)&&c.status!=='D'))if(!review.tests.some(t=>t.path===c.path&&t.status==='updated'&&t.approvedContract&&t.securityPreserved===true))return blocked('changed test requires an approved update with preserved security: '+c.path);
  for(const c of product.filter(c=>testFile(c.path)&&c.status==='D'))if(!review.removedTests?.some(t=>t.path===c.path&&typeof t.evidence==='string'&&t.evidence.length>=20&&t.approvedContract&&t.securityPreserved===true))return blocked('deleted regression needs proven duplication/retirement evidence: '+c.path);
  if(review.complete!==true||review.unresolved!==0||typeof review.scopeEvidence!=='string'||review.scopeEvidence.trim().length<20)return blocked('affected historical regression review incomplete');
  return {complete:true,status:'pass',reason:'current candidate-bound assertion review',fingerprint,tests:review.tests.map(t=>t.path)};
 }
 export async function checkFromGit(base,head,{git=execFileSync}={}){
- const run=args=>git('git',args,{encoding:'utf8',maxBuffer:32*1024*1024});
+ const immutableReads=new Map();
+ const cachedGit=(file,args,options)=>{
+  const immutable=args[0]==='show'&&/^[a-f0-9]{40}:/.test(args[1]||'')||args[0]==='ls-tree'&&sha(args.at(-1));
+  const key=immutable?JSON.stringify(args):null;if(key&&immutableReads.has(key))return immutableReads.get(key);
+  const value=git(file,args,options);if(key)immutableReads.set(key,value);return value;
+ };
+ const run=args=>cachedGit('git',args,{encoding:'utf8',maxBuffer:32*1024*1024});
  try{
   for(const s of [base,head]){if(!sha(s))throw Error('exact commits missing');run(['cat-file','-e',s+'^{commit}']);}
   if(run(['rev-parse','HEAD']).trim()!==head||run(['diff','--name-only',head,'--']).trim())throw Error('candidate mismatch or uncommitted tracked changes');
@@ -40,7 +46,7 @@ export async function checkFromGit(base,head,{git=execFileSync}={}){
    const adapter=await import(pathToFileURL(resolve('scripts/qa-project-adapter.mjs')).href);
    const ctx={ref:head,listPaths:()=>run(['ls-tree','-r','--name-only','-z',head]).split('\0').filter(Boolean),read:p=>run(['show',head+':'+p])};
    for(const group of adapter.reviewGroups||['unit']){
-    const plan=await planFromGit(base,head,{git,group});
+    const plan=await planFromGit(base,head,{git:cachedGit,group});
     expectedTests.push(...(plan.mode==='scoped'?plan.tests:await adapter.inventory(ctx,group)));
    }
    expectedTests=[...new Set(expectedTests)];
@@ -67,7 +73,7 @@ export function pushReviewBase(head,target='origin/main',{git=execFileSync,remot
    base=git('git',['config','--local','--get','qa.bootstrapSeed'],options).trim();
    if(!sha(base)||git('git',['rev-list','--max-parents=0',base],options).trim()!==base)throw Error('invalid neutral seed');
    const paths=git('git',['ls-tree','-r','--name-only',base],options).trim().split('\n');
-   if(['.qa/baseline.json','.github/workflows/qa-ci.yml','.githooks/pre-push','scripts/qa-test-sync.mjs','scripts/qa-impact-core.mjs'].some(p=>!paths.includes(p))||paths.some(p=>!/^scripts\/qa-[\w.-]+\.mjs$/.test(p)&&!['.qa/baseline.json','.github/workflows/qa-ci.yml','.githooks/pre-push','.gitattributes'].includes(p)))throw Error('seed contains product or unknown source');
+   if(['.qa/baseline.json','.github/workflows/qa-ci.yml','.githooks/pre-push','scripts/qa-test-sync.mjs','scripts/qa-impact-core.mjs'].some(p=>!paths.includes(p))||paths.some(p=>!/^scripts\/qa-[\w.-]+\.[cm]js$/.test(p)&&!['.qa/baseline.json','.github/workflows/qa-ci.yml','.githooks/pre-push','.gitattributes'].includes(p)))throw Error('seed contains product or unknown source');
    if(git('git',['ls-remote','--heads',remoteName],options).trim())throw Error('remote is not empty');
    bootstrapped=true;
   }catch{throw Error('bootstrap requires a neutral Starter root and a verified empty remote; fetch existing production instead');}
