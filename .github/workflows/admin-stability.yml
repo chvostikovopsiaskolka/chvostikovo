@@ -1,10 +1,12 @@
 name: Admin stability checks
 on:
   pull_request:
-    branches: [ customer-portal-production ]
+    branches:
+      - customer-portal-production
   push:
-    branches: [ customer-portal-production ]
-  workflow_dispatch:
+    branches:
+      - customer-portal-production
+  workflow_dispatch: null
 concurrency:
   group: customer-ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -19,7 +21,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: "22"
       - name: Reuse pinned QA parser
         uses: actions/cache@v4
         id: qa-parser-cache
@@ -42,33 +44,8 @@ jobs:
           HEAD_SHA: ${{ github.sha }}
           QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
         run: node scripts/qa-test-sync.mjs "$BASE_SHA" "$HEAD_SHA"
-      - name: Inspect candidate dependency selection without narrowing execution
-        run: QA_RUNTIME_NODE_MODULES="$RUNNER_TEMP/qa-parser/node_modules" node scripts/qa-impact-ci.mjs "${{ github.event.pull_request.base.sha || github.event.before }}" "${{ github.sha }}" unit --plan --shadow
       - name: Verify QA impact selector
-        run: node --test tests/customer-ci-impact.test.cjs
-      - name: Select QA scope from exact candidate diff
-        id: impact
-        shell: bash
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-          HEAD_SHA: ${{ github.sha }}
-        run: |
-          result="$(node tools/customer-ci-impact.cjs "$BASE_SHA" "$HEAD_SHA")"
-          printf '%s\n' "$result" >> "$GITHUB_OUTPUT"
-          echo "QA-SCOPE-01 base=$BASE_SHA head=$HEAD_SHA $result" >> "$GITHUB_STEP_SUMMARY"
-      - name: Preflight customer release version contract
-        run: node tests/customer-release-contract.cjs
-      - name: Auth registration, confirmation and errors v418
-        run: node tests/customer-auth-recovery-v418.cjs
-      - name: Bilingual customer UI invariant v409
-        run: node tests/customer-locale-v409.cjs
-      - name: Dog profile and vaccine-only continuation v413
-        run: |
-          node --check app.js
-          node --check customer-locale-v409.js
-          node tests/customer-onboarding-v413.cjs
-      - name: External product catalog dock v414
-        run: node tests/customer-shop-v414.cjs
+        run: node --test scripts/qa-customer-dependencies.test.mjs
       - name: Reuse pinned jsdom26.1.0-ts5.8.3-pglite0.5.10
         uses: actions/cache@v4
         id: customer-runtime-cache
@@ -83,13 +60,122 @@ jobs:
           mkdir -p tests/shared-v244
           ln -s "$RUNNER_TEMP/chvo-admin-deps/node_modules" tests/shared-v244/node_modules
           echo "NODE_PATH=$RUNNER_TEMP/chvo-admin-deps/node_modules" >> "$GITHUB_ENV"
+      - name: Resolve exact dependency cache inputs
+        id: qa-profile-keys
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
+          QA_DEPENDENCY_EVIDENCE: ${{ runner.temp }}/qa-customer-unit-cache/evidence.json
+          QA_PROFILE_DIR: ${{ runner.temp }}/qa-customer-unit-observations
+          QA_PLAN_FILE: ${{ runner.temp }}/qa-customer-unit-plan.json
+        run: |-
+          base_key="$(node tools/customer-ci-impact.cjs --key unit "$BASE_SHA" 2>/dev/null || printf unavailable)"
+          head_key="$(node tools/customer-ci-impact.cjs --key unit "$HEAD_SHA" 2>/dev/null || printf unavailable)"
+          printf "base=%s\nhead=%s\n" "$base_key" "$head_key" >> "$GITHUB_OUTPUT"
+      - name: Restore only exact same-runtime dependency observations
+        id: qa-dependencies
+        if: steps.qa-profile-keys.outputs.base != 'unavailable'
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/qa-customer-unit-cache
+          key: qa-customer-unit-${{ steps.qa-profile-keys.outputs.base }}
+      - name: Select QA scope from exact candidate diff
+        id: impact
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
+          QA_DEPENDENCY_EVIDENCE: ${{ runner.temp }}/qa-customer-unit-cache/evidence.json
+          QA_PROFILE_DIR: ${{ runner.temp }}/qa-customer-unit-observations
+          QA_PLAN_FILE: ${{ runner.temp }}/qa-customer-unit-plan.json
+        run: |-
+          result="$(node tools/customer-ci-impact.cjs "$BASE_SHA" "$HEAD_SHA" unit)"
+          printf "%s\n" "$result" >> "$GITHUB_OUTPUT"
+      - name: Preflight customer release version contract
+        id: qa_mandatory_release
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
+          QA_DEPENDENCY_EVIDENCE: ${{ runner.temp }}/qa-customer-unit-cache/evidence.json
+          QA_PROFILE_DIR: ${{ runner.temp }}/qa-customer-unit-observations
+          QA_PLAN_FILE: ${{ runner.temp }}/qa-customer-unit-plan.json
+          NODE_OPTIONS: --require ${{ github.workspace }}/scripts/qa-profile-io.cjs --require ${{ github.workspace }}/scripts/qa-profile-dom.cjs
+        run: node tests/customer-release-contract.cjs
+      - name: Auth registration, confirmation and errors v418
+        if: steps.impact.outputs.scope == 'full'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
+          QA_DEPENDENCY_EVIDENCE: ${{ runner.temp }}/qa-customer-unit-cache/evidence.json
+          QA_PROFILE_DIR: ${{ runner.temp }}/qa-customer-unit-observations
+          QA_PLAN_FILE: ${{ runner.temp }}/qa-customer-unit-plan.json
+          NODE_OPTIONS: --require ${{ github.workspace }}/scripts/qa-profile-io.cjs --require ${{ github.workspace }}/scripts/qa-profile-dom.cjs
+        run: node tests/customer-auth-recovery-v418.cjs
+      - name: Bilingual customer UI invariant v409
+        if: steps.impact.outputs.scope == 'full'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
+          QA_DEPENDENCY_EVIDENCE: ${{ runner.temp }}/qa-customer-unit-cache/evidence.json
+          QA_PROFILE_DIR: ${{ runner.temp }}/qa-customer-unit-observations
+          QA_PLAN_FILE: ${{ runner.temp }}/qa-customer-unit-plan.json
+          NODE_OPTIONS: --require ${{ github.workspace }}/scripts/qa-profile-io.cjs --require ${{ github.workspace }}/scripts/qa-profile-dom.cjs
+        run: node tests/customer-locale-v409.cjs
+      - name: Dog profile and vaccine-only continuation v413
+        if: steps.impact.outputs.scope == 'full'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
+          QA_DEPENDENCY_EVIDENCE: ${{ runner.temp }}/qa-customer-unit-cache/evidence.json
+          QA_PROFILE_DIR: ${{ runner.temp }}/qa-customer-unit-observations
+          QA_PLAN_FILE: ${{ runner.temp }}/qa-customer-unit-plan.json
+          NODE_OPTIONS: --require ${{ github.workspace }}/scripts/qa-profile-io.cjs --require ${{ github.workspace }}/scripts/qa-profile-dom.cjs
+        run: |
+          node --check app.js
+          node --check customer-locale-v409.js
+          node tests/customer-onboarding-v413.cjs
+      - name: External product catalog dock v414
+        if: steps.impact.outputs.scope == 'full'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
+          QA_DEPENDENCY_EVIDENCE: ${{ runner.temp }}/qa-customer-unit-cache/evidence.json
+          QA_PROFILE_DIR: ${{ runner.temp }}/qa-customer-unit-observations
+          QA_PLAN_FILE: ${{ runner.temp }}/qa-customer-unit-plan.json
+          NODE_OPTIONS: --require ${{ github.workspace }}/scripts/qa-profile-io.cjs --require ${{ github.workspace }}/scripts/qa-profile-dom.cjs
+        run: node tests/customer-shop-v414.cjs
       - name: Customer access and abuse ceilings v336
+        id: qa_mandatory_security
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
+          QA_DEPENDENCY_EVIDENCE: ${{ runner.temp }}/qa-customer-unit-cache/evidence.json
+          QA_PROFILE_DIR: ${{ runner.temp }}/qa-customer-unit-observations
+          QA_PLAN_FILE: ${{ runner.temp }}/qa-customer-unit-plan.json
+          NODE_OPTIONS: --require ${{ github.workspace }}/scripts/qa-profile-io.cjs --require ${{ github.workspace }}/scripts/qa-profile-dom.cjs
         run: |
           node tests/security-access-v336.mjs
           node tests/security-handlers-v336.mjs
           node tests/admin-access-v336.cjs
       - name: Customer proof deletion and grouped errors v392
         if: steps.impact.outputs.scope == 'full'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
+          QA_DEPENDENCY_EVIDENCE: ${{ runner.temp }}/qa-customer-unit-cache/evidence.json
+          QA_PROFILE_DIR: ${{ runner.temp }}/qa-customer-unit-observations
+          QA_PLAN_FILE: ${{ runner.temp }}/qa-customer-unit-plan.json
+          NODE_OPTIONS: --require ${{ github.workspace }}/scripts/qa-profile-io.cjs --require ${{ github.workspace }}/scripts/qa-profile-dom.cjs
         run: |
           node tests/customer-proof-delete-v392.mjs
           node tests/customer-proof-delete-v392.cjs
@@ -99,9 +185,25 @@ jobs:
           node tests/vaccination-first-review-l4-v420.cjs
       - name: Vaccination push grouping v343
         if: steps.impact.outputs.scope == 'full'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
+          QA_DEPENDENCY_EVIDENCE: ${{ runner.temp }}/qa-customer-unit-cache/evidence.json
+          QA_PROFILE_DIR: ${{ runner.temp }}/qa-customer-unit-observations
+          QA_PLAN_FILE: ${{ runner.temp }}/qa-customer-unit-plan.json
+          NODE_OPTIONS: --require ${{ github.workspace }}/scripts/qa-profile-io.cjs --require ${{ github.workspace }}/scripts/qa-profile-dom.cjs
         run: node tests/vaccine-push-batch-v343.cjs
       - name: Private OpenTelemetry ingestion and actual admin v345
         if: steps.impact.outputs.scope == 'full'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
+          QA_DEPENDENCY_EVIDENCE: ${{ runner.temp }}/qa-customer-unit-cache/evidence.json
+          QA_PROFILE_DIR: ${{ runner.temp }}/qa-customer-unit-observations
+          QA_PLAN_FILE: ${{ runner.temp }}/qa-customer-unit-plan.json
+          NODE_OPTIONS: --require ${{ github.workspace }}/scripts/qa-profile-io.cjs --require ${{ github.workspace }}/scripts/qa-profile-dom.cjs
         run: |
           npm ci --prefix tools/telemetry-runtime --ignore-scripts
           node tools/build-telemetry-v345.cjs
@@ -112,6 +214,14 @@ jobs:
           ADMIN_SOURCE=/tmp/admin-candidate-v345.html node tests/admin-loader-auth-v323.cjs
       - name: Default capacity and admin boot v322
         if: steps.impact.outputs.scope == 'full'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
+          QA_DEPENDENCY_EVIDENCE: ${{ runner.temp }}/qa-customer-unit-cache/evidence.json
+          QA_PROFILE_DIR: ${{ runner.temp }}/qa-customer-unit-observations
+          QA_PLAN_FILE: ${{ runner.temp }}/qa-customer-unit-plan.json
+          NODE_OPTIONS: --require ${{ github.workspace }}/scripts/qa-profile-io.cjs --require ${{ github.workspace }}/scripts/qa-profile-dom.cjs
         run: |
           node tools/build-admin-capacity-v322.cjs
           node tests/admin-capacity-db-v322.mjs
@@ -120,6 +230,14 @@ jobs:
           ADMIN_SOURCE=/tmp/admin-candidate-v322.html node tests/admin-proofs-v321.cjs
       - name: Admin loading and remembered-session regression v323
         if: steps.impact.outputs.scope == 'full'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
+          QA_DEPENDENCY_EVIDENCE: ${{ runner.temp }}/qa-customer-unit-cache/evidence.json
+          QA_PROFILE_DIR: ${{ runner.temp }}/qa-customer-unit-observations
+          QA_PLAN_FILE: ${{ runner.temp }}/qa-customer-unit-plan.json
+          NODE_OPTIONS: --require ${{ github.workspace }}/scripts/qa-profile-io.cjs --require ${{ github.workspace }}/scripts/qa-profile-dom.cjs
         run: |
           node tools/build-admin-loader-v323.cjs
           node tests/admin-loader-auth-v323.cjs
@@ -128,9 +246,25 @@ jobs:
           ADMIN_SOURCE=/tmp/admin-candidate-v323.html node tests/admin-proofs-v321.cjs
       - name: Assembled admin startup and analytics
         if: steps.impact.outputs.scope == 'full'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
+          QA_DEPENDENCY_EVIDENCE: ${{ runner.temp }}/qa-customer-unit-cache/evidence.json
+          QA_PROFILE_DIR: ${{ runner.temp }}/qa-customer-unit-observations
+          QA_PLAN_FILE: ${{ runner.temp }}/qa-customer-unit-plan.json
+          NODE_OPTIONS: --require ${{ github.workspace }}/scripts/qa-profile-io.cjs --require ${{ github.workspace }}/scripts/qa-profile-dom.cjs
         run: node tests/admin-runtime-v275.cjs
       - name: Account-scoped admin chat v325
         if: steps.impact.outputs.scope == 'full'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
+          QA_DEPENDENCY_EVIDENCE: ${{ runner.temp }}/qa-customer-unit-cache/evidence.json
+          QA_PROFILE_DIR: ${{ runner.temp }}/qa-customer-unit-observations
+          QA_PLAN_FILE: ${{ runner.temp }}/qa-customer-unit-plan.json
+          NODE_OPTIONS: --require ${{ github.workspace }}/scripts/qa-profile-io.cjs --require ${{ github.workspace }}/scripts/qa-profile-dom.cjs
         run: |
           node tools/build-admin-chat-v325.cjs
           node tests/admin-chat-v325.cjs
@@ -138,14 +272,38 @@ jobs:
           ADMIN_SOURCE=/tmp/admin-candidate-v325.html node tests/admin-proofs-v321.cjs
       - name: Customer locale signup, bilingual modal and terms safety v411
         if: steps.impact.outputs.scope == 'full'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
+          QA_DEPENDENCY_EVIDENCE: ${{ runner.temp }}/qa-customer-unit-cache/evidence.json
+          QA_PROFILE_DIR: ${{ runner.temp }}/qa-customer-unit-observations
+          QA_PLAN_FILE: ${{ runner.temp }}/qa-customer-unit-plan.json
+          NODE_OPTIONS: --require ${{ github.workspace }}/scripts/qa-profile-io.cjs --require ${{ github.workspace }}/scripts/qa-profile-dom.cjs
         run: |
           node tests/customer-locale-v409-browser.cjs
           node tests/customer-legal-v411.cjs
       - name: Customer loading motion lifecycle
         if: steps.impact.outputs.scope == 'full'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
+          QA_DEPENDENCY_EVIDENCE: ${{ runner.temp }}/qa-customer-unit-cache/evidence.json
+          QA_PROFILE_DIR: ${{ runner.temp }}/qa-customer-unit-observations
+          QA_PLAN_FILE: ${{ runner.temp }}/qa-customer-unit-plan.json
+          NODE_OPTIONS: --require ${{ github.workspace }}/scripts/qa-profile-io.cjs --require ${{ github.workspace }}/scripts/qa-profile-dom.cjs
         run: node tests/loading-motion-v317.cjs
       - name: Staff vaccination photo management v321
         if: steps.impact.outputs.scope == 'full'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
+          QA_DEPENDENCY_EVIDENCE: ${{ runner.temp }}/qa-customer-unit-cache/evidence.json
+          QA_PROFILE_DIR: ${{ runner.temp }}/qa-customer-unit-observations
+          QA_PLAN_FILE: ${{ runner.temp }}/qa-customer-unit-plan.json
+          NODE_OPTIONS: --require ${{ github.workspace }}/scripts/qa-profile-io.cjs --require ${{ github.workspace }}/scripts/qa-profile-dom.cjs
         run: |
           node tools/build-admin-proofs-v321.cjs
           node tests/admin-proofs-v321.cjs
@@ -154,15 +312,38 @@ jobs:
           ADMIN_SOURCE=/tmp/admin-candidate-v321.html node tests/admin-existing-v275.cjs
       - name: Existing photo, CRM, booking and recovery invariants
         if: steps.impact.outputs.scope == 'full'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
+          QA_DEPENDENCY_EVIDENCE: ${{ runner.temp }}/qa-customer-unit-cache/evidence.json
+          QA_PROFILE_DIR: ${{ runner.temp }}/qa-customer-unit-observations
+          QA_PLAN_FILE: ${{ runner.temp }}/qa-customer-unit-plan.json
+          NODE_OPTIONS: --require ${{ github.workspace }}/scripts/qa-profile-io.cjs --require ${{ github.workspace }}/scripts/qa-profile-dom.cjs
         run: node tests/admin-existing-v275.cjs
       - name: Viewport transitions and push grammar
         if: steps.impact.outputs.scope == 'full'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
+          QA_DEPENDENCY_EVIDENCE: ${{ runner.temp }}/qa-customer-unit-cache/evidence.json
+          QA_PROFILE_DIR: ${{ runner.temp }}/qa-customer-unit-observations
+          QA_PLAN_FILE: ${{ runner.temp }}/qa-customer-unit-plan.json
+          NODE_OPTIONS: --require ${{ github.workspace }}/scripts/qa-profile-io.cjs --require ${{ github.workspace }}/scripts/qa-profile-dom.cjs
         run: |
           node tests/admin-nav-v275.cjs
           node tests/admin-push-v275.cjs
-
       - name: Vaccine and mobile stats regression against assembled v287
         if: steps.impact.outputs.scope == 'full'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
+          QA_DEPENDENCY_EVIDENCE: ${{ runner.temp }}/qa-customer-unit-cache/evidence.json
+          QA_PROFILE_DIR: ${{ runner.temp }}/qa-customer-unit-observations
+          QA_PLAN_FILE: ${{ runner.temp }}/qa-customer-unit-plan.json
+          NODE_OPTIONS: --require ${{ github.workspace }}/scripts/qa-profile-io.cjs --require ${{ github.workspace }}/scripts/qa-profile-dom.cjs
         run: |
           node tools/build-admin-mobile-v287.cjs
           node tests/customer-vaccine-v287.cjs
@@ -173,9 +354,16 @@ jobs:
           ADMIN_SOURCE=../admin-v287.html node tests/admin-existing-v275.cjs
           ADMIN_SOURCE=../admin-v287.html node tests/admin-attendance-v283.cjs
           ADMIN_SOURCE=../admin-v287.html node tests/admin-batch-approval-v284.cjs
-
       - name: Customer reservation controls v326
         if: steps.impact.outputs.scope == 'full'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
+          QA_DEPENDENCY_EVIDENCE: ${{ runner.temp }}/qa-customer-unit-cache/evidence.json
+          QA_PROFILE_DIR: ${{ runner.temp }}/qa-customer-unit-observations
+          QA_PLAN_FILE: ${{ runner.temp }}/qa-customer-unit-plan.json
+          NODE_OPTIONS: --require ${{ github.workspace }}/scripts/qa-profile-io.cjs --require ${{ github.workspace }}/scripts/qa-profile-dom.cjs
         run: |
           node tests/customer-liquid-v3.cjs
           node tests/customer-liquid-v364.cjs
@@ -196,52 +384,114 @@ jobs:
           node tests/customer-guide-db-v358.cjs
           node tests/customer-taxi-cancel-v326.mjs
           node tests/taxi-notification-v326.cjs
-
       - name: Reservation replan and legacy taxi v327
         if: steps.impact.outputs.scope == 'full'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
+          QA_DEPENDENCY_EVIDENCE: ${{ runner.temp }}/qa-customer-unit-cache/evidence.json
+          QA_PROFILE_DIR: ${{ runner.temp }}/qa-customer-unit-observations
+          QA_PLAN_FILE: ${{ runner.temp }}/qa-customer-unit-plan.json
+          NODE_OPTIONS: --require ${{ github.workspace }}/scripts/qa-profile-io.cjs --require ${{ github.workspace }}/scripts/qa-profile-dom.cjs
         run: |
           node tests/customer-replan-auto-v327.mjs
           node tests/reservation-taxi-v327.mjs
-
       - name: Taxi directions, pricing and actual admin v329
         if: steps.impact.outputs.scope == 'full'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
+          QA_DEPENDENCY_EVIDENCE: ${{ runner.temp }}/qa-customer-unit-cache/evidence.json
+          QA_PROFILE_DIR: ${{ runner.temp }}/qa-customer-unit-observations
+          QA_PLAN_FILE: ${{ runner.temp }}/qa-customer-unit-plan.json
+          NODE_OPTIONS: --require ${{ github.workspace }}/scripts/qa-profile-io.cjs --require ${{ github.workspace }}/scripts/qa-profile-dom.cjs
         run: |
           node tools/build-admin-taxi-v329.cjs
           node tests/admin-taxi-v329.cjs
           node tests/taxi-directions-v329.mjs
           node tests/taxi-notification-v329.cjs
-
       - name: Booking requests until day-before 19:00 v331
         if: steps.impact.outputs.scope == 'full'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
+          QA_DEPENDENCY_EVIDENCE: ${{ runner.temp }}/qa-customer-unit-cache/evidence.json
+          QA_PROFILE_DIR: ${{ runner.temp }}/qa-customer-unit-observations
+          QA_PLAN_FILE: ${{ runner.temp }}/qa-customer-unit-plan.json
+          NODE_OPTIONS: --require ${{ github.workspace }}/scripts/qa-profile-io.cjs --require ${{ github.workspace }}/scripts/qa-profile-dom.cjs
         run: node tests/booking-deadline-v331.mjs
-
       - name: Owner booking review and actual admin update source v334
         if: steps.impact.outputs.scope == 'full'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
+          QA_DEPENDENCY_EVIDENCE: ${{ runner.temp }}/qa-customer-unit-cache/evidence.json
+          QA_PROFILE_DIR: ${{ runner.temp }}/qa-customer-unit-observations
+          QA_PLAN_FILE: ${{ runner.temp }}/qa-customer-unit-plan.json
+          NODE_OPTIONS: --require ${{ github.workspace }}/scripts/qa-profile-io.cjs --require ${{ github.workspace }}/scripts/qa-profile-dom.cjs
         run: |
           node tools/build-admin-owner-review-v334.cjs
           node tests/admin-owner-review-v334.cjs
           ADMIN_SOURCE=/tmp/admin-candidate-v334.html node tests/admin-taxi-v329.cjs
           ADMIN_SOURCE=/tmp/admin-candidate-v334.html node tests/admin-runtime-v275.cjs
-
       - name: Compact admin week and four taxi choices v335
         if: steps.impact.outputs.scope == 'full'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
+          QA_DEPENDENCY_EVIDENCE: ${{ runner.temp }}/qa-customer-unit-cache/evidence.json
+          QA_PROFILE_DIR: ${{ runner.temp }}/qa-customer-unit-observations
+          QA_PLAN_FILE: ${{ runner.temp }}/qa-customer-unit-plan.json
+          NODE_OPTIONS: --require ${{ github.workspace }}/scripts/qa-profile-io.cjs --require ${{ github.workspace }}/scripts/qa-profile-dom.cjs
         run: |
           node tools/build-admin-compact-week-v335.cjs
           ADMIN_SOURCE=/tmp/admin-candidate-v335.html node tests/admin-owner-review-v334.cjs
           ADMIN_SOURCE=/tmp/admin-candidate-v335.html node tests/admin-taxi-v329.cjs
           ADMIN_SOURCE=/tmp/admin-candidate-v335.html node tests/admin-runtime-v275.cjs
-
-      - name: Targeted customer presentation regression
-        if: steps.impact.outputs.scope != 'full'
-        run: |
-          node tests/customer-design.cjs
-          node tests/customer-mobile-v393.cjs
-          node tests/customer-locale-v409-browser.cjs
-          node tests/customer-legal-v411.cjs
-      - name: Guide module regression
-        if: steps.impact.outputs.scope == 'guide'
-        run: node tests/customer-guide-v358.cjs
-
+      - name: Run only proven affected product regressions
+        if: steps.impact.outputs.scope == 'scoped'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
+          QA_DEPENDENCY_EVIDENCE: ${{ runner.temp }}/qa-customer-unit-cache/evidence.json
+          QA_PROFILE_DIR: ${{ runner.temp }}/qa-customer-unit-observations
+          QA_PLAN_FILE: ${{ runner.temp }}/qa-customer-unit-plan.json
+          NODE_OPTIONS: --require ${{ github.workspace }}/scripts/qa-profile-io.cjs --require ${{ github.workspace }}/scripts/qa-profile-dom.cjs
+        run: node tools/customer-ci-impact.cjs --run unit "$QA_PLAN_FILE"
+      - name: Preserved historical regressions from retired manual scopes
+        if: steps.impact.outputs.scope == 'full'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          QA_PROFILE_DIR: ${{ runner.temp }}/qa-customer-unit-observations
+          NODE_OPTIONS: --require ${{ github.workspace }}/scripts/qa-profile-io.cjs --require ${{ github.workspace }}/scripts/qa-profile-dom.cjs
+        run: |-
+          node tests/customer-release-contract.cjs
+          node tests/security-access-v336.mjs
+          node tests/security-handlers-v336.mjs
+          node tests/admin-access-v336.cjs
+      - name: Refresh bounded dependency observations after successful tests
+        id: qa-profile
+        if: success() && steps.qa-profile-keys.outputs.head != 'unavailable'
+        continue-on-error: true
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          QA_PLAN_FILE: ${{ runner.temp }}/qa-customer-unit-plan.json
+          QA_PROFILE_DIR: ${{ runner.temp }}/qa-customer-unit-observations
+          QA_DEPENDENCY_EVIDENCE: ${{ runner.temp }}/qa-customer-unit-cache/evidence.json
+          QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
+        run: node scripts/qa-profile-dependencies.mjs --assemble unit "${{ runner.temp }}/qa-customer-unit-cache/evidence.json"
+      - name: Save exact successful dependency evidence
+        if: success() && steps.qa-profile.outputs.ready == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/qa-customer-unit-cache
+          key: qa-customer-unit-${{ steps.qa-profile-keys.outputs.head }}
   liquid-v3-browser:
     runs-on: ubuntu-latest
     env:
@@ -252,7 +502,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: "22"
       - name: Reuse pinned QA parser
         uses: actions/cache@v4
         id: qa-parser-cache
@@ -274,23 +524,7 @@ jobs:
           QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
         run: node scripts/qa-test-sync.mjs "$BASE_SHA" "$HEAD_SHA"
       - name: Verify QA impact selector
-        run: node --test tests/customer-ci-impact.test.cjs
-      - name: Select QA scope from exact candidate diff
-        id: impact
-        shell: bash
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-          HEAD_SHA: ${{ github.sha }}
-        run: |
-          result="$(node tools/customer-ci-impact.cjs "$BASE_SHA" "$HEAD_SHA")"
-          printf '%s\n' "$result" >> "$GITHUB_OUTPUT"
-          echo "QA-SCOPE-01 base=$BASE_SHA head=$HEAD_SHA $result" >> "$GITHUB_STEP_SUMMARY"
-      - name: Reproduce vendored optical bundle
-        if: steps.impact.outputs.scope == 'full'
-        run: |
-          npm ci --prefix tools/liquid-v3 --ignore-scripts
-          node tools/build-liquid-v3.cjs
-          git diff --exit-code -- vendor/simple-liquid-glass/webgl.js
+        run: node --test scripts/qa-customer-dependencies.test.mjs
       - name: Reuse pinned playwright1.62.1-pngjs7.0.0
         uses: actions/cache@v4
         id: customer-runtime-cache
@@ -310,8 +544,56 @@ jobs:
           key: playwright-1.62.1-${{ runner.os }}-${{ runner.arch }}
       - name: Install required browser system dependencies and missing binaries
         run: '"$RUNNER_TEMP/chvo-v3-browser/node_modules/.bin/playwright" install --with-deps chromium webkit'
+      - name: Resolve exact dependency cache inputs
+        id: qa-profile-keys
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
+          QA_DEPENDENCY_EVIDENCE: ${{ runner.temp }}/qa-customer-browser-cache/evidence.json
+          QA_PROFILE_DIR: ${{ runner.temp }}/qa-customer-browser-observations
+          QA_PLAN_FILE: ${{ runner.temp }}/qa-customer-browser-plan.json
+        run: |-
+          base_key="$(node tools/customer-ci-impact.cjs --key browser "$BASE_SHA" 2>/dev/null || printf unavailable)"
+          head_key="$(node tools/customer-ci-impact.cjs --key browser "$HEAD_SHA" 2>/dev/null || printf unavailable)"
+          printf "base=%s\nhead=%s\n" "$base_key" "$head_key" >> "$GITHUB_OUTPUT"
+      - name: Restore only exact same-runtime dependency observations
+        id: qa-dependencies
+        if: steps.qa-profile-keys.outputs.base != 'unavailable'
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/qa-customer-browser-cache
+          key: qa-customer-browser-${{ steps.qa-profile-keys.outputs.base }}
+      - name: Select QA scope from exact candidate diff
+        id: impact
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
+          QA_DEPENDENCY_EVIDENCE: ${{ runner.temp }}/qa-customer-browser-cache/evidence.json
+          QA_PROFILE_DIR: ${{ runner.temp }}/qa-customer-browser-observations
+          QA_PLAN_FILE: ${{ runner.temp }}/qa-customer-browser-plan.json
+        run: |-
+          result="$(node tools/customer-ci-impact.cjs "$BASE_SHA" "$HEAD_SHA" browser)"
+          printf "%s\n" "$result" >> "$GITHUB_OUTPUT"
+      - name: Reproduce vendored optical bundle
+        if: steps.impact.outputs.scope == 'full'
+        run: |
+          npm ci --prefix tools/liquid-v3 --ignore-scripts
+          node tools/build-liquid-v3.cjs
+          git diff --exit-code -- vendor/simple-liquid-glass/webgl.js
       - name: Current customer browser regression and pixel proof
         if: steps.impact.outputs.scope == 'full'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
+          QA_DEPENDENCY_EVIDENCE: ${{ runner.temp }}/qa-customer-browser-cache/evidence.json
+          QA_PROFILE_DIR: ${{ runner.temp }}/qa-customer-browser-observations
+          QA_PLAN_FILE: ${{ runner.temp }}/qa-customer-browser-plan.json
+          NODE_OPTIONS: --require ${{ github.workspace }}/scripts/qa-profile-io.cjs --require ${{ github.workspace }}/scripts/qa-profile-dom.cjs
         run: |
           node tests/customer-session-rotation-browser.cjs
           V3_ENGINE=webkit node tests/customer-session-rotation-browser.cjs
@@ -359,29 +641,34 @@ jobs:
           V3_ENGINE=webkit node tests/customer-guide-browser-v358.cjs
           node tests/customer-bella-pilot-v450-browser.cjs
           V3_ENGINE=webkit node tests/customer-bella-pilot-v450-browser.cjs
-      - name: Scoped browser smoke and navigation in both engines
-        if: steps.impact.outputs.scope != 'full'
-        run: |
-          node tests/customer-mobile-v393-browser.cjs
-          V3_ENGINE=webkit node tests/customer-mobile-v393-browser.cjs
-          node tests/customer-en-nav-bulletins-v422-browser.cjs
-          V3_ENGINE=webkit node tests/customer-en-nav-bulletins-v422-browser.cjs
-          node tests/customer-bella-pilot-v450-browser.cjs
-          V3_ENGINE=webkit node tests/customer-bella-pilot-v450-browser.cjs
-      - name: Guide browser regression in both engines
-        if: steps.impact.outputs.scope == 'guide'
-        run: |
-          node tests/customer-guide-browser-v358.cjs
-          V3_ENGINE=webkit node tests/customer-guide-browser-v358.cjs
-          node tests/customer-welcome-v403-browser.cjs
-          V3_ENGINE=webkit node tests/customer-welcome-v403-browser.cjs
-      - name: Poll, menu and native dock browser regression
-        if: steps.impact.outputs.scope == 'poll'
-        run: |
-          node tests/customer-polls-pilot-v432-browser.cjs
-          V3_ENGINE=webkit node tests/customer-polls-pilot-v432-browser.cjs
-          V3_ENGINE=webkit node tests/customer-ios-menu-v426-browser.cjs
-          node tests/customer-android-dock-v389-browser.cjs
+      - name: Run only proven affected product regressions
+        if: steps.impact.outputs.scope == 'scoped'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
+          QA_DEPENDENCY_EVIDENCE: ${{ runner.temp }}/qa-customer-browser-cache/evidence.json
+          QA_PROFILE_DIR: ${{ runner.temp }}/qa-customer-browser-observations
+          QA_PLAN_FILE: ${{ runner.temp }}/qa-customer-browser-plan.json
+          NODE_OPTIONS: --require ${{ github.workspace }}/scripts/qa-profile-io.cjs --require ${{ github.workspace }}/scripts/qa-profile-dom.cjs
+        run: node tools/customer-ci-impact.cjs --run browser "$QA_PLAN_FILE"
+      - name: Refresh bounded dependency observations after successful tests
+        id: qa-profile
+        if: success() && steps.qa-profile-keys.outputs.head != 'unavailable'
+        continue-on-error: true
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          QA_PLAN_FILE: ${{ runner.temp }}/qa-customer-browser-plan.json
+          QA_PROFILE_DIR: ${{ runner.temp }}/qa-customer-browser-observations
+          QA_DEPENDENCY_EVIDENCE: ${{ runner.temp }}/qa-customer-browser-cache/evidence.json
+          QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
+        run: node scripts/qa-profile-dependencies.mjs --assemble browser "${{ runner.temp }}/qa-customer-browser-cache/evidence.json"
+      - name: Save exact successful dependency evidence
+        if: success() && steps.qa-profile.outputs.ready == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/qa-customer-browser-cache
+          key: qa-customer-browser-${{ steps.qa-profile-keys.outputs.head }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

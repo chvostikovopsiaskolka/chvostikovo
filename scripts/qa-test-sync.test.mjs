@@ -15,6 +15,13 @@ test('review cannot hide changed historical assertions or duplicate evidence',()
  assert.equal(assessTestSync({...input,review,changes:[...input.changes,{path:'tests/other.test.js',status:'M'}]}).complete,false);
  assert.equal(assessTestSync({...input,review:{...review,tests:[...review.tests,...review.tests]}}).complete,false);
 });
+
+test('a changed test cannot be labelled current to bypass approved update evidence',()=>{
+ const changed={...input,changes:[...input.changes,{path:'tests/hero.test.js',status:'M'}]};
+ const current={...review,fingerprint:assessTestSync(changed).fingerprint};
+ assert.equal(assessTestSync({...changed,review:current}).complete,true);
+ assert.equal(assessTestSync({...changed,review:{...current,tests:[{...current.tests[0],status:'current',approvedContract:undefined,securityPreserved:undefined}]}}).complete,false);
+});
 test('QA infrastructure and documentation do not demand a fictional product review',()=>{
  const r=assessTestSync({...input,changes:[{path:'scripts/qa-impact-ci.mjs',status:'M'},{path:'.github/workflows/check.yml',status:'M'}]});assert.equal(r.complete,true);
 });

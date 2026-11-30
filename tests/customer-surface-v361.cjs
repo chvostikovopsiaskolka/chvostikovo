@@ -21,4 +21,32 @@ assert(js.includes("const APP_BUILD='"+ver.build+"'")&&js.includes("const APP_VE
 assert(sw.includes('shell-'+ver.build));
 assert(!html.includes('?v=v360')&&!sw.includes('?v=v360'));
 assert(html.includes('customer-design.css?v='+ver.build));
+assert(css.includes('#authView.auth-shell[data-auth-mode="signup"]:not(.hidden)')&&css.includes('overflow-y:auto!important'),'signup owns scroll area');
+assert(css.includes('#customerLocaleInMenuV409{flex-direction:column'),'locale centered');
+// CSS-only presentation contracts, independent of functional fixture state.
+assert(fs.readFileSync('customer-design.css','utf8').includes('.booking-day-v37[data-capacity-level="limited"]:not(.disabled):not(.selected):not(.booked){'),'late-contact yellow CSS must not exclude week-closed');
+assert(css.includes('html.customer-auth-glass-v386.customer-ios-auth-v410 body::before'));
+assert(css.includes('position:fixed;inset:0;display:block;pointer-events:none;z-index:0;'));
+assert(css.includes('html.customer-auth-glass-v386.customer-ios-auth-v410 body{background-color:#fff!important;background-image:none!important}'));
+assert(css.includes('#authView[data-auth-mode="signup"] #customerLocaleSwitchV408{display:none!important}'));
+assert(css.includes('#bookingDogAvatar.dog-photo-missing-v412'));
+assert(css.includes('#menuBulletinV229 .customer-menu-notice-count-v414:not(.hidden)'));
+assert(css.includes('.customer-design .bottom-nav #customerShopV414:focus-visible'),'shop anchor retains keyboard focus');
+assert(css.includes('#menuBulletinV229 .customer-menu-notice-count-v414:not(.hidden)'),'unread badge moves out of dock');
+assert.match(css,/\.design-friend-photo:has\(img\) img\{opacity:0/);
+assert.doesNotMatch(css,/\.customer-notice-thumb-v363 img\{opacity:0/,'thumbnail must not be hidden waiting for decode');
+assert.match(css,/\.customer-notice-thumb-v363 img\{display:block;opacity:1\}/);
+{
+const css=fs.readFileSync('customer-design.css','utf8').split('/* v364/v365: Liquid surfaces')[1];
+assert(css&&css.includes('@supports')&&css.includes('prefers-reduced-transparency'));
+assert(css.includes('-webkit-text-stroke:0 transparent!important'));
+assert(css.includes('#customerBulletinArticleV229 .customer-bulletin-head-v229{align-items:center}'));
+}
 console.log('PASS surface v361: deadline logic, scoped depth, accessibility and asset/cache release');
+
+// Shared stylesheet presentation contract; onboarding behavior stays separate.
+{
+const css=fs.readFileSync('styles.css','utf8');
+assert(css.includes('#dogDetailsModal .dog-breed-weight-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}'),'mobile breed/weight columns share width');
+assert(css.includes('label[for="dogWeight"] .dog-optional-v413')&&css.includes('white-space:nowrap;'),'optional note stays inline at narrow widths');
+}

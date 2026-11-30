@@ -21,7 +21,6 @@ assert(embeddedPngs>0,'actual routed browser PNG fixtures must be checked');
 const {JSDOM}=require('./shared-v244/node_modules/jsdom');
 const app=fs.readFileSync('app.js','utf8');
 const design=fs.readFileSync('customer-design.js','utf8');
-const css=fs.readFileSync('customer-design.css','utf8');
 const version=JSON.parse(fs.readFileSync('version.json','utf8'));
 new vm.Script(app,{filename:'app.js'});
 new vm.Script(design,{filename:'customer-design.js'});
@@ -41,12 +40,12 @@ assert.match(app,/photoCacheV358/);
 assert.match(app,/customerPreloadOverviewNoticesV404/);
 assert.match(app,/const generation=\+\+articleEpochV358/);
 assert(!app.includes('photoReady=await prepared.promise'),'slow photo cannot block notice body');
-assert.match(css,/\.design-friend-photo:has\(img\) img\{opacity:0/);
+
 assert.match(design,/openFriendsPreparedV404\(date,event.currentTarget\)/);
 assert.match(design,/Načítavam fotografie…/);
 assert.match(design,/setTimeout\(resolve,3400\)/);
-assert.doesNotMatch(css,/\.customer-notice-thumb-v363 img\{opacity:0/,'thumbnail must not be hidden waiting for decode');
-assert.match(css,/\.customer-notice-thumb-v363 img\{display:block;opacity:1\}/);
+
+
 assert.match(app,/saved\.forEach\(\(row,i\)=>host\.append\(noticeCard\(row,true,i<3\)\)\)/);
 const fn=design.slice(design.indexOf('  function photoNode('),design.indexOf('  function reconcilePhotos('));
 assert(fn.includes('function photoNode('));

@@ -1,20 +1,13 @@
 // QA-SCOPE-01 source adapter. This is evidence about dependencies, not coverage.
 // TypeScript's parser is supplied by the project's pinned test runtime.
 import {createHash} from 'node:crypto';
-import {createRequire} from 'node:module';
 import path from 'node:path';
 import {cssUnits} from './qa-css-units.mjs';
+import assertionTools from './qa-assertions.cjs';
 const posix=path.posix;
 export const digest=s=>createHash('sha256').update(s).digest('hex');
 const unique=x=>[...new Set(x)].sort();
-export function loadParser(){
- const require=createRequire(import.meta.url);
- for(const root of [process.env.QA_RUNTIME_NODE_MODULES,process.env.NODE_PATH,process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES].filter(Boolean)){
-  try{const ts=require(path.join(root,'typescript'));if(ts.version==='5.8.3')return ts;}catch{}
- }
- try{const ts=require('typescript');if(ts.version==='5.8.3')return ts;}catch{}
- throw Error('pinned TypeScript parser unavailable; retain full suite');
-}
+export const loadParser=assertionTools.loadParser;
 const code=/\.(?:[cm]?js|jsx|ts|tsx|html|css|json|sql)$/i;
 const asset=/\.(?:svg|png|jpe?g|webp|avif|gif|ico|woff2?|ttf|otf)$/i;
 const critical=/(?:^|[\/._-])(?:auth|access|permission|permissions|session|security|rls|migration|payment|billing|pricing|prices|storage|middleware|sw)(?:[\/._-]|$)|\.sql$/i;
@@ -22,7 +15,8 @@ const testPath=/(?:^|\/)(?:tests?|__tests__)\/|\.(?:test|spec)\.[^.]+$/;
 function resolveReference(from,value,paths){
  if(typeof value!=='string'||/[\r\n\0]/.test(value)||/^(?:https?:|data:|node:)/.test(value))return [];
  const clean=value.split(/[?#]/)[0];
- const candidates=clean.startsWith('@/')?['src/'+clean.slice(2)]:clean.startsWith('./')||clean.startsWith('../')?[posix.normalize(posix.join(posix.dirname(from),clean))]:[clean.replace(/^\//,''),posix.normalize(posix.join(posix.dirname(from),clean))];
+ if(!clean||['/','.','..'].includes(clean))return [];
+ const candidates=clean.startsWith('@/')?['src/'+clean.slice(2)]:clean.startsWith('/')?[clean.slice(1),'public/'+clean.slice(1)]:clean.startsWith('./')||clean.startsWith('../')?[posix.normalize(posix.join(posix.dirname(from),clean))]:[clean,posix.normalize(posix.join(posix.dirname(from),clean))];
  return unique(candidates.flatMap(c=>[c,...['.js','.mjs','.cjs','.ts','.tsx','.jsx','/index.js','/index.ts','/index.tsx'].map(e=>c+e)]).filter(c=>paths.has(c)));
 }
 export function createSourceAdapter({groups,sourceFilter=p=>code.test(p),risk=(p,text)=>critical.test(p)||/\b(?:supabase|indexedDB|serviceWorker)\b|\.(?:rpc|signIn|signOut|setSession)\s*\(/.test(text)?'critical':'local',parser=loadParser,runner=['node','--test'],fallback,accepted=false}={}){
@@ -43,11 +37,22 @@ export function createSourceAdapter({groups,sourceFilter=p=>code.test(p),risk=(p
    // importing an existing SVG must not look like an unresolved runtime loader.
    const assets=new Set([...paths].filter(p=>asset.test(p))),neededAssets=new Set();
    const known=new Set([...sources,...assets]),nodes=[],metadata=new Map();
+   const runtimeModule=(p,value)=>testPath.test(p)&&/(?:^|\/)node_modules\//.test(value);
+   const discover=(p,value)=>{
+    const resolved=resolveReference(p,value,paths);
+    // Follow actual local inputs across the initial source-discovery boundary.
+    // A server module read/imported by a test is still a dependency even when
+    // the UI adapter starts discovery under src/public. Helpers stay source
+    // nodes, not additional independent runner entries.
+    for(const target of resolved)if(code.test(target)&&!/^scripts\/qa-/.test(target)&&!known.has(target)){known.add(target);sources.push(target);}
+    return resolved.filter(v=>known.has(v));
+   };
    // First index declarations and imports in both snapshots. Named imports
    // can then point to the actual function, while file readers retain every
    // declaration. Module initialization is a separate mandatory dependency.
    for(const p of sources){
-    const text=ctx.read(p),refs=[],isTest=testSet.has(p),imports=[],functions=new Map(),shell=[];let opaque=false,ast;
+    const isTest=testSet.has(p),assertions=isTest&&ctx.approvedTestUpdates?.includes(p)?assertionTools.splitAssertions(ctx.read(p),p,ts):null;
+    const text=assertions?assertions.shape:ctx.read(p),refs=[],imports=[],executionTargets=[],functions=new Map(),shell=[];let opaque=false,ast;
     if(/\.(?:[cm]?js|jsx|ts|tsx)$/.test(p)){
      const kind=p.endsWith('.tsx')?ts.ScriptKind.TSX:p.endsWith('.jsx')?ts.ScriptKind.JSX:p.endsWith('.ts')?ts.ScriptKind.TS:ts.ScriptKind.JS;
      ast=ts.createSourceFile(p,text,ts.ScriptTarget.Latest,true,kind);
@@ -61,30 +66,44 @@ export function createSourceAdapter({groups,sourceFilter=p=>code.test(p),risk=(p
      }
      function visit(n){
       if(ts.isImportDeclaration(n)&&ts.isStringLiteralLike(n.moduleSpecifier)){
-       const targets=resolveReference(p,n.moduleSpecifier.text,paths).filter(v=>known.has(v));
+       const targets=discover(p,n.moduleSpecifier.text);
+       executionTargets.push(...targets);
        for(const target of targets)if(assets.has(target))neededAssets.add(target);
-       if(/^(?:\.{1,2}\/|@\/)/.test(n.moduleSpecifier.text)&&!targets.length)opaque=true;
+       if(/^(?:\.{1,2}\/|@\/)/.test(n.moduleSpecifier.text)&&!targets.length&&!runtimeModule(p,n.moduleSpecifier.text))opaque=true;
        const bindings=n.importClause?.namedBindings;
        const names=bindings&&ts.isNamedImports(bindings)?bindings.elements.map(e=>({local:e.name.text,exported:e.propertyName?.text||e.name.text})):[];
        imports.push({targets,names,sideEffect:!n.importClause,whole:!n.importClause||!!n.importClause.name||!names.length});
       }
       if(ts.isStringLiteralLike(n)&&!ts.isImportDeclaration(n.parent))refs.push(n.text);
       if(ts.isCallExpression(n)&&((n.expression.kind===ts.SyntaxKind.ImportKeyword)||n.expression.getText(ast)==='require')&&(!n.arguments.length||!ts.isStringLiteralLike(n.arguments[0])))opaque=true;
+      if(ts.isCallExpression(n)&&((n.expression.kind===ts.SyntaxKind.ImportKeyword)||n.expression.getText(ast)==='require')&&n.arguments.length&&ts.isStringLiteralLike(n.arguments[0])){
+       const value=n.arguments[0].text,targets=discover(p,value);
+       executionTargets.push(...targets);
+       if(/^(?:\.{1,2}\/|@\/)/.test(value)&&!targets.length&&!runtimeModule(p,value))opaque=true;
+      }
       if(ts.isCallExpression(n)&&['eval','Function'].includes(n.expression.getText(ast)))opaque=true;
+      if(ts.isPropertyAccessExpression(n)&&['glob','globEager'].includes(n.name.text)&&n.expression.getText(ast)==='import.meta')opaque=true;
       ts.forEachChild(n,visit);
      }
      visit(ast);
     }else if(/\.(?:html|css)$/.test(p)){
      for(const m of text.matchAll(/(?:src|href)\s*=\s*["']([^"']+)["']|(?:url\(\s*["']?|@import\s+["'])([^\s"')]+)|["']([^"'\r\n]+\.(?:js|mjs|css|html))["']/g))refs.push(m[1]||m[2]||m[3]);
     }
-    const deps=unique(refs.flatMap(v=>resolveReference(p,v,paths)).filter(v=>known.has(v)&&v!==p));
+    const deps=unique(refs.flatMap(v=>discover(p,v)).filter(v=>v!==p));
     for(const target of deps)if(assets.has(target))neededAssets.add(target);
     // A browser/VM fixture without static production references cannot be
     // used to exclude other tests. Retain it as an opaque integration test.
     if(isTest&&(!deps.length&&!imports.some(i=>i.targets.length)||/\b(?:playwright|puppeteer|newContext|vm\.run|runInContext)\b/.test(text)))opaque=true;
     const css=p.endsWith('.css')?cssUnits(text):null;
-    metadata.set(p,{p,text,deps,isTest,opaque,ast,imports,functions,shell,css});
+    metadata.set(p,{p,text,deps,isTest,opaque,ast,imports,executionTargets,functions,shell,css,assertions});
    }
+   // Reading source bytes for a contract assertion does not execute its imports.
+   // Only real import/require chains from runner entries establish execution.
+   // Browser/VM entries remain opaque tests and are retained by the core. An
+   // unresolved runtime import on an executed chain still forces full fallback.
+   const executed=new Set(tests),pending=[...tests];
+   for(let i=0;i<pending.length;i++)for(const target of metadata.get(pending[i])?.executionTargets||[])if(!executed.has(target)){executed.add(target);pending.push(target);}
+   for(const m of metadata.values())if(!m.isTest&&!executed.has(m.p))m.opaque=false;
    for(const p of neededAssets)nodes.push({id:p,path:p,kind:'source',risk:'unknown',opaque:false,digest:digest(ctx.read(p)),deps:[]});
    const styleUnits=[...metadata.values()].filter(m=>m.css).flatMap(m=>m.css.units.map(u=>({...u,id:m.p+'#'+u.id})));
    const styleDeps=text=>styleUnits.filter(u=>u.names.some(n=>text.includes(n))).map(u=>u.id);
@@ -100,7 +119,8 @@ export function createSourceAdapter({groups,sourceFilter=p=>code.test(p),risk=(p
      ...(metadata.get(t)?.css&&i.sideEffect?[]:i.whole?[t]:i.names.map(n=>idFor(t,n.exported)))
     ])));
     const references=node=>{const out=new Set();const walk=n=>{if(ts.isIdentifier(n)){if(functions.has(n.text))out.add(p+'#'+n.text);for(const id of imported.get(n.text)||[])out.add(id);}ts.forEachChild(n,walk);};walk(node);return [...out];};
-    const deps=unique([...m.deps,...importDeps,...styleDeps(text)]);
+    const deps=unique([...m.deps,...importDeps,...styleDeps(text),...(m.assertions?[p+'#expectations']:[])]);
+    if(m.assertions)nodes.push({id:p+'#expectations',path:p,kind:'source',risk:'local',opaque:false,digest:digest(JSON.stringify(m.assertions.sites.map(s=>[s.id,s.digest]))),deps:[]});
     if(m.css){
      nodes.push({id:p,path:p,kind:'source',risk:'local',opaque:false,digest:digest('stylesheet '+p),deps:[p+'#shell',...m.css.units.map(u=>p+'#'+u.id)]});
      nodes.push({id:p+'#shell',path:p,kind:'source',risk:'unknown',opaque:false,digest:digest(m.css.shell),deps:m.deps});

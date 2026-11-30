@@ -1,8 +1,29 @@
 // Actual workflow inventory, including historical and security fixtures.
 import {createSourceAdapter} from './qa-source-graph.mjs';
 import {workflowInventory} from './qa-workflow-inventory.mjs';
+import {readFileSync} from 'node:fs';
+import {dependencyRuntime,dependencyInventory,dependencySnapshot} from './qa-customer-dependencies.mjs';
 const adapter=createSourceAdapter({groups:{unit:ctx=>workflowInventory(ctx,'.github/workflows/admin-stability.yml','verify'),browser:ctx=>workflowInventory(ctx,'.github/workflows/admin-stability.yml','liquid-v3-browser')},runner:['node','scripts/qa-run-list.mjs']});
-export const {approvedScopeVersion,scopeAccepted,reviewGroups,inventory,snapshot,selectedCommand}=adapter;
+export const approvedScopeVersion=1,scopeAccepted=true;
+// Assertion review always covers real physical fixtures, including every
+// native case in a reviewed file; execution may select individual native cases.
+export const reviewGroups=['review-unit','review-browser'];
+export {dependencyRuntime};
+function rows(ctx,group){
+ const evidence=JSON.parse(readFileSync(process.env.QA_DEPENDENCY_EVIDENCE,'utf8'));
+ return dependencyInventory(ctx,group,evidence,dependencyRuntime(group));
+}
+export function inventory(ctx,group='unit'){
+ if(group.startsWith('review-'))return adapter.inventory(ctx,group.slice(7));
+ return rows(ctx,group).map(r=>r.id).sort();
+}
+export async function snapshot(ctx,group='unit'){
+ // Pre-push review always includes the complete physical assertion inventory.
+ // A cold execution cache must not prevent review or masquerade as coverage.
+ if(group.startsWith('review-'))return {complete:false,nodes:[],tests:inventory(ctx,group)};
+ return dependencySnapshot(ctx,rows(ctx,group));
+}
+export function selectedCommand(tests,group='unit'){return ['node','scripts/qa-customer-run.mjs','--group='+group,...tests];}
 // Keep the existing workflow's build prerequisites, environment variants and
 // full fallback. The generic command must never silently omit them.
 export async function fullCommand(){throw Error('customer full execution is owned by admin-stability.yml; use that verified workflow');}

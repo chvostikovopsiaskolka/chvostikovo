@@ -1,10 +1,10 @@
 const fs=require('fs'),assert=require('assert/strict');
 const {fixture,tick,row}=require('./shared-v244/customer-dom-fixture.cjs');
 (async()=>{
- const css=fs.readFileSync('customer-design.css','utf8').split('/* v364/v365: Liquid surfaces')[1];
- assert(css&&css.includes('@supports')&&css.includes('prefers-reduced-transparency'));
- assert(css.includes('-webkit-text-stroke:0 transparent!important'));
- assert(css.includes('#customerBulletinArticleV229 .customer-bulletin-head-v229{align-items:center}'));
+
+
+
+
  for(const dogs of [1,2]){
   const f=await fixture('',dogs);try{
    f.login();assert.equal(f.w.document.getElementById('designTicket'),null);

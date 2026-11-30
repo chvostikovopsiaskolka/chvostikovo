@@ -2,6 +2,8 @@
 // A project adapter must establish graph completeness and runner inventory.
 // Missing, changed or unvalidated evidence runs the full existing npm suite.
 import {planImpact} from './qa-impact-core.mjs';
+import {assessTestSync} from './qa-test-sync.mjs';
+import assertionTools from './qa-assertions.cjs';
 import {execFileSync,spawnSync} from 'node:child_process';
 import {appendFileSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -27,6 +29,11 @@ export function preparePlan({base,head,changes,before,after,inventory}={}){
  try{
   if(!sha(base)||!sha(head)||base===head||!Array.isArray(changes)||!changes.length)return full('unverified diff');
   if(changes.some(c=>!c||!validPath(c.path)||!['A','M','D'].includes(c.status)||policy(c.path)))return full('policy or unknown change');
+  // The independently required qa.testSync guard validates this receipt.
+  // Updating candidate-bound assertion evidence is not a product dependency;
+  // otherwise every properly reviewed product edit would silently run full.
+  changes=changes.filter(c=>c.path!=='.qa/test-sync.json');
+  if(!changes.length)return full('assertion review metadata only');
   if(!Array.isArray(inventory)||!inventory.length||inventory.some(id=>!validPath(id))||uniq(inventory).length!==inventory.length)return full('invalid runner inventory');
   if(JSON.stringify(uniq(inventory))!==JSON.stringify(uniq(after?.tests||[])))return full('inventory mismatch');
   if(!before?.complete||!after?.complete||!Array.isArray(before.nodes)||!Array.isArray(after.nodes))return full('incomplete graph');
@@ -44,7 +51,14 @@ export function preparePlan({base,head,changes,before,after,inventory}={}){
 export async function planFromGit(base,head,{git=execFileSync,group='unit',shadow=false,loadAdapter=()=>import(pathToFileURL(resolve('scripts/qa-project-adapter.mjs')).href)}={}){
  try{
   if(!sha(base)||!sha(head)||base===head)return full('exact commits missing');
-  const run=args=>git('git',args,{encoding:'utf8',maxBuffer:32*1024*1024});
+  const immutableReads=new Map();
+  const run=args=>{
+   const immutable=args[0]==='show'&&/^[a-f0-9]{40}:/.test(args[1]||'')||args[0]==='ls-tree'&&sha(args.at(-1));
+   const key=immutable?JSON.stringify(args):null;
+   if(key&&immutableReads.has(key))return immutableReads.get(key);
+   const value=git('git',args,{encoding:'utf8',maxBuffer:32*1024*1024});
+   if(key)immutableReads.set(key,value);return value;
+  };
   for(const s of [base,head])run(['cat-file','-e',s+'^{commit}']);
   if(run(['rev-parse','HEAD']).trim()!==head||run(['status','--porcelain','--untracked-files=normal']).trim())return full('checkout not exact or clean');
   const changes=parseDiff(run(['diff','--name-status','-z','--no-renames',base,head,'--']));
@@ -52,7 +66,21 @@ export async function planFromGit(base,head,{git=execFileSync,group='unit',shado
   const adapter=await loadAdapter();
   if(adapter.approvedScopeVersion!==1||typeof adapter.snapshot!=='function'||typeof adapter.inventory!=='function'||typeof adapter.selectedCommand!=='function')return full('no accepted adapter');
   if(adapter.scopeAccepted===false&&!shadow)return full('project shadow/full acceptance pending; preserve original runner');
-  const context=ref=>Object.freeze({ref,listPaths:()=>run(['ls-tree','-r','--name-only','-z',ref]).split('\0').filter(Boolean),read:path=>{if(!validPath(path))throw Error('invalid path');return run(['show',ref+':'+path]);}});
+  // Only an exact candidate review can partition changed literal expectations
+  // from the test program. Unreviewed/structural edits retain full regression.
+  const modifiedTests=changes.filter(c=>c.status==='M'&&/(?:^|\/)(?:tests?|__tests__)\/|\.(?:test|spec)\.[^.]+$/.test(c.path)).map(c=>c.path);
+  let approvedTestUpdates=[];
+  if(modifiedTests.length){
+   let review;try{review=JSON.parse(run(['show',head+':.qa/test-sync.json']));}catch{}
+   const assessment=assessTestSync({base,head,changes,review,read:p=>run(['show',head+':'+p]),expectedTests:modifiedTests});
+   if(assessment.complete)approvedTestUpdates=modifiedTests.filter(p=>{
+    if(!review.tests.some(t=>t.path===p&&t.status==='updated'&&t.approvedContract&&t.securityPreserved===true))return false;
+    const old=assertionTools.splitAssertions(run(['show',base+':'+p]),p),next=assertionTools.splitAssertions(run(['show',head+':'+p]),p);
+    return old.sites.length>0&&old.shapeDigest===next.shapeDigest;
+   });
+  }
+  approvedTestUpdates=Object.freeze(approvedTestUpdates);
+  const context=ref=>Object.freeze({ref,base,head,approvedTestUpdates,listPaths:()=>run(['ls-tree','-r','--name-only','-z',ref]).split('\0').filter(Boolean),read:path=>{if(!validPath(path))throw Error('invalid path');return run(['show',ref+':'+path]);}});
   const [before,after,inventory]=await Promise.all([adapter.snapshot(context(base),group),adapter.snapshot(context(head),group),adapter.inventory(context(head),group)]);
   const plan=preparePlan({base,head,changes,before,after,inventory});
   if(plan.mode!=='scoped')return plan;
