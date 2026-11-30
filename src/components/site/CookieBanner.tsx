@@ -106,7 +106,6 @@ export function CookieBanner() {
   const [open, setOpen] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
   const [hasSavedConsent, setHasSavedConsent] = useState(false);
-  const [savedNotice, setSavedNotice] = useState(false);
   const [expandedService, setExpandedService] = useState<string | null>(null);
   const [consent, setConsent] = useState<Consent>(emptyConsent());
   const compactRef = useRef<HTMLDivElement>(null);
@@ -129,7 +128,6 @@ export function CookieBanner() {
       const latest = readStoredConsent();
       if (latest) setConsent(latest);
       setShowDetails(true);
-      setSavedNotice(false);
       setHasSavedConsent(Boolean(latest));
       setOpen(true);
     }
@@ -174,7 +172,7 @@ export function CookieBanner() {
   // First-visit notice is nonmodal. Reserve the actual visible fixed launcher
   // or navigation height instead of changing either component's geometry.
   useEffect(() => {
-    if (!isPaidLead || (!savedNotice && (!open || showDetails)) || !compactRef.current) return;
+    if (!isPaidLead || !open || showDetails || !compactRef.current) return;
     let frame = 0;
     const nodes = [...document.querySelectorAll<HTMLElement>(".mobile-dock, .mobile-dock-bar, [data-aria-guide], [data-aria-speech], [data-aria-dock] img[alt^='Aria']")];
     const measure = () => {
@@ -214,25 +212,16 @@ export function CookieBanner() {
       window.removeEventListener("scroll", schedule);
       window.visualViewport?.removeEventListener("resize", schedule);
     };
-  }, [open, showDetails, routePath, savedNotice, isPaidLead]);
-
-  useEffect(() => {
-    if (!savedNotice) return;
-    const timeout = window.setTimeout(() => setSavedNotice(false), 1600);
-    return () => window.clearTimeout(timeout);
-  }, [savedNotice]);
+  }, [open, showDetails, routePath, isPaidLead]);
 
   if (!mounted) return null;
 
   const isEnglish = routePath.startsWith("/en/");
-  const pathname = routePath.replace(/\/$/, "");
-  const isAriaPreview = ["/test-aria", "/psia-skolka-kosice", "/psia-skolka-pre-steniatka"].includes(pathname);
 
   function save(next: Pick<Consent, "functional" | "analytics" | "marketing">) {
     const stored = writeStoredConsent(next);
     if (stored) setConsent(stored);
     setHasSavedConsent(true);
-    setSavedNotice(true);
     setOpen(false);
   }
 
@@ -256,17 +245,7 @@ export function CookieBanner() {
     setConsent((current) => ({ ...current, [category]: checked }));
   }
 
-  if (!open) {
-    if (!savedNotice) return null;
-    return (
-      <div ref={compactRef} role="status" data-cookie-consent data-lead-cookie-saved={isPaidLead || undefined} className={`fixed left-3 right-3 z-[110] mx-auto flex max-w-md items-center gap-2 rounded-2xl border border-forest/15 bg-card px-4 py-3 text-sm text-forest shadow-xl ${isPaidLead ? "lead-cookie-saved" : isAriaPreview ? "bottom-[calc(108px+env(safe-area-inset-bottom))]" : "bottom-[calc(98px+env(safe-area-inset-bottom))] lg:bottom-[calc(12px+env(safe-area-inset-bottom))]"}`}>
-        <span className="flex-1">{isEnglish ? "Your cookie choices were saved for up to 180 days." : "Vašu voľbu cookies sme uložili na najviac 180 dní."}</span>
-        <button type="button" className="shrink-0 font-semibold text-coral-dark underline" onClick={() => window.dispatchEvent(new Event("chvostikovo-open-cookie-settings"))}>
-          {isEnglish ? "Settings" : "Nastavenia"}
-        </button>
-      </div>
-    );
-  }
+  if (!open) return null;
 
   const compact = isPaidLead && !showDetails;
   const acceptButton = (
