@@ -74,17 +74,17 @@
     if(anchor.nextElementSibling!==root)anchor.after(root);
     const key=JSON.stringify([isEn,today,items.map(x=>[x.dog.id,x.dog.name,x.latest.map(v=>[v.vaccination_type,v.valid_until])])]);if(root.dataset.presentationKey===key)return;
     root.dataset.presentationKey=key;root.replaceChildren();
+    const block=document.createElement('div');block.className='design-vaccine-renewal-body-v470';
+    const heading=document.createElement('h2');heading.textContent=isEn?'Update vaccination':'Doplňte očkovanie';block.append(heading);
     for(const {dog,latest} of items){
-      const block=document.createElement('div');block.className='design-vaccine-renewal-body-v470';
-      const heading=document.createElement('h2');heading.textContent=isEn?'Update vaccination':'Doplňte očkovanie';
-      const p=document.createElement('p');
-      const labels=latest.map(v=>names[v.vaccination_type]).join(', ');
+      const p=document.createElement('p'),labels=latest.map(v=>names[v.vaccination_type]).join(', ');
       const expired=latest.some(v=>String(v.valid_until)<today);
       p.textContent=(items.length>1?dog.name+': ':'')+(isEn?(expired?'Vaccination expired or expires today: ':'Vaccination expires today: '):(expired?'Očkovania po platnosti alebo končiace dnes: ':'Dnes končí platnosť očkovania: '))+labels+'.';
-      const button=document.createElement('button');button.type='button';button.className='btn';button.textContent=isEn?'Update vaccinations':'Aktualizovať očkovanie';
-      button.onclick=()=>{if(selectDog(Number(dog.id)))openDogDetails('vaccinations',false,'photos')};
-      block.append(heading,p,button);root.append(block);
+      block.append(p);
     }
+    const button=document.createElement('button');button.type='button';button.className='btn';button.textContent=isEn?'Update vaccinations':'Aktualizovať očkovanie';
+    button.onclick=()=>startVaccineRenewalQueueV470(items.map(x=>Number(x.dog.id)));
+    block.append(button);root.append(block);
   }
   window.customerVaccineRenewalRefreshV470=vaccineRenewalCardV470;
   function approvedForDate(date) {

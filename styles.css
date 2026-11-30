@@ -3368,3 +3368,5 @@ button span,button svg,button svg *{pointer-events:none}
 @media(prefers-reduced-motion:reduce){#vaccWizardNextV470[aria-busy=true]::before{animation:none}}
 
 #dogDetailsModal #vaccProofCountV104[hidden],#dogDetailsModal .vacc-wizard-add-v470.hidden{display:none!important}
+
+#dogDetailsModal .vacc-wizard-dog-v470{font-size:14px;font-weight:650;text-align:center;margin:0;color:inherit;overflow-wrap:anywhere}

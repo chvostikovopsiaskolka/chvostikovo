@@ -225,7 +225,7 @@ function box(type,msg){return `<div class="${type}-box">${esc(msg)}</div>`}
 function authMessage(type,msg){$('authMessage').innerHTML=box(type,msg)}
 function currentSession(){for(const s of [localStorage,sessionStorage]){try{const x=JSON.parse(s.getItem(SESSION_KEY)||'null');if(x?.access_token){state.storage=s;return x}}catch(_){}}return null}
 function saveSession(s,remember=true){if(state.session?.user?.id!==s?.user?.id)window.customerBellaPilotClearV450?.();state.storage=remember?localStorage:sessionStorage;state.storage.setItem(SESSION_KEY,JSON.stringify(s));(remember?sessionStorage:localStorage).removeItem(SESSION_KEY);state.session=s}
-function clearSession(){document.documentElement.classList.remove('customer-liquid-v364');window.customerGuideAbortV358?.();window.customerBulletinAbortV358?.();void clearCustomerAppBadgeV171();localStorage.removeItem(SESSION_KEY);sessionStorage.removeItem(SESSION_KEY);state.session=null;state.data=null;window.customerBellaPilotClearV450?.();state.selectedDogId=0;clearVaccinationProofStageV104();stopCustomerLive();['passInterestConfirmationV44','schoolTermsModal','schoolTermsReadModal','schoolRulesModalV55','dogDetailsModal','privacyInfoModal','waitingDogAssignmentModalV75','pushOnboardingModalV75','shareOnboardingModalV75','dogDetailsOnboardingModalV75','announcementModalV75','betaVersionModal'].forEach(id=>$(id)?.classList.add('hidden'));window.__customerOnboardingCompleteV75=false}
+function clearSession(){document.documentElement.classList.remove('customer-liquid-v364');window.customerGuideAbortV358?.();window.customerBulletinAbortV358?.();void clearCustomerAppBadgeV171();localStorage.removeItem(SESSION_KEY);sessionStorage.removeItem(SESSION_KEY);state.session=null;state.data=null;vaccineRenewalQueueV470=null;window.customerBellaPilotClearV450?.();state.selectedDogId=0;clearVaccinationProofStageV104();stopCustomerLive();['passInterestConfirmationV44','schoolTermsModal','schoolTermsReadModal','schoolRulesModalV55','dogDetailsModal','privacyInfoModal','waitingDogAssignmentModalV75','pushOnboardingModalV75','shareOnboardingModalV75','dogDetailsOnboardingModalV75','announcementModalV75','betaVersionModal'].forEach(id=>$(id)?.classList.add('hidden'));window.__customerOnboardingCompleteV75=false}
 async function authFetch(path,opts={}){const r=await fetch(SUPABASE_URL+path,{...opts,headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json',...(opts.headers||{})}});const txt=await r.text();let data=null;try{data=txt?JSON.parse(txt):null}catch(_){data=txt}if(!r.ok){const error=new Error(data?.msg||data?.error_description||data?.message||'Požiadavka sa nepodarila.');error.status=r.status;error.code=data?.code||data?.error_code||'';if(error.code==='user_banned'||/user is banned/i.test(error.message))error.message='Prístup k účtu je zablokovaný. Kontaktujte Chvostíkovo.';throw error}return data}
 let sessionRefreshInFlight=null,sessionRefreshOwnerV357=null;
 // A suspended tab must adopt the token another tab rotated before using its copy.
@@ -913,16 +913,40 @@ function ensureDogEditorKeyboardV211(){
 
 let dogDetailsModeV96='details',dogDetailsMandatoryV96=false,dogDetailsSnapshotV96='';
 // v470: one vaccination editor, read-only summary and a two-step photo/date flow.
-let vaccineWizardViewV470='summary';
+let vaccineWizardViewV470='summary',vaccineRenewalQueueV470=null;
+function startVaccineRenewalQueueV470(ids){
+ const account=state.session?.user?.id,own=state.data?.dogs||[];
+ const dogs=[...new Set(ids.map(Number))].filter(id=>own.some(d=>Number(d.id)===id));
+ if(!account||!dogs.length||!$('dogDetailsModal')?.classList.contains('hidden'))return false;
+ vaccineRenewalQueueV470={account,ids:dogs,index:0};
+ return openQueuedVaccineDogV470();
+}
+function openQueuedVaccineDogV470(){
+ const q=vaccineRenewalQueueV470;
+ if(!q||q.account!==state.session?.user?.id){vaccineRenewalQueueV470=null;return false;}
+ while(q.index<q.ids.length){
+  const id=q.ids[q.index],dog=(state.data?.dogs||[]).find(d=>Number(d.id)===id);
+  if(!dog){q.index++;continue;}
+  clearVaccinationProofStageV104();state.selectedDogId=id;
+  renderDogSelector();renderDog();renderPassSummary();renderUpcoming();renderDays();
+  openDogDetails('vaccinations',false,'photos');return true;
+ }
+ vaccineRenewalQueueV470=null;return false;
+}
+function advanceVaccineRenewalQueueV470(dogId){
+ const q=vaccineRenewalQueueV470;
+ if(!q||q.account!==state.session?.user?.id||q.ids[q.index]!==Number(dogId)){vaccineRenewalQueueV470=null;return false;}
+ q.index++;return openQueuedVaccineDogV470();
+}
+
 function vaccineDateAddV470(iso,days){const d=new Date(String(iso).slice(0,10)+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+days);return Number.isFinite(d.getTime())?d.toISOString().slice(0,10):'';}
 function customerEstablishedDogV470(dog){return !!dog&&(state.data?.visits||[]).some(v=>Number(v.dog_id)===Number(dog.id)&&v.visit_date&&String(v.visit_date)<=bratislavaToday());}
-function customerVaccinationsBookingEligibleV470(dog){
- if(customerVaccinationsCompleteV96(dog))return true;
- if(!customerEstablishedDogV470(dog))return false;
+function customerVaccinationsBookingEligibleV470(dog,day=bratislavaToday()){
+ if(!dog||!day)return false;
  const rows=(state.data?.vaccinations||[]).filter(v=>Number(v.dog_id)===Number(dog.id));
  const required=['rabies','infectious','kennel_cough',...(rows.some(v=>v.vaccination_type==='lepto_l4')?['lepto_l4']:[])];
- const floor=vaccineDateAddV470(bratislavaToday(),-20);
- return vaccinationProofsForDogV104(dog.id).length>0&&required.every(type=>rows.some(v=>v.vaccination_type===type&&v.valid_until&&String(v.valid_until)>=floor));
+ const floor=vaccineDateAddV470(day,customerEstablishedDogV470(dog)?-20:0);
+ return !!floor&&vaccinationProofsForDogV104(dog.id).length>0&&required.every(type=>rows.some(v=>v.vaccination_type===type&&v.valid_until&&String(v.valid_until)>=floor));
 }
 function syncVaccineWizardV470(){
  const modal=$('dogDetailsModal'),active=dogDetailsModeV96==='vaccinations',view=vaccineWizardViewV470;
@@ -932,6 +956,8 @@ function syncVaccineWizardV470(){
  const photos=active&&view==='photos',dates=active&&view==='dates',summary=active&&view==='summary';
  const hasPhoto=active&&vaccinationProofsForDogV104(Number($('dogId')?.value||0)).length>0;
  const pending=active&&vaccinationProofFilesV104.length>0;
+ const dogName=$('vaccWizardDogV470'),q=vaccineRenewalQueueV470,dog=selectedDog(),isEn=window.ChvostikovoLocale?.getLanguage?.()==='en';
+ if(dogName){dogName.classList.toggle('hidden',!active);dogName.textContent=active&&dog?(dog.name||'')+(q&&q.account===state.session?.user?.id&&q.ids[q.index]===Number(dog.id)&&q.ids.length>1?' · '+(isEn?'Dog ':'Psík ')+(q.index+1)+(isEn?' of ':' z ')+q.ids.length:''):'';}
  const next=$('vaccWizardNextV470'),edit=$('vaccWizardEditV470'),back=$('vaccWizardBackV470'),add=$('vaccWizardAddV470'),input=$('vaccProofLibraryV104');
  if(next){next.classList.toggle('hidden',!photos);next.disabled=!photos||busy||pending||!hasPhoto;next.setAttribute('aria-busy',String(!!busy));next.textContent=busy?'Ukladám fotografie…':'Pokračovať';}
  edit?.classList.toggle('hidden',!summary);
@@ -1168,7 +1194,7 @@ $('dogChoiceModalV276')?.addEventListener('click',e=>{if(e.target===$('dogChoice
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!$('dogChoiceModalV276')?.classList.contains('hidden')){e.preventDefault();closeDogChoiceV276()}
 });
-function closeDogDetails(force=false){
+function closeDogDetails(force=false,preserveRenewal=false){
   if(!force&&(dogDetailsMandatoryV96||window.__vaccinationProofProcessingV105||vaccinationProofUploadInFlightV143||vaccProofEditBusyV244))return false;
   if(!force&&dogFormSnapshotV96()!==dogDetailsSnapshotV96&&!confirm('Máte neuložené zmeny. Zavrieť bez uloženia?'))return false;
   rememberVaccineDraftV287();$('dogDetailsModal').classList.add('hidden');document.documentElement.classList.remove('dog-details-open');
@@ -1176,6 +1202,7 @@ function closeDogDetails(force=false){
   if(dogEditorResizeFrameV211)cancelAnimationFrame(dogEditorResizeFrameV211);dogEditorResizeFrameV211=0;
   clearDogEditorViewportV211();repairCustomerScrollV60();
   requestAnimationFrame(()=>{if(!$('dogDetailsModal').classList.contains('hidden'))return;window.scrollTo(0,dogEditorPageScrollV370);if(dogEditorReturnFocusV370?.isConnected)dogEditorReturnFocusV370.focus({preventScroll:true});});
+  if(!preserveRenewal)vaccineRenewalQueueV470=null;
   dogDetailsMandatoryV96=false;dogDetailsModeV96='details';vaccineWizardViewV470='summary';syncVaccineWizardV470();return true;
 }
 function renderDogProfilePrompt(){for(const id of ['bookingNotice','dogStatus']){const root=$(id);if(root)root.innerHTML=''}}
@@ -1467,8 +1494,10 @@ async function saveDog(e){
       vaccineWizardViewV470='photos';applyDogDetailsModeV96('vaccinations',true);fillDogForm(dog,true);bindVaccinationProofInputsV104();dogDetailsSnapshotV96=dogFormSnapshotV96();toast('Údaje sú uložené. Očkovania môžete doplniť aj neskôr.');return;
     }
     $('dogDetailsOnboardingModalV75')?.classList.add('hidden');
-    closeDogDetails(true);renderDog();renderPassSummary();renderUpcoming();renderDays();
-    if(savedMode==='vaccinations')vaccinationFreshUploadV234.delete(vaccineKeyV287(dogId));vaccineDraftsV287.delete(vaccineKeyV287(dogId));vaccineStagesV287.delete(vaccineKeyV287(dogId)); toast(savedMode==='vaccinations'?'Očkovanie bolo aktualizované. Rezervácie sú opäť sprístupnené.':'Údaje psíka sú uložené.',savedMode==='vaccinations'?6500:3300);
+    closeDogDetails(true,savedMode==='vaccinations');renderDog();renderPassSummary();renderUpcoming();renderDays();
+    if(savedMode==='vaccinations')vaccinationFreshUploadV234.delete(vaccineKeyV287(dogId));vaccineDraftsV287.delete(vaccineKeyV287(dogId));vaccineStagesV287.delete(vaccineKeyV287(dogId));
+    const nextDog=savedMode==='vaccinations'&&advanceVaccineRenewalQueueV470(dogId);
+    toast(nextDog?'Očkovanie je uložené. Pokračujte ďalším psíkom.':savedMode==='vaccinations'?'Očkovanie bolo aktualizované. Rezervácie sú opäť sprístupnené.':'Údaje psíka sú uložené.',savedMode==='vaccinations'?6500:3300);
     queueCustomerSync('all',80);
   }catch(e){if(savedMode==='vaccinations')vaccineErrorV287(e.message);else toast(e.message)}finally{dogSaveInFlightV145=false;customerMutationRevisionV145++;loading(false);window.runCustomerOnboardingV75?.()}
 }
@@ -3011,7 +3040,7 @@ async function evaluate(){if(!state.session||!state.data)return;window.__custome
   }
   async function submitSharedV260(dates){
     const items=sharedItemsV260(dates),payload=JSON.stringify(items),key='chvo-shared-submit-v260';let saved;
-    for(const d of pickerDogsV254())if(!customerVaccinationsBookingEligibleV470(d)){pickerErrorV95('Pred rezerváciou doplňte povinné očkovania pre '+d.name+'.');return}
+    for(const d of pickerDogsV254())if(dates.some(day=>!customerVaccinationsBookingEligibleV470(d,day))){pickerErrorV95('Pred rezerváciou doplňte povinné očkovania pre '+d.name+'.');return}
     try{saved=JSON.parse(sessionStorage.getItem(key)||'null')}catch(_){}
     if(!saved||saved.user!==state.session.user.id||saved.payload!==payload)saved={user:state.session.user.id,payload,operation:crypto.randomUUID(),quote:null};
     const persist=()=>{try{sessionStorage.setItem(key,JSON.stringify(saved))}catch(_){}};
@@ -3041,7 +3070,7 @@ async function evaluate(){if(!state.session||!state.data)return;window.__custome
   }
   async function submitPairV254(dates){
     const dogs=pickerDogsV254();
-    for(const d of dogs)if(!customerVaccinationsBookingEligibleV470(d)){pickerErrorV95('Pred rezerváciou doplňte povinné očkovania pre '+d.name+'.');return}
+    for(const d of dogs)if(dates.some(day=>!customerVaccinationsBookingEligibleV470(d,day))){pickerErrorV95('Pred rezerváciou doplňte povinné očkovania pre '+d.name+'.');return}
     const payload={dog_ids:dogs.map(d=>Number(d.id)),bookings:dates.map(date=>({date,taxi_by_dog:Object.fromEntries(dogs.map(d=>[String(d.id),pickerTaxiV254(date,d.id)]))}))};
     const fingerprint=JSON.stringify(payload),storageKey='chvo-pair-submit-v254';let saved;
     try{saved=JSON.parse(sessionStorage.getItem(storageKey)||'null')}catch(_){}
@@ -3116,7 +3145,7 @@ async function evaluate(){if(!state.session||!state.data)return;window.__custome
   // For a pair, use the common historical days; never silently reserve the union.
   function compactBookingProposalV437(dogs,days){
     const from=smartShiftV199(smartMondayV199(bratislavaClockV95().date),7),to=smartShiftV199(from,6);
-    const candidates=days.filter(d=>d.date>=from&&d.date<=to&&Number(d.available)>=dogs.length);
+    const candidates=days.filter(d=>d.date>=from&&d.date<=to&&Number(d.available)>=dogs.length&&dogs.every(dog=>customerVaccinationsBookingEligibleV470(dog,d.date)));
     if(!dogs.length||dogs.length>2)return null;
     const proposals=dogs.map(dog=>smartProposalV199(dog,candidates));
     if(proposals.some(p=>!p)||proposals.some(p=>p.sourceWeek!==proposals[0].sourceWeek))return null;
@@ -3233,7 +3262,7 @@ async function evaluate(){if(!state.session||!state.data)return;window.__custome
 
   function compactEligibleV437(date,dogs,days){
     const day=days.find(d=>d.date===date),today=bratislavaClockV95().date;
-    return !!day&&date>today&&date<=calendarMonthEndV438(today)&&day.bookings_open!==false&&Number(day.available)>=dogs.length&&dogs.length>0&&dogs.every(d=>!bookingFor(d.id,date)&&!bookingDeadlineClosedV95(date,d));
+    return !!day&&date>today&&date<=calendarMonthEndV438(today)&&day.bookings_open!==false&&Number(day.available)>=dogs.length&&dogs.length>0&&dogs.every(d=>!bookingFor(d.id,date)&&!bookingDeadlineClosedV95(date,d)&&customerVaccinationsBookingEligibleV470(d,date));
   }
   function compactSeedPickerV437(days,extraDate=null){
     const dogs=pickerDogsV254();
@@ -3632,11 +3661,12 @@ async function evaluate(){if(!state.session||!state.data)return;window.__custome
         const existing=pickerDogsV254().some(x=>bookingFor(x.id,d.date)),deadlineClosed=pickerDogsV254().some(x=>bookingDeadlineClosedV95(d.date,x)),closed=d.bookings_open===false,full=Number(d.available)<pickerDogsV254().length;
         const past=d.date<=bratislavaClockV95().date;
         const lateContact=(deadlineClosed||full)&&!existing&&!past&&!closed;
-        const disabled=!!existing||closed||past;
+        const vaccineBlocked=pickerDogsV254().some(x=>!customerVaccinationsBookingEligibleV470(x,d.date));
+        const disabled=!!existing||closed||past||vaccineBlocked;
         const selected=selectedDatesV37.has(d.date);
         const ownBookings=pickerDogsV254().map(x=>bookingFor(x.id,d.date)).filter(Boolean);
         const ownStatus=existing?(ownBookings.some(r=>r.status==='pending')?'pending':'approved'):'';
-        const stateText=existing?(ownStatus==='pending'?'Čaká':'Schválené'):past?'Uplynulo':closed?'Zatvorené':full?'Plno':deadlineClosed?'Napíšte nám':`${Math.max(0,Number(d.available)||0)} voľné`;
+        const stateText=existing?(ownStatus==='pending'?'Čaká':'Schválené'):past?'Uplynulo':closed?'Zatvorené':vaccineBlocked?'Očkovanie':full?'Plno':deadlineClosed?'Napíšte nám':`${Math.max(0,Number(d.available)||0)} voľné`;
         const taxiToggle=selected?`<button type="button" class="booking-day-taxi-toggle-v201" data-taxi-toggle="${d.date}" aria-expanded="${expandedTaxiDateV201===d.date?'true':'false'}" data-taxi-selected="${(selectedTaxiByDateV91.get(d.date)||'none')!=='none'?'true':'false'}" aria-pressed="${(selectedTaxiByDateV91.get(d.date)||'none')!=='none'?'true':'false'}" aria-label="Taxi na ${esc(skDay(d.date))} ${esc(skDate(d.date))}">🚕${(selectedTaxiByDateV91.get(d.date)||'none')!=='none'?'<span class="taxi-indicator-v201"></span>':''}</button>`:'';
         return bookingDayMarkupV360(d,{selected,existing,lateContact,full,disabled,ownStatus,closed,stateText,taxiToggle});
       }).join('')}${Array.from({length:Math.max(0,5-(new Date(week[week.length-1].date+'T12:00:00Z').getUTCDay()))},()=>'<div class="calendar-empty-v438" aria-hidden="true"></div>').join('')}</div>${expandedTaxiDateV201&&week.some(d=>d.date===expandedTaxiDateV201)&&selectedDatesV37.has(expandedTaxiDateV201)?`<div class="booking-taxi-inline-v201" data-taxi-date="${expandedTaxiDateV201}"><p class="booking-taxi-inline-title-v201">🚕 Taxi · ${esc(skDay(expandedTaxiDateV201))} ${esc(skDate(expandedTaxiDateV201))}</p>${taxiChoicesV254(expandedTaxiDateV201)}</div>`:' '}</div></div>`);
@@ -3757,6 +3787,8 @@ async function evaluate(){if(!state.session||!state.data)return;window.__custome
     if(state.data?.shared_passes_enabled&&pickerDogsV254().some(d=>sharedDogBillingV260(d.id)))return submitSharedV260(dates);
     if(pairBookingV254)return submitPairV254(dates);
     if(!customerVaccinationsBookingEligibleV470(dog)){pickerErrorV95('Pred rezerváciou doplňte povinné očkovania.');return}
+    const vaccineDates=dates.filter(day=>!customerVaccinationsBookingEligibleV470(dog,day));
+    if(vaccineDates.length){vaccineDates.forEach(day=>{selectedDatesV37.delete(day);selectedTaxiByDateV91.delete(day)});renderPickerV37();pickerErrorV95('Pre vybrané dni aktualizujte očkovania.');return;}
     submittingV37=true;pickerErrorV95('');renderPickerV37();
     let ok=0,renewalDate=null;const failed=[],successDates=[];
     const acceptedBooking=(row,date)=>{
