@@ -31,7 +31,17 @@ export function createSourceAdapter({groups,sourceFilter=p=>code.test(p),risk=(p
   approvedScopeVersion:1,scopeAccepted:accepted,reviewGroups:Object.keys(groups),inventory,
   async snapshot(ctx,group='unit'){
    const ts=parser(),paths=new Set(ctx.listPaths()),tests=inventory(ctx,group),testSet=new Set(tests);
-   const sources=[...paths].filter(p=>sourceFilter(p)&&!testPath.test(p)&&!/^scripts\/qa-/.test(p)&&!p.startsWith('.qa/')||testSet.has(p));
+   const pkg=paths.has('package.json')?JSON.parse(ctx.read('package.json')):{},launch=[...(Array.isArray(runner)?runner:runner[group]||[]),pkg.scripts?.test||''].join(' '),globalInputs=new Set();let unknownRunner=false;
+   // Runner bootstrap is an actual dependency of every test. In particular,
+   // Vitest setup imports must not look like ordinary unused project files.
+   if(/\bvitest\b/.test(launch)){
+    for(const p of paths)if(/^(?:vite|vitest)\.config\.[cm]?[jt]s$/.test(p))globalInputs.add(p);
+    if([...paths].some(p=>/^vitest\.workspace\.[cm]?[jt]s$/.test(p)))unknownRunner=true;
+    for(const match of launch.matchAll(/--config(?:=|\s+)([^\s"']+)/g)){const refs=resolveReference('package.json',match[1],paths);if(!refs.length)unknownRunner=true;for(const p of refs)globalInputs.add(p);}
+   }
+   for(const match of launch.matchAll(/--(?:require|import)(?:=|\s+)([^\s"']+)/g)){const refs=resolveReference('package.json',match[1],paths);if(!refs.length)unknownRunner=true;for(const p of refs)globalInputs.add(p);}
+   if(unknownRunner)return {complete:false,nodes:[],tests};
+   const sources=unique([...paths].filter(p=>sourceFilter(p)&&!testPath.test(p)&&!/^scripts\/qa-/.test(p)&&!p.startsWith('.qa/')||testSet.has(p)).concat([...globalInputs]));
    // A static asset import is resolved even though the asset is not JavaScript.
    // Keep it as an unknown-risk leaf: changing it stays broad, but merely
    // importing an existing SVG must not look like an unresolved runtime loader.
@@ -101,7 +111,9 @@ export function createSourceAdapter({groups,sourceFilter=p=>code.test(p),risk=(p
    // Only real import/require chains from runner entries establish execution.
    // Browser/VM entries remain opaque tests and are retained by the core. An
    // unresolved runtime import on an executed chain still forces full fallback.
-   const executed=new Set(tests),pending=[...tests];
+   const globalPending=[...globalInputs];
+   for(let i=0;i<globalPending.length;i++)for(const target of metadata.get(globalPending[i])?.deps||[])if(!globalInputs.has(target)){globalInputs.add(target);globalPending.push(target);}
+   const executed=new Set([...tests,...globalInputs]),pending=[...tests,...globalInputs];
    for(let i=0;i<pending.length;i++)for(const target of metadata.get(pending[i])?.executionTargets||[])if(!executed.has(target)){executed.add(target);pending.push(target);}
    for(const m of metadata.values())if(!m.isTest&&!executed.has(m.p))m.opaque=false;
    for(const p of neededAssets)nodes.push({id:p,path:p,kind:'source',risk:'unknown',opaque:false,digest:digest(ctx.read(p)),deps:[]});
@@ -119,7 +131,7 @@ export function createSourceAdapter({groups,sourceFilter=p=>code.test(p),risk=(p
      ...(metadata.get(t)?.css&&i.sideEffect?[]:i.whole?[t]:i.names.map(n=>idFor(t,n.exported)))
     ])));
     const references=node=>{const out=new Set();const walk=n=>{if(ts.isIdentifier(n)){if(functions.has(n.text))out.add(p+'#'+n.text);for(const id of imported.get(n.text)||[])out.add(id);}ts.forEachChild(n,walk);};walk(node);return [...out];};
-    const deps=unique([...m.deps,...importDeps,...styleDeps(text),...(m.assertions?[p+'#expectations']:[])]);
+    const deps=unique([...m.deps,...importDeps,...styleDeps(text),...(m.assertions?[p+'#expectations']:[]),...(isTest?[...globalInputs]:[])]);
     if(m.assertions)nodes.push({id:p+'#expectations',path:p,kind:'source',risk:'local',opaque:false,digest:digest(JSON.stringify(m.assertions.sites.map(s=>[s.id,s.digest]))),deps:[]});
     if(m.css){
      nodes.push({id:p,path:p,kind:'source',risk:'local',opaque:false,digest:digest('stylesheet '+p),deps:[p+'#shell',...m.css.units.map(u=>p+'#'+u.id)]});
