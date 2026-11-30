@@ -2217,6 +2217,38 @@ body:has([data-form-dialog], [data-aria-chat], [data-aria-panel], [data-stand-li
 }
 [data-cookie-compact] .lead-cookie-liquid { background-image: linear-gradient(145deg, rgba(255,255,255,.9), rgba(255,255,255,.55)), radial-gradient(ellipse at 5% 0%, #ffe1b5, transparent 70%), radial-gradient(ellipse at 95% 100%, #f8ddeb, transparent 70%); background-color: #fff; backdrop-filter: blur(12px); }
 
+/* Mobile consent: same choices and 44px targets, less vertical chrome.
+   Only the card is frosted; opaque fallback keeps the copy readable. */
+@media (max-width: 639px) {
+  [data-cookie-initial] [data-cookie-frame]:has([data-aria-cookie-head]) { padding-top: 18px; }
+  [data-cookie-initial] [data-aria-cookie-head] { top: 2px; left: 10px; width: 56px; height: 56px; }
+  [data-cookie-initial] [data-cookie-panel] { padding: 8px 12px; border-radius: 20px; }
+  [data-cookie-initial] #cookie-consent-title { min-height: 28px; font-size: clamp(12px, 3.8vw, 16px); line-height: 1.2; }
+  [data-cookie-initial]:has([data-aria-cookie-head]) #cookie-consent-title { padding-left: 52px; min-height: 34px; }
+  [data-cookie-initial] #cookie-consent-title + p { font-size: 12px; line-height: 1.35; margin-top: 2px; }
+  [data-cookie-initial] [data-cookie-actions] { margin-top: 8px; gap: 6px; }
+  [data-cookie-initial] [data-cookie-action] { min-height: 44px; padding-block: 4px; font-size: 12px; }
+  [data-cookie-compact].cookie-compact-notice { max-width: none; }
+}
+.cookie-chat-overlay { position: absolute; z-index: 20; left: 8px; right: 8px; top: 50%; transform: translateY(-50%); max-height: calc(100% - 112px); pointer-events: auto; }
+.cookie-chat-overlay [data-cookie-frame] { max-width: none; }
+.cookie-chat-overlay [data-cookie-panel] { max-height: min(65dvh, 480px); overscroll-behavior: contain; }
+.cookie-chat-overlay[data-cookie-initial] [data-cookie-panel] { padding: 8px 12px; }
+@media (max-width: 639px) {
+  .cookie-chat-overlay { top: 56%; }
+  .cookie-chat-overlay [data-cookie-panel] { max-height: min(65dvh, 420px); }
+}
+@media (max-width: 639px) {
+  [data-cookie-initial] [data-cookie-panel] { background-color: #fff; background-image: linear-gradient(145deg, rgb(255 255 255 / 55%), rgb(255 255 255 / 8%)), radial-gradient(ellipse at 5% 0%, rgb(255 225 181 / 35%), transparent 70%), radial-gradient(ellipse at 95% 100%, rgb(248 221 235 / 38%), transparent 70%); }
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media (max-width: 639px) {
+    [data-cookie-initial] [data-cookie-panel] { background-color: rgb(255 255 255 / 72%); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); }
+  }
+  .cookie-chat-overlay[data-cookie-initial] [data-cookie-panel] { background-color: rgb(255 255 255 / 72%); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); }
+}
+
+
 /* Paid LEAD Aria direct interest dialog: same charcoal/warm palette as the inline form.
    Reserve a native 44px close target on both steps without changing the shared scroll owner. */
 [data-paid-lead-interest-modal] {
