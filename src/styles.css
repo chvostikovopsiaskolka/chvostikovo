@@ -2216,7 +2216,6 @@ body:has([data-form-dialog], [data-aria-chat], [data-aria-panel], [data-stand-li
   .lead-brand-live[data-lead-form-occluded] [data-aria-guide]:not(:has([data-aria-chat], [data-aria-chat-lead], [data-aria-panel])) { visibility: hidden; }
 }
 [data-cookie-compact] .lead-cookie-liquid { background-image: linear-gradient(145deg, rgba(255,255,255,.9), rgba(255,255,255,.55)), radial-gradient(ellipse at 5% 0%, #ffe1b5, transparent 70%), radial-gradient(ellipse at 95% 100%, #f8ddeb, transparent 70%); background-color: #fff; backdrop-filter: blur(12px); }
-.lead-cookie-saved { bottom: max(calc(12px + env(safe-area-inset-bottom, 0px)), var(--cookie-clearance, 145px)); }
 
 /* Paid LEAD Aria direct interest dialog: same charcoal/warm palette as the inline form.
    Reserve a native 44px close target on both steps without changing the shared scroll owner. */
