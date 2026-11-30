@@ -57,23 +57,36 @@
     return true;
   }
   function openVaccineSummary(id) {
-    const dog = state.data?.dogs?.find(d => Number(d.id) === Number(id)); if (!dog) return;
-    const rows = (state.data.vaccinations || []).filter(v => Number(v.dog_id) === Number(id));
-    const types = [['rabies','Besnota'],['infectious','Infekčné ochorenia'],['kennel_cough','Kotercový kašeľ']];
-    if (rows.some(v => v.vaccination_type === 'lepto_l4')) types.push(['lepto_l4','Leptospiróza L4']);
-    const statuses = types.map(([type,label]) => {
-      const row = rows.filter(v => v.vaccination_type === type).sort((a,b) => String(b.valid_until || '').localeCompare(String(a.valid_until || '')))[0];
-      const status=vaccinationValidityV96(row?.valid_until);
-      return {label,row,status:{...status,text:status.kind==='valid'?status.text.replace('Platnosť: ešte','Platné ešte'):status.text.replace(/^Platnosť:\s*ešte/, 'Platnosť ešte').replace(/^Platnosť:\s*/, '')}};
-    });
-    const expired = statuses.some(v => v.status.kind === 'expired');
-    const warning = statuses.some(v => v.status.kind === 'warning');
-    const missing = statuses.some(v => v.status.kind === 'neutral');
-    showModal('Očkovania', dog.name, dog.sex !== 'male');
-    const body = byId('customerDesignModalBody');
-    body.innerHTML = `${expired || warning || missing ? `<p class="design-vaccine-notice ${expired?'expired':'warning'}">${expired?'Niektoré očkovania už nie sú platné.':missing?'Doplňte chýbajúce očkovania alebo doklad.':'Blíži sa koniec platnosti očkovania.'} ${warning || expired?'Nezabudnite preočkovať svojho psíka a aktualizovať doklad, aby ste predišli zablokovaniu ďalších rezervácií.':''}</p>`:''}<div class="design-vaccine-list">${statuses.map(v => `<div class="design-vaccine-row"><span>${esc(v.label)}${v.row?.valid_until?`<small>Platí do ${esc(skDate(v.row.valid_until))}</small>`:''}</span><strong class="${v.status.kind}">${esc(v.status.text.replace(/^Platnosť:\s*ešte/, 'Platnosť ešte').replace(/^Platnosť:\s*/, '').replace(/^Platné očkovanie/,'Platné'))}</strong></div>`).join('')}</div><button type="button" id="designOpenVaccines" class="btn full">Otvoriť očkovania ${icon('chevron-right')}</button>`;
-    byId('designOpenVaccines').addEventListener('click', () => { closeModal(); if (selectDog(id)) openDogDetails('vaccinations', false); });
+    if(selectDog(id))openDogDetails('vaccinations',false,'summary');
   }
+  function vaccineRenewalCardV470(){
+    const profile=byId('bookingDogProfile');if(!profile)return;
+    const today=bratislavaToday(),isEn=window.ChvostikovoLocale?.getLanguage?.()==='en';
+    const names=isEn?{rabies:'Rabies',infectious:'Infectious diseases',kennel_cough:'Kennel cough',lepto_l4:'Leptospirosis L4'}:{rabies:'Besnota',infectious:'Infekčné ochorenia',kennel_cough:'Kotercový kašeľ',lepto_l4:'Leptospiróza L4'};
+    const rows=(state.data?.vaccinations||[]),items=(state.data?.dogs||[]).map(dog=>{
+      const latest=Object.keys(names).map(type=>rows.filter(v=>Number(v.dog_id)===Number(dog.id)&&v.vaccination_type===type&&v.valid_until).sort((a,b)=>String(b.valid_until).localeCompare(String(a.valid_until)))[0]).filter(v=>v&&String(v.valid_until)<=today);
+      return {dog,latest};
+    }).filter(x=>x.latest.length);
+    let root=byId('customerVaccineRenewalV470');
+    if(!items.length){root?.remove();return;}
+    if(!root){root=document.createElement('section');root.id='customerVaccineRenewalV470';root.className='design-vaccine-renewal-v470';}
+    const anchor=byId('designTicket')||byId('customerInboxV363')||profile;
+    if(anchor.nextElementSibling!==root)anchor.after(root);
+    const key=JSON.stringify([isEn,items.map(x=>[x.dog.id,x.dog.name,x.latest.map(v=>[v.vaccination_type,v.valid_until])])]);if(root.dataset.presentationKey===key)return;
+    root.dataset.presentationKey=key;root.replaceChildren();
+    for(const {dog,latest} of items){
+      const block=document.createElement('div');block.className='design-vaccine-renewal-body-v470';
+      const heading=document.createElement('h2');heading.textContent=isEn?'Update vaccination':'Doplňte očkovanie';
+      const p=document.createElement('p');
+      const labels=latest.map(v=>names[v.vaccination_type]).join(', ');
+      const expired=latest.some(v=>String(v.valid_until)<today);
+      p.textContent=(items.length>1?dog.name+': ':'')+(isEn?(expired?'Vaccination expired or expires today: ':'Vaccination expires today: '):(expired?'Očkovania po platnosti alebo končiace dnes: ':'Dnes končí platnosť očkovania: '))+labels+'.';
+      const button=document.createElement('button');button.type='button';button.className='btn';button.textContent=isEn?'Update vaccinations':'Aktualizovať očkovanie';
+      button.onclick=()=>{if(selectDog(Number(dog.id)))openDogDetails('vaccinations',false,'photos')};
+      block.append(heading,p,button);root.append(block);
+    }
+  }
+  window.customerVaccineRenewalRefreshV470=vaccineRenewalCardV470;
   function approvedForDate(date) {
     return futureItems().some(r => r.reservation_date === date && r.status === 'approved' && state.data.dogs.some(d => Number(d.id) === Number(r.dog_id)));
   }
@@ -216,7 +229,7 @@
     if(material)root.prepend(material);
   }
   // A locale switch doesn't change the account data; repaint just its pass presentation.
-  window.customerDesignRefreshLocaleV420=()=>{if(state.data)ticket();};
+  window.customerDesignRefreshLocaleV420=()=>{if(state.data){ticket();vaccineRenewalCardV470();}};
   // Presentation only; booking eligibility and capacity enforcement remain server-owned.
   function calendarCapacityLevelV439(day){
     return day.bookings_open===false?'closed':Number(day.available)<=0?'full':Number(day.occupied)>=6?'limited':'free';
@@ -326,7 +339,7 @@
     let scroll=byId('bellaOverviewScrollV454'),created=false;
     if(!scroll){scroll=document.createElement('div');scroll.id='bellaOverviewScrollV454';scroll.setAttribute('role','region');scroll.setAttribute('aria-label','Prehľad');scroll.tabIndex=0;profile.after(scroll);created=true;}
     let previous=null;
-    for(const id of ['customerInboxV363','designTicket','designNearest','customerNoticeOverviewV376','customerPollMenuV432','notificationList']){
+    for(const id of ['customerInboxV363','designTicket','customerVaccineRenewalV470','designNearest','customerNoticeOverviewV376','customerPollMenuV432','notificationList']){
       const node=byId(id);if(!node)continue;
       const target=previous?previous.nextElementSibling:scroll.firstElementChild;
       if(node!==target)scroll.insertBefore(node,target);previous=node;
@@ -546,7 +559,7 @@
     byId('bookingVisitCount')?.querySelector('.design-visits-emoji')?.remove();
     byId('bookingMultiDogsV241')?.querySelectorAll('.dual-dog-visits-v254').forEach(el=>{if(!el.querySelector('.design-visits-emoji'))el.insertAdjacentHTML('afterbegin','<span class="design-visits-emoji" aria-hidden="true">'+icon('chart')+'</span>');});
     const nav=byId('navBooking');if(nav){const label=nav.querySelector(':scope > span:last-child');if(label)label.textContent='Prehľad';}
-    ticket();nearest();if(rosterDate){if(approvedForDate(rosterDate))openFriends(rosterDate);else closeModal();}
+    ticket();vaccineRenewalCardV470();nearest();if(rosterDate){if(approvedForDate(rosterDate))openFriends(rosterDate);else closeModal();}
   }
   function reservationPresentationV360(root,preview=false){
     root?.querySelectorAll('.reserved-roster-v37').forEach(details=>{const card=details.closest('[data-date]'),date=card?.dataset.date;if(!date||(!preview&&!approvedForDate(date)))return;const button=document.createElement('button');button.type='button';button.className='design-carousel-friends';button.textContent='Pozrite si kamošov v škôlke ›';if(!preview)button.addEventListener('click',()=>openFriends(date));details.replaceWith(button);});

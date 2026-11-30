@@ -3339,3 +3339,30 @@ button span,button svg,button svg *{pointer-events:none}
   outline:2px solid var(--primary-dark)!important;
   outline-offset:3px;
 }
+
+/* v470: existing vaccination modal owns both steps; no nested editor overlay. */
+#dogDetailsModal[data-mode="vaccinations"] .legal-kicker{display:none!important}
+#dogDetailsModal[data-mode="vaccinations"] .vacc-proof-box-v104{background:#fff!important;border:0!important;padding:0!important;box-shadow:none!important}
+#dogDetailsModal[data-mode="vaccinations"] #vaccProofCurrentV104{display:grid!important;grid-template-columns:1fr!important;gap:8px}
+#dogDetailsModal[data-mode="vaccinations"] .vacc-proof-row-v470{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;min-width:0}
+#dogDetailsModal[data-mode="vaccinations"] .vacc-proof-row-v470 .vacc-proof-thumb-v104{display:flex;align-items:center;gap:12px;width:100%;padding:5px;text-align:left;border-radius:12px;min-height:56px}
+#dogDetailsModal[data-mode="vaccinations"] .vacc-proof-row-v470 .vacc-proof-thumb-v104 img{width:64px;height:58px;aspect-ratio:auto;object-fit:cover;border-radius:8px}
+#dogDetailsModal[data-mode="vaccinations"] .vacc-proof-row-v470 .vacc-proof-thumb-v104 span{font-size:13px;font-weight:650}
+#dogDetailsModal[data-mode="vaccinations"] .vacc-proof-delete-v470{width:44px;height:44px;display:grid;place-items:center;border:0!important;background:transparent!important;box-shadow:none!important;color:#374151;font-size:26px;line-height:1;padding:0;-webkit-tap-highlight-color:transparent}
+#dogDetailsModal[data-mode="vaccinations"] .vacc-proof-delete-v470.hidden{display:none!important}
+#dogDetailsModal[data-mode="vaccinations"] .vacc-wizard-step-v470{text-align:center;font-size:12px;font-weight:650;color:#68717d;margin:0 0 6px}
+#dogDetailsModal[data-mode="vaccinations"] .vacc-wizard-add-v470{display:flex;justify-content:center;align-items:center;gap:8px;min-height:44px;-webkit-tap-highlight-color:transparent}
+#dogDetailsModal[data-mode="vaccinations"] .vacc-wizard-add-v470[aria-disabled=true]{opacity:.5;pointer-events:none}
+#dogDetailsModal[data-mode="vaccinations"] .vacc-wizard-native-input-v470{position:absolute;width:1px;height:1px;opacity:0;clip-path:inset(50%);overflow:hidden}
+#dogDetailsModal[data-vaccine-view="summary"] .vacc-wizard-instructions-v470,#dogDetailsModal[data-vaccine-view="summary"] #vaccProofMessageV104,#dogDetailsModal[data-vaccine-view="summary"] #vaccProofStagedV104,#dogDetailsModal[data-vaccine-view="summary"] #vaccProofReplaceV104,#dogDetailsModal[data-vaccine-view="photos"] .vaccine-box,#dogDetailsModal[data-vaccine-view="dates"] .vacc-proof-box-v104{display:none!important}
+#dogDetailsModal[data-vaccine-view="summary"] .vacc-proof-row-v470{grid-template-columns:1fr}
+#dogDetailsModal[data-mode="vaccinations"] .vaccine-box{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:8px;row-gap:5px;align-items:center}
+#dogDetailsModal[data-mode="vaccinations"] .vaccine-box>strong{grid-column:1;grid-row:1 / span 2;align-self:start;padding-top:5px}
+#dogDetailsModal[data-mode="vaccinations"] .vaccine-box>label{grid-column:2;grid-row:1}
+#dogDetailsModal[data-mode="vaccinations"] .vaccine-box>input{grid-column:2;grid-row:2;min-width:0;width:100%}
+#dogDetailsModal[data-mode="vaccinations"] .vaccine-box>.vaccine-validity-v96{grid-column:2;font-size:11px;overflow-wrap:anywhere}
+#dogDetailsModal[data-mode="vaccinations"] .vaccine-disease-hint-v96,#dogDetailsModal[data-mode="vaccinations"] .l4-inline-v213{grid-column:1 / -1}
+#dogDetailsModal[data-vaccine-view="summary"] input[type="date"]:disabled{opacity:1;color:#374151;-webkit-text-fill-color:#374151}
+#vaccWizardNextV470[aria-busy=true]::before{content:'';display:inline-block;width:16px;height:16px;margin-right:8px;vertical-align:-3px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:vacc-wizard-spin-v470 .8s linear infinite}
+@keyframes vacc-wizard-spin-v470{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#vaccWizardNextV470[aria-busy=true]::before{animation:none}}
