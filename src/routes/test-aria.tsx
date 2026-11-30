@@ -1,6 +1,5 @@
 import { createFileRoute, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { readStoredConsent } from "@/lib/consent";
 import leadAriaHead from "@/assets/aria-assistant-head-lead.webp";
 import leadHeroPhotoOne from "@/assets/lead-hero-user-1.jpg";
 import leadHeroPhotoTwo from "@/assets/lead-hero-user-2.jpg";
@@ -192,29 +191,20 @@ export function AriaPreviewPage() {
     };
   }, [isLiveLead]);
 
-  // Paid creative already points to ?aria=open. Keep its UTM/fbclid intact,
-  // and give the existing cookie choice priority (including opt-out).
+  // A paid Aria entry is a functional chat request, not a marketing consent.
+  // Keep the original query intact. The nonmodal cookie notice yields to the
+  // open chat and returns when it closes; optional tracking keeps its own gate.
   useEffect(() => {
     if (!isLiveLead || new URLSearchParams(window.location.search).get("aria") !== "open" || adChatOpened.current) return;
-    let frame = 0;
-    const openAfterConsent = () => {
-      if (!readStoredConsent() || adChatOpened.current) return;
-      window.cancelAnimationFrame(frame);
+    let frame = window.requestAnimationFrame(() => {
       frame = window.requestAnimationFrame(() => {
-        frame = window.requestAnimationFrame(() => {
-          if (adChatOpened.current || !ariaChatRef.current) return;
-          adChatOpened.current = true;
-          ariaChatRef.current.open();
-          void trackCookielessInteraction("explore_daycare", "lead_landing_aria_chat_auto_open", "sk");
-        });
+        if (adChatOpened.current || !ariaChatRef.current) return;
+        adChatOpened.current = true;
+        ariaChatRef.current.open();
+        void trackCookielessInteraction("explore_daycare", "lead_landing_aria_chat_auto_open", "sk");
       });
-    };
-    window.addEventListener("chvostikovo-consent-changed", openAfterConsent);
-    openAfterConsent();
-    return () => {
-      window.removeEventListener("chvostikovo-consent-changed", openAfterConsent);
-      window.cancelAnimationFrame(frame);
-    };
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, [isLiveLead]);
   const [puppyModalOpen, setPuppyModalOpen] = useState(false);
   const [reviewPhotoOpen, setReviewPhotoOpen] = useState<number | null>(null);
