@@ -1,5 +1,6 @@
 import { useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { ChevronDown, ChevronUp, X } from "lucide-react";
 import ariaHead from "@/assets/aria-assistant-head-lead.webp";
 import {
@@ -109,6 +110,7 @@ export function CookieBanner() {
   const [expandedService, setExpandedService] = useState<string | null>(null);
   const [consent, setConsent] = useState<Consent>(emptyConsent());
   const compactRef = useRef<HTMLDivElement>(null);
+  const [chatHost, setChatHost] = useState<HTMLElement | null>(null);
   const isPaidLead = routePath.replace(/\/$/, "") === "/psia-skolka-kosice";
 
   useEffect(() => {
@@ -137,8 +139,23 @@ export function CookieBanner() {
       window.removeEventListener("chvostikovo-open-cookie-settings", handleOpenSettings);
   }, []);
 
+  // Radix traps focus and pointer input within the active chat. Render the
+  // existing consent UI inside that dialog for direct paid entry only, rather
+  // than raising a sibling above its modal focus boundary.
   useEffect(() => {
-    if (!open || (isPaidLead && !showDetails) || typeof document === "undefined") return;
+    if (!mounted || !open || !isPaidLead || new URLSearchParams(window.location.search).get("aria") !== "open") {
+      setChatHost(null);
+      return;
+    }
+    const sync = () => setChatHost(document.querySelector<HTMLElement>("[data-aria-chat-lead][data-state='open']"));
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-state"] });
+    return () => observer.disconnect();
+  }, [mounted, open, isPaidLead, routePath]);
+
+  useEffect(() => {
+    if (!open || chatHost || (isPaidLead && !showDetails) || typeof document === "undefined") return;
 
     // Safari iOS can continue to scroll the page with body overflow hidden alone.
     // Freeze the underlying document at its current scroll position while allowing
@@ -167,12 +184,12 @@ export function CookieBanner() {
       body.style.width = previous.width;
       window.scrollTo(0, y);
     };
-  }, [open, showDetails, isPaidLead]);
+  }, [open, showDetails, isPaidLead, chatHost]);
 
   // First-visit notice is nonmodal. Reserve the actual visible fixed launcher
   // or navigation height instead of changing either component's geometry.
   useEffect(() => {
-    if (!isPaidLead || !open || showDetails || !compactRef.current) return;
+    if (!isPaidLead || !open || showDetails || chatHost || !compactRef.current) return;
     let frame = 0;
     const nodes = [...document.querySelectorAll<HTMLElement>(".mobile-dock, .mobile-dock-bar, [data-aria-guide], [data-aria-speech], [data-aria-dock] img[alt^='Aria']")];
     const measure = () => {
@@ -212,7 +229,7 @@ export function CookieBanner() {
       window.removeEventListener("scroll", schedule);
       window.visualViewport?.removeEventListener("resize", schedule);
     };
-  }, [open, showDetails, routePath, isPaidLead]);
+  }, [open, showDetails, routePath, isPaidLead, chatHost]);
 
   if (!mounted) return null;
 
@@ -254,19 +271,21 @@ export function CookieBanner() {
             {isEnglish ? "Accept all" : "Prijať všetky"}
           </button>
   );
-  return (
+  const panel = (
     <div
       // On slow mobile GPUs, avoid blurring the entire page behind the cookie modal.
       // Consent text is the measured LCP element on first visit; retain the same panel and choices.
       data-cookie-consent
       ref={compactRef}
       data-cookie-compact={compact || undefined}
-      className={compact ? "cookie-compact-notice fixed z-[100]" : "fixed inset-0 z-[100] flex items-end justify-center bg-[#26322b]/35 px-2 pb-2 pt-16 sm:items-center sm:p-6 sm:backdrop-blur-[2px]"}
+      data-cookie-initial={!showDetails || undefined}
+      data-cookie-chat-overlay={chatHost ? true : undefined}
+      className={chatHost ? "cookie-chat-overlay" : compact ? "cookie-compact-notice fixed z-[100]" : "fixed inset-0 z-[100] flex items-end justify-center bg-[#26322b]/35 px-2 pb-2 pt-16 sm:items-center sm:p-6 sm:backdrop-blur-[2px]"}
       role="dialog"
-      aria-modal={!compact}
+      aria-modal={!compact && !chatHost}
       aria-labelledby="cookie-consent-title"
     >
-      <div className={"relative w-full " + (compact ? "max-w-[680px]" : showDetails ? "max-w-4xl" : "max-w-xl pt-7")}>
+      <div data-cookie-frame className={"relative w-full " + (compact ? "max-w-[680px]" : showDetails ? "max-w-4xl" : "max-w-xl pt-7")}>
         {!showDetails && !compact && (
           <img src={ariaHead} alt="Aria, psia pomocníčka" width={512} height={474}
             data-aria-cookie-head
@@ -451,6 +470,7 @@ export function CookieBanner() {
       </div>
     </div>
   );
+  return chatHost ? createPortal(panel, chatHost) : panel;
 }
 
 function CategoryToggle({
