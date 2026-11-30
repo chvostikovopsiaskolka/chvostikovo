@@ -4,7 +4,7 @@
   "files": {
     "qa-impact-core.mjs": "d61832b3a3c917d49182559212f5280743bbca594c43d8615e842914c6720d38",
     "qa-impact-ci.mjs": "cf62cdb7db07c4e505447d63f38f851b08bea050d8cc68092722034abdfdde66",
-    "qa-source-graph.mjs": "81c905df40c292ddf2ef1b740ba58cbe866de1c53771928b74eb7672dc91036a",
+    "qa-source-graph.mjs": "e956e412f43154f80fc6b53808e100fc93e85d788a61038209474f711e72f3d4",
     "qa-assertions.cjs": "31957c4b23801e704f85e4fc4d76a0c1493ef07d1ea7bc348b2a5b3847105ed8",
     "qa-css-units.mjs": "145cc080e83470d6f97c9b923237276c7787c9ce89391f7495b4bf3fed5f4c27",
     "qa-workflow-inventory.mjs": "ad0032ca6f5196ef885aae06d4ba408596b5e208f3aa7be2b5643013a2254001",
@@ -14,8 +14,8 @@
     "qa-run-list.mjs": "7466e65a0a3f5f9b36035c9434f0b1e3a29d8f51ec8d5d5ace97f383fc475f83",
     "qa-impact-core.test.mjs": "c273748fcc4d8f91679974b02a94d5f056b3a5d1048adb8e8d283da837221fb6",
     "qa-impact-ci.test.mjs": "eb8d0bdca525c8c635bf60e064a45a90e93812163c6f835b812f78a7eaf0034d",
-    "qa-source-graph.test.mjs": "7ced04a6b97507c0bddab239b66b83374f93e5eec20d3a22d2fad4c48f2db62e",
+    "qa-source-graph.test.mjs": "02684c3158b47f1b698d1d6cc6d934bc240e8403fb2d2ff82d24275fcbad498e",
     "qa-test-sync.test.mjs": "ba51df15df304bfbcea1c39d8c7adffc6e56e38ec01e89104978dbf92ceceb47"
   },
-  "sourceCommit": "172d8bc813a38f37aac8b89847abb29d82b7fd7a"
+  "sourceCommit": "dbc87a15b707721efa170b1b9cdb7b82291655fc"
 }

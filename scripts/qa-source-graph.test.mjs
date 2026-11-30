@@ -33,6 +33,14 @@ test('reviewed expectation changes select their existing consumer; unreviewed or
  assert.equal((await plan(before,next,[])).mode,'full');
  assert.equal((await plan(before,{...next,'tests/hero.test.ts':next['tests/hero.test.ts'].replace('strictEqual(hero(),','strictEqual(true,')},['tests/hero.test.ts'])).mode,'full');
 });
+
+test('runner setup dependencies reach every consumer while unrelated component changes stay scoped',async()=>{
+ const before={'package.json':'{"scripts":{"test":"vitest run"}}','vitest.config.ts':'export default {test:{setupFiles:["tests/setup.mjs"]}}','tests/setup.mjs':'import {format} from "../src/format.mjs";globalThis.format=format;', 'src/format.mjs':'export function format(){return "old"}', 'src/hero.mjs':'export function hero(){return 1}', 'src/crm.mjs':'export function crm(){return 2}', 'tests/hero.test.ts':'import {hero} from "../src/hero.mjs";console.assert(hero());','tests/crm.test.ts':'import {crm} from "../src/crm.mjs";console.assert(crm());'};
+ const select=async(path,value)=>{const after={...before,[path]:value};return preparePlan({base,head,changes:[{path,status:'M'}],before:await adapter.snapshot(ctx(before)),after:await adapter.snapshot(ctx(after)),inventory:adapter.inventory(ctx(after))});};
+ assert.equal((await select('src/format.mjs',before['src/format.mjs'].replace('"old"','"new"'))).mode,'full');
+ assert.deepEqual((await select('src/hero.mjs',before['src/hero.mjs'].replace('return 1','return 3'))).tests,['tests/hero.test.ts']);
+ const unknown={...before,'vitest.workspace.ts':'export default ["packages/*"]'};assert.equal((await adapter.snapshot(ctx(unknown))).complete,false);
+});
 test('absolute page URLs are not relative source imports; actual public asset paths remain dependencies',async()=>{
  const before={'src/routes/index.tsx':'export function Index(){return <h1>Hero</h1>}', 'src/routes/contact.tsx':'export function Contact(){return <><a href="/">Home</a><a href="#details">Details</a></>}', 'public/logo.svg':'<svg/>', 'src/Logo.tsx':'export function Logo(){return <img src="/logo.svg"/>}', 'tests/hero.test.ts':'import {Index} from "../src/routes/index";console.assert(Index());', 'tests/contact.test.ts':'import {Contact} from "../src/routes/contact";console.assert(Contact());','tests/logo.test.ts':'import {Logo} from "../src/Logo";console.assert(Logo());'};
  before['src/routes/contact.tsx']+='\nexport const domain = "example.invalid".includes(".");';
