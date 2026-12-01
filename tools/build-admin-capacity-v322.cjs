@@ -11,13 +11,15 @@ module.exports=function(){
  replace('state.portalDaySettings=daySettingsRes.data||[];','state.defaultCapacity=Number(defaultCapacityResV322.data?.setting_value||8);state.portalDaySettings=daySettingsRes.data||[];');
  replace('<div id="weekSectionTitle" class="section-title">Tento týždeň</div>','<div class="week-capacity-head-v322"><div id="weekSectionTitle" class="section-title">Tento týždeň</div><button id="defaultCapacityV322" type="button" class="btn" aria-label="Nastaviť všeobecnú kapacitu miest"></button></div>');
  replace("  renderWeekBlock(start,$('weekList'));","  renderDefaultCapacityV322();\n  renderWeekBlock(start,$('weekList'));");
- const source=fs.readFileSync('index.html','utf8');
+ // Keep the historical admin reconstruction byte-identical when customer loading changes.
+ const legacy=JSON.parse(fs.readFileSync('tools/legacy-admin-loader-v322.json','utf8'));
+ const source=legacy.source;
  const defs=source.match(/<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs><symbol id="ci-loading-paw"[\s\S]*?<\/svg>/)[0];
  const loader=source.split('\n').find(x=>x.startsWith('<div id="loading"')).replace('id="loading"','id="appBoot"').replace('class="loading-screen loading-concept"','class="app-boot loading-screen loading-concept"').replace('src="/loading-brand.png"','src="https://app.chvostikovo.sk/loading-brand.png"').replace('aria-live="polite">','aria-live="polite">'+defs);
  const oldBoot=h.match(/<div id="appBoot"[\s\S]*?<script id="chvo-boot-anchor-v309">[\s\S]*?<\/script>/)[0];
- const motion=fs.readFileSync('loading-motion.js','utf8').replaceAll('#loading','#appBoot').replace('const visible=arc=>','const visible=arc=>arc.isConnected&&');
+ const motion=legacy.motion.replaceAll('#loading','#appBoot').replace('const visible=arc=>','const visible=arc=>arc.isConnected&&');
  replace(oldBoot,loader+'<script id="admin-boot-motion-v322">'+motion+'</script>');
- const css=fs.readFileSync('loading-design.css','utf8').replaceAll('#loading','#appBoot');
+ const css=legacy.css.replaceAll('#loading','#appBoot');
  const style=`<style id="admin-capacity-boot-v322">
  .week-capacity-head-v322{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0}.week-capacity-head-v322 .section-title{margin:0;min-width:0}#defaultCapacityV322{display:grid;gap:3px;min-height:48px;flex-shrink:0;padding:8px 12px;border:1px solid #fed7aa;background:#fff7ed;border-radius:16px;color:#9a4b12;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}#defaultCapacityV322 span{font-size:11px}#defaultCapacityV322 strong{font-size:18px}#defaultCapacityV322:focus-visible{outline:3px solid #fb923c;outline-offset:3px}
  #weekSection .card.dog:has(.mark-no-show)>.row{display:grid!important;grid-template-columns:40px minmax(0,1fr) max-content;gap:7px!important;align-items:center!important}

@@ -1,10 +1,10 @@
 {
   "version": 1,
   "base": "673200a7402b425a20fdd17b086ed344ee1b0ce0",
-  "fingerprint": "94a7fef72935435804eec9ff9b3260b273fed4c0efade56e08c601fb32d62d3a",
+  "fingerprint": "9ebb9802de9fd85e740739749f1be20f3eea237c6d7a1ea6a42de92ba9820165",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "QA-SCOPE-01 API/CI mode. Customer v473 verified LIVE; approved admin pilot adaptation, shared startup/booking UI implies full existing unit/browser suite and release contract. No DB/API/security/permissions/native changes. Existing 90 physical test files reviewed via prior verified inventory and changed consumers; cache own dogs only after fresh authorized response, no offline data. Candidate static JS syntax checked, no local runtime claim.",
+  "scopeEvidence": "QA-SCOPE-01 API/CI mode. Customer v473 verified LIVE; approved admin pilot adaptation, shared startup/booking UI implies full existing unit/browser suite and release contract. No DB/API/security/permissions/native changes. Existing 90 physical test files reviewed via prior verified inventory and changed consumers; cache own dogs only after fresh authorized response, no offline data. Candidate static JS syntax checked, no local runtime claim. First CI caught legacy admin v322 consuming current customer loading assets. Frozen exact pre-change input bytes from v473, keeping existing MD5 guard and historical tests unchanged.",
   "tests": [
     {
       "path": "tests/admin-access-v336.cjs",
@@ -52,7 +52,7 @@
       "path": "tests/admin-loader-auth-v323.cjs",
       "digest": "361440a74dd71c7c60b5105995f8235225a6e75ccb6bb73483430b2f80925e96",
       "status": "current",
-      "evidence": "Exact unchanged from v473 successful baseline; prior assertion review retained, no change to these checks."
+      "evidence": "Existing checksum and historical admin authentication regression unchanged; legacy v322 input snapshot now pinned to the exact prior customer loader markup/CSS/motion to preserve byte-identical output."
     },
     {
       "path": "tests/admin-mobile-v287.cjs",
