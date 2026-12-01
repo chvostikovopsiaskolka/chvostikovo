@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "f189b1c139c2cf9229d14339aee9fb913e49c7b7",
-  "fingerprint": "bef5686b320330b66532a8e0a5987bf5b1d8af43e2dbecdca996fed2b2ffef78",
+  "fingerprint": "b4d0f4d73b2057c56eccbf614c5c895384a5eb4b15c82be97ea017a1b492b86a",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Authorized global QA-SCOPE-01 plumbing and fixture consolidation. Existing prior local product proofs retained; owner 30.11.2026 requested only necessary mechanism verification before quota-gated CI. No new product behavior approved by this record.",
@@ -242,7 +242,7 @@
     },
     {
       "path": "tests/customer-inbox-browser-v363.cjs",
-      "digest": "3168cad250f49b2e67024e18cf40543d9e58b814444ad7fb34553845fd1835ca",
+      "digest": "ede7621c54806c4438d70793c7eb51089b39235ea30f7689ca9e1c1c6cb1142e",
       "status": "updated",
       "evidence": "QA/fixture changes reviewed; existing functional assertions retained; mechanism guard verification applies",
       "approvedContract": "Marek: global QA-SCOPE-01 implementation and preservation of functional/security regressions, 30.11.2026",
