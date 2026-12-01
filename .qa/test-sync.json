@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "base": "df2fd54e44c58a2077a8fdca817507283c19a032",
-  "fingerprint": "de396b84ccf9a55961904b41aa2313df4eef6cd01cd905a0bd59c48f562e9c8f",
+  "base": "f189b1c139c2cf9229d14339aee9fb913e49c7b7",
+  "fingerprint": "bef5686b320330b66532a8e0a5987bf5b1d8af43e2dbecdca996fed2b2ffef78",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Authorized global QA-SCOPE-01 plumbing and fixture consolidation. Existing prior local product proofs retained; owner 30.11.2026 requested only necessary mechanism verification before quota-gated CI. No new product behavior approved by this record.",
@@ -176,19 +176,19 @@
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
-      "digest": "f2430d4a63da58dc21de7718292a57a8ceeec1dc003d5d8438dbb9ce189c5cc2",
+      "digest": "fc5059df92484bc298be5b1726fe6a9c8b87a52b718bbcb9f4f1f1c54072ee55",
       "status": "current",
       "evidence": "Existing physical regression content unchanged in this candidate"
     },
     {
       "path": "tests/customer-compact-booking-v437.cjs",
-      "digest": "73a2c9252320b6f59a5db47483b9cc5874769c25d9c3b554dd95f8b0c0c673e9",
+      "digest": "adea2678bf05a4f370b3aa811ffc8cafdb79488955184f86a0c9b83edd9106d7",
       "status": "current",
       "evidence": "Existing physical regression content unchanged in this candidate"
     },
     {
       "path": "tests/customer-design.cjs",
-      "digest": "51ceb98b801de81d9164120c0a6009bf606e90be308b54db51b07c47ae18a97a",
+      "digest": "3ec9b483513d65d495d03ef2bafc98c499f7c54768aee78f32e078cb2d78a209",
       "status": "updated",
       "evidence": "QA/fixture changes reviewed; existing functional assertions retained; mechanism guard verification applies",
       "approvedContract": "Marek: global QA-SCOPE-01 implementation and preservation of functional/security regressions, 30.11.2026",
@@ -342,7 +342,7 @@
     },
     {
       "path": "tests/customer-onboarding-v413.cjs",
-      "digest": "0283f332897e44842efc291a0f476ea62545f283352c9c92f1dce0915136c4d4",
+      "digest": "1fc60044d56c90d9304a40ea867be05ab80b90ae466df5f3ca2d2c1f5731577c",
       "status": "updated",
       "evidence": "QA/fixture changes reviewed; existing functional assertions retained; mechanism guard verification applies",
       "approvedContract": "Marek: global QA-SCOPE-01 implementation and preservation of functional/security regressions, 30.11.2026",
@@ -502,13 +502,25 @@
     },
     {
       "path": "tests/customer-vaccination-actions-v416-browser.cjs",
-      "digest": "1251fe33213d2968f92befbf925be6a40d20edf707027b796ae71e1991fdb45d",
+      "digest": "b559930e3b7201e458959912c3f03db3f02477553931b1f5f4ad18a0d0a6968c",
+      "status": "current",
+      "evidence": "Existing physical regression content unchanged in this candidate"
+    },
+    {
+      "path": "tests/customer-vaccine-date-proof-v470.cjs",
+      "digest": "1d2f8c8cff9232b4003f9aaf6fc3f7d85a0e7b2a9cd7ccfabb2239340bf05a72",
       "status": "current",
       "evidence": "Existing physical regression content unchanged in this candidate"
     },
     {
       "path": "tests/customer-vaccine-v287.cjs",
-      "digest": "29e8d83cd19f05ae4132ad1ba1401a9a8a8cb655d07802ddb9126c43f9ec1487",
+      "digest": "5e142733a7b342276e29d6f34b72f15f204b0d213714341c530cc9a67998f971",
+      "status": "current",
+      "evidence": "Existing physical regression content unchanged in this candidate"
+    },
+    {
+      "path": "tests/customer-vaccine-wizard-v470-browser.cjs",
+      "digest": "0ae5dadae24775ab42e3de85284d070bd9f36a54c2a24b566ed8db992bdd5cc8",
       "status": "current",
       "evidence": "Existing physical regression content unchanged in this candidate"
     },
