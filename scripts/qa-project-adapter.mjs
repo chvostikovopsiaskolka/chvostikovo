@@ -17,7 +17,10 @@ export function inventory(ctx,group='unit'){
  if(group.startsWith('review-'))return adapter.inventory(ctx,group.slice(7));
  return rows(ctx,group).map(r=>r.id).sort();
 }
-export async function snapshot(ctx,group='unit'){
+// All operations below are synchronous. Throw synchronously so the planner can
+// catch missing evidence before constructing promises; avoid an orphan rejection
+// when the subsequent inventory call also throws.
+export function snapshot(ctx,group='unit'){
  // Pre-push review always includes the complete physical assertion inventory.
  // A cold execution cache must not prevent review or masquerade as coverage.
  if(group.startsWith('review-'))return {complete:false,nodes:[],tests:inventory(ctx,group)};

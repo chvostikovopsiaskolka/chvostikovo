@@ -87,3 +87,25 @@ test('unverified diff and unavailable Git preserve the full existing customer wo
  assert.equal((await releaseTools.scopeFromGit('bad','bad')).mode,'full');
  assert.equal((await releaseTools.scopeFromGit(base,head,'unit',{git:()=>{throw Error('not available')}})).mode,'full');
 });
+
+// Reproduce the actual browser selector failure from v472 CI46645300996:
+// missing dependency evidence must return full, not crash on an unhandled rejection.
+test('real customer adapter falls back cleanly when dependency evidence is unavailable',async()=>{
+ const previous=process.env.QA_DEPENDENCY_EVIDENCE;
+ process.env.QA_DEPENDENCY_EVIDENCE='';
+ const git=(_cmd,args)=>{
+  if(args[0]==='cat-file')return '';
+  if(args[0]==='rev-parse')return head+'\n';
+  if(args[0]==='status')return '';
+  if(args[0]==='diff')return 'M\0styles.css\0';
+  throw Error('unexpected Git operation '+args.join(' '));
+ };
+ try{
+  for(const group of ['unit','browser']){
+   const plan=await releaseTools.scopeFromGit(base,head,group,{git});
+   assert.equal(plan.mode,'full');assert.deepEqual(plan.tests,[]);
+   assert.match(plan.reasons.join(' '),/adapter or Git proof unavailable/);
+  }
+  await new Promise(resolve=>setImmediate(resolve));
+ }finally{if(previous===undefined)delete process.env.QA_DEPENDENCY_EVIDENCE;else process.env.QA_DEPENDENCY_EVIDENCE=previous;}
+});
