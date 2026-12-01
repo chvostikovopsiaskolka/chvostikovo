@@ -1,10 +1,10 @@
 {
   "version": 1,
   "base": "7a815f1ac41bf4e36427c02b68a6d264ce00598d",
-  "fingerprint": "ae1b4a3eb5479b8db5a8e75efcc5eb94c3452ee93c69cfc3e359ccaf448694fd",
+  "fingerprint": "6571448739f27c039a7e8d0dabf924bc78402f7f0807ea2fa11efa4a6d934125",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "v473 physical iPhone polish only. Reuse shared SVG symbols and existing pass right-edge connector. Keep v472 thresholds, data/booking guards, D7 and wizard behavior. One existing browser fixture expanded before first push; historical inventory preserved from green CI46651019118. Connector lacks local Git/browser runtime; required CI verifies candidate receipt and actual geometry. No QA exception.",
+  "scopeEvidence": "v473 physical iPhone polish only. Reuse shared SVG symbols and existing pass right-edge connector. Keep v472 thresholds, data/booking guards, D7 and wizard behavior. One existing browser fixture expanded before first push; historical inventory preserved from green CI46651019118. Connector lacks local Git/browser runtime; required CI verifies candidate receipt and actual geometry. No QA exception. Reserve actual title margin for icon and use green filled valid circle; existing nonoverlap regression unchanged.",
   "tests": [
     {
       "path": "tests/admin-access-v336.cjs",
