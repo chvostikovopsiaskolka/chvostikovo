@@ -112,6 +112,8 @@ export function CookieBanner() {
   const compactRef = useRef<HTMLDivElement>(null);
   const [chatHost, setChatHost] = useState<HTMLElement | null>(null);
   const isPaidLead = routePath.replace(/\/$/, "") === "/psia-skolka-kosice";
+  const isHome = ["/", "/en/dog-daycare-kosice"].includes(routePath === "/" ? "/" : routePath.replace(/\/$/, ""));
+  const nonmodalNotice = isPaidLead || isHome;
 
   useEffect(() => {
     setMounted(true);
@@ -155,7 +157,7 @@ export function CookieBanner() {
   }, [mounted, open, isPaidLead, routePath]);
 
   useEffect(() => {
-    if (!open || chatHost || (isPaidLead && !showDetails) || typeof document === "undefined") return;
+    if (!open || chatHost || (nonmodalNotice && !showDetails) || typeof document === "undefined") return;
 
     // Safari iOS can continue to scroll the page with body overflow hidden alone.
     // Freeze the underlying document at its current scroll position while allowing
@@ -184,12 +186,12 @@ export function CookieBanner() {
       body.style.width = previous.width;
       window.scrollTo(0, y);
     };
-  }, [open, showDetails, isPaidLead, chatHost]);
+  }, [open, showDetails, nonmodalNotice, chatHost]);
 
   // First-visit notice is nonmodal. Reserve the actual visible fixed launcher
   // or navigation height instead of changing either component's geometry.
   useEffect(() => {
-    if (!isPaidLead || !open || showDetails || chatHost || !compactRef.current) return;
+    if (!nonmodalNotice || !open || showDetails || chatHost || !compactRef.current) return;
     let frame = 0;
     const nodes = [...document.querySelectorAll<HTMLElement>(".mobile-dock, .mobile-dock-bar, [data-aria-guide], [data-aria-speech], [data-aria-dock] img[alt^='Aria']")];
     const measure = () => {
@@ -229,7 +231,7 @@ export function CookieBanner() {
       window.removeEventListener("scroll", schedule);
       window.visualViewport?.removeEventListener("resize", schedule);
     };
-  }, [open, showDetails, routePath, isPaidLead, chatHost]);
+  }, [open, showDetails, routePath, nonmodalNotice, chatHost]);
 
   if (!mounted) return null;
 
@@ -264,13 +266,11 @@ export function CookieBanner() {
 
   if (!open) return null;
 
-  const compact = isPaidLead && !showDetails;
-  const isHome = ["/", "/en/dog-daycare-kosice"].includes(routePath === "/" ? "/" : routePath.replace(/\/$/, ""));
-  // HOME uses the short LEAD copy without changing its modal or button order.
-  const shortNotice = (isPaidLead || isHome) && !showDetails;
+  const compact = nonmodalNotice && !showDetails;
+  const shortNotice = compact;
   const acceptButton = (
           <button type="button" data-cookie-action="accept" onClick={acceptAll}
-            className={"col-span-2 min-h-11 rounded-xl bg-coral px-5 font-display text-sm font-bold text-primary-foreground shadow-sm transition hover:bg-coral-dark hover:text-white sm:text-base " + (shortNotice ? "py-1.5 border border-coral-dark/30" : "py-3")}>
+            className={"min-h-11 rounded-xl bg-coral font-display text-sm font-bold text-primary-foreground shadow-sm transition hover:bg-coral-dark hover:text-white sm:text-base " + (shortNotice ? "px-2 py-1.5 border border-coral-dark/30" : "col-span-2 px-5 py-3")}>
             {isEnglish ? "Accept all" : "Prijať všetky"}
           </button>
   );
@@ -449,17 +449,16 @@ export function CookieBanner() {
         )}
 
         <div data-cookie-actions className={shortNotice ? "mt-2 grid grid-cols-2 gap-1.5 sm:gap-2" : "mt-4 grid grid-cols-2 gap-2 sm:mt-5 sm:gap-3"}>
-          {!compact && acceptButton}
+          {acceptButton}
           <button type="button" data-cookie-action="necessary" onClick={rejectAll}
             className={"min-h-11 rounded-xl border border-coral-dark/25 bg-card px-2 font-display text-xs text-forest transition hover:bg-secondary sm:px-4 sm:text-sm " + (shortNotice ? "py-1.5 font-bold" : "py-3 font-semibold")}>
             {isEnglish ? "Necessary only" : "Len nevyhnutné"}
           </button>
           <button type="button" data-cookie-action="customize"
             onClick={() => { if (showDetails) savePreferences(); else setShowDetails(true); }}
-            className={"min-h-11 rounded-xl border border-coral-dark/25 bg-secondary px-2 font-display text-xs text-forest transition hover:bg-coral-soft sm:px-4 sm:text-sm " + (shortNotice ? "py-1.5 font-bold" : "py-3 font-semibold")}>
+            className={"min-h-11 rounded-xl border border-coral-dark/25 bg-secondary px-2 font-display text-xs text-forest transition hover:bg-coral-soft sm:px-4 sm:text-sm " + (shortNotice ? "col-span-2 py-1.5 font-bold" : "py-3 font-semibold")}>
             {showDetails ? isEnglish ? "Save settings" : "Uložiť nastavenia" : isEnglish ? "Customize" : "Prispôsobiť"}
           </button>
-          {compact && acceptButton}
         </div>
 
         {showDetails && (

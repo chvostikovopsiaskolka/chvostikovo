@@ -156,7 +156,9 @@ export function AriaPreviewPage() {
       const speech = guide?.querySelector<HTMLElement>("[data-aria-message]");
       const portrait = guide?.querySelector<HTMLElement>("[data-aria-chat-trigger]");
       const r = form?.getBoundingClientRect();
-      const active = form && (form.getAttribute("data-lead-step") === "2" || form.contains(document.activeElement) || (r && r.top < window.innerHeight && r.bottom > 0));
+      // A visible idle form is not an active enquiry. Only protect actual
+      // interaction or the contact step, not ordinary Hero browsing.
+      const active = form && (form.getAttribute("data-lead-step") === "2" || form.contains(document.activeElement));
       const overlaps = r && [speech, portrait].some(node => {
         if (!node) return false;
         const b = node.getBoundingClientRect();
