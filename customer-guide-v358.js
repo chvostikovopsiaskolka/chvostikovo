@@ -104,7 +104,7 @@
     shell().querySelector('.guide-top').append($('guideSkipV358'));
     const titles=['Váš psík v Prehľade','Permanentka a vaše rezervácie','Rezervovať miesto','Vaše rezervácie','Výber dní a taxi','Všetko ostatné v Menu'];
     const texts=[
-      'Ťuknutím na profil otvoríte údaje a fotografiu psíka. Očkovania rozkliknete šípkou ↗ a uvidíte ich platnosť. Pri grafe nájdete počet návštev. Upozornenia na očkovanie posielame 14 a 7 dní vopred, ak ich máte zapnuté.',
+      'Ťuknutím na profil otvoríte údaje a fotografiu psíka. Očkovania rozkliknete šípkou ↗ a uvidíte ich platnosť. Pri grafe nájdete počet návštev. Upozornenia na očkovanie posielame 7 dní vopred, ak ich máte zapnuté.',
       'Pri permanentke vidíte použité vstupy a dátum Využiť do. Pod ňou sú vaše rezervácie, možnosť Upraviť a pripomienka termínu rezervovania. Oznamy a Správy nájdete v aplikácii.',
       'Tlačidlom Rezervovať miesto otvoríte kalendár. Zelené a žlté dni ukazujú voľné miesta. Posunutím doľava zobrazíte ďalší mesiac, ak je dostupný.',
       'Tu nájdete vytvorené rezervácie a stav schválenia. Podľa dostupných možností pridáte alebo upravíte taxi či zrušíte návštevu. Ak chcete zmeniť termín, zrušíte pôvodný a vyberiete nový.',

@@ -13,7 +13,7 @@ const {chromium,webkit}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'
       openDogDetails('vaccinations',true);
     });
     const proof=await page.evaluate(()=>{
-      const save=document.querySelector('#dogForm > button[type="submit"]');
+      const save=document.getElementById('vaccWizardNextV470');
       const later=document.querySelector('#dogVaccinationsLaterV413');
       const a=save.getBoundingClientRect(),b=later.getBoundingClientRect();
       const style=getComputedStyle(later);
