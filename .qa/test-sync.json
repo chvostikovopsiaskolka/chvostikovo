@@ -1,13 +1,13 @@
 {
   "version": 1,
-  "base": "4e6f0e8785fbedc6cfcd8fb574ff16dfb4acfd93",
+  "base": "c0880634ce27f6b011ba7a5858bd5122b785c705",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Authorized global QA-SCOPE-01 plumbing and fixture consolidation. Existing prior local product proofs retained; owner 30.11.2026 requested only necessary mechanism verification before quota-gated CI. No new product behavior approved by this record.",
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "da071ece8607aebe8dbe96d5aaf50f160a8ab0edf493a0b3649eaf210f851fe2",
+      "digest": "93c8f6e58e4159543fa4c91cdd0eff97ba4fb5321023c682d69afe4b83d70029",
       "status": "current",
       "evidence": "Existing physical regression content unchanged in this candidate"
     },
