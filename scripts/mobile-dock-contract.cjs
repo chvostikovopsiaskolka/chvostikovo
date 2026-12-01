@@ -272,7 +272,8 @@ assert(paidLeadCurrent.includes('data-aria-lead-hero-cta') &&
        paidLeadCurrent.includes('trackCookielessInteraction("explore_daycare", source)') &&
        paidLeadCurrent.includes('ariaChatRef.current.open()') &&
        paidLeadCurrent.includes('new URLSearchParams(window.location.search).get("aria") !== "open"') &&
-       paidLeadCurrent.includes('readStoredConsent()') &&
+       !paidLeadCurrent.includes('readStoredConsent()') &&
+       paidLeadCurrent.includes('lead_landing_aria_chat_auto_open') &&
        ariaGuideCurrent.includes('data-aria-bubble-interest-cta') &&
        ariaGuideCurrent.includes('pastLeadHero') &&
        paidLeadCurrent.includes('revealLeadHeroForm("lead_landing_faq_interest")') &&
