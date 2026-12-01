@@ -1,6 +1,6 @@
 const fs=require('fs'),assert=require('assert/strict'),vm=require('vm');
 const {JSDOM,VirtualConsole}=require('./shared-v244/node_modules/jsdom');
-const source=fs.readFileSync('app.js','utf8'),css=fs.readFileSync('styles.css','utf8');
+const source=fs.readFileSync('app.js','utf8');
 const errors=[],vc=new VirtualConsole();vc.on('jsdomError',e=>{if(!/Could not parse CSS|Not implemented:.*(scroll|canvas|navigation)/.test(e.message))errors.push(e.message)});
 const dom=new JSDOM(fs.readFileSync('index.html','utf8'),{url:'https://app.chvostikovo.sk',runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:vc}),w=dom.window,ctx=dom.getInternalVMContext();
 let releaseHistory,historyMode='defer';

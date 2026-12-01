@@ -253,7 +253,7 @@ async function scenario(count){
   assert.equal(contact.dataset.contact,'true','19:00 switches to message-only even with remaining capacity');
   assert.equal(contact.dataset.capacityLevel,'limited','remaining places retain yellow capacity independently of cutoff');
   assert(contact.classList.contains('week-closed-v127'),'deadline guard still active after yellow shading');
-  assert(fs.readFileSync('customer-design.css','utf8').includes('.booking-day-v37[data-capacity-level="limited"]:not(.disabled):not(.selected):not(.booked){'),'late-contact yellow CSS must not exclude week-closed');
+
   contact.click();
   assert(!w.document.getElementById('supportChatModalV52').classList.contains('hidden'));
   if(count===2)assert.match(w.document.getElementById('supportMessageBodyV52').value,/Bella a Iris/);

@@ -1,0 +1,4 @@
+# Existing offline test builders and pinned tooling caches.
+tools/telemetry-runtime/node_modules/
+/admin-testable.html
+/admin-batch-testable.html

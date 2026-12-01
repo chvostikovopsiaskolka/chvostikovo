@@ -69,7 +69,7 @@ const fixture=require('./liquid-v3-fixture.cjs');
    assert(!(await legacy.textContent()).includes('Legacy full body'));
    await page.evaluate(()=>{window.fetch=window.__noticeFetchOriginalV451;delete window.__noticeFetchOriginalV451});
    await page.clock.setFixedTime(new Date('2026-11-24T10:06:00Z'));
-   await page.route('**/storage/v1/object/public/chvostikovo-bulletin-public/**',route=>route.fulfill({body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j8WQAAAAASUVORK5CYII=','base64'),contentType:'image/png'}));
+   await page.route('**/storage/v1/object/public/chvostikovo-bulletin-public/**',route=>route.fulfill({body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4AWP4DwQACfsD/c8LaHIAAAAASUVORK5CYII=','base64'),contentType:'image/png'}));
    await page.evaluate(()=>{
      window.__noticeFixture=[{id:12346,active:true,title:'Featured title',body:'Full article body, not the teaser.',overview_text:'Short teaser.',valid_from:'2026-01-01',valid_until:null,show_in_overview:true,image_path:'fixture/notice.png'}];
      window.__noticeReads=[];

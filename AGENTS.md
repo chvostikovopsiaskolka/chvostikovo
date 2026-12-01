@@ -24,3 +24,10 @@ Never say a feature is live or verified solely because code exists, a parser pas
 - Customer PWA: `chvostikovopsiaskolka/chvostikovo`, `customer-portal-production` -> existing Vercel production project -> https://app.chvostikovo.sk. Preserve the version/release contract in STABILITY.md; pass the stable required customer CI before merging; the QA-SCOPE-01 selector may narrow only proven isolated changes; all unknown, shared, security or CI changes retain the complete suite.
 - Public web: `main` -> GitHub Pages -> https://chvostikovo.sk. Never merge customer application changes into web main for deployment.
 - Admin: existing approved Supabase frontend snapshots; verify the stable source and rollback, publish by that mechanism and inspect the real Admin UI. No admin deployment through Pages/customer Vercel. Backend is separate.
+
+
+## Executable QA-SCOPE-01 baseline
+
+Before the first push run `node scripts/qa-test-sync.mjs BASE_SHA HEAD_SHA`. Review every affected current/historical assertion; record approved expectation updates in the candidate-bound `.qa/test-sync.json`, keeping functional/data/security coverage. CI runs the same guard for connector writes. `scripts/qa-project-adapter.mjs` discovers the actual runner inventory and static dependency graph through the shared versioned core; unknown/critical/CI changes keep the full original suite. Enable the versioned pre-push hook locally with `git config --local core.hooksPath .githooks`; never replace another existing hook silently. A new project uses the same Starter installer and validates its own adapter before narrowing. Final release evidence is checked with `node scripts/qa-release.mjs EVIDENCE_JSON`; a pending/blocked result is not LIVE.
+
+2026-11-29 rollout: local candidate only; private Actions, checked merge and hosting activation deferred until the authorized 2026-12-01 quota window. Budget remains 0 USD; no branch-protection or hosting setting is changed.
