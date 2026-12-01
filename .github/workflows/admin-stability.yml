@@ -63,6 +63,7 @@ jobs:
           node tests/customer-proof-delete-v392.cjs
           node tests/customer-proof-delete-db-v392.cjs
           node tests/customer-proof-delete-db-v427.cjs
+          node tests/customer-vaccine-date-proof-v470.cjs
           node tests/customer-settings-heading-v427.cjs
           node tests/vaccination-first-review-l4-v420.cjs
       - name: Vaccination push grouping v343
@@ -273,6 +274,8 @@ jobs:
           V3_ENGINE=webkit node tests/customer-mobile-v393-browser.cjs
           node tests/customer-weight-v415-browser.cjs
           V3_ENGINE=webkit node tests/customer-weight-v415-browser.cjs
+          node tests/customer-vaccine-wizard-v470-browser.cjs
+          V3_ENGINE=webkit node tests/customer-vaccine-wizard-v470-browser.cjs
           node tests/customer-vaccination-actions-v416-browser.cjs
           V3_ENGINE=webkit node tests/customer-vaccination-actions-v416-browser.cjs
           node tests/customer-proof-delete-v392-browser.cjs

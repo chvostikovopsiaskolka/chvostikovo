@@ -13,7 +13,7 @@ assert(app.includes("showDetailsPrompt(vaccineDog,'vaccinations')"),'returning u
 assert(app.includes("postponedVaccinationsV413.clear()"),'background/resume clears vaccine deferral');
 assert(app.includes("vaccinePromptKeyV413=dogId=>String(state.session?.user?.id||'')+':'+Number(dogId)"),'deferral is scoped to account and dog');
 assert(app.includes("window.customerPostponeVaccinationsV413?.(dog.id)"),'vaccine editor defer is wired');
-assert(app.includes("if(window.customerVaccinationsCompleteV96&&!window.customerVaccinationsCompleteV96(dog))"),'reservation validation is preserved');
+assert(app.includes("if(!customerVaccinationsBookingEligibleV470(dog))"),'reservation validation is preserved');
 assert(api.includes("if (!dogId || !await ownsDog(userId, dogId))"),'profile completion endpoint enforces ownership');
 assert(api.includes("details_prompt_answered_at: answeredAt"),'profile completion writes persisted row');
 for(const id of ['dogName','dogBirthDate','dogBreed','dogSex']){
