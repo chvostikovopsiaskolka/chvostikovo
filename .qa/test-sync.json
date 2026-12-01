@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "base": "6fe9363e365ecc9be68cb8f07e8ebd84d9f35d9e",
+  "fingerprint": "1c0103d7eecad831b57811bf945460782c9658518e295d38793500716b48f7d9",
+  "complete": true,
+  "unresolved": 0,
+  "scopeEvidence": "Owner-approved HOME SK/EN cookie notice only; preserve modal behavior, button order, consent gates, legal link, CRM and all non-HOME browser assertions. Reuse PR614 reviewed changes; shared component retains full regression.",
+  "tests": [
+    {
+      "path": "scripts/check-web-runtime.cjs",
+      "digest": "dae31dbbf7fe573219e54b2a90384daf28d722e3114a0b595e4b79b75049f5c0",
+      "status": "updated",
+      "evidence": "Replace only superseded HOME portrait and three-sentence expectations with absence, two sentences, modal, layout and height checks; retain 44px targets, colors, scroll lock, all other page and consent/form regressions. PR614 prior full gates passed; exact new base must pass again.",
+      "approvedContract": "Owner 01.12.2026: main page cookie banner smaller, same location and choices, LEAD copy, remove Aria portrait; approved production deployment.",
+      "securityPreserved": true
+    },
+    {
+      "path": "scripts/public-web-impact.test.cjs",
+      "digest": "1c9c15c6b245825e2591c7d41b9368f5ee4f7f3cc98eae35ab059bf4d0f98cae",
+      "status": "current",
+      "evidence": "Unchanged impact selection suite; shared cookie component keeps full form and browser regression."
+    }
+  ]
+}
