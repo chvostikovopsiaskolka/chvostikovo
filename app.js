@@ -83,8 +83,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v471';
-const APP_VERSION='2.0.144';
+const APP_BUILD='v472';
+const APP_VERSION='2.0.145';
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
 const APP_TELEMETRY_BUILD='20261023-customer-'+APP_BUILD;
 const CUSTOMER_IOS_V171=(()=>{
@@ -1116,7 +1116,7 @@ function vaccineExpiryMeterV471(until,today){
  const end=Date.parse(String(until).slice(0,10)+'T12:00:00Z'),start=Date.parse(String(today).slice(0,10)+'T12:00:00Z');
  if(!Number.isFinite(end)||!Number.isFinite(start))return null;
  const days=Math.round((end-start)/86400000);
- return {days,percent:Math.min(100,Math.max(0,(365-days)/365*100))};
+ return {days,percent:Math.min(100,Math.max(0,(365-days)/365*100)),kind:days<3?'expired':days<30?'warning':'valid'};
 }
 function updateVaccinationStatusesV96(){
   for(const [inputId,statusId] of [['rabiesUntil','rabiesStatusV96'],['infectiousUntil','infectiousStatusV96'],['kennelUntil','kennelStatusV96'],['leptoL4UntilV211','leptoL4StatusV211']]){
@@ -1125,12 +1125,13 @@ function updateVaccinationStatusesV96(){
     box.className='vaccine-validity-v96 '+value.kind;
     box.textContent='';
     const until=$(inputId)?.value||'',today=typeof bratislavaClockV95==='function'?bratislavaClockV95().date:bratislavaToday(),meter=vaccineExpiryMeterV471(until,today),en=window.ChvostikovoLocale?.getLanguage?.()==='en';
+    box.className='vaccine-validity-v96 '+(meter?.kind||'neutral');
     const status=document.createElement('span');status.className='vacc-validity-label-v471';status.textContent=en?(meter?(meter.days<0?'Expired '+(-meter.days)+' days ago':meter.days===0?'Expires today':meter.days+' days remaining'):'Expiry date not entered'):value.text;
     if(meter){
       const track=document.createElement('div');track.className='vacc-expiry-track-v471';track.setAttribute('role','progressbar');track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');track.setAttribute('aria-valuenow',String(Math.round(meter.percent)));track.setAttribute('aria-label',en?'Final 365 days before expiry':'Posledných 365 dní do skončenia platnosti');track.setAttribute('aria-valuetext',status.textContent);track.title=track.getAttribute('aria-label');
       const fill=document.createElement('i');fill.style.width=meter.percent+'%';track.append(fill);box.append(track);
     }
-    const foot=document.createElement('div');foot.className='vacc-expiry-foot-v471';foot.append(status);
+    const foot=document.createElement('div');foot.className='vacc-expiry-foot-v471';if(!meter)foot.append(status);
     if(meter){const badge=document.createElement('span');badge.className='vacc-expiry-date-v471';const parts=until.split('-');badge.textContent=(en?'Valid until ':'Platnosť do ')+Number(parts[2])+'. '+Number(parts[1])+'. '+parts[0];foot.append(badge);}
     box.append(foot);
   }

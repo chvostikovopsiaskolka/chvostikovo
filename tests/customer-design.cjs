@@ -296,7 +296,7 @@ async function scenario(count){
   assert.equal(w.document.getElementById('dogDetailsModal').dataset.vaccineView,'summary');assert(w.document.getElementById('rabiesUntil').disabled);
   const vaccinationModal=w.document.getElementById('dogDetailsModal');
   assert(!vaccinationModal.classList.contains('hidden'),'read-only vaccination summary is visible');
-  assert.match(w.document.getElementById('rabiesStatusV96').textContent,/Platnosť: ešte \d+ dní/);
+  assert.doesNotMatch(w.document.getElementById('rabiesStatusV96').textContent,/Platnosť: ešte/);assert(w.document.getElementById('rabiesStatusV96').classList.contains('valid'),'31 days left is green');
   assert(w.document.querySelector('#rabiesStatusV96 .vacc-expiry-track-v471'));assert.match(w.document.querySelector('#rabiesStatusV96 .vacc-expiry-date-v471').textContent,/Platnosť do 1\. 2\. 2099/);
   assert.equal(w.document.getElementById('rabiesUntil').value,'2099-02-01');
   assert(w.document.getElementById('vaccWizardNextV470').classList.contains('hidden'),'summary is read-only, not a wizard step');
