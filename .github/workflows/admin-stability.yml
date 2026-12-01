@@ -46,6 +46,8 @@ jobs:
         run: node scripts/qa-test-sync.mjs "$BASE_SHA" "$HEAD_SHA"
       - name: Verify QA impact selector
         run: node --test scripts/qa-customer-dependencies.test.mjs
+        env:
+          QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
       - name: Reuse pinned jsdom26.1.0-ts5.8.3-pglite0.5.10
         uses: actions/cache@v4
         id: customer-runtime-cache
@@ -526,6 +528,8 @@ jobs:
         run: node scripts/qa-test-sync.mjs "$BASE_SHA" "$HEAD_SHA"
       - name: Verify QA impact selector
         run: node --test scripts/qa-customer-dependencies.test.mjs
+        env:
+          QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
       - name: Reuse pinned playwright1.62.1-pngjs7.0.0
         uses: actions/cache@v4
         id: customer-runtime-cache
