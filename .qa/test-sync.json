@@ -1,10 +1,10 @@
 {
   "version": 1,
   "base": "ebc3c67a2f5faf6fe60d73a9fd7909729bdf5bab",
-  "fingerprint": "3cc3ba51aefb7870517efa15ba321b77e3aa0a4f6895f5310f954f0bf3a081ec",
+  "fingerprint": "35b28ef44a12466a074827803157d6d25aad484ab90056e34300e95ab4fcbba0",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "v472 physical iPhone feedback: compact four-column photo grid; fifth on second row; expiry meter only (30/3 thresholds), full-width summary and centered input. Existing v471 upload/save/booking guards and profile D7 logic unchanged. Updated two actual consumer fixtures before first push. Existing CI inventory preserved; browser proof pending. Connector lacks local Git/browser runtime.",
+  "scopeEvidence": "v472 physical iPhone feedback: compact four-column photo grid; fifth on second row; expiry meter only (30/3 thresholds), full-width summary and centered input. Existing v471 upload/save/booking guards and profile D7 logic unchanged. Updated two actual consumer fixtures before first push. Existing CI inventory preserved; browser proof pending. Connector lacks local Git/browser runtime. Browser CI46649840120 found 5px title-center offset against 3px approved tolerance; remove inherited 10px strong margin in dates only. Existing geometry assertion unchanged.",
   "tests": [
     {
       "path": "tests/admin-access-v336.cjs",
