@@ -310,7 +310,7 @@ assert(crownIndex >= 0 && visitCardIndex > crownIndex && visitIntroIndex > visit
 // the original eight GALLERY Wix asset IDs and matching 1600px/92Q CDN
 // variants; never duplicate the moving carousel or alter preview's order.
 const ariaMosaicCurrent = read("src/components/site/AriaMosaicGallery.tsx");
-const campaignOrder = paidLeadCurrent.slice(paidLeadCurrent.indexOf('{isLiveLead ? <>\n          {leadPhotoGallery}'));
+const campaignOrder = paidLeadCurrent.slice(paidLeadCurrent.indexOf('{isLiveLead ? <>\n          {leadReviewsSection}'));
 assert(campaignOrder.includes('<AriaMosaicGallery paidLead />') &&
        campaignOrder.indexOf('{benefitsSection}') < campaignOrder.indexOf('<AriaMosaicGallery paidLead />') &&
        ariaMosaicCurrent.includes('GALLERY.slice(0, 8)') &&
@@ -326,14 +326,32 @@ const paid = read("src/routes/test-aria.tsx");
 const ariaAssistant = read("src/components/site/AriaLeadAssistant.tsx");
 assert(require('./public-content-impact.cjs').orderProof(paidLeadCurrent) &&
        paid.includes('data-lead-benefits') && paid.includes('id="lead-photo-carousel"'),
-       "Campaign keeps the existing forms and puts the full-width carousel above pricing");
+       "Campaign keeps the existing forms and keeps the full-width carousel below first visit");
 assert(hero.includes('data-home-hero-photos') &&
        hero.includes('data-home-hero-interest-cta') &&
        hero.includes('LEAD_REVIEW_GAP_PHOTOS') &&
-       !hero.includes('data-home-hero-inline-mobile') &&
+       hero.includes('data-home-form-panel') &&
        read('src/routes/index.tsx').includes('data-home-hero-revealed-form') &&
        read('src/routes/index.tsx').includes('trackingSource="home_hero_interest_mobile" questionInHeading compact'),
-       "Mobile home Hero must show two approved photos and reveal the shared 2-step form after reviews");
+       "Mobile home Hero retains photos and CTA-revealed compact shared enquiry");
+assert(hero.includes('<Reviews variant="hero" language={language} />') &&
+       read('src/routes/index.tsx').includes('{heroInquiryOpen && (') &&
+       english.includes('{heroInquiryOpen && <section') &&
+       !read('src/routes/index.tsx').includes('<Reviews variant="hero" />') &&
+       hero.includes('data-lead-form-intro className={"text-center text-xl text-forest "') &&
+       read('src/routes/index.tsx').includes('data-lead-form-intro tabIndex={-1} className="font-display text-center') &&
+       english.includes('data-lead-form-intro tabIndex={-1} className="font-display text-center') &&
+       read('src/components/site/AriaGuidedChat.tsx').includes('trackingSource={formPrefix + "_interest"} questionInHeading compact chatReceipt') &&
+       paid.includes('data-lead-form-intro className="sr-only"') &&
+       paid.includes('data-paid-hero-inline') && paid.includes('{heroFormSection}</div>') &&
+       campaignOrder.indexOf('{leadReviewsSection}') < campaignOrder.indexOf('{pricingSection}') &&
+       campaignOrder.indexOf('{pricingSection}') < campaignOrder.indexOf('{firstVisitSection}') &&
+       campaignOrder.indexOf('{firstVisitSection}') < campaignOrder.indexOf('{leadPhotoGallery}'),
+       "Compact enquiries replace hero reviews; reviews precede pricing and photos follow the three first-visit steps");
+assert(leadContact.indexOf('<InquiryDogFields language={language}') < leadContact.indexOf('data-inquiry-owner-row') &&
+       leadContact.includes('data-inquiry-owner-row') &&
+       read('src/components/site/EnglishInquiryForm.tsx').includes('data-inquiry-owner-row'),
+       "Shared enquiry dog fields precede the compact owner and telephone row");
 assert(leadContact.includes("compact = false") && leadContact.includes('min-h-[72px] py-2 sm:min-h-24'),
        "Only explicitly compact forms may shorten choices, without changing transport");
 assert(ariaAssistant.includes('data-aria-interest-cta') && ariaAssistant.includes('aria-label="Mám záujem o škôlku"') &&

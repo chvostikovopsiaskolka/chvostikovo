@@ -22,7 +22,7 @@ export const LEAD_STEP_INTERESTS = [
   { value: "Mám záujem využívať škôlku občasne", lines: ["Mám záujem", "občasne", "využívať škôlku"] },
 ] as const;
 
-export function LeadStepForm({ trackingSource, onSent, questionInHeading = false, compact = false, chatReceipt = false, presetInterest, ariaPreview = true, puppyCheck, language = "sk" }: { trackingSource: string; onSent?: () => void; questionInHeading?: boolean; compact?: boolean; chatReceipt?: boolean; presetInterest?: string | undefined; ariaPreview?: boolean; puppyCheck?: PuppyCheckInput | undefined; language?: "sk" | "en" }) {
+export function LeadStepForm({ trackingSource, onSent, questionInHeading = false, compact = false, hideContactDescription = false, chatReceipt = false, presetInterest, ariaPreview = true, puppyCheck, language = "sk" }: { trackingSource: string; onSent?: () => void; questionInHeading?: boolean; compact?: boolean; hideContactDescription?: boolean; chatReceipt?: boolean; presetInterest?: string | undefined; ariaPreview?: boolean; puppyCheck?: PuppyCheckInput | undefined; language?: "sk" | "en" }) {
   const t = (sk:string,en:string) => language === "en" ? en : sk;
   const formId = useId();
   const formRef = useRef<HTMLFormElement>(null);
@@ -197,15 +197,17 @@ export function LeadStepForm({ trackingSource, onSent, questionInHeading = false
             <p className="mt-1 text-forest/70">{t("Údaje odošleme spolu s kontaktom až po vašom potvrdení formulára.","We send these details with your contact only when you confirm the form.")}</p>
           </div>
         )}
-        <p className="text-sm leading-relaxed text-forest/70">
+        {!hideContactDescription && <p className="text-sm leading-relaxed text-forest/70">
           {t("Nechajte nám kontakt a ozveme sa vám ohľadom vášho záujmu.","Leave your contact details and we will get in touch.")}
-        </p>
-        <div>
-          <label className="label-sm" htmlFor={`lead-step-${formId}-meno`}>{t("Meno majiteľa *","Owner’s name *")}</label>
-          <input id={`lead-step-${formId}-meno`} name="meno" autoComplete="name" required className="field" placeholder={t("Vaše meno","Your name")} />
-        </div>
+        </p>}
         <InquiryDogFields language={language} idPrefix={`lead-step-${formId}`} breed={breed} onBreedChange={(event) => setBreed(event.target.value)} />
-        <PhoneField id={`lead-step-${formId}-tel`} name="telefon" language={language} label={t("Telefón *","Phone *")} />
+        <div data-inquiry-owner-row className="grid min-w-0 grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] items-end gap-2 sm:grid-cols-2">
+          <div className="min-w-0">
+            <label className="label-sm" htmlFor={`lead-step-${formId}-meno`}>{t("Meno majiteľa *","Owner’s name *")}</label>
+            <input id={`lead-step-${formId}-meno`} name="meno" autoComplete="name" required className="field min-w-0 w-full" placeholder={t("Vaše meno","Your name")} />
+          </div>
+          <PhoneField className="min-w-0 [&_select]:px-1 [&_input]:px-1.5 sm:[&_select]:px-2 [&_input]:min-w-0" id={`lead-step-${formId}-tel`} name="telefon" language={language} label={t("Telefón *","Phone *")} />
+        </div>
         <div>
           <label className="label-sm" htmlFor={`lead-step-${formId}-email`}>{t("E-mail (nepovinné)","Email (optional)")}</label>
           <input id={`lead-step-${formId}-email`} name="email" type="email" autoComplete="email" maxLength={254} className="field" placeholder={t("vas@email.sk","you@example.com")} />

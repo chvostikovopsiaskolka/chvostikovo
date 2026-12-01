@@ -413,13 +413,18 @@ export function ReviewReasons({
   );
 }
 
-export function Reviews({ reviews, variant = "default", language = "sk" }: { reviews?: typeof REVIEWS; variant?: "default" | "hero"; language?: "sk" | "en" } = {}) {
+export function Reviews({ reviews, variant = "default", language = "sk" }: { reviews?: typeof REVIEWS; variant?: "default" | "hero" | "lead"; language?: "sk" | "en" } = {}) {
   const t = (sk: string, en: string) => language === "en" ? en : sk;
   return (
-    <section id={language === "en" ? "reviews" : "recenzie"} className={"relative scroll-mt-24 " + (variant === "hero" ? "overflow-visible bg-transparent pt-1 pb-12 sm:pt-2 sm:pb-14" : "overflow-hidden bg-secondary/50 pt-3 pb-9 sm:pt-8 sm:pb-14")}>
+    <section id={language === "en" ? "reviews" : "recenzie"} className={"relative scroll-mt-24 " + (variant === "lead" ? "overflow-hidden bg-white pt-8 pb-6 sm:pt-12 sm:pb-9" : variant === "hero" ? "overflow-visible bg-transparent pt-1 pb-12 sm:pt-2 sm:pb-14" : "overflow-hidden bg-secondary/50 pt-3 pb-9 sm:pt-8 sm:pb-14")}>
       <SectionAmbientPaws />
       <div className="relative z-10 mx-auto max-w-6xl px-4 text-center">
-        {variant === "hero" ? (
+        {variant === "lead" ? (
+          <div data-lead-review-heading className="space-y-2">
+            <h2 data-aria-review-proof className="font-display text-xl font-bold leading-tight text-forest sm:text-3xl">{t("Viac ako 100 spokojných psíkov", "Over 100 happy dogs")}</h2>
+            <p className="flex items-center justify-center gap-2 text-sm font-semibold text-forest sm:text-base"><span className="text-lg tracking-wide text-[#F5B301]" aria-hidden="true">★★★★★</span>{t("5 z 5 na Google", "5/5 on Google")}</p>
+          </div>
+        ) : variant === "hero" ? (
           <h2 data-aria-review-proof className="mx-auto flex w-fit max-w-full items-center justify-center gap-1 whitespace-nowrap font-display text-[clamp(9px,2.8vw,16px)] font-bold leading-tight tracking-[-0.02em] text-forest sm:gap-2 sm:text-base">
             <span>{t("Viac ako 100 spokojných psíkov", "Over 100 happy dogs")}</span>
             <span aria-hidden="true" className="text-forest/55">·</span>
@@ -432,7 +437,7 @@ export function Reviews({ reviews, variant = "default", language = "sk" }: { rev
           </>
         )}
 
-        <ReviewCarousel reviews={reviews ?? (language === "en" ? REVIEWS_EN : REVIEWS)} hero={variant === "hero"} language={language} />
+        <ReviewCarousel reviews={reviews ?? (language === "en" ? REVIEWS_EN : REVIEWS)} hero={variant === "hero" || variant === "lead"} language={language} />
       </div>
     </section>
   );

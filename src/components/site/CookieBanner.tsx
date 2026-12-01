@@ -1,5 +1,5 @@
 import { useRouterState } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronDown, ChevronUp, X } from "lucide-react";
 import ariaHead from "@/assets/aria-assistant-head-lead.webp";
 import {
@@ -109,6 +109,8 @@ export function CookieBanner() {
   const [savedNotice, setSavedNotice] = useState(false);
   const [expandedService, setExpandedService] = useState<string | null>(null);
   const [consent, setConsent] = useState<Consent>(emptyConsent());
+  const compactRef = useRef<HTMLDivElement>(null);
+  const isPaidLead = routePath.replace(/\/$/, "") === "/psia-skolka-kosice";
 
   useEffect(() => {
     setMounted(true);
@@ -138,7 +140,7 @@ export function CookieBanner() {
   }, []);
 
   useEffect(() => {
-    if (!open || typeof document === "undefined") return;
+    if (!open || (isPaidLead && !showDetails) || typeof document === "undefined") return;
 
     // Safari iOS can continue to scroll the page with body overflow hidden alone.
     // Freeze the underlying document at its current scroll position while allowing
@@ -167,7 +169,52 @@ export function CookieBanner() {
       body.style.width = previous.width;
       window.scrollTo(0, y);
     };
-  }, [open]);
+  }, [open, showDetails, isPaidLead]);
+
+  // First-visit notice is nonmodal. Reserve the actual visible fixed launcher
+  // or navigation height instead of changing either component's geometry.
+  useEffect(() => {
+    if (!isPaidLead || (!savedNotice && (!open || showDetails)) || !compactRef.current) return;
+    let frame = 0;
+    const nodes = [...document.querySelectorAll<HTMLElement>(".mobile-dock, .mobile-dock-bar, [data-aria-guide], [data-aria-speech], [data-aria-dock] img[alt^='Aria']")];
+    const measure = () => {
+      frame = 0;
+      const panel = compactRef.current;
+      if (!panel) return;
+      let clearance = 12;
+      for (const node of document.querySelectorAll<HTMLElement>(".mobile-dock, .mobile-dock-bar, [data-aria-guide], [data-aria-speech], [data-aria-dock] img[alt^=\'Aria\']")) {
+        const rect = node.getBoundingClientRect();
+        const fixed = getComputedStyle(node).position === "fixed" ||
+          !!node.closest("[data-aria-guide]") ||
+          !!node.closest(".mobile-dock[data-desktop-floating='true']");
+        if (fixed && rect.width > 0 && rect.height > 0 && rect.bottom > 0 &&
+          rect.top < window.innerHeight && getComputedStyle(node).visibility !== "hidden") {
+          clearance = Math.max(clearance, window.innerHeight - Math.max(0, rect.top) + 10);
+        }
+      }
+      panel.style.setProperty("--cookie-clearance", Math.min(clearance, Math.max(12, window.innerHeight - 155)) + "px");
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(measure); };
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(schedule) : null;
+    nodes.forEach(node => observer?.observe(node));
+    // The launcher can mount after hydration or change its content on scroll.
+    const mutation = new MutationObserver(schedule);
+    document.querySelectorAll("[data-aria-guide], .mobile-dock").forEach(node => mutation.observe(node, {subtree:true, childList:true, attributes:true, attributeFilter:["data-desktop-floating","data-intro","data-aria-stage"]}));
+    const leadRoot = document.querySelector(".lead-brand-live");
+    if (leadRoot) mutation.observe(leadRoot, {attributes:true, attributeFilter:["data-lead-form-occluded"]});
+    window.addEventListener("resize", schedule);
+    window.addEventListener("scroll", schedule, {passive:true});
+    window.visualViewport?.addEventListener("resize", schedule);
+    measure();
+    return () => {
+      cancelAnimationFrame(frame);
+      observer?.disconnect();
+      mutation.disconnect();
+      window.removeEventListener("resize", schedule);
+      window.removeEventListener("scroll", schedule);
+      window.visualViewport?.removeEventListener("resize", schedule);
+    };
+  }, [open, showDetails, routePath, savedNotice, isPaidLead]);
 
   useEffect(() => {
     if (!savedNotice) return;
@@ -212,7 +259,7 @@ export function CookieBanner() {
   if (!open) {
     if (!savedNotice) return null;
     return (
-      <div role="status" data-cookie-consent className={`fixed left-3 right-3 z-[110] mx-auto flex max-w-md items-center gap-2 rounded-2xl border border-forest/15 bg-card px-4 py-3 text-sm text-forest shadow-xl ${isAriaPreview ? "bottom-[calc(108px+env(safe-area-inset-bottom))]" : "bottom-[calc(98px+env(safe-area-inset-bottom))] lg:bottom-[calc(12px+env(safe-area-inset-bottom))]"}`}>
+      <div ref={compactRef} role="status" data-cookie-consent data-lead-cookie-saved={isPaidLead || undefined} className={`fixed left-3 right-3 z-[110] mx-auto flex max-w-md items-center gap-2 rounded-2xl border border-forest/15 bg-card px-4 py-3 text-sm text-forest shadow-xl ${isPaidLead ? "lead-cookie-saved" : isAriaPreview ? "bottom-[calc(108px+env(safe-area-inset-bottom))]" : "bottom-[calc(98px+env(safe-area-inset-bottom))] lg:bottom-[calc(12px+env(safe-area-inset-bottom))]"}`}>
         <span className="flex-1">{isEnglish ? "Your cookie choices were saved for up to 180 days." : "Vašu voľbu cookies sme uložili na najviac 180 dní."}</span>
         <button type="button" className="shrink-0 font-semibold text-coral-dark underline" onClick={() => window.dispatchEvent(new Event("chvostikovo-open-cookie-settings"))}>
           {isEnglish ? "Settings" : "Nastavenia"}
@@ -221,31 +268,40 @@ export function CookieBanner() {
     );
   }
 
+  const compact = isPaidLead && !showDetails;
+  const acceptButton = (
+          <button type="button" data-cookie-action="accept" onClick={acceptAll}
+            className={"col-span-2 min-h-11 rounded-xl bg-coral px-5 font-display text-sm font-bold text-primary-foreground shadow-sm transition hover:bg-coral-dark hover:text-white sm:text-base " + (compact ? "py-1.5 border border-coral-dark/30" : "py-3")}>
+            {isEnglish ? "Accept all" : "Prijať všetky"}
+          </button>
+  );
   return (
     <div
       // On slow mobile GPUs, avoid blurring the entire page behind the cookie modal.
       // Consent text is the measured LCP element on first visit; retain the same panel and choices.
       data-cookie-consent
-      className="fixed inset-0 z-[100] flex items-end justify-center bg-[#26322b]/35 px-2 pb-2 pt-16 sm:items-center sm:p-6 sm:backdrop-blur-[2px]"
+      ref={compactRef}
+      data-cookie-compact={compact || undefined}
+      className={compact ? "cookie-compact-notice fixed z-[100]" : "fixed inset-0 z-[100] flex items-end justify-center bg-[#26322b]/35 px-2 pb-2 pt-16 sm:items-center sm:p-6 sm:backdrop-blur-[2px]"}
       role="dialog"
-      aria-modal="true"
+      aria-modal={!compact}
       aria-labelledby="cookie-consent-title"
     >
-      <div className={"relative w-full " + (showDetails ? "max-w-4xl" : "max-w-xl pt-7")}>
-        {!showDetails && (
+      <div className={"relative w-full " + (compact ? "max-w-[680px]" : showDetails ? "max-w-4xl" : "max-w-xl pt-7")}>
+        {!showDetails && !compact && (
           <img src={ariaHead} alt="Aria, psia pomocníčka" width={512} height={474}
             data-aria-cookie-head
             className="pointer-events-none absolute left-3 top-2 z-20 size-[80px] object-contain drop-shadow-[0_5px_7px_rgba(0,0,0,.2)] sm:left-4 sm:size-[94px]" />
         )}
         <div data-cookie-panel data-aria-cookie-bubble={!showDetails ? "true" : undefined}
-          className={"relative max-h-[calc(100dvh-1rem)] w-full overflow-y-auto rounded-3xl border p-4 text-forest sm:p-6 " +
+          className={"relative w-full overflow-y-auto rounded-3xl border text-forest " + (compact ? "cookie-compact-panel lead-cookie-liquid px-3 py-2 sm:px-4 sm:py-3 " : "max-h-[calc(100dvh-1rem)] p-4 sm:p-6 ") +
             (!showDetails
               ? "border-white/80 bg-card/95 shadow-[0_12px_50px_rgba(38,50,43,.22)] ring-1 ring-forest/15 backdrop-blur-xl"
               : "border-forest/10 bg-card shadow-2xl")}>
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
             <p id="cookie-consent-title" className={!showDetails
-                ? "flex min-h-[48px] items-center whitespace-nowrap pl-[76px] font-display text-[clamp(10px,3.1vw,17px)] font-bold leading-tight sm:pl-[94px] sm:text-xl"
+                ? compact ? "flex min-h-8 items-center font-display text-[clamp(13px,3.8vw,16px)] font-bold leading-tight sm:text-lg" : "flex min-h-[48px] items-center whitespace-nowrap pl-[76px] font-display text-[clamp(10px,3.1vw,17px)] font-bold leading-tight sm:pl-[94px] sm:text-xl"
                 : "font-display text-lg font-bold sm:text-xl"}>
               {showDetails
                 ? isEnglish ? "Cookie settings" : "Nastavenia cookies"
@@ -253,10 +309,10 @@ export function CookieBanner() {
             </p>
 
             {!showDetails && (
-              <p className={"mt-0 max-w-3xl text-sm leading-relaxed sm:text-base " + "font-medium text-forest/90"}>
+              <p className={compact ? "mt-1 max-w-3xl text-[12px] leading-snug font-medium text-forest/90 sm:text-sm" : "mt-0 max-w-3xl text-sm leading-relaxed sm:text-base font-medium text-forest/90"}>
                 {isEnglish
-                  ? <>My name is Aria and welcome to our website!<br />Necessary cookies help the website work.<br />You decide whether to allow functional, analytics and marketing cookies.{" "}</>
-                  : <>Volám sa Aria a vítam ťa na našom webe!<br />Nevyhnutné cookies pomáhajú webu fungovať.<br />O funkčných, analytických a marketingových cookies rozhoduješ ty.{" "}</>}
+                  ? <>{!compact && <>My name is Aria and welcome to our website!<br /></>}Necessary cookies help the website work.<br />You decide whether to allow functional, analytics and marketing cookies.{" "}</>
+                  : <>{!compact && <>Volám sa Aria a vítam ťa na našom webe!<br /></>}Nevyhnutné cookies pomáhajú webu fungovať.<br />O funkčných, analytických a marketingových cookies rozhoduješ ty.{" "}</>}
                 <a
                   href={isEnglish ? "/en/cookies" : "/cookies"}
                   target="_blank"
@@ -391,20 +447,18 @@ export function CookieBanner() {
           </div>
         )}
 
-        <div data-cookie-actions className="mt-4 grid grid-cols-2 gap-2 sm:mt-5 sm:gap-3">
-          <button type="button" data-cookie-action="accept" onClick={acceptAll}
-            className="col-span-2 min-h-11 rounded-xl bg-coral px-5 py-3 font-display text-sm font-bold text-primary-foreground shadow-sm transition hover:bg-coral-dark hover:text-white sm:text-base">
-            {isEnglish ? "Accept all" : "Prijať všetky"}
-          </button>
+        <div data-cookie-actions className={compact ? "mt-2 grid grid-cols-2 gap-1.5 sm:gap-2" : "mt-4 grid grid-cols-2 gap-2 sm:mt-5 sm:gap-3"}>
+          {!compact && acceptButton}
           <button type="button" data-cookie-action="necessary" onClick={rejectAll}
-            className="min-h-11 rounded-xl border border-coral-dark/25 bg-card px-2 py-3 font-display text-xs font-semibold text-forest transition hover:bg-secondary sm:px-4 sm:text-sm">
+            className={"min-h-11 rounded-xl border border-coral-dark/25 bg-card px-2 font-display text-xs text-forest transition hover:bg-secondary sm:px-4 sm:text-sm " + (compact ? "py-1.5 font-bold" : "py-3 font-semibold")}>
             {isEnglish ? "Necessary only" : "Len nevyhnutné"}
           </button>
           <button type="button" data-cookie-action="customize"
             onClick={() => { if (showDetails) savePreferences(); else setShowDetails(true); }}
-            className="min-h-11 rounded-xl border border-coral-dark/25 bg-secondary px-2 py-3 font-display text-xs font-semibold text-forest transition hover:bg-coral-soft sm:px-4 sm:text-sm">
+            className={"min-h-11 rounded-xl border border-coral-dark/25 bg-secondary px-2 font-display text-xs text-forest transition hover:bg-coral-soft sm:px-4 sm:text-sm " + (compact ? "py-1.5 font-bold" : "py-3 font-semibold")}>
             {showDetails ? isEnglish ? "Save settings" : "Uložiť nastavenia" : isEnglish ? "Customize" : "Prispôsobiť"}
           </button>
+          {compact && acceptButton}
         </div>
 
         {showDetails && (
