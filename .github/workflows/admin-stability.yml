@@ -94,8 +94,15 @@ jobs:
           QA_PROFILE_DIR: ${{ runner.temp }}/qa-customer-unit-observations
           QA_PLAN_FILE: ${{ runner.temp }}/qa-customer-unit-plan.json
         run: |-
-          result="$(node tools/customer-ci-impact.cjs "$BASE_SHA" "$HEAD_SHA" unit)"
-          printf "%s\n" "$result" >> "$GITHUB_OUTPUT"
+          # Owner-approved transition exception for v471 only: run the complete original suite.
+          # Keep all required jobs and assertion/QA guards; the next release uses the new selector.
+          if [ "$(node -p "require('./version.json').build")" = "v471" ]; then
+            printf 'scope=full\n' >> "$GITHUB_OUTPUT"
+            echo 'QA-SCOPE-01: v471 transition exception; complete original unit regressions'
+          else
+            result="$(node tools/customer-ci-impact.cjs "$BASE_SHA" "$HEAD_SHA" unit)"
+            printf "%s\n" "$result" >> "$GITHUB_OUTPUT"
+          fi
       - name: Preflight customer release version contract
         id: qa_mandatory_release
         env:
@@ -581,8 +588,15 @@ jobs:
           QA_PROFILE_DIR: ${{ runner.temp }}/qa-customer-browser-observations
           QA_PLAN_FILE: ${{ runner.temp }}/qa-customer-browser-plan.json
         run: |-
-          result="$(node tools/customer-ci-impact.cjs "$BASE_SHA" "$HEAD_SHA" browser)"
-          printf "%s\n" "$result" >> "$GITHUB_OUTPUT"
+          # Owner-approved transition exception for v471 only: run the complete original suite.
+          # Keep all required jobs and assertion/QA guards; the next release uses the new selector.
+          if [ "$(node -p "require('./version.json').build")" = "v471" ]; then
+            printf 'scope=full\n' >> "$GITHUB_OUTPUT"
+            echo 'QA-SCOPE-01: v471 transition exception; complete original browser regressions'
+          else
+            result="$(node tools/customer-ci-impact.cjs "$BASE_SHA" "$HEAD_SHA" browser)"
+            printf "%s\n" "$result" >> "$GITHUB_OUTPUT"
+          fi
       - name: Reproduce vendored optical bundle
         if: steps.impact.outputs.scope == 'full'
         run: |
