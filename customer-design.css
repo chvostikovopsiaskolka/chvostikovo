@@ -1594,3 +1594,8 @@ html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-
 .design-vaccine-renewal-body-v470 h2{font-size:17px;margin:0;line-height:1.25}
 .design-vaccine-renewal-body-v470 p{font-size:13px;line-height:1.45;margin:0}
 .design-vaccine-renewal-body-v470 .btn{justify-self:center;max-width:100%;min-height:44px;padding-inline:16px;-webkit-tap-highlight-color:transparent}
+
+/* v471: the customer-design base badge style must not override wizard visibility or the full-width read-only meter. */
+.customer-design #dogDetailsModal[data-vaccine-view="dates"] .vaccine-validity-v96{display:none!important}
+.customer-design #dogDetailsModal[data-vaccine-view="summary"] .vaccine-validity-v96{display:block!important;width:100%!important;padding:0!important;justify-self:stretch!important;align-self:stretch!important}
+html.customer-design #customerVaccineRenewalV470.design-vaccine-renewal-v470{box-shadow:0 7px 19px rgba(89,58,40,.16),0 2px 6px rgba(89,58,40,.10),0 0 0 1px rgba(173,138,112,.19),inset 0 1px 2px rgba(255,255,255,.82)!important}
