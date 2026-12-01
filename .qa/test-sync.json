@@ -1,53 +1,24 @@
 {
   "version": 1,
-  "base": "c0880634ce27f6b011ba7a5858bd5122b785c705",
+  "base": "6fe9363e365ecc9be68cb8f07e8ebd84d9f35d9e",
+  "fingerprint": "1c0103d7eecad831b57811bf945460782c9658518e295d38793500716b48f7d9",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Authorized global QA-SCOPE-01 plumbing and fixture consolidation. Existing prior local product proofs retained; owner 30.11.2026 requested only necessary mechanism verification before quota-gated CI. No new product behavior approved by this record.",
+  "scopeEvidence": "Owner-approved HOME SK/EN cookie notice only; preserve modal behavior, button order, consent gates, legal link, CRM and all non-HOME browser assertions. Reuse PR614 reviewed changes; shared component retains full regression.",
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "93c8f6e58e4159543fa4c91cdd0eff97ba4fb5321023c682d69afe4b83d70029",
-      "status": "current",
-      "evidence": "Existing physical regression content unchanged in this candidate"
+      "digest": "dae31dbbf7fe573219e54b2a90384daf28d722e3114a0b595e4b79b75049f5c0",
+      "status": "updated",
+      "evidence": "Replace only superseded HOME portrait and three-sentence expectations with absence, two sentences, modal, layout and height checks; retain 44px targets, colors, scroll lock, all other page and consent/form regressions. PR614 prior full gates passed; exact new base must pass again.",
+      "approvedContract": "Owner 01.12.2026: main page cookie banner smaller, same location and choices, LEAD copy, remove Aria portrait; approved production deployment.",
+      "securityPreserved": true
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "1c9c15c6b245825e2591c7d41b9368f5ee4f7f3cc98eae35ab059bf4d0f98cae",
       "status": "current",
-      "evidence": "Existing physical regression content unchanged in this candidate"
-    },
-    {
-      "path": "scripts/qa-impact-ci.test.mjs",
-      "digest": "eb8d0bdca525c8c635bf60e064a45a90e93812163c6f835b812f78a7eaf0034d",
-      "status": "updated",
-      "evidence": "QA/fixture changes reviewed; existing functional assertions retained; mechanism guard verification applies",
-      "approvedContract": "Marek: global QA-SCOPE-01 implementation and preservation of functional/security regressions, 30.11.2026",
-      "securityPreserved": true
-    },
-    {
-      "path": "scripts/qa-impact-core.test.mjs",
-      "digest": "c273748fcc4d8f91679974b02a94d5f056b3a5d1048adb8e8d283da837221fb6",
-      "status": "updated",
-      "evidence": "QA/fixture changes reviewed; existing functional assertions retained; mechanism guard verification applies",
-      "approvedContract": "Marek: global QA-SCOPE-01 implementation and preservation of functional/security regressions, 30.11.2026",
-      "securityPreserved": true
-    },
-    {
-      "path": "scripts/qa-source-graph.test.mjs",
-      "digest": "02684c3158b47f1b698d1d6cc6d934bc240e8403fb2d2ff82d24275fcbad498e",
-      "status": "updated",
-      "evidence": "QA/fixture changes reviewed; existing functional assertions retained; mechanism guard verification applies",
-      "approvedContract": "Marek: global QA-SCOPE-01 implementation and preservation of functional/security regressions, 30.11.2026",
-      "securityPreserved": true
-    },
-    {
-      "path": "scripts/qa-test-sync.test.mjs",
-      "digest": "ba51df15df304bfbcea1c39d8c7adffc6e56e38ec01e89104978dbf92ceceb47",
-      "status": "updated",
-      "evidence": "QA/fixture changes reviewed; existing functional assertions retained; mechanism guard verification applies",
-      "approvedContract": "Marek: global QA-SCOPE-01 implementation and preservation of functional/security regressions, 30.11.2026",
-      "securityPreserved": true
+      "evidence": "Unchanged impact selection suite; shared cookie component keeps full form and browser regression."
     }
   ]
 }

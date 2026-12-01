@@ -265,9 +265,12 @@ export function CookieBanner() {
   if (!open) return null;
 
   const compact = isPaidLead && !showDetails;
+  const isHome = ["/", "/en/dog-daycare-kosice"].includes(routePath === "/" ? "/" : routePath.replace(/\/$/, ""));
+  // HOME uses the short LEAD copy without changing its modal or button order.
+  const shortNotice = (isPaidLead || isHome) && !showDetails;
   const acceptButton = (
           <button type="button" data-cookie-action="accept" onClick={acceptAll}
-            className={"col-span-2 min-h-11 rounded-xl bg-coral px-5 font-display text-sm font-bold text-primary-foreground shadow-sm transition hover:bg-coral-dark hover:text-white sm:text-base " + (compact ? "py-1.5 border border-coral-dark/30" : "py-3")}>
+            className={"col-span-2 min-h-11 rounded-xl bg-coral px-5 font-display text-sm font-bold text-primary-foreground shadow-sm transition hover:bg-coral-dark hover:text-white sm:text-base " + (shortNotice ? "py-1.5 border border-coral-dark/30" : "py-3")}>
             {isEnglish ? "Accept all" : "Prijať všetky"}
           </button>
   );
@@ -285,21 +288,21 @@ export function CookieBanner() {
       aria-modal={!compact && !chatHost}
       aria-labelledby="cookie-consent-title"
     >
-      <div data-cookie-frame className={"relative w-full " + (compact ? "max-w-[680px]" : showDetails ? "max-w-4xl" : "max-w-xl pt-7")}>
-        {!showDetails && !compact && (
+      <div data-cookie-frame className={"relative w-full " + (compact ? "max-w-[680px]" : showDetails ? "max-w-4xl" : shortNotice ? "max-w-xl" : "max-w-xl pt-7")}>
+        {!showDetails && !shortNotice && (
           <img src={ariaHead} alt="Aria, psia pomocníčka" width={512} height={474}
             data-aria-cookie-head
             className="pointer-events-none absolute left-3 top-2 z-20 size-[80px] object-contain drop-shadow-[0_5px_7px_rgba(0,0,0,.2)] sm:left-4 sm:size-[94px]" />
         )}
         <div data-cookie-panel data-aria-cookie-bubble={!showDetails ? "true" : undefined}
-          className={"relative w-full overflow-y-auto rounded-3xl border text-forest " + (compact ? "cookie-compact-panel lead-cookie-liquid px-3 py-2 sm:px-4 sm:py-3 " : "max-h-[calc(100dvh-1rem)] p-4 sm:p-6 ") +
+          className={"relative w-full overflow-y-auto rounded-3xl border text-forest " + (compact ? "cookie-compact-panel lead-cookie-liquid px-3 py-2 sm:px-4 sm:py-3 " : shortNotice ? "max-h-[calc(100dvh-1rem)] px-3 py-2 sm:px-4 sm:py-3 " : "max-h-[calc(100dvh-1rem)] p-4 sm:p-6 ") +
             (!showDetails
               ? "border-white/80 bg-card/95 shadow-[0_12px_50px_rgba(38,50,43,.22)] ring-1 ring-forest/15 backdrop-blur-xl"
               : "border-forest/10 bg-card shadow-2xl")}>
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
             <p id="cookie-consent-title" className={!showDetails
-                ? compact ? "flex min-h-8 items-center font-display text-[clamp(13px,3.8vw,16px)] font-bold leading-tight sm:text-lg" : "flex min-h-[48px] items-center whitespace-nowrap pl-[76px] font-display text-[clamp(10px,3.1vw,17px)] font-bold leading-tight sm:pl-[94px] sm:text-xl"
+                ? shortNotice ? "flex min-h-8 items-center font-display text-[clamp(13px,3.8vw,16px)] font-bold leading-tight sm:text-lg" : "flex min-h-[48px] items-center whitespace-nowrap pl-[76px] font-display text-[clamp(10px,3.1vw,17px)] font-bold leading-tight sm:pl-[94px] sm:text-xl"
                 : "font-display text-lg font-bold sm:text-xl"}>
               {showDetails
                 ? isEnglish ? "Cookie settings" : "Nastavenia cookies"
@@ -307,10 +310,10 @@ export function CookieBanner() {
             </p>
 
             {!showDetails && (
-              <p className={compact ? "mt-1 max-w-3xl text-[12px] leading-snug font-medium text-forest/90 sm:text-sm" : "mt-0 max-w-3xl text-sm leading-relaxed sm:text-base font-medium text-forest/90"}>
+              <p className={shortNotice ? "mt-1 max-w-3xl text-[12px] leading-snug font-medium text-forest/90 sm:text-sm" : "mt-0 max-w-3xl text-sm leading-relaxed sm:text-base font-medium text-forest/90"}>
                 {isEnglish
-                  ? <>{!compact && <>My name is Aria and welcome to our website!<br /></>}Necessary cookies help the website work.<br />You decide whether to allow functional, analytics and marketing cookies.{" "}</>
-                  : <>{!compact && <>Volám sa Aria a vítam ťa na našom webe!<br /></>}Nevyhnutné cookies pomáhajú webu fungovať.<br />O funkčných, analytických a marketingových cookies rozhoduješ ty.{" "}</>}
+                  ? <>{!shortNotice && <>My name is Aria and welcome to our website!<br /></>}Necessary cookies help the website work.<br />You decide whether to allow functional, analytics and marketing cookies.{" "}</>
+                  : <>{!shortNotice && <>Volám sa Aria a vítam ťa na našom webe!<br /></>}Nevyhnutné cookies pomáhajú webu fungovať.<br />O funkčných, analytických a marketingových cookies rozhoduješ ty.{" "}</>}
                 <a
                   href={isEnglish ? "/en/cookies" : "/cookies"}
                   target="_blank"
@@ -445,15 +448,15 @@ export function CookieBanner() {
           </div>
         )}
 
-        <div data-cookie-actions className={compact ? "mt-2 grid grid-cols-2 gap-1.5 sm:gap-2" : "mt-4 grid grid-cols-2 gap-2 sm:mt-5 sm:gap-3"}>
+        <div data-cookie-actions className={shortNotice ? "mt-2 grid grid-cols-2 gap-1.5 sm:gap-2" : "mt-4 grid grid-cols-2 gap-2 sm:mt-5 sm:gap-3"}>
           {!compact && acceptButton}
           <button type="button" data-cookie-action="necessary" onClick={rejectAll}
-            className={"min-h-11 rounded-xl border border-coral-dark/25 bg-card px-2 font-display text-xs text-forest transition hover:bg-secondary sm:px-4 sm:text-sm " + (compact ? "py-1.5 font-bold" : "py-3 font-semibold")}>
+            className={"min-h-11 rounded-xl border border-coral-dark/25 bg-card px-2 font-display text-xs text-forest transition hover:bg-secondary sm:px-4 sm:text-sm " + (shortNotice ? "py-1.5 font-bold" : "py-3 font-semibold")}>
             {isEnglish ? "Necessary only" : "Len nevyhnutné"}
           </button>
           <button type="button" data-cookie-action="customize"
             onClick={() => { if (showDetails) savePreferences(); else setShowDetails(true); }}
-            className={"min-h-11 rounded-xl border border-coral-dark/25 bg-secondary px-2 font-display text-xs text-forest transition hover:bg-coral-soft sm:px-4 sm:text-sm " + (compact ? "py-1.5 font-bold" : "py-3 font-semibold")}>
+            className={"min-h-11 rounded-xl border border-coral-dark/25 bg-secondary px-2 font-display text-xs text-forest transition hover:bg-coral-soft sm:px-4 sm:text-sm " + (shortNotice ? "py-1.5 font-bold" : "py-3 font-semibold")}>
             {showDetails ? isEnglish ? "Save settings" : "Uložiť nastavenia" : isEnglish ? "Customize" : "Prispôsobiť"}
           </button>
           {compact && acceptButton}
