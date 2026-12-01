@@ -3443,3 +3443,16 @@ button span,button svg,button svg *{pointer-events:none}
 #dogDetailsModal[data-vaccine-view="dates"] #dogVaccinationFieldsV96>.vaccine-box>.l4-inline-v213{grid-column:1/-1!important;grid-row:4!important;margin-top:5px!important}
 #dogDetailsModal[data-vaccine-view="dates"] input[type="date"]{text-align:center!important}
 #dogDetailsModal[data-vaccine-view="dates"] input[type="date"]::-webkit-date-and-time-value{text-align:center!important}
+
+/* v473: read-only vaccination polish; reuse the pass meter's right-edge connector. */
+.vacc-summary-icon-v473{display:none}
+#dogDetailsModal[data-vaccine-view="summary"] #dogVaccinationFieldsV96>.vaccine-box{position:relative}
+#dogDetailsModal[data-vaccine-view="summary"] #dogVaccinationFieldsV96>.vaccine-box>strong{margin:0!important;padding:0 27px 0 0!important;min-height:20px;line-height:1.3}
+#dogDetailsModal[data-vaccine-view="summary"] #dogVaccinationFieldsV96>.vaccine-box>.vaccine-validity-v96{margin:2px 0 0!important}
+#dogDetailsModal[data-vaccine-view="summary"] .vacc-summary-icon-v473{display:grid;place-items:center;position:absolute;top:10px;right:10px;width:21px;height:21px;color:#22764a;pointer-events:none}
+#dogDetailsModal[data-vaccine-view="summary"] .vacc-summary-icon-v473 svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#dogDetailsModal[data-vaccine-view="summary"] .vacc-summary-icon-v473[data-level="warning"]{color:#d89716}
+#dogDetailsModal[data-vaccine-view="summary"] .vacc-summary-icon-v473[data-level="expired"]{color:#b91c1c}
+#dogDetailsModal[data-vaccine-view="summary"] .l4-content-v211{position:relative}
+#dogDetailsModal[data-vaccine-view="summary"] .l4-content-v211 .vacc-summary-icon-v473{position:static;margin-left:auto}
+#dogDetailsModal[data-vaccine-view="summary"] .vacc-expiry-track-v471:has(+.vacc-expiry-foot-v471>.vacc-expiry-date-v471)::after{content:'';position:absolute;right:0;top:calc(100% - 1px);width:1px;height:6px;background:color-mix(in srgb,var(--expiry-color) 25%,var(--expiry-track));pointer-events:none}

@@ -83,8 +83,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v472';
-const APP_VERSION='2.0.145';
+const APP_BUILD='v473';
+const APP_VERSION='2.0.146';
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
 const APP_TELEMETRY_BUILD='20261023-customer-'+APP_BUILD;
 const CUSTOMER_IOS_V171=(()=>{
@@ -1134,6 +1134,14 @@ function updateVaccinationStatusesV96(){
     const foot=document.createElement('div');foot.className='vacc-expiry-foot-v471';if(!meter)foot.append(status);
     if(meter){const badge=document.createElement('span');badge.className='vacc-expiry-date-v471';const parts=until.split('-');badge.textContent=(en?'Valid until ':'Platnosť do ')+Number(parts[2])+'. '+Number(parts[1])+'. '+parts[0];foot.append(badge);}
     box.append(foot);
+    // Display status only; the booking/D7 contract and expiry meter stay unchanged.
+    if(meter){
+      const level=meter.days<0?'expired':meter.days<30?'warning':'valid';
+      const icon=document.createElement('span');icon.className='vacc-summary-icon-v473';icon.dataset.level=level;icon.setAttribute('role','img');
+      icon.setAttribute('aria-label',level==='expired'?(en?'Expired vaccination':'Očkovanie po platnosti'):level==='warning'?(en?'Vaccination nearing expiry':'Blížiaci sa koniec platnosti'):(en?'Valid vaccination':'Platné očkovanie'));
+      icon.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><use href="#ci-'+(level==='valid'?'check':level==='warning'?'vaccine-warning-v473':'alert')+'"/></svg>';
+      box.append(icon);
+    }
   }
   const l4=$('leptoL4DetailsV211');if(l4)l4.dataset.hasDate=String(!!$('leptoL4UntilV211')?.value);
 }
