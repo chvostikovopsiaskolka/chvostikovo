@@ -1,10 +1,10 @@
 {
   "version": 1,
   "base": "7a815f1ac41bf4e36427c02b68a6d264ce00598d",
-  "fingerprint": "6571448739f27c039a7e8d0dabf924bc78402f7f0807ea2fa11efa4a6d934125",
+  "fingerprint": "086ec425f540b4e39584b77a1ad973a16847f45aa98665db2d4ae7e45d162b1d",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "v473 physical iPhone polish only. Reuse shared SVG symbols and existing pass right-edge connector. Keep v472 thresholds, data/booking guards, D7 and wizard behavior. One existing browser fixture expanded before first push; historical inventory preserved from green CI46651019118. Connector lacks local Git/browser runtime; required CI verifies candidate receipt and actual geometry. No QA exception. Reserve actual title margin for icon and use green filled valid circle; existing nonoverlap regression unchanged.",
+  "scopeEvidence": "v473 physical iPhone polish only. Reuse shared SVG symbols and existing pass right-edge connector. Keep v472 thresholds, data/booking guards, D7 and wizard behavior. One existing browser fixture expanded before first push; historical inventory preserved from green CI46651019118. Connector lacks local Git/browser runtime; required CI verifies candidate receipt and actual geometry. No QA exception. Reserve actual title margin for icon and use green filled valid circle; existing nonoverlap regression unchanged. CI46670287848 browser failed before assertions: bratislavaClockV95 is private, not defined in browser global. Correct existing test clock setup; product unchanged.",
   "tests": [
     {
       "path": "tests/admin-access-v336.cjs",
@@ -452,9 +452,9 @@
     },
     {
       "path": "tests/customer-vaccine-wizard-v470-browser.cjs",
-      "digest": "2631da894df175f1803080a8b4cbcc04de0b594aee6507e9b0119772a1b42a93",
+      "digest": "2c89c9acb6b295498b3eab135eb3d271aadb5b36ffe16f3072b9545f4d8536ef",
       "status": "updated",
-      "evidence": "Add actual summary icon status, accessible names, nonoverlap and connector geometry; preserve all v472 geometry, functional and ownership assertions.",
+      "evidence": "Add actual summary icon status, accessible names, nonoverlap and connector geometry; preserve all v472 geometry, functional and ownership assertions. Use the existing global bratislavaToday fixture rather than a function private to another closure; keep all status and geometry assertions.",
       "approvedContract": "Owner approved v473 icon-only status, compact title and connected date, 1 Dec 2026.",
       "securityPreserved": true
     },
