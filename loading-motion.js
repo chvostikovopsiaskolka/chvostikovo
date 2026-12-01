@@ -5,7 +5,7 @@
   const arcs=[...document.querySelectorAll('.concept-ring-arc')];
   const paws=[...document.querySelectorAll('.concept-orbit>.concept-paw')];
   let frame=0,previous=0,phase=0,breathe=0;
-  const visible=arc=>!document.hidden&&!arc.closest('#loading')?.classList.contains('hidden');
+  const visible=arc=>!document.hidden&&arc.closest('#loading')?.classList.contains('in-app')&&!arc.closest('#loading').classList.contains('hidden');
   const draw=time=>{
     frame=0;
     if(!arcs.some(visible)){previous=0;return;}

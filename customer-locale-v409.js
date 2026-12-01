@@ -113,7 +113,7 @@
     ['Zatiaľ tu nie sú ďalší kamaráti.','No other dog friends are here yet.'],
     ['📅 Moje rezervácie','📅 My bookings'],
     ['Pozrite si kamošov v škôlke ›','See dog friends at daycare ›'],
-    ['Vybraté dni ↓','Selected days ↓'],
+    ['Vybraté dni','Selected days'],
     ['Obsadené','Fully booked']
   ]) DICTIONARY.set(sk,en);
   // v421: built-in navigation/calendar/transport labels; never translate customer text,
@@ -125,7 +125,7 @@
     ['Najbližšie dva týždne','Next two weeks'],['Psík','Dog'],['Obaja psíkovia','Both dogs'],['Obaja','Both'],['Predvybraté podľa minulého týždňa.','Preselected from last week.'],['Predvybraté podľa tohto týždňa.','Preselected from this week.'],['Výber môžete zmeniť. Rezerváciu odošlete sami.','You can change the selection. Submit the booking yourself.'],
     ['Opakované dni rezervácie','Recurring booking days'],['Tento týždeň','This week'],
     ['Budúci týždeň','Next week'],['O dva týždne','In two weeks'],
-    ['Vybraté dni ↓','Selected days ↓'],['Taxi podľa vybraného dňa','Taxi for the selected day'],
+    ['Vybraté dni','Selected days'],['Taxi podľa vybraného dňa','Taxi for the selected day'],['Už len pár krokov a ste v škôlke','Just a few more steps to daycare'],['Rezervácia úspešná','Booking request sent'],['Odoslaná na schválenie','Awaiting approval'],['Rezervácia úspešne odoslaná na schválenie','Booking request sent for approval'],['Odosielam rezerváciu…','Sending booking request…'],
     ['Potrebujete odvoz? 🚕','Need transport? 🚕'],[' · Vybrané',' · Selected'],
     ['Vybrané','Selected'],['Bez odvozu','No transport'],['🚕 S odvozom','🚕 With transport'],['Vyzdvihnutie','Pickup'],['Vyzdvihnutie aj dovoz','Pickup and drop-off'],['Do škôlky','To daycare'],['Do/zo škôlky','Round trip'],['Zo škôlky','From daycare'],['Rezervujte dnes do 20:00.','Book today by 8 PM.'],['Plánované čerpanie','Planned visit'],['Predbežný plán. Skutočné čerpanie potvrdí škôlka.','Estimated visit. Daycare confirms actual use.'],
     ['Dovoz domov','Drop-off home'],['Pridať taxík','Add transport'],
@@ -198,6 +198,8 @@
     if(availability)return 'Occupied: '+availability[1]+' of '+availability[2]+' places';
     availability=text.match(/^(Vyzdvihnutie aj dovoz|Vyzdvihnutie|Dovoz domov|Tam aj späť)\s*·\s*(\d+\s*€)$/);
     if(availability)return (DICTIONARY.get(availability[1])||availability[1])+' · '+availability[2];
+    availability=text.match(/^Potiahnite · (\d+)\s+(deň|dni|dní)$/);
+    if(availability)return 'Swipe · '+availability[1]+(availability[1]==='1'?' day':' days');
     availability=text.match(/^Rezervovať\s+(\d+)\s+(deň|dni|dní)$/);
     if(availability)return 'Book '+availability[1]+' days';
     availability=text.match(/^Potrebujete odvoz\?\s*🚕(\s*·\s*Vybrané)?$/);

@@ -37,3 +37,19 @@
 #loading.in-app .concept-orbit>.concept-paw{width:28px;height:28px}
 #loading.in-app .concept-orbit>.concept-paw>svg{width:100%;height:100%}
 @media(prefers-reduced-motion:reduce){.concept-orbit>.concept-paw{will-change:auto}}
+
+/* v474: customer startup skeleton, based on the physically accepted admin opacity-only loader. */
+.customer-boot-v474{display:none}
+#loading.loading-concept:not(.in-app)>.customer-boot-v474{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;pointer-events:none}
+#loading.loading-concept:not(.in-app)>:is(.concept-paws,.concept-watermark,.concept-center){display:none!important}
+.customer-boot-shapes-v474{position:absolute;inset:0;margin-inline:auto;width:min(100%,520px);padding:calc(16px + env(safe-area-inset-top)) 15px calc(88px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;filter:blur(6px);opacity:.48;background:#f6f5f7}
+.customer-boot-profile-v474{display:flex;align-items:center;gap:15px;min-height:130px;padding:12px;background:#fff;border-radius:22px}
+.customer-boot-profile-v474>i{display:block;width:94px;height:94px;border-radius:50%;background:#dfd7e1;flex:none}
+.customer-boot-profile-v474>div{flex:1;min-width:0}.customer-boot-card-v474{display:grid;align-content:center;gap:4px;min-height:112px;padding:20px;background:#fff;border-radius:20px}
+.customer-boot-shapes-v474 b{display:block;width:82%;height:13px;border-radius:9px;margin:6px 0;background:#e4dfe5}.customer-boot-shapes-v474 b:nth-child(2){width:60%}.customer-boot-shapes-v474 b:nth-child(3){width:43%}
+.customer-boot-nav-v474{position:absolute;inset:auto 12px calc(8px + env(safe-area-inset-bottom));display:flex;justify-content:space-around;align-items:center;height:56px;background:#fff;border-radius:18px}.customer-boot-nav-v474 i{width:24px;height:24px;background:#e3dce4;border-radius:8px}
+.customer-boot-paws-v474{position:absolute;inset:0}.customer-boot-paws-v474 svg{position:absolute;width:27px;height:31px;fill:#cf6d9d;opacity:0;transform:translate(-50%,-50%) rotate(var(--angle));animation:customer-boot-walk-v474 3.8s linear infinite;animation-delay:calc(var(--step) - .30s)}.customer-boot-paws-v474 svg:nth-child(even){fill:#e08a35}
+@keyframes customer-boot-walk-v474{0%{opacity:0}6%,34%{opacity:.75}57%,100%{opacity:0}}
+.customer-boot-message-v474{position:relative;text-align:center;max-width:calc(100% - 44px);color:#2e2832;background:transparent;font:800 clamp(14.4px,3.76vw,17.6px)/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-shadow:0 1px 5px #fff,0 0 12px #fff}
+.customer-boot-dots-v474{display:inline-block;width:1.15em;text-align:left;white-space:nowrap;vertical-align:baseline}.customer-boot-dots-v474 i{font-style:normal;color:#e579a6;display:inline-block;opacity:0;animation:customer-boot-dot-v474 1.5s steps(1,end) infinite}.customer-boot-dots-v474 i:nth-child(2){animation-name:customer-boot-dot2-v474}.customer-boot-dots-v474 i:nth-child(3){animation-name:customer-boot-dot3-v474}
+@keyframes customer-boot-dot-v474{0%,79%{opacity:1}80%,100%{opacity:0}}@keyframes customer-boot-dot2-v474{0%,24%{opacity:0}25%,79%{opacity:1}80%,100%{opacity:0}}@keyframes customer-boot-dot3-v474{0%,49%{opacity:0}50%,79%{opacity:1}80%,100%{opacity:0}}

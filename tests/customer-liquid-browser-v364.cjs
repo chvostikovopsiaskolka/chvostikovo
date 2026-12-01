@@ -206,6 +206,7 @@ const scenarios={
   assert.equal(tiles[3].full,String(dogs===2),'one remaining place cannot accept two selected dogs');assert.equal(tiles[3].contact,String(dogs===2));
   const dec=page.locator('.booking-day-v37[data-date="2026-12-02"]');if(!await dec.evaluate(el=>el.classList.contains('selected')))await dec.click();
   const selectedStyle=await dec.evaluate(el=>({bg:getComputedStyle(el).backgroundColor,border:getComputedStyle(el).borderTopWidth,color:getComputedStyle(el.querySelector('strong')).color}));assert.equal(selectedStyle.bg,'rgb(255, 116, 22)');assert.equal(selectedStyle.color,'rgb(255, 255, 255)');assert(parseFloat(selectedStyle.border)>=1);assert.match(await dec.locator('strong').evaluate(el=>getComputedStyle(el,'::before').content),/✓/);
+  const wrapper=await page.locator('#bookingPickerTaxiSectionV91').evaluate(el=>({bg:getComputedStyle(el).backgroundColor,border:getComputedStyle(el).borderTopWidth,shadow:getComputedStyle(el).boxShadow}));assert.equal(wrapper.bg,'rgba(0, 0, 0, 0)');assert.equal(wrapper.border,'0px');assert.equal(wrapper.shadow,'none');
   const taxiToggle=page.locator('#bookingPickerTaxiByDayV91 [data-taxi-toggle="2026-12-02"]').first();await taxiToggle.scrollIntoViewIfNeeded();
   const row=page.locator('.selected-day-v459').filter({has:page.locator('[data-taxi-toggle="2026-12-02"]')});await taxiToggle.click();
   const popup=row.locator('.taxi-directions-v459');assert.equal(await popup.count(),dogs);
@@ -214,7 +215,13 @@ const scenarios={
   await popup.locator('[data-taxi-mode="pickup"]').first().click();assert.equal(await popup.locator('[data-taxi-mode="pickup"]').first().getAttribute('aria-pressed'),'true');
   assert.equal(await taxiToggle.getAttribute('aria-pressed'),'true');
   await page.waitForTimeout(80);if(width===390)await page.screenshot({path:path.join(output,'liquid-v364-reservations-'+dogs+'.png')});
-  await page.evaluate(()=>window.closeBookingPickerV305());
+  // A short drag cannot submit; preserve the selected day and taxi. Use a synthetic rejected request for the completed gesture.
+  const submit=page.locator('#bookingPickerSubmitV37');await submit.scrollIntoViewIfNeeded();
+  await page.evaluate(()=>{window.__swipeOriginalApiV474=api;window.__swipeCallsV474=0;api=async payload=>{if(payload&&['request_booking','request_bookings','request_dogs_bookings','shared_booking_v257'].includes(payload.action)){window.__swipeCallsV474++;throw Error('Synthetic booking failure');}return window.__swipeOriginalApiV474(payload);};});
+  const swipe=async fraction=>submit.evaluate((el,f)=>{const r=el.getBoundingClientRect(),start=r.left+22,y=r.top+r.height/2;for(const [type,x] of [['pointerdown',start],['pointermove',start+(r.width-54)*f],['pointerup',start+(r.width-54)*f]])el.dispatchEvent(new PointerEvent(type,{bubbles:true,pointerId:51,pointerType:'touch',isPrimary:true,button:0,clientX:x,clientY:y}));},fraction);
+  await swipe(.25);assert.equal(await page.evaluate(()=>window.__swipeCallsV474),0);
+  await swipe(.98);await page.waitForFunction(()=>window.__swipeCallsV474===1&&document.getElementById('bookingPickerSubmitV37').dataset.swipeState==='ready');assert(await submit.isEnabled());assert.equal(await page.locator('#bookingPickerErrorV95').isVisible(),true);assert.equal(await page.locator('#bookingPickerV37').isVisible(),true);
+  await page.evaluate(()=>{api=window.__swipeOriginalApiV474;window.closeBookingPickerV305();});
 
 },
 "chat":async({page,context,height,errors,nav},dogs,width)=>{
