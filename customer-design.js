@@ -61,28 +61,32 @@
   }
   function vaccineRenewalCardV470(){
     const profile=byId('bookingDogProfile');if(!profile)return;
-    const today=bratislavaToday(),isEn=window.ChvostikovoLocale?.getLanguage?.()==='en';
+    const today=bratislavaToday(),soon=vaccineDateAddV470(today,7),isEn=window.ChvostikovoLocale?.getLanguage?.()==='en';
     const names=isEn?{rabies:'Rabies',infectious:'Infectious diseases',kennel_cough:'Kennel cough',lepto_l4:'Leptospirosis L4'}:{rabies:'Besnota',infectious:'Infekčné ochorenia',kennel_cough:'Kotercový kašeľ',lepto_l4:'Leptospiróza L4'};
     const rows=(state.data?.vaccinations||[]),items=(state.data?.dogs||[]).map(dog=>{
-      const latest=Object.keys(names).map(type=>rows.filter(v=>Number(v.dog_id)===Number(dog.id)&&v.vaccination_type===type&&v.valid_until).sort((a,b)=>String(b.valid_until).localeCompare(String(a.valid_until)))[0]).filter(v=>v&&String(v.valid_until)<=today);
-      return {dog,latest};
-    }).filter(x=>x.latest.length);
+      const latest=Object.keys(names).map(type=>rows.filter(v=>Number(v.dog_id)===Number(dog.id)&&v.vaccination_type===type&&v.valid_until).sort((a,b)=>String(b.valid_until).localeCompare(String(a.valid_until)))[0]).filter(Boolean);
+      const missing=['rabies','infectious','kennel_cough'].some(type=>!latest.some(v=>v.vaccination_type===type))||!vaccinationProofsForDogV104(dog.id).length;
+      return {dog,missing,expired:latest.filter(v=>String(v.valid_until)<today),upcoming:latest.filter(v=>String(v.valid_until)>=today&&String(v.valid_until)<=soon)};
+    }).filter(x=>x.missing||x.expired.length||x.upcoming.length);
     let root=byId('customerVaccineRenewalV470');
     if(!items.length){root?.remove();return;}
     if(!root){root=document.createElement('section');root.id='customerVaccineRenewalV470';root.className='design-vaccine-renewal-v470';}
     const anchor=byId('designTicket')||byId('customerInboxV363')||profile;
     if(anchor.nextElementSibling!==root)anchor.after(root);
-    const key=JSON.stringify([isEn,today,items.map(x=>[x.dog.id,x.dog.name,x.latest.map(v=>[v.vaccination_type,v.valid_until])])]);if(root.dataset.presentationKey===key)return;
-    root.dataset.presentationKey=key;root.replaceChildren();
+    const key=JSON.stringify([isEn,today,items.map(x=>[x.dog.id,x.dog.name,x.missing,x.expired.map(v=>[v.vaccination_type,v.valid_until]),x.upcoming.map(v=>[v.vaccination_type,v.valid_until])])]);if(root.dataset.presentationKey===key)return;
+    const material=root.querySelector(':scope > .lg-v3-material');root.dataset.presentationKey=key;root.replaceChildren();if(material)root.append(material);
+    const update=items.some(x=>x.expired.length||x.upcoming.length);
     const block=document.createElement('div');block.className='design-vaccine-renewal-body-v470';
-    const heading=document.createElement('h2');heading.textContent=isEn?'Update vaccination':'Doplňte očkovanie';block.append(heading);
-    for(const {dog,latest} of items){
-      const p=document.createElement('p'),labels=latest.map(v=>names[v.vaccination_type]).join(', ');
-      const expired=latest.some(v=>String(v.valid_until)<today);
-      p.textContent=(items.length>1?dog.name+': ':'')+(isEn?(expired?'Vaccination expired or expires today: ':'Vaccination expires today: '):(expired?'Očkovania po platnosti alebo končiace dnes: ':'Dnes končí platnosť očkovania: '))+labels+'.';
-      block.append(p);
+    const heading=document.createElement('h2');heading.textContent=update?(isEn?'Update vaccinations':'Aktualizujte očkovania'):(isEn?'Complete vaccinations':'Doplňte očkovania');block.append(heading);
+    for(const {dog,missing,expired,upcoming} of items){
+      if(items.length>1){const name=document.createElement('strong');name.className='vacc-renewal-name-v471';name.textContent=dog.name;block.append(name);}
+      if(missing){const p=document.createElement('p');p.textContent=isEn?'Complete vaccinations – upload vaccination record photos and enter expiry dates to unlock bookings.':'Doplňte očkovanie – fotky očkovacieho preukazu a dátum platnosti očkovania pre sprístupnenie rezervácií.';block.append(p);}
+      for(const [list,label,kind] of [[expired,isEn?'Expired vaccinations:':'Očkovania po platnosti:','expired'],[upcoming,isEn?'Vaccinations nearing expiry:':'Očkovania pred koncom platnosti:','upcoming']]){
+        if(!list.length)continue;
+        const p=document.createElement('p');p.className='vacc-renewal-'+kind+'-v471';p.append(document.createTextNode(label+' '));const types=document.createElement('strong');types.textContent=list.map(v=>names[v.vaccination_type]).join(', ')+'.';p.append(types);block.append(p);
+      }
     }
-    const button=document.createElement('button');button.type='button';button.className='btn';button.textContent=isEn?'Update vaccinations':'Aktualizovať očkovanie';
+    const button=document.createElement('button');button.type='button';button.className='btn';button.textContent=update?(isEn?'Update vaccinations':'Aktualizovať očkovanie'):(isEn?'Complete vaccinations':'Doplniť očkovania');
     button.onclick=()=>startVaccineRenewalQueueV470(items.map(x=>Number(x.dog.id)));
     block.append(button);root.append(block);
   }

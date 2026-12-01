@@ -83,8 +83,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v470';
-const APP_VERSION='2.0.143';
+const APP_BUILD='v471';
+const APP_VERSION='2.0.144';
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
 const APP_TELEMETRY_BUILD='20261023-customer-'+APP_BUILD;
 const CUSTOMER_IOS_V171=(()=>{
@@ -956,8 +956,8 @@ function syncVaccineWizardV470(){
  const photos=active&&view==='photos',dates=active&&view==='dates',summary=active&&view==='summary';
  const hasPhoto=active&&vaccinationProofsForDogV104(Number($('dogId')?.value||0)).length>0;
  const pending=active&&vaccinationProofFilesV104.length>0;
- const dogName=$('vaccWizardDogV470'),q=vaccineRenewalQueueV470,dog=selectedDog(),isEn=window.ChvostikovoLocale?.getLanguage?.()==='en';
- if(dogName){dogName.classList.toggle('hidden',!active);dogName.textContent=active&&dog?(dog.name||'')+(q&&q.account===state.session?.user?.id&&q.ids[q.index]===Number(dog.id)&&q.ids.length>1?' · '+(isEn?'Dog ':'Psík ')+(q.index+1)+(isEn?' of ':' z ')+q.ids.length:''):'';}
+ const dog=selectedDog(),isEn=window.ChvostikovoLocale?.getLanguage?.()==='en',title=$('dogDetailsTitle');
+ if(active&&title){const label=(isEn?'Vaccinations':'Očkovania')+((state.data?.dogs||[]).length>1&&dog?.name?' · '+dog.name:'');if(title.textContent!==label)title.textContent=label;}
  const next=$('vaccWizardNextV470'),edit=$('vaccWizardEditV470'),back=$('vaccWizardBackV470'),add=$('vaccWizardAddV470'),input=$('vaccProofLibraryV104');
  if(next){next.classList.toggle('hidden',!photos);next.disabled=!photos||busy||pending||!hasPhoto;next.setAttribute('aria-busy',String(!!busy));next.textContent=busy?'Ukladám fotografie…':'Pokračovať';}
  edit?.classList.toggle('hidden',!summary);
@@ -967,7 +967,9 @@ function syncVaccineWizardV470(){
  const submit=$('dogForm')?.querySelector('button[type="submit"]');if(submit){submit.classList.toggle('hidden',active&&!dates);submit.disabled=!!busy;}
  for(const id of ['rabiesUntil','infectiousUntil','kennelUntil','leptoL4UntilV211']){const field=$(id);if(field)field.disabled=active&&!dates;}
  $('vaccWizardStepV470')?.classList.toggle('hidden',!photos&&!dates);
- if($('vaccWizardStepV470'))$('vaccWizardStepV470').textContent=photos?'1 / 2 · Fotografie':'2 / 2 · Dátumy platnosti';
+ const step=$('vaccWizardStepV470');if(step){step.dataset.step=dates?'2':'1';step.textContent=photos?(isEn?'Step 1 of 2':'Krok 1 z 2'):(isEn?'Step 2 of 2':'Krok 2 z 2');}
+ if(summary){const l4=$('leptoL4DetailsV211');if(l4&&$('leptoL4UntilV211')?.value)l4.open=true;}
+ const editLabel=$('vaccWizardEditV470');if(summary&&editLabel)editLabel.textContent=['rabiesUntil','infectiousUntil','kennelUntil'].every(id=>!!$(id)?.value)?(isEn?'Update vaccinations':'Aktualizovať očkovania'):(isEn?'Complete vaccinations':'Doplniť očkovania');
  const later=$('dogVaccinationsLaterV413');if(later){later.classList.toggle('hidden',!active||summary||!dogDetailsMandatoryV96||customerVaccinationsCompleteV96(selectedDog()));later.disabled=!!busy;}
 }
 function setVaccineWizardV470(view){vaccineWizardViewV470=view;syncVaccineWizardV470();renderVaccinationProofsV104(Number($('dogId')?.value||0));const modal=$('dogDetailsModal');if(modal){modal.scrollTop=0;modal.querySelector('.dog-details-card')?.scrollTo?.(0,0);}requestDogEditorFitV211();}
@@ -1108,13 +1110,31 @@ function vaccinationValidityV96(validUntil){
   if(days===0)return {kind:'warning',text:'Platnosť: končí dnes'};
   return {kind:days<=7?'warning':'valid',text:'Platnosť: ešte '+days+' '+vaccinationDaysWordV96(days)};
 }
+// The available date is expiry, not administration: meter is a final-365-day countdown.
+function vaccineExpiryMeterV471(until,today){
+ if(!until||!today)return null;
+ const end=Date.parse(String(until).slice(0,10)+'T12:00:00Z'),start=Date.parse(String(today).slice(0,10)+'T12:00:00Z');
+ if(!Number.isFinite(end)||!Number.isFinite(start))return null;
+ const days=Math.round((end-start)/86400000);
+ return {days,percent:Math.min(100,Math.max(0,(365-days)/365*100))};
+}
 function updateVaccinationStatusesV96(){
   for(const [inputId,statusId] of [['rabiesUntil','rabiesStatusV96'],['infectiousUntil','infectiousStatusV96'],['kennelUntil','kennelStatusV96'],['leptoL4UntilV211','leptoL4StatusV211']]){
     const box=$(statusId);if(!box)continue;
     const value=vaccinationValidityV96($(inputId)?.value||'');
     box.className='vaccine-validity-v96 '+value.kind;
-    box.textContent=value.text;
+    box.textContent='';
+    const until=$(inputId)?.value||'',today=typeof bratislavaClockV95==='function'?bratislavaClockV95().date:bratislavaToday(),meter=vaccineExpiryMeterV471(until,today),en=window.ChvostikovoLocale?.getLanguage?.()==='en';
+    const status=document.createElement('span');status.className='vacc-validity-label-v471';status.textContent=en?(meter?(meter.days<0?'Expired '+(-meter.days)+' days ago':meter.days===0?'Expires today':meter.days+' days remaining'):'Expiry date not entered'):value.text;
+    if(meter){
+      const track=document.createElement('div');track.className='vacc-expiry-track-v471';track.setAttribute('role','progressbar');track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');track.setAttribute('aria-valuenow',String(Math.round(meter.percent)));track.setAttribute('aria-label',en?'Final 365 days before expiry':'Posledných 365 dní do skončenia platnosti');track.setAttribute('aria-valuetext',status.textContent);track.title=track.getAttribute('aria-label');
+      const fill=document.createElement('i');fill.style.width=meter.percent+'%';track.append(fill);box.append(track);
+    }
+    const foot=document.createElement('div');foot.className='vacc-expiry-foot-v471';foot.append(status);
+    if(meter){const badge=document.createElement('span');badge.className='vacc-expiry-date-v471';const parts=until.split('-');badge.textContent=(en?'Valid until ':'Platnosť do ')+Number(parts[2])+'. '+Number(parts[1])+'. '+parts[0];foot.append(badge);}
+    box.append(foot);
   }
+  const l4=$('leptoL4DetailsV211');if(l4)l4.dataset.hasDate=String(!!$('leptoL4UntilV211')?.value);
 }
 function updateVaccineSplitLabelV234(){
  const input=$('leptoL4UntilV211'),box=input?.closest('.vaccine-box'),active=!!input?.value;
@@ -4618,7 +4638,7 @@ function renderVaccinationProofsV104(dogId=Number(selectedDog()?.id||0)){
   staged.classList.toggle('hidden',!vaccinationProofFilesV104.length);
   staged.innerHTML=vaccinationProofFilesV104.length?'<div class="vacc-proof-stage-title-v104">Vybrané nové fotografie</div><div class="vacc-proof-grid-v104">'+vaccinationProofFilesV104.map((item,i)=>'<div class="vacc-proof-thumb-v104 staged"><img src="'+item.dataUrl+'" alt="Vybraná fotografia '+(i+1)+'"><button type="button" data-remove-proof="'+i+'" aria-label="Odstrániť">×</button></div>').join('')+'</div>':'';
   staged.querySelectorAll('[data-remove-proof]').forEach(button=>{button.disabled=busy;button.addEventListener('click',()=>{if(window.__vaccinationProofProcessingV105||vaccinationProofUploadInFlightV143)return;vaccinationProofFilesV104.splice(Number(button.dataset.removeProof),1);renderVaccinationProofsV104(dogId)})});
-  if(msg&&!vaccinationProofFilesV104.length&&!busy)msg.textContent=editing?(proofs.length?'Fotografie sú uložené.':'Nahrajte aspoň jednu fotografiu očkovacieho preukazu.'):'';
+  if(msg&&!vaccinationProofFilesV104.length&&!busy)msg.textContent=editing&&!proofs.length?'Nahrajte aspoň jednu fotografiu očkovacieho preukazu.':'';
   syncVaccineWizardV470();
 }
 async function addVaccinationProofFilesV104(files){
@@ -4693,7 +4713,7 @@ async function uploadVaccinationProofsCoreV143(silent=false){
     state.data.vaccination_proofs=(state.data.vaccination_proofs||[]).filter(p=>Number(p.dog_id)!==Number(dog.id));
     state.data.vaccination_proofs.push(...proofs);
     if(current()){vaccineStagesV287.delete(vaccineKeyV287(dog.id));clearVaccinationProofStageV104();renderVaccinationProofsV104(dog.id);
-    if(msg)msg.textContent='Fotografie sú bezpečne uložené.';}
+    if(msg)msg.textContent='';}
     if(!silent)toast('Fotografie očkovacieho preukazu sú uložené.');
     return proofs;
   }catch(error){

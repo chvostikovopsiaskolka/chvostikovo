@@ -1583,9 +1583,19 @@ html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-
 }
 
 /* v470: persistent expiry CTA under pass, with existing overview's light material. */
-.design-vaccine-renewal-v470{box-sizing:border-box;min-width:0;margin:8px 0 12px;padding:14px;border:1px solid rgba(255,255,255,.82);border-radius:20px;background:rgba(255,250,247,.76);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#29313d;box-shadow:0 5px 16px rgba(58,42,30,.07)}
+.design-vaccine-renewal-v470{position:relative;isolation:isolate;box-sizing:border-box;min-width:0;margin:10px 0;padding:12px 14px;border:1px solid #e8e3e8;border-radius:19px;background:#fff;box-shadow:0 3px 12px #3e224305;color:#172136}
+.customer-design #customerVaccineRenewalV470.lg-v3-host{background:transparent!important;border:1px solid #e8e3e8!important;box-shadow:0 3px 12px #3e224305!important}
+#customerVaccineRenewalV470 .vacc-renewal-name-v471{font-size:13px;font-weight:800}
+#customerVaccineRenewalV470 .vacc-renewal-expired-v471 strong{color:#b91c1c}
+#customerVaccineRenewalV470 .vacc-renewal-upcoming-v471 strong{color:#965d12}
+#customerVaccineRenewalV470 .design-vaccine-renewal-body-v470>.btn{background:#fff!important;color:var(--primary-dark,#c65c0d)!important;border:2px solid #f97316!important;box-shadow:none!important;border-radius:14px!important;font-weight:750}
 .design-vaccine-renewal-body-v470{display:grid;gap:9px;text-align:center;padding:4px 0}
 .design-vaccine-renewal-body-v470+.design-vaccine-renewal-body-v470{border-top:1px solid rgba(80,60,45,.12);padding-top:12px}
 .design-vaccine-renewal-body-v470 h2{font-size:17px;margin:0;line-height:1.25}
 .design-vaccine-renewal-body-v470 p{font-size:13px;line-height:1.45;margin:0}
 .design-vaccine-renewal-body-v470 .btn{justify-self:center;max-width:100%;min-height:44px;padding-inline:16px;-webkit-tap-highlight-color:transparent}
+
+/* v471: the customer-design base badge style must not override wizard visibility or the full-width read-only meter. */
+.customer-design #dogDetailsModal[data-vaccine-view="dates"] .vaccine-validity-v96{display:none!important}
+.customer-design #dogDetailsModal[data-vaccine-view="summary"] .vaccine-validity-v96{display:block!important;width:100%!important;padding:0!important;justify-self:stretch!important;align-self:stretch!important}
+html.customer-design #customerVaccineRenewalV470.design-vaccine-renewal-v470{box-shadow:0 7px 19px rgba(89,58,40,.16),0 2px 6px rgba(89,58,40,.10),0 0 0 1px rgba(173,138,112,.19),inset 0 1px 2px rgba(255,255,255,.82)!important}

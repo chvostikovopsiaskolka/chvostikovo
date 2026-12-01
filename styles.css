@@ -3370,3 +3370,50 @@ button span,button svg,button svg *{pointer-events:none}
 #dogDetailsModal #vaccProofCountV104[hidden],#dogDetailsModal .vacc-wizard-add-v470.hidden{display:none!important}
 
 #dogDetailsModal .vacc-wizard-dog-v470{font-size:14px;font-weight:650;text-align:center;margin:0;color:inherit;overflow-wrap:anywhere}
+
+/* v471: vaccination presentation only. */
+#dogDetailsModal[data-mode="vaccinations"] #dogDetailsTitle{padding-right:44px;overflow-wrap:anywhere}
+#dogDetailsModal[data-mode="vaccinations"] .vacc-proof-box-v104,#dogDetailsModal[data-mode="vaccinations"] .vacc-proof-head-v104{overflow:visible!important;min-width:0}
+#dogDetailsModal[data-mode="vaccinations"] #vaccProofCurrentV104{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px;padding:1px;overflow:visible!important}
+#dogDetailsModal[data-mode="vaccinations"] #vaccProofCurrentV104.vacc-proof-empty-wrap-v105{grid-template-columns:1fr!important}
+#dogDetailsModal[data-mode="vaccinations"] .vacc-proof-row-v470{display:block;position:relative;min-width:0;overflow:visible}
+#dogDetailsModal[data-mode="vaccinations"] .vacc-proof-row-v470 .vacc-proof-thumb-v104{display:flex;flex-direction:column;gap:4px;align-items:center;width:100%;min-width:0;padding:6px;border:1px solid #e2e8f0;border-radius:12px;background:#fff;text-align:center;overflow:hidden}
+#dogDetailsModal[data-mode="vaccinations"] .vacc-proof-row-v470 .vacc-proof-thumb-v104 img{width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;background:#f8fafc;border-radius:8px}
+#dogDetailsModal[data-mode="vaccinations"] .vacc-proof-row-v470 .vacc-proof-thumb-v104 span{font-size:11px;font-weight:650}
+#dogDetailsModal[data-mode="vaccinations"] .vacc-proof-delete-v470{position:absolute;z-index:2;right:2px;top:2px;width:44px;height:44px;background:transparent!important;border:0!important;color:transparent;font-size:0!important}
+#dogDetailsModal[data-mode="vaccinations"] .vacc-proof-delete-v470::after{content:'×';display:grid;place-items:center;position:absolute;right:0;top:0;width:27px;height:27px;border-radius:50%;background:#fff;color:#374151;font-size:22px;line-height:1;box-shadow:0 1px 5px #17213638;border:1px solid #e2e8f0}
+#dogDetailsModal[data-mode="vaccinations"] .vacc-proof-limit-v471{text-align:center;display:grid;gap:3px;min-width:0}
+#dogDetailsModal[data-mode="vaccinations"] .vacc-proof-limit-v471 strong{font-size:13px;font-weight:700}
+#dogDetailsModal[data-mode="vaccinations"] .vacc-proof-limit-v471 small{font-size:10px;line-height:1.35;color:#68717d}
+#dogDetailsModal[data-mode="vaccinations"] #vaccProofMessageV104:empty{display:none!important}
+#dogDetailsModal[data-mode="vaccinations"] .vacc-wizard-step-v470{position:relative;display:grid;gap:5px;text-align:right;font-size:11px;font-weight:750;color:#68717d;margin:0 0 3px;padding-bottom:8px}
+#dogDetailsModal[data-mode="vaccinations"] .vacc-wizard-step-v470::before,#dogDetailsModal[data-mode="vaccinations"] .vacc-wizard-step-v470::after{content:'';position:absolute;bottom:0;left:0;height:4px;border-radius:8px}
+#dogDetailsModal[data-mode="vaccinations"] .vacc-wizard-step-v470::before{width:100%;background:#f1e4dc}
+#dogDetailsModal[data-mode="vaccinations"] .vacc-wizard-step-v470::after{width:50%;background:#f97316}
+#dogDetailsModal[data-mode="vaccinations"] .vacc-wizard-step-v470[data-step="2"]::after{width:100%}
+#dogDetailsModal[data-mode="vaccinations"] .vacc-wizard-step-v470.hidden{display:none!important}
+#dogDetailsModal[data-mode="vaccinations"] #dogVaccinationFieldsV96>.vaccine-box{padding:10px!important;gap:3px 8px;align-items:center;min-width:0}
+#dogDetailsModal[data-vaccine-view="dates"] #dogVaccinationFieldsV96>.vaccine-box>strong{align-self:center;padding:0;font-size:13px;line-height:1.25;overflow-wrap:anywhere}
+#dogDetailsModal[data-vaccine-view="dates"] #dogVaccinationFieldsV96>.vaccine-box>label{margin:0!important;font-size:10px!important;line-height:1.2}
+#dogDetailsModal[data-vaccine-view="dates"] #dogVaccinationFieldsV96>.vaccine-box>input[type=date],#dogDetailsModal[data-vaccine-view="dates"] #leptoL4UntilV211{margin:0!important;padding:7px 5px!important;min-height:44px!important;font-size:13px!important}
+#dogDetailsModal[data-vaccine-view="dates"] #dogVaccinationFieldsV96>.vaccine-box:has(>.vaccine-disease-hint-v96)>strong{grid-row:1;align-self:end}
+#dogDetailsModal[data-vaccine-view="dates"] .vaccine-disease-hint-v96{grid-column:1;grid-row:2;align-self:start;margin:0!important;padding:0!important;font-size:10px!important;line-height:1.25;overflow-wrap:anywhere}
+#dogDetailsModal[data-vaccine-view="dates"] .vaccine-disease-hint-v96 span{font-size:inherit!important;line-height:inherit!important;white-space:normal!important}
+#dogDetailsModal[data-vaccine-view="dates"] .vaccine-box:has(>.vaccine-disease-hint-v96)>input{align-self:start}
+#dogDetailsModal[data-vaccine-view="dates"] .vaccine-validity-v96{display:none!important}
+#dogDetailsModal[data-vaccine-view="dates"] #dogVaccinationFieldsV96 .l4-inline-v213{margin-top:5px!important}
+#dogDetailsModal[data-vaccine-view="summary"] #dogVaccinationFieldsV96>.vaccine-box{grid-template-columns:minmax(0,1fr)}
+#dogDetailsModal[data-vaccine-view="summary"] #dogVaccinationFieldsV96>.vaccine-box>strong{grid-column:1;grid-row:auto;padding:0;font-size:14px}
+#dogDetailsModal[data-vaccine-view="summary"] .vaccine-disease-hint-v96{grid-column:1;grid-row:auto;font-size:10px;margin:0}
+#dogDetailsModal[data-vaccine-view="summary"] .vaccine-box>label,#dogDetailsModal[data-vaccine-view="summary"] .vaccine-box input[type=date],#dogDetailsModal[data-vaccine-view="summary"] .l4-content-v211>label,#dogDetailsModal[data-vaccine-view="summary"] .l4-content-v211>p{display:none!important}
+#dogDetailsModal[data-vaccine-view="summary"] #leptoL4DetailsV211[data-has-date="false"]{display:none!important}
+#dogDetailsModal[data-vaccine-view="summary"] .vaccine-validity-v96{display:block;grid-column:1;grid-row:auto;width:100%;max-width:100%;box-sizing:border-box;background:none!important;border:0!important;box-shadow:none!important;margin:5px 0 0!important;padding:0!important;--expiry-color:#22764a;--expiry-track:#dcefe1;color:var(--expiry-color)}
+#dogDetailsModal[data-vaccine-view="summary"] .vaccine-validity-v96.warning{--expiry-color:#9b6513;--expiry-track:#f7ecd5}
+#dogDetailsModal[data-vaccine-view="summary"] .vaccine-validity-v96.expired{--expiry-color:#b91c1c;--expiry-track:#fbe2e2}
+#dogDetailsModal[data-vaccine-view="summary"] .vaccine-validity-v96.neutral{--expiry-color:#667080;--expiry-track:#e5e7eb}
+#dogDetailsModal[data-vaccine-view="summary"] .vacc-expiry-track-v471{height:6px;width:100%;background:var(--expiry-track);border-radius:5px;position:relative;margin:3px 0 4px;overflow:visible}
+#dogDetailsModal[data-vaccine-view="summary"] .vacc-expiry-track-v471>i{display:block;height:100%;border-radius:inherit;background:var(--expiry-color);position:relative}
+#dogDetailsModal[data-vaccine-view="summary"] .vacc-expiry-track-v471>i::after{content:'';position:absolute;top:50%;right:0;transform:translate(50%,-50%);width:8px;height:8px;border-radius:50%;background:var(--expiry-color);border:1px solid #fff;box-shadow:0 0 0 1px var(--expiry-color)}
+#dogDetailsModal[data-vaccine-view="summary"] .vacc-expiry-foot-v471{display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;font-size:10px;line-height:1.2}
+#dogDetailsModal[data-vaccine-view="summary"] .vacc-validity-label-v471{flex:1;min-width:75px;font-size:10px;font-weight:650;overflow-wrap:anywhere}
+#dogDetailsModal[data-vaccine-view="summary"] .vacc-expiry-date-v471{margin-left:auto;max-width:100%;padding:4px 6px;background:var(--expiry-track);border:1px solid color-mix(in srgb,var(--expiry-color) 25%,var(--expiry-track));border-radius:6px 0 6px 6px;color:var(--expiry-color);font-size:10px;font-weight:750;overflow-wrap:anywhere}
