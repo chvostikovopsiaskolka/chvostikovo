@@ -64,6 +64,13 @@ async function activateFixtureControl(control) {
   });
   try {
     await centerFixtureControl(control);
+    // Chromium can settle a deferred long-page layout with the first
+    // scrollIntoView still outside the viewport. Retry native scrolling once;
+    // never force-click or bypass the subsequent real hit test.
+    if(await control.evaluate(el=>{const r=el.getBoundingClientRect();return r.top+r.height/2<0||r.top+r.height/2>=innerHeight;})){
+      await control.scrollIntoViewIfNeeded({timeout:5000});
+      await centerFixtureControl(control);
+    }
     await control.evaluate(el=>{
       const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
       const hit=document.elementFromPoint(x,y);
@@ -217,22 +224,46 @@ async function assertHeroAriaEntry(page) {
 async function assertPaidAriaAdEntry(page, freshConsent=false) {
   const url=new URL('/psia-skolka-kosice/?aria=open&utm_source=fixture&utm_campaign=aria&utm_content=aria_visual',base);
   if(freshConsent)url.searchParams.set('fixture_fresh','1');
-  await page.goto(url.href,{waitUntil:'domcontentloaded'});
-  const chat=page.locator('[data-aria-chat]');
-  if(freshConsent){
+  const viewport=page.viewportSize();
+  if(freshConsent&&viewport)await page.setViewportSize({...viewport,width:320});
+  try {
+    await page.goto(url.href,{waitUntil:'domcontentloaded'});
+    const chat=page.locator('[data-aria-chat]');
     const cookies=page.locator('[data-cookie-consent][role="dialog"]');
-    await cookies.waitFor({state:'visible'});
-    if(await chat.isVisible())throw new Error('Aria ad entry must wait for cookie choice');
-    await activateFixtureControl(cookies.locator('[data-cookie-action="necessary"]'));
-    await cookies.waitFor({state:'hidden'});
+    await chat.waitFor({state:'visible',timeout:8000});
+    if(!await page.evaluate(search=>location.search===search,url.search))throw new Error('Aria ad entry lost attribution query');
+    if(freshConsent){
+      await chat.locator('[data-cookie-chat-overlay]').waitFor({state:'visible'});
+      for(const width of [320,390,430]){
+        if(viewport)await page.setViewportSize({...viewport,width});
+        const geometry=await cookies.evaluate(el=>{
+          const p=el.querySelector('[data-cookie-panel]'),r=p.getBoundingClientRect(),c=el.closest('[data-aria-chat]').getBoundingClientRect(),intro=el.closest('[data-aria-chat]').querySelector('[id$="-intro"]').getBoundingClientRect();
+          const buttons=[...el.querySelectorAll('[data-cookie-action]')];
+          return {inside:r.left>=c.left&&r.right<=c.right&&r.top>=intro.bottom-1&&r.bottom<=c.bottom,compact:r.height<=245,wide:r.width>=c.width-22,overflow:p.scrollWidth>p.clientWidth+1,targets:buttons.every(b=>{const a=b.getBoundingClientRect();return a.height>=44&&b.contains(document.elementFromPoint(a.x+a.width/2,a.y+a.height/2));})};
+        });
+        if(!geometry.inside||!geometry.compact||!geometry.wide||geometry.overflow||!geometry.targets)throw Error('Direct Aria cookie overlay '+width+' '+JSON.stringify(geometry));
+      }
+      const state=await page.evaluate(()=>({consent:localStorage.getItem('chvostikovo-cookies'),pixel:typeof window.fbq!=='undefined'}));
+      if(state.consent!==null||state.pixel)throw new Error('Functional Aria chat must not grant consent or initialize Meta Pixel');
+    }
+    if(freshConsent){
+      await activateFixtureControl(cookies.locator('[data-cookie-action="customize"]'));
+      await chat.locator('[data-cookie-chat-overlay]').getByRole('switch',{name:'Marketingové',exact:true}).waitFor({state:'visible'});
+      await activateFixtureControl(cookies.locator('[data-cookie-action="necessary"]'));
+      await cookies.waitFor({state:'hidden'});
+      if(!await chat.isVisible())throw Error('Saving cookie choice must not close Aria');
+      const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('chvostikovo-cookies')));
+      if(saved.marketing||saved.analytics||saved.functional)throw Error('Necessary-only choice granted optional consent');
+      if(await page.locator('[data-cookie-consent][role="status"]').count())throw new Error('Cookie save must not show a confirmation toast');
+    }
+    await chat.getByRole('button',{name:'Close',exact:true}).click();
+    await chat.waitFor({state:'hidden'});
+    await page.evaluate(()=>window.dispatchEvent(new Event('chvostikovo-consent-changed')));
+    await page.waitForTimeout(250);
+    if(await chat.isVisible())throw new Error('Closed ad chat must not reopen on repeated consent event');
+  } finally {
+    if(freshConsent&&viewport)await page.setViewportSize(viewport);
   }
-  await chat.waitFor({state:'visible',timeout:8000});
-  if(!await page.evaluate(search=>location.search===search,url.search))throw new Error('Aria ad entry lost attribution query');
-  await chat.getByRole('button',{name:'Close',exact:true}).click();
-  await chat.waitFor({state:'hidden'});
-  await page.evaluate(()=>window.dispatchEvent(new Event('chvostikovo-consent-changed')));
-  await page.waitForTimeout(250);
-  if(await chat.isVisible())throw new Error('Closed ad chat must not reopen on repeated consent event');
 }
 async function assertPaidAriaChat(page, {visualOnly=false}={}) {
   const posted=[];
@@ -763,7 +794,7 @@ async function assertBilingualLegalFooter(browser, engine) {
       for(const width of [320,390,1440]){
         await page.setViewportSize({width,height:844});
         const portrait=await page.locator('[data-aria-cookie-head]').boundingBox();
-        if(!portrait||Math.abs(portrait.width-(width>=640?94:80))>1)throw new Error('Cookie portrait size mismatch: '+language+' '+width);
+        if(!portrait||Math.abs(portrait.width-(width>=640?94:56))>1)throw new Error('Cookie portrait size mismatch: '+language+' '+width);
         await assertCookieBrandSurface(page);
       }
       await page.setViewportSize({width:320,height:844});
@@ -1215,9 +1246,8 @@ async function assertLeadAcceptance(browser, engine) {
       const hero=page.locator('#top'),entry=hero.locator('[data-home-hero-interest-cta]');
       await hero.locator('#'+reviewId).waitFor({state:'visible'});
       if(await page.locator('#home-hero-interest').count()||await entry.getAttribute('aria-expanded')!=='false')throw Error('HOME mobile enquiry must not be pre-opened');
-      // Let the legacy cookie scroll lock and saved notice finish before
-      // issuing a native mobile pointer action (especially WebKit).
-      await page.locator('[data-cookie-consent][role="status"]').waitFor({state:'hidden',timeout:5000});
+      // Let the legacy cookie scroll lock finish before a native mobile pointer action.
+      if(await page.locator('[data-cookie-consent][role="status"]').count())throw Error('Cookie save confirmation must stay removed');
       await page.waitForFunction(()=>document.body.style.position!=='fixed'&&document.documentElement.style.overflow!=='hidden');
       await activateFixtureControl(entry);
       await page.locator('#home-hero-interest [data-lead-step-form]').waitFor({state:'visible'});
@@ -1252,15 +1282,8 @@ async function assertLeadAcceptance(browser, engine) {
       await page.waitForFunction(()=>scrollY>100);
       await notice.locator('[data-cookie-action="necessary"]').click();
       await notice.waitFor({state:'hidden'});
-      // Saved toast must never occlude the visible launcher.
-      const toast=page.locator('[data-lead-cookie-saved]');
-      await toast.waitFor({state:'visible'});
-      await page.waitForFunction(()=>{
-        const t=document.querySelector('[data-lead-cookie-saved]');if(!t)return false;
-        const b=t.getBoundingClientRect();
-        return [...document.querySelectorAll('[data-aria-message],[data-aria-chat-trigger]')].every(e=>getComputedStyle(e).visibility==='hidden'||e.getBoundingClientRect().width===0||b.bottom<=e.getBoundingClientRect().top+1||b.left>=e.getBoundingClientRect().right||b.right<=e.getBoundingClientRect().left);
-      },null,{timeout:1300});
-      await toast.waitFor({state:'hidden'});
+      // Saving the choice closes the notice without a second overlay.
+      if(await page.locator('[data-cookie-consent][role="status"],[data-lead-cookie-saved]').count())throw Error('Cookie save confirmation must stay removed');
       if(!restricted)await assertCookieChoices(page);
       await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
       const form=page.locator('#aria-hero-form [data-lead-step-form]');
@@ -1320,7 +1343,7 @@ async function assertPaidInterestModal(browser,engine){
     await page.waitForFunction(()=>document.querySelector('.lead-brand-live')?.hasAttribute('data-lead-ios-safari'));
     await notice.locator('[data-cookie-action="necessary"]').click();
     await notice.waitFor({state:'hidden'});
-    await page.locator('[data-lead-cookie-saved]').waitFor({state:'hidden'});
+    if(await page.locator('[data-cookie-consent][role="status"],[data-lead-cookie-saved]').count())throw Error('Cookie save confirmation must stay removed');
     await page.waitForFunction(()=>document.body.style.position!=='fixed'&&document.documentElement.style.overflow!=='hidden');
     await activateFixtureControl(page.locator('[data-aria-lead-hero-cta]'));
     await page.waitForFunction(()=>document.querySelector('main > section.hero-safe-top').getBoundingClientRect().bottom<=0,null,{timeout:5000}).catch(async cause=>{throw new Error('Hero not left: '+JSON.stringify(await page.evaluate(()=>({y:scrollY,hero:document.querySelector('main > section.hero-safe-top')?.getBoundingClientRect().toJSON(),pricing:document.querySelector('#lead-pricing')?.getBoundingClientRect().toJSON(),rootOverflow:document.documentElement.style.overflow,bodyPosition:document.body.style.position,occluded:document.querySelector('.lead-brand-live')?.hasAttribute('data-lead-form-occluded')}))),{cause});});
@@ -4198,6 +4221,9 @@ async function assertPaidInterestModal(browser,engine){
             // Freeze DOM indices instead of re-resolving a changing :visible list
             // while WebKit scrolls/paints the previously revealed homepage forms.
             const homeRoute=url.pathname==='/';
+            // The previous modal or carousel may still be releasing the page.
+            // Verify real unlocked scrolling, then keep the native hit-test.
+            await page.waitForFunction(()=>document.body.style.position!=='fixed'&&document.documentElement.style.overflow!=='hidden');
             const forms=page.locator('[data-lead-step-form]');
             const visibleIndices=await forms.evaluateAll(nodes=>nodes.flatMap((node,index)=>node.getClientRects().length&&node.getBoundingClientRect().height>0?[index]:[]));
             for(const i of visibleIndices){
