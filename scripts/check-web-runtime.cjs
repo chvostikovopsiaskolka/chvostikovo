@@ -30,6 +30,7 @@ const selectedEngines = engines.filter(([name]) => engineSelection === "all" || 
 // Fixed docks can cover WebKit's default nearest scroll target. Center only
 // fixture interactions; keep actual pointer input and native validation.
 function isPaidLeadFixture(page) { return new URL(page.url()).pathname==='/psia-skolka-kosice/'; }
+function isHomeCookieFixture(page) { return ['/', '/en/dog-daycare-kosice/','/en/dog-daycare-kosice'].includes(new URL(page.url()).pathname); }
 
 async function centerFixtureControl(control) {
   await control.evaluate(async el=>{
@@ -130,9 +131,10 @@ async function assertLeadContactIntro(form) {
 // Shared public cookie styling and actual choice callbacks; no external writes.
 async function assertLegacyCookieBrandSurface(page) {
   const dialog=page.locator('[data-cookie-consent][role="dialog"]');
-  await dialog.locator('[data-aria-cookie-head]').evaluate(image=>image.decode());
+  const home=isHomeCookieFixture(page);
+  if(!home)await dialog.locator('[data-aria-cookie-head]').evaluate(image=>image.decode());
   await dialog.locator('[data-cookie-action="accept"]').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished.catch(()=>{}))));
-  const state=await dialog.evaluate(el=>{
+  const state=await dialog.evaluate((el,home)=>{
     const panel=el.querySelector('[data-cookie-panel]'),actions=el.querySelector('[data-cookie-actions]');
     const accept=actions.querySelector('[data-cookie-action="accept"]'),necessary=actions.querySelector('[data-cookie-action="necessary"]'),customize=actions.querySelector('[data-cookie-action="customize"]');
     const a=accept.getBoundingClientRect(),n=necessary.getBoundingClientRect(),c=customize.getBoundingClientRect(),p=panel.getBoundingClientRect(),image=el.querySelector('[data-aria-cookie-head]');
@@ -140,8 +142,8 @@ async function assertLegacyCookieBrandSurface(page) {
       layout:Math.abs(a.left-n.left)<2&&Math.abs(a.right-c.right)<2&&Math.abs(n.top-c.top)<2&&n.top>=a.bottom+5&&n.right<c.left&&Math.abs(n.width-c.width)<2,
       targets:[a.height,n.height,c.height].every(h=>h>=44),overflow:panel.scrollWidth>panel.clientWidth+1,
       orange:getComputedStyle(accept).backgroundColor,dark:getComputedStyle(accept).color,pink:getComputedStyle(customize).backgroundColor,
-      portrait:image.naturalWidth>=400&&image.naturalHeight>=400&&image.src.includes('aria-assistant-head-lead-')};
-  });
+      portrait:home ? !image&&el.getAttribute('aria-modal')==='true'&&(innerWidth>=640||p.height<=245) : !!image&&image.naturalWidth>=400&&image.naturalHeight>=400&&image.src.includes('aria-assistant-head-lead-')};
+  },home);
   if(!state.inside||!state.layout||!state.targets||state.overflow||!state.portrait||!(state.orange==='rgb(255, 164, 20)'&&state.dark==='rgb(38, 50, 43)'||state.orange==='rgb(184, 46, 127)'&&state.dark==='rgb(255, 255, 255)')||state.pink!=='rgb(248, 221, 235)')throw new Error('Shared cookie brand/layout: '+JSON.stringify(state));
 }
 
@@ -783,18 +785,17 @@ async function assertBilingualLegalFooter(browser, engine) {
       const greeting=english?"My name is Aria and welcome to our website!":"Volám sa Aria a vítam ťa na našom webe!";
       const necessary=english?"Necessary cookies help the website work.":"Nevyhnutné cookies pomáhajú webu fungovať.";
       const optional=english?"You decide whether to allow functional, analytics and marketing cookies.":"O funkčných, analytických a marketingových cookies rozhoduješ ty.";
-      const copy=page.locator('[data-cookie-panel] p').filter({hasText:greeting});
-      if(await copy.count()!==1 || await copy.locator('br').count()!==2 ||
+      const copy=page.locator('[data-cookie-panel] p').filter({hasText:necessary});
+      if(await copy.count()!==1 || await copy.getByText(greeting,{exact:false}).count() || (await copy.innerText()).includes(greeting) || await copy.locator('br').count()!==1 ||
           Number(await copy.evaluate(el=>getComputedStyle(el).fontWeight))<500 ||
           !await copy.evaluate((el,expected)=>{
             const parts=[''];for(const node of el.childNodes){if(node.nodeName==='BR')parts.push('');else if(node.nodeType===3)parts[parts.length-1]+=node.textContent;}
-            return parts.length===3&&parts.every((part,i)=>part.trim()===expected[i]);
-          },[greeting,necessary,optional]))
-        throw new Error('Bilingual cookie greeting/three separate sentences/weight missing: '+language);
+            return parts.length===2&&parts.every((part,i)=>part.trim()===expected[i]);
+          },[necessary,optional]))
+        throw new Error('Bilingual HOME cookie compact two-sentence copy/weight missing: '+language);
       for(const width of [320,390,1440]){
         await page.setViewportSize({width,height:844});
-        const portrait=await page.locator('[data-aria-cookie-head]').boundingBox();
-        if(!portrait||Math.abs(portrait.width-(width>=640?94:56))>1)throw new Error('Cookie portrait size mismatch: '+language+' '+width);
+        if(await page.locator('[data-aria-cookie-head]').count())throw new Error('HOME cookie portrait must be absent: '+language+' '+width);
         await assertCookieBrandSurface(page);
       }
       await page.setViewportSize({width:320,height:844});
@@ -1240,7 +1241,7 @@ async function assertLeadAcceptance(browser, engine) {
       await page.goto(new URL(route,base).href,{waitUntil:'domcontentloaded'});
       const notice=page.locator('[data-cookie-consent][role="dialog"]');
       await notice.waitFor({state:'visible'});
-      if(await notice.getAttribute('aria-modal')!=='true'||!await notice.locator('[data-aria-cookie-head]').isVisible())throw Error('HOME cookies must retain their former presentation');
+      if(await notice.getAttribute('aria-modal')!=='true'||await notice.locator('[data-aria-cookie-head]').count())throw Error('HOME cookies must retain the modal without the portrait');
       await notice.locator('[data-cookie-action="necessary"]').click();
       await notice.waitFor({state:'hidden'});
       const hero=page.locator('#top'),entry=hero.locator('[data-home-hero-interest-cta]');
@@ -1543,6 +1544,7 @@ async function assertPaidInterestModal(browser,engine){
               throw new Error('Aria cookie bubble lost equivalent accept, customize or reject options');
             if(brandPreviewCandidate)await assertCookieBrandSurface(page);
             if(!isPaidLeadFixture(page)) {
+            if(!isHomeCookieFixture(page)) {
             const head = bubble.locator('xpath=..').locator('img[alt*="Aria"]');
             const geometry = await Promise.all([bubble.boundingBox(), head.boundingBox()]);
             if (!geometry[0] || !geometry[1] || geometry[1].y >= geometry[0].y || geometry[1].y + geometry[1].height <= geometry[0].y)
@@ -1565,6 +1567,9 @@ async function assertPaidInterestModal(browser,engine){
               });
               if (cookieGap > 6 || cookieGap < -1)
                 throw new Error('Aria cookie heading needs a compact gap before the description: ' + cookieGap);
+            }
+            } else if(await bubble.locator('xpath=..').locator('[data-aria-cookie-head]').count()) {
+              throw new Error('HOME cookie portrait must not return');
             }
             const cookieLock = await page.evaluate(() => ({
               rootOverflow: document.documentElement.style.overflow,
