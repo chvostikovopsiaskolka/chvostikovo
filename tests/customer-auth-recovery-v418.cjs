@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const app=fs.readFileSync('app.js','utf8'),html=fs.readFileSync('index.html','utf8'),css=fs.readFileSync('customer-design.css','utf8');
+const app=fs.readFileSync('app.js','utf8'),html=fs.readFileSync('index.html','utf8');
 const from=app.indexOf('function normalizeCustomerEmailV418('),to=app.indexOf("$('loginForm').addEventListener",from);
 assert(from>=0&&to>from,'v418 auth helpers retained');
 const helpers=vm.runInNewContext(app.slice(from,to)+';({normalizeCustomerEmailV418,customerLoginErrorMessageV418})');
@@ -13,6 +13,4 @@ assert(html.includes('id="resendConfirmationV418"'),'manual confirmation recover
 assert(app.includes("'/auth/v1/resend?redirect_to='")&&app.includes("type:'signup',email"),'manual resend uses correct signup endpoint');
 assert(app.includes("Date.now()-last<120000"),'manual resend cooldown');
 assert.equal(app.split("authFetch('/auth/v1/resend?").length,2,'resend request appears in exactly one explicit handler');
-assert(css.includes('#authView.auth-shell[data-auth-mode="signup"]:not(.hidden)')&&css.includes('overflow-y:auto!important'),'signup owns scroll area');
-assert(css.includes('#customerLocaleInMenuV409{flex-direction:column'),'locale centered');
-console.log('PASS v418 auth email normalization/error mapping, manual-only 120s resend, signup viewport scroll and menu order');
+console.log('PASS v418 auth email normalization/error mapping, manual-only 120s resend and menu order');

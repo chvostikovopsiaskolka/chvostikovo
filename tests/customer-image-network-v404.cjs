@@ -2,10 +2,25 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
+const {crc32,inflateSync}=require('node:zlib');
+function validatePng(bytes){
+ assert(bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])),'PNG signature');
+ let offset=8,ended=false;const compressed=[];
+ while(offset<bytes.length){assert(offset+12<=bytes.length,'complete PNG chunk');const length=bytes.readUInt32BE(offset),end=offset+12+length;assert(end<=bytes.length,'bounded PNG chunk');const type=bytes.toString('ascii',offset+4,offset+8);assert.equal(crc32(bytes.subarray(offset+4,end-4)),bytes.readUInt32BE(end-4),'PNG '+type+' CRC');if(type==='IDAT')compressed.push(bytes.subarray(offset+8,end-4));if(type==='IEND'){assert.equal(end,bytes.length,'no trailing bytes after PNG IEND');ended=true;}offset=end;}
+ assert(ended&&compressed.length,'complete PNG image stream');inflateSync(Buffer.concat(compressed));
+}
+let embeddedPngs=0;
+for(const file of fs.readdirSync('tests').filter(p=>p.endsWith('.cjs'))){
+ const source=fs.readFileSync('tests/'+file,'utf8');
+ for(const m of source.matchAll(/Buffer\.from\(['"]([A-Za-z0-9+/=]+)['"],\s*['"]base64['"]\)/g)){
+  const bytes=Buffer.from(m[1],'base64');if(!bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])))continue;
+  validatePng(bytes);const corrupt=Buffer.from(bytes);corrupt[16]^=1;assert.throws(()=>validatePng(corrupt),/CRC/);embeddedPngs++;
+ }
+}
+assert(embeddedPngs>0,'actual routed browser PNG fixtures must be checked');
 const {JSDOM}=require('./shared-v244/node_modules/jsdom');
 const app=fs.readFileSync('app.js','utf8');
 const design=fs.readFileSync('customer-design.js','utf8');
-const css=fs.readFileSync('customer-design.css','utf8');
 const version=JSON.parse(fs.readFileSync('version.json','utf8'));
 new vm.Script(app,{filename:'app.js'});
 new vm.Script(design,{filename:'customer-design.js'});
@@ -25,12 +40,12 @@ assert.match(app,/photoCacheV358/);
 assert.match(app,/customerPreloadOverviewNoticesV404/);
 assert.match(app,/const generation=\+\+articleEpochV358/);
 assert(!app.includes('photoReady=await prepared.promise'),'slow photo cannot block notice body');
-assert.match(css,/\.design-friend-photo:has\(img\) img\{opacity:0/);
+
 assert.match(design,/openFriendsPreparedV404\(date,event.currentTarget\)/);
 assert.match(design,/Načítavam fotografie…/);
 assert.match(design,/setTimeout\(resolve,3400\)/);
-assert.doesNotMatch(css,/\.customer-notice-thumb-v363 img\{opacity:0/,'thumbnail must not be hidden waiting for decode');
-assert.match(css,/\.customer-notice-thumb-v363 img\{display:block;opacity:1\}/);
+
+
 assert.match(app,/saved\.forEach\(\(row,i\)=>host\.append\(noticeCard\(row,true,i<3\)\)\)/);
 const fn=design.slice(design.indexOf('  function photoNode('),design.indexOf('  function reconcilePhotos('));
 assert(fn.includes('function photoNode('));

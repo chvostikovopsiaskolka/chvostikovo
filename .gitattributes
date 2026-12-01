@@ -1,0 +1,13 @@
+.githooks/* text eol=lf
+
+# Historical assembly and SQL snapshots use the canonical Git/Linux LF bytes.
+*.js text eol=lf
+*.mjs text eol=lf
+*.cjs text eol=lf
+*.jsx text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.json text eol=lf
+*.sql text eol=lf
