@@ -142,14 +142,14 @@ async function assertLegacyCookieBrandSurface(page) {
       layout:Math.abs(a.left-n.left)<2&&Math.abs(a.right-c.right)<2&&Math.abs(n.top-c.top)<2&&n.top>=a.bottom+5&&n.right<c.left&&Math.abs(n.width-c.width)<2,
       targets:[a.height,n.height,c.height].every(h=>h>=44),overflow:panel.scrollWidth>panel.clientWidth+1,
       orange:getComputedStyle(accept).backgroundColor,dark:getComputedStyle(accept).color,pink:getComputedStyle(customize).backgroundColor,
-      portrait:home ? !image&&el.getAttribute('aria-modal')==='true'&&(innerWidth>=640||p.height<=245) : !!image&&image.naturalWidth>=400&&image.naturalHeight>=400&&image.src.includes('aria-assistant-head-lead-')};
+      portrait:home ? !image&&el.getAttribute('aria-modal')==='false'&&(innerWidth>=640||p.height<=245) : !!image&&image.naturalWidth>=400&&image.naturalHeight>=400&&image.src.includes('aria-assistant-head-lead-')};
   },home);
   if(!state.inside||!state.layout||!state.targets||state.overflow||!state.portrait||!(state.orange==='rgb(255, 164, 20)'&&state.dark==='rgb(38, 50, 43)'||state.orange==='rgb(184, 46, 127)'&&state.dark==='rgb(255, 255, 255)')||state.pink!=='rgb(248, 221, 235)')throw new Error('Shared cookie brand/layout: '+JSON.stringify(state));
 }
 
 async function assertCookieBrandSurface(page) {
   const dialog=page.locator('[data-cookie-consent][role="dialog"]');
-  if(!isPaidLeadFixture(page))return assertLegacyCookieBrandSurface(page);
+  if(!isPaidLeadFixture(page)&&!isHomeCookieFixture(page))return assertLegacyCookieBrandSurface(page);
   await dialog.locator('[data-cookie-action="accept"]').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished.catch(()=>{}))));
   const state=await dialog.evaluate(el=>{
     const panel=el.querySelector('[data-cookie-panel]'),actions=el.querySelector('[data-cookie-actions]');
@@ -157,7 +157,7 @@ async function assertCookieBrandSurface(page) {
     const a=accept.getBoundingClientRect(),n=necessary.getBoundingClientRect(),c=customize.getBoundingClientRect(),p=panel.getBoundingClientRect(),image=el.querySelector('[data-aria-cookie-head]');
     return {inside:p.left>=0&&p.right<=innerWidth+1&&p.top>=0&&p.bottom<=innerHeight+1,
       compact:el.getAttribute('aria-modal')==='false'&&el.hasAttribute('data-cookie-compact')&&p.height<=300,
-      layout:Math.abs(a.left-n.left)<2&&Math.abs(a.right-c.right)<2&&Math.abs(n.top-c.top)<2&&a.top>=n.bottom+5&&n.right<c.left&&Math.abs(n.width-c.width)<2,
+      layout:Math.abs(a.top-n.top)<2&&a.right<n.left&&Math.abs(a.width-n.width)<2&&Math.abs(c.left-a.left)<2&&Math.abs(c.right-n.right)<2&&c.top>=Math.max(a.bottom,n.bottom)+5,
       targets:[a.height,n.height,c.height].every(h=>h>=44),overflow:panel.scrollWidth>panel.clientWidth+1,
       orange:getComputedStyle(accept).backgroundColor,dark:getComputedStyle(accept).color,pink:getComputedStyle(customize).backgroundColor,
       portrait:!image&&getComputedStyle(panel).backgroundImage.includes('gradient')};
@@ -245,6 +245,7 @@ async function assertPaidAriaAdEntry(page, freshConsent=false) {
         });
         if(!geometry.inside||!geometry.compact||!geometry.wide||geometry.overflow||!geometry.targets)throw Error('Direct Aria cookie overlay '+width+' '+JSON.stringify(geometry));
       }
+      await assertCookieBrandSurface(page);
       const state=await page.evaluate(()=>({consent:localStorage.getItem('chvostikovo-cookies'),pixel:typeof window.fbq!=='undefined'}));
       if(state.consent!==null||state.pixel)throw new Error('Functional Aria chat must not grant consent or initialize Meta Pixel');
     }
@@ -602,7 +603,7 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
         photoCrop:(()=>{const imgs=[...document.querySelectorAll('[data-lead-hero-photo] img')],short=innerWidth<640&&innerHeight<=740;return imgs.length===2&&imgs.every(el=>getComputedStyle(el).objectFit==='cover'&&getComputedStyle(el).objectPosition===(innerWidth>=1024?'50% 0%':short?'50% 35%':innerWidth<640?'50% 58%':'50% 50%'))&&(!short||innerWidth<390||(imgs.every(el=>el.getBoundingClientRect().height>=108)&&cta.top-photos.bottom>=14));})(),
         reviewGap:parseFloat(getComputedStyle(document.querySelector('[data-aria-lead-form-spacing]')).marginTop),
         galleryBelow:box('#lead-photo-carousel').top>=innerHeight-2,
-        greetingFit:(()=>{const p=document.querySelector('[data-aria-bubble-greeting]');if(getComputedStyle(p).visibility==='hidden')return document.querySelector('.lead-brand-live')?.hasAttribute('data-lead-form-occluded')===true;const range=document.createRange();range.selectNodeContents(p);const rects=[...range.getClientRects()].filter(r=>r.width>0&&r.height>0);const expected=innerWidth<640?'Ahoj, volám sa Aria. Čo ťa zaujíma?':'Ahoj, volám sa Aria. Čo ťa zaujíma v našej škôlke?';return p.innerText.replace(/\s+/g,' ').trim()===expected&&new Set(rects.map(r=>Math.round(r.top))).size===1&&p.scrollWidth<=p.clientWidth+1&&Math.abs(p.getBoundingClientRect().right-Math.max(...rects.map(r=>r.right))-parseFloat(getComputedStyle(p).paddingRight))<=2&&(innerWidth>=640||face.left>=6&&face.left<=10);})(),
+        greetingFit:(()=>{const p=document.querySelector('[data-aria-bubble-greeting]');if(getComputedStyle(p).visibility==='hidden')return false;const range=document.createRange();range.selectNodeContents(p);const rects=[...range.getClientRects()].filter(r=>r.width>0&&r.height>0);const expected=innerWidth<640?'Ahoj, volám sa Aria. Čo ťa zaujíma?':'Ahoj, volám sa Aria. Čo ťa zaujíma v našej škôlke?';return p.innerText.replace(/\s+/g,' ').trim()===expected&&new Set(rects.map(r=>Math.round(r.top))).size===1&&p.scrollWidth<=p.clientWidth+1&&Math.abs(p.getBoundingClientRect().right-Math.max(...rects.map(r=>r.right))-parseFloat(getComputedStyle(p).paddingRight))<=2&&(innerWidth>=640||face.left>=6&&face.left<=10);})(),
         compactLauncher:(()=>{const buttons=[...document.querySelectorAll('[data-aria-bubble-question]')],s=box('[data-aria-speech]'),rs=buttons.map(e=>e.getBoundingClientRect());return rs.length===2&&Math.abs(rs[0].top-rs[1].top)<2&&rs[0].right<rs[1].left&&rs.every(r=>r.height>=44&&r.left>=s.left&&r.right<=s.right)&&buttons.every(e=>e.scrollWidth<=e.clientWidth+1&&Math.abs(parseFloat(getComputedStyle(e).borderTopLeftRadius)-12)<0.5&&Math.abs(parseFloat(getComputedStyle(e).borderBottomRightRadius)-12)<0.5);})(),
         // Test a shorter in-app-sized viewport and the full review cards, not only their heading.
         mobileLauncherLayout:(()=>{if(innerWidth>=640)return true;const service=box('[data-aria-service-group]'),speech=box('[data-aria-speech]');const form=document.querySelector('#aria-hero-form [data-lead-step-form]');const rect=form.getBoundingClientRect(),choices=[...form.querySelectorAll('label:has(input[name="zaujem"]) > span')];const guide=getComputedStyle(document.querySelector('[data-aria-guide]'));return choices.length===3&&rect.left>=0&&rect.right<=innerWidth+1&&rect.height<=210&&rect.top>=cta.bottom&&choices.every(el=>el.getBoundingClientRect().height>=44&&el.scrollWidth<=el.clientWidth+1)&&service.top<=64&&parseFloat(guide.bottom)>=12&&speech.bottom<=innerHeight-12;})(),
@@ -1241,7 +1242,23 @@ async function assertLeadAcceptance(browser, engine) {
       await page.goto(new URL(route,base).href,{waitUntil:'domcontentloaded'});
       const notice=page.locator('[data-cookie-consent][role="dialog"]');
       await notice.waitFor({state:'visible'});
-      if(await notice.getAttribute('aria-modal')!=='true'||await notice.locator('[data-aria-cookie-head]').count())throw Error('HOME cookies must retain the modal without the portrait');
+      if(await notice.getAttribute('aria-modal')!=='false'||await notice.locator('[data-aria-cookie-head]').count())throw Error('HOME cookies must be nonmodal without the portrait');
+      await assertCookieBrandSurface(page);
+      for(const width of [320,390,430]){
+        await page.setViewportSize({width,height:844});
+        await page.waitForFunction(()=>{
+          const panel=document.querySelector('[data-cookie-panel]'),dock=document.querySelector('.mobile-dock[data-home-dock] .mobile-dock-bar');
+          if(!panel||!dock)return false;
+          const p=panel.getBoundingClientRect(),d=dock.getBoundingClientRect();
+          return d.width>0&&d.height>0&&p.bottom<=d.top-4&&p.top>=0&&document.body.style.position!=='fixed'&&document.documentElement.style.overflow!=='hidden';
+        },null,{timeout:5000});
+      }
+      await page.setViewportSize({width:390,height:844});
+      await page.evaluate(()=>window.scrollTo({top:350,behavior:'instant'}));
+      await page.waitForFunction(()=>scrollY>100);
+      if(!await notice.isVisible())throw Error('HOME notice disappears during browsing');
+      await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+      await page.waitForFunction(()=>scrollY<5);
       await notice.locator('[data-cookie-action="necessary"]').click();
       await notice.waitFor({state:'hidden'});
       const hero=page.locator('#top'),entry=hero.locator('[data-home-hero-interest-cta]');
@@ -1289,6 +1306,16 @@ async function assertLeadAcceptance(browser, engine) {
       await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
       const form=page.locator('#aria-hero-form [data-lead-step-form]');
       await form.waitFor({state:'visible'});
+      // Idle Hero must not hide the launcher just because the form is visible.
+      for(const width of [320,390,430]){
+        await page.setViewportSize({width,height:844});
+        await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+        await page.waitForFunction(()=>scrollY<5&&getComputedStyle(document.querySelector('[data-aria-guide]')).visibility!=='hidden');
+        await page.evaluate(()=>window.scrollTo({top:450,behavior:'instant'}));
+        await page.waitForFunction(()=>scrollY>100);
+        await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+        await page.waitForFunction(()=>scrollY<5&&getComputedStyle(document.querySelector('[data-aria-guide]')).visibility!=='hidden');
+      }
       for(const width of [320,390,430]){
         await page.setViewportSize({width,height:844});
         const geometry=await page.evaluate(()=>{
@@ -1543,7 +1570,7 @@ async function assertPaidInterestModal(browser,engine){
                 !await cookieButton.isVisible())
               throw new Error('Aria cookie bubble lost equivalent accept, customize or reject options');
             if(brandPreviewCandidate)await assertCookieBrandSurface(page);
-            if(!isPaidLeadFixture(page)) {
+            if(!isPaidLeadFixture(page)&&!isHomeCookieFixture(page)) {
             if(!isHomeCookieFixture(page)) {
             const head = bubble.locator('xpath=..').locator('img[alt*="Aria"]');
             const geometry = await Promise.all([bubble.boundingBox(), head.boundingBox()]);
