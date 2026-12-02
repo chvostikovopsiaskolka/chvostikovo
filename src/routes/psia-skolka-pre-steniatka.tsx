@@ -331,7 +331,7 @@ function PuppyDaycarePage() {
           </div>
         </section>
 
-        <Reviews reviews={PUPPY_REVIEWS} />
+        <Reviews reviews={PUPPY_REVIEWS} manualPairs />
 
         <LandingMobilePricing id="puppy-pricing" allScreens onInterest={() => openForm("puppy_landing_pricing_20261028")} />
 
