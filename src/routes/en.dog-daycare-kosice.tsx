@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Hero } from "@/components/site/Hero";
 import { MobileDock } from "@/components/site/MobileDock";
-import { ReviewReasons } from "@/components/site/Reviews";
+import { ReviewReasons, Reviews } from "@/components/site/Reviews";
 import { About, Care, FriendshipApplication, Partners } from "@/components/site/Story";
 import { Pricing, Requirements, FirstVisit, Faq } from "@/components/site/Info";
 import { DaycarePhotoCarousel } from "@/components/site/DaycarePhotoCarousel";
@@ -128,6 +128,7 @@ function EnglishDogDaycarePage() {
       <DaycarePhotoCarousel language="en" />
       <HomePuppyChecker language="en" />
       <Pricing interestMode homeLayout language="en" />
+      <Reviews variant="after-pricing" language="en" reviewGroup="lower" />
       <FriendshipApplication language="en" />
       <Requirements id="requirements" language="en" title="What your dog needs before daycare" />
       <Care language="en" showEmbeddedFriendship={false} showInterest={false} showContextFaq={false} homeCombined />

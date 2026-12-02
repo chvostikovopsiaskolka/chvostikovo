@@ -1,24 +1,26 @@
 {
   "version": 1,
-  "base": "d648b76fbfc34f438ec19a1bc1250def7777f4e9",
-  "fingerprint": "89fcfea1f93f482b3a382d7b2ae748dff8d11556b0ab551e48b495109da96451",
+  "base": "0419bd09d90e14b89aa80bb67cf0afd8a268d944",
+  "fingerprint": "24e51e24ee256272d7be231204b42621232305386ef0740c6a3459e0152bf9ac",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Owner's physical mobile screenshots and acceptance correction: puppy route only. Shared checker and LeadStepForm get opt-in appearance/contact-only mode, default behavior unchanged. Reuse actual LEAD pricing components and first visit layout; preserve existing prices, age note, vaccine criteria, privacy, lead transport, recovery and route SEO. Reviewed existing required browser runner, shared contact fixture and static mobile dock assertions. No local checkout/runtime available; CI must verify exact candidate, full fail-closed scope for shared component changes. No manual real leads.",
+  "scopeEvidence": "Owner 02.12.2026: replace automatic review carousel with manual pairs on HOME/EN shared Hero, LEAD and puppy; no dog photos yet; remove only redundant LEAD exploration CTA and its event producer. Existing form-opening HOME CTA, phone, FAQ, Aria, consent, real reviews, CRM, historic analytics preserved. Shared component and route changes require full form and Chromium/WebKit coverage; no selector narrowing. Owner refinement 02.12.2026: partition the 16 existing SK reviews into distinct 8 + 8, upper two per page (four pages), lower individual horizontal cards immediately after pricing, before LEAD first visit and HOME registration; EN existing 10 translations split 6 + 4; puppy unchanged; no photos or Aria animation yet. Static CI identified stale exact LEAD orderProof; extend its explicit order and ID mapping, keep older proofs, and prove transition remains full scope via existing unit tests. Integrate approved PR622 without replacing puppy route or shared Aria; its existing variant lead uses manual pairs. Three-way merge retains all independent puppy photo geometry, checker, chat and conversion tests. Full CI retained. Preserve PR626 exactly. MCP CHV-HERO / APP-01 / QA-SCOPE-01: stateful manual review gestures and resize run after existing Hero/form checks; retain original byline test, exact visible CTA, viewport, no autoplay, distinct count, page order, native scrolling, and all PR626 regressions. Failure run46909006546 HOME WebKit CTA missing; scroll/resize state interference hypothesis, not confirmed product cause. No gate removed. CI trigger recovery only: exact product and test file content unchanged after d7054ab6; prior candidate has no reported runs even after reopening PR. Re-submit existing assertion review via contents API, retain exact fingerprint and all mandatory checks.",
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "d44dc9b756d69819def56eb1d635abf368bcf0d82b99d15e81367cd4352ac1fc",
+      "digest": "2542cee9404075790480dfa8575479f316ac05a8dea1d05a8c12a3d789d6a9dc",
       "status": "updated",
-      "approvedContract": "Owner explicitly requested 3 benefits in one row, compact checker with progressive line and step counter, removal of ticker, LEAD pricing and first visit design, eligibility CTA below steps, one friendship CTA, and direct preset information contact at bottom.",
-      "securityPreserved": true,
-      "evidence": "Existing 320/375/390/430 and desktop real image geometry/load/lightbox, Aria, vaccination handoff, lead retry/recovery, attribution and consent preserved. New assertions row geometry, actual 50%/100% progress and accessible step numbers, shared pricing cards and three visit steps, CTA count and checker anchor, contact-only fixed interest and distinct source via intercepted synthetic submit. Existing unit selector unaffected."
+      "evidence": "Replace superseded paid Hero exploration click expectation with absence of CTA and event; keep real FAQ/chat/form controls, no synthetic conversion and all other tracking/submission checks. Adapt fold geometry to photos and existing form. Add real review pair layout at 320/390/1280, no autoplay, native end scroll and pagination return, including puppy; preserve Google attribution and read-more controls. Additional existing browser fixture verifies exact author counts and no duplicates, unique IDs, immediate after-pricing section order, upper four SK pages, lower eight SK single-card pages, native scroll and no autoplay at 320/390/1280; update HOME registration adjacency without deleting the registration check. EN split uses existing translations. Preserve all concurrent PR622 puppy-specific Hero, lightbox, checker, pricing/chat and submit/attribution assertions; merge non-overlapping edits. Preserve PR626 puppy checker progress, direct contact preset/source and CTA checks. Move new stateful manual carousel checks to end of existing fixture, with explicit viewport and track resets; exact HOME CTA locator and real viewport diagnostic on failure. Existing visible CTA count, form, security and layout assertions preserved.",
+      "approvedContract": "Owner explicitly requested 02.12.2026 manual two-review pages with visible next pair and dots; remove redundant LEAD Hero CTA and future tracking, preserve existing enquiry and Aria. Owner explicitly approved split and after-pricing single cards on HOME and LEAD; no changes to other enquiry/navigation/consent/security flows.",
+      "securityPreserved": true
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
-      "digest": "1c9c15c6b245825e2591c7d41b9368f5ee4f7f3cc98eae35ab059bf4d0f98cae",
-      "status": "current",
-      "evidence": "Read existing unit impact selector fixture; no policy/runner change, shared checker/form dependency remains full fallback."
+      "digest": "2f24710b93f651c0bb64183a7a37ec75245eb7e11720ecbc80b67243db484dc1",
+      "status": "updated",
+      "evidence": "Accept precisely the new fixed LEAD order with lower reviews between pricing and first visit; reject wrong variant, duplication and scope narrowing of this insertion. Preserve all prior scope and security tests.",
+      "approvedContract": "Owner explicitly requested the second review section directly between pricing and first visit on LEAD.",
+      "securityPreserved": true
     }
   ]
 }

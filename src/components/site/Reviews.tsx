@@ -30,7 +30,7 @@ export function GoogleReviewMark() {
   );
 }
 
-function ReviewCard({ name, text, language = "sk" }: { name: string; text: string; language?: "sk" | "en" }) {
+function ReviewCard({ name, text, language = "sk", paired = false }: { name: string; text: string; language?: "sk" | "en"; paired?: boolean }) {
   const [open, setOpen] = useState(false);
   const body = useRef<HTMLQuoteElement>(null);
   const [clamped, setClamped] = useState(false);
@@ -42,7 +42,7 @@ function ReviewCard({ name, text, language = "sk" }: { name: string; text: strin
   }, [text]);
 
   return (
-    <figure data-review-card className="relative flex w-[82%] shrink-0 flex-col items-start justify-start rounded-3xl bg-card px-4 py-3 text-left shadow-card sm:w-[46%] sm:px-5 sm:py-3.5 lg:w-[31%]">
+    <figure data-review-card className={"relative flex shrink-0 flex-col items-start justify-start rounded-3xl bg-card px-4 py-3 text-left shadow-card sm:px-5 sm:py-3.5 " + (paired ? "w-full min-w-0" : "w-[82%] sm:w-[46%] lg:w-[31%]")}>
       <div data-review-byline className="flex w-full min-w-0 items-center gap-1.5 whitespace-nowrap">
         <GoogleReviewMark />
         <figcaption className="min-w-0 truncate font-display text-[12px] font-bold text-forest sm:text-sm">{name}</figcaption>
@@ -211,6 +211,60 @@ function ReviewCarousel({ reviews, hero = false, language = "sk" }: { reviews: t
         <ReviewCard key={`${r.name}-${i}`} name={r.name} text={r.text} language={language} />
       ))}
     </div>
+  );
+}
+
+/** One or two real reviews per slide. Native touch scrolling, no timer or duplicated reviews. */
+function ManualReviewCarousel({ reviews, language, pageSize = 2 }: { reviews: typeof REVIEWS; language: "sk" | "en"; pageSize?: 1 | 2 }) {
+  const track = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+  const pairs = Array.from({ length: Math.ceil(reviews.length / pageSize) }, (_, i) => reviews.slice(i * pageSize, i * pageSize + pageSize));
+  function position(el: HTMLDivElement, index: number) {
+    const pages = Array.from(el.querySelectorAll<HTMLElement>("[data-review-pair]"));
+    return Math.max(0, Math.min(el.scrollWidth - el.clientWidth, (pages[index]?.offsetLeft ?? 0) - (pages[0]?.offsetLeft ?? 0)));
+  }
+  function updateActive() {
+    const el = track.current;
+    if (!el) return;
+    let best = 0;
+    for (let i = 1; i < pairs.length; i++) {
+      if (Math.abs(el.scrollLeft - position(el, i)) < Math.abs(el.scrollLeft - position(el, best))) best = i;
+    }
+    setActive(best);
+  }
+  function go(index: number) {
+    const el = track.current;
+    if (!el || index < 0 || index >= pairs.length) return;
+    el.scrollTo({ left: position(el, index), behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  }
+  return (
+    <>
+      <div ref={track} data-gesture-track="reviews" data-review-manual="true" data-review-page-size={pageSize} tabIndex={0}
+        role="region" aria-label={language === "en" ? "Customer reviews" : "Recenzie zákazníkov"}
+        onScroll={updateActive}
+        onKeyDown={event => {
+          if (event.target !== event.currentTarget) return;
+          if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+            event.preventDefault();
+            go(active + (event.key === "ArrowRight" ? 1 : -1));
+          }
+        }}
+        className="relative left-1/2 mt-3 flex w-screen max-w-[760px] -translate-x-1/2 snap-x snap-mandatory items-start gap-3 overflow-x-auto overscroll-x-contain px-4 pb-6 scroll-px-4 [scrollbar-width:none] [touch-action:auto] [&::-webkit-scrollbar]:hidden">
+        {pairs.map((pair, i) => (
+          <div key={i} data-review-pair={i} className={"flex w-[86%] min-w-0 shrink-0 flex-col gap-3 " + (i === pairs.length - 1 ? "snap-end" : "snap-start")}>
+            {pair.map((review, j) => <ReviewCard key={i * pageSize + j} name={review.name} text={review.text} language={language} paired />)}
+          </div>
+        ))}
+      </div>
+      {pairs.length > 1 && <div data-review-pagination className="flex flex-wrap justify-center gap-0.5" role="group" aria-label={language === "en" ? "Review pages" : "Strany recenzií"}>
+        {pairs.map((_, i) => <button key={i} type="button" data-review-page={i}
+          aria-label={language === "en" ? "Review page " + (i + 1) : "Strana recenzií " + (i + 1)}
+          aria-current={active === i ? "true" : undefined} onClick={() => go(i)}
+          className="inline-flex size-8 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest">
+          <span aria-hidden="true" className={"h-2 rounded-full transition-[width,background-color] motion-reduce:transition-none " + (active === i ? "w-4 bg-coral-dark" : "w-2 bg-forest/30")} />
+        </button>)}
+      </div>}
+    </>
   );
 }
 
@@ -413,13 +467,25 @@ export function ReviewReasons({
   );
 }
 
-export function Reviews({ reviews, variant = "default", language = "sk" }: { reviews?: typeof REVIEWS; variant?: "default" | "hero" | "lead"; language?: "sk" | "en" } = {}) {
+export function Reviews({ reviews, variant = "default", language = "sk", manualPairs = false, reviewGroup }: { reviews?: typeof REVIEWS; variant?: "default" | "hero" | "lead" | "after-pricing"; language?: "sk" | "en"; manualPairs?: boolean; reviewGroup?: "upper" | "lower" } = {}) {
   const t = (sk: string, en: string) => language === "en" ? en : sk;
+  const allReviews = reviews ?? (language === "en" ? REVIEWS_EN : REVIEWS);
+  // Keep the upper set short and complete (two cards per page). For the ten
+  // existing EN translations this yields 6 + 4; the sixteen SK reviews yield 8 + 8.
+  const splitAt = Math.min(8, Math.ceil(allReviews.length / 4) * 2);
+  const visibleReviews = reviewGroup === "upper" ? allReviews.slice(0, splitAt) : reviewGroup === "lower" ? allReviews.slice(splitAt) : allReviews;
+  const afterPricing = variant === "after-pricing";
+  if (visibleReviews.length === 0) return null;
   return (
-    <section id={language === "en" ? "reviews" : "recenzie"} className={"relative scroll-mt-24 " + (variant === "lead" ? "overflow-hidden bg-white pt-8 pb-6 sm:pt-12 sm:pb-9" : variant === "hero" ? "overflow-visible bg-transparent pt-1 pb-12 sm:pt-2 sm:pb-14" : "overflow-hidden bg-secondary/50 pt-3 pb-9 sm:pt-8 sm:pb-14")}>
+    <section id={reviewGroup === "lower" ? t("recenzie-dalsie", "more-reviews") : t("recenzie", "reviews")} data-review-group={reviewGroup} className={"relative scroll-mt-24 " + (afterPricing ? "overflow-hidden bg-white pt-6 pb-8 sm:pt-10 sm:pb-10" : variant === "lead" ? "overflow-hidden bg-white pt-8 pb-6 sm:pt-12 sm:pb-9" : variant === "hero" ? "overflow-visible bg-transparent pt-1 pb-12 sm:pt-2 sm:pb-14" : "overflow-hidden bg-secondary/50 pt-3 pb-9 sm:pt-8 sm:pb-14")}>
       <SectionAmbientPaws />
       <div className="relative z-10 mx-auto max-w-6xl px-4 text-center">
-        {variant === "lead" ? (
+        {afterPricing ? (
+          <div className="space-y-2">
+            <h2 className="font-display text-xl font-bold leading-tight text-forest sm:text-3xl">{t("Čo hovoria ďalší majitelia psíkov", "What other dog owners say")}</h2>
+            <p className="flex items-center justify-center gap-2 text-sm font-semibold text-forest sm:text-base"><span className="text-lg tracking-wide text-[#F5B301]" aria-hidden="true">★★★★★</span>{t("5 z 5 na Google", "5/5 on Google")}</p>
+          </div>
+        ) : variant === "lead" ? (
           <div data-lead-review-heading className="space-y-2">
             <h2 data-aria-review-proof className="font-display text-xl font-bold leading-tight text-forest sm:text-3xl">{t("Viac ako 100 spokojných psíkov", "Over 100 happy dogs")}</h2>
             <p className="flex items-center justify-center gap-2 text-sm font-semibold text-forest sm:text-base"><span className="text-lg tracking-wide text-[#F5B301]" aria-hidden="true">★★★★★</span>{t("5 z 5 na Google", "5/5 on Google")}</p>
@@ -437,7 +503,7 @@ export function Reviews({ reviews, variant = "default", language = "sk" }: { rev
           </>
         )}
 
-        <ReviewCarousel reviews={reviews ?? (language === "en" ? REVIEWS_EN : REVIEWS)} hero={variant === "hero" || variant === "lead"} language={language} />
+        {manualPairs || variant === "lead" || afterPricing ? <ManualReviewCarousel reviews={visibleReviews} language={language} pageSize={afterPricing ? 1 : 2} /> : <ReviewCarousel reviews={visibleReviews} hero={variant === "hero"} language={language} />}
       </div>
     </section>
   );

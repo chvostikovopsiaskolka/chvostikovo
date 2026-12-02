@@ -228,15 +228,6 @@ export function AriaPreviewPage() {
     }));
   }
 
-  function scrollHeroToPricing() {
-    // Retain the established HeroLearnMore source for historical reporting.
-    const source = "lead_landing_hero_aria_cta";
-    trackMarketingInteraction("hero_learn_more", source);
-    void trackCookielessInteraction("explore_daycare", source);
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    document.getElementById("lead-pricing")?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
-  }
-
   function openLeadModal(source: string) {
     trackMarketingInteraction("inquiry_cta", source);
     void trackCookielessInteraction("inquiry_cta", source);
@@ -450,7 +441,7 @@ export function AriaPreviewPage() {
             </div>
           </div>
         </section>);
-  const leadReviewsSection = <Reviews variant="lead" />;
+  const leadReviewsSection = <Reviews variant="lead" reviewGroup="upper" />;
   const visitFormSection = (<section id="aria-first-visit-form" className="relative overflow-hidden bg-card py-10 sm:py-14">
           <SectionAmbientPaws />
           <div data-lead-form-shell={!isLiveLead || undefined} className="relative z-10 mx-auto max-w-2xl px-4">
@@ -648,15 +639,6 @@ export function AriaPreviewPage() {
                 <strong className="font-extrabold text-forest">Kým vy pracujete</strong>, váš psík môže <strong className="font-extrabold text-forest">tráviť deň s kamošmi</strong>, užije si <strong className="font-extrabold text-forest">pohyb, hry, oddych</strong> aj pozornosť pod <strong className="font-extrabold text-forest">celodenným dohľadom</strong>.
               </p>
               )}
-              {isLiveLead && (
-                <div data-lead-hero-action className="mx-auto mt-4 flex w-full max-w-[294px] flex-col items-center justify-center">
-                  <button type="button" data-aria-lead-hero-cta aria-controls="lead-pricing"
-                    onClick={scrollHeroToPricing}
-                    className="inline-flex min-h-[46px] w-full items-center justify-center whitespace-nowrap rounded-full border px-2.5 py-2 text-center font-display text-[clamp(11px,3.35vw,15px)] font-bold leading-tight transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest">
-                    Spoznajte našu škôlku
-                  </button>
-                </div>
-              )}
             </div>
           </div>
             {isLiveLead ? <div data-aria-lead-form-spacing className="mt-5 sm:mt-4 lg:mt-3">{heroFormSection}</div> : <div data-aria-lead-review-spacing className="mt-0 sm:mt-2 lg:mt-2"><Reviews variant="hero" /></div>}
@@ -685,6 +667,7 @@ export function AriaPreviewPage() {
         {isLiveLead ? <>
           {leadReviewsSection}
           {pricingSection}
+          <Reviews variant="after-pricing" reviewGroup="lower" />
           {firstVisitSection}
           {leadPhotoGallery}
           {caretakersSection}
