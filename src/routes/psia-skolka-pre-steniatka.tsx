@@ -213,7 +213,7 @@ function PuppyDaycarePage() {
                 Noví kamoši. Nové zážitky.
                 <span className="block text-[#b82e7f]">Deň plný objavovania.</span>
               </h1>
-              <div data-puppy-hero-photos data-lead-hero-photos className="mx-auto mt-3 grid w-full max-w-[640px] grid-cols-2 gap-2.5 sm:gap-4 lg:mt-4">
+              <div data-puppy-hero-photos className="mx-auto mt-3 grid w-full max-w-[640px] grid-cols-2 gap-2.5 sm:gap-4 lg:mt-4">
                 {PUPPY_HERO_PHOTOS.map((photo, index) => (
                   <button key={photo.src} data-puppy-hero-photo={index + 1} data-lead-hero-photo={index + 1} type="button"
                     aria-label={"Zobraziť fotografiu: " + photo.alt} onClick={() => setHeroPhotoOpen(index)}

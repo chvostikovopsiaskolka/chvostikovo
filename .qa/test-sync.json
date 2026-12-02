@@ -1,16 +1,16 @@
 {
   "version": 1,
   "base": "7f7dceb9771157c668515b9f1e1796e1b212f953",
-  "fingerprint": "b1d9d8918ef4c7acd11cb3ccd4b5674b7ed37c4bf34c990f4a6b14bb29c21163",
+  "fingerprint": "e51b944860575bf6cf8141ab4800d28b286a43d82ac61851ed12f6bce8ef4fbf",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Owner's updated 02.12 request: puppy-only landing, same LEAD pictures and dockless Aria, no Hero subtitle/CTA or normal Hero form, single existing checker in Hero, reviews immediately following, no puppy question or embedded checker in chat. Reviewed exact route, opt-in shared chat props and existing browser fixture. LEAD/TEST defaults unchanged; no backend, consent or transport changes. Preserve full required CI fallback. Receipt describes review, not passing tests.",
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "e37df16bdbe2a1db758f8205b3f664c2439c635366c9ada6e6886736f27f3a46",
+      "digest": "c03bd3b9646755713a24e38d753242ba07c0bd5b30cfc365da5c8238d1f30f5b",
       "status": "updated",
-      "evidence": "Retain canonical/SEO, eligibility, vaccine handoff and synthetic contact retry/conversion; replace retired puppy dock and Hero CTA assertions with actual dockless chat, separate puppy tracking, pricing question, single Hero checker, photo layout, review order and direct contact launcher. Shared LEAD/TEST assertions unchanged.",
+      "evidence": "Retain canonical/SEO, eligibility, vaccine handoff and synthetic contact retry/conversion; replace retired puppy dock and Hero CTA assertions with actual dockless chat, separate puppy tracking, pricing question, single Hero checker, photo layout, review order and direct contact launcher. Shared LEAD/TEST assertions unchanged. Desktop regression requires nonzero usable tile width/height before real click; fixes collapsed grid caused by a paid-layout selector whose sizing variable was absent on puppy route.",
       "approvedContract": "Owner explicitly requested 02.12 puppy Hero checker only, no Hero copy/CTA and LEAD-style Aria without puppy question.",
       "securityPreserved": true
     },

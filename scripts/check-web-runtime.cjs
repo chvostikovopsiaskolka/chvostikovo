@@ -3562,7 +3562,7 @@ async function assertPaidInterestModal(browser,engine){
               const title=root.querySelector('h1').getBoundingClientRect();
               const pills=root.querySelector('[data-puppy-hero-pills]').getBoundingClientRect();
               const checker=root.querySelector('#aria-puppy-check').getBoundingClientRect();
-              return !!a&&!!b&&Math.abs(a.top-b.top)<2&&Math.abs(a.height-b.height)<2&&
+              return !!a&&!!b&&a.width>100&&b.width>100&&a.height>100&&b.height>100&&Math.abs(a.top-b.top)<2&&Math.abs(a.height-b.height)<2&&
                 title.bottom<=a.top&&a.bottom<=pills.top&&pills.bottom<=checker.top&&a.left>=0&&b.right<=innerWidth&&root.nextElementSibling?.id==='recenzie';
             });
             if(!desktopHero)throw new Error('Puppy desktop Hero order/geometry');
