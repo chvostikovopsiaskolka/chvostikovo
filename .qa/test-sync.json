@@ -1,10 +1,10 @@
 {
   "version": 1,
   "base": "7f7dceb9771157c668515b9f1e1796e1b212f953",
-  "fingerprint": "d3383b568cd11ae376250d70db4063700a373dbc55b5cbbdfc148bdeb93716e4",
+  "fingerprint": "7f4c37ac7b23efd21015f9d5106e444e93c4370441a7a9736736cc06bb987183",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Owner 02.12.2026: replace automatic review carousel with manual pairs on HOME/EN shared Hero, LEAD and puppy; no dog photos yet; remove only redundant LEAD exploration CTA and its event producer. Existing form-opening HOME CTA, phone, FAQ, Aria, consent, real reviews, CRM, historic analytics preserved. Shared component and route changes require full form and Chromium/WebKit coverage; no selector narrowing. Owner refinement 02.12.2026: partition the 16 existing SK reviews into distinct 8 + 8, upper two per page (four pages), lower individual horizontal cards immediately after pricing, before LEAD first visit and HOME registration; EN existing 10 translations split 6 + 4; puppy unchanged; no photos or Aria animation yet.",
+  "scopeEvidence": "Owner 02.12.2026: replace automatic review carousel with manual pairs on HOME/EN shared Hero, LEAD and puppy; no dog photos yet; remove only redundant LEAD exploration CTA and its event producer. Existing form-opening HOME CTA, phone, FAQ, Aria, consent, real reviews, CRM, historic analytics preserved. Shared component and route changes require full form and Chromium/WebKit coverage; no selector narrowing. Owner refinement 02.12.2026: partition the 16 existing SK reviews into distinct 8 + 8, upper two per page (four pages), lower individual horizontal cards immediately after pricing, before LEAD first visit and HOME registration; EN existing 10 translations split 6 + 4; puppy unchanged; no photos or Aria animation yet. Static CI identified stale exact LEAD orderProof; extend its explicit order and ID mapping, keep older proofs, and prove transition remains full scope via existing unit tests.",
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
@@ -16,9 +16,11 @@
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
-      "digest": "1c9c15c6b245825e2591c7d41b9368f5ee4f7f3cc98eae35ab059bf4d0f98cae",
-      "status": "current",
-      "evidence": "Unchanged selection suite; shared Reviews and Hero source changes keep full scope and required form/browser gates."
+      "digest": "2f24710b93f651c0bb64183a7a37ec75245eb7e11720ecbc80b67243db484dc1",
+      "status": "updated",
+      "evidence": "Accept precisely the new fixed LEAD order with lower reviews between pricing and first visit; reject wrong variant, duplication and scope narrowing of this insertion. Preserve all prior scope and security tests.",
+      "approvedContract": "Owner explicitly requested the second review section directly between pricing and first visit on LEAD.",
+      "securityPreserved": true
     }
   ]
 }
