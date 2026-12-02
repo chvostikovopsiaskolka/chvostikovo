@@ -211,7 +211,7 @@ assert(reviewComponent.includes('data-review-manual="true"') &&
        reviewComponent.includes('pageSize={afterPricing ? 1 : 2}') &&
        reviewComponent.includes('allReviews.slice(0, splitAt)') &&
        reviewComponent.includes('allReviews.slice(splitAt)') &&
-       read('src/routes/psia-skolka-pre-steniatka.tsx').includes('<Reviews reviews={PUPPY_REVIEWS} manualPairs />'),
+       read('src/routes/psia-skolka-pre-steniatka.tsx').includes('<Reviews reviews={PUPPY_REVIEWS} variant="lead" />'),
        "Home, paid LEAD and puppy use native manual pairs of original reviews");
 assert(firstVisitComponent.includes("export const FIRST_VISIT_STEPS") &&
        paidLeadRoute.includes("FIRST_VISIT_STEPS.map") &&
