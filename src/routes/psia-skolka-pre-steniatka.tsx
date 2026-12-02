@@ -63,12 +63,12 @@ const FAQ = [
 
 // Reuse the canonical puppy FAQ answers rather than maintaining a second copy.
 const PUPPY_CHAT_QUESTIONS = [
-  ["puppy_age", "Od akého veku?"],
-  ["requirements", "Aké očkovania?"],
-  ["puppy_social", "Musí poznať iné psy?"],
+  ["puppy_age", "Od akého veku môže do škôlky?"],
+  ["requirements", "Aké očkovania potrebuje?"],
+  ["puppy_social", "Musí byť zvyknuté na iné psy?"],
   ["puppy_big_dogs", "Nebude sa báť veľkých psov?"],
-  ["puppy_play", "Hrá sa celý deň?"],
-  ["puppy_frequency", "Ako často do škôlky?"],
+  ["puppy_play", "Hrá sa šteniatko celý deň?"],
+  ["puppy_frequency", "Ako často má chodiť do škôlky?"],
 ].map(([id, title], index) => ({ id: id!, title: title!, answer: FAQ[index]!.a }));
 
 const PUPPY_HERO_PHOTOS = [

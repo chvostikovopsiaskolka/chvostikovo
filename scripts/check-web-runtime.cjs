@@ -3614,6 +3614,9 @@ async function assertPaidInterestModal(browser,engine){
             const puppyChoices=await puppyMenu.locator('button').evaluateAll(nodes=>nodes.map(el=>el.dataset.ariaChatQuestion));
             if(JSON.stringify(puppyChoices)!==JSON.stringify(['pricing','puppy_age','requirements','puppy_social']))
               throw new Error('Puppy-specific FAQ menu incorrect: '+JSON.stringify(puppyChoices));
+            const puppyLabels=await puppyMenu.locator('button').allTextContents();
+            if(JSON.stringify(puppyLabels.map(label=>label.trim()))!==JSON.stringify(['Aký je cenník škôlky?','Od akého veku môže do škôlky?','Aké očkovania potrebuje?','Musí byť zvyknuté na iné psy?']))
+              throw new Error('Puppy FAQ labels must remain understandable');
             const menuFits=await puppyMenu.locator('button').evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().height>=44));
             if(!menuFits)throw new Error('Puppy FAQ choice clipped');
             await puppyChat.locator('[data-aria-chat-question="pricing"]').click();

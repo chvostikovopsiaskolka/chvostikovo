@@ -93,7 +93,7 @@ const chatQuestions: Question[] = [
 
 export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefix, formPrefix, dockless = false, portraitSrc = ARIA_HEAD_DATA_URI, hidePuppyQuestion = false, contextualQuestions }: {
   open: boolean; onClose: () => void; initialQuestionId: "pricing" | "requirements" | null;
-  trackingPrefix: string; formPrefix: string; dockless?: boolean; portraitSrc?: string; hidePuppyQuestion?: boolean; contextualQuestions?: AriaChatQuestion[];
+  trackingPrefix: string; formPrefix: string; dockless?: boolean; portraitSrc?: string; hidePuppyQuestion?: boolean; contextualQuestions?: AriaChatQuestion[] | undefined;
 }) {
   function track(action: string) {
     // Never send free-text, names, phone numbers or emails in behavioural events.
@@ -378,7 +378,7 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
                   {message.widget === "other" && (
                     <div data-aria-chat-other className="space-y-2">
                       <HomeFaqContactForm source={formPrefix === "lead_landing_aria_chat"
-                        ? "lead_landing_aria_chat_other" : contextualQuestions ? formPrefix + "_other" : "aria_preview_chat_other"} compact
+                        ? "lead_landing_aria_chat_other" : "aria_preview_chat_other"} compact
                         onStarted={() => track("other_question_started")}
                         onSent={() => track("other_question_submitted")} />
                       <a href={"tel:" + PHONE} className="flex min-h-11 items-center justify-center rounded-xl border border-[#9e336f]/30 px-3 text-xs font-bold text-[#9e336f]">
