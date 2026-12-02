@@ -204,6 +204,13 @@ assert(reviewComponent.includes('data-review-card') &&
        css.includes("Soft review card shadow contract") &&
        css.includes("padding-bottom: 3.75rem"),
        "Review cards must have a shared soft-edged shadow and enough scrollport room to fade");
+assert(reviewComponent.includes('data-review-manual="true"') &&
+       reviewComponent.includes('data-review-pair={i}') &&
+       reviewComponent.includes('data-review-pagination') &&
+       reviewComponent.includes('reviews.slice(i * 2, i * 2 + 2)') &&
+       reviewComponent.includes('variant === "lead" ? <ManualReviewCarousel') &&
+       read('src/routes/psia-skolka-pre-steniatka.tsx').includes('<Reviews reviews={PUPPY_REVIEWS} manualPairs />'),
+       "Home, paid LEAD and puppy use native manual pairs of original reviews");
 assert(firstVisitComponent.includes("export const FIRST_VISIT_STEPS") &&
        paidLeadRoute.includes("FIRST_VISIT_STEPS.map") &&
        firstVisitComponent.includes(":FIRST_VISIT_STEPS).map") &&
@@ -257,19 +264,16 @@ assert(!productContact.includes('trackMarketingInteraction') &&
        "Product delivery contact information must not be copied to advertising audiences");
 
 // Paid LEAD content flow: one existing liquid/crown form follows visit steps.
-// The FAQ CTA scrolls there; the primary Hero CTA scrolls to Pricing, while the ad URL opens chat.
+// The FAQ CTA scrolls there; the redundant Hero CTA is removed; the ad URL still opens chat.
 const paidLeadCurrent = read("src/routes/test-aria.tsx");
 const ariaGuideCurrent = read("src/components/site/AriaLeadAssistant.tsx");
 const storyCurrent = read("src/components/site/Story.tsx");
-assert(paidLeadCurrent.includes('data-aria-lead-hero-cta') &&
+assert(!paidLeadCurrent.includes('data-aria-lead-hero-cta') &&
        paidLeadCurrent.includes('<FaqList items={LEAD_FAQ}') &&
        paidLeadCurrent.includes('const conditionsSection') &&
-       paidLeadCurrent.includes('lead_landing_hero_aria_cta') &&
-       paidLeadCurrent.includes('Spoznajte našu škôlku') &&
-       paidLeadCurrent.includes('onClick={scrollHeroToPricing}') &&
-       paidLeadCurrent.includes('aria-controls="lead-pricing"') &&
-       paidLeadCurrent.includes('trackMarketingInteraction("hero_learn_more", source)') &&
-       paidLeadCurrent.includes('trackCookielessInteraction("explore_daycare", source)') &&
+       !paidLeadCurrent.includes('lead_landing_hero_aria_cta') &&
+       !paidLeadCurrent.includes('Spoznajte našu škôlku') &&
+       !paidLeadCurrent.includes('scrollHeroToPricing') &&
        paidLeadCurrent.includes('ariaChatRef.current.open()') &&
        paidLeadCurrent.includes('new URLSearchParams(window.location.search).get("aria") !== "open"') &&
        !paidLeadCurrent.includes('readStoredConsent()') &&
@@ -280,16 +284,14 @@ assert(paidLeadCurrent.includes('data-aria-lead-hero-cta') &&
        ariaGuideCurrent.includes('useImperativeHandle(openChatRef, () => ({ open: () => openChat() }))') &&
        paidLeadCurrent.includes('data-lead-inline-card') &&
        paidLeadCurrent.includes('data-aria-hero-form-dogs') &&
-       paidLeadCurrent.includes('max-w-[294px]') &&
        paidLeadCurrent.includes('ariaPreview={!isLiveLead}') &&
        paidLeadCurrent.includes('space-y-4 text-left') &&
        paidLeadCurrent.includes('<SafetyCertificates homeLayout />') &&
        ariaGuideCurrent.includes('onRevealInlineForm') &&
-       css.includes('.lead-brand-live [data-aria-lead-hero-cta]') &&
        css.includes('.lead-brand-live [data-aria-dock]') &&
        css.includes('.lead-brand-live [data-aria-service-badge]') &&
        !css.includes('.lead-brand-live #aria-hero-form [data-lead-inline-card]'),
-       "Paid lead keeps its shared form/crown, primary CTA and unchanged dock");
+       "Paid lead keeps its shared form/crown and unchanged dock without redundant Hero CTA");
 assert(storyCurrent.includes('max-w-[810px]') &&
        storyCurrent.includes('sm:h-72 lg:h-80') &&
        storyCurrent.includes('lg:px-4 lg:text-xs'),
@@ -335,7 +337,7 @@ assert(hero.includes('data-home-hero-photos') &&
        read('src/routes/index.tsx').includes('data-home-hero-revealed-form') &&
        read('src/routes/index.tsx').includes('trackingSource="home_hero_interest_mobile" questionInHeading compact'),
        "Mobile home Hero retains photos and CTA-revealed compact shared enquiry");
-assert(hero.includes('<Reviews variant="hero" language={language} />') &&
+assert(hero.includes('<Reviews variant="hero" language={language} manualPairs />') &&
        read('src/routes/index.tsx').includes('{heroInquiryOpen && (') &&
        english.includes('{heroInquiryOpen && <section') &&
        !read('src/routes/index.tsx').includes('<Reviews variant="hero" />') &&
