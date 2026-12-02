@@ -22,12 +22,13 @@ export const LEAD_STEP_INTERESTS = [
   { value: "Mám záujem využívať škôlku občasne", lines: ["Mám záujem", "občasne", "využívať škôlku"] },
 ] as const;
 
-export function LeadStepForm({ trackingSource, onSent, questionInHeading = false, compact = false, hideContactDescription = false, chatReceipt = false, presetInterest, ariaPreview = true, puppyCheck, language = "sk" }: { trackingSource: string; onSent?: () => void; questionInHeading?: boolean; compact?: boolean; hideContactDescription?: boolean; chatReceipt?: boolean; presetInterest?: string | undefined; ariaPreview?: boolean; puppyCheck?: PuppyCheckInput | undefined; language?: "sk" | "en" }) {
+export function LeadStepForm({ trackingSource, onSent, questionInHeading = false, compact = false, hideContactDescription = false, chatReceipt = false, contactOnly = false, presetInterest, ariaPreview = true, puppyCheck, language = "sk" }: { trackingSource: string; onSent?: () => void; questionInHeading?: boolean; compact?: boolean; hideContactDescription?: boolean; chatReceipt?: boolean; contactOnly?: boolean; presetInterest?: string | undefined; ariaPreview?: boolean; puppyCheck?: PuppyCheckInput | undefined; language?: "sk" | "en" }) {
   const t = (sk:string,en:string) => language === "en" ? en : sk;
   const formId = useId();
   const formRef = useRef<HTMLFormElement>(null);
   const [step, setStep] = useState<1 | 2>(presetInterest ? 2 : 1);
   const [selectedInterest, setSelectedInterest] = useState(presetInterest ?? "");
+  const fixedContact = contactOnly && Boolean(presetInterest);
   // Shared required breed and optional sex for information, regular, occasional and puppy leads.
   // Carry the puppy breed into contact, where owners may correct it.
   const [breed, setBreed] = useState(puppyCheck?.dog_breed ?? "");
@@ -143,6 +144,7 @@ export function LeadStepForm({ trackingSource, onSent, questionInHeading = false
       ref={formRef}
       data-lead-step-form
       data-lead-step={step}
+      data-lead-contact-only={fixedContact || undefined}
       onSubmit={onSubmit}
       onInputCapture={progress.onInputCapture}
       onBlurCapture={progress.onBlurCapture}
@@ -150,7 +152,7 @@ export function LeadStepForm({ trackingSource, onSent, questionInHeading = false
       onChangeCapture={(event) => { trackStart(); progress.onChangeCapture(event); }}
       className={(compact ? "space-y-3" : "space-y-5") + " text-left"}
     >
-      <div className="space-y-2">
+      {!fixedContact && <div className="space-y-2">
         <div className="flex justify-between gap-2 text-xs font-semibold text-forest/75" aria-live="polite">
           <span>{t("Krátky","Short")} <strong>{t("nezáväzný formulár","no-obligation enquiry")}</strong></span>
           <span>{language === "en" ? `Step ${step} of 2` : `Krok ${step} z 2`}</span>
@@ -158,7 +160,7 @@ export function LeadStepForm({ trackingSource, onSent, questionInHeading = false
         <div role="progressbar" aria-label={t("Postup formulára","Enquiry progress")} aria-valuenow={step} aria-valuemin={1} aria-valuemax={2} className="h-1.5 overflow-hidden rounded-full bg-forest/10">
           <div className={`h-full rounded-full bg-coral transition-all duration-300 ${step === 1 ? "w-1/2" : "w-full"}`} />
         </div>
-      </div>
+      </div>}
 
       <div className={step === 1 ? (compact ? "space-y-3" : "space-y-5") : "hidden"} aria-hidden={step !== 1}>
         <fieldset className="min-w-0">
@@ -215,8 +217,8 @@ export function LeadStepForm({ trackingSource, onSent, questionInHeading = false
         </div>
         <PrivacyConsentCheckbox language={language} />
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-        <div className={puppyCheck ? "grid grid-cols-1 gap-2" : "grid grid-cols-[auto_minmax(0,1fr)] gap-2"}>
-          {!puppyCheck && <button type="button" onClick={() => setStep(1)} disabled={loading}
+        <div className={puppyCheck || fixedContact ? "grid grid-cols-1 gap-2" : "grid grid-cols-[auto_minmax(0,1fr)] gap-2"}>
+          {!puppyCheck && !fixedContact && <button type="button" onClick={() => setStep(1)} disabled={loading}
             className="min-h-12 rounded-full border border-forest/20 px-4 font-semibold text-forest hover:bg-secondary/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-coral">
             {t("Späť","Back")}
           </button>}

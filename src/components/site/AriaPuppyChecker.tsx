@@ -19,6 +19,7 @@ export function AriaPuppyChecker({
   onInfo,
   embedded = false,
   chatCompact = false,
+  campaignHero = false,
   trackingSource,
   initialAnswers,
   language = "sk",
@@ -27,6 +28,7 @@ export function AriaPuppyChecker({
   onInfo?: (details: PuppyCheckInput) => void;
   embedded?: boolean;
   chatCompact?: boolean;
+  campaignHero?: boolean;
   trackingSource?: string;
   initialAnswers?: PuppyCheckInput;
   language?: "sk" | "en";
@@ -112,25 +114,34 @@ export function AriaPuppyChecker({
   return (
     <Container id={embedded ? undefined : "aria-puppy-check"}
       data-aria-puppy-embedded={embedded ? "true" : undefined}
-      className={embedded ? "bg-transparent pb-2" : "relative scroll-mt-24 overflow-hidden bg-secondary/35 py-10 sm:py-14"}>
-      {!embedded && <SectionAmbientPaws />}
-      <div className={embedded ? "relative z-10" : "relative z-10 mx-auto max-w-3xl px-4"}>
-        <div className="mb-5 text-center">
+      className={embedded ? "bg-transparent pb-2" : campaignHero ? "relative scroll-mt-24 bg-transparent pt-2 pb-3 sm:pt-3" : "relative scroll-mt-24 overflow-hidden bg-secondary/35 py-10 sm:py-14"}>
+      {!embedded && !campaignHero && <SectionAmbientPaws />}
+      <div className={embedded || campaignHero ? "relative z-10" : "relative z-10 mx-auto max-w-3xl px-4"}>
+        <div className={campaignHero ? "mb-3 text-center" : "mb-5 text-center"}>
           <p className="font-display text-sm font-bold uppercase tracking-wide text-coral-dark">{t("Máte šteniatko?","Have a puppy?")}</p>
           <h2 className="section-title mt-1 text-2xl sm:text-3xl">{t("Spĺňa základné podmienky?","Are they ready for daycare?")}</h2>
-          <p className="mt-2 text-sm leading-relaxed text-forest/70">
+          {!campaignHero && <p className="mt-2 text-sm leading-relaxed text-forest/70">
             {t("Rýchle orientačné overenie. Definitívne prijatie potvrdíme až po kontrole očkovania a úvodnej návšteve.","A quick preliminary check. Final admission is confirmed after checking vaccinations and an introductory visit.")}
-          </p>
+          </p>}
         </div>
 
-        <div className="rounded-[26px] border border-forest/10 bg-card p-4 shadow-card sm:p-6">
-          <div className="mb-5 flex items-center justify-center gap-2" aria-label={t("Postup overenia","Check progress")}>
+        <div className={campaignHero ? "form-liquid-surface rounded-3xl border border-forest/10 bg-white p-3 shadow-card sm:p-5" : "rounded-[26px] border border-forest/10 bg-card p-4 shadow-card sm:p-6"}>
+          {campaignHero ? (
+            <div data-puppy-progress className="mb-4 space-y-2">
+              <div className="flex justify-between gap-2 text-xs font-semibold text-forest/75" aria-live="polite">
+                <span>{t("Rýchle","Quick")} <strong>{t("nezáväzné overenie","no-obligation check")}</strong></span><span>{language === "en" ? `Step ${step === "age" ? 1 : 2} of 2` : `Krok ${step === "age" ? 1 : 2} z 2`}</span>
+              </div>
+              <div role="progressbar" aria-label="Postup overenia" aria-valuenow={step === "age" ? 1 : 2} aria-valuemin={1} aria-valuemax={2} className="h-1.5 overflow-hidden rounded-full bg-forest/10">
+                <div className={`h-full rounded-full bg-coral transition-all duration-300 ${step === "age" ? "w-1/2" : "w-full"}`} />
+              </div>
+            </div>
+          ) : <div className="mb-5 flex items-center justify-center gap-2" aria-label={t("Postup overenia","Check progress")}>
             {(["age", "vaccines"] as const).map((item, i) => (
               <span key={item} className={"h-1.5 w-12 rounded-full " + (
                 (["age", "vaccines"] as const).indexOf(step) >= i ? "bg-coral" : "bg-forest/15"
               )} />
             ))}
-          </div>
+          </div>}
 
           {step === "age" && (
             <div data-aria-puppy-step="age" className="space-y-4">
