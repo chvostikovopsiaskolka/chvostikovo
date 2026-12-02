@@ -227,7 +227,8 @@ async function scenario(count){
   assert(w.document.getElementById('supportChatModalV52').classList.contains('hidden'),'before D−1 19:00 selects the day without opening chat');
   assert.equal(w.document.getElementById('bookingPickerSubmitV37').hidden,false);
   run("api=async(payload)=>{globalThis.deadlinePayload=payload;const rows=(payload.dog_ids||[payload.dog_id]).map((dog_id,i)=>({id:800+i,dog_id,reservation_date:'2099-01-06',status:'pending',taxi_mode:'none',can_manage:true}));return payload.action==='request_dogs_bookings'?{data:{bookings:rows}}:{data:rows[0]}};");
-  w.document.getElementById('bookingPickerSubmitV37').click();await new Promise(r=>setTimeout(r,40));
+  const tactile=[];Object.defineProperty(w.navigator,'vibrate',{configurable:true,value:ms=>{tactile.push(ms);return true;}});
+  w.document.getElementById('bookingPickerSubmitV37').click();await new Promise(r=>setTimeout(r,40));assert(tactile.includes(25),'server-confirmed booking requests optional success haptic');
   assert.equal(w.document.getElementById('bookingPickerSubmitV37').dataset.swipeState,'success','show success only after fixture server acceptance');assert.match(w.document.getElementById('bookingPickerSubmitV37').textContent,/Odoslaná na schválenie/);await new Promise(r=>setTimeout(r,720));assert(w.document.getElementById('bookingPickerV37').classList.contains('hidden'));
   assert.equal(run('deadlinePayload.action'),count===2?'request_dogs_bookings':'request_booking');
   assert.equal(run("state.data.requests.filter(r=>r.reservation_date==='2099-01-06').length"),count,'normal request includes every selected dog');

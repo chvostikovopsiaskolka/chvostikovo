@@ -7,6 +7,14 @@
   let modalReturn = null;
   let rosterDate = null;
   let cancellationResolveV326 = null;
+  // Feedback stays on the tapped control; never scale or move the dock itself.
+  const feedbackTimersV476=new WeakMap();
+  document.addEventListener('click',event=>{
+    const control=event.target?.closest?.('.bottom-nav button,.bottom-nav a[href],#appView button,.booking-picker-v37 button');
+    if(!control||control.disabled||control.closest('[inert],.hidden')||control.id==='bookingPickerSubmitV37')return;
+    if(control.closest('.bottom-nav')){clearTimeout(feedbackTimersV476.get(control));control.classList.add('nav-feedback-v476');feedbackTimersV476.set(control,setTimeout(()=>control.classList.remove('nav-feedback-v476'),420));}
+    customerHapticV476(8);
+  },true);
   function ensureModal() {
     let root = byId('customerDesignModal');
     if (root) return root;
@@ -308,8 +316,8 @@
       // Do not discard that gesture. Long-content native scroll remains guarded.
       if(!event.cancelable&&!gesture.short){finish(false);return;}
       if(event.cancelable)event.preventDefault();
-      const distance=Math.max(0,dy*gesture.dir-8);
-      offset=gesture.dir*36*distance/(distance+70);
+      const distance=Math.max(0,dy*gesture.dir-2);
+      offset=gesture.dir*48*distance/(distance+45);
       scroll.classList.add('rubber-drag-v468');
       scroll.style.setProperty('--overview-rubber-y-v468',offset.toFixed(2)+'px');
     }

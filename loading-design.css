@@ -50,4 +50,4 @@
 
 /* Approved white cold boot: keep the lifecycle and in-app loading independent. */
 #loading.loading-screen.loading-concept:not(.in-app){background:#fff!important}
-.customer-boot-message-v474{max-width:min(250px,calc(100% - 44px));font-weight:850;text-shadow:none}
+.customer-boot-message-v474{max-width:calc(100% - 44px);font-size:clamp(11px,3.55vw,14px);font-weight:850;text-shadow:none;white-space:nowrap}
