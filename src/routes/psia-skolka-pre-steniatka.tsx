@@ -15,15 +15,14 @@ import { AriaLeadAssistant } from "@/components/site/AriaLeadAssistant";
 import { AriaPuppyChecker } from "@/components/site/AriaPuppyChecker";
 import type { PuppyCheckInput } from "@/lib/inquiry";
 import { LEAD_STEP_INTERESTS } from "@/components/site/LeadStepForm";
-import { LandingMobilePricing } from "@/components/site/LandingMobilePricing";
-import { InfoTicker } from "@/components/site/InfoTicker";
+import { DaycarePricingCards, DaycareTaxiNote } from "@/components/site/Info";
 import { DaycarePhotoCarousel } from "@/components/site/DaycarePhotoCarousel";
 import { FriendshipFeature } from "@/components/site/FriendshipFeature";
 import { FirstVisitPhoto } from "@/components/site/FirstVisitPhoto";
 import { PawTrailBackground } from "@/components/site/PawTrailBackground";
 import { SectionAmbientPaws } from "@/components/site/SectionAmbientPaws";
 import { LeadStepForm } from "@/components/site/LeadStepForm";
-import { ContactRevealButton, FormDialog } from "@/components/site/FormDialog";
+import { FormDialog } from "@/components/site/FormDialog";
 import { Reviews } from "@/components/site/Reviews";
 import { GALLERY, REVIEWS } from "@/content/site";
 import { trackMarketingInteraction } from "@/lib/analytics";
@@ -129,20 +128,6 @@ export const Route = createFileRoute("/psia-skolka-pre-steniatka")({
   component: PuppyDaycarePage,
 });
 
-function PuppyForm({
-  source,
-  className = "",
-}: {
-  source: string;
-  className?: string;
-}) {
-  return (
-    <div className={className}>
-      <LeadStepForm questionInHeading trackingSource={source} />
-    </div>
-  );
-}
-
 function PuppyDaycarePage() {
   const [heroPhotoOpen, setHeroPhotoOpen] = useState<number | null>(null);
   const [formOpen, setFormOpen] = useState(false);
@@ -205,11 +190,11 @@ function PuppyDaycarePage() {
         <section data-puppy-hero className="hero-safe-top relative overflow-hidden bg-white pt-3 pb-6 sm:pt-5 sm:pb-10 lg:pt-8">
           <PawTrailBackground landingBottomPaws />
           <div className="relative z-10 mx-auto w-full max-w-5xl px-4 text-center">
-            <div className="mx-auto flex w-full max-w-[760px] min-w-0 flex-col items-center">
+            <div className="mx-auto flex w-full max-w-[760px] min-w-0 flex-col items-center pt-3 sm:pt-4">
               <p className="inline-flex max-w-full items-center justify-center rounded-full bg-[#ffa414] px-3 py-1.5 text-center font-display text-[11px] font-bold leading-tight text-[#26322b] sm:px-5 sm:py-2 sm:text-sm">
                 Psia škôlka pre šteniatka v Košiciach
               </p>
-              <h1 className="mt-3 w-full text-[clamp(27px,8.5vw,38px)] leading-[1.07] tracking-[-0.03em] text-[#a95400] sm:text-5xl lg:mt-4 lg:text-[clamp(32px,5svh,48px)]">
+              <h1 className="w-full text-[clamp(27px,8.5vw,38px)] leading-[1.07] tracking-[-0.03em] text-[#ffa414] sm:text-5xl lg:text-[clamp(32px,5svh,48px)]" style={{ marginTop: 16 }}>
                 Noví kamoši. Nové zážitky.
                 <span className="block text-[#b82e7f]">Deň plný objavovania.</span>
               </h1>
@@ -224,16 +209,17 @@ function PuppyDaycarePage() {
                   </button>
                 ))}
               </div>
-              <div data-puppy-hero-pills data-hero-benefits className="mx-auto mt-4 flex w-full flex-wrap justify-center gap-1.5 lg:mt-3 lg:flex-nowrap lg:gap-3">
+              <div data-puppy-hero-pills className="mx-auto mt-3 grid w-full max-w-[640px] grid-cols-[minmax(0,1.05fr)_minmax(0,.8fr)_minmax(0,1.25fr)] items-stretch gap-1 sm:gap-2">
                 {["Postupná socializácia", "Hra aj oddych", "Úvodná návšteva zadarmo"].map((item) => (
-                  <span key={item} className="rounded-lg bg-[#ffa414] px-2 py-1.5 text-center font-display text-[clamp(10px,2.9vw,13px)] font-bold leading-tight text-[#26322b] lg:flex-1 lg:px-3 lg:text-sm">
+                  <span key={item} className="flex min-w-0 items-center justify-center rounded-full bg-[#f8ddeb] px-1 py-1.5 text-center font-display text-[clamp(9px,2.55vw,13px)] font-semibold leading-tight text-forest sm:px-2">
                     {item}
                   </span>
                 ))}
               </div>
             </div>
-            <div className="mx-auto mt-4 w-full max-w-3xl text-left">
+            <div className="mx-auto mt-3 w-full max-w-2xl text-left">
               <AriaPuppyChecker
+                campaignHero
                 trackingSource="puppy_landing_checker"
                 onInterest={(details) => openPuppyContact(details)}
                 onInfo={(details) => openPuppyContact(details, true)}
@@ -244,9 +230,15 @@ function PuppyDaycarePage() {
 
         <Reviews reviews={PUPPY_REVIEWS} variant="lead" />
 
-        <InfoTicker />
-
-        <LandingMobilePricing id="puppy-pricing" allScreens onInterest={() => openForm("puppy_landing_pricing_20261028")} />
+        <section id="puppy-pricing" className="relative scroll-mt-24 overflow-hidden bg-[#ffe7bd] py-10 sm:py-14">
+          <SectionAmbientPaws />
+          <div className="relative z-10 mx-auto max-w-5xl px-4">
+            <h2 className="section-title text-center text-3xl sm:text-4xl">Koľko stojí deň v škôlke?</h2>
+            <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-forest/80 sm:text-base">V každom vstupe dostane psík to isté – nerobíme rozdiely. Permanentka je cenovo výhodnejšia. <strong data-pass-attendance className="mt-2 block font-bold text-forest">Podmienkou kúpy permanentky je pravidelná návšteva škôlky minimálne 2× týždenne.</strong></p>
+            <div className="mx-auto mt-7 grid max-w-3xl grid-cols-2 items-stretch gap-3 sm:gap-6"><DaycarePricingCards campaign /><DaycareTaxiNote campaign /></div>
+            <p className="mx-auto mt-3 text-center text-xs text-forest/80">Jednorazový vstup: pes od 6 mesiacov. Permanentka platí 2 mesiace.</p>
+          </div>
+        </section>
 
         <section id="puppy-benefits" className="relative scroll-mt-20 overflow-hidden bg-card py-10 sm:py-14">
           <SectionAmbientPaws />
@@ -277,60 +269,38 @@ function PuppyDaycarePage() {
               Škôlka dopĺňa spoločné zážitky, prechádzky a tréning doma. Nenahrádza tréning samostatnosti ani čas strávený s vami.
             </p>
 
-            <button
-              type="button"
-              onClick={() => openForm("puppy_landing_benefits")}
-              className="btn-coral mt-7 inline-flex min-w-[270px] justify-center px-7 py-3.5 text-[15px] sm:min-w-[330px] sm:text-lg"
-            >
-              Toto hľadám pre svojho psíka
-            </button>
           </div>
         </section>
 
-        <FriendshipFeature ctaLabel="Toto hľadám pre svojho psíka" onCtaClick={() => openForm("puppy_landing_friendship_20261028")} />
+        <FriendshipFeature ctaLabel="Toto hľadám pre svoje šteniatko" onCtaClick={() => openForm("puppy_landing_friendship_20261028")} />
 
         <div id="puppy-gallery"><DaycarePhotoCarousel /></div>
 
-        <section id="puppy-first-visit" className="relative scroll-mt-4 overflow-hidden bg-card py-10 sm:py-14">
-          <SectionAmbientPaws />
-          <div className="relative z-10 mx-auto grid max-w-5xl gap-6 px-4 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-            <div>
-              <p className="font-display text-sm font-bold uppercase tracking-[0.16em] text-coral-dark">
-                Kedy môže začať?
-              </p>
-              <h2 className="section-title mt-2 text-3xl sm:text-4xl">Najprv sa spoznáme</h2>
-              <p className="mt-4 leading-relaxed text-forest/75">
-                Pred pobytom v kolektíve musí mať šteniatko platné požadované očkovania: besnota, infekčné ochorenia DHPPi+L a kotercový kašeľ.
-              </p>
-              <p className="mt-3 leading-relaxed text-forest/75">
-                Na bezplatnej úvodnej návšteve spolu zistíme, ako sa u nás cíti, a dohodneme ďalší postup.
-              </p>
-              <p className="mt-4 w-fit rounded-full border border-coral/30 bg-coral/10 px-4 py-2 font-display text-sm font-bold text-coral-dark">Úvodná návšteva zadarmo</p>
-              <button
-                type="button"
-                onClick={() => { void trackCookielessInteraction("explore_daycare", "puppy_landing_eligibility"); document.getElementById("aria-puppy-check")?.scrollIntoView({ block: "start" }); }}
-                className="btn-coral mt-6 inline-flex"
-              >
-                Zistiť, či už môže prísť
-              </button>
-            </div>
-
-            <div className="grid gap-8 text-center sm:grid-cols-3 sm:gap-5">
+        <section id="puppy-first-visit" className="relative scroll-mt-24 overflow-hidden bg-[#91406b] py-10 text-cream sm:py-14">
+          <SectionAmbientPaws tone="dark" />
+          <div className="relative z-10 mx-auto max-w-5xl px-4 text-center">
+            <p className="font-display text-sm font-bold uppercase tracking-[0.16em] text-coral-soft">Kedy môže začať?</p>
+            <h2 className="mt-2 font-display text-3xl font-bold sm:text-4xl">Prvá návšteva v 3 krokoch</h2>
+            <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-cream/85 sm:text-base">Pred pobytom v kolektíve musí mať šteniatko platné požadované očkovania: besnota, infekčné ochorenia DHPPi+L a kotercový kašeľ.</p>
+            <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-cream/85 sm:text-base">Na bezplatnej úvodnej návšteve spolu zistíme, ako sa u nás cíti, a dohodneme ďalší postup.</p>
+            <div className="mt-10 grid gap-9 text-center md:grid-cols-3 md:gap-8">
               {[
                 ["1", "Porozprávame sa", "Prejdeme si detaily prihlásenia, odpovieme na vaše otázky a dohodneme úvodnú návštevu."],
                 ["2", "Spoznáme sa na úvodnej návšteve", "Ukážeme vám priestory a pozrieme sa, ako šteniatko reaguje na nás, prostredie aj ostatných psov. Úvodná návšteva je zadarmo."],
                 ["3", "Dohodneme prvý pobyt", "Ak mu kolektív vyhovuje, prvé návštevy prispôsobíme tomu, ako sa cíti. Počas pobytu vám pošleme fotky či videá, aby ste videli, ako sa má."],
               ].map(([number, heading, text], i) => (
-                <article key={number} className="min-w-0">
+                <article key={number} data-first-visit-step={i + 1} className="min-w-0">
                   <FirstVisitPhoto number={number ?? i + 1} image={GALLERY[[2, 0, 5][i]!]!.src} alt={GALLERY[[2, 0, 5][i]!]!.alt} />
-                  <h3 className="font-display font-bold text-forest">{heading}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-forest/75">{text}</p>
+                  <h3 className="font-display text-lg font-bold text-cream">{heading}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-cream/85">{text}</p>
                 </article>
               ))}
             </div>
+            <button data-puppy-visit-check type="button"
+              onClick={() => { void trackCookielessInteraction("explore_daycare", "puppy_landing_eligibility"); document.getElementById("aria-puppy-check")?.scrollIntoView({ block: "start" }); }}
+              className="btn-coral mt-8 inline-flex bg-white">Zistiť, či už môže prísť</button>
           </div>
         </section>
-
 
         <section id="puppy-faq" className="relative overflow-hidden bg-[#fff0d5] py-10 sm:py-14">
           <SectionAmbientPaws />
@@ -363,26 +333,14 @@ function PuppyDaycarePage() {
           </div>
         </section>
 
-        <section className="bg-card py-10 sm:py-16">
-          <div className="mx-auto max-w-4xl px-4">
-            <div data-lead-form-shell className="form-liquid-surface rounded-3xl border border-forest/10 bg-white p-5 shadow-card sm:p-8">
-              <div data-lead-form-intro className="mx-auto max-w-2xl text-center">
-                <h2 className="section-title text-3xl sm:text-4xl">
-                  Je už vaše šteniatko pripravené na škôlku?
-                </h2>
-                <p className="mt-2 text-sm leading-relaxed text-forest/70 sm:text-base">
-                  Radi vám odpovieme na otázky o škôlke pre šteniatka.
-                </p>
-              </div>
-
-              <div className="mx-auto mt-6 max-w-md rounded-3xl bg-card p-5 shadow-card sm:p-6">
-                <div className="lg:hidden">
-                  <ContactRevealButton onClick={() => openForm("puppy_landing_bottom")} />
-                </div>
-                <div className="hidden lg:block">
-                  <PuppyForm source="puppy_landing_bottom_desktop_inline" />
-                </div>
-              </div>
+        <section id="puppy-bottom-contact" className="bg-card py-10 sm:py-16">
+          <div className="mx-auto max-w-2xl px-4">
+            <div className="mx-auto mb-5 text-center">
+              <h2 className="section-title text-3xl sm:text-4xl">Je už vaše šteniatko pripravené na škôlku?</h2>
+              <p className="mt-2 text-sm leading-relaxed text-forest/70 sm:text-base">Radi vám odpovieme na otázky o škôlke pre šteniatka.</p>
+            </div>
+            <div data-lead-form-shell className="form-liquid-surface rounded-3xl border border-forest/10 bg-white p-4 shadow-card sm:p-6">
+              <LeadStepForm trackingSource="puppy_landing_bottom" presetInterest={LEAD_STEP_INTERESTS[0].value} contactOnly compact hideContactDescription />
             </div>
           </div>
         </section>

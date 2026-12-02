@@ -1,24 +1,24 @@
 {
   "version": 1,
-  "base": "7f7dceb9771157c668515b9f1e1796e1b212f953",
-  "fingerprint": "e51b944860575bf6cf8141ab4800d28b286a43d82ac61851ed12f6bce8ef4fbf",
+  "base": "d648b76fbfc34f438ec19a1bc1250def7777f4e9",
+  "fingerprint": "89fcfea1f93f482b3a382d7b2ae748dff8d11556b0ab551e48b495109da96451",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Owner's updated 02.12 request: puppy-only landing, same LEAD pictures and dockless Aria, no Hero subtitle/CTA or normal Hero form, single existing checker in Hero, reviews immediately following, no puppy question or embedded checker in chat. Reviewed exact route, opt-in shared chat props and existing browser fixture. LEAD/TEST defaults unchanged; no backend, consent or transport changes. Preserve full required CI fallback. Receipt describes review, not passing tests.",
+  "scopeEvidence": "Owner's physical mobile screenshots and acceptance correction: puppy route only. Shared checker and LeadStepForm get opt-in appearance/contact-only mode, default behavior unchanged. Reuse actual LEAD pricing components and first visit layout; preserve existing prices, age note, vaccine criteria, privacy, lead transport, recovery and route SEO. Reviewed existing required browser runner, shared contact fixture and static mobile dock assertions. No local checkout/runtime available; CI must verify exact candidate, full fail-closed scope for shared component changes. No manual real leads.",
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "c03bd3b9646755713a24e38d753242ba07c0bd5b30cfc365da5c8238d1f30f5b",
+      "digest": "d44dc9b756d69819def56eb1d635abf368bcf0d82b99d15e81367cd4352ac1fc",
       "status": "updated",
-      "evidence": "Retain canonical/SEO, eligibility, vaccine handoff and synthetic contact retry/conversion; replace retired puppy dock and Hero CTA assertions with actual dockless chat, separate puppy tracking, pricing question, single Hero checker, photo layout, review order and direct contact launcher. Shared LEAD/TEST assertions unchanged. Desktop regression requires nonzero usable tile width/height before real click; fixes collapsed grid caused by a paid-layout selector whose sizing variable was absent on puppy route.",
-      "approvedContract": "Owner explicitly requested 02.12 puppy Hero checker only, no Hero copy/CTA and LEAD-style Aria without puppy question.",
-      "securityPreserved": true
+      "approvedContract": "Owner explicitly requested 3 benefits in one row, compact checker with progressive line and step counter, removal of ticker, LEAD pricing and first visit design, eligibility CTA below steps, one friendship CTA, and direct preset information contact at bottom.",
+      "securityPreserved": true,
+      "evidence": "Existing 320/375/390/430 and desktop real image geometry/load/lightbox, Aria, vaccination handoff, lead retry/recovery, attribution and consent preserved. New assertions row geometry, actual 50%/100% progress and accessible step numbers, shared pricing cards and three visit steps, CTA count and checker anchor, contact-only fixed interest and distinct source via intercepted synthetic submit. Existing unit selector unaffected."
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "1c9c15c6b245825e2591c7d41b9368f5ee4f7f3cc98eae35ab059bf4d0f98cae",
       "status": "current",
-      "evidence": "Reviewed existing selector regression: puppy route plus shared chat changes retain fail-closed full regression; no selector change."
+      "evidence": "Read existing unit impact selector fixture; no policy/runner change, shared checker/form dependency remains full fallback."
     }
   ]
 }

@@ -3494,12 +3494,13 @@ async function assertPaidInterestModal(browser,engine){
                 const title = root.querySelector('h1').getBoundingClientRect();
                 const pills = root.querySelector('[data-puppy-hero-pills]').getBoundingClientRect();
                 const checker = root.querySelector('#aria-puppy-check').getBoundingClientRect();
-                return {count:photos.length, sameRow:!!a&&!!b&&Math.abs(a.top-b.top)<2&&Math.abs(a.height-b.height)<2,
+                const badges = [...root.querySelector('[data-puppy-hero-pills]').children].map(el=>el.getBoundingClientRect());
+                return {badges:badges.length===3&&badges.every(b=>Math.abs(b.top-badges[0].top)<2&&b.width>0&&b.right<=innerWidth),count:photos.length, sameRow:!!a&&!!b&&Math.abs(a.top-b.top)<2&&Math.abs(a.height-b.height)<2,
                   fits:!!a&&!!b&&a.left>=0&&b.right<=innerWidth+1&&a.width>90&&b.width>90,
                   order:!!a&&title.bottom<=a.top&&a.bottom<=pills.top&&pills.bottom<=checker.top,
                   targets:!root.querySelector('.hero-cta-primary,.hero-cta-secondary,[data-lead-step-form],[data-puppy-hero-actions]')&&document.querySelectorAll('#aria-puppy-check').length===1&&root.nextElementSibling?.id==='recenzie'};
               });
-              if(hero.count!==2||!hero.sameRow||!hero.fits||!hero.order||!hero.targets)
+              if(!hero.badges||hero.count!==2||!hero.sameRow||!hero.fits||!hero.order||!hero.targets)
                 throw new Error('Puppy mobile Hero geometry '+width+' '+JSON.stringify(hero));
               const boundary = await page.evaluate(() => {
                 const el = document.getElementById('puppy-first-visit');
@@ -3578,10 +3579,14 @@ async function assertPaidInterestModal(browser,engine){
             const inline = page.locator('#aria-puppy-check');
             await inline.scrollIntoViewIfNeeded();
             await inline.locator('[data-aria-puppy-step="age"]').waitFor({ state: 'visible' });
+            if (await inline.locator('[data-puppy-progress] [role="progressbar"]').getAttribute('aria-valuenow')!=='1' || !await inline.getByText('Krok 1 z 2',{exact:true}).isVisible()) throw new Error('Puppy checker progress step one missing');
+            await page.waitForFunction(()=>{const b=document.querySelector('#aria-puppy-check [role="progressbar"]');return b&&b.clientWidth>100&&Math.abs(b.firstElementChild.clientWidth/b.clientWidth-.5)<.03;});
             if (await inline.getByText(/Plemeno \(voliteľné\)/).count())
               throw new Error('Breed must not be asked in puppy age step');
             await centerFixtureControl(inline.getByRole('button', { name: /Pokračovať na očkovania/ }));
             await inline.getByRole('button', { name: /Pokračovať na očkovania/ }).click();
+            if (await inline.locator('[data-puppy-progress] [role="progressbar"]').getAttribute('aria-valuenow')!=='2' || !await inline.getByText('Krok 2 z 2',{exact:true}).isVisible()) throw new Error('Puppy checker progress step two missing');
+            await page.waitForFunction(()=>{const b=document.querySelector('#aria-puppy-check [role="progressbar"]');return b&&b.clientWidth>100&&Math.abs(b.firstElementChild.clientWidth/b.clientWidth-1)<.03;});
             if (!await inline.locator('[data-aria-puppy-step="vaccines"]').count())
               throw new Error('Vaccination step missing');
             for (let i = 0; i < 3; i++) {
@@ -3687,6 +3692,29 @@ async function assertPaidInterestModal(browser,engine){
             const receiptDialog = page.getByRole('dialog').last();
             await receiptDialog.getByRole('button', { name: 'Close' }).click();
             await receiptDialog.waitFor({ state: 'hidden' });
+            const bottom=page.locator('#puppy-bottom-contact [data-lead-step-form]');
+            if(await bottom.getAttribute('data-lead-step')!=='2'||await bottom.getAttribute('data-lead-contact-only')!=='true'||
+              await bottom.getByRole('button',{name:'Späť',exact:true}).count()||await bottom.locator('input[name="zaujem"]:visible').count())
+              throw new Error('Puppy bottom contact must begin directly with preset information interest');
+            if(await page.getByRole('button',{name:'Toto hľadám pre svoje šteniatko',exact:true}).count()!==1||
+              await page.locator('#puppy-benefits').getByRole('button',{name:/Toto hľadám/}).count()||
+              await page.locator('#puppy-pricing [data-lead-price-card]').count()!==2||
+              await page.locator('#puppy-first-visit [data-first-visit-step]').count()!==3)
+              throw new Error('Puppy section or CTA contract');
+            const visitCta=page.locator('[data-puppy-visit-check]');
+            await activateFixtureControl(visitCta);
+            await page.waitForFunction(()=>document.getElementById('aria-puppy-check').getBoundingClientRect().top>=-10&&document.getElementById('aria-puppy-check').getBoundingClientRect().top<innerHeight);
+            await centerFixtureControl(bottom.locator('input[name="meno"]'));
+            await bottom.locator('input[name="meno"]').fill('Test informácie');
+            await bottom.locator('input[name="telefon"]').fill('912345678');
+            await bottom.locator('input[name="plemeno"]').fill('Kríženec');
+            await centerFixtureControl(bottom.locator('input[type="checkbox"][required]'));
+            await bottom.locator('input[type="checkbox"][required]').check();
+            await activateFixtureControl(bottom.getByRole('button',{name:'Odoslať záujem'}));
+            await page.locator('#puppy-bottom-contact [data-lead-step-success]').waitFor({state:'visible'});
+            const bottomLead=syntheticLeads.at(-1);
+            if(bottomLead.cta_source!=='puppy_landing_bottom'||bottomLead.interest_reason!=='Chcem sa informovať o škôlke'||bottomLead.puppy_check)
+              throw new Error('Puppy direct contact lost preset/source or fabricated checker answers');
             await page.evaluate(() => window.scrollTo(0, 0));
             await page.waitForTimeout(120);
           }
