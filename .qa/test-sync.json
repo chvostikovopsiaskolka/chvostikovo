@@ -1,17 +1,17 @@
 {
   "version": 1,
   "base": "7f7dceb9771157c668515b9f1e1796e1b212f953",
-  "fingerprint": "4c5f4f880078f523af943f0a6fe1873661064a95a7a8f9e5c5daa150c9aa6019",
+  "fingerprint": "d3383b568cd11ae376250d70db4063700a373dbc55b5cbbdfc148bdeb93716e4",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Owner 02.12.2026: replace automatic review carousel with manual pairs on HOME/EN shared Hero, LEAD and puppy; no dog photos yet; remove only redundant LEAD exploration CTA and its event producer. Existing form-opening HOME CTA, phone, FAQ, Aria, consent, real reviews, CRM, historic analytics preserved. Shared component and route changes require full form and Chromium/WebKit coverage; no selector narrowing.",
+  "scopeEvidence": "Owner 02.12.2026: replace automatic review carousel with manual pairs on HOME/EN shared Hero, LEAD and puppy; no dog photos yet; remove only redundant LEAD exploration CTA and its event producer. Existing form-opening HOME CTA, phone, FAQ, Aria, consent, real reviews, CRM, historic analytics preserved. Shared component and route changes require full form and Chromium/WebKit coverage; no selector narrowing. Owner refinement 02.12.2026: partition the 16 existing SK reviews into distinct 8 + 8, upper two per page (four pages), lower individual horizontal cards immediately after pricing, before LEAD first visit and HOME registration; EN existing 10 translations split 6 + 4; puppy unchanged; no photos or Aria animation yet.",
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "6926850cc20e13d2162da7a468c1199be1ac360157fc1379ff9c411a6d61b860",
+      "digest": "afba1a677579e1c67eb28e985fd7a35979d7d482acd34fd89219b2aeae48abb3",
       "status": "updated",
-      "evidence": "Replace superseded paid Hero exploration click expectation with absence of CTA and event; keep real FAQ/chat/form controls, no synthetic conversion and all other tracking/submission checks. Adapt fold geometry to photos and existing form. Add real review pair layout at 320/390/1280, no autoplay, native end scroll and pagination return, including puppy; preserve Google attribution and read-more controls.",
-      "approvedContract": "Owner explicitly requested 02.12.2026 manual two-review pages with visible next pair and dots; remove redundant LEAD Hero CTA and future tracking, preserve existing enquiry and Aria.",
+      "evidence": "Replace superseded paid Hero exploration click expectation with absence of CTA and event; keep real FAQ/chat/form controls, no synthetic conversion and all other tracking/submission checks. Adapt fold geometry to photos and existing form. Add real review pair layout at 320/390/1280, no autoplay, native end scroll and pagination return, including puppy; preserve Google attribution and read-more controls. Additional existing browser fixture verifies exact author counts and no duplicates, unique IDs, immediate after-pricing section order, upper four SK pages, lower eight SK single-card pages, native scroll and no autoplay at 320/390/1280; update HOME registration adjacency without deleting the registration check. EN split uses existing translations.",
+      "approvedContract": "Owner explicitly requested 02.12.2026 manual two-review pages with visible next pair and dots; remove redundant LEAD Hero CTA and future tracking, preserve existing enquiry and Aria. Owner explicitly approved split and after-pricing single cards on HOME and LEAD; no changes to other enquiry/navigation/consent/security flows.",
       "securityPreserved": true
     },
     {

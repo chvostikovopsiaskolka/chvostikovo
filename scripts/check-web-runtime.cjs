@@ -1334,11 +1334,10 @@ async function assertLeadAcceptance(browser, engine) {
       await reviews.locator('[data-lead-review-heading]').waitFor({state:'visible'});
       const reviewState=await reviews.evaluate(el=>{
         const h=el.querySelector('h2'),p=el.querySelector('[data-lead-review-heading] p'),a=h.getBoundingClientRect(),b=p.getBoundingClientRect();
-        return {white:getComputedStyle(el).backgroundColor==='rgb(255, 255, 255)',padding:parseFloat(getComputedStyle(el).paddingTop),order:el.nextElementSibling?.id==='lead-pricing'&&document.getElementById('lead-first-visit')?.nextElementSibling?.id==='lead-photo-carousel',title:h.textContent.trim(),stars:p.textContent.includes('★★★★★')&&p.textContent.includes('5 z 5 na Google'),stack:b.top>=a.bottom,card:!!el.querySelector('[data-review-card]'),paws:!!el.querySelector('[aria-hidden="true"] svg')};
+        return {white:getComputedStyle(el).backgroundColor==='rgb(255, 255, 255)',padding:parseFloat(getComputedStyle(el).paddingTop),order:el.nextElementSibling?.id==='lead-pricing'&&document.getElementById('lead-pricing')?.nextElementSibling?.id==='recenzie-dalsie'&&document.getElementById('recenzie-dalsie')?.nextElementSibling?.id==='lead-first-visit'&&document.getElementById('lead-first-visit')?.nextElementSibling?.id==='lead-photo-carousel',title:h.textContent.trim(),stars:p.textContent.includes('★★★★★')&&p.textContent.includes('5 z 5 na Google'),stack:b.top>=a.bottom,card:!!el.querySelector('[data-review-card]'),paws:!!el.querySelector('[aria-hidden="true"] svg')};
       });
       if(!reviewState.white||reviewState.padding<24||!reviewState.order||reviewState.title!=='Viac ako 100 spokojných psíkov'||!reviewState.stars||!reviewState.stack||!reviewState.card||!reviewState.paws)throw Error('LEAD reviews '+JSON.stringify(reviewState));
-      // The carousel cards intentionally move horizontally. Center the
-      // stationary section heading, not an endlessly moving card.
+      // Center the stationary review heading without changing manual scroll state.
       await centerFixtureControl(reviews.locator('[data-lead-review-heading]'));
       await page.waitForFunction(()=>getComputedStyle(document.querySelector('[data-aria-guide]')).visibility!=='hidden');
       console.log('PASS '+engine+' LEAD cookies/reviews/hero/submit/launcher '+(ua===safariUA?'Safari UA':'FB UA')+' restricted='+restricted);
@@ -1856,6 +1855,24 @@ async function assertPaidInterestModal(browser,engine){
             // APP-01: the Google mark, author and five stars must occupy one
             // compact horizontal row aligned to the quote, in SK and EN.
             const reviewSelector = url.pathname === '/en/dog-daycare-kosice/' ? '#reviews' : '#recenzie';
+            const splitReviews=['/', '/psia-skolka-kosice/', '/en/dog-daycare-kosice/'].includes(url.pathname);
+            const englishReviews=url.pathname==='/en/dog-daycare-kosice/';
+            const lowerSelector=englishReviews?'#more-reviews':'#recenzie-dalsie';
+            if(splitReviews){
+              const upper=page.locator(reviewSelector),lower=page.locator(lowerSelector);
+              if(await upper.count()!==1||await lower.count()!==1)throw new Error('Exactly two unique review sections required');
+              const upperNames=await upper.locator('figure figcaption').allTextContents();
+              const lowerNames=await lower.locator('figure figcaption').allTextContents();
+              const allNames=[...upperNames,...lowerNames].map(x=>x.trim());
+              if(upperNames.length!==(englishReviews?6:8)||lowerNames.length!==(englishReviews?4:8)||new Set(allNames).size!==allNames.length)
+                throw new Error('Review partition must contain all distinct original authors '+JSON.stringify({upper:upperNames,lower:lowerNames}));
+              const order=await lower.evaluate((el,isLead)=>{
+                const pricing=document.getElementById(isLead?'lead-pricing':el.id==='more-reviews'?'pricing':'cennik');
+                return pricing?.nextElementSibling===el&&(isLead?el.nextElementSibling?.id==='lead-first-visit':!!el.nextElementSibling?.matches('section'));
+              },url.pathname==='/psia-skolka-kosice/');
+              if(!order)throw new Error('Second review section must directly follow pricing');
+              if(await upper.locator('[data-review-page]').count()!==(englishReviews?3:4)||await lower.locator('[data-review-page]').count()!==(englishReviews?4:8))throw new Error('Incorrect review pagination count');
+            }
             for (const reviewWidth of [320, 390, 1280]) {
               await page.setViewportSize({ width: reviewWidth, height: 900 });
               const byline = await page.locator(reviewSelector + ' figure').first().evaluate(card => {
@@ -1899,6 +1916,21 @@ async function assertPaidInterestModal(browser,engine){
                 await page.waitForFunction(selector=>document.querySelector(selector+' [data-review-page]:last-child')?.getAttribute('aria-current')==='true',reviewSelector);
                 await dots.first().evaluate(el=>el.click());
                 await page.waitForFunction(selector=>document.querySelector(selector+' [data-review-manual]').scrollLeft<2,reviewSelector);
+                if(splitReviews){
+                  const lower=page.locator(lowerSelector+' [data-review-manual]');
+                  if(await lower.count()!==1)throw new Error('Manual lower review carousel missing');
+                  const row=await lower.evaluate(el=>{
+                    const pages=[...el.querySelectorAll('[data-review-pair]')],a=pages[0].getBoundingClientRect(),b=pages[1].getBoundingClientRect(),root=el.getBoundingClientRect();
+                    return {single:pages.every(p=>p.querySelectorAll('figure').length===1),horizontal:Math.abs(a.top-b.top)<2&&b.left>=a.right,peek:(root.right-b.left)/root.width,scroll:el.scrollLeft,pageSize:el.dataset.reviewPageSize};
+                  });
+                  if(!row.single||!row.horizontal||row.pageSize!=='1'||row.peek<0.05||row.peek>0.20)throw new Error('Lower review cards must be individual and horizontally adjacent '+JSON.stringify(row));
+                  await page.waitForTimeout(350);
+                  if(Math.abs(await lower.evaluate(el=>el.scrollLeft)-row.scroll)>2)throw new Error('Lower reviews must not autoplay');
+                  await lower.evaluate(el=>{el.scrollLeft=el.scrollWidth-el.clientWidth});
+                  await page.waitForFunction(selector=>document.querySelector(selector+' [data-review-page]:last-child')?.getAttribute('aria-current')==='true',lowerSelector);
+                  await page.locator(lowerSelector+' [data-review-page]').first().evaluate(el=>el.click());
+                  await page.waitForFunction(selector=>document.querySelector(selector+' [data-review-manual]').scrollLeft<2,lowerSelector);
+                }
               }
             }
             await page.setViewportSize({ width: 390, height: 844 });
@@ -3253,7 +3285,7 @@ async function assertPaidInterestModal(browser,engine){
               await enquiry.getByRole('button', { name: 'Späť' }).click();
               const hasCorrectOrder = await page.evaluate(() => {
                 const ids = window.location.pathname === '/psia-skolka-kosice/'
-                  ? ['aria-hero-form', 'aria-first-visit-form', 'recenzie', 'lead-pricing', 'lead-first-visit', 'lead-photo-carousel', 'aria-caretakers', 'aria-about',
+                  ? ['aria-hero-form', 'aria-first-visit-form', 'recenzie', 'lead-pricing', 'recenzie-dalsie', 'lead-first-visit', 'lead-photo-carousel', 'aria-caretakers', 'aria-about',
                       'lead-benefits', 'lead-requirements', 'aria-puppy-check', 'aria-mosaic', 'lead-friendship-form', 'lead-faq']
                   : ['recenzie', 'aria-caretakers', 'aria-about', 'aria-early-faq', 'aria-mosaic',
                      'lead-benefits', 'lead-pricing', 'lead-requirements', 'lead-faq',
@@ -3781,7 +3813,7 @@ async function assertPaidInterestModal(browser,engine){
                     centeredFullWidthTaxi:Math.abs((taxi.getBoundingClientRect().left+taxi.getBoundingClientRect().right-included.left-prices.right)/2)<3,
                     faqContactResponsiveWidth:(()=>{const card=faq.querySelector('[data-home-faq-contact]'), question=faq.querySelector('button[aria-expanded]');if(!card||!question)return false;const c=card.getBoundingClientRect(),q=question.getBoundingClientRect();return c.width<=q.width+2 && (innerWidth>=1024?Math.abs(c.width-q.width)<2:c.width<=512+2) && card.scrollWidth<=card.clientWidth+2 && getComputedStyle(card).backgroundColor==='rgba(255, 252, 248, 0.94)';})(),
                     singleHomeFaq:!document.getElementById('home-early-faq') && faq.querySelectorAll('button[aria-expanded]').length===9 && !faq.querySelector('a[href="/caste-otazky"]') && !!faq.querySelector('[data-home-faq-contact]') && [...faq.querySelectorAll('button')].some(b=>b.textContent.includes('Pre koho je škôlka určená?')) && !document.querySelector('#starostlivost button[aria-expanded]') && !document.querySelector('#podmienky a[href="#aria-puppy-check"]'),
-                    applicationAfterPricing:document.getElementById('cennik').nextElementSibling?.id==='psie-priatelstva' && document.querySelector('[data-home-puppy-checker]').nextElementSibling?.id==='cennik' && document.getElementById('psie-priatelstva').nextElementSibling?.id==='podmienky' && document.querySelectorAll('#aria-puppy-check').length===1,
+                    applicationAfterPricing:document.getElementById('cennik').nextElementSibling?.id==='recenzie-dalsie' && document.getElementById('recenzie-dalsie').nextElementSibling?.id==='psie-priatelstva' && document.querySelector('[data-home-puppy-checker]').nextElementSibling?.id==='cennik' && document.getElementById('psie-priatelstva').nextElementSibling?.id==='podmienky' && document.querySelectorAll('#aria-puppy-check').length===1,
                     orangeRequirementHeadings:[...document.querySelectorAll('#podmienky article h3')].every(el=>getComputedStyle(el).color==='rgb(255, 164, 20)'),
                     approvedMainDock:(()=>{const style=getComputedStyle(dock.querySelector('.mobile-dock-bar'));return style.boxShadow.includes('inset') && style.backgroundImage.includes('gradient') && (style.backdropFilter||style.webkitBackdropFilter||'').includes('blur');})(),
                     mainMenuOrder:[...dock.querySelectorAll('.mobile-dock-bar > a')].filter(el=>el.getClientRects().length).map(el=>el.getAttribute('href')).join('|')===(innerWidth<1024?'/|/#cennik|/#podmienky|/#priestory|/produkty':'/|/#o-nas|/#cennik|/#podmienky|/produkty') && dock.querySelector('.mobile-dock-apply')?.textContent.includes('Prihláška'),

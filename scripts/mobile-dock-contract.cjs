@@ -107,7 +107,7 @@ const pricing = info.slice(info.indexOf("export function Pricing("), info.indexO
 const friendshipApplication = story.slice(story.indexOf("export function FriendshipApplication("), story.indexOf("export function Why()"));
 assert(friendshipApplication.includes('data-home-friendship-form') && friendshipApplication.includes('<LongForm collapsible') && !friendshipApplication.includes('<FormDialog'), "Friendship uses a single expandable inline full application");
 assert(read("src/components/site/Forms.tsx").includes('hidden={!expanded} disabled={!expanded}') && read("src/components/site/Forms.tsx").includes('if (!expanded) return;'), "Collapsed registration must not submit");
-assert(read("src/routes/index.tsx").includes('<Pricing interestMode homeLayout />\n        <FriendshipApplication />') && !read("src/routes/index.tsx").includes('<Why />'), "Registration follows pricing; no duplicate Why section");
+assert(read("src/routes/index.tsx").includes('<Pricing interestMode homeLayout />\n        <Reviews variant="after-pricing" reviewGroup="lower" />\n        <FriendshipApplication />') && !read("src/routes/index.tsx").includes('<Why />'), "Registration follows lower reviews immediately after pricing; no duplicate Why section");
 assert(!why.includes("<LongForm") && !why.includes("<LeadStepForm") && !why.includes('href={`tel:') && !why.includes("home_why_application"), "Why retains article but not duplicated contact/application actions");
 assert(!friendshipApplication.includes("<LeadStepForm") && read("src/routes/index.tsx").includes("<FriendshipApplication />"), "Homepage friendship must not open a short inquiry");
 assert(first.includes("Dohodnúť úvodnú návštevu") && first.includes('trackingSource="home_first_visit_interest"') && !first.includes("hideInterest") && !first.includes("interestValue"), "Intro visit CTA must show the ordinary required interest options");
@@ -207,8 +207,10 @@ assert(reviewComponent.includes('data-review-card') &&
 assert(reviewComponent.includes('data-review-manual="true"') &&
        reviewComponent.includes('data-review-pair={i}') &&
        reviewComponent.includes('data-review-pagination') &&
-       reviewComponent.includes('reviews.slice(i * 2, i * 2 + 2)') &&
-       reviewComponent.includes('variant === "lead" ? <ManualReviewCarousel') &&
+       reviewComponent.includes('reviews.slice(i * pageSize, i * pageSize + pageSize)') &&
+       reviewComponent.includes('pageSize={afterPricing ? 1 : 2}') &&
+       reviewComponent.includes('allReviews.slice(0, splitAt)') &&
+       reviewComponent.includes('allReviews.slice(splitAt)') &&
        read('src/routes/psia-skolka-pre-steniatka.tsx').includes('<Reviews reviews={PUPPY_REVIEWS} manualPairs />'),
        "Home, paid LEAD and puppy use native manual pairs of original reviews");
 assert(firstVisitComponent.includes("export const FIRST_VISIT_STEPS") &&
@@ -337,7 +339,7 @@ assert(hero.includes('data-home-hero-photos') &&
        read('src/routes/index.tsx').includes('data-home-hero-revealed-form') &&
        read('src/routes/index.tsx').includes('trackingSource="home_hero_interest_mobile" questionInHeading compact'),
        "Mobile home Hero retains photos and CTA-revealed compact shared enquiry");
-assert(hero.includes('<Reviews variant="hero" language={language} manualPairs />') &&
+assert(hero.includes('<Reviews variant="hero" language={language} manualPairs reviewGroup="upper" />') &&
        read('src/routes/index.tsx').includes('{heroInquiryOpen && (') &&
        english.includes('{heroInquiryOpen && <section') &&
        !read('src/routes/index.tsx').includes('<Reviews variant="hero" />') &&
@@ -348,7 +350,10 @@ assert(hero.includes('<Reviews variant="hero" language={language} manualPairs />
        paid.includes('data-lead-form-intro className="sr-only"') &&
        paid.includes('data-paid-hero-inline') && paid.includes('{heroFormSection}</div>') &&
        campaignOrder.indexOf('{leadReviewsSection}') < campaignOrder.indexOf('{pricingSection}') &&
-       campaignOrder.indexOf('{pricingSection}') < campaignOrder.indexOf('{firstVisitSection}') &&
+       campaignOrder.indexOf('{pricingSection}') < campaignOrder.indexOf('<Reviews variant="after-pricing" reviewGroup="lower" />') &&
+       campaignOrder.indexOf('<Reviews variant="after-pricing" reviewGroup="lower" />') < campaignOrder.indexOf('{firstVisitSection}') &&
+       paidLeadCurrent.includes('<Reviews variant="lead" reviewGroup="upper" />') &&
+       english.includes('<Pricing interestMode homeLayout language="en" />\n      <Reviews variant="after-pricing" language="en" reviewGroup="lower" />\n      <FriendshipApplication language="en" />') &&
        campaignOrder.indexOf('{firstVisitSection}') < campaignOrder.indexOf('{leadPhotoGallery}'),
        "Compact enquiries replace hero reviews; reviews precede pricing and photos follow the three first-visit steps");
 assert(leadContact.indexOf('<InquiryDogFields language={language}') < leadContact.indexOf('data-inquiry-owner-row') &&

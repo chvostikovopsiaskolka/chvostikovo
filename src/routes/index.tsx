@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Header } from "@/components/site/Header";
 import { Hero } from "@/components/site/Hero";
 import { Gallery } from "@/components/site/Gallery";
-import { ReviewReasons } from "@/components/site/Reviews";
+import { ReviewReasons, Reviews } from "@/components/site/Reviews";
 import { Care, About, Partners, FriendshipApplication } from "@/components/site/Story";
 import { Requirements, FirstVisit, Pricing, Faq, HOME_PRIMARY_FAQ } from "@/components/site/Info";
 import { UsefulInfo } from "@/components/site/UsefulInfo";
@@ -108,6 +108,7 @@ function Index() {
         <DaycarePhotoCarousel />
         <HomePuppyChecker />
         <Pricing interestMode homeLayout />
+        <Reviews variant="after-pricing" reviewGroup="lower" />
         <FriendshipApplication />
         <Requirements />
         <Care showEmbeddedFriendship={false} showInterest={false} showContextFaq={false} homeCombined />
