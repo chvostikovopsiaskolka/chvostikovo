@@ -3484,9 +3484,9 @@ async function assertPaidInterestModal(browser,engine){
               if (await aria.getAttribute('data-aria-stage') !== 'intro' ||
                   !await speech.isVisible() || await speech.getAttribute('data-aria-suppressed') !== 'false')
                 throw new Error('Puppy Aria introduction must remain visible at ' + width);
-              const geometry = await aria.locator('[data-aria-dock]').boundingBox();
+              const geometry = await aria.locator('[data-aria-chat-trigger]').boundingBox();
               if (!geometry || geometry.x < 0 || geometry.x + geometry.width > width + 2)
-                throw new Error('Puppy Aria dock clipped on mobile at ' + width);
+                throw new Error('Puppy Aria launcher clipped on mobile at ' + width);
               const hero = await page.evaluate(() => {
                 const root = document.querySelector('[data-puppy-hero]');
                 const photos = [...root.querySelectorAll('[data-puppy-hero-photo]')];

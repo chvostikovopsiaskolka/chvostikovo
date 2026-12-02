@@ -16,6 +16,7 @@ import { AriaPuppyChecker } from "@/components/site/AriaPuppyChecker";
 import type { PuppyCheckInput } from "@/lib/inquiry";
 import { LEAD_STEP_INTERESTS } from "@/components/site/LeadStepForm";
 import { LandingMobilePricing } from "@/components/site/LandingMobilePricing";
+import { InfoTicker } from "@/components/site/InfoTicker";
 import { DaycarePhotoCarousel } from "@/components/site/DaycarePhotoCarousel";
 import { FriendshipFeature } from "@/components/site/FriendshipFeature";
 import { FirstVisitPhoto } from "@/components/site/FirstVisitPhoto";
@@ -212,14 +213,7 @@ function PuppyDaycarePage() {
                 Noví kamoši. Nové zážitky.
                 <span className="block text-[#b82e7f]">Deň plný objavovania.</span>
               </h1>
-              <div data-puppy-hero-pills data-hero-benefits className="order-2 mx-auto mt-4 flex w-full flex-wrap justify-center gap-1.5 lg:mt-3 lg:flex-nowrap lg:gap-3">
-                {["Postupná socializácia", "Hra aj oddych", "Úvodná návšteva zadarmo"].map((item) => (
-                  <span key={item} className="rounded-lg bg-[#ffa414] px-2 py-1.5 text-center font-display text-[clamp(10px,2.9vw,13px)] font-bold leading-tight text-[#26322b] lg:flex-1 lg:px-3 lg:text-sm">
-                    {item}
-                  </span>
-                ))}
-              </div>
-              <div data-puppy-hero-photos data-lead-hero-photos className="order-1 mx-auto mt-3 grid w-full max-w-[640px] grid-cols-2 gap-2.5 sm:gap-4 lg:mt-4">
+              <div data-puppy-hero-photos data-lead-hero-photos className="mx-auto mt-3 grid w-full max-w-[640px] grid-cols-2 gap-2.5 sm:gap-4 lg:mt-4">
                 {PUPPY_HERO_PHOTOS.map((photo, index) => (
                   <button key={photo.src} data-puppy-hero-photo={index + 1} data-lead-hero-photo={index + 1} type="button"
                     aria-label={"Zobraziť fotografiu: " + photo.alt} onClick={() => setHeroPhotoOpen(index)}
@@ -228,6 +222,13 @@ function PuppyDaycarePage() {
                       fetchPriority={index === 0 ? "high" : "auto"} decoding="async"
                       className="absolute inset-0 size-full object-cover object-[50%_30%] lg:object-top" />
                   </button>
+                ))}
+              </div>
+              <div data-puppy-hero-pills data-hero-benefits className="mx-auto mt-4 flex w-full flex-wrap justify-center gap-1.5 lg:mt-3 lg:flex-nowrap lg:gap-3">
+                {["Postupná socializácia", "Hra aj oddych", "Úvodná návšteva zadarmo"].map((item) => (
+                  <span key={item} className="rounded-lg bg-[#ffa414] px-2 py-1.5 text-center font-display text-[clamp(10px,2.9vw,13px)] font-bold leading-tight text-[#26322b] lg:flex-1 lg:px-3 lg:text-sm">
+                    {item}
+                  </span>
                 ))}
               </div>
             </div>
@@ -242,6 +243,8 @@ function PuppyDaycarePage() {
         </section>
 
         <Reviews reviews={PUPPY_REVIEWS} variant="lead" />
+
+        <InfoTicker />
 
         <LandingMobilePricing id="puppy-pricing" allScreens onInterest={() => openForm("puppy_landing_pricing_20261028")} />
 
