@@ -10,7 +10,6 @@ import {
   Users,
 } from "lucide-react";
 import { Footer } from "@/components/site/Contact";
-import { Header } from "@/components/site/Header";
 import { AriaLeadAssistant } from "@/components/site/AriaLeadAssistant";
 import { AriaPuppyChecker } from "@/components/site/AriaPuppyChecker";
 import type { PuppyCheckInput } from "@/lib/inquiry";
@@ -61,6 +60,16 @@ const FAQ = [
     a: "Ak šteniatku kolektív vyhovuje, často dáva zmysel pravidelnosť približne 1–2× týždenne. Nie je to však univerzálne pravidlo – frekvenciu prispôsobujeme povahe, veku a tomu, ako psík pobyt zvláda.",
   },
 ];
+
+// Reuse the canonical puppy FAQ answers rather than maintaining a second copy.
+const PUPPY_CHAT_QUESTIONS = [
+  ["puppy_age", "Od akého veku?"],
+  ["requirements", "Aké očkovania?"],
+  ["puppy_social", "Musí poznať iné psy?"],
+  ["puppy_big_dogs", "Nebude sa báť veľkých psov?"],
+  ["puppy_play", "Hrá sa celý deň?"],
+  ["puppy_frequency", "Ako často do škôlky?"],
+].map(([id, title], index) => ({ id: id!, title: title!, answer: FAQ[index]!.a }));
 
 const PUPPY_HERO_PHOTOS = [
   { src: leadHeroPhotoOne, alt: "Spokojný psík pri hre v Chvostíkove", width: 1021, height: 1280 },
@@ -166,7 +175,6 @@ function PuppyDaycarePage() {
 
   return (
     <div className="aria-brand-experiment lead-brand-live min-h-screen overflow-x-clip bg-background" data-puppy-landing>
-      <Header landingMinimal hideMobileDock landingTrackingSource="puppy_landing_header_phone" />
       <AriaLeadAssistant
         trackingPrefix="puppy_landing_aria"
         requirementsSectionId="puppy-first-visit"
@@ -174,6 +182,7 @@ function PuppyDaycarePage() {
         sectionNavigation
         portraitSrc={leadAriaHead}
         hidePuppyQuestion
+        contextualQuestions={PUPPY_CHAT_QUESTIONS}
         anchorOverrides={{
           "lead-benefits": "puppy-benefits",
           "lead-first-visit": "puppy-first-visit",
@@ -196,7 +205,7 @@ function PuppyDaycarePage() {
               </p>
               <h1 className="w-full text-[clamp(27px,8.5vw,38px)] leading-[1.07] tracking-[-0.03em] text-[#ffa414] sm:text-5xl lg:text-[clamp(32px,5svh,48px)]" style={{ marginTop: 16 }}>
                 Noví kamoši. Nové zážitky.
-                <span className="block text-[#b82e7f]">Deň plný objavovania.</span>
+                <span data-puppy-title-second className="mt-2 block text-[#b82e7f] sm:mt-3">Deň plný objavovania.</span>
               </h1>
               <div data-puppy-hero-photos className="mx-auto mt-3 grid w-full max-w-[640px] grid-cols-2 gap-2.5 sm:gap-4 lg:mt-4">
                 {PUPPY_HERO_PHOTOS.map((photo, index) => (
@@ -211,7 +220,7 @@ function PuppyDaycarePage() {
               </div>
               <div data-puppy-hero-pills className="mx-auto mt-3 grid w-full max-w-[640px] grid-cols-[minmax(0,1.05fr)_minmax(0,.8fr)_minmax(0,1.25fr)] items-stretch gap-1 sm:gap-2">
                 {["Postupná socializácia", "Hra aj oddych", "Úvodná návšteva zadarmo"].map((item) => (
-                  <span key={item} className="flex min-w-0 items-center justify-center rounded-full bg-[#f8ddeb] px-1 py-1.5 text-center font-display text-[clamp(9px,2.55vw,13px)] font-semibold leading-tight text-forest sm:px-2">
+                  <span key={item} className="flex min-w-0 items-center justify-center rounded-full bg-[#ffa414] px-1 py-1.5 text-center font-display text-[clamp(9px,2.55vw,13px)] font-semibold leading-tight text-[#171717] sm:px-2">
                     {item}
                   </span>
                 ))}
@@ -259,20 +268,20 @@ function PuppyDaycarePage() {
                   <span className="flex size-10 items-center justify-center rounded-2xl bg-[#ffa414] text-[#26322b]">
                     <Icon className="size-5" />
                   </span>
-                  <h3 className="mt-3 font-display text-base font-bold text-[#b82e7f]">{benefitTitle}</h3>
+                  <h3 className="mt-3 font-display text-base font-bold text-[#171717]">{benefitTitle}</h3>
                   <p className="mt-1.5 text-sm leading-relaxed text-forest/70">{text}</p>
                 </article>
               ))}
             </div>
 
-            <p className="mx-auto mt-5 max-w-3xl text-sm leading-relaxed text-forest/70">
+            <p data-puppy-benefits-note className="mx-auto mt-6 max-w-3xl rounded-3xl bg-[#ffe7bd] px-5 py-5 text-base font-bold leading-relaxed text-[#171717] shadow-card sm:px-7 sm:text-lg">
               Škôlka dopĺňa spoločné zážitky, prechádzky a tréning doma. Nenahrádza tréning samostatnosti ani čas strávený s vami.
             </p>
 
           </div>
         </section>
 
-        <FriendshipFeature ctaLabel="Toto hľadám pre svoje šteniatko" onCtaClick={() => openForm("puppy_landing_friendship_20261028")} />
+        <FriendshipFeature />
 
         <div id="puppy-gallery"><DaycarePhotoCarousel /></div>
 
@@ -298,7 +307,7 @@ function PuppyDaycarePage() {
             </div>
             <button data-puppy-visit-check type="button"
               onClick={() => { void trackCookielessInteraction("explore_daycare", "puppy_landing_eligibility"); document.getElementById("aria-puppy-check")?.scrollIntoView({ block: "start" }); }}
-              className="btn-coral mt-8 inline-flex bg-white">Zistiť, či už môže prísť</button>
+              className="btn-coral mt-8 inline-flex w-full max-w-[340px] justify-center bg-white px-6 py-3.5">Zistite, či už môže prísť</button>
           </div>
         </section>
 

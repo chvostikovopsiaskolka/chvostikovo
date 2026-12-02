@@ -1,26 +1,24 @@
 {
   "version": 1,
-  "base": "0419bd09d90e14b89aa80bb67cf0afd8a268d944",
-  "fingerprint": "24e51e24ee256272d7be231204b42621232305386ef0740c6a3459e0152bf9ac",
+  "base": "be9012c771e9d95bec9324e8e423987d57fe55bc",
+  "fingerprint": "6d0f3d056f0d9e1abf5f6e2059ac0204003c4ef0c0b42631a1b4a3d6bc1332fe",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Owner 02.12.2026: replace automatic review carousel with manual pairs on HOME/EN shared Hero, LEAD and puppy; no dog photos yet; remove only redundant LEAD exploration CTA and its event producer. Existing form-opening HOME CTA, phone, FAQ, Aria, consent, real reviews, CRM, historic analytics preserved. Shared component and route changes require full form and Chromium/WebKit coverage; no selector narrowing. Owner refinement 02.12.2026: partition the 16 existing SK reviews into distinct 8 + 8, upper two per page (four pages), lower individual horizontal cards immediately after pricing, before LEAD first visit and HOME registration; EN existing 10 translations split 6 + 4; puppy unchanged; no photos or Aria animation yet. Static CI identified stale exact LEAD orderProof; extend its explicit order and ID mapping, keep older proofs, and prove transition remains full scope via existing unit tests. Integrate approved PR622 without replacing puppy route or shared Aria; its existing variant lead uses manual pairs. Three-way merge retains all independent puppy photo geometry, checker, chat and conversion tests. Full CI retained. Preserve PR626 exactly. MCP CHV-HERO / APP-01 / QA-SCOPE-01: stateful manual review gestures and resize run after existing Hero/form checks; retain original byline test, exact visible CTA, viewport, no autoplay, distinct count, page order, native scrolling, and all PR626 regressions. Failure run46909006546 HOME WebKit CTA missing; scroll/resize state interference hypothesis, not confirmed product cause. No gate removed. CI trigger recovery only: exact product and test file content unchanged after d7054ab6; prior candidate has no reported runs even after reopening PR. Re-submit existing assertion review via contents API, retain exact fingerprint and all mandatory checks.",
+  "scopeEvidence": "Owner's latest puppy-only correction. Remove route header, add headline line gap, orange/black badges, black card titles, emphasized existing note, remove friendship CTA, wider eligibility CTA. Opt-in contextual FAQ from same route canonical FAQ, pricing retained, shared chat default unchanged. Existing checker and contact submission untouched; preserve route analytics. Reviewed browser fixture and current selector policy; shared chat dependency can require full scope, no bypass. No local runtime available; required CI pending.",
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "2542cee9404075790480dfa8575479f316ac05a8dea1d05a8c12a3d789d6a9dc",
+      "digest": "17d13964ac51c9cd7fa511e0cc05cd40c7291c5f2bfbeeae349a75f74bbaaa61",
       "status": "updated",
-      "evidence": "Replace superseded paid Hero exploration click expectation with absence of CTA and event; keep real FAQ/chat/form controls, no synthetic conversion and all other tracking/submission checks. Adapt fold geometry to photos and existing form. Add real review pair layout at 320/390/1280, no autoplay, native end scroll and pagination return, including puppy; preserve Google attribution and read-more controls. Additional existing browser fixture verifies exact author counts and no duplicates, unique IDs, immediate after-pricing section order, upper four SK pages, lower eight SK single-card pages, native scroll and no autoplay at 320/390/1280; update HOME registration adjacency without deleting the registration check. EN split uses existing translations. Preserve all concurrent PR622 puppy-specific Hero, lightbox, checker, pricing/chat and submit/attribution assertions; merge non-overlapping edits. Preserve PR626 puppy checker progress, direct contact preset/source and CTA checks. Move new stateful manual carousel checks to end of existing fixture, with explicit viewport and track resets; exact HOME CTA locator and real viewport diagnostic on failure. Existing visible CTA count, form, security and layout assertions preserved.",
-      "approvedContract": "Owner explicitly requested 02.12.2026 manual two-review pages with visible next pair and dots; remove redundant LEAD Hero CTA and future tracking, preserve existing enquiry and Aria. Owner explicitly approved split and after-pricing single cards on HOME and LEAD; no changes to other enquiry/navigation/consent/security flows.",
-      "securityPreserved": true
+      "approvedContract": "Owner explicitly requested removal of header and friendship CTA, title gap, orange-black badges and black benefit titles, emphasized note, widened eligibility CTA and puppy-focused FAQ with existing price question.",
+      "securityPreserved": true,
+      "evidence": "Preserve existing mobile and desktop photo, checker, consent, attribution, recovery, contact and navigation regressions. Add header absence, colors/gap, actual menu ordering and fit, canonical vaccine reply, next FAQ choice, no duplicate checker or generic requirement widget, tracked question and CTA width. Change previously approved friendship CTA count from one to zero per owner."
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "2f24710b93f651c0bb64183a7a37ec75245eb7e11720ecbc80b67243db484dc1",
-      "status": "updated",
-      "evidence": "Accept precisely the new fixed LEAD order with lower reviews between pricing and first visit; reject wrong variant, duplication and scope narrowing of this insertion. Preserve all prior scope and security tests.",
-      "approvedContract": "Owner explicitly requested the second review section directly between pricing and first visit on LEAD.",
-      "securityPreserved": true
+      "status": "current",
+      "evidence": "Read selector tests for shared chat and unknown scope. No QA policy changes or reduced required test coverage."
     }
   ]
 }

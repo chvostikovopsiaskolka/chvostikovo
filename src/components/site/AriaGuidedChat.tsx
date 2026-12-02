@@ -13,7 +13,8 @@ import { trackCookielessInteraction, trackAriaChatAction } from "@/lib/cookieles
 import { hasAnalyticsConsent } from "@/lib/consent";
 
 type ChatMessage = { id: number; side: "person" | "aria"; text: string; questionId?: string; widget?: "puppy" | "puppy_contact" | "interest" | "other" };
-type Question = { id: string; title: string; answer: string };
+export type AriaChatQuestion = { id: string; title: string; answer: string };
+type Question = AriaChatQuestion;
 
 // Display emphasis without showing formatting markers during typewriter animation.
 const plainChatText = (value: string) => value.replace(/\*\*/g, "");
@@ -90,9 +91,9 @@ const chatQuestions: Question[] = [
   },
 ];
 
-export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefix, formPrefix, dockless = false, portraitSrc = ARIA_HEAD_DATA_URI, hidePuppyQuestion = false }: {
+export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefix, formPrefix, dockless = false, portraitSrc = ARIA_HEAD_DATA_URI, hidePuppyQuestion = false, contextualQuestions }: {
   open: boolean; onClose: () => void; initialQuestionId: "pricing" | "requirements" | null;
-  trackingPrefix: string; formPrefix: string; dockless?: boolean; portraitSrc?: string; hidePuppyQuestion?: boolean;
+  trackingPrefix: string; formPrefix: string; dockless?: boolean; portraitSrc?: string; hidePuppyQuestion?: boolean; contextualQuestions?: AriaChatQuestion[];
 }) {
   function track(action: string) {
     // Never send free-text, names, phone numbers or emails in behavioural events.
@@ -138,7 +139,9 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
   const scrollRef = useRef<HTMLDivElement>(null);
   const nextId = useRef(0);
   const chatId = useId();
-  const unanswered = chatQuestions.filter(question => !answered.includes(question.id) && !(hidePuppyQuestion && question.id === "puppy"));
+  // Context-specific routes retain the canonical price answer and supply their own FAQ.
+  const questionCatalogue = contextualQuestions ? [chatQuestions[0]!, ...contextualQuestions] : chatQuestions;
+  const unanswered = questionCatalogue.filter(question => !answered.includes(question.id) && !(hidePuppyQuestion && question.id === "puppy"));
   // Always offer the next four unanswered FAQ choices in the approved order.
   const visibleQuestions = unanswered.slice(0, 4);
   const introFinished = !introComposing && introLength >= introText.length;
@@ -258,7 +261,7 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
         introComposing || introLength < introText.length ||
         answered.includes(initialQuestionId) || typingId !== null) return;
     const timer = window.setTimeout(() => {
-      const question = chatQuestions.find(item => item.id === initialQuestionId);
+      const question = questionCatalogue.find(item => item.id === initialQuestionId);
       // A direct launcher button is a real visitor selection, not a bot-generated question.
       if (question) ask(question, dockless ? "manual" : "automatic");
     }, 240);
@@ -375,7 +378,7 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
                   {message.widget === "other" && (
                     <div data-aria-chat-other className="space-y-2">
                       <HomeFaqContactForm source={formPrefix === "lead_landing_aria_chat"
-                        ? "lead_landing_aria_chat_other" : "aria_preview_chat_other"} compact
+                        ? "lead_landing_aria_chat_other" : contextualQuestions ? formPrefix + "_other" : "aria_preview_chat_other"} compact
                         onStarted={() => track("other_question_started")}
                         onSent={() => track("other_question_submitted")} />
                       <a href={"tel:" + PHONE} className="flex min-h-11 items-center justify-center rounded-xl border border-[#9e336f]/30 px-3 text-xs font-bold text-[#9e336f]">
@@ -414,7 +417,7 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
                       <DaycareArrivalMap className="rounded-xl" onOpen={() => track("location_map_open")} />
                     </div>
                   )}
-                  {!isTyping && message.questionId === "requirements" && (
+                  {!isTyping && message.questionId === "requirements" && !contextualQuestions && (
                     <div data-aria-chat-requirements className="mt-3 space-y-2 whitespace-normal">
                       {ARIA_PREVIEW_REQUIREMENTS.map((item, index) => (
                         <article key={item.title} className="rounded-2xl border border-forest/10 bg-[#f9f8f3] px-3 py-3">
@@ -446,7 +449,7 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
                 <button key={question.id} type="button" data-aria-chat-question={question.id}
                   onClick={() => ask(question)}
                   className={"min-h-11 min-w-0 rounded-xl border px-2 py-2.5 text-center text-xs font-semibold leading-snug shadow-sm transition-colors focus-visible:outline-2 focus-visible:outline-[#9e336f] " +
-                    (question.id === "requirements" ? "max-[350px]:col-span-2 whitespace-nowrap " : "") +
+                    (question.id === "requirements" && !contextualQuestions ? "max-[350px]:col-span-2 whitespace-nowrap " : "") +
                     (question.id === "puppy"
                       ? "border-[#9e336f]/30 bg-[#f9e5ee] font-extrabold text-[#873063] hover:bg-[#f5d6e5]"
                       : "border-[#e4d9cb] bg-white text-[#26322b] hover:border-[#aa4b00]")}>

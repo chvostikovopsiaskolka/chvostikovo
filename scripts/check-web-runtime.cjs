@@ -3454,8 +3454,8 @@ async function assertPaidInterestModal(browser,engine){
                 robots !== 'index, follow' || !schema.some(value => value.includes('FAQPage')) ||
                 !(await page.title()).includes('šteniatka'))
               throw new Error('Puppy organic SEO canonical, indexing or FAQ contract missing');
-            if (await page.locator('.mobile-dock').count())
-              throw new Error('Puppy route must not render the old mobile dock alongside Aria');
+            if (await page.locator('.mobile-dock, [data-puppy-landing] > header').count())
+              throw new Error('Puppy route must not render header or old mobile dock alongside Aria');
             for (const width of [320, 375, 390, 430]) {
               await page.setViewportSize({ width, height: 844 });
               // CSS scroll-behavior:smooth can leave the previous width's
@@ -3482,13 +3482,16 @@ async function assertPaidInterestModal(browser,engine){
                 const title = root.querySelector('h1').getBoundingClientRect();
                 const pills = root.querySelector('[data-puppy-hero-pills]').getBoundingClientRect();
                 const checker = root.querySelector('#aria-puppy-check').getBoundingClientRect();
-                const badges = [...root.querySelector('[data-puppy-hero-pills]').children].map(el=>el.getBoundingClientRect());
-                return {badges:badges.length===3&&badges.every(b=>Math.abs(b.top-badges[0].top)<2&&b.width>0&&b.right<=innerWidth),count:photos.length, sameRow:!!a&&!!b&&Math.abs(a.top-b.top)<2&&Math.abs(a.height-b.height)<2,
+                const badgeNodes = [...root.querySelector('[data-puppy-hero-pills]').children];
+                const badges = badgeNodes.map(el=>el.getBoundingClientRect());
+                const second = root.querySelector('[data-puppy-title-second]');
+                const design = badgeNodes.every(el=>getComputedStyle(el).backgroundColor==='rgb(255, 164, 20)'&&getComputedStyle(el).color==='rgb(23, 23, 23)')&&parseFloat(getComputedStyle(second).marginTop)>=7;
+                return {design,badges:badges.length===3&&badges.every(b=>Math.abs(b.top-badges[0].top)<2&&b.width>0&&b.right<=innerWidth),count:photos.length, sameRow:!!a&&!!b&&Math.abs(a.top-b.top)<2&&Math.abs(a.height-b.height)<2,
                   fits:!!a&&!!b&&a.left>=0&&b.right<=innerWidth+1&&a.width>90&&b.width>90,
                   order:!!a&&title.bottom<=a.top&&a.bottom<=pills.top&&pills.bottom<=checker.top,
                   targets:!root.querySelector('.hero-cta-primary,.hero-cta-secondary,[data-lead-step-form],[data-puppy-hero-actions]')&&document.querySelectorAll('#aria-puppy-check').length===1&&root.nextElementSibling?.id==='recenzie'};
               });
-              if(!hero.badges||hero.count!==2||!hero.sameRow||!hero.fits||!hero.order||!hero.targets)
+              if(!hero.design||!hero.badges||hero.count!==2||!hero.sameRow||!hero.fits||!hero.order||!hero.targets)
                 throw new Error('Puppy mobile Hero geometry '+width+' '+JSON.stringify(hero));
               const boundary = await page.evaluate(() => {
                 const el = document.getElementById('puppy-first-visit');
@@ -3555,6 +3558,7 @@ async function assertPaidInterestModal(browser,engine){
                 title.bottom<=a.top&&a.bottom<=pills.top&&pills.bottom<=checker.top&&a.left>=0&&b.right<=innerWidth&&root.nextElementSibling?.id==='recenzie';
             });
             if(!desktopHero)throw new Error('Puppy desktop Hero order/geometry');
+            if(await page.locator('[data-puppy-landing] > header:visible').count())throw new Error('Puppy desktop navigation must be removed');
             await page.waitForFunction(()=>[...document.querySelectorAll('[data-puppy-hero-photo] img')].length===2&&
               [...document.querySelectorAll('[data-puppy-hero-photo] img')].every(img=>img.complete&&img.naturalWidth>0));
             const heroImage=page.locator('[data-puppy-hero-photo="1"]');
@@ -3606,11 +3610,21 @@ async function assertPaidInterestModal(browser,engine){
             if(await puppyChat.locator('[data-aria-chat-question="puppy"],[data-aria-chat-puppy-check]').count()||
               await puppyChat.getByText('Prijímate aj šteniatka?',{exact:true}).count())
               throw new Error('Puppy-specific chat must not offer a duplicate checker');
-            if(!await puppyChat.locator('[data-aria-chat-question="pricing"]').count()||
-              !await puppyChat.locator('[data-aria-chat-question="requirements"]').count())
-              throw new Error('Puppy chat lost its pricing/requirements menu');
+            const puppyMenu=puppyChat.locator('[data-aria-chat-questions]');
+            const puppyChoices=await puppyMenu.locator('button').evaluateAll(nodes=>nodes.map(el=>el.dataset.ariaChatQuestion));
+            if(JSON.stringify(puppyChoices)!==JSON.stringify(['pricing','puppy_age','requirements','puppy_social']))
+              throw new Error('Puppy-specific FAQ menu incorrect: '+JSON.stringify(puppyChoices));
+            const menuFits=await puppyMenu.locator('button').evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().height>=44));
+            if(!menuFits)throw new Error('Puppy FAQ choice clipped');
             await puppyChat.locator('[data-aria-chat-question="pricing"]').click();
             await puppyChat.getByText('Aký je cenník škôlky?',{exact:true}).first().waitFor({state:'visible'});
+            await puppyMenu.locator('[data-aria-chat-question="puppy_big_dogs"]').waitFor({state:'visible',timeout:20000});
+            await puppyMenu.locator('[data-aria-chat-question="requirements"]').click();
+            await puppyMenu.locator('[data-aria-chat-question="puppy_play"]').waitFor({state:'visible',timeout:15000});
+            const canonicalVaccineAnswer=await page.locator('#puppy-faq details').nth(1).locator('p').textContent();
+            if(!await puppyChat.getByText(canonicalVaccineAnswer.trim(),{exact:true}).count()||
+              await puppyChat.locator('[data-aria-chat-requirements],[data-aria-chat-puppy-check]').count())
+              throw new Error('Puppy chat must reuse actual vaccine FAQ without generic requirements widget');
             await page.keyboard.press('Escape');
             await puppyChat.waitFor({state:'hidden'});
             await page.evaluate(()=>document.getElementById('puppy-first-visit').scrollIntoView());
@@ -3663,6 +3677,7 @@ async function assertPaidInterestModal(browser,engine){
             for (const [name, source] of [
               ['explore_daycare', 'puppy_landing_aria_chat_open'],
               ['explore_daycare', 'puppy_landing_aria_chat_question_pricing'],
+              ['explore_daycare', 'puppy_landing_aria_chat_question_requirements'],
               ['nav_click', 'puppy_landing_aria_interest'],
               ['inquiry_cta', 'puppy_landing_aria_interest'],
               ['form_submit', 'puppy_landing_aria_interest'],
@@ -3684,12 +3699,15 @@ async function assertPaidInterestModal(browser,engine){
             if(await bottom.getAttribute('data-lead-step')!=='2'||await bottom.getAttribute('data-lead-contact-only')!=='true'||
               await bottom.getByRole('button',{name:'Späť',exact:true}).count()||await bottom.locator('input[name="zaujem"]:visible').count())
               throw new Error('Puppy bottom contact must begin directly with preset information interest');
-            if(await page.getByRole('button',{name:'Toto hľadám pre svoje šteniatko',exact:true}).count()!==1||
+            if(await page.getByRole('button',{name:'Toto hľadám pre svoje šteniatko',exact:true}).count()!==0||
               await page.locator('#puppy-benefits').getByRole('button',{name:/Toto hľadám/}).count()||
               await page.locator('#puppy-pricing [data-lead-price-card]').count()!==2||
               await page.locator('#puppy-first-visit [data-first-visit-step]').count()!==3)
               throw new Error('Puppy section or CTA contract');
+            const note=await page.locator('[data-puppy-benefits-note]').evaluate(el=>({bg:getComputedStyle(el).backgroundColor,weight:Number(getComputedStyle(el).fontWeight),size:parseFloat(getComputedStyle(el).fontSize)}));
+            if(note.bg!=='rgb(255, 231, 189)'||note.weight<700||note.size<16)throw new Error('Puppy benefits note emphasis missing');
             const visitCta=page.locator('[data-puppy-visit-check]');
+            if((await visitCta.textContent()).trim()!=='Zistite, či už môže prísť'||!(await visitCta.evaluate(el=>el.getBoundingClientRect().width>=Math.min(300,innerWidth-32))))throw new Error('Puppy eligibility CTA label/width');
             await activateFixtureControl(visitCta);
             await page.waitForFunction(()=>document.getElementById('aria-puppy-check').getBoundingClientRect().top>=-10&&document.getElementById('aria-puppy-check').getBoundingClientRect().top<innerHeight);
             await centerFixtureControl(bottom.locator('input[name="meno"]'));
