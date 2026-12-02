@@ -216,10 +216,10 @@ const scenarios={
   assert.equal(await taxiToggle.getAttribute('aria-pressed'),'true');
   await page.waitForTimeout(80);if(width===390)await page.screenshot({path:path.join(output,'liquid-v364-reservations-'+dogs+'.png')});
   // A short drag cannot submit; preserve the selected day and taxi. Use a synthetic rejected request for the completed gesture.
-  const submit=page.locator('#bookingPickerSubmitV37');await submit.scrollIntoViewIfNeeded();
+  const submit=page.locator('#bookingPickerSubmitV37');await submit.scrollIntoViewIfNeeded();assert.equal(await submit.textContent(),'Rezervujte potiahnutím');
   await page.evaluate(()=>{window.__swipeOriginalApiV474=api;window.__swipeCallsV474=0;api=async payload=>{if(payload&&['request_booking','request_bookings','request_dogs_bookings','shared_booking_v257'].includes(payload.action)){window.__swipeCallsV474++;throw Error('Synthetic booking failure');}return window.__swipeOriginalApiV474(payload);};});
-  const swipe=async fraction=>submit.evaluate((el,f)=>{const r=el.getBoundingClientRect(),start=r.left+22,y=r.top+r.height/2;for(const [type,x] of [['pointerdown',start],['pointermove',start+(r.width-54)*f],['pointerup',start+(r.width-54)*f]])el.dispatchEvent(new PointerEvent(type,{bubbles:true,pointerId:51,pointerType:'touch',isPrimary:true,button:0,clientX:x,clientY:y}));},fraction);
-  await swipe(.25);assert.equal(await page.evaluate(()=>window.__swipeCallsV474),0);
+  const swipe=async fraction=>submit.evaluate((el,f)=>{const r=el.getBoundingClientRect(),start=r.left+22,y=r.top+r.height/2;const fire=(type,x)=>el.dispatchEvent(new PointerEvent(type,{bubbles:true,pointerId:51,pointerType:'touch',isPrimary:true,button:0,clientX:x,clientY:y}));fire('pointerdown',start);fire('pointermove',start+(r.width-54)*f);const fill=parseFloat(el.style.getPropertyValue('--booking-swipe-fill-v476')),background=getComputedStyle(el).backgroundImage;fire('pointerup',start+(r.width-54)*f);return {fill,background};},fraction);
+  const short=await swipe(.25);assert(Math.abs(short.fill-25)<2&&short.background.includes('linear-gradient'));assert.equal(await submit.evaluate(el=>el.style.getPropertyValue('--booking-swipe-fill-v476')),'');assert.equal(await page.evaluate(()=>window.__swipeCallsV474),0);
   await swipe(.98);await page.waitForFunction(()=>window.__swipeCallsV474===1&&document.getElementById('bookingPickerSubmitV37').dataset.swipeState==='ready');assert(await submit.isEnabled());assert.equal(await page.locator('#bookingPickerErrorV95').isVisible(),true);assert.equal(await page.locator('#bookingPickerV37').isVisible(),true);
   await page.evaluate(()=>{api=window.__swipeOriginalApiV474;window.closeBookingPickerV305();});
 

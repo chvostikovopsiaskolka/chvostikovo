@@ -83,8 +83,10 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v475';
-const APP_VERSION='2.0.148';
+const APP_BUILD='v476';
+const APP_VERSION='2.0.149';
+// Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
+function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
 const APP_TELEMETRY_BUILD='20261023-customer-'+APP_BUILD;
 const CUSTOMER_IOS_V171=(()=>{
@@ -3570,12 +3572,12 @@ async function evaluate(){if(!state.session||!state.data)return;window.__custome
 
   function installBookingSwipeV474(button){
     let gesture=null;
-    const reset=()=>{gesture=null;button.style.removeProperty('--booking-swipe-x-v474');button.classList.remove('booking-swipe-drag-v474');};
+    const reset=()=>{gesture=null;button.style.removeProperty('--booking-swipe-x-v474');button.style.removeProperty('--booking-swipe-fill-v476');button.classList.remove('booking-swipe-drag-v474');};
     button.addEventListener('pointerdown',e=>{
       if(button.disabled||submittingV37||checkingRenewalV157||e.isPrimary===false||e.button!==0)return;
       const rect=button.getBoundingClientRect(),travel=Math.max(0,rect.width-54);
       if(!travel||e.clientX-rect.left>60)return;
-      gesture={id:e.pointerId,x:e.clientX,y:e.clientY,travel,moved:0};button.classList.add('booking-swipe-drag-v474');
+      gesture={id:e.pointerId,x:e.clientX,y:e.clientY,travel,moved:0,armed:false};button.classList.add('booking-swipe-drag-v474');
       try{button.setPointerCapture(e.pointerId)}catch(_){}
     });
     button.addEventListener('pointermove',e=>{
@@ -3583,6 +3585,8 @@ async function evaluate(){if(!state.session||!state.data)return;window.__custome
       if(Math.abs(e.clientY-gesture.y)>24&&Math.abs(e.clientX-gesture.x)<Math.abs(e.clientY-gesture.y)){reset();return;}
       gesture.moved=Math.min(gesture.travel,Math.max(0,e.clientX-gesture.x));
       button.style.setProperty('--booking-swipe-x-v474',gesture.moved+'px');
+      button.style.setProperty('--booking-swipe-fill-v476',(gesture.moved/gesture.travel*100).toFixed(2)+'%');
+      if(!gesture.armed&&gesture.moved>=gesture.travel*.82){gesture.armed=true;customerHapticV476(15);}
     });
     button.addEventListener('pointerup',e=>{
       if(!gesture||gesture.id!==e.pointerId)return;
@@ -3602,14 +3606,14 @@ async function evaluate(){if(!state.session||!state.data)return;window.__custome
     button.hidden=count===0;button.disabled=!count||submittingV37;button.setAttribute('aria-busy',String(submittingV37));
     button.dataset.swipeState=submittingV37?'pending':'ready';
     const days=count===1?'1 deň':count<5?count+' dni':count+' dní';
-    button.textContent=submittingV37?'Odosielam rezerváciu…':count?'Potiahnite · '+days:'Vyberte deň';
+    button.textContent=submittingV37?'Odosielam rezerváciu…':count?'Rezervujte potiahnutím':'Vyberte deň';
     button.setAttribute('aria-label',submittingV37?'Odosielam rezerváciu…':count?'Rezervovať '+days:'Vyberte deň');
-    button.style.removeProperty('--booking-swipe-x-v474');
+    button.style.removeProperty('--booking-swipe-x-v474');button.style.removeProperty('--booking-swipe-fill-v476');
   }
   async function finishBookingV474(){
     const account=state.session?.user?.id,epoch=pickerEpochV157,button=$('bookingPickerSubmitV37');
     bookingSuccessShowingV474=true;submittingV37=true;
-    if(button)bookingSubmitPresentationV474(button,selectedDatesV37.size);
+    if(button){bookingSubmitPresentationV474(button,selectedDatesV37.size);customerHapticV476(25);}
     await new Promise(resolve=>setTimeout(resolve,700));
     bookingSuccessShowingV474=false;submittingV37=false;
     if(!state.session||state.session.user?.id!==account||pickerEpochV157!==epoch)return false;
