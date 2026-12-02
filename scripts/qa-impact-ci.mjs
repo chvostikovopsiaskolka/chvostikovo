@@ -14,6 +14,7 @@ const validPath=s=>typeof s==='string'&&s.length>0&&s.length<2048&&!/[\\\r\n\0]/
 const uniq=x=>[...new Set(x)].sort();
 const policy=p=>p.startsWith('.github/')||p==='.gitattributes'||p==='AGENTS.md'||/^(package(?:-lock)?\.json|npm-shrinkwrap\.json|[a-z]+\.lock(?:b)?|pnpm-lock\.yaml|vercel\.json|wrangler\.(?:toml|jsonc?)|vite\.config(?:\.[\w-]+)?\.[cm]?[jt]s|tsconfig(?:\.[\w-]+)?\.json)$/.test(p)||/^scripts\/qa-/.test(p)||/^(?:scripts|tools)\/[^/]*(?:impact|selector)(?:[.-]|$)/.test(p);
 const full=reason=>({mode:'full',tests:[],reasons:[reason]});
+const policyPlan=changes=>{const paths=uniq(changes.filter(c=>policy(c.path)).map(c=>c.path));return paths.length?{...full('policy changed: '+paths.join(', ')),policyPaths:paths}:null;};
 export function parseDiff(raw){
  const fields=raw.split('\0');
  if(fields.pop()!==''||fields.length%2)throw Error('incomplete diff');
@@ -28,7 +29,8 @@ export function parseDiff(raw){
 export function preparePlan({base,head,changes,before,after,inventory}={}){
  try{
   if(!sha(base)||!sha(head)||base===head||!Array.isArray(changes)||!changes.length)return full('unverified diff');
-  if(changes.some(c=>!c||!validPath(c.path)||!['A','M','D'].includes(c.status)||policy(c.path)))return full('policy or unknown change');
+  if(changes.some(c=>!c||!validPath(c.path)||!['A','M','D'].includes(c.status)))return full('unknown change');
+  const policyResult=policyPlan(changes);if(policyResult)return policyResult;
   // The independently required qa.testSync guard validates this receipt.
   // Updating candidate-bound assertion evidence is not a product dependency;
   // otherwise every properly reviewed product edit would silently run full.
@@ -62,10 +64,11 @@ export async function planFromGit(base,head,{git=execFileSync,group='unit',shado
   for(const s of [base,head])run(['cat-file','-e',s+'^{commit}']);
   if(run(['rev-parse','HEAD']).trim()!==head||run(['status','--porcelain','--untracked-files=normal']).trim())return full('checkout not exact or clean');
   const changes=parseDiff(run(['diff','--name-status','-z','--no-renames',base,head,'--']));
-  if(!changes.length||changes.some(c=>policy(c.path)))return full('policy or empty diff');
+  if(!changes.length)return full('empty Git diff');
+  const policyResult=policyPlan(changes);if(policyResult)return policyResult;
   const adapter=await loadAdapter();
   if(adapter.approvedScopeVersion!==1||typeof adapter.snapshot!=='function'||typeof adapter.inventory!=='function'||typeof adapter.selectedCommand!=='function')return full('no accepted adapter');
-  if(adapter.scopeAccepted===false&&!shadow)return full('project shadow/full acceptance pending; preserve original runner');
+  if(adapter.scopeAccepted!==true&&!shadow)return full('project shadow/full acceptance pending; preserve original runner');
   // Only an exact candidate review can partition changed literal expectations
   // from the test program. Unreviewed/structural edits retain full regression.
   const modifiedTests=changes.filter(c=>c.status==='M'&&/(?:^|\/)(?:tests?|__tests__)\/|\.(?:test|spec)\.[^.]+$/.test(c.path)).map(c=>c.path);

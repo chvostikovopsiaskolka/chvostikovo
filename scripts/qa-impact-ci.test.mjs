@@ -28,7 +28,7 @@ test('unknown, critical, build, missing inventory and policy fail closed',()=>{
 });
 test('NUL diff parser rejects unsafe or incomplete Git evidence',()=>{assert.deepEqual(parseDiff('M\0src/hero.js\0'),changes('src/hero.js'));assert.throws(()=>parseDiff('M\0../escape\0'));assert.throws(()=>parseDiff('T\0src/a\0'));assert.throws(()=>parseDiff('M\0src/a'));});
 const git=(_cmd,args)=>args[0]==='rev-parse'?head+'\n':args[0]==='status'?'':args[0]==='diff'?'M\0src/hero.js\0':'';
-const adapter={approvedScopeVersion:1,snapshot:async({ref})=>ref===base?input.before:input.after,inventory:async()=>inventory,selectedCommand:tests=>['node','--test',...tests]};
+const adapter={approvedScopeVersion:1,scopeAccepted:true,snapshot:async({ref})=>ref===base?input.before:input.after,inventory:async()=>inventory,selectedCommand:tests=>['node','--test',...tests]};
 test('both adapter snapshots receive the same verified base/head pair for versioned dependency evidence',async()=>{
  const seen=[],loadAdapter=async()=>({...adapter,snapshot:async ctx=>{seen.push({ref:ctx.ref,base:ctx.base,head:ctx.head});return ctx.ref===base?input.before:input.after;}});
  assert.equal((await planFromGit(base,head,{git,loadAdapter})).mode,'scoped');assert.deepEqual(seen,[{ref:base,base,head},{ref:head,base,head}]);
@@ -66,4 +66,16 @@ test('verified adapter runs scoped command; missing adapter runs full; dirty che
  await assert.rejects(()=>runCI(base,head,{git,loadAdapter:async()=>({fullCommand:()=>{throw Error('unmapped full runner')}}),spawn}),/unmapped full runner/);
  const fallback=process.platform==='win32'?[process.execPath,join(dirname(process.execPath),'node_modules/npm/bin/npm-cli.js'),'test']:['npm','test'];
  assert.deepEqual(calls,[['node','--test','tests/hero.test.js'],fallback]);
+});
+
+test('PR624 policy fallback reports the exact blocker, not an ambiguous empty diff',async()=>{
+ const paths=['.qa/test-sync.json','scripts/check-web-runtime.cjs','scripts/mobile-dock-contract.cjs','scripts/public-content-impact.cjs','scripts/public-web-impact.test.cjs','src/components/site/Hero.tsx','src/components/site/Reviews.tsx','src/routes/en.dog-daycare-kosice.tsx','src/routes/index.tsx','src/routes/test-aria.tsx'];
+ const result=await planFromGit(base,head,{git:(_cmd,args)=>args[0]==='diff'?paths.map(p=>'M\0'+p+'\0').join(''):git(_cmd,args),loadAdapter:async()=>{throw Error('policy must stop before graph construction')}});
+ assert.equal(result.mode,'full');assert.deepEqual(result.policyPaths,['scripts/public-content-impact.cjs','scripts/public-web-impact.test.cjs']);assert.match(result.reasons[0],/public-content-impact/);
+ const empty=await planFromGit(base,head,{git:(_cmd,args)=>args[0]==='diff'?'':git(_cmd,args)});
+ assert.equal(empty.mode,'full');assert.deepEqual(empty.reasons,['empty Git diff']);
+});
+test('a missing explicit acceptance flag cannot narrow production tests',async()=>{
+ assert.equal((await planFromGit(base,head,{git,loadAdapter:async()=>({...adapter,scopeAccepted:undefined})})).mode,'full');
+ assert.equal((await planFromGit(base,head,{git,shadow:true,loadAdapter:async()=>({...adapter,scopeAccepted:undefined})})).mode,'scoped');
 });

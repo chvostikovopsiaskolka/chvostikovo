@@ -1,7 +1,7 @@
 {
-  "version": 1,
+  "version": 2,
   "base": "6509bf1120a73b183fcab55e4bd6fa13501e887a",
-  "fingerprint": "1f088156c8c7fce824582ce638c6166533f18455de44fb04c38cfdcee1241d9c",
+  "fingerprint": "f45736965279e1025b2811e50e8bfe189c2f6aac49a2510c9c6a08bd74db7de5",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "TEST-only opt-in in the existing shared Aria component; no answer/form/tracking implementations changed. New hook/CSS are fail-closed full scope under existing QA. Critical-form assertion explicitly updated from live-only leadChat to shared dockless chat with testMotion={!isLiveLead} and unchanged source split; other critical/security assertions retained. CSS uses transform/opacity, decode fallback, visibility/RAF/timer cleanup and form-control collision protection. UI/evidence review performed in main session; project custom UI skill absent.",
@@ -9,12 +9,20 @@
     "source": "mcp",
     "project": "chvostikovo",
     "snapshotSha": "f49a45c3e3b3071c7baac9635e089d5916f634c6",
-    "route": "explicit project returned CHV-MESSAGES; content resolved to web Aria/HERO-MOBILE-01",
+    "route": "CHV-MESSAGES",
     "applied": [
-      "QA-SCOPE-01: preserve required checks and update obsolete expectations before push",
-      "APP-01/PR624: fresh contexts after original scenarios",
-      "HERO-MOBILE-01: preserve fixed head geometry, safe area and clickable form controls",
-      "Modern Web Guidance motion: compositor transitions, reduced motion static end state"
+      {
+        "reference": "QA-SCOPE-01 / APP-01 / PR624",
+        "decision": "Retain required CI, update obsolete assertions and run new motion states in fresh contexts after the original scenarios."
+      },
+      {
+        "reference": "HERO-MOBILE-01",
+        "decision": "Preserve fixed head geometry and safe area; yield to important form controls."
+      },
+      {
+        "reference": "Modern Web Guidance motion",
+        "decision": "Compositor transitions and static final states for reduced motion."
+      }
     ]
   },
   "isolation": {
@@ -36,7 +44,29 @@
       "status": "updated",
       "securityPreserved": true,
       "evidence": "Retain existing TEST page, chat FAQ, puppy checker, mocked question/interest forms, lazy failure, fresh reload and restricted storage checks. Replace superseded right-side navigation/stage assertions with current paid two-choice welcome, left portrait and dockless chat. New mobile state checks run in fresh contexts only after all original scenarios; each width owns its context. Preserve all LEAD/puppy/HOME checks.",
-      "approvedContract": "Owner requests exact supplied GIF frames only on /test-aria/, current LEAD launcher/chat, mobile welcome-scroll-idle-top states, unchanged desktop/LEAD, isolated test sources and reduced motion."
+      "approvedContract": "Owner requests exact supplied GIF frames only on /test-aria/, current LEAD launcher/chat, mobile welcome-scroll-idle-top states, unchanged desktop/LEAD, isolated test sources and reduced motion.",
+      "assertions": [
+        {
+          "scenario": "TEST launcher and desktop",
+          "before": "Right-side preview portrait and navigation dock",
+          "after": "Existing LEAD portrait, two choices and dockless chat; desktop matches LEAD"
+        },
+        {
+          "scenario": "Mobile scroll and stop",
+          "before": "Contextual puppy/contact stage while scrolling",
+          "after": "One-eye frame and hidden speech while scrolling; compact idle prompt; restore welcome at top"
+        }
+      ],
+      "retained": [
+        "Existing FAQ/puppy chat catalogue",
+        "Mocked question and interest form payloads",
+        "Reload/lazy failure and restricted storage",
+        "All production LEAD, HOME and puppy checks"
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "New stateful helper runs after all original scenarios, with a new browser context per width and a separate desktop comparison context."
+      }
     }
   ]
 }
