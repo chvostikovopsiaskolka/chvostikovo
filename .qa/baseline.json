@@ -1,21 +1,21 @@
 {
   "version": 2,
   "source": "chvostikovopsiaskolka/Bellaris-workspace",
+  "testSyncReviewVersion": 2,
   "files": {
-    "qa-impact-core.mjs": "d61832b3a3c917d49182559212f5280743bbca594c43d8615e842914c6720d38",
-    "qa-impact-ci.mjs": "cf62cdb7db07c4e505447d63f38f851b08bea050d8cc68092722034abdfdde66",
+    "qa-impact-core.mjs": "3a0271c269cb318dcfdced9a5fa72ec85b799a5c529b3351077a19928a4f285a",
+    "qa-impact-ci.mjs": "1e75c2ce36b84ffaac3461df82b654365aebbd88114008899055794762bbb018",
     "qa-source-graph.mjs": "e956e412f43154f80fc6b53808e100fc93e85d788a61038209474f711e72f3d4",
     "qa-assertions.cjs": "31957c4b23801e704f85e4fc4d76a0c1493ef07d1ea7bc348b2a5b3847105ed8",
     "qa-css-units.mjs": "145cc080e83470d6f97c9b923237276c7787c9ce89391f7495b4bf3fed5f4c27",
     "qa-workflow-inventory.mjs": "ad0032ca6f5196ef885aae06d4ba408596b5e208f3aa7be2b5643013a2254001",
     "qa-baseline-check.mjs": "120528b1d76d0cbe32b222387e2aa5cd19f07765595d944dbabf36ad78099870",
-    "qa-test-sync.mjs": "d4923308818c250bdaecb34030edad82868a032bf14a2e1e782d3c7a2067ad17",
+    "qa-test-sync.mjs": "80b5d3888599ba4c208fb2b0688e124f3e5b237fa3a2d05daad9f801f781c6a0",
     "qa-release.mjs": "0e23e12a2413582ab629f6642fe19f1bf1eed4a814ea1893f9ccd0b57d66cc16",
     "qa-run-list.mjs": "7466e65a0a3f5f9b36035c9434f0b1e3a29d8f51ec8d5d5ace97f383fc475f83",
-    "qa-impact-core.test.mjs": "c273748fcc4d8f91679974b02a94d5f056b3a5d1048adb8e8d283da837221fb6",
-    "qa-impact-ci.test.mjs": "eb8d0bdca525c8c635bf60e064a45a90e93812163c6f835b812f78a7eaf0034d",
+    "qa-impact-core.test.mjs": "72278af92a2fdff9be972830bea7dcf2edba6feaaf3c25b13087fe1bf2033bb3",
+    "qa-impact-ci.test.mjs": "112c9c899c4c7f95cc4a112b381b109976b8e5a9bfa07ae202ce92e72e7a11b6",
     "qa-source-graph.test.mjs": "02684c3158b47f1b698d1d6cc6d934bc240e8403fb2d2ff82d24275fcbad498e",
-    "qa-test-sync.test.mjs": "ba51df15df304bfbcea1c39d8c7adffc6e56e38ec01e89104978dbf92ceceb47"
-  },
-  "sourceCommit": "dbc87a15b707721efa170b1b9cdb7b82291655fc"
+    "qa-test-sync.test.mjs": "2a8a4ec0dc23dfe68ea9bce45f27d9c8a979fc7b24609f3d4adc10b524eea2fd"
+  }
 }

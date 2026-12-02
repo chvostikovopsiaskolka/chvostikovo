@@ -81,3 +81,14 @@ test('checked merge, matching production deployment and independent readback are
  assert.equal(assessReleaseCompletion({...f,deployment:{...f.deployment,target:'preview.example.invalid'}}).complete,false);
  assert.equal(assessReleaseCompletion({...f,live:{...f.live,independent:false}}).complete,false);
 });
+
+test('v2 release rejects stale production base and head/merge checkout confusion',()=>{
+ const legacy=releaseFixture(),base=hash('d'),testedCommit=hash('e');
+ const f={...legacy,version:2,base,currentBase:base,testedCommit,review:{...legacy.review,base},checks:legacy.checks.map(c=>({...c,base,testedCommit})),merge:{...legacy.merge,base}};
+ assert.equal(assessReleaseCompletion(f).complete,true);
+ assert.equal(assessReleaseCompletion({...f,currentBase:hash('f')}).stage,'base');
+ assert.equal(assessReleaseCompletion({...f,review:{...f.review,base:hash('f')}}).stage,'test-review');
+ assert.equal(assessReleaseCompletion({...f,checks:f.checks.map(c=>({...c,testedCommit:f.candidate}))}).stage,'ci');
+ assert.equal(assessReleaseCompletion({...f,checks:[]}).status,'pending');
+ assert.equal(assessReleaseCompletion({...f,merge:{...f.merge,base:hash('f')}}).stage,'merge');
+});

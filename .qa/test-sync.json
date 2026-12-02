@@ -1,24 +1,72 @@
 {
-  "version": 1,
-  "base": "be9012c771e9d95bec9324e8e423987d57fe55bc",
-  "fingerprint": "941c9c5f09544f1e5103946aeed026d4dc973ff95154213d31969f909f82d5e0",
+  "version": 2,
+  "base": "6509bf1120a73b183fcab55e4bd6fa13501e887a",
+  "fingerprint": "6147f275c4415af8c3e1d1d0653b072136a922506534aa1f7f481c37f02d07ba",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Latest owner decision supersedes contextual FAQ experiment: reuse unchanged original LEAD catalogue/answers, hide only puppy question through existing opt-in. Both shared chat files restored byte-for-byte to current main. Preserve approved puppy route-only visuals (no header, H1 gap, orange badges, black titles, emphasized note, no friendship CTA, wider eligibility CTA), one checker, contact flows, SEO. Existing runtime geometry, lightbox, consent, attribution and synthetic submissions retained. No local browser available; exact candidate required CI pending.",
+  "scopeEvidence": "TEST-only opt-in in the existing shared Aria component; no answer/form/tracking implementations changed. New hook/CSS are fail-closed full scope under existing QA. Critical-form assertion explicitly updated from live-only leadChat to shared dockless chat with testMotion={!isLiveLead} and unchanged source split; other critical/security assertions retained. CSS uses transform/opacity, decode fallback, visibility/RAF/timer cleanup and form-control collision protection. UI/evidence review performed in main session; project custom UI skill absent.",
+  "context": {
+    "source": "mcp",
+    "project": "chvostikovo",
+    "snapshotSha": "f49a45c3e3b3071c7baac9635e089d5916f634c6",
+    "route": "CHV-MESSAGES",
+    "applied": [
+      {
+        "reference": "QA-SCOPE-01 / APP-01 / PR624",
+        "decision": "Retain required CI, update obsolete assertions and run new motion states in fresh contexts after the original scenarios."
+      },
+      {
+        "reference": "HERO-MOBILE-01",
+        "decision": "Preserve fixed head geometry and safe area; yield to important form controls."
+      },
+      {
+        "reference": "Modern Web Guidance motion",
+        "decision": "Compositor transitions and static final states for reduced motion."
+      }
+    ]
+  },
+  "isolation": {
+    "strategy": "fresh-context",
+    "evidence": "assertTestAriaMotion runs after all existing route/restricted-storage contexts close; new context for each of 320/360/390/430, separate desktop context."
+  },
   "tests": [
-    {
-      "path": "scripts/check-web-runtime.cjs",
-      "digest": "5d53ec3aeb25d3b5c7becb5cb1607dd91f5fb3cc0469a0202d0a2c60d0ded4ca",
-      "status": "updated",
-      "approvedContract": "Owner explicitly requests current visual revisions, then withdraws custom puppy FAQ and restores original LEAD questions except puppy.",
-      "securityPreserved": true,
-      "evidence": "Assert original LEAD menu order with excluded puppy question; verify next original question after pricing, no duplicate checker. Preserve visual and form checks already updated, no shared component changes. Earlier custom catalogue and type fixes are superseded, not released."
-    },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "2f24710b93f651c0bb64183a7a37ec75245eb7e11720ecbc80b67243db484dc1",
       "status": "current",
-      "evidence": "Read selector tests for shared chat and unknown scope. No QA policy changes or reduced required test coverage."
+      "securityPreserved": true,
+      "evidence": "All fourteen existing impact/fail-closed regression guards pass; no selector or required gate changes.",
+      "approvedContract": "Owner requests exact supplied GIF frames only on /test-aria/, current LEAD launcher/chat, mobile welcome-scroll-idle-top states, unchanged desktop/LEAD, isolated test sources and reduced motion."
+    },
+    {
+      "path": "scripts/check-web-runtime.cjs",
+      "digest": "d31ee258f978f41007d952d5ba6a893ddc479a063f65c23e11a8d88b6dd92132",
+      "status": "updated",
+      "securityPreserved": true,
+      "evidence": "Retain existing TEST page, chat FAQ, puppy checker, mocked question/interest forms, lazy failure, fresh reload and restricted storage checks. Replace superseded right-side navigation/stage assertions with current paid two-choice welcome, left portrait and dockless chat. New mobile state checks run in fresh contexts only after all original scenarios; each width owns its context. Preserve all LEAD/puppy/HOME checks.",
+      "approvedContract": "Owner requests exact supplied GIF frames only on /test-aria/, current LEAD launcher/chat, mobile welcome-scroll-idle-top states, unchanged desktop/LEAD, isolated test sources and reduced motion.",
+      "assertions": [
+        {
+          "scenario": "TEST launcher and desktop",
+          "before": "Right-side preview portrait and navigation dock",
+          "after": "Existing LEAD portrait, two choices and dockless chat; desktop matches LEAD"
+        },
+        {
+          "scenario": "Mobile scroll and stop",
+          "before": "Contextual puppy/contact stage while scrolling",
+          "after": "One-eye frame and hidden speech while scrolling; compact idle prompt; restore welcome at top"
+        }
+      ],
+      "retained": [
+        "Existing FAQ/puppy chat catalogue",
+        "Mocked question and interest form payloads",
+        "Reload/lazy failure and restricted storage",
+        "All production LEAD, HOME and puppy checks"
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "New stateful helper runs after all original scenarios, with a new browser context per width and a separate desktop comparison context."
+      }
     }
   ]
 }
