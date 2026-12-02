@@ -147,6 +147,557 @@
     ['Oznamy škôlky','Daycare announcements'],
     ['Načítavanie aplikácie','Loading app'],['Psia škôlka','Dog daycare']
   ]) DICTIONARY.set(sk,en);
+  // Complete app-owned onboarding, legal status, photo and install presentation.
+  for(const [sk,en] of [
+ [
+  "Preskočiť na obsah",
+  "Skip to content"
+ ],
+ [
+  "Chvostíkovo · Všetky práva vyhradené.",
+  "Chvostíkovo · All rights reserved."
+ ],
+ [
+  "Odporúčame vyplniť – psíka bude čakať narodeninové prekvapenie. 🎂🐾",
+  "We recommend entering this — your dog will have a birthday surprise. 🎂🐾"
+ ],
+ [
+  "Dátum narodenia nemôže byť v budúcnosti.",
+  "The date of birth cannot be in the future."
+ ],
+ [
+  "Váha (kg)",
+  "Weight (kg)"
+ ],
+ [
+  "Kastrovaný / sterilizovaná",
+  "Neutered / spayed"
+ ],
+ [
+  "(ak psík nejaké má)",
+  "(if applicable)"
+ ],
+ [
+  "Alergie, lieky a zdravotné obmedzenia",
+  "Allergies, medication and health restrictions"
+ ],
+ [
+  "Povaha a ďalšie informácie",
+  "Temperament and additional information"
+ ],
+ [
+  "Infekčné ochorenia (DHPPi+L)",
+  "Infectious diseases (DHPPi+L)"
+ ],
+ [
+  "Psinka · infekčný zápal pečene · parvoviróza",
+  "Distemper · infectious hepatitis · parvovirus"
+ ],
+ [
+  "Psia parainfluenza · leptospiróza",
+  "Canine parainfluenza · leptospirosis"
+ ],
+ [
+  "Psinka · infekčný zápal pečene · parvoviróza · psia parainfluenza · leptospiróza",
+  "Distemper · infectious hepatitis · parvovirus · canine parainfluenza · leptospirosis"
+ ],
+ [
+  "Registrácia je úspešná",
+  "Registration successful"
+ ],
+ [
+  "Účet je pripravený. Teraz čakáme na priradenie vášho psíka k profilu.",
+  "Your account is ready. We are now waiting for your dog to be linked to your profile."
+ ],
+ [
+  "Po priradení vám pošleme upozornenie a aplikácia sa automaticky sprístupní.",
+  "Once your dog is linked, we will notify you and the app will become available automatically."
+ ],
+ [
+  "Potom si vyhraďte približne 5 minút na pravidlá škôlky, kontrolu údajov psíka a doplnenie platnosti očkovaní aj fotografií očkovacieho preukazu.",
+  "Then allow about 5 minutes to read the daycare rules, check your dog's details, enter vaccination expiry dates and add photos of the vaccination record."
+ ],
+ [
+  "Zapnúť upozornenia?",
+  "Enable notifications?"
+ ],
+ [
+  "Pripomenieme vám návštevu deň vopred a upozorníme vás na rezervácie, správy a blížiaci sa koniec platnosti očkovania či permanentky.",
+  "We will remind you the day before a visit and notify you about bookings, messages and upcoming vaccination or pass expiry."
+ ],
+ [
+  "Zapnúť upozornenia",
+  "Enable notifications"
+ ],
+ [
+  "Teraz nie",
+  "Not now"
+ ],
+ [
+  "Súkromie psíka",
+  "Your dog's privacy"
+ ],
+ [
+  "Zobraziť meno a fotku psíka?",
+  "Share your dog's name and photo?"
+ ],
+ [
+  "Ak to povolíte, meno a fotku vášho psíka uvidia ostatní majitelia, ktorí majú psíka prihláseného v rovnaký deň. Toto nastavenie môžete kedykoľvek neskôr zmeniť.",
+  "If you allow this, other owners whose dogs are booked for the same day will see your dog's name and photo. You can change this setting at any time."
+ ],
+ [
+  "Áno, zobrazovať",
+  "Yes, share"
+ ],
+ [
+  "Nie, ponechať anonymne",
+  "No, keep anonymous"
+ ],
+ [
+  "Doplňte údaje o psíkovi",
+  "Complete your dog's details"
+ ],
+ [
+  "Najprv doplňte pár základných údajov o psíkovi.",
+  "First, enter some basic details about your dog."
+ ],
+ [
+  "Potom doplníte povinné očkovania. Bez nich nie je možné využívať rezervačný systém ani vytvárať rezervácie do škôlky.",
+  "Then add the required vaccinations. Until they are added, the booking system and daycare bookings are unavailable."
+ ],
+ [
+  "Pridať fotku psíka?",
+  "Add a photo of your dog?"
+ ],
+ [
+  "Ak chcete, môžete si do svojho účtu pridať fotku psíka. Fotku môžete pridať alebo zmeniť aj neskôr v časti Môj psík.",
+  "You can add a photo of your dog to your account if you wish. You can also add or change it later under My dog."
+ ],
+ [
+  "Pridať fotku",
+  "Add photo"
+ ],
+ [
+  "Ochrana údajov",
+  "Data protection"
+ ],
+ [
+  "Otvoriť súhlas",
+  "View consent"
+ ],
+ [
+  "Otvoriť pravidlá škôlky",
+  "View daycare rules"
+ ],
+ [
+  "Overujem potvrdenie…",
+  "Checking acceptance…"
+ ],
+ [
+  "Čakajú na potvrdenie",
+  "Awaiting acceptance"
+ ],
+ [
+  "Dokument zatiaľ nie je aktívny",
+  "The document is not active yet"
+ ],
+ [
+  "Odsúhlasené",
+  "Accepted"
+ ],
+ [
+  "Overujem…",
+  "Checking…"
+ ],
+ [
+  "Nepotvrdené",
+  "Not accepted"
+ ],
+ [
+  "Potvrdené verzie sa nepodarilo načítať.",
+  "Accepted versions could not be loaded."
+ ],
+ [
+  "Pripravujem PDF potvrdenej verzie…",
+  "Preparing the accepted document PDF…"
+ ],
+ [
+  "Kontrola historického dokumentu zlyhala.",
+  "The historical document could not be verified."
+ ],
+ [
+  "PDF sa nepodarilo vytvoriť.",
+  "The PDF could not be created."
+ ],
+ [
+  "Podmienky škôlky boli potvrdené.",
+  "Daycare terms accepted."
+ ],
+ [
+  "Podmienky sa nepodarilo potvrdiť.",
+  "The terms could not be accepted."
+ ],
+ [
+  "Pravidlá sa nepodarilo načítať.",
+  "The daycare rules could not be loaded."
+ ],
+ [
+  "Fotka psíka",
+  "Dog photo"
+ ],
+ [
+  "Vyberte, čo chcete s fotkou urobiť.",
+  "Choose what you would like to do with the photo."
+ ],
+ [
+  "Upraviť aktuálnu fotku",
+  "Edit current photo"
+ ],
+ [
+  "Nahrať novú fotku",
+  "Upload a new photo"
+ ],
+ [
+  "Zmazať fotku",
+  "Delete photo"
+ ],
+ [
+  "Upraviť fotku",
+  "Edit photo"
+ ],
+ [
+  "Fotku posuňte jedným prstom. Dvoma prstami ju priblížte.",
+  "Drag the photo with one finger. Pinch with two fingers to zoom."
+ ],
+ [
+  "Použiť fotku",
+  "Use photo"
+ ],
+ [
+  "Fotka je uložená.",
+  "Photo saved."
+ ],
+ [
+  "Fotka bola zmazaná.",
+  "Photo deleted."
+ ],
+ [
+  "Aktuálnu fotku sa nepodarilo otvoriť na úpravu. Skúste nahrať novú.",
+  "The current photo could not be opened for editing. Try uploading a new one."
+ ],
+ [
+  "Návštevy v škôlke",
+  "Daycare visits"
+ ],
+ [
+  "Návštevy celkovo",
+  "Total visits"
+ ],
+ [
+  "Mesačné návštevy",
+  "Monthly visits"
+ ],
+ [
+  "Mesačné štatistiky zatiaľ nie sú k dispozícii.",
+  "Monthly statistics are not available yet."
+ ],
+ [
+  "Návštevy psíka v škôlke",
+  "Your dog's daycare visits"
+ ],
+ [
+  "Účet, upozornenia a súhlasy",
+  "Account, notifications and consents"
+ ],
+ [
+  "Vyberiem sám",
+  "I'll choose myself"
+ ],
+ [
+  "Dni sa len označia, rezerváciu odošlete sami.",
+  "The days are only selected; you submit the booking yourself."
+ ],
+ [
+  "Pre dodatočné prihlásenie kliknite na požadovaný deň a napíšte nám správu.",
+  "For a late booking, select the desired day and send us a message."
+ ],
+ [
+  "Zrušiť taxík",
+  "Cancel transport"
+ ],
+ [
+  "Požiadať o taxi",
+  "Request transport"
+ ],
+ [
+  "🐶 Pozrite si, s kým bude váš psík v škôlke...",
+  "🐶 See who will be at daycare with your dog..."
+ ],
+ [
+  "× Zrušiť rezerváciu",
+  "× Cancel booking"
+ ],
+ [
+  "🚕 Taxi čaká na schválenie",
+  "🚕 Transport awaiting approval"
+ ],
+ [
+  "Zatiaľ nemáte rezervovaný žiadny deň.",
+  "You do not have any booked days yet."
+ ],
+ [
+  "Kliknite na tlačidlo vyššie a vyberte si termín",
+  "Tap the button above and choose a date"
+ ],
+ [
+  "pre vášho psíka.",
+  "for your dog."
+ ],
+ [
+  "Posuňte doľava pre ďalší mesiac",
+  "Swipe left for the next month"
+ ],
+ [
+  "Nasledujúce dni",
+  "Upcoming days"
+ ],
+ [
+  "Prosíme o rezerváciu na ďalší týždeň do nedele 20:00.",
+  "Please book next week's visits by Sunday at 8 PM."
+ ],
+ [
+  "Jednorazový",
+  "Single visit"
+ ],
+ [
+  "Zatiaľ tu nemáte žiadne správy.",
+  "You do not have any messages yet."
+ ],
+ [
+  "🐾 Pred rezerváciou",
+  "🐾 Before booking"
+ ],
+ [
+  "Zobraziť meno psa a fotku ostatným",
+  "Share your dog's name and photo with others"
+ ],
+ [
+  "Súhlas môžete kedykoľvek vypnúť.",
+  "You can withdraw consent at any time."
+ ],
+ [
+  "Permanentka je pripravená",
+  "Your pass is ready"
+ ],
+ [
+  "Novú 10-vstupovú permanentku sme zaradili k vášmu psíkovi. V prehľade ju uvidíte ako 0/10 a jej platnosť sa počíta na 2 mesiace od prvého naplánovaného vstupu. Uhradíte ju pri návšteve škôlky.",
+  "We have assigned a new 10-visit pass to your dog. It appears as 0/10 in Overview, with validity calculated as two months from the first scheduled visit. Pay for it during a daycare visit."
+ ],
+ [
+  "Ďakujem",
+  "Thank you"
+ ],
+ [
+  "Počet vstupov",
+  "Number of visits"
+ ],
+ [
+  "Platnosť začne prvým využitím. Kúpu potvrdí personál.",
+  "Validity starts with the first visit used. Staff will confirm the purchase."
+ ],
+ [
+  "Máte záujem o novú permanentku?",
+  "Would you like a new pass?"
+ ],
+ [
+  "Predchádzajúca permanentka sa skončila alebo už má rezervované všetky vstupy. Chcete pokračovať s novou 10-vstupovou permanentkou?",
+  "Your previous pass has expired or all its visits are already booked. Would you like to continue with a new 10-visit pass?"
+ ],
+ [
+  "Rezervácie sa budú počítať ako vstupy z novej 10-vstupovej permanentky. Permanentku uhradíte pri najbližšej návšteve škôlky.",
+  "Bookings will count towards the new 10-visit pass. Pay for it at your next daycare visit."
+ ],
+ [
+  "Áno, mám záujem",
+  "Yes, I'm interested"
+ ],
+ [
+  "Pokračovať jednorazovo",
+  "Continue with a single visit"
+ ],
+ [
+  "Posledný vstup z permanentky",
+  "Last visit on your pass"
+ ],
+ [
+  "Dajte nám vedieť tlačidlom nižšie.",
+  "Let us know using the button below."
+ ],
+ [
+  "Platnosť novej permanentky začne až jej prvým použitím.",
+  "The new pass will only become valid from its first use."
+ ],
+ [
+  "Odoslaním záujmu nevzniká povinnosť platby ani automatický nákup permanentky. Ide iba o informáciu pre Chvostíkovo, že máte o novú permanentku záujem.",
+  "Expressing interest does not create a payment obligation or automatically purchase a pass. It only tells Chvostíkovo that you are interested in a new pass."
+ ],
+ [
+  "Mám záujem o novú permanentku",
+  "I'm interested in a new pass"
+ ],
+ [
+  "Neskôr",
+  "Later"
+ ],
+ [
+  "Vybrané nové fotografie",
+  "New photos selected"
+ ],
+ [
+  "Upraviť fotky očkovania",
+  "Edit vaccination photos"
+ ],
+ [
+  "Cez ceruzku nahraďte pôvodnú fotku aktuálnou alebo vymažte nepotrebnú fotku.",
+  "Use the pencil to replace the original photo with a current one or delete a photo you no longer need."
+ ],
+ [
+  "Vyberte fotografiu na výmenu.",
+  "Select a photo to replace."
+ ],
+ [
+  "Nahradiť fotku",
+  "Replace photo"
+ ],
+ [
+  "Vymazať fotku",
+  "Delete photo"
+ ],
+ [
+  "Dátumy očkovaní zostali nezmenené. Nie je potrebná ďalšia kontrola škôlkou.",
+  "Vaccination dates are unchanged. No further daycare review is needed."
+ ],
+ [
+  "Údaje psíka sú uložené. Platné očkovania ostali zachované.",
+  "Your dog's details are saved. Valid vaccinations have been retained."
+ ],
+ [
+  "Údaje sú uložené. Očkovania môžete doplniť aj neskôr.",
+  "Details saved. You can add vaccinations later."
+ ],
+ [
+  "Fotografie očkovacieho preukazu sú uložené.",
+  "Vaccination record photos saved."
+ ],
+ [
+  "Pridajte si Chvostíkovo ako aplikáciu",
+  "Install Chvostíkovo as an app"
+ ],
+ [
+  "Je to najjednoduchší spôsob, ako mať rezervácie, správy a upozornenia vždy poruke.",
+  "It is the easiest way to keep bookings, messages and notifications close at hand."
+ ],
+ [
+  "Nainštalovať aplikáciu",
+  "Install app"
+ ],
+ [
+  "Inštalovať aplikáciu",
+  "Install app"
+ ],
+ [
+  "Otvorte menu prehliadača.",
+  "Open the browser menu."
+ ],
+ [
+  "Vyberte možnosť",
+  "Choose the option"
+ ],
+ [
+  "⋯ → Zdieľať → Zobraziť viac",
+  "⋯ → Share → View more"
+ ],
+ [
+  "Otvoriť ako webovú apku",
+  "Open as Web App"
+ ],
+ [
+  "Pridať",
+  "Add"
+ ],
+ [
+  ", potvrďte",
+  ", confirm"
+ ],
+ [
+  "a otvorte Chvostíkovo cez ikonu na ploche.",
+  "and open Chvostíkovo using its Home Screen icon."
+ ],
+ [
+  "Chrome potvrdil pridanie aplikácie.",
+  "Chrome confirmed that the app was added."
+ ],
+ [
+  "Ikona Chvostíkova sa môže zobraziť až po chvíli. Otvorte aplikáciu cez jej ikonu v telefóne.",
+  "The Chvostíkovo icon may take a moment to appear. Open the app using its icon on your phone."
+ ],
+ [
+  "Android spracúva inštaláciu.",
+  "Android is processing the installation."
+ ],
+ [
+  "Dokončenie aj bezpečnostná kontrola môžu chvíľu trvať. Sledujte systémové upozornenia.",
+  "Installation and security checks may take a moment. Follow the system notifications."
+ ],
+ [
+  "Chrome zatiaľ nepotvrdil výsledok inštalácie.",
+  "Chrome has not yet confirmed the installation result."
+ ],
+ [
+  "Chrome nepotvrdil dokončenie inštalácie.",
+  "Chrome has not confirmed that installation is complete."
+ ],
+ [
+  "Ak už vidíte ikonu Chvostíkova, skúste ju otvoriť. Ak nie, používajte zatiaľ aplikáciu v Chrome. Pri upozornení na nebezpečnú aplikáciu ochranu neobchádzajte a dajte nám vedieť.",
+  "If you already see the Chvostíkovo icon, try opening it. Otherwise, use the app in Chrome for now. If a security warning appears, do not bypass the protection and let us know."
+ ],
+ [
+  "a potvrďte inštaláciu. Android môže aplikáciu bezpečnostne kontrolovať. Ak upozorní na nebezpečnú aplikáciu, prečítajte si podrobnosti a pri bezpečnostnom riziku inštaláciu prerušte. Chvostíkovo možno používať aj v Chrome.",
+  "and confirm installation. Android may perform a security check. If it warns that the app is unsafe, read the details and stop installation if there is a security risk. You can also use Chvostíkovo in Chrome."
+ ],
+ [
+  ". Keď prehliadač ponúkne inštaláciu, kliknite na",
+  ". When the browser offers installation, tap"
+ ],
+ [
+  "a potvrďte ju. Ak Android varuje pred nebezpečnou aplikáciou, prečítajte si podrobnosti a pri bezpečnostnom riziku inštaláciu prerušte. Chvostíkovo môžete používať aj v Chrome.",
+  "and confirm. If Android warns that the app is unsafe, read the details and stop installation if there is a security risk. You can also use Chvostíkovo in Chrome."
+ ],
+ [
+  "Odkaz je neplatný alebo jeho platnosť vypršala. Vyžiadajte si nový potvrdzovací e-mail alebo obnovenie hesla.",
+  "The link is invalid or has expired. Request a new confirmation email or reset your password."
+ ],
+ [
+  "E-mail je potvrdený. Môžete sa prihlásiť.",
+  "Your email is verified. You can sign in."
+ ],
+ [
+  "Odkaz na obnovu hesla sme poslali na váš e-mail.",
+  "We have sent a password reset link to your email."
+ ],
+ [
+  "Prihlásenie vypršalo. Prihláste sa znova.",
+  "Your session has expired. Please sign in again."
+ ],
+ [
+  "Údaje sa nepodarilo obnoviť. Skúste to znova o chvíľu.",
+  "The data could not be refreshed. Try again in a moment."
+ ],
+ [
+  "Aplikáciu sa nepodarilo načítať. Skúste to znova.",
+  "The app could not be loaded. Please try again."
+ ]
+]) DICTIONARY.set(sk,en);
   // v414: the new dock shortcut is an external catalog link, not an in-app checkout.
   DICTIONARY.set('E-shop','Shop');
   const root = document.getElementById('authView');
@@ -164,15 +715,18 @@
   const dynamicRootIds=['appView','customerGuideV358','dogDetailsModal','bookingPickerV37',
     'privacyInfoModal','schoolTermsModal','schoolRulesModalV55','schoolTermsReadModal',
     'customerContactModal','customerGradebookModal','dogSettingsModalV36',
-    'dogDetailsOnboardingModalV75','waitingDogAssignmentModalV75','shareOnboardingModalV75'];
+    'dogDetailsOnboardingModalV75','waitingDogAssignmentModalV75','shareOnboardingModalV75',
+    'loading','toast','startupRecoveryV359','pushOnboardingModalV75','personalPhotoOnboardingV162',
+    'installGuideModal','photoCropModal','photoActionsModalV89','passInterestConfirmationV44',
+    'passRenewalModalV38','dogVisitsModalV99','betaVersionModal','vaccProofEditorV244'];
   // The fixed dock sits outside #appView, so it must be translated as well.
-  const roots=()=>[root,document.querySelector('.bottom-nav'),...dynamicRootIds.map(id=>document.getElementById(id))].filter(Boolean);
+  const roots=()=>[root,document.querySelector('.bottom-nav'),document.querySelector('.skip-link'),...dynamicRootIds.map(id=>document.getElementById(id))].filter(Boolean);
   // Never translate user/staff-authored content or the signed canonical terms body.
   const excluded='script,style,textarea,[contenteditable="true"],#messageThread,.message-thread,#announcementNotice,#notificationList,.customer-bulletin-dialog-v229,.customer-bulletin-history-row-v229,#schoolTermsBody,#schoolRulesBodyV55,#schoolTermsReadBody';
   // App-owned onboarding dialogs use .legal-body for layout too; only signed terms stay untranslated.
   const skip=element=>!!element?.closest?.(excluded) ||
     (!!element?.closest?.('.legal-body') &&
-      !element.closest('#privacyInfoModal,#dogDetailsOnboardingModalV75,#waitingDogAssignmentModalV75,#shareOnboardingModalV75,#dogSettingsModalV36,#customerContactModal,#customerGradebookModal'));
+      !element.closest('#privacyInfoModal,#dogDetailsOnboardingModalV75,#waitingDogAssignmentModalV75,#shareOnboardingModalV75,#dogSettingsModalV36,#customerContactModal,#customerGradebookModal,#pushOnboardingModalV75,#personalPhotoOnboardingV162,#installGuideModal,#passInterestConfirmationV44,#passRenewalModalV38,#dogVisitsModalV99,#betaVersionModal'));
   const weekdayEn={pondelok:'Monday',utorok:'Tuesday',streda:'Wednesday',štvrtok:'Thursday',piatok:'Friday',sobota:'Saturday',nedeľa:'Sunday'};
   const dayShortEn={Po:'Mon',Ut:'Tue',St:'Wed','Št':'Thu',Pi:'Fri',So:'Sat',Ne:'Sun'};
   const monthsEn=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -181,6 +735,13 @@
     if(element?.matches?.('.calendar-month-v438')){const sk=['Január','Február','Marec','Apríl','Máj','Jún','Júl','August','September','Október','November','December'],en=['January','February','March','April','May','June','July','August','September','October','November','December'];return en[sk.indexOf(text)]||null;}
     const weekRange=text.match(/^Tento týždeň · (.+)$/);if(weekRange)return 'This week · '+weekRange[1];
     const exact=DICTIONARY.get(text);if(exact)return exact;
+    if(element?.closest?.('#schoolTermsModal,#schoolTermsReadModal,#schoolRulesModalV55,.customer-legal-doc-v105')){
+      if(/^Verzia:?\s+.+$/.test(text))return text.replace(/^Verzia/,'Version');
+      if(/^Moje potvrdené verzie \(\d+\)$/.test(text))return text.replace('Moje potvrdené verzie','My accepted versions');
+      if(/^(?:✓ )?Potvrdené dňa |^Pravidlá potvrdené /.test(text))return text.replace('Potvrdené dňa','Accepted on').replace('Pravidlá potvrdené','Terms accepted').replace(' · Verzia ',' · Version ');
+      if(element.id==='schoolTermsDog'&&/ · Verzia /.test(text))return text.replace(/ · Verzia (.*)$/,' · Version $1');
+    }
+    if(/^Testujete aplikáciu Chvostíkovo Beta [\d.]+\. Ak narazíte na chybu, napíšte nám cez Správy alebo nám pošlite správu na Instagrame\.$/.test(text))return text.replace(/^Testujete aplikáciu Chvostíkovo Beta ([\d.]+)\..*$/,'You are testing Chvostíkovo Beta $1. If you find a problem, contact us via Messages or Instagram.');
     // Only calendar UI may contain short weekday abbreviations. Never map
     // ordinary names, announcements, signed text or user-entered data.
     if(element?.closest?.('#bookingPickerV37,.booking-picker-v37,.design-selected-day,#designBookingCarousel,.design-visit-card')){
@@ -252,7 +813,7 @@
     node.nodeValue = leading + next + trailing;
   }
   function updateAttributes() {
-    for(const scope of roots()) for(const element of scope.querySelectorAll('[aria-label],[title],[placeholder]')){
+    for(const scope of roots()) for(const element of [scope,...scope.querySelectorAll('[aria-label],[title],[placeholder]')]){
       if(skip(element))continue;
       let records=knownAttributes.get(element);
       if(!records){records=new Map();knownAttributes.set(element,records);}
