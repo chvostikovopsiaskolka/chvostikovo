@@ -491,7 +491,7 @@ export function Reviews({ reviews, variant = "default", language = "sk", manualP
           </>
         )}
 
-        {manualPairs || variant === "lead" ? <ManualReviewCarousel reviews={reviews ?? (language === "en" ? REVIEWS_EN : REVIEWS)} language={language} /> : <ReviewCarousel reviews={reviews ?? (language === "en" ? REVIEWS_EN : REVIEWS)} hero={variant === "hero" || variant === "lead"} language={language} />}
+        {manualPairs || variant === "lead" ? <ManualReviewCarousel reviews={reviews ?? (language === "en" ? REVIEWS_EN : REVIEWS)} language={language} /> : <ReviewCarousel reviews={reviews ?? (language === "en" ? REVIEWS_EN : REVIEWS)} hero={variant === "hero"} language={language} />}
       </div>
     </section>
   );
