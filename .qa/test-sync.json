@@ -1,24 +1,24 @@
 {
   "version": 1,
-  "base": "48aff67856a14cb895a3b34456a499b4f935d393",
-  "fingerprint": "1b02c808877fc384b61428b128c660282b13c468054a62948bdc430841defd43",
+  "base": "7f7dceb9771157c668515b9f1e1796e1b212f953",
+  "fingerprint": "3e52f144c2b1bd6bfe1963730c02057e824a43bedce5ed3ab01198aa760fe732",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Owner 01.12.2026: HOME initial consent nonmodal above dock, HOME/LEAD initial accept and necessary adjacent, customize full width; LEAD idle Hero launcher visible. Preserve detailed settings, other routes, no marketing by default, CRM, actual contact-step obstruction protection and full browser coverage.",
+  "scopeEvidence": "Owner 02.12.2026: replace automatic review carousel with manual pairs on HOME/EN shared Hero, LEAD and puppy; no dog photos yet; remove only redundant LEAD exploration CTA and its event producer. Existing form-opening HOME CTA, phone, FAQ, Aria, consent, real reviews, CRM, historic analytics preserved. Shared component and route changes require full form and Chromium/WebKit coverage; no selector narrowing.",
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "7b140b0db42ead130c56e5b708d41004768f371b582e1465b9bcb648002ee18d",
+      "digest": "6926850cc20e13d2162da7a468c1199be1ac360157fc1379ff9c411a6d61b860",
       "status": "updated",
-      "evidence": "Replace superseded HOME lock and initial button arrangement; assert real HOME scrolling and dock clearance at 320/390/430, shared button geometry in HOME and LEAD including ad chat, idle LEAD visibility after scroll and return, preserve actual form interaction, data submission and cookie choice checks.",
-      "approvedContract": "Owner explicitly requested 01.12.2026 HOME browsing, cookie position above navigation, accept and necessary side by side, customize full width on HOME and LEAD, investigation of disappearing Aria.",
+      "evidence": "Replace superseded paid Hero exploration click expectation with absence of CTA and event; keep real FAQ/chat/form controls, no synthetic conversion and all other tracking/submission checks. Adapt fold geometry to photos and existing form. Add real review pair layout at 320/390/1280, no autoplay, native end scroll and pagination return, including puppy; preserve Google attribution and read-more controls.",
+      "approvedContract": "Owner explicitly requested 02.12.2026 manual two-review pages with visible next pair and dots; remove redundant LEAD Hero CTA and future tracking, preserve existing enquiry and Aria.",
       "securityPreserved": true
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "1c9c15c6b245825e2591c7d41b9368f5ee4f7f3cc98eae35ab059bf4d0f98cae",
       "status": "current",
-      "evidence": "Unchanged selection suite, shared consent changes retain full form and browser regressions."
+      "evidence": "Unchanged selection suite; shared Reviews and Hero source changes keep full scope and required form/browser gates."
     }
   ]
 }
