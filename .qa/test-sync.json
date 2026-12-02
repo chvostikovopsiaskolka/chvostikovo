@@ -1,24 +1,24 @@
 {
   "version": 1,
-  "base": "48aff67856a14cb895a3b34456a499b4f935d393",
-  "fingerprint": "1b02c808877fc384b61428b128c660282b13c468054a62948bdc430841defd43",
+  "base": "7f7dceb9771157c668515b9f1e1796e1b212f953",
+  "fingerprint": "f2038d998167e8a5e43db6bfa1bd7793cb22b0087c2f26008984cfc05ad28900",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Owner 01.12.2026: HOME initial consent nonmodal above dock, HOME/LEAD initial accept and necessary adjacent, customize full width; LEAD idle Hero launcher visible. Preserve detailed settings, other routes, no marketing by default, CRM, actual contact-step obstruction protection and full browser coverage.",
+  "scopeEvidence": "Owner requested puppy route redesign using current LEAD photos. Review exact two-file diff against base; existing QA adapter includes unit scope and browser fixture. No change to other routes or shared CSS, consent, data or submit handlers. Unknown route diff retains full required CI. Existing CTA pair and desktop form classes restored before publication to satisfy historical geometry and tracking contracts. Local build unavailable; receipt describes review, not test success.",
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "7b140b0db42ead130c56e5b708d41004768f371b582e1465b9bcb648002ee18d",
+      "digest": "d4b9c077b92990df4264b83fe77355675a29043c9f5111c4bdbd719f9d3e8554",
       "status": "updated",
-      "evidence": "Replace superseded HOME lock and initial button arrangement; assert real HOME scrolling and dock clearance at 320/390/430, shared button geometry in HOME and LEAD including ad chat, idle LEAD visibility after scroll and return, preserve actual form interaction, data submission and cookie choice checks.",
-      "approvedContract": "Owner explicitly requested 01.12.2026 HOME browsing, cookie position above navigation, accept and necessary side by side, customize full width on HOME and LEAD, investigation of disappearing Aria.",
+      "evidence": "Added mobile 320/375/390/430 and desktop 1280 title, pills, photos and CTA geometry; real image load and shared PhotoLightbox open/Escape checks. Existing canonical, robots, FAQ, Aria, vaccine, contact, recovery, consent, form and CTA assertions retained.",
+      "approvedContract": "Owner explicitly requested puppy page redesign and reuse of the two current LEAD Hero photos, with mobile and desktop presentation aligned.",
       "securityPreserved": true
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "1c9c15c6b245825e2591c7d41b9368f5ee4f7f3cc98eae35ab059bf4d0f98cae",
       "status": "current",
-      "evidence": "Unchanged selection suite, shared consent changes retain full form and browser regressions."
+      "evidence": "Reviewed existing selector tests: unknown route changes retain full form/browser regression; selector and policy unchanged."
     }
   ]
 }
