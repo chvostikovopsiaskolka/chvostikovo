@@ -1,7 +1,6 @@
 import { Component, lazy, Suspense, useEffect, useId, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from "react";
 import { BookOpen, Euro, Menu, PawPrint, ShieldCheck, UsersRound, X, ArrowRight } from "lucide-react";
 import { AriaReturnToTop } from "./AriaReturnToTop";
-import type { AriaChatQuestion } from "./AriaGuidedChat";
 import { ARIA_HEAD_DATA_URI } from "@/assets/aria-assistant-head";
 // Keep the chat chunk cached; preload on LEAD for an immediate first open.
 const loadAriaChat = () => import("./AriaGuidedChat").then((module) => ({ default: module.AriaGuidedChat }));
@@ -80,7 +79,6 @@ export function AriaLeadAssistant({
   guidedChatPreview = false,
   leadChat = false,
   hidePuppyQuestion = false,
-  contextualQuestions,
   portraitSrc = ARIA_HEAD_DATA_URI,
   portraitOnRight = false,
   sectionNavigation = false,
@@ -103,7 +101,6 @@ export function AriaLeadAssistant({
   leadChat?: boolean;
   /** Puppy landing already has the single eligibility checker in its Hero. */
   hidePuppyQuestion?: boolean;
-  contextualQuestions?: AriaChatQuestion[];
   /** Optional approved high-resolution portrait, scoped to this route. */
   portraitSrc?: string;
   /** Reuse the preview\'s right-side speech outline without enabling its chatbot. */
@@ -773,7 +770,7 @@ export function AriaLeadAssistant({
         {(guidedChatPreview || leadChat) && (chatActivated || leadChat) && (
           <AriaChatBoundary open={chatOpen} onClose={closeTrackedChat}>
             <Suspense fallback={null}>
-              <AriaGuidedChat open={chatOpen} initialQuestionId={requestedChatQuestion} dockless={leadChat} portraitSrc={portraitSrc} hidePuppyQuestion={hidePuppyQuestion} contextualQuestions={contextualQuestions}
+              <AriaGuidedChat open={chatOpen} initialQuestionId={requestedChatQuestion} dockless={leadChat} portraitSrc={portraitSrc} hidePuppyQuestion={hidePuppyQuestion}
                 trackingPrefix={trackingPrefix === "lead_landing_aria" ? "lead_landing_aria_chat" : hidePuppyQuestion ? trackingPrefix + "_chat" : "aria_preview_v3_chat"}
                 formPrefix={trackingPrefix === "lead_landing_aria" ? "lead_landing_aria_chat" : hidePuppyQuestion ? trackingPrefix + "_chat" : "aria_preview_chat"}
                 onClose={closeTrackedChat} />

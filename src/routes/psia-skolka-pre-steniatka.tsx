@@ -61,16 +61,6 @@ const FAQ = [
   },
 ];
 
-// Reuse the canonical puppy FAQ answers rather than maintaining a second copy.
-const PUPPY_CHAT_QUESTIONS = [
-  ["puppy_age", "Od akého veku môže do škôlky?"],
-  ["requirements", "Aké očkovania potrebuje?"],
-  ["puppy_social", "Musí byť zvyknuté na iné psy?"],
-  ["puppy_big_dogs", "Nebude sa báť veľkých psov?"],
-  ["puppy_play", "Hrá sa šteniatko celý deň?"],
-  ["puppy_frequency", "Ako často má chodiť do škôlky?"],
-].map(([id, title], index) => ({ id: id!, title: title!, answer: FAQ[index]!.a }));
-
 const PUPPY_HERO_PHOTOS = [
   { src: leadHeroPhotoOne, alt: "Spokojný psík pri hre v Chvostíkove", width: 1021, height: 1280 },
   { src: leadHeroPhotoTwo, alt: "Psí kamaráti oddychujú v priestoroch Chvostíkova", width: 959, height: 1280 },
@@ -182,7 +172,6 @@ function PuppyDaycarePage() {
         sectionNavigation
         portraitSrc={leadAriaHead}
         hidePuppyQuestion
-        contextualQuestions={PUPPY_CHAT_QUESTIONS}
         anchorOverrides={{
           "lead-benefits": "puppy-benefits",
           "lead-first-visit": "puppy-first-visit",

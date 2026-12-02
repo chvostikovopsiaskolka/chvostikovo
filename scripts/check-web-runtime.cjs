@@ -3612,22 +3612,12 @@ async function assertPaidInterestModal(browser,engine){
               throw new Error('Puppy-specific chat must not offer a duplicate checker');
             const puppyMenu=puppyChat.locator('[data-aria-chat-questions]');
             const puppyChoices=await puppyMenu.locator('button').evaluateAll(nodes=>nodes.map(el=>el.dataset.ariaChatQuestion));
-            if(JSON.stringify(puppyChoices)!==JSON.stringify(['pricing','puppy_age','requirements','puppy_social']))
-              throw new Error('Puppy-specific FAQ menu incorrect: '+JSON.stringify(puppyChoices));
-            const puppyLabels=await puppyMenu.locator('button').allTextContents();
-            if(JSON.stringify(puppyLabels.map(label=>label.trim()))!==JSON.stringify(['Aký je cenník škôlky?','Od akého veku môže do škôlky?','Aké očkovania potrebuje?','Musí byť zvyknuté na iné psy?']))
-              throw new Error('Puppy FAQ labels must remain understandable');
-            const menuFits=await puppyMenu.locator('button').evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().height>=44));
-            if(!menuFits)throw new Error('Puppy FAQ choice clipped');
-            await puppyChat.locator('[data-aria-chat-question="pricing"]').click();
+            if(JSON.stringify(puppyChoices)!==JSON.stringify(['pricing','requirements','caretakers','eligibility']))
+              throw new Error('Puppy chat must reuse original LEAD catalogue excluding the puppy question: '+JSON.stringify(puppyChoices));
+            await puppyMenu.locator('[data-aria-chat-question="pricing"]').click();
             await puppyChat.getByText('Aký je cenník škôlky?',{exact:true}).first().waitFor({state:'visible'});
-            await puppyMenu.locator('[data-aria-chat-question="puppy_big_dogs"]').waitFor({state:'visible',timeout:20000});
-            await puppyMenu.locator('[data-aria-chat-question="requirements"]').click();
-            await puppyMenu.locator('[data-aria-chat-question="puppy_play"]').waitFor({state:'visible',timeout:15000});
-            const canonicalVaccineAnswer=await page.locator('#puppy-faq details').nth(1).locator('p').textContent();
-            if(!await puppyChat.getByText(canonicalVaccineAnswer.trim(),{exact:true}).count()||
-              await puppyChat.locator('[data-aria-chat-requirements],[data-aria-chat-puppy-check]').count())
-              throw new Error('Puppy chat must reuse actual vaccine FAQ without generic requirements widget');
+            await puppyMenu.locator('[data-aria-chat-question="first_visit"]').waitFor({state:'visible',timeout:20000});
+            if(await puppyMenu.locator('[data-aria-chat-question="puppy"]').count())throw new Error('Excluded puppy question reappeared');
             await page.keyboard.press('Escape');
             await puppyChat.waitFor({state:'hidden'});
             await page.evaluate(()=>document.getElementById('puppy-first-visit').scrollIntoView());
@@ -3680,7 +3670,6 @@ async function assertPaidInterestModal(browser,engine){
             for (const [name, source] of [
               ['explore_daycare', 'puppy_landing_aria_chat_open'],
               ['explore_daycare', 'puppy_landing_aria_chat_question_pricing'],
-              ['explore_daycare', 'puppy_landing_aria_chat_question_requirements'],
               ['nav_click', 'puppy_landing_aria_interest'],
               ['inquiry_cta', 'puppy_landing_aria_interest'],
               ['form_submit', 'puppy_landing_aria_interest'],

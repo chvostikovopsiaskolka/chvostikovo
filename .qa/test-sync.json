@@ -1,18 +1,18 @@
 {
   "version": 1,
   "base": "be9012c771e9d95bec9324e8e423987d57fe55bc",
-  "fingerprint": "856d456a3c83c377f81be3b9ac5de8cf3e6ecb567c2b9feb0e3aa67724bbacdb",
+  "fingerprint": "941c9c5f09544f1e5103946aeed026d4dc973ff95154213d31969f909f82d5e0",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Owner's latest puppy-only correction. Remove route header, add headline line gap, orange/black badges, black card titles, emphasized existing note, remove friendship CTA, wider eligibility CTA. Opt-in contextual FAQ from same route canonical FAQ, pricing retained, shared chat default unchanged. Existing checker and contact submission untouched; preserve route analytics. Reviewed browser fixture and current selector policy; shared chat dependency can require full scope, no bypass. No local runtime available; required CI pending.",
+  "scopeEvidence": "Latest owner decision supersedes contextual FAQ experiment: reuse unchanged original LEAD catalogue/answers, hide only puppy question through existing opt-in. Both shared chat files restored byte-for-byte to current main. Preserve approved puppy route-only visuals (no header, H1 gap, orange badges, black titles, emphasized note, no friendship CTA, wider eligibility CTA), one checker, contact flows, SEO. Existing runtime geometry, lightbox, consent, attribution and synthetic submissions retained. No local browser available; exact candidate required CI pending.",
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "dc60bf17c3f4f61239a6133f5bf1e7ac564a630a898dc7f9885d7c11fe4fb028",
+      "digest": "5d53ec3aeb25d3b5c7becb5cb1607dd91f5fb3cc0469a0202d0a2c60d0ded4ca",
       "status": "updated",
-      "approvedContract": "Owner explicitly requested removal of header and friendship CTA, title gap, orange-black badges and black benefit titles, emphasized note, widened eligibility CTA and puppy-focused FAQ with existing price question. Follow-up: understandable fuller puppy questions instead of excessively abbreviated wording.",
+      "approvedContract": "Owner explicitly requests current visual revisions, then withdraws custom puppy FAQ and restores original LEAD questions except puppy.",
       "securityPreserved": true,
-      "evidence": "Preserve existing mobile and desktop photo, checker, consent, attribution, recovery, contact and navigation regressions. Add header absence, colors/gap, actual menu ordering and fit, canonical vaccine reply, next FAQ choice, no duplicate checker or generic requirement widget, tracked question and CTA width. Change previously approved friendship CTA count from one to zero per owner. Assert exact first four updated labels and fit. TypeScript CI 46987552696 exposed exactOptionalPropertyTypes undefined forwarding and a non-allowlisted contact source; explicitly permit undefined and preserve existing contact source contract. No changes to transport or analytics identifiers."
+      "evidence": "Assert original LEAD menu order with excluded puppy question; verify next original question after pricing, no duplicate checker. Preserve visual and form checks already updated, no shared component changes. Earlier custom catalogue and type fixes are superseded, not released."
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
