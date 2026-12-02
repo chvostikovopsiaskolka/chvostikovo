@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "base": "be9012c771e9d95bec9324e8e423987d57fe55bc",
-  "fingerprint": "259225b4a417d0c2772c924b14b68a77446b4f307dad54034a500d111973c7ef",
+  "base": "6509bf1120a73b183fcab55e4bd6fa13501e887a",
+  "fingerprint": "1f088156c8c7fce824582ce638c6166533f18455de44fb04c38cfdcee1241d9c",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "TEST-only opt-in in the existing shared Aria component; no answer/form/tracking implementations changed. New hook/CSS are fail-closed full scope under existing QA. Critical-form assertion explicitly updated from live-only leadChat to shared dockless chat with testMotion={!isLiveLead} and unchanged source split; other critical/security assertions retained. CSS uses transform/opacity, decode fallback, visibility/RAF/timer cleanup and form-control collision protection. UI/evidence review performed in main session; project custom UI skill absent.",
@@ -32,7 +32,7 @@
     },
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "1852aa2e709d81875efe266f41df45616e3098f6e337835c384463bef215addc",
+      "digest": "d31ee258f978f41007d952d5ba6a893ddc479a063f65c23e11a8d88b6dd92132",
       "status": "updated",
       "securityPreserved": true,
       "evidence": "Retain existing TEST page, chat FAQ, puppy checker, mocked question/interest forms, lazy failure, fresh reload and restricted storage checks. Replace superseded right-side navigation/stage assertions with current paid two-choice welcome, left portrait and dockless chat. New mobile state checks run in fresh contexts only after all original scenarios; each width owns its context. Preserve all LEAD/puppy/HOME checks.",
