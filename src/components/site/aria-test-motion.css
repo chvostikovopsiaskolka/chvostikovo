@@ -1,6 +1,6 @@
 /* Only the opt-in /test-aria/ assistant. Desktop retains its LEAD portrait.
    Exact approved GIF SHA256 e08d960153257097041748c678dacda474ce85c42439f62775539e11c474144e.
-   Source frames 2..8, common crop (75,0,285,310), 192px tiles, WebP quality .94.
+   Source frames 2..8, common crop (75,0,285,310), 192px tiles with uniform scale and transparent side padding, WebP quality .94.
    Original GIF is retained as source, never imported or autoplayed. */
 [data-aria-approved-frame] { display: none; }
 @media (max-width: 639px) {

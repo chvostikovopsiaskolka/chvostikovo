@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "6509bf1120a73b183fcab55e4bd6fa13501e887a",
-  "fingerprint": "f45736965279e1025b2811e50e8bfe189c2f6aac49a2510c9c6a08bd74db7de5",
+  "fingerprint": "6147f275c4415af8c3e1d1d0653b072136a922506534aa1f7f481c37f02d07ba",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "TEST-only opt-in in the existing shared Aria component; no answer/form/tracking implementations changed. New hook/CSS are fail-closed full scope under existing QA. Critical-form assertion explicitly updated from live-only leadChat to shared dockless chat with testMotion={!isLiveLead} and unchanged source split; other critical/security assertions retained. CSS uses transform/opacity, decode fallback, visibility/RAF/timer cleanup and form-control collision protection. UI/evidence review performed in main session; project custom UI skill absent.",
