@@ -1,24 +1,24 @@
 {
   "version": 1,
-  "base": "be9012c771e9d95bec9324e8e423987d57fe55bc",
-  "fingerprint": "941c9c5f09544f1e5103946aeed026d4dc973ff95154213d31969f909f82d5e0",
+  "base": "6509bf1120a73b183fcab55e4bd6fa13501e887a",
+  "fingerprint": "0e55126355886bc8c372b67aab7d1663cb39a1fa322fb2771649e21729aea02e",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Latest owner decision supersedes contextual FAQ experiment: reuse unchanged original LEAD catalogue/answers, hide only puppy question through existing opt-in. Both shared chat files restored byte-for-byte to current main. Preserve approved puppy route-only visuals (no header, H1 gap, orange badges, black titles, emphasized note, no friendship CTA, wider eligibility CTA), one checker, contact flows, SEO. Existing runtime geometry, lightbox, consent, attribution and synthetic submissions retained. No local browser available; exact candidate required CI pending.",
+  "scopeEvidence": "Owner requests only puppy Hero visual compactness and final footer credit clearance. Existing LEAD service badge styling, identical hero images and responsive grid retained; do not copy desktop grid selectors with undefined width variables. Existing campaignHero opt-in exclusively controls compact checker; default, contact logic, vaccines, analytics, consent and original chat unchanged. Route-level actual collapsed Aria clearance for footer; minimum fallback. Reviewed current browser fixture and unit selector; keep required fail-closed CI, local runtime unavailable.",
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "5d53ec3aeb25d3b5c7becb5cb1607dd91f5fb3cc0469a0202d0a2c60d0ded4ca",
+      "digest": "476c01c60695e37d6b0d16b3edce36688b136e126c2e21776436c7183a559be7",
       "status": "updated",
-      "approvedContract": "Owner explicitly requests current visual revisions, then withdraws custom puppy FAQ and restores original LEAD questions except puppy.",
+      "approvedContract": "Owner approved smaller LEAD-style Hero, matching badge, orange rectangular benefits, no duplicate checker heading, entire initial checker above Aria, accessible Bellaris credit at bottom.",
       "securityPreserved": true,
-      "evidence": "Assert original LEAD menu order with excluded puppy question; verify next original question after pricing, no duplicate checker. Preserve visual and form checks already updated, no shared component changes. Earlier custom catalogue and type fixes are superseded, not released."
+      "evidence": "Preserve all existing SEO, actual image geometry/load/lightbox, checker steps and submit/consent/recovery, original Aria menu. Assert compact H1 and badge order, rounded rectangles, heading absence, first-step checker clearance at four mobile widths and desktop, actual reachable credit and hit-test after scrolling to bottom, short 320x640 real checker control access."
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "2f24710b93f651c0bb64183a7a37ec75245eb7e11720ecbc80b67243db484dc1",
       "status": "current",
-      "evidence": "Read selector tests for shared chat and unknown scope. No QA policy changes or reduced required test coverage."
+      "evidence": "Read selector tests; no policy edits. Shared checker changes use existing fail-closed scope."
     }
   ]
 }
