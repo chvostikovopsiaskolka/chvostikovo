@@ -111,7 +111,7 @@
     // Non-photo / consent-hidden friends retain the pre-existing paw marker.
     if (dog.photo_url) {
       const img = document.createElement('img');
-      img.alt = dog.name || 'Psík'; img.decoding='async'; img.loading='eager';
+      img.alt = dog.name || 'Psík'; img.decoding='async'; img.loading='eager'; img.fetchPriority='low';
       const reveal = async () => {
         try { if (typeof img.decode === 'function') await img.decode(); } catch (_) {}
         if (el.contains(img) && img.naturalWidth > 0) el.classList.add('design-photo-ready-v404');
@@ -590,7 +590,7 @@
 
     const selectedSection=byId('bookingPickerTaxiSectionV91');
     const taxiTitle=byId('designSelectedDaysTitle')||selectedSection?.querySelector('.booking-picker-taxi-title-v37');
-    if(taxiTitle){taxiTitle.id='designSelectedDaysTitle';taxiTitle.textContent='Vybraté dni ↓';taxiTitle.hidden=selectedSection.classList.contains('hidden');}
+    if(taxiTitle){taxiTitle.id='designSelectedDaysTitle';taxiTitle.textContent='Vybraté dni';taxiTitle.hidden=selectedSection.classList.contains('hidden');}
     picker.querySelectorAll('.booking-day-v37').forEach(button=>{const day=state.data?.availability?.days?.find(d=>d.date===button.dataset.date);if(!day)return;button.dataset.capacityLevel=day.bookings_open===false?'closed':button.classList.contains('booked')?'reserved':calendarCapacityLevelV439(day);button.title='Obsadené '+Number(day.occupied||0)+' z '+Number(day.capacity||0)+' miest';button.setAttribute('aria-label',new Intl.DateTimeFormat(document.documentElement.lang==='en'?'en':'sk-SK',{weekday:'long',day:'numeric',month:'numeric'}).format(new Date(day.date+'T12:00:00'))+' · '+(button.querySelector(':scope > span')?.textContent||'')+' · '+button.title);
       const span=button.querySelector(':scope > span');if(span){
         const showCapacity=!button.disabled&&!button.classList.contains('booked')&&button.dataset.full!=='true'&&button.dataset.capacityLevel!=='closed';

@@ -97,9 +97,17 @@ if(width!==844){
  await page.evaluate(()=>{document.getElementById('dockFixtureStripe').remove();document.getElementById('dockFixtureEnd').remove();document.getElementById('bellaOverviewScrollV454').scrollTop=0;});
  assert.deepEqual(await nav.boundingBox(),before);
 }
-if(width===390)await rubberProof(page,type===webkit);
+if(width===390){
+ await page.evaluate(()=>document.getElementById('loading').classList.remove('hidden','in-app'));
+ const boot=page.locator('.customer-boot-v474');
+ assert(await boot.isVisible());assert.equal(await boot.locator('[data-lane=down]').count(),12);assert.equal(await boot.locator('[data-lane=up]').count(),12);
+ const measure=()=>boot.evaluate(async n=>{const paws=[...n.querySelectorAll('[data-lane=up]')],dots=[...n.querySelectorAll('.customer-boot-dots-v474 i')],anim=[...dots,paws[0]].map(el=>el.getAnimations()[0]);if(anim.some(x=>!x))return {};await Promise.all(anim.map(x=>x.ready));anim.forEach(x=>x.pause());const sample=async t=>{anim.forEach(x=>x.currentTime=t);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return dots.map(x=>Number(getComputedStyle(x).opacity));};const first=await sample(150),all=await sample(950);anim[3].currentTime=900;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const opacity=Number(getComputedStyle(paws[0]).opacity);anim.forEach(x=>x.play());return {first,all,opacity,up:parseFloat(paws[0].style.top)>parseFloat(paws.at(-1).style.top),shapes:getComputedStyle(n.querySelector('.customer-boot-shapes-v474')).display,background:getComputedStyle(n.closest('#loading')).backgroundColor};});
+ for(const reducedMotion of ['no-preference','reduce']){await page.emulateMedia({reducedMotion});const v=await measure();assert.deepEqual(v.first,[1,0,0]);assert.deepEqual(v.all,[1,1,1]);assert(v.opacity>.5&&v.up&&v.shapes==='none'&&v.background==='rgb(255, 255, 255)',JSON.stringify(v));}
+ await page.emulateMedia({reducedMotion:'no-preference'});await page.evaluate(()=>loading(false));
+ await rubberProof(page,type===webkit);
+}
 await page.evaluate(()=>scrollTo(0,document.body.scrollHeight));await page.waitForTimeout(100);assert.deepEqual(await nav.boundingBox(),before);
-await page.locator('#navDog').click();await page.waitForTimeout(100);assert.deepEqual(await nav.boundingBox(),before);
+await page.locator('#navDog').click();await page.waitForTimeout(240);assert.deepEqual(await nav.boundingBox(),before);if(width===390){const icon=page.locator('#navDog>:is(svg,.nav-icon-v36)');assert.equal(await icon.count(),1);assert.equal(await page.locator('#navDog svg').count(),1);assert(parseFloat(await icon.evaluate(el=>getComputedStyle(el).scale))>1.10);await page.emulateMedia({reducedMotion:'reduce'});assert.equal(await icon.evaluate(el=>getComputedStyle(el).scale),'none');await page.emulateMedia({reducedMotion:'no-preference'});}
 if(type===webkit){await page.waitForFunction(()=>document.querySelector('.bottom-nav>.lg-v3-material')?.dataset.renderer==='fallback');assert.equal(await nav.locator('.lg-v3-output').count(),0);assert.equal(await nav.locator(':scope>.lg-v3-material').evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(255, 255, 255, 0.24)');}
 assert.deepEqual(errors,[]);assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'),'#ffffff');
 console.log('PASS dock milk/platform isolation/notice scroll/menu geometry',type.name(),width);

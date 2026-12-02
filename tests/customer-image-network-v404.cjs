@@ -27,14 +27,14 @@ new vm.Script(design,{filename:'customer-design.js'});
 assert.match(version.build,/^v[1-9][0-9]*$/,'use the current release build from version.json');
 assert.match(version.version,/^[0-9]+\.[0-9]+\.[0-9]+$/,'use the current semantic version from version.json');
 assert.match(app,/preloadFirstScreenFriendsV404\(d\)/);
-assert.match(app,/Promise\.allSettled\(\[preloadDogVisualV56\(d\),loadAnnouncements\(\)\]\)/,
+assert.match(app,/Promise\.allSettled\(\[ownPhotos,notices\]\)/,
   'first-screen gate only waits for own-dog images and notices');
 assert.doesNotMatch(app,/Promise\.allSettled\(\[preloadDogVisualV56\(d\),preloadFirstScreenFriendsV404\(d\)/,
   'future-day friend photos must not delay the signed-in first screen');
 assert.match(app,/state\.data===d&&document\.visibilityState!==['"]hidden['"]/,
   'deferred warmup is bounded to the current visible session');
 assert.match(app,/__chvoBootTimingV421=\{totalMs:/,'boot timing remains available without PII');
-assert.match(app,/setTimeout\(resolve,2900\)/);
+assert.match(app,/setTimeout\(resolve,2900\)/);assert.match(app,/ownPhotos=preloadDogVisualV56\(d\),notices=Promise\.resolve\(loadAnnouncements\(\)\)/);
 assert.match(app,/setTimeout\(resolve,700\)/);
 assert.match(app,/photoCacheV358/);
 assert.match(app,/customerPreloadOverviewNoticesV404/);
@@ -147,4 +147,20 @@ img.dispatchEvent(new dom.window.Event('load'));
  assert.equal(await settle([]),true,'no photo assets has a completed empty stage');
  dom.window.close();
  console.log('PASS customer v404: no loading paw, decoded photo, bounded warmup, announcement progressive content');
+})().catch(err=>{console.error(err);process.exitCode=1});
+
+(async()=>{
+ const {descriptor,makeMedia,MAX,MAX_BYTES,TTL,PREFIX}=require('../customer-own-thumbs-v474.js');
+ const origin='https://app.chvostikovo.sk',url='https://tlhcqwsluyqpywymjoxn.supabase.co/storage/v1/object/sign/dogs/f.jpg?token=synthetic',dog={id:1,photo_path:'f.jpg',photo_updated_at:'r1',photo_url:url};
+ assert(descriptor(dog));assert.equal(descriptor({...dog,photo_url:'https://example.invalid/a'}),null);assert.equal(descriptor({...dog,photo_updated_at:null}),null);assert.equal(descriptor(dog).key,descriptor({...dog,photo_url:url.replace('synthetic','rotated')}).key);assert.notEqual(descriptor(dog).key,descriptor({...dog,photo_updated_at:'r2'}).key);
+ const stores=new Map(),caches={keys:async()=>[...stores.keys()],delete:async k=>stores.delete(k),open:async k=>{if(!stores.has(k))stores.set(k,new Map());const m=stores.get(k);return {keys:async()=>[...m.keys()].map(url=>({url})),match:async k=>m.get(k),put:async(k,v)=>m.set(k,v),delete:async k=>m.delete(k.url||k)}}};let now=1000,actor='a',allowed=true,requests=0;
+ const env={origin,caches,now:()=>now,toDataURL:async()=> 'data:image/jpeg;base64,fixture',thumbnail:async()=>{requests++;return new Blob(['jpeg'],{type:'image/jpeg'})}};
+ const m=makeMedia(env),check=id=>allowed&&id==='1'&&actor==='a';
+ m.activate('a',[dog],true,check);await m.warm([dog]);assert.equal(requests,1);assert.equal(m.source(dog),'data:image/jpeg;base64,fixture');
+ const fresh=makeMedia(env);fresh.activate('a',[dog],true,check);assert.equal(await fresh.read(dog),'data:image/jpeg;base64,fixture');assert.equal(requests,1,'warm reopening uses thumbnail without new original request');
+ assert.equal(await fresh.read({...dog,photo_updated_at:'r2'}),null);allowed=false;assert.equal(fresh.source(dog),null);assert.equal(await fresh.read(dog),null);
+ allowed=true;now+=TTL;const expired=makeMedia(env);expired.activate('a',[dog],true,check);assert.equal(await expired.read(dog),null);
+ expired.release();await Promise.resolve();assert.equal(stores.has(PREFIX+'a'),false);
+ actor='b';const other=makeMedia(env);other.activate('b',[dog],false,()=>true);await other.warm([dog]);assert.equal(other.source(dog),null);assert.equal(stores.has(PREFIX+'b'),false);assert(MAX*MAX_BYTES<=320*1024);
+ console.log('PASS own thumbnail revision, current authorization, expiry, logout and no persistence for session-only login');
 })().catch(err=>{console.error(err);process.exitCode=1});

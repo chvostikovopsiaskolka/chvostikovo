@@ -83,8 +83,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v473';
-const APP_VERSION='2.0.146';
+const APP_BUILD='v474';
+const APP_VERSION='2.0.147';
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
 const APP_TELEMETRY_BUILD='20261023-customer-'+APP_BUILD;
 const CUSTOMER_IOS_V171=(()=>{
@@ -224,8 +224,8 @@ function loading(on){const el=$('loading');if(!el)return;const inApp=!!on&&!$('a
 function box(type,msg){return `<div class="${type}-box">${esc(msg)}</div>`}
 function authMessage(type,msg){$('authMessage').innerHTML=box(type,msg)}
 function currentSession(){for(const s of [localStorage,sessionStorage]){try{const x=JSON.parse(s.getItem(SESSION_KEY)||'null');if(x?.access_token){state.storage=s;return x}}catch(_){}}return null}
-function saveSession(s,remember=true){if(state.session?.user?.id!==s?.user?.id)window.customerBellaPilotClearV450?.();state.storage=remember?localStorage:sessionStorage;state.storage.setItem(SESSION_KEY,JSON.stringify(s));(remember?sessionStorage:localStorage).removeItem(SESSION_KEY);state.session=s}
-function clearSession(){document.documentElement.classList.remove('customer-liquid-v364');window.customerGuideAbortV358?.();window.customerBulletinAbortV358?.();void clearCustomerAppBadgeV171();localStorage.removeItem(SESSION_KEY);sessionStorage.removeItem(SESSION_KEY);state.session=null;state.data=null;vaccineRenewalQueueV470=null;window.customerBellaPilotClearV450?.();state.selectedDogId=0;clearVaccinationProofStageV104();stopCustomerLive();['passInterestConfirmationV44','schoolTermsModal','schoolTermsReadModal','schoolRulesModalV55','dogDetailsModal','privacyInfoModal','waitingDogAssignmentModalV75','pushOnboardingModalV75','shareOnboardingModalV75','dogDetailsOnboardingModalV75','announcementModalV75','betaVersionModal'].forEach(id=>$(id)?.classList.add('hidden'));window.__customerOnboardingCompleteV75=false}
+function saveSession(s,remember=true){if(state.session?.user?.id!==s?.user?.id){window.ChvoCustomerOwnMediaV474?.release();window.customerBellaPilotClearV450?.();}state.storage=remember?localStorage:sessionStorage;state.storage.setItem(SESSION_KEY,JSON.stringify(s));(remember?sessionStorage:localStorage).removeItem(SESSION_KEY);state.session=s}
+function clearSession(){window.ChvoCustomerOwnMediaV474?.release();document.documentElement.classList.remove('customer-liquid-v364');window.customerGuideAbortV358?.();window.customerBulletinAbortV358?.();void clearCustomerAppBadgeV171();localStorage.removeItem(SESSION_KEY);sessionStorage.removeItem(SESSION_KEY);state.session=null;state.data=null;vaccineRenewalQueueV470=null;window.customerBellaPilotClearV450?.();state.selectedDogId=0;clearVaccinationProofStageV104();stopCustomerLive();['passInterestConfirmationV44','schoolTermsModal','schoolTermsReadModal','schoolRulesModalV55','dogDetailsModal','privacyInfoModal','waitingDogAssignmentModalV75','pushOnboardingModalV75','shareOnboardingModalV75','dogDetailsOnboardingModalV75','announcementModalV75','betaVersionModal'].forEach(id=>$(id)?.classList.add('hidden'));window.__customerOnboardingCompleteV75=false}
 async function authFetch(path,opts={}){const r=await fetch(SUPABASE_URL+path,{...opts,headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json',...(opts.headers||{})}});const txt=await r.text();let data=null;try{data=txt?JSON.parse(txt):null}catch(_){data=txt}if(!r.ok){const error=new Error(data?.msg||data?.error_description||data?.message||'Požiadavka sa nepodarila.');error.status=r.status;error.code=data?.code||data?.error_code||'';if(error.code==='user_banned'||/user is banned/i.test(error.message))error.message='Prístup k účtu je zablokovaný. Kontaktujte Chvostíkovo.';throw error}return data}
 let sessionRefreshInFlight=null,sessionRefreshOwnerV357=null;
 // A suspended tab must adopt the token another tab rotated before using its copy.
@@ -354,6 +354,12 @@ function taxiLabel(mode){return ({pickup:'🚕 Vyzdvihnutie',dropoff:'🚕 Dovoz
 function selectedDog(){const dogs=state.data?.dogs||[];return dogs.find(d=>Number(d.id)===Number(state.selectedDogId))||dogs[0]||null}
 function dogName(id){return (state.data?.dogs||[]).find(d=>Number(d.id)===Number(id))?.name||'Psík'}
 
+function authorizeOwnThumbsV474(data){
+ const media=window.ChvoCustomerOwnMediaV474,account=state.session?.user?.id;
+ if(!media||!account)return;
+ const identities=new Map((data?.dogs||[]).map(d=>[String(d.id),dogPhotoIdentityV260(d)]));
+ media.activate(account,data?.dogs||[],state.storage===localStorage,(id)=>state.session?.user?.id===account&&(state.data?.dogs||[]).some(d=>String(d.id)===id&&identities.get(id)===dogPhotoIdentityV260(d)));
+}
 function dogPhotoIdentityV260(dog){return [state.session?.user?.id||'',dog?.id,dog?.photo_path||String(dog?.photo_url||'').split('?')[0],dog?.photo_updated_at||''].join('|')}
 function updateDogPhotoV260(root,dog,alt='Fotka psíka'){
   if(!root)return;
@@ -361,9 +367,10 @@ function updateDogPhotoV260(root,dog,alt='Fotka psíka'){
   if(root.dataset.dogPhotoV260!==key){
     root.replaceChildren();root.dataset.dogPhotoV260=key;
     if(dog?.photo_url){
-      const img=document.createElement('img');img.src=dog.photo_url;img.decoding='async';img.alt=alt;
+      const img=document.createElement('img');img.decoding='async';img.fetchPriority='high';img.alt=alt;const cached=window.ChvoCustomerOwnMediaV474?.source(dog);img.src=cached||dog.photo_url;if(cached)img.addEventListener('error',()=>{if(root.dataset.dogPhotoV260===key&&img.parentElement===root)img.src=dog.photo_url},{once:true});
       img.addEventListener('error',()=>{
         if(root.dataset.dogPhotoV260!==key||img.parentElement!==root)return;
+        if(cached&&img.getAttribute('src')===dog.photo_url&&!img.dataset.thumbFallbackV474){img.dataset.thumbFallbackV474='1';img.addEventListener('error',()=>{if(root.dataset.dogPhotoV260===key&&img.parentElement===root){root.replaceChildren(document.createTextNode('🐾'));root.classList.add('dog-photo-missing-v412');}},{once:true});return;}
         root.replaceChildren(document.createTextNode('🐾'));
         root.classList.add('dog-photo-missing-v412');
       },{once:true});
@@ -392,7 +399,7 @@ async function preloadDogVisualV56(data=state.data){
   await Promise.all((data?.dogs||[]).map(async dog=>{
     const key=dogPhotoIdentityV260(dog);
     if(!dog.photo_url||[...document.querySelectorAll('[data-dog-photo-v260]')].some(el=>el.dataset.dogPhotoV260===key&&el.querySelector('img')))return;
-    try{const img=new Image();img.src=dog.photo_url;const ready=typeof img.decode==='function'?img.decode():new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject});await Promise.race([ready,new Promise(resolve=>setTimeout(resolve,1500))])}catch(_){}
+    try{const cached=await Promise.race([window.ChvoCustomerOwnMediaV474?.read(dog)||Promise.resolve(null),new Promise(resolve=>setTimeout(resolve,120))]);if(state.data!==data)return;const img=new Image();img.fetchPriority='high';img.src=cached||dog.photo_url;const ready=typeof img.decode==='function'?img.decode():new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject});await Promise.race([ready,new Promise(resolve=>setTimeout(resolve,1380))])}catch(_){}
   }));
 }
 
@@ -405,7 +412,7 @@ async function preloadFirstScreenFriendsV404(data=state.data){
     .flatMap(day=>(day.dogs||[]).map(d=>d.photo_url).filter(Boolean)))].slice(0,6);
   if(!urls.length)return;
   await Promise.allSettled(urls.map(url=>new Promise(resolve=>{
-    const img=new Image();let done=false;
+    const img=new Image();img.fetchPriority='low';let done=false;
     const finish=async(ok)=>{
       if(done)return;done=true;clearTimeout(timer);
       if(ok&&typeof img.decode==='function')try{await img.decode()}catch(_){}
@@ -420,7 +427,7 @@ async function preloadFirstScreenFriendsV404(data=state.data){
 }
 
 async function settleCustomerFirstPhotosV291(limit=850){
- const images=[...($('appView')?.querySelectorAll('img')||[])].filter(img=>img.getAttribute('src')&&!img.closest('.hidden')).slice(0,24);
+ const images=[...($('appView')?.querySelectorAll('img')||[])].filter(img=>img.getAttribute('src')&&!img.closest('.hidden,.design-friend-strip,.design-friend-photo')).slice(0,24);
  if(!images.length)return true;
  const decoded=new Set();
  const ready=Promise.allSettled(images.map(async img=>{
@@ -450,22 +457,21 @@ function bootstrapCore(showSpinner=true){
   customerStartupTimingV423({kind,status:'pending',totalMs:0});
   if(showSpinner)loading(true);
   const run=(async()=>{try{
-    const d=await api();state.data=d;apiReadyAtV421=performance.now();apiMsV423=customerLastApiTimingV423?.durationMs||0;
+    const d=await api();if(!state.session||state.session.user?.id!==account)throw Object.assign(new Error('Účet sa zmenil. Skúste znova.'),{code:'session_changed'});state.data=d;authorizeOwnThumbsV474(d);apiReadyAtV421=performance.now();apiMsV423=customerLastApiTimingV423?.durationMs||0;
     const hasAssignedDog=!!d.dogs?.length;
     document.documentElement.classList.toggle('customer-awaiting-dog-v107',!hasAssignedDog);
     if(!state.selectedDogId&&hasAssignedDog)state.selectedDogId=Number(d.dogs[0].id);
     // v291: Keep the existing loader over the first data/photo/notice render.
     // No fake "no notices" flash; never remount an unchanged image after revealing.
-    await Promise.race([
-      Promise.allSettled([preloadDogVisualV56(d),loadAnnouncements()]).then(()=>{photosDoneAtV423=performance.now()}),
-      new Promise(resolve=>setTimeout(resolve,2900))
-    ]);
-    // The notice data load already begins its first thumbnail fetch. Let its
-    // already-started image complete when possible, but never trap a user
-    // indefinitely behind a large photo or a broken network connection.
-    if(window.customerPreloadOverviewNoticesV404)await Promise.race([
+    // Own photos and notice data/preview run in parallel; the notice preview has its
+    // own bound inside the existing overall bound, not a second serialized wait.
+    const ownPhotos=preloadDogVisualV56(d),notices=Promise.resolve(loadAnnouncements()).then(()=>window.customerPreloadOverviewNoticesV404?Promise.race([
       Promise.resolve(window.customerPreloadOverviewNoticesV404()).catch(()=>{}),
       new Promise(resolve=>setTimeout(resolve,700))
+    ]):undefined);
+    await Promise.race([
+      Promise.allSettled([ownPhotos,notices]).then(()=>{photosDoneAtV423=performance.now()}),
+      new Promise(resolve=>setTimeout(resolve,2900))
     ]);
     if(!state.session||state.session.user?.id!==account)throw Object.assign(new Error('Účet sa zmenil. Skúste znova.'),{code:'session_changed'});
     showApp();renderAll();dataReadyAtV423=performance.now();
@@ -476,8 +482,10 @@ function bootstrapCore(showSpinner=true){
     // v421: Friends' future-day photos are optional warmup, not part of the first-screen
     // dog-photo + announcements stability gate. Launch after the visible shell.
     setTimeout(()=>{
-      if(state.session&&state.data===d&&document.visibilityState!=='hidden')
+      if(state.session&&state.data===d&&document.visibilityState!=='hidden'){
+        void window.ChvoCustomerOwnMediaV474?.warm(d.dogs||[]);
         void preloadFirstScreenFriendsV404(d).catch(()=>{});
+      }
     },0);
     if(typeof ensurePushState==='function')Promise.resolve(ensurePushState()).finally(()=>{
       if(state.data&&typeof applyPushToggle==='function')applyPushToggle();
@@ -558,7 +566,7 @@ async function flushCustomerSync(){
     }
 
     const nextFingerprint=customerDataFingerprintV18(next);
-    state.data=next;
+    state.data=next;authorizeOwnThumbsV474(next);
     document.documentElement.classList.toggle('customer-awaiting-dog-v107',!(next.dogs||[]).length);
     scheduleWaitingDogFallbackV101();
     syncCustomerAppBadgeV186();
@@ -3089,8 +3097,7 @@ async function evaluate(){if(!state.session||!state.data)return;window.__custome
       renderUpcoming();renderDays();renderMessages();renderPassSummary();
       const intents=postBookingChoicesV281(response?.data?.quote||saved.quote);
       sessionStorage.removeItem(key);
-      queueCustomerSync('bookings',80);submittingV37=false;closePickerV37();
-      toast('Rezervácie boli odoslané na schválenie.');
+      queueCustomerSync('bookings',80);if(!await finishBookingV474())return;
       if(intents.length)setTimeout(()=>window.showPostBookingPassChoicesV281?.(intents),170);
     }catch(error){
       if(/zmenili/.test(error.message)){sessionStorage.removeItem(key);saved.quote=null}
@@ -3112,13 +3119,12 @@ async function evaluate(){if(!state.session||!state.data)return;window.__custome
       if(rows.length!==dates.length*dogs.length)throw Error('Výsledok rezervácie nie je úplný. Obnovte prehľad a skúste znova.');
       for(const row of rows)applyLocalBooking({data:row},row,true);
       renderUpcoming();renderDays();renderMessages();renderPassSummary();
-      queueCustomerSync('bookings',80);submittingV37=false;closePickerV37();
-      toast('Rezervácie pre '+dogs.map(d=>d.name).join(' a ')+' boli odoslané na schválenie.');
+      queueCustomerSync('bookings',80);await finishBookingV474();
     }catch(error){pickerErrorV95(error.message||'Rezervácia oboch psíkov sa nepodarila. Skúste znova.');queueCustomerSync('bookings',0)}
     finally{submittingV37=false;if(!$('bookingPickerV37')?.classList.contains('hidden'))renderPickerV37()}
   }
 
-  let submittingV37=false;
+  let submittingV37=false,bookingSuccessShowingV474=false;
   let checkingRenewalV157=false;
   let renewalCheckedDogV157=null;
   let pickerEpochV157=0;
@@ -3562,6 +3568,53 @@ async function evaluate(){if(!state.session||!state.data)return;window.__custome
     window.customerDesignTaxiOpened?.();
   }
 
+  function installBookingSwipeV474(button){
+    let gesture=null;
+    const reset=()=>{gesture=null;button.style.removeProperty('--booking-swipe-x-v474');button.classList.remove('booking-swipe-drag-v474');};
+    button.addEventListener('pointerdown',e=>{
+      if(button.disabled||submittingV37||checkingRenewalV157||e.isPrimary===false||e.button!==0)return;
+      const rect=button.getBoundingClientRect(),travel=Math.max(0,rect.width-54);
+      if(!travel||e.clientX-rect.left>60)return;
+      gesture={id:e.pointerId,x:e.clientX,y:e.clientY,travel,moved:0};button.classList.add('booking-swipe-drag-v474');
+      try{button.setPointerCapture(e.pointerId)}catch(_){}
+    });
+    button.addEventListener('pointermove',e=>{
+      if(!gesture||gesture.id!==e.pointerId)return;
+      if(Math.abs(e.clientY-gesture.y)>24&&Math.abs(e.clientX-gesture.x)<Math.abs(e.clientY-gesture.y)){reset();return;}
+      gesture.moved=Math.min(gesture.travel,Math.max(0,e.clientX-gesture.x));
+      button.style.setProperty('--booking-swipe-x-v474',gesture.moved+'px');
+    });
+    button.addEventListener('pointerup',e=>{
+      if(!gesture||gesture.id!==e.pointerId)return;
+      const done=gesture.moved>=gesture.travel*.82;reset();if(done&&!button.disabled)void submitPickerV37();
+    });
+    button.addEventListener('pointercancel',reset);button.addEventListener('lostpointercapture',reset);
+    // Native keyboard / assistive-technology activation; older pointer-less browsers retain click.
+    button.addEventListener('click',e=>{if(e.detail===0||!window.PointerEvent)void submitPickerV37();else e.preventDefault();});
+  }
+  function bookingSubmitPresentationV474(button,count){
+    button.classList.add('booking-swipe-v474');
+    if(bookingSuccessShowingV474){
+      button.hidden=false;button.disabled=true;button.dataset.swipeState='success';button.setAttribute('aria-busy','false');
+      button.innerHTML='<strong>Rezervácia úspešná</strong><small>Odoslaná na schválenie</small>';
+      button.setAttribute('aria-label','Rezervácia úspešne odoslaná na schválenie');return;
+    }
+    button.hidden=count===0;button.disabled=!count||submittingV37;button.setAttribute('aria-busy',String(submittingV37));
+    button.dataset.swipeState=submittingV37?'pending':'ready';
+    const days=count===1?'1 deň':count<5?count+' dni':count+' dní';
+    button.textContent=submittingV37?'Odosielam rezerváciu…':count?'Potiahnite · '+days:'Vyberte deň';
+    button.setAttribute('aria-label',submittingV37?'Odosielam rezerváciu…':count?'Rezervovať '+days:'Vyberte deň');
+    button.style.removeProperty('--booking-swipe-x-v474');
+  }
+  async function finishBookingV474(){
+    const account=state.session?.user?.id,epoch=pickerEpochV157,button=$('bookingPickerSubmitV37');
+    bookingSuccessShowingV474=true;submittingV37=true;
+    if(button)bookingSubmitPresentationV474(button,selectedDatesV37.size);
+    await new Promise(resolve=>setTimeout(resolve,700));
+    bookingSuccessShowingV474=false;submittingV37=false;
+    if(!state.session||state.session.user?.id!==account||pickerEpochV157!==epoch)return false;
+    closePickerV37();return true;
+  }
   function ensurePickerV37(){
     if($('bookingPickerV37'))return;
     ensureSmartStyleV199();
@@ -3585,7 +3638,7 @@ async function evaluate(){if(!state.session||!state.data)return;window.__custome
       renderPickerV37();
     });
     $('bookingPickerSmartDaysV199').addEventListener('click',e=>{const button=e.target.closest('[data-smart-action]');if(!button)return;if(button.dataset.smartAction==='manual'){smartDaysDismissedV199=true;renderPickerV37()}else if(button.dataset.smartAction==='apply')void applySmartDaysV199()});
-    $('bookingPickerSubmitV37').addEventListener('click',submitPickerV37);
+    installBookingSwipeV474($('bookingPickerSubmitV37'));
     document.addEventListener('click',event=>{
       if(!expandedTaxiDateV201||$('bookingPickerV37')?.classList.contains('hidden')||event.target.closest('.calendar-taxi-popover-v438,[data-taxi-toggle],.selected-day-v459'))return;
       // Close without replacing the clicked day, submit or close button before its handler runs.
@@ -3752,15 +3805,13 @@ async function evaluate(){if(!state.session||!state.data)return;window.__custome
       renderPickerV37();
     }));
     const submit=$('bookingPickerSubmitV37'),count=selectedDatesV37.size;
-    submit.hidden=count===0;
-    submit.disabled=!count||submittingV37;
-    submit.setAttribute('aria-busy',String(submittingV37));
-    submit.textContent=submittingV37?'Odosielam rezerváciu…':count?`Rezervovať ${count===1?'1 deň':count<5?count+' dni':count+' dní'}`:'Vyberte deň';
+    bookingSubmitPresentationV474(submit,count);
     $('sharedBookingReviewV257')?.remove();
     window.customerDesignPickerRender?.();
   }
 
   function openPickerV37(preferredDogId=null,extraDate=null){
+    if(submittingV37)return;
     const dogs=state.data?.dogs||[];
     const readySingle=(typeof preferredDogId==='number'&&Number.isInteger(preferredDogId))
       ?dogs.find(d=>Number(d.id)===preferredDogId&&customerVaccinationsBookingEligibleV470(d)):null;
@@ -3842,7 +3893,8 @@ async function evaluate(){if(!state.session||!state.data)return;window.__custome
       const date=dates[0];
       try{
         const response=await api({action:'request_booking',dog_id:Number(dog.id),reservation_date:date,taxi_mode:selectedTaxiByDateV91.get(date)||'none'});
-        acceptedBooking(response?.data||response?.booking||response?.request||null,date);
+        const row=response?.data||response?.booking||response?.request;if(!row||!Number(row.id)||String(row.reservation_date)!==date||Number(row.dog_id)!==Number(dog.id))throw Error('Výsledok rezervácie nie je úplný. Obnovte prehľad a skúste znova.');
+        acceptedBooking(row,date);
       }catch(e){failed.push({date,error:e.message||'Nepodarilo sa rezervovať.'})}
     }
     try{if(ok){renderUpcoming();renderDays();renderMessages();renderPassSummary();queueCustomerSync('bookings',80)}}finally{submittingV37=false}
@@ -3857,8 +3909,7 @@ async function evaluate(){if(!state.session||!state.data)return;window.__custome
       queueCustomerSync('bookings',0);
       return;
     }
-    closePickerV37();
-    toast(ok===1?'Rezervácia bola odoslaná na schválenie.':`${ok} rezervácie boli odoslané na schválenie.`);
+    if(!await finishBookingV474())return;
     if(renewalDate)setTimeout(()=>window.showPassRenewalAfterBookingV94?.(Number(dog.id),renewalDate),140);
   }
 

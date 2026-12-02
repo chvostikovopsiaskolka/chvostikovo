@@ -228,6 +228,7 @@ async function scenario(count){
   assert.equal(w.document.getElementById('bookingPickerSubmitV37').hidden,false);
   run("api=async(payload)=>{globalThis.deadlinePayload=payload;const rows=(payload.dog_ids||[payload.dog_id]).map((dog_id,i)=>({id:800+i,dog_id,reservation_date:'2099-01-06',status:'pending',taxi_mode:'none',can_manage:true}));return payload.action==='request_dogs_bookings'?{data:{bookings:rows}}:{data:rows[0]}};");
   w.document.getElementById('bookingPickerSubmitV37').click();await new Promise(r=>setTimeout(r,40));
+  assert.equal(w.document.getElementById('bookingPickerSubmitV37').dataset.swipeState,'success','show success only after fixture server acceptance');assert.match(w.document.getElementById('bookingPickerSubmitV37').textContent,/Odoslaná na schválenie/);await new Promise(r=>setTimeout(r,720));assert(w.document.getElementById('bookingPickerV37').classList.contains('hidden'));
   assert.equal(run('deadlinePayload.action'),count===2?'request_dogs_bookings':'request_booking');
   assert.equal(run("state.data.requests.filter(r=>r.reservation_date==='2099-01-06').length"),count,'normal request includes every selected dog');
   run('api=window.__savedDeadlineApi;state.data=JSON.parse(beforeDeadlineFixture);renderDays();window.openBookingPickerV37()');photo=w.document.querySelector('.design-friend-strip img');
@@ -334,7 +335,7 @@ async function scenario(count){
   w.document.querySelector('#bookingPickerTaxiByDayV91 [data-taxi-mode="pickup"]').click();assert.equal(w.document.querySelector('#bookingPickerTaxiByDayV91 [data-taxi-mode="pickup"]').getAttribute('aria-pressed'),'true');
   assert.equal(w.document.getElementById('bookingPickerSubmitV37').disabled,false);
   assert.equal(w.document.getElementById('bookingPickerSubmitV37').hidden,false,'real reservation submit appears after selection');
-  assert.equal(w.document.getElementById('designSelectedDaysTitle').textContent,'Vybraté dni ↓');
+  assert.equal(w.document.getElementById('designSelectedDaysTitle').textContent,'Vybraté dni');
   assert.equal(w.document.getElementById('designSelectedDaysTitle').previousElementSibling.id,'bookingPickerDaysV37','selected days remain below the calendar after selection');
   assert.equal(w.document.getElementById('designSelectedDaysTitle').nextElementSibling.id,'bookingPickerTaxiSectionV91','selected hint precedes selected dates');
   assert.equal(w.document.getElementById('designCapacityLegend'),null);
