@@ -1602,9 +1602,9 @@ html.customer-design #customerVaccineRenewalV470.design-vaccine-renewal-v470{box
 
 /* v474: motion is restricted to local controls, never the dock or scroll owner. */
 @media(prefers-reduced-motion:no-preference){
- html.customer-design .bottom-nav :is(button,a)>svg,html.customer-design .bottom-nav .booking-fab-symbol-v220>svg{transition:scale 180ms cubic-bezier(.2,.8,.25,1),translate 180ms ease!important;transform-origin:center}
- html.customer-design:not(.design-reservations-open) .bottom-nav :is(#navBooking,#navDog,#navStaff).active>svg,html.customer-design.design-reservations-open .bottom-nav #navBookAddV220 .booking-fab-symbol-v220>svg{scale:1.14;translate:0 -1px}
- html.customer-design .bottom-nav :is(button,a):active>svg,html.customer-design .bottom-nav #navBookAddV220:active .booking-fab-symbol-v220>svg{scale:.91}
+ html.customer-design .bottom-nav :is(button,a)>:is(svg,.nav-icon-v36),html.customer-design .bottom-nav .booking-fab-symbol-v220>svg{transition:scale 180ms cubic-bezier(.2,.8,.25,1),translate 180ms ease!important;transform-origin:center}
+ html.customer-design:not(.design-reservations-open) .bottom-nav :is(#navBooking,#navDog,#navStaff).active>:is(svg,.nav-icon-v36),html.customer-design.design-reservations-open .bottom-nav #navBookAddV220 .booking-fab-symbol-v220>svg{scale:1.14;translate:0 -1px}
+ html.customer-design .bottom-nav :is(button,a):active>:is(svg,.nav-icon-v36),html.customer-design .bottom-nav #navBookAddV220:active .booking-fab-symbol-v220>svg{scale:.91}
  html.customer-design :is(.btn,.booking-day-v37):not(.booking-swipe-v474){transition:scale 120ms ease}
  html.customer-design :is(.btn,.booking-day-v37):not(.booking-swipe-v474):active:not(:disabled){scale:.97}
 }

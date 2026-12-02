@@ -1,10 +1,10 @@
 {
   "version": 1,
   "base": "673200a7402b425a20fdd17b086ed344ee1b0ce0",
-  "fingerprint": "9ebb9802de9fd85e740739749f1be20f3eea237c6d7a1ea6a42de92ba9820165",
+  "fingerprint": "65e0224d30f261bbb5401dbb36e98fe126207a24b4922e506e3545a9facb74d3",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "QA-SCOPE-01 API/CI mode. Customer v473 verified LIVE; approved admin pilot adaptation, shared startup/booking UI implies full existing unit/browser suite and release contract. No DB/API/security/permissions/native changes. Existing 90 physical test files reviewed via prior verified inventory and changed consumers; cache own dogs only after fresh authorized response, no offline data. Candidate static JS syntax checked, no local runtime claim. First CI caught legacy admin v322 consuming current customer loading assets. Frozen exact pre-change input bytes from v473, keeping existing MD5 guard and historical tests unchanged.",
+  "scopeEvidence": "QA-SCOPE-01 API/CI mode. Customer v473 verified LIVE; approved admin pilot adaptation, shared startup/booking UI implies full existing unit/browser suite and release contract. No DB/API/security/permissions/native changes. Existing 90 physical test files reviewed via prior verified inventory and changed consumers; cache own dogs only after fresh authorized response, no offline data. Candidate static JS syntax checked, no local runtime claim. First CI caught legacy admin v322 consuming current customer loading assets. Frozen exact pre-change input bytes from v473, keeping existing MD5 guard and historical tests unchanged. Follow-up: confirmed actual runtime nested nav icon, fixed CSS and browser assertion together. White startup only, no changes to cache/auth/booking lifecycle. Static checks in connector; local browser runtime unavailable. Required CI pending.",
   "tests": [
     {
       "path": "tests/admin-access-v336.cjs",
@@ -110,10 +110,10 @@
     },
     {
       "path": "tests/customer-android-dock-v389-browser.cjs",
-      "digest": "599abc296a1c7cb38cfedd4436fc99d4d254db2bbd632774f558674a237bb892",
+      "digest": "f1b5d1a87e4eb88136ff55162d6da6ca4aa320b1e07199bbc8e925c39a510c26",
       "status": "updated",
-      "evidence": "Actual assembled loader opacity in both motion modes, reverse trail geometry, stronger blur, actual selected icon and reduced motion plus original dock/rubber tests.",
-      "approvedContract": "Owner approved admin pilot transfer, skeleton two trails, more blur, own photo cache, lower-priority friends, nav feedback respecting reduced motion, transparent selected-day wrapper and swipe with success only after server acceptance.",
+      "evidence": "Actual assembled loader opacity in both motion modes, reverse trail geometry, stronger blur, actual selected icon and reduced motion plus original dock/rubber tests. Corrected actual nested .nav-icon-v36 control, assert one rendered SVG and measured scale in both motion modes; white cold boot and hidden skeleton checked in both modes.",
+      "approvedContract": "Owner approved admin pilot transfer, skeleton two trails, more blur, own photo cache, lower-priority friends, nav feedback respecting reduced motion, transparent selected-day wrapper and swipe with success only after server acceptance. Owner explicitly requested white cold boot, no visible skeleton, bold wrapped text, and repair of navigation animation.",
       "securityPreserved": true
     },
     {
