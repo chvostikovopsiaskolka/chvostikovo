@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import test from 'node:test';import assert from 'node:assert/strict';
 import {basis,styleBasis,cssInputs,blobDigest,producer,commands,dependencyInventory,dependencySnapshot,decodeId,idFor,prerequisites} from './qa-customer-dependencies.mjs';
 import {preparePlan} from './qa-impact-ci.mjs';
@@ -108,4 +109,23 @@ test('real customer adapter falls back cleanly when dependency evidence is unava
   }
   await new Promise(resolve=>setImmediate(resolve));
  }finally{if(previous===undefined)delete process.env.QA_DEPENDENCY_EVIDENCE;else process.env.QA_DEPENDENCY_EVIDENCE=previous;}
+});
+
+test('actual workflow prepares unit fixture link only after clean exact selection; pinned browser image needs no apt install',()=>{
+ const source=plain(Object.fromEntries([[workflow,readFileSync(new URL('../.github/workflows/admin-stability.yml',import.meta.url),'utf8')]]));
+ const actual=source.read(workflow),split=actual.indexOf('  liquid-v3-browser:');
+ const unit=actual.slice(0,split),browser=actual.slice(split);
+ assert(unit.indexOf('id: impact')>=0&&unit.indexOf('ln -s "$RUNNER_TEMP/chvo-admin-deps/node_modules" tests/shared-v244/node_modules')>unit.indexOf('id: impact'));
+ assert.match(browser,/image: mcr\.microsoft\.com\/playwright:v1\.62\.1-noble/);
+ assert.match(browser,/PLAYWRIGHT_BROWSERS_PATH: \/ms-playwright/);
+ assert.doesNotMatch(browser,/install --with-deps|install-deps|apt-get/);
+ assert(browser.indexOf('id: impact')<browser.indexOf('Preinstalled engine verified:'));
+ assert.match(browser,/V3_ENGINE=webkit node tests\/customer-auth-v418-browser\.cjs/);
+ assert.match(browser,/node tests\/customer-auth-v418-browser\.cjs/);
+ assert.match(browser,/node tests\/customer-android-dock-v389-browser\.cjs/);
+});
+test('stale proof diagnostics identify concrete source and runtime changes without authorizing scope',()=>{
+ assert.throws(()=>dependencyInventory(ctx({...files,'app.js':'changed product'}),'unit',evidence,runtime),/source inputs changed: app\.js/);
+ assert.throws(()=>dependencyInventory(context,'unit',evidence,{...runtime,node:'different'}),/runtime fields node/);
+ assert.throws(()=>dependencyInventory(context,'unit',{...evidence,producer:'changed'},runtime),/collector\/workflow changed/);
 });
