@@ -78,6 +78,7 @@ export function AriaLeadAssistant({
   anchorOverrides,
   guidedChatPreview = false,
   leadChat = false,
+  hidePuppyQuestion = false,
   portraitSrc = ARIA_HEAD_DATA_URI,
   portraitOnRight = false,
   sectionNavigation = false,
@@ -98,6 +99,8 @@ export function AriaLeadAssistant({
   guidedChatPreview?: boolean;
   /** Existing chat behavior with the approved paid left-side launcher, without its navigation. */
   leadChat?: boolean;
+  /** Puppy landing already has the single eligibility checker in its Hero. */
+  hidePuppyQuestion?: boolean;
   /** Optional approved high-resolution portrait, scoped to this route. */
   portraitSrc?: string;
   /** Reuse the preview\'s right-side speech outline without enabling its chatbot. */
@@ -767,9 +770,9 @@ export function AriaLeadAssistant({
         {(guidedChatPreview || leadChat) && (chatActivated || leadChat) && (
           <AriaChatBoundary open={chatOpen} onClose={closeTrackedChat}>
             <Suspense fallback={null}>
-              <AriaGuidedChat open={chatOpen} initialQuestionId={requestedChatQuestion} dockless={leadChat} portraitSrc={portraitSrc}
-                trackingPrefix={trackingPrefix === "lead_landing_aria" ? "lead_landing_aria_chat" : "aria_preview_v3_chat"}
-                formPrefix={trackingPrefix === "lead_landing_aria" ? "lead_landing_aria_chat" : "aria_preview_chat"}
+              <AriaGuidedChat open={chatOpen} initialQuestionId={requestedChatQuestion} dockless={leadChat} portraitSrc={portraitSrc} hidePuppyQuestion={hidePuppyQuestion}
+                trackingPrefix={trackingPrefix === "lead_landing_aria" ? "lead_landing_aria_chat" : hidePuppyQuestion ? trackingPrefix + "_chat" : "aria_preview_v3_chat"}
+                formPrefix={trackingPrefix === "lead_landing_aria" ? "lead_landing_aria_chat" : hidePuppyQuestion ? trackingPrefix + "_chat" : "aria_preview_chat"}
                 onClose={closeTrackedChat} />
             </Suspense>
           </AriaChatBoundary>

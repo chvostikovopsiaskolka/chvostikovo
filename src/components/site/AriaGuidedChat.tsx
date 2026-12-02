@@ -90,9 +90,9 @@ const chatQuestions: Question[] = [
   },
 ];
 
-export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefix, formPrefix, dockless = false, portraitSrc = ARIA_HEAD_DATA_URI }: {
+export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefix, formPrefix, dockless = false, portraitSrc = ARIA_HEAD_DATA_URI, hidePuppyQuestion = false }: {
   open: boolean; onClose: () => void; initialQuestionId: "pricing" | "requirements" | null;
-  trackingPrefix: string; formPrefix: string; dockless?: boolean; portraitSrc?: string;
+  trackingPrefix: string; formPrefix: string; dockless?: boolean; portraitSrc?: string; hidePuppyQuestion?: boolean;
 }) {
   function track(action: string) {
     // Never send free-text, names, phone numbers or emails in behavioural events.
@@ -138,7 +138,7 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
   const scrollRef = useRef<HTMLDivElement>(null);
   const nextId = useRef(0);
   const chatId = useId();
-  const unanswered = chatQuestions.filter(question => !answered.includes(question.id));
+  const unanswered = chatQuestions.filter(question => !answered.includes(question.id) && !(hidePuppyQuestion && question.id === "puppy"));
   // Always offer the next four unanswered FAQ choices in the approved order.
   const visibleQuestions = unanswered.slice(0, 4);
   const introFinished = !introComposing && introLength >= introText.length;
@@ -233,7 +233,7 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
   }
 
   function ask(question: Question, origin: "manual" | "automatic" = "manual") {
-    if (typingId !== null || answered.includes(question.id)) return;
+    if (typingId !== null || answered.includes(question.id) || (hidePuppyQuestion && question.id === "puppy")) return;
     if (trackingPrefix === "lead_landing_aria_chat") trackAriaChatAction(origin === "manual" ? "question" : "auto_question", question.id);
     track("question_" + question.id);
     if (question.id === "puppy") track("puppy_check_open");

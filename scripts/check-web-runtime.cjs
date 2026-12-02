@@ -3484,9 +3484,23 @@ async function assertPaidInterestModal(browser,engine){
               if (await aria.getAttribute('data-aria-stage') !== 'intro' ||
                   !await speech.isVisible() || await speech.getAttribute('data-aria-suppressed') !== 'false')
                 throw new Error('Puppy Aria introduction must remain visible at ' + width);
-              const geometry = await aria.locator('[data-aria-dock]').boundingBox();
+              const geometry = await aria.locator('[data-aria-chat-trigger]').boundingBox();
               if (!geometry || geometry.x < 0 || geometry.x + geometry.width > width + 2)
-                throw new Error('Puppy Aria dock clipped on mobile at ' + width);
+                throw new Error('Puppy Aria launcher clipped on mobile at ' + width);
+              const hero = await page.evaluate(() => {
+                const root = document.querySelector('[data-puppy-hero]');
+                const photos = [...root.querySelectorAll('[data-puppy-hero-photo]')];
+                const [a,b] = photos.map(el => el.getBoundingClientRect());
+                const title = root.querySelector('h1').getBoundingClientRect();
+                const pills = root.querySelector('[data-puppy-hero-pills]').getBoundingClientRect();
+                const checker = root.querySelector('#aria-puppy-check').getBoundingClientRect();
+                return {count:photos.length, sameRow:!!a&&!!b&&Math.abs(a.top-b.top)<2&&Math.abs(a.height-b.height)<2,
+                  fits:!!a&&!!b&&a.left>=0&&b.right<=innerWidth+1&&a.width>90&&b.width>90,
+                  order:!!a&&title.bottom<=a.top&&a.bottom<=pills.top&&pills.bottom<=checker.top,
+                  targets:!root.querySelector('.hero-cta-primary,.hero-cta-secondary,[data-lead-step-form],[data-puppy-hero-actions]')&&document.querySelectorAll('#aria-puppy-check').length===1&&root.nextElementSibling?.id==='recenzie'};
+              });
+              if(hero.count!==2||!hero.sameRow||!hero.fits||!hero.order||!hero.targets)
+                throw new Error('Puppy mobile Hero geometry '+width+' '+JSON.stringify(hero));
               const boundary = await page.evaluate(() => {
                 const el = document.getElementById('puppy-first-visit');
                 return el ? window.scrollY + el.getBoundingClientRect().bottom : null;
@@ -3494,9 +3508,9 @@ async function assertPaidInterestModal(browser,engine){
               if (boundary == null) throw new Error('Puppy requirements/visit boundary missing');
               await page.evaluate(y => window.scrollTo(0, y), boundary + 36);
               await page.waitForFunction(() =>
-                document.querySelector('[data-aria-guide]')?.dataset.ariaStage === 'contact');
+                !!document.querySelector('[data-aria-guide] [data-aria-bubble-interest-cta]'));
               if (!await speech.isVisible() || await speech.getAttribute('data-aria-suppressed') !== 'false' ||
-                  !await aria.getByRole('button', { name: 'Vyplniť' }).count())
+                  !await aria.locator('[data-aria-bubble-interest-cta]').count())
                 throw new Error('Puppy Aria must show persistent contact CTA after conditions at ' + width);
               // Flicker gate: the dock must remain the same fixed-position
               // node through fast scrolls, section changes and small Safari-
@@ -3540,17 +3554,41 @@ async function assertPaidInterestModal(browser,engine){
               if (url.pathname === '/psia-skolka-pre-steniatka/' && width === 390)
                 await page.screenshot({ path: path.join(out, 'puppy-aria-' + engine + '-390-contact.png') });
             }
+            await page.setViewportSize({ width: 1280, height: 900 });
+            await page.evaluate(() => window.scrollTo(0,0));
+            const desktopHero = await page.evaluate(() => {
+              const root=document.querySelector('[data-puppy-hero]');
+              const [a,b]=[...root.querySelectorAll('[data-puppy-hero-photo]')].map(el=>el.getBoundingClientRect());
+              const title=root.querySelector('h1').getBoundingClientRect();
+              const pills=root.querySelector('[data-puppy-hero-pills]').getBoundingClientRect();
+              const checker=root.querySelector('#aria-puppy-check').getBoundingClientRect();
+              return !!a&&!!b&&a.width>100&&b.width>100&&a.height>100&&b.height>100&&Math.abs(a.top-b.top)<2&&Math.abs(a.height-b.height)<2&&
+                title.bottom<=a.top&&a.bottom<=pills.top&&pills.bottom<=checker.top&&a.left>=0&&b.right<=innerWidth&&root.nextElementSibling?.id==='recenzie';
+            });
+            if(!desktopHero)throw new Error('Puppy desktop Hero order/geometry');
+            await page.waitForFunction(()=>[...document.querySelectorAll('[data-puppy-hero-photo] img')].length===2&&
+              [...document.querySelectorAll('[data-puppy-hero-photo] img')].every(img=>img.complete&&img.naturalWidth>0));
+            const heroImage=page.locator('[data-puppy-hero-photo="1"]');
+            await centerFixtureControl(heroImage);
+            await heroImage.click();
+            await page.locator('[data-photo-lightbox]').waitFor({state:'visible'});
+            await page.keyboard.press('Escape');
+            await page.locator('[data-photo-lightbox]').waitFor({state:'hidden'});
             await page.setViewportSize({ width: 390, height: 844 });
             const inline = page.locator('#aria-puppy-check');
             await inline.scrollIntoViewIfNeeded();
             await inline.locator('[data-aria-puppy-step="age"]').waitFor({ state: 'visible' });
             if (await inline.getByText(/Plemeno \(voliteľné\)/).count())
               throw new Error('Breed must not be asked in puppy age step');
+            await centerFixtureControl(inline.getByRole('button', { name: /Pokračovať na očkovania/ }));
             await inline.getByRole('button', { name: /Pokračovať na očkovania/ }).click();
             if (!await inline.locator('[data-aria-puppy-step="vaccines"]').count())
               throw new Error('Vaccination step missing');
-            for (let i = 0; i < 3; i++)
-              await inline.locator('fieldset').nth(i).getByText('Áno', { exact: true }).click();
+            for (let i = 0; i < 3; i++) {
+              const yes=inline.locator('fieldset').nth(i).getByText('Áno', { exact: true });
+              await centerFixtureControl(yes); await yes.click();
+            }
+            await centerFixtureControl(inline.getByRole('button', { name: /Pokračovať na kontakt/ }));
             await inline.getByRole('button', { name: /Pokračovať na kontakt/ }).click();
             const leadDialog = page.locator('[role="dialog"]').filter({ has: page.locator('[data-lead-step-form]') }).last();
             await leadDialog.waitFor({ state: 'visible' });
@@ -3567,16 +3605,23 @@ async function assertPaidInterestModal(browser,engine){
             await page.evaluate(() => window.scrollTo(0, 0));
             await page.waitForTimeout(190);
 
-            // The old mobile dock emitted both nav_click and a consent-gated
-            // view_pricing. Aria additionally needs first-visit/FAQ reads.
-            await aria.getByRole('button', { name: 'Cenník škôlky' }).click();
-            await aria.getByRole('button', { name: 'Ako prebieha návšteva?' }).click();
-            if (!await aria.locator('[data-aria-first-visit]').isVisible())
-              throw new Error('First-visit pricing details did not open');
-            await aria.getByRole('button', { name: 'Časté otázky' }).click();
-            await aria.getByRole('button', { name: 'Ako prebieha prvá návšteva?' }).click();
-            await aria.getByRole('button', { name: 'Otvoriť menu' }).click();
-            await aria.getByRole('button', { name: /Prvá návšteva zadarmo/ }).click();
+            // The approved puppy route now uses the same dockless chat as LEAD.
+            await aria.locator('[data-aria-chat-trigger]').click();
+            const puppyChat=page.locator('[data-aria-chat-lead]');
+            await puppyChat.waitFor({state:'visible'});
+            await puppyChat.locator('[data-aria-chat-questions]').waitFor({state:'visible',timeout:15000});
+            if(await puppyChat.locator('[data-aria-chat-question="puppy"],[data-aria-chat-puppy-check]').count()||
+              await puppyChat.getByText('Prijímate aj šteniatka?',{exact:true}).count())
+              throw new Error('Puppy-specific chat must not offer a duplicate checker');
+            if(!await puppyChat.locator('[data-aria-chat-question="pricing"]').count()||
+              !await puppyChat.locator('[data-aria-chat-question="requirements"]').count())
+              throw new Error('Puppy chat lost its pricing/requirements menu');
+            await puppyChat.locator('[data-aria-chat-question="pricing"]').click();
+            await puppyChat.getByText('Aký je cenník škôlky?',{exact:true}).first().waitFor({state:'visible'});
+            await page.keyboard.press('Escape');
+            await puppyChat.waitFor({state:'hidden'});
+            await page.evaluate(()=>document.getElementById('puppy-first-visit').scrollIntoView());
+            await aria.locator('[data-aria-bubble-interest-cta]').waitFor({state:'visible'});
 
             // Simulate failed lead, separate recover_contact, then accepted
             // lead. Every POST is fulfilled within Playwright: no Supabase,
@@ -3601,7 +3646,7 @@ async function assertPaidInterestModal(browser,engine){
                 body: JSON.stringify(accepted ? { ok: true } : { ok: false, recovery_saved: false }),
               });
             });
-            await aria.getByRole('button', { name: 'Mám záujem o škôlku' }).click();
+            await aria.locator('[data-aria-bubble-interest-cta]').click();
             const conversionDialog = page.locator('[role="dialog"]').filter({ has: page.locator('[data-lead-step-form]') }).last();
             await conversionDialog.waitFor({ state: 'visible' });
             await conversionDialog.locator('label:has(input[name="zaujem"])').first().click();
@@ -3623,12 +3668,9 @@ async function assertPaidInterestModal(browser,engine){
               await page.waitForTimeout(100);
             const has = (name, source) => trackedEvents.some(e => e.name === name && e.source === source);
             for (const [name, source] of [
-              ['nav_click', 'puppy_landing_aria_pricing'],
-              ['nav_click', 'puppy_landing_aria_faq'],
-              ['nav_click', 'puppy_landing_aria_first_visit'],
+              ['explore_daycare', 'puppy_landing_aria_chat_open'],
+              ['explore_daycare', 'puppy_landing_aria_chat_question_pricing'],
               ['nav_click', 'puppy_landing_aria_interest'],
-              ['explore_daycare', 'puppy_landing_aria_first_visit_pricing_details'],
-              ['explore_daycare', 'puppy_landing_aria_faq_first_visit'],
               ['inquiry_cta', 'puppy_landing_aria_interest'],
               ['form_submit', 'puppy_landing_aria_interest'],
             ]) {
@@ -3650,7 +3692,7 @@ async function assertPaidInterestModal(browser,engine){
           }
           // Shared Slovak Hero CTA: approved home single interest CTA; other routes retain their pair.
           // Layout regression 320/375/390/1440 in Chromium and Safari WebKit.
-          if (!bellaris && ['/', '/psia-skolka-kosice/', '/psia-skolka-pre-steniatka/', '/strazenie-psov-kosice/'].includes(url.pathname) && !isAriaPage) {
+          if (!bellaris && ['/', '/psia-skolka-kosice/', '/strazenie-psov-kosice/'].includes(url.pathname) && !isAriaPage) {
             for (const width of [320, 375, 390, 1440]) {
               await page.setViewportSize({ width, height: width >= 1024 ? 900 : 844 });
               const hero = page.locator('section.hero-safe-top').first();
@@ -4181,7 +4223,8 @@ async function assertPaidInterestModal(browser,engine){
               if (!await choices.nth(1).locator('input[name="zaujem"]').isChecked())
                 throw new Error('Revealed interest selection was lost on back');
             } else {
-              const entry = url.pathname === '/psia-skolka-kosice/'
+              if(isPuppyAria) await page.evaluate(()=>document.getElementById('puppy-first-visit').scrollIntoView());
+              const entry = isPuppyAria ? page.locator('[data-aria-bubble-interest-cta]') : url.pathname === '/psia-skolka-kosice/'
                 ? page.locator('[data-lead-faq-cta]')
                 : (isAriaPage || isPuppyAria)
                 ? page.locator('[data-aria-guide]').getByRole('button', { name: 'Mám záujem o škôlku' })
