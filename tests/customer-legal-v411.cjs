@@ -12,6 +12,8 @@ assert.equal(english.__englishReadingTranslation,true);
 assert.equal(english.title,'Chvostíkovo Dog Daycare Terms');
 assert.equal(english.document_hash,doc.document_hash);
 assert.equal(english.version,doc.version);
+// Active production terms inspected read-only 02.12.2026: version/hash match the full EN reading source.
+assert.equal(translator.VERSION,'2026-10-03');assert.equal(translator.HASH,'d484212c87891e1ff69d206238f79fa3b021fbeb4afec043d82dafda37aa442d');
 assert.equal(doc.body,'Source document stays authoritative');
 assert.equal((english.body.match(/^\d+\. /gm)||[]).length,10,'Every one of the ten sections must have EN content');
 assert.match(english.body,/7:00 PM/,'Keep original previous-day cancellation deadline');

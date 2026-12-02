@@ -5,7 +5,7 @@ async function scenario(agent){
  w.matchMedia=()=>reduced;w.requestAnimationFrame=fn=>{const id=next++;queue.set(id,fn);return id};w.cancelAnimationFrame=id=>queue.delete(id);
  const advance=time=>{const tasks=[...queue.values()];queue.clear();tasks.forEach(fn=>fn(time))};
  new vm.Script(fs.readFileSync('loading-motion.js','utf8')).runInContext(dom.getInternalVMContext());
- assert.equal(queue.size,0,'cold skeleton does not run the hidden legacy orbit');assert.equal(w.document.querySelectorAll('.customer-boot-paws-v474 svg').length,24);w.document.getElementById('loading').classList.add('in-app');await Promise.resolve();assert.equal(queue.size,1);
+ assert.equal(queue.size,0,'cold paw loader does not run the hidden legacy orbit');assert.equal(w.document.querySelectorAll('.customer-boot-paws-v474 svg').length,24);assert.equal(w.document.querySelectorAll('.customer-boot-shapes-v474').length,0,'No decorative skeleton in cold boot DOM');w.document.getElementById('loading').classList.add('in-app');await Promise.resolve();assert.equal(queue.size,1);
  try{
   const paw=w.document.querySelector('.concept-paw'),ring=w.document.querySelector('.concept-ring-arc'),loading=w.document.getElementById('loading');assert(paw);assert.equal(paw.querySelector('svg').getAttribute('viewBox'),'0 0 64 64');assert.equal(paw.querySelector('use').getAttribute('transform'),'translate(-1 2.5)');
   advance(16);assert.equal(paw.style.transform,'scale(1)');let values=[];
