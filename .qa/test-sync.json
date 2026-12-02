@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "7f7dceb9771157c668515b9f1e1796e1b212f953",
-  "fingerprint": "3e52f144c2b1bd6bfe1963730c02057e824a43bedce5ed3ab01198aa760fe732",
+  "fingerprint": "4c5f4f880078f523af943f0a6fe1873661064a95a7a8f9e5c5daa150c9aa6019",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Owner 02.12.2026: replace automatic review carousel with manual pairs on HOME/EN shared Hero, LEAD and puppy; no dog photos yet; remove only redundant LEAD exploration CTA and its event producer. Existing form-opening HOME CTA, phone, FAQ, Aria, consent, real reviews, CRM, historic analytics preserved. Shared component and route changes require full form and Chromium/WebKit coverage; no selector narrowing.",
