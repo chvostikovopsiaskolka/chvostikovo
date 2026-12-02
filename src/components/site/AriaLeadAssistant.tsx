@@ -1,6 +1,7 @@
 import { Component, lazy, Suspense, useEffect, useId, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from "react";
 import { BookOpen, Euro, Menu, PawPrint, ShieldCheck, UsersRound, X, ArrowRight } from "lucide-react";
 import { AriaReturnToTop } from "./AriaReturnToTop";
+import { useAriaTestMotion } from "./useAriaTestMotion";
 import { ARIA_HEAD_DATA_URI } from "@/assets/aria-assistant-head";
 // Keep the chat chunk cached; preload on LEAD for an immediate first open.
 const loadAriaChat = () => import("./AriaGuidedChat").then((module) => ({ default: module.AriaGuidedChat }));
@@ -82,6 +83,7 @@ export function AriaLeadAssistant({
   portraitSrc = ARIA_HEAD_DATA_URI,
   portraitOnRight = false,
   sectionNavigation = false,
+  testMotion = false,
 }: {
   onOpenInfo: () => void;
   onOpenInterest: () => void;
@@ -107,6 +109,8 @@ export function AriaLeadAssistant({
   portraitOnRight?: boolean;
   /** Paid LEAD shortcuts stay separate from preview chatbot. */
   sectionNavigation?: boolean;
+  /** Approved frame experiment: opt-in only on /test-aria/. */
+  testMotion?: boolean;
 }) {
   const rightAlignedBubble = guidedChatPreview || portraitOnRight;
   const liquidFillId = "aria-liquid-" + useId().replace(/[^a-zA-Z0-9_-]/g, "");
@@ -114,6 +118,9 @@ export function AriaLeadAssistant({
   const stageRef = useRef<"intro" | "puppy" | "contact">("intro");
   const [panel, setPanel] = useState<Panel>(null);
   const [chatOpen, setChatOpen] = useState(false);
+  const motion = useAriaTestMotion(testMotion, hidden || chatOpen);
+  const idlePrompt = testMotion && motion.mobile && motion.phase === "idle";
+  const scrolling = testMotion && motion.mobile && (motion.phase === "scrolling" || motion.blocked);
   const [chatReady, setChatReady] = useState(false);
   useEffect(() => {
     if (!leadChat) return;
@@ -196,7 +203,7 @@ export function AriaLeadAssistant({
       window.visualViewport?.removeEventListener("resize", requestMeasure);
       if (frame) window.cancelAnimationFrame(frame);
     };
-  }, [hidden, stage, guidedChatPreview, rightAlignedBubble, chatOpen, panel]);
+  }, [hidden, stage, guidedChatPreview, rightAlignedBubble, chatOpen, panel, idlePrompt]);
 
   // Stable sections rather than flipping a bubble on every scroll pixel.
   // Hysteresis keeps iOS browser chrome resizing from thrashing the dock.
@@ -475,7 +482,7 @@ export function AriaLeadAssistant({
   if (hidden) return null;
 
   return (
-    <aside aria-label="Aria – sprievodkyňa Chvostíkovom" data-aria-guide data-aria-lead-chat={leadChat || undefined} data-intro={stage === "intro" ? "true" : "false"} data-aria-stage={stage}
+    <aside aria-label="Aria – sprievodkyňa Chvostíkovom" data-aria-guide data-aria-lead-chat={leadChat || undefined} data-aria-test-motion={testMotion ? motion.phase : undefined} data-aria-controls-blocked={testMotion && motion.blocked || undefined} data-aria-motion-ready={testMotion ? motion.ready : undefined} data-intro={stage === "intro" ? "true" : "false"} data-aria-stage={stage}
       className="pointer-events-none fixed inset-x-0 bottom-[max(94px,calc(env(safe-area-inset-bottom)+78px))] z-40 px-2 sm:bottom-4 sm:px-4">
       <div className="pointer-events-none relative mx-auto w-full max-w-[690px] pb-0">
         {panel && (
@@ -616,7 +623,7 @@ export function AriaLeadAssistant({
         )}
 
         {!panel && !(chatOpen && (!leadChat || chatReady)) && (
-          <div data-aria-message data-aria-suppressed="false"
+          <div data-aria-message data-aria-suppressed={scrolling ? "true" : "false"} inert={scrolling} aria-hidden={scrolling || undefined}
             className={rightAlignedBubble ? "pointer-events-none mb-3 flex w-full justify-end pr-[85px] sm:pr-[110px]" : sectionNavigation ? "pointer-events-none mx-auto mb-3 flex w-[calc(100%-12px)] max-w-[440px] justify-start pl-[106px] sm:max-w-[500px] sm:pl-[120px]" : "pointer-events-none mb-2 flex w-full justify-start pl-[75px] sm:pl-[96px]"}>
             <div ref={speechRef} data-aria-speech data-aria-outline-ready={outlineReady}
               className={"relative isolate inline-flex min-h-[48px] w-fit max-w-[min(75vw,390px)] items-center px-3 py-2 text-forest sm:max-w-[390px]" +
@@ -637,7 +644,15 @@ export function AriaLeadAssistant({
                 <path d={speechPath} fill={leadChat ? "url(#" + liquidFillId + ")" : "var(--card)"} stroke="currentColor" strokeWidth={sectionNavigation && !portraitOnRight ? 1.4 : 1.8}
                   strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
               </svg>}
-              {stage === "intro" ? (
+              {idlePrompt ? (
+                <div className="pointer-events-auto relative z-10 min-w-0">
+                  <p data-aria-idle-prompt className="font-display font-medium">Opýtaj sa ma na čokoľvek.</p>
+                  <button type="button" data-aria-idle-chat-cta onClick={() => openChat()}
+                    className="mt-1.5 min-h-11 w-full rounded-xl border border-[#b82e7f]/25 bg-white/85 px-3 py-1 text-center font-display text-xs font-bold text-[#26322b] shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#9e336f]">
+                    Opýtaj sa Arie
+                  </button>
+                </div>
+              ) : stage === "intro" ? (
                 (guidedChatPreview || leadChat) ? (
                   <div className={"pointer-events-auto relative z-10 min-w-0" + (leadChat ? " w-full" : "")}>
                     {leadChat ? (
@@ -718,6 +733,7 @@ export function AriaLeadAssistant({
               className="pointer-events-auto absolute bottom-[calc(100%+12px)] left-1 h-[92px] w-[92px] appearance-none rounded-full border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest sm:left-0 sm:h-[104px] sm:w-[104px]">
               <img ref={portraitRef} src={portraitSrc} alt="Aria, psia pomocníčka" width={128} height={128}
                 className="pointer-events-none h-full w-full object-contain contrast-[1.07] saturate-[1.03] drop-shadow-[0_3px_5px_rgba(0,0,0,.25)]" />
+              {testMotion && <span aria-hidden="true" data-aria-approved-frame={motion.frame} style={{ backgroundPosition: `${motion.frame * 100 / 6}% 0` }} />}
             </button>
           ) : guidedChatPreview ? (
             <button type="button" aria-label="Porozprávať sa s Ariou" aria-expanded={chatOpen}

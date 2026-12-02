@@ -1,0 +1,34 @@
+/* Only the opt-in /test-aria/ assistant. Desktop retains its LEAD portrait.
+   Exact approved GIF SHA256 e08d960153257097041748c678dacda474ce85c42439f62775539e11c474144e.
+   Source frames 2..8, common crop (75,0,285,310), 192px tiles, WebP quality .94.
+   Original GIF is retained as source, never imported or autoplayed. */
+[data-aria-approved-frame] { display: none; }
+@media (max-width: 639px) {
+  [data-aria-motion-ready="true"] [data-aria-chat-trigger] > img { visibility: hidden; }
+  [data-aria-motion-ready="true"] [data-aria-approved-frame] {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: url("../../assets/aria-approved-frames.webp");
+    background-size: 700% 100%;
+    background-repeat: no-repeat;
+    transform: scaleX(-1);
+    filter: drop-shadow(0 3px 5px rgb(0 0 0 / 25%));
+  }
+  [data-aria-test-motion="scrolling"] [data-aria-message],
+  [data-aria-controls-blocked] [data-aria-message] {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  [data-aria-test-motion="scrolling"] [data-aria-chat-trigger] { translate: -8px 0; }
+  [data-aria-controls-blocked] [data-aria-chat-trigger] { translate: calc(-50% - 8px) 0; }
+  .lead-brand-live [data-aria-test-motion][data-aria-test-motion="idle"] [data-aria-speech] { width: fit-content; max-width: 100%; margin-left: auto; }
+  [data-aria-test-motion] [data-aria-idle-prompt] { font-size: .8125rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-aria-test-motion] [data-aria-message] { transition: opacity 180ms ease, visibility 180ms; }
+    [data-aria-test-motion] [data-aria-chat-trigger] { transition: translate 420ms ease; }
+  }
+}
+
