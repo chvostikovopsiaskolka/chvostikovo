@@ -3487,6 +3487,20 @@ async function assertPaidInterestModal(browser,engine){
               const geometry = await aria.locator('[data-aria-dock]').boundingBox();
               if (!geometry || geometry.x < 0 || geometry.x + geometry.width > width + 2)
                 throw new Error('Puppy Aria dock clipped on mobile at ' + width);
+              const hero = await page.evaluate(() => {
+                const root = document.querySelector('[data-puppy-hero]');
+                const photos = [...root.querySelectorAll('[data-puppy-hero-photo]')];
+                const [a,b] = photos.map(el => el.getBoundingClientRect());
+                const title = root.querySelector('h1').getBoundingClientRect();
+                const pills = root.querySelector('[data-puppy-hero-pills]').getBoundingClientRect();
+                const actions = root.querySelector('[data-puppy-hero-actions]').getBoundingClientRect();
+                return {count:photos.length, sameRow:!!a&&!!b&&Math.abs(a.top-b.top)<2&&Math.abs(a.height-b.height)<2,
+                  fits:!!a&&!!b&&a.left>=0&&b.right<=innerWidth+1&&a.width>90&&b.width>90,
+                  order:!!a&&title.bottom<=pills.top&&pills.bottom<=a.top&&a.bottom<=actions.top,
+                  targets:[...root.querySelectorAll('[data-puppy-hero-actions] button')].filter(el=>el.getClientRects().length).every(el=>el.getBoundingClientRect().height>=44)};
+              });
+              if(hero.count!==2||!hero.sameRow||!hero.fits||!hero.order||!hero.targets)
+                throw new Error('Puppy mobile Hero geometry '+width+' '+JSON.stringify(hero));
               const boundary = await page.evaluate(() => {
                 const el = document.getElementById('puppy-first-visit');
                 return el ? window.scrollY + el.getBoundingClientRect().bottom : null;
@@ -3540,6 +3554,26 @@ async function assertPaidInterestModal(browser,engine){
               if (url.pathname === '/psia-skolka-pre-steniatka/' && width === 390)
                 await page.screenshot({ path: path.join(out, 'puppy-aria-' + engine + '-390-contact.png') });
             }
+            await page.setViewportSize({ width: 1280, height: 900 });
+            await page.evaluate(() => window.scrollTo(0,0));
+            const desktopHero = await page.evaluate(() => {
+              const root=document.querySelector('[data-puppy-hero]');
+              const [a,b]=[...root.querySelectorAll('[data-puppy-hero-photo]')].map(el=>el.getBoundingClientRect());
+              const title=root.querySelector('h1').getBoundingClientRect();
+              const pills=root.querySelector('[data-puppy-hero-pills]').getBoundingClientRect();
+              const actions=root.querySelector('[data-puppy-hero-actions]').getBoundingClientRect();
+              return !!a&&!!b&&Math.abs(a.top-b.top)<2&&Math.abs(a.height-b.height)<2&&
+                title.bottom<=a.top&&a.bottom<=pills.top&&pills.bottom<=actions.top&&a.left>=0&&b.right<=innerWidth;
+            });
+            if(!desktopHero)throw new Error('Puppy desktop Hero order/geometry');
+            await page.waitForFunction(()=>[...document.querySelectorAll('[data-puppy-hero-photo] img')].length===2&&
+              [...document.querySelectorAll('[data-puppy-hero-photo] img')].every(img=>img.complete&&img.naturalWidth>0));
+            const heroImage=page.locator('[data-puppy-hero-photo="1"]');
+            await centerFixtureControl(heroImage);
+            await heroImage.click();
+            await page.locator('[data-photo-lightbox]').waitFor({state:'visible'});
+            await page.keyboard.press('Escape');
+            await page.locator('[data-photo-lightbox]').waitFor({state:'hidden'});
             await page.setViewportSize({ width: 390, height: 844 });
             const inline = page.locator('#aria-puppy-check');
             await inline.scrollIntoViewIfNeeded();
