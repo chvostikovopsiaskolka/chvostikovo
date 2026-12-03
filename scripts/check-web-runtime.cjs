@@ -3947,12 +3947,23 @@ async function assertTestAriaStatic(browser, engine) {
               await page.evaluate(() => window.scrollTo({top:0,behavior:'instant'}));
               // Assert the requested viewport actually settled, not just the
               // Playwright viewport request. Keep the approved visible CTA gate.
-              await page.waitForFunction(w=>innerWidth===w&&matchMedia('(min-width: 1024px)').matches===(w>=1024),width,{polling:100,timeout:4500}).catch(async error=>{
-                throw new Error('Hero viewport did not settle: '+JSON.stringify(await page.evaluate(expected=>({
-                  expected,innerWidth,clientWidth:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,
-                  visualWidth:window.visualViewport?.width,desktop:matchMedia('(min-width: 1024px)').matches,scrollY
-                }),width)),{cause:error});
-              });
+              // Read native viewport state from Node-controlled checks. WebKit's
+              // injected page poll timed out at 320px with its own immediate
+              // diagnostic already 320px and the mobile breakpoint true.
+              const viewportDeadline=Date.now()+4500;
+              const readViewport=()=>page.evaluate(()=>({
+                innerWidth:window.innerWidth,clientWidth:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,
+                visualWidth:window.visualViewport?.width,desktop:window.matchMedia('(min-width: 1024px)').matches,scrollY:window.scrollY
+              }));
+              const exactViewport=s=>s.innerWidth===width&&s.desktop===(width>=1024);
+              let viewport=await readViewport(),stableReads=0;
+              while(Date.now()<viewportDeadline){
+                stableReads=exactViewport(viewport)?stableReads+1:0;
+                if(stableReads===2)break;
+                await new Promise(resolve=>setTimeout(resolve,80));
+                viewport=await readViewport();
+              }
+              if(stableReads<2)throw new Error('Hero viewport did not settle: '+JSON.stringify({expected:width,...viewport}));
               // WebKit can time out on locator visibility after the responsive resize
               // even when its own final DOM reports a visible 280x44 HOME button.
               // Synchronize and assert the exact HOME control via native layout;

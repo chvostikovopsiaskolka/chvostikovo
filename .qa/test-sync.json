@@ -18,10 +18,14 @@
       {
         "reference": "CI 47065071344",
         "decision": "Distinguish two asynchronous fixture waits from the passing dock assertion; use exact viewport and actual overlay interaction with failure diagnostics, no force click or timeout increase."
+      },
+      {
+        "reference": "CI 47067011938",
+        "decision": "Use the read path that demonstrably returned actual viewport metrics rather than injected polling. Keep finite wait and unchanged layout assertions."
       }
     ]
   },
-  "fingerprint": "37ffd4d3f2c367184ec9c27f9208efa349a4e50fe248d6f135ad41a5c2faa725",
+  "fingerprint": "995b77007cfdfffc881198c96f19386d61a30d61cf5c7109e85cf6434c15403e",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared MobileDock change is narrow to HOME SK desktop and reuses actual geometry. Existing fresh-context browser fixture checks zero-scroll visibility with accepted cookies and after reload, existing returning geometry covers EN unchanged and all previous actions.",
@@ -35,8 +39,8 @@
     {
       "path": "scripts/check-web-runtime.cjs",
       "status": "updated",
-      "digest": "6182327b19a671db5ba598db78fc7d07686f1268ba008f046763ce96234eb6f8",
-      "evidence": "The served bar was measured below the viewport after dismissing at 1363x936. Add behavior-aware zero-scroll visibility and hit testing and keep distinct slot checks. First candidate passed both arrival fixtures; WebKit timed out at responsive viewport settlement and closed overlay wait. Timer polling keeps the exact viewport assertions and guards actual interactive overlay plus body unlock with diagnostics.",
+      "digest": "0cbb835761b79e1f0685beac78f0999931b357ef41ec03e7a2856e19a22e1f9d",
+      "evidence": "The served bar was measured below the viewport after dismissing at 1363x936. Add behavior-aware zero-scroll visibility and hit testing and keep distinct slot checks. First candidate passed both arrival fixtures; WebKit timed out at responsive viewport settlement and closed overlay wait. Timer polling keeps the exact viewport assertions and guards actual interactive overlay plus body unlock with diagnostics. Second candidate reported matching exact viewport in diagnostics after an injected WebKit poll timeout. Use bounded Node loop reading the real page, requiring two consecutive exact matches, to keep the same check independent of injected polling.",
       "approvedContract": "Marek-approved HOME navigation visible from arrival independently of banner state; 3.12.2026 follow-up.",
       "securityPreserved": true,
       "assertions": [
@@ -54,6 +58,11 @@
           "scenario": "HOME responsive viewport and EN form readiness in WebKit",
           "before": "Animation frame wait for exact viewport and any closed overlay DOM node absent.",
           "after": "Bounded timer wait for the same exact viewport; body unlock and absence of an interactive closed overlay, with each control still native-hit-tested."
+        },
+        {
+          "scenario": "HOME WebKit actual viewport predicate after browser resize",
+          "before": "Injected page wait timed out while immediate evaluation proved 320px and the correct breakpoint.",
+          "after": "Two successive direct native page readings must show the exact width and breakpoint before measuring the Hero; timeout still fails."
         }
       ],
       "retained": [
