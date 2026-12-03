@@ -1,5 +1,6 @@
 import { useRouterState } from "@tanstack/react-router";
 import { REVIEWS_EN } from "@/content/reviews-en";
+import { HERO_LEADING_REVIEW_PHOTOS, HERO_LEADING_REVIEWS_EN, HERO_LEADING_REVIEWS_SK } from "@/content/leading-public-reviews";
 import { useEffect, useRef, useState, type TouchEvent } from "react";
 import { REVIEWS } from "@/content/site";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -15,8 +16,6 @@ import reviewAron from "@/assets/review-aron.webp";
 import reviewBelisha from "@/assets/review-belisha.webp";
 import reviewBella from "@/assets/review-bella.webp";
 import reviewBora from "@/assets/review-bora.webp";
-import reviewKevin from "@/assets/review-kevin.webp";
-import reviewTeo from "@/assets/review-teo.webp";
 import { trackMarketingInteraction } from "@/lib/analytics";
 import { trackCookielessInteraction } from "@/lib/cookieless-interactions";
 import { SectionAmbientPaws } from "./SectionAmbientPaws";
@@ -53,18 +52,6 @@ const REVIEW_ORDER_SWAPS = new Map([
 const reviewIdentity = (name: string) => name === "Richard & Bella" ? "Richard a Bella" : name;
 const reviewRank = new Map(REVIEWS.map((review, i) => [REVIEW_ORDER_SWAPS.get(review.name) ?? review.name, i]));
 const rankOfReview = (name: string) => reviewRank.get(reviewIdentity(name)) ?? Number.MAX_SAFE_INTEGER;
-// The same supplied testimonials lead the existing public hero review placements.
-const HERO_LEADING_REVIEWS_SK = [
-  { name: "Danka & Kevin", text: "Výborná škôlka, veľmi milí a ústretoví majitelia. 😊 Kevin chodí zo škôlky stále spokojný, vybehaný a poriadne socializovaný. Ako veľké plus vnímam aj každodenné instastories, pretože ma vždy poteší vidieť ako sa Kevo zabáva s otatnými psíkmi kým ja som v práci a nemôžem sa mu venovať. Ďakujeme 🤗🤍" },
-  { name: "Daniel & Teo", text: "Chvostíkovo môžem len a len odporučiť! 🐾❤️ Úžasný prístup, milí ľudia a hlavne je vidieť, že psíkov majú naozaj radi a venujú sa im s láskou. Človek má hneď dobrý pocit a vie, že svojho štvornohého člena rodiny necháva v tých najlepších rukách. 🥰\n\nNáš Teo sa vždy vráti spokojný, vybehaný a plný zážitkov. 😊 Veľmi oceňujeme starostlivosť, prístup aj prostredie, ktoré pre psíkov vytvorili. Pre nás je najdôležitejšie, že ho tam môžeme nechať úplne bez stresu a s dôverou, že je oňho výborne postarané.\n\nZa nás jednoznačne 5 ⭐ a veľké ĎAKUJEME celému Chvostíkovu! ❤️🐶 Určite sa budeme radi vracať." },
-];
-
-const HERO_LEADING_REVIEWS_EN = [
-  { name: "Danka & Kevin", text: "Excellent daycare and very kind, accommodating owners. 😊 Kevin always comes home from daycare happy, well exercised and well socialised. The daily Instagram Stories are a big plus for me, because it always makes me happy to see Kevo having fun with the other dogs while I’m at work and can’t spend time with him. Thank you 🤗🤍" },
-  { name: "Daniel & Teo", text: "I can’t recommend Chvostíkovo enough! 🐾❤️ A wonderful approach, lovely people, and above all you can see that they truly love dogs and care for them with love. You feel at ease straight away, knowing you’re leaving your four-legged family member in the best hands. 🥰\n\nOur Teo always comes home happy, well exercised and full of new experiences. 😊 We really appreciate the care, their approach and the environment they’ve created for the dogs. What matters most to us is that we can leave him there without any stress, confident that he’s exceptionally well looked after.\n\nA definite 5 ⭐ from us and a huge THANK YOU to everyone at Chvostíkovo! ❤️🐶 We’ll definitely be happy to come back." },
-];
-
-
 /** Compact, decorative source attribution shared by all Google review cards. */
 export function GoogleReviewMark() {
   return (
@@ -95,8 +82,7 @@ const SCHOOLMATE_REVIEWS: Partial<Record<string, SchoolmateReview>> = {
   "Richard a Bella": { dog: "Bella", src: reviewBella, parent: "dad", dogGender: "female" },
   "Richard & Bella": { dog: "Bella", src: reviewBella, parent: "dad", dogGender: "female" },
   "Anita & Bora": { dog: "Bora", src: reviewBora, parent: "mom", dogGender: "female" },
-  "Danka & Kevin": { dog: "Kevin", src: reviewKevin, parent: "mom", dogGender: "male" },
-  "Daniel & Teo": { dog: "Teo", src: reviewTeo, parent: "dad", dogGender: "male" },
+  ...HERO_LEADING_REVIEW_PHOTOS,
 };
 
 function SchoolmateReviewNote({ schoolmate, language }: { schoolmate: SchoolmateReview; language: "sk" | "en" }) {

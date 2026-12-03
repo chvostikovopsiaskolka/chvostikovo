@@ -1,59 +1,34 @@
 {
   "version": 2,
-  "base": "b9d756090ba1825b80ec7b6fdc4bff83d5304695",
+  "base": "30eb34c219e5e1668ebe98b797199a52cae1f606",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "route": "CHV-COOKIE-UI",
-    "snapshotSha": "9d5cd6242d4b611a0d4412d7b039d9943c5d2871",
+    "route": "CHV-WEB-REVIEWS",
+    "snapshotSha": "466c2224c8681141631bfa08dc06614e1b98cadb",
     "applied": [
       {
-        "reference": "CHV-COOKIE-UI: visual initial notice, existing coverage and legacy isolation",
-        "decision": "Use the existing compact SK/EN first-visit notice rules. Keep settings, consent persistence, control order, close without choice, notice eligibility, Aria and legacy modes unchanged."
-      },
-      {
-        "reference": "CHV-HERO: paid campaign layout and QA-SCOPE-01",
-        "decision": "Move only the existing paid inline hero form down via wrapper padding. Do not edit the shared form, review branch, submit/analytics paths, puppy or preview. Validate existing browser geometry and CTA after closing the notice."
+        "reference": "CHV-WEB-REVIEWS and QA-SCOPE-01",
+        "decision": "Prepare a draft with a static data leaf separated from the one real renderer. Leave all required checks, consumer routes, current selectors, and consent/analytics/FormData and security unchanged."
       }
     ]
   },
-  "fingerprint": "96e9463d447c410616f232ee7b99a9e74614904d91047596d990f86986f86c5c",
+  "fingerprint": "66e3fe6105c91bf9597173a798ef2799b386773906b7e2b5ba8883d8cb390e7a",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared CSS changes only compact banner gaps by 2px each and adds 6px vertical inset on the paid inline hero wrapper. Existing required web runtime and form CI and privacy/consent checks retained.",
+  "scopeEvidence": "Draft and no deployment. Move identical SK/EN payload and exact existing photo metadata to one imported static module. No editorial change, selector override, image modification or CI trust change.",
   "tests": [
+    {
+      "path": "scripts/check-web-runtime.cjs",
+      "status": "current",
+      "evidence": "Existing full tests keep checks for exact multilingual hashes, collapse/expand, captions and photo geometry, order, Test Aria/boarding exclusions, consent, forms, privacy and tracking. Before/after local execution had identical targeted six route outputs.",
+      "digest": "78b6dfa7810ad460ca4077a731fc36d0eb205781506515a5910d1368f119dd10"
+    },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "status": "current",
-      "evidence": "Shared, consequential geometry remains in the existing conservative selector; no selection changes.",
+      "evidence": "New file and shared React module still fall back to full, and all current governance remains in force.",
       "digest": "60b27aa38fdcd522a3b3e3ca76ef792e6ffbdee9c27504b1821690b294afb0df"
-    },
-    {
-      "path": "scripts/check-web-runtime.cjs",
-      "status": "updated",
-      "approvedContract": "Marek explicitly requested slightly looser compact copy and a subtly lower paid hero form. Banner may temporarily overlay paid first-visit fields; after unrecorded close the Continue control remains usable. No change outside the approved UI.",
-      "securityPreserved": true,
-      "evidence": "Live-bound browser fixtures assert the existing component shape and interactions and the measured new gaps at multiple widths. Scope-specific form offset is measured in normal flow; the post-close CTA is proven with a real hit target.",
-      "assertions": [
-        {
-          "scenario": "Slightly more air below compact notice heading and copy",
-          "before": "2 px then 4 px in the compact notice.",
-          "after": "4 px then 6 px in the same compact notice, no target/overflow/action changes."
-        },
-        {
-          "scenario": "Campaign inline hero form slightly lower",
-          "before": "No padding between paid wrapper and inline form section.",
-          "after": "6 px added without modifying shared form contents or behavior. CTA reachable after banner is dismissed."
-        }
-      ],
-      "retained": [
-        "Original first-visit consent options and skip semantics; Slovak text continuity, HOME/EN reviews and dock, preview exclusions, media and Aria geometry, exact synthetic form payload, and privacy/blocked storage checks."
-      ],
-      "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Stay inside the existing independent cookie and Lead contexts; add static geometry and hit testing, without sending or storing anything new."
-      },
-      "digest": "78b6dfa7810ad460ca4077a731fc36d0eb205781506515a5910d1368f119dd10"
     }
   ]
 }
