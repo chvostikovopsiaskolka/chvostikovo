@@ -1,56 +1,56 @@
 {
   "version": 2,
-  "base": "899eb7c4a9f32a9f9787dc58111cd584a49aeb2c",
+  "base": "129b8a5e7c28beebe0651f43a8b4ceb806ade02e",
   "context": {
-    "source": "mcp",
+    "source": "github-fallback",
     "project": "chvostikovo",
-    "route": "QA-CI",
-    "snapshotSha": "772e8379883143d87314c11af4b820fc32c8ea7a",
+    "route": "no_route",
+    "snapshotSha": "fd941c0f7d9f5ea82ae8ea8d67193fa1568b8345",
+    "fallbackReason": "Exact Aria portrait replacement does not route in Hive Mind (same established task class as PR640); use current canonical project QA and checked PR642.",
     "applied": [
       {
-        "reference": "Live QA-CI and PR640 browser selector logs",
-        "decision": "Prove new/current media and its assertions using the exact Git diff; keep separate form gate and uncertain/shared changes fully covered."
+        "reference": "PR640 exact asset digest, paid WEB consumers, equal dimensions, and TEST isolation",
+        "decision": "Use pre-existing transparent-frame consumer and existing fixture without changing layout or consent; replace only the newer approved RGB asset and exact paired digest."
       },
       {
-        "reference": "Exact candidate replay on PR640 tree",
-        "decision": "Keep historical full behavior for new runner code. Only an exact repeat with validated WebP bytes, unchanged consumers and sole digest assertion qualifies."
+        "reference": "PR642 paid portrait exact-diff contract",
+        "decision": "Require exact decoded current/new image digests, unchanged known consumers and only the digest line in test. Preserve form workflow and required jobs."
       }
     ]
   },
-  "fingerprint": "2defd75e7cb90b785610e5b2813e43001738f988ef9e70f7eebd33b78b3ff8b6",
+  "fingerprint": "a748c0defb7ef5e2672844dd5fb88666c5183dc2a340f30dace8f4394d536d90",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Existing public web selector and its unit test are the only code differences. Full CI remains required on CI policy changes.",
+  "scopeEvidence": "A binary-only product change retains crop canvas dimensions and existing paid LEAD/puppy consumers. Existing runner asserts served SHA at representative paid LEAD and puppy; all layout, consent, TEST isolation and form gates are retained.",
   "tests": [
     {
-      "path": "scripts/check-web-runtime.cjs",
+      "path": "scripts/public-web-impact.test.cjs",
       "status": "current",
-      "evidence": "Existing Aria LEAD, puppy and TEST browser fixtures, HOME application, consent, and native browser isolation retained byte-for-byte.",
-      "digest": "e7f621edf16884d8fce7c782d3f68b2ce0495c427565bf3064723092f1869dc1"
+      "digest": "60b27aa38fdcd522a3b3e3ca76ef792e6ffbdee9c27504b1821690b294afb0df",
+      "evidence": "Existing exact-portrait scope selector and full fail-closed regression are unchanged; candidate locally verifies aria scope + form checks."
     },
     {
-      "path": "scripts/public-web-impact.test.cjs",
+      "path": "scripts/check-web-runtime.cjs",
       "status": "updated",
-      "evidence": "Verified exact Git candidate replay proves that a bounded same-consumer portrait revision selects only Aria plus preserved form gate, while a simultaneous Forms.tsx edit selects full.",
-      "approvedContract": "Marek-approved repeat-test efficiency from PR640, preserving all form checks and QA-SCOPE-01.",
+      "digest": "4a720ea41904d9fdc066d3f32c1fa9173bdb2e20c305db66ed99f6ca55d144ce",
+      "evidence": "New lossless 1024x893 candidate bounces only the exact existing expected SHA-256; same-origin LEAD/puppy fixture and TEST isolation retained.",
+      "approvedContract": "Marek explicitly approved the latest less-yellow 1536x1536 Aria source on LEAD and puppy without background and with identical display size. No Test Aria or other surface changed.",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "Only exact Aria portrait WebP with sole byte-bound assertion update",
-          "before": "Current WebP path was unknown, so shared full browser runs included HOME.",
-          "after": "Two exact consumers and old/new digest proof choose existing aria route fixtures."
-        },
-        {
-          "scenario": "Known portrait plus form/CSS/unknown source or mismatched assertion",
-          "before": "Full browser and form gates remain the safe fallback.",
-          "after": "Negative proof expressly confirms the same full browser and form gates and rejects unexpected consumers or retargeted assertions."
+          "scenario": "Latest supplied less-yellow portrait on both paid landing pages",
+          "before": "The previous owner-approved color grade satisfied the old expected hash.",
+          "after": "Both paid route tests require the new exact bytes while original geometry and interactions remain."
         }
       ],
       "retained": [
-        "All existing impact selector cases.",
-        "Separate form-tracking required job and existing both-engine runtime fixtures."
+        "Existing separate TEST portrait isolation, dimensions, and change-in-scroll checks.",
+        "Existing first-visit cookie choice and actual public CTA, chat, tracking and form behavior."
       ],
-      "digest": "60b27aa38fdcd522a3b3e3ca76ef792e6ffbdee9c27504b1821690b294afb0df"
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Existing route-specific Playwright fixture isolates cookies and prevents network writes; only known same-origin static image read."
+      }
     }
   ]
 }
