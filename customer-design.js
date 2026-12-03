@@ -271,7 +271,7 @@
   const BELLA_PILOT_ACCOUNT_SHA256_V450='288c196a3d8f47da8e96737e2c1753be2db7b1864c406c95e312c7687e0dcd66';
   // Retain the former pilot identity for rollback. No assistant account is assigned yet.
   const BELLA_ASSISTANT_ACCOUNT_SHA256_V457='';
-  let bellaCheckedV450='',bellaAllowedV450='',bellaAssistantAllowedV457=false,bellaEpochV450=0,bellaSizeObserverV453=null;
+  let bellaCheckedV450='',bellaAllowedV450='',bellaAssistantAllowedV457=false,bellaEpochV450=0,bellaSizeObserverV453=null,bellaSizeFrameV477=0;
   const bellaAccountV450=()=>String(state.session?.user?.id||'');
   const bellaReadyV450=()=>!!bellaAccountV450()&&!!state.session?.access_token&&state.data?.profile?.status==='active'&&!!state.data?.dogs?.length;
   // v462: approved public presentation; the assistant remains separately hash-gated.
@@ -287,7 +287,7 @@
     scroll.classList.add('rubber-content-v477');
     if(scroll.__rubberCleanupV468){scroll.__rubberRefreshV469?.();return;}
     const motion=matchMedia('(prefers-reduced-motion: reduce)'),portrait=matchMedia('(min-height:541px)');
-    let gesture=null,offset=0,timer=0;
+    let gesture=null,offset=0,timer=0,sizeFrame=0;
     const range=()=>{const owner=documentScroll?document.scrollingElement:scroll;return {top:owner.scrollTop,max:Math.max(0,owner.scrollHeight-owner.clientHeight)};};
     // Decide touch ownership before Safari starts a gesture, not after its first move.
     function refreshShort(){
@@ -342,7 +342,11 @@
     document.addEventListener('visibilitychange',guard);
     motion.addEventListener?.('change',guard);portrait.addEventListener?.('change',guard);
     const observer=new MutationObserver(guard);
-    const sizes=new ResizeObserver(refreshShort);
+    // Resize delivery may be shared by multiple PWA sections and Bella.
+    // Apply presentation classes after delivery, never during observer layout.
+    const sizes=new ResizeObserver(()=>{
+      if(!sizeFrame)sizeFrame=requestAnimationFrame(()=>{sizeFrame=0;refreshShort();});
+    });
     function watchChildren(){sizes.disconnect();sizes.observe(scroll);for(const child of scroll.children)sizes.observe(child);refreshShort();}
     const children=new MutationObserver(watchChildren);children.observe(scroll,{childList:true});
     scroll.__rubberRefreshV469=refreshShort;watchChildren();
@@ -352,6 +356,7 @@
     const nav=document.querySelector('.bottom-nav');if(nav)observer.observe(nav,{attributes:true,attributeFilter:['inert','hidden']});
     scroll.__rubberCleanupV468=()=>{
       cancel();observer.disconnect();sizes.disconnect();children.disconnect();
+      if(sizeFrame)cancelAnimationFrame(sizeFrame);sizeFrame=0;
       scroll.classList.remove('rubber-short-v469');delete scroll.__rubberRefreshV469;
       scroll.removeEventListener('touchstart',start);scroll.removeEventListener('touchmove',move);
       scroll.removeEventListener('touchend',end);scroll.removeEventListener('touchcancel',cancel);
@@ -383,6 +388,7 @@
   function hideBellaAssistantV457(){
     document.documentElement.classList.remove('bella-pilot-active-v450');
     bellaSizeObserverV453?.disconnect();bellaSizeObserverV453=null;
+    if(bellaSizeFrameV477)cancelAnimationFrame(bellaSizeFrameV477);bellaSizeFrameV477=0;
     byId('customerBellaPilotV450')?.remove();
     byId('bookingTab')?.style.setProperty('--bella-height-v453','0px');
   }
@@ -501,7 +507,15 @@
     host.dataset.notice=String(!!copy.notice);
     if(host.parentElement!==overview)overview.append(host);
     if(!bellaSizeObserverV453&&typeof ResizeObserver==='function'){
-      bellaSizeObserverV453=new ResizeObserver(()=>{if(!bellaEnabledV450()||!host.isConnected)return;const height=host.getBoundingClientRect().height;if(height>0)overview.style.setProperty('--bella-height-v453',Math.ceil(height)+'px');});
+      bellaSizeObserverV453=new ResizeObserver(()=>{
+        if(bellaSizeFrameV477)return;
+        bellaSizeFrameV477=requestAnimationFrame(()=>{
+          bellaSizeFrameV477=0;if(!bellaEnabledV450()||!host.isConnected)return;
+          const height=Math.ceil(host.getBoundingClientRect().height),next=height+'px';
+          if(height>0&&overview.style.getPropertyValue('--bella-height-v453')!==next)
+            overview.style.setProperty('--bella-height-v453',next);
+        });
+      });
       bellaSizeObserverV453.observe(host);
     }
     document.documentElement.classList.add('bella-pilot-active-v450');
