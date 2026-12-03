@@ -121,12 +121,100 @@ function SchoolmateReviewNote({ schoolmate, language }: { schoolmate: Schoolmate
   return (
     <div data-review-schoolmate={schoolmate.dog} className="mt-1 flex w-full min-w-0 items-center gap-2">
       <img src={schoolmate.src} alt={schoolmate.dog} width={256} height={256} loading="lazy" decoding="async" className="size-12 shrink-0 rounded-lg object-cover sm:size-14" />
-      <p ref={bubbleRef} data-review-schoolmate-copy className={"relative isolate flex min-h-12 min-w-0 flex-1 items-center px-2.5 py-2 text-xs leading-snug text-forest sm:text-[13px]" + (path ? "" : " rounded-xl bg-secondary/60")}>
-        {geometry && path && <svg aria-hidden="true" focusable="false" data-review-speech-outline viewBox={`0 0 ${geometry.width} ${geometry.height}`} preserveAspectRatio="none" className="pointer-events-none absolute inset-0 -z-10 h-full w-full overflow-visible fill-secondary/60">
+      <p ref={bubbleRef} data-review-schoolmate-copy className={"relative isolate flex min-h-12 min-w-0 flex-1 items-center px-2.5 py-2 text-xs font-semibold leading-snug text-forest sm:text-[13px]" + (path ? "" : " rounded-xl bg-white ring-1 ring-[#E9AE28]")}>
+        {geometry && path && <svg aria-hidden="true" focusable="false" data-review-speech-outline viewBox={`0 0 ${geometry.width} ${geometry.height}`} preserveAspectRatio="none" className="pointer-events-none absolute inset-0 -z-10 h-full w-full overflow-visible fill-white stroke-[#E9AE28] stroke-[1.25] [stroke-linejoin:round]">
           <path d={path} />
         </svg>}
         <span className="min-w-0">{copy}</span>
       </p>
+    </div>
+  );
+}
+
+const INLINE_REVIEW_LABEL = "inline whitespace-nowrap font-display text-xs font-semibold leading-none text-coral underline underline-offset-2 sm:text-sm";
+const REVIEW_QUOTE_STYLE = "w-full text-left text-[0.88rem] leading-[1.4] text-forest/85 sm:text-[0.93rem]";
+
+function CompactReviewQuote({ text, language }: { text: string; language: "sk" | "en" }) {
+  const [expanded, setExpanded] = useState(false);
+  const [excerpt, setExcerpt] = useState<{ prefix: string; last: string } | null | undefined>(undefined);
+  const quote = useRef<HTMLQuoteElement>(null);
+  const probeRef = useRef<HTMLQuoteElement>(null);
+  const prefixRef = useRef<HTMLSpanElement>(null);
+  const tailRef = useRef<HTMLSpanElement>(null);
+  const wordRef = useRef<HTMLSpanElement>(null);
+  const more = language === "en" ? "Read more" : "Zobraziť viac";
+  const less = language === "en" ? "Show less" : "Zobraziť menej";
+
+  useEffect(() => {
+    const body = quote.current, probe = probeRef.current, prefix = prefixRef.current;
+    const tail = tailRef.current, word = wordRef.current;
+    if (!body || !probe || !prefix || !tail || !word) return;
+    let active = true;
+    let lastWidth = 0;
+    const words = text.trim().split(/\s+/);
+    const measure = () => {
+      if (!active || body.clientWidth === 0) return;
+      lastWidth = body.clientWidth;
+      const limit = parseFloat(getComputedStyle(probe).lineHeight) * 3 + 0.5;
+      const fits = () => probe.getBoundingClientRect().height <= limit && probe.scrollWidth <= probe.clientWidth + 1;
+      prefix.textContent = `„${text}“`;
+      tail.hidden = true;
+      if (fits()) {
+        setExcerpt(null);
+        return;
+      }
+      tail.hidden = false;
+      const sample = (count: number) => ({
+        prefix: count > 1 ? `„${words.slice(0, count - 1).join(" ")} ` : "„",
+        last: `${words[count - 1] ?? ""}…`,
+      });
+      // Match the visible button, whitespace and unbreakable final fragment
+      // exactly. WebKit can wrap plain spans and actual buttons differently.
+      let low = 0, high = words.length - 1;
+      while (low < high) {
+        const mid = Math.ceil((low + high) / 2);
+        const part = sample(mid);
+        prefix.textContent = part.prefix;
+        word.textContent = part.last;
+        if (fits()) low = mid;
+        else high = mid - 1;
+      }
+      const result = sample(low);
+      setExcerpt(current => current?.prefix === result.prefix && current.last === result.last ? current : result);
+    };
+    measure();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => {
+      if (body.clientWidth !== lastWidth) measure();
+    });
+    observer?.observe(body);
+    if (!observer) window.addEventListener("resize", measure);
+    void document.fonts?.ready.then(measure);
+    return () => {
+      active = false;
+      observer?.disconnect();
+      if (!observer) window.removeEventListener("resize", measure);
+    };
+  }, [text, more]);
+
+  const shortened = !expanded && excerpt != null;
+  return (
+    <div data-review-compact className="relative mt-2 w-full min-w-0">
+      <blockquote ref={quote} className={REVIEW_QUOTE_STYLE + (excerpt === undefined ? " line-clamp-3" : "")}>
+        <span data-review-excerpt>{shortened ? excerpt.prefix : `„${text}“`}</span><span className="whitespace-nowrap">
+          {shortened && <span data-review-final-fragment>{excerpt.last}</span>}
+          {(excerpt != null || expanded) && <>{shortened ? " " : " "}
+            <button type="button" aria-expanded={expanded} data-review-read-more
+              className={INLINE_REVIEW_LABEL} onClick={() => setExpanded(value => !value)}>
+              {expanded ? less : more}
+            </button>
+          </>}
+        </span>
+      </blockquote>
+      <div aria-hidden="true" className="invisible pointer-events-none absolute inset-x-0 top-0 h-0 overflow-hidden">
+        <blockquote ref={probeRef} className={REVIEW_QUOTE_STYLE}>
+          <span ref={prefixRef} /><span ref={tailRef} className="whitespace-nowrap"><span ref={wordRef} />{" "}<button type="button" tabIndex={-1} className={INLINE_REVIEW_LABEL}>{more}</button></span>
+        </blockquote>
+      </div>
     </div>
   );
 }
@@ -139,9 +227,9 @@ function ReviewCard({ name, text, language = "sk", paired = false, editorialUpda
 
   useEffect(() => {
     const el = body.current;
-    if (!el) return;
+    if (!el || editorialUpdates) return;
     setClamped(el.scrollHeight - el.clientHeight > 2);
-  }, [text]);
+  }, [text, editorialUpdates]);
 
   return (
     <figure data-review-card className={"relative flex shrink-0 flex-col items-start justify-start rounded-3xl bg-card px-4 py-3 text-left shadow-card sm:px-5 sm:py-3.5 " + (paired ? "w-full min-w-0" : "w-[82%] sm:w-[46%] lg:w-[31%]")}>
@@ -150,6 +238,7 @@ function ReviewCard({ name, text, language = "sk", paired = false, editorialUpda
         <figcaption className="min-w-0 truncate font-display text-[12px] font-bold text-forest sm:text-sm">{name}</figcaption>
         <span data-review-stars className="ml-auto shrink-0 text-[12px] leading-none tracking-[-0.04em] text-[#F5B301] sm:text-sm" aria-label={language === "en" ? "5 out of 5 stars" : "5 z 5 hviezdičiek"}>★★★★★</span>
       </div>
+      {editorialUpdates ? <CompactReviewQuote text={text} language={language} /> : <>
       <blockquote
         ref={body}
         className={`mt-2 w-full min-h-[3.75rem] text-left text-[0.88rem] leading-[1.4] text-forest/85 sm:min-h-[4rem] sm:text-[0.93rem] ${open ? "" : "line-clamp-3"}`}
@@ -167,6 +256,7 @@ function ReviewCard({ name, text, language = "sk", paired = false, editorialUpda
           </button>
         )}
       </div>
+      </>}
       {schoolmate && <SchoolmateReviewNote schoolmate={schoolmate} language={language} />}
     </figure>
   );
@@ -359,7 +449,7 @@ function ManualReviewCarousel({ reviews, language, pageSize = 2, editorialUpdate
           </div>
         ))}
       </div>
-      {pairs.length > 1 && <div data-review-pagination className="flex flex-wrap justify-center gap-0.5" role="group" aria-label={language === "en" ? "Review pages" : "Strany recenzií"}>
+      {pairs.length > 1 && <div data-review-pagination className={"flex flex-wrap justify-center " + (editorialUpdates ? "gap-0" : "gap-0.5")} role="group" aria-label={language === "en" ? "Review pages" : "Strany recenzií"}>
         {pairs.map((_, i) => <button key={i} type="button" data-review-page={i}
           aria-label={language === "en" ? "Review page " + (i + 1) : "Strana recenzií " + (i + 1)}
           aria-current={active === i ? "true" : undefined} onClick={() => go(i)}

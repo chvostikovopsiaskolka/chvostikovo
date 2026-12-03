@@ -2138,6 +2138,54 @@ async function assertTestAriaStatic(browser, engine) {
             const reviewSelector = url.pathname === '/en/dog-daycare-kosice/' ? '#reviews' : '#recenzie';
             for (const reviewWidth of [320, 390, 1280]) {
               await page.setViewportSize({ width: reviewWidth, height: 900 });
+              if (url.pathname !== '/test-aria/') {
+                await page.waitForFunction(selector => !!document.querySelector(selector+' [data-review-compact] [aria-expanded="false"]'), reviewSelector);
+                await page.evaluate(async () => {
+                  await document.fonts.ready;
+                  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+                });
+                const compact = await page.locator(reviewSelector+' [data-review-compact]').evaluateAll(quotes=>quotes.map(wrapper=>{
+                  const quote=wrapper.querySelector('blockquote'), snippet=quote.querySelector('[data-review-final-fragment]')||quote.querySelector('[data-review-excerpt]');
+                  const control=quote.querySelector('button');
+                  const line=parseFloat(getComputedStyle(quote).lineHeight), rect=quote.getBoundingClientRect();
+                  const range=document.createRange(); range.selectNodeContents(snippet);
+                  const textLines=[...range.getClientRects()];
+                  const tail=textLines.at(-1), action=control?.getBoundingClientRect();
+                  const card=wrapper.closest('[data-review-card]'), note=card.querySelector('[data-review-schoolmate-copy]');
+                  const svg=note?.querySelector('[data-review-speech-outline]');
+                  const caption=note?.querySelector('span');
+                  return {author:card.querySelector('figcaption').textContent.trim(), hasAction:!!action, lines:+(rect.height/line).toFixed(2), over:quote.scrollWidth-quote.clientWidth,
+                    fits:rect.height<=line*3+1&&quote.scrollWidth<=quote.clientWidth+1&&
+                      (!action||action.right<=rect.right+1&&action.top<tail.bottom&&action.bottom>tail.top&&
+                        /^(Zobraziť viac|Read more)$/.test(control.textContent)),
+                    note:!note||!!svg&&getComputedStyle(svg).fill==='rgb(255, 255, 255)'&&
+                      getComputedStyle(svg).stroke==='rgb(233, 174, 40)'&&Number(getComputedStyle(caption).fontWeight)>=600&&
+                      note.getBoundingClientRect().top-rect.bottom<=12};
+                }));
+                if (!compact.length || !compact.some(card=>card.hasAction) || compact.some(card=>!card.fits||!card.note))
+                  throw new Error('Review excerpt, action or speech bubble invalid at '+reviewWidth+': '+JSON.stringify(compact));
+                const dots = await page.locator(reviewSelector+' [data-review-pagination]').evaluateAll(groups=>groups.map(group=>({
+                  gap:getComputedStyle(group).columnGap,
+                  targets:[...group.querySelectorAll('button')].every(button=>button.getBoundingClientRect().width>=32&&button.getBoundingClientRect().height>=32),
+                })));
+                if(dots.some(group=>group.gap!=='0px'||!group.targets))throw new Error('Review pagination spacing or target size changed: '+JSON.stringify(dots));
+                if (url.pathname==='/' && reviewWidth===390) {
+                  const card=page.locator(reviewSelector+' figure').filter({hasText:'Ľubka & Aron'});
+                  const action=card.locator('[data-review-read-more]');
+                  const quote=card.locator('[data-review-excerpt]');
+                  const fragment=card.locator('[data-review-final-fragment]');
+                  const preview=(await quote.textContent())+(await fragment.textContent());
+                  await action.evaluate(button=>button.click());
+                  const full=await quote.textContent();
+                  if(await action.getAttribute('aria-expanded')!=='true'||!full.startsWith(preview.slice(0,-1))||full.length<=preview.length)
+                    throw new Error('Aron review did not expand to the full quote');
+                  await action.evaluate(button=>button.click());
+                  if(await action.getAttribute('aria-expanded')!=='false'||(await quote.textContent())+(await fragment.textContent())!==preview)
+                    throw new Error('Aron review did not return to its original preview');
+                }
+              } else if (await page.locator(reviewSelector+' [data-review-compact]').count()) {
+                throw new Error('Test Aria must keep its original review layout');
+              }
               const bylines = await page.locator(reviewSelector + ' figure').evaluateAll(cards => {
                 // Check the leading card and the first example of each actual
                 // variant. The total photo card is not a measure of its byline.
