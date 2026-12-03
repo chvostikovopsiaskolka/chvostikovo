@@ -1,59 +1,59 @@
 {
   "version": 2,
-  "base": "b9d756090ba1825b80ec7b6fdc4bff83d5304695",
+  "base": "30eb34c219e5e1668ebe98b797199a52cae1f606",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "route": "CHV-COOKIE-UI",
-    "snapshotSha": "9d5cd6242d4b611a0d4412d7b039d9943c5d2871",
+    "route": "CHV-WEB-REVIEWS",
+    "snapshotSha": "466c2224c8681141631bfa08dc06614e1b98cadb",
     "applied": [
       {
-        "reference": "CHV-COOKIE-UI: visual initial notice, existing coverage and legacy isolation",
-        "decision": "Use the existing compact SK/EN first-visit notice rules. Keep settings, consent persistence, control order, close without choice, notice eligibility, Aria and legacy modes unchanged."
+        "reference": "CHV-WEB-REVIEWS and QA-SCOPE-01",
+        "decision": "Use existing review and bubble renderers with reviewed source photographs. Make two explicit complete-pair swaps; do not insert absent English reviews or alter unaffected placements."
       },
       {
-        "reference": "CHV-HERO: paid campaign layout and QA-SCOPE-01",
-        "decision": "Move only the existing paid inline hero form down via wrapper padding. Do not edit the shared form, review branch, submit/analytics paths, puppy or preview. Validate existing browser geometry and CTA after closing the notice."
+        "reference": "Connector Engine PR717 startup workspace check",
+        "decision": "Verify existing isolated workspace remote main, clean checkout and compatible reusable installation before modifying the candidate."
       }
     ]
   },
-  "fingerprint": "96e9463d447c410616f232ee7b99a9e74614904d91047596d990f86986f86c5c",
+  "fingerprint": "2443cde8c2ff90d360db39f598d9fff6b062e39853364efd6100375b8e128f84",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared CSS changes only compact banner gaps by 2px each and adds 6px vertical inset on the paid inline hero wrapper. Existing required web runtime and form CI and privacy/consent checks retained.",
+  "scopeEvidence": "Three exact owner-authorized photo derivatives, two explicit position swaps in existing catalogs and existing test expectations; no forms, cookie logic, tracks, CI or route changes.",
   "tests": [
-    {
-      "path": "scripts/public-web-impact.test.cjs",
-      "status": "current",
-      "evidence": "Shared, consequential geometry remains in the existing conservative selector; no selection changes.",
-      "digest": "60b27aa38fdcd522a3b3e3ca76ef792e6ffbdee9c27504b1821690b294afb0df"
-    },
     {
       "path": "scripts/check-web-runtime.cjs",
       "status": "updated",
-      "approvedContract": "Marek explicitly requested slightly looser compact copy and a subtly lower paid hero form. Banner may temporarily overlay paid first-visit fields; after unrecorded close the Continue control remains usable. No change outside the approved UI.",
+      "approvedContract": "Marek sent Becky, Eros and Arsi, then confirmed matching additions and both earlier position swaps. First pair remains Kevin/Teo; existing translated identities only. Boarding and Test Aria stay unaffected.",
       "securityPreserved": true,
-      "evidence": "Live-bound browser fixtures assert the existing component shape and interactions and the measured new gaps at multiple widths. Scope-specific form offset is measured in normal flow; the post-close CTA is proven with a real hit target.",
+      "evidence": "Static built public HTML checked on six routes and exact bytes verified independently. Updated browser assertions check order, decoded image/copy pairing, expected image checksums and scope exclusions.",
       "assertions": [
         {
-          "scenario": "Slightly more air below compact notice heading and copy",
-          "before": "2 px then 4 px in the compact notice.",
-          "after": "4 px then 6 px in the same compact notice, no target/overflow/action changes."
+          "scenario": "Owner-approved positions and existing SK/EN catalog membership",
+          "before": "Kevin and Teo lead; Ján and Max earlier than Richard and Bella, and Zuzana and Bullo earlier than Gabriela and Arsi.",
+          "after": "Kevin and Teo lead; approved pairs exchange their coordinates in SK, and English keeps its existing authentic entries and order when partners are absent."
         },
         {
-          "scenario": "Campaign inline hero form slightly lower",
-          "before": "No padding between paid wrapper and inline form section.",
-          "after": "6 px added without modifying shared form contents or behavior. CTA reachable after banner is dismissed."
+          "scenario": "Exact supplied portraits at existing review identities",
+          "before": "Becky, Eros and Arsi did not have review portraits.",
+          "after": "Get the exact separately identified 256px thumbnail from its matched review on SK, Becky also where her EN quote exists; none are added to Test Aria or boarding."
         }
       ],
       "retained": [
-        "Original first-visit consent options and skip semantics; Slovak text continuity, HOME/EN reviews and dock, preview exclusions, media and Aria geometry, exact synthetic form payload, and privacy/blocked storage checks."
+        "Original first pair, full approved review quotes, mobile/desktop geometry and disclosure, review layout, captions, no leakage, real form, privacy, cookie and tracking regressions."
       ],
       "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Stay inside the existing independent cookie and Lead contexts; add static geometry and hit testing, without sending or storing anything new."
+        "strategy": "after-existing",
+        "evidence": "Use existing route and context assertions. Each exact thumbnail verification is a same-origin GET and decodes the unmodified final bytes, without data writes or additional submission."
       },
-      "digest": "78b6dfa7810ad460ca4077a731fc36d0eb205781506515a5910d1368f119dd10"
+      "digest": "c23fc7937b5c0844bf55c636889c31db85270675837fe32e2da5f83fc26edf7d"
+    },
+    {
+      "path": "scripts/public-web-impact.test.cjs",
+      "status": "current",
+      "evidence": "Full fallback and existing checks still required for assets and shared renderer edits.",
+      "digest": "60b27aa38fdcd522a3b3e3ca76ef792e6ffbdee9c27504b1821690b294afb0df"
     }
   ]
 }

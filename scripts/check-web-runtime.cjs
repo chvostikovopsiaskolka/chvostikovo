@@ -4902,7 +4902,7 @@ async function assertTestAriaStatic(browser, engine) {
                 throw new Error('Review partition must contain all distinct original authors '+JSON.stringify({upper:upperNames,lower:lowerNames}));
               const expectedReviewOrder = englishReviews
                 ? ["Ľubka & Aron","Erik & Gaston","Alena & Becky","Heka & Leraie","Bianka & Monty","Martina & Belisha","Dagmar & Merlin","Richard & Bella","Helena & Colin","Alžbeta & Eliška"]
-                : ["Ľubka & Aron","Ján & Max","Dominika & Eros","Erik & Gaston","Alena & Becky","Heka & Leraie","Bianka & Monty","Zuzana & Bullo","Martina & Belisha","Dagmar & Merlin","Richard a Bella","Gabriela & Arsi","Helena & Colin","Anita & Bora","Alžbeta & Eliška","Martin & Monty"];
+                : ["Ľubka & Aron","Richard a Bella","Dominika & Eros","Erik & Gaston","Alena & Becky","Heka & Leraie","Bianka & Monty","Gabriela & Arsi","Martina & Belisha","Dagmar & Merlin","Ján & Max","Zuzana & Bullo","Helena & Colin","Anita & Bora","Alžbeta & Eliška","Martin & Monty"];
               expectedReviewOrder.unshift("Danka & Kevin","Daniel & Teo");
               if(JSON.stringify(allNames)!==JSON.stringify(expectedReviewOrder))throw new Error('Review identity order mismatch '+JSON.stringify(allNames));
               const order=await lower.evaluate((el,isLead)=>{
@@ -4914,7 +4914,7 @@ async function assertTestAriaStatic(browser, engine) {
             }
             if(!splitReviews){
               const puppyOrder=await page.locator(reviewSelector+' figure figcaption').allTextContents();
-              const expectedPuppyOrder=["Danka & Kevin","Daniel & Teo","Ľubka & Aron","Ján & Max","Dominika & Eros","Erik & Gaston","Alena & Becky","Heka & Leraie","Bianka & Monty","Zuzana & Bullo","Martina & Belisha","Dagmar & Merlin","Richard a Bella","Gabriela & Arsi","Helena & Colin","Anita & Bora","Alžbeta & Eliška","Martin & Monty"];
+              const expectedPuppyOrder=["Danka & Kevin","Daniel & Teo","Ľubka & Aron","Richard a Bella","Dominika & Eros","Erik & Gaston","Alena & Becky","Heka & Leraie","Bianka & Monty","Gabriela & Arsi","Martina & Belisha","Dagmar & Merlin","Ján & Max","Zuzana & Bullo","Helena & Colin","Anita & Bora","Alžbeta & Eliška","Martin & Monty"];
               if(JSON.stringify(puppyOrder.map(x=>x.trim()))!==JSON.stringify(expectedPuppyOrder))throw new Error('Puppy review identity order mismatch '+JSON.stringify(puppyOrder));
             }
             for (const reviewWidth of [320, 390, 1280]) {
@@ -4993,7 +4993,8 @@ async function assertTestAriaStatic(browser, engine) {
             const en=url.pathname.startsWith('/en/');
             const receivesNewPair=url.pathname!=='/strazenie-psov-kosice/';
             if(receivesNewPair){
-              Object.assign(expectedNotes,{"Danka & Kevin":["Kevin","mum","rád"],"Daniel & Teo":["Teo","dad","rád"]});
+              Object.assign(expectedNotes,{"Danka & Kevin":["Kevin","mum","rád"],"Daniel & Teo":["Teo","dad","rád"],"Alena & Becky":["Becky","mum","rada"]});
+              if(!en)Object.assign(expectedNotes,{"Dominika & Eros":["Eros","mum","rád"],"Gabriela & Arsi":["Arsi","mum",null]});
             }
             const pairAuthors=['Danka & Kevin','Daniel & Teo'];
             if(pairAuthors.some(author=>reviewNotes.filter(note=>note.author===author).length!==(receivesNewPair?1:0)))
@@ -5002,14 +5003,31 @@ async function assertTestAriaStatic(browser, engine) {
             if(!expectedNewAuthors.every(author=>reviewNotes.some(note=>note.author===author)))throw new Error('Public original reviews missing from '+url.pathname);
             for(const note of reviewNotes){
               const match=expectedNotes[note.author];
-              const expectedCopy=match?(en?'My '+match[1]+' wrote this about the daycare I love visiting.':'Toto napísal'+(match[1]==='dad'?' môj oco':'a moja mamča')+' o škôlke, ktorú veľmi '+match[2]+' navštevujem.'):null;
+              const expectedCopy=match?(en?'My '+match[1]+' wrote this about the daycare I love visiting.':'Toto napísal'+(match[1]==='dad'?' môj oco':'a moja mamča')+' o škôlke'+(match[2]?', ktorú veľmi '+match[2]+' navštevujem.':', kam chodím.')):null;
               if(note.count!==(match?1:0)||note.dog!==(match?match[0]:null)||note.copy!==expectedCopy||(match&&(!note.src||note.alt!==match[0]||!new URL(note.src).pathname.includes('/review-'+match[0].toLowerCase()+'-'))))throw new Error('Review portrait identity/copy mismatch '+JSON.stringify(note));
             }
             if (reviewNotes.filter(note=>note.src).length === 0) throw new Error('Public review portraits are missing');
             if(['/', '/psia-skolka-kosice/', '/psia-skolka-pre-steniatka/'].includes(url.pathname)){
               const portraitSlots=await page.locator('#recenzie [data-review-pair]').evaluateAll((pairs,count)=>pairs.slice(0,count).map(pair=>[...pair.querySelectorAll('figure')].map(card=>Boolean(card.querySelector('[data-review-schoolmate]')))),5);
-              const expectedSlots=[[true,true],[true,false],[false,true],[false,true],[true,false]];
+              const expectedSlots=[[true,true],[true,true],[true,true],[true,true],[true,true]];
               if(JSON.stringify(portraitSlots)!==JSON.stringify(expectedSlots))throw new Error('Public SK review photo distribution changed '+url.pathname+' '+JSON.stringify(portraitSlots));
+            }
+            const approvedPortraits = {
+              Becky: '920d8ce3a19dcff9943bae7185e898e77377e5891deca5b15c94e078eae5f252',
+              Eros: '24508ebe46064767aed5890815c7cfb5bdc61e64ecd875078aa5974a21e4b1d9',
+              Arsi: '900d2eed96ec12b1fb2373c0ceef73f2f4f871ab66da8481d53dceda2c1a5355',
+            };
+            for(const [dog,digest] of Object.entries(approvedPortraits)){
+              const notes=reviewNotes.filter(n=>n.dog===dog);
+              const expected=receivesNewPair&&(dog==='Becky'||!en)?1:0;
+              if(notes.length!==expected)throw new Error('Review photo route isolation: '+dog);
+              if(expected){
+                const asset=new URL(notes[0].src);
+                if(asset.origin!==url.origin)throw new Error('Review photo must remain local: '+dog);
+                const bytes=await page.request.get(asset.href);
+                if(!bytes.ok()||createHash('sha256').update(await bytes.body()).digest('hex')!==digest)
+                  throw new Error('Exact reviewed photograph mismatch: '+dog);
+              }
             }
             const assetUrls=[...new Set(reviewNotes.map(n=>n.src).filter(Boolean))];
             const sizes=await page.evaluate(async urls=>Promise.all(urls.map(async src=>{const img=new Image();img.src=src;await img.decode();return [img.naturalWidth,img.naturalHeight];})),assetUrls);
