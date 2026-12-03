@@ -1,66 +1,60 @@
 {
   "version": 2,
-  "base": "5e0d9efc04d96a90e305e790e713af038b221297",
+  "base": "b62dd4f43c9200976b9fa9df0217adc643fc8d01",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
     "route": "CHV-WEB-REVIEWS",
-    "snapshotSha": "fd941c0f7d9f5ea82ae8ea8d67193fa1568b8345",
+    "snapshotSha": "1fab442e270525257e503078ef8e7abe388cfbc6",
     "applied": [
       {
-        "reference": "Live CHV-WEB-REVIEWS and authorized existing original review photo archive",
-        "decision": "Use existing visible attribution/caption component, bind photos to exact author plus dog, and preserve Test Aria."
+        "reference": "CHV-WEB-REVIEWS and the preceding public reviews release #644",
+        "decision": "Reuse the approved route scope, manual carousel, existing quote catalog and portrait note; leave Test Aria in its original state."
       },
       {
-        "reference": "Public site reviews regression, HOME navigation and approved bilingual reviews scope",
-        "decision": "Use one rank for HOME, paid LEAD, puppy and English existing public review identities; keep original localized catalogs, existing layouts and organic order."
+        "reference": "QA-SCOPE-01 and the existing public browser regressions",
+        "decision": "Reuse the existing three viewport review fixture; protect activation, exact excerpt geometry and untouched forms rather than changing gate selection."
       }
     ]
   },
-  "fingerprint": "58687669566e3b50b1bda1fd836c994e8904b1db3e5dadeb47e4238dc09cb88b",
+  "fingerprint": "85a479328da9b3e2c2f9a8ecc79cd4b68867f81a71efaabb02a980ddc932ffce",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Existing public review catalog display and shared editorial order for the four requested routes only; original reviewer copy, TEST and form/tracking/consent are unchanged.",
+  "scopeEvidence": "Isolated review card excerpt and pagination on routes already opted in, same localization, text, portrait mapping, carousel state, navigation and no change to forms or backend.",
   "tests": [
     {
       "path": "scripts/public-web-impact.test.cjs",
       "status": "current",
-      "evidence": "Existing exact impact-selection regression preserved; newly added assets still require full gated review.",
+      "evidence": "Verified existing release selection and required fallback; no selector policy or workflows modified.",
       "digest": "60b27aa38fdcd522a3b3e3ca76ef792e6ffbdee9c27504b1821690b294afb0df"
     },
     {
       "path": "scripts/check-web-runtime.cjs",
       "status": "updated",
-      "approvedContract": "Marek-approved common editorial ranking and approved photo/caption mapping on HOME, paid LEAD, puppy and English; no new reviews or layout.",
+      "approvedContract": "Marek-approved final-line reading action, compact Erik and Gaston card, white portrait note with golden outline and smaller dot gap.",
       "securityPreserved": true,
-      "evidence": "Reviews fixture still verifies all original identities and copy, controls and responsive layout, and now the new photos, audience-specific copy and actual approved placement.",
+      "evidence": "Both engines use the existing review viewport fixture for the localized inline control, three-line cap, uncropped quote, full expand/collapse, compact Gaston note spacing and unchanged hit targets.",
       "assertions": [
         {
-          "scenario": "Four requested production placements show the same canonical editorial order within each existing language catalog",
-          "before": "SK HOME and LEAD had old pairs, puppy promoted Max/Eros separately, and English still placed Leraie before Becky.",
-          "after": "SK order is Aron/Max, Eros/Gaston, Becky/Leraie, Monty/Bullo followed by current lower order; English uses the same relative identities for its ten existing translated reviews."
+          "scenario": "Truncated reviews and Erik & Gaston",
+          "before": "The clamped quote and a separate action row reserved minimum heights even for short cards.",
+          "after": "The responsive excerpt and inline disclosure share no more than three wrapped lines; the full original quote still expands and recollapses."
         },
         {
-          "scenario": "Verified images and captions by actual original reviewer",
-          "before": "Aron, Belisha, Bella and Bora had no linked photo or speech note.",
-          "after": "Each named owner/dog gets only the matching member and note with localized grammar on existing supported review routes; upper HOME pairs each have one photo. English Bella uses its exact author alias and no unapproved new quotes are added."
-        },
-        {
-          "scenario": "Actual byline row, existing text-only compact limit and distinct photo-card note geometry",
-          "before": "The first card height represented a text-only quote, but it was also treated as byline height when the approved first card acquired a photo note.",
-          "after": "Check first card plus both available variants, keep the 32px byline row and 210px quote-body limits, and check the extra height, image and bubble containment separately when a photo is present."
+          "scenario": "Published note and pagination treatment",
+          "before": "The speech note used a cream fill and normal-weight text; dots retained a small inter-button gap.",
+          "after": "The same speech outline is white with a yellow stroke and stronger text. Dots eliminate the small inter-button gap, still targeting 32 by 32."
         }
       ],
       "retained": [
-        "Original published review wording, unique counts, carousel page size, geometry and controls.",
-        "Original organic and TEST order remains unchanged; TEST keeps no photos or speech bubbles.",
-        "Existing full required Chromium/WebKit and form checks remain intact."
+        "Exact current ranking, SK and EN catalogs, portrait identities, shadow and mobile navigation, native review scrolling, no Test Aria changes.",
+        "Existing full Chromium and WebKit and required form checks retained."
       ],
       "isolation": {
         "strategy": "after-existing",
-        "evidence": "Use existing route and test fixture; verify captions after established scenarios, decode existing same-origin portrait URLs via detached images without changing lazy browser scroll or touching real records."
+        "evidence": "Activate the existing Aron review only in the isolated browser fixture and restore its prior collapsed state immediately. Gaston and the other quotes use layout-only measurements."
       },
-      "digest": "7a3ebd97d7572411f22a18d52ef6a2ded51b7d675dfcb640b323052530042e22"
+      "digest": "9a894bea01a6408fae628ad741421c87e5f53366a8731e64ab52246ec08011ac"
     }
   ]
 }
