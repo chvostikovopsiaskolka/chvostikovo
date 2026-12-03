@@ -1609,7 +1609,7 @@ async function assertApprovedPaidAriaPortrait(page, picture) {
   if(servedUrl.origin!==new URL(page.url()).origin||!/\/assets\/aria-fluffy-head-[^/]+\.webp$/.test(servedUrl.pathname))
     throw Error('Approved portrait must be a same-origin paid Aria WebP');
   const response=await page.request.get(servedUrl.href);
-  if(!response.ok()||createHash('sha256').update(await response.body()).digest('hex')!=='b477a9105111b2dd4a4ceb58b864e9a0c87a3d7f5da0dd8e70cea22bd47d565f')
+  if(!response.ok()||createHash('sha256').update(await response.body()).digest('hex')!=='3d66c2dbf72203c4ff71c5d0723b5cbe796931edb1fdc40aa5ade8d2e03f2da8')
     throw Error('Served portrait is not the latest owner-approved lossless paid Aria asset');
 }
 
