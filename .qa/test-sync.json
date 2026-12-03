@@ -1,10 +1,10 @@
 {
   "version": 2,
-  "base": "85238d3ebad4f42928d425b7b2d14f27f45ff72c",
-  "fingerprint": "e4ac69b6b1a11f3a086ad85310e0232bf48496c542d358a05c275f8da193ec03",
+  "base": "0f9834a25cce6bf6446db7b481b08648bb7d041b",
+  "fingerprint": "495dd6e996a03772da1fcdbf7530604753f302fba17dc130ffb3c1747b4da643",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Owner-approved PR630 compact puppy Hero and footer safety. CI46994680508 failed design at 320px in both engines; other reported first-width predicates including checker clearance passed. Source inspection: rounded-lg uses global radius 1.25rem (20px), while reference LEAD pill uses 8px; explicit local 8px and individual measured diagnostic fields, no weakening. Preserve current main PR631 and QA v2 by integrating only identical unchanged puppy fixture region plus two existing product files; no shared animation changes. CampaignHero remains opt-in, existing flows and consent retained. Local browser/Modern Web Guidance CLI unavailable; CI pending.",
+  "scopeEvidence": "Shared ReviewCard and source ordering affect HOME, LEAD, puppy, EN and existing default consumers. Keep existing carousel, CTA/form, Aria, security and tracking checks. Existing unit scope classifier unchanged; full required CI retained. Additional order, identity, geometry and asset decode checks appended to existing browser fixture after prior interactions. Original photos cropped to 256px, exact Git blob hashes checked. Only confirmed publication subset included. No live/browser execution in this connector. Integrated latest puppy release without changing its source or tests relative to new main. Single continuous curved SVG path measured on resize joins the review portrait's speech balloon; existing geometry check now asserts the tail aims at the portrait and the path closes without a seam. Owner explicitly excluded the Test Aria experiment. Public routes opt in, while Test Aria retains the original reviews in their original order with zero portrait/copy markup. Existing required browser gates and every existing compact byline check remain unchanged. The HOME CTA fixture restores top scroll before the original visibility and layout checks, because the failure diagnostic showed visible geometry after previous interactions and scrollY=102. Keep original JSX at every caller and the paid LEAD content-fixture sequence byte-for-byte; gate portrait markup and ordering by an explicit allowlist in Reviews. Locally passed the previously failing mobile dock structural guard and public content contract read, without changing either check.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -12,57 +12,70 @@
     "route": "CHV-HERO",
     "applied": [
       {
-        "reference": "HERO-MOBILE-01",
-        "decision": "Reuse actual LEAD badge/radius, preserve normal flow and reserve real footer clearance for fixed Aria; keep photo geometry and interaction."
+        "reference": "QA-SCOPE-01 / PR624",
+        "decision": "Reuse existing ReviewCard and preserve required tests; check new portrait mapping after existing stateful interactions, decode assets off-DOM without scroll."
       },
       {
-        "reference": "QA-SCOPE-01",
-        "decision": "Exact main-based candidate and v2 semantic receipt, preserve existing required checks; diagnose specific style failure before repair."
+        "reference": "HERO-MOBILE-01",
+        "decision": "Small square explicit-size lazy images, flexible wrapping text and no new floating UI; retain existing native carousel geometry."
+      },
+      {
+        "reference": "Existing AriaLeadAssistant single speech path",
+        "decision": "Reuse continuous curved body-and-tail geometry for inline review cards, with responsive measurement, no Aria code change."
+      },
+      {
+        "reference": "Owner release guard and Test Aria isolation",
+        "decision": "Use the existing isLiveLead distinction in the shared route, preserve original review catalog for the experiment, and require no new portrait or note markup there."
       }
     ]
   },
   "tests": [
     {
-      "path": "scripts/check-web-runtime.cjs",
-      "digest": "8d7e004a06268b5f3f3ce464cea44899fd1fa005b4f8909a8b2efa141f19e4f8",
-      "status": "updated",
-      "approvedContract": "Owner approved compact LEAD-style Hero, checker without redundant heading above Aria and accessible Bellaris footer credit.",
-      "securityPreserved": true,
-      "evidence": "Existing fixture has unchanged puppy block in intervening main PR631. Port only that block; all other current main scenarios retained. Add individual style evidence and exact 8px radius matching LEAD, preserve actual checker and footer geometry/hit tests.",
-      "assertions": [
-        {
-          "scenario": "Hero pills",
-          "before": "Rounded full pill shape in production; first PR630 candidate rounded-lg resolves 20px",
-          "after": "Explicit 8px rounded rectangle, actual per-pill radius/colors logged and asserted"
-        },
-        {
-          "scenario": "Hero checker",
-          "before": "Larger heading, redundant checker H2, no first fold clearance assertion",
-          "after": "Compact checker without H2, actual initial card bottom before Aria bubble"
-        },
-        {
-          "scenario": "Footer credit",
-          "before": "Credit may be obscured by floating speech at document end",
-          "after": "Credit completely above speech/portrait and passes elementFromPoint hit test at bottom"
-        }
-      ],
-      "retained": [
-        "Current main TEST Aria motion scenarios",
-        "Photo intrinsic load, responsive geometry and lightbox",
-        "Original Aria menu except puppy",
-        "Both checker steps, synthetic lead payload, recovery, consent, attribution and SEO",
-        "Existing full or scoped required CI policy"
-      ],
-      "isolation": {
-        "strategy": "reset",
-        "evidence": "Within existing puppy fresh page only, each width resets scroll to top before geometry, footer scroll occurs after existing stability checks, next width resets scroll; desktop footer returns to top before lightbox and short viewport check precedes restored 390x844 checker flow. No mutations to shared state, form or fixture setup outside puppy block."
-      }
-    },
-    {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "2f24710b93f651c0bb64183a7a37ec75245eb7e11720ecbc80b67243db484dc1",
       "status": "current",
-      "evidence": "Existing selector tests unchanged from current production; prior inspected contract retains shared/unknown full fallback. No runner or policy edits."
+      "securityPreserved": true,
+      "evidence": "Existing impact and fail-closed assertions reviewed and unchanged; shared review changes retain required checks.",
+      "approvedContract": "Owner-approved 16-review ordering, existing upper/lower split, original square dog portraits by exact review identity, localized small dog notes; preserve puppy priority and existing ten EN translations; no change to Aria, CTA, form or tracking. The speech balloon and curved tail toward the photo are one joined outline, as requested."
+    },
+    {
+      "path": "scripts/check-web-runtime.cjs",
+      "digest": "c1329b30a62ea77f48c85fe9a498c8f9eb7345ebf44ec836432ae1ac6d162258",
+      "status": "updated",
+      "securityPreserved": true,
+      "evidence": "Add exact expected review order and puppy priority; validate portrait geometry at 320/390/1280, stable exact review identity, localized parent copy and real image decode. Existing assertions unchanged. Preserve all latest puppy release assertions via insertion-only merge; test one closed SVG path and tail/photo geometry at existing widths.",
+      "approvedContract": "Owner-approved 16-review ordering, existing upper/lower split, original square dog portraits by exact review identity, localized small dog notes; preserve puppy priority and existing ten EN translations; no change to Aria, CTA, form or tracking. The speech balloon and curved tail toward the photo are one joined outline, as requested. Test Aria is excluded from all review content/order/portrait updates, and must retain the previous review order and layout.",
+      "assertions": [
+        {
+          "scenario": "Review ordering on SK/EN and puppy",
+          "before": "Count and uniqueness only; old canonical order.",
+          "after": "Exact approved reordered list plus existing puppy priority and translated subset."
+        },
+        {
+          "scenario": "Schoolmate note inside review card",
+          "before": "Text-only cards without dog notes.",
+          "after": "Exactly one square image/note for each confirmed author, none on other cards; correct dog, parent and language; decode 256px local assets."
+        },
+        {
+          "scenario": "Seamless portrait balloon",
+          "before": "Rounded rectangular note without tail.",
+          "after": "Single closed SVG outline extending to the photo with no separate triangle; resize geometry and original wrapping retained."
+        },
+        {
+          "scenario": "Test Aria is excluded from public review campaign",
+          "before": "Shared review cards admitted new portraits and changed ordering in the experiment.",
+          "after": "Experiment renders the original first review and has zero portrait/note nodes; independently assert public routes have actual portrait assets."
+        }
+      ],
+      "retained": [
+        "Existing native manual carousel pair geometry, pagination, no autoplay and section order.",
+        "Existing Hero, CTA, forms, attribution, chat, TEST Aria, puppy and storage/consent/security assertions.",
+        "Latest puppy Hero badge, checker and footer/Aria clearance checks from main."
+      ],
+      "isolation": {
+        "strategy": "after-existing",
+        "evidence": "Geometry checks extend existing PR624 post-interaction width loop; identity and asset decoding run after that loop without new scroll or viewport mutation. Existing HOME CTA viewport checks retain their original locator/visibility/count contract; restore initial scroll before measurement after unrelated stateful interactions."
+      }
     }
   ]
 }

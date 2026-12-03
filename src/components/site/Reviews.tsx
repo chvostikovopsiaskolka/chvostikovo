@@ -1,3 +1,4 @@
+import { useRouterState } from "@tanstack/react-router";
 import { REVIEWS_EN } from "@/content/reviews-en";
 import { useEffect, useRef, useState, type TouchEvent } from "react";
 import { REVIEWS } from "@/content/site";
@@ -7,9 +8,34 @@ import happyDog from "@/assets/lead-hero-user-1.jpg";
 import skolkariVideo from "@/assets/skolkari.mp4";
 import schoolmatesLineup from "@/assets/skolkari-lineup.webp";
 import schoolmatesCutout from "@/assets/skolkari-lineup-transparent.png";
+import reviewGaston from "@/assets/review-gaston.webp";
+import reviewLeraie from "@/assets/review-leraie.webp";
+import reviewMonty from "@/assets/review-monty.webp";
 import { trackMarketingInteraction } from "@/lib/analytics";
 import { trackCookielessInteraction } from "@/lib/cookieless-interactions";
 import { SectionAmbientPaws } from "./SectionAmbientPaws";
+
+// Public review releases opt in by route. Preview consumers retain the original catalog.
+const EDITORIAL_REVIEW_PATHS = new Set(["/", "/psia-skolka-kosice", "/en/dog-daycare-kosice", "/psia-skolka-pre-steniatka", "/strazenie-psov-kosice"]);
+const ORIGINAL_REVIEW_ORDER = [
+  "Heka & Leraie",
+  "Ľubka & Aron",
+  "Erik & Gaston",
+  "Dagmar & Merlin",
+  "Alžbeta & Eliška",
+  "Richard a Bella",
+  "Helena & Colin",
+  "Bianka & Monty",
+  "Martina & Belisha",
+  "Alena & Becky",
+  "Ján & Max",
+  "Gabriela & Arsi",
+  "Zuzana & Bullo",
+  "Anita & Bora",
+  "Martin & Monty",
+  "Dominika & Eros",
+];
+const ORIGINAL_REVIEWS = ORIGINAL_REVIEW_ORDER.flatMap(name => REVIEWS.filter(review => review.name === name));
 
 /** Compact, decorative source attribution shared by all Google review cards. */
 export function GoogleReviewMark() {
@@ -30,10 +56,66 @@ export function GoogleReviewMark() {
   );
 }
 
-function ReviewCard({ name, text, language = "sk", paired = false }: { name: string; text: string; language?: "sk" | "en"; paired?: boolean }) {
+// Keyed by the original review identity, not its carousel position or dog name.
+type SchoolmateReview = { dog: string; src: string; parent: "mom" | "dad"; dogGender: "male" | "female" };
+const SCHOOLMATE_REVIEWS: Partial<Record<string, SchoolmateReview>> = {
+  "Erik & Gaston": { dog: "Gaston", src: reviewGaston, parent: "dad", dogGender: "male" },
+  "Heka & Leraie": { dog: "Leraie", src: reviewLeraie, parent: "mom", dogGender: "male" },
+  "Bianka & Monty": { dog: "Monty", src: reviewMonty, parent: "mom", dogGender: "male" },
+};
+
+function SchoolmateReviewNote({ schoolmate, language }: { schoolmate: SchoolmateReview; language: "sk" | "en" }) {
+  const bubbleRef = useRef<HTMLParagraphElement>(null);
+  const [geometry, setGeometry] = useState<{ width: number; height: number } | null>(null);
+  useEffect(() => {
+    const bubble = bubbleRef.current;
+    if (!bubble) return;
+    const measure = () => {
+      const width = bubble.clientWidth, height = bubble.clientHeight;
+      if (width > 0 && height > 0) setGeometry(previous =>
+        previous?.width === width && previous.height === height ? previous : { width, height });
+    };
+    measure();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    observer?.observe(bubble);
+    window.addEventListener("resize", measure);
+    return () => { observer?.disconnect(); window.removeEventListener("resize", measure); };
+  }, []);
+  // As in Aria's speech balloon, a single closed path owns the body and curved tail.
+  // The tail extends into the existing 8px gap, keeping the portrait and copy in flow.
+  const path = geometry ? (() => {
+    const { width: w, height: h } = geometry;
+    const r = Math.min(12, w / 2, h / 2), mid = h / 2;
+    const half = Math.min(9, Math.max(0, mid - r));
+    return [
+      `M ${r} 0 L ${w-r} 0 Q ${w} 0 ${w} ${r}`,
+      `L ${w} ${h-r} Q ${w} ${h} ${w-r} ${h} L ${r} ${h} Q 0 ${h} 0 ${h-r}`,
+      `L 0 ${mid+half} C 0 ${mid+5} -4 ${mid+3} -7 ${mid+1}`,
+      `Q -8 ${mid} -7 ${mid-1} C -4 ${mid-3} 0 ${mid-5} 0 ${mid-half}`,
+      `L 0 ${r} Q 0 0 ${r} 0 Z`,
+    ].join(" ");
+  })() : null;
+  const copy = language === "en"
+    ? `My ${schoolmate.parent === "dad" ? "dad" : "mum"} wrote this about the daycare I love visiting.`
+    : `Toto napísal${schoolmate.parent === "dad" ? " môj oco" : "a moja mamča"} o škôlke, ktorú veľmi ${schoolmate.dogGender === "female" ? "rada" : "rád"} navštevujem.`;
+  return (
+    <div data-review-schoolmate={schoolmate.dog} className="mt-1 flex w-full min-w-0 items-center gap-2">
+      <img src={schoolmate.src} alt={schoolmate.dog} width={256} height={256} loading="lazy" decoding="async" className="size-12 shrink-0 rounded-lg object-cover sm:size-14" />
+      <p ref={bubbleRef} data-review-schoolmate-copy className={"relative isolate flex min-h-12 min-w-0 flex-1 items-center px-2.5 py-2 text-xs leading-snug text-forest sm:text-[13px]" + (path ? "" : " rounded-xl bg-secondary/60")}>
+        {geometry && path && <svg aria-hidden="true" focusable="false" data-review-speech-outline viewBox={`0 0 ${geometry.width} ${geometry.height}`} preserveAspectRatio="none" className="pointer-events-none absolute inset-0 -z-10 h-full w-full overflow-visible fill-secondary/60">
+          <path d={path} />
+        </svg>}
+        <span className="min-w-0">{copy}</span>
+      </p>
+    </div>
+  );
+}
+
+function ReviewCard({ name, text, language = "sk", paired = false, editorialUpdates = false }: { name: string; text: string; language?: "sk" | "en"; paired?: boolean; editorialUpdates?: boolean }) {
   const [open, setOpen] = useState(false);
   const body = useRef<HTMLQuoteElement>(null);
   const [clamped, setClamped] = useState(false);
+  const schoolmate = editorialUpdates ? SCHOOLMATE_REVIEWS[name] : undefined;
 
   useEffect(() => {
     const el = body.current;
@@ -65,11 +147,12 @@ function ReviewCard({ name, text, language = "sk", paired = false }: { name: str
           </button>
         )}
       </div>
+      {schoolmate && <SchoolmateReviewNote schoolmate={schoolmate} language={language} />}
     </figure>
   );
 }
 
-function ReviewCarousel({ reviews, hero = false, language = "sk" }: { reviews: typeof REVIEWS; hero?: boolean; language?: "sk" | "en" }) {
+function ReviewCarousel({ reviews, hero = false, language = "sk", editorialUpdates = false }: { reviews: typeof REVIEWS; hero?: boolean; language?: "sk" | "en"; editorialUpdates?: boolean }) {
   const track = useRef<HTMLDivElement>(null);
   const paused = useRef(false);
   const resumeTimer = useRef<number | null>(null);
@@ -208,14 +291,14 @@ function ReviewCarousel({ reviews, hero = false, language = "sk" }: { reviews: t
       className={"relative left-1/2 mt-3 flex w-screen max-w-none -translate-x-1/2 items-stretch gap-4 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [touch-action:auto] [will-change:scroll-position] sm:gap-5 [&::-webkit-scrollbar]:hidden " + (hero ? "pb-6 sm:pb-7" : "pb-2")}
     >
       {[...reviews, ...reviews].map((r, i) => (
-        <ReviewCard key={`${r.name}-${i}`} name={r.name} text={r.text} language={language} />
+        <ReviewCard key={`${r.name}-${i}`} name={r.name} text={r.text} language={language} editorialUpdates={editorialUpdates} />
       ))}
     </div>
   );
 }
 
 /** One or two real reviews per slide. Native touch scrolling, no timer or duplicated reviews. */
-function ManualReviewCarousel({ reviews, language, pageSize = 2 }: { reviews: typeof REVIEWS; language: "sk" | "en"; pageSize?: 1 | 2 }) {
+function ManualReviewCarousel({ reviews, language, pageSize = 2, editorialUpdates = false }: { reviews: typeof REVIEWS; language: "sk" | "en"; pageSize?: 1 | 2; editorialUpdates?: boolean }) {
   const track = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const pairs = Array.from({ length: Math.ceil(reviews.length / pageSize) }, (_, i) => reviews.slice(i * pageSize, i * pageSize + pageSize));
@@ -252,7 +335,7 @@ function ManualReviewCarousel({ reviews, language, pageSize = 2 }: { reviews: ty
         className="relative left-1/2 mt-3 flex w-screen max-w-[760px] -translate-x-1/2 snap-x snap-mandatory items-start gap-3 overflow-x-auto overscroll-x-contain px-4 pb-6 scroll-px-4 [scrollbar-width:none] [touch-action:auto] [&::-webkit-scrollbar]:hidden">
         {pairs.map((pair, i) => (
           <div key={i} data-review-pair={i} className={"flex w-[86%] min-w-0 shrink-0 flex-col gap-3 " + (i === pairs.length - 1 ? "snap-end" : "snap-start")}>
-            {pair.map((review, j) => <ReviewCard key={i * pageSize + j} name={review.name} text={review.text} language={language} paired />)}
+            {pair.map((review) => <ReviewCard key={review.name} name={review.name} text={review.text} language={language} editorialUpdates={editorialUpdates} paired />)}
           </div>
         ))}
       </div>
@@ -468,8 +551,9 @@ export function ReviewReasons({
 }
 
 export function Reviews({ reviews, variant = "default", language = "sk", manualPairs = false, reviewGroup }: { reviews?: typeof REVIEWS; variant?: "default" | "hero" | "lead" | "after-pricing"; language?: "sk" | "en"; manualPairs?: boolean; reviewGroup?: "upper" | "lower" } = {}) {
+  const editorialUpdates = useRouterState({ select: state => EDITORIAL_REVIEW_PATHS.has(state.location.pathname.replace(/\/$/, "") || "/") });
   const t = (sk: string, en: string) => language === "en" ? en : sk;
-  const allReviews = reviews ?? (language === "en" ? REVIEWS_EN : REVIEWS);
+  const allReviews = reviews ?? (language === "en" ? REVIEWS_EN : editorialUpdates ? REVIEWS : ORIGINAL_REVIEWS);
   // Keep the upper set short and complete (two cards per page). For the ten
   // existing EN translations this yields 6 + 4; the sixteen SK reviews yield 8 + 8.
   const splitAt = Math.min(8, Math.ceil(allReviews.length / 4) * 2);
@@ -503,7 +587,7 @@ export function Reviews({ reviews, variant = "default", language = "sk", manualP
           </>
         )}
 
-        {manualPairs || variant === "lead" || afterPricing ? <ManualReviewCarousel reviews={visibleReviews} language={language} pageSize={afterPricing ? 1 : 2} /> : <ReviewCarousel reviews={visibleReviews} hero={variant === "hero"} language={language} />}
+        {manualPairs || variant === "lead" || afterPricing ? <ManualReviewCarousel reviews={visibleReviews} language={language} pageSize={afterPricing ? 1 : 2} editorialUpdates={editorialUpdates} /> : <ReviewCarousel reviews={visibleReviews} hero={variant === "hero"} language={language} editorialUpdates={editorialUpdates} />}
       </div>
     </section>
   );
