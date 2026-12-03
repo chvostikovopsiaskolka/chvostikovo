@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "base": "d0dee9642a63c79ffef91e4d4b7d0733a306cb14",
+  "base": "2685d347da5aaeec15d0655b9ed08cd9ae527466",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -8,19 +8,19 @@
     "snapshotSha": "f78909015943016b78e471ac07b83d3a24bdd375",
     "applied": [
       {
-        "reference": "CHV-COOKIE-UI and onsite follow-up 3.12.2026",
-        "decision": "Exact colloquial symptom has no route; reuse the current live cookie-specific route and its HOME fresh-context fixture rather than inventing a new runner."
+        "reference": "CHV-COOKIE-UI and verified HOME browser reproduction",
+        "decision": "Use existing first-visit and existing desktop fixtures; add the returning state after dismiss or reload."
       },
       {
-        "reference": "PR635 and exact MobileDock CSS",
-        "decision": "Pin the existing SK desktop bar only while initial HOME cookie is rendered. Preserve reserved slot, previous state after dismiss, EN, mobile and unrelated routes."
+        "reference": "PR636 and actual 1363x936 production DOM",
+        "decision": "The slot height and bottom prove when SK HOME navigation is offscreen. Let the existing bar float if the slot is below viewport; cookie state must not gate availability."
       }
     ]
   },
-  "fingerprint": "719c872aed972a6187d2d266a38c1313f4822e7fb2225f1d8d947d7e645e0bae",
+  "fingerprint": "ae1611f9e62b9c02d72b12a2b4a3aa7073b726c6f698200ac8b613d56a2d4946",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Actual desktop HOME CSS selector plus targeted existing browser fixture. Exact geometry and hit test added for scroll zero, prior scroll geometry, slot and visibility kept. No consent or tracking changes; full required gates retained.",
+  "scopeEvidence": "Shared MobileDock change is narrow to HOME SK desktop and reuses actual geometry. Existing fresh-context browser fixture checks zero-scroll visibility with accepted cookies and after reload, existing returning geometry covers EN unchanged and all previous actions.",
   "tests": [
     {
       "path": "scripts/public-web-impact.test.cjs",
@@ -31,24 +31,29 @@
     {
       "path": "scripts/check-web-runtime.cjs",
       "status": "updated",
-      "digest": "f13a78fb6b297614903b95747b3678439c2ccbd9b59c81c41c6d1cf4c0b6b059",
-      "evidence": "Current first visit fixture adds viewport visibility and hit testing before scroll and verifies restoration after existing necessary choice.",
-      "approvedContract": "Marek-approved HOME checkbox-free first arrival navigation under the cookie banner, 3.12.2026",
+      "digest": "ae9c185da64c5a2ee7f935037d027f98d121709c1d824509c26906fc66dd5560",
+      "evidence": "The served bar was measured below the viewport after dismissing at 1363x936. Add behavior-aware zero-scroll visibility and hit testing and keep distinct slot checks.",
+      "approvedContract": "Marek-approved HOME navigation visible from arrival independently of banner state; 3.12.2026 follow-up.",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "SK HOME desktop with visible first-visit cookie notice and scroll zero",
-          "before": "Dock used in-flow position until first scroll crossed its threshold.",
-          "after": "Existing dock is fixed, fully visible, clickable and below the visible notice before scrolling, with original position after dismissal."
+          "scenario": "SK HOME desktop with stored consent or immediately after dismissal at scroll zero",
+          "before": "Dock went back in flow even if the reserved slot was below the visible viewport.",
+          "after": "The current dock remains visible and clickable at scroll zero after the first banner closes and on reload."
+        },
+        {
+          "scenario": "SK and EN shared desktop geometry",
+          "before": "Both marks expected in-flow at origin regardless of actual viewport.",
+          "after": "SK uses existing floating layout when its slot would be outside viewport; EN remains in flow at origin."
         }
       ],
       "retained": [
-        "Stable cookie while scrolling forward and back; unchanged slot and separation.",
+        "Original slot reservation, geometry and hit testing under banner.",
         "EN and mobile behavior, security/consent gates, direct LEAD and Test Aria stay unchanged."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Existing one fresh context per HOME route; no real form traffic. Test closes cookie notice only after all fresh-visit measurements are complete."
+        "evidence": "Existing route-specific context tests consent locally; it reloads only after first-visit assertions and blocks non-read traffic."
       }
     }
   ]

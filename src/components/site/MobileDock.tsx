@@ -43,7 +43,10 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
       const slot = desktopDockRef.current;
       if (!slot || window.innerWidth < 1024) { setDesktopFloating(false); return; }
       const rect = slot.getBoundingClientRect();
-      setDesktopFloating(window.scrollY > 24 && rect.bottom <= window.innerHeight - 8);
+      const slotBelowViewport = rect.bottom > window.innerHeight - 8;
+      // The SK HOME navigation must be usable on arrival without depending on
+      // cookie state or the first scroll. Preserve the in-flow slot when it fits.
+      setDesktopFloating((variant === "main" && slotBelowViewport) || (window.scrollY > 24 && !slotBelowViewport));
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
     const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(schedule) : undefined;
@@ -53,7 +56,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
     window.addEventListener("scroll", schedule, {passive:true});
     window.addEventListener("resize", schedule);
     return () => { observer?.disconnect(); window.removeEventListener("scroll", schedule); window.removeEventListener("resize", schedule); if(frame) cancelAnimationFrame(frame); };
-  }, [desktopHome, homeDock]);
+  }, [desktopHome, homeDock, variant]);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const navigatingRef = useRef(false);
 

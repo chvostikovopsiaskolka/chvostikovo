@@ -238,7 +238,11 @@ async function assertStableHomeCookie(browser,engine) {
         const desktop=width>=1024, pinned=wantsInitialDesktopDock&&desktop;
         const settle=async (y,floating)=>{
           await page.evaluate(y=>scrollTo({top:y,behavior:'instant'}),y);
-          await page.waitForFunction(({y,floating,desktop})=>Math.abs(scrollY-y)<3&&(!desktop||document.querySelector('[data-desktop-home-dock]').getAttribute('data-desktop-floating')===String(floating)),{y,floating,desktop},{timeout:5000});
+          await page.waitForFunction(({y,floating,desktop,pinned})=>{
+            const dock=document.querySelector('[data-desktop-home-dock]');
+            const expected=floating||(pinned&&dock.getBoundingClientRect().bottom>innerHeight-8);
+            return Math.abs(scrollY-y)<3&&(!desktop||dock.getAttribute('data-desktop-floating')===String(expected));
+          },{y,floating,desktop,pinned},{timeout:5000});
           await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
         };
         const sample=()=>page.evaluate(()=>{
@@ -271,8 +275,21 @@ async function assertStableHomeCookie(browser,engine) {
         await page.setViewportSize({width:1440,height:900});
         await page.getByRole('button',{name:'Len nevyhnutné',exact:true}).click();
         await page.locator('[data-cookie-home]').waitFor({state:'hidden'});
-        if(await page.locator('[data-desktop-home-dock] .mobile-dock-bar').evaluate(el=>getComputedStyle(el).position==='fixed'))
-          throw Error('First-visit dock override must release after the notice closes');
+        const assertDockOnArrival=async()=>{
+          await page.locator('[data-desktop-home-dock][data-hydrated="true"]').waitFor({state:'attached'});
+          await page.waitForFunction(()=>{
+            const n=document.querySelector('[data-desktop-home-dock]');
+            const bar=n?.querySelector('.mobile-dock-bar'),link=bar?.querySelector('.mobile-dock-item[href$="#cennik"]');
+            if(!bar||!link||scrollY>2||document.querySelector('[data-cookie-home]'))return false;
+            const r=bar.getBoundingClientRect(), l=link.getBoundingClientRect();
+            const hit=document.elementFromPoint(l.x+l.width/2,l.y+l.height/2);
+            return r.top>=0&&r.bottom<=innerHeight+1&&link.contains(hit);
+          },null,{timeout:5000});
+        };
+        await assertDockOnArrival();
+        await page.reload({waitUntil:'domcontentloaded'});
+        await assertDockOnArrival();
+        console.log('PASS '+engine+' SK HOME dock before scroll with stored consent');
       }
     }finally{await context.close();}
   }
@@ -1238,15 +1255,18 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
         await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
         const dock=page.locator('[data-desktop-home-dock]');
         await dock.waitFor({state:'visible'});
-        await page.waitForFunction(()=>document.querySelector('[data-desktop-home-dock]')?.getAttribute('data-desktop-floating')==='false');
-        const geometry=await dock.evaluate(el=>{
+        await page.waitForFunction(en=>{
+          const el=document.querySelector('[data-desktop-home-dock]');
+          return el?.getAttribute('data-desktop-floating')===String(!en&&el.getBoundingClientRect().bottom>innerHeight-8);
+        },en);
+        const geometry=await dock.evaluate((el,en)=>{
           const bar=el.querySelector('.mobile-dock-bar'),r=bar.getBoundingClientRect(),slot=el.getBoundingClientRect(),logo=el.querySelector('[data-desktop-dock-logo]'),links=[...el.querySelectorAll('a,button')].filter(x=>x.getClientRects().length);
           const boxes=links.map(x=>x.getBoundingClientRect()), menu=el.querySelector('[data-home-menu]'), upper=menu.querySelector('.mobile-dock-compact-links').getBoundingClientRect(), phone=menu.querySelector('[data-home-dock-phone]').getBoundingClientRect(), lang=menu.querySelector('[data-language-switch]'), langBox=lang.getBoundingClientRect(), selected=lang.querySelector('[aria-current="page"]'), chip=selected.getBoundingClientRect(), chipStyle=getComputedStyle(selected), track=getComputedStyle(lang,'::before'), logoBox=logo.getBoundingClientRect(), lower=[...bar.querySelectorAll('.mobile-dock-item')].filter(x=>x.getClientRects().length).map(x=>x.getBoundingClientRect()), hero=el.previousElementSibling?.getBoundingClientRect();
-          return {centered:Math.abs((upper.left+upper.right-r.left-r.right)/2)<2,rightControls:phone.left>=upper.right+4&&langBox.left>=phone.right&&Math.abs(langBox.right-(r.right-11))<=2&&Math.abs(phone.top-langBox.top)<2&&getComputedStyle(menu,'::after').backgroundImage.includes('gradient'),languageContained:chip.left+parseFloat(chipStyle.borderLeftWidth)>=langBox.left+parseFloat(track.left)+1&&chip.right-parseFloat(chipStyle.borderRightWidth)<=langBox.right-parseFloat(track.right)-1&&chip.top+parseFloat(chipStyle.borderTopWidth)>=langBox.top+parseFloat(track.top)+2&&chip.bottom-parseFloat(chipStyle.borderBottomWidth)<=langBox.bottom-parseFloat(track.bottom)-2&&chipStyle.backgroundClip==='padding-box',width:r.width<=980.5,shortcut:el.querySelector('[data-desktop-only-shortcut]')?.getBoundingClientRect().width>0,upperLinks:[...el.querySelectorAll('[data-home-menu] .mobile-dock-compact-links a')].filter(a=>a.getClientRects().length).map(a=>new URL(a.href).hash),fits:r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&bar.scrollWidth<=bar.clientWidth+1&&r.bottom<=slot.bottom+1,targets:boxes.every(b=>b.height>=44),separate:boxes.every((b,i)=>boxes.every((a,j)=>i===j||a.right<=b.left+1||b.right<=a.left+1||a.bottom<=b.top+1||b.bottom<=a.top+1)),header:!!document.querySelector('header.fixed'),logo:Math.abs(logoBox.width-108)<1&&logoBox.right<=upper.left-4&&logoBox.bottom<=lower[0].top+1,rows:lower.length>=5&&lower.every(b=>b.top>=upper.bottom-1&&Math.abs(b.top-lower[0].top)<2),slot:el.previousElementSibling?.id==='top'&&slot.height>=108&&r.top>=hero.bottom-1};
-        });
+          return {centered:Math.abs((upper.left+upper.right-r.left-r.right)/2)<2,rightControls:phone.left>=upper.right+4&&langBox.left>=phone.right&&Math.abs(langBox.right-(r.right-11))<=2&&Math.abs(phone.top-langBox.top)<2&&getComputedStyle(menu,'::after').backgroundImage.includes('gradient'),languageContained:chip.left+parseFloat(chipStyle.borderLeftWidth)>=langBox.left+parseFloat(track.left)+1&&chip.right-parseFloat(chipStyle.borderRightWidth)<=langBox.right-parseFloat(track.right)-1&&chip.top+parseFloat(chipStyle.borderTopWidth)>=langBox.top+parseFloat(track.top)+2&&chip.bottom-parseFloat(chipStyle.borderBottomWidth)<=langBox.bottom-parseFloat(track.bottom)-2&&chipStyle.backgroundClip==='padding-box',width:r.width<=980.5,shortcut:el.querySelector('[data-desktop-only-shortcut]')?.getBoundingClientRect().width>0,upperLinks:[...el.querySelectorAll('[data-home-menu] .mobile-dock-compact-links a')].filter(a=>a.getClientRects().length).map(a=>new URL(a.href).hash),fits:r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&bar.scrollWidth<=bar.clientWidth+1&&r.bottom<=slot.bottom+1,targets:boxes.every(b=>b.height>=44),separate:boxes.every((b,i)=>boxes.every((a,j)=>i===j||a.right<=b.left+1||b.right<=a.left+1||a.bottom<=b.top+1||b.bottom<=a.top+1)),header:!!document.querySelector('header.fixed'),logo:Math.abs(logoBox.width-108)<1&&logoBox.right<=upper.left-4&&logoBox.bottom<=lower[0].top+1,rows:lower.length>=5&&lower.every(b=>b.top>=upper.bottom-1&&Math.abs(b.top-lower[0].top)<2),slot:el.previousElementSibling?.id==='top'&&slot.height>=108&&slot.top>=hero.bottom-1&&(!en||r.top>=hero.bottom-1),initialVisibility:en||r.bottom<=innerHeight+1};
+        },en);
         await assertHomeDockActivePink(page,en);
         await assertHomeDockSurface(page);
-        if(!geometry.centered||!geometry.rightControls||!geometry.languageContained||!geometry.width||!geometry.shortcut||geometry.upperLinks.join('|')!==('#aria-puppy-check|'+(en?'#en-benefits':'#preco-chvostikovo')+'|'+(en?'#spaces':'#priestory')+'|#faq')||!geometry.fits||!geometry.targets||!geometry.separate||geometry.header||!geometry.logo||!geometry.rows||!geometry.slot)throw new Error('Desktop home dock '+width+' '+JSON.stringify(geometry));
+        if(!geometry.centered||!geometry.rightControls||!geometry.languageContained||!geometry.width||!geometry.shortcut||geometry.upperLinks.join('|')!==('#aria-puppy-check|'+(en?'#en-benefits':'#preco-chvostikovo')+'|'+(en?'#spaces':'#priestory')+'|#faq')||!geometry.fits||!geometry.targets||!geometry.separate||geometry.header||!geometry.logo||!geometry.rows||!geometry.slot||!geometry.initialVisibility)throw new Error('Desktop home dock '+width+' '+JSON.stringify(geometry));
         await page.evaluate(()=>window.scrollTo({top:900,behavior:'instant'}));
         await page.waitForFunction(()=>document.querySelector('[data-desktop-home-dock]')?.getAttribute('data-desktop-floating')==='true');
         if(!await dock.evaluate(el=>Math.abs(innerHeight-el.querySelector('.mobile-dock-bar').getBoundingClientRect().bottom-12)<2))throw new Error('Desktop dock not floating at bottom');
