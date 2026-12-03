@@ -40,15 +40,17 @@ const ORIGINAL_REVIEW_ORDER = [
   "Dominika & Eros",
 ];
 const ORIGINAL_REVIEWS = ORIGINAL_REVIEW_ORDER.flatMap(name => REVIEWS.filter(review => review.name === name));
-// These display swaps are specific to Slovak HOME, not changes to the review catalog.
-const HOME_REVIEW_SWAPS = new Map([
+// Keep one editorial order where these placements show existing reviews; do not
+// add missing reviews to translated catalogs or change TEST/other route orders.
+const SHARED_REVIEW_ORDER_PATHS = new Set(["/", "/psia-skolka-kosice", "/psia-skolka-pre-steniatka", "/en/dog-daycare-kosice"]);
+const REVIEW_ORDER_SWAPS = new Map([
   ["Ľubka & Aron", "Ján & Max"], ["Ján & Max", "Ľubka & Aron"],
   ["Dominika & Eros", "Erik & Gaston"], ["Erik & Gaston", "Dominika & Eros"],
   ["Alena & Becky", "Heka & Leraie"], ["Heka & Leraie", "Alena & Becky"],
 ]);
-const HOME_REVIEWS = REVIEWS.map(review =>
-  REVIEWS.find(other => other.name === HOME_REVIEW_SWAPS.get(review.name)) ?? review);
-
+const reviewIdentity = (name: string) => name === "Richard & Bella" ? "Richard a Bella" : name;
+const reviewRank = new Map(REVIEWS.map((review, i) => [REVIEW_ORDER_SWAPS.get(review.name) ?? review.name, i]));
+const rankOfReview = (name: string) => reviewRank.get(reviewIdentity(name)) ?? Number.MAX_SAFE_INTEGER;
 
 /** Compact, decorative source attribution shared by all Google review cards. */
 export function GoogleReviewMark() {
@@ -572,7 +574,10 @@ export function Reviews({ reviews, variant = "default", language = "sk", manualP
   const pathname = useRouterState({ select: state => state.location.pathname.replace(/\/$/, "") || "/" });
   const editorialUpdates = EDITORIAL_REVIEW_PATHS.has(pathname);
   const t = (sk: string, en: string) => language === "en" ? en : sk;
-  const allReviews = reviews ?? (language === "en" ? REVIEWS_EN : pathname === "/" ? HOME_REVIEWS : editorialUpdates ? REVIEWS : ORIGINAL_REVIEWS);
+  const catalog = reviews ?? (language === "en" ? REVIEWS_EN : editorialUpdates ? REVIEWS : ORIGINAL_REVIEWS);
+  const allReviews = SHARED_REVIEW_ORDER_PATHS.has(pathname)
+    ? [...catalog].sort((a, b) => rankOfReview(a.name) - rankOfReview(b.name))
+    : catalog;
   // Keep the upper set short and complete (two cards per page). For the ten
   // existing EN translations this yields 6 + 4; the sixteen SK reviews yield 8 + 8.
   const splitAt = Math.min(8, Math.ceil(allReviews.length / 4) * 2);

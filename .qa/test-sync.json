@@ -13,14 +13,14 @@
       },
       {
         "reference": "Public site reviews regression, HOME navigation and approved bilingual reviews scope",
-        "decision": "Scope new order to SK HOME, attach exact portraits only to existing named reviews on already-approved editorial routes, and preserve other ordering."
+        "decision": "Use one rank for HOME, paid LEAD, puppy and English existing public review identities; keep original localized catalogs, existing layouts and organic order."
       }
     ]
   },
-  "fingerprint": "37949b04e745a383f21f387adf6af9ed881f6687e44fa3f1106e3673e288b4a3",
+  "fingerprint": "62983936731a94ee36e7ae63097d950825d036b0aadd1b51b2e22476b109e3f7",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Existing public review catalog display and Slovak HOME ordering only; original reviewer copy, TEST and form/tracking/consent are unchanged.",
+  "scopeEvidence": "Existing public review catalog display and shared editorial order for the four requested routes only; original reviewer copy, TEST and form/tracking/consent are unchanged.",
   "tests": [
     {
       "path": "scripts/public-web-impact.test.cjs",
@@ -31,14 +31,14 @@
     {
       "path": "scripts/check-web-runtime.cjs",
       "status": "updated",
-      "approvedContract": "Marek-approved review photo and editorial captions on existing public routes only, and exact Slovak HOME editorial pair swaps.",
+      "approvedContract": "Marek-approved common editorial ranking and approved photo/caption mapping on HOME, paid LEAD, puppy and English; no new reviews or layout.",
       "securityPreserved": true,
       "evidence": "Reviews fixture still verifies all original identities and copy, controls and responsive layout, and now the new photos, audience-specific copy and actual approved placement.",
       "assertions": [
         {
-          "scenario": "Slovak HOME first four pairs and the complete lower series",
-          "before": "Max/Aron, Gaston/Eros and Leraie/Becky were in the reverse requested order.",
-          "after": "Aron/Max, Eros/Gaston, Becky/Leraie, Monty/Bullo; all lower reviews remain in their exact existing order."
+          "scenario": "Four requested production placements show the same canonical editorial order within each existing language catalog",
+          "before": "SK HOME and LEAD had old pairs, puppy promoted Max/Eros separately, and English still placed Leraie before Becky.",
+          "after": "SK order is Aron/Max, Eros/Gaston, Becky/Leraie, Monty/Bullo followed by current lower order; English uses the same relative identities for its ten existing translated reviews."
         },
         {
           "scenario": "Verified images and captions by actual original reviewer",
@@ -48,14 +48,14 @@
       ],
       "retained": [
         "Original published review wording, unique counts, carousel page size, geometry and controls.",
-        "Non-HOME routes keep existing orders and TEST keeps no photos or speech bubbles.",
+        "Original organic and TEST order remains unchanged; TEST keeps no photos or speech bubbles.",
         "Existing full required Chromium/WebKit and form checks remain intact."
       ],
       "isolation": {
         "strategy": "after-existing",
         "evidence": "Use existing route and test fixture; verify captions after established scenarios, decode existing same-origin portrait URLs via detached images without changing lazy browser scroll or touching real records."
       },
-      "digest": "9babea9b3da08ea6e85321484e4afc9ea941e408a288cced40ea60efcf1e09c2"
+      "digest": "009cee13e472bc9b75640bb42ad81cac997dc8520f93e94776bfc9c2bd238e04"
     }
   ]
 }
