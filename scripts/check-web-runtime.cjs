@@ -4501,12 +4501,19 @@ async function assertTestAriaMotion(browser, engine) {
               const allNames=[...upperNames,...lowerNames].map(x=>x.trim());
               if(upperNames.length!==(englishReviews?6:8)||lowerNames.length!==(englishReviews?4:8)||new Set(allNames).size!==allNames.length)
                 throw new Error('Review partition must contain all distinct original authors '+JSON.stringify({upper:upperNames,lower:lowerNames}));
+              const expectedReviewOrder = englishReviews ? ["Ľubka & Aron","Erik & Gaston","Heka & Leraie","Alena & Becky","Bianka & Monty","Martina & Belisha","Dagmar & Merlin","Richard & Bella","Helena & Colin","Alžbeta & Eliška"] : ["Ján & Max","Ľubka & Aron","Erik & Gaston","Dominika & Eros","Heka & Leraie","Alena & Becky","Bianka & Monty","Zuzana & Bullo","Martina & Belisha","Dagmar & Merlin","Richard a Bella","Gabriela & Arsi","Helena & Colin","Anita & Bora","Alžbeta & Eliška","Martin & Monty"];
+              if(JSON.stringify(allNames)!==JSON.stringify(expectedReviewOrder))throw new Error('Review identity order mismatch '+JSON.stringify(allNames));
               const order=await lower.evaluate((el,isLead)=>{
                 const pricing=document.getElementById(isLead?'lead-pricing':el.id==='more-reviews'?'pricing':'cennik');
                 return pricing?.nextElementSibling===el&&(isLead?el.nextElementSibling?.id==='lead-first-visit':!!el.nextElementSibling?.matches('section'));
               },url.pathname==='/psia-skolka-kosice/');
               if(!order)throw new Error('Second review section must directly follow pricing');
               if(await upper.locator('[data-review-page]').count()!==(englishReviews?3:4)||await lower.locator('[data-review-page]').count()!==(englishReviews?4:8))throw new Error('Incorrect review pagination count');
+            }
+            if(!splitReviews){
+              const puppyOrder=await page.locator(reviewSelector+' figure figcaption').allTextContents();
+              const expectedPuppyOrder=["Ján & Max","Dominika & Eros","Ľubka & Aron","Erik & Gaston","Heka & Leraie","Alena & Becky","Bianka & Monty","Zuzana & Bullo","Martina & Belisha","Dagmar & Merlin","Richard a Bella","Gabriela & Arsi","Helena & Colin","Anita & Bora","Alžbeta & Eliška","Martin & Monty"];
+              if(JSON.stringify(puppyOrder.map(x=>x.trim()))!==JSON.stringify(expectedPuppyOrder))throw new Error('Puppy review identity order mismatch '+JSON.stringify(puppyOrder));
             }
             for (const reviewWidth of [320, 390, 1280]) {
               await page.setViewportSize({ width: reviewWidth, height: 900 });
@@ -4537,6 +4544,12 @@ async function assertTestAriaMotion(browser, engine) {
                 await page.waitForFunction(selector=>document.querySelector(selector+' [data-review-page]:last-child')?.getAttribute('aria-current')==='true',reviewSelector);
                 await dots.first().evaluate(el=>el.click());
                 await page.waitForFunction(selector=>document.querySelector(selector+' [data-review-manual]').scrollLeft<2,reviewSelector);
+                const portraitGeometry=await page.locator('[data-review-schoolmate]').evaluateAll(notes=>notes.map(note=>{
+                  const card=note.closest('[data-review-card]').getBoundingClientRect(),r=note.getBoundingClientRect(),img=note.querySelector('img').getBoundingClientRect(),copy=note.querySelector('[data-review-schoolmate-copy]');
+                  const p=copy.getBoundingClientRect();
+                  return {dog:note.dataset.reviewSchoolmate,ok:img.width>=40&&Math.abs(img.width-img.height)<1&&r.left>=card.left-1&&r.right<=card.right+1&&r.bottom<=card.bottom+1&&p.left>=img.right&&p.right<=r.right+1&&copy.scrollWidth<=copy.clientWidth+1};
+                }));
+                if(portraitGeometry.some(x=>!x.ok))throw new Error('Review portrait geometry '+reviewWidth+' '+JSON.stringify(portraitGeometry));
                 if(splitReviews){
                   const lower=page.locator(lowerSelector+' [data-review-manual]');
                   if(await lower.count()!==1)throw new Error('Manual lower review carousel missing');
@@ -4554,6 +4567,24 @@ async function assertTestAriaMotion(browser, engine) {
                 }
               }
             }
+          }
+          // Check original-review identity and localized copy after all prior interactions.
+          // Decode each unique local asset off-DOM: no lazy-loading scroll side effects.
+          if (!bellaris && !restricted) {
+            const reviewNotes=await page.locator('[data-review-card]').evaluateAll(cards=>cards.map(card=>{
+              const note=card.querySelector('[data-review-schoolmate]'),img=note?.querySelector('img');
+              return {author:card.querySelector('figcaption')?.textContent.trim(),dog:note?.dataset.reviewSchoolmate??null,alt:img?.alt??null,src:img?.src??null,copy:note?.querySelector('[data-review-schoolmate-copy]')?.textContent.trim()??null,count:card.querySelectorAll('[data-review-schoolmate]').length};
+            }));
+            const expectedNotes={"Erik & Gaston":["Gaston","dad"],"Heka & Leraie":["Leraie","mum"],"Bianka & Monty":["Monty","mum"]};
+            const en=url.pathname.startsWith('/en/');
+            for(const note of reviewNotes){
+              const match=expectedNotes[note.author];
+              const expectedCopy=match?(en?'My '+match[1]+' wrote this about the daycare I love visiting.':'Toto napísal'+(match[1]==='dad'?' môj oco':'a moja mamča')+' o škôlke, ktorú veľmi rád navštevujem.'):null;
+              if(note.count!==(match?1:0)||note.dog!==(match?match[0]:null)||note.copy!==expectedCopy||(match&&(!note.src||note.alt!==match[0])))throw new Error('Review portrait identity/copy mismatch '+JSON.stringify(note));
+            }
+            const assetUrls=[...new Set(reviewNotes.map(n=>n.src).filter(Boolean))];
+            const sizes=await page.evaluate(async urls=>Promise.all(urls.map(async src=>{const img=new Image();img.src=src;await img.decode();return [img.naturalWidth,img.naturalHeight];})),assetUrls);
+            if(sizes.some(([w,h])=>w!==256||h!==256))throw new Error('Review portrait assets must decode to 256px square '+JSON.stringify(sizes));
           }
           if (errors.length) throw new Error(errors.join('; '));
           results.push({ engine, restricted, route: url.pathname, status: 'PASS' });

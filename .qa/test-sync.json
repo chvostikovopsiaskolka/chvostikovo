@@ -1,33 +1,25 @@
 {
   "version": 2,
-  "base": "6509bf1120a73b183fcab55e4bd6fa13501e887a",
-  "fingerprint": "6147f275c4415af8c3e1d1d0653b072136a922506534aa1f7f481c37f02d07ba",
+  "base": "85238d3ebad4f42928d425b7b2d14f27f45ff72c",
+  "fingerprint": "6e47eab2716941348947484fd4bd9f5235b96c5b036046c1bafba4953ae38f7c",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "TEST-only opt-in in the existing shared Aria component; no answer/form/tracking implementations changed. New hook/CSS are fail-closed full scope under existing QA. Critical-form assertion explicitly updated from live-only leadChat to shared dockless chat with testMotion={!isLiveLead} and unchanged source split; other critical/security assertions retained. CSS uses transform/opacity, decode fallback, visibility/RAF/timer cleanup and form-control collision protection. UI/evidence review performed in main session; project custom UI skill absent.",
+  "scopeEvidence": "Shared ReviewCard and source ordering affect HOME, LEAD, puppy, EN and existing default consumers. Keep existing carousel, CTA/form, Aria, security and tracking checks. Existing unit scope classifier unchanged; full required CI retained. Additional order, identity, geometry and asset decode checks appended to existing browser fixture after prior interactions. Original photos cropped to 256px, exact Git blob hashes checked. Only confirmed publication subset included. No live/browser execution in this connector.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "f49a45c3e3b3071c7baac9635e089d5916f634c6",
-    "route": "CHV-MESSAGES",
+    "snapshotSha": "ca8de400349f7364b3d18a52b2f6de496392ecad",
+    "route": "CHV-HERO",
     "applied": [
       {
-        "reference": "QA-SCOPE-01 / APP-01 / PR624",
-        "decision": "Retain required CI, update obsolete assertions and run new motion states in fresh contexts after the original scenarios."
+        "reference": "QA-SCOPE-01 / PR624",
+        "decision": "Reuse existing ReviewCard and preserve required tests; check new portrait mapping after existing stateful interactions, decode assets off-DOM without scroll."
       },
       {
         "reference": "HERO-MOBILE-01",
-        "decision": "Preserve fixed head geometry and safe area; yield to important form controls."
-      },
-      {
-        "reference": "Modern Web Guidance motion",
-        "decision": "Compositor transitions and static final states for reduced motion."
+        "decision": "Small square explicit-size lazy images, flexible wrapping text and no new floating UI; retain existing native carousel geometry."
       }
     ]
-  },
-  "isolation": {
-    "strategy": "fresh-context",
-    "evidence": "assertTestAriaMotion runs after all existing route/restricted-storage contexts close; new context for each of 320/360/390/430, separate desktop context."
   },
   "tests": [
     {
@@ -35,37 +27,35 @@
       "digest": "2f24710b93f651c0bb64183a7a37ec75245eb7e11720ecbc80b67243db484dc1",
       "status": "current",
       "securityPreserved": true,
-      "evidence": "All fourteen existing impact/fail-closed regression guards pass; no selector or required gate changes.",
-      "approvedContract": "Owner requests exact supplied GIF frames only on /test-aria/, current LEAD launcher/chat, mobile welcome-scroll-idle-top states, unchanged desktop/LEAD, isolated test sources and reduced motion."
+      "evidence": "Existing impact and fail-closed assertions reviewed and unchanged; shared review changes retain required checks.",
+      "approvedContract": "Owner-approved 16-review ordering, existing upper/lower split, original square dog portraits by exact review identity, localized small dog notes; preserve puppy priority and existing ten EN translations; no change to Aria, CTA, form or tracking."
     },
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "d31ee258f978f41007d952d5ba6a893ddc479a063f65c23e11a8d88b6dd92132",
+      "digest": "a4b4c923ce94371879236ccd5f38ae9a9f44fd503166be0e06e5895e99449b6c",
       "status": "updated",
       "securityPreserved": true,
-      "evidence": "Retain existing TEST page, chat FAQ, puppy checker, mocked question/interest forms, lazy failure, fresh reload and restricted storage checks. Replace superseded right-side navigation/stage assertions with current paid two-choice welcome, left portrait and dockless chat. New mobile state checks run in fresh contexts only after all original scenarios; each width owns its context. Preserve all LEAD/puppy/HOME checks.",
-      "approvedContract": "Owner requests exact supplied GIF frames only on /test-aria/, current LEAD launcher/chat, mobile welcome-scroll-idle-top states, unchanged desktop/LEAD, isolated test sources and reduced motion.",
+      "evidence": "Add exact expected review order and puppy priority; validate portrait geometry at 320/390/1280, stable exact review identity, localized parent copy and real image decode. Existing assertions unchanged.",
+      "approvedContract": "Owner-approved 16-review ordering, existing upper/lower split, original square dog portraits by exact review identity, localized small dog notes; preserve puppy priority and existing ten EN translations; no change to Aria, CTA, form or tracking.",
       "assertions": [
         {
-          "scenario": "TEST launcher and desktop",
-          "before": "Right-side preview portrait and navigation dock",
-          "after": "Existing LEAD portrait, two choices and dockless chat; desktop matches LEAD"
+          "scenario": "Review ordering on SK/EN and puppy",
+          "before": "Count and uniqueness only; old canonical order.",
+          "after": "Exact approved reordered list plus existing puppy priority and translated subset."
         },
         {
-          "scenario": "Mobile scroll and stop",
-          "before": "Contextual puppy/contact stage while scrolling",
-          "after": "One-eye frame and hidden speech while scrolling; compact idle prompt; restore welcome at top"
+          "scenario": "Schoolmate note inside review card",
+          "before": "Text-only cards without dog notes.",
+          "after": "Exactly one square image/note for each confirmed author, none on other cards; correct dog, parent and language; decode 256px local assets."
         }
       ],
       "retained": [
-        "Existing FAQ/puppy chat catalogue",
-        "Mocked question and interest form payloads",
-        "Reload/lazy failure and restricted storage",
-        "All production LEAD, HOME and puppy checks"
+        "Existing native manual carousel pair geometry, pagination, no autoplay and section order.",
+        "Existing Hero, CTA, forms, attribution, chat, TEST Aria, puppy and storage/consent/security assertions."
       ],
       "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "New stateful helper runs after all original scenarios, with a new browser context per width and a separate desktop comparison context."
+        "strategy": "after-existing",
+        "evidence": "Geometry checks extend existing PR624 post-interaction width loop; identity and asset decoding run after that loop without new scroll or viewport mutation."
       }
     }
   ]

@@ -7,6 +7,9 @@ import happyDog from "@/assets/lead-hero-user-1.jpg";
 import skolkariVideo from "@/assets/skolkari.mp4";
 import schoolmatesLineup from "@/assets/skolkari-lineup.webp";
 import schoolmatesCutout from "@/assets/skolkari-lineup-transparent.png";
+import reviewGaston from "@/assets/review-gaston.webp";
+import reviewLeraie from "@/assets/review-leraie.webp";
+import reviewMonty from "@/assets/review-monty.webp";
 import { trackMarketingInteraction } from "@/lib/analytics";
 import { trackCookielessInteraction } from "@/lib/cookieless-interactions";
 import { SectionAmbientPaws } from "./SectionAmbientPaws";
@@ -30,10 +33,31 @@ export function GoogleReviewMark() {
   );
 }
 
+// Keyed by the original review identity, not its carousel position or dog name.
+type SchoolmateReview = { dog: string; src: string; parent: "mom" | "dad"; dogGender: "male" | "female" };
+const SCHOOLMATE_REVIEWS: Partial<Record<string, SchoolmateReview>> = {
+  "Erik & Gaston": { dog: "Gaston", src: reviewGaston, parent: "dad", dogGender: "male" },
+  "Heka & Leraie": { dog: "Leraie", src: reviewLeraie, parent: "mom", dogGender: "male" },
+  "Bianka & Monty": { dog: "Monty", src: reviewMonty, parent: "mom", dogGender: "male" },
+};
+
+function SchoolmateReviewNote({ schoolmate, language }: { schoolmate: SchoolmateReview; language: "sk" | "en" }) {
+  const copy = language === "en"
+    ? `My ${schoolmate.parent === "dad" ? "dad" : "mum"} wrote this about the daycare I love visiting.`
+    : `Toto napísal${schoolmate.parent === "dad" ? " môj oco" : "a moja mamča"} o škôlke, ktorú veľmi ${schoolmate.dogGender === "female" ? "rada" : "rád"} navštevujem.`;
+  return (
+    <div data-review-schoolmate={schoolmate.dog} className="mt-1 flex w-full min-w-0 items-center gap-2">
+      <img src={schoolmate.src} alt={schoolmate.dog} width={256} height={256} loading="lazy" decoding="async" className="size-12 shrink-0 rounded-lg object-cover sm:size-14" />
+      <p data-review-schoolmate-copy className="min-w-0 flex-1 rounded-xl bg-secondary/60 px-2.5 py-2 text-xs leading-snug text-forest sm:text-[13px]">{copy}</p>
+    </div>
+  );
+}
+
 function ReviewCard({ name, text, language = "sk", paired = false }: { name: string; text: string; language?: "sk" | "en"; paired?: boolean }) {
   const [open, setOpen] = useState(false);
   const body = useRef<HTMLQuoteElement>(null);
   const [clamped, setClamped] = useState(false);
+  const schoolmate = SCHOOLMATE_REVIEWS[name];
 
   useEffect(() => {
     const el = body.current;
@@ -65,6 +89,7 @@ function ReviewCard({ name, text, language = "sk", paired = false }: { name: str
           </button>
         )}
       </div>
+      {schoolmate && <SchoolmateReviewNote schoolmate={schoolmate} language={language} />}
     </figure>
   );
 }
@@ -252,7 +277,7 @@ function ManualReviewCarousel({ reviews, language, pageSize = 2 }: { reviews: ty
         className="relative left-1/2 mt-3 flex w-screen max-w-[760px] -translate-x-1/2 snap-x snap-mandatory items-start gap-3 overflow-x-auto overscroll-x-contain px-4 pb-6 scroll-px-4 [scrollbar-width:none] [touch-action:auto] [&::-webkit-scrollbar]:hidden">
         {pairs.map((pair, i) => (
           <div key={i} data-review-pair={i} className={"flex w-[86%] min-w-0 shrink-0 flex-col gap-3 " + (i === pairs.length - 1 ? "snap-end" : "snap-start")}>
-            {pair.map((review, j) => <ReviewCard key={i * pageSize + j} name={review.name} text={review.text} language={language} paired />)}
+            {pair.map((review) => <ReviewCard key={review.name} name={review.name} text={review.text} language={language} paired />)}
           </div>
         ))}
       </div>
