@@ -2313,6 +2313,14 @@ body:has([data-form-dialog], [data-aria-chat], [data-aria-panel], [data-stand-li
   .aria-brand-experiment.lead-brand-live [data-aria-guide][data-aria-lead-chat]:not(:has([data-aria-chat-lead], [data-aria-chat], [data-aria-panel])) {
     bottom: max(12px, calc(env(safe-area-inset-bottom, 0px) - 6px));
   }
+  /* Reclaim whitespace while the first notice shares the screen with the
+     inline form and greeting. Keep all copy, media and 44px controls intact. */
+  body:has([data-cookie-link-columns][data-cookie-initial]:not([data-cookie-home])) .aria-brand-experiment.lead-brand-live [data-aria-lead-form-spacing] {
+    margin-top: 6px;
+  }
+  body:has([data-cookie-link-columns][data-cookie-initial]:not([data-cookie-home])) .aria-brand-experiment.lead-brand-live [data-aria-lead-chat] [data-aria-speech] {
+    padding-block: 4px;
+  }
 }
 
 @media (min-width: 1024px) {

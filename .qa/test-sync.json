@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "base": "2685d347da5aaeec15d0655b9ed08cd9ae527466",
+  "base": "ff658ce19343da7360e0c59608e2ffa1762f0451",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -30,10 +30,14 @@
       {
         "reference": "GitHub run 47068862492 EN dialog diagnostic",
         "decision": "Keep body unlock and actual pointer hit for the target; wait briefly only if a closing overlay intercepts that exact control. Do not equate any fixed div in the DOM with blocked user interaction."
+      },
+      {
+        "reference": "CI 47070864361 and merge of PR 638",
+        "decision": "Both engines measured 18–21 px of the paid LEAD Continue button under the initial notice. Reclaim spacing only while the paid notice is open; preserve all copy, 44 px controls and the latest approved Aria portrait and its regression checks."
       }
     ]
   },
-  "fingerprint": "a87120a95be927145e3e0f426dfbe29c8615816385eca323c9ce6444f800ee8c",
+  "fingerprint": "28a47ea3b2e1a0fc8463a5bb5bb408530da8cf33f77ddc05c05d1c788f126fcd",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Candidate combines user-approved SK desktop HOME nav and SK HOME/paid LEAD cookie link layout, paid-mobile closed Aria offset. Consent, EN, puppy, TEST and mobile HOME nav preserved. Existing fixtures cover gates and full CI stays.",
@@ -47,7 +51,7 @@
     {
       "path": "scripts/check-web-runtime.cjs",
       "status": "updated",
-      "digest": "59af8e31b4c072329c79a9c1bd6e33b3918657528fdfce67beaf3dc5e7c5db03",
+      "digest": "50a5a5fb466841c84a76113aec82cf132fd2fd02e711b1857b4a4399cc8ab63d",
       "evidence": "The served bar was measured below the viewport after dismissing at 1363x936. Add behavior-aware zero-scroll visibility and hit testing and keep distinct slot checks. First candidate passed both arrival fixtures; WebKit timed out at responsive viewport settlement and closed overlay wait. Timer polling keeps the exact viewport assertions and guards actual interactive overlay plus body unlock with diagnostics. Second candidate reported matching exact viewport in diagnostics after an injected WebKit poll timeout. Use bounded Node loop reading the real page, requiring two consecutive exact matches, to keep the same check independent of injected polling. Existing fixture now asserts visual column alignment and real LEAD first-visit Continue clearance. Preserve form body unlock, wait for a closing overlay only if it intercepts the intended actual control.",
       "approvedContract": "Marek-approved HOME navigation visible from arrival independently of banner state; 3.12.2026 follow-up.",
       "securityPreserved": true,
@@ -90,7 +94,8 @@
       ],
       "retained": [
         "Original slot reservation, geometry and hit testing under banner.",
-        "EN and mobile behavior, security/consent gates, direct LEAD and Test Aria stay unchanged."
+        "EN and mobile behavior, security/consent gates, direct LEAD and Test Aria stay unchanged.",
+        "Current main PR 638 high-resolution portrait and separate TEST control checks."
       ],
       "isolation": {
         "strategy": "fresh-context",
