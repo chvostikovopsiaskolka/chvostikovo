@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "b179296c7451e86d250a9fc71a8ef592b76ca67e",
-  "fingerprint": "6c66eb25d258d19845e9c90799acb11532151c3995e117e87c3b17a1fe2e7e35",
+  "fingerprint": "ac08ebcfcf4a90e1bfdfaaddfa5b1aa35abdbf4115119f31d62b455e86618749",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Owner desktop screenshots following PR633: policy and customize wrap onto separate lines; cookie jumps during HOME scroll. Shared consent UI requires full form and browser gates. The in-flow HOME nav slot was incorrectly measured as fixed when its child floated; use stable bar height and bottom inset, never slot position. Only public slim link group and HOME initial positioning change. TEST Aria, direct paid chat, settings, consent, marketing, form and old CTA regression unchanged. Open PR634 shares fixture but does not touch cookie component; verify main and candidate before merge. PR634 independently merged before checked merge; replayed all three exact cookie test hunks onto the new main, verified old patch reproduces previous tested candidate exactly and new base source files are byte-identical to prior base. Preserve all PR634 static TEST Aria tests and assets. Previous full CI attempt 2 passed both engines; fresh exact base gates required.",
+  "scopeEvidence": "Owner desktop screenshots following PR633: policy and customize wrap onto separate lines; cookie jumps during HOME scroll. Shared consent UI requires full form and browser gates. The in-flow HOME nav slot was incorrectly measured as fixed when its child floated; use stable bar height and bottom inset, never slot position. Only public slim link group and HOME initial positioning change. TEST Aria, direct paid chat, settings, consent, marketing, form and old CTA regression unchanged. Open PR634 shares fixture but does not touch cookie component; verify main and candidate before merge. PR634 independently merged before checked merge; replayed all three exact cookie test hunks onto the new main, verified old patch reproduces previous tested candidate exactly and new base source files are byte-identical to prior base. Preserve all PR634 static TEST Aria tests and assets. Previous full CI attempt 2 passed both engines; fresh exact base gates required. Integrated candidate both engines passed all new cookie checks; Chromium existing paid return-arrow geometry measured before 150ms translateY transition settled (timing hypothesis from source), EN native hit diagnostic confirmed closed Radix overlay intercepting next form tap. Change only bounded synchronization of the unchanged checks, no product edits or relaxed geometry/native hit tests.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -39,11 +39,11 @@
     },
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "158d78540820644fdcd73aed11a6a69408327d2ae1c671d50f16e5a74b4db19c",
+      "digest": "ac41b35141aa6ed3ae7d0a167d056d01b91431d145f843cd469db126210d5cef",
       "status": "updated",
       "approvedContract": "Owner 03.12.2026 physical desktop feedback: cookie policy and Customize on a shared row, stable banner above bottom navigation across forward/back scroll; preserve all PR633 consent/visual/route contracts and TEST Aria.",
       "securityPreserved": true,
-      "evidence": "Existing first-visit geometry now requires same-row policy/customize; add independent real desktop HOME SK/EN 1024/1440/1920 and 390 scroll transition with fixed position, invariant size/top/bottom, no overflow/occlusion and unchanged nav slot/float mode. Existing form, security and legacy checks retained. PR634 integration is exact non-overlapping replay, retains the new static TEST Aria checks without changing their assertions. Previous candidate both engines passed; integrated candidate must pass again.",
+      "evidence": "Existing first-visit geometry now requires same-row policy/customize; add independent real desktop HOME SK/EN 1024/1440/1920 and 390 scroll transition with fixed position, invariant size/top/bottom, no overflow/occlusion and unchanged nav slot/float mode. Existing form, security and legacy checks retained. PR634 integration is exact non-overlapping replay, retains the new static TEST Aria checks without changing their assertions. Previous candidate both engines passed; integrated candidate must pass again. Wait for original return-arrow geometry and enabled visibility to settle with diagnostics; after prior modal wait for real scroll unlock and closed overlay removal before actual form tap. No force click, no skip.",
       "assertions": [
         {
           "scenario": "Public initial policy/settings controls",
@@ -54,6 +54,11 @@
           "scenario": "HOME initial cookie while scrolling",
           "before": "Only first-fold and selected dock clearance/scroll availability checked; scrolling slot counted as fixed when nav floats.",
           "after": "Actual desktop viewport, repeated forward/back across nav transition, stable fixed panel position/height, no internal overflow, real hit targets and fixed dock clearance, unchanged navigation slot and floating state."
+        },
+        {
+          "scenario": "Existing paid return arrow and post-dialog EN form",
+          "before": "Immediate arrow geometry after locator visible; next native hit after scroll unlock alone.",
+          "after": "Bounded wait for the same arrow geometry/visibility/enabled state; wait for closed overlay unmount and unlock before existing real native form hit; all actual assertions retained."
         }
       ],
       "retained": [

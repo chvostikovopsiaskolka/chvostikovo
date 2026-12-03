@@ -521,8 +521,14 @@ async function assertPaidReturnArrow(page) {
   await page.evaluate(()=>window.scrollTo({top:650,behavior:'instant'}));
   await page.waitForFunction(()=>window.scrollY>160);
   await back.waitFor({state:'visible',timeout:4000}).catch(async error=>{throw new Error('Paid arrow idle visibility: '+JSON.stringify(await back.evaluate(el=>({scrollY,innerWidth,visible:el.dataset.visible,disabled:el.disabled,visibility:getComputedStyle(el).visibility,dialog:!!document.querySelector('[data-form-dialog], [role="dialog"][data-state="open"]')}))),{cause:error});});
-  const arrowGeometry=await back.evaluate(el=>{const a=el.getBoundingClientRect(),p=document.querySelector('[data-aria-chat-trigger]').getBoundingClientRect();return a.height>=44&&a.width>=44&&a.bottom<=p.top-4&&Math.abs(a.left-p.left)<=2&&a.top>=0;});
-  if(!arrowGeometry)throw new Error('Return arrow must sit above Aria without covering her');
+  // Visibility becomes true before the 150ms translateY entrance settles.
+  // Wait for the unchanged native geometry contract, not just DOM visibility.
+  await page.waitForFunction(()=>{
+    const el=document.querySelector('[data-aria-back-top]'),trigger=document.querySelector('[data-aria-chat-trigger]');
+    if(!el||!trigger||el.disabled||getComputedStyle(el).visibility!=='visible')return false;
+    const a=el.getBoundingClientRect(),p=trigger.getBoundingClientRect();
+    return a.height>=44&&a.width>=44&&a.bottom<=p.top-4&&Math.abs(a.left-p.left)<=2&&a.top>=0;
+  },null,{timeout:4000}).catch(async error=>{throw new Error('Return arrow must sit above Aria without covering her: '+JSON.stringify(await back.evaluate(el=>({arrow:el.getBoundingClientRect().toJSON(),portrait:document.querySelector('[data-aria-chat-trigger]')?.getBoundingClientRect().toJSON(),transform:getComputedStyle(el).transform}))),{cause:error});});
   await page.evaluate(()=>window.scrollTo({top:450,behavior:'instant'}));
   await page.waitForFunction(()=>Math.abs(scrollY-450)<8);
   await back.waitFor({state:'visible'});
@@ -4547,8 +4553,10 @@ async function assertTestAriaStatic(browser, engine) {
             // while WebKit scrolls/paints the previously revealed homepage forms.
             const homeRoute=url.pathname==='/';
             // The previous modal or carousel may still be releasing the page.
-            // Verify real unlocked scrolling, then keep the native hit-test.
-            await page.waitForFunction(()=>document.body.style.position!=='fixed'&&document.documentElement.style.overflow!=='hidden');
+            // A closed Radix overlay can intercept the next genuine tap until
+            // its exit animation unmounts. Wait for unlock AND overlay removal.
+            await page.waitForFunction(()=>document.body.style.position!=='fixed'&&document.documentElement.style.overflow!=='hidden'&&
+              !document.querySelector('div[data-state="closed"].fixed.inset-0'),null,{timeout:5000});
             const forms=page.locator('[data-lead-step-form]');
             const visibleIndices=await forms.evaluateAll(nodes=>nodes.flatMap((node,index)=>node.getClientRects().length&&node.getBoundingClientRect().height>0?[index]:[]));
             for(const i of visibleIndices){
