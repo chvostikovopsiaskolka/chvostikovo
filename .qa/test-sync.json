@@ -1,56 +1,61 @@
 {
   "version": 2,
-  "base": "129b8a5e7c28beebe0651f43a8b4ceb806ade02e",
+  "base": "5e0d9efc04d96a90e305e790e713af038b221297",
   "context": {
-    "source": "github-fallback",
+    "source": "mcp",
     "project": "chvostikovo",
-    "route": "no_route",
+    "route": "CHV-WEB-REVIEWS",
     "snapshotSha": "fd941c0f7d9f5ea82ae8ea8d67193fa1568b8345",
-    "fallbackReason": "Exact Aria portrait replacement does not route in Hive Mind (same established task class as PR640); use current canonical project QA and checked PR642.",
     "applied": [
       {
-        "reference": "PR640 exact asset digest, paid WEB consumers, equal dimensions, and TEST isolation",
-        "decision": "Use pre-existing transparent-frame consumer and existing fixture without changing layout or consent; replace only the newer approved RGB asset and exact paired digest."
+        "reference": "Live CHV-WEB-REVIEWS and authorized existing original review photo archive",
+        "decision": "Use existing visible attribution/caption component, bind photos to exact author plus dog, and preserve Test Aria."
       },
       {
-        "reference": "PR642 paid portrait exact-diff contract",
-        "decision": "Require exact decoded current/new image digests, unchanged known consumers and only the digest line in test. Preserve form workflow and required jobs."
+        "reference": "Public site reviews regression, HOME navigation and approved bilingual reviews scope",
+        "decision": "Scope new order to SK HOME, attach exact portraits only to existing named reviews on already-approved editorial routes, and preserve other ordering."
       }
     ]
   },
-  "fingerprint": "a748c0defb7ef5e2672844dd5fb88666c5183dc2a340f30dace8f4394d536d90",
+  "fingerprint": "37949b04e745a383f21f387adf6af9ed881f6687e44fa3f1106e3673e288b4a3",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "A binary-only product change retains crop canvas dimensions and existing paid LEAD/puppy consumers. Existing runner asserts served SHA at representative paid LEAD and puppy; all layout, consent, TEST isolation and form gates are retained.",
+  "scopeEvidence": "Existing public review catalog display and Slovak HOME ordering only; original reviewer copy, TEST and form/tracking/consent are unchanged.",
   "tests": [
     {
       "path": "scripts/public-web-impact.test.cjs",
       "status": "current",
-      "digest": "60b27aa38fdcd522a3b3e3ca76ef792e6ffbdee9c27504b1821690b294afb0df",
-      "evidence": "Existing exact-portrait scope selector and full fail-closed regression are unchanged; candidate locally verifies aria scope + form checks."
+      "evidence": "Existing exact impact-selection regression preserved; newly added assets still require full gated review.",
+      "digest": "60b27aa38fdcd522a3b3e3ca76ef792e6ffbdee9c27504b1821690b294afb0df"
     },
     {
       "path": "scripts/check-web-runtime.cjs",
       "status": "updated",
-      "digest": "4a720ea41904d9fdc066d3f32c1fa9173bdb2e20c305db66ed99f6ca55d144ce",
-      "evidence": "New lossless 1024x893 candidate bounces only the exact existing expected SHA-256; same-origin LEAD/puppy fixture and TEST isolation retained.",
-      "approvedContract": "Marek explicitly approved the latest less-yellow 1536x1536 Aria source on LEAD and puppy without background and with identical display size. No Test Aria or other surface changed.",
+      "approvedContract": "Marek-approved review photo and editorial captions on existing public routes only, and exact Slovak HOME editorial pair swaps.",
       "securityPreserved": true,
+      "evidence": "Reviews fixture still verifies all original identities and copy, controls and responsive layout, and now the new photos, audience-specific copy and actual approved placement.",
       "assertions": [
         {
-          "scenario": "Latest supplied less-yellow portrait on both paid landing pages",
-          "before": "The previous owner-approved color grade satisfied the old expected hash.",
-          "after": "Both paid route tests require the new exact bytes while original geometry and interactions remain."
+          "scenario": "Slovak HOME first four pairs and the complete lower series",
+          "before": "Max/Aron, Gaston/Eros and Leraie/Becky were in the reverse requested order.",
+          "after": "Aron/Max, Eros/Gaston, Becky/Leraie, Monty/Bullo; all lower reviews remain in their exact existing order."
+        },
+        {
+          "scenario": "Verified images and captions by actual original reviewer",
+          "before": "Aron, Belisha, Bella and Bora had no linked photo or speech note.",
+          "after": "Each named owner/dog gets only the matching member and note with localized grammar on existing supported review routes; upper HOME pairs each have one photo. English Bella uses its exact author alias and no unapproved new quotes are added."
         }
       ],
       "retained": [
-        "Existing separate TEST portrait isolation, dimensions, and change-in-scroll checks.",
-        "Existing first-visit cookie choice and actual public CTA, chat, tracking and form behavior."
+        "Original published review wording, unique counts, carousel page size, geometry and controls.",
+        "Non-HOME routes keep existing orders and TEST keeps no photos or speech bubbles.",
+        "Existing full required Chromium/WebKit and form checks remain intact."
       ],
       "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Existing route-specific Playwright fixture isolates cookies and prevents network writes; only known same-origin static image read."
-      }
+        "strategy": "after-existing",
+        "evidence": "Use existing route and test fixture; verify captions after established scenarios, decode existing same-origin portrait URLs via detached images without changing lazy browser scroll or touching real records."
+      },
+      "digest": "9babea9b3da08ea6e85321484e4afc9ea941e408a288cced40ea60efcf1e09c2"
     }
   ]
 }
