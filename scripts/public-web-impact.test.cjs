@@ -181,3 +181,25 @@ test('paid portrait allows only exact asset bytes and its single matching digest
  assert.equal(selectScope([runner],{portrait}),'full');
  assert.equal(selectScope([asset],{portrait}),'full');
 });
+
+test('review photo reuse admits only a matching raw digest and sole immutable consumer',()=>{
+ const photo='src/assets/review-becky.webp',fixture='scripts/check-web-runtime.cjs',consumer='src/components/site/Reviews.tsx';
+ const a='1'.repeat(64),b='2'.repeat(64);
+ const state=(hash)=>({runner:"    Becky: '"+hash+"',\n",assets:{[photo]:{consumers:[consumer],staticImport:true,webp:true,hash}}});
+ const before=state(a),after=state(b);
+ const paths=[photo,fixture,'.qa/test-sync.json'];
+ const evidence={reviewPortrait:{before,after}};
+ assert.equal(selectScope(paths,evidence),'reviews');
+ assert.equal(formChecksRequired(paths,evidence),true);
+ assert.equal(selectScope(paths),'full');
+ const extendedState=next=>({reviewPortrait:{before,after:next}});
+ const asset=(change)=>({...after,assets:{[photo]:{...after.assets[photo],...change}}});
+ for(const next of [asset({consumers:[consumer,'src/routes/test-aria.tsx']}),asset({consumers:[]}),asset({staticImport:false}),asset({webp:false}),asset({hash:a}),{...after,runner:after.runner+'skipRegression();\n'},{...after,runner:after.runner.repeat(2)}]){
+  assert.equal(selectScope(paths,extendedState(next)),'full');
+ }
+ for(const changed of ['src/components/site/Reviews.tsx','src/components/site/MobileDock.tsx','src/routes/index.tsx','src/styles.css','src/assets/unknown.webp','.github/workflows/public-web-runtime.yml']){
+  assert.equal(selectScope([...paths,changed],evidence),'full');
+  assert.equal(formChecksRequired([...paths,changed],evidence),true);
+ }
+ assert.equal(selectScope([photo],evidence),'full');
+});

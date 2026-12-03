@@ -1,34 +1,66 @@
 {
   "version": 2,
-  "base": "30eb34c219e5e1668ebe98b797199a52cae1f606",
+  "base": "44bb91a25ca464562d12a3ee5b3dffb8f59b2c07",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
     "route": "CHV-WEB-REVIEWS",
-    "snapshotSha": "466c2224c8681141631bfa08dc06614e1b98cadb",
+    "snapshotSha": "75eecdecd0b197a065513e8a62ebf9abbc89d6bc",
     "applied": [
       {
         "reference": "CHV-WEB-REVIEWS and QA-SCOPE-01",
-        "decision": "Prepare a draft with a static data leaf separated from the one real renderer. Leave all required checks, consumer routes, current selectors, and consent/analytics/FormData and security unchanged."
+        "decision": "Share existing reviewer assertions across the full and targeted runners; keep exact affected test inputs and continue full tests on shared changes."
+      },
+      {
+        "reference": "Review asset and route isolation",
+        "decision": "Verify the review identity, actual byte SHA, WebP decode and quote geometry across matching routes while preserving TEST Aria and boarding isolation."
       }
     ]
   },
-  "fingerprint": "66e3fe6105c91bf9597173a798ef2799b386773906b7e2b5ba8883d8cb390e7a",
+  "fingerprint": "131ef2ac68251d917fcaec7ba20bb18e79889b9d1015f305e809c71ce1cc0c95",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Draft and no deployment. Move identical SK/EN payload and exact existing photo metadata to one imported static module. No editorial change, selector override, image modification or CI trust change.",
+  "scopeEvidence": "Retains original agnostic full fallback, all required CI identities and independent forms. Only explicitly verified replacements of already named review portraits can use the dedicated assertions on future PRs. This candidate itself remains full and also runs a paired proof on exact same build.",
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "status": "current",
-      "evidence": "Existing full tests keep checks for exact multilingual hashes, collapse/expand, captions and photo geometry, order, Test Aria/boarding exclusions, consent, forms, privacy and tracking. Before/after local execution had identical targeted six route outputs.",
-      "digest": "78b6dfa7810ad460ca4077a731fc36d0eb205781506515a5910d1368f119dd10"
+      "status": "updated",
+      "approvedContract": "Marek approved implementing a narrowly proven review-only test mode while keeping unknown and shared changes full.",
+      "securityPreserved": true,
+      "evidence": "Same existing review assertions used by both paths include quotes, disclosure, order, photo bytes, decode and negative tests. External requests and all writes denied in fresh targeted fixture.",
+      "assertions": [
+        {
+          "scenario": "Recognized review portrait replacements",
+          "before": "Review geometry and byte assertions always run late as part of the full browser suite.",
+          "after": "Full retains assertions; isolated proven future replacement runs the same shared checks directly in both engines."
+        }
+      ],
+      "retained": [
+        "Original localized quote hashes, order, layout, assignment, digest, decoding, TEST Aria and boarding exclusions; original full scenario chronology."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Dedicated context per route, external requests and all writes denied; normal branch calls remain in original order."
+      },
+      "digest": "061f5178611f10f4f3e56d4082511814c200c6990e1705fa14c1e7e382211986"
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
-      "status": "current",
-      "evidence": "New file and shared React module still fall back to full, and all current governance remains in force.",
-      "digest": "60b27aa38fdcd522a3b3e3ca76ef792e6ffbdee9c27504b1821690b294afb0df"
+      "status": "updated",
+      "approvedContract": "Keep forms and safe full fallback when assets or effects are unverified.",
+      "securityPreserved": true,
+      "evidence": "Immutable photo mode and raw digest proof, fails closed on mixed scope, unsupported paths, second consumer, non-matching fixture or missing evidence.",
+      "assertions": [
+        {
+          "scenario": "Impact selector fail-closed",
+          "before": "Review asset replacements triggered full fallback without specific eligibility.",
+          "after": "Only exact digest replacement with immutable sole consumer selects review scope; mixed, unfamiliar or unverifiable candidates stay full."
+        }
+      ],
+      "retained": [
+        "Existing positive Aria/content/nav coverage, full default and form checks."
+      ],
+      "digest": "e2df9812a0998cea0a3c59f165d542056d8726cbce177c46ec02e162b7efca2b"
     }
   ]
 }

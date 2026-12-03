@@ -121,7 +121,7 @@ jobs:
           bun install --frozen-lockfile
           node scripts/restore-cori-image.mjs
           bun run build:pages
-          if [ "$WEB_RUNTIME_SCOPE" = "content" ]; then
+          if [ "$WEB_RUNTIME_SCOPE" = "content" ] || [ "$WEB_RUNTIME_SCOPE" = "reviews" ]; then
             node scripts/mobile-dock-contract.cjs
             bun run check:types
             node scripts/check-seo-indexability.cjs
@@ -130,12 +130,16 @@ jobs:
           for attempt in $(seq 1 30); do curl --fail --silent http://127.0.0.1:4173/ > /dev/null && break; sleep 1; done
       - name: Verify hydrated pages in Chromium and Safari WebKit
         env:
+          IMPACT_BASE: ${{ github.event.pull_request.base.sha || github.sha }}
+          IMPACT_HEAD: ${{ github.sha }}
+          EVENT_NAME: ${{ github.event_name }}
           NODE_PATH: /tmp/web-runtime/node_modules
           WEB_SITE: ${{ matrix.site }}
           WEB_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://chvostikovo.sk' }}
         # Keep the original required job identity. Both engines have independent
         # output directories and processes; neither success can mask a failure.
         run: |
+          start=$SECONDS
           RUNTIME_ENGINE=chromium RUNTIME_REPORT_DIR=runtime-report/chromium node scripts/check-web-runtime.cjs > /tmp/chromium-runtime.log 2>&1 &
           chromium_pid=$!
           RUNTIME_ENGINE=webkit RUNTIME_REPORT_DIR=runtime-report/webkit node scripts/check-web-runtime.cjs > /tmp/webkit-runtime.log 2>&1 &
@@ -152,6 +156,29 @@ jobs:
           echo "::endgroup::"
           echo "Chromium status=$chromium_status; WebKit status=$webkit_status"
           test "$chromium_status" -eq 0 && test "$webkit_status" -eq 0
+          full_elapsed=$((SECONDS-start))
+          if [ "$EVENT_NAME" = "pull_request" ] && [ "$WEB_RUNTIME_SCOPE" = "full" ] &&
+             git diff --name-only "$IMPACT_BASE" "$IMPACT_HEAD" -- scripts/public-web-impact.cjs | grep -Fxq scripts/public-web-impact.cjs &&
+             git diff --name-only "$IMPACT_BASE" "$IMPACT_HEAD" -- scripts/check-web-runtime.cjs | grep -Fxq scripts/check-web-runtime.cjs; then
+            # One paired proof on changes to both selector and runtime. Reuse
+            # the exact built candidate, runner image and engine concurrency;
+            # never replace or relax the full check for these changes.
+            node scripts/mobile-dock-contract.cjs
+            bun run check:types
+            node scripts/check-seo-indexability.cjs
+            start=$SECONDS
+            WEB_RUNTIME_SCOPE=reviews RUNTIME_ENGINE=chromium RUNTIME_REPORT_DIR=runtime-report/review-proof-chromium node scripts/check-web-runtime.cjs > /tmp/review-proof-chromium.log 2>&1 &
+            chromium_pid=$!
+            WEB_RUNTIME_SCOPE=reviews RUNTIME_ENGINE=webkit RUNTIME_REPORT_DIR=runtime-report/review-proof-webkit node scripts/check-web-runtime.cjs > /tmp/review-proof-webkit.log 2>&1 &
+            webkit_pid=$!
+            chromium_status=0
+            webkit_status=0
+            wait "$chromium_pid" || chromium_status=$?
+            wait "$webkit_pid" || webkit_status=$?
+            cat /tmp/review-proof-chromium.log /tmp/review-proof-webkit.log
+            printf '%s\n' "Exact-candidate paired browsers: full=${full_elapsed}s, review proof=$((SECONDS-start))s; Chromium=$chromium_status WebKit=$webkit_status" >> "$GITHUB_STEP_SUMMARY"
+            test "$chromium_status" -eq 0 && test "$webkit_status" -eq 0
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
