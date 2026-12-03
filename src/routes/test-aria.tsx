@@ -441,7 +441,7 @@ export function AriaPreviewPage() {
             </div>
           </div>
         </section>);
-  const leadReviewsSection = <Reviews variant="lead" reviewGroup="upper" editorialUpdates={isLiveLead} />;
+  const leadReviewsSection = <Reviews variant="lead" reviewGroup="upper" />;
   const visitFormSection = (<section id="aria-first-visit-form" className="relative overflow-hidden bg-card py-10 sm:py-14">
           <SectionAmbientPaws />
           <div data-lead-form-shell={!isLiveLead || undefined} className="relative z-10 mx-auto max-w-2xl px-4">
@@ -669,7 +669,7 @@ export function AriaPreviewPage() {
         {isLiveLead ? <>
           {leadReviewsSection}
           {pricingSection}
-          <Reviews variant="after-pricing" reviewGroup="lower" editorialUpdates={isLiveLead} />
+          <Reviews variant="after-pricing" reviewGroup="lower" />
           {firstVisitSection}
           {leadPhotoGallery}
           {caretakersSection}

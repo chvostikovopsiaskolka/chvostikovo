@@ -97,10 +97,10 @@ export const CARE = [
   },
 ];
 
-export const ORIGINAL_REVIEWS = [
+export const REVIEWS = [
   {
-    name: "Heka & Leraie",
-    text: "Škôlku pre psov Chvostíkovo môžem naozaj len odporučiť. Môj Leraie sa tam vždy teší na kamarátov a mňa teší, že je v rukách skvelých ľudí ❤️",
+    name: "Ján & Max",
+    text: "Náš Max navštevuje škôlku od svojich šteniatkovských čias a bolo to naše najlepšie rozhodnutie. Spoznal kopec kamarátov, na ktorých sa stále teší a vzhľadom na to, že má veľa energie, mu škôlka poskytuje dostatočné vybláznenie a interakcie s ostatnými chlpáčmi. Pre nášho Maxa ako člena rodiny chceme to najlepšie, čo nám Chvostíkovo so svojimi úžasnými majiteľmi poskytuje. Škôlku vrelo odporúčame ako to naj miesto pre každého štvornohého nezbedníka.",
   },
   {
     name: "Ľubka & Aron",
@@ -111,79 +111,58 @@ export const ORIGINAL_REVIEWS = [
     text: "Skvelé miesto, skvelí ľudia! Náš psík od radosti nevie obsedieť pred dverami, kým sa konečne otvoria.",
   },
   {
-    name: "Dagmar & Merlin",
-    text: "Chvostíkovo je najúžasnejšia škôlka akú poznám, úžasný prístup, starostlivosť o môjho miláčika, celý deň sa hrá, má výbeh aj kamarátov, domov príde, navečeria sa a spinká. Mne táto možnosť škôlky úžasne pomáha – keď pracujem, môj psík nie je doma sám, má spoločnosť. Majitelia sú láskaví, psíkom dávajú pohladenie a ❤️ Som veľmi vďačná za všetko, čo robíte pre nás 👍",
+    name: "Dominika & Eros",
+    text: "Toto miesto odporúčam všetkými desiatimi! Do škôlky nosím pravidelne šteniatko dalmatínca, ktoré len tak hocikomu nezverím. Majitelia sú neskutočne milí, ľudskí a psíky vyslovene majú radi. Erosko je aj vďaka nim socializovaný, naučil sa kamošiť s veľkými plemenami. Eros sa do škôlky vždy veľmi teší a skučí v aute, keď ho beriem preč, že sa chce ešte vrátiť. Som veľmi rada, že som Chvostíkovo objavila! Silno odporúčam! 🐾",
   },
   {
-    name: "Alžbeta & Eliška",
-    text: "Ak hľadáte miesto, kde bude váš psík spokojný, tak určite navštívte túto škôlku. Majitelia sú milí, veľmi ústretoví a naša Eliška sa do škôlky vždy teší. Po škôlke máme doma šťastného a unaveného psíka. Ďakujeme",
-  },
-  {
-    name: "Richard a Bella",
-    text: "Výborná škôlka, skvelý prístup majiteľov, pes sa tam nešmýka ako na klzisku, odporúčam určite. Bella sa tam stále teší. ❤️👍",
-  },
-  {
-    name: "Helena & Colin",
-    text: "Colin navštevuje Chvostíkovo už zopár mesiacov. Je to border kólia a teda má viac energie ako väčšina psíkov. Tu to ale neprekáža. Zahrá sa s loptičkou aj s ostatnými a domov ho berieme s tým, že má za sebou aktívny, dobre strávený deň... a my pred sebou pokojný večer :D Majitelia sú milí ľudia, ktorým sa nebojím psíka nechať na starosť.",
-  },
-  {
-    name: "Bianka & Monty",
-    text: "Škôlku Chvostíkovo odporúčam všetkými desiatimi. Je vidieť, že majitelia majú psov naozaj radi, môj psík sa do škôlky vždy veľmi teší a domov sa vracia spokojný a unavený z hry – keď pre neho prídeme, ani sa mu nechce domov 😋 Komunikácia je vždy bezproblémová. Super výhodou je aj výbeh!",
-  },
-  {
-    name: "Martina & Belisha",
-    text: "Veľká spokojnosť! Majitelia škôlky majú úžasný prístup, sú milí, starostliví a vždy ochotní pomôcť. Po presťahovaní do nových priestorov dokonca zabezpečili nášmu psíkovi odvoz do škôlky, čo nám veľmi uľahčilo život. Beli sa tam vždy veľmi teší a domov sa vracia šťastná a príjemne unavená. Odporúčame všetkým, ktorí hľadajú kvalitnú a láskyplnú starostlivosť pre svojich psíkov! 🫶",
+    name: "Heka & Leraie",
+    text: "Škôlku pre psov Chvostíkovo môžem naozaj len odporučiť. Môj Leraie sa tam vždy teší na kamarátov a mňa teší, že je v rukách skvelých ľudí ❤️",
   },
   {
     name: "Alena & Becky",
     text: "Po dlhom hľadaní sme konečne našli škôlku a ľudí, ku ktorým mám dôveru. Naša Becky sa veľmi teší na každú návštevu, výborne bolo o ňu postarané aj počas našej dovolenky. Túto škôlku odporúčam každému. 😍🐕",
   },
   {
-    name: "Ján & Max",
-    text: "Náš Max navštevuje škôlku od svojich šteniatkovských čias a bolo to naše najlepšie rozhodnutie. Spoznal kopec kamarátov, na ktorých sa stále teší a vzhľadom na to, že má veľa energie, mu škôlka poskytuje dostatočné vybláznenie a interakcie s ostatnými chlpáčmi. Pre nášho Maxa ako člena rodiny chceme to najlepšie, čo nám Chvostíkovo so svojimi úžasnými majiteľmi poskytuje. Škôlku vrelo odporúčame ako to naj miesto pre každého štvornohého nezbedníka.",
-  },
-  {
-    name: "Gabriela & Arsi",
-    text: "Psia škôlka Chvostíkovo je skvelé miesto, kde bude o vášho psíka veľmi dobre postarané. Personál je úplne super – milí, ochotní a vidno, že psy fakt milujú. Prostredie je čisté, bezpečné a psíci majú kopec priestoru na hranie aj oddych. Odporúčam všetkým, ktorí hľadajú miesto, kde sa o ich psa postarajú ako o vlastného. 🥰🐾",
+    name: "Bianka & Monty",
+    text: "Škôlku Chvostíkovo odporúčam všetkými desiatimi. Je vidieť, že majitelia majú psov naozaj radi, môj psík sa do škôlky vždy veľmi teší a domov sa vracia spokojný a unavený z hry – keď pre neho prídeme, ani sa mu nechce domov 😋 Komunikácia je vždy bezproblémová. Super výhodou je aj výbeh!",
   },
   {
     name: "Zuzana & Bullo",
     text: "Chvostíkovo je výborná škôlka. Náš Bullo sa krásne socializuje, našiel si veľa nových kamarátov. Majitelia sú úžasní ľudia, ktorým môžeme dôverovať. Viem, že lepšiu škôlku sme ani vybrať nemohli. Určite škôlku odporúčame. 😉🐾🐾🐾 A ďakujeme, že môže Bullo chodiť k Vám. 🐾😉",
   },
   {
+    name: "Martina & Belisha",
+    text: "Veľká spokojnosť! Majitelia škôlky majú úžasný prístup, sú milí, starostliví a vždy ochotní pomôcť. Po presťahovaní do nových priestorov dokonca zabezpečili nášmu psíkovi odvoz do škôlky, čo nám veľmi uľahčilo život. Beli sa tam vždy veľmi teší a domov sa vracia šťastná a príjemne unavená. Odporúčame všetkým, ktorí hľadajú kvalitnú a láskyplnú starostlivosť pre svojich psíkov! 🫶",
+  },
+  {
+    name: "Dagmar & Merlin",
+    text: "Chvostíkovo je najúžasnejšia škôlka akú poznám, úžasný prístup, starostlivosť o môjho miláčika, celý deň sa hrá, má výbeh aj kamarátov, domov príde, navečeria sa a spinká. Mne táto možnosť škôlky úžasne pomáha – keď pracujem, môj psík nie je doma sám, má spoločnosť. Majitelia sú láskaví, psíkom dávajú pohladenie a ❤️ Som veľmi vďačná za všetko, čo robíte pre nás 👍",
+  },
+  {
+    name: "Richard a Bella",
+    text: "Výborná škôlka, skvelý prístup majiteľov, pes sa tam nešmýka ako na klzisku, odporúčam určite. Bella sa tam stále teší. ❤️👍",
+  },
+  {
+    name: "Gabriela & Arsi",
+    text: "Psia škôlka Chvostíkovo je skvelé miesto, kde bude o vášho psíka veľmi dobre postarané. Personál je úplne super – milí, ochotní a vidno, že psy fakt milujú. Prostredie je čisté, bezpečné a psíci majú kopec priestoru na hranie aj oddych. Odporúčam všetkým, ktorí hľadajú miesto, kde sa o ich psa postarajú ako o vlastného. 🥰🐾",
+  },
+  {
+    name: "Helena & Colin",
+    text: "Colin navštevuje Chvostíkovo už zopár mesiacov. Je to border kólia a teda má viac energie ako väčšina psíkov. Tu to ale neprekáža. Zahrá sa s loptičkou aj s ostatnými a domov ho berieme s tým, že má za sebou aktívny, dobre strávený deň... a my pred sebou pokojný večer :D Majitelia sú milí ľudia, ktorým sa nebojím psíka nechať na starosť.",
+  },
+  {
     name: "Anita & Bora",
     text: "Super starostlivosť o psíka :) Milí majitelia, dostatok štvornohých nezbedníkov na vyšantenie sa. Určite odporúčam, nebol problém i s jednorazovou návštevou :) Keby bývame bližšie, v Chvostíkove sme určite častejšie. 👍🏻",
+  },
+  {
+    name: "Alžbeta & Eliška",
+    text: "Ak hľadáte miesto, kde bude váš psík spokojný, tak určite navštívte túto škôlku. Majitelia sú milí, veľmi ústretoví a naša Eliška sa do škôlky vždy teší. Po škôlke máme doma šťastného a unaveného psíka. Ďakujeme",
   },
   {
     name: "Martin & Monty",
     text: "Profesionálny prístup majiteľov. Ideálne miesto pre psíkov na socializáciu, hranie sa a vybitie energie. Náš pes to tu zbožňuje. Odporúčam 😊",
   },
-  {
-    name: "Dominika & Eros",
-    text: "Toto miesto odporúčam všetkými desiatimi! Do škôlky nosím pravidelne šteniatko dalmatínca, ktoré len tak hocikomu nezverím. Majitelia sú neskutočne milí, ľudskí a psíky vyslovene majú radi. Erosko je aj vďaka nim socializovaný, naučil sa kamošiť s veľkými plemenami. Eros sa do škôlky vždy veľmi teší a skučí v aute, keď ho beriem preč, že sa chce ešte vrátiť. Som veľmi rada, že som Chvostíkovo objavila! Silno odporúčam! 🐾",
-  },
 ];
-
-// Public ordering is independent of the experiment’s existing review catalog.
-const PUBLIC_REVIEW_ORDER = [
-  "Ján & Max",
-  "Ľubka & Aron",
-  "Erik & Gaston",
-  "Dominika & Eros",
-  "Heka & Leraie",
-  "Alena & Becky",
-  "Bianka & Monty",
-  "Zuzana & Bullo",
-  "Martina & Belisha",
-  "Dagmar & Merlin",
-  "Richard a Bella",
-  "Gabriela & Arsi",
-  "Helena & Colin",
-  "Anita & Bora",
-  "Alžbeta & Eliška",
-  "Martin & Monty",
-];
-export const REVIEWS = PUBLIC_REVIEW_ORDER.flatMap(name => ORIGINAL_REVIEWS.filter(review => review.name === name));
 
 
 export const WHY = [

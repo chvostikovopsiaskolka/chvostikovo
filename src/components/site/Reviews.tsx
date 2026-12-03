@@ -1,6 +1,7 @@
+import { useRouterState } from "@tanstack/react-router";
 import { REVIEWS_EN } from "@/content/reviews-en";
 import { useEffect, useRef, useState, type TouchEvent } from "react";
-import { ORIGINAL_REVIEWS, REVIEWS } from "@/content/site";
+import { REVIEWS } from "@/content/site";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { ArrowDown, HeartHandshake, PawPrint, Play, Sparkles, type LucideIcon } from "lucide-react";
 import happyDog from "@/assets/lead-hero-user-1.jpg";
@@ -13,6 +14,28 @@ import reviewMonty from "@/assets/review-monty.webp";
 import { trackMarketingInteraction } from "@/lib/analytics";
 import { trackCookielessInteraction } from "@/lib/cookieless-interactions";
 import { SectionAmbientPaws } from "./SectionAmbientPaws";
+
+// Public review releases opt in by route. Preview consumers retain the original catalog.
+const EDITORIAL_REVIEW_PATHS = new Set(["/", "/psia-skolka-kosice", "/en/dog-daycare-kosice", "/psia-skolka-pre-steniatka", "/strazenie-psov-kosice"]);
+const ORIGINAL_REVIEW_ORDER = [
+  "Heka & Leraie",
+  "Ľubka & Aron",
+  "Erik & Gaston",
+  "Dagmar & Merlin",
+  "Alžbeta & Eliška",
+  "Richard a Bella",
+  "Helena & Colin",
+  "Bianka & Monty",
+  "Martina & Belisha",
+  "Alena & Becky",
+  "Ján & Max",
+  "Gabriela & Arsi",
+  "Zuzana & Bullo",
+  "Anita & Bora",
+  "Martin & Monty",
+  "Dominika & Eros",
+];
+const ORIGINAL_REVIEWS = ORIGINAL_REVIEW_ORDER.flatMap(name => REVIEWS.filter(review => review.name === name));
 
 /** Compact, decorative source attribution shared by all Google review cards. */
 export function GoogleReviewMark() {
@@ -527,7 +550,8 @@ export function ReviewReasons({
   );
 }
 
-export function Reviews({ reviews, variant = "default", language = "sk", manualPairs = false, reviewGroup, editorialUpdates = false }: { reviews?: typeof REVIEWS; variant?: "default" | "hero" | "lead" | "after-pricing"; language?: "sk" | "en"; manualPairs?: boolean; reviewGroup?: "upper" | "lower"; editorialUpdates?: boolean } = {}) {
+export function Reviews({ reviews, variant = "default", language = "sk", manualPairs = false, reviewGroup }: { reviews?: typeof REVIEWS; variant?: "default" | "hero" | "lead" | "after-pricing"; language?: "sk" | "en"; manualPairs?: boolean; reviewGroup?: "upper" | "lower" } = {}) {
+  const editorialUpdates = useRouterState({ select: state => EDITORIAL_REVIEW_PATHS.has(state.location.pathname.replace(/\/$/, "") || "/") });
   const t = (sk: string, en: string) => language === "en" ? en : sk;
   const allReviews = reviews ?? (language === "en" ? REVIEWS_EN : editorialUpdates ? REVIEWS : ORIGINAL_REVIEWS);
   // Keep the upper set short and complete (two cards per page). For the ten
