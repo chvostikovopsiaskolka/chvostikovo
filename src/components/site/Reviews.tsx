@@ -15,6 +15,8 @@ import reviewAron from "@/assets/review-aron.webp";
 import reviewBelisha from "@/assets/review-belisha.webp";
 import reviewBella from "@/assets/review-bella.webp";
 import reviewBora from "@/assets/review-bora.webp";
+import reviewKevin from "@/assets/review-kevin.webp";
+import reviewTeo from "@/assets/review-teo.webp";
 import { trackMarketingInteraction } from "@/lib/analytics";
 import { trackCookielessInteraction } from "@/lib/cookieless-interactions";
 import { SectionAmbientPaws } from "./SectionAmbientPaws";
@@ -51,6 +53,12 @@ const REVIEW_ORDER_SWAPS = new Map([
 const reviewIdentity = (name: string) => name === "Richard & Bella" ? "Richard a Bella" : name;
 const reviewRank = new Map(REVIEWS.map((review, i) => [REVIEW_ORDER_SWAPS.get(review.name) ?? review.name, i]));
 const rankOfReview = (name: string) => reviewRank.get(reviewIdentity(name)) ?? Number.MAX_SAFE_INTEGER;
+// The supplied testimonials are a lead pair on the Slovak homepage only.
+const HOME_HERO_LEADING_REVIEWS = [
+  { name: "Danka & Kevin", text: "Výborná škôlka, veľmi milí a ústretoví majitelia. 😊 Kevin chodí zo škôlky stále spokojný, vybehaný a poriadne socializovaný. Ako veľké plus vnímam aj každodenné instastories, pretože ma vždy poteší vidieť ako sa Kevo zabáva s otatnými psíkmi kým ja som v práci a nemôžem sa mu venovať. Ďakujeme 🤗🤍" },
+  { name: "Daniel & Teo", text: "Chvostíkovo môžem len a len odporučiť! 🐾❤️ Úžasný prístup, milí ľudia a hlavne je vidieť, že psíkov majú naozaj radi a venujú sa im s láskou. Človek má hneď dobrý pocit a vie, že svojho štvornohého člena rodiny necháva v tých najlepších rukách. 🥰\n\nNáš Teo sa vždy vráti spokojný, vybehaný a plný zážitkov. 😊 Veľmi oceňujeme starostlivosť, prístup aj prostredie, ktoré pre psíkov vytvorili. Pre nás je najdôležitejšie, že ho tam môžeme nechať úplne bez stresu a s dôverou, že je oňho výborne postarané.\n\nZa nás jednoznačne 5 ⭐ a veľké ĎAKUJEME celému Chvostíkovu! ❤️🐶 Určite sa budeme radi vracať." },
+];
+
 
 /** Compact, decorative source attribution shared by all Google review cards. */
 export function GoogleReviewMark() {
@@ -82,6 +90,8 @@ const SCHOOLMATE_REVIEWS: Partial<Record<string, SchoolmateReview>> = {
   "Richard a Bella": { dog: "Bella", src: reviewBella, parent: "dad", dogGender: "female" },
   "Richard & Bella": { dog: "Bella", src: reviewBella, parent: "dad", dogGender: "female" },
   "Anita & Bora": { dog: "Bora", src: reviewBora, parent: "mom", dogGender: "female" },
+  "Danka & Kevin": { dog: "Kevin", src: reviewKevin, parent: "mom", dogGender: "male" },
+  "Daniel & Teo": { dog: "Teo", src: reviewTeo, parent: "dad", dogGender: "male" },
 };
 
 function SchoolmateReviewNote({ schoolmate, language }: { schoolmate: SchoolmateReview; language: "sk" | "en" }) {
@@ -125,8 +135,8 @@ function SchoolmateReviewNote({ schoolmate, language }: { schoolmate: Schoolmate
   return (
     <div data-review-schoolmate={schoolmate.dog} className="mt-1 flex w-full min-w-0 items-center gap-2">
       <img src={schoolmate.src} alt={schoolmate.dog} width={256} height={256} loading="lazy" decoding="async" className="size-12 shrink-0 rounded-lg object-cover sm:size-14" />
-      <p ref={bubbleRef} data-review-schoolmate-copy className={"relative isolate flex min-h-12 min-w-0 flex-1 items-center px-2.5 py-2 text-xs font-semibold leading-snug text-forest sm:text-[13px]" + (path ? "" : " rounded-xl bg-white ring-1 ring-[#E9AE28]")}>
-        {geometry && path && <svg aria-hidden="true" focusable="false" data-review-speech-outline viewBox={`0 0 ${geometry.width} ${geometry.height}`} preserveAspectRatio="none" className="pointer-events-none absolute inset-0 -z-10 h-full w-full overflow-visible fill-white stroke-[#E9AE28] stroke-[1.25] [stroke-linejoin:round]">
+      <p ref={bubbleRef} data-review-schoolmate-copy className={"relative isolate flex min-h-12 min-w-0 flex-1 items-center px-2.5 py-2 text-xs font-bold leading-snug text-forest sm:text-[13px]" + (path ? "" : " rounded-xl bg-secondary/60")}>
+        {geometry && path && <svg aria-hidden="true" focusable="false" data-review-speech-outline viewBox={`0 0 ${geometry.width} ${geometry.height}`} preserveAspectRatio="none" className="pointer-events-none absolute inset-0 -z-10 h-full w-full overflow-visible fill-secondary/60">
           <path d={path} />
         </svg>}
         <span className="min-w-0">{copy}</span>
@@ -682,7 +692,10 @@ export function Reviews({ reviews, variant = "default", language = "sk", manualP
   // Keep the upper set short and complete (two cards per page). For the ten
   // existing EN translations this yields 6 + 4; the sixteen SK reviews yield 8 + 8.
   const splitAt = Math.min(8, Math.ceil(allReviews.length / 4) * 2);
-  const visibleReviews = reviewGroup === "upper" ? allReviews.slice(0, splitAt) : reviewGroup === "lower" ? allReviews.slice(splitAt) : allReviews;
+  const selectedReviews = reviewGroup === "upper" ? allReviews.slice(0, splitAt) : reviewGroup === "lower" ? allReviews.slice(splitAt) : allReviews;
+  const visibleReviews = pathname === "/" && language === "sk" && reviewGroup === "upper" && variant === "hero"
+    ? [...HOME_HERO_LEADING_REVIEWS, ...selectedReviews]
+    : selectedReviews;
   const afterPricing = variant === "after-pricing";
   if (visibleReviews.length === 0) return null;
   return (
