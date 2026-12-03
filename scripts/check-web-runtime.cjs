@@ -174,8 +174,9 @@ async function assertCookieBrandSurface(page) {
     if(!accept||!necessary||!settings||!dismiss)return {missing:true};
     const a=accept.getBoundingClientRect(),n=necessary.getBoundingClientRect(),g=settings.getBoundingClientRect(),x=dismiss.getBoundingClientRect(),p=panel.getBoundingClientRect();
     const hit=control=>{const r=control.getBoundingClientRect();return control.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));};
-    const panelStyle=getComputedStyle(panel);
-    return {height:p.height,inside:p.left>=0&&p.right<=innerWidth+1&&p.top>=0&&p.bottom<=innerHeight+1,
+    const panelStyle=getComputedStyle(panel), copy=panel.querySelector('#cookie-consent-title + p');
+    const spacing=copy&&parseFloat(getComputedStyle(copy).marginTop)===4&&parseFloat(getComputedStyle(actions).marginTop)===6;
+    return {spacing,height:p.height,inside:p.left>=0&&p.right<=innerWidth+1&&p.top>=0&&p.bottom<=innerHeight+1,
       compact:el.hasAttribute('data-cookie-slim')&&el.getAttribute('aria-modal')==='false'&&el.hasAttribute('data-cookie-compact')&&p.height<=180,
       layout:actions.children.length===3&&actions.firstElementChild===settings&&Math.abs(a.top-n.top)<2&&Math.abs(a.top-g.top)<2&&g.right<n.left&&n.right<a.left&&Math.abs(a.width-n.width)<2,
       dismiss:x.top>=p.top&&x.top<=p.top+12&&x.right>=p.right-16&&x.right<=p.right&&x.bottom<=a.top&&getComputedStyle(dismiss).color==='rgb(0, 0, 0)'&&!!dismiss.getAttribute('aria-label')&&!!dismiss.querySelector('svg[aria-hidden="true"]'),
@@ -187,7 +188,7 @@ async function assertCookieBrandSurface(page) {
       surface:parseFloat(panelStyle.borderTopLeftRadius)>0&&panelStyle.backgroundImage.includes('gradient'),
       portrait:!el.querySelector('[data-aria-cookie-head]')};
   });
-  if(!state.inside||!state.compact||!state.layout||!state.gear||!state.dismiss||!state.linksHidden||!state.targets||state.overflow||!state.portrait||!state.surface||!(state.orange==='rgb(255, 164, 20)'&&state.dark==='rgb(38, 50, 43)'||state.orange==='rgb(184, 46, 127)'&&state.dark==='rgb(255, 255, 255)'))throw new Error('Slim public cookie brand/layout: '+JSON.stringify(state));
+  if(!state.inside||!state.compact||!state.spacing||!state.layout||!state.gear||!state.dismiss||!state.linksHidden||!state.targets||state.overflow||!state.portrait||!state.surface||!(state.orange==='rgb(255, 164, 20)'&&state.dark==='rgb(38, 50, 43)'||state.orange==='rgb(184, 46, 127)'&&state.dark==='rgb(255, 255, 255)'))throw new Error('Slim public cookie brand/layout: '+JSON.stringify(state));
 }
 
 // Independent first-visit fixtures: no new viewport, scroll or consent state
@@ -260,6 +261,12 @@ async function assertSlimCookieFirstVisit(browser,engine) {
         await activateFixtureControl(notice.locator('[data-cookie-notice-close]'));
         await notice.waitFor({state:'hidden'});
         if(await page.evaluate(()=>localStorage.getItem('chvostikovo-cookies')!==null))throw new Error('Dismissing the cookie notice wrote consent '+route);
+        if(route==='/psia-skolka-kosice/'){
+          const control=page.locator('#aria-hero-form [data-lead-step-form]').getByRole('button',{name:'Pokračovať',exact:true});
+          await control.scrollIntoViewIfNeeded();
+          const reachable=await control.evaluate(el=>{const r=el.getBoundingClientRect();return r.height>=44&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));});
+          if(!reachable)throw Error('Paid Hero Continue is unreachable after closing the notice');
+        }
         await page.reload({waitUntil:'domcontentloaded'});
         await notice.waitFor({state:'visible'});
         if(await page.evaluate(()=>localStorage.getItem('chvostikovo-cookies')!==null))throw new Error('Dismissing the cookie notice persisted a choice '+route);
@@ -822,6 +829,7 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
         pillGap:parseFloat(getComputedStyle(document.querySelector('[data-lead-hero-pills]')).columnGap),
         photoCrop:(()=>{const imgs=[...document.querySelectorAll('[data-lead-hero-photo] img')],short=innerWidth<640&&innerHeight<=740;return imgs.length===2&&imgs.every(el=>getComputedStyle(el).objectFit==='cover'&&getComputedStyle(el).objectPosition===(innerWidth>=1024?'50% 0%':short?'50% 35%':innerWidth<640?'50% 58%':'50% 50%'))&&(!short||innerWidth<390||(imgs.every(el=>el.getBoundingClientRect().height>=108)&&proof.top-photos.bottom>=14));})(),
         reviewGap:parseFloat(getComputedStyle(document.querySelector('[data-aria-lead-form-spacing]')).marginTop),
+        inlineInset:(()=>{const shell=document.querySelector('[data-aria-lead-form-spacing]'),section=shell.querySelector(':scope > [data-paid-hero-inline]');return section.getBoundingClientRect().top-shell.getBoundingClientRect().top;})(),
         galleryBelow:box('#lead-photo-carousel').top>=innerHeight-2,
         greetingFit:(()=>{const p=document.querySelector('[data-aria-bubble-greeting]');if(getComputedStyle(p).visibility==='hidden')return false;const range=document.createRange();range.selectNodeContents(p);const rects=[...range.getClientRects()].filter(r=>r.width>0&&r.height>0);const expected=innerWidth<640?'Ahoj, volám sa Aria. Čo ťa zaujíma?':'Ahoj, volám sa Aria. Čo ťa zaujíma v našej škôlke?';return p.innerText.replace(/\s+/g,' ').trim()===expected&&new Set(rects.map(r=>Math.round(r.top))).size===1&&p.scrollWidth<=p.clientWidth+1&&Math.abs(p.getBoundingClientRect().right-Math.max(...rects.map(r=>r.right))-parseFloat(getComputedStyle(p).paddingRight))<=2&&(innerWidth>=640||face.left>=6&&face.left<=10);})(),
         compactLauncher:(()=>{const buttons=[...document.querySelectorAll('[data-aria-bubble-question]')],s=box('[data-aria-speech]'),rs=buttons.map(e=>e.getBoundingClientRect());return rs.length===2&&Math.abs(rs[0].top-rs[1].top)<2&&rs[0].right<rs[1].left&&rs.every(r=>r.height>=44&&r.left>=s.left&&r.right<=s.right)&&buttons.every(e=>e.scrollWidth<=e.clientWidth+1&&Math.abs(parseFloat(getComputedStyle(e).borderTopLeftRadius)-12)<0.5&&Math.abs(parseFloat(getComputedStyle(e).borderBottomRightRadius)-12)<0.5);})(),
@@ -834,7 +842,7 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
           (innerWidth<1024||speech.width>=455&&speech.width<=482)&&!!tail&&Number(tail.dataset.tipX)<-8&&
           document.querySelectorAll('[data-aria-section-navigation]').length===0&&document.querySelectorAll('[data-aria-chat-trigger]').length===1&&document.querySelectorAll('[data-aria-panel], [data-aria-chat]').length===0;})()};
     });
-    if(!fold.formLayout||!fold.galleryEdge||!fold.mobileOrder||!fold.admissionClear||!fold.locationBold||!fold.arrivalLayout||!fold.locationLayout||!fold.headingTwoLines||!fold.hoursRemoved||!fold.desktop||!fold.pairedBenefits||!fold.cards||!fold.cleanSections||!fold.certificateWidth||fold.pillCount!==3||!fold.pillBg||fold.overflow||!fold.dockInside||!fold.widget||!fold.actionRemoved||!fold.pillBold||fold.pillGap<5||!fold.photoCrop||!fold.greetingFit||!fold.compactLauncher||!fold.mobileLauncherLayout||width<640&&(!fold.galleryBelow||fold.reviewGap<10)||
+    if(!fold.formLayout||Math.abs(fold.inlineInset-6)>.5||!fold.galleryEdge||!fold.mobileOrder||!fold.admissionClear||!fold.locationBold||!fold.arrivalLayout||!fold.locationLayout||!fold.headingTwoLines||!fold.hoursRemoved||!fold.desktop||!fold.pairedBenefits||!fold.cards||!fold.cleanSections||!fold.certificateWidth||fold.pillCount!==3||!fold.pillBg||fold.overflow||!fold.dockInside||!fold.widget||!fold.actionRemoved||!fold.pillBold||fold.pillGap<5||!fold.photoCrop||!fold.greetingFit||!fold.compactLauncher||!fold.mobileLauncherLayout||width<640&&(!fold.galleryBelow||fold.reviewGap<10)||
       (width<640&&(!fold.visible||fold.pillRows>2)))throw new Error('Campaign first fold '+width+'x'+height+': '+JSON.stringify(fold));
   }
   await assertPaidReturnArrow(page);

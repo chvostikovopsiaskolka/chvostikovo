@@ -1731,6 +1731,7 @@ body.site-brand:has(#top) #home-hero-learn-more:is(:hover, :active) {
 .lead-brand-live [data-lead-hero-photo] img { object-position: 50% 50%; }
 .lead-brand-live [data-lead-hero-photo]:hover img { transform: none; }
 .lead-brand-live [data-lead-hero-pills] { gap: clamp(5px, 1.6vw, 10px); }
+.lead-brand-live [data-aria-lead-form-spacing]:has(> [data-paid-hero-inline]) { padding-block-start: 6px; }
 
 @media (max-width: 639px) {
 
@@ -2284,8 +2285,8 @@ body:has([data-form-dialog], [data-aria-chat], [data-aria-panel], [data-stand-li
    dock/portal positioning, detailed settings and legacy TEST Aria intact. */
 [data-cookie-slim][data-cookie-initial] [data-cookie-panel] { padding-block: 6px; }
 [data-cookie-slim][data-cookie-initial]:not(:has([data-aria-cookie-head])) #cookie-consent-title { min-height: 0; }
-[data-cookie-slim][data-cookie-initial] #cookie-consent-title + p { margin-top: 2px; line-height: 1.25; }
-[data-cookie-slim][data-cookie-initial] [data-cookie-actions] { margin-top: 4px; }
+[data-cookie-slim][data-cookie-initial] #cookie-consent-title + p { margin-top: 4px; line-height: 1.25; }
+[data-cookie-slim][data-cookie-initial] [data-cookie-actions] { margin-top: 6px; }
 [data-cookie-slim][data-cookie-initial] [data-cookie-actions] > button { min-width: 0; min-height: 44px; padding-block: 4px; }
 /* Fixed 44px settings target at left; two equally prominent choices at right. */
 [data-cookie-slim][data-cookie-initial] [data-cookie-actions] {
