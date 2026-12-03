@@ -648,7 +648,7 @@ assert(currentBackend.includes("const leadSex = sex(input.dog_sex ?? input.pohla
  currentBackend.includes("payload.dog_sex === 'male' ? 'Pes' : 'Suka'"),
  "Backend must normalize and store optional enquiry sex with operator notification without widening interest allowlist.");
 
-assert(ariaLandingTracking.includes("leadChat portraitSrc={leadAriaHead}") && ariaLandingTracking.includes("testMotion={!isLiveLead}") && ariaLandingTracking.includes('isLiveLead ? "lead_landing_aria" : "aria_preview_v3"') && ariaDockTracking.includes("dockless={leadChat}") && ariaDockTracking.includes("{!leadChat && <div data-aria-section-navigation="), "LEAD and TEST reuse the existing dockless chat; motion is TEST-only and tracking sources stay separate");
+assert(ariaLandingTracking.includes("leadChat portraitSrc={isLiveLead ? leadAriaHead : plushAriaHead}") && !ariaLandingTracking.includes("testMotion=") && ariaLandingTracking.includes('isLiveLead ? "lead_landing_aria" : "aria_preview_v3"') && ariaDockTracking.includes("dockless={leadChat}") && ariaDockTracking.includes("{!leadChat && <div data-aria-section-navigation="), "LEAD and TEST reuse the existing dockless chat; TEST uses static plush portrait, LEAD retains original, tracking stays separate");
 
 // The dedicated envelope uses only existing columns, not the migration candidate.
 {
