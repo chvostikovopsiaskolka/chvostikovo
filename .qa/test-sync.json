@@ -1,59 +1,59 @@
 {
   "version": 2,
-  "base": "5ec99bf699d3a760f9f10041b5de6cfd8d2b9d64",
+  "base": "b9d756090ba1825b80ec7b6fdc4bff83d5304695",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "route": "CHV-WEB-REVIEWS",
-    "snapshotSha": "aaa4e3f2f6af594f53bbeda8915654b5e348da1a",
+    "route": "CHV-COOKIE-UI",
+    "snapshotSha": "9d5cd6242d4b611a0d4412d7b039d9943c5d2871",
     "applied": [
       {
-        "reference": "CHV-WEB-REVIEWS route isolation and existing testimonial carousel",
-        "decision": "Reuse the approved images and captions and prepend the translated or source pair in the existing primary carousel; keep Test Aria, boarding and lower review sets intact."
+        "reference": "CHV-COOKIE-UI: visual initial notice, existing coverage and legacy isolation",
+        "decision": "Use the existing compact SK/EN first-visit notice rules. Keep settings, consent persistence, control order, close without choice, notice eligibility, Aria and legacy modes unchanged."
       },
       {
-        "reference": "QA-SCOPE-01 and the current public website release contract",
-        "decision": "Keep exact required CI untouched; check genuine usage of the shared component, two languages, mobile fit and scope exclusions."
+        "reference": "CHV-HERO: paid campaign layout and QA-SCOPE-01",
+        "decision": "Move only the existing paid inline hero form down via wrapper padding. Do not edit the shared form, review branch, submit/analytics paths, puppy or preview. Validate existing browser geometry and CTA after closing the notice."
       }
     ]
   },
-  "fingerprint": "ce7591aadbb9210460a170beb00f9492c34300d7a13dd4c50988a3fd82e1ab61",
+  "fingerprint": "96e9463d447c410616f232ee7b99a9e74614904d91047596d990f86986f86c5c",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared review source and its existing browser fixtures only, no new assets, no tracking, consent, form or navigation changes. HOME stays as deployed; new first pair only on paid LEAD, puppy and English routes.",
+  "scopeEvidence": "Shared CSS changes only compact banner gaps by 2px each and adds 6px vertical inset on the paid inline hero wrapper. Existing required web runtime and form CI and privacy/consent checks retained.",
   "tests": [
     {
       "path": "scripts/public-web-impact.test.cjs",
       "status": "current",
-      "evidence": "Keep conservative existing exact dependency selector and no authorization to narrow or disable required checks.",
+      "evidence": "Shared, consequential geometry remains in the existing conservative selector; no selection changes.",
       "digest": "60b27aa38fdcd522a3b3e3ca76ef792e6ffbdee9c27504b1821690b294afb0df"
     },
     {
       "path": "scripts/check-web-runtime.cjs",
       "status": "updated",
-      "approvedContract": "Keep exact uploaded quotes and photos, add the first pair to three approved public review carousels, professionally translate only the English variant and keep the filled, bold bubble.",
+      "approvedContract": "Marek explicitly requested slightly looser compact copy and a subtly lower paid hero form. Banner may temporarily overlay paid first-visit fields; after unrecorded close the Continue control remains usable. No change outside the approved UI.",
       "securityPreserved": true,
-      "evidence": "Both built runtime engines exercise first pair, full quote digests, localized caption, portrait, expansion and layout, and exclude Test Aria and boarding.",
+      "evidence": "Live-bound browser fixtures assert the existing component shape and interactions and the measured new gaps at multiple widths. Scope-specific form offset is measured in normal flow; the post-close CTA is proven with a real hit target.",
       "assertions": [
         {
-          "scenario": "New first pair in upper public carousels",
-          "before": "The two supplied reviews exist only as the first pair of Slovak HOME.",
-          "after": "Both remain first on HOME and lead the approved LEAD, puppy and English carousels, preserving the existing lower lists and card identities."
+          "scenario": "Slightly more air below compact notice heading and copy",
+          "before": "2 px then 4 px in the compact notice.",
+          "after": "4 px then 6 px in the same compact notice, no target/overflow/action changes."
         },
         {
-          "scenario": "Approved images, exact full translations and collapsed state",
-          "before": "Only HOME has first-pair image and full-quote evidence.",
-          "after": "All four approved routes prove the same photos and matching bubble; original SK and faithful EN hashes are checked after real expansion, followed by collapse."
+          "scenario": "Campaign inline hero form slightly lower",
+          "before": "No padding between paid wrapper and inline form section.",
+          "after": "6 px added without modifying shared form contents or behavior. CTA reachable after banner is dismissed."
         }
       ],
       "retained": [
-        "Current 320/390/1280 layout, exact order of existing reviews, working inline controls, current pagination, unaffected consent, forms and tracking assertions. Test Aria original collection and no new portraits."
+        "Original first-visit consent options and skip semantics; Slovak text continuity, HOME/EN reviews and dock, preview exclusions, media and Aria geometry, exact synthetic form payload, and privacy/blocked storage checks."
       ],
       "isolation": {
-        "strategy": "after-existing",
-        "evidence": "Reuse independent existing page contexts, close each newly expanded card immediately and assert its collapsed state before continuing. No form, consent, external submission, or state persistence needed by this test."
+        "strategy": "fresh-context",
+        "evidence": "Stay inside the existing independent cookie and Lead contexts; add static geometry and hit testing, without sending or storing anything new."
       },
-      "digest": "ba0ee74c8d21e89660101ef43604166d46909d0838c56bde9b0c48121ae60277"
+      "digest": "78b6dfa7810ad460ca4077a731fc36d0eb205781506515a5910d1368f119dd10"
     }
   ]
 }
