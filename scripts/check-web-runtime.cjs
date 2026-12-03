@@ -2138,29 +2138,46 @@ async function assertTestAriaStatic(browser, engine) {
             const reviewSelector = url.pathname === '/en/dog-daycare-kosice/' ? '#reviews' : '#recenzie';
             for (const reviewWidth of [320, 390, 1280]) {
               await page.setViewportSize({ width: reviewWidth, height: 900 });
-              const byline = await page.locator(reviewSelector + ' figure').first().evaluate(card => {
-                const head = card.querySelector('[data-review-byline]');
-                const logo = head?.querySelector('[data-google-review-logo]');
-                const caption = head?.querySelector('figcaption');
-                const stars = head?.querySelector('[data-review-stars]');
-                const quote = card.querySelector('blockquote');
-                if (!head || !logo || !caption || !stars || !quote) return null;
-                const l = logo.getBoundingClientRect();
-                const n = caption.getBoundingClientRect();
-                const s = stars.getBoundingClientRect();
-                const h = head.getBoundingClientRect();
-                const q = quote.getBoundingClientRect();
-                return {
-                  withinRow: Math.max(l.bottom,n.bottom,s.bottom) - Math.min(l.top,n.top,s.top) <= 32,
-                  order: l.right <= n.left + 2 && n.right <= s.left + 2,
-                  aligns: Math.abs(h.left - q.left) <= 2,
-                  fits: n.right <= h.right + 2 && s.right <= h.right + 2,
-                  height: card.getBoundingClientRect().height,
-                };
+              const bylines = await page.locator(reviewSelector + ' figure').evaluateAll(cards => {
+                // Check the leading card and the first example of each actual
+                // variant. The total photo card is not a measure of its byline.
+                const hasPortrait=card=>Boolean(card.querySelector('[data-review-schoolmate]'));
+                const examples=[...new Set([cards[0],cards.find(hasPortrait),cards.find(card=>!hasPortrait(card))])].filter(Boolean);
+                return examples.map(card=>{
+                  const head=card.querySelector('[data-review-byline]');
+                  const logo=head?.querySelector('[data-google-review-logo]');
+                  const caption=head?.querySelector('figcaption');
+                  const stars=head?.querySelector('[data-review-stars]');
+                  const quote=card.querySelector('blockquote');
+                  if(!head||!logo||!caption||!stars||!quote)return null;
+                  const l=logo.getBoundingClientRect(), n=caption.getBoundingClientRect(), s=stars.getBoundingClientRect();
+                  const h=head.getBoundingClientRect(), q=quote.getBoundingClientRect(), bounds=card.getBoundingClientRect();
+                  const portrait=card.querySelector('[data-review-schoolmate]');
+                  const note=portrait?.getBoundingClientRect();
+                  const image=portrait?.querySelector('img')?.getBoundingClientRect();
+                  const bubble=portrait?.querySelector('[data-review-schoolmate-copy]');
+                  const captionBox=bubble?.getBoundingClientRect();
+                  const style=portrait&&getComputedStyle(portrait);
+                  const extra=note?note.height+parseFloat(style.marginTop)+parseFloat(style.marginBottom):0;
+                  return {
+                    author:caption.textContent.trim(),
+                    withinRow:Math.max(l.bottom,n.bottom,s.bottom)-Math.min(l.top,n.top,s.top)<=32,
+                    order:l.right<=n.left+2&&n.right<=s.left+2,
+                    aligns:Math.abs(h.left-q.left)<=2,
+                    fits:n.right<=h.right+2&&s.right<=h.right+2,
+                    bodyHeight:bounds.height-extra,
+                    photo:!portrait?null:{
+                      height:note.height,
+                      fits:!!image&&!!captionBox&&image.width>=40&&Math.abs(image.width-image.height)<1&&
+                        note.left>=bounds.left-1&&note.right<=bounds.right+1&&note.bottom<=bounds.bottom+1&&
+                        image.right<=captionBox.left&&captionBox.right<=note.right+1&&bubble.scrollWidth<=bubble.clientWidth+1,
+                    },
+                  };
+                });
               });
-              if (!byline || !byline.withinRow || !byline.order || !byline.aligns ||
-                  !byline.fits || byline.height > 210)
-                throw new Error('Google review byline no longer compact at '+reviewWidth+': '+JSON.stringify(byline));
+              if (!bylines.length || bylines.some(row=>!row||!row.withinRow||!row.order||!row.aligns||
+                  !row.fits||row.bodyHeight>210||(row.photo&&(!row.photo.fits||row.photo.height>96))))
+                throw new Error('Review byline, quote-body or photo bounds invalid at '+reviewWidth+': '+JSON.stringify(bylines));
 
             }
             await page.setViewportSize({ width: 390, height: 844 });

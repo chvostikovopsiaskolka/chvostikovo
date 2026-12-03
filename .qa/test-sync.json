@@ -17,7 +17,7 @@
       }
     ]
   },
-  "fingerprint": "62983936731a94ee36e7ae63097d950825d036b0aadd1b51b2e22476b109e3f7",
+  "fingerprint": "58687669566e3b50b1bda1fd836c994e8904b1db3e5dadeb47e4238dc09cb88b",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Existing public review catalog display and shared editorial order for the four requested routes only; original reviewer copy, TEST and form/tracking/consent are unchanged.",
@@ -44,6 +44,11 @@
           "scenario": "Verified images and captions by actual original reviewer",
           "before": "Aron, Belisha, Bella and Bora had no linked photo or speech note.",
           "after": "Each named owner/dog gets only the matching member and note with localized grammar on existing supported review routes; upper HOME pairs each have one photo. English Bella uses its exact author alias and no unapproved new quotes are added."
+        },
+        {
+          "scenario": "Actual byline row, existing text-only compact limit and distinct photo-card note geometry",
+          "before": "The first card height represented a text-only quote, but it was also treated as byline height when the approved first card acquired a photo note.",
+          "after": "Check first card plus both available variants, keep the 32px byline row and 210px quote-body limits, and check the extra height, image and bubble containment separately when a photo is present."
         }
       ],
       "retained": [
@@ -55,7 +60,7 @@
         "strategy": "after-existing",
         "evidence": "Use existing route and test fixture; verify captions after established scenarios, decode existing same-origin portrait URLs via detached images without changing lazy browser scroll or touching real records."
       },
-      "digest": "009cee13e472bc9b75640bb42ad81cac997dc8520f93e94776bfc9c2bd238e04"
+      "digest": "7a3ebd97d7572411f22a18d52ef6a2ded51b7d675dfcb640b323052530042e22"
     }
   ]
 }
