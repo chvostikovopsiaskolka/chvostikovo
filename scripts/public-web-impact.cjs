@@ -1,5 +1,6 @@
 const { execFileSync } = require('node:child_process');
 const {CONTENT_PATHS,publicContentOnly}=require('./public-content-impact.cjs');
+const {createHash}=require('node:crypto');
 // Unknown/shared changes retain full regression. The bounded LEAD CSS region is
 // recognized only when its surrounding stylesheet is byte-identical AND every
 // rule stays inside its known route/chat consumers.
@@ -138,10 +139,32 @@ function modalScope(base,files,blobs){
   return base===modalBase && Array.isArray(files) && JSON.stringify([...files].sort())===JSON.stringify(expected) && Object.entries(modalBlobs).every(([p,sha])=>blobs?.[p]===sha);
 }
 
+// A paid portrait is a bounded visual asset, not a general asset allowlist.
+const portraitPath='src/assets/aria-fluffy-head.webp';
+const portraitRunner='scripts/check-web-runtime.cjs';
+const portraitConsumers=['src/routes/psia-skolka-pre-steniatka.tsx','src/routes/test-aria.tsx'];
+const portraitDigestLine=/^(  if\(!response\.ok\(\)\|\|createHash\('sha256'\)\.update\(await response\.body\(\)\)\.digest\('hex'\)!==')([a-f0-9]{64})('\))$/gm;
+function paidPortraitOnly(files, evidence){
+  if(!evidence||!files.includes(portraitPath)||!files.includes(portraitRunner)||
+      !files.every(p=>[portraitPath,portraitRunner,'.qa/test-sync.json'].includes(p)))return false;
+  const exactConsumers=consumers=>Array.isArray(consumers)&&consumers.length===portraitConsumers.length&&
+    [...consumers].sort().every((p,i)=>p===portraitConsumers[i]);
+  if(!exactConsumers(evidence.oldConsumers)||!exactConsumers(evidence.newConsumers)||
+      ![evidence.oldHash,evidence.newHash].every(h=>/^[a-f0-9]{64}$/.test(h||''))||evidence.oldHash===evidence.newHash||
+      typeof evidence.oldRunner!=='string'||typeof evidence.newRunner!=='string')return false;
+  const normalize=(text,sha)=>{
+    const matches=[...text.matchAll(portraitDigestLine)];
+    return matches.length===1&&matches[0][2]===sha?text.replace(portraitDigestLine,'$1PORTRAIT_DIGEST$3'):null;
+  };
+  const old=normalize(evidence.oldRunner,evidence.oldHash);
+  return old!==null&&old===normalize(evidence.newRunner,evidence.newHash);
+}
+
 function selectScope(files, css={}) {
   if(modalScope(css.base,files,css.blobs))return 'lead-interest-modal';
   if(acceptanceScope(css.base,files,css.blobs))return 'lead-acceptance';
   if(!Array.isArray(files)||!files.length||policyChanged(files))return 'full';
+  if(paidPortraitOnly(files,css.portrait))return 'aria';
   if(publicContentOnly(files,css,contentFixtures))return 'content';
   if(navigationOnly(files,css))return 'navigation';
   const scopedCss=files.includes('src/styles.css')&&scopedLeadCss(css.before,css.after);
@@ -180,6 +203,13 @@ if(require.main===module){
       if(files.includes(file)){css[beforeKey]=read(file,base);css[afterKey]=read(file,head);}
     }
     for(const file of files.filter(file=>CONTENT_PATHS.has(file)))css.content[file]={before:read(file,base),after:read(file,head)};
+    if(files.includes(portraitPath)&&files.includes(portraitRunner)){
+      const consumers=ref=>execFileSync('git',['grep','--fixed-strings','--name-only','-e','aria-fluffy-head',ref,'--','src','public'],
+        {encoding:'utf8',maxBuffer:1024*1024}).trim().split('\n').map(line=>line.slice(ref.length+1));
+      const assetHash=ref=>createHash('sha256').update(execFileSync('git',['show',ref+':'+portraitPath],{maxBuffer:8*1024*1024})).digest('hex');
+      css.portrait={oldConsumers:consumers(base),newConsumers:consumers(head),oldHash:assetHash(base),newHash:assetHash(head),
+        oldRunner:read(portraitRunner,base),newRunner:read(portraitRunner,head)};
+    }
     const scope=selectScope(files,css);
     console.error('QA-SCOPE-01 base='+base+' head='+head+' scope='+scope+' ('+files.length+' changed paths)');
     console.log('WEB_RUNTIME_SCOPE='+scope);
