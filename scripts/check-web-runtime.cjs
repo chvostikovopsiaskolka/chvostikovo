@@ -163,30 +163,31 @@ async function assertLegacyCookieBrandSurface(page) {
 async function assertCookieBrandSurface(page) {
   const dialog=page.locator('[data-cookie-consent][role="dialog"]');
   if(!isSlimCookieFixture(page)){
-    if(await dialog.locator('[data-cookie-settings-trigger]').count()||await dialog.getAttribute('data-cookie-slim')!==null)throw new Error('Public cookie layout leaked to legacy route');
+    if(await dialog.locator('[data-cookie-settings-trigger], [data-cookie-notice-close]').count()||await dialog.getAttribute('data-cookie-slim')!==null)throw new Error('Public cookie layout leaked to legacy route');
     return assertLegacyCookieBrandSurface(page);
   }
   await dialog.locator('[data-cookie-action="accept"]').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished.catch(()=>{}))));
   const state=await dialog.evaluate(el=>{
     const panel=el.querySelector('[data-cookie-panel]'),actions=el.querySelector('[data-cookie-actions]');
     const accept=actions.querySelector('[data-cookie-action="accept"]'),necessary=actions.querySelector('[data-cookie-action="necessary"]');
-    const settings=actions.querySelector('[data-cookie-settings-trigger]');
-    if(!accept||!necessary||!settings)return {missing:true};
-    const a=accept.getBoundingClientRect(),n=necessary.getBoundingClientRect(),g=settings.getBoundingClientRect(),p=panel.getBoundingClientRect();
+    const settings=actions.querySelector('[data-cookie-settings-trigger]'),dismiss=panel.querySelector('[data-cookie-notice-close]');
+    if(!accept||!necessary||!settings||!dismiss)return {missing:true};
+    const a=accept.getBoundingClientRect(),n=necessary.getBoundingClientRect(),g=settings.getBoundingClientRect(),x=dismiss.getBoundingClientRect(),p=panel.getBoundingClientRect();
     const hit=control=>{const r=control.getBoundingClientRect();return control.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));};
     const panelStyle=getComputedStyle(panel);
     return {height:p.height,inside:p.left>=0&&p.right<=innerWidth+1&&p.top>=0&&p.bottom<=innerHeight+1,
       compact:el.hasAttribute('data-cookie-slim')&&el.getAttribute('aria-modal')==='false'&&el.hasAttribute('data-cookie-compact')&&p.height<=180,
-      layout:actions.children.length===3&&actions.lastElementChild===settings&&Math.abs(a.top-n.top)<2&&Math.abs(a.top-g.top)<2&&n.right<a.left&&a.right<g.left&&Math.abs(a.width-n.width)<2,
+      layout:actions.children.length===3&&actions.firstElementChild===settings&&Math.abs(a.top-n.top)<2&&Math.abs(a.top-g.top)<2&&g.right<n.left&&n.right<a.left&&Math.abs(a.width-n.width)<2,
+      dismiss:x.top>=p.top&&x.top<=p.top+12&&x.right>=p.right-16&&x.right<=p.right&&x.bottom<=a.top&&getComputedStyle(dismiss).color==='rgb(0, 0, 0)'&&!!dismiss.getAttribute('aria-label')&&!!dismiss.querySelector('svg[aria-hidden="true"]'),
       gear:settings.getAttribute('aria-haspopup')==='dialog'&&!!settings.getAttribute('aria-label')&&!!settings.querySelector('svg[aria-hidden="true"]'),
       linksHidden:!panel.querySelector('[data-cookie-policy-link], [data-cookie-links], [data-cookie-action="customize"]'),
-      targets:[a,n,g].every(r=>r.height>=44&&r.width>=44)&&[accept,necessary,settings].every(hit),
+      targets:[a,n,g,x].every(r=>r.height>=44&&r.width>=44)&&[accept,necessary,settings,dismiss].every(hit),
       overflow:panel.scrollWidth>panel.clientWidth+1||panel.scrollHeight>panel.clientHeight+1,
       orange:getComputedStyle(accept).backgroundColor,dark:getComputedStyle(accept).color,
       surface:parseFloat(panelStyle.borderTopLeftRadius)>0&&panelStyle.backgroundImage.includes('gradient'),
       portrait:!el.querySelector('[data-aria-cookie-head]')};
   });
-  if(!state.inside||!state.compact||!state.layout||!state.gear||!state.linksHidden||!state.targets||state.overflow||!state.portrait||!state.surface||!(state.orange==='rgb(255, 164, 20)'&&state.dark==='rgb(38, 50, 43)'||state.orange==='rgb(184, 46, 127)'&&state.dark==='rgb(255, 255, 255)'))throw new Error('Slim public cookie brand/layout: '+JSON.stringify(state));
+  if(!state.inside||!state.compact||!state.layout||!state.gear||!state.dismiss||!state.linksHidden||!state.targets||state.overflow||!state.portrait||!state.surface||!(state.orange==='rgb(255, 164, 20)'&&state.dark==='rgb(38, 50, 43)'||state.orange==='rgb(184, 46, 127)'&&state.dark==='rgb(255, 255, 255)'))throw new Error('Slim public cookie brand/layout: '+JSON.stringify(state));
 }
 
 // Independent first-visit fixtures: no new viewport, scroll or consent state
@@ -228,6 +229,20 @@ async function assertSlimCookieFirstVisit(browser,engine) {
         }
       }
       await page.setViewportSize({width:390,height:844});
+      if(route==='/psia-skolka-kosice/'||route==='/psia-skolka-pre-steniatka/'){
+        const head=page.locator('[data-aria-lead-chat] [data-aria-chat-trigger] > img');
+        const appearance=await head.evaluate(el=>({filter:getComputedStyle(el).filter, size:el.getBoundingClientRect().width, src:el.currentSrc}));
+        if(!appearance.filter.includes('0px 5px 8px')||Math.abs(appearance.size-74)>0.5||!appearance.src.includes('aria-fluffy-head-'))
+          throw new Error('Public Aria portrait or contour shadow changed unexpectedly '+JSON.stringify(appearance));
+      }
+      if(route==='/'||route==='/psia-skolka-kosice/'||route==='/en/cookies/'){
+        await activateFixtureControl(notice.locator('[data-cookie-notice-close]'));
+        await notice.waitFor({state:'hidden'});
+        if(await page.evaluate(()=>localStorage.getItem('chvostikovo-cookies')!==null))throw new Error('Dismissing the cookie notice wrote consent '+route);
+        await page.reload({waitUntil:'domcontentloaded'});
+        await notice.waitFor({state:'visible'});
+        if(await page.evaluate(()=>localStorage.getItem('chvostikovo-cookies')!==null))throw new Error('Dismissing the cookie notice persisted a choice '+route);
+      }
       const gear=notice.locator('[data-cookie-settings-trigger]');
       await gear.press('Enter');
       await notice.getByRole('switch').first().waitFor({state:'visible'});

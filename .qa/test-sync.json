@@ -1,60 +1,60 @@
 {
   "version": 2,
-  "base": "b62dd4f43c9200976b9fa9df0217adc643fc8d01",
+  "base": "9ef577c9f2b9c9ffc7032f577e86c4e7e5be23a5",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "route": "CHV-WEB-REVIEWS",
+    "route": "CHV-COOKIE-UI",
     "snapshotSha": "1fab442e270525257e503078ef8e7abe388cfbc6",
     "applied": [
       {
-        "reference": "CHV-WEB-REVIEWS and the preceding public reviews release #644",
-        "decision": "Reuse the approved route scope, manual carousel, existing quote catalog and portrait note; leave Test Aria in its original state."
+        "reference": "CHV-COOKIE-UI, existing public notice and Test Aria isolation contract",
+        "decision": "Use existing nonmodal public banner and only the local UI open state for dismiss; preserve consent persistence, footer settings, modal behavior, placement and legacy Test Aria."
       },
       {
-        "reference": "QA-SCOPE-01 and the existing public browser regressions",
-        "decision": "Reuse the existing three viewport review fixture; protect activation, exact excerpt geometry and untouched forms rather than changing gate selection."
+        "reference": "Aria public portrait release PR643 and current paid wrappers",
+        "decision": "Apply only a contour shadow to existing live LEAD/puppy launcher cutouts; preserve exact image, frame, staging portrait and interactions."
       }
     ]
   },
-  "fingerprint": "287683da651928131fd447934863853443a1abee1560eabe92c312a44ff7c582",
+  "fingerprint": "9b520e8f8cd6d1d98df60ba5b349b519f9b79bf9af731a75ad855effa0916921",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Isolated review card excerpt and pagination on routes already opted in, same localization, text, portrait mapping, carousel state, navigation and no change to forms or backend.",
+  "scopeEvidence": "Shared public cookie notice placement, explicit no-consent dismiss and cosmetic contour shadow on two current launchers only. Consent choices, forms, analytics hooks, route and asset bytes retain existing behavior; full gate preserved.",
   "tests": [
     {
       "path": "scripts/public-web-impact.test.cjs",
       "status": "current",
-      "evidence": "Verified existing release selection and required fallback; no selector policy or workflows modified.",
+      "evidence": "Unknown shared consent and CSS changes still fail closed to the full required checks.",
       "digest": "60b27aa38fdcd522a3b3e3ca76ef792e6ffbdee9c27504b1821690b294afb0df"
     },
     {
       "path": "scripts/check-web-runtime.cjs",
       "status": "updated",
-      "approvedContract": "Marek-approved final-line reading action, compact Erik and Gaston card, white portrait note with golden outline and smaller dot gap.",
+      "approvedContract": "Marek-approved black close icon, settings left, two equal consent choices in existing notice, and gentle Aria cutout shadow on paid LEAD and puppy.",
       "securityPreserved": true,
-      "evidence": "Both engines verify quote and final fragment wrap, width limits, style and note gaps. Candidate 2425ac4 failed WebKit at 320 with approximate span measurement; last word plus actual same button text and markup now remain together.",
+      "evidence": "Browser assertion measures four native click targets and zero overflow, checks the real E2E dismiss without storing consent, and retains footer, settings and consent/tracking assertions.",
       "assertions": [
         {
-          "scenario": "Truncated reviews and Erik & Gaston",
-          "before": "The clamped quote and a separate action row reserved minimum heights even for short cards.",
-          "after": "The browser measures identical visible and hidden inline markup, keeping the final word and button in one unbreakable group in three lines, including WebKit at 320px. Full quote expand/collapse retained."
+          "scenario": "Position and behavior of first-visit controls",
+          "before": "The two main choices preceded the right gear and the compact notice had no dismissal.",
+          "after": "Black X closes only the current notice without recording a choice; gear is first at left and the two 44px equal-height choices remain explicitly on the right."
         },
         {
-          "scenario": "Published note and pagination treatment",
-          "before": "The speech note used a cream fill and normal-weight text; dots retained a small inter-button gap.",
-          "after": "The same speech outline is white with a yellow stroke and stronger text. Dots eliminate the small inter-button gap, still targeting 32 by 32."
+          "scenario": "Exact paid cutout while preserving Test Aria",
+          "before": "The published launcher had a shallower contour shadow.",
+          "after": "The exact prior public WebP and 74px responsive launcher frame at 390px now show a gentle deeper shadow, absent in Test Aria."
         }
       ],
       "retained": [
-        "Exact current ranking, SK and EN catalogs, portrait identities, shadow and mobile navigation, native review scrolling, no Test Aria changes.",
-        "Existing full Chromium and WebKit and required form checks retained."
+        "SK/EN policy routes and settings labels, usable focus and explicit no-consent default.",
+        "Existing first-fold HOME/LEAD, Aria, all form, tracking and privacy regressions."
       ],
       "isolation": {
-        "strategy": "after-existing",
-        "evidence": "Activate the existing Aron review only in the isolated browser fixture and restore its prior collapsed state immediately. Gaston and the other quotes use layout-only measurements."
+        "strategy": "fresh-context",
+        "evidence": "Reuse independent first-visit contexts in each engine; only a closed overlay is followed by a fresh reload before running established choice and settings interactions. No actual form submission."
       },
-      "digest": "ee2271bc8ec7e98c96dc1193a6fc13c12a8592fd4e0523c8fd6bc4214d04e3f4"
+      "digest": "605d25469d0d8b7f0c515aef2ee0d4d8511411f836e3e82d658d0f19c0882c63"
     }
   ]
 }

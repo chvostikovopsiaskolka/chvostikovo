@@ -392,7 +392,13 @@ export function CookieBanner() {
             (!showDetails
               ? "border-white/80 bg-card/95 shadow-[0_12px_50px_rgba(38,50,43,.22)] ring-1 ring-forest/15 backdrop-blur-xl"
               : "border-forest/10 bg-card shadow-2xl")}>
-        <div className="flex items-start gap-2">
+        <div className={compact ? "flow-root" : "flex items-start gap-2"}>
+          {compact && <button type="button" data-cookie-notice-close
+            aria-label={isEnglish ? "Close cookie notice without a choice" : "Zavrieť upozornenie bez výberu"}
+            onClick={() => setOpen(false)}
+            className="-mr-1 -mt-1 float-right ml-1 flex size-11 items-start justify-end rounded-lg bg-transparent pr-1 pt-1.5 text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px]">
+            <X className="size-4" aria-hidden="true" />
+          </button>}
           <div className="min-w-0 flex-1">
             <p id="cookie-consent-title" className={!showDetails
                 ? shortNotice ? "flex min-h-8 items-center font-display text-[clamp(13px,3.8vw,16px)] font-bold leading-tight sm:text-lg" : "flex min-h-[48px] items-center whitespace-nowrap pl-[76px] font-display text-[clamp(10px,3.1vw,17px)] font-bold leading-tight sm:pl-[94px] sm:text-xl"
@@ -540,22 +546,22 @@ export function CookieBanner() {
         )}
 
         <div data-cookie-actions className={shortNotice || slimInitial ? "mt-2 grid grid-cols-2 gap-1.5 sm:gap-2" : "mt-4 grid grid-cols-2 gap-2 sm:mt-5 sm:gap-3"}>
-          {!slimInitial && acceptButton}
-          <button type="button" data-cookie-action="necessary" onClick={rejectAll}
-            className={"min-h-11 rounded-xl border border-coral-dark/25 bg-card px-2 font-display text-xs text-forest transition hover:bg-secondary sm:px-4 sm:text-sm " + (shortNotice || slimInitial ? "py-1.5 font-bold" : "py-3 font-semibold")}>
-            {isEnglish ? "Necessary only" : "Len nevyhnutné"}
-          </button>
-          {slimInitial && acceptButton}
           {slimInitial && (
             <button type="button" ref={settingsTriggerRef} data-cookie-settings-trigger
               aria-label={isEnglish ? "Cookie settings" : "Nastavenia cookies"}
               title={isEnglish ? "Cookie settings" : "Nastavenia cookies"}
               aria-haspopup="dialog"
               onClick={() => setShowDetails(true)}
-              className="flex size-11 shrink-0 items-center justify-center justify-self-end rounded-full border border-coral-dark/30 bg-secondary text-forest transition hover:bg-coral-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+              className="flex size-11 shrink-0 items-center justify-center justify-self-start rounded-full border border-coral-dark/30 bg-secondary text-forest transition hover:bg-coral-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
               <Settings className="size-5" aria-hidden="true" />
             </button>
           )}
+          {!slimInitial && acceptButton}
+          <button type="button" data-cookie-action="necessary" onClick={rejectAll}
+            className={"min-h-11 rounded-xl border border-coral-dark/25 bg-card px-2 font-display text-xs text-forest transition hover:bg-secondary sm:px-4 sm:text-sm " + (shortNotice || slimInitial ? "py-1.5 font-bold" : "py-3 font-semibold")}>
+            {isEnglish ? "Necessary only" : "Len nevyhnutné"}
+          </button>
+          {slimInitial && acceptButton}
           {!slimInitial && (
             <button type="button" data-cookie-action="customize"
               onClick={() => { if (showDetails) savePreferences(); else setShowDetails(true); }}
