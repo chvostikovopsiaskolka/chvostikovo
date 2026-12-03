@@ -17,10 +17,10 @@
       }
     ]
   },
-  "fingerprint": "6cb647b14ed7175179a58939a536d79923d883ae4cbccf6dcfcb861582c544c7",
+  "fingerprint": "3f6a29cf5dc4a003e30e102c010d369ce5ba5a0d56b179d99f1422a5c0240e22",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared public cookie notice placement, explicit no-consent dismiss and cosmetic contour shadow on two current launchers only. Consent choices, forms, analytics hooks, route and asset bytes retain existing behavior; full gate preserved.",
+  "scopeEvidence": "Shared public cookie notice placement, explicit no-consent dismiss and cosmetic contour shadow on two current launchers only. Consent choices, forms, analytics hooks, route and asset bytes retain existing behavior; full gate preserved. Same HOME clearance measurement isolates style writes from observer notifications, deduplicating equal values without changing dimensions or consent.",
   "tests": [
     {
       "path": "scripts/public-web-impact.test.cjs",
@@ -53,7 +53,8 @@
       ],
       "retained": [
         "SK/EN policy routes and settings labels, usable focus and explicit no-consent default.",
-        "Existing first-fold HOME/LEAD, Aria, all form, tracking and privacy regressions."
+        "Existing first-fold HOME/LEAD, Aria, all form, tracking and privacy regressions.",
+        "No browser console/ResizeObserver errors on Home with blocked storage; existing test remains unmodified and also checks real desktop and narrow Home dock."
       ],
       "isolation": {
         "strategy": "fresh-context",

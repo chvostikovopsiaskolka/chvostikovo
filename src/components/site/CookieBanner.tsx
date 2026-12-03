@@ -203,24 +203,33 @@ export function CookieBanner() {
     // move the notice or change its available height.
     if (isHome) {
       const panel = compactRef.current;
+      let homeFrame = 0;
       const dock = document.querySelector<HTMLElement>(".mobile-dock[data-home-dock]");
       const bar = dock?.querySelector<HTMLElement>(".mobile-dock-bar");
       const measureHome = () => {
+        homeFrame = 0;
         const desktop = window.innerWidth >= 1024;
         const height = bar?.offsetHeight || 0;
         const bottom = desktop ? 12 : (dock ? parseFloat(getComputedStyle(dock).bottom) || 7 : 7);
         const clearance = desktop ? Math.max(132, height + bottom + 10) : height ? height + bottom + 10 : 145;
-        panel.style.setProperty("--cookie-clearance", Math.ceil(clearance) + "px");
+        const nextClearance = Math.ceil(clearance) + "px";
+        if (panel.style.getPropertyValue("--cookie-clearance") !== nextClearance) {
+          panel.style.setProperty("--cookie-clearance", nextClearance);
+        }
       };
-      const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measureHome) : null;
+      // As on the other routes, leave the ResizeObserver delivery phase
+      // before writing a style. Coalesce dock and viewport bursts.
+      const scheduleHome = () => { if (!homeFrame) homeFrame = requestAnimationFrame(measureHome); };
+      const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(scheduleHome) : null;
       if (bar) observer?.observe(bar);
-      window.addEventListener("resize", measureHome);
-      window.visualViewport?.addEventListener("resize", measureHome);
+      window.addEventListener("resize", scheduleHome);
+      window.visualViewport?.addEventListener("resize", scheduleHome);
       measureHome();
       return () => {
+        cancelAnimationFrame(homeFrame);
         observer?.disconnect();
-        window.removeEventListener("resize", measureHome);
-        window.visualViewport?.removeEventListener("resize", measureHome);
+        window.removeEventListener("resize", scheduleHome);
+        window.visualViewport?.removeEventListener("resize", scheduleHome);
         panel.style.removeProperty("--cookie-clearance");
       };
     }
