@@ -110,9 +110,20 @@ export const WanderingDog = memo(function WanderingDog() {
         last = now;
       }, 40);
     }
-    const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => { measure(); draw(0); });
+    let resizeFrame = 0;
+    const scheduleResize = () => {
+      if (resizeFrame) return;
+      resizeFrame = requestAnimationFrame(() => {
+        resizeFrame = 0;
+        measure();
+        draw(0);
+      });
+    };
+    // SVG transform writes during ResizeObserver delivery can invalidate
+    // pending layout work in WebKit. Keep the same animation in the next frame.
+    const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(scheduleResize);
     resize?.observe(layer);
-    window.addEventListener("resize", measure);
+    window.addEventListener("resize", scheduleResize);
     window.addEventListener("pageshow", resume);
     window.addEventListener("pagehide", stop);
     document.addEventListener("visibilitychange", resume);
@@ -120,7 +131,8 @@ export const WanderingDog = memo(function WanderingDog() {
     return () => {
       stop();
       resize?.disconnect();
-      window.removeEventListener("resize", measure);
+      cancelAnimationFrame(resizeFrame);
+      window.removeEventListener("resize", scheduleResize);
       window.removeEventListener("pageshow", resume);
       window.removeEventListener("pagehide", stop);
       document.removeEventListener("visibilitychange", resume);

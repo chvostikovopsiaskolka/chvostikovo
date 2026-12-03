@@ -1796,6 +1796,29 @@ async function assertTestAriaStatic(browser, engine) {
         const errors = [];
         page.on('pageerror', error => errors.push(error.message));
         const label = `${engine}-${restricted ? 'blocked-storage' : 'fresh'}-${url.pathname.replaceAll('/', '_')}`;
+        const observeHomeResize = brandPreviewCandidate && !bellaris && restricted && url.pathname === '/';
+        if (observeHomeResize) await page.addInitScript(() => {
+          const Native = window.ResizeObserver;
+          if (!Native) return;
+          const state = window.__qaHomeDogResize = { delivered: 0, writes: 0 };
+          window.ResizeObserver = class extends Native {
+            constructor(callback) {
+              super((entries, observer) => {
+                const dog = entries.find(entry => entry.target.matches('.hero-wandering-dog-layer'))?.target;
+                if (!dog) return callback(entries, observer);
+                const mutations = new MutationObserver(() => {});
+                mutations.observe(dog, { attributes: true, subtree: true, attributeFilter: ['style', 'transform'] });
+                try {
+                  state.delivered++;
+                  callback(entries, observer);
+                } finally {
+                  state.writes += mutations.takeRecords().length;
+                  mutations.disconnect();
+                }
+              });
+            }
+          };
+        });
         // Record only synthetic events from this browser fixture. Prevent
         // automated interactions from polluting production campaign analytics.
         const trackedEvents = [];
@@ -4782,6 +4805,14 @@ async function assertTestAriaStatic(browser, engine) {
               await activateFixtureControl(toggle);
               await application.locator('input[name="vek"]').waitFor({state:'hidden',timeout:5000});
             }
+          }
+          if (observeHomeResize) {
+            const privacyResize = await page.evaluate(() => ({
+              trace: window.__qaHomeDogResize,
+              painted: Boolean(document.querySelector('.hero-wandering-dog')?.style.transform),
+            }));
+            if (!privacyResize.trace?.delivered || privacyResize.trace.writes || !privacyResize.painted)
+              throw new Error('HOME dog must animate without mutating observed SVG during resize delivery: ' + JSON.stringify(privacyResize));
           }
           if (errors.length) throw new Error(errors.join('; '));
           if(brandPreviewCandidate&&!bellaris&&!restricted){

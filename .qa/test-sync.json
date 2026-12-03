@@ -18,13 +18,17 @@
       {
         "reference": "CHV-WEB-REVIEWS and existing compact quote responsive geometry",
         "decision": "Retain the same 3-line bound and inline action, expose the measured width with the quote and wait for an actual new-width commit before checking geometry."
+      },
+      {
+        "reference": "Existing WebKit blocked-storage smoke and the existing next-frame resize pattern in HOME",
+        "decision": "Coalesce decorative dog transform sizing outside ResizeObserver callback; prove native observer delivery still occurs without drawing in callback."
       }
     ]
   },
-  "fingerprint": "7af134e0b943db703c488b57a80516f298496b73c226d1caa63a87c02c09fe9d",
+  "fingerprint": "6f006940f9f213f4cdb05750859a2287c110b5f831e73e7dcb566cf2cecdc1f5",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Slovak compact consent paragraph flows with last phrase unbroken. Heading reserves the existing close target; code does not change consent, FormData, tracking, review payloads or Aria asset/interactions. Required full gates preserved. Review content, photos and bubble styling unchanged; stabilize the existing responsive measurement and test after Safari CI 47121607855.",
+  "scopeEvidence": "Slovak compact consent paragraph flows with last phrase unbroken. Heading reserves the existing close target; code does not change consent, FormData, tracking, review payloads or Aria asset/interactions. Required full gates preserved. Review content, photos and bubble styling unchanged; stabilize the existing responsive measurement and test after Safari CI 47121607855. Existing HOME decorative dog still animates; queue its resize redraw to the next frame and preserve the blocked-storage page error guard.",
   "tests": [
     {
       "path": "scripts/public-web-impact.test.cjs",
@@ -35,9 +39,9 @@
     {
       "path": "scripts/check-web-runtime.cjs",
       "status": "updated",
-      "approvedContract": "Marek-approved Slovak two-sentence reflow and a softer display-only Aria portrait on the two public paid landings. Preserve existing review crop, inline toggle and bubble at all currently checked widths.",
+      "approvedContract": "Marek-approved Slovak two-sentence reflow and a softer display-only Aria portrait on the two public paid landings. Preserve existing review crop, inline toggle and bubble at all currently checked widths. Keep the existing HOME dog animation and eliminate synchronous decoration writes during observer delivery.",
       "securityPreserved": true,
-      "evidence": "Actual DOM uses unchanged sentences, nonbreaking final phrase, at most two lines at the matching 390px Lead width, identical current actions and filter shadow/shape/asset with mild brightness reduction. Existing responsive acceptance remains strict once each rendered quote has measured its current width with ready fonts.",
+      "evidence": "Actual DOM uses unchanged sentences, nonbreaking final phrase, at most two lines at the matching 390px Lead width, identical current actions and filter shadow/shape/asset with mild brightness reduction. Existing responsive acceptance remains strict once each rendered quote has measured its current width with ready fonts. Existing blocked-storage HOME now observes the real device-width callback for SVG/style writes without suppressing any native error.",
       "assertions": [
         {
           "scenario": "Slovak compact cookie copy wraps naturally",
@@ -53,18 +57,24 @@
           "scenario": "Review excerpts measured after changing viewport",
           "before": "Existence of a toggle and two animation frames can precede the excerpt commit for the new width; Safari CI failed the Lead width check.",
           "after": "Require the actual current quote width and font readiness on every card before checking the unchanged three-line, toggle, overflow and bubble assertions."
+        },
+        {
+          "scenario": "HOME dog redraw without a synchronous resize delivery mutation",
+          "before": "Decoration recalculated and wrote transforms directly in its ResizeObserver callback; this behavior is reproducible and is a plausible contributor to the independent Safari blocked-storage error.",
+          "after": "Animation remains visible and the observer delivers but does not mutate decoration transforms until the next rendering frame, tested within the existing blocked-storage HOME preview."
         }
       ],
       "retained": [
         "SK/EN policy routes and settings labels, keyboard focus, 44px dismiss and settings, explicit consent persistence unchanged.",
         "Existing full required Chromium/WebKit, LEAD/HOME consent stacking, all form, tracking and privacy regressions.",
-        "All review widths and routes, inline toggle interaction, spacing, portrait and editorial order assertions."
+        "All review widths and routes, inline toggle interaction, spacing, portrait and editorial order assertions.",
+        "No browser error is ignored; existing blocked-storage cookie, privacy, navigation and real form checks remain intact."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Reuse independent existing first-visit browser contexts, observe concrete text range geometry only before consent interactions. No form submission or added persistent state. No artificial delay or retry in CI; only wait on the current-width measurement signal."
+        "evidence": "Reuse independent existing first-visit browser contexts, observe concrete text range geometry only before consent interactions. No form submission or added persistent state. No artificial delay or retry in CI; only wait on the current-width measurement signal. A passive local HOME fixture observes only this decorative layer during the native callback and does not change browser scheduling, application events or state."
       },
-      "digest": "062310435cd8374f88270e99faf0d53506a96cf06d54e3a42a2a3185b708652a"
+      "digest": "19312ea07c72c627e664d78093623e6091cee56758df73f4c319e0c1b2483687"
     }
   ]
 }
