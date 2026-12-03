@@ -1,7 +1,7 @@
 import { useRouterState } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { createPortal } from "react-dom";
-import { ChevronDown, ChevronUp, X } from "lucide-react";
+import { ChevronDown, ChevronUp, Settings, X } from "lucide-react";
 import ariaHead from "@/assets/aria-assistant-head-lead.webp";
 import {
   CONSENT_STORAGE_KEY,
@@ -110,10 +110,15 @@ export function CookieBanner() {
   const [expandedService, setExpandedService] = useState<string | null>(null);
   const [consent, setConsent] = useState<Consent>(emptyConsent());
   const compactRef = useRef<HTMLDivElement>(null);
+  const settingsTriggerRef = useRef<HTMLButtonElement>(null);
+  const detailsCloseRef = useRef<HTMLButtonElement>(null);
+  const restoreNoticeFocus = useRef(false);
   const [chatHost, setChatHost] = useState<HTMLElement | null>(null);
-  const isPaidLead = routePath.replace(/\/$/, "") === "/psia-skolka-kosice";
-  const isHome = ["/", "/en/dog-daycare-kosice"].includes(routePath === "/" ? "/" : routePath.replace(/\/$/, ""));
-  const nonmodalNotice = isPaidLead || isHome;
+  const path = routePath.replace(/\/$/, "") || "/";
+  const isPaidLead = path === "/psia-skolka-kosice";
+  const isHome = ["/", "/en/dog-daycare-kosice"].includes(path);
+  // Public routes share the initial card; TEST Aria owns its legacy dialog.
+  const nonmodalNotice = path !== "/test-aria";
 
   useEffect(() => {
     setMounted(true);
@@ -260,6 +265,43 @@ export function CookieBanner() {
     };
   }, [open, showDetails, routePath, nonmodalNotice, chatHost, isHome]);
 
+  useEffect(() => {
+    if (!mounted || !open || !nonmodalNotice) return;
+    if (showDetails) detailsCloseRef.current?.focus({ preventScroll: true });
+    else if (restoreNoticeFocus.current) {
+      restoreNoticeFocus.current = false;
+      settingsTriggerRef.current?.focus({ preventScroll: true });
+    }
+  }, [mounted, open, nonmodalNotice, showDetails, chatHost]);
+
+  const closeDetails = useCallback(() => {
+    if (!nonmodalNotice || hasSavedConsent) {
+      setOpen(false);
+      return;
+    }
+    // Returning without a choice never creates consent, including if toggles
+    // were adjusted before Escape or Close.
+    setExpandedService(null);
+    setConsent(emptyConsent());
+    restoreNoticeFocus.current = true;
+    setShowDetails(false);
+  }, [hasSavedConsent, nonmodalNotice]);
+
+  // A nested Aria dialog listens for Escape at document capture. Consume
+  // only Escape aimed at open cookie settings before it reaches that dialog.
+  useEffect(() => {
+    if (!mounted || !open || !showDetails || !nonmodalNotice) return;
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key !== "Escape" || !(event.target instanceof Node) ||
+          !compactRef.current?.contains(event.target)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      closeDetails();
+    }
+    window.addEventListener("keydown", handleEscape, true);
+    return () => window.removeEventListener("keydown", handleEscape, true);
+  }, [mounted, open, showDetails, nonmodalNotice, closeDetails]);
+
   if (!mounted) return null;
 
   const isEnglish = routePath.startsWith("/en/");
@@ -268,6 +310,7 @@ export function CookieBanner() {
     const stored = writeStoredConsent(next);
     if (stored) setConsent(stored);
     setHasSavedConsent(true);
+    restoreNoticeFocus.current = false;
     setOpen(false);
   }
 
@@ -291,14 +334,25 @@ export function CookieBanner() {
     setConsent((current) => ({ ...current, [category]: checked }));
   }
 
+  function handleDetailsKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
+    if (!nonmodalNotice || !showDetails || event.key !== "Tab") return;
+    const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(
+      "a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])"
+    )).filter(control => control.tabIndex >= 0 && control.getClientRects().length > 0);
+    const first = controls[0], last = controls[controls.length - 1];
+    if (event.shiftKey ? document.activeElement === first : document.activeElement === last) {
+      event.preventDefault();
+      (event.shiftKey ? last : first)?.focus();
+    }
+  }
+
   if (!open) return null;
 
   const compact = nonmodalNotice && !showDetails;
   const shortNotice = compact;
-  // Public release only; keep the TEST Aria and other legacy notices unchanged.
-  const slimInitial = !showDetails && (nonmodalNotice || routePath.replace(/\/$/, "") === "/psia-skolka-pre-steniatka");
+  const slimInitial = compact;
   const policyLink = (
-    <a href={isEnglish ? "/en/cookies" : "/cookies"} target="_blank" rel="noreferrer"
+    <a data-cookie-policy-link href={isEnglish ? "/en/cookies" : "/cookies"} target="_blank" rel="noreferrer"
       className="font-semibold text-coral-dark underline underline-offset-2 hover:text-forest">
       {isEnglish ? "Cookie policy" : "Pravidlá používania cookies"}
     </a>
@@ -319,12 +373,13 @@ export function CookieBanner() {
       data-cookie-initial={!showDetails || undefined}
       data-cookie-slim={slimInitial || undefined}
       data-cookie-home={compact && isHome || undefined}
-      data-cookie-link-columns={slimInitial && ((isHome && !isEnglish) || isPaidLead) || undefined}
+      data-cookie-paid-lead={compact && isPaidLead || undefined}
       data-cookie-chat-overlay={chatHost ? true : undefined}
       className={chatHost ? "cookie-chat-overlay" : compact ? "cookie-compact-notice fixed z-[100]" : "fixed inset-0 z-[100] flex items-end justify-center bg-[#26322b]/35 px-2 pb-2 pt-16 sm:items-center sm:p-6 sm:backdrop-blur-[2px]"}
       role="dialog"
       aria-modal={!compact && !chatHost}
       aria-labelledby="cookie-consent-title"
+      onKeyDown={handleDetailsKeyDown}
     >
       <div data-cookie-frame className={"relative w-full " + (compact ? "max-w-[680px]" : showDetails ? "max-w-4xl" : shortNotice ? "max-w-xl" : "max-w-xl pt-7")}>
         {!showDetails && !shortNotice && (
@@ -352,14 +407,7 @@ export function CookieBanner() {
                 {isEnglish
                   ? <>{!shortNotice && <>My name is Aria and welcome to our website!<br /></>}Necessary cookies help the website work.<br />You decide whether to allow functional, analytics and marketing cookies.{" "}</>
                   : <>{!shortNotice && <>Volám sa Aria a vítam ťa na našom webe!<br /></>}Nevyhnutné cookies pomáhajú webu fungovať.<br />O funkčných, analytických a marketingových cookies rozhoduješ ty.{" "}</>}
-                {slimInitial ? <span data-cookie-links>
-                  {policyLink}
-                  <button type="button" data-cookie-settings-link
-                    onClick={() => setShowDetails(true)}
-                    className="whitespace-nowrap font-semibold text-coral-dark underline underline-offset-2 hover:text-forest focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
-                    {isEnglish ? "Customize" : "Prispôsobiť"}
-                  </button>
-                </span> : policyLink}
+                {!slimInitial && policyLink}
               </p>
             )}
 
@@ -372,12 +420,13 @@ export function CookieBanner() {
             )}
           </div>
 
-          {hasSavedConsent && (
+          {(hasSavedConsent || (nonmodalNotice && showDetails)) && (
             <button
               type="button"
-              onClick={() => setOpen(false)}
+              ref={detailsCloseRef}
+              onClick={closeDetails}
               aria-label={isEnglish ? "Close cookie settings" : "Zavrieť nastavenia cookies"}
-              className="flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary text-forest transition hover:bg-coral-dark hover:text-white sm:size-9"
+              className={"flex shrink-0 items-center justify-center rounded-full bg-secondary text-forest transition hover:bg-coral-dark hover:text-white " + (nonmodalNotice ? "size-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" : "size-8 sm:size-9")}
             >
               <X className="size-4" />
             </button>
@@ -386,6 +435,10 @@ export function CookieBanner() {
 
         {showDetails && (
           <div className="mt-4 space-y-4">
+            {nonmodalNotice && <div className="space-y-4">
+              <div className="text-sm">{policyLink}</div>
+              <h2 className="font-display text-base font-bold text-forest">{isEnglish ? "Customize" : "Prispôsobiť"}</h2>
+            </div>}
             <div className="grid gap-3 sm:grid-cols-2">
               <CategoryToggle
                 title={CATEGORY_TEXT.necessary[isEnglish ? "en" : "sk"]}
@@ -493,6 +546,16 @@ export function CookieBanner() {
             {isEnglish ? "Necessary only" : "Len nevyhnutné"}
           </button>
           {slimInitial && acceptButton}
+          {slimInitial && (
+            <button type="button" ref={settingsTriggerRef} data-cookie-settings-trigger
+              aria-label={isEnglish ? "Cookie settings" : "Nastavenia cookies"}
+              title={isEnglish ? "Cookie settings" : "Nastavenia cookies"}
+              aria-haspopup="dialog"
+              onClick={() => setShowDetails(true)}
+              className="flex size-11 shrink-0 items-center justify-center justify-self-end rounded-full border border-coral-dark/30 bg-secondary text-forest transition hover:bg-coral-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+              <Settings className="size-5" aria-hidden="true" />
+            </button>
+          )}
           {!slimInitial && (
             <button type="button" data-cookie-action="customize"
               onClick={() => { if (showDetails) savePreferences(); else setShowDetails(true); }}

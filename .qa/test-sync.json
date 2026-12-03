@@ -1,55 +1,66 @@
 {
   "version": 2,
-  "base": "3d550b6aa83c69733f4c264cf9f48a18f8cc84a7",
+  "base": "339133a079e5c6e83afd3e70f783468b74a07e90",
   "context": {
-    "source": "github-fallback",
+    "source": "mcp",
     "project": "chvostikovo",
-    "route": "no_route",
+    "route": "CHV-COOKIE-UI",
     "snapshotSha": "f45dd0a04cb5e4fe2ab48ee6ad586fb0df8da3c8",
-    "fallbackReason": "Exact Aria portrait replacement does not route in Hive Mind; current canonical Workspace project AGENTS/SCHEMA/wiki, QA-SCOPE-01 and production Pages contract consulted.",
     "applied": [
       {
-        "reference": "PR638 isolated launcher/avatars and PR637 checked release",
-        "decision": "Use the existing image path and all existing consuming geometry and TEST isolation; change only new owner-supplied pixel asset."
+        "reference": "CHV-COOKIE-UI; 06-Web-SEO-tracking-a-suhlas",
+        "decision": "Use the same existing production CookieBanner on policy, puppy, paid/organic and bilingual pages; keep TEST legacy and consent persistence unchanged."
       },
       {
-        "reference": "QA-SCOPE-01 checked public web release",
-        "decision": "Keep graph fail-closed and existing Chromium/WebKit, build and form checks; confirm both paid routes serve the exact approved asset."
+        "reference": "PR #637, checked release and HOME/LEAD geometry",
+        "decision": "Keep same live HOME dock and LEAD clearance paths, assert the whole Continue control; switch from scattered links to accessible settings control without starting new workflow."
+      },
+      {
+        "reference": "Public Web Runtime existing isolated fresh-visit fixture",
+        "decision": "Re-use the product and legal full build contract; isolate consent in clean SK/EN contexts, block network writes, preserve form and direct Aria checks."
+      },
+      {
+        "reference": "Checked portrait PR #640, now on main",
+        "decision": "Keep exact paid portrait fixture and its digest, and layer only independent cookie changes on the merged runtime."
       }
     ]
   },
-  "fingerprint": "15b417431c27092f47450b29a75847aca47935aecc0f1c5e9975b4576eaf6701",
+  "fingerprint": "e42cb69dec2d900f2b626269db22033f4f3506a05d08ddbae68beee54c644c30",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "A binary-only product change retains crop canvas dimensions and existing paid LEAD/puppy consumers. Existing runner asserts served SHA at representative paid LEAD and puppy; all layout, consent, TEST isolation and form gates are retained.",
+  "scopeEvidence": "Shared CookieBanner and CSS intentionally cover all public Chvostikovo initial notices, including SK/EN policy routes and puppy. The TEST route keeps its precise legacy UI and modal semantics. Settings use existing consent decisions, no optional defaults, same policy URLs and no tracking or form writes.",
   "tests": [
     {
       "path": "scripts/public-web-impact.test.cjs",
       "status": "current",
       "digest": "2f24710b93f651c0bb64183a7a37ec75245eb7e11720ecbc80b67243db484dc1",
-      "evidence": "Existing impact selector coverage and fail-closed tests unchanged; exact unknown asset/fixture combination does not bypass full QA."
+      "evidence": "Preserve all existing exact-impact and fail-closed routing assertions; shared changes retain full runtime."
     },
     {
       "path": "scripts/check-web-runtime.cjs",
       "status": "updated",
-      "digest": "700f9d215f369c3134e38141eabcfa673415df35ffd416ce01eb743b7ceb3b3f",
-      "evidence": "Existing dedicated browser fixture positively tests on paid LEAD and puppy, retains warm/closed positions and negative TEST controls; exact same-origin digest detects stale/incorrect portrait.",
-      "approvedContract": "Marek explicitly approved exact latest attached Aria colors without background on LEAD and puppy and existing display size; not Test Aria or other surfaces.",
+      "digest": "e7f621edf16884d8fce7c782d3f68b2ce0495c427565bf3064723092f1869dc1",
+      "approvedContract": "Owner approved one slim first-visit design across public site, two equal controls and compact accessible settings button, retaining settings and policy.",
       "securityPreserved": true,
+      "evidence": "3 targets at 320–1440, right gear keyboard and hit geometry, actual SK/EN policy popup with same compact card, no consent from opening/closing and draft cleared, exact settings switch behavior and full size targets; no weakening of consent and placement validations.",
       "assertions": [
         {
-          "scenario": "Latest owner-approved portrait on both paid landing pages",
-          "before": "Older color grade passed existing file-prefix and decode checks.",
-          "after": "Existing Chromium/WebKit paths check exact latest lossless served WebP at paid LEAD and puppy in addition to original geometry and interactions."
+          "scenario": "Visible first-visit public actions and settings presentation",
+          "before": "Separate action/links and nonuniform portrait overlays on puppy and policy routes.",
+          "after": "Three 44px hit-tested controls; two equal main action widths, settings on the right, no policy link in initial card."
+        },
+        {
+          "scenario": "SK/EN policy and dismissing settings",
+          "before": "Opening policy could display earlier portrait/modal design; first-visit dialog had no close/back to notice.",
+          "after": "Real localized policy opens before consent and its page is nonmodal; close/Escape return focus to original gear without writing consent."
         }
       ],
       "retained": [
-        "Existing separate TEST portrait isolation, dimensions, and change-in-scroll checks.",
-        "Existing first-visit cookie choice and actual public CTA, chat, tracking and form behavior."
+        "Real accept, necessary, granular switches and footer settings; direct LEAD Aria in-dialog consent; existing HOME and LEAD geometry, correct primary CTA and preserved 44px controls; exact TEST legacy control and portrait."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Existing route-specific Playwright contexts isolate cookies and network writes; extra assertion reads only the known same-origin hashed static image."
+        "evidence": "Each route uses isolated clean browser context, same-origin GET/HEAD only, no test leads or external/analytics traffic. Policy is opened inside and closed in that context."
       }
     }
   ]
