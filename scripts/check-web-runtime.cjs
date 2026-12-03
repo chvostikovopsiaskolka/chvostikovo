@@ -3947,7 +3947,12 @@ async function assertTestAriaStatic(browser, engine) {
               await page.evaluate(() => window.scrollTo({top:0,behavior:'instant'}));
               // Assert the requested viewport actually settled, not just the
               // Playwright viewport request. Keep the approved visible CTA gate.
-              await page.waitForFunction(w=>innerWidth===w&&matchMedia('(min-width: 1024px)').matches===(w>=1024),width,{timeout:4500});
+              await page.waitForFunction(w=>innerWidth===w&&matchMedia('(min-width: 1024px)').matches===(w>=1024),width,{polling:100,timeout:4500}).catch(async error=>{
+                throw new Error('Hero viewport did not settle: '+JSON.stringify(await page.evaluate(expected=>({
+                  expected,innerWidth,clientWidth:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,
+                  visualWidth:window.visualViewport?.width,desktop:matchMedia('(min-width: 1024px)').matches,scrollY
+                }),width)),{cause:error});
+              });
               // WebKit can time out on locator visibility after the responsive resize
               // even when its own final DOM reports a visible 280x44 HOME button.
               // Synchronize and assert the exact HOME control via native layout;
@@ -4585,10 +4590,22 @@ async function assertTestAriaStatic(browser, engine) {
             // while WebKit scrolls/paints the previously revealed homepage forms.
             const homeRoute=url.pathname==='/';
             // The previous modal or carousel may still be releasing the page.
-            // A closed Radix overlay can intercept the next genuine tap until
-            // its exit animation unmounts. Wait for unlock AND overlay removal.
-            await page.waitForFunction(()=>document.body.style.position!=='fixed'&&document.documentElement.style.overflow!=='hidden'&&
-              !document.querySelector('div[data-state="closed"].fixed.inset-0'),null,{timeout:5000});
+            // Wait for body unlock AND absence of a hit-testable exit overlay.
+            // A retained but hidden or pointer-events:none node cannot intercept
+            // taps. activateFixtureControl still hit-tests each real form control.
+            const closedFullScreen='div[data-state="closed"].fixed.inset-0';
+            await page.waitForFunction(selector=>document.body.style.position!=='fixed'&&document.documentElement.style.overflow!=='hidden'&&
+              ![...document.querySelectorAll(selector)].some(el=>{
+                const s=getComputedStyle(el),r=el.getBoundingClientRect();
+                return s.pointerEvents!=='none'&&s.visibility==='visible'&&s.display!=='none'&&r.width>0&&r.height>0;
+              }),closedFullScreen,{polling:100,timeout:5000}).catch(async error=>{
+                throw new Error('Form is still blocked after closing dialog: '+JSON.stringify(await page.evaluate(selector=>({
+                  bodyPosition:document.body.style.position,rootOverflow:document.documentElement.style.overflow,scrollY,
+                  overlays:[...document.querySelectorAll(selector)].map(el=>{const s=getComputedStyle(el);return {
+                    pointerEvents:s.pointerEvents,visibility:s.visibility,display:s.display,rect:el.getBoundingClientRect().toJSON()
+                  };})
+                }),closedFullScreen)),{cause:error});
+              });
             const forms=page.locator('[data-lead-step-form]');
             const visibleIndices=await forms.evaluateAll(nodes=>nodes.flatMap((node,index)=>node.getClientRects().length&&node.getBoundingClientRect().height>0?[index]:[]));
             for(const i of visibleIndices){

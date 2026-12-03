@@ -14,10 +14,14 @@
       {
         "reference": "PR636 and actual 1363x936 production DOM",
         "decision": "The slot height and bottom prove when SK HOME navigation is offscreen. Let the existing bar float if the slot is below viewport; cookie state must not gate availability."
+      },
+      {
+        "reference": "CI 47065071344",
+        "decision": "Distinguish two asynchronous fixture waits from the passing dock assertion; use exact viewport and actual overlay interaction with failure diagnostics, no force click or timeout increase."
       }
     ]
   },
-  "fingerprint": "ae1611f9e62b9c02d72b12a2b4a3aa7073b726c6f698200ac8b613d56a2d4946",
+  "fingerprint": "37ffd4d3f2c367184ec9c27f9208efa349a4e50fe248d6f135ad41a5c2faa725",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared MobileDock change is narrow to HOME SK desktop and reuses actual geometry. Existing fresh-context browser fixture checks zero-scroll visibility with accepted cookies and after reload, existing returning geometry covers EN unchanged and all previous actions.",
@@ -31,8 +35,8 @@
     {
       "path": "scripts/check-web-runtime.cjs",
       "status": "updated",
-      "digest": "ae9c185da64c5a2ee7f935037d027f98d121709c1d824509c26906fc66dd5560",
-      "evidence": "The served bar was measured below the viewport after dismissing at 1363x936. Add behavior-aware zero-scroll visibility and hit testing and keep distinct slot checks.",
+      "digest": "6182327b19a671db5ba598db78fc7d07686f1268ba008f046763ce96234eb6f8",
+      "evidence": "The served bar was measured below the viewport after dismissing at 1363x936. Add behavior-aware zero-scroll visibility and hit testing and keep distinct slot checks. First candidate passed both arrival fixtures; WebKit timed out at responsive viewport settlement and closed overlay wait. Timer polling keeps the exact viewport assertions and guards actual interactive overlay plus body unlock with diagnostics.",
       "approvedContract": "Marek-approved HOME navigation visible from arrival independently of banner state; 3.12.2026 follow-up.",
       "securityPreserved": true,
       "assertions": [
@@ -45,6 +49,11 @@
           "scenario": "SK and EN shared desktop geometry",
           "before": "Both marks expected in-flow at origin regardless of actual viewport.",
           "after": "SK uses existing floating layout when its slot would be outside viewport; EN remains in flow at origin."
+        },
+        {
+          "scenario": "HOME responsive viewport and EN form readiness in WebKit",
+          "before": "Animation frame wait for exact viewport and any closed overlay DOM node absent.",
+          "after": "Bounded timer wait for the same exact viewport; body unlock and absence of an interactive closed overlay, with each control still native-hit-tested."
         }
       ],
       "retained": [
