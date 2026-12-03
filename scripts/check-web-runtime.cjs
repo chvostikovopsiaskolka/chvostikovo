@@ -32,7 +32,7 @@ const selectedEngines = engines.filter(([name]) => engineSelection === "all" || 
 // fixture interactions; keep actual pointer input and native validation.
 function isPaidLeadFixture(page) { return new URL(page.url()).pathname==='/psia-skolka-kosice/'; }
 function isHomeCookieFixture(page) { return ['/', '/en/dog-daycare-kosice/','/en/dog-daycare-kosice'].includes(new URL(page.url()).pathname); }
-function isSlimCookieFixture(page) { return ['','/en/dog-daycare-kosice','/psia-skolka-kosice','/psia-skolka-pre-steniatka'].includes(new URL(page.url()).pathname.replace(/\/$/,'')); }
+function isSlimCookieFixture(page) { return !bellaris&&new URL(page.url()).pathname.replace(/\/$/,'')!=='/test-aria'; }
 
 async function centerFixtureControl(control) {
   await control.evaluate(async el=>{
@@ -163,39 +163,36 @@ async function assertLegacyCookieBrandSurface(page) {
 async function assertCookieBrandSurface(page) {
   const dialog=page.locator('[data-cookie-consent][role="dialog"]');
   if(!isSlimCookieFixture(page)){
-    if(await dialog.locator('[data-cookie-settings-link]').count()||await dialog.getAttribute('data-cookie-slim')!==null)throw new Error('Public cookie layout leaked to legacy route');
+    if(await dialog.locator('[data-cookie-settings-trigger]').count()||await dialog.getAttribute('data-cookie-slim')!==null)throw new Error('Public cookie layout leaked to legacy route');
     return assertLegacyCookieBrandSurface(page);
   }
-  const puppy=new URL(page.url()).pathname.replace(/\/$/,'')==='/psia-skolka-pre-steniatka';
-  if(puppy)await dialog.locator('[data-aria-cookie-head]').evaluate(image=>image.decode());
   await dialog.locator('[data-cookie-action="accept"]').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished.catch(()=>{}))));
-  const state=await dialog.evaluate((el,puppy)=>{
+  const state=await dialog.evaluate(el=>{
     const panel=el.querySelector('[data-cookie-panel]'),actions=el.querySelector('[data-cookie-actions]');
     const accept=actions.querySelector('[data-cookie-action="accept"]'),necessary=actions.querySelector('[data-cookie-action="necessary"]');
-    const customize=panel.querySelector('[data-cookie-settings-link]'),policy=panel.querySelector('a[href$="/cookies"]');
-    if(!accept||!necessary||!customize||!policy)return {missing:true};
-    const a=accept.getBoundingClientRect(),n=necessary.getBoundingClientRect(),p=panel.getBoundingClientRect(),image=el.querySelector('[data-aria-cookie-head]');
-    const linkStyle=getComputedStyle(customize),policyStyle=getComputedStyle(policy),panelStyle=getComputedStyle(panel);
-    const linkRow=panel.querySelector('[data-cookie-links]'),lr=linkRow?.getBoundingClientRect(),pr=policy.getBoundingClientRect(),cr=customize.getBoundingClientRect();
+    const settings=actions.querySelector('[data-cookie-settings-trigger]');
+    if(!accept||!necessary||!settings)return {missing:true};
+    const a=accept.getBoundingClientRect(),n=necessary.getBoundingClientRect(),g=settings.getBoundingClientRect(),p=panel.getBoundingClientRect();
     const hit=control=>{const r=control.getBoundingClientRect();return control.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));};
+    const panelStyle=getComputedStyle(panel);
     return {height:p.height,inside:p.left>=0&&p.right<=innerWidth+1&&p.top>=0&&p.bottom<=innerHeight+1,
-      compact:el.hasAttribute('data-cookie-slim')&&(puppy?el.getAttribute('aria-modal')==='true':el.getAttribute('aria-modal')==='false'&&el.hasAttribute('data-cookie-compact'))&&p.height<=(puppy?220:180),
-      layout:actions.children.length===2&&!actions.querySelector('[data-cookie-action="customize"]')&&Math.abs(a.top-n.top)<2&&n.right<a.left&&Math.abs(a.width-n.width)<2,
-      links:!!lr&&customize.parentElement===linkRow&&policy.parentElement===linkRow&&customize.previousElementSibling===policy&&Math.abs(pr.top-cr.top)<=2&&pr.right<=cr.left&&pr.left>=lr.left-1&&cr.right<=lr.right+1&&linkStyle.textDecorationLine.includes('underline')&&policyStyle.textDecorationLine.includes('underline')&&linkStyle.color===policyStyle.color&&linkStyle.fontWeight===policyStyle.fontWeight,
-      columns:!el.hasAttribute('data-cookie-link-columns')||(Math.abs((pr.left+pr.right-n.left-n.right)/2)<2&&Math.abs((cr.left+cr.right-a.left-a.right)/2)<2&&parseFloat(getComputedStyle(linkRow).marginTop)>=4),
-      targets:[a,n].every(r=>r.height>=44&&r.width>=44)&&[accept,necessary,customize].every(hit),
+      compact:el.hasAttribute('data-cookie-slim')&&el.getAttribute('aria-modal')==='false'&&el.hasAttribute('data-cookie-compact')&&p.height<=180,
+      layout:actions.children.length===3&&actions.lastElementChild===settings&&Math.abs(a.top-n.top)<2&&Math.abs(a.top-g.top)<2&&n.right<a.left&&a.right<g.left&&Math.abs(a.width-n.width)<2,
+      gear:settings.getAttribute('aria-haspopup')==='dialog'&&!!settings.getAttribute('aria-label')&&!!settings.querySelector('svg[aria-hidden="true"]'),
+      linksHidden:!panel.querySelector('[data-cookie-policy-link], [data-cookie-links], [data-cookie-action="customize"]'),
+      targets:[a,n,g].every(r=>r.height>=44&&r.width>=44)&&[accept,necessary,settings].every(hit),
       overflow:panel.scrollWidth>panel.clientWidth+1||panel.scrollHeight>panel.clientHeight+1,
       orange:getComputedStyle(accept).backgroundColor,dark:getComputedStyle(accept).color,
-      surface:parseFloat(panelStyle.borderTopLeftRadius)>0&&(puppy&&innerWidth>=640||panelStyle.backgroundImage.includes('gradient')),
-      portrait:puppy?!!image&&image.naturalWidth>=400&&image.naturalHeight>=400:!image};
-  },puppy);
-  if(!state.inside||!state.compact||!state.layout||!state.links||!state.columns||!state.targets||state.overflow||!state.portrait||!state.surface||!(state.orange==='rgb(255, 164, 20)'&&state.dark==='rgb(38, 50, 43)'||state.orange==='rgb(184, 46, 127)'&&state.dark==='rgb(255, 255, 255)'))throw new Error('Slim public cookie brand/layout: '+JSON.stringify(state));
+      surface:parseFloat(panelStyle.borderTopLeftRadius)>0&&panelStyle.backgroundImage.includes('gradient'),
+      portrait:!el.querySelector('[data-aria-cookie-head]')};
+  });
+  if(!state.inside||!state.compact||!state.layout||!state.gear||!state.linksHidden||!state.targets||state.overflow||!state.portrait||!state.surface||!(state.orange==='rgb(255, 164, 20)'&&state.dark==='rgb(38, 50, 43)'||state.orange==='rgb(184, 46, 127)'&&state.dark==='rgb(255, 255, 255)'))throw new Error('Slim public cookie brand/layout: '+JSON.stringify(state));
 }
 
 // Independent first-visit fixtures: no new viewport, scroll or consent state
 // is carried into the established HOME/LEAD/puppy interaction sequences.
 async function assertSlimCookieFirstVisit(browser,engine) {
-  for(const [route,reviewId] of [['/','recenzie'],['/en/dog-daycare-kosice/','reviews'],['/psia-skolka-kosice/',null],['/psia-skolka-pre-steniatka/',null]]){
+  for(const [route,reviewId] of [['/','recenzie'],['/en/dog-daycare-kosice/','reviews'],['/psia-skolka-kosice/',null],['/psia-skolka-pre-steniatka/',null],['/cookies/',null],['/en/cookies/',null]]){
     const context=await browser.newContext({viewport:{width:320,height:844},isMobile:true,hasTouch:true});
     try{
       await context.route('**/*',r=>['GET','HEAD'].includes(r.request().method())&&new URL(r.request().url()).origin===new URL(base).origin?r.continue():r.abort());
@@ -231,7 +228,38 @@ async function assertSlimCookieFirstVisit(browser,engine) {
         }
       }
       await page.setViewportSize({width:390,height:844});
-      await activateFixtureControl(notice.locator('[data-cookie-settings-link]'));
+      const gear=notice.locator('[data-cookie-settings-trigger]');
+      await gear.press('Enter');
+      await notice.getByRole('switch').first().waitFor({state:'visible'});
+      const english=route.startsWith('/en/');
+      const policy=notice.getByRole('link',{name:english?'Cookie policy':'Pravidlá používania cookies',exact:true});
+      const policyPath=english?'/en/cookies':'/cookies';
+      if(!await notice.getByRole('heading',{name:english?'Customize':'Prispôsobiť',exact:true}).isVisible())throw new Error('Cookie preference controls lack a heading '+route);
+      if(await policy.getAttribute('href')!==policyPath||!await policy.isVisible())throw new Error('Cookie policy unavailable from settings '+route);
+      const close=notice.getByRole('button',{name:english?'Close cookie settings':'Zavrieť nastavenia cookies',exact:true});
+      if(!await close.evaluate(el=>document.activeElement===el))throw new Error('Cookie settings did not receive focus '+route);
+      if(route==='/cookies/'){
+        const save=notice.locator('[data-cookie-action="customize"]');
+        await close.press('Shift+Tab');
+        if(!await save.evaluate(el=>document.activeElement===el))throw new Error('Cookie settings allowed reverse Tab to escape');
+        await save.press('Tab');
+        if(!await close.evaluate(el=>document.activeElement===el))throw new Error('Cookie settings allowed forward Tab to escape');
+      }
+      if(route==='/'||route==='/en/dog-daycare-kosice/'){
+        const [policyPage]=await Promise.all([context.waitForEvent('page'),policy.click()]);
+        await policyPage.waitForURL(u=>u.pathname.replace(/\/$/,'')===policyPath);
+        const heading=policyPage.getByRole('heading',{level:1});
+        await heading.waitFor({state:'visible'});
+        if(!/cookies|cookie policy/i.test(await heading.textContent()))throw new Error('Cookie policy popup missing '+route);
+        await assertCookieBrandSurface(policyPage);
+        await policyPage.close();
+      }
+      await notice.getByRole('switch').nth(1).click();
+      if(route.startsWith('/en/'))await close.click();
+      else await close.press('Escape');
+      await gear.waitFor({state:'visible'});
+      if(await page.evaluate(()=>localStorage.getItem('chvostikovo-cookies')!==null)||!await gear.evaluate(el=>document.activeElement===el))throw new Error('Closing cookie settings did not restore the no-consent notice '+route);
+      await gear.press('Enter');
       await notice.getByRole('switch').first().waitFor({state:'visible'});
       const choices=await notice.getByRole('switch').evaluateAll(nodes=>nodes.map(el=>[el.getAttribute('aria-checked'),el.disabled]));
       if(JSON.stringify(choices)!==JSON.stringify([['true',true],['false',false],['false',false],['false',false]])||await page.evaluate(()=>localStorage.getItem('chvostikovo-cookies')!==null))throw new Error('Opening first-visit settings grants consent '+route);
@@ -399,8 +427,14 @@ async function assertPaidAriaAdEntry(page, freshConsent=false) {
       if(state.consent!==null||state.pixel)throw new Error('Functional Aria chat must not grant consent or initialize Meta Pixel');
     }
     if(freshConsent){
-      await activateFixtureControl(cookies.locator('[data-cookie-settings-link]'));
-      await chat.locator('[data-cookie-chat-overlay]').getByRole('switch',{name:'Marketingové',exact:true}).waitFor({state:'visible'});
+      await activateFixtureControl(cookies.locator('[data-cookie-settings-trigger]'));
+      const nestedMarketing=chat.locator('[data-cookie-chat-overlay]').getByRole('switch',{name:'Marketingové',exact:true});
+      await nestedMarketing.waitFor({state:'visible'});
+      await cookies.getByRole('button',{name:'Zavrieť nastavenia cookies',exact:true}).press('Escape');
+      await cookies.locator('[data-cookie-settings-trigger]').waitFor({state:'visible'});
+      if(!await chat.isVisible()||await page.evaluate(()=>localStorage.getItem('chvostikovo-cookies')!==null))throw Error('Escaping nested cookie settings affected Aria or consent');
+      await activateFixtureControl(cookies.locator('[data-cookie-settings-trigger]'));
+      await nestedMarketing.waitFor({state:'visible'});
       await activateFixtureControl(cookies.locator('[data-cookie-action="necessary"]'));
       await cookies.waitFor({state:'hidden'});
       if(!await chat.isVisible())throw Error('Saving cookie choice must not close Aria');
@@ -1805,12 +1839,11 @@ async function assertTestAriaStatic(browser, engine) {
             const bubble = page.locator('[data-aria-cookie-bubble="true"]');
             await bubble.waitFor({ state: 'visible' });
             if (!await page.getByRole('button', { name: englishCookie ? 'Accept all' : 'Prijať všetky' }).isVisible() ||
-                !await page.getByRole('button', { name: englishCookie ? 'Customize' : 'Prispôsobiť' }).isVisible() ||
+                !await page.getByRole('button', { name: isSlimCookieFixture(page) ? (englishCookie ? 'Cookie settings' : 'Nastavenia cookies') : (englishCookie ? 'Customize' : 'Prispôsobiť'), exact:true }).first().isVisible() ||
                 !await cookieButton.isVisible())
               throw new Error('Aria cookie bubble lost equivalent accept, customize or reject options');
             if(brandPreviewCandidate)await assertCookieBrandSurface(page);
-            if(!isPaidLeadFixture(page)&&!isHomeCookieFixture(page)) {
-            if(!isHomeCookieFixture(page)) {
+            if(!isSlimCookieFixture(page)) {
             const head = bubble.locator('xpath=..').locator('img[alt*="Aria"]');
             const geometry = await Promise.all([bubble.boundingBox(), head.boundingBox()]);
             if (!geometry[0] || !geometry[1] || geometry[1].y >= geometry[0].y || geometry[1].y + geometry[1].height <= geometry[0].y)
@@ -1833,9 +1866,6 @@ async function assertTestAriaStatic(browser, engine) {
               });
               if (cookieGap > 6 || cookieGap < -1)
                 throw new Error('Aria cookie heading needs a compact gap before the description: ' + cookieGap);
-            }
-            } else if(await bubble.locator('xpath=..').locator('[data-aria-cookie-head]').count()) {
-              throw new Error('HOME cookie portrait must not return');
             }
             const cookieLock = await page.evaluate(() => ({
               rootOverflow: document.documentElement.style.overflow,

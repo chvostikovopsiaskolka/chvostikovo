@@ -2287,26 +2287,12 @@ body:has([data-form-dialog], [data-aria-chat], [data-aria-panel], [data-stand-li
 [data-cookie-slim][data-cookie-initial] #cookie-consent-title + p { margin-top: 2px; line-height: 1.25; }
 [data-cookie-slim][data-cookie-initial] [data-cookie-actions] { margin-top: 4px; }
 [data-cookie-slim][data-cookie-initial] [data-cookie-actions] > button { min-width: 0; min-height: 44px; padding-block: 4px; }
-[data-cookie-slim][data-cookie-initial] [data-cookie-links] { display: flex; align-items: baseline; flex-wrap: nowrap; gap: 8px; }
-[data-cookie-slim][data-cookie-initial] [data-cookie-links] > * { white-space: nowrap; }
+/* Two equal choices and a fixed 44px settings target on all public notices. */
+[data-cookie-slim][data-cookie-initial] [data-cookie-actions] {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) 44px;
+  align-items: stretch;
+}
 
-/* Align the two actions with their own columns on SK HOME and paid LEAD. */
-[data-cookie-link-columns][data-cookie-initial] [data-cookie-links] {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  justify-items: center;
-  align-items: start;
-  gap: 6px;
-  margin-top: 5px;
-  text-align: center;
-}
-[data-cookie-link-columns][data-cookie-initial] [data-cookie-links] > * {
-  white-space: normal;
-  min-width: 0;
-}
-@media (min-width: 640px) {
-  [data-cookie-link-columns][data-cookie-initial] [data-cookie-links] { column-gap: 8px; }
-}
 @media (max-width: 639px) {
   /* Paid LEAD only: lower the closed portrait and its greeting together.
      Never move the opened consent or chat dialog outside its safe area. */
@@ -2315,10 +2301,10 @@ body:has([data-form-dialog], [data-aria-chat], [data-aria-panel], [data-stand-li
   }
   /* Reclaim whitespace while the first notice shares the screen with the
      inline form and greeting. Keep all copy, media and 44px controls intact. */
-  body:has([data-cookie-link-columns][data-cookie-initial]:not([data-cookie-home])) .aria-brand-experiment.lead-brand-live [data-aria-lead-form-spacing] {
+  body:has([data-cookie-paid-lead][data-cookie-initial]) .aria-brand-experiment.lead-brand-live [data-aria-lead-form-spacing] {
     margin-top: 6px;
   }
-  body:has([data-cookie-link-columns][data-cookie-initial]:not([data-cookie-home])) .aria-brand-experiment.lead-brand-live [data-aria-lead-chat] [data-aria-speech] {
+  body:has([data-cookie-paid-lead][data-cookie-initial]) .aria-brand-experiment.lead-brand-live [data-aria-lead-chat] [data-aria-speech] {
     padding-block: 4px;
   }
 }
