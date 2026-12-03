@@ -83,8 +83,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v476';
-const APP_VERSION='2.0.149';
+const APP_BUILD='v477';
+const APP_VERSION='2.0.150';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -1128,7 +1128,30 @@ function vaccineExpiryMeterV471(until,today){
  const days=Math.round((end-start)/86400000);
  return {days,percent:Math.min(100,Math.max(0,(365-days)/365*100)),kind:days<3?'expired':days<30?'warning':'valid'};
 }
+// One visual status and icon; server eligibility and the D7 reminders are separate.
+function vaccineStatusLevelV477(until,today=bratislavaToday()){
+ const meter=vaccineExpiryMeterV471(until,today);
+ return !meter||meter.days<0?'expired':meter.days<30?'warning':'valid';
+}
+function vaccineStatusIconV477(level){
+ const icon=document.createElement('span');
+ icon.className='vacc-summary-icon-v473 vacc-status-icon-v477';icon.dataset.level=level;icon.setAttribute('role','img');
+ icon.setAttribute('aria-label',level==='expired'?'Neplatné alebo neúplné očkovanie':level==='warning'?'Blížiaci sa koniec platnosti':'Platné očkovanie');
+ const shape=level==='warning'?'<path class="vacc-status-shape-v477" d="M10.3 4.2a2 2 0 0 1 3.4 0l8 13.5A2 2 0 0 1 20 21H4a2 2 0 0 1-1.7-3.3z"/>':'<circle class="vacc-status-shape-v477" cx="12" cy="12" r="10"/>';
+ icon.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24">'+shape+'<path class="vacc-status-mark-v477" d="'+(level==='valid'?'m7.5 12 3 3 6-6':'M12 8v5m0 4h.01')+'"/></svg>';
+ return icon;
+}
+function dogVaccineStatusV477(dog){
+ if(!customerVaccinationsCompleteV96(dog))return 'expired';
+ const rows=(state.data?.vaccinations||[]).filter(v=>Number(v.dog_id)===Number(dog.id));
+ const types=['rabies','infectious','kennel_cough',...(rows.some(v=>v.vaccination_type==='lepto_l4')?['lepto_l4']:[])];
+ return types.some(type=>{
+  const latest=rows.filter(v=>v.vaccination_type===type&&v.valid_until).sort((a,b)=>String(b.valid_until).localeCompare(String(a.valid_until)))[0];
+  return latest&&vaccineStatusLevelV477(latest.valid_until)==='warning';
+ })?'warning':'valid';
+}
 function updateVaccinationStatusesV96(){
+  // Both locations share the display status; booking eligibility is unchanged.
   for(const [inputId,statusId] of [['rabiesUntil','rabiesStatusV96'],['infectiousUntil','infectiousStatusV96'],['kennelUntil','kennelStatusV96'],['leptoL4UntilV211','leptoL4StatusV211']]){
     const box=$(statusId);if(!box)continue;
     const value=vaccinationValidityV96($(inputId)?.value||'');
@@ -1136,22 +1159,16 @@ function updateVaccinationStatusesV96(){
     box.textContent='';
     const until=$(inputId)?.value||'',today=typeof bratislavaClockV95==='function'?bratislavaClockV95().date:bratislavaToday(),meter=vaccineExpiryMeterV471(until,today),en=window.ChvostikovoLocale?.getLanguage?.()==='en';
     box.className='vaccine-validity-v96 '+(meter?.kind||'neutral');
-    const status=document.createElement('span');status.className='vacc-validity-label-v471';status.textContent=en?(meter?(meter.days<0?'Expired '+(-meter.days)+' days ago':meter.days===0?'Expires today':meter.days+' days remaining'):'Expiry date not entered'):value.text;
+    const status=document.createElement('span');status.className='vacc-validity-label-v471';status.textContent=meter?(meter.days<0?(en?'Expired '+(-meter.days)+(-meter.days===1?' day ago':' days ago'):'Platnosť skončila pred '+(-meter.days)+(-meter.days===1?' dňom':' dňami')):meter.days===0?(en?'Expires today':'Platnosť končí dnes'):(en?meter.days+(meter.days===1?' day remaining':' days remaining'):(meter.days>=2&&meter.days<=4?'Zostávajú ':'Zostáva ')+meter.days+' '+vaccinationDaysWordV96(meter.days))):(en?'Expiry date not entered':'Dátum platnosti nie je zadaný');
     if(meter){
       const track=document.createElement('div');track.className='vacc-expiry-track-v471';track.setAttribute('role','progressbar');track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');track.setAttribute('aria-valuenow',String(Math.round(meter.percent)));track.setAttribute('aria-label',en?'Final 365 days before expiry':'Posledných 365 dní do skončenia platnosti');track.setAttribute('aria-valuetext',status.textContent);track.title=track.getAttribute('aria-label');
       const fill=document.createElement('i');fill.style.width=meter.percent+'%';track.append(fill);box.append(track);
     }
-    const foot=document.createElement('div');foot.className='vacc-expiry-foot-v471';if(!meter)foot.append(status);
+    const foot=document.createElement('div');foot.className='vacc-expiry-foot-v471';foot.append(status);
     if(meter){const badge=document.createElement('span');badge.className='vacc-expiry-date-v471';const parts=until.split('-');badge.textContent=(en?'Valid until ':'Platnosť do ')+Number(parts[2])+'. '+Number(parts[1])+'. '+parts[0];foot.append(badge);}
     box.append(foot);
     // Display status only; the booking/D7 contract and expiry meter stay unchanged.
-    if(meter){
-      const level=meter.days<0?'expired':meter.days<30?'warning':'valid';
-      const icon=document.createElement('span');icon.className='vacc-summary-icon-v473';icon.dataset.level=level;icon.setAttribute('role','img');
-      icon.setAttribute('aria-label',level==='expired'?(en?'Expired vaccination':'Očkovanie po platnosti'):level==='warning'?(en?'Vaccination nearing expiry':'Blížiaci sa koniec platnosti'):(en?'Valid vaccination':'Platné očkovanie'));
-      icon.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><use href="#ci-'+(level==='valid'?'check':level==='warning'?'vaccine-warning-v473':'alert')+'"/></svg>';
-      box.append(icon);
-    }
+    box.append(vaccineStatusIconV477(vaccineStatusLevelV477(until,today)));
   }
   const l4=$('leptoL4DetailsV211');if(l4)l4.dataset.hasDate=String(!!$('leptoL4UntilV211')?.value);
 }
@@ -2898,18 +2915,12 @@ async function evaluate(){if(!state.session||!state.data)return;window.__custome
     const avatar=$('bookingDogAvatar');
     updateDogPhotoV260(avatar,dog,dog.name||'Fotka psíka');
     $('bookingDogName').textContent=dog.name||'Môj psík';
-    const required=['rabies','infectious','kennel_cough'];
-    const rows=(state.data?.vaccinations||[]).filter(v=>Number(v.dog_id)===Number(dog.id));
-    const complete=customerVaccinationsCompleteV96(dog);
-    const watched=rows.some(v=>v.vaccination_type==='lepto_l4')?[...required,'lepto_l4']:required;
-    const nearExpiry=complete&&watched.some(type=>{
-      const latest=rows.filter(v=>v.vaccination_type===type&&v.valid_until).sort((a,b)=>String(b.valid_until).localeCompare(String(a.valid_until)))[0];
-      return latest&&vaccinationValidityV96(latest.valid_until).kind==='warning';
-    });
+    const level=dogVaccineStatusV477(dog),complete=level!=='expired',nearExpiry=level==='warning';
     const vaccination=$('bookingVaccinationStatus');
     vaccination.className='dog-overview-status '+(!complete?'invalid':nearExpiry?'warning':'valid');
-    const vaccinationLabel=!complete?'Očkovania nie sú platné':nearExpiry?'Blížiaci sa koniec<br>platnosti očkovania':'Platné očkovania';
-    vaccination.innerHTML='<span class="overview-icon vacc-icon"><svg aria-hidden="true"><use href="#ci-'+(complete&&!nearExpiry?'check':'alert')+'"/></svg></span><span>'+vaccinationLabel+'</span>';
+    const vaccinationLabel=!complete?'Očkovania nie sú platné':nearExpiry?'Končí platnosť očkovania':'Platné očkovania';
+    vaccination.replaceChildren(vaccineStatusIconV477(!complete?'expired':nearExpiry?'warning':'valid'));
+    const vaccinationText=document.createElement('span');vaccinationText.textContent=vaccinationLabel;vaccination.append(vaccinationText);
     $('bookingVisitCount').querySelector('.overview-label').textContent='Návštevy v škôlke: '+totalVisits(dog);
   }
 
@@ -2950,6 +2961,7 @@ async function evaluate(){if(!state.session||!state.data)return;window.__custome
   function closeSettings(){$('dogSettingsModalV36')?.classList.add('hidden');document.documentElement.classList.remove('settings-open-v36')}
 
   function applyAll(){applyNav();applyHero();ensureSettings();setTimeout(relocateSettings,0)}
+  addCustomerHook('afterRenderDog',applyHero);
 
   addCustomerHook('afterRenderPassSummary',()=>{setTimeout(()=>{applyHero();applyNav()},0)});
   addCustomerHook('afterRenderDog',()=>{requestAnimationFrame(()=>{apply();applyAll()})});
@@ -3406,7 +3418,7 @@ async function evaluate(){if(!state.session||!state.data)return;window.__custome
     const sunday=previousIsoDayV95(from),parts=sunday.split('-').map(Number);
     const reminder={from,to:to.toISOString().slice(0,10),deadline:sunday,
       text:`Prosíme o rezerváciu miesta na nasledujúci týždeň do nedele ${parts[2]}. ${parts[1]}. do 20:00.`};
-    reminder.hidden=hasWeekBookingV337(reminder.from,reminder.to);
+    reminder.hidden=hasWeekBookingV337(reminder.from,reminder.to,selectedDog()?.id);
     const box=$('deadlineText');if(!box)return reminder;
     box.classList.toggle('hidden',reminder.hidden);
     box.querySelector('strong').textContent=reminder.text;
@@ -3600,24 +3612,23 @@ async function evaluate(){if(!state.session||!state.data)return;window.__custome
     button.classList.add('booking-swipe-v474');
     if(bookingSuccessShowingV474){
       button.hidden=false;button.disabled=true;button.dataset.swipeState='success';button.setAttribute('aria-busy','false');
-      button.innerHTML='<strong>Rezervácia úspešná</strong><small>Odoslaná na schválenie</small>';
+      button.innerHTML='<span class="booking-sent-v477"><span aria-hidden="true">✓</span><strong>Rezervácia odoslaná</strong></span>';
       button.setAttribute('aria-label','Rezervácia úspešne odoslaná na schválenie');return;
     }
     button.hidden=count===0;button.disabled=!count||submittingV37;button.setAttribute('aria-busy',String(submittingV37));
     button.dataset.swipeState=submittingV37?'pending':'ready';
     const days=count===1?'1 deň':count<5?count+' dni':count+' dní';
-    button.textContent=submittingV37?'Odosielam rezerváciu…':count?'Rezervujte potiahnutím':'Vyberte deň';
+    if(submittingV37)button.innerHTML='<span class="customer-boot-dots-v474 booking-dots-v477" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span>';
+    else button.textContent=count?'Rezervujte potiahnutím':'Vyberte deň';
     button.setAttribute('aria-label',submittingV37?'Odosielam rezerváciu…':count?'Rezervovať '+days:'Vyberte deň');
     button.style.removeProperty('--booking-swipe-x-v474');button.style.removeProperty('--booking-swipe-fill-v476');
   }
   async function finishBookingV474(){
-    const account=state.session?.user?.id,epoch=pickerEpochV157,button=$('bookingPickerSubmitV37');
-    bookingSuccessShowingV474=true;submittingV37=true;
-    if(button){bookingSubmitPresentationV474(button,selectedDatesV37.size);customerHapticV476(25);}
-    await new Promise(resolve=>setTimeout(resolve,700));
-    bookingSuccessShowingV474=false;submittingV37=false;
-    if(!state.session||state.session.user?.id!==account||pickerEpochV157!==epoch)return false;
-    closePickerV37();return true;
+    // Keep the accepted result visible until close or a new selection, without a timer.
+    bookingSuccessShowingV474=true;submittingV37=false;
+    customerHapticV476(25);
+    selectedDatesV37.clear();selectedTaxiByDateV91.clear();expandedTaxiDateV201=null;
+    renderPickerV37();return true;
   }
   function ensurePickerV37(){
     if($('bookingPickerV37'))return;
@@ -3653,9 +3664,9 @@ async function evaluate(){if(!state.session||!state.data)return;window.__custome
     document.addEventListener('keydown',event=>{if(event.key==='Escape'&&expandedTaxiDateV201&&!$('bookingPickerV37')?.classList.contains('hidden')){event.preventDefault();const date=expandedTaxiDateV201;expandedTaxiDateV201=null;renderPickerV37();$('bookingPickerTaxiByDayV91')?.querySelector('[data-taxi-toggle="'+date+'"]')?.focus();}});
   }
 
-  // This reminder is account-wide: a completed visit earlier this week counts too.
-  function hasWeekBookingV337(from,to){
-    const dogIds=new Set((state.data?.dogs||[]).map(d=>Number(d.id)));
+  // Planning defaults to all assigned dogs; overview reminders pass the relevant dog.
+  function hasWeekBookingV337(from,to,dogId=null){
+    const dogIds=new Set((state.data?.dogs||[]).filter(d=>dogId==null||Number(d.id)===Number(dogId)).map(d=>Number(d.id)));
     const inWeek=r=>dogIds.has(Number(r.dog_id))&&r.reservation_date>=from&&r.reservation_date<=to;
     const reservations=state.data?.reservations||[];
     const inactiveRows=reservations.filter(r=>!['booked','attended'].includes(r.status));
@@ -3761,6 +3772,7 @@ async function evaluate(){if(!state.session||!state.data)return;window.__custome
     $('bookingPickerDaysV37').querySelectorAll('[data-future-toggle]').forEach(b=>b.addEventListener('click',()=>{futureWeekExpandedV235=b.getAttribute('aria-expanded')!=='true';renderPickerV37()}));
     $('bookingPickerDaysV37').querySelectorAll('.booking-day-v37:not(:disabled)').forEach(btn=>btn.addEventListener('click',async()=>{
       if(checkingRenewalV157||submittingV37)return;
+      bookingSuccessShowingV474=false;
       const date=btn.dataset.date;
       /* v281: selecting a date never opens a permanentka modal or makes an extra RPC. */
       if(btn.dataset.contact==='true'){
@@ -3825,6 +3837,7 @@ async function evaluate(){if(!state.session||!state.data)return;window.__custome
       state.selectedDogId=Number(readySingle.id);
       renderDogSelector();renderPassSummary();renderDog();renderUpcoming();renderDays();
     }
+    bookingSuccessShowingV474=false;
     selectedDatesV37.clear();selectedTaxiByDateV91.clear();expandedTaxiDateV201=null;renewalCheckedDogV157=null;smartDaysDismissedV199=false;futureWeekExpandedV235=false;pickerErrorV95('');
     compactSeedPickerV437(pickerDaysV393(),extraDate);
     calendarMonthSelectionV445='';
@@ -3848,12 +3861,13 @@ async function evaluate(){if(!state.session||!state.data)return;window.__custome
   window.customerOverviewBookingGuidanceV442=()=>{
     const clock=bratislavaClockV95(),from=smartMondayV199(clock.date),to=smartShiftV199(from,6);
     const next=updateBookingDeadlineNoticeV127();
-    const missed=!pickerWeekEndedV442(clock)&&!hasWeekBookingV337(from,to);
+    const dogId=selectedDog()?.id;
+    const missed=!pickerWeekEndedV442(clock)&&!hasWeekBookingV337(from,to,dogId)&&!hasWeekBookingV337(next.from,next.to,dogId);
     const sundayAfterDeadline=new Date(clock.date+'T12:00:00Z').getUTCDay()===0&&clock.minutes>=1200;
     const remaining=Math.max(0,Math.round((Date.parse(next.deadline+'T12:00:00Z')-Date.parse(clock.date+'T12:00:00Z'))/86400000));
     const countdown=remaining===0?'Rezervujte dnes':remaining===1?'Na rezerváciu zostáva 1 deň':remaining<=4?`Na rezerváciu zostávajú ${remaining} dni`:`Na rezerváciu zostáva ${remaining} dní`;
     const deadlineText=remaining===0&&compactPickerV459()?'Rezervujte dnes do 20:00.':countdown+' · '+next.text.slice(next.text.indexOf('do nedele'));
-    return {from,to,missed,next:{...next,text:deadlineText,hidden:next.hidden||missed||sundayAfterDeadline}};
+    return {from,to,missed,dogId,dogName:(state.data?.dogs||[]).length>1?selectedDog()?.name||'':'',next:{...next,text:deadlineText,hidden:next.hidden||missed||sundayAfterDeadline}};
   };
   window.customerDesignRefreshCalendarV351=()=>renderPickerV37();
   window.customerDesignCanEditTaxi=row=>allowedTaxiEditV201(row);

@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 const {chromium,webkit}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'/playwright');
 const fixture=require('./liquid-v3-fixture.cjs');
 // Controlled touch events exercise the real boundary handler, not a standalone animation.
-async function rubberProof(page,ios){
+async function rubberProof(page,enabled){
  const sc=page.locator('#bellaOverviewScrollV454'),nav=page.locator('.bottom-nav');
  const fixed=await page.evaluate(()=>({nav:document.querySelector('.bottom-nav').getBoundingClientRect().toJSON(),profile:document.getElementById('bookingDogProfile').getBoundingClientRect().toJSON()}));
  const fire=async(type,dx=0,dy=0,multi=false,cancelable=true)=>sc.evaluate((el,{type,dx,dy,multi,cancelable})=>{
@@ -20,28 +20,28 @@ async function rubberProof(page,ios){
   return {scroll:el.scrollHeight,client:el.clientHeight,y:probe.getBoundingClientRect().top};
  });
  assert(short.scroll<=short.client+1,'short fixture has no native scroll range');
- if(ios){await page.waitForFunction(()=>document.getElementById('bellaOverviewScrollV454').classList.contains('rubber-short-v469'));assert.match(await sc.evaluate(el=>getComputedStyle(el).touchAction),/pan-x/);}
+ if(enabled){await page.waitForFunction(()=>document.getElementById('bellaOverviewScrollV454').classList.contains('rubber-short-v469'));assert.match(await sc.evaluate(el=>getComputedStyle(el).touchAction),/pan-x/);}
  for(const dy of [180,-180]){
-  await fire('touchstart');assert.equal(await fire('touchmove',0,dy),ios);
-  const delta=await value();if(ios){assert(Math.sign(delta)===Math.sign(dy)&&Math.abs(delta)>28&&Math.abs(delta)<=48,'bounded elasticity in both directions');const y=await page.locator('#rubberFixture').evaluate(el=>el.getBoundingClientRect().top);assert(Math.abs(y-short.y-delta)<1,'actual card pixels move');}else assert.equal(delta,0);
+  await fire('touchstart');assert.equal(await fire('touchmove',0,dy),true);
+  const delta=await value();if(enabled){assert(Math.sign(delta)===Math.sign(dy)&&Math.abs(delta)>28&&Math.abs(delta)<=48,'bounded elasticity in both directions');const y=await page.locator('#rubberFixture').evaluate(el=>el.getBoundingClientRect().top);assert(Math.abs(y-short.y-delta)<1,'actual card pixels move');}else assert.equal(delta,0);
   assert.deepEqual(await page.evaluate(()=>({nav:document.querySelector('.bottom-nav').getBoundingClientRect().toJSON(),profile:document.getElementById('bookingDogProfile').getBoundingClientRect().toJSON()})),fixed,'fixed surfaces do not move');
   await reset();
  }
- if(ios){await fire('touchstart');assert.equal(await fire('touchmove',0,160,false,false),false,'noncancelable short gesture');assert(await value()>28,'short edge feedback survives noncancelable WebKit move');await reset();}
+ if(enabled){await fire('touchstart');assert.equal(await fire('touchmove',0,160,false,false),false,'noncancelable short gesture');assert(await value()>28,'short edge feedback survives noncancelable WebKit move');await reset();}
  await fire('touchstart');assert.equal(await fire('touchmove',100,3),false);assert.equal(await value(),0);await reset();
  await fire('touchstart');assert.equal(await fire('touchmove',0,100,true),false);assert.equal(await value(),0);await reset();
- if(ios){
+ if(enabled){
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.waitForFunction(()=>matchMedia('(prefers-reduced-motion: reduce)').matches,null,{timeout:5000});
-  await fire('touchstart');assert.equal(await fire('touchmove',0,100),false,'reduced motion must not intercept edge gestures');assert.equal(await value(),0);await reset();
+  await fire('touchstart');assert.equal(await fire('touchmove',0,100),false,'reduced motion must not intercept edge gestures');assert.equal(await value(),0);assert(await sc.evaluate(el=>el.classList.contains('rubber-feedback-v477')),'opacity response remains with reduced motion');await reset();
   await page.emulateMedia({reducedMotion:'no-preference'});
   await page.waitForFunction(()=>matchMedia('(prefers-reduced-motion: no-preference)').matches,null,{timeout:5000});
  }
  await sc.evaluate(el=>{const probe=document.getElementById('rubberFixture');probe.style.height='1500px';el.scrollTop=200;});
- if(ios){await page.waitForFunction(()=>!document.getElementById('bellaOverviewScrollV454').classList.contains('rubber-short-v469'));assert.equal(await sc.evaluate(el=>getComputedStyle(el).touchAction),'auto');}
+ if(enabled){await page.waitForFunction(()=>!document.getElementById('bellaOverviewScrollV454').classList.contains('rubber-short-v469'));assert.equal(await sc.evaluate(el=>getComputedStyle(el).touchAction),'auto');}
  await fire('touchstart');assert.equal(await fire('touchmove',0,-100),false,'interior scroll is native');assert.equal(await value(),0);await reset();
  await sc.evaluate(el=>el.scrollTop=el.scrollHeight);
- await fire('touchstart');assert.equal(await fire('touchmove',0,-120),ios);if(ios)assert(await value()<-10);await reset();
+ await fire('touchstart');assert.equal(await fire('touchmove',0,-120),true);if(enabled)assert(await value()<-10);await reset();
  await sc.evaluate(el=>{document.getElementById('rubberFixture').remove();for(const [c,display]of window.__rubberOriginals)c.style.display=display;delete window.__rubberOriginals;el.scrollTop=0;});
  assert.deepEqual(await nav.boundingBox(),{x:fixed.nav.x,y:fixed.nav.y,width:fixed.nav.width,height:fixed.nav.height});
 }
@@ -106,10 +106,10 @@ if([320,390].includes(width)){
  const measure=()=>boot.evaluate(async n=>{const paws=[...n.querySelectorAll('[data-lane=up]')],dots=[...n.querySelectorAll('.customer-boot-dots-v474 i')],anim=[...dots,paws[0]].map(el=>el.getAnimations()[0]);if(anim.some(x=>!x))return {};await Promise.all(anim.map(x=>x.ready));anim.forEach(x=>x.pause());const sample=async t=>{anim.forEach(x=>x.currentTime=t);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return dots.map(x=>Number(getComputedStyle(x).opacity));};const first=await sample(150),all=await sample(950);anim[3].currentTime=900;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const opacity=Number(getComputedStyle(paws[0]).opacity);anim.forEach(x=>x.play());return {first,all,opacity,up:parseFloat(paws[0].style.top)>parseFloat(paws.at(-1).style.top),shapes:n.querySelectorAll('.customer-boot-shapes-v474').length,background:getComputedStyle(n.closest('#loading')).backgroundColor};});
  for(const reducedMotion of ['no-preference','reduce']){await page.emulateMedia({reducedMotion});const v=await measure();assert.deepEqual(v.first,[1,0,0]);assert.deepEqual(v.all,[1,1,1]);assert(v.opacity>.5&&v.up&&v.shapes===0&&v.background==='rgb(255, 255, 255)',JSON.stringify(v));}
  await page.emulateMedia({reducedMotion:'no-preference'});await page.evaluate(()=>loading(false));
- if(width===390)await rubberProof(page,type===webkit);
+ if(width===390)await rubberProof(page,true);
 }
 await page.evaluate(()=>scrollTo(0,document.body.scrollHeight));await page.waitForTimeout(100);assert.deepEqual(await nav.boundingBox(),before);
-await page.locator('#navDog').click();await page.waitForTimeout(440);assert.deepEqual(await nav.boundingBox(),before);if(width===390){const icon=page.locator('#navDog>:is(svg,.nav-icon-v36)');assert.equal(await icon.count(),1);assert.equal(await page.locator('#navDog svg').count(),1);assert(parseFloat(await icon.evaluate(el=>getComputedStyle(el).scale))>=1.19);await page.emulateMedia({reducedMotion:'reduce'});await page.locator('#navDog').click();assert.equal(await icon.evaluate(el=>getComputedStyle(el).scale),'none');assert.equal(await icon.evaluate(el=>Number(getComputedStyle(el).opacity)),.64);assert.deepEqual(await nav.boundingBox(),before);await page.emulateMedia({reducedMotion:'no-preference'});}
+await page.locator('#navDog').click();await page.waitForTimeout(440);assert.deepEqual(await nav.boundingBox(),before);if(width===390){const icon=page.locator('#navDog>:is(svg,.nav-icon-v36)');assert.equal(await icon.count(),1);assert.equal(await page.locator('#navDog svg').count(),1);assert(parseFloat(await icon.evaluate(el=>getComputedStyle(el).scale))>=1.19);await page.emulateMedia({reducedMotion:'reduce'});await page.locator('#navDog').click();await page.waitForFunction(()=>getComputedStyle(document.querySelector('#navDog>:is(svg,.nav-icon-v36)')).scale==='none');assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('#navDog>:is(svg,.nav-icon-v36)')).scale),'none');assert.equal(await page.evaluate(()=>Number(getComputedStyle(document.querySelector('#navDog>:is(svg,.nav-icon-v36)')).opacity)),.64);assert.deepEqual(await nav.boundingBox(),before);await page.emulateMedia({reducedMotion:'no-preference'});}
 if(type===webkit){await page.waitForFunction(()=>document.querySelector('.bottom-nav>.lg-v3-material')?.dataset.renderer==='fallback');assert.equal(await nav.locator('.lg-v3-output').count(),0);assert.equal(await nav.locator(':scope>.lg-v3-material').evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(255, 255, 255, 0.24)');}
 assert.deepEqual(errors,[]);assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'),'#ffffff');
 console.log('PASS dock milk/platform isolation/notice scroll/menu geometry',type.name(),width);
