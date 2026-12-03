@@ -164,11 +164,12 @@ async function assertCookieBrandSurface(page) {
     if(!accept||!necessary||!customize||!policy)return {missing:true};
     const a=accept.getBoundingClientRect(),n=necessary.getBoundingClientRect(),p=panel.getBoundingClientRect(),image=el.querySelector('[data-aria-cookie-head]');
     const linkStyle=getComputedStyle(customize),policyStyle=getComputedStyle(policy),panelStyle=getComputedStyle(panel);
+    const linkRow=panel.querySelector('[data-cookie-links]'),lr=linkRow?.getBoundingClientRect(),pr=policy.getBoundingClientRect(),cr=customize.getBoundingClientRect();
     const hit=control=>{const r=control.getBoundingClientRect();return control.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));};
     return {height:p.height,inside:p.left>=0&&p.right<=innerWidth+1&&p.top>=0&&p.bottom<=innerHeight+1,
       compact:el.hasAttribute('data-cookie-slim')&&(puppy?el.getAttribute('aria-modal')==='true':el.getAttribute('aria-modal')==='false'&&el.hasAttribute('data-cookie-compact'))&&p.height<=(puppy?220:180),
       layout:actions.children.length===2&&!actions.querySelector('[data-cookie-action="customize"]')&&Math.abs(a.top-n.top)<2&&n.right<a.left&&Math.abs(a.width-n.width)<2,
-      links:customize.parentElement===policy.parentElement&&customize.previousElementSibling===policy&&linkStyle.textDecorationLine.includes('underline')&&policyStyle.textDecorationLine.includes('underline')&&linkStyle.color===policyStyle.color&&linkStyle.fontWeight===policyStyle.fontWeight,
+      links:!!lr&&customize.parentElement===linkRow&&policy.parentElement===linkRow&&customize.previousElementSibling===policy&&Math.abs(pr.top-cr.top)<=2&&pr.right<=cr.left&&pr.left>=lr.left-1&&cr.right<=lr.right+1&&linkStyle.textDecorationLine.includes('underline')&&policyStyle.textDecorationLine.includes('underline')&&linkStyle.color===policyStyle.color&&linkStyle.fontWeight===policyStyle.fontWeight,
       targets:[a,n].every(r=>r.height>=44&&r.width>=44)&&[accept,necessary,customize].every(hit),
       overflow:panel.scrollWidth>panel.clientWidth+1||panel.scrollHeight>panel.clientHeight+1,
       orange:getComputedStyle(accept).backgroundColor,dark:getComputedStyle(accept).color,
@@ -215,6 +216,52 @@ async function assertSlimCookieFirstVisit(browser,engine) {
       const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('chvostikovo-cookies')));
       if(!saved?.necessary||saved.functional||saved.analytics||saved.marketing)throw new Error('Necessary-only choice changed '+route);
       console.log('PASS '+engine+' slim first-visit notice '+route+' 320/360/390/430/1440');
+    }finally{await context.close();}
+  }
+}
+
+// Exercise the real desktop dock's in-flow → floating → in-flow transition
+// independently of the old HOME fixtures and without saving cookie consent.
+async function assertStableHomeCookie(browser,engine) {
+  for(const route of ['/','/en/dog-daycare-kosice/']){
+    const context=await browser.newContext({viewport:{width:1440,height:900}});
+    try{
+      await context.route('**/*',r=>['GET','HEAD'].includes(r.request().method())&&new URL(r.request().url()).origin===new URL(base).origin?r.continue():r.abort());
+      const page=await context.newPage();
+      await page.goto(new URL(route,base).href,{waitUntil:'domcontentloaded'});
+      await page.locator('[data-cookie-home]').waitFor({state:'visible'});
+      await page.locator('[data-desktop-home-dock][data-hydrated="true"]').waitFor({state:'attached'});
+      await page.evaluate(()=>document.fonts.ready);
+      for(const [width,height] of [[1024,768],[1440,900],[1920,950],[390,844]]){
+        await page.setViewportSize({width,height});
+        const desktop=width>=1024;
+        const settle=async (y,floating)=>{
+          await page.evaluate(y=>scrollTo({top:y,behavior:'instant'}),y);
+          await page.waitForFunction(({y,floating,desktop})=>Math.abs(scrollY-y)<3&&(!desktop||document.querySelector('[data-desktop-home-dock]').getAttribute('data-desktop-floating')===String(floating)),{y,floating,desktop},{timeout:5000});
+          await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+        };
+        const sample=()=>page.evaluate(()=>{
+          const panel=document.querySelector('[data-cookie-panel]'),notice=document.querySelector('[data-cookie-home]'),dock=document.querySelector('[data-desktop-home-dock]'),bar=dock.querySelector('.mobile-dock-bar');
+          const p=panel.getBoundingClientRect(),d=bar.getBoundingClientRect(),s=dock.getBoundingClientRect();
+          return {top:p.top,bottom:p.bottom,height:p.height,clearance:innerHeight-p.bottom,dockTop:d.top,dockBottom:d.bottom,slot:s.top+scrollY,slotHeight:s.height,
+            fixed:getComputedStyle(notice).position==='fixed',floating:getComputedStyle(bar).position==='fixed'||getComputedStyle(dock).position==='fixed',
+            overflow:panel.scrollHeight>panel.clientHeight+1||panel.scrollWidth>panel.clientWidth+1,visible:getComputedStyle(notice).visibility==='visible',
+            hits:[...panel.querySelectorAll('[data-cookie-action]')].every(b=>{const r=b.getBoundingClientRect();return b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));})};
+        });
+        await settle(0,false);
+        const first=await sample();
+        const threshold=desktop?Math.max(32,Math.ceil(first.slot+first.slotHeight-height+8)):100;
+        for(const [y,floating] of [[threshold+40,true],[threshold+440,true],[threshold+940,true],[threshold+40,true],[0,false]]){
+          await settle(y,floating);
+          const next=await sample();
+          if(!next.fixed||!next.visible||next.overflow||!next.hits||Math.abs(next.top-first.top)>2||Math.abs(next.bottom-first.bottom)>2||Math.abs(next.height-first.height)>2||
+            (desktop&&(Math.abs(next.slot-first.slot)>2||Math.abs(next.slotHeight-first.slotHeight)>2||next.floating!==floating))||
+            (next.floating&&next.bottom>next.dockTop-4))
+            throw Error('HOME cookie jumps or overlaps dock '+route+' '+width+' scroll='+y+' '+JSON.stringify({first,next}));
+        }
+        await assertCookieBrandSurface(page);
+        console.log('PASS '+engine+' stable HOME cookie '+route+' '+width+'x'+height);
+      }
     }finally{await context.close();}
   }
 }
@@ -1613,7 +1660,7 @@ async function assertTestAriaMotion(browser, engine) {
       results.push({engine,scope:'navigation',status:'PASS'});
       continue;
     }
-    if (!bellaris && brandPreviewCandidate && runtimeScope==='full') { await assertBilingualLegalFooter(browser, engine); await assertFooterMapGeometry(browser, engine); await assertBilingualNavigation(browser,engine); await assertSlimCookieFirstVisit(browser,engine); }
+    if (!bellaris && brandPreviewCandidate && runtimeScope==='full') { await assertBilingualLegalFooter(browser, engine); await assertFooterMapGeometry(browser, engine); await assertBilingualNavigation(browser,engine); await assertSlimCookieFirstVisit(browser,engine); await assertStableHomeCookie(browser,engine); }
     for (const restricted of (runtimeScope==='aria-visual'?[false]:[false,true])) {
       const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
       // Each URL must start without a saved choice from the preceding URL.
