@@ -17,7 +17,7 @@
       }
     ]
   },
-  "fingerprint": "835daaaa84eb7d24c33f48f777a672f525a50dfa0193758fd2950d2dcdafc499",
+  "fingerprint": "ead5fdd895855dbd7b66160afe38ea2bdf86adaab51f3c0248130241ac294803",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared public cookie notice placement, explicit no-consent dismiss and cosmetic contour shadow on two current launchers only. Consent choices, forms, analytics hooks, route and asset bytes retain existing behavior; full gate preserved. Same HOME clearance measurement isolates style writes from observer notifications, deduplicating equal values without changing dimensions or consent. No changes to review text, rank, photos, colors, disclosure layout or carousel; geometry-only review observers defer style/state updates outside delivery to prevent feedback.",
@@ -54,6 +54,11 @@
           "scenario": "Two-dog application hidden-step FormData",
           "before": "The exact fixture for the first dog used a trailing-space synthetic value, and failure did not identify the mismatched field.",
           "after": "Two valid, distinct fixture values are asserted exactly along with owner and usage; failure names whether each field matches without dumping payload data."
+        },
+        {
+          "scenario": "Actual direct legal document navigation in an isolated browser context",
+          "before": "Second WebKit early abort prevented the legal route HTTP and heading assertions; the legal visit still shared context with the modal and PDF.",
+          "after": "Every direct visit uses a fresh context. One precise local WebKit navigation-only internal error is allowed a fresh context; every asserted status and heading remains mandatory and cannot be retried away."
         }
       ],
       "retained": [
@@ -64,9 +69,9 @@
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Reuse independent first-visit contexts in each engine; only a closed overlay is followed by a fresh reload before running established choice and settings interactions. No actual form submission. SK/EN legal footer separately closes and starts a fresh page for each privacy/cookie route; preserves the same browser context, href, content and consent checks."
+        "evidence": "Reuse independent first-visit contexts in each engine; only a closed overlay is followed by a fresh reload before running established choice and settings interactions. No actual form submission. SK/EN legal footer separately closes and starts a fresh page for each privacy/cookie route; preserves the same browser context, href, content and consent checks. Direct public documents have genuinely independent contexts; recovery is once only for a local WebKit navigation transport error before assertions, never for a failed HTTP or DOM check."
       },
-      "digest": "ad8c21b29e5dce639245421e81e9a99079e8b386cdff3bcb7c43a0e3c3e7c12f"
+      "digest": "838b50e2d2d1c514e86adcdb77c97dfefbb172a90de7bd2c20fd48552118f4e2"
     }
   ]
 }

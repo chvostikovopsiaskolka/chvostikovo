@@ -968,6 +968,32 @@ async function assertApplicationDogLayout(surface, engine, label) {
   }
 }
 
+async function assertDirectLegalRoute(browser,engine,target,origin) {
+  for(let attempt=0;attempt<2;attempt++){
+    const isolated=await browser.newContext({viewport:{width:320,height:844},isMobile:true,hasTouch:true});
+    try{
+      await isolated.route('**/*',route=>{
+        const request=route.request(), url=new URL(request.url());
+        return ['GET','HEAD'].includes(request.method())&&url.origin===origin?route.continue():route.abort();
+      });
+      const legal=await isolated.newPage();
+      let response;
+      try{
+        response=await legal.goto(new URL(target+'/',base).href,{waitUntil:'domcontentloaded',timeout:40000});
+      }catch(error){
+        // Known sporadic WebKit transport crash during read-only local CI navigation.
+        // Retry only once, on a fresh context. Never retry a bad HTTP response or assertion.
+        if(attempt!==0||engine!=='webkit'||!brandPreviewCandidate||
+           !String(error?.message||'').includes('page.goto: WebKit encountered an internal error'))throw error;
+        console.warn('Transient WebKit navigation in direct legal fixture; rechecking '+target+' in a fresh context.');
+        continue;
+      }
+      if(!response?.ok()||await legal.locator('main.site-brand h1').count()!==1)throw new Error('Legal route/brand missing '+target);
+      return;
+    }finally{await isolated.close();}
+  }
+}
+
 async function assertBilingualLegalFooter(browser, engine) {
   const origin = new URL(base).origin;
   for (const language of ['sk','en']) {
@@ -1027,15 +1053,10 @@ async function assertBilingualLegalFooter(browser, engine) {
         await page.keyboard.press('Escape');
         await dialog.waitFor({state:'hidden'});
       }
-      // Exercise both public routes independently. Reusing the same secondary
-      // page for a second cross-document navigation can terminate WebKit.
-      for(const target of [privacyPath,english?'/en/cookies':'/cookies']) {
-        const legal=await context.newPage();
-        try {
-          const response=await legal.goto(new URL(target+'/',base).href,{waitUntil:'domcontentloaded',timeout:40000});
-          if(!response?.ok()||await legal.locator('main.site-brand h1').count()!==1)throw new Error('Legal route/brand missing '+target);
-        } finally {await legal.close();}
-      }
+      // Separate the footer's modal/PDF context from each direct legal visit.
+      // The public route still has to load successfully and satisfy its DOM check.
+      for(const target of [privacyPath,english?'/en/cookies':'/cookies'])
+        await assertDirectLegalRoute(browser,engine,target,origin);
       results.push({engine,scope:'legal-footer',language,status:'PASS'});
     } finally {await context.close();}
   }
