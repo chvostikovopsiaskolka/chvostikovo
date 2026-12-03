@@ -1459,133 +1459,69 @@ async function assertPaidInterestModal(browser,engine){
 
 // Every new stateful scenario owns a fresh context. Never reuse the Hero/form
 // page for scroll, motion preference, viewport or lazy-image experiments.
-async function assertTestAriaMotion(browser, engine) {
-  for(const width of [320,360,390,430]) {
-    const context=await browser.newContext({viewport:{width,height:844},isMobile:true,hasTouch:true});
-    const events=[],errors=[];
-    await context.route('**/*',async route=>{
-      const request=route.request(),url=new URL(request.url());
-      if(request.method()==='POST') {
-        try { events.push(request.postDataJSON()); } catch {}
-      }
-      if(!['GET','HEAD'].includes(request.method())||url.origin!==new URL(base).origin)return route.abort();
-      return route.continue();
-    });
-    const page=await context.newPage();
-    page.on('pageerror',error=>errors.push(error.message));
-    try {
-      await page.goto(new URL('/test-aria/',base).href,{waitUntil:'domcontentloaded'});
-      await page.getByRole('button',{name:'Len nevyhnutné',exact:true}).click();
-      await page.evaluate(()=>document.documentElement.style.scrollBehavior='auto');
-      const guide=page.locator('[data-aria-test-motion]'),trigger=guide.locator('[data-aria-chat-trigger]');
-      await page.waitForFunction(()=>document.querySelector('[data-aria-test-motion]')?.dataset.ariaMotionReady==='true');
-      await page.waitForFunction(()=>document.querySelector('[data-aria-approved-frame]')?.dataset.ariaApprovedFrame==='4');
-      const phase=expected=>page.waitForFunction(expected=>document.querySelector('[data-aria-test-motion]')?.dataset.ariaTestMotion===expected,expected);
-      await phase('welcome');
-      const greeting=await guide.locator('[data-aria-bubble-greeting]').innerText();
-      if(!greeting.includes('Ahoj, volám sa Aria.') || await guide.locator('[data-aria-bubble-question]').count()!==2 ||
-         await guide.locator('[data-aria-bubble-question="pricing"]').innerText()!=='Aký je cenník škôlky?' ||
-         await guide.locator('[data-aria-bubble-question="requirements"]').innerText()!=='Aké sú podmienky prijatia?')throw Error('Original two-choice welcome changed');
-      const initial=await trigger.boundingBox();
-      if(!initial||initial.width<59||initial.width>85||initial.x<0||initial.y+initial.height>844)throw Error('Original mobile head bounds changed');
-      const fullSpeech=await guide.locator('[data-aria-speech]').boundingBox();
-      await page.screenshot({path:path.join(out,`aria-motion-${engine}-${width}-welcome.png`)});
-      await page.evaluate(()=>scrollTo({top:document.getElementById('aria-caretakers').offsetTop+100,behavior:'instant'}));
-      await phase('scrolling');
-      // Keep genuine document scrolling active through the short hide sequence.
-      for(let i=0;i<8;i++){await page.waitForTimeout(90);await page.evaluate(()=>scrollBy({top:18,behavior:'instant'}));}
-      const hidden=await guide.locator('[data-aria-message]').evaluate(el=>({opacity:getComputedStyle(el).opacity,inert:el.inert,hidden:el.getAttribute('aria-hidden')}));
-      if(hidden.opacity!=='0'||!hidden.inert||hidden.hidden!=='true')throw Error('Scrolling speech must be hidden and unfocusable');
-      if(await guide.locator('[data-aria-approved-frame]').getAttribute('data-aria-approved-frame')!=='0')throw Error('Scrolling must retain the approved one-eye frame');
-      const half=await trigger.boundingBox();
-      if(!half||half.x+half.width<initial.width*.4||half.y!==initial.y||half.width!==initial.width)throw Error('Aria disappeared or changed size during scroll');
-      await page.screenshot({path:path.join(out,`aria-motion-${engine}-${width}-scroll.png`)});
-      await phase('idle');
-      await page.waitForFunction(()=>document.querySelector('[data-aria-approved-frame]')?.dataset.ariaApprovedFrame==='4');
-      const prompt=guide.locator('[data-aria-idle-prompt]');
-      if(await prompt.innerText()!=='Opýtaj sa ma na čokoľvek.'||await guide.locator('[data-aria-speech] button').count()!==1)throw Error('Idle prompt changed');
-      const idle=await trigger.boundingBox(),speech=await guide.locator('[data-aria-speech]').boundingBox();
-      if(Math.abs(idle.x-initial.x)>1||idle.width!==initial.width||speech.width>=fullSpeech.width||speech.x<0||speech.x+speech.width>width+1)throw Error('Idle head position or smaller bubble geometry changed: '+JSON.stringify({initial,idle,speech,fullSpeech}));
-      await page.screenshot({path:path.join(out,`aria-motion-${engine}-${width}-idle.png`)});
-      // Tiny viewport movements must not hide/restart the assistant.
-      await page.evaluate(()=>scrollBy({top:1,behavior:'instant'}));await page.waitForTimeout(140);
-      await phase('idle');
-      const chat=page.locator('[data-aria-chat]');
-      await guide.getByRole('button',{name:'Opýtaj sa Arie',exact:true}).click();
-      await chat.waitFor({state:'visible'});
-      await chat.locator('[data-aria-chat-question="pricing"]').waitFor({state:'visible'});
-      if(await chat.locator('[data-aria-chat-question]').count()!==4)throw Error('Original chat greeting/options missing');
-      await chat.getByRole('button',{name:'Close',exact:true}).click();await chat.waitFor({state:'hidden'});
-      await page.waitForFunction(()=>document.documentElement.style.overflow!=='hidden'&&document.body.style.position!=='fixed');
-      await phase('idle');
-      await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await phase('welcome');
-      await guide.locator('[data-aria-bubble-question="requirements"]').waitFor({state:'visible'});
-      // System preference changes at runtime must cancel both frame and CSS motion.
-      await page.emulateMedia({reducedMotion:'reduce'});
-      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-      await page.evaluate(()=>scrollTo({top:400,behavior:'instant'}));await phase('scrolling');
-      const reduced=await guide.locator('[data-aria-chat-trigger]').evaluate(el=>getComputedStyle(el).transitionDuration);
-      if(reduced!=='0s')throw Error('Reduced motion must remove spatial transitions');
-      await phase('idle');
-      const frame=await guide.locator('[data-aria-approved-frame]').getAttribute('data-aria-approved-frame');
-      await page.waitForTimeout(800);
-      if(frame!=='4'||await guide.locator('[data-aria-approved-frame]').getAttribute('data-aria-approved-frame')!==frame)throw Error('Reduced motion frame must stay static');
-      // Confirm alpha and one-eye coverage in the actual served sprite.
-      const pixels=await page.evaluate(async()=>{
-        const el=document.querySelector('[data-aria-approved-frame]'),image=new Image();
-        image.src=getComputedStyle(el).backgroundImage.slice(5,-2);await image.decode();
-        const c=document.createElement('canvas');c.width=192;c.height=192;const x=c.getContext('2d');
-        const coverage=frame=>{x.clearRect(0,0,192,192);x.drawImage(image,frame*192,0,192,192,0,0,192,192);const p=x.getImageData(0,0,192,192).data;let min=192,max=0;for(let i=0;i<p.length;i+=4)if(p[i+3]>64){const px=(i/4)%192;min=Math.min(min,px);max=Math.max(max,px);}return max-min;};
-        const half=coverage(0),full=coverage(4);return{ratio:half/full,corner:x.getImageData(0,0,1,1).data[3]};
+async function assertTestAriaStatic(browser, engine) {
+  // Compare identical production launcher behavior with distinct portrait assets.
+  // Each route and viewport owns its own context; all external writes are blocked.
+  for(const width of [320,360,390,430,1280]) {
+    const sample=async pathname=>{
+      const context=await browser.newContext(width<640?{viewport:{width,height:844},isMobile:true,hasTouch:true}:{viewport:{width,height:900}});
+      const events=[],errors=[];
+      await context.route('**/*',async route=>{
+        const request=route.request(),url=new URL(request.url());
+        if(request.method()==='POST'){try{events.push(request.postDataJSON());}catch{}}
+        return ['GET','HEAD'].includes(request.method())&&url.origin===new URL(base).origin?route.continue():route.abort();
       });
-      if(pixels.corner!==0||pixels.ratio<.35||pixels.ratio>.65)throw Error('Approved transparent half-head sprite invalid: '+JSON.stringify(pixels));
-      if(width===390) {
-        const control=page.locator('#aria-hero-form form button:visible').first();
-        await control.evaluate(el=>scrollTo({top:scrollY+el.getBoundingClientRect().top-750,behavior:'instant'}));
-        await page.waitForFunction(()=>document.querySelector('[data-aria-controls-blocked]'),null,{timeout:3000}).catch(async()=>{
-          throw Error('Form protection did not engage: '+JSON.stringify(await page.evaluate(()=>({
-            guide:document.querySelector('[data-aria-test-motion]')?.outerHTML.slice(0,500),
-            speech:document.querySelector('[data-aria-message]')?.getBoundingClientRect().toJSON(),
-            buttons:[...document.querySelectorAll('#aria-hero-form form button')].map(e=>({text:e.textContent,rect:e.getBoundingClientRect().toJSON()}))
-          }))));
-        });
-        await control.evaluate(el=>{const r=el.getBoundingClientRect();if(!el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)))throw Error('Aria covers an enquiry control');});
-        await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await phase('welcome');
-        await page.emulateMedia({reducedMotion:'no-preference'});
-        await page.waitForFunction(()=>document.querySelector('[data-aria-approved-frame]')?.dataset.ariaApprovedFrame==='5',null,{timeout:32000});
-        await page.waitForFunction(()=>document.querySelector('[data-aria-approved-frame]')?.dataset.ariaApprovedFrame==='4');
-        await page.waitForTimeout(1000);
-        if(await guide.locator('[data-aria-approved-frame]').getAttribute('data-aria-approved-frame')!=='4')throw Error('Blink must return to a static frame, without a GIF loop');
-      }
-      if(events.some(event=>/lead_landing_aria/.test(JSON.stringify(event))))throw Error('TEST emitted a production Aria source');
-      if(errors.length)throw Error(errors.join('; '));
-      results.push({engine,route:'/test-aria/',width,scope:'aria-motion-isolated',status:'PASS'});
-      console.log('PASS isolated TEST Aria states '+engine+' '+width);
-    } finally {await context.close();}
-  }
-  const context=await browser.newContext({viewport:{width:1280,height:900}});
-  await context.route('**/*',r=>['GET','HEAD'].includes(r.request().method())&&new URL(r.request().url()).origin===new URL(base).origin?r.continue():r.abort());
-  try {
-    const sample=async route=>{
-      const page=await context.newPage();await page.goto(new URL(route,base).href,{waitUntil:'domcontentloaded'});
-      const cookie=page.getByRole('button',{name:'Len nevyhnutné',exact:true});if(await cookie.count())await cookie.click();
-      await page.locator('[data-aria-bubble-question="requirements"]').waitFor({state:'visible'});
-      await page.waitForFunction(()=>document.querySelector('[data-aria-speech]')?.dataset.ariaOutlineReady==='true');
-      const state=await page.locator('[data-aria-guide]').evaluate(el=>{
-        const head=el.querySelector('[data-aria-chat-trigger]'),r=head.getBoundingClientRect(),img=head.querySelector('img');
-        return {head:[r.x,r.y,r.width,r.height],src:img.getAttribute('src'),visibility:getComputedStyle(img).visibility,
-          choices:[...el.querySelectorAll('[data-aria-bubble-question]')].map(e=>e.textContent.trim()),
-          greeting:el.querySelector('[data-aria-bubble-greeting]').textContent.trim(),
-          sprite:el.querySelector('[data-aria-approved-frame]')?getComputedStyle(el.querySelector('[data-aria-approved-frame]')).display:'none'};
-      });
-      await page.evaluate(()=>scrollTo({top:200,behavior:'instant'}));await page.waitForTimeout(800);
-      if(await page.locator('[data-aria-message]').evaluate(el=>getComputedStyle(el).visibility)!=='visible')throw Error('Desktop speech changed on scroll');
-      await page.close();return state;
+      const page=await context.newPage();page.on('pageerror',error=>errors.push(error.message));
+      try {
+        await page.goto(new URL(pathname,base).href,{waitUntil:'domcontentloaded'});
+        await page.getByRole('button',{name:'Len nevyhnutné',exact:true}).click();
+        const guide=page.locator('[data-aria-guide]'),trigger=guide.locator('[data-aria-chat-trigger]');
+        const portrait=trigger.locator('img'),speech=guide.locator('[data-aria-speech]');
+        const testRoute=pathname==='/test-aria/';
+        const expectedAsset=testRoute?'aria-plush-':'aria-assistant-head-lead-';
+        await guide.locator('[data-aria-bubble-question="requirements"]').waitFor({state:'visible'});
+        await page.waitForFunction(()=>document.querySelector('[data-aria-speech]')?.dataset.ariaOutlineReady==='true');
+        await portrait.evaluate(img=>img.decode());
+        const initial=await guide.evaluate((el,expected)=>{
+          const img=el.querySelector('[data-aria-chat-trigger] img'),head=img.closest('button').getBoundingClientRect(),bubble=el.querySelector('[data-aria-speech]').getBoundingClientRect();
+          return {asset:img.src.includes(expected),size:img.naturalWidth>=400&&img.naturalHeight>=400,head:[head.x,head.y,head.width,head.height],inside:head.left>=-1&&head.right<=innerWidth+1&&bubble.left>=-1&&bubble.right<=innerWidth+1,
+            choices:[...el.querySelectorAll('[data-aria-bubble-question]')].map(e=>e.textContent.trim()),greeting:el.querySelector('[data-aria-bubble-greeting]').textContent.trim()};
+        },expectedAsset);
+        if(!initial.asset||!initial.size||!initial.inside||!initial.greeting.includes('Ahoj, volám sa Aria.')||JSON.stringify(initial.choices)!==JSON.stringify(['Aký je cenník škôlky?','Aké sú podmienky prijatia?']))throw Error('Static Aria welcome/portrait '+pathname+' '+JSON.stringify(initial));
+        const noMotion=async()=>{
+          if(await page.locator('[data-aria-test-motion], [data-aria-approved-frame], [data-aria-idle-prompt], [data-aria-idle-chat-cta]').count())throw Error('Retired TEST animation still mounted');
+          if(await guide.locator('[data-aria-message]').getAttribute('data-aria-suppressed')!=='false'||!await speech.isVisible())throw Error('Static speech disappeared');
+        };
+        await noMotion();
+        await page.evaluate(()=>{const hero=document.querySelector('main > section.hero-safe-top');scrollTo({top:scrollY+hero.getBoundingClientRect().bottom+80,behavior:'instant'});});
+        await guide.locator('[data-aria-bubble-interest-cta]').waitFor({state:'visible'});
+        await noMotion();
+        const after=await trigger.boundingBox();
+        if(!after||Math.abs(after.x-initial.head[0])>2||Math.abs(after.y-initial.head[1])>2||Math.abs(after.width-initial.head[2])>1||Math.abs(after.height-initial.head[3])>1)throw Error('Static Aria moved during scroll '+pathname);
+        await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+        await guide.locator('[data-aria-bubble-question="requirements"]').waitFor({state:'visible'});
+        await noMotion();
+        await trigger.click();
+        const chat=page.locator('[data-aria-chat]');
+        await chat.waitFor({state:'visible'});
+        await chat.locator('[data-aria-chat-question="pricing"]').waitFor({state:'visible'});
+        if(await chat.locator('[data-aria-chat-question]').count()!==4)throw Error('Original chat greeting/options missing');
+        const avatars=await chat.locator('img').evaluateAll(imgs=>imgs.map(img=>img.src));
+        if(!avatars.length||avatars.some(src=>!src.includes(expectedAsset)))throw Error('Chat portrait differs from launcher '+pathname);
+        await chat.getByRole('button',{name:'Close',exact:true}).click();await chat.waitFor({state:'hidden'});
+        await page.waitForFunction(()=>document.documentElement.style.overflow!=='hidden'&&document.body.style.position!=='fixed');
+        await noMotion();
+        if(testRoute&&events.some(event=>/lead_landing_aria/.test(JSON.stringify(event))))throw Error('TEST emitted a production Aria source');
+        if(errors.length)throw Error(errors.join('; '));
+        await page.screenshot({path:path.join(out,'aria-static-'+engine+'-'+width+(testRoute?'-test':'-lead')+'.png')});
+        return initial;
+      }finally{await context.close();}
     };
     const test=await sample('/test-aria/'),lead=await sample('/psia-skolka-kosice/');
-    if(JSON.stringify(test)!==JSON.stringify(lead))throw Error('TEST desktop differs from production Aria: '+JSON.stringify({test,lead}));
-    console.log('PASS unchanged desktop TEST/LEAD Aria '+engine);
-  }finally{await context.close();}
+    if(test.choices.join('|')!==lead.choices.join('|')||test.greeting!==lead.greeting||test.head.some((v,i)=>Math.abs(v-lead.head[i])>2))throw Error('TEST must match LEAD launcher except portrait '+JSON.stringify({test,lead}));
+    results.push({engine,route:'/test-aria/',width,scope:'aria-static-isolated',status:'PASS'});
+    console.log('PASS static TEST/LEAD Aria '+engine+' '+width);
+  }
 }
 
 (async () => {
@@ -1666,7 +1602,7 @@ async function assertTestAriaMotion(browser, engine) {
           const cookieButton = page.getByRole('button', { name: /Odmietnuť|Reject|Reject all|Len nevyhnutné|Necessary only/i }).first();
           await cookieButton.waitFor({ timeout: 10000 });
           const revisedLead=url.pathname==='/psia-skolka-kosice/' && await page.locator('[data-lead-hero-pills]').count()>0;
-          const animatedTest=url.pathname==='/test-aria/' && await page.locator('[data-aria-test-motion]').count()===1;
+          const paidTest=url.pathname==='/test-aria/' && await page.locator('[data-aria-lead-chat]').count()===1;
           if (brandPreviewCandidate && !bellaris && !revisedLead && ['/test-aria/', '/psia-skolka-kosice/'].includes(url.pathname)) {
             const palette = await page.evaluate(() => {
               const exp = document.querySelector('[data-aria-brand-experiment]');
@@ -2217,7 +2153,7 @@ async function assertTestAriaMotion(browser, engine) {
               if ((tabletSpeech.headGap < 2 || tabletSpeech.headGap > 5) || tabletSpeech.dockGap < 8 ||
                   tabletSpeech.left < 0 || tabletSpeech.right > tabletSpeech.viewport)
                 throw new Error('Paid tablet speech overlaps Aria head or dock: '+JSON.stringify(tabletSpeech));
-             } else if (animatedTest) {
+             } else if (paidTest) {
               // Approved replacement: TEST now uses the current paid launcher.
               if(await ariaDesktop.locator('[data-aria-section-navigation]').count() ||
                  !await ariaDesktop.locator('[data-aria-bubble-question="pricing"]').isVisible() ||
@@ -2485,7 +2421,7 @@ async function assertTestAriaMotion(browser, engine) {
                   firstFold.textOverflows || firstFold.proofHeight > firstFold.lineHeight * 1.55)
                 throw new Error('Aria first fold form or Google proof layout regressed at ' + width + ': ' + JSON.stringify(firstFold));
 
-              if (!animatedTest) {
+              if (!paidTest) {
               // Historical navigation-stage assertions apply only to that variant.
               // The puppy message starts at caretakers, never over the review gap
               // or the first contact form. Check both the live lead and preview.
@@ -2657,14 +2593,14 @@ async function assertTestAriaMotion(browser, engine) {
                 }))
                   throw new Error('Preview portrait must suppress the colored tap and click zone');
                 if (width === 390) {
-                  const chatCta = animatedTest ? trigger : page.locator('[data-aria-bubble-chat-cta]');
+                  const chatCta = paidTest ? trigger : page.locator('[data-aria-bubble-chat-cta]');
                   if (!await chatCta.isVisible() ||
-                      (!animatedTest && !await chatCta.getByText('Klikni a zisti viac').count()))
+                      (!paidTest && !await chatCta.getByText('Klikni a zisti viac').count()))
                     throw new Error('Bubble must show generic discover-more CTA');
                   const bubbleGeometry = await page.locator('[data-aria-speech]').boundingBox();
                   const ctaGeometry = await chatCta.boundingBox();
                   if (!bubbleGeometry || !ctaGeometry || ctaGeometry.height < 43 ||
-                      (!animatedTest && (ctaGeometry.x < bubbleGeometry.x - 1 ||
+                      (!paidTest && (ctaGeometry.x < bubbleGeometry.x - 1 ||
                       ctaGeometry.x + ctaGeometry.width > bubbleGeometry.x + bubbleGeometry.width + 1)))
                     throw new Error('Discover-more CTA must fit the bubble with a 44px touch target');
                   await chatCta.click();
@@ -2904,7 +2840,7 @@ async function assertTestAriaMotion(browser, engine) {
                 }
               }
 
-              if (!animatedTest) {
+              if (!paidTest) {
               if (url.pathname === '/test-aria/') {
                 await page.screenshot({ path: path.join(out, 'aria-' + engine + '-' + width + '-welcome.png') });
                 const initialSpeech = await aria.locator('[data-aria-message]').evaluate(el => ({
@@ -3046,7 +2982,7 @@ async function assertTestAriaMotion(browser, engine) {
               // Four widths receive screenshots and overlay checks. Run the
               // full wizard/modal journey at the original 320 and 390 widths.
               if (![320, 390].includes(width)) {
-                if (!animatedTest) {
+                if (!paidTest) {
               const caretakerPromptY = await page.evaluate(() => {
                   const section = document.getElementById('aria-caretakers');
                   if (!section) return -1;
@@ -5596,7 +5532,7 @@ async function assertTestAriaMotion(browser, engine) {
       await context.close();
     }
     // New scroll/motion state never precedes or mutates the original scenarios.
-    if(!bellaris && urls.some(url=>url.pathname==='/test-aria/')) await assertTestAriaMotion(browser,engine);
+    if(!bellaris && urls.some(url=>url.pathname==='/test-aria/')) await assertTestAriaStatic(browser,engine);
     } finally { await browser.close(); }
   }
   fs.writeFileSync(path.join(out, 'results.json'), JSON.stringify({ checkedAt: new Date().toISOString(), base, results }, null, 2));

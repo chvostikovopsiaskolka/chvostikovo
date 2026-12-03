@@ -1,31 +1,23 @@
 {
   "version": 2,
-  "base": "61e111665d96640563cd093e4cd5aae47f6daac9",
-  "fingerprint": "56116ff768ef178521312e0f1d1b93a356f8629227bba6aebfaceabc886a70e8",
+  "base": "820c02bf91c885a59aba8cd338f4daededcd4b80",
+  "fingerprint": "dd7f2c2592abcdd1456aa9a7bf923282700acca0d15733b99cad600428a713a5",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Exact main base; shared root consent component and strictly opt-in styling affect HOME SK/EN, paid LEAD (including direct chat) and puppy only. Preserve legacy TEST Aria and other routes, detailed settings, storage, analytics/marketing gating, legal links, scroll-lock and portal behavior. Existing impact test requires full public browser/form gate for shared consent. Review updates before any ref publication; local Git execution unavailable because DNS fails. CI must run candidate-bound test-sync and both browser engines; no runtime pass is claimed. First run 47046694213: chromium success, both engines passed new four-route geometry/settings fixtures; WebKit existing HOME CTA wait failed despite visible final DOM. Successor adjusts only that assertion's synchronization/visibility mechanism without relaxing its contract.",
+  "scopeEvidence": "Exact route-only conditional portrait and removal of TEST opt-in; shared assistant/chat/LEAD branches unchanged. Existing critical form source assertion updated only for the superseded opt-in. Former motion fixture replaced with static parity regression; existing FAQ, form and consent scenarios retained. Full required CI due to critical static guard. Asset verified against exact Git blob. Local browser not executed.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "route": "RELEASE-CHECK",
-    "snapshotSha": "bd115056cc9ab7f7a6a94e2d0bb7fbd72ae0f6c1",
+    "route": "CHV-MESSAGES",
+    "snapshotSha": "6addacb58d42a298972bca6054685f211c9a82fb",
     "applied": [
       {
-        "reference": "QA-SCOPE-01 / current repo AGENTS",
-        "decision": "Update existing runtime expectations and review full affected inventory before publication; preserve full required consent/form/engine gates."
+        "reference": "PR631 / PR632 web UX",
+        "decision": "Router matched PWA chat incorrectly; use actual web topic and shared LEAD component, preserve test-only route and analytics, keep new fixture in fresh contexts."
       },
       {
-        "reference": "PR613",
-        "decision": "Keep direct paid chat portal and independent consent, only replace initial customization selector."
-      },
-      {
-        "reference": "PR614 / PR620",
-        "decision": "Preserve nonmodal HOME and LEAD, bilingual copy, no portrait on those routes, existing dock clearance and modal settings; update superseded button order only."
-      },
-      {
-        "reference": "PR632 / TEST Aria isolation",
-        "decision": "Exact public route allowlist and scoped CSS; legacy browser assertion unchanged; new fold checks in fresh contexts."
+        "reference": "QA-SCOPE-01 / PR624",
+        "decision": "Synchronize superseded motion assertions with approved static behavior before push; preserve existing interaction and form regressions."
       }
     ]
   },
@@ -35,50 +27,33 @@
       "digest": "2f24710b93f651c0bb64183a7a37ec75245eb7e11720ecbc80b67243db484dc1",
       "status": "current",
       "securityPreserved": true,
-      "evidence": "Existing shared consent and unknown CSS classifier assertions already require full public form and browser checks; unchanged."
+      "evidence": "Existing fail-closed classifier for critical-form and shared route changes retained; required full checks unchanged."
     },
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "82b13cc168e47a733f0e5a5c861596d0196048df7d68fe7321fecf947a75d9d4",
+      "digest": "152f3160fb96a93afff72acf8eafc84786c740cc603ab627dbac16bcf8b992a7",
       "status": "updated",
-      "approvedContract": "Owner 03.12.2026: reduce initial HOME/LEAD/puppy/EN cookie height, inline Customize beside policy, Necessary only left and Accept all right equal width; TEST Aria excluded; preserve brand, text, settings, consent and 44px main targets.",
+      "approvedContract": "Owner 03.12.2026: replace TEST animated portrait with approved static plush Aria in launcher and chat, restore current LEAD chatbot behavior without motion experiment; production LEAD, puppy, consent, reviews, tracking and forms unchanged.",
       "securityPreserved": true,
-      "evidence": "Replace only superseded public initial three-button geometry and direct paid chat customization locator. Add fresh-context fold, geometry, access to settings and necessary-only choice at 320/360/390/430 and desktop; unchanged legacy and detailed setting checks. No browser execution yet. First candidate passed all new slim first-visit checks on both engines; existing HOME 320 WebKit locator timed out while diagnostic DOM showed the expected 280x44 visible mobile CTA and hidden desktop CTA. Use native exact HOME visibility/geometry/count in the same assertion, preserving text, two photos, no visible inline form/pair, and no revealed form; no product change. Full required gates pending on successor.",
+      "evidence": "Replace retired frame, blink and idle checks with static portrait and unchanged LEAD greeting, scroll boundary, chat portrait and tracking checks. Existing route scenarios select dockless layout by actual leadChat attribute, independent of motion. Existing regression checks preserved.",
       "assertions": [
         {
-          "scenario": "Public initial cookie layout",
-          "before": "Accept left, necessary right, third full-width Customize CTA (puppy legacy two rows).",
-          "after": "Necessary left and accept right, exactly two equal-width 44px buttons, inline underlined Customize matching policy, height and overflow checks."
+          "scenario": "TEST scroll and animation",
+          "before": "Sprite, half-head, idle prompt, blink and motion preference states",
+          "after": "No mounted motion/idle/sprite markers; same visible two-choice launcher with original LEAD interest switch and static portrait"
         },
         {
-          "scenario": "Paid chat direct entry",
-          "before": "Initial Customize button in cookie action grid.",
-          "after": "Inline settings button, existing consent portal containment and optional consent checks retained; add 360px."
-        },
-        {
-          "scenario": "First visit content",
-          "before": "Existing browser geometry after dismissing consent and dock clearance checks.",
-          "after": "Fresh contexts verify slim notice at 320/360/390/430/1440, visible first 44px of LEAD form and first HOME review byline above banner, settings open without granting consent."
-        },
-        {
-          "scenario": "Experiment exclusion",
-          "before": "Legacy cookie brand geometry tested.",
-          "after": "Legacy geometry remains, and public slim marker/settings link must be absent."
-        },
-        {
-          "scenario": "Existing HOME responsive CTA visibility",
-          "before": "WebKit locator wait can time out even when final native DOM shows the exact mobile CTA visible (280x44) and desktop CTA hidden; observed run 47046694213.",
-          "after": "Native DOM wait for exact responsive HOME CTA with nonzero layout and visible style, exactly one visible primary, same mobile text/photo/form/pair checks; desktop alignment and other routes unchanged."
+          "scenario": "TEST and LEAD portrait",
+          "before": "Same original asset desktop, animated sprite mobile",
+          "after": "Approved plush asset in TEST launcher and chat; original asset in LEAD; matching geometry and welcome"
         }
       ],
       "retained": [
-        "All existing detailed settings and consent save/reopen, policy, storage, Pixel, tracking, mock form submit and security checks.",
-        "Existing HOME/LEAD nonmodal scroll and direct paid Aria overlay containment; puppy and TEST Aria modal and portrait behavior.",
-        "Existing photo, review, navigation and form interactions."
+        "Existing FAQ and chat options, mocked forms and sources, lazy failure, consent, navigation, production route regressions"
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Added independent route contexts closed in finally, no added scroll/resize or consent mutations in existing sequences; existing direct chat width loop expanded only."
+        "evidence": "Separate new browser context per route and width, after prior interactions; all nonlocal requests and writes blocked."
       }
     }
   ]
