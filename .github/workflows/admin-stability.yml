@@ -59,8 +59,6 @@ jobs:
           if [ "${{ steps.customer-runtime-cache.outputs.cache-hit }}" != "true" ]; then
             npm install --prefix "$RUNNER_TEMP/chvo-admin-deps" --no-save --no-package-lock jsdom@26.1.0 typescript@5.8.3 @electric-sql/pglite@0.5.10 --no-audit --no-fund
           fi
-          mkdir -p tests/shared-v244
-          ln -s "$RUNNER_TEMP/chvo-admin-deps/node_modules" tests/shared-v244/node_modules
           echo "NODE_PATH=$RUNNER_TEMP/chvo-admin-deps/node_modules" >> "$GITHUB_ENV"
       - name: Resolve exact dependency cache inputs
         id: qa-profile-keys
@@ -103,6 +101,10 @@ jobs:
             result="$(node tools/customer-ci-impact.cjs "$BASE_SHA" "$HEAD_SHA" unit)"
             printf "%s\n" "$result" >> "$GITHUB_OUTPUT"
           fi
+      - name: Link isolated fixture runtime after exact clean checkout selection
+        run: |
+          mkdir -p tests/shared-v244
+          ln -s "$RUNNER_TEMP/chvo-admin-deps/node_modules" tests/shared-v244/node_modules
       - name: Preflight customer release version contract
         id: qa_mandatory_release
         env:
@@ -504,8 +506,17 @@ jobs:
           key: qa-customer-unit-${{ steps.qa-profile-keys.outputs.head }}
   liquid-v3-browser:
     runs-on: ubuntu-latest
+    # Same pinned preinstalled browser/runtime pattern as the accepted admin PR88.
+    # The full product browser gate remains required; no host apt installs.
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble
+      options: --ipc=host
+    defaults:
+      run:
+        shell: bash
     env:
       LIBGL_ALWAYS_SOFTWARE: "1"
+      PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
     steps:
       - uses: actions/checkout@v4
         with:
@@ -549,13 +560,6 @@ jobs:
             npm install --prefix "$RUNNER_TEMP/chvo-v3-browser" --no-save --no-package-lock playwright@1.62.1 pngjs@7.0.0 --no-audit --no-fund
           fi
           echo "CODEX_PRIMARY_RUNTIME_NODE_MODULES=$RUNNER_TEMP/chvo-v3-browser/node_modules" >> "$GITHUB_ENV"
-      - name: Reuse pinned Playwright browsers
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-1.62.1-${{ runner.os }}-${{ runner.arch }}
-      - name: Install required browser system dependencies and missing binaries
-        run: '"$RUNNER_TEMP/chvo-v3-browser/node_modules/.bin/playwright" install --with-deps chromium webkit'
       - name: Resolve exact dependency cache inputs
         id: qa-profile-keys
         shell: bash
@@ -597,6 +601,9 @@ jobs:
             result="$(node tools/customer-ci-impact.cjs "$BASE_SHA" "$HEAD_SHA" browser)"
             printf "%s\n" "$result" >> "$GITHUB_OUTPUT"
           fi
+      - name: Verify preinstalled browser engines without installing dependencies
+        run: |
+          node -e 'const p=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+"/playwright"); (async()=>{for(const t of [p.chromium,p.webkit]){const b=await t.launch(t===p.chromium?{args:["--no-sandbox"]}:{});await b.close();console.log("Preinstalled engine verified:",t.name())}})().catch(e=>{console.error(e);process.exitCode=1})'
       - name: Reproduce vendored optical bundle
         if: steps.impact.outputs.scope == 'full'
         run: |
