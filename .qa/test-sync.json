@@ -21,7 +21,7 @@
       }
     ]
   },
-  "fingerprint": "a83a1bca449a87a7d9ba929bdcdec7354a18b5c662b86f9b8e6547864e3fa110",
+  "fingerprint": "22da0b999a1ac09b150932969ed26a69481a6f77b753659551ba3d8311c8233f",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Two route imports and one transparent image. Existing launcher/chat share portraitSrc. Cookie import and TEST conditional are unchanged. Local Chrome 320/390/1280 verified both routes and TEST isolation; build, types, mobile dock, public content and impact tests pass. Required CI retains its fail-closed selector.",
