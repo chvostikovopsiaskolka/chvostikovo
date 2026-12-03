@@ -1,10 +1,10 @@
 {
   "version": 2,
-  "base": "85238d3ebad4f42928d425b7b2d14f27f45ff72c",
-  "fingerprint": "6e47eab2716941348947484fd4bd9f5235b96c5b036046c1bafba4953ae38f7c",
+  "base": "0f9834a25cce6bf6446db7b481b08648bb7d041b",
+  "fingerprint": "bb28ca48dbcbdce32cba5f3b4e00fed6fbff673c31a94606f493dd70ab2c4f71",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared ReviewCard and source ordering affect HOME, LEAD, puppy, EN and existing default consumers. Keep existing carousel, CTA/form, Aria, security and tracking checks. Existing unit scope classifier unchanged; full required CI retained. Additional order, identity, geometry and asset decode checks appended to existing browser fixture after prior interactions. Original photos cropped to 256px, exact Git blob hashes checked. Only confirmed publication subset included. No live/browser execution in this connector.",
+  "scopeEvidence": "Shared ReviewCard and source ordering affect HOME, LEAD, puppy, EN and existing default consumers. Keep existing carousel, CTA/form, Aria, security and tracking checks. Existing unit scope classifier unchanged; full required CI retained. Additional order, identity, geometry and asset decode checks appended to existing browser fixture after prior interactions. Original photos cropped to 256px, exact Git blob hashes checked. Only confirmed publication subset included. No live/browser execution in this connector. Integrated latest puppy release without changing its source or tests relative to new main. Single continuous curved SVG path measured on resize joins the review portrait's speech balloon; existing geometry check now asserts the tail aims at the portrait and the path closes without a seam.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -18,6 +18,10 @@
       {
         "reference": "HERO-MOBILE-01",
         "decision": "Small square explicit-size lazy images, flexible wrapping text and no new floating UI; retain existing native carousel geometry."
+      },
+      {
+        "reference": "Existing AriaLeadAssistant single speech path",
+        "decision": "Reuse continuous curved body-and-tail geometry for inline review cards, with responsive measurement, no Aria code change."
       }
     ]
   },
@@ -28,15 +32,15 @@
       "status": "current",
       "securityPreserved": true,
       "evidence": "Existing impact and fail-closed assertions reviewed and unchanged; shared review changes retain required checks.",
-      "approvedContract": "Owner-approved 16-review ordering, existing upper/lower split, original square dog portraits by exact review identity, localized small dog notes; preserve puppy priority and existing ten EN translations; no change to Aria, CTA, form or tracking."
+      "approvedContract": "Owner-approved 16-review ordering, existing upper/lower split, original square dog portraits by exact review identity, localized small dog notes; preserve puppy priority and existing ten EN translations; no change to Aria, CTA, form or tracking. The speech balloon and curved tail toward the photo are one joined outline, as requested."
     },
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "a4b4c923ce94371879236ccd5f38ae9a9f44fd503166be0e06e5895e99449b6c",
+      "digest": "451e7aae6b65f7400fc89da7909613aa70440507df0e8d81c8381bd1e27b8f2a",
       "status": "updated",
       "securityPreserved": true,
-      "evidence": "Add exact expected review order and puppy priority; validate portrait geometry at 320/390/1280, stable exact review identity, localized parent copy and real image decode. Existing assertions unchanged.",
-      "approvedContract": "Owner-approved 16-review ordering, existing upper/lower split, original square dog portraits by exact review identity, localized small dog notes; preserve puppy priority and existing ten EN translations; no change to Aria, CTA, form or tracking.",
+      "evidence": "Add exact expected review order and puppy priority; validate portrait geometry at 320/390/1280, stable exact review identity, localized parent copy and real image decode. Existing assertions unchanged. Preserve all latest puppy release assertions via insertion-only merge; test one closed SVG path and tail/photo geometry at existing widths.",
+      "approvedContract": "Owner-approved 16-review ordering, existing upper/lower split, original square dog portraits by exact review identity, localized small dog notes; preserve puppy priority and existing ten EN translations; no change to Aria, CTA, form or tracking. The speech balloon and curved tail toward the photo are one joined outline, as requested.",
       "assertions": [
         {
           "scenario": "Review ordering on SK/EN and puppy",
@@ -47,11 +51,17 @@
           "scenario": "Schoolmate note inside review card",
           "before": "Text-only cards without dog notes.",
           "after": "Exactly one square image/note for each confirmed author, none on other cards; correct dog, parent and language; decode 256px local assets."
+        },
+        {
+          "scenario": "Seamless portrait balloon",
+          "before": "Rounded rectangular note without tail.",
+          "after": "Single closed SVG outline extending to the photo with no separate triangle; resize geometry and original wrapping retained."
         }
       ],
       "retained": [
         "Existing native manual carousel pair geometry, pagination, no autoplay and section order.",
-        "Existing Hero, CTA, forms, attribution, chat, TEST Aria, puppy and storage/consent/security assertions."
+        "Existing Hero, CTA, forms, attribution, chat, TEST Aria, puppy and storage/consent/security assertions.",
+        "Latest puppy Hero badge, checker and footer/Aria clearance checks from main."
       ],
       "isolation": {
         "strategy": "after-existing",

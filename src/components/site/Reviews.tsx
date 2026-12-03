@@ -42,13 +42,48 @@ const SCHOOLMATE_REVIEWS: Partial<Record<string, SchoolmateReview>> = {
 };
 
 function SchoolmateReviewNote({ schoolmate, language }: { schoolmate: SchoolmateReview; language: "sk" | "en" }) {
+  const bubbleRef = useRef<HTMLParagraphElement>(null);
+  const [geometry, setGeometry] = useState<{ width: number; height: number } | null>(null);
+  useEffect(() => {
+    const bubble = bubbleRef.current;
+    if (!bubble) return;
+    const measure = () => {
+      const width = bubble.clientWidth, height = bubble.clientHeight;
+      if (width > 0 && height > 0) setGeometry(previous =>
+        previous?.width === width && previous.height === height ? previous : { width, height });
+    };
+    measure();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    observer?.observe(bubble);
+    window.addEventListener("resize", measure);
+    return () => { observer?.disconnect(); window.removeEventListener("resize", measure); };
+  }, []);
+  // As in Aria's speech balloon, a single closed path owns the body and curved tail.
+  // The tail extends into the existing 8px gap, keeping the portrait and copy in flow.
+  const path = geometry ? (() => {
+    const { width: w, height: h } = geometry;
+    const r = Math.min(12, w / 2, h / 2), mid = h / 2;
+    const half = Math.min(9, Math.max(0, mid - r));
+    return [
+      `M ${r} 0 L ${w-r} 0 Q ${w} 0 ${w} ${r}`,
+      `L ${w} ${h-r} Q ${w} ${h} ${w-r} ${h} L ${r} ${h} Q 0 ${h} 0 ${h-r}`,
+      `L 0 ${mid+half} C 0 ${mid+5} -4 ${mid+3} -7 ${mid+1}`,
+      `Q -8 ${mid} -7 ${mid-1} C -4 ${mid-3} 0 ${mid-5} 0 ${mid-half}`,
+      `L 0 ${r} Q 0 0 ${r} 0 Z`,
+    ].join(" ");
+  })() : null;
   const copy = language === "en"
     ? `My ${schoolmate.parent === "dad" ? "dad" : "mum"} wrote this about the daycare I love visiting.`
     : `Toto napísal${schoolmate.parent === "dad" ? " môj oco" : "a moja mamča"} o škôlke, ktorú veľmi ${schoolmate.dogGender === "female" ? "rada" : "rád"} navštevujem.`;
   return (
     <div data-review-schoolmate={schoolmate.dog} className="mt-1 flex w-full min-w-0 items-center gap-2">
       <img src={schoolmate.src} alt={schoolmate.dog} width={256} height={256} loading="lazy" decoding="async" className="size-12 shrink-0 rounded-lg object-cover sm:size-14" />
-      <p data-review-schoolmate-copy className="min-w-0 flex-1 rounded-xl bg-secondary/60 px-2.5 py-2 text-xs leading-snug text-forest sm:text-[13px]">{copy}</p>
+      <p ref={bubbleRef} data-review-schoolmate-copy className={"relative isolate flex min-h-12 min-w-0 flex-1 items-center px-2.5 py-2 text-xs leading-snug text-forest sm:text-[13px]" + (path ? "" : " rounded-xl bg-secondary/60")}>
+        {geometry && path && <svg aria-hidden="true" focusable="false" data-review-speech-outline viewBox={`0 0 ${geometry.width} ${geometry.height}`} preserveAspectRatio="none" className="pointer-events-none absolute inset-0 -z-10 h-full w-full overflow-visible fill-secondary/60">
+          <path d={path} />
+        </svg>}
+        <span className="min-w-0">{copy}</span>
+      </p>
     </div>
   );
 }
