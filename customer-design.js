@@ -10,9 +10,15 @@
   // Feedback stays on the tapped control; never scale or move the dock itself.
   const feedbackTimersV476=new WeakMap();
   document.addEventListener('click',event=>{
-    const control=event.target?.closest?.('.bottom-nav button,.bottom-nav a[href],#appView button,.booking-picker-v37 button');
+    const control=event.target?.closest?.('.bottom-nav button,.bottom-nav a[href],#appView button,.booking-picker-v37 button,.design-modal button,#dogDetailsModal button');
     if(!control||control.disabled||control.closest('[inert],.hidden')||control.id==='bookingPickerSubmitV37')return;
     if(control.closest('.bottom-nav')){clearTimeout(feedbackTimersV476.get(control));control.classList.add('nav-feedback-v476');feedbackTimersV476.set(control,setTimeout(()=>control.classList.remove('nav-feedback-v476'),420));}
+    else {
+      const feedback=node=>{if(!node?.isConnected)return;clearTimeout(feedbackTimersV476.get(node));node.classList.add('tap-feedback-v477');feedbackTimersV476.set(node,setTimeout(()=>node.classList.remove('tap-feedback-v477'),360));};
+      feedback(control);
+      // The calendar re-renders on selection: animate the actual replacement control.
+      if(control.matches('.booking-day-v37[data-date]'))requestAnimationFrame(()=>feedback(byId('bookingPickerDaysV37')?.querySelector('[data-date="'+control.dataset.date+'"]')));
+    }
     customerHapticV476(8);
   },true);
   function ensureModal() {
@@ -42,6 +48,7 @@
   }
   function showModal(title, subtitle, female = true) {
     const root = ensureModal(); modalReturn = document.activeElement;
+    byId('customerDesignModalBody').classList.remove('design-classmates-v477');
     root.classList.toggle('design-male', !female);
     byId('customerDesignModalTitle').textContent = title;
     byId('customerDesignModalSubtitle').textContent = subtitle;
@@ -172,14 +179,14 @@
   function openFriends(date) {
     if (!approvedForDate(date)) return;
     const updating=rosterDate===date&&!byId('customerDesignModal')?.classList.contains('hidden');
-    if(!updating)showModal('Kamaráti v škôlke', skDay(date)+' '+skDate(date),selectedDog()?.sex!=='male'); rosterDate=date;
-    const body=byId('customerDesignModalBody'); if(!updating)body.replaceChildren();
+    if(!updating)showModal('Spolužiaci v škôlke', skDay(date)+' '+skDate(date),selectedDog()?.sex!=='male'); rosterDate=date;
+    const body=byId('customerDesignModalBody'); if(!updating)body.replaceChildren();body.classList.add('design-classmates-v477');
     const rows=friends(date);
-    if(!rows.length){body.textContent='Zatiaľ tu nie sú ďalší kamaráti.';return;}
+    if(!rows.length){body.textContent='Zatiaľ tu nie sú ďalší spolužiaci.';return;}
     body.querySelector('p')?.remove();
     const wanted=new Set(rows.map(d=>String(d.dog_id||d.key||d.name)));
     [...body.children].forEach(row=>{if(!wanted.has(row.dataset.rosterKey))row.remove();});
-    rows.forEach((d,i)=>{const key=String(d.dog_id||d.key||d.name);let row=[...body.children].find(row=>row.dataset.rosterKey===key);if(!row){row=document.createElement('div');row.className='design-roster-row';row.dataset.rosterKey=key;row.append(photoNode(d,'design-friend-photo'),document.createElement('strong'));}else{const version=String(d.photo_updated_at||d.photo_path||d.photo_url?.split('?')[0]||'');const oldPhoto=row.querySelector('.design-friend-photo');if(oldPhoto?.dataset.photoVersion!==version)oldPhoto?.replaceWith(photoNode(d,'design-friend-photo'));}row.querySelector('strong').textContent=d.name||'Prihlásený škôlkar';if(body.children[i]!==row)body.insertBefore(row,body.children[i]||null);});
+    rows.forEach((d,i)=>{const key=String(d.dog_id||d.key||d.name);let row=[...body.children].find(row=>row.dataset.rosterKey===key);if(!row){row=document.createElement('div');row.className='design-roster-row';row.dataset.rosterKey=key;row.append(photoNode(d,'design-friend-photo'),document.createElement('strong'));}else{const version=String(d.photo_updated_at||d.photo_path||d.photo_url?.split('?')[0]||'');const oldPhoto=row.querySelector('.design-friend-photo');if(oldPhoto?.dataset.photoVersion!==version)oldPhoto?.replaceWith(photoNode(d,'design-friend-photo'));}row.dataset.anonymous=String(!!d.anonymous);row.querySelector('strong').textContent=d.name||'Prihlásený škôlkar';if(body.children[i]!==row)body.insertBefore(row,body.children[i]||null);});
   }
   // Calendar days in Bratislava; inclusive validity, independent of visits and DST.
   function passValidityV452(source){
@@ -241,7 +248,7 @@
     if(material)root.prepend(material);
   }
   // A locale switch doesn't change the account data; repaint just its pass presentation.
-  window.customerDesignRefreshLocaleV420=()=>{if(state.data){ticket();vaccineRenewalCardV470();}};
+  window.customerDesignRefreshLocaleV420=()=>{if(state.data){ticket();vaccineRenewalCardV470();if(byId('dogDetailsModal')?.dataset.mode==='vaccinations')updateVaccinationStatusesV96();}};
   // Presentation only; booking eligibility and capacity enforcement remain server-owned.
   function calendarCapacityLevelV439(day){
     return day.bookings_open===false?'closed':Number(day.available)<=0?'full':Number(day.occupied)>=6?'limited':'free';
@@ -256,13 +263,15 @@
     if(next.dataset.noticeText!==model.next.text){next.textContent=model.next.text;next.dataset.noticeText=model.next.text;}next.dataset.deadline=model.next.deadline;
     next.dataset.weekFrom=model.next.from;next.dataset.weekTo=model.next.to;next.hidden=!!model.next.hidden;
     missed.dataset.weekFrom=model.from;missed.dataset.weekTo=model.to;missed.hidden=!model.missed;
+    let dogLabel=block.querySelector('.design-guidance-dog-v477');
+    if(model.dogName){if(!dogLabel){dogLabel=document.createElement('small');dogLabel.className='design-guidance-dog-v477';block.prepend(dogLabel);}dogLabel.textContent=model.dogName;}else dogLabel?.remove();
     block.hidden=next.hidden&&missed.hidden;
   }
   // v450: visual-only, fail-closed account pilot. No account email or raw UUID in the bundle.
   const BELLA_PILOT_ACCOUNT_SHA256_V450='288c196a3d8f47da8e96737e2c1753be2db7b1864c406c95e312c7687e0dcd66';
   // Retain the former pilot identity for rollback. No assistant account is assigned yet.
   const BELLA_ASSISTANT_ACCOUNT_SHA256_V457='';
-  let bellaCheckedV450='',bellaAllowedV450='',bellaAssistantAllowedV457=false,bellaEpochV450=0,bellaSizeObserverV453=null;
+  let bellaCheckedV450='',bellaAllowedV450='',bellaAssistantAllowedV457=false,bellaEpochV450=0,bellaSizeObserverV453=null,bellaSizeFrameV477=0;
   const bellaAccountV450=()=>String(state.session?.user?.id||'');
   const bellaReadyV450=()=>!!bellaAccountV450()&&!!state.session?.access_token&&state.data?.profile?.status==='active'&&!!state.data?.dogs?.length;
   // v462: approved public presentation; the assistant remains separately hash-gated.
@@ -271,23 +280,26 @@
   const bellaEnabledV450=()=>bellaReadyV450()&&bellaAllowedV450===bellaAccountV450()&&bellaAssistantAllowedV457;
   window.customerOverviewPilotEnabledV457=overviewEnabledV457;
   window.customerBellaPilotEnabledV453=bellaEnabledV450;
-  // v468: local iOS edge elasticity. Never translate the scroll owner, profile or dock.
-  // A later Android bundle can explicitly opt in after WebView acceptance.
-  function installOverviewRubberV468(scroll){
+  // Local edge elasticity shares one handler across PWA content regions.
+  // Never translate the scroll owner, profile or dock; native bundles stay separate.
+  function installOverviewRubberV468(scroll,documentScroll=false){
     const root=document.documentElement;
-    if(!(/iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Macintosh/i.test(navigator.userAgent)&&navigator.maxTouchPoints>1)))return;
+    scroll.classList.add('rubber-content-v477');
     if(scroll.__rubberCleanupV468){scroll.__rubberRefreshV469?.();return;}
     const motion=matchMedia('(prefers-reduced-motion: reduce)'),portrait=matchMedia('(min-height:541px)');
-    let gesture=null,offset=0,timer=0;
+    let gesture=null,offset=0,timer=0,sizeFrame=0;
+    const range=()=>{const owner=documentScroll?document.scrollingElement:scroll;return {top:owner.scrollTop,max:Math.max(0,owner.scrollHeight-owner.clientHeight)};};
     // Decide touch ownership before Safari starts a gesture, not after its first move.
     function refreshShort(){
       if(gesture||offset||scroll.classList.contains('rubber-return-v468'))return;
-      scroll.classList.toggle('rubber-short-v469',active()&&scroll.scrollHeight<=scroll.clientHeight+1);
+      const short=active()&&!motion.matches&&range().max<=1;
+      if(scroll.classList.contains('rubber-short-v469')!==short)scroll.classList.toggle('rubber-short-v469',short);
     }
-    const active=()=>scroll.isConnected&&root.classList.contains('customer-ios-v171')&&root.classList.contains('overview-pilot-active-v457')&&portrait.matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.hidden&&!scroll.closest('.hidden,[inert]')&&!root.matches('.design-modal-open,.design-reservations-open,.support-chat-open-v52,.dog-details-open')&&!document.querySelector('.bottom-nav[inert]')&&(window.visualViewport?.scale||1)<=1.01;
+    const active=()=>scroll.isConnected&&root.classList.contains('customer-design')&&(documentScroll||root.classList.contains('overview-pilot-active-v457'))&&portrait.matches&&!document.hidden&&!scroll.closest('.hidden,[inert]')&&!root.matches('.design-modal-open,.design-reservations-open,.support-chat-open-v52,.dog-details-open')&&!document.querySelector('.bottom-nav[inert]')&&(window.visualViewport?.scale||1)<=1.01;
     function clear(){
       clearTimeout(timer);gesture=null;offset=0;
-      scroll.classList.remove('rubber-drag-v468','rubber-return-v468');
+      const classes=['rubber-drag-v468','rubber-return-v468','rubber-feedback-v477'].filter(name=>scroll.classList.contains(name));
+      if(classes.length)scroll.classList.remove(...classes);
       scroll.style.removeProperty('--overview-rubber-y-v468');refreshShort();
     }
     function finish(spring=true){
@@ -298,8 +310,8 @@
     }
     function start(event){
       if(!active()||event.touches.length!==1||event.target.closest('input,textarea,select,[contenteditable=true],[role=slider]')){clear();return;}
-      clear();const t=event.touches[0],max=Math.max(0,scroll.scrollHeight-scroll.clientHeight);
-      gesture={id:t.identifier,x:t.clientX,y:t.clientY,top:scroll.scrollTop<=1,bottom:scroll.scrollTop>=max-1,short:max<=1,dir:0};
+      clear();const t=event.touches[0],{top,max}=range();
+      gesture={id:t.identifier,x:t.clientX,y:t.clientY,top:top<=1,bottom:top>=max-1,short:max<=1,dir:0};
     }
     function move(event){
       if(!gesture)return;
@@ -311,13 +323,14 @@
         if(Math.abs(dx)>=Math.abs(dy)||!(dy>0&&gesture.top||dy<0&&gesture.bottom)){gesture=null;return;}
         gesture.dir=Math.sign(dy);
       }
+      if(motion.matches){scroll.classList.add('rubber-feedback-v477');return;}
       // A short scrollport owns vertical feedback via touch-action:pan-x; WebKit
       // can deliver a non-cancelable move even though it has no vertical range.
       // Do not discard that gesture. Long-content native scroll remains guarded.
       if(!event.cancelable&&!gesture.short){finish(false);return;}
       if(event.cancelable)event.preventDefault();
       const distance=Math.max(0,dy*gesture.dir-2);
-      offset=gesture.dir*48*distance/(distance+45);
+      offset=gesture.dir*36*distance/(distance+45);
       scroll.classList.add('rubber-drag-v468');
       scroll.style.setProperty('--overview-rubber-y-v468',offset.toFixed(2)+'px');
     }
@@ -329,15 +342,21 @@
     document.addEventListener('visibilitychange',guard);
     motion.addEventListener?.('change',guard);portrait.addEventListener?.('change',guard);
     const observer=new MutationObserver(guard);
-    const sizes=new ResizeObserver(refreshShort);
+    // Resize delivery may be shared by multiple PWA sections and Bella.
+    // Apply presentation classes after delivery, never during observer layout.
+    const sizes=new ResizeObserver(()=>{
+      if(!sizeFrame)sizeFrame=requestAnimationFrame(()=>{sizeFrame=0;refreshShort();});
+    });
     function watchChildren(){sizes.disconnect();sizes.observe(scroll);for(const child of scroll.children)sizes.observe(child);refreshShort();}
     const children=new MutationObserver(watchChildren);children.observe(scroll,{childList:true});
     scroll.__rubberRefreshV469=refreshShort;watchChildren();
     observer.observe(root,{attributes:true,attributeFilter:['class']});
     observer.observe(byId('bookingTab'),{attributes:true,attributeFilter:['class','inert','hidden']});
+    if(documentScroll)observer.observe(scroll,{attributes:true,attributeFilter:['class','inert','hidden']});
     const nav=document.querySelector('.bottom-nav');if(nav)observer.observe(nav,{attributes:true,attributeFilter:['inert','hidden']});
     scroll.__rubberCleanupV468=()=>{
       cancel();observer.disconnect();sizes.disconnect();children.disconnect();
+      if(sizeFrame)cancelAnimationFrame(sizeFrame);sizeFrame=0;
       scroll.classList.remove('rubber-short-v469');delete scroll.__rubberRefreshV469;
       scroll.removeEventListener('touchstart',start);scroll.removeEventListener('touchmove',move);
       scroll.removeEventListener('touchend',end);scroll.removeEventListener('touchcancel',cancel);
@@ -369,6 +388,7 @@
   function hideBellaAssistantV457(){
     document.documentElement.classList.remove('bella-pilot-active-v450');
     bellaSizeObserverV453?.disconnect();bellaSizeObserverV453=null;
+    if(bellaSizeFrameV477)cancelAnimationFrame(bellaSizeFrameV477);bellaSizeFrameV477=0;
     byId('customerBellaPilotV450')?.remove();
     byId('bookingTab')?.style.setProperty('--bella-height-v453','0px');
   }
@@ -487,7 +507,15 @@
     host.dataset.notice=String(!!copy.notice);
     if(host.parentElement!==overview)overview.append(host);
     if(!bellaSizeObserverV453&&typeof ResizeObserver==='function'){
-      bellaSizeObserverV453=new ResizeObserver(()=>{if(!bellaEnabledV450()||!host.isConnected)return;const height=host.getBoundingClientRect().height;if(height>0)overview.style.setProperty('--bella-height-v453',Math.ceil(height)+'px');});
+      bellaSizeObserverV453=new ResizeObserver(()=>{
+        if(bellaSizeFrameV477)return;
+        bellaSizeFrameV477=requestAnimationFrame(()=>{
+          bellaSizeFrameV477=0;if(!bellaEnabledV450()||!host.isConnected)return;
+          const height=Math.ceil(host.getBoundingClientRect().height),next=height+'px';
+          if(height>0&&overview.style.getPropertyValue('--bella-height-v453')!==next)
+            overview.style.setProperty('--bella-height-v453',next);
+        });
+      });
       bellaSizeObserverV453.observe(host);
     }
     document.documentElement.classList.add('bella-pilot-active-v450');
@@ -524,7 +552,7 @@
         if(!card){card=document.createElement('article');card.className='design-visit-card';card.dataset.visitDate=date;}
         if(card.dataset.status!==status){
           card.dataset.status=status;
-          card.innerHTML=`<div class="design-nearest-head">${icon('calendar')}<strong><span class="design-visit-label"></span>${esc(skDay(date).slice(0,2).toLowerCase())} ${esc(skDate(date).replace(/\s*20\d{2}$/, ''))}</strong><button type="button" class="design-visit-edit" aria-label="Upraviť rezerváciu na ${esc(skDate(date))}"><span aria-hidden="true">✎</span> Upraviť</button>${approved?'<span class="design-approved" aria-label="Schválená">✓</span>':status==='pending'?'<span class="design-visit-status pending" aria-label="Čaká na schválenie" title="Čaká na schválenie">?</span>':'<span class="design-visit-status rejected" aria-label="Zamietnutá" title="Zamietnutá">×</span>'}</div>${approved?'<div class="design-friends-line"><div class="design-friend-strip"></div></div>':`<p class="design-waiting-friends">${status==='pending'?'Čaká na schválenie. Kamarátov uvidíte po schválení rezervácie.':'Rezervácia bola zamietnutá.'}</p>`}<div class="design-visit-footer"><div class="design-visit-entries"></div>${approved?'<button type="button" class="design-friends-button design-friends-inline">Zobraziť kamošov v škôlke <span aria-hidden="true">›</span></button>':''}</div>`;
+          card.innerHTML=`<div class="design-nearest-head">${icon('calendar')}<strong><span class="design-visit-label"></span>${esc(skDay(date).slice(0,2).toLowerCase())} ${esc(skDate(date).replace(/\s*20\d{2}$/, ''))}</strong><button type="button" class="design-visit-edit" aria-label="Upraviť rezerváciu na ${esc(skDate(date))}"><span aria-hidden="true">✎</span> Upraviť</button>${approved?'<span class="design-approved" aria-label="Schválená">✓</span>':status==='pending'?'<span class="design-visit-status pending" aria-label="Čaká na schválenie" title="Čaká na schválenie">?</span>':'<span class="design-visit-status rejected" aria-label="Zamietnutá" title="Zamietnutá">×</span>'}</div>${approved?'<div class="design-friends-line"><div class="design-friend-strip"></div></div>':`<p class="design-waiting-friends">${status==='pending'?'Čaká na schválenie. Spolužiakov uvidíte po schválení rezervácie.':'Rezervácia bola zamietnutá.'}</p>`}<div class="design-visit-footer"><div class="design-visit-entries"></div>${approved?'<button type="button" class="design-friends-button design-friends-inline">Zobraziť spolužiakov v škôlke <span aria-hidden="true">›</span></button>':''}</div>`;
           if(approved)card.querySelector('.design-friends-button').addEventListener('click',event=>{void openFriendsPreparedV404(date,event.currentTarget)});
           card.querySelector('.design-visit-edit').addEventListener('click',()=>window.customerDesignEditReservation(date));
         }
@@ -537,7 +565,7 @@
           const rows=friends(date).slice(0,5),strip=card.querySelector('.design-friend-strip');
           reconcilePhotos(strip,rows);
           let empty=card.querySelector('.design-no-friends');
-          if(!rows.length&&!empty){empty=document.createElement('p');empty.className='design-no-friends';empty.textContent='Zatiaľ sa neprihlásil žiaden kamoš.';strip.after(empty);}
+          if(!rows.length&&!empty){empty=document.createElement('p');empty.className='design-no-friends';empty.textContent='Zatiaľ sa neprihlásil žiaden spolužiak.';strip.after(empty);}
           if(rows.length)empty?.remove();
         }
 
@@ -574,7 +602,7 @@
     ticket();vaccineRenewalCardV470();nearest();if(rosterDate){if(approvedForDate(rosterDate))openFriends(rosterDate);else closeModal();}
   }
   function reservationPresentationV360(root,preview=false){
-    root?.querySelectorAll('.reserved-roster-v37').forEach(details=>{const card=details.closest('[data-date]'),date=card?.dataset.date;if(!date||(!preview&&!approvedForDate(date)))return;const button=document.createElement('button');button.type='button';button.className='design-carousel-friends';button.textContent='Pozrite si kamošov v škôlke ›';if(!preview)button.addEventListener('click',()=>openFriends(date));details.replaceWith(button);});
+    root?.querySelectorAll('.reserved-roster-v37').forEach(details=>{const card=details.closest('[data-date]'),date=card?.dataset.date;if(!date||(!preview&&!approvedForDate(date)))return;const button=document.createElement('button');button.type='button';button.className='design-carousel-friends';button.textContent='Pozrite si spolužiakov v škôlke ›';if(!preview)button.addEventListener('click',()=>openFriends(date));details.replaceWith(button);});
   }
   window.customerGuideReservationPresentationV360=root=>reservationPresentationV360(root,true);
   const originalDays=customerRenderers.days;
@@ -639,8 +667,8 @@
       const taxiAllowed=window.customerDesignCanEditTaxi?.(selected)===true;
       const cancelAllowed=canCancel(selected);
       body.innerHTML=dogPicker+'<div class="design-edit-actions">'
-        +'<button type="button" data-edit-action="taxi" '+(taxiAllowed?'':'disabled')+'>🚕 '+(taxiLabel(selected.taxi_mode)?'Upraviť taxi':'Pridať taxi')+'</button>'
-        +'<button type="button" data-edit-action="cancel" '+(cancelAllowed?'':'disabled')+'>✕ Zrušiť rezerváciu</button></div>'
+        +'<button type="button" data-edit-action="taxi" '+(taxiAllowed?'':'disabled')+'><span aria-hidden="true">🚕</span><span>'+(taxiLabel(selected.taxi_mode)?'Upraviť taxi':'Pridať taxík')+'</span></button>'
+        +'<button type="button" data-edit-action="cancel" '+(cancelAllowed?'':'disabled')+'><span aria-hidden="true">✕</span><span>Zrušiť rezerváciu</span></button></div>'
         +(!taxiAllowed?'<p class="design-edit-hint">Taxík pri tejto rezervácii nemožno teraz upraviť.</p>':'');
       body.querySelectorAll('[data-edit-dog]').forEach(button=>button.addEventListener('click',()=>{
         selected=rows.find(r=>Number(r.dog_id)===Number(button.dataset.editDog))||selected;redraw();
@@ -679,6 +707,9 @@
   window.customerDesignPickerOpened=()=>{window.customerDesignPickerRender();document.documentElement.classList.add('design-reservations-open');byId('bookingTab').inert=true;};
   window.customerDesignPickerClosed=()=>{if(!byId('bookingTaxiEditV201')?.classList.contains('hidden')){byId('bookingTaxiEditV201')?.classList.add('hidden');window.customerDesignTaxiClosed();}byId('bookingPickerV37').inert=false;document.documentElement.classList.remove('design-reservations-open');byId('bookingTab').inert=false;};
   customerHooks.afterSwitchTab.push(()=>{window.closeBookingPickerV305?.();layout();});
+  // Reuse the same gesture owner for document-scrolled sections. Never translate
+  // the app/body or its fixed dock, and never fetch/reload for a visual pull.
+  for(const id of ['menuTab','dogTab','staffTab','messagesTab']){const section=byId(id);if(section)installOverviewRubberV468(section,true);}
   customerHooks.afterRenderDog.push(layout);customerHooks.afterRenderPassSummary.push(layout);customerHooks.afterBootstrap.push(layout);
   document.addEventListener('click',e=>{const single=e.target.closest('#bookingVaccinationStatus'),dual=e.target.closest('.dual-dog-status-v254');if(!single&&!dual)return;e.preventDefault();e.stopImmediatePropagation();openVaccineSummary(dual?Number(dual.dataset.dogOpenV254):state.selectedDogId);},true);
   // Consent or booking changes invalidate an already open roster immediately.

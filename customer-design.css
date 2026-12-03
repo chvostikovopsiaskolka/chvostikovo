@@ -1090,7 +1090,7 @@ html.customer-ios-v171.customer-liquid-v364 .bottom-nav{
  .customer-design .design-reservations-page #bookingPickerDaysV37 .booking-day-v37 strong{font-size:15px!important;letter-spacing:-.25px!important}
  .customer-design .design-reservations-page #bookingPickerDaysV37 .booking-day-v37 small{font-size:10px!important}
 }
-.design-edit-actions{display:grid;gap:11px}
+.design-edit-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
 .design-edit-actions button{display:flex;align-items:center;justify-content:flex-start;min-height:52px;padding:13px 15px;text-align:left;font:inherit;font-size:14px;font-weight:750;color:#344052;border:1px solid #e4dbe0;border-radius:13px;background:#fff}
 .design-edit-actions button[data-edit-action="taxi"]{border-color:#f4bd90;background:#fff4eb;color:#995016}
 .design-edit-actions button[data-edit-action="cancel"]{border-color:#f0c2c2;background:#fff4f4;color:#a13c3c}
@@ -1610,9 +1610,9 @@ html.customer-design #customerVaccineRenewalV470.design-vaccine-renewal-v470{box
 }
 html.customer-design #bookingPickerV37 #bookingPickerSubmitV37.booking-swipe-v474{position:relative;display:grid;align-content:center;justify-items:center;min-height:54px;padding:5px 48px!important;border-radius:28px!important;border:1px solid #f1c3d9!important;background:linear-gradient(to right,#f5b2d1 0 var(--booking-swipe-fill-v476,0%),#fff var(--booking-swipe-fill-v476,0%) 100%)!important;color:#743753!important;font-size:clamp(11.5px,3.4vw,14px)!important;box-shadow:0 3px 10px #d786a91a!important;touch-action:pan-y;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;overflow:hidden}
 html.customer-design #bookingPickerV37 #bookingPickerSubmitV37.booking-swipe-v474::before{content:'→';position:absolute;left:4px;top:50%;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#d96da4;color:white;font-size:25px;font-weight:800;transform:translate(var(--booking-swipe-x-v474,0px),-50%);box-shadow:0 3px 9px #b94d8040}
-html.customer-design #bookingPickerV37 #bookingPickerSubmitV37.booking-swipe-v474[data-swipe-state=pending]::before{content:'…';background:#d96da4;left:auto;right:4px;transform:translateY(-50%)}
+html.customer-design #bookingPickerV37 #bookingPickerSubmitV37.booking-swipe-v474[data-swipe-state=pending]::before{content:none}
 html.customer-design #bookingPickerV37 #bookingPickerSubmitV37.booking-swipe-v474[data-swipe-state=success]{background:#e8f8ed!important;border-color:#a9daba!important;color:#166534!important;opacity:1!important;pointer-events:none}
-html.customer-design #bookingPickerV37 #bookingPickerSubmitV37.booking-swipe-v474[data-swipe-state=success]::before{content:'✓';background:#21834e;left:auto;right:4px;transform:translateY(-50%)}
+html.customer-design #bookingPickerV37 #bookingPickerSubmitV37.booking-swipe-v474[data-swipe-state=success]::before{content:none}
 html.customer-design #bookingPickerV37 #bookingPickerSubmitV37.booking-swipe-v474 small{font-size:10px;font-weight:700;line-height:1.2}
 html.customer-design #bookingPickerV37 #bookingPickerSubmitV37.booking-swipe-v474:focus-visible{outline:3px solid #a93c76;outline-offset:3px}
 @media(prefers-reduced-motion:no-preference){html.customer-design #bookingPickerV37 #bookingPickerSubmitV37.booking-swipe-v474:not(.booking-swipe-drag-v474)::before{transition:transform 150ms ease}}
@@ -1623,6 +1623,33 @@ html.customer-design #bookingPickerV37 #bookingPickerSubmitV37.booking-swipe-v47
 @media(prefers-reduced-motion:no-preference){
  html.customer-design .bottom-nav .nav-feedback-v476>:is(svg,.nav-icon-v36),html.customer-design .bottom-nav .nav-feedback-v476 .booking-fab-symbol-v220>svg{opacity:1;animation:nav-feedback-v476 360ms cubic-bezier(.2,.8,.25,1)}
  @keyframes nav-feedback-v476{0%{scale:.86;opacity:.65}48%{scale:1.26;opacity:1}100%{scale:var(--nav-rest-scale-v476,1);opacity:1}}
- html.customer-design #bookingPickerV37 #bookingPickerSubmitV37.booking-swipe-v474[data-swipe-state=success]::before{animation:swipe-check-v476 260ms ease-out}
+ html.customer-design #bookingPickerV37 #bookingPickerSubmitV37.booking-swipe-v474[data-swipe-state=success] .booking-sent-v477>span{animation:swipe-check-v476 260ms ease-out}
  @keyframes swipe-check-v476{0%{scale:.72}65%{scale:1.12}100%{scale:1}}
+}
+
+/* v477: existing glass surfaces, compact classmates and local opacity feedback. */
+.design-modal-close{background:transparent!important;box-shadow:none!important;border:0!important;color:#111!important}
+#customerDesignModalBody.design-classmates-v477{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px}
+.design-classmates-v477 .design-roster-row{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-start;gap:8px;min-width:0;padding:12px 8px;border:1px solid #e8dbe5;border-radius:17px;background:#fff9;box-shadow:inset 0 1px 1px #fff,0 3px 12px #50304b0b;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.design-classmates-v477 .design-roster-row .design-friend-photo{width:64px;height:64px;border-radius:16px}
+.design-classmates-v477 .design-roster-row strong{max-width:100%;font-size:14px;line-height:1.3;text-align:center;overflow-wrap:anywhere}
+.design-edit-actions button{position:relative;isolation:isolate;justify-content:center;text-align:center;min-height:84px;min-width:0;padding:12px 8px;overflow-wrap:anywhere;background:#fff8!important;box-shadow:inset 0 1px 1px #fff,0 3px 12px #50304b0b;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.customer-design :is(#appView,#bookingPickerV37,#customerDesignModal,#dogDetailsModal) button.tap-feedback-v477{opacity:.64!important}
+html.customer-design #bookingPickerV37 #bookingPickerDaysV37 .booking-day-v37.tap-feedback-v477,
+html.customer-design #bookingPickerV37 #bookingPickerDaysV37 .calendar-row-v438 .booking-day-v37:is(.selected,.booked).tap-feedback-v477{opacity:.64!important}
+html.customer-design :is(.btn,.booking-day-v37,.design-edit-actions button,.design-modal-close):active:not(:disabled){opacity:.65}
+.booking-sent-v477{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;white-space:normal;text-align:center}
+.booking-sent-v477>span{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:#21834e;color:#fff;font-size:17px}
+html.customer-design #bookingPickerV37 #bookingPickerSubmitV37 :is(.booking-sent-v477,.booking-dots-v477){position:relative;z-index:1}
+html.customer-design #bookingPickerV37 #bookingPickerSubmitV37 .booking-dots-v477{width:auto;font-size:30px;line-height:1;letter-spacing:3px}
+html.customer-design #bookingPickerV37 #bookingPickerSubmitV37:is([data-swipe-state=pending],[data-swipe-state=success]){padding-inline:14px!important}
+@media(min-height:541px){
+ .rubber-content-v477.rubber-feedback-v477>*{opacity:.86;transition:opacity 160ms ease}
+ .rubber-content-v477:not(.rubber-feedback-v477)>*{transition-property:opacity;transition-duration:160ms}
+}
+@media(min-height:541px) and (prefers-reduced-motion:no-preference){
+ html.customer-design .rubber-content-v477:is(.rubber-drag-v468,.rubber-return-v468)>*{translate:0 var(--overview-rubber-y-v468,0px)}
+ html.customer-design .rubber-content-v477.rubber-drag-v468>*{transition:translate 0s}
+ html.customer-design .rubber-content-v477.rubber-return-v468>*{transition:translate 230ms cubic-bezier(.2,.8,.25,1)}
+ html.customer-design .rubber-content-v477.rubber-short-v469{touch-action:pan-x pinch-zoom!important}
 }

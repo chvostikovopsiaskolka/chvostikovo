@@ -44,7 +44,7 @@ async function scenario(count){
   assert.equal(w.document.getElementById('bellaOverviewScrollV454').firstElementChild.id,'customerInboxV363');
   assert.equal(w.document.getElementById('customerInboxV363').nextElementSibling.id,'designTicket','inbox precedes pass');
   assert.equal(w.document.getElementById('customerBulletinV229'),null,'visual board removed');
-  assert.match(w.document.querySelector('.design-friends-inline').textContent,/Zobraziť kamošov v škôlke/);
+  assert.match(w.document.querySelector('.design-friends-inline').textContent,/Zobraziť spolužiakov v škôlke/);
   let photo=w.document.querySelector('.design-friend-strip img');assert(photo);
   run("state.data.availability.days[0].dogs.push({dog_id:9,name:'Kamarát 2',sex:'male'},{dog_id:10,name:'Kamarát 3',sex:'female'},{dog_id:11,name:'Kamarát 4',sex:'male'});renderDog()");
   run("state.data.availability.days[0].dogs.push({dog_id:12,name:'Photo Friend',sex:'female',photo_url:'https://fixture.invalid/priority.jpg'});renderDog()");
@@ -153,12 +153,12 @@ async function scenario(count){
   noticeCase([],[],false,'recorded visit counts when upcoming reservations no longer contain it',[],[{dog_id:1,visit_date:'2099-01-05'}]);
   noticeCase([{...weekRequest,reservation_id:881,status:'approved'}],[{...weekRequest,id:881,status:'cancelled'}],true,'cancelled reservation cannot be revived by a stale approved request');
   noticeCase([{...weekRequest,status:'rejected'},{...weekRequest,id:882,status:'cancelled'}],[],true,'rejected and cancelled requests do not hide reminder');
-  noticeCase([{...weekRequest,reservation_date:'2099-01-12'}],[],true,'next-week booking does not suppress this-week reminder');
+  noticeCase([{...weekRequest,reservation_date:'2099-01-12'}],[],false,'valid next-week booking suppresses the generic missed-Sunday reminder');
   noticeCase([{...weekRequest,reservation_date:'2098-12-31'}],[],true,'previous-week booking does not suppress this-week reminder');
   noticeCase([{...weekRequest,dog_id:999}],[],true,'unassigned dog does not suppress account reminder');
   if(count===2){
-    noticeCase([{...weekRequest,dog_id:2}],[],false,'second dog counts while first dog is selected');
-    run('state.selectedDogId=2;renderDays()');assert.equal(w.document.getElementById('designWeekDeadline').hidden,true,'switching dogs preserves account-wide decision');
+    noticeCase([{...weekRequest,dog_id:2}],[],true,'second dog booking must not hide guidance for the first dog');
+    run('state.selectedDogId=2;renderDays()');assert.equal(w.document.getElementById('designWeekDeadline').hidden,true,'switching to the booked dog hides its reminder');
     run('state.selectedDogId=1');
   }
   noticeCase([],[],true,'no registration this week shows guidance');
@@ -187,7 +187,7 @@ async function scenario(count){
   nextWeekCase([{...nextRequest,status:'cancelled'},{...nextRequest,status:'rejected'}],[],false,'cancelled/rejected do not count');
   nextWeekCase([{...nextRequest,status:'approved',reservation_id:881}],[{...nextRequest,id:881,status:'cancelled'}],false,'cancelled reservation overrides stale approved request');
   nextWeekCase([{...nextRequest,dog_id:999}],[],false,'foreign dog does not hide reminder');
-  if(count===2)nextWeekCase([{...nextRequest,dog_id:2}],[],true,'sibling registration hides account-wide next-week reminder');
+  if(count===2)nextWeekCase([{...nextRequest,dog_id:2}],[],false,'sibling registration does not hide the selected dog next-week reminder');
   run(`state.data=JSON.parse(${JSON.stringify(registeredWeekFixture)});renderDays()`);
   w.__fixtureNowIso='2099-01-04T20:00:00Z';run('window.openBookingPickerV37()');
   assert.equal(w.document.getElementById('designWeekDeadline').hidden,true,'late-week notice does not appear on preceding Sunday');
@@ -229,7 +229,7 @@ async function scenario(count){
   run("api=async(payload)=>{globalThis.deadlinePayload=payload;const rows=(payload.dog_ids||[payload.dog_id]).map((dog_id,i)=>({id:800+i,dog_id,reservation_date:'2099-01-06',status:'pending',taxi_mode:'none',can_manage:true}));return payload.action==='request_dogs_bookings'?{data:{bookings:rows}}:{data:rows[0]}};");
   const tactile=[];Object.defineProperty(w.navigator,'vibrate',{configurable:true,value:ms=>{tactile.push(ms);return true;}});
   w.document.getElementById('bookingPickerSubmitV37').click();await new Promise(r=>setTimeout(r,40));assert(tactile.includes(25),'server-confirmed booking requests optional success haptic');
-  assert.equal(w.document.getElementById('bookingPickerSubmitV37').dataset.swipeState,'success','show success only after fixture server acceptance');assert.match(w.document.getElementById('bookingPickerSubmitV37').textContent,/Odoslaná na schválenie/);await new Promise(r=>setTimeout(r,720));assert(w.document.getElementById('bookingPickerV37').classList.contains('hidden'));
+  assert.equal(w.document.getElementById('bookingPickerSubmitV37').dataset.swipeState,'success','show success only after fixture server acceptance');assert.match(w.document.getElementById('bookingPickerSubmitV37').textContent,/Rezervácia odoslaná/);assert(!w.document.getElementById('bookingPickerV37').classList.contains('hidden'),'accepted result remains visible without an artificial timer');assert.equal(w.document.getElementById('designWeekDeadline').hidden,true,'local acceptance hides the warning without restart');run('window.closeBookingPickerV305()');assert(w.document.getElementById('bookingPickerV37').classList.contains('hidden'));
   assert.equal(run('deadlinePayload.action'),count===2?'request_dogs_bookings':'request_booking');
   assert.equal(run("state.data.requests.filter(r=>r.reservation_date==='2099-01-06').length"),count,'normal request includes every selected dog');
   run('api=window.__savedDeadlineApi;state.data=JSON.parse(beforeDeadlineFixture);renderDays();window.openBookingPickerV37()');photo=w.document.querySelector('.design-friend-strip img');
@@ -315,7 +315,7 @@ async function scenario(count){
   const modalPhoto=w.document.querySelector('.design-roster-row img');run('renderDog()');assert.equal(w.document.querySelector('.design-roster-row img'),modalPhoto);
   w.document.querySelector('.design-modal-close').click();
   const calendarLinks=w.document.querySelectorAll('#weekDays .design-carousel-friends');assert.equal(calendarLinks.length,1);
-  calendarLinks[0].click();await new Promise(resolve=>setTimeout(resolve,25));assert.equal(w.document.getElementById('customerDesignModalTitle').textContent,'Kamaráti v škôlke');w.document.querySelector('.design-modal-close').click();
+  calendarLinks[0].click();await new Promise(resolve=>setTimeout(resolve,25));assert.equal(w.document.getElementById('customerDesignModalTitle').textContent,'Spolužiaci v škôlke');w.document.querySelector('.design-modal-close').click();
   run("state.data.requests.push({id:71,dog_id:1,reservation_date:'2099-01-06',status:'pending'},{id:72,dog_id:1,reservation_date:'2099-01-07',status:'approved'},{id:73,dog_id:2,reservation_date:'2099-01-07',status:'approved'},{id:74,dog_id:1,reservation_date:'2099-02-01',status:'approved'});renderDog()");
   assert.equal(w.document.querySelectorAll('.design-visit-card').length,3,'one carousel card per date in next two weeks');
   assert.equal(w.document.querySelectorAll('.design-visit-card[data-status=pending] img').length,0,'pending visit reveals no friends');
@@ -359,7 +359,7 @@ async function scenario(count){
   assert.equal(w.document.querySelector('.design-visit-status.rejected'),null);assert.equal(w.document.querySelectorAll('.design-visit-card img').length,0);
 
   run("state.data.requests[0].status='approved';state.data.availability.days.forEach(d=>{d.dogs=[];d.anonymous_dogs=0});renderDog()");
-  assert.match(w.document.querySelector('.design-no-friends').textContent,/Zatiaľ sa neprihlásil žiaden kamoš/);
+  assert.match(w.document.querySelector('.design-no-friends').textContent,/Zatiaľ sa neprihlásil žiaden spolužiak/);
   assert.equal(w.document.querySelector('#designNearest h2').textContent,'📅 Moje rezervácie');
   assert.equal(w.document.getElementById('signupPhonePrefix').tabIndex,-1,'number is next in sequential phone input');
   run("state.data.notifications=[{id:123,notification_type:'dog_approved',read_at:null}]");

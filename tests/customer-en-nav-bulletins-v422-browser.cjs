@@ -2,6 +2,69 @@ const assert=require('node:assert/strict');
 const {chromium,webkit}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'/playwright');
 const {expect}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'/playwright/test');
 const fixture=require('./liquid-v3-fixture.cjs');
+// Independent contexts keep new modal/clock/mutation scenarios out of the
+// existing navigation and unread-state checks.
+async function customerUpdateV477(browser,engine,dogs,width){
+ const {page,context,errors}=await fixture(browser,dogs,width,engine.name());
+ try{
+  await page.clock.setFixedTime(new Date('2026-11-24T10:00:00Z'));
+  await page.evaluate(()=>{
+   state.data.requests=state.data.dogs.map((dog,i)=>({id:900+i,dog_id:dog.id,reservation_date:'2026-11-25',status:'approved',can_manage:true}));
+   state.data.availability.days=[{date:'2026-11-25',available:8,capacity:10,occupied:2,bookings_open:true,anonymous_dogs:state.data.dogs.length+1,dogs:[{dog_id:80,name:'Synthetic classmate',photo_url:'https://inbox.fixture/storage/classmate.png'},{dog_id:81,name:'Synthetic longer classmate name'}]}];
+   renderAll();
+  });
+  for(const lang of ['sk','en']){
+   await page.evaluate(l=>window.ChvostikovoLocale.setLanguage(l),lang);
+   await page.locator('.design-friends-inline').first().click();
+   await expect(page.locator('#customerDesignModalTitle')).toHaveText(lang==='en'?'Daycare classmates':'Spolužiaci v škôlke');
+   await expect(page.locator('.design-roster-row[data-anonymous="true"] strong')).toHaveText(lang==='en'?'Daycare classmate':'Prihlásený škôlkar');
+   if(lang==='en')await expect(page.locator('#customerDesignModalSubtitle')).toContainText('Wednesday');
+   await page.waitForFunction(()=>[...document.querySelectorAll('.design-classmates-v477 img')].every(i=>i.complete&&i.naturalWidth>0));
+   const grid=await page.locator('#customerDesignModalBody').evaluate(el=>{
+    const cards=[...el.querySelectorAll('.design-roster-row')],r=cards.map(c=>c.getBoundingClientRect());
+    return {count:r.length,two:r[0].width>80&&Math.abs(r[0].width-r[1].width)<1&&Math.abs(r[0].top-r[1].top)<1&&r[1].left>=r[0].right,fit:r.every(b=>b.left>=0&&b.right<=innerWidth),photos:cards.every(c=>c.querySelector('.design-friend-photo').getBoundingClientRect().width>=64),named:cards.every(c=>c.querySelector('strong').textContent.trim())};
+   });assert.deepEqual(grid,{count:3,two:true,fit:true,photos:true,named:true});
+   assert.equal(await page.locator('.design-modal-close').evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
+   if(process.env.V477_EVIDENCE_DIR&&dogs===1&&width===320)await page.locator('.design-modal-card').screenshot({path:require('node:path').join(process.env.V477_EVIDENCE_DIR,engine.name()+'-classmates-'+lang+'.png')});
+   await page.locator('.design-modal-close').click();
+   await page.evaluate(()=>window.customerDesignEditReservation('2026-11-25'));
+   const actions=await page.locator('.design-edit-actions').evaluate(el=>{const r=[...el.querySelectorAll('button')].map(b=>b.getBoundingClientRect());return {two:Math.abs(r[0].top-r[1].top)<1&&Math.abs(r[0].width-r[1].width)<1,height:r.every(b=>b.height>=84),fit:r.every(b=>b.left>=0&&b.right<=innerWidth)};});
+   assert.deepEqual(actions,{two:true,height:true,fit:true});
+   if(lang==='en'){await expect(page.locator('[data-edit-action="taxi"]>span').last()).toHaveText('Add transport');await expect(page.locator('[data-edit-action="cancel"]>span').last()).toHaveText('Cancel booking');}
+   if(process.env.V477_EVIDENCE_DIR&&dogs===1&&width===320)await page.locator('.design-modal-card').screenshot({path:require('node:path').join(process.env.V477_EVIDENCE_DIR,engine.name()+'-edit-'+lang+'.png')});
+   await page.locator('.design-modal-close').click();
+  }
+  for(const [until,level]of [['2026-12-24','valid'],['2026-12-18','warning'],['2026-11-23','expired']]){
+   await page.evaluate(until=>{state.data.vaccinations=state.data.vaccinations.map(v=>Number(v.dog_id)===1?{...v,valid_until:until}:v);state.selectedDogId=1;renderDog();openDogDetails('vaccinations',false,'summary');},until);
+   const icons=await page.evaluate(()=>{const main=document.querySelector('[data-dog-panel="1"] .vacc-status-icon-v477')||document.querySelector('#bookingVaccinationStatus .vacc-status-icon-v477'),detail=document.querySelector('#rabiesStatusV96 .vacc-status-icon-v477');return {level:main.dataset.level,same:main.querySelector('svg').outerHTML===detail.querySelector('svg').outerHTML,mark:getComputedStyle(detail.querySelector('.vacc-status-mark-v477')).stroke};});
+   assert.deepEqual(icons,{level,same:true,mark:'rgb(255, 255, 255)'});
+   if(level==='warning'){
+    for(const lang of ['sk','en']){await page.evaluate(l=>window.ChvostikovoLocale.setLanguage(l),lang);await expect(page.locator('#rabiesStatusV96 .vacc-validity-label-v471')).toHaveText(lang==='sk'?'Zostáva 24 dní':'24 days remaining');}
+   }
+   await page.evaluate(()=>closeDogDetails(true));
+  }
+  await page.evaluate(()=>{openDogDetails('vaccinations',false,'summary');$('rabiesUntil').value='';updateVaccinationStatusesV96();});
+  assert.equal(await page.locator('#rabiesStatusV96 .vacc-expiry-track-v471').count(),0);assert(!/NaN|undefined/.test(await page.locator('#rabiesStatusV96').textContent()));
+  await page.evaluate(()=>{closeDogDetails(true);state.data.vaccinations=state.data.vaccinations.map(v=>({...v,valid_until:'2099-12-31'}));state.data.requests=[];state.data.reservations=[];state.data.availability.days=[{date:'2026-11-30',available:8,capacity:10,occupied:2,bookings_open:true}];renderAll();window.openBookingPickerV37();});
+  for(const lang of ['sk','en']){
+   await page.evaluate(l=>{window.ChvostikovoLocale.setLanguage(l);window.__submitCallsV477=0;api=payload=>new Promise(resolve=>{window.__submitCallsV477++;window.__releaseBookingV477=()=>{const dates=payload.bookings?.map(b=>b.date)||[payload.reservation_date],ids=payload.dog_ids||[payload.dog_id],rows=ids.flatMap(dog_id=>dates.map((reservation_date,i)=>({id:10000+dog_id*100+i,dog_id,reservation_date,status:'pending',can_manage:true})));resolve({data:payload.action==='request_booking'?rows[0]:{bookings:rows}});};});window.openBookingPickerV37();},lang);
+   const day=page.locator('.booking-day-v37[data-date="2026-11-30"]');if(!await day.evaluate(el=>el.classList.contains('selected')))await day.click();
+   await page.emulateMedia({reducedMotion:lang==='en'?'reduce':'no-preference'});
+   if(lang==='en'){
+    await day.click();await day.click();
+    await page.waitForFunction(()=>document.querySelector('.booking-day-v37[data-date="2026-11-30"]').classList.contains('tap-feedback-v477'));
+    const feedback=await page.evaluate(()=>{const el=document.querySelector('.booking-day-v37[data-date="2026-11-30"]');return {opacity:Number(getComputedStyle(el).opacity),scale:getComputedStyle(el).scale,classes:el.className,inline:el.getAttribute('style')};});assert(feedback.opacity<.9,JSON.stringify(feedback));assert.equal(feedback.scale,'none');
+   }
+   const submit=page.locator('#bookingPickerSubmitV37');await submit.press('Enter');
+   await expect(submit).toHaveAttribute('data-swipe-state','pending');assert.equal(await submit.locator('.customer-boot-dots-v474 i').count(),3);assert.equal(await submit.evaluate(el=>getComputedStyle(el,'::before').content),'none');
+   const dots=await submit.evaluate(el=>[...el.querySelectorAll('i')].map(i=>{i.getAnimations().forEach(a=>{a.pause();a.currentTime=600});return Number(getComputedStyle(i).opacity)}));assert.deepEqual(dots,[1,1,0]);
+   await page.evaluate(()=>window.__releaseBookingV477());await expect(submit).toHaveAttribute('data-swipe-state','success');await expect(submit.locator('strong')).toHaveText(lang==='en'?'Booking request sent':'Rezervácia odoslaná');assert.equal(await page.evaluate(()=>window.__submitCallsV477),1);assert(await submit.isDisabled());
+   assert.equal(await page.locator('#designWeekDeadline').evaluate(el=>el.hidden),true,'server acceptance updates the local warning');
+   await page.evaluate(()=>{window.closeBookingPickerV305();state.data.requests=[];renderAll();});
+  }
+  assert.deepEqual(errors,[]);
+ }finally{await context.close();}
+}
 (async()=>{
  const engine=process.env.V3_ENGINE==='webkit'?webkit:chromium;
  const browser=await engine.launch(engine===chromium?{executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']}:{});
@@ -115,6 +178,7 @@ const fixture=require('./liquid-v3-fixture.cjs');
    assert.equal(errors.length,0,'browser JS errors at '+width+': '+errors.join(' | '));
    await context.close();
   }
-  console.log('PASS v422 EN/SK dock, 2-week calendar, selected dates & taxi; archived unread My dog badge and clear-on-read '+engine.name());
+  for(const dogs of [1,2])for(const width of [320,390])await customerUpdateV477(browser,engine,dogs,width);
+  console.log('PASS v422/v477 EN/SK navigation, classmates, edit geometry, shared vaccine status, days and real pending/success '+engine.name());
  }finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1});

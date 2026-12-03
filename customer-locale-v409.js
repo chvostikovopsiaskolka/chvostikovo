@@ -71,10 +71,10 @@
     ['Upraviť rezerváciu','Edit booking'],
     ['Schválená','Approved'],
     ['Zamietnutá','Declined'],
-    ['Čaká na schválenie. Kamarátov uvidíte po schválení rezervácie.','Pending approval. Friends will appear once your booking is approved.'],
+    ['Čaká na schválenie. Spolužiakov uvidíte po schválení rezervácie.','Pending approval. Classmates will appear once your booking is approved.'],
     ['Rezervácia bola zamietnutá.','The booking was declined.'],
-    ['Zatiaľ sa neprihlásil žiaden kamoš.','No dog friends have booked yet.'],
-    ['Zobraziť kamošov v škôlke','See dog friends at daycare'],
+    ['Zatiaľ sa neprihlásil žiaden spolužiak.','No daycare classmates have booked yet.'],
+    ['Zobraziť spolužiakov v škôlke','See daycare classmates'],
     ['Rezervujte miesto pre svojho psíka. Vyberte si deň/dni nižšie.','Book a place for your dog. Choose your day(s) below.'],
     ['Očkovania nie sú platné','Vaccinations are not valid'],
     ['Očkovania sú platné','Vaccinations are valid'],
@@ -108,11 +108,11 @@
     ['Doplňte chýbajúce očkovania alebo doklad.','Add the missing vaccinations or vaccination record.'],
     ['Blíži sa koniec platnosti očkovania.','One or more vaccinations expire soon.'],
     ['Nezabudnite preočkovať svojho psíka a aktualizovať doklad, aby ste predišli zablokovaniu ďalších rezervácií.','Please renew the vaccination and update its record to avoid future booking restrictions.'],
-    ['Prihlásený škôlkar','Daycare dog'],
-    ['Kamaráti v škôlke','Dog friends at daycare'],
-    ['Zatiaľ tu nie sú ďalší kamaráti.','No other dog friends are here yet.'],
+    ['Prihlásený škôlkar','Daycare classmate'],['Taxík pri tejto rezervácii nemožno teraz upraviť.','Transport cannot be edited for this booking right now.'],
+    ['Spolužiaci v škôlke','Daycare classmates'],
+    ['Zatiaľ tu nie sú ďalší spolužiaci.','No other daycare classmates are here yet.'],
     ['📅 Moje rezervácie','📅 My bookings'],
-    ['Pozrite si kamošov v škôlke ›','See dog friends at daycare ›'],
+    ['Pozrite si spolužiakov v škôlke ›','See daycare classmates ›'],
     ['Vybraté dni','Selected days'],
     ['Obsadené','Fully booked']
   ]) DICTIONARY.set(sk,en);
@@ -125,7 +125,7 @@
     ['Najbližšie dva týždne','Next two weeks'],['Psík','Dog'],['Obaja psíkovia','Both dogs'],['Obaja','Both'],['Predvybraté podľa minulého týždňa.','Preselected from last week.'],['Predvybraté podľa tohto týždňa.','Preselected from this week.'],['Výber môžete zmeniť. Rezerváciu odošlete sami.','You can change the selection. Submit the booking yourself.'],
     ['Opakované dni rezervácie','Recurring booking days'],['Tento týždeň','This week'],
     ['Budúci týždeň','Next week'],['O dva týždne','In two weeks'],
-    ['Vybraté dni','Selected days'],['Taxi podľa vybraného dňa','Taxi for the selected day'],['Už len pár krokov a ste v škôlke','Just a few more steps to daycare'],['Rezervácia úspešná','Booking request sent'],['Odoslaná na schválenie','Awaiting approval'],['Rezervácia úspešne odoslaná na schválenie','Booking request sent for approval'],['Odosielam rezerváciu…','Sending booking request…'],['Rezervujte potiahnutím','Swipe to book'],
+    ['Vybraté dni','Selected days'],['Taxi podľa vybraného dňa','Taxi for the selected day'],['Už len pár krokov a ste v škôlke','Just a few more steps to daycare'],['Rezervácia úspešná','Booking request sent'],['Rezervácia odoslaná','Booking request sent'],['Neplatné alebo neúplné očkovanie','Expired or incomplete vaccination'],['Blížiaci sa koniec platnosti','Vaccination nearing expiry'],['Platné očkovanie','Valid vaccination'],['Dátum platnosti nie je zadaný','Expiry date not entered'],['Platnosť končí dnes','Expires today'],['Odoslaná na schválenie','Awaiting approval'],['Rezervácia úspešne odoslaná na schválenie','Booking request sent for approval'],['Odosielam rezerváciu…','Sending booking request…'],['Rezervujte potiahnutím','Swipe to book'],
     ['Potrebujete odvoz? 🚕','Need transport? 🚕'],[' · Vybrané',' · Selected'],
     ['Vybrané','Selected'],['Bez odvozu','No transport'],['🚕 S odvozom','🚕 With transport'],['Vyzdvihnutie','Pickup'],['Vyzdvihnutie aj dovoz','Pickup and drop-off'],['Do škôlky','To daycare'],['Do/zo škôlky','Round trip'],['Zo škôlky','From daycare'],['Rezervujte dnes do 20:00.','Book today by 8 PM.'],['Plánované čerpanie','Planned visit'],['Predbežný plán. Skutočné čerpanie potvrdí škôlka.','Estimated visit. Daycare confirms actual use.'],
     ['Dovoz domov','Drop-off home'],['Pridať taxík','Add transport'],
@@ -143,7 +143,7 @@
     ['Schválená','Approved'],['Zamietnutá','Declined'],
     ['Rezervujte miesto pre svojho psíka. Vyberte si deň/dni nižšie.','Book a place for your dog. Select your day(s) below.'],
     ['Pridať taxík','Add transport'],['Odvoz','Transport'],
-    ['Zobraziť kamošov v škôlke','See daycare friends'],
+    ['Zobraziť spolužiakov v škôlke','See daycare classmates'],
     ['Oznamy škôlky','Daycare announcements'],
     ['Načítavanie aplikácie','Loading app'],['Psia škôlka','Dog daycare']
   ]) DICTIONARY.set(sk,en);
@@ -718,11 +718,12 @@
     'dogDetailsOnboardingModalV75','waitingDogAssignmentModalV75','shareOnboardingModalV75',
     'loading','toast','startupRecoveryV359','pushOnboardingModalV75','personalPhotoOnboardingV162',
     'installGuideModal','photoCropModal','photoActionsModalV89','passInterestConfirmationV44',
-    'passRenewalModalV38','dogVisitsModalV99','betaVersionModal','vaccProofEditorV244'];
+    'passRenewalModalV38','dogVisitsModalV99','betaVersionModal','vaccProofEditorV244',
+    'customerDesignModal','bookingTaxiEditV201'];
   // The fixed dock sits outside #appView, so it must be translated as well.
   const roots=()=>[root,document.querySelector('.bottom-nav'),document.querySelector('.skip-link'),...dynamicRootIds.map(id=>document.getElementById(id))].filter(Boolean);
   // Never translate user/staff-authored content or the signed canonical terms body.
-  const excluded='script,style,textarea,[contenteditable="true"],#messageThread,.message-thread,#announcementNotice,#notificationList,.customer-bulletin-dialog-v229,.customer-bulletin-history-row-v229,#schoolTermsBody,#schoolRulesBodyV55,#schoolTermsReadBody';
+  const excluded='script,style,textarea,[contenteditable="true"],.design-roster-row:not([data-anonymous="true"]) strong,.design-friend-photo,.design-edit-dogs,.design-guidance-dog-v477,#messageThread,.message-thread,#announcementNotice,#notificationList,.customer-bulletin-dialog-v229,.customer-bulletin-history-row-v229,#schoolTermsBody,#schoolRulesBodyV55,#schoolTermsReadBody';
   // App-owned onboarding dialogs use .legal-body for layout too; only signed terms stay untranslated.
   const skip=element=>!!element?.closest?.(excluded) ||
     (!!element?.closest?.('.legal-body') &&
@@ -744,7 +745,7 @@
     if(/^Testujete aplikáciu Chvostíkovo Beta [\d.]+\. Ak narazíte na chybu, napíšte nám cez Správy alebo nám pošlite správu na Instagrame\.$/.test(text))return text.replace(/^Testujete aplikáciu Chvostíkovo Beta ([\d.]+)\..*$/,'You are testing Chvostíkovo Beta $1. If you find a problem, contact us via Messages or Instagram.');
     // Only calendar UI may contain short weekday abbreviations. Never map
     // ordinary names, announcements, signed text or user-entered data.
-    if(element?.closest?.('#bookingPickerV37,.booking-picker-v37,.design-selected-day,#designBookingCarousel,.design-visit-card')){
+    if(element?.closest?.('#bookingPickerV37,.booking-picker-v37,.design-selected-day,#designBookingCarousel,.design-visit-card,#customerDesignModalSubtitle')){
       const shortDay=text.slice(0,1).toUpperCase()+text.slice(1).toLowerCase();
       if(dayShortEn[shortDay])return dayShortEn[shortDay];
       const date=text.match(/^(pondelok|utorok|streda|štvrtok|piatok|sobota|nedeľa)\s+(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})\.?$/i);
@@ -774,6 +775,10 @@
     if(match)return match[1]+' of '+match[2];
     match=text.match(/^([0-9]+) z ([0-9]+) vstupov$/);
     if(match)return match[1]+' of '+match[2]+' visits';
+    match=text.match(/^(?:Zostáva|Zostávajú) ([0-9]+) (deň|dni|dní)$/);
+    if(match)return match[1]+(match[1]==='1'?' day remaining':' days remaining');
+    match=text.match(/^Platnosť skončila pred ([0-9]+) (dňom|dňami)$/);
+    if(match)return 'Expired '+match[1]+(match[1]==='1'?' day ago':' days ago');
     match=text.match(/^Platnosť: ešte ([0-9]+) (deň|dni|dní)$/);
     if(match)return Number(match[1])===1?'Valid for 1 more day':'Valid for '+match[1]+' more days';
     match=text.match(/^Návštevy v škôlke:\s*([0-9]+)$/);
