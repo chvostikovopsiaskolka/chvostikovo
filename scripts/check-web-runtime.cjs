@@ -2145,7 +2145,8 @@ async function assertTestAriaStatic(browser, engine) {
                   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
                 });
                 const compact = await page.locator(reviewSelector+' [data-review-compact]').evaluateAll(quotes=>quotes.map(wrapper=>{
-                  const quote=wrapper.querySelector('blockquote'), snippet=quote.querySelector('[data-review-excerpt]'), control=quote.querySelector('button');
+                  const quote=wrapper.querySelector('blockquote'), snippet=quote.querySelector('[data-review-final-fragment]')||quote.querySelector('[data-review-excerpt]');
+                  const control=quote.querySelector('button');
                   const line=parseFloat(getComputedStyle(quote).lineHeight), rect=quote.getBoundingClientRect();
                   const range=document.createRange(); range.selectNodeContents(snippet);
                   const textLines=[...range.getClientRects()];
@@ -2153,7 +2154,7 @@ async function assertTestAriaStatic(browser, engine) {
                   const card=wrapper.closest('[data-review-card]'), note=card.querySelector('[data-review-schoolmate-copy]');
                   const svg=note?.querySelector('[data-review-speech-outline]');
                   const caption=note?.querySelector('span');
-                  return {author:card.querySelector('figcaption').textContent.trim(), hasAction:!!action,
+                  return {author:card.querySelector('figcaption').textContent.trim(), hasAction:!!action, lines:+(rect.height/line).toFixed(2), over:quote.scrollWidth-quote.clientWidth,
                     fits:rect.height<=line*3+1&&quote.scrollWidth<=quote.clientWidth+1&&
                       (!action||action.right<=rect.right+1&&action.top<tail.bottom&&action.bottom>tail.top&&
                         /^(Zobraziť viac|Read more)$/.test(control.textContent)),
@@ -2172,13 +2173,14 @@ async function assertTestAriaStatic(browser, engine) {
                   const card=page.locator(reviewSelector+' figure').filter({hasText:'Ľubka & Aron'});
                   const action=card.locator('[data-review-read-more]');
                   const quote=card.locator('[data-review-excerpt]');
-                  const preview=await quote.textContent();
+                  const fragment=card.locator('[data-review-final-fragment]');
+                  const preview=(await quote.textContent())+(await fragment.textContent());
                   await action.evaluate(button=>button.click());
                   const full=await quote.textContent();
                   if(await action.getAttribute('aria-expanded')!=='true'||!full.startsWith(preview.slice(0,-1))||full.length<=preview.length)
                     throw new Error('Aron review did not expand to the full quote');
                   await action.evaluate(button=>button.click());
-                  if(await action.getAttribute('aria-expanded')!=='false'||await quote.textContent()!==preview)
+                  if(await action.getAttribute('aria-expanded')!=='false'||(await quote.textContent())+(await fragment.textContent())!==preview)
                     throw new Error('Aron review did not return to its original preview');
                 }
               } else if (await page.locator(reviewSelector+' [data-review-compact]').count()) {

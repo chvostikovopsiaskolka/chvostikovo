@@ -131,22 +131,24 @@ function SchoolmateReviewNote({ schoolmate, language }: { schoolmate: Schoolmate
   );
 }
 
-const INLINE_REVIEW_LABEL = "whitespace-nowrap font-display text-xs font-semibold leading-none sm:text-sm";
+const INLINE_REVIEW_LABEL = "inline whitespace-nowrap font-display text-xs font-semibold leading-none text-coral underline underline-offset-2 sm:text-sm";
 const REVIEW_QUOTE_STYLE = "w-full text-left text-[0.88rem] leading-[1.4] text-forest/85 sm:text-[0.93rem]";
 
 function CompactReviewQuote({ text, language }: { text: string; language: "sk" | "en" }) {
   const [expanded, setExpanded] = useState(false);
-  const [excerpt, setExcerpt] = useState<string | null | undefined>(undefined);
+  const [excerpt, setExcerpt] = useState<{ prefix: string; last: string } | null | undefined>(undefined);
   const quote = useRef<HTMLQuoteElement>(null);
-  const plain = useRef<HTMLSpanElement>(null);
-  const label = useRef<HTMLSpanElement>(null);
+  const probeRef = useRef<HTMLQuoteElement>(null);
+  const prefixRef = useRef<HTMLSpanElement>(null);
+  const tailRef = useRef<HTMLSpanElement>(null);
+  const wordRef = useRef<HTMLSpanElement>(null);
   const more = language === "en" ? "Read more" : "Zobraziť viac";
   const less = language === "en" ? "Show less" : "Zobraziť menej";
 
   useEffect(() => {
-    const body = quote.current, sample = plain.current, control = label.current;
-    const probe = sample?.parentElement;
-    if (!body || !sample || !control || !probe) return;
+    const body = quote.current, probe = probeRef.current, prefix = prefixRef.current;
+    const tail = tailRef.current, word = wordRef.current;
+    if (!body || !probe || !prefix || !tail || !word) return;
     let active = true;
     let lastWidth = 0;
     const words = text.trim().split(/\s+/);
@@ -154,23 +156,31 @@ function CompactReviewQuote({ text, language }: { text: string; language: "sk" |
       if (!active || body.clientWidth === 0) return;
       lastWidth = body.clientWidth;
       const limit = parseFloat(getComputedStyle(probe).lineHeight) * 3 + 0.5;
-      sample.textContent = `„${text}“`;
-      control.hidden = true;
-      if (probe.getBoundingClientRect().height <= limit) {
+      const fits = () => probe.getBoundingClientRect().height <= limit && probe.scrollWidth <= probe.clientWidth + 1;
+      prefix.textContent = `„${text}“`;
+      tail.hidden = true;
+      if (fits()) {
         setExcerpt(null);
         return;
       }
-      control.hidden = false;
-      // Measure whole words in the actual card width, with the localized control
-      // already in the line. NBSP keeps the final fragment with the action.
+      tail.hidden = false;
+      const sample = (count: number) => ({
+        prefix: count > 1 ? `„${words.slice(0, count - 1).join(" ")} ` : "„",
+        last: `${words[count - 1] ?? ""}…`,
+      });
+      // Match the visible button, whitespace and unbreakable final fragment
+      // exactly. WebKit can wrap plain spans and actual buttons differently.
       let low = 0, high = words.length - 1;
       while (low < high) {
         const mid = Math.ceil((low + high) / 2);
-        sample.textContent = `„${words.slice(0, mid).join(" ")}… `;
-        if (probe.getBoundingClientRect().height <= limit) low = mid;
+        const part = sample(mid);
+        prefix.textContent = part.prefix;
+        word.textContent = part.last;
+        if (fits()) low = mid;
         else high = mid - 1;
       }
-      setExcerpt(words.slice(0, low).join(" "));
+      const result = sample(low);
+      setExcerpt(current => current?.prefix === result.prefix && current.last === result.last ? current : result);
     };
     measure();
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => {
@@ -186,23 +196,24 @@ function CompactReviewQuote({ text, language }: { text: string; language: "sk" |
     };
   }, [text, more]);
 
-  const hasExcerpt = excerpt != null;
-  const shortened = !expanded && hasExcerpt;
+  const shortened = !expanded && excerpt != null;
   return (
     <div data-review-compact className="relative mt-2 w-full min-w-0">
       <blockquote ref={quote} className={REVIEW_QUOTE_STYLE + (excerpt === undefined ? " line-clamp-3" : "")}>
-        <span data-review-excerpt>{shortened ? `„${excerpt}…` : `„${text}“`}</span>
-        {(hasExcerpt || expanded) && <>{shortened ? " " : " "}
-          <button type="button" aria-expanded={expanded} data-review-read-more
-            className={INLINE_REVIEW_LABEL + " inline text-coral underline underline-offset-2"} onClick={() => setExpanded(value => !value)}>
-            {expanded ? less : more}
-          </button>
-        </>}
+        <span data-review-excerpt>{shortened ? excerpt.prefix : `„${text}“`}</span><span className="whitespace-nowrap">
+          {shortened && <span data-review-final-fragment>{excerpt.last}</span>}
+          {(excerpt != null || expanded) && <>{shortened ? " " : " "}
+            <button type="button" aria-expanded={expanded} data-review-read-more
+              className={INLINE_REVIEW_LABEL} onClick={() => setExpanded(value => !value)}>
+              {expanded ? less : more}
+            </button>
+          </>}
+        </span>
       </blockquote>
       <div aria-hidden="true" className="invisible pointer-events-none absolute inset-x-0 top-0 h-0 overflow-hidden">
-        <div className={REVIEW_QUOTE_STYLE}>
-          <span ref={plain} /><span ref={label} className={INLINE_REVIEW_LABEL}>{more}</span>
-        </div>
+        <blockquote ref={probeRef} className={REVIEW_QUOTE_STYLE}>
+          <span ref={prefixRef} /><span ref={tailRef} className="whitespace-nowrap"><span ref={wordRef} />{" "}<button type="button" tabIndex={-1} className={INLINE_REVIEW_LABEL}>{more}</button></span>
+        </blockquote>
       </div>
     </div>
   );

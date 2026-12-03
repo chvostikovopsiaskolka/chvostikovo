@@ -17,7 +17,7 @@
       }
     ]
   },
-  "fingerprint": "85a479328da9b3e2c2f9a8ecc79cd4b68867f81a71efaabb02a980ddc932ffce",
+  "fingerprint": "287683da651928131fd447934863853443a1abee1560eabe92c312a44ff7c582",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Isolated review card excerpt and pagination on routes already opted in, same localization, text, portrait mapping, carousel state, navigation and no change to forms or backend.",
@@ -33,12 +33,12 @@
       "status": "updated",
       "approvedContract": "Marek-approved final-line reading action, compact Erik and Gaston card, white portrait note with golden outline and smaller dot gap.",
       "securityPreserved": true,
-      "evidence": "Both engines use the existing review viewport fixture for the localized inline control, three-line cap, uncropped quote, full expand/collapse, compact Gaston note spacing and unchanged hit targets.",
+      "evidence": "Both engines verify quote and final fragment wrap, width limits, style and note gaps. Candidate 2425ac4 failed WebKit at 320 with approximate span measurement; last word plus actual same button text and markup now remain together.",
       "assertions": [
         {
           "scenario": "Truncated reviews and Erik & Gaston",
           "before": "The clamped quote and a separate action row reserved minimum heights even for short cards.",
-          "after": "The responsive excerpt and inline disclosure share no more than three wrapped lines; the full original quote still expands and recollapses."
+          "after": "The browser measures identical visible and hidden inline markup, keeping the final word and button in one unbreakable group in three lines, including WebKit at 320px. Full quote expand/collapse retained."
         },
         {
           "scenario": "Published note and pagination treatment",
@@ -54,7 +54,7 @@
         "strategy": "after-existing",
         "evidence": "Activate the existing Aron review only in the isolated browser fixture and restore its prior collapsed state immediately. Gaston and the other quotes use layout-only measurements."
       },
-      "digest": "9a894bea01a6408fae628ad741421c87e5f53366a8731e64ab52246ec08011ac"
+      "digest": "ee2271bc8ec7e98c96dc1193a6fc13c12a8592fd4e0523c8fd6bc4214d04e3f4"
     }
   ]
 }
