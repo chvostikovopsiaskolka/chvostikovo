@@ -17,7 +17,7 @@
       }
     ]
   },
-  "fingerprint": "9b520e8f8cd6d1d98df60ba5b349b519f9b79bf9af731a75ad855effa0916921",
+  "fingerprint": "6cb647b14ed7175179a58939a536d79923d883ae4cbccf6dcfcb861582c544c7",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared public cookie notice placement, explicit no-consent dismiss and cosmetic contour shadow on two current launchers only. Consent choices, forms, analytics hooks, route and asset bytes retain existing behavior; full gate preserved.",
@@ -44,6 +44,11 @@
           "scenario": "Exact paid cutout while preserving Test Aria",
           "before": "The published launcher had a shallower contour shadow.",
           "after": "The exact prior public WebP and 74px responsive launcher frame at 390px now show a gentle deeper shadow, absent in Test Aria."
+        },
+        {
+          "scenario": "Independent browsing of legal pages",
+          "before": "The SK/EN footer fixture reused a secondary tab to check Privacy then Cookies; WebKit terminated internally on the EN second navigation (47106553268).",
+          "after": "Check both legal pages with the same HTTP and heading assertions but close each secondary page before opening the next one, retaining same defined consent context."
         }
       ],
       "retained": [
@@ -52,9 +57,9 @@
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Reuse independent first-visit contexts in each engine; only a closed overlay is followed by a fresh reload before running established choice and settings interactions. No actual form submission."
+        "evidence": "Reuse independent first-visit contexts in each engine; only a closed overlay is followed by a fresh reload before running established choice and settings interactions. No actual form submission. SK/EN legal footer separately closes and starts a fresh page for each privacy/cookie route; preserves the same browser context, href, content and consent checks."
       },
-      "digest": "605d25469d0d8b7f0c515aef2ee0d4d8511411f836e3e82d658d0f19c0882c63"
+      "digest": "3822f9309d208d675d82f532a7e89559a9a211743394121d6b756d49b9685a69"
     }
   ]
 }

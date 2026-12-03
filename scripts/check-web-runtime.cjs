@@ -1024,13 +1024,15 @@ async function assertBilingualLegalFooter(browser, engine) {
         await page.keyboard.press('Escape');
         await dialog.waitFor({state:'hidden'});
       }
-      const legal=await context.newPage();
-      try {
-        for(const target of [privacyPath,english?'/en/cookies':'/cookies']) {
+      // Exercise both public routes independently. Reusing the same secondary
+      // page for a second cross-document navigation can terminate WebKit.
+      for(const target of [privacyPath,english?'/en/cookies':'/cookies']) {
+        const legal=await context.newPage();
+        try {
           const response=await legal.goto(new URL(target+'/',base).href,{waitUntil:'domcontentloaded',timeout:40000});
           if(!response?.ok()||await legal.locator('main.site-brand h1').count()!==1)throw new Error('Legal route/brand missing '+target);
-        }
-      } finally {await legal.close();}
+        } finally {await legal.close();}
+      }
       results.push({engine,scope:'legal-footer',language,status:'PASS'});
     } finally {await context.close();}
   }
