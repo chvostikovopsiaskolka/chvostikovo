@@ -1,6 +1,7 @@
 import { createFileRoute, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import leadAriaHead from "@/assets/aria-assistant-head-lead.webp";
+import plushAriaHead from "@/assets/aria-plush.webp";
 import leadHeroPhotoOne from "@/assets/lead-hero-user-1.jpg";
 import leadHeroPhotoTwo from "@/assets/lead-hero-user-2.jpg";
 import type { PuppyCheckInput } from "@/lib/inquiry";
@@ -581,7 +582,7 @@ export function AriaPreviewPage() {
           The paid lead hero stays visually unchanged; the menu no longer
           participates in the document layout. */}
       <div className={isLiveLead ? undefined : "lead-brand-live"}>
-        <AriaLeadAssistant trackingPrefix={isLiveLead ? "lead_landing_aria" : "aria_preview_v3"} openChatRef={isLiveLead ? ariaChatRef : undefined} onOpenInfo={() => openAriaForm(true)} onOpenInterest={() => openAriaForm(false)} onOpenPuppyChecker={() => setPuppyModalOpen(true)} puppyStartSectionId="aria-caretakers" leadChat portraitSrc={leadAriaHead} portraitOnRight={false} sectionNavigation testMotion={!isLiveLead} {...(isLiveLead ? { anchorOverrides: { "lead-requirements": "lead-knowledge" } } : {})} onRevealInlineForm={isLiveLead ? () => revealLeadHeroForm("lead_landing_aria_dock_interest") : undefined} hidden={leadModalOpen || puppyModalOpen} />
+        <AriaLeadAssistant trackingPrefix={isLiveLead ? "lead_landing_aria" : "aria_preview_v3"} openChatRef={isLiveLead ? ariaChatRef : undefined} onOpenInfo={() => openAriaForm(true)} onOpenInterest={() => openAriaForm(false)} onOpenPuppyChecker={() => setPuppyModalOpen(true)} puppyStartSectionId="aria-caretakers" leadChat portraitSrc={isLiveLead ? leadAriaHead : plushAriaHead} portraitOnRight={false} sectionNavigation {...(isLiveLead ? { anchorOverrides: { "lead-requirements": "lead-knowledge" } } : {})} onRevealInlineForm={isLiveLead ? () => revealLeadHeroForm("lead_landing_aria_dock_interest") : undefined} hidden={leadModalOpen || puppyModalOpen} />
       </div>
 
       <main>

@@ -1,10 +1,10 @@
 {
   "version": 2,
-  "base": "820c02bf91c885a59aba8cd338f4daededcd4b80",
-  "fingerprint": "2508d8ae5915fdc89423f37726b1397c332c4e3d56c8d480c92c764fce753c4a",
+  "base": "b179296c7451e86d250a9fc71a8ef592b76ca67e",
+  "fingerprint": "6c66eb25d258d19845e9c90799acb11532151c3995e117e87c3b17a1fe2e7e35",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Owner desktop screenshots following PR633: policy and customize wrap onto separate lines; cookie jumps during HOME scroll. Shared consent UI requires full form and browser gates. The in-flow HOME nav slot was incorrectly measured as fixed when its child floated; use stable bar height and bottom inset, never slot position. Only public slim link group and HOME initial positioning change. TEST Aria, direct paid chat, settings, consent, marketing, form and old CTA regression unchanged. Open PR634 shares fixture but does not touch cookie component; verify main and candidate before merge.",
+  "scopeEvidence": "Owner desktop screenshots following PR633: policy and customize wrap onto separate lines; cookie jumps during HOME scroll. Shared consent UI requires full form and browser gates. The in-flow HOME nav slot was incorrectly measured as fixed when its child floated; use stable bar height and bottom inset, never slot position. Only public slim link group and HOME initial positioning change. TEST Aria, direct paid chat, settings, consent, marketing, form and old CTA regression unchanged. Open PR634 shares fixture but does not touch cookie component; verify main and candidate before merge. PR634 independently merged before checked merge; replayed all three exact cookie test hunks onto the new main, verified old patch reproduces previous tested candidate exactly and new base source files are byte-identical to prior base. Preserve all PR634 static TEST Aria tests and assets. Previous full CI attempt 2 passed both engines; fresh exact base gates required.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -22,6 +22,10 @@
       {
         "reference": "Existing MobileDock desktop slot",
         "decision": "Keep its existing inline/floating navigation contract; measure actual bar height, not scrolling slot, and use only resize events for HOME."
+      },
+      {
+        "reference": "Concurrent PR634",
+        "decision": "Use the latest production tree, apply exact non-overlapping cookie test hunks only and preserve all current TEST Aria regressions; new candidate-bound receipt."
       }
     ]
   },
@@ -35,11 +39,11 @@
     },
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "acceebe8353fe161d4271f95af2d2b05cc21cfd770bf9e1e7f9518db8b37e085",
+      "digest": "158d78540820644fdcd73aed11a6a69408327d2ae1c671d50f16e5a74b4db19c",
       "status": "updated",
       "approvedContract": "Owner 03.12.2026 physical desktop feedback: cookie policy and Customize on a shared row, stable banner above bottom navigation across forward/back scroll; preserve all PR633 consent/visual/route contracts and TEST Aria.",
       "securityPreserved": true,
-      "evidence": "Existing first-visit geometry now requires same-row policy/customize; add independent real desktop HOME SK/EN 1024/1440/1920 and 390 scroll transition with fixed position, invariant size/top/bottom, no overflow/occlusion and unchanged nav slot/float mode. Existing form, security and legacy checks retained.",
+      "evidence": "Existing first-visit geometry now requires same-row policy/customize; add independent real desktop HOME SK/EN 1024/1440/1920 and 390 scroll transition with fixed position, invariant size/top/bottom, no overflow/occlusion and unchanged nav slot/float mode. Existing form, security and legacy checks retained. PR634 integration is exact non-overlapping replay, retains the new static TEST Aria checks without changing their assertions. Previous candidate both engines passed; integrated candidate must pass again.",
       "assertions": [
         {
           "scenario": "Public initial policy/settings controls",
@@ -54,7 +58,8 @@
       ],
       "retained": [
         "All PR633 first-visit four-route width/height/44px targets, settings and consent tests.",
-        "Existing HOME/LEAD CTA/photo/form/track, direct chat portal, legacy TEST Aria, restricted storage, security and navigation assertions."
+        "Existing HOME/LEAD CTA/photo/form/track, direct chat portal, legacy TEST Aria, restricted storage, security and navigation assertions.",
+        "All new PR634 static TEST Aria portrait/launcher/interaction checks preserved on latest main."
       ],
       "isolation": {
         "strategy": "fresh-context",
