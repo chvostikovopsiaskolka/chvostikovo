@@ -220,10 +220,11 @@ async function assertSlimCookieFirstVisit(browser,engine) {
   }
 }
 
-// Exercise the real desktop dock's in-flow → floating → in-flow transition
+// Check immediate first-visit HOME navigation and preserve the desktop slot through scrolling
 // independently of the old HOME fixtures and without saving cookie consent.
 async function assertStableHomeCookie(browser,engine) {
   for(const route of ['/','/en/dog-daycare-kosice/']){
+    const wantsInitialDesktopDock=route==='/';
     const context=await browser.newContext({viewport:{width:1440,height:900}});
     try{
       await context.route('**/*',r=>['GET','HEAD'].includes(r.request().method())&&new URL(r.request().url()).origin===new URL(base).origin?r.continue():r.abort());
@@ -234,7 +235,7 @@ async function assertStableHomeCookie(browser,engine) {
       await page.evaluate(()=>document.fonts.ready);
       for(const [width,height] of [[1024,768],[1440,900],[1920,950],[390,844]]){
         await page.setViewportSize({width,height});
-        const desktop=width>=1024;
+        const desktop=width>=1024, pinned=wantsInitialDesktopDock&&desktop;
         const settle=async (y,floating)=>{
           await page.evaluate(y=>scrollTo({top:y,behavior:'instant'}),y);
           await page.waitForFunction(({y,floating,desktop})=>Math.abs(scrollY-y)<3&&(!desktop||document.querySelector('[data-desktop-home-dock]').getAttribute('data-desktop-floating')===String(floating)),{y,floating,desktop},{timeout:5000});
@@ -243,24 +244,35 @@ async function assertStableHomeCookie(browser,engine) {
         const sample=()=>page.evaluate(()=>{
           const panel=document.querySelector('[data-cookie-panel]'),notice=document.querySelector('[data-cookie-home]'),dock=document.querySelector('[data-desktop-home-dock]'),bar=dock.querySelector('.mobile-dock-bar');
           const p=panel.getBoundingClientRect(),d=bar.getBoundingClientRect(),s=dock.getBoundingClientRect();
-          return {top:p.top,bottom:p.bottom,height:p.height,clearance:innerHeight-p.bottom,dockTop:d.top,dockBottom:d.bottom,slot:s.top+scrollY,slotHeight:s.height,
+          const links=[...bar.querySelectorAll('.mobile-dock-item')].filter(el=>el.getClientRects().length);
+          const dockHits=links.length>0&&links.every(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));});
+          return {dockHits,dockInView:d.top>=0&&d.bottom<=innerHeight+1&&d.left>=0&&d.right<=innerWidth+1,top:p.top,bottom:p.bottom,height:p.height,clearance:innerHeight-p.bottom,dockTop:d.top,dockBottom:d.bottom,slot:s.top+scrollY,slotHeight:s.height,
             fixed:getComputedStyle(notice).position==='fixed',floating:getComputedStyle(bar).position==='fixed'||getComputedStyle(dock).position==='fixed',
             overflow:panel.scrollHeight>panel.clientHeight+1||panel.scrollWidth>panel.clientWidth+1,visible:getComputedStyle(notice).visibility==='visible',
             hits:[...panel.querySelectorAll('[data-cookie-action]')].every(b=>{const r=b.getBoundingClientRect();return b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));})};
         });
         await settle(0,false);
         const first=await sample();
+        if(pinned&&(!first.floating||!first.dockInView||!first.dockHits||first.bottom>first.dockTop-4))
+          throw Error('HOME first-visit dock must already be visible and clickable below the notice '+width+' '+JSON.stringify(first));
         const threshold=desktop?Math.max(32,Math.ceil(first.slot+first.slotHeight-height+8)):100;
         for(const [y,floating] of [[threshold+40,true],[threshold+440,true],[threshold+940,true],[threshold+40,true],[0,false]]){
           await settle(y,floating);
           const next=await sample();
           if(!next.fixed||!next.visible||next.overflow||!next.hits||Math.abs(next.top-first.top)>2||Math.abs(next.bottom-first.bottom)>2||Math.abs(next.height-first.height)>2||
-            (desktop&&(Math.abs(next.slot-first.slot)>2||Math.abs(next.slotHeight-first.slotHeight)>2||next.floating!==floating))||
-            (next.floating&&next.bottom>next.dockTop-4))
+            (desktop&&(Math.abs(next.slot-first.slot)>2||Math.abs(next.slotHeight-first.slotHeight)>2||next.floating!==(floating||pinned)))||
+            (next.floating&&next.bottom>next.dockTop-4)||(pinned&&(!next.dockInView||!next.dockHits)))
             throw Error('HOME cookie jumps or overlaps dock '+route+' '+width+' scroll='+y+' '+JSON.stringify({first,next}));
         }
         await assertCookieBrandSurface(page);
         console.log('PASS '+engine+' stable HOME cookie '+route+' '+width+'x'+height);
+      }
+      if(wantsInitialDesktopDock){
+        await page.setViewportSize({width:1440,height:900});
+        await page.getByRole('button',{name:'Len nevyhnutné',exact:true}).click();
+        await page.locator('[data-cookie-home]').waitFor({state:'hidden'});
+        if(await page.locator('[data-desktop-home-dock] .mobile-dock-bar').evaluate(el=>getComputedStyle(el).position==='fixed'))
+          throw Error('First-visit dock override must release after the notice closes');
       }
     }finally{await context.close();}
   }
