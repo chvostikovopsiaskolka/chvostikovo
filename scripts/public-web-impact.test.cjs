@@ -158,3 +158,26 @@ test('paid interest modal scope matches only its exact candidate and retains for
  assert.equal(selectScope(files,{...impact,base:'0'.repeat(40)}),'full');
  assert.equal(selectScope(files,{...impact,blobs:{...modalBlobs,'src/styles.css':'0'.repeat(40)}}),'full');
 });
+
+test('paid portrait allows only exact asset bytes and its single matching digest assertion',()=>{
+ const asset='src/assets/aria-fluffy-head.webp',runner='scripts/check-web-runtime.cjs';
+ const paths=['.qa/test-sync.json',runner,asset];
+ const consumers=['src/routes/test-aria.tsx','src/routes/psia-skolka-pre-steniatka.tsx'];
+ const oldHash='1'.repeat(64),newHash='2'.repeat(64);
+ const source=sha=>"function check(response){\n  if(!response.ok()||createHash('sha256').update(await response.body()).digest('hex')!=='"+sha+"')\n    throw Error('Wrong portrait');\n}";
+ const portrait={oldConsumers:consumers,newConsumers:consumers,oldHash,newHash,oldRunner:source(oldHash),newRunner:source(newHash)};
+ assert.equal(selectScope(paths,{portrait}),'aria');
+ assert.equal(formChecksRequired(paths,{portrait}),true);
+ for(const extra of ['src/components/site/Forms.tsx','src/styles.css','src/routes/index.tsx','src/components/site/CookieBanner.tsx','scripts/public-web-impact.cjs']){
+  assert.equal(selectScope([...paths,extra],{portrait}),'full');
+  assert.equal(formChecksRequired([...paths,extra],{portrait}),true);
+ }
+ for(const change of [{newConsumers:[...consumers,'src/routes/index.tsx']},{oldConsumers:[]},{newHash:oldHash},{newRunner:source(oldHash)},
+   {newRunner:source(newHash).replace('Wrong portrait','Other assertion')},{newRunner:source(newHash)+'\n'+source(newHash)}]){
+  assert.equal(selectScope(paths,{portrait:{...portrait,...change}}),'full');
+ }
+ assert.equal(selectScope(paths),'full');
+ assert.equal(selectScope([asset,runner],{portrait}),'aria');
+ assert.equal(selectScope([runner],{portrait}),'full');
+ assert.equal(selectScope([asset],{portrait}),'full');
+});
