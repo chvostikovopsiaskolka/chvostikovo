@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "7b9a153d7448e160be57a44c26632d4a9a704fae",
-  "fingerprint": "52a75cb6570e5bb0dc576138ebf77692301e07fdb53b7771a47ed1108a5c19ed",
+  "fingerprint": "67d5b957792763fa67cb95e89f338df237be7da41ac013d90b22139b09b4579a",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "QA-SCOPE-01: actual customer v476 production base; shared presentation, booking guidance and vaccine display dependents. Existing optimized workflow, pinned runtime caches, required verify/liquid-v3-browser and fail-closed full execution preserved without CI edits. Local relevant unit and Chromium/WebKit regressions; required CI remains the release gate. No DB/Auth/price/native/cache-policy changes. Physical devices remain unverified.",
@@ -398,9 +398,11 @@
     },
     {
       "path": "tests/customer-session-rotation-browser.cjs",
-      "digest": "882dee9dd21794a635c378e67e6975f9f1bcdb2dd2783ac85e9d3a5328efcdc3",
-      "status": "current",
-      "evidence": "Unchanged regression retained from the verified v476 baseline. No change to its API, authorization or data contract; required CI remains enabled."
+      "digest": "adf734c82d1f73002151a2f8ea8d4caf6067b49014d8348ba712775538316775",
+      "status": "updated",
+      "evidence": "WebKit run 47078102727 emitted a CORS error from the fake acceptance read. Model the protocol in the existing isolated route fixture (including OPTIONS) and keep the two-tab refresh, offline, delayed legal-after-logout, invalid login recovery, local logout and zero-error assertions.",
+      "approvedContract": "No real requests in the auth/session fixture; keep production auth, consent and post-logout safeguards unchanged.",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-session-rotation.cjs",

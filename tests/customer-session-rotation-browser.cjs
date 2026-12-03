@@ -9,7 +9,14 @@ const engine=process.env.V3_ENGINE==='webkit'?webkit:chromium;
   const data={profile:{status:'active',full_name:'Synthetic',intro_guide_eligible:false,privacy_notice_acknowledged_at:'2099-01-01',push_prompt_answered_at:'2099-01-01'},dogs:[{id:1,name:'Synthetic',sex:'female'}],notifications:[],passes:[],requests:[],reservations:[],messages:[],vaccinations:[],vaccination_proofs:[],availability:{days:[]}};
   await context.route('**/*',async route=>{
    const url=new URL(route.request().url());
-   const json=(value,status=200)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(value)});
+   // Fulfill even CORS preflights locally; WebKit must not consult the live backend.
+   const cors={
+    'access-control-allow-origin':'https://session.fixture',
+    'access-control-allow-methods':'GET, POST, OPTIONS',
+    'access-control-allow-headers':route.request().headers()['access-control-request-headers']||'apikey, authorization, content-type',
+   };
+   if(url.hostname!=='session.fixture'&&route.request().method()==='OPTIONS')return route.fulfill({status:204,headers:cors});
+   const json=(value,status=200)=>route.fulfill({status,headers:cors,contentType:'application/json',body:JSON.stringify(value)});
    if(url.pathname==='/auth/v1/token'){
     refreshes++;await new Promise(r=>setTimeout(r,40));
     if(mode==='offline')return route.abort('internetdisconnected');
@@ -19,6 +26,7 @@ const engine=process.env.V3_ENGINE==='webkit'?webkit:chromium;
    if(url.pathname==='/auth/v1/logout'){logouts.push(url.searchParams.get('scope'));return json({});}
    if(url.pathname.endsWith('/customer-portal-api'))return json(data);
    if(url.pathname.includes('portal_terms_documents'))return json([{version:'synthetic',document_hash:'hash'}]);
+   if(url.pathname==='/rest/v1/portal_terms_acceptances')return json([]);
    if(url.hostname!=='session.fixture')return json([]);
    const file=path.join(process.cwd(),url.pathname==='/'?'index.html':url.pathname);
    if(!fs.existsSync(file)||!fs.statSync(file).isFile())return route.fulfill({status:404,body:''});
