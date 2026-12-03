@@ -150,7 +150,12 @@ const REVIEW_QUOTE_STYLE = "w-full text-left text-[0.88rem] leading-[1.4] text-f
 
 function CompactReviewQuote({ text, language }: { text: string; language: "sk" | "en" }) {
   const [expanded, setExpanded] = useState(false);
-  const [excerpt, setExcerpt] = useState<{ prefix: string; last: string } | null | undefined>(undefined);
+  const [measurement, setMeasurement] = useState<{
+    width: number;
+    fontsReady: boolean;
+    excerpt: { prefix: string; last: string } | null;
+  }>();
+  const excerpt = measurement?.excerpt;
   const quote = useRef<HTMLQuoteElement>(null);
   const probeRef = useRef<HTMLQuoteElement>(null);
   const prefixRef = useRef<HTMLSpanElement>(null);
@@ -168,13 +173,21 @@ function CompactReviewQuote({ text, language }: { text: string; language: "sk" |
     const words = text.trim().split(/\s+/);
     const measure = () => {
       if (!active || body.clientWidth === 0) return;
-      lastWidth = body.clientWidth;
+      const width = body.clientWidth;
+      lastWidth = width;
+      const fontsReady = !document.fonts || document.fonts.status === "loaded";
+      const publish = (next: NonNullable<typeof measurement>["excerpt"]) => {
+        setMeasurement(previous =>
+          previous?.width === width && previous.fontsReady === fontsReady &&
+          previous.excerpt?.prefix === next?.prefix && previous.excerpt?.last === next?.last
+            ? previous : { width, fontsReady, excerpt: next });
+      };
       const limit = parseFloat(getComputedStyle(probe).lineHeight) * 3 + 0.5;
       const fits = () => probe.getBoundingClientRect().height <= limit && probe.scrollWidth <= probe.clientWidth + 1;
       prefix.textContent = `„${text}“`;
       tail.hidden = true;
       if (fits()) {
-        setExcerpt(null);
+        publish(null);
         return;
       }
       tail.hidden = false;
@@ -193,8 +206,7 @@ function CompactReviewQuote({ text, language }: { text: string; language: "sk" |
         if (fits()) low = mid;
         else high = mid - 1;
       }
-      const result = sample(low);
-      setExcerpt(current => current?.prefix === result.prefix && current.last === result.last ? current : result);
+      publish(sample(low));
     };
     measure();
     let frame = 0;
@@ -207,19 +219,20 @@ function CompactReviewQuote({ text, language }: { text: string; language: "sk" |
       if (body.clientWidth !== lastWidth) schedule();
     });
     observer?.observe(body);
-    if (!observer) window.addEventListener("resize", schedule);
+    const onResize = () => { if (body.clientWidth !== lastWidth) schedule(); };
+    window.addEventListener("resize", onResize);
     void document.fonts?.ready.then(schedule);
     return () => {
       active = false;
       cancelAnimationFrame(frame);
       observer?.disconnect();
-      if (!observer) window.removeEventListener("resize", schedule);
+      window.removeEventListener("resize", onResize);
     };
   }, [text, more]);
 
   const shortened = !expanded && excerpt != null;
   return (
-    <div data-review-compact className="relative mt-2 w-full min-w-0">
+    <div data-review-compact data-review-measured-width={measurement?.fontsReady ? measurement.width : undefined} className="relative mt-2 w-full min-w-0">
       <blockquote ref={quote} className={REVIEW_QUOTE_STYLE + (excerpt === undefined ? " line-clamp-3" : "")}>
         <span data-review-excerpt>{shortened ? excerpt.prefix : `„${text}“`}</span><span className="whitespace-nowrap">
           {shortened && <span data-review-final-fragment>{excerpt.last}</span>}

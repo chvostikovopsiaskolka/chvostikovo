@@ -206,6 +206,27 @@ async function assertSlimCookieFirstVisit(browser,engine) {
         await page.evaluate(()=>document.fonts.ready);
         await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
         await assertCookieBrandSurface(page);
+        if(!route.startsWith('/en/')){
+          const continuity=await notice.evaluate(el=>{
+            const copy=el.querySelector('#cookie-consent-title + p');
+            if(!copy||copy.querySelector('br'))return null;
+            const text=copy.textContent||'', tail=text.lastIndexOf('rozhoduješ\u00a0ty.');
+            if(tail<0)return null;
+            const positions=[];
+            const walk=document.createTreeWalker(copy,NodeFilter.SHOW_TEXT);
+            for(let node=walk.nextNode(),offset=0; node; node=walk.nextNode()){
+              if(offset+node.length>tail) {
+                const r=document.createRange(); r.setStart(node,Math.max(0,tail-offset));r.setEnd(node,node.length);
+                positions.push(...[...r.getClientRects()].filter(rect=>rect.width>0).map(rect=>Math.round(rect.top)));
+              }
+              offset+=node.length;
+            }
+            const lines=Math.round(copy.getBoundingClientRect().height/parseFloat(getComputedStyle(copy).lineHeight));
+            return {tailLines:new Set(positions).size,lines};
+          });
+          if(!continuity||continuity.tailLines!==1||(route==='/psia-skolka-kosice/'&&width===390&&continuity.lines!==2))
+            throw Error('Slovak cookie copy does not flow or its last phrase wraps: '+route+' '+width+' '+JSON.stringify(continuity));
+        }
         if(route==='/psia-skolka-kosice/'&&width===390){
           const ready=await page.evaluate(()=>{
             const banner=document.querySelector('[data-cookie-panel]')?.getBoundingClientRect();
@@ -232,7 +253,7 @@ async function assertSlimCookieFirstVisit(browser,engine) {
       if(route==='/psia-skolka-kosice/'||route==='/psia-skolka-pre-steniatka/'){
         const head=page.locator('[data-aria-lead-chat] [data-aria-chat-trigger] > img');
         const appearance=await head.evaluate(el=>({filter:getComputedStyle(el).filter, size:el.getBoundingClientRect().width, src:el.currentSrc}));
-        if(!appearance.filter.includes('0px 5px 8px')||Math.abs(appearance.size-74)>0.5||!appearance.src.includes('aria-fluffy-head-'))
+        if(!appearance.filter.includes('0px 5px 8px')||!appearance.filter.includes('brightness(0.96)')||Math.abs(appearance.size-74)>0.5||!appearance.src.includes('aria-fluffy-head-'))
           throw new Error('Public Aria portrait or contour shadow changed unexpectedly '+JSON.stringify(appearance));
       }
       if(route==='/'||route==='/psia-skolka-kosice/'||route==='/en/cookies/'){
@@ -928,6 +949,21 @@ async function assertApplicationDogLayout(surface, engine, label) {
     await page.setViewportSize(original);
     const next=form.getByRole('button',{name:'Pokračovať',exact:true});
     const owner=form.locator('input[name="meno"]');
+    const stepHeading=form.locator('h3[tabindex="-1"]');
+    // React can expose the next fieldset before LongForm's next-frame
+    // accessible focus handoff. Do not send input during that handoff.
+    const waitForStepFocus=()=>stepHeading.evaluate(async heading=>{
+      const started=performance.now();
+      await new Promise((resolve,reject)=>{
+        const check=()=>{
+          if(!heading.isConnected)return reject(new Error('Application step heading detached before focus'));
+          if(document.activeElement===heading)return resolve();
+          if(performance.now()-started>3000)return reject(new Error('Application step focus did not reach its heading'));
+          requestAnimationFrame(check);
+        };
+        check();
+      });
+    });
     if(await owner.isVisible())throw new Error('Owner step visible before dog details');
     await activateFixtureControl(next);
     if(await form.getAttribute('data-application-step')!=='1')throw new Error('Incomplete dogs passed step validation');
@@ -939,8 +975,10 @@ async function assertApplicationDogLayout(surface, engine, label) {
     await form.locator('label:has(input[name="duvod"])').first().click();
     await activateFixtureControl(next);
     await owner.waitFor({state:'visible'});
+    await waitForStepFocus();
     if(await form.locator('input[name="pes"]').isVisible())throw new Error('Both application steps visible');
     await owner.fill('Fixture owner');
+    if(await owner.inputValue()!=='Fixture owner')throw new Error('Owner field did not receive the fixture value before phone entry');
     await form.locator('input[name="telefon"]').fill('912345678');
     const payload=await form.evaluate(el=>Object.fromEntries(new FormData(el)));
     const retainedFields={dog1:payload.pes==='Fixture dog 1',dog2:payload.pes2==='Fixture dog 2',
@@ -948,12 +986,15 @@ async function assertApplicationDogLayout(surface, engine, label) {
     if(Object.values(retainedFields).some(ok=>!ok))throw new Error('Hidden step fields missing from application payload '+JSON.stringify(retainedFields));
     await activateFixtureControl(form.getByRole('button',{name:'Späť',exact:true}));
     await form.locator('input[name="pes"]').waitFor({state:'visible'});
+    await waitForStepFocus();
     if(await form.locator('input[name="pes2"]').inputValue()!=='Fixture dog 2'||await owner.inputValue()!=='Fixture owner')throw new Error('Step navigation lost application values');
     await activateFixtureControl(next);
     await owner.waitFor({state:'visible'});
+    await waitForStepFocus();
     if(await owner.inputValue()!=='Fixture owner')throw new Error('Owner values lost on return');
     await activateFixtureControl(form.getByRole('button',{name:'Späť',exact:true}));
     await form.locator('input[name="pes"]').waitFor({state:'visible'});
+    await waitForStepFocus();
     await activateFixtureControl(form.locator('label:has(input[name="pocet_psikov"][value="1"])'));
     if(!await one.isChecked())throw new Error('One-dog choice did not select');
     await form.locator('input[name="pes2"]').waitFor({state:'hidden',timeout:5000});
@@ -1014,12 +1055,14 @@ async function assertBilingualLegalFooter(browser, engine) {
       const necessary=english?"Necessary cookies help the website work.":"Nevyhnutné cookies pomáhajú webu fungovať.";
       const optional=english?"You decide whether to allow functional, analytics and marketing cookies.":"O funkčných, analytických a marketingových cookies rozhoduješ ty.";
       const copy=page.locator('[data-cookie-panel] p').filter({hasText:necessary});
-      if(await copy.count()!==1 || await copy.getByText(greeting,{exact:false}).count() || (await copy.innerText()).includes(greeting) || await copy.locator('br').count()!==1 ||
+      if(await copy.count()!==1 || await copy.getByText(greeting,{exact:false}).count() || (await copy.innerText()).includes(greeting) || await copy.locator('br').count()!==(english?1:0) ||
           Number(await copy.evaluate(el=>getComputedStyle(el).fontWeight))<500 ||
           !await copy.evaluate((el,expected)=>{
             const parts=[''];for(const node of el.childNodes){if(node.nodeName==='BR')parts.push('');else if(node.nodeType===3)parts[parts.length-1]+=node.textContent;}
-            return parts.length===2&&parts.every((part,i)=>part.trim()===expected[i]);
-          },[necessary,optional]))
+            const normalize=part=>part.replace(/\s+/g,' ').trim();
+            return expected.english?parts.length===2&&parts.every((part,i)=>normalize(part)===expected.sentences[i]):
+              parts.length===1&&normalize(parts[0])===expected.sentences.join(' ');
+          },{english,sentences:[necessary,optional]}))
         throw new Error('Bilingual HOME cookie compact two-sentence copy/weight missing: '+language);
       for(const width of [320,390,1440]){
         await page.setViewportSize({width,height:844});
@@ -1773,6 +1816,29 @@ async function assertTestAriaStatic(browser, engine) {
         const errors = [];
         page.on('pageerror', error => errors.push(error.message));
         const label = `${engine}-${restricted ? 'blocked-storage' : 'fresh'}-${url.pathname.replaceAll('/', '_')}`;
+        const observeHomeResize = brandPreviewCandidate && !bellaris && restricted && url.pathname === '/';
+        if (observeHomeResize) await page.addInitScript(() => {
+          const Native = window.ResizeObserver;
+          if (!Native) return;
+          const state = window.__qaHomeDogResize = { delivered: 0, writes: 0 };
+          window.ResizeObserver = class extends Native {
+            constructor(callback) {
+              super((entries, observer) => {
+                const dog = entries.find(entry => entry.target.matches('.hero-wandering-dog-layer'))?.target;
+                if (!dog) return callback(entries, observer);
+                const mutations = new MutationObserver(() => {});
+                mutations.observe(dog, { attributes: true, subtree: true, attributeFilter: ['style', 'transform'] });
+                try {
+                  state.delivered++;
+                  callback(entries, observer);
+                } finally {
+                  state.writes += mutations.takeRecords().length;
+                  mutations.disconnect();
+                }
+              });
+            }
+          };
+        });
         // Record only synthetic events from this browser fixture. Prevent
         // automated interactions from polluting production campaign analytics.
         const trackedEvents = [];
@@ -2180,11 +2246,16 @@ async function assertTestAriaStatic(browser, engine) {
             for (const reviewWidth of [320, 390, 1280]) {
               await page.setViewportSize({ width: reviewWidth, height: 900 });
               if (url.pathname !== '/test-aria/') {
-                await page.waitForFunction(selector => !!document.querySelector(selector+' [data-review-compact] [aria-expanded="false"]'), reviewSelector);
-                await page.evaluate(async () => {
-                  await document.fonts.ready;
-                  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-                });
+                // A previous-width excerpt can have a working button while React
+                // has not yet committed the new ResizeObserver measurement.
+                await page.evaluate(() => document.fonts.ready);
+                await page.waitForFunction(({selector, width}) => {
+                  const reviews = [...document.querySelectorAll(selector+' [data-review-compact]')];
+                  return innerWidth === width && reviews.length > 0 && reviews.every(review => {
+                    const quoteWidth = review.querySelector('blockquote')?.clientWidth;
+                    return quoteWidth > 0 && Number(review.dataset.reviewMeasuredWidth) === quoteWidth;
+                  });
+                }, {selector: reviewSelector, width: reviewWidth}, {timeout: 5000});
                 const compact = await page.locator(reviewSelector+' [data-review-compact]').evaluateAll(quotes=>quotes.map(wrapper=>{
                   const quote=wrapper.querySelector('blockquote'), snippet=quote.querySelector('[data-review-final-fragment]')||quote.querySelector('[data-review-excerpt]');
                   const control=quote.querySelector('button');
@@ -4754,6 +4825,14 @@ async function assertTestAriaStatic(browser, engine) {
               await activateFixtureControl(toggle);
               await application.locator('input[name="vek"]').waitFor({state:'hidden',timeout:5000});
             }
+          }
+          if (observeHomeResize) {
+            const privacyResize = await page.evaluate(() => ({
+              trace: window.__qaHomeDogResize,
+              painted: Boolean(document.querySelector('.hero-wandering-dog')?.style.transform),
+            }));
+            if (!privacyResize.trace?.delivered || privacyResize.trace.writes || !privacyResize.painted)
+              throw new Error('HOME dog must animate without mutating observed SVG during resize delivery: ' + JSON.stringify(privacyResize));
           }
           if (errors.length) throw new Error(errors.join('; '));
           if(brandPreviewCandidate&&!bellaris&&!restricted){

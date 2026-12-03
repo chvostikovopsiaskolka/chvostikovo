@@ -405,12 +405,12 @@ export function CookieBanner() {
           {compact && <button type="button" data-cookie-notice-close
             aria-label={isEnglish ? "Close cookie notice without a choice" : "Zavrieť upozornenie bez výberu"}
             onClick={() => setOpen(false)}
-            className="-mr-1 -mt-1 float-right ml-1 flex size-11 items-start justify-end rounded-lg bg-transparent pr-1 pt-1.5 text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px]">
+            className={"flex size-11 items-start justify-end rounded-lg bg-transparent pr-1 pt-1.5 text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] " + (isEnglish ? "-mr-1 -mt-1 float-right ml-1" : "absolute right-2 top-0.5")}>
             <X className="size-4" aria-hidden="true" />
           </button>}
           <div className="min-w-0 flex-1">
             <p id="cookie-consent-title" className={!showDetails
-                ? shortNotice ? "flex min-h-8 items-center font-display text-[clamp(13px,3.8vw,16px)] font-bold leading-tight sm:text-lg" : "flex min-h-[48px] items-center whitespace-nowrap pl-[76px] font-display text-[clamp(10px,3.1vw,17px)] font-bold leading-tight sm:pl-[94px] sm:text-xl"
+                ? shortNotice ? "flex min-h-8 items-center font-display text-[clamp(13px,3.8vw,16px)] font-bold leading-tight sm:text-lg" + (isEnglish ? "" : " pr-11") : "flex min-h-[48px] items-center whitespace-nowrap pl-[76px] font-display text-[clamp(10px,3.1vw,17px)] font-bold leading-tight sm:pl-[94px] sm:text-xl"
                 : "font-display text-lg font-bold sm:text-xl"}>
               {showDetails
                 ? isEnglish ? "Cookie settings" : "Nastavenia cookies"
@@ -421,7 +421,9 @@ export function CookieBanner() {
               <p className={shortNotice || slimInitial ? "mt-1 max-w-3xl text-[12px] leading-snug font-medium text-forest/90 sm:text-sm" : "mt-0 max-w-3xl text-sm leading-relaxed sm:text-base font-medium text-forest/90"}>
                 {isEnglish
                   ? <>{!shortNotice && <>My name is Aria and welcome to our website!<br /></>}Necessary cookies help the website work.<br />You decide whether to allow functional, analytics and marketing cookies.{" "}</>
-                  : <>{!shortNotice && <>Volám sa Aria a vítam ťa na našom webe!<br /></>}Nevyhnutné cookies pomáhajú webu fungovať.<br />O funkčných, analytických a marketingových cookies rozhoduješ ty.{" "}</>}
+                  : shortNotice
+                    ? <>Nevyhnutné cookies pomáhajú webu fungovať. O funkčných, analytických a marketingových cookies {"rozhoduješ\u00a0ty."}</>
+                    : <>Volám sa Aria a vítam ťa na našom webe!<br />Nevyhnutné cookies pomáhajú webu fungovať.<br />O funkčných, analytických a marketingových cookies rozhoduješ ty.{" "}</>}
                 {!slimInitial && policyLink}
               </p>
             )}

@@ -1,61 +1,90 @@
 {
   "version": 2,
-  "base": "07705e01a7defb045620fc4c61d3c17bdc848951",
+  "base": "05d355f114282899cbe6a38a10b9fd39891f1060",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "route": "CHV-WEB-REVIEWS",
-    "snapshotSha": "bf01779ad9b96030c3b688ffcdaec5fb25718899",
+    "route": "CHV-COOKIE-UI",
+    "snapshotSha": "d72820088733c3e623e281a21f4c5ecaf3ee6ef6",
     "applied": [
       {
-        "reference": "Live CHV-WEB-REVIEWS and owner-provided originals",
-        "decision": "Use exact testimonial and first-name identities without new translation or TEST exposure."
+        "reference": "CHV-COOKIE-UI and PR646 public/legacy separation",
+        "decision": "Use existing Slovak public notice; keep consent semantics and copy, accessibility actions and Test Aria intact. Check text flow and clear mobile CTA."
       },
       {
-        "reference": "Public site reviews regression, PR644 and PR645",
-        "decision": "Reuse the existing carousel and filled caption, keeping inline disclosure and dot spacing."
+        "reference": "Existing paid LEAD/puppy portrait filter from PR646",
+        "decision": "Preserve approved exact asset, frame, shadow and Test Aria; only add mild brightness reduction in existing live filter."
+      },
+      {
+        "reference": "CHV-WEB-REVIEWS and existing compact quote responsive geometry",
+        "decision": "Retain the same 3-line bound and inline action, expose the measured width with the quote and wait for an actual new-width commit before checking geometry."
+      },
+      {
+        "reference": "Existing WebKit blocked-storage smoke and the existing next-frame resize pattern in HOME",
+        "decision": "Coalesce decorative dog transform sizing outside ResizeObserver callback; prove native observer delivery still occurs without drawing in callback."
+      },
+      {
+        "reference": "APP-01 LongForm next-step keyboard focus and complete nested FormData",
+        "decision": "The existing fixture must wait for the real accessible focus transition, not just visible fields, before typing; retain the exact synthetic payload and step persistence."
       }
     ]
   },
-  "fingerprint": "cc9d5302e07863d7326060813e69cb4273156218a5a73bf31cca0b246c95f901",
+  "fingerprint": "fae8f07fc8ee93e380abdebeda7821776045bf4c344342feafc4a973d56760da",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Public review captions plus only the first supplied pair on Slovak HOME; lower reviews, TEST and form/tracking/consent are unchanged.",
+  "scopeEvidence": "Slovak compact consent paragraph flows with last phrase unbroken. Heading reserves the existing close target; code does not change consent, FormData, tracking, review payloads or Aria asset/interactions. Required full gates preserved. Review content, photos and bubble styling unchanged; stabilize the existing responsive measurement and test after Safari CI 47121607855. Existing HOME decorative dog still animates; queue its resize redraw to the next frame and preserve the blocked-storage page error guard. No product form file changed; fixture synchronizes with the existing focus handoff and asserts the exact input before and after the original payload check.",
   "tests": [
     {
       "path": "scripts/public-web-impact.test.cjs",
       "status": "current",
-      "evidence": "Existing impact selection unchanged; added assets still require full gated review.",
+      "evidence": "Existing impact selection policy continues failing closed for shared consent or CSS changes; no selector loosening.",
       "digest": "60b27aa38fdcd522a3b3e3ca76ef792e6ffbdee9c27504b1821690b294afb0df"
     },
     {
       "path": "scripts/check-web-runtime.cjs",
       "status": "updated",
-      "approvedContract": "Marek-approved supplied testimonials as first two stacked HOME hero cards and restore former filled bold public photo caption bubble.",
+      "approvedContract": "Marek-approved Slovak two-sentence reflow and a softer display-only Aria portrait on the two public paid landings. Preserve existing review crop, inline toggle and bubble at all currently checked widths. Keep the existing HOME dog animation and eliminate synchronous decoration writes during observer delivery. Preserve existing exact inline and modal application tests while waiting for the real step focus transition.",
       "securityPreserved": true,
-      "evidence": "Prove both original quotes in first HOME pair, unchanged next pairs/lower order, and filled bold notes across public placements.",
+      "evidence": "Actual DOM uses unchanged sentences, nonbreaking final phrase, at most two lines at the matching 390px Lead width, identical current actions and filter shadow/shape/asset with mild brightness reduction. Existing responsive acceptance remains strict once each rendered quote has measured its current width with ready fonts. Existing blocked-storage HOME now observes the real device-width callback for SVG/style writes without suppressing any native error. Kept trusted actual touch/mouse and synthetic typing; added a strict observed DOM focus barrier, exact owner input readback, and all prior payload assertions.",
       "assertions": [
         {
-          "scenario": "Slovak HOME first pair; unchanged catalog elsewhere and exact source quotes",
-          "before": "The Slovak HOME upper reviewers started with Aron and Max and lacked the submitted pair.",
-          "after": "Danka & Kevin and Daniel & Theo are first and stacked together; fully expanded quotes match exact hashes; prior upper and lower order retained."
+          "scenario": "Slovak compact cookie copy wraps naturally",
+          "before": "Hard line break after sentence one forced sentence two onto next line, orphaning ty. on a third.",
+          "after": "Exact sentences now flow together, final two words are unbroken, 390px Lead renders in two lines and existing Continue geometry stays tested."
         },
         {
-          "scenario": "Filled public caption bubble, no yellow stroke, stronger text",
-          "before": "White fill, yellow stroke and semibold copy.",
-          "after": "Soft filled note without outline; bold caption fits beside its unchanged photo with original single-path geometry."
+          "scenario": "Exact paid Aria cutout a little darker",
+          "before": "Approved existing cutout plus shadow had no brightness modifier.",
+          "after": "Exact same portrait and dimensions and contour shadow, with brightness .96 only on paid LEAD and puppy."
+        },
+        {
+          "scenario": "Review excerpts measured after changing viewport",
+          "before": "Existence of a toggle and two animation frames can precede the excerpt commit for the new width; Safari CI failed the Lead width check.",
+          "after": "Require the actual current quote width and font readiness on every card before checking the unchanged three-line, toggle, overflow and bubble assertions."
+        },
+        {
+          "scenario": "HOME dog redraw without a synchronous resize delivery mutation",
+          "before": "Decoration recalculated and wrote transforms directly in its ResizeObserver callback; this behavior is reproducible and is a plausible contributor to the independent Safari blocked-storage error.",
+          "after": "Animation remains visible and the observer delivers but does not mutate decoration transforms until the next rendering frame, tested within the existing blocked-storage HOME preview."
+        },
+        {
+          "scenario": "Actual application keyboard focus before synthetic typing",
+          "before": "The existing fixture typed immediately after the owner control was visible, but form code moves focus to the heading on its next frame.",
+          "after": "Require the real focused heading after each transition, then type and re-check the exact existing owner value and preserve full FormData and step persistence."
         }
       ],
       "retained": [
-        "Original published text, lower section, inline disclosures and tight dots.",
-        "Other routes retain original catalog/order; TEST keeps no photos or speech bubbles.",
-        "Current form and Chromium/WebKit checks unchanged."
+        "SK/EN policy routes and settings labels, keyboard focus, 44px dismiss and settings, explicit consent persistence unchanged.",
+        "Existing full required Chromium/WebKit, LEAD/HOME consent stacking, all form, tracking and privacy regressions.",
+        "All review widths and routes, inline toggle interaction, spacing, portrait and editorial order assertions.",
+        "No browser error is ignored; existing blocked-storage cookie, privacy, navigation and real form checks remain intact.",
+        "No fields or required-check names removed; runtime continues testing two dogs, both modal and inline, exact FormData and retained values in both engines."
       ],
       "isolation": {
-        "strategy": "after-existing",
-        "evidence": "Use existing viewport-reset and restore disclosures after inspecting full quote; same-origin fixture requests no external or real records."
+        "strategy": "fresh-context",
+        "evidence": "Reuse independent existing first-visit browser contexts, observe concrete text range geometry only before consent interactions. No form submission or added persistent state. No artificial delay or retry in CI; only wait on the current-width measurement signal. A passive local HOME fixture observes only this decorative layer during the native callback and does not change browser scheduling, application events or state. Existing app fixture awaits its own focus target by observable state, without synthetic focus or retries in CI."
       },
-      "digest": "17746788a992a28e5bae8782a0423514dc877818fc894da3101ff7130ba7edc1"
+      "digest": "e5739a6cf4a36be737017d1624dacd0efe8421dbb96a6d6427cb2897e2f4f229"
     }
   ]
 }

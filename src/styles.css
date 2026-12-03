@@ -2295,7 +2295,7 @@ body:has([data-form-dialog], [data-aria-chat], [data-aria-panel], [data-stand-li
 
 /* Only the two live Aria launchers: keep the cutout size and color, deepen its contour shadow. */
 .aria-brand-experiment.lead-brand-live [data-aria-lead-chat] [data-aria-chat-trigger] > img {
-  filter: contrast(1.07) saturate(1.03) drop-shadow(0 5px 8px rgb(38 50 43 / 32%));
+  filter: contrast(1.07) saturate(1.03) brightness(.96) drop-shadow(0 5px 8px rgb(38 50 43 / 32%));
 }
 
 @media (max-width: 639px) {
