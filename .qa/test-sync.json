@@ -17,10 +17,10 @@
       }
     ]
   },
-  "fingerprint": "3f6a29cf5dc4a003e30e102c010d369ce5ba5a0d56b179d99f1422a5c0240e22",
+  "fingerprint": "835daaaa84eb7d24c33f48f777a672f525a50dfa0193758fd2950d2dcdafc499",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared public cookie notice placement, explicit no-consent dismiss and cosmetic contour shadow on two current launchers only. Consent choices, forms, analytics hooks, route and asset bytes retain existing behavior; full gate preserved. Same HOME clearance measurement isolates style writes from observer notifications, deduplicating equal values without changing dimensions or consent.",
+  "scopeEvidence": "Shared public cookie notice placement, explicit no-consent dismiss and cosmetic contour shadow on two current launchers only. Consent choices, forms, analytics hooks, route and asset bytes retain existing behavior; full gate preserved. Same HOME clearance measurement isolates style writes from observer notifications, deduplicating equal values without changing dimensions or consent. No changes to review text, rank, photos, colors, disclosure layout or carousel; geometry-only review observers defer style/state updates outside delivery to prevent feedback.",
   "tests": [
     {
       "path": "scripts/public-web-impact.test.cjs",
@@ -49,18 +49,24 @@
           "scenario": "Independent browsing of legal pages",
           "before": "The SK/EN footer fixture reused a secondary tab to check Privacy then Cookies; WebKit terminated internally on the EN second navigation (47106553268).",
           "after": "Check both legal pages with the same HTTP and heading assertions but close each secondary page before opening the next one, retaining same defined consent context."
+        },
+        {
+          "scenario": "Two-dog application hidden-step FormData",
+          "before": "The exact fixture for the first dog used a trailing-space synthetic value, and failure did not identify the mismatched field.",
+          "after": "Two valid, distinct fixture values are asserted exactly along with owner and usage; failure names whether each field matches without dumping payload data."
         }
       ],
       "retained": [
         "SK/EN policy routes and settings labels, usable focus and explicit no-consent default.",
         "Existing first-fold HOME/LEAD, Aria, all form, tracking and privacy regressions.",
-        "No browser console/ResizeObserver errors on Home with blocked storage; existing test remains unmodified and also checks real desktop and narrow Home dock."
+        "No browser console/ResizeObserver errors on Home with blocked storage; existing test remains unmodified and also checks real desktop and narrow Home dock.",
+        "No application source, step logic, validation, submission, tracking or program scope is changed; application modal and inline both retain their exact FormData coverage."
       ],
       "isolation": {
         "strategy": "fresh-context",
         "evidence": "Reuse independent first-visit contexts in each engine; only a closed overlay is followed by a fresh reload before running established choice and settings interactions. No actual form submission. SK/EN legal footer separately closes and starts a fresh page for each privacy/cookie route; preserves the same browser context, href, content and consent checks."
       },
-      "digest": "3822f9309d208d675d82f532a7e89559a9a211743394121d6b756d49b9685a69"
+      "digest": "ad8c21b29e5dce639245421e81e9a99079e8b386cdff3bcb7c43a0e3c3e7c12f"
     }
   ]
 }
