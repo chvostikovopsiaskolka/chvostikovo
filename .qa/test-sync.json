@@ -22,13 +22,17 @@
       {
         "reference": "Existing WebKit blocked-storage smoke and the existing next-frame resize pattern in HOME",
         "decision": "Coalesce decorative dog transform sizing outside ResizeObserver callback; prove native observer delivery still occurs without drawing in callback."
+      },
+      {
+        "reference": "APP-01 LongForm next-step keyboard focus and complete nested FormData",
+        "decision": "The existing fixture must wait for the real accessible focus transition, not just visible fields, before typing; retain the exact synthetic payload and step persistence."
       }
     ]
   },
-  "fingerprint": "6f006940f9f213f4cdb05750859a2287c110b5f831e73e7dcb566cf2cecdc1f5",
+  "fingerprint": "fae8f07fc8ee93e380abdebeda7821776045bf4c344342feafc4a973d56760da",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Slovak compact consent paragraph flows with last phrase unbroken. Heading reserves the existing close target; code does not change consent, FormData, tracking, review payloads or Aria asset/interactions. Required full gates preserved. Review content, photos and bubble styling unchanged; stabilize the existing responsive measurement and test after Safari CI 47121607855. Existing HOME decorative dog still animates; queue its resize redraw to the next frame and preserve the blocked-storage page error guard.",
+  "scopeEvidence": "Slovak compact consent paragraph flows with last phrase unbroken. Heading reserves the existing close target; code does not change consent, FormData, tracking, review payloads or Aria asset/interactions. Required full gates preserved. Review content, photos and bubble styling unchanged; stabilize the existing responsive measurement and test after Safari CI 47121607855. Existing HOME decorative dog still animates; queue its resize redraw to the next frame and preserve the blocked-storage page error guard. No product form file changed; fixture synchronizes with the existing focus handoff and asserts the exact input before and after the original payload check.",
   "tests": [
     {
       "path": "scripts/public-web-impact.test.cjs",
@@ -39,9 +43,9 @@
     {
       "path": "scripts/check-web-runtime.cjs",
       "status": "updated",
-      "approvedContract": "Marek-approved Slovak two-sentence reflow and a softer display-only Aria portrait on the two public paid landings. Preserve existing review crop, inline toggle and bubble at all currently checked widths. Keep the existing HOME dog animation and eliminate synchronous decoration writes during observer delivery.",
+      "approvedContract": "Marek-approved Slovak two-sentence reflow and a softer display-only Aria portrait on the two public paid landings. Preserve existing review crop, inline toggle and bubble at all currently checked widths. Keep the existing HOME dog animation and eliminate synchronous decoration writes during observer delivery. Preserve existing exact inline and modal application tests while waiting for the real step focus transition.",
       "securityPreserved": true,
-      "evidence": "Actual DOM uses unchanged sentences, nonbreaking final phrase, at most two lines at the matching 390px Lead width, identical current actions and filter shadow/shape/asset with mild brightness reduction. Existing responsive acceptance remains strict once each rendered quote has measured its current width with ready fonts. Existing blocked-storage HOME now observes the real device-width callback for SVG/style writes without suppressing any native error.",
+      "evidence": "Actual DOM uses unchanged sentences, nonbreaking final phrase, at most two lines at the matching 390px Lead width, identical current actions and filter shadow/shape/asset with mild brightness reduction. Existing responsive acceptance remains strict once each rendered quote has measured its current width with ready fonts. Existing blocked-storage HOME now observes the real device-width callback for SVG/style writes without suppressing any native error. Kept trusted actual touch/mouse and synthetic typing; added a strict observed DOM focus barrier, exact owner input readback, and all prior payload assertions.",
       "assertions": [
         {
           "scenario": "Slovak compact cookie copy wraps naturally",
@@ -62,19 +66,25 @@
           "scenario": "HOME dog redraw without a synchronous resize delivery mutation",
           "before": "Decoration recalculated and wrote transforms directly in its ResizeObserver callback; this behavior is reproducible and is a plausible contributor to the independent Safari blocked-storage error.",
           "after": "Animation remains visible and the observer delivers but does not mutate decoration transforms until the next rendering frame, tested within the existing blocked-storage HOME preview."
+        },
+        {
+          "scenario": "Actual application keyboard focus before synthetic typing",
+          "before": "The existing fixture typed immediately after the owner control was visible, but form code moves focus to the heading on its next frame.",
+          "after": "Require the real focused heading after each transition, then type and re-check the exact existing owner value and preserve full FormData and step persistence."
         }
       ],
       "retained": [
         "SK/EN policy routes and settings labels, keyboard focus, 44px dismiss and settings, explicit consent persistence unchanged.",
         "Existing full required Chromium/WebKit, LEAD/HOME consent stacking, all form, tracking and privacy regressions.",
         "All review widths and routes, inline toggle interaction, spacing, portrait and editorial order assertions.",
-        "No browser error is ignored; existing blocked-storage cookie, privacy, navigation and real form checks remain intact."
+        "No browser error is ignored; existing blocked-storage cookie, privacy, navigation and real form checks remain intact.",
+        "No fields or required-check names removed; runtime continues testing two dogs, both modal and inline, exact FormData and retained values in both engines."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Reuse independent existing first-visit browser contexts, observe concrete text range geometry only before consent interactions. No form submission or added persistent state. No artificial delay or retry in CI; only wait on the current-width measurement signal. A passive local HOME fixture observes only this decorative layer during the native callback and does not change browser scheduling, application events or state."
+        "evidence": "Reuse independent existing first-visit browser contexts, observe concrete text range geometry only before consent interactions. No form submission or added persistent state. No artificial delay or retry in CI; only wait on the current-width measurement signal. A passive local HOME fixture observes only this decorative layer during the native callback and does not change browser scheduling, application events or state. Existing app fixture awaits its own focus target by observable state, without synthetic focus or retries in CI."
       },
-      "digest": "19312ea07c72c627e664d78093623e6091cee56758df73f4c319e0c1b2483687"
+      "digest": "e5739a6cf4a36be737017d1624dacd0efe8421dbb96a6d6427cb2897e2f4f229"
     }
   ]
 }

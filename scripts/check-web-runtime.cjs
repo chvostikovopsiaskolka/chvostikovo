@@ -949,6 +949,21 @@ async function assertApplicationDogLayout(surface, engine, label) {
     await page.setViewportSize(original);
     const next=form.getByRole('button',{name:'Pokračovať',exact:true});
     const owner=form.locator('input[name="meno"]');
+    const stepHeading=form.locator('h3[tabindex="-1"]');
+    // React can expose the next fieldset before LongForm's next-frame
+    // accessible focus handoff. Do not send input during that handoff.
+    const waitForStepFocus=()=>stepHeading.evaluate(async heading=>{
+      const started=performance.now();
+      await new Promise((resolve,reject)=>{
+        const check=()=>{
+          if(!heading.isConnected)return reject(new Error('Application step heading detached before focus'));
+          if(document.activeElement===heading)return resolve();
+          if(performance.now()-started>3000)return reject(new Error('Application step focus did not reach its heading'));
+          requestAnimationFrame(check);
+        };
+        check();
+      });
+    });
     if(await owner.isVisible())throw new Error('Owner step visible before dog details');
     await activateFixtureControl(next);
     if(await form.getAttribute('data-application-step')!=='1')throw new Error('Incomplete dogs passed step validation');
@@ -960,8 +975,10 @@ async function assertApplicationDogLayout(surface, engine, label) {
     await form.locator('label:has(input[name="duvod"])').first().click();
     await activateFixtureControl(next);
     await owner.waitFor({state:'visible'});
+    await waitForStepFocus();
     if(await form.locator('input[name="pes"]').isVisible())throw new Error('Both application steps visible');
     await owner.fill('Fixture owner');
+    if(await owner.inputValue()!=='Fixture owner')throw new Error('Owner field did not receive the fixture value before phone entry');
     await form.locator('input[name="telefon"]').fill('912345678');
     const payload=await form.evaluate(el=>Object.fromEntries(new FormData(el)));
     const retainedFields={dog1:payload.pes==='Fixture dog 1',dog2:payload.pes2==='Fixture dog 2',
@@ -969,12 +986,15 @@ async function assertApplicationDogLayout(surface, engine, label) {
     if(Object.values(retainedFields).some(ok=>!ok))throw new Error('Hidden step fields missing from application payload '+JSON.stringify(retainedFields));
     await activateFixtureControl(form.getByRole('button',{name:'Späť',exact:true}));
     await form.locator('input[name="pes"]').waitFor({state:'visible'});
+    await waitForStepFocus();
     if(await form.locator('input[name="pes2"]').inputValue()!=='Fixture dog 2'||await owner.inputValue()!=='Fixture owner')throw new Error('Step navigation lost application values');
     await activateFixtureControl(next);
     await owner.waitFor({state:'visible'});
+    await waitForStepFocus();
     if(await owner.inputValue()!=='Fixture owner')throw new Error('Owner values lost on return');
     await activateFixtureControl(form.getByRole('button',{name:'Späť',exact:true}));
     await form.locator('input[name="pes"]').waitFor({state:'visible'});
+    await waitForStepFocus();
     await activateFixtureControl(form.locator('label:has(input[name="pocet_psikov"][value="1"])'));
     if(!await one.isChecked())throw new Error('One-dog choice did not select');
     await form.locator('input[name="pes2"]').waitFor({state:'hidden',timeout:5000});
