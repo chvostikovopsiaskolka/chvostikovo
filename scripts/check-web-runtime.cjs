@@ -1,6 +1,7 @@
 const { chromium, webkit } = require('playwright');
 const fs = require('node:fs');
 const path = require('node:path');
+const { createHash } = require('node:crypto');
 
 // Run in CI, without submitting forms or emitting analytics traffic.
 const bellaris = process.env.WEB_SITE === 'bellaris';
@@ -1567,6 +1568,17 @@ async function assertPaidInterestModal(browser,engine){
 
 // Every new stateful scenario owns a fresh context. Never reuse the Hero/form
 // page for scroll, motion preference, viewport or lazy-image experiments.
+// Check the owner-approved lossless portrait on both paid surfaces, not just
+// a filename which also matched the earlier color grade. No cross-origin reads.
+async function assertApprovedPaidAriaPortrait(page, picture) {
+  const servedUrl=new URL(await picture.evaluate(img=>img.currentSrc));
+  if(servedUrl.origin!==new URL(page.url()).origin||!/\/assets\/aria-fluffy-head-[^/]+\.webp$/.test(servedUrl.pathname))
+    throw Error('Approved portrait must be a same-origin paid Aria WebP');
+  const response=await page.request.get(servedUrl.href);
+  if(!response.ok()||createHash('sha256').update(await response.body()).digest('hex')!=='b477a9105111b2dd4a4ceb58b864e9a0c87a3d7f5da0dd8e70cea22bd47d565f')
+    throw Error('Served portrait is not the latest owner-approved lossless paid Aria asset');
+}
+
 async function assertTestAriaStatic(browser, engine) {
   // Compare identical production launcher behavior with distinct portrait assets.
   // Each route and viewport owns its own context; all external writes are blocked.
@@ -1590,6 +1602,7 @@ async function assertTestAriaStatic(browser, engine) {
         await guide.locator('[data-aria-bubble-question="requirements"]').waitFor({state:'visible'});
         await page.waitForFunction(()=>document.querySelector('[data-aria-speech]')?.dataset.ariaOutlineReady==='true');
         await portrait.evaluate(img=>img.decode());
+        if(!testRoute&&width===390)await assertApprovedPaidAriaPortrait(page,portrait);
         const initial=await guide.evaluate((el,expected)=>{
           const img=el.querySelector('[data-aria-chat-trigger] img'),head=img.closest('button').getBoundingClientRect(),bubble=el.querySelector('[data-aria-speech]').getBoundingClientRect();
           return {asset:img.src.includes(expected),size:expected==='aria-fluffy-head-'?img.naturalWidth>=1024&&img.naturalHeight>=850:img.naturalWidth>=400&&img.naturalHeight>=400,head:[head.x,head.y,head.width,head.height],guideBottom:parseFloat(getComputedStyle(el).bottom),inside:head.left>=-1&&head.right<=innerWidth+1&&bubble.left>=-1&&bubble.right<=innerWidth+1,
@@ -3680,6 +3693,7 @@ async function assertTestAriaStatic(browser, engine) {
             await approvedHead.evaluate(img=>img.decode());
             if(!await approvedHead.evaluate(img=>img.src.includes('aria-fluffy-head-')&&img.naturalWidth>=1024&&img.naturalHeight>=850))
               throw new Error('Puppy chatbot must use the approved high-resolution head-only portrait');
+            await assertApprovedPaidAriaPortrait(page,approvedHead);
             const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
             const robots = await page.locator('meta[name="robots"]').getAttribute('content');
             const schema = await page.locator('script[type="application/ld+json"]').allTextContents();

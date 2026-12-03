@@ -1,114 +1,55 @@
 {
   "version": 2,
-  "base": "ff658ce19343da7360e0c59608e2ffa1762f0451",
+  "base": "3d550b6aa83c69733f4c264cf9f48a18f8cc84a7",
   "context": {
-    "source": "mcp",
+    "source": "github-fallback",
     "project": "chvostikovo",
-    "route": "CHV-COOKIE-UI",
-    "snapshotSha": "f78909015943016b78e471ac07b83d3a24bdd375",
+    "route": "no_route",
+    "snapshotSha": "f45dd0a04cb5e4fe2ab48ee6ad586fb0df8da3c8",
+    "fallbackReason": "Exact Aria portrait replacement does not route in Hive Mind; current canonical Workspace project AGENTS/SCHEMA/wiki, QA-SCOPE-01 and production Pages contract consulted.",
     "applied": [
       {
-        "reference": "CHV-COOKIE-UI and verified HOME browser reproduction",
-        "decision": "Use existing first-visit and existing desktop fixtures; add the returning state after dismiss or reload."
+        "reference": "PR638 isolated launcher/avatars and PR637 checked release",
+        "decision": "Use the existing image path and all existing consuming geometry and TEST isolation; change only new owner-supplied pixel asset."
       },
       {
-        "reference": "PR636 and actual 1363x936 production DOM",
-        "decision": "The slot height and bottom prove when SK HOME navigation is offscreen. Let the existing bar float if the slot is below viewport; cookie state must not gate availability."
-      },
-      {
-        "reference": "CI 47065071344",
-        "decision": "Distinguish two asynchronous fixture waits from the passing dock assertion; use exact viewport and actual overlay interaction with failure diagnostics, no force click or timeout increase."
-      },
-      {
-        "reference": "CI 47067011938",
-        "decision": "Use the read path that demonstrably returned actual viewport metrics rather than injected polling. Keep finite wait and unchanged layout assertions."
-      },
-      {
-        "reference": "Live Hive Mind CHV-COOKIE-UI and approved mobile HOME/LEAD screenshots 3.12.2026",
-        "decision": "Use existing first-visit cookie fixture for the two-column row and real paid-form CTA. Isolate SK HOME desktop dock and paid mobile Aria offset; preserve settings, page identity and unrelated features."
-      },
-      {
-        "reference": "GitHub run 47068862492 EN dialog diagnostic",
-        "decision": "Keep body unlock and actual pointer hit for the target; wait briefly only if a closing overlay intercepts that exact control. Do not equate any fixed div in the DOM with blocked user interaction."
-      },
-      {
-        "reference": "CI 47070864361 and merge of PR 638",
-        "decision": "Both engines measured 18–21 px of the paid LEAD Continue button under the initial notice. Reclaim spacing only while the paid notice is open; preserve all copy, 44 px controls and the latest approved Aria portrait and its regression checks."
-      },
-      {
-        "reference": "CI 47071966563",
-        "decision": "Both engines passed the HOME dock and LEAD first-visit notice scenarios. Keep TEST original height and paid mobile approved lower inset as distinct exact expectations. Measure viewport and prominent CTA together, judging a delayed WebKit response by its own consistent DOM."
+        "reference": "QA-SCOPE-01 checked public web release",
+        "decision": "Keep graph fail-closed and existing Chromium/WebKit, build and form checks; confirm both paid routes serve the exact approved asset."
       }
     ]
   },
-  "fingerprint": "5532489406e90661fab29493272ce909e7ad901368337a979773435a0ef38716",
+  "fingerprint": "15b417431c27092f47450b29a75847aca47935aecc0f1c5e9975b4576eaf6701",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Candidate combines user-approved SK desktop HOME nav and SK HOME/paid LEAD cookie link layout, paid-mobile closed Aria offset. Consent, EN, puppy, TEST and mobile HOME nav preserved. Existing fixtures cover gates and full CI stays.",
+  "scopeEvidence": "A binary-only product change retains crop canvas dimensions and existing paid LEAD/puppy consumers. Existing runner asserts served SHA at representative paid LEAD and puppy; all layout, consent, TEST isolation and form gates are retained.",
   "tests": [
     {
       "path": "scripts/public-web-impact.test.cjs",
       "status": "current",
       "digest": "2f24710b93f651c0bb64183a7a37ec75245eb7e11720ecbc80b67243db484dc1",
-      "evidence": "Existing exact impact selection and fail-closed checks unchanged."
+      "evidence": "Existing impact selector coverage and fail-closed tests unchanged; exact unknown asset/fixture combination does not bypass full QA."
     },
     {
       "path": "scripts/check-web-runtime.cjs",
       "status": "updated",
-      "digest": "1c7c7f2f510686f5835db615849d9ca77cc809279572cb8103665adaecc8a12e",
-      "evidence": "The served bar was measured below the viewport after dismissing at 1363x936. Add behavior-aware zero-scroll visibility and hit testing and keep distinct slot checks. First candidate passed both arrival fixtures; WebKit timed out at responsive viewport settlement and closed overlay wait. Timer polling keeps the exact viewport assertions and guards actual interactive overlay plus body unlock with diagnostics. Second candidate reported matching exact viewport in diagnostics after an injected WebKit poll timeout. Use bounded Node loop reading the real page, requiring two consecutive exact matches, to keep the same check independent of injected polling. Existing fixture now asserts visual column alignment and real LEAD first-visit Continue clearance. Preserve form body unlock, wait for a closing overlay only if it intercepts the intended actual control.",
-      "approvedContract": "Marek-approved HOME navigation visible from arrival independently of banner state; 3.12.2026 follow-up.",
+      "digest": "700f9d215f369c3134e38141eabcfa673415df35ffd416ce01eb743b7ceb3b3f",
+      "evidence": "Existing dedicated browser fixture positively tests on paid LEAD and puppy, retains warm/closed positions and negative TEST controls; exact same-origin digest detects stale/incorrect portrait.",
+      "approvedContract": "Marek explicitly approved exact latest attached Aria colors without background on LEAD and puppy and existing display size; not Test Aria or other surfaces.",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "SK HOME desktop with stored consent or immediately after dismissal at scroll zero",
-          "before": "Dock went back in flow even if the reserved slot was below the visible viewport.",
-          "after": "The current dock remains visible and clickable at scroll zero after the first banner closes and on reload."
-        },
-        {
-          "scenario": "SK and EN shared desktop geometry",
-          "before": "Both marks expected in-flow at origin regardless of actual viewport.",
-          "after": "SK uses existing floating layout when its slot would be outside viewport; EN remains in flow at origin."
-        },
-        {
-          "scenario": "HOME responsive viewport and EN form readiness in WebKit",
-          "before": "Animation frame wait for exact viewport and any closed overlay DOM node absent.",
-          "after": "Bounded timer wait for the same exact viewport; body unlock and absence of an interactive closed overlay, with each control still native-hit-tested."
-        },
-        {
-          "scenario": "First visit HOME and LEAD cookie link row",
-          "before": "Both links align to the left even though each relates to a different consent button.",
-          "after": "Each link is centered above its own existing button, with a small top gap, on SK HOME and LEAD only."
-        },
-        {
-          "scenario": "SK paid LEAD mobile first visit",
-          "before": "Cookie banner can cover the real Hero Continue CTA beside the raised Aria greeting.",
-          "after": "Existing Aria greeting sits lower within the safe area, with the cookie banner not covering Continue at the tested viewport."
-        },
-        {
-          "scenario": "EN existing form action after closing a dialog",
-          "before": "Generic visible closing overlay anywhere in the DOM blocks the run regardless of hit order.",
-          "after": "Wait for page unlock, then verify the exact target is visible and hit-testable; if a closing overlay actually intercepts, wait and fail if it persists. Native action preserved."
-        },
-        {
-          "scenario": "HOME actual viewport and CTA after resize",
-          "before": "Separate repeated viewport polling can time out even when the last response confirms 320px and correct breakpoint.",
-          "after": "Check width, breakpoint, actual visible CTA and its unique presence in one DOM read; retry only for a nonmatching view and fail if it persists."
-        },
-        {
-          "scenario": "Production LEAD and TEST static Aria launcher",
-          "before": "Both launchers were required to match on all four bounds.",
-          "after": "Assert unchanged TEST mobile inset and exact approved paid mobile inset, relative launcher parity and unchanged desktop bounds."
+          "scenario": "Latest owner-approved portrait on both paid landing pages",
+          "before": "Older color grade passed existing file-prefix and decode checks.",
+          "after": "Existing Chromium/WebKit paths check exact latest lossless served WebP at paid LEAD and puppy in addition to original geometry and interactions."
         }
       ],
       "retained": [
-        "Original slot reservation, geometry and hit testing under banner.",
-        "EN and mobile behavior, security/consent gates, direct LEAD and Test Aria stay unchanged.",
-        "Current main PR 638 high-resolution portrait and separate TEST control checks."
+        "Existing separate TEST portrait isolation, dimensions, and change-in-scroll checks.",
+        "Existing first-visit cookie choice and actual public CTA, chat, tracking and form behavior."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Existing route-specific context tests consent locally; it reloads only after first-visit assertions and blocks non-read traffic."
+        "evidence": "Existing route-specific Playwright contexts isolate cookies and network writes; extra assertion reads only the known same-origin hashed static image."
       }
     }
   ]
