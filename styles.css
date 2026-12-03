@@ -3433,7 +3433,8 @@ button span,button svg,button svg *{pointer-events:none}
 #dogDetailsModal[data-vaccine-view="summary"] #dogVaccinationFieldsV96>.vaccine-box>.vaccine-validity-v96{grid-column:1/-1!important;grid-row:auto!important;min-width:0!important;width:100%!important}
 #dogDetailsModal[data-vaccine-view="summary"] .vaccine-validity-v96.warning{--expiry-color:#b58115;--expiry-track:#fff0bf}
 #dogDetailsModal[data-vaccine-view="summary"] .vaccine-validity-v96.expired{--expiry-color:#b91c1c;--expiry-track:#fbe2e2}
-#dogDetailsModal[data-vaccine-view="summary"] .vacc-expiry-foot-v471{justify-content:space-between;gap:6px}
+/* Keep the date connected at the right edge in WebKit with remaining-validity text. */
+#dogDetailsModal[data-vaccine-view="summary"] .vacc-expiry-foot-v471{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:6px}
 #dogDetailsModal[data-vaccine-view="summary"] .vacc-expiry-date-v471{font-size:10px;line-height:1.25}
 #dogDetailsModal[data-vaccine-view="dates"] #dogVaccinationFieldsV96>.vaccine-box{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:auto auto;row-gap:2px!important;align-items:center!important}
 #dogDetailsModal[data-vaccine-view="dates"] #dogVaccinationFieldsV96>.vaccine-box>strong,#dogDetailsModal[data-vaccine-view="dates"] #dogVaccinationFieldsV96>.vaccine-box:has(>.vaccine-disease-hint-v96)>strong{grid-column:1!important;grid-row:2!important;align-self:center!important;padding:0!important;margin:0!important}
@@ -3455,7 +3456,7 @@ button span,button svg,button svg *{pointer-events:none}
 #dogDetailsModal[data-vaccine-view="summary"] .vacc-summary-icon-v473[data-level="expired"]{color:#b91c1c}
 #dogDetailsModal[data-vaccine-view="summary"] .l4-content-v211{position:relative}
 #dogDetailsModal[data-vaccine-view="summary"] .l4-content-v211 .vacc-summary-icon-v473{position:static;margin-left:auto}
-#dogDetailsModal[data-vaccine-view="summary"] .vacc-expiry-track-v471:has(+.vacc-expiry-foot-v471>.vacc-expiry-date-v471)::after{content:'';position:absolute;right:0;top:calc(100% - 1px);width:1px;height:6px;background:color-mix(in srgb,var(--expiry-color) 25%,var(--expiry-track));pointer-events:none}
+#dogDetailsModal[data-vaccine-view="summary"] .vacc-expiry-track-v471::after{content:'';position:absolute;right:0;top:calc(100% - 1px);width:1px;height:6px;background:color-mix(in srgb,var(--expiry-color) 25%,var(--expiry-track));pointer-events:none}
 
 #dogDetailsModal[data-vaccine-view="summary"] .vacc-summary-icon-v473[data-level="valid"]{background:#22764a;color:#fff;border-radius:50%}
 
@@ -3467,4 +3468,4 @@ button span,button svg,button svg *{pointer-events:none}
 .vacc-status-icon-v477 .vacc-status-shape-v477{fill:var(--vacc-status-color);stroke:none}
 .vacc-status-icon-v477 .vacc-status-mark-v477{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #dogDetailsModal[data-vaccine-view="summary"] .vaccine-validity-v96.warning{--expiry-color:#806000;--expiry-track:#f5edcd}
-#dogDetailsModal[data-vaccine-view="summary"] .vacc-validity-label-v471{display:block!important;flex:1 1 80px;color:var(--expiry-color);text-align:left}
+#dogDetailsModal[data-vaccine-view="summary"] .vacc-validity-label-v471{display:block!important;min-width:0;color:var(--expiry-color);text-align:left}

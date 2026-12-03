@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "7b9a153d7448e160be57a44c26632d4a9a704fae",
-  "fingerprint": "9cf455876f454e64e53d5068b7faa3572fb406136c776cc503933fd62691d313",
+  "fingerprint": "069954c0ba44a0d262b950614450d5e6f8da1298f9519104432549942bcf19ef",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "QA-SCOPE-01: actual customer v476 production base; shared presentation, booking guidance and vaccine display dependents. Existing optimized workflow, pinned runtime caches, required verify/liquid-v3-browser and fail-closed full execution preserved without CI edits. Local relevant unit and Chromium/WebKit regressions; required CI remains the release gate. No DB/Auth/price/native/cache-policy changes. Physical devices remain unverified.",
@@ -472,9 +472,9 @@
     },
     {
       "path": "tests/customer-vaccine-wizard-v470-browser.cjs",
-      "digest": "e3ce0eca57e381a2be939ad7092897c76b4983d057542a89d37fa01ba0b2d54a",
+      "digest": "ea6f855bbfac63cefd5525bc5efa77322fdfeab8a98eebb772862bd86c358ad7",
       "status": "updated",
-      "evidence": "Restore visible remaining-days text and verify real filled SVG shapes/white marks instead of the old outline symbol. Existing proof editing, geometry, date boundaries and wizard controls retained.",
+      "evidence": "Restore visible remaining-days text and verify real filled SVG shapes/white marks instead of the old outline symbol. Existing proof editing, geometry, date boundaries and wizard controls retained. Chromium passed; WebKit run 47074357969 showed all three expiry connectors were missing or misaligned. Retain the actual connector-height and right-edge checks, expose measured values in failure diagnostics, and validate renderer-scoped track pseudo plus no-wrap grid footer.",
       "approvedContract": "Marek: explicit Chvostikovo customer-app update, 2026-12-03. Restore visible remaining-days text and verify real filled SVG shapes/white marks instead of the old outline symbol. Existing proof editing, geometry, date boundaries and wizard controls retained.",
       "securityPreserved": true
     },
