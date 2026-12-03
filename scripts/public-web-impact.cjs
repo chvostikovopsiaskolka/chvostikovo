@@ -160,11 +160,43 @@ function paidPortraitOnly(files, evidence){
   return old!==null&&old===normalize(evidence.newRunner,evidence.newHash);
 }
 
+// Start with the three reviewed, already-deployed image slots. Additions,
+// deletes, a shared renderer edit, and unknown imports all retain full CI.
+const reviewPortraits=new Map([
+  ['src/assets/review-becky.webp','Becky'],
+  ['src/assets/review-eros.webp','Eros'],
+  ['src/assets/review-arsi.webp','Arsi'],
+]);
+const reviewConsumer='src/components/site/Reviews.tsx';
+function reviewPortraitOnly(files,evidence){
+  const paths=files.filter(p=>reviewPortraits.has(p));
+  if(!paths.length||!files.includes(portraitRunner)||
+     !files.every(p=>reviewPortraits.has(p)||p===portraitRunner||p==='.qa/test-sync.json')||
+     !evidence||![evidence.before,evidence.after].every(x=>x&&typeof x.runner==='string'))return false;
+  function normalize({runner,assets}){
+    for(const p of paths){
+      const dog=reviewPortraits.get(p), asset=assets?.[p];
+      if(!asset||!Array.isArray(asset.consumers)||asset.consumers.length!==1||
+         asset.consumers[0]!==reviewConsumer||!asset.staticImport||!asset.webp||
+         !/^[a-f0-9]{64}$/.test(asset.hash))return null;
+      const literal=new RegExp("^ {4,12}"+dog+": '([a-f0-9]{64})',$","gm");
+      const matches=[...runner.matchAll(literal)];
+      if(matches.length!==1||matches[0][1]!==asset.hash)return null;
+      runner=runner.replace(literal,m=>m.replace(asset.hash,'<raw digest '+dog+'>'));
+    }
+    return runner;
+  }
+  const normalized=normalize(evidence.before);
+  return normalized!==null&&normalized===normalize(evidence.after)&&
+    paths.every(p=>evidence.before.assets[p].hash!==evidence.after.assets[p].hash);
+}
+
 function selectScope(files, css={}) {
   if(modalScope(css.base,files,css.blobs))return 'lead-interest-modal';
   if(acceptanceScope(css.base,files,css.blobs))return 'lead-acceptance';
   if(!Array.isArray(files)||!files.length||policyChanged(files))return 'full';
   if(paidPortraitOnly(files,css.portrait))return 'aria';
+  if(reviewPortraitOnly(files,css.reviewPortrait))return 'reviews';
   if(publicContentOnly(files,css,contentFixtures))return 'content';
   if(navigationOnly(files,css))return 'navigation';
   const scopedCss=files.includes('src/styles.css')&&scopedLeadCss(css.before,css.after);
@@ -209,6 +241,28 @@ if(require.main===module){
       const assetHash=ref=>createHash('sha256').update(execFileSync('git',['show',ref+':'+portraitPath],{maxBuffer:8*1024*1024})).digest('hex');
       css.portrait={oldConsumers:consumers(base),newConsumers:consumers(head),oldHash:assetHash(base),newHash:assetHash(head),
         oldRunner:read(portraitRunner,base),newRunner:read(portraitRunner,head)};
+    }
+    if(files.some(p=>reviewPortraits.has(p))&&files.includes(portraitRunner)){
+      const snapshot=ref=>({
+        runner:read(portraitRunner,ref),
+        assets:Object.fromEntries(files.filter(p=>reviewPortraits.has(p)).map(p=>{
+          const file=p.split('/').pop(), dog=reviewPortraits.get(p);
+          // Search source, public and runtime configuration, not the test fixture.
+          const stem=file.split('.')[0];
+          const consumers=execFileSync('git',['grep','--fixed-strings','--name-only','-e',stem,ref,'--','src','public','vite.config.ts','vite.config.pages.ts'],{encoding:'utf8',maxBuffer:1024*1024})
+            .trim().split('\n').map(line=>line.slice(ref.length+1));
+          const exactImport='import review'+dog+' from "@/assets/'+file+'";';
+          const source=read(reviewConsumer,ref);
+          const bytes=execFileSync('git',['show',ref+':'+p],{maxBuffer:8*1024*1024});
+          const blobMode=execFileSync('git',['ls-tree',ref,'--',p],{encoding:'utf8'});
+          const webp=/^100644 blob /.test(blobMode)&&
+            bytes.length>=20&&bytes.toString('ascii',0,4)==='RIFF'&&
+            bytes.toString('ascii',8,12)==='WEBP'&&bytes.readUInt32LE(4)===bytes.length-8;
+          return [p,{consumers,staticImport:source.split('\n').filter(l=>l===exactImport).length===1,webp,
+            hash:createHash('sha256').update(bytes).digest('hex')}];
+        })),
+      });
+      css.reviewPortrait={before:snapshot(base),after:snapshot(head)};
     }
     const scope=selectScope(files,css);
     console.error('QA-SCOPE-01 base='+base+' head='+head+' scope='+scope+' ('+files.length+' changed paths)');
