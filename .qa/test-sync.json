@@ -1,54 +1,63 @@
 {
   "version": 2,
-  "base": "d0dee9642a63c79ffef91e4d4b7d0733a306cb14",
+  "base": "2685d347da5aaeec15d0655b9ed08cd9ae527466",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "route": "no_route",
-    "snapshotSha": "f78909015943016b78e471ac07b83d3a24bdd375",
+    "route": "CHV-MESSAGES",
+    "snapshotSha": "86e7963099eb12e28bd020d50b22eb8461b4092d",
     "applied": [
       {
-        "reference": "CHV-COOKIE-UI and onsite follow-up 3.12.2026",
-        "decision": "Exact colloquial symptom has no route; reuse the current live cookie-specific route and its HOME fresh-context fixture rather than inventing a new runner."
+        "reference": "Current web contract at wiki main f789090 and PR634; QA-SCOPE-01",
+        "decision": "MCP incorrectly matched PWA messages on chat. Compare stale snapshot to fetched main and use current web contract, source consumers and existing browser fixture. No PWA or backend changes."
       },
       {
-        "reference": "PR635 and exact MobileDock CSS",
-        "decision": "Pin the existing SK desktop bar only while initial HOME cookie is rendered. Preserve reserved slot, previous state after dismiss, EN, mobile and unrelated routes."
+        "reference": "Owner-approved portrait and explicit correction 3 December 2026",
+        "decision": "Discard generated redesign. Use the approved raster head unchanged; alpha-only neck removal, proportional interpolation export, route-scoped web image. Preserve old cookie and TEST portraits."
+      },
+      {
+        "reference": "PR575 and PR624 interaction isolation",
+        "decision": "Extend existing fresh-context static portrait assertion and existing puppy fixture without adding scroll/resize before original interactions. Preserve all valid functional and security checks."
       }
     ]
   },
-  "fingerprint": "719c872aed972a6187d2d266a38c1313f4822e7fb2225f1d8d947d7e645e0bae",
+  "fingerprint": "22da0b999a1ac09b150932969ed26a69481a6f77b753659551ba3d8311c8233f",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Actual desktop HOME CSS selector plus targeted existing browser fixture. Exact geometry and hit test added for scroll zero, prior scroll geometry, slot and visibility kept. No consent or tracking changes; full required gates retained.",
+  "scopeEvidence": "Two route imports and one transparent image. Existing launcher/chat share portraitSrc. Cookie import and TEST conditional are unchanged. Local Chrome 320/390/1280 verified both routes and TEST isolation; build, types, mobile dock, public content and impact tests pass. Required CI retains its fail-closed selector.",
   "tests": [
     {
       "path": "scripts/public-web-impact.test.cjs",
       "status": "current",
       "digest": "2f24710b93f651c0bb64183a7a37ec75245eb7e11720ecbc80b67243db484dc1",
-      "evidence": "Existing exact impact selection and fail-closed checks unchanged."
+      "evidence": "Reviewed unchanged scope policy and all 14 passing selection guards. New image path/puppy route is unknown to the bounded selector, so full browser/form CI remains required."
     },
     {
       "path": "scripts/check-web-runtime.cjs",
       "status": "updated",
-      "digest": "f13a78fb6b297614903b95747b3678439c2ccbd9b59c81c41c6d1cf4c0b6b059",
-      "evidence": "Current first visit fixture adds viewport visibility and hit testing before scroll and verifies restoration after existing necessary choice.",
-      "approvedContract": "Marek-approved HOME checkbox-free first arrival navigation under the cookie banner, 3.12.2026",
+      "digest": "050fc7d7ba79ba8016f5b02ac48cfadab3c4606f43480caaa606d722d4db4fe9",
+      "evidence": "Reviewed existing static portrait, cookie, puppy, launcher/chat and restricted-storage scenarios. Change only expected production asset and minimum native dimensions; TEST and cookie expectations retained.",
+      "approvedContract": "Owner requests exact approved head-only plush portrait on LEAD and puppy; no face, width, ear or behavior changes.",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "SK HOME desktop with visible first-visit cookie notice and scroll zero",
-          "before": "Dock used in-flow position until first scroll crossed its threshold.",
-          "after": "Existing dock is fixed, fully visible, clickable and below the visible notice before scrolling, with original position after dismissal."
+          "scenario": "LEAD launcher and all chat avatars in isolated static contexts",
+          "before": "Photographic aria-assistant-head-lead asset at least 400px.",
+          "after": "Approved aria-fluffy-head asset at least 1024x850; same geometry, greeting, choices and open/close flow."
+        },
+        {
+          "scenario": "Puppy chatbot portrait before original geometry and form fixture",
+          "before": "No explicit approved high-resolution portrait assertion.",
+          "after": "Decode and verify approved 1024px head image, retain original geometry, contact, eligibility, SEO and form assertions."
         }
       ],
       "retained": [
-        "Stable cookie while scrolling forward and back; unchanged slot and separation.",
-        "EN and mobile behavior, security/consent gates, direct LEAD and Test Aria stay unchanged."
+        "Original TEST portrait and static launcher parity; original cookie portrait and consent checks.",
+        "Existing chat behavior, restricted storage, forms, telemetry isolation, route SEO, mobile/desktop geometry and both required browser engines."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Existing one fresh context per HOME route; no real form traffic. Test closes cookie notice only after all fresh-visit measurements are complete."
+        "evidence": "LEAD asset assertion stays in existing isolated per-route/per-width contexts. Puppy decode is read-only before its original fixture and does not scroll, resize or submit."
       }
     }
   ]
