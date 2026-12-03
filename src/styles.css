@@ -2284,7 +2284,12 @@ body:has([data-form-dialog], [data-aria-chat], [data-aria-panel], [data-stand-li
 [data-cookie-slim][data-cookie-initial] #cookie-consent-title + p { margin-top: 2px; line-height: 1.25; }
 [data-cookie-slim][data-cookie-initial] [data-cookie-actions] { margin-top: 4px; }
 [data-cookie-slim][data-cookie-initial] [data-cookie-actions] > button { min-width: 0; min-height: 44px; padding-block: 4px; }
-[data-cookie-slim][data-cookie-initial] [data-cookie-settings-link] { margin-inline-start: 4px; }
+[data-cookie-slim][data-cookie-initial] [data-cookie-links] { display: flex; align-items: baseline; flex-wrap: nowrap; gap: 8px; }
+[data-cookie-slim][data-cookie-initial] [data-cookie-links] > * { white-space: nowrap; }
+@media (min-width: 1024px) {
+  /* The desktop navigation slot scrolls; reserve its bar, not its position. */
+  [data-cookie-home].cookie-compact-notice { --cookie-clearance: 132px; }
+}
 @media (min-width: 640px) {
   [data-cookie-slim][data-cookie-initial] [data-cookie-panel] { padding-block: 8px; }
 }

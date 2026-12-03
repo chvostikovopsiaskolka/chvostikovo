@@ -192,6 +192,33 @@ export function CookieBanner() {
   // or navigation height instead of changing either component's geometry.
   useEffect(() => {
     if (!nonmodalNotice || !open || showDetails || chatHost || !compactRef.current) return;
+    // HOME's desktop navigation has an in-flow slot and a separately fixed
+    // bar. Never use the slot's scroll-relative top as a fixed clearance.
+    // Reserve the bar height even before it floats, so scrolling cannot
+    // move the notice or change its available height.
+    if (isHome) {
+      const panel = compactRef.current;
+      const dock = document.querySelector<HTMLElement>(".mobile-dock[data-home-dock]");
+      const bar = dock?.querySelector<HTMLElement>(".mobile-dock-bar");
+      const measureHome = () => {
+        const desktop = window.innerWidth >= 1024;
+        const height = bar?.offsetHeight || 0;
+        const bottom = desktop ? 12 : (dock ? parseFloat(getComputedStyle(dock).bottom) || 7 : 7);
+        const clearance = desktop ? Math.max(132, height + bottom + 10) : height ? height + bottom + 10 : 145;
+        panel.style.setProperty("--cookie-clearance", Math.ceil(clearance) + "px");
+      };
+      const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measureHome) : null;
+      if (bar) observer?.observe(bar);
+      window.addEventListener("resize", measureHome);
+      window.visualViewport?.addEventListener("resize", measureHome);
+      measureHome();
+      return () => {
+        observer?.disconnect();
+        window.removeEventListener("resize", measureHome);
+        window.visualViewport?.removeEventListener("resize", measureHome);
+        panel.style.removeProperty("--cookie-clearance");
+      };
+    }
     let frame = 0;
     const nodes = [...document.querySelectorAll<HTMLElement>(".mobile-dock, .mobile-dock-bar, [data-aria-guide], [data-aria-speech], [data-aria-dock] img[alt^='Aria']")];
     const measure = () => {
@@ -231,7 +258,7 @@ export function CookieBanner() {
       window.removeEventListener("scroll", schedule);
       window.visualViewport?.removeEventListener("resize", schedule);
     };
-  }, [open, showDetails, routePath, nonmodalNotice, chatHost]);
+  }, [open, showDetails, routePath, nonmodalNotice, chatHost, isHome]);
 
   if (!mounted) return null;
 
@@ -270,6 +297,12 @@ export function CookieBanner() {
   const shortNotice = compact;
   // Public release only; keep the TEST Aria and other legacy notices unchanged.
   const slimInitial = !showDetails && (nonmodalNotice || routePath.replace(/\/$/, "") === "/psia-skolka-pre-steniatka");
+  const policyLink = (
+    <a href={isEnglish ? "/en/cookies" : "/cookies"} target="_blank" rel="noreferrer"
+      className="font-semibold text-coral-dark underline underline-offset-2 hover:text-forest">
+      {isEnglish ? "Cookie policy" : "Pravidlá používania cookies"}
+    </a>
+  );
   const acceptButton = (
           <button type="button" data-cookie-action="accept" onClick={acceptAll}
             className={"min-h-11 rounded-xl bg-coral font-display text-sm font-bold text-primary-foreground shadow-sm transition hover:bg-coral-dark hover:text-white sm:text-base " + (shortNotice || slimInitial ? "px-2 py-1.5 border border-coral-dark/30" : "col-span-2 px-5 py-3")}>
@@ -285,6 +318,7 @@ export function CookieBanner() {
       data-cookie-compact={compact || undefined}
       data-cookie-initial={!showDetails || undefined}
       data-cookie-slim={slimInitial || undefined}
+      data-cookie-home={compact && isHome || undefined}
       data-cookie-chat-overlay={chatHost ? true : undefined}
       className={chatHost ? "cookie-chat-overlay" : compact ? "cookie-compact-notice fixed z-[100]" : "fixed inset-0 z-[100] flex items-end justify-center bg-[#26322b]/35 px-2 pb-2 pt-16 sm:items-center sm:p-6 sm:backdrop-blur-[2px]"}
       role="dialog"
@@ -317,19 +351,14 @@ export function CookieBanner() {
                 {isEnglish
                   ? <>{!shortNotice && <>My name is Aria and welcome to our website!<br /></>}Necessary cookies help the website work.<br />You decide whether to allow functional, analytics and marketing cookies.{" "}</>
                   : <>{!shortNotice && <>Volám sa Aria a vítam ťa na našom webe!<br /></>}Nevyhnutné cookies pomáhajú webu fungovať.<br />O funkčných, analytických a marketingových cookies rozhoduješ ty.{" "}</>}
-                <a
-                  href={isEnglish ? "/en/cookies" : "/cookies"}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-semibold text-coral-dark underline underline-offset-2 hover:text-forest"
-                >
-                  {isEnglish ? "Cookie policy" : "Pravidlá používania cookies"}
-                </a>
-                {slimInitial && <>{" "}<button type="button" data-cookie-settings-link
-                  onClick={() => setShowDetails(true)}
-                  className="whitespace-nowrap font-semibold text-coral-dark underline underline-offset-2 hover:text-forest focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
-                  {isEnglish ? "Customize" : "Prispôsobiť"}
-                </button></>}
+                {slimInitial ? <span data-cookie-links>
+                  {policyLink}
+                  <button type="button" data-cookie-settings-link
+                    onClick={() => setShowDetails(true)}
+                    className="whitespace-nowrap font-semibold text-coral-dark underline underline-offset-2 hover:text-forest focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+                    {isEnglish ? "Customize" : "Prispôsobiť"}
+                  </button>
+                </span> : policyLink}
               </p>
             )}
 
