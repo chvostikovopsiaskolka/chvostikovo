@@ -1543,13 +1543,13 @@ async function assertTestAriaStatic(browser, engine) {
         const guide=page.locator('[data-aria-guide]'),trigger=guide.locator('[data-aria-chat-trigger]');
         const portrait=trigger.locator('img'),speech=guide.locator('[data-aria-speech]');
         const testRoute=pathname==='/test-aria/';
-        const expectedAsset=testRoute?'aria-plush-':'aria-assistant-head-lead-';
+        const expectedAsset=testRoute?'aria-plush-':'aria-fluffy-head-';
         await guide.locator('[data-aria-bubble-question="requirements"]').waitFor({state:'visible'});
         await page.waitForFunction(()=>document.querySelector('[data-aria-speech]')?.dataset.ariaOutlineReady==='true');
         await portrait.evaluate(img=>img.decode());
         const initial=await guide.evaluate((el,expected)=>{
           const img=el.querySelector('[data-aria-chat-trigger] img'),head=img.closest('button').getBoundingClientRect(),bubble=el.querySelector('[data-aria-speech]').getBoundingClientRect();
-          return {asset:img.src.includes(expected),size:img.naturalWidth>=400&&img.naturalHeight>=400,head:[head.x,head.y,head.width,head.height],inside:head.left>=-1&&head.right<=innerWidth+1&&bubble.left>=-1&&bubble.right<=innerWidth+1,
+          return {asset:img.src.includes(expected),size:expected==='aria-fluffy-head-'?img.naturalWidth>=1024&&img.naturalHeight>=850:img.naturalWidth>=400&&img.naturalHeight>=400,head:[head.x,head.y,head.width,head.height],inside:head.left>=-1&&head.right<=innerWidth+1&&bubble.left>=-1&&bubble.right<=innerWidth+1,
             choices:[...el.querySelectorAll('[data-aria-bubble-question]')].map(e=>e.textContent.trim()),greeting:el.querySelector('[data-aria-bubble-greeting]').textContent.trim()};
         },expectedAsset);
         if(!initial.asset||!initial.size||!initial.inside||!initial.greeting.includes('Ahoj, volám sa Aria.')||JSON.stringify(initial.choices)!==JSON.stringify(['Aký je cenník škôlky?','Aké sú podmienky prijatia?']))throw Error('Static Aria welcome/portrait '+pathname+' '+JSON.stringify(initial));
@@ -3625,6 +3625,10 @@ async function assertTestAriaStatic(browser, engine) {
           if (/This page didn.t load|Stránku sa nepodarilo načítať/i.test(await page.locator('body').innerText())) throw new Error('Cookie selection crashed the page');
           if (isPuppyAria && !restricted) {
             const aria = page.locator('[data-aria-guide]');
+            const approvedHead = aria.locator('[data-aria-chat-trigger] img');
+            await approvedHead.evaluate(img=>img.decode());
+            if(!await approvedHead.evaluate(img=>img.src.includes('aria-fluffy-head-')&&img.naturalWidth>=1024&&img.naturalHeight>=850))
+              throw new Error('Puppy chatbot must use the approved high-resolution head-only portrait');
             const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
             const robots = await page.locator('meta[name="robots"]').getAttribute('content');
             const schema = await page.locator('script[type="application/ld+json"]').allTextContents();

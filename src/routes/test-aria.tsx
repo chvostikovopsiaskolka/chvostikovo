@@ -1,6 +1,6 @@
 import { createFileRoute, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import leadAriaHead from "@/assets/aria-assistant-head-lead.webp";
+import leadAriaHead from "@/assets/aria-fluffy-head.webp";
 import plushAriaHead from "@/assets/aria-plush.webp";
 import leadHeroPhotoOne from "@/assets/lead-hero-user-1.jpg";
 import leadHeroPhotoTwo from "@/assets/lead-hero-user-2.jpg";
