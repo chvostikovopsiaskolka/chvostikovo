@@ -1,0 +1,91 @@
+name: Cookie release independent HTTP verification
+on:
+  push:
+    branches: [qa/live-cookie-20261203]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify-live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Confirm exact Pages deployment completed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED: 820c02bf91c885a59aba8cd338f4daededcd4b80
+          RUN_ID: "47049567159"
+        run: |
+          python3 - <<'PY'
+          import json, os, time, urllib.request
+          url='https://api.github.com/repos/chvostikovopsiaskolka/chvostikovo/actions/runs/'+os.environ['RUN_ID']
+          for _ in range(24):
+              req=urllib.request.Request(url,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json'})
+              with urllib.request.urlopen(req,timeout=15) as response:
+                  run=json.load(response)
+              assert run['head_sha']==os.environ['EXPECTED'] and run['name']=='Deploy to GitHub Pages', 'Wrong deployment commit or workflow'
+              if run['status']=='completed':
+                  assert run['conclusion']=='success', run['conclusion']
+                  print('PASS exact Pages deployment',run['head_sha'],run['id'])
+                  break
+              time.sleep(5)
+          else:
+              raise RuntimeError('Deployment not completed within bounded verification window')
+          PY
+      - name: Download exact deployed Pages artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          path: /tmp/pages-artifact
+          run-id: 47049567159
+          github-token: ${{ github.token }}
+      - name: Compare independent public HTTP responses with deployed artifact
+        env:
+          EXPECTED: 820c02bf91c885a59aba8cd338f4daededcd4b80
+        run: |
+          python3 - <<'PY'
+          import hashlib, os, pathlib, tarfile, time, urllib.request, urllib.parse
+          archives=list(pathlib.Path('/tmp/pages-artifact').rglob('*.tar*'))
+          assert len(archives)==1, archives
+          origin='https://chvostikovo.sk'
+          sha=lambda data:hashlib.sha256(data).hexdigest()
+          with tarfile.open(archives[0], 'r:*') as archive:
+              members={m.name.removeprefix('./'):m for m in archive.getmembers() if m.isfile()}
+              def read(path):
+                  return archive.extractfile(members[path]).read()
+              def verify(route,path):
+                  expected=sha(read(path))
+                  last=None
+                  for attempt in range(6):
+                      try:
+                          url=origin+route+'?qa_release='+os.environ['EXPECTED']
+                          request=urllib.request.Request(url,headers={'Cache-Control':'no-cache','Accept-Encoding':'identity','User-Agent':'Bellaris-release-verification/1.0'})
+                          with urllib.request.urlopen(request,timeout=20) as response:
+                              assert response.status==200, response.status
+                              assert urllib.parse.urlparse(response.geturl()).hostname=='chvostikovo.sk',response.geturl()
+                              actual=sha(response.read())
+                          if actual==expected:
+                              print('PASS HTTP 200 exact artifact SHA256',route,actual,flush=True)
+                              return
+                          last='served hash '+actual+' differs from '+expected
+                      except Exception as exc:
+                          last=str(exc)
+                      if attempt<5:
+                          time.sleep(5)
+                  raise RuntimeError(route+': '+str(last))
+              for route in ['/', '/en/dog-daycare-kosice/', '/psia-skolka-kosice/', '/psia-skolka-pre-steniatka/', '/test-aria/']:
+                  path=route.lstrip('/')+'index.html'
+                  assert path in members,path
+                  verify(route,path)
+              markers=[(b'data-cookie-slim','.js'),(b'data-cookie-settings-link','.js'),(b'data-cookie-slim','.css')]
+              checked=set()
+              for marker,extension in markers:
+                  matches=[path for path in members if path.endswith(extension) and marker in read(path)]
+                  assert matches, ('Missing candidate marker',marker,extension)
+                  for path in matches:
+                      if path not in checked:
+                          verify('/'+urllib.parse.quote(path,safe='/'),path)
+                          checked.add(path)
+                  print('PASS candidate marker',marker.decode(),extension,flush=True)
+          print('PASS independent public readback',os.environ['EXPECTED'])
+          PY
