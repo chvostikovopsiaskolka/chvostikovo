@@ -1,31 +1,31 @@
 {
   "version": 2,
-  "base": "0f9834a25cce6bf6446db7b481b08648bb7d041b",
-  "fingerprint": "495dd6e996a03772da1fcdbf7530604753f302fba17dc130ffb3c1747b4da643",
+  "base": "61e111665d96640563cd093e4cd5aae47f6daac9",
+  "fingerprint": "56116ff768ef178521312e0f1d1b93a356f8629227bba6aebfaceabc886a70e8",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared ReviewCard and source ordering affect HOME, LEAD, puppy, EN and existing default consumers. Keep existing carousel, CTA/form, Aria, security and tracking checks. Existing unit scope classifier unchanged; full required CI retained. Additional order, identity, geometry and asset decode checks appended to existing browser fixture after prior interactions. Original photos cropped to 256px, exact Git blob hashes checked. Only confirmed publication subset included. No live/browser execution in this connector. Integrated latest puppy release without changing its source or tests relative to new main. Single continuous curved SVG path measured on resize joins the review portrait's speech balloon; existing geometry check now asserts the tail aims at the portrait and the path closes without a seam. Owner explicitly excluded the Test Aria experiment. Public routes opt in, while Test Aria retains the original reviews in their original order with zero portrait/copy markup. Existing required browser gates and every existing compact byline check remain unchanged. The HOME CTA fixture restores top scroll before the original visibility and layout checks, because the failure diagnostic showed visible geometry after previous interactions and scrollY=102. Keep original JSX at every caller and the paid LEAD content-fixture sequence byte-for-byte; gate portrait markup and ordering by an explicit allowlist in Reviews. Locally passed the previously failing mobile dock structural guard and public content contract read, without changing either check.",
+  "scopeEvidence": "Exact main base; shared root consent component and strictly opt-in styling affect HOME SK/EN, paid LEAD (including direct chat) and puppy only. Preserve legacy TEST Aria and other routes, detailed settings, storage, analytics/marketing gating, legal links, scroll-lock and portal behavior. Existing impact test requires full public browser/form gate for shared consent. Review updates before any ref publication; local Git execution unavailable because DNS fails. CI must run candidate-bound test-sync and both browser engines; no runtime pass is claimed. First run 47046694213: chromium success, both engines passed new four-route geometry/settings fixtures; WebKit existing HOME CTA wait failed despite visible final DOM. Successor adjusts only that assertion's synchronization/visibility mechanism without relaxing its contract.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "ca8de400349f7364b3d18a52b2f6de496392ecad",
-    "route": "CHV-HERO",
+    "route": "RELEASE-CHECK",
+    "snapshotSha": "bd115056cc9ab7f7a6a94e2d0bb7fbd72ae0f6c1",
     "applied": [
       {
-        "reference": "QA-SCOPE-01 / PR624",
-        "decision": "Reuse existing ReviewCard and preserve required tests; check new portrait mapping after existing stateful interactions, decode assets off-DOM without scroll."
+        "reference": "QA-SCOPE-01 / current repo AGENTS",
+        "decision": "Update existing runtime expectations and review full affected inventory before publication; preserve full required consent/form/engine gates."
       },
       {
-        "reference": "HERO-MOBILE-01",
-        "decision": "Small square explicit-size lazy images, flexible wrapping text and no new floating UI; retain existing native carousel geometry."
+        "reference": "PR613",
+        "decision": "Keep direct paid chat portal and independent consent, only replace initial customization selector."
       },
       {
-        "reference": "Existing AriaLeadAssistant single speech path",
-        "decision": "Reuse continuous curved body-and-tail geometry for inline review cards, with responsive measurement, no Aria code change."
+        "reference": "PR614 / PR620",
+        "decision": "Preserve nonmodal HOME and LEAD, bilingual copy, no portrait on those routes, existing dock clearance and modal settings; update superseded button order only."
       },
       {
-        "reference": "Owner release guard and Test Aria isolation",
-        "decision": "Use the existing isLiveLead distinction in the shared route, preserve original review catalog for the experiment, and require no new portrait or note markup there."
+        "reference": "PR632 / TEST Aria isolation",
+        "decision": "Exact public route allowlist and scoped CSS; legacy browser assertion unchanged; new fold checks in fresh contexts."
       }
     ]
   },
@@ -35,46 +35,50 @@
       "digest": "2f24710b93f651c0bb64183a7a37ec75245eb7e11720ecbc80b67243db484dc1",
       "status": "current",
       "securityPreserved": true,
-      "evidence": "Existing impact and fail-closed assertions reviewed and unchanged; shared review changes retain required checks.",
-      "approvedContract": "Owner-approved 16-review ordering, existing upper/lower split, original square dog portraits by exact review identity, localized small dog notes; preserve puppy priority and existing ten EN translations; no change to Aria, CTA, form or tracking. The speech balloon and curved tail toward the photo are one joined outline, as requested."
+      "evidence": "Existing shared consent and unknown CSS classifier assertions already require full public form and browser checks; unchanged."
     },
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "c1329b30a62ea77f48c85fe9a498c8f9eb7345ebf44ec836432ae1ac6d162258",
+      "digest": "82b13cc168e47a733f0e5a5c861596d0196048df7d68fe7321fecf947a75d9d4",
       "status": "updated",
+      "approvedContract": "Owner 03.12.2026: reduce initial HOME/LEAD/puppy/EN cookie height, inline Customize beside policy, Necessary only left and Accept all right equal width; TEST Aria excluded; preserve brand, text, settings, consent and 44px main targets.",
       "securityPreserved": true,
-      "evidence": "Add exact expected review order and puppy priority; validate portrait geometry at 320/390/1280, stable exact review identity, localized parent copy and real image decode. Existing assertions unchanged. Preserve all latest puppy release assertions via insertion-only merge; test one closed SVG path and tail/photo geometry at existing widths.",
-      "approvedContract": "Owner-approved 16-review ordering, existing upper/lower split, original square dog portraits by exact review identity, localized small dog notes; preserve puppy priority and existing ten EN translations; no change to Aria, CTA, form or tracking. The speech balloon and curved tail toward the photo are one joined outline, as requested. Test Aria is excluded from all review content/order/portrait updates, and must retain the previous review order and layout.",
+      "evidence": "Replace only superseded public initial three-button geometry and direct paid chat customization locator. Add fresh-context fold, geometry, access to settings and necessary-only choice at 320/360/390/430 and desktop; unchanged legacy and detailed setting checks. No browser execution yet. First candidate passed all new slim first-visit checks on both engines; existing HOME 320 WebKit locator timed out while diagnostic DOM showed the expected 280x44 visible mobile CTA and hidden desktop CTA. Use native exact HOME visibility/geometry/count in the same assertion, preserving text, two photos, no visible inline form/pair, and no revealed form; no product change. Full required gates pending on successor.",
       "assertions": [
         {
-          "scenario": "Review ordering on SK/EN and puppy",
-          "before": "Count and uniqueness only; old canonical order.",
-          "after": "Exact approved reordered list plus existing puppy priority and translated subset."
+          "scenario": "Public initial cookie layout",
+          "before": "Accept left, necessary right, third full-width Customize CTA (puppy legacy two rows).",
+          "after": "Necessary left and accept right, exactly two equal-width 44px buttons, inline underlined Customize matching policy, height and overflow checks."
         },
         {
-          "scenario": "Schoolmate note inside review card",
-          "before": "Text-only cards without dog notes.",
-          "after": "Exactly one square image/note for each confirmed author, none on other cards; correct dog, parent and language; decode 256px local assets."
+          "scenario": "Paid chat direct entry",
+          "before": "Initial Customize button in cookie action grid.",
+          "after": "Inline settings button, existing consent portal containment and optional consent checks retained; add 360px."
         },
         {
-          "scenario": "Seamless portrait balloon",
-          "before": "Rounded rectangular note without tail.",
-          "after": "Single closed SVG outline extending to the photo with no separate triangle; resize geometry and original wrapping retained."
+          "scenario": "First visit content",
+          "before": "Existing browser geometry after dismissing consent and dock clearance checks.",
+          "after": "Fresh contexts verify slim notice at 320/360/390/430/1440, visible first 44px of LEAD form and first HOME review byline above banner, settings open without granting consent."
         },
         {
-          "scenario": "Test Aria is excluded from public review campaign",
-          "before": "Shared review cards admitted new portraits and changed ordering in the experiment.",
-          "after": "Experiment renders the original first review and has zero portrait/note nodes; independently assert public routes have actual portrait assets."
+          "scenario": "Experiment exclusion",
+          "before": "Legacy cookie brand geometry tested.",
+          "after": "Legacy geometry remains, and public slim marker/settings link must be absent."
+        },
+        {
+          "scenario": "Existing HOME responsive CTA visibility",
+          "before": "WebKit locator wait can time out even when final native DOM shows the exact mobile CTA visible (280x44) and desktop CTA hidden; observed run 47046694213.",
+          "after": "Native DOM wait for exact responsive HOME CTA with nonzero layout and visible style, exactly one visible primary, same mobile text/photo/form/pair checks; desktop alignment and other routes unchanged."
         }
       ],
       "retained": [
-        "Existing native manual carousel pair geometry, pagination, no autoplay and section order.",
-        "Existing Hero, CTA, forms, attribution, chat, TEST Aria, puppy and storage/consent/security assertions.",
-        "Latest puppy Hero badge, checker and footer/Aria clearance checks from main."
+        "All existing detailed settings and consent save/reopen, policy, storage, Pixel, tracking, mock form submit and security checks.",
+        "Existing HOME/LEAD nonmodal scroll and direct paid Aria overlay containment; puppy and TEST Aria modal and portrait behavior.",
+        "Existing photo, review, navigation and form interactions."
       ],
       "isolation": {
-        "strategy": "after-existing",
-        "evidence": "Geometry checks extend existing PR624 post-interaction width loop; identity and asset decoding run after that loop without new scroll or viewport mutation. Existing HOME CTA viewport checks retain their original locator/visibility/count contract; restore initial scroll before measurement after unrelated stateful interactions."
+        "strategy": "fresh-context",
+        "evidence": "Added independent route contexts closed in finally, no added scroll/resize or consent mutations in existing sequences; existing direct chat width loop expanded only."
       }
     }
   ]
