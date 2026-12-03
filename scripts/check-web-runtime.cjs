@@ -3927,7 +3927,41 @@ async function assertTestAriaMotion(browser, engine) {
               // Assert the requested viewport actually settled, not just the
               // Playwright viewport request. Keep the approved visible CTA gate.
               await page.waitForFunction(w=>innerWidth===w&&matchMedia('(min-width: 1024px)').matches===(w>=1024),width,{timeout:4500});
-              try { await primary.waitFor({state:'visible',timeout:4500}); }
+              // WebKit can time out on locator visibility after the responsive resize
+              // even when its own final DOM reports a visible 280x44 HOME button.
+              // Synchronize and assert the exact HOME control via native layout;
+              // keep the one-visible-primary requirement and all interaction checks.
+              const homeRoute = url.pathname === '/';
+              const homeLayout = () => {
+                const root=document.querySelector('#top.hero-safe-top');
+                const visible=el=>{
+                  if(!el)return false;
+                  const r=el.getBoundingClientRect(),s=getComputedStyle(el);
+                  return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility==='visible';
+                };
+                if(!root)return null;
+                const mobile=innerWidth<1024;
+                const button=root.querySelector(mobile?'[data-home-hero-interest-cta]':'#home-hero-learn-more');
+                const count=selector=>[...root.querySelectorAll(selector)].filter(visible).length;
+                return {expectedVisible:visible(button),primaryCount:count('.hero-cta-primary'),
+                  text:button?.textContent.trim(),photoCount:root.querySelectorAll('[data-home-hero-photo]').length,
+                  visibleFormCount:count('[data-lead-step-form]'),visiblePairCount:count('.hero-cta-pair')};
+              };
+              try {
+                if(homeRoute){
+                  await page.waitForFunction(w=> {
+                    const root=document.querySelector('#top.hero-safe-top');
+                    if(!root||innerWidth!==w)return false;
+                    const visible=el=>{
+                      if(!el)return false;
+                      const r=el.getBoundingClientRect(),s=getComputedStyle(el);
+                      return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility==='visible';
+                    };
+                    const button=root.querySelector(w<1024?'[data-home-hero-interest-cta]':'#home-hero-learn-more');
+                    return visible(button)&&[...root.querySelectorAll('.hero-cta-primary')].filter(visible).length===1;
+                  },width,{timeout:4500});
+                }else await primary.waitFor({state:'visible',timeout:4500});
+              }
               catch (_) {
                 const state=await page.evaluate(()=>({path:location.pathname,viewport:[innerWidth,innerHeight],scroll:[scrollX,scrollY],
                   ctas:[...document.querySelectorAll('section.hero-safe-top .hero-cta-primary')].map(el=>{
@@ -3936,18 +3970,17 @@ async function assertTestAriaMotion(browser, engine) {
                   })}));
                 throw new Error('Hero prominent CTA missing at '+width+' '+JSON.stringify(state));
               }
-              if (await hero.locator('.hero-cta-primary:visible').count() !== 1)
+              const homeState=homeRoute?await page.evaluate(homeLayout):null;
+              if (homeRoute ? !homeState?.expectedVisible||homeState.primaryCount!==1 : await hero.locator('.hero-cta-primary:visible').count() !== 1)
                 throw new Error('Hero must retain one prominent CTA at ' + width);
               const ctaPair = hero.locator('.hero-cta-pair:visible');
               if (url.pathname === '/') {
                 if (width < 1024) {
-                  const pair = hero.locator('[data-home-hero-photo]');
-                  const button = hero.locator('[data-home-hero-interest-cta]');
-                  if (await pair.count() !== 2 || !await button.isVisible() ||
-                      (await button.innerText()).trim() !== 'Mám záujem o škôlku' ||
-                      await hero.locator('[data-lead-step-form]:visible').count() !== 0 ||
+                  if (homeState.photoCount !== 2 || !homeState.expectedVisible ||
+                      homeState.text !== 'Mám záujem o škôlku' ||
+                      homeState.visibleFormCount !== 0 ||
                       await page.locator('[data-home-hero-revealed-form]').count() !== 0 ||
-                      await hero.locator('.hero-cta-pair:visible').count())
+                      homeState.visiblePairCount)
                     throw new Error('Mobile Hero must show two photos, CTA and CTA-revealed enquiry: ' + width);
                 } else {
                   if ((await primary.innerText()).trim() !== 'Chcem zistiť viac' || await hero.locator('.hero-cta-secondary').count())

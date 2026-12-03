@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "61e111665d96640563cd093e4cd5aae47f6daac9",
-  "fingerprint": "33bfde10c35bf738660314f8f79d5e2fdcb37063e0076503e471e57e94604a83",
+  "fingerprint": "56116ff768ef178521312e0f1d1b93a356f8629227bba6aebfaceabc886a70e8",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Exact main base; shared root consent component and strictly opt-in styling affect HOME SK/EN, paid LEAD (including direct chat) and puppy only. Preserve legacy TEST Aria and other routes, detailed settings, storage, analytics/marketing gating, legal links, scroll-lock and portal behavior. Existing impact test requires full public browser/form gate for shared consent. Review updates before any ref publication; local Git execution unavailable because DNS fails. CI must run candidate-bound test-sync and both browser engines; no runtime pass is claimed.",
+  "scopeEvidence": "Exact main base; shared root consent component and strictly opt-in styling affect HOME SK/EN, paid LEAD (including direct chat) and puppy only. Preserve legacy TEST Aria and other routes, detailed settings, storage, analytics/marketing gating, legal links, scroll-lock and portal behavior. Existing impact test requires full public browser/form gate for shared consent. Review updates before any ref publication; local Git execution unavailable because DNS fails. CI must run candidate-bound test-sync and both browser engines; no runtime pass is claimed. First run 47046694213: chromium success, both engines passed new four-route geometry/settings fixtures; WebKit existing HOME CTA wait failed despite visible final DOM. Successor adjusts only that assertion's synchronization/visibility mechanism without relaxing its contract.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -39,11 +39,11 @@
     },
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "f4b639b80582f966c28f315b177d2cd6f4917dbd2ed5a5bed6c87cb0c31a0cb0",
+      "digest": "82b13cc168e47a733f0e5a5c861596d0196048df7d68fe7321fecf947a75d9d4",
       "status": "updated",
       "approvedContract": "Owner 03.12.2026: reduce initial HOME/LEAD/puppy/EN cookie height, inline Customize beside policy, Necessary only left and Accept all right equal width; TEST Aria excluded; preserve brand, text, settings, consent and 44px main targets.",
       "securityPreserved": true,
-      "evidence": "Replace only superseded public initial three-button geometry and direct paid chat customization locator. Add fresh-context fold, geometry, access to settings and necessary-only choice at 320/360/390/430 and desktop; unchanged legacy and detailed setting checks. No browser execution yet.",
+      "evidence": "Replace only superseded public initial three-button geometry and direct paid chat customization locator. Add fresh-context fold, geometry, access to settings and necessary-only choice at 320/360/390/430 and desktop; unchanged legacy and detailed setting checks. No browser execution yet. First candidate passed all new slim first-visit checks on both engines; existing HOME 320 WebKit locator timed out while diagnostic DOM showed the expected 280x44 visible mobile CTA and hidden desktop CTA. Use native exact HOME visibility/geometry/count in the same assertion, preserving text, two photos, no visible inline form/pair, and no revealed form; no product change. Full required gates pending on successor.",
       "assertions": [
         {
           "scenario": "Public initial cookie layout",
@@ -64,6 +64,11 @@
           "scenario": "Experiment exclusion",
           "before": "Legacy cookie brand geometry tested.",
           "after": "Legacy geometry remains, and public slim marker/settings link must be absent."
+        },
+        {
+          "scenario": "Existing HOME responsive CTA visibility",
+          "before": "WebKit locator wait can time out even when final native DOM shows the exact mobile CTA visible (280x44) and desktop CTA hidden; observed run 47046694213.",
+          "after": "Native DOM wait for exact responsive HOME CTA with nonzero layout and visible style, exactly one visible primary, same mobile text/photo/form/pair checks; desktop alignment and other routes unchanged."
         }
       ],
       "retained": [
