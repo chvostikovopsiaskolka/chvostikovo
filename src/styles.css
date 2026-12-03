@@ -2287,10 +2287,15 @@ body:has([data-form-dialog], [data-aria-chat], [data-aria-panel], [data-stand-li
 [data-cookie-slim][data-cookie-initial] #cookie-consent-title + p { margin-top: 2px; line-height: 1.25; }
 [data-cookie-slim][data-cookie-initial] [data-cookie-actions] { margin-top: 4px; }
 [data-cookie-slim][data-cookie-initial] [data-cookie-actions] > button { min-width: 0; min-height: 44px; padding-block: 4px; }
-/* Two equal choices and a fixed 44px settings target on all public notices. */
+/* Fixed 44px settings target at left; two equally prominent choices at right. */
 [data-cookie-slim][data-cookie-initial] [data-cookie-actions] {
-  grid-template-columns: repeat(2, minmax(0, 1fr)) 44px;
+  grid-template-columns: 44px repeat(2, minmax(0, 1fr));
   align-items: stretch;
+}
+
+/* Only the two live Aria launchers: keep the cutout size and color, deepen its contour shadow. */
+.aria-brand-experiment.lead-brand-live [data-aria-lead-chat] [data-aria-chat-trigger] > img {
+  filter: contrast(1.07) saturate(1.03) drop-shadow(0 5px 8px rgb(38 50 43 / 32%));
 }
 
 @media (max-width: 639px) {

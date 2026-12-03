@@ -96,10 +96,14 @@ function SchoolmateReviewNote({ schoolmate, language }: { schoolmate: Schoolmate
         previous?.width === width && previous.height === height ? previous : { width, height });
     };
     measure();
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    let frame = 0;
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(() => { frame = 0; measure(); });
+    };
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(schedule);
     observer?.observe(bubble);
-    window.addEventListener("resize", measure);
-    return () => { observer?.disconnect(); window.removeEventListener("resize", measure); };
+    window.addEventListener("resize", schedule);
+    return () => { cancelAnimationFrame(frame); observer?.disconnect(); window.removeEventListener("resize", schedule); };
   }, []);
   // As in Aria's speech balloon, a single closed path owns the body and curved tail.
   // The tail extends into the existing 8px gap, keeping the portrait and copy in flow.
@@ -183,16 +187,23 @@ function CompactReviewQuote({ text, language }: { text: string; language: "sk" |
       setExcerpt(current => current?.prefix === result.prefix && current.last === result.last ? current : result);
     };
     measure();
+    let frame = 0;
+    const schedule = () => {
+      if (active && !frame) frame = requestAnimationFrame(() => { frame = 0; measure(); });
+    };
+    // Measuring writes to the hidden probe and may resize the visible quote.
+    // Leave ResizeObserver delivery before changing either element.
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => {
-      if (body.clientWidth !== lastWidth) measure();
+      if (body.clientWidth !== lastWidth) schedule();
     });
     observer?.observe(body);
-    if (!observer) window.addEventListener("resize", measure);
-    void document.fonts?.ready.then(measure);
+    if (!observer) window.addEventListener("resize", schedule);
+    void document.fonts?.ready.then(schedule);
     return () => {
       active = false;
+      cancelAnimationFrame(frame);
       observer?.disconnect();
-      if (!observer) window.removeEventListener("resize", measure);
+      if (!observer) window.removeEventListener("resize", schedule);
     };
   }, [text, more]);
 
