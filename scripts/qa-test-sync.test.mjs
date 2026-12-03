@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {assessTestSync,pushReviewBase} from './qa-test-sync.mjs';
+import {assessTestSync,pushReviewBase,checkFromGit} from './qa-test-sync.mjs';
 const hash=s=>createHash('sha256').update(s).digest('hex'),base='a'.repeat(40),head='b'.repeat(40);
 const files={'src/hero.js':'new approved hero','tests/hero.test.js':'current hero assertion'};
 const input={base,head,changes:[{path:'src/hero.js',status:'M'}],read:p=>files[p],expectedTests:['tests/hero.test.js']};
@@ -74,4 +74,74 @@ test('feature pushes verify the real remote production tip instead of trusting a
  assert.throws(()=>pushReviewBase(head,'origin/main',{git:mock({remote:''}),remoteName:'origin'}),/absent or ambiguous/);
  assert.equal(pushReviewBase(head,'origin/main',{git:mock(),remoteName:'origin'}),newer);
  assert.ok(calls.some(a=>a[0]==='ls-remote'&&a[3]==='refs/heads/main'));
+});
+
+const preflight={source:'mcp',project:'chvostikovo',route:'CHV-HERO',snapshotSha:'c'.repeat(40),applied:[{reference:'Component Library / HERO-MOBILE-01',decision:'preserve existing form CTA and isolate review swipes'}]};
+const assertion={scenario:'manual review pages',before:'automatic carousel',after:'manual native scroll with dots'};
+const v2={...review,version:2,context:preflight,tests:[{...review.tests[0],assertions:[assertion],retained:['existing Hero CTA opens form']}]};
+test('v2 requires concrete route evidence and named before/after expectations while legacy candidates retain compatibility',()=>{
+ assert.equal(assessTestSync({...input,review:v2,minReviewVersion:2}).complete,true);
+ assert.equal(assessTestSync({...input,review,minReviewVersion:2}).complete,false);
+ assert.equal(assessTestSync({...input,review:v2}).complete,true);
+ for(const context of [null,{...preflight,snapshotSha:'unknown'},{...preflight,applied:[]},{...preflight,source:'github-fallback'}])assert.match(assessTestSync({...input,review:{...v2,context}}).reason,/route\/snapshot/);
+ assert.equal(assessTestSync({...input,review:{...v2,context:{...preflight,source:'github-fallback',fallbackReason:'MCP unavailable in this client'}}}).complete,true);
+ for(const assertions of [[],[{...assertion,after:assertion.before}]])assert.match(assessTestSync({...input,review:{...v2,tests:[{...v2.tests[0],assertions}]}}).reason,/before\/after/);
+});
+test('custom browser runner in inventory cannot masquerade as an unchanged test; v2 requires isolation',()=>{
+ const path='scripts/check-web-runtime.cjs',content='new stateful test',candidate={...input,changes:[...input.changes,{path,status:'M'}],read:p=>p===path?content:files[p],expectedTests:[path],runnerTests:[path],browserTests:[path]};
+ const fingerprint=assessTestSync(candidate).fingerprint;
+ const t={path,digest:hash(content),status:'current',evidence:'claims fixture unchanged'};
+ const legacy={...review,fingerprint,tests:[t]};
+ assert.match(assessTestSync({...candidate,review:legacy}).reason,/changed test requires/);
+ const updated={...v2,fingerprint,tests:[{...v2.tests[0],path,digest:hash(content)}]};
+ assert.match(assessTestSync({...candidate,review:updated,minReviewVersion:2}).reason,/interaction isolation/);
+ const isolated={...updated,tests:[{...updated.tests[0],isolation:{strategy:'after-existing',evidence:'new review gestures after original form tests; reset viewport and scroll'}}]};
+ assert.equal(assessTestSync({...candidate,review:isolated,minReviewVersion:2}).complete,true);
+});
+test('a deleted custom runner cannot silently disappear from the head inventory',()=>{
+ const path='scripts/check-web-runtime.cjs',candidate={...input,changes:[...input.changes,{path,status:'D'}],runnerTests:[path,...input.expectedTests]};
+ const candidateReview={...review,fingerprint:assessTestSync(candidate).fingerprint};
+ assert.match(assessTestSync({...candidate,review:candidateReview}).reason,/deleted regression/);
+});
+
+test('real pre-push integration derives custom browser inventory and does not downgrade v2 from the base',async()=>{
+ const path='scripts/check-web-runtime.cjs',unit='tests/hero.test.js',receipt='.qa/test-sync.json',baseline='.qa/baseline.json';
+ const old={[path]:'old interaction',[unit]:'unchanged unit','src/hero.js':'old hero',[baseline]:'{"testSyncReviewVersion":2}'};
+ const next={...old,[path]:'new interaction','src/hero.js':'new hero',[baseline]:'{}'};
+ const changes=[{path:'src/hero.js',status:'M'},{path,status:'M'},{path:baseline,status:'M'},{path:receipt,status:'A'}];
+ const candidate={base,head,changes,read:p=>next[p],expectedTests:[path,unit]};
+ const r={...v2,fingerprint:assessTestSync(candidate).fingerprint,tests:[
+  {...v2.tests[0],path,digest:hash(next[path]),isolation:{strategy:'after-existing',evidence:'new gestures after original scenarios and explicit reset'}},
+  {path:unit,digest:hash(next[unit]),status:'current',evidence:'unchanged current unit assertions'}
+ ]};
+ const adapter={approvedScopeVersion:1,scopeAccepted:false,reviewGroups:['unit','browser'],inventory:(_ctx,group)=>group==='browser'?[path]:[unit],snapshot:async()=>{throw Error('shadow acceptance pending')},selectedCommand:()=>['node','--test']};
+ const run=review=>checkFromGit(base,head,{loadAdapter:async()=>adapter,git:(_cmd,args)=>{
+  if(args[0]==='cat-file'||args[0]==='status')return '';
+  if(args[0]==='rev-parse')return head+'\n';
+  if(args[0]==='diff'&&args[1]==='--name-only')return '';
+  if(args[0]==='diff'&&args[1]==='--name-status')return changes.map(c=>c.status+'\0'+c.path+'\0').join('');
+  if(args[0]==='ls-tree')return Object.keys(args.at(-1)===base?old:{...next,[receipt]:''}).join('\0')+'\0';
+  if(args[0]==='show'){const [ref,p]=args[1].split(':');if(p===receipt)return JSON.stringify(review);const files=ref===base?old:next;if(!(p in files))throw Error('missing blob '+p);return files[p];}
+  throw Error('unexpected Git command '+args.join(' '));
+ }});
+ assert.equal((await run(r)).complete,true);
+ assert.match((await run({...r,version:1})).reason,/obsolete/);
+ assert.match((await run({...r,tests:[{...r.tests[0],isolation:null},r.tests[1]]})).reason,/interaction isolation/);
+ assert.match((await run({...r,tests:[{...r.tests[0],status:'current'},r.tests[1]]})).reason,/changed test requires/);
+});
+
+
+test('candidate fingerprint is identical under Slovak and English default collation',()=>{
+ const paths=['scripts/critical-form-checks.ts','scripts/check-web-runtime.cjs'];
+ const bytes=p=>'fixture '+p;
+ const changed={...input,changes:paths.map(path=>({path,status:'M'})),read:p=>paths.includes(p)?bytes(p):files[p]};
+ const canonical=['scripts/check-web-runtime.cjs','scripts/critical-form-checks.ts'].map(path=>({path,status:'M',digest:hash(bytes(path))}));
+ const expected=hash(JSON.stringify({base,files:canonical}));
+ const compare=String.prototype.localeCompare;
+ try {
+  for(const locale of ['sk','en']){
+   String.prototype.localeCompare=function(other,locales,options){return compare.call(this,other,locales??locale,options);};
+   assert.equal(assessTestSync({...changed,review:{...review,fingerprint:expected}}).complete,true,locale);
+  }
+ }finally{String.prototype.localeCompare=compare;}
 });

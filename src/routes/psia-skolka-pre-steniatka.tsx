@@ -240,7 +240,7 @@ function PuppyDaycarePage() {
               </div>
               <div data-puppy-hero-pills className="mx-auto mt-2 grid w-full max-w-[min(640px,70svh)] grid-cols-[minmax(0,1.05fr)_minmax(0,.8fr)_minmax(0,1.25fr)] items-stretch gap-1.5 sm:gap-2">
                 {["Postupná socializácia", "Hra aj oddych", "Úvodná návšteva zadarmo"].map((item) => (
-                  <span key={item} className="flex min-w-0 items-center justify-center rounded-lg bg-[#ffa414] px-1 py-1.5 text-center font-display text-[clamp(9px,2.55vw,13px)] font-bold leading-tight text-[#171717] sm:px-2">
+                  <span key={item} className="flex min-w-0 items-center justify-center rounded-[8px] bg-[#ffa414] px-1 py-1.5 text-center font-display text-[clamp(9px,2.55vw,13px)] font-bold leading-tight text-[#171717] sm:px-2">
                     {item}
                   </span>
                 ))}

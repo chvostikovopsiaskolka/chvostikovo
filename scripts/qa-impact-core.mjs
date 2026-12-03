@@ -63,7 +63,12 @@ export function planImpact(input){
 export function assessReleaseCompletion(input={}){
  const result=(status,stage,reason)=>({complete:status==='live',status,stage,reason});
  if(!sha(input.candidate)||!sha(input.testedTree)||!input.target)return result('blocked','candidate','missing candidate/tree/target');
+ // The optional v2 provider binding distinguishes PR head, CI checkout and
+ // production base. It is not a substitute for provider readback.
+ const bound=input.version===2||input.base!==undefined||input.testedCommit!==undefined||input.currentBase!==undefined;
+ if(bound&&(!sha(input.base)||!sha(input.testedCommit)||!sha(input.currentBase)||input.base!==input.currentBase))return result('blocked','base','current pre-merge production base differs or is unverified');
  const review=input.review;
+ if(bound&&review?.base!==input.base)return result('blocked','test-review','review not bound to current base');
  if(!review||review.head!==input.candidate||review.complete!==true||review.unresolved!==0||
     !Array.isArray(review.tests)||!review.tests.length||review.tests.some(t=>!t||!validId(t.id)||!['current','updated'].includes(t.status)||typeof t.evidence!=='string'||!t.evidence.trim()||(t.status==='updated'&&(!t.approvedContract||t.securityPreserved!==true))))
   return result('blocked','test-review','affected regression review missing or unresolved');
@@ -77,13 +82,13 @@ export function assessReleaseCompletion(input={}){
  }
  for(const id of input.requiredChecks){
   const c=checks.get(id);
-  if(!c||c.candidate!==input.candidate||c.tree!==input.testedTree)return result('pending','ci','missing current check: '+id);
+  if(!c||c.candidate!==input.candidate||c.tree!==input.testedTree||bound&&(c.base!==input.base||c.testedCommit!==input.testedCommit))return result('pending','ci','missing current check: '+id);
   if(['failure','cancelled','timed_out','action_required','skipped','neutral'].includes(c.status))return result('blocked','ci','required check not successful: '+id);
   if(c.status!=='success')return result('pending','ci','required check pending: '+id);
  }
  const m=input.merge;
  if(!m)return result('pending','merge','checked merge not confirmed');
- if(!sha(m.commit)||m.candidate!==input.candidate||m.tree!==input.testedTree||m.checked!==true)return result('blocked','merge','merge evidence mismatch');
+ if(!sha(m.commit)||m.candidate!==input.candidate||m.tree!==input.testedTree||m.checked!==true||bound&&m.base!==input.base)return result('blocked','merge','merge evidence mismatch');
  const d=input.deployment;
  if(!d)return result('pending','deployment','production deployment not confirmed');
  if(d.commit!==m.commit||d.target!==input.target)return result('blocked','deployment','deployment target/commit mismatch');

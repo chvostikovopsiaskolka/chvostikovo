@@ -13,23 +13,41 @@ const testFile=p=>/(?:^|\/)(?:tests?|__tests__)\/|\.(?:test|spec)\.[^.]+$/.test(
 export function assessTestSync(input={}){
  try{return assess(input);}catch(e){return {complete:false,status:'blocked',reason:'invalid or incomplete review evidence: '+e.message};}
 }
-function assess({base,head,changes,read,review,expectedTests}={}){
+const nonblank=s=>typeof s==='string'&&s.trim().length>0;
+const contextEvidence=c=>c&&['mcp','local-router','github-fallback'].includes(c.source)&&
+ ['chvostikovo','bellaris','client'].includes(c.project)&&sha(c.snapshotSha)&&
+ typeof c.route==='string'&&/^(?:[A-Z][A-Z0-9-]*|no_route)$/.test(c.route)&&
+ (c.source==='mcp'||nonblank(c.fallbackReason))&&Array.isArray(c.applied)&&c.applied.length>0&&
+ c.applied.every(x=>x&&nonblank(x.reference)&&nonblank(x.decision));
+const semanticEvidence=t=>Array.isArray(t.assertions)&&t.assertions.length>0&&
+ t.assertions.every(a=>a&&nonblank(a.scenario)&&nonblank(a.before)&&nonblank(a.after)&&a.before.trim()!==a.after.trim())&&
+ Array.isArray(t.retained)&&t.retained.every(nonblank)&&(t.retained.length>0||nonblank(t.retainedReason));
+const isolationEvidence=i=>i&&['fresh-context','after-existing','reset','not-stateful'].includes(i.strategy)&&nonblank(i.evidence);
+function assess({base,head,changes,read,review,expectedTests,runnerTests=expectedTests,browserTests=[],minReviewVersion=1}={}){
  const blocked=reason=>({complete:false,status:'blocked',reason});
  if(!sha(base)||!sha(head)||base===head||!Array.isArray(changes)||!changes.length)return blocked('exact non-empty Git diff required');
  const product=changes.filter(c=>!infra(c.path));
  if(!product.length)return {complete:true,status:'pass',reason:'infrastructure/documentation only; product assertions unchanged',tests:[]};
- const files=product.map(c=>({path:c.path,status:c.status,digest:c.status==='D'?null:hash(read(c.path))})).sort((a,b)=>a.path.localeCompare(b.path));
+ const files=product.map(c=>({path:c.path,status:c.status,digest:c.status==='D'?null:hash(read(c.path))})).sort((a,b)=>a.path<b.path?-1:a.path>b.path?1:0);
  const fingerprint=hash(JSON.stringify({base,files}));
- if(!review||review.version!==1||review.base!==base||review.fingerprint!==fingerprint)return {...blocked('missing or stale .qa/test-sync.json for this exact content'),fingerprint};
- if(!Array.isArray(review.tests)||!review.tests.length||review.tests.some(t=>!t||!testFile(t.path)&&!expectedTests?.includes(t.path)||!['current','updated'].includes(t.status)||typeof t.evidence!=='string'||t.evidence.trim().length<12||t.digest!==hash(read(t.path))||(t.status==='updated'&&(!t.approvedContract||t.securityPreserved!==true))))return blocked('missing current assertion evidence, approved contract or preserved security');
+ if(!review||![1,2].includes(review.version)||review.version<minReviewVersion||review.base!==base||review.fingerprint!==fingerprint)return {...blocked('missing, stale or obsolete .qa/test-sync.json for this exact content'),fingerprint};
+ const isTest=p=>testFile(p)||runnerTests?.includes(p)||expectedTests?.includes(p);
+ if(review.version===2&&!contextEvidence(review.context))return blocked('missing route/snapshot and concrete applied knowledge evidence');
+ if(!Array.isArray(review.tests)||!review.tests.length||review.tests.some(t=>!t||!isTest(t.path)||!['current','updated'].includes(t.status)||typeof t.evidence!=='string'||t.evidence.trim().length<12||t.digest!==hash(read(t.path))||(t.status==='updated'&&(!nonblank(t.approvedContract)||t.securityPreserved!==true))))return blocked('missing current assertion evidence, approved contract or preserved security');
  if(!Array.isArray(expectedTests)||!expectedTests.length||expectedTests.some(p=>!review.tests.some(t=>t.path===p)))return blocked('affected test inventory missing or not fully reviewed');
  if(new Set(review.tests.map(t=>t.path)).size!==review.tests.length)return blocked('duplicate reviewed tests');
- for(const c of product.filter(c=>testFile(c.path)&&c.status!=='D'))if(!review.tests.some(t=>t.path===c.path&&t.status==='updated'&&t.approvedContract&&t.securityPreserved===true))return blocked('changed test requires an approved update with preserved security: '+c.path);
- for(const c of product.filter(c=>testFile(c.path)&&c.status==='D'))if(!review.removedTests?.some(t=>t.path===c.path&&typeof t.evidence==='string'&&t.evidence.length>=20&&t.approvedContract&&t.securityPreserved===true))return blocked('deleted regression needs proven duplication/retirement evidence: '+c.path);
+ if(review.version===2){
+  for(const t of review.tests.filter(t=>t.status==='updated')){
+   if(!semanticEvidence(t))return blocked('missing named before/after assertion and retained regression evidence: '+t.path);
+   if(browserTests.includes(t.path)&&product.some(c=>c.path===t.path&&c.status!=='D')&&!isolationEvidence(t.isolation))return blocked('changed browser fixture requires explicit interaction isolation evidence: '+t.path);
+  }
+ }
+ for(const c of product.filter(c=>isTest(c.path)&&c.status!=='D'))if(!review.tests.some(t=>t.path===c.path&&t.status==='updated'&&t.approvedContract&&t.securityPreserved===true))return blocked('changed test requires an approved update with preserved security: '+c.path);
+ for(const c of product.filter(c=>isTest(c.path)&&c.status==='D'))if(!review.removedTests?.some(t=>t.path===c.path&&typeof t.evidence==='string'&&t.evidence.length>=20&&t.approvedContract&&t.securityPreserved===true))return blocked('deleted regression needs proven duplication/retirement evidence: '+c.path);
  if(review.complete!==true||review.unresolved!==0||typeof review.scopeEvidence!=='string'||review.scopeEvidence.trim().length<20)return blocked('affected historical regression review incomplete');
  return {complete:true,status:'pass',reason:'current candidate-bound assertion review',fingerprint,tests:review.tests.map(t=>t.path)};
 }
-export async function checkFromGit(base,head,{git=execFileSync}={}){
+export async function checkFromGit(base,head,{git=execFileSync,loadAdapter=()=>import(pathToFileURL(resolve('scripts/qa-project-adapter.mjs')).href)}={}){
  const immutableReads=new Map();
  const cachedGit=(file,args,options)=>{
   const immutable=args[0]==='show'&&/^[a-f0-9]{40}:/.test(args[1]||'')||args[0]==='ls-tree'&&sha(args.at(-1));
@@ -41,18 +59,29 @@ export async function checkFromGit(base,head,{git=execFileSync}={}){
   for(const s of [base,head]){if(!sha(s))throw Error('exact commits missing');run(['cat-file','-e',s+'^{commit}']);}
   if(run(['rev-parse','HEAD']).trim()!==head||run(['diff','--name-only',head,'--']).trim())throw Error('candidate mismatch or uncommitted tracked changes');
   const changes=parseDiff(run(['diff','--name-status','-z','--no-renames',base,head,'--']));
-  let expectedTests=[];
+  let expectedTests=[],runnerTests=[],browserTests=[],minReviewVersion=1;
   if(changes.some(c=>!infra(c.path))){
-   const adapter=await import(pathToFileURL(resolve('scripts/qa-project-adapter.mjs')).href);
-   const ctx={ref:head,listPaths:()=>run(['ls-tree','-r','--name-only','-z',head]).split('\0').filter(Boolean),read:p=>run(['show',head+':'+p])};
-   for(const group of adapter.reviewGroups||['unit']){
-    const plan=await planFromGit(base,head,{git:cachedGit,group});
-    expectedTests.push(...(plan.mode==='scoped'?plan.tests:await adapter.inventory(ctx,group)));
+   const adapter=await loadAdapter();
+   const context=ref=>({ref,listPaths:()=>run(['ls-tree','-r','--name-only','-z',ref]).split('\0').filter(Boolean),read:p=>run(['show',ref+':'+p])});
+   const ctx=context(head),old=context(base);
+   for(const c of [old,ctx])if(c.listPaths().includes('.qa/baseline.json')){
+    const v=JSON.parse(c.read('.qa/baseline.json')).testSyncReviewVersion;
+    if(v!==undefined&&v!==2)throw Error('unknown assertion review version');
+    if(v===2)minReviewVersion=2;
    }
-   expectedTests=[...new Set(expectedTests)];
+   for(const group of adapter.reviewGroups||['unit']){
+    const inventory=await adapter.inventory(ctx,group);
+    runnerTests.push(...inventory);
+    if(changes.some(c=>c.status==='D'))runnerTests.push(...await adapter.inventory(old,group));
+    if((adapter.browserReviewGroups||[]).includes(group)||/browser|e2e|webkit|chromium/i.test(group))browserTests.push(...inventory);
+    const plan=await planFromGit(base,head,{git:cachedGit,group,loadAdapter:async()=>adapter});
+    expectedTests.push(...(plan.mode==='scoped'?plan.tests:inventory));
+   }
+   // Custom executable fixtures are tests even when their filenames do not end in .test or .spec.
+   expectedTests=[...new Set([...expectedTests,...changes.filter(c=>c.status!=='D'&&runnerTests.includes(c.path)).map(c=>c.path)])];
   }
   let review;try{review=JSON.parse(run(['show',head+':'+receipt]));}catch{}
-  return assessTestSync({base,head,changes,read:p=>run(['show',head+':'+p]),review,expectedTests});
+  return assessTestSync({base,head,changes,read:p=>run(['show',head+':'+p]),review,expectedTests,runnerTests,browserTests,minReviewVersion});
  }catch(e){return {complete:false,status:'blocked',reason:e.message};}
 }
 // Compare the whole candidate against its configured PR target on every push.
