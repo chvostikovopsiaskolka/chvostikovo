@@ -319,6 +319,7 @@ export function CookieBanner() {
       data-cookie-initial={!showDetails || undefined}
       data-cookie-slim={slimInitial || undefined}
       data-cookie-home={compact && isHome || undefined}
+      data-cookie-link-columns={slimInitial && ((isHome && !isEnglish) || isPaidLead) || undefined}
       data-cookie-chat-overlay={chatHost ? true : undefined}
       className={chatHost ? "cookie-chat-overlay" : compact ? "cookie-compact-notice fixed z-[100]" : "fixed inset-0 z-[100] flex items-end justify-center bg-[#26322b]/35 px-2 pb-2 pt-16 sm:items-center sm:p-6 sm:backdrop-blur-[2px]"}
       role="dialog"

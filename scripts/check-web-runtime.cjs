@@ -73,12 +73,23 @@ async function activateFixtureControl(control) {
       await control.scrollIntoViewIfNeeded({timeout:5000});
       await centerFixtureControl(control);
     }
-    await control.evaluate(el=>{
+    const readTarget=()=>control.evaluate(el=>{
       const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
       const hit=document.elementFromPoint(x,y);
-      if(x<0||y<0||x>=innerWidth||y>=innerHeight||!hit||!el.contains(hit))
-        throw new Error('Fixture touch target is outside the viewport or occluded: '+JSON.stringify({rect:r.toJSON(),hit:hit?.outerHTML?.slice(0,180)}));
+      return {ready:x>=0&&y>=0&&x<innerWidth&&y<innerHeight&&!!hit&&el.contains(hit),
+        closing:!!hit?.closest('div[data-state="closed"].fixed.inset-0'),rect:r.toJSON(),hit:hit?.outerHTML?.slice(0,180)};
     });
+    let target=await readTarget();
+    if(!target.ready&&target.closing){
+      // Check the actual control's interception. A retained exit overlay on
+      // an unrelated stacking layer must not block other form checks.
+      const deadline=Date.now()+5000;
+      do{
+        await new Promise(resolve=>setTimeout(resolve,80));
+        target=await readTarget();
+      }while(!target.ready&&target.closing&&Date.now()<deadline);
+    }
+    if(!target.ready)throw new Error('Fixture touch target is outside the viewport or occluded: '+JSON.stringify(target));
     // Let Playwright dispatch an actual touch action to the locator, not
     // stale viewport coordinates. Its actionability check must pass.
     if(await page.evaluate(()=>navigator.maxTouchPoints>0))await control.tap({timeout:5000});
@@ -170,13 +181,14 @@ async function assertCookieBrandSurface(page) {
       compact:el.hasAttribute('data-cookie-slim')&&(puppy?el.getAttribute('aria-modal')==='true':el.getAttribute('aria-modal')==='false'&&el.hasAttribute('data-cookie-compact'))&&p.height<=(puppy?220:180),
       layout:actions.children.length===2&&!actions.querySelector('[data-cookie-action="customize"]')&&Math.abs(a.top-n.top)<2&&n.right<a.left&&Math.abs(a.width-n.width)<2,
       links:!!lr&&customize.parentElement===linkRow&&policy.parentElement===linkRow&&customize.previousElementSibling===policy&&Math.abs(pr.top-cr.top)<=2&&pr.right<=cr.left&&pr.left>=lr.left-1&&cr.right<=lr.right+1&&linkStyle.textDecorationLine.includes('underline')&&policyStyle.textDecorationLine.includes('underline')&&linkStyle.color===policyStyle.color&&linkStyle.fontWeight===policyStyle.fontWeight,
+      columns:!el.hasAttribute('data-cookie-link-columns')||(Math.abs((pr.left+pr.right-n.left-n.right)/2)<2&&Math.abs((cr.left+cr.right-a.left-a.right)/2)<2&&parseFloat(getComputedStyle(linkRow).marginTop)>=4),
       targets:[a,n].every(r=>r.height>=44&&r.width>=44)&&[accept,necessary,customize].every(hit),
       overflow:panel.scrollWidth>panel.clientWidth+1||panel.scrollHeight>panel.clientHeight+1,
       orange:getComputedStyle(accept).backgroundColor,dark:getComputedStyle(accept).color,
       surface:parseFloat(panelStyle.borderTopLeftRadius)>0&&(puppy&&innerWidth>=640||panelStyle.backgroundImage.includes('gradient')),
       portrait:puppy?!!image&&image.naturalWidth>=400&&image.naturalHeight>=400:!image};
   },puppy);
-  if(!state.inside||!state.compact||!state.layout||!state.links||!state.targets||state.overflow||!state.portrait||!state.surface||!(state.orange==='rgb(255, 164, 20)'&&state.dark==='rgb(38, 50, 43)'||state.orange==='rgb(184, 46, 127)'&&state.dark==='rgb(255, 255, 255)'))throw new Error('Slim public cookie brand/layout: '+JSON.stringify(state));
+  if(!state.inside||!state.compact||!state.layout||!state.links||!state.columns||!state.targets||state.overflow||!state.portrait||!state.surface||!(state.orange==='rgb(255, 164, 20)'&&state.dark==='rgb(38, 50, 43)'||state.orange==='rgb(184, 46, 127)'&&state.dark==='rgb(255, 255, 255)'))throw new Error('Slim public cookie brand/layout: '+JSON.stringify(state));
 }
 
 // Independent first-visit fixtures: no new viewport, scroll or consent state
@@ -195,6 +207,17 @@ async function assertSlimCookieFirstVisit(browser,engine) {
         await page.evaluate(()=>document.fonts.ready);
         await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
         await assertCookieBrandSurface(page);
+        if(route==='/psia-skolka-kosice/'&&width===390){
+          const ready=await page.evaluate(()=>{
+            const banner=document.querySelector('[data-cookie-panel]')?.getBoundingClientRect();
+            const button=[...document.querySelectorAll('#aria-hero-form [data-lead-step-form] button')].find(el=>el.textContent.trim()==='Pokračovať');
+            const r=button?.getBoundingClientRect(), speech=document.querySelector('.aria-brand-experiment.lead-brand-live [data-aria-speech]')?.getBoundingClientRect();
+            return {button:r?.toJSON(),banner:banner?.toJSON(),speech:speech?.toJSON(),
+              visible:!!r&&r.height>=44&&r.top>=0&&r.bottom<=innerHeight+1&&(!banner||r.bottom<=banner.top+1),
+              separated:!speech||!banner||banner.bottom<=speech.top+1};
+          });
+          if(!ready.visible||!ready.separated)throw Error('Paid Hero Continue or Aria obscured by first cookie notice '+JSON.stringify(ready));
+        }
         if(width<640&&(reviewId||route==='/psia-skolka-kosice/')){
           const fold=await page.evaluate(reviewId=>{
             const panel=document.querySelector('[data-cookie-panel]').getBoundingClientRect();
@@ -4601,22 +4624,10 @@ async function assertTestAriaStatic(browser, engine) {
             // while WebKit scrolls/paints the previously revealed homepage forms.
             const homeRoute=url.pathname==='/';
             // The previous modal or carousel may still be releasing the page.
-            // Wait for body unlock AND absence of a hit-testable exit overlay.
-            // A retained but hidden or pointer-events:none node cannot intercept
-            // taps. activateFixtureControl still hit-tests each real form control.
-            const closedFullScreen='div[data-state="closed"].fixed.inset-0';
-            await page.waitForFunction(selector=>document.body.style.position!=='fixed'&&document.documentElement.style.overflow!=='hidden'&&
-              ![...document.querySelectorAll(selector)].some(el=>{
-                const s=getComputedStyle(el),r=el.getBoundingClientRect();
-                return s.pointerEvents!=='none'&&s.visibility==='visible'&&s.display!=='none'&&r.width>0&&r.height>0;
-              }),closedFullScreen,{polling:100,timeout:5000}).catch(async error=>{
-                throw new Error('Form is still blocked after closing dialog: '+JSON.stringify(await page.evaluate(selector=>({
-                  bodyPosition:document.body.style.position,rootOverflow:document.documentElement.style.overflow,scrollY,
-                  overlays:[...document.querySelectorAll(selector)].map(el=>{const s=getComputedStyle(el);return {
-                    pointerEvents:s.pointerEvents,visibility:s.visibility,display:s.display,rect:el.getBoundingClientRect().toJSON()
-                  };})
-                }),closedFullScreen)),{cause:error});
-              });
+            // Preserve the page-unlock contract. The exact centered control
+            // separately waits for a genuinely intercepting closing overlay.
+            await page.waitForFunction(()=>document.body.style.position!=='fixed'&&document.documentElement.style.overflow!=='hidden',
+              null,{polling:100,timeout:5000});
             const forms=page.locator('[data-lead-step-form]');
             const visibleIndices=await forms.evaluateAll(nodes=>nodes.flatMap((node,index)=>node.getClientRects().length&&node.getBoundingClientRect().height>0?[index]:[]));
             for(const i of visibleIndices){

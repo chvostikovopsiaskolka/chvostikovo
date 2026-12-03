@@ -2289,6 +2289,32 @@ body:has([data-form-dialog], [data-aria-chat], [data-aria-panel], [data-stand-li
 [data-cookie-slim][data-cookie-initial] [data-cookie-actions] > button { min-width: 0; min-height: 44px; padding-block: 4px; }
 [data-cookie-slim][data-cookie-initial] [data-cookie-links] { display: flex; align-items: baseline; flex-wrap: nowrap; gap: 8px; }
 [data-cookie-slim][data-cookie-initial] [data-cookie-links] > * { white-space: nowrap; }
+
+/* Align the two actions with their own columns on SK HOME and paid LEAD. */
+[data-cookie-link-columns][data-cookie-initial] [data-cookie-links] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-items: center;
+  align-items: start;
+  gap: 6px;
+  margin-top: 5px;
+  text-align: center;
+}
+[data-cookie-link-columns][data-cookie-initial] [data-cookie-links] > * {
+  white-space: normal;
+  min-width: 0;
+}
+@media (min-width: 640px) {
+  [data-cookie-link-columns][data-cookie-initial] [data-cookie-links] { column-gap: 8px; }
+}
+@media (max-width: 639px) {
+  /* Paid LEAD only: lower the closed portrait and its greeting together.
+     Never move the opened consent or chat dialog outside its safe area. */
+  .aria-brand-experiment.lead-brand-live [data-aria-guide][data-aria-lead-chat]:not(:has([data-aria-chat-lead], [data-aria-chat], [data-aria-panel])) {
+    bottom: max(12px, calc(env(safe-area-inset-bottom, 0px) - 6px));
+  }
+}
+
 @media (min-width: 1024px) {
   /* The desktop navigation slot scrolls; reserve its bar, not its position. */
   [data-cookie-home].cookie-compact-notice { --cookie-clearance: 132px; }

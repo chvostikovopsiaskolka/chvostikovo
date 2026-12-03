@@ -4,7 +4,7 @@
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "route": "no_route",
+    "route": "CHV-COOKIE-UI",
     "snapshotSha": "f78909015943016b78e471ac07b83d3a24bdd375",
     "applied": [
       {
@@ -22,13 +22,21 @@
       {
         "reference": "CI 47067011938",
         "decision": "Use the read path that demonstrably returned actual viewport metrics rather than injected polling. Keep finite wait and unchanged layout assertions."
+      },
+      {
+        "reference": "Live Hive Mind CHV-COOKIE-UI and approved mobile HOME/LEAD screenshots 3.12.2026",
+        "decision": "Use existing first-visit cookie fixture for the two-column row and real paid-form CTA. Isolate SK HOME desktop dock and paid mobile Aria offset; preserve settings, page identity and unrelated features."
+      },
+      {
+        "reference": "GitHub run 47068862492 EN dialog diagnostic",
+        "decision": "Keep body unlock and actual pointer hit for the target; wait briefly only if a closing overlay intercepts that exact control. Do not equate any fixed div in the DOM with blocked user interaction."
       }
     ]
   },
-  "fingerprint": "995b77007cfdfffc881198c96f19386d61a30d61cf5c7109e85cf6434c15403e",
+  "fingerprint": "a87120a95be927145e3e0f426dfbe29c8615816385eca323c9ce6444f800ee8c",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared MobileDock change is narrow to HOME SK desktop and reuses actual geometry. Existing fresh-context browser fixture checks zero-scroll visibility with accepted cookies and after reload, existing returning geometry covers EN unchanged and all previous actions.",
+  "scopeEvidence": "Candidate combines user-approved SK desktop HOME nav and SK HOME/paid LEAD cookie link layout, paid-mobile closed Aria offset. Consent, EN, puppy, TEST and mobile HOME nav preserved. Existing fixtures cover gates and full CI stays.",
   "tests": [
     {
       "path": "scripts/public-web-impact.test.cjs",
@@ -39,8 +47,8 @@
     {
       "path": "scripts/check-web-runtime.cjs",
       "status": "updated",
-      "digest": "0cbb835761b79e1f0685beac78f0999931b357ef41ec03e7a2856e19a22e1f9d",
-      "evidence": "The served bar was measured below the viewport after dismissing at 1363x936. Add behavior-aware zero-scroll visibility and hit testing and keep distinct slot checks. First candidate passed both arrival fixtures; WebKit timed out at responsive viewport settlement and closed overlay wait. Timer polling keeps the exact viewport assertions and guards actual interactive overlay plus body unlock with diagnostics. Second candidate reported matching exact viewport in diagnostics after an injected WebKit poll timeout. Use bounded Node loop reading the real page, requiring two consecutive exact matches, to keep the same check independent of injected polling.",
+      "digest": "59af8e31b4c072329c79a9c1bd6e33b3918657528fdfce67beaf3dc5e7c5db03",
+      "evidence": "The served bar was measured below the viewport after dismissing at 1363x936. Add behavior-aware zero-scroll visibility and hit testing and keep distinct slot checks. First candidate passed both arrival fixtures; WebKit timed out at responsive viewport settlement and closed overlay wait. Timer polling keeps the exact viewport assertions and guards actual interactive overlay plus body unlock with diagnostics. Second candidate reported matching exact viewport in diagnostics after an injected WebKit poll timeout. Use bounded Node loop reading the real page, requiring two consecutive exact matches, to keep the same check independent of injected polling. Existing fixture now asserts visual column alignment and real LEAD first-visit Continue clearance. Preserve form body unlock, wait for a closing overlay only if it intercepts the intended actual control.",
       "approvedContract": "Marek-approved HOME navigation visible from arrival independently of banner state; 3.12.2026 follow-up.",
       "securityPreserved": true,
       "assertions": [
@@ -63,6 +71,21 @@
           "scenario": "HOME WebKit actual viewport predicate after browser resize",
           "before": "Injected page wait timed out while immediate evaluation proved 320px and the correct breakpoint.",
           "after": "Two successive direct native page readings must show the exact width and breakpoint before measuring the Hero; timeout still fails."
+        },
+        {
+          "scenario": "First visit HOME and LEAD cookie link row",
+          "before": "Both links align to the left even though each relates to a different consent button.",
+          "after": "Each link is centered above its own existing button, with a small top gap, on SK HOME and LEAD only."
+        },
+        {
+          "scenario": "SK paid LEAD mobile first visit",
+          "before": "Cookie banner can cover the real Hero Continue CTA beside the raised Aria greeting.",
+          "after": "Existing Aria greeting sits lower within the safe area, with the cookie banner not covering Continue at the tested viewport."
+        },
+        {
+          "scenario": "EN existing form action after closing a dialog",
+          "before": "Generic visible closing overlay anywhere in the DOM blocks the run regardless of hit order.",
+          "after": "Wait for page unlock, then verify the exact target is visible and hit-testable; if a closing overlay actually intercepts, wait and fail if it persists. Native action preserved."
         }
       ],
       "retained": [
