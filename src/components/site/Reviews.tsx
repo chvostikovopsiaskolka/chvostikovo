@@ -53,10 +53,15 @@ const REVIEW_ORDER_SWAPS = new Map([
 const reviewIdentity = (name: string) => name === "Richard & Bella" ? "Richard a Bella" : name;
 const reviewRank = new Map(REVIEWS.map((review, i) => [REVIEW_ORDER_SWAPS.get(review.name) ?? review.name, i]));
 const rankOfReview = (name: string) => reviewRank.get(reviewIdentity(name)) ?? Number.MAX_SAFE_INTEGER;
-// The supplied testimonials are a lead pair on the Slovak homepage only.
-const HOME_HERO_LEADING_REVIEWS = [
+// The same supplied testimonials lead the existing public hero review placements.
+const HERO_LEADING_REVIEWS_SK = [
   { name: "Danka & Kevin", text: "Výborná škôlka, veľmi milí a ústretoví majitelia. 😊 Kevin chodí zo škôlky stále spokojný, vybehaný a poriadne socializovaný. Ako veľké plus vnímam aj každodenné instastories, pretože ma vždy poteší vidieť ako sa Kevo zabáva s otatnými psíkmi kým ja som v práci a nemôžem sa mu venovať. Ďakujeme 🤗🤍" },
   { name: "Daniel & Teo", text: "Chvostíkovo môžem len a len odporučiť! 🐾❤️ Úžasný prístup, milí ľudia a hlavne je vidieť, že psíkov majú naozaj radi a venujú sa im s láskou. Človek má hneď dobrý pocit a vie, že svojho štvornohého člena rodiny necháva v tých najlepších rukách. 🥰\n\nNáš Teo sa vždy vráti spokojný, vybehaný a plný zážitkov. 😊 Veľmi oceňujeme starostlivosť, prístup aj prostredie, ktoré pre psíkov vytvorili. Pre nás je najdôležitejšie, že ho tam môžeme nechať úplne bez stresu a s dôverou, že je oňho výborne postarané.\n\nZa nás jednoznačne 5 ⭐ a veľké ĎAKUJEME celému Chvostíkovu! ❤️🐶 Určite sa budeme radi vracať." },
+];
+
+const HERO_LEADING_REVIEWS_EN = [
+  { name: "Danka & Kevin", text: "Excellent daycare and very kind, accommodating owners. 😊 Kevin always comes home from daycare happy, well exercised and well socialised. The daily Instagram Stories are a big plus for me, because it always makes me happy to see Kevo having fun with the other dogs while I’m at work and can’t spend time with him. Thank you 🤗🤍" },
+  { name: "Daniel & Teo", text: "I can’t recommend Chvostíkovo enough! 🐾❤️ A wonderful approach, lovely people, and above all you can see that they truly love dogs and care for them with love. You feel at ease straight away, knowing you’re leaving your four-legged family member in the best hands. 🥰\n\nOur Teo always comes home happy, well exercised and full of new experiences. 😊 We really appreciate the care, their approach and the environment they’ve created for the dogs. What matters most to us is that we can leave him there without any stress, confident that he’s exceptionally well looked after.\n\nA definite 5 ⭐ from us and a huge THANK YOU to everyone at Chvostíkovo! ❤️🐶 We’ll definitely be happy to come back." },
 ];
 
 
@@ -706,8 +711,15 @@ export function Reviews({ reviews, variant = "default", language = "sk", manualP
   // existing EN translations this yields 6 + 4; the sixteen SK reviews yield 8 + 8.
   const splitAt = Math.min(8, Math.ceil(allReviews.length / 4) * 2);
   const selectedReviews = reviewGroup === "upper" ? allReviews.slice(0, splitAt) : reviewGroup === "lower" ? allReviews.slice(splitAt) : allReviews;
-  const visibleReviews = pathname === "/" && language === "sk" && reviewGroup === "upper" && variant === "hero"
-    ? [...HOME_HERO_LEADING_REVIEWS, ...selectedReviews]
+  // Include only the primary review carousel on each approved placement.
+  const publicHero =
+    (reviewGroup === "upper" && variant === "hero" &&
+      ((pathname === "/" && language === "sk") || (pathname === "/en/dog-daycare-kosice" && language === "en"))) ||
+    (language === "sk" && variant === "lead" &&
+      ((pathname === "/psia-skolka-kosice" && reviewGroup === "upper") ||
+        (pathname === "/psia-skolka-pre-steniatka" && reviewGroup === undefined)));
+  const visibleReviews = publicHero
+    ? [...(language === "en" ? HERO_LEADING_REVIEWS_EN : HERO_LEADING_REVIEWS_SK), ...selectedReviews]
     : selectedReviews;
   const afterPricing = variant === "after-pricing";
   if (visibleReviews.length === 0) return null;
