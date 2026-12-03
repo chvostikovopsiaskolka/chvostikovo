@@ -11,6 +11,10 @@ import schoolmatesCutout from "@/assets/skolkari-lineup-transparent.png";
 import reviewGaston from "@/assets/review-gaston.webp";
 import reviewLeraie from "@/assets/review-leraie.webp";
 import reviewMonty from "@/assets/review-monty.webp";
+import reviewAron from "@/assets/review-aron.webp";
+import reviewBelisha from "@/assets/review-belisha.webp";
+import reviewBella from "@/assets/review-bella.webp";
+import reviewBora from "@/assets/review-bora.webp";
 import { trackMarketingInteraction } from "@/lib/analytics";
 import { trackCookielessInteraction } from "@/lib/cookieless-interactions";
 import { SectionAmbientPaws } from "./SectionAmbientPaws";
@@ -36,6 +40,17 @@ const ORIGINAL_REVIEW_ORDER = [
   "Dominika & Eros",
 ];
 const ORIGINAL_REVIEWS = ORIGINAL_REVIEW_ORDER.flatMap(name => REVIEWS.filter(review => review.name === name));
+// Keep one editorial order where these placements show existing reviews; do not
+// add missing reviews to translated catalogs or change TEST/other route orders.
+const SHARED_REVIEW_ORDER_PATHS = new Set(["/", "/psia-skolka-kosice", "/psia-skolka-pre-steniatka", "/en/dog-daycare-kosice"]);
+const REVIEW_ORDER_SWAPS = new Map([
+  ["Ľubka & Aron", "Ján & Max"], ["Ján & Max", "Ľubka & Aron"],
+  ["Dominika & Eros", "Erik & Gaston"], ["Erik & Gaston", "Dominika & Eros"],
+  ["Alena & Becky", "Heka & Leraie"], ["Heka & Leraie", "Alena & Becky"],
+]);
+const reviewIdentity = (name: string) => name === "Richard & Bella" ? "Richard a Bella" : name;
+const reviewRank = new Map(REVIEWS.map((review, i) => [REVIEW_ORDER_SWAPS.get(review.name) ?? review.name, i]));
+const rankOfReview = (name: string) => reviewRank.get(reviewIdentity(name)) ?? Number.MAX_SAFE_INTEGER;
 
 /** Compact, decorative source attribution shared by all Google review cards. */
 export function GoogleReviewMark() {
@@ -62,6 +77,11 @@ const SCHOOLMATE_REVIEWS: Partial<Record<string, SchoolmateReview>> = {
   "Erik & Gaston": { dog: "Gaston", src: reviewGaston, parent: "dad", dogGender: "male" },
   "Heka & Leraie": { dog: "Leraie", src: reviewLeraie, parent: "mom", dogGender: "male" },
   "Bianka & Monty": { dog: "Monty", src: reviewMonty, parent: "mom", dogGender: "male" },
+  "Ľubka & Aron": { dog: "Aron", src: reviewAron, parent: "mom", dogGender: "male" },
+  "Martina & Belisha": { dog: "Belisha", src: reviewBelisha, parent: "mom", dogGender: "female" },
+  "Richard a Bella": { dog: "Bella", src: reviewBella, parent: "dad", dogGender: "female" },
+  "Richard & Bella": { dog: "Bella", src: reviewBella, parent: "dad", dogGender: "female" },
+  "Anita & Bora": { dog: "Bora", src: reviewBora, parent: "mom", dogGender: "female" },
 };
 
 function SchoolmateReviewNote({ schoolmate, language }: { schoolmate: SchoolmateReview; language: "sk" | "en" }) {
@@ -551,9 +571,13 @@ export function ReviewReasons({
 }
 
 export function Reviews({ reviews, variant = "default", language = "sk", manualPairs = false, reviewGroup }: { reviews?: typeof REVIEWS; variant?: "default" | "hero" | "lead" | "after-pricing"; language?: "sk" | "en"; manualPairs?: boolean; reviewGroup?: "upper" | "lower" } = {}) {
-  const editorialUpdates = useRouterState({ select: state => EDITORIAL_REVIEW_PATHS.has(state.location.pathname.replace(/\/$/, "") || "/") });
+  const pathname = useRouterState({ select: state => state.location.pathname.replace(/\/$/, "") || "/" });
+  const editorialUpdates = EDITORIAL_REVIEW_PATHS.has(pathname);
   const t = (sk: string, en: string) => language === "en" ? en : sk;
-  const allReviews = reviews ?? (language === "en" ? REVIEWS_EN : editorialUpdates ? REVIEWS : ORIGINAL_REVIEWS);
+  const catalog = reviews ?? (language === "en" ? REVIEWS_EN : editorialUpdates ? REVIEWS : ORIGINAL_REVIEWS);
+  const allReviews = SHARED_REVIEW_ORDER_PATHS.has(pathname)
+    ? [...catalog].sort((a, b) => rankOfReview(a.name) - rankOfReview(b.name))
+    : catalog;
   // Keep the upper set short and complete (two cards per page). For the ten
   // existing EN translations this yields 6 + 4; the sixteen SK reviews yield 8 + 8.
   const splitAt = Math.min(8, Math.ceil(allReviews.length / 4) * 2);

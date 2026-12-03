@@ -2138,29 +2138,46 @@ async function assertTestAriaStatic(browser, engine) {
             const reviewSelector = url.pathname === '/en/dog-daycare-kosice/' ? '#reviews' : '#recenzie';
             for (const reviewWidth of [320, 390, 1280]) {
               await page.setViewportSize({ width: reviewWidth, height: 900 });
-              const byline = await page.locator(reviewSelector + ' figure').first().evaluate(card => {
-                const head = card.querySelector('[data-review-byline]');
-                const logo = head?.querySelector('[data-google-review-logo]');
-                const caption = head?.querySelector('figcaption');
-                const stars = head?.querySelector('[data-review-stars]');
-                const quote = card.querySelector('blockquote');
-                if (!head || !logo || !caption || !stars || !quote) return null;
-                const l = logo.getBoundingClientRect();
-                const n = caption.getBoundingClientRect();
-                const s = stars.getBoundingClientRect();
-                const h = head.getBoundingClientRect();
-                const q = quote.getBoundingClientRect();
-                return {
-                  withinRow: Math.max(l.bottom,n.bottom,s.bottom) - Math.min(l.top,n.top,s.top) <= 32,
-                  order: l.right <= n.left + 2 && n.right <= s.left + 2,
-                  aligns: Math.abs(h.left - q.left) <= 2,
-                  fits: n.right <= h.right + 2 && s.right <= h.right + 2,
-                  height: card.getBoundingClientRect().height,
-                };
+              const bylines = await page.locator(reviewSelector + ' figure').evaluateAll(cards => {
+                // Check the leading card and the first example of each actual
+                // variant. The total photo card is not a measure of its byline.
+                const hasPortrait=card=>Boolean(card.querySelector('[data-review-schoolmate]'));
+                const examples=[...new Set([cards[0],cards.find(hasPortrait),cards.find(card=>!hasPortrait(card))])].filter(Boolean);
+                return examples.map(card=>{
+                  const head=card.querySelector('[data-review-byline]');
+                  const logo=head?.querySelector('[data-google-review-logo]');
+                  const caption=head?.querySelector('figcaption');
+                  const stars=head?.querySelector('[data-review-stars]');
+                  const quote=card.querySelector('blockquote');
+                  if(!head||!logo||!caption||!stars||!quote)return null;
+                  const l=logo.getBoundingClientRect(), n=caption.getBoundingClientRect(), s=stars.getBoundingClientRect();
+                  const h=head.getBoundingClientRect(), q=quote.getBoundingClientRect(), bounds=card.getBoundingClientRect();
+                  const portrait=card.querySelector('[data-review-schoolmate]');
+                  const note=portrait?.getBoundingClientRect();
+                  const image=portrait?.querySelector('img')?.getBoundingClientRect();
+                  const bubble=portrait?.querySelector('[data-review-schoolmate-copy]');
+                  const captionBox=bubble?.getBoundingClientRect();
+                  const style=portrait&&getComputedStyle(portrait);
+                  const extra=note?note.height+parseFloat(style.marginTop)+parseFloat(style.marginBottom):0;
+                  return {
+                    author:caption.textContent.trim(),
+                    withinRow:Math.max(l.bottom,n.bottom,s.bottom)-Math.min(l.top,n.top,s.top)<=32,
+                    order:l.right<=n.left+2&&n.right<=s.left+2,
+                    aligns:Math.abs(h.left-q.left)<=2,
+                    fits:n.right<=h.right+2&&s.right<=h.right+2,
+                    bodyHeight:bounds.height-extra,
+                    photo:!portrait?null:{
+                      height:note.height,
+                      fits:!!image&&!!captionBox&&image.width>=40&&Math.abs(image.width-image.height)<1&&
+                        note.left>=bounds.left-1&&note.right<=bounds.right+1&&note.bottom<=bounds.bottom+1&&
+                        image.right<=captionBox.left&&captionBox.right<=note.right+1&&bubble.scrollWidth<=bubble.clientWidth+1,
+                    },
+                  };
+                });
               });
-              if (!byline || !byline.withinRow || !byline.order || !byline.aligns ||
-                  !byline.fits || byline.height > 210)
-                throw new Error('Google review byline no longer compact at '+reviewWidth+': '+JSON.stringify(byline));
+              if (!bylines.length || bylines.some(row=>!row||!row.withinRow||!row.order||!row.aligns||
+                  !row.fits||row.bodyHeight>210||(row.photo&&(!row.photo.fits||row.photo.height>96))))
+                throw new Error('Review byline, quote-body or photo bounds invalid at '+reviewWidth+': '+JSON.stringify(bylines));
 
             }
             await page.setViewportSize({ width: 390, height: 844 });
@@ -4689,7 +4706,9 @@ async function assertTestAriaStatic(browser, engine) {
               const allNames=[...upperNames,...lowerNames].map(x=>x.trim());
               if(upperNames.length!==(englishReviews?6:8)||lowerNames.length!==(englishReviews?4:8)||new Set(allNames).size!==allNames.length)
                 throw new Error('Review partition must contain all distinct original authors '+JSON.stringify({upper:upperNames,lower:lowerNames}));
-              const expectedReviewOrder = englishReviews ? ["Ľubka & Aron","Erik & Gaston","Heka & Leraie","Alena & Becky","Bianka & Monty","Martina & Belisha","Dagmar & Merlin","Richard & Bella","Helena & Colin","Alžbeta & Eliška"] : ["Ján & Max","Ľubka & Aron","Erik & Gaston","Dominika & Eros","Heka & Leraie","Alena & Becky","Bianka & Monty","Zuzana & Bullo","Martina & Belisha","Dagmar & Merlin","Richard a Bella","Gabriela & Arsi","Helena & Colin","Anita & Bora","Alžbeta & Eliška","Martin & Monty"];
+              const expectedReviewOrder = englishReviews
+                ? ["Ľubka & Aron","Erik & Gaston","Alena & Becky","Heka & Leraie","Bianka & Monty","Martina & Belisha","Dagmar & Merlin","Richard & Bella","Helena & Colin","Alžbeta & Eliška"]
+                : ["Ľubka & Aron","Ján & Max","Dominika & Eros","Erik & Gaston","Alena & Becky","Heka & Leraie","Bianka & Monty","Zuzana & Bullo","Martina & Belisha","Dagmar & Merlin","Richard a Bella","Gabriela & Arsi","Helena & Colin","Anita & Bora","Alžbeta & Eliška","Martin & Monty"];
               if(JSON.stringify(allNames)!==JSON.stringify(expectedReviewOrder))throw new Error('Review identity order mismatch '+JSON.stringify(allNames));
               const order=await lower.evaluate((el,isLead)=>{
                 const pricing=document.getElementById(isLead?'lead-pricing':el.id==='more-reviews'?'pricing':'cennik');
@@ -4700,7 +4719,7 @@ async function assertTestAriaStatic(browser, engine) {
             }
             if(!splitReviews){
               const puppyOrder=await page.locator(reviewSelector+' figure figcaption').allTextContents();
-              const expectedPuppyOrder=["Ján & Max","Dominika & Eros","Ľubka & Aron","Erik & Gaston","Heka & Leraie","Alena & Becky","Bianka & Monty","Zuzana & Bullo","Martina & Belisha","Dagmar & Merlin","Richard a Bella","Gabriela & Arsi","Helena & Colin","Anita & Bora","Alžbeta & Eliška","Martin & Monty"];
+              const expectedPuppyOrder=["Ľubka & Aron","Ján & Max","Dominika & Eros","Erik & Gaston","Alena & Becky","Heka & Leraie","Bianka & Monty","Zuzana & Bullo","Martina & Belisha","Dagmar & Merlin","Richard a Bella","Gabriela & Arsi","Helena & Colin","Anita & Bora","Alžbeta & Eliška","Martin & Monty"];
               if(JSON.stringify(puppyOrder.map(x=>x.trim()))!==JSON.stringify(expectedPuppyOrder))throw new Error('Puppy review identity order mismatch '+JSON.stringify(puppyOrder));
             }
             for (const reviewWidth of [320, 390, 1280]) {
@@ -4775,14 +4794,20 @@ async function assertTestAriaStatic(browser, engine) {
               const note=card.querySelector('[data-review-schoolmate]'),img=note?.querySelector('img');
               return {author:card.querySelector('figcaption')?.textContent.trim(),dog:note?.dataset.reviewSchoolmate??null,alt:img?.alt??null,src:img?.src??null,copy:note?.querySelector('[data-review-schoolmate-copy]')?.textContent.trim()??null,count:card.querySelectorAll('[data-review-schoolmate]').length};
             }));
-            const expectedNotes={"Erik & Gaston":["Gaston","dad"],"Heka & Leraie":["Leraie","mum"],"Bianka & Monty":["Monty","mum"]};
+            const expectedNotes={"Erik & Gaston":["Gaston","dad","rád"],"Heka & Leraie":["Leraie","mum","rád"],"Bianka & Monty":["Monty","mum","rád"],"Ľubka & Aron":["Aron","mum","rád"],"Martina & Belisha":["Belisha","mum","rada"],"Richard a Bella":["Bella","dad","rada"],"Richard & Bella":["Bella","dad","rada"],"Anita & Bora":["Bora","mum","rada"]};
             const en=url.pathname.startsWith('/en/');
+            const expectedNewAuthors=en?["Ľubka & Aron","Martina & Belisha","Richard & Bella"]:["Ľubka & Aron","Martina & Belisha","Richard a Bella","Anita & Bora"];
+            if(!expectedNewAuthors.every(author=>reviewNotes.some(note=>note.author===author)))throw new Error('Public original reviews missing from '+url.pathname);
             for(const note of reviewNotes){
               const match=expectedNotes[note.author];
-              const expectedCopy=match?(en?'My '+match[1]+' wrote this about the daycare I love visiting.':'Toto napísal'+(match[1]==='dad'?' môj oco':'a moja mamča')+' o škôlke, ktorú veľmi rád navštevujem.'):null;
-              if(note.count!==(match?1:0)||note.dog!==(match?match[0]:null)||note.copy!==expectedCopy||(match&&(!note.src||note.alt!==match[0])))throw new Error('Review portrait identity/copy mismatch '+JSON.stringify(note));
+              const expectedCopy=match?(en?'My '+match[1]+' wrote this about the daycare I love visiting.':'Toto napísal'+(match[1]==='dad'?' môj oco':'a moja mamča')+' o škôlke, ktorú veľmi '+match[2]+' navštevujem.'):null;
+              if(note.count!==(match?1:0)||note.dog!==(match?match[0]:null)||note.copy!==expectedCopy||(match&&(!note.src||note.alt!==match[0]||!new URL(note.src).pathname.includes('/review-'+match[0].toLowerCase()+'-'))))throw new Error('Review portrait identity/copy mismatch '+JSON.stringify(note));
             }
             if (reviewNotes.filter(note=>note.src).length === 0) throw new Error('Public review portraits are missing');
+            if(['/', '/psia-skolka-kosice/', '/psia-skolka-pre-steniatka/'].includes(url.pathname)){
+              const portraitSlots=await page.locator('#recenzie [data-review-pair]').evaluateAll(pairs=>pairs.slice(0,4).map(pair=>[...pair.querySelectorAll('figure')].map(card=>Boolean(card.querySelector('[data-review-schoolmate]')))));
+              if(JSON.stringify(portraitSlots)!==JSON.stringify([[true,false],[false,true],[false,true],[true,false]]))throw new Error('Public SK review photo distribution changed '+url.pathname+' '+JSON.stringify(portraitSlots));
+            }
             const assetUrls=[...new Set(reviewNotes.map(n=>n.src).filter(Boolean))];
             const sizes=await page.evaluate(async urls=>Promise.all(urls.map(async src=>{const img=new Image();img.src=src;await img.decode();return [img.naturalWidth,img.naturalHeight];})),assetUrls);
             if(sizes.some(([w,h])=>w!==256||h!==256))throw new Error('Review portrait assets must decode to 256px square '+JSON.stringify(sizes));
