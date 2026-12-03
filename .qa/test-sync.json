@@ -1,72 +1,68 @@
 {
   "version": 2,
-  "base": "6509bf1120a73b183fcab55e4bd6fa13501e887a",
-  "fingerprint": "6147f275c4415af8c3e1d1d0653b072136a922506534aa1f7f481c37f02d07ba",
+  "base": "85238d3ebad4f42928d425b7b2d14f27f45ff72c",
+  "fingerprint": "e4ac69b6b1a11f3a086ad85310e0232bf48496c542d358a05c275f8da193ec03",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "TEST-only opt-in in the existing shared Aria component; no answer/form/tracking implementations changed. New hook/CSS are fail-closed full scope under existing QA. Critical-form assertion explicitly updated from live-only leadChat to shared dockless chat with testMotion={!isLiveLead} and unchanged source split; other critical/security assertions retained. CSS uses transform/opacity, decode fallback, visibility/RAF/timer cleanup and form-control collision protection. UI/evidence review performed in main session; project custom UI skill absent.",
+  "scopeEvidence": "Owner-approved PR630 compact puppy Hero and footer safety. CI46994680508 failed design at 320px in both engines; other reported first-width predicates including checker clearance passed. Source inspection: rounded-lg uses global radius 1.25rem (20px), while reference LEAD pill uses 8px; explicit local 8px and individual measured diagnostic fields, no weakening. Preserve current main PR631 and QA v2 by integrating only identical unchanged puppy fixture region plus two existing product files; no shared animation changes. CampaignHero remains opt-in, existing flows and consent retained. Local browser/Modern Web Guidance CLI unavailable; CI pending.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "f49a45c3e3b3071c7baac9635e089d5916f634c6",
-    "route": "CHV-MESSAGES",
+    "snapshotSha": "ca8de400349f7364b3d18a52b2f6de496392ecad",
+    "route": "CHV-HERO",
     "applied": [
       {
-        "reference": "QA-SCOPE-01 / APP-01 / PR624",
-        "decision": "Retain required CI, update obsolete assertions and run new motion states in fresh contexts after the original scenarios."
-      },
-      {
         "reference": "HERO-MOBILE-01",
-        "decision": "Preserve fixed head geometry and safe area; yield to important form controls."
+        "decision": "Reuse actual LEAD badge/radius, preserve normal flow and reserve real footer clearance for fixed Aria; keep photo geometry and interaction."
       },
       {
-        "reference": "Modern Web Guidance motion",
-        "decision": "Compositor transitions and static final states for reduced motion."
+        "reference": "QA-SCOPE-01",
+        "decision": "Exact main-based candidate and v2 semantic receipt, preserve existing required checks; diagnose specific style failure before repair."
       }
     ]
   },
-  "isolation": {
-    "strategy": "fresh-context",
-    "evidence": "assertTestAriaMotion runs after all existing route/restricted-storage contexts close; new context for each of 320/360/390/430, separate desktop context."
-  },
   "tests": [
+    {
+      "path": "scripts/check-web-runtime.cjs",
+      "digest": "8d7e004a06268b5f3f3ce464cea44899fd1fa005b4f8909a8b2efa141f19e4f8",
+      "status": "updated",
+      "approvedContract": "Owner approved compact LEAD-style Hero, checker without redundant heading above Aria and accessible Bellaris footer credit.",
+      "securityPreserved": true,
+      "evidence": "Existing fixture has unchanged puppy block in intervening main PR631. Port only that block; all other current main scenarios retained. Add individual style evidence and exact 8px radius matching LEAD, preserve actual checker and footer geometry/hit tests.",
+      "assertions": [
+        {
+          "scenario": "Hero pills",
+          "before": "Rounded full pill shape in production; first PR630 candidate rounded-lg resolves 20px",
+          "after": "Explicit 8px rounded rectangle, actual per-pill radius/colors logged and asserted"
+        },
+        {
+          "scenario": "Hero checker",
+          "before": "Larger heading, redundant checker H2, no first fold clearance assertion",
+          "after": "Compact checker without H2, actual initial card bottom before Aria bubble"
+        },
+        {
+          "scenario": "Footer credit",
+          "before": "Credit may be obscured by floating speech at document end",
+          "after": "Credit completely above speech/portrait and passes elementFromPoint hit test at bottom"
+        }
+      ],
+      "retained": [
+        "Current main TEST Aria motion scenarios",
+        "Photo intrinsic load, responsive geometry and lightbox",
+        "Original Aria menu except puppy",
+        "Both checker steps, synthetic lead payload, recovery, consent, attribution and SEO",
+        "Existing full or scoped required CI policy"
+      ],
+      "isolation": {
+        "strategy": "reset",
+        "evidence": "Within existing puppy fresh page only, each width resets scroll to top before geometry, footer scroll occurs after existing stability checks, next width resets scroll; desktop footer returns to top before lightbox and short viewport check precedes restored 390x844 checker flow. No mutations to shared state, form or fixture setup outside puppy block."
+      }
+    },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "2f24710b93f651c0bb64183a7a37ec75245eb7e11720ecbc80b67243db484dc1",
       "status": "current",
-      "securityPreserved": true,
-      "evidence": "All fourteen existing impact/fail-closed regression guards pass; no selector or required gate changes.",
-      "approvedContract": "Owner requests exact supplied GIF frames only on /test-aria/, current LEAD launcher/chat, mobile welcome-scroll-idle-top states, unchanged desktop/LEAD, isolated test sources and reduced motion."
-    },
-    {
-      "path": "scripts/check-web-runtime.cjs",
-      "digest": "d31ee258f978f41007d952d5ba6a893ddc479a063f65c23e11a8d88b6dd92132",
-      "status": "updated",
-      "securityPreserved": true,
-      "evidence": "Retain existing TEST page, chat FAQ, puppy checker, mocked question/interest forms, lazy failure, fresh reload and restricted storage checks. Replace superseded right-side navigation/stage assertions with current paid two-choice welcome, left portrait and dockless chat. New mobile state checks run in fresh contexts only after all original scenarios; each width owns its context. Preserve all LEAD/puppy/HOME checks.",
-      "approvedContract": "Owner requests exact supplied GIF frames only on /test-aria/, current LEAD launcher/chat, mobile welcome-scroll-idle-top states, unchanged desktop/LEAD, isolated test sources and reduced motion.",
-      "assertions": [
-        {
-          "scenario": "TEST launcher and desktop",
-          "before": "Right-side preview portrait and navigation dock",
-          "after": "Existing LEAD portrait, two choices and dockless chat; desktop matches LEAD"
-        },
-        {
-          "scenario": "Mobile scroll and stop",
-          "before": "Contextual puppy/contact stage while scrolling",
-          "after": "One-eye frame and hidden speech while scrolling; compact idle prompt; restore welcome at top"
-        }
-      ],
-      "retained": [
-        "Existing FAQ/puppy chat catalogue",
-        "Mocked question and interest form payloads",
-        "Reload/lazy failure and restricted storage",
-        "All production LEAD, HOME and puppy checks"
-      ],
-      "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "New stateful helper runs after all original scenarios, with a new browser context per width and a separate desktop comparison context."
-      }
+      "evidence": "Existing selector tests unchanged from current production; prior inspected contract retains shared/unknown full fallback. No runner or policy edits."
     }
   ]
 }

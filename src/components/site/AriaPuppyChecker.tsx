@@ -114,20 +114,21 @@ export function AriaPuppyChecker({
   return (
     <Container id={embedded ? undefined : "aria-puppy-check"}
       data-aria-puppy-embedded={embedded ? "true" : undefined}
-      className={embedded ? "bg-transparent pb-2" : campaignHero ? "relative scroll-mt-24 bg-transparent pt-2 pb-3 sm:pt-3" : "relative scroll-mt-24 overflow-hidden bg-secondary/35 py-10 sm:py-14"}>
+      aria-label={campaignHero ? t("Orientačné overenie šteniatka","Preliminary puppy check") : undefined}
+      className={embedded ? "bg-transparent pb-2" : campaignHero ? "relative scroll-mt-24 bg-transparent pb-2" : "relative scroll-mt-24 overflow-hidden bg-secondary/35 py-10 sm:py-14"}>
       {!embedded && !campaignHero && <SectionAmbientPaws />}
       <div className={embedded || campaignHero ? "relative z-10" : "relative z-10 mx-auto max-w-3xl px-4"}>
-        <div className={campaignHero ? "mb-3 text-center" : "mb-5 text-center"}>
+        {!campaignHero && <div className="mb-5 text-center">
           <p className="font-display text-sm font-bold uppercase tracking-wide text-coral-dark">{t("Máte šteniatko?","Have a puppy?")}</p>
           <h2 className="section-title mt-1 text-2xl sm:text-3xl">{t("Spĺňa základné podmienky?","Are they ready for daycare?")}</h2>
-          {!campaignHero && <p className="mt-2 text-sm leading-relaxed text-forest/70">
+          <p className="mt-2 text-sm leading-relaxed text-forest/70">
             {t("Rýchle orientačné overenie. Definitívne prijatie potvrdíme až po kontrole očkovania a úvodnej návšteve.","A quick preliminary check. Final admission is confirmed after checking vaccinations and an introductory visit.")}
-          </p>}
-        </div>
+          </p>
+        </div>}
 
-        <div className={campaignHero ? "form-liquid-surface rounded-3xl border border-forest/10 bg-white p-3 shadow-card sm:p-5" : "rounded-[26px] border border-forest/10 bg-card p-4 shadow-card sm:p-6"}>
+        <div className={campaignHero ? "form-liquid-surface rounded-3xl border border-forest/10 bg-white p-3 shadow-card sm:p-4" : "rounded-[26px] border border-forest/10 bg-card p-4 shadow-card sm:p-6"}>
           {campaignHero ? (
-            <div data-puppy-progress className="mb-4 space-y-2">
+            <div data-puppy-progress className="mb-3 space-y-1.5">
               <div className="flex justify-between gap-2 text-xs font-semibold text-forest/75" aria-live="polite">
                 <span>{t("Rýchle","Quick")} <strong>{t("nezáväzné overenie","no-obligation check")}</strong></span><span>{language === "en" ? `Step ${step === "age" ? 1 : 2} of 2` : `Krok ${step === "age" ? 1 : 2} z 2`}</span>
               </div>
@@ -144,19 +145,19 @@ export function AriaPuppyChecker({
           </div>}
 
           {step === "age" && (
-            <div data-aria-puppy-step="age" className="space-y-4">
-              <label htmlFor={embedded ? "aria-modal-age" : "aria-inline-age"} className="block text-center font-display text-lg font-bold text-forest">
+            <div data-aria-puppy-step="age" className={campaignHero ? "space-y-2" : "space-y-4"}>
+              <label htmlFor={embedded ? "aria-modal-age" : "aria-inline-age"} className={"block text-center font-display font-bold text-forest " + (campaignHero ? "text-base" : "text-lg")}>
                 {t("Koľko mesiacov má vaše šteniatko?","How old is your puppy in months?")}
               </label>
               <output htmlFor={embedded ? "aria-modal-age" : "aria-inline-age"}
-                className={"mx-auto block w-fit rounded-2xl px-7 py-2 font-display text-2xl font-bold sm:text-3xl " + (mayContinue ? "bg-secondary text-forest" : "bg-red-50 text-red-700")}>
+                className={"mx-auto block w-fit rounded-2xl px-7 font-display font-bold " + (campaignHero ? "py-1 text-xl sm:text-2xl " : "py-2 text-2xl sm:text-3xl ") + (mayContinue ? "bg-secondary text-forest" : "bg-red-50 text-red-700")}>
                 {age} {language === "en" ? (age === 1 ? "month" : "months") : age === 1 ? "mesiac" : age < 5 ? "mesiace" : "mesiacov"}
               </output>
               <input id={embedded ? "aria-modal-age" : "aria-inline-age"} type="range" min="1" max="12" step="1" value={age}
                 onChange={(event) => setAge(Number(event.target.value))}
                 className="aria-puppy-range w-full cursor-pointer" style={{ "--aria-puppy-progress": `${((age - 1) / 11) * 100}%` } as CSSProperties} aria-label={t("Vek šteniatka v mesiacoch","Puppy age in months")} />
               <div className="flex justify-between text-xs text-forest/60"><span>{t("1 mesiac","1 month")}</span><span>{t("12 mesiacov","12 months")}</span></div>
-              <p role="status" className={"rounded-2xl p-3 text-sm leading-relaxed " + (mayContinue ? "bg-secondary/60 text-forest" : "bg-red-50 text-red-700")}>
+              <p role="status" className={"rounded-2xl leading-relaxed " + (campaignHero ? "p-2 text-xs sm:text-sm " : "p-3 text-sm ") + (mayContinue ? "bg-secondary/60 text-forest" : "bg-red-50 text-red-700")}>
                 {mayContinue
                   ? t("Vekovo môže pokračovať v predbežnej kontrole. Ďalej preveríme očkovania.","Your puppy is old enough to continue the preliminary check. Next we check vaccinations.")
                   : t("Zatiaľ nespĺňa orientačnú vekovú podmienku 4 mesiacov. Radi vám poradíme, kedy bude vhodné prísť.","Your puppy is not yet at the indicative minimum age of 4 months. We are happy to advise when to visit.")}

@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import leadAriaHead from "@/assets/aria-assistant-head-lead.webp";
 import leadHeroPhotoOne from "@/assets/lead-hero-user-1.jpg";
 import leadHeroPhotoTwo from "@/assets/lead-hero-user-2.jpg";
@@ -133,6 +133,36 @@ function PuppyDaycarePage() {
   const [formSource, setFormSource] = useState("puppy_landing_modal");
   const [puppyCheck, setPuppyCheck] = useState<PuppyCheckInput | undefined>(undefined);
   const [formPreset, setFormPreset] = useState<string | undefined>(undefined);
+  const landingRef = useRef<HTMLDivElement>(null);
+
+  // Reserve the actual collapsed floating launcher, not the height of its
+  // zero-height dock. Keep the last footer link above the speech and portrait.
+  useEffect(() => {
+    const root = landingRef.current;
+    if (!root || formOpen || heroPhotoOpen !== null) return;
+    const guide = root.querySelector<HTMLElement>("[data-aria-guide]");
+    if (!guide) return;
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      if (guide.querySelector("[data-aria-chat-lead], [data-aria-panel]")) return;
+      const boxes = [guide, ...guide.querySelectorAll<HTMLElement>("[data-aria-message], [data-aria-chat-trigger]")].map(el => el.getBoundingClientRect());
+      const top = Math.min(...boxes.filter(box => box.height > 0).map(box => box.top));
+      if (Number.isFinite(top)) root.style.setProperty("--puppy-aria-clearance", `${Math.max(136, Math.ceil(window.innerHeight - top + 20))}px`);
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(measure); };
+    const resize = typeof ResizeObserver !== "undefined" ? new ResizeObserver(schedule) : null;
+    resize?.observe(guide);
+    window.addEventListener("resize", schedule);
+    window.visualViewport?.addEventListener("resize", schedule);
+    schedule();
+    return () => {
+      resize?.disconnect();
+      window.removeEventListener("resize", schedule);
+      window.visualViewport?.removeEventListener("resize", schedule);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [formOpen, heroPhotoOpen]);
 
   function openForm(source: string) {
     trackMarketingInteraction("inquiry_cta", source);
@@ -164,7 +194,7 @@ function PuppyDaycarePage() {
   }
 
   return (
-    <div className="aria-brand-experiment lead-brand-live min-h-screen overflow-x-clip bg-background" data-puppy-landing>
+    <div ref={landingRef} className="aria-brand-experiment lead-brand-live min-h-screen overflow-x-clip bg-background [&>footer]:pb-[var(--puppy-aria-clearance,180px)]" data-puppy-landing>
       <AriaLeadAssistant
         trackingPrefix="puppy_landing_aria"
         requirementsSectionId="puppy-first-visit"
@@ -188,34 +218,35 @@ function PuppyDaycarePage() {
         <section data-puppy-hero className="hero-safe-top relative overflow-hidden bg-white pt-3 pb-6 sm:pt-5 sm:pb-10 lg:pt-8">
           <PawTrailBackground landingBottomPaws />
           <div className="relative z-10 mx-auto w-full max-w-5xl px-4 text-center">
-            <div className="mx-auto flex w-full max-w-[760px] min-w-0 flex-col items-center pt-3 sm:pt-4">
-              <p className="inline-flex max-w-full items-center justify-center rounded-full bg-[#ffa414] px-3 py-1.5 text-center font-display text-[11px] font-bold leading-tight text-[#26322b] sm:px-5 sm:py-2 sm:text-sm">
+            <div className="mx-auto flex w-full max-w-[640px] min-w-0 flex-col items-center pt-1 sm:pt-3">
+              <p data-aria-service-badge className="inline-flex max-w-full items-center justify-center rounded-full bg-coral px-3 py-1.5 text-center font-display text-[11px] font-bold uppercase leading-tight text-[#26322b] shadow-card sm:px-5 sm:py-2 sm:text-sm">
                 Psia škôlka pre šteniatka v Košiciach
               </p>
-              <h1 className="w-full text-[clamp(27px,8.5vw,38px)] leading-[1.07] tracking-[-0.03em] text-[#ffa414] sm:text-5xl lg:text-[clamp(32px,5svh,48px)]" style={{ marginTop: 16 }}>
+              <h1 className="w-full text-[clamp(22px,6.6vw,29px)] leading-[1.08] tracking-[-0.03em] text-[#ffa414] sm:text-3xl lg:text-[clamp(26px,3.8svh,38px)]" style={{ marginTop: 10 }}>
                 Noví kamoši. Nové zážitky.
                 <span data-puppy-title-second className="mt-2 block text-[#b82e7f] sm:mt-3">Deň plný objavovania.</span>
               </h1>
-              <div data-puppy-hero-photos className="mx-auto mt-3 grid w-full max-w-[640px] grid-cols-2 gap-2.5 sm:gap-4 lg:mt-4">
+              <div data-puppy-hero-photos className="mx-auto mt-3 grid w-full max-w-[min(640px,70svh)] grid-cols-2 gap-2.5 sm:gap-3">
                 {PUPPY_HERO_PHOTOS.map((photo, index) => (
                   <button key={photo.src} data-puppy-hero-photo={index + 1} data-lead-hero-photo={index + 1} type="button"
                     aria-label={"Zobraziť fotografiu: " + photo.alt} onClick={() => setHeroPhotoOpen(index)}
-                    className="relative h-[clamp(112px,19svh,181px)] min-w-0 overflow-hidden rounded-[20px] bg-secondary shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral sm:h-56 lg:h-[clamp(216px,34svh,320px)]">
+                    style={{ height: "clamp(112px, min(36vw, 26svh), 260px)" }}
+                    className="relative min-w-0 overflow-hidden rounded-[20px] bg-secondary shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral">
                     <img src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} loading="eager"
                       fetchPriority={index === 0 ? "high" : "auto"} decoding="async"
                       className="absolute inset-0 size-full object-cover object-[50%_30%] lg:object-top" />
                   </button>
                 ))}
               </div>
-              <div data-puppy-hero-pills className="mx-auto mt-3 grid w-full max-w-[640px] grid-cols-[minmax(0,1.05fr)_minmax(0,.8fr)_minmax(0,1.25fr)] items-stretch gap-1 sm:gap-2">
+              <div data-puppy-hero-pills className="mx-auto mt-2 grid w-full max-w-[min(640px,70svh)] grid-cols-[minmax(0,1.05fr)_minmax(0,.8fr)_minmax(0,1.25fr)] items-stretch gap-1.5 sm:gap-2">
                 {["Postupná socializácia", "Hra aj oddych", "Úvodná návšteva zadarmo"].map((item) => (
-                  <span key={item} className="flex min-w-0 items-center justify-center rounded-full bg-[#ffa414] px-1 py-1.5 text-center font-display text-[clamp(9px,2.55vw,13px)] font-semibold leading-tight text-[#171717] sm:px-2">
+                  <span key={item} className="flex min-w-0 items-center justify-center rounded-[8px] bg-[#ffa414] px-1 py-1.5 text-center font-display text-[clamp(9px,2.55vw,13px)] font-bold leading-tight text-[#171717] sm:px-2">
                     {item}
                   </span>
                 ))}
               </div>
             </div>
-            <div className="mx-auto mt-3 w-full max-w-2xl text-left">
+            <div className="mx-auto mt-3 w-full max-w-[min(640px,70svh)] text-left">
               <AriaPuppyChecker
                 campaignHero
                 trackingSource="puppy_landing_checker"
