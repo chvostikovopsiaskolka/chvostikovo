@@ -2276,3 +2276,15 @@ body:has([data-form-dialog], [data-aria-chat], [data-aria-panel], [data-stand-li
 [data-paid-lead-interest-modal].lead-contact-step { padding-top: 56px; }
 [data-paid-lead-interest-modal]:has([data-lead-step="2"]) > [data-lead-dialog-intro],
 [data-paid-lead-interest-modal].lead-contact-step > [data-lead-dialog-intro] { min-height: 0; }
+
+/* Slim first-visit public notice only. Keep the existing frosted surface,
+   dock/portal positioning, detailed settings and legacy TEST Aria intact. */
+[data-cookie-slim][data-cookie-initial] [data-cookie-panel] { padding-block: 6px; }
+[data-cookie-slim][data-cookie-initial]:not(:has([data-aria-cookie-head])) #cookie-consent-title { min-height: 0; }
+[data-cookie-slim][data-cookie-initial] #cookie-consent-title + p { margin-top: 2px; line-height: 1.25; }
+[data-cookie-slim][data-cookie-initial] [data-cookie-actions] { margin-top: 4px; }
+[data-cookie-slim][data-cookie-initial] [data-cookie-actions] > button { min-width: 0; min-height: 44px; padding-block: 4px; }
+[data-cookie-slim][data-cookie-initial] [data-cookie-settings-link] { margin-inline-start: 4px; }
+@media (min-width: 640px) {
+  [data-cookie-slim][data-cookie-initial] [data-cookie-panel] { padding-block: 8px; }
+}

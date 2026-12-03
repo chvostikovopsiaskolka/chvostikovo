@@ -268,9 +268,11 @@ export function CookieBanner() {
 
   const compact = nonmodalNotice && !showDetails;
   const shortNotice = compact;
+  // Public release only; keep the TEST Aria and other legacy notices unchanged.
+  const slimInitial = !showDetails && (nonmodalNotice || routePath.replace(/\/$/, "") === "/psia-skolka-pre-steniatka");
   const acceptButton = (
           <button type="button" data-cookie-action="accept" onClick={acceptAll}
-            className={"min-h-11 rounded-xl bg-coral font-display text-sm font-bold text-primary-foreground shadow-sm transition hover:bg-coral-dark hover:text-white sm:text-base " + (shortNotice ? "px-2 py-1.5 border border-coral-dark/30" : "col-span-2 px-5 py-3")}>
+            className={"min-h-11 rounded-xl bg-coral font-display text-sm font-bold text-primary-foreground shadow-sm transition hover:bg-coral-dark hover:text-white sm:text-base " + (shortNotice || slimInitial ? "px-2 py-1.5 border border-coral-dark/30" : "col-span-2 px-5 py-3")}>
             {isEnglish ? "Accept all" : "Prijať všetky"}
           </button>
   );
@@ -282,6 +284,7 @@ export function CookieBanner() {
       ref={compactRef}
       data-cookie-compact={compact || undefined}
       data-cookie-initial={!showDetails || undefined}
+      data-cookie-slim={slimInitial || undefined}
       data-cookie-chat-overlay={chatHost ? true : undefined}
       className={chatHost ? "cookie-chat-overlay" : compact ? "cookie-compact-notice fixed z-[100]" : "fixed inset-0 z-[100] flex items-end justify-center bg-[#26322b]/35 px-2 pb-2 pt-16 sm:items-center sm:p-6 sm:backdrop-blur-[2px]"}
       role="dialog"
@@ -310,7 +313,7 @@ export function CookieBanner() {
             </p>
 
             {!showDetails && (
-              <p className={shortNotice ? "mt-1 max-w-3xl text-[12px] leading-snug font-medium text-forest/90 sm:text-sm" : "mt-0 max-w-3xl text-sm leading-relaxed sm:text-base font-medium text-forest/90"}>
+              <p className={shortNotice || slimInitial ? "mt-1 max-w-3xl text-[12px] leading-snug font-medium text-forest/90 sm:text-sm" : "mt-0 max-w-3xl text-sm leading-relaxed sm:text-base font-medium text-forest/90"}>
                 {isEnglish
                   ? <>{!shortNotice && <>My name is Aria and welcome to our website!<br /></>}Necessary cookies help the website work.<br />You decide whether to allow functional, analytics and marketing cookies.{" "}</>
                   : <>{!shortNotice && <>Volám sa Aria a vítam ťa na našom webe!<br /></>}Nevyhnutné cookies pomáhajú webu fungovať.<br />O funkčných, analytických a marketingových cookies rozhoduješ ty.{" "}</>}
@@ -322,6 +325,11 @@ export function CookieBanner() {
                 >
                   {isEnglish ? "Cookie policy" : "Pravidlá používania cookies"}
                 </a>
+                {slimInitial && <>{" "}<button type="button" data-cookie-settings-link
+                  onClick={() => setShowDetails(true)}
+                  className="whitespace-nowrap font-semibold text-coral-dark underline underline-offset-2 hover:text-forest focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+                  {isEnglish ? "Customize" : "Prispôsobiť"}
+                </button></>}
               </p>
             )}
 
@@ -448,17 +456,20 @@ export function CookieBanner() {
           </div>
         )}
 
-        <div data-cookie-actions className={shortNotice ? "mt-2 grid grid-cols-2 gap-1.5 sm:gap-2" : "mt-4 grid grid-cols-2 gap-2 sm:mt-5 sm:gap-3"}>
-          {acceptButton}
+        <div data-cookie-actions className={shortNotice || slimInitial ? "mt-2 grid grid-cols-2 gap-1.5 sm:gap-2" : "mt-4 grid grid-cols-2 gap-2 sm:mt-5 sm:gap-3"}>
+          {!slimInitial && acceptButton}
           <button type="button" data-cookie-action="necessary" onClick={rejectAll}
-            className={"min-h-11 rounded-xl border border-coral-dark/25 bg-card px-2 font-display text-xs text-forest transition hover:bg-secondary sm:px-4 sm:text-sm " + (shortNotice ? "py-1.5 font-bold" : "py-3 font-semibold")}>
+            className={"min-h-11 rounded-xl border border-coral-dark/25 bg-card px-2 font-display text-xs text-forest transition hover:bg-secondary sm:px-4 sm:text-sm " + (shortNotice || slimInitial ? "py-1.5 font-bold" : "py-3 font-semibold")}>
             {isEnglish ? "Necessary only" : "Len nevyhnutné"}
           </button>
-          <button type="button" data-cookie-action="customize"
-            onClick={() => { if (showDetails) savePreferences(); else setShowDetails(true); }}
-            className={"min-h-11 rounded-xl border border-coral-dark/25 bg-secondary px-2 font-display text-xs text-forest transition hover:bg-coral-soft sm:px-4 sm:text-sm " + (shortNotice ? "col-span-2 py-1.5 font-bold" : "py-3 font-semibold")}>
-            {showDetails ? isEnglish ? "Save settings" : "Uložiť nastavenia" : isEnglish ? "Customize" : "Prispôsobiť"}
-          </button>
+          {slimInitial && acceptButton}
+          {!slimInitial && (
+            <button type="button" data-cookie-action="customize"
+              onClick={() => { if (showDetails) savePreferences(); else setShowDetails(true); }}
+              className={"min-h-11 rounded-xl border border-coral-dark/25 bg-secondary px-2 font-display text-xs text-forest transition hover:bg-coral-soft sm:px-4 sm:text-sm " + (shortNotice ? "col-span-2 py-1.5 font-bold" : "py-3 font-semibold")}>
+              {showDetails ? isEnglish ? "Save settings" : "Uložiť nastavenia" : isEnglish ? "Customize" : "Prispôsobiť"}
+            </button>
+          )}
         </div>
 
         {showDetails && (
