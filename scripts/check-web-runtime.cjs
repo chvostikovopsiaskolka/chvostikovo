@@ -2203,11 +2203,16 @@ async function assertTestAriaStatic(browser, engine) {
             for (const reviewWidth of [320, 390, 1280]) {
               await page.setViewportSize({ width: reviewWidth, height: 900 });
               if (url.pathname !== '/test-aria/') {
-                await page.waitForFunction(selector => !!document.querySelector(selector+' [data-review-compact] [aria-expanded="false"]'), reviewSelector);
-                await page.evaluate(async () => {
-                  await document.fonts.ready;
-                  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-                });
+                // A previous-width excerpt can have a working button while React
+                // has not yet committed the new ResizeObserver measurement.
+                await page.evaluate(() => document.fonts.ready);
+                await page.waitForFunction(({selector, width}) => {
+                  const reviews = [...document.querySelectorAll(selector+' [data-review-compact]')];
+                  return innerWidth === width && reviews.length > 0 && reviews.every(review => {
+                    const quoteWidth = review.querySelector('blockquote')?.clientWidth;
+                    return quoteWidth > 0 && Number(review.dataset.reviewMeasuredWidth) === quoteWidth;
+                  });
+                }, {selector: reviewSelector, width: reviewWidth}, {timeout: 5000});
                 const compact = await page.locator(reviewSelector+' [data-review-compact]').evaluateAll(quotes=>quotes.map(wrapper=>{
                   const quote=wrapper.querySelector('blockquote'), snippet=quote.querySelector('[data-review-final-fragment]')||quote.querySelector('[data-review-excerpt]');
                   const control=quote.querySelector('button');

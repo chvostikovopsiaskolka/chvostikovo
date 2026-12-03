@@ -14,13 +14,17 @@
       {
         "reference": "Existing paid LEAD/puppy portrait filter from PR646",
         "decision": "Preserve approved exact asset, frame, shadow and Test Aria; only add mild brightness reduction in existing live filter."
+      },
+      {
+        "reference": "CHV-WEB-REVIEWS and existing compact quote responsive geometry",
+        "decision": "Retain the same 3-line bound and inline action, expose the measured width with the quote and wait for an actual new-width commit before checking geometry."
       }
     ]
   },
-  "fingerprint": "4da0a6857fafffdbae582ae5fece49f3157b81c9500a8038c77b854975efc2e1",
+  "fingerprint": "7af134e0b943db703c488b57a80516f298496b73c226d1caa63a87c02c09fe9d",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Slovak compact consent paragraph flows with last phrase unbroken. Heading reserves the existing close target; code does not change consent, FormData, tracking, review payloads or Aria asset/interactions. Required full gates preserved.",
+  "scopeEvidence": "Slovak compact consent paragraph flows with last phrase unbroken. Heading reserves the existing close target; code does not change consent, FormData, tracking, review payloads or Aria asset/interactions. Required full gates preserved. Review content, photos and bubble styling unchanged; stabilize the existing responsive measurement and test after Safari CI 47121607855.",
   "tests": [
     {
       "path": "scripts/public-web-impact.test.cjs",
@@ -31,9 +35,9 @@
     {
       "path": "scripts/check-web-runtime.cjs",
       "status": "updated",
-      "approvedContract": "Marek-approved Slovak two-sentence reflow and a softer display-only Aria portrait on the two public paid landings.",
+      "approvedContract": "Marek-approved Slovak two-sentence reflow and a softer display-only Aria portrait on the two public paid landings. Preserve existing review crop, inline toggle and bubble at all currently checked widths.",
       "securityPreserved": true,
-      "evidence": "Actual DOM uses unchanged sentences, nonbreaking final phrase, at most two lines at the matching 390px Lead width, identical current actions and filter shadow/shape/asset with mild brightness reduction.",
+      "evidence": "Actual DOM uses unchanged sentences, nonbreaking final phrase, at most two lines at the matching 390px Lead width, identical current actions and filter shadow/shape/asset with mild brightness reduction. Existing responsive acceptance remains strict once each rendered quote has measured its current width with ready fonts.",
       "assertions": [
         {
           "scenario": "Slovak compact cookie copy wraps naturally",
@@ -44,17 +48,23 @@
           "scenario": "Exact paid Aria cutout a little darker",
           "before": "Approved existing cutout plus shadow had no brightness modifier.",
           "after": "Exact same portrait and dimensions and contour shadow, with brightness .96 only on paid LEAD and puppy."
+        },
+        {
+          "scenario": "Review excerpts measured after changing viewport",
+          "before": "Existence of a toggle and two animation frames can precede the excerpt commit for the new width; Safari CI failed the Lead width check.",
+          "after": "Require the actual current quote width and font readiness on every card before checking the unchanged three-line, toggle, overflow and bubble assertions."
         }
       ],
       "retained": [
         "SK/EN policy routes and settings labels, keyboard focus, 44px dismiss and settings, explicit consent persistence unchanged.",
-        "Existing full required Chromium/WebKit, LEAD/HOME consent stacking, all form, tracking and privacy regressions."
+        "Existing full required Chromium/WebKit, LEAD/HOME consent stacking, all form, tracking and privacy regressions.",
+        "All review widths and routes, inline toggle interaction, spacing, portrait and editorial order assertions."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Reuse independent existing first-visit browser contexts, observe concrete text range geometry only before consent interactions. No form submission or added persistent state."
+        "evidence": "Reuse independent existing first-visit browser contexts, observe concrete text range geometry only before consent interactions. No form submission or added persistent state. No artificial delay or retry in CI; only wait on the current-width measurement signal."
       },
-      "digest": "03e1df6c412bf684fca6b0834e8e717143349f0e22fdbdcc4fed42a9685daeec"
+      "digest": "062310435cd8374f88270e99faf0d53506a96cf06d54e3a42a2a3185b708652a"
     }
   ]
 }
