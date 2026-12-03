@@ -108,7 +108,7 @@ function Index() {
         <DaycarePhotoCarousel />
         <HomePuppyChecker />
         <Pricing interestMode homeLayout />
-        <Reviews variant="after-pricing" reviewGroup="lower" />
+        <Reviews editorialUpdates variant="after-pricing" reviewGroup="lower" />
         <FriendshipApplication />
         <Requirements />
         <Care showEmbeddedFriendship={false} showInterest={false} showContextFaq={false} homeCombined />

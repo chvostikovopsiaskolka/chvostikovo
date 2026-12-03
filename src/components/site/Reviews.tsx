@@ -1,6 +1,6 @@
 import { REVIEWS_EN } from "@/content/reviews-en";
 import { useEffect, useRef, useState, type TouchEvent } from "react";
-import { REVIEWS } from "@/content/site";
+import { ORIGINAL_REVIEWS, REVIEWS } from "@/content/site";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { ArrowDown, HeartHandshake, PawPrint, Play, Sparkles, type LucideIcon } from "lucide-react";
 import happyDog from "@/assets/lead-hero-user-1.jpg";
@@ -88,11 +88,11 @@ function SchoolmateReviewNote({ schoolmate, language }: { schoolmate: Schoolmate
   );
 }
 
-function ReviewCard({ name, text, language = "sk", paired = false }: { name: string; text: string; language?: "sk" | "en"; paired?: boolean }) {
+function ReviewCard({ name, text, language = "sk", paired = false, editorialUpdates = false }: { name: string; text: string; language?: "sk" | "en"; paired?: boolean; editorialUpdates?: boolean }) {
   const [open, setOpen] = useState(false);
   const body = useRef<HTMLQuoteElement>(null);
   const [clamped, setClamped] = useState(false);
-  const schoolmate = SCHOOLMATE_REVIEWS[name];
+  const schoolmate = editorialUpdates ? SCHOOLMATE_REVIEWS[name] : undefined;
 
   useEffect(() => {
     const el = body.current;
@@ -129,7 +129,7 @@ function ReviewCard({ name, text, language = "sk", paired = false }: { name: str
   );
 }
 
-function ReviewCarousel({ reviews, hero = false, language = "sk" }: { reviews: typeof REVIEWS; hero?: boolean; language?: "sk" | "en" }) {
+function ReviewCarousel({ reviews, hero = false, language = "sk", editorialUpdates = false }: { reviews: typeof REVIEWS; hero?: boolean; language?: "sk" | "en"; editorialUpdates?: boolean }) {
   const track = useRef<HTMLDivElement>(null);
   const paused = useRef(false);
   const resumeTimer = useRef<number | null>(null);
@@ -268,14 +268,14 @@ function ReviewCarousel({ reviews, hero = false, language = "sk" }: { reviews: t
       className={"relative left-1/2 mt-3 flex w-screen max-w-none -translate-x-1/2 items-stretch gap-4 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [touch-action:auto] [will-change:scroll-position] sm:gap-5 [&::-webkit-scrollbar]:hidden " + (hero ? "pb-6 sm:pb-7" : "pb-2")}
     >
       {[...reviews, ...reviews].map((r, i) => (
-        <ReviewCard key={`${r.name}-${i}`} name={r.name} text={r.text} language={language} />
+        <ReviewCard key={`${r.name}-${i}`} name={r.name} text={r.text} language={language} editorialUpdates={editorialUpdates} />
       ))}
     </div>
   );
 }
 
 /** One or two real reviews per slide. Native touch scrolling, no timer or duplicated reviews. */
-function ManualReviewCarousel({ reviews, language, pageSize = 2 }: { reviews: typeof REVIEWS; language: "sk" | "en"; pageSize?: 1 | 2 }) {
+function ManualReviewCarousel({ reviews, language, pageSize = 2, editorialUpdates = false }: { reviews: typeof REVIEWS; language: "sk" | "en"; pageSize?: 1 | 2; editorialUpdates?: boolean }) {
   const track = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const pairs = Array.from({ length: Math.ceil(reviews.length / pageSize) }, (_, i) => reviews.slice(i * pageSize, i * pageSize + pageSize));
@@ -312,7 +312,7 @@ function ManualReviewCarousel({ reviews, language, pageSize = 2 }: { reviews: ty
         className="relative left-1/2 mt-3 flex w-screen max-w-[760px] -translate-x-1/2 snap-x snap-mandatory items-start gap-3 overflow-x-auto overscroll-x-contain px-4 pb-6 scroll-px-4 [scrollbar-width:none] [touch-action:auto] [&::-webkit-scrollbar]:hidden">
         {pairs.map((pair, i) => (
           <div key={i} data-review-pair={i} className={"flex w-[86%] min-w-0 shrink-0 flex-col gap-3 " + (i === pairs.length - 1 ? "snap-end" : "snap-start")}>
-            {pair.map((review) => <ReviewCard key={review.name} name={review.name} text={review.text} language={language} paired />)}
+            {pair.map((review) => <ReviewCard key={review.name} name={review.name} text={review.text} language={language} editorialUpdates={editorialUpdates} paired />)}
           </div>
         ))}
       </div>
@@ -527,9 +527,9 @@ export function ReviewReasons({
   );
 }
 
-export function Reviews({ reviews, variant = "default", language = "sk", manualPairs = false, reviewGroup }: { reviews?: typeof REVIEWS; variant?: "default" | "hero" | "lead" | "after-pricing"; language?: "sk" | "en"; manualPairs?: boolean; reviewGroup?: "upper" | "lower" } = {}) {
+export function Reviews({ reviews, variant = "default", language = "sk", manualPairs = false, reviewGroup, editorialUpdates = false }: { reviews?: typeof REVIEWS; variant?: "default" | "hero" | "lead" | "after-pricing"; language?: "sk" | "en"; manualPairs?: boolean; reviewGroup?: "upper" | "lower"; editorialUpdates?: boolean } = {}) {
   const t = (sk: string, en: string) => language === "en" ? en : sk;
-  const allReviews = reviews ?? (language === "en" ? REVIEWS_EN : REVIEWS);
+  const allReviews = reviews ?? (language === "en" ? REVIEWS_EN : editorialUpdates ? REVIEWS : ORIGINAL_REVIEWS);
   // Keep the upper set short and complete (two cards per page). For the ten
   // existing EN translations this yields 6 + 4; the sixteen SK reviews yield 8 + 8.
   const splitAt = Math.min(8, Math.ceil(allReviews.length / 4) * 2);
@@ -563,7 +563,7 @@ export function Reviews({ reviews, variant = "default", language = "sk", manualP
           </>
         )}
 
-        {manualPairs || variant === "lead" || afterPricing ? <ManualReviewCarousel reviews={visibleReviews} language={language} pageSize={afterPricing ? 1 : 2} /> : <ReviewCarousel reviews={visibleReviews} hero={variant === "hero"} language={language} />}
+        {manualPairs || variant === "lead" || afterPricing ? <ManualReviewCarousel reviews={visibleReviews} language={language} pageSize={afterPricing ? 1 : 2} editorialUpdates={editorialUpdates} /> : <ReviewCarousel reviews={visibleReviews} hero={variant === "hero"} language={language} editorialUpdates={editorialUpdates} />}
       </div>
     </section>
   );

@@ -147,7 +147,7 @@ function DogSittingPage() {
         </section>
 
         <InfoTicker />
-        <Reviews />
+        <Reviews editorialUpdates />
         <DaycarePhotoCarousel />
 
         <section id="dog-sitting-why" className="relative scroll-mt-4 overflow-hidden bg-card py-10 sm:py-14">

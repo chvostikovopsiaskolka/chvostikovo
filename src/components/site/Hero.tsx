@@ -99,7 +99,7 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
           </div>
         </div>
       </div>
-      <div className="relative z-10 mt-11 sm:mt-10 lg:mt-5"><Reviews variant="hero" language={language} manualPairs reviewGroup="upper" /></div>
+      <div className="relative z-10 mt-11 sm:mt-10 lg:mt-5"><Reviews variant="hero" language={language} manualPairs reviewGroup="upper" editorialUpdates /></div>
       <PhotoLightbox photos={LEAD_REVIEW_GAP_PHOTOS} active={activePhoto}
         onChange={setActivePhoto} onClose={() => setActivePhoto(null)} language={language} />
     </section>

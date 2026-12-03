@@ -257,7 +257,7 @@ function PuppyDaycarePage() {
           </div>
         </section>
 
-        <Reviews reviews={PUPPY_REVIEWS} variant="lead" />
+        <Reviews editorialUpdates reviews={PUPPY_REVIEWS} variant="lead" />
 
         <section id="puppy-pricing" className="relative scroll-mt-24 overflow-hidden bg-[#ffe7bd] py-10 sm:py-14">
           <SectionAmbientPaws />

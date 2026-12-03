@@ -128,7 +128,7 @@ function EnglishDogDaycarePage() {
       <DaycarePhotoCarousel language="en" />
       <HomePuppyChecker language="en" />
       <Pricing interestMode homeLayout language="en" />
-      <Reviews variant="after-pricing" language="en" reviewGroup="lower" />
+      <Reviews editorialUpdates variant="after-pricing" language="en" reviewGroup="lower" />
       <FriendshipApplication language="en" />
       <Requirements id="requirements" language="en" title="What your dog needs before daycare" />
       <Care language="en" showEmbeddedFriendship={false} showInterest={false} showContextFaq={false} homeCombined />
