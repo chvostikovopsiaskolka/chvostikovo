@@ -206,6 +206,27 @@ async function assertSlimCookieFirstVisit(browser,engine) {
         await page.evaluate(()=>document.fonts.ready);
         await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
         await assertCookieBrandSurface(page);
+        if(!route.startsWith('/en/')){
+          const continuity=await notice.evaluate(el=>{
+            const copy=el.querySelector('#cookie-consent-title + p');
+            if(!copy||copy.querySelector('br'))return null;
+            const text=copy.textContent||'', tail=text.lastIndexOf('rozhoduješ\u00a0ty.');
+            if(tail<0)return null;
+            const positions=[];
+            const walk=document.createTreeWalker(copy,NodeFilter.SHOW_TEXT);
+            for(let node=walk.nextNode(),offset=0; node; node=walk.nextNode()){
+              if(offset+node.length>tail) {
+                const r=document.createRange(); r.setStart(node,Math.max(0,tail-offset));r.setEnd(node,node.length);
+                positions.push(...[...r.getClientRects()].filter(rect=>rect.width>0).map(rect=>Math.round(rect.top)));
+              }
+              offset+=node.length;
+            }
+            const lines=Math.round(copy.getBoundingClientRect().height/parseFloat(getComputedStyle(copy).lineHeight));
+            return {tailLines:new Set(positions).size,lines};
+          });
+          if(!continuity||continuity.tailLines!==1||(route==='/psia-skolka-kosice/'&&width===390&&continuity.lines!==2))
+            throw Error('Slovak cookie copy does not flow or its last phrase wraps: '+route+' '+width+' '+JSON.stringify(continuity));
+        }
         if(route==='/psia-skolka-kosice/'&&width===390){
           const ready=await page.evaluate(()=>{
             const banner=document.querySelector('[data-cookie-panel]')?.getBoundingClientRect();
@@ -232,7 +253,7 @@ async function assertSlimCookieFirstVisit(browser,engine) {
       if(route==='/psia-skolka-kosice/'||route==='/psia-skolka-pre-steniatka/'){
         const head=page.locator('[data-aria-lead-chat] [data-aria-chat-trigger] > img');
         const appearance=await head.evaluate(el=>({filter:getComputedStyle(el).filter, size:el.getBoundingClientRect().width, src:el.currentSrc}));
-        if(!appearance.filter.includes('0px 5px 8px')||Math.abs(appearance.size-74)>0.5||!appearance.src.includes('aria-fluffy-head-'))
+        if(!appearance.filter.includes('0px 5px 8px')||!appearance.filter.includes('brightness(0.96)')||Math.abs(appearance.size-74)>0.5||!appearance.src.includes('aria-fluffy-head-'))
           throw new Error('Public Aria portrait or contour shadow changed unexpectedly '+JSON.stringify(appearance));
       }
       if(route==='/'||route==='/psia-skolka-kosice/'||route==='/en/cookies/'){
@@ -1014,12 +1035,14 @@ async function assertBilingualLegalFooter(browser, engine) {
       const necessary=english?"Necessary cookies help the website work.":"Nevyhnutné cookies pomáhajú webu fungovať.";
       const optional=english?"You decide whether to allow functional, analytics and marketing cookies.":"O funkčných, analytických a marketingových cookies rozhoduješ ty.";
       const copy=page.locator('[data-cookie-panel] p').filter({hasText:necessary});
-      if(await copy.count()!==1 || await copy.getByText(greeting,{exact:false}).count() || (await copy.innerText()).includes(greeting) || await copy.locator('br').count()!==1 ||
+      if(await copy.count()!==1 || await copy.getByText(greeting,{exact:false}).count() || (await copy.innerText()).includes(greeting) || await copy.locator('br').count()!==(english?1:0) ||
           Number(await copy.evaluate(el=>getComputedStyle(el).fontWeight))<500 ||
           !await copy.evaluate((el,expected)=>{
             const parts=[''];for(const node of el.childNodes){if(node.nodeName==='BR')parts.push('');else if(node.nodeType===3)parts[parts.length-1]+=node.textContent;}
-            return parts.length===2&&parts.every((part,i)=>part.trim()===expected[i]);
-          },[necessary,optional]))
+            const normalize=part=>part.replace(/\s+/g,' ').trim();
+            return expected.english?parts.length===2&&parts.every((part,i)=>normalize(part)===expected.sentences[i]):
+              parts.length===1&&normalize(parts[0])===expected.sentences.join(' ');
+          },{english,sentences:[necessary,optional]}))
         throw new Error('Bilingual HOME cookie compact two-sentence copy/weight missing: '+language);
       for(const width of [320,390,1440]){
         await page.setViewportSize({width,height:844});
