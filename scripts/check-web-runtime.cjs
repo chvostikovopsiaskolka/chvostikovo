@@ -2281,20 +2281,25 @@ async function assertTestAriaStatic(browser, engine) {
                   targets:[...group.querySelectorAll('button')].every(button=>button.getBoundingClientRect().width>=32&&button.getBoundingClientRect().height>=32),
                 })));
                 if(dots.some(group=>group.gap!=='0px'||!group.targets))throw new Error('Review pagination spacing or target size changed: '+JSON.stringify(dots));
-                if (url.pathname==='/' && reviewWidth===390) {
+                if (reviewWidth===390) {
                   const firstPair=page.locator(reviewSelector+' [data-review-pair]').first();
-                  const supplied=new Map([['Danka & Kevin','c0b439c7416731bc7cf7a6a0e2d194d9798744e79193ea32ba475b3399b2174a'],['Daniel & Teo','2900fb361271638fc47467e5e86fb70470ebb29b5d162376058cfbf843bb946f']]);
+                  const supplied=url.pathname.startsWith('/en/')
+                    ? new Map([['Danka & Kevin','eea487f38c7a467a35d319f30488abbfa0903cea1aa3ffa7c0fad994efa38508'],['Daniel & Teo','dc0aa9ba40bf9b168eb13ea7e1fe0f58f8c76598051fbd1f61e39f1d015d1feb']])
+                    : new Map([['Danka & Kevin','c0b439c7416731bc7cf7a6a0e2d194d9798744e79193ea32ba475b3399b2174a'],['Daniel & Teo','2900fb361271638fc47467e5e86fb70470ebb29b5d162376058cfbf843bb946f']]);
                   const submittedNames=await firstPair.locator('figcaption').allTextContents();
-                  if(JSON.stringify(submittedNames.map(n=>n.trim()))!==JSON.stringify([...supplied.keys()]))throw new Error('Submitted HOME reviews must be stacked in the first pair');
+                  if(JSON.stringify(submittedNames.map(n=>n.trim()))!==JSON.stringify([...supplied.keys()]))throw new Error('Submitted public hero reviews must be stacked in the first pair');
                   for(const [name,digest] of supplied){
                     const item=firstPair.locator('[data-review-card]').filter({has:page.getByText(name,{exact:true})});
                     const toggle=item.locator('[data-review-read-more]');
                     await toggle.evaluate(button=>button.click());
                     const original=(await item.locator('[data-review-excerpt]').textContent()).replace(/\s+/g,' ').trim();
                     if(await toggle.getAttribute('aria-expanded')!=='true'||createHash('sha256').update(original).digest('hex')!==digest)
-                      throw new Error('Supplied HOME review changed or failed to expand: '+name);
+                      throw new Error('Supplied localized review changed or failed to expand: '+name);
                     await toggle.evaluate(button=>button.click());
+                    if(await toggle.getAttribute('aria-expanded')!=='false')throw new Error('Supplied review failed to collapse: '+name);
                   }
+                }
+                if(url.pathname==='/' && reviewWidth===390){
                   const card=page.locator(reviewSelector+' figure').filter({hasText:'Ľubka & Aron'});
                   const action=card.locator('[data-review-read-more]');
                   const quote=card.locator('[data-review-excerpt]');
@@ -4885,23 +4890,23 @@ async function assertTestAriaStatic(browser, engine) {
               const upperNames=await upper.locator('figure figcaption').allTextContents();
               const lowerNames=await lower.locator('figure figcaption').allTextContents();
               const allNames=[...upperNames,...lowerNames].map(x=>x.trim());
-              if(upperNames.length!==(englishReviews?6:url.pathname==='/'?10:8)||lowerNames.length!==(englishReviews?4:8)||new Set(allNames).size!==allNames.length)
+              if(upperNames.length!==(englishReviews?8:10)||lowerNames.length!==(englishReviews?4:8)||new Set(allNames).size!==allNames.length)
                 throw new Error('Review partition must contain all distinct original authors '+JSON.stringify({upper:upperNames,lower:lowerNames}));
               const expectedReviewOrder = englishReviews
                 ? ["Ľubka & Aron","Erik & Gaston","Alena & Becky","Heka & Leraie","Bianka & Monty","Martina & Belisha","Dagmar & Merlin","Richard & Bella","Helena & Colin","Alžbeta & Eliška"]
                 : ["Ľubka & Aron","Ján & Max","Dominika & Eros","Erik & Gaston","Alena & Becky","Heka & Leraie","Bianka & Monty","Zuzana & Bullo","Martina & Belisha","Dagmar & Merlin","Richard a Bella","Gabriela & Arsi","Helena & Colin","Anita & Bora","Alžbeta & Eliška","Martin & Monty"];
-              if(url.pathname==='/')expectedReviewOrder.unshift("Danka & Kevin","Daniel & Teo");
+              expectedReviewOrder.unshift("Danka & Kevin","Daniel & Teo");
               if(JSON.stringify(allNames)!==JSON.stringify(expectedReviewOrder))throw new Error('Review identity order mismatch '+JSON.stringify(allNames));
               const order=await lower.evaluate((el,isLead)=>{
                 const pricing=document.getElementById(isLead?'lead-pricing':el.id==='more-reviews'?'pricing':'cennik');
                 return pricing?.nextElementSibling===el&&(isLead?el.nextElementSibling?.id==='lead-first-visit':!!el.nextElementSibling?.matches('section'));
               },url.pathname==='/psia-skolka-kosice/');
               if(!order)throw new Error('Second review section must directly follow pricing');
-              if(await upper.locator('[data-review-page]').count()!==(englishReviews?3:url.pathname==='/'?5:4)||await lower.locator('[data-review-page]').count()!==(englishReviews?4:8))throw new Error('Incorrect review pagination count');
+              if(await upper.locator('[data-review-page]').count()!==(englishReviews?4:5)||await lower.locator('[data-review-page]').count()!==(englishReviews?4:8))throw new Error('Incorrect review pagination count');
             }
             if(!splitReviews){
               const puppyOrder=await page.locator(reviewSelector+' figure figcaption').allTextContents();
-              const expectedPuppyOrder=["Ľubka & Aron","Ján & Max","Dominika & Eros","Erik & Gaston","Alena & Becky","Heka & Leraie","Bianka & Monty","Zuzana & Bullo","Martina & Belisha","Dagmar & Merlin","Richard a Bella","Gabriela & Arsi","Helena & Colin","Anita & Bora","Alžbeta & Eliška","Martin & Monty"];
+              const expectedPuppyOrder=["Danka & Kevin","Daniel & Teo","Ľubka & Aron","Ján & Max","Dominika & Eros","Erik & Gaston","Alena & Becky","Heka & Leraie","Bianka & Monty","Zuzana & Bullo","Martina & Belisha","Dagmar & Merlin","Richard a Bella","Gabriela & Arsi","Helena & Colin","Anita & Bora","Alžbeta & Eliška","Martin & Monty"];
               if(JSON.stringify(puppyOrder.map(x=>x.trim()))!==JSON.stringify(expectedPuppyOrder))throw new Error('Puppy review identity order mismatch '+JSON.stringify(puppyOrder));
             }
             for (const reviewWidth of [320, 390, 1280]) {
@@ -4968,8 +4973,8 @@ async function assertTestAriaStatic(browser, engine) {
           if (!bellaris && !restricted && url.pathname === '/test-aria/') {
             if (await page.locator('[data-review-schoolmate], [data-review-schoolmate-copy]').count())
               throw new Error('Review portraits/notes must not leak into Test Aria');
-            const first = await page.locator('#recenzie figure figcaption').first().textContent();
-            if (first?.trim() !== 'Heka & Leraie') throw new Error('Test Aria original review order changed');
+            const testNames=(await page.locator('#recenzie figure figcaption').allTextContents()).map(author=>author.trim());
+            if (testNames[0] !== 'Heka & Leraie' || testNames.some(author=>['Danka & Kevin','Daniel & Teo'].includes(author))) throw new Error('Test Aria original review order changed');
           }
           if (!bellaris && !restricted && ['/', '/psia-skolka-kosice/', '/en/dog-daycare-kosice/', '/psia-skolka-pre-steniatka/', '/strazenie-psov-kosice/'].includes(url.pathname)) {
             const reviewNotes=await page.locator('[data-review-card]').evaluateAll(cards=>cards.map(card=>{
@@ -4978,9 +4983,13 @@ async function assertTestAriaStatic(browser, engine) {
             }));
             const expectedNotes={"Erik & Gaston":["Gaston","dad","rád"],"Heka & Leraie":["Leraie","mum","rád"],"Bianka & Monty":["Monty","mum","rád"],"Ľubka & Aron":["Aron","mum","rád"],"Martina & Belisha":["Belisha","mum","rada"],"Richard a Bella":["Bella","dad","rada"],"Richard & Bella":["Bella","dad","rada"],"Anita & Bora":["Bora","mum","rada"]};
             const en=url.pathname.startsWith('/en/');
-            if(url.pathname==='/'){
+            const receivesNewPair=url.pathname!=='/strazenie-psov-kosice/';
+            if(receivesNewPair){
               Object.assign(expectedNotes,{"Danka & Kevin":["Kevin","mum","rád"],"Daniel & Teo":["Teo","dad","rád"]});
             }
+            const pairAuthors=['Danka & Kevin','Daniel & Teo'];
+            if(pairAuthors.some(author=>reviewNotes.filter(note=>note.author===author).length!==(receivesNewPair?1:0)))
+              throw new Error('Submitted review placement must stay exclusive to the four public hero routes');
             const expectedNewAuthors=en?["Ľubka & Aron","Martina & Belisha","Richard & Bella"]:["Ľubka & Aron","Martina & Belisha","Richard a Bella","Anita & Bora"];
             if(!expectedNewAuthors.every(author=>reviewNotes.some(note=>note.author===author)))throw new Error('Public original reviews missing from '+url.pathname);
             for(const note of reviewNotes){
@@ -4990,10 +4999,8 @@ async function assertTestAriaStatic(browser, engine) {
             }
             if (reviewNotes.filter(note=>note.src).length === 0) throw new Error('Public review portraits are missing');
             if(['/', '/psia-skolka-kosice/', '/psia-skolka-pre-steniatka/'].includes(url.pathname)){
-              const home=url.pathname==='/';
-              const portraitSlots=await page.locator('#recenzie [data-review-pair]').evaluateAll((pairs,count)=>pairs.slice(0,count).map(pair=>[...pair.querySelectorAll('figure')].map(card=>Boolean(card.querySelector('[data-review-schoolmate]')))),home?5:4);
-              const expectedSlots=[[true,false],[false,true],[false,true],[true,false]];
-              if(home)expectedSlots.unshift([true,true]);
+              const portraitSlots=await page.locator('#recenzie [data-review-pair]').evaluateAll((pairs,count)=>pairs.slice(0,count).map(pair=>[...pair.querySelectorAll('figure')].map(card=>Boolean(card.querySelector('[data-review-schoolmate]')))),5);
+              const expectedSlots=[[true,true],[true,false],[false,true],[false,true],[true,false]];
               if(JSON.stringify(portraitSlots)!==JSON.stringify(expectedSlots))throw new Error('Public SK review photo distribution changed '+url.pathname+' '+JSON.stringify(portraitSlots));
             }
             const assetUrls=[...new Set(reviewNotes.map(n=>n.src).filter(Boolean))];

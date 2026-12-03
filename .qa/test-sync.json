@@ -1,90 +1,59 @@
 {
   "version": 2,
-  "base": "05d355f114282899cbe6a38a10b9fd39891f1060",
+  "base": "5ec99bf699d3a760f9f10041b5de6cfd8d2b9d64",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "route": "CHV-COOKIE-UI",
-    "snapshotSha": "d72820088733c3e623e281a21f4c5ecaf3ee6ef6",
+    "route": "CHV-WEB-REVIEWS",
+    "snapshotSha": "aaa4e3f2f6af594f53bbeda8915654b5e348da1a",
     "applied": [
       {
-        "reference": "CHV-COOKIE-UI and PR646 public/legacy separation",
-        "decision": "Use existing Slovak public notice; keep consent semantics and copy, accessibility actions and Test Aria intact. Check text flow and clear mobile CTA."
+        "reference": "CHV-WEB-REVIEWS route isolation and existing testimonial carousel",
+        "decision": "Reuse the approved images and captions and prepend the translated or source pair in the existing primary carousel; keep Test Aria, boarding and lower review sets intact."
       },
       {
-        "reference": "Existing paid LEAD/puppy portrait filter from PR646",
-        "decision": "Preserve approved exact asset, frame, shadow and Test Aria; only add mild brightness reduction in existing live filter."
-      },
-      {
-        "reference": "CHV-WEB-REVIEWS and existing compact quote responsive geometry",
-        "decision": "Retain the same 3-line bound and inline action, expose the measured width with the quote and wait for an actual new-width commit before checking geometry."
-      },
-      {
-        "reference": "Existing WebKit blocked-storage smoke and the existing next-frame resize pattern in HOME",
-        "decision": "Coalesce decorative dog transform sizing outside ResizeObserver callback; prove native observer delivery still occurs without drawing in callback."
-      },
-      {
-        "reference": "APP-01 LongForm next-step keyboard focus and complete nested FormData",
-        "decision": "The existing fixture must wait for the real accessible focus transition, not just visible fields, before typing; retain the exact synthetic payload and step persistence."
+        "reference": "QA-SCOPE-01 and the current public website release contract",
+        "decision": "Keep exact required CI untouched; check genuine usage of the shared component, two languages, mobile fit and scope exclusions."
       }
     ]
   },
-  "fingerprint": "fae8f07fc8ee93e380abdebeda7821776045bf4c344342feafc4a973d56760da",
+  "fingerprint": "ce7591aadbb9210460a170beb00f9492c34300d7a13dd4c50988a3fd82e1ab61",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Slovak compact consent paragraph flows with last phrase unbroken. Heading reserves the existing close target; code does not change consent, FormData, tracking, review payloads or Aria asset/interactions. Required full gates preserved. Review content, photos and bubble styling unchanged; stabilize the existing responsive measurement and test after Safari CI 47121607855. Existing HOME decorative dog still animates; queue its resize redraw to the next frame and preserve the blocked-storage page error guard. No product form file changed; fixture synchronizes with the existing focus handoff and asserts the exact input before and after the original payload check.",
+  "scopeEvidence": "Shared review source and its existing browser fixtures only, no new assets, no tracking, consent, form or navigation changes. HOME stays as deployed; new first pair only on paid LEAD, puppy and English routes.",
   "tests": [
     {
       "path": "scripts/public-web-impact.test.cjs",
       "status": "current",
-      "evidence": "Existing impact selection policy continues failing closed for shared consent or CSS changes; no selector loosening.",
+      "evidence": "Keep conservative existing exact dependency selector and no authorization to narrow or disable required checks.",
       "digest": "60b27aa38fdcd522a3b3e3ca76ef792e6ffbdee9c27504b1821690b294afb0df"
     },
     {
       "path": "scripts/check-web-runtime.cjs",
       "status": "updated",
-      "approvedContract": "Marek-approved Slovak two-sentence reflow and a softer display-only Aria portrait on the two public paid landings. Preserve existing review crop, inline toggle and bubble at all currently checked widths. Keep the existing HOME dog animation and eliminate synchronous decoration writes during observer delivery. Preserve existing exact inline and modal application tests while waiting for the real step focus transition.",
+      "approvedContract": "Keep exact uploaded quotes and photos, add the first pair to three approved public review carousels, professionally translate only the English variant and keep the filled, bold bubble.",
       "securityPreserved": true,
-      "evidence": "Actual DOM uses unchanged sentences, nonbreaking final phrase, at most two lines at the matching 390px Lead width, identical current actions and filter shadow/shape/asset with mild brightness reduction. Existing responsive acceptance remains strict once each rendered quote has measured its current width with ready fonts. Existing blocked-storage HOME now observes the real device-width callback for SVG/style writes without suppressing any native error. Kept trusted actual touch/mouse and synthetic typing; added a strict observed DOM focus barrier, exact owner input readback, and all prior payload assertions.",
+      "evidence": "Both built runtime engines exercise first pair, full quote digests, localized caption, portrait, expansion and layout, and exclude Test Aria and boarding.",
       "assertions": [
         {
-          "scenario": "Slovak compact cookie copy wraps naturally",
-          "before": "Hard line break after sentence one forced sentence two onto next line, orphaning ty. on a third.",
-          "after": "Exact sentences now flow together, final two words are unbroken, 390px Lead renders in two lines and existing Continue geometry stays tested."
+          "scenario": "New first pair in upper public carousels",
+          "before": "The two supplied reviews exist only as the first pair of Slovak HOME.",
+          "after": "Both remain first on HOME and lead the approved LEAD, puppy and English carousels, preserving the existing lower lists and card identities."
         },
         {
-          "scenario": "Exact paid Aria cutout a little darker",
-          "before": "Approved existing cutout plus shadow had no brightness modifier.",
-          "after": "Exact same portrait and dimensions and contour shadow, with brightness .96 only on paid LEAD and puppy."
-        },
-        {
-          "scenario": "Review excerpts measured after changing viewport",
-          "before": "Existence of a toggle and two animation frames can precede the excerpt commit for the new width; Safari CI failed the Lead width check.",
-          "after": "Require the actual current quote width and font readiness on every card before checking the unchanged three-line, toggle, overflow and bubble assertions."
-        },
-        {
-          "scenario": "HOME dog redraw without a synchronous resize delivery mutation",
-          "before": "Decoration recalculated and wrote transforms directly in its ResizeObserver callback; this behavior is reproducible and is a plausible contributor to the independent Safari blocked-storage error.",
-          "after": "Animation remains visible and the observer delivers but does not mutate decoration transforms until the next rendering frame, tested within the existing blocked-storage HOME preview."
-        },
-        {
-          "scenario": "Actual application keyboard focus before synthetic typing",
-          "before": "The existing fixture typed immediately after the owner control was visible, but form code moves focus to the heading on its next frame.",
-          "after": "Require the real focused heading after each transition, then type and re-check the exact existing owner value and preserve full FormData and step persistence."
+          "scenario": "Approved images, exact full translations and collapsed state",
+          "before": "Only HOME has first-pair image and full-quote evidence.",
+          "after": "All four approved routes prove the same photos and matching bubble; original SK and faithful EN hashes are checked after real expansion, followed by collapse."
         }
       ],
       "retained": [
-        "SK/EN policy routes and settings labels, keyboard focus, 44px dismiss and settings, explicit consent persistence unchanged.",
-        "Existing full required Chromium/WebKit, LEAD/HOME consent stacking, all form, tracking and privacy regressions.",
-        "All review widths and routes, inline toggle interaction, spacing, portrait and editorial order assertions.",
-        "No browser error is ignored; existing blocked-storage cookie, privacy, navigation and real form checks remain intact.",
-        "No fields or required-check names removed; runtime continues testing two dogs, both modal and inline, exact FormData and retained values in both engines."
+        "Current 320/390/1280 layout, exact order of existing reviews, working inline controls, current pagination, unaffected consent, forms and tracking assertions. Test Aria original collection and no new portraits."
       ],
       "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Reuse independent existing first-visit browser contexts, observe concrete text range geometry only before consent interactions. No form submission or added persistent state. No artificial delay or retry in CI; only wait on the current-width measurement signal. A passive local HOME fixture observes only this decorative layer during the native callback and does not change browser scheduling, application events or state. Existing app fixture awaits its own focus target by observable state, without synthetic focus or retries in CI."
+        "strategy": "after-existing",
+        "evidence": "Reuse independent existing page contexts, close each newly expanded card immediately and assert its collapsed state before continuing. No form, consent, external submission, or state persistence needed by this test."
       },
-      "digest": "e5739a6cf4a36be737017d1624dacd0efe8421dbb96a6d6427cb2897e2f4f229"
+      "digest": "ba0ee74c8d21e89660101ef43604166d46909d0838c56bde9b0c48121ae60277"
     }
   ]
 }
