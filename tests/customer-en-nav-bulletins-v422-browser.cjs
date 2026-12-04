@@ -50,6 +50,18 @@ async function customerUpdateV477(browser,engine,dogs,width){
    await page.evaluate(l=>{window.ChvostikovoLocale.setLanguage(l);window.__submitCallsV477=0;api=payload=>new Promise(resolve=>{window.__submitCallsV477++;window.__releaseBookingV477=()=>{const dates=payload.bookings?.map(b=>b.date)||[payload.reservation_date],ids=payload.dog_ids||[payload.dog_id],rows=ids.flatMap(dog_id=>dates.map((reservation_date,i)=>({id:10000+dog_id*100+i,dog_id,reservation_date,status:'pending',can_manage:true})));resolve({data:payload.action==='request_booking'?rows[0]:{bookings:rows}});};});window.openBookingPickerV37();},lang);
    const day=page.locator('.booking-day-v37[data-date="2026-11-30"]');if(!await day.evaluate(el=>el.classList.contains('selected')))await day.click();
    await page.emulateMedia({reducedMotion:lang==='en'?'reduce':'no-preference'});
+   if(lang==='sk'){
+    await day.scrollIntoViewIfNeeded();
+    const paint=()=>day.evaluate(b=>{const s=getComputedStyle(b);return {border:s.borderColor,bg:s.backgroundColor,opacity:Number(s.opacity),filter:s.filter,scale:!s.scale||s.scale==='none'?1:Number(s.scale),width:b.getBoundingClientRect().width};});
+    await expect.poll(async()=> (await paint()).scale,{timeout:2500}).toBe(1);
+    const rest=await paint(),box=await day.boundingBox();
+    await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();
+    await expect.poll(async()=> (await paint()).scale,{timeout:2500}).toBeCloseTo(.975,3);
+    const pressed=await paint();assert(pressed.scale>=.972&&pressed.scale<=.978&&Math.abs(pressed.width/rest.width-.975)<.009,JSON.stringify({rest,pressed}));
+    assert.equal(pressed.bg,rest.bg);assert.equal(pressed.border,rest.border);assert.equal(pressed.opacity,1);assert.equal(pressed.filter,'none');
+    await page.mouse.up();if(!await day.evaluate(el=>el.classList.contains('selected')))await day.click();
+    await expect.poll(async()=> (await paint()).scale,{timeout:2500}).toBe(1);
+   }
    if(lang==='en'){
     await day.click();await day.click();
     await page.waitForFunction(()=>document.querySelector('.booking-day-v37[data-date="2026-11-30"]').classList.contains('tap-feedback-v477'));
@@ -57,16 +69,26 @@ async function customerUpdateV477(browser,engine,dogs,width){
     assert.equal(feedback.opacity,1);assert.equal(feedback.scale,'none');assert.equal(feedback.outline,'solid',JSON.stringify(feedback));
    }
    await expect(page.locator('#designSelectedDaysTitle')).toHaveText(lang==='en'?'Confirm your dates':'Potvrďte termíny');
-   const noTransport=page.locator('#bookingPickerTaxiByDayV91 [data-taxi-none][aria-pressed="true"]').first();
+   const group=page.locator('#bookingPickerTaxiByDayV91 .taxi-switch-v479').first();
+   assert.equal(await group.getAttribute('role'),'group');await expect(group).toHaveAttribute('aria-label',lang==='en'?'Transport':'Odvoz');
+   assert.equal(await group.locator('button').count(),2);
+   assert(await group.evaluate(el=>[...el.querySelectorAll('button')].every(b=>b.getBoundingClientRect().height>=44)));
+   const noTransport=group.locator('[data-taxi-none][aria-pressed="true"]');
+   await noTransport.focus();await noTransport.press('Tab');await page.keyboard.press('Shift+Tab');await expect(noTransport).toBeFocused();
+   assert(await noTransport.evaluate(b=>b.matches(':focus-visible')&&getComputedStyle(b).outlineWidth==='2px'));
    await expect(noTransport).toBeVisible();
    const taxiPaint=await noTransport.evaluate(el=>({bg:getComputedStyle(el).backgroundColor,fg:getComputedStyle(el).color}));
    assert.deepEqual(taxiPaint,{bg:'rgb(183, 70, 17)',fg:'rgb(255, 255, 255)'});
    const submit=page.locator('#bookingPickerSubmitV37');
    if(lang==='sk'){
+    await submit.scrollIntoViewIfNeeded();
     const box=await submit.boundingBox(),x=box.x+18,y=box.y+box.height/2;
-    await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+18,y);
+    await page.mouse.move(x,y);await page.mouse.down();
     await expect(submit).toHaveClass(/booking-swipe-drag-v474/);
-    assert.equal(await submit.evaluate(el=>el.style.getPropertyValue('--booking-swipe-fill-v476')),'100%','pink fill covers the whole control while dragged');
+    assert.equal(await submit.evaluate(el=>el.style.getPropertyValue('--booking-swipe-fill-v476')),'','initial press has no fill');
+    await page.mouse.move(x+18,y);
+    const paint=await submit.evaluate(el=>({fill:parseFloat(el.style.getPropertyValue('--booking-swipe-fill-v476')),position:parseFloat(el.style.getPropertyValue('--booking-swipe-x-v474')),travel:el.getBoundingClientRect().width-54,opacity:Number(getComputedStyle(el).opacity),filter:getComputedStyle(el).filter}));
+    assert(Math.abs(paint.fill-18/paint.travel*100)<1&&Math.abs(paint.position-18)<1,JSON.stringify(paint));assert.equal(paint.opacity,1);assert.equal(paint.filter,'none');
     await page.mouse.up();
     assert.equal(await page.evaluate(()=>window.__submitCallsV477),0,'short drag does not submit');
     assert.equal(await submit.evaluate(el=>el.style.getPropertyValue('--booking-swipe-fill-v476')),'','cancel restores ready fill');

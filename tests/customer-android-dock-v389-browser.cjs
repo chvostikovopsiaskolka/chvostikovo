@@ -110,6 +110,17 @@ if([320,390].includes(width)){
 }
 await page.evaluate(()=>scrollTo(0,document.body.scrollHeight));await page.waitForTimeout(100);assert.deepEqual(await nav.boundingBox(),before);
 await page.locator('#navDog').click();await page.waitForTimeout(440);assert.deepEqual(await nav.boundingBox(),before);if(width===390){const icon=page.locator('#navDog>:is(svg,.nav-icon-v36)');assert.equal(await icon.count(),1);assert.equal(await page.locator('#navDog svg').count(),1);assert(parseFloat(await icon.evaluate(el=>getComputedStyle(el).scale))>=1.19);await page.emulateMedia({reducedMotion:'reduce'});await page.locator('#navDog').click();await page.waitForFunction(()=>getComputedStyle(document.querySelector('#navDog>:is(svg,.nav-icon-v36)')).scale==='none');assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('#navDog>:is(svg,.nav-icon-v36)')).scale),'none');assert.equal(await page.evaluate(()=>Number(getComputedStyle(document.querySelector('#navDog>:is(svg,.nav-icon-v36)')).opacity)),.64);assert.deepEqual(await nav.boundingBox(),before);await page.emulateMedia({reducedMotion:'no-preference'});}
+if(width===390){
+ const menuItem=page.locator('#menuDogGroup > summary');await menuItem.scrollIntoViewIfNeeded();
+ const get=()=>menuItem.evaluate(el=>{const s=getComputedStyle(el);return {width:el.getBoundingClientRect().width,scale:s.scale==='none'?1:Number(s.scale),opacity:Number(s.opacity),filter:s.filter,bg:s.backgroundColor,border:s.borderColor};});
+ await page.waitForFunction(()=>{const s=getComputedStyle(document.querySelector('#menuDogGroup > summary')).scale;return s==='none'||s==='1'});
+ const resting=await get(),box=await menuItem.boundingBox();
+ await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();
+ await page.waitForFunction(()=>Math.abs(Number(getComputedStyle(document.querySelector('#menuDogGroup > summary')).scale)-.975)<.0006);
+ const held=await get();assert(held.scale>=.972&&held.scale<=.978&&Math.abs(held.width/resting.width-.975)<.009,JSON.stringify({resting,held}));assert.equal(held.opacity,resting.opacity);assert.equal(held.filter,resting.filter);assert.equal(held.bg,resting.bg);assert.equal(held.border,resting.border);
+ await page.mouse.up();await page.waitForFunction(()=>{const s=getComputedStyle(document.querySelector('#menuDogGroup > summary')).scale;return s==='none'||s==='1'});
+ assert.deepEqual(await nav.boundingBox(),before,'whole-menu press leaves permanent dock fixed');
+}
 if(type===webkit){await page.waitForFunction(()=>document.querySelector('.bottom-nav>.lg-v3-material')?.dataset.renderer==='fallback');assert.equal(await nav.locator('.lg-v3-output').count(),0);assert.equal(await nav.locator(':scope>.lg-v3-material').evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(255, 255, 255, 0.24)');}
 assert.deepEqual(errors,[]);assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'),'#ffffff');
 console.log('PASS dock milk/platform isolation/notice scroll/menu geometry',type.name(),width);
