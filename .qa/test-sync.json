@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "244b8eeac61d9526af57ce4afb51ea5b0d62f8ae",
-  "fingerprint": "7771e8642eaa1adbc27d1af4a765e5b308bc586e121bc512035310feaf0f197e",
+  "fingerprint": "9d6fd4ac05669e3c8d7d1a907e566dbe4f205ba65879dbb3cfb0cf7e0dfbad5b",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "One authorized v485 update. Scope groups: December ornament visuals and white date without a glyph stroke; overview booking CTA and five-button dock with two panels using existing screens and current push logic; exact Windows handoff for Aria portrait readiness. Preserve booking/pricing/capacity/backend and all required cross-browser release controls. Historical tests now reach legacy settings via the visible dock; no navigation/scroll/focus or data checks removed.",
@@ -301,8 +301,8 @@
     {
       "path": "tests/customer-ios-menu-v426-browser.cjs",
       "status": "updated",
-      "digest": "014981422c1ed3daff2c7ff0b17b273f3c80203267458c9ec9818c92d5281292",
-      "evidence": "Updates only affected current selectors, label/geometry or paint contracts and preserves booking, locale, accessibility, baseline scroll/optics, notifications and isolation checks; new assertions exercise the approved interactions and visible menu/CTA.",
+      "digest": "29174e37e228298eb74a1898f3e36df87c22645c30e32cba42500afbc5d3e60a",
+      "evidence": "CI 47411093172 reproduced the old fixed-menu browser check depending on the height of the removed social block. Supply synthetic overflow only in this test, keeping real scroll and all dock/paw layout, raster and error assertions.",
       "securityPreserved": true,
       "approvedContract": "Marek: seasonal visual refinements, selected date white without a dark outline; move booking into Overview and keep existing destinations, use same notification toggle; integrate the original Aria readiness repair with reduced-motion behavior preserved."
     },
