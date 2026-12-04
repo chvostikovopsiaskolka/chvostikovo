@@ -1,10 +1,10 @@
 {
   "version": 1,
   "base": "c8bbdfc6f8320825d6eb335dff64d80e66201f4f",
-  "fingerprint": "d23e6798e6566d64cfccae4c406e4248583d77ba46650e751a84be84dc9ba3c3",
+  "fingerprint": "3a32a834ad6975f261b9b9e5fdb5cabd02c28def88101c1ac495703d94dd49ee",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Customer v482 from merged #660, preview/PR only. Existing December predicate, photo/booking/Auth lifecycle and original fluffy WebP bytes preserved. Leaf CSS/ornament lifecycle and localized welcome markup only; app.js/SW differ only in required release stamps. Existing fixture opt-in photos and updated current/historical assertions; no CI workflow/inventory changes. Original full fallback remains for unavailable or mismatched dependency evidence.",
+  "scopeEvidence": "Customer v482 from merged #660, preview/PR only. Existing December predicate, photo/booking/Auth lifecycle and original fluffy WebP bytes preserved. Leaf CSS/ornament lifecycle and localized welcome markup only; app.js/SW differ only in required release stamps. Existing fixture opt-in photos and updated current/historical assertions; no CI workflow/inventory changes. Original full fallback remains for unavailable or mismatched dependency evidence. CI47297145582 verify passed; browser failed only on the historical loader single-line assertion; align this with the approved bubble layout while retaining opacity/dock checks.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -122,9 +122,27 @@
     },
     {
       "path": "tests/customer-android-dock-v389-browser.cjs",
-      "status": "current",
-      "digest": "07cc183b86969fb59f7fc1170c95f969efcb00c601e63ade17c346e1963d5a31",
-      "evidence": "Assertion file byte-identical to v481/#660. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
+      "status": "updated",
+      "digest": "9c3fde5034fa1ceb1e09ffe26d45014d752a4e25055884156b56323d2e48eb0f",
+      "evidence": "New Aria bubble text fits its centered box; original dots have a separate centered line without overflow or overlap.",
+      "approvedContract": "Marek 04.12.2026: customer PWA December ornaments and original fluffy Aria; preview/PR only, preserve #660, no booking/Auth/backend/web/admin behavior changes.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "tests/customer-android-dock-v389-browser.cjs",
+          "before": "Legacy loader text and dots required to remain on one line.",
+          "after": "New Aria bubble text fits its centered box; original dots have a separate centered line without overflow or overlap."
+        }
+      ],
+      "retained": [
+        "all original three-dot and paw opacity phase measurements in both motion modes",
+        "fixed dock, GPU pixel proof, menu feedback and rubber gesture assertions",
+        "SK/EN, platform and viewport checks"
+      ],
+      "isolation": {
+        "strategy": "after-existing",
+        "evidence": "Only the original loader geometry assertion changed at its existing position; original motion and dock interactions continue unchanged."
+      }
     },
     {
       "path": "tests/customer-auth-glass-v386-browser.cjs",
@@ -255,15 +273,15 @@
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
       "status": "updated",
-      "digest": "f875e1aff921402907677ecc1781de97ab6172a4d7d190ec2db5551587f1e2fb",
-      "evidence": "Photo-corner hats for 1/2 dogs, one wreath, edge-to-edge 34px strands above/below calendar, SK/EN 320/390, November/January removal and retained PR660 orange.",
+      "digest": "63cfe0ff2ec9a89851c434dd6f9acf069fb7ca8928e0487c47d3a63a621af0b7",
+      "evidence": "Photo-corner hats for 1/2 dogs, actual anonymous fixture with no hat/photo, one wreath, edge-to-edge 34px strands above/below calendar, SK/EN 320/390, November/January removal and retained PR660 orange.",
       "approvedContract": "Marek 04.12.2026: customer PWA December ornaments and original fluffy Aria; preview/PR only, preserve #660, no booking/Auth/backend/web/admin behavior changes.",
       "securityPreserved": true,
       "assertions": [
         {
           "scenario": "tests/customer-liquid-v3-browser.cjs",
           "before": "Small card-corner hat, a 16px strand below calendar, one dog and mostly SK.",
-          "after": "Photo-corner hats for 1/2 dogs, one wreath, edge-to-edge 34px strands above/below calendar, SK/EN 320/390, November/January removal and retained PR660 orange."
+          "after": "Photo-corner hats for 1/2 dogs, actual anonymous fixture with no hat/photo, one wreath, edge-to-edge 34px strands above/below calendar, SK/EN 320/390, November/January removal and retained PR660 orange."
         }
       ],
       "retained": [
