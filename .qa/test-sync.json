@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "223f41fd4eba22fad75e383fbbd9fc541adac000",
-  "fingerprint": "e4994b81f914aa00912c68edbae0dab897994b10c420fc211d045eedfcf42ddb",
+  "fingerprint": "c032ebb9707a37fe6e3d780a0efd64504576b32d15c01f6d4ae25e228fe7153f",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "PWA v478 only: exact transparent public Aria asset reused locally on the new-account form, not loader. Confirm your dates and white-on-orange chosen No transport, booking drag uses existing full pink feed. Motion/contrast changes scoped to menu and booking, links/states/input behavior untouched. Existing qa-test-sync decodes Git show output as UTF-8 before hashing, including the WebP; raw asset identity independently retained as Git blob 26063fb1 and SHA-256 3d66c2db.",
@@ -237,9 +237,11 @@
     },
     {
       "path": "tests/customer-liquid-browser-v364.cjs",
-      "digest": "5fe43f05f761fc457e941a252fa2f5315aae64b6b111759bf70165147024c862",
-      "status": "current",
-      "evidence": "Unchanged regression retained from the verified v476 baseline. No change to its API, authorization or data contract; required CI remains enabled."
+      "digest": "4be3c153c85d7c647f126e9e69d1a45deb54b547b16283623f2bf0999e79435b",
+      "status": "updated",
+      "evidence": "Raw CI 47239041922 found existing 25% paint expectations across all 12 calendars even though new SK/EN and Aria suites passed. Assert 100% pink visual fill on a quarter drag; keep reset, no short submit, exact long rejected request, recovery and other checks.",
+      "approvedContract": "Use full pink fill during active swipe; all functional swipe, taxi, retry and fallback invariants remain.",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
