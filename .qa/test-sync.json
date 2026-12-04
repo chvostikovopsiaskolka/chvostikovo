@@ -26,7 +26,7 @@
       "status": "updated",
       "approvedContract": "Paid mobile Aria restored to pre-inline floating launch behavior; today’s SK HOME language track becomes visually distinct.",
       "securityPreserved": true,
-      "evidence": "Require one accessible launcher outside the Hero at both breakpoints, retained review/form order, native trusted return click, anchored portrait geometry during scroll, reachable form controls, and a shared outline only in Slovak HOME.",
+      "evidence": "Require one accessible launcher outside the Hero at both breakpoints, retained review/form order, native trusted return click, anchored portrait geometry during scroll, reachable form controls, and a shared outline only in Slovak HOME. The campaign viewport matrix restores the fixed original 12 px lower inset rather than requiring the approved removed in-flow slot.",
       "assertions": [
         {
           "scenario": "Paid mobile Aria first fold and scroll",
@@ -51,7 +51,7 @@
         "strategy": "after-existing",
         "evidence": "Separate fixture interactions and locale contexts; blocked live submissions; existing consent context reset."
       },
-      "digest": "8f279b1f2b7fd9ea983b1c422ec3a0ec6d2b5d073fef824e528bb071c120c69c"
+      "digest": "6c501c35abd1ffcc83a1a1d5f7302957f889db72d5457b4cc1f0e54de82d4a07"
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
@@ -60,5 +60,5 @@
       "digest": "e2df9812a0998cea0a3c59f165d542056d8726cbce177c46ec02e162b7efca2b"
     }
   ],
-  "fingerprint": "4f3c67e1a2bc8b2e12883b312751043f4bdd6f6a7c223a91bbe0d33bcfd309ac"
+  "fingerprint": "8bca99432a408a3c83f6266191164c2c012666b601cc28da5aee98b20993fb0e"
 }
