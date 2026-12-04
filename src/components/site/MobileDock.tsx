@@ -65,10 +65,10 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
   // Keep the prominent enquiry as the middle slot on landing pages.
   // Other links follow the actual section order on each route.
   const sections = variant === "lead"
-    ? [{ id: "lead-benefits", label: "Prečo my?", icon: Heart },
-       { id: "lead-pricing", label: "Cenník", icon: Tag },
+    ? [{ id: "lead-pricing", label: "Cenník", icon: Tag },
+       { id: "lead-first-visit", label: "Prvá návšteva", icon: House },
        { id: "interest", label: "Mám záujem o škôlku", icon: FilePenLine },
-       { id: "lead-first-visit", label: "Prvá návšteva", icon: House }]
+       { id: "lead-benefits", label: "Prečo my?", icon: Heart }]
     : variant === "puppy"
     ? [{ id: "puppy-benefits", label: "Prečo my?", icon: Heart },
        { id: "puppy-pricing", label: "Cenník", icon: Tag },
@@ -86,6 +86,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
        { id: "requirements", label: "Rules", icon: Heart },
        { id: "spaces", label: "Facilities", icon: House }]
     : [{ id: "top", label: "Domov", icon: House },
+       { id: "prva-navsteva", label: "Prvá návšteva", icon: House },
        { id: "o-nas", label: "O nás", icon: Users },
        { id: "cennik", label: "Cenník", icon: Tag },
        { id: "podmienky", label: "Podmienky", icon: Heart },
@@ -168,7 +169,8 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
     const destination = new URL(href, window.location.href);
     const samePage = destination.pathname.replace(/\/$/, "") === window.location.pathname.replace(/\/$/, "");
     if (homeDock && samePage && !destination.search) destination.search = window.location.search;
-    const targetId = (destination.hash.slice(1) || (destination.pathname.replace(/\/$/, "") === homePath.replace(/\/$/, "") ? "top" : destination.pathname.split("/").filter(Boolean).join("_")))
+    const puppyShortcut = variant === "main" && destination.pathname === "/psia-skolka-pre-steniatka/";
+    const targetId = (puppyShortcut ? "aria-puppy-check" : destination.hash.slice(1) || (destination.pathname.replace(/\/$/, "") === homePath.replace(/\/$/, "") ? "top" : destination.pathname.split("/").filter(Boolean).join("_")))
       .replace(/[^a-z0-9_-]/gi, "").slice(0, 70);
     const desktop = desktopHome && window.innerWidth >= 1024;
     const source = desktop ? `desktop_nav_${variant}_${targetId}` : `mobile_${fromMenu ? "menu" : "dock"}_${variant}_${targetId}`;
@@ -243,12 +245,17 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
     : [{ label: "First visit", href: homePath + "#en-first-visit" }];
 
   // Keep the main menu short; no duplicated dock links or footer actions.
-  const homeMenuEntries = [
-    {label:english ? "About" : "O nás", icon:Users, href:homePath+(english ? "#about" : "#o-nas"), mobileOnly:true},
-    {label:english ? "Have a puppy?" : "Máte šteniatko?", icon:Dog, href:homePath+"#aria-puppy-check"},
-    ...(desktopHome ? [{label:english ? "Why choose us?" : "Prečo si vybrať nás?", icon:Heart, href:homePath+(english ? "#en-benefits" : "#preco-chvostikovo"), desktopOnly:true}] : []),
-    ...(desktopHome ? [{label:english ? "Facilities" : "Priestory škôlky", icon:House, href:homePath+(english ? "#spaces" : "#priestory"), desktopOnly:true}] : []),
-    {label:english ? "FAQ" : "Časté otázky", icon:MessageCircle, href:homePath+"#faq"},
+  const homeMenuEntries = english ? [
+    {label:"About", icon:Users, href:homePath+"#about", mobileOnly:true},
+    {label:"Have a puppy?", icon:Dog, href:homePath+"#aria-puppy-check"},
+    ...(desktopHome ? [{label:"Why choose us?", icon:Heart, href:homePath+"#en-benefits", desktopOnly:true}] : []),
+    ...(desktopHome ? [{label:"Facilities", icon:House, href:homePath+"#spaces", desktopOnly:true}] : []),
+    {label:"FAQ", icon:MessageCircle, href:homePath+"#faq"},
+  ] : [
+    {label:"Prvá návšteva", icon:House, href:"/#prva-navsteva"},
+    ...(desktopHome ? [{label:"Priestory škôlky", icon:House, href:"/#priestory", desktopOnly:true}] : []),
+    {label:"Máte šteniatko?", icon:Dog, href:"/psia-skolka-pre-steniatka/"},
+    {label:"Časté otázky", icon:MessageCircle, href:"/#faq"},
   ];
   const menuEntries = [
     ...marketingExtra,
@@ -279,7 +286,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
           {desktopHome && homeDock && <img data-desktop-dock-logo src={logo} alt="Chvostíkovo" className="hidden lg:block" />}
           {homeDock && <div className="mobile-dock-compact-menu" data-home-menu>
             <div className="mobile-dock-compact-links">
-              {homeMenuEntries.map(({href,label,icon:Icon,...entry}) => <a key={href} href={href} data-desktop-only-shortcut={"desktopOnly" in entry ? true : undefined} data-mobile-only-shortcut={"mobileOnly" in entry ? true : undefined} aria-current={("mobileOnly" in entry || "desktopOnly" in entry) && href.endsWith("#" + activeSection) ? "location" : undefined} onClick={event => go(event, href)}><Icon size={17} strokeWidth={1.9} aria-hidden="true" /><span>{label}</span></a>)}
+              {homeMenuEntries.map(({href,label,icon:Icon,...entry}) => <a key={href} href={href} data-desktop-only-shortcut={"desktopOnly" in entry ? true : undefined} data-mobile-only-shortcut={"mobileOnly" in entry ? true : undefined} aria-current={activeSection && href.endsWith("#" + activeSection) ? "location" : undefined} onClick={event => go(event, href)}><Icon size={17} strokeWidth={1.9} aria-hidden="true" /><span>{label}</span></a>)}
             </div>
             <a data-home-dock-phone className="mobile-dock-compact-phone" href={"tel:" + PHONE} aria-label={english ? "Call Chvostíkovo" : "Zavolať do Chvostíkova"} data-tracking-source={english ? "en_mobile_dock_phone" : "home_mobile_dock_phone"} onClick={() => void trackCookielessInteraction("phone_click", english ? "en_mobile_dock_phone" : "home_mobile_dock_phone", language)}><Phone size={19} strokeWidth={1.9} aria-hidden="true" /></a>
             <LanguageSwitch language={language} source={"mobile_dock_" + variant + "_language"} />
@@ -289,7 +296,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
               <Icon aria-hidden="true" size={19} strokeWidth={2} />
               <span>{label}</span>
             </button>
-          ) : (
+          ) : id === "prva-navsteva" ? null : (
             <a
               href={id === "produkty" && !marketing ? "/produkty" : homePath + (id === "top" ? "" : "#" + id)}
               key={id}

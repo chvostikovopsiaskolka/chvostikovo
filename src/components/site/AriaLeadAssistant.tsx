@@ -9,7 +9,7 @@ const AriaGuidedChat = lazy(loadAriaChat);
 import brandWordmark from "@/assets/logo.png";
 import { DAYCARE_ELIGIBILITY_ANSWER } from "@/content/daycare-eligibility";
 import { FAQ as SITE_FAQ, PRICING } from "@/content/site";
-import { ARIA_PREVIEW_REQUIREMENTS, AriaHighlightedText } from "@/components/site/AriaPreviewText";
+import { AdmissionVaccinationList, ARIA_PREVIEW_REQUIREMENTS, AriaHighlightedText } from "@/components/site/AriaPreviewText";
 import { trackCookielessInteraction, trackAriaChatAction } from "@/lib/cookieless-interactions";
 import { trackMarketingInteraction } from "@/lib/analytics";
 
@@ -558,7 +558,7 @@ export function AriaLeadAssistant({
                       <span className="grid size-6 shrink-0 place-items-center rounded-full bg-secondary text-xs font-bold text-forest">{index + 1}</span>
                       <div className="min-w-0">
                         <h3 className="font-display text-sm font-bold">{item.title}</h3>
-                        <p className="mt-1 text-xs leading-relaxed text-forest/75 sm:text-sm"><AriaHighlightedText text={item.text} /></p>
+                        {index === 0 ? <AdmissionVaccinationList className="mt-1 space-y-1.5 text-xs leading-relaxed text-forest/75 sm:text-sm" /> : <p className="mt-1 text-xs leading-relaxed text-forest/75 sm:text-sm"><AriaHighlightedText text={item.text} /></p>}
                       </div>
                     </div>
                   </article>

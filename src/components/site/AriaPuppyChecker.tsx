@@ -1,3 +1,4 @@
+import { DAYCARE_MIN_PUPPY_AGE as AGE_MINIMUM } from "@/content/daycare-eligibility";
 import { useState, type CSSProperties } from "react";
 import type { PuppyCheckInput } from "@/lib/inquiry";
 import { trackCookielessInteraction } from "@/lib/cookieless-interactions";
@@ -12,7 +13,6 @@ const VACCINES = [
   { id: "dhppi", label: "DHPPi+L – kompletná schéma" },
   { id: "kennel", label: "Kotercový kašeľ" },
 ] as const;
-const AGE_MINIMUM = 4; // Explicit preview guidance; final admission is decided individually.
 
 export function AriaPuppyChecker({
   onInterest,
@@ -35,7 +35,7 @@ export function AriaPuppyChecker({
 }) {
   const t = (sk: string, en: string) => language === "en" ? en : sk;
   const [step, setStep] = useState<Step>(initialAnswers && initialAnswers.age_months >= AGE_MINIMUM ? "vaccines" : "age");
-  const [age, setAge] = useState(initialAnswers?.age_months ?? 4);
+  const [age, setAge] = useState(initialAnswers?.age_months ?? AGE_MINIMUM);
   const [vaccines, setVaccines] = useState<Record<string, Vaccine>>(initialAnswers?.vaccines ?? {
     rabies: "unknown", dhppi: "unknown", kennel: "unknown",
   });

@@ -1,3 +1,5 @@
+import { SINGLE_VISIT_AGE_SK } from "./daycare-eligibility";
+
 const M = "https://static.wixstatic.com/media/";
 
 export const HERO_IMAGE = `${M}fdc688_6d964e3e1c8b48b6a84a4d5c3cdfd456~mv2.jpg/v1/fill/w_1905,h_1074,fp_0.50_0.50,q_90,usm_0.66_1.00_0.01,enc_auto/fdc688_6d964e3e1c8b48b6a84a4d5c3cdfd456~mv2.jpg`;
@@ -184,6 +186,26 @@ export const WHY = [
 export const APPLICATION_TITLE = "Prihláška do škôlky";
 export const APPLICATION_SUBTITLE = "Vyplňte prihlášku, ak plánujete so svojím psíkom navštevovať škôlku pravidelne. Povedzte nám viac o ňom a dohodneme s vami ďalší postup.";
 
+export const FIRST_VISIT_BOOKING = "Na úvodnú návštevu príďte až po dohode termínu. Najprv nám zavolajte alebo vyplňte formulár. Ozveme sa vám a dohodneme termín.";
+export const FIRST_VISIT_STEPS_SK = [
+  { title: "Prvý kontakt", text: "Zavolajte nám alebo vyplňte formulár a ozveme sa vám. Povedzte nám, prečo hľadáte škôlku, aký je váš psík a čo potrebuje. Spomeňte aj obavy alebo náročné situácie, nielen to dobré. Potom si dohodneme termín úvodnej návštevy." },
+  { title: "Prídete nás spoznať", text: "Bezplatná úvodná návšteva trvá približne hodinu, najviac hodinu a pol. Pozrieme sa, ako psík reaguje na prostredie, ľudí a ostatných psov. Ak potrebuje viac času, môžeme odporučiť ešte 2–3 kratšie návštevy.", note: "Úvodná návšteva je zadarmo" },
+  { title: "Z psíka sa stane škôlkár", text: "Ak mu kolektív vyhovuje, zapíšeme ho do škôlky. Ako dohodneme prvý pobyt a ako funguje prihlasovanie, si prejdeme na úvodnej návšteve." },
+];
+export const FIRST_VISIT_STEPS_EN = [
+  { title: "Get in touch", text: "Call us or fill in the form and we’ll get back to you. Tell us why you’re looking for daycare, what your dog is like and what they need. Share any worries or difficult situations as well as the good things. Then we’ll agree a date for the introductory visit." },
+  { title: "Come and meet us", text: "The free introductory visit lasts about an hour, or up to 90 minutes. We see how your dog responds to the space, people and other dogs. If they need more time, we may suggest 2–3 shorter visits.", note: "Free introductory visit" },
+  { title: "Your dog joins daycare", text: "If the group is a good fit, we’ll enrol your dog. At the introductory visit, we’ll explain how to arrange their first stay and make future bookings." },
+];
+export const FIRST_VISIT_ANSWER = FIRST_VISIT_STEPS_SK.map(({title,text},i)=>`${i+1}. ${title}: ${text}`).join("\n\n");
+export const REQUIRED_VACCINE_POINTS = [
+  "besnote",
+  "infekčným ochoreniam (psinka, parvoviróza, parainfluenza, infekčná hepatitída a leptospiróza)",
+  "kotercovému kašľu",
+];
+export const REQUIRED_VACCINE_INTRO = "Potrebujete platný očkovací preukaz s očkovaním proti:";
+export const REQUIRED_PARASITE_COPY = "Psík musí byť pravidelne odčervovaný a chránený proti vonkajším parazitom.";
+
 export const REQUIREMENTS = [
   {
     title: "Očkovanie a prevencia",
@@ -201,6 +223,7 @@ export const REQUIREMENTS = [
     title: "Zdravotný stav",
     text: "Prijímame psíkov bez prenosných ochorení, ktorých zdravotný stav umožňuje bezpečný pobyt v kolektíve. V prípade chronických ochorení nás, prosím, informujte vopred. Hárajúce feny do škôlky neprijímame.",
   },
+  { title: "Úvodná návšteva", text: FIRST_VISIT_BOOKING },
 ];
 
 export const INCLUDED = [
@@ -217,7 +240,7 @@ export const PRICING = [
   {
     name: "Jednorazový vstup",
     price: "25 €",
-    note: "pes od 6 mesiacov",
+    note: SINGLE_VISIT_AGE_SK,
     highlight: false,
   },
   {
@@ -236,7 +259,7 @@ export const FAQ = [
   },
   {
     q: "Ako prebieha prvá návšteva psíka v škôlke?",
-    a: "Pred nástupom do škôlky absolvuje každý nový psík vstupnú návštevu. Počas nej sa zoznámime so psíkom, sledujeme jeho správanie a reakcie na nové prostredie, ľudí aj ostatných psov a postupne ho zoznamujeme s kolektívom.\n\u00a0Nie každý psík si zvykne rovnako rýchlo. Šteniatkam, bojazlivejším psíkom alebo psíkom, ktoré potrebujú viac času, môžeme odporučiť ešte 2–3 kratšie návštevy spolu s majiteľom alebo niekoľkohodinový pobyt bez neho. Následne podľa toho, ako psík napreduje, zvolíme ďalší postup. Vo väčšine prípadov si psík postupne zvykne a prirodzene sa začlení do kolektívu.\n\u00a0Veľmi dôležité je, aby nám majiteľ o svojom psíkovi povedal pravdivo všetko – nielen to dobré. Potrebujeme vedieť o jeho povahe, správaní, skúsenostiach s inými psami a ľuďmi, obavách aj problémových situáciách. Čím lepšie psíka poznáme, tým lepšie vieme jeho prvé návštevy prispôsobiť.",
+    a: FIRST_VISIT_ANSWER,
   },
   {
     q: "Ako zabezpečujete bezpečnosť psíkov v škôlke?",

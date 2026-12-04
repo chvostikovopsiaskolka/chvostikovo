@@ -14,7 +14,6 @@ import { InquirySection } from "@/components/site/InquirySection";
 import { INQUIRY_TITLE } from "@/content/site";
 import { LeadStepForm } from "@/components/site/LeadStepForm";
 import { SectionAmbientPaws } from "@/components/site/SectionAmbientPaws";
-import { HomePuppyChecker } from "@/components/site/HomePuppyChecker";
 import { DaycarePhotoCarousel } from "@/components/site/DaycarePhotoCarousel";
 
 const BASE_URL = "https://chvostikovo.sk";
@@ -103,17 +102,16 @@ function Index() {
             </div>
           </section>
         )}
+        <FirstVisit inlineForm leadStyle separateInlineForm bookingNotice />
         <ReviewReasons variant="home" withVideo showCta={false} />
         <About homeLayout />
         <DaycarePhotoCarousel />
-        <HomePuppyChecker />
         <Pricing interestMode homeLayout />
         <Reviews variant="after-pricing" reviewGroup="lower" />
-        <FirstVisit inlineForm leadStyle separateInlineForm bookingNotice />
         <Requirements homeCards />
         <FriendshipApplication />
-        <Care showEmbeddedFriendship={false} showInterest={false} showContextFaq={false} homeCombined />
         <Gallery homeMosaic />
+        <Care showEmbeddedFriendship={false} showInterest={false} showContextFaq={false} homeCombined />
         <FirstVisitInlineForm />
         <Faq homeLayout />
         <ProductSection />

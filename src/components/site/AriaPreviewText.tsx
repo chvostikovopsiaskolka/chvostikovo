@@ -1,10 +1,17 @@
-import { REQUIREMENTS } from "@/content/site";
+import { REQUIREMENTS, REQUIRED_VACCINE_INTRO, REQUIRED_VACCINE_POINTS, REQUIRED_PARASITE_COPY } from "@/content/site";
 
 // One admission contract for home, paid LEAD and Aria.
 export const ARIA_PREVIEW_REQUIREMENTS = REQUIREMENTS;
 
 const IMPORTANT = [
   "platný očkovací preukaz",
+  "Zavolajte nám alebo vyplňte formulár",
+  "náročné situácie, nielen to dobré",
+  "Bezplatná úvodná návšteva",
+  "najviac hodinu a pol",
+  "2–3 kratšie návštevy",
+  "zapíšeme ho do škôlky",
+  "až po dohode termínu",
   "Psík musí mať základné hygienické návyky v interiéri",
   "Prijímame psíkov bez prenosných ochorení",
   "Hárajúce feny do škôlky neprijímame",
@@ -42,10 +49,20 @@ const escapeRx = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
 const importantRx = new RegExp("(" + IMPORTANT.map(escapeRx).join("|") + ")", "gi");
 const importantSet = new Set(IMPORTANT.map((phrase) => phrase.toLocaleLowerCase("sk")));
 
-export function AriaHighlightedText({ text }: { text: string }) {
+export function AriaHighlightedText({ text, emphasisClassName = "text-forest" }: { text: string; emphasisClassName?: string }) {
   return <>{text.split(importantRx).map((part, i) =>
     importantSet.has(part.toLocaleLowerCase("sk"))
-      ? <strong key={i} className="font-bold text-forest">{part}</strong>
+      ? <strong key={i} className={"font-bold " + emphasisClassName}>{part}</strong>
       : part
   )}</>;
+}
+
+export function AdmissionVaccinationList({ className }: { className?: string }) {
+  return <div data-admission-vaccination-list className={className}>
+    <p><AriaHighlightedText text={REQUIRED_VACCINE_INTRO} /></p>
+    <ul className="list-disc space-y-0.5 pl-5">
+      {REQUIRED_VACCINE_POINTS.map((item, index) => <li key={item}><AriaHighlightedText text={item} />{index === REQUIRED_VACCINE_POINTS.length-1 ? "." : ","}</li>)}
+    </ul>
+    <p>{REQUIRED_PARASITE_COPY}</p>
+  </div>;
 }

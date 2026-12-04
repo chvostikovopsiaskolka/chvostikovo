@@ -1,7 +1,9 @@
+import { SINGLE_VISIT_AGE_SK } from "@/content/daycare-eligibility";
+import { FIRST_VISIT_STEPS_SK } from "@/content/site";
 import { useEffect, useId, useRef, useState } from "react";
 import { ChvostikovoPaw } from "./ChvostikovoPaw";
 import { ARIA_HEAD_DATA_URI } from "@/assets/aria-assistant-head";
-import { ARIA_PREVIEW_REQUIREMENTS, AriaHighlightedText } from "./AriaPreviewText";
+import { AdmissionVaccinationList, ARIA_PREVIEW_REQUIREMENTS, AriaHighlightedText } from "./AriaPreviewText";
 import { PHONE, PHONE_PRETTY, PRICING, DAYCARE_LOCATION_QUESTION, DAYCARE_LOCATION_ANSWER } from "@/content/site";
 import { DaycareArrivalMap } from "./DaycareArrivalMap";
 import { ShortForm, HomeFaqContactForm } from "./Forms";
@@ -37,7 +39,7 @@ const chatQuestions: Question[] = [
     id: "pricing",
     title: "Aký je cenník škôlky?",
     answer: "Haf! 🐾 **Jednorazový celodenný vstup stojí " + priceOne +
-      ".**\nSme otvorení od **7:00 do 17:00**, pondelok až piatok.\n\n" +
+      ".**\nSme otvorení od **7:00 do 17:00**, pondelok až piatok.\n" + SINGLE_VISIT_AGE_SK + ", podľa očkovania a pripravenosti, po úvodnej návšteve.\n\n" +
       "Ak plánuješ pravidelné návštevy, odporúčame **10-vstupovú permanentku**, kde jeden vstup vychádza na **20 €/deň**. " +
       "Oproti jednorazovým vstupom tak **ušetríš 50 €**. Cena permanentky je **" + pricePass + "** a platí **2 mesiace**.\n\n" +
       "**Podmienkou kúpy permanentky je návšteva škôlky minimálne 2× týždenne.**\n\n" +
@@ -66,7 +68,7 @@ const chatQuestions: Question[] = [
   {
     id: "first_visit",
     title: "Ako prebieha prvá návšteva?",
-    answer: "Haf! 🐾 Pred nástupom do škôlky absolvuje každý nový psík **bezplatnú úvodnú návštevu**.\n\nPočas nej sa zoznámime so psíkom, sledujeme jeho správanie a reakcie na nové prostredie, ľudí aj ostatných psov. Postupne ho zoznamujeme s kolektívom.\n\n**Nie každý psík si zvykne rovnako rýchlo.** Ak potrebuje viac času, môžeme odporučiť kratšie adaptačné návštevy a postup prispôsobiť jeho tempu.",
+    answer: "Haf! 🐾 " + FIRST_VISIT_STEPS_SK.map((step, i) => `${i + 1}. **${step.title}**\n${step.text}`).join("\n\n"),
   },
   {
     id: "reservation",
@@ -422,7 +424,7 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
                             <span className="grid size-6 shrink-0 place-items-center rounded-full bg-secondary text-xs font-bold text-forest">{index + 1}</span>
                             <div className="min-w-0">
                               <h3 className="font-display text-xs font-bold text-forest">{item.title}</h3>
-                              <p className="mt-1 text-xs leading-relaxed text-forest/75"><AriaHighlightedText text={item.text} /></p>
+                              {index === 0 ? <AdmissionVaccinationList className="mt-1 space-y-1.5 text-xs leading-relaxed text-forest/75" /> : <p className="mt-1 text-xs leading-relaxed text-forest/75"><AriaHighlightedText text={item.text} /></p>}
                             </div>
                           </div>
                         </article>

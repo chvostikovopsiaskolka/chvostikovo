@@ -19,14 +19,14 @@
   },
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Owner-authorized public presentation only: compact Puppy contact with no repeated details, visible safe dismissal and amber positive states; SK HOME admission order after pricing/lower reviews, two concise requirements cards, centered location and shared section typography on public marketing routes. Existing identifiers, consent, exact CRM payload, CTA/link destinations and measurement unchanged. Proposed puppy editorial text and navigation changes excluded.",
+  "scopeEvidence": "Owner-authorized public presentation and admission content: Puppy visual contact, HOME visit before Why; requirements before application; facilities before Care; synchronized dock, separate SK Puppy destination, shared three steps on HOME/LEAD/Puppy and Aria; five requirements with three vaccination bullets; four months in checker and single-entry pricing without changing price, CRM, consent, measurement or backend. Owner reference Sentinel_c79e24943ce48191baf962ba0e7001b5 and explicit pricing copy Sentinel_f0205d570b648191a8c3c8033271f327.",
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
       "status": "updated",
-      "approvedContract": "Compact Puppy contact without duplicated answers, reachable close, warm positive status; HOME first visit and requirements before application and centered public section rhythm.",
+      "approvedContract": "Compact Puppy contact; HOME first visit directly after Hero reviews, requirements before application and facilities before care; HOME Puppy link, three shared onboarding steps, five admission rules, three vaccination bullets and consistent four-month entry guidance.",
       "securityPreserved": true,
-      "evidence": "Real local WebKit at 320/390/1440, section order and layout proof, bilingual marketing pages. Existing checker browser scenarios assert dismissal/step nonoverlap and preserve synthetic payload.",
+      "evidence": "Local WebKit across five marketing routes (320/390/1440), exact ordered HOME layout, target destination and navigation sizing, unchanged EN route, age on three pricing surfaces and responsive H2 proofs. Exact checkout retains real Puppy browser synthetic handoff and independent Forms workflow; initial hosted run 47303320264 exposed stale sibling assumptions, now strict assertions reflect direct owner correction and no weakening.",
       "assertions": [
         {
           "scenario": "Puppy contact handoff",
@@ -36,7 +36,17 @@
         {
           "scenario": "SK HOME first-visit and admission flow",
           "before": "Application before conditions, explanation after gallery; mismatched location alignment and heading sizes.",
-          "after": "First visit after lower reviews, then admission rules and application before care/space; center section headers and address chips."
+          "after": "First visit after Hero reviews, conditions then application, facilities before care; center section headers and address chips."
+        },
+        {
+          "scenario": "Signed-off Puppy pricing and advice",
+          "before": "Checker began at 4 months but single-day pricing said 6 months.",
+          "after": "Single-entry pricing and checker agree on 4 months; existing amount stays unchanged."
+        },
+        {
+          "scenario": "SK HOME puppy and Aria admission cards",
+          "before": "Duplicated local checker, 4 conditions and dense vaccination sentence.",
+          "after": "SK dock goes to dedicated checker, 5 admission conditions and 3 semantically structured vaccine bullets, unchanged safety rules."
         }
       ],
       "retained": [
@@ -46,7 +56,7 @@
         "strategy": "after-existing",
         "evidence": "Uses current fresh pages and established intercepted synthetic submission without real side effects; geometry assertions do not mutate prior interactions."
       },
-      "digest": "6940ac639e0661078e3bf23ee5d75b274abe1e53de34bada26c795e5415a05b7"
+      "digest": "700d90873d7490e62795f1693ddfbb04bbc527a9ae72d23298c5bc660337185b"
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
@@ -55,5 +65,5 @@
       "digest": "e2df9812a0998cea0a3c59f165d542056d8726cbce177c46ec02e162b7efca2b"
     }
   ],
-  "fingerprint": "12640f795fd07f8866e35c7f76f073ebba80ca90a55f466c89b5d85aca39844d"
+  "fingerprint": "92d09a34a7588c7b2b2e6509027226696018820aca6d2db5bd571570632a63b1"
 }
