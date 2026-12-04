@@ -1,58 +1,58 @@
 {
   "version": 2,
-  "base": "2baa76efd330ac31fb7d111c4077c9157073b58f",
+  "base": "7f5e6d824c0b251175b2f74aac56483ef76b2a5b",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "route": "CHV-WEB-REVIEWS",
-    "snapshotSha": "4994ecf3b3db076677a0bc914c11ee9061b0133d",
+    "route": "CHV-HERO",
+    "snapshotSha": "03f7b6dad1c93ccd7bd67144cd489dba1eb349ed",
     "applied": [
       {
-        "reference": "CHV-WEB-REVIEWS and QA-SCOPE-01",
-        "decision": "Use the existing public hero admission branch and preserve Test Aria, boarding, lower galleries, and form integrations. New photo/fixture changes use conservative full browser coverage."
+        "reference": "CHV-HERO and QA-SCOPE-01",
+        "decision": "Use the existing dock and paid Hero instances. Verify actual HOME visuals and LEAD form behavior in full two-engine browser CI with independent forms; do not extend to an unrelated CRM/back end."
       },
       {
-        "reference": "Connector preflight #723",
-        "decision": "Use the clean exact verified production commit. Explicit preflight validated Bun lock and TypeScript, identified the default host browsers as not ready, and installed nothing. Retain the hosted Chromium and WebKit gate."
+        "reference": "Chvostikovo Web release contract in 01-Chvostikovo/13-Web-PWA-testy-a-rollbacky.md",
+        "decision": "Use exact candidate test tree; preserve page route exclusions and independently confirm deployed result."
       }
     ]
   },
-  "fingerprint": "cb5abdac01fc3901bdbf37a22f1c2e1e60171fd09b4566ab74d290d4d8c8d911",
+  "fingerprint": "b5443fa467e37e8de1f31945f6d0198b684e201894cd882d24c7e9f8926c916c",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Two exact owner-supplied public review portraits and authentic reviews, first names only, added as the next pair wherever the existing public hero admits the first pair. All unrelated review catalog order, layouts and route-specific exclusions are preserved.",
+  "scopeEvidence": "SK HOME only changes appearance of its dock without moving or altering controls. Paid LEAD only changes mobile DOM layout; one mounted form and unchanged contact/consent handling. The paid hero row stays before its separated Aria launcher even on short screens. Desktop, Test Aria, nonpaid sites, pricing and lower reviews stay untouched.",
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
       "status": "updated",
-      "approvedContract": "Marek explicitly supplied Dávid & Lara and Zuzana & Paddy, and both are approved for the public hero placements only, as the next pair after Kevin and Teo.",
+      "approvedContract": "Marek requested a more visible warm orange Slovak HOME dock with white section selection and distinct existing controls, and a mobile paid LEAD swap moving its Hero reviews ahead of Aria and the same form after her.",
       "securityPreserved": true,
-      "evidence": "Localized exact quote digests, original pair retained, exact square asset SHA and same-origin links, picture/caption binding, preserved prior photo order and individual galleries. Runtime retains unmodified route protections and independent forms.",
+      "evidence": "Same original shell/blur/navigation properties, localized paint-only scope, paid breakpoints, native keyboard order, hidden cookie preservation, untouched pricing adjacency, form state and no duplicate IDs, and independent forms CI retained.",
       "assertions": [
         {
-          "scenario": "Second authorized Hero pair",
-          "before": "The original leading pair of Kevin and Teo is followed by the existing original catalog.",
-          "after": "Dávid and Lara and Zuzana and Paddy form the second Hero pair; lower and preview/boarding catalogs remain unchanged."
+          "scenario": "SK HOME visual separation",
+          "before": "Dock is a near-cream overlay with a rose active section.",
+          "after": "Warm orange dock, white active section, distinguishable Prihláška and language controls without changing placement or navigation."
         },
         {
-          "scenario": "Exact dog portrait bytes and localized review",
-          "before": "Neither of these two identities has a public Hero review card.",
-          "after": "The exact supplied quotes in Slovak and faithful English translations bind to their own 256px thumbnail, verified by in-browser raw SHA-256."
+          "scenario": "Paid mobile Hero order and form reachability",
+          "before": "Inline form is above Aria; upper reviews follow the introductory section.",
+          "after": "Original upper carousel is above Aria on paid mobile; same form follows with normal keyboard/scroll flow and works after cookie dismissal. Desktop and lower reviews are unchanged."
         }
       ],
       "retained": [
-        "Original first pair and its active disclosures, complete prior order, lower placement, consent and forms, prior asset byte checks, Test Aria and boarding isolation."
+        "Original first-visit cookie copy, choice, dismissal and reload behavior, physical pointer targets, chat/navigation and form tracking semantics, desktop order, privacy and cross-browser CI."
       ],
       "isolation": {
         "strategy": "after-existing",
-        "evidence": "Existing candidate scope, review layout and copy fixture executes after preceding full scenarios; reads photos by same-origin GET and does not submit or mutate data."
+        "evidence": "Use existing fresh contexts and fake/isolated requests only, reset scroll and form selections before exercising native target/viewport order; no real form submissions."
       },
-      "digest": "567f7ee9ca145c8da25ad0f8cd2b65370327ee7690bbbec23356d34c862ba45c"
+      "digest": "0b2cb0eca8136c26998264bb5e85236e5d6d001fce77e4048e96cdc3755c4cc3"
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "status": "current",
-      "evidence": "Review photo additions and mixed unknown behavior keep full browser gate and the separate required form CI.",
+      "evidence": "Candidate touches new styles and shared form/layout route source, so exact conservative fallback full applies. The independent form gate stays unmodified.",
       "digest": "e2df9812a0998cea0a3c59f165d542056d8726cbce177c46ec02e162b7efca2b"
     }
   ]

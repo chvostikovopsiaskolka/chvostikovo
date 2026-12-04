@@ -1,4 +1,5 @@
 import { LanguageSwitch } from "./LanguageSwitch";
+import "./MobileDockHomeOrange.css";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { ArrowUp, Dog, Facebook, FilePenLine, Heart, House, Instagram, Menu, MessageCircle, Package, Phone, Tag, Users, X } from "lucide-react";
@@ -21,6 +22,7 @@ type MobileDockProps = {
 export function MobileDock({ language = "sk", variant = "main", desktopHome = false, onApplicationOpen, onInterestOpen }: MobileDockProps) {
   const english = language === "en";
   const homeDock = variant === "main" || variant === "en";
+  const skHomeSurface = desktopHome && variant === "main" && !english;
   const marketing = !homeDock;
   const homePath = variant === "lead" ? "/psia-skolka-kosice"
     : variant === "puppy" ? "/psia-skolka-pre-steniatka"
@@ -261,7 +263,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
 
   return (
     <>
-      <nav ref={desktopDockRef} className="mobile-dock" data-variant={variant} data-home-dock={homeDock || undefined} data-desktop-home-dock={desktopHome && homeDock || undefined} data-desktop-floating={desktopFloating ? "true" : "false"} data-hydrated={hydrated ? "true" : "false"} aria-label={english ? "Main navigation" : "Hlavná navigácia"}>
+      <nav ref={desktopDockRef} className="mobile-dock" data-variant={variant} data-home-dock={homeDock || undefined} data-sk-home-dock={skHomeSurface || undefined} data-desktop-home-dock={desktopHome && homeDock || undefined} data-desktop-floating={desktopFloating ? "true" : "false"} data-hydrated={hydrated ? "true" : "false"} aria-label={english ? "Main navigation" : "Hlavná navigácia"}>
         {!homeDock && <button
             type="button"
             className="mobile-dock-back-top"
