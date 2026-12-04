@@ -1,62 +1,52 @@
 {
   "version": 2,
-  "base": "3b5c076c4229ca8a25747d58938398405b474cf2",
+  "base": "aabae245dc955a6f761f910a85a54b45c8600c0f",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
     "route": "CHV-HERO",
-    "snapshotSha": "1906b509fa095bb26bb5a5d4782e9397c9e1be54",
+    "snapshotSha": "80b74b8178101358f6fd785fcf373b5722f3aae3",
     "applied": [
       {
         "reference": "CHV-HERO and owner follow-up 04.12.2026",
-        "decision": "Restore the existing paid Aria launcher already verified before the inline slot change. Preserve new mobile review/form ordering, the original lower reviews, form overlap guard, desktop and unrelated pages."
+        "decision": "Reuse current bilingual HOME dock and language links; make a shared warm paint, one outline track with one inset active indicator, not overlapping offsets or new controls."
       },
       {
-        "reference": "APP-01/QA-SCOPE-01 and current exact SK HOME dock",
-        "decision": "Draw one inset shared track behind language links without CSS dimensions, changing devices or linking. Verify both reachable link targets and unchanged English paint."
+        "reference": "APP-01 and QA-SCOPE-01",
+        "decision": "Preserve both 44px hits, route and attribution metadata, independent form gate and existing browser checks. Treat HOME language routes symmetrically; no change to neighboring variants or cookie consent."
       }
     ]
   },
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Paid Hero removes the newly introduced inline transition that disappears at first fold and reappears below; reuse the previously verified viewport launcher while keeping review order and independent critical forms. SK HOME changes the shared track paint only; preserve geometry and analytics. Full browser regression retained.",
+  "scopeEvidence": "Marketing HOME SK and EN dock paint only. Active section white, Apply amber and a single language toggle with inactive transparent and indicator contained. Geometry, href, nav tracking, accessibility, and cookies unchanged. Existing guard reviews exact diff; retain full default if selector finds unrelated or uncertain changes.",
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
       "status": "updated",
-      "approvedContract": "Paid mobile Aria restored to pre-inline floating launch behavior; today’s SK HOME language track becomes visually distinct.",
+      "approvedContract": "Both HOME docks share the orange style and a single pill language switch with a visibly inset active thumb; keep navigable native links for each language.",
       "securityPreserved": true,
-      "evidence": "Require one accessible launcher outside the Hero at both breakpoints, retained review/form order, native trusted return click, anchored portrait geometry during scroll, reachable form controls, and a shared outline only in Slovak HOME. The campaign viewport matrix restores the fixed original 12 px lower inset rather than requiring the approved removed in-flow slot. HOME mobile CTA restores top/mobile layout after carousel before native input; validated real interest choices and back state, no form or production change.",
+      "evidence": "Checks both languages, mobile/desktop geometry, button and indicator dimensions, active white section and Apply separation. Desktop still asserts phone, shortcuts, inset geometry and responsive containment; real anchor, route, language events retained. Visual thumb follows only current container locale, including the route transition when router and old component may coexist briefly. Full HOME brand matrix now guards the single shared track and actual thumb instead of expecting two brightly painted language link backgrounds; all other brand/form/layout expectations retained.",
       "assertions": [
         {
-          "scenario": "Paid mobile Aria first fold and scroll",
-          "before": "Mobile used a new in-flow slot under reviews, then jumped to fixed after scrolling past it.",
-          "after": "One viewport launcher from arrival to scroll with no in-flow slot; unchanged review order and one reachable form."
+          "scenario": "Shared HOME paint",
+          "before": "English HOME still required rose current section and the Slovak-only track rule.",
+          "after": "Require exact warm outer paint, white current section and amber Apply in both locales."
         },
         {
-          "scenario": "Native paid return control and reopened chat",
-          "before": "Upward movement below a mandatory slot was required by the fixture.",
-          "after": "Verify native upward movement, a trusted hit, and unchanged route/UTM with original scroll threshold, plus matching chat open/close."
-        },
-        {
-          "scenario": "SK HOME language control",
-          "before": "Separate visual chips with no common outline.",
-          "after": "One visible rounded track surrounds two existing reachable links; English HOME remains unchanged and both languages retain actual navigation."
-        },
-        {
-          "scenario": "HOME mobile entry after carousel checks",
-          "before": "Click on mobile-only CTA without awaiting layout at the end of multi-width/scroll matrix.",
-          "after": "Require visible mobile CTA and correct top/media geometry and invoke real native activation with hit target checks; unchanged form choices, contact step, back, and no modal."
+          "scenario": "Switch cap and link geometry",
+          "before": "Two filled square link chips and rectangular outline expectations could overlap painted track at narrow widths.",
+          "after": "One 999px-radius track and one 999px-radius inset thumb; both actual links transparent and retain 44px hit areas and exact current-locale state."
         }
       ],
       "retained": [
-        "Absolute portrait SHA, chat greet, dialog route and cleanup, native taps, cookie consent, section and attribution events, 44 px hits, exact lower reviews and form identity."
+        "Real anchor click, location hash and language attribution, geometry/controls, cookie behavior, previews and forms; paid routes, Test Aria and PWA untouched."
       ],
       "isolation": {
         "strategy": "after-existing",
-        "evidence": "Separate fixture interactions and locale contexts; blocked live submissions; existing consent context reset."
+        "evidence": "Uses current bilingual browser fixture with blocked actual submissions and retains standalone consent and form CI."
       },
-      "digest": "98e5e68e1ad279ee0578cf93fda6947f4fe0d62858363ce43dac1a1b702eeb8a"
+      "digest": "8c2cd7ac2836b331cfab94dae0cfd04a6353d67eb87b74fb3bea3c129f049d75"
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
@@ -65,5 +55,5 @@
       "digest": "e2df9812a0998cea0a3c59f165d542056d8726cbce177c46ec02e162b7efca2b"
     }
   ],
-  "fingerprint": "90a79558ddbbb186c41580aab06c60997d00de9f76d90408203b6781fcb84e14"
+  "fingerprint": "b5c2d10a89fa9a4ff400e16103b3beadd955d701c9c8843a0d7f6171fe44b763"
 }

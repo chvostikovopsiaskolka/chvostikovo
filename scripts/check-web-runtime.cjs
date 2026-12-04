@@ -1279,21 +1279,29 @@ async function assertHomeDockSurface(page) {
     const m=menu.getBoundingClientRect(),lower=[...bar.querySelectorAll('.mobile-dock-item')].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect()),lang=selected.getBoundingClientRect();
     const ms=getComputedStyle(innerWidth>=1024?menu.querySelector('.mobile-dock-compact-links'):menu),ls=getComputedStyle(selected),as=active&&getComputedStyle(active),bs=getComputedStyle(bar);
     return {gap:Math.min(...lower.map(r=>r.top))-m.bottom,tray:parseFloat(ms.borderRadius)>=12&&ms.backgroundImage.includes('gradient'),
-      menuHeight:m.height,languageHeight:lang.height,languageWidth:lang.width,languageInset:parseFloat(ls.borderTopWidth),
+      menuHeight:m.height,languageHeight:lang.height,languageWidth:lang.width,languageInset:parseFloat(getComputedStyle(selected,'::before').top),
       activeInset:!!as&&parseFloat(as.borderTopWidth)>=2&&as.backgroundClip==='padding-box',
       glass:bs.backgroundImage.includes('gradient')&&(bs.backdropFilter||bs.webkitBackdropFilter||'').includes('blur'),
       lowerTargets:lower.every(r=>r.height>=44)};
   });
   if(brandPreviewCandidate){
     const upper=await page.locator('[data-home-menu]').evaluate(el=>{const language=el.querySelector('[data-language-switch]'),selected=language.querySelector('[aria-current="page"]');return {radius:parseFloat(getComputedStyle(selected).borderTopLeftRadius),trackRadius:parseFloat(getComputedStyle(language,'::before').borderTopLeftRadius),desktop:innerWidth>=1024,labels:[...el.querySelectorAll('.mobile-dock-compact-links a span')].filter(s=>s.getClientRects().length).map(s=>({font:parseFloat(getComputedStyle(s).fontSize),nowrap:getComputedStyle(s).whiteSpace==='nowrap',fits:s.scrollWidth<=s.clientWidth+1}))};});
-    if(upper.radius<8||upper.radius>14||upper.trackRadius<8||upper.trackRadius>14||upper.desktop&&upper.labels.some(l=>l.font!==12||!l.nowrap||!l.fits))throw new Error('Upper dock labels/language shape '+JSON.stringify(upper));
+    if(upper.radius<22||upper.trackRadius<22||upper.desktop&&upper.labels.some(l=>l.font!==12||!l.nowrap||!l.fits))throw new Error('Upper dock labels/language shape '+JSON.stringify(upper));
   }
   const track=await page.locator('.mobile-dock[data-home-dock] [data-language-switch]').evaluate(el=>{
     const css=getComputedStyle(el,'::before'),links=[...el.querySelectorAll('a')],a=links[0].getBoundingClientRect(),b=links[1].getBoundingClientRect();
-    return {sk:el.closest('[data-sk-home-dock]')!==null,shared:css.outlineStyle==='solid'&&css.outlineWidth==='1px'&&css.outlineColor==='rgb(135, 64, 4)'&&css.outlineOffset==='-1px',
-      targets:links.length===2&&a.width>=44&&a.height>=44&&b.width>=44&&b.height>=44&&a.right<=b.left+1,selected:links.filter(l=>l.getAttribute('aria-current')==='page').length===1};
+    const current=links.filter(l=>l.getAttribute('aria-current')==='page'),active=current[0],idle=links.find(l=>l!==active),thumb=getComputedStyle(active,'::before');
+    const inset=['top','right','bottom','left'].every(k=>parseFloat(thumb[k])>=parseFloat(css[k])+2);
+    const bar=el.closest('.mobile-dock-bar'),section=bar.querySelector('.mobile-dock-item[aria-current="location"]'),apply=bar.querySelector('.mobile-dock-apply');
+    return {shared:css.backgroundColor==='rgb(255, 228, 186)'&&css.boxShadow.includes('rgb(135, 64, 4)')&&parseFloat(css.borderRadius)>=22,
+      thumb:thumb.content!=='none'&&thumb.backgroundColor==='rgb(135, 64, 4)'&&parseFloat(thumb.borderRadius)>=22&&inset,
+      matte:links.every(l=>getComputedStyle(l).backgroundColor==='rgba(0, 0, 0, 0)')&&getComputedStyle(idle,'::before').content==='none',
+      paint:getComputedStyle(bar).backgroundColor==='rgb(255, 202, 128)'&&getComputedStyle(section).backgroundColor==='rgb(255, 255, 255)'&&getComputedStyle(apply).backgroundColor==='rgb(255, 164, 20)',
+      ink:getComputedStyle(active).color==='rgb(255, 255, 255)'&&getComputedStyle(idle).color==='rgb(38, 50, 43)',
+      targets:links.length===2&&a.width>=44&&a.height>=44&&b.width>=44&&b.height>=44&&a.right<=b.left+1,
+      selected:current.length===1&&active.lang===el.dataset.languageSwitch&&links.map(l=>l.lang).join(',')==='sk,en'};
   });
-  if(track.shared!==track.sk||!track.targets||!track.selected)throw new Error('Shared SK/EN language switch surface '+JSON.stringify(track));
+  if(Object.values(track).some(ok=>!ok))throw new Error('Bilingual shared track and single contained thumb '+JSON.stringify(track));
   if(state.gap<1||!state.tray||state.menuHeight>46||state.languageHeight<44||state.languageWidth<44||state.languageInset<5||!state.activeInset||!state.glass||!state.lowerTargets)throw new Error('Compact liquid home dock '+JSON.stringify(state));
 }
 
@@ -1320,9 +1328,9 @@ async function assertCompactHomeMenu(page,en) {
   if(!await page.evaluate(()=>!!(document.querySelector('[data-home-puppy-checker]')?.compareDocumentPosition(document.querySelector('[data-home-pricing-columns]'))&Node.DOCUMENT_POSITION_FOLLOWING)))throw new Error('Puppy checker must precede pricing');
 }
 
-// SK HOME selects white; both EN layouts retain their original rose locator.
+// Both HOME locales share the white current-section state.
 async function assertHomeDockActiveColor(page,en,section='top') {
-  const expectedColor=en?'rgb(248, 221, 236)':'rgb(255, 255, 255)';
+  const expectedColor='rgb(255, 255, 255)';
   const expectedPath=en?'/en/dog-daycare-kosice':'/';
   const selector='.mobile-dock[data-home-dock] .mobile-dock-item[aria-current="location"]';
   try {
@@ -1474,8 +1482,8 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
         },en);
         const geometry=await dock.evaluate((el,en)=>{
           const bar=el.querySelector('.mobile-dock-bar'),r=bar.getBoundingClientRect(),slot=el.getBoundingClientRect(),logo=el.querySelector('[data-desktop-dock-logo]'),links=[...el.querySelectorAll('a,button')].filter(x=>x.getClientRects().length);
-          const boxes=links.map(x=>x.getBoundingClientRect()), menu=el.querySelector('[data-home-menu]'), upper=menu.querySelector('.mobile-dock-compact-links').getBoundingClientRect(), phone=menu.querySelector('[data-home-dock-phone]').getBoundingClientRect(), lang=menu.querySelector('[data-language-switch]'), langBox=lang.getBoundingClientRect(), selected=lang.querySelector('[aria-current="page"]'), chip=selected.getBoundingClientRect(), chipStyle=getComputedStyle(selected), track=getComputedStyle(lang,'::before'), logoBox=logo.getBoundingClientRect(), lower=[...bar.querySelectorAll('.mobile-dock-item')].filter(x=>x.getClientRects().length).map(x=>x.getBoundingClientRect()), hero=el.previousElementSibling?.getBoundingClientRect();
-          return {centered:Math.abs((upper.left+upper.right-r.left-r.right)/2)<2,rightControls:phone.left>=upper.right+4&&langBox.left>=phone.right&&Math.abs(langBox.right-(r.right-11))<=2&&Math.abs(phone.top-langBox.top)<2&&getComputedStyle(menu,'::after').backgroundImage.includes('gradient'),languageContained:chip.left+parseFloat(chipStyle.borderLeftWidth)>=langBox.left+parseFloat(track.left)+1&&chip.right-parseFloat(chipStyle.borderRightWidth)<=langBox.right-parseFloat(track.right)-1&&chip.top+parseFloat(chipStyle.borderTopWidth)>=langBox.top+parseFloat(track.top)+2&&chip.bottom-parseFloat(chipStyle.borderBottomWidth)<=langBox.bottom-parseFloat(track.bottom)-2&&chipStyle.backgroundClip==='padding-box',width:r.width<=980.5,shortcut:el.querySelector('[data-desktop-only-shortcut]')?.getBoundingClientRect().width>0,upperLinks:[...el.querySelectorAll('[data-home-menu] .mobile-dock-compact-links a')].filter(a=>a.getClientRects().length).map(a=>new URL(a.href).hash),fits:r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&bar.scrollWidth<=bar.clientWidth+1&&r.bottom<=slot.bottom+1,targets:boxes.every(b=>b.height>=44),separate:boxes.every((b,i)=>boxes.every((a,j)=>i===j||a.right<=b.left+1||b.right<=a.left+1||a.bottom<=b.top+1||b.bottom<=a.top+1)),header:!!document.querySelector('header.fixed'),logo:Math.abs(logoBox.width-108)<1&&logoBox.right<=upper.left-4&&logoBox.bottom<=lower[0].top+1,rows:lower.length>=5&&lower.every(b=>b.top>=upper.bottom-1&&Math.abs(b.top-lower[0].top)<2),slot:el.previousElementSibling?.id==='top'&&slot.height>=108&&slot.top>=hero.bottom-1&&(!en||r.top>=hero.bottom-1),initialVisibility:en||r.bottom<=innerHeight+1};
+          const boxes=links.map(x=>x.getBoundingClientRect()), menu=el.querySelector('[data-home-menu]'), upper=menu.querySelector('.mobile-dock-compact-links').getBoundingClientRect(), phone=menu.querySelector('[data-home-dock-phone]').getBoundingClientRect(), lang=menu.querySelector('[data-language-switch]'), langBox=lang.getBoundingClientRect(), selected=lang.querySelector('[aria-current="page"]'), chip=selected.getBoundingClientRect(), chipStyle=getComputedStyle(selected,'::before'), track=getComputedStyle(lang,'::before'), logoBox=logo.getBoundingClientRect(), lower=[...bar.querySelectorAll('.mobile-dock-item')].filter(x=>x.getClientRects().length).map(x=>x.getBoundingClientRect()), hero=el.previousElementSibling?.getBoundingClientRect();
+          return {centered:Math.abs((upper.left+upper.right-r.left-r.right)/2)<2,rightControls:phone.left>=upper.right+4&&langBox.left>=phone.right&&Math.abs(langBox.right-(r.right-11))<=2&&Math.abs(phone.top-langBox.top)<2&&getComputedStyle(menu,'::after').backgroundImage.includes('gradient'),languageContained:chip.left+parseFloat(chipStyle.left)>=langBox.left+parseFloat(track.left)+2&&chip.right-parseFloat(chipStyle.right)<=langBox.right-parseFloat(track.right)-2&&chip.top+parseFloat(chipStyle.top)>=langBox.top+parseFloat(track.top)+2&&chip.bottom-parseFloat(chipStyle.bottom)<=langBox.bottom-parseFloat(track.bottom)-2&&parseFloat(chipStyle.borderRadius)>=22,width:r.width<=980.5,shortcut:el.querySelector('[data-desktop-only-shortcut]')?.getBoundingClientRect().width>0,upperLinks:[...el.querySelectorAll('[data-home-menu] .mobile-dock-compact-links a')].filter(a=>a.getClientRects().length).map(a=>new URL(a.href).hash),fits:r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&bar.scrollWidth<=bar.clientWidth+1&&r.bottom<=slot.bottom+1,targets:boxes.every(b=>b.height>=44),separate:boxes.every((b,i)=>boxes.every((a,j)=>i===j||a.right<=b.left+1||b.right<=a.left+1||a.bottom<=b.top+1||b.bottom<=a.top+1)),header:!!document.querySelector('header.fixed'),logo:Math.abs(logoBox.width-108)<1&&logoBox.right<=upper.left-4&&logoBox.bottom<=lower[0].top+1,rows:lower.length>=5&&lower.every(b=>b.top>=upper.bottom-1&&Math.abs(b.top-lower[0].top)<2),slot:el.previousElementSibling?.id==='top'&&slot.height>=108&&slot.top>=hero.bottom-1&&(!en||r.top>=hero.bottom-1),initialVisibility:en||r.bottom<=innerHeight+1};
         },en);
         await assertHomeDockActiveColor(page,en);
         await assertHomeDockSurface(page);
@@ -1499,7 +1507,7 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
       const activeUpper=page.locator('[data-desktop-home-dock] [data-home-menu] a[href$="#'+spacesId+'"]');
       await activeUpper.waitFor({state:'visible'});
       await page.waitForFunction(id=>document.querySelector('[data-desktop-home-dock] [data-home-menu] a[href$="#'+id+'"]')?.getAttribute('aria-current')==='location',spacesId);
-      const upperPaint=await activeUpper.evaluate((el,expectedColor)=>{const s=getComputedStyle(el),b=el.getBoundingClientRect(),p=el.parentElement.getBoundingClientRect();const state={color:s.backgroundColor,clip:s.backgroundClip,border:parseFloat(s.borderTopWidth),top:b.top+3-p.top,bottom:p.bottom-b.bottom+3,left:b.left+3-p.left,right:p.right-b.right+3};return {...state,ok:state.color===expectedColor&&state.clip==='padding-box'&&state.border>=3&&Math.min(state.top,state.bottom,state.left,state.right)>=2};},en?'rgb(248, 221, 236)':'rgb(255, 255, 255)');
+      const upperPaint=await activeUpper.evaluate((el,expectedColor)=>{const s=getComputedStyle(el),b=el.getBoundingClientRect(),p=el.parentElement.getBoundingClientRect();const state={color:s.backgroundColor,clip:s.backgroundClip,border:parseFloat(s.borderTopWidth),top:b.top+3-p.top,bottom:p.bottom-b.bottom+3,left:b.left+3-p.left,right:p.right-b.right+3};return {...state,ok:state.color===expectedColor&&state.clip==='padding-box'&&state.border>=3&&Math.min(state.top,state.bottom,state.left,state.right)>=2};},'rgb(255, 255, 255)');
       if(!upperPaint.ok)throw new Error('Active upper navigation chip exceeds tray '+JSON.stringify(upperPaint));
     }
     console.log('PASS bilingual navigation, responsive menu and consented PageView '+engine);
@@ -4632,10 +4640,13 @@ async function assertReviewCandidate(browser,engine){
                       const active=bar.querySelector('.mobile-dock-item[aria-current="location"]');
                       const sk=visible('[data-language-switch] a[lang="sk"]');
                       const en=visible('[data-language-switch] a[lang="en"]');
+                      const pill=sk?.parentElement,thumb=sk&&getComputedStyle(sk,'::before');
                       return dock.hasAttribute('data-sk-home-dock') && tone(bar)==='rgb(255, 202, 128)' &&
                         (!active || tone(active)==='rgb(255, 255, 255)') &&
-                        tone(visible('.mobile-dock-apply'))==='rgb(255, 164, 20)' &&
-                        (!sk || tone(sk)==='rgb(135, 64, 4)') && (!en || tone(en)==='rgb(255, 245, 227)');
+                        tone(visible('.mobile-dock-apply'))==='rgb(255, 164, 20)' && !!pill && !!en &&
+                        tone(sk)==='rgba(0, 0, 0, 0)' && tone(en)==='rgba(0, 0, 0, 0)' &&
+                        getComputedStyle(pill,'::before').boxShadow.includes('rgb(135, 64, 4)') &&
+                        thumb.backgroundColor==='rgb(135, 64, 4)' && getComputedStyle(en,'::before').content==='none';
                     })(),
                     mainMenuOrder:[...dock.querySelectorAll('.mobile-dock-bar > a')].filter(el=>el.getClientRects().length).map(el=>el.getAttribute('href')).join('|')===(innerWidth<1024?'/|/#cennik|/#podmienky|/#priestory|/produkty':'/|/#o-nas|/#cennik|/#podmienky|/produkty') && dock.querySelector('.mobile-dock-apply')?.textContent.includes('Prihláška'),
                     benefitChipsSingleRow:benefitPills.length===3 && benefitPills.every(r=>Math.abs(r.top-benefitPills[0].top)<2),
