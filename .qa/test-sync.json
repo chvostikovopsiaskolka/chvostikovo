@@ -1,10 +1,10 @@
 {
   "version": 1,
   "base": "223f41fd4eba22fad75e383fbbd9fc541adac000",
-  "fingerprint": "4719b127f21116f59e53f6872b0bdcc34e0ddb09a3d99f77d396a23988390f9a",
+  "fingerprint": "e4994b81f914aa00912c68edbae0dab897994b10c420fc211d045eedfcf42ddb",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "PWA v478 only: exact transparent public Aria asset reused locally on the new-account form, not loader. Confirm your dates and white-on-orange chosen No transport, booking drag uses existing full pink feed. Motion/contrast changes scoped to menu and booking, links/states/input behavior untouched.",
+  "scopeEvidence": "PWA v478 only: exact transparent public Aria asset reused locally on the new-account form, not loader. Confirm your dates and white-on-orange chosen No transport, booking drag uses existing full pink feed. Motion/contrast changes scoped to menu and booking, links/states/input behavior untouched. Existing qa-test-sync decodes Git show output as UTF-8 before hashing, including the WebP; raw asset identity independently retained as Git blob 26063fb1 and SHA-256 3d66c2db.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
