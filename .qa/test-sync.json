@@ -1,10 +1,10 @@
 {
   "version": 1,
   "base": "b7c1bbc52e770d27f206dd05fc54ed4d5e65daf8",
-  "fingerprint": "7300de4bdfe14101d1acf135c4fc789796e0500887d11aaead2d892aef99b941",
+  "fingerprint": "567ca6800615f5843565cde98bc3cc98d8f5a8f38a5d8d6cd832f82b3e348016",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Owner-directed isolated v483 draft #663 follow-up, no merge or production rollout. Preserve exact existing app/head image and version stamps; change the presentation of cold Aria, static signup, December ornaments and selected taxi/date colors only. SW, app.js, booking/Auth handlers, telemetry, browser gates, workflow fallback and prior functional tests stay unchanged. Local comparison uses exact v482 base and v483 candidate rather than rewriting the release. Sunset outside December and no anonymous hats remain.",
+  "scopeEvidence": "Owner-directed v483 draft #663 refinement, no merge or production rollout. Exact v482 base; R3 refines Aria presentation and December ornament placement, retains R2 date and taxi contrast. Same existing photo, version, booking and Auth handlers, SW, telemetry and mandatory CI. A Bratislava cold-boot month class is purely decorative without gating readiness or reading a session.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
@@ -128,23 +128,23 @@
     {
       "path": "tests/customer-android-dock-v389-browser.cjs",
       "status": "updated",
-      "digest": "6dda9ed1bfcad03da40ad0257580b479f13cdfd66d8c2449a2bb062ef3c34747",
-      "evidence": "Compare the real draft against the explicitly revised owner design; the tested functional flow and mandatory coverage stay in place.",
-      "approvedContract": "Cold dots move from separate row and zero-dot interval to inline 1, 2, 3, 1, or three static in reduced motion.",
+      "digest": "bbfda709a85b77b7ba465b61dbf3f54f24aea99f023c2a67be3c3fa2243c6b20",
+      "evidence": "Reviewed owner-requested visual behavior in the existing isolated fixture; keep original workflow and security regressions.",
+      "approvedContract": "Cold inline dots fit a staggered bubble and remain 1, 2, 3, 1 or static in reduced motion.",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "Cold dots move from separate row and zero-dot interval to inline 1, 2, 3, 1, or three static in reduced motion.",
-          "before": "Separate dots, zero-dot reset and inherited motion.",
-          "after": "Inline dots fit the existing centered loader, cycle 1→2→3→1 and use a static reduced-motion state."
+          "scenario": "Cold inline dots fit a staggered bubble and remain 1, 2, 3, 1 or static in reduced motion.",
+          "before": "R2 assumed centered bubble.",
+          "after": "Check right-hand bubble and dots fit with no regression to motion, dock and scroll."
         }
       ],
       "retained": [
-        "Synthetic accounts only; preserve functional workflow, controls, focus, privacy and every existing security assertion."
+        "Preserve functional workflow, privacy controls, and security assertions; no real user, reservation or backend writes."
       ],
       "isolation": {
         "strategy": "after-existing",
-        "evidence": "Uses the existing isolated tests and mocked network in this browser fixture; no real user, reservation or backend write."
+        "evidence": "The existing local fixture isolates these assertions from production state."
       }
     },
     {
@@ -162,23 +162,23 @@
     {
       "path": "tests/customer-auth-v418-browser.cjs",
       "status": "updated",
-      "digest": "1e222ce72b03c15a71fe845c80219516e2a691477b98b9073b68d7d57145e221",
-      "evidence": "Compare the real draft against the explicitly revised owner design; the tested functional flow and mandatory coverage stay in place.",
-      "approvedContract": "Signup is static and within the frame; cold boot moves once to center before revealing the bubble.",
+      "digest": "2cec9464162f4ebd376162e845d52629f78680fe1dec5a29df15b0d7edf113fa",
+      "evidence": "Reviewed owner-requested visual behavior in the existing isolated fixture; keep original workflow and security regressions.",
+      "approvedContract": "Compact static Aria remains inside signup with a pink emphasis and orange static ellipsis; cold portrait enters left before revealing the shared seamless bubble above and to its right.",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "Signup is static and within the frame; cold boot moves once to center before revealing the bubble.",
-          "before": "Signup applied shared animation and permitted the head to be cropped.",
-          "after": "Signup geometry requires the entire head and static style; loading checks start and final position, delayed bubble, immediate hide and both motion modes."
+          "scenario": "Compact static Aria remains inside signup with a pink emphasis and orange static ellipsis; cold portrait enters left before revealing the shared seamless bubble above and to its right.",
+          "before": "R2 put a large head below a centered bubble and composed the tail separately.",
+          "after": "One SVG contour matches in signup and cold boot; validate geometry, both languages, reduced motion and synchronous real hide behavior."
         }
       ],
       "retained": [
-        "Synthetic accounts only; preserve functional workflow, controls, focus, privacy and every existing security assertion."
+        "Preserve functional workflow, privacy controls, and security assertions; no real user, reservation or backend writes."
       ],
       "isolation": {
         "strategy": "after-existing",
-        "evidence": "Uses the existing isolated tests and mocked network in this browser fixture; no real user, reservation or backend write."
+        "evidence": "The existing local fixture isolates these assertions from production state."
       }
     },
     {
@@ -322,23 +322,23 @@
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
       "status": "updated",
-      "digest": "f301b4699508f1ebb25067122e28f3f64851c3e990cc855d2996a64138c5caac",
-      "evidence": "Compare the real draft against the explicitly revised owner design; the tested functional flow and mandatory coverage stay in place.",
-      "approvedContract": "Profile/calendar ornaments are attached with independently animated halos, foliage above the calendar and one wreath on reservations; date has white ink on darker orange.",
+      "digest": "57d331ccda3291b371c507758196a09e56004fc0c5dcb3c4f21b1ad38692d275",
+      "evidence": "Reviewed owner-requested visual behavior in the existing isolated fixture; keep original workflow and security regressions.",
+      "approvedContract": "Attach profile cable to outer card lower edge for one and two dogs, place one angled wreath on reservations corner, and seat hats over right-hand photo corners.",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "Profile/calendar ornaments are attached with independently animated halos, foliage above the calendar and one wreath on reservations; date has white ink on darker orange.",
-          "before": "Full-width light strips, photo-interior hats, wreath on light strip and old date color.",
-          "after": "Pinned strands, visibly overlapping hats, upper foliage, static reduced-motion glow and reservation-edge wreath with selected day contrast."
+          "scenario": "Attach profile cable to outer card lower edge for one and two dogs, place one angled wreath on reservations corner, and seat hats over right-hand photo corners.",
+          "before": "R2 used green pin dots and suspended the wire lower; the wreath and hats were smaller.",
+          "after": "Check actual card contact, corner offset and rotation, plus all existing December, privacy, calendar and functional checks."
         }
       ],
       "retained": [
-        "Synthetic accounts only; preserve functional workflow, controls, focus, privacy and every existing security assertion."
+        "Preserve functional workflow, privacy controls, and security assertions; no real user, reservation or backend writes."
       ],
       "isolation": {
         "strategy": "after-existing",
-        "evidence": "Uses the existing isolated tests and mocked network in this browser fixture; no real user, reservation or backend write."
+        "evidence": "The existing local fixture isolates these assertions from production state."
       }
     },
     {
@@ -625,9 +625,25 @@
     },
     {
       "path": "tests/loading-motion-v317.cjs",
-      "status": "current",
-      "digest": "f5bff81e5ae8d70548a4b18bbb6f16f3bac898b28681ba44f6361a6e435a6328",
-      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
+      "status": "updated",
+      "digest": "d854ddb313c66384473129f3129c96e5610ccd01ce3b92d1427de4429ecf2775",
+      "evidence": "Reviewed owner-requested visual behavior in the existing isolated fixture; keep original workflow and security regressions.",
+      "approvedContract": "Cold Aria hat appears only in December by Europe/Bratislava without altering readiness.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Cold Aria hat appears only in December by Europe/Bratislava without altering readiness.",
+          "before": "Cold boot did not expose a seasonal marker.",
+          "after": "Probe synthetic November→December and December→January instants before sign-in while preserving the original in-app timing assertions."
+        }
+      ],
+      "retained": [
+        "Preserve functional workflow, privacy controls, and security assertions; no real user, reservation or backend writes."
+      ],
+      "isolation": {
+        "strategy": "after-existing",
+        "evidence": "The existing local fixture isolates these assertions from production state."
+      }
     },
     {
       "path": "tests/reservation-taxi-v327.mjs",

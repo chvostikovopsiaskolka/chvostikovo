@@ -106,9 +106,9 @@ if([320,390].includes(width)){
   const line=await boot.locator('.customer-boot-message-v474').evaluate(n=>{
    const r=document.createRange();r.selectNodeContents(n.firstElementChild);
    const text=r.getBoundingClientRect(),dots=n.querySelector('.customer-boot-dots-v474').getBoundingClientRect(),box=n.getBoundingClientRect();
-   return {textFits:text.left>=box.left+8&&text.right<=box.right-8,bubbleCenter:Math.abs((box.left+box.right)/2-innerWidth/2),inside:box.left>=0&&box.right<=innerWidth&&dots.left>=box.left+8&&dots.right<=box.right-8&&dots.bottom<=box.bottom};
+   return {textFits:text.left>=box.left+8&&text.right<=box.right-8,bubbleToRight:(box.left+box.right)/2>innerWidth/2+12,inside:box.left>=0&&box.right<=innerWidth&&dots.left>=box.left+8&&dots.right<=box.right-8&&dots.bottom<=box.bottom};
   });
-  assert(line.textFits&&line.bubbleCenter<1&&line.inside,'centered Aria bubble and inline loading dots fit '+language+' '+width+': '+JSON.stringify(line));
+  assert(line.textFits&&line.bubbleToRight&&line.inside,'staggered Aria bubble and inline loading dots fit '+language+' '+width+': '+JSON.stringify(line));
  }
  await page.evaluate(()=>window.ChvostikovoLocale.setLanguage('sk'));
  assert.equal(await boot.locator('[data-lane=down]').count(),12);assert.equal(await boot.locator('[data-lane=up]').count(),12);

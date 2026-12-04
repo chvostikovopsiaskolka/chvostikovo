@@ -26,7 +26,7 @@ async function assertWinter({page,errors},w,locale='sk'){
   await overview.waitFor();
   assert.equal(await overview.count(),1);
   assert.equal(await overview.evaluate(el=>el.previousElementSibling.id),'bookingDogProfile');
-  assert.equal(await overview.evaluate(el=>el.getBoundingClientRect().top>=el.previousElementSibling.getBoundingClientRect().bottom-6),true,'wire lies below dog card');
+  assert.equal(await overview.evaluate(el=>Math.abs(el.getBoundingClientRect().top-el.previousElementSibling.getBoundingClientRect().bottom)<=1),true,'wire meets the lower edge of the complete dog card');
   assert.deepEqual(await page.locator('.bottom-nav').boundingBox(),baseNav,'seasonal activation never moves the viewport dock');
   const light=await overview.evaluate(el=>({bg:getComputedStyle(el).backgroundImage,h:el.getBoundingClientRect().height,hit:getComputedStyle(el).pointerEvents,aria:el.getAttribute('aria-hidden'),nodes:el.children.length}));
   assert.match(light.bg,/data:image\/svg/);assert.equal(light.h,32);assert.equal(light.hit,'none');assert.equal(light.aria,'true');assert.equal(light.nodes,0);
@@ -35,10 +35,13 @@ async function assertWinter({page,errors},w,locale='sk'){
   assert.equal(await ownPhotos.count(),await page.evaluate(()=>state.data.dogs.length));
   for(const photo of await ownPhotos.all()){
    const hat=await photo.evaluate(e=>{const s=getComputedStyle(e,'::after');return{position:s.position,hit:s.pointerEvents,bg:s.backgroundImage,w:parseFloat(s.width),top:s.top,right:s.right,animation:s.animationName}});
-   assert.equal(hat.position,'absolute');assert.equal(hat.hit,'none');assert.match(hat.bg,/data:image\/svg/);assert(hat.w>=34);assert.equal(hat.top,'-13px');assert.equal(hat.right,'-7px');assert.equal(hat.animation,'none');
+   assert.equal(hat.position,'absolute');assert.equal(hat.hit,'none');assert.match(hat.bg,/data:image\/svg/);assert(hat.w>=35);assert(parseFloat(hat.top)<=-15);assert(parseFloat(hat.right)<0);assert.equal(hat.animation,'none');
   }
   assert.equal(await profile.evaluate(e=>getComputedStyle(e,'::before').backgroundImage),'none','no hat on the card corner');
-  assert.match(await page.locator('#designNearest').evaluate(e=>getComputedStyle(e,'::after').backgroundImage),/data:image\/svg/,'one wreath belongs to reservation card');
+  const wreath=await page.locator('#designNearest').evaluate(e=>{const s=getComputedStyle(e,'::after');return{image:s.backgroundImage,width:parseFloat(s.width),right:parseFloat(s.right),transform:s.transform};});
+  assert.match(wreath.image,/data:image\/svg/,'one wreath belongs to reservation card');
+  assert(wreath.width>=44&&Math.abs(wreath.right)<=4&&wreath.transform!=='none','wreath sits tilted on the actual corner');
+  assert.match(await overview.evaluate(e=>getComputedStyle(e,'::after').backgroundImage),/data:image\/svg/,'ends use wire curves instead of pin dots');
   assert.equal(await overview.evaluate(e=>getComputedStyle(e,'::before').animationName),'none','reduced motion uses static glow');
   await page.emulateMedia({reducedMotion:'no-preference'});
   assert.equal(await overview.evaluate(e=>getComputedStyle(e,'::before').animationName),'customer-winter-glow');

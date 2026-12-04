@@ -87,6 +87,10 @@ const fixture=require('./liquid-v3-fixture.cjs');
     await page.waitForTimeout(420);
     assert.equal(await bubble.textContent(),locale==='en'?'Just a few more details and you’re in daycare…':'Už len pár údajov a ste v škôlke…');
     assert.equal(await head.evaluate(e=>getComputedStyle(e).animationName),'none');
+    assert.equal(await bubble.locator('strong').textContent(),locale==='en'?'details':'pár údajov');
+    assert.equal(await bubble.locator('.customer-aria-static-dots-v483').evaluate(e=>getComputedStyle(e).color+':'+getComputedStyle(e).animationName),'rgb(195, 92, 20):none');
+    assert.equal(await bubble.locator('.customer-aria-outline-v483 path').count(),1,'one unbroken fill and stroke');
+
     const geometry=await row.evaluate(el=>{const r=el.getBoundingClientRect(),h=el.querySelector('img').getBoundingClientRect(),b=el.querySelector('p').getBoundingClientRect(),field=document.getElementById('signupName').getBoundingClientRect();return{fit:h.left>=r.left&&h.right<=b.left&&b.right<=innerWidth,clear:field.top>=r.bottom,overflow:document.documentElement.scrollWidth>innerWidth}});
     assert.deepEqual(geometry,{fit:true,clear:true,overflow:false});
     await head.evaluate(e=>{window.__ariaHead=e;window.__ariaStarts=0;e.addEventListener('animationstart',()=>__ariaStarts++);});
@@ -99,19 +103,23 @@ const fixture=require('./liquid-v3-fixture.cjs');
     const boot=page.locator('#loading .customer-boot-aria-v482');
     await boot.locator('img').evaluate(e=>e.decode());
     assert.equal(await boot.locator('.customer-boot-message-v474>span:first-child').textContent(),locale==='en'?'Just a few more steps to daycare':'Už len pár krokov a ste v škôlke');
-    assert.equal(await boot.locator('img').evaluate(e=>getComputedStyle(e).animationName),motion==='reduce'?'none':'customer-aria-entry-v482');
+    assert.equal(await boot.locator('.customer-boot-portrait-v483').evaluate(e=>getComputedStyle(e).animationName),motion==='reduce'?'none':'customer-aria-entry-v482');
     assert.equal(await page.locator('.customer-boot-paws-v474 svg').count(),24);
-    assert.equal(await boot.evaluate(el=>{const r=el.querySelector('.customer-aria-bubble-v482').getBoundingClientRect();return Math.abs((r.left+r.right)/2-innerWidth/2)<1&&el.querySelector('img').getBoundingClientRect().top>=r.bottom&&getComputedStyle(el).pointerEvents==='none'}),true);
+    assert.equal(await boot.locator('strong').textContent(),locale==='en'?'Just a few more steps':'Už len pár krokov');
+    assert.equal(await boot.locator('.customer-aria-outline-v483 path').getAttribute('d'),await bubble.locator('.customer-aria-outline-v483 path').getAttribute('d'),'same continuous contour in both views');
     await boot.evaluate(async (el,motion)=>{
-     const head=el.querySelector('img'),bubble=el.querySelector('.customer-aria-bubble-v482');
+     const head=el.querySelector('.customer-boot-portrait-v483'),bubble=el.querySelector('.customer-aria-bubble-v482');
      const ha=head.getAnimations()[0], ba=bubble.getAnimations()[0];
+     const settled=()=>{const h=head.getBoundingClientRect(),b=bubble.getBoundingClientRect(),g=el.getBoundingClientRect();
+      return h.left>=g.left&&h.right<=b.left+1&&h.top>b.top+10&&h.top<b.bottom&&b.right<=innerWidth&&getComputedStyle(el).pointerEvents==='none';
+     };
      if(motion==='reduce'){
-      if(ha||ba||getComputedStyle(bubble).opacity!=='1')throw Error('reduced motion is static and visible');
+      if(ha||ba||getComputedStyle(bubble).opacity!=='1'||!settled())throw Error('reduced motion is static and visible');
      } else {
       await Promise.all([ha.ready,ba.ready]);ha.pause();ba.pause();ha.currentTime=120;ba.currentTime=120;
-      if(getComputedStyle(bubble).opacity!=='0'||head.getBoundingClientRect().left>=innerWidth/2-head.getBoundingClientRect().width/2)throw Error('bubble has to wait until the moving head arrives');
+      if(getComputedStyle(bubble).opacity!=='0'||head.getBoundingClientRect().left>=el.getBoundingClientRect().left)throw Error('bubble has to wait until the moving head arrives');
       ha.finish();ba.finish();
-      if(getComputedStyle(bubble).opacity!=='1'||Math.abs((head.getBoundingClientRect().left+head.getBoundingClientRect().right)/2-innerWidth/2)>1)throw Error('loader settles head in the center and reveals the bubble');
+      if(getComputedStyle(bubble).opacity!=='1'||!settled())throw Error('loader settles the head left and lower, then reveals the speech bubble');
      }
      document.querySelectorAll('.customer-boot-paws-v474 svg').forEach(e=>e.getAnimations().forEach(a=>{a.pause();a.currentTime=1200}));
     },motion);

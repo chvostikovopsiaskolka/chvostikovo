@@ -1,10 +1,12 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict'),{JSDOM}=require('./shared-v244/node_modules/jsdom');
-async function scenario(agent){
+async function scenario(agent,iso,winter){
  const dom=new JSDOM(fs.readFileSync('index.html','utf8'),{runScripts:'outside-only',pretendToBeVisual:true,url:'https://loading.fixture'}),w=dom.window;
  Object.defineProperty(w.navigator,'userAgent',{value:agent});let next=1,queue=new Map(),change;const reduced={matches:false,addEventListener:(type,fn)=>change=fn};
  w.matchMedia=()=>reduced;w.requestAnimationFrame=fn=>{const id=next++;queue.set(id,fn);return id};w.cancelAnimationFrame=id=>queue.delete(id);
  const advance=time=>{const tasks=[...queue.values()];queue.clear();tasks.forEach(fn=>fn(time))};
+ const NativeDate=w.Date;w.Date=class extends NativeDate{constructor(){super(iso)}};
  new vm.Script(fs.readFileSync('loading-motion.js','utf8')).runInContext(dom.getInternalVMContext());
+ assert.equal(w.document.documentElement.classList.contains('customer-boot-winter-v483'),winter,'hat uses Bratislava month independently of authentication');
  assert.equal(queue.size,0,'cold paw loader does not run the hidden legacy orbit');assert.equal(w.document.querySelectorAll('.customer-boot-paws-v474 svg').length,24);assert.equal(w.document.querySelectorAll('.customer-boot-shapes-v474').length,0,'No decorative skeleton in cold boot DOM');w.document.getElementById('loading').classList.add('in-app');await Promise.resolve();assert.equal(queue.size,1);
  try{
   const paw=w.document.querySelector('.concept-paw'),ring=w.document.querySelector('.concept-ring-arc'),loading=w.document.getElementById('loading');assert(paw);assert.equal(paw.querySelector('svg').getAttribute('viewBox'),'0 0 64 64');assert.equal(paw.querySelector('use').getAttribute('transform'),'translate(-1 2.5)');
@@ -17,4 +19,4 @@ async function scenario(agent){
   reduced.matches=false;change();advance(9016);assert(Number(paw.style.transform.match(/scale\((.+)\)/)[1])>=1);
  }finally{w.close()}
 }
-(async()=>{await scenario('Mozilla/5.0 (Linux; Android 14) Chrome/130');await scenario('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15');console.log('PASS loader frame lifecycle: smooth full breathing cycle, centred stable HTML box, arc motion, reduced-motion, hide/resume for iOS/Android user agents. Physical rendering unobserved.');})().catch(e=>{console.error(e);process.exitCode=1});
+(async()=>{await scenario('Mozilla/5.0 (Linux; Android 14) Chrome/130','2026-11-30T23:00:00Z',true);await scenario('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15','2026-12-31T23:00:00Z',false);console.log('PASS loader frame lifecycle: smooth full breathing cycle, centred stable HTML box, arc motion, reduced-motion, hide/resume for iOS/Android user agents. Physical rendering unobserved.');})().catch(e=>{console.error(e);process.exitCode=1});

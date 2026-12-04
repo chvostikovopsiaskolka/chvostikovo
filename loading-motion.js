@@ -1,6 +1,11 @@
 /* Isolated, frame-synchronised loading indicator; no application data access. */
 (() => {
   'use strict';
+  // This only decorates cold boot; dashboard ornaments still depend on sign-in.
+  try{
+    const month=new Intl.DateTimeFormat('en',{month:'2-digit',timeZone:'Europe/Bratislava'}).format(new Date());
+    if(month==='12')document.documentElement.classList.add('customer-boot-winter-v483');
+  }catch(_){}
   const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)');
   const arcs=[...document.querySelectorAll('.concept-ring-arc')];
   const paws=[...document.querySelectorAll('.concept-orbit>.concept-paw')];
