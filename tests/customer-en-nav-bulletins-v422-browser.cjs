@@ -53,9 +53,25 @@ async function customerUpdateV477(browser,engine,dogs,width){
    if(lang==='en'){
     await day.click();await day.click();
     await page.waitForFunction(()=>document.querySelector('.booking-day-v37[data-date="2026-11-30"]').classList.contains('tap-feedback-v477'));
-    const feedback=await page.evaluate(()=>{const el=document.querySelector('.booking-day-v37[data-date="2026-11-30"]');return {opacity:Number(getComputedStyle(el).opacity),scale:getComputedStyle(el).scale,classes:el.className,inline:el.getAttribute('style')};});assert(feedback.opacity<.9,JSON.stringify(feedback));assert.equal(feedback.scale,'none');
+    const feedback=await day.evaluate(el=>{const s=getComputedStyle(el);return {opacity:Number(s.opacity),scale:s.scale,outline:s.outlineStyle,focus:el.matches(':focus-visible')};});
+    assert.equal(feedback.opacity,1);assert.equal(feedback.scale,'none');assert.equal(feedback.outline,'solid',JSON.stringify(feedback));
    }
-   const submit=page.locator('#bookingPickerSubmitV37');await submit.press('Enter');
+   await expect(page.locator('#designSelectedDaysTitle')).toHaveText(lang==='en'?'Confirm your dates':'Potvrďte termíny');
+   const noTransport=page.locator('#bookingPickerTaxiByDayV91 [data-taxi-none][aria-pressed="true"]').first();
+   await expect(noTransport).toBeVisible();
+   const taxiPaint=await noTransport.evaluate(el=>({bg:getComputedStyle(el).backgroundColor,fg:getComputedStyle(el).color}));
+   assert.deepEqual(taxiPaint,{bg:'rgb(183, 70, 17)',fg:'rgb(255, 255, 255)'});
+   const submit=page.locator('#bookingPickerSubmitV37');
+   if(lang==='sk'){
+    const box=await submit.boundingBox(),x=box.x+18,y=box.y+box.height/2;
+    await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+18,y);
+    await expect(submit).toHaveClass(/booking-swipe-drag-v474/);
+    assert.equal(await submit.evaluate(el=>el.style.getPropertyValue('--booking-swipe-fill-v476')),'100%','pink fill covers the whole control while dragged');
+    await page.mouse.up();
+    assert.equal(await page.evaluate(()=>window.__submitCallsV477),0,'short drag does not submit');
+    assert.equal(await submit.evaluate(el=>el.style.getPropertyValue('--booking-swipe-fill-v476')),'','cancel restores ready fill');
+   }
+   await submit.press('Enter');
    await expect(submit).toHaveAttribute('data-swipe-state','pending');assert.equal(await submit.locator('.customer-boot-dots-v474 i').count(),3);assert.equal(await submit.evaluate(el=>getComputedStyle(el,'::before').content),'none');
    const dots=await submit.evaluate(el=>[...el.querySelectorAll('i')].map(i=>{i.getAnimations().forEach(a=>{a.pause();a.currentTime=600});return Number(getComputedStyle(i).opacity)}));assert.deepEqual(dots,[1,1,0]);
    await page.evaluate(()=>window.__releaseBookingV477());await expect(submit).toHaveAttribute('data-swipe-state','success');await expect(submit.locator('strong')).toHaveText(lang==='en'?'Booking request sent':'Rezervácia odoslaná');assert.equal(await page.evaluate(()=>window.__submitCallsV477),1);assert(await submit.isDisabled());
@@ -104,7 +120,7 @@ async function customerUpdateV477(browser,engine,dogs,width){
    assert(await selected.count()>0,'selected date appears');
    assert.match(await selected.first().locator('.selected-day-head-v462 > strong').innerText(),/Monday|Tuesday|Wednesday|Thursday|Friday/);
    assert.match(await selected.first().locator('[data-taxi-toggle]').first().innerText(),/With transport/);
-   assert.match(await page.locator('#designSelectedDaysTitle').innerText(),/Selected days/);
+   assert.match(await page.locator('#designSelectedDaysTitle').innerText(),/Confirm your dates/);
    await selected.first().locator('[data-taxi-toggle]').first().click();
    await page.waitForTimeout(120);
    assert.match(await page.locator('#bookingPickerTaxiByDayV91').innerText(),/Round trip/);
