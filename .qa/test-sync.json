@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "a0bfa25f4c1fb899451882b2ac5bc9a247a510f8",
-  "fingerprint": "f2e0f9506af81372790538791aef2a076d416ffbb7a61e2daf41ce96bb4bcb9b",
+  "fingerprint": "c95589dd08cac7369288c0b109c056032203ce9ee052123767cf22aa2f0afd4d",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Isolated PWA v479. Restore gradient following round booking knob with the same completion/idempotency/haptic behavior. Same dark orange within accessible mutually exclusive existing taxi controls and selected day; green pass pill; whole menu/calendar press without color/filter/opacity whitening. Move exact passive Aria to existing cold boot with reduced-motion treatment and natural SK/EN; untouched loading lifecycle and return flows.",
@@ -121,9 +121,9 @@
     },
     {
       "path": "tests/customer-android-dock-v389-browser.cjs",
-      "digest": "6a0e9f5e1376afc6452d5d043b240a51d49cfcc838cafbc82f5506d4adc11500",
+      "digest": "c10de4f4b720711092fca07dbebd119e81e8189c45d2f71b581d0e7d25f0a87d",
       "status": "updated",
-      "evidence": "Real cold-boot portrait decode/left peek, centered SK/EN bubble and decorative dots, nonblocking attributes and reduced-motion/regular presentation state; prove in-app loader exclusion and held whole menu summary scale/paint/width without shifting dock. Existing paws, indicators, boot and navigation checks stay.",
+      "evidence": "Real cold-boot portrait decode/left peek, centered SK/EN bubble and decorative dots, nonblocking attributes and reduced-motion/regular presentation state; prove in-app loader exclusion and held whole menu summary scale/paint/width without shifting dock. Existing paws, indicators, boot and navigation checks stay. Wait for the actual unscaled border box, not stopwatch sleep; CI 47282361957 observed a 0.991 resting snapshot after DOM selection even though held target already correctly measured 0.975.",
       "approvedContract": "Marek explicitly corrected boot placement, feedback, accessible visual taxi/day and swipe gradient. Booking/Auth/membership/payload/focus/ready-pending-success guarantees remain.",
       "securityPreserved": true
     },
@@ -171,9 +171,9 @@
     },
     {
       "path": "tests/customer-en-nav-bulletins-v422-browser.cjs",
-      "digest": "d551b6e55ee58d7ca29123437ed63a59d48e007be44197eaf7c0a3bc700d709c",
+      "digest": "5000111376dad58a79bb90cac9e397ec9bebe0458a46344a5d1ef884ec8da9fa",
       "status": "updated",
-      "evidence": "Real held full calendar tile geometry and unchanged background/border/opacity/filter, static reduced motion, two keyboard-visible 44 px taxi controls and natural labels/title; verifies actual pointer drag displacement/fill and no short submit. Existing pending/success privacy and navigation unchanged.",
+      "evidence": "Real held full calendar tile geometry and unchanged background/border/opacity/filter, static reduced motion, two keyboard-visible 44 px taxi controls and natural labels/title; verifies actual pointer drag displacement/fill and no short submit. Existing pending/success privacy and navigation unchanged. Wait for the actual unscaled border box, not stopwatch sleep; CI 47282361957 observed a 0.991 resting snapshot after DOM selection even though held target already correctly measured 0.975.",
       "approvedContract": "Marek explicitly corrected boot placement, feedback, accessible visual taxi/day and swipe gradient. Booking/Auth/membership/payload/focus/ready-pending-success guarantees remain.",
       "securityPreserved": true
     },

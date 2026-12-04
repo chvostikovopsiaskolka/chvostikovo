@@ -129,6 +129,7 @@ await page.locator('#navDog').click();await page.waitForTimeout(440);assert.deep
 if(width===390){
  const menuItem=page.locator('#menuDogGroup > summary');await menuItem.scrollIntoViewIfNeeded();
  const get=()=>menuItem.evaluate(el=>{const s=getComputedStyle(el);return {width:el.getBoundingClientRect().width,scale:s.scale==='none'?1:Number(s.scale),opacity:Number(s.opacity),filter:s.filter,bg:s.backgroundColor,border:s.borderColor};});
+ await page.waitForFunction(()=>{const s=getComputedStyle(document.querySelector('#menuDogGroup > summary')).scale;return s==='none'||s==='1'});
  const resting=await get(),box=await menuItem.boundingBox();
  await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.waitForTimeout(140);
  const held=await get();assert(held.scale>=.972&&held.scale<=.978&&Math.abs(held.width/resting.width-.975)<.009,JSON.stringify({resting,held}));assert.equal(held.opacity,resting.opacity);assert.equal(held.filter,resting.filter);assert.equal(held.bg,resting.bg);assert.equal(held.border,resting.border);

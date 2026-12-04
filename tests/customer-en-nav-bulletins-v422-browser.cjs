@@ -53,7 +53,8 @@ async function customerUpdateV477(browser,engine,dogs,width){
    if(lang==='sk'){
     await day.scrollIntoViewIfNeeded();
     const paint=()=>day.evaluate(b=>{const s=getComputedStyle(b);return {border:s.borderColor,bg:s.backgroundColor,opacity:Number(s.opacity),filter:s.filter,scale:!s.scale||s.scale==='none'?1:Number(s.scale),width:b.getBoundingClientRect().width};});
-    await page.waitForTimeout(170);const rest=await paint(),box=await day.boundingBox();
+    await expect.poll(async()=> (await paint()).scale,{timeout:2500}).toBe(1);
+    const rest=await paint(),box=await day.boundingBox();
     await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.waitForTimeout(140);
     const pressed=await paint();assert(pressed.scale>=.972&&pressed.scale<=.978&&Math.abs(pressed.width/rest.width-.975)<.009,JSON.stringify({rest,pressed}));
     assert.equal(pressed.bg,rest.bg);assert.equal(pressed.border,rest.border);assert.equal(pressed.opacity,1);assert.equal(pressed.filter,'none');
