@@ -40,7 +40,7 @@ const engine=process.env.V3_ENGINE==='webkit'?webkit:chromium;
    window.fetch=(input,init)=>{
     const url=new URL(input instanceof Request?input.url:input,location.href);
     const method=String(init?.method||(input instanceof Request?input.method:'GET')).toUpperCase();
-    if(method==='GET'&&url.pathname==='/rest/v1/portal_terms_acceptances')
+    if(method==='GET'&&['/rest/v1/portal_terms_documents','/rest/v1/portal_terms_acceptances'].includes(url.pathname))
       return fetchFromFixture(location.origin+url.pathname+url.search,init);
     return fetchFromFixture(input,init);
    };
@@ -50,6 +50,12 @@ const engine=process.env.V3_ENGINE==='webkit'?webkit:chromium;
   for(const p of [a,b])await p.waitForFunction(()=>state.session?.access_token.startsWith('rotated-')&&!!state.data);
   assert.equal(refreshes,1,'two real tabs rotate only once');
   await a.reload();await a.waitForFunction(()=>!!state.data);assert.equal(refreshes,1,'update/reload preserves valid login');
+  // Exercise an actual legal acceptance GET while a valid dog and session are
+  // present; adding a background startup race is not needed to test logout.
+  await a.waitForFunction(()=>state.selectedDogId===1);
+  await a.evaluate(()=>window.renderCustomerLegalStatusV103(true));
+  await a.waitForFunction(()=>!!document.querySelector('#customerTermsReadBtn'));
+  assert(legalReads.some(r=>r.origin==='https://session.fixture'&&r.method==='GET'&&r.user==='eq.synthetic-browser'),'real legal GET remained active, isolated to fixture');
   mode='offline';await a.evaluate(()=>saveSession({...state.session,expires_at:1},true));
   const offline=await a.evaluate(async()=>{try{await refreshSession();return false}catch(e){return e.authRefreshTransient&&!!localStorage.getItem(SESSION_KEY)}});assert(offline);
   mode='ok';await a.evaluate(async()=>{lastResumeRefresh=0;await refreshOnResume()});
@@ -64,7 +70,6 @@ const engine=process.env.V3_ENGINE==='webkit'?webkit:chromium;
   assert.equal(await b.evaluate(()=>state.session),null);assert.deepEqual(logouts,['local']);
   mode='invalid';await a.evaluate(()=>saveSession({access_token:'invalid',refresh_token:'invalid',expires_at:1,user:{id:'synthetic-browser'}},true));
   await a.evaluate(async()=>{lastResumeRefresh=0;await refreshOnResume()});assert.equal(await a.evaluate(()=>state.session),null);
-  assert(legalReads.some(r=>r.origin==='https://session.fixture'&&r.method==='GET'&&r.user==='eq.synthetic-browser'),'real legal GET remained active, isolated to fixture');
   assert(legalReads.every(r=>r.origin==='https://session.fixture'),'no acceptance reads left the fixture origin');
   assert.deepEqual(errors,[]);console.log('PASS '+(process.env.V3_ENGINE||'chromium')+': two tabs, reload/update, offline/online, resume, invalid token and intentional local logout; full app.js');
  }finally{await browser.close()}

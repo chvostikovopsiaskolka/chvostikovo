@@ -1,18 +1,18 @@
 {
   "version": 1,
   "base": "a0bfa25f4c1fb899451882b2ac5bc9a247a510f8",
-  "fingerprint": "bcfeca07f7f73ff7f1f9f2fbde22c0a895b0659d85d295fa00596f69d593ba9c",
+  "fingerprint": "0481a0a717cccc645f223b14c435d802a67a2341ab67131e791c8a24ba49363b",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Isolated PWA v479. Restore gradient following round booking knob with the same completion/idempotency/haptic behavior. Same dark orange within accessible mutually exclusive existing taxi controls and selected day; green pass pill; whole menu/calendar press without color/filter/opacity whitening. Move exact passive Aria to existing cold boot with reduced-motion treatment and natural SK/EN; untouched loading lifecycle and return flows.",
+  "scopeEvidence": "Isolated PWA v479. Restore gradient following round booking knob with the same completion/idempotency/haptic behavior. Same dark orange within accessible mutually exclusive existing taxi controls and selected day; green pass pill; whole menu/calendar press without color/filter/opacity whitening. All Aria signup and cold boot behavior remains exactly as production v478.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
     "route": "CHV-BOOKING",
     "snapshotSha": "1906b509fa095bb26bb5a5d4782e9397c9e1be54",
     "applied": [
-      "APP-01 release scope: decorative Aria boot-only, existing lifecycle, exact previously approved asset unchanged, no weather/storage/backend/native changes.",
-      "Morning pilot scoped the exact existing receipt's 60 customer-owned test members before implementation. Named selectors exposed auth fixture for retired signup Aria, Android dock cold-boot fixture, bilingual and Liquid swipe/press/ordinary calendar checks, late Bella selected tile/taxi/pass guard. Locale VM old markup still validates historical copy/canonical localization and isn't changed; fixed dock opacity tests out of scope and retained.",
+      "Latest owner correction: keep v478 registration Aria and cold boot unchanged, reserve all Aria animation and visual flow for separate pending Codex choice. No weather/storage/backend/native changes.",
+      "Morning pilot searched current receipt's 60 customer fixtures by selectors. Liquid and Bella broad legacy color and swipe contracts included; Android whole-menu added not boot changes; auth, synthetic locale and fixed dock stay unchanged/covered.",
       "QA-SCOPE-01: no selector/fallback/CI change; exact receipt and normal both-engine gates."
     ]
   },
@@ -121,10 +121,10 @@
     },
     {
       "path": "tests/customer-android-dock-v389-browser.cjs",
-      "digest": "788fbe98da775641d97f16e8c09280f8615246f2dacec7d17d45ed9eab6ab89b",
+      "digest": "07cc183b86969fb59f7fc1170c95f969efcb00c601e63ade17c346e1963d5a31",
       "status": "updated",
-      "evidence": "Real cold-boot portrait decode/left peek, centered SK/EN bubble and decorative dots, nonblocking attributes and reduced-motion/regular presentation state; prove in-app loader exclusion and held whole menu summary scale/paint/width without shifting dock. Existing paws, indicators, boot and navigation checks stay. Wait for the actual unscaled border box, not stopwatch sleep; CI 47282361957 observed a 0.991 resting snapshot after DOM selection even though held target already correctly measured 0.975. Raw 47283245154 captured the pressed transition in progress at 0.996 with stable 1.0 rest and unchanged color, border, opacity, filter; wait for its exact 0.975 plateau while held, retaining width ratio and paint assertions.",
-      "approvedContract": "Marek explicitly corrected boot placement, feedback, accessible visual taxi/day and swipe gradient. Booking/Auth/membership/payload/focus/ready-pending-success guarantees remain.",
+      "evidence": "Existing boot/Aria gate unchanged. Added direct held whole-summary .975 geometry, rested/released exact 1 and unchanged background/border/filter/opacity, fixed dock proof. Two initial runner timing failures showed samples before CSS transition settled; pilot reads exact plateau.",
+      "approvedContract": "Whole active menu row scales without whitening; current boot and fixed dock behavior unchanged.",
       "securityPreserved": true
     },
     {
@@ -141,10 +141,10 @@
     },
     {
       "path": "tests/customer-auth-v418-browser.cjs",
-      "digest": "85615a11146fc9a893ea3a7995fb9c197937392d202042fe2df50c4240c8d8e6",
-      "status": "updated",
-      "evidence": "Assert new exact portrait absent from signup and boot hidden in returning login; existing scrolling, password, recovery, error and duplicate-send protections untouched.",
-      "approvedContract": "Marek explicitly corrected boot placement, feedback, accessible visual taxi/day and swipe gradient. Booking/Auth/membership/payload/focus/ready-pending-success guarantees remain.",
+      "digest": "bb5b4024b92394affad0e37e52744f73907fcfe9e1ce81c4168155609d968b54",
+      "status": "current",
+      "evidence": "Exact v478 signup flow and Aria portrait regression remain unchanged at Marek’s latest request. This release intentionally excludes all Aria work.",
+      "approvedContract": "Marek approved new-user welcome and visual-only booking/menu feedback; existing auth, booking/taxi, user data and focus safeguards retained.",
       "securityPreserved": true
     },
     {
@@ -403,9 +403,9 @@
     },
     {
       "path": "tests/customer-session-rotation-browser.cjs",
-      "digest": "7c26ffe40b2ff373df75154b0d860c05a49c5bc118a95719f54cd4e195e9fbff",
+      "digest": "2a112eb6ac78c9d378bcf176f9214c32418f0a49c76eaee443824475ce69c660",
       "status": "updated",
-      "evidence": "WebKit CI 47282767830 observed a legal acceptance-only synthetic network rejection in render while separately simulating auth offline. Keep actual GET and assert it ran with synthetic user, but explicitly map only its endpoint to fixture origin. Auth CORS endpoints/OPTIONS, failed refresh, invalid refresh, two-tabs, delayed post-logout legal read and zero page errors all preserved.",
+      "evidence": "Raw WebKit 47282767830 observed synthetic legal acceptance-only failed network in existing render while auth rotation simulated offline. Existing offline/invalid/CORS/Auth, two-tab reload/logout and no browser errors remain. Map only both synthetic legal GET endpoints on fixture origin, force legal render while signed in/online, assert actual GET with seeded user/origin; retain delayed after-logout check. Raw 47283796136 exposed optional bootstrap read not always firing before logout; explicitly awaiting online render separates this from the test’s offline window.",
       "approvedContract": "Retain synthetic session rotation failures/recovery, logout and no-error checks; the injected legal GET stays in isolated browser fixture.",
       "securityPreserved": true
     },
