@@ -1,68 +1,57 @@
 {
   "version": 2,
-  "base": "082fb4c592d4e2904297275310d083f9aca49118",
+  "base": "3b5c076c4229ca8a25747d58938398405b474cf2",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
     "route": "CHV-HERO",
-    "snapshotSha": "03f7b6dad1c93ccd7bd67144cd489dba1eb349ed",
+    "snapshotSha": "1906b509fa095bb26bb5a5d4782e9397c9e1be54",
     "applied": [
       {
-        "reference": "CHV-HERO and QA-SCOPE-01",
-        "decision": "Preserve existing block geometry and language links; update only the two literal color assertions that disagree with the approved Slovak appearance, not an English or functionality assertion."
+        "reference": "CHV-HERO and owner follow-up 04.12.2026",
+        "decision": "Restore the existing paid Aria launcher already verified before the inline slot change. Preserve new mobile review/form ordering, the original lower reviews, form overlap guard, desktop and unrelated pages."
       },
       {
-        "reference": "Exact runtime job 144713964125, CI 47235661707",
-        "decision": "Structured success contradicted recorded Chromium status=1 / WebKit status=1. Confirm actual terminal status and re-run all required existing gates on the corrected exact candidate; never treat structured status alone as proof."
-      },
-      {
-        "reference": "Exact runtime job 144725914599 at #656",
-        "decision": "Require explicit nonzero exit when either browser failed; exact run proved a false green. Keep mandatory form CI and all runtime assertions. Validate real trusted click after an upward movement and assert fixed portrait only after planned inline slot."
+        "reference": "APP-01/QA-SCOPE-01 and current exact SK HOME dock",
+        "decision": "Draw one inset shared track behind language links without CSS dimensions, changing devices or linking. Verify both reachable link targets and unchanged English paint."
       }
     ]
   },
-  "fingerprint": "c29e49f62faa35fe80b188a57f9cf58e7193d09fa570f60c3b7335326ed4c857",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "In the approved paired HOME/mobile LEAD change, the remaining old SK rose expectations disagreed with the desired white selected state and stopped both browsers. Preserve both geometry and guardrails. Restore warm gradient on the targeted trays lost by the earlier color override; maintain reduced transparency behavior. No LEAD changes in this follow-up. Second raw log identified a synthetic downward-scroll race and one outdated paid-only portrait expectation. Existing runtime mandatory gate explicitly exits with either engine failure; no product behavior changed by test corrections.",
+  "scopeEvidence": "Paid Hero removes the newly introduced inline transition that disappears at first fold and reappears below; reuse the previously verified viewport launcher while keeping review order and independent critical forms. SK HOME changes the shared track paint only; preserve geometry and analytics. Full browser regression retained.",
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
       "status": "updated",
-      "approvedContract": "Marek explicitly requested white active Slovak HOME highlighting rather than rose, with the original functional navigation/language experience unaltered.",
+      "approvedContract": "Paid mobile Aria restored to pre-inline floating launch behavior; today’s SK HOME language track becomes visually distinct.",
       "securityPreserved": true,
-      "evidence": "Canonical function renamed with all seven call sites; expected lower and upper active chip paint independently requires white only on SK; EN still requires former rgb(248,221,236), existing clip/border geometry and URL checks retained. Confirm exact SK/EN path and hash with a bounded settle period. Paid LEAD test measures inline order and genuine trusted return click, then checks fixed Aria stability below the slot.",
+      "evidence": "Require one accessible launcher outside the Hero at both breakpoints, retained review/form order, native trusted return click, anchored portrait geometry during scroll, reachable form controls, and a shared outline only in Slovak HOME.",
       "assertions": [
         {
-          "scenario": "Lower active dock and navigation changes",
-          "before": "Both locales demanded rose after clicking and hovering any section.",
-          "after": "SK HOME requires white after navigation, English still requires rose; exact href and section checks retained."
+          "scenario": "Paid mobile Aria first fold and scroll",
+          "before": "Mobile used a new in-flow slot under reviews, then jumped to fixed after scrolling past it.",
+          "after": "One viewport launcher from arrival to scroll with no in-flow slot; unchanged review order and one reachable form."
         },
         {
-          "scenario": "Desktop upper control inset",
-          "before": "Desktop active upper control required rose in both locales.",
-          "after": "SK upper control requires white within the same padding box and 3 pixel border; EN still requires rose and all geometry constraints."
+          "scenario": "Native paid return control and reopened chat",
+          "before": "Upward movement below a mandatory slot was required by the fixture.",
+          "after": "Verify native upward movement, a trusted hit, and unchanged route/UTM with original scroll threshold, plus matching chat open/close."
         },
         {
-          "scenario": "Paid LEAD return arrow",
-          "before": "A downward fixture scroll could hide the return button between visibility check and pointer click.",
-          "after": "After an upward move below the slot, the exact scroll offset and hit target settle; real trusted click returns to page top and preserves route and attribution."
-        },
-        {
-          "scenario": "Paid mobile Aria portrait",
-          "before": "The old assertion assumed the portrait never moved relative to viewport across its new inline area.",
-          "after": "Verify inline review/portrait/form order, then fixed portrait geometry and unchanged head dimensions across two below-slot positions; TEST and desktop remain static."
+          "scenario": "SK HOME language control",
+          "before": "Separate visual chips with no common outline.",
+          "after": "One visible rounded track surrounds two existing reachable links; English HOME remains unchanged and both languages retain actual navigation."
         }
       ],
       "retained": [
-        "Bilingual navigation event proof, no extra submissions/consent events, accessible hit targets, required glass/tray and language inset, responsive layout and independent form tracking.",
-        "Native interactions, consent/route/telemetry assertions and desktop/TEST Aria static behavior; exact viewport click target and actual return, unchanged form checks."
+        "Absolute portrait SHA, chat greet, dialog route and cleanup, native taps, cookie consent, section and attribution events, 44 px hits, exact lower reviews and form identity."
       ],
       "isolation": {
         "strategy": "after-existing",
-        "evidence": "Uses the existing isolated bilingual runtime with fixture-only tracked requests; no production writes."
+        "evidence": "Separate fixture interactions and locale contexts; blocked live submissions; existing consent context reset."
       },
-      "digest": "2e43721b3352652f6b5356d0c304069b67331ea92ee9d5ecbd6973908ab6ef6d"
+      "digest": "8f279b1f2b7fd9ea983b1c422ec3a0ec6d2b5d073fef824e528bb071c120c69c"
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
@@ -70,5 +59,6 @@
       "evidence": "Keep required full fallback for unsupported mixed changes and preserve separate form checks. No change to scope gates.",
       "digest": "e2df9812a0998cea0a3c59f165d542056d8726cbce177c46ec02e162b7efca2b"
     }
-  ]
+  ],
+  "fingerprint": "4f3c67e1a2bc8b2e12883b312751043f4bdd6f6a7c223a91bbe0d33bcfd309ac"
 }

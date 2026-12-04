@@ -258,19 +258,11 @@ async function assertSlimCookieFirstVisit(browser,engine) {
             await page.setViewportSize({width,height});
             await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
             await assertPaidHeroSwap(page,width);
-            if(width===390){
-              const lastReviewPage=page.locator('[data-paid-hero-reviews] [data-review-page]').last();
-              await centerFixtureControl(lastReviewPage);
-              await lastReviewPage.focus();
-              await page.keyboard.press('Tab');
-              if(!await page.evaluate(()=>!!document.activeElement?.closest('[data-paid-aria-slot]')))
-                throw Error('Native paid mobile keyboard order must move from reviews to Aria');
-            }
-            const aria=page.locator('[data-paid-aria-slot] [data-aria-bubble-question="pricing"]');
-            await centerFixtureControl(aria);
+            const aria=page.locator('.lead-brand-live [data-aria-bubble-question="pricing"]');
+            await aria.waitFor({state:'visible'});
             await page.waitForFunction(()=>{
-              const a=document.querySelector('[data-paid-aria-slot] [data-aria-bubble-question="pricing"]');
-              if(!a||scrollY<=0)return false;
+              const a=document.querySelector('.lead-brand-live [data-aria-bubble-question="pricing"]');
+              if(!a||scrollY>3)return false;
               const r=a.getBoundingClientRect();
               return r.height>=44&&r.top>=0&&r.bottom<=innerHeight+1&&a.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
             });
@@ -435,28 +427,24 @@ function campaignSectionIds(elements){
 async function assertPaidHeroSwap(page,width){
   await page.waitForFunction(w=>document.querySelector('.aria-brand-experiment.lead-brand-live')?.hasAttribute('data-lead-mobile-hero')===(w<640),width);
   const state=await page.evaluate(()=>{
-    const reviews=document.getElementById('recenzie'),form=document.getElementById('aria-hero-form'),slot=document.querySelector('[data-paid-aria-slot]');
-    const hero=document.querySelector('section.hero-safe-top'),guide=slot.querySelector('[data-aria-guide]');
+    const reviews=document.getElementById('recenzie'),form=document.getElementById('aria-hero-form');
+    const hero=document.querySelector('section.hero-safe-top'),guide=document.querySelector('.lead-brand-live [data-aria-guide]');
     const pricing=document.getElementById('lead-pricing'), lower=document.getElementById('recenzie-dalsie');
     const follows=(a,b)=>!!(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING);
     const cards=[...reviews.querySelectorAll('[data-review-pair]:first-child > figure')];
     const pictures=document.querySelector('[data-lead-hero-photos]');
-    const speech=guide.querySelector('[data-aria-speech]').getBoundingClientRect();
-    const portrait=guide.querySelector('[data-aria-chat-trigger]').getBoundingClientRect();
     const [first,second]=cards.map(e=>e.getBoundingClientRect());
-    const reviewBottom=reviews.getBoundingClientRect().bottom;
-    const formTop=form.getBoundingClientRect().top;
     const mobile=innerWidth<640;
     return {
       single:document.querySelectorAll('#recenzie').length===1&&document.querySelectorAll('#aria-hero-form').length===1&&document.querySelectorAll('#aria-first-visit-form').length===1&&form.querySelectorAll('[data-lead-step-form]').length===1,
       lower:pricing.nextElementSibling===lower&&lower.nextElementSibling?.id==='lead-first-visit',
       deck:cards.map(c=>c.querySelector('figcaption')?.textContent.trim()).join('|')==='Danka & Kevin|Daniel & Teo',
-      mobileOrder:!mobile||(hero.contains(reviews)&&follows(pictures,reviews)&&follows(reviews,slot)&&follows(slot,form)),
-      desktopOrder:mobile||(follows(form,reviews)&&!hero.contains(reviews)&&reviews.nextElementSibling===pricing&&getComputedStyle(guide).position==='fixed'),
-      separation:!mobile||(first&&second&&second.top>=first.bottom-1&&second.bottom<=Math.min(speech.top,portrait.top)-4&&reviewBottom<=Math.min(speech.top,portrait.top)+1&&Math.max(speech.bottom,portrait.bottom)<=formTop+1),
+      mobileOrder:!mobile||(hero.contains(reviews)&&follows(pictures,reviews)&&follows(reviews,form)&&second?.top>=first?.bottom-1&&reviews.getBoundingClientRect().bottom<=form.getBoundingClientRect().top+1),
+      desktopOrder:mobile||(follows(form,reviews)&&!hero.contains(reviews)&&reviews.nextElementSibling===pricing),
+      launcher:!!guide&&!hero.contains(guide)&&!document.querySelector('[data-paid-aria-slot]')&&getComputedStyle(guide).position==='fixed',
     };
   });
-  if(Object.values(state).some(value=>!value))throw Error('Paid Hero order, controls, or non-occluding review rows '+width+': '+JSON.stringify(state));
+  if(Object.values(state).some(value=>!value))throw Error('Paid Hero order, controls, or restored independent launcher '+width+': '+JSON.stringify(state));
 }
 async function assertHeroAriaEntry(page) {
   if(await page.locator('[data-aria-lead-hero-cta]').count())throw new Error('Removed paid Hero CTA must not exist');
@@ -691,19 +679,17 @@ async function assertPaidReturnArrow(page) {
   await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
   await back.waitFor({state:'hidden'});
   await page.waitForFunction(()=>window.scrollY<5);
-  const slotBottom=await page.locator('[data-paid-aria-slot]').evaluate(slot=>scrollY+slot.getBoundingClientRect().bottom);
-  await page.evaluate(top=>window.scrollTo({top,behavior:'instant'}),slotBottom+220);
-  await page.waitForFunction(top=>Math.abs(window.scrollY-top)<=2&&document.querySelector('.aria-brand-experiment.lead-brand-live')?.hasAttribute('data-lead-aria-after-slot'),slotBottom+220);
-  // Preserve the original real upward navigation, now below the new in-flow
-  // Aria slot. A downward event intentionally hides the arrow until idle.
-  await page.evaluate(top=>window.scrollTo({top,behavior:'instant'}),slotBottom+64);
+  await page.evaluate(()=>window.scrollTo({top:650,behavior:'instant'}));
+  await page.waitForFunction(()=>Math.abs(window.scrollY-650)<=2);
+  // Moving upward reveals the original shortcut; verify a real trusted hit.
+  await page.evaluate(()=>window.scrollTo({top:450,behavior:'instant'}));
   await page.waitForFunction(top=>{
     const el=document.querySelector('[data-aria-back-top]'),trigger=document.querySelector('[data-aria-chat-trigger]');
     if(Math.abs(window.scrollY-top)>2||!el||!trigger||el.disabled||getComputedStyle(el).visibility!=='visible')return false;
     const a=el.getBoundingClientRect(),p=trigger.getBoundingClientRect();
     const hit=el.contains(document.elementFromPoint(a.x+a.width/2,a.y+a.height/2));
     return hit&&a.height>=44&&a.width>=44&&a.bottom<=p.top-4&&Math.abs(a.left-p.left)<=2&&a.top>=0;
-  },slotBottom+64,{timeout:4000}).catch(async error=>{throw new Error('Return arrow must sit above Aria without covering her: '+JSON.stringify(await back.evaluate(el=>({scrollY,arrow:el.getBoundingClientRect().toJSON(),portrait:document.querySelector('[data-aria-chat-trigger]')?.getBoundingClientRect().toJSON(),transform:getComputedStyle(el).transform}))),{cause:error});});
+  },450,{timeout:4000}).catch(async error=>{throw new Error('Return arrow must sit above Aria without covering her: '+JSON.stringify(await back.evaluate(el=>({scrollY,arrow:el.getBoundingClientRect().toJSON(),portrait:document.querySelector('[data-aria-chat-trigger]')?.getBoundingClientRect().toJSON(),transform:getComputedStyle(el).transform}))),{cause:error});});
   // Fixed shortcut must be hit directly without centering/scrolling the document.
   const hit=await back.evaluate(el=>{const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;if(el.disabled||!el.contains(document.elementFromPoint(x,y)))throw new Error('Aria return arrow is occluded or disabled');return {x,y};});
   const prior=await page.evaluate(()=>{
@@ -1302,6 +1288,12 @@ async function assertHomeDockSurface(page) {
     const upper=await page.locator('[data-home-menu]').evaluate(el=>{const language=el.querySelector('[data-language-switch]'),selected=language.querySelector('[aria-current="page"]');return {radius:parseFloat(getComputedStyle(selected).borderTopLeftRadius),trackRadius:parseFloat(getComputedStyle(language,'::before').borderTopLeftRadius),desktop:innerWidth>=1024,labels:[...el.querySelectorAll('.mobile-dock-compact-links a span')].filter(s=>s.getClientRects().length).map(s=>({font:parseFloat(getComputedStyle(s).fontSize),nowrap:getComputedStyle(s).whiteSpace==='nowrap',fits:s.scrollWidth<=s.clientWidth+1}))};});
     if(upper.radius<8||upper.radius>14||upper.trackRadius<8||upper.trackRadius>14||upper.desktop&&upper.labels.some(l=>l.font!==12||!l.nowrap||!l.fits))throw new Error('Upper dock labels/language shape '+JSON.stringify(upper));
   }
+  const track=await page.locator('.mobile-dock[data-home-dock] [data-language-switch]').evaluate(el=>{
+    const css=getComputedStyle(el,'::before'),links=[...el.querySelectorAll('a')],a=links[0].getBoundingClientRect(),b=links[1].getBoundingClientRect();
+    return {sk:el.closest('[data-sk-home-dock]')!==null,shared:css.outlineStyle==='solid'&&css.outlineWidth==='1px'&&css.outlineColor==='rgb(135, 64, 4)'&&css.outlineOffset==='-1px',
+      targets:links.length===2&&a.width>=44&&a.height>=44&&b.width>=44&&b.height>=44&&a.right<=b.left+1,selected:links.filter(l=>l.getAttribute('aria-current')==='page').length===1};
+  });
+  if(track.shared!==track.sk||!track.targets||!track.selected)throw new Error('Shared SK/EN language switch surface '+JSON.stringify(track));
   if(state.gap<1||!state.tray||state.menuHeight>46||state.languageHeight<44||state.languageWidth<44||state.languageInset<5||!state.activeInset||!state.glass||!state.lowerTargets)throw new Error('Compact liquid home dock '+JSON.stringify(state));
 }
 
@@ -1817,20 +1809,8 @@ async function assertTestAriaStatic(browser, engine) {
         await page.evaluate(()=>{const hero=document.querySelector('main > section.hero-safe-top');scrollTo({top:scrollY+hero.getBoundingClientRect().bottom+80,behavior:'instant'});});
         await guide.locator('[data-aria-bubble-interest-cta]').waitFor({state:'visible'});
         await noMotion();
-        const fixed= paidMobile ? await guide.evaluate(el=>{
-          const head=el.querySelector('[data-aria-chat-trigger]').getBoundingClientRect(),style=getComputedStyle(el);
-          return {head:[head.x,head.y,head.width,head.height],guideBottom:parseFloat(style.bottom),position:style.position};
-        }) : initial;
-        if(paidMobile){
-          if(fixed.position!=='fixed'||Math.abs(fixed.guideBottom-12)>1||Math.abs(fixed.head[2]-initial.head[2])>1||Math.abs(fixed.head[3]-initial.head[3])>1)
-            throw Error('Paid Aria did not resume its original mobile floating surface '+JSON.stringify(fixed));
-          const target=await page.evaluate(()=>scrollY+180);
-          await page.evaluate(top=>scrollTo({top,behavior:'instant'}),target);
-          await page.waitForFunction(top=>Math.abs(scrollY-top)<2, target);
-          await noMotion();
-        }
         const after=await trigger.boundingBox();
-        if(!after||Math.abs(after.x-fixed.head[0])>2||Math.abs(after.y-fixed.head[1])>2||Math.abs(after.width-fixed.head[2])>1||Math.abs(after.height-fixed.head[3])>1)throw Error('Static Aria moved during fixed scroll '+pathname);
+        if(!after||Math.abs(after.x-initial.head[0])>2||Math.abs(after.y-initial.head[1])>2||Math.abs(after.width-initial.head[2])>1||Math.abs(after.height-initial.head[3])>1)throw Error('Restored floating Aria moved during scroll '+pathname);
         await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
         await guide.locator('[data-aria-bubble-question="requirements"]').waitFor({state:'visible'});
         await noMotion();
@@ -1847,7 +1827,7 @@ async function assertTestAriaStatic(browser, engine) {
         if(testRoute&&events.some(event=>/lead_landing_aria/.test(JSON.stringify(event))))throw Error('TEST emitted a production Aria source');
         if(errors.length)throw Error(errors.join('; '));
         await page.screenshot({path:path.join(out,'aria-static-'+engine+'-'+width+(testRoute?'-test':'-lead')+'.png')});
-        return {...initial,head:fixed.head,guideBottom:fixed.guideBottom};
+        return initial;
       }finally{await context.close();}
     };
     const test=await sample('/test-aria/'),lead=await sample('/psia-skolka-kosice/');

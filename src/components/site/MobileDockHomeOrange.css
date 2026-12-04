@@ -27,6 +27,8 @@ body.site-brand .mobile-dock[data-sk-home-dock][data-home-dock] .mobile-dock-ite
 }
 body.site-brand .mobile-dock[data-sk-home-dock][data-home-dock] .mobile-dock-compact-menu > [data-language-switch]::before {
   background-color: var(--sk-dock-tray);
+  outline: 1px solid var(--sk-dock-edge);
+  outline-offset: -1px;
 }
 body.site-brand .mobile-dock[data-sk-home-dock][data-home-dock] .mobile-dock-compact-menu > [data-language-switch] a {
   background-color: #fff5e3;
@@ -51,6 +53,14 @@ body.site-brand .mobile-dock[data-sk-home-dock][data-home-dock] .mobile-dock-bar
   }
 }
 @media (forced-colors: active) {
+  body.site-brand .mobile-dock[data-sk-home-dock][data-home-dock] .mobile-dock-compact-menu > [data-language-switch]::before {
+    outline-color: CanvasText;
+  }
+  body.site-brand .mobile-dock[data-sk-home-dock][data-home-dock] .mobile-dock-compact-menu > [data-language-switch] a[aria-current="page"] {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+  }
   body.site-brand .mobile-dock[data-sk-home-dock][data-home-dock] .mobile-dock-bar :is(a, button):focus-visible {
     outline-color: Highlight;
   }
