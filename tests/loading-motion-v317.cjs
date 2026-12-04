@@ -20,3 +20,27 @@ async function scenario(agent,iso,winter){
  }finally{w.close()}
 }
 (async()=>{await scenario('Mozilla/5.0 (Linux; Android 14) Chrome/130','2026-11-30T23:00:00Z',true);await scenario('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15','2026-12-31T23:00:00Z',false);console.log('PASS loader frame lifecycle: smooth full breathing cycle, centred stable HTML box, arc motion, reduced-motion, hide/resume for iOS/Android user agents. Physical rendering unobserved.');})().catch(e=>{console.error(e);process.exitCode=1});
+
+// Cached downloads still need decode; failures must never reveal only the hat.
+async function coldPortraitReadiness(){
+ for(const mode of ['cached','load','network-error','decode-error','no-decode']){
+  const dom=new JSDOM(fs.readFileSync('index.html','utf8'),{runScripts:'outside-only',pretendToBeVisual:true,url:'https://loading.fixture'}),w=dom.window;
+  try{
+   const group=w.document.querySelector('.customer-boot-aria-v482'),image=group.querySelector('img');
+   let loaded=mode==='cached'||mode==='no-decode',finishDecode,decodeCalls=0;
+   Object.defineProperty(image,'complete',{get:()=>loaded});Object.defineProperty(image,'naturalWidth',{get:()=>loaded?1024:0});
+   image.decode=mode==='no-decode'?undefined:()=>{decodeCalls++;return new Promise((resolve,reject)=>finishDecode=()=>mode==='decode-error'?reject(new Error('synthetic decode failure')):resolve());};
+   w.matchMedia=()=>({matches:true,addEventListener(){}});
+   new vm.Script(fs.readFileSync('loading-motion.js','utf8')).runInContext(dom.getInternalVMContext());
+   assert.equal(group.hasAttribute('data-portrait-ready'),mode==='no-decode');
+   if(mode==='network-error')image.dispatchEvent(new w.Event('error'));
+   else if(!loaded){loaded=true;image.dispatchEvent(new w.Event('load'));}
+   if(finishDecode){assert(!group.hasAttribute('data-portrait-ready'),'load/complete cannot reveal before decode');finishDecode();await new Promise(setImmediate);}
+   assert.equal(group.hasAttribute('data-portrait-ready'),!mode.endsWith('error'),mode);
+   assert.equal(decodeCalls,mode==='network-error'||mode==='no-decode'?0:1,'at most one decode per cold portrait');
+   const signup=w.document.querySelector('.signup-aria-welcome-v478');assert(!signup.hasAttribute('data-portrait-ready'),'registration is unaffected');
+  }finally{w.close();}
+ }
+ console.log('PASS cold portrait cached/load readiness, decode/network failure, no-decode fallback; registration isolated');
+}
+coldPortraitReadiness().catch(e=>{console.error(e);process.exitCode=1;});

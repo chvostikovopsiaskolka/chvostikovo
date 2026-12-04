@@ -532,8 +532,91 @@
     if(!bar){bar=document.createElement('i');bar.className='bella-capacity-v450';bar.setAttribute('aria-hidden','true');bar.append(document.createElement('i'));button.append(bar);}
     bar.firstElementChild.style.width=(Math.min(1,occupied/capacity)*100)+'%';
   }
+  // Public dock preserves the legacy actions behind the new accessible entry points.
+  function bookingDockLabelV485(sk,en){return document.documentElement.lang==='en'?en:sk;}
+  function bookingDockButtonV485(id,iconId,label){
+    const button=document.createElement('button');button.id=id;button.type='button';button.className='nav-item-v36 booking-dock-entry';
+    button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-expanded','false');
+    button.innerHTML='<span class="nav-icon-v36"><svg aria-hidden="true"><use href="#'+iconId+'"/></svg></span><span></span>';
+    button.lastElementChild.textContent=label;
+    return button;
+  }
+  function mountBookingDockV485(){
+    if(!document.body||!state.session)return;
+    const nav=document.querySelector('.bottom-nav'),legacy=byId('navBookAddV220'),oldMenu=byId('navDog'),messages=byId('customerMessagesV363'),shop=byId('customerShopV414');
+    if(!nav||!legacy||!oldMenu||!messages||!shop)return;
+    document.documentElement.classList.add('booking-dock-v485');
+    if(byId('bookingDockMenuV485')){
+      byId('bookingDockDogV485').lastElementChild.textContent=bookingDockLabelV485('Môj psík','My dog');
+      byId('bookingDockSettingsV485').lastElementChild.textContent=bookingDockLabelV485('Nastavenia','Settings');
+      return;
+    }
+    const dialog=document.createElement('dialog');dialog.id='bookingDockMenuV485';dialog.className='booking-dock-menu';dialog.setAttribute('aria-labelledby','bookingDockMenuTitleV485');
+    const card=document.createElement('section');card.className='booking-dock-card';dialog.append(card);
+    let trigger=null;
+    const dog=bookingDockButtonV485('bookingDockDogV485','ci-paw','Môj psík');
+    const settings=bookingDockButtonV485('bookingDockSettingsV485','ci-settings','Nastavenia');
+    messages.before(dog);shop.after(settings);
+    document.body.append(dialog);
+    dialog.addEventListener('close',()=>{if(!dialog.open){trigger?.setAttribute('aria-expanded','false');trigger=null;}});
+    dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
+    function open(type,button){
+      if(!state.session||dialog.open)return;
+      trigger=button;button.setAttribute('aria-expanded','true');card.replaceChildren();
+      const heading=document.createElement('h2');heading.id='bookingDockMenuTitleV485';heading.textContent=type==='dog'?bookingDockLabelV485('Môj psík','My dog'):bookingDockLabelV485('Nastavenia','Settings');
+      const close=document.createElement('button');close.type='button';close.className='booking-dock-close';close.textContent='×';close.setAttribute('aria-label',bookingDockLabelV485('Zavrieť','Close'));close.addEventListener('click',()=>dialog.close());
+      const header=document.createElement('header');header.append(heading,close);card.append(header);
+      const addRow=(source,iconId,sk,en)=>{
+        const row=document.createElement('button');row.type='button';row.className='booking-dock-row';row.dataset.dockAction=source;
+        row.innerHTML='<svg aria-hidden="true"><use href="#'+iconId+'"/></svg><span></span><b aria-hidden="true">›</b>';
+        row.querySelector('span').textContent=bookingDockLabelV485(sk,en);
+        row.addEventListener('click',()=>{dialog.close();byId(source)?.click();});
+        card.append(row);
+      };
+      if(type==='dog'){
+        addRow('menuDogDetails','ci-paw','Údaje psíka','Dog details');
+        addRow('menuVaccinations','ci-syringe','Očkovania','Vaccinations');
+        addRow('menuGradebook','ci-book','Žiacka knižka','Report card');
+        addRow('menuRules','ci-file','Pravidlá škôlky','Daycare rules');
+        addRow('menuBulletinV229','ci-bell','Oznamy','Announcements');
+      }else{
+        addRow('menuContact','ci-user','Moje kontaktné údaje','My contact details');
+        const notifications=document.createElement('div');notifications.className='booking-dock-row';
+        notifications.innerHTML='<svg aria-hidden="true"><use href="#ci-bell"/></svg><span></span><button id="bookingDockPushV485" class="push-switch" type="button" role="switch"><span></span></button>';
+        const label=bookingDockLabelV485('Upozornenia','Notifications');notifications.children[1].textContent=label;
+        const push=notifications.querySelector('button');push.setAttribute('aria-label',label);
+        push.setAttribute('aria-checked',String(!!state.pushEnabled));push.classList.toggle('active',!!state.pushEnabled);
+        card.append(notifications);
+        addRow('menuLegal','ci-shield','Súhlasy','Consents');
+        addRow('navDog','ci-settings','Ďalšie nastavenia','More settings');
+      }
+      dialog.showModal();
+    }
+    dog.addEventListener('click',()=>open('dog',dog));
+    settings.addEventListener('click',()=>open('settings',settings));
+    customerHooks.afterSwitchTab.push(()=>{if(dialog.open)dialog.close();});
+  }
+  function placeBookingDockOverviewV485(root,active){
+
+    const title=root.querySelector('.design-visits-title'),body=root.querySelector('.design-visit-card.design-visit-empty')||root;
+    if(!title)return;
+    let button=root.querySelector('.booking-overview-cta');
+    if(!button){button=document.createElement('button');button.type='button';button.className='booking-overview-cta';button.id='bookingOverviewActionV485';button.addEventListener('click',()=>byId('navBookAddV220')?.click());}
+    button.classList.toggle('booking-overview-add',active);
+    const label=active?bookingDockLabelV485('Pridať rezerváciu +','Add booking +'):bookingDockLabelV485('Prihlásiť psíka','Book for my dog');
+    if(button.textContent!==label)button.textContent=label;
+    const parent=active?title:body;
+    if(button.parentElement!==parent)parent.append(button);
+  }
+  function placeBookingDockSocialV485(inbox,scroll){
+    if(!inbox)return;
+    const social=document.querySelector('.customer-social-v223');if(!social)return;
+    const region=scroll||inbox.parentElement;
+    const anchor=region?.querySelector('#customerNoticeOverviewV376')||region?.querySelector('#designNearest')||inbox;
+    if(anchor.parentElement&&anchor.nextElementSibling!==social)anchor.after(social);
+  }
   function nearest() {
-    checkBellaV450();
+    checkBellaV450();mountBookingDockV485();
     if(!state.data){clearBellaUiV450();return;}
     if(!selectedDog()){clearBellaUiV450();byId('designNearest')?.remove();byId('designTicket')?.remove();byId('designBulletinTitle')?.remove();return;}
     ticket();
@@ -575,16 +658,17 @@
     }else{
       const key=all.length?'outside-range':'empty';
       if(root.dataset.date!==key||root.querySelector('.design-overview-carousel')){
-        root.dataset.date=key;root.innerHTML=`<div class="design-visits-title"><h2>📅 Moje rezervácie</h2></div><article class="design-visit-card design-visit-empty"><p class="design-empty-heading">${all.length?'Najbližšia rezervácia je neskôr než o dva týždne.':'Zatiaľ nemáte vytvorenú rezerváciu.'}</p>${all.length?'<button type="button" class="btn full">Moje rezervácie</button>':''}</article>`;
-        root.querySelector('button')?.addEventListener('click',()=>window.openBookingPickerV37?.());
+        root.dataset.date=key;root.innerHTML=`<div class="design-visits-title"><h2>📅 Moje rezervácie</h2></div><article class="design-visit-card design-visit-empty"><p class="design-empty-heading">${all.length?'Najbližšia rezervácia je neskôr než o dva týždne.':'Zatiaľ nemáte vytvorenú rezerváciu.'}</p></article>`;
       }
     }
+    placeBookingDockOverviewV485(root,all.some(r=>r.status==='pending'||r.status==='approved'));
     root.querySelector('.compact-overview-v437')?.remove();
     overviewGuidanceV442(root);
     byId('designBulletinTitle')?.remove();
     const inbox=byId('customerInboxV363'),profile=byId('bookingDogProfile'),scroll=byId('bellaOverviewScrollV454');if(inbox&&scroll&&overviewEnabledV457()){const first=[...scroll.children].find(node=>node.id!=='customerWinterLights-overview');if(first!==inbox)scroll.insertBefore(inbox,first||null);}else if(inbox&&profile?.nextElementSibling!==inbox)profile?.after(inbox);
     window.customerRefreshNoticeOverviewV376?.();
     if(overviewEnabledV457())renderBellaV450();
+    placeBookingDockSocialV485(inbox,scroll);
   }
   // Decorative only; use the same local daycare date as the existing calendar.
   // Refresh only on its normal render/open lifecycle, never schedule background work.
@@ -608,7 +692,7 @@
   }
   function layout() {
     document.documentElement.classList.toggle('customer-liquid-v364',!!state.session&&!!state.data);
-    if(!state.data){winterDecorationV479(null,'overview');return;}
+    if(!state.data){byId('bookingDockMenuV485')?.close();winterDecorationV479(null,'overview');return;}
     document.documentElement.classList.add('customer-design');
     const profile=byId('bookingDogProfile'),content=profile?.querySelector('.dog-overview-content');
     if(content&&!byId('designDogName')){

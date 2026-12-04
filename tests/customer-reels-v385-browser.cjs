@@ -7,7 +7,7 @@ const fixture=require('./liquid-v3-fixture.cjs');
  try{const {page,context,errors}=await fixture(browser,dogs,390,type.name(),'?glass-material='+mode);
  await page.waitForFunction(mode=>customerLiquidV3Diagnostics().material===mode,mode);
  if(mode==='reels')await page.waitForFunction(()=>customerLiquidV3Diagnostics().turbulenceReady);
- const nav=await page.locator('.bottom-nav').boundingBox();await page.locator('#navDog').click();
+ const nav=await page.locator('.bottom-nav').boundingBox();await require('./liquid-v3-fixture.cjs').openLegacySettings(page);
  const material=page.locator('#menuDogGroup>summary>.lg-v3-material');await material.waitFor({state:'attached'});
  assert.equal(await page.locator('#menuTab').evaluate(el=>getComputedStyle(el,'::before').display),'none');
  const grouping=await page.locator('#menuDogGroup').evaluate(el=>{
