@@ -80,12 +80,12 @@ async function customerUpdateV477(browser,engine,dogs,width){
    const taxiPaint=await noTransport.evaluate(el=>({bg:getComputedStyle(el).backgroundColor,fg:getComputedStyle(el).color}));
    const activeDockOrange=await page.locator('#navBookAddV220').evaluate(el=>getComputedStyle(el).backgroundColor);
    assert.equal(activeDockOrange,'rgb(255, 116, 22)','active booking dock remains unchanged');
-   assert.deepEqual(taxiPaint,{bg:activeDockOrange,fg:'rgb(255, 255, 255)'});
-   assert.match(await noTransport.evaluate(b=>getComputedStyle(b).textShadow),/103, 48, 10/);
+   assert.deepEqual(taxiPaint,{bg:activeDockOrange,fg:'rgb(41, 48, 64)'});
+   assert.equal(await noTransport.evaluate(b=>getComputedStyle(b).textShadow),'none');
    const withTransport=group.locator('[data-taxi-toggle]');
    await withTransport.click();
    await expect(withTransport).toHaveAttribute('aria-pressed','true');
-   assert.equal(await withTransport.evaluate(b=>getComputedStyle(b).backgroundColor),activeDockOrange);
+   assert.deepEqual(await withTransport.evaluate(b=>{const s=getComputedStyle(b);return [s.backgroundColor,s.color,s.textShadow]}),[activeDockOrange,'rgb(41, 48, 64)','none']);
    await group.locator('[data-taxi-none]').click();
    await expect(noTransport).toBeVisible();
    const submit=page.locator('#bookingPickerSubmitV37');
