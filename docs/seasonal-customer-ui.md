@@ -1,8 +1,8 @@
 # Sezónne motívy zákazníckej aplikácie
 
-## 04.12.2026 — v482: vianočná výzdoba a Aria [TEST / PR-ONLY]
+## 04.12.2026 — v483: vianočná výzdoba a Aria [TEST / PR-ONLY]
 
-Kandidát vychádza z `customer-portal-production` c8bbdfc6f8320825d6eb335dff64d80e66201f4f po zlúčení #660 (v481). Oranžová #ff7416 a existujúce tlačidlá, swipe, booking/Auth/backend logika zostávajú zachované. Bez produkčného deploya do schválenia náhľadu.
+Kandidát vychádza z aktuálnej `customer-portal-production` b7c1bbc52e770d27f206dd05fc54ed4d5e65daf8 po zlúčení #660 (v481) aj súbežného #662 (v482). Novšia farba textu #293040 bez obrysu zostáva zachovaná. Oranžová #ff7416 a existujúce tlačidlá, swipe, booking/Auth/backend logika zostávajú zachované. Bez produkčného deploya do schválenia náhľadu.
 
 - Existujúca SVG čiapka je väčšia a ukotvená na pravom hornom rohu fotografie, samostatne pre jedného/dvoch psov a viditeľné fotografie spolužiakov. Anonymné a prázdne zástupné obrázky zostávajú bez čiapky.
 - Tri súvislé reťaze: pod profilom a nad/pod kalendárom. Menej väčších farebných žiaroviek s mäkkým statickým svitom, jeden veniec s mašľou pod profilom. Pôvodný decembrový predicate v Europe/Bratislava a normálny render lifecycle ostávajú; žiadny polling, nové sieťové volanie ani interaktívna dekorácia.
