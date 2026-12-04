@@ -369,7 +369,7 @@
     const overview=byId('bookingTab'),profile=byId('bookingDogProfile');if(!overview||!profile||!overviewEnabledV457())return;
     let scroll=byId('bellaOverviewScrollV454'),created=false;
     if(!scroll){scroll=document.createElement('div');scroll.id='bellaOverviewScrollV454';scroll.setAttribute('role','region');scroll.setAttribute('aria-label','Prehľad');scroll.tabIndex=0;profile.after(scroll);created=true;}
-    let previous=null;
+    let previous=byId('customerWinterLights-overview');if(previous?.parentElement!==scroll)previous=null;
     for(const id of ['customerInboxV363','designTicket','customerVaccineRenewalV470','designNearest','customerNoticeOverviewV376','customerPollMenuV432','notificationList']){
       const node=byId(id);if(!node)continue;
       const target=previous?previous.nextElementSibling:scroll.firstElementChild;
@@ -582,7 +582,7 @@
     root.querySelector('.compact-overview-v437')?.remove();
     overviewGuidanceV442(root);
     byId('designBulletinTitle')?.remove();
-    const inbox=byId('customerInboxV363'),profile=byId('bookingDogProfile'),scroll=byId('bellaOverviewScrollV454');if(inbox&&scroll&&overviewEnabledV457()){if(scroll.firstElementChild!==inbox)scroll.prepend(inbox);}else if(inbox&&profile?.nextElementSibling!==inbox)profile?.after(inbox);
+    const inbox=byId('customerInboxV363'),profile=byId('bookingDogProfile'),scroll=byId('bellaOverviewScrollV454');if(inbox&&scroll&&overviewEnabledV457()){const first=[...scroll.children].find(node=>node.id!=='customerWinterLights-overview');if(first!==inbox)scroll.insertBefore(inbox,first||null);}else if(inbox&&profile?.nextElementSibling!==inbox)profile?.after(inbox);
     window.customerRefreshNoticeOverviewV376?.();
     if(overviewEnabledV457())renderBellaV450();
   }
@@ -602,7 +602,9 @@
       line.setAttribute('aria-hidden','true');
     }
     if(stockings){if(anchor.previousElementSibling!==line)anchor.before(line);}
-    else if(anchor.nextElementSibling!==line)anchor.after(line);
+    else if(surface==='overview'&&byId('bellaOverviewScrollV454')){
+      const scroll=byId('bellaOverviewScrollV454');if(scroll.firstElementChild!==line)scroll.prepend(line);
+    }else if(anchor.nextElementSibling!==line)anchor.after(line);
   }
   function layout() {
     document.documentElement.classList.toggle('customer-liquid-v364',!!state.session&&!!state.data);

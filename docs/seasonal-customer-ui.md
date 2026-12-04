@@ -1,3 +1,11 @@
+## 04.12.2026 — v484: jemná vlna a čitateľný výber [KANDIDÁT]
+
+Zo skutočnej produkcie v483 / f7466c5: čižmy majú tú istú veľkosť a polohu vpravo, lanko používa jemnú pravidelnú vlnu a oba predĺžené závesy sa dotýkajú kreslenej šnúry. Svetlá pod kalendárom a veniec ostávajú. Prehľadový pás je prvý vizuálny prvok existujúceho scrollportu; pri posune odchádza s obsahom, takže nad odznakmi nezostáva samostatná pevná biela plocha. Žiadny nový scroll owner alebo zmena rezervácie.
+
+Vybraný deň a aktívny segment odvozu používajú ten istý token ako Rezervovať miesto, #ff7416. Malý text má existujúci #293040 (4,88:1; biely by mal iba 2,71:1). Pásik zobrazuje pôvodnú reálnu obsadenosť/kapacitu; jeho existujúca tmavozelená dráha je čitateľná na oranžovej a biela výplň ostáva odlíšená. Bez nového obrysu výberu; pôvodná klávesnicová a dotyková odozva zachovaná.
+
+Súkromné iOS snímky slúžili iba ako vstup. Výstupy a testy majú anonymné fixture údaje, reálne vykreslené pixely priehľadnosti, viditeľnosť odznaku pri posune a spojitosť vlny/závesov, 320/390 px, 1/2 psy, SK/EN, Chromium/WebKit. Aria a loading sú bajtovo nezmenené; existujúci release normalizér mení iba autoritatívne stamps na v484 / 2.0.157. LIVE až po presnom natívnom CI, checked merge a nezávislom readbacku.
+
 ## 04.12.2026 — v483, R5: súvislá šnúra a povolený release
 
 Marek schválil celú doterajšiu zákaznícku appku pod podmienkou celej šnúry s čižmami nad kalendárom od okraja po okraj. R5 mení iba túto šnúru: jedna neprerušená línia cez plochu, pôvodné celé čižmy vpravo v rovnakej veľkosti, žiarovky zostávajú pod kalendárom. R4 Aria, veniec, čiapky, tiene a pravidlo budúcej rezervácie zachované. Stav nasadenia sa potvrdzuje až exact-head CI, checked merge, Vercel READY a nezávislým LIVE readbackom; staršie PR-ONLY zápisy nižšie sú história.

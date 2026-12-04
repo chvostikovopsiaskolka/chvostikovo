@@ -1,6 +1,9 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {chromium,webkit}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'/playwright');
 const fixture=require('./liquid-v3-fixture.cjs');
+const {PNG}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'/pngjs');
+const luminance=rgb=>rgb.match(/[0-9.]+/g).slice(0,3).map(Number).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
+const contrast=(a,b)=>(Math.max(luminance(a),luminance(b))+.05)/(Math.min(luminance(a),luminance(b))+.05);
 const out=process.env.V3_SCREENSHOTS||'/tmp/chvo-v3-screenshots';fs.mkdirSync(out,{recursive:true});
 const launch=type=>type.launch(type===chromium?{headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:process.env.PACKED_CHROMIUM?require(process.env.PACKED_CHROMIUM).args:['--no-sandbox']}:{headless:true,executablePath:process.env.WEBKIT_PATH||undefined});
 const typeName=page=>page.context().browser().browserType().name();
@@ -13,7 +16,8 @@ async function assertWinter({page,errors},w,locale='sk'){
   const render=async date=>{
    await page.clock.setFixedTime(new Date(date));
    await page.evaluate(()=>{
-    state.data.dogs.forEach((dog,i)=>{dog.photo_path='fixture/winter-'+i;dog.photo_url='https://inbox.fixture/storage/fixture-dog-'+i+'.png';});
+    state.data.dogs.forEach((dog,i)=>{dog.name=i?'Psík B':'Psík A';dog.photo_path='fixture/winter-'+i;dog.photo_url='https://inbox.fixture/storage/fixture-dog-'+i+'.png';});
+    state.data.passes=[{id:81,dog_id:1,status:'active',used_entries:3,total_entries:10,valid_from:'2026-11-23',valid_until:'2026-12-23'}];
     state.data.requests=[{id:901,dog_id:1,status:'approved',reservation_date:'2026-12-07',entry_type:'single'}];
     state.data.availability.days=[{date:'2026-12-07',available:4,capacity:8,occupied:4,dogs:[{dog_id:12,name:'Aria',photo_url:'https://inbox.fixture/storage/fixture-dog.png',sex:'female'},{dog_id:14,name:'Bella',photo_url:'https://inbox.fixture/storage/fixture-friend-b.png',sex:'female'},{dog_id:13,name:'Psík bez fotky',sex:'male'}],anonymous_dogs:2,bookings_open:true},{date:'2026-12-08',available:7,capacity:8,occupied:1,bookings_open:true}];
     renderAll();loading(false);
@@ -26,13 +30,32 @@ async function assertWinter({page,errors},w,locale='sk'){
   await render('2026-11-30T23:00:00Z');
   await overview.waitFor();
   assert.equal(await overview.count(),1);
-  assert.equal(await overview.evaluate(el=>el.previousElementSibling.id),'bookingDogProfile');
-  assert.equal(await overview.evaluate(el=>Math.abs(el.getBoundingClientRect().top-el.previousElementSibling.getBoundingClientRect().bottom)<=1),true,'decorative wire stays vertically below the overview card');
+  assert.equal(await overview.evaluate(el=>el.parentElement.id),'bellaOverviewScrollV454');
+  assert.equal(await overview.evaluate(el=>el.parentElement.firstElementChild===el),true,'strand belongs to the same scrollport before content, not a fixed masking band');
+  assert.equal(await overview.evaluate(el=>{const sc=el.parentElement.getBoundingClientRect(),p=document.querySelector('#bookingDogProfile').getBoundingClientRect();return sc.top-p.bottom<=12&&sc.top>=p.bottom-1}),true,'scrollport starts directly below profile, with no separate decorative clip band');
   assert.deepEqual(await page.locator('.bottom-nav').boundingBox(),baseNav,'seasonal activation never moves the viewport dock');
   const light=await overview.evaluate(el=>({bg:getComputedStyle(el).backgroundImage,h:el.getBoundingClientRect().height,hit:getComputedStyle(el).pointerEvents,aria:el.getAttribute('aria-hidden'),nodes:el.children.length}));
   assert.match(light.bg,/data:image\/svg/);assert.equal(light.h,32);assert.equal(light.hit,'none');assert.equal(light.aria,'true');assert.equal(light.nodes,0);
   const touchesEdges=async(line,host)=>line.evaluate((el,host)=>{const a=el.getBoundingClientRect(),b=document.querySelector(host).getBoundingClientRect();return Math.abs(a.left-b.left)<1&&Math.abs(a.right-b.right)<1;},host);
   assert(await touchesEdges(overview,'#appView'),'overview strand reaches both real app edges without changing card gutters');
+  // Real rendered transparency: a diagnostic checker behind the strand must show through its gaps.
+  const scroller=page.locator('#bellaOverviewScrollV454'),oldStyle=await scroller.getAttribute('style');
+  await scroller.evaluate(el=>{el.style.setProperty('background-image','linear-gradient(90deg,#123456 50%,#d9e8f7 50%)','important');el.style.backgroundSize='40px 40px';});
+  const lightBox=await overview.boundingBox(),probe=PNG.sync.read(await page.screenshot({clip:{x:lightBox.x,y:lightBox.y,width:Math.floor(lightBox.width),height:32},animations:'disabled'}));
+  let clear=0;for(let x=0;x<probe.width;x++){const i=(31*probe.width+x)*4,expected=x%40<20?[18,52,86]:[217,232,247];if(expected.every((v,c)=>Math.abs(probe.data[i+c]-v)<25))clear++;}
+  assert(clear/probe.width>.8,'rendered strand has transparent gaps, with no continuous pale backing or mask');
+  await scroller.evaluate((el,style)=>{if(style===null)el.removeAttribute('style');else el.setAttribute('style',style);},oldStyle);
+  const validity=page.locator('#designTicket>.design-validity');await validity.waitFor();
+  await scroller.evaluate(el=>{const tail=document.createElement('div');tail.id='winterScrollProbe';tail.style.height='700px';tail.setAttribute('aria-hidden','true');el.append(tail);const badge=el.querySelector('#designTicket>.design-validity');el.scrollTop=badge.getBoundingClientRect().top-el.getBoundingClientRect().top-8;});
+  const badgeBox=await validity.boundingBox(),scrollBox=await scroller.boundingBox();
+  assert(badgeBox.y>=scrollBox.y&&badgeBox.y+badgeBox.height<=scrollBox.y+scrollBox.height,'whole expiry badge fits at the scrollport top');
+  assert((await overview.boundingBox()).y+32<=scrollBox.y,'decoration scrolls away instead of covering the incoming text');
+  const badgePaint=PNG.sync.read(await page.screenshot({clip:badgeBox,animations:'disabled'}));await validity.evaluate(el=>el.style.visibility='hidden');
+  const badgeHidden=PNG.sync.read(await page.screenshot({clip:badgeBox,animations:'disabled'}));await validity.evaluate(el=>el.style.removeProperty('visibility'));
+  let ink=0;for(let i=0;i<Math.min(badgePaint.data.length,badgeHidden.data.length);i+=4)if(Math.abs(badgePaint.data[i]-badgeHidden.data[i])+Math.abs(badgePaint.data[i+1]-badgeHidden.data[i+1])+Math.abs(badgePaint.data[i+2]-badgeHidden.data[i+2])>60)ink++;
+  assert(ink>20,'real rendered expiry copy remains visible, not masked by the decorative layer');
+  if(w===390&&locale==='sk')await page.screenshot({path:path.join(out,`overview-scrolled-${typeName(page)}-${await page.evaluate(()=>state.data.dogs.length)}dogs.png`),animations:'disabled'});
+  await scroller.evaluate(el=>{el.querySelector('#winterScrollProbe').remove();el.scrollTop=0;});
   const ownPhotos=profile.locator('#bookingDogDetailsOpenV242:visible,.dual-dog-picture-v241:visible');
   assert.equal(await ownPhotos.count(),await page.evaluate(()=>state.data.dogs.length));
   for(const photo of await ownPhotos.all()){
@@ -78,23 +101,29 @@ async function assertWinter({page,errors},w,locale='sk'){
   assert.equal(await top.evaluate(el=>el.nextElementSibling.id),'bookingPickerDaysV37');
   const boot=await top.evaluate(async el=>{
    const r=el.getBoundingClientRect(),s=getComputedStyle(el),urls=[...s.backgroundImage.matchAll(/url\("([^"\n]+)"\)/g)].map(m=>m[1]);
-   const raster=async(url,width,height)=>{
-    const image=new Image();image.src=url;await image.decode();
-    const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
-    const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0,width,height);
-    const {data}=ctx.getImageData(0,0,width,height),points=[];
-    for(let y=0;y<height;y++)for(let x=0;x<width;x++)if(data[(y*width+x)*4+3]>16)points.push([x,y]);
-    return {columns:new Set(points.map(p=>p[0])).size,minX:Math.min(...points.map(p=>p[0])),maxX:Math.max(...points.map(p=>p[0])),minY:Math.min(...points.map(p=>p[1])),maxY:Math.max(...points.map(p=>p[1]))};
-   };
-   const cord=await raster(urls[1],Math.round(r.width),12),stockings=await raster(urls[0],80,44);
+   const images=await Promise.all(urls.map(async url=>{const i=new Image();i.src=url;await i.decode();return i;}));
    const [size]=s.backgroundSize.split(','),[position]=s.backgroundPosition.split(','),stockingWidth=parseFloat(size);
    const rightGap=parseFloat(position.match(/(?:100% - |right )([0-9.]+)px/)?.[1]||'0');
-   return{width:r.width,left:r.left,right:r.right,top:r.top,bottom:r.bottom,hit:s.pointerEvents,cord,stockings,stockingWidth,rightGap,bg:s.backgroundImage,overflow:document.documentElement.scrollWidth>innerWidth||document.querySelector('#bookingPickerV37').scrollWidth>document.querySelector('#bookingPickerV37').clientWidth};
+   const width=Math.round(r.width),canvas=document.createElement('canvas');canvas.width=width;canvas.height=44;const ctx=canvas.getContext('2d');
+   for(let x=width-144;x>-144;x-=144)ctx.drawImage(images[1],x,0,144,12);
+   const wire=ctx.getImageData(0,0,width,44).data,points=[];for(let y=0;y<12;y++)for(let x=0;x<width;x++)if(wire[(y*width+x)*4+3]>16)points.push([x,y]);
+   const centers=Array.from({length:width},(_,x)=>{const ys=points.filter(p=>p[0]===x).map(p=>p[1]);return (Math.min(...ys)+Math.max(...ys))/2;});
+   const cord={columns:new Set(points.map(p=>p[0])).size,minX:Math.min(...points.map(p=>p[0])),maxX:Math.max(...points.map(p=>p[0])),minY:Math.min(...points.map(p=>p[1])),maxY:Math.max(...points.map(p=>p[1])),wave:Math.max(...centers)-Math.min(...centers)};
+   ctx.drawImage(images[0],width-rightGap-stockingWidth,0,stockingWidth,44);
+   const composite=ctx.getImageData(0,0,width,44).data,seen=new Set(),queue=[points[0][1]*width+points[0][0]];
+   while(queue.length){const p=queue.pop();if(p<0||p>=width*44||seen.has(p)||composite[p*4+3]<=16)continue;seen.add(p);const x=p%width,y=Math.floor(p/width);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(x+dx>=0&&x+dx<width&&y+dy>=0&&y+dy<44)queue.push(p+dy*width+dx);}
+   const connectedStockingColors=[...seen].map(p=>[composite[p*4],composite[p*4+1],composite[p*4+2],Math.floor(p/width)]);
+   const attached=connectedStockingColors.some(([r,g,b,y])=>y>20&&r>g*1.5)&&connectedStockingColors.some(([r,g,b,y])=>y>20&&g>r*1.3);
+   ctx.clearRect(0,0,width,44);ctx.drawImage(images[0],0,0,80,44);const pixels=ctx.getImageData(0,0,80,44).data,stock=[];for(let y=0;y<44;y++)for(let x=0;x<80;x++)if(pixels[(y*80+x)*4+3]>16)stock.push([x,y]);
+   const stockings={minX:Math.min(...stock.map(p=>p[0])),maxX:Math.max(...stock.map(p=>p[0])),minY:Math.min(...stock.map(p=>p[1])),maxY:Math.max(...stock.map(p=>p[1]))};
+   return{width:r.width,left:r.left,right:r.right,top:r.top,bottom:r.bottom,hit:s.pointerEvents,cord,attached,stockings,stockingWidth,rightGap,bg:s.backgroundImage,overflow:document.documentElement.scrollWidth>innerWidth||document.querySelector('#bookingPickerV37').scrollWidth>document.querySelector('#bookingPickerV37').clientWidth};
   });
   assert.match(decodeURIComponent(boot.bg),/linearGradient id="fur"/,'original complete illustrated stockings retained');
   assert(await touchesEdges(top,'#bookingPickerV37 .booking-picker-card-v37'),'stocking cord reaches both real booking surface edges');
   assert.equal(boot.cord.columns,Math.round(boot.width),'visible cord pixels cross every horizontal column with no gap');
   assert.equal(boot.cord.minX,0);assert.equal(boot.cord.maxX,Math.round(boot.width)-1);
+  assert(boot.cord.wave>=3&&boot.cord.wave<=5,'cord gently waves like the existing light strand');
+  assert(boot.attached,'both complete stockings hang from the continuous painted cord');
   assert(boot.cord.minY>0&&boot.cord.maxY<11,'entire stroked cord remains within the painted area');
   assert(boot.stockingWidth>79&&boot.stockingWidth<81&&boot.stockings.minX>0&&boot.stockings.maxX<79&&boot.stockings.minY>0&&boot.stockings.maxY<43,'both stockings keep their original size and uncropped painted bounds');
   assert(boot.rightGap>=15&&boot.rightGap<=17&&boot.hit==='none','stockings remain at the original right-hand inset without intercepting controls: '+JSON.stringify({rightGap:boot.rightGap,hit:boot.hit}));
@@ -107,9 +136,16 @@ async function assertWinter({page,errors},w,locale='sk'){
   await date.click();
   assert.equal(await cal.count(),1,'calendar redraw retains one strand');
   assert.equal(await top.count(),1,'calendar redraw retains one stockings ornament');
-  assert.equal(await date.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(184, 70, 0)','selected date uses the approved darker orange'
-  );
-  assert.equal(await date.locator('strong').evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)');
+  await page.waitForFunction(el=>!el.classList.contains('tap-feedback-v477'),await date.elementHandle());
+  await date.evaluate(el=>el.blur()); // Measure the resting selection; separate existing fixtures retain keyboard focus checks.
+  const selected=await date.evaluate(el=>{const s=getComputedStyle(el),label=el.querySelector('strong'),bar=el.querySelector('.bella-capacity-v450'),fill=bar.querySelector('i'),r=bar.getBoundingClientRect();return{bg:s.backgroundColor,ink:getComputedStyle(label).color,border:s.borderColor,outline:s.outlineWidth,shadow:s.boxShadow,bar:getComputedStyle(bar).backgroundColor,fill:getComputedStyle(fill).backgroundColor,fillPercent:parseFloat(fill.style.width),barWidth:r.width,barHeight:r.height,label:el.querySelector(':scope>span')?.textContent,date:el.dataset.date};});
+  const dock=await page.locator('#navBookAddV220').evaluate(el=>getComputedStyle(el).backgroundColor);
+  assert.equal(dock,'rgb(255, 116, 22)');assert.equal(selected.bg,dock);assert.equal(selected.border,dock,'no new contrasting selected outline');assert.equal(selected.outline,'0px');assert.equal(selected.ink,'rgb(41, 48, 64)');assert(contrast(selected.ink,selected.bg)>=4.5);
+  assert(selected.barWidth>15&&selected.barHeight>=4&&contrast(selected.bar,selected.bg)>=3&&contrast(selected.bar,selected.fill)>=3,'capacity track and true filled portion remain distinct on the requested orange');
+  const capacity=await page.evaluate(date=>state.data.availability.days.find(d=>d.date===date),selected.date);
+  assert(Math.abs(selected.fillPercent-capacity.occupied/capacity.capacity*100)<.1,'selected bar retains the actual fixture capacity ratio');assert(selected.label.includes(String(capacity.available)),'available count stays visible');
+  const taxi=page.locator('#bookingPickerTaxiByDayV91 [data-taxi-none][aria-pressed=true]').first();assert.deepEqual(await taxi.evaluate(el=>({bg:getComputedStyle(el).backgroundColor,ink:getComputedStyle(el).color})),{bg:dock,ink:selected.ink});
+  console.log('PAINT selected booking',typeName(page),w,locale,JSON.stringify(selected));
   await page.screenshot({path:path.join(out,`calendar-${typeName(page)}-${w}-${locale}.png`),animations:'disabled'});
   assert.equal(await cal.evaluate(el=>el.previousElementSibling.id),'bookingPickerDaysV37');
   assert.equal(await page.locator('#bookingPickerTaxiSectionV91').isVisible(),true,'day selection still reveals its existing action panel');
