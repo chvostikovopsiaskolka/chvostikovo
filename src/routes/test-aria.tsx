@@ -136,6 +136,16 @@ export function AriaPreviewPage() {
   const ariaChatRef = useRef<{ open: () => void }>(null);
   const adChatOpened = useRef(false);
   const [standaloneIOSSafari, setStandaloneIOSSafari] = useState(false);
+  const [mobilePaidHero, setMobilePaidHero] = useState(false);
+  useEffect(() => {
+    if (!isLiveLead) return;
+    const viewport = window.matchMedia("(max-width: 639px)");
+    const sync = () => setMobilePaidHero(viewport.matches);
+    sync();
+    viewport.addEventListener("change", sync);
+    return () => viewport.removeEventListener("change", sync);
+  }, [isLiveLead]);
+
   useEffect(() => {
     if (!isLiveLead) return;
     const ua = navigator.userAgent;
@@ -148,10 +158,15 @@ export function AriaPreviewPage() {
     if (!isLiveLead) return;
     const root = document.querySelector<HTMLElement>(".lead-brand-live");
     const shell = root?.querySelector<HTMLElement>("[data-paid-hero-inline]");
-    if (!root || !shell) return;
+    const ariaSlot = root?.querySelector<HTMLElement>("[data-paid-aria-slot]");
+    if (!root || !shell || !ariaSlot) return;
     let frame = 0;
     const measure = () => {
       frame = 0;
+      // The launcher follows the two review rows until its own row has passed.
+      // Keep that row's footprint fixed when Aria returns to the bottom dock.
+      const floatAria = window.innerWidth < 640 && ariaSlot.getBoundingClientRect().bottom < 0;
+      root.toggleAttribute("data-lead-aria-after-slot", floatAria);
       const form = shell.querySelector<HTMLElement>("[data-lead-step-form]");
       const guide = root.querySelector<HTMLElement>("[data-aria-guide]");
       const speech = guide?.querySelector<HTMLElement>("[data-aria-message]");
@@ -171,6 +186,7 @@ export function AriaPreviewPage() {
     const schedule = () => { if (!frame) frame = requestAnimationFrame(measure); };
     const resize = typeof ResizeObserver !== "undefined" ? new ResizeObserver(schedule) : null;
     resize?.observe(shell);
+    resize?.observe(ariaSlot);
     const guide = root.querySelector<HTMLElement>("[data-aria-guide]");
     if (guide) resize?.observe(guide);
     const changes = new MutationObserver(schedule);
@@ -191,6 +207,7 @@ export function AriaPreviewPage() {
       shell.removeEventListener("focusin", schedule);
       shell.removeEventListener("focusout", schedule);
       root.removeAttribute("data-lead-form-occluded");
+      root.removeAttribute("data-lead-aria-after-slot");
     };
   }, [isLiveLead]);
 
@@ -442,7 +459,8 @@ export function AriaPreviewPage() {
             </div>
           </div>
         </section>);
-  const leadReviewsSection = <Reviews variant="lead" reviewGroup="upper" />;
+  const upperLeadReviews = <Reviews variant="lead" reviewGroup="upper" />;
+  const leadReviewsSection = mobilePaidHero ? null : upperLeadReviews;
   const visitFormSection = (<section id="aria-first-visit-form" className="relative overflow-hidden bg-card py-10 sm:py-14">
           <SectionAmbientPaws />
           <div data-lead-form-shell={!isLiveLead || undefined} className="relative z-10 mx-auto max-w-2xl px-4">
@@ -576,14 +594,13 @@ export function AriaPreviewPage() {
     </section>
   );
 
+  const ariaLauncher = (
+    <AriaLeadAssistant trackingPrefix={isLiveLead ? "lead_landing_aria" : "aria_preview_v3"} openChatRef={isLiveLead ? ariaChatRef : undefined} onOpenInfo={() => openAriaForm(true)} onOpenInterest={() => openAriaForm(false)} onOpenPuppyChecker={() => setPuppyModalOpen(true)} puppyStartSectionId="aria-caretakers" leadChat portraitSrc={isLiveLead ? leadAriaHead : plushAriaHead} portraitOnRight={false} sectionNavigation {...(isLiveLead ? { anchorOverrides: { "lead-requirements": "lead-knowledge" } } : {})} onRevealInlineForm={isLiveLead ? () => revealLeadHeroForm("lead_landing_aria_dock_interest") : undefined} hidden={leadModalOpen || puppyModalOpen} />
+  );
+
   return (
-    <div className={"aria-brand-experiment min-h-screen overflow-x-clip bg-background" + (isLiveLead ? " lead-brand-live" : "")} data-aria-brand-experiment="orange-rose" data-lead-ios-safari={isLiveLead && standaloneIOSSafari || undefined}>
-      {/* Keep Aria floating in the viewport throughout the lead journey.
-          The paid lead hero stays visually unchanged; the menu no longer
-          participates in the document layout. */}
-      <div className={isLiveLead ? undefined : "lead-brand-live"}>
-        <AriaLeadAssistant trackingPrefix={isLiveLead ? "lead_landing_aria" : "aria_preview_v3"} openChatRef={isLiveLead ? ariaChatRef : undefined} onOpenInfo={() => openAriaForm(true)} onOpenInterest={() => openAriaForm(false)} onOpenPuppyChecker={() => setPuppyModalOpen(true)} puppyStartSectionId="aria-caretakers" leadChat portraitSrc={isLiveLead ? leadAriaHead : plushAriaHead} portraitOnRight={false} sectionNavigation {...(isLiveLead ? { anchorOverrides: { "lead-requirements": "lead-knowledge" } } : {})} onRevealInlineForm={isLiveLead ? () => revealLeadHeroForm("lead_landing_aria_dock_interest") : undefined} hidden={leadModalOpen || puppyModalOpen} />
-      </div>
+    <div className={"aria-brand-experiment min-h-screen overflow-x-clip bg-background" + (isLiveLead ? " lead-brand-live" : "")} data-aria-brand-experiment="orange-rose" data-lead-mobile-hero={isLiveLead && mobilePaidHero || undefined} data-lead-ios-safari={isLiveLead && standaloneIOSSafari || undefined}>
+      {!isLiveLead && <div className="lead-brand-live">{ariaLauncher}</div>}
 
       <main>
         <section className={isLiveLead ? "hero-safe-top relative flex flex-col sm:min-h-[100svh] sm:justify-start sm:pt-16 lg:pt-8" : "hero-safe-top relative flex min-h-[100svh] flex-col overflow-hidden pt-14 sm:pt-16 lg:pt-8"}>
@@ -593,8 +610,8 @@ export function AriaPreviewPage() {
               the viewport above floating Aria. Keep the fixed dock out of
               document flow, with space reserved in scoped CSS below. */}
           <div aria-hidden="true" data-aria-intro-top-space className={isLiveLead ? "h-0" : "min-h-2 flex-[0.2] sm:min-h-5 lg:min-h-3 lg:flex-[0.2]"} />
-          <div data-aria-hero-content className="relative z-10 w-full shrink-0">
-            <div className={isLiveLead ? "mx-auto w-full max-w-4xl px-4 pb-1 pt-1 sm:pb-4 sm:pt-5 lg:max-w-5xl lg:pt-7" : "mx-auto w-full max-w-4xl px-4 pb-3 pt-4 sm:pb-4 sm:pt-5 lg:pt-7"}>
+          <div data-aria-hero-content className={"relative w-full shrink-0" + (!isLiveLead ? " z-10" : "")}>
+            <div className={isLiveLead ? "relative z-10 mx-auto w-full max-w-4xl px-4 pb-1 pt-1 sm:pb-4 sm:pt-5 lg:max-w-5xl lg:pt-7" : "mx-auto w-full max-w-4xl px-4 pb-3 pt-4 sm:pb-4 sm:pt-5 lg:pt-7"}>
             <div data-lead-hero-grid={isLiveLead || undefined} className="w-full min-w-0 text-center">
               {/* Screenshot hierarchy: H1, four schoolmates, badge, liquid copy, reviews. */}
               <div aria-hidden="true" data-aria-hero-heading-spacer className={isLiveLead ? "h-1 sm:h-5" : "h-[14px] sm:h-5"} />
@@ -644,7 +661,11 @@ export function AriaPreviewPage() {
               )}
             </div>
           </div>
-            {isLiveLead ? <div data-aria-lead-form-spacing className="mt-5 sm:mt-4 lg:mt-3">{heroFormSection}</div> : <div data-aria-lead-review-spacing className="mt-0 sm:mt-2 lg:mt-2"><Reviews variant="hero" /></div>}
+            {isLiveLead ? <>
+              {mobilePaidHero && <div data-paid-hero-reviews>{upperLeadReviews}</div>}
+              <div data-paid-aria-slot>{ariaLauncher}</div>
+              <div data-aria-lead-form-spacing className="mt-5 sm:mt-4 lg:mt-3">{heroFormSection}</div>
+            </> : <div data-aria-lead-review-spacing className="mt-0 sm:mt-2 lg:mt-2"><Reviews variant="hero" /></div>}
           </div>
           {!isLiveLead && (
           <>{/* Fill the former empty Aria breathing room with two real photos from
