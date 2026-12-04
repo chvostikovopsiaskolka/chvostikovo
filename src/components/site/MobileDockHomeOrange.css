@@ -26,7 +26,8 @@ body.site-brand .mobile-dock[data-home-dock] .mobile-dock-item.mobile-dock-apply
   box-shadow: inset 0 0 0 1px var(--sk-dock-edge);
 }
 /* One compact track behind two full-size navigation links. Only the selected
-   label has an inset thumb; the inactive label has no separately painted box. */
+   label has an inset thumb; the inactive label has no separately painted box.
+   Bind paint to the committed container locale, not a pending route link. */
 body.site-brand .mobile-dock[data-home-dock] .mobile-dock-compact-menu > [data-language-switch]::before {
   inset: 5px 3px;
   border-radius: 999px;
@@ -41,10 +42,10 @@ body.site-brand .mobile-dock[data-home-dock] .mobile-dock-compact-menu > [data-l
   background: transparent;
   color: var(--sk-dock-ink);
 }
-body.site-brand .mobile-dock[data-home-dock] .mobile-dock-compact-menu > [data-language-switch] a[aria-current="page"] {
+body.site-brand .mobile-dock[data-home-dock] .mobile-dock-compact-menu :is([data-language-switch="sk"] > a[lang="sk"], [data-language-switch="en"] > a[lang="en"]) {
   color: #fff;
 }
-body.site-brand .mobile-dock[data-home-dock] .mobile-dock-compact-menu > [data-language-switch] a[aria-current="page"]::before {
+body.site-brand .mobile-dock[data-home-dock] .mobile-dock-compact-menu :is([data-language-switch="sk"] > a[lang="sk"], [data-language-switch="en"] > a[lang="en"])::before {
   content: "";
   position: absolute;
   inset: 9px 7px;
@@ -73,11 +74,11 @@ body.site-brand .mobile-dock[data-home-dock] .mobile-dock-bar :is(a, button):foc
     background: Canvas;
     box-shadow: inset 0 0 0 1px CanvasText;
   }
-  body.site-brand .mobile-dock[data-home-dock] .mobile-dock-compact-menu > [data-language-switch] a[aria-current="page"] {
+  body.site-brand .mobile-dock[data-home-dock] .mobile-dock-compact-menu :is([data-language-switch="sk"] > a[lang="sk"], [data-language-switch="en"] > a[lang="en"]) {
     forced-color-adjust: none;
     color: HighlightText;
   }
-  body.site-brand .mobile-dock[data-home-dock] .mobile-dock-compact-menu > [data-language-switch] a[aria-current="page"]::before {
+  body.site-brand .mobile-dock[data-home-dock] .mobile-dock-compact-menu :is([data-language-switch="sk"] > a[lang="sk"], [data-language-switch="en"] > a[lang="en"])::before {
     forced-color-adjust: none;
     background: Highlight;
   }

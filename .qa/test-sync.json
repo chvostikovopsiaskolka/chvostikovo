@@ -26,7 +26,7 @@
       "status": "updated",
       "approvedContract": "Both HOME docks share the orange style and a single pill language switch with a visibly inset active thumb; keep navigable native links for each language.",
       "securityPreserved": true,
-      "evidence": "Checks both languages, mobile/desktop geometry, button and indicator dimensions, active white section and Apply separation. Desktop still asserts phone, shortcuts, inset geometry and responsive containment; real anchor, route, language events retained.",
+      "evidence": "Checks both languages, mobile/desktop geometry, button and indicator dimensions, active white section and Apply separation. Desktop still asserts phone, shortcuts, inset geometry and responsive containment; real anchor, route, language events retained. Visual thumb follows only current container locale, including the route transition when router and old component may coexist briefly.",
       "assertions": [
         {
           "scenario": "Shared HOME paint",
@@ -55,5 +55,5 @@
       "digest": "e2df9812a0998cea0a3c59f165d542056d8726cbce177c46ec02e162b7efca2b"
     }
   ],
-  "fingerprint": "ccb1ccfb01b2389ce7a6dd36894bfd2b767b9c81067ac8df3f13c79740881270"
+  "fingerprint": "4fd6c6d7b3d05cccb4b672913c36d505a9034ed0e685f73dfaa568d29c1a249c"
 }
