@@ -602,6 +602,7 @@ async function assertPaidAriaChat(page, {visualOnly=false}={}) {
     await chat.locator('[data-aria-chat-question="pricing"]').waitFor({state:'detached'});
     await chat.locator('[data-aria-chat-questions]').waitFor({state:'visible',timeout:20000});
     if(await chat.locator('[data-aria-chat-question]').count()!==4||!(await chat.innerText()).includes('20 €/deň'))throw new Error('Paid chat must reuse pricing answer and refill four FAQ');
+    if(/od prvého vstupu|permanentka platí|platnosť permanentky/i.test(await chat.innerText()))throw new Error('Paid chat must not publish internal pass expiry');
     if(visualOnly){
       await chat.locator('[data-aria-chat-interest-cta]').click();
       const widget=chat.locator('[data-aria-chat-inline="interest"]');
@@ -878,7 +879,7 @@ async function assertFirstVisitJourney(browser, engine) {
         const priceFaq=page.locator('#faq').getByRole('button',{name:'How much does daycare cost, and should I book in advance?',exact:true});
         await centerFixtureControl(priceFaq);await priceFaq.click();
         const value=await priceFaq.locator('..').textContent();
-        if(!value.includes('From 1 January 2027: the new pass is valid for 5 weeks from the first visit.')||value.includes('valid for 2 months'))throw Error('English FAQ must clearly date the new pass terms');
+        if(!['25 €','200 €','10-visit pass'].every(text=>value.includes(text))||/from the first visit|pass is valid|pass expiry|pass validity/i.test(value))throw Error('English pricing FAQ must show prices without publishing internal pass expiry');
       }
       console.log('PASS first-visit inline and admission modal '+engine+' '+route+' '+width);
     }finally{await context.close();}
@@ -3842,7 +3843,7 @@ async function assertReviewCandidate(browser,engine){
               const cards = pricingPanel.locator('[data-aria-pricing] article');
               if (await cards.count() !== 2) throw new Error('Two Aria pricing cards required');
               if (!await pricingPanel.getByText('Permanentka – 10 vstupov').count() ||
-                  !await pricingPanel.getByText('Od 1. januára 2027: nová permanentka platí 5 týždňov od prvého vstupu.').count() ||
+                  /od prvého vstupu|permanentka platí|platnosť permanentky/i.test(await pricingPanel.innerText()) ||
                   !await pricingPanel.getByText('Ušetríte 50 €').count())
                 throw new Error('Preview modal pricing copy/layout incomplete');
               const cardBoxes = await Promise.all([cards.nth(0).boundingBox(), cards.nth(1).boundingBox()]);
@@ -4708,7 +4709,7 @@ async function assertReviewCandidate(browser,engine){
                     firstVisitUsesOneFreeStatement:!document.querySelector('#prva-navsteva [data-home-free-visit]')&&document.querySelector('#prva-navsteva [data-first-visit-step="2"]').textContent.includes('Bezplatná úvodná návšteva'),
                     decorativePawsClearHeading:(()=>{const title=document.querySelector('#preco-chvostikovo h2').getBoundingClientRect();const layer=document.querySelector('#preco-chvostikovo [data-review-reasons-paws]');return !!layer?.closest('[data-schoolmates-frame]')&&layer.getBoundingClientRect().top>=title.bottom;})(),
                     pricing:cards.length===2 && Math.abs(cards[0].top-cards[1].top)<2 && Math.abs(cards[0].bottom-cards[1].bottom)<2 && cards[1].left>=cards[0].right+7 && included.top>=prices.bottom+7 && Math.abs(included.left-prices.left)<3 && Math.abs(included.right-prices.right)<3 && !document.querySelector('#cennik button'),
-                     pricingAmounts:(()=>{const pass=document.querySelector('[data-home-price-card="pass"]');const value=pass?.querySelector('[data-home-price]');return !!value && /20\s*€\s*\/ deň/.test(value.textContent) && /200\s*€/.test(pass.textContent) && /10 vstupov/.test(pass.textContent) && !/Platí 2 mesiace/.test(pass.textContent) && /Ušetríte 50\s*€/.test(pass.textContent) && getComputedStyle(value).whiteSpace==='nowrap' && (()=>{const badge=pass.querySelector('[data-home-best-value]');const title=pass.querySelector('h3');if(!badge||!title)return false;const b=badge.getBoundingClientRect(),p=pass.getBoundingClientRect(),v=value.getBoundingClientRect();const single=document.querySelector('[data-home-price-card="single"]');const sv=single.querySelector('[data-home-price]');return title.textContent.trim()==='Permanentka' && single.querySelector('h3').textContent.trim()==='Jednorazový vstup' && getComputedStyle(title).whiteSpace==='nowrap' && getComputedStyle(single.querySelector('h3')).whiteSpace==='nowrap' && /25\s*€\s*\/ deň/.test(sv.textContent) && !single.querySelector('[data-single-visit-age]') && getComputedStyle(sv).whiteSpace==='nowrap' && /200\s*€\s*·\s*10 vstupov/.test(pass.querySelector('[data-home-pass-total]')?.textContent||'') && !single.querySelector('[data-home-opening-hours]') && /7:00 do 17:00.*rezervujte vopred/.test(document.querySelector('#cennik [data-daycare-visit-hours]')?.textContent||'') && Math.abs(single.querySelector('h3').getBoundingClientRect().top-title.getBoundingClientRect().top)<2 && Math.abs(sv.getBoundingClientRect().top-v.top)<2 && getComputedStyle(sv).color==='rgb(255, 164, 20)' && title.getBoundingClientRect().bottom<=v.top+1 && b.top<p.bottom && b.bottom>p.bottom && b.left>=p.left-1 && b.right<=p.right+1 && b.bottom<included.top;})();})(),
+                     pricingAmounts:(()=>{const pass=document.querySelector('[data-home-price-card="pass"]');const value=pass?.querySelector('[data-home-price]');return !!value && /20\s*€\s*\/ deň/.test(value.textContent) && /200\s*€/.test(pass.textContent) && /10 vstupov/.test(pass.textContent) && !/od prvého vstupu|platí|platnosť/i.test(pass.textContent) && /Ušetríte 50\s*€/.test(pass.textContent) && getComputedStyle(value).whiteSpace==='nowrap' && (()=>{const badge=pass.querySelector('[data-home-best-value]');const title=pass.querySelector('h3');if(!badge||!title)return false;const b=badge.getBoundingClientRect(),p=pass.getBoundingClientRect(),v=value.getBoundingClientRect();const single=document.querySelector('[data-home-price-card="single"]');const sv=single.querySelector('[data-home-price]');return title.textContent.trim()==='Permanentka' && single.querySelector('h3').textContent.trim()==='Jednorazový vstup' && getComputedStyle(title).whiteSpace==='nowrap' && getComputedStyle(single.querySelector('h3')).whiteSpace==='nowrap' && /25\s*€\s*\/ deň/.test(sv.textContent) && !single.querySelector('[data-single-visit-age]') && getComputedStyle(sv).whiteSpace==='nowrap' && /200\s*€\s*·\s*10 vstupov/.test(pass.querySelector('[data-home-pass-total]')?.textContent||'') && !single.querySelector('[data-home-opening-hours]') && /7:00 do 17:00.*rezervujte vopred/.test(document.querySelector('#cennik [data-daycare-visit-hours]')?.textContent||'') && Math.abs(single.querySelector('h3').getBoundingClientRect().top-title.getBoundingClientRect().top)<2 && Math.abs(sv.getBoundingClientRect().top-v.top)<2 && getComputedStyle(sv).color==='rgb(255, 164, 20)' && title.getBoundingClientRect().bottom<=v.top+1 && b.top<p.bottom && b.bottom>p.bottom && b.left>=p.left-1 && b.right<=p.right+1 && b.bottom<included.top;})();})(),
                     passPink:getComputedStyle(document.querySelector('[data-home-price-card="pass"]')).backgroundColor==='rgb(248, 221, 235)',
                     taxiAcrossColumns:!!taxi && !taxi.closest('[data-home-included]') && taxi.getBoundingClientRect().top>=included.bottom+7 && !taxi.querySelector('br') && getComputedStyle(taxi.querySelector('span')).whiteSpace==='nowrap' && /5\s*€\s*\/ jazda/.test(taxi.textContent) &&
                       getComputedStyle(taxi).backgroundColor==='rgb(201, 44, 137)' && Math.abs(taxi.getBoundingClientRect().left-included.left)<3 && Math.abs(taxi.getBoundingClientRect().right-included.right)<3,
@@ -5853,7 +5854,7 @@ async function assertReviewCandidate(browser,engine){
             if (await eligibilityToggle.getAttribute('aria-expanded') !== 'true' || !(await eligibilityToggle.locator('xpath=..').locator('p').count())) throw new Error('Eligibility FAQ must retain its answer');
             await eligibilityToggle.click();
             for (const [name, phrases] of [
-              ['Aký je cenník a treba si rezervovať miesto vopred?', ['25 €','200 €','1. januára 2027','5 týždňov od prvého vstupu','do nedele 20:00','deň vopred do 19:00']],
+              ['Aký je cenník a treba si rezervovať miesto vopred?', ['25 €','200 €','10 vstupov','do nedele 20:00','deň vopred do 19:00']],
               ['Aké sú otváracie hodiny a ponúkate aj odvoz?', ['7:00 do 17:00','5 € za jednu jazdu']],
               ['Zabezpečujete aj stravu?', ['stravu nepodávame']],
             ]) {
@@ -5862,7 +5863,10 @@ async function assertReviewCandidate(browser,engine){
               const answer=await item.locator('xpath=..').innerText();
               if(!phrases.every(p=>answer.includes(p))) throw new Error('Missing practical FAQ content: '+name);
               if(!await item.locator('xpath=..').locator('p strong').count()) throw new Error('FAQ must highlight essential facts: '+name);
-              if(name.startsWith('Aký je cenník')&&!await item.locator('xpath=..').locator('a[href="/#cennik"]').isVisible()) throw new Error('Missing pricing link');
+              if(name.startsWith('Aký je cenník')) {
+                if(/od prvého vstupu|permanentka platí|platnosť permanentky/i.test(answer)) throw new Error('Slovak pricing FAQ must not publish internal pass expiry');
+                if(!await item.locator('xpath=..').locator('a[href="/#cennik"]').isVisible()) throw new Error('Missing pricing link');
+              }
               await item.click();
             }
             const whyArticle = productPage.locator('#preco a[href="/blog/je-psia-skolka-vhodna-pre-kazdeho-psa/"]');

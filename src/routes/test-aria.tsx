@@ -31,7 +31,7 @@ import { Footer } from "@/components/site/Contact";
 import { ABOUT_MORE, SafetyCertificates } from "@/components/site/Story";
 import { PawTrailBackground } from "@/components/site/PawTrailBackground";
 import { SectionAmbientPaws } from "@/components/site/SectionAmbientPaws";
-import { DAYCARE_GALLERY_EXTRAS, FAQ, PRICING, NEW_PASS_VALIDITY_SK, INQUIRY_TITLE, INQUIRY_SUBTITLE, VISIT_INQUIRY_TITLE } from "@/content/site";
+import { DAYCARE_GALLERY_EXTRAS, FAQ, PRICING, INQUIRY_TITLE, INQUIRY_SUBTITLE, VISIT_INQUIRY_TITLE } from "@/content/site";
 import { LEAD_FAQ } from "@/content/lead-faq";
 import { DAYCARE_ELIGIBILITY_ANSWER } from "@/content/daycare-eligibility";
 import teamPhoto from "@/assets/team-dogs.jpg";
@@ -357,7 +357,7 @@ export function AriaPreviewPage() {
                   <p data-lead-price className={"mt-1 font-display text-2xl font-bold sm:text-4xl " + (item.highlight ? "text-cream" : "text-coral-dark")}>{item.price}</p>
                   {isLiveLead && item.highlight && <p data-lead-price-per-day className="mt-1 text-xs font-semibold text-cream/85">= 20 € / deň</p>}
                   <div className="mt-auto pt-1 text-[11px] leading-snug sm:text-sm">
-                    {item.highlight ? <strong>{NEW_PASS_VALIDITY_SK}</strong> : !isLiveLead && <span className="opacity-75">Celodenný pobyt</span>}
+                    {!item.highlight && !isLiveLead && <span className="opacity-75">Celodenný pobyt</span>}
                   </div>
                   {item.highlight && <span data-lead-best-value className="mt-2 inline-flex max-w-full items-center justify-center whitespace-nowrap rounded-full bg-coral px-1.5 py-1 font-display text-[clamp(8px,2.15vw,12px)] font-bold tracking-[-0.025em] text-white shadow-sm">Najvýhodnejšie. Ušetríte 50 €</span>}
                 </article>

@@ -8,7 +8,7 @@ const loadAriaChat = () => import("./AriaGuidedChat").then((module) => ({ defaul
 const AriaGuidedChat = lazy(loadAriaChat);
 import brandWordmark from "@/assets/logo.png";
 import { DAYCARE_ELIGIBILITY_ANSWER } from "@/content/daycare-eligibility";
-import { FIRST_VISIT_ANSWER, FIRST_VISIT_QUESTION, NEW_PASS_VALIDITY_SK, PRICING } from "@/content/site";
+import { FIRST_VISIT_ANSWER, FIRST_VISIT_QUESTION, PRICING } from "@/content/site";
 import { AdmissionVaccinationList, ARIA_PREVIEW_REQUIREMENTS, AriaHighlightedText } from "@/components/site/AriaPreviewText";
 import { trackCookielessInteraction, trackAriaChatAction } from "@/lib/cookieless-interactions";
 import { trackMarketingInteraction } from "@/lib/analytics";
@@ -516,7 +516,7 @@ export function AriaLeadAssistant({
                     <div className="flex items-center justify-between gap-3">
                       <div>
                         <h3 className="font-display text-sm font-bold text-forest">{item.highlight ? "Permanentka – 10 vstupov" : item.name}</h3>
-                        <p className="mt-1 text-xs text-forest/65">{item.highlight ? NEW_PASS_VALIDITY_SK : "1 vstup"}</p>
+                        {!item.highlight && <p className="mt-1 text-xs text-forest/65">1 vstup</p>}
                       </div>
                       <div className="shrink-0 text-right">
                         <p className="font-display text-2xl font-bold text-coral-dark">{item.price}</p>
