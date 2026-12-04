@@ -1,12 +1,78 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {chromium,webkit}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'/playwright');
-const {PNG}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'/pngjs');
 const fixture=require('./liquid-v3-fixture.cjs');
 const out=process.env.V3_SCREENSHOTS||'/tmp/chvo-v3-screenshots';fs.mkdirSync(out,{recursive:true});
-const launch=type=>type.launch(type===chromium?{headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:process.env.PACKED_CHROMIUM?require(process.env.PACKED_CHROMIUM).args:['--no-sandbox']}:{headless:true});
+const launch=type=>type.launch(type===chromium?{headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:process.env.PACKED_CHROMIUM?require(process.env.PACKED_CHROMIUM).args:['--no-sandbox']}:{headless:true,executablePath:process.env.WEBKIT_PATH||undefined});
+// Synthetic Bratislava season boundaries; no real user, storage or booking calls.
+async function assertWinter({page,errors},w){
+  const locale=w===430?'en':'sk';
+  page.setDefaultTimeout(7500);
+  if(locale==='en'){await page.locator('#navDog').click();await page.locator('#menuSettingsGroup summary').click();await page.locator('#customerLocaleInMenuV409 [data-customer-locale="en"]').click();await page.locator('#navBooking').click();}
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const render=async date=>{
+   await page.clock.setFixedTime(new Date(date));
+   await page.evaluate(()=>{
+    state.data.requests=[{id:901,dog_id:1,status:'approved',reservation_date:'2026-12-07',entry_type:'single'}];
+    state.data.availability.days=[{date:'2026-12-07',available:7,capacity:8,occupied:1,dogs:[{dog_id:12,name:'Fixture Friend',photo_url:'https://inbox.fixture/storage/fixture-dog.png',sex:'female'}],anonymous_dogs:2,bookings_open:true},{date:'2026-12-08',available:7,capacity:8,occupied:1,bookings_open:true}];
+    renderAll();loading(false);
+   });
+  };
+  await render('2026-11-30T22:59:59Z');
+  const overview=page.locator('#customerWinterLights-overview'), profile=page.locator('#bookingDogProfile');
+  assert.equal(await overview.count(),0,'still November in Bratislava');
+  const baseNav=await page.locator('.bottom-nav').boundingBox();
+  await render('2026-11-30T23:00:00Z');
+  await overview.waitFor();
+  assert.equal(await overview.count(),1);
+  assert.equal(await overview.evaluate(el=>el.previousElementSibling.id),'bookingDogProfile');
+  assert.equal(await overview.evaluate(el=>el.getBoundingClientRect().top>=el.previousElementSibling.getBoundingClientRect().bottom-1),true,'wire lies below dog card');
+  assert.deepEqual(await page.locator('.bottom-nav').boundingBox(),baseNav,'seasonal activation never moves the viewport dock');
+  const light=await overview.evaluate(el=>({bg:getComputedStyle(el).backgroundImage,h:el.getBoundingClientRect().height,hit:getComputedStyle(el).pointerEvents,aria:el.getAttribute('aria-hidden'),nodes:el.children.length}));
+  assert.match(light.bg,/data:image\/svg/);assert.equal(light.h,16);assert.equal(light.hit,'none');assert.equal(light.aria,'true');assert.equal(light.nodes,0);
+  assert.equal(await overview.evaluate(el=>el.getBoundingClientRect().width<=el.parentElement.clientWidth+1),true);
+  const ownHat=await profile.evaluate(e=>{const s=getComputedStyle(e,'::before');return[s.position,s.pointerEvents,s.backgroundImage,s.animationName]});
+  assert.equal(ownHat[0],'absolute');assert.equal(ownHat[1],'none');assert.match(ownHat[2],/data:image\/svg/);assert.equal(ownHat[3],'none');
+  await page.locator('.design-friend-strip .design-photo-ready-v404').first().waitFor();
+  const className=await page.locator('.design-friend-strip .design-photo-ready-v404').first().evaluate(el=>getComputedStyle(el,'::after').backgroundImage);
+  assert.match(className,/data:image\/svg/);
+  const noHat=await page.locator('.design-friend-strip .design-friend-photo:not(.design-photo-ready-v404)').first().evaluate(el=>getComputedStyle(el,'::after').backgroundImage);
+  assert.equal(noHat,'none');
+  await page.locator('.design-friends-button').first().click();
+  await page.locator('.design-classmates-v477 .design-photo-ready-v404').first().waitFor();
+  assert.match(await page.locator('.design-classmates-v477 .design-photo-ready-v404').first().evaluate(el=>getComputedStyle(el,'::after').backgroundImage),/data:image\/svg/);
+  await page.locator('#customerDesignModal .design-modal-close').click();
+  await page.locator('#navBookAddV220').click();
+  const date=page.locator('.booking-day-v37:not(:disabled)').first(),cal=page.locator('#customerWinterLights-calendar');
+  await cal.waitFor();assert.equal(await cal.count(),1);
+  assert.equal(await cal.evaluate(el=>el.previousElementSibling.id),'bookingPickerDaysV37');
+  assert.equal(await cal.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
+  await date.click();
+  assert.equal(await cal.count(),1,'calendar redraw retains one strand');
+  assert.equal(await cal.evaluate(el=>el.previousElementSibling.id),'bookingPickerDaysV37');
+  assert.equal(await page.locator('#bookingPickerTaxiSectionV91').isVisible(),true,'day selection still reveals its existing action panel');
+  await page.locator('#bookingPickerCloseV37').click();
+  await render('2026-12-31T23:00:00Z');
+  assert.equal(await overview.count(),0,'January removes the decoration on render');
+  assert.equal(await page.locator('html').evaluate(e=>e.classList.contains('customer-winter-v480')),false);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  assert.deepEqual(errors,[]);
+  console.log('PASS customer winter decoration and calendar invariants',w,locale);
+}
 (async()=>{
  for(const type of process.env.V3_ENGINE==='webkit'?[webkit]:process.env.V3_ENGINE==='chromium'?[chromium]:[chromium,webkit]){
  let browser;const engine=type.name();
+ if(process.argv.includes('--seasonal-only')){
+  browser=await launch(type);
+  try{
+   for(const [dogs,w] of [[1,320],[2,360],[1,390],[2,430]]){
+    const sample=await fixture(browser,dogs,w,engine);
+    try{await assertWinter(sample,w);}finally{await sample.context.close();}
+   }
+  }finally{await browser.close();}
+  continue;
+ }
+
+ const {PNG}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'/pngjs');
  try{for(const dogs of process.env.V3_LOW_CONTEXT?[1]:[1,2])for(const width of process.env.V3_LOW_CONTEXT?[390]:[320,360,390,430,844]){
  browser=await launch(type);const {page,context,errors}=await fixture(browser,dogs,width,engine);
  await page.evaluate(()=>{state.data.passes=[{id:1,dog_id:1,dog_ids:[1,2],total_entries:10,used_entries:6,status:'active',valid_until:'2099-12-31'}];renderPassSummary();renderDog();});await page.waitForTimeout(500);
@@ -63,7 +129,13 @@ const launch=type=>type.launch(type===chromium?{headless:true,executablePath:pro
  }
 
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.deepEqual(errors,[]);console.log('PASS actual runtime/nav/scroll/overflow',engine,dogs,width);
- await context.close();await browser.close();
+ await context.close();
+ if(dogs===1&&width===390&&!process.env.V3_BASELINE&&
+    ((engine==='webkit'&&process.env.V3_LOW_CONTEXT)||engine==='chromium')){
+  const winter=await fixture(browser,1,390,engine);
+  try{await assertWinter(winter,390);}finally{await winter.context.close();}
+ }
+ await browser.close();
  }}finally{await browser?.close();}
  }
 })().catch(e=>{console.error(e);process.exitCode=1});

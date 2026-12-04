@@ -1680,3 +1680,38 @@ html.customer-design #bookingPickerV37 #bookingPickerSubmitV37:is([data-swipe-st
  border:1px solid #efd0e0;border-radius:15px 15px 15px 7px;background:#fff6fa;
  color:#62334b;font-size:clamp(12px,3.8vw,15px);font-weight:750;line-height:1.3;text-align:center;
 }
+
+/* December customer ornaments only. Static, fully contained and no targets. */
+html.customer-winter-v480 {
+  --customer-winter-wire: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2272%22%20height%3D%2218%22%20viewBox%3D%220%200%2072%2018%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22warm%22%3E%3Cstop%20stop-color%3D%22%23f8c64d%22%20stop-opacity%3D%22.76%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23f8c64d%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3CradialGradient%20id%3D%22red%22%3E%3Cstop%20stop-color%3D%22%23ff8591%22%20stop-opacity%3D%22.78%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ff8591%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3CradialGradient%20id%3D%22green%22%3E%3Cstop%20stop-color%3D%22%2378ce8f%22%20stop-opacity%3D%22.83%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2378ce8f%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M0%205Q18%202%2036%205T72%205%22%20fill%3D%22none%22%20stroke%3D%22%23607968%22%20stroke-width%3D%221%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2210%22%20r%3D%228%22%20fill%3D%22url%28%23warm%29%22%2F%3E%3Ccircle%20cx%3D%2236%22%20cy%3D%2211%22%20r%3D%227%22%20fill%3D%22url%28%23red%29%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2212%22%20r%3D%226%22%20fill%3D%22url%28%23green%29%22%2F%3E%3Cpath%20d%3D%22M12%204v3m24-2v3m24-2v3%22%20stroke%3D%22%2356705c%22%20stroke-width%3D%221.2%22%2F%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%229.5%22%20rx%3D%221.8%22%20ry%3D%223%22%20fill%3D%22%23ad6700%22%2F%3E%3Cellipse%20cx%3D%2236%22%20cy%3D%2210.5%22%20rx%3D%221.8%22%20ry%3D%223%22%20fill%3D%22%23b62544%22%2F%3E%3Cellipse%20cx%3D%2260%22%20cy%3D%2211.5%22%20rx%3D%221.8%22%20ry%3D%223%22%20fill%3D%22%232c7445%22%2F%3E%3C%2Fsvg%3E");
+  --customer-winter-hat: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2026%2020%22%3E%3Cpath%20d%3D%22M3%2015c2-9%2010-13%2018-11l1%205c-4-1-6%202-6%206z%22%20fill%3D%22%23c33445%22%20stroke%3D%22%23a62739%22%20stroke-width%3D%22.7%22%2F%3E%3Cpath%20d%3D%22M8%2011c2-3%205-5%208-6%22%20fill%3D%22none%22%20stroke%3D%22%23e46d78%22%20stroke-width%3D%221.1%22%20stroke-linecap%3D%22round%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%2213%22%20width%3D%2217%22%20height%3D%224.8%22%20rx%3D%222.4%22%20fill%3D%22%23fffdf7%22%20stroke%3D%22%23dacdcc%22%20stroke-width%3D%22.75%22%2F%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%227%22%20r%3D%223%22%20fill%3D%22%23fffdf7%22%20stroke%3D%22%23dacdcc%22%20stroke-width%3D%22.75%22%2F%3E%3C%2Fsvg%3E");
+  --customer-winter-bow: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2022%2017%22%3E%3Cpath%20d%3D%22M9%2010l-2%206%204-2%204%202-2-6%22%20fill%3D%22%23963c4f%22%2F%3E%3Cpath%20d%3D%22M10%207C5%20.3%201%201%202%206c1%204%205%205%208%203m2-2C17%20.3%2021%201%2020%206c-1%204-5%205-8%203%22%20fill%3D%22%23b85162%22%20stroke%3D%22%238f3447%22%20stroke-width%3D%22.8%22%2F%3E%3Crect%20x%3D%229%22%20y%3D%225%22%20width%3D%224%22%20height%3D%225%22%20rx%3D%221%22%20fill%3D%22%23d27a80%22%2F%3E%3C%2Fsvg%3E");
+}
+.customer-winter-lights-v479 { display:none; }
+html.customer-winter-v480 .customer-winter-lights-v479 {
+  display:block;position:relative;flex:none;box-sizing:border-box;pointer-events:none;
+  inline-size:100%;max-inline-size:100%;block-size:16px;overflow:hidden;
+  background:var(--customer-winter-wire) center/72px 16px round no-repeat;
+}
+html.customer-winter-v480 .customer-winter-lights-v479::before {
+  content:"";position:absolute;inset-block-start:1px;inset-inline-start:5px;
+  inline-size:13px;block-size:12px;background:var(--customer-winter-bow) center/contain no-repeat;
+}
+html.customer-winter-v480 #bookingDogProfile::before,
+html.customer-winter-v480 :is(.design-friend-strip,.design-classmates-v477) .design-friend-photo.design-photo-ready-v404::after {
+  content:"";position:absolute;pointer-events:none;
+  background:var(--customer-winter-hat) center/contain no-repeat;
+}
+html.customer-winter-v480 #bookingDogProfile::before {
+  inset-block-start:3px;inset-inline-end:5px;inline-size:17px;block-size:14px;z-index:1;
+}
+html.customer-winter-v480 :is(.design-friend-strip,.design-classmates-v477) .design-friend-photo.design-photo-ready-v404::after {
+  inset-block-start:0;inset-inline-end:0;inline-size:min(40%,20px);block-size:min(31%,16px);
+}
+@media(forced-colors:active) {
+  html.customer-winter-v480 .customer-winter-lights-v479,
+  html.customer-winter-v480 #bookingDogProfile::before,
+  html.customer-winter-v480 :is(.design-friend-strip,.design-classmates-v477) .design-friend-photo.design-photo-ready-v404::after {
+    display:none;
+  }
+}
