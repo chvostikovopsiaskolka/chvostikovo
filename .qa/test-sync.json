@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "b7c1bbc52e770d27f206dd05fc54ed4d5e65daf8",
-  "fingerprint": "dc95059656030c3338816545d2a5ea08d87da7939f6e5a362b564a82a4248352",
+  "fingerprint": "50fb2ae21e59c3590ec61f5d6526c6ed68dd6676dbb12eb0cfbbbc8b1bc2e1c5",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Owner explicitly authorizes the complete reviewed customer v483 app for production after R5 fixes the stocking cord above the calendar edge to edge. R5 changes only this local decoration and its existing browser regression. Entire R4 app retained; no public web, admin, pricing, backend or engine PR665 changes. Required native GitHub CI remains mandatory.",
@@ -563,9 +563,21 @@
     },
     {
       "path": "tests/customer-surface-v361.cjs",
-      "status": "current",
-      "digest": "f7c14cd2439d1ec197dc6cd06f3ff2f2b30b37bd4eefcaf698048d0648b26b2c",
-      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
+      "status": "updated",
+      "digest": "8e9ec0c047ffc4320656f72821ccde2d8ec36d76fc53f04946c7d76faf041c91",
+      "evidence": "Native R5 CI47355861508 exposed an obsolete R4 weekly-only source assertion. Updated the historical expectation to the already approved selected-dog future-booking rule; all existing surface, focus, locale, privacy and cache assertions retained. Existing Bella browser fixture covers future pending/approved, cancellation, past, other dog and Sunday cutoff.",
+      "approvedContract": "R4 already approved suppressing weekly reservation guidance if selected dog has any active future booking.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Selected dog future booking",
+          "before": "Historical v361 source assertion required only next-week lookup.",
+          "after": "Require selected dog ID and active future booking normalization alongside retained weekly lookup; all original unrelated assertions remain."
+        }
+      ],
+      "retained": [
+        "Current release/cache stamps, typography, focus/reduced-motion, signup scroll, language controls, unread count and photograph visibility."
+      ]
     },
     {
       "path": "tests/customer-taxi-cancel-v326.mjs",
