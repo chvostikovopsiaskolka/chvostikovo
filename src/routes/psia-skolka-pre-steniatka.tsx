@@ -14,16 +14,15 @@ import { AriaLeadAssistant } from "@/components/site/AriaLeadAssistant";
 import { AriaPuppyChecker } from "@/components/site/AriaPuppyChecker";
 import type { PuppyCheckInput } from "@/lib/inquiry";
 import { LEAD_STEP_INTERESTS } from "@/components/site/LeadStepForm";
-import { DaycarePricingCards, DaycareTaxiNote, FIRST_VISIT_STEPS } from "@/components/site/Info";
+import { DaycarePricingCards, DaycareTaxiNote, DaycareVisitHours, FirstVisitIntro, FirstVisitCards } from "@/components/site/Info";
 import { DaycarePhotoCarousel } from "@/components/site/DaycarePhotoCarousel";
 import { FriendshipFeature } from "@/components/site/FriendshipFeature";
-import { FirstVisitPhoto } from "@/components/site/FirstVisitPhoto";
 import { PawTrailBackground } from "@/components/site/PawTrailBackground";
 import { SectionAmbientPaws } from "@/components/site/SectionAmbientPaws";
 import { LeadStepForm } from "@/components/site/LeadStepForm";
 import { FormDialog } from "@/components/site/FormDialog";
 import { Reviews } from "@/components/site/Reviews";
-import { GALLERY, REVIEWS } from "@/content/site";
+import { REVIEWS } from "@/content/site";
 import { trackMarketingInteraction } from "@/lib/analytics";
 import { trackCookielessInteraction } from "@/lib/cookieless-interactions";
 
@@ -238,9 +237,9 @@ function PuppyDaycarePage() {
                   </button>
                 ))}
               </div>
-              <div data-puppy-hero-pills className="mx-auto mt-2 grid w-full max-w-[min(640px,70svh)] grid-cols-[minmax(0,1.05fr)_minmax(0,.8fr)_minmax(0,1.25fr)] items-stretch gap-1.5 sm:gap-2">
+              <div data-puppy-hero-pills className="mx-auto mt-3 grid w-full max-w-[min(440px,70svh)] grid-cols-[minmax(0,1.05fr)_minmax(0,.8fr)_minmax(0,1.25fr)] items-stretch gap-1.5 sm:mt-4 sm:gap-2 lg:max-w-[min(500px,70svh)]">
                 {["Postupná socializácia", "Hra aj oddych", "Úvodná návšteva zadarmo"].map((item) => (
-                  <span key={item} className="flex min-w-0 items-center justify-center rounded-[8px] bg-[#ffa414] px-1 py-1.5 text-center font-display text-[clamp(9px,2.55vw,13px)] font-bold leading-tight text-[#171717] sm:px-2">
+                  <span key={item} data-puppy-hero-pill className="flex min-w-0 items-center justify-center rounded-[8px] bg-[#ffa414] px-1.5 py-[5px] text-center font-display text-[clamp(10px,2.9vw,13px)] font-bold leading-tight text-[#26322b] min-[390px]:px-2 lg:px-2.5 lg:py-1.5 lg:text-sm">
                     {item}
                   </span>
                 ))}
@@ -263,7 +262,7 @@ function PuppyDaycarePage() {
           <SectionAmbientPaws />
           <div className="relative z-10 mx-auto max-w-5xl px-4">
             <h2 className="section-title text-center text-3xl sm:text-4xl">Koľko stojí deň v škôlke?</h2>
-            <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-forest/80 sm:text-base">V každom vstupe dostane psík to isté – nerobíme rozdiely. Permanentka je cenovo výhodnejšia. <strong data-pass-attendance className="mt-2 block font-bold text-forest">Podmienkou kúpy permanentky je pravidelná návšteva škôlky minimálne 2× týždenne.</strong></p>
+            <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-forest/80 sm:text-base">V každom vstupe dostane psík to isté – nerobíme rozdiely. Permanentka je cenovo výhodnejšia. <DaycareVisitHours /><strong data-pass-attendance className="mt-2 block font-bold text-forest">Podmienkou kúpy permanentky je pravidelná návšteva škôlky minimálne 2× týždenne.</strong></p>
             <div className="mx-auto mt-7 grid max-w-3xl grid-cols-2 items-stretch gap-3 sm:gap-6"><DaycarePricingCards campaign /><DaycareTaxiNote campaign /></div>
             <p className="mx-auto mt-3 text-center text-xs text-forest/80">Pre šteniatka platí aj podmienka očkovania, pripravenosti a absolvovanej úvodnej návštevy. Permanentka platí 2 mesiace.</p>
           </div>
@@ -305,23 +304,23 @@ function PuppyDaycarePage() {
 
         <div id="puppy-gallery"><DaycarePhotoCarousel /></div>
 
+        <section id="puppy-bottom-contact" className="scroll-mt-24 bg-card py-10 sm:py-16">
+          <div className="mx-auto max-w-2xl px-4">
+            <div className="mx-auto mb-5 text-center">
+              <h2 className="section-title text-3xl sm:text-4xl">Je už vaše šteniatko pripravené na škôlku?</h2>
+              <p className="mt-2 text-sm leading-relaxed text-forest/70 sm:text-base">Radi vám odpovieme na otázky o škôlke pre šteniatka.</p>
+            </div>
+            <div data-lead-form-shell className="form-liquid-surface rounded-3xl border border-forest/10 bg-white p-4 shadow-card sm:p-6">
+              <LeadStepForm trackingSource="puppy_landing_bottom" presetInterest={LEAD_STEP_INTERESTS[0].value} contactOnly compact hideContactDescription />
+            </div>
+          </div>
+        </section>
+
         <section id="puppy-first-visit" className="relative scroll-mt-24 overflow-hidden bg-[#91406b] py-10 text-cream sm:py-14">
           <SectionAmbientPaws tone="dark" />
           <div className="relative z-10 mx-auto max-w-5xl px-4 text-center">
-            <p className="font-display text-sm font-bold uppercase tracking-[0.16em] text-coral-soft">Kedy môže začať?</p>
-            <h2 className="mt-2 font-display text-3xl font-bold sm:text-4xl">Prvá návšteva v 3 krokoch</h2>
-            <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-cream/85 sm:text-base">Približne od 4 mesiacov, podľa pripravenosti šteniatka a platného očkovania: besnota, infekčné ochorenia DHPPi+L a kotercový kašeľ.</p>
-            <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-cream/85 sm:text-base">Na bezplatnej úvodnej návšteve spolu zistíme, ako sa u nás cíti, a dohodneme ďalší postup.</p>
-            <div className="mt-10 grid gap-9 text-center md:grid-cols-3 md:gap-8">
-              {FIRST_VISIT_STEPS.map((step, i) => (
-                <article key={step.title} data-first-visit-step={i + 1} className="min-w-0">
-                  <FirstVisitPhoto number={i + 1} image={GALLERY[[2, 0, 5][i]!]!.src} alt={GALLERY[[2, 0, 5][i]!]!.alt} />
-                  <h3 className="font-display text-lg font-bold text-cream">{step.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-cream/85">{step.content}</p>
-                  {step.note && <p className="mt-3 text-sm font-bold text-cream">{step.note}</p>}
-                </article>
-              ))}
-            </div>
+            <FirstVisitIntro extra={<p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-cream/85 sm:text-base">Približne od 4 mesiacov, podľa pripravenosti šteniatka a platného očkovania: besnota, infekčné ochorenia DHPPi+L a kotercový kašeľ.</p>} />
+            <FirstVisitCards formHref="#puppy-bottom-contact" trackingSource="puppy_first_visit_to_contact" />
             <button data-puppy-visit-check type="button"
               onClick={() => { void trackCookielessInteraction("explore_daycare", "puppy_landing_eligibility"); document.getElementById("aria-puppy-check")?.scrollIntoView({ block: "start" }); }}
               className="btn-coral mt-8 inline-flex w-full max-w-[340px] justify-center bg-white px-6 py-3.5">Zistite, či už môže prísť</button>
@@ -359,17 +358,7 @@ function PuppyDaycarePage() {
           </div>
         </section>
 
-        <section id="puppy-bottom-contact" className="bg-card py-10 sm:py-16">
-          <div className="mx-auto max-w-2xl px-4">
-            <div className="mx-auto mb-5 text-center">
-              <h2 className="section-title text-3xl sm:text-4xl">Je už vaše šteniatko pripravené na škôlku?</h2>
-              <p className="mt-2 text-sm leading-relaxed text-forest/70 sm:text-base">Radi vám odpovieme na otázky o škôlke pre šteniatka.</p>
-            </div>
-            <div data-lead-form-shell className="form-liquid-surface rounded-3xl border border-forest/10 bg-white p-4 shadow-card sm:p-6">
-              <LeadStepForm trackingSource="puppy_landing_bottom" presetInterest={LEAD_STEP_INTERESTS[0].value} contactOnly compact hideContactDescription />
-            </div>
-          </div>
-        </section>
+
       </main>
 
       <Footer />

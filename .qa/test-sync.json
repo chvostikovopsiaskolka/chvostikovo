@@ -1,72 +1,52 @@
 {
   "version": 2,
-  "base": "532faa82be265320328cb7c305d9620a2d5b6682",
+  "base": "ce7f753afdccef1f852942be67bc378f37bd2634",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "route": "CHV-FORM-CRM",
-    "snapshotSha": "a04fbc7385769e55f5eaa03a488f77dd59fd3e09",
+    "route": "CHV-HERO",
+    "snapshotSha": "706b21d80177739481add31afe466e1e2e9e6d09",
     "applied": [
       {
-        "reference": "CHV-FORM-CRM and product release contract",
-        "decision": "Use existing puppy checker/contact and preserve its payload & consent; existing standalone forms workflow stays required."
+        "reference": "CHV-HERO, CHV-FORM-UI and QA-SCOPE-01",
+        "decision": "Use one shared first-visit component, established inline form on each route and existing dialog primitives; check rendered actions with synthetic users isolated from previous tests."
       },
       {
-        "reference": "QA-SCOPE-01 and existing homepage order fixtures",
-        "decision": "Use shared heading presentation scoped to public marketing. Preserve form anchors and structure; verify real geometry/sections against exact mixed impact and leave full fallback."
+        "reference": "APP-01/HERO-MOBILE-01 and owner 04.12.2026",
+        "decision": "Match current paid-lead badge geometry with unchanged Puppy text and retain its photos/checker; keep decorative paws in a clipped region separate from headings."
       }
     ]
   },
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Owner-authorized public presentation and admission content: Puppy visual contact, HOME visit before Why; requirements before application; facilities before Care; synchronized dock, separate SK Puppy destination, shared three steps on HOME/LEAD/Puppy and Aria; five requirements with three vaccination bullets; four months in checker and single-entry pricing without changing price, CRM, consent, measurement or backend. Owner reference Sentinel_c79e24943ce48191baf962ba0e7001b5 and explicit pricing copy Sentinel_f0205d570b648191a8c3c8033271f327.",
+  "scopeEvidence": "Owner-approved coordinated first-visit presentation for HOME, paid LEAD, Puppy and EN, and shared TEST Aria copies. Existing three steps and photos retained while duplicate labels removed; third CTA goes to the existing inline form above each section, and conditions CTA uses the existing modal form. Puppy existing contact section moves above first visit with identical source/payload. Price and eligibility unchanged; hours move above cards, by appointment. Keep reviews, safety/consent, existing lead handling, form isolation and all mandatory CI.",
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
       "status": "updated",
-      "approvedContract": "Compact Puppy contact; HOME first visit directly after Hero reviews, requirements before application and facilities before care; HOME Puppy link, three shared onboarding steps, five admission rules, three vaccination bullets and consistent four-month entry guidance.",
+      "approvedContract": "One first-visit journey on all daycare pages, literal independent first sentence, CTA to inline form, requirements 50/50 phone/modal, appointment hours outside price cards and decoration separate from heading.",
       "securityPreserved": true,
-      "evidence": "Local WebKit across five marketing routes (320/390/1440), exact ordered HOME layout, target destination and navigation sizing, unchanged EN route, age on three pricing surfaces and responsive H2 proofs. Exact checkout retains real Puppy browser synthetic handoff and independent Forms workflow; initial hosted run 47303320264 exposed stale sibling assumptions, now strict assertions reflect direct owner correction and no weakening. Hosted independent forms 47307016132 found an unchanged structural fixture still requiring the removed SK inline checker. That assertion now demands the dedicated route’s existing consent + age/vaccines handoff and still requires EN inline attribution. HOME browser order fixture distinguishes the fixed navigation from content, while still requiring exact adjacency of sections. Hosted runtime 47307551263 passed the exact dock order but both engines timed out attempting the replaced Slovak Why shortcut. The actual Slovak First visit link is now clicked and its hash and scroll position are verified; English Why and Facilities checks remain. Hosted runtime 47309954122 passed bilingual clicks on both browsers; fresh HOME had an expected cookie notice after navigation with the per-document storage reset, and reordered reviews placed the intentionally lazy cutout outside WebKit initial fetch range. Local WebKit checked the recreated notice and actual decoded image. Preserve the existing no-dialog assertion and all layout/geometry checks.",
+      "evidence": "Preserve existing native browser actions and required separate forms gate. Updated only owner-replaced expectations, then add a fresh context per route to verify real click/scroll and real modal; headings/price cards/phone checked by their rendered content/geometry. Static form and dock checks still assert original sources, payloads and security.",
       "assertions": [
         {
-          "scenario": "Puppy contact handoff",
-          "before": "Large repeated age and vaccine summary; X could overlap step counter.",
-          "after": "One concise disclosure; clean spacing between close and counter, amber eligible indicators."
+          "scenario": "Shared first-visit CTAs preserve existing form mechanics",
+          "before": "Homepage and paid routes had different template fragments, repeated notice/ribbon and no inline first-visit CTA.",
+          "after": "Same three steps with one free statement; contact and admission CTAs exercise inline vs modal outcomes on real routes."
         },
         {
-          "scenario": "SK HOME first-visit and admission flow",
-          "before": "Application before conditions, explanation after gallery; mismatched location alignment and heading sizes.",
-          "after": "First visit after Hero reviews, conditions then application, facilities before care; center section headers and address chips."
-        },
-        {
-          "scenario": "Signed-off Puppy pricing and advice",
-          "before": "Checker began at 4 months but single-day pricing said 6 months.",
-          "after": "Single-entry pricing and checker agree on 4 months; existing amount stays unchanged."
-        },
-        {
-          "scenario": "SK HOME puppy and Aria admission cards",
-          "before": "Duplicated local checker, 4 conditions and dense vaccination sentence.",
-          "after": "SK dock goes to dedicated checker, 5 admission conditions and 3 semantically structured vaccine bullets, unchanged safety rules."
-        },
-        {
-          "scenario": "Desktop shortcuts scroll to the published section",
-          "before": "Slovak fixture clicked a removed Why shortcut after validating the new shortcut set.",
-          "after": "Slovak fixture clicks First visit and verifies its hash and scroll; English still clicks Why and verifies hash and scroll; Facilities retains active styling and position."
-        },
-        {
-          "scenario": "HOME fixtures use a settled document and real photo pixels",
-          "before": "A fresh HOME navigation recreated the consent notice, and a lazy image outside the viewport was sampled before loading.",
-          "after": "Dismiss actual fresh notice before confirming Learn more opens no dialog; scroll to lazy image, require complete and positive naturalWidth, restore top and keep every original layout assertion."
+          "scenario": "Appointment and content fit",
+          "before": "One-off card had opening times and age; Hero Puppy spacing and heading paw were not checked against owner feedback.",
+          "after": "Hours above price cards, age still in checker; paid-style badges, no clipping and heading separated from decorative paws."
         }
       ],
       "retained": [
-        "Form payload, validation, focus, consent and recovery; existing navigation anchors and original downstream enquiry data; pricing, reviews and actual opening behavior untouched."
+        "Form validation, consent, attribution, recovery, desktop/mobile navigation geometry, photos/reviews and original test scopes for unrelated paths."
       ],
       "isolation": {
-        "strategy": "after-existing",
-        "evidence": "Uses current fresh pages and established intercepted synthetic submission without real side effects; geometry assertions do not mutate prior interactions."
+        "strategy": "fresh-context",
+        "evidence": "The new route-by-route browser action is run after all original scenarios in fresh contexts, blocks writes and does not change original test state."
       },
-      "digest": "1ea4788f0ba13b312e1fe8ea6c0dd257a0a27dc4fde85ecdc50571acde375692"
+      "digest": "9f71f123558b9509a72baa9084587af59084ea726b4d9444aaaf08928353ec4b"
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
@@ -75,5 +55,5 @@
       "digest": "e2df9812a0998cea0a3c59f165d542056d8726cbce177c46ec02e162b7efca2b"
     }
   ],
-  "fingerprint": "720cd90541ecc75da411df8dcc7473c2edc430006a2c70fa7a312a70e996b513"
+  "fingerprint": "94a39e8b311832ba944198e31791574595b73455d9a7042ded797a2d841acef3"
 }

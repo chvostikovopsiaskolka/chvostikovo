@@ -1,13 +1,13 @@
 import { EnglishInquiryForm } from "./EnglishInquiryForm";
 import { HOME_PRIMARY_FAQ_EN } from "@/content/home-faq-en";
-import { useState } from "react";
+import { useState, type MouseEvent, type ReactNode } from "react";
 import { Syringe, PawPrint, Droplets, HeartPulse, Check, Plus, Minus, Car, CalendarDays } from "lucide-react";
 import { FormDialog } from "./FormDialog";
 import { HomeFaqContactForm, LongForm } from "./Forms";
 import { LeadStepForm } from "./LeadStepForm";
 import { trackMarketingInteraction } from "@/lib/analytics";
 import { trackCookielessInteraction } from "@/lib/cookieless-interactions";
-import { GALLERY, REQUIREMENTS, PRICING, INCLUDED, FAQ, PHONE, MAP_LINK, DAYCARE_LOCATION_QUESTION, INQUIRY_TITLE, INQUIRY_SUBTITLE, VISIT_INQUIRY_TITLE, FIRST_VISIT_STEPS_SK, FIRST_VISIT_STEPS_EN } from "@/content/site";
+import { GALLERY, REQUIREMENTS, PRICING, INCLUDED, FAQ, PHONE, PHONE_PRETTY, MAP_LINK, DAYCARE_LOCATION_QUESTION, INQUIRY_TITLE, INQUIRY_SUBTITLE, VISIT_INQUIRY_TITLE, FIRST_VISIT_STEPS_SK, FIRST_VISIT_STEPS_EN, DAYCARE_VISIT_HOURS_SK, DAYCARE_VISIT_HOURS_EN, DAYCARE_WALKS_SK, DAYCARE_WALKS_EN } from "@/content/site";
 import { AdmissionVaccinationList, ARIA_PREVIEW_REQUIREMENTS, AriaHighlightedText } from "@/components/site/AriaPreviewText";
 import { SectionAmbientPaws } from "./SectionAmbientPaws";
 import { FirstVisitPhoto } from "./FirstVisitPhoto";
@@ -15,7 +15,7 @@ import { InquirySection } from "./InquirySection";
 import { ContextFaq, FaqAnswer } from "./ContextFaq";
 import { HOME_PRIMARY_FAQ, HOME_PRICE_QUESTION } from "@/content/home-faq";
 export { HOME_PRIMARY_FAQ } from "@/content/home-faq";
-import { DAYCARE_ELIGIBILITY_ANSWER, SINGLE_VISIT_AGE_EN } from "@/content/daycare-eligibility";
+import { DAYCARE_ELIGIBILITY_ANSWER } from "@/content/daycare-eligibility";
 
 
 /** Reuse the exact approved lead answers, with native keyboard-accessible disclosure. */
@@ -54,7 +54,23 @@ export function DaycareEarlyFaq() {
 
 const reqIcons = [Syringe, PawPrint, Droplets, HeartPulse, CalendarDays];
 
-export function Requirements({ id = "podmienky", showContextFaq = false, ariaPreview = false, hideEyebrow = false, embedded = false, homeCards = false, title = "Čo musí psík spĺňať", language = "sk" }: { id?: string; showContextFaq?: boolean; ariaPreview?: boolean; hideEyebrow?: boolean; embedded?: boolean; homeCards?: boolean; title?: string; language?: "sk" | "en" } = {}) {
+// A requirements-card enquiry deliberately opens a dialog; a first-visit CTA
+// below points to that page’s existing inline enquiry instead.
+function RequirementsContact({ language, source }: { language: "sk" | "en"; source: string }) {
+  const [open, setOpen] = useState(false);
+  const en = language === "en";
+  return <>
+    <div data-admission-actions className="mt-4 grid min-w-0 grid-cols-2 gap-2">
+      <a href={`tel:${PHONE}`} onClick={() => void trackCookielessInteraction("phone_click", source + "_phone", language)} className="inline-flex min-h-11 min-w-0 items-center justify-center rounded-full border border-forest/20 bg-card px-1 text-center text-[11px] font-bold text-forest sm:text-sm" aria-label={`${en ? "Call" : "Zavolať"} ${PHONE_PRETTY}`}>{PHONE_PRETTY}</a>
+      <button type="button" onClick={() => { trackMarketingInteraction("inquiry_cta", source); void trackCookielessInteraction("inquiry_cta", source, language); setOpen(true); }} className="btn-coral inline-flex min-h-11 min-w-0 items-center justify-center px-1 text-center text-[11px] font-bold sm:text-sm">{en ? "I'm interested" : "Mám záujem"}</button>
+    </div>
+    <FormDialog open={open} onOpenChange={setOpen} title={en ? "Interested in daycare?" : INQUIRY_TITLE} subtitle={en ? "Fill in the enquiry form and we’ll get back to you as soon as possible." : INQUIRY_SUBTITLE}>
+      {en ? <EnglishInquiryForm questionInHeading trackingSource={source} /> : <LeadStepForm questionInHeading trackingSource={source} />}
+    </FormDialog>
+  </>;
+}
+
+export function Requirements({ id = "podmienky", showContextFaq = false, ariaPreview = false, hideEyebrow = false, embedded = false, homeCards = false, contactSource, title = "Čo musí psík spĺňať", language = "sk" }: { id?: string; showContextFaq?: boolean; ariaPreview?: boolean; hideEyebrow?: boolean; embedded?: boolean; homeCards?: boolean; contactSource?: string; title?: string; language?: "sk" | "en" } = {}) {
   const Container = embedded ? "div" : "section";
   const Heading = embedded ? "h3" : "h2";
   return (
@@ -86,9 +102,16 @@ export function Requirements({ id = "podmienky", showContextFaq = false, ariaPre
                     <p>Psík musí mať základné hygienické návyky v interiéri.<br />
                       <strong className="font-bold text-[#954400]">Pri šteniatkach prihliadame na ich vek a vývoj.</strong>
                     </p>
-                    <p><strong className="font-bold text-forest">Majiteľ je povinný</strong> psa ráno vyvenčiť pred príchodom do škôlky. Počas dňa psíkom zabezpečujeme pravidelné venčenie podľa ich potrieb.</p>
+                    <p><strong className="font-bold text-forest">Majiteľ je povinný</strong> psa ráno vyvenčiť pred príchodom do škôlky.</p>
+                    <p><strong className="font-bold text-forest">{DAYCARE_WALKS_SK}</strong></p>
+                  </div>
+                ) : i === 2 ? (
+                  <div className="mt-4 space-y-2 text-[0.95rem] leading-relaxed text-forest/80">
+                    <p><AriaHighlightedText text={r.text.replace(language === "en" ? DAYCARE_WALKS_EN : DAYCARE_WALKS_SK, "").trim()} /></p>
+                    <p><strong className="font-bold text-forest">{language === "en" ? DAYCARE_WALKS_EN : DAYCARE_WALKS_SK}</strong></p>
                   </div>
                 ) : <p className="mt-4 text-[0.95rem] leading-relaxed text-forest/80"><AriaHighlightedText text={r.text} /></p>}
+                {i === 4 && contactSource && <RequirementsContact language={language} source={contactSource} />}
               </article>
             );
           })}
@@ -104,70 +127,50 @@ export function Requirements({ id = "podmienky", showContextFaq = false, ariaPre
   );
 }
 
-/** Canonical first-visit explanation reused on home and paid LEAD.
- *  The former long expandable duplicate is folded into these three steps. */
-export const FIRST_VISIT_STEPS = FIRST_VISIT_STEPS_SK.map(step => ({
-  ...step, content: <AriaHighlightedText text={step.text} emphasisClassName="text-inherit" />,
-}));
+/** Shared presentation: identical steps/headings across HOME, LEAD, Puppy and EN. */
+export function FirstVisitIntro({ language = "sk", extra }: { language?: "sk" | "en"; extra?: ReactNode }) {
+  const en = language === "en";
+  return <div data-first-visit-intro className="text-center">
+    <h2 className="font-display text-3xl font-bold sm:text-4xl">{en ? "Your first visit in 3 steps" : "Prvá návšteva v 3 krokoch"}</h2>
+    <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-white/85 sm:text-base">
+      {en ? "We get to know each other and find out" : "Najprv sa spolu spoznáme a zistíme,"}<br />{en ? "whether your dog will feel comfortable with us." : "či sa váš psík bude u nás cítiť dobre."}
+    </p>
+    {extra}
+  </div>;
+}
 
-export function FirstVisit({ inlineForm = false, leadStyle = false, separateInlineForm = false, bookingNotice = false, language = "sk" }: { inlineForm?: boolean; leadStyle?: boolean; separateInlineForm?: boolean; bookingNotice?: boolean; language?: "sk" | "en" } = {}) {
-  const [open, setOpen] = useState(false);
-
-  return (
-    <>
-    <section id={language === "en" ? "en-first-visit" : "prva-navsteva"} className={"relative scroll-mt-24 overflow-hidden py-10 sm:py-14 " + (leadStyle ? "bg-[#91406b] text-white" : "")}>
-      <SectionAmbientPaws tone={leadStyle ? "dark" : "light"} />
-      <div className="relative z-10 mx-auto max-w-6xl px-4">
-        <div className="text-center">
-          <span className={"font-display text-sm font-semibold tracking-wide uppercase " + (leadStyle ? "text-coral-soft" : "text-coral")}>
-            {language === "en" ? "How it works" : "Ako to funguje"}
-          </span>
-          <h2 className={"mt-2 text-3xl sm:text-4xl " + (leadStyle ? "text-white" : "section-title")}>{language === "en" ? "Your first visit in 3 steps" : "Prvá návšteva v 3 krokoch"}</h2>
-          <p className={"mt-3 " + (leadStyle ? "text-white/80" : "text-forest/80")}>{language === "en" ? "We get to know each other and find out whether your dog will feel comfortable with us." : "Najprv sa spoznáme a spolu zistíme, či sa váš psík bude u nás cítiť dobre."}</p>
-          {bookingNotice && <p data-home-first-visit-notice className="mx-auto mt-4 w-fit max-w-xl rounded-2xl bg-white/10 px-4 py-2 text-sm leading-snug">
-            <strong>Na úvodnú návštevu príďte až po dohode termínu.</strong> Najprv nám zavolajte alebo vyplňte formulár.
-          </p>}
-        </div>
-
-        <ol className="mx-auto mt-10 grid max-w-5xl gap-9 text-center md:grid-cols-3 md:gap-8">
-          {(language === "en" ? FIRST_VISIT_STEPS_EN.map(step => ({...step, content: step.text})) : FIRST_VISIT_STEPS).map((s, i) => (
-            <li key={s.title} data-first-visit-step={i + 1} className="min-w-0">
-              <FirstVisitPhoto language={language} number={i + 1} image={GALLERY[[2, 0, 5][i]!]!.src} alt={GALLERY[[2, 0, 5][i]!]!.alt} />
-              <h3 className={"font-display text-lg font-bold leading-snug " + (leadStyle ? "text-white" : "text-forest")}>{s.title}</h3>
-              <p className={"mt-2 text-sm leading-relaxed " + (leadStyle ? "text-white/85" : "text-forest/80")}>{s.content}</p>
-              {s.note && <p data-home-free-visit className={"mt-3 inline-flex items-center justify-center rounded-2xl px-4 py-3 text-sm font-bold shadow-card " + (leadStyle ? "bg-[#ffa414] text-[#26322b]" : "bg-secondary text-forest")}>{s.note}</p>}
-            </li>
-          ))}
-        </ol>
-
-
-        {!inlineForm && <div className="mt-8 flex justify-center">
-          <button
-            type="button"
-            onClick={() => {
-              trackMarketingInteraction("inquiry_cta", "home_first_visit_interest");
-              void trackCookielessInteraction("inquiry_cta", "home_first_visit_interest");
-              setOpen(true);
-            }}
-            className="btn-coral inline-flex min-w-[220px] items-center justify-center px-7 py-3.5 text-[15px] sm:min-w-[310px] sm:px-10 sm:py-4 sm:text-lg"
-          >
-            Dohodnúť úvodnú návštevu
-          </button>
-        </div>}
+export function FirstVisitCards({ language = "sk", formHref, onFormClick, showPhone = false, trackingSource }: { language?: "sk" | "en"; formHref: string; onFormClick?: ((event: MouseEvent<HTMLAnchorElement>) => void) | undefined; showPhone?: boolean; trackingSource: string }) {
+  const en = language === "en";
+  return <ol className="mx-auto mt-10 grid max-w-5xl gap-9 text-center md:grid-cols-3 md:gap-8">
+    {(en ? FIRST_VISIT_STEPS_EN : FIRST_VISIT_STEPS_SK).map((step, i) => <li key={step.title} data-first-visit-step={i + 1} className="min-w-0">
+      <FirstVisitPhoto language={language} number={i + 1} image={GALLERY[[2, 0, 5][i]!]!.src} alt={GALLERY[[2, 0, 5][i]!]!.alt} />
+      <h3 className="font-display text-lg font-bold leading-snug text-white">{step.title}</h3>
+      <div className="mt-2 space-y-2 text-sm leading-relaxed text-white/85">
+        {step.text.split("\n").map((paragraph, p) => <p key={p}>{i === 0 && p === 0 ? <strong>{paragraph}</strong> : <AriaHighlightedText text={paragraph} emphasisClassName="text-inherit" />}</p>)}
       </div>
+      {i === 0 && showPhone && <a data-first-visit-phone href={`tel:${PHONE}`} onClick={() => void trackCookielessInteraction("phone_click", trackingSource + "_phone", language)} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 font-display text-sm font-bold text-forest shadow-sm">{en ? "Call" : "Zavolať"} {PHONE_PRETTY}</a>}
+      {i === 2 && <a data-first-visit-inline-cta href={formHref}
+        onClick={(event) => { void trackCookielessInteraction("nav_click", trackingSource, language); onFormClick?.(event); }}
+        className="btn-coral mt-4 inline-flex min-h-11 items-center justify-center px-5 text-sm font-bold">{en ? "I'm interested in daycare" : "Mám záujem o škôlku"}</a>}
+    </li>)}
+  </ol>;
+}
 
-      <FormDialog
-        open={open}
-        onOpenChange={setOpen}
-        title={VISIT_INQUIRY_TITLE}
-        subtitle="Nechajte nám kontakt a ozveme sa vám. Termín úvodnej návštevy dohodneme po preverení zdravotných podmienok a platných očkovaní vášho psíka."
-      >
-        <LeadStepForm questionInHeading trackingSource="home_first_visit_interest" />
-      </FormDialog>
+export function FirstVisit({ inlineForm = false, leadStyle = false, separateInlineForm = false, language = "sk", onFormClick }: { inlineForm?: boolean; leadStyle?: boolean; separateInlineForm?: boolean; language?: "sk" | "en"; onFormClick?: ((event: MouseEvent<HTMLAnchorElement>) => void) | undefined } = {}) {
+  return <>
+    <section id={language === "en" ? "en-first-visit" : "prva-navsteva"} className={"relative scroll-mt-24 overflow-hidden py-10 sm:py-14 " + (leadStyle ? "bg-[#91406b] text-white" : "bg-forest text-white")}>
+      <SectionAmbientPaws tone="dark" />
+      <div className="relative z-10 mx-auto max-w-6xl px-4">
+        <FirstVisitIntro language={language} />
+        <FirstVisitCards language={language} formHref="#home-hero-inline-form" onFormClick={onFormClick} trackingSource={language === "en" ? "en_first_visit_to_hero" : "home_first_visit_to_hero"} />
+      </div>
     </section>
     {inlineForm && !separateInlineForm && <FirstVisitInlineForm language={language} />}
-    </>
-  );
+  </>;
+}
+
+export function DaycareVisitHours({ language = "sk" }: { language?: "sk" | "en" } = {}) {
+  return <span data-daycare-visit-hours className="mt-2 block font-semibold text-forest">{language === "en" ? DAYCARE_VISIT_HOURS_EN : DAYCARE_VISIT_HOURS_SK}</span>;
 }
 
 export function FirstVisitInlineForm({ language = "sk" }: { language?: "sk" | "en" } = {}) {
@@ -179,13 +182,13 @@ export function FirstVisitInlineForm({ language = "sk" }: { language?: "sk" | "e
 export function DaycarePricingCards({ campaign = false, language = "sk" }: { campaign?: boolean; language?: "sk" | "en" }) {
   return (<div data-home-prices={campaign ? undefined : true} data-lead-prices={campaign || undefined} className="col-span-2 mb-2 grid min-w-0 grid-cols-2 items-stretch gap-3 sm:mb-3 sm:gap-5">
             {PRICING.map(item => <article key={item.name} data-home-price-card={campaign ? undefined : item.highlight ? "pass" : "single"} data-lead-price-card={campaign ? (item.highlight ? "pass" : "single") : undefined}
-              className={"relative grid min-w-0 grid-rows-[auto_auto_auto] content-start items-center justify-items-center gap-1 rounded-3xl px-2 pb-5 pt-3 text-center shadow-card sm:px-4 sm:pb-6 sm:pt-4 " + (item.highlight ? "bg-[#f8ddeb] ring-2 ring-coral" : "bg-card")}>
+              className={"relative grid min-w-0 grid-rows-[auto_auto_auto] content-start items-center justify-items-center gap-1 rounded-3xl px-2 pb-4 pt-3 text-center shadow-card sm:px-4 sm:pb-5 sm:pt-4 " + (item.highlight ? "bg-[#f8ddeb] ring-2 ring-coral" : "bg-card")}>
               <h3 className="whitespace-nowrap font-display text-[clamp(11px,3.3vw,15px)] font-bold leading-snug text-forest sm:text-xl">{language === "en" ? (item.highlight ? "10-visit pass" : "Single visit") : item.name}</h3>
               <p data-home-price={campaign ? undefined : true} data-lead-price={campaign || undefined} data-lead-price-per-day={campaign && item.highlight || undefined} className={"whitespace-nowrap font-display text-[clamp(22px,6vw,30px)] font-bold leading-tight sm:text-4xl " + (item.highlight ? "text-[#b82e7f]" : "text-[#ffa414]")}>{item.highlight ? <>{Number.parseInt(item.price, 10) / 10}&nbsp;€</> : item.price.replace(" ", "\u00a0")}<span className="text-[0.55em]">{language === "en" ? " / day" : " / deň"}</span></p>
               {item.highlight ? <>
                 <p data-home-pass-total={campaign ? undefined : true} data-lead-pass-total={campaign || undefined} className="whitespace-nowrap font-display text-[clamp(10px,3vw,14px)] font-semibold leading-snug text-forest sm:text-lg"><strong>{item.price.replace(" ", "\u00a0")}</strong> · {language === "en" ? "10 visits" : "10 vstupov"}</p>
                 <span data-home-best-value={campaign ? undefined : true} data-lead-best-value={campaign || undefined} className="absolute bottom-0 left-1/2 inline-flex -translate-x-1/2 translate-y-1/2 items-center justify-center whitespace-nowrap rounded-full bg-coral px-1.5 py-1 font-display text-[clamp(8px,2.15vw,12px)] font-bold leading-tight tracking-[-0.025em] text-white shadow-sm">{language === "en" ? "Best value. Save €50" : "Najvýhodnejšie. Ušetríte 50 €"}</span>
-              </> : <p data-home-opening-hours className="text-xs leading-snug text-forest/75 sm:text-sm">{language === "en" ? "Monday – Friday" : "Pondelok – piatok"}<br />{language === "en" ? "7:00–17:00" : "od 7:00 do 17:00"}<br /><span data-single-visit-age className="font-semibold">{language === "en" ? SINGLE_VISIT_AGE_EN : item.note}</span></p>}
+              </> : null}
             </article>)}
           </div>);
 }
@@ -205,7 +208,7 @@ export function Pricing({ interestMode = false, homeLayout = false, language = "
       <SectionAmbientPaws />
       <div className="relative z-10 mx-auto max-w-5xl px-4">
         <h2 className="section-title text-center text-3xl sm:text-4xl">{language === "en" ? "Our daycare prices" : "Cenník našich služieb"}</h2>
-        <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-forest/80 sm:text-base">{language === "en" ? "Every visit includes the same care. A pass simply offers better value. " : "V každom vstupe dostane psík to isté – nerobíme rozdiely. Permanentka je cenovo výhodnejšia. "}<strong data-pass-attendance className="mt-2 block font-bold text-forest">{language === "en" ? "A pass requires regular attendance at least twice a week." : "Podmienkou kúpy permanentky je pravidelná návšteva škôlky minimálne 2× týždenne."}</strong></p>
+        <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-forest/80 sm:text-base">{language === "en" ? "Every visit includes the same care. A pass simply offers better value. " : "V každom vstupe dostane psík to isté – nerobíme rozdiely. Permanentka je cenovo výhodnejšia. "}<DaycareVisitHours language={language} /><strong data-pass-attendance className="mt-2 block font-bold text-forest">{language === "en" ? "A pass requires regular attendance at least twice a week." : "Podmienkou kúpy permanentky je pravidelná návšteva škôlky minimálne 2× týždenne."}</strong></p>
         <div data-home-pricing-columns className="mx-auto mt-7 grid max-w-3xl grid-cols-2 items-stretch gap-3 sm:gap-6">
           <DaycarePricingCards language={language} />
           <div data-home-included className="col-span-2 min-w-0 rounded-3xl bg-card p-4 shadow-card sm:p-6 lg:p-8">
@@ -230,7 +233,7 @@ export function Pricing({ interestMode = false, homeLayout = false, language = "
           </span>
           <h2 className="section-title mt-2 text-3xl sm:text-4xl">Cenník našich služieb</h2>
           <p className="mt-3 text-forest/80">
-            V každom vstupe dostane psík to isté – nerobíme rozdiely. Permanentka je cenovo výhodnejšia. <strong data-pass-attendance className="mt-2 block font-bold text-forest">Podmienkou kúpy permanentky je pravidelná návšteva škôlky minimálne 2× týždenne.</strong>
+            V každom vstupe dostane psík to isté – nerobíme rozdiely. Permanentka je cenovo výhodnejšia. <DaycareVisitHours /><strong data-pass-attendance className="mt-2 block font-bold text-forest">Podmienkou kúpy permanentky je pravidelná návšteva škôlky minimálne 2× týždenne.</strong>
           </p>
         </div>
 

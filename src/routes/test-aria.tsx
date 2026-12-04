@@ -25,14 +25,13 @@ import { AriaMosaicGallery } from "@/components/site/AriaMosaicGallery";
 import { AriaPuppyChecker } from "@/components/site/AriaPuppyChecker";
 import { AriaHighlightedText } from "@/components/site/AriaPreviewText";
 import { FriendshipFeature } from "@/components/site/FriendshipFeature";
-import { FirstVisitPhoto } from "@/components/site/FirstVisitPhoto";
 import { EditorialBenefits } from "@/components/site/EditorialBenefits";
-import { Requirements, FIRST_VISIT_STEPS, DaycarePricingCards, DaycareTaxiNote, FaqList } from "@/components/site/Info";
+import { Requirements, FirstVisitIntro, FirstVisitCards, DaycareVisitHours, DaycarePricingCards, DaycareTaxiNote, FaqList } from "@/components/site/Info";
 import { Footer } from "@/components/site/Contact";
 import { ABOUT_MORE, SafetyCertificates } from "@/components/site/Story";
 import { PawTrailBackground } from "@/components/site/PawTrailBackground";
 import { SectionAmbientPaws } from "@/components/site/SectionAmbientPaws";
-import { DAYCARE_GALLERY_EXTRAS, GALLERY, FAQ, PRICING, INQUIRY_TITLE, INQUIRY_SUBTITLE, VISIT_INQUIRY_TITLE } from "@/content/site";
+import { DAYCARE_GALLERY_EXTRAS, FAQ, PRICING, INQUIRY_TITLE, INQUIRY_SUBTITLE, VISIT_INQUIRY_TITLE } from "@/content/site";
 import { LEAD_FAQ } from "@/content/lead-faq";
 import { DAYCARE_ELIGIBILITY_ANSWER } from "@/content/daycare-eligibility";
 import teamPhoto from "@/assets/team-dogs.jpg";
@@ -339,7 +338,7 @@ export function AriaPreviewPage() {
       <SectionAmbientPaws />
       <div className="relative z-10 mx-auto max-w-5xl px-4">
         <h2 className="section-title text-center text-3xl sm:text-4xl">Koľko stojí deň v škôlke?</h2>
-        <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-forest/80 sm:text-base">V každom vstupe dostane psík to isté – nerobíme rozdiely. Permanentka je cenovo výhodnejšia. <strong data-pass-attendance className="mt-2 block font-bold text-forest">Podmienkou kúpy permanentky je pravidelná návšteva škôlky minimálne 2× týždenne.</strong></p>
+        <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-forest/80 sm:text-base">V každom vstupe dostane psík to isté – nerobíme rozdiely. Permanentka je cenovo výhodnejšia. <DaycareVisitHours /><strong data-pass-attendance className="mt-2 block font-bold text-forest">Podmienkou kúpy permanentky je pravidelná návšteva škôlky minimálne 2× týždenne.</strong></p>
         <div className="mx-auto mt-7 grid max-w-3xl grid-cols-2 items-stretch gap-3 sm:gap-6"><DaycarePricingCards campaign /><DaycareTaxiNote campaign /></div>
       </div>
     </section>
@@ -406,26 +405,8 @@ export function AriaPreviewPage() {
   const firstVisitSection = (<section id="lead-first-visit" className="relative scroll-mt-24 overflow-hidden bg-forest py-10 text-cream sm:py-14">
           <SectionAmbientPaws tone="dark" />
           <div className="relative z-10 mx-auto max-w-5xl px-4 text-center">
-            <p className="font-display text-sm font-bold uppercase tracking-[0.16em] text-coral-soft">
-              Ako to funguje
-            </p>
-            <h2 className="mt-2 font-display text-3xl font-bold sm:text-4xl">Prvá návšteva v 3 krokoch</h2>
-            <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-cream/80 sm:text-base">
-              Najprv sa spoznáme a spolu zistíme, či sa váš psík bude u nás cítiť dobre.
-            </p>
-
-
-
-                        <div className="mt-10 grid gap-9 text-center md:grid-cols-3 md:gap-8">
-              {FIRST_VISIT_STEPS.map((step, i) => (
-                <article key={step.title} data-first-visit-step={i + 1} className="min-w-0">
-                  <FirstVisitPhoto number={i + 1} image={GALLERY[[2, 0, 5][i]!]!.src} alt={GALLERY[[2, 0, 5][i]!]!.alt} />
-                  <h3 className="font-display text-lg font-bold text-cream">{step.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-cream/85">{step.content}</p>
-                  {step.note && <p className="mt-3 text-sm font-bold text-cream">{step.note}</p>}
-                </article>
-              ))}
-            </div>
+            <FirstVisitIntro />
+            <FirstVisitCards formHref="#aria-hero-form" showPhone={isLiveLead} trackingSource={isLiveLead ? "lead_first_visit_to_hero" : "aria_preview_first_visit_to_hero"} />
           </div>
         </section>);
   const heroFormSection = isLiveLead ? (
@@ -571,7 +552,7 @@ export function AriaPreviewPage() {
   </>;
   const conditionsSection = (
     <section id="lead-knowledge" className="relative scroll-mt-24 bg-white pb-10 sm:pb-14">
-      <Requirements id="lead-requirements" ariaPreview hideEyebrow title="Podmienky prijatia psíka" />
+      <Requirements id="lead-requirements" ariaPreview hideEyebrow contactSource="lead_requirements_interest" title="Podmienky prijatia psíka" />
       <div className="mx-auto flex max-w-4xl justify-center px-4">
         <button type="button" id="lead-faq-interest" data-lead-faq-cta onClick={() => revealLeadHeroForm("lead_landing_faq_interest")} className="btn-coral min-h-11 px-5 text-center">Chcem sa informovať o škôlke</button>
       </div>
@@ -708,7 +689,7 @@ export function AriaPreviewPage() {
           <AriaMosaicGallery />
           {benefitsSection}
           {pricingSection}
-          <Requirements id="lead-requirements" ariaPreview hideEyebrow />
+          <Requirements id="lead-requirements" ariaPreview hideEyebrow contactSource="aria_preview_requirements_interest" />
           {legacyFaqSection}
           {puppyChecker}
           {firstVisitSection}

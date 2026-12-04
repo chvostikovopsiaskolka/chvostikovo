@@ -1,5 +1,4 @@
-import { SINGLE_VISIT_AGE_SK } from "@/content/daycare-eligibility";
-import { FIRST_VISIT_STEPS_SK } from "@/content/site";
+import { DAYCARE_VISIT_HOURS_SK, FIRST_VISIT_QUESTION, FIRST_VISIT_STEPS_SK } from "@/content/site";
 import { useEffect, useId, useRef, useState } from "react";
 import { ChvostikovoPaw } from "./ChvostikovoPaw";
 import { ARIA_HEAD_DATA_URI } from "@/assets/aria-assistant-head";
@@ -39,7 +38,7 @@ const chatQuestions: Question[] = [
     id: "pricing",
     title: "Aký je cenník škôlky?",
     answer: "Haf! 🐾 **Jednorazový celodenný vstup stojí " + priceOne +
-      ".**\nSme otvorení od **7:00 do 17:00**, pondelok až piatok.\n" + SINGLE_VISIT_AGE_SK + ", podľa očkovania a pripravenosti, po úvodnej návšteve.\n\n" +
+      ".**\n" + DAYCARE_VISIT_HOURS_SK + "\n\n" +
       "Ak plánuješ pravidelné návštevy, odporúčame **10-vstupovú permanentku**, kde jeden vstup vychádza na **20 €/deň**. " +
       "Oproti jednorazovým vstupom tak **ušetríš 50 €**. Cena permanentky je **" + pricePass + "** a platí **2 mesiace**.\n\n" +
       "**Podmienkou kúpy permanentky je návšteva škôlky minimálne 2× týždenne.**\n\n" +
@@ -67,7 +66,7 @@ const chatQuestions: Question[] = [
   },
   {
     id: "first_visit",
-    title: "Ako prebieha prvá návšteva?",
+    title: FIRST_VISIT_QUESTION,
     answer: "Haf! 🐾 " + FIRST_VISIT_STEPS_SK.map((step, i) => `${i + 1}. **${step.title}**\n${step.text}`).join("\n\n"),
   },
   {

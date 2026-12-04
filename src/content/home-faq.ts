@@ -8,7 +8,7 @@ function faqAnswer(question: string) {
 export const HOME_PRIMARY_FAQ = [
   { trackingId: 7, q: "Pre koho je škôlka určená?", a: DAYCARE_ELIGIBILITY_ANSWER },
   { trackingId: 2, q: "Ako prebieha prvá návšteva psíka v škôlke?",
-    a: "Pred nástupom absolvuje každý nový psík bezplatnú vstupnú návštevu. Zoznámime sa s ním a sledujeme jeho reakcie na prostredie, ľudí a ostatných psov. Ak ešte nemá skúsenosti s kolektívom, nemusí to byť problém – zoznamovanie prebieha postupne.\nŠteniatkam, bojazlivejším psíkom a psíkom, ktoré potrebujú viac času, môžeme odporučiť ešte 2–3 kratšie návštevy s majiteľom alebo niekoľkohodinový pobyt bez neho. Adaptáciu prispôsobujeme tempu psíka.\nJe dôležité povedať nám o psíkovi pravdivo všetko vrátane jeho povahy, skúseností, obáv a problémových situácií." },
+    a: faqAnswer("Ako prebieha prvá návšteva psíka v škôlke?") },
   { trackingId: 3, q: "Ako zabezpečujete bezpečnosť psíkov v škôlke?",
     a: "Bezpečnosť začína už vstupnou návštevou. Agresívne psy alebo psíky nevhodné do kolektívu neprijímame; Chvostíkovo nie je výcvikové centrum.\nPočas celého pobytu sú psíkovia pod neustálym dohľadom minimálne dvoch skúsených opatrovateľov. Sledujeme vzájomné interakcie a včas predchádzame konfliktom.\nAktivitu prispôsobujeme psíkom a počasiu. V horúčavách obmedzujeme intenzívny pohyb, pri nepriaznivom počasí volíme kratšie a podľa potreby častejšie venčenie. Ak sa psík necíti dobre alebo sa zmení jeho zdravotný stav, konzultujeme situáciu s majiteľom a podľa potreby pobyt ukončíme skôr." },
   { trackingId: 4, q: "Hrajú sa psíkovia v škôlke celý deň?", a: faqAnswer("Hrajú sa psíkovia v škôlke celý deň?") },

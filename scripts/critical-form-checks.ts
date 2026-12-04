@@ -209,13 +209,13 @@ assert(ariaChatMobile.includes('const visibleQuestions = unanswered.slice(0, 4)'
 const approvedTitles = [
   "Aký je cenník škôlky?", "Aké sú podmienky prijatia?",
   "Kto sa postará o psíka?", "Prijímate aj šteniatka?",
-  "Pre akých psíkov je škôlka určená?", "Ako prebieha prvá návšteva?",
+  "Pre akých psíkov je škôlka určená?", "Ako prebieha zápis psíka?",
   "Je potrebné rezervovať miesto vopred?", "Kde sa škôlka nachádza?",
   "Aké priestory má škôlka?", "Ponúkate aj psie taxi?",
 ];
 const locationContent = readFileSync(new URL("../src/content/site.ts", import.meta.url), "utf8");
-const chatTitleToken = (title: string) => title === "Kde sa škôlka nachádza?" ? 'title: DAYCARE_LOCATION_QUESTION' : 'title: "' + title + '"';
-assert(locationContent.includes('export const DAYCARE_LOCATION_QUESTION = "Kde sa škôlka nachádza?"') &&
+const chatTitleToken = (title: string) => title === "Kde sa škôlka nachádza?" ? 'title: DAYCARE_LOCATION_QUESTION' : title === "Ako prebieha zápis psíka?" ? 'title: FIRST_VISIT_QUESTION' : 'title: "' + title + '"';
+assert(locationContent.includes('export const FIRST_VISIT_QUESTION = "Ako prebieha zápis psíka?"') && locationContent.includes('export const DAYCARE_LOCATION_QUESTION = "Kde sa škôlka nachádza?"') &&
   ariaChatMobile.includes('answer: "Haf! 🐾 " + DAYCARE_LOCATION_ANSWER + " 🧡"') &&
   approvedTitles.every((title, index) => ariaChatMobile.includes(chatTitleToken(title)) && (index === 0 || ariaChatMobile.indexOf(chatTitleToken(approvedTitles[index - 1]!)) < ariaChatMobile.indexOf(chatTitleToken(title)))) &&
   ariaChatMobile.includes('id: "reservation"') &&

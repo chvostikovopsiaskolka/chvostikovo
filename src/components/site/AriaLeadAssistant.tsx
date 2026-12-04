@@ -8,7 +8,7 @@ const loadAriaChat = () => import("./AriaGuidedChat").then((module) => ({ defaul
 const AriaGuidedChat = lazy(loadAriaChat);
 import brandWordmark from "@/assets/logo.png";
 import { DAYCARE_ELIGIBILITY_ANSWER } from "@/content/daycare-eligibility";
-import { FAQ as SITE_FAQ, PRICING } from "@/content/site";
+import { FIRST_VISIT_ANSWER, FIRST_VISIT_QUESTION, PRICING } from "@/content/site";
 import { AdmissionVaccinationList, ARIA_PREVIEW_REQUIREMENTS, AriaHighlightedText } from "@/components/site/AriaPreviewText";
 import { trackCookielessInteraction, trackAriaChatAction } from "@/lib/cookieless-interactions";
 import { trackMarketingInteraction } from "@/lib/analytics";
@@ -48,9 +48,6 @@ class AriaChatBoundary extends Component<
 
 type Panel = "pricing" | "requirements" | "faq" | "menu" | null;
 
-const FIRST_VISIT_ANSWER = SITE_FAQ.find((entry) => entry.q === "Ako prebieha prvá návšteva psíka v škôlke?")?.a ??
-  "Úvodná návšteva je zadarmo. Spoznáme vášho psíka, jeho povahu a reakcie na nové prostredie. Podľa toho spoločne vyberieme ďalší postup.";
-
 const QUESTIONS = [
   {
     title: "Pre koho je škôlka určená?",
@@ -61,7 +58,7 @@ const QUESTIONS = [
     answer: "Áno. Potrebujú platné očkovania proti besnote, DHPPi+L podľa požadovanej schémy a kotercovému kašľu. Vek a pripravenosť na kolektív posudzujeme individuálne.",
   },
   {
-    title: "Ako prebieha prvá návšteva?",
+    title: FIRST_VISIT_QUESTION,
     answer: FIRST_VISIT_ANSWER,
   },
 ] as const;
@@ -529,13 +526,12 @@ export function AriaLeadAssistant({
                   </article>
                 ))}
                 <div className="rounded-[18px] border border-forest/10 bg-secondary/60 p-3">
-                  <p className="text-center font-display text-sm font-bold text-forest">Úvodná návšteva je zadarmo.</p>
                   <button type="button" aria-expanded={pricingVisitOpen} onClick={() => {
                       if (!pricingVisitOpen) void trackCookielessInteraction("explore_daycare", trackingPrefix + "_first_visit_pricing_details");
                       setPricingVisitOpen((v) => !v);
                     }}
                     className="mt-2 flex min-h-11 w-full items-center justify-between rounded-2xl border border-forest/15 bg-white/80 px-3 text-left text-sm font-semibold">
-                    Ako prebieha návšteva? <span className="text-coral">{pricingVisitOpen ? "−" : "+"}</span>
+                    {FIRST_VISIT_QUESTION} <span className="text-coral">{pricingVisitOpen ? "−" : "+"}</span>
                   </button>
                   {pricingVisitOpen && <div data-aria-first-visit className="mt-2 space-y-2 rounded-2xl bg-white/80 p-3">
                     {FIRST_VISIT_ANSWER.split(/\n+/).filter(Boolean).map((paragraph, i) =>
