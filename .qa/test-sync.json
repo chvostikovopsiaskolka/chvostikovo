@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "4775e184ce21a78e648e6873c579c1d1fec076c7",
-  "fingerprint": "80bf526255135d64a9d35b76366e8e4eb90e16cd165713c4709ff36edbd2bc82",
+  "fingerprint": "56436812735bf0d38ddd1865a628f1fbd9e1834b0f97f990e7922746a9a783d4",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Owner-authorized v481 booking-only palette correction: selected unbooked calendar selection and both selected states of existing transport segment use exact active dock orange with outlined white glyphs; CTA behavior and visual color unchanged. Runtime shell changes only version stamps. No Aria, seasonal, booking API, security, database, network, analytics or user data changes.",
@@ -13,7 +13,8 @@
     "applied": [
       "Customer scope follows APP-01 / QA-SCOPE-01 on exact deployed v480; all required checks retained with no workflow/inventory changes.",
       "Audit by exact old orange RGB and booking controls identified three existing browser fixtures, updated to compare computed selection color to actual active dock.",
-      "Local exact-base-tree WebKit: established booking flow SK/EN 1 dog/320 and 2 dogs/390, plus direct real fixture equal fill and halos for all three selected controls."
+      "Local exact-base-tree WebKit: established booking flow SK/EN 1 dog/320 and 2 dogs/390, plus direct real fixture equal fill and halos for all three selected controls.",
+      "CI exposed a selector-list split: moved the common booking tokens before the complete v444 dock selector list. Preserved original active overview navigation paint guard in v364."
     ]
   },
   "tests": [

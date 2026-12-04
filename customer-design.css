@@ -1254,9 +1254,9 @@ html.customer-android.customer-design .bottom-nav>.lg-v3-material[data-renderer=
 #designNearest .compact-overview-grid-v437 button[data-own-status=pending]{background:#ffdf75!important;border:2px solid #dfb43c!important;color:#694908!important;opacity:1!important}
 
 /* v444: stronger current destination and soft raised edges, without replacing the liquid material. */
-html.customer-design:not(.design-reservations-open) .bottom-nav :is(#navBooking,#navDog,#navStaff).active,
 /* Keep the selected booking surfaces aligned with the active booking dock. */
 html.customer-design{--booking-active-orange:#ff7416;--booking-label-halo:#67300a}
+html.customer-design:not(.design-reservations-open) .bottom-nav :is(#navBooking,#navDog,#navStaff).active,
 html.customer-design.design-reservations-open .bottom-nav #navBookAddV220:not(:disabled):not([aria-busy=true]){background:var(--booking-active-orange)!important;color:#fff!important;box-shadow:inset 0 1px 0 #ffffff35!important}
 html.customer-design:not(.design-reservations-open) .bottom-nav :is(#navBooking,#navDog,#navStaff).active :is(span,svg),html.customer-design.design-reservations-open .bottom-nav #navBookAddV220 :is(span,svg){color:inherit!important}
 html.customer-design :is(#designTicket.design-ticket,#designNearest.design-nearest){box-shadow:0 7px 19px rgba(89,58,40,.16),0 2px 6px rgba(89,58,40,.10),0 0 0 1px rgba(173,138,112,.19),inset 0 1px 2px rgba(255,255,255,.82)!important}
