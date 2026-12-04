@@ -45,7 +45,7 @@ jobs:
           QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
         run: node scripts/qa-test-sync.mjs "$BASE_SHA" "$HEAD_SHA"
       - name: Verify QA impact selector
-        run: node --test scripts/qa-customer-dependencies.test.mjs
+        run: node --test scripts/qa-customer-dependencies.test.mjs scripts/qa-customer-prepush.test.mjs
         env:
           QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
       - name: Reuse pinned jsdom26.1.0-ts5.8.3-pglite0.5.10
