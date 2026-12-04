@@ -7,7 +7,7 @@ import { HomeFaqContactForm, LongForm } from "./Forms";
 import { LeadStepForm } from "./LeadStepForm";
 import { trackMarketingInteraction } from "@/lib/analytics";
 import { trackCookielessInteraction } from "@/lib/cookieless-interactions";
-import { GALLERY, REQUIREMENTS, PRICING, INCLUDED, FAQ, PHONE, PHONE_PRETTY, MAP_LINK, DAYCARE_LOCATION_QUESTION, INQUIRY_TITLE, INQUIRY_SUBTITLE, VISIT_INQUIRY_TITLE, FIRST_VISIT_STEPS_SK, FIRST_VISIT_STEPS_EN, DAYCARE_VISIT_HOURS_SK, DAYCARE_VISIT_HOURS_EN, NEW_PASS_VALIDITY_SK, DAYCARE_WALKS_SK, DAYCARE_WALKS_EN } from "@/content/site";
+import { GALLERY, REQUIREMENTS, PRICING, INCLUDED, FAQ, PHONE, PHONE_PRETTY, MAP_LINK, DAYCARE_LOCATION_QUESTION, INQUIRY_TITLE, INQUIRY_SUBTITLE, VISIT_INQUIRY_TITLE, FIRST_VISIT_STEPS_SK, FIRST_VISIT_STEPS_EN, DAYCARE_VISIT_HOURS_SK, DAYCARE_VISIT_HOURS_EN, DAYCARE_WALKS_SK, DAYCARE_WALKS_EN } from "@/content/site";
 import { AdmissionVaccinationList, ARIA_PREVIEW_REQUIREMENTS, AriaHighlightedText } from "@/components/site/AriaPreviewText";
 import { SectionAmbientPaws } from "./SectionAmbientPaws";
 import { FirstVisitPhoto } from "./FirstVisitPhoto";
@@ -260,7 +260,6 @@ export function Pricing({ interestMode = false, homeLayout = false, language = "
               {p.name === "Permanentka" ? (
                 <p className={`mt-2 text-sm ${p.highlight ? "text-cream/85" : "text-forest/70"}`}>
                   10 vstupov.
-                  <strong className="mt-1 block font-bold">{NEW_PASS_VALIDITY_SK}</strong>
                 </p>
               ) : null}
               {p.highlight && (
