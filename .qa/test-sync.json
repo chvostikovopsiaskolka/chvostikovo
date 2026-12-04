@@ -1,65 +1,58 @@
 {
   "version": 2,
-  "base": "44bb91a25ca464562d12a3ee5b3dffb8f59b2c07",
+  "base": "2baa76efd330ac31fb7d111c4077c9157073b58f",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
     "route": "CHV-WEB-REVIEWS",
-    "snapshotSha": "75eecdecd0b197a065513e8a62ebf9abbc89d6bc",
+    "snapshotSha": "4994ecf3b3db076677a0bc914c11ee9061b0133d",
     "applied": [
       {
         "reference": "CHV-WEB-REVIEWS and QA-SCOPE-01",
-        "decision": "Share existing reviewer assertions across the full and targeted runners; keep exact affected test inputs and continue full tests on shared changes."
+        "decision": "Use the existing public hero admission branch and preserve Test Aria, boarding, lower galleries, and form integrations. New photo/fixture changes use conservative full browser coverage."
       },
       {
-        "reference": "Review asset and route isolation",
-        "decision": "Verify the review identity, actual byte SHA, WebP decode and quote geometry across matching routes while preserving TEST Aria and boarding isolation."
+        "reference": "Connector preflight #723",
+        "decision": "Use the clean exact verified production commit. Explicit preflight validated Bun lock and TypeScript, identified the default host browsers as not ready, and installed nothing. Retain the hosted Chromium and WebKit gate."
       }
     ]
   },
-  "fingerprint": "131ef2ac68251d917fcaec7ba20bb18e79889b9d1015f305e809c71ce1cc0c95",
+  "fingerprint": "cb5abdac01fc3901bdbf37a22f1c2e1e60171fd09b4566ab74d290d4d8c8d911",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Retains original agnostic full fallback, all required CI identities and independent forms. Only explicitly verified replacements of already named review portraits can use the dedicated assertions on future PRs. This candidate itself remains full and also runs a paired proof on exact same build.",
+  "scopeEvidence": "Two exact owner-supplied public review portraits and authentic reviews, first names only, added as the next pair wherever the existing public hero admits the first pair. All unrelated review catalog order, layouts and route-specific exclusions are preserved.",
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
       "status": "updated",
-      "approvedContract": "Marek approved implementing a narrowly proven review-only test mode while keeping unknown and shared changes full.",
+      "approvedContract": "Marek explicitly supplied Dávid & Lara and Zuzana & Paddy, and both are approved for the public hero placements only, as the next pair after Kevin and Teo.",
       "securityPreserved": true,
-      "evidence": "Same existing review assertions used by both paths include quotes, disclosure, order, photo bytes, decode and negative tests. External requests and all writes denied in fresh targeted fixture.",
+      "evidence": "Localized exact quote digests, original pair retained, exact square asset SHA and same-origin links, picture/caption binding, preserved prior photo order and individual galleries. Runtime retains unmodified route protections and independent forms.",
       "assertions": [
         {
-          "scenario": "Recognized review portrait replacements",
-          "before": "Review geometry and byte assertions always run late as part of the full browser suite.",
-          "after": "Full retains assertions; isolated proven future replacement runs the same shared checks directly in both engines."
+          "scenario": "Second authorized Hero pair",
+          "before": "The original leading pair of Kevin and Teo is followed by the existing original catalog.",
+          "after": "Dávid and Lara and Zuzana and Paddy form the second Hero pair; lower and preview/boarding catalogs remain unchanged."
+        },
+        {
+          "scenario": "Exact dog portrait bytes and localized review",
+          "before": "Neither of these two identities has a public Hero review card.",
+          "after": "The exact supplied quotes in Slovak and faithful English translations bind to their own 256px thumbnail, verified by in-browser raw SHA-256."
         }
       ],
       "retained": [
-        "Original localized quote hashes, order, layout, assignment, digest, decoding, TEST Aria and boarding exclusions; original full scenario chronology."
+        "Original first pair and its active disclosures, complete prior order, lower placement, consent and forms, prior asset byte checks, Test Aria and boarding isolation."
       ],
       "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Dedicated context per route, external requests and all writes denied; normal branch calls remain in original order."
+        "strategy": "after-existing",
+        "evidence": "Existing candidate scope, review layout and copy fixture executes after preceding full scenarios; reads photos by same-origin GET and does not submit or mutate data."
       },
-      "digest": "061f5178611f10f4f3e56d4082511814c200c6990e1705fa14c1e7e382211986"
+      "digest": "567f7ee9ca145c8da25ad0f8cd2b65370327ee7690bbbec23356d34c862ba45c"
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
-      "status": "updated",
-      "approvedContract": "Keep forms and safe full fallback when assets or effects are unverified.",
-      "securityPreserved": true,
-      "evidence": "Immutable photo mode and raw digest proof, fails closed on mixed scope, unsupported paths, second consumer, non-matching fixture or missing evidence.",
-      "assertions": [
-        {
-          "scenario": "Impact selector fail-closed",
-          "before": "Review asset replacements triggered full fallback without specific eligibility.",
-          "after": "Only exact digest replacement with immutable sole consumer selects review scope; mixed, unfamiliar or unverifiable candidates stay full."
-        }
-      ],
-      "retained": [
-        "Existing positive Aria/content/nav coverage, full default and form checks."
-      ],
+      "status": "current",
+      "evidence": "Review photo additions and mixed unknown behavior keep full browser gate and the separate required form CI.",
       "digest": "e2df9812a0998cea0a3c59f165d542056d8726cbce177c46ec02e162b7efca2b"
     }
   ]
