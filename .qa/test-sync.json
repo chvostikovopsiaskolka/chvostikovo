@@ -26,7 +26,7 @@
       "status": "updated",
       "approvedContract": "Compact Puppy contact; HOME first visit directly after Hero reviews, requirements before application and facilities before care; HOME Puppy link, three shared onboarding steps, five admission rules, three vaccination bullets and consistent four-month entry guidance.",
       "securityPreserved": true,
-      "evidence": "Local WebKit across five marketing routes (320/390/1440), exact ordered HOME layout, target destination and navigation sizing, unchanged EN route, age on three pricing surfaces and responsive H2 proofs. Exact checkout retains real Puppy browser synthetic handoff and independent Forms workflow; initial hosted run 47303320264 exposed stale sibling assumptions, now strict assertions reflect direct owner correction and no weakening.",
+      "evidence": "Local WebKit across five marketing routes (320/390/1440), exact ordered HOME layout, target destination and navigation sizing, unchanged EN route, age on three pricing surfaces and responsive H2 proofs. Exact checkout retains real Puppy browser synthetic handoff and independent Forms workflow; initial hosted run 47303320264 exposed stale sibling assumptions, now strict assertions reflect direct owner correction and no weakening. Hosted independent forms 47307016132 found an unchanged structural fixture still requiring the removed SK inline checker. That assertion now demands the dedicated route’s existing consent + age/vaccines handoff and still requires EN inline attribution. HOME browser order fixture distinguishes the fixed navigation from content, while still requiring exact adjacency of sections.",
       "assertions": [
         {
           "scenario": "Puppy contact handoff",
@@ -56,7 +56,7 @@
         "strategy": "after-existing",
         "evidence": "Uses current fresh pages and established intercepted synthetic submission without real side effects; geometry assertions do not mutate prior interactions."
       },
-      "digest": "700d90873d7490e62795f1693ddfbb04bbc527a9ae72d23298c5bc660337185b"
+      "digest": "0cd88bd20d2e6d63b8eaf851d8cef95b14fb1e8783fb663c2791872bf9c516da"
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
@@ -65,5 +65,5 @@
       "digest": "e2df9812a0998cea0a3c59f165d542056d8726cbce177c46ec02e162b7efca2b"
     }
   ],
-  "fingerprint": "92d09a34a7588c7b2b2e6509027226696018820aca6d2db5bd571570632a63b1"
+  "fingerprint": "8c5cddf0c98d7084611e6a0e87ce71542ef94a33e42e8831ad1e3ba834b73e33"
 }

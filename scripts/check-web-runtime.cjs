@@ -4669,7 +4669,7 @@ async function assertReviewCandidate(browser,engine){
                       ? !!document.querySelector('#top [data-home-hero-interest-cta]') &&
                         [...document.querySelectorAll('#top [data-lead-step-form]')].every(el=>el.getBoundingClientRect().height===0)&&!document.querySelector('#home-hero-interest')
                       : getComputedStyle(document.querySelector('#top .home-hero-desktop-cta .hero-cta-primary')).boxShadow!=='none',
-                    earlyVisitAndAdmissionOrder:document.getElementById('top').contains(document.getElementById('recenzie')) && (document.getElementById('prva-navsteva').previousElementSibling?.id==='top'||document.getElementById('prva-navsteva').previousElementSibling?.id==='home-hero-interest') &&
+                    earlyVisitAndAdmissionOrder:document.getElementById('top').contains(document.getElementById('recenzie')) && document.querySelector('main > #top + nav[data-home-dock] + #prva-navsteva, main > #top + nav[data-home-dock] + #home-hero-interest + #prva-navsteva')?.id==='prva-navsteva' &&
                       document.getElementById('prva-navsteva').nextElementSibling?.id==='preco-chvostikovo' &&
                       document.getElementById('recenzie-dalsie').nextElementSibling?.id==='podmienky' &&
                       document.getElementById('podmienky').nextElementSibling?.id==='psie-priatelstva' &&

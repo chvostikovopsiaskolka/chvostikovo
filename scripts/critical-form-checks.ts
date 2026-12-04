@@ -510,16 +510,21 @@ assert(stagedLeadSource.includes('value={option.value} required={step === 1}') &
 
 const homePuppy = readFileSync(new URL("../src/components/site/HomePuppyChecker.tsx", import.meta.url), "utf8");
 const homePage = readFileSync(new URL("../src/routes/index.tsx", import.meta.url), "utf8");
-assert(homePage.includes("<HomePuppyChecker />") &&
+const englishHome = readFileSync(new URL("../src/routes/en.dog-daycare-kosice.tsx", import.meta.url), "utf8");
+const homeDock = readFileSync(new URL("../src/components/site/MobileDock.tsx", import.meta.url), "utf8");
+assert(!homePage.includes("<HomePuppyChecker") &&
+  homeDock.includes('href:"/psia-skolka-pre-steniatka/"') &&
+  puppyLandingSource.includes('puppyCheck={puppyCheck}') &&
+  englishHome.includes('<HomePuppyChecker language="en"') &&
   homePuppy.includes("<AriaPuppyChecker") &&
   homePuppy.includes("<LeadStepForm") &&
   homePuppy.includes('trackingSource={source}') &&
   homePuppy.includes('puppyCheck={answers}') &&
   homePuppy.includes('home_puppy_checker_eligible') &&
   homePuppy.includes('home_puppy_checker_info'),
-  "Homepage must pass age/vaccines to the existing consented lead form and retain CTA attribution");
+  "SK homepage routes to the dedicated consented puppy intake; EN retains its inline handoff and original CTA attribution");
 assert(!releasedLeadRoute.includes("submitInquiry(") &&
-  !homePuppy.includes("submitInquiry("),
+  !homePuppy.includes("submitInquiry(") && !puppyLandingSource.includes("submitInquiry("),
   "Routes/checker must not bypass the single existing backend submission gate");
 assert(stagedLeadSource.includes('dog_breed: breedValue || undefined') &&
   stagedLeadSource.includes("cta_source: trackingSource") &&
