@@ -1,10 +1,10 @@
 {
   "version": 1,
   "base": "b7c1bbc52e770d27f206dd05fc54ed4d5e65daf8",
-  "fingerprint": "567ca6800615f5843565cde98bc3cc98d8f5a8f38a5d8d6cd832f82b3e348016",
+  "fingerprint": "1834ebc7276224d5748d3a6f77b7cf2a4a3e2a036c5e130bd7345238c83a1b90",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Owner-directed v483 draft #663 refinement, no merge or production rollout. Exact v482 base; R3 refines Aria presentation and December ornament placement, retains R2 date and taxi contrast. Same existing photo, version, booking and Auth handlers, SW, telemetry and mandatory CI. A Bratislava cold-boot month class is purely decorative without gating readiness or reading a session.",
+  "scopeEvidence": "Owner-directed v483 draft #663 refinement, preview only. R4 uses a compact connected oval balloon and shadows; full-bleed December strands with stockings; and suppresses duplicate Sunday guidance when the selected dog already has an active booking today or any future date. Existing app backend, booking writes, price, locale, service worker, auth, version and PWA gates retained. Preserves R3 structural and timing evidence.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
@@ -162,45 +162,45 @@
     {
       "path": "tests/customer-auth-v418-browser.cjs",
       "status": "updated",
-      "digest": "2cec9464162f4ebd376162e845d52629f78680fe1dec5a29df15b0d7edf113fa",
-      "evidence": "Reviewed owner-requested visual behavior in the existing isolated fixture; keep original workflow and security regressions.",
-      "approvedContract": "Compact static Aria remains inside signup with a pink emphasis and orange static ellipsis; cold portrait enters left before revealing the shared seamless bubble above and to its right.",
+      "digest": "248997b2b5f49a47a2775780d8ff000328ea8d6a1de7a4cda7856811a4350058",
+      "evidence": "Reviewed owner-requested visual or presentation behavior in the existing isolated fixture; preserve original controls, security and functional checks.",
+      "approvedContract": "Compact oval shared by loading and signup; single outline overlaps the portrait edge and loading rests closer to center.",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "Compact static Aria remains inside signup with a pink emphasis and orange static ellipsis; cold portrait enters left before revealing the shared seamless bubble above and to its right.",
-          "before": "R2 put a large head below a centered bubble and composed the tail separately.",
-          "after": "One SVG contour matches in signup and cold boot; validate geometry, both languages, reduced motion and synchronous real hide behavior."
+          "scenario": "Compact oval shared by loading and signup; single outline overlaps the portrait edge and loading rests closer to center.",
+          "before": "R3 used a larger squared bubble and placed head below it.",
+          "after": "Narrow/large signup and cold exact geometry, softer stroke and bolder copy, keep delayed reveal, input retention and real loader lifecycle in both languages and motion modes."
         }
       ],
       "retained": [
-        "Preserve functional workflow, privacy controls, and security assertions; no real user, reservation or backend writes."
+        "Preserve workflow, privacy controls, and security assertions; no real user, reservation or backend writes."
       ],
       "isolation": {
         "strategy": "after-existing",
-        "evidence": "The existing local fixture isolates these assertions from production state."
+        "evidence": "Uses existing synthetic contexts and mocked network, with isolated state for new cases."
       }
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
       "status": "updated",
-      "digest": "c11b9ee329ff97d8da7ed12f28a3c01ad9234ed9b9184fa2ae7ca8580009b9f8",
-      "evidence": "Compare the real draft against the explicitly revised owner design; the tested functional flow and mandatory coverage stay in place.",
-      "approvedContract": "Selected date and transport use darker orange and white; the original dock stays bright orange.",
+      "digest": "9dfa200ec59ff09e1b4a0b4590713eed5e2d0afe017c938ca921125eb5816ec0",
+      "evidence": "Reviewed owner-requested visual or presentation behavior in the existing isolated fixture; preserve original controls, security and functional checks.",
+      "approvedContract": "Do not prompt to book by Sunday once an active booking exists for the selected dog, even well beyond next week.",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "Selected date and transport use darker orange and white; the original dock stays bright orange.",
-          "before": "Selected date/taxi matched the dock orange and used dark text.",
-          "after": "Selected date/taxi use #b84600 with white ink/no outline; unchanged independent dock, active state and focus checks."
+          "scenario": "Do not prompt to book by Sunday once an active booking exists for the selected dog, even well beyond next week.",
+          "before": "Bella only recognised bookings in the next-week window and Sunday-after-deadline branch ignored the hidden model.",
+          "after": "Both engines simulate farther future, Sunday after cutoff, cancelled, past and other assigned dog; original notices/polls and app isolation remain."
         }
       ],
       "retained": [
-        "Synthetic accounts only; preserve functional workflow, controls, focus, privacy and every existing security assertion."
+        "Preserve workflow, privacy controls, and security assertions; no real user, reservation or backend writes."
       ],
       "isolation": {
         "strategy": "after-existing",
-        "evidence": "Uses the existing isolated tests and mocked network in this browser fixture; no real user, reservation or backend write."
+        "evidence": "Uses existing synthetic contexts and mocked network, with isolated state for new cases."
       }
     },
     {
@@ -211,9 +211,25 @@
     },
     {
       "path": "tests/customer-design.cjs",
-      "status": "current",
-      "digest": "05dc83f1fe0c3954489a11ff8f863144c985b80aabcc280d44254c1e501e778e",
-      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
+      "status": "updated",
+      "digest": "8108e0d7d7299e90d37d4d95c779332c9765a3fd5badfaccd7c771c6f6a5b084",
+      "evidence": "Reviewed owner-requested visual or presentation behavior in the existing isolated fixture; preserve original controls, security and functional checks.",
+      "approvedContract": "Look at active selected-dog bookings today and later, showing no deadline reminder while one exists.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Look at active selected-dog bookings today and later, showing no deadline reminder while one exists.",
+          "before": "Only the current or next-week window affected earlier duplicate notices.",
+          "after": "Synthetic one/two-dog data covers future pending, approved and direct bookings versus past, cancelled, foreign, stale approval and DST cases."
+        }
+      ],
+      "retained": [
+        "Preserve workflow, privacy controls, and security assertions; no real user, reservation or backend writes."
+      ],
+      "isolation": {
+        "strategy": "after-existing",
+        "evidence": "Uses existing synthetic contexts and mocked network, with isolated state for new cases."
+      }
     },
     {
       "path": "tests/customer-en-nav-bulletins-v422-browser.cjs",
@@ -322,23 +338,23 @@
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
       "status": "updated",
-      "digest": "57d331ccda3291b371c507758196a09e56004fc0c5dcb3c4f21b1ad38692d275",
-      "evidence": "Reviewed owner-requested visual behavior in the existing isolated fixture; keep original workflow and security regressions.",
-      "approvedContract": "Attach profile cable to outer card lower edge for one and two dogs, place one angled wreath on reservations corner, and seat hats over right-hand photo corners.",
+      "digest": "294c234263608fdb9338fc07ab4bd49676b2c706b29475aeb00e3deb23b8f14e",
+      "evidence": "Reviewed owner-requested visual or presentation behavior in the existing isolated fixture; preserve original controls, security and functional checks.",
+      "approvedContract": "December uses one full-width under-calendar strand and right-hand stockings; keep edge-to-edge overview, quality wreath, soft shadow and hats on real visible portraits.",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "Attach profile cable to outer card lower edge for one and two dogs, place one angled wreath on reservations corner, and seat hats over right-hand photo corners.",
-          "before": "R2 used green pin dots and suspended the wire lower; the wreath and hats were smaller.",
-          "after": "Check actual card contact, corner offset and rotation, plus all existing December, privacy, calendar and functional checks."
+          "scenario": "December uses one full-width under-calendar strand and right-hand stockings; keep edge-to-edge overview, quality wreath, soft shadow and hats on real visible portraits.",
+          "before": "R3 anchored lights to inset card edges and still showed greenery; one fixture with a single real portrait.",
+          "after": "Verify exact horizontal full bleed, one calendar strand plus stockings, diffuse shadow, multiple decoded visible hats, no anonymous hats, booking controls and seasonal cutoff."
         }
       ],
       "retained": [
-        "Preserve functional workflow, privacy controls, and security assertions; no real user, reservation or backend writes."
+        "Preserve workflow, privacy controls, and security assertions; no real user, reservation or backend writes."
       ],
       "isolation": {
         "strategy": "after-existing",
-        "evidence": "The existing local fixture isolates these assertions from production state."
+        "evidence": "Uses existing synthetic contexts and mocked network, with isolated state for new cases."
       }
     },
     {

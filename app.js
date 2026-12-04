@@ -811,7 +811,7 @@ function renderPassSummaryCore(){
 }
 let customerPassSummaryDate='';
 function renderPassSummary(){customerPassSummaryDate=bratislavaToday();const out=renderPassSummaryCore();runCustomerHooks('afterRenderPassSummary',out);return out}
-function futureItems(){const today=overviewClock().date;const reservations=state.data?.reservations||[];const inactive=new Set(reservations.filter(r=>r.status!=='booked').map(r=>Number(r.id)));const requests=(state.data?.requests||[]).filter(r=>r.reservation_date>=today&&['pending','approved'].includes(r.status)&&!inactive.has(Number(r.reservation_id)));const covered=new Set(requests.map(r=>Number(r.reservation_id)).filter(Boolean));const legacy=reservations.filter(r=>r.status==='booked'&&r.reservation_date>=today&&!covered.has(Number(r.id))).map(r=>({...r,status:'approved',_legacy:true,reservation_id:r.id}));return [...requests,...legacy].sort((a,b)=>String(a.reservation_date).localeCompare(String(b.reservation_date)))}
+function futureItems(today=overviewClock().date){const reservations=state.data?.reservations||[];const inactive=new Set(reservations.filter(r=>r.status!=='booked').map(r=>Number(r.id)));const requests=(state.data?.requests||[]).filter(r=>r.reservation_date>=today&&['pending','approved'].includes(r.status)&&!inactive.has(Number(r.reservation_id)));const covered=new Set(requests.map(r=>Number(r.reservation_id)).filter(Boolean));const legacy=reservations.filter(r=>r.status==='booked'&&r.reservation_date>=today&&!covered.has(Number(r.id))).map(r=>({...r,status:'approved',_legacy:true,reservation_id:r.id}));return [...requests,...legacy].sort((a,b)=>String(a.reservation_date).localeCompare(String(b.reservation_date)))}
 function bookingEntrySummaryV326(row){
   const reservation=(state.data?.reservations||[]).find(r=>Number(r.id)===Number(row.reservation_id));
   const dog=(state.data?.dogs||[]).find(d=>Number(d.id)===Number(row.dog_id));
@@ -3409,16 +3409,21 @@ async function evaluate(){if(!state.session||!state.data)return;window.__custome
   }
   window.addEventListener('resize',()=>requestAnimationFrame(fitBookingDeadlineTitle));
 
-  function updateBookingDeadlineNoticeV127(){
+  function updateBookingDeadlineNoticeV127(clock=bratislavaClockV95()){
+    // Use the Overview's active-booking normalization (pending, approved, staff-created).
+    // For two dogs, a booking for the other dog does not suppress this dog's reminder.
+    const dogId=selectedDog()?.id;
+    const hasFutureBooking=dogId!=null&&futureItems(clock.date).some(row=>Number(row.dog_id)===Number(dogId));
     // Local calendar dates keep the deadline correct across DST and year changes.
-    const monday=new Date(bratislavaClockV95().date+'T12:00:00Z');
+    const monday=new Date(clock.date+'T12:00:00Z');
     monday.setUTCDate(monday.getUTCDate()-((monday.getUTCDay()+6)%7)+7);
     const from=monday.toISOString().slice(0,10),to=new Date(monday);
     to.setUTCDate(to.getUTCDate()+6);
     const sunday=previousIsoDayV95(from),parts=sunday.split('-').map(Number);
     const reminder={from,to:to.toISOString().slice(0,10),deadline:sunday,
       text:`Prosíme o rezerváciu miesta na nasledujúci týždeň do nedele ${parts[2]}. ${parts[1]}. do 20:00.`};
-    reminder.hidden=hasWeekBookingV337(reminder.from,reminder.to,selectedDog()?.id);
+    reminder.hasFutureBooking=hasFutureBooking;
+    reminder.hidden=hasFutureBooking||hasWeekBookingV337(reminder.from,reminder.to,dogId);
     const box=$('deadlineText');if(!box)return reminder;
     box.classList.toggle('hidden',reminder.hidden);
     box.querySelector('strong').textContent=reminder.text;
@@ -3860,9 +3865,9 @@ async function evaluate(){if(!state.session||!state.data)return;window.__custome
   window.customerDesignRefreshDeadline=()=>updateBookingDeadlineNoticeV127();
   window.customerOverviewBookingGuidanceV442=()=>{
     const clock=bratislavaClockV95(),from=smartMondayV199(clock.date),to=smartShiftV199(from,6);
-    const next=updateBookingDeadlineNoticeV127();
+    const next=updateBookingDeadlineNoticeV127(clock);
     const dogId=selectedDog()?.id;
-    const missed=!pickerWeekEndedV442(clock)&&!hasWeekBookingV337(from,to,dogId)&&!hasWeekBookingV337(next.from,next.to,dogId);
+    const missed=!next.hasFutureBooking&&!pickerWeekEndedV442(clock)&&!hasWeekBookingV337(from,to,dogId)&&!hasWeekBookingV337(next.from,next.to,dogId);
     const sundayAfterDeadline=new Date(clock.date+'T12:00:00Z').getUTCDay()===0&&clock.minutes>=1200;
     const remaining=Math.max(0,Math.round((Date.parse(next.deadline+'T12:00:00Z')-Date.parse(clock.date+'T12:00:00Z'))/86400000));
     const countdown=remaining===0?'Rezervujte dnes':remaining===1?'Na rezerváciu zostáva 1 deň':remaining<=4?`Na rezerváciu zostávajú ${remaining} dni`:`Na rezerváciu zostáva ${remaining} dní`;

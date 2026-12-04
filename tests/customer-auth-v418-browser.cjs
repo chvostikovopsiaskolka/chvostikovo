@@ -17,7 +17,7 @@ const fixture=require('./liquid-v3-fixture.cjs');
    await welcome.locator('img').evaluate(async img=>{await img.decode();await Promise.all(img.getAnimations().map(a=>a.finished.catch(()=>{})));});
    const welcomeLayout=await welcome.evaluate(el=>{
     const row=el.getBoundingClientRect(),image=el.querySelector('img'),im=image.getBoundingClientRect(),bubble=el.querySelector('p').getBoundingClientRect();
-    return {decoded:image.naturalWidth===1024&&image.naturalHeight===893,portraitFits:im.left>=row.left&&im.right<=bubble.left,static:getComputedStyle(image).animationName==='none',fit:bubble.left>=0&&bubble.right<=innerWidth,controls:el.querySelectorAll('button,a,input').length,access:image.alt};
+    return {decoded:image.naturalWidth===1024&&image.naturalHeight===893,portraitFits:im.left>=row.left&&im.right-bubble.left>=8&&im.right-bubble.left<=13&&bubble.width<=195,static:getComputedStyle(image).animationName==='none',fit:bubble.left>=0&&bubble.right<=innerWidth,controls:el.querySelectorAll('button,a,input').length,access:image.alt};
    });
    assert.deepEqual(welcomeLayout,{decoded:true,portraitFits:true,static:true,fit:true,controls:0,access:''});
    assert.equal(await welcome.locator('p').textContent(),'Už len pár údajov a ste v škôlke…');
@@ -91,7 +91,7 @@ const fixture=require('./liquid-v3-fixture.cjs');
     assert.equal(await bubble.locator('.customer-aria-static-dots-v483').evaluate(e=>getComputedStyle(e).color+':'+getComputedStyle(e).animationName),'rgb(195, 92, 20):none');
     assert.equal(await bubble.locator('.customer-aria-outline-v483 path').count(),1,'one unbroken fill and stroke');
 
-    const geometry=await row.evaluate(el=>{const r=el.getBoundingClientRect(),h=el.querySelector('img').getBoundingClientRect(),b=el.querySelector('p').getBoundingClientRect(),field=document.getElementById('signupName').getBoundingClientRect();return{fit:h.left>=r.left&&h.right<=b.left&&b.right<=innerWidth,clear:field.top>=r.bottom,overflow:document.documentElement.scrollWidth>innerWidth}});
+    const geometry=await row.evaluate(el=>{const r=el.getBoundingClientRect(),h=el.querySelector('img').getBoundingClientRect(),b=el.querySelector('p').getBoundingClientRect(),field=document.getElementById('signupName').getBoundingClientRect();return{fit:h.left>=r.left&&h.right-b.left>=8&&h.right-b.left<=13&&b.right<=innerWidth,clear:field.top>=r.bottom,overflow:document.documentElement.scrollWidth>innerWidth}});
     assert.deepEqual(geometry,{fit:true,clear:true,overflow:false});
     await head.evaluate(e=>{window.__ariaHead=e;window.__ariaStarts=0;e.addEventListener('animationstart',()=>__ariaStarts++);});
     await page.locator('#signupName').fill('Synthetic Test');
@@ -106,12 +106,17 @@ const fixture=require('./liquid-v3-fixture.cjs');
     assert.equal(await boot.locator('.customer-boot-portrait-v483').evaluate(e=>getComputedStyle(e).animationName),motion==='reduce'?'none':'customer-aria-entry-v482');
     assert.equal(await page.locator('.customer-boot-paws-v474 svg').count(),24);
     assert.equal(await boot.locator('strong').textContent(),locale==='en'?'Just a few more steps':'Už len pár krokov');
+    const finish=await boot.locator('.customer-aria-bubble-v482').evaluate(e=>{
+      const path=e.querySelector('path'),stroke=getComputedStyle(path),outline=path.parentElement;
+      return {ink:Number(getComputedStyle(e).fontWeight),stroke:parseFloat(stroke.strokeWidth),opacity:Number(stroke.strokeOpacity),shadow:getComputedStyle(outline).filter,portrait:getComputedStyle(document.querySelector('.customer-boot-portrait-v483 img')).filter};
+    });
+    assert(finish.ink>=750&&finish.stroke<1.2&&finish.opacity<.75&&finish.shadow.includes('drop-shadow')&&finish.portrait.includes('drop-shadow'),'oval uses a finer edge, bolder copy and softly cast shadows');
     assert.equal(await boot.locator('.customer-aria-outline-v483 path').getAttribute('d'),await bubble.locator('.customer-aria-outline-v483 path').getAttribute('d'),'same continuous contour in both views');
     await boot.evaluate(async (el,motion)=>{
      const head=el.querySelector('.customer-boot-portrait-v483'),bubble=el.querySelector('.customer-aria-bubble-v482');
      const ha=head.getAnimations()[0], ba=bubble.getAnimations()[0];
      const settled=()=>{const h=head.getBoundingClientRect(),b=bubble.getBoundingClientRect(),g=el.getBoundingClientRect();
-      return h.left>=g.left&&h.right<=b.left+1&&h.top>b.top+10&&h.top<b.bottom&&b.right<=innerWidth&&getComputedStyle(el).pointerEvents==='none';
+      return h.left>=g.left&&h.left>=innerWidth*.07&&h.right-b.left>=8&&h.right-b.left<=13&&b.top>=h.top+12&&b.top<h.bottom&&b.width<=194&&b.right<=innerWidth&&getComputedStyle(el).pointerEvents==='none';
      };
      if(motion==='reduce'){
       if(ha||ba||getComputedStyle(bubble).opacity!=='1'||!settled())throw Error('reduced motion is static and visible');
@@ -119,7 +124,7 @@ const fixture=require('./liquid-v3-fixture.cjs');
       await Promise.all([ha.ready,ba.ready]);ha.pause();ba.pause();ha.currentTime=120;ba.currentTime=120;
       if(getComputedStyle(bubble).opacity!=='0'||head.getBoundingClientRect().left>=el.getBoundingClientRect().left)throw Error('bubble has to wait until the moving head arrives');
       ha.finish();ba.finish();
-      if(getComputedStyle(bubble).opacity!=='1'||!settled())throw Error('loader settles the head left and lower, then reveals the speech bubble');
+      if(getComputedStyle(bubble).opacity!=='1'||!settled())throw Error('loader settles the portrait near the center with the smaller oval below its eye line');
      }
      document.querySelectorAll('.customer-boot-paws-v474 svg').forEach(e=>e.getAnimations().forEach(a=>{a.pause();a.currentTime=1200}));
     },motion);

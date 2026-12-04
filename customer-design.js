@@ -439,7 +439,10 @@
     if(notice&&Number.isFinite(notice.id)&&notice.id>0)return {text:tr('Haf! Máme pre vás nový oznam. ','Woof! We have a new announcement. ')+notice.title,action:tr('Otvoriť oznam','Open announcement'),notice:notice.id,emphasis:[notice.title]};
     const poll=window.customerPollPriorityV454?.();
     if(poll){const invite=messages.find(n=>n.type==='poll_invitation');return {text:tr('Haf! Zaujíma nás váš názor. Zapojte sa do hlasovania.','Woof! We would love your opinion. Take part in our poll.'),action:tr('Zobraziť hlasovanie','View poll'),poll:true,notification:invite?.id,emphasis:[tr('hlasovania','poll')]};}
-    const next=model.next,bookings=futureItems().filter(r=>r.reservation_date>=next.from&&r.reservation_date<=next.to&&['pending','approved'].includes(r.status));
+    const next=model.next,clock=overviewClock();
+    // Thank owners for a booking on any future date. Use the same selected-dog
+    // scope as Overview so switching to an unbooked second dog restores guidance.
+    const bookings=next.hasFutureBooking?futureItems(clock.date).filter(r=>Number(r.dog_id)===Number(model.dogId)):[];
     const dogIds=new Set(bookings.map(r=>Number(r.dog_id))),names=(state.data.dogs||[]).filter(d=>dogIds.has(Number(d.id))).map(d=>String(d.name||'')).filter(Boolean);
     const bookAction=tr('Rezervovať miesto','Book a place');
     if(model.missed)return {text:tr('Haf! Nestihli ste rezervovať miesto do nedele? Ak je ešte voľné miesto, vyberte deň a odošlite žiadosť.','Woof! Missed the Sunday deadline? If there is still a free place, choose a date and send a request.'),action:bookAction};
@@ -448,8 +451,7 @@
       const pending=bookings.some(r=>r.status==='pending');
       return {text:pending?tr('Haf! Ďakujeme za rezerváciu. Žiadosť pre '+joined+' čaká na schválenie.','Woof! Thanks for booking. A request for '+joined+' is awaiting approval.'):tr('Haf! Ďakujeme za rezerváciu. Tešíme sa na návštevu: '+joined+'!','Woof! Thanks for booking. We look forward to seeing '+joined+'!'),emphasis:[joined]};
     }
-    const clock=overviewClock();
-    if(clock.date===next.deadline&&clock.minutes>=1200)return {text:tr('Haf! Riadna uzávierka na budúci týždeň už skončila. Ak je ešte voľné miesto, pošlite žiadosť.','Woof! The regular deadline for next week has passed. If a place is available, send a request.'),action:bookAction};
+    if(!next.hasFutureBooking&&clock.date===next.deadline&&clock.minutes>=1200)return {text:tr('Haf! Riadna uzávierka na budúci týždeň už skončila. Ak je ešte voľné miesto, pošlite žiadosť.','Woof! The regular deadline for next week has passed. If a place is available, send a request.'),action:bookAction};
     if(!next.hidden){
       const date=new Intl.DateTimeFormat(en?'en-GB':'sk-SK',{day:'numeric',month:'numeric',timeZone:'UTC'}).format(new Date(next.deadline+'T12:00:00Z'));
       const days=Math.max(0,Math.round((Date.parse(next.deadline+'T12:00:00Z')-Date.parse(clock.date+'T12:00:00Z'))/86400000));
@@ -589,16 +591,17 @@
   function winterDecorationV479(anchor,surface){
     const active=!!state.session&&!!state.data?.dogs?.length&&/^\d{4}-12-(?:0[1-9]|[12]\d|3[01])$/.test(bratislavaToday());
     document.documentElement.classList.toggle('customer-winter-v480',active);
-    if(!active){['overview','calendar','calendar-top'].forEach(key=>byId('customerWinterLights-'+key)?.remove());return;}
-    let line=byId('customerWinterLights-'+surface);
+    if(!active){['customerWinterLights-overview','customerWinterLights-calendar','customerWinterStockings'].forEach(id=>byId(id)?.remove());return;}
+    const stockings=surface==='stockings',id=stockings?'customerWinterStockings':'customerWinterLights-'+surface;
+    let line=byId(id);
     if(!anchor){line?.remove();return;}
     if(!line){
       line=document.createElement('div');
-      line.id='customerWinterLights-'+surface;
-      line.className='customer-winter-lights-v479';
+      line.id=id;
+      if(!stockings)line.className='customer-winter-lights-v479';
       line.setAttribute('aria-hidden','true');
     }
-    if(surface==='calendar-top'){if(anchor.previousElementSibling!==line)anchor.before(line);}
+    if(stockings){if(anchor.previousElementSibling!==line)anchor.before(line);}
     else if(anchor.nextElementSibling!==line)anchor.after(line);
   }
   function layout() {
@@ -664,7 +667,7 @@
       const submit=byId('bookingPickerSubmitV37'),error=byId('bookingPickerErrorV95');
       calendar.after(taxiTitle,selectedSection,error,submit);
     }
-    winterDecorationV479(calendar,'calendar-top');
+    winterDecorationV479(calendar,'stockings');
     winterDecorationV479(calendar,'calendar');
   };
   window.customerDesignEditReservation=date=>{

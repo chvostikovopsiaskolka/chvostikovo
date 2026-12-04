@@ -211,6 +211,27 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.deepEqual(dockStyles,{bg:'rgb(255, 255, 255)',border:'1px',fg:'rgb(189, 77, 9)'});
  assert.equal(await page.locator('.bella-message-v450 strong').first().textContent(),'už len 1 deň');
  assert.match(await page.locator('.bella-message-v450 strong').allTextContents().then(x=>x.join(' ')),/29\.\s*11\..*20:00/);
+ // Use the real mounted assistant, both before and after the weekly cutoff.
+ // Reapply no-booking state before the original geometry/notification flow.
+ const futureGuidance=async(date,status,dogId=1,now='2026-11-28T08:00:00.000Z')=>{
+  await page.evaluate(({date,status,dogId,now})=>{
+   window.__calendarTestNowV442=now;
+   state.data.requests=date?[{id:889,dog_id:dogId,reservation_date:date,status,can_manage:true}]:[];
+   renderAll();
+  },{date,status,dogId,now});
+  return {text:await page.locator('.bella-message-v450').textContent(),action:await page.locator('.bella-action-v450:visible').count()};
+ };
+ for(const [status,copy,now] of [
+  ['pending',/Bella.*čaká na schválenie/],
+  ['approved',/Tešíme sa na návštevu: Bella/,'2026-11-29T20:00:00.000Z'],
+ ]){
+  const shown=await futureGuidance('2026-12-10',status,1,now);
+  assert.match(shown.text,copy);assert.doesNotMatch(shown.text,/nedeľ|nedele|uzávierk/i);assert.equal(shown.action,0);
+ }
+ assert.equal((await futureGuidance('2026-12-10','cancelled')).action,1,'cancellation restores Sunday guidance');
+ assert.equal((await futureGuidance('2026-11-27','approved')).action,1,'past booking does not suppress Sunday guidance');
+ if(dogs===2)assert.equal((await futureGuidance('2026-12-10','approved',2)).action,1,'booking for the other dog does not suppress selected dog guidance');
+ await futureGuidance(null,null);
  const assistant=page.locator('#customerBellaPilotV450');
  assert.equal(await assistant.evaluate(el=>el.parentElement.id),'bookingTab');
  assert.equal(await assistant.evaluate(el=>getComputedStyle(el).position),'fixed');
