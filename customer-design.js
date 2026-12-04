@@ -584,9 +584,25 @@
     window.customerRefreshNoticeOverviewV376?.();
     if(overviewEnabledV457())renderBellaV450();
   }
+  // Decorative only; use the same local daycare date as the existing calendar.
+  // Refresh only on its normal render/open lifecycle, never schedule background work.
+  function winterDecorationV479(anchor,surface){
+    const active=!!state.session&&!!state.data?.dogs?.length&&/^\d{4}-12-(?:0[1-9]|[12]\d|3[01])$/.test(bratislavaToday());
+    document.documentElement.classList.toggle('customer-winter-v480',active);
+    if(!active){byId('customerWinterLights-overview')?.remove();byId('customerWinterLights-calendar')?.remove();return;}
+    let line=byId('customerWinterLights-'+surface);
+    if(!anchor){line?.remove();return;}
+    if(!line){
+      line=document.createElement('div');
+      line.id='customerWinterLights-'+surface;
+      line.className='customer-winter-lights-v479';
+      line.setAttribute('aria-hidden','true');
+    }
+    if(anchor.nextElementSibling!==line)anchor.after(line);
+  }
   function layout() {
     document.documentElement.classList.toggle('customer-liquid-v364',!!state.session&&!!state.data);
-    if(!state.data)return;
+    if(!state.data){winterDecorationV479(null,'overview');return;}
     document.documentElement.classList.add('customer-design');
     const profile=byId('bookingDogProfile'),content=profile?.querySelector('.dog-overview-content');
     if(content&&!byId('designDogName')){
@@ -599,7 +615,9 @@
     byId('bookingVisitCount')?.querySelector('.design-visits-emoji')?.remove();
     byId('bookingMultiDogsV241')?.querySelectorAll('.dual-dog-visits-v254').forEach(el=>{if(!el.querySelector('.design-visits-emoji'))el.insertAdjacentHTML('afterbegin','<span class="design-visits-emoji" aria-hidden="true">'+icon('chart')+'</span>');});
     const nav=byId('navBooking');if(nav){const label=nav.querySelector(':scope > span:last-child');if(label)label.textContent='Prehľad';}
-    ticket();vaccineRenewalCardV470();nearest();if(rosterDate){if(approvedForDate(rosterDate))openFriends(rosterDate);else closeModal();}
+    ticket();vaccineRenewalCardV470();nearest();
+    winterDecorationV479(profile,'overview');
+    if(rosterDate){if(approvedForDate(rosterDate))openFriends(rosterDate);else closeModal();}
   }
   function reservationPresentationV360(root,preview=false){
     root?.querySelectorAll('.reserved-roster-v37').forEach(details=>{const card=details.closest('[data-date]'),date=card?.dataset.date;if(!date||(!preview&&!approvedForDate(date)))return;const button=document.createElement('button');button.type='button';button.className='design-carousel-friends';button.textContent='Pozrite si spolužiakov v škôlke ›';if(!preview)button.addEventListener('click',()=>openFriends(date));details.replaceWith(button);});
@@ -645,7 +663,7 @@
       const submit=byId('bookingPickerSubmitV37'),error=byId('bookingPickerErrorV95');
       calendar.after(taxiTitle,selectedSection,error,submit);
     }
-
+    winterDecorationV479(calendar,'calendar');
   };
   window.customerDesignEditReservation=date=>{
     const dogIds=new Set((state.data?.dogs||[]).map(d=>Number(d.id)));

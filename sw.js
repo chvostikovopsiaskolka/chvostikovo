@@ -1,5 +1,5 @@
 
-const CACHE='chvostikovo-portal-shell-v479';
+const CACHE='chvostikovo-portal-shell-v480';
 const APP_ICON='/icon-192.png';
 const NOTIFICATION_BADGE='/notification-badge-v64.png?v=20260918-v64';
 const BADGE_STATE_CACHE='chvostikovo-customer-badge-state-v1';
@@ -43,7 +43,7 @@ function writeCustomerBadgeCountV186(count,updatedAt=Date.now()){
 }
 
 const PORTAL_CSP="default-src 'self'; img-src 'self' data: https://tlhcqwsluyqpywymjoxn.supabase.co; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https://tlhcqwsluyqpywymjoxn.supabase.co wss://tlhcqwsluyqpywymjoxn.supabase.co; base-uri 'self'; frame-ancestors 'none'; form-action 'self'";
-const SHELL=['/vendor/liquidlens/reels-noise-v385.png','/customer-liquid-optics.js?v=v479','/vendor/liquidlens/liquid-glass.js','/vendor/simple-liquid-glass/webgl.js','/vendor/liquidlens/chvostikovo-paws.png','/vendor/liquidlens/chvostikovo-paws-soft-v383.png','/customer-guide-v358.js?v=v479','/customer-guide-v358.css?v=v479','/telemetry-v345.js?v=v479','/loading-motion.js?v=v479','/loading-design.css?v=v479','/loading-brand.png','/android-install-choice-v308.js?v=20261019-android-choice-v308','/customer-design.js?v=v479','/customer-polls-pilot-v432.js?v=v479','/customer-polls-pilot-v432.css?v=v479','/customer-design.css?v=v479','/dog-choice-fab-v276.css?v=v479','/dual-dog-overview-v246.js?v=v479','/dual-dog-overview-v246.css?v=v479','/','/terms-pdf.js?v=v479','/terms-pdf-font.js?v=v479','/styles.css?v=v479','/bulletin-photo-v243.css?v=v479','/customer-own-thumbs-v474.js?v=v479','/app.js?v=v479','/back-swipe.js?v=v479'];
+const SHELL=['/vendor/liquidlens/reels-noise-v385.png','/customer-liquid-optics.js?v=v480','/vendor/liquidlens/liquid-glass.js','/vendor/simple-liquid-glass/webgl.js','/vendor/liquidlens/chvostikovo-paws.png','/vendor/liquidlens/chvostikovo-paws-soft-v383.png','/customer-guide-v358.js?v=v480','/customer-guide-v358.css?v=v480','/telemetry-v345.js?v=v480','/loading-motion.js?v=v480','/loading-design.css?v=v480','/loading-brand.png','/android-install-choice-v308.js?v=20261019-android-choice-v308','/customer-design.js?v=v480','/customer-polls-pilot-v432.js?v=v480','/customer-polls-pilot-v432.css?v=v480','/customer-design.css?v=v480','/dog-choice-fab-v276.css?v=v480','/dual-dog-overview-v246.js?v=v480','/dual-dog-overview-v246.css?v=v480','/','/terms-pdf.js?v=v480','/terms-pdf-font.js?v=v480','/styles.css?v=v480','/bulletin-photo-v243.css?v=v480','/customer-own-thumbs-v474.js?v=v480','/app.js?v=v480','/back-swipe.js?v=v480'];
 
 function withPortalCsp(response){
   if(!response)return response;
