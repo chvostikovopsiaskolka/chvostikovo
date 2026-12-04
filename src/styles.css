@@ -2305,22 +2305,6 @@ body:has([data-form-dialog], [data-aria-chat], [data-aria-panel], [data-stand-li
   .aria-brand-experiment.lead-brand-live [data-aria-guide][data-aria-lead-chat]:not(:has([data-aria-chat-lead], [data-aria-chat], [data-aria-panel])) {
     bottom: max(12px, calc(env(safe-area-inset-bottom, 0px) - 6px));
   }
-  /* The paid mobile Hero keeps the entire two-review stack ahead of Aria
-     in normal flow. Short viewports scroll naturally instead of putting the
-     launcher over a card. After the slot passes, retain the original dock. */
-  .aria-brand-experiment.lead-brand-live[data-lead-mobile-hero] [data-paid-aria-slot] {
-    min-block-size: 132px;
-  }
-  .aria-brand-experiment.lead-brand-live[data-lead-mobile-hero]:not([data-lead-aria-after-slot])
-    [data-paid-aria-slot] [data-aria-guide]:not(:has([data-aria-chat-lead], [data-aria-chat], [data-aria-panel])) {
-    position: relative;
-    inset: auto;
-    display: flow-root;
-    padding-block: 12px;
-  }
-  .aria-brand-experiment.lead-brand-live[data-lead-mobile-hero]:not([data-lead-aria-after-slot]) [data-paid-aria-slot] [data-aria-back-top] {
-    display: none;
-  }
   .aria-brand-experiment.lead-brand-live[data-lead-mobile-hero] [data-paid-hero-reviews] > #recenzie {
     padding-block: 12px 8px;
   }
