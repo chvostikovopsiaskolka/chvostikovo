@@ -26,7 +26,7 @@
       "status": "updated",
       "approvedContract": "Paid mobile Aria restored to pre-inline floating launch behavior; today’s SK HOME language track becomes visually distinct.",
       "securityPreserved": true,
-      "evidence": "Require one accessible launcher outside the Hero at both breakpoints, retained review/form order, native trusted return click, anchored portrait geometry during scroll, reachable form controls, and a shared outline only in Slovak HOME. The campaign viewport matrix restores the fixed original 12 px lower inset rather than requiring the approved removed in-flow slot.",
+      "evidence": "Require one accessible launcher outside the Hero at both breakpoints, retained review/form order, native trusted return click, anchored portrait geometry during scroll, reachable form controls, and a shared outline only in Slovak HOME. The campaign viewport matrix restores the fixed original 12 px lower inset rather than requiring the approved removed in-flow slot. HOME mobile CTA restores top/mobile layout after carousel before native input; validated real interest choices and back state, no form or production change.",
       "assertions": [
         {
           "scenario": "Paid mobile Aria first fold and scroll",
@@ -42,6 +42,11 @@
           "scenario": "SK HOME language control",
           "before": "Separate visual chips with no common outline.",
           "after": "One visible rounded track surrounds two existing reachable links; English HOME remains unchanged and both languages retain actual navigation."
+        },
+        {
+          "scenario": "HOME mobile entry after carousel checks",
+          "before": "Click on mobile-only CTA without awaiting layout at the end of multi-width/scroll matrix.",
+          "after": "Require visible mobile CTA and correct top/media geometry and invoke real native activation with hit target checks; unchanged form choices, contact step, back, and no modal."
         }
       ],
       "retained": [
@@ -51,7 +56,7 @@
         "strategy": "after-existing",
         "evidence": "Separate fixture interactions and locale contexts; blocked live submissions; existing consent context reset."
       },
-      "digest": "6c501c35abd1ffcc83a1a1d5f7302957f889db72d5457b4cc1f0e54de82d4a07"
+      "digest": "98e5e68e1ad279ee0578cf93fda6947f4fe0d62858363ce43dac1a1b702eeb8a"
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
@@ -60,5 +65,5 @@
       "digest": "e2df9812a0998cea0a3c59f165d542056d8726cbce177c46ec02e162b7efca2b"
     }
   ],
-  "fingerprint": "8bca99432a408a3c83f6266191164c2c012666b601cc28da5aee98b20993fb0e"
+  "fingerprint": "90a79558ddbbb186c41580aab06c60997d00de9f76d90408203b6781fcb84e14"
 }

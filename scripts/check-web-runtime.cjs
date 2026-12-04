@@ -5019,7 +5019,16 @@ async function assertReviewCandidate(browser,engine){
               // CTA reveals a shared inline form AFTER Hero/reviews, without modal.
               // Validate real iPhone width, all three interests and step 2.
               await page.setViewportSize({width:390,height:844});
-              await page.locator('#top [data-home-hero-interest-cta]').click();
+              // The carousel checks leave the page scrolled; restore the real
+              // mobile HOME entry and wait for media/layout before native input.
+              await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+              const mobileEntry=page.locator('#top [data-home-hero-interest-cta]');
+              await page.waitForFunction(()=>{
+                const entry=document.querySelector('#top [data-home-hero-interest-cta]');
+                const rect=entry?.getBoundingClientRect();
+                return matchMedia('(max-width:1023px)').matches&&window.scrollY<5&&rect?.height>=44&&getComputedStyle(entry).visibility==='visible';
+              },null,{timeout:5000}).catch(async error=>{throw new Error('HOME mobile interest entry did not settle: '+JSON.stringify(await mobileEntry.evaluate(el=>({width:innerWidth,scrollY,media:matchMedia('(max-width:1023px)').matches,box:el.getBoundingClientRect().toJSON(),visibility:getComputedStyle(el).visibility,parent:getComputedStyle(el.parentElement.parentElement).display}))),{cause:error});});
+              await activateFixtureControl(mobileEntry);
               const revealed=page.locator('#home-hero-interest[data-home-hero-revealed-form]');
               await revealed.waitFor({state:'visible',timeout:5000});
               const inline=revealed.locator('[data-lead-step-form]');
