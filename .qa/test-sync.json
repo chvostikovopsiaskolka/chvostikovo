@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "a0bfa25f4c1fb899451882b2ac5bc9a247a510f8",
-  "fingerprint": "b6af1607bbcf2ac8c6887cf84ff285271c32a7f4f6a9ce44dc532adc1ddbe47a",
+  "fingerprint": "bcfeca07f7f73ff7f1f9f2fbde22c0a895b0659d85d295fa00596f69d593ba9c",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Isolated PWA v479. Restore gradient following round booking knob with the same completion/idempotency/haptic behavior. Same dark orange within accessible mutually exclusive existing taxi controls and selected day; green pass pill; whole menu/calendar press without color/filter/opacity whitening. Move exact passive Aria to existing cold boot with reduced-motion treatment and natural SK/EN; untouched loading lifecycle and return flows.",
@@ -121,9 +121,9 @@
     },
     {
       "path": "tests/customer-android-dock-v389-browser.cjs",
-      "digest": "c10de4f4b720711092fca07dbebd119e81e8189c45d2f71b581d0e7d25f0a87d",
+      "digest": "788fbe98da775641d97f16e8c09280f8615246f2dacec7d17d45ed9eab6ab89b",
       "status": "updated",
-      "evidence": "Real cold-boot portrait decode/left peek, centered SK/EN bubble and decorative dots, nonblocking attributes and reduced-motion/regular presentation state; prove in-app loader exclusion and held whole menu summary scale/paint/width without shifting dock. Existing paws, indicators, boot and navigation checks stay. Wait for the actual unscaled border box, not stopwatch sleep; CI 47282361957 observed a 0.991 resting snapshot after DOM selection even though held target already correctly measured 0.975.",
+      "evidence": "Real cold-boot portrait decode/left peek, centered SK/EN bubble and decorative dots, nonblocking attributes and reduced-motion/regular presentation state; prove in-app loader exclusion and held whole menu summary scale/paint/width without shifting dock. Existing paws, indicators, boot and navigation checks stay. Wait for the actual unscaled border box, not stopwatch sleep; CI 47282361957 observed a 0.991 resting snapshot after DOM selection even though held target already correctly measured 0.975. Raw 47283245154 captured the pressed transition in progress at 0.996 with stable 1.0 rest and unchanged color, border, opacity, filter; wait for its exact 0.975 plateau while held, retaining width ratio and paint assertions.",
       "approvedContract": "Marek explicitly corrected boot placement, feedback, accessible visual taxi/day and swipe gradient. Booking/Auth/membership/payload/focus/ready-pending-success guarantees remain.",
       "securityPreserved": true
     },
@@ -171,9 +171,9 @@
     },
     {
       "path": "tests/customer-en-nav-bulletins-v422-browser.cjs",
-      "digest": "5000111376dad58a79bb90cac9e397ec9bebe0458a46344a5d1ef884ec8da9fa",
+      "digest": "d4c72770c7e14cb611de2256e8b70a48ed48e29937f4555adb9d4b2c7ab15fcb",
       "status": "updated",
-      "evidence": "Real held full calendar tile geometry and unchanged background/border/opacity/filter, static reduced motion, two keyboard-visible 44 px taxi controls and natural labels/title; verifies actual pointer drag displacement/fill and no short submit. Existing pending/success privacy and navigation unchanged. Wait for the actual unscaled border box, not stopwatch sleep; CI 47282361957 observed a 0.991 resting snapshot after DOM selection even though held target already correctly measured 0.975.",
+      "evidence": "Real held full calendar tile geometry and unchanged background/border/opacity/filter, static reduced motion, two keyboard-visible 44 px taxi controls and natural labels/title; verifies actual pointer drag displacement/fill and no short submit. Existing pending/success privacy and navigation unchanged. Wait for the actual unscaled border box, not stopwatch sleep; CI 47282361957 observed a 0.991 resting snapshot after DOM selection even though held target already correctly measured 0.975. Raw 47283245154 captured the pressed transition in progress at 0.996 with stable 1.0 rest and unchanged color, border, opacity, filter; wait for its exact 0.975 plateau while held, retaining width ratio and paint assertions.",
       "approvedContract": "Marek explicitly corrected boot placement, feedback, accessible visual taxi/day and swipe gradient. Booking/Auth/membership/payload/focus/ready-pending-success guarantees remain.",
       "securityPreserved": true
     },
