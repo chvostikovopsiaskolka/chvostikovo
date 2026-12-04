@@ -34,6 +34,30 @@ function isPaidLeadFixture(page) { return new URL(page.url()).pathname==='/psia-
 function isHomeCookieFixture(page) { return ['/', '/en/dog-daycare-kosice/','/en/dog-daycare-kosice'].includes(new URL(page.url()).pathname); }
 function isSlimCookieFixture(page) { return !bellaris&&new URL(page.url()).pathname.replace(/\/$/,'')!=='/test-aria'; }
 
+async function readPuppyWarmFill(control) {
+  return control.evaluate(el => {
+    const paint = document.createElement('canvas').getContext('2d');
+    paint.fillStyle = getComputedStyle(el).backgroundColor;
+    paint.fillRect(0, 0, 1, 1);
+    return [...paint.getImageData(0, 0, 1, 1).data];
+  });
+}
+
+async function assertCompactPuppyContact(dialog) {
+  const disclosure = dialog.locator('[data-puppy-check-disclosure]');
+  if (await disclosure.count() !== 1 || !await disclosure.isVisible() ||
+      !(await disclosure.innerText()).includes('až po potvrdení formulára') ||
+      await dialog.locator('[data-puppy-check-summary]').count() ||
+      await dialog.getByText(/K záujmu pripojíme|Očkovania – besnota:/).count())
+    throw new Error('Puppy contact must keep one concise disclosure without repeating the check answers');
+  const step = dialog.getByText('Krok 2 z 2', { exact: true });
+  const close = dialog.getByRole('button', { name: 'Close' });
+  await step.waitFor({ state: 'visible' });
+  const [a, b] = await Promise.all([step.boundingBox(), close.boundingBox()]);
+  if (!a || !b || !(a.y >= b.y + b.height + 2 || a.x + a.width + 2 <= b.x))
+    throw new Error('Puppy contact progress overlaps the close control: ' + JSON.stringify({step:a,close:b}));
+}
+
 async function centerFixtureControl(control) {
   await control.evaluate(async el=>{
     const result=el.scrollIntoView({block:'center',behavior:'instant'});
@@ -3719,18 +3743,13 @@ async function assertReviewCandidate(browser,engine){
               await page.locator('[role="dialog"] [data-lead-step-form]').last().getByText('Krok 2 z 2').waitFor({ state: 'visible' });
               // No dog/result intermediate step: the existing contact owns breed.
               const contactDialog = page.locator('[role="dialog"]').filter({ has: page.locator('[data-lead-step-form]') }).last();
-              const puppySummary = contactDialog.locator('[data-puppy-check-summary]');
-              await puppySummary.waitFor({ state: 'visible' });
-              const summary = await puppySummary.innerText();
-              if (!summary.includes('4 mesiacov') || !/besnota:\s*áno/i.test(summary) ||
-                  !/DHPPi\+L:\s*áno/i.test(summary) || !/kotercový kašeľ:\s*áno/i.test(summary))
-                throw new Error('Age/vaccine answers were lost in contact: ' + summary);
+              await assertCompactPuppyContact(contactDialog);
               const breedInput = contactDialog.getByLabel('Plemeno psíka *');
               if (!await breedInput.isVisible() || await breedInput.inputValue() !== '')
                 throw new Error('Puppy breed must be entered exactly once, at contact');
               await breedInput.fill('Írsky vlkodav');
-              if (!await puppySummary.getByText(/Írsky vlkodav/).count())
-                throw new Error('Contact breed must update the carried puppy summary');
+              if (await breedInput.inputValue() !== 'Írsky vlkodav')
+                throw new Error('Puppy contact breed must remain editable');
               await contactDialog.getByRole('button', { name: 'Close' }).click();
               await contactDialog.waitFor({ state: 'hidden' });
               await aria.waitFor({ state: 'visible' });
@@ -4159,9 +4178,7 @@ async function assertReviewCandidate(browser,engine){
             await vaccines.getByRole('button', { name: /Pokračovať na kontakt/ }).click();
             const contact = page.locator('[role="dialog"]').filter({ has: page.locator('[data-lead-step-form]') }).last();
             await contact.waitFor({ state: 'visible' });
-            const summary = await contact.locator('[data-puppy-check-summary]').innerText();
-            if (!summary.includes('4 mesiacov') || !summary.includes('DHPPi+L'))
-              throw new Error('Homepage vaccine answers missing in actual contact');
+            await assertCompactPuppyContact(contact);
             await contact.locator('input[name="meno"]').fill('Testovací dopyt');
             await contact.getByLabel('Plemeno psíka *').fill('Írsky vlkodav');
             await contact.locator('input[name="telefon"]').fill('912345678');
@@ -4338,6 +4355,11 @@ async function assertReviewCandidate(browser,engine){
             await inline.locator('[data-aria-puppy-step="age"]').waitFor({ state: 'visible' });
             if (await inline.locator('[data-puppy-progress] [role="progressbar"]').getAttribute('aria-valuenow')!=='1' || !await inline.getByText('Krok 1 z 2',{exact:true}).isVisible()) throw new Error('Puppy checker progress step one missing');
             await page.waitForFunction(()=>{const b=document.querySelector('#aria-puppy-check [role="progressbar"]');return b&&b.clientWidth>100&&Math.abs(b.firstElementChild.clientWidth/b.clientWidth-.5)<.03;});
+            const ageFill = await readPuppyWarmFill(inline.locator('[data-aria-puppy-step="age"] output'));
+            const ageStatusFill = await readPuppyWarmFill(inline.locator('[data-aria-puppy-step="age"] p[role="status"]'));
+            if (!(ageFill[0] > ageFill[1] && ageFill[1] > ageFill[2] && ageFill[3] > 0) ||
+                ageFill.join() !== ageStatusFill.join())
+              throw new Error('Puppy age badge and eligible age guidance must share a warm orange fill');
             if (await inline.getByText(/Plemeno \(voliteľné\)/).count())
               throw new Error('Breed must not be asked in puppy age step');
             await centerFixtureControl(inline.getByRole('button', { name: /Pokračovať na očkovania/ }));
@@ -4350,17 +4372,20 @@ async function assertReviewCandidate(browser,engine){
               const yes=inline.locator('fieldset').nth(i).getByText('Áno', { exact: true });
               await centerFixtureControl(yes); await yes.click();
             }
+            const eligibleFill = await readPuppyWarmFill(inline.getByText(/^Orientačné overenie je splnené/));
+            if (ageFill.join() !== eligibleFill.join())
+              throw new Error('Positive puppy vaccination guidance must use the same warm orange fill');
             await centerFixtureControl(inline.getByRole('button', { name: /Pokračovať na kontakt/ }));
             await inline.getByRole('button', { name: /Pokračovať na kontakt/ }).click();
             const leadDialog = page.locator('[role="dialog"]').filter({ has: page.locator('[data-lead-step-form]') }).last();
             await leadDialog.waitFor({ state: 'visible' });
-            if (!await leadDialog.locator('[data-puppy-check-summary]').getByText(/4 mesiacov/).count())
-              throw new Error('Puppy age did not transfer to actual contact form');
-            if (!await leadDialog.getByLabel('Plemeno psíka *').isVisible())
-              throw new Error('Breed field missing from final contact form');
-            await leadDialog.getByLabel('Plemeno psíka *').fill('Írsky vlkodav');
-            if (!await leadDialog.locator('[data-puppy-check-summary]').getByText(/Írsky vlkodav/).count())
-              throw new Error('Puppy breed correction must update the attached summary');
+            await assertCompactPuppyContact(leadDialog);
+            const puppyBreed = leadDialog.getByLabel('Plemeno psíka *');
+            if (!await puppyBreed.isVisible() || await puppyBreed.inputValue() !== '')
+              throw new Error('Breed field missing or prefilled in final contact form');
+            await puppyBreed.fill('Írsky vlkodav');
+            if (await puppyBreed.inputValue() !== 'Írsky vlkodav')
+              throw new Error('Puppy contact breed must remain editable');
             await page.screenshot({ path: path.join(out, 'puppy-aria-' + engine + '-390-contact-form.png') });
             await leadDialog.getByRole('button', { name: 'Close' }).click();
             await leadDialog.waitFor({ state: 'hidden' });
@@ -4541,7 +4566,7 @@ async function assertReviewCandidate(browser,engine){
                 if (width >= 1024 && !await hero.locator('[data-lead-step-form]:visible').first().isVisible())
                   throw new Error('Desktop home guided form missing');
                 const layout = await page.evaluate(expectedTitle => {
-                  const ids=['top','preco-chvostikovo','o-nas','aria-puppy-check','cennik','psie-priatelstva','podmienky','starostlivost','preco','priestory','prva-navsteva','prva-navsteva-form','faq','informujte-sa'];
+                  const ids=['top','preco-chvostikovo','o-nas','aria-puppy-check','cennik','recenzie-dalsie','prva-navsteva','podmienky','psie-priatelstva','starostlivost','preco','priestory','prva-navsteva-form','faq','informujte-sa'];
                   const nodes=ids.map(id=>document.getElementById(id));
                   const photo=document.querySelector('#o-nas img'), benefits=document.querySelector('#o-nas [data-hero-benefits]');
                   const cutout=document.querySelector('[data-schoolmates-cutout]');
@@ -4697,6 +4722,17 @@ async function assertReviewCandidate(browser,engine){
                       const style=getComputedStyle(card);
                       return style.borderTopWidth==='1px' && style.boxShadow!=='none' &&
                         !style.boxShadow.includes('inset') && parseFloat(getComputedStyle(track).paddingBottom)>=55;
+                    })(),
+                    admissionFlow:(()=>{
+                      const h2s=['#o-nas h2','#podmienky h2','#prva-navsteva h2','#priestory h2'].map(sel=>document.querySelector(sel));
+                      const styles=h2s.map(el=>getComputedStyle(el));
+                      const rule=document.querySelector('[data-home-first-visit-notice] strong');
+                      const vaccines=[...document.querySelectorAll('[data-home-admission-vaccines] li')].map(el=>el.textContent);
+                      const hygiene=document.querySelector('[data-home-admission-hygiene]');
+                      return styles.every(s=>s.fontSize===styles[0].fontSize&&s.textAlign==='center') &&
+                        /až po dohode termínu/.test(rule?.textContent||'') &&
+                        vaccines.length===3&&/besnote/.test(vaccines[0])&&/leptospiróza/.test(vaccines[1])&&/kotercovému kašľu/.test(vaccines[2])&&
+                        hygiene?.querySelectorAll('p').length===2&&hygiene.querySelector('p:nth-child(2) strong')?.textContent==='Majiteľ je povinný';
                     })(),
                     firstVisitNotDuplicated:!document.querySelector('#prva-navsteva [aria-controls]') &&
                       document.querySelectorAll('#prva-navsteva [data-first-visit-step]').length===3 &&
@@ -5769,7 +5805,7 @@ async function assertReviewCandidate(browser,engine){
               const [h,k,p,c]=[heading,chips,intro,copy].map(e=>e.getBoundingClientRect());
               const style=getComputedStyle(intro),answer=getComputedStyle(copy.querySelector('p'));
               const range=document.createRange();range.selectNodeContents(heading);const lines=new Set([...range.getClientRects()].filter(r=>r.width>0).map(r=>Math.round(r.top)));
-              return h.bottom<=k.top&&k.bottom<=p.top&&p.bottom<=c.top&&Math.abs(p.left-c.left)<2&&Math.abs(p.right-c.right)<2&&Math.abs(c.width-(copy.parentElement.clientWidth-32))<2&&style.fontSize===answer.fontSize&&style.fontFamily===answer.fontFamily&&style.lineHeight===answer.lineHeight&&(innerWidth<1024||lines.size===1);
+              return getComputedStyle(heading).textAlign==='center'&&getComputedStyle(chips).justifyContent==='center'&&style.textAlign==='center'&&h.bottom<=k.top&&k.bottom<=p.top&&p.bottom<=c.top&&Math.abs(p.left-c.left)<2&&Math.abs(p.right-c.right)<2&&Math.abs(c.width-(copy.parentElement.clientWidth-32))<2&&style.fontSize===answer.fontSize&&style.fontFamily===answer.fontFamily&&style.lineHeight===answer.lineHeight&&(innerWidth<1024||lines.size===1);
             });
             if(!homeLayout)throw new Error('HOME location heading/chips/full-width matched type');
             const homeArrival=productPage.locator('#priestory [data-daycare-arrival-map]');

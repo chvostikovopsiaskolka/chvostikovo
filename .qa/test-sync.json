@@ -1,59 +1,59 @@
 {
   "version": 2,
-  "base": "aabae245dc955a6f761f910a85a54b45c8600c0f",
+  "base": "532faa82be265320328cb7c305d9620a2d5b6682",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "route": "CHV-HERO",
-    "snapshotSha": "80b74b8178101358f6fd785fcf373b5722f3aae3",
+    "route": "CHV-FORM-CRM",
+    "snapshotSha": "a04fbc7385769e55f5eaa03a488f77dd59fd3e09",
     "applied": [
       {
-        "reference": "CHV-HERO and owner follow-up 04.12.2026",
-        "decision": "Reuse current bilingual HOME dock and language links; make a shared warm paint, one outline track with one inset active indicator, not overlapping offsets or new controls."
+        "reference": "CHV-FORM-CRM and product release contract",
+        "decision": "Use existing puppy checker/contact and preserve its payload & consent; existing standalone forms workflow stays required."
       },
       {
-        "reference": "APP-01 and QA-SCOPE-01",
-        "decision": "Preserve both 44px hits, route and attribution metadata, independent form gate and existing browser checks. Treat HOME language routes symmetrically; no change to neighboring variants or cookie consent."
+        "reference": "QA-SCOPE-01 and existing homepage order fixtures",
+        "decision": "Use shared heading presentation scoped to public marketing. Preserve form anchors and structure; verify real geometry/sections against exact mixed impact and leave full fallback."
       }
     ]
   },
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Marketing HOME SK and EN dock paint only. Active section white, Apply amber and a single language toggle with inactive transparent and indicator contained. Geometry, href, nav tracking, accessibility, and cookies unchanged. Existing guard reviews exact diff; retain full default if selector finds unrelated or uncertain changes.",
+  "scopeEvidence": "Owner-authorized public presentation only: compact Puppy contact with no repeated details, visible safe dismissal and amber positive states; SK HOME admission order after pricing/lower reviews, two concise requirements cards, centered location and shared section typography on public marketing routes. Existing identifiers, consent, exact CRM payload, CTA/link destinations and measurement unchanged. Proposed puppy editorial text and navigation changes excluded.",
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
       "status": "updated",
-      "approvedContract": "Both HOME docks share the orange style and a single pill language switch with a visibly inset active thumb; keep navigable native links for each language.",
+      "approvedContract": "Compact Puppy contact without duplicated answers, reachable close, warm positive status; HOME first visit and requirements before application and centered public section rhythm.",
       "securityPreserved": true,
-      "evidence": "Checks both languages, mobile/desktop geometry, button and indicator dimensions, active white section and Apply separation. Desktop still asserts phone, shortcuts, inset geometry and responsive containment; real anchor, route, language events retained. Visual thumb follows only current container locale, including the route transition when router and old component may coexist briefly. Full HOME brand matrix now guards the single shared track and actual thumb instead of expecting two brightly painted language link backgrounds; all other brand/form/layout expectations retained.",
+      "evidence": "Real local WebKit at 320/390/1440, section order and layout proof, bilingual marketing pages. Existing checker browser scenarios assert dismissal/step nonoverlap and preserve synthetic payload.",
       "assertions": [
         {
-          "scenario": "Shared HOME paint",
-          "before": "English HOME still required rose current section and the Slovak-only track rule.",
-          "after": "Require exact warm outer paint, white current section and amber Apply in both locales."
+          "scenario": "Puppy contact handoff",
+          "before": "Large repeated age and vaccine summary; X could overlap step counter.",
+          "after": "One concise disclosure; clean spacing between close and counter, amber eligible indicators."
         },
         {
-          "scenario": "Switch cap and link geometry",
-          "before": "Two filled square link chips and rectangular outline expectations could overlap painted track at narrow widths.",
-          "after": "One 999px-radius track and one 999px-radius inset thumb; both actual links transparent and retain 44px hit areas and exact current-locale state."
+          "scenario": "SK HOME first-visit and admission flow",
+          "before": "Application before conditions, explanation after gallery; mismatched location alignment and heading sizes.",
+          "after": "First visit after lower reviews, then admission rules and application before care/space; center section headers and address chips."
         }
       ],
       "retained": [
-        "Real anchor click, location hash and language attribution, geometry/controls, cookie behavior, previews and forms; paid routes, Test Aria and PWA untouched."
+        "Form payload, validation, focus, consent and recovery; existing navigation anchors and original downstream enquiry data; pricing, reviews and actual opening behavior untouched."
       ],
       "isolation": {
         "strategy": "after-existing",
-        "evidence": "Uses current bilingual browser fixture with blocked actual submissions and retains standalone consent and form CI."
+        "evidence": "Uses current fresh pages and established intercepted synthetic submission without real side effects; geometry assertions do not mutate prior interactions."
       },
-      "digest": "8c2cd7ac2836b331cfab94dae0cfd04a6353d67eb87b74fb3bea3c129f049d75"
+      "digest": "6940ac639e0661078e3bf23ee5d75b274abe1e53de34bada26c795e5415a05b7"
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "status": "current",
-      "evidence": "Keep required full fallback for unsupported mixed changes and preserve separate form checks. No change to scope gates.",
+      "evidence": "Existing test inventory/fallback behavior, independent form CI and structure unchanged; source-normalized selector continues to choose full when changes span separate surfaces.",
       "digest": "e2df9812a0998cea0a3c59f165d542056d8726cbce177c46ec02e162b7efca2b"
     }
   ],
-  "fingerprint": "b5c2d10a89fa9a4ff400e16103b3beadd955d701c9c8843a0d7f6171fe44b763"
+  "fingerprint": "12640f795fd07f8866e35c7f76f073ebba80ca90a55f466c89b5d85aca39844d"
 }

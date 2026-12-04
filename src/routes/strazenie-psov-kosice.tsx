@@ -89,7 +89,7 @@ function DogSittingPage() {
     <div className="min-h-screen bg-background">
       <Header homeSectionLinks hideMobileDock />
       <MobileDock variant="dog-sitting" onInterestOpen={() => openInterest()} />
-      <main>
+      <main data-marketing-section-rhythm>
         <section id="top" className="hero-safe-top relative overflow-hidden pt-4 sm:pt-6 lg:pt-20">
           <PawTrailBackground landingBottomPaws />
           <div className="relative z-10 mx-auto grid min-w-0 grid-cols-[minmax(0,1fr)] max-w-6xl items-center gap-5 px-4 py-4 sm:gap-7 sm:py-5 lg:min-h-[510px] lg:grid-cols-[1.08fr_0.92fr] lg:gap-8 lg:py-3">

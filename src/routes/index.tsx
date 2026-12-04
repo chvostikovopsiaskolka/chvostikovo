@@ -5,7 +5,7 @@ import { Hero } from "@/components/site/Hero";
 import { Gallery } from "@/components/site/Gallery";
 import { ReviewReasons, Reviews } from "@/components/site/Reviews";
 import { Care, About, Partners, FriendshipApplication } from "@/components/site/Story";
-import { Requirements, FirstVisit, Pricing, Faq, HOME_PRIMARY_FAQ } from "@/components/site/Info";
+import { Requirements, FirstVisit, FirstVisitInlineForm, Pricing, Faq, HOME_PRIMARY_FAQ } from "@/components/site/Info";
 import { UsefulInfo } from "@/components/site/UsefulInfo";
 import { ProductSection } from "@/components/site/ProductSection";
 import { PhotoStrip } from "@/components/site/PhotoStrip";
@@ -87,7 +87,7 @@ function Index() {
 
   return (
     <div className="min-h-screen bg-background">
-      <main>
+      <main data-marketing-section-rhythm>
         <Hero onMobileInquiryOpen={openHeroInquiry} mobileInquiryOpen={heroInquiryOpen} />
         <Header desktopHome />
         {heroInquiryOpen && (
@@ -109,11 +109,12 @@ function Index() {
         <HomePuppyChecker />
         <Pricing interestMode homeLayout />
         <Reviews variant="after-pricing" reviewGroup="lower" />
+        <FirstVisit inlineForm leadStyle separateInlineForm bookingNotice />
+        <Requirements homeCards />
         <FriendshipApplication />
-        <Requirements />
         <Care showEmbeddedFriendship={false} showInterest={false} showContextFaq={false} homeCombined />
         <Gallery homeMosaic />
-        <FirstVisit inlineForm leadStyle />
+        <FirstVisitInlineForm />
         <Faq homeLayout />
         <ProductSection />
         <Partners />

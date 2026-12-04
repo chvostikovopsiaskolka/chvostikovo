@@ -152,7 +152,7 @@ export function LeadStepForm({ trackingSource, onSent, questionInHeading = false
       onChangeCapture={(event) => { trackStart(); progress.onChangeCapture(event); }}
       className={(compact ? "space-y-3" : "space-y-5") + " text-left"}
     >
-      {!fixedContact && <div className="space-y-2">
+      {!fixedContact && <div data-lead-step-progress className={puppyCheck ? "space-y-2 [[data-form-dialog]_&]:pt-6" : "space-y-2"}>
         <div className="flex justify-between gap-2 text-xs font-semibold text-forest/75" aria-live="polite">
           <span>{t("Krátky","Short")} <strong>{t("nezáväzný formulár","no-obligation enquiry")}</strong></span>
           <span>{language === "en" ? `Step ${step} of 2` : `Krok ${step} z 2`}</span>
@@ -192,12 +192,9 @@ export function LeadStepForm({ trackingSource, onSent, questionInHeading = false
       <div className={step === 2 ? "space-y-3.5" : "hidden"} aria-hidden={step !== 2}>
         <h3 className="font-display text-lg font-bold leading-snug text-forest sm:text-xl">{t("Kontaktné údaje","Contact details")}</h3>
         {puppyCheck && (
-          <div data-puppy-check-summary className="rounded-2xl border border-forest/15 bg-secondary/50 p-3 text-xs leading-relaxed text-forest">
-            <p className="font-display font-bold">{t("K záujmu pripojíme aj vyplnenú kontrolu šteniatka:","We will include your puppy readiness check:")}</p>
-            <p className="mt-1">{puppyCheck.dog_name ? puppyCheck.dog_name + " · " : ""}{puppyCheck.age_months} {t("mesiacov","months")}{breed.trim() ? " · " + breed.trim() : ""}{puppyCheck.dog_weight_kg ? " · " + puppyCheck.dog_weight_kg + " kg" : ""}</p>
-            <p className="mt-1">{t("Očkovania – besnota:","Vaccinations – rabies:")} {puppyCheck.vaccines.rabies === "yes" ? t("áno","yes") : puppyCheck.vaccines.rabies === "no" ? t("nie","no") : t("neviem","not sure")}; DHPPi+L: {puppyCheck.vaccines.dhppi === "yes" ? t("áno","yes") : puppyCheck.vaccines.dhppi === "no" ? t("nie","no") : t("neviem","not sure")}; {t("kotercový kašeľ:","kennel cough:")} {puppyCheck.vaccines.kennel === "yes" ? t("áno","yes") : puppyCheck.vaccines.kennel === "no" ? t("nie","no") : t("neviem","not sure")}.</p>
-            <p className="mt-1 text-forest/70">{t("Údaje odošleme spolu s kontaktom až po vašom potvrdení formulára.","We send these details with your contact only when you confirm the form.")}</p>
-          </div>
+          <p data-puppy-check-disclosure className="text-xs leading-relaxed text-forest/75">
+            {t("Výsledok kontroly odošleme spolu s kontaktom až po potvrdení formulára.","We send the check results with your contact details only when you confirm the form.")}
+          </p>
         )}
         {!hideContactDescription && <p className="text-sm leading-relaxed text-forest/70">
           {t("Nechajte nám kontakt a ozveme sa vám ohľadom vášho záujmu.","Leave your contact details and we will get in touch.")}

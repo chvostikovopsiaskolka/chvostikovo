@@ -214,7 +214,7 @@ function PuppyDaycarePage() {
         hidden={formOpen || heroPhotoOpen !== null}
       />
 
-      <main>
+      <main data-marketing-section-rhythm>
         <section data-puppy-hero className="hero-safe-top relative overflow-hidden bg-white pt-3 pb-6 sm:pt-5 sm:pb-10 lg:pt-8">
           <PawTrailBackground landingBottomPaws />
           <div className="relative z-10 mx-auto w-full max-w-5xl px-4 text-center">
