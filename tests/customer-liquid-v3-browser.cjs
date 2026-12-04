@@ -27,6 +27,7 @@ async function assertWinter({page,errors},w,locale='sk'){
   const overview=page.locator('#customerWinterLights-overview'), profile=page.locator('#bookingDogProfile');
   assert.equal(await overview.count(),0,'still November in Bratislava');
   const baseNav=await page.locator('.bottom-nav').boundingBox();
+  const baseDogPadding=await profile.evaluate(el=>[el,...el.querySelectorAll('.dual-dog-panel-v254')].map(n=>getComputedStyle(n).paddingBlockStart));
   await render('2026-11-30T23:00:00Z');
   await overview.waitFor();
   assert.equal(await overview.count(),1);
@@ -56,11 +57,12 @@ async function assertWinter({page,errors},w,locale='sk'){
   assert(ink>20,'real rendered expiry copy remains visible, not masked by the decorative layer');
   if(w===390&&locale==='sk')await page.screenshot({path:path.join(out,`overview-scrolled-${typeName(page)}-${await page.evaluate(()=>state.data.dogs.length)}dogs.png`),animations:'disabled'});
   await scroller.evaluate(el=>{el.querySelector('#winterScrollProbe').remove();el.scrollTop=0;});
+  assert.deepEqual(await profile.evaluate(el=>[el,...el.querySelectorAll('.dual-dog-panel-v254')].map(n=>getComputedStyle(n).paddingBlockStart)),baseDogPadding,'seasonal hat does not add padding or stretch the dog card');
   const ownPhotos=profile.locator('#bookingDogDetailsOpenV242:visible,.dual-dog-picture-v241:visible');
   assert.equal(await ownPhotos.count(),await page.evaluate(()=>state.data.dogs.length));
   for(const photo of await ownPhotos.all()){
    const hat=await photo.evaluate(e=>{const s=getComputedStyle(e,'::after');return{position:s.position,hit:s.pointerEvents,bg:s.backgroundImage,w:parseFloat(s.width),top:s.top,right:s.right,animation:s.animationName}});
-   assert.equal(hat.position,'absolute');assert.equal(hat.hit,'none');assert.match(hat.bg,/data:image\/svg/);assert(hat.w>=35);assert(parseFloat(hat.top)<=-15);assert(parseFloat(hat.right)<0);assert.equal(hat.animation,'none');
+   assert.equal(hat.position,'absolute');assert.equal(hat.hit,'none');assert.match(hat.bg,/data:image\/svg/);assert(hat.w>=35);assert(parseFloat(hat.top)>=-8&&parseFloat(hat.top)<=-6);assert(parseFloat(hat.right)<=-9);assert.equal(hat.animation,'none');
   }
   assert.equal(await profile.evaluate(e=>getComputedStyle(e,'::before').backgroundImage),'none','no hat on the card corner');
   const wreath=await page.locator('#designNearest').evaluate(e=>{const s=getComputedStyle(e,'::after');return{image:s.backgroundImage,width:parseFloat(s.width),right:parseFloat(s.right),transform:s.transform};});
@@ -99,40 +101,43 @@ async function assertWinter({page,errors},w,locale='sk'){
   const top=page.locator('#customerWinterStockings');assert.equal(await top.count(),1);
   assert.equal(await page.locator('#customerWinterLights-calendar-top').count(),0,'pine strip removed completely');
   assert.equal(await top.evaluate(el=>el.nextElementSibling.id),'bookingPickerDaysV37');
-  const boot=await top.evaluate(async el=>{
-   const r=el.getBoundingClientRect(),s=getComputedStyle(el),urls=[...s.backgroundImage.matchAll(/url\("([^"\n]+)"\)/g)].map(m=>m[1]);
-   const images=await Promise.all(urls.map(async url=>{const i=new Image();i.src=url;await i.decode();return i;}));
-   const [size]=s.backgroundSize.split(','),[position]=s.backgroundPosition.split(','),stockingWidth=parseFloat(size);
-   const rightGap=parseFloat(position.match(/(?:100% - |right )([0-9.]+)px/)?.[1]||'0');
-   const width=Math.round(r.width),canvas=document.createElement('canvas');canvas.width=width;canvas.height=44;const ctx=canvas.getContext('2d');
-   for(let x=width-144;x>-144;x-=144)ctx.drawImage(images[1],x,0,144,12);
-   const wire=ctx.getImageData(0,0,width,44).data,points=[];for(let y=0;y<12;y++)for(let x=0;x<width;x++)if(wire[(y*width+x)*4+3]>16)points.push([x,y]);
-   const centers=Array.from({length:width},(_,x)=>{const ys=points.filter(p=>p[0]===x).map(p=>p[1]);return (Math.min(...ys)+Math.max(...ys))/2;});
-   const cord={columns:new Set(points.map(p=>p[0])).size,minX:Math.min(...points.map(p=>p[0])),maxX:Math.max(...points.map(p=>p[0])),minY:Math.min(...points.map(p=>p[1])),maxY:Math.max(...points.map(p=>p[1])),wave:Math.max(...centers)-Math.min(...centers)};
-   ctx.drawImage(images[0],width-rightGap-stockingWidth,0,stockingWidth,44);
-   const composite=ctx.getImageData(0,0,width,44).data,seen=new Set(),queue=[points[0][1]*width+points[0][0]];
-   while(queue.length){const p=queue.pop();if(p<0||p>=width*44||seen.has(p)||composite[p*4+3]<=16)continue;seen.add(p);const x=p%width,y=Math.floor(p/width);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(x+dx>=0&&x+dx<width&&y+dy>=0&&y+dy<44)queue.push(p+dy*width+dx);}
-   const connectedStockingColors=[...seen].map(p=>[composite[p*4],composite[p*4+1],composite[p*4+2],Math.floor(p/width)]);
-   const attached=connectedStockingColors.some(([r,g,b,y])=>y>20&&r>g*1.5)&&connectedStockingColors.some(([r,g,b,y])=>y>20&&g>r*1.3);
-   ctx.clearRect(0,0,width,44);ctx.drawImage(images[0],0,0,80,44);const pixels=ctx.getImageData(0,0,80,44).data,stock=[];for(let y=0;y<44;y++)for(let x=0;x<80;x++)if(pixels[(y*80+x)*4+3]>16)stock.push([x,y]);
-   const stockings={minX:Math.min(...stock.map(p=>p[0])),maxX:Math.max(...stock.map(p=>p[0])),minY:Math.min(...stock.map(p=>p[1])),maxY:Math.max(...stock.map(p=>p[1]))};
-   return{width:r.width,left:r.left,right:r.right,top:r.top,bottom:r.bottom,hit:s.pointerEvents,cord,attached,stockings,stockingWidth,rightGap,bg:s.backgroundImage,overflow:document.documentElement.scrollWidth>innerWidth||document.querySelector('#bookingPickerV37').scrollWidth>document.querySelector('#bookingPickerV37').clientWidth};
-  });
-  assert.match(decodeURIComponent(boot.bg),/linearGradient id="fur"/,'original complete illustrated stockings retained');
-  assert(await touchesEdges(top,'#bookingPickerV37 .booking-picker-card-v37'),'stocking cord reaches both real booking surface edges');
-  assert.equal(boot.cord.columns,Math.round(boot.width),'visible cord pixels cross every horizontal column with no gap');
-  assert.equal(boot.cord.minX,0);assert.equal(boot.cord.maxX,Math.round(boot.width)-1);
-  assert(boot.cord.wave>=3&&boot.cord.wave<=5,'cord gently waves like the existing light strand');
-  assert(boot.attached,'both complete stockings hang from the continuous painted cord');
-  assert(boot.cord.minY>0&&boot.cord.maxY<11,'entire stroked cord remains within the painted area');
-  assert(boot.stockingWidth>79&&boot.stockingWidth<81&&boot.stockings.minX>0&&boot.stockings.maxX<79&&boot.stockings.minY>0&&boot.stockings.maxY<43,'both stockings keep their original size and uncropped painted bounds');
-  assert(boot.rightGap>=15&&boot.rightGap<=17&&boot.hit==='none','stockings remain at the original right-hand inset without intercepting controls: '+JSON.stringify({rightGap:boot.rightGap,hit:boot.hit}));
-  assert(boot.left>=0&&boot.right<=w+1&&!boot.overflow,'December picker has no horizontal clipping or scroll');
-  const {bg:paintedAssets,...geometry}=boot;
-  console.log('GEOMETRY stocking cord',typeName(page),w,locale,JSON.stringify(geometry));
-  assert(await touchesEdges(cal,'#bookingPickerV37 .booking-picker-card-v37'),'strand extends to the booking surface edges including padded gutters');
+  const paintStrand=async(line,calendar)=>line.evaluate(async(el,calendar)=>{
+   const r=el.getBoundingClientRect(),s=getComputedStyle(el),url=s.backgroundImage.match(/url\("([^"\n]+)"\)/)[1];
+   const image=new Image();image.src=url;await image.decode();
+   const w=calendar?Math.round(r.width):144,h=calendar?42:34,canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+   const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0,w,h);
+   const pixels=ctx.getImageData(0,0,w,h).data;
+   const point=(x,y)=>(y*w+x)*4;
+   const alpha=(x,y)=>pixels[point(x,y)+3];
+   const row=Array.from({length:w},(_,x)=>Array.from({length:12},(_,y)=>y).filter(y=>alpha(x,y)>30));
+   const centers=row.map(ys=>(ys[0]+ys.at(-1))/2);
+   const slots=calendar?5:4,start=calendar?30:20;
+   const peak=Array.from({length:slots},(_,i)=>{
+    const x=Math.floor(w*(i+.5)/slots), low=Math.max(0,x-8),high=Math.min(w-1,x+8);
+    const joined=Array.from({length:(calendar&&i%2===1?25:start)-Math.ceil(centers[x])+1},(_,j)=>Math.ceil(centers[x])+j)
+     .every(y=>[x-1,x,x+1].some(cx=>alpha(cx,y)>60));
+    let floor=0;for(let y=16;y<h;y++)for(let cx=low;cx<=high;cx++)if(alpha(cx,y)>140)floor=Math.max(floor,y);
+    return{joined,floor};
+   });
+   return {hit:s.pointerEvents,width:r.width,edge:r.left>=0&&r.right<=innerWidth+1,
+    columns:row.filter(ys=>ys.length).length,svgWidth:w,wave:Math.max(...centers)-Math.min(...centers),peak,
+    transparent:s.backgroundColor==='rgba(0, 0, 0, 0)'};
+  },calendar);
+  const ovArt=await paintStrand(overview,false);
+  assert(ovArt.peak.every(slot=>slot.joined),'each overview socket touches the wire and the bulb, no floating stalks');
+  for(const line of [top,cal]){
+   assert(await touchesEdges(line,'#bookingPickerV37 .booking-picker-card-v37'),'both strands cover the real booking surface edges');
+   const art=await paintStrand(line,true);
+   assert.equal(art.columns,art.svgWidth,'painted continuous cord has no gaps');
+   assert(art.wave>=4&&art.wave<=7,'one continuous gently wavy cord');
+   assert(art.peak.every(slot=>slot.joined),'all ornaments are connected to the cord at its actual height '+JSON.stringify(art));
+   assert.deepEqual(art.peak.map(slot=>slot.floor>=34),[true,false,true,false,true],'three full boots alternate with two bulbs');
+   assert(art.peak.every(slot=>slot.floor<=40)&&art.edge&&art.hit==='none'&&art.transparent,'ornaments are not clipped and do not mask other controls');
+  }
   assert.equal(await cal.evaluate(el=>el.previousElementSibling.id),'bookingPickerDaysV37');
-  assert.equal(await cal.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
+  const month=page.locator('#bookingPickerDaysV37 .calendar-month-pane-v445[data-month$="-12"],#bookingPickerDaysV37:has(> .calendar-month-v438[data-month$="-12"])');
+  assert.match(await month.evaluate(el=>getComputedStyle(el).backgroundImage),/data:image\/svg/,'static snow is behind the December dates');
+  assert((await page.locator('#bookingPickerDaysV37 .calendar-month-pane-v445:not([data-month$="-12"])').evaluateAll(nodes=>nodes.map(el=>getComputedStyle(el).backgroundImage))).every(image=>image==='none'),'other months do not get snow');
   await date.click();
   assert.equal(await cal.count(),1,'calendar redraw retains one strand');
   assert.equal(await top.count(),1,'calendar redraw retains one stockings ornament');
@@ -141,13 +146,34 @@ async function assertWinter({page,errors},w,locale='sk'){
   await page.locator('#bookingPickerV37 h2').first().click();
   try{await page.waitForFunction(date=>{const el=document.querySelector('#bookingPickerDaysV37 .booking-day-v37[data-date="'+date+'"]');return el?.isConnected&&!el.classList.contains('tap-feedback-v477')&&!el.matches(':focus-visible')&&getComputedStyle(el).outlineStyle==='none';},selectedDate);}
   catch(error){console.error('RESTING PAINT DIAGNOSTICS',await page.evaluate(date=>{const el=document.querySelector('#bookingPickerDaysV37 .booking-day-v37[data-date="'+date+'"]'),s=el&&getComputedStyle(el);return{date,connected:el?.isConnected,classes:el?.className,active:document.activeElement?.outerHTML.slice(0,200),focus:el?.matches(':focus-visible'),outline:s?.outline,opacity:s?.opacity};},selectedDate));throw error;}
-  const selected=await date.evaluate(el=>{const s=getComputedStyle(el),label=el.querySelector('strong'),bar=el.querySelector('.bella-capacity-v450'),fill=bar.querySelector('i'),r=bar.getBoundingClientRect();return{bg:s.backgroundColor,ink:getComputedStyle(label).color,border:s.borderColor,outline:s.outlineWidth,outlineStyle:s.outlineStyle,shadow:s.boxShadow,bar:getComputedStyle(bar).backgroundColor,fill:getComputedStyle(fill).backgroundColor,fillPercent:parseFloat(fill.style.width),barWidth:r.width,barHeight:r.height,label:el.querySelector(':scope>span')?.textContent,date:el.dataset.date};});
+  const selected=await date.evaluate(el=>{const s=getComputedStyle(el),label=el.querySelector('strong'),bar=el.querySelector('.bella-capacity-v450'),fill=bar.querySelector('i'),r=bar.getBoundingClientRect();return{bg:s.backgroundColor,ink:getComputedStyle(label).color,stroke:getComputedStyle(label).webkitTextStrokeColor,strokeWidth:parseFloat(getComputedStyle(label).webkitTextStrokeWidth),border:s.borderColor,outline:s.outlineWidth,outlineStyle:s.outlineStyle,shadow:s.boxShadow,bar:getComputedStyle(bar).backgroundColor,fill:getComputedStyle(fill).backgroundColor,fillPercent:parseFloat(fill.style.width),barWidth:r.width,barHeight:r.height,label:el.querySelector(':scope>span')?.textContent,date:el.dataset.date};});
   const dock=await page.locator('#navBookAddV220').evaluate(el=>getComputedStyle(el).backgroundColor);
-  assert.equal(dock,'rgb(255, 116, 22)');assert.equal(selected.bg,dock);assert.equal(selected.border,dock,'no new contrasting selected outline');assert.equal(selected.outlineStyle,'none','no painted resting outline; Chrome 151 retains a nonzero computed width even for none');assert.equal(selected.ink,'rgb(41, 48, 64)');assert(contrast(selected.ink,selected.bg)>=4.5);
+  assert.equal(dock,'rgb(255, 116, 22)');assert.equal(selected.bg,dock);assert.equal(selected.border,dock,'no new contrasting selected outline');assert.equal(selected.outlineStyle,'none','no painted resting outline; Chrome 151 retains a nonzero computed width even for none');assert.equal(selected.ink,'rgb(255, 255, 255)');assert(selected.strokeWidth>=1&&contrast(selected.ink,selected.stroke)>=4.5,'white date has a contrast-defining glyph border on the shared orange');
   assert(selected.barWidth>15&&selected.barHeight>=4&&contrast(selected.bar,selected.bg)>=3&&contrast(selected.bar,selected.fill)>=3,'capacity track and true filled portion remain distinct on the requested orange');
   const capacity=await page.evaluate(date=>state.data.availability.days.find(d=>d.date===date),selected.date);
   assert(Math.abs(selected.fillPercent-capacity.occupied/capacity.capacity*100)<.1,'selected bar retains the actual fixture capacity ratio');assert(selected.label.includes(String(capacity.available)),'available count stays visible');
-  const taxi=page.locator('#bookingPickerTaxiByDayV91 [data-taxi-none][aria-pressed=true]').first();assert.deepEqual(await taxi.evaluate(el=>({bg:getComputedStyle(el).backgroundColor,ink:getComputedStyle(el).color})),{bg:dock,ink:selected.ink});
+  const day=page.locator('#bookingPickerTaxiByDayV91 .selected-day-v459').first();
+  const firstDog=day.locator('.taxi-dog-v459').first();
+  const taxi=firstDog.locator('[data-taxi-none]');
+  const group=firstDog.locator('.taxi-switch-v479'),head=day.locator('.selected-day-head-v462>strong');
+  const whitePaint=el=>({bg:getComputedStyle(el).backgroundColor,ink:getComputedStyle(el).color,stroke:getComputedStyle(el).webkitTextStrokeColor});
+  assert.deepEqual(await taxi.evaluate(whitePaint),{bg:dock,ink:selected.ink,stroke:selected.stroke});
+  const [toggleBox,headingBox]=await Promise.all([group.boundingBox(),head.boundingBox()]);
+  if(await day.locator('.taxi-dog-v459').count()===1){
+   assert(headingBox.x+headingBox.width<=toggleBox.x,'larger date and compact toggle share the same row without collision');
+   assert(headingBox.y+headingBox.height>toggleBox.y&&toggleBox.y+toggleBox.height>headingBox.y,'date is vertically aligned with compact toggle');
+  }else assert.equal(await day.locator('.taxi-dog-v459>strong').count(),2,'pair mode keeps both dog names and independent transport controls');
+  assert.equal(await group.evaluate(el=>[...el.children].every(b=>b.getBoundingClientRect().height>=44)),true,'compact switches retain 44 px tap targets');
+  await firstDog.locator('[data-taxi-toggle]').click();
+  const dirs=firstDog.locator('.taxi-directions-v459>button');
+  assert.equal(await dirs.count(),3);
+  assert((await dirs.first().boundingBox()).y>=toggleBox.y+toggleBox.height,'directions appear inline below transport switch');
+  await dirs.nth(1).click();
+  assert.equal(await firstDog.locator('[data-taxi-toggle]').getAttribute('aria-pressed'),'true');
+  assert.deepEqual(await firstDog.locator('[data-taxi-mode=pickup_dropoff][aria-pressed=true]').evaluate(whitePaint),{bg:dock,ink:selected.ink,stroke:selected.stroke});
+  await taxi.click();
+  assert.equal(await taxi.getAttribute('aria-pressed'),'true');
+  assert.equal(await dirs.count(),0,'switching back closes the options and clears taxi without submitting a reservation');
   console.log('PAINT selected booking',typeName(page),w,locale,JSON.stringify(selected));
   await page.screenshot({path:path.join(out,`calendar-${typeName(page)}-${w}-${locale}.png`),animations:'disabled'});
   assert.equal(await cal.evaluate(el=>el.previousElementSibling.id),'bookingPickerDaysV37');
