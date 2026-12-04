@@ -26,7 +26,7 @@
       "status": "updated",
       "approvedContract": "Both HOME docks share the orange style and a single pill language switch with a visibly inset active thumb; keep navigable native links for each language.",
       "securityPreserved": true,
-      "evidence": "Checks both languages, mobile/desktop geometry, button and indicator dimensions, active white section and Apply separation. Desktop still asserts phone, shortcuts, inset geometry and responsive containment; real anchor, route, language events retained. Visual thumb follows only current container locale, including the route transition when router and old component may coexist briefly.",
+      "evidence": "Checks both languages, mobile/desktop geometry, button and indicator dimensions, active white section and Apply separation. Desktop still asserts phone, shortcuts, inset geometry and responsive containment; real anchor, route, language events retained. Visual thumb follows only current container locale, including the route transition when router and old component may coexist briefly. Full HOME brand matrix now guards the single shared track and actual thumb instead of expecting two brightly painted language link backgrounds; all other brand/form/layout expectations retained.",
       "assertions": [
         {
           "scenario": "Shared HOME paint",
@@ -46,7 +46,7 @@
         "strategy": "after-existing",
         "evidence": "Uses current bilingual browser fixture with blocked actual submissions and retains standalone consent and form CI."
       },
-      "digest": "99a7e91b71599db165e50639ad626861a0037a33e40b4bb40dee50c3779ffd29"
+      "digest": "8c2cd7ac2836b331cfab94dae0cfd04a6353d67eb87b74fb3bea3c129f049d75"
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
@@ -55,5 +55,5 @@
       "digest": "e2df9812a0998cea0a3c59f165d542056d8726cbce177c46ec02e162b7efca2b"
     }
   ],
-  "fingerprint": "4fd6c6d7b3d05cccb4b672913c36d505a9034ed0e685f73dfaa568d29c1a249c"
+  "fingerprint": "b5c2d10a89fa9a4ff400e16103b3beadd955d701c9c8843a0d7f6171fe44b763"
 }

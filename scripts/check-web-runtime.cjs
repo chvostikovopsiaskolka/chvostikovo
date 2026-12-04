@@ -4640,10 +4640,13 @@ async function assertReviewCandidate(browser,engine){
                       const active=bar.querySelector('.mobile-dock-item[aria-current="location"]');
                       const sk=visible('[data-language-switch] a[lang="sk"]');
                       const en=visible('[data-language-switch] a[lang="en"]');
+                      const pill=sk?.parentElement,thumb=sk&&getComputedStyle(sk,'::before');
                       return dock.hasAttribute('data-sk-home-dock') && tone(bar)==='rgb(255, 202, 128)' &&
                         (!active || tone(active)==='rgb(255, 255, 255)') &&
-                        tone(visible('.mobile-dock-apply'))==='rgb(255, 164, 20)' &&
-                        (!sk || tone(sk)==='rgb(135, 64, 4)') && (!en || tone(en)==='rgb(255, 245, 227)');
+                        tone(visible('.mobile-dock-apply'))==='rgb(255, 164, 20)' && !!pill && !!en &&
+                        tone(sk)==='rgba(0, 0, 0, 0)' && tone(en)==='rgba(0, 0, 0, 0)' &&
+                        getComputedStyle(pill,'::before').boxShadow.includes('rgb(135, 64, 4)') &&
+                        thumb.backgroundColor==='rgb(135, 64, 4)' && getComputedStyle(en,'::before').content==='none';
                     })(),
                     mainMenuOrder:[...dock.querySelectorAll('.mobile-dock-bar > a')].filter(el=>el.getClientRects().length).map(el=>el.getAttribute('href')).join('|')===(innerWidth<1024?'/|/#cennik|/#podmienky|/#priestory|/produkty':'/|/#o-nas|/#cennik|/#podmienky|/produkty') && dock.querySelector('.mobile-dock-apply')?.textContent.includes('Prihláška'),
                     benefitChipsSingleRow:benefitPills.length===3 && benefitPills.every(r=>Math.abs(r.top-benefitPills[0].top)<2),
