@@ -2,10 +2,87 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const out=process.env.V3_SCREENSHOTS||'/tmp/chvo-v3-screenshots';fs.mkdirSync(out,{recursive:true});
 const {chromium,webkit}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'/playwright');
 const fixture=require('./liquid-v3-fixture.cjs');
+async function coldBootProof(browser,engine){
+ const records=[],failures=[],observe=process.argv.includes('--cold-observe');
+ const check=(ok,message)=>{if(!ok)failures.push(message);};
+ for(const width of [320,390])for(const motion of ['reduce','no-preference'])for(const asset of ['delayed','broken','late']){
+  let releaseImage,requested;
+  const imageGate=new Promise(resolve=>releaseImage=resolve),imageRequested=new Promise(resolve=>requested=resolve);
+  let imageDone;
+  const {page,context,errors}=await fixture(browser,0,width,engine,'',{
+   coldBoot:true,reducedMotion:motion,beforeNavigate:async page=>{
+    await page.route('**/customer-aria-welcome-v478.webp',async route=>{
+     requested();await imageGate;
+     if(asset==='broken')await route.fulfill({status:404,body:''});
+     else await route.fulfill({path:'customer-aria-welcome-v478.webp',contentType:'image/webp',headers:{'cache-control':'no-store'}});
+     imageDone=true;
+    });
+   }
+  });
+  const key=`${engine}-${width}-${motion}-${asset}`;
+  const sample=()=>page.evaluate(()=>{
+   const group=document.querySelector('.customer-boot-aria-v482'),head=group.querySelector('.customer-boot-portrait-v483'),image=head.querySelector('img'),bubble=group.querySelector('.customer-aria-bubble-v482'),paws=[...document.querySelectorAll('.customer-boot-paws-v474 svg')],dots=[...group.querySelectorAll('.customer-boot-dots-v474 i')];
+   const visible=e=>{for(let n=e;n;n=n.parentElement){const s=getComputedStyle(n);if(s.visibility==='hidden'||s.display==='none'||Number(s.opacity)===0)return false;}return true;};
+   return {decoded:image.complete&&image.naturalWidth>0,head:visible(head),hat:visible(head)&&getComputedStyle(head,'::after').content!=='none',bubble:visible(bubble),paws:paws.map(e=>Number(getComputedStyle(e).opacity)),pawAnimations:paws.flatMap(e=>e.getAnimations()).length,dotAnimations:dots.flatMap(e=>e.getAnimations()).length,headAnimations:head.getAnimations().length,bubbleAnimations:bubble.getAnimations().length,loading:!document.getElementById('loading').classList.contains('hidden')};
+  });
+  try{
+   await imageRequested;
+   // Longer than the entrance: reproduces the former orphaned hat/bubble even
+   // when the portrait transport has not returned a single byte.
+   await page.waitForTimeout(650);
+   const pending=await sample();
+   check(pending.loading&&!pending.decoded&&!pending.head&&!pending.hat&&!pending.bubble,key+' orphaned decoration before image readiness');
+   if(motion==='reduce')check(pending.pawAnimations===0&&pending.dotAnimations===0&&pending.headAnimations===0&&pending.bubbleAnimations===0,key+' reduced cold start must be static');
+   if(process.env.V3_COLD_SCREENSHOTS)await page.screenshot({path:path.join(out,`cold-${key}-pending.png`),animations:'allow'});
+   if(asset==='late'){
+    // Product startup must finish while the portrait is STILL unresolved.
+    await page.evaluate(()=>window.__coldBootRelease());
+    await page.waitForFunction(()=>document.getElementById('loading').classList.contains('hidden'));
+    check(!(await sample()).loading,key+' slow portrait held application startup');
+   }
+   releaseImage();
+   await page.waitForFunction(()=>{const e=document.querySelector('.customer-boot-portrait-v483 img');return e.complete;});
+   if(asset!=='broken')await page.locator('.customer-boot-portrait-v483 img').evaluate(e=>e.decode());
+   // Capture the first reveal, then its unchanged final composition.
+   if(asset==='delayed'&&!observe){
+    await page.waitForFunction(()=>getComputedStyle(document.querySelector('.customer-boot-aria-v482')).visibility==='visible');
+    const reveal=await sample();
+    check(reveal.decoded&&reveal.head&&reveal.hat,key+' portrait/hat must share readiness');
+    if(motion==='reduce')check(reveal.bubble&&reveal.headAnimations===0&&reveal.bubbleAnimations===0,key+' reduced composition must appear together statically');
+    else {
+     const entered=await page.locator('.customer-boot-portrait-v483').evaluate(async e=>{const a=e.getAnimations()[0];await a.ready;a.pause();a.currentTime=120;return e.getBoundingClientRect().left<e.parentElement.getBoundingClientRect().left;});
+     check(entered,key+' normal entry starts only after portrait decode');
+     const bubble=page.locator('.customer-boot-aria-v482 .customer-aria-bubble-v482');
+     check(await bubble.evaluate(e=>{const a=e.getAnimations()[0];a.pause();a.currentTime=120;return Number(getComputedStyle(e).opacity)===0;}),key+' bubble precedes normal head entry');
+     await page.locator('.customer-boot-aria-v482').evaluate(e=>e.querySelectorAll('.customer-boot-portrait-v483,.customer-aria-bubble-v482').forEach(n=>n.getAnimations().forEach(a=>a.finish())));
+    }
+   }
+   await page.waitForTimeout(650);
+   const settled=await sample();
+   if(asset==='broken')check(!settled.head&&!settled.hat&&!settled.bubble,key+' broken portrait leaves orphaned decoration');
+   if(asset==='delayed')check(settled.decoded&&settled.head&&settled.hat&&settled.bubble,key+' decoded composition not visible');
+   if(motion==='reduce'&&asset!=='late'){
+    check(settled.pawAnimations===0&&settled.dotAnimations===0,key+' reduced progress still animates');
+    check(JSON.stringify(pending.paws)===JSON.stringify(settled.paws),key+' reduced paw trail changed between frames');
+   }
+   if(process.env.V3_COLD_SCREENSHOTS)await page.screenshot({path:path.join(out,`cold-${key}-settled.png`),animations:'allow'});
+   if(asset!=='late'){
+    await page.evaluate(()=>window.__coldBootRelease());
+    await page.waitForFunction(()=>document.getElementById('loading').classList.contains('hidden'));
+   }
+   check(errors.length===0,key+' page errors: '+errors.join('; '));
+   records.push({key,pending,settled,errors,imageDone});
+  }finally{releaseImage();await context.close();}
+ }
+ fs.writeFileSync(path.join(out,`cold-${engine}.json`),JSON.stringify({records,failures},null,2));
+ if(!observe)assert.deepEqual(failures,[],'real cold-start regression');
+ console.log((observe?'OBSERVED':'PASS')+' real cold boot cache-miss/delayed/broken/late portrait, 320/390, reduce/normal '+engine+': '+records.length+' cases, '+failures.length+' violated expectations');
+}
 (async()=>{
  const engine=process.env.V3_ENGINE==='webkit'?webkit:chromium;
  const browser=await engine.launch(engine===chromium?{executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']}:{executablePath:process.env.WEBKIT_PATH||undefined});
  try{
+  if(process.argv.includes('--cold-only')||process.argv.includes('--cold-observe')){await coldBootProof(browser,engine.name());return;}
   if(!process.argv.includes('--aria-only'))for(const width of [320,360,390,430]){
    const {page}=await fixture(browser,1,width,engine.name());
    await page.setViewportSize({width,height:540});
@@ -128,7 +205,7 @@ const fixture=require('./liquid-v3-fixture.cjs');
      }
      document.querySelectorAll('.customer-boot-paws-v474 svg').forEach(e=>e.getAnimations().forEach(a=>{a.pause();a.currentTime=1200}));
     },motion);
-    assert(await page.locator('.customer-boot-paws-v474 svg').evaluateAll(nodes=>nodes.some(e=>parseFloat(getComputedStyle(e).opacity)>.1)),'opacity-only paws remain visible in both motion modes');
+    assert(await page.locator('.customer-boot-paws-v474 svg').evaluateAll(nodes=>nodes.some(e=>parseFloat(getComputedStyle(e).opacity)>.1)),'paws remain visible in both motion modes');
     if(motion==='no-preference')await page.screenshot({path:path.join(out,`loading-${engine.name()}-${width}-${locale}.png`),animations:'allow'});
     assert.equal(await page.evaluate(()=>{loading(false);return document.getElementById('loading').classList.contains('hidden')}),true,'loading finishes synchronously without waiting for Aria');
     assert.deepEqual(errors,[]);
@@ -136,5 +213,6 @@ const fixture=require('./liquid-v3-fixture.cjs');
    }finally{await context.close();}
   }
   console.log('PASS v418 signup actual scroll, menu layout + mock auth error/resend with SK on Chromium/WebKit');
+  if(!process.argv.includes('--auth-only')&&!process.argv.includes('--aria-only'))await coldBootProof(browser,engine.name());
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

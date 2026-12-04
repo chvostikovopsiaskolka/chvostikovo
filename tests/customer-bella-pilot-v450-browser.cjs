@@ -135,7 +135,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.waitForFunction(()=>document.getElementById('bellaOverviewScrollV454').scrollTop>100);
  assert.equal(await page.locator('#bookingDogProfile').evaluate(el=>el.getBoundingClientRect().top),profileTop,'profile fixed without assistant');
  await page.evaluate(()=>{document.getElementById('previewFixtureSpacer').remove();document.getElementById('bellaOverviewScrollV454').scrollTop=0;window.openBookingPickerV37();});
- const activeDockOrange=await page.locator('#navBookAddV220').evaluate(el=>getComputedStyle(el).backgroundColor);
+ const activeDockOrange=await page.locator('#navBooking').evaluate(el=>getComputedStyle(el).backgroundColor);
  assert.equal(activeDockOrange,'rgb(255, 116, 22)','active booking dock still uses the original orange');
  const tile459=page.locator('.booking-day-v37[data-date="2026-11-30"]');if(!(await tile459.getAttribute('class')).includes('selected'))await tile459.click();
  assert.equal(await tile459.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 116, 22)');
@@ -163,7 +163,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await selected459.locator('[data-taxi-none]').first().click();assert.equal(await selected459.locator('[data-taxi-none]').first().getAttribute('aria-pressed'),'true');
  assert.deepEqual(await selected459.locator('[data-taxi-none]').first().evaluate(selectedPaint459),approvedPaint459,'selected no-transport uses white ink with a contrast-defining stroke');
  await page.evaluate(()=>window.closeBookingPickerV305());
- assert.equal(await page.locator('#navBookAddV220').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)','inactive booking dock outlined');
+ assert.equal(await page.locator('#navBookAddV220').isVisible(),false,'booking is no longer a dock destination');
  await page.evaluate(()=>{state.session.user.id='synthetic-bella-owner';renderAll();});
  await page.locator('#customerBellaPilotV450').waitFor({state:'visible'});
  assert.equal(await page.locator('#designTicket .design-pass-preview-v463').count(),0,'no private pass preview on account switch');
@@ -208,8 +208,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert(await page.locator('#customerBellaPilotV450 .bella-identity-v456').evaluate(el=>el.querySelector('img').getBoundingClientRect().bottom<=el.querySelector('strong').getBoundingClientRect().top+1),'name below head');
  const bookStyles=await page.locator('.bella-action-v450').evaluate(el=>({bg:getComputedStyle(el).backgroundColor,fg:getComputedStyle(el).color,gap:el.getBoundingClientRect().top-el.previousElementSibling.getBoundingClientRect().bottom}));
  assert.equal(bookStyles.bg,'rgb(198, 76, 8)');assert.equal(bookStyles.fg,'rgb(255, 255, 255)');assert(bookStyles.gap>=0&&bookStyles.gap<=5,'compact message to CTA gap');
- const dockStyles=await page.locator('#navBookAddV220').evaluate(el=>({bg:getComputedStyle(el).backgroundColor,border:getComputedStyle(el).borderTopWidth,fg:getComputedStyle(el).color}));
- assert.deepEqual(dockStyles,{bg:'rgb(255, 255, 255)',border:'1px',fg:'rgb(189, 77, 9)'});
+ assert.equal(await page.locator('#navBookAddV220').isVisible(),false,'old dock action is hidden for isolated Bella too');
  assert.equal(await page.locator('.bella-message-v450 strong').first().textContent(),'už len 1 deň');
  assert.match(await page.locator('.bella-message-v450 strong').allTextContents().then(x=>x.join(' ')),/29\.\s*11\..*20:00/);
  // Use the real mounted assistant, both before and after the weekly cutoff.
@@ -293,7 +292,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.evaluate(()=>{state.session.user.id='synthetic-browser';renderAll();});
  assert.equal(await count(),0,'switch removes pilot immediately');
  assert.equal(await page.locator('#bellaOverviewScrollV454').count(),1,'ordinary account retains public scroll container');
- assert.equal(await page.locator('#navBookAddV220').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)','ordinary public dock outlined');
+ assert.equal(await page.locator('#navBookAddV220').isVisible(),false,'ordinary account has no booking dock action');
  await meter.waitFor({state:'visible'});
  await page.evaluate(()=>{return loadAnnouncements(true)});
  assert.equal(await page.locator('#customerNoticeOverviewV376').getAttribute('data-pilot-v453'),'true');

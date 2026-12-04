@@ -102,29 +102,28 @@
     if(!tour||account()!==tour.id)return abort();
     const current=++epoch;tour.step=index;cleanDemo();shell().classList.toggle('guide-calendar-step',index===4);
     shell().querySelector('.guide-top').append($('guideSkipV358'));
-    const titles=['Váš psík v Prehľade','Permanentka a vaše rezervácie','Rezervovať miesto','Vaše rezervácie','Výber dní a taxi','Všetko ostatné v Menu'];
+    const titles=['Váš psík v Prehľade','Permanentka a vaše rezervácie','Prihlásiť psíka','Vaše rezervácie','Výber dní a taxi','Môj psík a Nastavenia'];
     const texts=[
       'Ťuknutím na profil otvoríte údaje a fotografiu psíka. Očkovania rozkliknete šípkou ↗ a uvidíte ich platnosť. Pri grafe nájdete počet návštev. Upozornenia na očkovanie posielame 7 dní vopred, ak ich máte zapnuté.',
       'Pri permanentke vidíte použité vstupy a dátum Využiť do. Pod ňou sú vaše rezervácie, možnosť Upraviť a pripomienka termínu rezervovania. Oznamy a Správy nájdete v aplikácii.',
-      'Tlačidlom Rezervovať miesto otvoríte kalendár. Zelené a žlté dni ukazujú voľné miesta. Posunutím doľava zobrazíte ďalší mesiac, ak je dostupný.',
+      'Kalendár otvoríte tlačidlom v sekcii Moje rezervácie. Zelené a žlté dni ukazujú voľné miesta. Posunutím doľava zobrazíte ďalší mesiac, ak je dostupný.',
       'Tu nájdete vytvorené rezervácie a stav schválenia. Podľa dostupných možností pridáte alebo upravíte taxi či zrušíte návštevu. Ak chcete zmeniť termín, zrušíte pôvodný a vyberiete nový.',
       'Ukážka: voľné miesta vidíte pod dátumom. Vybraté dni a taxi sú pod kalendárom. Rezerváciu odošlete tlačidlom Rezervovať.',
-      'V Menu nájdete údaje psíka, očkovania, svoje kontakty aj správy pre škôlku. V Nastaveniach si môžete tohto sprievodcu kedykoľvek zopakovať. Pripravujeme aj rozšírenú žiacku knižku a odmeny.'
+      'Pod položkou Môj psík nájdete údaje a očkovania. V Nastaveniach sú kontakty, upozornenia a súhlasy. V ďalších nastaveniach môžete sprievodcu zopakovať.'
     ];
     const next=$('guideNextV358');next.disabled=true;
-    if(index===5)navigation('menu');
-    else if(index===4){navigation('booking');if((state.data?.dogs||[]).every(d=>window.customerVaccinationsCompleteV96?.(d)))window.openBookingPickerV37?.();}
+    if(index===4){navigation('booking');if((state.data?.dogs||[]).every(d=>window.customerVaccinationsCompleteV96?.(d)))window.openBookingPickerV37?.();}
     else navigation('booking');
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
     if(!tour||current!==epoch)return;
     if(index===0)tour.targets=[$('bookingDogProfile')];
     if(index===1)tour.targets=[$('designTicket'),$('designNearest')];
-    if(index===2)tour.targets=[$('navBookAddV220')];
+    if(index===2)tour.targets=[$('bookingOverviewActionV485')||$('navBookAddV220')];
     if(index===3){const existing=$('designNearest')?.querySelector('.design-visit-card:not(.design-visit-empty)');tour.targets=[existing||sample()];}
     if(index===4)tour.targets=[calendarSample()];
-    if(index===5)tour.targets=[$('menuDogGroup'),$('menuContact'),$('menuSettingsGroup')];
+    if(index===5)tour.targets=[$('bookingDockDogV485'),$('bookingDockSettingsV485')];
     const target=tour.targets.find(Boolean);
-    if(index!==2&&index!==4&&target)target.scrollIntoView({block:'start',behavior:'instant'});
+    if(index!==4&&index!==5&&target)target.scrollIntoView({block:'start',behavior:'instant'});
     $('guideTitleV358').textContent=titles[index];$('guideTextV358').textContent=texts[index];
     $('guideProgressV358').textContent=(index+1)+' z 6';$('guideBackV358').hidden=index===0;
     next.textContent=index===5?'Dokončiť':'Pokračovať';next.disabled=false;position();next.focus({preventScroll:true});

@@ -6,6 +6,26 @@
     const month=new Intl.DateTimeFormat('en',{month:'2-digit',timeZone:'Europe/Bratislava'}).format(new Date());
     if(month==='12')document.documentElement.classList.add('customer-boot-winter-v483');
   }catch(_){}
+  // Reveal the cold-start composition only once its portrait can be painted.
+  // A slow/broken image leaves the basic paw loader; application startup never
+  // awaits this decoration. Registration and the in-app indicator are separate.
+  const welcome=document.querySelector('#loading .customer-boot-aria-v482');
+  const portrait=welcome?.querySelector('img');
+  if(portrait){
+    let decoding=false,failed=false;
+    const hide=()=>{failed=true;welcome.removeAttribute('data-portrait-ready');};
+    const reveal=async()=>{
+      if(decoding||failed||!portrait.complete||!portrait.naturalWidth)return;
+      decoding=true;
+      try{
+        if(typeof portrait.decode==='function')await portrait.decode();
+        if(!failed&&portrait.complete&&portrait.naturalWidth)welcome.setAttribute('data-portrait-ready','');
+      }catch(_){hide();}
+    };
+    portrait.addEventListener('load',reveal,{once:true});
+    portrait.addEventListener('error',hide,{once:true});
+    void reveal();
+  }
   const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)');
   const arcs=[...document.querySelectorAll('.concept-ring-arc')];
   const paws=[...document.querySelectorAll('.concept-orbit>.concept-paw')];

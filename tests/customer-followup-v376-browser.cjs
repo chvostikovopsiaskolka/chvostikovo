@@ -13,8 +13,8 @@ const fixture=require('./liquid-v3-fixture.cjs');
  if(dogs===1){const aligned=await page.evaluate(()=>{const ids=['bookingVaccinationStatus','bookingVisitCount','bookingGradebook'];return ids.map(id=>{const row=document.getElementById(id),icon=row.querySelector('svg').getBoundingClientRect(),label=row.querySelector(':scope>span:last-child').getBoundingClientRect();return{x:icon.x,width:icon.width,height:icon.height,textX:label.x};});});assert(aligned.every(a=>Math.abs(a.x-aligned[0].x)<1&&a.width===24&&a.height===24&&Math.abs(a.textX-aligned[0].textX)<1),'profile icon and text columns align');}
 
  const buttons=await page.locator('.bottom-nav>button,.bottom-nav>a').evaluateAll(nodes=>nodes.filter(el=>getComputedStyle(el).display!=='none').map(el=>({id:el.id,w:el.getBoundingClientRect().width,h:el.getBoundingClientRect().height})));
- assert(await page.locator('.booking-action-label-v369').evaluate(el=>el.scrollWidth<=el.clientWidth&&getComputedStyle(el).whiteSpace==='nowrap'));
- assert.equal(buttons.length,5);assert(buttons.every(b=>b.w>=44&&b.h>=44));const centre=buttons.find(b=>b.id==='navBookAddV220');assert(buttons.filter(b=>b!==centre).every(b=>centre.w>b.w));
+ assert(await page.locator('#bookingDockDogV485 > span:last-child').evaluate(el=>el.scrollWidth<=el.clientWidth&&getComputedStyle(el).whiteSpace==='nowrap'));
+ assert.equal(buttons.length,5);assert(buttons.every(b=>b.w>=44&&b.h>=44));assert.deepEqual(buttons.map(b=>b.id),['navBooking','bookingDockDogV485','customerMessagesV363','customerShopV414','bookingDockSettingsV485']);assert(Math.max(...buttons.map(b=>b.w))-Math.min(...buttons.map(b=>b.w))<2);
  await page.evaluate(()=>window.__passMaterial=document.querySelector('#designTicket>.lg-v3-material'));
  await page.evaluate(()=>{for(let i=0;i<12;i++){renderPassSummary();renderUpcoming();renderDog();}state.data.passes[0].used_entries=1;renderPassSummary();renderDog();});
  await page.waitForTimeout(160);
@@ -42,15 +42,15 @@ const fixture=require('./liquid-v3-fixture.cjs');
  assert((await page.evaluate(()=>customerLiquidV3Diagnostics())).contexts<=2,'inner notice does not allocate extra WebGL contexts');
  const cardStyle=await page.locator('#customerNoticeOverviewV376 [data-announcement-id]').first().evaluate(el=>{const s=getComputedStyle(el);return {background:s.backgroundColor,radius:s.borderRadius,padding:s.padding,columns:s.gridTemplateColumns}});
  assert.equal(await page.evaluate(()=>__noticeReads.length),0,'carousel does not dismiss notices');
- await page.locator('#navDog').click();await page.locator('#menuDogGroup > summary').click();await page.locator('#menuBulletinV229').click();await page.waitForTimeout(100);
+ await require('./liquid-v3-fixture.cjs').openLegacySettings(page);await page.locator('#menuDogGroup > summary').click();await page.locator('#menuBulletinV229').click();await page.waitForTimeout(100);
  assert.equal(await page.locator('#customerBulletinHistoryV229 [data-announcement-id]').count(),4);
  await page.locator('#customerBulletinHistoryV229 .customer-notice-panel-v383>.lg-v3-material').first().waitFor({state:'attached'});
  assert.equal(await page.locator('#customerBulletinHistoryV229>.lg-v3-material').count(),0,'notice sheet retains opaque outer material');
  assert(await page.locator('#customerBulletinHistoryV229 [data-announcement-id]').first().evaluate(el=>{const panel=el.querySelector('.customer-notice-panel-v383'),photo=panel.querySelector('.customer-notice-thumb-v363'),content=panel.querySelector('.customer-notice-content-v363');return content.nextElementSibling===photo&&content.getBoundingClientRect().right<=photo.getBoundingClientRect().left}),'history retains its distinct archive layout');
  if(width===390){fs.mkdirSync('/tmp/chvo-v376-screenshots',{recursive:true});await page.screenshot({path:`/tmp/chvo-v376-screenshots/notice-${type.name()}-${dogs}.png`});}
  await page.locator('#customerBulletinHistoryV229 .customer-bulletin-close-v229').click();await page.waitForTimeout(140);
- for(const id of ['navDog','navBooking']){await page.locator('#'+id).click();await page.waitForTimeout(100);assert.deepEqual(await page.locator('.bottom-nav').boundingBox(),nav);}
- await page.locator('#navDog').click();await page.waitForTimeout(150);assert(await page.locator('#menuTab .lg-v3-material').count()>0);
+ for(const id of ['navDog','navBooking']){if(id==='navDog')await require('./liquid-v3-fixture.cjs').openLegacySettings(page);else await page.locator('#'+id).click();await page.waitForTimeout(100);assert.deepEqual(await page.locator('.bottom-nav').boundingBox(),nav);}
+ await require('./liquid-v3-fixture.cjs').openLegacySettings(page);await page.waitForTimeout(150);assert(await page.locator('#menuTab .lg-v3-material').count()>0);
  assert.equal(await page.locator('#menuTab').evaluate(el=>getComputedStyle(el,'::before').display),'none','legacy menu paws are disabled; body is the sole wallpaper');
  assert(await page.locator('#menuDogGroup').evaluate(el=>{
   const style=getComputedStyle(el);

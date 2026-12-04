@@ -1,10 +1,10 @@
 {
   "version": 1,
   "base": "244b8eeac61d9526af57ce4afb51ea5b0d62f8ae",
-  "fingerprint": "e2c03a300d50131aa3aee0b25d1c13b48e37b61f0d1ebe624b97ddac7c9cb957",
+  "fingerprint": "06239a9a925f23e7f5e0bece1702432759d80f03fb14323d3b0cf090a60f26d9",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Owner-authorized v485: visual-only December strands with joined sockets and existing stocking artwork, exact December snow, overlay hat without dog card growth, and compact transport controls with white glyphs in the existing selected state. app.js, index.html and sw.js only change release stamps. Existing booking/taxi setters, requests, validation, pricing, capacity and pass behavior are untouched. Full required CI retained.",
+  "scopeEvidence": "One authorized v485 update. Scope groups: December ornament visuals and white date without a glyph stroke; overview booking CTA and five-button dock with two panels using existing screens and current push logic; exact Windows handoff for Aria portrait readiness. Preserve booking/pricing/capacity/backend and all required cross-browser release controls. Historical tests now reach legacy settings via the visible dock; no navigation/scroll/focus or data checks removed.",
   "context": {
     "source": "wiki",
     "project": "chvostikovo",
@@ -122,9 +122,9 @@
     },
     {
       "path": "tests/customer-android-dock-v389-browser.cjs",
-      "status": "current",
-      "digest": "bbfda709a85b77b7ba465b61dbf3f54f24aea99f023c2a67be3c3fa2243c6b20",
-      "evidence": "Exact test bytes unchanged; product diff is presentation only with routine build stamps. Current assertions retained under existing required CI.",
+      "status": "updated",
+      "digest": "3f050cf9c69fa9aa3d6ed944665660358ba534ee92ff6b81475b48be1face387",
+      "evidence": "Updates only affected current selectors, label/geometry or paint contracts and preserves booking, locale, accessibility, baseline scroll/optics, notifications and isolation checks; new assertions exercise the approved interactions and visible menu/CTA.",
       "assertions": [
         {
           "scenario": "Cold inline dots fit a staggered bubble and remain 1, 2, 3, 1 or static in reduced motion.",
@@ -138,7 +138,9 @@
       "isolation": {
         "strategy": "after-existing",
         "evidence": "The existing local fixture isolates these assertions from production state."
-      }
+      },
+      "securityPreserved": true,
+      "approvedContract": "Marek: seasonal visual refinements, selected date white without a dark outline; move booking into Overview and keep existing destinations, use same notification toggle; integrate the original Aria readiness repair with reduced-motion behavior preserved."
     },
     {
       "path": "tests/customer-auth-glass-v386-browser.cjs",
@@ -154,9 +156,9 @@
     },
     {
       "path": "tests/customer-auth-v418-browser.cjs",
-      "status": "current",
-      "digest": "248997b2b5f49a47a2775780d8ff000328ea8d6a1de7a4cda7856811a4350058",
-      "evidence": "Exact test bytes unchanged; product diff is presentation only with routine build stamps. Current assertions retained under existing required CI.",
+      "status": "updated",
+      "digest": "a91ceb4144b761c8af0336776618fb5263d79edfcb1cfa0c0eb612cb43c2010b",
+      "evidence": "Native handoff adds assembled loader readiness proof including slow/failed assets and both motion preferences while retaining auth, registration, and navigation checks.",
       "assertions": [
         {
           "scenario": "Compact oval shared by loading and signup; single outline overlaps the portrait edge and loading rests closer to center.",
@@ -170,13 +172,15 @@
       "isolation": {
         "strategy": "after-existing",
         "evidence": "Uses existing synthetic contexts and mocked network, with isolated state for new cases."
-      }
+      },
+      "securityPreserved": true,
+      "approvedContract": "Marek: seasonal visual refinements, selected date white without a dark outline; move booking into Overview and keep existing destinations, use same notification toggle; integrate the original Aria readiness repair with reduced-motion behavior preserved."
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
       "status": "updated",
-      "digest": "1a344c43c4e03a90de0d90fbf9e126250e0f27ed38ae572716119a0bc08ac054",
-      "evidence": "Replaced only historical exact ink and selected-direction color assertions; check white and nonzero dark glyph stroke while preserving existing tap targets, focus, real interactions, state/isolation and data protections.",
+      "digest": "338f4789f375a80dbe0ce7635894a63993c23285fe955ce6746baf812a80acab",
+      "evidence": "Updates only affected current selectors, label/geometry or paint contracts and preserves booking, locale, accessibility, baseline scroll/optics, notifications and isolation checks; new assertions exercise the approved interactions and visible menu/CTA.",
       "assertions": [
         {
           "scenario": "Public selected date and selected transport share #ff7416 with #293040 copy; actual capacity and original private/public assistant boundaries unchanged.",
@@ -191,7 +195,7 @@
         "strategy": "after-existing",
         "evidence": "Existing synthetic context and mocked network. New seasonal pixel probes restore inline styles, visibility and scroll before the original calendar/roster flows; other existing fixtures only update approved paint assertions."
       },
-      "approvedContract": "Owner-authorized v485: selected date and transport text white over existing CTA orange, with painted dark glyph border. Capacity label remains dark.",
+      "approvedContract": "Marek: seasonal visual refinements, selected date white without a dark outline; move booking into Overview and keep existing destinations, use same notification toggle; integrate the original Aria readiness repair with reduced-motion behavior preserved.",
       "securityPreserved": true
     },
     {
@@ -223,8 +227,8 @@
     {
       "path": "tests/customer-en-nav-bulletins-v422-browser.cjs",
       "status": "updated",
-      "digest": "759b16bbb3584c74ffcc9c5aa992885e4c26ca776b8c3ab1f1fabea5f44432bb",
-      "evidence": "Replaced only historical exact ink and selected-direction color assertions; check white and nonzero dark glyph stroke while preserving existing tap targets, focus, real interactions, state/isolation and data protections.",
+      "digest": "7bb22691ae6c8e4cc116d825a77dd192eba28783c8597fbba472026f8857e7d8",
+      "evidence": "Updates only affected current selectors, label/geometry or paint contracts and preserves booking, locale, accessibility, baseline scroll/optics, notifications and isolation checks; new assertions exercise the approved interactions and visible menu/CTA.",
       "assertions": [
         {
           "scenario": "SK/EN selected transport reuses exact dock orange with contrasting existing dark copy and original keyboard focus.",
@@ -239,7 +243,7 @@
         "strategy": "after-existing",
         "evidence": "Existing synthetic context and mocked network. New seasonal pixel probes restore inline styles, visibility and scroll before the original calendar/roster flows; other existing fixtures only update approved paint assertions."
       },
-      "approvedContract": "Owner-authorized v485: selected date and transport text white over existing CTA orange, with painted dark glyph border. Capacity label remains dark.",
+      "approvedContract": "Marek: seasonal visual refinements, selected date white without a dark outline; move booking into Overview and keep existing destinations, use same notification toggle; integrate the original Aria readiness repair with reduced-motion behavior preserved.",
       "securityPreserved": true
     },
     {
@@ -250,9 +254,11 @@
     },
     {
       "path": "tests/customer-followup-v376-browser.cjs",
-      "status": "current",
-      "digest": "bec02081bf110ddce35608bf843d74ef813acaaf43418836c0177fad3b3a0cc3",
-      "evidence": "Exact test bytes unchanged; product diff is presentation only with routine build stamps. Current assertions retained under existing required CI."
+      "status": "updated",
+      "digest": "c7356417c90302e803ac16a947d3e17280f727d8cab80e84abf0d740c6ce9016",
+      "evidence": "Updates only affected current selectors, label/geometry or paint contracts and preserves booking, locale, accessibility, baseline scroll/optics, notifications and isolation checks; new assertions exercise the approved interactions and visible menu/CTA.",
+      "securityPreserved": true,
+      "approvedContract": "Marek: seasonal visual refinements, selected date white without a dark outline; move booking into Overview and keep existing destinations, use same notification toggle; integrate the original Aria readiness repair with reduced-motion behavior preserved."
     },
     {
       "path": "tests/customer-guide-browser-v358.cjs",
@@ -280,9 +286,11 @@
     },
     {
       "path": "tests/customer-inbox-browser-v363.cjs",
-      "status": "current",
-      "digest": "ede7621c54806c4438d70793c7eb51089b39235ea30f7689ca9e1c1c6cb1142e",
-      "evidence": "Exact test bytes unchanged; product diff is presentation only with routine build stamps. Current assertions retained under existing required CI."
+      "status": "updated",
+      "digest": "31a7b8a458e7d18d13a0aa91b90686896310a2ef99afb5da0f9361d3b31f85e9",
+      "evidence": "Updates only affected current selectors, label/geometry or paint contracts and preserves booking, locale, accessibility, baseline scroll/optics, notifications and isolation checks; new assertions exercise the approved interactions and visible menu/CTA.",
+      "securityPreserved": true,
+      "approvedContract": "Marek: seasonal visual refinements, selected date white without a dark outline; move booking into Overview and keep existing destinations, use same notification toggle; integrate the original Aria readiness repair with reduced-motion behavior preserved."
     },
     {
       "path": "tests/customer-inbox-v363.cjs",
@@ -292,9 +300,11 @@
     },
     {
       "path": "tests/customer-ios-menu-v426-browser.cjs",
-      "status": "current",
-      "digest": "0116bc90e493a65a0e838738c85871fdf998bbf6712fe5f4989cfdcf53620d12",
-      "evidence": "Exact test bytes unchanged; product diff is presentation only with routine build stamps. Current assertions retained under existing required CI."
+      "status": "updated",
+      "digest": "014981422c1ed3daff2c7ff0b17b273f3c80203267458c9ec9818c92d5281292",
+      "evidence": "Updates only affected current selectors, label/geometry or paint contracts and preserves booking, locale, accessibility, baseline scroll/optics, notifications and isolation checks; new assertions exercise the approved interactions and visible menu/CTA.",
+      "securityPreserved": true,
+      "approvedContract": "Marek: seasonal visual refinements, selected date white without a dark outline; move booking into Overview and keep existing destinations, use same notification toggle; integrate the original Aria readiness repair with reduced-motion behavior preserved."
     },
     {
       "path": "tests/customer-legal-v411.cjs",
@@ -305,8 +315,8 @@
     {
       "path": "tests/customer-liquid-browser-v364.cjs",
       "status": "updated",
-      "digest": "872ae7a088e7d95f79b3f8ce569d6fd10cc83b37472a95941c5bf3dd16d61d73",
-      "evidence": "Replaced only historical exact ink and selected-direction color assertions; check white and nonzero dark glyph stroke while preserving existing tap targets, focus, real interactions, state/isolation and data protections.",
+      "digest": "e0f84c7116ff6acea90f736fed6882718a8382ae37b406c037980af61d51332c",
+      "evidence": "Updates only affected current selectors, label/geometry or paint contracts and preserves booking, locale, accessibility, baseline scroll/optics, notifications and isolation checks; new assertions exercise the approved interactions and visible menu/CTA.",
       "assertions": [
         {
           "scenario": "Selected date uses active dock orange #ff7416 and existing dark #293040 ink, without a new selected outline.",
@@ -321,15 +331,15 @@
         "strategy": "after-existing",
         "evidence": "Existing synthetic context and mocked network. New seasonal pixel probes restore inline styles, visibility and scroll before the original calendar/roster flows; other existing fixtures only update approved paint assertions."
       },
-      "approvedContract": "Owner-authorized v485: selected date and transport text white over existing CTA orange, with painted dark glyph border. Capacity label remains dark.",
+      "approvedContract": "Marek: seasonal visual refinements, selected date white without a dark outline; move booking into Overview and keep existing destinations, use same notification toggle; integrate the original Aria readiness repair with reduced-motion behavior preserved.",
       "securityPreserved": true
     },
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
       "status": "updated",
-      "digest": "ccb96e89e7115ef2988fe7b9787961a409204cec75eb117b9c9523513e389e17",
-      "evidence": "Checks current geometry and painted pixels, season and transparent scroll, preserved real capacity ratio and keyboard outline, independent pair controls and switching transports without submitting.",
-      "approvedContract": "Owner 2026-12-04: both calendar strands with three alternating stockings and two bulbs, fixed overview joins, lowered hat without stretching the dog card, static December-only snow, white selected date/control, compact single-dog row with three existing transport directions.",
+      "digest": "30140d72c6fb6d632e0062b39639b1d0a7c50081284ddafda915214dba69df1c",
+      "evidence": "Updates only affected current selectors, label/geometry or paint contracts and preserves booking, locale, accessibility, baseline scroll/optics, notifications and isolation checks; new assertions exercise the approved interactions and visible menu/CTA.",
+      "approvedContract": "Marek: seasonal visual refinements, selected date white without a dark outline; move booking into Overview and keep existing destinations, use same notification toggle; integrate the original Aria readiness repair with reduced-motion behavior preserved.",
       "securityPreserved": true,
       "assertions": [
         {
@@ -394,9 +404,11 @@
     },
     {
       "path": "tests/customer-mobile-v393-browser.cjs",
-      "status": "current",
-      "digest": "1c1f01e68c8b19c9334f0b91be81537a1629cd262f70dd1f8e78884c421d0280",
-      "evidence": "Exact test bytes unchanged; product diff is presentation only with routine build stamps. Current assertions retained under existing required CI."
+      "status": "updated",
+      "digest": "98e7aa03e29038faa7bb1cf36e8c172231b488162b81363041889a96f14fa979",
+      "evidence": "Updates only affected current selectors, label/geometry or paint contracts and preserves booking, locale, accessibility, baseline scroll/optics, notifications and isolation checks; new assertions exercise the approved interactions and visible menu/CTA.",
+      "securityPreserved": true,
+      "approvedContract": "Marek: seasonal visual refinements, selected date white without a dark outline; move booking into Overview and keep existing destinations, use same notification toggle; integrate the original Aria readiness repair with reduced-motion behavior preserved."
     },
     {
       "path": "tests/customer-mobile-v393.cjs",
@@ -424,9 +436,11 @@
     },
     {
       "path": "tests/customer-polish-v396-browser.cjs",
-      "status": "current",
-      "digest": "97360cda57daaabadf3895c041dce943b23468c651ca595f9cdd54dd644fe5bb",
-      "evidence": "Exact test bytes unchanged; product diff is presentation only with routine build stamps. Current assertions retained under existing required CI."
+      "status": "updated",
+      "digest": "461b01f36ef744c5dac05f8e7a425cfec312076251ec614c3f9a9c97d9a34355",
+      "evidence": "Updates only affected current selectors, label/geometry or paint contracts and preserves booking, locale, accessibility, baseline scroll/optics, notifications and isolation checks; new assertions exercise the approved interactions and visible menu/CTA.",
+      "securityPreserved": true,
+      "approvedContract": "Marek: seasonal visual refinements, selected date white without a dark outline; move booking into Overview and keep existing destinations, use same notification toggle; integrate the original Aria readiness repair with reduced-motion behavior preserved."
     },
     {
       "path": "tests/customer-polls-pilot-v432-browser.cjs",
@@ -484,9 +498,11 @@
     },
     {
       "path": "tests/customer-reels-v385-browser.cjs",
-      "status": "current",
-      "digest": "f4525c2730d3c9fd338001c7ed36ff3bb53ffc23a62ec108cd91cba90965f9c2",
-      "evidence": "Exact test bytes unchanged; product diff is presentation only with routine build stamps. Current assertions retained under existing required CI."
+      "status": "updated",
+      "digest": "c21ebb8cfb394a17714d8dae565b817bfa4b3afdad8ce7380a357ba066e57bd7",
+      "evidence": "Updates only affected current selectors, label/geometry or paint contracts and preserves booking, locale, accessibility, baseline scroll/optics, notifications and isolation checks; new assertions exercise the approved interactions and visible menu/CTA.",
+      "securityPreserved": true,
+      "approvedContract": "Marek: seasonal visual refinements, selected date white without a dark outline; move booking into Overview and keep existing destinations, use same notification toggle; integrate the original Aria readiness repair with reduced-motion behavior preserved."
     },
     {
       "path": "tests/customer-release-contract.cjs",
@@ -508,9 +524,11 @@
     },
     {
       "path": "tests/customer-scroll-optics-v389-browser.cjs",
-      "status": "current",
-      "digest": "dff158575c6631797ca8c138946b6d7af094498fc8fdaba22b8f9b22ddc6a13c",
-      "evidence": "Exact test bytes unchanged; product diff is presentation only with routine build stamps. Current assertions retained under existing required CI."
+      "status": "updated",
+      "digest": "a2fa6b1b3e3589a8d330895fea75b3143afdf923753f9da9349dfea31a9ccdfe",
+      "evidence": "Updates only affected current selectors, label/geometry or paint contracts and preserves booking, locale, accessibility, baseline scroll/optics, notifications and isolation checks; new assertions exercise the approved interactions and visible menu/CTA.",
+      "securityPreserved": true,
+      "approvedContract": "Marek: seasonal visual refinements, selected date white without a dark outline; move booking into Overview and keep existing destinations, use same notification toggle; integrate the original Aria readiness repair with reduced-motion behavior preserved."
     },
     {
       "path": "tests/customer-session-rotation-browser.cjs",
@@ -614,9 +632,9 @@
     },
     {
       "path": "tests/liquid-v3-fixture.cjs",
-      "status": "current",
-      "digest": "921431e895d70921a0849f431ca1c395a0e79c6db704d451747379b8b5cb834c",
-      "evidence": "Exact test bytes unchanged; product diff is presentation only with routine build stamps. Current assertions retained under existing required CI.",
+      "status": "updated",
+      "digest": "c384a9ceec39024095b98d90df03bdec070ba98a92eeead5846baadcf7ec8e9b",
+      "evidence": "Shared synthetic browser fixture supports cold boot and normal post-login rendering; helper enters the existing settings route using the new visible menu, preserving test privacy and environment boundaries.",
       "assertions": [
         {
           "scenario": "tests/liquid-v3-fixture.cjs",
@@ -632,13 +650,15 @@
       "isolation": {
         "strategy": "fresh-context",
         "evidence": "Synthetic photos are opt-in only per newly created fixture context; original callers retain defaults."
-      }
+      },
+      "securityPreserved": true,
+      "approvedContract": "Marek: seasonal visual refinements, selected date white without a dark outline; move booking into Overview and keep existing destinations, use same notification toggle; integrate the original Aria readiness repair with reduced-motion behavior preserved."
     },
     {
       "path": "tests/loading-motion-v317.cjs",
-      "status": "current",
-      "digest": "d854ddb313c66384473129f3129c96e5610ccd01ce3b92d1427de4429ecf2775",
-      "evidence": "Exact test bytes unchanged; product diff is presentation only with routine build stamps. Current assertions retained under existing required CI.",
+      "status": "updated",
+      "digest": "52bbed233f02935a8bcfa6a16dbf2252bae02870d0783943b598b4babd9542cd",
+      "evidence": "Native handoff adds assembled loader readiness proof including slow/failed assets and both motion preferences while retaining auth, registration, and navigation checks.",
       "assertions": [
         {
           "scenario": "Cold Aria hat appears only in December by Europe/Bratislava without altering readiness.",
@@ -652,7 +672,9 @@
       "isolation": {
         "strategy": "after-existing",
         "evidence": "The existing local fixture isolates these assertions from production state."
-      }
+      },
+      "securityPreserved": true,
+      "approvedContract": "Marek: seasonal visual refinements, selected date white without a dark outline; move booking into Overview and keep existing destinations, use same notification toggle; integrate the original Aria readiness repair with reduced-motion behavior preserved."
     },
     {
       "path": "tests/reservation-taxi-v327.mjs",

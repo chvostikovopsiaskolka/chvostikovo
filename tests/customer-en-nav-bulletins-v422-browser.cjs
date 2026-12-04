@@ -79,7 +79,7 @@ async function customerUpdateV477(browser,engine,dogs,width){
    await expect(noTransport).toBeVisible();
    const selectedTransportPaint=el=>{const s=getComputedStyle(el);return [s.backgroundColor,s.color,s.textShadow,s.webkitTextStrokeColor,parseFloat(s.webkitTextStrokeWidth)>=1];};
    const expectedTransportPaint=['rgb(255, 116, 22)','rgb(255, 255, 255)','none','rgb(88, 50, 31)',true];
-   const activeDockOrange=await page.locator('#navBookAddV220').evaluate(el=>getComputedStyle(el).backgroundColor);
+   const activeDockOrange=await page.locator('#navBooking').evaluate(el=>getComputedStyle(el).backgroundColor);
    assert.equal(activeDockOrange,'rgb(255, 116, 22)','active booking dock remains unchanged');
    assert.deepEqual(await noTransport.evaluate(selectedTransportPaint),expectedTransportPaint);
    const withTransport=group.locator('[data-taxi-toggle]');
@@ -132,10 +132,10 @@ async function customerUpdateV477(browser,engine,dogs,width){
    });
    await page.waitForFunction(()=>document.querySelector('#navBooking')?.textContent?.includes('Overview'));
    await expect(page.locator('#navBooking')).toHaveText(/Overview/);
-   await expect(page.locator('#navBookAddV220')).toHaveText(/Book a place/);
+   await expect(page.locator('#bookingOverviewActionV485')).toHaveText(/Book for my dog/);
    await expect(page.locator('#customerMessagesV363')).toHaveText(/Messages/);
    await expect(page.locator('#customerShopV414')).toHaveText(/Shop/);
-   await page.locator('#navBookAddV220').click();
+   await page.locator('#bookingOverviewActionV485').click();
    await page.waitForFunction(()=>document.querySelector('#bookingPickerV37')&&!document.querySelector('#bookingPickerV37').classList.contains('hidden'));
    await expect(page.locator('#bookingPickerTitleV37')).toHaveText(/Bookings|Choose a day/);
    assert.equal(await page.locator('#bookingPickerV37 #designReservationNotice,#bookingPickerV37 #designWeekDeadline').count(),0);
@@ -210,7 +210,7 @@ async function customerUpdateV477(browser,engine,dogs,width){
      'archive-only announcement must not appear in featured Overview');
    assert.equal(await page.locator('#menuDogGroup > summary .customer-dog-unread-v421').innerText(),'1',
      'My dog must show the unread badge for archive-only announcement');
-   await page.locator('#navDog').click();
+   await require('./liquid-v3-fixture.cjs').openLegacySettings(page);
    assert(await page.locator('#menuDogGroup > summary .customer-dog-unread-v421').isVisible());
    await page.evaluate(()=>window.ChvostikovoLocale.setLanguage('en'));
    assert.match(await page.locator('#menuDogGroup > summary').getAttribute('aria-label'),/My dog, 1 unread announcement/);
