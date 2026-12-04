@@ -1,19 +1,19 @@
 {
   "version": 1,
-  "base": "223f41fd4eba22fad75e383fbbd9fc541adac000",
-  "fingerprint": "5b73eea001da238d0f4166f27d156d1dbb52089c3355c73db59d350cd3169e79",
+  "base": "a0bfa25f4c1fb899451882b2ac5bc9a247a510f8",
+  "fingerprint": "f2e0f9506af81372790538791aef2a076d416ffbb7a61e2daf41ce96bb4bcb9b",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "PWA v478 only: exact transparent public Aria asset reused locally on the new-account form, not loader. Confirm your dates and white-on-orange chosen No transport, booking drag uses existing full pink feed. Motion/contrast changes scoped to menu and booking, links/states/input behavior untouched. Existing qa-test-sync decodes Git show output as UTF-8 before hashing, including the WebP; raw asset identity independently retained as Git blob 26063fb1 and SHA-256 3d66c2db.",
+  "scopeEvidence": "Isolated PWA v479. Restore gradient following round booking knob with the same completion/idempotency/haptic behavior. Same dark orange within accessible mutually exclusive existing taxi controls and selected day; green pass pill; whole menu/calendar press without color/filter/opacity whitening. Move exact passive Aria to existing cold boot with reduced-motion treatment and natural SK/EN; untouched loading lifecycle and return flows.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
     "route": "CHV-BOOKING",
-    "snapshotSha": "ffcf71e889900453e016d7649135918cd642ee0c",
+    "snapshotSha": "1906b509fa095bb26bb5a5d4782e9397c9e1be54",
     "applied": [
-      "Current APP-01 visual checklist and marketing portrait reuse boundary: welcome only in explicit signup; runtime loader, regular user and app access unaffected.",
-      "QA-SCOPE-01: known existing customer fixture coverage, exact-diff receipt, mandatory verify and Chromium/WebKit, no native/backend changes.",
-      "Booking visual contract only: keep date/selection, transport payload and ownership, focus, haptics, and server-accepted/pending transitions."
+      "APP-01 release scope: decorative Aria boot-only, existing lifecycle, exact previously approved asset unchanged, no weather/storage/backend/native changes.",
+      "Morning pilot scoped the exact existing receipt's 60 customer-owned test members before implementation. Named selectors exposed auth fixture for retired signup Aria, Android dock cold-boot fixture, bilingual and Liquid swipe/press/ordinary calendar checks, late Bella selected tile/taxi/pass guard. Locale VM old markup still validates historical copy/canonical localization and isn't changed; fixed dock opacity tests out of scope and retained.",
+      "QA-SCOPE-01: no selector/fallback/CI change; exact receipt and normal both-engine gates."
     ]
   },
   "tests": [
@@ -121,10 +121,10 @@
     },
     {
       "path": "tests/customer-android-dock-v389-browser.cjs",
-      "digest": "61b1fd4665dc749cae3a9b4eeed7295601de270ef8798adac5aa697335d3d8de",
+      "digest": "6a0e9f5e1376afc6452d5d043b240a51d49cfcc838cafbc82f5506d4adc11500",
       "status": "updated",
-      "evidence": "The existing rubber proof runs on both PWA engines and retains short/long, noncancelable, horizontal/pinch, fixed profile/dock and reduced-motion native behavior checks. Query the current DOM after navigation.",
-      "approvedContract": "Marek: explicit Chvostikovo customer-app update, 2026-12-03. The existing rubber proof runs on both PWA engines and retains short/long, noncancelable, horizontal/pinch, fixed profile/dock and reduced-motion native behavior checks. Query the current DOM after navigation.",
+      "evidence": "Real cold-boot portrait decode/left peek, centered SK/EN bubble and decorative dots, nonblocking attributes and reduced-motion/regular presentation state; prove in-app loader exclusion and held whole menu summary scale/paint/width without shifting dock. Existing paws, indicators, boot and navigation checks stay.",
+      "approvedContract": "Marek explicitly corrected boot placement, feedback, accessible visual taxi/day and swipe gradient. Booking/Auth/membership/payload/focus/ready-pending-success guarantees remain.",
       "securityPreserved": true
     },
     {
@@ -141,18 +141,18 @@
     },
     {
       "path": "tests/customer-auth-v418-browser.cjs",
-      "digest": "bb5b4024b92394affad0e37e52744f73907fcfe9e1ce81c4168155609d968b54",
+      "digest": "85615a11146fc9a893ea3a7995fb9c197937392d202042fe2df50c4240c8d8e6",
       "status": "updated",
-      "evidence": "Same explicit signup/login fixture (320/360/390/430). Verify image decodes, clipped left with centered bubble and no controls, SK/EN round trip, absent on existing-user app/login and existing scroll, keyboard, error, and recovery controls still work.",
-      "approvedContract": "Marek approved new-user welcome and visual-only booking/menu feedback; existing auth, booking/taxi, user data and focus safeguards retained.",
+      "evidence": "Assert new exact portrait absent from signup and boot hidden in returning login; existing scrolling, password, recovery, error and duplicate-send protections untouched.",
+      "approvedContract": "Marek explicitly corrected boot placement, feedback, accessible visual taxi/day and swipe gradient. Booking/Auth/membership/payload/focus/ready-pending-success guarantees remain.",
       "securityPreserved": true
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
-      "digest": "4d2a4d2ffbc81b3a57817885d284e128eda1cd8270205a732b3c85119d14ede3",
+      "digest": "727bd72f074365d7e7c186c541602cf451198a7bca04bcd289da208ec339864b",
       "status": "updated",
-      "evidence": "Unchanged regression retained from the verified v476 baseline. No change to its API, authorization or data contract; required CI remains enabled. Existing account-switch/logout fixture reports every page error; Safari WebKit run 47075845018 detected a ResizeObserver loop, so layout writes are coalesced out of resize delivery with lifecycle cleanup; the no-error assertion and privacy assertions remain unchanged. Raw 47241954439 reached this late legacy check, which still required white selected paint. Assert the approved actual background and foreground together, retain accessibility state and all lifecycle, switching and payload checks.",
-      "approvedContract": "The approved selected No transport control stays a solid accessible orange with white label. Keep selected, ownership, mode and no-error invariants.",
+      "evidence": "Assert actual selected day and taxi segment same dark orange with white, dark green/white round pass badge retaining original computed Vstup 4 z 10 and transport payload/geometry/privacy/switch/logout invariants.",
+      "approvedContract": "Marek explicitly corrected boot placement, feedback, accessible visual taxi/day and swipe gradient. Booking/Auth/membership/payload/focus/ready-pending-success guarantees remain.",
       "securityPreserved": true
     },
     {
@@ -171,10 +171,10 @@
     },
     {
       "path": "tests/customer-en-nav-bulletins-v422-browser.cjs",
-      "digest": "f772d079aafe0d48aeae15adf03e09a362c60d54894ef6531b8396b90781e10f",
+      "digest": "d551b6e55ee58d7ca29123437ed63a59d48e007be44197eaf7c0a3bc700d709c",
       "status": "updated",
-      "evidence": "SK/EN, disabled/success/pending and protected customer flows retained; test full pink during short drag and reset/no submit, actual no-whiten static reduced-motion outline, accessible solid selected no-transport state and new title.",
-      "approvedContract": "Marek approved new-user welcome and visual-only booking/menu feedback; existing auth, booking/taxi, user data and focus safeguards retained.",
+      "evidence": "Real held full calendar tile geometry and unchanged background/border/opacity/filter, static reduced motion, two keyboard-visible 44 px taxi controls and natural labels/title; verifies actual pointer drag displacement/fill and no short submit. Existing pending/success privacy and navigation unchanged.",
+      "approvedContract": "Marek explicitly corrected boot placement, feedback, accessible visual taxi/day and swipe gradient. Booking/Auth/membership/payload/focus/ready-pending-success guarantees remain.",
       "securityPreserved": true
     },
     {
@@ -239,10 +239,10 @@
     },
     {
       "path": "tests/customer-liquid-browser-v364.cjs",
-      "digest": "4be3c153c85d7c647f126e9e69d1a45deb54b547b16283623f2bf0999e79435b",
+      "digest": "5ba553d8dd68f37b1ed71b4a667c9768a52f3a93e78727da860a0eaabeb02cf9",
       "status": "updated",
-      "evidence": "Raw CI 47239041922 found existing 25% paint expectations across all 12 calendars even though new SK/EN and Aria suites passed. Assert 100% pink visual fill on a quarter drag; keep reset, no short submit, exact long rejected request, recovery and other checks.",
-      "approvedContract": "Use full pink fill during active swipe; all functional swipe, taxi, retry and fallback invariants remain.",
+      "evidence": "Exact synthesized 0/quarter/half drag and position, pointer cancellation/reset/no submit, normal pink gradient without filter/opacity, long failure/rehabilitation retained. New accessible day paint asserted without changing reservation states.",
+      "approvedContract": "Marek explicitly corrected boot placement, feedback, accessible visual taxi/day and swipe gradient. Booking/Auth/membership/payload/focus/ready-pending-success guarantees remain.",
       "securityPreserved": true
     },
     {

@@ -10,8 +10,8 @@
   // Feedback stays on the tapped control; never scale or move the dock itself.
   const feedbackTimersV476=new WeakMap();
   document.addEventListener('click',event=>{
-    const control=event.target?.closest?.('.bottom-nav button,.bottom-nav a[href],#appView button,.booking-picker-v37 button,.design-modal button,#dogDetailsModal button');
-    if(!control||control.disabled||control.closest('[inert],.hidden')||control.id==='bookingPickerSubmitV37')return;
+    const control=event.target?.closest?.('.bottom-nav button,.bottom-nav a[href],#appView button,#menuTab summary,#menuTab a[href],.booking-picker-v37 button,.design-modal button,#dogDetailsModal button');
+    if(!control||control.disabled||control.getAttribute('aria-disabled')==='true'||control.closest('[inert],.hidden')||control.id==='bookingPickerSubmitV37')return;
     if(control.closest('.bottom-nav')){clearTimeout(feedbackTimersV476.get(control));control.classList.add('nav-feedback-v476');feedbackTimersV476.set(control,setTimeout(()=>control.classList.remove('nav-feedback-v476'),420));}
     else {
       const feedback=node=>{if(!node?.isConnected)return;clearTimeout(feedbackTimersV476.get(node));node.classList.add('tap-feedback-v477');feedbackTimersV476.set(node,setTimeout(()=>node.classList.remove('tap-feedback-v477'),360));};

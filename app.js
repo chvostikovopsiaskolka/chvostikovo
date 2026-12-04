@@ -83,8 +83,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v478';
-const APP_VERSION='2.0.151';
+const APP_BUILD='v479';
+const APP_VERSION='2.0.152';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -3009,7 +3009,7 @@ async function evaluate(){if(!state.session||!state.data)return;window.__custome
       const mode=pickerTaxiV254(date,d.id),open=expandedDate===date,active=mode!=='none';
       const attrs=' data-taxi-date="'+date+'" data-taxi-dog="'+Number(d.id)+'"';
       const choice=(id,label)=>'<button type="button" data-taxi-mode="'+id+'"'+attrs+' aria-pressed="'+(mode===id)+'">'+label+'</button>';
-      return '<div class="taxi-dog-v459">'+(pairBookingV254?'<strong>'+esc(d.name)+'</strong>':'')+'<div class="taxi-grid-v459"><button type="button" data-taxi-none="true"'+attrs+' aria-pressed="'+(!active&&!open)+'">Bez odvozu</button><button type="button" data-taxi-toggle="'+date+'"'+attrs+' aria-expanded="'+open+'" aria-pressed="'+(active||open)+'">🚕 S odvozom</button></div>'+(open?'<div class="taxi-grid-v459 taxi-directions-v459">'+choice('pickup','Do škôlky')+choice('pickup_dropoff','Do/zo škôlky')+choice('dropoff','Zo škôlky')+'</div>':'')+'</div>';
+      return '<div class="taxi-dog-v459">'+(pairBookingV254?'<strong>'+esc(d.name)+'</strong>':'')+'<div class="taxi-grid-v459 taxi-switch-v479" role="group" aria-label="Odvoz"><button type="button" data-taxi-none="true"'+attrs+' aria-pressed="'+(!active&&!open)+'">Bez odvozu</button><button type="button" data-taxi-toggle="'+date+'"'+attrs+' aria-expanded="'+open+'" aria-pressed="'+(active||open)+'">🚕 S odvozom</button></div>'+(open?'<div class="taxi-grid-v459 taxi-directions-v459">'+choice('pickup','Do škôlky')+choice('pickup_dropoff','Do/zo škôlky')+choice('dropoff','Zo škôlky')+'</div>':'')+'</div>';
     }).join('');
   }
   // Read-only estimate, never a booking or a debit. Uncertain assignments omit the ordinal.
@@ -3597,7 +3597,7 @@ async function evaluate(){if(!state.session||!state.data)return;window.__custome
       if(Math.abs(e.clientY-gesture.y)>24&&Math.abs(e.clientX-gesture.x)<Math.abs(e.clientY-gesture.y)){reset();return;}
       gesture.moved=Math.min(gesture.travel,Math.max(0,e.clientX-gesture.x));
       button.style.setProperty('--booking-swipe-x-v474',gesture.moved+'px');
-      button.style.setProperty('--booking-swipe-fill-v476',gesture.moved>0?'100%':'0%');
+      button.style.setProperty('--booking-swipe-fill-v476',(gesture.moved/gesture.travel*100).toFixed(2)+'%');
       if(!gesture.armed&&gesture.moved>=gesture.travel*.82){gesture.armed=true;customerHapticV476(15);}
     });
     button.addEventListener('pointerup',e=>{

@@ -51,3 +51,20 @@
 /* Approved white cold boot: keep the lifecycle and in-app loading independent. */
 #loading.loading-screen.loading-concept:not(.in-app){background:#fff!important}
 .customer-boot-message-v474{max-width:calc(100% - 44px);font-size:clamp(11px,3.55vw,14px);font-weight:850;text-shadow:none;white-space:nowrap}
+
+/* Presentation only: Aria shares the existing cold boot, never the in-app loader. */
+.customer-boot-aria-v479{position:relative;display:grid;place-items:center;width:100%;margin-block-start:-34px}
+.customer-boot-aria-head-v479{
+ position:absolute;inset-inline-start:-15px;top:50%;width:clamp(72px,23vw,120px);height:auto;
+ transform:translateY(-56%);pointer-events:none;
+}
+.customer-boot-aria-v479 .customer-boot-message-v474{
+ box-sizing:border-box;width:min(64%,300px);margin:0;padding:9px 10px;
+ background:#fff6fa;border:1px solid #eed1e0;border-radius:15px 15px 15px 7px;
+ font-size:clamp(12px,3.8vw,15px);line-height:1.35;color:#62334b;white-space:normal;
+}
+.customer-boot-indicator-v479{text-align:center;margin-top:3px}
+@media(prefers-reduced-motion:no-preference){
+ .customer-boot-aria-head-v479{animation:customer-boot-aria-enter-v479 330ms cubic-bezier(.2,.8,.25,1) both}
+ @keyframes customer-boot-aria-enter-v479{from{translate:-100% 0}to{translate:0 0}}
+}
