@@ -4171,6 +4171,11 @@ async function assertReviewCandidate(browser,engine){
             await page.waitForURL(u=>u.pathname===shortcutTarget);
             await page.locator('#aria-puppy-check [data-aria-puppy-step="age"]').waitFor({state:'visible'});
             await page.goto(url.href,{waitUntil:'domcontentloaded'});
+            // Our per-document storage reset recreates the initial consent notice.
+            // Finish this new fixture before testing that Learn more opens no dialog.
+            const homeReturnNotice=page.locator('[data-cookie-consent][role="dialog"]');
+            await homeReturnNotice.locator('[data-cookie-action="necessary"]').click({timeout:10000});
+            await homeReturnNotice.waitFor({state:'hidden',timeout:10000});
             await page.evaluate(() => window.scrollTo(0, 0));
           }
           if (/This page didn.t load|Stránku sa nepodarilo načítať/i.test(await page.locator('body').innerText())) throw new Error('Cookie selection crashed the page');
@@ -4536,6 +4541,16 @@ async function assertReviewCandidate(browser,engine){
                 }
                 if (width >= 1024 && !await hero.locator('[data-lead-step-form]:visible').first().isVisible())
                   throw new Error('Desktop home guided form missing');
+                if(width===320){
+                  // Reordering puts this intentionally lazy image outside the
+                  // initial fetch range. Verify the real asset before measuring.
+                  const image=page.locator('img[data-schoolmates-cutout]');
+                  await image.scrollIntoViewIfNeeded({timeout:10000});
+                  await page.waitForFunction(el=>el.complete&&el.naturalWidth>0,
+                    await image.elementHandle({timeout:5000}),{timeout:10000});
+                  await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+                  await page.waitForFunction(()=>scrollY<5,null,{timeout:5000});
+                }
                 const layout = await page.evaluate(expectedTitle => {
                   const ids=['top','prva-navsteva','preco-chvostikovo','o-nas','cennik','recenzie-dalsie','podmienky','psie-priatelstva','priestory','starostlivost','preco','prva-navsteva-form','faq','informujte-sa'];
                   const nodes=ids.map(id=>document.getElementById(id));

@@ -26,7 +26,7 @@
       "status": "updated",
       "approvedContract": "Compact Puppy contact; HOME first visit directly after Hero reviews, requirements before application and facilities before care; HOME Puppy link, three shared onboarding steps, five admission rules, three vaccination bullets and consistent four-month entry guidance.",
       "securityPreserved": true,
-      "evidence": "Local WebKit across five marketing routes (320/390/1440), exact ordered HOME layout, target destination and navigation sizing, unchanged EN route, age on three pricing surfaces and responsive H2 proofs. Exact checkout retains real Puppy browser synthetic handoff and independent Forms workflow; initial hosted run 47303320264 exposed stale sibling assumptions, now strict assertions reflect direct owner correction and no weakening. Hosted independent forms 47307016132 found an unchanged structural fixture still requiring the removed SK inline checker. That assertion now demands the dedicated route’s existing consent + age/vaccines handoff and still requires EN inline attribution. HOME browser order fixture distinguishes the fixed navigation from content, while still requiring exact adjacency of sections. Hosted runtime 47307551263 passed the exact dock order but both engines timed out attempting the replaced Slovak Why shortcut. The actual Slovak First visit link is now clicked and its hash and scroll position are verified; English Why and Facilities checks remain.",
+      "evidence": "Local WebKit across five marketing routes (320/390/1440), exact ordered HOME layout, target destination and navigation sizing, unchanged EN route, age on three pricing surfaces and responsive H2 proofs. Exact checkout retains real Puppy browser synthetic handoff and independent Forms workflow; initial hosted run 47303320264 exposed stale sibling assumptions, now strict assertions reflect direct owner correction and no weakening. Hosted independent forms 47307016132 found an unchanged structural fixture still requiring the removed SK inline checker. That assertion now demands the dedicated route’s existing consent + age/vaccines handoff and still requires EN inline attribution. HOME browser order fixture distinguishes the fixed navigation from content, while still requiring exact adjacency of sections. Hosted runtime 47307551263 passed the exact dock order but both engines timed out attempting the replaced Slovak Why shortcut. The actual Slovak First visit link is now clicked and its hash and scroll position are verified; English Why and Facilities checks remain. Hosted runtime 47309954122 passed bilingual clicks on both browsers; fresh HOME had an expected cookie notice after navigation with the per-document storage reset, and reordered reviews placed the intentionally lazy cutout outside WebKit initial fetch range. Local WebKit checked the recreated notice and actual decoded image. Preserve the existing no-dialog assertion and all layout/geometry checks.",
       "assertions": [
         {
           "scenario": "Puppy contact handoff",
@@ -52,6 +52,11 @@
           "scenario": "Desktop shortcuts scroll to the published section",
           "before": "Slovak fixture clicked a removed Why shortcut after validating the new shortcut set.",
           "after": "Slovak fixture clicks First visit and verifies its hash and scroll; English still clicks Why and verifies hash and scroll; Facilities retains active styling and position."
+        },
+        {
+          "scenario": "HOME fixtures use a settled document and real photo pixels",
+          "before": "A fresh HOME navigation recreated the consent notice, and a lazy image outside the viewport was sampled before loading.",
+          "after": "Dismiss actual fresh notice before confirming Learn more opens no dialog; scroll to lazy image, require complete and positive naturalWidth, restore top and keep every original layout assertion."
         }
       ],
       "retained": [
@@ -61,7 +66,7 @@
         "strategy": "after-existing",
         "evidence": "Uses current fresh pages and established intercepted synthetic submission without real side effects; geometry assertions do not mutate prior interactions."
       },
-      "digest": "c001f455fa85788a6bdfa11d53d70c951a085f191a65f18e7538ee167d4056de"
+      "digest": "1ea4788f0ba13b312e1fe8ea6c0dd257a0a27dc4fde85ecdc50571acde375692"
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
@@ -70,5 +75,5 @@
       "digest": "e2df9812a0998cea0a3c59f165d542056d8726cbce177c46ec02e162b7efca2b"
     }
   ],
-  "fingerprint": "463a4671fda9ed6f1de7fd28445c06578b660447e7375e9767306df1a3cd7219"
+  "fingerprint": "720cd90541ecc75da411df8dcc7473c2edc430006a2c70fa7a312a70e996b513"
 }
