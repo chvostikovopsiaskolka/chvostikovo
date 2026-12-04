@@ -4,7 +4,7 @@ const {chromium,webkit}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'
 const fixture=require('./liquid-v3-fixture.cjs');
 (async()=>{
  const engine=process.env.V3_ENGINE==='webkit'?webkit:chromium;
- const browser=await engine.launch(engine===chromium?{executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']}:{});
+ const browser=await engine.launch(engine===chromium?{executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']}:{executablePath:process.env.WEBKIT_PATH||undefined});
  try{
   if(!process.argv.includes('--aria-only'))for(const width of [320,360,390,430]){
    const {page}=await fixture(browser,1,width,engine.name());
@@ -17,15 +17,15 @@ const fixture=require('./liquid-v3-fixture.cjs');
    await welcome.locator('img').evaluate(async img=>{await img.decode();await Promise.all(img.getAnimations().map(a=>a.finished.catch(()=>{})));});
    const welcomeLayout=await welcome.evaluate(el=>{
     const row=el.getBoundingClientRect(),image=el.querySelector('img'),im=image.getBoundingClientRect(),bubble=el.querySelector('p').getBoundingClientRect();
-    return {decoded:image.naturalWidth===1024&&image.naturalHeight===893,peek:im.left<row.left&&im.right>row.left+28,center:Math.abs((row.left+row.right-bubble.left-bubble.right)/2)<1,fit:bubble.left>=0&&bubble.right<=innerWidth,controls:el.querySelectorAll('button,a,input').length,access:image.alt};
+    return {decoded:image.naturalWidth===1024&&image.naturalHeight===893,portraitFits:im.left>=row.left&&im.right<=bubble.left,static:getComputedStyle(image).animationName==='none',fit:bubble.left>=0&&bubble.right<=innerWidth,controls:el.querySelectorAll('button,a,input').length,access:image.alt};
    });
-   assert.deepEqual(welcomeLayout,{decoded:true,peek:true,center:true,fit:true,controls:0,access:''});
-   assert.equal(await welcome.locator('p').textContent(),'Už len pár údajov a ste v škôlke.');
+   assert.deepEqual(welcomeLayout,{decoded:true,portraitFits:true,static:true,fit:true,controls:0,access:''});
+   assert.equal(await welcome.locator('p').textContent(),'Už len pár údajov a ste v škôlke…');
    if(width===390){
     await page.evaluate(()=>window.ChvostikovoLocale.setLanguage('en'));
-    await page.waitForFunction(()=>document.querySelector('.signup-aria-welcome-v478 p').textContent==='Just a few more details and you’re in daycare.');
+    await page.waitForFunction(()=>document.querySelector('.signup-aria-welcome-v478 p').textContent==='Just a few more details and you’re in daycare…');
     await page.evaluate(()=>window.ChvostikovoLocale.setLanguage('sk'));
-    await page.waitForFunction(()=>document.querySelector('.signup-aria-welcome-v478 p').textContent==='Už len pár údajov a ste v škôlke.');
+    await page.waitForFunction(()=>document.querySelector('.signup-aria-welcome-v478 p').textContent==='Už len pár údajov a ste v škôlke…');
    }
    const scroller=page.locator('#authView');
    await page.waitForTimeout(80);
@@ -85,10 +85,10 @@ const fixture=require('./liquid-v3-fixture.cjs');
     const row=page.locator('.signup-aria-welcome-v478'),head=row.locator('img'),bubble=row.locator('p');
     await head.evaluate(img=>img.decode());
     await page.waitForTimeout(420);
-    assert.equal(await bubble.textContent(),locale==='en'?'Just a few more details and you’re in daycare.':'Už len pár údajov a ste v škôlke.');
-    assert.equal(await head.evaluate(e=>getComputedStyle(e).animationName),motion==='reduce'?'none':'customer-aria-entry-v482');
-    const geometry=await row.evaluate(el=>{const r=el.getBoundingClientRect(),h=el.querySelector('img').getBoundingClientRect(),b=el.querySelector('p').getBoundingClientRect(),field=document.getElementById('signupName').getBoundingClientRect();return{peek:h.left<0&&h.right>40,center:Math.abs((b.left+b.right)/2-innerWidth/2)<1,clear:field.top>=r.bottom,overflow:document.documentElement.scrollWidth>innerWidth}});
-    assert.deepEqual(geometry,{peek:true,center:true,clear:true,overflow:false});
+    assert.equal(await bubble.textContent(),locale==='en'?'Just a few more details and you’re in daycare…':'Už len pár údajov a ste v škôlke…');
+    assert.equal(await head.evaluate(e=>getComputedStyle(e).animationName),'none');
+    const geometry=await row.evaluate(el=>{const r=el.getBoundingClientRect(),h=el.querySelector('img').getBoundingClientRect(),b=el.querySelector('p').getBoundingClientRect(),field=document.getElementById('signupName').getBoundingClientRect();return{fit:h.left>=r.left&&h.right<=b.left&&b.right<=innerWidth,clear:field.top>=r.bottom,overflow:document.documentElement.scrollWidth>innerWidth}});
+    assert.deepEqual(geometry,{fit:true,clear:true,overflow:false});
     await head.evaluate(e=>{window.__ariaHead=e;window.__ariaStarts=0;e.addEventListener('animationstart',()=>__ariaStarts++);});
     await page.locator('#signupName').fill('Synthetic Test');
     await page.locator('#signupEmail').fill('synthetic@example.invalid');
@@ -98,14 +98,23 @@ const fixture=require('./liquid-v3-fixture.cjs');
     await page.evaluate(()=>{showAuth('login');loading(true);});
     const boot=page.locator('#loading .customer-boot-aria-v482');
     await boot.locator('img').evaluate(e=>e.decode());
-    assert.equal(await boot.locator('.customer-boot-message-v474>span:first-child').textContent(),locale==='en'?'Just a few more steps to daycare.':'Už len pár krokov a ste v škôlke.');
+    assert.equal(await boot.locator('.customer-boot-message-v474>span:first-child').textContent(),locale==='en'?'Just a few more steps to daycare':'Už len pár krokov a ste v škôlke');
     assert.equal(await boot.locator('img').evaluate(e=>getComputedStyle(e).animationName),motion==='reduce'?'none':'customer-aria-entry-v482');
     assert.equal(await page.locator('.customer-boot-paws-v474 svg').count(),24);
-    assert.equal(await boot.evaluate(el=>{const r=el.querySelector('.customer-aria-bubble-v482').getBoundingClientRect();return Math.abs((r.left+r.right)/2-innerWidth/2)<1&&r.bottom<innerHeight/2&&getComputedStyle(el).pointerEvents==='none'}),true);
-    await page.evaluate(()=>{
+    assert.equal(await boot.evaluate(el=>{const r=el.querySelector('.customer-aria-bubble-v482').getBoundingClientRect();return Math.abs((r.left+r.right)/2-innerWidth/2)<1&&el.querySelector('img').getBoundingClientRect().top>=r.bottom&&getComputedStyle(el).pointerEvents==='none'}),true);
+    await boot.evaluate(async (el,motion)=>{
+     const head=el.querySelector('img'),bubble=el.querySelector('.customer-aria-bubble-v482');
+     const ha=head.getAnimations()[0], ba=bubble.getAnimations()[0];
+     if(motion==='reduce'){
+      if(ha||ba||getComputedStyle(bubble).opacity!=='1')throw Error('reduced motion is static and visible');
+     } else {
+      await Promise.all([ha.ready,ba.ready]);ha.pause();ba.pause();ha.currentTime=120;ba.currentTime=120;
+      if(getComputedStyle(bubble).opacity!=='0'||head.getBoundingClientRect().left>=innerWidth/2-head.getBoundingClientRect().width/2)throw Error('bubble has to wait until the moving head arrives');
+      ha.finish();ba.finish();
+      if(getComputedStyle(bubble).opacity!=='1'||Math.abs((head.getBoundingClientRect().left+head.getBoundingClientRect().right)/2-innerWidth/2)>1)throw Error('loader settles head in the center and reveals the bubble');
+     }
      document.querySelectorAll('.customer-boot-paws-v474 svg').forEach(e=>e.getAnimations().forEach(a=>{a.pause();a.currentTime=1200}));
-     document.querySelector('.customer-boot-aria-v482 img').getAnimations().forEach(a=>a.finish());
-    });
+    },motion);
     assert(await page.locator('.customer-boot-paws-v474 svg').evaluateAll(nodes=>nodes.some(e=>parseFloat(getComputedStyle(e).opacity)>.1)),'opacity-only paws remain visible in both motion modes');
     if(motion==='no-preference')await page.screenshot({path:path.join(out,`loading-${engine.name()}-${width}-${locale}.png`),animations:'allow'});
     assert.equal(await page.evaluate(()=>{loading(false);return document.getElementById('loading').classList.contains('hidden')}),true,'loading finishes synchronously without waiting for Aria');

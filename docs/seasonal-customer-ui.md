@@ -1,3 +1,10 @@
+## 04.12.2026 — v483, druhý náhľad [PR-ONLY]
+
+- Registrácia: pôvodná Aria a biela webovo inšpirovaná chatová bublina (tmavý obrys, krivý chvostík) sú statické, hlava celá vnútri obrazovky. Pri studenom načítaní jeden posun hlavy do stredu, potom objavenie bubliny; bodky bežia 1→2→3→1 bez nuly. Pri obmedzenom pohybe sú statické. Animácia nijako neblokuje `loading(false)`; samostatné ukazovatele pri rezervácii sa nemenia.
+- V decembri sú svetlá vizuálne pripnuté pod profilom a kalendárom, mení sa iba jemná intenzita žiary. Nad kalendárom je ihličie, jeden veniec na karte Moje rezervácie, čiapky šikmo na rohoch skutočných fotiek. Anonymita, UI udalosti ani sezónne hranice sa nemenia.
+- Vybratý dátum a obe aktívne možnosti odvozu zdieľajú `#b84600` a biely text bez obrysu (kontrast približne 5,36:1). Spodná navigácia zostáva `#ff7416`, schválené termíny, hover a fokus nemeníme.
+- Stav: náhľad na schválenie. Produktové verzie, Auth/backend, termíny, prevádzkové dáta, web a admin nedotknuté.
+
 # Sezónne motívy zákazníckej aplikácie
 
 ## 04.12.2026 — v483: vianočná výzdoba a Aria [TEST / PR-ONLY]

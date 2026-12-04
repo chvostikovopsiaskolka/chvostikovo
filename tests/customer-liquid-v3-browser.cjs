@@ -26,19 +26,23 @@ async function assertWinter({page,errors},w,locale='sk'){
   await overview.waitFor();
   assert.equal(await overview.count(),1);
   assert.equal(await overview.evaluate(el=>el.previousElementSibling.id),'bookingDogProfile');
-  assert.equal(await overview.evaluate(el=>el.getBoundingClientRect().top>=el.previousElementSibling.getBoundingClientRect().bottom-1),true,'wire lies below dog card');
+  assert.equal(await overview.evaluate(el=>el.getBoundingClientRect().top>=el.previousElementSibling.getBoundingClientRect().bottom-6),true,'wire lies below dog card');
   assert.deepEqual(await page.locator('.bottom-nav').boundingBox(),baseNav,'seasonal activation never moves the viewport dock');
   const light=await overview.evaluate(el=>({bg:getComputedStyle(el).backgroundImage,h:el.getBoundingClientRect().height,hit:getComputedStyle(el).pointerEvents,aria:el.getAttribute('aria-hidden'),nodes:el.children.length}));
-  assert.match(light.bg,/data:image\/svg/);assert.equal(light.h,34);assert.equal(light.hit,'none');assert.equal(light.aria,'true');assert.equal(light.nodes,0);
-  assert.equal(await overview.evaluate(el=>Math.abs(el.getBoundingClientRect().left)<1&&Math.abs(el.getBoundingClientRect().right-innerWidth)<1),true);
-  const ownPhotos=profile.locator('#bookingDogAvatar:visible,.dual-dog-picture-v241:visible');
+  assert.match(light.bg,/data:image\/svg/);assert.equal(light.h,32);assert.equal(light.hit,'none');assert.equal(light.aria,'true');assert.equal(light.nodes,0);
+  assert.equal(await overview.evaluate(el=>el.getBoundingClientRect().left>0&&el.getBoundingClientRect().right<innerWidth),true);
+  const ownPhotos=profile.locator('#bookingDogDetailsOpenV242:visible,.dual-dog-picture-v241:visible');
   assert.equal(await ownPhotos.count(),await page.evaluate(()=>state.data.dogs.length));
   for(const photo of await ownPhotos.all()){
    const hat=await photo.evaluate(e=>{const s=getComputedStyle(e,'::after');return{position:s.position,hit:s.pointerEvents,bg:s.backgroundImage,w:parseFloat(s.width),top:s.top,right:s.right,animation:s.animationName}});
-   assert.equal(hat.position,'absolute');assert.equal(hat.hit,'none');assert.match(hat.bg,/data:image\/svg/);assert(hat.w>=34);assert.equal(hat.top,'0px');assert.equal(hat.right,'0px');assert.equal(hat.animation,'none');
+   assert.equal(hat.position,'absolute');assert.equal(hat.hit,'none');assert.match(hat.bg,/data:image\/svg/);assert(hat.w>=34);assert.equal(hat.top,'-13px');assert.equal(hat.right,'-7px');assert.equal(hat.animation,'none');
   }
   assert.equal(await profile.evaluate(e=>getComputedStyle(e,'::before').backgroundImage),'none','no hat on the card corner');
-  assert.match(await overview.evaluate(e=>getComputedStyle(e,'::before').backgroundImage),/data:image\/svg/,'one wreath belongs below the card');
+  assert.match(await page.locator('#designNearest').evaluate(e=>getComputedStyle(e,'::after').backgroundImage),/data:image\/svg/,'one wreath belongs to reservation card');
+  assert.equal(await overview.evaluate(e=>getComputedStyle(e,'::before').animationName),'none','reduced motion uses static glow');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  assert.equal(await overview.evaluate(e=>getComputedStyle(e,'::before').animationName),'customer-winter-glow');
+  await page.emulateMedia({reducedMotion:'reduce'});
   await page.screenshot({path:path.join(out,`winter-${typeName(page)}-${w}-${locale}-${await ownPhotos.count()}dogs.png`),animations:'disabled'});
   await page.locator('.design-friend-strip .design-photo-ready-v404').first().waitFor();
   const className=await page.locator('.design-friend-strip .design-photo-ready-v404').first().evaluate(el=>getComputedStyle(el,'::after').backgroundImage);
@@ -59,14 +63,16 @@ async function assertWinter({page,errors},w,locale='sk'){
   await cal.waitFor();assert.equal(await cal.count(),1);
   const top=page.locator('#customerWinterLights-calendar-top');assert.equal(await top.count(),1);
   assert.equal(await top.evaluate(el=>el.nextElementSibling.id),'bookingPickerDaysV37');
-  for(const line of [top,cal])assert.equal(await line.evaluate(el=>{const r=el.getBoundingClientRect();return Math.abs(r.left)<1&&Math.abs(r.right-innerWidth)<1}),true,'continuous edge-to-edge calendar strand');
+  for(const line of [top,cal])assert.equal(await line.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>0&&r.right<innerWidth}),true,'decoration is pinned inside calendar edges');
   assert.equal(await top.evaluate(el=>getComputedStyle(el,'::before').content),'none','no duplicate wreath');
   assert.equal(await cal.evaluate(el=>el.previousElementSibling.id),'bookingPickerDaysV37');
   assert.equal(await cal.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
   await date.click();
   assert.equal(await cal.count(),1,'calendar redraw retains one strand');
   assert.equal(await top.count(),1,'calendar redraw retains one upper strand');
-  assert.equal(await date.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 116, 22)','PR660 orange is retained');
+  assert.equal(await date.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(184, 70, 0)','selected date uses the approved darker orange'
+  );
+  assert.equal(await date.locator('strong').evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)');
   await page.screenshot({path:path.join(out,`calendar-${typeName(page)}-${w}-${locale}.png`),animations:'disabled'});
   assert.equal(await cal.evaluate(el=>el.previousElementSibling.id),'bookingPickerDaysV37');
   assert.equal(await page.locator('#bookingPickerTaxiSectionV91').isVisible(),true,'day selection still reveals its existing action panel');

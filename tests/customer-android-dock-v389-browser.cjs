@@ -106,14 +106,21 @@ if([320,390].includes(width)){
   const line=await boot.locator('.customer-boot-message-v474').evaluate(n=>{
    const r=document.createRange();r.selectNodeContents(n.firstElementChild);
    const text=r.getBoundingClientRect(),dots=n.querySelector('.customer-boot-dots-v474').getBoundingClientRect(),box=n.getBoundingClientRect();
-   return {textFits:text.left>=box.left+8&&text.right<=box.right-8,bubbleCenter:Math.abs((box.left+box.right)/2-innerWidth/2),dotsCenter:Math.abs((dots.left+dots.right)/2-innerWidth/2),separate:dots.top>=box.bottom+8,inside:box.left>=0&&box.right<=innerWidth&&dots.left>=0&&dots.right<=innerWidth};
+   return {textFits:text.left>=box.left+8&&text.right<=box.right-8,bubbleCenter:Math.abs((box.left+box.right)/2-innerWidth/2),inside:box.left>=0&&box.right<=innerWidth&&dots.left>=box.left+8&&dots.right<=box.right-8&&dots.bottom<=box.bottom};
   });
-  assert(line.textFits&&line.bubbleCenter<1&&line.dotsCenter<2&&line.separate&&line.inside,'centered Aria bubble and separate loading dots fit '+language+' '+width+': '+JSON.stringify(line));
+  assert(line.textFits&&line.bubbleCenter<1&&line.inside,'centered Aria bubble and inline loading dots fit '+language+' '+width+': '+JSON.stringify(line));
  }
  await page.evaluate(()=>window.ChvostikovoLocale.setLanguage('sk'));
  assert.equal(await boot.locator('[data-lane=down]').count(),12);assert.equal(await boot.locator('[data-lane=up]').count(),12);
- const measure=()=>boot.evaluate(async n=>{const paws=[...n.querySelectorAll('[data-lane=up]')],dots=[...n.querySelectorAll('.customer-boot-dots-v474 i')],anim=[...dots,paws[0]].map(el=>el.getAnimations()[0]);if(anim.some(x=>!x))return {};await Promise.all(anim.map(x=>x.ready));anim.forEach(x=>x.pause());const sample=async t=>{anim.forEach(x=>x.currentTime=t);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return dots.map(x=>Number(getComputedStyle(x).opacity));};const first=await sample(150),all=await sample(950);anim[3].currentTime=900;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const opacity=Number(getComputedStyle(paws[0]).opacity);anim.forEach(x=>x.play());return {first,all,opacity,up:parseFloat(paws[0].style.top)>parseFloat(paws.at(-1).style.top),shapes:n.querySelectorAll('.customer-boot-shapes-v474').length,background:getComputedStyle(n.closest('#loading')).backgroundColor};});
- for(const reducedMotion of ['no-preference','reduce']){await page.emulateMedia({reducedMotion});const v=await measure();assert.deepEqual(v.first,[1,0,0]);assert.deepEqual(v.all,[1,1,1]);assert(v.opacity>.5&&v.up&&v.shapes===0&&v.background==='rgb(255, 255, 255)',JSON.stringify(v));}
+ const measure=()=>boot.evaluate(async n=>{
+  const paws=[...n.querySelectorAll('[data-lane=up]')],dots=[...n.querySelectorAll('.customer-boot-dots-v474 i')],anim=dots.flatMap(el=>{const name=getComputedStyle(el).animationName;return name==='none'?[]:el.getAnimations().filter(a=>a.animationName===name)}),paw=paws[0].getAnimations()[0];
+  await Promise.all([...anim,paw].map(x=>x.ready));[...anim,paw].forEach(x=>x.pause());
+  const sample=t=>{anim.forEach(x=>x.currentTime=t);return dots.map(x=>Number(getComputedStyle(x).opacity));};
+  const phases=[sample(500),sample(1000),sample(1500),sample(1990)];paw.currentTime=900;
+  const opacity=Number(getComputedStyle(paws[0]).opacity);[...anim,paw].forEach(x=>x.play());
+  return {phases,animations:anim.length,opacity,up:parseFloat(paws[0].style.top)>parseFloat(paws.at(-1).style.top),shapes:n.querySelectorAll('.customer-boot-shapes-v474').length,background:getComputedStyle(n.closest('#loading')).backgroundColor};
+ });
+ for(const reducedMotion of ['reduce','no-preference']){await page.emulateMedia({reducedMotion});await page.waitForFunction(mode=>matchMedia('(prefers-reduced-motion: reduce)').matches===(mode==='reduce')&&([...document.querySelectorAll('#loading .customer-boot-dots-v474 i')].filter(e=>getComputedStyle(e).animationName!=='none').length===(mode==='reduce'?0:2)),reducedMotion);const v=await measure();assert.deepEqual(v.phases,reducedMotion==='reduce'?Array.from({length:4},()=>[1,1,1]):[[1,0,0],[1,1,0],[1,1,1],[1,0,0]]);assert.equal(v.animations,reducedMotion==='reduce'?0:2);assert(v.opacity>.5&&v.up&&v.shapes===0&&v.background==='rgb(255, 255, 255)',JSON.stringify(v));}
  await page.emulateMedia({reducedMotion:'no-preference'});await page.evaluate(()=>loading(false));
  if(width===390)await rubberProof(page,true);
 }

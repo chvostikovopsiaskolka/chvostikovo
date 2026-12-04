@@ -1,21 +1,25 @@
 {
   "version": 1,
   "base": "b7c1bbc52e770d27f206dd05fc54ed4d5e65daf8",
-  "fingerprint": "61ad3ffb6353d6341bdd06433459024a8859837303ee400d3c78259e6c530bb4",
+  "fingerprint": "7300de4bdfe14101d1acf135c4fc789796e0500887d11aaead2d892aef99b941",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Customer v483 from current production #662 after #660, preview/PR only. Preserve #293040 text without shadows/stroke, #ff7416 fill, and all current #662 fixtures. Existing December predicate, photo/booking/Auth lifecycle and original fluffy WebP bytes preserved. Leaf CSS/ornament lifecycle and localized welcome markup only; app.js/SW differ only in required release stamps. Existing fixture opt-in photos and updated current/historical assertions; no CI workflow/inventory changes. Original full fallback remains for unavailable or mismatched dependency evidence. Restore the stable v482 Aria CSS component classes after the v483 release bump; existing normalizeRelease proves app/HTML/SW differ only in authoritative stamps from green49a2b62b. CI47302861788 caught the broad HTML replacement before any release. CI47297145582 verify passed; browser failed only on the historical loader single-line assertion; align this with the approved bubble layout while retaining opacity/dock checks.",
+  "scopeEvidence": "Owner-directed isolated v483 draft #663 follow-up, no merge or production rollout. Preserve exact existing app/head image and version stamps; change the presentation of cold Aria, static signup, December ornaments and selected taxi/date colors only. SW, app.js, booking/Auth handlers, telemetry, browser gates, workflow fallback and prior functional tests stay unchanged. Local comparison uses exact v482 base and v483 candidate rather than rewriting the release. Sunset outside December and no anonymous hats remain.",
   "context": {
-    "source": "mcp",
+    "source": "github-fallback",
     "project": "chvostikovo",
-    "route": "CHV-MESSAGES",
-    "snapshotSha": "80b74b8178101358f6fd785fcf373b5722f3aae3",
+    "route": "no_route",
+    "fallbackReason": "Hive Mind found no direct match for mixed PWA Aria and seasonal ornaments; used the existing PWA and QA release contracts.",
+    "snapshotSha": "706b21d80177739481add31afe466e1e2e9e6d09",
     "applied": [
-      "Fresh saved MCP startup verified canonical main, production customer-portal-production c8bbdfc6 and existing dependency roots, preserving dirty bound worktree.",
-      "Concurrent production #662/b7c1bbc5 integrated after the original green preview candidate; release advanced to v483/2.0.156, no production deployment. New wiki main a04fbc7 and actual Git diff confirm scope.",
-      "Exact task falsely matched excluded chat/announcements; explicitly followed PWA AGENTS/STABILITY, APP-01 cold loader and QA-SCOPE-01 instead. No message/Bella change.",
-      "Project UI skills absent: applied existing wiki UI methodology in main session; official GoogleChrome Modern Web Guidance motion/entry guide retrieved from existing cache, DISABLE_TELEMETRY=1. Static final-state fallback and no animation completion gate.",
-      "Original app portrait reused unchanged; only current website bubble colors/outline as read-only reference, not its component/chat/portrait."
+      {
+        "reference": "PWA STABILITY, QA-SCOPE-01 and draft #663",
+        "decision": "Reuse the app portrait, loader lifecycle, typed fixture and exact v483 version. Run local targeted positive and historical contract tests; keep required CI and no production deployment."
+      },
+      {
+        "reference": "Web AriaLeadAssistant visual outline and PWA component",
+        "decision": "Adapt the rounded white bubble with a curved outlined tail without importing web code, chat handlers, or different portrait."
+      }
     ]
   },
   "tests": [
@@ -124,25 +128,23 @@
     {
       "path": "tests/customer-android-dock-v389-browser.cjs",
       "status": "updated",
-      "digest": "9c3fde5034fa1ceb1e09ffe26d45014d752a4e25055884156b56323d2e48eb0f",
-      "evidence": "New Aria bubble text fits its centered box; original dots have a separate centered line without overflow or overlap.",
-      "approvedContract": "Marek 04.12.2026: customer PWA December ornaments and original fluffy Aria; preview/PR only, preserve #660, no booking/Auth/backend/web/admin behavior changes.",
+      "digest": "6dda9ed1bfcad03da40ad0257580b479f13cdfd66d8c2449a2bb062ef3c34747",
+      "evidence": "Compare the real draft against the explicitly revised owner design; the tested functional flow and mandatory coverage stay in place.",
+      "approvedContract": "Cold dots move from separate row and zero-dot interval to inline 1, 2, 3, 1, or three static in reduced motion.",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "tests/customer-android-dock-v389-browser.cjs",
-          "before": "Legacy loader text and dots required to remain on one line.",
-          "after": "New Aria bubble text fits its centered box; original dots have a separate centered line without overflow or overlap."
+          "scenario": "Cold dots move from separate row and zero-dot interval to inline 1, 2, 3, 1, or three static in reduced motion.",
+          "before": "Separate dots, zero-dot reset and inherited motion.",
+          "after": "Inline dots fit the existing centered loader, cycle 1→2→3→1 and use a static reduced-motion state."
         }
       ],
       "retained": [
-        "all original three-dot and paw opacity phase measurements in both motion modes",
-        "fixed dock, GPU pixel proof, menu feedback and rubber gesture assertions",
-        "SK/EN, platform and viewport checks"
+        "Synthetic accounts only; preserve functional workflow, controls, focus, privacy and every existing security assertion."
       ],
       "isolation": {
         "strategy": "after-existing",
-        "evidence": "Only the original loader geometry assertion changed at its existing position; original motion and dock interactions continue unchanged."
+        "evidence": "Uses the existing isolated tests and mocked network in this browser fixture; no real user, reservation or backend write."
       }
     },
     {
@@ -160,32 +162,46 @@
     {
       "path": "tests/customer-auth-v418-browser.cjs",
       "status": "updated",
-      "digest": "3c5db44a7f7592d8561541a3f2f2dab7655c6bda036468abb6cc1b7685923027",
-      "evidence": "Details copy on signup and steps on cold loading; final geometry after one-shot entry; typing preserves image, SK/EN and both motion modes, immediate loading(false), visible original opacity-only paws.",
-      "approvedContract": "Marek 04.12.2026: customer PWA December ornaments and original fluffy Aria; preview/PR only, preserve #660, no booking/Auth/backend/web/admin behavior changes.",
+      "digest": "1e222ce72b03c15a71fe845c80219516e2a691477b98b9073b68d7d57145e221",
+      "evidence": "Compare the real draft against the explicitly revised owner design; the tested functional flow and mandatory coverage stay in place.",
+      "approvedContract": "Signup is static and within the frame; cold boot moves once to center before revealing the bubble.",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "tests/customer-auth-v418-browser.cjs",
-          "before": "Static signup portrait and steps copy, no Aria on cold loader.",
-          "after": "Details copy on signup and steps on cold loading; final geometry after one-shot entry; typing preserves image, SK/EN and both motion modes, immediate loading(false), visible original opacity-only paws."
+          "scenario": "Signup is static and within the frame; cold boot moves once to center before revealing the bubble.",
+          "before": "Signup applied shared animation and permitted the head to be cropped.",
+          "after": "Signup geometry requires the entire head and static style; loading checks start and final position, delayed bubble, immediate hide and both motion modes."
         }
       ],
       "retained": [
-        "original auth scroll and accessible submit",
-        "password eye, normalization, error and resend cooldown",
-        "menu layout and language switching"
+        "Synthetic accounts only; preserve functional workflow, controls, focus, privacy and every existing security assertion."
       ],
       "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "New loading/motion/input cases run in independent contexts after the unchanged original auth sequence; --aria-only is a local targeted option."
+        "strategy": "after-existing",
+        "evidence": "Uses the existing isolated tests and mocked network in this browser fixture; no real user, reservation or backend write."
       }
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
-      "status": "current",
-      "digest": "8c6494339e08db05406421a9e9773d61fac6836a68b10f9439b09dc42dda0e22",
-      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
+      "status": "updated",
+      "digest": "c11b9ee329ff97d8da7ed12f28a3c01ad9234ed9b9184fa2ae7ca8580009b9f8",
+      "evidence": "Compare the real draft against the explicitly revised owner design; the tested functional flow and mandatory coverage stay in place.",
+      "approvedContract": "Selected date and transport use darker orange and white; the original dock stays bright orange.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Selected date and transport use darker orange and white; the original dock stays bright orange.",
+          "before": "Selected date/taxi matched the dock orange and used dark text.",
+          "after": "Selected date/taxi use #b84600 with white ink/no outline; unchanged independent dock, active state and focus checks."
+        }
+      ],
+      "retained": [
+        "Synthetic accounts only; preserve functional workflow, controls, focus, privacy and every existing security assertion."
+      ],
+      "isolation": {
+        "strategy": "after-existing",
+        "evidence": "Uses the existing isolated tests and mocked network in this browser fixture; no real user, reservation or backend write."
+      }
     },
     {
       "path": "tests/customer-compact-booking-v437.cjs",
@@ -201,9 +217,25 @@
     },
     {
       "path": "tests/customer-en-nav-bulletins-v422-browser.cjs",
-      "status": "current",
-      "digest": "5b85c77d899d565495bacc26ed443395abe65f0af74ab93f784df626b5798ad7",
-      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
+      "status": "updated",
+      "digest": "ba0bab08e72e6886f3a137a717470e4da6e6a3d53651f7c491059fb661a8c65c",
+      "evidence": "Compare the real draft against the explicitly revised owner design; the tested functional flow and mandatory coverage stay in place.",
+      "approvedContract": "Both selected transport alternatives use the darker orange and white without shadow.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Both selected transport alternatives use the darker orange and white without shadow.",
+          "before": "Selected transport reused the dock orange and used dark text.",
+          "after": "Two selected alternatives use #b84600 and white; focus/size, swipe pending and real local completion remain."
+        }
+      ],
+      "retained": [
+        "Synthetic accounts only; preserve functional workflow, controls, focus, privacy and every existing security assertion."
+      ],
+      "isolation": {
+        "strategy": "after-existing",
+        "evidence": "Uses the existing isolated tests and mocked network in this browser fixture; no real user, reservation or backend write."
+      }
     },
     {
       "path": "tests/customer-en-ui-v420-browser.cjs",
@@ -267,32 +299,46 @@
     },
     {
       "path": "tests/customer-liquid-browser-v364.cjs",
-      "status": "current",
-      "digest": "238295514f175c890d0f61fe86bcec422b861eb1fdbe7631b3ba7ef9bdb7ac9f",
-      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
+      "status": "updated",
+      "digest": "f37588cfa4c59a9dd622831d1fe24a5eb3a7356876a381ec0d5c32173c3cdcfe",
+      "evidence": "Compare the real draft against the explicitly revised owner design; the tested functional flow and mandatory coverage stay in place.",
+      "approvedContract": "Selected date labels use white without text shadow and the darker orange.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Selected date labels use white without text shadow and the darker orange.",
+          "before": "Selected date matched dock orange and dark ink.",
+          "after": "Date selection remains clearly distinct with white text, contrasting fill, retained border and tick."
+        }
+      ],
+      "retained": [
+        "Synthetic accounts only; preserve functional workflow, controls, focus, privacy and every existing security assertion."
+      ],
+      "isolation": {
+        "strategy": "after-existing",
+        "evidence": "Uses the existing isolated tests and mocked network in this browser fixture; no real user, reservation or backend write."
+      }
     },
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
       "status": "updated",
-      "digest": "63cfe0ff2ec9a89851c434dd6f9acf069fb7ca8928e0487c47d3a63a621af0b7",
-      "evidence": "Photo-corner hats for 1/2 dogs, actual anonymous fixture with no hat/photo, one wreath, edge-to-edge 34px strands above/below calendar, SK/EN 320/390, November/January removal and retained PR660 orange.",
-      "approvedContract": "Marek 04.12.2026: customer PWA December ornaments and original fluffy Aria; preview/PR only, preserve #660, no booking/Auth/backend/web/admin behavior changes.",
+      "digest": "f301b4699508f1ebb25067122e28f3f64851c3e990cc855d2996a64138c5caac",
+      "evidence": "Compare the real draft against the explicitly revised owner design; the tested functional flow and mandatory coverage stay in place.",
+      "approvedContract": "Profile/calendar ornaments are attached with independently animated halos, foliage above the calendar and one wreath on reservations; date has white ink on darker orange.",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "tests/customer-liquid-v3-browser.cjs",
-          "before": "Small card-corner hat, a 16px strand below calendar, one dog and mostly SK.",
-          "after": "Photo-corner hats for 1/2 dogs, actual anonymous fixture with no hat/photo, one wreath, edge-to-edge 34px strands above/below calendar, SK/EN 320/390, November/January removal and retained PR660 orange."
+          "scenario": "Profile/calendar ornaments are attached with independently animated halos, foliage above the calendar and one wreath on reservations; date has white ink on darker orange.",
+          "before": "Full-width light strips, photo-interior hats, wreath on light strip and old date color.",
+          "after": "Pinned strands, visibly overlapping hats, upper foliage, static reduced-motion glow and reservation-edge wreath with selected day contrast."
         }
       ],
       "retained": [
-        "existing refraction/GPU/nav/overflow checks",
-        "original calendar selection and action panel behavior",
-        "privacy placeholders remain unadorned"
+        "Synthetic accounts only; preserve functional workflow, controls, focus, privacy and every existing security assertion."
       ],
       "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Each season/dog/width/language scenario creates and closes a fresh existing fixture context; full runner invokes the new matrix after original interactions."
+        "strategy": "after-existing",
+        "evidence": "Uses the existing isolated tests and mocked network in this browser fixture; no real user, reservation or backend write."
       }
     },
     {
@@ -325,7 +371,11 @@
         "source-safe chat and signed legal content",
         "signup password/consent controls",
         "all existing bilingual and locale persistence assertions"
-      ]
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Existing isolated in-memory test/browser context; no real network submissions."
+      }
     },
     {
       "path": "tests/customer-locale-v409.cjs",
