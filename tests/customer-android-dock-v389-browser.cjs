@@ -101,7 +101,16 @@ if([320,390].includes(width)){
  await page.evaluate(()=>document.getElementById('loading').classList.remove('hidden','in-app'));
  const boot=page.locator('.customer-boot-v474');
  assert(await boot.isVisible());
- for(const language of ['sk','en']){await page.evaluate(l=>window.ChvostikovoLocale.setLanguage(l),language);const line=await boot.locator('.customer-boot-message-v474').evaluate(n=>{const r=document.createRange();r.selectNodeContents(n.firstChild);const t=r.getBoundingClientRect(),dots=n.querySelector('.customer-boot-dots-v474').getBoundingClientRect(),box=n.getBoundingClientRect();return {textTop:t.top,dotTop:dots.top,dotRight:dots.right,boxRight:box.right,left:box.left};});assert(Math.abs(line.textTop-line.dotTop)<5&&line.dotRight<=line.boxRight+2&&line.left>=0,'loader text/dots on same line '+language+' '+width+': '+JSON.stringify(line));}await page.evaluate(()=>window.ChvostikovoLocale.setLanguage('sk'));
+ for(const language of ['sk','en']){
+  await page.evaluate(l=>window.ChvostikovoLocale.setLanguage(l),language);
+  const line=await boot.locator('.customer-boot-message-v474').evaluate(n=>{
+   const r=document.createRange();r.selectNodeContents(n.firstElementChild);
+   const text=r.getBoundingClientRect(),dots=n.querySelector('.customer-boot-dots-v474').getBoundingClientRect(),box=n.getBoundingClientRect();
+   return {textFits:text.left>=box.left+8&&text.right<=box.right-8,bubbleCenter:Math.abs((box.left+box.right)/2-innerWidth/2),dotsCenter:Math.abs((dots.left+dots.right)/2-innerWidth/2),separate:dots.top>=box.bottom+8,inside:box.left>=0&&box.right<=innerWidth&&dots.left>=0&&dots.right<=innerWidth};
+  });
+  assert(line.textFits&&line.bubbleCenter<1&&line.dotsCenter<2&&line.separate&&line.inside,'centered Aria bubble and separate loading dots fit '+language+' '+width+': '+JSON.stringify(line));
+ }
+ await page.evaluate(()=>window.ChvostikovoLocale.setLanguage('sk'));
  assert.equal(await boot.locator('[data-lane=down]').count(),12);assert.equal(await boot.locator('[data-lane=up]').count(),12);
  const measure=()=>boot.evaluate(async n=>{const paws=[...n.querySelectorAll('[data-lane=up]')],dots=[...n.querySelectorAll('.customer-boot-dots-v474 i')],anim=[...dots,paws[0]].map(el=>el.getAnimations()[0]);if(anim.some(x=>!x))return {};await Promise.all(anim.map(x=>x.ready));anim.forEach(x=>x.pause());const sample=async t=>{anim.forEach(x=>x.currentTime=t);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return dots.map(x=>Number(getComputedStyle(x).opacity));};const first=await sample(150),all=await sample(950);anim[3].currentTime=900;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const opacity=Number(getComputedStyle(paws[0]).opacity);anim.forEach(x=>x.play());return {first,all,opacity,up:parseFloat(paws[0].style.top)>parseFloat(paws.at(-1).style.top),shapes:n.querySelectorAll('.customer-boot-shapes-v474').length,background:getComputedStyle(n.closest('#loading')).backgroundColor};});
  for(const reducedMotion of ['no-preference','reduce']){await page.emulateMedia({reducedMotion});const v=await measure();assert.deepEqual(v.first,[1,0,0]);assert.deepEqual(v.all,[1,1,1]);assert(v.opacity>.5&&v.up&&v.shapes===0&&v.background==='rgb(255, 255, 255)',JSON.stringify(v));}

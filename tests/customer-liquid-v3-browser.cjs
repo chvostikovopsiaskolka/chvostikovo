@@ -14,7 +14,7 @@ async function assertWinter({page,errors},w,locale='sk'){
    await page.evaluate(()=>{
     state.data.dogs.forEach((dog,i)=>{dog.photo_path='fixture/winter-'+i;dog.photo_url='https://inbox.fixture/storage/fixture-dog-'+i+'.png';});
     state.data.requests=[{id:901,dog_id:1,status:'approved',reservation_date:'2026-12-07',entry_type:'single'}];
-    state.data.availability.days=[{date:'2026-12-07',available:7,capacity:8,occupied:1,dogs:[{dog_id:12,name:'Fixture Friend',photo_url:'https://inbox.fixture/storage/fixture-dog.png',sex:'female'},{dog_id:13,name:'Fixture Without Photo',sex:'male'}],anonymous_dogs:1,bookings_open:true},{date:'2026-12-08',available:7,capacity:8,occupied:1,bookings_open:true}];
+    state.data.availability.days=[{date:'2026-12-07',available:7,capacity:8,occupied:1,dogs:[{dog_id:12,name:'Fixture Friend',photo_url:'https://inbox.fixture/storage/fixture-dog.png',sex:'female'},{dog_id:13,name:'Fixture Without Photo',sex:'male'}],anonymous_dogs:2,bookings_open:true},{date:'2026-12-08',available:7,capacity:8,occupied:1,bookings_open:true}];
     renderAll();loading(false);
    });
   };
@@ -48,6 +48,10 @@ async function assertWinter({page,errors},w,locale='sk'){
   await page.locator('.design-friends-button').first().click();
   await page.locator('.design-classmates-v477 .design-photo-ready-v404').first().waitFor();
   assert.match(await page.locator('.design-classmates-v477 .design-photo-ready-v404').first().evaluate(el=>getComputedStyle(el,'::after').backgroundImage),/data:image\/svg/);
+  const anonymous=page.locator('.design-classmates-v477 [data-anonymous=true]');
+  assert.equal(await anonymous.count(),1,'anonymous count excludes the fixture owner already in this booking');
+  assert.equal(await anonymous.locator('img').count(),0,'privacy placeholder contains no photo');
+  assert.equal(await anonymous.locator('.design-friend-photo').evaluate(el=>getComputedStyle(el,'::after').backgroundImage),'none','anonymous placeholder never gets a hat');
   if(w===390&&locale==='sk')await page.screenshot({path:path.join(out,`classmates-${typeName(page)}.png`),animations:'disabled'});
   await page.locator('#customerDesignModal .design-modal-close').click();
   await page.locator('#navBookAddV220').click();
