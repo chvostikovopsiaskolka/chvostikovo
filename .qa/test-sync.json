@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "a0bfa25f4c1fb899451882b2ac5bc9a247a510f8",
-  "fingerprint": "c95589dd08cac7369288c0b109c056032203ce9ee052123767cf22aa2f0afd4d",
+  "fingerprint": "b6af1607bbcf2ac8c6887cf84ff285271c32a7f4f6a9ce44dc532adc1ddbe47a",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Isolated PWA v479. Restore gradient following round booking knob with the same completion/idempotency/haptic behavior. Same dark orange within accessible mutually exclusive existing taxi controls and selected day; green pass pill; whole menu/calendar press without color/filter/opacity whitening. Move exact passive Aria to existing cold boot with reduced-motion treatment and natural SK/EN; untouched loading lifecycle and return flows.",
@@ -403,10 +403,10 @@
     },
     {
       "path": "tests/customer-session-rotation-browser.cjs",
-      "digest": "adf734c82d1f73002151a2f8ea8d4caf6067b49014d8348ba712775538316775",
+      "digest": "7c26ffe40b2ff373df75154b0d860c05a49c5bc118a95719f54cd4e195e9fbff",
       "status": "updated",
-      "evidence": "WebKit run 47078102727 emitted a CORS error from the fake acceptance read. Model the protocol in the existing isolated route fixture (including OPTIONS) and keep the two-tab refresh, offline, delayed legal-after-logout, invalid login recovery, local logout and zero-error assertions.",
-      "approvedContract": "No real requests in the auth/session fixture; keep production auth, consent and post-logout safeguards unchanged.",
+      "evidence": "WebKit CI 47282767830 observed a legal acceptance-only synthetic network rejection in render while separately simulating auth offline. Keep actual GET and assert it ran with synthetic user, but explicitly map only its endpoint to fixture origin. Auth CORS endpoints/OPTIONS, failed refresh, invalid refresh, two-tabs, delayed post-logout legal read and zero page errors all preserved.",
+      "approvedContract": "Retain synthetic session rotation failures/recovery, logout and no-error checks; the injected legal GET stays in isolated browser fixture.",
       "securityPreserved": true
     },
     {
