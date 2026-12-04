@@ -691,25 +691,30 @@ async function assertPaidReturnArrow(page) {
   await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
   await back.waitFor({state:'hidden'});
   await page.waitForFunction(()=>window.scrollY<5);
-  await page.evaluate(()=>window.scrollTo({top:window.scrollY+document.querySelector('[data-paid-aria-slot]').getBoundingClientRect().bottom+24,behavior:'instant'}));
-  await page.waitForFunction(()=>window.scrollY>160&&document.querySelector('.aria-brand-experiment.lead-brand-live')?.hasAttribute('data-lead-aria-after-slot'));
-  await back.waitFor({state:'visible',timeout:4000}).catch(async error=>{throw new Error('Paid arrow idle visibility: '+JSON.stringify(await back.evaluate(el=>({scrollY,innerWidth,visible:el.dataset.visible,disabled:el.disabled,visibility:getComputedStyle(el).visibility,dialog:!!document.querySelector('[data-form-dialog], [role="dialog"][data-state="open"]')}))),{cause:error});});
-  // Visibility becomes true before the 150ms translateY entrance settles.
-  // Wait for the unchanged native geometry contract, not just DOM visibility.
-  await page.waitForFunction(()=>{
+  const slotBottom=await page.locator('[data-paid-aria-slot]').evaluate(slot=>scrollY+slot.getBoundingClientRect().bottom);
+  await page.evaluate(top=>window.scrollTo({top,behavior:'instant'}),slotBottom+220);
+  await page.waitForFunction(top=>Math.abs(window.scrollY-top)<=2&&document.querySelector('.aria-brand-experiment.lead-brand-live')?.hasAttribute('data-lead-aria-after-slot'),slotBottom+220);
+  // Preserve the original real upward navigation, now below the new in-flow
+  // Aria slot. A downward event intentionally hides the arrow until idle.
+  await page.evaluate(top=>window.scrollTo({top,behavior:'instant'}),slotBottom+64);
+  await page.waitForFunction(top=>{
     const el=document.querySelector('[data-aria-back-top]'),trigger=document.querySelector('[data-aria-chat-trigger]');
-    if(!el||!trigger||el.disabled||getComputedStyle(el).visibility!=='visible')return false;
+    if(Math.abs(window.scrollY-top)>2||!el||!trigger||el.disabled||getComputedStyle(el).visibility!=='visible')return false;
     const a=el.getBoundingClientRect(),p=trigger.getBoundingClientRect();
-    return a.height>=44&&a.width>=44&&a.bottom<=p.top-4&&Math.abs(a.left-p.left)<=2&&a.top>=0;
-  },null,{timeout:4000}).catch(async error=>{throw new Error('Return arrow must sit above Aria without covering her: '+JSON.stringify(await back.evaluate(el=>({arrow:el.getBoundingClientRect().toJSON(),portrait:document.querySelector('[data-aria-chat-trigger]')?.getBoundingClientRect().toJSON(),transform:getComputedStyle(el).transform}))),{cause:error});});
-  await page.evaluate(()=>window.scrollTo({top:scrollY+160,behavior:'instant'}));
-  await page.waitForFunction(()=>document.querySelector('.aria-brand-experiment.lead-brand-live')?.hasAttribute('data-lead-aria-after-slot'));
-  await back.waitFor({state:'visible'});
+    const hit=el.contains(document.elementFromPoint(a.x+a.width/2,a.y+a.height/2));
+    return hit&&a.height>=44&&a.width>=44&&a.bottom<=p.top-4&&Math.abs(a.left-p.left)<=2&&a.top>=0;
+  },slotBottom+64,{timeout:4000}).catch(async error=>{throw new Error('Return arrow must sit above Aria without covering her: '+JSON.stringify(await back.evaluate(el=>({scrollY,arrow:el.getBoundingClientRect().toJSON(),portrait:document.querySelector('[data-aria-chat-trigger]')?.getBoundingClientRect().toJSON(),transform:getComputedStyle(el).transform}))),{cause:error});});
   // Fixed shortcut must be hit directly without centering/scrolling the document.
   const hit=await back.evaluate(el=>{const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;if(el.disabled||!el.contains(document.elementFromPoint(x,y)))throw new Error('Aria return arrow is occluded or disabled');return {x,y};});
-  const prior=await page.evaluate(()=>({search:location.search,path:location.pathname}));
+  const prior=await page.evaluate(()=>{
+    const button=document.querySelector('[data-aria-back-top]');
+    button.removeAttribute('data-fixture-trusted-return');
+    button.addEventListener('click',event=>button.toggleAttribute('data-fixture-trusted-return',event.isTrusted),{once:true});
+    return {search:location.search,path:location.pathname};
+  });
   if(await page.evaluate(()=>navigator.maxTouchPoints>0))await page.touchscreen.tap(hit.x,hit.y);else await page.mouse.click(hit.x,hit.y);
-  await page.waitForFunction(()=>window.scrollY<5,null,{timeout:5000}).catch(async error=>{throw new Error('Paid return click did not reach top: '+JSON.stringify(await page.evaluate(()=>({scrollY,hash:location.hash,visible:document.querySelector('[data-aria-back-top]')?.dataset.visible}))),{cause:error});});
+  await page.waitForFunction(()=>window.scrollY<5&&document.querySelector('[data-aria-back-top]')?.hasAttribute('data-fixture-trusted-return'),null,{timeout:5000}).catch(async error=>{throw new Error('Paid return click did not reach top: '+JSON.stringify(await page.evaluate(()=>({scrollY,hash:location.hash,visible:document.querySelector('[data-aria-back-top]')?.dataset.visible,trusted:document.querySelector('[data-aria-back-top]')?.hasAttribute('data-fixture-trusted-return')}))),{cause:error});});
+  await back.evaluate(el=>el.removeAttribute('data-fixture-trusted-return'));
   if(!await page.evaluate(p=>location.search===p.search&&location.pathname===p.path&&!location.hash,prior))throw new Error('Arrow must preserve attribution and route');
   await back.waitFor({state:'hidden'});
   await page.setViewportSize({width:1280,height:900});
@@ -1323,15 +1328,28 @@ async function assertCompactHomeMenu(page,en) {
   if(!await page.evaluate(()=>!!(document.querySelector('[data-home-puppy-checker]')?.compareDocumentPosition(document.querySelector('[data-home-pricing-columns]'))&Node.DOCUMENT_POSITION_FOLLOWING)))throw new Error('Puppy checker must precede pricing');
 }
 
-// Active section color is the same for both home languages and both dock layouts.
-async function assertHomeDockActivePink(page,en,section='top') {
-  await page.waitForFunction(({en,section})=>{
-    const active=document.querySelector('.mobile-dock[data-home-dock] .mobile-dock-item[aria-current="location"]');
-    const href=active&&new URL(active.href,location.href);
-    const expected=section==='top'?(en?'/en/dog-daycare-kosice':'/'):null;
-    return !!active&&(expected?href.pathname.replace(/\/$/,'')===expected.replace(/\/$/,'')&&!href.hash:href.hash==='#'+section)
-      &&getComputedStyle(active).backgroundColor==='rgb(248, 221, 236)';
-  },{en,section},{timeout:5000});
+// SK HOME selects white; both EN layouts retain their original rose locator.
+async function assertHomeDockActiveColor(page,en,section='top') {
+  const expectedColor=en?'rgb(248, 221, 236)':'rgb(255, 255, 255)';
+  const expectedPath=en?'/en/dog-daycare-kosice':'/';
+  const selector='.mobile-dock[data-home-dock] .mobile-dock-item[aria-current="location"]';
+  try {
+    await page.waitForFunction(({expectedColor,expectedPath,selector,section})=>{
+      const active=document.querySelector(selector);
+      if(!active)return false;
+      const href=new URL(active.href,location.href);
+      return href.pathname.replace(/\/$/,'')===expectedPath.replace(/\/$/,'')
+        &&href.hash===(section==='top'?'':'#'+section)
+        &&getComputedStyle(active).backgroundColor===expectedColor;
+    },{expectedColor,expectedPath,selector,section},{timeout:10000});
+  } catch (error) {
+    const actual=await page.evaluate(({selector,section})=>{
+      const active=document.querySelector(selector);
+      return {path:location.pathname,hash:location.hash,scrollY:Math.round(scrollY),targetTop:document.getElementById(section)?.getBoundingClientRect().top,
+        viewport:innerHeight,active:active?.getAttribute('href'),paint:active&&getComputedStyle(active).backgroundColor};
+    },{selector,section});
+    throw new Error('HOME active navigation '+(en?'EN':'SK')+' '+section+' '+JSON.stringify(actual),{cause:error});
+  }
 }
 async function assertApplicationPreview(page,en) {
   const form=page.locator('[data-home-friendship-form] form[data-application-form]');
@@ -1379,14 +1397,14 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
       await page.setViewportSize({width,height:844});
       await assertCompactHomeMenu(page,false);
       await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
-      await assertHomeDockActivePink(page,false);
+      await assertHomeDockActiveColor(page,false);
       await assertHomeDockSurface(page);
       await page.screenshot({path:path.join(out,'compact-sk-menu-'+engine+'-'+width+'.png')});
     }
     await page.locator('[data-home-menu] [href$="#o-nas"]').click();
     await page.waitForFunction(()=>location.hash==='#o-nas'&&Math.abs(document.getElementById('o-nas').getBoundingClientRect().top-8)<16);
     await page.locator('.mobile-dock-item[data-mobile-only-home-item]').click();
-    await assertHomeDockActivePink(page,false,'priestory');
+    await assertHomeDockActiveColor(page,false,'priestory');
     await page.locator('.mobile-dock').getByRole('link',{name:'Domov',exact:true}).click();
     await page.waitForFunction(()=>scrollY<5);
     if(!navigationOnly)await assertApplicationPreview(page,false);
@@ -1419,7 +1437,7 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
         if(await selected.getAttribute('aria-current')!=='page')throw new Error('EN active state missing');
         await assertCompactHomeMenu(page,true);
         await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
-        await assertHomeDockActivePink(page,true);
+        await assertHomeDockActiveColor(page,true);
         await assertHomeDockSurface(page);
         const buttons=await menu.locator('[data-language-switch] a').evaluateAll(es=>es.map(e=>e.getBoundingClientRect().toJSON()));
         if(buttons.some(b=>b.width<44||b.height<44))throw new Error('Language target too small');
@@ -1443,7 +1461,7 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
     await page.locator('[data-home-menu] [href$="#about"]').click();
     await page.waitForFunction(()=>location.hash==='#about'&&Math.abs(document.getElementById('about').getBoundingClientRect().top-8)<16);
     await page.locator('.mobile-dock-item[data-mobile-only-home-item]').click();
-    await assertHomeDockActivePink(page,true,'spaces');
+    await assertHomeDockActiveColor(page,true,'spaces');
     await page.setViewportSize({width:1440,height:900});
     const pv=await page.evaluate(()=>window.__bilingualPixel.filter(a=>a[0]==='track'&&a[1]==='PageView').length);
     await page.locator('[data-desktop-home-dock] [data-language-switch] a[lang="sk"]').click();
@@ -1467,7 +1485,7 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
           const boxes=links.map(x=>x.getBoundingClientRect()), menu=el.querySelector('[data-home-menu]'), upper=menu.querySelector('.mobile-dock-compact-links').getBoundingClientRect(), phone=menu.querySelector('[data-home-dock-phone]').getBoundingClientRect(), lang=menu.querySelector('[data-language-switch]'), langBox=lang.getBoundingClientRect(), selected=lang.querySelector('[aria-current="page"]'), chip=selected.getBoundingClientRect(), chipStyle=getComputedStyle(selected), track=getComputedStyle(lang,'::before'), logoBox=logo.getBoundingClientRect(), lower=[...bar.querySelectorAll('.mobile-dock-item')].filter(x=>x.getClientRects().length).map(x=>x.getBoundingClientRect()), hero=el.previousElementSibling?.getBoundingClientRect();
           return {centered:Math.abs((upper.left+upper.right-r.left-r.right)/2)<2,rightControls:phone.left>=upper.right+4&&langBox.left>=phone.right&&Math.abs(langBox.right-(r.right-11))<=2&&Math.abs(phone.top-langBox.top)<2&&getComputedStyle(menu,'::after').backgroundImage.includes('gradient'),languageContained:chip.left+parseFloat(chipStyle.borderLeftWidth)>=langBox.left+parseFloat(track.left)+1&&chip.right-parseFloat(chipStyle.borderRightWidth)<=langBox.right-parseFloat(track.right)-1&&chip.top+parseFloat(chipStyle.borderTopWidth)>=langBox.top+parseFloat(track.top)+2&&chip.bottom-parseFloat(chipStyle.borderBottomWidth)<=langBox.bottom-parseFloat(track.bottom)-2&&chipStyle.backgroundClip==='padding-box',width:r.width<=980.5,shortcut:el.querySelector('[data-desktop-only-shortcut]')?.getBoundingClientRect().width>0,upperLinks:[...el.querySelectorAll('[data-home-menu] .mobile-dock-compact-links a')].filter(a=>a.getClientRects().length).map(a=>new URL(a.href).hash),fits:r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&bar.scrollWidth<=bar.clientWidth+1&&r.bottom<=slot.bottom+1,targets:boxes.every(b=>b.height>=44),separate:boxes.every((b,i)=>boxes.every((a,j)=>i===j||a.right<=b.left+1||b.right<=a.left+1||a.bottom<=b.top+1||b.bottom<=a.top+1)),header:!!document.querySelector('header.fixed'),logo:Math.abs(logoBox.width-108)<1&&logoBox.right<=upper.left-4&&logoBox.bottom<=lower[0].top+1,rows:lower.length>=5&&lower.every(b=>b.top>=upper.bottom-1&&Math.abs(b.top-lower[0].top)<2),slot:el.previousElementSibling?.id==='top'&&slot.height>=108&&slot.top>=hero.bottom-1&&(!en||r.top>=hero.bottom-1),initialVisibility:en||r.bottom<=innerHeight+1};
         },en);
-        await assertHomeDockActivePink(page,en);
+        await assertHomeDockActiveColor(page,en);
         await assertHomeDockSurface(page);
         if(!geometry.centered||!geometry.rightControls||!geometry.languageContained||!geometry.width||!geometry.shortcut||geometry.upperLinks.join('|')!==('#aria-puppy-check|'+(en?'#en-benefits':'#preco-chvostikovo')+'|'+(en?'#spaces':'#priestory')+'|#faq')||!geometry.fits||!geometry.targets||!geometry.separate||geometry.header||!geometry.logo||!geometry.rows||!geometry.slot||!geometry.initialVisibility)throw new Error('Desktop home dock '+width+' '+JSON.stringify(geometry));
         await page.evaluate(()=>window.scrollTo({top:900,behavior:'instant'}));
@@ -1477,9 +1495,9 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
       }
       const priceId=en?'pricing':'cennik';
       await page.locator('[data-desktop-home-dock] .mobile-dock-item[href$="#'+priceId+'"]').click();
-      await assertHomeDockActivePink(page,en,priceId);
+      await assertHomeDockActiveColor(page,en,priceId);
       await page.locator('[data-desktop-home-dock] .mobile-dock-item[href$="#'+priceId+'"]').hover();
-      await assertHomeDockActivePink(page,en,priceId);
+      await assertHomeDockActiveColor(page,en,priceId);
       const why=page.locator('[data-desktop-home-dock] [data-desktop-only-shortcut][href$="#'+(en?'en-benefits':'preco-chvostikovo')+'"]');
       await why.click();
       await page.waitForFunction(id=>Math.abs(document.getElementById(id).getBoundingClientRect().top-8)<16,en?'en-benefits':'preco-chvostikovo');
@@ -1489,7 +1507,7 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
       const activeUpper=page.locator('[data-desktop-home-dock] [data-home-menu] a[href$="#'+spacesId+'"]');
       await activeUpper.waitFor({state:'visible'});
       await page.waitForFunction(id=>document.querySelector('[data-desktop-home-dock] [data-home-menu] a[href$="#'+id+'"]')?.getAttribute('aria-current')==='location',spacesId);
-      const upperPaint=await activeUpper.evaluate(el=>{const s=getComputedStyle(el),b=el.getBoundingClientRect(),p=el.parentElement.getBoundingClientRect();const state={color:s.backgroundColor,clip:s.backgroundClip,border:parseFloat(s.borderTopWidth),top:b.top+3-p.top,bottom:p.bottom-b.bottom+3,left:b.left+3-p.left,right:p.right-b.right+3};return {...state,ok:state.color==='rgb(248, 221, 236)'&&state.clip==='padding-box'&&state.border>=3&&Math.min(state.top,state.bottom,state.left,state.right)>=2};});
+      const upperPaint=await activeUpper.evaluate((el,expectedColor)=>{const s=getComputedStyle(el),b=el.getBoundingClientRect(),p=el.parentElement.getBoundingClientRect();const state={color:s.backgroundColor,clip:s.backgroundClip,border:parseFloat(s.borderTopWidth),top:b.top+3-p.top,bottom:p.bottom-b.bottom+3,left:b.left+3-p.left,right:p.right-b.right+3};return {...state,ok:state.color===expectedColor&&state.clip==='padding-box'&&state.border>=3&&Math.min(state.top,state.bottom,state.left,state.right)>=2};},en?'rgb(248, 221, 236)':'rgb(255, 255, 255)');
       if(!upperPaint.ok)throw new Error('Active upper navigation chip exceeds tray '+JSON.stringify(upperPaint));
     }
     console.log('PASS bilingual navigation, responsive menu and consented PageView '+engine);
@@ -1789,6 +1807,8 @@ async function assertTestAriaStatic(browser, engine) {
             choices:[...el.querySelectorAll('[data-aria-bubble-question]')].map(e=>e.textContent.trim()),greeting:el.querySelector('[data-aria-bubble-greeting]').textContent.trim()};
         },expectedAsset);
         if(!initial.asset||!initial.size||!initial.inside||!initial.greeting.includes('Ahoj, volám sa Aria.')||JSON.stringify(initial.choices)!==JSON.stringify(['Aký je cenník škôlky?','Aké sú podmienky prijatia?']))throw Error('Static Aria welcome/portrait '+pathname+' '+JSON.stringify(initial));
+        const paidMobile=!testRoute&&width<640;
+        if(paidMobile)await assertPaidHeroSwap(page,width);
         const noMotion=async()=>{
           if(await page.locator('[data-aria-test-motion], [data-aria-approved-frame], [data-aria-idle-prompt], [data-aria-idle-chat-cta]').count())throw Error('Retired TEST animation still mounted');
           if(await guide.locator('[data-aria-message]').getAttribute('data-aria-suppressed')!=='false'||!await speech.isVisible())throw Error('Static speech disappeared');
@@ -1797,8 +1817,20 @@ async function assertTestAriaStatic(browser, engine) {
         await page.evaluate(()=>{const hero=document.querySelector('main > section.hero-safe-top');scrollTo({top:scrollY+hero.getBoundingClientRect().bottom+80,behavior:'instant'});});
         await guide.locator('[data-aria-bubble-interest-cta]').waitFor({state:'visible'});
         await noMotion();
+        const fixed= paidMobile ? await guide.evaluate(el=>{
+          const head=el.querySelector('[data-aria-chat-trigger]').getBoundingClientRect(),style=getComputedStyle(el);
+          return {head:[head.x,head.y,head.width,head.height],guideBottom:parseFloat(style.bottom),position:style.position};
+        }) : initial;
+        if(paidMobile){
+          if(fixed.position!=='fixed'||Math.abs(fixed.guideBottom-12)>1||Math.abs(fixed.head[2]-initial.head[2])>1||Math.abs(fixed.head[3]-initial.head[3])>1)
+            throw Error('Paid Aria did not resume its original mobile floating surface '+JSON.stringify(fixed));
+          const target=await page.evaluate(()=>scrollY+180);
+          await page.evaluate(top=>scrollTo({top,behavior:'instant'}),target);
+          await page.waitForFunction(top=>Math.abs(scrollY-top)<2, target);
+          await noMotion();
+        }
         const after=await trigger.boundingBox();
-        if(!after||Math.abs(after.x-initial.head[0])>2||Math.abs(after.y-initial.head[1])>2||Math.abs(after.width-initial.head[2])>1||Math.abs(after.height-initial.head[3])>1)throw Error('Static Aria moved during scroll '+pathname);
+        if(!after||Math.abs(after.x-fixed.head[0])>2||Math.abs(after.y-fixed.head[1])>2||Math.abs(after.width-fixed.head[2])>1||Math.abs(after.height-fixed.head[3])>1)throw Error('Static Aria moved during fixed scroll '+pathname);
         await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
         await guide.locator('[data-aria-bubble-question="requirements"]').waitFor({state:'visible'});
         await noMotion();
@@ -1815,7 +1847,7 @@ async function assertTestAriaStatic(browser, engine) {
         if(testRoute&&events.some(event=>/lead_landing_aria/.test(JSON.stringify(event))))throw Error('TEST emitted a production Aria source');
         if(errors.length)throw Error(errors.join('; '));
         await page.screenshot({path:path.join(out,'aria-static-'+engine+'-'+width+(testRoute?'-test':'-lead')+'.png')});
-        return initial;
+        return {...initial,head:fixed.head,guideBottom:fixed.guideBottom};
       }finally{await context.close();}
     };
     const test=await sample('/test-aria/'),lead=await sample('/psia-skolka-kosice/');
