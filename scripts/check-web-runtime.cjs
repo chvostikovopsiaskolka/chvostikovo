@@ -1525,9 +1525,9 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
       await assertHomeDockActiveColor(page,en,priceId);
       await page.locator('[data-desktop-home-dock] .mobile-dock-item[href$="#'+priceId+'"]').hover();
       await assertHomeDockActiveColor(page,en,priceId);
-      const why=page.locator('[data-desktop-home-dock] [data-desktop-only-shortcut][href$="#'+(en?'en-benefits':'preco-chvostikovo')+'"]');
-      await why.click();
-      await page.waitForFunction(id=>Math.abs(document.getElementById(id).getBoundingClientRect().top-8)<16,en?'en-benefits':'preco-chvostikovo');
+      const introId=en?'en-benefits':'prva-navsteva';
+      await page.locator('[data-desktop-home-dock] [data-home-menu] a[href$="#'+introId+'"]').click();
+      await page.waitForFunction(id=>location.hash==='#'+id&&Math.abs(document.getElementById(id).getBoundingClientRect().top-8)<16,introId);
       const spacesId=en?'spaces':'priestory';
       await page.locator('[data-desktop-home-dock] [data-desktop-only-shortcut][href$="#'+spacesId+'"]').click();
       await page.waitForFunction(id=>location.hash==='#'+id&&Math.abs(document.getElementById(id).getBoundingClientRect().top-8)<16,spacesId);
