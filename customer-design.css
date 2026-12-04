@@ -1489,7 +1489,7 @@ html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-
 html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459.design-pass-validity-v452>.design-validity::before{content:none}
 html.overview-pilot-active-v457:not(.bella-pilot-active-v450) #bookingPickerV37 .taxi-grid-v459:not(.taxi-directions-v459)>button{min-height:38px;height:auto;position:relative;padding:4px 6px;-webkit-tap-highlight-color:transparent}
 html.overview-pilot-active-v457:not(.bella-pilot-active-v450) #bookingPickerV37 .taxi-grid-v459:not(.taxi-directions-v459)>button::after{content:'';position:absolute;inset:-3px 0;pointer-events:auto}
-html.overview-pilot-active-v457:not(.bella-pilot-active-v450) #bookingPickerV37 .selected-day-v459 [data-taxi-none][aria-pressed=true]{border-color:#ff7416;background:#fff;color:#161616}
+html.overview-pilot-active-v457:not(.bella-pilot-active-v450) #bookingPickerV37 .selected-day-v459 [data-taxi-none][aria-pressed=true]{border-color:#b74611;background:#b74611;color:#fff}
 html.overview-pilot-active-v457:not(.bella-pilot-active-v450) #bookingPickerV37 .taxi-directions-v459 button[aria-pressed=true]{background:#ffe9a8;border-color:#e6ad35;color:#161616;box-shadow:inset 0 0 0 1px #e6ad35}
 html.overview-pilot-active-v457:not(.bella-pilot-active-v450) #bookingPickerV37 .taxi-directions-v459 button{min-height:44px}
 html.customer-design #bookingPickerV37 .selected-day-head-v462{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
@@ -1634,17 +1634,27 @@ html.customer-design #bookingPickerV37 #bookingPickerSubmitV37.booking-swipe-v47
 .design-classmates-v477 .design-roster-row .design-friend-photo{width:64px;height:64px;border-radius:16px}
 .design-classmates-v477 .design-roster-row strong{max-width:100%;font-size:14px;line-height:1.3;text-align:center;overflow-wrap:anywhere}
 .design-edit-actions button{position:relative;isolation:isolate;justify-content:center;text-align:center;min-height:84px;min-width:0;padding:12px 8px;overflow-wrap:anywhere;background:#fff8!important;box-shadow:inset 0 1px 1px #fff,0 3px 12px #50304b0b;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.customer-design :is(#appView,#bookingPickerV37,#customerDesignModal,#dogDetailsModal) button.tap-feedback-v477{opacity:.64!important}
-html.customer-design #bookingPickerV37 #bookingPickerDaysV37 .booking-day-v37.tap-feedback-v477,
-html.customer-design #bookingPickerV37 #bookingPickerDaysV37 .calendar-row-v438 .booking-day-v37:is(.selected,.booked).tap-feedback-v477{opacity:.64!important}
-html.customer-design :is(.btn,.booking-day-v37,.design-edit-actions button,.design-modal-close):active:not(:disabled){opacity:.65}
+.customer-design :is(#appView,#customerDesignModal,#dogDetailsModal) button.tap-feedback-v477:not(#menuTab *){opacity:.64!important}
+html.customer-design :is(.btn,.booking-day-v37,.design-edit-actions button,.design-modal-close):active:not(:disabled):not(#menuTab *,#bookingPickerV37 *){opacity:.65}
+/* Keep the actual menu and booking colors during local feedback; the fixed dock is separate. */
+html.customer-design :is(#menuTab,#bookingPickerV37) button:not(.booking-swipe-v474){-webkit-tap-highlight-color:transparent}
+@media(prefers-reduced-motion:no-preference){
+ html.customer-design :is(#menuTab,#bookingPickerV37) button:not(.booking-swipe-v474,:disabled){transition:scale 120ms ease-out}
+ html.customer-design :is(#menuTab,#bookingPickerV37) button:not(.booking-swipe-v474,:disabled):active{scale:.975}
+ html.customer-design :is(#menuTab,#bookingPickerV37) button.tap-feedback-v477:not(.booking-swipe-v474,:disabled){animation:customer-local-tap-v478 150ms ease-out}
+ @keyframes customer-local-tap-v478{from{scale:.975}to{scale:1}}
+}
+@media(prefers-reduced-motion:reduce){
+ html.customer-design :is(#menuTab,#bookingPickerV37) button.tap-feedback-v477:not(.booking-swipe-v474,:focus-visible,:disabled){outline:2px solid currentColor;outline-offset:-3px}
+}
 .booking-sent-v477{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;white-space:normal;text-align:center}
 .booking-sent-v477>span{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:#21834e;color:#fff;font-size:17px}
 html.customer-design #bookingPickerV37 #bookingPickerSubmitV37 :is(.booking-sent-v477,.booking-dots-v477){position:relative;z-index:1}
 html.customer-design #bookingPickerV37 #bookingPickerSubmitV37 .booking-dots-v477{width:auto;font-size:30px;line-height:1;letter-spacing:3px}
 html.customer-design #bookingPickerV37 #bookingPickerSubmitV37:is([data-swipe-state=pending],[data-swipe-state=success]){padding-inline:14px!important}
 @media(min-height:541px){
- .rubber-content-v477.rubber-feedback-v477>*{opacity:.86;transition:opacity 160ms ease}
+ .rubber-content-v477.rubber-feedback-v477:not(#menuTab)>*{opacity:.86;transition:opacity 160ms ease}
+ #menuTab.rubber-feedback-v477{outline:2px solid #b74611;outline-offset:-2px}
  .rubber-content-v477:not(.rubber-feedback-v477)>*{transition-property:opacity;transition-duration:160ms}
 }
 @media(min-height:541px) and (prefers-reduced-motion:no-preference){
@@ -1652,4 +1662,19 @@ html.customer-design #bookingPickerV37 #bookingPickerSubmitV37:is([data-swipe-st
  html.customer-design .rubber-content-v477.rubber-drag-v468>*{transition:translate 0s}
  html.customer-design .rubber-content-v477.rubber-return-v468>*{transition:translate 230ms cubic-bezier(.2,.8,.25,1)}
  html.customer-design .rubber-content-v477.rubber-short-v469{touch-action:pan-x pinch-zoom!important}
+}
+
+/* New-account welcome only; no overlay, animation or start-up dependency. */
+#authView[data-auth-mode="signup"] .signup-aria-welcome-v478{
+ position:relative;display:grid;place-items:center;min-height:60px;isolation:isolate;
+ margin-inline:-10px;padding:4px 8px;overflow:hidden;
+}
+.signup-aria-welcome-v478 img{
+ position:absolute;z-index:-1;inset-inline-start:-16px;inset-block-end:0;
+ width:clamp(60px,19%,82px);height:auto;max-height:100%;object-fit:contain;pointer-events:none;
+}
+.signup-aria-welcome-v478 p{
+ position:relative;width:min(64%,250px);box-sizing:border-box;margin:0;padding:7px 8px;
+ border:1px solid #efd0e0;border-radius:15px 15px 15px 7px;background:#fff6fa;
+ color:#62334b;font-size:clamp(12px,3.8vw,15px);font-weight:750;line-height:1.3;text-align:center;
 }

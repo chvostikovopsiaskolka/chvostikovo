@@ -1,20 +1,19 @@
 {
   "version": 1,
-  "base": "7b9a153d7448e160be57a44c26632d4a9a704fae",
-  "fingerprint": "67d5b957792763fa67cb95e89f338df237be7da41ac013d90b22139b09b4579a",
+  "base": "223f41fd4eba22fad75e383fbbd9fc541adac000",
+  "fingerprint": "5b73eea001da238d0f4166f27d156d1dbb52089c3355c73db59d350cd3169e79",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "QA-SCOPE-01: actual customer v476 production base; shared presentation, booking guidance and vaccine display dependents. Existing optimized workflow, pinned runtime caches, required verify/liquid-v3-browser and fail-closed full execution preserved without CI edits. Local relevant unit and Chromium/WebKit regressions; required CI remains the release gate. No DB/Auth/price/native/cache-policy changes. Physical devices remain unverified.",
+  "scopeEvidence": "PWA v478 only: exact transparent public Aria asset reused locally on the new-account form, not loader. Confirm your dates and white-on-orange chosen No transport, booking drag uses existing full pink feed. Motion/contrast changes scoped to menu and booking, links/states/input behavior untouched. Existing qa-test-sync decodes Git show output as UTF-8 before hashing, including the WebP; raw asset identity independently retained as Git blob 26063fb1 and SHA-256 3d66c2db.",
   "context": {
-    "source": "local-router",
-    "fallbackReason": "Full exact task exceeded MCP task validation; available MCP snapshot was 86e7963, so the exact full task was routed against verified wiki main f789090.",
+    "source": "mcp",
     "project": "chvostikovo",
     "route": "CHV-BOOKING",
-    "snapshotSha": "f78909015943016b78e471ac07b83d3a24bdd375",
+    "snapshotSha": "ffcf71e889900453e016d7649135918cd642ee0c",
     "applied": [
-      "APP-01: actual DOM, async language roundtrip and computed feedback evidence",
-      "QA-SCOPE-01: existing fixture/runner assertions before first push",
-      "Booking contract: original cutoff, ownership, idempotency, privacy and pair mutation retained"
+      "Current APP-01 visual checklist and marketing portrait reuse boundary: welcome only in explicit signup; runtime loader, regular user and app access unaffected.",
+      "QA-SCOPE-01: known existing customer fixture coverage, exact-diff receipt, mandatory verify and Chromium/WebKit, no native/backend changes.",
+      "Booking visual contract only: keep date/selection, transport payload and ownership, focus, haptics, and server-accepted/pending transitions."
     ]
   },
   "tests": [
@@ -142,15 +141,19 @@
     },
     {
       "path": "tests/customer-auth-v418-browser.cjs",
-      "digest": "bb3e80bb455000797014734d7a463c1b63bd6206f72ee582e8730d794c8ef5db",
-      "status": "current",
-      "evidence": "Unchanged regression retained from the verified v476 baseline. No change to its API, authorization or data contract; required CI remains enabled."
+      "digest": "bb5b4024b92394affad0e37e52744f73907fcfe9e1ce81c4168155609d968b54",
+      "status": "updated",
+      "evidence": "Same explicit signup/login fixture (320/360/390/430). Verify image decodes, clipped left with centered bubble and no controls, SK/EN round trip, absent on existing-user app/login and existing scroll, keyboard, error, and recovery controls still work.",
+      "approvedContract": "Marek approved new-user welcome and visual-only booking/menu feedback; existing auth, booking/taxi, user data and focus safeguards retained.",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
-      "digest": "fc5059df92484bc298be5b1726fe6a9c8b87a52b718bbcb9f4f1f1c54072ee55",
-      "status": "current",
-      "evidence": "Unchanged regression retained from the verified v476 baseline. No change to its API, authorization or data contract; required CI remains enabled. Existing account-switch/logout fixture reports every page error; Safari WebKit run 47075845018 detected a ResizeObserver loop, so layout writes are coalesced out of resize delivery with lifecycle cleanup; the no-error assertion and privacy assertions remain unchanged."
+      "digest": "4d2a4d2ffbc81b3a57817885d284e128eda1cd8270205a732b3c85119d14ede3",
+      "status": "updated",
+      "evidence": "Unchanged regression retained from the verified v476 baseline. No change to its API, authorization or data contract; required CI remains enabled. Existing account-switch/logout fixture reports every page error; Safari WebKit run 47075845018 detected a ResizeObserver loop, so layout writes are coalesced out of resize delivery with lifecycle cleanup; the no-error assertion and privacy assertions remain unchanged. Raw 47241954439 reached this late legacy check, which still required white selected paint. Assert the approved actual background and foreground together, retain accessibility state and all lifecycle, switching and payload checks.",
+      "approvedContract": "The approved selected No transport control stays a solid accessible orange with white label. Keep selected, ownership, mode and no-error invariants.",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-compact-booking-v437.cjs",
@@ -160,18 +163,18 @@
     },
     {
       "path": "tests/customer-design.cjs",
-      "digest": "f437462bcc0885f9f47eae0dc6a72ed27e364fd181858b20c46cab91937a5138",
+      "digest": "05dc83f1fe0c3954489a11ff8f863144c985b80aabcc280d44254c1e501e778e",
       "status": "updated",
-      "evidence": "Dog-scoped current/next week reminders, immediate accepted booking, new classmates copy and persistent server success. Existing cancellations, taxi, pair, photo, date/DST and privacy assertions retained.",
-      "approvedContract": "Marek: explicit Chvostikovo customer-app update, 2026-12-03. Dog-scoped current/next week reminders, immediate accepted booking, new classmates copy and persistent server success. Existing cancellations, taxi, pair, photo, date/DST and privacy assertions retained.",
+      "evidence": "Exact copy approved in booking, retain existing swipe/transport/booking and return-route event checks including haptics.",
+      "approvedContract": "Marek approved new-user welcome and visual-only booking/menu feedback; existing auth, booking/taxi, user data and focus safeguards retained.",
       "securityPreserved": true
     },
     {
       "path": "tests/customer-en-nav-bulletins-v422-browser.cjs",
-      "digest": "4290a5d6a0d4b18ccb43d55f41b2eab6ce587032b309c8078ac0d54f66dfd7d5",
+      "digest": "f772d079aafe0d48aeae15adf03e09a362c60d54894ef6531b8396b90781e10f",
       "status": "updated",
-      "evidence": "Fresh contexts add SK/EN 1/2 dogs at 320/390px: classmates photos/anonymous copy, symmetric edit actions, common vaccine icons, remaining days and missing expiry, delayed real server acknowledgement, reduced-motion feedback. Original navigation/unread scenarios run first unchanged.",
-      "approvedContract": "Marek: explicit Chvostikovo customer-app update, 2026-12-03. Fresh contexts add SK/EN 1/2 dogs at 320/390px: classmates photos/anonymous copy, symmetric edit actions, common vaccine icons, remaining days and missing expiry, delayed real server acknowledgement, reduced-motion feedback. Original navigation/unread scenarios run first unchanged.",
+      "evidence": "SK/EN, disabled/success/pending and protected customer flows retained; test full pink during short drag and reset/no submit, actual no-whiten static reduced-motion outline, accessible solid selected no-transport state and new title.",
+      "approvedContract": "Marek approved new-user welcome and visual-only booking/menu feedback; existing auth, booking/taxi, user data and focus safeguards retained.",
       "securityPreserved": true
     },
     {
@@ -236,9 +239,11 @@
     },
     {
       "path": "tests/customer-liquid-browser-v364.cjs",
-      "digest": "5fe43f05f761fc457e941a252fa2f5315aae64b6b111759bf70165147024c862",
-      "status": "current",
-      "evidence": "Unchanged regression retained from the verified v476 baseline. No change to its API, authorization or data contract; required CI remains enabled."
+      "digest": "4be3c153c85d7c647f126e9e69d1a45deb54b547b16283623f2bf0999e79435b",
+      "status": "updated",
+      "evidence": "Raw CI 47239041922 found existing 25% paint expectations across all 12 calendars even though new SK/EN and Aria suites passed. Assert 100% pink visual fill on a quarter drag; keep reset, no short submit, exact long rejected request, recovery and other checks.",
+      "approvedContract": "Use full pink fill during active swipe; all functional swipe, taxi, retry and fallback invariants remain.",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-liquid-v3-browser.cjs",

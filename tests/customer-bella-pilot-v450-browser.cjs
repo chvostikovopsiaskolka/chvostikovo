@@ -157,7 +157,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert(await selected459.locator('.taxi-directions-v459').first().evaluate(el=>{const buttons=[...el.querySelectorAll(':scope > button')],rects=buttons.map(b=>b.getBoundingClientRect());return buttons.map(b=>b.dataset.taxiMode).join(',')==='pickup,pickup_dropoff,dropoff'&&buttons.map(b=>b.textContent).join('|')==='Do škôlky|Do/zo škôlky|Zo škôlky'&&rects.every(r=>Math.abs(r.top-rects[0].top)<2&&Math.abs(r.width-rects[0].width)<2&&r.height>=44)&&el.scrollWidth<=el.clientWidth+1}),'three equal transport buttons on one row, original modes and no overflow');
  await selected459.locator('[data-taxi-mode="pickup_dropoff"]').first().click();assert.equal(await selected459.locator('[data-taxi-mode="pickup_dropoff"]').first().getAttribute('aria-pressed'),'true');
  await selected459.locator('[data-taxi-none]').first().click();assert.equal(await selected459.locator('[data-taxi-none]').first().getAttribute('aria-pressed'),'true');
- assert.equal(await selected459.locator('[data-taxi-none]').first().evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)');
+ const taxiPaint=await selected459.locator('[data-taxi-none]').first().evaluate(el=>({background:getComputedStyle(el).backgroundColor,foreground:getComputedStyle(el).color}));
+ assert.deepEqual(taxiPaint,{background:'rgb(183, 70, 17)',foreground:'rgb(255, 255, 255)'},'selected no-transport uses the approved solid contrasting paint');
  await page.evaluate(()=>window.closeBookingPickerV305());
  assert.equal(await page.locator('#navBookAddV220').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)','inactive booking dock outlined');
  await page.evaluate(()=>{state.session.user.id='synthetic-bella-owner';renderAll();});
