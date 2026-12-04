@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "244b8eeac61d9526af57ce4afb51ea5b0d62f8ae",
-  "fingerprint": "9d6fd4ac05669e3c8d7d1a907e566dbe4f205ba65879dbb3cfb0cf7e0dfbad5b",
+  "fingerprint": "61fa0b29207c5a2c91d235076c4f4f9724e07b1659e8e3627a8ba2ea8aa4b5d8",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "One authorized v485 update. Scope groups: December ornament visuals and white date without a glyph stroke; overview booking CTA and five-button dock with two panels using existing screens and current push logic; exact Windows handoff for Aria portrait readiness. Preserve booking/pricing/capacity/backend and all required cross-browser release controls. Historical tests now reach legacy settings via the visible dock; no navigation/scroll/focus or data checks removed.",
@@ -337,8 +337,8 @@
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
       "status": "updated",
-      "digest": "30140d72c6fb6d632e0062b39639b1d0a7c50081284ddafda915214dba69df1c",
-      "evidence": "Updates only affected current selectors, label/geometry or paint contracts and preserves booking, locale, accessibility, baseline scroll/optics, notifications and isolation checks; new assertions exercise the approved interactions and visible menu/CTA.",
+      "digest": "1a42d62df78bb7006ee6d584c409e7be2b523d572e5b09f924e3849ef7277782",
+      "evidence": "Updates only affected current selectors, label/geometry or paint contracts and preserves booking, locale, accessibility, baseline scroll/optics, notifications and isolation checks; new assertions exercise the approved interactions and visible menu/CTA. CI 47414187398 exposed an inconsistent viewport comparison across scroll and selected-day rerender on click; capture all three directions and their switch together after the action, retaining the relative placement check.",
       "approvedContract": "Marek: seasonal visual refinements, selected date white without a dark outline; move booking into Overview and keep existing destinations, use same notification toggle; integrate the original Aria readiness repair with reduced-motion behavior preserved.",
       "securityPreserved": true,
       "assertions": [

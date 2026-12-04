@@ -168,7 +168,14 @@ async function assertWinter({page,errors},w,locale='sk'){
   await firstDog.locator('[data-taxi-toggle]').click();
   const dirs=firstDog.locator('.taxi-directions-v459>button');
   assert.equal(await dirs.count(),3);
-  assert((await dirs.first().boundingBox()).y>=toggleBox.y+toggleBox.height,'directions appear inline below transport switch');
+  // A real click can scroll the picker before replacing its selected-day DOM.
+  // Compare every option and the replacement switch in the same viewport frame.
+  const layout=await firstDog.evaluate(el=>{
+   const bottom=el.querySelector('.taxi-switch-v479').getBoundingClientRect().bottom;
+   const tops=[...el.querySelectorAll('.taxi-directions-v459>button')].map(button=>button.getBoundingClientRect().top);
+   return {bottom,tops};
+  });
+  assert(layout.tops.length===3&&layout.tops.every(top=>top>=layout.bottom),'directions appear inline below transport switch: '+JSON.stringify(layout));
   await dirs.nth(1).click();
   assert.equal(await firstDog.locator('[data-taxi-toggle]').getAttribute('aria-pressed'),'true');
   assert.deepEqual(await firstDog.locator('[data-taxi-mode=pickup_dropoff][aria-pressed=true]').evaluate(whitePaint),{bg:dock,ink:selected.ink,stroke:transportStroke});
