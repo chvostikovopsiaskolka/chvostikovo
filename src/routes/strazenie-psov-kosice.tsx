@@ -22,7 +22,7 @@ const PAGE_URL = `${BASE_URL}/strazenie-psov-kosice`;
 const OG_IMAGE = `${BASE_URL}/og-image.png`;
 const title = "Stráženie psov Košice | Denná psia škôlka – Chvostíkovo";
 const description =
-  "Hľadáte stráženie psa počas práce? V Košiciach ponúkame dennú psiu škôlku Po–Pi, 7:00–17:00, pre stredné a veľké plemená. Hry, výbeh a celodenný dohľad.";
+  "Hľadáte stráženie psa počas práce? V Košiciach ponúkame dennú psiu škôlku Po–Pi, 7:00–17:00 na rezerváciu, pre stredné a veľké plemená. Hry, výbeh a celodenný dohľad.";
 
 export const Route = createFileRoute("/strazenie-psov-kosice")({
   head: () => ({
@@ -109,7 +109,7 @@ function DogSittingPage() {
                   <MapPin className="size-4" aria-hidden="true" /> Košice
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-coral px-3 py-1.5 text-white shadow-card">
-                  <Clock3 className="size-4" aria-hidden="true" /> Po–Pia 7:00–17:00
+                  <Clock3 className="size-4" aria-hidden="true" /> Po–Pi 7:00–17:00 · na rezerváciu
                 </span>
               </div>
               <div className="hero-cta-pair hero-cta-pair-mobile mx-auto mt-5 lg:hidden">

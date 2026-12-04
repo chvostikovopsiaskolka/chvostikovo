@@ -7,7 +7,7 @@ import { HomeFaqContactForm, LongForm } from "./Forms";
 import { LeadStepForm } from "./LeadStepForm";
 import { trackMarketingInteraction } from "@/lib/analytics";
 import { trackCookielessInteraction } from "@/lib/cookieless-interactions";
-import { GALLERY, REQUIREMENTS, PRICING, INCLUDED, FAQ, PHONE, PHONE_PRETTY, MAP_LINK, DAYCARE_LOCATION_QUESTION, INQUIRY_TITLE, INQUIRY_SUBTITLE, VISIT_INQUIRY_TITLE, FIRST_VISIT_STEPS_SK, FIRST_VISIT_STEPS_EN, DAYCARE_VISIT_HOURS_SK, DAYCARE_VISIT_HOURS_EN, DAYCARE_WALKS_SK, DAYCARE_WALKS_EN } from "@/content/site";
+import { GALLERY, REQUIREMENTS, PRICING, INCLUDED, FAQ, PHONE, PHONE_PRETTY, MAP_LINK, DAYCARE_LOCATION_QUESTION, INQUIRY_TITLE, INQUIRY_SUBTITLE, VISIT_INQUIRY_TITLE, FIRST_VISIT_STEPS_SK, FIRST_VISIT_STEPS_EN, DAYCARE_VISIT_HOURS_SK, DAYCARE_VISIT_HOURS_EN, NEW_PASS_VALIDITY_SK, DAYCARE_WALKS_SK, DAYCARE_WALKS_EN } from "@/content/site";
 import { AdmissionVaccinationList, ARIA_PREVIEW_REQUIREMENTS, AriaHighlightedText } from "@/components/site/AriaPreviewText";
 import { SectionAmbientPaws } from "./SectionAmbientPaws";
 import { FirstVisitPhoto } from "./FirstVisitPhoto";
@@ -139,7 +139,9 @@ export function FirstVisitIntro({ language = "sk", extra }: { language?: "sk" | 
   </div>;
 }
 
-export function FirstVisitCards({ language = "sk", formHref, onFormClick, showPhone = false, trackingSource }: { language?: "sk" | "en"; formHref: string; onFormClick?: ((event: MouseEvent<HTMLAnchorElement>) => void) | undefined; showPhone?: boolean; trackingSource: string }) {
+export const FIRST_VISIT_CTA_WIDTH = "w-full max-w-[340px]";
+
+export function FirstVisitCards({ language = "sk", formHref, onFormClick, showPhone = false, trackingSource }: { language?: "sk" | "en"; formHref?: string; onFormClick?: ((event: MouseEvent<HTMLAnchorElement>) => void) | undefined; showPhone?: boolean; trackingSource: string }) {
   const en = language === "en";
   return <ol className="mx-auto mt-10 grid max-w-5xl gap-9 text-center md:grid-cols-3 md:gap-8">
     {(en ? FIRST_VISIT_STEPS_EN : FIRST_VISIT_STEPS_SK).map((step, i) => <li key={step.title} data-first-visit-step={i + 1} className="min-w-0">
@@ -149,9 +151,9 @@ export function FirstVisitCards({ language = "sk", formHref, onFormClick, showPh
         {step.text.split("\n").map((paragraph, p) => <p key={p}>{i === 0 && p === 0 ? <strong>{paragraph}</strong> : <AriaHighlightedText text={paragraph} emphasisClassName="text-inherit" />}</p>)}
       </div>
       {i === 0 && showPhone && <a data-first-visit-phone href={`tel:${PHONE}`} onClick={() => void trackCookielessInteraction("phone_click", trackingSource + "_phone", language)} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 font-display text-sm font-bold text-forest shadow-sm">{en ? "Call" : "Zavolať"} {PHONE_PRETTY}</a>}
-      {i === 2 && <a data-first-visit-inline-cta href={formHref}
+      {i === 2 && formHref && <a data-first-visit-inline-cta href={formHref}
         onClick={(event) => { void trackCookielessInteraction("nav_click", trackingSource, language); onFormClick?.(event); }}
-        className="btn-coral mt-4 inline-flex min-h-11 items-center justify-center px-5 text-sm font-bold">{en ? "I'm interested in daycare" : "Mám záujem o škôlku"}</a>}
+        className={"btn-coral mt-4 inline-flex min-h-11 items-center justify-center px-5 text-center text-sm font-bold " + FIRST_VISIT_CTA_WIDTH}>{en ? "I'm interested in daycare" : "Mám záujem o škôlku"}</a>}
     </li>)}
   </ol>;
 }
@@ -258,7 +260,7 @@ export function Pricing({ interestMode = false, homeLayout = false, language = "
               {p.name === "Permanentka" ? (
                 <p className={`mt-2 text-sm ${p.highlight ? "text-cream/85" : "text-forest/70"}`}>
                   10 vstupov.
-                  <strong className="mt-1 block font-bold">Permanentka platí 2 mesiace.</strong>
+                  <strong className="mt-1 block font-bold">{NEW_PASS_VALIDITY_SK}</strong>
                 </p>
               ) : null}
               {p.highlight && (
