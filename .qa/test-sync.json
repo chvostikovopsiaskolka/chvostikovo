@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "223f41fd4eba22fad75e383fbbd9fc541adac000",
-  "fingerprint": "c032ebb9707a37fe6e3d780a0efd64504576b32d15c01f6d4ae25e228fe7153f",
+  "fingerprint": "5b73eea001da238d0f4166f27d156d1dbb52089c3355c73db59d350cd3169e79",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "PWA v478 only: exact transparent public Aria asset reused locally on the new-account form, not loader. Confirm your dates and white-on-orange chosen No transport, booking drag uses existing full pink feed. Motion/contrast changes scoped to menu and booking, links/states/input behavior untouched. Existing qa-test-sync decodes Git show output as UTF-8 before hashing, including the WebP; raw asset identity independently retained as Git blob 26063fb1 and SHA-256 3d66c2db.",
@@ -149,9 +149,11 @@
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
-      "digest": "fc5059df92484bc298be5b1726fe6a9c8b87a52b718bbcb9f4f1f1c54072ee55",
-      "status": "current",
-      "evidence": "Unchanged regression retained from the verified v476 baseline. No change to its API, authorization or data contract; required CI remains enabled. Existing account-switch/logout fixture reports every page error; Safari WebKit run 47075845018 detected a ResizeObserver loop, so layout writes are coalesced out of resize delivery with lifecycle cleanup; the no-error assertion and privacy assertions remain unchanged."
+      "digest": "4d2a4d2ffbc81b3a57817885d284e128eda1cd8270205a732b3c85119d14ede3",
+      "status": "updated",
+      "evidence": "Unchanged regression retained from the verified v476 baseline. No change to its API, authorization or data contract; required CI remains enabled. Existing account-switch/logout fixture reports every page error; Safari WebKit run 47075845018 detected a ResizeObserver loop, so layout writes are coalesced out of resize delivery with lifecycle cleanup; the no-error assertion and privacy assertions remain unchanged. Raw 47241954439 reached this late legacy check, which still required white selected paint. Assert the approved actual background and foreground together, retain accessibility state and all lifecycle, switching and payload checks.",
+      "approvedContract": "The approved selected No transport control stays a solid accessible orange with white label. Keep selected, ownership, mode and no-error invariants.",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-compact-booking-v437.cjs",
