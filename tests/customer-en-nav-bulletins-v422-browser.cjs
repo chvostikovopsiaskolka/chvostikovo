@@ -78,7 +78,16 @@ async function customerUpdateV477(browser,engine,dogs,width){
    assert(await noTransport.evaluate(b=>b.matches(':focus-visible')&&getComputedStyle(b).outlineWidth==='2px'));
    await expect(noTransport).toBeVisible();
    const taxiPaint=await noTransport.evaluate(el=>({bg:getComputedStyle(el).backgroundColor,fg:getComputedStyle(el).color}));
-   assert.deepEqual(taxiPaint,{bg:'rgb(183, 70, 17)',fg:'rgb(255, 255, 255)'});
+   const activeDockOrange=await page.locator('#navBookAddV220').evaluate(el=>getComputedStyle(el).backgroundColor);
+   assert.equal(activeDockOrange,'rgb(255, 116, 22)','active booking dock remains unchanged');
+   assert.deepEqual(taxiPaint,{bg:activeDockOrange,fg:'rgb(255, 255, 255)'});
+   assert.match(await noTransport.evaluate(b=>getComputedStyle(b).textShadow),/103, 48, 10/);
+   const withTransport=group.locator('[data-taxi-toggle]');
+   await withTransport.click();
+   await expect(withTransport).toHaveAttribute('aria-pressed','true');
+   assert.equal(await withTransport.evaluate(b=>getComputedStyle(b).backgroundColor),activeDockOrange);
+   await group.locator('[data-taxi-none]').click();
+   await expect(noTransport).toBeVisible();
    const submit=page.locator('#bookingPickerSubmitV37');
    if(lang==='sk'){
     await submit.scrollIntoViewIfNeeded();
