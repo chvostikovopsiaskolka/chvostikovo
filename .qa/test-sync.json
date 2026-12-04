@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "f7466c53425494cca3a96bbf0099a9459623f6cb",
-  "fingerprint": "591e71b60f06d61a17b96844fddbcec1adf84dbdac868dcb5c278148cc850abb",
+  "fingerprint": "2a748f1b00bc0577193cb05d0984fbb9a06c15c604bad32a6fa96629642576f7",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Owner-authorized v484 customer PWA visual correction from exact deployed v483. Only gently wavy full-width stocking cord with connected hangers, overview strand in the existing scrollport to remove the fixed masking band, and selected date/transport paint equal to active dock #ff7416 with existing #293040 small text. Preserve Aria/loading/wreath, all booking/capacity/price/Auth/backend logic, original keyboard/tap feedback and native required checks. Real iOS screenshots used privately; outputs use anonymous synthetic fixtures.",
@@ -333,8 +333,8 @@
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
       "status": "updated",
-      "digest": "e87850838bbbadcee62650e2a504f81353b19616448b3f57dda505b7e74634e2",
-      "evidence": "Replaces fixed sibling strand and darker-orange expectations with same-scrollport order, diagnostic checker pixels and badge paint/geometry, repeated-wave connected-component raster proof and WCAG contrast plus original fixture capacity ratio. Existing hats, wreath, locale, controls, January boundary and no-scroll checks retained.",
+      "digest": "1fd89a9c2d11fd546fa2542dfde80f4e1c3415a630ed80d7ac791f2bcd9ceaca",
+      "evidence": "Replaces fixed sibling strand and darker-orange expectations with same-scrollport order, diagnostic checker pixels and badge paint/geometry, repeated-wave connected-component raster proof and WCAG contrast plus original fixture capacity ratio. Existing hats, wreath, locale, controls, January boundary and no-scroll checks retained. Native run47367003260 captured 3px during focus/outline settling; retain the exact zero resting-outline assertion and wait on actual computed paint of the clicked date after blur. Existing keyboard focus tests remain unchanged.",
       "approvedContract": "Gently wavy continuous cord with both whole stockings attached, transparent overview gaps and visible expiry badge while scrolling, exact dock orange with readable text and truthful existing capacity.",
       "securityPreserved": true,
       "assertions": [

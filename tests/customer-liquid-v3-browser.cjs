@@ -138,6 +138,7 @@ async function assertWinter({page,errors},w,locale='sk'){
   assert.equal(await top.count(),1,'calendar redraw retains one stockings ornament');
   await page.waitForFunction(el=>!el.classList.contains('tap-feedback-v477'),await date.elementHandle());
   await date.evaluate(el=>el.blur()); // Measure the resting selection; separate existing fixtures retain keyboard focus checks.
+  await page.waitForFunction(el=>!el.matches(':focus-visible')&&parseFloat(getComputedStyle(el).outlineWidth)===0,await date.elementHandle());
   const selected=await date.evaluate(el=>{const s=getComputedStyle(el),label=el.querySelector('strong'),bar=el.querySelector('.bella-capacity-v450'),fill=bar.querySelector('i'),r=bar.getBoundingClientRect();return{bg:s.backgroundColor,ink:getComputedStyle(label).color,border:s.borderColor,outline:s.outlineWidth,shadow:s.boxShadow,bar:getComputedStyle(bar).backgroundColor,fill:getComputedStyle(fill).backgroundColor,fillPercent:parseFloat(fill.style.width),barWidth:r.width,barHeight:r.height,label:el.querySelector(':scope>span')?.textContent,date:el.dataset.date};});
   const dock=await page.locator('#navBookAddV220').evaluate(el=>getComputedStyle(el).backgroundColor);
   assert.equal(dock,'rgb(255, 116, 22)');assert.equal(selected.bg,dock);assert.equal(selected.border,dock,'no new contrasting selected outline');assert.equal(selected.outline,'0px');assert.equal(selected.ink,'rgb(41, 48, 64)');assert(contrast(selected.ink,selected.bg)>=4.5);
