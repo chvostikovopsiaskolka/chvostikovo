@@ -14,20 +14,24 @@
       {
         "reference": "Exact runtime job 144713964125, CI 47235661707",
         "decision": "Structured success contradicted recorded Chromium status=1 / WebKit status=1. Confirm actual terminal status and re-run all required existing gates on the corrected exact candidate; never treat structured status alone as proof."
+      },
+      {
+        "reference": "Exact runtime job 144725914599 at #656",
+        "decision": "Require explicit nonzero exit when either browser failed; exact run proved a false green. Keep mandatory form CI and all runtime assertions. Validate real trusted click after an upward movement and assert fixed portrait only after planned inline slot."
       }
     ]
   },
-  "fingerprint": "18daf6aa5ae8f7a4526e6f26fd2d98c4d0e4dc800825c0a030a503c081ad7a92",
+  "fingerprint": "c29e49f62faa35fe80b188a57f9cf58e7193d09fa570f60c3b7335326ed4c857",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "In the approved paired HOME/mobile LEAD change, the remaining old SK rose expectations disagreed with the desired white selected state and stopped both browsers. Preserve both geometry and guardrails. Restore warm gradient on the targeted trays lost by the earlier color override; maintain reduced transparency behavior. No LEAD changes in this follow-up.",
+  "scopeEvidence": "In the approved paired HOME/mobile LEAD change, the remaining old SK rose expectations disagreed with the desired white selected state and stopped both browsers. Preserve both geometry and guardrails. Restore warm gradient on the targeted trays lost by the earlier color override; maintain reduced transparency behavior. No LEAD changes in this follow-up. Second raw log identified a synthetic downward-scroll race and one outdated paid-only portrait expectation. Existing runtime mandatory gate explicitly exits with either engine failure; no product behavior changed by test corrections.",
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
       "status": "updated",
       "approvedContract": "Marek explicitly requested white active Slovak HOME highlighting rather than rose, with the original functional navigation/language experience unaltered.",
       "securityPreserved": true,
-      "evidence": "Canonical function renamed with all seven call sites; expected lower and upper active chip paint independently requires white only on SK; EN still requires former rgb(248,221,236), existing clip/border geometry and URL checks retained.",
+      "evidence": "Canonical function renamed with all seven call sites; expected lower and upper active chip paint independently requires white only on SK; EN still requires former rgb(248,221,236), existing clip/border geometry and URL checks retained. Confirm exact SK/EN path and hash with a bounded settle period. Paid LEAD test measures inline order and genuine trusted return click, then checks fixed Aria stability below the slot.",
       "assertions": [
         {
           "scenario": "Lower active dock and navigation changes",
@@ -38,16 +42,27 @@
           "scenario": "Desktop upper control inset",
           "before": "Desktop active upper control required rose in both locales.",
           "after": "SK upper control requires white within the same padding box and 3 pixel border; EN still requires rose and all geometry constraints."
+        },
+        {
+          "scenario": "Paid LEAD return arrow",
+          "before": "A downward fixture scroll could hide the return button between visibility check and pointer click.",
+          "after": "After an upward move below the slot, the exact scroll offset and hit target settle; real trusted click returns to page top and preserves route and attribution."
+        },
+        {
+          "scenario": "Paid mobile Aria portrait",
+          "before": "The old assertion assumed the portrait never moved relative to viewport across its new inline area.",
+          "after": "Verify inline review/portrait/form order, then fixed portrait geometry and unchanged head dimensions across two below-slot positions; TEST and desktop remain static."
         }
       ],
       "retained": [
-        "Bilingual navigation event proof, no extra submissions/consent events, accessible hit targets, required glass/tray and language inset, responsive layout and independent form tracking."
+        "Bilingual navigation event proof, no extra submissions/consent events, accessible hit targets, required glass/tray and language inset, responsive layout and independent form tracking.",
+        "Native interactions, consent/route/telemetry assertions and desktop/TEST Aria static behavior; exact viewport click target and actual return, unchanged form checks."
       ],
       "isolation": {
         "strategy": "after-existing",
         "evidence": "Uses the existing isolated bilingual runtime with fixture-only tracked requests; no production writes."
       },
-      "digest": "ac84ff0c630e0a2ee99c3421d5b85b79643a2ca983fd72f5881fe0e96ec471e0"
+      "digest": "2e43721b3352652f6b5356d0c304069b67331ea92ee9d5ecbd6973908ab6ef6d"
     },
     {
       "path": "scripts/public-web-impact.test.cjs",

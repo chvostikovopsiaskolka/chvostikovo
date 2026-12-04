@@ -155,7 +155,10 @@ jobs:
           cat /tmp/webkit-runtime.log
           echo "::endgroup::"
           echo "Chromium status=$chromium_status; WebKit status=$webkit_status"
-          test "$chromium_status" -eq 0 && test "$webkit_status" -eq 0
+          # A failing left-hand command in an && list does not stop bash -e.
+          if [ "$chromium_status" -ne 0 ] || [ "$webkit_status" -ne 0 ]; then
+            exit 1
+          fi
           full_elapsed=$((SECONDS-start))
           if [ "$EVENT_NAME" = "pull_request" ] && [ "$WEB_RUNTIME_SCOPE" = "full" ] &&
              git diff --name-only "$IMPACT_BASE" "$IMPACT_HEAD" -- scripts/public-web-impact.cjs | grep -Fxq scripts/public-web-impact.cjs &&
@@ -177,7 +180,10 @@ jobs:
             wait "$webkit_pid" || webkit_status=$?
             cat /tmp/review-proof-chromium.log /tmp/review-proof-webkit.log
             printf '%s\n' "Exact-candidate paired browsers: full=${full_elapsed}s, review proof=$((SECONDS-start))s; Chromium=$chromium_status WebKit=$webkit_status" >> "$GITHUB_STEP_SUMMARY"
-            test "$chromium_status" -eq 0 && test "$webkit_status" -eq 0
+            # A failing left-hand command in an && list does not stop bash -e.
+            if [ "$chromium_status" -ne 0 ] || [ "$webkit_status" -ne 0 ]; then
+              exit 1
+            fi
           fi
       - uses: actions/upload-artifact@v4
         if: always()
