@@ -1,3 +1,9 @@
+## 04.12.2026 — v483, R5: súvislá šnúra a povolený release
+
+Marek schválil celú doterajšiu zákaznícku appku pod podmienkou celej šnúry s čižmami nad kalendárom od okraja po okraj. R5 mení iba túto šnúru: jedna neprerušená línia cez plochu, pôvodné celé čižmy vpravo v rovnakej veľkosti, žiarovky zostávajú pod kalendárom. R4 Aria, veniec, čiapky, tiene a pravidlo budúcej rezervácie zachované. Stav nasadenia sa potvrdzuje až exact-head CI, checked merge, Vercel READY a nezávislým LIVE readbackom; staršie PR-ONLY zápisy nižšie sú história.
+
+Existujúca sezónna fixture meria reálnu geometriu a každý stĺpec viditeľných pixelov šnúry v Chromium/WebKit na 320/390 px pre SK/EN a 1/2 psov; zachováva celistvosť čižiem, ovládanie kalendára, žiarovky pod ním, no-scroll a januárové vypnutie. Bez produkčného loginu alebo zápisu dát. Fyzické iOS/Android zostávajú neoverené.
+
 ## 04.12.2026 — v483, druhý náhľad [PR-ONLY]
 
 - Registrácia: pôvodná Aria a biela webovo inšpirovaná chatová bublina (tmavý obrys, krivý chvostík) sú statické, hlava celá vnútri obrazovky. Pri studenom načítaní jeden posun hlavy do stredu, potom objavenie bubliny; bodky bežia 1→2→3→1 bez nuly. Pri obmedzenom pohybe sú statické. Animácia nijako neblokuje `loading(false)`; samostatné ukazovatele pri rezervácii sa nemenia.

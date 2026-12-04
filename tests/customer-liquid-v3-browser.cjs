@@ -76,9 +76,31 @@ async function assertWinter({page,errors},w,locale='sk'){
   const top=page.locator('#customerWinterStockings');assert.equal(await top.count(),1);
   assert.equal(await page.locator('#customerWinterLights-calendar-top').count(),0,'pine strip removed completely');
   assert.equal(await top.evaluate(el=>el.nextElementSibling.id),'bookingPickerDaysV37');
-  const boot=await top.evaluate(el=>{const r=el.getBoundingClientRect(),c=el.nextElementSibling.getBoundingClientRect(),s=getComputedStyle(el);return{bg:s.backgroundImage,width:r.width,gap:c.right-r.right,hit:s.pointerEvents};});
-  assert.match(decodeURIComponent(boot.bg),/linearGradient id="fur"/,'illustrated hanging stockings, not the former foliage');
-  assert(boot.width>=70&&boot.width<=95&&boot.gap>=0&&boot.gap<8&&boot.hit==='none','stockings hang at the top-right without covering calendar controls');
+  const boot=await top.evaluate(async el=>{
+   const r=el.getBoundingClientRect(),s=getComputedStyle(el),urls=[...s.backgroundImage.matchAll(/url\("([^"\n]+)"\)/g)].map(m=>m[1]);
+   const raster=async(url,width,height)=>{
+    const image=new Image();image.src=url;await image.decode();
+    const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+    const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0,width,height);
+    const {data}=ctx.getImageData(0,0,width,height),points=[];
+    for(let y=0;y<height;y++)for(let x=0;x<width;x++)if(data[(y*width+x)*4+3]>16)points.push([x,y]);
+    return {columns:new Set(points.map(p=>p[0])).size,minX:Math.min(...points.map(p=>p[0])),maxX:Math.max(...points.map(p=>p[0])),minY:Math.min(...points.map(p=>p[1])),maxY:Math.max(...points.map(p=>p[1]))};
+   };
+   const cord=await raster(urls[1],Math.round(r.width),12),stockings=await raster(urls[0],80,44);
+   const [size]=s.backgroundSize.split(','),[position]=s.backgroundPosition.split(','),stockingWidth=parseFloat(size);
+   const rightGap=parseFloat(position.match(/(?:100% - |right )([0-9.]+)px/)?.[1]||'0');
+   return{width:r.width,left:r.left,right:r.right,top:r.top,bottom:r.bottom,hit:s.pointerEvents,cord,stockings,stockingWidth,rightGap,bg:s.backgroundImage,overflow:document.documentElement.scrollWidth>innerWidth||document.querySelector('#bookingPickerV37').scrollWidth>document.querySelector('#bookingPickerV37').clientWidth};
+  });
+  assert.match(decodeURIComponent(boot.bg),/linearGradient id="fur"/,'original complete illustrated stockings retained');
+  assert(await touchesEdges(top,'#bookingPickerV37 .booking-picker-card-v37'),'stocking cord reaches both real booking surface edges');
+  assert.equal(boot.cord.columns,Math.round(boot.width),'visible cord pixels cross every horizontal column with no gap');
+  assert.equal(boot.cord.minX,0);assert.equal(boot.cord.maxX,Math.round(boot.width)-1);
+  assert(boot.cord.minY>0&&boot.cord.maxY<11,'entire stroked cord remains within the painted area');
+  assert(boot.stockingWidth>79&&boot.stockingWidth<81&&boot.stockings.minX>0&&boot.stockings.maxX<79&&boot.stockings.minY>0&&boot.stockings.maxY<43,'both stockings keep their original size and uncropped painted bounds');
+  assert(boot.rightGap>=15&&boot.rightGap<=17&&boot.hit==='none','stockings remain at the original right-hand inset without intercepting controls: '+JSON.stringify({rightGap:boot.rightGap,hit:boot.hit}));
+  assert(boot.left>=0&&boot.right<=w+1&&!boot.overflow,'December picker has no horizontal clipping or scroll');
+  const {bg:paintedAssets,...geometry}=boot;
+  console.log('GEOMETRY stocking cord',typeName(page),w,locale,JSON.stringify(geometry));
   assert(await touchesEdges(cal,'#bookingPickerV37 .booking-picker-card-v37'),'strand extends to the booking surface edges including padded gutters');
   assert.equal(await cal.evaluate(el=>el.previousElementSibling.id),'bookingPickerDaysV37');
   assert.equal(await cal.evaluate(el=>getComputedStyle(el).pointerEvents),'none');

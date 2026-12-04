@@ -1,24 +1,19 @@
 {
   "version": 1,
   "base": "b7c1bbc52e770d27f206dd05fc54ed4d5e65daf8",
-  "fingerprint": "1834ebc7276224d5748d3a6f77b7cf2a4a3e2a036c5e130bd7345238c83a1b90",
+  "fingerprint": "dc95059656030c3338816545d2a5ea08d87da7939f6e5a362b564a82a4248352",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Owner-directed v483 draft #663 refinement, preview only. R4 uses a compact connected oval balloon and shadows; full-bleed December strands with stockings; and suppresses duplicate Sunday guidance when the selected dog already has an active booking today or any future date. Existing app backend, booking writes, price, locale, service worker, auth, version and PWA gates retained. Preserves R3 structural and timing evidence.",
+  "scopeEvidence": "Owner explicitly authorizes the complete reviewed customer v483 app for production after R5 fixes the stocking cord above the calendar edge to edge. R5 changes only this local decoration and its existing browser regression. Entire R4 app retained; no public web, admin, pricing, backend or engine PR665 changes. Required native GitHub CI remains mandatory.",
   "context": {
-    "source": "github-fallback",
+    "source": "mcp",
     "project": "chvostikovo",
     "route": "no_route",
-    "fallbackReason": "Hive Mind found no direct match for mixed PWA Aria and seasonal ornaments; used the existing PWA and QA release contracts.",
-    "snapshotSha": "706b21d80177739481add31afe466e1e2e9e6d09",
+    "snapshotSha": "a123b6474ddeff84109e62d9924e55dcda867ea8",
     "applied": [
       {
-        "reference": "PWA STABILITY, QA-SCOPE-01 and draft #663",
-        "decision": "Reuse the app portrait, loader lifecycle, typed fixture and exact v483 version. Run local targeted positive and historical contract tests; keep required CI and no production deployment."
-      },
-      {
-        "reference": "Web AriaLeadAssistant visual outline and PWA component",
-        "decision": "Adapt the rounded white bubble with a curved outlined tail without importing web code, chat handlers, or different portrait."
+        "reference": "AGENTS.md, 01-Chvostikovo/13-Web-PWA-testy-a-rollbacky.md, QA-SCOPE-01",
+        "decision": "Preserve app testSync v1 and its 89-test inventory, existing strict release normalizer, exact-head required checks, checked merge/tree proof and independent production readback. Reuse R4 branch and seasonal fixture."
       }
     ]
   },
@@ -338,15 +333,20 @@
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
       "status": "updated",
-      "digest": "294c234263608fdb9338fc07ab4bd49676b2c706b29475aeb00e3deb23b8f14e",
-      "evidence": "Reviewed owner-requested visual or presentation behavior in the existing isolated fixture; preserve original controls, security and functional checks.",
-      "approvedContract": "December uses one full-width under-calendar strand and right-hand stockings; keep edge-to-edge overview, quality wreath, soft shadow and hats on real visible portraits.",
+      "digest": "09dad67a61f6c6327a92e45dec5532f29134859386b705c31a3f39c659604569",
+      "evidence": "R5 extends the existing real-entry seasonal fixture on Chromium/WebKit, 320/390, SK/EN and 1/2 dogs. Raster alpha verifies each visible cord column and complete stocking bounds, alongside actual surface/viewport geometry, original booking interaction and seasonal boundaries.",
+      "approvedContract": "Above-calendar cord is continuous from the left to the right app surface edge; complete original stockings stay at right, lights remain below calendar.",
       "securityPreserved": true,
       "assertions": [
         {
           "scenario": "December uses one full-width under-calendar strand and right-hand stockings; keep edge-to-edge overview, quality wreath, soft shadow and hats on real visible portraits.",
           "before": "R3 anchored lights to inset card edges and still showed greenery; one fixture with a single real portrait.",
           "after": "Verify exact horizontal full bleed, one calendar strand plus stockings, diffuse shadow, multiple decoded visible hats, no anonymous hats, booking controls and seasonal cutoff."
+        },
+        {
+          "scenario": "R5 complete stocking cord",
+          "before": "R4 accepted a short 70–95 px ornament at top right.",
+          "after": "Require edge-to-edge painted cord pixels, uncropped complete stockings at original right inset and no horizontal scroll; preserve lights underneath, selected-date and taxi interactions."
         }
       ],
       "retained": [
