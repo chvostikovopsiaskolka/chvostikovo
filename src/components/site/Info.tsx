@@ -1,21 +1,21 @@
 import { EnglishInquiryForm } from "./EnglishInquiryForm";
 import { HOME_PRIMARY_FAQ_EN } from "@/content/home-faq-en";
 import { useState } from "react";
-import { Syringe, PawPrint, Droplets, HeartPulse, Check, Plus, Minus, Car } from "lucide-react";
+import { Syringe, PawPrint, Droplets, HeartPulse, Check, Plus, Minus, Car, CalendarDays } from "lucide-react";
 import { FormDialog } from "./FormDialog";
 import { HomeFaqContactForm, LongForm } from "./Forms";
 import { LeadStepForm } from "./LeadStepForm";
 import { trackMarketingInteraction } from "@/lib/analytics";
 import { trackCookielessInteraction } from "@/lib/cookieless-interactions";
-import { GALLERY, REQUIREMENTS, PRICING, INCLUDED, FAQ, PHONE, MAP_LINK, DAYCARE_LOCATION_QUESTION, INQUIRY_TITLE, INQUIRY_SUBTITLE, VISIT_INQUIRY_TITLE } from "@/content/site";
-import { ARIA_PREVIEW_REQUIREMENTS, AriaHighlightedText } from "@/components/site/AriaPreviewText";
+import { GALLERY, REQUIREMENTS, PRICING, INCLUDED, FAQ, PHONE, MAP_LINK, DAYCARE_LOCATION_QUESTION, INQUIRY_TITLE, INQUIRY_SUBTITLE, VISIT_INQUIRY_TITLE, FIRST_VISIT_STEPS_SK, FIRST_VISIT_STEPS_EN } from "@/content/site";
+import { AdmissionVaccinationList, ARIA_PREVIEW_REQUIREMENTS, AriaHighlightedText } from "@/components/site/AriaPreviewText";
 import { SectionAmbientPaws } from "./SectionAmbientPaws";
 import { FirstVisitPhoto } from "./FirstVisitPhoto";
 import { InquirySection } from "./InquirySection";
 import { ContextFaq, FaqAnswer } from "./ContextFaq";
 import { HOME_PRIMARY_FAQ, HOME_PRICE_QUESTION } from "@/content/home-faq";
 export { HOME_PRIMARY_FAQ } from "@/content/home-faq";
-import { DAYCARE_ELIGIBILITY_ANSWER } from "@/content/daycare-eligibility";
+import { DAYCARE_ELIGIBILITY_ANSWER, SINGLE_VISIT_AGE_EN } from "@/content/daycare-eligibility";
 
 
 /** Reuse the exact approved lead answers, with native keyboard-accessible disclosure. */
@@ -52,9 +52,9 @@ export function DaycareEarlyFaq() {
   );
 }
 
-const reqIcons = [Syringe, PawPrint, Droplets, HeartPulse];
+const reqIcons = [Syringe, PawPrint, Droplets, HeartPulse, CalendarDays];
 
-export function Requirements({ id = "podmienky", showContextFaq = false, ariaPreview = false, hideEyebrow = false, embedded = false, title = "Čo musí psík spĺňať", language = "sk" }: { id?: string; showContextFaq?: boolean; ariaPreview?: boolean; hideEyebrow?: boolean; embedded?: boolean; title?: string; language?: "sk" | "en" } = {}) {
+export function Requirements({ id = "podmienky", showContextFaq = false, ariaPreview = false, hideEyebrow = false, embedded = false, homeCards = false, title = "Čo musí psík spĺňať", language = "sk" }: { id?: string; showContextFaq?: boolean; ariaPreview?: boolean; hideEyebrow?: boolean; embedded?: boolean; homeCards?: boolean; title?: string; language?: "sk" | "en" } = {}) {
   const Container = embedded ? "div" : "section";
   const Heading = embedded ? "h3" : "h2";
   return (
@@ -69,7 +69,7 @@ export function Requirements({ id = "podmienky", showContextFaq = false, ariaPre
 
         {/* All conditions remain visible and swipeable on mobile; two-column grid from sm upwards. */}
         <div role="region" aria-label={language === "en" ? "Admission requirements – swipe sideways" : "Podmienky prijatia – posúvajte do strany"} tabIndex={0} className="-mx-4 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain scroll-px-4 px-4 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:mt-10 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0">
-          {(language === "en" ? [{title:"Vaccination and prevention",text:"A valid vaccination record covering rabies, distemper, parvovirus, parainfluenza, infectious hepatitis, leptospirosis and kennel cough is required. Dogs must be regularly dewormed and protected from external parasites."},{title:"Behaviour",text:"Dogs must be non-aggressive towards people and other dogs. We cannot accept aggressive dogs, unsuitable behaviour or dogs considered dangerous or difficult to manage in a group."},{title:"Hygiene",text:"Dogs need basic indoor toilet habits, taking puppies’ age and development into account. Owners must walk their dog before arrival. Dogs have regular toilet breaks according to their needs."},{title:"Health",text:"Dogs must be free of contagious diseases and healthy enough to participate safely in group daycare. Please inform us of chronic conditions in advance. Female dogs cannot attend while in heat."}] : ariaPreview ? ARIA_PREVIEW_REQUIREMENTS : REQUIREMENTS).map((r, i) => {
+          {(language === "en" ? [{title:"Vaccination and prevention",text:"A valid vaccination record covering rabies, distemper, parvovirus, parainfluenza, infectious hepatitis, leptospirosis and kennel cough is required. Dogs must be regularly dewormed and protected from external parasites."},{title:"Behaviour",text:"Dogs must be non-aggressive towards people and other dogs. We cannot accept aggressive dogs, unsuitable behaviour or dogs considered dangerous or difficult to manage in a group."},{title:"Hygiene",text:"Dogs need basic indoor toilet habits, taking puppies’ age and development into account. Owners must walk their dog before arrival. Dogs have regular toilet breaks according to their needs."},{title:"Health",text:"Dogs must be free of contagious diseases and healthy enough to participate safely in group daycare. Please inform us of chronic conditions in advance. Female dogs cannot attend while in heat."},{title:"Introductory visit",text:"Please arrange the introductory visit before you come. Call us or fill in the form and we’ll get back to you to agree a date."}] : ariaPreview ? ARIA_PREVIEW_REQUIREMENTS : REQUIREMENTS).map((r, i) => {
             const Icon = reqIcons[i]!;
             return (
               <article key={r.title} className="w-[86%] shrink-0 snap-start rounded-3xl border border-forest/10 bg-card p-6 shadow-card sm:w-auto sm:shrink sm:p-7">
@@ -79,7 +79,16 @@ export function Requirements({ id = "podmienky", showContextFaq = false, ariaPre
                   </span>
                   <h3 className="font-display text-lg font-bold text-[#ffa414] sm:text-xl">{r.title}</h3>
                 </div>
-                <p className="mt-4 text-[0.95rem] leading-relaxed text-forest/80"><AriaHighlightedText text={r.text} /></p>
+                {language === "sk" && i === 0 ? (
+                  <div data-home-admission-vaccines><AdmissionVaccinationList className="mt-4 space-y-2 text-sm leading-snug text-forest/80" /></div>
+                ) : homeCards && language === "sk" && i === 2 ? (
+                  <div className="mt-4 space-y-2 text-sm leading-snug text-forest/80" data-home-admission-hygiene>
+                    <p>Psík musí mať základné hygienické návyky v interiéri.<br />
+                      <strong className="font-bold text-[#954400]">Pri šteniatkach prihliadame na ich vek a vývoj.</strong>
+                    </p>
+                    <p><strong className="font-bold text-forest">Majiteľ je povinný</strong> psa ráno vyvenčiť pred príchodom do škôlky. Počas dňa psíkom zabezpečujeme pravidelné venčenie podľa ich potrieb.</p>
+                  </div>
+                ) : <p className="mt-4 text-[0.95rem] leading-relaxed text-forest/80"><AriaHighlightedText text={r.text} /></p>}
               </article>
             );
           })}
@@ -97,23 +106,11 @@ export function Requirements({ id = "podmienky", showContextFaq = false, ariaPre
 
 /** Canonical first-visit explanation reused on home and paid LEAD.
  *  The former long expandable duplicate is folded into these three steps. */
-export const FIRST_VISIT_STEPS = [
-  {
-    title: "Porozprávame sa o vašom psíkovi",
-    content: <><strong className="font-extrabold">Pred nástupom do škôlky</strong> absolvuje každý nový psík <strong className="font-extrabold">úvodnú návštevu</strong>. Napíšte nám alebo zavolajte, povedzte nám o jeho povahe, potrebách a skúsenostiach a dohodneme si termín.</>,
-  },
-  {
-    title: "Prídete nás spoznať",
-    content: <>Počas návštevy sa postupne zoznámime so psíkom a sledujeme jeho reakcie na nové prostredie, ľudí a ostatných psov. <strong className="font-extrabold">Nie každý psík si zvykne rovnako rýchlo.</strong> Šteniatkam a bojazlivejším psíkom môžeme odporučiť ešte <strong className="font-extrabold">2–3 kratšie návštevy</strong> s majiteľom alebo krátky pobyt bez neho.</>,
-    note: "Úvodná návšteva je zadarmo",
-  },
-  {
-    title: "Dohodneme ďalší postup",
-    content: <><strong className="font-extrabold">Dôležité je povedať nám o psíkovi pravdivo všetko – nielen to dobré.</strong> Podľa jeho povahy, správania a priebehu adaptácie určíme vhodný ďalší postup. Ak mu kolektív vyhovuje, dohodneme prvý pobyt a počas dňa vám pošleme fotky či videá.</>,
-  },
-];
+export const FIRST_VISIT_STEPS = FIRST_VISIT_STEPS_SK.map(step => ({
+  ...step, content: <AriaHighlightedText text={step.text} emphasisClassName="text-inherit" />,
+}));
 
-export function FirstVisit({ inlineForm = false, leadStyle = false, language = "sk" }: { inlineForm?: boolean; leadStyle?: boolean; language?: "sk" | "en" } = {}) {
+export function FirstVisit({ inlineForm = false, leadStyle = false, separateInlineForm = false, bookingNotice = false, language = "sk" }: { inlineForm?: boolean; leadStyle?: boolean; separateInlineForm?: boolean; bookingNotice?: boolean; language?: "sk" | "en" } = {}) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -127,10 +124,13 @@ export function FirstVisit({ inlineForm = false, leadStyle = false, language = "
           </span>
           <h2 className={"mt-2 text-3xl sm:text-4xl " + (leadStyle ? "text-white" : "section-title")}>{language === "en" ? "Your first visit in 3 steps" : "Prvá návšteva v 3 krokoch"}</h2>
           <p className={"mt-3 " + (leadStyle ? "text-white/80" : "text-forest/80")}>{language === "en" ? "We get to know each other and find out whether your dog will feel comfortable with us." : "Najprv sa spoznáme a spolu zistíme, či sa váš psík bude u nás cítiť dobre."}</p>
+          {bookingNotice && <p data-home-first-visit-notice className="mx-auto mt-4 w-fit max-w-xl rounded-2xl bg-white/10 px-4 py-2 text-sm leading-snug">
+            <strong>Na úvodnú návštevu príďte až po dohode termínu.</strong> Najprv nám zavolajte alebo vyplňte formulár.
+          </p>}
         </div>
 
         <ol className="mx-auto mt-10 grid max-w-5xl gap-9 text-center md:grid-cols-3 md:gap-8">
-          {(language === "en" ? [{ title:"Tell us about your dog",content:<>Every new dog has an <strong>introductory visit</strong> before starting daycare. Contact us, tell us about your dog’s temperament, needs and experiences, and arrange a date.</>, note:undefined },{title:"Come and meet us",content:<>We gradually get to know your dog and observe responses to the environment, people and other dogs. <strong>Every dog adapts at a different pace.</strong> Puppies and shy dogs may benefit from 2–3 shorter visits with their owner or a short stay without them.</>,note:"Free introductory visit"},{title:"Agree on the next steps",content:<>Please <strong>tell us everything about your dog honestly</strong>, not just the good things. We decide on the next steps according to temperament, behaviour and adjustment. If the group is suitable, we arrange the first stay and send photos or videos during the day.</>,note:undefined}]:FIRST_VISIT_STEPS).map((s, i) => (
+          {(language === "en" ? FIRST_VISIT_STEPS_EN.map(step => ({...step, content: step.text})) : FIRST_VISIT_STEPS).map((s, i) => (
             <li key={s.title} data-first-visit-step={i + 1} className="min-w-0">
               <FirstVisitPhoto language={language} number={i + 1} image={GALLERY[[2, 0, 5][i]!]!.src} alt={GALLERY[[2, 0, 5][i]!]!.alt} />
               <h3 className={"font-display text-lg font-bold leading-snug " + (leadStyle ? "text-white" : "text-forest")}>{s.title}</h3>
@@ -165,11 +165,15 @@ export function FirstVisit({ inlineForm = false, leadStyle = false, language = "
         <LeadStepForm questionInHeading trackingSource="home_first_visit_interest" />
       </FormDialog>
     </section>
-    {inlineForm && <div className="bg-card pt-8">
-      {language === "en" ? <InquirySection allScreens matchHero language="en" id="prva-navsteva-form" trackingSource="en_first_visit" title="Interested in a first visit?" subtitle="Fill in a short, no-obligation enquiry. We will be in touch." /> : <InquirySection allScreens matchHero id="prva-navsteva-form" trackingSource="home_first_visit_interest" title={VISIT_INQUIRY_TITLE} />}
-    </div>}
+    {inlineForm && !separateInlineForm && <FirstVisitInlineForm language={language} />}
     </>
   );
+}
+
+export function FirstVisitInlineForm({ language = "sk" }: { language?: "sk" | "en" } = {}) {
+  return <div className="bg-card pt-8">
+      {language === "en" ? <InquirySection allScreens matchHero language="en" id="prva-navsteva-form" trackingSource="en_first_visit" title="Interested in a first visit?" subtitle="Fill in a short, no-obligation enquiry. We will be in touch." /> : <InquirySection allScreens matchHero id="prva-navsteva-form" trackingSource="home_first_visit_interest" title={VISIT_INQUIRY_TITLE} />}
+    </div>;
 }
 
 export function DaycarePricingCards({ campaign = false, language = "sk" }: { campaign?: boolean; language?: "sk" | "en" }) {
@@ -181,7 +185,7 @@ export function DaycarePricingCards({ campaign = false, language = "sk" }: { cam
               {item.highlight ? <>
                 <p data-home-pass-total={campaign ? undefined : true} data-lead-pass-total={campaign || undefined} className="whitespace-nowrap font-display text-[clamp(10px,3vw,14px)] font-semibold leading-snug text-forest sm:text-lg"><strong>{item.price.replace(" ", "\u00a0")}</strong> · {language === "en" ? "10 visits" : "10 vstupov"}</p>
                 <span data-home-best-value={campaign ? undefined : true} data-lead-best-value={campaign || undefined} className="absolute bottom-0 left-1/2 inline-flex -translate-x-1/2 translate-y-1/2 items-center justify-center whitespace-nowrap rounded-full bg-coral px-1.5 py-1 font-display text-[clamp(8px,2.15vw,12px)] font-bold leading-tight tracking-[-0.025em] text-white shadow-sm">{language === "en" ? "Best value. Save €50" : "Najvýhodnejšie. Ušetríte 50 €"}</span>
-              </> : <p data-home-opening-hours className="text-xs leading-snug text-forest/75 sm:text-sm">{language === "en" ? "Monday – Friday" : "Pondelok – piatok"}<br />{language === "en" ? "7:00–17:00" : "od 7:00 do 17:00"}</p>}
+              </> : <p data-home-opening-hours className="text-xs leading-snug text-forest/75 sm:text-sm">{language === "en" ? "Monday – Friday" : "Pondelok – piatok"}<br />{language === "en" ? "7:00–17:00" : "od 7:00 do 17:00"}<br /><span data-single-visit-age className="font-semibold">{language === "en" ? SINGLE_VISIT_AGE_EN : item.note}</span></p>}
             </article>)}
           </div>);
 }
@@ -347,8 +351,8 @@ export function FaqList({ items, source, homeLayout = false, campaign = false, l
               <FaqAnswer question={f.q} answer={f.a} />
               {f.q === DAYCARE_LOCATION_QUESTION && <a href={MAP_LINK} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-11 items-center font-semibold text-coral-dark underline underline-offset-2">Otvoriť v Google Maps</a>}
               {campaign && f.href && <a href={f.href} className={"mt-4 inline-flex min-h-11 items-center justify-center text-center font-semibold " + (f.id === "puppies" ? "btn-coral w-full px-4 py-3" : "text-coral-dark underline underline-offset-2")}>{f.linkLabel}</a>}
-              {homeLayout && (f.q === "Prijímate aj šteniatka?" || language === "en" && f.trackingId === 6) && (
-                <a href="#aria-puppy-check" onClick={() => void trackCookielessInteraction("explore_daycare", "home_requirements_puppy_checker", language)} className="btn-coral mt-4 flex w-fit min-h-11 items-center justify-center px-5 py-3 text-center text-sm font-bold text-white">{language === "en" ? "Check puppy readiness" : "Overiť pripravenosť šteniatka"}</a>
+              {homeLayout && language === "en" && f.trackingId === 6 && (
+                <a href="#aria-puppy-check" onClick={() => void trackCookielessInteraction("explore_daycare", "home_requirements_puppy_checker", language)} className="btn-coral mt-4 flex w-fit min-h-11 items-center justify-center px-5 py-3 text-center text-sm font-bold text-white">Check puppy readiness</a>
               )}
               {!campaign && language === "sk" && f.q === "Prijímate aj šteniatka?" && (
                 <a

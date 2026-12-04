@@ -112,7 +112,7 @@ function EnglishDogDaycarePage() {
     return ()=>cancelAnimationFrame(frame);
   }, [heroInquiryOpen]);
   return <div className="min-h-screen bg-background">
-    <main>
+    <main data-marketing-section-rhythm>
       <Hero language="en" mobileInquiryOpen={heroInquiryOpen} onMobileInquiryOpen={()=>{if(heroInquiryOpen)scrollToInquiry();else setHeroInquiryOpen(true);}} />
       <EnglishHeader />
       {heroInquiryOpen && <section id="home-hero-interest" ref={heroInquiryRef} data-home-hero-revealed-form className="relative scroll-mt-20 overflow-hidden bg-card px-4 pb-11 pt-6 lg:hidden">

@@ -5,7 +5,7 @@ import { Hero } from "@/components/site/Hero";
 import { Gallery } from "@/components/site/Gallery";
 import { ReviewReasons, Reviews } from "@/components/site/Reviews";
 import { Care, About, Partners, FriendshipApplication } from "@/components/site/Story";
-import { Requirements, FirstVisit, Pricing, Faq, HOME_PRIMARY_FAQ } from "@/components/site/Info";
+import { Requirements, FirstVisit, FirstVisitInlineForm, Pricing, Faq, HOME_PRIMARY_FAQ } from "@/components/site/Info";
 import { UsefulInfo } from "@/components/site/UsefulInfo";
 import { ProductSection } from "@/components/site/ProductSection";
 import { PhotoStrip } from "@/components/site/PhotoStrip";
@@ -14,7 +14,6 @@ import { InquirySection } from "@/components/site/InquirySection";
 import { INQUIRY_TITLE } from "@/content/site";
 import { LeadStepForm } from "@/components/site/LeadStepForm";
 import { SectionAmbientPaws } from "@/components/site/SectionAmbientPaws";
-import { HomePuppyChecker } from "@/components/site/HomePuppyChecker";
 import { DaycarePhotoCarousel } from "@/components/site/DaycarePhotoCarousel";
 
 const BASE_URL = "https://chvostikovo.sk";
@@ -87,7 +86,7 @@ function Index() {
 
   return (
     <div className="min-h-screen bg-background">
-      <main>
+      <main data-marketing-section-rhythm>
         <Hero onMobileInquiryOpen={openHeroInquiry} mobileInquiryOpen={heroInquiryOpen} />
         <Header desktopHome />
         {heroInquiryOpen && (
@@ -103,17 +102,17 @@ function Index() {
             </div>
           </section>
         )}
+        <FirstVisit inlineForm leadStyle separateInlineForm bookingNotice />
         <ReviewReasons variant="home" withVideo showCta={false} />
         <About homeLayout />
         <DaycarePhotoCarousel />
-        <HomePuppyChecker />
         <Pricing interestMode homeLayout />
         <Reviews variant="after-pricing" reviewGroup="lower" />
+        <Requirements homeCards />
         <FriendshipApplication />
-        <Requirements />
-        <Care showEmbeddedFriendship={false} showInterest={false} showContextFaq={false} homeCombined />
         <Gallery homeMosaic />
-        <FirstVisit inlineForm leadStyle />
+        <Care showEmbeddedFriendship={false} showInterest={false} showContextFaq={false} homeCombined />
+        <FirstVisitInlineForm />
         <Faq homeLayout />
         <ProductSection />
         <Partners />

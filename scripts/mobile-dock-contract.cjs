@@ -107,13 +107,16 @@ const pricing = info.slice(info.indexOf("export function Pricing("), info.indexO
 const friendshipApplication = story.slice(story.indexOf("export function FriendshipApplication("), story.indexOf("export function Why()"));
 assert(friendshipApplication.includes('data-home-friendship-form') && friendshipApplication.includes('<LongForm collapsible') && !friendshipApplication.includes('<FormDialog'), "Friendship uses a single expandable inline full application");
 assert(read("src/components/site/Forms.tsx").includes('hidden={!expanded} disabled={!expanded}') && read("src/components/site/Forms.tsx").includes('if (!expanded) return;'), "Collapsed registration must not submit");
-assert(read("src/routes/index.tsx").includes('<Pricing interestMode homeLayout />\n        <Reviews variant="after-pricing" reviewGroup="lower" />\n        <FriendshipApplication />') && !read("src/routes/index.tsx").includes('<Why />'), "Registration follows lower reviews immediately after pricing; no duplicate Why section");
+const newHomeIntake = read("src/routes/index.tsx");
+assert(newHomeIntake.includes('<FirstVisit inlineForm leadStyle separateInlineForm bookingNotice />\n        <ReviewReasons variant="home"') &&
+       newHomeIntake.includes('<Reviews variant="after-pricing" reviewGroup="lower" />\n        <Requirements homeCards />\n        <FriendshipApplication />\n        <Gallery homeMosaic />\n        <Care ') &&
+       !newHomeIntake.includes('<Why />') && !newHomeIntake.includes('<HomePuppyChecker'), "First visit follows Hero reviews, then lower reviews → requirements → registration → facilities → care; SK checker has a dedicated route");
 assert(!why.includes("<LongForm") && !why.includes("<LeadStepForm") && !why.includes('href={`tel:') && !why.includes("home_why_application"), "Why retains article but not duplicated contact/application actions");
 assert(!friendshipApplication.includes("<LeadStepForm") && read("src/routes/index.tsx").includes("<FriendshipApplication />"), "Homepage friendship must not open a short inquiry");
 assert(first.includes("Dohodnúť úvodnú návštevu") && first.includes('trackingSource="home_first_visit_interest"') && !first.includes("hideInterest") && !first.includes("interestValue"), "Intro visit CTA must show the ordinary required interest options");
 assert(!first.includes("<LongForm"), "Intro visit should not present a full application");
 const reviewHomepage = read("src/routes/index.tsx");
-assert(reviewHomepage.includes('<FirstVisit inlineForm leadStyle />') && first.includes('id="prva-navsteva-form"') && first.includes('trackingSource="home_first_visit_interest"'), "Homepage first visit must expose the ordinary inline inquiry with its original tracking source");
+assert(reviewHomepage.includes('<FirstVisitInlineForm />') && reviewHomepage.includes('separateInlineForm bookingNotice') && first.includes('id="prva-navsteva-form"') && first.includes('trackingSource="home_first_visit_interest"'), "Homepage first visit must expose the ordinary inline inquiry with its original tracking source");
 assert(reviewHomepage.includes('<Pricing interestMode homeLayout />') && pricing.includes('data-home-pricing-columns') && pricing.includes('grid-cols-2'), "Homepage pricing must preserve two columns including narrow phones");
 assert(info.includes('flex-nowrap items-center') && info.includes('sm:gap-2') && info.includes('Odvoz / vyzdvihnutie: 5 € / jazda'), "Taxi note must stay one-line and preserve 5 euro fare");
 assert(info.includes('!text-[clamp(10px,2.75vw,14px)] !leading-tight whitespace-nowrap'), "Homepage inquiry CTA must stay one line on narrow phones");
@@ -148,12 +151,12 @@ assert(liveLead.includes("component: AriaPreviewPage") && !liveLead.includes("co
   "Approved Aria must render on the paid campaign lead route with preserved canonical/noindex and a single stable dock");
 const homepage = read("src/routes/index.tsx");
 const homeChecker = read("src/components/site/HomePuppyChecker.tsx");
-assert(homepage.includes("<HomePuppyChecker />") &&
+assert(!homepage.includes("<HomePuppyChecker />") && read("src/routes/en.dog-daycare-kosice.tsx").includes('<HomePuppyChecker language="en"') &&
   homeChecker.includes("<AriaPuppyChecker") &&
   homeChecker.includes("<LeadStepForm") &&
   homeChecker.includes("home_puppy_checker_eligible") &&
   homeChecker.includes("home_puppy_checker_info"),
-  "Homepage puppy checker must retain shared contact, sourced submissions and no duplicate dock");
+  "EN keeps shared puppy contact and sourced submissions; SK uses dedicated route");
 assert(dock.includes('label: "Mám záujem o škôlku"') && dock.includes('english ? "Apply" : "Prihláška"'), "SK interest and EN application labels");
 assert(dock.includes("marketingExtra"), "Local first visit menu links required");
 assert((dock.match(/id: "interest", label:/g) || []).length === 3, "Three marketing variants retain one prominent interest CTA");
@@ -215,7 +218,7 @@ assert(reviewComponent.includes('data-review-manual="true"') &&
        "Home, paid LEAD and puppy use native manual pairs of original reviews");
 assert(firstVisitComponent.includes("export const FIRST_VISIT_STEPS") &&
        paidLeadRoute.includes("FIRST_VISIT_STEPS.map") &&
-       firstVisitComponent.includes(":FIRST_VISIT_STEPS).map") &&
+       firstVisitComponent.includes(": FIRST_VISIT_STEPS).map") &&
        !firstVisitComponent.includes('source="home_first_visit"'),
        "Home/paid first visit must reuse one three-step explanation without duplicate accordion");
 assert(paidLeadRoute.includes("!isLiveLead && <details data-aria-visit-details"),
@@ -418,7 +421,7 @@ assert.deepStrictEqual(ARIA_ROUTES,['/psia-skolka-kosice/','/test-aria/','/psia-
 assert(english.includes('<Hero language="en"') && english.includes('<FirstVisit inlineForm leadStyle language="en"') && english.includes('<Pricing interestMode homeLayout language="en"') && english.includes('<HomePuppyChecker language="en"') && english.includes('<Faq homeLayout language="en"'), "EN must reuse homepage components");
 assert(!english.includes('/produkty') && !english.includes('/psia-skolka-pre-steniatka') && !english.includes('MobileLanguageHeader'), "Untranslated destinations and standalone mobile header must not return");
 const compactEntries=dock.slice(dock.indexOf("const homeMenuEntries"),dock.indexOf("const menuEntries ="));
-assert(compactEntries.includes('icon:Dog') && compactEntries.includes('#aria-puppy-check') && compactEntries.includes('Časté otázky') && !compactEntries.includes('Prečo Chvostíkovo'), "Puppy shortcut and localized FAQ");
+assert(compactEntries.includes('icon:Dog') && compactEntries.includes('#aria-puppy-check') && compactEntries.includes('/psia-skolka-pre-steniatka/') && compactEntries.includes('#prva-navsteva') && compactEntries.includes('Časté otázky') && !compactEntries.includes('Prečo Chvostíkovo'), "Puppy shortcut and localized FAQ");
 const compactPanel=dock.slice(dock.indexOf('{homeDock && <div className="mobile-dock-compact-menu"'),dock.indexOf('{sections.map'));
 assert(compactPanel.includes('data-home-menu') && compactPanel.includes('homeMenuEntries.map') && compactPanel.includes('<LanguageSwitch') && compactPanel.includes('data-home-dock-phone'), "Permanent top row includes call and language");
 assert(dock.includes('{!homeDock && <DialogPrimitive.Root') && css.includes('grid-column: 1 / -1') && css.includes('padding-bottom: calc(136px'), "Home dock has no menu dialog and reserves its height");
@@ -433,6 +436,6 @@ assert(css.includes('body:has([data-desktop-home-dock])') && css.includes('data-
 
 assert(css.includes("grid-template-columns: repeat(6, minmax(0, 1fr))") && css.includes("grid-column: 1 / -1; grid-row: 1; justify-self: center") && css.includes("grid-row: 2; min-width: 0"), "Desktop home dock has separate upper shortcuts and lower main links");
 
-assert(dock.includes("Prečo si vybrať nás?") && dock.includes("data-desktop-only-shortcut") && css.includes(".mobile-dock[data-home-dock] [data-desktop-only-shortcut] { display: none !important; }"), "Why shortcut must be desktop only");
+assert(dock.includes("Why choose us?") && dock.includes("Prvá návšteva") && dock.includes("data-desktop-only-shortcut") && css.includes(".mobile-dock[data-home-dock] [data-desktop-only-shortcut] { display: none !important; }"), "Why shortcut must be desktop only");
 
 assert(css.includes(".mobile-dock[data-home-dock] .mobile-dock-item.is-active:hover { background: #f8ddec; }") && css.includes(".mobile-dock[data-desktop-home-dock] .mobile-dock-item.is-active:hover { background: #f8ddec; }"), "Selected home section uses the same rose color on mobile and desktop");

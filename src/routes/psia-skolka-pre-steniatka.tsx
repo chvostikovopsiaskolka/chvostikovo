@@ -14,7 +14,7 @@ import { AriaLeadAssistant } from "@/components/site/AriaLeadAssistant";
 import { AriaPuppyChecker } from "@/components/site/AriaPuppyChecker";
 import type { PuppyCheckInput } from "@/lib/inquiry";
 import { LEAD_STEP_INTERESTS } from "@/components/site/LeadStepForm";
-import { DaycarePricingCards, DaycareTaxiNote } from "@/components/site/Info";
+import { DaycarePricingCards, DaycareTaxiNote, FIRST_VISIT_STEPS } from "@/components/site/Info";
 import { DaycarePhotoCarousel } from "@/components/site/DaycarePhotoCarousel";
 import { FriendshipFeature } from "@/components/site/FriendshipFeature";
 import { FirstVisitPhoto } from "@/components/site/FirstVisitPhoto";
@@ -37,7 +37,7 @@ const description =
 const FAQ = [
   {
     q: "Od akého veku môže šteniatko navštevovať psiu škôlku?",
-    a: "Nejde iba o konkrétny vek. Šteniatko musí mať splnené požadované očkovania a pred prvým pobytom absolvuje bezplatnú úvodnú návštevu, na ktorej sa pozrieme, ako sa cíti v novom prostredí a medzi psami.",
+    a: "Úvodnú návštevu môžeme dohodnúť približne od 4 mesiacov, ak má šteniatko potrebné očkovania a je pripravené spoznávať kolektív. Prijatie potvrdíme po kontrole očkovacieho preukazu a úvodnej návšteve.",
   },
   {
     q: "Aké očkovania musí mať šteniatko?",
@@ -214,7 +214,7 @@ function PuppyDaycarePage() {
         hidden={formOpen || heroPhotoOpen !== null}
       />
 
-      <main>
+      <main data-marketing-section-rhythm>
         <section data-puppy-hero className="hero-safe-top relative overflow-hidden bg-white pt-3 pb-6 sm:pt-5 sm:pb-10 lg:pt-8">
           <PawTrailBackground landingBottomPaws />
           <div className="relative z-10 mx-auto w-full max-w-5xl px-4 text-center">
@@ -265,7 +265,7 @@ function PuppyDaycarePage() {
             <h2 className="section-title text-center text-3xl sm:text-4xl">Koľko stojí deň v škôlke?</h2>
             <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-forest/80 sm:text-base">V každom vstupe dostane psík to isté – nerobíme rozdiely. Permanentka je cenovo výhodnejšia. <strong data-pass-attendance className="mt-2 block font-bold text-forest">Podmienkou kúpy permanentky je pravidelná návšteva škôlky minimálne 2× týždenne.</strong></p>
             <div className="mx-auto mt-7 grid max-w-3xl grid-cols-2 items-stretch gap-3 sm:gap-6"><DaycarePricingCards campaign /><DaycareTaxiNote campaign /></div>
-            <p className="mx-auto mt-3 text-center text-xs text-forest/80">Jednorazový vstup: pes od 6 mesiacov. Permanentka platí 2 mesiace.</p>
+            <p className="mx-auto mt-3 text-center text-xs text-forest/80">Pre šteniatka platí aj podmienka očkovania, pripravenosti a absolvovanej úvodnej návštevy. Permanentka platí 2 mesiace.</p>
           </div>
         </section>
 
@@ -310,18 +310,15 @@ function PuppyDaycarePage() {
           <div className="relative z-10 mx-auto max-w-5xl px-4 text-center">
             <p className="font-display text-sm font-bold uppercase tracking-[0.16em] text-coral-soft">Kedy môže začať?</p>
             <h2 className="mt-2 font-display text-3xl font-bold sm:text-4xl">Prvá návšteva v 3 krokoch</h2>
-            <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-cream/85 sm:text-base">Pred pobytom v kolektíve musí mať šteniatko platné požadované očkovania: besnota, infekčné ochorenia DHPPi+L a kotercový kašeľ.</p>
+            <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-cream/85 sm:text-base">Približne od 4 mesiacov, podľa pripravenosti šteniatka a platného očkovania: besnota, infekčné ochorenia DHPPi+L a kotercový kašeľ.</p>
             <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-cream/85 sm:text-base">Na bezplatnej úvodnej návšteve spolu zistíme, ako sa u nás cíti, a dohodneme ďalší postup.</p>
             <div className="mt-10 grid gap-9 text-center md:grid-cols-3 md:gap-8">
-              {[
-                ["1", "Porozprávame sa", "Prejdeme si detaily prihlásenia, odpovieme na vaše otázky a dohodneme úvodnú návštevu."],
-                ["2", "Spoznáme sa na úvodnej návšteve", "Ukážeme vám priestory a pozrieme sa, ako šteniatko reaguje na nás, prostredie aj ostatných psov. Úvodná návšteva je zadarmo."],
-                ["3", "Dohodneme prvý pobyt", "Ak mu kolektív vyhovuje, prvé návštevy prispôsobíme tomu, ako sa cíti. Počas pobytu vám pošleme fotky či videá, aby ste videli, ako sa má."],
-              ].map(([number, heading, text], i) => (
-                <article key={number} data-first-visit-step={i + 1} className="min-w-0">
-                  <FirstVisitPhoto number={number ?? i + 1} image={GALLERY[[2, 0, 5][i]!]!.src} alt={GALLERY[[2, 0, 5][i]!]!.alt} />
-                  <h3 className="font-display text-lg font-bold text-cream">{heading}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-cream/85">{text}</p>
+              {FIRST_VISIT_STEPS.map((step, i) => (
+                <article key={step.title} data-first-visit-step={i + 1} className="min-w-0">
+                  <FirstVisitPhoto number={i + 1} image={GALLERY[[2, 0, 5][i]!]!.src} alt={GALLERY[[2, 0, 5][i]!]!.alt} />
+                  <h3 className="font-display text-lg font-bold text-cream">{step.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-cream/85">{step.content}</p>
+                  {step.note && <p className="mt-3 text-sm font-bold text-cream">{step.note}</p>}
                 </article>
               ))}
             </div>

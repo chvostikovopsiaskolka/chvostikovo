@@ -1,3 +1,4 @@
+import { DAYCARE_MIN_PUPPY_AGE as AGE_MINIMUM } from "@/content/daycare-eligibility";
 import { useState, type CSSProperties } from "react";
 import type { PuppyCheckInput } from "@/lib/inquiry";
 import { trackCookielessInteraction } from "@/lib/cookieless-interactions";
@@ -12,7 +13,6 @@ const VACCINES = [
   { id: "dhppi", label: "DHPPi+L – kompletná schéma" },
   { id: "kennel", label: "Kotercový kašeľ" },
 ] as const;
-const AGE_MINIMUM = 4; // Explicit preview guidance; final admission is decided individually.
 
 export function AriaPuppyChecker({
   onInterest,
@@ -35,7 +35,7 @@ export function AriaPuppyChecker({
 }) {
   const t = (sk: string, en: string) => language === "en" ? en : sk;
   const [step, setStep] = useState<Step>(initialAnswers && initialAnswers.age_months >= AGE_MINIMUM ? "vaccines" : "age");
-  const [age, setAge] = useState(initialAnswers?.age_months ?? 4);
+  const [age, setAge] = useState(initialAnswers?.age_months ?? AGE_MINIMUM);
   const [vaccines, setVaccines] = useState<Record<string, Vaccine>>(initialAnswers?.vaccines ?? {
     rabies: "unknown", dhppi: "unknown", kennel: "unknown",
   });
@@ -43,6 +43,7 @@ export function AriaPuppyChecker({
   const mayContinue = age >= AGE_MINIMUM;
   const primaryClass = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-coral px-5 py-3 text-sm font-bold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-forest";
   const Container = embedded ? "div" : "section";
+  const warmPositive = "bg-coral-soft/45 text-forest ring-1 ring-inset ring-coral/30";
 
   // Keep the three separately reported vaccination answers; do not imply an
   // unselected/unknown vaccine is confirmed. No submission occurs in this checker.
@@ -74,7 +75,7 @@ export function AriaPuppyChecker({
       <div className="space-y-1.5">
         <label htmlFor="aria-chat-puppy-age" className="flex items-center justify-between gap-2 text-sm font-bold text-forest">
           <span>Vek šteniatka</span>
-          <output htmlFor="aria-chat-puppy-age" className="rounded-xl bg-secondary px-3 py-1.5 font-display text-base font-extrabold">
+          <output htmlFor="aria-chat-puppy-age" className={"rounded-xl px-3 py-1.5 font-display text-base font-extrabold " + (mayContinue ? warmPositive : "bg-red-50 text-red-700")}>
             {age} {age === 1 ? "mesiac" : age < 5 ? "mesiace" : "mesiacov"}
           </output>
         </label>
@@ -99,7 +100,7 @@ export function AriaPuppyChecker({
           </div>
         </fieldset>
       ))}
-      <p role="status" className="rounded-xl bg-secondary/50 p-2 text-xs leading-snug text-forest/80">
+      <p role="status" className={"rounded-xl p-2 text-xs leading-snug " + (mayContinue && allVaccinated ? warmPositive : "bg-secondary/50 text-forest/80")}>
         {!mayContinue ? "Šteniatko zatiaľ nespĺňa orientačnú vekovú podmienku 4 mesiacov."
           : allVaccinated ? "Orientačná kontrola je splnená. Prijatie potvrdíme až po úvodnej návšteve."
           : "Ak ešte nemáš všetky očkovania, radi sa s tebou poradíme individuálne."}
@@ -150,14 +151,14 @@ export function AriaPuppyChecker({
                 {t("Koľko mesiacov má vaše šteniatko?","How old is your puppy in months?")}
               </label>
               <output htmlFor={embedded ? "aria-modal-age" : "aria-inline-age"}
-                className={"mx-auto block w-fit rounded-2xl px-7 font-display font-bold " + (campaignHero ? "py-1 text-xl sm:text-2xl " : "py-2 text-2xl sm:text-3xl ") + (mayContinue ? "bg-secondary text-forest" : "bg-red-50 text-red-700")}>
+                className={"mx-auto block w-fit rounded-2xl px-7 font-display font-bold " + (campaignHero ? "py-1 text-xl sm:text-2xl " : "py-2 text-2xl sm:text-3xl ") + (mayContinue ? warmPositive : "bg-red-50 text-red-700")}>
                 {age} {language === "en" ? (age === 1 ? "month" : "months") : age === 1 ? "mesiac" : age < 5 ? "mesiace" : "mesiacov"}
               </output>
               <input id={embedded ? "aria-modal-age" : "aria-inline-age"} type="range" min="1" max="12" step="1" value={age}
                 onChange={(event) => setAge(Number(event.target.value))}
                 className="aria-puppy-range w-full cursor-pointer" style={{ "--aria-puppy-progress": `${((age - 1) / 11) * 100}%` } as CSSProperties} aria-label={t("Vek šteniatka v mesiacoch","Puppy age in months")} />
               <div className="flex justify-between text-xs text-forest/60"><span>{t("1 mesiac","1 month")}</span><span>{t("12 mesiacov","12 months")}</span></div>
-              <p role="status" className={"rounded-2xl leading-relaxed " + (campaignHero ? "p-2 text-xs sm:text-sm " : "p-3 text-sm ") + (mayContinue ? "bg-secondary/60 text-forest" : "bg-red-50 text-red-700")}>
+              <p role="status" className={"rounded-2xl leading-relaxed " + (campaignHero ? "p-2 text-xs sm:text-sm " : "p-3 text-sm ") + (mayContinue ? warmPositive : "bg-red-50 text-red-700")}>
                 {mayContinue
                   ? t("Vekovo môže pokračovať v predbežnej kontrole. Ďalej preveríme očkovania.","Your puppy is old enough to continue the preliminary check. Next we check vaccinations.")
                   : t("Zatiaľ nespĺňa orientačnú vekovú podmienku 4 mesiacov. Radi vám poradíme, kedy bude vhodné prísť.","Your puppy is not yet at the indicative minimum age of 4 months. We are happy to advise when to visit.")}
@@ -203,7 +204,7 @@ export function AriaPuppyChecker({
                   disabled={!allVaccinated} onClick={() => onInterest(snapshot())}>{t("Pokračovať na kontakt","Continue to contact details")} <ArrowRight size={17} aria-hidden /></button>
               </div>
               {allVaccinated && (
-                <p role="status" className="text-xs leading-relaxed text-forest/70">
+                <p role="status" className={"rounded-xl p-2 text-xs leading-relaxed " + warmPositive}>
                   {t("Orientačné overenie je splnené. Finálne prijatie potvrdíme po kontrole očkovacieho preukazu a úvodnej návšteve. Plemeno zadáte až v nasledujúcom kontakte.","The preliminary check is complete. We confirm final admission after reviewing the vaccination record and the introductory visit. Enter the breed in the next contact form.")}
                 </p>
               )}
