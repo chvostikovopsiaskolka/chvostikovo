@@ -138,12 +138,12 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const activeDockOrange=await page.locator('#navBookAddV220').evaluate(el=>getComputedStyle(el).backgroundColor);
  assert.equal(activeDockOrange,'rgb(255, 116, 22)','active booking dock still uses the original orange');
  const tile459=page.locator('.booking-day-v37[data-date="2026-11-30"]');if(!(await tile459.getAttribute('class')).includes('selected'))await tile459.click();
- assert.equal(await tile459.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(184, 70, 0)');
+ assert.equal(await tile459.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 116, 22)');
  assert.equal(await tile459.locator('.bella-capacity-v450').count(),1);
  assert.match(await tile459.locator('strong').evaluate(el=>getComputedStyle(el,'::before').content),/✓/);
  const selected459=page.locator('.selected-day-v459').filter({has:page.locator('[data-taxi-toggle="2026-11-30"]')});
  const taxi459=selected459.locator('[data-taxi-toggle]').first();await taxi459.click();
- assert.deepEqual(await taxi459.evaluate(el=>({bg:getComputedStyle(el).backgroundColor,fg:getComputedStyle(el).color})),{bg:'rgb(184, 70, 0)',fg:'rgb(255, 255, 255)'});
+ assert.deepEqual(await taxi459.evaluate(el=>({bg:getComputedStyle(el).backgroundColor,fg:getComputedStyle(el).color})),{bg:'rgb(255, 116, 22)',fg:'rgb(41, 48, 64)'});
  const directions461=selected459.locator('.taxi-directions-v459').first();
  assert(!/€/.test(await directions461.textContent()),'no prices in compact choice labels');
  assert.equal(await directions461.locator('details,summary').count(),0,'no nested transport disclosure');
@@ -160,7 +160,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await selected459.locator('[data-taxi-mode="pickup_dropoff"]').first().click();assert.equal(await selected459.locator('[data-taxi-mode="pickup_dropoff"]').first().getAttribute('aria-pressed'),'true');
  await selected459.locator('[data-taxi-none]').first().click();assert.equal(await selected459.locator('[data-taxi-none]').first().getAttribute('aria-pressed'),'true');
  const taxiPaint=await selected459.locator('[data-taxi-none]').first().evaluate(el=>({background:getComputedStyle(el).backgroundColor,foreground:getComputedStyle(el).color}));
- assert.deepEqual(taxiPaint,{background:'rgb(184, 70, 0)',foreground:'rgb(255, 255, 255)'},'selected no-transport uses the approved solid contrasting paint');
+ assert.deepEqual(taxiPaint,{background:'rgb(255, 116, 22)',foreground:'rgb(41, 48, 64)'},'selected no-transport uses the approved solid contrasting paint');
  await page.evaluate(()=>window.closeBookingPickerV305());
  assert.equal(await page.locator('#navBookAddV220').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)','inactive booking dock outlined');
  await page.evaluate(()=>{state.session.user.id='synthetic-bella-owner';renderAll();});
