@@ -66,14 +66,14 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
   // Other links follow the actual section order on each route.
   const sections = variant === "lead"
     ? [{ id: "lead-pricing", label: "Cenník", icon: Tag },
-       { id: "lead-first-visit", label: "Prvá návšteva", icon: House },
+       { id: "lead-first-visit", label: "Ako to funguje", icon: House },
        { id: "interest", label: "Mám záujem o škôlku", icon: FilePenLine },
        { id: "lead-benefits", label: "Prečo my?", icon: Heart }]
     : variant === "puppy"
     ? [{ id: "puppy-benefits", label: "Prečo my?", icon: Heart },
        { id: "puppy-pricing", label: "Cenník", icon: Tag },
        { id: "interest", label: "Mám záujem o škôlku", icon: FilePenLine },
-       { id: "puppy-first-visit", label: "Prvá návšteva", icon: House }]
+       { id: "puppy-first-visit", label: "Ako to funguje", icon: House }]
     : variant === "dog-sitting"
     ? [{ id: "dog-sitting-why", label: "Prečo my?", icon: Heart },
        { id: "dog-sitting-first-visit", label: "Prvá návšteva", icon: House },
@@ -86,7 +86,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
        { id: "requirements", label: "Rules", icon: Heart },
        { id: "spaces", label: "Facilities", icon: House }]
     : [{ id: "top", label: "Domov", icon: House },
-       { id: "prva-navsteva", label: "Prvá návšteva", icon: House },
+       { id: "prva-navsteva", label: "Ako to funguje", icon: House },
        { id: "o-nas", label: "O nás", icon: Users },
        { id: "cennik", label: "Cenník", icon: Tag },
        { id: "podmienky", label: "Podmienky", icon: Heart },
@@ -237,12 +237,12 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
 
   // Marketing landings keep their conversion actions and section links locally.
   const marketingExtra = variant === "lead"
-    ? [{ label: "Prvá návšteva", href: homePath + "#lead-first-visit" }]
+    ? [{ label: "Ako to funguje", href: homePath + "#lead-first-visit" }]
     : variant === "puppy"
-    ? [{ label: "Prvá návšteva", href: homePath + "#puppy-first-visit" }]
+    ? [{ label: "Ako to funguje", href: homePath + "#puppy-first-visit" }]
     : variant === "dog-sitting"
     ? [{ label: "Prvá návšteva", href: homePath + "#dog-sitting-first-visit" }]
-    : [{ label: "First visit", href: homePath + "#en-first-visit" }];
+    : [{ label: "How it works", href: homePath + "#en-first-visit" }];
 
   // Keep the main menu short; no duplicated dock links or footer actions.
   const homeMenuEntries = english ? [
@@ -252,7 +252,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
     ...(desktopHome ? [{label:"Facilities", icon:House, href:homePath+"#spaces", desktopOnly:true}] : []),
     {label:"FAQ", icon:MessageCircle, href:homePath+"#faq"},
   ] : [
-    {label:"Prvá návšteva", icon:House, href:"/#prva-navsteva"},
+    {label:"Ako to funguje", icon:House, href:"/#prva-navsteva"},
     ...(desktopHome ? [{label:"Priestory škôlky", icon:House, href:"/#priestory", desktopOnly:true}] : []),
     {label:"Máte šteniatko?", icon:Dog, href:"/psia-skolka-pre-steniatka/"},
     {label:"Časté otázky", icon:MessageCircle, href:"/#faq"},

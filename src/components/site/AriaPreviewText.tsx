@@ -1,4 +1,4 @@
-import { REQUIREMENTS, REQUIRED_VACCINE_INTRO, REQUIRED_VACCINE_POINTS, REQUIRED_PARASITE_COPY } from "@/content/site";
+import { DAYCARE_WALKS_SK, REQUIREMENTS, REQUIRED_VACCINE_INTRO, REQUIRED_VACCINE_POINTS, REQUIRED_PARASITE_COPY } from "@/content/site";
 
 // One admission contract for home, paid LEAD and Aria.
 export const ARIA_PREVIEW_REQUIREMENTS = REQUIREMENTS;
@@ -13,6 +13,7 @@ const IMPORTANT = [
   "zapíšeme ho do škôlky",
   "až po dohode termínu",
   "Psík musí mať základné hygienické návyky v interiéri",
+  DAYCARE_WALKS_SK,
   "Prijímame psíkov bez prenosných ochorení",
   "Hárajúce feny do škôlky neprijímame",
   "stredné a veľké psy",

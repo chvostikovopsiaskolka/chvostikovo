@@ -19,7 +19,7 @@ const sharedHomeAnswer = (q: string) => {
 export const LEAD_FAQ: readonly LeadFaq[] = [
   { id: "eligibility", q: "Pre koho je škôlka určená?", a: DAYCARE_ELIGIBILITY_ANSWER },
   { id: "supervision", q: "Bude môj psík počas dňa niekedy sám bez dozoru?", a: answer("Bude môj psík počas dňa niekedy sám bez dozoru?") },
-  { id: "first-visit", q: "Ako prebieha prvá návšteva psíka v škôlke?", a: sharedHomeAnswer("Ako prebieha prvá návšteva psíka v škôlke?").split("\n")[0]!, href: "#lead-first-visit", linkLabel: "Prvá návšteva v 3 krokoch" },
+  { id: "first-visit", q: "Ako prebieha prvá návšteva psíka v škôlke?", a: sharedHomeAnswer("Ako prebieha prvá návšteva psíka v škôlke?"), href: "#lead-first-visit", linkLabel: "Prvá návšteva v 3 krokoch" },
   { id: "first-group", q: "Čo ak môj psík ešte nikdy nebol v kolektíve psov?", a: answer("Čo ak môj psík ešte nikdy nebol v kolektíve psov?") },
   { id: "taxi", q: "Zabezpečujete aj vyzdvihnutie a odvoz psíka?", a: answer("Zabezpečujete aj vyzdvihnutie a odvoz psíka?") },
   { id: "puppies", q: "Prijímate aj šteniatka?", a: sharedHomeAnswer("Prijímate aj šteniatka?"), href: "#aria-puppy-check", linkLabel: "Zistite, či šteniatko spĺňa podmienky" },

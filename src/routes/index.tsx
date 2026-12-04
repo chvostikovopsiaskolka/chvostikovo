@@ -11,7 +11,8 @@ import { ProductSection } from "@/components/site/ProductSection";
 import { PhotoStrip } from "@/components/site/PhotoStrip";
 import { Footer } from "@/components/site/Contact";
 import { InquirySection } from "@/components/site/InquirySection";
-import { INQUIRY_TITLE } from "@/content/site";
+import { INQUIRY_TITLE, INQUIRY_SUBTITLE } from "@/content/site";
+import { LeadFormIntro } from "@/components/site/LeadFormIntro";
 import { LeadStepForm } from "@/components/site/LeadStepForm";
 import { SectionAmbientPaws } from "@/components/site/SectionAmbientPaws";
 import { DaycarePhotoCarousel } from "@/components/site/DaycarePhotoCarousel";
@@ -97,18 +98,18 @@ function Index() {
               <h2 data-lead-form-intro tabIndex={-1} className="font-display text-center text-lg font-bold text-forest focus:outline-none">
                 {INQUIRY_TITLE}
               </h2>
-              <p data-lead-form-intro className="mt-2 mb-4 text-center text-sm text-muted-foreground">Vyplňte krátky <strong className="font-bold text-forest">nezáväzný formulár</strong>. Ozveme sa vám.</p>
+              <p data-lead-form-intro className="mt-2 mb-4 text-center text-sm text-muted-foreground"><LeadFormIntro text={INQUIRY_SUBTITLE} /></p>
               <LeadStepForm trackingSource="home_hero_interest_mobile" questionInHeading compact />
             </div>
           </section>
         )}
-        <FirstVisit inlineForm leadStyle separateInlineForm bookingNotice />
+        <FirstVisit inlineForm leadStyle separateInlineForm onFormClick={(event) => { if (!window.matchMedia("(min-width: 1024px)").matches) { event.preventDefault(); openHeroInquiry(); } }} />
         <ReviewReasons variant="home" withVideo showCta={false} />
         <About homeLayout />
         <DaycarePhotoCarousel />
         <Pricing interestMode homeLayout />
         <Reviews variant="after-pricing" reviewGroup="lower" />
-        <Requirements homeCards />
+        <Requirements homeCards contactSource="home_requirements_interest" />
         <FriendshipApplication />
         <Gallery homeMosaic />
         <Care showEmbeddedFriendship={false} showInterest={false} showContextFaq={false} homeCombined />

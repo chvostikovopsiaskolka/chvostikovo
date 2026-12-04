@@ -130,10 +130,10 @@ function EnglishDogDaycarePage() {
       <Pricing interestMode homeLayout language="en" />
       <Reviews variant="after-pricing" language="en" reviewGroup="lower" />
       <FriendshipApplication language="en" />
-      <Requirements id="requirements" language="en" title="What your dog needs before daycare" />
+      <Requirements id="requirements" language="en" contactSource="en_requirements_interest" title="What your dog needs before daycare" />
       <Care language="en" showEmbeddedFriendship={false} showInterest={false} showContextFaq={false} homeCombined />
       <Gallery language="en" homeMosaic />
-      <FirstVisit inlineForm leadStyle language="en" />
+      <FirstVisit inlineForm leadStyle language="en" onFormClick={(event) => { if (!window.matchMedia("(min-width: 1024px)").matches) { event.preventDefault(); if (heroInquiryOpen) scrollToInquiry(); else setHeroInquiryOpen(true); } }} />
       <Faq homeLayout language="en" />
       <Partners language="en" />
       <PhotoStrip />

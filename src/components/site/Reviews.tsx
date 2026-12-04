@@ -638,10 +638,6 @@ export function ReviewReasons({
 } = {}) {
   return (
     <section id={language === "en" ? "en-benefits" : "preco-chvostikovo"} className={"relative scroll-mt-24 overflow-hidden bg-forest pt-10 pb-0 text-cream sm:pt-12 sm:pb-0 " + (variant === "home" ? "mt-20 sm:mt-0" : "")}>
-      <PawPrint aria-hidden="true" className="pointer-events-none absolute top-8 left-[6%] size-9 -rotate-12 text-cream/10 sm:size-12" />
-      <PawPrint aria-hidden="true" className="pointer-events-none absolute top-[34%] right-[8%] size-7 rotate-[20deg] text-cream/10 sm:size-10" />
-      <PawPrint aria-hidden="true" className="pointer-events-none absolute bottom-24 left-[14%] size-8 rotate-12 text-cream/10 sm:size-11" />
-      <PawPrint aria-hidden="true" className="pointer-events-none absolute right-[18%] bottom-8 size-6 -rotate-[18deg] text-cream/10 sm:size-9" />
       <div className="relative z-10 mx-auto max-w-6xl px-4">
         <div className="text-center">
           <h2 className="font-display text-3xl text-cream sm:text-4xl">{language === "en" ? "Why choose Chvostíkovo?" : "Prečo si vybrať Chvostíkovo?"}</h2>
@@ -685,7 +681,13 @@ export function ReviewReasons({
           </button>
         </div>}
 
-        <div data-schoolmates-frame className={"mx-auto h-[138px] w-full max-w-[820px] overflow-hidden sm:h-[225px] " + (showCta ? "-mt-1 sm:mt-2" : "mt-8 sm:mt-10")} aria-hidden="true">
+        <div data-schoolmates-frame className={"relative isolate mx-auto h-[138px] w-full max-w-[820px] overflow-hidden sm:h-[225px] " + (showCta ? "-mt-1 sm:mt-2" : "mt-8 sm:mt-10")} aria-hidden="true">
+          {/* Keep decorative paws in a clipped, text-free region instead of behind headings. */}
+          <div data-review-reasons-paws className="pointer-events-none absolute inset-0 -z-10 opacity-10">
+            <PawPrint className="absolute top-[34%] right-[8%] size-7 rotate-[20deg] text-cream sm:size-10" />
+            <PawPrint className="absolute bottom-[18%] left-[14%] size-8 rotate-12 text-cream sm:size-11" />
+            <PawPrint className="absolute right-[18%] bottom-8 size-6 -rotate-[18deg] text-cream sm:size-9" />
+          </div>
           <img
             src={variant === "home" ? schoolmatesCutout : schoolmatesLineup}
             data-schoolmates-cutout={variant === "home" || undefined}

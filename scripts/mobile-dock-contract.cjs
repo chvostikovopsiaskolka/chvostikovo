@@ -31,7 +31,7 @@ assert(dock.includes('english ? "Back to top" : "Späť hore"') && dock.includes
 assert(dock.includes('`mobile_dock_${variant}_back_to_top`'), "Return clicks must be measured separately per variant from old Domov");
 assert(css.includes('bottom: calc(100% + 9px)') && css.includes('border-radius: 999px') && css.includes('border: none;') && css.includes('.mobile-dock-back-top[data-visible="false"]'), "Arrow must be borderless round glass, above dock and hide without shift");
 
-for (const value of ["First visit", "About", "Apply", "Prices", "Rules"]) {
+for (const value of ["How it works", "About", "Apply", "Prices", "Rules"]) {
   assert(dock.includes(value), "Missing EN item " + value);
 }
 for (const anchor of ["produkty", "starostlivost", "cennik", "lead-benefits", "lead-pricing", "puppy-benefits", "puppy-pricing", "dog-sitting-why", "dog-sitting-pricing", "aria-puppy-check", "pricing"]) {
@@ -108,15 +108,15 @@ const friendshipApplication = story.slice(story.indexOf("export function Friends
 assert(friendshipApplication.includes('data-home-friendship-form') && friendshipApplication.includes('<LongForm collapsible') && !friendshipApplication.includes('<FormDialog'), "Friendship uses a single expandable inline full application");
 assert(read("src/components/site/Forms.tsx").includes('hidden={!expanded} disabled={!expanded}') && read("src/components/site/Forms.tsx").includes('if (!expanded) return;'), "Collapsed registration must not submit");
 const newHomeIntake = read("src/routes/index.tsx");
-assert(newHomeIntake.includes('<FirstVisit inlineForm leadStyle separateInlineForm bookingNotice />\n        <ReviewReasons variant="home"') &&
-       newHomeIntake.includes('<Reviews variant="after-pricing" reviewGroup="lower" />\n        <Requirements homeCards />\n        <FriendshipApplication />\n        <Gallery homeMosaic />\n        <Care ') &&
+assert(/<FirstVisit inlineForm leadStyle separateInlineForm onFormClick=.+\/>\n        <ReviewReasons variant="home"/.test(newHomeIntake) &&
+       newHomeIntake.includes('<Reviews variant="after-pricing" reviewGroup="lower" />\n        <Requirements homeCards contactSource="home_requirements_interest" />\n        <FriendshipApplication />\n        <Gallery homeMosaic />\n        <Care ') &&
        !newHomeIntake.includes('<Why />') && !newHomeIntake.includes('<HomePuppyChecker'), "First visit follows Hero reviews, then lower reviews → requirements → registration → facilities → care; SK checker has a dedicated route");
 assert(!why.includes("<LongForm") && !why.includes("<LeadStepForm") && !why.includes('href={`tel:') && !why.includes("home_why_application"), "Why retains article but not duplicated contact/application actions");
 assert(!friendshipApplication.includes("<LeadStepForm") && read("src/routes/index.tsx").includes("<FriendshipApplication />"), "Homepage friendship must not open a short inquiry");
-assert(first.includes("Dohodnúť úvodnú návštevu") && first.includes('trackingSource="home_first_visit_interest"') && !first.includes("hideInterest") && !first.includes("interestValue"), "Intro visit CTA must show the ordinary required interest options");
+assert(info.includes('data-first-visit-inline-cta href={formHref}') && first.includes('formHref="#home-hero-inline-form"') && first.includes('trackingSource="home_first_visit_interest"') && !first.includes("hideInterest") && !first.includes("interestValue"), "Intro visit CTA must lead to the existing hero inquiry while lower inquiry keeps its required options");
 assert(!first.includes("<LongForm"), "Intro visit should not present a full application");
 const reviewHomepage = read("src/routes/index.tsx");
-assert(reviewHomepage.includes('<FirstVisitInlineForm />') && reviewHomepage.includes('separateInlineForm bookingNotice') && first.includes('id="prva-navsteva-form"') && first.includes('trackingSource="home_first_visit_interest"'), "Homepage first visit must expose the ordinary inline inquiry with its original tracking source");
+assert(reviewHomepage.includes('<FirstVisitInlineForm />') && reviewHomepage.includes('separateInlineForm onFormClick') && first.includes('id="prva-navsteva-form"') && first.includes('trackingSource="home_first_visit_interest"'), "Homepage first visit must expose the ordinary inline inquiry with its original tracking source");
 assert(reviewHomepage.includes('<Pricing interestMode homeLayout />') && pricing.includes('data-home-pricing-columns') && pricing.includes('grid-cols-2'), "Homepage pricing must preserve two columns including narrow phones");
 assert(info.includes('flex-nowrap items-center') && info.includes('sm:gap-2') && info.includes('Odvoz / vyzdvihnutie: 5 € / jazda'), "Taxi note must stay one-line and preserve 5 euro fare");
 assert(info.includes('!text-[clamp(10px,2.75vw,14px)] !leading-tight whitespace-nowrap'), "Homepage inquiry CTA must stay one line on narrow phones");
@@ -216,11 +216,12 @@ assert(reviewComponent.includes('data-review-manual="true"') &&
        reviewComponent.includes('allReviews.slice(splitAt)') &&
        read('src/routes/psia-skolka-pre-steniatka.tsx').includes('<Reviews reviews={PUPPY_REVIEWS} variant="lead" />'),
        "Home, paid LEAD and puppy use native manual pairs of original reviews");
-assert(firstVisitComponent.includes("export const FIRST_VISIT_STEPS") &&
-       paidLeadRoute.includes("FIRST_VISIT_STEPS.map") &&
-       firstVisitComponent.includes(": FIRST_VISIT_STEPS).map") &&
-       !firstVisitComponent.includes('source="home_first_visit"'),
-       "Home/paid first visit must reuse one three-step explanation without duplicate accordion");
+assert(firstVisitComponent.includes("export function FirstVisitCards") &&
+       paidLeadRoute.includes('<FirstVisitCards formHref="#aria-hero-form"') &&
+       read('src/routes/psia-skolka-pre-steniatka.tsx').includes('<FirstVisitCards formHref="#puppy-bottom-contact"') &&
+       firstVisitComponent.includes('FIRST_VISIT_STEPS_EN : FIRST_VISIT_STEPS_SK).map') &&
+       !firstVisitComponent.includes('data-home-first-visit-notice'),
+       "Shared three-step explanation on every daycare route; no duplicate first-visit notice");
 assert(paidLeadRoute.includes("!isLiveLead && <details data-aria-visit-details"),
        "Paid LEAD must show the free-visit note without long duplicate accordion");
 assert(firstVisitComponent.includes('text-[#ffa414]'),
@@ -436,6 +437,6 @@ assert(css.includes('body:has([data-desktop-home-dock])') && css.includes('data-
 
 assert(css.includes("grid-template-columns: repeat(6, minmax(0, 1fr))") && css.includes("grid-column: 1 / -1; grid-row: 1; justify-self: center") && css.includes("grid-row: 2; min-width: 0"), "Desktop home dock has separate upper shortcuts and lower main links");
 
-assert(dock.includes("Why choose us?") && dock.includes("Prvá návšteva") && dock.includes("data-desktop-only-shortcut") && css.includes(".mobile-dock[data-home-dock] [data-desktop-only-shortcut] { display: none !important; }"), "Why shortcut must be desktop only");
+assert(dock.includes("Why choose us?") && dock.includes('label:"Ako to funguje", icon:House, href:"/#prva-navsteva"') && dock.includes("data-desktop-only-shortcut") && css.includes(".mobile-dock[data-home-dock] [data-desktop-only-shortcut] { display: none !important; }"), "Why shortcut must be desktop only");
 
 assert(css.includes(".mobile-dock[data-home-dock] .mobile-dock-item.is-active:hover { background: #f8ddec; }") && css.includes(".mobile-dock[data-desktop-home-dock] .mobile-dock-item.is-active:hover { background: #f8ddec; }"), "Selected home section uses the same rose color on mobile and desktop");
