@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "244b8eeac61d9526af57ce4afb51ea5b0d62f8ae",
-  "fingerprint": "4b4476a7c66c58fa00980e2e9618d8684f5acac84fa10a6b9e5851429f5049bc",
+  "fingerprint": "e2c03a300d50131aa3aee0b25d1c13b48e37b61f0d1ebe624b97ddac7c9cb957",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Owner-authorized v485: visual-only December strands with joined sockets and existing stocking artwork, exact December snow, overlay hat without dog card growth, and compact transport controls with white glyphs in the existing selected state. app.js, index.html and sw.js only change release stamps. Existing booking/taxi setters, requests, validation, pricing, capacity and pass behavior are untouched. Full required CI retained.",
@@ -174,9 +174,9 @@
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
-      "status": "current",
-      "digest": "564b05ee801054139f75c24719ec1ee4f1b5c4e422be0ba8adfc4a4640682748",
-      "evidence": "Exact test bytes unchanged; product diff is presentation only with routine build stamps. Current assertions retained under existing required CI.",
+      "status": "updated",
+      "digest": "1a344c43c4e03a90de0d90fbf9e126250e0f27ed38ae572716119a0bc08ac054",
+      "evidence": "Replaced only historical exact ink and selected-direction color assertions; check white and nonzero dark glyph stroke while preserving existing tap targets, focus, real interactions, state/isolation and data protections.",
       "assertions": [
         {
           "scenario": "Public selected date and selected transport share #ff7416 with #293040 copy; actual capacity and original private/public assistant boundaries unchanged.",
@@ -190,7 +190,9 @@
       "isolation": {
         "strategy": "after-existing",
         "evidence": "Existing synthetic context and mocked network. New seasonal pixel probes restore inline styles, visibility and scroll before the original calendar/roster flows; other existing fixtures only update approved paint assertions."
-      }
+      },
+      "approvedContract": "Owner-authorized v485: selected date and transport text white over existing CTA orange, with painted dark glyph border. Capacity label remains dark.",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-compact-booking-v437.cjs",
@@ -220,9 +222,9 @@
     },
     {
       "path": "tests/customer-en-nav-bulletins-v422-browser.cjs",
-      "status": "current",
-      "digest": "867cd5074b5793b04af5fc2e59d0d0cd3fdf3207c3f10308ffb5b7cfaf9fc37d",
-      "evidence": "Exact test bytes unchanged; product diff is presentation only with routine build stamps. Current assertions retained under existing required CI.",
+      "status": "updated",
+      "digest": "759b16bbb3584c74ffcc9c5aa992885e4c26ca776b8c3ab1f1fabea5f44432bb",
+      "evidence": "Replaced only historical exact ink and selected-direction color assertions; check white and nonzero dark glyph stroke while preserving existing tap targets, focus, real interactions, state/isolation and data protections.",
       "assertions": [
         {
           "scenario": "SK/EN selected transport reuses exact dock orange with contrasting existing dark copy and original keyboard focus.",
@@ -236,7 +238,9 @@
       "isolation": {
         "strategy": "after-existing",
         "evidence": "Existing synthetic context and mocked network. New seasonal pixel probes restore inline styles, visibility and scroll before the original calendar/roster flows; other existing fixtures only update approved paint assertions."
-      }
+      },
+      "approvedContract": "Owner-authorized v485: selected date and transport text white over existing CTA orange, with painted dark glyph border. Capacity label remains dark.",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-en-ui-v420-browser.cjs",
@@ -300,9 +304,9 @@
     },
     {
       "path": "tests/customer-liquid-browser-v364.cjs",
-      "status": "current",
-      "digest": "a4970c9199e799bca12b9285436cae6c84886ba43b352ba4013602dbeda64577",
-      "evidence": "Exact test bytes unchanged; product diff is presentation only with routine build stamps. Current assertions retained under existing required CI.",
+      "status": "updated",
+      "digest": "872ae7a088e7d95f79b3f8ce569d6fd10cc83b37472a95941c5bf3dd16d61d73",
+      "evidence": "Replaced only historical exact ink and selected-direction color assertions; check white and nonzero dark glyph stroke while preserving existing tap targets, focus, real interactions, state/isolation and data protections.",
       "assertions": [
         {
           "scenario": "Selected date uses active dock orange #ff7416 and existing dark #293040 ink, without a new selected outline.",
@@ -316,7 +320,9 @@
       "isolation": {
         "strategy": "after-existing",
         "evidence": "Existing synthetic context and mocked network. New seasonal pixel probes restore inline styles, visibility and scroll before the original calendar/roster flows; other existing fixtures only update approved paint assertions."
-      }
+      },
+      "approvedContract": "Owner-authorized v485: selected date and transport text white over existing CTA orange, with painted dark glyph border. Capacity label remains dark.",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-liquid-v3-browser.cjs",

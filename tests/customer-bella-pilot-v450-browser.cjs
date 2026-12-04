@@ -143,7 +143,9 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.match(await tile459.locator('strong').evaluate(el=>getComputedStyle(el,'::before').content),/✓/);
  const selected459=page.locator('.selected-day-v459').filter({has:page.locator('[data-taxi-toggle="2026-11-30"]')});
  const taxi459=selected459.locator('[data-taxi-toggle]').first();await taxi459.click();
- assert.deepEqual(await taxi459.evaluate(el=>({bg:getComputedStyle(el).backgroundColor,fg:getComputedStyle(el).color})),{bg:'rgb(255, 116, 22)',fg:'rgb(41, 48, 64)'});
+ const selectedPaint459=el=>{const s=getComputedStyle(el);return [s.backgroundColor,s.color,s.webkitTextStrokeColor,parseFloat(s.webkitTextStrokeWidth)>=1];};
+ const approvedPaint459=['rgb(255, 116, 22)','rgb(255, 255, 255)','rgb(88, 50, 31)',true];
+ assert.deepEqual(await taxi459.evaluate(selectedPaint459),approvedPaint459);
  const directions461=selected459.locator('.taxi-directions-v459').first();
  assert(!/€/.test(await directions461.textContent()),'no prices in compact choice labels');
  assert.equal(await directions461.locator('details,summary').count(),0,'no nested transport disclosure');
@@ -153,14 +155,13 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.deepEqual(await passBadge.evaluate(el=>({bg:getComputedStyle(el).backgroundColor,fg:getComputedStyle(el).color,radius:getComputedStyle(el).borderTopLeftRadius})),{bg:'rgb(26, 96, 61)',fg:'rgb(255, 255, 255)',radius:'999px'});
  await directions461.locator('[data-taxi-mode="pickup"]').click();
  assert.equal(await directions461.locator('[data-taxi-mode="pickup"]').getAttribute('aria-pressed'),'true');
- assert.equal(await directions461.locator('[data-taxi-mode="pickup"]').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 233, 168)');
+ assert.deepEqual(await directions461.locator('[data-taxi-mode="pickup"]').evaluate(selectedPaint459),approvedPaint459);
  await directions461.locator('[data-taxi-mode="dropoff"]').click();
  assert.equal(await directions461.locator('[data-taxi-mode="dropoff"]').getAttribute('aria-pressed'),'true');
  assert(await selected459.locator('.taxi-directions-v459').first().evaluate(el=>{const buttons=[...el.querySelectorAll(':scope > button')],rects=buttons.map(b=>b.getBoundingClientRect());return buttons.map(b=>b.dataset.taxiMode).join(',')==='pickup,pickup_dropoff,dropoff'&&buttons.map(b=>b.textContent).join('|')==='Do škôlky|Do/zo škôlky|Zo škôlky'&&rects.every(r=>Math.abs(r.top-rects[0].top)<2&&Math.abs(r.width-rects[0].width)<2&&r.height>=44)&&el.scrollWidth<=el.clientWidth+1}),'three equal transport buttons on one row, original modes and no overflow');
  await selected459.locator('[data-taxi-mode="pickup_dropoff"]').first().click();assert.equal(await selected459.locator('[data-taxi-mode="pickup_dropoff"]').first().getAttribute('aria-pressed'),'true');
  await selected459.locator('[data-taxi-none]').first().click();assert.equal(await selected459.locator('[data-taxi-none]').first().getAttribute('aria-pressed'),'true');
- const taxiPaint=await selected459.locator('[data-taxi-none]').first().evaluate(el=>({background:getComputedStyle(el).backgroundColor,foreground:getComputedStyle(el).color}));
- assert.deepEqual(taxiPaint,{background:'rgb(255, 116, 22)',foreground:'rgb(41, 48, 64)'},'selected no-transport uses the approved solid contrasting paint');
+ assert.deepEqual(await selected459.locator('[data-taxi-none]').first().evaluate(selectedPaint459),approvedPaint459,'selected no-transport uses white ink with a contrast-defining stroke');
  await page.evaluate(()=>window.closeBookingPickerV305());
  assert.equal(await page.locator('#navBookAddV220').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)','inactive booking dock outlined');
  await page.evaluate(()=>{state.session.user.id='synthetic-bella-owner';renderAll();});
