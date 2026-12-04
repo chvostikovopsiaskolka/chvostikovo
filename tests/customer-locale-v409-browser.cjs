@@ -1,6 +1,6 @@
 const fs=require('node:fs'),assert=require('node:assert/strict'),{JSDOM}=require('jsdom');
 const script=fs.readFileSync('customer-locale-v409.js','utf8');
-const markup=`<div id="loading" aria-label="Načítavanie aplikácie"><div class="customer-boot-message-v474">Už len pár krokov a ste v škôlke<span class="customer-boot-dots-v474"><i>.</i><i>.</i><i>.</i></span></div></div><main id="authView"><section><h1 id="authFormTitleV403">Prihlásenie</h1><label for="email">E-mail</label><input id="email" value="synthetic@example.invalid"><p>Podľa mena ho priradíme k vášmu účtu.</p><label for="signupPasswordAgain">Zopakujte heslo</label><input id="signupPasswordAgain" value="filled"><label class="privacy-ack-row"><input type="checkbox" id="signupPrivacyAck"><span>Oboznámil/a som sa so <button id="privacyInfoBtn" type="button">zásadami ochrany osobných údajov</button>.</span></label><div id="customerLocaleSwitchV408"><button data-customer-locale="sk">SK</button><button data-customer-locale="en">EN</button></div></section></main>
+const markup=`<div id="loading" aria-label="Načítavanie aplikácie"><div class="customer-boot-message-v474"><span>Už len pár krokov a ste v škôlke.</span><span class="customer-boot-dots-v474"><i>.</i><i>.</i><i>.</i></span></div></div><main id="authView"><section><h1 id="authFormTitleV403">Prihlásenie</h1><label for="email">E-mail</label><input id="email" value="synthetic@example.invalid"><p>Podľa mena ho priradíme k vášmu účtu.</p><label for="signupPasswordAgain">Zopakujte heslo</label><input id="signupPasswordAgain" value="filled"><label class="privacy-ack-row"><input type="checkbox" id="signupPrivacyAck"><span>Oboznámil/a som sa so <button id="privacyInfoBtn" type="button">zásadami ochrany osobných údajov</button>.</span></label><div id="customerLocaleSwitchV408"><button data-customer-locale="sk">SK</button><button data-customer-locale="en">EN</button></div></section></main>
 <div id="appView"><section id="bookingTab"><h2>Vyberte deň</h2><div id="passSummary">2 z 10</div></section>
 <section id="menuTab"><h1>Menu</h1><button id="menuVaccinations">Očkovania</button><div id="customerLocaleInMenuV409"><button data-customer-locale="sk">SK</button><button data-customer-locale="en">EN</button></div></section>
 <div id="messageThread"><p>Správy</p></div><div class="legal-card"><h3>Podmienky škôlky</h3></div></div>`;
@@ -9,7 +9,7 @@ const flush=()=>new Promise(resolve=>setTimeout(resolve,35));
  const dom=new JSDOM(markup,{url:'https://app.chvostikovo.sk/?lang=en',runScripts:'outside-only',pretendToBeVisual:true});
  const w=dom.window;w.eval(script);await flush();
  assert.equal(w.document.documentElement.lang,'en');
- assert.equal(w.document.querySelector('.customer-boot-message-v474').textContent,'Just a few more steps to daycare...');assert.equal(w.document.getElementById('loading').getAttribute('aria-label'),'Loading app');
+ assert.equal(w.document.querySelector('.customer-boot-message-v474>span:first-child').textContent,'Just a few more steps to daycare.');assert.equal(w.document.getElementById('loading').getAttribute('aria-label'),'Loading app');
  assert.equal(w.document.getElementById('authFormTitleV403').textContent,'Sign in');
  assert.equal(w.document.querySelector('label').textContent,'Email');
  assert.equal(w.document.getElementById('menuVaccinations').textContent,'Vaccinations');
@@ -54,7 +54,7 @@ const flush=()=>new Promise(resolve=>setTimeout(resolve,35));
  assert.equal(w.document.getElementById('privacyInfoBtn').textContent,'zásadami ochrany osobných údajov');
  assert.equal(privacy.querySelector('h2').textContent,'Informácie o spracúvaní osobných údajov');
  assert.equal(w.document.getElementById('passSummary').textContent,'2 z 10');
- assert.equal(w.localStorage.getItem('chvostikovo-customer-locale-v408'),'sk');assert.equal(w.document.querySelector('.customer-boot-message-v474').textContent,'Už len pár krokov a ste v škôlke...');assert.equal(push.querySelector('h2').textContent,'Zapnúť upozornenia?');assert.equal(personal.querySelector('button').textContent,'Pridať fotku');assert.equal(status.textContent,'✓ Potvrdené dňa 2.12.2026 · Verzia 03.10.2026');
+ assert.equal(w.localStorage.getItem('chvostikovo-customer-locale-v408'),'sk');assert.equal(w.document.querySelector('.customer-boot-message-v474>span:first-child').textContent,'Už len pár krokov a ste v škôlke.');assert.equal(push.querySelector('h2').textContent,'Zapnúť upozornenia?');assert.equal(personal.querySelector('button').textContent,'Pridať fotku');assert.equal(status.textContent,'✓ Potvrdené dňa 2.12.2026 · Verzia 03.10.2026');
  assert.deepEqual([...syntheticChoices.querySelectorAll('button')].map(x=>x.textContent),['Pes','Suka','Áno','Nie'],'Switching back to SK must restore the new buttons');
  w.document.querySelector('#customerLocaleSwitchV408 [data-customer-locale=en]').click();await flush();
  assert.equal(w.document.getElementById('authFormTitleV403').textContent,'Reset password');
@@ -64,7 +64,7 @@ const flush=()=>new Promise(resolve=>setTimeout(resolve,35));
  assert.equal(w.document.getElementById('signupPasswordAgain').value,'filled');
  assert.equal(w.document.querySelectorAll('#signupPrivacyAck').length,1);
  assert.equal(w.document.querySelector('#schoolTermsBody').textContent,'Podmienky škôlky');
- assert.equal(w.document.querySelector('.customer-boot-message-v474').textContent,'Just a few more steps to daycare...');
+ assert.equal(w.document.querySelector('.customer-boot-message-v474>span:first-child').textContent,'Just a few more steps to daycare.');
  w.close();console.log('PASS SK/EN dog-choices round trip, signup passwords, privacy consent/modal, terms labels, menu, chat and source-safe SK/EN switching');
 })().catch(e=>{console.error(e);process.exitCode=1});
 // Standalone email confirmation: same reading language; synthetic invalid link only, no Auth request.

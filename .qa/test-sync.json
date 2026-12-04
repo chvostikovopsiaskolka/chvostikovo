@@ -1,18 +1,20 @@
 {
   "version": 1,
-  "base": "c8bbdfc6f8320825d6eb335dff64d80e66201f4f",
-  "fingerprint": "d55337f13481dc17f648cb43db0d316684827b86130a9ce0ced3607a9c88bd6a",
+  "base": "b7c1bbc52e770d27f206dd05fc54ed4d5e65daf8",
+  "fingerprint": "50fb2ae21e59c3590ec61f5d6526c6ed68dd6676dbb12eb0cfbbbc8b1bc2e1c5",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Owner-authorized booking-only correction: remove text shadow from selected date/availability label and transport segment, keeping existing orange and keyboard focus. Use existing #293040 ink for contrast. Runtime shell changes only version stamps; no booking logic, Aria, decor, database or rights changes.",
+  "scopeEvidence": "Owner explicitly authorizes the complete reviewed customer v483 app for production after R5 fixes the stocking cord above the calendar edge to edge. R5 changes only this local decoration and its existing browser regression. Entire R4 app retained; no public web, admin, pricing, backend or engine PR665 changes. Required native GitHub CI remains mandatory.",
   "context": {
-    "source": "canonical-github-fallback",
+    "source": "mcp",
     "project": "chvostikovo",
-    "route": "PWA booking selected label",
-    "snapshotSha": "80b74b8178101358f6fd785fcf373b5722f3aae3",
+    "route": "no_route",
+    "snapshotSha": "a123b6474ddeff84109e62d9924e55dcda867ea8",
     "applied": [
-      "MCP exact wording returned no_route; canonical AGENTS, SCHEMA, index and project release contract locate PWA lane.",
-      "Keep approved equal orange to bottom CTA and retain valid focus and existing booking/access regressions. Use no glyph shadows and shared theme ink on selected dates/transport."
+      {
+        "reference": "AGENTS.md, 01-Chvostikovo/13-Web-PWA-testy-a-rollbacky.md, QA-SCOPE-01",
+        "decision": "Preserve app testSync v1 and its 89-test inventory, existing strict release normalizer, exact-head required checks, checked merge/tree proof and independent production readback. Reuse R4 branch and seasonal fixture."
+      }
     ]
   },
   "tests": [
@@ -20,535 +22,716 @@
       "path": "tests/admin-access-v336.cjs",
       "status": "current",
       "digest": "194d988197e324c4505e02291ed257c6a3c6b2e9e1ef93b92fc276729fabdbb7",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/admin-attendance-v283.cjs",
       "status": "current",
       "digest": "ce71951da5fd5c212b3140e1d2c7418de7b3c91b72a196902f0ca74813bfd7c7",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/admin-batch-approval-v284.cjs",
       "status": "current",
       "digest": "ac4ee32c1313cbac5207be05834aea134fad44376982b2434399b53bcfd0a5d4",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/admin-capacity-db-v322.mjs",
       "status": "current",
       "digest": "18ff37b66fe686bcb0d202942ab6cf9d3fe9f3ebb736c7d77ad0b5c5c8d84cc8",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/admin-capacity-ui-v322.cjs",
       "status": "current",
       "digest": "fdbf4026f6b5e03d82516ab18490c3757b4c7fae8a0e77456456e5fac7977316",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/admin-chat-v325.cjs",
       "status": "current",
       "digest": "e9345f3e0cf62399610d33a608ac953f122b6003a09a745d8133ec6bc07ebd78",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/admin-existing-v275.cjs",
       "status": "current",
       "digest": "5eae6469c8c13312da6c3c863ec34fd929502ddbc00941eef1b586111f7231ec",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/admin-loader-auth-v323.cjs",
       "status": "current",
       "digest": "361440a74dd71c7c60b5105995f8235225a6e75ccb6bb73483430b2f80925e96",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/admin-mobile-v287.cjs",
       "status": "current",
       "digest": "378c9b23743fc32ca593bc6de5ad9e758ea1b2bf955fb06d26a705a82f1e3013",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/admin-nav-v275.cjs",
       "status": "current",
       "digest": "2d25e4065a2d99699dcb99e81287c00bb51e77a6b424e7817a1c927a7bc66486",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/admin-owner-review-v334.cjs",
       "status": "current",
       "digest": "9d00cf06d11869ddbadade463e6ca7a1bd269d4c63b1a718c3a991fd81d30d29",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/admin-proofs-api-v321.mjs",
       "status": "current",
       "digest": "191b84245a93bf81665f3a6af3caa6ef57de3950efc6d2aa2bb4ffb8a2af0fe4",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/admin-proofs-v321.cjs",
       "status": "current",
       "digest": "11c3e359520634651d9fbfdce52b6b04568c6e947afcd48b4fbbc8f34ac7a7ae",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/admin-push-v275.cjs",
       "status": "current",
       "digest": "ed8ed3717a0e3498d062b21cf36e8d280e090ee1df831ff10ba74b6bd163770b",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/admin-runtime-v275.cjs",
       "status": "current",
       "digest": "c2ebcae043a347ac7aca63ae0575778c00b588fa10895cafcadcfd53b8821d93",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/admin-taxi-v329.cjs",
       "status": "current",
       "digest": "bc8d5fbcee148ce5ec9bee2114d824ca5882f873f851b3d302da5024b5154897",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/booking-deadline-v331.mjs",
       "status": "current",
       "digest": "3fb8347273463aec00f437c39f84117954d9b5c6fac2fa329610253e567582d0",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-android-dock-v389-browser.cjs",
-      "status": "current",
-      "digest": "07cc183b86969fb59f7fc1170c95f969efcb00c601e63ade17c346e1963d5a31",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "status": "updated",
+      "digest": "bbfda709a85b77b7ba465b61dbf3f54f24aea99f023c2a67be3c3fa2243c6b20",
+      "evidence": "Reviewed owner-requested visual behavior in the existing isolated fixture; keep original workflow and security regressions.",
+      "approvedContract": "Cold inline dots fit a staggered bubble and remain 1, 2, 3, 1 or static in reduced motion.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Cold inline dots fit a staggered bubble and remain 1, 2, 3, 1 or static in reduced motion.",
+          "before": "R2 assumed centered bubble.",
+          "after": "Check right-hand bubble and dots fit with no regression to motion, dock and scroll."
+        }
+      ],
+      "retained": [
+        "Preserve functional workflow, privacy controls, and security assertions; no real user, reservation or backend writes."
+      ],
+      "isolation": {
+        "strategy": "after-existing",
+        "evidence": "The existing local fixture isolates these assertions from production state."
+      }
     },
     {
       "path": "tests/customer-auth-glass-v386-browser.cjs",
       "status": "current",
       "digest": "2833ad2b8698461a863e9d358ba759aacc7d7c5541b838131397c1ca872fa201",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-auth-recovery-v418.cjs",
       "status": "current",
       "digest": "7a12f91d89bf7054e5e4b3baa442ad18f46f29a366a144b8da5b5159adde178f",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-auth-v418-browser.cjs",
-      "status": "current",
-      "digest": "bb5b4024b92394affad0e37e52744f73907fcfe9e1ce81c4168155609d968b54",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "status": "updated",
+      "digest": "248997b2b5f49a47a2775780d8ff000328ea8d6a1de7a4cda7856811a4350058",
+      "evidence": "Reviewed owner-requested visual or presentation behavior in the existing isolated fixture; preserve original controls, security and functional checks.",
+      "approvedContract": "Compact oval shared by loading and signup; single outline overlaps the portrait edge and loading rests closer to center.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Compact oval shared by loading and signup; single outline overlaps the portrait edge and loading rests closer to center.",
+          "before": "R3 used a larger squared bubble and placed head below it.",
+          "after": "Narrow/large signup and cold exact geometry, softer stroke and bolder copy, keep delayed reveal, input retention and real loader lifecycle in both languages and motion modes."
+        }
+      ],
+      "retained": [
+        "Preserve workflow, privacy controls, and security assertions; no real user, reservation or backend writes."
+      ],
+      "isolation": {
+        "strategy": "after-existing",
+        "evidence": "Uses existing synthetic contexts and mocked network, with isolated state for new cases."
+      }
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
       "status": "updated",
-      "digest": "8c6494339e08db05406421a9e9773d61fac6836a68b10f9439b09dc42dda0e22",
-      "evidence": "Updated only approved color and no-shadow expectations; current required fixture and focus, navigation, booking and privacy assertions retained.",
-      "approvedContract": "Selected date and active transport use unchanged CTA orange and clean contrasting text without a glyph outline.",
-      "securityPreserved": true
+      "digest": "9dfa200ec59ff09e1b4a0b4590713eed5e2d0afe017c938ca921125eb5816ec0",
+      "evidence": "Reviewed owner-requested visual or presentation behavior in the existing isolated fixture; preserve original controls, security and functional checks.",
+      "approvedContract": "Do not prompt to book by Sunday once an active booking exists for the selected dog, even well beyond next week.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Do not prompt to book by Sunday once an active booking exists for the selected dog, even well beyond next week.",
+          "before": "Bella only recognised bookings in the next-week window and Sunday-after-deadline branch ignored the hidden model.",
+          "after": "Both engines simulate farther future, Sunday after cutoff, cancelled, past and other assigned dog; original notices/polls and app isolation remain."
+        }
+      ],
+      "retained": [
+        "Preserve workflow, privacy controls, and security assertions; no real user, reservation or backend writes."
+      ],
+      "isolation": {
+        "strategy": "after-existing",
+        "evidence": "Uses existing synthetic contexts and mocked network, with isolated state for new cases."
+      }
     },
     {
       "path": "tests/customer-compact-booking-v437.cjs",
       "status": "current",
       "digest": "adea2678bf05a4f370b3aa811ffc8cafdb79488955184f86a0c9b83edd9106d7",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-design.cjs",
-      "status": "current",
-      "digest": "05dc83f1fe0c3954489a11ff8f863144c985b80aabcc280d44254c1e501e778e",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "status": "updated",
+      "digest": "8108e0d7d7299e90d37d4d95c779332c9765a3fd5badfaccd7c771c6f6a5b084",
+      "evidence": "Reviewed owner-requested visual or presentation behavior in the existing isolated fixture; preserve original controls, security and functional checks.",
+      "approvedContract": "Look at active selected-dog bookings today and later, showing no deadline reminder while one exists.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Look at active selected-dog bookings today and later, showing no deadline reminder while one exists.",
+          "before": "Only the current or next-week window affected earlier duplicate notices.",
+          "after": "Synthetic one/two-dog data covers future pending, approved and direct bookings versus past, cancelled, foreign, stale approval and DST cases."
+        }
+      ],
+      "retained": [
+        "Preserve workflow, privacy controls, and security assertions; no real user, reservation or backend writes."
+      ],
+      "isolation": {
+        "strategy": "after-existing",
+        "evidence": "Uses existing synthetic contexts and mocked network, with isolated state for new cases."
+      }
     },
     {
       "path": "tests/customer-en-nav-bulletins-v422-browser.cjs",
       "status": "updated",
-      "digest": "5b85c77d899d565495bacc26ed443395abe65f0af74ab93f784df626b5798ad7",
-      "evidence": "Updated only approved color and no-shadow expectations; current required fixture and focus, navigation, booking and privacy assertions retained.",
-      "approvedContract": "Selected date and active transport use unchanged CTA orange and clean contrasting text without a glyph outline.",
-      "securityPreserved": true
+      "digest": "ba0bab08e72e6886f3a137a717470e4da6e6a3d53651f7c491059fb661a8c65c",
+      "evidence": "Compare the real draft against the explicitly revised owner design; the tested functional flow and mandatory coverage stay in place.",
+      "approvedContract": "Both selected transport alternatives use the darker orange and white without shadow.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Both selected transport alternatives use the darker orange and white without shadow.",
+          "before": "Selected transport reused the dock orange and used dark text.",
+          "after": "Two selected alternatives use #b84600 and white; focus/size, swipe pending and real local completion remain."
+        }
+      ],
+      "retained": [
+        "Synthetic accounts only; preserve functional workflow, controls, focus, privacy and every existing security assertion."
+      ],
+      "isolation": {
+        "strategy": "after-existing",
+        "evidence": "Uses the existing isolated tests and mocked network in this browser fixture; no real user, reservation or backend write."
+      }
     },
     {
       "path": "tests/customer-en-ui-v420-browser.cjs",
       "status": "current",
       "digest": "4c915178ccc3f80174949daaf84e6c55170353dba78a2ac9dff6284b2d5b648c",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-followup-v376-browser.cjs",
       "status": "current",
       "digest": "bec02081bf110ddce35608bf843d74ef813acaaf43418836c0177fad3b3a0cc3",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-guide-browser-v358.cjs",
       "status": "current",
       "digest": "b6a997b9807aeb541501779d44229194a47daeca1b5e117ed45a5561991f059a",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-guide-db-v358.cjs",
       "status": "current",
       "digest": "01bd67a3e9cbae8ef4d90e580804ac6818c3543af3325ee1b893b7d3d629a3fb",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-guide-v358.cjs",
       "status": "current",
       "digest": "2cd9bcaf9b30bcbae716bf477fb2fe1a78e7d926ca587dc2fd5fc2ccd09e2dff",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-image-network-v404.cjs",
       "status": "current",
       "digest": "14ef09c9b098705c3c43e078b5d548b86fce1620f4e625fe9b4292ded04e318f",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-inbox-browser-v363.cjs",
       "status": "current",
       "digest": "ede7621c54806c4438d70793c7eb51089b39235ea30f7689ca9e1c1c6cb1142e",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-inbox-v363.cjs",
       "status": "current",
       "digest": "76ca7de30466595bba79eb7a02c1b17b685fbca670a179f04737e7470332af50",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-ios-menu-v426-browser.cjs",
       "status": "current",
       "digest": "0116bc90e493a65a0e838738c85871fdf998bbf6712fe5f4989cfdcf53620d12",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-legal-v411.cjs",
       "status": "current",
       "digest": "a295643eaa8546e8d9d0d8f95e32a883d383a42dcf2b663bb11505f7111e0f6a",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-liquid-browser-v364.cjs",
       "status": "updated",
-      "digest": "238295514f175c890d0f61fe86bcec422b861eb1fdbe7631b3ba7ef9bdb7ac9f",
-      "evidence": "Updated only approved color and no-shadow expectations; current required fixture and focus, navigation, booking and privacy assertions retained.",
-      "approvedContract": "Selected date and active transport use unchanged CTA orange and clean contrasting text without a glyph outline.",
-      "securityPreserved": true
+      "digest": "f37588cfa4c59a9dd622831d1fe24a5eb3a7356876a381ec0d5c32173c3cdcfe",
+      "evidence": "Compare the real draft against the explicitly revised owner design; the tested functional flow and mandatory coverage stay in place.",
+      "approvedContract": "Selected date labels use white without text shadow and the darker orange.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Selected date labels use white without text shadow and the darker orange.",
+          "before": "Selected date matched dock orange and dark ink.",
+          "after": "Date selection remains clearly distinct with white text, contrasting fill, retained border and tick."
+        }
+      ],
+      "retained": [
+        "Synthetic accounts only; preserve functional workflow, controls, focus, privacy and every existing security assertion."
+      ],
+      "isolation": {
+        "strategy": "after-existing",
+        "evidence": "Uses the existing isolated tests and mocked network in this browser fixture; no real user, reservation or backend write."
+      }
     },
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
-      "status": "current",
-      "digest": "0365afdc2ab022ee17deb366ee1900d04a609a6ec32d008c5692b0b5583b1cba",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "status": "updated",
+      "digest": "09dad67a61f6c6327a92e45dec5532f29134859386b705c31a3f39c659604569",
+      "evidence": "R5 extends the existing real-entry seasonal fixture on Chromium/WebKit, 320/390, SK/EN and 1/2 dogs. Raster alpha verifies each visible cord column and complete stocking bounds, alongside actual surface/viewport geometry, original booking interaction and seasonal boundaries.",
+      "approvedContract": "Above-calendar cord is continuous from the left to the right app surface edge; complete original stockings stay at right, lights remain below calendar.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "December uses one full-width under-calendar strand and right-hand stockings; keep edge-to-edge overview, quality wreath, soft shadow and hats on real visible portraits.",
+          "before": "R3 anchored lights to inset card edges and still showed greenery; one fixture with a single real portrait.",
+          "after": "Verify exact horizontal full bleed, one calendar strand plus stockings, diffuse shadow, multiple decoded visible hats, no anonymous hats, booking controls and seasonal cutoff."
+        },
+        {
+          "scenario": "R5 complete stocking cord",
+          "before": "R4 accepted a short 70–95 px ornament at top right.",
+          "after": "Require edge-to-edge painted cord pixels, uncropped complete stockings at original right inset and no horizontal scroll; preserve lights underneath, selected-date and taxi interactions."
+        }
+      ],
+      "retained": [
+        "Preserve workflow, privacy controls, and security assertions; no real user, reservation or backend writes."
+      ],
+      "isolation": {
+        "strategy": "after-existing",
+        "evidence": "Uses existing synthetic contexts and mocked network, with isolated state for new cases."
+      }
     },
     {
       "path": "tests/customer-liquid-v3.cjs",
       "status": "current",
       "digest": "4e848ec7acfc88ddae8fdc414d3d6d4e9c3ca466ef27705a1c11b9748e6043e3",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-liquid-v364.cjs",
       "status": "current",
       "digest": "e383ba676d39ce859b2a8120db9409afc6be0b3702a5a8d0c8e0631993c07fcb",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-locale-v409-browser.cjs",
-      "status": "current",
-      "digest": "6f8d70426bab3c9207ed92881cb3a6bf463bc44ca5c373a396a492caef566b89",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "status": "updated",
+      "digest": "698a1db7e07ab0380223cb5cc48f1a8840ea1feca885de40aff7851c91b21d84",
+      "evidence": "Current period-ended copy span in updated minimal loader fixture; original EN/SK round trips stay checked.",
+      "approvedContract": "Marek 04.12.2026: customer PWA December ornaments and original fluffy Aria; preview/PR only, preserve #660, no booking/Auth/backend/web/admin behavior changes.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "tests/customer-locale-v409-browser.cjs",
+          "before": "Legacy loader text plus three dot characters in a single textContent assertion.",
+          "after": "Current period-ended copy span in updated minimal loader fixture; original EN/SK round trips stay checked."
+        }
+      ],
+      "retained": [
+        "source-safe chat and signed legal content",
+        "signup password/consent controls",
+        "all existing bilingual and locale persistence assertions"
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Existing isolated in-memory test/browser context; no real network submissions."
+      }
     },
     {
       "path": "tests/customer-locale-v409.cjs",
       "status": "current",
       "digest": "595dd666d7a91175ad919d7bd47f2ea07afffbe04269042a39f86e67e6747f74",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-magnetic-board-v362.cjs",
       "status": "current",
       "digest": "120185d706be887cbdac83c138f3eb9d14186e6cc3692608f4b49444344a55b7",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-mobile-v393-browser.cjs",
       "status": "current",
       "digest": "1c1f01e68c8b19c9334f0b91be81537a1629cd262f70dd1f8e78884c421d0280",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-mobile-v393.cjs",
       "status": "current",
       "digest": "12d1e1a995568062cae297c9457aeb3546f7799deb3b196c61dc5693023660e0",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-native-photo-input-v302.cjs",
       "status": "current",
       "digest": "18e109a818a85df93326f65e20ad9fff86c561a9f1cc59e014e125b07e914867",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-native-push-v426-browser.cjs",
       "status": "current",
       "digest": "4cd99cd97305c4d0b28c6f7a5364a859bc72fe943dd6fa4c435a7a13e7dc3ae9",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-onboarding-v413.cjs",
       "status": "current",
       "digest": "1fc60044d56c90d9304a40ea867be05ab80b90ae466df5f3ca2d2c1f5731577c",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-polish-v396-browser.cjs",
       "status": "current",
       "digest": "97360cda57daaabadf3895c041dce943b23468c651ca595f9cdd54dd644fe5bb",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-polls-pilot-v432-browser.cjs",
       "status": "current",
       "digest": "99e9485b988d29f466388611ef1f44b6a346f3b7fab281864da20b436dd0e0d8",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-proof-delete-db-v392.cjs",
       "status": "current",
       "digest": "3e7d8efeeb6a1ab7142a0219bcdbddf94debacea85d26adcd150d9a5b83060d7",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-proof-delete-db-v427.cjs",
       "status": "current",
       "digest": "01466c79bd8c2997490d642b436281f1e661333a18848f1d6836c298c67e66f4",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-proof-delete-v392-browser.cjs",
       "status": "current",
       "digest": "bfecae9ce163146f723e64bcb518c85d626733636da4eaab310e542754ed2b9a",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-proof-delete-v392.cjs",
       "status": "current",
       "digest": "31341c27dbe14551d98297a1eae4666a1af76a4c2681f29c0bd3db41c8250292",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-proof-delete-v392.mjs",
       "status": "current",
       "digest": "93f162c62799d1f2f872c6f7c775d0fc4e26be7ce45ddad8b3a4023bd36ada4d",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-push-onboarding-v398-browser.cjs",
       "status": "current",
       "digest": "85856dd3b740b9f22203844973902b9a91d6dbfcb1ccd18b9524c21adfa9dd3b",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-push-routing-v363.cjs",
       "status": "current",
       "digest": "da943d9ade42dd5ef62bf67e9ab6bccaf70ef56c0f0c13b11b08c4510e915dcf",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-read-recovery-v367.cjs",
       "status": "current",
       "digest": "9259e8b2cf5d41b22d46765648f2c0bd0e453dc3b97550a7257166eb4cc44a1a",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-reels-v385-browser.cjs",
       "status": "current",
       "digest": "f4525c2730d3c9fd338001c7ed36ff3bb53ffc23a62ec108cd91cba90965f9c2",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-release-contract.cjs",
       "status": "current",
       "digest": "3ac2d2eb5e575501008ca79158befeea4d36a83bb03b6a2633c966683218cbf7",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-replan-auto-v327.mjs",
       "status": "current",
       "digest": "47f51abcf4cb8f3e325abdcfc8dd039a478ba5eed420f1606894e194b68536ad",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-roster-unlinked-v389.cjs",
       "status": "current",
       "digest": "4a7b635545dbfbad20340c20d3d4107bf8e94264044d0aca83f713ab5f21282c",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-scroll-optics-v389-browser.cjs",
       "status": "current",
       "digest": "dff158575c6631797ca8c138946b6d7af094498fc8fdaba22b8f9b22ddc6a13c",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-session-rotation-browser.cjs",
       "status": "current",
       "digest": "2a112eb6ac78c9d378bcf176f9214c32418f0a49c76eaee443824475ce69c660",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-session-rotation.cjs",
       "status": "current",
       "digest": "3300f9cd2c17be0a8a804bd9f5d7c571b50d4f0a079ed3cd9f6bc02e2c616ade",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-session-startup-v357.cjs",
       "status": "current",
       "digest": "09aed78c0ebb15097fa46719b510c49070bea373d4d7cd049351abe33c3c929a",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-settings-heading-v427.cjs",
       "status": "current",
       "digest": "b90eabeb80206ac8a01be46702b83b53755454a56194c842e13dbadbcb307966",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-shop-v414.cjs",
       "status": "current",
       "digest": "e0a9213448addf866d62fcdddf55abd0f58a94be66dfcece02d5432a8759b414",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-stable-vaccine-photos-v259.cjs",
       "status": "current",
       "digest": "72072fa773bc00b03a98af982bd7ad2ea9aa5f256ffab60527ea1a467850357a",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-surface-v361.cjs",
-      "status": "current",
-      "digest": "f7c14cd2439d1ec197dc6cd06f3ff2f2b30b37bd4eefcaf698048d0648b26b2c",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "status": "updated",
+      "digest": "8e9ec0c047ffc4320656f72821ccde2d8ec36d76fc53f04946c7d76faf041c91",
+      "evidence": "Native R5 CI47355861508 exposed an obsolete R4 weekly-only source assertion. Updated the historical expectation to the already approved selected-dog future-booking rule; all existing surface, focus, locale, privacy and cache assertions retained. Existing Bella browser fixture covers future pending/approved, cancellation, past, other dog and Sunday cutoff.",
+      "approvedContract": "R4 already approved suppressing weekly reservation guidance if selected dog has any active future booking.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Selected dog future booking",
+          "before": "Historical v361 source assertion required only next-week lookup.",
+          "after": "Require selected dog ID and active future booking normalization alongside retained weekly lookup; all original unrelated assertions remain."
+        }
+      ],
+      "retained": [
+        "Current release/cache stamps, typography, focus/reduced-motion, signup scroll, language controls, unread count and photograph visibility."
+      ]
     },
     {
       "path": "tests/customer-taxi-cancel-v326.mjs",
       "status": "current",
       "digest": "2c99234ffb09c56bc5c8905e183bbdd9e06be34c743cc583bbad1096a3bc0077",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-transient-reads-v391.cjs",
       "status": "current",
       "digest": "5d4975d298168edb19250a487c6ad7ddb2635617863a60e22f37b269aae9e70f",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-vaccination-actions-v416-browser.cjs",
       "status": "current",
       "digest": "b559930e3b7201e458959912c3f03db3f02477553931b1f5f4ad18a0d0a6968c",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-vaccine-date-proof-v470.cjs",
       "status": "current",
       "digest": "1d2f8c8cff9232b4003f9aaf6fc3f7d85a0e7b2a9cd7ccfabb2239340bf05a72",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-vaccine-v287.cjs",
       "status": "current",
       "digest": "5e142733a7b342276e29d6f34b72f15f204b0d213714341c530cc9a67998f971",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-vaccine-wizard-v470-browser.cjs",
       "status": "current",
       "digest": "ea6f855bbfac63cefd5525bc5efa77322fdfeab8a98eebb772862bd86c358ad7",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-weight-v415-browser.cjs",
       "status": "current",
       "digest": "20f4876e9178c61727d5cb0fe4edb561165f6594f470586592d6297da553d99c",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/customer-welcome-v403-browser.cjs",
       "status": "current",
       "digest": "a5c46ac55a24e7d6e2010c31b69683da778257ca3cf94e83e565bf1d90a5c599",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
+    },
+    {
+      "path": "tests/liquid-v3-fixture.cjs",
+      "status": "updated",
+      "digest": "921431e895d70921a0849f431ca1c395a0e79c6db704d451747379b8b5cb834c",
+      "evidence": "Opt-in existing app portrait as synthetic photo, correct WebP MIME; default storage fixture remains the original one pixel.",
+      "approvedContract": "Marek 04.12.2026: customer PWA December ornaments and original fluffy Aria; preview/PR only, preserve #660, no booking/Auth/backend/web/admin behavior changes.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "tests/liquid-v3-fixture.cjs",
+          "before": "Storage images always one synthetic pixel and WebP served as generic HTML.",
+          "after": "Opt-in existing app portrait as synthetic photo, correct WebP MIME; default storage fixture remains the original one pixel."
+        }
+      ],
+      "retained": [
+        "all external routes intercepted",
+        "Supabase explicitly blocked",
+        "synthetic account/data and service worker isolation"
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Synthetic photos are opt-in only per newly created fixture context; original callers retain defaults."
+      }
     },
     {
       "path": "tests/loading-motion-v317.cjs",
-      "status": "current",
-      "digest": "f5bff81e5ae8d70548a4b18bbb6f16f3bac898b28681ba44f6361a6e435a6328",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "status": "updated",
+      "digest": "d854ddb313c66384473129f3129c96e5610ccd01ce3b92d1427de4429ecf2775",
+      "evidence": "Reviewed owner-requested visual behavior in the existing isolated fixture; keep original workflow and security regressions.",
+      "approvedContract": "Cold Aria hat appears only in December by Europe/Bratislava without altering readiness.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Cold Aria hat appears only in December by Europe/Bratislava without altering readiness.",
+          "before": "Cold boot did not expose a seasonal marker.",
+          "after": "Probe synthetic November→December and December→January instants before sign-in while preserving the original in-app timing assertions."
+        }
+      ],
+      "retained": [
+        "Preserve functional workflow, privacy controls, and security assertions; no real user, reservation or backend writes."
+      ],
+      "isolation": {
+        "strategy": "after-existing",
+        "evidence": "The existing local fixture isolates these assertions from production state."
+      }
     },
     {
       "path": "tests/reservation-taxi-v327.mjs",
       "status": "current",
       "digest": "39b13ad7307adee88e7a9cf7064440c66ca7b975c12f7572b1cf164f9acaec0b",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/security-access-v336.mjs",
       "status": "current",
       "digest": "b869f9a4db3e64e2bb19861cf2b2481b852caa9fdbfa483d26cb05da27ea82ef",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/security-handlers-v336.mjs",
       "status": "current",
       "digest": "f907968967b7135af1d5010ea01e8c0c3f650e72961a5812b76628f685adab3f",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/taxi-directions-v329.mjs",
       "status": "current",
       "digest": "d39802d375651b1e0a33527d95cfaa60841124ab363912c0cc9dffff1f0f613d",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/taxi-notification-v326.cjs",
       "status": "current",
       "digest": "eadd48a16aab0713acc8f405b8a171115521c7956b1b81c6dc2c3f1a4e322bf8",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/taxi-notification-v329.cjs",
       "status": "current",
       "digest": "739a8462d9842c62766705eea5eceb05a14cd9762eb4c28f07c29308a1679de8",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/telemetry-browser-v345.cjs",
       "status": "current",
       "digest": "6b336c820dc7a2fd0ebebd4c8a9c8d2d84fd14266575a6439cd23bf65cfdf5fb",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/telemetry-db-v345.cjs",
       "status": "current",
       "digest": "462f14de8afa7b29cb406af3056d5fb8779b359db864019dcd273b21e6d58069",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/vaccination-first-review-l4-v420.cjs",
       "status": "current",
       "digest": "94ac4b21ee17f63cb71ccfe1eb6655096694f87c0d41bc4944e3386ba79af6d1",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     },
     {
       "path": "tests/vaccine-push-batch-v343.cjs",
       "status": "current",
       "digest": "41e57eaa644c86b8bf7b46a2d2634dfadf6f2239a559d1eccf7a3123dba2ddbd",
-      "evidence": "Unchanged fixture and assertions for this visual-only delta against deployed v481; mandatory checks retained."
+      "evidence": "Assertion file byte-identical to v482/#662. Reviewed against local decoration/copy-only boundaries; original functional, data, Auth and security behavior retained and mandatory CI unchanged."
     }
   ]
 }

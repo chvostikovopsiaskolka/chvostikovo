@@ -138,12 +138,12 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const activeDockOrange=await page.locator('#navBookAddV220').evaluate(el=>getComputedStyle(el).backgroundColor);
  assert.equal(activeDockOrange,'rgb(255, 116, 22)','active booking dock still uses the original orange');
  const tile459=page.locator('.booking-day-v37[data-date="2026-11-30"]');if(!(await tile459.getAttribute('class')).includes('selected'))await tile459.click();
- assert.equal(await tile459.evaluate(el=>getComputedStyle(el).backgroundColor),activeDockOrange);
+ assert.equal(await tile459.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(184, 70, 0)');
  assert.equal(await tile459.locator('.bella-capacity-v450').count(),1);
  assert.match(await tile459.locator('strong').evaluate(el=>getComputedStyle(el,'::before').content),/✓/);
  const selected459=page.locator('.selected-day-v459').filter({has:page.locator('[data-taxi-toggle="2026-11-30"]')});
  const taxi459=selected459.locator('[data-taxi-toggle]').first();await taxi459.click();
- assert.deepEqual(await taxi459.evaluate(el=>({bg:getComputedStyle(el).backgroundColor,fg:getComputedStyle(el).color})),{bg:activeDockOrange,fg:'rgb(41, 48, 64)'});
+ assert.deepEqual(await taxi459.evaluate(el=>({bg:getComputedStyle(el).backgroundColor,fg:getComputedStyle(el).color})),{bg:'rgb(184, 70, 0)',fg:'rgb(255, 255, 255)'});
  const directions461=selected459.locator('.taxi-directions-v459').first();
  assert(!/€/.test(await directions461.textContent()),'no prices in compact choice labels');
  assert.equal(await directions461.locator('details,summary').count(),0,'no nested transport disclosure');
@@ -160,7 +160,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await selected459.locator('[data-taxi-mode="pickup_dropoff"]').first().click();assert.equal(await selected459.locator('[data-taxi-mode="pickup_dropoff"]').first().getAttribute('aria-pressed'),'true');
  await selected459.locator('[data-taxi-none]').first().click();assert.equal(await selected459.locator('[data-taxi-none]').first().getAttribute('aria-pressed'),'true');
  const taxiPaint=await selected459.locator('[data-taxi-none]').first().evaluate(el=>({background:getComputedStyle(el).backgroundColor,foreground:getComputedStyle(el).color}));
- assert.deepEqual(taxiPaint,{background:activeDockOrange,foreground:'rgb(41, 48, 64)'},'selected no-transport uses the approved solid contrasting paint');
+ assert.deepEqual(taxiPaint,{background:'rgb(184, 70, 0)',foreground:'rgb(255, 255, 255)'},'selected no-transport uses the approved solid contrasting paint');
  await page.evaluate(()=>window.closeBookingPickerV305());
  assert.equal(await page.locator('#navBookAddV220').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)','inactive booking dock outlined');
  await page.evaluate(()=>{state.session.user.id='synthetic-bella-owner';renderAll();});
@@ -211,6 +211,27 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.deepEqual(dockStyles,{bg:'rgb(255, 255, 255)',border:'1px',fg:'rgb(189, 77, 9)'});
  assert.equal(await page.locator('.bella-message-v450 strong').first().textContent(),'už len 1 deň');
  assert.match(await page.locator('.bella-message-v450 strong').allTextContents().then(x=>x.join(' ')),/29\.\s*11\..*20:00/);
+ // Use the real mounted assistant, both before and after the weekly cutoff.
+ // Reapply no-booking state before the original geometry/notification flow.
+ const futureGuidance=async(date,status,dogId=1,now='2026-11-28T08:00:00.000Z')=>{
+  await page.evaluate(({date,status,dogId,now})=>{
+   window.__calendarTestNowV442=now;
+   state.data.requests=date?[{id:889,dog_id:dogId,reservation_date:date,status,can_manage:true}]:[];
+   renderAll();
+  },{date,status,dogId,now});
+  return {text:await page.locator('.bella-message-v450').textContent(),action:await page.locator('.bella-action-v450:visible').count()};
+ };
+ for(const [status,copy,now] of [
+  ['pending',/Bella.*čaká na schválenie/],
+  ['approved',/Tešíme sa na návštevu: Bella/,'2026-11-29T20:00:00.000Z'],
+ ]){
+  const shown=await futureGuidance('2026-12-10',status,1,now);
+  assert.match(shown.text,copy);assert.doesNotMatch(shown.text,/nedeľ|nedele|uzávierk/i);assert.equal(shown.action,0);
+ }
+ assert.equal((await futureGuidance('2026-12-10','cancelled')).action,1,'cancellation restores Sunday guidance');
+ assert.equal((await futureGuidance('2026-11-27','approved')).action,1,'past booking does not suppress Sunday guidance');
+ if(dogs===2)assert.equal((await futureGuidance('2026-12-10','approved',2)).action,1,'booking for the other dog does not suppress selected dog guidance');
+ await futureGuidance(null,null);
  const assistant=page.locator('#customerBellaPilotV450');
  assert.equal(await assistant.evaluate(el=>el.parentElement.id),'bookingTab');
  assert.equal(await assistant.evaluate(el=>getComputedStyle(el).position),'fixed');

@@ -1254,12 +1254,19 @@ html.customer-android.customer-design .bottom-nav>.lg-v3-material[data-renderer=
 #designNearest .compact-overview-grid-v437 button[data-own-status=pending]{background:#ffdf75!important;border:2px solid #dfb43c!important;color:#694908!important;opacity:1!important}
 
 /* v444: stronger current destination and soft raised edges, without replacing the liquid material. */
-/* Keep the selected booking surfaces aligned with the active booking dock. */
-html.customer-design{--booking-active-orange:#ff7416;--booking-selected-ink:#293040}
+/* Selected date and taxi share white ink on a darker orange; the dock is unchanged. */
+html.customer-design{--booking-active-orange:#ff7416;--booking-selection-orange:#b84600;--booking-selected-ink:#fff}
 html.customer-design:not(.design-reservations-open) .bottom-nav :is(#navBooking,#navDog,#navStaff).active,
 html.customer-design.design-reservations-open .bottom-nav #navBookAddV220:not(:disabled):not([aria-busy=true]){background:var(--booking-active-orange)!important;color:#fff!important;box-shadow:inset 0 1px 0 #ffffff35!important}
 html.customer-design:not(.design-reservations-open) .bottom-nav :is(#navBooking,#navDog,#navStaff).active :is(span,svg),html.customer-design.design-reservations-open .bottom-nav #navBookAddV220 :is(span,svg){color:inherit!important}
 html.customer-design :is(#designTicket.design-ticket,#designNearest.design-nearest){box-shadow:0 7px 19px rgba(89,58,40,.16),0 2px 6px rgba(89,58,40,.10),0 0 0 1px rgba(173,138,112,.19),inset 0 1px 2px rgba(255,255,255,.82)!important}
+/* Low-contrast falloff instead of a narrow dark edge under the nearest reservation. */
+html.customer-design #designNearest.design-nearest:has(.design-visit-card:not(.design-visit-empty)){
+ box-shadow:0 12px 30px -7px rgba(89,58,40,.16),0 4px 17px -5px rgba(89,58,40,.09)!important;
+}
+html.customer-design #designNearest.design-nearest .design-visit-card:not(.design-visit-empty){
+ box-shadow:0 7px 19px -5px rgba(89,58,40,.14)!important;
+}
 html.customer-design #designTicket .design-ticket-usage .design-validity{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;color:#247646!important;font-weight:800!important}
 
 /* v445 month rail: the next month peeks into view; keep the outer liquid surface. */
@@ -1443,7 +1450,7 @@ html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-
 html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459 .design-ticket-usage{margin:1px 0 0;justify-content:flex-end;text-align:right}
 html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459 .design-paws{border-top:0!important;border-bottom:2px dashed #9c5b7d99;padding:1px 0 7px!important;margin-top:0}
 html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459.male .design-paws{border-bottom-color:#477aa699}
-html.overview-pilot-active-v457:not(.bella-pilot-active-v450).customer-design #bookingPickerV37 #bookingPickerDaysV37 .calendar-row-v438 .booking-day-v37.selected:not(.booked){background:var(--booking-active-orange)!important;border-color:var(--booking-active-orange)!important;color:var(--booking-selected-ink)!important}
+html.overview-pilot-active-v457:not(.bella-pilot-active-v450).customer-design #bookingPickerV37 #bookingPickerDaysV37 .calendar-row-v438 .booking-day-v37.selected:not(.booked){background:var(--booking-selection-orange)!important;border-color:var(--booking-selection-orange)!important;color:var(--booking-selected-ink)!important}
 html.overview-pilot-active-v457:not(.bella-pilot-active-v450).customer-design #bookingPickerV37 #bookingPickerDaysV37 .calendar-row-v438 .booking-day-v37.selected:not(.booked) :is(small,strong,span){color:var(--booking-selected-ink)!important;text-shadow:none}
 html.overview-pilot-active-v457.customer-design #bookingPickerV37 #bookingPickerDaysV37 .booking-day-v37.selected .bella-capacity-v450{background:#a64e15}
 html.overview-pilot-active-v457.customer-design #bookingPickerV37 #bookingPickerDaysV37 .booking-day-v37.selected .bella-capacity-v450>i{background:#fff}
@@ -1492,7 +1499,7 @@ html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-
 html.customer-design #bookingPickerV37 .taxi-switch-v479{gap:2px;padding:2px;background:#f8e8df;border:1px solid #e8cbbd;border-radius:999px}
 html.customer-design #bookingPickerV37 .taxi-switch-v479>button{min-height:44px;height:auto;padding:4px 6px;border:0;border-radius:999px;background:transparent;color:#683722}
 html.customer-design #bookingPickerV37 .taxi-switch-v479>button::after{content:none}
-html.customer-design #bookingPickerV37 .taxi-switch-v479>button[aria-pressed=true]{background:var(--booking-active-orange);color:var(--booking-selected-ink);text-shadow:none}
+html.customer-design #bookingPickerV37 .taxi-switch-v479>button[aria-pressed=true]{background:var(--booking-selection-orange);color:var(--booking-selected-ink);text-shadow:none}
 html.customer-design #bookingPickerV37 .taxi-switch-v479>button:focus-visible{outline:2px solid #702856;outline-offset:1px}
 html.overview-pilot-active-v457:not(.bella-pilot-active-v450) #bookingPickerV37 .taxi-directions-v459 button[aria-pressed=true]{background:#ffe9a8;border-color:#e6ad35;color:#161616;box-shadow:inset 0 0 0 1px #e6ad35}
 html.overview-pilot-active-v457:not(.bella-pilot-active-v450) #bookingPickerV37 .taxi-directions-v459 button{min-height:44px}
@@ -1668,52 +1675,79 @@ html.customer-design #bookingPickerV37 #bookingPickerSubmitV37:is([data-swipe-st
  html.customer-design .rubber-content-v477.rubber-short-v469{touch-action:pan-x pinch-zoom!important}
 }
 
-/* New-account welcome only; no overlay, animation or start-up dependency. */
-#authView[data-auth-mode="signup"] .signup-aria-welcome-v478{
- position:relative;display:grid;place-items:center;min-height:60px;isolation:isolate;
- margin-inline:-10px;padding:4px 8px;overflow:hidden;
-}
-.signup-aria-welcome-v478 img{
- position:absolute;z-index:-1;inset-inline-start:-16px;inset-block-end:0;
- width:clamp(60px,19%,82px);height:auto;max-height:100%;object-fit:contain;pointer-events:none;
-}
-.signup-aria-welcome-v478 p{
- position:relative;width:min(64%,250px);box-sizing:border-box;margin:0;padding:7px 8px;
- border:1px solid #efd0e0;border-radius:15px 15px 15px 7px;background:#fff6fa;
- color:#62334b;font-size:clamp(12px,3.8vw,15px);font-weight:750;line-height:1.3;text-align:center;
-}
+/* Oval balloon and tail are one continuous contour, with optical portrait overlap. */
+.customer-aria-welcome-v482{position:relative;display:grid;align-items:center;min-width:0;isolation:isolate;pointer-events:none}
+#authView[data-auth-mode="signup"] .signup-aria-welcome-v478{grid-template-columns:clamp(54px,19vw,75px) minmax(0,193px);justify-content:center;gap:0;margin:0 0 7px;padding:4px 2px 6px}
+.customer-aria-welcome-v482 img{display:block;width:100%;height:auto;object-fit:contain;pointer-events:none;filter:drop-shadow(0 5px 5px #442d3826) drop-shadow(0 12px 10px #442d3816)}
+.customer-aria-bubble-v482{position:relative;isolation:isolate;z-index:1;box-sizing:border-box;width:100%;min-height:61px;margin:0 0 0 -10px;padding:12px 14px 13px 23px;background:transparent;color:#282330;font:780 clamp(12.8px,3.55vw,14px)/1.28 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-align:center;align-content:center}
+.customer-aria-outline-v483{position:absolute;inset:0;z-index:-1;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 4px 6px #392a3624) drop-shadow(0 12px 12px #392a3615);pointer-events:none}
+.customer-aria-outline-v483 path{fill:#fff;stroke:#39313a;stroke-opacity:.66;stroke-width:1.05;stroke-linejoin:round}
+.customer-aria-bubble-v482 strong{color:#923e6c;font-weight:850}
+.customer-aria-copy-end-v483{white-space:nowrap}
+.customer-aria-static-dots-v483{color:#c35c14;font-weight:800}
 
-/* December customer ornaments only. Static, fully contained and no targets. */
+/* December customer ornaments only. Like the existing wire, they never receive input. */
+/* One shaded hat asset is shared by the December overview and the cold-start Aria. */
+html:is(.customer-winter-v480,.customer-boot-winter-v483){
+ --customer-winter-hat:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2044%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22red%22%20x2%3D%22.95%22%20y2%3D%221%22%20gradientUnits%3D%22objectBoundingBox%22%3E%3Cstop%20stop-color%3D%22%23ff6561%22%2F%3E%3Cstop%20offset%3D%22.46%22%20stop-color%3D%22%23e12430%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23891123%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22fur%22%20x2%3D%22.2%22%20y2%3D%221%22%20gradientUnits%3D%22objectBoundingBox%22%3E%3Cstop%20stop-color%3D%22%23fffefa%22%2F%3E%3Cstop%20offset%3D%22.56%22%20stop-color%3D%22%23f8f2e9%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23d7c6bb%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22pom%22%20cx%3D%22.35%22%20cy%3D%22.26%22%20r%3D%22.75%22%3E%3Cstop%20stop-color%3D%22%23fff%22%2F%3E%3Cstop%20offset%3D%22.6%22%20stop-color%3D%22%23f8f2e9%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23d4c2b9%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M7%2030C9%2022%2017%2010%2026%206c9-4%2017-3%2023%203%206%206%207%2011%208%2019l-7%204c-2-8-7-13-11-14%203%205%204%209%202%2015z%22%20fill%3D%22url%28%23red%29%22%20stroke%3D%22%23ae2130%22%20stroke-width%3D%22.65%22%2F%3E%3Cpath%20d%3D%22M17%2020c5-7%2014-13%2022-12%22%20fill%3D%22none%22%20stroke%3D%22%23fd8e81%22%20stroke-width%3D%221.25%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.8%22%2F%3E%3Cpath%20d%3D%22M40%2011c5%203%209%209%2011%2017%22%20fill%3D%22none%22%20stroke%3D%22%23ac1023%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.7%22%2F%3E%3Cpath%20d%3D%22M4%2028c10-4%2024-4%2037%202%204%202%203%209-1%2010-12-5-23-6-35-2-5%200-5-7-1-10Z%22%20fill%3D%22url%28%23fur%29%22%20stroke%3D%22%23e1d2c8%22%20stroke-width%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%2255%22%20cy%3D%2233%22%20r%3D%227%22%20fill%3D%22url%28%23pom%29%22%20stroke%3D%22%23e1d2c8%22%20stroke-width%3D%22.65%22%2F%3E%3C%2Fsvg%3E");
+}
 html.customer-winter-v480 {
-  --customer-winter-wire: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2272%22%20height%3D%2218%22%20viewBox%3D%220%200%2072%2018%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22warm%22%3E%3Cstop%20stop-color%3D%22%23f8c64d%22%20stop-opacity%3D%22.76%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23f8c64d%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3CradialGradient%20id%3D%22red%22%3E%3Cstop%20stop-color%3D%22%23ff8591%22%20stop-opacity%3D%22.78%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ff8591%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3CradialGradient%20id%3D%22green%22%3E%3Cstop%20stop-color%3D%22%2378ce8f%22%20stop-opacity%3D%22.83%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2378ce8f%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M0%205Q18%202%2036%205T72%205%22%20fill%3D%22none%22%20stroke%3D%22%23607968%22%20stroke-width%3D%221%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2210%22%20r%3D%228%22%20fill%3D%22url%28%23warm%29%22%2F%3E%3Ccircle%20cx%3D%2236%22%20cy%3D%2211%22%20r%3D%227%22%20fill%3D%22url%28%23red%29%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2212%22%20r%3D%226%22%20fill%3D%22url%28%23green%29%22%2F%3E%3Cpath%20d%3D%22M12%204v3m24-2v3m24-2v3%22%20stroke%3D%22%2356705c%22%20stroke-width%3D%221.2%22%2F%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%229.5%22%20rx%3D%221.8%22%20ry%3D%223%22%20fill%3D%22%23ad6700%22%2F%3E%3Cellipse%20cx%3D%2236%22%20cy%3D%2210.5%22%20rx%3D%221.8%22%20ry%3D%223%22%20fill%3D%22%23b62544%22%2F%3E%3Cellipse%20cx%3D%2260%22%20cy%3D%2211.5%22%20rx%3D%221.8%22%20ry%3D%223%22%20fill%3D%22%232c7445%22%2F%3E%3C%2Fsvg%3E");
-  --customer-winter-hat: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2026%2020%22%3E%3Cpath%20d%3D%22M3%2015c2-9%2010-13%2018-11l1%205c-4-1-6%202-6%206z%22%20fill%3D%22%23c33445%22%20stroke%3D%22%23a62739%22%20stroke-width%3D%22.7%22%2F%3E%3Cpath%20d%3D%22M8%2011c2-3%205-5%208-6%22%20fill%3D%22none%22%20stroke%3D%22%23e46d78%22%20stroke-width%3D%221.1%22%20stroke-linecap%3D%22round%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%2213%22%20width%3D%2217%22%20height%3D%224.8%22%20rx%3D%222.4%22%20fill%3D%22%23fffdf7%22%20stroke%3D%22%23dacdcc%22%20stroke-width%3D%22.75%22%2F%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%227%22%20r%3D%223%22%20fill%3D%22%23fffdf7%22%20stroke%3D%22%23dacdcc%22%20stroke-width%3D%22.75%22%2F%3E%3C%2Fsvg%3E");
-  --customer-winter-bow: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2022%2017%22%3E%3Cpath%20d%3D%22M9%2010l-2%206%204-2%204%202-2-6%22%20fill%3D%22%23963c4f%22%2F%3E%3Cpath%20d%3D%22M10%207C5%20.3%201%201%202%206c1%204%205%205%208%203m2-2C17%20.3%2021%201%2020%206c-1%204-5%205-8%203%22%20fill%3D%22%23b85162%22%20stroke%3D%22%238f3447%22%20stroke-width%3D%22.8%22%2F%3E%3Crect%20x%3D%229%22%20y%3D%225%22%20width%3D%224%22%20height%3D%225%22%20rx%3D%221%22%20fill%3D%22%23d27a80%22%2F%3E%3C%2Fsvg%3E");
+    --customer-winter-wire:url("data:image/svg+xml,%3Csvg%20preserveAspectRatio%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22144%22%20height%3D%2234%22%20viewBox%3D%220%200%20144%2034%22%3E%3Cpath%20d%3D%22M0%207Q18%203%2036%207T72%207T108%207T144%207%22%20fill%3D%22none%22%20stroke%3D%22%23607968%22%20stroke-width%3D%221.2%22%2F%3E%3Cpath%20d%3D%22M18%206v7%22%20stroke%3D%22%2356705c%22%20stroke-width%3D%221.5%22%2F%3E%3Cellipse%20cx%3D%2218%22%20cy%3D%2219%22%20rx%3D%223.8%22%20ry%3D%225.8%22%20fill%3D%22%23e6b336%22%2F%3E%3Cpath%20d%3D%22M17%2016v3%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.7%22%20stroke-width%3D%221.2%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M54%206v7%22%20stroke%3D%22%2356705c%22%20stroke-width%3D%221.5%22%2F%3E%3Cellipse%20cx%3D%2254%22%20cy%3D%2219%22%20rx%3D%223.8%22%20ry%3D%225.8%22%20fill%3D%22%23da405a%22%2F%3E%3Cpath%20d%3D%22M53%2016v3%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.7%22%20stroke-width%3D%221.2%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M90%206v7%22%20stroke%3D%22%2356705c%22%20stroke-width%3D%221.5%22%2F%3E%3Cellipse%20cx%3D%2290%22%20cy%3D%2219%22%20rx%3D%223.8%22%20ry%3D%225.8%22%20fill%3D%22%2342966a%22%2F%3E%3Cpath%20d%3D%22M89%2016v3%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.7%22%20stroke-width%3D%221.2%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M126%206v7%22%20stroke%3D%22%2356705c%22%20stroke-width%3D%221.5%22%2F%3E%3Cellipse%20cx%3D%22126%22%20cy%3D%2219%22%20rx%3D%223.8%22%20ry%3D%225.8%22%20fill%3D%22%234c94d0%22%2F%3E%3Cpath%20d%3D%22M125%2016v3%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.7%22%20stroke-width%3D%221.2%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E");
+  --customer-winter-halo:url("data:image/svg+xml,%3Csvg%20preserveAspectRatio%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22144%22%20height%3D%2234%22%20viewBox%3D%220%200%20144%2034%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22g0%22%3E%3Cstop%20stop-color%3D%22%23e6b336%22%20stop-opacity%3D%22.6%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23e6b336%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3CradialGradient%20id%3D%22g1%22%3E%3Cstop%20stop-color%3D%22%23da405a%22%20stop-opacity%3D%22.6%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23da405a%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3CradialGradient%20id%3D%22g2%22%3E%3Cstop%20stop-color%3D%22%2342966a%22%20stop-opacity%3D%22.6%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2342966a%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3CradialGradient%20id%3D%22g3%22%3E%3Cstop%20stop-color%3D%22%234c94d0%22%20stop-opacity%3D%22.6%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%234c94d0%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%2219%22%20r%3D%2214%22%20fill%3D%22url%28%23g0%29%22%2F%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%2219%22%20r%3D%2214%22%20fill%3D%22url%28%23g1%29%22%2F%3E%3Ccircle%20cx%3D%2290%22%20cy%3D%2219%22%20r%3D%2214%22%20fill%3D%22url%28%23g2%29%22%2F%3E%3Ccircle%20cx%3D%22126%22%20cy%3D%2219%22%20r%3D%2214%22%20fill%3D%22url%28%23g3%29%22%2F%3E%3C%2Fsvg%3E");
+  --customer-winter-stockings:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2094%2052%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22red%22%20x2%3D%22.95%22%20y2%3D%221%22%20gradientUnits%3D%22objectBoundingBox%22%3E%3Cstop%20stop-color%3D%22%23f16f70%22%2F%3E%3Cstop%20offset%3D%22.48%22%20stop-color%3D%22%23ce3b54%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23922a48%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22green%22%20x2%3D%22.95%22%20y2%3D%221%22%20gradientUnits%3D%22objectBoundingBox%22%3E%3Cstop%20stop-color%3D%22%2375ac91%22%2F%3E%3Cstop%20offset%3D%22.48%22%20stop-color%3D%22%23407b67%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23265144%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22fur%22%20x2%3D%220%22%20y2%3D%221%22%20gradientUnits%3D%22objectBoundingBox%22%3E%3Cstop%20stop-color%3D%22%23fffdf8%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23eed9d7%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cg%20transform%3D%22translate%2815%205%29%20rotate%28-12%2014%208%29%22%3E%3Cpath%20d%3D%22M15%205V2a2%202%200%20004%200v3%22%20fill%3D%22none%22%20stroke%3D%22%23bb8b73%22%20stroke-width%3D%221.1%22%2F%3E%3Cpath%20d%3D%22M10%2010h16v16q0%208-7%2011l-9%203q-5%201-8-3t3-9l5-3z%22%20fill%3D%22url%28%23red%29%22%20stroke%3D%22%23a53b4c%22%20stroke-width%3D%22.7%22%2F%3E%3Cpath%20d%3D%22M11%2018v6q0%205-6%207m13%204q6-3%206-7%22%20fill%3D%22none%22%20stroke%3D%22%23ffe0db%22%20stroke-opacity%3D%22.48%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M11%207q6-1%2014%200%203%200%203%203v3q0%202-3%202H10q-2%200-2-2v-3q0-2%203-3z%22%20fill%3D%22url%28%23fur%29%22%20stroke%3D%22%23e5c4c6%22%20stroke-width%3D%22.7%22%2F%3E%3Cpath%20d%3D%22M19%2019v8m-4-4h8m-7-3l6%206m0-6l-6%206%22%20fill%3D%22none%22%20stroke%3D%22%23ffe4d5%22%20stroke-width%3D%22.85%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%2851%204%29%20rotate%2813%2017%2010%29%20scale%281.05%29%22%3E%3Cpath%20d%3D%22M15%205V2a2%202%200%20004%200v3%22%20fill%3D%22none%22%20stroke%3D%22%23bb8b73%22%20stroke-width%3D%221.1%22%2F%3E%3Cpath%20d%3D%22M10%2010h16v16q0%208-7%2011l-9%203q-5%201-8-3t3-9l5-3z%22%20fill%3D%22url%28%23green%29%22%20stroke%3D%22%233b6956%22%20stroke-width%3D%22.7%22%2F%3E%3Cpath%20d%3D%22M11%2018v6q0%205-6%207m13%204q6-3%206-7%22%20fill%3D%22none%22%20stroke%3D%22%23dbeeee%22%20stroke-opacity%3D%22.48%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M11%207q6-1%2014%200%203%200%203%203v3q0%202-3%202H10q-2%200-2-2v-3q0-2%203-3z%22%20fill%3D%22url%28%23fur%29%22%20stroke%3D%22%23d7ccbc%22%20stroke-width%3D%22.7%22%2F%3E%3Cpath%20d%3D%22M16%2019l3%202%203-2m-6%204l3%202%203-2%22%20fill%3D%22none%22%20stroke%3D%22%23ffe7c0%22%20stroke-width%3D%221.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --customer-winter-cord:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20preserveAspectRatio%3D%22none%22%20viewBox%3D%220%200%20400%2012%22%3E%3Cpath%20d%3D%22M0%204Q200%208%20400%204%22%20fill%3D%22none%22%20stroke%3D%22%23bea191%22%20stroke-width%3D%221.1%22%2F%3E%3C%2Fsvg%3E");
+  --customer-winter-wreath:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2056%2056%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22leaf%22%20x2%3D%22.8%22%20y2%3D%221%22%20gradientUnits%3D%22objectBoundingBox%22%3E%3Cstop%20stop-color%3D%22%23659c6d%22%2F%3E%3Cstop%20offset%3D%22.5%22%20stop-color%3D%22%233b795e%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23214c43%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22base%22%20x2%3D%22.9%22%20y2%3D%221%22%20gradientUnits%3D%22objectBoundingBox%22%3E%3Cstop%20stop-color%3D%22%23598769%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23214b40%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22satin%22%20x2%3D%22.8%22%20y2%3D%221%22%20gradientUnits%3D%22objectBoundingBox%22%3E%3Cstop%20stop-color%3D%22%23f78880%22%2F%3E%3Cstop%20offset%3D%22.47%22%20stop-color%3D%22%23d95163%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23882949%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22knot%22%20x2%3D%220%22%20y2%3D%221%22%20gradientUnits%3D%22objectBoundingBox%22%3E%3Cstop%20stop-color%3D%22%23ffe2c0%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23c88a5e%22%2F%3E%3C%2FlinearGradient%3E%3Cg%20id%3D%22sprig%22%3E%3Cpath%20d%3D%22M26.3%2014c-3%200-7-2-8-6%204%200%207%201%209%203-1-3%200-7%203-9%202%204%202%207%200%2010%203-2%206-2%209-1-3%204-6%205-10%205z%22%20fill%3D%22url%28%23leaf%29%22%2F%3E%3Cpath%20d%3D%22m27%2014%201-4m-1%204-5-3m5%203%206-1%22%20fill%3D%22none%22%20stroke%3D%22%23a6c381%22%20stroke-opacity%3D%22.52%22%20stroke-width%3D%22.55%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fg%3E%3C%2Fdefs%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2231%22%20r%3D%2217%22%20fill%3D%22none%22%20stroke%3D%22url%28%23base%29%22%20stroke-width%3D%228%22%2F%3E%3Cuse%20href%3D%22%23sprig%22%2F%3E%3Cuse%20href%3D%22%23sprig%22%20transform%3D%22rotate%2830%2028%2031%29%22%2F%3E%3Cuse%20href%3D%22%23sprig%22%20transform%3D%22rotate%2860%2028%2031%29%22%2F%3E%3Cuse%20href%3D%22%23sprig%22%20transform%3D%22rotate%2890%2028%2031%29%22%2F%3E%3Cuse%20href%3D%22%23sprig%22%20transform%3D%22rotate%28120%2028%2031%29%22%2F%3E%3Cuse%20href%3D%22%23sprig%22%20transform%3D%22rotate%28150%2028%2031%29%22%2F%3E%3Cuse%20href%3D%22%23sprig%22%20transform%3D%22rotate%28180%2028%2031%29%22%2F%3E%3Cuse%20href%3D%22%23sprig%22%20transform%3D%22rotate%28210%2028%2031%29%22%2F%3E%3Cuse%20href%3D%22%23sprig%22%20transform%3D%22rotate%28240%2028%2031%29%22%2F%3E%3Cuse%20href%3D%22%23sprig%22%20transform%3D%22rotate%28270%2028%2031%29%22%2F%3E%3Cuse%20href%3D%22%23sprig%22%20transform%3D%22rotate%28300%2028%2031%29%22%2F%3E%3Cuse%20href%3D%22%23sprig%22%20transform%3D%22rotate%28330%2028%2031%29%22%2F%3E%3Cg%20fill%3D%22%23cf5563%22%20stroke%3D%22%238c344c%22%20stroke-width%3D%22.5%22%3E%3Ccircle%20cx%3D%2213%22%20cy%3D%2224%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2210.8%22%20cy%3D%2225%22%20r%3D%221.8%22%2F%3E%3Ccircle%20cx%3D%2239%22%20cy%3D%2218%22%20r%3D%221.8%22%2F%3E%3Ccircle%20cx%3D%2242%22%20cy%3D%2219%22%20r%3D%221.8%22%2F%3E%3Ccircle%20cx%3D%2219%22%20cy%3D%2246%22%20r%3D%221.8%22%2F%3E%3Ccircle%20cx%3D%2221.5%22%20cy%3D%2247%22%20r%3D%221.7%22%2F%3E%3Ccircle%20cx%3D%2243%22%20cy%3D%2238%22%20r%3D%221.8%22%2F%3E%3Ccircle%20cx%3D%2245%22%20cy%3D%2240%22%20r%3D%221.5%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23fcb4a4%22%3E%3Ccircle%20cx%3D%2212.4%22%20cy%3D%2223.4%22%20r%3D%22.65%22%2F%3E%3Ccircle%20cx%3D%2238.4%22%20cy%3D%2217.4%22%20r%3D%22.58%22%2F%3E%3Ccircle%20cx%3D%2218.4%22%20cy%3D%2245.3%22%20r%3D%22.58%22%2F%3E%3Ccircle%20cx%3D%2242.4%22%20cy%3D%2237.4%22%20r%3D%22.58%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M25%2014c-1%204-4%208-6%2010l5-1%202%204c2-3%204-7%204-10%202%204%205%207%208%208l-1-4%204-2c-4-1-7-2-9-5z%22%20fill%3D%22url%28%23satin%29%22%20stroke%3D%22%2391384c%22%20stroke-width%3D%22.65%22%2F%3E%3Cpath%20d%3D%22M27%2011C22%205%2014%204%2014%209c0%203%203%207%2013%206m2-4c5-6%2013-7%2013-2%200%203-3%207-13%206%22%20fill%3D%22url%28%23satin%29%22%20stroke%3D%22%2391384c%22%20stroke-width%3D%22.7%22%2F%3E%3Cpath%20d%3D%22M17%208q5%200%208%204m15-4q-5%200-8%204%22%20fill%3D%22none%22%20stroke%3D%22%23ffb5a1%22%20stroke-width%3D%22.75%22%20stroke-linecap%3D%22round%22%2F%3E%3Crect%20x%3D%2225.5%22%20y%3D%2210%22%20width%3D%225.4%22%20height%3D%226.8%22%20rx%3D%222.2%22%20fill%3D%22url%28%23satin%29%22%20stroke%3D%22%2391384c%22%20stroke-width%3D%22.7%22%2F%3E%3Cpath%20d%3D%22M27.5%2010.8v5m1.6-5v5%22%20stroke%3D%22url%28%23knot%29%22%20stroke-opacity%3D%22.8%22%20stroke-width%3D%22.65%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E");
 }
-.customer-winter-lights-v479 { display:none; }
-html.customer-winter-v480 .customer-winter-lights-v479 {
-  display:block;position:relative;flex:none;box-sizing:border-box;pointer-events:none;
-  inline-size:100%;max-inline-size:100%;block-size:16px;overflow:hidden;
-  background:var(--customer-winter-wire) center/72px 16px round no-repeat;
+/* Keep the existing app/picker content gutters; only the decorative lines bleed to the surface edges. */
+html.customer-winter-v480{--winter-surface-gutter:14px}
+@media(max-width:520px), (orientation:landscape) and (pointer:coarse) and (max-height:520px){
+ html.customer-winter-v480{--winter-surface-gutter:12px}
 }
-html.customer-winter-v480 .customer-winter-lights-v479::before {
-  content:"";position:absolute;inset-block-start:1px;inset-inline-start:5px;
-  inline-size:13px;block-size:12px;background:var(--customer-winter-bow) center/contain no-repeat;
+.customer-winter-lights-v479,#customerWinterStockings{display:none}
+html.customer-winter-v480 .customer-winter-lights-v479{
+ display:block;position:relative;z-index:1;flex:none;box-sizing:border-box;pointer-events:none;
+ inline-size:calc(100% + var(--winter-surface-gutter) * 2);max-inline-size:none;
+ margin:-5px calc(-1 * var(--winter-surface-gutter)) 0;block-size:32px;
+ background:var(--customer-winter-wire) center top/144px 34px round no-repeat;
 }
-html.customer-winter-v480 #bookingDogProfile::before,
-html.customer-winter-v480 :is(.design-friend-strip,.design-classmates-v477) .design-friend-photo.design-photo-ready-v404::after {
-  content:"";position:absolute;pointer-events:none;
-  background:var(--customer-winter-hat) center/contain no-repeat;
+html.customer-winter-v480 .customer-winter-lights-v479::before{
+ content:"";position:absolute;inset:0;background:var(--customer-winter-halo) center top/144px 34px round no-repeat;
 }
-html.customer-winter-v480 #bookingDogProfile::before {
-  inset-block-start:3px;inset-inline-end:5px;inline-size:17px;block-size:14px;z-index:1;
+html.customer-winter-v480 #bookingDogProfile + #customerWinterLights-overview{margin-block-start:-10px}
+@media(prefers-reduced-motion:no-preference){
+ html.customer-winter-v480 .customer-winter-lights-v479::before{animation:customer-winter-glow 2.9s ease-in-out infinite alternate}
+ @keyframes customer-winter-glow{from{opacity:.42}to{opacity:.95}}
 }
-html.customer-winter-v480 :is(.design-friend-strip,.design-classmates-v477) .design-friend-photo.design-photo-ready-v404::after {
-  inset-block-start:0;inset-inline-end:0;inline-size:min(40%,20px);block-size:min(31%,16px);
+html.customer-winter-v480 #customerWinterStockings{
+ display:block;pointer-events:none;inline-size:calc(100% + var(--winter-surface-gutter) * 2);max-inline-size:none;block-size:44px;
+ margin:-7px calc(-1 * var(--winter-surface-gutter)) -4px;position:relative;z-index:1;
+ /* One uninterrupted cord spans the surface; the original complete stockings keep their right-hand size and position. */
+ background:var(--customer-winter-stockings) right calc(var(--winter-surface-gutter) + 3px) center/79.5385px 44px no-repeat,
+ var(--customer-winter-cord) center top/100% 12px no-repeat;filter:drop-shadow(0 2px 2px #6b4c3924);
 }
-@media(forced-colors:active) {
-  html.customer-winter-v480 .customer-winter-lights-v479,
-  html.customer-winter-v480 #bookingDogProfile::before,
-  html.customer-winter-v480 :is(.design-friend-strip,.design-classmates-v477) .design-friend-photo.design-photo-ready-v404::after {
-    display:none;
-  }
+html.customer-winter-v480 #designNearest{position:relative}
+html.customer-winter-v480 #designNearest::after{
+ content:"";position:absolute;inset-block-start:-9px;inset-inline-end:-2px;z-index:2;pointer-events:none;
+ inline-size:46px;block-size:46px;background:var(--customer-winter-wreath) center/contain no-repeat;transform:rotate(14deg);
+}
+html.customer-winter-v480.customer-design #bookingTab #bookingDogProfile:not(.dual-dog-v241){padding-block-start:24px!important}
+html.customer-winter-v480.customer-design #bookingTab .dual-dog-panel-v254{padding-block-start:19px!important}
+html.customer-winter-v480 :is(#bookingDogDetailsOpenV242,.dual-dog-picture-v241):has(img){overflow:visible!important}
+html.customer-winter-v480 :is(.design-friend-strip,.design-classmates-v477) .design-friend-photo.design-photo-ready-v404{position:relative;overflow:visible}
+html.customer-winter-v480 :is(.design-friend-strip,.design-classmates-v477) .design-friend-photo.design-photo-ready-v404 img{border-radius:inherit}
+html.customer-winter-v480 :is(#bookingDogDetailsOpenV242,.dual-dog-picture-v241):has(img)::after,
+html.customer-winter-v480 :is(.design-friend-strip,.design-classmates-v477) .design-friend-photo.design-photo-ready-v404::after{
+ content:"";position:absolute;pointer-events:none;z-index:2;
+ /* Put the brim across the rounded top-right shoulder, with the pom-pom outside the frame. */
+ inline-size:clamp(35px,34%,49px);aspect-ratio:16/11;inset-block-start:-16px;inset-inline-end:-6px;
+ background:var(--customer-winter-hat) center/contain no-repeat;transform:rotate(15deg);filter:drop-shadow(0 1px 1px #35151248);
+}
+html.customer-winter-v480 #bookingDogDetailsOpenV242:has(img)::after{inline-size:clamp(45px,36%,57px);inset-block-start:-21px;inset-inline-end:-7px}
+html.customer-winter-v480 :is(.design-friend-strip,.design-classmates-v477) .design-friend-photo.design-photo-ready-v404::after{inline-size:clamp(25px,53%,34px);inset-block-start:-12px;inset-inline-end:-4px}
+@media(forced-colors:active){
+ html.customer-winter-v480 .customer-winter-lights-v479,
+ html.customer-winter-v480 #customerWinterStockings,
+ html.customer-winter-v480 #designNearest::after,
+ html.customer-winter-v480 :is(#bookingDogDetailsOpenV242,.dual-dog-picture-v241):has(img)::after,
+ html.customer-winter-v480 :is(.design-friend-strip,.design-classmates-v477) .design-friend-photo.design-photo-ready-v404::after{display:none}
 }
