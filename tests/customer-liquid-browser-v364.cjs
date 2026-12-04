@@ -88,6 +88,9 @@ const scenarios={
   assert.equal(await page.locator('#menuBuildVersion').textContent(),'Beta '+JSON.parse(fs.readFileSync('version.json')).version);
   assert(await page.locator('#menuBuildVersion').evaluate(el=>!!el.closest('#menuSettingsGroup')));
   if(dogs===1){
+   // The social card moved to Overview. Give the now-shorter Menu a
+   // synthetic tail so native swipe/scroll-lock recovery can still be measured.
+   await page.evaluate(()=>{const tail=document.createElement('div');tail.id='menuScrollFixture';tail.style.height='800px';tail.setAttribute('aria-hidden','true');document.getElementById('menuTab').append(tail);});
    await page.locator('#menuDogGroup>summary').click();
    for(const mode of ['details','vaccinations']){
     await page.locator(mode==='details'?'#menuDogDetails':'#menuVaccinations').click();await page.waitForTimeout(70);
@@ -98,7 +101,7 @@ const scenarios={
     await page.evaluate(()=>window.scrollTo(0,0));await page.waitForTimeout(40);const touch=await context.newCDPSession(page),start=Math.round(height*.7),x=Math.round(width/2);await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y:start}]});for(let y=start-10;y>=Math.max(50,start-260);y-=10){await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y}]});await page.waitForTimeout(16);}await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await touch.detach();await page.waitForTimeout(90);
     assert(await page.evaluate(()=>scrollY>0),'Menu scroll restored after '+mode);assert.deepEqual(await page.locator('.bottom-nav').boundingBox(),nav,'rail stable after '+mode);
    }
-   await page.evaluate(()=>window.scrollTo(0,0));
+   await page.evaluate(()=>{document.getElementById('menuScrollFixture').remove();window.scrollTo(0,0);});
   }
   if(width===390){await assertPawsTransmit(page,'#menuContact','body');await page.evaluate(()=>scrollTo(0,0));}
   if(width===390)await page.screenshot({path:path.join(output,'glass-v369-menu-'+dogs+'.png')});

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "244b8eeac61d9526af57ce4afb51ea5b0d62f8ae",
-  "fingerprint": "06239a9a925f23e7f5e0bece1702432759d80f03fb14323d3b0cf090a60f26d9",
+  "fingerprint": "7771e8642eaa1adbc27d1af4a765e5b308bc586e121bc512035310feaf0f197e",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "One authorized v485 update. Scope groups: December ornament visuals and white date without a glyph stroke; overview booking CTA and five-button dock with two panels using existing screens and current push logic; exact Windows handoff for Aria portrait readiness. Preserve booking/pricing/capacity/backend and all required cross-browser release controls. Historical tests now reach legacy settings via the visible dock; no navigation/scroll/focus or data checks removed.",
@@ -315,8 +315,8 @@
     {
       "path": "tests/customer-liquid-browser-v364.cjs",
       "status": "updated",
-      "digest": "e0f84c7116ff6acea90f736fed6882718a8382ae37b406c037980af61d51332c",
-      "evidence": "Updates only affected current selectors, label/geometry or paint contracts and preserves booking, locale, accessibility, baseline scroll/optics, notifications and isolation checks; new assertions exercise the approved interactions and visible menu/CTA.",
+      "digest": "f56f9affbd22dd3d3c1c1aa503a0d948c694012499fd390b753f801690e2e636",
+      "evidence": "Updates only affected current selectors, label/geometry or paint contracts and preserves booking, locale, accessibility, baseline scroll/optics, notifications and isolation checks; new assertions exercise the approved interactions and visible menu/CTA. Menu is intentionally shorter without the moved social card; an explicit test-only tall tail makes the existing touch scroll-lock regression meaningful and is removed before screenshot.",
       "assertions": [
         {
           "scenario": "Selected date uses active dock orange #ff7416 and existing dark #293040 ink, without a new selected outline.",
