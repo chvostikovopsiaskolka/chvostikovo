@@ -14,7 +14,7 @@ import { AriaLeadAssistant } from "@/components/site/AriaLeadAssistant";
 import { AriaPuppyChecker } from "@/components/site/AriaPuppyChecker";
 import type { PuppyCheckInput } from "@/lib/inquiry";
 import { LEAD_STEP_INTERESTS } from "@/components/site/LeadStepForm";
-import { DaycarePricingCards, DaycareTaxiNote, DaycareVisitHours, FirstVisitIntro, FirstVisitCards } from "@/components/site/Info";
+import { DaycarePricingCards, DaycareTaxiNote, DaycareVisitHours, FirstVisitIntro, FirstVisitCards, FIRST_VISIT_CTA_WIDTH } from "@/components/site/Info";
 import { DaycarePhotoCarousel } from "@/components/site/DaycarePhotoCarousel";
 import { FriendshipFeature } from "@/components/site/FriendshipFeature";
 import { PawTrailBackground } from "@/components/site/PawTrailBackground";
@@ -33,6 +33,7 @@ const title = "Psia škôlka pre šteniatka v Košiciach | Chvostíkovo";
 const description =
   "Psia škôlka pre šteniatka v Košiciach. Postupná socializácia, kontakt so psami a ľuďmi, pohyb aj oddych. Zistite, či je Chvostíkovo vhodné pre vaše šteniatko.";
 
+const PUPPY_VISIT_START = "Ak šteniatku škôlka vyhovuje, odporúčame začať jednou návštevou týždenne, najviac dvomi, s aspoň jedným voľným dňom medzi nimi.";
 const FAQ = [
   {
     q: "Od akého veku môže šteniatko navštevovať psiu škôlku?",
@@ -56,7 +57,7 @@ const FAQ = [
   },
   {
     q: "Ako často odporúčate škôlku pre šteniatko?",
-    a: "Ak šteniatku kolektív vyhovuje, často dáva zmysel pravidelnosť približne 1–2× týždenne. Nie je to však univerzálne pravidlo – frekvenciu prispôsobujeme povahe, veku a tomu, ako psík pobyt zvláda.",
+    a: PUPPY_VISIT_START + " Tempo prispôsobujeme tomu, ako sa šteniatko v kolektíve cíti a čo už zvláda.",
   },
 ];
 
@@ -258,13 +259,28 @@ function PuppyDaycarePage() {
 
         <Reviews reviews={PUPPY_REVIEWS} variant="lead" />
 
+        <section id="puppy-first-visit" className="relative scroll-mt-24 overflow-hidden bg-[#91406b] py-10 text-cream sm:py-14">
+          <SectionAmbientPaws tone="dark" />
+          <div className="relative z-10 mx-auto max-w-5xl px-4 text-center">
+            <FirstVisitIntro extra={<p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-cream/85 sm:text-base">Šteniatka prijímame do škôlky približne od štyroch mesiacov, ak sú na skupinu pripravené a majú <strong className="font-bold text-white">platné očkovanie</strong>.</p>} />
+            <aside aria-labelledby="puppy-perspective-title" data-puppy-benefits-note className="mx-auto mt-6 max-w-3xl rounded-3xl bg-[#ffe7bd] px-5 py-5 text-left text-[#171717] shadow-card sm:px-7">
+              <h3 id="puppy-perspective-title" className="font-display text-lg font-bold">Náš pohľad na šteniatko v škôlke</h3>
+              <p className="mt-2 text-sm leading-relaxed sm:text-base">Škôlka môže šteniatku pomôcť postupne spoznávať iných psíkov a zažiť niečo nové aj mimo domova. Hra je fajn, ale dôležité je aj to, aby si vedelo v skupine oddýchnuť.</p>
+              <p className="mt-2 text-sm leading-relaxed sm:text-base">Škôlka je doplnok. Nenahrádza prechádzky, tréning samostatnosti ani čas strávený s vami. <strong>{PUPPY_VISIT_START}</strong> Ďalšie tempo nastavíme podľa toho, ako sa u nás cíti.</p>
+            </aside>
+            <FirstVisitCards trackingSource="puppy_first_visit" />
+            <button data-puppy-visit-check type="button"
+              onClick={() => { void trackCookielessInteraction("explore_daycare", "puppy_landing_eligibility"); document.getElementById("aria-puppy-check")?.scrollIntoView({ block: "start" }); }}
+              className={"btn-coral mt-8 inline-flex justify-center bg-white px-6 py-3.5 " + FIRST_VISIT_CTA_WIDTH}>Zistite, či už môže prísť</button>
+          </div>
+        </section>
+
         <section id="puppy-pricing" className="relative scroll-mt-24 overflow-hidden bg-[#ffe7bd] py-10 sm:py-14">
           <SectionAmbientPaws />
           <div className="relative z-10 mx-auto max-w-5xl px-4">
             <h2 className="section-title text-center text-3xl sm:text-4xl">Koľko stojí deň v škôlke?</h2>
             <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-forest/80 sm:text-base">V každom vstupe dostane psík to isté – nerobíme rozdiely. Permanentka je cenovo výhodnejšia. <DaycareVisitHours /><strong data-pass-attendance className="mt-2 block font-bold text-forest">Podmienkou kúpy permanentky je pravidelná návšteva škôlky minimálne 2× týždenne.</strong></p>
             <div className="mx-auto mt-7 grid max-w-3xl grid-cols-2 items-stretch gap-3 sm:gap-6"><DaycarePricingCards campaign /><DaycareTaxiNote campaign /></div>
-            <p className="mx-auto mt-3 text-center text-xs text-forest/80">Pre šteniatka platí aj podmienka očkovania, pripravenosti a absolvovanej úvodnej návštevy. Permanentka platí 2 mesiace.</p>
           </div>
         </section>
 
@@ -293,9 +309,6 @@ function PuppyDaycarePage() {
               ))}
             </div>
 
-            <p data-puppy-benefits-note className="mx-auto mt-6 max-w-3xl rounded-3xl bg-[#ffe7bd] px-5 py-5 text-base font-bold leading-relaxed text-[#171717] shadow-card sm:px-7 sm:text-lg">
-              Škôlka dopĺňa spoločné zážitky, prechádzky a tréning doma. Nenahrádza tréning samostatnosti ani čas strávený s vami.
-            </p>
 
           </div>
         </section>
@@ -313,17 +326,6 @@ function PuppyDaycarePage() {
             <div data-lead-form-shell className="form-liquid-surface rounded-3xl border border-forest/10 bg-white p-4 shadow-card sm:p-6">
               <LeadStepForm trackingSource="puppy_landing_bottom" presetInterest={LEAD_STEP_INTERESTS[0].value} contactOnly compact hideContactDescription />
             </div>
-          </div>
-        </section>
-
-        <section id="puppy-first-visit" className="relative scroll-mt-24 overflow-hidden bg-[#91406b] py-10 text-cream sm:py-14">
-          <SectionAmbientPaws tone="dark" />
-          <div className="relative z-10 mx-auto max-w-5xl px-4 text-center">
-            <FirstVisitIntro extra={<p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-cream/85 sm:text-base">Približne od 4 mesiacov, podľa pripravenosti šteniatka a platného očkovania: besnota, infekčné ochorenia DHPPi+L a kotercový kašeľ.</p>} />
-            <FirstVisitCards formHref="#puppy-bottom-contact" trackingSource="puppy_first_visit_to_contact" />
-            <button data-puppy-visit-check type="button"
-              onClick={() => { void trackCookielessInteraction("explore_daycare", "puppy_landing_eligibility"); document.getElementById("aria-puppy-check")?.scrollIntoView({ block: "start" }); }}
-              className="btn-coral mt-8 inline-flex w-full max-w-[340px] justify-center bg-white px-6 py-3.5">Zistite, či už môže prísť</button>
           </div>
         </section>
 

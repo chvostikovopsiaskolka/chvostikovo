@@ -21,7 +21,7 @@ const BASE_URL = "https://chvostikovo.sk";
 const OG_IMAGE = `${BASE_URL}/og-image.png`;
 const title = "Psia škôlka Košice | Denná starostlivosť pre psov – Chvostíkovo";
 const description =
-  "Psia škôlka v Košiciach pre stredné a veľké psy. Po–Pi 7:00–17:00. Celodenný dohľad, vlastný výbeh, možnosť vyzdvihnutia a úvodná návšteva zadarmo.";
+  "Psia škôlka v Košiciach pre stredné a veľké psy. Po–Pi 7:00–17:00 na rezerváciu. Celodenný dohľad, vlastný výbeh, možnosť vyzdvihnutia a úvodná návšteva zadarmo.";
 
 export const Route = createFileRoute("/")({
   head: () => ({

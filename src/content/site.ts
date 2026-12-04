@@ -188,8 +188,10 @@ export const APPLICATION_SUBTITLE = "Vyplňte prihlášku, ak plánujete so svoj
 
 export const FIRST_VISIT_BOOKING = "Na úvodnú návštevu príďte až po dohode termínu. Najprv nám zavolajte alebo vyplňte formulár. Ozveme sa vám a dohodneme termín.";
 export const FIRST_VISIT_QUESTION = "Ako prebieha zápis psíka?";
-export const DAYCARE_VISIT_HOURS_SK = "Návštevy sú po dohode od pondelka do piatka od 7:00 do 17:00.";
-export const DAYCARE_VISIT_HOURS_EN = "Visits are by appointment, Monday to Friday, 7:00–17:00.";
+export const DAYCARE_VISIT_HOURS_SK = "Škôlka je otvorená od pondelka do piatka od 7:00 do 17:00. Miesto si rezervujte vopred.";
+export const DAYCARE_VISIT_HOURS_EN = "Daycare is open Monday to Friday, 7:00–17:00. Please book your dog’s place in advance.";
+export const NEW_PASS_VALIDITY_SK = "Od 1. januára 2027: nová permanentka platí 5 týždňov od prvého vstupu.";
+export const NEW_PASS_VALIDITY_EN = "From 1 January 2027: the new pass is valid for 5 weeks from the first visit.";
 export const DAYCARE_WALKS_SK = "Počas dňa psíkom zabezpečujeme pravidelné venčenie podľa ich potrieb.";
 export const DAYCARE_WALKS_EN = "Dogs have regular toilet breaks according to their needs.";
 export const FIRST_VISIT_STEPS_SK = [
@@ -251,7 +253,7 @@ export const PRICING = [
   {
     name: "Permanentka",
     price: "200 €",
-    note: "10 vstupov – ušetríte 50 €. Permanentka platí 2 mesiace.",
+    note: "10 vstupov – ušetríte 50 €. " + NEW_PASS_VALIDITY_SK,
     highlight: true,
   },
 ];

@@ -216,12 +216,17 @@ assert(reviewComponent.includes('data-review-manual="true"') &&
        reviewComponent.includes('allReviews.slice(splitAt)') &&
        read('src/routes/psia-skolka-pre-steniatka.tsx').includes('<Reviews reviews={PUPPY_REVIEWS} variant="lead" />'),
        "Home, paid LEAD and puppy use native manual pairs of original reviews");
+const puppyVisitRoute=read('src/routes/psia-skolka-pre-steniatka.tsx');
 assert(firstVisitComponent.includes("export function FirstVisitCards") &&
        paidLeadRoute.includes('<FirstVisitCards formHref="#aria-hero-form"') &&
-       read('src/routes/psia-skolka-pre-steniatka.tsx').includes('<FirstVisitCards formHref="#puppy-bottom-contact"') &&
+       puppyVisitRoute.includes('<FirstVisitCards trackingSource="puppy_first_visit"') &&
+       !puppyVisitRoute.includes('<FirstVisitCards formHref=') &&
+       puppyVisitRoute.includes('data-puppy-visit-check') &&
+       puppyVisitRoute.indexOf('<Reviews reviews={PUPPY_REVIEWS}') < puppyVisitRoute.indexOf('<section id="puppy-first-visit"') &&
+       puppyVisitRoute.indexOf('<section id="puppy-first-visit"') < puppyVisitRoute.indexOf('<section id="puppy-pricing"') &&
        firstVisitComponent.includes('FIRST_VISIT_STEPS_EN : FIRST_VISIT_STEPS_SK).map') &&
        !firstVisitComponent.includes('data-home-first-visit-notice'),
-       "Shared three-step explanation on every daycare route; no duplicate first-visit notice");
+       "Shared three-step explanation; Puppy uses its own checker CTA between reviews and prices");
 assert(paidLeadRoute.includes("!isLiveLead && <details data-aria-visit-details"),
        "Paid LEAD must show the free-visit note without long duplicate accordion");
 assert(firstVisitComponent.includes('text-[#ffa414]'),

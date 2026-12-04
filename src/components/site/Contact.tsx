@@ -120,7 +120,7 @@ function ContactDetails({ language }: { language: "sk" | "en" }) {
             {EMAIL}
           </a>
         </ContactRow>
-        <ContactRow icon={<Clock className="size-5" />} label={isEnglish ? "Visits by appointment" : "Návštevy po dohode"}>
+        <ContactRow icon={<Clock className="size-5" />} label={isEnglish ? "Daycare by reservation" : "Škôlka na rezerváciu"}>
           <span className="block">{isEnglish ? "Monday – Friday" : "Pondelok – piatok"}</span>
           <span className="block">7:00 – 17:00</span>
         </ContactRow>

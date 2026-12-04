@@ -3,7 +3,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { ChvostikovoPaw } from "./ChvostikovoPaw";
 import { ARIA_HEAD_DATA_URI } from "@/assets/aria-assistant-head";
 import { AdmissionVaccinationList, ARIA_PREVIEW_REQUIREMENTS, AriaHighlightedText } from "./AriaPreviewText";
-import { PHONE, PHONE_PRETTY, PRICING, DAYCARE_LOCATION_QUESTION, DAYCARE_LOCATION_ANSWER } from "@/content/site";
+import { PHONE, PHONE_PRETTY, PRICING, DAYCARE_LOCATION_QUESTION, DAYCARE_LOCATION_ANSWER, NEW_PASS_VALIDITY_SK } from "@/content/site";
 import { DaycareArrivalMap } from "./DaycareArrivalMap";
 import { ShortForm, HomeFaqContactForm } from "./Forms";
 import { LeadStepForm } from "./LeadStepForm";
@@ -40,7 +40,7 @@ const chatQuestions: Question[] = [
     answer: "Haf! 🐾 **Jednorazový celodenný vstup stojí " + priceOne +
       ".**\n" + DAYCARE_VISIT_HOURS_SK + "\n\n" +
       "Ak plánuješ pravidelné návštevy, odporúčame **10-vstupovú permanentku**, kde jeden vstup vychádza na **20 €/deň**. " +
-      "Oproti jednorazovým vstupom tak **ušetríš 50 €**. Cena permanentky je **" + pricePass + "** a platí **2 mesiace**.\n\n" +
+      "Oproti jednorazovým vstupom tak **ušetríš 50 €**. Cena permanentky je **" + pricePass + "**. " + NEW_PASS_VALIDITY_SK + "\n\n" +
       "**Podmienkou kúpy permanentky je návšteva škôlky minimálne 2× týždenne.**\n\n" +
       "**Ak máš záujem o škôlku pre svojho psíka, vyplň nezáväzný formulár a moji rodičia sa ti ozvú späť.**",
   },

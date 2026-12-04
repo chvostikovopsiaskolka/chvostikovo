@@ -24,7 +24,7 @@ const SK_PAGE_URL = `${BASE_URL}/`;
 const OG_IMAGE = `${BASE_URL}/og-image.png`;
 const title = "Dog Daycare Košice | Daytime Dog Sitting | Chvostíkovo";
 const description =
-  "Dog daycare in Košice with all-day supervision, safe group care, play and rest. Daytime dog sitting Monday to Friday, 7:00–17:00.";
+  "Dog daycare in Košice with all-day supervision, safe group care, play and rest. Daytime dog sitting Monday to Friday, 7:00–17:00, by reservation.";
 
 export const Route = createFileRoute("/en/dog-daycare-kosice")({
   head: () => ({
