@@ -1323,14 +1323,14 @@ async function assertCompactHomeMenu(page,en) {
   if(!await page.evaluate(()=>!!(document.querySelector('[data-home-puppy-checker]')?.compareDocumentPosition(document.querySelector('[data-home-pricing-columns]'))&Node.DOCUMENT_POSITION_FOLLOWING)))throw new Error('Puppy checker must precede pricing');
 }
 
-// Active section color is the same for both home languages and both dock layouts.
-async function assertHomeDockActivePink(page,en,section='top') {
+// SK HOME selects white; both EN layouts retain their original rose locator.
+async function assertHomeDockActiveColor(page,en,section='top') {
   await page.waitForFunction(({en,section})=>{
     const active=document.querySelector('.mobile-dock[data-home-dock] .mobile-dock-item[aria-current="location"]');
     const href=active&&new URL(active.href,location.href);
     const expected=section==='top'?(en?'/en/dog-daycare-kosice':'/'):null;
     return !!active&&(expected?href.pathname.replace(/\/$/,'')===expected.replace(/\/$/,'')&&!href.hash:href.hash==='#'+section)
-      &&getComputedStyle(active).backgroundColor==='rgb(248, 221, 236)';
+      &&getComputedStyle(active).backgroundColor===(en?'rgb(248, 221, 236)':'rgb(255, 255, 255)');
   },{en,section},{timeout:5000});
 }
 async function assertApplicationPreview(page,en) {
@@ -1379,14 +1379,14 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
       await page.setViewportSize({width,height:844});
       await assertCompactHomeMenu(page,false);
       await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
-      await assertHomeDockActivePink(page,false);
+      await assertHomeDockActiveColor(page,false);
       await assertHomeDockSurface(page);
       await page.screenshot({path:path.join(out,'compact-sk-menu-'+engine+'-'+width+'.png')});
     }
     await page.locator('[data-home-menu] [href$="#o-nas"]').click();
     await page.waitForFunction(()=>location.hash==='#o-nas'&&Math.abs(document.getElementById('o-nas').getBoundingClientRect().top-8)<16);
     await page.locator('.mobile-dock-item[data-mobile-only-home-item]').click();
-    await assertHomeDockActivePink(page,false,'priestory');
+    await assertHomeDockActiveColor(page,false,'priestory');
     await page.locator('.mobile-dock').getByRole('link',{name:'Domov',exact:true}).click();
     await page.waitForFunction(()=>scrollY<5);
     if(!navigationOnly)await assertApplicationPreview(page,false);
@@ -1419,7 +1419,7 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
         if(await selected.getAttribute('aria-current')!=='page')throw new Error('EN active state missing');
         await assertCompactHomeMenu(page,true);
         await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
-        await assertHomeDockActivePink(page,true);
+        await assertHomeDockActiveColor(page,true);
         await assertHomeDockSurface(page);
         const buttons=await menu.locator('[data-language-switch] a').evaluateAll(es=>es.map(e=>e.getBoundingClientRect().toJSON()));
         if(buttons.some(b=>b.width<44||b.height<44))throw new Error('Language target too small');
@@ -1443,7 +1443,7 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
     await page.locator('[data-home-menu] [href$="#about"]').click();
     await page.waitForFunction(()=>location.hash==='#about'&&Math.abs(document.getElementById('about').getBoundingClientRect().top-8)<16);
     await page.locator('.mobile-dock-item[data-mobile-only-home-item]').click();
-    await assertHomeDockActivePink(page,true,'spaces');
+    await assertHomeDockActiveColor(page,true,'spaces');
     await page.setViewportSize({width:1440,height:900});
     const pv=await page.evaluate(()=>window.__bilingualPixel.filter(a=>a[0]==='track'&&a[1]==='PageView').length);
     await page.locator('[data-desktop-home-dock] [data-language-switch] a[lang="sk"]').click();
@@ -1467,7 +1467,7 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
           const boxes=links.map(x=>x.getBoundingClientRect()), menu=el.querySelector('[data-home-menu]'), upper=menu.querySelector('.mobile-dock-compact-links').getBoundingClientRect(), phone=menu.querySelector('[data-home-dock-phone]').getBoundingClientRect(), lang=menu.querySelector('[data-language-switch]'), langBox=lang.getBoundingClientRect(), selected=lang.querySelector('[aria-current="page"]'), chip=selected.getBoundingClientRect(), chipStyle=getComputedStyle(selected), track=getComputedStyle(lang,'::before'), logoBox=logo.getBoundingClientRect(), lower=[...bar.querySelectorAll('.mobile-dock-item')].filter(x=>x.getClientRects().length).map(x=>x.getBoundingClientRect()), hero=el.previousElementSibling?.getBoundingClientRect();
           return {centered:Math.abs((upper.left+upper.right-r.left-r.right)/2)<2,rightControls:phone.left>=upper.right+4&&langBox.left>=phone.right&&Math.abs(langBox.right-(r.right-11))<=2&&Math.abs(phone.top-langBox.top)<2&&getComputedStyle(menu,'::after').backgroundImage.includes('gradient'),languageContained:chip.left+parseFloat(chipStyle.borderLeftWidth)>=langBox.left+parseFloat(track.left)+1&&chip.right-parseFloat(chipStyle.borderRightWidth)<=langBox.right-parseFloat(track.right)-1&&chip.top+parseFloat(chipStyle.borderTopWidth)>=langBox.top+parseFloat(track.top)+2&&chip.bottom-parseFloat(chipStyle.borderBottomWidth)<=langBox.bottom-parseFloat(track.bottom)-2&&chipStyle.backgroundClip==='padding-box',width:r.width<=980.5,shortcut:el.querySelector('[data-desktop-only-shortcut]')?.getBoundingClientRect().width>0,upperLinks:[...el.querySelectorAll('[data-home-menu] .mobile-dock-compact-links a')].filter(a=>a.getClientRects().length).map(a=>new URL(a.href).hash),fits:r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&bar.scrollWidth<=bar.clientWidth+1&&r.bottom<=slot.bottom+1,targets:boxes.every(b=>b.height>=44),separate:boxes.every((b,i)=>boxes.every((a,j)=>i===j||a.right<=b.left+1||b.right<=a.left+1||a.bottom<=b.top+1||b.bottom<=a.top+1)),header:!!document.querySelector('header.fixed'),logo:Math.abs(logoBox.width-108)<1&&logoBox.right<=upper.left-4&&logoBox.bottom<=lower[0].top+1,rows:lower.length>=5&&lower.every(b=>b.top>=upper.bottom-1&&Math.abs(b.top-lower[0].top)<2),slot:el.previousElementSibling?.id==='top'&&slot.height>=108&&slot.top>=hero.bottom-1&&(!en||r.top>=hero.bottom-1),initialVisibility:en||r.bottom<=innerHeight+1};
         },en);
-        await assertHomeDockActivePink(page,en);
+        await assertHomeDockActiveColor(page,en);
         await assertHomeDockSurface(page);
         if(!geometry.centered||!geometry.rightControls||!geometry.languageContained||!geometry.width||!geometry.shortcut||geometry.upperLinks.join('|')!==('#aria-puppy-check|'+(en?'#en-benefits':'#preco-chvostikovo')+'|'+(en?'#spaces':'#priestory')+'|#faq')||!geometry.fits||!geometry.targets||!geometry.separate||geometry.header||!geometry.logo||!geometry.rows||!geometry.slot||!geometry.initialVisibility)throw new Error('Desktop home dock '+width+' '+JSON.stringify(geometry));
         await page.evaluate(()=>window.scrollTo({top:900,behavior:'instant'}));
@@ -1477,9 +1477,9 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
       }
       const priceId=en?'pricing':'cennik';
       await page.locator('[data-desktop-home-dock] .mobile-dock-item[href$="#'+priceId+'"]').click();
-      await assertHomeDockActivePink(page,en,priceId);
+      await assertHomeDockActiveColor(page,en,priceId);
       await page.locator('[data-desktop-home-dock] .mobile-dock-item[href$="#'+priceId+'"]').hover();
-      await assertHomeDockActivePink(page,en,priceId);
+      await assertHomeDockActiveColor(page,en,priceId);
       const why=page.locator('[data-desktop-home-dock] [data-desktop-only-shortcut][href$="#'+(en?'en-benefits':'preco-chvostikovo')+'"]');
       await why.click();
       await page.waitForFunction(id=>Math.abs(document.getElementById(id).getBoundingClientRect().top-8)<16,en?'en-benefits':'preco-chvostikovo');
@@ -1489,7 +1489,7 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
       const activeUpper=page.locator('[data-desktop-home-dock] [data-home-menu] a[href$="#'+spacesId+'"]');
       await activeUpper.waitFor({state:'visible'});
       await page.waitForFunction(id=>document.querySelector('[data-desktop-home-dock] [data-home-menu] a[href$="#'+id+'"]')?.getAttribute('aria-current')==='location',spacesId);
-      const upperPaint=await activeUpper.evaluate(el=>{const s=getComputedStyle(el),b=el.getBoundingClientRect(),p=el.parentElement.getBoundingClientRect();const state={color:s.backgroundColor,clip:s.backgroundClip,border:parseFloat(s.borderTopWidth),top:b.top+3-p.top,bottom:p.bottom-b.bottom+3,left:b.left+3-p.left,right:p.right-b.right+3};return {...state,ok:state.color==='rgb(248, 221, 236)'&&state.clip==='padding-box'&&state.border>=3&&Math.min(state.top,state.bottom,state.left,state.right)>=2};});
+      const upperPaint=await activeUpper.evaluate((el,expectedColor)=>{const s=getComputedStyle(el),b=el.getBoundingClientRect(),p=el.parentElement.getBoundingClientRect();const state={color:s.backgroundColor,clip:s.backgroundClip,border:parseFloat(s.borderTopWidth),top:b.top+3-p.top,bottom:p.bottom-b.bottom+3,left:b.left+3-p.left,right:p.right-b.right+3};return {...state,ok:state.color===expectedColor&&state.clip==='padding-box'&&state.border>=3&&Math.min(state.top,state.bottom,state.left,state.right)>=2};},en?'rgb(248, 221, 236)':'rgb(255, 255, 255)');
       if(!upperPaint.ok)throw new Error('Active upper navigation chip exceeds tray '+JSON.stringify(upperPaint));
     }
     console.log('PASS bilingual navigation, responsive menu and consented PageView '+engine);

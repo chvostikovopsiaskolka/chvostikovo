@@ -41,17 +41,30 @@ body.site-brand .mobile-dock[data-sk-home-dock][data-home-dock] .mobile-dock-bar
 }
 @media (max-width: 1023px) {
   body.site-brand .mobile-dock[data-sk-home-dock][data-home-dock] .mobile-dock-compact-menu {
-    background: var(--sk-dock-tray);
+    background: linear-gradient(160deg, #fff1d2, var(--sk-dock-tray));
   }
 }
 @media (min-width: 1024px) {
   body.site-brand .mobile-dock[data-sk-home-dock][data-desktop-home-dock] .mobile-dock-compact-menu::after,
   body.site-brand .mobile-dock[data-sk-home-dock][data-desktop-home-dock] .mobile-dock-compact-links {
-    background: var(--sk-dock-tray);
+    background: linear-gradient(160deg, #fff1d2, var(--sk-dock-tray));
   }
 }
 @media (forced-colors: active) {
   body.site-brand .mobile-dock[data-sk-home-dock][data-home-dock] .mobile-dock-bar :is(a, button):focus-visible {
     outline-color: Highlight;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  body.site-brand:has(#top) .mobile-dock[data-sk-home-dock][data-home-dock] .mobile-dock-bar {
+    background-image: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  body.site-brand .mobile-dock[data-sk-home-dock][data-home-dock] .mobile-dock-compact-menu,
+  body.site-brand .mobile-dock[data-sk-home-dock][data-desktop-home-dock] .mobile-dock-compact-menu::after,
+  body.site-brand .mobile-dock[data-sk-home-dock][data-desktop-home-dock] .mobile-dock-compact-links {
+    background: var(--sk-dock-tray);
   }
 }
