@@ -1,10 +1,10 @@
 {
   "version": 1,
   "base": "b7c1bbc52e770d27f206dd05fc54ed4d5e65daf8",
-  "fingerprint": "ca04cbe88b03ecbe524283f3f40b5870539056acc10e7a01b60bb8ef1cf6a2c1",
+  "fingerprint": "61ad3ffb6353d6341bdd06433459024a8859837303ee400d3c78259e6c530bb4",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Customer v483 from current production #662 after #660, preview/PR only. Preserve #293040 text without shadows/stroke, #ff7416 fill, and all current #662 fixtures. Existing December predicate, photo/booking/Auth lifecycle and original fluffy WebP bytes preserved. Leaf CSS/ornament lifecycle and localized welcome markup only; app.js/SW differ only in required release stamps. Existing fixture opt-in photos and updated current/historical assertions; no CI workflow/inventory changes. Original full fallback remains for unavailable or mismatched dependency evidence. CI47297145582 verify passed; browser failed only on the historical loader single-line assertion; align this with the approved bubble layout while retaining opacity/dock checks.",
+  "scopeEvidence": "Customer v483 from current production #662 after #660, preview/PR only. Preserve #293040 text without shadows/stroke, #ff7416 fill, and all current #662 fixtures. Existing December predicate, photo/booking/Auth lifecycle and original fluffy WebP bytes preserved. Leaf CSS/ornament lifecycle and localized welcome markup only; app.js/SW differ only in required release stamps. Existing fixture opt-in photos and updated current/historical assertions; no CI workflow/inventory changes. Original full fallback remains for unavailable or mismatched dependency evidence. Restore the stable v482 Aria CSS component classes after the v483 release bump; existing normalizeRelease proves app/HTML/SW differ only in authoritative stamps from green49a2b62b. CI47302861788 caught the broad HTML replacement before any release. CI47297145582 verify passed; browser failed only on the historical loader single-line assertion; align this with the approved bubble layout while retaining opacity/dock checks.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
