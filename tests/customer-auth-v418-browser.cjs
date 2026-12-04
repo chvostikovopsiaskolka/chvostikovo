@@ -1,11 +1,12 @@
-const assert=require('node:assert/strict');
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const out=process.env.V3_SCREENSHOTS||'/tmp/chvo-v3-screenshots';fs.mkdirSync(out,{recursive:true});
 const {chromium,webkit}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'/playwright');
 const fixture=require('./liquid-v3-fixture.cjs');
 (async()=>{
  const engine=process.env.V3_ENGINE==='webkit'?webkit:chromium;
  const browser=await engine.launch(engine===chromium?{executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']}:{});
  try{
-  for(const width of [320,360,390,430]){
+  if(!process.argv.includes('--aria-only'))for(const width of [320,360,390,430]){
    const {page}=await fixture(browser,1,width,engine.name());
    await page.setViewportSize({width,height:540});
    await page.route('**/customer-aria-welcome-v478.webp',route=>route.fulfill({path:'customer-aria-welcome-v478.webp',contentType:'image/webp'}));
@@ -13,18 +14,18 @@ const fixture=require('./liquid-v3-fixture.cjs');
    assert(await welcome.isHidden(),'signup welcome does not appear on the existing customer app');
    await page.evaluate(()=>{showAuth('signup');loading(false)});
    assert(await welcome.isVisible());
-   await welcome.locator('img').evaluate(img=>img.decode());
+   await welcome.locator('img').evaluate(async img=>{await img.decode();await Promise.all(img.getAnimations().map(a=>a.finished.catch(()=>{})));});
    const welcomeLayout=await welcome.evaluate(el=>{
     const row=el.getBoundingClientRect(),image=el.querySelector('img'),im=image.getBoundingClientRect(),bubble=el.querySelector('p').getBoundingClientRect();
     return {decoded:image.naturalWidth===1024&&image.naturalHeight===893,peek:im.left<row.left&&im.right>row.left+28,center:Math.abs((row.left+row.right-bubble.left-bubble.right)/2)<1,fit:bubble.left>=0&&bubble.right<=innerWidth,controls:el.querySelectorAll('button,a,input').length,access:image.alt};
    });
    assert.deepEqual(welcomeLayout,{decoded:true,peek:true,center:true,fit:true,controls:0,access:''});
-   assert.equal(await welcome.locator('p').textContent(),'Už len pár krokov a ste v škôlke.');
+   assert.equal(await welcome.locator('p').textContent(),'Už len pár údajov a ste v škôlke.');
    if(width===390){
     await page.evaluate(()=>window.ChvostikovoLocale.setLanguage('en'));
-    await page.waitForFunction(()=>document.querySelector('.signup-aria-welcome-v478 p').textContent==='Just a few more steps to daycare.');
+    await page.waitForFunction(()=>document.querySelector('.signup-aria-welcome-v478 p').textContent==='Just a few more details and you’re in daycare.');
     await page.evaluate(()=>window.ChvostikovoLocale.setLanguage('sk'));
-    await page.waitForFunction(()=>document.querySelector('.signup-aria-welcome-v478 p').textContent==='Už len pár krokov a ste v škôlke.');
+    await page.waitForFunction(()=>document.querySelector('.signup-aria-welcome-v478 p').textContent==='Už len pár údajov a ste v škôlke.');
    }
    const scroller=page.locator('#authView');
    await page.waitForTimeout(80);
@@ -74,6 +75,43 @@ const fixture=require('./liquid-v3-fixture.cjs');
     }
    }
    await page.close();
+  }
+  // Independent contexts: loading/motion/input probes cannot alter the original auth scenario.
+  for(const width of [320,390])for(const locale of ['sk','en'])for(const motion of ['no-preference','reduce']){
+   const {page,context,errors}=await fixture(browser,1,width,engine.name());
+   try{
+    await page.emulateMedia({reducedMotion:motion});
+    await page.evaluate(locale=>{window.ChvostikovoLocale.setLanguage(locale);showAuth('signup');loading(false)},locale);
+    const row=page.locator('.signup-aria-welcome-v478'),head=row.locator('img'),bubble=row.locator('p');
+    await head.evaluate(img=>img.decode());
+    await page.waitForTimeout(420);
+    assert.equal(await bubble.textContent(),locale==='en'?'Just a few more details and you’re in daycare.':'Už len pár údajov a ste v škôlke.');
+    assert.equal(await head.evaluate(e=>getComputedStyle(e).animationName),motion==='reduce'?'none':'customer-aria-entry-v482');
+    const geometry=await row.evaluate(el=>{const r=el.getBoundingClientRect(),h=el.querySelector('img').getBoundingClientRect(),b=el.querySelector('p').getBoundingClientRect(),field=document.getElementById('signupName').getBoundingClientRect();return{peek:h.left<0&&h.right>40,center:Math.abs((b.left+b.right)/2-innerWidth/2)<1,clear:field.top>=r.bottom,overflow:document.documentElement.scrollWidth>innerWidth}});
+    assert.deepEqual(geometry,{peek:true,center:true,clear:true,overflow:false});
+    await head.evaluate(e=>{window.__ariaHead=e;window.__ariaStarts=0;e.addEventListener('animationstart',()=>__ariaStarts++);});
+    await page.locator('#signupName').fill('Synthetic Test');
+    await page.locator('#signupEmail').fill('synthetic@example.invalid');
+    await page.waitForTimeout(80);
+    assert.equal(await head.evaluate(e=>e===window.__ariaHead&&window.__ariaStarts===0),true,'typing preserves the portrait without replay');
+    if(motion==='no-preference')await page.screenshot({path:path.join(out,`signup-${engine.name()}-${width}-${locale}.png`),animations:'disabled'});
+    await page.evaluate(()=>{showAuth('login');loading(true);});
+    const boot=page.locator('#loading .customer-boot-aria-v482');
+    await boot.locator('img').evaluate(e=>e.decode());
+    assert.equal(await boot.locator('.customer-boot-message-v474>span:first-child').textContent(),locale==='en'?'Just a few more steps to daycare.':'Už len pár krokov a ste v škôlke.');
+    assert.equal(await boot.locator('img').evaluate(e=>getComputedStyle(e).animationName),motion==='reduce'?'none':'customer-aria-entry-v482');
+    assert.equal(await page.locator('.customer-boot-paws-v474 svg').count(),24);
+    assert.equal(await boot.evaluate(el=>{const r=el.querySelector('.customer-aria-bubble-v482').getBoundingClientRect();return Math.abs((r.left+r.right)/2-innerWidth/2)<1&&r.bottom<innerHeight/2&&getComputedStyle(el).pointerEvents==='none'}),true);
+    await page.evaluate(()=>{
+     document.querySelectorAll('.customer-boot-paws-v474 svg').forEach(e=>e.getAnimations().forEach(a=>{a.pause();a.currentTime=1200}));
+     document.querySelector('.customer-boot-aria-v482 img').getAnimations().forEach(a=>a.finish());
+    });
+    assert(await page.locator('.customer-boot-paws-v474 svg').evaluateAll(nodes=>nodes.some(e=>parseFloat(getComputedStyle(e).opacity)>.1)),'opacity-only paws remain visible in both motion modes');
+    if(motion==='no-preference')await page.screenshot({path:path.join(out,`loading-${engine.name()}-${width}-${locale}.png`),animations:'allow'});
+    assert.equal(await page.evaluate(()=>{loading(false);return document.getElementById('loading').classList.contains('hidden')}),true,'loading finishes synchronously without waiting for Aria');
+    assert.deepEqual(errors,[]);
+    console.log('PASS Aria app portrait, copy, motion, input stability and real loading lifecycle',engine.name(),width,locale,motion);
+   }finally{await context.close();}
   }
   console.log('PASS v418 signup actual scroll, menu layout + mock auth error/resend with SK on Chromium/WebKit');
  }finally{await browser.close()}

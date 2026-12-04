@@ -589,7 +589,7 @@
   function winterDecorationV479(anchor,surface){
     const active=!!state.session&&!!state.data?.dogs?.length&&/^\d{4}-12-(?:0[1-9]|[12]\d|3[01])$/.test(bratislavaToday());
     document.documentElement.classList.toggle('customer-winter-v480',active);
-    if(!active){byId('customerWinterLights-overview')?.remove();byId('customerWinterLights-calendar')?.remove();return;}
+    if(!active){['overview','calendar','calendar-top'].forEach(key=>byId('customerWinterLights-'+key)?.remove());return;}
     let line=byId('customerWinterLights-'+surface);
     if(!anchor){line?.remove();return;}
     if(!line){
@@ -598,7 +598,8 @@
       line.className='customer-winter-lights-v479';
       line.setAttribute('aria-hidden','true');
     }
-    if(anchor.nextElementSibling!==line)anchor.after(line);
+    if(surface==='calendar-top'){if(anchor.previousElementSibling!==line)anchor.before(line);}
+    else if(anchor.nextElementSibling!==line)anchor.after(line);
   }
   function layout() {
     document.documentElement.classList.toggle('customer-liquid-v364',!!state.session&&!!state.data);
@@ -663,6 +664,7 @@
       const submit=byId('bookingPickerSubmitV37'),error=byId('bookingPickerErrorV95');
       calendar.after(taxiTitle,selectedSection,error,submit);
     }
+    winterDecorationV479(calendar,'calendar-top');
     winterDecorationV479(calendar,'calendar');
   };
   window.customerDesignEditReservation=date=>{

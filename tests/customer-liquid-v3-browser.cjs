@@ -3,17 +3,18 @@ const {chromium,webkit}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'
 const fixture=require('./liquid-v3-fixture.cjs');
 const out=process.env.V3_SCREENSHOTS||'/tmp/chvo-v3-screenshots';fs.mkdirSync(out,{recursive:true});
 const launch=type=>type.launch(type===chromium?{headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:process.env.PACKED_CHROMIUM?require(process.env.PACKED_CHROMIUM).args:['--no-sandbox']}:{headless:true,executablePath:process.env.WEBKIT_PATH||undefined});
+const typeName=page=>page.context().browser().browserType().name();
 // Synthetic Bratislava season boundaries; no real user, storage or booking calls.
-async function assertWinter({page,errors},w){
-  const locale=w===430?'en':'sk';
+async function assertWinter({page,errors},w,locale='sk'){
   page.setDefaultTimeout(7500);
   if(locale==='en'){await page.locator('#navDog').click();await page.locator('#menuSettingsGroup summary').click();await page.locator('#customerLocaleInMenuV409 [data-customer-locale="en"]').click();await page.locator('#navBooking').click();}
   await page.emulateMedia({reducedMotion:'reduce'});
   const render=async date=>{
    await page.clock.setFixedTime(new Date(date));
    await page.evaluate(()=>{
+    state.data.dogs.forEach((dog,i)=>{dog.photo_path='fixture/winter-'+i;dog.photo_url='https://inbox.fixture/storage/fixture-dog-'+i+'.png';});
     state.data.requests=[{id:901,dog_id:1,status:'approved',reservation_date:'2026-12-07',entry_type:'single'}];
-    state.data.availability.days=[{date:'2026-12-07',available:7,capacity:8,occupied:1,dogs:[{dog_id:12,name:'Fixture Friend',photo_url:'https://inbox.fixture/storage/fixture-dog.png',sex:'female'}],anonymous_dogs:2,bookings_open:true},{date:'2026-12-08',available:7,capacity:8,occupied:1,bookings_open:true}];
+    state.data.availability.days=[{date:'2026-12-07',available:7,capacity:8,occupied:1,dogs:[{dog_id:12,name:'Fixture Friend',photo_url:'https://inbox.fixture/storage/fixture-dog.png',sex:'female'},{dog_id:13,name:'Fixture Without Photo',sex:'male'}],anonymous_dogs:1,bookings_open:true},{date:'2026-12-08',available:7,capacity:8,occupied:1,bookings_open:true}];
     renderAll();loading(false);
    });
   };
@@ -28,10 +29,17 @@ async function assertWinter({page,errors},w){
   assert.equal(await overview.evaluate(el=>el.getBoundingClientRect().top>=el.previousElementSibling.getBoundingClientRect().bottom-1),true,'wire lies below dog card');
   assert.deepEqual(await page.locator('.bottom-nav').boundingBox(),baseNav,'seasonal activation never moves the viewport dock');
   const light=await overview.evaluate(el=>({bg:getComputedStyle(el).backgroundImage,h:el.getBoundingClientRect().height,hit:getComputedStyle(el).pointerEvents,aria:el.getAttribute('aria-hidden'),nodes:el.children.length}));
-  assert.match(light.bg,/data:image\/svg/);assert.equal(light.h,16);assert.equal(light.hit,'none');assert.equal(light.aria,'true');assert.equal(light.nodes,0);
-  assert.equal(await overview.evaluate(el=>el.getBoundingClientRect().width<=el.parentElement.clientWidth+1),true);
-  const ownHat=await profile.evaluate(e=>{const s=getComputedStyle(e,'::before');return[s.position,s.pointerEvents,s.backgroundImage,s.animationName]});
-  assert.equal(ownHat[0],'absolute');assert.equal(ownHat[1],'none');assert.match(ownHat[2],/data:image\/svg/);assert.equal(ownHat[3],'none');
+  assert.match(light.bg,/data:image\/svg/);assert.equal(light.h,34);assert.equal(light.hit,'none');assert.equal(light.aria,'true');assert.equal(light.nodes,0);
+  assert.equal(await overview.evaluate(el=>Math.abs(el.getBoundingClientRect().left)<1&&Math.abs(el.getBoundingClientRect().right-innerWidth)<1),true);
+  const ownPhotos=profile.locator('#bookingDogAvatar:visible,.dual-dog-picture-v241:visible');
+  assert.equal(await ownPhotos.count(),await page.evaluate(()=>state.data.dogs.length));
+  for(const photo of await ownPhotos.all()){
+   const hat=await photo.evaluate(e=>{const s=getComputedStyle(e,'::after');return{position:s.position,hit:s.pointerEvents,bg:s.backgroundImage,w:parseFloat(s.width),top:s.top,right:s.right,animation:s.animationName}});
+   assert.equal(hat.position,'absolute');assert.equal(hat.hit,'none');assert.match(hat.bg,/data:image\/svg/);assert(hat.w>=34);assert.equal(hat.top,'0px');assert.equal(hat.right,'0px');assert.equal(hat.animation,'none');
+  }
+  assert.equal(await profile.evaluate(e=>getComputedStyle(e,'::before').backgroundImage),'none','no hat on the card corner');
+  assert.match(await overview.evaluate(e=>getComputedStyle(e,'::before').backgroundImage),/data:image\/svg/,'one wreath belongs below the card');
+  await page.screenshot({path:path.join(out,`winter-${typeName(page)}-${w}-${locale}-${await ownPhotos.count()}dogs.png`),animations:'disabled'});
   await page.locator('.design-friend-strip .design-photo-ready-v404').first().waitFor();
   const className=await page.locator('.design-friend-strip .design-photo-ready-v404').first().evaluate(el=>getComputedStyle(el,'::after').backgroundImage);
   assert.match(className,/data:image\/svg/);
@@ -40,19 +48,30 @@ async function assertWinter({page,errors},w){
   await page.locator('.design-friends-button').first().click();
   await page.locator('.design-classmates-v477 .design-photo-ready-v404').first().waitFor();
   assert.match(await page.locator('.design-classmates-v477 .design-photo-ready-v404').first().evaluate(el=>getComputedStyle(el,'::after').backgroundImage),/data:image\/svg/);
+  if(w===390&&locale==='sk')await page.screenshot({path:path.join(out,`classmates-${typeName(page)}.png`),animations:'disabled'});
   await page.locator('#customerDesignModal .design-modal-close').click();
   await page.locator('#navBookAddV220').click();
   const date=page.locator('.booking-day-v37:not(:disabled)').first(),cal=page.locator('#customerWinterLights-calendar');
   await cal.waitFor();assert.equal(await cal.count(),1);
+  const top=page.locator('#customerWinterLights-calendar-top');assert.equal(await top.count(),1);
+  assert.equal(await top.evaluate(el=>el.nextElementSibling.id),'bookingPickerDaysV37');
+  for(const line of [top,cal])assert.equal(await line.evaluate(el=>{const r=el.getBoundingClientRect();return Math.abs(r.left)<1&&Math.abs(r.right-innerWidth)<1}),true,'continuous edge-to-edge calendar strand');
+  assert.equal(await top.evaluate(el=>getComputedStyle(el,'::before').content),'none','no duplicate wreath');
   assert.equal(await cal.evaluate(el=>el.previousElementSibling.id),'bookingPickerDaysV37');
   assert.equal(await cal.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
   await date.click();
   assert.equal(await cal.count(),1,'calendar redraw retains one strand');
+  assert.equal(await top.count(),1,'calendar redraw retains one upper strand');
+  assert.equal(await date.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 116, 22)','PR660 orange is retained');
+  await page.screenshot({path:path.join(out,`calendar-${typeName(page)}-${w}-${locale}.png`),animations:'disabled'});
   assert.equal(await cal.evaluate(el=>el.previousElementSibling.id),'bookingPickerDaysV37');
   assert.equal(await page.locator('#bookingPickerTaxiSectionV91').isVisible(),true,'day selection still reveals its existing action panel');
   await page.locator('#bookingPickerCloseV37').click();
   await render('2026-12-31T23:00:00Z');
   assert.equal(await overview.count(),0,'January removes the decoration on render');
+  assert.equal(await page.locator('.customer-winter-lights-v479').count(),0);
+  for(const photo of await ownPhotos.all())assert.equal(await photo.evaluate(el=>getComputedStyle(el,'::after').backgroundImage),'none');
+  if(w===390&&locale==='sk')await page.screenshot({path:path.join(out,`january-${typeName(page)}.png`),animations:'disabled'});
   assert.equal(await page.locator('html').evaluate(e=>e.classList.contains('customer-winter-v480')),false);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   assert.deepEqual(errors,[]);
@@ -64,9 +83,9 @@ async function assertWinter({page,errors},w){
  if(process.argv.includes('--seasonal-only')){
   browser=await launch(type);
   try{
-   for(const [dogs,w] of [[1,320],[2,360],[1,390],[2,430]]){
-    const sample=await fixture(browser,dogs,w,engine);
-    try{await assertWinter(sample,w);}finally{await sample.context.close();}
+   for(const dogs of process.env.V3_TWO_DOGS_ONLY?[2]:[1,2])for(const w of [320,390])for(const locale of ['sk','en']){
+    const sample=await fixture(browser,dogs,w,engine,'',{syntheticPhotos:true});
+    try{await assertWinter(sample,w,locale);}finally{await sample.context.close();}
    }
   }finally{await browser.close();}
   continue;
@@ -132,8 +151,10 @@ async function assertWinter({page,errors},w){
  await context.close();
  if(dogs===1&&width===390&&!process.env.V3_BASELINE&&
     ((engine==='webkit'&&process.env.V3_LOW_CONTEXT)||engine==='chromium')){
-  const winter=await fixture(browser,1,390,engine);
-  try{await assertWinter(winter,390);}finally{await winter.context.close();}
+  for(const winterDogs of [1,2])for(const winterWidth of [320,390])for(const winterLocale of ['sk','en']){
+   const winter=await fixture(browser,winterDogs,winterWidth,engine,'',{syntheticPhotos:true});
+   try{await assertWinter(winter,winterWidth,winterLocale);}finally{await winter.context.close();}
+  }
  }
  await browser.close();
  }}finally{await browser?.close();}
