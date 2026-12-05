@@ -891,9 +891,16 @@ async function assertFirstVisitJourney(browser, engine) {
       if(route!=='/test-aria/'){
         const hours=page.locator('[data-daycare-visit-hours]');
         const hoursCopy=en?'Daycare is open Monday to Friday, 7:00–17:00. Please book your dog’s place in advance.':'Škôlka je otvorená od pondelka do piatka od 7:00 do 17:00. Miesto si rezervujte vopred.';
-        if(await hours.count()!==1||(await hours.textContent())!==hoursCopy||await page.locator('[data-single-visit-age],[data-home-opening-hours]').count())throw Error('Shared pricing hours with reserve wording outside price cards '+route);
-        const highlighted=hours.locator('strong[data-daycare-hours-highlight]');
-        if(await highlighted.count()!==1 || await highlighted.textContent()!==(en?'Monday to Friday, 7:00–17:00':'od pondelka do piatku od 7:00 do 17:00') || await highlighted.evaluate(e=>getComputedStyle(e).color)!=='rgb(149, 68, 0)')throw Error('Use readable brand orange for the opening period only '+route);
+        await hours.first().waitFor({state:'visible', timeout:5000});
+        const expectedPeriod=en?'Monday to Friday, 7:00–17:00':'od pondelka do piatku od 7:00 do 17:00';
+        const actualHours=await hours.evaluateAll(elements=>elements.map(el=>{
+          // Compare the rendered words, not server/client text-node boundaries.
+          const strong=[...el.querySelectorAll('strong[data-daycare-hours-highlight]')];
+          return {copy:el.innerText.replace(/\s+/gu,' ').trim(),period:strong.map(e=>e.innerText.replace(/\s+/gu,' ').trim()),colors:strong.map(e=>getComputedStyle(e).color)};
+        }));
+        const retiredHours=await page.locator('[data-single-visit-age],[data-home-opening-hours]').count();
+        if(actualHours.length!==1||actualHours[0].copy!==hoursCopy||retiredHours)throw Error('Shared pricing hours with reserve wording outside price cards '+route+' '+JSON.stringify({actualHours,expected:hoursCopy,retiredHours}));
+        if(actualHours[0].period.length!==1||actualHours[0].period[0]!==expectedPeriod||actualHours[0].colors[0]!=='rgb(149, 68, 0)')throw Error('Use readable brand orange for the opening period only '+route+' '+JSON.stringify(actualHours));
         const footerHours=page.locator('footer').getByText(en?'Daycare by reservation':'Škôlka na rezerváciu',{exact:true});
         if(await footerHours.count()!==1)throw Error('Bilingual daycare-by-reservation footer '+route);
       }

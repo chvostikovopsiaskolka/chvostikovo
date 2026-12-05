@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "bfb1f0433f7b479c7cc89f5a6d1929775f6a465f",
-  "fingerprint": "830ec0c7bd7e1d02f3f8b9914c32e164e1acaf6b56e53e6460cead21ead44908",
+  "fingerprint": "6a818bfd9a6a158700cc6585a7b6b73ed9a702cdd8c8fd348ac080313149b0b3",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared dock and existing puppy checker plus three public routes affect cross-route browser behavior. Keep the existing full runtime and form-tracking gates plus the dock structural regression; do not make a content-only selection. The three-step layout and bilingual shared site content are consumed by HOME SK/EN, paid LEAD, Puppy and TEST Aria; exact scoped browser journeys checked all five, with existing CTA/modal/form coverage retained. Same opening-hours copy now uses the shared dark-orange display token; critical form guard follows the approved on-site link without removing the existing consent, backend or attribution assertions.",
@@ -24,9 +24,9 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "4f0f8aae57d136a530d073eb41980ad112d004501c353db921146c0553367fa4",
+      "digest": "60d4c3806b9761fd0c30639ed6aefc6962b12a2505649a3ac2cab6427e02a4b0",
       "status": "updated",
-      "evidence": "Exact product Pages build and TypeScript pass; 20 targeted scenarios checked the approved step media/copy and immediately following form (five routes across 320/1440 Chromium and WebKit), six checked Falco placement, checker progress and dock/event/CTA at 320/390/1440 in both browsers. No real leads submitted. Final orange-only addition passes 16 checks, Chromium/WebKit at two viewport sizes on four pricing routes, preserving the full bilingual copy. The stale static form link expectation was reproduced and updated to match the tested on-site anchor and onward CTA; mandatory exact-head Bun form suite remains required.",
+      "evidence": "Exact product Pages build and TypeScript pass; 20 targeted scenarios checked the approved step media/copy and immediately following form (five routes across 320/1440 Chromium and WebKit), six checked Falco placement, checker progress and dock/event/CTA at 320/390/1440 in both browsers. No real leads submitted. Final orange-only addition passes 16 checks, Chromium/WebKit at two viewport sizes on four pricing routes, preserving the full bilingual copy. The stale static form link expectation was reproduced and updated to match the tested on-site anchor and onward CTA; mandatory exact-head Bun form suite remains required. CI first-visit runtime failed on a composite hours assertion on both engines; the local exact-tree HOME mobile consent readback showed a single span with the expected whole copy. The regression now checks normalized visible wording, exact period, existing color and retired metadata separately, and emits all failing values instead of a generic error. Product tree content unchanged by this follow-up.",
       "approvedContract": "SK HOME Falco with short intro and one puppy link; LEAD smaller Falco left desktop and above mobile; dedicated puppy viewpoint outside the existing Three Steps; all existing first-visit sections use approved dog cutouts with numbers by headings, emphasized free-visit sentence and expanded admission copy. In pricing, only the opening period (days and hours) is highlighted in dark orange.",
       "securityPreserved": true,
       "assertions": [
