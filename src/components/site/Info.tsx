@@ -1,6 +1,4 @@
-import { DogSpeechBubble } from "./DogSpeechBubble";
-import dantePricing from "@/assets/dante-pricing.webp";
-import "./pricing-dante.css";
+import { DantePricingCallout } from "./DantePricingCallout";
 import { EnglishInquiryForm } from "./EnglishInquiryForm";
 import { HOME_PRIMARY_FAQ_EN } from "@/content/home-faq-en";
 import { useState, type ReactNode } from "react";
@@ -175,7 +173,7 @@ export function DaycareVisitHours({ language = "sk" }: { language?: "sk" | "en" 
 }
 
 export function FirstVisitInlineForm({ language = "sk", id = "prva-navsteva-form", legacyId, trackingSource, narrowDesktop = false, monty = false }: {
-  language?: "sk" | "en"; id?: string; legacyId?: string; trackingSource?: string; narrowDesktop?: boolean; monty?: boolean;
+  language?: "sk" | "en"; id?: string; legacyId?: string; trackingSource?: string; narrowDesktop?: boolean; monty?: boolean | "puppy-first-visit";
 } = {}) {
   const en = language === "en";
   return <div id={legacyId} data-first-visit-inline-form className="scroll-mt-24 bg-card pt-8">
@@ -216,12 +214,7 @@ export function Pricing({ interestMode = false, homeLayout = false, language = "
       <div className="relative z-10 mx-auto max-w-5xl px-4">
         <h2 className="section-title text-center text-3xl sm:text-4xl">{language === "en" ? "Our daycare prices" : "Cenník našich služieb"}</h2>
         {language === "sk" ? (
-          <div className="pricing-dante" data-pricing-dante>
-            <img className="pricing-dante__dog" src={dantePricing} alt="Dante" width={660} height={880} loading="lazy" decoding="async" />
-            <DogSpeechBubble className="pricing-dante__bubble">
-              <p data-pricing-dante-copy>V každom vstupe dostane psík to isté – nerobíme rozdiely. Permanentka je cenovo výhodnejšia. <DaycareVisitHours /><strong data-pass-attendance className="mt-2 block font-bold text-forest">Podmienkou kúpy permanentky je pravidelná návšteva škôlky minimálne 2× týždenne.</strong></p>
-            </DogSpeechBubble>
-          </div>
+          <DantePricingCallout />
         ) : <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-forest/80 sm:text-base">{language === "en" ? "Every visit includes the same care. A pass simply offers better value. " : "V každom vstupe dostane psík to isté – nerobíme rozdiely. Permanentka je cenovo výhodnejšia. "}<DaycareVisitHours language={language} /><strong data-pass-attendance className="mt-2 block font-bold text-forest">{language === "en" ? "A pass requires regular attendance at least twice a week." : "Podmienkou kúpy permanentky je pravidelná návšteva škôlky minimálne 2× týždenne."}</strong></p>}
         <div data-home-pricing-columns className="mx-auto mt-7 grid max-w-3xl grid-cols-2 items-stretch gap-3 sm:gap-6">
           <DaycarePricingCards language={language} />

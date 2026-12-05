@@ -6,18 +6,24 @@ import { trackCookielessInteraction } from "@/lib/cookieless-interactions";
 // Emphasise only verified words from the canonical FAQ; the underlying answer stays unchanged.
 const HIGHLIGHTS: Record<string, string[]> = {
   [DAYCARE_LOCATION_QUESTION]: ["Poľskej 6", "Starou nemocnicou a Verejným cintorínom", "ulice Rastislavova pri autoumyvárke", "bezplatné parkovisko", "zastávka Poľská", "autobusy 12 a 54"],
+  "Od akého veku môže šteniatko navštevovať psiu škôlku?": ["približne od štyroch mesiacov", "platného očkovania", "bezplatnú úvodnú návštevu"],
+  "Aké očkovania musí mať šteniatko?": ["besnote", "infekčným ochoreniam DHPPi+L", "kotercovému kašľu"],
+  "Musí byť moje šteniatko zvyknuté na iných psov?": ["Nemusí.", "úvodná návšteva", "ostatných psov, ľudí a nové prostredie"],
+  "Nebude sa moje šteniatko báť veľkých psov?": ["úvodnou návštevou", "Zoznamovanie nenútime"],
+  "Hrajú sa šteniatka celý deň?": ["iba časť dňa", "upokojiť a oddýchnuť si"],
+  "Ako často odporúčate škôlku pre šteniatko?": ["jednou návštevou týždenne, najviac dvomi", "aspoň jedným voľným dňom"],
   "Pre koho je škôlka určená?": ["stredné a veľké psy", "nad 15 kg", "približne od 4 mesiacov", "bezplatnej úvodnej návšteve"],
   "Bude môj psík počas dňa niekedy sám bez dozoru?": ["celodenným dohľadom", "minimálne dvaja skúsení opatrovatelia"],
-  "Ako prebieha prvá návšteva psíka v škôlke?": ["vstupnú návštevu", "2–3 kratšie návštevy", "pravdivo všetko", "zoznamovanie prebieha postupne"],
+  "Ako prebieha prvá návšteva psíka v škôlke?": ["Zavolajte nám alebo vyplňte formulár", "Úvodná návšteva je bezplatná", "bezplatná úvodná návšteva", "najviac hodinu a pol", "2–3 kratšie návštevy", "náročné situácie, nielen to dobré", "pravdivo všetko", "zapíšeme ho do škôlky"],
   "Ako zabezpečujete bezpečnosť psíkov v škôlke?": ["Bezpečnosť začína už vstupnou návštevou.", "nie je výcvikové centrum", "neustálym dohľadom", "minimálne dvoch skúsených opatrovateľov", "pravidelný oddych", "konzultujeme situáciu s majiteľom"],
   "Čo ak môj psík ešte nikdy nebol v kolektíve psov?": ["vstupná návšteva", "postupne", "individuálne"],
   "Hrajú sa psíkovia v škôlke celý deň?": ["rovnako dôležitý je pre nás oddych", "striedajú aktivity", "prispôsobujeme dĺžku a intenzitu aktivít"],
-  "Prijímate aj šteniatka?": ["ukončené kompletné očkovanie", "kotercovému kašľu", "vhodný adaptačný proces"],
+  "Prijímate aj šteniatka?": ["približne od 4 mesiacov", "ukončené kompletné očkovanie", "kotercovému kašľu", "konečné prijatie posúdime na úvodnej návšteve"],
   "Musím si rezervovať termín vopred?": ["do nedele 20:00", "individuálne"],
   "Zabezpečujete aj vyzdvihnutie a odvoz psíka?": ["5 € za jednu jazdu", "spolu s rezerváciou"],
   "Zabezpečujete aj stravu?": ["stravu nepodávame", "s dostatočným predstihom", "vlastné maškrty"],
   "Aké sú otváracie hodiny?": ["od 7:00 do 17:00"],
-  "Aký je cenník a treba si rezervovať miesto vopred?": ["25 €", "200 €", "10 vstupov", "20 € za deň", "do nedele 20:00", "deň vopred do 19:00", "individuálne"],
+  "Aký je cenník a treba si rezervovať miesto vopred?": ["25 €", "200 €", "10 vstupov", "20 € za deň", "Úvodná návšteva je bezplatná.", "do nedele 20:00", "deň vopred do 19:00", "individuálne"],
   "Aké sú otváracie hodiny a ponúkate aj odvoz?": ["od 7:00 do 17:00", "5 € za jednu jazdu", "spolu s rezerváciou"],
 };
 
