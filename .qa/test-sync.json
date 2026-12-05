@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "d9e374f1e633037cca5db2d2db63f4819d21143e",
-  "fingerprint": "0cce31eaff1424269316075aea0f62fe8c3c99d05382bc78e0f16e9493e08fea",
+  "fingerprint": "a389c8a9402cfb25325b108685e1c5003212581c4a69d3f97120860186e67f4b",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared review UI, puppy hero/benefits, and stable paid initial order. Existing selector retains full web scope for shared runtime; forms, analytics, PWA and photo bytes are unchanged.",
@@ -24,7 +24,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "d9cb6fea9a278bd7e2725e8724e070211915d9a999da7179477aac4206c6dbad",
+      "digest": "0433db6965ef21b0c672d512de09852fcfb53bc65b27438f0e621bcc72dacbdc",
       "status": "updated",
       "evidence": "Prior WebKit build shows the Monty/Arsi wrap copy centered before hydration. Exact public HOME test holds JavaScript until CSS and initial portraits are available, checks the real pair on HOME, Puppy and paid LEAD, and samples every animation frame while releasing hydration. Existing Puppy layout asserts the direct photos-to-Monty gap, approved image bytes and benefits before pricing.",
       "approvedContract": "Kevin and Teo are centered from the initial HOME markup onward, with no intermediate pair. Manual swipe, both circular directions and visual side cards remain.",
@@ -58,7 +58,7 @@
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Independent Home and paid LEAD at 390 and 1280, Puppy at 390. Same-origin assets and normal CSS only; hold scripts without denying images, use no UI input, release and assert actual native geometry during paint. Existing gallery opening samples a safe viewport point on a moving photo and taps it without changing carousel behavior."
+        "evidence": "Independent Home and paid LEAD at 390 and 1280, Puppy at 390. Same-origin assets and normal CSS only; hold scripts without denying images, use no UI input, release and assert actual native geometry during paint. Existing gallery opening samples a safe viewport point on a moving photo and taps it without changing carousel behavior. Limit the new photo interaction to HOME; preview remains on its previously passing test path."
       }
     },
     {

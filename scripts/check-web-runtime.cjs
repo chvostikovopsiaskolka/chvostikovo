@@ -3177,7 +3177,12 @@ async function assertReviewCandidate(browser,engine){
             }
             if (url.pathname==='/' || isAriaPage) {
               const moving=page.locator('[data-gesture-track="photos"]').first();
-              await activateMovingDaycarePhoto(moving);
+              if(url.pathname==='/')await activateMovingDaycarePhoto(moving);
+              else{
+                const first=moving.locator('button[aria-label^="Otvoriť fotografiu"]').first();
+                await first.scrollIntoViewIfNeeded();
+                await first.click();
+              }
               await verifyLightbox();
             }
             if (url.pathname==='/') {
