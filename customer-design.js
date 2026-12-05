@@ -584,11 +584,11 @@
         addRow('menuDogDetails','ci-paw','Údaje psíka','Dog details');
         addRow('menuVaccinations','ci-syringe','Očkovania','Vaccinations');
         addRow('menuGradebook','ci-book','Žiacka knižka','Report card');
-        addRow('menuRules','ci-file','Pravidlá škôlky','Daycare rules');
         addRow('menuBulletinV229','ci-bell','Oznamy','Announcements');
       }else{
         addRow('menuContact','ci-user','Moje kontaktné údaje','My contact details');
-        addRow('menuLegal','ci-shield','Súhlasy a podmienky','Consents and terms');
+        addRow('menuPrivacy','ci-shield','Súkromie','Privacy');
+        addRow('menuRules','ci-file','Podmienky škôlky','Daycare terms');
         const deletion=document.querySelector('#menuSettingsGroup .menu-deletion-link-v407')?.cloneNode(true);
         if(deletion){
           deletion.classList.add('booking-dock-row');

@@ -1,23 +1,23 @@
 {
   "version": 1,
-  "base": "c75ace4940be790d8f02ddd659a65b1c60460289",
-  "fingerprint": "04aeb75b0e491fdf3fe4d7d09fe8f0ca5eb19f7d41b71bc06bffb6d37218bed2",
+  "base": "db29c8ee64890f7d7758a97c7abd42fa53339faf",
+  "fingerprint": "12ff600adaa1d1eeede400c3aeb0b39cff1da2ecdf93b0f0cc927ab0209717a4",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Only privacy notice body, its existing locale dictionary, the existing legal regression, and canonical release stamps changed. Ack version, per-dog school terms, auth, writes, privacy toggles, native bundle, deletion destination and SDKs are unchanged. Static scope does not waive required runtime checks.",
+  "scopeEvidence": "Customer settings direct rows and long-lived display modals. Existing registration ack and real signed per-dog rules, PDF history, permissions, API writes and release guards preserved. Shared app shell, localization, and frontend modules keep full mandatory CI fallback.",
   "context": {
-    "source": "mcp",
+    "source": "canonical-git",
     "project": "chvostikovo",
-    "snapshotSha": "d0dbff49e03d4657670ec2b8d6a3673cf24e28db",
-    "route": "UI-CONTROLS",
+    "snapshotSha": "8442e7d8a0b9627b0e5bb02bff3e7bf0208d8d59",
+    "route": "project-fallback-no-route",
     "applied": [
       {
-        "reference": "UI-CONTROLS-01",
-        "decision": "Reuse the existing modal control and required checkbox without new interactions."
+        "reference": "01-Chvostikovo/AGENTS.md and release contract",
+        "decision": "Reuse the existing modal, version mapping, active terms cache and account-scoped history. Do not change registration or Supabase."
       },
       {
-        "reference": "QA-SCOPE-01 and live app release contract",
-        "decision": "Check customer auth, bilingual legal fixture and canonical release stamps first; run the exact CI policy without narrowing by filename."
+        "reference": "QA-SCOPE-01",
+        "decision": "Retain shared-shell required checks and adapt existing user-facing fixtures for exact changed routes."
       }
     ]
   },
@@ -228,10 +228,10 @@
     },
     {
       "path": "tests/customer-legal-v411.cjs",
-      "digest": "a67c0c2338d0066b31d59ce30f9d8798704bf2b5217d88d0db6e064e22df9a7b",
+      "digest": "f5f2badec5865d962bb89786c3dc6dc7516c5028a647a4a192dfc21e0d54864f",
       "status": "updated",
-      "evidence": "Existing legal fixture executes the current modal mount and real SK/EN dictionary. Preserves immutable terms hash, required checkbox, link type, absence of reading gate and exact deletion URL.",
-      "approvedContract": "Only privacy content changed: confirmed retention, named providers, no public-policy duplicate link or internal billing metadata.",
+      "evidence": "The same legal notice and single prior checkbox remain; Settings opens the same non-writing notice with an account-only footer.",
+      "approvedContract": "The same legal notice and single prior checkbox remain; Settings opens the same non-writing notice with an account-only footer.",
       "securityPreserved": true,
       "assertions": [
         {
@@ -252,9 +252,11 @@
     },
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
-      "status": "current",
-      "digest": "328a212f7f63bb361212a140b5df466684f3d413a201414ff1c1d5d2f9cab00d",
-      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
+      "status": "updated",
+      "digest": "5093f32a9663e37cdb171be0e41b6ce2d758c66cb2b511032dde4aac3e99274c",
+      "evidence": "Real Settings now opens separate privacy and daycare rules controls; the existing dog-only visibility control and notification, language, contact and navigation checks stay.",
+      "approvedContract": "Real Settings now opens separate privacy and daycare rules controls; the existing dog-only visibility control and notification, language, contact and navigation checks stay.",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-liquid-v3.cjs",
@@ -318,9 +320,11 @@
     },
     {
       "path": "tests/customer-polish-v396-browser.cjs",
-      "status": "current",
-      "digest": "461b01f36ef744c5dac05f8e7a425cfec312076251ec614c3f9a9c97d9a34355",
-      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
+      "status": "updated",
+      "digest": "31f7eb9f152cf06baa295c30b926d7e25a829e01f6d5ef237e4a47d95b938fe9",
+      "evidence": "The active rules modal reads the same account-and-dog seeded acceptance without a duplicate request.",
+      "approvedContract": "The active rules modal reads the same account-and-dog seeded acceptance without a duplicate request.",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-polls-pilot-v432-browser.cjs",
@@ -408,9 +412,11 @@
     },
     {
       "path": "tests/customer-session-rotation-browser.cjs",
-      "status": "current",
-      "digest": "2a112eb6ac78c9d378bcf176f9214c32418f0a49c76eaee443824475ce69c660",
-      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
+      "status": "updated",
+      "digest": "6dfdad1e451fff99453f30f90b28db28b84d42412dae264882fc09bb75ff807c",
+      "evidence": "Exercise the real settings terms read with existing auth lifecycle checks, including successful pre-logout read and zero stale modal reopening after logout.",
+      "approvedContract": "Exercise the real settings terms read with existing auth lifecycle checks, including successful pre-logout read and zero stale modal reopening after logout.",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-session-rotation.cjs",
@@ -426,9 +432,11 @@
     },
     {
       "path": "tests/customer-settings-heading-v427.cjs",
-      "status": "current",
-      "digest": "b90eabeb80206ac8a01be46702b83b53755454a56194c842e13dbadbcb307966",
-      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
+      "status": "updated",
+      "digest": "e0efb93ee8ca265a8a41c285654697610495608d5b16f5625843bfc57e7c52af",
+      "evidence": "Retire obsolete combined modal heading; preserve notification heading during render and reset when hidden.",
+      "approvedContract": "Retire obsolete combined modal heading; preserve notification heading during render and reset when hidden.",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-shop-v414.cjs",
@@ -561,6 +569,14 @@
       "status": "current",
       "digest": "41e57eaa644c86b8bf7b46a2d2634dfadf6f2239a559d1eccf7a3123dba2ddbd",
       "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
+    },
+    {
+      "path": "tests/customer-notice-pdf-v258.cjs",
+      "status": "updated",
+      "digest": "1dedb65a6a223a07577ac87a5558f2e34ab7405f70d3ade8e63fe513a9544bf4",
+      "evidence": "Current vaccination routing remains outside the generic popup. The rules header contains the matching version and time; history, PDF controls, failure and account switch protection stay.",
+      "approvedContract": "Current vaccination routing remains outside the generic popup. The rules header contains the matching version and time; history, PDF controls, failure and account switch protection stay.",
+      "securityPreserved": true
     }
   ]
 }

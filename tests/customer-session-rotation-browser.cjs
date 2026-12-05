@@ -53,8 +53,9 @@ const engine=process.env.V3_ENGINE==='webkit'?webkit:chromium;
   // Exercise an actual legal acceptance GET while a valid dog and session are
   // present; adding a background startup race is not needed to test logout.
   await a.waitForFunction(()=>state.selectedDogId===1);
-  await a.evaluate(()=>window.renderCustomerLegalStatusV103(true));
-  await a.waitForFunction(()=>!!document.querySelector('#customerTermsReadBtn'));
+  await a.evaluate(()=>window.openCustomerRulesV55());
+  await a.waitForFunction(()=>!document.getElementById('schoolRulesModalV55').classList.contains('hidden'));
+  await a.locator('#schoolRulesCloseV55').click();
   assert(legalReads.some(r=>r.origin==='https://session.fixture'&&r.method==='GET'&&r.user==='eq.synthetic-browser'),'real legal GET remained active, isolated to fixture');
   mode='offline';await a.evaluate(()=>saveSession({...state.session,expires_at:1},true));
   const offline=await a.evaluate(async()=>{try{await refreshSession();return false}catch(e){return e.authRefreshTransient&&!!localStorage.getItem(SESSION_KEY)}});assert(offline);
@@ -62,10 +63,11 @@ const engine=process.env.V3_ENGINE==='webkit'?webkit:chromium;
   await a.waitForFunction(()=>!customerSessionNeedsRefreshV357());
   assert.equal(await b.evaluate(async()=>{await ensureCustomerSessionV357();return state.session.access_token}),await a.evaluate(()=>state.session.access_token));
   // Force a legal-status read to complete after logout, rather than relying on timing.
-  await a.evaluate(()=>{const original=readActiveCustomerTermsV146;window.__restoreTerms=()=>{readActiveCustomerTermsV146=original};readActiveCustomerTermsV146=()=>new Promise(resolve=>window.__termsGateRelease=resolve);window.__pendingLegal=window.renderCustomerLegalStatusV103(true)});
+  await a.evaluate(()=>{const original=readActiveCustomerTermsV146;window.__restoreTerms=()=>{readActiveCustomerTermsV146=original};readActiveCustomerTermsV146=()=>new Promise(resolve=>window.__termsGateRelease=resolve);window.__pendingLegal=window.openCustomerRulesV55()});
   await a.waitForFunction(()=>!!window.__termsGateRelease);
   await a.evaluate(()=>document.getElementById('logoutBtn').click());
   await a.evaluate(async()=>{window.__termsGateRelease({version:'synthetic'});await window.__pendingLegal;window.__restoreTerms()});
+  assert(await a.locator('#schoolRulesModalV55').evaluate(el=>el.classList.contains('hidden')),'in-flight rules never redisplay after logout');
   await a.waitForFunction(()=>!state.session);await b.evaluate(async()=>{try{await ensureCustomerSessionV357()}catch(_){}});
   assert.equal(await b.evaluate(()=>state.session),null);assert.deepEqual(logouts,['local']);
   mode='invalid';await a.evaluate(()=>saveSession({access_token:'invalid',refresh_token:'invalid',expires_at:1,user:{id:'synthetic-browser'}},true));

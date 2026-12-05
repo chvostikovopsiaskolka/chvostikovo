@@ -109,7 +109,7 @@
       'V Prehľade otvorte Moje rezervácie. Ťuknite na Prihlásiť psíka, alebo na Pridať rezerváciu +, ak už rezerváciu máte. Zelené a žlté dni ukazujú voľné miesta. Posunutím doľava otvoríte ďalší dostupný mesiac.',
       'V Prehľade vidíte rezervácie a stav schválenia. Cez Upraviť môžete podľa dostupnosti zmeniť odvoz alebo návštevu zrušiť. Ak chcete iný termín, sprievodca zrušením vás potom presunie rovno do kalendára.',
       'Ukážka: voľné miesta vidíte pod dátumom. Vybraté dni a taxi sú pod kalendárom. Rezerváciu odošlete tlačidlom Rezervovať.',
-      'V Môj psík nájdete údaje, viditeľnosť mena a fotky aj očkovania. Na lište sú aj Správy a E-shop. V Nastaveniach upravíte kontakty, súhlasy, upozornenia a jazyk. Tam si môžete znova spustiť aj Sprievodcu appkou.'
+      'V Môj psík nájdete údaje, viditeľnosť mena a fotky aj očkovania. Na lište sú aj Správy a E-shop. V Nastaveniach nájdete kontakty, súkromie, podmienky škôlky, upozornenia a jazyk. Tam si môžete znova spustiť aj Sprievodcu appkou.'
     ];
     const next=$('guideNextV358');next.disabled=true;
     if(index===4){navigation('booking');if((state.data?.dogs||[]).every(d=>window.customerVaccinationsCompleteV96?.(d)))window.openBookingPickerV37?.();}
