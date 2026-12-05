@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "a9a2a83d30a341f1700bd1025c87e82b97948d00",
-  "fingerprint": "616dcbb0e288a58280d9ad0992410175ee980a56194a5dd04856c6922230c350",
+  "fingerprint": "fd5dbe36436719e56f7de29ebc817cf9be6f6ce43928769d03bc7c6f7a0081b3",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Three approved customer UI refinements only; scoped loader pseudo-element geometry, dialog-local keyboard modality, existing social heading and existing optical surface adapter. Release stamps via exact existing normalizer. Preserve backend, bookings, startup readiness/motion, other hats, public web and native bundle. Required workflow unchanged; independent contexts in original browser runners.",
@@ -259,7 +259,7 @@
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
       "status": "updated",
-      "digest": "8b835f6d9a7f67a48d5db201149879747ed917be61ef012cb96c3ed8f95e3db4",
+      "digest": "ad3a5bd439400f1135d4042243dc716a778a1a3742fa57ce035994580806eacd",
       "evidence": "Touch/programmatic opening of both existing menus has plain ×, real keyboard Tab and activation preserve focus-visible and closing; social heading shares computed card typography with Like SK/EN and one existing glass material at320/390.",
       "approvedContract": "Marek 05.12.2026: only loading hat placement, plain menu × with real keyboard focus, Like social heading/shared glass; preserve all other v486 behavior.",
       "securityPreserved": true,
