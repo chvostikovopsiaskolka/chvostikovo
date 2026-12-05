@@ -28,6 +28,42 @@ if (!["all", "chromium", "webkit"].includes(engineSelection)) {
 }
 const selectedEngines = engines.filter(([name]) => engineSelection === "all" || name === engineSelection);
 
+async function assertDirectHomeInquiry(browser,engine) {
+  for (const width of [390, 1440]) {
+    const context = await browser.newContext({viewport:{width,height:844},reducedMotion:'reduce'});
+    try {
+      await context.route('**/*', request => {
+        const req=request.request();
+        return new URL(req.url()).origin===new URL(base).origin&&['GET','HEAD'].includes(req.method())?request.continue():request.abort();
+      });
+      const page = await context.newPage();
+      await page.goto(new URL('/?formular=uvodna-navsteva&utm_source=instagram',base).href);
+      const dialog=page.locator('[data-form-dialog="simple-v300"]');
+      await dialog.getByRole('heading',{name:'Máte záujem o návštevu?'}).waitFor();
+      const inline=page.locator('#prva-navsteva-form [data-lead-step-form]');
+      const form=dialog.locator('[data-lead-step-form]');
+      const choices=f=>f.locator('input[name=zaujem]').evaluateAll(inputs=>inputs.map(input=>input.value));
+      if(JSON.stringify(await choices(form))!==JSON.stringify(await choices(inline))||(await choices(form)).length!==3)
+        throw Error('Direct URL must open the original short first-visit enquiry options');
+      if(await page.evaluate(()=>window.scrollY)!==0) throw Error('Direct enquiry must not scroll the background');
+      await form.getByText('Chcem sa',{exact:true}).click();
+      await form.getByRole('button',{name:'Pokračovať',exact:true}).click();
+      await form.locator('[name=meno]').waitFor();
+      await dialog.getByRole('button',{name:'Close',exact:true}).click();
+      await dialog.waitFor({state:'hidden'});
+      const destination=new URL(page.url());
+      if(destination.searchParams.has('formular') || destination.searchParams.get('utm_source')!=='instagram')
+        throw Error('Closing must remove only the modal flag, not campaign attribution');
+      await page.reload();
+      await page.locator('.mobile-dock[data-hydrated="true"]').waitFor({state:'attached'});
+      if(await dialog.count()) throw Error('Normal HOME navigation must not open the form');
+      if(await page.evaluate(()=>localStorage.getItem('chvostikovo-cookies'))!==null)
+        throw Error('Direct enquiry must not save a cookie preference');
+      console.log('PASS direct HOME enquiry '+engine+' '+width);
+    } finally { await context.close(); }
+  }
+}
+
 // Fixed docks can cover WebKit's default nearest scroll target. Center only
 // fixture interactions; keep actual pointer input and native validation.
 function isPaidLeadFixture(page) { return new URL(page.url()).pathname==='/psia-skolka-kosice/'; }
@@ -6198,6 +6234,7 @@ async function assertReviewCandidate(browser,engine){
     // New scroll/motion state never precedes or mutates the original scenarios.
     if(!bellaris && urls.some(url=>url.pathname==='/test-aria/')) await assertTestAriaStatic(browser,engine);
     if(!bellaris && brandPreviewCandidate && runtimeScope==='full') await assertFirstVisitJourney(browser,engine);
+    if(!bellaris && brandPreviewCandidate && runtimeScope==='full') await assertDirectHomeInquiry(browser,engine);
     } finally { await browser.close(); }
   }
   fs.writeFileSync(path.join(out, 'results.json'), JSON.stringify({ checkedAt: new Date().toISOString(), base, results }, null, 2));
