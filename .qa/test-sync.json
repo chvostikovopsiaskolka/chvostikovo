@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "a84a9c20b87d784e718379c2fe498dd464744048",
-  "fingerprint": "44cc49bc6e852c52c97471ef3e61a1d241b4fa3a9a4377b4163986aebe827dc4",
+  "fingerprint": "114e5a95c04e72836127d62401ec921c70f9cdb9347e1b56c352d20ec635770c",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Changes to shared Monty/Form, Dante, Falco, FAQ and carousel components plus exact browser and structural fixtures retain full mandatory web runtime and form-tracking jobs. Explicit Puppy, paid LEAD and SK Home opt-ins; no form field, business logic, consent, destinations other than removal of two approved redundant CTAs, review content, tracking of retained actions, prices or schedule changes.",
@@ -25,7 +25,7 @@
     {
       "path": "scripts/check-web-runtime.cjs",
       "status": "updated",
-      "digest": "4e3c02734e8d8e5471e2fd7629b934f404be14112abbbe0bc925f62554fbd4fe",
+      "digest": "12e9c72af56e93086fc4f5a3441f076c236339711939511396dd7912400abfe7",
       "evidence": "Existing first-visit and public reviews fixtures cover Monty placements/tel, Dante price copy, centered Falco with same checker, exact existing catalog and lower 3D interaction. Retained actual form behavior tests and synthetic isolated submissions. Local Pages build and targeted geometry proof at 320/390/1440 pass; mandatory CI covers both engines. Local journey exposed stale FAQ click selector; test now opens the real native summary and checks rendered bold copy rather than looking for a non-existent button.",
       "approvedContract": "Marek requested latest Puppy and campaign refinements, compact Monty, pricing Dante, seated centered Falco, warm/narrow campaign certificates, matching Puppy hero photos, combined drawer-free contact flows, existing 3D style, FAQ emphasis and order.",
       "securityPreserved": true,
@@ -74,6 +74,11 @@
           "scenario": "Public marketing rhythm below Hero on small screens",
           "before": "The established heading rhythm left the outer block boundaries unchanged.",
           "after": "Public page blocks below Hero gain exactly eight CSS pixels while Hero, dock, Hero revealed forms and desktop are unchanged; TEST stays outside the public marker."
+        },
+        {
+          "scenario": "Footer map respects the visitor’s consent after hydration",
+          "before": "The fixture wrote and dispatched synthetic consent immediately after finding the server-rendered placeholder; Chromium timed out on the homepage iframe.",
+          "after": "The fixture observes real listener readiness, opens settings from the footer, grants and saves only functional consent, then preserves existing iframe geometry, interactive control and consent revocation checks on every route."
         }
       ],
       "retained": [

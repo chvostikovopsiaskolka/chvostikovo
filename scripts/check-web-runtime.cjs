@@ -1434,6 +1434,13 @@ async function assertFooterMapGeometry(browser, engine) {
         version:'2026-10-03-v2',savedAt:new Date().toISOString(),necessary:true,
         functional:false,analytics:false,marketing:false
       }));
+      const native=window.addEventListener;
+      const ready=window.__footerConsentListeners=new Set();
+      window.addEventListener=function(type,...args){
+        const result=Reflect.apply(native,this,[type,...args]);
+        if(type==='chvostikovo-open-cookie-settings'||type==='chvostikovo-consent-changed')ready.add(type);
+        return result;
+      };
     });
     await context.route('**/*', route => {
       const request = route.request(), url = new URL(request.url());
@@ -1460,12 +1467,24 @@ async function assertFooterMapGeometry(browser, engine) {
             Math.max(0,parseFloat(style.borderTopLeftRadius)-parseFloat(style.paddingRight)))<1;
         });
         if(!fallbackRadius)throw new Error('Consent placeholder corners must match the card inset: '+route);
-        await page.evaluate(()=>{
-          const consent=JSON.parse(localStorage.getItem('chvostikovo-cookies'));
-          consent.functional=true;
-          localStorage.setItem('chvostikovo-cookies',JSON.stringify(consent));
-          window.dispatchEvent(new CustomEvent('chvostikovo-consent-changed',{detail:consent}));
+        // Save through the real settings UI after it is hydrated. The
+        // server-rendered placeholder is visible before consent effects attach.
+        const cookieDialog=page.locator('[data-cookie-consent][role="dialog"]');
+        const settings=map.getByRole('button',{name:/Otvoriť nastavenia cookies|Open cookie settings/});
+        await page.waitForFunction(()=>window.__footerConsentListeners?.size===2,null,{timeout:10000});
+        await activateFixtureControl(settings);
+        await cookieDialog.waitFor({state:'visible',timeout:10000});
+        const functional=cookieDialog.getByRole('switch',{name:/^(Funkčné|Functional)$/});
+        if(await functional.getAttribute('aria-checked')!=='false')throw Error('Functional consent must start off: '+route);
+        await activateFixtureControl(functional);
+        if(await functional.getAttribute('aria-checked')!=='true')throw Error('Functional consent toggle did not take: '+route);
+        await activateFixtureControl(cookieDialog.locator('[data-cookie-action="customize"]'));
+        await cookieDialog.waitFor({state:'hidden',timeout:10000});
+        await page.waitForFunction(()=>{
+          const consent=JSON.parse(localStorage.getItem('chvostikovo-cookies')||'null');
+          return consent?.functional===true&&consent.analytics===false&&consent.marketing===false;
         });
+        await centerFixtureControl(map);
         const iframe=map.locator('iframe');
         await iframe.waitFor({state:'visible',timeout:10000});
         const src=await iframe.getAttribute('src');
@@ -2641,7 +2660,7 @@ async function assertReviewCandidate(browser,engine){
             const afterHero={
               '/':['#prva-navsteva','[data-first-visit-inline-form]','#recenzie-dalsie'],
               '/en/dog-daycare-kosice/':['#en-benefits','[data-first-visit-inline-form]','#more-reviews'],
-              '/psia-skolka-kosice/':['#recenzie','#lead-pricing','[data-first-visit-inline-form]'],
+              '/psia-skolka-kosice/':['#lead-pricing','#recenzie-dalsie','[data-first-visit-inline-form]'],
               '/psia-skolka-pre-steniatka/':['#recenzie','#puppy-perspective','#puppy-pricing','#puppy-gallery'],
               '/strazenie-psov-kosice/':['#recenzie','#dog-sitting-why','#dog-sitting-pricing'],
             }[url.pathname];
