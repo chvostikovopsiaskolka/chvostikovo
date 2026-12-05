@@ -924,7 +924,14 @@ async function assertFirstVisitJourney(browser, engine) {
       const options=form.locator(en?'label:has(input[name=interest])':'label:has(input[name=zaujem])');
       if(await options.count()!==3||!await options.evaluateAll(labels=>labels.every(label=>{const e=label.querySelector('span'),r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&e.scrollWidth<=e.clientWidth+1;})))throw Error('First visit choices wrap/overflow '+route);
       await activateFixtureControl(options.first());
-      await activateFixtureControl(form.getByRole('button',{name:en?'Continue':'Pokračovať',exact:true}));
+      const radio=options.first().locator('input');
+      if(!await radio.isChecked())throw Error('First visit choice did not select '+route);
+      const next=form.locator('button:not([disabled])').getByText(en?'Continue':'Pokračovať',{exact:true});
+      await next.waitFor({state:'visible',timeout:6000});
+      // Exercise genuine native keyboard activation. On WebKit a second pointer
+      // click immediately after the deep-link/label scroll can stall in the
+      // transport despite the button already being visible, enabled and stable.
+      await next.press('Enter',{timeout:6000});
       await form.locator(en?'[name="name"]':'[name="meno"]').waitFor({state:'visible',timeout:6000});
       if(await page.getByRole('dialog').count())throw Error('First-visit form opened a modal '+route);
       if(en){
@@ -4845,7 +4852,7 @@ async function assertReviewCandidate(browser,engine){
                         [...document.querySelectorAll('#top [data-lead-step-form]')].every(el=>el.getBoundingClientRect().height===0)&&!document.querySelector('#home-hero-interest')
                       : getComputedStyle(document.querySelector('#top .home-hero-desktop-cta .hero-cta-primary')).boxShadow!=='none',
                     earlyVisitAndAdmissionOrder:document.getElementById('top').contains(document.getElementById('recenzie')) && document.querySelector('main > #top + nav[data-home-dock] + #prva-navsteva, main > #top + nav[data-home-dock] + #home-hero-interest + #prva-navsteva')?.id==='prva-navsteva' &&
-                      document.getElementById('prva-navsteva').nextElementSibling?.id==='preco-chvostikovo' &&
+                      document.querySelector('#prva-navsteva + [data-first-visit-inline-form]:has(#prva-navsteva-form) + #preco-chvostikovo')?.id==='preco-chvostikovo' &&
                       document.getElementById('recenzie-dalsie').nextElementSibling?.id==='podmienky' &&
                       document.getElementById('podmienky').nextElementSibling?.id==='psie-priatelstva' &&
                       document.getElementById('psie-priatelstva').nextElementSibling?.id==='priestory' &&
