@@ -7,6 +7,7 @@ const IMPORTANT = [
   "platný očkovací preukaz",
   "Zavolajte nám alebo vyplňte formulár",
   "náročné situácie, nielen to dobré",
+  "Úvodná návšteva je bezplatná",
   "Bezplatná úvodná návšteva",
   "najviac hodinu a pol",
   "2–3 kratšie návštevy",

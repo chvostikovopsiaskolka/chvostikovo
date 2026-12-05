@@ -22,6 +22,7 @@ import { Reviews } from "@/components/site/Reviews";
 import { DaycarePhotoCarousel, LEAD_REVIEW_GAP_PHOTOS } from "@/components/site/DaycarePhotoCarousel";
 import { PhotoLightbox } from "@/components/site/PhotoLightbox";
 import { AriaMosaicGallery } from "@/components/site/AriaMosaicGallery";
+import falcoPortrait from "@/assets/puppy-falco-cutout.webp";
 import { AriaPuppyChecker } from "@/components/site/AriaPuppyChecker";
 import { AriaHighlightedText } from "@/components/site/AriaPreviewText";
 import { FriendshipFeature } from "@/components/site/FriendshipFeature";
@@ -543,7 +544,7 @@ export function AriaPreviewPage() {
             </div>
           </div>
         </section>);
-  const puppyChecker = <AriaPuppyChecker onInterest={(details) => openPuppyContact(details)} onInfo={(details) => openPuppyContact(details, true)} />;
+  const puppyChecker = <AriaPuppyChecker illustration={isLiveLead ? <img data-lead-falco-portrait src={falcoPortrait} alt="Falco ako šteniatko" width={610} height={1100} loading="lazy" decoding="async" className="mx-auto h-28 w-auto object-contain drop-shadow-[0_8px_9px_#75491e38] lg:h-52" /> : undefined} onInterest={(details) => openPuppyContact(details)} onInfo={(details) => openPuppyContact(details, true)} />;
   const paidVisitForm = <FirstVisitInlineForm id="aria-first-visit-form" legacyId="lead-friendship-form" trackingSource="lead_landing_friendship_20261028" />;
   const friendshipSection = <>
     <FriendshipFeature />

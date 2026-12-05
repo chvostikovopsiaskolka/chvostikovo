@@ -16,6 +16,7 @@ import type { PuppyCheckInput } from "@/lib/inquiry";
 import { LEAD_STEP_INTERESTS } from "@/components/site/LeadStepForm";
 import { DaycarePricingCards, DaycareTaxiNote, DaycareVisitHours, FirstVisitIntro, FirstVisitCards, FirstVisitInlineForm } from "@/components/site/Info";
 import { DaycarePhotoCarousel } from "@/components/site/DaycarePhotoCarousel";
+import { HomePuppyPerspective } from "@/components/site/HomePuppyPerspective";
 import { FriendshipFeature } from "@/components/site/FriendshipFeature";
 import { PawTrailBackground } from "@/components/site/PawTrailBackground";
 import { SectionAmbientPaws } from "@/components/site/SectionAmbientPaws";
@@ -259,15 +260,15 @@ function PuppyDaycarePage() {
 
         <Reviews reviews={PUPPY_REVIEWS} variant="lead" />
 
+        <HomePuppyPerspective detail={<>
+          <p>Škôlka pomáha šteniatkam spoznávať psích kamošov a získavať skúsenosti aj mimo domova. Hru, pohyb a oddych striedame podľa toho, čo šteniatko zvláda, aby sme ho nepreťažili fyzicky ani mentálne.</p>
+          <p>Škôlka je doplnok. Nenahrádza prechádzky, tréning samostatnosti ani čas strávený s vami. <strong>{PUPPY_VISIT_START}</strong> Ďalšie tempo nastavíme podľa toho, ako sa u nás cíti.</p>
+        </>} />
+
         <section id="puppy-first-visit" className="relative scroll-mt-24 overflow-hidden bg-[#91406b] py-10 text-cream sm:py-14">
           <SectionAmbientPaws tone="dark" />
           <div className="relative z-10 mx-auto max-w-5xl px-4 text-center">
             <FirstVisitIntro extra={<p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-cream/85 sm:text-base">Šteniatka prijímame do škôlky približne od štyroch mesiacov, ak sú na skupinu pripravené a majú <strong className="font-bold text-white">platné očkovanie</strong>.</p>} />
-            <aside aria-labelledby="puppy-perspective-title" data-puppy-benefits-note className="mx-auto mt-6 max-w-3xl rounded-3xl bg-[#ffe7bd] px-5 py-5 text-left text-[#171717] shadow-card sm:px-7">
-              <h3 id="puppy-perspective-title" className="font-display text-lg font-bold">Náš pohľad na šteniatko v škôlke</h3>
-              <p className="mt-2 text-sm leading-relaxed sm:text-base">Škôlka môže šteniatku pomôcť postupne spoznávať iných psíkov a zažiť niečo nové aj mimo domova. Hra je fajn, ale dôležité je aj to, aby si vedelo v skupine oddýchnuť.</p>
-              <p className="mt-2 text-sm leading-relaxed sm:text-base">Škôlka je doplnok. Nenahrádza prechádzky, tréning samostatnosti ani čas strávený s vami. <strong>{PUPPY_VISIT_START}</strong> Ďalšie tempo nastavíme podľa toho, ako sa u nás cíti.</p>
-            </aside>
             <button data-puppy-visit-check type="button"
               onClick={() => { void trackCookielessInteraction("explore_daycare", "puppy_landing_eligibility"); document.getElementById("aria-puppy-check")?.scrollIntoView({ block: "start" }); }}
               className="btn-coral mt-6 inline-flex w-full max-w-[340px] justify-center bg-white px-6 py-3.5">Zistite, či už môže prísť</button>
