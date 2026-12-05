@@ -340,12 +340,12 @@ html.customer-android.customer-design #bookingPickerV37 .booking-day-v37{min-hei
 @media(max-width:350px){.design-friends-button.design-friends-inline{font-size:7.5px;flex-basis:auto;padding:2px 5px}.design-visit-footer .design-visit-entries{flex:1 1 0}}
 
 /* v336: one heading style and pass metadata above the ticket divider. */
-.design-ticket h2,.design-visits-title h2{font-family:inherit;font-size:16px!important;font-weight:800;letter-spacing:0;line-height:1.3;margin:0}
+.design-ticket h2,.design-visits-title h2,.customer-social-v223>h2{font-family:inherit;font-size:16px!important;font-weight:800;letter-spacing:0;line-height:1.3;margin:0}
 .design-ticket h2>span{font:inherit!important;letter-spacing:inherit}
 .design-ticket-usage{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;margin:9px 0 7px}
 .design-ticket-usage p{font-size:12px;line-height:1.4;margin:0;min-width:0}
 .design-ticket-usage .design-validity{font-size:9px;padding:5px 6px;flex:none;max-width:56%}
-@media(max-width:350px){.design-ticket h2,.design-visits-title h2{font-size:14px!important}.design-ticket-usage p{font-size:11px}.design-ticket-usage .design-validity{font-size:8px}}
+@media(max-width:350px){.design-ticket h2,.design-visits-title h2,.customer-social-v223>h2{font-size:14px!important}.design-ticket-usage p{font-size:11px}.design-ticket-usage .design-validity{font-size:8px}}
 
 /* v350: restore the original title and guarded close action, without chat. */
 .customer-design #bookingPickerV37.design-reservations-page .booking-picker-head-v37{display:flex!important;align-items:center!important}
@@ -390,7 +390,7 @@ html.customer-android.customer-design #bookingPickerV37 .booking-day-v37{min-hei
  box-shadow:0 8px 22px #29304012,0 2px 5px #2930400b!important;
 }
 .customer-design #designTicket.design-ticket::before,.customer-design #designTicket.design-ticket::after{display:none!important}
-.customer-design :is(.design-ticket h2,.design-visits-title h2,#designMyBookings h2),
+.customer-design :is(.design-ticket h2,.design-visits-title h2,#designMyBookings h2,.customer-social-v223>h2),
 .customer-design #bookingPickerV37 .booking-picker-week-label-v127{
  color:#1d2638!important;font-weight:850!important;text-shadow:none!important;
 }
@@ -1838,3 +1838,10 @@ html.customer-design #bookingPickerV37 .taxi-switch-v479>button{white-space:nowr
 #customerDesignModal.design-booking-compact-v486 :is(.design-edit-actions,.design-cancel-reasons)>button{min-height:44px;padding:5px 4px;font-size:12px;line-height:1.2}
 #customerDesignModal.design-booking-compact-v486 .design-edit-actions>button{gap:4px}
 #customerDesignModal.design-booking-compact-v486 .design-edit-dogs{margin-block-end:6px}
+
+/* Local hotfix: shared overview glass and heading; preserve compact social links. */
+html.booking-dock-v485 #bookingTab .customer-social-v223{background:var(--liquid-surface-v364)!important;border:0!important;box-shadow:var(--liquid-shadow-v364)!important}
+html.booking-dock-v485 #bookingTab .customer-social-v223.lg-v3-host{background:transparent!important;box-shadow:none!important}
+html.booking-dock-v485 #bookingTab .customer-social-v223>h2{margin:0 0 9px;white-space:normal;color:inherit}
+.booking-dock-menu:not([data-keyboard-focus=true]) .booking-dock-close{outline:none!important;box-shadow:none!important;background:transparent!important}
+.booking-dock-menu[data-keyboard-focus=true] .booking-dock-close:focus-visible{outline:2px solid #9b4777;outline-offset:-3px}

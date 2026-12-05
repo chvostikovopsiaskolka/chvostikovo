@@ -176,7 +176,8 @@ async function coldBootProof(browser,engine){
     await page.waitForTimeout(80);
     assert.equal(await head.evaluate(e=>e===window.__ariaHead&&window.__ariaStarts===0),true,'typing preserves the portrait without replay');
     if(motion==='no-preference')await page.screenshot({path:path.join(out,`signup-${engine.name()}-${width}-${locale}.png`),animations:'disabled'});
-    await page.evaluate(()=>{showAuth('login');loading(true);});
+    // Synthetic December decoration: independent of the month CI happens to run.
+    await page.evaluate(()=>{document.documentElement.classList.add('customer-boot-winter-v483');showAuth('login');loading(true);});
     const boot=page.locator('#loading .customer-boot-aria-v482');
     await boot.locator('img').evaluate(e=>e.decode());
     assert.equal(await boot.locator('.customer-boot-message-v474>span:first-child').textContent(),locale==='en'?'Just a few more steps to daycare':'Už len pár krokov a ste v škôlke');
@@ -206,7 +207,9 @@ async function coldBootProof(browser,engine){
      document.querySelectorAll('.customer-boot-paws-v474 svg').forEach(e=>e.getAnimations().forEach(a=>{a.pause();a.currentTime=1200}));
     },motion);
     assert(await page.locator('.customer-boot-paws-v474 svg').evaluateAll(nodes=>nodes.some(e=>parseFloat(getComputedStyle(e).opacity)>.1)),'paws remain visible in both motion modes');
-    if(motion==='no-preference')await page.screenshot({path:path.join(out,`loading-${engine.name()}-${width}-${locale}.png`),animations:'allow'});
+    const hat=await boot.locator('.customer-boot-portrait-v483').evaluate(e=>{const s=getComputedStyle(e,'::after'),r=e.getBoundingClientRect(),m=new DOMMatrix(s.transform);return{top:parseFloat(s.top)/r.height,angle:Math.atan2(m.b,m.a)*180/Math.PI,art:s.backgroundImage,width:parseFloat(s.width)/r.width};});
+    assert(Math.abs(hat.top+.30)<.005&&Math.abs(hat.angle+11)<.01&&Math.abs(hat.width-1.28)<.01&&hat.art.includes('svg'),'existing hat sits lower and follows the head tilt: '+JSON.stringify(hat));
+    await page.screenshot({path:path.join(out,`loading-${engine.name()}-${width}-${locale}-${motion}.png`),animations:'allow'});
     assert.equal(await page.evaluate(()=>{loading(false);return document.getElementById('loading').classList.contains('hidden')}),true,'loading finishes synchronously without waiting for Aria');
     assert.deepEqual(errors,[]);
     console.log('PASS Aria app portrait, copy, motion, input stability and real loading lifecycle',engine.name(),width,locale,motion);
