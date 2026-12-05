@@ -61,7 +61,7 @@
 #loading .customer-boot-portrait-v483{display:block;position:relative;grid-column:1;grid-row:1;margin-top:0}
 #loading .customer-boot-aria-v482 .customer-aria-bubble-v482{grid-column:2;grid-row:1;min-height:64px;max-width:none;margin-top:16px;white-space:normal;text-shadow:none;padding-block:12px 13px;align-content:center}
 html.customer-boot-winter-v483 #loading .customer-boot-portrait-v483::after{
- content:"";position:absolute;inset-inline-start:-8%;inset-block-start:-30%;width:128%;height:70%;
+ content:"";position:absolute;inset-inline-start:-8%;inset-block-start:-34%;width:128%;height:70%;
  background:var(--customer-winter-hat) center/100% 100% no-repeat;transform:rotate(-11deg);
  filter:drop-shadow(0 2px 2px #4e291e35);pointer-events:none;
 }

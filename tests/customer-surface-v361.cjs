@@ -25,7 +25,7 @@ assert(sw.includes('shell-'+ver.build));
 assert(!html.includes('?v=v360')&&!sw.includes('?v=v360'));
 assert(html.includes('customer-design.css?v='+ver.build));
 assert(css.includes('#authView.auth-shell[data-auth-mode="signup"]:not(.hidden)')&&css.includes('overflow-y:auto!important'),'signup owns scroll area');
-assert(css.includes('#customerLocaleInMenuV409{flex-direction:column'),'locale centered');
+assert(css.includes('#customerLocaleInMenuV409{flex-direction:row'),'locale uses one settings row');
 // CSS-only presentation contracts, independent of functional fixture state.
 assert(fs.readFileSync('customer-design.css','utf8').includes('.booking-day-v37[data-capacity-level="limited"]:not(.disabled):not(.selected):not(.booked){'),'late-contact yellow CSS must not exclude week-closed');
 assert(css.includes('html.customer-auth-glass-v386.customer-ios-auth-v410 body::before'));

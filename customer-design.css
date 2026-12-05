@@ -1007,8 +1007,8 @@ html.customer-auth-glass-v386.customer-ios-auth-v410 #authView>.auth-card>.lg-v3
  }
  #authView[data-auth-mode="signup"]>.auth-card{width:min(460px,100%)!important;margin:0 auto!important}
 }
-#customerLocaleInMenuV409{flex-direction:column;align-items:center!important;justify-content:center!important;gap:8px;text-align:center;padding:14px 12px}
-#customerLocaleInMenuV409 .customer-menu-locale-buttons{align-self:center;align-items:center;justify-content:center;margin:0 auto}
+#customerLocaleInMenuV409{flex-direction:row;align-items:center!important;justify-content:flex-start!important;gap:11px;text-align:start;padding:4px 7px}
+#customerLocaleInMenuV409 .customer-menu-locale-buttons{align-self:center;align-items:center;justify-content:center;margin:0}
 #customerLocaleInMenuV409 [data-customer-locale]{display:grid;place-items:center;line-height:1.2}
 #resendConfirmationV418{min-height:44px;white-space:normal;text-align:center;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 #resendConfirmationV418:focus-visible{outline:2px solid currentColor;outline-offset:2px}
@@ -1791,7 +1791,7 @@ html.customer-design.booking-dock-v485.design-reservations-open .bottom-nav #nav
 .booking-dock-card{padding:9px 13px 10px}
 .booking-dock-card header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-inline-start:5px}
 .booking-dock-card h2{margin:0;font-size:17px;line-height:1.2;font-weight:800}
-.booking-dock-close{inline-size:44px;min-block-size:44px;background:transparent;border:0;border-radius:0;color:#626775;font-size:17px;font-weight:600;line-height:1;box-shadow:none}
+.booking-dock-close{inline-size:44px;min-block-size:44px;background:transparent;border:0;border-radius:0;color:#626775;font-size:23px;font-weight:600;line-height:1;box-shadow:none;flex:none;position:relative;inset-block-start:-3px;inset-inline-start:5px;-webkit-tap-highlight-color:transparent}
 .booking-dock-row{display:flex;align-items:center;width:100%;box-sizing:border-box;min-height:48px;gap:11px;padding:4px 7px;border:0;border-top:1px solid #eddce6;background:transparent;color:#273042;text-align:start;font:inherit;font-weight:700;font-size:13px}
 .booking-dock-row>svg{width:19px;height:19px;flex:none;fill:none;stroke:#9b4777;stroke-width:1.7}
 .booking-dock-row>span{flex:1}
@@ -1819,7 +1819,8 @@ html.customer-design.booking-dock-v485 .bottom-nav:has(#navBookAddV220)>:is(butt
 .booking-dock-menu .booking-dock-close:not(:focus-visible){outline:none!important;box-shadow:none!important;background:transparent!important}
 .booking-dock-row[data-dock-action=menuLogout],.booking-dock-row[data-dock-action=menuLogout]>:is(svg,b){color:#ac2546;stroke:currentColor}
 .booking-dock-menu a.booking-dock-row{text-decoration:none}
-.booking-dock-locale{display:grid;justify-items:center;gap:4px;padding-block:8px;font-size:12px;font-weight:700;color:#633a54}
+.booking-dock-locale{gap:11px}
+.booking-dock-locale>span{line-height:1.2}
 .booking-dock-locale .customer-menu-locale-buttons{display:flex;gap:3px;padding:2px;border:1px solid #e5d3df;border-radius:999px;background:#fff2fa}
 .booking-dock-locale button{min-width:44px;min-height:44px;border:0;border-radius:999px;background:transparent;color:#673950;font-weight:750}
 .booking-dock-locale button[aria-pressed=true]{background:#fff;box-shadow:0 1px 5px #56234735}
@@ -1845,3 +1846,10 @@ html.booking-dock-v485 #bookingTab .customer-social-v223.lg-v3-host{background:t
 html.booking-dock-v485 #bookingTab .customer-social-v223>h2{margin:0 0 9px;white-space:normal;color:inherit}
 .booking-dock-menu:not([data-keyboard-focus=true]) .booking-dock-close{outline:none!important;box-shadow:none!important;background:transparent!important}
 .booking-dock-menu[data-keyboard-focus=true] .booking-dock-close:focus-visible{outline:2px solid #9b4777;outline-offset:-3px}
+
+/* Keep the glyph larger and nearer the corner without shrinking its touch area. */
+:is(#dogDetailsClose,#customerContactClose,#customerGradebookClose,#dogChoiceCloseV276,#dogSettingsCloseV36){min-inline-size:44px;min-block-size:44px;font-size:23px!important;translate:4px -3px;-webkit-tap-highlight-color:transparent}
+#customerDesignModal .design-modal-close{min-inline-size:44px;min-block-size:44px;font-size:23px;translate:4px -3px;-webkit-tap-highlight-color:transparent}
+#dogBasicFieldsV96 .dog-visibility-row-v488:not(.hidden){display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;margin-block-end:3px;min-block-size:44px;border-bottom:1px solid #e8d8e2}
+.dog-visibility-row-v488>div{min-width:0;text-align:start}
+.dog-visibility-row-v488 .push-switch{flex:none;min-inline-size:44px;min-block-size:44px}

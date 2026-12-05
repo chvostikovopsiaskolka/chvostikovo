@@ -240,7 +240,9 @@ async function assertOverviewDock({page,errors}){
  assert.equal(await deletion.getAttribute('rel'),'noopener noreferrer');
  assert.equal(await panel.locator('[data-dock-action=menuLogout]').evaluate(el=>getComputedStyle(el).color),'rgb(172, 37, 70)');
  assert.match(await panel.locator('footer').innerText(),/Beta [0-9.]+[\s\S]*© 20[0-9][0-9] Chvostíkovo/);
- assert.equal(await panel.getByRole('button',{name:'Zavrieť'}).evaluate(el=>getComputedStyle(el).fontSize),'17px');
+ const closeGeometry=await panel.getByRole('button',{name:'Zavrieť'}).evaluate(el=>{const box=el.getBoundingClientRect(),card=el.closest('.booking-dock-card').getBoundingClientRect();return{font:getComputedStyle(el).fontSize,top:box.top-card.top,right:card.right-box.right,width:box.width,height:box.height}});
+ assert.equal(closeGeometry.font,'23px','approved slightly larger close glyph');
+ assert(closeGeometry.top>=0&&closeGeometry.top<=8&&closeGeometry.right>=0&&closeGeometry.right<=9&&closeGeometry.width>=44&&closeGeometry.height>=44,'close remains in the upper corner with its whole touch target: '+JSON.stringify(closeGeometry));
  await panel.getByRole('button',{name:'EN',exact:true}).click();
  await panel.getByRole('heading',{name:'Settings'}).waitFor();
  assert.equal(await panel.getByRole('button',{name:'EN',exact:true}).getAttribute('aria-pressed'),'true');
@@ -275,8 +277,8 @@ async function assertHotfixV487(browser,engine){
   try{
    await page.evaluate(locale=>window.ChvostikovoLocale.setLanguage(locale),locale);
    const social=page.locator('#bookingTab .customer-social-v223'),heading=social.locator('h2');
-   await page.waitForFunction(()=>document.querySelector('#bookingTab .customer-social-v223>h2').textContent.startsWith('Like'));
-   assert.equal(await heading.textContent(),locale==='en'?'Like · Follow Chvostíkovo on social media':'Like · Sledujte Chvostíkovo na sociálnych sieťach');
+   await page.waitForFunction(()=>document.querySelector('#bookingTab .customer-social-v223>h2').textContent.startsWith('👍'));
+   assert.equal(await heading.textContent(),locale==='en'?'👍 Follow Chvostíkovo':'👍 Sledujte Chvostíkovo');
    await social.locator(':scope>.lg-v3-material').waitFor({state:'attached'});
    const style=await heading.evaluate(e=>{const props=['fontSize','fontFamily','fontWeight','lineHeight','color'],a=getComputedStyle(e),b=getComputedStyle(document.querySelector('#designNearest h2'));return props.map(p=>[p,a[p],b[p]]);});
    assert(style.every(([,a,b])=>a===b),'social heading matches the actual card heading: '+JSON.stringify(style));
@@ -289,6 +291,7 @@ async function assertHotfixV487(browser,engine){
     const trigger=page.locator('#'+id),panel=page.locator('#bookingDockMenuV485');
     const clean=async()=>{const v=await panel.locator('.booking-dock-close').evaluate(e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();return{outline:s.outlineStyle,border:s.borderTopWidth,bg:s.backgroundColor,shadow:s.boxShadow,w:r.width,h:r.height,text:e.textContent,label:e.getAttribute('aria-label')};});assert.equal(v.outline,'none');assert.equal(v.border,'0px');assert.equal(v.bg,'rgba(0, 0, 0, 0)');assert.equal(v.shadow,'none');assert(v.w>=44&&v.h>=44);assert.equal(v.text,'×');assert.equal(v.label,locale==='en'?'Close':'Zavrieť');};
     await trigger.tap();await clean();
+    if(id==='bookingDockSettingsV485')assert(await panel.locator('.booking-dock-locale').evaluate(e=>e.previousElementSibling.contains(document.getElementById('bookingDockPushV485'))&&e.nextElementSibling.dataset.dockAction==='menuLogout'&&e.firstElementChild.getBoundingClientRect().left<e.lastElementChild.getBoundingClientRect().left),'Language inline below notifications with buttons left, before sign-out');
     await panel.screenshot({path:path.join(out,`menu-${id}-${engine}-${width}-${locale}.png`)});
     await panel.locator('.booking-dock-close').tap();assert(await panel.isHidden());
     await trigger.evaluate(e=>e.click());await clean();
@@ -304,10 +307,30 @@ async function assertHotfixV487(browser,engine){
   }finally{await context.close();}
  }
 }
+async function assertDogVisibilityV488(browser,engine){
+ const {page,context,errors}=await fixture(browser,2,320,engine);
+ try{
+  await page.evaluate(()=>{state.data.dogs[0].share_name_photo=true;state.data.dogs[1].share_name_photo=false;window.__visibilityWrites=[];window.__rejectVisibility=false;const old=window.fetch;window.fetch=async (url,options={})=>{let body=null;try{body=JSON.parse(options.body)}catch{}if(body?.action!=='set_photo_visibility')return old(url,options);window.__visibilityWrites.push(body);return new Response(JSON.stringify(window.__rejectVisibility?{error:'synthetic refusal'}:{ok:true}),{status:window.__rejectVisibility?400:200});};});
+  const panel=page.locator('#bookingDockMenuV485'),dialog=page.locator('#dogDetailsModal'),toggle=dialog.locator('#privacyToggle');
+  async function open(id){await page.evaluate(id=>{state.selectedDogId=id;renderAll();},id);await page.locator('#bookingDockDogV485').tap();await panel.locator('[data-dock-action=menuDogDetails]').tap();const chooser=page.locator('#dogChoiceModalV276');if(await chooser.isVisible())await chooser.getByRole('button',{name:id===1?'Bella':'Iris'}).click();await dialog.waitFor();}
+  await open(2);
+  assert.equal(await dialog.locator('#dogName').inputValue(),'Iris');assert.equal(await toggle.getAttribute('aria-checked'),'false');
+  assert(await toggle.evaluate(e=>{const r=e.closest('.privacy-row'),n=document.getElementById('dogName');return r.nextElementSibling.contains(n)&&r.firstElementChild.getBoundingClientRect().left<e.getBoundingClientRect().left&&e.getBoundingClientRect().width>=44}));
+  await toggle.click();await toggle.locator('xpath=self::*[@aria-checked="true" and not(@disabled)]').waitFor();
+  assert.deepEqual(await page.evaluate(()=>window.__visibilityWrites),[{action:'set_photo_visibility',dog_id:2,granted:true}]);
+  await page.evaluate(()=>{window.__rejectVisibility=true});await toggle.click();await toggle.locator('xpath=self::*[@aria-checked="true" and not(@disabled)]').waitFor();
+  assert.deepEqual(await page.evaluate(()=>state.data.dogs.map(d=>d.share_name_photo)),[true,true]);
+  assert.deepEqual(await page.evaluate(()=>window.__visibilityWrites[1]),{action:'set_photo_visibility',dog_id:2,granted:false});
+  await dialog.locator('#dogDetailsClose').tap();await open(1);assert.equal(await toggle.getAttribute('aria-checked'),'true');await dialog.locator('#dogDetailsClose').tap();
+  await page.locator('#bookingDockSettingsV485').tap();await panel.locator('[data-dock-action=menuLegal]').tap();await page.locator('#dogSettingsModalV36').waitFor();
+  assert.equal(await page.locator('#dogSettingsModalV36 #privacyToggle, #settingsPrivacyToggleV99').count(),0,'consents has no copy of the switch');
+  assert.deepEqual(errors,[]);console.log('PASS v488 dog #2 privacy scope, rollback, original dog and legal menu',engine);
+ }finally{await context.close();}
+}
 (async()=>{
  for(const type of process.env.V3_ENGINE==='webkit'?[webkit]:process.env.V3_ENGINE==='chromium'?[chromium]:[chromium,webkit]){
  let browser;const engine=type.name();
- if(process.argv.includes('--hotfix-only')){browser=await launch(type);try{await assertHotfixV487(browser,engine);}finally{await browser.close();}continue;}
+ if(process.argv.includes('--hotfix-only')){browser=await launch(type);try{await assertHotfixV487(browser,engine);await assertDogVisibilityV488(browser,engine);}finally{await browser.close();}continue;}
  if(process.argv.includes('--dock-only')){
   browser=await launch(type);
   try{for(const width of [320,390]){const sample=await fixture(browser,1,width,engine);try{await assertOverviewDock(sample);}finally{await sample.context.close();}}}
@@ -386,6 +409,7 @@ async function assertHotfixV487(browser,engine){
  if(dogs===1&&width===390&&!process.env.V3_BASELINE&&
     ((engine==='webkit'&&process.env.V3_LOW_CONTEXT)||engine==='chromium')){
   await assertHotfixV487(browser,engine);
+  await assertDogVisibilityV488(browser,engine);
   const dockSample=await fixture(browser,1,390,engine);
   try{await assertOverviewDock(dockSample);}finally{await dockSample.context.close();}
   for(const winterDogs of [1,2])for(const winterWidth of [320,390])for(const winterLocale of ['sk','en']){

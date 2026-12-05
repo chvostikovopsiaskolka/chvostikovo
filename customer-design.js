@@ -602,10 +602,10 @@
         const push=notifications.querySelector('button');push.setAttribute('aria-label',label);
         push.setAttribute('aria-checked',String(!!state.pushEnabled));push.classList.toggle('active',!!state.pushEnabled);
         card.append(notifications);
-        addRow('menuLogout','ci-logout','Odhlásiť sa','Sign out');
         const localeSource=byId('customerLocaleInMenuV409'),locale=localeSource?.cloneNode(true);
         if(locale){
-          locale.removeAttribute('id');locale.classList.add('booking-dock-locale');
+          locale.removeAttribute('id');locale.classList.add('booking-dock-row','booking-dock-locale');
+          const language=bookingDockLabelV485('Jazyk','Language');locale.setAttribute('aria-label',language);locale.lastElementChild.textContent=language;
           for(const choice of locale.querySelectorAll('button[data-customer-locale]')){
             const chosen=choice.dataset.customerLocale;
             choice.setAttribute('aria-pressed',String(document.documentElement.lang===chosen));
@@ -617,6 +617,7 @@
           }
           card.append(locale);
         }
+        addRow('menuLogout','ci-logout','Odhlásiť sa','Sign out');
         const footer=document.createElement('footer');footer.className='booking-dock-footer';
         footer.append(
           document.createElement('div'),
