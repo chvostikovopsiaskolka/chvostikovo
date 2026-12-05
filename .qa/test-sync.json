@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "ec8757ec3df15f5a95eeb92b05134fed34aa02af",
-  "fingerprint": "de9af04c7d655e5359db08665678d09dd4122fa2f2f1450b0c3a716a7c50a9c1",
+  "fingerprint": "32a33af22b9761be846d3b88ce2a0aa110c7f79010ca9aaca94386afc953bcd2",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Approved v486 customer-only hotfix. Existing settings actions surfaced directly, smaller dock/social links, only one alternating calendar strand, white selected date/free text and true capacity fills, plain transport labels, centered loader hat, compact edit and cancellation dialogs and direct calendar handoff only after cancellation succeeds. Preserve back end, auth, cutoff, account and dog scope, failure cases and all native CI gates.",
@@ -122,9 +122,11 @@
     },
     {
       "path": "tests/customer-android-dock-v389-browser.cjs",
-      "status": "current",
-      "digest": "3f050cf9c69fa9aa3d6ed944665660358ba534ee92ff6b81475b48be1face387",
-      "evidence": "Exact test bytes unchanged from verified v485. Current user behavior and all historic functional/security regressions remain under the existing required workflow."
+      "status": "updated",
+      "digest": "469b53da93db62542d8930e997138cd7ce741f4104deb6fce04cb1528216f9dd",
+      "evidence": "Wait for the actual open, expanded, settled icon state instead of wall-clock sleep; identical 1.19 minimum scale, exact reduced-motion none, fixed dock geometry and all other assertions retained.",
+      "approvedContract": "Preserve existing expanded dock icon, animation, geometry, access and reduced-motion behavior while compacting customer navigation.",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-auth-glass-v386-browser.cjs",

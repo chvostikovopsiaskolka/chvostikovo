@@ -128,7 +128,9 @@ if([320,390].includes(width)){
 await page.evaluate(()=>scrollTo(0,document.body.scrollHeight));await page.waitForTimeout(100);assert.deepEqual(await nav.boundingBox(),before);
 if(width===390){
  const newDock=page.locator('#bookingDockSettingsV485'),icon=newDock.locator('>:is(svg,.nav-icon-v36)');
- await newDock.click();await page.waitForTimeout(440);assert.deepEqual(await nav.boundingBox(),before);
+ await newDock.click();
+ await page.waitForFunction(()=>{const button=document.getElementById('bookingDockSettingsV485'),icon=button?.querySelector(':scope>:is(svg,.nav-icon-v36)');return button?.getAttribute('aria-expanded')==='true'&&document.getElementById('bookingDockMenuV485')?.open&&!button.classList.contains('nav-feedback-v476')&&icon&&parseFloat(getComputedStyle(icon).scale)>=1.19;},null,{timeout:3500});
+ assert.deepEqual(await nav.boundingBox(),before);
  assert.equal(await icon.count(),1);assert.equal(await newDock.locator('svg').count(),1);
  assert(parseFloat(await icon.evaluate(el=>getComputedStyle(el).scale))>=1.19);
  await page.emulateMedia({reducedMotion:'reduce'});await page.waitForFunction(()=>getComputedStyle(document.querySelector('#bookingDockSettingsV485>:is(svg,.nav-icon-v36)')).scale==='none');
