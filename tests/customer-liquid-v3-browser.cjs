@@ -232,7 +232,8 @@ async function assertOverviewDock({page,errors}){
  assert(await page.locator('#bookingTab .customer-social-links-v223>a').evaluateAll(nodes=>nodes.length===2&&nodes.every(el=>{const h=el.getBoundingClientRect().height;return h>=44&&h<=48;})));
  const settings=page.locator('#bookingDockSettingsV485'),panel=page.locator('#bookingDockMenuV485');
  await page.evaluate(()=>{window.__dockPushToggles=0;window.ChvoNative={...window.ChvoNative,active:true,togglePush:async()=>{state.pushEnabled=!state.pushEnabled;window.__dockPushToggles++;}};});
- await settings.click();
+ // Native focus return is defined from the focused invoker; WebKit touch does not focus buttons.
+ await settings.focus();await settings.click();
  assert.deepEqual(await panel.locator('[data-dock-action]').evaluateAll(nodes=>nodes.map(el=>el.dataset.dockAction)),['menuContact','menuLegal','menuGuideV358','menuLogout']);
  const deletion=panel.getByRole('link',{name:'Požiadať o vymazanie účtu'});
  assert.equal(await deletion.getAttribute('href'),'https://chvostikovo.sk/ochrana-osobnych-udajov#vymazanie-uctu');
@@ -297,7 +298,7 @@ async function assertHotfixV487(browser,engine){
     // Keyboard activation of the invoker must also retain the initial indicator.
     await trigger.focus();await page.keyboard.press('Enter');
     assert(await panel.locator('.booking-dock-close').evaluate(e=>e===document.activeElement&&getComputedStyle(e).outlineStyle==='solid'));
-    await page.keyboard.press('Escape');assert(await panel.isHidden());
+    await page.keyboard.press('Escape');assert(await panel.isHidden());assert(await trigger.evaluate(e=>document.activeElement===e),'keyboard invoker focus restored');
    }
    assert.deepEqual(errors,[]);console.log('PASS v487 social glass/heading + both close controls touch/programmatic/keyboard',engine,width,locale);
   }finally{await context.close();}
