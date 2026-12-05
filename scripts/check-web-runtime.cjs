@@ -165,6 +165,38 @@ async function activateFixtureControl(control) {
   }
 }
 
+// The daycare gallery deliberately scrolls whenever it is visible. An
+// element-stability click can wait forever on the moving button in WebKit.
+// Hit-test the live viewport, then tap the moving photo like a visitor.
+async function activateMovingDaycarePhoto(track) {
+  const page=track.page();
+  const target=await track.evaluate(async el=>{
+    el.scrollIntoView({block:'center',behavior:'instant'});
+    let lastY=null,stable=0;
+    return await new Promise((resolve,reject)=>{
+      const started=performance.now();
+      const frame=()=>{
+        const r=el.getBoundingClientRect(), y=Math.round(r.top+Math.min(r.height/2,120));
+        stable=y===lastY?stable+1:0;lastY=y;
+        if(stable>=2&&y>20&&y<innerHeight-30){
+          for(const fraction of [.5,.32,.68,.18,.82]){
+            const x=Math.round(r.left+r.width*fraction),hit=document.elementFromPoint(x,y);
+            const button=hit?.closest('button[aria-label^="Otvoriť fotografiu"]');
+            if(!button||!el.contains(button)||button.hasAttribute('data-aria-lead-highlight'))continue;
+            const b=button.getBoundingClientRect(),src=button.querySelector('img')?.getAttribute('src');
+            if(src&&x-b.left>=24&&b.right-x>=24){resolve({x,y,src});return;}
+          }
+        }
+        if(performance.now()-started>5000){reject(new Error('No visible moving daycare photo was reachable by touch'));return;}
+        requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    });
+  });
+  await page.touchscreen.tap(target.x,target.y);
+  await page.waitForFunction(src=>document.querySelector('[data-photo-lightbox-image]')?.getAttribute('src')===src,target.src,{timeout:5000});
+}
+
 // Exercise the actual visible radio and next button; settle scrolling before
 // clicking so a moving viewport or fixed mobile dock cannot intercept it.
 async function advanceLeadContact(form) {
@@ -3144,9 +3176,8 @@ async function assertReviewCandidate(browser,engine){
               }
             }
             if (url.pathname==='/' || isAriaPage) {
-              const moving=page.locator('[data-gesture-track="photos"] button[aria-label^="Otvoriť fotografiu"]');
-              await moving.first().scrollIntoViewIfNeeded();
-              await moving.first().click();
+              const moving=page.locator('[data-gesture-track="photos"]').first();
+              await activateMovingDaycarePhoto(moving);
               await verifyLightbox();
             }
             if (url.pathname==='/') {
