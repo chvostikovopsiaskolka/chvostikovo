@@ -98,8 +98,19 @@ async function scenario(count){
     assert.equal(run('state.data.reservations[0].status'),'cancelled','linked reservation is removed immediately too');
     assert.equal(run('futureItems().length'),0,'cancelled reservation cannot reappear as legacy');
     assert.equal(run('cancelPayload.reason'),choice==='none'?null:choice==='illness'?'Psík ochorel':'Chcem zmeniť termín');
-    if(choice==='reschedule')assert(!w.document.getElementById('bookingPickerV37').classList.contains('hidden'));
+    if(choice==='reschedule'){
+      assert(!w.document.getElementById('bookingPickerV37').classList.contains('hidden'));
+      assert.equal(w.document.activeElement.id,'bookingPickerTitleV37','focus goes to the calendar after cancellation succeeds');
+      assert.equal(run('state.selectedDogId'),1,'replacement is for the cancelled reservation dog');
+      if(count===2)assert.equal(w.document.querySelector('[data-compact-dog="1"]').getAttribute('aria-pressed'),'true','does not book both dogs by default');
+      w.closeBookingPickerV305();
+    }
   }
+  run(`state.data=JSON.parse(${JSON.stringify(originalBookingFixture)});window.closeBookingPickerV305();api=async()=>{throw new Error('Cancel failed');};renderDays();`);
+  const failedRebook=run("cancelBooking({dataset:{request:'70',reservation:''}})");
+  w.document.querySelector('[data-cancel-reason="reschedule"]').click();await failedRebook;
+  assert(w.document.getElementById('bookingPickerV37').classList.contains('hidden'),'a failed cancellation must not open a new booking');
+  assert.equal(run('state.data.requests[0].status'),'approved','original booking remains intact when cancel fails');
   run(`state.data=JSON.parse(${JSON.stringify(originalBookingFixture)});state.data.requests[0].taxi_mode='pickup_dropoff';state.data.requests[0].taxi_amount=10;renderDays();`);
   w.document.querySelector('#weekDays [data-taxi-request]').click();let taxiCancel=w.document.getElementById('taxiEditCancelV329');assert(!taxiCancel.classList.contains('hidden'));assert.equal(w.document.querySelectorAll('#weekDays .design-taxi-cancel').length,0);assert.equal([...w.document.querySelectorAll('[data-edit-taxi]')].filter(b=>!b.hidden).length,2);
   run("authFetch=async(path,opts)=>{globalThis.taxiPayload=JSON.parse(opts.body);return {reservation_id:700,changed:true}};");

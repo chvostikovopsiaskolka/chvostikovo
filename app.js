@@ -83,8 +83,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v485';
-const APP_VERSION='2.0.158';
+const APP_BUILD='v486';
+const APP_VERSION='2.0.159';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -844,7 +844,17 @@ async function cancelBooking(btn){
     return;
   }
   if(btn.disabled)return;btn.disabled=true;
-  try{loading(true);await api({action:'cancel_booking',request_id:requestId,reservation_id:reservationId,reason});if(accountId!==state.session?.user?.id)return;const linkedId=reservationId||Number(row.reservation_id)||0,reservation=(state.data?.reservations||[]).find(r=>Number(r.id)===linkedId);row.status='cancelled';if(reservation)reservation.status='cancelled';if(linkedId)for(const request of state.data?.requests||[])if(Number(request.reservation_id)===linkedId)request.status='cancelled';renderUpcoming();renderDays();renderMessages();renderPassSummary();toast(reasonChoice==='reschedule'?'Rezervácia bola zrušená. Vyberte nový termín.':'Rezervácia bola zrušená.');queueCustomerSync('bookings',80);if(reasonChoice==='reschedule'){window.openBookingPickerV37?.();requestAnimationFrame(()=>{$('bookingPickerDaysV37')?.scrollIntoView({block:'start',behavior:'smooth'});});}}catch(e){toast(e.message)}finally{btn.disabled=false;loading(false)}
+  let rebookDogId=null;
+  try{loading(true);await api({action:'cancel_booking',request_id:requestId,reservation_id:reservationId,reason});if(accountId!==state.session?.user?.id)return;const linkedId=reservationId||Number(row.reservation_id)||0,reservation=(state.data?.reservations||[]).find(r=>Number(r.id)===linkedId);row.status='cancelled';if(reservation)reservation.status='cancelled';if(linkedId)for(const request of state.data?.requests||[])if(Number(request.reservation_id)===linkedId)request.status='cancelled';renderUpcoming();renderDays();renderMessages();renderPassSummary();toast(reasonChoice==='reschedule'?'Rezervácia bola zrušená. Vyberte nový termín.':'Rezervácia bola zrušená.');queueCustomerSync('bookings',80);if(reasonChoice==='reschedule')rebookDogId=Number(row.dog_id)||null;}catch(e){toast(e.message)}finally{btn.disabled=false;loading(false)}
+  if(rebookDogId&&accountId===state.session?.user?.id){
+    if(state.activeTab!=='booking')switchTab('booking');
+    window.openBookingPickerV37?.(rebookDogId);
+    if(!$('bookingPickerV37')?.classList.contains('hidden')){
+      const title=$('bookingPickerTitleV37');
+      title?.setAttribute('tabindex','-1');
+      title?.focus({preventScroll:true});
+    }
+  }
 }
 async function cancelTaxiV326(btn){
   if(btn.disabled)return;
@@ -3009,7 +3019,7 @@ async function evaluate(){if(!state.session||!state.data)return;window.__custome
       const mode=pickerTaxiV254(date,d.id),open=expandedDate===date,active=mode!=='none';
       const attrs=' data-taxi-date="'+date+'" data-taxi-dog="'+Number(d.id)+'"';
       const choice=(id,label)=>'<button type="button" data-taxi-mode="'+id+'"'+attrs+' aria-pressed="'+(mode===id)+'">'+label+'</button>';
-      return '<div class="taxi-dog-v459">'+(pairBookingV254?'<strong>'+esc(d.name)+'</strong>':'')+'<div class="taxi-grid-v459 taxi-switch-v479" role="group" aria-label="Odvoz"><button type="button" data-taxi-none="true"'+attrs+' aria-pressed="'+(!active&&!open)+'">Bez odvozu</button><button type="button" data-taxi-toggle="'+date+'"'+attrs+' aria-expanded="'+open+'" aria-pressed="'+(active||open)+'">🚕 S odvozom</button></div>'+(open?'<div class="taxi-grid-v459 taxi-directions-v459">'+choice('pickup','Do škôlky')+choice('pickup_dropoff','Do/zo škôlky')+choice('dropoff','Zo škôlky')+'</div>':'')+'</div>';
+      return '<div class="taxi-dog-v459">'+(pairBookingV254?'<strong>'+esc(d.name)+'</strong>':'')+'<div class="taxi-grid-v459 taxi-switch-v479" role="group" aria-label="Odvoz"><button type="button" data-taxi-none="true"'+attrs+' aria-pressed="'+(!active&&!open)+'">Bez odvozu</button><button type="button" data-taxi-toggle="'+date+'"'+attrs+' aria-expanded="'+open+'" aria-pressed="'+(active||open)+'">S odvozom</button></div>'+(open?'<div class="taxi-grid-v459 taxi-directions-v459">'+choice('pickup','Do škôlky')+choice('pickup_dropoff','Do/zo škôlky')+choice('dropoff','Zo škôlky')+'</div>':'')+'</div>';
     }).join('');
   }
   // Read-only estimate, never a booking or a debit. Uncertain assignments omit the ordinal.
