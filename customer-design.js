@@ -603,7 +603,7 @@
         const label=bookingDockLabelV485('Upozornenia','Notifications');notifications.children[1].textContent=label;
         const push=notifications.querySelector('button');push.setAttribute('aria-label',label);
         push.setAttribute('aria-checked',String(!!state.pushEnabled));push.classList.toggle('active',!!state.pushEnabled);
-        card.append(notifications);
+
         if(document.documentElement.classList.contains('customer-winter-v480')){
           const row=document.createElement('label');row.className='booking-dock-row winter-lights-setting';
           const title=document.createElement('span');title.textContent=bookingDockLabelV485('Preblikávanie svetielok','Twinkling lights');
@@ -616,6 +616,7 @@
           row.append(title,toggle);card.append(row);
         }
 
+        card.append(notifications);
         const localeSource=byId('customerLocaleInMenuV409'),locale=localeSource?.cloneNode(true);
         if(locale){
           locale.removeAttribute('id');locale.classList.add('booking-dock-row','booking-dock-locale');
