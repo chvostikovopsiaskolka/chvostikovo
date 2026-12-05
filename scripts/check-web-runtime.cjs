@@ -3200,7 +3200,9 @@ async function assertReviewCandidate(browser,engine){
                 const crownRect = crown.getBoundingClientRect();
                 const descriptionRect = description.getBoundingClientRect();
                 const reviewsRect = reviews.getBoundingClientRect();
-                const reviewCard = reviews.querySelector('[data-review-pair="0"] figure');
+                // The public carousel has real indexed pairs and inert copies; the
+                // isolated TEST route still uses the original unpaired track.
+                const reviewCard = reviews.querySelector('[data-review-pair="0"] figure') ?? reviews.querySelector('figure');
                 const reviewCardRect = reviewCard?.getBoundingClientRect();
                 const headlineRect = headline.getBoundingClientRect();
                 const caretakerHeadingRect = caretakerHeading.getBoundingClientRect();
@@ -3254,7 +3256,7 @@ async function assertReviewCandidate(browser,engine){
                      (!!reviewCard && getComputedStyle(reviewCard).borderTopWidth === '1px' &&
                       getComputedStyle(reviewCard).boxShadow.includes('rgba(') &&
                       parseFloat(getComputedStyle(reviewTrack).paddingTop) >= 9),
-                  reviewLinkSize: parseFloat(getComputedStyle(reviewTrack?.querySelector('[data-review-pair="0"] figure button') || reviews).fontSize),
+                  reviewLinkSize: parseFloat(getComputedStyle(reviewCard?.querySelector('button') || reviews).fontSize),
                   photoApprovedAssets: photoImages.length === 2 &&
                     !!photoImages[0]?.getAttribute('src')?.includes('lead-review-border-collies') &&
                     !!photoImages[1]?.getAttribute('src')?.includes('lead-review-retrievers-aussie') &&

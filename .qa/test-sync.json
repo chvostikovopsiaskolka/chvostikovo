@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "3a727d1303365292202a372c0ad3f0a9db827617",
-  "fingerprint": "cb500f4a04f8e892cd5980d0f017d6aff6f4883b5b55c6c9c4627fd96676f7a4",
+  "fingerprint": "88a26a5547a185efd9bf08748829bd04436f9cbbe6b413552df91095cb6c6f01",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared review renderer and visit content/forms affect SK HOME, paid LEAD, Puppy, EN and TEST. Keep full required browser and tracking checks. Release R1 paid Hero assertion identified an inert loop copy ahead of real index zero; selectors must address the real deck. Approved R2 adds single-outline dog artwork, revises Falco and Puppy review placement, and aligns the existing heading grammar. Existing supplemental mobile-dock structural guard was updated only for the approved order and native real-pair tags; the unchanged controls, link intent, and form semantics remain required. Local execution passed. Final HOME-only Falco visual revision caps the desktop card at 1000px, retains Puppy detail at 1120px, and leaves 390px mobile at the same 358px; all eight Chromium/WebKit geometry cases passed.",
@@ -29,8 +29,8 @@
     {
       "path": "scripts/check-web-runtime.cjs",
       "status": "updated",
-      "digest": "3b6031d4ec769265394469b0efb7ada6c9d5e7d663f4fe63436e64a2b8f7fb21",
-      "evidence": "Exact scope is 24 Chromium and WebKit checks of 4 public routes, at 320/390/1440, with arrow and keyboard wrap both ways, reduced motion, stable no-autoplay and matched note fills. Chromium native mobile touch passed at the paid route. Updated existing broad browser regression for physical loop copies and canonical testimonials. Local exact browser functions confirmed paid Hero real review order, puppy portrait bytes/source/filters, and preserved HOME/paid first-visit form flow with outgoing requests blocked.",
+      "digest": "b8e3d32e552ce6fde8bd227e9bd8a5672ba36fac0aa119381e28d684f30a4b3f",
+      "evidence": "Exact scope is 24 Chromium and WebKit checks of 4 public routes, at 320/390/1440, with arrow and keyboard wrap both ways, reduced motion, stable no-autoplay and matched note fills. Chromium native mobile touch passed at the paid route. Updated existing broad browser regression for physical loop copies and canonical testimonials. Local exact browser functions confirmed paid Hero real review order, puppy portrait bytes/source/filters, and preserved HOME/paid first-visit form flow with outgoing requests blocked. R2 TEST Aria runtime failed both browsers because its unpaired legacy track has no index-zero slide. Exact first-fold sample reproduced the false old result using R3 Pages; selecting the actual legacy first figure restores its geometry and original guards without modifying the product.",
       "approvedContract": "Manual upper cards must wrap smoothly in both directions and use warm HOME notes. All real reviews, tests, destination forms and lower carousel remain intact. R2 places Monty only at two approved SK contact forms, Dante at HOME pricing, and Falco after lower reviews; Puppy extra reviews go directly below prices, original image bytes stay unchanged. Correct shared Slovak title.",
       "securityPreserved": true,
       "assertions": [
@@ -53,6 +53,11 @@
           "scenario": "Approved SK dog content and Puppy partition",
           "before": "HOME Falco before first visit, no named contact/pricing dogs, and Puppy shared all reviews above pricing.",
           "after": "Falco immediately follows lower reviews; traced forms remain functional with Monty at the approved spots, Dante prices preserved, correct shared heading and independent Puppy lower reviews."
+        },
+        {
+          "scenario": "Legacy TEST first-fold review geometry",
+          "before": "The shared assertion required an indexed pair on the intentionally unchanged TEST track, which has no pairs.",
+          "after": "Use the canonical real pair when present and the original first figure on the unpaired TEST track; retain the exact geometric and form assertions."
         }
       ],
       "retained": [
