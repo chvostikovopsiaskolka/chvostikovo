@@ -3,7 +3,10 @@
   z-index: 1;
   isolation: isolate;
   display: grid;
-  grid-template-columns: clamp(64px, 23%, 116px) minmax(0, 1fr);
+  --monty-column: clamp(65px, 22%, 128px);
+  --monty-height: clamp(103px, 35vw, 150px);
+  grid-template-columns: var(--monty-column) minmax(0, 1fr);
+  min-height: calc(var(--monty-height) - 7px);
   column-gap: clamp(10px, 3vw, 22px);
   align-items: center;
   width: 100%;
@@ -16,8 +19,8 @@
   bottom: -7px;
   inset-inline-start: 4px;
   display: block;
-  width: clamp(64px, 23%, 116px);
-  height: clamp(96px, 33vw, 142px);
+  width: var(--monty-column);
+  height: var(--monty-height);
   object-fit: contain;
   object-position: 76% bottom;
   filter: drop-shadow(0 3px 4px #6d481c48);
@@ -25,13 +28,13 @@
 }
 .monty-contact__bubble {
   --dog-tail-width: clamp(15px, 4vw, 28px);
-  --dog-tail-y: 60%;
+  --dog-tail-y: 48%;
   --dog-rim: #e5bf8b;
   --dog-glass-start: #fffdfa;
   --dog-glass-end: #fff4df;
   grid-column: 2;
   min-width: 0;
-  padding: .65rem .5rem .7rem;
+  padding: .5rem .45rem .55rem;
   text-align: center;
   font-size: clamp(.8rem, 3.35vw, 1rem);
   font-weight: 450;
@@ -46,11 +49,16 @@
   letter-spacing: -.025em;
   line-height: 1.23;
   text-wrap: balance;
+  color: #171717;
 }
-.monty-contact__question span {
-  color: #ffa414;
-  text-shadow: 0 .4px .3px #a85716;
+.monty-contact__call {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  column-gap: .4rem;
 }
+.monty-contact__call > span { white-space: nowrap; }
 .monty-contact__bubble p strong {
   color: #a8246f;
   font-weight: 700;
@@ -60,14 +68,14 @@
   justify-content: center;
   align-items: center;
   min-height: 44px;
-  margin: .1rem auto;
-  padding: .3rem .85rem;
+  padding: .15rem .48rem;
   border-radius: 100vw;
   background: #a8246f;
   color: #fff;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1;
+  font-size: .92em;
   white-space: nowrap;
 }
 .monty-contact__phone:focus-visible {
@@ -75,8 +83,9 @@
   outline-offset: 3px;
 }
 @media (min-width: 640px) {
-  .monty-contact { padding-bottom: 1.15rem; }
-  .monty-contact__bubble { padding: .75rem 1rem; }
+  .monty-contact { --monty-height: 176px; padding: .4rem 0 1rem; }
+  .monty-contact__bubble { padding: .6rem 1rem; }
+  .monty-contact__phone { padding-inline: .7rem; }
 }
 .monty-contact__bubble:not([data-dog-speech-ready="true"]) {
   border-radius: 22px;

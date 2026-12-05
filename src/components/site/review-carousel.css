@@ -1,4 +1,4 @@
-/* Only the upper placements opt in. Native scroll-snap keeps touch swipes
+/* Only approved placements opt in. Native scroll-snap keeps touch swipes
    and vertical page scrolling native. Use identical blur and scale on both
    sides to avoid a flip as a card moves through the center. */
 .review-depth-stage {

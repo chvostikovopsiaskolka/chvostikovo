@@ -136,7 +136,7 @@ function Index() {
         <Partners />
         <UsefulInfo />
         <PhotoStrip />
-        <div id="kontakt" className="scroll-mt-24"><InquirySection allScreens matchHero compact narrowDesktop title={INQUIRY_TITLE} /></div>
+        <div id="kontakt" className="scroll-mt-24"><InquirySection allScreens matchHero compact narrowDesktop monty="home-contact" title={INQUIRY_TITLE} /></div>
       </main>
       <Footer />
       {directInquiryOpen && (

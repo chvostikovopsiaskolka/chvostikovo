@@ -451,7 +451,7 @@ function ReviewCarousel({ reviews, hero = false, language = "sk", editorialUpdat
   );
 }
 
-/** One or two real reviews per slide. Native touch scrolling, no timer or duplicated reviews. */
+/** One or two real reviews per slide. Native touch scrolling, no autoplay; loop copies are inert. */
 function ManualReviewCarousel({ reviews, language, pageSize = 2, depth = false, editorialUpdates = false, newPublicPhotos = false }: { reviews: typeof REVIEWS; language: "sk" | "en"; pageSize?: 1 | 2; depth?: boolean; editorialUpdates?: boolean; newPublicPhotos?: boolean }) {
   const track = useRef<HTMLDivElement>(null);
   const target = useRef<number | null>(null);
@@ -791,6 +791,7 @@ export function Reviews({ reviews, variant = "default", language = "sk", manualP
     ? [...(language === "en" ? HERO_LEADING_REVIEWS_EN : HERO_LEADING_REVIEWS_SK), ...selectedReviews]
     : selectedReviews;
   const afterPricing = variant === "after-pricing";
+  const lowerHomeDepth = pathname === "/" && language === "sk" && afterPricing && reviewGroup === "lower";
   if (visibleReviews.length === 0) return null;
   return (
     <section id={reviewGroup === "lower" ? t("recenzie-dalsie", "more-reviews") : t("recenzie", "reviews")} data-review-group={reviewGroup} className={"relative scroll-mt-24 " + (afterPricing ? "overflow-hidden bg-white pt-6 pb-8 sm:pt-10 sm:pb-10" : variant === "lead" ? "overflow-hidden bg-white pt-8 pb-6 sm:pt-12 sm:pb-9" : variant === "hero" ? "overflow-visible bg-transparent pt-1 pb-12 sm:pt-2 sm:pb-14" : "overflow-hidden bg-secondary/50 pt-3 pb-9 sm:pt-8 sm:pb-14")}>
@@ -819,7 +820,7 @@ export function Reviews({ reviews, variant = "default", language = "sk", manualP
           </>
         )}
 
-        {manualPairs || variant === "lead" || afterPricing ? <ManualReviewCarousel reviews={visibleReviews} language={language} pageSize={afterPricing ? 1 : 2} depth={publicHero} editorialUpdates={editorialUpdates} newPublicPhotos={newPublicPhotos} /> : <ReviewCarousel reviews={visibleReviews} hero={variant === "hero"} language={language} editorialUpdates={editorialUpdates} newPublicPhotos={newPublicPhotos} />}
+        {manualPairs || variant === "lead" || afterPricing ? <ManualReviewCarousel reviews={visibleReviews} language={language} pageSize={afterPricing ? 1 : 2} depth={publicHero || lowerHomeDepth} editorialUpdates={editorialUpdates} newPublicPhotos={newPublicPhotos} /> : <ReviewCarousel reviews={visibleReviews} hero={variant === "hero"} language={language} editorialUpdates={editorialUpdates} newPublicPhotos={newPublicPhotos} />}
       </div>
     </section>
   );

@@ -38,7 +38,7 @@ export function InquiryCtaSection() {
 }
 
 export function InquirySection({ allScreens = false, matchHero = false, compact = false, narrowDesktop = false, id = "informujte-sa", trackingSource = "care_inline_mobile", title = INFO_TITLE, subtitle = INFO_SUBTITLE, language = "sk", monty = false }: {
-  allScreens?: boolean; matchHero?: boolean; compact?: boolean; narrowDesktop?: boolean; id?: string; trackingSource?: string; title?: string; subtitle?: string | undefined; language?: "sk" | "en"; monty?: boolean | "puppy-first-visit";
+  allScreens?: boolean; matchHero?: boolean; compact?: boolean; narrowDesktop?: boolean; id?: string; trackingSource?: string; title?: string; subtitle?: string | undefined; language?: "sk" | "en"; monty?: boolean | "puppy-first-visit" | "home-contact";
 } = {}) {
   return (
     <section id={id} className={"relative scroll-mt-24 bg-card pt-0 pb-10 " + (allScreens ? "" : "lg:hidden")}>
@@ -49,7 +49,7 @@ export function InquirySection({ allScreens = false, matchHero = false, compact 
         <div data-lead-form-shell data-home-inquiry-card={matchHero || undefined} data-compact-hero-form={compact || undefined} className={matchHero
           ? "form-liquid-surface min-w-0 rounded-4xl border border-white/50 bg-card px-8 pt-9 pb-8 shadow-soft ring-1 ring-forest/8"
           : "form-liquid-surface relative z-0 min-w-0 rounded-4xl bg-secondary/70 px-6 pt-12 pb-6 shadow-soft ring-1 ring-coral/15 sm:px-8 sm:pt-14 sm:pb-8"}>
-          <h3 data-lead-form-intro className={monty === true && language === "sk" ? "sr-only" : "text-center text-forest " + (matchHero ? "text-xl" : "text-2xl")}>{title}</h3>
+          <h3 data-lead-form-intro className={(monty === true || monty === "home-contact") && language === "sk" ? "sr-only" : "text-center text-forest " + (matchHero ? "text-xl" : "text-2xl")}>{title}</h3>
           <p data-lead-form-intro className="mt-2 mb-5 text-center text-sm leading-relaxed text-muted-foreground">
             {subtitle && <LeadFormIntro text={subtitle} />}
           </p>

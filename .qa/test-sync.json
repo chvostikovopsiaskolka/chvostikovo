@@ -1,23 +1,23 @@
 {
   "version": 2,
   "base": "a84a9c20b87d784e718379c2fe498dd464744048",
-  "fingerprint": "07561fb728e3969a847cd45e5f9947497d78d32b21e928f127db2fedf2d9d163",
+  "fingerprint": "017ea4bc692b2d536a17cd833533a1e4457689be0f6f68c473a27f4be5ac86de",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "A Puppy-only callsite opts into the established Monty callout, but the shared form shell, callout prop and browser harness are touched. Keep mandatory full public browser and form-tracking jobs. Existing field, heading, checker, anchored section, and lower form stay intact.",
+  "scopeEvidence": "Changes to shared Monty/Form and carousel components plus exact browser fixtures retain the existing full mandatory web runtime and form-tracking jobs. Explicit Puppy and SK Home opt-ins; no field, business logic, consent, destinations, review content, tracking, prices, or schedule change.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
     "snapshotSha": "2b19297930fc723e3d2d8c504abc49a4467bf63b",
-    "route": "CHV-FORM-UI",
+    "route": "CHV-WEB-REVIEWS",
     "applied": [
       {
-        "reference": "Web #686 existing Monty contact and DogSpeechBubble",
-        "decision": "Reuse the telephone and visual component; opt in only at Puppy under first visit, existing Home and LEAD still use their original placements."
+        "reference": "Web #686 existing Monty contact, DogSpeechBubble and ManualReviewCarousel",
+        "decision": "Reuse the approved dog-image and phone component; apply existing depth/loop behavior only to the lower reviews on SK HOME."
       },
       {
-        "reference": "QA-SCOPE-01 and current first-visit browser fixture",
-        "decision": "Exercise the existing first-visit flow and assert the three approved points; keep mandatory checks unchanged and block network writes."
+        "reference": "QA-SCOPE-01 and current first-visit browser and reviews fixtures",
+        "decision": "Update placement, geometry, copy, and preserved mode assertions together; keep existing shipping and form-tracking gates."
       }
     ]
   },
@@ -25,30 +25,41 @@
     {
       "path": "scripts/check-web-runtime.cjs",
       "status": "updated",
-      "digest": "740a5089dedee08c4129eccd6bd890f9dfb685fe59babafcfe17ca0805b3462a",
-      "evidence": "Existing first-visit journey checks scoped approval, SVG geometry, actual option progression without submission, unchanged other routes and Puppy checker plus lower contact; passed in local Chromium; the existing mandatory CI runs both Chromium and WebKit.",
-      "approvedContract": "Replace the four-dog decoration in Puppy first-visit inquiry with the same Monty phone bubble, no change to other forms, values, wording, behavior, events, or placements.",
+      "digest": "1b305907730657dde2a1d07f925f8334e8eedae32d89642a9297d7ece8a48951",
+      "evidence": "Exercise same first-visit journey and actual public reviews: four approved Monty placements, inline accessible tel, dark heading, single SVG outline, Dante wording, Puppy checker+form, HOME lower real catalog, depth controls, no autoplay and reduced motion.",
+      "approvedContract": "Marek requested Monty above the Puppy and Home bottom enquiry and a compact dark-heading bubble, existing 3D style for the SK Home lower reviews and clarified Dante copy.",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "Correct Monty placement",
-          "before": "Exactly two approved routes with Monty; Puppy short enquiry used four dogs.",
-          "after": "Exactly one Monty on each of the three approved routes at its specific anchored form position; Puppy is the only new placement."
+          "scenario": "Monty placements and CTA composition",
+          "before": "Two Monty prompts, an orange part of the title, and the number on a separate line.",
+          "after": "Four named placements, dark title, number inline where it fits, unchanged telephone destination and existing single outline."
+        },
+        {
+          "scenario": "Lower SK HOME gallery",
+          "before": "Finite lower track with one original review visible at a time; original author order.",
+          "after": "Same one real review per slide and canonical order, with two inert boundary copies, visible neighboring cards, manual wrap, reduced motion and no autoplay."
+        },
+        {
+          "scenario": "Dante reservation and pass copy",
+          "before": "Generic pass-value line and shared reserve wording.",
+          "after": "Explicit price advantage for regular customers, black no-difference phrase, HOME reservation wording; same prices and visit schedule."
         }
       ],
       "retained": [
-        "Existing HOME, LEAD, EN and TEST form journey, original phone href and single visible bubble outline; unchanged three option interaction and target, admission action, no submission and non-Puppy isolation."
+        "Existing HOME, LEAD, EN and TEST form journey, original phone href and single visible bubble outline; unchanged three option interaction and target, admission action, no submission and non-Puppy isolation.",
+        "Review identity/photos, lower catalog partitions and legacy carousel positioning on the other routes, input controls, reduced motion and contrast."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "The existing browser fixture starts a new context for each route, allows only same-origin read requests and never submits the form."
+        "evidence": "The existing first-visit fixture uses fresh contexts, allows only same-origin read requests and never submits; existing review assertions exercise controlled viewports and restore motion state."
       }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "status": "current",
       "digest": "734679b72ea9c4d4b85afe52e634991e5b9d7d7a7274d014c91ffcc21dcbcf28",
-      "evidence": "All 16 existing public-web impact selector tests passed; the shared markup and fixture change is not treated as a copy-only or limited scope candidate."
+      "evidence": "All 16 existing public-web impact selector tests passed; the shared markup and fixture change is not treated as a copy-only candidate."
     }
   ]
 }
