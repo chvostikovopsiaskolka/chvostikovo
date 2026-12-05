@@ -964,8 +964,8 @@ async function assertFirstVisitJourney(browser, engine) {
       }
       if(puppy){
         const note=page.locator('#puppy-perspective [data-puppy-benefits-note]');
-        const order=await section.evaluate(el=>({review:el.previousElementSibling?.previousElementSibling?.id,perspective:el.previousElementSibling?.id,price:el.nextElementSibling?.nextElementSibling?.id,faqBeforeContact:document.getElementById('puppy-faq')?.nextElementSibling?.id==='puppy-bottom-contact',noteOutside:!el.querySelector('[data-puppy-benefits-note]')}));
-        if(order.review!=='recenzie'||order.perspective!=='puppy-perspective'||order.price!=='puppy-pricing'||!order.noteOutside||!order.faqBeforeContact||
+        const order=await section.evaluate(el=>({review:el.previousElementSibling?.previousElementSibling?.id,perspective:el.previousElementSibling?.id,benefits:el.nextElementSibling?.nextElementSibling?.id,price:el.nextElementSibling?.nextElementSibling?.nextElementSibling?.id,faqBeforeContact:document.getElementById('puppy-faq')?.nextElementSibling?.id==='puppy-bottom-contact',noteOutside:!el.querySelector('[data-puppy-benefits-note]')}));
+        if(order.review!=='recenzie'||order.perspective!=='puppy-perspective'||order.benefits!=='puppy-benefits'||order.price!=='puppy-pricing'||!order.noteOutside||!order.faqBeforeContact||
           (await intro.locator('strong').textContent())!=='platné očkovanie'||!/(štyroch mesiacov)/.test(await intro.textContent())||
           await note.locator('h2').textContent()!=='Náš pohľad na šteniatko v škôlke'||!await note.getByAltText('Falco ako šteniatko',{exact:true}).count()||
           /(očkovan|2 mesiace)/i.test(await page.locator('#puppy-pricing').textContent())||
@@ -2550,23 +2550,24 @@ async function assertPuppyHeroPortraits(page) {
   },selector);
   const pictures=await page.locator(selector).evaluateAll(images=>images.map(img=>({
     src:img.currentSrc,alt:img.alt,width:img.naturalWidth,height:img.naturalHeight,position:getComputedStyle(img).objectPosition,filter:getComputedStyle(img).filter,
+    inset:(img.getBoundingClientRect().left-img.parentElement.getBoundingClientRect().left)/img.parentElement.clientWidth,
   })));
   const expected=[
     {alt:'Šteniatko Ária v Chvostíkove',position:'50% 33%',filter:'brightness(1.07) saturate(1.16)',digest:'8ee0ec51df4aeb7cf680945ab5f404cde2e82c7f5644ad77522beda09eb91bba'},
-    {alt:'Gael a Rocky v Chvostíkove',position:'35% 4%',filter:'saturate(1.18)',digest:'beb5ed41c26798bd8c2811c5a5dde03fcc2f31c433440d7c6afee8488b3a15b2'},
+    {alt:'Gael a Rocky v Chvostíkove',position:'50% 4%',filter:'saturate(1.18)',digest:'beb5ed41c26798bd8c2811c5a5dde03fcc2f31c433440d7c6afee8488b3a15b2'},
   ];
   for(const [index,picture] of pictures.entries()){
     const valid=expected[index],file=new URL(picture.src);
-    if(file.origin!==new URL(page.url()).origin||picture.alt!==valid.alt||picture.position!==valid.position||picture.filter!==valid.filter||picture.width!==960||picture.height!==1280)
+    if(file.origin!==new URL(page.url()).origin||picture.alt!==valid.alt||picture.position!==valid.position||picture.filter!==valid.filter||picture.width!==960||picture.height!==1280||Math.abs(picture.inset-(index===1?.05:0))>.012)
       throw Error('Approved puppy portrait metadata, order or framing changed: '+JSON.stringify(picture));
     const response=await page.request.get(file.href);
     if(!response.ok()||createHash('sha256').update(await response.body()).digest('hex')!==valid.digest)
       throw Error('Exact approved puppy portrait bytes mismatch: '+valid.alt);
   }
 }
-async function assertHomeReviewFirstPaint(browser,engine) {
+async function assertPublicReviewFirstPaint(browser,engine) {
   const selector='#recenzie [data-review-depth]';
-  for(const width of [390,1280]){
+  for(const [route,width] of [['/',390],['/',1280],['/psia-skolka-pre-steniatka/',390]]){
     const context=await browser.newContext({viewport:{width,height:844},isMobile:width<640,hasTouch:width<640});
     let resume;
     const scriptGate=new Promise(resolve=>{resume=resolve;});
@@ -2579,8 +2580,8 @@ async function assertHomeReviewFirstPaint(browser,engine) {
         return route.continue();
       });
       const page=await context.newPage();
-      const response=await page.goto(new URL('/',base).href,{waitUntil:'commit'});
-      if(response?.status()!==200)throw Error('Homepage first-paint fixture failed to load');
+      const response=await page.goto(new URL(route,base).href,{waitUntil:'commit'});
+      if(response?.status()!==200)throw Error('Review first-paint fixture failed to load');
       const track=page.locator(selector);
       await page.waitForFunction(selector=>{
         const track=document.querySelector(selector);
@@ -2602,7 +2603,7 @@ async function assertHomeReviewFirstPaint(browser,engine) {
       };
       const first=await track.evaluate(measure);
       if(!first||first.pair!=='0'||!first.centered||first.names.join('|')!=='Danka & Kevin|Daniel & Teo')
-        throw Error('Wrong HOME first paint '+width+': '+JSON.stringify(first));
+        throw Error('Wrong initial review pair '+route+' '+width+': '+JSON.stringify(first));
       if(first.images.map(i=>i[0]+':'+i[1]).join('|')!=='Kevin:eager|Teo:eager')
         throw Error('First two review photos are not requested before hydration: '+JSON.stringify(first.images));
       await track.locator('[data-review-pair="0"] img').evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())));
@@ -2629,8 +2630,8 @@ async function assertHomeReviewFirstPaint(browser,engine) {
       const after=await track.evaluate(measure);
       const frames=await page.evaluate(()=>{window.__recordHomeReviewPaint=false;return window.__homeReviewPaintFrames;});
       if(!after||after.pair!=='0'||!after.centered||!after.images.every(i=>i[2])||!frames.length||frames.some(i=>i!=='0'))
-        throw Error('HOME review carousel shifted during hydration '+width+': '+JSON.stringify({after,frames}));
-      console.log('PASS '+engine+' HOME reviews first paint and hydration '+width);
+        throw Error('Review carousel shifted during hydration '+route+' '+width+': '+JSON.stringify({after,frames}));
+      console.log('PASS '+engine+' reviews first paint and hydration '+route+' '+width);
     }finally{resume();await context.close();}
   }
 }
@@ -2675,7 +2676,7 @@ async function assertReviewCandidate(browser,engine){
       continue;
     }
     if(runtimeScope==='reviews'){
-      await assertHomeReviewFirstPaint(browser,engine);
+      await assertPublicReviewFirstPaint(browser,engine);
       await assertReviewCandidate(browser,engine);
       continue;
     }
@@ -4721,22 +4722,19 @@ async function assertReviewCandidate(browser,engine){
                 const photos = [...root.querySelectorAll('[data-puppy-hero-photo]')];
                 const [a,b] = photos.map(el => el.getBoundingClientRect());
                 const title = root.querySelector('h1').getBoundingClientRect();
-                const pills = root.querySelector('[data-puppy-hero-pills]').getBoundingClientRect();
-                const checker = root.querySelector('#aria-puppy-check').getBoundingClientRect();
-                const badgeNodes = [...root.querySelector('[data-puppy-hero-pills]').children];
-                const badges = badgeNodes.map(el=>el.getBoundingClientRect());
+                const checker = root.querySelector('#aria-puppy-check [data-puppy-checker-callout=monty]').getBoundingClientRect();
                 const second = root.querySelector('[data-puppy-title-second]');
                 const service=root.querySelector('[data-aria-service-badge]');
                 const speech=document.querySelector('[data-aria-guide] [data-aria-message]').getBoundingClientRect();
-                const designEvidence = { badges: badgeNodes.map(el=>{const style=getComputedStyle(el);return {background:style.backgroundColor,color:style.color,radius:parseFloat(style.borderTopLeftRadius)};}), titleGap:parseFloat(getComputedStyle(second).marginTop), titleSize:parseFloat(getComputedStyle(root.querySelector('h1')).fontSize), noRepeatedServiceBadge:!service, checkerHeadingPresent:!!root.querySelector('#aria-puppy-check [data-puppy-checker-callout=monty] h2') };
-                const design = designEvidence.badges.every(b=>b.background==='rgb(255, 164, 20)'&&b.color==='rgb(38, 50, 43)'&&Math.abs(b.radius-8)<0.5)&&designEvidence.titleGap>=7&&designEvidence.titleSize<=29&&designEvidence.noRepeatedServiceBadge&&designEvidence.checkerHeadingPresent;
+                const designEvidence = { noPills:!root.querySelector('[data-puppy-hero-pills],[data-lead-hero-pill]'), titleGap:parseFloat(getComputedStyle(second).marginTop), titleSize:parseFloat(getComputedStyle(root.querySelector('h1')).fontSize), noRepeatedServiceBadge:!service, checkerHeadingPresent:!!root.querySelector('#aria-puppy-check [data-puppy-checker-callout=monty] h2') };
+                const design = designEvidence.noPills&&designEvidence.titleGap>=7&&designEvidence.titleSize<=29&&designEvidence.noRepeatedServiceBadge&&designEvidence.checkerHeadingPresent;
                 const clearsAria=speech.top>=0&&speech.bottom<=innerHeight+1;
-                return {design,designEvidence,clearsAria,badges:badges.length===3&&badges.every(b=>Math.abs(b.top-badges[0].top)<2&&b.width>0&&b.right<=innerWidth),count:photos.length, sameRow:!!a&&!!b&&Math.abs(a.top-b.top)<2&&Math.abs(a.height-b.height)<2,
+                return {design,designEvidence,clearsAria,count:photos.length, sameRow:!!a&&!!b&&Math.abs(a.top-b.top)<2&&Math.abs(a.height-b.height)<2,
                   fits:!!a&&!!b&&a.left>=0&&b.right<=innerWidth+1&&a.width>90&&b.width>90,
-                  order:!!a&&title.bottom<=a.top&&pills.top>=a.bottom+11&&pills.bottom<=checker.top,
+                  order:!!a&&title.bottom<=a.top&&checker.top-a.bottom>=12&&checker.top-a.bottom<=34,
                   targets:!root.querySelector('.hero-cta-primary,.hero-cta-secondary,[data-lead-step-form],[data-puppy-hero-actions]')&&document.querySelectorAll('#aria-puppy-check').length===1&&root.nextElementSibling?.id==='recenzie'};
               });
-              if(!hero.design||!hero.clearsAria||!hero.badges||hero.count!==2||!hero.sameRow||!hero.fits||!hero.order||!hero.targets)
+              if(!hero.design||!hero.clearsAria||hero.count!==2||!hero.sameRow||!hero.fits||!hero.order||!hero.targets)
                 throw new Error('Puppy mobile Hero geometry '+width+' '+JSON.stringify(hero));
               const boundary = await page.evaluate(() => {
                 const el = document.getElementById('puppy-first-visit');
@@ -4804,11 +4802,10 @@ async function assertReviewCandidate(browser,engine){
               const root=document.querySelector('[data-puppy-hero]');
               const [a,b]=[...root.querySelectorAll('[data-puppy-hero-photo]')].map(el=>el.getBoundingClientRect());
               const title=root.querySelector('h1').getBoundingClientRect();
-              const pills=root.querySelector('[data-puppy-hero-pills]').getBoundingClientRect();
-              const checker=root.querySelector('#aria-puppy-check').getBoundingClientRect();
+              const checker=root.querySelector('#aria-puppy-check [data-puppy-checker-callout=monty]').getBoundingClientRect();
               const speech=document.querySelector('[data-aria-guide] [data-aria-message]').getBoundingClientRect();
               return !!a&&!!b&&a.width>100&&b.width>100&&a.height>100&&b.height>100&&Math.abs(a.top-b.top)<2&&Math.abs(a.height-b.height)<2&&speech.top>=0&&speech.bottom<=innerHeight+1&&
-                title.bottom<=a.top&&a.bottom<=pills.top&&pills.bottom<=checker.top&&a.left>=0&&b.right<=innerWidth&&root.nextElementSibling?.id==='recenzie';
+                title.bottom<=a.top&&!root.querySelector('[data-puppy-hero-pills]')&&checker.top-a.bottom>=12&&checker.top-a.bottom<=36&&a.left>=0&&b.right<=innerWidth&&root.nextElementSibling?.id==='recenzie';
             });
             if(!desktopHero)throw new Error('Puppy desktop Hero order/geometry or checker overlaps Aria');
             await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
@@ -4960,6 +4957,7 @@ async function assertReviewCandidate(browser,engine){
               throw new Error('Puppy bottom contact must begin directly with preset information interest');
             if(await page.getByRole('button',{name:'Toto hľadám pre svoje šteniatko',exact:true}).count()!==0||
               await page.locator('#puppy-benefits').getByRole('button',{name:/Toto hľadám/}).count()||
+              await page.locator('#puppy-benefits:has(+ #puppy-pricing) article h3').count()!==3||
               await page.locator('#puppy-pricing [data-lead-price-card]').count()!==2||
               await page.locator('#puppy-first-visit [data-first-visit-step]').count()!==3)
               throw new Error('Puppy section or CTA contract');
@@ -6605,7 +6603,7 @@ async function assertReviewCandidate(browser,engine){
     // New scroll/motion state never precedes or mutates the original scenarios.
     if(!bellaris && urls.some(url=>url.pathname==='/test-aria/')) await assertTestAriaStatic(browser,engine);
     if(!bellaris && brandPreviewCandidate && runtimeScope==='full') await assertFirstVisitJourney(browser,engine);
-    if(!bellaris && brandPreviewCandidate && runtimeScope==='full'){await assertDirectHomeInquiry(browser,engine);await assertHomeReviewFirstPaint(browser,engine);}
+    if(!bellaris && brandPreviewCandidate && runtimeScope==='full'){await assertDirectHomeInquiry(browser,engine);await assertPublicReviewFirstPaint(browser,engine);}
     } finally { await browser.close(); }
   }
   fs.writeFileSync(path.join(out, 'results.json'), JSON.stringify({ checkedAt: new Date().toISOString(), base, results }, null, 2));

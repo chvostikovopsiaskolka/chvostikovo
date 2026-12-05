@@ -67,7 +67,7 @@ const FAQ = [
 
 const PUPPY_HERO_PHOTOS = [
   { src: puppyHeroAria, alt: "Šteniatko Ária v Chvostíkove", width: 960, height: 1280, objectPosition: "50% 33%", filter: "brightness(1.07) saturate(1.16)" },
-  { src: puppyHeroGael, alt: "Gael a Rocky v Chvostíkove", width: 960, height: 1280, objectPosition: "35% 4%", filter: "saturate(1.18)" },
+  { src: puppyHeroGael, alt: "Gael a Rocky v Chvostíkove", width: 960, height: 1280, objectPosition: "50% 4%", filter: "saturate(1.18)" },
 ];
 
 const PUPPY_REVIEW_NAMES = ["Ján & Max", "Dominika & Eros"];
@@ -80,17 +80,17 @@ const BENEFITS = [
   {
     icon: Users,
     title: "Spoznáva psích kamošov",
-    text: "Postupne sa zoznamuje s ostatnými psami a učí sa fungovať v ich spoločnosti. Nemusí sa hneď zapojiť do každej hry — môže najprv pozorovať a zoznamovať sa.",
+    text: "Zoznamuje sa s ostatnými psami vlastným tempom. Najprv môže len pozorovať a do hry sa pridá, keď sa na to cíti.",
   },
   {
     icon: Heart,
     title: "Objavuje svet aj mimo domova",
-    text: "Noví ľudia, nové prostredie a bežné situácie prinášajú ďalšie skúsenosti. Pri zoznamovaní sledujeme, ako sa šteniatko cíti a čo už zvláda.",
+    text: "Spoznáva nových ľudí a prostredie mimo domova. Sledujeme, čo zvláda v pohode, a podľa toho ho postupne zapájame.",
   },
   {
     icon: Moon,
     title: "Užije si hru aj oddych",
-    text: "Hra a pohyb sa striedajú s prestávkami. Aj medzi kamošmi má šteniatko priestor vydýchnuť si, oddýchnuť a nebyť stále v akcii.",
+    text: "Hru a pohyb striedame s prestávkami. Keď potrebuje pokoj, má priestor oddýchnuť si aj v prítomnosti ostatných psíkov.",
   },
 ];
 
@@ -233,22 +233,17 @@ function PuppyDaycarePage() {
                     aria-label={"Zobraziť fotografiu: " + photo.alt} onClick={() => setHeroPhotoOpen(index)}
                     style={{ height: "var(--puppy-photo-height, clamp(112px, min(36vw, 26svh), 260px))" }}
                     className="relative min-w-0 overflow-hidden rounded-[20px] bg-secondary shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral">
+                    {index === 1 && <span aria-hidden="true" className="absolute inset-0 scale-110 bg-cover bg-top blur-lg" style={{ backgroundImage: `url("${photo.src}")` }} />}
                     <img src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} loading="eager"
                       fetchPriority={index === 0 ? "high" : "auto"} decoding="async"
-                      style={{ objectPosition: photo.objectPosition, filter: photo.filter }} className="absolute inset-0 size-full object-cover" />
+                      style={{ objectPosition: photo.objectPosition, filter: photo.filter,
+                        ...(index === 1 ? { left: "5%", width: "95%", maskImage: "linear-gradient(to right, transparent, black 2px)" } : {}) }}
+                      className="absolute inset-0 size-full object-cover" />
                   </button>
                 ))}
               </div>
-              <div data-puppy-hero-pills className="mx-auto mt-3 grid w-full max-w-[min(440px,70svh)] grid-cols-[minmax(0,1.05fr)_minmax(0,.8fr)_minmax(0,1.25fr)] items-stretch gap-1.5 sm:mt-4 sm:gap-2 lg:flex lg:max-w-[min(34rem,calc(68svh+1rem))] lg:gap-3">
-                {["Postupná socializácia", "Hra aj oddych", "Úvodná návšteva zadarmo"].map((item, index) => (
-                  <span key={item} data-puppy-hero-pill data-lead-hero-pill={index + 1} style={{ whiteSpace: "normal" }}
-                    className="flex min-w-0 items-center justify-center px-2 py-[5px] text-center font-display text-[clamp(11px,2.9vw,13px)] leading-tight lg:flex-auto lg:px-3 lg:py-2 lg:text-sm">
-                    {item}
-                  </span>
-                ))}
-              </div>
             </div>
-            <div className="mx-auto mt-3 w-full max-w-[min(640px,70svh)] text-center">
+            <div className="mx-auto mt-4 w-full max-w-[min(640px,70svh)] text-center sm:mt-5">
               <AriaPuppyChecker
                 campaignHero
                 intro={<PuppyCheckerCallout portrait="monty" />}
@@ -280,17 +275,6 @@ function PuppyDaycarePage() {
         </section>
         <FirstVisitInlineForm id="puppy-first-visit-form" monty="puppy-first-visit" trackingSource="puppy_landing_first_visit_inline" />
 
-        <section id="puppy-pricing" className="relative scroll-mt-24 overflow-hidden bg-[#ffe7bd] py-10 sm:py-14">
-          <SectionAmbientPaws />
-          <div className="relative z-10 mx-auto max-w-5xl px-4">
-            <h2 className="section-title text-center text-3xl sm:text-4xl">Koľko stojí deň v škôlke?</h2>
-            <DantePricingCallout campaign />
-            <div className="mx-auto mt-7 grid max-w-3xl grid-cols-2 items-stretch gap-3 sm:gap-6"><DaycarePricingCards campaign /><DaycareIncludedCard campaign /><DaycareTaxiNote campaign /></div>
-          </div>
-        </section>
-
-        <Reviews reviews={PUPPY_REVIEWS} variant="after-pricing" reviewGroup="lower" depthLower />
-
         <section id="puppy-benefits" className="relative scroll-mt-20 overflow-hidden bg-card py-10 sm:py-14">
           <SectionAmbientPaws />
           <div className="relative z-10 mx-auto max-w-6xl px-4 text-center">
@@ -319,6 +303,17 @@ function PuppyDaycarePage() {
 
           </div>
         </section>
+
+        <section id="puppy-pricing" className="relative scroll-mt-24 overflow-hidden bg-[#ffe7bd] py-10 sm:py-14">
+          <SectionAmbientPaws />
+          <div className="relative z-10 mx-auto max-w-5xl px-4">
+            <h2 className="section-title text-center text-3xl sm:text-4xl">Koľko stojí deň v škôlke?</h2>
+            <DantePricingCallout campaign />
+            <div className="mx-auto mt-7 grid max-w-3xl grid-cols-2 items-stretch gap-3 sm:gap-6"><DaycarePricingCards campaign /><DaycareIncludedCard campaign /><DaycareTaxiNote campaign /></div>
+          </div>
+        </section>
+
+        <Reviews reviews={PUPPY_REVIEWS} variant="after-pricing" reviewGroup="lower" depthLower />
 
         <FriendshipFeature />
 
