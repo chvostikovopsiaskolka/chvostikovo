@@ -890,7 +890,7 @@ async function assertFirstVisitJourney(browser, engine) {
       if(route==='/psia-skolka-kosice/'?await phone.getAttribute('href')!=='tel:+421951069395':await phone.count())throw Error('Campaign-only direct phone '+route);
       if(route!=='/test-aria/'){
         const hours=page.locator('[data-daycare-visit-hours]');
-        const hoursCopy=en?'Daycare is open Monday to Friday, 7:00–17:00. Please book your dog’s place in advance.':'Škôlka je otvorená od pondelka do piatka od 7:00 do 17:00. Miesto si rezervujte vopred.';
+        const hoursCopy=en?'Daycare is open Monday to Friday, 7:00–17:00. Please book your dog’s place in advance.':'Škôlka je otvorená od pondelka do piatku od 7:00 do 17:00. Miesto si rezervujte vopred.';
         await hours.first().waitFor({state:'visible', timeout:5000});
         const expectedPeriod=en?'Monday to Friday, 7:00–17:00':'od pondelka do piatku od 7:00 do 17:00';
         const actualHours=await hours.evaluateAll(elements=>elements.map(el=>{
