@@ -1593,7 +1593,9 @@ html.customer-awaiting-dog-v107 #appView{
 #bookingTab .deadline-card strong{display:block;width:100%;min-width:0;font-size:clamp(10px,2.6vw,11.5px)!important;text-align:center!important;white-space:normal!important;overflow-wrap:break-word}
 #bookingTab .deadline-card span{text-align:center!important}
 .loading-screen>small{display:none!important}
-.school-rules-accepted-v55{margin:10px 0 12px;padding:10px 13px;border-radius:13px;background:#e9f9ef;color:#147642;text-align:center;font-size:13px;font-weight:800}
+.legal-confirmation-meta{margin:8px 0;font-size:13px;line-height:1.45;color:#475569}
+.school-rules-meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-weight:700}
+.school-rules-meta:empty{display:none}
 .dog-details-photo-control{justify-content:center;padding:14px!important}
 .dog-details-photo-control{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(135deg,#fff7fb,#fff0f8)!important;border-color:#f7c9e2!important}
 .dog-details-photo-control.dog-male-v100{background:linear-gradient(135deg,#f7fbff,#eaf5ff)!important;border-color:#b4d8f8!important}

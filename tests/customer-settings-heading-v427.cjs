@@ -9,9 +9,9 @@ const nodes={dogSettingsBtnV36:button,dogSettingsTitleV36:title,dogSettingsModal
 const ctx={$:id=>nodes[id]};
 function check(section,hidden,expected){modal.dataset.section=section;modal.hidden=hidden;vm.runInNewContext(source[0]+';polishMenuV55()',ctx);assert.equal(title.textContent,expected)}
 check('notifications',false,'Upozornenia');
-check('legal',false,'Súhlasy a podmienky');
+check('unknown',false,'Nastavenia');
 check('notifications',true,'Nastavenia');
-check('legal',true,'Nastavenia');
+
 check('notifications',false,'Upozornenia');
 assert.equal(button['aria-label'],'Nastavenia');
-console.log('PASS v427 header preserves open notifications/legal section across render/foreground and resets only on closed modal');
+console.log('PASS v427 header preserves open notifications section across render/foreground and resets only on closed modal');

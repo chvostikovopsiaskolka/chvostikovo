@@ -244,7 +244,7 @@ async function assertOverviewDock({page,errors}){
  await page.evaluate(()=>{window.__dockPushToggles=0;window.ChvoNative={...window.ChvoNative,active:true,togglePush:async()=>{state.pushEnabled=!state.pushEnabled;window.__dockPushToggles++;}};});
  // Native focus return is defined from the focused invoker; WebKit touch does not focus buttons.
  await settings.focus();await page.keyboard.press('Enter');
- assert.deepEqual(await panel.locator('[data-dock-action]').evaluateAll(nodes=>nodes.map(el=>el.dataset.dockAction)),['menuContact','menuLegal','menuGuideV358','menuLogout']);
+ assert.deepEqual(await panel.locator('[data-dock-action]').evaluateAll(nodes=>nodes.map(el=>el.dataset.dockAction)),['menuContact','menuPrivacy','menuRules','menuGuideV358','menuLogout']);
  const deletion=panel.getByRole('link',{name:'Požiadať o vymazanie účtu'});
  assert.equal(await deletion.getAttribute('href'),'https://chvostikovo.sk/ochrana-osobnych-udajov#vymazanie-uctu');
  assert.equal(await deletion.getAttribute('rel'),'noopener noreferrer');
@@ -255,6 +255,8 @@ async function assertOverviewDock({page,errors}){
  assert(closeGeometry.top>=0&&closeGeometry.top<=8&&closeGeometry.right>=0&&closeGeometry.right<=9&&closeGeometry.width>=44&&closeGeometry.height>=44,'close remains in the upper corner with its whole touch target: '+JSON.stringify(closeGeometry));
  await panel.getByRole('button',{name:'EN',exact:true}).click();
  await panel.getByRole('heading',{name:'Settings'}).waitFor();
+ assert.equal(await panel.getByRole('button',{name:'Privacy',exact:true}).count(),1);
+ assert.equal(await panel.getByRole('button',{name:'Daycare terms',exact:true}).count(),1);
  assert.equal(await panel.getByRole('button',{name:'EN',exact:true}).getAttribute('aria-pressed'),'true');
  await panel.getByRole('button',{name:'SK',exact:true}).click();
  await panel.getByRole('heading',{name:'Nastavenia'}).waitFor();
@@ -272,6 +274,17 @@ async function assertOverviewDock({page,errors}){
  await panel.locator('[data-dock-action=menuContact]').click();
  await page.locator('#customerContactModal').waitFor();
  await page.locator('#customerContactClose').click();
+ await settings.click();
+ await page.evaluate(()=>{
+  readActiveCustomerTermsV146=async()=>({version:'2026-10-03',title:'Podmienky škôlky',body:'1. Pravidlá\n\nText skúšobného dokumentu.'});
+  window.seedCustomerTermsAcceptancesV396(state.session.user.id,'2026-10-03',[{dog_id:1,terms_version:'2026-10-03',accepted_at:'2026-12-05T19:24:00Z'}]);
+ });
+ await panel.getByRole('button',{name:'Podmienky škôlky',exact:true}).click();
+ const rules=page.locator('#schoolRulesModalV55');await rules.waitFor();
+ assert.equal(await rules.locator('#schoolRulesTitleV55 + .school-rules-meta #schoolRulesVersionV55').innerText(),'Verzia 1.0');
+ assert.match(await rules.locator('#schoolRulesAcceptedV55').innerText(),/Potvrdené dňa.*20:24/);
+ assert.equal(await rules.locator('input').count(),0,'reading never asks for rules approval');
+ await rules.locator('#schoolRulesCloseV55').click();
  await page.locator('#designNearest .design-visit-edit').first().click();
  const edit=page.locator('#customerDesignModal.design-booking-compact-v486');
  assert((await edit.locator('.design-modal-card').boundingBox()).height<=180,'compact booking edit fits in a short card');
@@ -333,8 +346,14 @@ async function assertDogVisibilityV488(browser,engine){
   assert.deepEqual(await page.evaluate(()=>state.data.dogs.map(d=>d.share_name_photo)),[true,true]);
   assert.deepEqual(await page.evaluate(()=>window.__visibilityWrites[1]),{action:'set_photo_visibility',dog_id:2,granted:false});
   await dialog.locator('#dogDetailsClose').tap();await open(1);assert.equal(await toggle.getAttribute('aria-checked'),'true');await dialog.locator('#dogDetailsClose').tap();
-  await page.locator('#bookingDockSettingsV485').tap();await panel.locator('[data-dock-action=menuLegal]').tap();await page.locator('#dogSettingsModalV36').waitFor();
-  assert.equal(await page.locator('#dogSettingsModalV36 #privacyToggle, #settingsPrivacyToggleV99').count(),0,'consents has no copy of the switch');
+  await page.evaluate(()=>{state.data.profile.privacy_notice_acknowledged_at='2026-12-05T19:24:00Z';});
+  await page.locator('#bookingDockSettingsV485').tap();
+  assert.equal(await panel.getByRole('button',{name:'Súhlasy a podmienky'}).count(),0);
+  await panel.getByRole('button',{name:'Súkromie',exact:true}).tap();
+  const privacy=page.locator('#privacyInfoModal');await privacy.waitFor();
+  assert.match(await privacy.locator('footer').innerText(),/Oboznámenie potvrdené dňa.*20:24/s);
+  assert.equal(await privacy.locator('#privacyToggle, input, #settingsPrivacyToggleV99').count(),0,'the notice is read-only and has no copy of the switch');
+  await privacy.locator('#privacyInfoClose').tap();await privacy.waitFor({state:'hidden'});
   assert.deepEqual(errors,[]);console.log('PASS v488 dog #2 privacy scope, rollback, original dog and legal menu',engine);
  }finally{await context.close();}
 }

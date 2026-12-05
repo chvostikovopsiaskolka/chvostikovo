@@ -22,13 +22,12 @@ const run=s=>vm.runInContext(s,ctx),tick=()=>new Promise(r=>setTimeout(r,0));
  await new Promise(r=>setTimeout(r,600));
  run(`state.session={user:{id:'test-owner'},access_token:'fixture'};state.data={dogs:[{id:1,owner_id:7,name:'Iris'}],notifications:[],vaccinations:[]};state.selectedDogId=1;window.__customerOnboardingCompleteV75=true;
  readActiveCustomerTermsV146=async()=>({version:'2026-10-03',title:'Podmienky psej škôlky Chvostíkovo',body:'1. Zdravotný stav psa\\n\\nTest pravidiel.'});`);
- // Three current vaccine notifications remain in the popup, absent from dashboard.
+ // Vaccine notices use the existing Overview renewal path instead of the generic popup.
  run(`const today=bratislavaToday();state.data.vaccinations=['rabies','infectious','kennel_cough'].map((type,i)=>({id:i+1,dog_id:1,vaccination_type:type,valid_until:today}));
  state.data.notifications=state.data.vaccinations.map(v=>({id:v.id,notification_type:'vaccination_expiry',entity_id:v.id,event_key:'vaccination:1:'+v.vaccination_type+':'+today,title:'Očkovanie čoskoro končí',body:'Iris – '+v.vaccination_type}));renderNotifications();`);
  assert.equal(w.document.querySelectorAll('#notificationList .care-notice').length,0);
- assert.equal(w.document.querySelectorAll('[data-popup-care]').length,3);
- w.document.getElementById('notificationPopupClose').click();await tick();
- assert(w.document.getElementById('notificationPopup').classList.contains('hidden'));
+ assert.equal(w.document.querySelectorAll('[data-popup-care]').length,0);
+ assert(!w.document.getElementById('notificationPopup')||w.document.getElementById('notificationPopup').classList.contains('hidden'));
  assert.equal(w.document.querySelectorAll('#notificationList .care-notice').length,0);
  // Modal is hidden until the delayed history and accepted status are both ready.
  const opening=w.openCustomerRulesV55();await tick();
@@ -38,7 +37,11 @@ const run=s=>vm.runInContext(s,ctx),tick=()=>new Promise(r=>setTimeout(r,0));
  assert(!w.document.getElementById('schoolRulesModalV55').classList.contains('hidden'));
  assert.equal(w.document.querySelectorAll('[data-terms-pdf]').length,2);
  assert(!w.document.querySelector('[data-terms-pdf]:not([data-open])').classList.contains('secondary'));
- assert(!w.document.getElementById('schoolRulesAcceptedV55').classList.contains('hidden'));
+ const meta=w.document.querySelector('#schoolRulesTitleV55 + .school-rules-meta');
+ assert(meta && meta.nextElementSibling.id==='schoolRulesBodyV55');
+ assert.equal(meta.querySelector('#schoolRulesVersionV55').textContent,'Verzia 1.0');
+ assert.match(meta.querySelector('#schoolRulesAcceptedV55').textContent,/Potvrdené dňa.*21:39/);
+ assert(!meta.querySelector('#schoolRulesAcceptedV55').classList.contains('hidden'));
  w.document.getElementById('schoolRulesDoneV55').click();
  // An account switch while waiting must never show the old owner's modal.
  const stale=w.openCustomerRulesV55();await tick();run("state.session={user:{id:'other-owner'},access_token:'other'}");releaseHistory();await stale;
@@ -47,10 +50,16 @@ const run=s=>vm.runInContext(s,ctx),tick=()=>new Promise(r=>setTimeout(r,0));
  historyMode='fail';await w.openCustomerRulesV55();
  assert(!w.document.getElementById('schoolRulesModalV55').classList.contains('hidden'));
  assert.match(w.document.getElementById('schoolRulesHistoryV141').textContent,/nepodarilo načítať/);
+ w.document.getElementById('schoolRulesDoneV55').click();
+ run('state.selectedDogId=0;state.data.dogs=[]');
+ await w.openCustomerRulesV55();
+ assert(!w.document.getElementById('schoolRulesModalV55').classList.contains('hidden'));
+ assert(w.document.getElementById('schoolRulesAcceptedV55').classList.contains('hidden'),'no date is shown for an unmatched dog');
+ assert.equal(w.document.getElementById('schoolRulesHistoryV141').textContent,'');
  assert.match(css,/#notificationPopup \[data-popup-care\][^}]*margin-left:auto[^}]*min-height:44px/);
  assert.match(css,/#schoolRulesModalV55 \.terms-history-actions\{[^}]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
  const release=JSON.parse(fs.readFileSync('version.json','utf8'));
  assert.equal(run('APP_BUILD'),release.build);assert.equal(run('APP_VERSION'),release.version);
  assert(fs.readFileSync('sw.js','utf8').includes(release.build));assert.deepEqual(errors,[]);
- console.log('PASS 3 vaccine popup actions; no duplicate dashboard notice; close; deferred complete rules/PDF panel; orange download; account-switch isolation; history failure; accessible CSS; consistent release markers');
+ console.log('PASS no duplicate vaccine popup or dashboard notice; deferred complete rules/PDF panel; orange download; account-switch isolation; history failure; accessible CSS; consistent release markers');
 }finally{w.close()}})().catch(e=>{console.error(e);process.exitCode=1});

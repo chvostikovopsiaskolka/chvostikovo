@@ -83,8 +83,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v494';
-const APP_VERSION='2.0.167';
+const APP_BUILD='v495';
+const APP_VERSION='2.0.168';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -227,7 +227,7 @@ function box(type,msg){return `<div class="${type}-box">${esc(msg)}</div>`}
 function authMessage(type,msg){$('authMessage').innerHTML=box(type,msg)}
 function currentSession(){for(const s of [localStorage,sessionStorage]){try{const x=JSON.parse(s.getItem(SESSION_KEY)||'null');if(x?.access_token){state.storage=s;return x}}catch(_){}}return null}
 function saveSession(s,remember=true){if(state.session?.user?.id!==s?.user?.id){window.ChvoCustomerOwnMediaV474?.release();window.customerBellaPilotClearV450?.();}state.storage=remember?localStorage:sessionStorage;state.storage.setItem(SESSION_KEY,JSON.stringify(s));(remember?sessionStorage:localStorage).removeItem(SESSION_KEY);state.session=s}
-function clearSession(){window.ChvoCustomerOwnMediaV474?.release();document.documentElement.classList.remove('customer-liquid-v364');window.customerGuideAbortV358?.();window.customerBulletinAbortV358?.();void clearCustomerAppBadgeV171();localStorage.removeItem(SESSION_KEY);sessionStorage.removeItem(SESSION_KEY);state.session=null;state.data=null;vaccineRenewalQueueV470=null;window.customerBellaPilotClearV450?.();state.selectedDogId=0;clearVaccinationProofStageV104();stopCustomerLive();['passInterestConfirmationV44','schoolTermsModal','schoolTermsReadModal','schoolRulesModalV55','dogDetailsModal','privacyInfoModal','waitingDogAssignmentModalV75','pushOnboardingModalV75','shareOnboardingModalV75','dogDetailsOnboardingModalV75','announcementModalV75','betaVersionModal'].forEach(id=>$(id)?.classList.add('hidden'));window.__customerOnboardingCompleteV75=false}
+function clearSession(){window.ChvoCustomerOwnMediaV474?.release();document.documentElement.classList.remove('customer-liquid-v364');window.customerGuideAbortV358?.();window.customerBulletinAbortV358?.();void clearCustomerAppBadgeV171();localStorage.removeItem(SESSION_KEY);sessionStorage.removeItem(SESSION_KEY);state.session=null;state.data=null;vaccineRenewalQueueV470=null;window.customerBellaPilotClearV450?.();state.selectedDogId=0;clearVaccinationProofStageV104();stopCustomerLive();['passInterestConfirmationV44','schoolTermsModal','schoolRulesModalV55','dogDetailsModal','privacyInfoModal','waitingDogAssignmentModalV75','pushOnboardingModalV75','shareOnboardingModalV75','dogDetailsOnboardingModalV75','announcementModalV75','betaVersionModal'].forEach(id=>$(id)?.classList.add('hidden'));window.__customerOnboardingCompleteV75=false}
 async function authFetch(path,opts={}){const r=await fetch(SUPABASE_URL+path,{...opts,headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json',...(opts.headers||{})}});const txt=await r.text();let data=null;try{data=txt?JSON.parse(txt):null}catch(_){data=txt}if(!r.ok){const error=new Error(data?.msg||data?.error_description||data?.message||'Požiadavka sa nepodarila.');error.status=r.status;error.code=data?.code||data?.error_code||'';if(error.code==='user_banned'||/user is banned/i.test(error.message))error.message='Prístup k účtu je zablokovaný. Kontaktujte Chvostíkovo.';throw error}return data}
 let sessionRefreshInFlight=null,sessionRefreshOwnerV357=null;
 // A suspended tab must adopt the token another tab rotated before using its copy.
@@ -2160,7 +2160,7 @@ $('signupForm').addEventListener('submit',async e=>{e.preventDefault();if(e.subm
 $('forgotForm').addEventListener('submit',async e=>{e.preventDefault();try{await authFetch('/auth/v1/recover?redirect_to='+encodeURIComponent(CUSTOMER_PUBLIC_URL),{method:'POST',body:JSON.stringify({email:normalizeCustomerEmailV418($('forgotEmail').value)})});authMessage('success','Odkaz na obnovu hesla sme poslali na váš e-mail.')}catch(e){authMessage('error',e.message)}});
 $('newPasswordForm').addEventListener('submit',async e=>{e.preventDefault();const password=$('newPassword').value;if(!PASSWORD_STRONG_RE.test(password)){authMessage('error',PASSWORD_MIN_MESSAGE);$('newPassword').focus();return}if(password!==$('newPasswordAgain').value){authMessage('error','Heslá sa nezhodujú.');return}try{await authFetch('/auth/v1/user',{method:'PUT',headers:{Authorization:'Bearer '+state.session.access_token},body:JSON.stringify({password})});authMessage('success','Heslo je zmenené.');await bootstrap()}catch(e){authMessage('error',e.message)}});
 $('logoutBtn').addEventListener('click',async()=>{
-  ['dogSettingsModalV36','privacyInfoModal','schoolTermsModal','dogDetailsModal','waitingDogAssignmentModalV75','pushOnboardingModalV75','shareOnboardingModalV75','dogDetailsOnboardingModalV75','announcementModalV75','betaVersionModal','customerContactModal','customerGradebookModal'].forEach(id=>$(id)?.classList.add('hidden'));
+  ['dogSettingsModalV36','privacyInfoModal','schoolTermsModal','schoolRulesModalV55','dogDetailsModal','waitingDogAssignmentModalV75','pushOnboardingModalV75','shareOnboardingModalV75','dogDetailsOnboardingModalV75','announcementModalV75','betaVersionModal','customerContactModal','customerGradebookModal'].forEach(id=>$(id)?.classList.add('hidden'));
   document.documentElement.classList.remove('settings-open-v36','customer-modal-open');
   if(state.session&&window.ChvoNative?.active)try{await window.ChvoNative.logout(state.session)}catch(_){}
   const logoutToken=state.session?.access_token;
@@ -2193,7 +2193,7 @@ $('dogPhotoInput').addEventListener('change',openPhotoEditor);
 $('dogPhotoInput').addEventListener('cancel',()=>{window.__customerPhotoPickerV88=false;});
 $('bookingVaccinationStatus').addEventListener('click',()=>openDogWithChoiceV276('vaccinations'));
 $('bookingVisitCount').addEventListener('click',()=>window.openDogVisitsV99?.());
-function openCustomerRules(){if(window.openCustomerRulesV55)window.openCustomerRulesV55();else $('schoolRulesCardV55')?.click()}
+function openCustomerRules(){return window.openCustomerRulesV55?.()}
 function closeCustomerSmallModal(id){$(id).classList.add('hidden');document.documentElement.classList.remove('customer-modal-open')}
 function openCustomerGradebook(){$('customerGradebookModal').classList.remove('hidden');document.documentElement.classList.add('customer-modal-open')}
 $('menuRules').addEventListener('click',openCustomerRules);
@@ -2209,7 +2209,6 @@ $('customerContactClose').addEventListener('click',()=>closeCustomerSmallModal('
 $('customerContactModal').addEventListener('click',e=>{if(e.target===$('customerContactModal'))closeCustomerSmallModal('customerContactModal')});
 function openMenuSettings(section){window.openCustomerSettingsV102?.(section)}
 $('menuNotifications').addEventListener('click',()=>openMenuSettings('notifications'));
-$('menuLegal').addEventListener('click',()=>openMenuSettings('legal'));
 $('menuLogout').addEventListener('click',()=>$('logoutBtn').click());
 $('menuBuildVersion').textContent='Beta '+APP_VERSION;
 $('menuCopyrightYear').textContent=String(new Date().getFullYear());
@@ -2425,8 +2424,22 @@ placeDeadlineV59();
 function ensurePushModal(){if(!$('pushOnboardingModalV75'))document.body.insertAdjacentHTML('beforeend','<div id="pushOnboardingModalV75" class="legal-modal onboarding-modal-v75 hidden" role="dialog" aria-modal="true" aria-labelledby="pushOnboardingTitleV75"><div class="legal-card"><div class="legal-kicker">Upozornenia</div><h2 id="pushOnboardingTitleV75">Zapnúť upozornenia?</h2><div class="legal-body"><p>Pripomenieme vám návštevu deň vopred a upozorníme vás na rezervácie, správy a blížiaci sa koniec platnosti očkovania či permanentky.</p></div><button id="pushOnboardingEnableV75" class="btn full" type="button">Zapnúť upozornenia</button><button id="pushOnboardingSkipV75" class="btn secondary full onboarding-secondary-v75" type="button">Teraz nie</button></div></div>');return $('pushOnboardingModalV75')}
   function ensureShareModal(){if(!$('shareOnboardingModalV75'))document.body.insertAdjacentHTML('beforeend','<div id="shareOnboardingModalV75" class="legal-modal onboarding-modal-v75 centered-onboarding-v97 hidden" role="dialog" aria-modal="true" aria-labelledby="shareOnboardingTitleV75"><div class="legal-card"><div class="legal-kicker">Súkromie psíka</div><h2 id="shareOnboardingTitleV75">Zobraziť meno a fotku psíka?</h2><div class="legal-body"><p>Ak to povolíte, meno a fotku vášho psíka uvidia ostatní majitelia, ktorí majú psíka prihláseného v rovnaký deň. Toto nastavenie môžete kedykoľvek neskôr zmeniť.</p></div><button id="shareOnboardingYesV75" class="btn full" type="button">Áno, zobrazovať</button><button id="shareOnboardingNoV75" class="btn secondary full onboarding-secondary-v75" type="button">Nie, ponechať anonymne</button></div></div>');return $('shareOnboardingModalV75')}
   function ensureDetailsModal(){if(!$('dogDetailsOnboardingModalV75'))document.body.insertAdjacentHTML('beforeend','<div id="dogDetailsOnboardingModalV75" class="legal-modal onboarding-modal-v75 centered-onboarding-v97 hidden" role="dialog" aria-modal="true" aria-labelledby="dogDetailsOnboardingTitleV75"><div class="legal-card"><div class="legal-kicker">Môj psík</div><h2 id="dogDetailsOnboardingTitleV75">Doplňte údaje o psíkovi</h2><div class="legal-body"><p>Najprv doplňte pár základných údajov o psíkovi.</p><p>Potom doplníte povinné očkovania. Bez nich nie je možné využívať rezervačný systém ani vytvárať rezervácie do škôlky.</p></div><button id="dogDetailsOnboardingFillV75" class="btn full" type="button">Doplniť údaje</button><button id="dogDetailsOnboardingLaterV413" class="btn secondary full onboarding-secondary-v75 hidden" type="button">Zadám neskôr</button></div></div>');return $('dogDetailsOnboardingModalV75')}
-  function openPrivacyInfo(mandatory=false){privacyMandatory=!!mandatory;const modal=$('privacyInfoModal');if(!modal)return;hideFlow();$('privacyInfoClose')?.classList.toggle('hidden',privacyMandatory);if($('privacyInfoOk'))$('privacyInfoOk').textContent=privacyMandatory?'Potvrdiť a pokračovať':'Rozumiem';modal.classList.remove('hidden')}
-  function closePrivacyInfo(){if(privacyMandatory)return;$('privacyInfoModal')?.classList.add('hidden')}
+  let privacyReturnFocus=null;
+  function openPrivacyInfo(mandatory=false,fromSettings=false){
+    const modal=$('privacyInfoModal');if(!modal||(!mandatory&&privacyMandatory&&!modal.classList.contains('hidden')))return;
+    if(fromSettings&&!state.session)return;
+    privacyMandatory=!!mandatory;hideFlow();
+    const meta=$('privacyInfoAccepted'),date=fromSettings?customerLegalDateTime(state.data?.profile?.privacy_notice_acknowledged_at):'';
+    $('privacyInfoAcceptedDate').textContent=date;
+    meta.classList.toggle('hidden',!date);
+    $('privacyInfoClose')?.classList.toggle('hidden',privacyMandatory);
+    $('privacyInfoOk').textContent=privacyMandatory?'Potvrdiť a pokračovať':fromSettings?'Zavrieť':'Rozumiem';
+    privacyReturnFocus=fromSettings?($('bookingDockSettingsV485')||$('menuPrivacy')):mandatory?null:$('privacyInfoBtn');
+    modal.classList.remove('hidden');
+    if(fromSettings)$('privacyInfoClose').focus({preventScroll:true});
+  }
+  function closePrivacyInfo(){if(privacyMandatory)return;$('privacyInfoModal')?.classList.add('hidden');if(privacyReturnFocus?.isConnected)privacyReturnFocus.focus({preventScroll:true});privacyReturnFocus=null}
+  $('menuPrivacy')?.addEventListener('click',()=>openPrivacyInfo(false,true));
   async function acknowledgePrivacy(){if(!privacyMandatory){closePrivacyInfo();return}const btn=$('privacyInfoOk');if(btn)btn.disabled=true;try{const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/portal_acknowledge_privacy_notice',{method:'POST',headers:authHeaders(),body:JSON.stringify({p_version:PRIVACY_VERSION})});const txt=await r.text();let data=null;try{data=txt?JSON.parse(txt):null}catch(_){data=txt}if(!r.ok)throw new Error(data?.message||data?.error||'Potvrdenie sa nepodarilo uložiť.');if(state.data?.profile){state.data.profile.privacy_notice_version=PRIVACY_VERSION;state.data.profile.privacy_notice_acknowledged_at=new Date().toISOString()}privacyMandatory=false;$('privacyInfoModal')?.classList.add('hidden');runCustomerOnboardingV75()}catch(e){toast(e.message||'Potvrdenie sa nepodarilo uložiť.')}finally{if(btn)btn.disabled=false}}
   async function activeTermsDocument(){try{return await readActiveCustomerTermsV146()}catch(_){return null}}
   async function acceptedTerms(version){return syncCustomerOwnerTermsV423(version)}
@@ -2543,7 +2556,7 @@ async function evaluate(){if(!state.session||!state.data)return;window.__custome
     submit?.insertAdjacentHTML('beforebegin','<label class="privacy-ack-row"><input id="signupPrivacyAck" type="checkbox" required><span>Oboznámil/a som sa so <button id="privacyInfoBtn" class="inline-link" type="button">zásadami ochrany osobných údajov</button>.</span></label>');
   }
   if(!document.getElementById('privacyInfoModal')){
-    document.body.insertAdjacentHTML('beforeend','<div id="privacyInfoModal" class="legal-modal hidden" role="dialog" aria-modal="true" aria-labelledby="privacyInfoTitle"><div class="legal-card"><button id="privacyInfoClose" class="legal-close" type="button" aria-label="Zavrieť">×</button><div class="legal-kicker">Chvostíkovo</div><h2 id="privacyInfoTitle">Súkromie a osobné údaje</h2><div class="legal-body"><p>Tieto informácie platia pre zákaznícku aplikáciu Chvostíkovo.</p><h3>Čo spracúvame a prečo</h3><ul><li>Meno, e-mail, telefón a meno psíka používame na správu účtu, priradenie psíka a komunikáciu. E-mail slúži aj na overenie účtu a obnovu hesla.</li><li>Údaje o psíkovi, očkovania a nahraté doklady používame na overenie prijatia a bezpečnú starostlivosť v škôlke.</li><li>Rezervácie, dochádzku, permanentky, odvoz a správy evidujeme na poskytovanie služieb a vybavenie vašich požiadaviek.</li></ul><h3>Fotky a viditeľnosť</h3><p>Pred odoslaním profilovej fotky psíka alebo fotky očkovacieho preukazu appka odstráni pôvodné metadáta obrázka vrátane GPS. Očkovací preukaz nezdieľame s ostatnými zákazníkmi. Zdieľanie mena a fotky psíka nastavíte v údajoch psíka.</p><h3>Prihlásenie a technická prevádzka</h3><p>Appka si v zariadení pamätá prihlásenie. Ak povolíte upozornenia, na ich doručenie používame identifikátor zariadenia pre upozornenia. Technické záznamy o verzii appky, spustení a chybách používame na diagnostiku porúch.</p><h3>Kto nám pomáha údaje spracúvať</h3><p>Účet a databázu zabezpečuje Supabase. Databáza je v Írsku. Overovacie e-maily a odkazy na obnovu hesla doručuje Resend, ktorý údaje súvisiace s doručovaním e-mailov spracúva a uchováva v USA. Ochrana pri prenose sa riadi zárukami podľa GDPR.</p><h3>Ako dlho údaje uchovávame</h3><ul><li>Správy v zákazníckom chate sa automaticky čistia po 7 dňoch od poslednej správy v konverzácii.</li><li>Technické záznamy appky uchovávame 30 dní.</li><li>Pri aktívnej službe Resend uchováva odoslané e-maily a záznamy o doručovaní 30 dní.</li><li>Údaje o účte, vrátane nahratých súborov, uchovávame, kým ich potrebujeme na poskytovanie služby. Potom údaje ponechávame iba v rozsahu a po dobu potrebnú na splnenie zákonných povinností alebo ochranu právnych nárokov.</li></ul><h3>Vaše práva a kontakt</h3><p>Môžete požiadať o prístup k údajom, opravu, vymazanie alebo obmedzenie spracúvania. Podľa okolností máte aj právo na prenos údajov alebo námietku. Sťažnosť môžete podať na Úrad na ochranu osobných údajov Slovenskej republiky.</p><p>Potvrdením pri registrácii iba potvrdzujete oboznámenie s týmito informáciami. Neudeľujete marketingový súhlas.</p><p><strong>Prevádzkovateľ:</strong> Marek Leder – Bellaris, IČO: 56447001, miesto podnikania: Miškovecká 1023/2, 040 11 Košice-Juh. Prevádzkareň Chvostíkovo: Poľská 2207/6, 040 01 Košice-Juh. Zapísaný v Živnostenskom registri Okresného úradu Košice, č. 820-106266. Kontakt: chvostikovo.psiaskolka@gmail.com, +421 951 069 395.</p><p><a class="inline-link" href="https://chvostikovo.sk/ochrana-osobnych-udajov/#vymazanie-uctu" target="_blank" rel="noopener noreferrer">Požiadať o vymazanie účtu</a></p></div><button id="privacyInfoOk" class="btn full" type="button">Rozumiem</button></div></div>');
+    document.body.insertAdjacentHTML('beforeend','<div id="privacyInfoModal" class="legal-modal hidden" role="dialog" aria-modal="true" aria-labelledby="privacyInfoTitle"><div class="legal-card"><button id="privacyInfoClose" class="legal-close" type="button" aria-label="Zavrieť">×</button><div class="legal-kicker">Chvostíkovo</div><h2 id="privacyInfoTitle">Súkromie a osobné údaje</h2><div class="legal-body"><p>Tieto informácie platia pre zákaznícku aplikáciu Chvostíkovo.</p><h3>Čo spracúvame a prečo</h3><ul><li>Meno, e-mail, telefón a meno psíka používame na správu účtu, priradenie psíka a komunikáciu. E-mail slúži aj na overenie účtu a obnovu hesla.</li><li>Údaje o psíkovi, očkovania a nahraté doklady používame na overenie prijatia a bezpečnú starostlivosť v škôlke.</li><li>Rezervácie, dochádzku, permanentky, odvoz a správy evidujeme na poskytovanie služieb a vybavenie vašich požiadaviek.</li></ul><h3>Fotky a viditeľnosť</h3><p>Pred odoslaním profilovej fotky psíka alebo fotky očkovacieho preukazu appka odstráni pôvodné metadáta obrázka vrátane GPS. Očkovací preukaz nezdieľame s ostatnými zákazníkmi. Zdieľanie mena a fotky psíka nastavíte v údajoch psíka.</p><h3>Prihlásenie a technická prevádzka</h3><p>Appka si v zariadení pamätá prihlásenie. Ak povolíte upozornenia, na ich doručenie používame identifikátor zariadenia pre upozornenia. Technické záznamy o verzii appky, spustení a chybách používame na diagnostiku porúch.</p><h3>Kto nám pomáha údaje spracúvať</h3><p>Účet a databázu zabezpečuje Supabase. Databáza je v Írsku. Overovacie e-maily a odkazy na obnovu hesla doručuje Resend, ktorý údaje súvisiace s doručovaním e-mailov spracúva a uchováva v USA. Ochrana pri prenose sa riadi zárukami podľa GDPR.</p><h3>Ako dlho údaje uchovávame</h3><ul><li>Správy v zákazníckom chate sa automaticky čistia po 7 dňoch od poslednej správy v konverzácii.</li><li>Technické záznamy appky uchovávame 30 dní.</li><li>Pri aktívnej službe Resend uchováva odoslané e-maily a záznamy o doručovaní 30 dní.</li><li>Údaje o účte, vrátane nahratých súborov, uchovávame, kým ich potrebujeme na poskytovanie služby. Potom údaje ponechávame iba v rozsahu a po dobu potrebnú na splnenie zákonných povinností alebo ochranu právnych nárokov.</li></ul><h3>Vaše práva a kontakt</h3><p>Môžete požiadať o prístup k údajom, opravu, vymazanie alebo obmedzenie spracúvania. Podľa okolností máte aj právo na prenos údajov alebo námietku. Sťažnosť môžete podať na Úrad na ochranu osobných údajov Slovenskej republiky.</p><p>Potvrdením pri registrácii iba potvrdzujete oboznámenie s týmito informáciami. Neudeľujete marketingový súhlas.</p><p><strong>Prevádzkovateľ:</strong> Marek Leder – Bellaris, IČO: 56447001, miesto podnikania: Miškovecká 1023/2, 040 11 Košice-Juh. Prevádzkareň Chvostíkovo: Poľská 2207/6, 040 01 Košice-Juh. Zapísaný v Živnostenskom registri Okresného úradu Košice, č. 820-106266. Kontakt: chvostikovo.psiaskolka@gmail.com, +421 951 069 395.</p><p><a class="inline-link" href="https://chvostikovo.sk/ochrana-osobnych-udajov/#vymazanie-uctu" target="_blank" rel="noopener noreferrer">Požiadať o vymazanie účtu</a></p></div><footer id="privacyInfoAccepted" class="legal-confirmation-meta hidden"><span>Oboznámenie potvrdené dňa</span> <span id="privacyInfoAcceptedDate"></span></footer><button id="privacyInfoOk" class="btn full" type="button">Rozumiem</button></div></div>');
   }
   if(!document.getElementById('schoolTermsModal')){
     document.body.insertAdjacentHTML('beforeend','<div id="schoolTermsModal" class="legal-modal hidden" role="dialog" aria-modal="true" aria-labelledby="schoolTermsTitle"><div class="legal-card terms-card"><div class="legal-kicker">Chvostíkovo</div><h2 id="schoolTermsTitle">Podmienky škôlky</h2><div id="schoolTermsDog" class="legal-dog"></div><div id="schoolTermsBody" class="legal-body terms-body"></div><label class="terms-ack-row"><input id="schoolTermsAck" type="checkbox"><span>Potvrdzujem, že som si Podmienky psej škôlky Chvostíkovo prečítal/a, ich obsahu rozumiem a súhlasím s nimi.</span></label><button id="schoolTermsConfirm" class="btn full" type="button" disabled>Potvrdiť a prijať podmienky</button><button id="schoolTermsLogout" class="btn secondary full" type="button">Odhlásiť sa</button></div></div>');
@@ -2551,18 +2564,19 @@ async function evaluate(){if(!state.session||!state.data)return;window.__custome
   document.getElementById('schoolTermsAck')?.addEventListener('change',e=>{const b=document.getElementById('schoolTermsConfirm');if(b)b.disabled=e.target.disabled||!e.target.checked});
 })();
 
-/* consolidated customer legal status: cached reads, explicit refresh only */
+function customerLegalDateTime(value){
+  if(!value)return '';
+  const date=new Date(value);if(!Number.isFinite(date.getTime()))return '';
+  return new Intl.DateTimeFormat('sk-SK',{timeZone:'Europe/Bratislava',day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(date);
+}
+
+/* Reuse the onboarding acceptance cache and existing read-only PDF history. */
 (function customerLegalStatusV21(){
   if(window.__chvostikovoCustomerLegalStatusV21)return;
   window.__chvostikovoCustomerLegalStatusV21=true;
-  let renderSeq=0;
   const acceptanceCache=new Map(),acceptancePromises=new Map();
-  window.seedCustomerTermsAcceptancesV396=(account,version,rows)=>{if(account!==state.session?.user?.id||!Array.isArray(rows))return;for(const row of rows){if(row.accepted_at&&String(row.terms_version)===String(version))acceptanceCache.set(account+'|'+String(row.dog_id)+'|'+String(version),row)}void render(false)};
+  window.seedCustomerTermsAcceptancesV396=(account,version,rows)=>{if(account!==state.session?.user?.id||!Array.isArray(rows))return;for(const row of rows){if(row.accepted_at&&String(row.terms_version)===String(version))acceptanceCache.set(account+'|'+String(row.dog_id)+'|'+String(version),row)}};
   const headers=()=>({apikey:SUPABASE_KEY,Authorization:'Bearer '+state.session.access_token,'Content-Type':'application/json'});
-  const skDateTime=v=>{try{return new Intl.DateTimeFormat('sk-SK',{day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(v))}catch(_){return String(v||'')}};
-  async function activeDoc(force=false){
-    try{return await readActiveCustomerTermsV146(force)}catch(_){return null}
-  }
   async function acceptance(dogId,version,force=false){
     if(!state?.session||!dogId||!version)return null;
     const account=state.session.user?.id;
@@ -2576,27 +2590,10 @@ async function evaluate(){if(!state.session||!state.data)return;window.__custome
       if(!r.ok)return null;const rows=await r.json();return rows?.[0]||null;
     })();
     acceptancePromises.set(key,promise);
-    try{const row=await promise;acceptanceCache.set(key,row);return row}finally{acceptancePromises.delete(key)}
+    try{const row=await promise;if(row?.accepted_at)acceptanceCache.set(key,row);return row}finally{if(acceptancePromises.get(key)===promise)acceptancePromises.delete(key)}
   }
   function invalidateAcceptance(dogId,version){if(dogId&&version)acceptanceCache.delete(String(state.session?.user?.id||'')+'|'+String(dogId)+'|'+String(version))}
-  function ensureReadModal(){
-    let modal=document.getElementById('schoolTermsReadModal');if(modal)return modal;
-    document.body.insertAdjacentHTML('beforeend','<div id="schoolTermsReadModal" class="legal-modal hidden" role="dialog" aria-modal="true" aria-labelledby="schoolTermsReadTitle"><div class="legal-card terms-card terms-read-card"><button id="schoolTermsReadClose" class="legal-close" type="button" aria-label="Zavrieť">×</button><div class="legal-kicker">Chvostíkovo</div><h2 id="schoolTermsReadTitle">Podmienky psej škôlky Chvostíkovo</h2><div id="schoolTermsReadMeta" class="terms-read-meta"></div><div id="schoolTermsReadBody" class="legal-body terms-read-body"></div><button id="schoolTermsReadDone" class="btn secondary full" type="button">Zavrieť</button></div></div>');
-    modal=document.getElementById('schoolTermsReadModal');
-    const close=()=>modal.classList.add('hidden');
-    document.getElementById('schoolTermsReadClose').onclick=close;document.getElementById('schoolTermsReadDone').onclick=close;modal.addEventListener('click',e=>{if(e.target===modal)close()});
-    return modal;
-  }
-  function openRead(doc){
-    if(!doc)return;
-    const modal=ensureReadModal();
-    const reading=window.ChvostikovoLegalENV411?.view(doc)||doc;
-    document.getElementById('schoolTermsReadTitle').textContent=reading.title||'Podmienky psej škôlky Chvostíkovo';
-    document.getElementById('schoolTermsReadMeta').textContent='Verzia: '+termsVersionLabel(doc.version);
-    document.getElementById('schoolTermsReadBody').textContent=(reading.__englishReadingTranslation
-      ? window.ChvostikovoLegalENV411.notice+'\n\n' : '')+(reading.body||'');
-    modal.classList.remove('hidden');
-  }
+  window.readCustomerTermsAcceptance=acceptance;
   async function renderTermsHistory(root,dogId){
     if(!root||!state.session||!dogId)return;
     const account=state.session.user?.id,request=String(Number(root.dataset.request||0)+1);root.dataset.request=request;
@@ -2605,7 +2602,7 @@ async function evaluate(){if(!state.session||!state.data)return;window.__custome
       const response=await fetch(SUPABASE_URL+'/rest/v1/rpc/portal_owner_terms_history_v256',{method:'POST',headers:headers(),body:JSON.stringify({p_dog_id:dogId}),cache:'no-store'});
       if(!response.ok)throw new Error('Potvrdené verzie sa nepodarilo načítať.');
       const rows=await response.json();if(root.dataset.request!==request||state.session?.user?.id!==account)return;
-      root.innerHTML=rows.length?'<details class="terms-history"><summary><span>Moje potvrdené verzie ('+rows.length+')</span><small>Otvoriť alebo stiahnuť PDF</small></summary>'+rows.map((row,i)=>'<div class="terms-history-row"><strong>Verzia '+esc(termsVersionLabel(row.terms_version))+'</strong><small>✓ Potvrdené dňa '+esc(skDateTime(row.accepted_at))+'</small><div class="terms-history-actions"><button type="button" class="btn secondary small" data-terms-pdf="'+i+'" data-open="true">Otvoriť PDF</button><button type="button" class="btn small" data-terms-pdf="'+i+'">Stiahnuť PDF</button></div></div>').join('')+'</details>':'<small>Zatiaľ nemáte potvrdenú verziu podmienok.</small>';
+      root.innerHTML=rows.length?'<details class="terms-history"><summary><span>Moje potvrdené verzie ('+rows.length+')</span><small>Otvoriť alebo stiahnuť PDF</small></summary>'+rows.map((row,i)=>'<div class="terms-history-row"><strong>Verzia '+esc(termsVersionLabel(row.terms_version))+'</strong><small>✓ Potvrdené dňa '+esc(customerLegalDateTime(row.accepted_at))+'</small><div class="terms-history-actions"><button type="button" class="btn secondary small" data-terms-pdf="'+i+'" data-open="true">Otvoriť PDF</button><button type="button" class="btn small" data-terms-pdf="'+i+'">Stiahnuť PDF</button></div></div>').join('')+'</details>':'<small>Zatiaľ nemáte potvrdenú verziu podmienok.</small>';
       root.querySelectorAll('[data-terms-pdf]').forEach(btn=>btn.onclick=async()=>{
         const row=rows[Number(btn.dataset.termsPdf)],open=btn.dataset.open==='true';
         const preview=open?window.open('about:blank','_blank'):null;
@@ -2630,54 +2627,12 @@ async function evaluate(){if(!state.session||!state.data)return;window.__custome
     }catch(error){if(root.dataset.request===request)root.textContent=error.message}
   }
   window.renderCustomerTermsHistory=renderTermsHistory;
-  async function render(force=false){
-    const seq=++renderSeq;
-    const stats=document.getElementById('dogStats');
-    const dogId=Number(state?.selectedDogId||0);
-    if(!stats||!state?.session||!dogId){document.getElementById('customerLegalStatusCard')?.remove();return}
-    const account=state.session.user?.id;
-    // The privacy document is local: make it available while active terms load.
-    let card=document.getElementById('customerLegalStatusCard');
-    if(!card){
-      card=document.createElement('div');card.id='customerLegalStatusCard';card.className='card customer-legal-card';
-      const target=document.querySelector('#customerLegalSectionV23 .details-content')||stats;
-      target.prepend(card);
-      card.innerHTML='<div class="customer-legal-doc-v105"><strong>Ochrana údajov</strong><button class="btn secondary customer-legal-doc-action-v105" type="button">Otvoriť súhlas</button></div><p role="status">Načítavam aktuálne pravidlá škôlky…</p>';
-      card.querySelector('button').onclick=()=>document.getElementById('privacyInfoBtn')?.click();
+  document.addEventListener('click',e=>{
+    if(e.target?.closest('#schoolTermsConfirm')){
+      const modal=$('schoolTermsModal');
+      invalidateAcceptance(Number(modal?.dataset.dogId||state.selectedDogId||0),modal?.dataset.version);
     }
-    const doc=await activeDoc(force);
-    if(seq!==renderSeq||state.session?.user?.id!==account)return;
-    let accepted=null;
-    const acceptanceKey=String(state.session.user?.id||'')+'|'+dogId+'|'+String(doc?.version||'');
-    const pendingAcceptance=doc&&!acceptanceCache.has(acceptanceKey);
-    if(doc&&!pendingAcceptance)accepted=await acceptance(dogId,doc.version,force);
-    if(seq!==renderSeq||state.session?.user?.id!==account)return;
-    const privacyAt=state.data?.profile?.privacy_notice_acknowledged_at||null;
-    card=document.getElementById('customerLegalStatusCard');
-    if(!card){card=document.createElement('div');card.id='customerLegalStatusCard';card.className='card customer-legal-card'}
-    const v23Target=document.querySelector('#customerLegalSectionV23 .details-content');
-    if(v23Target){card.classList.remove('card');card.classList.add('v23-legal-inner');const controls=document.getElementById('customerLegalControlsV23');if(controls)v23Target.insertBefore(card,controls);else v23Target.appendChild(card)}
-    else{const legalAnchor=stats.querySelector('.stats-grid.old-stats')||stats.querySelector('.visit-stats-card');if(legalAnchor)stats.insertBefore(card,legalAnchor);else stats.appendChild(card)}
-    card.innerHTML=
-      '<div class="customer-legal-doc-v105"><div class="customer-legal-row"><div class="customer-legal-main"><strong>Ochrana údajov</strong><small>'+(privacyAt?'Potvrdené '+skDateTime(privacyAt):'Informácie o spracúvaní osobných údajov')+'</small></div><span class="customer-legal-status '+(privacyAt?'ok':'warn')+'">'+(privacyAt?'Potvrdené':'Nepotvrdené')+'</span></div><button id="customerPrivacyReadBtn" class="btn secondary customer-legal-doc-action-v105" type="button">Otvoriť súhlas</button></div>'+
-      '<div class="customer-legal-doc-v105"><div class="customer-legal-row"><div class="customer-legal-main"><strong>Pravidlá škôlky</strong><small>'+(accepted?'✓ Potvrdené dňa '+skDateTime(accepted.accepted_at)+' · Verzia '+termsVersionLabel(doc.version):(doc?(pendingAcceptance?'Overujem potvrdenie…':'Čakajú na potvrdenie'):'Dokument zatiaľ nie je aktívny'))+'</small></div><span class="customer-legal-status '+(accepted?'ok':'warn')+'">'+(accepted?'Odsúhlasené':pendingAcceptance?'Overujem…':'Nepotvrdené')+'</span></div>'+(doc?'<button id="customerTermsReadBtn" class="btn secondary customer-legal-doc-action-v105" type="button">Otvoriť pravidlá škôlky</button>':'')+'</div>';
-    document.getElementById('customerPrivacyReadBtn')?.addEventListener('click',()=>document.getElementById('privacyInfoBtn')?.click());
-    document.getElementById('customerTermsReadBtn')?.addEventListener('click',()=>openRead(doc));
-    if(pendingAcceptance){await acceptance(dogId,doc.version,force);if(seq===renderSeq&&state.selectedDogId===dogId)void render(false);}
-  }
-  window.renderCustomerLegalStatusV103=(force=false)=>render(force===true);
-  function start(){
-    document.addEventListener('change',e=>{if(e.target?.id==='dogSelector')setTimeout(()=>render(false),80)});
-    document.addEventListener('click',e=>{
-      if(e.target?.closest('#schoolTermsConfirm')){
-        const modal=document.getElementById('schoolTermsModal'),dogId=Number(modal?.dataset.dogId||state?.selectedDogId||0),version=String(modal?.dataset.version||'');
-        setTimeout(()=>{invalidateAcceptance(dogId,version);render(false)},900);
-      }
-      if(e.target?.closest('#privacyInfoOk'))setTimeout(()=>render(false),500);
-    });
-    setTimeout(()=>render(false),800);
-  }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+  });
 })();
 
 /* v22: registration phone + legal modal sequencing */
@@ -2855,39 +2810,6 @@ async function evaluate(){if(!state.session||!state.data)return;window.__custome
 
   const monthLabel=value=>{try{return new Intl.DateTimeFormat('sk-SK',{month:'long',year:'numeric'}).format(new Date(String(value).slice(0,10)+'T12:00:00'))}catch(_){return String(value||'')}};
 
-  function detailsShell(id,title){
-    let el=document.getElementById(id);
-    if(el)return el;
-    el=document.createElement('details');
-    el.id=id;el.className='card profile-details v23-profile-section';
-    el.innerHTML='<summary><span>'+title+'</span><span class="details-chevron">›</span></summary><div class="details-content"></div>';
-    return el;
-  }
-
-  function renderConsentControls(){
-    const root=$('customerLegalControlsV23');
-    if(root)root.innerHTML='';
-  }
-
-  function settingsHomeV49(){
-    const existing=$('dogSettingsContentV36');if(existing)return existing;
-    let parking=$('customerSettingsParkingV49');
-    if(!parking){parking=document.createElement('div');parking.id='customerSettingsParkingV49';parking.className='hidden';$('dogTab')?.appendChild(parking)}
-    return parking;
-  }
-
-  function mountLegal(layout){
-    const section=detailsShell('customerLegalSectionV23','Súhlasy a podmienky');
-    const content=section.querySelector('.details-content');
-    let controls=$('customerLegalControlsV23');if(!controls){controls=document.createElement('div');controls.id='customerLegalControlsV23';controls.className='v23-consent-controls';content.appendChild(controls)}
-    const legal=$('customerLegalStatusCard');
-    if(legal&&legal.parentElement!==content){legal.classList.remove('card');legal.classList.add('v23-legal-inner');content.insertBefore(legal,controls)}
-    const home=settingsHomeV49();if(home&&section.parentElement!==home)home.appendChild(section);
-    if(!section.dataset.defaultOpened){section.open=false;section.dataset.defaultOpened='1'}
-    renderConsentControls();
-    return section;
-  }
-
   function ensureVisitsModalV99(){
     let modal=$('dogVisitsModalV99');if(modal)return modal;
     document.body.insertAdjacentHTML('beforeend','<div id="dogVisitsModalV99" class="dog-visits-modal-v99 hidden" role="dialog" aria-modal="true" aria-labelledby="dogVisitsTitleV99"><div class="dog-visits-card-v99"><div class="dog-visits-head-v99"><div><small>Chvostíkovo</small><h2 id="dogVisitsTitleV99">Návštevy v škôlke</h2></div><button id="dogVisitsCloseV99" class="dog-visits-close-v99" type="button" aria-label="Zavrieť">×</button></div><div id="dogVisitsBodyV99"></div></div></div>');
@@ -2905,7 +2827,7 @@ async function evaluate(){if(!state.session||!state.data)return;window.__custome
     const tab=$('dogTab'),dog=selectedDog();if(!tab||!dog)return;const head=tab.querySelector(':scope>.section-head');if(head)head.classList.add('dog-section-head-hidden-v99');
     $('dogProfileSettings')?.classList.add('v23-hidden-source');$('dogStats')?.classList.add('v23-hidden-source');
     const oldLayout=$('dogProfileLayoutV23');if(oldLayout)oldLayout.innerHTML='';
-    mountLegal(oldLayout||tab);renderVisitStats();
+    renderVisitStats();
     // The contact form lives in its dedicated Menu modal.
   }
 
@@ -2957,23 +2879,19 @@ async function evaluate(){if(!state.session||!state.data)return;window.__custome
   function relocateSettings(){
     ensureSettings();
     const content=$('dogSettingsContentV36'),tab=$('dogTab');if(!content||!tab)return;
-    const legal=$('customerLegalSectionV23');
     const logout=$('logoutBtn');
     // Contact details are presented separately from settings.
-    if(legal&&legal.parentElement!==content){content.appendChild(legal);if(!legal.dataset.v36SettingsCollapsed){legal.open=false;legal.dataset.v36SettingsCollapsed='1'}}
     if(logout){logout.classList.remove('hidden','icon-btn');logout.classList.add('btn','secondary','full');if(logout.textContent!=='Odhlásiť sa')logout.textContent='Odhlásiť sa';logout.style.marginTop='14px';if(content.lastElementChild!==logout)content.appendChild(logout)}
   }
 
-  function openSettings(section='notifications'){
+  function openSettings(){
     relocateSettings();
     if(typeof window.prepareCustomerSettingsV102==='function')window.prepareCustomerSettingsV102();
-    const modal=$('dogSettingsModalV36'),legal=$('customerLegalSectionV23');
-    modal.dataset.section=section;
-    $('dogSettingsTitleV36').textContent=section==='legal'?'Súhlasy a podmienky':'Upozornenia';
+    const modal=$('dogSettingsModalV36');
+    modal.dataset.section='notifications';
+    $('dogSettingsTitleV36').textContent='Upozornenia';
     const settingsIntro=modal.querySelector('.settings-head-v36 p');
-    if(settingsIntro)settingsIntro.textContent=section==='legal'?'Ochrana údajov a pravidlá škôlky.':'Rezervácie, správy a oznamy z Chvostíkova.';
-    if(legal)legal.open=section==='legal';
-    if(section==='legal')window.renderCustomerLegalStatusV103?.();
+    if(settingsIntro)settingsIntro.textContent='Rezervácie, správy a oznamy z Chvostíkova.';
     $('dogSettingsModalV36')?.classList.remove('hidden');
     document.documentElement.classList.add('settings-open-v36');
   }
@@ -3483,14 +3401,7 @@ async function evaluate(){if(!state.session||!state.data)return;window.__custome
 
     const direct=$('settingsPushToggleV37'),on=pushOnV37();
     if(direct){direct.classList.toggle('active',on);direct.setAttribute('aria-checked',on?'true':'false')}
-    const controls=$('customerLegalControlsV23');controls?.querySelectorAll('.v23-consent-row').forEach(row=>row.classList.add('v37-hide-notification'));
 
-    const legal=$('customerLegalSectionV23');
-    if(legal&&!legal.dataset.v98MenuReady){legal.open=false;legal.dataset.v98MenuReady='1'}
-    if(legal&&!legal.dataset.v103LegalBound){
-      legal.dataset.v103LegalBound='1';
-      legal.addEventListener('toggle',()=>{if(legal.open)window.renderCustomerLegalStatusV103?.()});
-    }
   }
   window.prepareCustomerSettingsV102=prepareSettingsV37;
 
@@ -4479,20 +4390,14 @@ async function togglePushDirect(btn){
     $('navMessages')?.setAttribute('tabindex','-1');
   }
 
-  function authHeadersV55(){return {apikey:SUPABASE_KEY,Authorization:'Bearer '+state.session.access_token}}
   async function activeTermsV55(force=false){
     return readActiveCustomerTermsV146(force);
   }
 
   function ensureRulesUiV55(){
-    const card=$('schoolRulesCardV55');
-    if(card&&!card.dataset.rulesBoundV98){
-      card.dataset.rulesBoundV98='1';
-      card.addEventListener('click',openRulesV55);
-    }
     if(!$('schoolRulesModalV55')){
-      document.body.insertAdjacentHTML('beforeend','<div id="schoolRulesModalV55" class="legal-modal hidden" role="dialog" aria-modal="true" aria-labelledby="schoolRulesTitleV55"><div class="legal-card terms-card"><button id="schoolRulesCloseV55" class="legal-close" type="button" aria-label="Zavrieť">×</button><div class="legal-kicker">Chvostíkovo</div><h2 id="schoolRulesTitleV55">Pravidlá škôlky</h2><div id="schoolRulesBodyV55" class="legal-body terms-body school-rules-body-v55"></div><p id="schoolRulesAcceptedV55" class="school-rules-accepted-v55 hidden"></p><div id="schoolRulesHistoryV141" class="terms-history-container"></div><button id="schoolRulesDoneV55" class="btn full" type="button">Zavrieť</button></div></div>');
-      const close=()=>$('schoolRulesModalV55')?.classList.add('hidden');
+      document.body.insertAdjacentHTML('beforeend','<div id="schoolRulesModalV55" class="legal-modal hidden" role="dialog" aria-modal="true" aria-labelledby="schoolRulesTitleV55"><div class="legal-card terms-card"><button id="schoolRulesCloseV55" class="legal-close" type="button" aria-label="Zavrieť">×</button><div class="legal-kicker">Chvostíkovo</div><h2 id="schoolRulesTitleV55">Podmienky škôlky</h2><div class="legal-confirmation-meta school-rules-meta"><span id="schoolRulesVersionV55"></span><span id="schoolRulesAcceptedV55" class="hidden"></span></div><div id="schoolRulesBodyV55" class="legal-body terms-body school-rules-body-v55"></div><div id="schoolRulesHistoryV141" class="terms-history-container"></div><button id="schoolRulesDoneV55" class="btn full" type="button">Zavrieť</button></div></div>');
+      const close=()=>{$('schoolRulesModalV55')?.classList.add('hidden');($('bookingDockSettingsV485')||$('menuRules'))?.focus({preventScroll:true})};
       $('schoolRulesCloseV55').addEventListener('click',close);
       $('schoolRulesDoneV55').addEventListener('click',close);
       $('schoolRulesModalV55').addEventListener('click',e=>{if(e.target===$('schoolRulesModalV55'))close()});
@@ -4518,41 +4423,38 @@ async function togglePushDirect(btn){
 
   async function openRulesV55(){
     ensureRulesUiV55();
-    const modal=$('schoolRulesModalV55'),body=$('schoolRulesBodyV55'),title=$('schoolRulesTitleV55'),accepted=$('schoolRulesAcceptedV55');
+    const modal=$('schoolRulesModalV55'),body=$('schoolRulesBodyV55'),title=$('schoolRulesTitleV55'),accepted=$('schoolRulesAcceptedV55'),version=$('schoolRulesVersionV55'),history=$('schoolRulesHistoryV141');
     const dogId=Number(selectedDog()?.id||0),account=state.session?.user?.id;
-    if(!dogId||!account||modal.dataset.loading==='true')return;
+    if(!account||modal.dataset.loading==='true')return;
     modal.dataset.loading='true';
-    const trigger=$('schoolRulesCardV55');trigger?.setAttribute('aria-busy','true');
-    body.innerHTML='';accepted.textContent='';accepted.classList.add('hidden');
+    const trigger=$('menuRules');trigger?.setAttribute('aria-busy','true');
+    body.replaceChildren();history.replaceChildren();version.textContent='';accepted.textContent='';accepted.classList.add('hidden');
     const request=String(Number(modal.dataset.request||0)+1);modal.dataset.request=request;
+    const current=()=>modal.dataset.request===request&&state.session?.user?.id===account&&Number(selectedDog()?.id||0)===dogId;
     try{
-      const [doc]=await Promise.all([
-        activeTermsV55(),
-        window.renderCustomerTermsHistory?.($('schoolRulesHistoryV141'),dogId)
-      ]);
-      if(modal.dataset.request!==request||state.session?.user?.id!==account||Number(selectedDog()?.id||0)!==dogId)return;
+      const doc=await activeTermsV55();
+      if(!current())return;
       const reading=window.ChvostikovoLegalENV411?.view(doc)||doc;
-      title.textContent=reading?.title||'Pravidlá škôlky';
+      title.textContent=reading?.title||'Podmienky škôlky';
       body.innerHTML=formatSchoolTermsV102(reading?.body||'Pravidlá škôlky momentálne nie sú dostupné.');
       if(reading?.__englishReadingTranslation){
         const note=document.createElement('p');note.className='terms-translation-note-v411';
         note.textContent=window.ChvostikovoLegalENV411.notice;body.prepend(note);
       }
-      if(doc?.version){
-        const url=SUPABASE_URL+'/rest/v1/portal_terms_acceptances?user_id=eq.'+encodeURIComponent(account)+'&dog_id=eq.'+dogId+'&terms_version=eq.'+encodeURIComponent(doc.version)+'&select=accepted_at&order=accepted_at.desc&limit=1';
-        try{
-          const response=await fetch(url,{headers:authHeadersV55(),cache:'no-store'});
-          if(response.ok){
-            const rows=await response.json();
-            if(rows?.[0]?.accepted_at){accepted.textContent='Pravidlá potvrdené '+new Intl.DateTimeFormat('sk-SK',{day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(rows[0].accepted_at))+' · Verzia '+termsVersionLabel(doc.version);accepted.classList.remove('hidden')}
-          }
-        }catch(_){}
-      }
-      if(modal.dataset.request===request&&state.session?.user?.id===account&&Number(selectedDog()?.id||0)===dogId)modal.classList.remove('hidden');
-    }catch(e){
-      if(modal.dataset.request===request&&state.session?.user?.id===account&&Number(selectedDog()?.id||0)===dogId){
-        title.textContent='Pravidlá škôlky';body.innerHTML='<p class="terms-loose-v97">'+esc(e.message||'Pravidlá sa nepodarilo načítať.')+'</p>';
-        modal.classList.remove('hidden');
+      if(doc?.version)version.textContent='Verzia '+termsVersionLabel(doc.version);
+      const [row]=await Promise.all([
+        dogId&&doc?.version?window.readCustomerTermsAcceptance(dogId,doc.version).catch(()=>null):null,
+        dogId?window.renderCustomerTermsHistory?.(history,dogId):null
+      ]);
+      if(!current())return;
+      const date=customerLegalDateTime(row?.accepted_at);
+      if(date){accepted.textContent='Potvrdené dňa '+date;accepted.classList.remove('hidden')}
+      modal.classList.remove('hidden');
+      body.scrollTop=0;$('schoolRulesCloseV55')?.focus({preventScroll:true});
+    }catch(_){
+      if(current()){
+        title.textContent='Podmienky škôlky';body.textContent='Pravidlá sa nepodarilo načítať.';
+        modal.classList.remove('hidden');$('schoolRulesCloseV55')?.focus({preventScroll:true});
       }
     }finally{modal.dataset.loading='false';trigger?.removeAttribute('aria-busy')}
   }
@@ -4564,7 +4466,7 @@ async function togglePushDirect(btn){
     const modal=$('dogSettingsModalV36'),title=$('dogSettingsTitleV36');
     if(title){
       const section=modal&&!modal.classList.contains('hidden')?modal.dataset.section:'';
-      title.textContent=section==='legal'?'Súhlasy a podmienky':section==='notifications'?'Upozornenia':'Nastavenia';
+      title.textContent=section==='notifications'?'Upozornenia':'Nastavenia';
     }
   }
 
