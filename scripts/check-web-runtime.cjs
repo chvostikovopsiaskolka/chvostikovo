@@ -945,9 +945,9 @@ async function assertFirstVisitJourney(browser, engine) {
           await note.locator('h2').textContent()!=='Náš pohľad na šteniatko v škôlke'||!await note.getByAltText('Monty',{exact:true}).count()||
           /(očkovan|2 mesiace)/i.test(await page.locator('#puppy-pricing').textContent())||
           await section.locator('[data-puppy-visit-check]').count())throw Error('Puppy first-visit hierarchy, vaccine copy, nonduplicated pricing and checker');
-        await page.locator('#puppy-faq button').first().click();
+        await page.locator('#puppy-faq summary').first().click();
         if(!await page.locator('#puppy-faq strong').getByText('platného očkovania',{exact:true}).count())throw Error('Puppy FAQ must highlight admission requirement');
-        await page.locator('#puppy-faq button').first().click();
+        await page.locator('#puppy-faq summary').first().click();
       }
       if(puppy||route==='/psia-skolka-kosice/'){
         const checker=page.locator('#aria-puppy-check');
