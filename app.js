@@ -83,8 +83,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v487';
-const APP_VERSION='2.0.160';
+const APP_BUILD='v488';
+const APP_VERSION='2.0.161';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -1309,7 +1309,7 @@ function renderDogHeaderV56(dog){
   const action=$('dogPhotoActionBtnV89');action.title=dog.photo_url?'Upraviť fotku':'Pridať fotku';action.setAttribute('aria-label',action.title);
   action.onclick=()=>{const current=selectedDog();current?.photo_url?showPhotoActionsV89(current):selectNewDogPhotoV89()};
 }
-function renderDogCore(){ensureDogFormInModalV51();const dog=selectedDog();if(!dog){$('dogProfilePhoto').innerHTML='';$('dogProfilePhoto').removeAttribute('data-dog-visual-key');$('dogProfileSettings').innerHTML='';$('dogStats').innerHTML=box('info','Psíka najprv priradí Chvostíkovo k vášmu účtu.');$('dogForm').classList.add('hidden');renderDogProfilePrompt();return}$('dogForm').classList.remove('hidden');state.selectedDogId=Number(dog.id);renderDogHeaderV56(dog);renderDetailsPhoto(dog);stabilizeDogVisualV218($('dogProfilePhoto'));stabilizeDogVisualV218($('dogDetailsPhotoPreview'));const cachedPush=state.pushChecked?!!state.pushEnabled:(typeof Notification!=='undefined'&&Notification.permission==='granted'&&localStorage.getItem('chvostikovo_push_enabled')==='1');$('dogProfileSettings').innerHTML=`<div class="card profile-settings"><div class="privacy-row"><div><strong>Upozornenia</strong><small>Rezervácie, správy a oznamy z Chvostíkova.</small></div><button id="pushToggle" class="push-switch syncing ${cachedPush?'active':''}" type="button" aria-label="Upozornenia"><span></span></button></div><div class="privacy-row"><div><strong>Zobraziť meno psa a fotku ostatným</strong><small>Súhlas môžete kedykoľvek vypnúť.</small></div><button id="privacyToggle" class="push-switch ${dog.share_name_photo?'active':''}" type="button" aria-label="Zdieľanie"><span></span></button></div></div>`;$('pushToggle').addEventListener('click',togglePush);$('privacyToggle').addEventListener('click',togglePrivacy);applyPushToggle();$('dogStats').innerHTML='';fillDogForm(dog);renderDogProfilePrompt()}
+function renderDogCore(){ensureDogFormInModalV51();const dog=selectedDog();if(!dog){syncDogPrivacyV488(null);$('dogProfilePhoto').innerHTML='';$('dogProfilePhoto').removeAttribute('data-dog-visual-key');$('dogProfileSettings').innerHTML='';$('dogStats').innerHTML=box('info','Psíka najprv priradí Chvostíkovo k vášmu účtu.');$('dogForm').classList.add('hidden');renderDogProfilePrompt();return}$('dogForm').classList.remove('hidden');state.selectedDogId=Number(dog.id);renderDogHeaderV56(dog);renderDetailsPhoto(dog);stabilizeDogVisualV218($('dogProfilePhoto'));stabilizeDogVisualV218($('dogDetailsPhotoPreview'));const cachedPush=state.pushChecked?!!state.pushEnabled:(typeof Notification!=='undefined'&&Notification.permission==='granted'&&localStorage.getItem('chvostikovo_push_enabled')==='1');$('dogProfileSettings').innerHTML=`<div class="card profile-settings"><div class="privacy-row"><div><strong>Upozornenia</strong><small>Rezervácie, správy a oznamy z Chvostíkova.</small></div><button id="pushToggle" class="push-switch syncing ${cachedPush?'active':''}" type="button" aria-label="Upozornenia"><span></span></button></div></div>`;$('pushToggle').addEventListener('click',togglePush);applyPushToggle();$('dogStats').innerHTML='';fillDogForm(dog);renderDogProfilePrompt()}
 function renderDog(){const out=renderDogCore();runCustomerHooks('afterRenderDog',out);return out}
 function dogCareFields(d){return {allergies:String(d?.allergies||''),temperament:String(d?.temperament||'')}}
 function dogBreedWeightValueV124(d){
@@ -1402,7 +1402,7 @@ function mountDogInlineChoicesV297(){
 }
 function fillDogForm(d,force=false){
   if(!force&&!$('dogDetailsModal')?.classList.contains('hidden'))return;
-  $('dogId').value=d.id;$('dogName').value=d.name||'';$('dogBirthDate').value=d.birth_date||'';syncDogAgeField();$('dogBreed').value=d.breed||'';$('dogWeight').value=d.weight_kg??'';$('dogSex').value=d.sex||'';$('dogNeutered').value=d.neutered===true?'true':d.neutered===false?'false':'';syncDogInlineChoicesV297();syncDogDetailsSexTintV297();
+  $('dogId').value=d.id;syncDogPrivacyV488(d);$('dogName').value=d.name||'';$('dogBirthDate').value=d.birth_date||'';syncDogAgeField();$('dogBreed').value=d.breed||'';$('dogWeight').value=d.weight_kg??'';$('dogSex').value=d.sex||'';$('dogNeutered').value=d.neutered===true?'true':d.neutered===false?'false':'';syncDogInlineChoicesV297();syncDogDetailsSexTintV297();
   const care=dogCareFields(d);if($('dogAllergies'))$('dogAllergies').value=care.allergies;if($('dogTemperament'))$('dogTemperament').value=care.temperament;
   const allergiesDetails=$('dogAllergiesDetailsV298');if(allergiesDetails)allergiesDetails.open=!!care.allergies.trim();
   const vs=(state.data?.vaccinations||[]).filter(v=>Number(v.dog_id)===Number(d.id));
@@ -1665,13 +1665,23 @@ async function offerRecentPassRenewalV157(dogId,isCurrent=()=>true){
 }
 function renderProfile(){const p=state.data?.profile||{};$('profileName').value=p.full_name||'';$('profileEmail').value=p.email||'';$('profilePhone').value=p.phone||''}
 async function saveProfile(e){e.preventDefault();try{await api({action:'save_profile',full_name:$('profileName').value,phone:$('profilePhone').value});toast('Kontaktné údaje sú uložené.');await bootstrap(false)}catch(e){toast(e.message)}}
+const dogPrivacyPendingV488=new Set();
+function syncDogPrivacyV488(dog){
+  const row=$('dogVisibilityRowV488'),button=$('privacyToggle');if(!row||!button)return;
+  const id=Number(dog?.id),valid=Number.isSafeInteger(id)&&id>0;
+  row.classList.toggle('hidden',!valid);
+  const granted=valid&&Boolean(dog.share_name_photo);
+  button.classList.toggle('active',granted);button.setAttribute('aria-checked',String(granted));
+  button.disabled=!valid||dogPrivacyPendingV488.has(id);
+}
 async function togglePrivacy(){
-  const d=selectedDog(),button=$('privacyToggle');if(!d||!button||button.disabled)return;
+  const id=Number($('dogId')?.value),d=selectedDog(),button=$('privacyToggle');
+  if(!state.session||!d||Number(d.id)!==id||!button||button.disabled||$('dogDetailsModal').classList.contains('hidden')||$('dogBasicFieldsV96').classList.contains('hidden'))return;
   const previous=Boolean(d.share_name_photo),granted=!previous;
-  d.share_name_photo=granted;button.classList.toggle('active',granted);button.setAttribute('aria-checked',granted?'true':'false');button.disabled=true;
-  try{await api({action:'set_photo_visibility',dog_id:Number(d.id),granted});toast(granted?'Zdieľanie je zapnuté.':'Zdieľanie je vypnuté.')}
-  catch(e){d.share_name_photo=previous;button.classList.toggle('active',previous);button.setAttribute('aria-checked',previous?'true':'false');toast(e.message)}
-  finally{button.disabled=false}
+  dogPrivacyPendingV488.add(id);d.share_name_photo=granted;syncDogPrivacyV488(d);
+  try{await api({action:'set_photo_visibility',dog_id:id,granted});toast(granted?'Zdieľanie je zapnuté.':'Zdieľanie je vypnuté.')}
+  catch(e){d.share_name_photo=previous;toast(e.message)}
+  finally{dogPrivacyPendingV488.delete(id);const current=selectedDog();if(current&&Number(current.id)===Number($('dogId')?.value))syncDogPrivacyV488(current)}
 }
 function ensurePhotoEditor(){
   if($('photoCropModal'))return;
@@ -2160,7 +2170,7 @@ $('logoutBtn').addEventListener('click',async()=>{
 $('navBooking').addEventListener('click',()=>switchTab('booking'));$('navDog').addEventListener('click',()=>switchTab('menu'));$('navMessages').addEventListener('click',()=>switchTab('messages'));$('navStaff').addEventListener('click',()=>switchTab('staff'));
 $('dogSelector').addEventListener('change',e=>{const editing=!$('dogDetailsModal')?.classList.contains('hidden'),mode=dogDetailsModeV96,view=vaccineWizardViewV470;rememberVaccineDraftV287();clearVaccinationProofStageV104();state.selectedDogId=Number(e.target.value);renderPassSummary();renderDog();if(editing)openDogDetails(mode,false,view==='summary'?'summary':'photos')});['input','change'].forEach(type=>$('dogBirthDate').addEventListener(type,syncDogAgeField));
 $('dogSex').addEventListener('change',syncDogDetailsSexTintV297);
-mountDogInlineChoicesV297();['rabiesUntil','infectiousUntil','kennelUntil','leptoL4UntilV211'].forEach(id=>['input','change'].forEach(type=>$(id)?.addEventListener(type,()=>{$('vaccineErrorV287')?.remove();$(id)?.removeAttribute('aria-invalid');updateVaccinationStatusesV96();renderVaccinationProofsV104()})));$('dogForm').addEventListener('submit',saveDog);$('vaccWizardEditV470')?.addEventListener('click',()=>openDogDetails('vaccinations',false,'photos'));$('vaccWizardNextV470')?.addEventListener('click',()=>{if(!$('vaccWizardNextV470').disabled)setVaccineWizardV470('dates')});$('vaccWizardBackV470')?.addEventListener('click',()=>setVaccineWizardV470('photos'));$('dogVaccinationsLaterV413')?.addEventListener('click',()=>{
+mountDogInlineChoicesV297();['rabiesUntil','infectiousUntil','kennelUntil','leptoL4UntilV211'].forEach(id=>['input','change'].forEach(type=>$(id)?.addEventListener(type,()=>{$('vaccineErrorV287')?.remove();$(id)?.removeAttribute('aria-invalid');updateVaccinationStatusesV96();renderVaccinationProofsV104()})));$('dogForm').addEventListener('submit',saveDog);$('privacyToggle').addEventListener('click',togglePrivacy);$('vaccWizardEditV470')?.addEventListener('click',()=>openDogDetails('vaccinations',false,'photos'));$('vaccWizardNextV470')?.addEventListener('click',()=>{if(!$('vaccWizardNextV470').disabled)setVaccineWizardV470('dates')});$('vaccWizardBackV470')?.addEventListener('click',()=>setVaccineWizardV470('photos'));$('dogVaccinationsLaterV413')?.addEventListener('click',()=>{
   const dog=selectedDog();if(!dog||dogDetailsModeV96!=='vaccinations')return;
   window.customerPostponeVaccinationsV413?.(dog.id);
   closeDogDetails(true);
@@ -3461,7 +3471,7 @@ async function evaluate(){if(!state.session||!state.data)return;window.__custome
       quick=document.createElement('div');
       quick.id='settingsNotificationsV37';
       quick.className='settings-quick-v37';
-      quick.innerHTML='<div class="settings-paired-v99"><div class="settings-paired-row-v99"><div><strong>Upozornenia</strong><small>Rezervácie, správy a oznamy z Chvostíkova.</small></div><button id="settingsPushToggleV37" class="push-switch" type="button" role="switch" aria-label="Upozornenia"><span></span></button></div><div class="settings-paired-row-v99"><div><strong>Zobraziť meno psa a fotku ostatným</strong><small>Súhlas môžete kedykoľvek vypnúť.</small></div><button id="settingsPrivacyToggleV99" class="push-switch" type="button" role="switch" aria-label="Zdieľanie mena psa a fotky"><span></span></button></div></div>';
+      quick.innerHTML='<div class="settings-paired-v99"><div class="settings-paired-row-v99"><div><strong>Upozornenia</strong><small>Rezervácie, správy a oznamy z Chvostíkova.</small></div><button id="settingsPushToggleV37" class="push-switch" type="button" role="switch" aria-label="Upozornenia"><span></span></button></div></div>';
       content.insertBefore(quick,content.firstChild||null);
       $('settingsPushToggleV37')?.addEventListener('click',()=>{
         const source=$('pushToggle');
@@ -3469,18 +3479,13 @@ async function evaluate(){if(!state.session||!state.data)return;window.__custome
         setTimeout(prepareSettingsV37,120);
         setTimeout(prepareSettingsV37,700);
       });
-      $('settingsPrivacyToggleV99')?.addEventListener('click',()=>{const source=$('privacyToggle');if(source&&!source.disabled)source.click();setTimeout(prepareSettingsV37,120);setTimeout(prepareSettingsV37,700)});
     }else if(content.firstElementChild!==quick){content.insertBefore(quick,content.firstChild||null)}
 
     const direct=$('settingsPushToggleV37'),on=pushOnV37();
     if(direct){direct.classList.toggle('active',on);direct.setAttribute('aria-checked',on?'true':'false')}
-    const dog=selectedDog(),privacy=$('settingsPrivacyToggleV99');if(privacy){const sharing=!!dog?.share_name_photo;privacy.classList.toggle('active',sharing);privacy.setAttribute('aria-checked',sharing?'true':'false')}
     const controls=$('customerLegalControlsV23');controls?.querySelectorAll('.v23-consent-row').forEach(row=>row.classList.add('v37-hide-notification'));
 
     const legal=$('customerLegalSectionV23');
-    const privacyRow=$('settingsPrivacyToggleV99')?.closest('.settings-paired-row-v99');
-    const legalContent=legal?.querySelector('.details-content');
-    if(privacyRow&&legalContent&&privacyRow.parentElement!==legalContent)legalContent.insertBefore(privacyRow,legalContent.firstChild);
     if(legal&&!legal.dataset.v98MenuReady){legal.open=false;legal.dataset.v98MenuReady='1'}
     if(legal&&!legal.dataset.v103LegalBound){
       legal.dataset.v103LegalBound='1';

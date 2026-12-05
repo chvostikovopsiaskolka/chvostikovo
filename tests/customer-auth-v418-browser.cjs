@@ -113,9 +113,9 @@ async function coldBootProof(browser,engine){
    assert(await scroller.evaluate(el=>el.scrollTop)>50,'signup content must be scrollable to submit at '+width);
    assert(await page.locator('#signupForm [type="submit"]').isVisible(),'submit stays reachable at '+width);
    const menu=await page.locator('#customerLocaleInMenuV409').evaluate(el=>({direction:getComputedStyle(el).flexDirection,align:getComputedStyle(el).alignItems}));
-   assert.equal(menu.direction,'column');assert.equal(menu.align,'center');
-   const logoutBeforeLocale=await page.evaluate(()=>{const a=document.getElementById('menuLogout'),b=document.getElementById('customerLocaleInMenuV409');return Boolean(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING)});
-   assert(logoutBeforeLocale,'locale below logout at '+width);
+   assert.equal(menu.direction,'row');assert.equal(menu.align,'center');
+   const ordered=await page.evaluate(()=>{const language=document.getElementById('customerLocaleInMenuV409');return document.getElementById('menuNotifications').nextElementSibling===language&&Boolean(language.compareDocumentPosition(document.getElementById('menuLogout'))&Node.DOCUMENT_POSITION_FOLLOWING)&&language.firstElementChild.classList.contains('customer-menu-locale-buttons')});
+   assert(ordered,'locale below notifications, before logout, switch on the left at '+width);
    if(width===390){
     await page.evaluate(()=>{
      window.__v418AuthCalls=[];
@@ -208,7 +208,7 @@ async function coldBootProof(browser,engine){
     },motion);
     assert(await page.locator('.customer-boot-paws-v474 svg').evaluateAll(nodes=>nodes.some(e=>parseFloat(getComputedStyle(e).opacity)>.1)),'paws remain visible in both motion modes');
     const hat=await boot.locator('.customer-boot-portrait-v483').evaluate(e=>{const s=getComputedStyle(e,'::after'),r=e.getBoundingClientRect(),m=new DOMMatrix(s.transform);return{top:parseFloat(s.top)/r.height,angle:Math.atan2(m.b,m.a)*180/Math.PI,art:s.backgroundImage,width:parseFloat(s.width)/r.width};});
-    assert(Math.abs(hat.top+.30)<.005&&Math.abs(hat.angle+11)<.01&&Math.abs(hat.width-1.28)<.01&&hat.art.includes('svg'),'existing hat sits lower and follows the head tilt: '+JSON.stringify(hat));
+    assert(Math.abs(hat.top+.34)<.005&&Math.abs(hat.angle+11)<.01&&Math.abs(hat.width-1.28)<.01&&hat.art.includes('svg'),'existing hat sits slightly higher and follows the head tilt: '+JSON.stringify(hat));
     await page.screenshot({path:path.join(out,`loading-${engine.name()}-${width}-${locale}-${motion}.png`),animations:'allow'});
     assert.equal(await page.evaluate(()=>{loading(false);return document.getElementById('loading').classList.contains('hidden')}),true,'loading finishes synchronously without waiting for Aria');
     assert.deepEqual(errors,[]);

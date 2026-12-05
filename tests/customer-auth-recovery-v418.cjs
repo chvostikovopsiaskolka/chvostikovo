@@ -8,7 +8,7 @@ assert.match(helpers.customerLoginErrorMessageV418({code:'email_not_confirmed',m
 assert.match(helpers.customerLoginErrorMessageV418({code:'invalid_credentials',message:'Invalid login credentials'}),/heslo/);
 assert.match(helpers.customerLoginErrorMessageV418({code:'email_address_invalid',message:'invalid email'}),/formát/);
 assert.match(helpers.customerLoginErrorMessageV418({status:429}),/Priveľa/);
-assert(html.indexOf('id="menuLogout"')<html.indexOf('id="customerLocaleInMenuV409"'),'SK/EN below sign out');
+assert(html.indexOf('id="menuNotifications"')<html.indexOf('id="customerLocaleInMenuV409"')&&html.indexOf('id="customerLocaleInMenuV409"')<html.indexOf('id="menuLogout"'),'SK/EN below notifications and before sign-out');
 assert(html.includes('id="resendConfirmationV418"'),'manual confirmation recovery control');
 assert(app.includes("'/auth/v1/resend?redirect_to='")&&app.includes("type:'signup',email"),'manual resend uses correct signup endpoint');
 assert(app.includes("Date.now()-last<120000"),'manual resend cooldown');
