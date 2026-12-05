@@ -5079,11 +5079,14 @@ async function assertReviewCandidate(browser,engine){
                     frostForm:(() => {
                       const el=document.querySelector('#informujte-sa [data-home-inquiry-card]');
                       const style=getComputedStyle(el);
+                      const links=document.querySelectorAll('#informujte-sa a[href^="tel:"]');
+                      const monty=document.querySelector('#informujte-sa [data-monty-contact="home-contact"]');
                       return el.classList.contains('form-liquid-surface') &&
                         style.backdropFilter.includes('blur') &&
                         style.backgroundColor === 'rgba(255, 252, 248, 0.94)' &&
                         parseFloat(style.borderTopWidth)>=1.4 &&
-                        !document.querySelector('#informujte-sa a[href^="tel:"]');
+                        links.length===1 && monty?.contains(links[0]) &&
+                        links[0].getAttribute('href')==='tel:+421951069395';
                     })(),
                     firstVisit:getComputedStyle(document.getElementById('prva-navsteva')).backgroundColor==='rgb(145, 64, 107)' && ![...document.querySelectorAll('#prva-navsteva button')].some(el=>el.textContent.includes('Dohodnúť úvodnú návštevu')),
                     pricingFits:[...document.querySelectorAll('[data-home-pricing-columns] *')].every(el=>el.scrollWidth<=el.clientWidth+2),

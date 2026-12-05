@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "a84a9c20b87d784e718379c2fe498dd464744048",
-  "fingerprint": "be9c756ed62bf896cf417478f64dbceca6bb92c2f1984d25e515857ad4fdc52d",
+  "fingerprint": "cd7dd09af17d936ea340f1a35a3b52eb05b2e2987332abfd6d475bcfa898205d",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Changes to shared Monty/Form, Dante, Falco, FAQ and carousel components plus exact browser and structural fixtures retain full mandatory web runtime and form-tracking jobs. Explicit Puppy, paid LEAD and SK Home opt-ins; no form field, business logic, consent, destinations other than removal of two approved redundant CTAs, review content, tracking of retained actions, prices or schedule changes.",
@@ -25,7 +25,7 @@
     {
       "path": "scripts/check-web-runtime.cjs",
       "status": "updated",
-      "digest": "a1283876ad6c4f97c96f413df14df778d3a0a81c1b0dec762ea6e1077740cf45",
+      "digest": "d51c4ccef849b07953a591c5ab17a8df86d92b0e43303e0e120e388b101b4132",
       "evidence": "Existing first-visit and public reviews fixtures cover Monty placements/tel, Dante price copy, centered Falco with same checker, exact existing catalog and lower 3D interaction. Retained actual form behavior tests and synthetic isolated submissions. Local Pages build and targeted geometry proof at 320/390/1440 pass; mandatory CI covers both engines. Local journey exposed stale FAQ click selector; test now opens the real native summary and checks rendered bold copy rather than looking for a non-existent button.",
       "approvedContract": "Marek requested latest Puppy and campaign refinements, compact Monty, pricing Dante, seated centered Falco, warm/narrow campaign certificates, matching Puppy hero photos, combined drawer-free contact flows, existing 3D style, FAQ emphasis and order.",
       "securityPreserved": true,
@@ -54,6 +54,11 @@
           "scenario": "Dante reservations and puppy overview",
           "before": "Generic pass-value line and FAQ below the final contact form on Puppy.",
           "after": "Same rates and schedule, shared Dante explanation, clear FAQ first, then the original contact-only form."
+        },
+        {
+          "scenario": "HOME lower form phone and frosted surface",
+          "before": "The lower form section disallowed any telephone link.",
+          "after": "Exactly one telephone link belongs to Monty’s speech bubble and targets the existing +421951069395 number; all frosted surface assertions remain."
         }
       ],
       "retained": [
