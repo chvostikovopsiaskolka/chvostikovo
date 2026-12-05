@@ -89,7 +89,22 @@ export function producer(ctx){return hash(JSON.stringify([workflow,...ctx.listPa
 export function styleBasis(ctx){return ctx.listPaths().filter(p=>p.endsWith('.css')).sort().map(p=>{const css=cssUnits(normalize(ctx.read(p)));return [p,hash(JSON.stringify([css.shell,css.units.filter(u=>u.risk!=='local').map(u=>[u.id,u.digest])]))];});}
 export function dependencyInventory(ctx,group,evidence,runtime){
  const baseline=ctx.base?cssInputs({ref:ctx.base,listPaths:()=>[...tree(ctx.base).keys()]}):ctx.baselineCSS||cssInputs(ctx);
- if(!evidence||evidence.version!==2||evidence.producer!==producer(ctx)||JSON.stringify(evidence.runtime)!==JSON.stringify(runtime)||JSON.stringify(evidence.basis)!==JSON.stringify(basis(ctx))||JSON.stringify(evidence.cssInputs)!==JSON.stringify(baseline)||JSON.stringify(evidence.styleBasis)!==JSON.stringify(styleBasis(ctx)))throw Error('Dependency evidence missing/stale or runtime differs');
+ // Keep all exact proof checks; distinguish the actual invalidated input.
+ const stale=reason=>{throw Error('Dependency evidence missing/stale or runtime differs: '+reason);};
+ const changed=(old,next)=>{
+  if(!Array.isArray(old)||!Array.isArray(next))return 'invalid inventory';
+  const a=new Map(old),b=new Map(next);
+  const names=unique([...a.keys(),...b.keys()]).filter(p=>a.get(p)!==b.get(p));
+  return names.slice(0,8).join(', ')+(names.length>8?' (+'+(names.length-8)+' more)':'');
+ };
+ if(!evidence||evidence.version!==2)stale('missing or incompatible evidence');
+ if(evidence.producer!==producer(ctx))stale('collector/workflow changed');
+ if(JSON.stringify(evidence.runtime)!==JSON.stringify(runtime))stale('runtime fields '+unique([...Object.keys(evidence.runtime||{}),...Object.keys(runtime)]).filter(k=>evidence.runtime?.[k]!==runtime[k]).join(', '));
+ const nextBasis=basis(ctx);
+ if(JSON.stringify(evidence.basis)!==JSON.stringify(nextBasis))stale('source inputs changed: '+changed(evidence.basis,nextBasis));
+ if(JSON.stringify(evidence.cssInputs)!==JSON.stringify(baseline))stale('CSS baseline changed: '+changed(evidence.cssInputs,baseline));
+ const nextStyle=styleBasis(ctx);
+ if(JSON.stringify(evidence.styleBasis)!==JSON.stringify(nextStyle))stale('nonlocal CSS changed: '+changed(evidence.styleBasis,nextStyle));
  const actual=commands(ctx,group),rows=[];
  for(const c of actual){
   const entry=evidence.groups?.[group]?.find(e=>key(e)===key(c));
