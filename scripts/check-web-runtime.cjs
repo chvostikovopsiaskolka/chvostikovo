@@ -919,15 +919,27 @@ async function assertFirstVisitJourney(browser, engine) {
           const a=img.getBoundingClientRect(), b=bubble.getBoundingClientRect(), s=getComputedStyle(bubble);
           const marker=bubble.querySelector('.dog-speech__marker'), outline=bubble.querySelector('[data-dog-speech-outline]');
           const tipY=b.top+marker.offsetTop-4, mouthY=a.top+.322*a.height;
+          const tipX=b.left-marker.offsetWidth;
+          const canvas=document.createElement('canvas');
+          canvas.width=img.naturalWidth; canvas.height=img.naturalHeight;
+          const ctx=canvas.getContext('2d',{willReadFrequently:true}); ctx.drawImage(img,0,0);
+          const scanY=Math.round((tipY-a.top)*img.naturalHeight/a.height);
+          let silhouetteX=a.left;
+          for(let y=Math.max(0,scanY-12);y<=Math.min(img.naturalHeight-1,scanY+12);y++){
+            const row=ctx.getImageData(0,y,img.naturalWidth,1).data;
+            for(let x=img.naturalWidth-1;x>=0;x--)if(row[x*4+3]>110){
+              silhouetteX=Math.max(silhouetteX,a.left+x*a.width/img.naturalWidth); break;
+            }
+          }
           const glass=getComputedStyle(bubble.querySelector('.dog-speech__glass'));
           return {full:img.naturalWidth===660&&Math.abs(a.width/a.height-img.naturalWidth/img.naturalHeight)<.015,
             contained:a.left>=0&&b.right<=innerWidth+1&&copy.scrollWidth<=copy.clientWidth+1,
             layer:Number(s.zIndex)>Number(getComputedStyle(img).zIndex),
-            overlap:innerWidth<640?a.right-b.left>5&&a.right-b.left<40:a.right<=b.left,
+            overlap:innerWidth<640?a.right-b.left>2&&a.right-b.left<40:a.right<=b.left,
             glass:(glass.backdropFilter||glass.webkitBackdropFilter||'').includes('blur(12px)'),
             mobileOffset:innerWidth>=640||a.top>b.top&&a.top-b.top<=20,
             rounded:parseFloat(s.borderRadius)>=20&&outline.getAttribute('fill').startsWith('url(')&&getComputedStyle(img).filter.includes('drop-shadow'),
-            tail:Math.abs(tipY-mouthY)<28&&outline.getAttribute('d').endsWith('Z')&&outline.parentElement.querySelectorAll(':scope > path').length===1,
+            tail:(innerWidth>=640?Math.abs(tipY-mouthY)<28:Math.abs(tipY-mouthY)<5&&tipX>=silhouetteX-1&&tipX-silhouetteX<8&&parseFloat(s.fontSize)<=13)&&outline.getAttribute('d').endsWith('Z')&&outline.parentElement.querySelectorAll(':scope > path').length===1,
             originalPricing:el.nextElementSibling?.querySelectorAll('[data-home-price-card]').length===2&&!!copy.querySelector('[data-daycare-visit-hours]')&&!!copy.querySelector('[data-pass-attendance]'),
             ownerCopy:copy.innerText.includes('Permanentka je len cenovo výhodnejšia pre pravidelných zákazníkov.')&&[...copy.querySelectorAll('strong')].some(s=>s.textContent==='Nerobíme rozdiely.'&&getComputedStyle(s).color==='rgb(0, 0, 0)')};
         });

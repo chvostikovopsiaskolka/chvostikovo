@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "a84a9c20b87d784e718379c2fe498dd464744048",
-  "fingerprint": "62dc4aadeff83cd3f3130373c2d02ca069a12196b8540006eaaf6250140bb13b",
+  "fingerprint": "ceceb302ab41b344c456efe2114ce7dd8b38f3b6ee8db2391bed658d6bd839a6",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Changes to shared Monty/Form, Dante, Falco, FAQ and carousel components plus exact browser and structural fixtures retain full mandatory web runtime and form-tracking jobs. Explicit Puppy, paid LEAD and SK Home opt-ins; no form field, business logic, consent, destinations other than removal of two approved redundant CTAs, review content, tracking of retained actions, prices or schedule changes.",
@@ -25,7 +25,7 @@
     {
       "path": "scripts/check-web-runtime.cjs",
       "status": "updated",
-      "digest": "534f931806af1c11944839030a6f0ed98f7f12260c535aae85db5d7559355467",
+      "digest": "ea5977aeee2b9163a6fac7529878a5c7fccbd7af215d4669d38be69c9d09d28a",
       "evidence": "Existing first-visit and public reviews fixtures cover Monty placements/tel, Dante price copy, centered Falco with same checker, exact existing catalog and lower 3D interaction. Retained actual form behavior tests and synthetic isolated submissions. Local Pages build and targeted geometry proof at 320/390/1440 pass; mandatory CI covers both engines. Local journey exposed stale FAQ click selector; test now opens the real native summary and checks rendered bold copy rather than looking for a non-existent button.",
       "approvedContract": "Marek requested latest Puppy and campaign refinements, compact Monty, pricing Dante, seated centered Falco, warm/narrow campaign certificates, matching Puppy hero photos, combined drawer-free contact flows, existing 3D style, FAQ emphasis and order.",
       "securityPreserved": true,
@@ -64,6 +64,11 @@
           "scenario": "Monty phone on narrow mobile screens",
           "before": "The approved assertion exempted widths below 375px from checking the number inline.",
           "after": "Phone remains inline at 320px with a 44px touch target and the form sentence directly below; image sizing rules stay unchanged."
+        },
+        {
+          "scenario": "Dante tail outside the real portrait silhouette on mobile",
+          "before": "The pointer could sit over the translucent portrait bounding box and use only a loose vertical check.",
+          "after": "The pointer is vertically aligned with the lips and clears the visible alpha channel, while the connected glass silhouette, layout, leg visibility and desktop criteria are retained."
         }
       ],
       "retained": [
