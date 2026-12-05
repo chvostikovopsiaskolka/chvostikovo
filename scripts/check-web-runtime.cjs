@@ -853,6 +853,7 @@ async function assertFirstVisitJourney(browser, engine) {
     ['/psia-skolka-kosice/',390,'lead-first-visit','aria-first-visit-form','lead-requirements'],
     ['/psia-skolka-pre-steniatka/',320,'puppy-first-visit','puppy-first-visit-form',null],
     ['/psia-skolka-pre-steniatka/',390,'puppy-first-visit','puppy-first-visit-form',null],
+    ['/psia-skolka-pre-steniatka/',1440,'puppy-first-visit','puppy-first-visit-form',null],
     ['/en/dog-daycare-kosice/',390,'en-first-visit','prva-navsteva-form','requirements'],
     ['/en/dog-daycare-kosice/',1440,'en-first-visit','prva-navsteva-form','requirements'],
     ['/psia-skolka-kosice/',1440,'lead-first-visit','aria-first-visit-form','lead-requirements'],
@@ -966,12 +967,17 @@ async function assertFirstVisitJourney(browser, engine) {
       await form.waitFor({state:'visible',timeout:6000});
       const headingText=en?'Interested in a first visit?':'Máte záujem o návštevu?';
       if(await target.getByRole('heading',{name:headingText}).count()!==1 || route==='/'&&await target.locator('h3[data-lead-form-intro]:not(.sr-only)').count())throw Error('Wrong visit enquiry heading '+route);
-      const monty=page.locator(route==='/'?'#prva-navsteva-form [data-monty-contact]':route==='/psia-skolka-kosice/'?'#aria-hero-form [data-monty-contact]':'[data-monty-contact]');
-      if(route==='/'||route==='/psia-skolka-kosice/'){
-        if(await monty.count()!==1||await monty.getByRole('link',{name:'+421 951 069 395'}).getAttribute('href')!=='tel:+421951069395')throw Error('One Monty telephone prompt at the correct contact form '+route);
+      const montySelector=route==='/'?'#prva-navsteva-form [data-monty-contact="home-first-visit"]'
+        :route==='/psia-skolka-kosice/'?'#aria-hero-form [data-monty-contact="paid-hero"]'
+        :route==='/psia-skolka-pre-steniatka/'?'#puppy-first-visit-form [data-monty-contact="puppy-first-visit"]':null;
+      const allMonty=page.locator('[data-monty-contact]');
+      if(montySelector){
+        const monty=page.locator(montySelector);
+        if(await allMonty.count()!==1||await monty.count()!==1||await monty.getByRole('link',{name:'+421 951 069 395'}).getAttribute('href')!=='tel:+421951069395')throw Error('One Monty telephone prompt at the correct contact form '+route);
         await monty.locator('[data-dog-speech-outline]').waitFor({state:'attached'});
         if(!await monty.evaluate(el=>{const p=el.querySelector('[data-dog-speech-outline]');return p?.getAttribute('d').endsWith('Z')&&p.parentElement.querySelectorAll(':scope > path').length===1;}))throw Error('Monty outline and tail must be a single path '+route);
-      }else if(await monty.count())throw Error('Monty must be isolated to SK HOME and paid campaign');
+        if(route==='/psia-skolka-pre-steniatka/'&&!await monty.evaluate(el=>{const dog=el.querySelector('img[alt=Monty]'),card=el.parentElement.querySelector('[data-lead-form-shell]');return Boolean(dog&&card&&!el.parentElement.querySelector('img[src*="skolkari-web-4"]')&&el.getBoundingClientRect().bottom<=card.getBoundingClientRect().top+1&&dog.getBoundingClientRect().left>=0&&el.getBoundingClientRect().right<=innerWidth+1&&document.getElementById('aria-puppy-check')&&document.querySelector('#puppy-bottom-contact form'));}))throw Error('Puppy Monty replaces only the visit crown');
+      }else if(await allMonty.count())throw Error('Monty must be isolated to approved SK contact forms');
       const options=form.locator(en?'label:has(input[name=interest])':'label:has(input[name=zaujem])');
       if(await options.count()!==3||!await options.evaluateAll(labels=>labels.every(label=>{const e=label.querySelector('span'),r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&e.scrollWidth<=e.clientWidth+1;})))throw Error('First visit choices wrap/overflow '+route);
       await activateFixtureControl(options.first());

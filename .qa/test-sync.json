@@ -1,27 +1,23 @@
 {
   "version": 2,
-  "base": "3a727d1303365292202a372c0ad3f0a9db827617",
-  "fingerprint": "88a26a5547a185efd9bf08748829bd04436f9cbbe6b413552df91095cb6c6f01",
+  "base": "a84a9c20b87d784e718379c2fe498dd464744048",
+  "fingerprint": "07561fb728e3969a847cd45e5f9947497d78d32b21e928f127db2fedf2d9d163",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared review renderer and visit content/forms affect SK HOME, paid LEAD, Puppy, EN and TEST. Keep full required browser and tracking checks. Release R1 paid Hero assertion identified an inert loop copy ahead of real index zero; selectors must address the real deck. Approved R2 adds single-outline dog artwork, revises Falco and Puppy review placement, and aligns the existing heading grammar. Existing supplemental mobile-dock structural guard was updated only for the approved order and native real-pair tags; the unchanged controls, link intent, and form semantics remain required. Local execution passed. Final HOME-only Falco visual revision caps the desktop card at 1000px, retains Puppy detail at 1120px, and leaves 390px mobile at the same 358px; all eight Chromium/WebKit geometry cases passed.",
+  "scopeEvidence": "A Puppy-only callsite opts into the established Monty callout, but the shared form shell, callout prop and browser harness are touched. Keep mandatory full public browser and form-tracking jobs. Existing field, heading, checker, anchored section, and lower form stay intact.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "158fa37cbe4d85031e4ef22889188aa262dfa0df",
-    "route": "no_route",
+    "snapshotSha": "2b19297930fc723e3d2d8c504abc49a4467bf63b",
+    "route": "CHV-FORM-UI",
     "applied": [
       {
-        "reference": "Existing public hero ManualReviewCarousel and review-carousel stylesheet",
-        "decision": "Keep public route gating and native snap; add inert wrap copies rather than static out-of-track peek."
+        "reference": "Web #686 existing Monty contact and DogSpeechBubble",
+        "decision": "Reuse the telephone and visual component; opt in only at Puppy under first visit, existing Home and LEAD still use their original placements."
       },
       {
-        "reference": "QA-SCOPE-01 and #683 checked product evidence",
-        "decision": "Update the one existing browser regression while retaining lower list, first-visit and existing analytics protections."
-      },
-      {
-        "reference": "Existing SchoolmateReviewNote single measured SVG outline and paid lead pill styling",
-        "decision": "Reuse measured shape approach for Monty/Dante fill and rim, and existing paid visual tokens for Puppy without editing original photos or functional form controls."
+        "reference": "QA-SCOPE-01 and current first-visit browser fixture",
+        "decision": "Exercise the existing first-visit flow and assert the three approved points; keep mandatory checks unchanged and block network writes."
       }
     ]
   },
@@ -29,51 +25,30 @@
     {
       "path": "scripts/check-web-runtime.cjs",
       "status": "updated",
-      "digest": "b8e3d32e552ce6fde8bd227e9bd8a5672ba36fac0aa119381e28d684f30a4b3f",
-      "evidence": "Exact scope is 24 Chromium and WebKit checks of 4 public routes, at 320/390/1440, with arrow and keyboard wrap both ways, reduced motion, stable no-autoplay and matched note fills. Chromium native mobile touch passed at the paid route. Updated existing broad browser regression for physical loop copies and canonical testimonials. Local exact browser functions confirmed paid Hero real review order, puppy portrait bytes/source/filters, and preserved HOME/paid first-visit form flow with outgoing requests blocked. R2 TEST Aria runtime failed both browsers because its unpaired legacy track has no index-zero slide. Exact first-fold sample reproduced the false old result using R3 Pages; selecting the actual legacy first figure restores its geometry and original guards without modifying the product.",
-      "approvedContract": "Manual upper cards must wrap smoothly in both directions and use warm HOME notes. All real reviews, tests, destination forms and lower carousel remain intact. R2 places Monty only at two approved SK contact forms, Dante at HOME pricing, and Falco after lower reviews; Puppy extra reviews go directly below prices, original image bytes stay unchanged. Correct shared Slovak title.",
+      "digest": "740a5089dedee08c4129eccd6bd890f9dfb685fe59babafcfe17ca0805b3462a",
+      "evidence": "Existing first-visit journey checks scoped approval, SVG geometry, actual option progression without submission, unchanged other routes and Puppy checker plus lower contact; passed in local Chromium; the existing mandatory CI runs both Chromium and WebKit.",
+      "approvedContract": "Replace the four-dog decoration in Puppy first-visit inquiry with the same Monty phone bubble, no change to other forms, values, wording, behavior, events, or placements.",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "Adjacent review angle and continuous last to first",
-          "before": "Rotating side state and detached previews stopped native touch at the boundary.",
-          "after": "Matching side scale and blur with inert copies support native forward and reverse wrapping."
-        },
-        {
-          "scenario": "Visible review card identity",
-          "before": "All nondecorative cards were the canonical review set.",
-          "after": "Explicit inert aria-hidden duplicates are excluded from canonical content assertions and manual controls still cover each real page."
-        },
-        {
-          "scenario": "Paid hero real first pair",
-          "before": "Positional first-child selector saw no real pair once an inert boundary copy was prepended.",
-          "after": "Validate the original index zero author order and its position regardless of inert decorative copies."
-        },
-        {
-          "scenario": "Approved SK dog content and Puppy partition",
-          "before": "HOME Falco before first visit, no named contact/pricing dogs, and Puppy shared all reviews above pricing.",
-          "after": "Falco immediately follows lower reviews; traced forms remain functional with Monty at the approved spots, Dante prices preserved, correct shared heading and independent Puppy lower reviews."
-        },
-        {
-          "scenario": "Legacy TEST first-fold review geometry",
-          "before": "The shared assertion required an indexed pair on the intentionally unchanged TEST track, which has no pairs.",
-          "after": "Use the canonical real pair when present and the original first figure on the unpaired TEST track; retain the exact geometric and form assertions."
+          "scenario": "Correct Monty placement",
+          "before": "Exactly two approved routes with Monty; Puppy short enquiry used four dogs.",
+          "after": "Exactly one Monty on each of the three approved routes at its specific anchored form position; Puppy is the only new placement."
         }
       ],
       "retained": [
-        "Native vertical scroll, deliberate horizontal input, controls, no autoplay and reduced motion.",
-        "Existing forms, analytics, photos, order, original TEST, and lower finite carousel checks."
+        "Existing HOME, LEAD, EN and TEST form journey, original phone href and single visible bubble outline; unchanged three option interaction and target, admission action, no submission and non-Puppy isolation."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Browser checks open independent route contexts, avoid form submit, and end with no persisted state."
+        "evidence": "The existing browser fixture starts a new context for each route, allows only same-origin read requests and never submits the form."
       }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "status": "current",
       "digest": "734679b72ea9c4d4b85afe52e634991e5b9d7d7a7274d014c91ffcc21dcbcf28",
-      "evidence": "16 tests passed; the shared renderer and browser harness changes retain full checks."
+      "evidence": "All 16 existing public-web impact selector tests passed; the shared markup and fixture change is not treated as a copy-only or limited scope candidate."
     }
   ]
 }

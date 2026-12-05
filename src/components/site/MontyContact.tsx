@@ -3,7 +3,9 @@ import { PHONE, PHONE_PRETTY } from "@/content/site";
 import { DogSpeechBubble } from "./DogSpeechBubble";
 import "./monty-contact.css";
 
-export function MontyContact({ placement }: { placement: "home-first-visit" | "paid-hero" }) {
+export type MontyPlacement = "home-first-visit" | "paid-hero" | "puppy-first-visit";
+
+export function MontyContact({ placement }: { placement: MontyPlacement }) {
   return (
     <div className="monty-contact" data-monty-contact={placement}>
       <img className="monty-contact__dog" src={montyPortrait} alt="Monty" width={281} height={660} loading="lazy" decoding="async" />

@@ -175,7 +175,7 @@ export function DaycareVisitHours({ language = "sk" }: { language?: "sk" | "en" 
 }
 
 export function FirstVisitInlineForm({ language = "sk", id = "prva-navsteva-form", legacyId, trackingSource, narrowDesktop = false, monty = false }: {
-  language?: "sk" | "en"; id?: string; legacyId?: string; trackingSource?: string; narrowDesktop?: boolean; monty?: boolean;
+  language?: "sk" | "en"; id?: string; legacyId?: string; trackingSource?: string; narrowDesktop?: boolean; monty?: boolean | "puppy-first-visit";
 } = {}) {
   const en = language === "en";
   return <div id={legacyId} data-first-visit-inline-form className="scroll-mt-24 bg-card pt-8">
