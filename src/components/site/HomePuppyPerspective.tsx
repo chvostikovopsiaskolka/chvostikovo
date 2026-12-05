@@ -9,7 +9,7 @@ export function HomePuppyPerspective({ detail }: { detail?: ReactNode } = {}) {
   return (
     <section id={id} aria-labelledby={titleId}
       className="relative scroll-mt-24 bg-background px-4 pb-8 pt-12 sm:px-6 sm:pb-12 lg:pt-16">
-      <div data-puppy-benefits-note={detail ? true : undefined} className="relative isolate mx-auto grid max-w-[1120px] gap-3 rounded-[28px] border border-[#f1dcb6] bg-[#ffe7bd] px-5 pb-6 shadow-card sm:px-7 lg:grid-cols-[minmax(0,30%)_minmax(0,1fr)] lg:min-h-[210px] lg:items-end lg:gap-9 lg:rounded-[32px] lg:px-9 lg:pb-0">
+      <div data-puppy-benefits-note={detail ? true : undefined} className={"relative isolate mx-auto grid gap-3 rounded-[28px] border border-[#f1dcb6] bg-[#ffe7bd] px-5 pb-6 shadow-card sm:px-7 lg:grid-cols-[minmax(0,30%)_minmax(0,1fr)] lg:min-h-[210px] lg:items-end lg:gap-9 lg:rounded-[32px] lg:px-9 lg:pb-0" + (detail ? " max-w-[1120px]" : " max-w-[1000px]")}>
         <div className="relative mx-auto flex h-48 w-full max-w-[290px] items-end justify-center sm:h-56 lg:h-full lg:max-w-none">
           <div aria-hidden className="pointer-events-none absolute inset-x-1 top-8 bottom-4 rounded-full bg-[radial-gradient(ellipse,#ffcf8877,transparent_72%)]" />
           <img src={falcoPortrait} alt="Falco ako šteniatko" loading="lazy" decoding="async"
