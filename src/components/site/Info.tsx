@@ -7,7 +7,7 @@ import { HomeFaqContactForm, LongForm } from "./Forms";
 import { LeadStepForm } from "./LeadStepForm";
 import { trackMarketingInteraction } from "@/lib/analytics";
 import { trackCookielessInteraction } from "@/lib/cookieless-interactions";
-import { REQUIREMENTS, PRICING, INCLUDED, FAQ, PHONE, PHONE_PRETTY, MAP_LINK, DAYCARE_LOCATION_QUESTION, INQUIRY_TITLE, INQUIRY_SUBTITLE, VISIT_INQUIRY_TITLE, FIRST_VISIT_STEPS_SK, FIRST_VISIT_STEPS_EN, DAYCARE_VISIT_HOURS_SK, DAYCARE_VISIT_HOURS_EN, DAYCARE_WALKS_SK, DAYCARE_WALKS_EN } from "@/content/site";
+import { REQUIREMENTS, PRICING, INCLUDED, FAQ, PHONE, PHONE_PRETTY, MAP_LINK, DAYCARE_LOCATION_QUESTION, INQUIRY_TITLE, INQUIRY_SUBTITLE, VISIT_INQUIRY_TITLE, FIRST_VISIT_STEPS_SK, FIRST_VISIT_STEPS_EN, DAYCARE_VISIT_HOURS, DAYCARE_WALKS_SK, DAYCARE_WALKS_EN } from "@/content/site";
 import { AdmissionVaccinationList, ARIA_PREVIEW_REQUIREMENTS, AriaHighlightedText } from "@/components/site/AriaPreviewText";
 import { SectionAmbientPaws } from "./SectionAmbientPaws";
 import { FirstVisitPhoto } from "./FirstVisitPhoto";
@@ -167,7 +167,8 @@ export function FirstVisit({ language = "sk" }: { language?: "sk" | "en" } = {})
 }
 
 export function DaycareVisitHours({ language = "sk" }: { language?: "sk" | "en" } = {}) {
-  return <span data-daycare-visit-hours className="mt-2 block font-semibold text-forest">{language === "en" ? DAYCARE_VISIT_HOURS_EN : DAYCARE_VISIT_HOURS_SK}</span>;
+  const [opening, period, reservation] = DAYCARE_VISIT_HOURS[language];
+  return <span data-daycare-visit-hours className="mt-2 block font-semibold text-forest">{opening}<strong data-daycare-hours-highlight className="font-bold text-[#954400]">{period}</strong>{reservation}</span>;
 }
 
 export function FirstVisitInlineForm({ language = "sk", id = "prva-navsteva-form", legacyId, trackingSource, narrowDesktop = false }: {

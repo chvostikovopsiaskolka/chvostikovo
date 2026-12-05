@@ -188,8 +188,12 @@ export const APPLICATION_SUBTITLE = "Vyplňte prihlášku, ak plánujete so svoj
 
 export const FIRST_VISIT_BOOKING = "Na úvodnú návštevu príďte až po dohode termínu. Najprv nám zavolajte alebo vyplňte formulár. Ozveme sa vám a dohodneme termín.";
 export const FIRST_VISIT_QUESTION = "Ako prebieha zápis psíka?";
-export const DAYCARE_VISIT_HOURS_SK = "Škôlka je otvorená od pondelka do piatka od 7:00 do 17:00. Miesto si rezervujte vopred.";
-export const DAYCARE_VISIT_HOURS_EN = "Daycare is open Monday to Friday, 7:00–17:00. Please book your dog’s place in advance.";
+export const DAYCARE_VISIT_HOURS = {
+  sk: ["Škôlka je otvorená ", "od pondelka do piatku od 7:00 do 17:00", ". Miesto si rezervujte vopred."],
+  en: ["Daycare is open ", "Monday to Friday, 7:00–17:00", ". Please book your dog’s place in advance."],
+} as const;
+export const DAYCARE_VISIT_HOURS_SK = DAYCARE_VISIT_HOURS.sk.join("");
+export const DAYCARE_VISIT_HOURS_EN = DAYCARE_VISIT_HOURS.en.join("");
 export const DAYCARE_WALKS_SK = "Počas dňa psíkom zabezpečujeme pravidelné venčenie podľa ich potrieb.";
 export const DAYCARE_WALKS_EN = "Dogs have regular toilet breaks according to their needs.";
 export const FIRST_VISIT_STEPS_SK = [

@@ -512,8 +512,13 @@ const homePuppy = readFileSync(new URL("../src/components/site/HomePuppyChecker.
 const homePage = readFileSync(new URL("../src/routes/index.tsx", import.meta.url), "utf8");
 const englishHome = readFileSync(new URL("../src/routes/en.dog-daycare-kosice.tsx", import.meta.url), "utf8");
 const homeDock = readFileSync(new URL("../src/components/site/MobileDock.tsx", import.meta.url), "utf8");
+const homePuppyPerspective = readFileSync(new URL("../src/components/site/HomePuppyPerspective.tsx", import.meta.url), "utf8");
 assert(!homePage.includes("<HomePuppyChecker") &&
-  homeDock.includes('href:"/psia-skolka-pre-steniatka/"') &&
+  homePage.includes("<HomePuppyPerspective />") &&
+  homeDock.includes('href:skHomeSurface ? "/#steniatka" : "/psia-skolka-pre-steniatka/"') &&
+  homePuppyPerspective.includes('href="/psia-skolka-pre-steniatka/"') &&
+  homePuppyPerspective.includes('"home_puppy_story_to_puppy"') &&
+  !homePuppyPerspective.includes('<LeadStepForm') && !homePuppyPerspective.includes('submitInquiry(') &&
   puppyLandingSource.includes('puppyCheck={puppyCheck}') &&
   englishHome.includes('<HomePuppyChecker language="en"') &&
   homePuppy.includes("<AriaPuppyChecker") &&
@@ -522,7 +527,7 @@ assert(!homePage.includes("<HomePuppyChecker") &&
   homePuppy.includes('puppyCheck={answers}') &&
   homePuppy.includes('home_puppy_checker_eligible') &&
   homePuppy.includes('home_puppy_checker_info'),
-  "SK homepage routes to the dedicated consented puppy intake; EN retains its inline handoff and original CTA attribution");
+  "SK homepage Falco anchor links to the dedicated consented puppy intake without a second form; EN retains its inline handoff and original CTA attribution");
 assert(!releasedLeadRoute.includes("submitInquiry(") &&
   !homePuppy.includes("submitInquiry(") && !puppyLandingSource.includes("submitInquiry("),
   "Routes/checker must not bypass the single existing backend submission gate");

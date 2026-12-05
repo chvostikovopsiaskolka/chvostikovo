@@ -892,6 +892,8 @@ async function assertFirstVisitJourney(browser, engine) {
         const hours=page.locator('[data-daycare-visit-hours]');
         const hoursCopy=en?'Daycare is open Monday to Friday, 7:00–17:00. Please book your dog’s place in advance.':'Škôlka je otvorená od pondelka do piatka od 7:00 do 17:00. Miesto si rezervujte vopred.';
         if(await hours.count()!==1||(await hours.textContent())!==hoursCopy||await page.locator('[data-single-visit-age],[data-home-opening-hours]').count())throw Error('Shared pricing hours with reserve wording outside price cards '+route);
+        const highlighted=hours.locator('strong[data-daycare-hours-highlight]');
+        if(await highlighted.count()!==1 || await highlighted.textContent()!==(en?'Monday to Friday, 7:00–17:00':'od pondelka do piatku od 7:00 do 17:00') || await highlighted.evaluate(e=>getComputedStyle(e).color)!=='rgb(149, 68, 0)')throw Error('Use readable brand orange for the opening period only '+route);
         const footerHours=page.locator('footer').getByText(en?'Daycare by reservation':'Škôlka na rezerváciu',{exact:true});
         if(await footerHours.count()!==1)throw Error('Bilingual daycare-by-reservation footer '+route);
       }
