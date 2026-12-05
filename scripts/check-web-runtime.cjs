@@ -1192,7 +1192,7 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
   if(await puppyLink.getAttribute('href')!=='#aria-puppy-check'||!await puppyLink.evaluate(el=>el.getBoundingClientRect().width>=el.parentElement.getBoundingClientRect().width-50))throw new Error('Puppy checker CTA must fill the mobile answer');
   await centerFixtureControl(puppyLink);
   await puppyLink.click();
-  await page.waitForFunction(()=>Math.abs(document.getElementById('aria-puppy-check').getBoundingClientRect().top)<140);
+  await page.waitForFunction(()=>location.hash==='#aria-puppy-check'&&Math.abs(document.getElementById('aria-puppy-check').getBoundingClientRect().top)<140);
   const progress=page.locator('#aria-puppy-check [data-puppy-progress]');
   if( !(await progress.textContent()).includes('Krok 1 z 2') || await progress.getByRole('progressbar').getAttribute('aria-valuenow')!=='1')throw Error('Paid puppy check uses the shared step bar');
   const beforeHeroSubmits=trackedEvents?.filter(e=>e.name==='form_submit').length;
@@ -2345,9 +2345,11 @@ async function assertPublicReviews(page,url) {
         await page.waitForFunction(w=>document.querySelector('.lead-brand-live')?.hasAttribute('data-lead-mobile-hero')===(w<640),reviewWidth);
       }
       // Reset actual native tracks before measuring initial peek; earlier
-      // vertical scroll tests may have moved their horizontal position.
+      // vertical scroll tests may have moved their horizontal position. WebKit
+      // may suppress smooth scrolling while the review track is off-screen.
+      // Bring the real controls into view and keep pointer hit testing.
       const requestedStart=page.locator(reviewSelector+' [data-review-page="0"]');
-      await requestedStart.evaluate(el=>el.click());
+      await activateFixtureControl(requestedStart);
       const centeredOn=(index,selector=reviewSelector)=>page.waitForFunction(({selector,index})=>{
         const track=document.querySelector(selector+' [data-review-manual]'), pair=track.querySelector('[data-review-pair="'+index+'"]');
         if(!track.hasAttribute('data-review-depth')) return index===0&&track.scrollLeft<2;
@@ -2357,7 +2359,7 @@ async function assertPublicReviews(page,url) {
       await centeredOn(0);
       if(splitReviews){
         if(depthLower){
-          await page.locator(lowerSelector+' [data-review-page="0"]').evaluate(el=>el.click());
+          await activateFixtureControl(page.locator(lowerSelector+' [data-review-page="0"]'));
           await centeredOn(0,lowerSelector);
         }else{
           await page.locator(lowerSelector+' [data-review-manual]').evaluate(el=>{el.scrollLeft=0;});
@@ -2386,13 +2388,13 @@ async function assertPublicReviews(page,url) {
         if(Math.abs(await track.evaluate(el=>el.scrollLeft)-layout.scroll)>2)throw new Error('Reviews must not autoplay');
         const dots=page.locator(reviewSelector+' [data-review-page]');
         const lastIndex=await dots.count()-1;
-        await dots.last().evaluate(el=>el.click());
+        await activateFixtureControl(dots.last());
         await centeredOn(lastIndex);
-        await page.locator(reviewSelector+' [data-review-step="1"]').evaluate(el=>el.click());
+        await activateFixtureControl(page.locator(reviewSelector+' [data-review-step="1"]'));
         await centeredOn(0);
-        await page.locator(reviewSelector+' [data-review-step="-1"]').evaluate(el=>el.click());
+        await activateFixtureControl(page.locator(reviewSelector+' [data-review-step="-1"]'));
         await centeredOn(lastIndex);
-        await dots.first().evaluate(el=>el.click());
+        await activateFixtureControl(dots.first());
         await centeredOn(0);
         const reducedBefore=await page.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches);
         if(reviewWidth===390){
@@ -2406,7 +2408,7 @@ async function assertPublicReviews(page,url) {
           await track.focus();
           await track.press('ArrowRight');
           await page.waitForFunction(selector=>document.querySelector(selector+' [data-review-page="1"]').getAttribute('aria-current')==='true',reviewSelector);
-          await page.locator(reviewSelector+' [data-review-step="-1"]').click();
+          await activateFixtureControl(page.locator(reviewSelector+' [data-review-step="-1"]'));
           await centeredOn(0);
         }
         await page.emulateMedia({reducedMotion:'reduce'});
@@ -2447,22 +2449,22 @@ async function assertPublicReviews(page,url) {
             if(!placement)throw Error('SK HOME/Puppy lower 3D carousel must show both adjacent sides and keep copies inert');
             const dots=page.locator(lowerSelector+' [data-review-page]');
             const last=await dots.count()-1;
-            await dots.last().evaluate(el=>el.click()); await centeredOn(last,lowerSelector);
-            await page.locator(lowerSelector+' [data-review-step="1"]').evaluate(el=>el.click()); await centeredOn(0,lowerSelector);
-            await page.locator(lowerSelector+' [data-review-step="-1"]').evaluate(el=>el.click()); await centeredOn(last,lowerSelector);
-            await dots.first().evaluate(el=>el.click()); await centeredOn(0,lowerSelector);
+            await activateFixtureControl(dots.last()); await centeredOn(last,lowerSelector);
+            await activateFixtureControl(page.locator(lowerSelector+' [data-review-step="1"]')); await centeredOn(0,lowerSelector);
+            await activateFixtureControl(page.locator(lowerSelector+' [data-review-step="-1"]')); await centeredOn(last,lowerSelector);
+            await activateFixtureControl(dots.first()); await centeredOn(0,lowerSelector);
             if(reviewWidth===390){
               await page.emulateMedia({reducedMotion:'no-preference'});
               await page.waitForFunction(selector=>getComputedStyle(document.querySelector(selector+' [data-review-depth-state="next"]')).filter==='blur(2px)',lowerSelector);
               await lower.focus(); await lower.press('ArrowRight'); await centeredOn(1,lowerSelector);
-              await page.emulateMedia({reducedMotion:'reduce'}); await dots.first().evaluate(el=>el.click()); await centeredOn(0,lowerSelector);
+              await page.emulateMedia({reducedMotion:'reduce'}); await activateFixtureControl(dots.first()); await centeredOn(0,lowerSelector);
               if(await lower.evaluate(el=>[...el.querySelectorAll('[data-review-pair]')].some(card=>getComputedStyle(card).transitionDuration!=='0s')))throw Error('Reduced motion disables lower card transitions');
               if(!reducedBefore)await page.emulateMedia({reducedMotion:'no-preference'});
             }
           }else{
             await lower.evaluate(el=>{el.scrollLeft=el.scrollWidth-el.clientWidth});
             await page.waitForFunction(selector=>document.querySelector(selector+' [data-review-page]:last-child')?.getAttribute('aria-current')==='true',lowerSelector);
-            await page.locator(lowerSelector+' [data-review-page]').first().evaluate(el=>el.click());
+            await activateFixtureControl(page.locator(lowerSelector+' [data-review-page]').first());
             await page.waitForFunction(selector=>document.querySelector(selector+' [data-review-manual]').scrollLeft<2,lowerSelector);
           }
         }
@@ -4593,7 +4595,8 @@ async function assertReviewCandidate(browser,engine){
             // Our per-document storage reset recreates the initial consent notice.
             // Finish this new fixture before testing that Learn more opens no dialog.
             const homeReturnNotice=page.locator('[data-cookie-consent][role="dialog"]');
-            await homeReturnNotice.locator('[data-cookie-action="necessary"]').click({timeout:10000});
+            await page.locator('.mobile-dock[data-hydrated="true"]').waitFor({state:'attached'});
+            await activateFixtureControl(homeReturnNotice.locator('[data-cookie-action="necessary"]'));
             await homeReturnNotice.waitFor({state:'hidden',timeout:10000});
             await page.evaluate(() => window.scrollTo(0, 0));
           }

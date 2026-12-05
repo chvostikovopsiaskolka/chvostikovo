@@ -398,13 +398,13 @@ export function SafetyCertificates({ language = "sk", homeLayout = false }: { la
           <div data-safety-diplomas className={"grid grid-cols-2 place-items-center gap-3 sm:gap-5 " + (homeLayout ? "mx-auto w-full max-w-md" : "")}>
             {[
               {
-                src: certAdriana,
+                src: certAdriana, width: 1336, height: 1920,
                 alt: isEnglish
                   ? "Canine first-aid workshop certificate – Adriana Konkoľová"
                   : "Certifikát – workshop prvej pomoci pre psov, Adriana Konkoľová",
               },
               {
-                src: certMarek,
+                src: certMarek, width: 1316, height: 1920,
                 alt: isEnglish
                   ? "Canine first-aid workshop certificate – Marek Leder"
                   : "Certifikát – workshop prvej pomoci pre psov, Marek Leder",
@@ -414,6 +414,8 @@ export function SafetyCertificates({ language = "sk", homeLayout = false }: { la
                 key={c.src}
                 src={c.src}
                 alt={c.alt}
+                width={c.width}
+                height={c.height}
                 loading="lazy"
                 className="w-full max-w-36 rounded-2xl object-contain shadow-card sm:max-w-44"
               />

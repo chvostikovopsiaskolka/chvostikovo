@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "002eabd6505fcf65d8d24b7a893bcd60780c7fc3",
-  "fingerprint": "f415004436e3294d0873b75cf1bb29fa95f0541f0d2ea9b0d65b3695fd1ac479",
+  "fingerprint": "4aa01af611c375df82eaba1ef7509aaff1f62e931bff605e907e77a3a667b8e4",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared marketing components, styling, forms presentation, a new paid section order and revised fixture select the full existing web and form gates. No customer app, backend, business terms, ad settings or request semantics changed.",
@@ -22,7 +22,7 @@
     {
       "path": "scripts/check-web-runtime.cjs",
       "status": "updated",
-      "evidence": "Verified existing Monty, pricing, Puppy and campaign fixtures; local Pages build and actual Chromium 390 and desktop 1440 cover the final changed views and FAQ emphasis. Required CI retains Chromium, WebKit and form verification. PR typecheck found boolean alias lost narrowing; component now derives a nullable placement once, preserving exactly the same displayed placements and flow.",
+      "evidence": "Reproduced original WebKit FAQ offset and off-screen carousel failure. Certificate dimensions match asset bytes and prevent load shift in the existing images. Reused the existing visible interaction driver without forcing clicks; kept all four cookie paths, form gates and all visual/keyboard protections. Pages build and TypeScript pass.",
       "assertions": [
         {
           "scenario": "Contact composition",
@@ -38,6 +38,11 @@
           "scenario": "Puppy checker and FAQ",
           "before": "Paid Falco followed requirements with two short progress dashes; Puppy used Falco in the hero and Monty in the story.",
           "after": "Paid Falco sits after About with a single progress bar and matching short copy, before requirements and benefits; Puppy uses Monty at the checker and Falco at the story. Existing FAQ wording and interactions are retained."
+        },
+        {
+          "scenario": "Stable WebKit puppy and review interactions",
+          "before": "The check anchor moved as certificate previews loaded; off-screen synthetic clicks could fail to move the smooth review track.",
+          "after": "Native FAQ click lands on the correct hash with original 140px bound while image dimensions are reserved. Visible real pointer actions cover review pagination and wraps; existing geometry, keyboard, reduced motion and blocked-storage checks stay."
         }
       ],
       "retained": [
@@ -45,9 +50,9 @@
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Existing first-visit and campaign fixtures use their own controlled browser contexts and preserve original form requests, with no production writes."
+        "evidence": "After existing form interactions, center and use real review controls instead of firing off-screen DOM clicks; wait for hydrated Home dock before dismissing recreated consent fixture. Keep actual conversion and consent checks."
       },
-      "digest": "e4d5a80dfebe6f9d77705bd84b130b8fdbe84b59de0d50c655bf020543536ff3",
+      "digest": "794ef8491018ca14122b2f25fc6216c66868c2ef42a1f9fce3724561b2b15a95",
       "approvedContract": "Marek approved shared contact, pricing, Puppy and paid landing polish with unchanged forms and marketing measurement.",
       "securityPreserved": true
     },
