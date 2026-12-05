@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "ec8757ec3df15f5a95eeb92b05134fed34aa02af",
-  "fingerprint": "ca97823c58cf895e6d039e929016085665ee444fc4083b6b29804ffc3235b41d",
+  "fingerprint": "de9af04c7d655e5359db08665678d09dd4122fa2f2f1450b0c3a716a7c50a9c1",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Approved v486 customer-only hotfix. Existing settings actions surfaced directly, smaller dock/social links, only one alternating calendar strand, white selected date/free text and true capacity fills, plain transport labels, centered loader hat, compact edit and cancellation dialogs and direct calendar handoff only after cancellation succeeds. Preserve back end, auth, cutoff, account and dog scope, failure cases and all native CI gates.",
@@ -237,8 +237,8 @@
     {
       "path": "tests/customer-liquid-browser-v364.cjs",
       "status": "updated",
-      "digest": "96aaf08404ea229a902daae5f8e78ba0096cc4fad645671807f15eff6f5b4ac0",
-      "evidence": "Retains five equal widths with all targets at least 44 pixels, keyboard and scroll. Replaces old 52 px minimum with the approved compact 44–48 px height.",
+      "digest": "28fceb7cf5f43bdb6164020ded0a626c6806c85a7123915ddb3fef6171732aa1",
+      "evidence": "Set historical calendar assertion to the approved white selected availability label while keeping orange, border, zero-stroke date, layout, taxi, gesture and failure assertions.",
       "securityPreserved": true,
       "approvedContract": "Marek authorized this exact PWA hotfix and successful-cancel navigation; backend/auth/privacy and actual cutoff rules remain."
     },
