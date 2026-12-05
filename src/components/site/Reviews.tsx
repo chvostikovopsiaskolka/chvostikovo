@@ -144,7 +144,7 @@ function SchoolmateReviewNote({ schoolmate, language }: { schoolmate: Schoolmate
   return (
     <div data-review-schoolmate={schoolmate.dog} className="mt-1 flex w-full min-w-0 items-center gap-2">
       <img src={schoolmate.src} alt={schoolmate.dog} width={256} height={256} loading="lazy" decoding="async" className="size-12 shrink-0 rounded-lg object-cover sm:size-14" />
-      <p ref={bubbleRef} data-review-schoolmate-copy className={"relative isolate flex min-h-12 min-w-0 flex-1 items-center px-2.5 py-2 text-xs font-bold leading-snug text-forest sm:text-[13px]" + (path ? "" : " rounded-xl bg-secondary/60")}>
+      <p ref={bubbleRef} data-review-schoolmate-copy className={"relative isolate flex min-h-12 min-w-0 flex-1 items-center px-2.5 lg:w-fit lg:flex-[0_1_auto] py-2 text-xs font-bold leading-snug text-forest sm:text-[13px]" + (path ? "" : " rounded-xl bg-secondary/60")}>
         {geometry && path && <svg aria-hidden="true" focusable="false" data-review-speech-outline viewBox={`0 0 ${geometry.width} ${geometry.height}`} preserveAspectRatio="none" className="pointer-events-none absolute inset-0 -z-10 h-full w-full overflow-visible fill-secondary/60">
           <path d={path} />
         </svg>}

@@ -2,7 +2,7 @@ import { LanguageSwitch } from "./LanguageSwitch";
 import "./MobileDockHomeOrange.css";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { ArrowUp, Dog, Facebook, FilePenLine, Heart, House, Instagram, Menu, MessageCircle, Package, Phone, Tag, Users, X } from "lucide-react";
+import { ArrowUp, Dog, Facebook, FilePenLine, Heart, House, Instagram, Menu, MessageCircle, Package, Phone, Star, Tag, Users, X } from "lucide-react";
 import logo from "@/assets/logo.png";
 import { PHONE, INSTAGRAM, FACEBOOK } from "@/content/site";
 import { trackMarketingInteraction } from "@/lib/analytics";
@@ -106,11 +106,14 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
       }
       let active = homeDock ? "" : "top";
       let lastTop = -Infinity;
-      for (const section of sections) {
-        const el = document.getElementById(section.id);
+      const reviewId = english ? "more-reviews" : "recenzie-dalsie";
+      const sectionIds = sections.map(section => section.id);
+      if (desktopHome && homeDock && window.innerWidth >= 1024) sectionIds.push(reviewId);
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
         const top = el?.getBoundingClientRect().top;
         if (top !== undefined && top <= window.innerHeight * 0.34 && top >= lastTop) {
-          active = section.id;
+          active = id;
           lastTop = top;
         }
       }
@@ -161,7 +164,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
       if (frame) window.cancelAnimationFrame(frame);
       window.clearTimeout(idleTimer);
     };
-  }, [homePath, variant, homeDock]);
+  }, [homePath, variant, homeDock, desktopHome]);
 
   const go = (event: MouseEvent<HTMLAnchorElement>, href: string, fromMenu = false) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -251,11 +254,13 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
     ...(desktopHome ? [{label:"Why choose us?", icon:Heart, href:homePath+"#en-benefits", desktopOnly:true}] : []),
     ...(desktopHome ? [{label:"Facilities", icon:House, href:homePath+"#spaces", desktopOnly:true}] : []),
     {label:"FAQ", icon:MessageCircle, href:homePath+"#faq"},
+    ...(desktopHome ? [{label:"Reviews", icon:Star, href:homePath+"#more-reviews", desktopOnly:true}] : []),
   ] : [
     {label:"Ako to funguje", icon:House, href:"/#prva-navsteva"},
     ...(desktopHome ? [{label:"Priestory škôlky", icon:House, href:"/#priestory", desktopOnly:true}] : []),
     {label:"Máte šteniatko?", icon:Dog, href:"/psia-skolka-pre-steniatka/"},
     {label:"Časté otázky", icon:MessageCircle, href:"/#faq"},
+    ...(desktopHome ? [{label:"Recenzie", icon:Star, href:"/#recenzie-dalsie", desktopOnly:true}] : []),
   ];
   const menuEntries = [
     ...marketingExtra,

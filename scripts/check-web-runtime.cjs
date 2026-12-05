@@ -818,6 +818,8 @@ async function assertFirstVisitJourney(browser, engine) {
     ['/psia-skolka-pre-steniatka/',320,'puppy-first-visit','aria-puppy-check',null],
     ['/psia-skolka-pre-steniatka/',390,'puppy-first-visit','aria-puppy-check',null],
     ['/en/dog-daycare-kosice/',390,'en-first-visit','home-hero-interest','requirements'],
+    ['/en/dog-daycare-kosice/',1440,'en-first-visit','home-hero-inline-form','requirements'],
+    ['/psia-skolka-kosice/',1440,'lead-first-visit','aria-hero-form','lead-requirements'],
   ];
   for(const [route,width,sectionId,targetId,requirementsId] of cases){
     const context=await browser.newContext({viewport:{width,height:844},isMobile:width<768,hasTouch:width<768,reducedMotion:'reduce'});
@@ -834,6 +836,7 @@ async function assertFirstVisitJourney(browser, engine) {
       if(heading!==(en?'Your first visit in 3 steps':'Prvá návšteva v 3 krokoch')||await intro.locator('p br').count()!==1||
         /Ako to funguje|How it works/.test(await intro.textContent())||await section.locator('[data-home-first-visit-notice], [data-home-free-visit]').count()||
         await section.locator('[data-first-visit-step]').count()!==3||await section.locator('[data-first-visit-step="3"] [data-first-visit-inline-cta]').count()!==(puppy?0:1))throw Error('Shared first visit structure '+route);
+      if(!puppy){const layout=await cta.evaluate(a=>{const r=a.getBoundingClientRect(),ol=a.closest('ol').getBoundingClientRect(),li=a.closest('li').getBoundingClientRect();return innerWidth>=1024?Math.abs((r.left+r.right-ol.left-ol.right)/2)<3&&r.top>=li.bottom-1:r.top>=li.top&&r.left>=li.left-1&&r.right<=li.right+1;});if(!layout)throw Error('First visit CTA must center below all three steps on desktop and stay within step three on mobile '+route);}
       const copy=await section.locator('[data-first-visit-step="1"] p').allTextContents();
       if(copy.length!==2||copy[0]!== (en?'Call us or fill in the form.':'Zavolajte nám alebo vyplňte formulár.')||!/difficult situations|náročné situácie/.test(copy[1]))throw Error('First contact paragraphs '+route);
       const phone=section.locator('[data-first-visit-step="1"] [data-first-visit-phone]');
@@ -857,15 +860,24 @@ async function assertFirstVisitJourney(browser, engine) {
         console.log('PASS Puppy place/readiness CTA '+engine+' '+width);
         continue;
       }
-      const ctaWidth=await cta.evaluate(el=>{const b=el.getBoundingClientRect();return {w:b.width,want:Math.min(340,el.parentElement.getBoundingClientRect().width),inView:b.left>=0&&b.right<=innerWidth};});
+      const ctaWidth=await cta.evaluate(el=>{const b=el.getBoundingClientRect();return {w:b.width,want:Math.min(340,(innerWidth>=1024?el.closest('ol'):el.parentElement).getBoundingClientRect().width),inView:b.left>=0&&b.right<=innerWidth};});
       if(!ctaWidth.inView||Math.abs(ctaWidth.w-ctaWidth.want)>1)throw Error('First-visit CTA should use the existing wide checker sizing '+route);
       await centerFixtureControl(cta);await cta.click();
       const form=page.locator('#'+targetId+' [data-lead-step-form],#'+targetId+' form').first();
       await form.waitFor({state:'visible',timeout:6000});
       await page.waitForFunction(({targetId,sectionId})=>{const target=document.getElementById(targetId),section=document.getElementById(sectionId);if(!target||!section)return false;const b=target.getBoundingClientRect();return b.top<innerHeight*.72&&b.bottom>0&&!!(target.compareDocumentPosition(section)&Node.DOCUMENT_POSITION_FOLLOWING);},{targetId,sectionId},{timeout:6500});
       if(await page.getByRole('dialog').count())throw Error('First-visit CTA opened a modal '+route);
+      if(en){
+        const forms=await page.locator('[data-compact-hero-form]:visible').evaluateAll(panels=>panels.map(panel=>{
+          const options=[...panel.querySelectorAll('label:has(input[name=interest])>span')];
+          return {options:options.map(e=>({min:getComputedStyle(e).minHeight,h:e.getBoundingClientRect().height,overflow:e.scrollWidth>e.clientWidth+1})),cta:panel.querySelector('button').getBoundingClientRect().height};
+        }));
+        if(forms.length!==3||forms.some(f=>f.options.length!==3||f.options.some(x=>x.min!=='60px'||x.h<60||x.h>76||x.overflow)||f.cta<44))throw Error('EN Home enquiry uses the shared compact visual preset '+JSON.stringify(forms));
+      }
       if(requirementsId){
         const actions=page.locator('#'+requirementsId+' [data-admission-actions]');
+        const firstVisitRule=page.locator('#'+requirementsId+' [data-requirements-first-visit]');
+        if(await firstVisitRule.count()!==1||!await firstVisitRule.evaluate(e=>{const card=e.getBoundingClientRect(),grid=e.parentElement.getBoundingClientRect();return innerWidth>=1024?Math.abs(card.width-grid.width)<2:card.width<grid.width;}))throw Error('First visit admission card width '+route);
         const [tel,interest]=[actions.locator('a'),actions.locator('button')];
         await centerFixtureControl(interest);
         const paint=await actions.evaluate(el=>{const [a,b]=[...el.children].map(c=>c.getBoundingClientRect()),p=el.parentElement.getBoundingClientRect();return Math.abs(a.width-b.width)<2&&a.height>=44&&b.height>=44&&a.right<b.left&&b.right<=p.right+1;});
@@ -1590,11 +1602,16 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
         const geometry=await dock.evaluate((el,en)=>{
           const bar=el.querySelector('.mobile-dock-bar'),r=bar.getBoundingClientRect(),slot=el.getBoundingClientRect(),logo=el.querySelector('[data-desktop-dock-logo]'),links=[...el.querySelectorAll('a,button')].filter(x=>x.getClientRects().length);
           const boxes=links.map(x=>x.getBoundingClientRect()), menu=el.querySelector('[data-home-menu]'), upper=menu.querySelector('.mobile-dock-compact-links').getBoundingClientRect(), phone=menu.querySelector('[data-home-dock-phone]').getBoundingClientRect(), lang=menu.querySelector('[data-language-switch]'), langBox=lang.getBoundingClientRect(), selected=lang.querySelector('[aria-current="page"]'), chip=selected.getBoundingClientRect(), chipStyle=getComputedStyle(selected,'::before'), track=getComputedStyle(lang,'::before'), logoBox=logo.getBoundingClientRect(), lower=[...bar.querySelectorAll('.mobile-dock-item')].filter(x=>x.getClientRects().length).map(x=>x.getBoundingClientRect()), hero=el.previousElementSibling?.getBoundingClientRect();
-          return {centered:Math.abs((upper.left+upper.right-r.left-r.right)/2)<2,rightControls:phone.left>=upper.right+4&&langBox.left>=phone.right&&Math.abs(langBox.right-(r.right-11))<=2&&Math.abs(phone.top-langBox.top)<2&&getComputedStyle(menu,'::after').backgroundImage.includes('gradient'),languageContained:chip.left+parseFloat(chipStyle.left)>=langBox.left+parseFloat(track.left)+2&&chip.right-parseFloat(chipStyle.right)<=langBox.right-parseFloat(track.right)-2&&chip.top+parseFloat(chipStyle.top)>=langBox.top+parseFloat(track.top)+2&&chip.bottom-parseFloat(chipStyle.bottom)<=langBox.bottom-parseFloat(track.bottom)-2&&parseFloat(chipStyle.borderRadius)>=22,width:r.width<=980.5,shortcut:el.querySelector('[data-desktop-only-shortcut]')?.getBoundingClientRect().width>0,upperLinks:[...el.querySelectorAll('[data-home-menu] .mobile-dock-compact-links a')].filter(a=>a.getClientRects().length).map(a=>new URL(a.href).hash||new URL(a.href).pathname),fits:r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&bar.scrollWidth<=bar.clientWidth+1&&r.bottom<=slot.bottom+1,targets:boxes.every(b=>b.height>=44),separate:boxes.every((b,i)=>boxes.every((a,j)=>i===j||a.right<=b.left+1||b.right<=a.left+1||a.bottom<=b.top+1||b.bottom<=a.top+1)),header:!!document.querySelector('header.fixed'),logo:Math.abs(logoBox.width-108)<1&&logoBox.right<=upper.left-4&&logoBox.bottom<=lower[0].top+1,rows:lower.length>=5&&lower.every(b=>b.top>=upper.bottom-1&&Math.abs(b.top-lower[0].top)<2),slot:el.previousElementSibling?.id==='top'&&slot.height>=108&&slot.top>=hero.bottom-1&&(!en||r.top>=hero.bottom-1),initialVisibility:en||r.bottom<=innerHeight+1};
+          return {centered:Math.abs((upper.left+upper.right-r.left-r.right)/2)<2,rightControls:phone.left>=upper.left&&phone.right<=upper.right&&langBox.left>=upper.right+8&&r.right-langBox.right>=12&&r.right-langBox.right<=22&&Math.abs(phone.top-langBox.top)<2&&parseFloat(track.bottom)>=8&&phone.height>=44,languageContained:chip.left+parseFloat(chipStyle.left)>=langBox.left+parseFloat(track.left)+2&&chip.right-parseFloat(chipStyle.right)<=langBox.right-parseFloat(track.right)-2&&chip.top+parseFloat(chipStyle.top)>=langBox.top+parseFloat(track.top)+2&&chip.bottom-parseFloat(chipStyle.bottom)<=langBox.bottom-parseFloat(track.bottom)-2&&parseFloat(chipStyle.borderRadius)>=22,width:r.width<=980.5,shortcut:el.querySelector('[data-desktop-only-shortcut]')?.getBoundingClientRect().width>0,upperLinks:[...el.querySelectorAll('[data-home-menu] .mobile-dock-compact-links a')].filter(a=>a.getClientRects().length).map(a=>new URL(a.href).hash||new URL(a.href).pathname),fits:r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&bar.scrollWidth<=bar.clientWidth+1&&r.bottom<=slot.bottom+1,targets:boxes.every(b=>b.height>=44),separate:boxes.every((b,i)=>boxes.every((a,j)=>i===j||a.right<=b.left+1||b.right<=a.left+1||a.bottom<=b.top+1||b.bottom<=a.top+1)),header:!!document.querySelector('header.fixed'),logo:Math.abs(logoBox.width-108)<1&&logoBox.right<=upper.left-4&&logoBox.bottom<=lower[0].top+1,rows:lower.length>=5&&lower.every(b=>b.top>=upper.bottom-1&&Math.abs(b.top-lower[0].top)<2),slot:el.previousElementSibling?.id==='top'&&slot.height>=108&&slot.top>=hero.bottom-1&&(!en||r.top>=hero.bottom-1),initialVisibility:en||r.bottom<=innerHeight+1};
         },en);
         await assertHomeDockActiveColor(page,en);
         await assertHomeDockSurface(page);
-        if(!geometry.centered||!geometry.rightControls||!geometry.languageContained||!geometry.width||!geometry.shortcut||geometry.upperLinks.join('|')!==(en?'#aria-puppy-check|#en-benefits|#spaces|#faq':'#prva-navsteva|#priestory|/psia-skolka-pre-steniatka/|#faq')||!geometry.fits||!geometry.targets||!geometry.separate||geometry.header||!geometry.logo||!geometry.rows||!geometry.slot||!geometry.initialVisibility)throw new Error('Desktop home dock '+width+' '+JSON.stringify(geometry));
+        if(!geometry.centered||!geometry.rightControls||!geometry.languageContained||!geometry.width||!geometry.shortcut||geometry.upperLinks.join('|')!==(en?'#aria-puppy-check|#en-benefits|#spaces|#faq|#more-reviews':'#prva-navsteva|#priestory|/psia-skolka-pre-steniatka/|#faq|#recenzie-dalsie')||!geometry.fits||!geometry.targets||!geometry.separate||geometry.header||!geometry.logo||!geometry.rows||!geometry.slot||!geometry.initialVisibility)throw new Error('Desktop home dock '+width+' '+JSON.stringify(geometry));
+        const reviewId=en?'more-reviews':'recenzie-dalsie';
+        const reviewsLink=dock.locator('[data-desktop-only-shortcut][href$="#'+reviewId+'"]');
+        if(await page.locator('#'+reviewId).count()!==1)throw Error('Desktop review shortcut target '+reviewId);
+        await reviewsLink.click();
+        await page.waitForFunction(id=>location.hash==='#'+id,reviewId);
         await page.evaluate(()=>window.scrollTo({top:900,behavior:'instant'}));
         await page.waitForFunction(()=>document.querySelector('[data-desktop-home-dock]')?.getAttribute('data-desktop-floating')==='true');
         if(!await dock.evaluate(el=>Math.abs(innerHeight-el.querySelector('.mobile-dock-bar').getBoundingClientRect().bottom-12)<2))throw new Error('Desktop dock not floating at bottom');
@@ -2162,7 +2179,8 @@ async function assertPublicReviews(page,url) {
           const p=copy.getBoundingClientRect();
           const svg=copy.querySelector('[data-review-speech-outline]'),path=svg?.querySelector('path'),bounds=path?.getBoundingClientRect();
           const joined=!!bounds&&svg.querySelectorAll('path').length===1&&path.getAttribute('d').trim().endsWith('Z')&&getComputedStyle(svg).overflow==='visible'&&getComputedStyle(path).fill!=='none'&&bounds.left>=img.right-1&&bounds.left<=img.right+3&&bounds.right>=p.right-2&&Math.abs(bounds.top-p.top)<=2&&Math.abs(bounds.bottom-p.bottom)<=2;
-          return {dog:note.dataset.reviewSchoolmate,joined,ok:joined&&img.width>=40&&Math.abs(img.width-img.height)<1&&r.left>=card.left-1&&r.right<=card.right+1&&r.bottom<=card.bottom+1&&p.left>=img.right&&p.right<=r.right+1&&copy.scrollWidth<=copy.clientWidth+1};
+          const textBox=copy.querySelector('span').getBoundingClientRect(), inset=p.width-textBox.width;
+          return {dog:note.dataset.reviewSchoolmate,joined,ok:joined&&(innerWidth<1024||inset<=26)&&img.width>=40&&Math.abs(img.width-img.height)<1&&r.left>=card.left-1&&r.right<=card.right+1&&r.bottom<=card.bottom+1&&p.left>=img.right&&p.right<=r.right+1&&copy.scrollWidth<=copy.clientWidth+1};
         }));
         if(portraitGeometry.some(x=>!x.ok))throw new Error('Review portrait geometry '+reviewWidth+' '+JSON.stringify(portraitGeometry));
         if(splitReviews){

@@ -53,7 +53,7 @@ export function InquirySection({ allScreens = false, matchHero = false, compact 
             {subtitle && <LeadFormIntro text={subtitle} />}
           </p>
 
-          {language === "en" ? <EnglishInquiryForm questionInHeading trackingSource={trackingSource} /> : <LeadStepForm questionInHeading compact={compact} trackingSource={trackingSource} />}
+          {language === "en" ? <EnglishInquiryForm questionInHeading compact={compact} trackingSource={trackingSource} /> : <LeadStepForm questionInHeading compact={compact} trackingSource={trackingSource} />}
 
         </div>
       </div>

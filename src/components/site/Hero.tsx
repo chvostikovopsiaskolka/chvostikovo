@@ -86,7 +86,7 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
 
           <div id="home-hero-inline-form" className="min-w-0 scroll-mt-24">
             <SchoolmatesFormCrown compact />
-            <div data-lead-form-shell data-home-form-panel data-compact-hero-form={language === "sk" || undefined} className="form-liquid-surface rounded-4xl border border-white/50 bg-card/20 px-8 pt-9 pb-8 shadow-soft ring-1 ring-forest/8 backdrop-blur-[1px]">
+            <div data-lead-form-shell data-home-form-panel data-compact-hero-form className="form-liquid-surface rounded-4xl border border-white/50 bg-card/20 px-8 pt-9 pb-8 shadow-soft ring-1 ring-forest/8 backdrop-blur-[1px]">
               <h2 data-lead-form-intro className={"text-center text-xl text-forest " + (language === "sk" ? "sm:whitespace-nowrap" : "")}>
                 {t(INQUIRY_TITLE, "What are you looking for for your dog?")}
               </h2>
@@ -94,7 +94,7 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
                 {language === "en" ? <>Fill in a short <strong className="font-bold text-forest">no-obligation enquiry</strong>. We will be in touch.</> : <>Vyplňte krátky <strong className="font-bold text-forest">nezáväzný formulár</strong> a ozveme sa vám späť hneď, ako to bude možné.</>}
               </p>
 
-              {language === "en" ? <EnglishInquiryForm questionInHeading trackingSource="en_hero_desktop_inline" /> : <LeadStepForm questionInHeading compact trackingSource="hero_desktop_inline" />}
+              {language === "en" ? <EnglishInquiryForm questionInHeading compact trackingSource="en_hero_desktop_inline" /> : <LeadStepForm questionInHeading compact trackingSource="hero_desktop_inline" />}
             </div>
           </div>
         </div>

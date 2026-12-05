@@ -88,7 +88,7 @@ export function Requirements({ id = "podmienky", showContextFaq = false, ariaPre
           {(language === "en" ? [{title:"Vaccination and prevention",text:"A valid vaccination record covering rabies, distemper, parvovirus, parainfluenza, infectious hepatitis, leptospirosis and kennel cough is required. Dogs must be regularly dewormed and protected from external parasites."},{title:"Behaviour",text:"Dogs must be non-aggressive towards people and other dogs. We cannot accept aggressive dogs, unsuitable behaviour or dogs considered dangerous or difficult to manage in a group."},{title:"Hygiene",text:"Dogs need basic indoor toilet habits, taking puppies’ age and development into account. Owners must walk their dog before arrival. Dogs have regular toilet breaks according to their needs."},{title:"Health",text:"Dogs must be free of contagious diseases and healthy enough to participate safely in group daycare. Please inform us of chronic conditions in advance. Female dogs cannot attend while in heat."},{title:"Introductory visit",text:"Please arrange the introductory visit before you come. Call us or fill in the form and we’ll get back to you to agree a date."}] : ariaPreview ? ARIA_PREVIEW_REQUIREMENTS : REQUIREMENTS).map((r, i) => {
             const Icon = reqIcons[i]!;
             return (
-              <article key={r.title} className="w-[86%] shrink-0 snap-start rounded-3xl border border-forest/10 bg-card p-6 shadow-card sm:w-auto sm:shrink sm:p-7">
+              <article key={r.title} data-requirements-first-visit={i === 4 || undefined} className={"w-[86%] shrink-0 snap-start rounded-3xl border border-forest/10 bg-card p-6 shadow-card sm:w-auto sm:shrink sm:p-7" + (i === 4 ? " lg:col-span-2" : "")}>
                 <div className="flex items-center gap-3">
                   <span className="grid size-12 shrink-0 place-items-center rounded-full bg-secondary text-forest">
                     <Icon className="size-6" aria-hidden />
@@ -143,7 +143,7 @@ export const FIRST_VISIT_CTA_WIDTH = "w-full max-w-[340px]";
 
 export function FirstVisitCards({ language = "sk", formHref, onFormClick, showPhone = false, trackingSource }: { language?: "sk" | "en"; formHref?: string; onFormClick?: ((event: MouseEvent<HTMLAnchorElement>) => void) | undefined; showPhone?: boolean; trackingSource: string }) {
   const en = language === "en";
-  return <ol className="mx-auto mt-10 grid max-w-5xl gap-9 text-center md:grid-cols-3 md:gap-8">
+  return <ol className={"mx-auto mt-10 grid max-w-5xl gap-9 text-center md:grid-cols-3 md:gap-8" + (formHref ? " lg:relative lg:pb-[68px]" : "")}>
     {(en ? FIRST_VISIT_STEPS_EN : FIRST_VISIT_STEPS_SK).map((step, i) => <li key={step.title} data-first-visit-step={i + 1} className="min-w-0">
       <FirstVisitPhoto language={language} number={i + 1} image={GALLERY[[2, 0, 5][i]!]!.src} alt={GALLERY[[2, 0, 5][i]!]!.alt} />
       <h3 className="font-display text-lg font-bold leading-snug text-white">{step.title}</h3>
@@ -153,7 +153,7 @@ export function FirstVisitCards({ language = "sk", formHref, onFormClick, showPh
       {i === 0 && showPhone && <a data-first-visit-phone href={`tel:${PHONE}`} onClick={() => void trackCookielessInteraction("phone_click", trackingSource + "_phone", language)} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 font-display text-sm font-bold text-forest shadow-sm">{en ? "Call" : "Zavolať"} {PHONE_PRETTY}</a>}
       {i === 2 && formHref && <a data-first-visit-inline-cta href={formHref}
         onClick={(event) => { void trackCookielessInteraction("nav_click", trackingSource, language); onFormClick?.(event); }}
-        className={"btn-coral mt-4 inline-flex min-h-11 items-center justify-center px-5 text-center text-sm font-bold " + FIRST_VISIT_CTA_WIDTH}>{en ? "I'm interested in daycare" : "Mám záujem o škôlku"}</a>}
+        className={"btn-coral mt-4 inline-flex min-h-11 items-center justify-center px-5 text-center text-sm font-bold lg:!absolute lg:inset-x-0 lg:bottom-0 lg:mx-auto lg:mt-0 " + FIRST_VISIT_CTA_WIDTH}>{en ? "I'm interested in daycare" : "Mám záujem o škôlku"}</a>}
     </li>)}
   </ol>;
 }
@@ -177,7 +177,7 @@ export function DaycareVisitHours({ language = "sk" }: { language?: "sk" | "en" 
 
 export function FirstVisitInlineForm({ language = "sk" }: { language?: "sk" | "en" } = {}) {
   return <div className="bg-card pt-8">
-      {language === "en" ? <InquirySection allScreens matchHero language="en" id="prva-navsteva-form" trackingSource="en_first_visit" title="Interested in a first visit?" subtitle="Fill in a short, no-obligation enquiry. We will be in touch." /> : <InquirySection allScreens matchHero compact id="prva-navsteva-form" trackingSource="home_first_visit_interest" title={VISIT_INQUIRY_TITLE} />}
+      {language === "en" ? <InquirySection allScreens matchHero compact language="en" id="prva-navsteva-form" trackingSource="en_first_visit" title="Interested in a first visit?" subtitle="Fill in a short, no-obligation enquiry. We will be in touch." /> : <InquirySection allScreens matchHero compact id="prva-navsteva-form" trackingSource="home_first_visit_interest" title={VISIT_INQUIRY_TITLE} />}
     </div>;
 }
 
