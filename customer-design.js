@@ -4,6 +4,8 @@
   if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('customer-android');
   const byId = id => document.getElementById(id);
   const icon = name => `<svg aria-hidden="true"><use href="#ci-${name}"/></svg>`;
+  const lightsPreference='customer-winter-lights-paused';
+  try{document.documentElement.toggleAttribute('data-winter-paused',localStorage.getItem(lightsPreference)==='1');}catch{}
   let modalReturn = null;
   let rosterDate = null;
   let cancellationResolveV326 = null;
@@ -601,6 +603,19 @@
         const label=bookingDockLabelV485('Upozornenia','Notifications');notifications.children[1].textContent=label;
         const push=notifications.querySelector('button');push.setAttribute('aria-label',label);
         push.setAttribute('aria-checked',String(!!state.pushEnabled));push.classList.toggle('active',!!state.pushEnabled);
+
+        if(document.documentElement.classList.contains('customer-winter-v480')){
+          const row=document.createElement('label');row.className='booking-dock-row winter-lights-setting';
+          const title=document.createElement('span');title.textContent=bookingDockLabelV485('Preblikávanie svetielok','Twinkling lights');
+          const toggle=document.createElement('input');toggle.type='checkbox';
+          toggle.checked=!document.documentElement.hasAttribute('data-winter-paused');
+          toggle.addEventListener('change',()=>{
+            document.documentElement.toggleAttribute('data-winter-paused',!toggle.checked);
+            try{localStorage.setItem(lightsPreference,toggle.checked?'0':'1');}catch{}
+          });
+          row.append(title,toggle);card.append(row);
+        }
+
         card.append(notifications);
         const localeSource=byId('customerLocaleInMenuV409'),locale=localeSource?.cloneNode(true);
         if(locale){
@@ -720,18 +735,18 @@
       line.id=id;
       if(!stockings)line.className='customer-winter-lights-v479';
       line.setAttribute('aria-hidden','true');
-      if(stockings){
-        // Match the five bulbs in the existing 400x42 strand; static art stays intact.
-        [1.9,2.1,1.8,2.3,2.4].forEach((duration,i)=>{
-          const glow=document.createElement('span');glow.className='customer-calendar-bulb-glow';
-          glow.style.setProperty('--winter-bulb-x',(5+i*20)+'%');
-          glow.style.setProperty('--winter-glow-duration',duration+'s');
-          glow.style.setProperty('--winter-glow-delay',[0,.15,.3,.1,.2][i]+'s');
-          line.append(glow);
-        });
+      if(!stockings){
+        // Two repeats of the original four-bulb wire, with staggered lit filaments.
+        for(const [index,phase] of [0,1.3,.55,1.75,1,.25,1.6,.8].entries()){
+          const bulb=document.createElement('span');
+          bulb.className='winter-lit-bulb';
+          bulb.style.left=((index+.5)*12.5)+'%';
+          bulb.style.animationDelay=-phase+'s';
+          line.append(bulb);
+        }
       }
     }
-    if(stockings){if(anchor.previousElementSibling!==line)anchor.before(line);}
+    if(surface==='calendar'){if(anchor.previousElementSibling!==line)anchor.before(line);}
     else if(surface==='overview'&&byId('bellaOverviewScrollV454')){
       const scroll=byId('bellaOverviewScrollV454');if(scroll.firstElementChild!==line)scroll.prepend(line);
     }else if(anchor.nextElementSibling!==line)anchor.after(line);
@@ -800,7 +815,7 @@
       calendar.after(taxiTitle,selectedSection,error,submit);
     }
     winterDecorationV479(calendar,'stockings');
-    winterDecorationV479(null,'calendar');
+    winterDecorationV479(calendar,'calendar');
   };
   window.customerDesignEditReservation=date=>{
     const dogIds=new Set((state.data?.dogs||[]).map(d=>Number(d.id)));

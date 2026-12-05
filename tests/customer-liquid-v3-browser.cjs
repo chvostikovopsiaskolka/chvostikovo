@@ -36,7 +36,7 @@ async function assertWinter({page,errors},w,locale='sk'){
   assert.equal(await overview.evaluate(el=>{const sc=el.parentElement.getBoundingClientRect(),p=document.querySelector('#bookingDogProfile').getBoundingClientRect();return sc.top-p.bottom<=12&&sc.top>=p.bottom-1}),true,'scrollport starts directly below profile, with no separate decorative clip band');
   assert.deepEqual(await page.locator('.bottom-nav').boundingBox(),baseNav,'seasonal activation never moves the viewport dock');
   const light=await overview.evaluate(el=>({bg:getComputedStyle(el).backgroundImage,h:el.getBoundingClientRect().height,hit:getComputedStyle(el).pointerEvents,aria:el.getAttribute('aria-hidden'),nodes:el.children.length}));
-  assert.match(light.bg,/data:image\/svg/);assert.equal(light.h,32);assert.equal(light.hit,'none');assert.equal(light.aria,'true');assert.equal(light.nodes,0);
+  assert.match(light.bg,/data:image\/svg/);assert.equal(light.h,32);assert.equal(light.hit,'none');assert.equal(light.aria,'true');assert.equal(light.nodes,8);
   const touchesEdges=async(line,host)=>line.evaluate((el,host)=>{const a=el.getBoundingClientRect(),b=document.querySelector(host).getBoundingClientRect();return Math.abs(a.left-b.left)<1&&Math.abs(a.right-b.right)<1;},host);
   assert(await touchesEdges(overview,'#appView'),'overview strand reaches both real app edges without changing card gutters');
   // Real rendered transparency: a diagnostic checker behind the strand must show through its gaps.
@@ -71,9 +71,9 @@ async function assertWinter({page,errors},w,locale='sk'){
   assert.equal(await overview.evaluate(e=>getComputedStyle(e,'::after').content),'none','no inner card attachments on the edge-to-edge wire');
   const shadow=await page.locator('#designNearest').evaluate(e=>getComputedStyle(e).boxShadow);
   assert.match(shadow,/30px -7px/,'reservation card outer shadow fades without a narrow contour');
-  assert.equal(await overview.evaluate(e=>getComputedStyle(e,'::before').animationName),'none','reduced motion uses static glow');
+  assert.equal(await overview.evaluate(e=>getComputedStyle(e.firstElementChild).animationName),'none','reduced motion uses static glow');
   await page.emulateMedia({reducedMotion:'no-preference'});
-  assert.equal(await overview.evaluate(e=>getComputedStyle(e,'::before').animationName),'customer-winter-glow');
+  assert.equal(await overview.evaluate(e=>getComputedStyle(e.firstElementChild).animationName),'customer-winter-glow');
   await page.emulateMedia({reducedMotion:'reduce'});
   const verifyRosterHats=async selector=>{
     const roster=page.locator(selector),portraits=roster.locator('.design-friend-photo:has(img)'),ready=roster.locator('.design-friend-photo.design-photo-ready-v404');
@@ -96,9 +96,9 @@ async function assertWinter({page,errors},w,locale='sk'){
   if(w===390&&locale==='sk')await page.screenshot({path:path.join(out,`classmates-${typeName(page)}.png`),animations:'disabled'});
   await page.locator('#customerDesignModal .design-modal-close').click();
   await page.locator('#bookingOverviewActionV485').click();
-  const date=page.locator('.booking-day-v37:not(:disabled)').first(),cal=page.locator('#customerWinterLights-calendar');
-  assert.equal(await cal.count(),0,'no decoration below the calendar');
-  const top=page.locator('#customerWinterStockings');assert.equal(await top.count(),1);
+  const date=page.locator('.booking-day-v37:not(:disabled)').first(),cal=page.locator('#customerWinterStockings');
+  assert.equal(await cal.count(),1,'one stocking strand below the calendar');
+  const top=page.locator('#customerWinterLights-calendar');assert.equal(await top.count(),1);
   assert.equal(await page.locator('#customerWinterLights-calendar-top').count(),0,'pine strip removed completely');
   assert.equal(await top.evaluate(el=>el.nextElementSibling.id),'bookingPickerDaysV37');
   const paintStrand=async(line,calendar)=>line.evaluate(async(el,calendar)=>{
@@ -111,10 +111,10 @@ async function assertWinter({page,errors},w,locale='sk'){
    const alpha=(x,y)=>pixels[point(x,y)+3];
    const row=Array.from({length:w},(_,x)=>Array.from({length:12},(_,y)=>y).filter(y=>alpha(x,y)>30));
    const centers=row.map(ys=>(ys[0]+ys.at(-1))/2);
-   const slots=calendar?[20,60,100,140,180,220,260,300,340,380].map(x=>x/400):[.125,.375,.625,.875],start=calendar?30:20;
+   const slots=calendar?[40,120,200,280,360].map(x=>x/400):[.125,.375,.625,.875],start=calendar?30:20;
    const peak=slots.map((fraction,i)=>{
     const x=Math.floor(w*fraction), low=Math.max(0,x-8),high=Math.min(w-1,x+8);
-    const joined=Array.from({length:(calendar&&i%2===0?25:start)-Math.ceil(centers[x])+1},(_,j)=>Math.ceil(centers[x])+j)
+    const joined=Array.from({length:(start)-Math.ceil(centers[x])+1},(_,j)=>Math.ceil(centers[x])+j)
      .every(y=>[x-1,x,x+1].some(cx=>alpha(cx,y)>60));
     let floor=0;for(let y=16;y<h;y++)for(let cx=low;cx<=high;cx++)if(alpha(cx,y)>140)floor=Math.max(floor,y);
     return{joined,floor};
@@ -125,21 +125,23 @@ async function assertWinter({page,errors},w,locale='sk'){
   },calendar);
   const ovArt=await paintStrand(overview,false);
   assert(ovArt.peak.every(slot=>slot.joined),'each overview socket touches the wire and the bulb, no floating stalks');
-  for(const line of [top]){
+  assert(await touchesEdges(top,'#bookingPickerV37 .booking-picker-card-v37'));
+  assert.equal(await cal.evaluate(el=>el.previousElementSibling.id),'bookingPickerDaysV37');
+  for(const line of [cal]){
    assert(await touchesEdges(line,'#bookingPickerV37 .booking-picker-card-v37'),'the top strand covers the real booking surface edges');
    const art=await paintStrand(line,true);
    assert.equal(art.columns,art.svgWidth,'painted continuous cord has no gaps');
    assert(art.wave>=4&&art.wave<=7,'one continuous gently wavy cord');
    assert(art.peak.every(slot=>slot.joined),'all ornaments are connected to the cord at its actual height '+JSON.stringify(art));
-   assert.deepEqual(art.peak.map(slot=>slot.floor>=34),[false,true,false,true,false,true,false,true,false,true],'one light and one boot alternate all the way across');
+   assert.deepEqual(art.peak.map(slot=>slot.floor>=34),[true,true,true,true,true],'five stockings hang across the full width');
    assert(art.peak.every(slot=>slot.floor<=40)&&art.edge&&art.hit==='none'&&art.transparent,'ornaments are not clipped and do not mask other controls');
   }
-  assert.equal(await cal.count(),0,'redraw does not create a bottom strand');
+  assert.equal(await cal.count(),1,'one stocking strand below the calendar');
   const month=page.locator('#bookingPickerDaysV37 .calendar-month-pane-v445[data-month$="-12"],#bookingPickerDaysV37:has(> .calendar-month-v438[data-month$="-12"])');
   assert.match(await month.evaluate(el=>getComputedStyle(el).backgroundImage),/data:image\/svg/,'static snow is behind the December dates');
   assert((await page.locator('#bookingPickerDaysV37 .calendar-month-pane-v445:not([data-month$="-12"])').evaluateAll(nodes=>nodes.map(el=>getComputedStyle(el).backgroundImage))).every(image=>image==='none'),'other months do not get snow');
   await date.click();
-  assert.equal(await cal.count(),0,'calendar redraw does not recreate a bottom strand');
+  assert.equal(await cal.count(),1,'one stocking strand below the calendar');
   assert.equal(await top.count(),1,'calendar redraw retains one stockings ornament');
   const selectedDate=await date.getAttribute('data-date');
   // Leave the clicked control through the real UI, then re-query the rendered replacement on each frame.
@@ -193,7 +195,7 @@ async function assertWinter({page,errors},w,locale='sk'){
   assert.deepEqual(limitedFill,{bg:'rgb(179, 135, 21)',width:'75%'},'limited capacity uses golden fill and the true ratio');
   console.log('PAINT selected booking',typeName(page),w,locale,JSON.stringify(selected));
   await page.screenshot({path:path.join(out,`calendar-${typeName(page)}-${w}-${locale}.png`),animations:'disabled'});
-  assert.equal(await cal.count(),0,'redraw does not create a bottom strand');
+  assert.equal(await cal.count(),1,'one stocking strand below the calendar');
   assert.equal(await page.locator('#bookingPickerTaxiSectionV91').isVisible(),true,'day selection still reveals its existing action panel');
   await page.locator('#bookingPickerCloseV37').click();
   await render('2026-12-31T23:00:00Z');
@@ -335,11 +337,20 @@ async function assertCalendarGlow(browser,engine){
    await page.emulateMedia({reducedMotion:'reduce'});
    await page.clock.setFixedTime(new Date('2026-12-05T10:00:00Z'));
    await page.evaluate(locale=>{window.ChvostikovoLocale.setLanguage(locale);renderAll();loading(false);},locale);
+   const overview=page.locator('#customerWinterLights-overview .winter-lit-bulb');
+   assert.equal(await overview.count(),8);
+   await page.emulateMedia({reducedMotion:'no-preference'});
+   await page.locator('#bookingDockSettingsV485').click();
+   const toggle=page.getByRole('checkbox',{name:locale==='en'?'Twinkling lights':'Preblikávanie svetielok'});
+   await toggle.uncheck();
+   assert(await overview.evaluateAll(ns=>ns.every(e=>!e.getAnimations().length)));
+   await toggle.check();
+   assert(await overview.evaluateAll(ns=>ns.every(e=>e.getAnimations().length===1)));
+   await page.locator('#bookingDockMenuV485 .booking-dock-close').click();
+   await page.emulateMedia({reducedMotion:'reduce'});
    await page.locator('#bookingOverviewActionV485').click();
-   const strand=page.locator('#customerWinterStockings'),glows=strand.locator('.customer-calendar-bulb-glow');
-   await strand.waitFor();assert.equal(await glows.count(),5);
-   assert.equal(await page.locator('#customerWinterLights-calendar').count(),0);
-   assert.equal(await page.locator('#customerWinterLights-overview .customer-calendar-bulb-glow').count(),0);
+   const strand=page.locator('#customerWinterLights-calendar'),glows=strand.locator('.winter-lit-bulb');
+   await strand.waitFor();assert.equal(await glows.count(),8);
    assert(await strand.evaluate(e=>e.getAttribute('aria-hidden')==='true'&&getComputedStyle(e).pointerEvents==='none'));
    const geometry=await strand.boundingBox(),background=await strand.evaluate(e=>getComputedStyle(e).backgroundImage);
    const staticValues=()=>glows.evaluateAll(ns=>ns.map(e=>({opacity:getComputedStyle(e).opacity,animations:e.getAnimations().length,rect:e.getBoundingClientRect().toJSON()})));
@@ -348,30 +359,26 @@ async function assertCalendarGlow(browser,engine){
    await strand.screenshot({path:path.join(out,`glow-${engine}-${width}-${locale}-reduce.png`),animations:'allow'});
    await page.emulateMedia({reducedMotion:'no-preference'});
    const timings=await glows.evaluateAll(async ns=>{await Promise.all(ns.map(e=>e.getAnimations()[0].ready));return ns.map(e=>{const a=e.getAnimations()[0];a.pause();const t=a.effect.getTiming();return{duration:t.duration,delay:t.delay,iterations:t.iterations,total:t.duration*t.iterations+t.delay};});});
-   assert.equal(new Set(timings.map(t=>t.duration)).size,5,'each bulb has a distinct rhythm');
-   assert(timings.every(t=>t.iterations===2&&t.total<=5000&&t.duration>=1800),'gentle finite glow ends within5s, without new pause controls');
+   assert.equal(new Set(timings.map(t=>t.delay)).size,8,'each bulb has a distinct rhythm');
+   assert(timings.every(t=>!Number.isFinite(t.iterations)&&t.duration>=1800),'gentle repeating cadence');
    const sample=t=>glows.evaluateAll((ns,t)=>{ns.forEach(e=>e.getAnimations()[0].currentTime=t);return ns.map(e=>Number(getComputedStyle(e).opacity));},t);
    const calls=await page.evaluate(()=>window.__calls.length);
    const first=await sample(900),a=PNG.sync.read(await strand.screenshot({path:path.join(out,`glow-${engine}-${width}-${locale}-phase-a.png`),animations:'allow'}));
    const second=await sample(2600),b=PNG.sync.read(await strand.screenshot({path:path.join(out,`glow-${engine}-${width}-${locale}-phase-b.png`),animations:'allow'}));
    assert(new Set(first.map(v=>v.toFixed(3))).size>=3&&first.some((v,i)=>Math.abs(v-second[i])>.08),'visible, differing bulb opacity phases');
    let changed=0,outside=0;
-   for(let y=0;y<a.height;y++)for(let x=0;x<a.width;x++){const i=(y*a.width+x)*4,d=Math.abs(a.data[i]-b.data[i])+Math.abs(a.data[i+1]-b.data[i+1])+Math.abs(a.data[i+2]-b.data[i+2]);if(d>6){changed++;if(!(y>=8&&y<=38&&[0,1,2,3,4].some(n=>Math.abs(x-a.width*(.05+.2*n))<=a.width*.0325+2)))outside++;}}
+   for(let y=0;y<a.height;y++)for(let x=0;x<a.width;x++){const i=(y*a.width+x)*4,d=Math.abs(a.data[i]-b.data[i])+Math.abs(a.data[i+1]-b.data[i+1])+Math.abs(a.data[i+2]-b.data[i+2]);if(d>6){changed++;if(!(y>=4&&y<=33&&[0,1,2,3,4,5,6,7].some(n=>Math.abs(x-a.width*((n+.5)/8))<=a.width*.05+2)))outside++;}}
    assert(changed>12&&outside===0,'only halo pixels change; cable/stockings remain static: '+JSON.stringify({changed,outside}));
    assert.equal(await page.evaluate(()=>window.__calls.length),calls,'visual phases cause no network requests');
    assert.deepEqual(await strand.boundingBox(),geometry);
    assert.equal(await strand.evaluate(e=>getComputedStyle(e).backgroundImage),background,'original SVG remains static and unchanged');
-   if(width===390&&locale==='sk'){
-    await glows.evaluateAll(ns=>ns.forEach(e=>{const a=e.getAnimations()[0];a.currentTime=0;a.play();}));
-    await page.waitForFunction(()=>[...document.querySelectorAll('#customerWinterStockings>.customer-calendar-bulb-glow')].every(e=>e.getAnimations()[0]?.playState==='finished'),null,{timeout:6500});
-   }else await glows.evaluateAll(ns=>ns.forEach(e=>e.getAnimations()[0].finish()));
    await glows.evaluateAll(ns=>window.__winterGlowNodes=ns);
    await page.evaluate(()=>renderAll());
-   assert(await glows.evaluateAll(ns=>ns.length===5&&ns.every((e,i)=>e===window.__winterGlowNodes[i]&&e.getAnimations()[0]?.playState==='finished')),'redraw preserves nodes without restarting the completed glow');
+   assert(await glows.evaluateAll(ns=>ns.length===8&&ns.every((e,i)=>e===window.__winterGlowNodes[i]&&e.getAnimations()[0]?.playState==='paused')),'redraw preserves nodes without restarting the sampled animation');
    await page.emulateMedia({reducedMotion:'reduce'});assert.deepEqual(await staticValues(),reduced);
    await page.clock.setFixedTime(new Date('2027-01-01T10:00:00Z'));await page.evaluate(()=>renderAll());
-   assert.equal(await page.locator('.customer-calendar-bulb-glow').count(),0,'outside December both strand and halos are removed');
-   assert.deepEqual(errors,[]);console.log('PASS calendar-only glow, static artwork, reduced motion, finite timing, redraw/no requests',engine,width,locale,JSON.stringify({changed,outside}));
+   assert.equal(await page.locator('.winter-lit-bulb').count(),0,'outside December both strand and halos are removed');
+   assert.deepEqual(errors,[]);console.log('PASS shared twinkle, static stockings, reduced motion, pause switch, redraw/no requests',engine,width,locale,JSON.stringify({changed,outside}));
   }finally{await context.close();}
  }
 }
