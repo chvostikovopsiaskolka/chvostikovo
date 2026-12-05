@@ -268,9 +268,45 @@ async function assertOverviewDock({page,errors}){
  assert.deepEqual(errors,[]);
  console.log('PASS reservation actions, settings, push and dog routing',typeName(page));
 }
+async function assertHotfixV487(browser,engine){
+ for(const width of [320,390])for(const locale of ['sk','en']){
+  const {page,context,errors}=await fixture(browser,1,width,engine);
+  try{
+   await page.evaluate(locale=>window.ChvostikovoLocale.setLanguage(locale),locale);
+   const social=page.locator('#bookingTab .customer-social-v223'),heading=social.locator('h2');
+   await page.waitForFunction(()=>document.querySelector('#bookingTab .customer-social-v223>h2').textContent.startsWith('Like'));
+   assert.equal(await heading.textContent(),locale==='en'?'Like · Follow Chvostíkovo on social media':'Like · Sledujte Chvostíkovo na sociálnych sieťach');
+   await social.locator(':scope>.lg-v3-material').waitFor({state:'attached'});
+   const style=await heading.evaluate(e=>{const props=['fontSize','fontFamily','fontWeight','lineHeight','color'],a=getComputedStyle(e),b=getComputedStyle(document.querySelector('#designNearest h2'));return props.map(p=>[p,a[p],b[p]]);});
+   assert(style.every(([,a,b])=>a===b),'social heading matches the actual card heading: '+JSON.stringify(style));
+   await social.scrollIntoViewIfNeeded();
+   assert(await social.evaluate(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.left>=0&&r.right<=innerWidth&&e.scrollWidth<=e.clientWidth;}));
+   assert.equal(await social.locator('.customer-social-subtitle-v224').count(),0);
+   assert.equal(await social.locator('a').count(),2);
+   await social.screenshot({path:path.join(out,`social-${engine}-${width}-${locale}.png`)});
+   for(const id of ['bookingDockDogV485','bookingDockSettingsV485']){
+    const trigger=page.locator('#'+id),panel=page.locator('#bookingDockMenuV485');
+    const clean=async()=>{const v=await panel.locator('.booking-dock-close').evaluate(e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();return{outline:s.outlineStyle,border:s.borderTopWidth,bg:s.backgroundColor,shadow:s.boxShadow,w:r.width,h:r.height,text:e.textContent,label:e.getAttribute('aria-label')};});assert.equal(v.outline,'none');assert.equal(v.border,'0px');assert.equal(v.bg,'rgba(0, 0, 0, 0)');assert.equal(v.shadow,'none');assert(v.w>=44&&v.h>=44);assert.equal(v.text,'×');assert.equal(v.label,locale==='en'?'Close':'Zavrieť');};
+    await trigger.tap();await clean();
+    await panel.screenshot({path:path.join(out,`menu-${id}-${engine}-${width}-${locale}.png`)});
+    await panel.locator('.booking-dock-close').tap();assert(await panel.isHidden());
+    await trigger.evaluate(e=>e.click());await clean();
+    await page.keyboard.press('Tab');await page.keyboard.press('Shift+Tab');
+    assert(await panel.locator('.booking-dock-close').evaluate(e=>e===document.activeElement&&e.matches(':focus-visible')&&getComputedStyle(e).outlineStyle==='solid'&&parseFloat(getComputedStyle(e).outlineWidth)>=2),'real keyboard focus remains visible');
+    await page.keyboard.press('Enter');assert(await panel.isHidden());
+    // Keyboard activation of the invoker must also retain the initial indicator.
+    await trigger.focus();await page.keyboard.press('Enter');
+    assert(await panel.locator('.booking-dock-close').evaluate(e=>e===document.activeElement&&getComputedStyle(e).outlineStyle==='solid'));
+    await page.keyboard.press('Escape');assert(await panel.isHidden());
+   }
+   assert.deepEqual(errors,[]);console.log('PASS v487 social glass/heading + both close controls touch/programmatic/keyboard',engine,width,locale);
+  }finally{await context.close();}
+ }
+}
 (async()=>{
  for(const type of process.env.V3_ENGINE==='webkit'?[webkit]:process.env.V3_ENGINE==='chromium'?[chromium]:[chromium,webkit]){
  let browser;const engine=type.name();
+ if(process.argv.includes('--hotfix-only')){browser=await launch(type);try{await assertHotfixV487(browser,engine);}finally{await browser.close();}continue;}
  if(process.argv.includes('--dock-only')){
   browser=await launch(type);
   try{for(const width of [320,390]){const sample=await fixture(browser,1,width,engine);try{await assertOverviewDock(sample);}finally{await sample.context.close();}}}
@@ -348,6 +384,7 @@ async function assertOverviewDock({page,errors}){
  await context.close();
  if(dogs===1&&width===390&&!process.env.V3_BASELINE&&
     ((engine==='webkit'&&process.env.V3_LOW_CONTEXT)||engine==='chromium')){
+  await assertHotfixV487(browser,engine);
   const dockSample=await fixture(browser,1,390,engine);
   try{await assertOverviewDock(dockSample);}finally{await dockSample.context.close();}
   for(const winterDogs of [1,2])for(const winterWidth of [320,390])for(const winterLocale of ['sk','en']){

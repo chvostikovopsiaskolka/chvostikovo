@@ -561,8 +561,11 @@
     document.body.append(dialog);
     dialog.addEventListener('close',()=>{if(!dialog.open){trigger?.setAttribute('aria-expanded','false');trigger=null;}});
     dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
-    function open(type,button){
+    dialog.addEventListener('keydown',event=>{if(event.key==='Tab')dialog.dataset.keyboardFocus='true';});
+    dialog.addEventListener('pointerdown',()=>{dialog.dataset.keyboardFocus='false';});
+    function open(type,button,event){
       if(!state.session||dialog.open)return;
+      dialog.dataset.keyboardFocus=String(!!event?.isTrusted&&event.detail===0&&button.matches(':focus-visible'));
       trigger=button;button.setAttribute('aria-expanded','true');renderCard(type);dialog.showModal();
     }
     function renderCard(type){
@@ -624,8 +627,8 @@
         card.append(footer);
       }
     }
-    dog.addEventListener('click',()=>open('dog',dog));
-    settings.addEventListener('click',()=>open('settings',settings));
+    dog.addEventListener('click',event=>open('dog',dog,event));
+    settings.addEventListener('click',event=>open('settings',settings,event));
     customerHooks.afterSwitchTab.push(()=>{if(dialog.open)dialog.close();});
   }
   function placeBookingDockOverviewV485(root,active){
