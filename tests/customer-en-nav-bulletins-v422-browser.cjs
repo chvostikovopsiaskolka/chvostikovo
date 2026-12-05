@@ -28,7 +28,7 @@ async function customerUpdateV477(browser,engine,dogs,width){
    if(process.env.V477_EVIDENCE_DIR&&dogs===1&&width===320)await page.locator('.design-modal-card').screenshot({path:require('node:path').join(process.env.V477_EVIDENCE_DIR,engine.name()+'-classmates-'+lang+'.png')});
    await page.locator('.design-modal-close').click();
    await page.evaluate(()=>window.customerDesignEditReservation('2026-11-25'));
-   const actions=await page.locator('.design-edit-actions').evaluate(el=>{const r=[...el.querySelectorAll('button')].map(b=>b.getBoundingClientRect());return {two:Math.abs(r[0].top-r[1].top)<1&&Math.abs(r[0].width-r[1].width)<1,height:r.every(b=>b.height>=84),fit:r.every(b=>b.left>=0&&b.right<=innerWidth)};});
+   const actions=await page.locator('.design-edit-actions').evaluate(el=>{const r=[...el.querySelectorAll('button')].map(b=>b.getBoundingClientRect());return {two:Math.abs(r[0].top-r[1].top)<1&&Math.abs(r[0].width-r[1].width)<1,height:r.every(b=>b.height>=44&&b.height<=52),fit:r.every(b=>b.left>=0&&b.right<=innerWidth)};});
    assert.deepEqual(actions,{two:true,height:true,fit:true});
    if(lang==='en'){await expect(page.locator('[data-edit-action="taxi"]>span').last()).toHaveText('Add transport');await expect(page.locator('[data-edit-action="cancel"]>span').last()).toHaveText('Cancel booking');}
    if(process.env.V477_EVIDENCE_DIR&&dogs===1&&width===320)await page.locator('.design-modal-card').screenshot({path:require('node:path').join(process.env.V477_EVIDENCE_DIR,engine.name()+'-edit-'+lang+'.png')});

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "ec8757ec3df15f5a95eeb92b05134fed34aa02af",
-  "fingerprint": "7bb3a2819604e23c3085c1073d60fcc44832a7599641eaffc92d4ffc030ba6cd",
+  "fingerprint": "ca97823c58cf895e6d039e929016085665ee444fc4083b6b29804ffc3235b41d",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Approved v486 customer-only hotfix. Existing settings actions surfaced directly, smaller dock/social links, only one alternating calendar strand, white selected date/free text and true capacity fills, plain transport labels, centered loader hat, compact edit and cancellation dialogs and direct calendar handoff only after cancellation succeeds. Preserve back end, auth, cutoff, account and dog scope, failure cases and all native CI gates.",
@@ -169,8 +169,8 @@
     {
       "path": "tests/customer-en-nav-bulletins-v422-browser.cjs",
       "status": "updated",
-      "digest": "cbed0fe2e5bc651601d695ff4804010b5b730e0da091c0a2aa6c9078554727b2",
-      "evidence": "Approved white transport glyphs without outline while keeping keyboard focus, transport toggle and English and Slovak behavior.",
+      "digest": "82f0ae964d267c06bd4e69a348aaf89683364b9fdd00948ce40ccda2c5f6a7e5",
+      "evidence": "Replace obsolete >=84px edit action geometry with approved compact 44–52px, retaining equal columns, viewport fit, localized labels, interaction and mutation assertions; native failure was specifically the obsolete height.",
       "securityPreserved": true,
       "approvedContract": "Marek authorized this exact PWA hotfix and successful-cancel navigation; backend/auth/privacy and actual cutoff rules remain."
     },
