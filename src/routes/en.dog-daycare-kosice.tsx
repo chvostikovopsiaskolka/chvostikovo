@@ -115,7 +115,7 @@ function EnglishDogDaycarePage() {
     <main data-marketing-section-rhythm>
       <Hero language="en" mobileInquiryOpen={heroInquiryOpen} onMobileInquiryOpen={()=>{if(heroInquiryOpen)scrollToInquiry();else setHeroInquiryOpen(true);}} />
       <EnglishHeader />
-      {heroInquiryOpen && <section id="home-hero-interest" ref={heroInquiryRef} data-home-hero-revealed-form className="relative scroll-mt-20 overflow-hidden bg-card px-4 pb-11 pt-6 lg:hidden">
+      {heroInquiryOpen && <section id="home-hero-interest" ref={heroInquiryRef} data-home-hero-revealed-form data-compact-hero-form className="relative scroll-mt-20 overflow-hidden bg-card px-4 pb-11 pt-6 lg:hidden">
         <SectionAmbientPaws />
         <div data-lead-form-shell className="form-liquid-surface relative z-10 mx-auto max-w-xl overflow-hidden rounded-[26px] px-4 py-6 min-[390px]:px-6">
           <h2 data-lead-form-intro tabIndex={-1} className="font-display text-center text-lg font-bold text-forest focus:outline-none">What are you looking for for your dog?</h2>
@@ -137,7 +137,7 @@ function EnglishDogDaycarePage() {
       <Faq homeLayout language="en" />
       <Partners language="en" />
       <PhotoStrip />
-      <div id="contact" className="scroll-mt-24"><InquirySection allScreens matchHero language="en" trackingSource="en_contact" title="Interested in daycare?" subtitle="Fill in a short, no-obligation enquiry. We will be in touch." /></div>
+      <div id="contact" className="scroll-mt-24"><InquirySection allScreens matchHero compact language="en" trackingSource="en_contact" title="Interested in daycare?" subtitle="Fill in a short, no-obligation enquiry. We will be in touch." /></div>
     </main>
     <Footer language="en" />
   </div>;

@@ -63,7 +63,8 @@ body.site-brand .mobile-dock[data-home-dock] .mobile-dock-bar :is(a, button):foc
   }
 }
 @media (min-width: 1024px) {
-  body.site-brand .mobile-dock[data-desktop-home-dock][data-home-dock] .mobile-dock-compact-menu::after,
+  body.site-brand .mobile-dock[data-desktop-home-dock] .mobile-dock-compact-menu > [data-language-switch]::before { inset: 9px 5px; }
+  body.site-brand .mobile-dock[data-desktop-home-dock] .mobile-dock-compact-menu :is([data-language-switch="sk"] > a[lang="sk"], [data-language-switch="en"] > a[lang="en"])::before { inset-block: 11px; }
   body.site-brand .mobile-dock[data-desktop-home-dock][data-home-dock] .mobile-dock-compact-links {
     background: linear-gradient(160deg, #fff1d2, var(--sk-dock-tray));
   }
