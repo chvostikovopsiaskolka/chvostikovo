@@ -23,12 +23,14 @@ import { Reviews } from "@/components/site/Reviews";
 import { DaycarePhotoCarousel, LEAD_REVIEW_GAP_PHOTOS } from "@/components/site/DaycarePhotoCarousel";
 import { PhotoLightbox } from "@/components/site/PhotoLightbox";
 import { AriaMosaicGallery } from "@/components/site/AriaMosaicGallery";
-import falcoPortrait from "@/assets/puppy-falco-cutout.webp";
+import { FalcoCheckerCallout } from "@/components/site/FalcoCheckerCallout";
+import { DantePricingCallout } from "@/components/site/DantePricingCallout";
+import "./paid-lead-polish.css";
 import { AriaPuppyChecker } from "@/components/site/AriaPuppyChecker";
 import { AriaHighlightedText } from "@/components/site/AriaPreviewText";
 import { FriendshipFeature } from "@/components/site/FriendshipFeature";
 import { EditorialBenefits } from "@/components/site/EditorialBenefits";
-import { Requirements, FirstVisitIntro, FirstVisitCards, FirstVisitInlineForm, DaycareVisitHours, DaycarePricingCards, DaycareTaxiNote, FaqList } from "@/components/site/Info";
+import { Requirements, FirstVisitIntro, FirstVisitCards, FirstVisitInlineForm, DaycarePricingCards, DaycareTaxiNote, FaqList } from "@/components/site/Info";
 import { Footer } from "@/components/site/Contact";
 import { ABOUT_MORE, SafetyCertificates } from "@/components/site/Story";
 import { PawTrailBackground } from "@/components/site/PawTrailBackground";
@@ -340,7 +342,7 @@ export function AriaPreviewPage() {
       <SectionAmbientPaws />
       <div className="relative z-10 mx-auto max-w-5xl px-4">
         <h2 className="section-title text-center text-3xl sm:text-4xl">Koľko stojí deň v škôlke?</h2>
-        <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-forest/80 sm:text-base">V každom vstupe dostane psík to isté – nerobíme rozdiely. Permanentka je cenovo výhodnejšia. <DaycareVisitHours /><strong data-pass-attendance className="mt-2 block font-bold text-forest">Podmienkou kúpy permanentky je pravidelná návšteva škôlky minimálne 2× týždenne.</strong></p>
+        <DantePricingCallout campaign />
         <div className="mx-auto mt-7 grid max-w-3xl grid-cols-2 items-stretch gap-3 sm:gap-6"><DaycarePricingCards campaign /><DaycareTaxiNote campaign /></div>
       </div>
     </section>
@@ -546,7 +548,7 @@ export function AriaPreviewPage() {
             </div>
           </div>
         </section>);
-  const puppyChecker = <AriaPuppyChecker illustration={isLiveLead ? <img data-lead-falco-portrait src={falcoPortrait} alt="Falco ako šteniatko" width={610} height={1100} loading="lazy" decoding="async" className="mx-auto h-28 w-auto object-contain drop-shadow-[0_8px_9px_#75491e38] lg:h-52" /> : undefined} onInterest={(details) => openPuppyContact(details)} onInfo={(details) => openPuppyContact(details, true)} />;
+  const puppyChecker = <AriaPuppyChecker intro={isLiveLead ? <FalcoCheckerCallout /> : undefined} onInterest={(details) => openPuppyContact(details)} onInfo={(details) => openPuppyContact(details, true)} />;
   const paidVisitForm = <FirstVisitInlineForm id="aria-first-visit-form" legacyId="lead-friendship-form" trackingSource="lead_landing_friendship_20261028" />;
   const friendshipSection = <>
     <FriendshipFeature />
@@ -555,9 +557,6 @@ export function AriaPreviewPage() {
   const conditionsSection = (
     <section id="lead-knowledge" className="relative scroll-mt-24 bg-white pb-10 sm:pb-14">
       <Requirements id="lead-requirements" ariaPreview hideEyebrow contactSource="lead_requirements_interest" title="Podmienky prijatia psíka" />
-      <div className="mx-auto flex max-w-4xl justify-center px-4">
-        <button type="button" id="lead-faq-interest" data-lead-faq-cta onClick={() => revealLeadHeroForm("lead_landing_faq_interest")} className="btn-coral min-h-11 px-5 text-center">Chcem sa informovať o škôlke</button>
-      </div>
     </section>
   );
   const campaignFaqSection = (

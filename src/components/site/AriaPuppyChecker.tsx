@@ -23,6 +23,7 @@ export function AriaPuppyChecker({
   trackingSource,
   initialAnswers,
   illustration,
+  intro,
   language = "sk",
 }: {
   onInterest: (details: PuppyCheckInput) => void;
@@ -33,6 +34,7 @@ export function AriaPuppyChecker({
   trackingSource?: string;
   initialAnswers?: PuppyCheckInput;
   illustration?: ReactNode;
+  intro?: ReactNode;
   language?: "sk" | "en";
 }) {
   const t = (sk: string, en: string) => language === "en" ? en : sk;
@@ -116,15 +118,15 @@ export function AriaPuppyChecker({
 
   const checkerContent = (
       <div className={embedded || campaignHero ? "relative z-10" : "relative z-10 mx-auto max-w-3xl px-4"}>
-        {!campaignHero && <div className="mb-5 text-center">
+        {intro ?? (!campaignHero && <div className="mb-5 text-center">
           <p className="font-display text-sm font-bold uppercase tracking-wide text-coral-dark">{t("Máte šteniatko?","Have a puppy?")}</p>
           <h2 className="section-title mt-1 text-2xl sm:text-3xl">{t("Spĺňa základné podmienky?","Are they ready for daycare?")}</h2>
           <p className="mt-2 text-sm leading-relaxed text-forest/70">
             {t("Rýchle orientačné overenie. Definitívne prijatie potvrdíme až po kontrole očkovania a úvodnej návšteve.","A quick preliminary check. Final admission is confirmed after checking vaccinations and an introductory visit.")}
           </p>
-        </div>}
+        </div>)}
 
-        <div className={campaignHero ? "form-liquid-surface rounded-3xl border border-forest/10 bg-white p-3 shadow-card sm:p-4" : "rounded-[26px] border border-forest/10 bg-card p-4 shadow-card sm:p-6"}>
+        <div data-aria-puppy-card className={campaignHero ? "form-liquid-surface rounded-3xl border border-forest/10 bg-white p-3 shadow-card sm:p-4" : "rounded-[26px] border border-forest/10 bg-card p-4 shadow-card sm:p-6"}>
           {campaignHero ? (
             <div data-puppy-progress className="mb-3 space-y-1.5">
               <div className="flex justify-between gap-2 text-xs font-semibold text-forest/75" aria-live="polite">

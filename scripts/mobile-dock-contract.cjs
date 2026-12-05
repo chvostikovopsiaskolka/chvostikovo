@@ -219,7 +219,7 @@ assert(reviewComponent.includes('data-review-manual="true"') &&
        reviewComponent.includes('allReviews.slice(0, splitAt)') &&
        reviewComponent.includes('allReviews.slice(splitAt)') &&
        read('src/routes/psia-skolka-pre-steniatka.tsx').includes('<Reviews reviews={PUPPY_REVIEWS} variant="lead" reviewGroup="upper" />') &&
-       read('src/routes/psia-skolka-pre-steniatka.tsx').includes('<Reviews reviews={PUPPY_REVIEWS} variant="after-pricing" reviewGroup="lower" />'),
+       read('src/routes/psia-skolka-pre-steniatka.tsx').includes('<Reviews reviews={PUPPY_REVIEWS} variant="after-pricing" reviewGroup="lower" depthLower />'),
        "Home, paid LEAD and puppy use native manual pairs of original reviews");
 const puppyVisitRoute=read('src/routes/psia-skolka-pre-steniatka.tsx');
 assert(firstVisitComponent.includes("export function FirstVisitCards") &&
@@ -227,13 +227,13 @@ assert(firstVisitComponent.includes("export function FirstVisitCards") &&
        puppyVisitRoute.includes('<FirstVisitCards />') &&
        puppyVisitRoute.includes('<FirstVisitInlineForm id="puppy-first-visit-form"') &&
        !puppyVisitRoute.includes('<FirstVisitCards formHref=') &&
-       puppyVisitRoute.includes('data-puppy-visit-check') &&
+       !puppyVisitRoute.includes('data-puppy-visit-check') && puppyVisitRoute.includes('intro={<FalcoCheckerCallout />}') &&
        puppyVisitRoute.indexOf('<Reviews reviews={PUPPY_REVIEWS}') < puppyVisitRoute.indexOf('<section id="puppy-first-visit"') &&
        puppyVisitRoute.indexOf('<section id="puppy-first-visit"') < puppyVisitRoute.indexOf('<FirstVisitInlineForm id="puppy-first-visit-form"') &&
        puppyVisitRoute.indexOf('<FirstVisitInlineForm id="puppy-first-visit-form"') < puppyVisitRoute.indexOf('<section id="puppy-pricing"') &&
        firstVisitComponent.includes('FIRST_VISIT_STEPS_EN : FIRST_VISIT_STEPS_SK).map') &&
        !firstVisitComponent.includes('data-home-first-visit-notice'),
-       "Shared three-step explanation; Puppy uses its own checker CTA between reviews and prices");
+       "Shared three-step explanation; Puppy retains its checker and removes redundant first-visit CTA");
 assert(paidLeadRoute.includes("!isLiveLead && <details data-aria-visit-details"),
        "Paid LEAD must show the free-visit note without long duplicate accordion");
 assert(firstVisitComponent.includes('text-[#ffa414]'),
@@ -298,7 +298,7 @@ assert(!paidLeadCurrent.includes('data-aria-lead-hero-cta') &&
        paidLeadCurrent.includes('lead_landing_aria_chat_auto_open') &&
        ariaGuideCurrent.includes('data-aria-bubble-interest-cta') &&
        ariaGuideCurrent.includes('pastLeadHero') &&
-       paidLeadCurrent.includes('revealLeadHeroForm("lead_landing_faq_interest")') &&
+       !paidLeadCurrent.includes('data-lead-faq-cta') && paidLeadCurrent.includes('contactSource="lead_requirements_interest"') &&
        ariaGuideCurrent.includes('useImperativeHandle(openChatRef, () => ({ open: () => openChat() }))') &&
        paidLeadCurrent.includes('data-lead-inline-card') &&
        paidLeadCurrent.includes('data-aria-hero-form-dogs') &&

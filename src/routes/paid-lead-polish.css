@@ -1,0 +1,23 @@
+/* Only the public paid landing uses this warmer certificate panel and compact desktop sizing. */
+.lead-brand-live #aria-caretakers #aria-about [data-safety-certificates] > div {
+  background-color: #ffe7bd;
+}
+
+@media (min-width: 1024px) {
+  .lead-brand-live #aria-caretakers #aria-about [data-safety-certificates] {
+    max-width: 760px;
+    padding-inline: 1rem;
+  }
+
+  .lead-brand-live #aria-caretakers #aria-about [data-safety-diplomas] {
+    max-width: 28rem;
+  }
+
+  .lead-brand-live #aria-caretakers #aria-about [data-safety-diplomas] img {
+    max-width: 11rem;
+  }
+
+  .lead-brand-live main > section [data-aria-friendship-card] > div > p:first-child {
+    text-align: center;
+  }
+}

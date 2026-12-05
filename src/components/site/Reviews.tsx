@@ -766,7 +766,7 @@ export function ReviewReasons({
   );
 }
 
-export function Reviews({ reviews, variant = "default", language = "sk", manualPairs = false, reviewGroup }: { reviews?: typeof REVIEWS; variant?: "default" | "hero" | "lead" | "after-pricing"; language?: "sk" | "en"; manualPairs?: boolean; reviewGroup?: "upper" | "lower" } = {}) {
+export function Reviews({ reviews, variant = "default", language = "sk", manualPairs = false, reviewGroup, depthLower = false }: { reviews?: typeof REVIEWS; variant?: "default" | "hero" | "lead" | "after-pricing"; language?: "sk" | "en"; manualPairs?: boolean; reviewGroup?: "upper" | "lower"; depthLower?: boolean } = {}) {
   const pathname = useRouterState({ select: state => state.location.pathname.replace(/\/$/, "") || "/" });
   const editorialUpdates = EDITORIAL_REVIEW_PATHS.has(pathname);
   const t = (sk: string, en: string) => language === "en" ? en : sk;
@@ -791,7 +791,7 @@ export function Reviews({ reviews, variant = "default", language = "sk", manualP
     ? [...(language === "en" ? HERO_LEADING_REVIEWS_EN : HERO_LEADING_REVIEWS_SK), ...selectedReviews]
     : selectedReviews;
   const afterPricing = variant === "after-pricing";
-  const lowerHomeDepth = pathname === "/" && language === "sk" && afterPricing && reviewGroup === "lower";
+  const lowerHomeDepth = language === "sk" && afterPricing && reviewGroup === "lower" && (pathname === "/" || depthLower);
   if (visibleReviews.length === 0) return null;
   return (
     <section id={reviewGroup === "lower" ? t("recenzie-dalsie", "more-reviews") : t("recenzie", "reviews")} data-review-group={reviewGroup} className={"relative scroll-mt-24 " + (afterPricing ? "overflow-hidden bg-white pt-6 pb-8 sm:pt-10 sm:pb-10" : variant === "lead" ? "overflow-hidden bg-white pt-8 pb-6 sm:pt-12 sm:pb-9" : variant === "hero" ? "overflow-visible bg-transparent pt-1 pb-12 sm:pt-2 sm:pb-14" : "overflow-hidden bg-secondary/50 pt-3 pb-9 sm:pt-8 sm:pb-14")}>
