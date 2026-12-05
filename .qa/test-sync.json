@@ -1,48 +1,44 @@
 {
   "version": 2,
-  "base": "e7ae0c412a0b7d0bab39f3c34a87a7aad8554840",
+  "base": "d69ecb02d66b1a4f74e499716b96f46a7d759b75",
   "context": {
-    "source": "github-fallback",
+    "source": "mcp",
     "project": "chvostikovo",
-    "route": "no_route",
-    "fallbackReason": "The narrow pricing privacy request did not map to a canonical topic in Hive Mind. Read the canonical web contract and exact deployed source.",
-    "snapshotSha": "42681e094eb205acb7502f68258b0e161d325261",
+    "route": "CHV-FORM-UI",
+    "fallbackReason": "Exact code and canonical release/QA contracts provide narrower scope.",
+    "snapshotSha": "94756a0bc39fff8ec91b5418e5f8af1fae604518",
     "applied": [
       {
-        "reference": "Bellaris Workspace 01-Chvostikovo/13-Web-PWA-testy-a-rollbacky.md and QA-SCOPE-01",
-        "decision": "Use existing public copy and assertion sites; shared components and existing required checks retain full native scope."
-      },
-      {
-        "reference": "Owner 2026-12-04, withdrawal of public pass expiry",
-        "decision": "No expiry marketed in public pricing, FAQs, or Aria, regardless of locale. Public amounts, visit count, scheduling and internal data are not changed."
+        "reference": "QA-SCOPE-01 and 01-Chvostikovo/13-Web-PWA-testy-a-rollbacky.md",
+        "decision": "Reuse campaign compact styling for explicit SK Home inline appearances; retain full form and browser gates without changing LEAD or source IDs."
       }
     ]
   },
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Candidate removes the internal expiry from displayed web pricing, FAQ and Aria via shared data and three affected display surfaces; no handler, tracking, prices, backend, legal terms, or app changes. Preserve all unrelated mandatory regression assertions.",
+  "scopeEvidence": "Compact presentation only in explicitly opted-in Slovak Home inline surfaces. Preserve trackers, submission, links, backend, and existing dialogs. Shared renderers plus existing runtime regression keep native required checks.",
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
       "status": "updated",
-      "approvedContract": "Keep existing public pass visit count, amounts and booking guidance but never display internal pass expiry in public web or Aria.",
+      "approvedContract": "Marek requested Slovak HOME cards use existing compact campaign dimensions. Existing form flow and campaigns stay unchanged.",
       "securityPreserved": true,
-      "evidence": "Replace superseded positive expiry expectations with positive price/visit assertions and negative expiry checks across Slovak and English FAQ, homepage pricing, paid Aria and legacy Aria pricing. Maintain existing geometry and interaction tests.",
+      "evidence": "The existing browser scenario now compares all three visible SK Home inline forms to the existing 60px compact class and still clicks, opens contact fields, and restores selected interest.",
       "assertions": [
         {
-          "scenario": "Public SK and EN price FAQ and Aria public pricing responses",
-          "before": "The previous approved web revision asserted that the expiry was shown.",
-          "after": "Accurate public prices and visit entitlement are still visible but the internal expiry is absent."
+          "scenario": "Existing HOME interest entry and both inline forms",
+          "before": "Choice counts and interactive restoration only; home cards could remain tall.",
+          "after": "Exactly three compact 60px-minimum cards plus unchanged step advance and back."
         }
       ],
       "retained": [
-        "Booking times, CTA targets, modal and chat state, consent, data flow and all unrelated assertions are unchanged."
+        "All existing browser assertions, lead forms, consent, attribution, error recovery and mobile runtime remain."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Existing browser scenarios isolate consent and each app-entry session and do not write to production."
+        "evidence": "Existing browser fixture has isolated consent, click flow and no live writes."
       },
-      "digest": "e873d99835311cff9929c748e5d5b2e63eaad8d082dc6749f6122fc02ffaca5e"
+      "digest": "6431c092080a72d52649c500f372f03d3d3cb339cd28083e61ce064d2486c41e"
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
@@ -51,5 +47,5 @@
       "digest": "e2df9812a0998cea0a3c59f165d542056d8726cbce177c46ec02e162b7efca2b"
     }
   ],
-  "fingerprint": "d96a7a0c4af13fa83f113ec132c1e4492b05d3adc0b9377893ff5350dd5f9835"
+  "fingerprint": "4efc6a80d3f81a57fc069d56d73a994c358a2469e174c22aa3097251a4a3ad0f"
 }
