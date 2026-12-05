@@ -12,12 +12,12 @@ import {
 import { Footer } from "@/components/site/Contact";
 import { AriaLeadAssistant } from "@/components/site/AriaLeadAssistant";
 import { AriaPuppyChecker } from "@/components/site/AriaPuppyChecker";
-import { FalcoCheckerCallout } from "@/components/site/FalcoCheckerCallout";
+import { PuppyCheckerCallout } from "@/components/site/PuppyCheckerCallout";
 import { DantePricingCallout } from "@/components/site/DantePricingCallout";
 import { FaqAnswer } from "@/components/site/ContextFaq";
 import type { PuppyCheckInput } from "@/lib/inquiry";
 import { LEAD_STEP_INTERESTS } from "@/components/site/LeadStepForm";
-import { DaycarePricingCards, DaycareTaxiNote, FirstVisitCards, FirstVisitInlineForm } from "@/components/site/Info";
+import { DaycarePricingCards, DaycareIncludedCard, DaycareTaxiNote, FirstVisitCards, FirstVisitInlineForm } from "@/components/site/Info";
 import { DaycarePhotoCarousel } from "@/components/site/DaycarePhotoCarousel";
 import { HomePuppyPerspective } from "@/components/site/HomePuppyPerspective";
 import { FriendshipFeature } from "@/components/site/FriendshipFeature";
@@ -66,8 +66,8 @@ const FAQ = [
 ];
 
 const PUPPY_HERO_PHOTOS = [
-  { src: puppyHeroAria, alt: "Šteniatko Ária v Chvostíkove", width: 960, height: 1280, objectPosition: "50% 33%", filter: "brightness(1.05) saturate(1.08)" },
-  { src: puppyHeroGael, alt: "Gael a Rocky v Chvostíkove", width: 960, height: 1280, objectPosition: "43% 4%", filter: "saturate(1.1)" },
+  { src: puppyHeroAria, alt: "Šteniatko Ária v Chvostíkove", width: 960, height: 1280, objectPosition: "50% 33%", filter: "brightness(1.07) saturate(1.16)" },
+  { src: puppyHeroGael, alt: "Gael a Rocky v Chvostíkove", width: 960, height: 1280, objectPosition: "35% 4%", filter: "saturate(1.18)" },
 ];
 
 const PUPPY_REVIEW_NAMES = ["Ján & Max", "Dominika & Eros"];
@@ -223,10 +223,7 @@ function PuppyDaycarePage() {
           <PawTrailBackground landingBottomPaws />
           <div className="relative z-10 mx-auto w-full max-w-5xl px-4 text-center">
             <div className="mx-auto flex w-full max-w-[640px] min-w-0 flex-col items-center pt-1 sm:pt-3 lg:max-w-[44rem]">
-              <p data-aria-service-badge className="inline-flex max-w-full items-center justify-center rounded-full bg-coral px-3 py-1.5 text-center font-display text-[11px] font-bold uppercase leading-tight text-[#26322b] shadow-card sm:px-5 sm:py-2 sm:text-sm">
-                Psia škôlka pre šteniatka v Košiciach
-              </p>
-              <h1 className="w-full text-[clamp(22px,6.6vw,29px)] leading-[1.08] tracking-[-0.03em] text-[#ffa414] sm:text-3xl lg:text-[clamp(26px,3.8svh,38px)]" style={{ marginTop: 10 }}>
+              <h1 className="w-full text-[clamp(22px,6.6vw,29px)] leading-[1.08] tracking-[-0.03em] text-[#ffa414] sm:text-3xl lg:text-[clamp(26px,3.8svh,38px)]">
                 Noví kamoši. Nové zážitky.
                 <span data-puppy-title-second className="mt-2 block text-[#b82e7f] sm:mt-3">Deň plný objavovania.</span>
               </h1>
@@ -254,7 +251,7 @@ function PuppyDaycarePage() {
             <div className="mx-auto mt-3 w-full max-w-[min(640px,70svh)] text-center">
               <AriaPuppyChecker
                 campaignHero
-                intro={<FalcoCheckerCallout />}
+                intro={<PuppyCheckerCallout portrait="monty" />}
                 trackingSource="puppy_landing_checker"
                 onInterest={(details) => openPuppyContact(details)}
                 onInfo={(details) => openPuppyContact(details, true)}
@@ -265,7 +262,7 @@ function PuppyDaycarePage() {
 
         <Reviews reviews={PUPPY_REVIEWS} variant="lead" reviewGroup="upper" />
 
-        <HomePuppyPerspective portrait="monty" detail={<>
+        <HomePuppyPerspective detail={<>
           <p>Škôlka pomáha šteniatkam spoznávať psích kamošov a získavať skúsenosti aj mimo domova. Hru, pohyb a oddych striedame podľa toho, čo šteniatko zvláda, aby sme ho nepreťažili fyzicky ani mentálne.</p>
           <p>Škôlka je doplnok. Nenahrádza prechádzky, tréning samostatnosti ani čas strávený s vami. <strong>{PUPPY_VISIT_START}</strong> Ďalšie tempo nastavíme podľa toho, ako sa u nás cíti.</p>
         </>} />
@@ -288,7 +285,7 @@ function PuppyDaycarePage() {
           <div className="relative z-10 mx-auto max-w-5xl px-4">
             <h2 className="section-title text-center text-3xl sm:text-4xl">Koľko stojí deň v škôlke?</h2>
             <DantePricingCallout campaign />
-            <div className="mx-auto mt-7 grid max-w-3xl grid-cols-2 items-stretch gap-3 sm:gap-6"><DaycarePricingCards campaign /><DaycareTaxiNote campaign /></div>
+            <div className="mx-auto mt-7 grid max-w-3xl grid-cols-2 items-stretch gap-3 sm:gap-6"><DaycarePricingCards campaign /><DaycareIncludedCard campaign /><DaycareTaxiNote campaign /></div>
           </div>
         </section>
 

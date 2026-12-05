@@ -23,14 +23,14 @@ import { Reviews } from "@/components/site/Reviews";
 import { DaycarePhotoCarousel, LEAD_REVIEW_GAP_PHOTOS } from "@/components/site/DaycarePhotoCarousel";
 import { PhotoLightbox } from "@/components/site/PhotoLightbox";
 import { AriaMosaicGallery } from "@/components/site/AriaMosaicGallery";
-import { FalcoCheckerCallout } from "@/components/site/FalcoCheckerCallout";
+import { PuppyCheckerCallout } from "@/components/site/PuppyCheckerCallout";
 import { DantePricingCallout } from "@/components/site/DantePricingCallout";
 import "./paid-lead-polish.css";
 import { AriaPuppyChecker } from "@/components/site/AriaPuppyChecker";
 import { AriaHighlightedText } from "@/components/site/AriaPreviewText";
 import { FriendshipFeature } from "@/components/site/FriendshipFeature";
 import { EditorialBenefits } from "@/components/site/EditorialBenefits";
-import { Requirements, FirstVisitIntro, FirstVisitCards, FirstVisitInlineForm, DaycarePricingCards, DaycareTaxiNote, FaqList } from "@/components/site/Info";
+import { Requirements, FirstVisitIntro, FirstVisitCards, FirstVisitInlineForm, DaycarePricingCards, DaycareIncludedCard, DaycareTaxiNote, FaqList } from "@/components/site/Info";
 import { Footer } from "@/components/site/Contact";
 import { ABOUT_MORE, SafetyCertificates } from "@/components/site/Story";
 import { PawTrailBackground } from "@/components/site/PawTrailBackground";
@@ -343,7 +343,7 @@ export function AriaPreviewPage() {
       <div className="relative z-10 mx-auto max-w-5xl px-4">
         <h2 className="section-title text-center text-3xl sm:text-4xl">Koľko stojí deň v škôlke?</h2>
         <DantePricingCallout campaign />
-        <div className="mx-auto mt-7 grid max-w-3xl grid-cols-2 items-stretch gap-3 sm:gap-6"><DaycarePricingCards campaign /><DaycareTaxiNote campaign /></div>
+        <div className="mx-auto mt-7 grid max-w-3xl grid-cols-2 items-stretch gap-3 sm:gap-6"><DaycarePricingCards campaign /><DaycareIncludedCard campaign /><DaycareTaxiNote campaign /></div>
       </div>
     </section>
   ) : (<section id="lead-pricing" className="relative scroll-mt-24 overflow-hidden bg-secondary/35 py-10 sm:py-14">
@@ -418,7 +418,6 @@ export function AriaPreviewPage() {
       <MontyContact placement="paid-hero" />
       <div data-lead-form-shell data-lead-inline-card data-compact-hero-form className="form-liquid-surface relative mx-auto w-full max-w-2xl rounded-3xl border border-forest/10 bg-white px-3 py-3 shadow-card sm:px-5 sm:py-4">
         <h2 data-lead-form-intro className="sr-only">{INQUIRY_TITLE}</h2>
-        <p data-lead-form-intro className="sr-only"><LeadFormIntro text={INQUIRY_SUBTITLE} /></p>
         <LeadStepForm questionInHeading compact hideContactDescription ariaPreview={false} trackingSource="lead_landing_aria_hero_inline" />
       </div>
     </section>
@@ -548,8 +547,8 @@ export function AriaPreviewPage() {
             </div>
           </div>
         </section>);
-  const puppyChecker = <AriaPuppyChecker intro={isLiveLead ? <FalcoCheckerCallout /> : undefined} onInterest={(details) => openPuppyContact(details)} onInfo={(details) => openPuppyContact(details, true)} />;
-  const paidVisitForm = <FirstVisitInlineForm id="aria-first-visit-form" legacyId="lead-friendship-form" trackingSource="lead_landing_friendship_20261028" />;
+  const puppyChecker = <AriaPuppyChecker compactFrame={isLiveLead} intro={isLiveLead ? <PuppyCheckerCallout /> : undefined} onInterest={(details) => openPuppyContact(details)} onInfo={(details) => openPuppyContact(details, true)} />;
+  const paidVisitForm = <FirstVisitInlineForm id="aria-first-visit-form" legacyId="lead-friendship-form" monty="paid-first-visit" trackingSource="lead_landing_friendship_20261028" />;
   const friendshipSection = <>
     <FriendshipFeature />
     {!isLiveLead && <InquirySection allScreens matchHero id="lead-friendship-form" trackingSource="lead_landing_friendship_20261028" title={INQUIRY_TITLE} />}
@@ -670,9 +669,9 @@ export function AriaPreviewPage() {
           {paidVisitForm}
           {leadPhotoGallery}
           {caretakersSection}
-          {benefitsSection}
-          {conditionsSection}
           {puppyChecker}
+          {conditionsSection}
+          {benefitsSection}
           <AriaMosaicGallery paidLead />
           {friendshipSection}
           {campaignFaqSection}

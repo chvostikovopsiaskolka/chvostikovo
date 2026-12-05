@@ -173,7 +173,7 @@ export function DaycareVisitHours({ language = "sk" }: { language?: "sk" | "en" 
 }
 
 export function FirstVisitInlineForm({ language = "sk", id = "prva-navsteva-form", legacyId, trackingSource, narrowDesktop = false, monty = false }: {
-  language?: "sk" | "en"; id?: string; legacyId?: string; trackingSource?: string; narrowDesktop?: boolean; monty?: boolean | "puppy-first-visit";
+  language?: "sk" | "en"; id?: string; legacyId?: string; trackingSource?: string; narrowDesktop?: boolean; monty?: boolean | "puppy-first-visit" | "paid-first-visit";
 } = {}) {
   const en = language === "en";
   return <div id={legacyId} data-first-visit-inline-form className="scroll-mt-24 bg-card pt-8">
@@ -205,6 +205,17 @@ export function DaycareTaxiNote({ campaign = false, language = "sk" }: { campaig
           </p>);
 }
 
+export function DaycareIncludedCard({ language = "sk", campaign = false }: { language?: "sk" | "en"; campaign?: boolean } = {}) {
+  return (
+    <div data-daycare-included data-home-included={campaign ? undefined : true} className="col-span-2 min-w-0 rounded-3xl bg-card p-4 shadow-card sm:p-6 lg:p-8">
+      <h3 className="text-center font-display text-base font-bold text-forest sm:text-xl">{language === "en" ? "Included with every visit" : "Čo je v cene zahrnuté"}</h3>
+      <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-3 text-xs leading-relaxed sm:gap-x-6 sm:text-base">
+        {(language === "en" ? ["Professional and safe daytime care", "Walks and outdoor run of up to 80 m²", "An active day, games and fun with friends", "A family environment and all-day supervision", "Individual attention for every dog", "Drinking water and healthy treats"] : INCLUDED.filter(item => item !== "Fotky a videá z priebehu dňa")).map(item => <li key={item} className="flex min-w-0 gap-1.5 sm:gap-2.5"><Check className="mt-1 size-3 shrink-0 text-green-700 sm:size-4" aria-hidden="true" /><strong className="min-w-0 font-bold text-forest/85">{item}</strong></li>)}
+      </ul>
+    </div>
+  );
+}
+
 export function Pricing({ interestMode = false, homeLayout = false, language = "sk" }: { interestMode?: boolean; homeLayout?: boolean; language?: "sk" | "en" } = {}) {
   const [open, setOpen] = useState(false);
 
@@ -218,12 +229,7 @@ export function Pricing({ interestMode = false, homeLayout = false, language = "
         ) : <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-forest/80 sm:text-base">{language === "en" ? "Every visit includes the same care. A pass simply offers better value. " : "V každom vstupe dostane psík to isté – nerobíme rozdiely. Permanentka je cenovo výhodnejšia. "}<DaycareVisitHours language={language} /><strong data-pass-attendance className="mt-2 block font-bold text-forest">{language === "en" ? "A pass requires regular attendance at least twice a week." : "Podmienkou kúpy permanentky je pravidelná návšteva škôlky minimálne 2× týždenne."}</strong></p>}
         <div data-home-pricing-columns className="mx-auto mt-7 grid max-w-3xl grid-cols-2 items-stretch gap-3 sm:gap-6">
           <DaycarePricingCards language={language} />
-          <div data-home-included className="col-span-2 min-w-0 rounded-3xl bg-card p-4 shadow-card sm:p-6 lg:p-8">
-            <h3 className="text-center font-display text-base font-bold text-forest sm:text-xl">{language === "en" ? "Included with every visit" : "Čo je v cene zahrnuté"}</h3>
-            <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-3 text-xs leading-relaxed sm:gap-x-6 sm:text-base">
-              {(language === "en" ? ["Professional and safe daytime care", "Walks and outdoor run of up to 80 m²", "An active day, games and fun with friends", "A family environment and all-day supervision", "Individual attention for every dog", "Drinking water and healthy treats"] : INCLUDED.filter(item => item !== "Fotky a videá z priebehu dňa")).map(item => <li key={item} className="flex min-w-0 gap-1.5 sm:gap-2.5"><Check className="mt-1 size-3 shrink-0 text-green-700 sm:size-4" aria-hidden="true" /><strong className="min-w-0 font-bold text-forest/85">{item}</strong></li>)}
-            </ul>
-          </div>
+          <DaycareIncludedCard language={language} />
           <DaycareTaxiNote language={language} />
         </div>
       </div>

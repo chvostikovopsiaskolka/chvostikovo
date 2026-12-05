@@ -109,6 +109,10 @@ test('content scope proves map/copy and the bounded paid section permutation',()
  const withVisit=split.replace('{firstVisitSection}','{firstVisitSection}\n          {paidVisitForm}');
  assert.deepEqual(orderProof(withVisit).order.slice(0,6),['recenzie','lead-pricing','recenzie-dalsie','lead-first-visit','lead-friendship-form','lead-photo-carousel']);
  assert.equal(orderProof(withVisit).order.filter(id=>id==='lead-friendship-form').length,1);
+ const reorderedChecker=withVisit.replace('{benefitsSection}\n          {conditionsSection}\n          {puppyChecker}','{puppyChecker}\n          {conditionsSection}\n          {benefitsSection}');
+ assert.deepEqual(orderProof(reorderedChecker).order.slice(6,10),['aria-caretakers','aria-puppy-check','lead-knowledge','lead-benefits']);
+ assert.equal(contentFileOnly(files[1],withVisit,reorderedChecker),false);
+
  assert.equal(contentFileOnly(files[1],split,withVisit),false);
  // A new review section is not a content-only permutation of an older layout.
  assert.equal(contentFileOnly(files[1],accepted,split),false);

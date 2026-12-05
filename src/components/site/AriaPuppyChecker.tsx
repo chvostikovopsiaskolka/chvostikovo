@@ -20,6 +20,7 @@ export function AriaPuppyChecker({
   embedded = false,
   chatCompact = false,
   campaignHero = false,
+  compactFrame = campaignHero,
   trackingSource,
   initialAnswers,
   illustration,
@@ -31,6 +32,7 @@ export function AriaPuppyChecker({
   embedded?: boolean;
   chatCompact?: boolean;
   campaignHero?: boolean;
+  compactFrame?: boolean;
   trackingSource?: string;
   initialAnswers?: PuppyCheckInput;
   illustration?: ReactNode;
@@ -126,8 +128,8 @@ export function AriaPuppyChecker({
           </p>
         </div>)}
 
-        <div data-aria-puppy-card className={campaignHero ? "form-liquid-surface rounded-3xl border border-forest/10 bg-white p-3 shadow-card sm:p-4" : "rounded-[26px] border border-forest/10 bg-card p-4 shadow-card sm:p-6"}>
-          {campaignHero ? (
+        <div data-aria-puppy-card className={compactFrame ? "form-liquid-surface rounded-3xl border border-forest/10 bg-white p-3 shadow-card sm:p-4" : "rounded-[26px] border border-forest/10 bg-card p-4 shadow-card sm:p-6"}>
+          {compactFrame ? (
             <div data-puppy-progress className="mb-3 space-y-1.5">
               <div className="flex justify-between gap-2 text-xs font-semibold text-forest/75" aria-live="polite">
                 <span>{t("Rýchle","Quick")} <strong>{t("nezáväzné overenie","no-obligation check")}</strong></span><span>{language === "en" ? `Step ${step === "age" ? 1 : 2} of 2` : `Krok ${step === "age" ? 1 : 2} z 2`}</span>
@@ -145,19 +147,19 @@ export function AriaPuppyChecker({
           </div>}
 
           {step === "age" && (
-            <div data-aria-puppy-step="age" className={campaignHero ? "space-y-2" : "space-y-4"}>
-              <label htmlFor={embedded ? "aria-modal-age" : "aria-inline-age"} className={"block text-center font-display font-bold text-forest " + (campaignHero ? "text-base" : "text-lg")}>
+            <div data-aria-puppy-step="age" className={compactFrame ? "space-y-2" : "space-y-4"}>
+              <label htmlFor={embedded ? "aria-modal-age" : "aria-inline-age"} className={"block text-center font-display font-bold text-forest " + (compactFrame ? "text-base" : "text-lg")}>
                 {t("Koľko mesiacov má vaše šteniatko?","How old is your puppy in months?")}
               </label>
               <output htmlFor={embedded ? "aria-modal-age" : "aria-inline-age"}
-                className={"mx-auto block w-fit rounded-2xl px-7 font-display font-bold " + (campaignHero ? "py-1 text-xl sm:text-2xl " : "py-2 text-2xl sm:text-3xl ") + (mayContinue ? warmPositive : "bg-red-50 text-red-700")}>
+                className={"mx-auto block w-fit rounded-2xl px-7 font-display font-bold " + (compactFrame ? "py-1 text-xl sm:text-2xl " : "py-2 text-2xl sm:text-3xl ") + (mayContinue ? warmPositive : "bg-red-50 text-red-700")}>
                 {age} {language === "en" ? (age === 1 ? "month" : "months") : age === 1 ? "mesiac" : age < 5 ? "mesiace" : "mesiacov"}
               </output>
               <input id={embedded ? "aria-modal-age" : "aria-inline-age"} type="range" min="1" max="12" step="1" value={age}
                 onChange={(event) => setAge(Number(event.target.value))}
                 className="aria-puppy-range w-full cursor-pointer" style={{ "--aria-puppy-progress": `${((age - 1) / 11) * 100}%` } as CSSProperties} aria-label={t("Vek šteniatka v mesiacoch","Puppy age in months")} />
               <div className="flex justify-between text-xs text-forest/60"><span>{t("1 mesiac","1 month")}</span><span>{t("12 mesiacov","12 months")}</span></div>
-              <p role="status" className={"rounded-2xl leading-relaxed " + (campaignHero ? "p-2 text-xs sm:text-sm " : "p-3 text-sm ") + (mayContinue ? warmPositive : "bg-red-50 text-red-700")}>
+              <p role="status" className={"rounded-2xl leading-relaxed " + (compactFrame ? "p-2 text-xs sm:text-sm " : "p-3 text-sm ") + (mayContinue ? warmPositive : "bg-red-50 text-red-700")}>
                 {mayContinue
                   ? t("Vekovo môže pokračovať v predbežnej kontrole. Ďalej preveríme očkovania.","Your puppy is old enough to continue the preliminary check. Next we check vaccinations.")
                   : t("Zatiaľ nespĺňa orientačnú vekovú podmienku 4 mesiacov. Radi vám poradíme, kedy bude vhodné prísť.","Your puppy is not yet at the indicative minimum age of 4 months. We are happy to advise when to visit.")}

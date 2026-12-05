@@ -1,23 +1,20 @@
 {
   "version": 2,
-  "base": "a84a9c20b87d784e718379c2fe498dd464744048",
-  "fingerprint": "114e5a95c04e72836127d62401ec921c70f9cdb9347e1b56c352d20ec635770c",
+  "base": "002eabd6505fcf65d8d24b7a893bcd60780c7fc3",
+  "fingerprint": "81e7cbaf19597f6ab7a2fade3192dfedd3f18ea5a9b75dcdd3b2ba801232148d",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Changes to shared Monty/Form, Dante, Falco, FAQ and carousel components plus exact browser and structural fixtures retain full mandatory web runtime and form-tracking jobs. Explicit Puppy, paid LEAD and SK Home opt-ins; no form field, business logic, consent, destinations other than removal of two approved redundant CTAs, review content, tracking of retained actions, prices or schedule changes.",
+  "scopeEvidence": "Shared marketing components, styling, forms presentation, a new paid section order and revised fixture select the full existing web and form gates. No customer app, backend, business terms, ad settings or request semantics changed.",
   "context": {
-    "source": "mcp",
+    "source": "github-fallback",
     "project": "chvostikovo",
-    "snapshotSha": "2b19297930fc723e3d2d8c504abc49a4467bf63b",
-    "route": "CHV-WEB-REVIEWS",
+    "snapshotSha": "d0dbff49e03d4657670ec2b8d6a3673cf24e28db",
+    "route": "no_route",
+    "fallbackReason": "Hive Mind returned no_route for the combined batch; current production source and existing release contract determine scope.",
     "applied": [
       {
-        "reference": "Web #686 existing Monty contact, DogSpeechBubble, Dante portrait and ManualReviewCarousel",
-        "decision": "Reuse consistent components and assets. Route-scope new appearances; preserve TEST Aria."
-      },
-      {
-        "reference": "QA-SCOPE-01 and current contact / puppy / review fixtures",
-        "decision": "Update only changed expectations and preserve existing checker, form and consent behavior, photo identities, both public release gates."
+        "reference": "QA-SCOPE-01 and Chvostikovo web release AGENTS",
+        "decision": "Use exact production base, existing components and same release gates, refreshing only explicitly changed test expectations."
       }
     ]
   },
@@ -25,76 +22,52 @@
     {
       "path": "scripts/check-web-runtime.cjs",
       "status": "updated",
-      "digest": "12e9c72af56e93086fc4f5a3441f076c236339711939511396dd7912400abfe7",
-      "evidence": "Existing first-visit and public reviews fixtures cover Monty placements/tel, Dante price copy, centered Falco with same checker, exact existing catalog and lower 3D interaction. Retained actual form behavior tests and synthetic isolated submissions. Local Pages build and targeted geometry proof at 320/390/1440 pass; mandatory CI covers both engines. Local journey exposed stale FAQ click selector; test now opens the real native summary and checks rendered bold copy rather than looking for a non-existent button.",
-      "approvedContract": "Marek requested latest Puppy and campaign refinements, compact Monty, pricing Dante, seated centered Falco, warm/narrow campaign certificates, matching Puppy hero photos, combined drawer-free contact flows, existing 3D style, FAQ emphasis and order.",
-      "securityPreserved": true,
+      "evidence": "Verified existing Monty, pricing, Puppy and campaign fixtures; local Pages build and actual Chromium 390 and desktop 1440 cover the final changed views and FAQ emphasis. Required CI retains Chromium, WebKit and form verification.",
       "assertions": [
         {
-          "scenario": "Monty placements and CTA composition",
-          "before": "Two Monty prompts, orange title accent and a separate number row.",
-          "after": "Four named placements, dark title, number inline where it fits, unchanged telephone and form behavior."
+          "scenario": "Contact composition",
+          "before": "The contact phone had a 44px tall pill; some Monty forms still repeated their introduction and paid first-visit used four dogs.",
+          "after": "A 25px rounded rectangular badge retains the 44px hit area; all five Monty callouts overlap a form without repeated lead intro, and SK desktop Hero retains only the original form."
         },
         {
-          "scenario": "Lower SK HOME and Puppy galleries",
-          "before": "Finite lower track with one original review visible at a time; original author order.",
-          "after": "Same one real review per slide and canonical order, with two inert boundary copies, visible neighboring cards, manual wrap, reduced motion and no autoplay."
+          "scenario": "Pricing and photos",
+          "before": "Dante used a shorter tail and pass minimum notice; care list only appeared at home; puppy portrait framing and badge had older expectations.",
+          "after": "Dante uses a longer connected tail, black copy and no two-visit minimum on the three Slovak pages; all three show identical included care. Adjusted original puppy framing and colour, no repeated service badge."
         },
         {
-          "scenario": "Campaign and Puppy checker",
-          "before": "Falco is beside the paid checker; Puppy uses a redundant separate jump CTA.",
-          "after": "Falco is seated above both unchanged checkers, centered with accessible heading; removed redundant CTA; existing checker still reached by retained links."
-        },
-        {
-          "scenario": "Campaign certificates and redundant action",
-          "before": "Wide certificate panel and competing CTA under conditions.",
-          "after": "Warm and compact certificate panel, retained conditions action and track-specific forms, no duplicate CTA."
-        },
-        {
-          "scenario": "Dante reservations and puppy overview",
-          "before": "Generic pass-value line and FAQ below the final contact form on Puppy.",
-          "after": "Same rates and schedule, shared Dante explanation, clear FAQ first, then the original contact-only form."
-        },
-        {
-          "scenario": "HOME lower form phone and frosted surface",
-          "before": "The lower form section disallowed any telephone link.",
-          "after": "Exactly one telephone link belongs to Monty’s speech bubble and targets the existing +421951069395 number; all frosted surface assertions remain."
-        },
-        {
-          "scenario": "Monty phone on narrow mobile screens",
-          "before": "The approved assertion exempted widths below 375px from checking the number inline.",
-          "after": "Phone remains inline at 320px with a 44px touch target and the form sentence directly below; image sizing rules stay unchanged."
-        },
-        {
-          "scenario": "Dante tail outside the real portrait silhouette on mobile",
-          "before": "The pointer could sit over the translucent portrait bounding box and use only a loose vertical check.",
-          "after": "The pointer is vertically aligned with the lips and clears the visible alpha channel, while the connected glass silhouette, layout, leg visibility and desktop criteria are retained."
-        },
-        {
-          "scenario": "Public marketing rhythm below Hero on small screens",
-          "before": "The established heading rhythm left the outer block boundaries unchanged.",
-          "after": "Public page blocks below Hero gain exactly eight CSS pixels while Hero, dock, Hero revealed forms and desktop are unchanged; TEST stays outside the public marker."
-        },
-        {
-          "scenario": "Footer map respects the visitor’s consent after hydration",
-          "before": "The fixture wrote and dispatched synthetic consent immediately after finding the server-rendered placeholder; Chromium timed out on the homepage iframe.",
-          "after": "The fixture observes real listener readiness, opens settings from the footer, grants and saves only functional consent, then preserves existing iframe geometry, interactive control and consent revocation checks on every route."
+          "scenario": "Puppy checker and FAQ",
+          "before": "Paid Falco followed requirements with two short progress dashes; Puppy used Falco in the hero and Monty in the story.",
+          "after": "Paid Falco sits after About with a single progress bar and matching short copy, before requirements and benefits; Puppy uses Monty at the checker and Falco at the story. Existing FAQ wording and interactions are retained."
         }
       ],
       "retained": [
-        "Existing HOME, LEAD, Puppy, EN and TEST forms, original phone href and single visible bubble outline; unchanged three option interaction and target, admission action, injection-free structured FAQ and Page analytics integration.",
-        "Review identity/photos, lower catalog partitions and legacy carousel positioning on the other routes, input controls, reduced motion and contrast."
+        "Existing fields, anchor destinations, lead attribution, cookie consent, checkout, FAQ links, real photos/digests, carousel and synthetic form-submission safeguards."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "First-visit browser fixture runs in independent same-origin read-only contexts; production values are not submitted. Existing synthetic form network controls and motion scope remain."
-      }
+        "evidence": "Existing first-visit and campaign fixtures use their own controlled browser contexts and preserve original form requests, with no production writes."
+      },
+      "digest": "e4d5a80dfebe6f9d77705bd84b130b8fdbe84b59de0d50c655bf020543536ff3",
+      "approvedContract": "Marek approved shared contact, pricing, Puppy and paid landing polish with unchanged forms and marketing measurement.",
+      "securityPreserved": true
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
-      "status": "current",
-      "digest": "734679b72ea9c4d4b85afe52e634991e5b9d7d7a7274d014c91ffcc21dcbcf28",
-      "evidence": "All 16 existing public-web impact selector tests passed; the multiple route, shared markup, and browser fixture change is not treated as a copy-only candidate."
+      "status": "updated",
+      "evidence": "All 16 public selector tests passed; the added permutation acceptance uses a distinct signature so a migration to it cannot narrow required test scope.",
+      "assertions": [
+        {
+          "scenario": "Paid section order migration",
+          "before": "Candidate proof only recognized the checklist immediately after Conditions.",
+          "after": "Also recognizes the exact new order after About, without treating the migration as content-only."
+        }
+      ],
+      "retained": [
+        "Unknown changes remain full; no workflow, exemptions or runner changed."
+      ],
+      "digest": "653f0da4d6e8af4421cd9c0cd6f2f3d97603ab992641febf6e470b4d44c213e1",
+      "approvedContract": "Marek approved shared contact, pricing, Puppy and paid landing polish with unchanged forms and marketing measurement.",
+      "securityPreserved": true
     }
   ]
 }

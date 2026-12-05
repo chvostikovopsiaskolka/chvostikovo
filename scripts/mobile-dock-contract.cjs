@@ -227,7 +227,7 @@ assert(firstVisitComponent.includes("export function FirstVisitCards") &&
        puppyVisitRoute.includes('<FirstVisitCards />') &&
        puppyVisitRoute.includes('<FirstVisitInlineForm id="puppy-first-visit-form"') &&
        !puppyVisitRoute.includes('<FirstVisitCards formHref=') &&
-       !puppyVisitRoute.includes('data-puppy-visit-check') && puppyVisitRoute.includes('intro={<FalcoCheckerCallout />}') &&
+       !puppyVisitRoute.includes('data-puppy-visit-check') && puppyVisitRoute.includes('intro={<PuppyCheckerCallout portrait="monty" />}') &&
        puppyVisitRoute.indexOf('<Reviews reviews={PUPPY_REVIEWS}') < puppyVisitRoute.indexOf('<section id="puppy-first-visit"') &&
        puppyVisitRoute.indexOf('<section id="puppy-first-visit"') < puppyVisitRoute.indexOf('<FirstVisitInlineForm id="puppy-first-visit-form"') &&
        puppyVisitRoute.indexOf('<FirstVisitInlineForm id="puppy-first-visit-form"') < puppyVisitRoute.indexOf('<section id="puppy-pricing"') &&

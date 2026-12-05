@@ -27,7 +27,7 @@
   filter: drop-shadow(0 8px 13px #7f542325) drop-shadow(0 2px 3px #7f54231e);
   font-size: clamp(.78rem, 3.6vw, .93rem);
   line-height: 1.45;
-  color: var(--color-forest);
+  color: #171717;
 }
 .pricing-dante__bubble::before {
   content: "";
@@ -123,11 +123,12 @@
     --dante-gap: clamp(7px, 2.2vw, 14px);
     column-gap: var(--dante-gap);
   }
+  .pricing-dante__dog { margin-left: -16px; }
   .pricing-dante .pricing-dante__bubble {
     font-size: clamp(.7rem, 2.95vw, .78rem);
     /* The lips sit at 32% of this cutout's height. Keep the tip
        outside the 85% right edge of the visible portrait at that height. */
-    --dog-tail-width: clamp(5px, calc(10px + var(--dante-gap) - 3.52cqw), 14px);
+    --dog-tail-width: clamp(10px, calc(15px + var(--dante-gap) - 3.52cqw), 19px);
     --dog-tail-y: calc(22px + 16.3cqw);
   }
   .pricing-dante__bubble::before {

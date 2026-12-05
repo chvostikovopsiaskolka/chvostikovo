@@ -2336,7 +2336,7 @@ body:has([data-form-dialog], [data-aria-chat], [data-aria-panel], [data-stand-li
 }
 
 /* One rhythm for public marketing headings. Hero and form/dialog UI keep their own scale. */
-[data-marketing-section-rhythm] > section:not(.hero-safe-top, #top) h2:not(.sr-only, [data-lead-form-intro], [data-lead-form-shell] h2, [role="dialog"] h2) {
+[data-marketing-section-rhythm] > section:not(.hero-safe-top, #top) h2:not(.sr-only, [data-lead-form-intro], [data-lead-form-shell] h2, [data-puppy-checker-callout] h2, [role="dialog"] h2) {
   font-family: var(--font-display);
   font-size: clamp(1.625rem, 3.5vw, 2.25rem);
   font-weight: 700;
@@ -2346,6 +2346,6 @@ body:has([data-form-dialog], [data-aria-chat], [data-aria-panel], [data-stand-li
   text-wrap: balance;
   white-space: normal;
 }
-[data-marketing-section-rhythm] > section:not(.hero-safe-top, #top) h2:not(.sr-only, [data-lead-form-intro], [data-lead-form-shell] h2, [role="dialog"] h2) + p {
+[data-marketing-section-rhythm] > section:not(.hero-safe-top, #top) h2:not(.sr-only, [data-lead-form-intro], [data-lead-form-shell] h2, [data-puppy-checker-callout] h2, [role="dialog"] h2) + p {
   text-align: center;
 }
