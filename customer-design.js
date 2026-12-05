@@ -46,10 +46,11 @@
     document.documentElement.classList.remove('design-modal-open');
     if (modalReturn?.isConnected) modalReturn.focus({preventScroll:true});
   }
-  function showModal(title, subtitle, female = true) {
+  function showModal(title, subtitle, female = true, compact = false) {
     const root = ensureModal(); modalReturn = document.activeElement;
     byId('customerDesignModalBody').classList.remove('design-classmates-v477');
     root.classList.toggle('design-male', !female);
+    root.classList.toggle('design-booking-compact-v486',compact);
     byId('customerDesignModalTitle').textContent = title;
     byId('customerDesignModalSubtitle').textContent = subtitle;
     root.classList.remove('hidden'); document.documentElement.classList.add('design-modal-open');
@@ -58,7 +59,7 @@
   window.customerChooseCancelReasonV326=row=>new Promise(resolve=>{
     closeModal();
     const dog=state.data?.dogs?.find(d=>Number(d.id)===Number(row.dog_id));
-    showModal('Zrušiť rezerváciu',`${dog?.name||'Psík'} · ${skDay(row.reservation_date)} ${skDate(row.reservation_date)}`,dog?.sex!=='male');
+    showModal('Zrušiť rezerváciu',`${dog?.name||'Psík'} · ${skDay(row.reservation_date)} ${skDate(row.reservation_date)}`,dog?.sex!=='male',true);
     cancellationResolveV326=resolve;
     byId('customerDesignModalBody').innerHTML='<div class="design-cancel-reasons"><button type="button" data-cancel-reason="none">Bez udania dôvodu</button><button type="button" data-cancel-reason="illness">Psík ochorel</button><button type="button" data-cancel-reason="reschedule">Chcem zmeniť termín</button></div>'+(customerManagementClosedV314(row.reservation_date)?'<p class="design-cancel-deadline">Po uzávierke odošlite žiadosť o zrušenie v správe škôlke.</p>':'');
     byId('customerDesignModalBody').querySelectorAll('[data-cancel-reason]').forEach(button=>button.addEventListener('click',()=>{cancellationResolveV326=null;closeModal();resolve(button.dataset.cancelReason);}));
@@ -562,9 +563,12 @@
     dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
     function open(type,button){
       if(!state.session||dialog.open)return;
-      trigger=button;button.setAttribute('aria-expanded','true');card.replaceChildren();
+      trigger=button;button.setAttribute('aria-expanded','true');renderCard(type);dialog.showModal();
+    }
+    function renderCard(type){
+      card.replaceChildren();
       const heading=document.createElement('h2');heading.id='bookingDockMenuTitleV485';heading.textContent=type==='dog'?bookingDockLabelV485('Môj psík','My dog'):bookingDockLabelV485('Nastavenia','Settings');
-      const close=document.createElement('button');close.type='button';close.className='booking-dock-close';close.textContent='×';close.setAttribute('aria-label',bookingDockLabelV485('Zavrieť','Close'));close.addEventListener('click',()=>dialog.close());
+      const close=document.createElement('button');close.type='button';close.autofocus=true;close.className='booking-dock-close';close.textContent='×';close.setAttribute('aria-label',bookingDockLabelV485('Zavrieť','Close'));close.addEventListener('click',()=>dialog.close());
       const header=document.createElement('header');header.append(heading,close);card.append(header);
       const addRow=(source,iconId,sk,en)=>{
         const row=document.createElement('button');row.type='button';row.className='booking-dock-row';row.dataset.dockAction=source;
@@ -581,16 +585,44 @@
         addRow('menuBulletinV229','ci-bell','Oznamy','Announcements');
       }else{
         addRow('menuContact','ci-user','Moje kontaktné údaje','My contact details');
+        addRow('menuLegal','ci-shield','Súhlasy a podmienky','Consents and terms');
+        const deletion=document.querySelector('#menuSettingsGroup .menu-deletion-link-v407')?.cloneNode(true);
+        if(deletion){
+          deletion.classList.add('booking-dock-row');
+          deletion.querySelector('span').textContent=bookingDockLabelV485('Požiadať o vymazanie účtu','Request account deletion');
+          card.append(deletion);
+        }
+        addRow('menuGuideV358','ci-book','Sprievodca appkou','App guide');
         const notifications=document.createElement('div');notifications.className='booking-dock-row';
         notifications.innerHTML='<svg aria-hidden="true"><use href="#ci-bell"/></svg><span></span><button id="bookingDockPushV485" class="push-switch" type="button" role="switch"><span></span></button>';
         const label=bookingDockLabelV485('Upozornenia','Notifications');notifications.children[1].textContent=label;
         const push=notifications.querySelector('button');push.setAttribute('aria-label',label);
         push.setAttribute('aria-checked',String(!!state.pushEnabled));push.classList.toggle('active',!!state.pushEnabled);
         card.append(notifications);
-        addRow('menuLegal','ci-shield','Súhlasy','Consents');
-        addRow('navDog','ci-settings','Ďalšie nastavenia','More settings');
+        addRow('menuLogout','ci-logout','Odhlásiť sa','Sign out');
+        const localeSource=byId('customerLocaleInMenuV409'),locale=localeSource?.cloneNode(true);
+        if(locale){
+          locale.removeAttribute('id');locale.classList.add('booking-dock-locale');
+          for(const choice of locale.querySelectorAll('button[data-customer-locale]')){
+            const chosen=choice.dataset.customerLocale;
+            choice.setAttribute('aria-pressed',String(document.documentElement.lang===chosen));
+            choice.addEventListener('click',()=>{
+              localeSource.querySelector('button[data-customer-locale="'+chosen+'"]')?.click();
+              renderCard(type);
+              card.querySelector('button[data-customer-locale="'+chosen+'"]')?.focus({preventScroll:true});
+            });
+          }
+          card.append(locale);
+        }
+        const footer=document.createElement('footer');footer.className='booking-dock-footer';
+        footer.append(
+          document.createElement('div'),
+          document.createElement('div')
+        );
+        footer.children[0].textContent=byId('menuBuildVersion')?.textContent||'';
+        footer.children[1].textContent='© '+(byId('menuCopyrightYear')?.textContent||new Date().getFullYear())+' Chvostíkovo · '+bookingDockLabelV485('Všetky práva vyhradené.','All rights reserved.');
+        card.append(footer);
       }
-      dialog.showModal();
     }
     dog.addEventListener('click',()=>open('dog',dog));
     settings.addEventListener('click',()=>open('settings',settings));
@@ -754,7 +786,7 @@
       calendar.after(taxiTitle,selectedSection,error,submit);
     }
     winterDecorationV479(calendar,'stockings');
-    winterDecorationV479(calendar,'calendar');
+    winterDecorationV479(null,'calendar');
   };
   window.customerDesignEditReservation=date=>{
     const dogIds=new Set((state.data?.dogs||[]).map(d=>Number(d.id)));
@@ -791,7 +823,7 @@
         void window.customerDesignCancelBookingV428?.(ids.request,ids.reservation);
       });
     }
-    showModal('Upraviť rezerváciu',skDay(date)+' '+skDate(date),dogOf(selected)?.sex!=='male');
+    showModal('Upraviť rezerváciu',skDay(date)+' '+skDate(date),dogOf(selected)?.sex!=='male',true);
     redraw();
   };
   let taxiReturnV328=null,taxiPickerInertV328=false;

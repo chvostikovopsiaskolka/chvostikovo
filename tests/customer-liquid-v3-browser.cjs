@@ -19,7 +19,7 @@ async function assertWinter({page,errors},w,locale='sk'){
     state.data.dogs.forEach((dog,i)=>{dog.name=i?'Psík B':'Psík A';dog.photo_path='fixture/winter-'+i;dog.photo_url='https://inbox.fixture/storage/fixture-dog-'+i+'.png';});
     state.data.passes=[{id:81,dog_id:1,status:'active',used_entries:3,total_entries:10,valid_from:'2026-11-23',valid_until:'2026-12-23'}];
     state.data.requests=[{id:901,dog_id:1,status:'approved',reservation_date:'2026-12-07',entry_type:'single'}];
-    state.data.availability.days=[{date:'2026-12-07',available:4,capacity:8,occupied:4,dogs:[{dog_id:12,name:'Aria',photo_url:'https://inbox.fixture/storage/fixture-dog.png',sex:'female'},{dog_id:14,name:'Bella',photo_url:'https://inbox.fixture/storage/fixture-friend-b.png',sex:'female'},{dog_id:13,name:'Psík bez fotky',sex:'male'}],anonymous_dogs:2,bookings_open:true},{date:'2026-12-08',available:7,capacity:8,occupied:1,bookings_open:true}];
+    state.data.availability.days=[{date:'2026-12-07',available:4,capacity:8,occupied:4,dogs:[{dog_id:12,name:'Aria',photo_url:'https://inbox.fixture/storage/fixture-dog.png',sex:'female'},{dog_id:14,name:'Bella',photo_url:'https://inbox.fixture/storage/fixture-friend-b.png',sex:'female'},{dog_id:13,name:'Psík bez fotky',sex:'male'}],anonymous_dogs:2,bookings_open:true},{date:'2026-12-08',available:7,capacity:8,occupied:1,bookings_open:true},{date:'2026-12-09',available:2,capacity:8,occupied:6,bookings_open:true}];
     renderAll();loading(false);
    });
   };
@@ -97,7 +97,7 @@ async function assertWinter({page,errors},w,locale='sk'){
   await page.locator('#customerDesignModal .design-modal-close').click();
   await page.locator('#bookingOverviewActionV485').click();
   const date=page.locator('.booking-day-v37:not(:disabled)').first(),cal=page.locator('#customerWinterLights-calendar');
-  await cal.waitFor();assert.equal(await cal.count(),1);
+  assert.equal(await cal.count(),0,'no decoration below the calendar');
   const top=page.locator('#customerWinterStockings');assert.equal(await top.count(),1);
   assert.equal(await page.locator('#customerWinterLights-calendar-top').count(),0,'pine strip removed completely');
   assert.equal(await top.evaluate(el=>el.nextElementSibling.id),'bookingPickerDaysV37');
@@ -111,10 +111,10 @@ async function assertWinter({page,errors},w,locale='sk'){
    const alpha=(x,y)=>pixels[point(x,y)+3];
    const row=Array.from({length:w},(_,x)=>Array.from({length:12},(_,y)=>y).filter(y=>alpha(x,y)>30));
    const centers=row.map(ys=>(ys[0]+ys.at(-1))/2);
-   const slots=calendar?[25,56,87,135,166,218,249,280,328,359].map(x=>x/400):[.125,.375,.625,.875],start=calendar?30:20;
+   const slots=calendar?[20,60,100,140,180,220,260,300,340,380].map(x=>x/400):[.125,.375,.625,.875],start=calendar?30:20;
    const peak=slots.map((fraction,i)=>{
     const x=Math.floor(w*fraction), low=Math.max(0,x-8),high=Math.min(w-1,x+8);
-    const joined=Array.from({length:(calendar&&i%5>=3?25:start)-Math.ceil(centers[x])+1},(_,j)=>Math.ceil(centers[x])+j)
+    const joined=Array.from({length:(calendar&&i%2===0?25:start)-Math.ceil(centers[x])+1},(_,j)=>Math.ceil(centers[x])+j)
      .every(y=>[x-1,x,x+1].some(cx=>alpha(cx,y)>60));
     let floor=0;for(let y=16;y<h;y++)for(let cx=low;cx<=high;cx++)if(alpha(cx,y)>140)floor=Math.max(floor,y);
     return{joined,floor};
@@ -125,47 +125,52 @@ async function assertWinter({page,errors},w,locale='sk'){
   },calendar);
   const ovArt=await paintStrand(overview,false);
   assert(ovArt.peak.every(slot=>slot.joined),'each overview socket touches the wire and the bulb, no floating stalks');
-  for(const line of [top,cal]){
-   assert(await touchesEdges(line,'#bookingPickerV37 .booking-picker-card-v37'),'both strands cover the real booking surface edges');
+  for(const line of [top]){
+   assert(await touchesEdges(line,'#bookingPickerV37 .booking-picker-card-v37'),'the top strand covers the real booking surface edges');
    const art=await paintStrand(line,true);
    assert.equal(art.columns,art.svgWidth,'painted continuous cord has no gaps');
    assert(art.wave>=4&&art.wave<=7,'one continuous gently wavy cord');
    assert(art.peak.every(slot=>slot.joined),'all ornaments are connected to the cord at its actual height '+JSON.stringify(art));
-   assert.deepEqual(art.peak.map(slot=>slot.floor>=34),[true,true,true,false,false,true,true,true,false,false],'group sequence is three side-by-side boots then two bulbs, repeated twice');
+   assert.deepEqual(art.peak.map(slot=>slot.floor>=34),[false,true,false,true,false,true,false,true,false,true],'one light and one boot alternate all the way across');
    assert(art.peak.every(slot=>slot.floor<=40)&&art.edge&&art.hit==='none'&&art.transparent,'ornaments are not clipped and do not mask other controls');
   }
-  assert.equal(await cal.evaluate(el=>el.previousElementSibling.id),'bookingPickerDaysV37');
+  assert.equal(await cal.count(),0,'redraw does not create a bottom strand');
   const month=page.locator('#bookingPickerDaysV37 .calendar-month-pane-v445[data-month$="-12"],#bookingPickerDaysV37:has(> .calendar-month-v438[data-month$="-12"])');
   assert.match(await month.evaluate(el=>getComputedStyle(el).backgroundImage),/data:image\/svg/,'static snow is behind the December dates');
   assert((await page.locator('#bookingPickerDaysV37 .calendar-month-pane-v445:not([data-month$="-12"])').evaluateAll(nodes=>nodes.map(el=>getComputedStyle(el).backgroundImage))).every(image=>image==='none'),'other months do not get snow');
   await date.click();
-  assert.equal(await cal.count(),1,'calendar redraw retains one strand');
+  assert.equal(await cal.count(),0,'calendar redraw does not recreate a bottom strand');
   assert.equal(await top.count(),1,'calendar redraw retains one stockings ornament');
   const selectedDate=await date.getAttribute('data-date');
   // Leave the clicked control through the real UI, then re-query the rendered replacement on each frame.
   await page.locator('#bookingPickerV37 h2').first().click();
   try{await page.waitForFunction(date=>{const el=document.querySelector('#bookingPickerDaysV37 .booking-day-v37[data-date="'+date+'"]');return el?.isConnected&&!el.classList.contains('tap-feedback-v477')&&!el.matches(':focus-visible')&&getComputedStyle(el).outlineStyle==='none';},selectedDate);}
   catch(error){console.error('RESTING PAINT DIAGNOSTICS',await page.evaluate(date=>{const el=document.querySelector('#bookingPickerDaysV37 .booking-day-v37[data-date="'+date+'"]'),s=el&&getComputedStyle(el);return{date,connected:el?.isConnected,classes:el?.className,active:document.activeElement?.outerHTML.slice(0,200),focus:el?.matches(':focus-visible'),outline:s?.outline,opacity:s?.opacity};},selectedDate));throw error;}
-  const selected=await date.evaluate(el=>{const s=getComputedStyle(el),label=el.querySelector('strong'),bar=el.querySelector('.bella-capacity-v450'),fill=bar.querySelector('i'),r=bar.getBoundingClientRect();return{bg:s.backgroundColor,ink:getComputedStyle(label).color,stroke:getComputedStyle(label).webkitTextStrokeColor,strokeWidth:parseFloat(getComputedStyle(label).webkitTextStrokeWidth),border:s.borderColor,outline:s.outlineWidth,outlineStyle:s.outlineStyle,shadow:s.boxShadow,bar:getComputedStyle(bar).backgroundColor,fill:getComputedStyle(fill).backgroundColor,fillPercent:parseFloat(fill.style.width),barWidth:r.width,barHeight:r.height,label:el.querySelector(':scope>span')?.textContent,date:el.dataset.date};});
+  const selected=await date.evaluate(el=>{const s=getComputedStyle(el),label=el.querySelector('strong'),bar=el.querySelector('.bella-capacity-v450'),fill=bar.querySelector('i'),r=bar.getBoundingClientRect();return{bg:s.backgroundColor,ink:getComputedStyle(label).color,stroke:getComputedStyle(label).webkitTextStrokeColor,strokeWidth:parseFloat(getComputedStyle(label).webkitTextStrokeWidth),border:s.borderColor,outline:s.outlineWidth,outlineStyle:s.outlineStyle,shadow:s.boxShadow,bar:getComputedStyle(bar).backgroundColor,fill:getComputedStyle(fill).backgroundColor,fillPercent:parseFloat(fill.style.width),barWidth:r.width,barHeight:r.height,label:el.querySelector(':scope>span')?.textContent,labelInk:getComputedStyle(el.querySelector(':scope>span')).color,level:el.dataset.capacityLevel,date:el.dataset.date};});
   const dock=await page.locator('#navBooking').evaluate(el=>getComputedStyle(el).backgroundColor);
   assert.equal(dock,'rgb(255, 116, 22)');assert.equal(selected.bg,dock);assert.equal(selected.border,dock,'no new contrasting selected outline');assert.equal(selected.outlineStyle,'none','no painted resting outline; Chrome 151 retains a nonzero computed width even for none');assert.equal(selected.ink,'rgb(255, 255, 255)');assert.equal(selected.strokeWidth,0,'selected white date has no glyph outline');
-  assert(selected.barWidth>15&&selected.barHeight>=4&&contrast(selected.bar,selected.bg)>=3&&contrast(selected.bar,selected.fill)>=3,'capacity track and true filled portion remain distinct on the requested orange');
+  assert.equal(selected.labelInk,'rgb(255, 255, 255)');
+  assert.equal(selected.bar,'rgb(255, 255, 255)');
+  assert.equal(selected.fill,selected.level==='limited'?'rgb(179, 135, 21)':'rgb(19, 90, 54)');
+  assert(selected.barWidth>15&&selected.barHeight>=4&&contrast(selected.bar,selected.fill)>=3,'capacity fill stays distinct on the white track');
   const capacity=await page.evaluate(date=>state.data.availability.days.find(d=>d.date===date),selected.date);
   assert(Math.abs(selected.fillPercent-capacity.occupied/capacity.capacity*100)<.1,'selected bar retains the actual fixture capacity ratio');assert(selected.label.includes(String(capacity.available)),'available count stays visible');
   const day=page.locator('#bookingPickerTaxiByDayV91 .selected-day-v459').first();
   const firstDog=day.locator('.taxi-dog-v459').first();
   const taxi=firstDog.locator('[data-taxi-none]');
   const group=firstDog.locator('.taxi-switch-v479'),head=day.locator('.selected-day-head-v462>strong');
-  const transportStroke='rgb(88, 50, 31)';
-  const whitePaint=el=>({bg:getComputedStyle(el).backgroundColor,ink:getComputedStyle(el).color,stroke:getComputedStyle(el).webkitTextStrokeColor});
-  assert.deepEqual(await taxi.evaluate(whitePaint),{bg:dock,ink:selected.ink,stroke:transportStroke});
+  const whitePaint=el=>({bg:getComputedStyle(el).backgroundColor,ink:getComputedStyle(el).color,stroke:parseFloat(getComputedStyle(el).webkitTextStrokeWidth)});
+  assert.deepEqual(await taxi.evaluate(whitePaint),{bg:dock,ink:selected.ink,stroke:0});
   const [toggleBox,headingBox]=await Promise.all([group.boundingBox(),head.boundingBox()]);
   if(await day.locator('.taxi-dog-v459').count()===1){
    assert(headingBox.x+headingBox.width<=toggleBox.x,'larger date and compact toggle share the same row without collision');
    assert(headingBox.y+headingBox.height>toggleBox.y&&toggleBox.y+toggleBox.height>headingBox.y,'date is vertically aligned with compact toggle');
   }else assert.equal(await day.locator('.taxi-dog-v459>strong').count(),2,'pair mode keeps both dog names and independent transport controls');
   assert.equal(await group.evaluate(el=>[...el.children].every(b=>b.getBoundingClientRect().height>=44)),true,'compact switches retain 44 px tap targets');
-  await firstDog.locator('[data-taxi-toggle]').click();
+  const withTransport=firstDog.locator('[data-taxi-toggle]');
+  assert.equal((await withTransport.textContent()).includes('🚕'),false);
+  assert(await withTransport.evaluate(button=>getComputedStyle(button).whiteSpace==='nowrap'));
+  await withTransport.click();
   const dirs=firstDog.locator('.taxi-directions-v459>button');
   assert.equal(await dirs.count(),3);
   // A real click can scroll the picker before replacing its selected-day DOM.
@@ -178,13 +183,17 @@ async function assertWinter({page,errors},w,locale='sk'){
   assert(layout.tops.length===3&&layout.tops.every(top=>top>=layout.bottom),'directions appear inline below transport switch: '+JSON.stringify(layout));
   await dirs.nth(1).click();
   assert.equal(await firstDog.locator('[data-taxi-toggle]').getAttribute('aria-pressed'),'true');
-  assert.deepEqual(await firstDog.locator('[data-taxi-mode=pickup_dropoff][aria-pressed=true]').evaluate(whitePaint),{bg:dock,ink:selected.ink,stroke:transportStroke});
+  assert.deepEqual(await firstDog.locator('[data-taxi-mode=pickup_dropoff][aria-pressed=true]').evaluate(whitePaint),{bg:dock,ink:selected.ink,stroke:0});
   await taxi.click();
   assert.equal(await taxi.getAttribute('aria-pressed'),'true');
   assert.equal(await dirs.count(),0,'switching back closes the options and clears taxi without submitting a reservation');
+  const limited=page.locator('.booking-day-v37[data-date="2026-12-09"]');
+  await limited.click();
+  const limitedFill=await limited.locator('.bella-capacity-v450>i').evaluate(el=>({bg:getComputedStyle(el).backgroundColor,width:el.style.width}));
+  assert.deepEqual(limitedFill,{bg:'rgb(179, 135, 21)',width:'75%'},'limited capacity uses golden fill and the true ratio');
   console.log('PAINT selected booking',typeName(page),w,locale,JSON.stringify(selected));
   await page.screenshot({path:path.join(out,`calendar-${typeName(page)}-${w}-${locale}.png`),animations:'disabled'});
-  assert.equal(await cal.evaluate(el=>el.previousElementSibling.id),'bookingPickerDaysV37');
+  assert.equal(await cal.count(),0,'redraw does not create a bottom strand');
   assert.equal(await page.locator('#bookingPickerTaxiSectionV91').isVisible(),true,'day selection still reveals its existing action panel');
   await page.locator('#bookingPickerCloseV37').click();
   await render('2026-12-31T23:00:00Z');
@@ -219,9 +228,23 @@ async function assertOverviewDock({page,errors}){
  const add=await cta.evaluate(e=>{const s=getComputedStyle(e),h=e.getBoundingClientRect().height;return [s.backgroundColor,s.color,h,h-parseFloat(s.borderBlockStartWidth)-parseFloat(s.borderBlockEndWidth)];});
  assert.equal(add[0],fill);assert.equal(add[1],'rgb(255, 255, 255)');assert(add[2]>=44&&add[3]<=34);
  assert.equal(await page.locator('#bookingTab .customer-social-v223').count(),1);
+ assert.equal(await page.locator('#bookingTab .customer-social-subtitle-v224').count(),0);
+ assert(await page.locator('#bookingTab .customer-social-links-v223>a').evaluateAll(nodes=>nodes.length===2&&nodes.every(el=>{const h=el.getBoundingClientRect().height;return h>=44&&h<=48;})));
  const settings=page.locator('#bookingDockSettingsV485'),panel=page.locator('#bookingDockMenuV485');
  await page.evaluate(()=>{window.__dockPushToggles=0;window.ChvoNative={...window.ChvoNative,active:true,togglePush:async()=>{state.pushEnabled=!state.pushEnabled;window.__dockPushToggles++;}};});
  await settings.click();
+ assert.deepEqual(await panel.locator('[data-dock-action]').evaluateAll(nodes=>nodes.map(el=>el.dataset.dockAction)),['menuContact','menuLegal','menuGuideV358','menuLogout']);
+ const deletion=panel.getByRole('link',{name:'Požiadať o vymazanie účtu'});
+ assert.equal(await deletion.getAttribute('href'),'https://chvostikovo.sk/ochrana-osobnych-udajov#vymazanie-uctu');
+ assert.equal(await deletion.getAttribute('rel'),'noopener noreferrer');
+ assert.equal(await panel.locator('[data-dock-action=menuLogout]').evaluate(el=>getComputedStyle(el).color),'rgb(172, 37, 70)');
+ assert.match(await panel.locator('footer').innerText(),/Beta [0-9.]+[\s\S]*© 20[0-9][0-9] Chvostíkovo/);
+ assert.equal(await panel.getByRole('button',{name:'Zavrieť'}).evaluate(el=>getComputedStyle(el).fontSize),'17px');
+ await panel.getByRole('button',{name:'EN',exact:true}).click();
+ await panel.getByRole('heading',{name:'Settings'}).waitFor();
+ assert.equal(await panel.getByRole('button',{name:'EN',exact:true}).getAttribute('aria-pressed'),'true');
+ await panel.getByRole('button',{name:'SK',exact:true}).click();
+ await panel.getByRole('heading',{name:'Nastavenia'}).waitFor();
  const sw=panel.getByRole('switch',{name:'Upozornenia'});
  assert.equal(await sw.getAttribute('aria-checked'),'false');
  for(const active of ['true','false']){await sw.click();await sw.locator('xpath=self::*[@aria-checked="'+active+'"]').waitFor();}
@@ -231,6 +254,16 @@ async function assertOverviewDock({page,errors}){
  await page.locator('#bookingDockDogV485').click();
  await panel.locator('[data-dock-action=menuDogDetails]').click();
  await page.locator('#dogDetailsModal').waitFor();
+ await page.locator('#dogDetailsClose').click();
+ await settings.click();
+ await panel.locator('[data-dock-action=menuContact]').click();
+ await page.locator('#customerContactModal').waitFor();
+ await page.locator('#customerContactClose').click();
+ await page.locator('#designNearest .design-visit-edit').first().click();
+ const edit=page.locator('#customerDesignModal.design-booking-compact-v486');
+ assert((await edit.locator('.design-modal-card').boundingBox()).height<=180,'compact booking edit fits in a short card');
+ assert(await edit.locator('.design-edit-actions>button').evaluateAll(nodes=>nodes.length===2&&nodes.every(el=>el.getBoundingClientRect().height>=44&&el.getBoundingClientRect().height<=52)));
+ await edit.locator('.design-modal-close').click();
  assert.deepEqual(await dock.boundingBox(),dockBox);
  assert.deepEqual(errors,[]);
  console.log('PASS reservation actions, settings, push and dog routing',typeName(page));

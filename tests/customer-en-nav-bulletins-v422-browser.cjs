@@ -28,7 +28,7 @@ async function customerUpdateV477(browser,engine,dogs,width){
    if(process.env.V477_EVIDENCE_DIR&&dogs===1&&width===320)await page.locator('.design-modal-card').screenshot({path:require('node:path').join(process.env.V477_EVIDENCE_DIR,engine.name()+'-classmates-'+lang+'.png')});
    await page.locator('.design-modal-close').click();
    await page.evaluate(()=>window.customerDesignEditReservation('2026-11-25'));
-   const actions=await page.locator('.design-edit-actions').evaluate(el=>{const r=[...el.querySelectorAll('button')].map(b=>b.getBoundingClientRect());return {two:Math.abs(r[0].top-r[1].top)<1&&Math.abs(r[0].width-r[1].width)<1,height:r.every(b=>b.height>=84),fit:r.every(b=>b.left>=0&&b.right<=innerWidth)};});
+   const actions=await page.locator('.design-edit-actions').evaluate(el=>{const r=[...el.querySelectorAll('button')].map(b=>b.getBoundingClientRect());return {two:Math.abs(r[0].top-r[1].top)<1&&Math.abs(r[0].width-r[1].width)<1,height:r.every(b=>b.height>=44&&b.height<=52),fit:r.every(b=>b.left>=0&&b.right<=innerWidth)};});
    assert.deepEqual(actions,{two:true,height:true,fit:true});
    if(lang==='en'){await expect(page.locator('[data-edit-action="taxi"]>span').last()).toHaveText('Add transport');await expect(page.locator('[data-edit-action="cancel"]>span').last()).toHaveText('Cancel booking');}
    if(process.env.V477_EVIDENCE_DIR&&dogs===1&&width===320)await page.locator('.design-modal-card').screenshot({path:require('node:path').join(process.env.V477_EVIDENCE_DIR,engine.name()+'-edit-'+lang+'.png')});
@@ -77,8 +77,8 @@ async function customerUpdateV477(browser,engine,dogs,width){
    await noTransport.focus();await noTransport.press('Tab');await page.keyboard.press('Shift+Tab');await expect(noTransport).toBeFocused();
    assert(await noTransport.evaluate(b=>b.matches(':focus-visible')&&getComputedStyle(b).outlineWidth==='2px'));
    await expect(noTransport).toBeVisible();
-   const selectedTransportPaint=el=>{const s=getComputedStyle(el);return [s.backgroundColor,s.color,s.textShadow,s.webkitTextStrokeColor,parseFloat(s.webkitTextStrokeWidth)>=1];};
-   const expectedTransportPaint=['rgb(255, 116, 22)','rgb(255, 255, 255)','none','rgb(88, 50, 31)',true];
+   const selectedTransportPaint=el=>{const s=getComputedStyle(el);return [s.backgroundColor,s.color,s.textShadow,parseFloat(s.webkitTextStrokeWidth)];};
+   const expectedTransportPaint=['rgb(255, 116, 22)','rgb(255, 255, 255)','none',0];
    const activeDockOrange=await page.locator('#navBooking').evaluate(el=>getComputedStyle(el).backgroundColor);
    assert.equal(activeDockOrange,'rgb(255, 116, 22)','active booking dock remains unchanged');
    assert.deepEqual(await noTransport.evaluate(selectedTransportPaint),expectedTransportPaint);

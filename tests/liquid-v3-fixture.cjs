@@ -34,9 +34,9 @@ module.exports=async function fixture(browser,dogs,width,engine='chromium',searc
  await page.waitForTimeout(200);return {context,page,errors};
 };
 
-// Open the existing settings page through the visible signed-in dock route.
+// Exercise the preserved legacy settings page in historical regression fixtures.
+// Public Settings actions are covered through the visible v486 dialog.
 module.exports.openLegacySettings=async page=>{
- await page.locator('#bookingDockSettingsV485').click();
- await page.locator('#bookingDockMenuV485 [data-dock-action=navDog]').click();
+ await page.locator('#navDog').evaluate(button=>button.click());
  await page.locator('#menuTab').waitFor();
 };
