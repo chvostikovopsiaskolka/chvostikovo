@@ -199,7 +199,7 @@ export const DAYCARE_WALKS_EN = "Dogs have regular toilet breaks according to th
 export const FIRST_VISIT_STEPS_SK = [
   { title: "Prvý kontakt", text: "Zavolajte nám alebo vyplňte formulár.\nPovedzte nám, prečo hľadáte škôlku, aký je váš psík a čo potrebuje. Spomeňte aj obavy alebo náročné situácie, nielen to dobré. Potom si dohodneme termín úvodnej návštevy." },
   { title: "Príďte nás spoznať", text: "Úvodná návšteva je bezplatná.\nTrvá približne hodinu, najviac hodinu a pol. Pozrieme sa, ako psík reaguje na ľudí a ostatných psov." },
-  { title: "Z psíka sa stane škôlkár", text: "Ak sa u nás váš psík cíti dobre a sadne si s ostatnými, zapíšeme ho do škôlky. Ukážeme vám, ako si rezervovať prvý deň, a dohodneme sa, ako začať tempom, ktoré mu vyhovuje." },
+  { title: "Zo psíka sa stane škôlkár", text: "Ak sa u nás váš psík cíti dobre a sadne si s ostatnými, zapíšeme ho do škôlky. Ukážeme vám, ako si rezervovať prvý deň, a dohodneme sa, ako začať tempom, ktoré mu vyhovuje." },
 ];
 export const FIRST_VISIT_STEPS_EN = [
   { title: "Get in touch", text: "Call us or fill in the form.\nTell us why you’re looking for daycare, what your dog is like and what they need. Share any worries or difficult situations as well as the good things. Then we’ll agree a date for the introductory visit." },

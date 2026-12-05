@@ -120,13 +120,13 @@ function Index() {
             </div>
           </section>
         )}
-        <HomePuppyPerspective />
         <FirstVisit />
         <ReviewReasons variant="home" withVideo showCta={false} />
         <About homeLayout />
         <DaycarePhotoCarousel />
         <Pricing interestMode homeLayout />
         <Reviews variant="after-pricing" reviewGroup="lower" />
+        <HomePuppyPerspective />
         <Requirements homeCards contactSource="home_requirements_interest" />
         <FriendshipApplication />
         <Gallery homeMosaic />

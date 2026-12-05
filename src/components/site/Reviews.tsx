@@ -454,54 +454,79 @@ function ReviewCarousel({ reviews, hero = false, language = "sk", editorialUpdat
 /** One or two real reviews per slide. Native touch scrolling, no timer or duplicated reviews. */
 function ManualReviewCarousel({ reviews, language, pageSize = 2, depth = false, editorialUpdates = false, newPublicPhotos = false }: { reviews: typeof REVIEWS; language: "sk" | "en"; pageSize?: 1 | 2; depth?: boolean; editorialUpdates?: boolean; newPublicPhotos?: boolean }) {
   const track = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState(0);
+  const target = useRef<number | null>(null);
+  const [physical, setPhysical] = useState(depth ? 1 : 0);
   const pairs = Array.from({ length: Math.ceil(reviews.length / pageSize) }, (_, i) => reviews.slice(i * pageSize, i * pageSize + pageSize));
+  const count = pairs.length;
+  const loops = depth && count > 1;
+  const logical = (index: number) => loops ? (index - 1 + count) % count : index;
+  const active = logical(physical);
+  const slides = loops ? [pairs[count - 1]!, ...pairs, pairs[0]!] : pairs;
+  const scrollTimer = useRef<number | undefined>(undefined);
+
   function position(el: HTMLDivElement, index: number) {
-    const pages = Array.from(el.querySelectorAll<HTMLElement>("[data-review-pair]"));
+    const pages = Array.from(el.querySelectorAll<HTMLElement>(":scope > [data-review-slide]"));
     return Math.max(0, Math.min(el.scrollWidth - el.clientWidth, (pages[index]?.offsetLeft ?? 0) - (pages[0]?.offsetLeft ?? 0)));
   }
+  useEffect(() => {
+    const el = track.current;
+    if (!el || !loops) return;
+    el.scrollTo({ left: position(el, 1), behavior: "instant" });
+    setPhysical(1);
+    // Keep the selected review at the center when a viewport resizes.
+    const reflow = () => {
+      const current = el.querySelector<HTMLElement>('[data-review-depth-state="center"]');
+      const index = Number(current?.dataset['reviewSlide'] ?? 1);
+      target.current = null;
+      el.scrollTo({ left: position(el, index), behavior: "instant" });
+    };
+    const observer = new ResizeObserver(reflow);
+    observer.observe(el);
+    return () => { observer.disconnect(); window.clearTimeout(scrollTimer.current); };
+  }, [loops, count]);
   function updateActive() {
     const el = track.current;
     if (!el) return;
     let best = 0;
-    for (let i = 1; i < pairs.length; i++) {
+    for (let i = 1; i < slides.length; i++) {
       if (Math.abs(el.scrollLeft - position(el, i)) < Math.abs(el.scrollLeft - position(el, best))) best = i;
     }
-    setActive(best);
+    setPhysical(best);
+    if (!loops) return;
+    window.clearTimeout(scrollTimer.current);
+    const nearest = best;
+    scrollTimer.current = window.setTimeout(() => {
+      target.current = null;
+      if (nearest === 0 || nearest === count + 1) {
+        const original = nearest === 0 ? count : 1;
+        el.scrollTo({ left: position(el, original), behavior: "instant" });
+        setPhysical(original);
+      }
+    }, 110);
   }
   function go(index: number) {
     const el = track.current;
-    if (!el || !pairs.length) return;
-    const wrapped = index < 0 || index >= pairs.length;
-    if (wrapped && !depth) return;
-    const target = (index + pairs.length) % pairs.length;
-    el.scrollTo({ left: position(el, target), behavior: wrapped || window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    if (!el || index < 0 || index >= slides.length) return;
+    if (loops) target.current = Math.abs(el.scrollLeft - position(el, index)) > 1 ? index : null;
+    el.scrollTo({ left: position(el, index), behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  }
+  function step(direction: -1 | 1) {
+    const base = target.current ?? physical;
+    const index = base + direction;
+    if (loops && (index < 0 || index > count + 1)) return;
+    go(index);
   }
   function depthButton(direction: -1 | 1) {
     const Icon = direction === -1 ? ChevronLeft : ChevronRight;
     const label = direction === -1 ? (language === "en" ? "Previous reviews" : "Predchádzajúce recenzie") : (language === "en" ? "Next reviews" : "Ďalšie recenzie");
-    return <button type="button" aria-label={label} data-review-step={direction} onClick={() => go(active + direction)}
+    return <button type="button" aria-label={label} data-review-step={direction} onClick={() => step(direction)}
       className="inline-grid size-9 shrink-0 place-items-center rounded-full border border-forest/15 bg-card text-forest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest">
       <Icon aria-hidden="true" size={16} />
     </button>;
   }
-  function edgePreview(pair: typeof REVIEWS, side: "previous" | "next") {
-    return <div aria-hidden="true" data-review-edge-preview={side} className="review-depth-edge">
-      {pair.map(({ name, text }) => {
-        const photo = (newPublicPhotos ? NEW_PUBLIC_REVIEW_PHOTOS[name] : undefined) ?? SCHOOLMATE_REVIEWS[name];
-        return <div key={name} className="rounded-3xl bg-card px-4 py-3 text-left shadow-card sm:px-5 sm:py-3.5">
-          <div className="flex items-center justify-between gap-2"><strong className="truncate text-sm">{name}</strong><span className="text-sm text-[#F5B301]">★★★★★</span></div>
-          <p className="mt-2 line-clamp-3 text-sm text-forest/85">„{text}“</p>
-          {photo && <img alt="" src={photo.src} loading="lazy" decoding="async" width={44} height={44} className="mt-1 size-11 rounded-xl object-cover" />}
-        </div>;
-      })}
-    </div>;
-  }
   return (
     <>
       <div className={depth ? "review-depth-stage" : "contents"}>
-        {depth && pairs.length > 1 && active === 0 && edgePreview(pairs[pairs.length - 1]!, "previous")}
-        {depth && pairs.length > 1 && active === pairs.length - 1 && edgePreview(pairs[0]!, "next")}
       <div ref={track} data-gesture-track="reviews" data-review-manual="true" data-review-page-size={pageSize} data-review-depth={depth || undefined} tabIndex={0}
         role="region" aria-label={language === "en" ? "Customer reviews" : "Recenzie zákazníkov"}
         onScroll={updateActive}
@@ -509,17 +534,19 @@ function ManualReviewCarousel({ reviews, language, pageSize = 2, depth = false, 
           if (event.target !== event.currentTarget) return;
           if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
             event.preventDefault();
-            go(active + (event.key === "ArrowRight" ? 1 : -1));
+            step(event.key === "ArrowRight" ? 1 : -1);
           }
         }}
         className={"mt-3 flex snap-x snap-mandatory items-start gap-3 overflow-x-auto overscroll-x-contain pb-6 [scrollbar-width:none] [touch-action:auto] [&::-webkit-scrollbar]:hidden " + (depth ? "review-depth-track" : "relative left-1/2 w-screen max-w-[760px] -translate-x-1/2 px-4 scroll-px-4")}>
-        {pairs.map((pair, i) => (
-          <div key={i} data-review-pair={i} data-review-depth-state={depth ? (i === active ? "center" : i < active ? "previous" : "next") : undefined}
-            inert={depth && i !== active ? true : undefined}
+        {slides.map((pair, i) => {
+          const clone = loops && (i === 0 || i === count + 1);
+          return <div key={i} data-review-slide={i} data-review-pair={clone ? undefined : logical(i)} data-review-loop-copy={clone || undefined}
+            data-review-depth-state={depth ? (i === physical ? "center" : i < physical ? "previous" : "next") : undefined}
+            inert={clone || (depth && i !== physical) || undefined} aria-hidden={clone || undefined}
             className={"flex min-w-0 shrink-0 flex-col gap-3 " + (depth ? "review-depth-pair snap-center" : "w-[86%] " + (i === pairs.length - 1 ? "snap-end" : "snap-start"))}>
             {pair.map((review) => <ReviewCard key={review.name} name={review.name} text={review.text} language={language} editorialUpdates={editorialUpdates} newPublicPhotos={newPublicPhotos} paired />)}
-          </div>
-        ))}
+          </div>;
+        })}
       </div>
       </div>
       {pairs.length > 1 && <div className={depth ? "flex items-center justify-center gap-2" : "contents"}>
@@ -527,7 +554,7 @@ function ManualReviewCarousel({ reviews, language, pageSize = 2, depth = false, 
         <div data-review-pagination className={"flex flex-wrap justify-center " + (editorialUpdates ? "gap-0" : "gap-0.5")} role="group" aria-label={language === "en" ? "Review pages" : "Strany recenzií"}>
         {pairs.map((_, i) => <button key={i} type="button" data-review-page={i}
           aria-label={language === "en" ? "Review page " + (i + 1) : "Strana recenzií " + (i + 1)}
-          aria-current={active === i ? "true" : undefined} onClick={() => go(i)}
+          aria-current={active === i ? "true" : undefined} onClick={() => go(loops ? i + 1 : i)}
           className="inline-flex size-8 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest">
           <span aria-hidden="true" className={"h-2 rounded-full transition-[width,background-color] motion-reduce:transition-none " + (active === i ? "w-4 bg-coral-dark" : "w-2 bg-forest/30")} />
         </button>)}
@@ -759,7 +786,7 @@ export function Reviews({ reviews, variant = "default", language = "sk", manualP
       ((pathname === "/" && language === "sk") || (pathname === "/en/dog-daycare-kosice" && language === "en"))) ||
     (language === "sk" && variant === "lead" &&
       ((pathname === "/psia-skolka-kosice" && reviewGroup === "upper") ||
-        (pathname === "/psia-skolka-pre-steniatka" && reviewGroup === undefined)));
+        (pathname === "/psia-skolka-pre-steniatka" && reviewGroup === "upper")));
   const visibleReviews = publicHero
     ? [...(language === "en" ? HERO_LEADING_REVIEWS_EN : HERO_LEADING_REVIEWS_SK), ...selectedReviews]
     : selectedReviews;
