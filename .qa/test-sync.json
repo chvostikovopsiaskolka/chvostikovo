@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "49248f01b785e3559849aad0bc7e8236bc2c690b",
-  "fingerprint": "0cbb55161c36ec0b83ce92a02327d4e1f9ba45f84b5ae6ebf92f2e0fd7975f8e",
+  "fingerprint": "ccd3753f757c67259c0ad61126991851564878b33efe1b0d628023ed09838fed",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Local UI revision only; existing locale, per-dog visibility RPC, focus and footer retained. Same privacy state, owner boundaries and server behavior. Fallback to full required gates for app source; affected tests update approved UI assertions and cover two-dog visibility and synthetic rejection.",
@@ -241,8 +241,8 @@
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
       "status": "updated",
-      "digest": "8d641be642e54ee3ab8f25e24fdf4d4eb85598e90953dd56ae350fa088039855",
-      "evidence": "Asserts approved localized social heading, inline locale order and actual per-dog sharing request and rollback, preserving keyboard/accessibility, visual and booking coverage.",
+      "digest": "878cd05e588f12738d68f33ab2987379ba09c180c4e2ad00a5889af814722d1c",
+      "evidence": "Asserts approved localized social heading, inline locale order, new 23px glyph and corner geometry replacing stale 17px check, and actual per-dog sharing request and rollback, preserving keyboard/accessibility, visual and booking coverage.",
       "approvedContract": "Marek approved new customer UI placement; unchanged behavior, dog/owner privacy and required checks.",
       "securityPreserved": true
     },
