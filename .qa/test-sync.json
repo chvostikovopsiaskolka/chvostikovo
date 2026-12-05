@@ -1,573 +1,566 @@
 {
   "version": 1,
-  "base": "4290042657394012100ce3e02d96d8fb0c5753c1",
-  "fingerprint": "d9679d1aa01e9a6a3cc0b8149514da3dccd6781bddb50f7d56b5175010220f0a",
+  "base": "c75ace4940be790d8f02ddd659a65b1c60460289",
+  "fingerprint": "04aeb75b0e491fdf3fe4d7d09fe8f0ca5eb19f7d41b71bc06bffb6d37218bed2",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Only restores repeating opacity animation when Reduce Motion is off. Existing reduced-motion halo bounds, shared UI and functional/security regressions preserved. App/HTML/SW/JSON normalize to prior identical source apart from release stamps.",
+  "scopeEvidence": "Only privacy notice body, its existing locale dictionary, the existing legal regression, and canonical release stamps changed. Ack version, per-dog school terms, auth, writes, privacy toggles, native bundle, deletion destination and SDKs are unchanged. Static scope does not waive required runtime checks.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "f109bfaf21556275aed7e0cc98e9a9362c1f951e",
-    "route": "CHV-PWA",
+    "snapshotSha": "d0dbff49e03d4657670ec2b8d6a3673cf24e28db",
+    "route": "UI-CONTROLS",
     "applied": [
       {
-        "reference": "PWA release contract v492 and QA-SCOPE-01",
-        "decision": "Use existing Overview and calendar browser consumers together, no parallel suites and retain the mandatory whole-suite fallback."
+        "reference": "UI-CONTROLS-01",
+        "decision": "Reuse the existing modal control and required checkbox without new interactions."
       },
       {
-        "reference": "System Reduce Motion",
-        "decision": "Repeat only in ordinary mode; reduce keeps existing low-contrast fixed halo that settles in under five seconds."
+        "reference": "QA-SCOPE-01 and live app release contract",
+        "decision": "Check customer auth, bilingual legal fixture and canonical release stamps first; run the exact CI policy without narrowing by filename."
       }
     ]
   },
   "tests": [
     {
       "path": "tests/admin-access-v336.cjs",
-      "digest": "194d988197e324c4505e02291ed257c6a3c6b2e9e1ef93b92fc276729fabdbb7",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "194d988197e324c4505e02291ed257c6a3c6b2e9e1ef93b92fc276729fabdbb7",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/admin-attendance-v283.cjs",
-      "digest": "ce71951da5fd5c212b3140e1d2c7418de7b3c91b72a196902f0ca74813bfd7c7",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "ce71951da5fd5c212b3140e1d2c7418de7b3c91b72a196902f0ca74813bfd7c7",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/admin-batch-approval-v284.cjs",
-      "digest": "ac4ee32c1313cbac5207be05834aea134fad44376982b2434399b53bcfd0a5d4",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "ac4ee32c1313cbac5207be05834aea134fad44376982b2434399b53bcfd0a5d4",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/admin-capacity-db-v322.mjs",
-      "digest": "18ff37b66fe686bcb0d202942ab6cf9d3fe9f3ebb736c7d77ad0b5c5c8d84cc8",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "18ff37b66fe686bcb0d202942ab6cf9d3fe9f3ebb736c7d77ad0b5c5c8d84cc8",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/admin-capacity-ui-v322.cjs",
-      "digest": "fdbf4026f6b5e03d82516ab18490c3757b4c7fae8a0e77456456e5fac7977316",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "fdbf4026f6b5e03d82516ab18490c3757b4c7fae8a0e77456456e5fac7977316",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/admin-chat-v325.cjs",
-      "digest": "e9345f3e0cf62399610d33a608ac953f122b6003a09a745d8133ec6bc07ebd78",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "e9345f3e0cf62399610d33a608ac953f122b6003a09a745d8133ec6bc07ebd78",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/admin-existing-v275.cjs",
-      "digest": "5eae6469c8c13312da6c3c863ec34fd929502ddbc00941eef1b586111f7231ec",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "5eae6469c8c13312da6c3c863ec34fd929502ddbc00941eef1b586111f7231ec",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/admin-loader-auth-v323.cjs",
-      "digest": "361440a74dd71c7c60b5105995f8235225a6e75ccb6bb73483430b2f80925e96",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "361440a74dd71c7c60b5105995f8235225a6e75ccb6bb73483430b2f80925e96",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/admin-mobile-v287.cjs",
-      "digest": "378c9b23743fc32ca593bc6de5ad9e758ea1b2bf955fb06d26a705a82f1e3013",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "378c9b23743fc32ca593bc6de5ad9e758ea1b2bf955fb06d26a705a82f1e3013",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/admin-nav-v275.cjs",
-      "digest": "2d25e4065a2d99699dcb99e81287c00bb51e77a6b424e7817a1c927a7bc66486",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "2d25e4065a2d99699dcb99e81287c00bb51e77a6b424e7817a1c927a7bc66486",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/admin-owner-review-v334.cjs",
-      "digest": "9d00cf06d11869ddbadade463e6ca7a1bd269d4c63b1a718c3a991fd81d30d29",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "9d00cf06d11869ddbadade463e6ca7a1bd269d4c63b1a718c3a991fd81d30d29",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/admin-proofs-api-v321.mjs",
-      "digest": "191b84245a93bf81665f3a6af3caa6ef57de3950efc6d2aa2bb4ffb8a2af0fe4",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "191b84245a93bf81665f3a6af3caa6ef57de3950efc6d2aa2bb4ffb8a2af0fe4",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/admin-proofs-v321.cjs",
-      "digest": "11c3e359520634651d9fbfdce52b6b04568c6e947afcd48b4fbbc8f34ac7a7ae",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "11c3e359520634651d9fbfdce52b6b04568c6e947afcd48b4fbbc8f34ac7a7ae",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/admin-push-v275.cjs",
-      "digest": "ed8ed3717a0e3498d062b21cf36e8d280e090ee1df831ff10ba74b6bd163770b",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "ed8ed3717a0e3498d062b21cf36e8d280e090ee1df831ff10ba74b6bd163770b",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/admin-runtime-v275.cjs",
-      "digest": "c2ebcae043a347ac7aca63ae0575778c00b588fa10895cafcadcfd53b8821d93",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "c2ebcae043a347ac7aca63ae0575778c00b588fa10895cafcadcfd53b8821d93",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/admin-taxi-v329.cjs",
-      "digest": "bc8d5fbcee148ce5ec9bee2114d824ca5882f873f851b3d302da5024b5154897",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "bc8d5fbcee148ce5ec9bee2114d824ca5882f873f851b3d302da5024b5154897",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/booking-deadline-v331.mjs",
-      "digest": "3fb8347273463aec00f437c39f84117954d9b5c6fac2fa329610253e567582d0",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "3fb8347273463aec00f437c39f84117954d9b5c6fac2fa329610253e567582d0",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-android-dock-v389-browser.cjs",
-      "digest": "469b53da93db62542d8930e997138cd7ce741f4104deb6fce04cb1528216f9dd",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "469b53da93db62542d8930e997138cd7ce741f4104deb6fce04cb1528216f9dd",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-auth-glass-v386-browser.cjs",
-      "digest": "2833ad2b8698461a863e9d358ba759aacc7d7c5541b838131397c1ca872fa201",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "2833ad2b8698461a863e9d358ba759aacc7d7c5541b838131397c1ca872fa201",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-auth-recovery-v418.cjs",
-      "digest": "b92da34ec98568b9eb7229fb8051d4ffb6d675fece49062c95d8e9852fe2cdfc",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "b92da34ec98568b9eb7229fb8051d4ffb6d675fece49062c95d8e9852fe2cdfc",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-auth-v418-browser.cjs",
-      "digest": "07fac3fe58204393b440fa848dc7d92e8d015fecc931cce491732162c143231c",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "07fac3fe58204393b440fa848dc7d92e8d015fecc931cce491732162c143231c",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
-      "digest": "d06f16bfecf05b22879473a9e7fe96d70aae67d12dcc84b5ef417abcddfba05c",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "d06f16bfecf05b22879473a9e7fe96d70aae67d12dcc84b5ef417abcddfba05c",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-compact-booking-v437.cjs",
-      "digest": "adea2678bf05a4f370b3aa811ffc8cafdb79488955184f86a0c9b83edd9106d7",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "adea2678bf05a4f370b3aa811ffc8cafdb79488955184f86a0c9b83edd9106d7",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-design.cjs",
-      "digest": "cdd1d13c69f0d1b91aa6a9bd19341fd649ea18a258b88e613f0eca40266a581c",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "cdd1d13c69f0d1b91aa6a9bd19341fd649ea18a258b88e613f0eca40266a581c",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-en-nav-bulletins-v422-browser.cjs",
-      "digest": "82f0ae964d267c06bd4e69a348aaf89683364b9fdd00948ce40ccda2c5f6a7e5",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "82f0ae964d267c06bd4e69a348aaf89683364b9fdd00948ce40ccda2c5f6a7e5",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-en-ui-v420-browser.cjs",
-      "digest": "4c915178ccc3f80174949daaf84e6c55170353dba78a2ac9dff6284b2d5b648c",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "4c915178ccc3f80174949daaf84e6c55170353dba78a2ac9dff6284b2d5b648c",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-followup-v376-browser.cjs",
-      "digest": "c7356417c90302e803ac16a947d3e17280f727d8cab80e84abf0d740c6ce9016",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "c7356417c90302e803ac16a947d3e17280f727d8cab80e84abf0d740c6ce9016",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-guide-browser-v358.cjs",
-      "digest": "b6a997b9807aeb541501779d44229194a47daeca1b5e117ed45a5561991f059a",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "b6a997b9807aeb541501779d44229194a47daeca1b5e117ed45a5561991f059a",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-guide-db-v358.cjs",
-      "digest": "01bd67a3e9cbae8ef4d90e580804ac6818c3543af3325ee1b893b7d3d629a3fb",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "01bd67a3e9cbae8ef4d90e580804ac6818c3543af3325ee1b893b7d3d629a3fb",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-guide-v358.cjs",
-      "digest": "ebd9bd655a8d71e86ef3087d0f73b4373f7bc791fe19a9bd760a861b18d3aae8",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "ebd9bd655a8d71e86ef3087d0f73b4373f7bc791fe19a9bd760a861b18d3aae8",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-image-network-v404.cjs",
-      "digest": "14ef09c9b098705c3c43e078b5d548b86fce1620f4e625fe9b4292ded04e318f",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "14ef09c9b098705c3c43e078b5d548b86fce1620f4e625fe9b4292ded04e318f",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-inbox-browser-v363.cjs",
-      "digest": "31a7b8a458e7d18d13a0aa91b90686896310a2ef99afb5da0f9361d3b31f85e9",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "31a7b8a458e7d18d13a0aa91b90686896310a2ef99afb5da0f9361d3b31f85e9",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-inbox-v363.cjs",
-      "digest": "76ca7de30466595bba79eb7a02c1b17b685fbca670a179f04737e7470332af50",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "76ca7de30466595bba79eb7a02c1b17b685fbca670a179f04737e7470332af50",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-ios-menu-v426-browser.cjs",
-      "digest": "29174e37e228298eb74a1898f3e36df87c22645c30e32cba42500afbc5d3e60a",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "29174e37e228298eb74a1898f3e36df87c22645c30e32cba42500afbc5d3e60a",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-legal-v411.cjs",
-      "digest": "a295643eaa8546e8d9d0d8f95e32a883d383a42dcf2b663bb11505f7111e0f6a",
-      "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
-    },
-    {
-      "path": "tests/customer-liquid-browser-v364.cjs",
-      "digest": "28fceb7cf5f43bdb6164020ded0a626c6806c85a7123915ddb3fef6171732aa1",
-      "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
-    },
-    {
-      "path": "tests/customer-liquid-v3-browser.cjs",
-      "digest": "328a212f7f63bb361212a140b5df466684f3d413a201414ff1c1d5d2f9cab00d",
+      "digest": "a67c0c2338d0066b31d59ce30f9d8798704bf2b5217d88d0db6e064e22df9a7b",
       "status": "updated",
-      "evidence": "Updated assertion failed on production v492; both --glow-only and --seasonal-only passed on Chromium 320 and 390 SK and EN, including later sampling past ten seconds, no non-halo pixel changes and both modes.",
+      "evidence": "Existing legal fixture executes the current modal mount and real SK/EN dictionary. Preserves immutable terms hash, required checkbox, link type, absence of reading gate and exact deletion URL.",
+      "approvedContract": "Only privacy content changed: confirmed retention, named providers, no public-policy duplicate link or internal billing metadata.",
       "securityPreserved": true,
-      "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Isolated synthetic contexts use an intercepted origin, no real sessions or writes."
-      },
-      "approvedContract": "Keep light halos slowly repeating beyond startup in ordinary motion; keep existing shorter, subtler reduced-motion treatment.",
       "assertions": [
         {
-          "scenario": "Ordinary motion on both overview and calendar",
-          "before": "The glow stopped after two cycles, leaving a static strand.",
-          "after": "Both strands repeat their original phase offsets, including visible calendar opacity changes after ten seconds."
+          "scenario": "Existing registration notice in both languages",
+          "before": "The test only checked original daycare terms and the consent payload.",
+          "after": "In addition it checks expanded SK/EN notice, the one existing required checkbox, no reading gate, and preserved deletion entry."
         }
       ],
       "retained": [
-        "Reduced motion has no displacement, restrained opacity and settles in under five seconds.",
-        "No winter toggle, functional notification switch, current layout and stable geometry.",
-        "Eight halo layers, static wire and stockings, no network requests and removal outside December.",
-        "Original seasonal reservations and date selector checks."
+        "Original per-dog terms, EN display copy, source hash, PDF and acceptance contract."
       ]
     },
     {
-      "path": "tests/customer-liquid-v3.cjs",
-      "digest": "4e848ec7acfc88ddae8fdc414d3d6d4e9c3ca466ef27705a1c11b9748e6043e3",
+      "path": "tests/customer-liquid-browser-v364.cjs",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "28fceb7cf5f43bdb6164020ded0a626c6806c85a7123915ddb3fef6171732aa1",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
+    },
+    {
+      "path": "tests/customer-liquid-v3-browser.cjs",
+      "status": "current",
+      "digest": "328a212f7f63bb361212a140b5df466684f3d413a201414ff1c1d5d2f9cab00d",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
+    },
+    {
+      "path": "tests/customer-liquid-v3.cjs",
+      "status": "current",
+      "digest": "4e848ec7acfc88ddae8fdc414d3d6d4e9c3ca466ef27705a1c11b9748e6043e3",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-liquid-v364.cjs",
-      "digest": "e383ba676d39ce859b2a8120db9409afc6be0b3702a5a8d0c8e0631993c07fcb",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "e383ba676d39ce859b2a8120db9409afc6be0b3702a5a8d0c8e0631993c07fcb",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-locale-v409-browser.cjs",
-      "digest": "698a1db7e07ab0380223cb5cc48f1a8840ea1feca885de40aff7851c91b21d84",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "698a1db7e07ab0380223cb5cc48f1a8840ea1feca885de40aff7851c91b21d84",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-locale-v409.cjs",
-      "digest": "595dd666d7a91175ad919d7bd47f2ea07afffbe04269042a39f86e67e6747f74",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "595dd666d7a91175ad919d7bd47f2ea07afffbe04269042a39f86e67e6747f74",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-magnetic-board-v362.cjs",
-      "digest": "120185d706be887cbdac83c138f3eb9d14186e6cc3692608f4b49444344a55b7",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "120185d706be887cbdac83c138f3eb9d14186e6cc3692608f4b49444344a55b7",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-mobile-v393-browser.cjs",
-      "digest": "98e7aa03e29038faa7bb1cf36e8c172231b488162b81363041889a96f14fa979",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "98e7aa03e29038faa7bb1cf36e8c172231b488162b81363041889a96f14fa979",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-mobile-v393.cjs",
-      "digest": "12d1e1a995568062cae297c9457aeb3546f7799deb3b196c61dc5693023660e0",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "12d1e1a995568062cae297c9457aeb3546f7799deb3b196c61dc5693023660e0",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-native-photo-input-v302.cjs",
-      "digest": "18e109a818a85df93326f65e20ad9fff86c561a9f1cc59e014e125b07e914867",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "18e109a818a85df93326f65e20ad9fff86c561a9f1cc59e014e125b07e914867",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-native-push-v426-browser.cjs",
-      "digest": "4cd99cd97305c4d0b28c6f7a5364a859bc72fe943dd6fa4c435a7a13e7dc3ae9",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "4cd99cd97305c4d0b28c6f7a5364a859bc72fe943dd6fa4c435a7a13e7dc3ae9",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-onboarding-v413.cjs",
-      "digest": "1fc60044d56c90d9304a40ea867be05ab80b90ae466df5f3ca2d2c1f5731577c",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "1fc60044d56c90d9304a40ea867be05ab80b90ae466df5f3ca2d2c1f5731577c",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-polish-v396-browser.cjs",
-      "digest": "461b01f36ef744c5dac05f8e7a425cfec312076251ec614c3f9a9c97d9a34355",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "461b01f36ef744c5dac05f8e7a425cfec312076251ec614c3f9a9c97d9a34355",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-polls-pilot-v432-browser.cjs",
-      "digest": "99e9485b988d29f466388611ef1f44b6a346f3b7fab281864da20b436dd0e0d8",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "99e9485b988d29f466388611ef1f44b6a346f3b7fab281864da20b436dd0e0d8",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-proof-delete-db-v392.cjs",
-      "digest": "3e7d8efeeb6a1ab7142a0219bcdbddf94debacea85d26adcd150d9a5b83060d7",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "3e7d8efeeb6a1ab7142a0219bcdbddf94debacea85d26adcd150d9a5b83060d7",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-proof-delete-db-v427.cjs",
-      "digest": "01466c79bd8c2997490d642b436281f1e661333a18848f1d6836c298c67e66f4",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "01466c79bd8c2997490d642b436281f1e661333a18848f1d6836c298c67e66f4",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-proof-delete-v392-browser.cjs",
-      "digest": "bfecae9ce163146f723e64bcb518c85d626733636da4eaab310e542754ed2b9a",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "bfecae9ce163146f723e64bcb518c85d626733636da4eaab310e542754ed2b9a",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-proof-delete-v392.cjs",
-      "digest": "31341c27dbe14551d98297a1eae4666a1af76a4c2681f29c0bd3db41c8250292",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "31341c27dbe14551d98297a1eae4666a1af76a4c2681f29c0bd3db41c8250292",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-proof-delete-v392.mjs",
-      "digest": "93f162c62799d1f2f872c6f7c775d0fc4e26be7ce45ddad8b3a4023bd36ada4d",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "93f162c62799d1f2f872c6f7c775d0fc4e26be7ce45ddad8b3a4023bd36ada4d",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-push-onboarding-v398-browser.cjs",
-      "digest": "85856dd3b740b9f22203844973902b9a91d6dbfcb1ccd18b9524c21adfa9dd3b",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "85856dd3b740b9f22203844973902b9a91d6dbfcb1ccd18b9524c21adfa9dd3b",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-push-routing-v363.cjs",
-      "digest": "da943d9ade42dd5ef62bf67e9ab6bccaf70ef56c0f0c13b11b08c4510e915dcf",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "da943d9ade42dd5ef62bf67e9ab6bccaf70ef56c0f0c13b11b08c4510e915dcf",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-read-recovery-v367.cjs",
-      "digest": "9259e8b2cf5d41b22d46765648f2c0bd0e453dc3b97550a7257166eb4cc44a1a",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "9259e8b2cf5d41b22d46765648f2c0bd0e453dc3b97550a7257166eb4cc44a1a",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-reels-v385-browser.cjs",
-      "digest": "c21ebb8cfb394a17714d8dae565b817bfa4b3afdad8ce7380a357ba066e57bd7",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "c21ebb8cfb394a17714d8dae565b817bfa4b3afdad8ce7380a357ba066e57bd7",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-release-contract.cjs",
-      "digest": "3ac2d2eb5e575501008ca79158befeea4d36a83bb03b6a2633c966683218cbf7",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "3ac2d2eb5e575501008ca79158befeea4d36a83bb03b6a2633c966683218cbf7",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-replan-auto-v327.mjs",
-      "digest": "47f51abcf4cb8f3e325abdcfc8dd039a478ba5eed420f1606894e194b68536ad",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "47f51abcf4cb8f3e325abdcfc8dd039a478ba5eed420f1606894e194b68536ad",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-roster-unlinked-v389.cjs",
-      "digest": "4a7b635545dbfbad20340c20d3d4107bf8e94264044d0aca83f713ab5f21282c",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "4a7b635545dbfbad20340c20d3d4107bf8e94264044d0aca83f713ab5f21282c",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-scroll-optics-v389-browser.cjs",
-      "digest": "a2fa6b1b3e3589a8d330895fea75b3143afdf923753f9da9349dfea31a9ccdfe",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "a2fa6b1b3e3589a8d330895fea75b3143afdf923753f9da9349dfea31a9ccdfe",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-session-rotation-browser.cjs",
-      "digest": "2a112eb6ac78c9d378bcf176f9214c32418f0a49c76eaee443824475ce69c660",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "2a112eb6ac78c9d378bcf176f9214c32418f0a49c76eaee443824475ce69c660",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-session-rotation.cjs",
-      "digest": "3300f9cd2c17be0a8a804bd9f5d7c571b50d4f0a079ed3cd9f6bc02e2c616ade",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "3300f9cd2c17be0a8a804bd9f5d7c571b50d4f0a079ed3cd9f6bc02e2c616ade",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-session-startup-v357.cjs",
-      "digest": "09aed78c0ebb15097fa46719b510c49070bea373d4d7cd049351abe33c3c929a",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "09aed78c0ebb15097fa46719b510c49070bea373d4d7cd049351abe33c3c929a",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-settings-heading-v427.cjs",
-      "digest": "b90eabeb80206ac8a01be46702b83b53755454a56194c842e13dbadbcb307966",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "b90eabeb80206ac8a01be46702b83b53755454a56194c842e13dbadbcb307966",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-shop-v414.cjs",
-      "digest": "e0a9213448addf866d62fcdddf55abd0f58a94be66dfcece02d5432a8759b414",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "e0a9213448addf866d62fcdddf55abd0f58a94be66dfcece02d5432a8759b414",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-stable-vaccine-photos-v259.cjs",
-      "digest": "72072fa773bc00b03a98af982bd7ad2ea9aa5f256ffab60527ea1a467850357a",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "72072fa773bc00b03a98af982bd7ad2ea9aa5f256ffab60527ea1a467850357a",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-surface-v361.cjs",
-      "digest": "35a64d4b8e931dcb480ffd839cf566d9873b1fec90daf555a8a54c11a60878e3",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "35a64d4b8e931dcb480ffd839cf566d9873b1fec90daf555a8a54c11a60878e3",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-taxi-cancel-v326.mjs",
-      "digest": "2c99234ffb09c56bc5c8905e183bbdd9e06be34c743cc583bbad1096a3bc0077",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "2c99234ffb09c56bc5c8905e183bbdd9e06be34c743cc583bbad1096a3bc0077",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-transient-reads-v391.cjs",
-      "digest": "5d4975d298168edb19250a487c6ad7ddb2635617863a60e22f37b269aae9e70f",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "5d4975d298168edb19250a487c6ad7ddb2635617863a60e22f37b269aae9e70f",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-vaccination-actions-v416-browser.cjs",
-      "digest": "b559930e3b7201e458959912c3f03db3f02477553931b1f5f4ad18a0d0a6968c",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "b559930e3b7201e458959912c3f03db3f02477553931b1f5f4ad18a0d0a6968c",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-vaccine-date-proof-v470.cjs",
-      "digest": "1d2f8c8cff9232b4003f9aaf6fc3f7d85a0e7b2a9cd7ccfabb2239340bf05a72",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "1d2f8c8cff9232b4003f9aaf6fc3f7d85a0e7b2a9cd7ccfabb2239340bf05a72",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-vaccine-v287.cjs",
-      "digest": "5e142733a7b342276e29d6f34b72f15f204b0d213714341c530cc9a67998f971",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "5e142733a7b342276e29d6f34b72f15f204b0d213714341c530cc9a67998f971",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-vaccine-wizard-v470-browser.cjs",
-      "digest": "ea6f855bbfac63cefd5525bc5efa77322fdfeab8a98eebb772862bd86c358ad7",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "ea6f855bbfac63cefd5525bc5efa77322fdfeab8a98eebb772862bd86c358ad7",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-weight-v415-browser.cjs",
-      "digest": "20f4876e9178c61727d5cb0fe4edb561165f6594f470586592d6297da553d99c",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "20f4876e9178c61727d5cb0fe4edb561165f6594f470586592d6297da553d99c",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/customer-welcome-v403-browser.cjs",
-      "digest": "a5c46ac55a24e7d6e2010c31b69683da778257ca3cf94e83e565bf1d90a5c599",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "a5c46ac55a24e7d6e2010c31b69683da778257ca3cf94e83e565bf1d90a5c599",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/loading-motion-v317.cjs",
-      "digest": "52bbed233f02935a8bcfa6a16dbf2252bae02870d0783943b598b4babd9542cd",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "52bbed233f02935a8bcfa6a16dbf2252bae02870d0783943b598b4babd9542cd",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/reservation-taxi-v327.mjs",
-      "digest": "39b13ad7307adee88e7a9cf7064440c66ca7b975c12f7572b1cf164f9acaec0b",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "39b13ad7307adee88e7a9cf7064440c66ca7b975c12f7572b1cf164f9acaec0b",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/security-access-v336.mjs",
-      "digest": "b869f9a4db3e64e2bb19861cf2b2481b852caa9fdbfa483d26cb05da27ea82ef",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "b869f9a4db3e64e2bb19861cf2b2481b852caa9fdbfa483d26cb05da27ea82ef",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/security-handlers-v336.mjs",
-      "digest": "f907968967b7135af1d5010ea01e8c0c3f650e72961a5812b76628f685adab3f",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "f907968967b7135af1d5010ea01e8c0c3f650e72961a5812b76628f685adab3f",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/taxi-directions-v329.mjs",
-      "digest": "d39802d375651b1e0a33527d95cfaa60841124ab363912c0cc9dffff1f0f613d",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "d39802d375651b1e0a33527d95cfaa60841124ab363912c0cc9dffff1f0f613d",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/taxi-notification-v326.cjs",
-      "digest": "eadd48a16aab0713acc8f405b8a171115521c7956b1b81c6dc2c3f1a4e322bf8",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "eadd48a16aab0713acc8f405b8a171115521c7956b1b81c6dc2c3f1a4e322bf8",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/taxi-notification-v329.cjs",
-      "digest": "739a8462d9842c62766705eea5eceb05a14cd9762eb4c28f07c29308a1679de8",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "739a8462d9842c62766705eea5eceb05a14cd9762eb4c28f07c29308a1679de8",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/telemetry-browser-v345.cjs",
-      "digest": "6b336c820dc7a2fd0ebebd4c8a9c8d2d84fd14266575a6439cd23bf65cfdf5fb",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "6b336c820dc7a2fd0ebebd4c8a9c8d2d84fd14266575a6439cd23bf65cfdf5fb",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/telemetry-db-v345.cjs",
-      "digest": "462f14de8afa7b29cb406af3056d5fb8779b359db864019dcd273b21e6d58069",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "462f14de8afa7b29cb406af3056d5fb8779b359db864019dcd273b21e6d58069",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/vaccination-first-review-l4-v420.cjs",
-      "digest": "94ac4b21ee17f63cb71ccfe1eb6655096694f87c0d41bc4944e3386ba79af6d1",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "94ac4b21ee17f63cb71ccfe1eb6655096694f87c0d41bc4944e3386ba79af6d1",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     },
     {
       "path": "tests/vaccine-push-batch-v343.cjs",
-      "digest": "41e57eaa644c86b8bf7b46a2d2634dfadf6f2239a559d1eccf7a3123dba2ddbd",
       "status": "current",
-      "evidence": "Existing test unchanged by the seasonal opacity-only patch; required CI remains enabled."
+      "digest": "41e57eaa644c86b8bf7b46a2d2634dfadf6f2239a559d1eccf7a3123dba2ddbd",
+      "evidence": "Existing exact assertion and fixture retained; no supported flow or acceptance contract altered."
     }
   ]
 }
