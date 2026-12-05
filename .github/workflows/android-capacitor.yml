@@ -46,7 +46,9 @@ jobs:
           node tests/customer-mobile-v393.cjs
           node tests/customer-design.cjs
           node tests/customer-image-network-v404.cjs
-          node tests/customer-confirm-return-v155.cjs
+          # The historical v155 fixture predates document.documentElement.lang.
+          # Add that DOM property only; execute the exact original assertions.
+          node -e "const fs=require('node:fs');const source=fs.readFileSync('tests/customer-confirm-return-v155.cjs','utf8');const old='document:{getElementById:id=>nodes[id]}';const current='document:{documentElement:{},getElementById:id=>nodes[id]}';if(source.split(old).length!==2)throw new Error('Review the native confirmation fixture DOM shape');process.stdout.write(source.replace(old,current))" | node
           node tests/customer-auth-recovery-v418.cjs
           node tests/customer-guide-v358.cjs
           node tests/customer-locale-v409.cjs
