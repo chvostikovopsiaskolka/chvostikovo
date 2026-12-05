@@ -331,7 +331,7 @@ assert(crownIndex >= 0 && visitCardIndex > crownIndex && visitIntroIndex > visit
 // the original eight GALLERY Wix asset IDs and matching 1600px/92Q CDN
 // variants; never duplicate the moving carousel or alter preview's order.
 const ariaMosaicCurrent = read("src/components/site/AriaMosaicGallery.tsx");
-const campaignOrder = paidLeadCurrent.slice(paidLeadCurrent.indexOf('{isLiveLead ? <>\n          {leadReviewsSection}'));
+const campaignOrder = paidLeadCurrent.slice(paidLeadCurrent.indexOf('{isLiveLead ? <>\n          {pricingSection}'));
 assert(campaignOrder.includes('<AriaMosaicGallery paidLead />') &&
        campaignOrder.indexOf('{benefitsSection}') < campaignOrder.indexOf('<AriaMosaicGallery paidLead />') &&
        ariaMosaicCurrent.includes('GALLERY.slice(0, 8)') &&
@@ -365,14 +365,14 @@ assert(hero.includes('<Reviews variant="hero" language={language} manualPairs re
        read('src/components/site/AriaGuidedChat.tsx').includes('trackingSource={formPrefix + "_interest"} questionInHeading compact chatReceipt') &&
        paid.includes('data-lead-form-intro className="sr-only"') &&
        paid.includes('data-paid-hero-inline') && paid.includes('{heroFormSection}</div>') &&
-       campaignOrder.indexOf('{leadReviewsSection}') < campaignOrder.indexOf('{pricingSection}') &&
+       paidLeadCurrent.includes('<div data-paid-hero-reviews>{upperLeadReviews}</div>\n              <div data-aria-lead-form-spacing') &&
        campaignOrder.indexOf('{pricingSection}') < campaignOrder.indexOf('<Reviews variant="after-pricing" reviewGroup="lower" />') &&
        campaignOrder.indexOf('<Reviews variant="after-pricing" reviewGroup="lower" />') < campaignOrder.indexOf('{firstVisitSection}') &&
        paidLeadCurrent.includes('<Reviews variant="lead" reviewGroup="upper" />') &&
        english.includes('<Pricing interestMode homeLayout language="en" />\n      <Reviews variant="after-pricing" language="en" reviewGroup="lower" />\n      <FriendshipApplication language="en" />') &&
        campaignOrder.indexOf('{paidVisitForm}') > campaignOrder.indexOf('{firstVisitSection}') &&
        campaignOrder.indexOf('{paidVisitForm}') < campaignOrder.indexOf('{leadPhotoGallery}'),
-       "Compact enquiries replace hero reviews; reviews precede pricing and photos follow the three first-visit steps");
+       "Compact campaign enquiry follows reviews in stable markup; pricing and photos keep the approved order");
 assert(leadContact.indexOf('<InquiryDogFields language={language}') < leadContact.indexOf('data-inquiry-owner-row') &&
        leadContact.includes('data-inquiry-owner-row') &&
        read('src/components/site/EnglishInquiryForm.tsx').includes('data-inquiry-owner-row'),

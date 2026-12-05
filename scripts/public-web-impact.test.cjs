@@ -118,6 +118,12 @@ test('content scope proves map/copy and the bounded paid section permutation',()
  assert.equal(contentFileOnly(files[1],accepted,split),false);
  assert.equal(orderProof(split.replace('reviewGroup="lower"','reviewGroup="upper"')),null);
  assert.equal(orderProof(split.replace('{firstVisitSection}','{leadReviewsSection}')),null);
+ const stable='<div data-paid-hero-reviews>{upperLeadReviews}</div>\n              <div data-aria-lead-form-spacing';
+ const pinned=reorderedChecker.replace('          {leadReviewsSection}\n','').replace('{isLiveLead ? <>',stable+'>\n{isLiveLead ? <>');
+ assert.deepEqual(orderProof(pinned)?.order,orderProof(reorderedChecker).order);
+ assert.equal(contentFileOnly(files[1],reorderedChecker,pinned),false,'structural layout must use full checks');
+ assert.equal(orderProof(pinned.replace(stable,'{mobilePaidHero && reviews}')),null,'do not trust a JS-only order');
+
 });
 
 

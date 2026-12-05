@@ -2298,7 +2298,7 @@ body:has([data-form-dialog], [data-aria-chat], [data-aria-panel], [data-stand-li
   .aria-brand-experiment.lead-brand-live [data-aria-guide][data-aria-lead-chat]:not(:has([data-aria-chat-lead], [data-aria-chat], [data-aria-panel])) {
     bottom: max(12px, calc(env(safe-area-inset-bottom, 0px) - 6px));
   }
-  .aria-brand-experiment.lead-brand-live[data-lead-mobile-hero] [data-paid-hero-reviews] > #recenzie {
+  .aria-brand-experiment.lead-brand-live [data-paid-hero-reviews] > #recenzie {
     padding-block: 12px 8px;
   }
   /* Reclaim whitespace while the first notice shares the screen with the

@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "d9e374f1e633037cca5db2d2db63f4819d21143e",
-  "fingerprint": "35c534a54bdba6c17f2e8b6d4acb870a2e48bafed7f8437cc221874f2c1e5bc2",
+  "fingerprint": "3ca5bbadfdab4eafd5162bef89166f29b5c96f722bd80cfc39b1442348b6806a",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared review UI plus puppy layout, portrait framing and benefit copy. Existing selector retains full web scope for shared runtime; forms, analytics, PWA and photo bytes are unchanged.",
+  "scopeEvidence": "Shared review UI, puppy hero/benefits, and stable paid initial order. Existing selector retains full web scope for shared runtime; forms, analytics, PWA and photo bytes are unchanged.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -24,9 +24,9 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "c7b794609e2793a40960cfa637c315ff9fe0a19dfecc476abfaa50a320111a6b",
+      "digest": "8e3d3996cbc78e8a5ffded30220c81a001362f90af31a7f43b645b9213ba6432",
       "status": "updated",
-      "evidence": "Prior WebKit build shows the Monty/Arsi wrap copy centered before hydration. Exact public HOME test holds JavaScript until CSS and initial portraits are available, checks the real pair on HOME and Puppy and samples every animation frame while releasing hydration. Existing Puppy layout asserts the direct photos-to-Monty gap, approved image bytes and benefits before pricing.",
+      "evidence": "Prior WebKit build shows the Monty/Arsi wrap copy centered before hydration. Exact public HOME test holds JavaScript until CSS and initial portraits are available, checks the real pair on HOME, Puppy and paid LEAD, and samples every animation frame while releasing hydration. Existing Puppy layout asserts the direct photos-to-Monty gap, approved image bytes and benefits before pricing.",
       "approvedContract": "Kevin and Teo are centered from the initial HOME markup onward, with no intermediate pair. Manual swipe, both circular directions and visual side cards remain.",
       "securityPreserved": true,
       "assertions": [
@@ -39,6 +39,11 @@
           "scenario": "Puppy photos, checker and benefits",
           "before": "Three orange labels separate the portraits from Monty; the right original image draws into the very edge; the benefits follow pricing.",
           "after": "No label strip, measured gap before Monty, 5% right portrait inset with identical source bytes, same benefits before pricing and pricing still before lower reviews."
+        },
+        {
+          "scenario": "Paid campaign stable enquiry position",
+          "before": "Server HTML renders Monty and the form above the reviews until a browser width effect moves the reviews.",
+          "after": "A single reviews node precedes the same Monty form from static HTML through hydration and viewport resize; both form anchors and the enquiry state remain."
         }
       ],
       "retained": [
@@ -48,14 +53,27 @@
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Independent public Home at 390 and 1280, Puppy at 390. Same-origin assets and normal CSS only; hold scripts without denying images, use no UI input, release and assert actual native geometry during paint."
+        "evidence": "Independent Home and paid LEAD at 390 and 1280, Puppy at 390. Same-origin assets and normal CSS only; hold scripts without denying images, use no UI input, release and assert actual native geometry during paint."
       }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
-      "status": "current",
-      "digest": "653f0da4d6e8af4421cd9c0cd6f2f3d97603ab992641febf6e470b4d44c213e1",
-      "evidence": "Unchanged selector and fallback tests; shared review layout and browser regression remain eligible for all required gates."
+      "status": "updated",
+      "digest": "cdaa66024d9ca11c27ed9a9c5b0f0269ed1e21c5dc9e54fc7d53fe59e1d7dd7b",
+      "evidence": "Layout contract recognises the exact paid stable Hero and retains the full-check boundary; tests still reject missing review wrappers and all prior unsafe patterns.",
+      "approvedContract": "Read a stable static paid Hero before pricing; a structural change is never content-only.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Paid layout allowlist",
+          "before": "Proof allowed only legacy review section immediately before pricing.",
+          "after": "Proof accepts one exact stable reviews wrapper before the Hero form; arbitrary move and conditional reordering are rejected."
+        }
+      ],
+      "retained": [
+        "Refuse functional and unsafe changes for content-only scope",
+        "Historical supported layouts and exact fallback checks"
+      ]
     }
   ]
 }

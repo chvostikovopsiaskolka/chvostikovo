@@ -488,12 +488,12 @@ async function assertCookieChoices(page) {
 // Campaign content-flow contract: preserve the shared cookie/funnel/widget checks,
 // replace only the superseded section-order and hidden-form assertions below.
 // Reuse the TEST chat on paid LEAD; verify only the new route wiring with isolated transports.
-// The layout switches DOM order on paid mobile without remounting the form.
+// The same paid review and form nodes retain their initial order at every viewport.
 function campaignSectionIds(elements){
   return elements.flatMap(el=>el.review?[el.id,'recenzie']:[el.id]);
 }
 async function assertPaidHeroSwap(page,width){
-  await page.waitForFunction(w=>document.querySelector('.aria-brand-experiment.lead-brand-live')?.hasAttribute('data-lead-mobile-hero')===(w<640),width);
+  await page.waitForFunction(w=>innerWidth===w&&!!document.querySelector('.lead-brand-live [data-paid-hero-reviews] > #recenzie'),width);
   const state=await page.evaluate(()=>{
     const reviews=document.getElementById('recenzie'),form=document.getElementById('aria-hero-form');
     const hero=document.querySelector('section.hero-safe-top'),guide=document.querySelector('.lead-brand-live [data-aria-guide]');
@@ -502,13 +502,11 @@ async function assertPaidHeroSwap(page,width){
     const cards=[...reviews.querySelectorAll('[data-review-pair="0"] > figure')];
     const pictures=document.querySelector('[data-lead-hero-photos]');
     const [first,second]=cards.map(e=>e.getBoundingClientRect());
-    const mobile=innerWidth<640;
     return {
       single:document.querySelectorAll('#recenzie').length===1&&document.querySelectorAll('#aria-hero-form').length===1&&document.querySelectorAll('#aria-first-visit-form').length===1&&form.querySelectorAll('[data-lead-step-form]').length===1,
       lower:pricing.nextElementSibling===lower&&lower.nextElementSibling?.id==='lead-first-visit',
       deck:cards.map(c=>c.querySelector('figcaption')?.textContent.trim()).join('|')==='Danka & Kevin|Daniel & Teo',
-      mobileOrder:!mobile||(hero.contains(reviews)&&follows(pictures,reviews)&&follows(reviews,form)&&second?.top>=first?.bottom-1&&reviews.getBoundingClientRect().bottom<=form.getBoundingClientRect().top+1),
-      desktopOrder:mobile||(follows(form,reviews)&&!hero.contains(reviews)&&reviews.nextElementSibling===pricing),
+      stableOrder:hero.contains(reviews)&&hero.contains(form)&&follows(pictures,reviews)&&follows(reviews,form)&&second?.top>=first?.bottom-1&&reviews.getBoundingClientRect().bottom<=form.getBoundingClientRect().top+1&&hero.nextElementSibling===pricing,
       launcher:!!guide&&!hero.contains(guide)&&!document.querySelector('[data-paid-aria-slot]')&&getComputedStyle(guide).position==='fixed',
     };
   });
@@ -1221,7 +1219,7 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
   await breed.fill(marker);
   for(const [width,height] of [[1280,900],[390,844]]){
     await page.setViewportSize({width,height});
-    await page.waitForFunction(w=>document.querySelector('.aria-brand-experiment.lead-brand-live')?.hasAttribute('data-lead-mobile-hero')===(w<640),width);
+    await page.waitForFunction(w=>innerWidth===w&&!!document.querySelector('.lead-brand-live [data-paid-hero-reviews] > #recenzie'),width);
     if(await breed.inputValue()!==marker||await form.getAttribute('data-lead-step')!=='2')throw Error('Changing paid Hero breakpoint reset the single form or its data');
   }
   await breed.fill('');
@@ -2188,7 +2186,7 @@ async function assertReviewExcerpts(page,url) {
     for (const reviewWidth of [320, 390, 1280]) {
       await page.setViewportSize({ width: reviewWidth, height: 900 });
       if(url.pathname==='/psia-skolka-kosice/') {
-        await page.waitForFunction(w=>document.querySelector('.lead-brand-live')?.hasAttribute('data-lead-mobile-hero')===(w<640),reviewWidth);
+        await page.waitForFunction(w=>innerWidth===w&&!!document.querySelector('.lead-brand-live [data-paid-hero-reviews] > #recenzie'),reviewWidth);
       }
 
       if (url.pathname !== '/test-aria/') {
@@ -2351,7 +2349,7 @@ async function assertPublicReviews(page,url) {
       await page.waitForFunction(width => innerWidth===width && matchMedia('(min-width: 1024px)').matches===(width>=1024),reviewWidth);
 
       if(url.pathname==='/psia-skolka-kosice/') {
-        await page.waitForFunction(w=>document.querySelector('.lead-brand-live')?.hasAttribute('data-lead-mobile-hero')===(w<640),reviewWidth);
+        await page.waitForFunction(w=>innerWidth===w&&!!document.querySelector('.lead-brand-live [data-paid-hero-reviews] > #recenzie'),reviewWidth);
       }
       // Reset actual native tracks before measuring initial peek; earlier
       // vertical scroll tests may have moved their horizontal position. WebKit
@@ -2567,7 +2565,7 @@ async function assertPuppyHeroPortraits(page) {
 }
 async function assertPublicReviewFirstPaint(browser,engine) {
   const selector='#recenzie [data-review-depth]';
-  for(const [route,width] of [['/',390],['/',1280],['/psia-skolka-pre-steniatka/',390]]){
+  for(const [route,width] of [['/',390],['/',1280],['/psia-skolka-pre-steniatka/',390],['/psia-skolka-kosice/',390],['/psia-skolka-kosice/',1280]]){
     const context=await browser.newContext({viewport:{width,height:844},isMobile:width<640,hasTouch:width<640});
     let resume;
     const scriptGate=new Promise(resolve=>{resume=resolve;});
@@ -2601,6 +2599,16 @@ async function assertPublicReviewFirstPaint(browser,engine) {
           images:[...covering.querySelectorAll('img')].map(img=>[img.alt,img.loading,img.complete&&img.naturalWidth>0]),
         };
       };
+      const paid=route==='/psia-skolka-kosice/';
+      if(paid){
+        const initialOrder=await page.evaluate(()=>{
+          const reviews=document.getElementById('recenzie'),form=document.getElementById('aria-hero-form');
+          window.__firstPaidForm=form;
+          return !!reviews&&!!form&&reviews.getBoundingClientRect().bottom<=form.getBoundingClientRect().top+1&&
+            Boolean(reviews.compareDocumentPosition(form)&Node.DOCUMENT_POSITION_FOLLOWING);
+        });
+        if(!initialOrder)throw Error('Paid Monty form appeared before reviews while JavaScript was held at '+width);
+      }
       const first=await track.evaluate(measure);
       if(!first||first.pair!=='0'||!first.centered||first.names.join('|')!=='Danka & Kevin|Daniel & Teo')
         throw Error('Wrong initial review pair '+route+' '+width+': '+JSON.stringify(first));
@@ -2628,6 +2636,10 @@ async function assertPublicReviewFirstPaint(browser,engine) {
       await page.waitForFunction(selector=>document.querySelector(selector)?.getAttribute('data-review-loop-ready')==='true',selector);
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
       const after=await track.evaluate(measure);
+      if(paid&&!await page.evaluate(()=>{
+        const reviews=document.getElementById('recenzie'),form=document.getElementById('aria-hero-form');
+        return form===window.__firstPaidForm&&reviews.getBoundingClientRect().bottom<=form.getBoundingClientRect().top+1;
+      }))throw Error('Paid review/form order or original form node changed during hydration at '+width);
       const frames=await page.evaluate(()=>{window.__recordHomeReviewPaint=false;return window.__homeReviewPaintFrames;});
       if(!after||after.pair!=='0'||!after.centered||!after.images.every(i=>i[2])||!frames.length||frames.some(i=>i!=='0'))
         throw Error('Review carousel shifted during hydration '+route+' '+width+': '+JSON.stringify({after,frames}));
@@ -4492,7 +4504,7 @@ async function assertReviewCandidate(browser,engine){
               await enquiry.getByRole('button', { name: 'Späť' }).click();
               const hasCorrectOrder = await page.evaluate(() => {
                 const ids = window.location.pathname === '/psia-skolka-kosice/'
-                  ? [...(innerWidth<640?['recenzie','aria-hero-form']:['aria-hero-form','recenzie']), 'lead-pricing', 'recenzie-dalsie', 'lead-first-visit', 'aria-first-visit-form', 'lead-photo-carousel', 'aria-caretakers', 'aria-about',
+                  ? ['recenzie','aria-hero-form', 'lead-pricing', 'recenzie-dalsie', 'lead-first-visit', 'aria-first-visit-form', 'lead-photo-carousel', 'aria-caretakers', 'aria-about',
                       'aria-puppy-check', 'lead-requirements', 'lead-benefits', 'aria-mosaic', 'lead-faq']
                   : ['recenzie', 'aria-caretakers', 'aria-about', 'aria-early-faq', 'aria-mosaic',
                      'lead-benefits', 'lead-pricing', 'lead-requirements', 'lead-faq',
