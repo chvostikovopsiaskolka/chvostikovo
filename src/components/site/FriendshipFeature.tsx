@@ -23,7 +23,7 @@ export function FriendshipFeature({ language = "sk", embedded = false, ctaLabel,
         className="h-[275px] w-full object-cover object-[50%_53%] sm:h-[340px] md:h-[345px] lg:h-[390px]"
       />
       <div className="px-6 py-7 text-center sm:px-9 sm:py-10 md:text-left lg:px-12">
-        <p className="font-display text-xs font-bold uppercase tracking-[0.15em] text-coral-dark">
+        <p className={"font-display text-xs font-bold uppercase tracking-[0.15em] text-coral-dark" + (applicationMode ? " text-center" : "")}>
           {applicationMode ? (isEnglish ? "Daycare application" : "Prihláška do škôlky") : isEnglish ? "More than playtime" : "Viac než len hra"}
         </p>
         <h2 className="mt-3 font-display text-2xl font-bold leading-tight text-forest sm:text-3xl lg:text-4xl">
