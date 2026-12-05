@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "002eabd6505fcf65d8d24b7a893bcd60780c7fc3",
-  "fingerprint": "4aa01af611c375df82eaba1ef7509aaff1f62e931bff605e907e77a3a667b8e4",
+  "fingerprint": "d4c28bf1bbdded80b7392316ed69dd42035345e76d8d781969a11af08871d5e1",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared marketing components, styling, forms presentation, a new paid section order and revised fixture select the full existing web and form gates. No customer app, backend, business terms, ad settings or request semantics changed.",
@@ -43,6 +43,11 @@
           "scenario": "Stable WebKit puppy and review interactions",
           "before": "The check anchor moved as certificate previews loaded; off-screen synthetic clicks could fail to move the smooth review track.",
           "after": "Native FAQ click lands on the correct hash with original 140px bound while image dimensions are reserved. Visible real pointer actions cover review pagination and wraps; existing geometry, keyboard, reduced motion and blocked-storage checks stay."
+        },
+        {
+          "scenario": "Independent browser consent and map fixtures",
+          "before": "The consent fixture could target an obscured page after policy popup; long-page map preparation depended on unrelated root scroll sampling.",
+          "after": "After policy popup closes, use real pointer activation instead of touch synthesis and verify necessary only. Map fixture stabilizes its own rectangle after fonts settle; all functional opt-in, iframe clicks and revocation remain checked."
         }
       ],
       "retained": [
@@ -50,9 +55,9 @@
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "After existing form interactions, center and use real review controls instead of firing off-screen DOM clicks; wait for hydrated Home dock before dismissing recreated consent fixture. Keep actual conversion and consent checks."
+        "evidence": "After existing form interactions, center and use real review controls instead of firing off-screen DOM clicks; wait for hydrated Home dock before dismissing recreated consent fixture. Keep actual conversion and consent checks. Existing consent test uses an actual click after policy popup; map waits on font-ready and target geometry, never force-clicks."
       },
-      "digest": "794ef8491018ca14122b2f25fc6216c66868c2ef42a1f9fce3724561b2b15a95",
+      "digest": "5ea13473ce761851ee5d46ce74f89de9ba2074322e5dcaecffe41fc039a1b7ec",
       "approvedContract": "Marek approved shared contact, pricing, Puppy and paid landing polish with unchanged forms and marketing measurement.",
       "securityPreserved": true
     },

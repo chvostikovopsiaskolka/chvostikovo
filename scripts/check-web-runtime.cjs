@@ -102,11 +102,13 @@ async function centerFixtureControl(control) {
       const started=performance.now();let stableSince=started,last=null;
       const settle=now=>{
         if(!el.isConnected){reject(new Error('Fixture control detached while centering'));return;}
-        const r=el.getBoundingClientRect(),current=[r.left,r.top,r.width,r.height,scrollX,scrollY];
+        const r=el.getBoundingClientRect(),current=[r.left,r.top,r.width,r.height];
         if(last&&current.some((value,index)=>Math.abs(value-last[index])>0.5))stableSince=now;
         last=current;
+        // Scroll anchoring can adjust document scroll while keeping this
+        // target stable. Later native hit-testing still checks the exact target.
         if(now-stableSince>=150){resolve();return;}
-        if(now-started>3000){reject(new Error('Fixture control did not settle before interaction'));return;}
+        if(now-started>5000){reject(new Error('Fixture control did not settle before interaction: '+JSON.stringify({rect:current,scrollY,tag:el.tagName,role:el.getAttribute('role'),action:el.getAttribute('data-cookie-action')})));return;}
         requestAnimationFrame(settle);
       };
       requestAnimationFrame(settle);
@@ -371,8 +373,14 @@ async function assertSlimCookieFirstVisit(browser,engine) {
       await notice.getByRole('switch').first().waitFor({state:'visible'});
       const choices=await notice.getByRole('switch').evaluateAll(nodes=>nodes.map(el=>[el.getAttribute('aria-checked'),el.disabled]));
       if(JSON.stringify(choices)!==JSON.stringify([['true',true],['false',false],['false',false],['false',false]])||await page.evaluate(()=>localStorage.getItem('chvostikovo-cookies')!==null))throw new Error('Opening first-visit settings grants consent '+route);
-      await activateFixtureControl(notice.locator('[data-cookie-action="necessary"]'));
-      await notice.waitFor({state:'hidden'});
+      // Exercise a real pointer on the already-visible settings control.
+      // Keep that action independent of touch synthesis after popup/resize.
+      const necessary=notice.locator('[data-cookie-action="necessary"]');
+      await centerFixtureControl(necessary);
+      await necessary.click({timeout:5000});
+      await notice.waitFor({state:'hidden',timeout:10000}).catch(async error=>{
+        throw Error('Necessary-only setting did not close the hydrated dialog '+route+' '+String(error));
+      });
       const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('chvostikovo-cookies')));
       if(!saved?.necessary||saved.functional||saved.analytics||saved.marketing)throw new Error('Necessary-only choice changed '+route);
       console.log('PASS '+engine+' slim first-visit notice '+route+' 320/360/390/430/1440');
@@ -1476,6 +1484,7 @@ async function assertFooterMapGeometry(browser, engine) {
       try {
         await page.goto(new URL(route,base).href,{waitUntil:'domcontentloaded',timeout:40000});
         const map = page.locator('footer [data-footer-map]');
+        await page.evaluate(()=>document.fonts.ready);
         await map.waitFor({state:'visible'});
         if (await map.count()!==1 || await map.locator('iframe').count()!==0 ||
             await map.getByRole('button',{name:/Otvoriť nastavenia cookies|Open cookie settings/}).count()!==1)
