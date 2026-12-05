@@ -208,7 +208,7 @@ async function coldBootProof(browser,engine){
     },motion);
     assert(await page.locator('.customer-boot-paws-v474 svg').evaluateAll(nodes=>nodes.some(e=>parseFloat(getComputedStyle(e).opacity)>.1)),'paws remain visible in both motion modes');
     const hat=await boot.locator('.customer-boot-portrait-v483').evaluate(e=>{const s=getComputedStyle(e,'::after'),r=e.getBoundingClientRect(),m=new DOMMatrix(s.transform);return{top:parseFloat(s.top)/r.height,angle:Math.atan2(m.b,m.a)*180/Math.PI,art:s.backgroundImage,width:parseFloat(s.width)/r.width};});
-    assert(Math.abs(hat.top+.34)<.005&&Math.abs(hat.angle+11)<.01&&Math.abs(hat.width-1.28)<.01&&hat.art.includes('svg'),'existing hat sits slightly higher and follows the head tilt: '+JSON.stringify(hat));
+    assert(Math.abs(hat.top+.41)<.005&&Math.abs(hat.angle+11)<.01&&Math.abs(hat.width-1.28)<.01&&hat.art.includes('svg'),'existing cold-start hat sits above the eyes and follows the head tilt: '+JSON.stringify(hat));
     await page.screenshot({path:path.join(out,`loading-${engine.name()}-${width}-${locale}-${motion}.png`),animations:'allow'});
     assert.equal(await page.evaluate(()=>{loading(false);return document.getElementById('loading').classList.contains('hidden')}),true,'loading finishes synchronously without waiting for Aria');
     assert.deepEqual(errors,[]);

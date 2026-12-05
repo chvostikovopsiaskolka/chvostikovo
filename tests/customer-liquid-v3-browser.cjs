@@ -339,28 +339,33 @@ async function assertCalendarGlow(browser,engine){
    await page.evaluate(locale=>{window.ChvostikovoLocale.setLanguage(locale);renderAll();loading(false);},locale);
    const overview=page.locator('#customerWinterLights-overview .winter-lit-bulb');
    assert.equal(await overview.count(),8);
-   await page.emulateMedia({reducedMotion:'no-preference'});
-   await page.locator('#bookingDockSettingsV485').click();
-   const toggle=page.getByRole('checkbox',{name:locale==='en'?'Twinkling lights':'Preblikávanie svetielok'});
-   await toggle.uncheck();
-   assert(await overview.evaluateAll(ns=>ns.every(e=>!e.getAnimations().length)));
-   await toggle.check();
-   assert(await overview.evaluateAll(ns=>ns.every(e=>e.getAnimations().length===1)));
-   await page.locator('#bookingDockMenuV485 .booking-dock-close').click();
-   await page.emulateMedia({reducedMotion:'reduce'});
+   assert(await overview.evaluateAll(ns=>ns.every(e=>getComputedStyle(e).animationName==='customer-winter-glow-soft')));
+   for(const motion of ['no-preference','reduce']){
+    await page.emulateMedia({reducedMotion:motion});
+    await page.locator('#bookingDockSettingsV485').click();
+    const settings=page.locator('#bookingDockMenuV485');
+    assert.equal(await settings.getByRole('checkbox',{name:locale==='en'?'Twinkling lights':'Preblikávanie svetielok'}).count(),0);
+    assert(await settings.getByRole('switch',{name:locale==='en'?'Notifications':'Upozornenia'}).isVisible());
+    await settings.locator('.booking-dock-close').click();
+   }
    await page.locator('#bookingOverviewActionV485').click();
    const strand=page.locator('#customerWinterLights-calendar'),glows=strand.locator('.winter-lit-bulb');
    await strand.waitFor();assert.equal(await glows.count(),8);
    assert(await strand.evaluate(e=>e.getAttribute('aria-hidden')==='true'&&getComputedStyle(e).pointerEvents==='none'));
    const geometry=await strand.boundingBox(),background=await strand.evaluate(e=>getComputedStyle(e).backgroundImage);
-   const staticValues=()=>glows.evaluateAll(ns=>ns.map(e=>({opacity:getComputedStyle(e).opacity,animations:e.getAnimations().length,rect:e.getBoundingClientRect().toJSON()})));
-   const reduced=await staticValues();assert(reduced.every(v=>v.animations===0&&Number(v.opacity)>=.4));
-   await page.waitForTimeout(100);assert.deepEqual(await staticValues(),reduced,'reduced-motion lights are truly static');
+   const soft=await glows.evaluateAll(async ns=>{await Promise.all(ns.map(e=>e.getAnimations()[0].ready));return ns.map(e=>{
+    const a=e.getAnimations()[0],t=a.effect.getTiming(),opacities=a.effect.getKeyframes().map(k=>Number(k.opacity)),rect=e.getBoundingClientRect().toJSON();
+    a.pause();a.currentTime=900;const first=Number(getComputedStyle(e).opacity);
+    a.currentTime=2600;const second=Number(getComputedStyle(e).opacity);
+    return {duration:t.duration,iterations:t.iterations,opacities,rect,first,second,stable:JSON.stringify(rect)===JSON.stringify(e.getBoundingClientRect().toJSON())};
+   });});
+   assert(soft.every(v=>v.duration*v.iterations<=5000&&v.opacities.every(o=>o>=.78&&o<=.94)&&v.stable));
+   assert(soft.some(v=>Math.abs(v.first-v.second)>.025),'reduced motion retains only a restrained change in intensity');
    await strand.screenshot({path:path.join(out,`glow-${engine}-${width}-${locale}-reduce.png`),animations:'allow'});
    await page.emulateMedia({reducedMotion:'no-preference'});
    const timings=await glows.evaluateAll(async ns=>{await Promise.all(ns.map(e=>e.getAnimations()[0].ready));return ns.map(e=>{const a=e.getAnimations()[0];a.pause();const t=a.effect.getTiming();return{duration:t.duration,delay:t.delay,iterations:t.iterations,total:t.duration*t.iterations+t.delay};});});
    assert.equal(new Set(timings.map(t=>t.delay)).size,8,'each bulb has a distinct rhythm');
-   assert(timings.every(t=>!Number.isFinite(t.iterations)&&t.duration>=1800),'gentle repeating cadence');
+   assert(timings.every(t=>t.duration>=1800&&t.duration*t.iterations<=5000),'gentle cadence ends within five seconds');
    const sample=t=>glows.evaluateAll((ns,t)=>{ns.forEach(e=>e.getAnimations()[0].currentTime=t);return ns.map(e=>Number(getComputedStyle(e).opacity));},t);
    const calls=await page.evaluate(()=>window.__calls.length);
    const first=await sample(900),a=PNG.sync.read(await strand.screenshot({path:path.join(out,`glow-${engine}-${width}-${locale}-phase-a.png`),animations:'allow'}));
@@ -375,10 +380,13 @@ async function assertCalendarGlow(browser,engine){
    await glows.evaluateAll(ns=>window.__winterGlowNodes=ns);
    await page.evaluate(()=>renderAll());
    assert(await glows.evaluateAll(ns=>ns.length===8&&ns.every((e,i)=>e===window.__winterGlowNodes[i]&&e.getAnimations()[0]?.playState==='paused')),'redraw preserves nodes without restarting the sampled animation');
-   await page.emulateMedia({reducedMotion:'reduce'});assert.deepEqual(await staticValues(),reduced);
+   await page.emulateMedia({reducedMotion:'reduce'});
+   assert(await glows.evaluateAll(ns=>ns.every(e=>getComputedStyle(e).animationName==='customer-winter-glow-soft')));
+   await glows.evaluateAll(ns=>ns.forEach(e=>e.getAnimations()[0]?.finish()));
+   assert(await glows.evaluateAll(ns=>ns.every(e=>!e.getAnimations().length&&Math.abs(Number(getComputedStyle(e).opacity)-.88)<.01)),'halos settle at constant opacity');
    await page.clock.setFixedTime(new Date('2027-01-01T10:00:00Z'));await page.evaluate(()=>renderAll());
    assert.equal(await page.locator('.winter-lit-bulb').count(),0,'outside December both strand and halos are removed');
-   assert.deepEqual(errors,[]);console.log('PASS shared twinkle, static stockings, reduced motion, pause switch, redraw/no requests',engine,width,locale,JSON.stringify({changed,outside}));
+   assert.deepEqual(errors,[]);console.log('PASS short twinkle, static stockings, softer reduced motion, no switch, redraw/no requests',engine,width,locale,JSON.stringify({changed,outside}));
   }finally{await context.close();}
  }
 }

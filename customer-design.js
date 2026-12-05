@@ -4,8 +4,6 @@
   if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('customer-android');
   const byId = id => document.getElementById(id);
   const icon = name => `<svg aria-hidden="true"><use href="#ci-${name}"/></svg>`;
-  const lightsPreference='customer-winter-lights-paused';
-  try{document.documentElement.toggleAttribute('data-winter-paused',localStorage.getItem(lightsPreference)==='1');}catch{}
   let modalReturn = null;
   let rosterDate = null;
   let cancellationResolveV326 = null;
@@ -603,18 +601,6 @@
         const label=bookingDockLabelV485('Upozornenia','Notifications');notifications.children[1].textContent=label;
         const push=notifications.querySelector('button');push.setAttribute('aria-label',label);
         push.setAttribute('aria-checked',String(!!state.pushEnabled));push.classList.toggle('active',!!state.pushEnabled);
-
-        if(document.documentElement.classList.contains('customer-winter-v480')){
-          const row=document.createElement('label');row.className='booking-dock-row winter-lights-setting';
-          const title=document.createElement('span');title.textContent=bookingDockLabelV485('Preblikávanie svetielok','Twinkling lights');
-          const toggle=document.createElement('input');toggle.type='checkbox';
-          toggle.checked=!document.documentElement.hasAttribute('data-winter-paused');
-          toggle.addEventListener('change',()=>{
-            document.documentElement.toggleAttribute('data-winter-paused',!toggle.checked);
-            try{localStorage.setItem(lightsPreference,toggle.checked?'0':'1');}catch{}
-          });
-          row.append(title,toggle);card.append(row);
-        }
 
         card.append(notifications);
         const localeSource=byId('customerLocaleInMenuV409'),locale=localeSource?.cloneNode(true);

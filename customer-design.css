@@ -1858,11 +1858,10 @@ html.booking-dock-v485 #bookingTab .customer-social-v223>h2{margin:0 0 9px;white
 .winter-lit-bulb:nth-child(4n+2){--bulb-colour:#ff778e}
 .winter-lit-bulb:nth-child(4n+3){--bulb-colour:#71ec9a}
 .winter-lit-bulb:nth-child(4n){--bulb-colour:#79cfff}
-@media(prefers-reduced-motion:no-preference){
- html:not([data-winter-paused]) .winter-lit-bulb{animation:customer-winter-glow 2.2s ease-in-out infinite}
- @keyframes customer-winter-glow{0%,100%{opacity:.04}42%,58%{opacity:1}}
-}
+/* Only the fixed, small halo changes opacity. It settles within five seconds. */
+.winter-lit-bulb{animation:customer-winter-glow 2.2s ease-in-out 2}
+@keyframes customer-winter-glow{0%,100%{opacity:.88}26%{opacity:.46}62%{opacity:.98}}
 @media(prefers-reduced-motion:reduce){
- .booking-dock-row.winter-lights-setting{display:none}
+ .winter-lit-bulb{animation-name:customer-winter-glow-soft;animation-duration:4.6s;animation-iteration-count:1}
 }
-.winter-lights-setting input{margin-inline-start:auto;accent-color:var(--orange,#ff7416)}
+@keyframes customer-winter-glow-soft{0%,100%{opacity:.88}30%{opacity:.78}68%{opacity:.94}}
