@@ -1,61 +1,55 @@
 {
   "version": 2,
-  "base": "56e16403dc039c48ecd5997bf5e6e79eb56104e2",
+  "base": "6cafe304937819fa15cdc04049a09f5d8d7bd4c5",
+  "fingerprint": "98828f6b860a9715e980ef77b5ef61649178e0212aa4c6b34aa222b536f5e59e",
+  "complete": true,
+  "unresolved": 0,
+  "scopeEvidence": "Shared FormDialog receives an opt-in top layer only for a HOME deep link. Existing form component, payload, cta_source, existing inline entry points, default dialog and consent persistence stay intact. Shared consumer impact remains subject to full mandatory browser checks.",
   "context": {
-    "source": "github-fallback",
+    "source": "mcp",
     "project": "chvostikovo",
-    "route": "no_route",
-    "snapshotSha": "94756a0bc39fff8ec91b5418e5f8af1fae604518",
-    "fallbackReason": "Combined desktop layout and EN inline presentation returned no safe single Hive Mind route; exact canonical project QA and release contract reviewed.",
+    "snapshotSha": "e6009ebc665d0616dfabf47234428658ebf32f20",
+    "route": "CHV-WEB-REVIEWS",
     "applied": [
       {
-        "reference": "QA-SCOPE-01 and 01-Chvostikovo/13-Web-PWA-testy-a-rollbacky.md",
-        "decision": "Reuse the shareable review and visit components and existing compact form preset, retaining full shared-renderer gates and no live writes."
+        "reference": "CHV-FORM-UI and existing FirstVisitInlineForm",
+        "decision": "Use the same existing LeadStepForm and tracking source as the short first-visit form; do not alter reviews."
+      },
+      {
+        "reference": "QA-SCOPE-01",
+        "decision": "Preserve browser, form/privacy and selector guard regressions; add an isolated fresh browser scenario."
       }
     ]
   },
-  "complete": true,
-  "unresolved": 0,
-  "scopeEvidence": "Shared review, admissions, navigation and form presentation only; preserve all existing required browser, form, SEO and build checks. No change to lead source identifiers or submissions.",
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
+      "digest": "127630f9aeb6140dc8b406c7dcdaf4b4fb659a9840d382a820f03c517d590efe",
       "status": "updated",
-      "approvedContract": "Marek requested desktop review bubble fit, centered visit CTA, full-width first-visit rule, separated phone/language and Reviews shortcut, and compact EN forms on both breakpoints.",
+      "evidence": "Local targeted actual Chromium at 390px and 1440px in independent no-write context; added same fixture to existing both-engine workflow. No submission attempted.",
+      "approvedContract": "Only the exact HOME query opens the existing short enquiry in a modal above consent notice and without automatic page scroll.",
       "securityPreserved": true,
-      "evidence": "Static syntax and structure pass; exact desktop and mobile geometry, existing hard gates, no real requests or writes.",
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Each viewport gets a new browser context, blocks cross-origin and non-GET traffic, starts with no cookie preference and verifies no preference is written."
+      },
       "assertions": [
         {
-          "scenario": "SK/EN desktop dock",
-          "before": "Telephone was in same right tray as language and previous shortcut count.",
-          "after": "Telephone joins centered tray, language stands independently, review link reaches its valid anchor; 44px targets remain."
-        },
-        {
-          "scenario": "SK/EN shared first visit and EN forms",
-          "before": "CTA inside step three at all widths; rule single column; English preset partial.",
-          "after": "One CTA centered on desktop without mobile move, full desktop rules width, compact English forms across desktop and mobile."
-        },
-        {
-          "scenario": "Schoolmate review caption",
-          "before": "Filled all remaining row width.",
-          "after": "Fits text within horizontal insets on desktop, with existing joined outline and mobile wrap retained."
+          "scenario": "Load HOME with the new direct URL",
+          "before": "Homepage opened without the modal.",
+          "after": "Existing short options open in one modal, background stays at the top, second step is reachable, and dismissal keeps UTM while removing only the modal flag."
         }
       ],
       "retained": [
-        "Original localized form semantics, event channels, cookie behavior, language navigation, full mobile checks and synthetic interactions."
-      ],
-      "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Each shared journey uses a fresh browser context with interception of all remote/non-read requests."
-      },
-      "digest": "4a7d4a5f48807dde841d30569707751c773f601186f309b57bdd0c3709da3931"
+        "Original first-visit journey, forms, privacy/consent controls and real request isolation",
+        "No automatic dialog on ordinary HOME load"
+      ]
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
+      "digest": "e2df9812a0998cea0a3c59f165d542056d8726cbce177c46ec02e162b7efca2b",
       "status": "current",
-      "evidence": "Unchanged 16 test suite passed; broad shared CSS/TSX change intentionally keeps full CI scope.",
-      "digest": "e2df9812a0998cea0a3c59f165d542056d8726cbce177c46ec02e162b7efca2b"
+      "evidence": "Unchanged safety and source-impact fixtures; all 16 passed locally."
     }
-  ],
-  "fingerprint": "db56f624dcbba17a3c93d053382f14bcc8aa0b96a68456db2e043d1d16b0086c"
+  ]
 }

@@ -11,9 +11,10 @@ import { ProductSection } from "@/components/site/ProductSection";
 import { PhotoStrip } from "@/components/site/PhotoStrip";
 import { Footer } from "@/components/site/Contact";
 import { InquirySection } from "@/components/site/InquirySection";
-import { INQUIRY_TITLE, INQUIRY_SUBTITLE } from "@/content/site";
+import { INQUIRY_TITLE, INQUIRY_SUBTITLE, VISIT_INQUIRY_TITLE } from "@/content/site";
 import { LeadFormIntro } from "@/components/site/LeadFormIntro";
 import { LeadStepForm } from "@/components/site/LeadStepForm";
+import { FormDialog } from "@/components/site/FormDialog";
 import { SectionAmbientPaws } from "@/components/site/SectionAmbientPaws";
 import { DaycarePhotoCarousel } from "@/components/site/DaycarePhotoCarousel";
 
@@ -62,6 +63,21 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const [heroInquiryOpen, setHeroInquiryOpen] = useState(false);
+  const [directInquiryOpen, setDirectInquiryOpen] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("formular") === "uvodna-navsteva") setDirectInquiryOpen(true);
+  }, []);
+
+  function closeDirectInquiry(open: boolean) {
+    setDirectInquiryOpen(open);
+    if (!open) {
+      const current = new URL(window.location.href);
+      current.searchParams.delete("formular");
+      window.history.replaceState(window.history.state, "", current.pathname + current.search + current.hash);
+    }
+  }
   const heroInquiryRef = useRef<HTMLElement>(null);
   const isReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -122,6 +138,12 @@ function Index() {
         <div id="kontakt" className="scroll-mt-24"><InquirySection allScreens matchHero compact title={INQUIRY_TITLE} /></div>
       </main>
       <Footer />
+      {directInquiryOpen && (
+        <FormDialog open={directInquiryOpen} onOpenChange={closeDirectInquiry} aboveCookieNotice
+          title={VISIT_INQUIRY_TITLE} subtitle={INQUIRY_SUBTITLE}>
+          <LeadStepForm questionInHeading compact trackingSource="home_first_visit_interest" />
+        </FormDialog>
+      )}
     </div>
   );
 }

@@ -40,6 +40,7 @@ export function FormDialog({
   hideHeader = false,
   previewBrand = false,
   paidLeadInterest = false,
+  aboveCookieNotice = false,
   children,
 }: {
   open: boolean;
@@ -52,6 +53,8 @@ export function FormDialog({
   previewBrand?: boolean;
   /** Only the paid LEAD enquiry opened from the Aria bubble. */
   paidLeadInterest?: boolean;
+  /** User-requested direct entry sits over the still-unanswered cookie notice. */
+  aboveCookieNotice?: boolean;
   children: ReactNode;
 }) {
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -145,6 +148,7 @@ export function FormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         positioning="form"
+        {...(aboveCookieNotice ? { overlayClassName: "z-[110]" } : {})}
         data-form-dialog="simple-v300"
         data-paid-lead-interest-modal={paidLeadInterest || undefined}
         data-lead-form-shell
@@ -152,7 +156,7 @@ export function FormDialog({
           event.preventDefault();
           titleRef.current?.focus({ preventScroll: true });
         }}
-        className={"form-dialog form-liquid-surface left-3 right-3 top-3 w-auto max-w-none max-h-[88svh] gap-4 overflow-hidden rounded-3xl border-none bg-card p-4 sm:left-1/2 sm:right-auto sm:top-1/2 sm:w-[calc(100%-1.5rem)] sm:max-w-3xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:p-7" + (previewBrand ? " aria-preview-modal" : "")}
+        className={"form-dialog form-liquid-surface left-3 right-3 top-3 w-auto max-w-none max-h-[88svh] gap-4 overflow-hidden rounded-3xl border-none bg-card p-4 sm:left-1/2 sm:right-auto sm:top-1/2 sm:w-[calc(100%-1.5rem)] sm:max-w-3xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:p-7" + (previewBrand ? " aria-preview-modal" : "") + (aboveCookieNotice ? " z-[111]" : "")}
       >
         {hideHeader ? (
           <DialogTitle ref={titleRef} tabIndex={-1} className="sr-only">{title}</DialogTitle>
