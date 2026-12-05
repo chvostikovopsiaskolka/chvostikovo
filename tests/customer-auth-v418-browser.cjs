@@ -176,7 +176,8 @@ async function coldBootProof(browser,engine){
     await page.waitForTimeout(80);
     assert.equal(await head.evaluate(e=>e===window.__ariaHead&&window.__ariaStarts===0),true,'typing preserves the portrait without replay');
     if(motion==='no-preference')await page.screenshot({path:path.join(out,`signup-${engine.name()}-${width}-${locale}.png`),animations:'disabled'});
-    await page.evaluate(()=>{showAuth('login');loading(true);});
+    // Synthetic December decoration: independent of the month CI happens to run.
+    await page.evaluate(()=>{document.documentElement.classList.add('customer-boot-winter-v483');showAuth('login');loading(true);});
     const boot=page.locator('#loading .customer-boot-aria-v482');
     await boot.locator('img').evaluate(e=>e.decode());
     assert.equal(await boot.locator('.customer-boot-message-v474>span:first-child').textContent(),locale==='en'?'Just a few more steps to daycare':'Už len pár krokov a ste v škôlke');
