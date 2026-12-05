@@ -984,11 +984,13 @@ async function assertFirstVisitJourney(browser, engine) {
         await monty.locator('[data-dog-speech-outline]').waitFor({state:'attached'});
         const shape=await monty.evaluate(el=>{
           const p=el.querySelector('[data-dog-speech-outline]'), question=el.querySelector('.monty-contact__question'), call=el.querySelector('.monty-contact__call'), label=call?.querySelector('span'), phone=call?.querySelector('a');
-          if(!p||!question||!label||!phone)return false;
-          const a=label.getBoundingClientRect(),b=phone.getBoundingClientRect();
+          const next=call?.nextElementSibling;
+          if(!p||!question||!label||!phone||!next)return false;
+          const a=label.getBoundingClientRect(),b=phone.getBoundingClientRect(),row=call.getBoundingClientRect();
           return p.getAttribute('d').endsWith('Z')&&p.parentElement.querySelectorAll(':scope > path').length===1
             &&question.textContent==='Chcete sa informovať o škôlke?'&&getComputedStyle(question).color==='rgb(23, 23, 23)'
-            &&(innerWidth<375||a.right<=b.left&&Math.abs((a.top+a.bottom)-(b.top+b.bottom))<3)
+            &&a.left>=row.left-1&&b.right<=row.right+1&&a.right<=b.left&&Math.abs((a.top+a.bottom)-(b.top+b.bottom))<3
+            &&b.height>=44&&next.textContent==='alebo vyplňte formulár nižšie.'&&next.getBoundingClientRect().top>=row.bottom-1
             &&el.querySelector('.monty-contact__dog').getBoundingClientRect().height>=(innerWidth>=640?170:102);
         });
         if(!shape)throw Error('Monty requires one outline, dark title and compact inline phone '+route+' '+width);

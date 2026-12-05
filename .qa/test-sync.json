@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "a84a9c20b87d784e718379c2fe498dd464744048",
-  "fingerprint": "cd7dd09af17d936ea340f1a35a3b52eb05b2e2987332abfd6d475bcfa898205d",
+  "fingerprint": "62dc4aadeff83cd3f3130373c2d02ca069a12196b8540006eaaf6250140bb13b",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Changes to shared Monty/Form, Dante, Falco, FAQ and carousel components plus exact browser and structural fixtures retain full mandatory web runtime and form-tracking jobs. Explicit Puppy, paid LEAD and SK Home opt-ins; no form field, business logic, consent, destinations other than removal of two approved redundant CTAs, review content, tracking of retained actions, prices or schedule changes.",
@@ -25,7 +25,7 @@
     {
       "path": "scripts/check-web-runtime.cjs",
       "status": "updated",
-      "digest": "d51c4ccef849b07953a591c5ab17a8df86d92b0e43303e0e120e388b101b4132",
+      "digest": "534f931806af1c11944839030a6f0ed98f7f12260c535aae85db5d7559355467",
       "evidence": "Existing first-visit and public reviews fixtures cover Monty placements/tel, Dante price copy, centered Falco with same checker, exact existing catalog and lower 3D interaction. Retained actual form behavior tests and synthetic isolated submissions. Local Pages build and targeted geometry proof at 320/390/1440 pass; mandatory CI covers both engines. Local journey exposed stale FAQ click selector; test now opens the real native summary and checks rendered bold copy rather than looking for a non-existent button.",
       "approvedContract": "Marek requested latest Puppy and campaign refinements, compact Monty, pricing Dante, seated centered Falco, warm/narrow campaign certificates, matching Puppy hero photos, combined drawer-free contact flows, existing 3D style, FAQ emphasis and order.",
       "securityPreserved": true,
@@ -59,6 +59,11 @@
           "scenario": "HOME lower form phone and frosted surface",
           "before": "The lower form section disallowed any telephone link.",
           "after": "Exactly one telephone link belongs to Monty’s speech bubble and targets the existing +421951069395 number; all frosted surface assertions remain."
+        },
+        {
+          "scenario": "Monty phone on narrow mobile screens",
+          "before": "The approved assertion exempted widths below 375px from checking the number inline.",
+          "after": "Phone remains inline at 320px with a 44px touch target and the form sentence directly below; image sizing rules stay unchanged."
         }
       ],
       "retained": [

@@ -12,7 +12,7 @@ export function MontyContact({ placement }: { placement: MontyPlacement }) {
       <DogSpeechBubble className="monty-contact__bubble">
         <p className="monty-contact__question font-display">Chcete sa informovať o škôlke?</p>
         <p className="monty-contact__call"><span>Môžete nám <strong>zavolať</strong></span> <a className="monty-contact__phone font-display" href={`tel:${PHONE}`}>{PHONE_PRETTY}</a></p>
-        <p>alebo vyplniť <strong>formulár</strong> nižšie.</p>
+        <p>alebo vyplňte <strong>formulár</strong> nižšie.</p>
       </DogSpeechBubble>
     </div>
   );

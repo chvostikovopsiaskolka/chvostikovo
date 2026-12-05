@@ -82,6 +82,20 @@
   outline: 2px solid #26322b;
   outline-offset: 3px;
 }
+@media (max-width: 639px) {
+  .monty-contact__call {
+    column-gap: .22rem;
+    font-size: clamp(.72rem, 3.15vw, .84rem);
+  }
+  .monty-contact__phone {
+    padding-inline: .28rem;
+  }
+}
+@media (max-width: 339px) {
+  [data-monty-contact] { column-gap: 5px; }
+  [data-monty-contact] .monty-contact__bubble { padding-inline: .2rem; }
+  .monty-contact__call { font-size: .705rem; }
+}
 @media (min-width: 640px) {
   .monty-contact { --monty-height: 176px; padding: .4rem 0 1rem; }
   .monty-contact__bubble { padding: .6rem 1rem; }
