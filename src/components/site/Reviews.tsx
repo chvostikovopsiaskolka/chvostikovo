@@ -4,7 +4,7 @@ import { HERO_LEADING_REVIEWS_SK, HERO_LEADING_REVIEWS_EN, HERO_LEADING_REVIEW_P
 import { useEffect, useRef, useState, type TouchEvent } from "react";
 import { REVIEWS } from "@/content/site";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { ArrowDown, HeartHandshake, PawPrint, Play, Sparkles, type LucideIcon } from "lucide-react";
+import { ArrowDown, ChevronLeft, ChevronRight, HeartHandshake, PawPrint, Play, Sparkles, type LucideIcon } from "lucide-react";
 import happyDog from "@/assets/lead-hero-user-1.jpg";
 import skolkariVideo from "@/assets/skolkari.mp4";
 import schoolmatesLineup from "@/assets/skolkari-lineup.webp";
@@ -22,6 +22,7 @@ import reviewArsi from "@/assets/review-arsi.webp";
 import { trackMarketingInteraction } from "@/lib/analytics";
 import { trackCookielessInteraction } from "@/lib/cookieless-interactions";
 import { SectionAmbientPaws } from "./SectionAmbientPaws";
+import "./review-carousel.css";
 
 // Public review releases opt in by route. Preview consumers retain the original catalog.
 const EDITORIAL_REVIEW_PATHS = new Set(["/", "/psia-skolka-kosice", "/en/dog-daycare-kosice", "/psia-skolka-pre-steniatka", "/strazenie-psov-kosice"]);
@@ -451,7 +452,7 @@ function ReviewCarousel({ reviews, hero = false, language = "sk", editorialUpdat
 }
 
 /** One or two real reviews per slide. Native touch scrolling, no timer or duplicated reviews. */
-function ManualReviewCarousel({ reviews, language, pageSize = 2, editorialUpdates = false, newPublicPhotos = false }: { reviews: typeof REVIEWS; language: "sk" | "en"; pageSize?: 1 | 2; editorialUpdates?: boolean; newPublicPhotos?: boolean }) {
+function ManualReviewCarousel({ reviews, language, pageSize = 2, depth = false, editorialUpdates = false, newPublicPhotos = false }: { reviews: typeof REVIEWS; language: "sk" | "en"; pageSize?: 1 | 2; depth?: boolean; editorialUpdates?: boolean; newPublicPhotos?: boolean }) {
   const track = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const pairs = Array.from({ length: Math.ceil(reviews.length / pageSize) }, (_, i) => reviews.slice(i * pageSize, i * pageSize + pageSize));
@@ -470,12 +471,38 @@ function ManualReviewCarousel({ reviews, language, pageSize = 2, editorialUpdate
   }
   function go(index: number) {
     const el = track.current;
-    if (!el || index < 0 || index >= pairs.length) return;
-    el.scrollTo({ left: position(el, index), behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    if (!el || !pairs.length) return;
+    const wrapped = index < 0 || index >= pairs.length;
+    if (wrapped && !depth) return;
+    const target = (index + pairs.length) % pairs.length;
+    el.scrollTo({ left: position(el, target), behavior: wrapped || window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  }
+  function depthButton(direction: -1 | 1) {
+    const Icon = direction === -1 ? ChevronLeft : ChevronRight;
+    const label = direction === -1 ? (language === "en" ? "Previous reviews" : "Predchádzajúce recenzie") : (language === "en" ? "Next reviews" : "Ďalšie recenzie");
+    return <button type="button" aria-label={label} data-review-step={direction} onClick={() => go(active + direction)}
+      className="inline-grid size-9 shrink-0 place-items-center rounded-full border border-forest/15 bg-card text-forest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest">
+      <Icon aria-hidden="true" size={16} />
+    </button>;
+  }
+  function edgePreview(pair: typeof REVIEWS, side: "previous" | "next") {
+    return <div aria-hidden="true" data-review-edge-preview={side} className="review-depth-edge">
+      {pair.map(({ name, text }) => {
+        const photo = (newPublicPhotos ? NEW_PUBLIC_REVIEW_PHOTOS[name] : undefined) ?? SCHOOLMATE_REVIEWS[name];
+        return <div key={name} className="rounded-3xl bg-card px-4 py-3 text-left shadow-card sm:px-5 sm:py-3.5">
+          <div className="flex items-center justify-between gap-2"><strong className="truncate text-sm">{name}</strong><span className="text-sm text-[#F5B301]">★★★★★</span></div>
+          <p className="mt-2 line-clamp-3 text-sm text-forest/85">„{text}“</p>
+          {photo && <img alt="" src={photo.src} loading="lazy" decoding="async" width={44} height={44} className="mt-1 size-11 rounded-xl object-cover" />}
+        </div>;
+      })}
+    </div>;
   }
   return (
     <>
-      <div ref={track} data-gesture-track="reviews" data-review-manual="true" data-review-page-size={pageSize} tabIndex={0}
+      <div className={depth ? "review-depth-stage" : "contents"}>
+        {depth && pairs.length > 1 && active === 0 && edgePreview(pairs[pairs.length - 1]!, "previous")}
+        {depth && pairs.length > 1 && active === pairs.length - 1 && edgePreview(pairs[0]!, "next")}
+      <div ref={track} data-gesture-track="reviews" data-review-manual="true" data-review-page-size={pageSize} data-review-depth={depth || undefined} tabIndex={0}
         role="region" aria-label={language === "en" ? "Customer reviews" : "Recenzie zákazníkov"}
         onScroll={updateActive}
         onKeyDown={event => {
@@ -485,20 +512,27 @@ function ManualReviewCarousel({ reviews, language, pageSize = 2, editorialUpdate
             go(active + (event.key === "ArrowRight" ? 1 : -1));
           }
         }}
-        className="relative left-1/2 mt-3 flex w-screen max-w-[760px] -translate-x-1/2 snap-x snap-mandatory items-start gap-3 overflow-x-auto overscroll-x-contain px-4 pb-6 scroll-px-4 [scrollbar-width:none] [touch-action:auto] [&::-webkit-scrollbar]:hidden">
+        className={"mt-3 flex snap-x snap-mandatory items-start gap-3 overflow-x-auto overscroll-x-contain pb-6 [scrollbar-width:none] [touch-action:auto] [&::-webkit-scrollbar]:hidden " + (depth ? "review-depth-track" : "relative left-1/2 w-screen max-w-[760px] -translate-x-1/2 px-4 scroll-px-4")}>
         {pairs.map((pair, i) => (
-          <div key={i} data-review-pair={i} className={"flex w-[86%] min-w-0 shrink-0 flex-col gap-3 " + (i === pairs.length - 1 ? "snap-end" : "snap-start")}>
+          <div key={i} data-review-pair={i} data-review-depth-state={depth ? (i === active ? "center" : i < active ? "previous" : "next") : undefined}
+            inert={depth && i !== active ? true : undefined}
+            className={"flex min-w-0 shrink-0 flex-col gap-3 " + (depth ? "review-depth-pair snap-center" : "w-[86%] " + (i === pairs.length - 1 ? "snap-end" : "snap-start"))}>
             {pair.map((review) => <ReviewCard key={review.name} name={review.name} text={review.text} language={language} editorialUpdates={editorialUpdates} newPublicPhotos={newPublicPhotos} paired />)}
           </div>
         ))}
       </div>
-      {pairs.length > 1 && <div data-review-pagination className={"flex flex-wrap justify-center " + (editorialUpdates ? "gap-0" : "gap-0.5")} role="group" aria-label={language === "en" ? "Review pages" : "Strany recenzií"}>
+      </div>
+      {pairs.length > 1 && <div className={depth ? "flex items-center justify-center gap-2" : "contents"}>
+        {depth && depthButton(-1)}
+        <div data-review-pagination className={"flex flex-wrap justify-center " + (editorialUpdates ? "gap-0" : "gap-0.5")} role="group" aria-label={language === "en" ? "Review pages" : "Strany recenzií"}>
         {pairs.map((_, i) => <button key={i} type="button" data-review-page={i}
           aria-label={language === "en" ? "Review page " + (i + 1) : "Strana recenzií " + (i + 1)}
           aria-current={active === i ? "true" : undefined} onClick={() => go(i)}
           className="inline-flex size-8 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest">
           <span aria-hidden="true" className={"h-2 rounded-full transition-[width,background-color] motion-reduce:transition-none " + (active === i ? "w-4 bg-coral-dark" : "w-2 bg-forest/30")} />
         </button>)}
+        </div>
+        {depth && depthButton(1)}
       </div>}
     </>
   );
@@ -758,7 +792,7 @@ export function Reviews({ reviews, variant = "default", language = "sk", manualP
           </>
         )}
 
-        {manualPairs || variant === "lead" || afterPricing ? <ManualReviewCarousel reviews={visibleReviews} language={language} pageSize={afterPricing ? 1 : 2} editorialUpdates={editorialUpdates} newPublicPhotos={newPublicPhotos} /> : <ReviewCarousel reviews={visibleReviews} hero={variant === "hero"} language={language} editorialUpdates={editorialUpdates} newPublicPhotos={newPublicPhotos} />}
+        {manualPairs || variant === "lead" || afterPricing ? <ManualReviewCarousel reviews={visibleReviews} language={language} pageSize={afterPricing ? 1 : 2} depth={publicHero} editorialUpdates={editorialUpdates} newPublicPhotos={newPublicPhotos} /> : <ReviewCarousel reviews={visibleReviews} hero={variant === "hero"} language={language} editorialUpdates={editorialUpdates} newPublicPhotos={newPublicPhotos} />}
       </div>
     </section>
   );

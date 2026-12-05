@@ -2052,8 +2052,18 @@ async function assertReviewExcerpts(page,url) {
     // APP-01: the Google mark, author and five stars must occupy one
     // compact horizontal row aligned to the quote, in SK and EN.
     const reviewSelector = url.pathname === '/en/dog-daycare-kosice/' ? '#reviews' : '#recenzie';
+    const previousReduced=await page.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches);
+    // Geometry assertions below inspect the real card design, not the
+    // rotated projections of offscreen cards. The depth scenario checks
+    // transformed pixels separately with normal motion.
+    if(!previousReduced)await page.emulateMedia({reducedMotion:'reduce'});
+    try {
     for (const reviewWidth of [320, 390, 1280]) {
       await page.setViewportSize({ width: reviewWidth, height: 900 });
+      if(url.pathname==='/psia-skolka-kosice/') {
+        await page.waitForFunction(w=>document.querySelector('.lead-brand-live')?.hasAttribute('data-lead-mobile-hero')===(w<640),reviewWidth);
+      }
+
       if (url.pathname !== '/test-aria/') {
         // A previous-width excerpt can have a working button while React
         // has not yet committed the new ResizeObserver measurement.
@@ -2172,6 +2182,9 @@ async function assertReviewExcerpts(page,url) {
 
     }
     await page.setViewportSize({ width: 390, height: 844 });
+    } finally {
+      if(!previousReduced)await page.emulateMedia({reducedMotion:'no-preference'});
+    }
   }
 }
 async function assertPublicReviews(page,url) {
@@ -2212,6 +2225,10 @@ async function assertPublicReviews(page,url) {
     for (const reviewWidth of [320, 390, 1280]) {
       await page.setViewportSize({ width: reviewWidth, height: 900 });
       await page.waitForFunction(width => innerWidth===width && matchMedia('(min-width: 1024px)').matches===(width>=1024),reviewWidth);
+
+      if(url.pathname==='/psia-skolka-kosice/') {
+        await page.waitForFunction(w=>document.querySelector('.lead-brand-live')?.hasAttribute('data-lead-mobile-hero')===(w<640),reviewWidth);
+      }
       // Reset actual native tracks before measuring initial peek; earlier
       // vertical scroll tests may have moved their horizontal position.
       await page.locator(reviewSelector+' [data-review-manual]').evaluate(el=>{el.scrollLeft=0;});
@@ -2227,9 +2244,17 @@ async function assertPublicReviews(page,url) {
           const pairs=[...el.querySelectorAll('[data-review-pair]')];
           const first=pairs[0], second=pairs[1], cards=[...first.querySelectorAll('figure')];
           const [a,b]=cards.map(x=>x.getBoundingClientRect()), root=el.getBoundingClientRect(), next=second.getBoundingClientRect();
-          return {pairs:pairs.length,cardCount:el.querySelectorAll('figure').length,stacked:cards.length===2&&b.top>=a.bottom&&Math.abs(a.left-b.left)<2,peek:(root.right-next.left)/root.width,scroll:el.scrollLeft};
+          const left=el.parentElement.querySelector('[data-review-edge-preview="previous"]');
+          return {pairs:pairs.length,cardCount:el.querySelectorAll('figure').length,stacked:cards.length===2&&b.top>=a.bottom&&Math.abs(a.left-b.left)<2,
+            centered:Math.abs((a.left+a.right-root.left-root.right)/2)<2,
+            leftPeek:left?left.getBoundingClientRect().right-root.left:0,
+            rightPeek:root.right-next.left,current:first.dataset.reviewDepthState,
+            inert:second.inert&&!first.inert,decorative:left?.getAttribute('aria-hidden')==='true'&&!left.querySelector('button,a,input'),
+            depth:el.dataset.reviewDepth==='true',scroll:el.scrollLeft};
         });
-        if(!layout.stacked||layout.pairs<2||layout.peek<0.05||layout.peek>0.20||layout.cardCount!==await track.locator('figcaption').count())throw new Error('Manual review pair geometry '+JSON.stringify(layout));
+        if(!layout.depth||!layout.stacked||!layout.centered||layout.current!=='center'||!layout.inert||!layout.decorative||
+          layout.pairs<2||Math.min(layout.leftPeek,layout.rightPeek)<4||Math.max(layout.leftPeek,layout.rightPeek)>(reviewWidth<640?46:230)||
+          layout.cardCount!==await track.locator('figcaption').count())throw new Error('Public 3D review pair geometry '+JSON.stringify(layout));
         await page.waitForTimeout(350);
         if(Math.abs(await track.evaluate(el=>el.scrollLeft)-layout.scroll)>2)throw new Error('Reviews must not autoplay');
         await track.evaluate(el=>{el.scrollLeft=el.scrollWidth-el.clientWidth});
@@ -2238,6 +2263,28 @@ async function assertPublicReviews(page,url) {
         await page.waitForFunction(selector=>document.querySelector(selector+' [data-review-page]:last-child')?.getAttribute('aria-current')==='true',reviewSelector);
         await dots.first().evaluate(el=>el.click());
         await page.waitForFunction(selector=>document.querySelector(selector+' [data-review-manual]').scrollLeft<2,reviewSelector);
+        const reducedBefore=await page.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches);
+        if(reviewWidth===390){
+          await page.emulateMedia({reducedMotion:'no-preference'});
+          await page.waitForFunction(selector=>{
+            const track=document.querySelector(selector+' [data-review-depth]');
+            const front=track.querySelector('[data-review-depth-state="center"]');
+            const side=track.querySelector('[data-review-depth-state="next"]');
+            return getComputedStyle(front).filter==='none'&&getComputedStyle(side).filter==='blur(2px)'&&getComputedStyle(side).transform.startsWith('matrix3d(');
+          },reviewSelector);
+          await track.focus();
+          await track.press('ArrowRight');
+          await page.waitForFunction(selector=>document.querySelector(selector+' [data-review-page="1"]').getAttribute('aria-current')==='true',reviewSelector);
+          await page.locator(reviewSelector+' [data-review-step="-1"]').click();
+          await page.waitForFunction(selector=>document.querySelector(selector+' [data-review-page="0"]').getAttribute('aria-current')==='true'
+            &&document.querySelector(selector+' [data-review-manual]').scrollLeft<2,reviewSelector);
+        }
+        await page.emulateMedia({reducedMotion:'reduce'});
+        await page.waitForFunction(selector=>{
+          const track=document.querySelector(selector+' [data-review-depth]');
+          return track.scrollLeft<2&&track.querySelector('[data-review-depth-state="center"]')?.dataset.reviewPair==='0'&&
+            [...track.querySelectorAll('[data-review-pair]')].every(pair=>getComputedStyle(pair).transform==='none'&&getComputedStyle(pair).transitionDuration==='0s');
+        },reviewSelector);
         await page.waitForFunction(()=>[...document.querySelectorAll('[data-review-schoolmate-copy]')].every(copy=>{
           const svg=copy.querySelector('[data-review-speech-outline]');
           return svg&&Math.abs(svg.viewBox.baseVal.width-copy.clientWidth)<=1&&Math.abs(svg.viewBox.baseVal.height-copy.clientHeight)<=1;
@@ -2248,9 +2295,10 @@ async function assertPublicReviews(page,url) {
           const svg=copy.querySelector('[data-review-speech-outline]'),path=svg?.querySelector('path'),bounds=path?.getBoundingClientRect();
           const joined=!!bounds&&svg.querySelectorAll('path').length===1&&path.getAttribute('d').trim().endsWith('Z')&&getComputedStyle(svg).overflow==='visible'&&getComputedStyle(path).fill!=='none'&&bounds.left>=img.right-1&&bounds.left<=img.right+3&&bounds.right>=p.right-2&&Math.abs(bounds.top-p.top)<=2&&Math.abs(bounds.bottom-p.bottom)<=2;
           const textBox=copy.querySelector('span').getBoundingClientRect(), inset=p.width-textBox.width;
-          return {dog:note.dataset.reviewSchoolmate,joined,ok:joined&&(innerWidth<1024||inset<=26)&&img.width>=40&&Math.abs(img.width-img.height)<1&&r.left>=card.left-1&&r.right<=card.right+1&&r.bottom<=card.bottom+1&&p.left>=img.right&&p.right<=r.right+1&&copy.scrollWidth<=copy.clientWidth+1};
+          return {dog:note.dataset.reviewSchoolmate,joined,inset,box:[r.left,r.right,r.bottom,card.left,card.right,card.bottom],imgWidth:img.width,imgHeight:img.height,copyWidth:copy.clientWidth,copyScroll:copy.scrollWidth,ok:joined&&(innerWidth<1024||inset<=26)&&img.width>=40&&Math.abs(img.width-img.height)<1&&r.left>=card.left-1&&r.right<=card.right+1&&r.bottom<=card.bottom+1&&p.left>=img.right&&p.right<=r.right+1&&copy.scrollWidth<=copy.clientWidth+1};
         }));
         if(portraitGeometry.some(x=>!x.ok))throw new Error('Review portrait geometry '+reviewWidth+' '+JSON.stringify(portraitGeometry));
+        if(!reducedBefore)await page.emulateMedia({reducedMotion:'no-preference'});
         if(splitReviews){
           const lower=page.locator(lowerSelector+' [data-review-manual]');
           if(await lower.count()!==1)throw new Error('Manual lower review carousel missing');
@@ -2329,6 +2377,30 @@ async function assertPublicReviews(page,url) {
     if(sizes.some(([w,h])=>w!==256||h!==256))throw new Error('Review portrait assets must decode to 256px square '+JSON.stringify(sizes));
   }
 }
+// Preserve the two approved puppy hero assets (identity, order, native size,
+// framing and accessible names) on the real candidate, not an image fixture.
+async function assertPuppyHeroPortraits(page) {
+  const selector='[data-puppy-hero-photo] img';
+  await page.waitForFunction(selector=>{
+    const images=[...document.querySelectorAll(selector)];
+    return images.length===2&&images.every(img=>img.complete&&img.naturalWidth>0);
+  },selector);
+  const pictures=await page.locator(selector).evaluateAll(images=>images.map(img=>({
+    src:img.currentSrc,alt:img.alt,width:img.naturalWidth,height:img.naturalHeight,position:getComputedStyle(img).objectPosition,
+  })));
+  const expected=[
+    {alt:'Šteniatko Ária v Chvostíkove',position:'50% 33%',digest:'8ee0ec51df4aeb7cf680945ab5f404cde2e82c7f5644ad77522beda09eb91bba'},
+    {alt:'Gael a psí kamoš v Chvostíkove',position:'50% 8%',digest:'beb5ed41c26798bd8c2811c5a5dde03fcc2f31c433440d7c6afee8488b3a15b2'},
+  ];
+  for(const [index,picture] of pictures.entries()){
+    const valid=expected[index],file=new URL(picture.src);
+    if(file.origin!==new URL(page.url()).origin||picture.alt!==valid.alt||picture.position!==valid.position||picture.width!==960||picture.height!==1280)
+      throw Error('Approved puppy portrait metadata, order or framing changed: '+JSON.stringify(picture));
+    const response=await page.request.get(file.href);
+    if(!response.ok()||createHash('sha256').update(await response.body()).digest('hex')!==valid.digest)
+      throw Error('Exact approved puppy portrait bytes mismatch: '+valid.alt);
+  }
+}
 async function assertReviewCandidate(browser,engine){
   for(const url of urls){
     const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
@@ -2347,6 +2419,7 @@ async function assertReviewCandidate(browser,engine){
       if(await notice.isVisible())await notice.click();
       await assertReviewExcerpts(page,url);
       await assertPublicReviews(page,url);
+      if(url.pathname==='/psia-skolka-pre-steniatka/')await assertPuppyHeroPortraits(page);
       if(errors.length)throw Error(errors.join('; '));
       results.push({engine,route:url.pathname,scope:'reviews',status:'PASS'});
       console.log('PASS '+engine+' reviews '+url.pathname);
@@ -4479,8 +4552,7 @@ async function assertReviewCandidate(browser,engine){
             await page.waitForFunction(()=>{const a=document.querySelector('.footer-bellaris-liquid'),b=document.querySelector('[data-aria-guide] [data-aria-message]'),c=document.querySelector('[data-aria-chat-trigger]');if(!a||!b||!c)return false;const r=a.getBoundingClientRect();return r.top>=0&&r.bottom<=Math.min(b.getBoundingClientRect().top,c.getBoundingClientRect().top)-8&&a.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));},{},{timeout:5000});
             await page.evaluate(()=>window.scrollTo(0,0));
             if(await page.locator('[data-puppy-landing] > header:visible').count())throw new Error('Puppy desktop navigation must be removed');
-            await page.waitForFunction(()=>[...document.querySelectorAll('[data-puppy-hero-photo] img')].length===2&&
-              [...document.querySelectorAll('[data-puppy-hero-photo] img')].every(img=>img.complete&&img.naturalWidth>0));
+            await assertPuppyHeroPortraits(page);
             const heroImage=page.locator('[data-puppy-hero-photo="1"]');
             await centerFixtureControl(heroImage);
             await heroImage.click();

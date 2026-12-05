@@ -1,78 +1,47 @@
 {
   "version": 2,
-  "base": "058b549d1742e630cd5f6c814a8e4551309ee313",
-  "fingerprint": "6335fa0ab8bdda7267cd20c13ceb3128ac07841afceef9a6613435aa50f0069d",
+  "base": "d2d29ef4985ffe8622a5207fe7edf17684496b99",
+  "fingerprint": "b8508117685d860812e9f66d1d77cb34a4ef48bc505b93b05fa2d9f98453f174",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Cross-route change to shared inquiry placement and conversion surfaces: keep the full existing browser and form gates. Existing form contracts, controls, phone action, attribution, cookies and consent handling are unchanged. No additional wizard on any paid surface.",
+  "scopeEvidence": "The shared existing review component is used in both languages and on the main, paid and puppy pages. Shared CSS and a route visual change require existing full web, form and impact gates; do not narrow or modify their selectors.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
     "snapshotSha": "158fa37cbe4d85031e4ef22889188aa262dfa0df",
-    "route": "CHV-FORM-UI",
+    "route": "CHV-HERO",
     "applied": [
-      {
-        "reference": "CHV-FORM-UI; FirstVisitInlineForm and InquirySection",
-        "decision": "Relocate existing inline inquiry and paid follow-up conversion with same handlers, attribution and anchor aliases, keeping full application separate."
-      },
-      {
-        "reference": "QA-SCOPE-01 and existing assertFirstVisitJourney",
-        "decision": "Replace superseded button and placement assertions in the original fixtures; preserve mandatory form and cross-browser safety coverage."
-      }
+      {"reference": "CHV-HERO and existing ManualReviewCarousel", "decision": "Keep native touch scroll, two-up review media/copy and current controls; only the existing public upper placements receive the depth treatment."},
+      {"reference": "HERO-MOBILE-01, QA-SCOPE-01 and existing puppy hero test", "decision": "Keep the responsive hero and checker layout, update the two approved photo identities and test served exact bytes, without weakening existing form checks."}
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "11864e0875871b53f404b1f9a80b1c43ff0e34613e22717528c49e8cd50de14e",
+      "digest": "c5e64779b5a5284a215ec3d8e3bced020953ca6842f441a16bc26972825eb360",
       "status": "updated",
-      "evidence": "Built candidate: local Chromium route and direct modal verified. First CI isolated an older homepage adjacency assertion and a second pointer dispatch stall in WebKit. Exact local replay confirms the new order including all prior admission siblings; the original new browser fixture now retains actual pointer selection and activates the enabled Continue button with native Enter. Mandatory full Chromium/WebKit rerun.",
-      "approvedContract": "One real inline visit enquiry follows the existing three steps and replaces the separate button. Paid keeps its existing second form and both deep link IDs; no duplicate named visit form. Desktop Home has narrower cards and centered label.",
+      "evidence": "Actual built candidate tested on both pinned browser engines; original candidate review suite and mandatory browser/form gates remain intact.",
+      "approvedContract": "Keep real review photos and content, with two readable centered reviews and blurred sides. The puppy hero uses approved Aria then Gael only and keeps its existing layout and behavior.",
       "securityPreserved": true,
       "assertions": [
-        {
-          "scenario": "Three-step contact on HOME, EN, LEAD, Puppy and TEST Aria",
-          "before": "CTA under step three navigates to general hero or the existing readiness tool; paid legacy visit anchor points at hero.",
-          "after": "Exactly one existing inquiry immediately follows steps, CTA is absent there, the paid legacy alias lands on the relocated form, and the localized wizard reaches contact details."
-        },
-        {
-          "scenario": "Desktop sizes and conversion paths",
-          "before": "Desktop Home inquiry cards and enrollment eyebrow were wider or left-aligned.",
-          "after": "Desktop Home cards are narrower, eyebrow centered, mobile choices fit and application stays distinct."
-        },
-        {
-          "scenario": "Older homepage 320px brand-layout order",
-          "before": "Reasons was immediately after the three steps, with no form between.",
-          "after": "The sole visit form is directly after the three steps and directly before Reasons, with all downstream required siblings unchanged."
-        }
+        {"scenario": "Split public upper review carousel", "before": "First review pair snapped to the leading edge and showed an unblurred next peek.", "after": "The two authentic centered cards are sharp with both peeks visible, secondary pairs are inert, side perspective is present unless reduced motion, and keyboard, buttons, dots and native track stay functional."},
+        {"scenario": "Puppy hero imagery", "before": "The first two hero slots reused the two generic paid landing photos.", "after": "Only the puppy hero uses the approved exact Aria and Gael files in approved order/framing with descriptive alt text and decoded dimensions."}
       ],
       "retained": [
-        "Existing admission modal and call button, translated enquiry, contact options and puppy checker behavior",
-        "Direct modal opens without background scroll, closes retaining UTM and does not consent to cookies",
-        "Paid hero funnel, unrelated preview pricing/cookie paths and original application validation retained"
+        "Existing review identity, authored text and portrait digests; lower carousels remain unchanged, no autoplay",
+        "Existing first-visit form flow and entry links, puppy eligibility wizard, cookie and consent contracts",
+        "Puppy hero dimensions, photo lightbox, checkout-related and security checks unchanged"
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Per viewport and route new context; abort cross-origin/non-GET/media, accept necessary cookies only; no data submission allowed. Real radio pointer selection and enabled Continue via native keyboard, no force or programmatic submission."
+        "evidence": "Fresh local browser contexts hold carousel controls and viewport transitions; only same-origin GET requests for image bytes and read-only testing, no form submissions."
       }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "734679b72ea9c4d4b85afe52e634991e5b9d7d7a7274d014c91ffcc21dcbcf28",
-      "status": "updated",
-      "evidence": "All 16 existing impact selection unit tests passed; the paid form layout shape is acknowledged but not treated as a copy-only change.",
-      "approvedContract": "Admit the explicit new paid order fixture without narrowing scope or dropping original cases.",
-      "securityPreserved": true,
-      "assertions": [
-        {
-          "scenario": "Paid structure guarded by orderProof",
-          "before": "Only former priced/hero and lower-review layouts were recognised.",
-          "after": "Fixture knows exact new lower form position and single legacy anchor; earlier to new layout change still fails closed to full coverage."
-        }
-      ],
-      "retained": [
-        "All older order sanity cases, executable and data changes stay full, unchanged mandatory test selectors"
-      ]
+      "status": "current",
+      "evidence": "All 16 existing public-impact cases pass unchanged; shared review layout and puppy route are not misclassified as content-only."
     }
   ]
 }

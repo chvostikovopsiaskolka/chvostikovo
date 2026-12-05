@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import leadAriaHead from "@/assets/aria-fluffy-head.webp";
-import leadHeroPhotoOne from "@/assets/lead-hero-user-1.jpg";
-import leadHeroPhotoTwo from "@/assets/lead-hero-user-2.jpg";
+import puppyHeroAria from "@/assets/puppy-hero-aria.webp";
+import puppyHeroGael from "@/assets/puppy-hero-gael.webp";
 import { PhotoLightbox } from "@/components/site/PhotoLightbox";
 import {
   Heart,
@@ -62,8 +62,8 @@ const FAQ = [
 ];
 
 const PUPPY_HERO_PHOTOS = [
-  { src: leadHeroPhotoOne, alt: "Spokojný psík pri hre v Chvostíkove", width: 1021, height: 1280 },
-  { src: leadHeroPhotoTwo, alt: "Psí kamaráti oddychujú v priestoroch Chvostíkova", width: 959, height: 1280 },
+  { src: puppyHeroAria, alt: "Šteniatko Ária v Chvostíkove", width: 960, height: 1280, objectPosition: "50% 33%" },
+  { src: puppyHeroGael, alt: "Gael a psí kamoš v Chvostíkove", width: 960, height: 1280, objectPosition: "50% 8%" },
 ];
 
 const PUPPY_REVIEW_NAMES = ["Ján & Max", "Dominika & Eros"];
@@ -234,7 +234,7 @@ function PuppyDaycarePage() {
                     className="relative min-w-0 overflow-hidden rounded-[20px] bg-secondary shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral">
                     <img src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} loading="eager"
                       fetchPriority={index === 0 ? "high" : "auto"} decoding="async"
-                      className="absolute inset-0 size-full object-cover object-[50%_30%] lg:object-top" />
+                      style={{ objectPosition: photo.objectPosition }} className="absolute inset-0 size-full object-cover" />
                   </button>
                 ))}
               </div>
