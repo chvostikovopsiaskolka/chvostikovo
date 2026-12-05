@@ -14,7 +14,7 @@ import { AriaLeadAssistant } from "@/components/site/AriaLeadAssistant";
 import { AriaPuppyChecker } from "@/components/site/AriaPuppyChecker";
 import type { PuppyCheckInput } from "@/lib/inquiry";
 import { LEAD_STEP_INTERESTS } from "@/components/site/LeadStepForm";
-import { DaycarePricingCards, DaycareTaxiNote, DaycareVisitHours, FirstVisitIntro, FirstVisitCards, FIRST_VISIT_CTA_WIDTH } from "@/components/site/Info";
+import { DaycarePricingCards, DaycareTaxiNote, DaycareVisitHours, FirstVisitIntro, FirstVisitCards, FirstVisitInlineForm } from "@/components/site/Info";
 import { DaycarePhotoCarousel } from "@/components/site/DaycarePhotoCarousel";
 import { FriendshipFeature } from "@/components/site/FriendshipFeature";
 import { PawTrailBackground } from "@/components/site/PawTrailBackground";
@@ -268,12 +268,13 @@ function PuppyDaycarePage() {
               <p className="mt-2 text-sm leading-relaxed sm:text-base">Škôlka môže šteniatku pomôcť postupne spoznávať iných psíkov a zažiť niečo nové aj mimo domova. Hra je fajn, ale dôležité je aj to, aby si vedelo v skupine oddýchnuť.</p>
               <p className="mt-2 text-sm leading-relaxed sm:text-base">Škôlka je doplnok. Nenahrádza prechádzky, tréning samostatnosti ani čas strávený s vami. <strong>{PUPPY_VISIT_START}</strong> Ďalšie tempo nastavíme podľa toho, ako sa u nás cíti.</p>
             </aside>
-            <FirstVisitCards trackingSource="puppy_first_visit" />
             <button data-puppy-visit-check type="button"
               onClick={() => { void trackCookielessInteraction("explore_daycare", "puppy_landing_eligibility"); document.getElementById("aria-puppy-check")?.scrollIntoView({ block: "start" }); }}
-              className={"btn-coral mt-8 inline-flex justify-center bg-white px-6 py-3.5 " + FIRST_VISIT_CTA_WIDTH}>Zistite, či už môže prísť</button>
+              className="btn-coral mt-6 inline-flex w-full max-w-[340px] justify-center bg-white px-6 py-3.5">Zistite, či už môže prísť</button>
+            <FirstVisitCards />
           </div>
         </section>
+        <FirstVisitInlineForm id="puppy-first-visit-form" trackingSource="puppy_landing_first_visit_inline" />
 
         <section id="puppy-pricing" className="relative scroll-mt-24 overflow-hidden bg-[#ffe7bd] py-10 sm:py-14">
           <SectionAmbientPaws />

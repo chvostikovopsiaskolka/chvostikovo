@@ -26,7 +26,7 @@ import { AriaPuppyChecker } from "@/components/site/AriaPuppyChecker";
 import { AriaHighlightedText } from "@/components/site/AriaPreviewText";
 import { FriendshipFeature } from "@/components/site/FriendshipFeature";
 import { EditorialBenefits } from "@/components/site/EditorialBenefits";
-import { Requirements, FirstVisitIntro, FirstVisitCards, DaycareVisitHours, DaycarePricingCards, DaycareTaxiNote, FaqList } from "@/components/site/Info";
+import { Requirements, FirstVisitIntro, FirstVisitCards, FirstVisitInlineForm, DaycareVisitHours, DaycarePricingCards, DaycareTaxiNote, FaqList } from "@/components/site/Info";
 import { Footer } from "@/components/site/Contact";
 import { ABOUT_MORE, SafetyCertificates } from "@/components/site/Story";
 import { PawTrailBackground } from "@/components/site/PawTrailBackground";
@@ -406,12 +406,11 @@ export function AriaPreviewPage() {
           <SectionAmbientPaws tone="dark" />
           <div className="relative z-10 mx-auto max-w-5xl px-4 text-center">
             <FirstVisitIntro />
-            <FirstVisitCards formHref="#aria-hero-form" showPhone={isLiveLead} trackingSource={isLiveLead ? "lead_first_visit_to_hero" : "aria_preview_first_visit_to_hero"} />
+            <FirstVisitCards phoneTrackingSource={isLiveLead ? "lead_first_visit_to_hero_phone" : undefined} />
           </div>
         </section>);
   const heroFormSection = isLiveLead ? (
     <section id="aria-hero-form" data-paid-hero-inline className="relative z-10 scroll-mt-24 px-4">
-      <div id="aria-first-visit-form" />
       <div data-lead-form-shell data-lead-inline-card data-compact-hero-form className="form-liquid-surface relative mx-auto w-full max-w-2xl rounded-3xl border border-forest/10 bg-white px-3 py-3 shadow-card sm:px-5 sm:py-4">
         <h2 data-lead-form-intro className="sr-only">{INQUIRY_TITLE}</h2>
         <p data-lead-form-intro className="sr-only"><LeadFormIntro text={INQUIRY_SUBTITLE} /></p>
@@ -419,7 +418,6 @@ export function AriaPreviewPage() {
       </div>
     </section>
   ) : (<section id="aria-hero-form" hidden={false} className="relative z-10 scroll-mt-24 overflow-hidden bg-white pb-8 pt-4 sm:pb-12 sm:pt-6">
-          <div id={isLiveLead ? "aria-first-visit-form" : undefined} />
           <SectionAmbientPaws />
           {/* Same verified title -> dog crown -> liquid form card layout as the lower visit form. */}
           <div data-lead-form-shell={!isLiveLead || undefined} className="relative z-10 mx-auto max-w-2xl px-4">
@@ -546,9 +544,10 @@ export function AriaPreviewPage() {
           </div>
         </section>);
   const puppyChecker = <AriaPuppyChecker onInterest={(details) => openPuppyContact(details)} onInfo={(details) => openPuppyContact(details, true)} />;
+  const paidVisitForm = <FirstVisitInlineForm id="aria-first-visit-form" legacyId="lead-friendship-form" trackingSource="lead_landing_friendship_20261028" />;
   const friendshipSection = <>
     <FriendshipFeature />
-    <InquirySection allScreens matchHero id="lead-friendship-form" trackingSource="lead_landing_friendship_20261028" title={INQUIRY_TITLE} />
+    {!isLiveLead && <InquirySection allScreens matchHero id="lead-friendship-form" trackingSource="lead_landing_friendship_20261028" title={INQUIRY_TITLE} />}
   </>;
   const conditionsSection = (
     <section id="lead-knowledge" className="relative scroll-mt-24 bg-white pb-10 sm:pb-14">
@@ -666,6 +665,7 @@ export function AriaPreviewPage() {
           {pricingSection}
           <Reviews variant="after-pricing" reviewGroup="lower" />
           {firstVisitSection}
+          {paidVisitForm}
           {leadPhotoGallery}
           {caretakersSection}
           {benefitsSection}

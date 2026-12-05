@@ -108,15 +108,19 @@ const friendshipApplication = story.slice(story.indexOf("export function Friends
 assert(friendshipApplication.includes('data-home-friendship-form') && friendshipApplication.includes('<LongForm collapsible') && !friendshipApplication.includes('<FormDialog'), "Friendship uses a single expandable inline full application");
 assert(read("src/components/site/Forms.tsx").includes('hidden={!expanded} disabled={!expanded}') && read("src/components/site/Forms.tsx").includes('if (!expanded) return;'), "Collapsed registration must not submit");
 const newHomeIntake = read("src/routes/index.tsx");
-assert(/<FirstVisit inlineForm leadStyle separateInlineForm onFormClick=.+\/>\n        <ReviewReasons variant="home"/.test(newHomeIntake) &&
+assert(newHomeIntake.includes('<FirstVisit />\n        <ReviewReasons variant="home"') &&
        newHomeIntake.includes('<Reviews variant="after-pricing" reviewGroup="lower" />\n        <Requirements homeCards contactSource="home_requirements_interest" />\n        <FriendshipApplication />\n        <Gallery homeMosaic />\n        <Care ') &&
        !newHomeIntake.includes('<Why />') && !newHomeIntake.includes('<HomePuppyChecker'), "First visit follows Hero reviews, then lower reviews → requirements → registration → facilities → care; SK checker has a dedicated route");
 assert(!why.includes("<LongForm") && !why.includes("<LeadStepForm") && !why.includes('href={`tel:') && !why.includes("home_why_application"), "Why retains article but not duplicated contact/application actions");
 assert(!friendshipApplication.includes("<LeadStepForm") && read("src/routes/index.tsx").includes("<FriendshipApplication />"), "Homepage friendship must not open a short inquiry");
-assert(info.includes('data-first-visit-inline-cta href={formHref}') && first.includes('formHref="#home-hero-inline-form"') && first.includes('trackingSource="home_first_visit_interest"') && !first.includes("hideInterest") && !first.includes("interestValue"), "Intro visit CTA must lead to the existing hero inquiry while lower inquiry keeps its required options");
+assert(!info.includes('data-first-visit-inline-cta') && first.includes('<FirstVisitInlineForm language={language} narrowDesktop />') &&
+       first.indexOf('</section>') < first.indexOf('<FirstVisitInlineForm language={language}') &&
+       !first.includes("hideInterest") && !first.includes("interestValue"), "Existing short enquiry follows the first visit steps without a redundant CTA");
 assert(!first.includes("<LongForm"), "Intro visit should not present a full application");
 const reviewHomepage = read("src/routes/index.tsx");
-assert(reviewHomepage.includes('<FirstVisitInlineForm />') && reviewHomepage.includes('separateInlineForm onFormClick') && first.includes('id="prva-navsteva-form"') && first.includes('trackingSource="home_first_visit_interest"'), "Homepage first visit must expose the ordinary inline inquiry with its original tracking source");
+assert(!reviewHomepage.includes('<FirstVisitInlineForm') && first.includes('id = "prva-navsteva-form"') &&
+       first.includes('"home_first_visit_interest"') && first.includes('<InquirySection allScreens matchHero compact'),
+       "Homepage first visit must expose one ordinary inline inquiry with its original tracking source");
 assert(reviewHomepage.includes('<Pricing interestMode homeLayout />') && pricing.includes('data-home-pricing-columns') && pricing.includes('grid-cols-2'), "Homepage pricing must preserve two columns including narrow phones");
 assert(info.includes('flex-nowrap items-center') && info.includes('sm:gap-2') && info.includes('Odvoz / vyzdvihnutie: 5 € / jazda'), "Taxi note must stay one-line and preserve 5 euro fare");
 assert(info.includes('!text-[clamp(10px,2.75vw,14px)] !leading-tight whitespace-nowrap'), "Homepage inquiry CTA must stay one line on narrow phones");
@@ -218,12 +222,14 @@ assert(reviewComponent.includes('data-review-manual="true"') &&
        "Home, paid LEAD and puppy use native manual pairs of original reviews");
 const puppyVisitRoute=read('src/routes/psia-skolka-pre-steniatka.tsx');
 assert(firstVisitComponent.includes("export function FirstVisitCards") &&
-       paidLeadRoute.includes('<FirstVisitCards formHref="#aria-hero-form"') &&
-       puppyVisitRoute.includes('<FirstVisitCards trackingSource="puppy_first_visit"') &&
+       paidLeadRoute.includes('<FirstVisitCards phoneTrackingSource=') &&
+       puppyVisitRoute.includes('<FirstVisitCards />') &&
+       puppyVisitRoute.includes('<FirstVisitInlineForm id="puppy-first-visit-form"') &&
        !puppyVisitRoute.includes('<FirstVisitCards formHref=') &&
        puppyVisitRoute.includes('data-puppy-visit-check') &&
        puppyVisitRoute.indexOf('<Reviews reviews={PUPPY_REVIEWS}') < puppyVisitRoute.indexOf('<section id="puppy-first-visit"') &&
-       puppyVisitRoute.indexOf('<section id="puppy-first-visit"') < puppyVisitRoute.indexOf('<section id="puppy-pricing"') &&
+       puppyVisitRoute.indexOf('<section id="puppy-first-visit"') < puppyVisitRoute.indexOf('<FirstVisitInlineForm id="puppy-first-visit-form"') &&
+       puppyVisitRoute.indexOf('<FirstVisitInlineForm id="puppy-first-visit-form"') < puppyVisitRoute.indexOf('<section id="puppy-pricing"') &&
        firstVisitComponent.includes('FIRST_VISIT_STEPS_EN : FIRST_VISIT_STEPS_SK).map') &&
        !firstVisitComponent.includes('data-home-first-visit-notice'),
        "Shared three-step explanation; Puppy uses its own checker CTA between reviews and prices");
@@ -363,7 +369,8 @@ assert(hero.includes('<Reviews variant="hero" language={language} manualPairs re
        campaignOrder.indexOf('<Reviews variant="after-pricing" reviewGroup="lower" />') < campaignOrder.indexOf('{firstVisitSection}') &&
        paidLeadCurrent.includes('<Reviews variant="lead" reviewGroup="upper" />') &&
        english.includes('<Pricing interestMode homeLayout language="en" />\n      <Reviews variant="after-pricing" language="en" reviewGroup="lower" />\n      <FriendshipApplication language="en" />') &&
-       campaignOrder.indexOf('{firstVisitSection}') < campaignOrder.indexOf('{leadPhotoGallery}'),
+       campaignOrder.indexOf('{paidVisitForm}') > campaignOrder.indexOf('{firstVisitSection}') &&
+       campaignOrder.indexOf('{paidVisitForm}') < campaignOrder.indexOf('{leadPhotoGallery}'),
        "Compact enquiries replace hero reviews; reviews precede pricing and photos follow the three first-visit steps");
 assert(leadContact.indexOf('<InquiryDogFields language={language}') < leadContact.indexOf('data-inquiry-owner-row') &&
        leadContact.includes('data-inquiry-owner-row') &&
@@ -424,7 +431,7 @@ assert.strictEqual(selectScope(['src/routes/index.tsx']),'full');
 assert.strictEqual(selectScope([]),'full');
 assert.deepStrictEqual(ARIA_ROUTES,['/psia-skolka-kosice/','/test-aria/','/psia-skolka-pre-steniatka/']);
 
-assert(english.includes('<Hero language="en"') && english.includes('<FirstVisit inlineForm leadStyle language="en"') && english.includes('<Pricing interestMode homeLayout language="en"') && english.includes('<HomePuppyChecker language="en"') && english.includes('<Faq homeLayout language="en"'), "EN must reuse homepage components");
+assert(english.includes('<Hero language="en"') && english.includes('<FirstVisit language="en"') && english.includes('<Pricing interestMode homeLayout language="en"') && english.includes('<HomePuppyChecker language="en"') && english.includes('<Faq homeLayout language="en"'), "EN must reuse homepage components");
 assert(!english.includes('/produkty') && !english.includes('/psia-skolka-pre-steniatka') && !english.includes('MobileLanguageHeader'), "Untranslated destinations and standalone mobile header must not return");
 const compactEntries=dock.slice(dock.indexOf("const homeMenuEntries"),dock.indexOf("const menuEntries ="));
 assert(compactEntries.includes('icon:Dog') && compactEntries.includes('#aria-puppy-check') && compactEntries.includes('/psia-skolka-pre-steniatka/') && compactEntries.includes('#prva-navsteva') && compactEntries.includes('Časté otázky') && !compactEntries.includes('Prečo Chvostíkovo'), "Puppy shortcut and localized FAQ");

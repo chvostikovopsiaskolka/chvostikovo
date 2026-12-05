@@ -36,13 +36,13 @@ export function InquiryCtaSection() {
   );
 }
 
-export function InquirySection({ allScreens = false, matchHero = false, compact = false, id = "informujte-sa", trackingSource = "care_inline_mobile", title = INFO_TITLE, subtitle = INFO_SUBTITLE, language = "sk" }: {
-  allScreens?: boolean; matchHero?: boolean; compact?: boolean; id?: string; trackingSource?: string; title?: string; subtitle?: string; language?: "sk" | "en";
+export function InquirySection({ allScreens = false, matchHero = false, compact = false, narrowDesktop = false, id = "informujte-sa", trackingSource = "care_inline_mobile", title = INFO_TITLE, subtitle = INFO_SUBTITLE, language = "sk" }: {
+  allScreens?: boolean; matchHero?: boolean; compact?: boolean; narrowDesktop?: boolean; id?: string; trackingSource?: string; title?: string; subtitle?: string | undefined; language?: "sk" | "en";
 } = {}) {
   return (
     <section id={id} className={"relative scroll-mt-24 bg-card pt-0 pb-10 " + (allScreens ? "" : "lg:hidden")}>
       <SectionAmbientPaws />
-      <div className="relative z-10 mx-auto max-w-4xl px-4">
+      <div className={"relative z-10 mx-auto max-w-4xl px-4" + (narrowDesktop ? " lg:max-w-3xl" : "")}>
         <SchoolmatesFormCrown compact={matchHero} groundAccent={!matchHero} />
 
         <div data-lead-form-shell data-home-inquiry-card={matchHero || undefined} data-compact-hero-form={compact || undefined} className={matchHero

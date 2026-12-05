@@ -214,7 +214,7 @@ export function FriendshipApplication({ language = "sk" }: { language?: "sk" | "
       <SectionAmbientPaws />
       <div className="relative z-10 mx-auto max-w-6xl px-4">
         <FriendshipFeature embedded applicationMode language={language} />
-        <div data-home-friendship-form className="form-liquid-surface mx-auto mt-6 w-full max-w-4xl rounded-3xl bg-card p-4 shadow-card sm:p-6 lg:p-8">
+        <div data-home-friendship-form className="form-liquid-surface mx-auto mt-6 w-full max-w-4xl rounded-3xl bg-card p-4 shadow-card sm:p-6 lg:max-w-3xl lg:p-8">
           <h3 className="mb-5 text-center font-display text-xl font-bold text-forest sm:text-2xl">{language === "en" ? "Daycare application" : APPLICATION_TITLE}</h3>
           <LongForm collapsible language={language} onExpand={() => void trackCookielessInteraction("nav_click", "home_friendship_application", language)} />
         </div>
