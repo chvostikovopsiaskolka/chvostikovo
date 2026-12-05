@@ -2319,6 +2319,22 @@ body:has([data-form-dialog], [data-aria-chat], [data-aria-panel], [data-stand-li
   [data-cookie-slim][data-cookie-initial] [data-cookie-panel] { padding-block: 8px; }
 }
 
+/* Extra mobile breathing room at the outer edge only. The transparent
+   border preserves each section's own background and existing inner padding. */
+@media (max-width: 639px) {
+  [data-marketing-section-rhythm] > :is(
+    section:not(.hero-safe-top, #top, [hidden], [aria-hidden="true"], [data-home-hero-revealed-form]),
+    [data-first-visit-inline-form],
+    [data-home-puppy-checker],
+    #lead-photo-carousel,
+    #puppy-gallery,
+    #kontakt,
+    #contact
+  ) {
+    border-block-start: 8px solid transparent;
+  }
+}
+
 /* One rhythm for public marketing headings. Hero and form/dialog UI keep their own scale. */
 [data-marketing-section-rhythm] > section:not(.hero-safe-top, #top) h2:not(.sr-only, [data-lead-form-intro], [data-lead-form-shell] h2, [role="dialog"] h2) {
   font-family: var(--font-display);

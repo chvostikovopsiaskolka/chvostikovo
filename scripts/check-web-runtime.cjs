@@ -2637,6 +2637,26 @@ async function assertReviewCandidate(browser,engine){
             if(url.pathname==='/psia-skolka-kosice/'&&!serverHtml.includes('data-aria-initial-outline="true"'))
               throw new Error('Paid Aria must have a complete stable outline on first paint');
           }
+          if(brandPreviewCandidate&&!bellaris&&!restricted&&runtimeScope==='full'){
+            const afterHero={
+              '/':['#prva-navsteva','[data-first-visit-inline-form]','#recenzie-dalsie'],
+              '/en/dog-daycare-kosice/':['#en-benefits','[data-first-visit-inline-form]','#more-reviews'],
+              '/psia-skolka-kosice/':['#recenzie','#lead-pricing','[data-first-visit-inline-form]'],
+              '/psia-skolka-pre-steniatka/':['#recenzie','#puppy-perspective','#puppy-pricing','#puppy-gallery'],
+              '/strazenie-psov-kosice/':['#recenzie','#dog-sitting-why','#dog-sitting-pricing'],
+            }[url.pathname];
+            if(afterHero){
+              const rhythm=await page.evaluate(selectors=>{
+                const main=document.querySelector('[data-marketing-section-rhythm]');
+                const edge=el=>el?parseFloat(getComputedStyle(el).borderBlockStartWidth):-1;
+                return {hero:edge(main?.querySelector(':scope > .hero-safe-top')),
+                  dock:Math.max(...[...document.querySelectorAll('main > nav.mobile-dock')].map(edge),0),
+                  blocks:selectors.map(sel=>edge(main?.querySelector(':scope > '+sel)))};
+              },afterHero);
+              if(rhythm.hero!==0||rhythm.dock>=8||rhythm.blocks.some(width=>width!==8))
+                throw Error('Mobile spacing applies only below Hero '+url.pathname+' '+JSON.stringify(rhythm));
+            }
+          }
           // The server HTML is visible before effects run; wait for client hydration.
           await page.waitForTimeout(3000);
           const text = await page.locator('body').innerText();
