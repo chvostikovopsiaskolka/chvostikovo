@@ -114,7 +114,7 @@ async function coldBootProof(browser,engine){
    assert(await page.locator('#signupForm [type="submit"]').isVisible(),'submit stays reachable at '+width);
    const menu=await page.locator('#customerLocaleInMenuV409').evaluate(el=>({direction:getComputedStyle(el).flexDirection,align:getComputedStyle(el).alignItems}));
    assert.equal(menu.direction,'row');assert.equal(menu.align,'center');
-   const ordered=await page.evaluate(()=>{const language=document.getElementById('customerLocaleInMenuV409');return document.getElementById('menuNotifications').nextElementSibling===language&&Boolean(language.compareDocumentPosition(document.getElementById('menuLogout'))&Node.DOCUMENT_POSITION_FOLLOWING)&&language.firstElementChild.classList.contains('customer-menu-locale-buttons')});
+   const ordered=await page.evaluate(()=>{const language=document.getElementById('customerLocaleInMenuV409');return document.getElementById('menuNotifications').nextElementSibling===language&&Boolean(language.compareDocumentPosition(document.getElementById('menuLogout'))&Node.DOCUMENT_POSITION_FOLLOWING)&&language.firstElementChild.matches('span')&&language.lastElementChild.classList.contains('customer-menu-locale-buttons')});
    assert(ordered,'locale below notifications, before logout, switch on the left at '+width);
    if(width===390){
     await page.evaluate(()=>{

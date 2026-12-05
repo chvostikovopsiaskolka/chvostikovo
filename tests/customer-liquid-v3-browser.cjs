@@ -291,7 +291,7 @@ async function assertHotfixV487(browser,engine){
     const trigger=page.locator('#'+id),panel=page.locator('#bookingDockMenuV485');
     const clean=async()=>{const v=await panel.locator('.booking-dock-close').evaluate(e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();return{outline:s.outlineStyle,border:s.borderTopWidth,bg:s.backgroundColor,shadow:s.boxShadow,w:r.width,h:r.height,text:e.textContent,label:e.getAttribute('aria-label')};});assert.equal(v.outline,'none');assert.equal(v.border,'0px');assert.equal(v.bg,'rgba(0, 0, 0, 0)');assert.equal(v.shadow,'none');assert(v.w>=44&&v.h>=44);assert.equal(v.text,'×');assert.equal(v.label,locale==='en'?'Close':'Zavrieť');};
     await trigger.tap();await clean();
-    if(id==='bookingDockSettingsV485')assert(await panel.locator('.booking-dock-locale').evaluate(e=>e.previousElementSibling.contains(document.getElementById('bookingDockPushV485'))&&e.nextElementSibling.dataset.dockAction==='menuLogout'&&e.firstElementChild.getBoundingClientRect().left<e.lastElementChild.getBoundingClientRect().left),'Language inline below notifications with buttons left, before sign-out');
+    if(id==='bookingDockSettingsV485')assert(await panel.locator('.booking-dock-locale').evaluate(e=>e.previousElementSibling.contains(document.getElementById('bookingDockPushV485'))&&e.nextElementSibling.dataset.dockAction==='menuLogout'&&e.firstElementChild.matches('span')&&(()=>{const t=e.lastElementChild.getBoundingClientRect(),n=document.getElementById('bookingDockPushV485').getBoundingClientRect();return e.firstElementChild.getBoundingClientRect().left<t.left&&t.width===n.width&&t.height===n.height&&Math.abs(t.right-n.right)<1&&[...e.querySelectorAll('button')].every(b=>b.getBoundingClientRect().width>=24&&b.getBoundingClientRect().height>=44);})()),'Language label left, same track geometry on right below notifications and before sign-out');
     await panel.screenshot({path:path.join(out,`menu-${id}-${engine}-${width}-${locale}.png`)});
     await panel.locator('.booking-dock-close').tap();assert(await panel.isHidden());
     await trigger.evaluate(e=>e.click());await clean();
@@ -315,8 +315,9 @@ async function assertDogVisibilityV488(browser,engine){
   async function open(id){await page.evaluate(id=>{state.selectedDogId=id;renderAll();},id);await page.locator('#bookingDockDogV485').tap();await panel.locator('[data-dock-action=menuDogDetails]').tap();const chooser=page.locator('#dogChoiceModalV276');if(await chooser.isVisible())await chooser.getByRole('button',{name:id===1?'Bella':'Iris'}).click();await dialog.waitFor();}
   await open(2);
   assert.equal(await dialog.locator('#dogName').inputValue(),'Iris');assert.equal(await toggle.getAttribute('aria-checked'),'false');
-  assert(await toggle.evaluate(e=>{const r=e.closest('.privacy-row'),n=document.getElementById('dogName');return r.nextElementSibling.contains(n)&&r.firstElementChild.getBoundingClientRect().left<e.getBoundingClientRect().left&&e.getBoundingClientRect().width>=44}));
-  await toggle.click();await toggle.locator('xpath=self::*[@aria-checked="true" and not(@disabled)]').waitFor();
+  const dogSwitch=await toggle.evaluate(e=>{const row=e.closest('.privacy-row'),name=document.getElementById('dogName'),r=e.getBoundingClientRect(),s=getComputedStyle(e),p=e.querySelector('.dog-visibility-hit-area')?.getBoundingClientRect();return {beforeName:row.nextElementSibling.contains(name),afterLabel:row.firstElementChild.getBoundingClientRect().left<r.left,width:r.width,height:r.height,hitHeight:p?.height,hitWidth:p?.width,minW:s.minWidth,minH:s.minHeight,flex:s.flex};});
+  assert(dogSwitch.beforeName&&dogSwitch.afterLabel&&dogSwitch.width===52&&dogSwitch.height===31&&dogSwitch.hitHeight>=44&&dogSwitch.hitWidth>=44,JSON.stringify(dogSwitch));
+  const hit=await toggle.locator('.dog-visibility-hit-area').boundingBox();await page.touchscreen.tap(hit.x+hit.width/2,hit.y+3);await toggle.locator('xpath=self::*[@aria-checked="true" and not(@disabled)]').waitFor();
   assert.deepEqual(await page.evaluate(()=>window.__visibilityWrites),[{action:'set_photo_visibility',dog_id:2,granted:true}]);
   await page.evaluate(()=>{window.__rejectVisibility=true});await toggle.click();await toggle.locator('xpath=self::*[@aria-checked="true" and not(@disabled)]').waitFor();
   assert.deepEqual(await page.evaluate(()=>state.data.dogs.map(d=>d.share_name_photo)),[true,true]);
@@ -330,6 +331,7 @@ async function assertDogVisibilityV488(browser,engine){
 (async()=>{
  for(const type of process.env.V3_ENGINE==='webkit'?[webkit]:process.env.V3_ENGINE==='chromium'?[chromium]:[chromium,webkit]){
  let browser;const engine=type.name();
+ if(process.argv.includes('--dog-switch-only')){browser=await launch(type);try{await assertDogVisibilityV488(browser,engine);}finally{await browser.close();}continue;}
  if(process.argv.includes('--hotfix-only')){browser=await launch(type);try{await assertHotfixV487(browser,engine);await assertDogVisibilityV488(browser,engine);}finally{await browser.close();}continue;}
  if(process.argv.includes('--dock-only')){
   browser=await launch(type);

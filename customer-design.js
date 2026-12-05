@@ -605,7 +605,7 @@
         const localeSource=byId('customerLocaleInMenuV409'),locale=localeSource?.cloneNode(true);
         if(locale){
           locale.removeAttribute('id');locale.classList.add('booking-dock-row','booking-dock-locale');
-          const language=bookingDockLabelV485('Jazyk','Language');locale.setAttribute('aria-label',language);locale.lastElementChild.textContent=language;
+          const language=bookingDockLabelV485('Jazyk','Language');locale.setAttribute('aria-label',language);locale.querySelector(':scope > span').textContent=language;
           for(const choice of locale.querySelectorAll('button[data-customer-locale]')){
             const chosen=choice.dataset.customerLocale;
             choice.setAttribute('aria-pressed',String(document.documentElement.lang===chosen));
