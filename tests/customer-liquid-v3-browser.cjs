@@ -81,6 +81,7 @@ async function assertWinter({page,errors},w,locale='sk'){
   assert(restrained.time<=5&&restrained.limits.length>=3&&restrained.limits.every(v=>v>=.78&&v<=.94),'overview halo stays subtle and settles before five seconds');
   await page.emulateMedia({reducedMotion:'no-preference'});
   assert.equal(await overview.evaluate(e=>getComputedStyle(e.firstElementChild).animationName),'customer-winter-glow');
+  assert.equal(await overview.evaluate(e=>getComputedStyle(e.firstElementChild).animationIterationCount),'infinite','overview keeps glowing with Reduce Motion off');
   await page.emulateMedia({reducedMotion:'reduce'});
   const verifyRosterHats=async selector=>{
     const roster=page.locator(selector),portraits=roster.locator('.design-friend-photo:has(img)'),ready=roster.locator('.design-friend-photo.design-photo-ready-v404');
@@ -374,9 +375,11 @@ async function assertCalendarGlow(browser,engine){
    await page.emulateMedia({reducedMotion:'no-preference'});
    const timings=await glows.evaluateAll(async ns=>{await Promise.all(ns.map(e=>e.getAnimations()[0].ready));return ns.map(e=>{const a=e.getAnimations()[0];a.pause();const t=a.effect.getTiming();return{duration:t.duration,delay:t.delay,iterations:t.iterations,total:t.duration*t.iterations+t.delay};});});
    assert.equal(new Set(timings.map(t=>t.delay)).size,8,'each bulb has a distinct rhythm');
-   assert(timings.every(t=>t.duration>=1800&&t.duration*t.iterations<=5000),'gentle cadence ends within five seconds');
+   assert(timings.every(t=>t.duration>=1800&&t.iterations===Infinity),'ordinary calendar glow repeats beyond startup');
    const sample=t=>glows.evaluateAll((ns,t)=>{ns.forEach(e=>e.getAnimations()[0].currentTime=t);return ns.map(e=>Number(getComputedStyle(e).opacity));},t);
    const calls=await page.evaluate(()=>window.__calls.length);
+   const longFirst=await sample(8900),longSecond=await sample(10600);
+   assert(longFirst.some((v,i)=>Math.abs(v-longSecond[i])>.08),'visible calendar glow is still changing after ten seconds');
    const first=await sample(900),a=PNG.sync.read(await strand.screenshot({path:path.join(out,`glow-${engine}-${width}-${locale}-phase-a.png`),animations:'allow'}));
    const second=await sample(2600),b=PNG.sync.read(await strand.screenshot({path:path.join(out,`glow-${engine}-${width}-${locale}-phase-b.png`),animations:'allow'}));
    assert(new Set(first.map(v=>v.toFixed(3))).size>=3&&first.some((v,i)=>Math.abs(v-second[i])>.08),'visible, differing bulb opacity phases');
@@ -395,7 +398,7 @@ async function assertCalendarGlow(browser,engine){
    assert(await glows.evaluateAll(ns=>ns.every(e=>!e.getAnimations().length&&Math.abs(Number(getComputedStyle(e).opacity)-.88)<.01)),'halos settle at constant opacity');
    await page.clock.setFixedTime(new Date('2027-01-01T10:00:00Z'));await page.evaluate(()=>renderAll());
    assert.equal(await page.locator('.winter-lit-bulb').count(),0,'outside December both strand and halos are removed');
-   assert.deepEqual(errors,[]);console.log('PASS short twinkle, static stockings, softer reduced motion, no switch, redraw/no requests',engine,width,locale,JSON.stringify({changed,outside}));
+   assert.deepEqual(errors,[]);console.log('PASS repeated ordinary glow, static stockings, softer reduced motion, no switch, redraw/no requests',engine,width,locale,JSON.stringify({changed,outside}));
   }finally{await context.close();}
  }
 }
