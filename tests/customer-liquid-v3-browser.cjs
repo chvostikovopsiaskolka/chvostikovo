@@ -240,7 +240,9 @@ async function assertOverviewDock({page,errors}){
  assert.equal(await deletion.getAttribute('rel'),'noopener noreferrer');
  assert.equal(await panel.locator('[data-dock-action=menuLogout]').evaluate(el=>getComputedStyle(el).color),'rgb(172, 37, 70)');
  assert.match(await panel.locator('footer').innerText(),/Beta [0-9.]+[\s\S]*© 20[0-9][0-9] Chvostíkovo/);
- assert.equal(await panel.getByRole('button',{name:'Zavrieť'}).evaluate(el=>getComputedStyle(el).fontSize),'17px');
+ const closeGeometry=await panel.getByRole('button',{name:'Zavrieť'}).evaluate(el=>{const box=el.getBoundingClientRect(),card=el.closest('.booking-dock-card').getBoundingClientRect();return{font:getComputedStyle(el).fontSize,top:box.top-card.top,right:card.right-box.right,width:box.width,height:box.height}});
+ assert.equal(closeGeometry.font,'23px','approved slightly larger close glyph');
+ assert(closeGeometry.top>=0&&closeGeometry.top<=8&&closeGeometry.right>=0&&closeGeometry.right<=9&&closeGeometry.width>=44&&closeGeometry.height>=44,'close remains in the upper corner with its whole touch target: '+JSON.stringify(closeGeometry));
  await panel.getByRole('button',{name:'EN',exact:true}).click();
  await panel.getByRole('heading',{name:'Settings'}).waitFor();
  assert.equal(await panel.getByRole('button',{name:'EN',exact:true}).getAttribute('aria-pressed'),'true');
