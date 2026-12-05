@@ -233,7 +233,7 @@ async function assertOverviewDock({page,errors}){
  const settings=page.locator('#bookingDockSettingsV485'),panel=page.locator('#bookingDockMenuV485');
  await page.evaluate(()=>{window.__dockPushToggles=0;window.ChvoNative={...window.ChvoNative,active:true,togglePush:async()=>{state.pushEnabled=!state.pushEnabled;window.__dockPushToggles++;}};});
  // Native focus return is defined from the focused invoker; WebKit touch does not focus buttons.
- await settings.focus();await settings.click();
+ await settings.focus();await page.keyboard.press('Enter');
  assert.deepEqual(await panel.locator('[data-dock-action]').evaluateAll(nodes=>nodes.map(el=>el.dataset.dockAction)),['menuContact','menuLegal','menuGuideV358','menuLogout']);
  const deletion=panel.getByRole('link',{name:'Požiadať o vymazanie účtu'});
  assert.equal(await deletion.getAttribute('href'),'https://chvostikovo.sk/ochrana-osobnych-udajov#vymazanie-uctu');
@@ -251,7 +251,7 @@ async function assertOverviewDock({page,errors}){
  for(const active of ['true','false']){await sw.click();await sw.locator('xpath=self::*[@aria-checked="'+active+'"]').waitFor();}
  assert.equal(await page.evaluate(()=>window.__dockPushToggles),2,'same native permission/write path, mocked in fixture');
  await page.keyboard.press('Escape');await panel.waitFor({state:'hidden'});
- assert(await settings.evaluate(e=>document.activeElement===e));
+ assert(await settings.evaluate(e=>document.activeElement===e),await page.evaluate(()=>JSON.stringify({active:document.activeElement?.outerHTML.slice(0,600),open:document.getElementById('bookingDockMenuV485').open})));
  await page.locator('#bookingDockDogV485').click();
  await panel.locator('[data-dock-action=menuDogDetails]').click();
  await page.locator('#dogDetailsModal').waitFor();
