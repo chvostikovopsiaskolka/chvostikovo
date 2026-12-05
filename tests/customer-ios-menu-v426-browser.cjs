@@ -5,10 +5,16 @@ const {webkit}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'/playwrig
  try{
   for(const expanded of ['dog','settings','both']){
    const {page,context,errors}=await require('./liquid-v3-fixture.cjs')(browser,1,390,'webkit');
-   await page.locator('#navDog').click();
+   await require('./liquid-v3-fixture.cjs').openLegacySettings(page);
    await page.evaluate(mode=>{
     document.querySelector('#menuDogGroup').open=mode==='dog'||mode==='both';
     document.querySelector('#menuSettingsGroup').open=mode==='settings'||mode==='both';
+    // Menu content may now fit after social links moved to Overview. Supply a
+    // controlled amount of overflow to exercise the real document scroll.
+    const tail=document.createElement('div');
+    tail.style.height='800px';
+    tail.setAttribute('aria-hidden','true');
+    document.getElementById('menuTab').append(tail);
    },expanded);
    await page.waitForTimeout(200);
    const before=await page.evaluate(()=>{

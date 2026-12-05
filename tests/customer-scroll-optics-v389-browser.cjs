@@ -45,7 +45,7 @@ const type=process.env.V3_ENGINE==='webkit'?webkit:chromium;
  assert.deepEqual(await page.locator('.bottom-nav').boundingBox(),nav);
  assert((await page.evaluate(()=>customerLiquidV3Diagnostics())).peakContexts<=2);
  if(width===390){fs.mkdirSync('/tmp/chvo-v389-screenshots',{recursive:true});await page.screenshot({path:`/tmp/chvo-v389-screenshots/overview-${type.name()}-${dogs}.png`});}
- await page.locator('#navBookAddV220').click();
+ await page.locator('#bookingOverviewActionV485').click();
  await page.locator('#bookingPickerV37 .booking-day-v37:not(.disabled):not(.booked)').last().click();
  await page.locator('.design-selected-day').first().waitFor();
  const box=await page.locator('.design-selected-days').evaluate(el=>{const c=el.firstElementChild,r=el.getBoundingClientRect(),b=c.getBoundingClientRect(),s=getComputedStyle(c);return{left:b.left-r.left,top:b.top-r.top,bottom:el.scrollHeight-(c.offsetTop-el.offsetTop+c.offsetHeight),shadow:s.boxShadow};});

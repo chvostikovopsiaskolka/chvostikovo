@@ -89,7 +89,19 @@ export function producer(ctx){return hash(JSON.stringify([workflow,...ctx.listPa
 export function styleBasis(ctx){return ctx.listPaths().filter(p=>p.endsWith('.css')).sort().map(p=>{const css=cssUnits(normalize(ctx.read(p)));return [p,hash(JSON.stringify([css.shell,css.units.filter(u=>u.risk!=='local').map(u=>[u.id,u.digest])]))];});}
 export function dependencyInventory(ctx,group,evidence,runtime){
  const baseline=ctx.base?cssInputs({ref:ctx.base,listPaths:()=>[...tree(ctx.base).keys()]}):ctx.baselineCSS||cssInputs(ctx);
- if(!evidence||evidence.version!==2||evidence.producer!==producer(ctx)||JSON.stringify(evidence.runtime)!==JSON.stringify(runtime)||JSON.stringify(evidence.basis)!==JSON.stringify(basis(ctx))||JSON.stringify(evidence.cssInputs)!==JSON.stringify(baseline)||JSON.stringify(evidence.styleBasis)!==JSON.stringify(styleBasis(ctx)))throw Error('Dependency evidence missing/stale or runtime differs');
+ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ if(!evidence||evidence.version!==2)throw Error('Dependency evidence missing or unsupported schema');
+ if(evidence.producer!==producer(ctx))throw Error('Dependency evidence stale: workflow or observation producer changed');
+ if(evidence.runtime?.utcDay!==runtime?.utcDay)throw Error('Dependency observation expired: different UTC day');
+ if(!same(evidence.runtime,runtime))throw Error('Dependency evidence runtime differs');
+ const currentBasis=basis(ctx);
+ if(!same(evidence.basis,currentBasis)){
+  const old=new Map(Array.isArray(evidence.basis)?evidence.basis:[]),next=new Map(currentBasis);
+  const files=unique([...old.keys(),...next.keys()]).filter(p=>old.get(p)!==next.get(p));
+  throw Error('Dependency evidence stale: source/fixture basis differs'+(files.length?' ('+files.slice(0,8).join(', ')+(files.length>8?', …':'')+')':''));
+ }
+ if(!same(evidence.cssInputs,baseline))throw Error('Dependency evidence stale: exact baseline CSS differs');
+ if(!same(evidence.styleBasis,styleBasis(ctx)))throw Error('Dependency evidence stale: shared or structural CSS differs');
  const actual=commands(ctx,group),rows=[];
  for(const c of actual){
   const entry=evidence.groups?.[group]?.find(e=>key(e)===key(c));

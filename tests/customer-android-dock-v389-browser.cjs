@@ -64,7 +64,7 @@ else{
  assert.equal(await nav.locator('.lg-v3-output').count(),1);
  assert((await page.evaluate(()=>customerLiquidV3Diagnostics())).contexts<=2);
 }
-assert.equal(await nav.evaluate(el=>getComputedStyle(el).borderTopLeftRadius),'19px');assert.equal(await page.locator('#navBookAddV220').evaluate(el=>getComputedStyle(el).borderTopLeftRadius),'13px');
+assert.equal(await nav.evaluate(el=>getComputedStyle(el).borderTopLeftRadius),'19px');assert.equal(await page.locator('#bookingDockSettingsV485').evaluate(el=>getComputedStyle(el).borderTopLeftRadius),'13px');
 await page.evaluate(()=>{window.__noticeFixture=[{id:51,active:true,show_in_overview:true,title:'Syntetický oznam',body:'Obrázok pod lištou',valid_from:'2020-01-01'}];return loadAnnouncements(true)});
 // Use the real public Overview scrollport and prove both overlap and end reachability.
 if(width!==844){
@@ -101,15 +101,44 @@ if([320,390].includes(width)){
  await page.evaluate(()=>document.getElementById('loading').classList.remove('hidden','in-app'));
  const boot=page.locator('.customer-boot-v474');
  assert(await boot.isVisible());
- for(const language of ['sk','en']){await page.evaluate(l=>window.ChvostikovoLocale.setLanguage(l),language);const line=await boot.locator('.customer-boot-message-v474').evaluate(n=>{const r=document.createRange();r.selectNodeContents(n.firstChild);const t=r.getBoundingClientRect(),dots=n.querySelector('.customer-boot-dots-v474').getBoundingClientRect(),box=n.getBoundingClientRect();return {textTop:t.top,dotTop:dots.top,dotRight:dots.right,boxRight:box.right,left:box.left};});assert(Math.abs(line.textTop-line.dotTop)<5&&line.dotRight<=line.boxRight+2&&line.left>=0,'loader text/dots on same line '+language+' '+width+': '+JSON.stringify(line));}await page.evaluate(()=>window.ChvostikovoLocale.setLanguage('sk'));
+ for(const language of ['sk','en']){
+  await page.evaluate(l=>window.ChvostikovoLocale.setLanguage(l),language);
+  const line=await boot.locator('.customer-boot-message-v474').evaluate(n=>{
+   const r=document.createRange();r.selectNodeContents(n.firstElementChild);
+   const text=r.getBoundingClientRect(),dots=n.querySelector('.customer-boot-dots-v474').getBoundingClientRect(),box=n.getBoundingClientRect();
+   return {textFits:text.left>=box.left+8&&text.right<=box.right-8,bubbleToRight:(box.left+box.right)/2>innerWidth/2+12,inside:box.left>=0&&box.right<=innerWidth&&dots.left>=box.left+8&&dots.right<=box.right-8&&dots.bottom<=box.bottom};
+  });
+  assert(line.textFits&&line.bubbleToRight&&line.inside,'staggered Aria bubble and inline loading dots fit '+language+' '+width+': '+JSON.stringify(line));
+ }
+ await page.evaluate(()=>window.ChvostikovoLocale.setLanguage('sk'));
  assert.equal(await boot.locator('[data-lane=down]').count(),12);assert.equal(await boot.locator('[data-lane=up]').count(),12);
- const measure=()=>boot.evaluate(async n=>{const paws=[...n.querySelectorAll('[data-lane=up]')],dots=[...n.querySelectorAll('.customer-boot-dots-v474 i')],anim=[...dots,paws[0]].map(el=>el.getAnimations()[0]);if(anim.some(x=>!x))return {};await Promise.all(anim.map(x=>x.ready));anim.forEach(x=>x.pause());const sample=async t=>{anim.forEach(x=>x.currentTime=t);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return dots.map(x=>Number(getComputedStyle(x).opacity));};const first=await sample(150),all=await sample(950);anim[3].currentTime=900;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const opacity=Number(getComputedStyle(paws[0]).opacity);anim.forEach(x=>x.play());return {first,all,opacity,up:parseFloat(paws[0].style.top)>parseFloat(paws.at(-1).style.top),shapes:n.querySelectorAll('.customer-boot-shapes-v474').length,background:getComputedStyle(n.closest('#loading')).backgroundColor};});
- for(const reducedMotion of ['no-preference','reduce']){await page.emulateMedia({reducedMotion});const v=await measure();assert.deepEqual(v.first,[1,0,0]);assert.deepEqual(v.all,[1,1,1]);assert(v.opacity>.5&&v.up&&v.shapes===0&&v.background==='rgb(255, 255, 255)',JSON.stringify(v));}
+ const measure=()=>boot.evaluate(async n=>{
+  const paws=[...n.querySelectorAll('[data-lane=up]')],dots=[...n.querySelectorAll('.customer-boot-dots-v474 i')],anim=dots.flatMap(el=>{const name=getComputedStyle(el).animationName;return name==='none'?[]:el.getAnimations().filter(a=>a.animationName===name)}),paw=paws[0].getAnimations()[0];
+  const active=[...anim,paw].filter(Boolean);
+  await Promise.all(active.map(x=>x.ready));active.forEach(x=>x.pause());
+  const sample=t=>{anim.forEach(x=>x.currentTime=t);return dots.map(x=>Number(getComputedStyle(x).opacity));};
+  const phases=[sample(500),sample(1000),sample(1500),sample(1990)];if(paw)paw.currentTime=900;
+  const opacity=Number(getComputedStyle(paws[0]).opacity);active.forEach(x=>x.play());
+  return {phases,animations:anim.length,pawAnimated:!!paw,opacity,up:parseFloat(paws[0].style.top)>parseFloat(paws.at(-1).style.top),shapes:n.querySelectorAll('.customer-boot-shapes-v474').length,background:getComputedStyle(n.closest('#loading')).backgroundColor};
+ });
+ for(const reducedMotion of ['reduce','no-preference']){await page.emulateMedia({reducedMotion});await page.waitForFunction(mode=>matchMedia('(prefers-reduced-motion: reduce)').matches===(mode==='reduce')&&([...document.querySelectorAll('#loading .customer-boot-dots-v474 i')].filter(e=>getComputedStyle(e).animationName!=='none').length===(mode==='reduce'?0:2)),reducedMotion);const v=await measure();assert.deepEqual(v.phases,reducedMotion==='reduce'?Array.from({length:4},()=>[1,1,1]):[[1,0,0],[1,1,0],[1,1,1],[1,0,0]]);assert.equal(v.animations,reducedMotion==='reduce'?0:2);assert.equal(v.pawAnimated,reducedMotion==='no-preference');assert(reducedMotion==='reduce'?Math.abs(v.opacity-.18)<.001:v.opacity>.5,JSON.stringify(v));assert(v.up&&v.shapes===0&&v.background==='rgb(255, 255, 255)',JSON.stringify(v));}
  await page.emulateMedia({reducedMotion:'no-preference'});await page.evaluate(()=>loading(false));
  if(width===390)await rubberProof(page,true);
 }
 await page.evaluate(()=>scrollTo(0,document.body.scrollHeight));await page.waitForTimeout(100);assert.deepEqual(await nav.boundingBox(),before);
-await page.locator('#navDog').click();await page.waitForTimeout(440);assert.deepEqual(await nav.boundingBox(),before);if(width===390){const icon=page.locator('#navDog>:is(svg,.nav-icon-v36)');assert.equal(await icon.count(),1);assert.equal(await page.locator('#navDog svg').count(),1);assert(parseFloat(await icon.evaluate(el=>getComputedStyle(el).scale))>=1.19);await page.emulateMedia({reducedMotion:'reduce'});await page.locator('#navDog').click();await page.waitForFunction(()=>getComputedStyle(document.querySelector('#navDog>:is(svg,.nav-icon-v36)')).scale==='none');assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('#navDog>:is(svg,.nav-icon-v36)')).scale),'none');assert.equal(await page.evaluate(()=>Number(getComputedStyle(document.querySelector('#navDog>:is(svg,.nav-icon-v36)')).opacity)),.64);assert.deepEqual(await nav.boundingBox(),before);await page.emulateMedia({reducedMotion:'no-preference'});}
+if(width===390){
+ const newDock=page.locator('#bookingDockSettingsV485'),icon=newDock.locator('>:is(svg,.nav-icon-v36)');
+ await newDock.click();
+ await page.waitForFunction(()=>{const button=document.getElementById('bookingDockSettingsV485'),icon=button?.querySelector(':scope>:is(svg,.nav-icon-v36)');return button?.getAttribute('aria-expanded')==='true'&&document.getElementById('bookingDockMenuV485')?.open&&!button.classList.contains('nav-feedback-v476')&&icon&&parseFloat(getComputedStyle(icon).scale)>=1.19;},null,{timeout:3500});
+ assert.deepEqual(await nav.boundingBox(),before);
+ assert.equal(await icon.count(),1);assert.equal(await newDock.locator('svg').count(),1);
+ assert(parseFloat(await icon.evaluate(el=>getComputedStyle(el).scale))>=1.19);
+ await page.emulateMedia({reducedMotion:'reduce'});await page.waitForFunction(()=>getComputedStyle(document.querySelector('#bookingDockSettingsV485>:is(svg,.nav-icon-v36)')).scale==='none');
+ assert.equal(await icon.evaluate(el=>getComputedStyle(el).scale),'none');assert.deepEqual(await nav.boundingBox(),before);
+ await page.keyboard.press('Escape');await page.locator('#bookingDockMenuV485').waitFor({state:'hidden'});
+ await page.emulateMedia({reducedMotion:'no-preference'});
+}
+await require('./liquid-v3-fixture.cjs').openLegacySettings(page);await page.waitForTimeout(250);assert.deepEqual(await nav.boundingBox(),before);
 if(width===390){
  const menuItem=page.locator('#menuDogGroup > summary');await menuItem.scrollIntoViewIfNeeded();
  const get=()=>menuItem.evaluate(el=>{const s=getComputedStyle(el);return {width:el.getBoundingClientRect().width,scale:s.scale==='none'?1:Number(s.scale),opacity:Number(s.opacity),filter:s.filter,bg:s.backgroundColor,border:s.borderColor};});

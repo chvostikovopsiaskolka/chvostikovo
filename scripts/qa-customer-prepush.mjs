@@ -1,4 +1,4 @@
-// Customer-only step of the existing pre-push guard. CI scope remains independent.
+// Customer adapter for candidate-bound review and the same scope planner as CI.
 import {execFileSync, spawnSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -47,12 +47,23 @@ export function planCustomerPrepush(paths, read, base, head) {
 const gitRead = (ref, file) => execFileSync('git', ['show', ref + ':' + file], {encoding:'utf8', maxBuffer:32*1024*1024});
 const getPaths = (base, head) => execFileSync('git', ['diff','--name-only','--no-renames','-z',base,head,'--'], {encoding:'utf8', maxBuffer:32*1024*1024}).split('\0').filter(Boolean);
 
+// A local cache/runtime can be absent, so preserve full scope in the
+// report. Mandatory release/loader preflight remains independent of that cache.
+export async function preflight(base, head, {groups = ['unit', 'browser'], plan = releaseTools.scopeFromGit} = {}) {
+  if (!groups.length || groups.some(g => !['unit', 'browser'].includes(g))) throw Error('Explicit existing workflow groups required');
+  return Promise.all([...new Set(groups)].map(async group => ({base, head, group, ...await plan(base, head, group)})));
+}
+
 async function run(base, head) {
   const review = await checkFromGit(base, head);
   console.error('qa.testSync ' + JSON.stringify(review));
   if (!review.complete) return false;
   const plan = planCustomerPrepush(getPaths(base, head), gitRead, base, head);
   console.error('qa.customerPrepush ' + JSON.stringify(plan));
+  for (const scope of await preflight(base, head)) {
+    const {group, mode, tests, reasons} = scope;
+    console.error('QA-SCOPE-01 ' + JSON.stringify({base, head, group, mode, tests, reasons}));
+  }
   for (const file of plan.checks) {
     const child = spawnSync(process.execPath, [file], {stdio:'inherit', shell:false});
     if (child.error) throw child.error;
@@ -76,6 +87,8 @@ if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.m
           if (!await run(base, head)) allPassed = false;
         } catch (e) { console.error('qa.customerPrepush ' + e.message); allPassed = false; }
       }
+    } else if (mode === '--preflight') {
+      for (const plan of await preflight(target, remote)) console.log('QA-SCOPE-01 ' + JSON.stringify(plan));
     } else allPassed = await run(mode, target);
   } catch (e) { console.error('qa.customerPrepush ' + e.message); allPassed = false; }
   process.exitCode = allPassed ? 0 : 1;

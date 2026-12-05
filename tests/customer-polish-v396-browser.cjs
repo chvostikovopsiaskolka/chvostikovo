@@ -12,7 +12,7 @@ const {chromium,webkit}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'
       assert(geometry.padding>=geometry.bottom-geometry.nav+4,'iOS end clearance is inside scrollport '+JSON.stringify(geometry));
     }else assert(geometry.bottom<=geometry.nav+1,'non-iOS scroller reserves dock clearance '+JSON.stringify(geometry));
   }else assert(layout.appPad>=54);
-  const nav=await page.locator('.bottom-nav').boundingBox();await page.evaluate(()=>scrollTo(0,1e6));assert.deepEqual(await page.locator('.bottom-nav').boundingBox(),nav);await page.locator('#navDog').click();assert.equal(await page.evaluate(()=>scrollY),0,'new tab starts at top instead of inheriting overview offset');await page.locator('#navBooking').click();
+  const nav=await page.locator('.bottom-nav').boundingBox();await page.evaluate(()=>scrollTo(0,1e6));assert.deepEqual(await page.locator('.bottom-nav').boundingBox(),nav);await require('./liquid-v3-fixture.cjs').openLegacySettings(page);assert.equal(await page.evaluate(()=>scrollY),0,'new tab starts at top instead of inheriting overview offset');await page.locator('#navBooking').click();
   if(width===390){
    await page.route('**/storage/**',route=>route.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4AWP4DwQACfsD/c8LaHIAAAAASUVORK5CYII=','base64')}));
    await page.route('**/*.preview-v423.webp',route=>route.abort('failed'));

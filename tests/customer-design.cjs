@@ -98,8 +98,19 @@ async function scenario(count){
     assert.equal(run('state.data.reservations[0].status'),'cancelled','linked reservation is removed immediately too');
     assert.equal(run('futureItems().length'),0,'cancelled reservation cannot reappear as legacy');
     assert.equal(run('cancelPayload.reason'),choice==='none'?null:choice==='illness'?'Psík ochorel':'Chcem zmeniť termín');
-    if(choice==='reschedule')assert(!w.document.getElementById('bookingPickerV37').classList.contains('hidden'));
+    if(choice==='reschedule'){
+      assert(!w.document.getElementById('bookingPickerV37').classList.contains('hidden'));
+      assert.equal(w.document.activeElement.id,'bookingPickerTitleV37','focus goes to the calendar after cancellation succeeds');
+      assert.equal(run('state.selectedDogId'),1,'replacement is for the cancelled reservation dog');
+      if(count===2)assert.equal(w.document.querySelector('[data-compact-dog="1"]').getAttribute('aria-pressed'),'true','does not book both dogs by default');
+      w.closeBookingPickerV305();
+    }
   }
+  run(`state.data=JSON.parse(${JSON.stringify(originalBookingFixture)});window.closeBookingPickerV305();api=async()=>{throw new Error('Cancel failed');};renderDays();`);
+  const failedRebook=run("cancelBooking({dataset:{request:'70',reservation:''}})");
+  w.document.querySelector('[data-cancel-reason="reschedule"]').click();await failedRebook;
+  assert(w.document.getElementById('bookingPickerV37').classList.contains('hidden'),'a failed cancellation must not open a new booking');
+  assert.equal(run('state.data.requests[0].status'),'approved','original booking remains intact when cancel fails');
   run(`state.data=JSON.parse(${JSON.stringify(originalBookingFixture)});state.data.requests[0].taxi_mode='pickup_dropoff';state.data.requests[0].taxi_amount=10;renderDays();`);
   w.document.querySelector('#weekDays [data-taxi-request]').click();let taxiCancel=w.document.getElementById('taxiEditCancelV329');assert(!taxiCancel.classList.contains('hidden'));assert.equal(w.document.querySelectorAll('#weekDays .design-taxi-cancel').length,0);assert.equal([...w.document.querySelectorAll('[data-edit-taxi]')].filter(b=>!b.hidden).length,2);
   run("authFetch=async(path,opts)=>{globalThis.taxiPayload=JSON.parse(opts.body);return {reservation_id:700,changed:true}};");
@@ -154,6 +165,8 @@ async function scenario(count){
   noticeCase([{...weekRequest,reservation_id:881,status:'approved'}],[{...weekRequest,id:881,status:'cancelled'}],true,'cancelled reservation cannot be revived by a stale approved request');
   noticeCase([{...weekRequest,status:'rejected'},{...weekRequest,id:882,status:'cancelled'}],[],true,'rejected and cancelled requests do not hide reminder');
   noticeCase([{...weekRequest,reservation_date:'2099-01-12'}],[],false,'valid next-week booking suppresses the generic missed-Sunday reminder');
+  noticeCase([{...weekRequest,reservation_date:'2099-01-21'}],[],false,'future booking beyond next week also suppresses the generic missed-Sunday reminder');
+  noticeCase([{...weekRequest,reservation_date:'2099-01-21',status:'cancelled'}],[],true,'a far cancelled booking does not suppress the generic reminder');
   noticeCase([{...weekRequest,reservation_date:'2098-12-31'}],[],true,'previous-week booking does not suppress this-week reminder');
   noticeCase([{...weekRequest,dog_id:999}],[],true,'unassigned dog does not suppress account reminder');
   if(count===2){
@@ -174,16 +187,28 @@ async function scenario(count){
   assert.equal(w.document.querySelectorAll('#designNearest .compact-overview-grid-v437').length,0,'no duplicate overview calendar; booking remains in the picker');
   assert.match(w.document.getElementById('designReservationNotice').textContent,/Na rezerváciu zostáva[jú]* \d+ d/);
   assert(w.document.getElementById('designReservationNotice').closest('#designNearest'));
+  // A past visit from this week silences only the missed-week branch; it must
+  // not hide the forward-looking countdown when nothing active remains.
+  w.__fixtureNowIso='2099-01-07T09:00:00Z';
   const nextWeekCase=(requests,reservations,hidden,message)=>{
-    run(`state.data.requests=${JSON.stringify([...requests,weekRequest])};state.data.reservations=${JSON.stringify(reservations)};state.data.booking_history=[];state.data.visits=[];renderDays();window.customerDesignPickerRender()`);
+    const earlierThisWeek={...weekRequest,id:879,reservation_date:'2099-01-05',status:'approved'};
+    run(`state.data.requests=${JSON.stringify([...requests,earlierThisWeek])};state.data.reservations=${JSON.stringify(reservations)};state.data.booking_history=[];state.data.visits=[];renderDays();window.customerDesignPickerRender()`);
     assert.equal(w.document.getElementById('designReservationNotice').hidden,hidden,message);
     assert.equal(w.document.querySelectorAll('#designReservationNotice').length,1,'one next-week notice after rerenders');
   };
   const nextRequest={...weekRequest,reservation_date:'2099-01-12'};
-  nextWeekCase([weekRequest],[],false,'this-week registration does not hide next-week reminder');
+  nextWeekCase([],[],false,'a past visit this week does not hide next-week reminder');
+  nextWeekCase([weekRequest],[],true,'an active booking today does hide next-week reminder');
+  nextWeekCase([{...weekRequest,reservation_date:'2099-01-09'}],[],true,'an active booking later this week also hides next-week reminder');
   nextWeekCase([nextRequest],[],true,'next-week pending registration hides its reminder');
   nextWeekCase([{...nextRequest,status:'approved'}],[],true,'next-week approval hides its reminder');
   nextWeekCase([],[{...nextRequest,id:881,status:'booked'}],true,'staff next-week booking hides reminder');
+  const farRequest={...weekRequest,reservation_date:'2099-01-21'};
+  nextWeekCase([farRequest],[],true,'pending beyond next week hides the countdown');
+  nextWeekCase([{...farRequest,status:'approved'}],[],true,'approved beyond next week hides the countdown');
+  nextWeekCase([],[{...farRequest,id:881,status:'booked'}],true,'staff booking beyond next week hides the countdown');
+  nextWeekCase([{...farRequest,status:'cancelled'}],[],false,'far cancelled booking leaves the countdown');
+  nextWeekCase([{...farRequest,status:'approved',reservation_id:881}],[{...farRequest,id:881,status:'cancelled'}],false,'a far cancelled reservation overrides stale approval');
   nextWeekCase([{...nextRequest,status:'cancelled'},{...nextRequest,status:'rejected'}],[],false,'cancelled/rejected do not count');
   nextWeekCase([{...nextRequest,status:'approved',reservation_id:881}],[{...nextRequest,id:881,status:'cancelled'}],false,'cancelled reservation overrides stale approved request');
   nextWeekCase([{...nextRequest,dog_id:999}],[],false,'foreign dog does not hide reminder');
@@ -280,7 +305,7 @@ async function scenario(count){
   assert.match(w.document.getElementById('designReservationNotice').textContent,/25\. 10\. do 20:00/);
   if(process.env.DESIGN_EXPORT_DIR)fs.writeFileSync(process.env.DESIGN_EXPORT_DIR+'/reminder-'+count+'.html',dom.serialize().replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,''));
   assert.equal(datedReminder('2026-10-25T22:59:00Z','2026-10-19','2026-10-25',[{...weekRequest,reservation_date:'2026-10-26'}]).hidden,true,'booked next week stays hidden through Sunday');
-  assert.equal(datedReminder('2026-10-25T23:00:00Z','2026-10-26','2026-11-01',[{...weekRequest,reservation_date:'2026-10-26'}]).hidden,false,'Bratislava Monday after DST targets a new week and Sunday');
+  assert.equal(datedReminder('2026-10-25T23:00:00Z','2026-10-26','2026-11-01',[{...weekRequest,reservation_date:'2026-10-26'}]).hidden,true,'Bratislava Monday after DST retains the existing booking for today');
   assert.equal(w.document.getElementById('designWeekDeadline').hidden,true,'Monday current-week booking still suppresses the old missed-deadline notice');
   datedReminder('2026-10-26T09:00:00Z','2026-10-26','2026-11-01');
   assert.equal(w.document.getElementById('designWeekDeadline').hidden,false,'Monday with no current-week booking retains existing guidance');

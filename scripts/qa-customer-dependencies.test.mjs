@@ -1,6 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {basis,styleBasis,cssInputs,blobDigest,producer,commands,dependencyInventory,dependencySnapshot,decodeId,idFor,prerequisites} from './qa-customer-dependencies.mjs';
 import {preparePlan} from './qa-impact-ci.mjs';
+import {preflight} from './qa-customer-prepush.mjs';
 import {cssReadsAreTransport} from './qa-css-transport.mjs';
 import releaseTools from '../tools/customer-ci-impact.cjs';
 import {mergeSelectedEntry} from './qa-profile-dependencies.mjs';
@@ -108,4 +109,22 @@ test('real customer adapter falls back cleanly when dependency evidence is unava
   }
   await new Promise(resolve=>setImmediate(resolve));
  }finally{if(previous===undefined)delete process.env.QA_DEPENDENCY_EVIDENCE;else process.env.QA_DEPENDENCY_EVIDENCE=previous;}
+});
+
+test('fallback reason identifies the exact missing proof, not a generic stale-or-runtime error',()=>{
+ assert.throws(()=>dependencyInventory(context,'unit',null,runtime),/missing or unsupported schema/);
+ assert.throws(()=>dependencyInventory(context,'unit',{...evidence,producer:'old'},runtime),/producer changed/);
+ assert.throws(()=>dependencyInventory(context,'unit',evidence,{...runtime,node:'wrong'}),/runtime differs/);
+ assert.throws(()=>dependencyInventory(context,'unit',evidence,{...runtime,utcDay:'2030-01-01'}),/observation expired/);
+ assert.throws(()=>dependencyInventory(ctx({...files,'app.js':'changed product'}),'unit',evidence,runtime),/source\/fixture basis differs \(app\.js\)/);
+ assert.throws(()=>dependencyInventory(context,'unit',{...evidence,cssInputs:[]},runtime),/exact baseline CSS differs/);
+ assert.throws(()=>dependencyInventory(context,'unit',{...evidence,styleBasis:[]},runtime),/shared or structural CSS differs/);
+});
+
+test('pre-push planning sends the exact immutable candidate to both existing CI groups without forcing scope',async()=>{
+ const calls=[],plan=async(b,h,g)=>{calls.push([b,h,g]);return g==='unit'?{mode:'scoped',tests:['tests/pass.cjs'],reasons:[]}:{mode:'full',tests:[],reasons:['missing proof']};};
+ const result=await preflight(base,head,{plan});
+ assert.deepEqual(calls,[[base,head,'unit'],[base,head,'browser']]);
+ assert.deepEqual(result.map(p=>[p.group,p.mode,p.tests,p.reasons]),[['unit','scoped',['tests/pass.cjs'],[]],['browser','full',[],['missing proof']]]);
+ await assert.rejects(preflight(base,head,{plan,groups:['unsupported']}),/existing workflow groups/);
 });

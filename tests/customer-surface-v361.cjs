@@ -10,7 +10,10 @@ for(const selector of ['#bookingGradebook','#designTicket.design-ticket','#desig
 assert(block.includes('margin:2px 0 0 -27px!important'),'book icon aligns with visits gutter');
 assert(block.includes('focus-visible')&&block.includes('prefers-reduced-motion'));
 assert(js.includes('text:`Prosíme o rezerváciu miesta na nasledujúci týždeň do nedele ${parts[2]}. ${parts[1]}. do 20:00.`'));
-assert(js.includes('reminder.hidden=hasWeekBookingV337(reminder.from,reminder.to,selectedDog()?.id)'));
+// R4 approved: any active future booking for the selected dog suppresses the weekly prompt.
+assert(js.includes('const dogId=selectedDog()?.id;'));
+assert(js.includes('futureItems(clock.date).some(row=>Number(row.dog_id)===Number(dogId))'));
+assert(js.includes('reminder.hidden=hasFutureBooking||hasWeekBookingV337(reminder.from,reminder.to,dogId)'));
 assert(design.includes('overviewGuidanceV442(root)'));
 assert(design.includes('next.hidden=!!model.next.hidden'));
 assert(design.includes('missed.hidden=!model.missed'));
@@ -22,7 +25,7 @@ assert(sw.includes('shell-'+ver.build));
 assert(!html.includes('?v=v360')&&!sw.includes('?v=v360'));
 assert(html.includes('customer-design.css?v='+ver.build));
 assert(css.includes('#authView.auth-shell[data-auth-mode="signup"]:not(.hidden)')&&css.includes('overflow-y:auto!important'),'signup owns scroll area');
-assert(css.includes('#customerLocaleInMenuV409{flex-direction:column'),'locale centered');
+assert(css.includes('#customerLocaleInMenuV409{flex-direction:row'),'locale uses one settings row');
 // CSS-only presentation contracts, independent of functional fixture state.
 assert(fs.readFileSync('customer-design.css','utf8').includes('.booking-day-v37[data-capacity-level="limited"]:not(.disabled):not(.selected):not(.booked){'),'late-contact yellow CSS must not exclude week-closed');
 assert(css.includes('html.customer-auth-glass-v386.customer-ios-auth-v410 body::before'));

@@ -102,29 +102,28 @@
     if(!tour||account()!==tour.id)return abort();
     const current=++epoch;tour.step=index;cleanDemo();shell().classList.toggle('guide-calendar-step',index===4);
     shell().querySelector('.guide-top').append($('guideSkipV358'));
-    const titles=['Váš psík v Prehľade','Permanentka a vaše rezervácie','Rezervovať miesto','Vaše rezervácie','Výber dní a taxi','Všetko ostatné v Menu'];
+    const titles=['Váš psík v Prehľade','Permanentka a vaše rezervácie','Prihlásiť psíka','Vaše rezervácie','Výber dní a taxi','Môj psík a Nastavenia'];
     const texts=[
       'Ťuknutím na profil otvoríte údaje a fotografiu psíka. Očkovania rozkliknete šípkou ↗ a uvidíte ich platnosť. Pri grafe nájdete počet návštev. Upozornenia na očkovanie posielame 7 dní vopred, ak ich máte zapnuté.',
       'Pri permanentke vidíte použité vstupy a dátum Využiť do. Pod ňou sú vaše rezervácie, možnosť Upraviť a pripomienka termínu rezervovania. Oznamy a Správy nájdete v aplikácii.',
-      'Tlačidlom Rezervovať miesto otvoríte kalendár. Zelené a žlté dni ukazujú voľné miesta. Posunutím doľava zobrazíte ďalší mesiac, ak je dostupný.',
-      'Tu nájdete vytvorené rezervácie a stav schválenia. Podľa dostupných možností pridáte alebo upravíte taxi či zrušíte návštevu. Ak chcete zmeniť termín, zrušíte pôvodný a vyberiete nový.',
+      'V Prehľade otvorte Moje rezervácie. Ťuknite na Prihlásiť psíka, alebo na Pridať rezerváciu +, ak už rezerváciu máte. Zelené a žlté dni ukazujú voľné miesta. Posunutím doľava otvoríte ďalší dostupný mesiac.',
+      'V Prehľade vidíte rezervácie a stav schválenia. Cez Upraviť môžete podľa dostupnosti zmeniť odvoz alebo návštevu zrušiť. Ak chcete iný termín, sprievodca zrušením vás potom presunie rovno do kalendára.',
       'Ukážka: voľné miesta vidíte pod dátumom. Vybraté dni a taxi sú pod kalendárom. Rezerváciu odošlete tlačidlom Rezervovať.',
-      'V Menu nájdete údaje psíka, očkovania, svoje kontakty aj správy pre škôlku. V Nastaveniach si môžete tohto sprievodcu kedykoľvek zopakovať. Pripravujeme aj rozšírenú žiacku knižku a odmeny.'
+      'V Môj psík nájdete údaje, viditeľnosť mena a fotky aj očkovania. Na lište sú aj Správy a E-shop. V Nastaveniach upravíte kontakty, súhlasy, upozornenia a jazyk. Tam si môžete znova spustiť aj Sprievodcu appkou.'
     ];
     const next=$('guideNextV358');next.disabled=true;
-    if(index===5)navigation('menu');
-    else if(index===4){navigation('booking');if((state.data?.dogs||[]).every(d=>window.customerVaccinationsCompleteV96?.(d)))window.openBookingPickerV37?.();}
+    if(index===4){navigation('booking');if((state.data?.dogs||[]).every(d=>window.customerVaccinationsCompleteV96?.(d)))window.openBookingPickerV37?.();}
     else navigation('booking');
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
     if(!tour||current!==epoch)return;
     if(index===0)tour.targets=[$('bookingDogProfile')];
     if(index===1)tour.targets=[$('designTicket'),$('designNearest')];
-    if(index===2)tour.targets=[$('navBookAddV220')];
+    if(index===2)tour.targets=[$('bookingOverviewActionV485')||$('navBookAddV220')];
     if(index===3){const existing=$('designNearest')?.querySelector('.design-visit-card:not(.design-visit-empty)');tour.targets=[existing||sample()];}
     if(index===4)tour.targets=[calendarSample()];
-    if(index===5)tour.targets=[$('menuDogGroup'),$('menuContact'),$('menuSettingsGroup')];
+    if(index===5)tour.targets=[document.querySelector('.bottom-nav')];
     const target=tour.targets.find(Boolean);
-    if(index!==2&&index!==4&&target)target.scrollIntoView({block:'start',behavior:'instant'});
+    if(index!==4&&index!==5&&target)target.scrollIntoView({block:'start',behavior:'instant'});
     $('guideTitleV358').textContent=titles[index];$('guideTextV358').textContent=texts[index];
     $('guideProgressV358').textContent=(index+1)+' z 6';$('guideBackV358').hidden=index===0;
     next.textContent=index===5?'Dokončiť':'Pokračovať';next.disabled=false;position();next.focus({preventScroll:true});
@@ -136,7 +135,7 @@
     root.classList.remove('hidden','guide-calendar-step');document.documentElement.classList.add('customer-guide-open');
     $('guideProgressV358').textContent='';$('guideTitleV358').textContent='Sprievodca appkou';
     root.querySelector('.guide-card').append($('guideSkipV358'));
-    $('guideTextV358').textContent='Ukážeme vám Prehľad, rezervácie a Menu v šiestich krátkych krokoch. Sprievodcu môžete kedykoľvek preskočiť.';
+    $('guideTextV358').textContent='V šiestich krokoch vám ukážeme Prehľad, rezervácie a novú spodnú lištu. Sprievodcu môžete kedykoľvek preskočiť.';
     $('guideBackV358').hidden=true;$('guideNextV358').textContent='Spustiť sprievodcu';$('guideNextV358').disabled=false;
     position();$('guideNextV358').focus({preventScroll:true});
   }
