@@ -720,6 +720,16 @@
       line.id=id;
       if(!stockings)line.className='customer-winter-lights-v479';
       line.setAttribute('aria-hidden','true');
+      if(stockings){
+        // Match the five bulbs in the existing 400x42 strand; static art stays intact.
+        [1.9,2.1,1.8,2.3,2.4].forEach((duration,i)=>{
+          const glow=document.createElement('span');glow.className='customer-calendar-bulb-glow';
+          glow.style.setProperty('--winter-bulb-x',(5+i*20)+'%');
+          glow.style.setProperty('--winter-glow-duration',duration+'s');
+          glow.style.setProperty('--winter-glow-delay',[0,.15,.3,.1,.2][i]+'s');
+          line.append(glow);
+        });
+      }
     }
     if(stockings){if(anchor.previousElementSibling!==line)anchor.before(line);}
     else if(surface==='overview'&&byId('bellaOverviewScrollV454')){

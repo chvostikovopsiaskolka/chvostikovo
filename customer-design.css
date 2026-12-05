@@ -1855,3 +1855,17 @@ html.booking-dock-v485 #bookingTab .customer-social-v223>h2{margin:0 0 9px;white
 :is(#customerLocaleInMenuV409,.booking-dock-locale) .customer-menu-locale-buttons button{position:relative;isolation:isolate;display:grid;place-items:center;inline-size:50%;min-inline-size:0;min-block-size:44px;padding:0;border:0;border-radius:999px;background:transparent;box-shadow:none;color:#454350;font:800 9px/1 system-ui,sans-serif}
 :is(#customerLocaleInMenuV409,.booking-dock-locale) .customer-menu-locale-buttons button[aria-pressed=true]::before{content:"";position:absolute;z-index:-1;inset-inline:1px;inset-block:calc((44px - 25px)/2);background:white;border-radius:999px;box-shadow:0 1px 4px #00000038}
 :is(#customerLocaleInMenuV409,.booking-dock-locale) .customer-menu-locale-buttons button:focus-visible{outline:2px solid #9b4777;outline-offset:-1px}
+
+/* Calendar-only halos. Cable, bulbs and stockings remain in the original static SVG. */
+html.customer-winter-v480 #customerWinterStockings>.customer-calendar-bulb-glow{
+ position:absolute;pointer-events:none;inset-block-start:10px;inset-inline-start:var(--winter-bulb-x);
+ inline-size:6.5%;block-size:26px;transform:translateX(-50%);opacity:.42;
+ --winter-bulb-rgb:236,196,92;
+ background:radial-gradient(ellipse closest-side,rgba(var(--winter-bulb-rgb),.65),rgba(var(--winter-bulb-rgb),0));
+}
+html.customer-winter-v480 #customerWinterStockings>.customer-calendar-bulb-glow:nth-child(even){--winter-bulb-rgb:85,158,212}
+@media(prefers-reduced-motion:no-preference){
+ html.customer-winter-v480 #customerWinterStockings>.customer-calendar-bulb-glow{
+  animation:customer-winter-glow var(--winter-glow-duration) ease-in-out var(--winter-glow-delay) 2 alternate both;
+ }
+}
