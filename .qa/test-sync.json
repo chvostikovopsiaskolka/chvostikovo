@@ -1,10 +1,10 @@
 {
   "version": 2,
-  "base": "bfb1f0433f7b479c7cc89f5a6d1929775f6a465f",
-  "fingerprint": "e939b250bc02f1abde5e4cb82efe1b4d0308879e3e020d2e63a835081b03dd2b",
+  "base": "3a727d1303365292202a372c0ad3f0a9db827617",
+  "fingerprint": "c5c94dda470e0ce2cd12be88fcc1c1d0473594aa51ad3f000c74a00ee7f43e42",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared dock and existing puppy checker plus three public routes affect cross-route browser behavior. Keep the existing full runtime and form-tracking gates plus the dock structural regression; do not make a content-only selection. The three-step layout and bilingual shared site content are consumed by HOME SK/EN, paid LEAD, Puppy and TEST Aria; exact scoped browser journeys checked all five, with existing CTA/modal/form coverage retained. Same opening-hours copy now uses the shared dark-orange display token; critical form guard follows the approved on-site link without removing the existing consent, backend or attribution assertions.",
+  "scopeEvidence": "Shared review renderer serves four public upper carousels and their existing lower/non-hero layouts. Confirm controls, native touch, reduced motion and negative lower/TEST paths; keep full required shared runtime and tracking checks. No change to prices, forms, review texts, authors, or images.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -12,60 +12,49 @@
     "route": "no_route",
     "applied": [
       {
-        "reference": "QA-SCOPE-01 and existing public-web/action contract",
-        "decision": "Use the existing dock, checker and visit order; since shared modules and route semantics change, keep full public-web and tracking gates."
+        "reference": "Existing public hero ManualReviewCarousel and review-carousel stylesheet",
+        "decision": "Keep public route gating and native snap; add inert wrap copies rather than static out-of-track peek."
       },
       {
-        "reference": "Existing SK HOME dock, paid Lead AriaPuppyChecker and dedicated puppy readiness flow",
-        "decision": "Preserve existing data flows, tracking and localized paths; add portrait to paid checker only, keep first visit form unchanged and use one shared Falco component."
+        "reference": "QA-SCOPE-01 and #683 checked product evidence",
+        "decision": "Update the one existing browser regression while retaining lower list, first-visit and existing analytics protections."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "d48b52820092506924b25c285671d95ec16737020716e6d465c3f81dc504cf8c",
       "status": "updated",
-      "evidence": "Exact product Pages build and TypeScript pass; 20 targeted scenarios checked the approved step media/copy and immediately following form (five routes across 320/1440 Chromium and WebKit), six checked Falco placement, checker progress and dock/event/CTA at 320/390/1440 in both browsers. No real leads submitted. Final orange-only addition passes 16 checks, Chromium/WebKit at two viewport sizes on four pricing routes, preserving the full bilingual copy. The stale static form link expectation was reproduced and updated to match the tested on-site anchor and onward CTA; mandatory exact-head Bun form suite remains required. CI first-visit runtime failed on a composite hours assertion on both engines; the local exact-tree HOME mobile consent readback showed a single span with the expected whole copy. The regression now checks normalized visible wording, exact period, existing color and retired metadata separately, and emits all failing values instead of a generic error. Product tree content unchanged by this follow-up. CI mismatch isolated by exact rendered codepoint comparison: the assertion expected Slovak “do piatka” but canonical visible copy correctly uses “do piatku”. Corrected expectation only; all equality and appearance checks remain.",
-      "approvedContract": "SK HOME Falco with short intro and one puppy link; LEAD smaller Falco left desktop and above mobile; dedicated puppy viewpoint outside the existing Three Steps; all existing first-visit sections use approved dog cutouts with numbers by headings, emphasized free-visit sentence and expanded admission copy. In pricing, only the opening period (days and hours) is highlighted in dark orange.",
+      "digest": "9ea527cd381a51bb064160746b29c21f6e30f0334370501d61c518c1a7364eff",
+      "evidence": "Exact scope is 24 Chromium and WebKit checks of 4 public routes, at 320/390/1440, with arrow and keyboard wrap both ways, reduced motion, stable no-autoplay and matched note fills. Chromium native mobile touch passed at the paid route. Updated existing broad browser regression for physical loop copies and canonical testimonials.",
+      "approvedContract": "Manual upper cards must wrap smoothly in both directions and use warm HOME notes. All real reviews, tests, destination forms and lower carousel remain intact.",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "SK HOME puppy shortcut",
-          "before": "Shortcut opened the embedded puppy checker on HOME.",
-          "after": "Shortcut lands at one Falco portrait with the brief balanced-routine intro and one link on HOME; the CTA opens the dedicated puppy page and existing event persists."
+          "scenario": "Adjacent review angle and continuous last to first",
+          "before": "Rotating side state and detached previews stopped native touch at the boundary.",
+          "after": "Matching side scale and blur with inert copies support native forward and reverse wrapping."
         },
         {
-          "scenario": "Puppy first visit and paid checker",
-          "before": "Puppy viewpoint was inside first-visit band; paid inline checker had no Falco portrait.",
-          "after": "Dedicated puppy viewpoint sits immediately above unchanged pink band and forms; paid inline checker shows Falco to the left on desktop and above on mobile, while TEST and dialogs remain unillustrated."
-        },
-        {
-          "scenario": "Shared bilingual three-step appearance and copy",
-          "before": "The photos were circular with number badges attached; the free-visit statement shared the duration paragraph and admission ended at enrolment.",
-          "after": "All three photos are frameless and contained, numbers sit beside headings, duration is below the separate bold free-visit sentence, and the final text explains agreeing a start pace and reserving the first day."
-        },
-        {
-          "scenario": "Pricing hours styling",
-          "before": "Days and times used the default muted forest text.",
-          "after": "Only the days and hours are bold dark orange on pricing backgrounds; surrounding copy including reservation stays the same."
+          "scenario": "Visible review card identity",
+          "before": "All nondecorative cards were the canonical review set.",
+          "after": "Explicit inert aria-hidden duplicates are excluded from canonical content assertions and manual controls still cover each real page."
         }
       ],
       "retained": [
-        "SK and EN inquiry conversion, preexisting anchors and modal forms, and both steps of the paid eligibility checker remain unchanged.",
-        "Puppy readiness CTA, pricing/timing copy and existing order and navigation protection stay enforced. Review carousel and exact puppy hero assets remain.",
-        "All immediately following visit forms and SK/EN copy entry points, phone CTA/placement and consent behavior remain as deployed."
+        "Native vertical scroll, deliberate horizontal input, controls, no autoplay and reduced motion.",
+        "Existing forms, analytics, photos, order, original TEST, and lower finite carousel checks."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Fresh contexts with intercepted outbound interactions prove original tracking and checker navigation without contacting the live lead endpoint."
+        "evidence": "Browser checks open independent route contexts, avoid form submit, and end with no persisted state."
       }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
-      "digest": "734679b72ea9c4d4b85afe52e634991e5b9d7d7a7274d014c91ffcc21dcbcf28",
       "status": "current",
-      "evidence": "All 16 existing public-web impact unit tests pass unchanged; shared runtime changes continue to select the full gate."
+      "digest": "734679b72ea9c4d4b85afe52e634991e5b9d7d7a7274d014c91ffcc21dcbcf28",
+      "evidence": "16 tests passed; the shared renderer and browser harness changes retain full checks."
     }
   ]
 }

@@ -2217,7 +2217,7 @@ async function assertPublicReviews(page,url) {
     if(splitReviews){
       const upper=page.locator(reviewSelector),lower=page.locator(lowerSelector);
       if(await upper.count()!==1||await lower.count()!==1)throw new Error('Exactly two unique review sections required');
-      const upperNames=await upper.locator('figure figcaption').allTextContents();
+      const upperNames=await upper.locator('[data-review-pair] figure figcaption').allTextContents();
       const lowerNames=await lower.locator('figure figcaption').allTextContents();
       const allNames=[...upperNames,...lowerNames].map(x=>x.trim());
       if(upperNames.length!==(englishReviews?10:12)||lowerNames.length!==(englishReviews?4:8)||new Set(allNames).size!==allNames.length)
@@ -2235,7 +2235,7 @@ async function assertPublicReviews(page,url) {
       if(await upper.locator('[data-review-page]').count()!==(englishReviews?5:6)||await lower.locator('[data-review-page]').count()!==(englishReviews?4:8))throw new Error('Incorrect review pagination count');
     }
     if(!splitReviews){
-      const puppyOrder=await page.locator(reviewSelector+' figure figcaption').allTextContents();
+      const puppyOrder=await page.locator(reviewSelector+' [data-review-pair] figure figcaption').allTextContents();
       const expectedPuppyOrder=["Danka & Kevin","Daniel & Teo","Dávid & Lara","Zuzana & Paddy","Ľubka & Aron","Richard a Bella","Dominika & Eros","Erik & Gaston","Alena & Becky","Heka & Leraie","Bianka & Monty","Gabriela & Arsi","Martina & Belisha","Dagmar & Merlin","Ján & Max","Zuzana & Bullo","Helena & Colin","Anita & Bora","Alžbeta & Eliška","Martin & Monty"];
       if(JSON.stringify(puppyOrder.map(x=>x.trim()))!==JSON.stringify(expectedPuppyOrder))throw new Error('Puppy review identity order mismatch '+JSON.stringify(puppyOrder));
     }
@@ -2248,8 +2248,15 @@ async function assertPublicReviews(page,url) {
       }
       // Reset actual native tracks before measuring initial peek; earlier
       // vertical scroll tests may have moved their horizontal position.
-      await page.locator(reviewSelector+' [data-review-manual]').evaluate(el=>{el.scrollLeft=0;});
-      await page.waitForFunction(selector=>document.querySelector(selector+' [data-review-manual]').scrollLeft<2,reviewSelector);
+      const requestedStart=page.locator(reviewSelector+' [data-review-page="0"]');
+      await requestedStart.evaluate(el=>el.click());
+      const centeredOn=(index)=>page.waitForFunction(({selector,index})=>{
+        const track=document.querySelector(selector+' [data-review-manual]'), pair=track.querySelector('[data-review-pair="'+index+'"]');
+        if(!track.hasAttribute('data-review-depth')) return index===0&&track.scrollLeft<2;
+        const a=track.getBoundingClientRect(), b=pair.getBoundingClientRect();
+        return pair.dataset.reviewDepthState==='center'&&Math.abs((a.left+a.right-b.left-b.right)/2)<3;
+      },{selector:reviewSelector,index});
+      await centeredOn(0);
       if(splitReviews){
         await page.locator(lowerSelector+' [data-review-manual]').evaluate(el=>{el.scrollLeft=0;});
         await page.waitForFunction(selector=>document.querySelector(selector+' [data-review-manual]').scrollLeft<2,lowerSelector);
@@ -2261,25 +2268,29 @@ async function assertPublicReviews(page,url) {
           const pairs=[...el.querySelectorAll('[data-review-pair]')];
           const first=pairs[0], second=pairs[1], cards=[...first.querySelectorAll('figure')];
           const [a,b]=cards.map(x=>x.getBoundingClientRect()), root=el.getBoundingClientRect(), next=second.getBoundingClientRect();
-          const left=el.parentElement.querySelector('[data-review-edge-preview="previous"]');
-          return {pairs:pairs.length,cardCount:el.querySelectorAll('figure').length,stacked:cards.length===2&&b.top>=a.bottom&&Math.abs(a.left-b.left)<2,
+          const left=el.querySelector('[data-review-loop-copy]');
+          return {pairs:pairs.length,cardCount:el.querySelectorAll('[data-review-pair] figure').length,stacked:cards.length===2&&b.top>=a.bottom&&Math.abs(a.left-b.left)<2,
             centered:Math.abs((a.left+a.right-root.left-root.right)/2)<2,
             leftPeek:left?left.getBoundingClientRect().right-root.left:0,
             rightPeek:root.right-next.left,current:first.dataset.reviewDepthState,
-            inert:second.inert&&!first.inert,decorative:left?.getAttribute('aria-hidden')==='true'&&!left.querySelector('button,a,input'),
+            inert:second.inert&&!first.inert,decorative:left?.getAttribute('aria-hidden')==='true'&&left.inert&&el.querySelectorAll('[data-review-loop-copy][inert]').length===2,
             depth:el.dataset.reviewDepth==='true',scroll:el.scrollLeft};
         });
         if(!layout.depth||!layout.stacked||!layout.centered||layout.current!=='center'||!layout.inert||!layout.decorative||
           layout.pairs<2||Math.min(layout.leftPeek,layout.rightPeek)<4||Math.max(layout.leftPeek,layout.rightPeek)>(reviewWidth<640?46:230)||
-          layout.cardCount!==await track.locator('figcaption').count())throw new Error('Public 3D review pair geometry '+JSON.stringify(layout));
+          layout.cardCount!==await track.locator('[data-review-pair] figcaption').count())throw new Error('Public 3D review pair geometry '+JSON.stringify(layout));
         await page.waitForTimeout(350);
         if(Math.abs(await track.evaluate(el=>el.scrollLeft)-layout.scroll)>2)throw new Error('Reviews must not autoplay');
-        await track.evaluate(el=>{el.scrollLeft=el.scrollWidth-el.clientWidth});
         const dots=page.locator(reviewSelector+' [data-review-page]');
-        await dots.last().waitFor({state:'attached'});
-        await page.waitForFunction(selector=>document.querySelector(selector+' [data-review-page]:last-child')?.getAttribute('aria-current')==='true',reviewSelector);
+        const lastIndex=await dots.count()-1;
+        await dots.last().evaluate(el=>el.click());
+        await centeredOn(lastIndex);
+        await page.locator(reviewSelector+' [data-review-step="1"]').evaluate(el=>el.click());
+        await centeredOn(0);
+        await page.locator(reviewSelector+' [data-review-step="-1"]').evaluate(el=>el.click());
+        await centeredOn(lastIndex);
         await dots.first().evaluate(el=>el.click());
-        await page.waitForFunction(selector=>document.querySelector(selector+' [data-review-manual]').scrollLeft<2,reviewSelector);
+        await centeredOn(0);
         const reducedBefore=await page.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches);
         if(reviewWidth===390){
           await page.emulateMedia({reducedMotion:'no-preference'});
@@ -2287,19 +2298,18 @@ async function assertPublicReviews(page,url) {
             const track=document.querySelector(selector+' [data-review-depth]');
             const front=track.querySelector('[data-review-depth-state="center"]');
             const side=track.querySelector('[data-review-depth-state="next"]');
-            return getComputedStyle(front).filter==='none'&&getComputedStyle(side).filter==='blur(2px)'&&getComputedStyle(side).transform.startsWith('matrix3d(');
+            return getComputedStyle(front).filter==='none'&&getComputedStyle(side).filter==='blur(2px)'&&getComputedStyle(side).transform.startsWith('matrix(');
           },reviewSelector);
           await track.focus();
           await track.press('ArrowRight');
           await page.waitForFunction(selector=>document.querySelector(selector+' [data-review-page="1"]').getAttribute('aria-current')==='true',reviewSelector);
           await page.locator(reviewSelector+' [data-review-step="-1"]').click();
-          await page.waitForFunction(selector=>document.querySelector(selector+' [data-review-page="0"]').getAttribute('aria-current')==='true'
-            &&document.querySelector(selector+' [data-review-manual]').scrollLeft<2,reviewSelector);
+          await centeredOn(0);
         }
         await page.emulateMedia({reducedMotion:'reduce'});
         await page.waitForFunction(selector=>{
           const track=document.querySelector(selector+' [data-review-depth]');
-          return track.scrollLeft<2&&track.querySelector('[data-review-depth-state="center"]')?.dataset.reviewPair==='0'&&
+          return track.querySelector('[data-review-depth-state="center"]')?.dataset.reviewPair==='0'&&
             [...track.querySelectorAll('[data-review-pair]')].every(pair=>getComputedStyle(pair).transform==='none'&&getComputedStyle(pair).transitionDuration==='0s');
         },reviewSelector);
         await page.waitForFunction(()=>[...document.querySelectorAll('[data-review-schoolmate-copy]')].every(copy=>{
@@ -2343,7 +2353,7 @@ async function assertPublicReviews(page,url) {
     if (testNames[0] !== 'Heka & Leraie' || testNames.some(author=>['Danka & Kevin','Daniel & Teo','Dávid & Lara','Zuzana & Paddy'].includes(author))) throw new Error('Test Aria original review order changed');
   }
   if (['/', '/psia-skolka-kosice/', '/en/dog-daycare-kosice/', '/psia-skolka-pre-steniatka/', '/strazenie-psov-kosice/'].includes(url.pathname)) {
-    const reviewNotes=await page.locator('[data-review-card]').evaluateAll(cards=>cards.map(card=>{
+    const reviewNotes=await page.locator('[data-review-card]:not([data-review-loop-copy] *)').evaluateAll(cards=>cards.map(card=>{
       const note=card.querySelector('[data-review-schoolmate]'),img=note?.querySelector('img');
       return {author:card.querySelector('figcaption')?.textContent.trim(),dog:note?.dataset.reviewSchoolmate??null,alt:img?.alt??null,src:img?.src??null,copy:note?.querySelector('[data-review-schoolmate-copy]')?.textContent.trim()??null,count:card.querySelectorAll('[data-review-schoolmate]').length};
     }));
@@ -3115,7 +3125,7 @@ async function assertReviewCandidate(browser,engine){
                   if(!title||!badge||!frame||photos.length!==2||!cta||!reviews||!proof||!guide||!form||!carousel||!aboutHeading||!benefits)return {paidHero:true,checks:{elements:false}};
                   const t=title.getBoundingClientRect(),b=badge.getBoundingClientRect(),f=frame.getBoundingClientRect(),c=cta.getBoundingClientRect(),v=reviews.getBoundingClientRect(),q=proof.getBoundingClientRect();
                   const rects=photos.map(el=>el.getBoundingClientRect()), dockOffset=innerHeight-guide.getBoundingClientRect().bottom;
-                  const reviewCard=reviews.querySelector('[data-review-card]'),track=reviews.querySelector('[data-gesture-track="reviews"]');
+                  const reviewCard=reviews.querySelector('[data-review-card]:not([data-review-loop-copy] *)'),track=reviews.querySelector('[data-gesture-track="reviews"]');
                   return {paidHero:true,floatingDockBottomOffset:dockOffset,checks:{
                     photoAssets:images[0]?.getAttribute('src')?.includes('lead-hero-user-1')&&images[1]?.getAttribute('src')?.includes('lead-hero-user-2')&&images.every(img=>!!img.alt.trim()&&img.complete&&img.naturalWidth>0),
                     minimalCopy:!hero.querySelector('[data-aria-hero-description],[data-aria-hero-dogs]'),
@@ -4137,7 +4147,7 @@ async function assertReviewCandidate(browser,engine){
                 throw new Error('Three first-visit steps must explain contact, a free visit and admission');
               if (url.pathname === '/psia-skolka-kosice/') {
                 const softness = await page.locator('#recenzie [data-gesture-track="reviews"]').evaluate(track => {
-                  const card = track.querySelector('[data-review-card]');
+                  const card = track.querySelector('[data-review-card]:not([data-review-loop-copy] *)');
                   if (!card) return null;
                   const style = getComputedStyle(card);
                   return { border: style.borderTopWidth, shadow: style.boxShadow,
@@ -4971,7 +4981,7 @@ async function assertReviewCandidate(browser,engine){
                     })(),
                     homeReviewSoftShadow:(() => {
                       const track=document.querySelector('#recenzie [data-gesture-track="reviews"]');
-                      const card=track?.querySelector('[data-review-card]');
+                      const card=track?.querySelector('[data-review-card]:not([data-review-loop-copy] *)');
                       if (!track || !card) return false;
                       const style=getComputedStyle(card);
                       return style.borderTopWidth==='1px' && style.boxShadow!=='none' &&
@@ -5023,9 +5033,9 @@ async function assertReviewCandidate(browser,engine){
                   // Narrow Android short viewport: review proof visible above
                   // the dock; controls remain >=44px despite compact mode.
                   await page.setViewportSize({width:320,height:760});
-                  await page.locator('#top #recenzie [data-review-card]').first().scrollIntoViewIfNeeded();
+                  await page.locator('#top #recenzie [data-review-card]:not([data-review-loop-copy] *)').first().scrollIntoViewIfNeeded();
                   const narrow=await page.evaluate(()=>{
-                    const review=document.querySelector('#top #recenzie [data-review-card]')?.getBoundingClientRect();
+                    const review=document.querySelector('#top #recenzie [data-review-card]:not([data-review-loop-copy] *)')?.getBoundingClientRect();
                     const dock=document.querySelector('.mobile-dock[data-variant="main"]')?.getBoundingClientRect();
                     const item=document.querySelector('.mobile-dock[data-variant="main"] .mobile-dock-item')?.getBoundingClientRect();
                     return {visible:review&&dock?Math.min(review.bottom,dock.top)-review.top:0, buttonHeight:item?.height};
