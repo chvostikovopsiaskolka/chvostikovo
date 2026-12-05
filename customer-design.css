@@ -1865,3 +1865,10 @@ html.booking-dock-v485 #bookingTab .customer-social-v223>h2{margin:0 0 9px;white
  .winter-lit-bulb{animation-name:customer-winter-glow-soft;animation-duration:4.6s;animation-iteration-count:1}
 }
 @keyframes customer-winter-glow-soft{0%,100%{opacity:.88}30%{opacity:.78}68%{opacity:.94}}
+
+/* Two extra pixels above the existing overview sections, without changing internal spacing or the scroll owner. */
+#bellaOverviewScrollV454>:is(#designTicket,#customerVaccineRenewalV470,#designNearest){margin-block-start:12px}
+html.customer-menu-compact-v436 #bookingTab #bellaOverviewScrollV454>#customerPollMenuV432{margin-block-start:12px}
+#bellaOverviewScrollV454>#customerNoticeOverviewV376{margin-block-start:18px}
+#bellaOverviewScrollV454>#notificationList{margin-block-start:14px}
+#bellaOverviewScrollV454>.customer-social-v223{margin-block-start:19px!important}

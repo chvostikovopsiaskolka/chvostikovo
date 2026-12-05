@@ -336,9 +336,11 @@ async function assertCalendarGlow(browser,engine){
   try{
    await page.emulateMedia({reducedMotion:'reduce'});
    await page.clock.setFixedTime(new Date('2026-12-05T10:00:00Z'));
-   await page.evaluate(locale=>{window.ChvostikovoLocale.setLanguage(locale);renderAll();loading(false);},locale);
+   await page.evaluate(locale=>{window.ChvostikovoLocale.setLanguage(locale);state.data.passes=[{id:81,dog_id:1,status:'active',used_entries:3,total_entries:10,valid_from:'2026-11-23',valid_until:'2026-12-23'}];renderAll();loading(false);},locale);
    const overview=page.locator('#customerWinterLights-overview .winter-lit-bulb');
    assert.equal(await overview.count(),8);
+   const margins=await page.locator('#bellaOverviewScrollV454>:is(#designTicket,#designNearest)').evaluateAll(nodes=>nodes.map(e=>getComputedStyle(e).marginBlockStart));
+   assert.deepEqual(margins,['12px','12px'],'only the overview section starts get 2px more breathing room');
    assert(await overview.evaluateAll(ns=>ns.every(e=>getComputedStyle(e).animationName==='customer-winter-glow-soft')));
    for(const motion of ['no-preference','reduce']){
     await page.emulateMedia({reducedMotion:motion});
