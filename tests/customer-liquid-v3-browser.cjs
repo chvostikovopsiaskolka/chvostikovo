@@ -328,9 +328,57 @@ async function assertDogVisibilityV488(browser,engine){
   assert.deepEqual(errors,[]);console.log('PASS v488 dog #2 privacy scope, rollback, original dog and legal menu',engine);
  }finally{await context.close();}
 }
+async function assertCalendarGlow(browser,engine){
+ for(const width of [320,390])for(const locale of ['sk','en']){
+  const {page,context,errors}=await fixture(browser,1,width,engine);
+  try{
+   await page.emulateMedia({reducedMotion:'reduce'});
+   await page.clock.setFixedTime(new Date('2026-12-05T10:00:00Z'));
+   await page.evaluate(locale=>{window.ChvostikovoLocale.setLanguage(locale);renderAll();loading(false);},locale);
+   await page.locator('#bookingOverviewActionV485').click();
+   const strand=page.locator('#customerWinterStockings'),glows=strand.locator('.customer-calendar-bulb-glow');
+   await strand.waitFor();assert.equal(await glows.count(),5);
+   assert.equal(await page.locator('#customerWinterLights-calendar').count(),0);
+   assert.equal(await page.locator('#customerWinterLights-overview .customer-calendar-bulb-glow').count(),0);
+   assert(await strand.evaluate(e=>e.getAttribute('aria-hidden')==='true'&&getComputedStyle(e).pointerEvents==='none'));
+   const geometry=await strand.boundingBox(),background=await strand.evaluate(e=>getComputedStyle(e).backgroundImage);
+   const staticValues=()=>glows.evaluateAll(ns=>ns.map(e=>({opacity:getComputedStyle(e).opacity,animations:e.getAnimations().length,rect:e.getBoundingClientRect().toJSON()})));
+   const reduced=await staticValues();assert(reduced.every(v=>v.animations===0&&Number(v.opacity)>=.4));
+   await page.waitForTimeout(100);assert.deepEqual(await staticValues(),reduced,'reduced-motion lights are truly static');
+   await strand.screenshot({path:path.join(out,`glow-${engine}-${width}-${locale}-reduce.png`),animations:'allow'});
+   await page.emulateMedia({reducedMotion:'no-preference'});
+   const timings=await glows.evaluateAll(async ns=>{await Promise.all(ns.map(e=>e.getAnimations()[0].ready));return ns.map(e=>{const a=e.getAnimations()[0];a.pause();const t=a.effect.getTiming();return{duration:t.duration,delay:t.delay,iterations:t.iterations,total:t.duration*t.iterations+t.delay};});});
+   assert.equal(new Set(timings.map(t=>t.duration)).size,5,'each bulb has a distinct rhythm');
+   assert(timings.every(t=>t.iterations===2&&t.total<=5000&&t.duration>=1800),'gentle finite glow ends within5s, without new pause controls');
+   const sample=t=>glows.evaluateAll((ns,t)=>{ns.forEach(e=>e.getAnimations()[0].currentTime=t);return ns.map(e=>Number(getComputedStyle(e).opacity));},t);
+   const calls=await page.evaluate(()=>window.__calls.length);
+   const first=await sample(900),a=PNG.sync.read(await strand.screenshot({path:path.join(out,`glow-${engine}-${width}-${locale}-phase-a.png`),animations:'allow'}));
+   const second=await sample(2600),b=PNG.sync.read(await strand.screenshot({path:path.join(out,`glow-${engine}-${width}-${locale}-phase-b.png`),animations:'allow'}));
+   assert(new Set(first.map(v=>v.toFixed(3))).size>=3&&first.some((v,i)=>Math.abs(v-second[i])>.08),'visible, differing bulb opacity phases');
+   let changed=0,outside=0;
+   for(let y=0;y<a.height;y++)for(let x=0;x<a.width;x++){const i=(y*a.width+x)*4,d=Math.abs(a.data[i]-b.data[i])+Math.abs(a.data[i+1]-b.data[i+1])+Math.abs(a.data[i+2]-b.data[i+2]);if(d>6){changed++;if(!(y>=8&&y<=38&&[0,1,2,3,4].some(n=>Math.abs(x-a.width*(.05+.2*n))<=a.width*.0325+2)))outside++;}}
+   assert(changed>12&&outside===0,'only halo pixels change; cable/stockings remain static: '+JSON.stringify({changed,outside}));
+   assert.equal(await page.evaluate(()=>window.__calls.length),calls,'visual phases cause no network requests');
+   assert.deepEqual(await strand.boundingBox(),geometry);
+   assert.equal(await strand.evaluate(e=>getComputedStyle(e).backgroundImage),background,'original SVG remains static and unchanged');
+   if(width===390&&locale==='sk'){
+    await glows.evaluateAll(ns=>ns.forEach(e=>{const a=e.getAnimations()[0];a.currentTime=0;a.play();}));
+    await page.waitForFunction(()=>[...document.querySelectorAll('#customerWinterStockings>.customer-calendar-bulb-glow')].every(e=>e.getAnimations()[0]?.playState==='finished'),null,{timeout:6500});
+   }else await glows.evaluateAll(ns=>ns.forEach(e=>e.getAnimations()[0].finish()));
+   await glows.evaluateAll(ns=>window.__winterGlowNodes=ns);
+   await page.evaluate(()=>renderAll());
+   assert(await glows.evaluateAll(ns=>ns.length===5&&ns.every((e,i)=>e===window.__winterGlowNodes[i]&&e.getAnimations()[0]?.playState==='finished')),'redraw preserves nodes without restarting the completed glow');
+   await page.emulateMedia({reducedMotion:'reduce'});assert.deepEqual(await staticValues(),reduced);
+   await page.clock.setFixedTime(new Date('2027-01-01T10:00:00Z'));await page.evaluate(()=>renderAll());
+   assert.equal(await page.locator('.customer-calendar-bulb-glow').count(),0,'outside December both strand and halos are removed');
+   assert.deepEqual(errors,[]);console.log('PASS calendar-only glow, static artwork, reduced motion, finite timing, redraw/no requests',engine,width,locale,JSON.stringify({changed,outside}));
+  }finally{await context.close();}
+ }
+}
 (async()=>{
  for(const type of process.env.V3_ENGINE==='webkit'?[webkit]:process.env.V3_ENGINE==='chromium'?[chromium]:[chromium,webkit]){
  let browser;const engine=type.name();
+ if(process.argv.includes('--glow-only')){browser=await launch(type);try{await assertCalendarGlow(browser,engine);}finally{await browser.close();}continue;}
  if(process.argv.includes('--dog-switch-only')){browser=await launch(type);try{await assertDogVisibilityV488(browser,engine);}finally{await browser.close();}continue;}
  if(process.argv.includes('--hotfix-only')){browser=await launch(type);try{await assertHotfixV487(browser,engine);await assertDogVisibilityV488(browser,engine);}finally{await browser.close();}continue;}
  if(process.argv.includes('--dock-only')){
@@ -410,6 +458,7 @@ async function assertDogVisibilityV488(browser,engine){
  await context.close();
  if(dogs===1&&width===390&&!process.env.V3_BASELINE&&
     ((engine==='webkit'&&process.env.V3_LOW_CONTEXT)||engine==='chromium')){
+  await assertCalendarGlow(browser,engine);
   await assertHotfixV487(browser,engine);
   await assertDogVisibilityV488(browser,engine);
   const dockSample=await fixture(browser,1,390,engine);
