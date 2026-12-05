@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "a9a2a83d30a341f1700bd1025c87e82b97948d00",
-  "fingerprint": "afd6b793f1134f883d5cf5c8d5ccd5f8bfb0b1c834b73840dd23b6a69bbe1d7c",
+  "fingerprint": "5a6d5d132c2ca5d531b8d647773b74388bb0883368794bf9309525d8c831ece0",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Three approved customer UI refinements only; scoped loader pseudo-element geometry, dialog-local keyboard modality, existing social heading and existing optical surface adapter. Release stamps via exact existing normalizer. Preserve backend, bookings, startup readiness/motion, other hats, public web and native bundle. Required workflow unchanged; independent contexts in original browser runners.",
@@ -145,7 +145,7 @@
     {
       "path": "tests/customer-auth-v418-browser.cjs",
       "status": "updated",
-      "digest": "6ea96620b977f550d3ece0fa8d598a029949aac0df6de329a4464fcc8e077d73",
+      "digest": "9215ce1024efa8a674a4f4f17634159c1c0b999fb127fe46c3ccc918d77ecb9c",
       "evidence": "Original loader hat sits lower at -30% and tilts left -11 degrees; real computed geometry and screenshots in both motion modes, SK/EN 320/390.",
       "approvedContract": "Marek 05.12.2026: only loading hat placement, plain menu × with real keyboard focus, Like social heading/shared glass; preserve all other v486 behavior.",
       "securityPreserved": true,
