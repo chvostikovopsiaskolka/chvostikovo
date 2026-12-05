@@ -1,5 +1,5 @@
 import { DAYCARE_MIN_PUPPY_AGE as AGE_MINIMUM } from "@/content/daycare-eligibility";
-import { useState, type CSSProperties } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import type { PuppyCheckInput } from "@/lib/inquiry";
 import { trackCookielessInteraction } from "@/lib/cookieless-interactions";
 import { ArrowLeft, ArrowRight, Phone, ShieldCheck } from "lucide-react";
@@ -22,6 +22,7 @@ export function AriaPuppyChecker({
   campaignHero = false,
   trackingSource,
   initialAnswers,
+  illustration,
   language = "sk",
 }: {
   onInterest: (details: PuppyCheckInput) => void;
@@ -31,6 +32,7 @@ export function AriaPuppyChecker({
   campaignHero?: boolean;
   trackingSource?: string;
   initialAnswers?: PuppyCheckInput;
+  illustration?: ReactNode;
   language?: "sk" | "en";
 }) {
   const t = (sk: string, en: string) => language === "en" ? en : sk;
@@ -112,12 +114,7 @@ export function AriaPuppyChecker({
     </div>
   );
 
-  return (
-    <Container id={embedded ? undefined : "aria-puppy-check"}
-      data-aria-puppy-embedded={embedded ? "true" : undefined}
-      aria-label={campaignHero ? t("Orientačné overenie šteniatka","Preliminary puppy check") : undefined}
-      className={embedded ? "bg-transparent pb-2" : campaignHero ? "relative scroll-mt-24 bg-transparent pb-2" : "relative scroll-mt-24 overflow-hidden bg-secondary/35 py-10 sm:py-14"}>
-      {!embedded && !campaignHero && <SectionAmbientPaws />}
+  const checkerContent = (
       <div className={embedded || campaignHero ? "relative z-10" : "relative z-10 mx-auto max-w-3xl px-4"}>
         {!campaignHero && <div className="mb-5 text-center">
           <p className="font-display text-sm font-bold uppercase tracking-wide text-coral-dark">{t("Máte šteniatko?","Have a puppy?")}</p>
@@ -214,6 +211,20 @@ export function AriaPuppyChecker({
 
         </div>
       </div>
+  );
+
+  return (
+    <Container id={embedded ? undefined : "aria-puppy-check"}
+      data-aria-puppy-embedded={embedded ? "true" : undefined}
+      aria-label={campaignHero ? t("Orientačné overenie šteniatka","Preliminary puppy check") : undefined}
+      className={embedded ? "bg-transparent pb-2" : campaignHero ? "relative scroll-mt-24 bg-transparent pb-2" : "relative scroll-mt-24 overflow-hidden bg-secondary/35 py-10 sm:py-14"}>
+      {!embedded && !campaignHero && <SectionAmbientPaws />}
+      {illustration ? (
+        <div className="relative z-10 mx-auto grid max-w-5xl items-center gap-4 px-4 lg:grid-cols-[minmax(0,200px)_minmax(0,1fr)] lg:gap-8">
+          <div>{illustration}</div>
+          <div className="min-w-0">{checkerContent}</div>
+        </div>
+      ) : checkerContent}
     </Container>
   );
 }

@@ -108,6 +108,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
       let lastTop = -Infinity;
       const reviewId = english ? "more-reviews" : "recenzie-dalsie";
       const sectionIds = sections.map(section => section.id);
+      if (skHomeSurface) sectionIds.push("steniatka");
       if (desktopHome && homeDock && window.innerWidth >= 1024) sectionIds.push(reviewId);
       for (const id of sectionIds) {
         const el = document.getElementById(id);
@@ -164,7 +165,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
       if (frame) window.cancelAnimationFrame(frame);
       window.clearTimeout(idleTimer);
     };
-  }, [homePath, variant, homeDock, desktopHome]);
+  }, [homePath, variant, homeDock, desktopHome, skHomeSurface]);
 
   const go = (event: MouseEvent<HTMLAnchorElement>, href: string, fromMenu = false) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -172,7 +173,9 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
     const destination = new URL(href, window.location.href);
     const samePage = destination.pathname.replace(/\/$/, "") === window.location.pathname.replace(/\/$/, "");
     if (homeDock && samePage && !destination.search) destination.search = window.location.search;
-    const puppyShortcut = variant === "main" && destination.pathname === "/psia-skolka-pre-steniatka/";
+    // Preserve the historical navigation source when the HOME shortcut stays on-page.
+    const puppyShortcut = variant === "main" && (destination.pathname === "/psia-skolka-pre-steniatka/" ||
+      (skHomeSurface && destination.pathname === "/" && destination.hash === "#steniatka"));
     const targetId = (puppyShortcut ? "aria-puppy-check" : destination.hash.slice(1) || (destination.pathname.replace(/\/$/, "") === homePath.replace(/\/$/, "") ? "top" : destination.pathname.split("/").filter(Boolean).join("_")))
       .replace(/[^a-z0-9_-]/gi, "").slice(0, 70);
     const desktop = desktopHome && window.innerWidth >= 1024;
@@ -258,7 +261,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
   ] : [
     {label:"Ako to funguje", icon:House, href:"/#prva-navsteva"},
     ...(desktopHome ? [{label:"Priestory škôlky", icon:House, href:"/#priestory", desktopOnly:true}] : []),
-    {label:"Máte šteniatko?", icon:Dog, href:"/psia-skolka-pre-steniatka/"},
+    {label:"Máte šteniatko?", icon:Dog, href:skHomeSurface ? "/#steniatka" : "/psia-skolka-pre-steniatka/"},
     {label:"Časté otázky", icon:MessageCircle, href:"/#faq"},
     ...(desktopHome ? [{label:"Recenzie", icon:Star, href:"/#recenzie-dalsie", desktopOnly:true}] : []),
   ];

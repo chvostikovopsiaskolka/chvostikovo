@@ -7,7 +7,7 @@ import { HomeFaqContactForm, LongForm } from "./Forms";
 import { LeadStepForm } from "./LeadStepForm";
 import { trackMarketingInteraction } from "@/lib/analytics";
 import { trackCookielessInteraction } from "@/lib/cookieless-interactions";
-import { GALLERY, REQUIREMENTS, PRICING, INCLUDED, FAQ, PHONE, PHONE_PRETTY, MAP_LINK, DAYCARE_LOCATION_QUESTION, INQUIRY_TITLE, INQUIRY_SUBTITLE, VISIT_INQUIRY_TITLE, FIRST_VISIT_STEPS_SK, FIRST_VISIT_STEPS_EN, DAYCARE_VISIT_HOURS_SK, DAYCARE_VISIT_HOURS_EN, DAYCARE_WALKS_SK, DAYCARE_WALKS_EN } from "@/content/site";
+import { REQUIREMENTS, PRICING, INCLUDED, FAQ, PHONE, PHONE_PRETTY, MAP_LINK, DAYCARE_LOCATION_QUESTION, INQUIRY_TITLE, INQUIRY_SUBTITLE, VISIT_INQUIRY_TITLE, FIRST_VISIT_STEPS_SK, FIRST_VISIT_STEPS_EN, DAYCARE_VISIT_HOURS, DAYCARE_WALKS_SK, DAYCARE_WALKS_EN } from "@/content/site";
 import { AdmissionVaccinationList, ARIA_PREVIEW_REQUIREMENTS, AriaHighlightedText } from "@/components/site/AriaPreviewText";
 import { SectionAmbientPaws } from "./SectionAmbientPaws";
 import { FirstVisitPhoto } from "./FirstVisitPhoto";
@@ -143,10 +143,10 @@ export function FirstVisitCards({ language = "sk", phoneTrackingSource }: { lang
   const en = language === "en";
   return <ol className="mx-auto mt-10 grid max-w-5xl gap-9 text-center md:grid-cols-3 md:gap-8">
     {(en ? FIRST_VISIT_STEPS_EN : FIRST_VISIT_STEPS_SK).map((step, i) => <li key={step.title} data-first-visit-step={i + 1} className="min-w-0">
-      <FirstVisitPhoto language={language} number={i + 1} image={GALLERY[[2, 0, 5][i]!]!.src} alt={GALLERY[[2, 0, 5][i]!]!.alt} />
-      <h3 className="font-display text-lg font-bold leading-snug text-white">{step.title}</h3>
+      <FirstVisitPhoto language={language} number={i + 1} />
+      <h3 className="flex items-center justify-center gap-2 font-display text-lg font-bold leading-snug text-white"><span data-first-visit-number aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-lg bg-coral text-sm font-bold text-forest">{String(i + 1).padStart(2, "0")}</span><span>{step.title}</span></h3>
       <div className="mt-2 space-y-2 text-sm leading-relaxed text-white/85">
-        {step.text.split("\n").map((paragraph, p) => <p key={p}>{i === 0 && p === 0 ? <strong>{paragraph}</strong> : <AriaHighlightedText text={paragraph} emphasisClassName="text-inherit" />}</p>)}
+        {step.text.split("\n").map((paragraph, p) => <p key={p}>{i <= 1 && p === 0 ? <strong>{paragraph}</strong> : <AriaHighlightedText text={paragraph} emphasisClassName="text-inherit" />}</p>)}
       </div>
       {i === 0 && phoneTrackingSource && <a data-first-visit-phone href={`tel:${PHONE}`} onClick={() => void trackCookielessInteraction("phone_click", phoneTrackingSource, language)} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 font-display text-sm font-bold text-forest shadow-sm">{en ? "Call" : "Zavolať"} {PHONE_PRETTY}</a>}
     </li>)}
@@ -167,7 +167,8 @@ export function FirstVisit({ language = "sk" }: { language?: "sk" | "en" } = {})
 }
 
 export function DaycareVisitHours({ language = "sk" }: { language?: "sk" | "en" } = {}) {
-  return <span data-daycare-visit-hours className="mt-2 block font-semibold text-forest">{language === "en" ? DAYCARE_VISIT_HOURS_EN : DAYCARE_VISIT_HOURS_SK}</span>;
+  const [opening, period, reservation] = DAYCARE_VISIT_HOURS[language];
+  return <span data-daycare-visit-hours className="mt-2 block font-semibold text-forest">{opening}<strong data-daycare-hours-highlight className="font-bold text-[#954400]">{period}</strong>{reservation}</span>;
 }
 
 export function FirstVisitInlineForm({ language = "sk", id = "prva-navsteva-form", legacyId, trackingSource, narrowDesktop = false }: {

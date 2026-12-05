@@ -188,19 +188,23 @@ export const APPLICATION_SUBTITLE = "Vyplňte prihlášku, ak plánujete so svoj
 
 export const FIRST_VISIT_BOOKING = "Na úvodnú návštevu príďte až po dohode termínu. Najprv nám zavolajte alebo vyplňte formulár. Ozveme sa vám a dohodneme termín.";
 export const FIRST_VISIT_QUESTION = "Ako prebieha zápis psíka?";
-export const DAYCARE_VISIT_HOURS_SK = "Škôlka je otvorená od pondelka do piatka od 7:00 do 17:00. Miesto si rezervujte vopred.";
-export const DAYCARE_VISIT_HOURS_EN = "Daycare is open Monday to Friday, 7:00–17:00. Please book your dog’s place in advance.";
+export const DAYCARE_VISIT_HOURS = {
+  sk: ["Škôlka je otvorená ", "od pondelka do piatku od 7:00 do 17:00", ". Miesto si rezervujte vopred."],
+  en: ["Daycare is open ", "Monday to Friday, 7:00–17:00", ". Please book your dog’s place in advance."],
+} as const;
+export const DAYCARE_VISIT_HOURS_SK = DAYCARE_VISIT_HOURS.sk.join("");
+export const DAYCARE_VISIT_HOURS_EN = DAYCARE_VISIT_HOURS.en.join("");
 export const DAYCARE_WALKS_SK = "Počas dňa psíkom zabezpečujeme pravidelné venčenie podľa ich potrieb.";
 export const DAYCARE_WALKS_EN = "Dogs have regular toilet breaks according to their needs.";
 export const FIRST_VISIT_STEPS_SK = [
   { title: "Prvý kontakt", text: "Zavolajte nám alebo vyplňte formulár.\nPovedzte nám, prečo hľadáte škôlku, aký je váš psík a čo potrebuje. Spomeňte aj obavy alebo náročné situácie, nielen to dobré. Potom si dohodneme termín úvodnej návštevy." },
-  { title: "Prídete nás spoznať", text: "Bezplatná úvodná návšteva trvá približne hodinu, najviac hodinu a pol. Pozrieme sa, ako psík reaguje na ľudí a ostatných psov." },
-  { title: "Z psíka sa stane škôlkár", text: "Ak mu kolektív vyhovuje, zapíšeme ho do škôlky." },
+  { title: "Príďte nás spoznať", text: "Úvodná návšteva je bezplatná.\nTrvá približne hodinu, najviac hodinu a pol. Pozrieme sa, ako psík reaguje na ľudí a ostatných psov." },
+  { title: "Z psíka sa stane škôlkár", text: "Ak sa u nás váš psík cíti dobre a sadne si s ostatnými, zapíšeme ho do škôlky. Ukážeme vám, ako si rezervovať prvý deň, a dohodneme sa, ako začať tempom, ktoré mu vyhovuje." },
 ];
 export const FIRST_VISIT_STEPS_EN = [
   { title: "Get in touch", text: "Call us or fill in the form.\nTell us why you’re looking for daycare, what your dog is like and what they need. Share any worries or difficult situations as well as the good things. Then we’ll agree a date for the introductory visit." },
-  { title: "Come and meet us", text: "The free introductory visit lasts about an hour, or up to 90 minutes. We see how your dog responds to people and other dogs." },
-  { title: "Your dog joins daycare", text: "If the group is a good fit, we’ll enrol your dog." },
+  { title: "Come and meet us", text: "The introductory visit is free.\nIt lasts about an hour, or up to 90 minutes. We see how your dog responds to people and other dogs." },
+  { title: "Your dog joins daycare", text: "If your dog feels comfortable with us and gets on with the group, we’ll enrol them. We’ll show you how to book their first day and agree on a pace that suits them." },
 ];
 export const FIRST_VISIT_ANSWER = FIRST_VISIT_STEPS_SK.map(({title,text},i)=>`${i+1}. ${title}: ${text.replace(/\n/g," ")}`).join("\n\n");
 export const REQUIRED_VACCINE_POINTS = [

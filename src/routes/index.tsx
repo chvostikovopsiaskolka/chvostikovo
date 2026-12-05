@@ -17,6 +17,7 @@ import { LeadStepForm } from "@/components/site/LeadStepForm";
 import { FormDialog } from "@/components/site/FormDialog";
 import { SectionAmbientPaws } from "@/components/site/SectionAmbientPaws";
 import { DaycarePhotoCarousel } from "@/components/site/DaycarePhotoCarousel";
+import { HomePuppyPerspective } from "@/components/site/HomePuppyPerspective";
 
 const BASE_URL = "https://chvostikovo.sk";
 const OG_IMAGE = `${BASE_URL}/og-image.png`;
@@ -119,6 +120,7 @@ function Index() {
             </div>
           </section>
         )}
+        <HomePuppyPerspective />
         <FirstVisit />
         <ReviewReasons variant="home" withVideo showCta={false} />
         <About homeLayout />
