@@ -71,7 +71,14 @@ async function assertWinter({page,errors},w,locale='sk'){
   assert.equal(await overview.evaluate(e=>getComputedStyle(e,'::after').content),'none','no inner card attachments on the edge-to-edge wire');
   const shadow=await page.locator('#designNearest').evaluate(e=>getComputedStyle(e).boxShadow);
   assert.match(shadow,/30px -7px/,'reservation card outer shadow fades without a narrow contour');
-  assert.equal(await overview.evaluate(e=>getComputedStyle(e.firstElementChild).animationName),'none','reduced motion uses static glow');
+  const restrained=await overview.evaluate(e=>{
+    const bulb=e.firstElementChild,s=getComputedStyle(bulb);
+    const frames=[...document.styleSheets].flatMap(sheet=>{try{return [...sheet.cssRules]}catch{return []}}).find(rule=>rule.name===s.animationName);
+    const limits=frames?[...frames.cssRules].map(k=>Number(k.style.opacity)):[];
+    return {name:s.animationName,time:parseFloat(s.animationDuration)*Number(s.animationIterationCount),limits};
+  });
+  assert.equal(restrained.name,'customer-winter-glow-soft','overview uses dedicated reduced-motion intensity curve');
+  assert(restrained.time<=5&&restrained.limits.length>=3&&restrained.limits.every(v=>v>=.78&&v<=.94),'overview halo stays subtle and settles before five seconds');
   await page.emulateMedia({reducedMotion:'no-preference'});
   assert.equal(await overview.evaluate(e=>getComputedStyle(e.firstElementChild).animationName),'customer-winter-glow');
   await page.emulateMedia({reducedMotion:'reduce'});

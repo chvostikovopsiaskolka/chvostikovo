@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "bd2752b40c41e2ce545918adf98e5b5dd7ff5900",
-  "fingerprint": "871ed69a70564dd4110ad7119b443a2661af52e0a535be78a18267474731322c",
+  "fingerprint": "d46962865e73cf80851df0e82ba495f95efb549630128a17add073cd95a6341f",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Pure winter presentation effect and narrowly scoped cold-start hat CSS, corresponding assertions, and stamps-only normalized app / HTML / SW. Required CI covers shared surface; no booking, auth, notifications, data, backend or native update. Follow-up: same hat dimensions reduced by 2px without lifting the brim or changing canvas; the overview’s existing section top margins increase by 2px without changing spacing inside cards.",
@@ -257,7 +257,7 @@
     },
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
-      "digest": "51bc8aba87c28cd67e52ee1ae9c27bbe8e21335e84c62122fed02ffaa6ae8977",
+      "digest": "9a5dbefa46bf8c879fe74e06ed641718ec11eb0c9027f4f84479bc1c8333e4d2",
       "status": "updated",
       "securityPreserved": true,
       "isolation": {
@@ -265,7 +265,7 @@
         "evidence": "Independent synthetic browser contexts; only mocked application traffic, no real sessions or writes."
       },
       "approvedContract": "No separate winter toggle; both modes have a bounded halo-only animation. Reduced motion has a smaller opacity change, no displacement and no sharp flashing. Increase the existing overview section starts by only 2px.",
-      "evidence": "Chromium 320/390 SK/EN targeted fresh synthetic contexts passed: opacity samples, 3282/3994 lit pixel changes, none outside halos; finishes within 5 seconds. Existing fixture seeds an active pass to verify both true section margins at 12 px.",
+      "evidence": "Chromium 320/390 SK/EN targeted fresh synthetic contexts passed: opacity samples, 3282/3994 lit pixel changes, none outside halos; finishes within 5 seconds. Existing fixture seeds an active pass to verify both true section margins at 12 px. Existing full seasonal scenario updated from historical static glow to the approved restrained opacity-only glow and verified in Chromium 320/390, SK/EN.",
       "assertions": [
         {
           "scenario": "Overview/settings and calendar in both motion modes",
