@@ -1,83 +1,56 @@
 {
   "version": 2,
-  "base": "002eabd6505fcf65d8d24b7a893bcd60780c7fc3",
-  "fingerprint": "d4c28bf1bbdded80b7392316ed69dd42035345e76d8d781969a11af08871d5e1",
+  "base": "d9e374f1e633037cca5db2d2db63f4819d21143e",
+  "fingerprint": "74ad9944571ac58acb077ca63da5a3f09366c1600ee24d918701782470592f0f",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared marketing components, styling, forms presentation, a new paid section order and revised fixture select the full existing web and form gates. No customer app, backend, business terms, ad settings or request semantics changed.",
+  "scopeEvidence": "Shared public review component and CSS plus the existing runtime regression. Existing selector retains full web scope for shared component changes. No form, analytics, translation, backend, PWA, review copy or photo assets changed.",
   "context": {
-    "source": "github-fallback",
+    "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "d0dbff49e03d4657670ec2b8d6a3673cf24e28db",
-    "route": "no_route",
-    "fallbackReason": "Hive Mind returned no_route for the combined batch; current production source and existing release contract determine scope.",
+    "snapshotSha": "8442e7d8a0b9627b0e5bb02bff3e7bf0208d8d59",
+    "route": "CHV-HERO",
     "applied": [
       {
-        "reference": "QA-SCOPE-01 and Chvostikovo web release AGENTS",
-        "decision": "Use exact production base, existing components and same release gates, refreshing only explicitly changed test expectations."
+        "reference": "CHV-HERO / HERO-MOBILE-01",
+        "decision": "Reuse the native swipe carousel and existing public first-pair data. Keep initial desktop and mobile layout and do not touch the Hero interaction stack."
+      },
+      {
+        "reference": "QA-SCOPE-01 / project release",
+        "decision": "Reproduce on the served previous build with hydration delayed, then add a browser regression to the existing test and preserve mandatory CI."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
+      "digest": "8e6456dc7e156e084ea0d13a03b861553b09ed1adcdd48f53a2afd67b637ec9d",
       "status": "updated",
-      "evidence": "Reproduced original WebKit FAQ offset and off-screen carousel failure. Certificate dimensions match asset bytes and prevent load shift in the existing images. Reused the existing visible interaction driver without forcing clicks; kept all four cookie paths, form gates and all visual/keyboard protections. Pages build and TypeScript pass.",
+      "evidence": "Prior WebKit build shows the Monty/Arsi wrap copy centered before hydration. Exact public HOME test holds JavaScript until CSS and initial portraits are available, checks the real pair and samples every animation frame while releasing hydration.",
+      "approvedContract": "Kevin and Teo are centered from the initial HOME markup onward, with no intermediate pair. Manual swipe, both circular directions and visual side cards remain.",
+      "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "Contact composition",
-          "before": "The contact phone had a 44px tall pill; some Monty forms still repeated their introduction and paid first-visit used four dogs.",
-          "after": "A 25px rounded rectangular badge retains the 44px hit area; all five Monty callouts overlap a form without repeated lead intro, and SK desktop Hero retains only the original form."
-        },
-        {
-          "scenario": "Pricing and photos",
-          "before": "Dante used a shorter tail and pass minimum notice; care list only appeared at home; puppy portrait framing and badge had older expectations.",
-          "after": "Dante uses a longer connected tail, black copy and no two-visit minimum on the three Slovak pages; all three show identical included care. Adjusted original puppy framing and colour, no repeated service badge."
-        },
-        {
-          "scenario": "Puppy checker and FAQ",
-          "before": "Paid Falco followed requirements with two short progress dashes; Puppy used Falco in the hero and Monty in the story.",
-          "after": "Paid Falco sits after About with a single progress bar and matching short copy, before requirements and benefits; Puppy uses Monty at the checker and Falco at the story. Existing FAQ wording and interactions are retained."
-        },
-        {
-          "scenario": "Stable WebKit puppy and review interactions",
-          "before": "The check anchor moved as certificate previews loaded; off-screen synthetic clicks could fail to move the smooth review track.",
-          "after": "Native FAQ click lands on the correct hash with original 140px bound while image dimensions are reserved. Visible real pointer actions cover review pagination and wraps; existing geometry, keyboard, reduced motion and blocked-storage checks stay."
-        },
-        {
-          "scenario": "Independent browser consent and map fixtures",
-          "before": "The consent fixture could target an obscured page after policy popup; long-page map preparation depended on unrelated root scroll sampling.",
-          "after": "After policy popup closes, use real pointer activation instead of touch synthesis and verify necessary only. Map fixture stabilizes its own rectangle after fonts settle; all functional opt-in, iframe clicks and revocation remain checked."
+          "scenario": "HOME first paint under slow scripts",
+          "before": "Server HTML starts at physical scrollLeft=0 with the last review pair occupying that position before scrolling on effect.",
+          "after": "Before boot the genuine first pair and its eager photos are already present and centered. Every sampled frame remains on the initial pair through hydration; existing live loop interactions stay."
         }
       ],
       "retained": [
-        "Existing fields, anchor destinations, lead attribution, cookie consent, checkout, FAQ links, real photos/digests, carousel and synthetic form-submission safeguards."
+        "Native swipes, keyboard and navigation dots",
+        "Loop wrapping in both directions, blurred neighboring cards, no autoplay and reduced-motion behavior",
+        "Browser isolation, analytics blocking, cookies, forms, and actual touch or pointer events"
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "After existing form interactions, center and use real review controls instead of firing off-screen DOM clicks; wait for hydrated Home dock before dismissing recreated consent fixture. Keep actual conversion and consent checks. Existing consent test uses an actual click after policy popup; map waits on font-ready and target geometry, never force-clicks."
-      },
-      "digest": "5ea13473ce761851ee5d46ce74f89de9ba2074322e5dcaecffe41fc039a1b7ec",
-      "approvedContract": "Marek approved shared contact, pricing, Puppy and paid landing polish with unchanged forms and marketing measurement.",
-      "securityPreserved": true
+        "evidence": "Independent public Home navigation at 390 and 1280 widths. Same-origin assets and normal CSS only; hold scripts without denying images, use no UI input, release and assert actual native geometry during paint."
+      }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
-      "status": "updated",
-      "evidence": "All 16 public selector tests passed; the added permutation acceptance uses a distinct signature so a migration to it cannot narrow required test scope.",
-      "assertions": [
-        {
-          "scenario": "Paid section order migration",
-          "before": "Candidate proof only recognized the checklist immediately after Conditions.",
-          "after": "Also recognizes the exact new order after About, without treating the migration as content-only."
-        }
-      ],
-      "retained": [
-        "Unknown changes remain full; no workflow, exemptions or runner changed."
-      ],
+      "status": "current",
       "digest": "653f0da4d6e8af4421cd9c0cd6f2f3d97603ab992641febf6e470b4d44c213e1",
-      "approvedContract": "Marek approved shared contact, pricing, Puppy and paid landing polish with unchanged forms and marketing measurement.",
-      "securityPreserved": true
+      "evidence": "Unchanged selector and fallback tests; shared review layout and browser regression remain eligible for all required gates."
     }
   ]
 }

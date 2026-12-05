@@ -2564,6 +2564,76 @@ async function assertPuppyHeroPortraits(page) {
       throw Error('Exact approved puppy portrait bytes mismatch: '+valid.alt);
   }
 }
+async function assertHomeReviewFirstPaint(browser,engine) {
+  const selector='#recenzie [data-review-depth]';
+  for(const width of [390,1280]){
+    const context=await browser.newContext({viewport:{width,height:844},isMobile:width<640,hasTouch:width<640});
+    let resume;
+    const scriptGate=new Promise(resolve=>{resume=resolve;});
+    try{
+      const origin=new URL(base).origin;
+      await context.route('**/*',async route=>{
+        const req=route.request();
+        if(new URL(req.url()).origin!==origin||!['GET','HEAD'].includes(req.method()))return route.abort();
+        if(req.resourceType()==='script')await scriptGate;
+        return route.continue();
+      });
+      const page=await context.newPage();
+      const response=await page.goto(new URL('/',base).href,{waitUntil:'commit'});
+      if(response?.status()!==200)throw Error('Homepage first-paint fixture failed to load');
+      const track=page.locator(selector);
+      await page.waitForFunction(selector=>{
+        const track=document.querySelector(selector);
+        return track&&track.querySelector('[data-review-pair="0"]')&&getComputedStyle(track).scrollSnapType.includes('x');
+      },selector);
+      const measure=el=>{
+        const rect=el.getBoundingClientRect(),center=(rect.left+rect.right)/2;
+        const covering=[...el.querySelectorAll(':scope > [data-review-slide]')].find(slide=>{
+          const r=slide.getBoundingClientRect();return center>r.left&&center<r.right;
+        });
+        if(!covering)return null;
+        const box=covering.getBoundingClientRect();
+        return {
+          pair:covering.dataset.reviewPair??'copy',
+          names:[...covering.querySelectorAll('figcaption')].map(e=>e.textContent.trim()),
+          centered:Math.abs((box.left+box.right)/2-center)<3,
+          images:[...covering.querySelectorAll('img')].map(img=>[img.alt,img.loading,img.complete&&img.naturalWidth>0]),
+        };
+      };
+      const first=await track.evaluate(measure);
+      if(!first||first.pair!=='0'||!first.centered||first.names.join('|')!=='Danka & Kevin|Daniel & Teo')
+        throw Error('Wrong HOME first paint '+width+': '+JSON.stringify(first));
+      if(first.images.map(i=>i[0]+':'+i[1]).join('|')!=='Kevin:eager|Teo:eager')
+        throw Error('First two review photos are not requested before hydration: '+JSON.stringify(first.images));
+      await track.locator('[data-review-pair="0"] img').evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())));
+      // Sample actual paint frames, not only the eventual result. No input
+      // or call to carousel controls may hide a transitional wrap-copy flash.
+      await track.evaluate(el=>{
+        const frames=[];
+        window.__homeReviewPaintFrames=frames;
+        window.__recordHomeReviewPaint=true;
+        const sample=()=>{
+          if(!window.__recordHomeReviewPaint)return;
+          const root=el.getBoundingClientRect(),x=(root.left+root.right)/2;
+          const visible=[...el.querySelectorAll(':scope > [data-review-slide]')].find(slide=>{
+            const b=slide.getBoundingClientRect();return b.left<x&&b.right>x;
+          });
+          frames.push(visible?.dataset.reviewPair??'copy-or-gap');
+          requestAnimationFrame(sample);
+        };
+        requestAnimationFrame(sample);
+      });
+      resume();
+      await page.waitForFunction(selector=>document.querySelector(selector)?.getAttribute('data-review-loop-ready')==='true',selector);
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      const after=await track.evaluate(measure);
+      const frames=await page.evaluate(()=>{window.__recordHomeReviewPaint=false;return window.__homeReviewPaintFrames;});
+      if(!after||after.pair!=='0'||!after.centered||!after.images.every(i=>i[2])||!frames.length||frames.some(i=>i!=='0'))
+        throw Error('HOME review carousel shifted during hydration '+width+': '+JSON.stringify({after,frames}));
+      console.log('PASS '+engine+' HOME reviews first paint and hydration '+width);
+    }finally{resume();await context.close();}
+  }
+}
 async function assertReviewCandidate(browser,engine){
   for(const url of urls){
     const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
@@ -2605,6 +2675,7 @@ async function assertReviewCandidate(browser,engine){
       continue;
     }
     if(runtimeScope==='reviews'){
+      await assertHomeReviewFirstPaint(browser,engine);
       await assertReviewCandidate(browser,engine);
       continue;
     }
@@ -6534,7 +6605,7 @@ async function assertReviewCandidate(browser,engine){
     // New scroll/motion state never precedes or mutates the original scenarios.
     if(!bellaris && urls.some(url=>url.pathname==='/test-aria/')) await assertTestAriaStatic(browser,engine);
     if(!bellaris && brandPreviewCandidate && runtimeScope==='full') await assertFirstVisitJourney(browser,engine);
-    if(!bellaris && brandPreviewCandidate && runtimeScope==='full') await assertDirectHomeInquiry(browser,engine);
+    if(!bellaris && brandPreviewCandidate && runtimeScope==='full'){await assertDirectHomeInquiry(browser,engine);await assertHomeReviewFirstPaint(browser,engine);}
     } finally { await browser.close(); }
   }
   fs.writeFileSync(path.join(out, 'results.json'), JSON.stringify({ checkedAt: new Date().toISOString(), base, results }, null, 2));

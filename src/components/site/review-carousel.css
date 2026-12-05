@@ -15,6 +15,9 @@
   position: relative;
   padding-inline: var(--review-gutter);
 }
+/* A native track starts with scrollLeft=0 before hydration. Do not let a
+   wrap-only copy occupy that visible starting position. */
+.review-depth-track:not([data-review-loop-ready]) > [data-review-loop-copy] { display: none; }
 .review-depth-pair {
   flex-basis: 100%;
   transform-origin: center top;
