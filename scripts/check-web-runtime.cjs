@@ -5155,6 +5155,12 @@ async function assertReviewCandidate(browser,engine){
                 throw new Error('Home interest CTA must reveal the in-page form after Hero');
               const choices=inline.locator('label:has(input[name="zaujem"])');
               if (await choices.count()!==3) throw new Error('Revealed home form must retain all three interests');
+              const compactHomeForms=await page.evaluate(()=>['#home-hero-interest','#prva-navsteva-form','#informujte-sa'].map(id=>{
+                const panel=document.querySelector(id+' [data-lead-form-shell]');
+                const items=panel&&[...panel.querySelectorAll('label:has(input[name="zaujem"])>span')];
+                return {id,preset:panel?.hasAttribute('data-compact-hero-form'),heights:items?.map(x=>x.getBoundingClientRect().height),minHeights:items?.map(x=>getComputedStyle(x).minHeight)};
+              }));
+              if(compactHomeForms.some(x=>!x.preset||x.heights?.length!==3||x.heights.some(h=>h<58||h>72)||x.minHeights.some(h=>h!=='60px')))throw new Error('HOME enquiry options must reuse compact campaign geometry: '+JSON.stringify(compactHomeForms));
               await centerFixtureControl(choices.nth(1));
               await choices.nth(1).click();
               if(!await choices.nth(1).locator('input').isChecked())throw new Error('Fixture failed to select visible interest');

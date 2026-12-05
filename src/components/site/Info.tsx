@@ -177,7 +177,7 @@ export function DaycareVisitHours({ language = "sk" }: { language?: "sk" | "en" 
 
 export function FirstVisitInlineForm({ language = "sk" }: { language?: "sk" | "en" } = {}) {
   return <div className="bg-card pt-8">
-      {language === "en" ? <InquirySection allScreens matchHero language="en" id="prva-navsteva-form" trackingSource="en_first_visit" title="Interested in a first visit?" subtitle="Fill in a short, no-obligation enquiry. We will be in touch." /> : <InquirySection allScreens matchHero id="prva-navsteva-form" trackingSource="home_first_visit_interest" title={VISIT_INQUIRY_TITLE} />}
+      {language === "en" ? <InquirySection allScreens matchHero language="en" id="prva-navsteva-form" trackingSource="en_first_visit" title="Interested in a first visit?" subtitle="Fill in a short, no-obligation enquiry. We will be in touch." /> : <InquirySection allScreens matchHero compact id="prva-navsteva-form" trackingSource="home_first_visit_interest" title={VISIT_INQUIRY_TITLE} />}
     </div>;
 }
 
