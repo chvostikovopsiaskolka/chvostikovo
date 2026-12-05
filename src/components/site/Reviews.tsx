@@ -786,7 +786,7 @@ export function Reviews({ reviews, variant = "default", language = "sk", manualP
       ((pathname === "/" && language === "sk") || (pathname === "/en/dog-daycare-kosice" && language === "en"))) ||
     (language === "sk" && variant === "lead" &&
       ((pathname === "/psia-skolka-kosice" && reviewGroup === "upper") ||
-        (pathname === "/psia-skolka-pre-steniatka" && reviewGroup === undefined)));
+        (pathname === "/psia-skolka-pre-steniatka" && reviewGroup === "upper")));
   const visibleReviews = publicHero
     ? [...(language === "en" ? HERO_LEADING_REVIEWS_EN : HERO_LEADING_REVIEWS_SK), ...selectedReviews]
     : selectedReviews;

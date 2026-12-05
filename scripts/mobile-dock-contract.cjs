@@ -109,11 +109,11 @@ assert(friendshipApplication.includes('data-home-friendship-form') && friendship
 assert(read("src/components/site/Forms.tsx").includes('hidden={!expanded} disabled={!expanded}') && read("src/components/site/Forms.tsx").includes('if (!expanded) return;'), "Collapsed registration must not submit");
 const newHomeIntake = read("src/routes/index.tsx");
 assert(newHomeIntake.includes('<FirstVisit />\n        <ReviewReasons variant="home"') &&
-       newHomeIntake.includes('<Reviews variant="after-pricing" reviewGroup="lower" />\n        <Requirements homeCards contactSource="home_requirements_interest" />\n        <FriendshipApplication />\n        <Gallery homeMosaic />\n        <Care ') &&
+       newHomeIntake.includes('<Reviews variant="after-pricing" reviewGroup="lower" />\n        <HomePuppyPerspective />\n        <Requirements homeCards contactSource="home_requirements_interest" />\n        <FriendshipApplication />\n        <Gallery homeMosaic />\n        <Care ') &&
        !newHomeIntake.includes('<Why />') && !newHomeIntake.includes('<HomePuppyChecker'), "First visit follows Hero reviews, then lower reviews → requirements → registration → facilities → care; SK checker has a dedicated route");
 assert(!why.includes("<LongForm") && !why.includes("<LeadStepForm") && !why.includes('href={`tel:') && !why.includes("home_why_application"), "Why retains article but not duplicated contact/application actions");
 assert(!friendshipApplication.includes("<LeadStepForm") && read("src/routes/index.tsx").includes("<FriendshipApplication />"), "Homepage friendship must not open a short inquiry");
-assert(!info.includes('data-first-visit-inline-cta') && first.includes('<FirstVisitInlineForm language={language} narrowDesktop />') &&
+assert(!info.includes('data-first-visit-inline-cta') && first.includes('<FirstVisitInlineForm language={language} narrowDesktop monty={language === "sk"} />') &&
        first.indexOf('</section>') < first.indexOf('<FirstVisitInlineForm language={language}') &&
        !first.includes("hideInterest") && !first.includes("interestValue"), "Existing short enquiry follows the first visit steps without a redundant CTA");
 assert(!first.includes("<LongForm"), "Intro visit should not present a full application");
@@ -212,13 +212,14 @@ assert(reviewComponent.includes('data-review-card') &&
        css.includes("padding-bottom: 3.75rem"),
        "Review cards must have a shared soft-edged shadow and enough scrollport room to fade");
 assert(reviewComponent.includes('data-review-manual="true"') &&
-       reviewComponent.includes('data-review-pair={i}') &&
+       reviewComponent.includes('data-review-pair={clone ? undefined : logical(i)}') &&
        reviewComponent.includes('data-review-pagination') &&
        reviewComponent.includes('reviews.slice(i * pageSize, i * pageSize + pageSize)') &&
        reviewComponent.includes('pageSize={afterPricing ? 1 : 2}') &&
        reviewComponent.includes('allReviews.slice(0, splitAt)') &&
        reviewComponent.includes('allReviews.slice(splitAt)') &&
-       read('src/routes/psia-skolka-pre-steniatka.tsx').includes('<Reviews reviews={PUPPY_REVIEWS} variant="lead" />'),
+       read('src/routes/psia-skolka-pre-steniatka.tsx').includes('<Reviews reviews={PUPPY_REVIEWS} variant="lead" reviewGroup="upper" />') &&
+       read('src/routes/psia-skolka-pre-steniatka.tsx').includes('<Reviews reviews={PUPPY_REVIEWS} variant="after-pricing" reviewGroup="lower" />'),
        "Home, paid LEAD and puppy use native manual pairs of original reviews");
 const puppyVisitRoute=read('src/routes/psia-skolka-pre-steniatka.tsx');
 assert(firstVisitComponent.includes("export function FirstVisitCards") &&

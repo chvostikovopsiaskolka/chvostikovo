@@ -12,6 +12,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { InquirySection } from "@/components/site/InquirySection";
+import { MontyContact } from "@/components/site/MontyContact";
 import { LeadFormIntro } from "@/components/site/LeadFormIntro";
 import { LeadStepForm, LEAD_STEP_INTERESTS } from "@/components/site/LeadStepForm";
 import { AriaLeadAssistant } from "@/components/site/AriaLeadAssistant";
@@ -412,6 +413,7 @@ export function AriaPreviewPage() {
         </section>);
   const heroFormSection = isLiveLead ? (
     <section id="aria-hero-form" data-paid-hero-inline className="relative z-10 scroll-mt-24 px-4">
+      <MontyContact placement="paid-hero" />
       <div data-lead-form-shell data-lead-inline-card data-compact-hero-form className="form-liquid-surface relative mx-auto w-full max-w-2xl rounded-3xl border border-forest/10 bg-white px-3 py-3 shadow-card sm:px-5 sm:py-4">
         <h2 data-lead-form-intro className="sr-only">{INQUIRY_TITLE}</h2>
         <p data-lead-form-intro className="sr-only"><LeadFormIntro text={INQUIRY_SUBTITLE} /></p>

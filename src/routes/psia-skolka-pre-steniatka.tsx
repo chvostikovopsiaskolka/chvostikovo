@@ -63,8 +63,8 @@ const FAQ = [
 ];
 
 const PUPPY_HERO_PHOTOS = [
-  { src: puppyHeroAria, alt: "Šteniatko Ária v Chvostíkove", width: 960, height: 1280, objectPosition: "50% 33%" },
-  { src: puppyHeroGael, alt: "Gael a psí kamoš v Chvostíkove", width: 960, height: 1280, objectPosition: "50% 8%" },
+  { src: puppyHeroAria, alt: "Šteniatko Ária v Chvostíkove", width: 960, height: 1280, objectPosition: "50% 33%", filter: "brightness(1.05) saturate(1.08)" },
+  { src: puppyHeroGael, alt: "Gael a Rocky v Chvostíkove", width: 960, height: 1280, objectPosition: "43% 4%", filter: "saturate(1.1)" },
 ];
 
 const PUPPY_REVIEW_NAMES = ["Ján & Max", "Dominika & Eros"];
@@ -235,13 +235,14 @@ function PuppyDaycarePage() {
                     className="relative min-w-0 overflow-hidden rounded-[20px] bg-secondary shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral">
                     <img src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} loading="eager"
                       fetchPriority={index === 0 ? "high" : "auto"} decoding="async"
-                      style={{ objectPosition: photo.objectPosition }} className="absolute inset-0 size-full object-cover" />
+                      style={{ objectPosition: photo.objectPosition, filter: photo.filter }} className="absolute inset-0 size-full object-cover" />
                   </button>
                 ))}
               </div>
               <div data-puppy-hero-pills className="mx-auto mt-3 grid w-full max-w-[min(440px,70svh)] grid-cols-[minmax(0,1.05fr)_minmax(0,.8fr)_minmax(0,1.25fr)] items-stretch gap-1.5 sm:mt-4 sm:gap-2 lg:max-w-[min(500px,70svh)]">
-                {["Postupná socializácia", "Hra aj oddych", "Úvodná návšteva zadarmo"].map((item) => (
-                  <span key={item} data-puppy-hero-pill className="flex min-w-0 items-center justify-center rounded-[8px] bg-[#ffa414] px-1.5 py-[5px] text-center font-display text-[clamp(10px,2.9vw,13px)] font-bold leading-tight text-[#26322b] min-[390px]:px-2 lg:px-2.5 lg:py-1.5 lg:text-sm">
+                {["Postupná socializácia", "Hra aj oddych", "Úvodná návšteva zadarmo"].map((item, index) => (
+                  <span key={item} data-puppy-hero-pill data-lead-hero-pill={index + 1} style={{ whiteSpace: "normal" }}
+                    className="flex min-w-0 items-center justify-center px-2 py-[5px] text-center font-display text-[clamp(11px,2.9vw,13px)] leading-tight">
                     {item}
                   </span>
                 ))}
@@ -258,7 +259,7 @@ function PuppyDaycarePage() {
           </div>
         </section>
 
-        <Reviews reviews={PUPPY_REVIEWS} variant="lead" />
+        <Reviews reviews={PUPPY_REVIEWS} variant="lead" reviewGroup="upper" />
 
         <HomePuppyPerspective detail={<>
           <p>Škôlka pomáha šteniatkam spoznávať psích kamošov a získavať skúsenosti aj mimo domova. Hru, pohyb a oddych striedame podľa toho, čo šteniatko zvláda, aby sme ho nepreťažili fyzicky ani mentálne.</p>
@@ -285,6 +286,8 @@ function PuppyDaycarePage() {
             <div className="mx-auto mt-7 grid max-w-3xl grid-cols-2 items-stretch gap-3 sm:gap-6"><DaycarePricingCards campaign /><DaycareTaxiNote campaign /></div>
           </div>
         </section>
+
+        <Reviews reviews={PUPPY_REVIEWS} variant="after-pricing" reviewGroup="lower" />
 
         <section id="puppy-benefits" className="relative scroll-mt-20 overflow-hidden bg-card py-10 sm:py-14">
           <SectionAmbientPaws />

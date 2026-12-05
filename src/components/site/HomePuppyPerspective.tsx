@@ -17,12 +17,12 @@ export function HomePuppyPerspective({ detail }: { detail?: ReactNode } = {}) {
             width={610} height={1100} />
         </div>
         <div className={detail ? "min-w-0 lg:py-8" : "min-w-0 text-center lg:self-center lg:py-8"}>
-          <h2 id={titleId} className={detail ? "font-display text-[clamp(23px,3vw,34px)] font-bold leading-tight tracking-tight text-forest" : "sr-only"}>
-            {detail ? "Náš pohľad na šteniatko v škôlke" : "Škôlka pre šteniatka"}
+          <h2 id={titleId} className="font-display text-[clamp(23px,3vw,34px)] font-bold leading-tight tracking-tight text-forest">
+            {detail ? "Náš pohľad na šteniatko v škôlke" : "Máte šteniatko?"}
           </h2>
           {detail ? <div className="mt-3 max-w-[65ch] space-y-3 text-sm leading-relaxed text-forest sm:text-base">{detail}</div> : (
           <div>
-          <p data-home-puppy-lead className="mx-auto max-w-[47ch] text-sm leading-relaxed text-forest sm:text-base">V škôlke si šteniatka postupne zvykajú na nové prostredie. Hru, pohyb a oddych striedame podľa toho, čo zvládajú, aby sme ich nepreťažili fyzicky ani mentálne.</p>
+          <p data-home-puppy-lead className="mx-auto mt-3 max-w-[47ch] text-sm leading-relaxed text-forest sm:text-base">V škôlke si šteniatka <strong>postupne zvykajú na nové prostredie</strong>. <strong>Hru, pohyb a oddych</strong> striedame podľa toho, čo zvládajú, aby sme ich nepreťažili fyzicky ani mentálne.</p>
           <a href="/psia-skolka-pre-steniatka/" onClick={() => void trackCookielessInteraction("nav_click", "home_puppy_story_to_puppy", "sk")}
             className="mt-5 inline-flex min-h-11 max-w-full items-center gap-2 rounded-full bg-[#ad2479] px-4 py-2.5 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest">
             Viac o škôlke pre šteniatka <ArrowRight size={17} aria-hidden="true" className="shrink-0" />

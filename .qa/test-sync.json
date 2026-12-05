@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "3a727d1303365292202a372c0ad3f0a9db827617",
-  "fingerprint": "c5c94dda470e0ce2cd12be88fcc1c1d0473594aa51ad3f000c74a00ee7f43e42",
+  "fingerprint": "d089c76ff652376a8022cffadeb2370f414dba9b280bc4f4b61cbbdf78c87edb",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared review renderer serves four public upper carousels and their existing lower/non-hero layouts. Confirm controls, native touch, reduced motion and negative lower/TEST paths; keep full required shared runtime and tracking checks. No change to prices, forms, review texts, authors, or images.",
+  "scopeEvidence": "Shared review renderer and visit content/forms affect SK HOME, paid LEAD, Puppy, EN and TEST. Keep full required browser and tracking checks. Release R1 paid Hero assertion identified an inert loop copy ahead of real index zero; selectors must address the real deck. Approved R2 adds single-outline dog artwork, revises Falco and Puppy review placement, and aligns the existing heading grammar. Existing supplemental mobile-dock structural guard was updated only for the approved order and native real-pair tags; the unchanged controls, link intent, and form semantics remain required. Local execution passed.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -18,6 +18,10 @@
       {
         "reference": "QA-SCOPE-01 and #683 checked product evidence",
         "decision": "Update the one existing browser regression while retaining lower list, first-visit and existing analytics protections."
+      },
+      {
+        "reference": "Existing SchoolmateReviewNote single measured SVG outline and paid lead pill styling",
+        "decision": "Reuse measured shape approach for Monty/Dante fill and rim, and existing paid visual tokens for Puppy without editing original photos or functional form controls."
       }
     ]
   },
@@ -25,9 +29,9 @@
     {
       "path": "scripts/check-web-runtime.cjs",
       "status": "updated",
-      "digest": "9ea527cd381a51bb064160746b29c21f6e30f0334370501d61c518c1a7364eff",
-      "evidence": "Exact scope is 24 Chromium and WebKit checks of 4 public routes, at 320/390/1440, with arrow and keyboard wrap both ways, reduced motion, stable no-autoplay and matched note fills. Chromium native mobile touch passed at the paid route. Updated existing broad browser regression for physical loop copies and canonical testimonials.",
-      "approvedContract": "Manual upper cards must wrap smoothly in both directions and use warm HOME notes. All real reviews, tests, destination forms and lower carousel remain intact.",
+      "digest": "3b6031d4ec769265394469b0efb7ada6c9d5e7d663f4fe63436e64a2b8f7fb21",
+      "evidence": "Exact scope is 24 Chromium and WebKit checks of 4 public routes, at 320/390/1440, with arrow and keyboard wrap both ways, reduced motion, stable no-autoplay and matched note fills. Chromium native mobile touch passed at the paid route. Updated existing broad browser regression for physical loop copies and canonical testimonials. Local exact browser functions confirmed paid Hero real review order, puppy portrait bytes/source/filters, and preserved HOME/paid first-visit form flow with outgoing requests blocked.",
+      "approvedContract": "Manual upper cards must wrap smoothly in both directions and use warm HOME notes. All real reviews, tests, destination forms and lower carousel remain intact. R2 places Monty only at two approved SK contact forms, Dante at HOME pricing, and Falco after lower reviews; Puppy extra reviews go directly below prices, original image bytes stay unchanged. Correct shared Slovak title.",
       "securityPreserved": true,
       "assertions": [
         {
@@ -39,6 +43,16 @@
           "scenario": "Visible review card identity",
           "before": "All nondecorative cards were the canonical review set.",
           "after": "Explicit inert aria-hidden duplicates are excluded from canonical content assertions and manual controls still cover each real page."
+        },
+        {
+          "scenario": "Paid hero real first pair",
+          "before": "Positional first-child selector saw no real pair once an inert boundary copy was prepended.",
+          "after": "Validate the original index zero author order and its position regardless of inert decorative copies."
+        },
+        {
+          "scenario": "Approved SK dog content and Puppy partition",
+          "before": "HOME Falco before first visit, no named contact/pricing dogs, and Puppy shared all reviews above pricing.",
+          "after": "Falco immediately follows lower reviews; traced forms remain functional with Monty at the approved spots, Dante prices preserved, correct shared heading and independent Puppy lower reviews."
         }
       ],
       "retained": [
