@@ -133,11 +133,11 @@ function EnglishDogDaycarePage() {
       <Requirements id="requirements" language="en" contactSource="en_requirements_interest" title="What your dog needs before daycare" />
       <Care language="en" showEmbeddedFriendship={false} showInterest={false} showContextFaq={false} homeCombined />
       <Gallery language="en" homeMosaic />
-      <FirstVisit inlineForm leadStyle language="en" onFormClick={(event) => { if (!window.matchMedia("(min-width: 1024px)").matches) { event.preventDefault(); if (heroInquiryOpen) scrollToInquiry(); else setHeroInquiryOpen(true); } }} />
+      <FirstVisit language="en" />
       <Faq homeLayout language="en" />
       <Partners language="en" />
       <PhotoStrip />
-      <div id="contact" className="scroll-mt-24"><InquirySection allScreens matchHero compact language="en" trackingSource="en_contact" title="Interested in daycare?" subtitle="Fill in a short, no-obligation enquiry. We will be in touch." /></div>
+      <div id="contact" className="scroll-mt-24"><InquirySection allScreens matchHero compact narrowDesktop language="en" trackingSource="en_contact" title="Interested in daycare?" subtitle="Fill in a short, no-obligation enquiry. We will be in touch." /></div>
     </main>
     <Footer language="en" />
   </div>;

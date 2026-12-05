@@ -84,7 +84,7 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
             </div>
           </div>
 
-          <div id="home-hero-inline-form" className="min-w-0 scroll-mt-24">
+          <div id="home-hero-inline-form" className="min-w-0 scroll-mt-24 lg:w-[95%] lg:justify-self-end">
             <SchoolmatesFormCrown compact />
             <div data-lead-form-shell data-home-form-panel data-compact-hero-form className="form-liquid-surface rounded-4xl border border-white/50 bg-card/20 px-8 pt-9 pb-8 shadow-soft ring-1 ring-forest/8 backdrop-blur-[1px]">
               <h2 data-lead-form-intro className={"text-center text-xl text-forest " + (language === "sk" ? "sm:whitespace-nowrap" : "")}>

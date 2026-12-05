@@ -27,8 +27,9 @@ const legacyFirst=['leadPhotoGallery','pricingSection','firstVisitSection','hero
 const currentFirst=['leadPhotoGallery','pricingSection','leadReviewsSection','firstVisitSection'];
 const acceptedFirst=['leadReviewsSection','pricingSection','firstVisitSection','leadPhotoGallery'];
 const splitFirst=['leadReviewsSection','pricingSection','lowerReviewsSection','firstVisitSection','leadPhotoGallery'];
+const visitFirst=['leadReviewsSection','pricingSection','lowerReviewsSection','firstVisitSection','paidVisitForm','leadPhotoGallery'];
 const movable=['caretakersSection','benefitsSection','conditionsSection','puppyChecker','mosaic','friendshipSection','campaignFaqSection'];
-const ids={leadPhotoGallery:'lead-photo-carousel',pricingSection:'lead-pricing',firstVisitSection:'lead-first-visit',heroFormSection:'aria-hero-form',leadReviewsSection:'recenzie',lowerReviewsSection:'recenzie-dalsie',caretakersSection:'aria-caretakers',benefitsSection:'lead-benefits',conditionsSection:'lead-knowledge',puppyChecker:'aria-puppy-check',mosaic:'aria-mosaic',friendshipSection:'lead-friendship-form',campaignFaqSection:'lead-faq'};
+const ids={paidVisitForm:'lead-friendship-form',leadPhotoGallery:'lead-photo-carousel',pricingSection:'lead-pricing',firstVisitSection:'lead-first-visit',heroFormSection:'aria-hero-form',leadReviewsSection:'recenzie',lowerReviewsSection:'recenzie-dalsie',caretakersSection:'aria-caretakers',benefitsSection:'lead-benefits',conditionsSection:'lead-knowledge',puppyChecker:'aria-puppy-check',mosaic:'aria-mosaic',friendshipSection:'lead-friendship-form',campaignFaqSection:'lead-faq'};
 function orderProof(source){
   if(typeof source!=='string')return null;
   const start=['{isLiveLead ? <>\n          {leadReviewsSection}','{isLiveLead ? <>\n          {leadPhotoGallery}'].find(marker=>source.includes(marker));if(!start)return null;
@@ -37,10 +38,10 @@ function orderProof(source){
   if(a<0||b<a||source.indexOf(start,a+1)>=0)return null;
   const lines=source.slice(a+start.indexOf('\n')+1,b).split('\n');
   const order=lines.map(line=>line==='          <AriaMosaicGallery paidLead />'?'mosaic':line==='          <Reviews variant="after-pricing" reviewGroup="lower" />'?'lowerReviewsSection':/^ {10}\{([A-Za-z]+)\}$/.exec(line)?.[1]);
-  const first=[splitFirst,acceptedFirst,currentFirst,legacyFirst].find(candidate=>order.slice(0,candidate.length).join('|')===candidate.join('|'));if(!first)return null;
+  const first=[visitFirst,splitFirst,acceptedFirst,currentFirst,legacyFirst].find(candidate=>order.slice(0,candidate.length).join('|')===candidate.join('|'));if(!first)return null;
   const tail=order.slice(first.length);
   if(order.slice(0,first.length).join('|')!==first.join('|')||tail.length!==movable.length||new Set(tail).size!==movable.length||!movable.every(key=>tail.includes(key))||tail.at(-1)!=='campaignFaqSection'||tail.indexOf('puppyChecker')!==tail.indexOf('conditionsSection')+1||tail.indexOf('benefitsSection')>tail.indexOf('mosaic'))return null;
-  return {normalized:source.slice(0,a)+'<known paid lead section order:'+first.join('|')+'>'+source.slice(b),order:order.map(key=>ids[key])};
+  return {normalized:source.slice(0,a)+'<known paid lead section order:'+first.join('|')+'>'+source.slice(b),order:order.filter(key=>first!==visitFirst||key!=='friendshipSection').map(key=>ids[key])};
 }
 function englishHealthProof(source){
   if(typeof source!=='string')return null;

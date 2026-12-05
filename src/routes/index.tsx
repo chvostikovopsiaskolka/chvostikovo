@@ -5,7 +5,7 @@ import { Hero } from "@/components/site/Hero";
 import { Gallery } from "@/components/site/Gallery";
 import { ReviewReasons, Reviews } from "@/components/site/Reviews";
 import { Care, About, Partners, FriendshipApplication } from "@/components/site/Story";
-import { Requirements, FirstVisit, FirstVisitInlineForm, Pricing, Faq, HOME_PRIMARY_FAQ } from "@/components/site/Info";
+import { Requirements, FirstVisit, Pricing, Faq, HOME_PRIMARY_FAQ } from "@/components/site/Info";
 import { UsefulInfo } from "@/components/site/UsefulInfo";
 import { ProductSection } from "@/components/site/ProductSection";
 import { PhotoStrip } from "@/components/site/PhotoStrip";
@@ -119,7 +119,7 @@ function Index() {
             </div>
           </section>
         )}
-        <FirstVisit inlineForm leadStyle separateInlineForm onFormClick={(event) => { if (!window.matchMedia("(min-width: 1024px)").matches) { event.preventDefault(); openHeroInquiry(); } }} />
+        <FirstVisit />
         <ReviewReasons variant="home" withVideo showCta={false} />
         <About homeLayout />
         <DaycarePhotoCarousel />
@@ -129,13 +129,12 @@ function Index() {
         <FriendshipApplication />
         <Gallery homeMosaic />
         <Care showEmbeddedFriendship={false} showInterest={false} showContextFaq={false} homeCombined />
-        <FirstVisitInlineForm />
         <Faq homeLayout />
         <ProductSection />
         <Partners />
         <UsefulInfo />
         <PhotoStrip />
-        <div id="kontakt" className="scroll-mt-24"><InquirySection allScreens matchHero compact title={INQUIRY_TITLE} /></div>
+        <div id="kontakt" className="scroll-mt-24"><InquirySection allScreens matchHero compact narrowDesktop title={INQUIRY_TITLE} /></div>
       </main>
       <Footer />
       {directInquiryOpen && (
