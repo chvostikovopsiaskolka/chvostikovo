@@ -296,6 +296,8 @@ async function assertOverviewDock({page,errors}){
  assert.equal(await sw.getAttribute('aria-checked'),'false');
  for(const active of ['true','false']){await sw.click();await sw.locator('xpath=self::*[@aria-checked="'+active+'"]').waitFor();}
  assert.equal(await page.evaluate(()=>window.__dockPushToggles),2,'same native permission/write path, mocked in fixture');
+ await page.locator('#navBooking').focus();
+ assert(await page.locator('#navBooking').evaluate(el=>el===document.activeElement),'dock can hold focus outside the open Menu');
  await page.keyboard.press('Escape');await panel.waitFor({state:'hidden'});
  assert(await settings.evaluate(e=>document.activeElement===e),await page.evaluate(()=>JSON.stringify({active:document.activeElement?.outerHTML.slice(0,600),open:document.getElementById('bookingDockMenuV485').open})));
  await page.locator('#bookingDockDogV485').click();

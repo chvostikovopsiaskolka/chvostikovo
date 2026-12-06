@@ -596,10 +596,14 @@
     function dismissDock(restoreFocus=true){if(dialog.open)dialog.close();resetDock(restoreFocus);}
     dialog.addEventListener('close',()=>{if(!dialog.open)resetDock();});
     backdrop.addEventListener('click',()=>dismissDock());
-    dialog.addEventListener('keydown',event=>{
-      if(event.key==='Escape'){event.preventDefault();dismissDock();return;}
-      if(event.key==='Tab')dialog.dataset.keyboardFocus='true';
+    // The dock remains interactive while this non-modal panel is open.
+    // After a touch/locale change, keyboard focus can be outside the panel.
+    document.addEventListener('keydown',event=>{
+      if(event.key!=='Escape'||event.defaultPrevented||!dialog.open)return;
+      if(document.querySelector('dialog:modal')||[...document.querySelectorAll('[aria-modal="true"]')].some(el=>el.getClientRects().length))return;
+      event.preventDefault();dismissDock();
     });
+    dialog.addEventListener('keydown',event=>{if(event.key==='Tab')dialog.dataset.keyboardFocus='true';});
     dialog.addEventListener('pointerdown',()=>{dialog.dataset.keyboardFocus='false';});
     nav.addEventListener('click',event=>{
       const button=event.target.closest('button,a[href]');

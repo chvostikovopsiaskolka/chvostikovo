@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "24fbd98dc1689ab433477a1440d6ed096eb9b21b",
-  "fingerprint": "b18ee8e3e78b9a4c12fbabba37f7449906025195bdbefc0abf47b97f00dce2f7",
+  "fingerprint": "be8776ec5dabab49a8a28a15f5f4ea6bd05339f9b5253cfdb3ae4a2359e38364",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "App visual contrast and calendar, dock destinations, packaged Android Back, one-time optional interactive login persistence. No new data access, signed AAB, Android build, booking rules, or any passport feature.",
@@ -247,9 +247,9 @@
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
       "status": "updated",
-      "digest": "f1552a9cb5b688f75193c4bcf2a9a698375fb5193554d582171c3db2eb7571ba",
-      "evidence": "Selected dates fit sans year, transport hit area stays accessible, capacity accent varies by theme and nested month scroll stays accessible independently of the outer overlay.",
-      "approvedContract": "Selected dates fit sans year, transport hit area stays accessible, capacity accent varies by theme and nested month scroll stays accessible independently of the outer overlay.",
+      "digest": "37a5c1aef1a6ec2028c2761d2d38efd54aa051f3d89eeaa88e9033e83196dbe7",
+      "evidence": "Selected dates fit sans year, transport hit area stays accessible, capacity accent varies by theme and nested month scroll stays accessible independently of the outer overlay. Escape closes the open Menu with focus on the still-visible dock and restores focus.",
+      "approvedContract": "Selected dates fit sans year, transport hit area stays accessible, capacity accent varies by theme and nested month scroll stays accessible independently of the outer overlay. Escape closes the open Menu with focus on the still-visible dock and restores focus.",
       "securityPreserved": true
     },
     {
