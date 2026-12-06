@@ -658,7 +658,10 @@ const days=Array.from({length:31},(_,i)=>new Date(Date.UTC(2026,11,i+1))).filter
    }
    const heading=page.locator('#bookingPickerDaysV37 .calendar-month-v438').first();
    assert.equal(await heading.textContent(),'December 2026');
-   const widerFont=width===320?await page.addStyleTag({content:'#bookingSelectionTrayV498 .selected-day-single-v499 *{font-family:DejaVu Sans, sans-serif!important;letter-spacing:.25px}'}):null;
+   // 320 stays in one row with a wider fallback font; the wider iPhone
+   // viewport also has a stronger font stress because its text scales up.
+   const spacing=width===320?.25:width===430?.55:0;
+   const widerFont=spacing?await page.addStyleTag({content:'#bookingSelectionTrayV498 .selected-day-single-v499 *{font-family:DejaVu Sans, sans-serif!important;letter-spacing:'+spacing+'px}'}):null;
    const layouts=await list.locator('.selected-day-single-v499').evaluateAll(rows=>rows.map(row=>{
     const d=row.querySelector('time'),p=row.querySelector('.selected-pass-badge-v462'),taxi=row.querySelector('.taxi-switch-v479'),box=e=>e.getBoundingClientRect();
     const [a,b,c]=[d,p,taxi].map(box),r=box(row);
