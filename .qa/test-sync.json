@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "1b328dee4b20fa6c7009c1fe073bcb80754c6c38",
-  "fingerprint": "2f0c9f361889777c7304c0ee37711c5616cd16cedf0cff25044b49a1326d1b0b",
+  "fingerprint": "f2dbe8b4abba3939d31ba772ed3cfe4bac2b5672019e06052efb32eb8fd89965",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared customer PWA shell, Aria visual contour/copy layout, light dock color and icon, plus aligned release stamps. Existing behavior and security unchanged; full CI remains mandatory.",
@@ -237,9 +237,11 @@
     },
     {
       "path": "tests/customer-liquid-browser-v364.cjs",
-      "status": "current",
-      "digest": "28fceb7cf5f43bdb6164020ded0a626c6806c85a7123915ddb3fef6171732aa1",
-      "evidence": "Existing fixture and assertions kept unchanged from the current production base."
+      "status": "updated",
+      "digest": "c525a913647857ce72c9ffd0f55465908a225e20c2d1160ecffd449d592c5a9c",
+      "evidence": "Same existing fixture checks the dock even while Menu is open. Exact approved blur(15px) saturate(1.15) replaces old 20px; unchanged independent Menu glass, box geometry, fallback renderer, no texture, and scroll/navigation behavior.",
+      "approvedContract": "Lighter bottom dock contrast and translucency in all views; Menu card appearance unchanged.",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
