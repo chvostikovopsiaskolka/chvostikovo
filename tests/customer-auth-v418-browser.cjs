@@ -186,9 +186,11 @@ async function coldBootProof(browser,engine){
     assert.equal(await boot.locator('strong').textContent(),locale==='en'?'Just a few more steps':'Už len pár krokov');
     const finish=await boot.locator('.customer-aria-bubble-v482').evaluate(e=>{
       const path=e.querySelector('path'),stroke=getComputedStyle(path),outline=path.parentElement;
-      return {ink:Number(getComputedStyle(e).fontWeight),stroke:parseFloat(stroke.strokeWidth),opacity:Number(stroke.strokeOpacity),shadow:getComputedStyle(outline).filter,portrait:getComputedStyle(document.querySelector('.customer-boot-portrait-v483 img')).filter};
+      const first=e.querySelector('strong'),last=e.querySelector('.customer-aria-copy-end-v483'),dots=e.querySelector('.customer-boot-dots-v474');
+      return {ink:Number(getComputedStyle(e).fontWeight),stroke:parseFloat(stroke.strokeWidth),fill:stroke.fill,edge:stroke.stroke,shadow:getComputedStyle(outline).filter,portrait:getComputedStyle(document.querySelector('.customer-boot-portrait-v483 img')).filter,lineBreak:first.getBoundingClientRect().bottom<=last.getBoundingClientRect().top+3,dotsInline:Math.abs(dots.getBoundingClientRect().bottom-last.getBoundingClientRect().bottom)<=6};
     });
-    assert(finish.ink>=750&&finish.stroke<1.2&&finish.opacity<.75&&finish.shadow.includes('drop-shadow')&&finish.portrait.includes('drop-shadow'),'oval uses a finer edge, bolder copy and softly cast shadows');
+    assert(finish.ink>=750&&finish.stroke===1.65&&finish.fill==='rgb(255, 245, 218)'&&finish.edge==='rgb(199, 155, 66)'&&finish.shadow.includes('drop-shadow')&&finish.portrait.includes('drop-shadow'),'cream speech bubble keeps one softly shadowed gold border');
+    assert(finish.lineBreak&&finish.dotsInline,'bold first line, closing text and dots on the second line');
     assert.equal(await boot.locator('.customer-aria-outline-v483 path').getAttribute('d'),await bubble.locator('.customer-aria-outline-v483 path').getAttribute('d'),'same continuous contour in both views');
     await boot.evaluate(async (el,motion)=>{
      const head=el.querySelector('.customer-boot-portrait-v483'),bubble=el.querySelector('.customer-aria-bubble-v482');
@@ -202,7 +204,7 @@ async function coldBootProof(browser,engine){
       await Promise.all([ha.ready,ba.ready]);ha.pause();ba.pause();ha.currentTime=120;ba.currentTime=120;
       if(getComputedStyle(bubble).opacity!=='0'||head.getBoundingClientRect().left>=el.getBoundingClientRect().left)throw Error('bubble has to wait until the moving head arrives');
       ha.finish();ba.finish();
-      if(getComputedStyle(bubble).opacity!=='1'||!settled())throw Error('loader settles the portrait near the center with the smaller oval below its eye line');
+      if(getComputedStyle(bubble).opacity!=='1'||!settled())throw Error('loader settles the portrait near the center with the connected bubble below its eye line');
      }
      document.querySelectorAll('.customer-boot-paws-v474 svg').forEach(e=>e.getAnimations().forEach(a=>{a.pause();a.currentTime=1200}));
     },motion);
