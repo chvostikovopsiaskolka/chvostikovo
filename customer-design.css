@@ -2028,6 +2028,12 @@ html[data-customer-theme="dark"].customer-design #designTicket.design-pass-valid
 html.customer-design #bookingTab #designTicket.design-pass-validity-v452 .design-validity{
  background:var(--pass-date-bg)!important;color:var(--pass-date-ink)!important;
 }
+html.customer-design #bookingTab #designTicket.design-pass-validity-v452:has(.design-pass-meter-v452[data-complete=true]) .design-validity{
+ background:var(--pass-time-color)!important;color:#fff!important;
+}
+html[data-customer-theme="dark"].customer-design #bookingTab #designTicket.design-pass-validity-v452:has(.design-pass-meter-v452[data-complete=true]) .design-validity{
+ color:#211923!important;
+}
 html.customer-design #bookingTab #designTicket.design-pass-validity-v452 .design-pass-remaining-v462{color:var(--pass-date-ink)}
 html[data-customer-theme="dark"].customer-design #bookingTab #bookingDogProfile{
  --plum-profile:#563649;--profile-valid:#d1dec8;--profile-warning:#f5c999;--profile-invalid:#ffb5bd;

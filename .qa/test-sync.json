@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "36faf989f4c088266459156486733515a2cdcd54",
-  "fingerprint": "d8233379183d1801d1f421aa5d35b5ce26c62c6795ecdc621a19122b0ba1b9f2",
+  "fingerprint": "ef2c26731cac3696c5120faa3b10ca7a87455e5377d91b8c790b18c9c463564b",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Approved bounded booking tray and plum palette with two-theme vaccine and pass contrasts, UI-only settings grouping, owned dog avatar and mild dock optics. Existing reservation, dog access, camera, vaccine, preference and pass storage contracts preserved.",
@@ -146,9 +146,11 @@
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
-      "status": "current",
-      "digest": "d06f16bfecf05b22879473a9e7fe96d70aae67d12dcc84b5ef417abcddfba05c",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "status": "updated",
+      "digest": "554f63ac72aabca341a197607661e10723c04a48c1740f2ae4b7cf323a2dabd4",
+      "evidence": "Preserve the hundred-percent fill-to-date badge connection and verify readable date ink under both light and dark palettes; pass math, privacy and booking rules unchanged.",
+      "approvedContract": "Approved compact booking tray and visual revisions, retaining operational and accessibility assertions.",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-compact-booking-v437.cjs",

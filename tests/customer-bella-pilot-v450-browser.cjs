@@ -198,7 +198,19 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.evaluate(()=>{state.data.passes[0].valid_until='2026-11-28';renderAll();});
  assert.equal(await meter.getAttribute('aria-valuenow'),'100');
  assert.equal(await meter.getAttribute('data-complete'),'true');
- assert.equal(await meter.evaluate(el=>getComputedStyle(el.closest('#designTicket').querySelector('.design-validity')).backgroundColor===getComputedStyle(el.firstElementChild).backgroundColor),true,'fully elapsed bar connects to filled date badge');
+ const appearance=await page.locator('html').getAttribute('data-customer-theme');
+ for(const theme of ['light','dark']){
+  await page.locator('html').evaluate((el,value)=>el.setAttribute('data-customer-theme',value),theme);
+  const completed=await meter.evaluate(el=>{
+   const style=getComputedStyle(el.closest('#designTicket').querySelector('.design-validity'));
+   const luminance=color=>color.match(/\d+(?:\.\d+)?/g).slice(0,3).map(Number).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((sum,x,i)=>sum+x*[.2126,.7152,.0722][i],0);
+   const channels=[luminance(style.color),luminance(style.backgroundColor)].sort((a,b)=>a-b);
+   return {connected:style.backgroundColor===getComputedStyle(el.firstElementChild).backgroundColor,contrast:(channels[1]+.05)/(channels[0]+.05)};
+  });
+  assert.equal(completed.connected,true,'fully elapsed bar connects to filled date badge in '+theme);
+  assert(completed.contrast>=4.5,'filled date text remains readable in '+theme);
+ }
+ await page.locator('html').evaluate((el,value)=>value===null?el.removeAttribute('data-customer-theme'):el.setAttribute('data-customer-theme',value),appearance);
  await page.evaluate(()=>{state.data.passes[0].no_expiry=true;renderAll();});
  assert.equal(await meter.count(),0,'unlimited pass has no time meter');
  await page.evaluate(()=>{state.data.passes=[];renderAll();});
