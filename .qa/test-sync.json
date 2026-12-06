@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "1b328dee4b20fa6c7009c1fe073bcb80754c6c38",
-  "fingerprint": "a7f8ab78a85200720b43971f86bcf3dd320a59f1a7248cdf46c4ceeb03b7bf29",
+  "fingerprint": "2f0c9f361889777c7304c0ee37711c5616cd16cedf0cff25044b49a1326d1b0b",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared customer PWA shell, Aria visual contour/copy layout, light dock color and icon, plus aligned release stamps. Existing behavior and security unchanged; full CI remains mandatory.",
