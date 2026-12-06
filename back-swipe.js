@@ -54,6 +54,32 @@
     }else if(document.getElementById('appView')&&!document.getElementById('appView').classList.contains('hidden')&&typeof state!=='undefined'&&state.activeTab==='menu')return ()=>switchTab('booking');
     return null;
   }
+  // The Android wrapper minimizes only when the cancellable event is left unhandled.
+  // Unlike the overview swipe shortcut, system Back dismisses at most one layer.
+  document.addEventListener('chvo-native-back',event=>{
+    if(event.defaultPrevented)return;
+    const loading=visible(document.getElementById('loading'));
+    if(loading){event.preventDefault();return;}
+    // App-owned native dialogs sit above z-index-sorted page overlays.
+    const remember=document.getElementById('rememberLoginDialogV500');
+    if(remember?.open){
+      event.preventDefault();
+      if(typeof remember.requestClose==='function')remember.requestClose();
+      else if(remember.dispatchEvent(new Event('cancel',{cancelable:true})))remember.close();
+      return;
+    }
+    const dock=document.getElementById('bookingDockMenuV485');
+    const top=dock?.open&&visible(dock)?dock:visibleLayers().at(-1);
+    if(top){
+      event.preventDefault();
+      const close=top===dock?dock.querySelector('.booking-dock-close'):closeButton(top);
+      // closeButton also finds the compact calendar's visually hidden close action.
+      if(close&&!close.disabled)close.click();
+      return;
+    }
+    const action=backAction();
+    if(action){event.preventDefault();action();}
+  });
   let start=null;
   document.addEventListener('touchstart',e=>{
     start=null;if(e.touches.length!==1)return;

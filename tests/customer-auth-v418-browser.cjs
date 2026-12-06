@@ -83,11 +83,97 @@ async function coldBootProof(browser,engine){
  if(!observe)assert.deepEqual(failures,[],'real cold-start regression');
  console.log((observe?'OBSERVED':'PASS')+' real cold boot cache-miss/delayed/broken/late portrait, 320/390, reduce/normal '+engine+': '+records.length+' cases, '+failures.length+' violated expectations');
 }
+// Real interactive sign-in, storage and boot. Only remote data is synthetic.
+async function rememberLoginProof(browser,engine){
+ const secret='SyntheticRememberPassword1',sessionKey='chvostikovo_customer_session',choiceKey='chvostikovo_customer_remember_choice';
+ const json=(data,status=200)=>({status,contentType:'application/json',headers:{
+  'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,OPTIONS'},body:JSON.stringify(data)});
+ const cookieFreeData={profile:{status:'active',intro_guide_eligible:false,privacy_notice_acknowledged_at:'2099-01-01',push_prompt_answered_at:'2099-01-01'},dogs:[],notifications:[],passes:[],requests:[],reservations:[],messages:[],vaccinations:[],vaccination_proofs:[],availability:{days:[]}};
+ for(const kind of ['yes','no','checked','failed','dismiss']){
+  const context=await browser.newContext({viewport:{width:320,height:620},hasTouch:true,serviceWorkers:'block',colorScheme:kind==='yes'?'dark':'light'});
+  let authCalls=0,portalCalls=0,authBody;
+  try{
+   await context.addInitScript(()=>{Object.defineProperty(navigator,'serviceWorker',{value:undefined,configurable:true});sessionStorage.setItem('chvostikovo_install_guide_seen_v1','1');});
+   await context.route('**/*',async route=>{
+    const req=route.request(),u=new URL(req.url());
+    if(u.hostname==='remember.fixture'){
+     const f=path.join(process.cwd(),u.pathname==='/'?'index.html':u.pathname);
+     if(fs.existsSync(f)&&fs.statSync(f).isFile())return route.fulfill({path:f});
+     return route.fulfill(json({}));
+    }
+    if(req.method()==='OPTIONS')return route.fulfill(json({}));
+    if(u.pathname==='/auth/v1/token'&&u.searchParams.get('grant_type')==='password'){
+     authCalls++;authBody=req.postDataJSON();
+     if(kind==='failed')return route.fulfill(json({code:'invalid_credentials',msg:'Invalid login credentials'},400));
+     return route.fulfill(json({access_token:'synthetic-remember',refresh_token:'synthetic-refresh',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'synthetic-remember-owner'}}));
+    }
+    if(u.pathname.endsWith('/customer-portal-api')){portalCalls++;return route.fulfill(json(cookieFreeData));}
+    return route.fulfill(json([]));
+   });
+   const open=async()=>{const p=await context.newPage();await p.goto('https://remember.fixture/');await p.waitForFunction(()=>document.querySelector('#loading').classList.contains('hidden'));return p;};
+   const logIn=async(p,checked)=>{
+    if(!await p.locator('#loginForm').isVisible())await p.locator('#authHaveAccountV403').click();
+    await p.locator('#loginEmail').fill('Synthetic.Remember@example.invalid');
+    await p.locator('#loginPassword').fill(secret);
+    const checkbox=p.locator('#rememberLogin');
+    if(checked)await checkbox.check();else await checkbox.uncheck();
+    await p.locator('#loginForm button[type=submit]').click();
+   };
+   const stored=async p=>p.evaluate(({sessionKey,choiceKey,secret})=>({local:!!localStorage.getItem(sessionKey),session:!!sessionStorage.getItem(sessionKey),choice:localStorage.getItem(choiceKey),leaked:[...Object.values(localStorage),...Object.values(sessionStorage)].some(x=>String(x).includes(secret))}),{sessionKey,choiceKey,secret});
+   let page=await open();
+   assert.equal(await page.locator('#rememberLogin').isChecked(),true,kind+' retains previous default');
+   if(kind==='yes')await page.evaluate(()=>window.ChvostikovoLocale.setLanguage('en'));
+   await logIn(page,kind==='checked');
+   let dialog=page.locator('#rememberLoginDialogV500');
+   if(kind==='failed'){
+    await page.waitForFunction(()=>document.querySelector('#authMessage')?.textContent.includes('Nesprávny e-mail'));
+    assert.equal(await dialog.isVisible(),false);
+    assert.deepEqual(await stored(page),{local:false,session:false,choice:null,leaked:false});
+    assert.equal(portalCalls,0);
+   }else{
+    if(kind!=='checked'){
+     await dialog.waitFor({state:'visible'});
+     assert.equal(await dialog.locator('h2').textContent(),kind==='yes'?'Stay signed in on this device?':'Zapamätať prihlásenie na tomto zariadení?');
+     assert.deepEqual(await stored(page),{local:false,session:false,choice:null,leaked:false},'no session is persisted while choice is pending');
+     assert.equal(await page.locator('#loginPassword').inputValue(),'');
+     assert(await dialog.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&el.contains(document.activeElement)&&[...el.querySelectorAll('button')].every(b=>b.getBoundingClientRect().height>=44)}),'dialog fits 320 px with focus and touch targets');
+     if(kind==='dismiss')await page.keyboard.press('Escape');
+     else await dialog.locator('button[value="'+kind+'"]').click();
+    }
+    await page.waitForFunction(()=>!document.querySelector('#appView').classList.contains('hidden')&&document.querySelector('#loading').classList.contains('hidden'));
+    const remember=kind==='yes'||kind==='checked';
+    assert.deepEqual(await stored(page),{local:remember,session:!remember,choice:['yes','no'].includes(kind)?kind:null,leaked:false});
+    assert.equal(authCalls,1);
+    assert.equal(authBody.email,'synthetic.remember@example.invalid');
+    await page.close();
+    page=await open();dialog=page.locator('#rememberLoginDialogV500');
+    assert.equal(await page.locator('#appView').evaluate(e=>!e.classList.contains('hidden')),remember,kind+' fresh page selection');
+    assert.equal(await dialog.isVisible(),false,kind+' startup is never an interactive prompt');
+    assert.equal(await page.locator('#rememberLogin').isChecked(),kind!=='no');
+    if(kind==='no'){
+     await logIn(page,false);
+     await page.waitForFunction(()=>!document.querySelector('#appView').classList.contains('hidden')&&document.querySelector('#loading').classList.contains('hidden'));
+     assert.equal(await dialog.isVisible(),false,'explicit decline suppresses the prompt after reopening');
+     assert.deepEqual(await stored(page),{local:false,session:true,choice:'no',leaked:false});
+     await page.close();
+     page=await open();dialog=page.locator('#rememberLoginDialogV500');
+     await logIn(page,true);
+     await page.waitForFunction(()=>!document.querySelector('#appView').classList.contains('hidden')&&document.querySelector('#loading').classList.contains('hidden'));
+     assert.equal(await dialog.isVisible(),false,'checkbox overrides earlier decline without another prompt');
+     assert.deepEqual(await stored(page),{local:true,session:false,choice:'no',leaked:false});
+    }
+   }
+  }finally{await context.close();}
+ }
+ console.log('PASS '+engine+' interactive remember login: accept/decline/checked/auth failure/Escape, cold restart and manual override');
+}
 (async()=>{
  const engine=process.env.V3_ENGINE==='webkit'?webkit:chromium;
  const browser=await engine.launch(engine===chromium?{executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']}:{executablePath:process.env.WEBKIT_PATH||undefined});
  try{
+  if(process.argv.includes('--remember-only')){await rememberLoginProof(browser,engine.name());return;}
   if(process.argv.includes('--cold-only')||process.argv.includes('--cold-observe')){await coldBootProof(browser,engine.name());return;}
+  if(!process.argv.includes('--aria-only'))await rememberLoginProof(browser,engine.name());
   if(!process.argv.includes('--aria-only'))for(const width of [320,360,390,430]){
    const {page}=await fixture(browser,1,width,engine.name());
    await page.setViewportSize({width,height:540});

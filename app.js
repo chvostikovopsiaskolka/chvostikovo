@@ -20,6 +20,7 @@ function createCompactChatLayout(modal,card,thread,input){
   const top=Math.max(0,Math.round(v?.offsetTop||0));
   baselineHeight=Math.max(baselineHeight,h);
   const keyboardOpen=baselineHeight-h>80;
+  modal.dataset.chatKeyboard=String(keyboardOpen);
   const topGap=keyboardOpen?8:12,bottomGap=keyboardOpen?18:12;
   if(!preferred){
     const full=Math.max(document.documentElement.clientHeight||0,innerHeight||0,baselineHeight,h);
@@ -83,8 +84,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v499';
-const APP_VERSION='2.0.172';
+const APP_BUILD='v500';
+const APP_VERSION='2.0.173';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -135,6 +136,7 @@ const API=SUPABASE_URL+'/functions/v1/customer-portal-api';
 const PUSH_API=SUPABASE_URL+'/functions/v1/admin-push';
 const VAPID='BCFhf2kRc1P8blGDHKugmyBhCOfa-x8qbYSMo_qeO-650GSxg3I6naMHVqFTs7UOrTXotemfg9LhNElm56Zhv6k';
 const SESSION_KEY='chvostikovo_customer_session';
+const REMEMBER_LOGIN_CHOICE_KEY='chvostikovo_customer_remember_choice';
 const PASSWORD_MIN_MESSAGE='Minimálne 8 znakov, malé a veľké písmeno a aspoň 1 číslica.';
 const PASSWORD_STRONG_RE=/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
 let state={data:null,session:null,storage:localStorage,selectedDogId:null,activeTab:'booking',pushChecked:false,pushEnabled:false};
@@ -2108,7 +2110,7 @@ function handleVerifiedEmailReturn(){
   loading(false);
   return true;
 }
-async function init(){registerSW();if(handleRecoveryHash()||handleVerifiedEmailReturn()){loading(false);return}state.session=currentSession();if(state.session)await bootstrap();else{showAuth(localStorage.getItem('chvostikovo_pending_login_email')?'login':'welcome');loading(false)}}
+async function init(){registerSW();if(readRememberLoginChoiceV500()==='no')$('rememberLogin').checked=false;if(handleRecoveryHash()||handleVerifiedEmailReturn()){loading(false);return}state.session=currentSession();if(state.session)await bootstrap();else{showAuth(localStorage.getItem('chvostikovo_pending_login_email')?'login':'welcome');loading(false)}}
 $('authCreateAccountV403')?.addEventListener('click',()=>showAuth('signup'));$('authHaveAccountV403')?.addEventListener('click',()=>showAuth('login'));$('authBackV403')?.addEventListener('click',()=>showAuth($('authView').dataset.authMode==='forgot'?'login':'welcome'));
 $('showLogin').addEventListener('click',()=>showAuth('login'));$('showSignup').addEventListener('click',()=>showAuth('signup'));$('forgotPasswordBtn').addEventListener('click',()=>showAuth('forgot'));$('backToLogin').addEventListener('click',()=>showAuth('login'));
 const pendingLoginEmail=localStorage.getItem('chvostikovo_pending_login_email');if(pendingLoginEmail&&!$('loginEmail').value)$('loginEmail').value=normalizeCustomerEmailV418(pendingLoginEmail);
@@ -2135,7 +2137,49 @@ function customerLoginErrorMessageV418(error){
  if(error?.status===429||/rate limit|too many requests/i.test(message))return 'Priveľa pokusov. Chvíľu počkajte a skúste to znova.';
  return message||'Prihlásenie sa nepodarilo. Skúste to znova.';
 }
-$('loginForm').addEventListener('submit',async e=>{e.preventDefault();if(e.submitter?.disabled)return;try{if(e.submitter)e.submitter.disabled=true;loading(true);const email=normalizeCustomerEmailV418($('loginEmail').value);$('loginEmail').value=email;const s=await authFetch('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password:$('loginPassword').value})});saveSession(s,$('rememberLogin').checked);localStorage.removeItem('chvostikovo_pending_login_email');await bootstrap(false)}catch(error){authMessage('error',customerLoginErrorMessageV418(error))}finally{if(e.submitter)e.submitter.disabled=false;loading(false)}});
+// Device-local preference, not credentials or an account identifier.
+function readRememberLoginChoiceV500(){
+ try{const value=localStorage.getItem(REMEMBER_LOGIN_CHOICE_KEY);return value==='yes'||value==='no'?value:''}catch(_){return ''}
+}
+function askRememberLoginV500(){
+ const dialog=$('rememberLoginDialogV500');
+ if(readRememberLoginChoiceV500()||typeof dialog?.showModal!=='function')return Promise.resolve(false);
+ dialog.returnValue='';
+ try{dialog.showModal()}catch(_){return Promise.resolve(false)}
+ return new Promise(resolve=>dialog.addEventListener('close',()=>{
+  const choice=dialog.returnValue;
+  if(choice==='yes'||choice==='no')try{localStorage.setItem(REMEMBER_LOGIN_CHOICE_KEY,choice)}catch(_){}
+  resolve(choice==='yes');
+ },{once:true}));
+}
+let customerLoginSubmittingV500=false;
+$('loginForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(customerLoginSubmittingV500||e.submitter?.disabled)return;
+ customerLoginSubmittingV500=true;
+ try{
+  if(e.submitter)e.submitter.disabled=true;
+  const checkbox=$('rememberLogin'),password=$('loginPassword');
+  // Capture the user's choice at submit, not after a slow request.
+  let remember=checkbox.checked;
+  loading(true);
+  const email=normalizeCustomerEmailV418($('loginEmail').value);
+  $('loginEmail').value=email;
+  const session=await authFetch('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password:password.value})});
+  if(!session?.access_token)throw new Error('Prihlásenie sa nepodarilo. Skúste to znova.');
+  password.value='';
+  if(!remember&&!readRememberLoginChoiceV500()){
+   loading(false);
+   remember=await askRememberLoginV500();
+   checkbox.checked=remember;
+   loading(true);
+  }
+  saveSession(session,remember);
+  localStorage.removeItem('chvostikovo_pending_login_email');
+  await bootstrap(false);
+ }catch(error){authMessage('error',customerLoginErrorMessageV418(error))}
+ finally{customerLoginSubmittingV500=false;if(e.submitter)e.submitter.disabled=false;loading(false)}
+});
 $('resendConfirmationV418')?.addEventListener('click',async e=>{
  const email=normalizeCustomerEmailV418($('loginEmail').value),input=$('loginEmail'),button=e.currentTarget;
  input.value=email;
@@ -2985,7 +3029,7 @@ function customerLegalDateTime(value){
         if(!item.selected){if(!item.known)uncertain=true;else number=Math.max(number+1,item.n);continue;}
         if(estimatedUntil&&item.date>estimatedUntil||number>=total)continue;
         const ordinal=uncertain?'':`${++number} z ${total}`;
-        const label=ordinal?(dogs.length>1?'Vstup ':'')+ordinal:'Plánované čerpanie';
+        const label=ordinal?'Vstup '+ordinal:'Plánované čerpanie';
         const text=(dogs.length>1?esc(item.dog.name)+' · ':'')+esc(label);
         if(!result.has(item.date))result.set(item.date,[]);
         result.get(item.date).push('<span class="selected-pass-badge-v462'+(ordinal?'':' selected-pass-uncertain-v499')+'"'+(ordinal&&dogs.length===1?' aria-label="Vstup '+esc(ordinal)+'"':'')+' title="Predbežný plán. Skutočné čerpanie potvrdí škôlka.">'+text+'</span>');
@@ -2994,9 +3038,9 @@ function customerLegalDateTime(value){
     return result;
   }
   function selectedDayShortV499(date){
-    const [year,month,day]=date.split('-');
+    const [,month,day]=date.split('-');
     const weekday=['Ne','Po','Ut','St','Št','Pi','So'][new Date(date+'T12:00:00Z').getUTCDay()];
-    return weekday+'. '+Number(day)+'. '+Number(month)+'. '+year.slice(-2);
+    return weekday+'. '+Number(day)+'. '+Number(month)+'.';
   }
   function selectedDaysMarkupV360(dates,expandedDate,previewDog=null){if(!previewDog&&compactPickerV459()){
     const badges=selectedPassBadgesV462(dates);
@@ -3528,8 +3572,9 @@ function customerLegalDateTime(value){
     const reset=()=>{gesture=null;button.style.removeProperty('--booking-swipe-x-v474');button.style.removeProperty('--booking-swipe-fill-v476');button.classList.remove('booking-swipe-drag-v474');};
     button.addEventListener('pointerdown',e=>{
       if(button.disabled||submittingV37||checkingRenewalV157||e.isPrimary===false||e.button!==0)return;
-      const rect=button.getBoundingClientRect(),travel=Math.max(0,rect.width-54);
-      if(!travel||e.clientX-rect.left>60)return;
+      const rect=button.getBoundingClientRect(),handle=Number.parseFloat(getComputedStyle(button,'::before').width)||54;
+      const travel=Math.max(0,rect.width-handle);
+      if(!travel||e.clientX-rect.left>handle+14)return;
       gesture={id:e.pointerId,x:e.clientX,y:e.clientY,travel,moved:0,armed:false};button.classList.add('booking-swipe-drag-v474');
       try{button.setPointerCapture(e.pointerId)}catch(_){}
     });
