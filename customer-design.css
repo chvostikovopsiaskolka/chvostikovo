@@ -1267,6 +1267,9 @@ html.customer-design #designNearest.design-nearest:has(.design-visit-card:not(.d
 html.customer-design #designNearest.design-nearest .design-visit-card:not(.design-visit-empty){
  box-shadow:0 7px 19px -5px rgba(89,58,40,.14)!important;
 }
+html[data-customer-theme="light"].customer-design #designNearest.design-nearest .design-visit-card[data-status="approved"]:not(.design-visit-empty){
+ background:#fff3e8!important;box-shadow:inset 0 0 0 1px #e3c9b6,0 6px 16px -6px #593a4024!important;
+}
 html.customer-design #designTicket .design-ticket-usage .design-validity{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;color:#247646!important;font-weight:800!important}
 
 /* v445 month rail: the next month peeks into view; keep the outer liquid surface. */
