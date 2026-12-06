@@ -508,6 +508,10 @@ async function assertDarkAppearance(browser,engine){
   assert(login.back&&!login.signup&&login.diff<2);assert.equal(login.color,'rgb(255, 255, 255)');
   await page.evaluate(()=>showAuth('signup'));
   assert.equal(await page.locator('#signupPhonePrefix').evaluate(e=>getComputedStyle(e).borderLeftWidth),'0px');
+  for(const id of ['privacyInfoBtn','showLogin']){
+   const colors=await page.locator('#'+id).evaluate(e=>[getComputedStyle(e).color,getComputedStyle(e.closest('.auth-card')).backgroundColor]);
+   assert(contrast(...colors)>=4.5,'dark signup action is legible: '+id);
+  }
   await page.emulateMedia({colorScheme:'light'});
   await page.reload({waitUntil:'domcontentloaded'});
   assert.equal(await theme(),'dark','saved setting is applied on the next page load');
@@ -646,6 +650,9 @@ const days=Array.from({length:31},(_,i)=>new Date(Date.UTC(2026,11,i+1))).filter
    if(theme==='dark'){
     const [ink,bg]=await list.locator('.selected-day-head-v462>strong').first().evaluate(e=>[getComputedStyle(e).color,getComputedStyle(e.closest('.design-selected-day')).backgroundColor]);
     assert(contrast(ink,bg)>=4.5,'dark selected date contrast');
+    const calendarColors=await cell('07').evaluate(e=>[getComputedStyle(e.querySelector('strong')).color,getComputedStyle(e).backgroundColor]);
+    assert(contrast(...calendarColors)>=4.5,'dark selected calendar tile date contrast');
+
    }
    const measure=()=>page.evaluate(()=>{
     let q=s=>document.querySelector(s),box=s=>q(s).getBoundingClientRect();

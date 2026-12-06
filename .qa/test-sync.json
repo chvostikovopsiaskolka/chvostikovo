@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "798ec6975d0a64937350bf49682e09964ce9afb4",
-  "fingerprint": "a8f5f5297beb9c70d89fe7f1ba64146755738d3da0023e4af7e3ad3cbe378de3",
+  "fingerprint": "9be094b00a7addc459d7f1e225ebcccbb8643bf38a41be1b554b2ef32fa472da",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Booking confirmation drag must not trigger global back navigation; dark legibility and calendar/transport presentation updated without changing booking data, limits, navigation, style of the dock or Android.",
@@ -239,7 +239,7 @@
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
       "status": "updated",
-      "digest": "f043722d2fc25186ccd1209d6634d0a969af5c649a28ed083f8bcd080a01a67d",
+      "digest": "8c752d5994c89e6d22e3e148da1a3bb96b1ad9d43fb7d08b20528373a6c776a4",
       "evidence": "In place on Chromium and WebKit, partial gesture selects nothing new and preserves all four chosen days and tray. Add dark date and visit label contrast; keep calendar bounds and transport assertions.",
       "approvedContract": "Drag below acceptance threshold leaves the selection open; selected days and visit texts remain legible.",
       "securityPreserved": true

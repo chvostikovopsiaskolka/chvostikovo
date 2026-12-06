@@ -2210,3 +2210,34 @@ html.customer-winter-v480 #bookingPickerV37 #customerWinterLights-calendar{
 }
 
 html[data-customer-theme="dark"].customer-design #bookingTab #designNearest .design-visit-card .design-nearest-head>strong{color:#f6ddd9!important}
+/* Keep all dark form text on its actual painted surface. */
+html[data-customer-theme="dark"] #authView :is(#privacyInfoBtn,#showLogin){
+ color:#f1c1a8!important;text-decoration:underline;text-underline-offset:2px
+}
+html[data-customer-theme="dark"].customer-design #dogDetailsModal .dog-details-card{
+ background:var(--theme-panel)!important;border-color:var(--theme-border)!important
+}
+html[data-customer-theme="dark"].customer-design #dogDetailsModal #dogAllergiesDetailsV298{
+ background:var(--theme-input)!important;border-color:var(--theme-border)!important;color:var(--theme-ink)!important
+}
+html[data-customer-theme="dark"] #dogDetailsModal .legal-kicker{color:var(--theme-accent)!important}
+/* White selected-day labels keep an unobstructed readable surface in dark. */
+html[data-customer-theme="dark"].customer-design #bookingPickerV37 #bookingPickerDaysV37 .calendar-row-v438 .booking-day-v37.selected:not(.booked):not(:disabled){
+ background:#884b29!important;border-color:#d29c71!important
+}
+html[data-customer-theme="dark"] .legal-modal .legal-kicker{
+ background:#493747!important;color:#f1c1a8!important
+}
+html[data-customer-theme="dark"] #dogDetailsModal #dogAllergiesDetailsV298 summary{color:var(--theme-ink)!important}
+html[data-customer-theme="dark"] #dogDetailsModal #dogAllergiesDetailsV298 summary>span:first-child{color:inherit!important}
+html[data-customer-theme="dark"] #privacyInfoModal .inline-link{color:#f1c1a8!important}
+html[data-customer-theme="dark"] :is(#schoolRulesBodyV55,#schoolTermsBody,.school-rules-body-v55) :is(.terms-point-v97,.terms-loose-v97),
+html[data-customer-theme="dark"] :is(#schoolRulesBodyV55,#schoolTermsBody,.school-rules-body-v55){
+ background:var(--theme-input)!important;border-color:var(--theme-border)!important;color:var(--theme-ink)!important
+}
+html[data-customer-theme="dark"] :is(#schoolRulesBodyV55,#schoolTermsBody,.school-rules-body-v55) .terms-point-v97 :is(strong,p){color:var(--theme-ink)!important}
+html[data-customer-theme="dark"] #supportChatModalV52 .message-empty{color:var(--theme-muted)!important}
+html[data-customer-theme="dark"] #customerNoticeOverviewV376 .customer-notice-megaphone-v454{color:var(--theme-accent)!important}
+html[data-customer-theme="dark"] #supportChatModalV52 #supportChatStaffAvatarV180{
+ background:var(--theme-raised)!important;color:var(--theme-accent)!important
+}
