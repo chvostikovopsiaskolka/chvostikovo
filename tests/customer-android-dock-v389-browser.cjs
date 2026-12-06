@@ -45,6 +45,63 @@ async function rubberProof(page,enabled){
  await sc.evaluate(el=>{document.getElementById('rubberFixture').remove();for(const [c,display]of window.__rubberOriginals)c.style.display=display;delete window.__rubberOriginals;el.scrollTop=0;});
  assert.deepEqual(await nav.boundingBox(),{x:fixed.nav.x,y:fixed.nav.y,width:fixed.nav.width,height:fixed.nav.height});
 }
+// Device wrapper contract: false prevents App.minimizeApp(), true leaves root native.
+async function nativeBackProof(page){
+ const back=()=>page.evaluate(()=>document.dispatchEvent(new CustomEvent('chvo-native-back',{cancelable:true})));
+ const dock=page.locator('#bookingDockMenuV485');
+ for(const id of ['bookingDockSettingsV485','bookingDockDogV485']){
+  const button=page.locator('#'+id);await button.click();assert(await dock.evaluate(el=>el.open));
+  assert.equal(await back(),false,'Android Back handles the dock dialog');
+  await dock.waitFor({state:'hidden'});
+  await page.waitForFunction(id=>document.getElementById(id)?.getAttribute('aria-expanded')==='false',id);
+ }
+ const home=page.locator('#navBooking'),settings=page.locator('#bookingDockSettingsV485'),dog=page.locator('#bookingDockDogV485'),messages=page.locator('#customerMessagesV363'),shop=page.locator('#customerShopV414');
+ for(const mode of ['light','dark']){
+   await page.evaluate(m=>window.dispatchEvent(new StorageEvent('storage',{key:'chvo.customer.theme.v1',newValue:m})),mode);
+   await settings.click();
+   assert.equal(await home.evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)','not two highlighted destinations');
+   assert.equal(await shop.getAttribute('aria-current'),null,'external shop never active');
+   await dog.click();assert.equal(await dog.getAttribute('aria-expanded'),'true','dock above scrim remains actionable');
+   await messages.click();
+   await page.locator('#supportChatModalV52').waitFor();
+   assert.equal(await messages.getAttribute('aria-current'),'page');
+   assert(await home.isVisible(),'messages keeps the dock visible');
+   await home.click();
+   await page.locator('#supportChatModalV52').waitFor({state:'hidden'});
+   assert.equal(await home.getAttribute('aria-current'),'page');
+ }
+ await page.evaluate(()=>window.dispatchEvent(new StorageEvent('storage',{key:'chvo.customer.theme.v1',newValue:'light'})));
+ await dog.click();
+ await dock.locator('[data-dock-action=menuBulletinV229]').click();
+ const notices=page.locator('#customerBulletinHistoryV229');
+ await notices.waitFor();
+ assert.equal(await back(),false,'Android Back handles announcements');
+ await notices.waitFor({state:'hidden'});
+ await page.evaluate(()=>window.openBookingPickerV37(1));
+ const booking=page.locator('#bookingPickerV37');await booking.waitFor();
+ await page.evaluate(()=>openCustomerChat());
+ const chat=page.locator('#supportChatModalV52');await chat.waitFor();
+ assert.equal(await back(),false,'Android Back handles chat above reservation');
+ await chat.waitFor({state:'hidden'});assert(await booking.isVisible(),'one Back closes only the top layer');
+ assert.equal(await back(),false,'Android Back handles reservation');
+ await booking.waitFor({state:'hidden'});
+ assert.equal(await back(),true,'root allows the native minimize behavior');
+ await page.evaluate(()=>{
+  if(document.getElementById('rememberLoginDialogV500'))return;
+  const dialog=document.createElement('dialog');dialog.id='rememberLoginDialogV500';document.body.append(dialog);
+  dialog.addEventListener('cancel',e=>e.preventDefault(),{once:true});dialog.showModal();
+ });
+ const reminder=page.locator('#rememberLoginDialogV500');
+ if(await reminder.evaluate(el=>el.open)){
+  assert.equal(await back(),false,'Android Back honors a native dialog cancel guard');
+  assert(await reminder.evaluate(el=>el.open));
+  assert.equal(await back(),false,'Android Back dismisses a native prompt without minimizing');
+  assert.equal(await reminder.evaluate(el=>el.open),false);
+ }
+ await page.evaluate(()=>document.getElementById('loading').classList.remove('hidden','in-app'));
+ assert.equal(await back(),false,'loading is guarded, not delegated to root');
+ await page.evaluate(()=>loading(false));
+}
 (async()=>{
 for(const type of [chromium,webkit]){
 const browser=await type.launch(type===chromium?{args:['--no-sandbox']}:{});
@@ -137,6 +194,7 @@ if(width===390){
  assert.equal(await icon.evaluate(el=>getComputedStyle(el).scale),'none');assert.deepEqual(await nav.boundingBox(),before);
  await page.keyboard.press('Escape');await page.locator('#bookingDockMenuV485').waitFor({state:'hidden'});
  await page.emulateMedia({reducedMotion:'no-preference'});
+ await nativeBackProof(page);
 }
 await require('./liquid-v3-fixture.cjs').openLegacySettings(page);await page.waitForTimeout(250);assert.deepEqual(await nav.boundingBox(),before);
 if(width===390){

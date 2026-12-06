@@ -37,7 +37,7 @@ async function prepareNotice(page){
 const scenarios={
 "navigation":async({page,context,height,errors,nav},dogs,width)=>{
   assert.equal(await page.locator('#designTicket').count(),0,'no single entry card in the DOM');
-  assert.equal(await page.locator('#navBooking').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 116, 22)');
+  assert.equal(await page.locator('#navBooking').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(181, 72, 8)','active overview orange stays legible with a white label');
   const visibleDock=await page.locator('.bottom-nav>:is(button,a)').evaluateAll(els=>els.filter(e=>getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().width>0).map(e=>({id:e.id,h:e.getBoundingClientRect().height,w:e.getBoundingClientRect().width})));assert.deepEqual(visibleDock.map(e=>e.id),['navBooking','bookingDockDogV485','customerMessagesV363','customerShopV414','bookingDockSettingsV485']);assert(visibleDock.every(e=>e.h>=44&&e.h<=48&&e.w>=44),'five original accessible targets');assert.equal(await page.locator('#customerMessagesV363 use').getAttribute('href'),'#ci-dock-message-v442');
   assert(Math.max(...visibleDock.map(e=>e.w))-Math.min(...visibleDock.map(e=>e.w))<2,'equal widths after moving booking out of the dock');assert.equal(await page.locator('.bottom-nav').evaluate(el=>el.parentElement.tagName),'BODY');
   assert.equal(await page.locator('#navBookAddV220').isVisible(),false);
@@ -239,7 +239,11 @@ const scenarios={
 "chat":async({page,context,height,errors,nav},dogs,width)=>{
   await prepareNotice(page);
   await page.locator('#customerMessagesV363').click();await page.waitForTimeout(70);
-  const chat=await page.locator('.support-chat-card-v52').boundingBox();assert(Math.abs(chat.y+(chat.height/2)-height/2)<2,'chat initially centered');
+  const chat=await page.locator('.support-chat-card-v52').boundingBox(),dock=await page.locator('.bottom-nav').boundingBox();
+  assert(chat.y+chat.height<=dock.y+1,'messages must clear the accessible bottom dock');
+  if(width<=520){assert(chat.y<=12&&chat.height>=height-110,'messages fills the available phone screen');}
+  else {assert(chat.y>=0&&Math.abs(chat.x+chat.width/2-width/2)<2,'desktop chat stays horizontally centered above dock');}
+  assert.equal(await page.locator('#customerMessagesV363').getAttribute('aria-current'),'page');
   await page.evaluate(()=>{window.__originalV370={height:visualViewport.height,top:visualViewport.offsetTop};Object.defineProperty(visualViewport,'height',{configurable:true,value:Math.max(200,innerHeight/2)});Object.defineProperty(visualViewport,'offsetTop',{configurable:true,value:20});visualViewport.dispatchEvent(new Event('resize'));});await page.waitForTimeout(70);
   const keyboardChat=await page.locator('.support-chat-card-v52').boundingBox();assert(keyboardChat.y>=20&&keyboardChat.y+keyboardChat.height<=20+Math.max(200,height/2),'chat fits keyboard viewport');
   await page.evaluate(()=>{Object.defineProperty(visualViewport,'height',{configurable:true,value:window.__originalV370.height});Object.defineProperty(visualViewport,'offsetTop',{configurable:true,value:window.__originalV370.top});visualViewport.dispatchEvent(new Event('resize'));});await page.waitForTimeout(70);

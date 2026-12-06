@@ -3448,7 +3448,7 @@ button span,button svg,button svg *{pointer-events:none}
 #dogDetailsModal[data-vaccine-view="dates"] input[type="date"]{text-align:center!important}
 #dogDetailsModal[data-vaccine-view="dates"] input[type="date"]::-webkit-date-and-time-value{text-align:center!important}
 
-/* v473: read-only vaccination polish; reuse the pass meter's right-edge connector. */
+/* v473: read-only vaccination polish. The date remains separate from the progress track. */
 .vacc-summary-icon-v473{display:none}
 #dogDetailsModal[data-vaccine-view="summary"] #dogVaccinationFieldsV96>.vaccine-box{position:relative}
 #dogDetailsModal[data-vaccine-view="summary"] #dogVaccinationFieldsV96>.vaccine-box>strong{margin:0 27px 0 0!important;padding:0!important;min-height:20px;line-height:1.3}
@@ -3459,7 +3459,6 @@ button span,button svg,button svg *{pointer-events:none}
 #dogDetailsModal[data-vaccine-view="summary"] .vacc-summary-icon-v473[data-level="expired"]{color:#b91c1c}
 #dogDetailsModal[data-vaccine-view="summary"] .l4-content-v211{position:relative}
 #dogDetailsModal[data-vaccine-view="summary"] .l4-content-v211 .vacc-summary-icon-v473{position:static;margin-left:auto}
-#dogDetailsModal[data-vaccine-view="summary"] .vacc-expiry-track-v471::after{content:'';position:absolute;right:0;top:calc(100% - 1px);width:1px;height:6px;background:color-mix(in srgb,var(--expiry-color) 25%,var(--expiry-track));pointer-events:none}
 
 #dogDetailsModal[data-vaccine-view="summary"] .vacc-summary-icon-v473[data-level="valid"]{background:#22764a;color:#fff;border-radius:50%}
 

@@ -555,6 +555,15 @@
     }
     updateDogPhotoV260(photo,dog,'');
   }
+  const dockRootV500=document.documentElement;
+  let dockChatLaunchV500=false;
+  function setDockMessageV500(open){
+    if(open)dockRootV500.dataset.dockScreen='messages';
+    else if(dockRootV500.dataset.dockScreen==='messages')delete dockRootV500.dataset.dockScreen;
+    const chat=byId('customerMessagesV363'),home=byId('navBooking');
+    if(open){chat?.setAttribute('aria-current','page');home?.removeAttribute('aria-current');}
+    else{chat?.removeAttribute('aria-current');if(home?.classList.contains('active'))home.setAttribute('aria-current','page');}
+  }
   function mountBookingDockV485(){
     if(!document.body||!state.session)return;
     const nav=document.querySelector('.bottom-nav'),legacy=byId('navBookAddV220'),oldMenu=byId('navDog'),messages=byId('customerMessagesV363'),shop=byId('customerShopV414');
@@ -568,30 +577,71 @@
     }
     const dialog=document.createElement('dialog');dialog.id='bookingDockMenuV485';dialog.className='booking-dock-menu';dialog.setAttribute('aria-labelledby','bookingDockMenuTitleV485');
     const card=document.createElement('section');card.className='booking-dock-card';dialog.append(card);
-    let trigger=null;
+    let trigger=null,holdInert=[];
+    const backdrop=document.createElement('div');backdrop.className='booking-dock-backdrop-v500';backdrop.hidden=true;backdrop.setAttribute('aria-hidden','true');
     const dog=bookingDockButtonV485('bookingDockDogV485','ci-dock-paw','Môj psík');
     const settings=bookingDockButtonV485('bookingDockSettingsV485','ci-settings','Menu');
     messages.before(dog);shop.after(settings);renderBookingDockDogPhoto(dog);
-    document.body.append(dialog);
-    dialog.addEventListener('close',()=>{if(!dialog.open){trigger?.setAttribute('aria-expanded','false');trigger=null;}});
-    dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
+    document.body.append(backdrop,dialog);
+    function resetDock(restoreFocus=true){
+      if(!trigger)return;
+      const previous=trigger;trigger=null;previous.setAttribute('aria-expanded','false');
+      backdrop.hidden=true;
+      if(dockRootV500.dataset.dockScreen==='dog'||dockRootV500.dataset.dockScreen==='settings')delete dockRootV500.dataset.dockScreen;
+      for(const [el,wasInert] of holdInert)if(el.isConnected)el.inert=wasInert;
+      holdInert=[];
+      const home=byId('navBooking');if(home?.classList.contains('active'))home.setAttribute('aria-current','page');
+      if(restoreFocus&&previous.isConnected)previous.focus({preventScroll:true});
+    }
+    function dismissDock(restoreFocus=true){if(dialog.open)dialog.close();resetDock(restoreFocus);}
+    dialog.addEventListener('close',()=>{if(!dialog.open)resetDock();});
+    backdrop.addEventListener('click',()=>dismissDock());
+    // The dock remains interactive while this non-modal panel is open.
+    // After a touch/locale change, keyboard focus can be outside the panel.
+    document.addEventListener('keydown',event=>{
+      if(event.key!=='Escape'||event.defaultPrevented||!dialog.open)return;
+      if(document.querySelector('dialog:modal')||[...document.querySelectorAll('[aria-modal="true"]')].some(el=>el.getClientRects().length))return;
+      event.preventDefault();dismissDock();
+    });
     dialog.addEventListener('keydown',event=>{if(event.key==='Tab')dialog.dataset.keyboardFocus='true';});
     dialog.addEventListener('pointerdown',()=>{dialog.dataset.keyboardFocus='false';});
+    nav.addEventListener('click',event=>{
+      const button=event.target.closest('button,a[href]');
+      if(!button||!state.session)return;
+      if(button.id==='customerShopV414')return; // Leaving the app does not set an active destination.
+      if(dockRootV500.dataset.dockScreen==='messages'){
+        if(button===messages){event.preventDefault();event.stopPropagation();return;}
+        byId('supportChatCloseV52')?.click();
+      }
+      if(dialog.open){
+        if(button===trigger){event.preventDefault();event.stopPropagation();dismissDock();return;}
+        dismissDock(false);
+      }
+      if(button===messages){
+        event.preventDefault();event.stopImmediatePropagation();
+        dockChatLaunchV500=true;try{openCustomerChat();}finally{dockChatLaunchV500=false;}
+      }
+    },true);
     function open(type,button,event){
       if(!state.session||dialog.open)return;
       dialog.dataset.keyboardFocus=String(!!event?.isTrusted&&event.detail===0&&button.matches(':focus-visible'));
-      trigger=button;button.setAttribute('aria-expanded','true');renderCard(type);dialog.showModal();
+      trigger=button;button.setAttribute('aria-expanded','true');byId('navBooking')?.removeAttribute('aria-current');
+      dockRootV500.dataset.dockScreen=type;
+      holdInert=[byId('appView'),byId('bookingPickerV37')].filter(Boolean).map(el=>[el,el.inert]);
+      for(const [el] of holdInert)el.inert=true;
+      renderCard(type);backdrop.hidden=false;dialog.show();
+      dialog.querySelector('.booking-dock-close')?.focus({preventScroll:true});
     }
     function renderCard(type,prefsOpen=false){
       card.replaceChildren();
       const heading=document.createElement('h2');heading.id='bookingDockMenuTitleV485';heading.textContent=type==='dog'?bookingDockLabelV485('Môj psík','My dog'):bookingDockLabelV485('Menu','Menu');
-      const close=document.createElement('button');close.type='button';close.autofocus=true;close.className='booking-dock-close';close.textContent='×';close.setAttribute('aria-label',bookingDockLabelV485('Zavrieť','Close'));close.addEventListener('click',()=>dialog.close());
+      const close=document.createElement('button');close.type='button';close.autofocus=true;close.className='booking-dock-close';close.textContent='×';close.setAttribute('aria-label',bookingDockLabelV485('Zavrieť','Close'));close.addEventListener('click',()=>dismissDock());
       const header=document.createElement('header');header.append(heading,close);card.append(header);
       const addRow=(source,iconId,sk,en)=>{
         const row=document.createElement('button');row.type='button';row.className='booking-dock-row';row.dataset.dockAction=source;
         row.innerHTML='<svg aria-hidden="true"><use href="#'+iconId+'"/></svg><span></span><b aria-hidden="true">›</b>';
         row.querySelector('span').textContent=bookingDockLabelV485(sk,en);
-        row.addEventListener('click',()=>{dialog.close();byId(source)?.click();});
+        row.addEventListener('click',()=>{dismissDock();byId(source)?.click();});
         card.append(row);
       };
       if(type==='dog'){
@@ -930,8 +980,11 @@
   };
   let chatPickerScroll=null;
   window.customerDesignKeepPickerForChat=()=>{const picker=byId('bookingPickerV37');if(!picker||picker.classList.contains('hidden'))return false;chatPickerScroll=picker.scrollTop;picker.inert=true;return true;};
-  window.customerDesignChatOpened=()=>window.customerDesignKeepPickerForChat();
-  window.customerDesignChatClosed=()=>{const picker=byId('bookingPickerV37');if(chatPickerScroll!==null&&picker&&!picker.classList.contains('hidden')){picker.inert=false;picker.scrollTop=chatPickerScroll;document.documentElement.classList.add('design-reservations-open');byId('bookingTab').inert=true;}chatPickerScroll=null;};
+  window.customerDesignChatOpened=()=>{
+    if(dockChatLaunchV500){setDockMessageV500(true);byId('supportChatModalV52')?.setAttribute('aria-modal','false');}
+    return window.customerDesignKeepPickerForChat();
+  };
+  window.customerDesignChatClosed=()=>{setDockMessageV500(false);byId('supportChatModalV52')?.setAttribute('aria-modal','true');const picker=byId('bookingPickerV37');if(chatPickerScroll!==null&&picker&&!picker.classList.contains('hidden')){picker.inert=false;picker.scrollTop=chatPickerScroll;document.documentElement.classList.add('design-reservations-open');byId('bookingTab').inert=true;}chatPickerScroll=null;};
   window.customerDesignPickerOpened=()=>{window.customerDesignPickerRender();document.documentElement.classList.add('design-reservations-open');byId('bookingTab').inert=true;};
   window.customerDesignPickerClosed=()=>{if(!byId('bookingTaxiEditV201')?.classList.contains('hidden')){byId('bookingTaxiEditV201')?.classList.add('hidden');window.customerDesignTaxiClosed();}byId('bookingPickerV37').inert=false;document.documentElement.classList.remove('design-reservations-open');byId('bookingTab').inert=false;};
   customerHooks.afterSwitchTab.push(()=>{window.closeBookingPickerV305?.();layout();});

@@ -143,7 +143,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.match(await tile459.locator('strong').evaluate(el=>getComputedStyle(el,'::before').content),/✓/);
  const selected459=page.locator('.selected-day-v459').filter({has:page.locator('[data-taxi-toggle="2026-11-30"]')});
  const taxi459=selected459.locator('[data-taxi-toggle]').first();await taxi459.click();
- const selectedPaint459=el=>{const s=getComputedStyle(el);return [s.backgroundColor,s.color,parseFloat(s.webkitTextStrokeWidth)];};
+ const selectedPaint459=el=>{const s=getComputedStyle(el),fill=el.closest('.taxi-switch-v479')?getComputedStyle(el,'::before').backgroundColor:s.backgroundColor;return [fill,s.color,parseFloat(s.webkitTextStrokeWidth)];};
  const approvedPaint459=['rgb(255, 116, 22)','rgb(255, 255, 255)',0];
  assert.deepEqual(await taxi459.evaluate(selectedPaint459),approvedPaint459);
  const directions461=selected459.locator('.taxi-directions-v459').first();
@@ -152,7 +152,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await directions461.locator('[data-taxi-mode="pickup"]').isVisible(),true);
  assert.equal(await directions461.locator('[data-taxi-mode="pickup"]').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)');
  const passBadge=selected459.locator('.selected-pass-badge-v462').first();
- if(dogs===1){assert.equal((await passBadge.textContent()).trim(),'4 z 10');assert.equal(await passBadge.getAttribute('aria-label'),'Vstup 4 z 10');}
+ if(dogs===1){assert.equal((await passBadge.textContent()).trim(),'Vstup 4 z 10');assert.equal(await passBadge.getAttribute('aria-label'),'Vstup 4 z 10');}
  else assert.match(await passBadge.textContent(),/^Bella · Vstup 4 z 10$/,'a shared pass retains the dog name, ordinal and total');
  assert.deepEqual(await passBadge.evaluate(el=>({bg:getComputedStyle(el).backgroundColor,fg:getComputedStyle(el).color,radius:getComputedStyle(el).borderTopLeftRadius})),{bg:'rgb(26, 96, 61)',fg:'rgb(255, 255, 255)',radius:'999px'});
  await directions461.locator('[data-taxi-mode="pickup"]').click();

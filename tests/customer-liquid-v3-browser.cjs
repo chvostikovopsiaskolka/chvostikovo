@@ -171,7 +171,7 @@ async function assertWinter({page,errors},w,locale='sk'){
   const firstDog=day.locator('.taxi-dog-v459').first();
   const taxi=firstDog.locator('[data-taxi-none]');
   const group=firstDog.locator('.taxi-switch-v479'),head=day.locator('.selected-day-head-v462>strong');
-  const whitePaint=el=>({bg:getComputedStyle(el).backgroundColor,ink:getComputedStyle(el).color,stroke:parseFloat(getComputedStyle(el).webkitTextStrokeWidth)});
+  const whitePaint=el=>({bg:el.closest('.taxi-switch-v479')?getComputedStyle(el,'::before').backgroundColor:getComputedStyle(el).backgroundColor,ink:getComputedStyle(el).color,stroke:parseFloat(getComputedStyle(el).webkitTextStrokeWidth)});
   assert.deepEqual(await taxi.evaluate(whitePaint),{bg:dock,ink:selected.ink,stroke:0});
   const [toggleBox,headingBox]=await Promise.all([group.boundingBox(),head.boundingBox()]);
   if(await day.locator('.taxi-dog-v459').count()===1){
@@ -296,6 +296,8 @@ async function assertOverviewDock({page,errors}){
  assert.equal(await sw.getAttribute('aria-checked'),'false');
  for(const active of ['true','false']){await sw.click();await sw.locator('xpath=self::*[@aria-checked="'+active+'"]').waitFor();}
  assert.equal(await page.evaluate(()=>window.__dockPushToggles),2,'same native permission/write path, mocked in fixture');
+ await page.locator('#navBooking').focus();
+ assert(await page.locator('#navBooking').evaluate(el=>el===document.activeElement),'dock can hold focus outside the open Menu');
  await page.keyboard.press('Escape');await panel.waitFor({state:'hidden'});
  assert(await settings.evaluate(e=>document.activeElement===e),await page.evaluate(()=>JSON.stringify({active:document.activeElement?.outerHTML.slice(0,600),open:document.getElementById('bookingDockMenuV485').open})));
  await page.locator('#bookingDockDogV485').click();
@@ -500,6 +502,28 @@ async function assertDarkAppearance(browser,engine){
   assert.deepEqual(paint.slice(0,3),['none','0px','rgba(0, 0, 0, 0)']);assert(paint[3]>=44);
   assert.equal(await page.locator('#customerBulletinArticleV229 .customer-bulletin-photo-v229').evaluate(e=>getComputedStyle(e).filter),'brightness(0.84)');
   await close.evaluate(b=>b.click());
+  await page.locator('#menuBulletinV229').evaluate(e=>e.click());
+  const history=page.locator('#customerBulletinHistoryV229');
+  await history.waitFor();
+  const noticePaint=await history.evaluate(e=>{
+   const title=e.querySelector('h2'),row=e.querySelector('.customer-bulletin-history-row-v229'),excerpt=row.querySelector('.customer-notice-excerpt-v363'),panel=row.querySelector('.customer-notice-panel-v383');
+   return [getComputedStyle(title).color,getComputedStyle(title.closest('header')||title.parentElement).backgroundColor,getComputedStyle(excerpt).color,getComputedStyle(panel).backgroundColor];
+  });
+  assert(contrast(...noticePaint.slice(0,2))>=4.5&&contrast(...noticePaint.slice(2))>=4.5,'modal heading and notice excerpt must contrast on their actual dark surfaces');
+  await history.locator('.customer-bulletin-close-v229').evaluate(b=>b.click());
+  await page.evaluate(()=>openDogDetails('details'));
+  const detail=page.locator('#dogDetailsModal');
+  await detail.waitFor();
+  for(const id of ['dogName','dogAge']){
+   const colors=await detail.locator('#'+id).evaluate(e=>{const s=getComputedStyle(e);return [s.color,s.backgroundColor]});
+   assert(contrast(...colors)>=4.5&&luminance(colors[1])<.15,'readonly fields must remain dark and legible: '+id);
+  }
+  for(const selector of ['#dogDetailsPhotoControl','#privacyToggle']){
+   const color=await detail.locator(selector).evaluate(e=>getComputedStyle(e).backgroundColor);
+   assert(luminance(color)<.15,'no white dog photo panel or privacy toggle: '+selector);
+  }
+  assert.equal(await detail.locator('.dog-birthdate-paw-v500 use').getAttribute('href'),'#ci-paw');
+  await page.evaluate(()=>closeDogDetails(true));
   await page.evaluate(()=>showAuth('login'));
   const login=await page.locator('#loginForm').evaluate(f=>({back:!!document.getElementById('authBackV403').getClientRects().length,signup:!!document.getElementById('showSignup').getClientRects().length,
    diff:Math.abs(f.querySelector('.remember-row').getBoundingClientRect().top-document.getElementById('forgotPasswordBtn').getBoundingClientRect().top),
@@ -620,7 +644,7 @@ const days=Array.from({length:31},(_,i)=>new Date(Date.UTC(2026,11,i+1))).filter
    await page.emulateMedia({reducedMotion:'reduce',colorScheme:theme});
    await page.clock.setFixedTime(new Date('2026-12-01T08:38:00Z'));
    await page.evaluate(({days,locale})=>{
-    window.ChvostikovoLocale.setLanguage(locale);state.data.availability.days=days;
+    window.ChvostikovoLocale.setLanguage(locale);state.data.availability.days=days;state.data.availability.opening_preview=[{date:'2027-01-01',bookings_open:false}];
     state.data.passes=[{id:81,dog_id:1,status:'active',used_entries:0,total_entries:10,valid_from:'2026-12-01',valid_until:'2026-12-31'}];
     renderAll();
     document.getElementById('bookingOverviewActionV485').click();
@@ -654,10 +678,26 @@ const days=Array.from({length:31},(_,i)=>new Date(Date.UTC(2026,11,i+1))).filter
     assert(contrast(ink,bg)>=4.5,'dark selected date contrast');
     const calendarColors=await cell('07').evaluate(e=>[getComputedStyle(e.querySelector('strong')).color,getComputedStyle(e).backgroundColor]);
     assert(contrast(...calendarColors)>=4.5,'dark selected calendar tile date contrast');
+    assert.equal(calendarColors[1],'rgb(240, 176, 209)','selected dates have a rose surface only in dark mode');
 
    }
    const heading=page.locator('#bookingPickerDaysV37 .calendar-month-v438').first();
    assert.equal(await heading.textContent(),'December 2026');
+   const scroller=page.locator('#bookingCalendarScrollV498');
+   const outer=await scroller.evaluate(el=>{
+    el.scrollLeft=80;
+    const r=el.querySelector('.calendar-month-rail-v445');
+    return [el.scrollLeft,el.scrollWidth<=el.clientWidth+1,r.scrollWidth>r.clientWidth,r.clientWidth<=el.clientWidth+1];
+   });
+   assert.deepEqual(outer,[0,true,true,true],'only the month rail can overflow horizontally');
+   const monthControls=page.locator('#bookingPickerDaysV37 .calendar-controls-v459 button');
+   const monthRail=page.locator('#bookingPickerDaysV37 .calendar-month-rail-v445');
+   await monthControls.last().evaluate(b=>b.click());
+   assert(await monthRail.evaluate(el=>el.scrollLeft>0),'January stays reachable with the tray open');
+   await monthControls.first().evaluate(b=>b.click());
+   assert.equal(await monthRail.evaluate(el=>el.scrollLeft),0);
+   assert.equal(await page.locator('#bookingPickerSubmitV37').evaluate(e=>parseFloat(getComputedStyle(e,'::before').width)),54);
+
    // 320 stays in one row with a wider fallback font; the wider iPhone
    // viewport also has a stronger font stress because its text scales up.
    const spacing=width===320?.25:width===430?.55:0;
@@ -669,8 +709,8 @@ const days=Array.from({length:31},(_,i)=>new Date(Date.UTC(2026,11,i+1))).filter
      room:a.right<=b.left&&b.right<=c.left&&c.right<=r.right&&taxi.scrollWidth<=taxi.clientWidth+1&&[...taxi.children].every(e=>box(e).height>=44&&box(e).width>=44)};
    }));
    assert.equal(layouts.length,4);
-   assert.equal(layouts[0].date,locale==='en'?'Mon 7/12/26':'Po. 7. 12. 26');
-   assert.equal(layouts[0].badge,locale==='en'?'1 of 10':'1 z 10');
+   assert.equal(layouts[0].date,locale==='en'?'Mon 7/12':'Po. 7. 12.');
+   assert.equal(layouts[0].badge,locale==='en'?'Visit 1 of 10':'Vstup 1 z 10');
    assert(layouts.every(layout=>layout.sameLine&&layout.room),JSON.stringify(layouts));
    await widerFont?.evaluate(el=>el.remove());
    const measure=()=>page.evaluate(()=>{

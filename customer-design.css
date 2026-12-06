@@ -2243,7 +2243,7 @@ html[data-customer-theme="dark"] #supportChatModalV52 #supportChatStaffAvatarV18
 }
 /* One compact date and pass counter line; two-dog and uncertain quotes keep room. */
 html.customer-design #bookingPickerV37 #bookingSelectionTrayV498 .selected-day-single-v499{
- grid-template-columns:minmax(0,1fr) min(44%,142px)!important;
+ grid-template-columns:minmax(0,1fr) min(40%,134px)!important;
  gap:4px!important;align-items:center
 }
 html.customer-design #bookingPickerV37 #bookingSelectionTrayV498 .selected-day-single-v499>.selected-day-head-v462{
@@ -2268,8 +2268,158 @@ html.customer-design #bookingPickerV37 #bookingSelectionTrayV498 .selected-day-s
  font-size:clamp(9.5px,2.85vw,12px);min-height:44px;padding-inline:1px
 }
 html.customer-design:lang(sk) #bookingPickerV37 #bookingSelectionTrayV498 .selected-day-single-v499{
- grid-template-columns:minmax(0,1fr) min(47%,164px)!important
+ grid-template-columns:minmax(0,1fr) min(40%,154px)!important
 }
 html.customer-design #bookingPickerV37 #bookingSelectionTrayV498 .selected-day-single-v499 .taxi-switch-v479>button>span{
  white-space:normal;overflow-wrap:normal
+}
+
+/* Dog details and history use the same local theme tokens as their sheet. */
+.dog-birthdate-paw-v500{display:inline-block;width:12px;height:12px;vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:1.9}
+html[data-customer-theme=dark].customer-design #dogDetailsModal #dogDetailsPhotoControl{
+ background:#4d334a!important;border-color:var(--theme-border)!important
+}
+html[data-customer-theme=dark].customer-design #dogDetailsModal #dogDetailsPhotoControl::before{opacity:.42}
+html[data-customer-theme=dark].customer-design #dogDetailsModal #dogDetailsPhotoControl.dog-male-v100{background:#374152!important}
+html[data-customer-theme=dark].customer-design #dogDetailsModal #dogDetailsPhotoControl.dog-neutral-v100{background:#48363e!important}
+html[data-customer-theme=dark].customer-design #dogDetailsModal :is(#dogName,#dogAge){
+ background:#342839!important;border-color:#745d77!important;color:var(--theme-ink)!important
+}
+html[data-customer-theme=dark].customer-design #dogDetailsModal #dogVisibilityRowV488{
+ background:transparent!important;color:var(--theme-ink)!important;border-color:var(--theme-border)!important
+}
+html[data-customer-theme=dark].customer-design #dogDetailsModal #privacyToggle{
+ background:#382b3e!important;border-color:#9c809d!important
+}
+html[data-customer-theme=dark].customer-design #dogDetailsModal #privacyToggle>span{background:#dfc5dd!important;box-shadow:none!important}
+html[data-customer-theme=dark].customer-design #dogDetailsModal #privacyToggle[aria-checked=true]{background:#673e5c!important}
+html[data-customer-theme=dark].customer-design #dogDetailsModal #dogBasicFieldsV96 .dog-inline-choice-v297{
+ background:var(--theme-input)!important;border-color:var(--theme-border)!important;color:var(--theme-ink)!important
+}
+html[data-customer-theme=dark].customer-design #dogDetailsModal #dogBasicFieldsV96 .dog-inline-choice-v297[aria-checked=true]{
+ background:#633e59!important;border-color:#c791b6!important
+}
+html[data-customer-theme=dark].customer-design #dogDetailsModal .dog-birthdate-paw-v500{color:#f3bada}
+html.customer-design #dogDetailsModal[data-vaccine-view=photos] #dogVaccinationFieldsV96,
+html.customer-design #dogDetailsModal[data-vaccine-view=photos] #vaccWizardStepV470{
+ background:transparent!important;border:0!important;box-shadow:none!important
+}
+html.customer-design #dogDetailsModal[data-vaccine-view=photos] #dogVaccinationFieldsV96>.vacc-proof-box-v104{
+ background:#fff5ee!important;border-radius:14px;padding:12px!important
+}
+html[data-customer-theme=dark].customer-design #dogDetailsModal[data-vaccine-view=photos] #dogVaccinationFieldsV96>.vacc-proof-box-v104{
+ background:#49394d!important
+}
+html[data-customer-theme=dark].customer-design #customerBulletinHistoryV229Title{color:var(--theme-ink)!important}
+html[data-customer-theme=dark].customer-design #customerBulletinHistoryV229Title svg{stroke:var(--theme-accent)}
+html[data-customer-theme=dark].customer-design #customerBulletinHistoryV229 :is(.customer-bulletin-history-row-v229,.customer-notice-panel-v383){
+ background:var(--theme-raised)!important;border-color:var(--theme-border)!important;box-shadow:none!important;color:var(--theme-ink)!important
+}
+html[data-customer-theme=dark].customer-design #customerBulletinHistoryV229 :is(.customer-notice-head-v363 strong,.customer-notice-excerpt-v363){color:var(--theme-ink)!important}
+html[data-customer-theme=dark].customer-design #customerBulletinHistoryV229 .customer-notice-action-v363{background:#382a3c!important;color:var(--theme-accent)!important}
+
+html.customer-design #bookingTab #bookingDogProfile .dog-overview-content,
+html.customer-design #bookingTab #bookingDogProfile:not(.dual-dog-v241) .dog-overview-content::before{
+ background:transparent!important;box-shadow:none!important;border:0!important
+}
+html.customer-design #bookingTab #bookingDogProfile .dog-overview-content>.lg-v3-material{display:none!important}
+
+/* The outer scroll area stays on the vertical axis; only the month rail can
+   move horizontally. Resize the ornamental bleed inside the clipped owner. */
+html.customer-design #bookingPickerV37.design-reservations-page{overflow-x:hidden!important}
+html.customer-design #bookingPickerV37.booking-tray-open-v498 #bookingCalendarScrollV498{
+ min-inline-size:0;max-inline-size:100%;overflow-x:hidden;overflow-y:auto;touch-action:pan-x pan-y pinch-zoom
+}
+html.customer-design #bookingPickerV37 #bookingCalendarScrollV498 #bookingPickerDaysV37{
+ min-inline-size:0;max-inline-size:100%;box-sizing:border-box
+}
+html.customer-winter-v480.customer-design #bookingPickerV37.booking-tray-open-v498 #bookingCalendarScrollV498 :is(#customerWinterLights-calendar,#customerWinterStockings){
+ inline-size:100%;max-inline-size:100%;margin-inline:0
+}
+
+html.customer-design #bookingPickerV37 #bookingPickerSubmitV37.booking-swipe-v474{padding-inline:62px!important}
+html.customer-design #bookingPickerV37 #bookingPickerSubmitV37.booking-swipe-v474::before{width:54px}
+html.customer-design #bookingPickerV37 #bookingSelectionTrayV498 .selected-day-single-v499 .selected-pass-labels-v462{max-width:none}
+html.customer-design #bookingPickerV37 #bookingSelectionTrayV498 .taxi-switch-v479{
+ padding-block:0;min-height:44px;background:transparent
+}
+html.customer-design #bookingPickerV37 #bookingSelectionTrayV498 .taxi-switch-v479>button{
+ position:relative;isolation:isolate;min-height:44px;padding-block:0
+}
+html.customer-design #bookingPickerV37 #bookingSelectionTrayV498 .taxi-switch-v479>button[aria-pressed=true]{background:none!important}
+html.customer-design #bookingPickerV37 #bookingSelectionTrayV498 .taxi-switch-v479>button[aria-pressed=true]::before{
+ content:"";position:absolute;inset:5px 0;z-index:-1;background:var(--booking-selection-orange);border-radius:999px
+}
+html[data-customer-theme=dark].customer-design #bookingPickerV37 #bookingSelectionTrayV498 .taxi-switch-v479>button[aria-pressed=true]::before{background:#e7ad7b}
+html[data-customer-theme=dark].customer-design #bookingPickerV37 #bookingPickerDaysV37 .calendar-row-v438 .booking-day-v37.selected:not(.booked):not(:disabled){
+ background:#f0b0d1!important;border-color:#ffdcf0!important;color:#361d2e!important
+}
+html[data-customer-theme=dark].customer-design #bookingPickerV37 #bookingPickerDaysV37 .calendar-row-v438 .booking-day-v37.selected:not(.booked):not(:disabled) :is(strong,span){
+ color:#361d2e!important
+}
+html[data-customer-theme=dark].customer-design #bookingPickerV37 #bookingPickerDaysV37 .booking-day-v37[data-capacity-level=limited] .bella-capacity-v450{
+ background:#67412a;box-shadow:0 0 0 1px #fff0d9
+}
+html[data-customer-theme=dark].customer-design #bookingPickerV37 #bookingPickerDaysV37 .booking-day-v37[data-capacity-level=limited] .bella-capacity-v450>i{
+ background:#fffaf4!important
+}
+html[data-customer-theme=dark].customer-design #bookingPickerV37 #bookingPickerDaysV37 :is(.booking-day-v37[data-capacity-level=closed],.calendar-opening-day-v445[data-opening=closed]){
+ opacity:1!important
+}
+html[data-customer-theme=dark].customer-design #bookingPickerV37 #bookingPickerDaysV37 :is(.booking-day-v37[data-capacity-level=closed],.calendar-opening-day-v445[data-opening=closed])>span{
+ color:var(--theme-ink)!important
+}
+html[data-customer-theme=dark].customer-design #bookingPickerV37 #bookingSelectionTrayV498 .taxi-directions-v459>button{
+ background:#342739!important;color:var(--theme-ink)!important;border-color:#a48aa2!important
+}
+html[data-customer-theme=dark].customer-design #bookingPickerV37 #bookingSelectionTrayV498 .taxi-directions-v459>button[aria-pressed=true]{
+ background:#e7ad7b!important;color:#392519!important;border-color:#e7ad7b!important
+}
+
+/* Login-only choice. The native dialog keeps focus inside and Escape remains non-persistent. */
+#rememberLoginDialogV500{
+ width:min(390px,calc(100% - 32px));max-width:none;box-sizing:border-box;
+ margin:auto;padding:20px;border:1px solid #e6d7dc;border-radius:20px;
+ background:#fff8f4;color:#30242c;box-shadow:0 12px 44px #21101d40;
+}
+#rememberLoginDialogV500::backdrop{background:#21162194}
+#rememberLoginDialogV500 h2{margin:0 0 8px;font-size:1.16rem;line-height:1.28}
+#rememberLoginDialogV500 p{margin:0 0 16px;font-size:.92rem;line-height:1.45}
+#rememberLoginDialogV500 .remember-login-actions{display:flex;flex-wrap:wrap;gap:8px}
+#rememberLoginDialogV500 button{
+ flex:1 1 112px;min-height:44px;
+ -webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;
+}
+html[data-customer-theme="dark"] #rememberLoginDialogV500{
+ background:var(--theme-panel,#382c3b);color:var(--theme-ink,#fff5fb);
+ border-color:var(--theme-border,#745d77);
+}
+html[data-customer-theme="dark"] #rememberLoginDialogV500 .btn.secondary{
+ background:var(--theme-raised,#49394d);color:var(--theme-ink,#fff5fb);
+ border-color:var(--theme-border,#745d77);
+}
+/* Destinations that keep the dock accessible above the sheet/scrim. */
+.booking-dock-backdrop-v500:not([hidden]){position:fixed;inset:0;z-index:11900;background:#2517273d}
+html[data-customer-theme=dark] .booking-dock-backdrop-v500:not([hidden]){background:#120c17b8}
+#bookingDockMenuV485[open]{z-index:11910}
+html.customer-design.booking-dock-v485:is([data-dock-screen=dog],[data-dock-screen=settings],[data-dock-screen=messages]) .bottom-nav{
+ display:grid!important;visibility:visible!important;pointer-events:auto!important;z-index:12250!important;
+}
+html.customer-design.booking-dock-v485[data-dock-screen] .bottom-nav #navBooking{background:transparent!important;box-shadow:none!important;border-color:transparent!important;color:#20242a!important}
+html.customer-design.booking-dock-v485[data-dock-screen] .bottom-nav #navBooking span{color:inherit!important}
+html[data-customer-theme=dark].customer-design.booking-dock-v485[data-dock-screen] .bottom-nav #navBooking{color:var(--theme-ink)!important}
+html.customer-design.booking-dock-v485:not([data-dock-screen]) .bottom-nav #navBooking:is(.active,[aria-current=page])>span:last-child{color:#fff!important}
+html.customer-design.booking-dock-v485:not([data-dock-screen]):not(.design-reservations-open) .bottom-nav #navBooking:is(.active,[aria-current=page]){background-color:#b54808!important;color:#fff!important}
+html.customer-design.booking-dock-v485[data-dock-screen=dog] #bookingDockDogV485,
+html.customer-design.booking-dock-v485[data-dock-screen=settings] #bookingDockSettingsV485,
+html.customer-design.booking-dock-v485[data-dock-screen=messages] #customerMessagesV363{background:#b54808!important;color:#fff!important}
+html[data-customer-theme=dark].customer-design.booking-dock-v485[data-dock-screen=dog] #bookingDockDogV485,
+html[data-customer-theme=dark].customer-design.booking-dock-v485[data-dock-screen=settings] #bookingDockSettingsV485,
+html[data-customer-theme=dark].customer-design.booking-dock-v485[data-dock-screen=messages] #customerMessagesV363{background:#ff822e!important;color:#28180e!important}
+html.customer-design.booking-dock-v485[data-dock-screen=messages] #supportChatModalV52 .support-chat-card-v52{height:min(var(--chat-card-height,56dvh),calc(100dvh - var(--chat-card-top,12px) - 74px - env(safe-area-inset-bottom)))!important}
+@media(max-width:520px){
+ html.customer-design.booking-dock-v485[data-dock-screen=messages] #supportChatModalV52:not([data-chat-keyboard=true]) .support-chat-card-v52{
+ top:max(0px,env(safe-area-inset-top))!important;width:100%!important;max-width:100%!important;
+ height:calc(100dvh - 74px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;border-radius:0 0 16px 16px!important;
+ }
 }

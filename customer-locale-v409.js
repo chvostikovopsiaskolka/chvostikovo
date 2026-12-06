@@ -25,6 +25,10 @@
   ["E-mail","Email"],
   ["Heslo","Password"],
   ["Zapamätať prihlásenie","Remember me"],
+  ["Zapamätať prihlásenie na tomto zariadení?","Stay signed in on this device?"],
+  ["Zostanete prihlásení aj po zatvorení appky. Vaše heslo sa neukladá.","You’ll stay signed in after closing the app. The app does not save your password."],
+  ["Nezapamätať","Don’t stay signed in"],
+  ["Zapamätať","Stay signed in"],
   ["Zabudli ste heslo?","Forgot your password?"],
   ["Meno a priezvisko","Full name"],
   ["Telefón","Phone number"],
@@ -163,8 +167,8 @@
   "Chvostíkovo · All rights reserved."
  ],
  [
-  "Odporúčame vyplniť – psíka bude čakať narodeninové prekvapenie. 🎂🐾",
-  "We recommend entering this — your dog will have a birthday surprise. 🎂🐾"
+  "Odporúčame vyplniť – psíka bude čakať narodeninové prekvapenie. 🎂",
+  "We recommend entering this — your dog will have a birthday surprise. 🎂"
  ],
  [
   "Dátum narodenia nemôže byť v budúcnosti.",
@@ -717,7 +721,7 @@
       localStorage.getItem(STORAGE_KEY) === 'en' ? 'en' : 'sk';
   } catch (_) { lang = 'sk'; }
   try { if (new URL(location.href).searchParams.has('lang')) localStorage.setItem(STORAGE_KEY, lang); } catch (_) {}
-  const dynamicRootIds=['appView','customerGuideV358','dogDetailsModal','bookingPickerV37',
+  const dynamicRootIds=['rememberLoginDialogV500','appView','customerGuideV358','dogDetailsModal','bookingPickerV37',
     'privacyInfoModal','schoolTermsModal','schoolRulesModalV55','schoolTermsReadModal',
     'customerContactModal','customerGradebookModal','dogSettingsModalV36',
     'dogDetailsOnboardingModalV75','waitingDogAssignmentModalV75','shareOnboardingModalV75',
@@ -753,8 +757,8 @@
     // ordinary names, announcements, signed text or user-entered data.
     if(element?.closest?.('#bookingPickerV37,.booking-picker-v37,.design-selected-day,#designBookingCarousel,.design-visit-card,#customerDesignModalSubtitle')){
       if(element?.matches?.('.selected-day-date-v499')){
-        const compact=text.match(/^(Po|Ut|St|Št|Pi|So|Ne)\. (\d{1,2})\. (\d{1,2})\. (\d{2})$/);
-        if(compact)return dayShortEn[compact[1]]+' '+compact[2]+'/'+compact[3]+'/'+compact[4];
+        const compact=text.match(/^(Po|Ut|St|Št|Pi|So|Ne)\. (\d{1,2})\. (\d{1,2})\.$/);
+        if(compact)return dayShortEn[compact[1]]+' '+compact[2]+'/'+compact[3];
       }
       const shortDay=text.slice(0,1).toUpperCase()+text.slice(1).toLowerCase();
       if(dayShortEn[shortDay])return dayShortEn[shortDay];
