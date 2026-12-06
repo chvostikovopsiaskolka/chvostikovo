@@ -740,6 +740,7 @@
     if(element?.matches?.('.calendar-weekletters-v438 [data-weekday-index]'))return ['Mon','Tue','Wed','Thu','Fri'][Number(element.dataset.weekdayIndex)]||null;
     if(element?.matches?.('.calendar-month-v438')){const sk=['Január','Február','Marec','Apríl','Máj','Jún','Júl','August','September','Október','November','December'],en=['January','February','March','April','May','June','July','August','September','October','November','December'];const parts=text.match(/^(.+?) (\d{4})$/);const name=en[sk.indexOf(parts?parts[1]:text)];return name?(parts?name+' '+parts[2]:name):null;}
     const weekRange=text.match(/^Tento týždeň · (.+)$/);if(weekRange)return 'This week · '+weekRange[1];
+    if(element?.matches?.('.selected-day-single-v499 .taxi-switch-v479 button>span')){if(text==='Bez odvozu')return 'No ride';if(text==='S odvozom')return 'With ride';}
     const exact=DICTIONARY.get(text);if(exact)return exact;
     if(element?.closest?.('#schoolTermsModal,#schoolTermsReadModal,#schoolRulesModalV55,.customer-legal-doc-v105')){
       if(/^Verzia:?\s+.+$/.test(text))return text.replace(/^Verzia/,'Version');
@@ -753,7 +754,7 @@
     if(element?.closest?.('#bookingPickerV37,.booking-picker-v37,.design-selected-day,#designBookingCarousel,.design-visit-card,#customerDesignModalSubtitle')){
       if(element?.matches?.('.selected-day-date-v499')){
         const compact=text.match(/^(Po|Ut|St|Št|Pi|So|Ne)\. (\d{1,2})\. (\d{1,2})\. (\d{2})$/);
-        if(compact)return dayShortEn[compact[1]]+' '+compact[2]+' '+monthsEn[Number(compact[3])-1]+' '+compact[4];
+        if(compact)return dayShortEn[compact[1]]+' '+compact[2]+'/'+compact[3]+'/'+compact[4];
       }
       const shortDay=text.slice(0,1).toUpperCase()+text.slice(1).toLowerCase();
       if(dayShortEn[shortDay])return dayShortEn[shortDay];

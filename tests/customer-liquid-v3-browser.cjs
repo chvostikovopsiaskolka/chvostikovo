@@ -613,7 +613,7 @@ async function assertPlumSurfaces(browser,engine){
 }
 async function assertBookingTrayV498(browser,engine){
 const days=Array.from({length:31},(_,i)=>new Date(Date.UTC(2026,11,i+1))).filter(d=>d.getUTCDay()>0&&d.getUTCDay()<6).map(d=>({date:d.toISOString().slice(0,10),capacity:11,available:8,occupied:3,bookings_open:true}));
- for(const [width,height,theme,locale] of [[320,640,'dark','en'],[390,844,'light','sk'],[430,932,'dark','sk']]){
+ for(const [width,height,theme,locale] of [[320,640,'dark','en'],[320,640,'light','sk'],[390,844,'light','sk'],[430,932,'dark','sk']]){
   const {context,page}=await fixture(browser,1,width,engine);
   try{
    await page.setViewportSize({width,height});
@@ -658,6 +658,7 @@ const days=Array.from({length:31},(_,i)=>new Date(Date.UTC(2026,11,i+1))).filter
    }
    const heading=page.locator('#bookingPickerDaysV37 .calendar-month-v438').first();
    assert.equal(await heading.textContent(),'December 2026');
+   const widerFont=width===320?await page.addStyleTag({content:'#bookingSelectionTrayV498 .selected-day-single-v499 *{font-family:DejaVu Sans, sans-serif!important;letter-spacing:.25px}'}):null;
    const layouts=await list.locator('.selected-day-single-v499').evaluateAll(rows=>rows.map(row=>{
     const d=row.querySelector('time'),p=row.querySelector('.selected-pass-badge-v462'),taxi=row.querySelector('.taxi-switch-v479'),box=e=>e.getBoundingClientRect();
     const [a,b,c]=[d,p,taxi].map(box),r=box(row);
@@ -665,9 +666,10 @@ const days=Array.from({length:31},(_,i)=>new Date(Date.UTC(2026,11,i+1))).filter
      room:a.right<=b.left&&b.right<=c.left&&c.right<=r.right&&taxi.scrollWidth<=taxi.clientWidth+1&&[...taxi.children].every(e=>box(e).height>=44&&box(e).width>=44)};
    }));
    assert.equal(layouts.length,4);
-   assert.equal(layouts[0].date,locale==='en'?'Mon 7 Dec 26':'Po. 7. 12. 26');
+   assert.equal(layouts[0].date,locale==='en'?'Mon 7/12/26':'Po. 7. 12. 26');
    assert.equal(layouts[0].badge,locale==='en'?'1 of 10':'1 z 10');
    assert(layouts.every(layout=>layout.sameLine&&layout.room),JSON.stringify(layouts));
+   await widerFont?.evaluate(el=>el.remove());
    const measure=()=>page.evaluate(()=>{
     let q=s=>document.querySelector(s),box=s=>q(s).getBoundingClientRect();
     let list=q('#bookingPickerTaxiByDayV91'), scroll=q('#bookingCalendarScrollV498');

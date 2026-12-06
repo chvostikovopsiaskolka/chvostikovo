@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "798ec6975d0a64937350bf49682e09964ce9afb4",
-  "fingerprint": "a6a9c084a285628745bfeeebf552acb094c03eb4ee6cdf610711614bb5cab276",
+  "fingerprint": "728a5c182e3a961c6479ed0b45aca710214f7b37d81de146a7fdebb323452414",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Booking confirmation drag must not trigger global back navigation; dark legibility and calendar/transport presentation updated without changing booking data, limits, navigation, style of the dock or Android.",
@@ -167,8 +167,8 @@
     {
       "path": "tests/customer-en-nav-bulletins-v422-browser.cjs",
       "status": "updated",
-      "digest": "a2fb4c1ed30e52285cbcccf42a55e44164607e554119368763ac7a5f0b3c55a8",
-      "evidence": "English date abbreviation and year are checked; existing transport, locale, and submit validation remain unchanged.",
+      "digest": "f443434bd5acd157a846497f847cb4871ac6b8576e47596e49bea404e6164538",
+      "evidence": "English numeric abbreviated date and short transport copy are checked; original actionable aria labels, modes and submit validation remain unchanged.",
       "approvedContract": "Drag below acceptance threshold leaves the selection open; selected days and visit texts remain legible.",
       "securityPreserved": true
     },
@@ -243,8 +243,8 @@
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
       "status": "updated",
-      "digest": "42418a3b06de2527c95f6d7b05753047c1bc17ee8869f4e496cd375d86e1ff8e",
-      "evidence": "In place on Chromium and WebKit, partial gesture selects nothing new and preserves all four chosen days and tray. Add dark date and visit label contrast; keep calendar bounds and transport assertions.",
+      "digest": "be4e2006a1d715ec97b18858196621dba4e3dad6bd5019afcae189e3cdecd68d",
+      "evidence": "In place on Chromium and WebKit, partial gesture selects nothing new and preserves all four chosen days and tray. Add dark date and visit label contrast; keep calendar bounds and transport assertions, including narrow SK and EN with wider glyphs.",
       "approvedContract": "Drag below acceptance threshold leaves the selection open; selected days and visit texts remain legible.",
       "securityPreserved": true
     },
