@@ -15,7 +15,9 @@
     "qa-impact-core.test.mjs": "c273748fcc4d8f91679974b02a94d5f056b3a5d1048adb8e8d283da837221fb6",
     "qa-impact-ci.test.mjs": "eb8d0bdca525c8c635bf60e064a45a90e93812163c6f835b812f78a7eaf0034d",
     "qa-source-graph.test.mjs": "02684c3158b47f1b698d1d6cc6d934bc240e8403fb2d2ff82d24275fcbad498e",
-    "qa-test-sync.test.mjs": "ba51df15df304bfbcea1c39d8c7adffc6e56e38ec01e89104978dbf92ceceb47"
+    "qa-test-sync.test.mjs": "ba51df15df304bfbcea1c39d8c7adffc6e56e38ec01e89104978dbf92ceceb47",
+    "qa-github-evidence.mjs": "2cff97b150023435dbbcd1a191d3f1fef32a0ae5ff9b7c383fad845d98554010",
+    "qa-github-evidence.test.mjs": "ac6d535b8c86e8d344554c633a4a37db37774a53143ec68fcac138409970f7d6"
   },
   "sourceCommit": "dbc87a15b707721efa170b1b9cdb7b82291655fc"
 }

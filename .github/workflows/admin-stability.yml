@@ -12,6 +12,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
+  actions: read
+  pull-requests: read
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -45,7 +47,7 @@ jobs:
           QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
         run: node scripts/qa-test-sync.mjs "$BASE_SHA" "$HEAD_SHA"
       - name: Verify QA impact selector
-        run: node --test scripts/qa-customer-dependencies.test.mjs
+        run: node --test scripts/qa-customer-dependencies.test.mjs scripts/qa-github-evidence.test.mjs
         env:
           QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
       - name: Reuse pinned jsdom26.1.0-ts5.8.3-pglite0.5.10
@@ -81,6 +83,13 @@ jobs:
         with:
           path: ${{ runner.temp }}/qa-customer-unit-cache
           key: qa-customer-unit-${{ steps.qa-profile-keys.outputs.base }}
+      - name: Recover observations from the exact merged base on cache miss
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && steps.qa-dependencies.outputs.cache-hit != 'true' && steps.qa-profile-keys.outputs.base != 'unavailable'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          QA_DEPENDENCY_EVIDENCE: ${{ runner.temp }}/qa-customer-unit-cache/evidence.json
+        run: node scripts/qa-github-evidence.mjs .github/workflows/admin-stability.yml unit ${{ steps.qa-profile-keys.outputs.base }}
       - name: Select QA scope from exact candidate diff
         id: impact
         shell: bash
@@ -497,7 +506,16 @@ jobs:
           QA_PROFILE_DIR: ${{ runner.temp }}/qa-customer-unit-observations
           QA_DEPENDENCY_EVIDENCE: ${{ runner.temp }}/qa-customer-unit-cache/evidence.json
           QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
+          QA_PROFILE_EXPECTED_KEY: ${{ steps.qa-profile-keys.outputs.head }}
+          QA_OBSERVATION_PR: ${{ github.event.pull_request.number }}
         run: node scripts/qa-profile-dependencies.mjs --assemble unit "${{ runner.temp }}/qa-customer-unit-cache/evidence.json"
+      - name: Publish exact successful observations for the next merged base
+        if: success() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && steps.qa-profile.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-observations-unit-${{ steps.qa-profile-keys.outputs.head }}
+          path: ${{ runner.temp }}/qa-customer-unit-cache/evidence.json
+          retention-days: 2
       - name: Save exact successful dependency evidence
         if: success() && steps.qa-profile.outputs.ready == 'true'
         uses: actions/cache/save@v4
@@ -536,7 +554,7 @@ jobs:
           QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
         run: node scripts/qa-test-sync.mjs "$BASE_SHA" "$HEAD_SHA"
       - name: Verify QA impact selector
-        run: node --test scripts/qa-customer-dependencies.test.mjs
+        run: node --test scripts/qa-customer-dependencies.test.mjs scripts/qa-github-evidence.test.mjs
         env:
           QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
       - name: Reuse pinned playwright1.62.1-pngjs7.0.0
@@ -579,6 +597,13 @@ jobs:
         with:
           path: ${{ runner.temp }}/qa-customer-browser-cache
           key: qa-customer-browser-${{ steps.qa-profile-keys.outputs.base }}
+      - name: Recover observations from the exact merged base on cache miss
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && steps.qa-dependencies.outputs.cache-hit != 'true' && steps.qa-profile-keys.outputs.base != 'unavailable'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          QA_DEPENDENCY_EVIDENCE: ${{ runner.temp }}/qa-customer-browser-cache/evidence.json
+        run: node scripts/qa-github-evidence.mjs .github/workflows/admin-stability.yml browser ${{ steps.qa-profile-keys.outputs.base }}
       - name: Select QA scope from exact candidate diff
         id: impact
         shell: bash
@@ -685,7 +710,16 @@ jobs:
           QA_PROFILE_DIR: ${{ runner.temp }}/qa-customer-browser-observations
           QA_DEPENDENCY_EVIDENCE: ${{ runner.temp }}/qa-customer-browser-cache/evidence.json
           QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
+          QA_PROFILE_EXPECTED_KEY: ${{ steps.qa-profile-keys.outputs.head }}
+          QA_OBSERVATION_PR: ${{ github.event.pull_request.number }}
         run: node scripts/qa-profile-dependencies.mjs --assemble browser "${{ runner.temp }}/qa-customer-browser-cache/evidence.json"
+      - name: Publish exact successful observations for the next merged base
+        if: success() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && steps.qa-profile.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-observations-browser-${{ steps.qa-profile-keys.outputs.head }}
+          path: ${{ runner.temp }}/qa-customer-browser-cache/evidence.json
+          retention-days: 2
       - name: Save exact successful dependency evidence
         if: success() && steps.qa-profile.outputs.ready == 'true'
         uses: actions/cache/save@v4

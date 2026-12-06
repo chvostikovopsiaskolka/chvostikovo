@@ -45,6 +45,13 @@ if(process.argv[1]&&pathToFileURL(path.resolve(process.argv[1])).href===import.m
   if(execFileSync('git',['diff','--name-only','HEAD','--'],{encoding:'utf8'}).trim())throw Error('Tracked inputs changed during profiling');
   if(process.env.QA_PROFILE_EXPECTED_KEY&&profileKey(ctx,group)!==process.env.QA_PROFILE_EXPECTED_KEY)throw Error('Inputs changed during dependency profiling');
   const dom=records(path.join(process.env.QA_PROFILE_DIR,'dom')),plan=process.env.QA_PLAN_FILE&&fs.existsSync(process.env.QA_PLAN_FILE)?JSON.parse(fs.readFileSync(process.env.QA_PLAN_FILE)):null,previous=plan?.mode==='scoped'?JSON.parse(fs.readFileSync(process.env.QA_DEPENDENCY_EVIDENCE)):null;
-  const evidence=assemble(ctx,group,{io:records(path.join(process.env.QA_PROFILE_DIR,'io')),dom:dom.filter(r=>r.type!=='native-inventory'),native:dom.filter(r=>r.type==='native-inventory'),plan,previous});fs.mkdirSync(path.dirname(output),{recursive:true});fs.writeFileSync(output,JSON.stringify(evidence)+'\n');if(process.env.GITHUB_OUTPUT)fs.appendFileSync(process.env.GITHUB_OUTPUT,'ready=true\n');console.log(JSON.stringify({group,commands:evidence.groups[group].length,verified:evidence.groups[group].filter(e=>e.verified).length}));
+  const evidence=assemble(ctx,group,{io:records(path.join(process.env.QA_PROFILE_DIR,'io')),dom:dom.filter(r=>r.type!=='native-inventory'),native:dom.filter(r=>r.type==='native-inventory'),plan,previous});
+  const artifactKey=process.env.QA_PROFILE_EXPECTED_KEY;
+  if(/^[a-f0-9]{64}$/.test(artifactKey||'')&&/^[1-9][0-9]*$/.test(process.env.QA_OBSERVATION_PR||'')){
+   evidence.artifactKey=artifactKey;
+   evidence.pullRequest=Number(process.env.QA_OBSERVATION_PR);
+   evidence.testedTree=execFileSync('git',['rev-parse',ctx.ref+'^{tree}'],{encoding:'utf8'}).trim();
+  }
+  fs.mkdirSync(path.dirname(output),{recursive:true});fs.writeFileSync(output,JSON.stringify(evidence)+'\n');if(process.env.GITHUB_OUTPUT)fs.appendFileSync(process.env.GITHUB_OUTPUT,'ready=true\n');console.log(JSON.stringify({group,commands:evidence.groups[group].length,verified:evidence.groups[group].filter(e=>e.verified).length}));
  }else throw Error('Use --key GROUP or --assemble GROUP OUTPUT');
 }

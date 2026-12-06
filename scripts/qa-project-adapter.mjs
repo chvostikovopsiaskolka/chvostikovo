@@ -10,7 +10,12 @@ export const approvedScopeVersion=1,scopeAccepted=true;
 export const reviewGroups=['review-unit','review-browser'];
 export {dependencyRuntime};
 function rows(ctx,group){
- const evidence=JSON.parse(readFileSync(process.env.QA_DEPENDENCY_EVIDENCE,'utf8'));
+ const file=process.env.QA_DEPENDENCY_EVIDENCE;
+ if(!file)throw Error('Dependency evidence unavailable: no configured file');
+ let raw;try{raw=readFileSync(file,'utf8');}catch(error){
+  throw Error('Dependency evidence unavailable: '+(error.code==='ENOENT'?'cache file missing':'cannot read cache file'));
+ }
+ let evidence;try{evidence=JSON.parse(raw);}catch{throw Error('Dependency evidence unavailable: malformed JSON');}
  return dependencyInventory(ctx,group,evidence,dependencyRuntime(group));
 }
 export function inventory(ctx,group='unit'){
