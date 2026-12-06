@@ -10,7 +10,15 @@ export const approvedScopeVersion=1,scopeAccepted=true;
 export const reviewGroups=['review-unit','review-browser'];
 export {dependencyRuntime};
 function rows(ctx,group){
- const evidence=JSON.parse(readFileSync(process.env.QA_DEPENDENCY_EVIDENCE,'utf8'));
+ const location=process.env.QA_DEPENDENCY_EVIDENCE;
+ if(!location)throw Error('Dependency evidence path not configured');
+ let source;
+ try{source=readFileSync(location,'utf8');}catch(error){
+  if(error.code==='ENOENT')throw Error('Dependency evidence cache miss: file absent');
+  throw Error('Dependency evidence cannot be read');
+ }
+ let evidence;
+ try{evidence=JSON.parse(source);}catch{throw Error('Dependency evidence cache contains invalid JSON');}
  return dependencyInventory(ctx,group,evidence,dependencyRuntime(group));
 }
 export function inventory(ctx,group='unit'){
