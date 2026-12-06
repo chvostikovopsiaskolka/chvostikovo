@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "24fbd98dc1689ab433477a1440d6ed096eb9b21b",
-  "fingerprint": "6a07974d769820e7b4d1debda98ef11bc2e9e84f165958b958d85a6653cffecb",
+  "fingerprint": "b18ee8e3e78b9a4c12fbabba37f7449906025195bdbefc0abf47b97f00dce2f7",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "App visual contrast and calendar, dock destinations, packaged Android Back, one-time optional interactive login persistence. No new data access, signed AAB, Android build, booking rules, or any passport feature.",
@@ -170,9 +170,11 @@
     },
     {
       "path": "tests/customer-en-nav-bulletins-v422-browser.cjs",
-      "status": "current",
-      "digest": "f443434bd5acd157a846497f847cb4871ac6b8576e47596e49bea404e6164538",
-      "evidence": "Current fixture retained unchanged from exact production base."
+      "status": "updated",
+      "digest": "7aec4af9666454599209cb677be5ca45ac5ef2697c90300f135c3843a58cd898",
+      "evidence": "The fixed EN booking date is rendered without the year; assert thinner painted transport pill with unchanged color and preserved 44px controls; retain booking, transport, localization and announcement behavior checks.",
+      "approvedContract": "The fixed EN booking date is rendered without the year; assert thinner painted transport pill with unchanged color and preserved 44px controls; retain booking, transport, localization and announcement behavior checks.",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-en-ui-v420-browser.cjs",

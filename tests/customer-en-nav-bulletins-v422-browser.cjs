@@ -77,8 +77,8 @@ async function customerUpdateV477(browser,engine,dogs,width){
    await noTransport.focus();await noTransport.press('Tab');await page.keyboard.press('Shift+Tab');await expect(noTransport).toBeFocused();
    assert(await noTransport.evaluate(b=>b.matches(':focus-visible')&&getComputedStyle(b).outlineWidth==='2px'));
    await expect(noTransport).toBeVisible();
-   const selectedTransportPaint=el=>{const s=getComputedStyle(el);return [s.backgroundColor,s.color,s.textShadow,parseFloat(s.webkitTextStrokeWidth)];};
-   const expectedTransportPaint=['rgb(255, 116, 22)','rgb(255, 255, 255)','none',0];
+   const selectedTransportPaint=el=>{const s=getComputedStyle(el);const fill=getComputedStyle(el,'::before');return [fill.backgroundColor,s.color,s.textShadow,parseFloat(s.webkitTextStrokeWidth),parseFloat(fill.top),parseFloat(fill.bottom)];};
+   const expectedTransportPaint=['rgb(255, 116, 22)','rgb(255, 255, 255)','none',0,5,5];
    const activeDockOrange=await page.locator('#navBooking').evaluate(el=>getComputedStyle(el).backgroundColor);
    assert.equal(activeDockOrange,'rgb(255, 116, 22)','active booking dock remains unchanged');
    assert.deepEqual(await noTransport.evaluate(selectedTransportPaint),expectedTransportPaint);
@@ -149,7 +149,7 @@ async function customerUpdateV477(browser,engine,dogs,width){
    await available.click();await page.waitForTimeout(120);
    const selected=page.locator('#bookingPickerTaxiByDayV91 .design-selected-day');
    assert(await selected.count()>0,'selected date appears');
-   await expect(selected.first().locator('.selected-day-head-v462 > strong')).toHaveText(/^(Mon|Tue|Wed|Thu|Fri) \d{1,2}\/\d{1,2}\/\d{2}$/);
+   await expect(selected.first().locator('.selected-day-head-v462 > strong')).toHaveText('Wed 25/11');
    assert.match(await selected.first().locator('[data-taxi-toggle]').first().innerText(),/With ride/);
    assert.match(await page.locator('#designSelectedDaysTitle').innerText(),/Selected days/);
    await selected.first().locator('[data-taxi-toggle]').first().click();
