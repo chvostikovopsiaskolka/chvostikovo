@@ -1,10 +1,10 @@
 {
   "version": 1,
   "base": "24fbd98dc1689ab433477a1440d6ed096eb9b21b",
-  "fingerprint": "f5f748f823b29ca398cc2c038fcc39c399d8a2353c8a2b3d8ff608aec0e19b6a",
+  "fingerprint": "6a07974d769820e7b4d1debda98ef11bc2e9e84f165958b958d85a6653cffecb",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "App visual contrast and calendar, dock destinations, packaged Android Back, one-time optional interactive login persistence, existing-account Bella-only read-only pilot on a dedicated screen with the dock. No new data access, signed AAB, Android build, booking rules, or public passport.",
+  "scopeEvidence": "App visual contrast and calendar, dock destinations, packaged Android Back, one-time optional interactive login persistence. No new data access, signed AAB, Android build, booking rules, or any passport feature.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -13,7 +13,7 @@
     "applied": [
       {
         "reference": "QA-SCOPE-01",
-        "decision": "Use existing auth and booking, dock, Bella isolation and vaccine browser fixtures. Keep existing functional, privacy, permissions, submission and mandatory CI cases."
+        "decision": "Use existing auth and booking, dock and vaccine browser fixtures. Keep existing functional, privacy, permissions, submission and mandatory CI cases."
       }
     ]
   },
@@ -151,9 +151,9 @@
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
       "status": "updated",
-      "digest": "b33f4048e21da0f53fed17cfac3e80d474d2ef11559b2efeeeafe80a71cb0562",
-      "evidence": "Existing hashed specific active account opens a dedicated Bella passport page with the dock, X and Android Back; switching to another dog/logout clears it. Retain all other public/assistant, dates and booking checks.",
-      "approvedContract": "Existing hashed specific active account opens a dedicated Bella passport page with the dock, X and Android Back; switching to another dog/logout clears it. Retain all other public/assistant, dates and booking checks.",
+      "digest": "c0a69e42d4e1d70355b9cf7770e7068db330f6a39726e400bb6f83a0684360af",
+      "evidence": "Theme and selection contrast; retain original public/assistant isolation, dates and booking checks. No new pilot.",
+      "approvedContract": "Theme and selection contrast; retain original public/assistant isolation, dates and booking checks. No new pilot.",
       "securityPreserved": true
     },
     {

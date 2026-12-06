@@ -35,8 +35,6 @@
       const top=visibleLayers().at(-1);
       if(top?.id.startsWith('customerBulletin'))return closeButton(top)?()=>closeButton(top).click():null;
       if(top)return closeButton(top)?customerOverview:null;
-      const passportBack=document.getElementById('customerPassportBackV500');
-      if(visible(passportBack))return ()=>passportBack.click();
       return state.activeTab==='booking'?null:customerOverview;
     }
     const authBack=document.getElementById('authBackV403');

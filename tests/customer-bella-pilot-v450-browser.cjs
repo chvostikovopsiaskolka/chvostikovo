@@ -54,7 +54,6 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    assert.equal(await onePlace.locator('.bella-capacity-v450').count(),0,'pair needs two places');
  }
  assert(Math.abs(parseFloat(await page.locator('.booking-day-v37[data-date="2026-11-30"] .bella-capacity-v450>i').evaluate(el=>el.style.width))-200/11)<.01);
- assert.equal(await page.locator('#customerPassportOpenV500').count(),0,'ordinary active accounts never see the passport');
  // Ordinary active accounts receive the approved public overview immediately.
  await page.evaluate(()=>{window.__noticeFixture=[{id:61,active:true,title:'Otváracie dni počas sviatkov 🟢🔴',body:'Fixture',image_path:'fixture/notice.png',overview_text:'Krátky popis.',valid_from:'2020-01-02',show_in_overview:true},{id:62,active:true,title:'Ďalší oznam',body:'Fixture',valid_from:'2020-01-01',show_in_overview:true}];return loadAnnouncements(true);});
  assert.equal(await page.locator('#customerNoticeOverviewV376').getAttribute('data-pilot-v453'),'true');
@@ -62,28 +61,6 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await meter.waitFor({state:'visible'});
  await page.waitForFunction(()=>document.documentElement.classList.contains('overview-pilot-active-v457'));
  assert.equal(await count(),0,'overview-only account has no Bella');
- const passportTrigger=page.locator('#customerPassportOpenV500');
- const passport=page.locator('#customerPassportV500');
- await passportTrigger.waitFor({state:'visible'});
- await passportTrigger.click();
- await passport.waitFor({state:'visible'});
- assert.equal(await passport.locator('.passport-vaccine').count(),3,'Bella has three tracked vaccination rows');
- assert.match(await passport.locator('.passport-identity').textContent(),/Bella/);
- assert.equal(await page.locator('#customerPassportPageV500[aria-labelledby=customerPassportTitleV500]').count(),1,'separate in-app page');
- assert(await page.locator('.bottom-nav').isVisible(),'passport keeps the bottom dock available');
- assert.equal(await page.locator('#bookingDockDogV485').getAttribute('aria-current'),'page');
- const nativeBack=await page.evaluate(()=>document.dispatchEvent(new CustomEvent('chvo-native-back',{cancelable:true})));
- assert.equal(nativeBack,false,'Android system Back returns from passport without exiting');
- await passportTrigger.click();await passport.waitFor({state:'visible'});
- await page.locator('#customerPassportBackV500').click();
- assert.equal(await passport.count(),0,'no private contents left in the closed dialog');
- if(dogs===2){
-   await page.evaluate(()=>{state.selectedDogId=2;renderAll()});
-   assert.equal(await passportTrigger.count(),0,'pilot applies only to the selected Bella profile');
-   await page.evaluate(()=>{state.selectedDogId=1;renderAll()});
-   await passportTrigger.waitFor({state:'visible'});
- }
-
  const previewNotice=page.locator('#customerNoticeOverviewV376');
  const previewFirst=previewNotice.locator('[data-announcement-id="61"]');
  await page.waitForFunction(()=>document.getElementById('customerNoticeOverviewV376')?.dataset.pilotV453==='true');
@@ -363,8 +340,6 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.evaluate(()=>{window.closeBookingPickerV305();state.session.user.id='synthetic-bella-owner';renderAll();clearSession();});
  await page.waitForTimeout(100);
  assert.equal(await count(),0,'late digest must not remount after logout');
- assert.equal(await passportTrigger.count(),0,'late digest cannot remount the passport after logout');
- assert.equal(await passport.count(),0);
  assert.equal(await meter.count(),0,'logout cannot retain or remount private meter');
  assert.equal(await page.locator('.bella-capacity-v450').count(),0);
  assert.deepEqual(errors,[]);
