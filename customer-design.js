@@ -125,6 +125,7 @@
     el.dataset.friendKey = String(dog.dog_id || dog.key || dog.name);
     // Keep the tile dimensions stable without a paw over real photo uploads.
     // Non-photo / consent-hidden friends retain the pre-existing paw marker.
+    if (!dog.anonymous && !dog.photo_url) el.dataset.namedFallback='true';
     if (dog.photo_url) {
       const img = document.createElement('img');
       img.alt = dog.name || 'Psík'; img.decoding='async'; img.loading='eager'; img.fetchPriority='low';

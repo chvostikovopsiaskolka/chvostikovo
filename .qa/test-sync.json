@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "36faf989f4c088266459156486733515a2cdcd54",
-  "fingerprint": "02caf2f233e109b019141d3a50ffd726fd8bca70b01b08c3c5c9314ca81f07bd",
+  "fingerprint": "b540334792e986f8e3fb32c2dfd3c7d17c63f09bbf3226ef65ea0cd389bcc914",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Approved bounded booking tray and plum palette with two-theme vaccine and pass contrasts, UI-only settings grouping, owned dog avatar and mild dock optics. Existing reservation, dog access, camera, vaccine, preference and pass storage contracts preserved.",
@@ -241,7 +241,7 @@
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
       "status": "updated",
-      "digest": "a311181e2376813279efcd7ff52588a173237aef6f465f218b01acfe691939cc",
+      "digest": "4029e9d50cd76d87ec89f2df5ed9c047ddc8486b80131e4bcb87402f2c63bc18",
       "evidence": "Preserve existing fixtures; verify new App settings grouping, three vaccine status contrasts, owned photo and original fallback, date and visit cards in dark, independent tray scroll with two complete rows, month-end, keyboard and dock geometry.",
       "approvedContract": "Approved compact booking tray and visual revisions, retaining operational and accessibility assertions.",
       "securityPreserved": true

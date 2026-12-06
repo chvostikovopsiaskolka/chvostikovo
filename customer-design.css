@@ -1743,26 +1743,26 @@ html.customer-winter-v480 #designNearest::after{
  content:"";position:absolute;inset-block-start:-9px;inset-inline-end:-2px;z-index:2;pointer-events:none;
  inline-size:46px;block-size:46px;background:var(--customer-winter-wreath) center/contain no-repeat;transform:rotate(14deg);
 }
-html.customer-winter-v480 :is(#bookingDogDetailsOpenV242,.dual-dog-picture-v241):has(img){overflow:visible!important}
-html.customer-winter-v480 :is(.design-friend-strip,.design-classmates-v477) .design-friend-photo.design-photo-ready-v404{position:relative;overflow:visible}
+html.customer-winter-v480 :is(#bookingDogDetailsOpenV242:has(img,#bookingDogAvatar.dog-photo-missing-v412),.dual-dog-picture-v241:is(:has(img),.dog-photo-missing-v412)){overflow:visible!important}
+html.customer-winter-v480 :is(.design-friend-strip,.design-classmates-v477) .design-friend-photo:is(.design-photo-ready-v404,[data-named-fallback="true"]){position:relative;overflow:visible}
 html.customer-winter-v480 :is(.design-friend-strip,.design-classmates-v477) .design-friend-photo.design-photo-ready-v404 img{border-radius:inherit}
-html.customer-winter-v480 :is(#bookingDogDetailsOpenV242,.dual-dog-picture-v241):has(img)::after,
-html.customer-winter-v480 :is(.design-friend-strip,.design-classmates-v477) .design-friend-photo.design-photo-ready-v404::after{
+html.customer-winter-v480 :is(#bookingDogDetailsOpenV242:has(img,#bookingDogAvatar.dog-photo-missing-v412),.dual-dog-picture-v241:is(:has(img),.dog-photo-missing-v412))::after,
+html.customer-winter-v480 :is(.design-friend-strip,.design-classmates-v477) .design-friend-photo:is(.design-photo-ready-v404,[data-named-fallback="true"])::after{
  content:"";position:absolute;pointer-events:none;z-index:2;
  /* Put the brim across the rounded top-right shoulder, with the pom-pom outside the frame. */
  inline-size:clamp(35px,34%,49px);aspect-ratio:16/11;inset-block-start:-6px;inset-inline-end:-9px;
  background:var(--customer-winter-hat) center/contain no-repeat;transform:rotate(15deg);filter:drop-shadow(0 1px 1px #35151248);
 }
-html.customer-winter-v480 #bookingDogDetailsOpenV242:has(img)::after{inline-size:clamp(45px,36%,57px);inset-block-start:-8px;inset-inline-end:-10px}
-html.customer-winter-v480 :is(.design-friend-strip,.design-classmates-v477) .design-friend-photo.design-photo-ready-v404::after{inline-size:clamp(25px,53%,34px);inset-block-start:-12px;inset-inline-end:-4px}
+html.customer-winter-v480 #bookingDogDetailsOpenV242:has(img,#bookingDogAvatar.dog-photo-missing-v412)::after{inline-size:clamp(45px,36%,57px);inset-block-start:-8px;inset-inline-end:-10px}
+html.customer-winter-v480 :is(.design-friend-strip,.design-classmates-v477) .design-friend-photo:is(.design-photo-ready-v404,[data-named-fallback="true"])::after{inline-size:clamp(25px,53%,34px);inset-block-start:-12px;inset-inline-end:-4px}
 @media(forced-colors:active){
  html.customer-winter-v480.customer-design #bookingPickerV37 #bookingPickerDaysV37:has(> .calendar-month-v438[data-month$="-12"]),
  html.customer-winter-v480.customer-design #bookingPickerV37 #bookingPickerDaysV37 .calendar-month-pane-v445[data-month$="-12"]{background-image:none!important}
  html.customer-winter-v480 .customer-winter-lights-v479,
  html.customer-winter-v480 #customerWinterStockings,
  html.customer-winter-v480 #designNearest::after,
- html.customer-winter-v480 :is(#bookingDogDetailsOpenV242,.dual-dog-picture-v241):has(img)::after,
- html.customer-winter-v480 :is(.design-friend-strip,.design-classmates-v477) .design-friend-photo.design-photo-ready-v404::after{display:none}
+ html.customer-winter-v480 :is(#bookingDogDetailsOpenV242:has(img,#bookingDogAvatar.dog-photo-missing-v412),.dual-dog-picture-v241:is(:has(img),.dog-photo-missing-v412))::after,
+ html.customer-winter-v480 :is(.design-friend-strip,.design-classmates-v477) .design-friend-photo:is(.design-photo-ready-v404,[data-named-fallback="true"])::after{display:none}
 }
 
 /* Overview booking CTA and five equal dock targets; keep the existing modality/safe areas. */
@@ -1948,8 +1948,9 @@ html[data-customer-theme="dark"] #authView .signup-phone-field{background:var(--
 html[data-customer-theme="dark"] #authView .signup-phone-field #signupPhonePrefix{background:var(--theme-raised)!important;color:var(--theme-ink)!important;border:0!important;border-inline-end:1px solid var(--theme-border)!important;box-shadow:none!important;border-radius:0!important}
 html[data-customer-theme="dark"] #authView .signup-phone-field #signupPhone{background:transparent!important;border:0!important;box-shadow:none!important}
 html[data-customer-theme="dark"] #loading.loading-screen.loading-concept:not(.in-app){background:var(--theme-page)!important}
-html[data-customer-theme="dark"] #loading .customer-boot-paws-v474 svg{fill:#eba2ca;opacity:.67}
+html[data-customer-theme="dark"] #loading .customer-boot-paws-v474 svg{fill:#eba2ca}
 html[data-customer-theme="dark"] #loading .customer-boot-paws-v474 svg:nth-child(even){fill:#eeb581}
+@media(prefers-reduced-motion:reduce){html[data-customer-theme="dark"] #loading .customer-boot-paws-v474 svg{opacity:.33}}
 html[data-customer-theme="dark"] :is(#loading,#authView) .customer-aria-outline-v483 path{fill:#3a2a3d;stroke:#d69aba}
 html[data-customer-theme="dark"] :is(#loading,#authView) .customer-aria-bubble-v482{color:var(--theme-ink)}
 html[data-customer-theme="dark"] :is(#loading,#authView) .customer-aria-bubble-v482 strong{color:var(--theme-pink)}

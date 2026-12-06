@@ -91,7 +91,9 @@ async function assertWinter({page,errors},w,locale='sk'){
     assert.equal(hats.length,2);
     assert(hats.every(i=>i.w>=25&&i.pixels>0&&i.hat.includes('data:image/svg+xml')),'every visible portrait gets the same hat');
     assert(await roster.locator('.design-friend-photo:not(:has(img))').count()>=1,'fixture includes a visible no-photo tile');
-    assert((await roster.locator('.design-friend-photo:not(:has(img))').evaluateAll(photos=>photos.map(photo=>getComputedStyle(photo,'::after').backgroundImage))).every(image=>image==='none'),'paw-only and anonymous tiles remain undecorated');
+    const placeholders=await roster.locator('.design-friend-photo:not(:has(img))').evaluateAll(photos=>photos.map(photo=>({named:photo.dataset.namedFallback==='true',hat:getComputedStyle(photo,'::after').backgroundImage})));
+    assert(placeholders.some(p=>p.named),'a visible dog without a photo keeps its named fallback');
+    assert(placeholders.every(p=>p.named?p.hat.includes('data:image/svg+xml'):p.hat==='none'),'named fallback gets a hat; anonymous markers remain unchanged');
   };
   await verifyRosterHats('.design-friend-strip');
   await page.screenshot({path:path.join(out,`winter-${typeName(page)}-${w}-${locale}-${await ownPhotos.count()}dogs.png`),animations:'disabled'});
@@ -497,7 +499,16 @@ async function assertDarkAppearance(browser,engine){
  const boot=await fixture(browser,0,320,engine,'',{coldBoot:true,beforeNavigate:p=>p.emulateMedia({colorScheme:'dark',reducedMotion:'reduce'})});
  try{
   assert.equal(await boot.page.locator('html').getAttribute('data-customer-theme'),'dark');
-  assert.equal(await boot.page.locator('#loading .customer-boot-paws-v474 svg').count(),24);
+  const paws=boot.page.locator('#loading .customer-boot-paws-v474 svg');
+  assert.equal(await paws.count(),24);
+  assert(await paws.evaluateAll(nodes=>nodes.every(e=>getComputedStyle(e).animationName==='none'&&Number(getComputedStyle(e).opacity)===.33)));
+  await boot.page.emulateMedia({colorScheme:'dark',reducedMotion:'no-preference'});
+  assert(await paws.evaluateAll(nodes=>{
+   const late=nodes.at(-1),a=late.getAnimations()[0];if(!a)return false;
+   a.pause();a.currentTime=0;
+   return Number(getComputedStyle(late).opacity)===0;
+  }),'dark late paw is invisible before its first animation step (no all-paws flash)');
+
   assert.equal(await boot.page.locator('#loading').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(33, 25, 35)');
  }finally{await boot.context.close();}
  console.log('PASS dark preference, independent device scheme, Settings, login/signup, notice focus and original boot paws',engine);
@@ -563,7 +574,9 @@ async function assertPlumSurfaces(browser,engine){
   assert(contrast(...peer)>=4.5,'classmates are legible, with a matte surface');
   assert.equal(await page.locator('#customerDesignModal .design-modal-card>header').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(48, 38, 51)');
   const withoutPhoto=page.locator('#customerDesignModal .design-roster-row').filter({hasText:'Fixture No Photo'}).locator('.design-friend-photo');
-  assert.equal(await withoutPhoto.evaluate(e=>getComputedStyle(e,'::after').content),'none','no Christmas hat on fallback paw or unavailable photos');
+  await page.locator('html.customer-winter-v480').waitFor();
+  assert.match(await withoutPhoto.evaluate(e=>getComputedStyle(e,'::after').backgroundImage),/data:image\/svg/,'named fallback paw gets a seasonal hat without disclosing any photo');
+  assert.equal(await withoutPhoto.locator('img').count(),0);
   assert.deepEqual(errors,[]);
   console.log('PASS plum vaccination statuses, progress/date contrast, owned avatar and visits',engine);
  }finally{await context.close();}
