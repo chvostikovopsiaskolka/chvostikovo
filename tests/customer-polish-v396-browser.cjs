@@ -42,7 +42,20 @@ const {chromium,webkit}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'
    assert(await page.evaluate(()=>window.__bubble===document.querySelector('#supportMessageThreadV52').firstChild&&window.__avatar===document.querySelector('#supportChatStaffAvatarV180 img')),'unchanged messages and signed photo retain nodes');
    assert.equal(await page.locator('#supportMessageBodyV52').inputValue(),'Draft');
    await page.evaluate(()=>{state.data.messages[0].body='Edited';state.data.chat_staff_photo_url='https://inbox.fixture/storage/staff-two.jpg';renderMessages();});assert.equal(await page.locator('#supportMessageThreadV52 p').first().textContent(),'Edited');assert(await page.evaluate(()=>window.__avatar!==document.querySelector('#supportChatStaffAvatarV180 img')));
-   await page.evaluate(async()=>{const fetcher=window.fetch;window.fetch=async(url,options)=>String(url).includes('portal_terms_documents')?{ok:true,status:200,json:async()=>[{version:'test-v396',title:'Terms',body:'Fixture'}],text:async()=>JSON.stringify([{version:'test-v396',title:'Terms',body:'Fixture'}])}:fetcher(url,options);customerTermsReadV146=null;window.seedCustomerTermsAcceptancesV396('synthetic-browser','test-v396',[{dog_id:1,terms_version:'test-v396',accepted_at:'2026-10-28T12:00:00Z'}]);await window.openCustomerRulesV55();});
+   await page.evaluate(async()=>{
+    const fetcher=window.fetch,version='test-v396',accepted=[{dog_id:1,terms_version:version,accepted_at:'2026-10-28T12:00:00Z'}];
+    window.fetch=async(url,options)=>{
+     const endpoint=new URL(String(url),location.href).pathname.split('/').at(-1);
+     if(endpoint==='portal_terms_documents')return new Response(JSON.stringify([{version,title:'Terms',body:'Fixture'}]));
+     // Resume/bootstrap may run onboarding while the read-only rules open.
+     // Its RPC and the seeded cache must describe the same accepted document.
+     if(endpoint==='portal_sync_owner_terms_v254'&&JSON.parse(options?.body||'{}').p_terms_version===version)return new Response(JSON.stringify(accepted));
+     return fetcher(url,options);
+    };
+    customerTermsReadV146=null;
+    window.seedCustomerTermsAcceptancesV396('synthetic-browser',version,accepted);
+    await window.openCustomerRulesV55();
+   });
    assert.match(await page.locator('#schoolRulesAcceptedV55').innerText(),/Potvrdené dňa.*13:00/,'real onboarding acceptance reused in the active terms header');
    await page.locator('#schoolRulesCloseV55').click();
    assert.equal(await page.evaluate(()=>window.__calls.filter(u=>u.includes('portal_terms_acceptances?')).length),0,'no duplicate acceptance read');
