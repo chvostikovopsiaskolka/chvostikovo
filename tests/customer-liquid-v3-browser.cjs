@@ -333,16 +333,16 @@ async function assertHotfixV487(browser,engine){
     const trigger=page.locator('#'+id),panel=page.locator('#bookingDockMenuV485');
     const clean=async()=>{const v=await panel.locator('.booking-dock-close').evaluate(e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();return{outline:s.outlineStyle,border:s.borderTopWidth,bg:s.backgroundColor,shadow:s.boxShadow,w:r.width,h:r.height,text:e.textContent,label:e.getAttribute('aria-label')};});assert.equal(v.outline,'none');assert.equal(v.border,'0px');assert.equal(v.bg,'rgba(0, 0, 0, 0)');assert.equal(v.shadow,'none');assert(v.w>=44&&v.h>=44);assert.equal(v.text,'×');assert.equal(v.label,locale==='en'?'Close':'Zavrieť');};
     await trigger.tap();await clean();
-    if(id==='bookingDockSettingsV485')assert(await panel.locator('.booking-dock-locale').evaluate(e=>e.previousElementSibling.contains(document.getElementById('bookingDockPushV485'))&&e.nextElementSibling.dataset.dockAction==='menuLogout'&&e.firstElementChild.matches('span')&&(()=>{const t=e.lastElementChild.getBoundingClientRect(),n=document.getElementById('bookingDockPushV485').getBoundingClientRect();return e.firstElementChild.getBoundingClientRect().left<t.left&&t.width===n.width&&t.height===n.height&&Math.abs(t.right-n.right)<1&&[...e.querySelectorAll('button')].every(b=>b.getBoundingClientRect().width>=24&&b.getBoundingClientRect().height>=44);})()),'Language label left, same track geometry on right below notifications and before sign-out');
+    if(id==='bookingDockSettingsV485')assert(await panel.locator('.booking-dock-locale').evaluate(e=>e.previousElementSibling.contains(document.getElementById('bookingDockPushV485'))&&e.nextElementSibling.matches('.booking-dock-theme')&&e.nextElementSibling.nextElementSibling.dataset.dockAction==='menuLogout'&&e.firstElementChild.matches('span')&&(()=>{const t=e.lastElementChild.getBoundingClientRect(),n=document.getElementById('bookingDockPushV485').getBoundingClientRect();return e.firstElementChild.getBoundingClientRect().left<t.left&&t.width===n.width&&t.height===n.height&&Math.abs(t.right-n.right)<1&&[...e.querySelectorAll('button')].every(b=>b.getBoundingClientRect().width>=24&&b.getBoundingClientRect().height>=44);})()),'Language label left, same track geometry on right below notifications and before Appearance and sign-out');
     await panel.screenshot({path:path.join(out,`menu-${id}-${engine}-${width}-${locale}.png`)});
     await panel.locator('.booking-dock-close').tap();assert(await panel.isHidden());
     await trigger.evaluate(e=>e.click());await clean();
     await page.keyboard.press('Tab');await page.keyboard.press('Shift+Tab');
-    assert(await panel.locator('.booking-dock-close').evaluate(e=>e===document.activeElement&&e.matches(':focus-visible')&&getComputedStyle(e).outlineStyle==='solid'&&parseFloat(getComputedStyle(e).outlineWidth)>=2),'real keyboard focus remains visible');
+    assert(await panel.locator('.booking-dock-close').evaluate(e=>e===document.activeElement&&e.matches(':focus-visible')&&getComputedStyle(e).outlineStyle==='none'&&getComputedStyle(e).textDecorationLine.includes('underline')),'real keyboard focus remains visible');
     await page.keyboard.press('Enter');assert(await panel.isHidden());
     // Keyboard activation of the invoker must also retain the initial indicator.
     await trigger.focus();await page.keyboard.press('Enter');
-    assert(await panel.locator('.booking-dock-close').evaluate(e=>e===document.activeElement&&getComputedStyle(e).outlineStyle==='solid'));
+    assert(await panel.locator('.booking-dock-close').evaluate(e=>e===document.activeElement&&getComputedStyle(e).outlineStyle==='none'&&getComputedStyle(e).textDecorationLine.includes('underline')));
     await page.keyboard.press('Escape');assert(await panel.isHidden());assert(await trigger.evaluate(e=>document.activeElement===e),'keyboard invoker focus restored');
    }
    assert.deepEqual(errors,[]);console.log('PASS v487 social glass/heading + both close controls touch/programmatic/keyboard',engine,width,locale);
@@ -440,9 +440,62 @@ async function assertCalendarGlow(browser,engine){
   }finally{await context.close();}
  }
 }
+async function assertDarkAppearance(browser,engine){
+ const sample=await fixture(browser,1,390,engine,'',{syntheticPhotos:true});
+ const {page,context,errors}=sample;
+ const theme=()=>page.locator('html').getAttribute('data-customer-theme');
+ const bg=()=>page.locator('body').evaluate(e=>getComputedStyle(e).backgroundColor);
+ const nav=await page.locator('.bottom-nav').boundingBox();
+ try{
+  await page.emulateMedia({colorScheme:'dark'});await page.locator('html[data-customer-theme="dark"]').waitFor();
+  assert.equal(await bg(),'rgb(23, 19, 28)');
+  await page.waitForSelector('.bottom-nav>.lg-v3-material',{state:'attached'});
+  assert.match(await page.locator('.bottom-nav>.lg-v3-material').evaluate(e=>getComputedStyle(e).backgroundColor),/^rgba?\(42, 35, 48/,'dark material cannot be a white dock underneath dark labels');
+  await page.locator('#bookingDockSettingsV485').evaluate(b=>b.click());
+  const menu=page.locator('#bookingDockMenuV485[open]');
+  assert.equal(await menu.locator('[data-customer-theme-choice="dark"]').getAttribute('aria-pressed'),'true');
+  await menu.locator('[data-customer-theme-choice="light"]').evaluate(b=>b.click());
+  assert.equal(await theme(),'light');
+  await page.emulateMedia({colorScheme:'light'});await page.emulateMedia({colorScheme:'dark'});
+  assert.equal(await theme(),'light','saved user choice wins');
+  await menu.locator('[data-customer-theme-choice="dark"]').evaluate(b=>b.click());
+  assert.equal(await menu.locator('[data-customer-theme-choice="dark"]').getAttribute('aria-pressed'),'true');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('chvo.customer.theme.v1')),'dark');
+  await page.locator('#bookingDockMenuV485').evaluate(e=>e.close());
+  assert.deepEqual(await page.locator('.bottom-nav').boundingBox(),nav);
+  await page.route(/\/storage\/v1\/object\/public\/chvostikovo-bulletin-public\/fixture\/dark-notice\.png$/,r=>r.fulfill({body:fs.readFileSync('loading-brand.png'),contentType:'image/png'}));
+  await page.evaluate(async()=>{window.__noticeFixture=[{id:61,active:true,title:'Oznam',body:'Text oznamu',image_path:'fixture/dark-notice.png',overview_text:'Podrobnosti',valid_from:'2020-01-02',show_in_overview:true}];await loadAnnouncements(true);});
+  await page.getByText('Otvoriť oznam',{exact:false}).first().evaluate(e=>e.click());
+  const close=page.locator('#customerBulletinArticleV229 .customer-bulletin-close-v229');
+  const paint=await close.evaluate(e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();return [s.outlineStyle,s.borderTopWidth,s.backgroundColor,r.height]});
+  assert.deepEqual(paint.slice(0,3),['none','0px','rgba(0, 0, 0, 0)']);assert(paint[3]>=44);
+  assert.equal(await page.locator('#customerBulletinArticleV229 .customer-bulletin-photo-v229').evaluate(e=>getComputedStyle(e).filter),'brightness(0.84)');
+  await close.evaluate(b=>b.click());
+  await page.evaluate(()=>showAuth('login'));
+  const login=await page.locator('#loginForm').evaluate(f=>({back:!!document.getElementById('authBackV403').getClientRects().length,signup:!!document.getElementById('showSignup').getClientRects().length,
+   diff:Math.abs(f.querySelector('.remember-row').getBoundingClientRect().top-document.getElementById('forgotPasswordBtn').getBoundingClientRect().top),
+   color:getComputedStyle(document.querySelector('#customerLocaleSwitchV408 button')).color}));
+  assert.equal(await bg(),'rgb(23, 19, 28)','pinned iPhone wallpaper stays on dark canvas in auth');
+  assert(login.back&&!login.signup&&login.diff<2);assert.equal(login.color,'rgb(255, 255, 255)');
+  await page.evaluate(()=>showAuth('signup'));
+  assert.equal(await page.locator('#signupPhonePrefix').evaluate(e=>getComputedStyle(e).borderLeftWidth),'0px');
+  await page.emulateMedia({colorScheme:'light'});
+  await page.reload({waitUntil:'domcontentloaded'});
+  assert.equal(await theme(),'dark','saved setting is applied on the next page load');
+  assert.deepEqual(errors,[]);
+ }finally{await context.close();}
+ const boot=await fixture(browser,0,320,engine,'',{coldBoot:true,beforeNavigate:p=>p.emulateMedia({colorScheme:'dark',reducedMotion:'reduce'})});
+ try{
+  assert.equal(await boot.page.locator('html').getAttribute('data-customer-theme'),'dark');
+  assert.equal(await boot.page.locator('#loading .customer-boot-paws-v474 svg').count(),24);
+  assert.equal(await boot.page.locator('#loading').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(23, 19, 28)');
+ }finally{await boot.context.close();}
+ console.log('PASS dark preference, independent device scheme, Settings, login/signup, notice focus and original boot paws',engine);
+}
 (async()=>{
  for(const type of process.env.V3_ENGINE==='webkit'?[webkit]:process.env.V3_ENGINE==='chromium'?[chromium]:[chromium,webkit]){
  let browser;const engine=type.name();
+ if(process.argv.includes('--theme-only')){browser=await launch(type);try{await assertDarkAppearance(browser,engine);}finally{await browser.close();}continue;}
  if(process.argv.includes('--glow-only')){browser=await launch(type);try{await assertCalendarGlow(browser,engine);}finally{await browser.close();}continue;}
  if(process.argv.includes('--dog-switch-only')){browser=await launch(type);try{await assertDogVisibilityV488(browser,engine);}finally{await browser.close();}continue;}
  if(process.argv.includes('--hotfix-only')){browser=await launch(type);try{await assertHotfixV487(browser,engine);await assertDogVisibilityV488(browser,engine);}finally{await browser.close();}continue;}
@@ -523,6 +576,7 @@ async function assertCalendarGlow(browser,engine){
  await context.close();
  if(dogs===1&&width===390&&!process.env.V3_BASELINE&&
     ((engine==='webkit'&&process.env.V3_LOW_CONTEXT)||engine==='chromium')){
+  await assertDarkAppearance(browser,engine);
   await assertCalendarGlow(browser,engine);
   await assertHotfixV487(browser,engine);
   await assertDogVisibilityV488(browser,engine);

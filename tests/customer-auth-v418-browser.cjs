@@ -2,6 +2,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const out=process.env.V3_SCREENSHOTS||'/tmp/chvo-v3-screenshots';fs.mkdirSync(out,{recursive:true});
 const {chromium,webkit}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'/playwright');
 const fixture=require('./liquid-v3-fixture.cjs');
+// The fixture already serves the real portrait. Wait for the lazy image's
+// current request before decoding: WebKit can cancel an earlier pending decode.
+async function waitForSignupPortrait(page){
+ await page.waitForFunction(()=>{const img=document.querySelector('.signup-aria-welcome-v478 img');return img?.complete&&img.naturalWidth===1024&&img.naturalHeight===893;});
+}
 async function coldBootProof(browser,engine){
  const records=[],failures=[],observe=process.argv.includes('--cold-observe');
  const check=(ok,message)=>{if(!ok)failures.push(message);};
@@ -86,11 +91,11 @@ async function coldBootProof(browser,engine){
   if(!process.argv.includes('--aria-only'))for(const width of [320,360,390,430]){
    const {page}=await fixture(browser,1,width,engine.name());
    await page.setViewportSize({width,height:540});
-   await page.route('**/customer-aria-welcome-v478.webp',route=>route.fulfill({path:'customer-aria-welcome-v478.webp',contentType:'image/webp'}));
    const welcome=page.locator('.signup-aria-welcome-v478');
    assert(await welcome.isHidden(),'signup welcome does not appear on the existing customer app');
    await page.evaluate(()=>{showAuth('signup');loading(false)});
    assert(await welcome.isVisible());
+   await waitForSignupPortrait(page);
    await welcome.locator('img').evaluate(async img=>{await img.decode();await Promise.all(img.getAnimations().map(a=>a.finished.catch(()=>{})));});
    const welcomeLayout=await welcome.evaluate(el=>{
     const row=el.getBoundingClientRect(),image=el.querySelector('img'),im=image.getBoundingClientRect(),bubble=el.querySelector('p').getBoundingClientRect();
@@ -160,6 +165,7 @@ async function coldBootProof(browser,engine){
     await page.emulateMedia({reducedMotion:motion});
     await page.evaluate(locale=>{window.ChvostikovoLocale.setLanguage(locale);showAuth('signup');loading(false)},locale);
     const row=page.locator('.signup-aria-welcome-v478'),head=row.locator('img'),bubble=row.locator('p');
+    await waitForSignupPortrait(page);
     await head.evaluate(img=>img.decode());
     await page.waitForTimeout(420);
     assert.equal(await bubble.textContent(),locale==='en'?'Just a few more details and you’re in daycare…':'Už len pár údajov a ste v škôlke…');

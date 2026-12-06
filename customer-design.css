@@ -1875,3 +1875,107 @@ html.customer-menu-compact-v436 #bookingTab #bellaOverviewScrollV454>#customerPo
 #bellaOverviewScrollV454>#customerNoticeOverviewV376{margin-block-start:18px}
 #bellaOverviewScrollV454>#notificationList{margin-block-start:14px}
 #bellaOverviewScrollV454>.customer-social-v223{margin-block-start:19px!important}
+
+/* Customer appearance uses the same dock menu and existing compact controls. */
+.booking-dock-theme{grid-template-columns:1fr auto;justify-content:space-between}
+.booking-dock-theme-choices{display:flex;align-items:center;gap:3px;padding:2px;background:#f3e5ee;border-radius:20px}
+.booking-dock-theme-choices button{min-height:32px;min-width:52px;padding:4px 7px;font:inherit;font-size:12px;border:0;border-radius:16px;background:transparent;color:inherit}
+.booking-dock-theme-choices button[aria-pressed=true]{background:#fff;color:#732f56;box-shadow:0 1px 3px #442d371d}
+.booking-dock-theme-choices button:focus-visible{outline:2px solid #bb6b98;outline-offset:-2px}
+
+/* Dark-theme overlays are scoped to the customer document; light variables and
+   all reservation/auth handlers stay on their original code path. */
+html[data-customer-theme="dark"]{
+ color-scheme:dark;--theme-page:#17131c;--theme-panel:#2c2531;--theme-raised:#362b3b;--theme-input:#241e2a;
+ --theme-border:#614e64;--theme-ink:#f8edf7;--theme-muted:#d2c3d2;--theme-pink:#ffb4db;--theme-accent:#ffc795;
+ --liquid-orange-v364:var(--theme-page);--liquid-panel-v364:var(--theme-panel);--liquid-surface-v364:var(--theme-panel);--liquid-shadow-v364:0 7px 22px #100c166b
+}
+html[data-customer-theme="dark"],html[data-customer-theme="dark"] body{background-color:var(--theme-page)!important;color:var(--theme-ink)!important}
+html[data-customer-theme="dark"] :is(#appView,#bookingTab,#dogTab,#menuTab,#messagesTab,#bellaOverviewScrollV454){background-color:transparent!important;color:var(--theme-ink)}
+html[data-customer-theme="dark"].customer-design :is(.card,#designTicket,#designMyBookings,#designNearest,#customerNoticeOverviewV376,.customer-social-v223,.booking-dock-card,.auth-card,.legal-card,.design-modal-card,.call-card,[class~="bella-day-v450"]){
+ background:var(--theme-panel)!important;border-color:var(--theme-border)!important;color:var(--theme-ink)!important;box-shadow:inset 0 1px 0 #bea5bc13,0 6px 21px #100c166b!important
+}
+html[data-customer-theme="dark"].customer-design :is(.auth-card,#designTicket,#designNearest,#designMyBookings,#customerNoticeOverviewV376,.customer-social-v223,.booking-dock-card,.legal-card,.design-modal-card)>.lg-v3-material{background:var(--theme-panel)!important;box-shadow:none!important;opacity:.72!important}
+html[data-customer-theme="dark"] :is(.auth-card,#designTicket,#designNearest,#designMyBookings,#customerNoticeOverviewV376,.customer-social-v223,.booking-dock-card,.legal-card,.design-modal-card)>.lg-v3-material::after,
+html[data-customer-theme="dark"] .auth-card>.lg-v3-material .lg-v3-output{opacity:0!important}
+html[data-customer-theme="dark"].customer-design :is(#authView,#appView,.legal-card,.design-modal-card,.booking-picker-card-v37,.booking-dock-card) :is(h1,h2,h3,h4,label,p,.design-empty,.design-visit-card,.legal-body,.dog-overview-visits,.legal-confirmation-meta){color:var(--theme-ink)}
+html[data-customer-theme="dark"] :is(.hint,small,.legal-confirmation-meta,input::placeholder,textarea::placeholder){color:var(--theme-muted)!important}
+html[data-customer-theme="dark"].customer-design :is(.input,textarea,select){background:var(--theme-input)!important;border-color:var(--theme-border)!important;color:var(--theme-ink)!important}
+html[data-customer-theme="dark"] :is(.btn.secondary,.dog-details-section-v96,.terms-point-v97){background:var(--theme-raised)!important;border-color:var(--theme-border)!important;color:var(--theme-ink)!important}
+html[data-customer-theme="dark"] :is(.btn.full:not(.secondary),.booking-overview-cta){background:#b8490b!important;color:#fff!important}
+html[data-customer-theme="dark"] :is(.booking-dock-card,.legal-modal){color:var(--theme-ink)}
+html[data-customer-theme="dark"] :is(.booking-dock-row,.booking-dock-locale,.booking-dock-theme){border-color:#b9a2c01a!important}
+html[data-customer-theme="dark"] .booking-dock-card :is(.booking-dock-row,.booking-dock-title,.booking-dock-footer){color:var(--theme-ink)!important}
+html[data-customer-theme="dark"] .booking-dock-card [data-dock-action=menuLogout]{color:#ff9bac!important}
+html[data-customer-theme="dark"] .booking-dock-theme-choices{background:#211b26}
+html[data-customer-theme="dark"] .booking-dock-theme-choices button[aria-pressed=true]{background:#713c61;color:white;box-shadow:none}
+html[data-customer-theme="dark"] #authView #customerLocaleSwitchV408,
+html[data-customer-theme="dark"] .booking-dock-locale .customer-menu-locale-buttons{background:#211b26!important;border-color:#55445d!important}
+html[data-customer-theme="dark"] #authView #customerLocaleSwitchV408 button,
+html[data-customer-theme="dark"] .booking-dock-locale .customer-menu-locale-buttons button{color:#fff!important;box-shadow:none!important}
+html[data-customer-theme="dark"] #authView #customerLocaleSwitchV408 button[aria-pressed=true],
+html[data-customer-theme="dark"] .booking-dock-locale .customer-menu-locale-buttons button[aria-pressed=true]::before{background:#713c61!important;box-shadow:none!important}
+html[data-customer-theme="dark"].customer-design:is(.customer-ios-v171,.customer-liquid-v364,.booking-dock-v485) .bottom-nav>.lg-v3-material{background:#2a2330ec!important;border-color:#966577!important;box-shadow:inset 0 1px 1px #ffc9ea2a,0 6px 20px #100914ae!important}
+html[data-customer-theme="dark"].customer-design.booking-dock-v485 .bottom-nav :is(#bookingDockDogV485,#bookingDockSettingsV485,#customerMessagesV363,#customerShopV414):not([aria-expanded=true]){color:var(--theme-ink)!important}
+html[data-customer-theme="dark"] .bottom-nav>.lg-v3-material>.lg-v3-output{opacity:.08!important}
+html[data-customer-theme="dark"].customer-design #bookingTab #bookingDogProfile{background:#713656!important;border-color:#c975a6!important;color:var(--theme-ink)!important}
+html[data-customer-theme="dark"].customer-design #bookingTab #bookingDogProfile .dog-overview-content{background:#713656!important;color:var(--theme-ink)!important}
+html[data-customer-theme="dark"].customer-design #bookingTab #bookingDogProfile .dog-overview-content>.lg-v3-material{background:#713656!important}
+html[data-customer-theme="dark"].customer-design #bookingTab #bookingDogProfile :is(h1,h2,h3,.dog-overview-name,[class*="dog-name"]){color:var(--theme-pink)!important}
+html[data-customer-theme="dark"].customer-design #bookingTab #bookingDogProfile :is(#bookingVaccinationStatus,.dual-dog-status-v254).valid>span:last-child{color:#b6eccb!important}
+html[data-customer-theme="dark"].customer-design #bookingTab :is(.design-empty-heading,.design-visit-card,.design-visits-empty-v485,.customer-notice-action-v363){color:var(--theme-ink)!important}
+html[data-customer-theme="dark"] #bookingTab .customer-notice-panel-v383{background:var(--theme-raised)!important;border-color:var(--theme-border)!important}
+html[data-customer-theme="dark"] .customer-notice-thumb-v363 img{filter:brightness(.90)}
+html[data-customer-theme="dark"] :is(#customerBulletinArticleV229,#customerBulletinHistoryV229) :is(.customer-bulletin-dialog-v229,.customer-bulletin-scroll-v229,.customer-bulletin-head-v229){background:var(--theme-panel)!important;color:var(--theme-ink)!important}
+html[data-customer-theme="dark"] #customerBulletinArticleV229 :is(.customer-bulletin-article-box-v460,.customer-bulletin-article-v229){background:var(--theme-raised)!important;border-color:var(--theme-border)!important;color:var(--theme-ink)!important}
+html[data-customer-theme="dark"] #customerBulletinArticleV229 .customer-bulletin-photo-v229{background:var(--theme-raised)!important;filter:brightness(.84)}
+html[data-customer-theme] :is(#customerBulletinArticleV229,#customerBulletinHistoryV229,#customerBulletinZoomV229,.booking-dock-menu,.legal-modal,#customerDesignModal) :is(.customer-bulletin-close-v229,.booking-dock-close,.legal-close,.design-modal-close){outline:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+html[data-customer-theme] :is(#customerBulletinArticleV229,#customerBulletinHistoryV229,#customerBulletinZoomV229,.booking-dock-menu,.legal-modal,#customerDesignModal) :is(.customer-bulletin-close-v229,.booking-dock-close,.legal-close,.design-modal-close):focus-visible{text-decoration:underline;text-underline-offset:3px}
+html[data-customer-theme="dark"] :is(.customer-bulletin-close-v229,.booking-dock-close,.legal-close,.design-modal-close){color:var(--theme-ink)!important}
+html[data-customer-theme="dark"].customer-design #bookingPickerV37{background:#120e19bc!important}
+html[data-customer-theme="dark"].customer-design #bookingPickerV37 :is(.booking-picker-card-v37,.calendar-row-v438,.booking-taxi-dog-v254){background:var(--theme-panel)!important;color:var(--theme-ink)!important;border-color:var(--theme-border)!important}
+html[data-customer-theme="dark"] #bookingPickerV37 .booking-day-v37:is(:disabled,[data-capacity-level="closed"]):not(.selected){background:var(--theme-input)!important;color:var(--theme-muted)!important}
+html[data-customer-theme="dark"] :is(.message-bubble,[class*="support-bubble"],[class*="support-staff"]){background:#423047!important;color:var(--theme-ink)!important;border-color:var(--theme-border)!important}
+html[data-customer-theme="dark"] :is(.message-bubble.mine,[class*="support-customer"]){background:#602e50!important;color:var(--theme-ink)!important}
+html[data-customer-theme="dark"] #authView #authBackV403{color:#f4cee4!important}
+html[data-customer-theme="dark"] #authView :is(#forgotPasswordBtn,#resendConfirmationV418){color:var(--theme-accent)!important;font-size:12px}
+html[data-customer-theme="dark"] #authView[data-auth-mode="login"] #authAccountSwitchV403{display:none!important}
+html[data-customer-theme="dark"] #authView[data-auth-mode="login"] #loginForm:not(.hidden){display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+html[data-customer-theme="dark"] #loginForm>:is(div,.full,#resendConfirmationV418){grid-column:1/-1}
+html[data-customer-theme="dark"] #loginForm>.remember-row{min-height:44px;margin:0;font-size:12px;gap:6px}
+html[data-customer-theme="dark"] #loginForm>#forgotPasswordBtn{min-height:44px;text-align:right;padding-inline:0;text-decoration:underline;text-underline-offset:2px}
+html[data-customer-theme="dark"] #authView .signup-phone-field{background:var(--theme-input)!important;border:1px solid var(--theme-border)!important;border-radius:12px!important;overflow:hidden;box-shadow:none!important}
+html[data-customer-theme="dark"] #authView .signup-phone-field #signupPhonePrefix{background:var(--theme-raised)!important;color:var(--theme-ink)!important;border:0!important;border-inline-end:1px solid var(--theme-border)!important;box-shadow:none!important;border-radius:0!important}
+html[data-customer-theme="dark"] #authView .signup-phone-field #signupPhone{background:transparent!important;border:0!important;box-shadow:none!important}
+html[data-customer-theme="dark"] #loading.loading-screen.loading-concept:not(.in-app){background:var(--theme-page)!important}
+html[data-customer-theme="dark"] #loading .customer-boot-paws-v474 svg{fill:#eba2ca;opacity:.67}
+html[data-customer-theme="dark"] #loading .customer-boot-paws-v474 svg:nth-child(even){fill:#eeb581}
+html[data-customer-theme="dark"] :is(#loading,#authView) .customer-aria-outline-v483 path{fill:#3a2a3d;stroke:#d69aba}
+html[data-customer-theme="dark"] :is(#loading,#authView) .customer-aria-bubble-v482{color:var(--theme-ink)}
+html[data-customer-theme="dark"] :is(#loading,#authView) .customer-aria-bubble-v482 strong{color:var(--theme-pink)}
+html[data-customer-theme="dark"] #customerBulletinZoomV229 .customer-bulletin-scroll-v229 img{filter:brightness(.84)}
+/* Override the actual iOS inner material, not just its transparent host. */
+html[data-customer-theme="dark"].customer-design.customer-liquid-v364 .bottom-nav.lg-v3-host>.lg-v3-material[data-renderer]{
+ background:rgba(42,35,48,.94)!important;border-color:#80536d!important;box-shadow:inset 0 1px 1px #ffc9ea2a,0 6px 20px #100914ae!important
+}
+html[data-customer-theme="dark"].customer-design.customer-liquid-v364 .bottom-nav.lg-v3-host>.lg-v3-material[data-renderer]::after{opacity:.22!important}
+html[data-customer-theme="dark"].customer-design.booking-dock-v485 .bottom-nav :is(#bookingDockDogV485,#bookingDockSettingsV485,#customerMessagesV363,#customerShopV414):not([aria-expanded=true]){color:var(--theme-ink)!important}
+html[data-customer-theme="dark"].customer-design.booking-dock-v485 .bottom-nav .booking-dock-entry[aria-expanded=true]{background:#51394d!important;color:var(--theme-ink)!important}
+html[data-customer-theme="dark"].customer-design #bookingTab :is(#designTicket,#designNearest,#designMyBookings,#customerNoticeOverviewV376,.customer-social-v223) :is(h2,h3,.design-empty-heading,.design-visit-card,.design-pass-usage-v162){color:var(--theme-ink)!important}
+html[data-customer-theme="dark"].customer-design #bookingTab #bookingDogProfile :is(.dog-overview-visits,#bookingVisitCount,#bookingGradebook,.dog-overview-gradebook){color:var(--theme-ink)!important}
+html[data-customer-theme="dark"].customer-design #bookingTab :is(#deadlineText,#deadlineText strong,#deadlineText span,.design-visit-deadline){color:#b6eccb!important}
+html[data-customer-theme="dark"].customer-design #bookingTab #customerNoticeOverviewV376 .customer-notice-panel-v383>.lg-v3-material{background:var(--theme-raised)!important;box-shadow:none!important}
+html[data-customer-theme="dark"].customer-design #bookingTab #customerNoticeOverviewV376 .customer-notice-panel-v383 :is(p,strong,.customer-notice-action-v363,[class*="notice-title"]){color:var(--theme-ink)!important}
+html[data-customer-theme="dark"].customer-design #bookingTab #customerNoticeOverviewV376 .customer-notice-action-v363{background:#48334a!important;color:var(--theme-accent)!important}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
+ html[data-customer-theme="dark"].customer-design.customer-liquid-v364 .bottom-nav.lg-v3-host,
+ html[data-customer-theme="dark"].customer-design.customer-liquid-v364 .bottom-nav.lg-v3-host>.lg-v3-material[data-renderer]{background:#2a2330!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+}
+html[data-customer-theme="dark"].customer-auth-glass-v386.customer-ios-auth-v410 body{background-color:var(--theme-page)!important}
+html[data-customer-theme="dark"].customer-auth-glass-v386.customer-ios-auth-v410 #authView>.auth-card>.lg-v3-material[data-renderer]{background:var(--theme-panel)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-customer-theme="dark"] #bookingPickerV37 #bookingPickerDaysV37 :is(.calendar-month-v438,.calendar-weekletters-v438){color:var(--theme-ink)!important}
+html[data-customer-theme="dark"].customer-design #supportChatModalV52 .support-message-thread-v52{background:var(--theme-input)!important;border-color:var(--theme-border)!important;color:var(--theme-ink)!important}
+html[data-customer-theme="dark"] #customerBulletinArticleV229.customer-bulletin-pilot-v460 .customer-bulletin-article-box-v460 h2{color:var(--theme-ink)!important}
+html[data-customer-theme] #bookingPickerV37 .booking-picker-close-v37{outline:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+html[data-customer-theme="dark"] #bookingPickerV37 .booking-picker-close-v37{color:var(--theme-ink)!important}
+html[data-customer-theme] #bookingPickerV37 .booking-picker-close-v37:focus-visible{text-decoration:underline;text-underline-offset:3px}
