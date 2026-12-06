@@ -738,7 +738,7 @@
   const monthsEn=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const translate = (text,element) => {
     if(element?.matches?.('.calendar-weekletters-v438 [data-weekday-index]'))return ['Mon','Tue','Wed','Thu','Fri'][Number(element.dataset.weekdayIndex)]||null;
-    if(element?.matches?.('.calendar-month-v438')){const sk=['Január','Február','Marec','Apríl','Máj','Jún','Júl','August','September','Október','November','December'],en=['January','February','March','April','May','June','July','August','September','October','November','December'];return en[sk.indexOf(text)]||null;}
+    if(element?.matches?.('.calendar-month-v438')){const sk=['Január','Február','Marec','Apríl','Máj','Jún','Júl','August','September','Október','November','December'],en=['January','February','March','April','May','June','July','August','September','October','November','December'];const parts=text.match(/^(.+?) (\d{4})$/);const name=en[sk.indexOf(parts?parts[1]:text)];return name?(parts?name+' '+parts[2]:name):null;}
     const weekRange=text.match(/^Tento týždeň · (.+)$/);if(weekRange)return 'This week · '+weekRange[1];
     const exact=DICTIONARY.get(text);if(exact)return exact;
     if(element?.closest?.('#schoolTermsModal,#schoolTermsReadModal,#schoolRulesModalV55,.customer-legal-doc-v105')){
@@ -751,6 +751,10 @@
     // Only calendar UI may contain short weekday abbreviations. Never map
     // ordinary names, announcements, signed text or user-entered data.
     if(element?.closest?.('#bookingPickerV37,.booking-picker-v37,.design-selected-day,#designBookingCarousel,.design-visit-card,#customerDesignModalSubtitle')){
+      if(element?.matches?.('.selected-day-date-v499')){
+        const compact=text.match(/^(Po|Ut|St|Št|Pi|So|Ne)\. (\d{1,2})\. (\d{1,2})\. (\d{2})$/);
+        if(compact)return dayShortEn[compact[1]]+' '+compact[2]+' '+monthsEn[Number(compact[3])-1]+' '+compact[4];
+      }
       const shortDay=text.slice(0,1).toUpperCase()+text.slice(1).toLowerCase();
       if(dayShortEn[shortDay])return dayShortEn[shortDay];
       const date=text.match(/^(pondelok|utorok|streda|štvrtok|piatok|sobota|nedeľa)\s+(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})\.?$/i);
@@ -825,8 +829,8 @@
     const trailing = value.match(/\s*$/)?.[0] || '';
     node.nodeValue = leading + next + trailing;
   }
-  function updateAttributes() {
-    for(const scope of roots()) for(const element of [scope,...scope.querySelectorAll('[aria-label],[title],[placeholder]')]){
+  function updateAttributes(scopes=roots()) {
+    for(const scope of scopes) for(const element of [scope,...scope.querySelectorAll('[aria-label],[title],[placeholder]')]){
       if(skip(element))continue;
       let records=knownAttributes.get(element);
       if(!records){records=new Map();knownAttributes.set(element,records);}
@@ -873,11 +877,12 @@
       childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['class']
     });
   }
+  function updateScopeText(scope){
+    const walker=document.createTreeWalker(scope,NodeFilter.SHOW_TEXT);
+    let node;while((node=walker.nextNode()))updateText(node);
+  }
   function apply(){
-    for(const scope of roots()){
-      const walker=document.createTreeWalker(scope,NodeFilter.SHOW_TEXT);
-      let node;while((node=walker.nextNode()))updateText(node);
-    }
+    for(const scope of roots())updateScopeText(scope);
     updateAttributes();
     for(const button of document.querySelectorAll('#customerLocaleSwitchV408 button[data-customer-locale],#customerLocaleInMenuV409 button[data-customer-locale]')){
       const active=button.dataset.customerLocale===lang;
@@ -915,6 +920,7 @@
   observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-label','title','placeholder']});
   window.ChvostikovoLocale = Object.freeze({
     getLanguage: () => lang,
+    refreshBooking: scope => {if(lang==='en'&&scope?.id==='bookingPickerV37'){updateScopeText(scope);updateAttributes([scope]);}},
     setLanguage: value => {
       if (value !== 'sk' && value !== 'en') return false;
       lang = value;

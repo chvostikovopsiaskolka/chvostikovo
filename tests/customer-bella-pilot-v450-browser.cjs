@@ -151,7 +151,9 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await directions461.locator('details,summary').count(),0,'no nested transport disclosure');
  assert.equal(await directions461.locator('[data-taxi-mode="pickup"]').isVisible(),true);
  assert.equal(await directions461.locator('[data-taxi-mode="pickup"]').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)');
- const passBadge=selected459.locator('.selected-pass-badge-v462').first();assert.match(await passBadge.textContent(),/Vstup 4 z 10/);
+ const passBadge=selected459.locator('.selected-pass-badge-v462').first();
+ if(dogs===1){assert.equal((await passBadge.textContent()).trim(),'4 z 10');assert.equal(await passBadge.getAttribute('aria-label'),'Vstup 4 z 10');}
+ else assert.match(await passBadge.textContent(),/^Bella · Vstup 4 z 10$/,'a shared pass retains the dog name, ordinal and total');
  assert.deepEqual(await passBadge.evaluate(el=>({bg:getComputedStyle(el).backgroundColor,fg:getComputedStyle(el).color,radius:getComputedStyle(el).borderTopLeftRadius})),{bg:'rgb(26, 96, 61)',fg:'rgb(255, 255, 255)',radius:'999px'});
  await directions461.locator('[data-taxi-mode="pickup"]').click();
  assert.equal(await directions461.locator('[data-taxi-mode="pickup"]').getAttribute('aria-pressed'),'true');
@@ -205,9 +207,11 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const style=getComputedStyle(el.closest('#designTicket').querySelector('.design-validity'));
    const luminance=color=>color.match(/\d+(?:\.\d+)?/g).slice(0,3).map(Number).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((sum,x,i)=>sum+x*[.2126,.7152,.0722][i],0);
    const channels=[luminance(style.color),luminance(style.backgroundColor)].sort((a,b)=>a-b);
-   return {connected:style.backgroundColor===getComputedStyle(el.firstElementChild).backgroundColor,contrast:(channels[1]+.05)/(channels[0]+.05)};
+   return {badge:style.backgroundColor,fill:getComputedStyle(el.firstElementChild).backgroundColor,contrast:(channels[1]+.05)/(channels[0]+.05)};
   });
-  assert.equal(completed.connected,true,'fully elapsed bar connects to filled date badge in '+theme);
+  await assertConnected();
+  assert.equal(completed.fill,theme==='dark'?'rgb(203, 149, 110)':'rgb(181, 92, 39)','the progress fill stays orange even when the pass is expiring');
+  assert.notEqual(completed.fill,completed.badge,'expiry stays distinguishable on the date badge alone');
   assert(completed.contrast>=4.5,'filled date text remains readable in '+theme);
  }
  await page.locator('html').evaluate((el,value)=>value===null?el.removeAttribute('data-customer-theme'):el.setAttribute('data-customer-theme',value),appearance);
