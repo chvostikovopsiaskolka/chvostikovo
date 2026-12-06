@@ -1228,14 +1228,14 @@ html.customer-ios-v171.customer-liquid-v364 .bottom-nav{
 
 /* v442: compact rounded-rectangle dock. Real backdrop blur; no wallpaper copy or noise in the dock. */
 .customer-design .bottom-nav.lg-v3-host{border-radius:19px!important;padding:3px!important;gap:2px!important;width:min(460px,calc(100% - 16px))!important;max-width:calc(100% - 16px)!important;box-sizing:border-box!important;overflow:visible!important}
-html.customer-design .bottom-nav>.lg-v3-material[data-renderer="fallback"]{border:1px solid rgba(255,255,255,.85)!important;border-radius:inherit!important;background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(247,248,251,.68))!important;box-shadow:0 6px 24px rgba(32,42,59,.13),inset 0 1px 2px rgba(255,255,255,.9)!important;-webkit-backdrop-filter:blur(20px) saturate(160%)!important;backdrop-filter:blur(20px) saturate(160%)!important}
+html.customer-design .bottom-nav>.lg-v3-material[data-renderer="fallback"]{border:1px solid rgba(255,255,255,.85)!important;border-radius:inherit!important;background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(250,246,249,.90))!important;box-shadow:0 6px 24px rgba(32,42,59,.13),inset 0 1px 2px rgba(255,255,255,.9)!important;-webkit-backdrop-filter:blur(15px) saturate(115%)!important;backdrop-filter:blur(15px) saturate(115%)!important}
 .customer-design .bottom-nav>.lg-v3-material::after,.customer-design .bottom-nav>.lg-v3-material>.lg-v3-output{display:none!important}
-.customer-design .bottom-nav :is(#navBooking,#navDog,#navStaff,#navBookAddV220,#customerMessagesV363,#customerShopV414){height:52px!important;min-height:52px!important;max-height:52px!important;border-radius:13px!important;gap:3px!important;padding:3px 1px!important;background:transparent!important;box-shadow:none!important;border:0!important;color:#566170!important;font-weight:750!important;white-space:nowrap!important}
+.customer-design .bottom-nav :is(#navBooking,#navDog,#navStaff,#navBookAddV220,#customerMessagesV363,#customerShopV414){height:52px!important;min-height:52px!important;max-height:52px!important;border-radius:13px!important;gap:3px!important;padding:3px 1px!important;background:transparent!important;box-shadow:none!important;border:0!important;color:#394452!important;font-weight:750!important;white-space:nowrap!important}
 .customer-design .bottom-nav :is(#navBooking,#navDog,#navStaff,#customerMessagesV363,#customerShopV414) svg,.customer-design .bottom-nav #navBookAddV220 svg{width:22px!important;height:22px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round;stroke-linejoin:round}
 .customer-design .bottom-nav #navBookAddV220 .booking-fab-symbol-v220{width:22px!important;min-width:22px!important;max-width:22px!important;height:22px!important;flex:0 0 22px!important;background:transparent!important;box-shadow:none!important;color:inherit!important}
 .customer-design .bottom-nav #navBookAddV220:not(:disabled):not([aria-busy=true]){box-shadow:none!important;color:#bd4d09!important;background:rgba(255,116,22,.12)!important}
 .customer-design:not(.design-reservations-open) .bottom-nav :is(#navBooking,#navDog,#navStaff).active,.customer-design.design-reservations-open .bottom-nav #navBookAddV220{color:#bd4d09!important;background:rgba(255,116,22,.18)!important}
-.customer-design.design-reservations-open .bottom-nav #navBooking.active{color:#566170!important;background:transparent!important}
+.customer-design.design-reservations-open .bottom-nav #navBooking.active{color:#394452!important;background:transparent!important}
 .customer-design .bottom-nav #navBookAddV220 .booking-action-label-v369{color:inherit!important;text-align:center!important}
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){html.customer-design .bottom-nav>.lg-v3-material[data-renderer="fallback"]{background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){html.customer-design .bottom-nav>.lg-v3-material[data-renderer="fallback"]{background:#fff!important}}
@@ -1547,8 +1547,8 @@ html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
  html.customer-ios-v171.customer-design.customer-liquid-v364 .bottom-nav.lg-v3-host{
   background:transparent!important;
-  -webkit-backdrop-filter:blur(3px) saturate(180%)!important;
-  backdrop-filter:blur(3px) saturate(180%)!important;
+  -webkit-backdrop-filter:blur(8px) saturate(112%)!important;
+  backdrop-filter:blur(8px) saturate(112%)!important;
   box-shadow:none!important;
   isolation:auto;
  }
@@ -1557,17 +1557,17 @@ html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-
   box-shadow:inset 0 1px 0 #ffffff5c,inset 0 -1px 2px #713b2018,0 8px 21px #713b2021!important;
  }
  html.customer-ios-v171.customer-design.customer-liquid-v364 .bottom-nav>.lg-v3-material[data-renderer="fallback"]{
-  background:rgba(255,255,255,var(--lg-v3-milk,.24))!important;
+  background:rgba(255,252,250,.91)!important;
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
  }
  html.customer-ios-v171.customer-design.customer-liquid-v364 .bottom-nav>.lg-v3-material[data-renderer="webgl"]{
-  background:transparent!important;
+  background:rgba(255,252,250,.90)!important;
  }
  html.customer-ios-v171.customer-design.customer-liquid-v364 .bottom-nav>.lg-v3-material::after{
   display:block!important;
  }
  html.customer-ios-v171.customer-design.customer-liquid-v364 .bottom-nav>.lg-v3-material>.lg-v3-output{
-  display:block!important;opacity:.35;
+  display:block!important;opacity:.13;
  }
  @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
   html.customer-ios-v171.customer-design.customer-liquid-v364 .bottom-nav.lg-v3-host{background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
@@ -1692,13 +1692,13 @@ html.customer-design #bookingPickerV37 #bookingPickerSubmitV37:is([data-swipe-st
  html.customer-design .rubber-content-v477.rubber-short-v469{touch-action:pan-x pinch-zoom!important}
 }
 
-/* Oval balloon and tail are one continuous contour, with optical portrait overlap. */
+/* Rounded speech card: a single, fully joined fill and tail. */
 .customer-aria-welcome-v482{position:relative;display:grid;align-items:center;min-width:0;isolation:isolate;pointer-events:none}
 #authView[data-auth-mode="signup"] .signup-aria-welcome-v478{grid-template-columns:clamp(54px,19vw,75px) minmax(0,193px);justify-content:center;gap:0;margin:0 0 7px;padding:4px 2px 6px}
 .customer-aria-welcome-v482 img{display:block;width:100%;height:auto;object-fit:contain;pointer-events:none;filter:drop-shadow(0 5px 5px #442d3826) drop-shadow(0 12px 10px #442d3816)}
 .customer-aria-bubble-v482{position:relative;isolation:isolate;z-index:1;box-sizing:border-box;width:100%;min-height:61px;margin:0 0 0 -10px;padding:12px 14px 13px 23px;background:transparent;color:#282330;font:780 clamp(12.8px,3.55vw,14px)/1.28 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-align:center;align-content:center}
 .customer-aria-outline-v483{position:absolute;inset:0;z-index:-1;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 4px 6px #392a3624) drop-shadow(0 12px 12px #392a3615);pointer-events:none}
-.customer-aria-outline-v483 path{fill:#fff;stroke:#39313a;stroke-opacity:.66;stroke-width:1.05;stroke-linejoin:round}
+.customer-aria-outline-v483 path{fill:#fff5da;stroke:#c79b42;stroke-width:1.65;stroke-linejoin:round}
 .customer-aria-bubble-v482 strong{color:#923e6c;font-weight:850}
 .customer-aria-copy-end-v483{white-space:nowrap}
 .customer-aria-static-dots-v483{color:#c35c14;font-weight:800}
@@ -1771,11 +1771,14 @@ html.customer-design.booking-dock-v485 .bottom-nav:has(#navStaff:not(.hidden)):h
 html.customer-design.booking-dock-v485 .bottom-nav :is(#navDog,#navBookAddV220){display:none!important}
 html.customer-design.booking-dock-v485 .bottom-nav :is(#bookingDockDogV485,#bookingDockSettingsV485){
  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;height:52px!important;min-height:44px;
- padding:3px 1px;border:0;border-radius:13px!important;background:transparent;color:#566170;font-weight:750;
+ padding:3px 1px;border:0;border-radius:13px!important;background:transparent;color:#394452;font-weight:750;
  font-size:clamp(9px,2.7vw,12px);white-space:nowrap;box-shadow:none;
 }
 html.booking-dock-v485 .bottom-nav .booking-dock-entry svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
 html.booking-dock-v485 .bottom-nav .booking-dock-entry[aria-expanded=true]{background:#fff0e5;color:#a64815}
+html.customer-design.booking-dock-v485 .bottom-nav :is(#bookingDockDogV485,#bookingDockSettingsV485):not([aria-expanded=true]){color:#394452!important}
+html.customer-design.booking-dock-v485 .bottom-nav #navBooking:is(.active,[aria-current="page"])>span:last-child,
+html.customer-design.booking-dock-v485.design-reservations-open .bottom-nav #navBooking>span:last-child{color:#3a1c0c!important}
 html.customer-design.booking-dock-v485.design-reservations-open .bottom-nav #navBooking{background:var(--booking-active-orange)!important;color:#fff!important}
 .booking-dock-menu{position:fixed;inset:auto max(12px,env(safe-area-inset-right)) calc(74px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));width:min(calc(100% - 24px),350px);max-width:100%;margin:0 auto;padding:0;border:0;border-radius:22px;background:#fffafb;color:#273042;box-shadow:0 12px 40px #36203043;overflow:auto;max-height:calc(100dvh - 94px - env(safe-area-inset-bottom))}
 .booking-dock-menu::backdrop{background:#2517273d}

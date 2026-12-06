@@ -555,7 +555,7 @@
     const dialog=document.createElement('dialog');dialog.id='bookingDockMenuV485';dialog.className='booking-dock-menu';dialog.setAttribute('aria-labelledby','bookingDockMenuTitleV485');
     const card=document.createElement('section');card.className='booking-dock-card';dialog.append(card);
     let trigger=null;
-    const dog=bookingDockButtonV485('bookingDockDogV485','ci-paw','Môj psík');
+    const dog=bookingDockButtonV485('bookingDockDogV485','ci-dock-paw','Môj psík');
     const settings=bookingDockButtonV485('bookingDockSettingsV485','ci-settings','Nastavenia');
     messages.before(dog);shop.after(settings);
     document.body.append(dialog);

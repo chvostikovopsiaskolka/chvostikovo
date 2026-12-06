@@ -223,6 +223,25 @@ async function assertOverviewDock({page,errors}){
  const buttons=await dock.locator(':scope>:is(button,a)').evaluateAll(els=>els.filter(e=>e.getBoundingClientRect().width>0).map(e=>[e.id,e.getBoundingClientRect().width]));
  assert.deepEqual(buttons.map(b=>b[0]),['navBooking','bookingDockDogV485','customerMessagesV363','customerShopV414','bookingDockSettingsV485']);
  assert(buttons.every(b=>b[1]>=44));
+ assert.equal(await dock.locator('#bookingDockDogV485 use').getAttribute('href'),'#ci-dock-paw','only the dock uses the simpler dedicated paw');
+ for(const id of ['bookingDockDogV485','customerMessagesV363','customerShopV414','bookingDockSettingsV485']){
+  const ink=await dock.locator('#'+id).evaluate(e=>getComputedStyle(e).color);
+  assert.equal(ink,'rgb(57, 68, 82)','stronger inactive dock contrast: '+id);
+ }
+ await dock.locator('.lg-v3-material').waitFor({state:'attached'});
+ const material=await dock.locator('.lg-v3-material').evaluate(e=>{
+  const style=getComputedStyle(e),canvas=e.querySelector('.lg-v3-output');
+  return {face:style.background,output:canvas?Number(getComputedStyle(canvas).opacity):null};
+ });
+ assert(/0[.]9[0162]?\b/.test(material.face)||material.face.includes('rgb(255, 255, 255)'),'brighter dock material cuts bleed-through: '+material.face);
+ assert(material.output===null||material.output<=.13,'subtle live refraction remains when available');
+ const activeInk=await dock.locator('#navBooking').evaluate(el=>{
+  const linear=n=>{const x=n/255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4};
+  const luminance=color=>color.match(/[0-9.]+/g).slice(0,3).map(Number).map(linear).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
+  const a=luminance(getComputedStyle(el.lastElementChild).color),b=luminance(getComputedStyle(el).backgroundColor);
+  return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+ });
+ assert(activeInk>=4.5,'small active dock label contrast: '+activeInk);
  const dockBox=await dock.boundingBox();
  assert.equal(await cta.textContent(),'Prihlásiť psíka');
  const fill=await cta.evaluate(e=>getComputedStyle(e).backgroundColor);
