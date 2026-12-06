@@ -575,7 +575,10 @@ async function assertPlumSurfaces(browser,engine){
   await page.evaluate(()=>window.openDogVisitsV99());
   const visits=page.locator('#dogVisitsModalV99');
   await visits.waitFor();
-  assert.equal(await visits.locator('.dog-visits-card-v99').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(48, 38, 51)');
+  const visitPanel=await visits.locator('.dog-visits-card-v99').evaluate(e=>[getComputedStyle(e).backgroundColor,getComputedStyle(e.closest('#dogVisitsModalV99')).getPropertyValue('--theme-panel').trim()]);
+  assert.equal(visitPanel[0],'rgb(56, 44, 59)','brighter matte visit surface');
+  const total=await visits.locator('.dog-visits-total-v99>span').evaluate(e=>[getComputedStyle(e).color,getComputedStyle(e.parentElement).backgroundColor]);
+  assert(contrast(...total)>=4.5,'visit label reads on its tile');
   await visits.locator('#dogVisitsCloseV99').click();
   await page.evaluate(()=>{
    state.data.requests=[{id:901,dog_id:1,status:'approved',reservation_date:'2026-12-08',entry_type:'single',can_manage:true}];
@@ -623,6 +626,27 @@ const days=Array.from({length:31},(_,i)=>new Date(Date.UTC(2026,11,i+1))).filter
    for(const d of ['07','10','16','30'])await cell(d).evaluate(b=>b.click());
    await tray.waitFor();
    await page.waitForFunction(()=>document.querySelector('#bookingPickerTaxiByDayV91').style.getPropertyValue('--booking-list-cap-v498'));
+   // A real booking surface previously also triggered the global touch-back handler.
+   const gesture=await page.locator('#bookingPickerSubmitV37').evaluate(button=>{
+    const rect=button.getBoundingClientRect(),x=rect.left+18,y=rect.top+rect.height/2;
+    const touch=(type,px)=>{
+     const item={identifier:7,clientX:px,clientY:y,target:button};
+     const event=new Event(type,{bubbles:true,cancelable:true});
+     Object.defineProperties(event,{touches:{value:type==='touchend'?[]:[item]},changedTouches:{value:[item]}});
+     button.dispatchEvent(event);
+    };
+    const pointer=(type,px)=>button.dispatchEvent(new PointerEvent(type,{bubbles:true,isPrimary:true,pointerType:'touch',pointerId:7,button:0,clientX:px,clientY:y}));
+    touch('touchstart',x);pointer('pointerdown',x);pointer('pointermove',x+100);
+    touch('touchmove',x+100);pointer('pointerup',x+100);touch('touchend',x+100);
+    return {idle:button.dataset.swipeState==='ready'&&!button.classList.contains('booking-swipe-drag-v474'),
+     selected:document.querySelectorAll('#bookingPickerDaysV37 .booking-day-v37.selected').length,
+     hidden:document.getElementById('bookingPickerV37').classList.contains('hidden')};
+   });
+   assert.deepEqual(gesture,{idle:true,selected:4,hidden:false},'an incomplete swipe neither submits nor closes or clears the draft');
+   if(theme==='dark'){
+    const [ink,bg]=await list.locator('.selected-day-head-v462>strong').first().evaluate(e=>[getComputedStyle(e).color,getComputedStyle(e.closest('.design-selected-day')).backgroundColor]);
+    assert(contrast(ink,bg)>=4.5,'dark selected date contrast');
+   }
    const measure=()=>page.evaluate(()=>{
     let q=s=>document.querySelector(s),box=s=>q(s).getBoundingClientRect();
     let list=q('#bookingPickerTaxiByDayV91'), scroll=q('#bookingCalendarScrollV498');

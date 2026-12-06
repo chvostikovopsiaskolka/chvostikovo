@@ -83,8 +83,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v498';
-const APP_VERSION='2.0.171';
+const APP_BUILD='v499';
+const APP_VERSION='2.0.172';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -3514,6 +3514,8 @@ function customerLegalDateTime(value){
   }
 
   function installBookingSwipeV474(button){
+    // Horizontal drag belongs to booking, not the global back gesture.
+    button.setAttribute('data-swipe-ignore','');
     let gesture=null;
     const reset=()=>{gesture=null;button.style.removeProperty('--booking-swipe-x-v474');button.style.removeProperty('--booking-swipe-fill-v476');button.classList.remove('booking-swipe-drag-v474');};
     button.addEventListener('pointerdown',e=>{

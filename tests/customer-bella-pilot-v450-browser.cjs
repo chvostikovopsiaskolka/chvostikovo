@@ -205,9 +205,11 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const style=getComputedStyle(el.closest('#designTicket').querySelector('.design-validity'));
    const luminance=color=>color.match(/\d+(?:\.\d+)?/g).slice(0,3).map(Number).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((sum,x,i)=>sum+x*[.2126,.7152,.0722][i],0);
    const channels=[luminance(style.color),luminance(style.backgroundColor)].sort((a,b)=>a-b);
-   return {connected:style.backgroundColor===getComputedStyle(el.firstElementChild).backgroundColor,contrast:(channels[1]+.05)/(channels[0]+.05)};
+   return {badge:style.backgroundColor,fill:getComputedStyle(el.firstElementChild).backgroundColor,contrast:(channels[1]+.05)/(channels[0]+.05)};
   });
-  assert.equal(completed.connected,true,'fully elapsed bar connects to filled date badge in '+theme);
+  await assertConnected();
+  assert.equal(completed.fill,theme==='dark'?'rgb(203, 149, 110)':'rgb(181, 92, 39)','the progress fill stays orange even when the pass is expiring');
+  assert.notEqual(completed.fill,completed.badge,'expiry stays distinguishable on the date badge alone');
   assert(completed.contrast>=4.5,'filled date text remains readable in '+theme);
  }
  await page.locator('html').evaluate((el,value)=>value===null?el.removeAttribute('data-customer-theme'):el.setAttribute('data-customer-theme',value),appearance);
