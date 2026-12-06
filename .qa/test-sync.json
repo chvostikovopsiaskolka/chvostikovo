@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "36faf989f4c088266459156486733515a2cdcd54",
-  "fingerprint": "0b747bc30cb6f5790cf47fd35cc1c2737d80f4ed11fe387879c3a64ab8fb1544",
+  "fingerprint": "f38432b329502d6bdb3cfe3ffcf2f61c87bb0181acfc02a4ba889932ac073e1c",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Booking-page UI only: actual selection rows and submit moved to a bounded tray with independently scrolling calendar. Preserve all booking, eligibility, capacity, taxi and session contracts.",

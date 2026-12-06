@@ -830,7 +830,7 @@
             // the list room for the open controls without covering the calendar.
             const target=activeRow?Math.max(ordinary*2+16,activeRow.offsetHeight+6):
               (second?second.offsetTop+second.offsetHeight-first.offsetTop:first.offsetHeight);
-            list.style.setProperty('--booking-list-cap-v498',Math.max(44,target)+'px');
+            list.style.setProperty('--booking-list-cap-v498',Math.max(44,target+20)+'px');
           }
         };
         function pendingDockBottom(dock){

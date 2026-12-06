@@ -1999,7 +1999,7 @@ html[data-customer-theme] #bookingPickerV37 .booking-picker-close-v37:focus-visi
 .customer-design #bookingPickerV37 #bookingSelectionTrayV498 #bookingPickerTaxiSectionV91{margin:0;min-width:0}
 .customer-design #bookingPickerV37 #bookingSelectionTrayV498 #bookingPickerTaxiByDayV91{
  position:relative;max-height:min(var(--booking-list-cap-v498,112px),25dvh)!important;
- min-width:0;overflow:auto!important;overscroll-behavior:contain;gap:4px;padding:0!important;scroll-padding-block:3px
+ min-width:0;overflow:auto!important;overscroll-behavior:contain;gap:4px;padding:8px 10px 12px!important;scroll-padding-block:8px 12px
 }
 .customer-design #bookingPickerV37 #bookingSelectionTrayV498 .design-selected-day{padding:3px 5px!important;border-radius:9px}
 .customer-design #bookingPickerV37 #bookingSelectionTrayV498 .taxi-switch-v479{padding:1px;max-width:100%}
