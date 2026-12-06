@@ -618,6 +618,16 @@
           }
           card.append(locale);
         }
+        if(window.ChvostikovoTheme){
+          const appearance=document.createElement('div');appearance.className='booking-dock-row booking-dock-theme';
+          const title=document.createElement('span');title.textContent=bookingDockLabelV485('Vzhľad','Appearance');
+          const choices=document.createElement('div');choices.className='booking-dock-theme-choices';choices.setAttribute('role','group');choices.setAttribute('aria-label',title.textContent);
+          for(const [value,sk,en] of [['light','Svetlý','Light'],['dark','Tmavý','Dark']]){
+            const choice=document.createElement('button');choice.type='button';choice.dataset.customerThemeChoice=value;
+            choice.textContent=bookingDockLabelV485(sk,en);choice.setAttribute('aria-pressed',String(window.ChvostikovoTheme.current()===value));choices.append(choice);
+          }
+          appearance.append(title,choices);card.append(appearance);
+        }
         addRow('menuLogout','ci-logout','Odhlásiť sa','Sign out');
         const footer=document.createElement('footer');footer.className='booking-dock-footer';
         footer.append(
