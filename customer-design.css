@@ -1886,8 +1886,8 @@ html.customer-menu-compact-v436 #bookingTab #bellaOverviewScrollV454>#customerPo
 /* Dark-theme overlays are scoped to the customer document; light variables and
    all reservation/auth handlers stay on their original code path. */
 html[data-customer-theme="dark"]{
- color-scheme:dark;--theme-page:#17131c;--theme-panel:#2c2531;--theme-raised:#362b3b;--theme-input:#241e2a;
- --theme-border:#614e64;--theme-ink:#f8edf7;--theme-muted:#d2c3d2;--theme-pink:#ffb4db;--theme-accent:#ffc795;
+ color-scheme:dark;--theme-page:#211923;--theme-panel:#302633;--theme-raised:#3d3040;--theme-input:#261e29;
+ --theme-border:#614c63;--theme-ink:#f8edf7;--theme-muted:#d9c8da;--theme-pink:#eeb7d5;--theme-accent:#f5c5a5;
  --liquid-orange-v364:var(--theme-page);--liquid-panel-v364:var(--theme-panel);--liquid-surface-v364:var(--theme-panel);--liquid-shadow-v364:0 7px 22px #100c166b
 }
 html[data-customer-theme="dark"],html[data-customer-theme="dark"] body{background-color:var(--theme-page)!important;color:var(--theme-ink)!important}
@@ -2012,3 +2012,111 @@ html[data-customer-theme="dark"] #bookingSelectionTrayV498{background:var(--them
  .customer-design #bookingPickerV37.booking-tray-open-v498 .booking-picker-head-v37{margin-bottom:5px!important}
  .customer-design #bookingPickerV37.booking-tray-open-v498 #bookingPickerDaysV37 .calendar-row-v438 .booking-day-v37{height:44px!important;min-height:44px!important}
 }
+
+/* Customer appearance: keep the existing controls and layout, with audited surfaces. */
+html.customer-design #designTicket.design-pass-validity-v452{
+ --pass-time-color:#a65e33;--pass-time-track:#f8e6d9;--pass-date-bg:#f9eee7;--pass-date-ink:#764124
+}
+
+html[data-customer-theme="dark"].customer-design #designTicket.design-pass-validity-v452{
+ --pass-time-color:#d99b70;--pass-time-track:#4d3945;--pass-date-bg:#423343;--pass-date-ink:#f8d2bb
+}
+html.customer-design #bookingTab #designTicket.design-pass-validity-v452 .design-validity{
+ background:var(--pass-date-bg)!important;color:var(--pass-date-ink)!important;
+}
+html.customer-design #bookingTab #designTicket.design-pass-validity-v452 .design-pass-remaining-v462{color:var(--pass-date-ink)}
+html[data-customer-theme="dark"].customer-design #bookingTab #bookingDogProfile{
+ --plum-profile:#563649;--profile-valid:#d1dec8;--profile-warning:#f5c999;--profile-invalid:#ffb5bd;
+ background:var(--plum-profile)!important;border-color:#946683!important
+}
+html[data-customer-theme="dark"].customer-design #bookingTab #bookingDogProfile :is(.dog-overview-content,.dual-dog-info-v254),
+html[data-customer-theme="dark"].customer-design #bookingTab #bookingDogProfile :is(.dog-overview-content,.dual-dog-info-v254)>.lg-v3-material{background:var(--plum-profile)!important}
+html[data-customer-theme="dark"].customer-design #bookingTab #bookingDogProfile :is(.dog-overview-content,.dual-dog-info-v254)>.lg-v3-material>.lg-v3-output{opacity:.13!important}
+html[data-customer-theme="dark"].customer-design #bookingTab #bookingDogProfile :is(h1,h2,h3,.dog-overview-name,[class*="dog-name"]){color:#ffe7f3!important}
+html.customer-design #bookingTab #bookingDogProfile :is(#bookingVaccinationStatus,.dual-dog-status-v254):is(.valid,.warning,.invalid)>span:last-child{font-size:clamp(10px,2.95vw,12px)!important;font-weight:650}
+html.customer-design #bookingTab #bookingDogProfile :is(#bookingVaccinationStatus,.dual-dog-status-v254).valid>span:last-child{color:var(--profile-valid,#205840)!important}
+html.customer-design #bookingTab #bookingDogProfile :is(#bookingVaccinationStatus,.dual-dog-status-v254).warning>span:last-child{color:var(--profile-warning,#74440a)!important}
+html.customer-design #bookingTab #bookingDogProfile :is(#bookingVaccinationStatus,.dual-dog-status-v254).invalid>span:last-child{color:var(--profile-invalid,#882b46)!important}
+html[data-customer-theme="dark"].customer-design #bookingTab #bookingDogProfile :is(#bookingVaccinationStatus,.dual-dog-status-v254)>.overview-icon{background:transparent!important;color:inherit!important}
+html[data-customer-theme="dark"].customer-design #bookingTab :is(#deadlineText,#deadlineText strong,#deadlineText span,.design-visit-deadline){color:#f5c5a5!important}
+html[data-customer-theme="dark"].customer-design #bookingTab .customer-social-links-v223 a{background:#352a38!important;color:#f1cbe1!important;border:1px solid var(--theme-border)!important;box-shadow:none!important}
+html[data-customer-theme="dark"].customer-design #bookingTab .customer-social-links-v223 a :is(span,svg){color:inherit!important}
+html[data-customer-theme="dark"].customer-design body::before{
+ filter:brightness(1.30) saturate(.62);
+}
+html[data-customer-theme="dark"].customer-design:not(.customer-ios-v171) body{
+ background-blend-mode:normal;
+}
+html[data-customer-theme="dark"].customer-design #bookingPickerV37 #bookingPickerDaysV37{
+ background:#3a2d3e!important;border:1px solid var(--theme-border)!important;box-shadow:none!important;
+}
+html[data-customer-theme="dark"].customer-design #bookingPickerV37 #bookingPickerDaysV37 .calendar-later-v438{background:#342939!important;box-shadow:none!important}
+html[data-customer-theme="dark"].customer-design #bookingPickerV37 #bookingPickerDaysV37 .calendar-row-v438 .booking-day-v37:not(.selected):not(.booked):not(.disabled):not(:disabled)[data-capacity-level=free]{
+ background:#3b4e45!important;border-color:#75867a!important;box-shadow:none!important;
+}
+html[data-customer-theme="dark"].customer-design #bookingPickerV37 #bookingPickerDaysV37 .calendar-row-v438 .booking-day-v37:not(.selected):not(.booked):not(.disabled):not(:disabled)[data-capacity-level=limited]{
+ background:#5a4737!important;border-color:#8f7256!important;box-shadow:none!important;
+}
+html[data-customer-theme="dark"].customer-design #bookingPickerV37 #bookingPickerDaysV37 .calendar-row-v438 .booking-day-v37:not(.selected):not(.booked):not(.disabled):not(:disabled)[data-capacity-level=limited] :is(strong,span){color:#ffe5bd!important}
+html[data-customer-theme="dark"] .booking-dock-menu::backdrop{background:#120c17b8}
+html[data-customer-theme="dark"] :is(#dogVisitsModalV99,#dogDetailsModal[data-mode="vaccinations"]){background:#120c17b8!important}
+html[data-customer-theme="dark"].customer-design :is(.dog-visits-card-v99,#dogDetailsModal[data-mode="vaccinations"] :is(.legal-card,.vacc-proof-box-v104,.vaccine-box,.booking-vaccine-row-v307,.vacc-proof-thumb-v104,.l4-inline-v213)){
+ background:var(--theme-panel)!important;border-color:var(--theme-border)!important;color:var(--theme-ink)!important;box-shadow:none!important
+}
+html[data-customer-theme="dark"].customer-design :is(.dog-visits-total-v99,#dogVisitsModalV99 .v23-month-row){
+ background:var(--theme-raised)!important;border-color:var(--theme-border)!important;color:var(--theme-ink)!important;
+}
+html[data-customer-theme="dark"] :is(#dogVisitsModalV99,#dogDetailsModal[data-mode="vaccinations"]) :is(h2,h3,label,strong,.vacc-proof-delete-v470,.vacc-wizard-step-v470,.dog-visits-month-title-v99,.vaccine-disease-hint-v96){color:var(--theme-ink)!important}
+html[data-customer-theme="dark"].customer-design #dogDetailsModal[data-mode="vaccinations"] input[type="date"]{
+ color-scheme:dark;background:var(--theme-input)!important;border-color:var(--theme-border)!important;color:var(--theme-ink)!important;-webkit-text-fill-color:var(--theme-ink)!important
+}
+html.customer-design #dogDetailsModal[data-mode="vaccinations"] .vaccine-validity-v96{
+ --vaccine-ink:#205840;--vaccine-track:#e5eee7
+}
+html.customer-design #dogDetailsModal[data-mode="vaccinations"] .vaccine-validity-v96.warning{
+ --vaccine-ink:#74440a;--vaccine-track:#f8e9d2
+}
+html.customer-design #dogDetailsModal[data-mode="vaccinations"] .vaccine-validity-v96:is(.expired,.neutral){
+ --vaccine-ink:#882b46;--vaccine-track:#fae3e9
+}
+html[data-customer-theme="dark"].customer-design #dogDetailsModal[data-mode="vaccinations"] .vaccine-validity-v96{
+ --vaccine-ink:#d1dec8;--vaccine-track:#39463b
+}
+html[data-customer-theme="dark"].customer-design #dogDetailsModal[data-mode="vaccinations"] .vaccine-validity-v96.warning{
+ --vaccine-ink:#f5c999;--vaccine-track:#564132
+}
+html[data-customer-theme="dark"].customer-design #dogDetailsModal[data-mode="vaccinations"] .vaccine-validity-v96:is(.expired,.neutral){
+ --vaccine-ink:#ffb5bd;--vaccine-track:#543542
+}
+html.customer-design #dogDetailsModal[data-mode="vaccinations"] .vaccine-validity-v96 :is(.vacc-validity-label-v471,.vacc-expiry-date-v471){color:var(--vaccine-ink)!important}
+html.customer-design #dogDetailsModal[data-mode="vaccinations"] .vaccine-validity-v96 :is(.vacc-expiry-track-v471,.vacc-expiry-date-v471){background:var(--vaccine-track)!important;border-color:var(--vaccine-track)!important}
+html.customer-design #dogDetailsModal[data-mode="vaccinations"] .vaccine-validity-v96 .vacc-expiry-track-v471>i{background:var(--vaccine-ink)!important}
+html[data-customer-theme] .dog-visits-close-v99{background:transparent!important;border:0!important;box-shadow:none!important;color:inherit}
+html[data-customer-theme] .dog-visits-close-v99:focus-visible{text-decoration:underline;text-underline-offset:3px}
+html.booking-dock-v485 .bottom-nav #bookingDockDogV485>.nav-icon-v36{position:relative}
+html.booking-dock-v485 .bottom-nav .booking-dock-dog-photo:has(>img.photo-ready-v218){
+ display:block;position:absolute;inset:auto;left:50%;bottom:-1px;transform:translateX(-50%);
+ width:28px;height:28px;max-width:none;box-sizing:border-box;overflow:hidden;border-radius:50%;
+ border:1px solid #dcb4cf;box-shadow:0 1px 3px #3126315c;pointer-events:none;
+}
+html.booking-dock-v485 .bottom-nav .booking-dock-dog-photo:not(:has(>img.photo-ready-v218)){display:none}
+html.booking-dock-v485 .bottom-nav .booking-dock-dog-photo>img{display:block;width:100%;height:100%;object-fit:cover}
+html.booking-dock-v485 .bottom-nav .nav-icon-v36:has(.booking-dock-dog-photo>img.photo-ready-v218)>svg{visibility:hidden}
+html.booking-dock-v485 .booking-dock-row[data-dock-action="settingsBack"]{
+ display:flex;align-items:center;color:inherit;min-height:44px;text-align:start
+}
+@media not all and (prefers-reduced-transparency:reduce){
+ @media not all and (prefers-contrast:more){
+  html.customer-ios-v171.customer-design.customer-liquid-v364 .bottom-nav.lg-v3-host{backdrop-filter:blur(4px) saturate(121%)!important;-webkit-backdrop-filter:blur(4px) saturate(121%)!important}
+  html[data-customer-theme="light"].customer-ios-v171.customer-design.customer-liquid-v364 .bottom-nav.lg-v3-host>.lg-v3-material[data-renderer="fallback"]{background:rgba(255,252,250,.66)!important}
+  html[data-customer-theme="light"].customer-ios-v171.customer-design.customer-liquid-v364 .bottom-nav.lg-v3-host>.lg-v3-material[data-renderer="webgl"]{background:rgba(255,252,250,.56)!important}
+  html[data-customer-theme="dark"].customer-design.customer-liquid-v364 .bottom-nav.lg-v3-host>.lg-v3-material[data-renderer]{background:rgba(49,37,52,.82)!important}
+  html.customer-ios-v171.customer-design.customer-liquid-v364 .bottom-nav.lg-v3-host>.lg-v3-material>.lg-v3-output{opacity:.28!important}
+ }
+}
+html[data-customer-theme="dark"] .vacc-status-icon-v477[data-level="valid"]{--vacc-status-color:#afc6ab}
+html[data-customer-theme="dark"] .vacc-status-icon-v477[data-level="warning"]{--vacc-status-color:#e6b47e}
+html[data-customer-theme="dark"] .vacc-status-icon-v477[data-level="expired"]{--vacc-status-color:#e99ca9}
+html[data-customer-theme="dark"] .vacc-status-icon-v477 .vacc-status-mark-v477{stroke:#302633}
+html[data-customer-theme="dark"] .design-vaccine-notice{background:#564132;color:#f5c999}
+html[data-customer-theme="dark"] .design-vaccine-notice.expired{background:#543542;color:#ffb5bd}

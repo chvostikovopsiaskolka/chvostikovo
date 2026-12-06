@@ -542,12 +542,25 @@
     button.lastElementChild.textContent=label;
     return button;
   }
+  function renderBookingDockDogPhoto(button){
+    const icon=button?.firstElementChild;
+    if(!icon)return;
+    const dog=selectedDog();
+    let photo=icon.querySelector('.booking-dock-dog-photo');
+    if(!dog?.photo_url||!state.session?.user?.id){photo?.remove();return;}
+    if(!photo){
+      photo=document.createElement('span');photo.className='booking-dock-dog-photo';
+      photo.setAttribute('aria-hidden','true');icon.append(photo);
+    }
+    updateDogPhotoV260(photo,dog,'');
+  }
   function mountBookingDockV485(){
     if(!document.body||!state.session)return;
     const nav=document.querySelector('.bottom-nav'),legacy=byId('navBookAddV220'),oldMenu=byId('navDog'),messages=byId('customerMessagesV363'),shop=byId('customerShopV414');
     if(!nav||!legacy||!oldMenu||!messages||!shop)return;
     document.documentElement.classList.add('booking-dock-v485');
     if(byId('bookingDockMenuV485')){
+      renderBookingDockDogPhoto(byId('bookingDockDogV485'));
       byId('bookingDockDogV485').lastElementChild.textContent=bookingDockLabelV485('Môj psík','My dog');
       byId('bookingDockSettingsV485').lastElementChild.textContent=bookingDockLabelV485('Nastavenia','Settings');
       return;
@@ -557,7 +570,7 @@
     let trigger=null;
     const dog=bookingDockButtonV485('bookingDockDogV485','ci-dock-paw','Môj psík');
     const settings=bookingDockButtonV485('bookingDockSettingsV485','ci-settings','Nastavenia');
-    messages.before(dog);shop.after(settings);
+    messages.before(dog);shop.after(settings);renderBookingDockDogPhoto(dog);
     document.body.append(dialog);
     dialog.addEventListener('close',()=>{if(!dialog.open){trigger?.setAttribute('aria-expanded','false');trigger=null;}});
     dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
@@ -570,7 +583,7 @@
     }
     function renderCard(type){
       card.replaceChildren();
-      const heading=document.createElement('h2');heading.id='bookingDockMenuTitleV485';heading.textContent=type==='dog'?bookingDockLabelV485('Môj psík','My dog'):bookingDockLabelV485('Nastavenia','Settings');
+      const heading=document.createElement('h2');heading.id='bookingDockMenuTitleV485';heading.textContent=type==='dog'?bookingDockLabelV485('Môj psík','My dog'):type==='preferences'?bookingDockLabelV485('Nastavenia aplikácie','App settings'):bookingDockLabelV485('Nastavenia','Settings');
       const close=document.createElement('button');close.type='button';close.autofocus=true;close.className='booking-dock-close';close.textContent='×';close.setAttribute('aria-label',bookingDockLabelV485('Zavrieť','Close'));close.addEventListener('click',()=>dialog.close());
       const header=document.createElement('header');header.append(heading,close);card.append(header);
       const addRow=(source,iconId,sk,en)=>{
@@ -585,7 +598,7 @@
         addRow('menuVaccinations','ci-syringe','Očkovania','Vaccinations');
         addRow('menuGradebook','ci-book','Žiacka knižka','Report card');
         addRow('menuBulletinV229','ci-bell','Oznamy','Announcements');
-      }else{
+      }else if(type==='settings'){
         addRow('menuContact','ci-user','Moje kontaktné údaje','My contact details');
         addRow('menuPrivacy','ci-shield','Súkromie','Privacy');
         addRow('menuRules','ci-file','Podmienky škôlky','Daycare terms');
@@ -596,6 +609,25 @@
           card.append(deletion);
         }
         addRow('menuGuideV358','ci-book','Sprievodca appkou','App guide');
+        const prefs=document.createElement('button');prefs.type='button';prefs.className='booking-dock-row';prefs.dataset.dockAction='appSettings';
+        prefs.innerHTML='<svg aria-hidden="true"><use href="#ci-settings"/></svg><span></span><b aria-hidden="true">›</b>';
+        prefs.querySelector('span').textContent=bookingDockLabelV485('Nastavenia aplikácie','App settings');
+        prefs.addEventListener('click',()=>{renderCard('preferences');card.querySelector('[data-dock-action=settingsBack]')?.focus();});
+        card.append(prefs);
+        addRow('menuLogout','ci-logout','Odhlásiť sa','Sign out');
+        const footer=document.createElement('footer');footer.className='booking-dock-footer';
+        footer.append(
+          document.createElement('div'),
+          document.createElement('div')
+        );
+        footer.children[0].textContent=byId('menuBuildVersion')?.textContent||'';
+        footer.children[1].textContent='© '+(byId('menuCopyrightYear')?.textContent||new Date().getFullYear())+' Chvostíkovo · '+bookingDockLabelV485('Všetky práva vyhradené.','All rights reserved.');
+        card.append(footer);
+      }else{
+        const back=document.createElement('button');back.type='button';back.className='booking-dock-row';back.dataset.dockAction='settingsBack';
+        back.textContent=bookingDockLabelV485('‹ Späť do nastavení','‹ Back to settings');
+        back.addEventListener('click',()=>{renderCard('settings');card.querySelector('[data-dock-action=appSettings]')?.focus();});
+        card.append(back);
         const notifications=document.createElement('div');notifications.className='booking-dock-row';
         notifications.innerHTML='<svg aria-hidden="true"><use href="#ci-bell"/></svg><span></span><button id="bookingDockPushV485" class="push-switch" type="button" role="switch"><span></span></button>';
         const label=bookingDockLabelV485('Upozornenia','Notifications');notifications.children[1].textContent=label;
@@ -628,15 +660,6 @@
           }
           appearance.append(title,choices);card.append(appearance);
         }
-        addRow('menuLogout','ci-logout','Odhlásiť sa','Sign out');
-        const footer=document.createElement('footer');footer.className='booking-dock-footer';
-        footer.append(
-          document.createElement('div'),
-          document.createElement('div')
-        );
-        footer.children[0].textContent=byId('menuBuildVersion')?.textContent||'';
-        footer.children[1].textContent='© '+(byId('menuCopyrightYear')?.textContent||new Date().getFullYear())+' Chvostíkovo · '+bookingDockLabelV485('Všetky práva vyhradené.','All rights reserved.');
-        card.append(footer);
       }
     }
     dog.addEventListener('click',event=>open('dog',dog,event));

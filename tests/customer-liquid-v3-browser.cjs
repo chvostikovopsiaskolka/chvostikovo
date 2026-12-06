@@ -333,7 +333,13 @@ async function assertHotfixV487(browser,engine){
     const trigger=page.locator('#'+id),panel=page.locator('#bookingDockMenuV485');
     const clean=async()=>{const v=await panel.locator('.booking-dock-close').evaluate(e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();return{outline:s.outlineStyle,border:s.borderTopWidth,bg:s.backgroundColor,shadow:s.boxShadow,w:r.width,h:r.height,text:e.textContent,label:e.getAttribute('aria-label')};});assert.equal(v.outline,'none');assert.equal(v.border,'0px');assert.equal(v.bg,'rgba(0, 0, 0, 0)');assert.equal(v.shadow,'none');assert(v.w>=44&&v.h>=44);assert.equal(v.text,'×');assert.equal(v.label,locale==='en'?'Close':'Zavrieť');};
     await trigger.tap();await clean();
-    if(id==='bookingDockSettingsV485')assert(await panel.locator('.booking-dock-locale').evaluate(e=>e.previousElementSibling.contains(document.getElementById('bookingDockPushV485'))&&e.nextElementSibling.matches('.booking-dock-theme')&&e.nextElementSibling.nextElementSibling.dataset.dockAction==='menuLogout'&&e.firstElementChild.matches('span')&&(()=>{const t=e.lastElementChild.getBoundingClientRect(),n=document.getElementById('bookingDockPushV485').getBoundingClientRect();return e.firstElementChild.getBoundingClientRect().left<t.left&&t.width===n.width&&t.height===n.height&&Math.abs(t.right-n.right)<1&&[...e.querySelectorAll('button')].every(b=>b.getBoundingClientRect().width>=24&&b.getBoundingClientRect().height>=44);})()),'Language label left, same track geometry on right below notifications and before Appearance and sign-out');
+    if(id==='bookingDockSettingsV485'){
+     assert.equal(await panel.locator('#bookingDockPushV485').count(),0,'preferences are grouped in App settings');
+     await panel.locator('[data-dock-action=appSettings]').click();await clean();
+     assert(await panel.locator('.booking-dock-locale').evaluate(e=>e.previousElementSibling.contains(document.getElementById('bookingDockPushV485'))&&e.nextElementSibling.matches('.booking-dock-theme')&&e.firstElementChild.matches('span')&&(()=>{const t=e.lastElementChild.getBoundingClientRect(),n=document.getElementById('bookingDockPushV485').getBoundingClientRect();return e.firstElementChild.getBoundingClientRect().left<t.left&&t.width===n.width&&t.height===n.height&&Math.abs(t.right-n.right)<1&&[...e.querySelectorAll('button')].every(b=>b.getBoundingClientRect().width>=24&&b.getBoundingClientRect().height>=44);})()),'Language label left, same track geometry on right below notifications and before Appearance');
+     await panel.locator('[data-dock-action=settingsBack]').click();
+     assert(await panel.locator('[data-dock-action=appSettings]').evaluate(e=>e===document.activeElement));
+    }
     await panel.screenshot({path:path.join(out,`menu-${id}-${engine}-${width}-${locale}.png`)});
     await panel.locator('.booking-dock-close').tap();assert(await panel.isHidden());
     await trigger.evaluate(e=>e.click());await clean();
@@ -448,11 +454,12 @@ async function assertDarkAppearance(browser,engine){
  const nav=await page.locator('.bottom-nav').boundingBox();
  try{
   await page.emulateMedia({colorScheme:'dark'});await page.locator('html[data-customer-theme="dark"]').waitFor();
-  assert.equal(await bg(),'rgb(23, 19, 28)');
+  assert.equal(await bg(),'rgb(33, 25, 35)');
   await page.waitForSelector('.bottom-nav>.lg-v3-material',{state:'attached'});
-  assert.match(await page.locator('.bottom-nav>.lg-v3-material').evaluate(e=>getComputedStyle(e).backgroundColor),/^rgba?\(42, 35, 48/,'dark material cannot be a white dock underneath dark labels');
+  assert.match(await page.locator('.bottom-nav>.lg-v3-material').evaluate(e=>getComputedStyle(e).backgroundColor),/^rgba?\((42, 35, 48|49, 37, 52)/,'dark material cannot be a white dock underneath dark labels');
   await page.locator('#bookingDockSettingsV485').evaluate(b=>b.click());
   const menu=page.locator('#bookingDockMenuV485[open]');
+  await menu.locator('[data-dock-action=appSettings]').click();
   assert.equal(await menu.locator('[data-customer-theme-choice="dark"]').getAttribute('aria-pressed'),'true');
   await menu.locator('[data-customer-theme-choice="light"]').evaluate(b=>b.click());
   assert.equal(await theme(),'light');
@@ -475,7 +482,7 @@ async function assertDarkAppearance(browser,engine){
   const login=await page.locator('#loginForm').evaluate(f=>({back:!!document.getElementById('authBackV403').getClientRects().length,signup:!!document.getElementById('showSignup').getClientRects().length,
    diff:Math.abs(f.querySelector('.remember-row').getBoundingClientRect().top-document.getElementById('forgotPasswordBtn').getBoundingClientRect().top),
    color:getComputedStyle(document.querySelector('#customerLocaleSwitchV408 button')).color}));
-  assert.equal(await bg(),'rgb(23, 19, 28)','pinned iPhone wallpaper stays on dark canvas in auth');
+  assert.equal(await bg(),'rgb(33, 25, 35)','pinned iPhone wallpaper stays on dark canvas in auth');
   assert(login.back&&!login.signup&&login.diff<2);assert.equal(login.color,'rgb(255, 255, 255)');
   await page.evaluate(()=>showAuth('signup'));
   assert.equal(await page.locator('#signupPhonePrefix').evaluate(e=>getComputedStyle(e).borderLeftWidth),'0px');
@@ -488,9 +495,59 @@ async function assertDarkAppearance(browser,engine){
  try{
   assert.equal(await boot.page.locator('html').getAttribute('data-customer-theme'),'dark');
   assert.equal(await boot.page.locator('#loading .customer-boot-paws-v474 svg').count(),24);
-  assert.equal(await boot.page.locator('#loading').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(23, 19, 28)');
+  assert.equal(await boot.page.locator('#loading').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(33, 25, 35)');
  }finally{await boot.context.close();}
  console.log('PASS dark preference, independent device scheme, Settings, login/signup, notice focus and original boot paws',engine);
+}
+async function assertPlumSurfaces(browser,engine){
+ const sample=await fixture(browser,2,390,engine,'',{syntheticPhotos:true});
+ const {page,context,errors}=sample;
+ try{
+  const avatar=page.locator('#bookingDockDogV485 .booking-dock-dog-photo img');
+  const nav=page.locator('.bottom-nav'),initial=await nav.boundingBox();
+  await avatar.waitFor();
+  assert.equal((await avatar.boundingBox()).width,26,'28px avatar ring without changing dock height');
+  assert.equal((await page.locator('#bookingDockDogV485').innerText()).trim(),'Môj psík');
+  const old=await avatar.elementHandle();
+  await page.evaluate(()=>{state.data.dogs[0].photo_url+='?rotated=1';renderAll();});
+  assert(await old.evaluate(e=>e.isConnected),'unchanged owned photo does not flash on token renewal');
+  await page.evaluate(()=>{state.selectedDogId=2;renderAll();});
+  assert.equal(await avatar.count(),0,'dog with no photo shows paw, not other dog');
+  assert.equal(await page.locator('#bookingDockDogV485 svg').evaluate(e=>getComputedStyle(e).visibility),'visible');
+  await page.evaluate(()=>{state.selectedDogId=1;state.data.dogs=state.data.dogs.slice(0,1);renderAll();});
+  assert.deepEqual(await nav.boundingBox(),initial);
+  await page.clock.setFixedTime(new Date('2026-12-06T10:00:00Z'));
+  const check=async(level,date)=>{
+   await page.evaluate(date=>{state.data.vaccinations=state.data.vaccinations.filter(v=>v.dog_id===1);state.data.vaccinations.forEach(v=>v.valid_until=date);state.data.passes=[{id:81,dog_id:1,status:'active',used_entries:3,total_entries:10,valid_from:'2026-11-23',valid_until:'2026-12-23'}];renderAll();},date);
+   const selector='#bookingVaccinationStatus.'+level+'>span:last-child';
+   await page.waitForFunction(selector=>{const e=document.querySelector(selector);return e?.isConnected&&/^rgb/.test(getComputedStyle(e).color);},selector);
+   const colors=await page.evaluate(selector=>{const e=document.querySelector(selector);return [getComputedStyle(e).color,getComputedStyle(e.closest('.dog-overview-content')||document.getElementById('bookingDogProfile')).backgroundColor];},selector);
+   if(colors[1].startsWith('rgb('))assert(contrast(...colors)>=4.5,'status text reads on the card: '+colors);
+   return colors[0];
+  };
+  for(const mode of ['light','dark']){
+   await page.emulateMedia({colorScheme:mode});await page.locator('html[data-customer-theme="'+mode+'"]').waitFor();
+   const valid=await check('valid','2027-03-06');
+   const warning=await check('warning','2026-12-31');
+   const invalid=await check('invalid','2026-12-05');
+   assert.equal(new Set([valid,warning,invalid]).size,3,mode+': '+[valid,warning,invalid].join(' | '));
+   const badge=await page.locator('#designTicket .design-validity').evaluate(e=>[getComputedStyle(e).color,getComputedStyle(e).backgroundColor]);
+   assert(contrast(...badge)>=4.5,'pass date reads on both schemes');
+  }
+  await page.locator('#bookingVaccinationStatus').click();
+  const vaccine=page.locator('#dogDetailsModal[data-mode=vaccinations]');
+  await vaccine.waitFor();
+  assert.equal(await vaccine.locator('.vaccine-box').first().evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(48, 38, 51)');
+  await page.evaluate(()=>openDogDetails('vaccinations',false,'dates'));
+  assert.equal(await vaccine.locator('#rabiesUntil').evaluate(e=>getComputedStyle(e).color),'rgb(248, 237, 247)');
+  await page.evaluate(()=>document.getElementById('dogDetailsModal').classList.add('hidden'));
+  await page.evaluate(()=>window.openDogVisitsV99());
+  const visits=page.locator('#dogVisitsModalV99');
+  await visits.waitFor();
+  assert.equal(await visits.locator('.dog-visits-card-v99').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(48, 38, 51)');
+  assert.deepEqual(errors,[]);
+  console.log('PASS plum vaccination statuses, progress/date contrast, owned avatar and visits',engine);
+ }finally{await context.close();}
 }
 async function assertBookingTrayV498(browser,engine){
 const days=Array.from({length:31},(_,i)=>new Date(Date.UTC(2026,11,i+1))).filter(d=>d.getUTCDay()>0&&d.getUTCDay()<6).map(d=>({date:d.toISOString().slice(0,10),capacity:11,available:8,occupied:3,bookings_open:true}));
@@ -539,6 +596,7 @@ const days=Array.from({length:31},(_,i)=>new Date(Date.UTC(2026,11,i+1))).filter
  for(const type of process.env.V3_ENGINE==='webkit'?[webkit]:process.env.V3_ENGINE==='chromium'?[chromium]:[chromium,webkit]){
  let browser;const engine=type.name();
  if(process.argv.includes('--booking-tray-only')){browser=await launch(type);try{await assertBookingTrayV498(browser,engine);}finally{await browser.close();}continue;}
+ if(process.argv.includes('--plum-only')){browser=await launch(type);try{await assertPlumSurfaces(browser,engine);}finally{await browser.close();}continue;}
  if(process.argv.includes('--theme-only')){browser=await launch(type);try{await assertDarkAppearance(browser,engine);}finally{await browser.close();}continue;}
  if(process.argv.includes('--glow-only')){browser=await launch(type);try{await assertCalendarGlow(browser,engine);}finally{await browser.close();}continue;}
  if(process.argv.includes('--dog-switch-only')){browser=await launch(type);try{await assertDogVisibilityV488(browser,engine);}finally{await browser.close();}continue;}
@@ -622,6 +680,7 @@ const days=Array.from({length:31},(_,i)=>new Date(Date.UTC(2026,11,i+1))).filter
     ((engine==='webkit'&&process.env.V3_LOW_CONTEXT)||engine==='chromium')){
   await assertBookingTrayV498(browser,engine);
   await assertDarkAppearance(browser,engine);
+  await assertPlumSurfaces(browser,engine);
   await assertCalendarGlow(browser,engine);
   await assertHotfixV487(browser,engine);
   await assertDogVisibilityV488(browser,engine);
