@@ -1,19 +1,19 @@
 {
   "version": 1,
-  "base": "36faf989f4c088266459156486733515a2cdcd54",
-  "fingerprint": "ef2c26731cac3696c5120faa3b10ca7a87455e5377d91b8c790b18c9c463564b",
+  "base": "798ec6975d0a64937350bf49682e09964ce9afb4",
+  "fingerprint": "50e10d001177d3b37967c4f933093804e00251d3568b10b96cbc7805bb0344b7",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Approved bounded booking tray and plum palette with two-theme vaccine and pass contrasts, UI-only settings grouping, owned dog avatar and mild dock optics. Existing reservation, dog access, camera, vaccine, preference and pass storage contracts preserved.",
+  "scopeEvidence": "Booking confirmation drag must not trigger global back navigation; dark legibility and calendar/transport presentation updated without changing booking data, limits, navigation, style of the dock or Android.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "ed5b3af8016892f1af085814442cd79dc50995d1",
+    "snapshotSha": "7477c37603c3323c4723f8ee41ab6c5e04295589",
     "route": "CHV-BOOKING",
     "applied": [
       {
         "reference": "QA-SCOPE-01",
-        "decision": "Reuse existing date/taxi and full-month fixtures; keep exact CI selector and required checks."
+        "decision": "Reuse the multi-viewport booking tray, theme, existing swipe and pass regressions; preserve all required checks and fail closed."
       }
     ]
   },
@@ -22,543 +22,543 @@
       "path": "tests/admin-access-v336.cjs",
       "status": "current",
       "digest": "194d988197e324c4505e02291ed257c6a3c6b2e9e1ef93b92fc276729fabdbb7",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/admin-attendance-v283.cjs",
       "status": "current",
       "digest": "ce71951da5fd5c212b3140e1d2c7418de7b3c91b72a196902f0ca74813bfd7c7",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/admin-batch-approval-v284.cjs",
       "status": "current",
       "digest": "ac4ee32c1313cbac5207be05834aea134fad44376982b2434399b53bcfd0a5d4",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/admin-capacity-db-v322.mjs",
       "status": "current",
       "digest": "18ff37b66fe686bcb0d202942ab6cf9d3fe9f3ebb736c7d77ad0b5c5c8d84cc8",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/admin-capacity-ui-v322.cjs",
       "status": "current",
       "digest": "fdbf4026f6b5e03d82516ab18490c3757b4c7fae8a0e77456456e5fac7977316",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/admin-chat-v325.cjs",
       "status": "current",
       "digest": "e9345f3e0cf62399610d33a608ac953f122b6003a09a745d8133ec6bc07ebd78",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/admin-existing-v275.cjs",
       "status": "current",
       "digest": "5eae6469c8c13312da6c3c863ec34fd929502ddbc00941eef1b586111f7231ec",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/admin-loader-auth-v323.cjs",
       "status": "current",
       "digest": "361440a74dd71c7c60b5105995f8235225a6e75ccb6bb73483430b2f80925e96",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/admin-mobile-v287.cjs",
       "status": "current",
       "digest": "378c9b23743fc32ca593bc6de5ad9e758ea1b2bf955fb06d26a705a82f1e3013",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/admin-nav-v275.cjs",
       "status": "current",
       "digest": "2d25e4065a2d99699dcb99e81287c00bb51e77a6b424e7817a1c927a7bc66486",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/admin-owner-review-v334.cjs",
       "status": "current",
       "digest": "9d00cf06d11869ddbadade463e6ca7a1bd269d4c63b1a718c3a991fd81d30d29",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/admin-proofs-api-v321.mjs",
       "status": "current",
       "digest": "191b84245a93bf81665f3a6af3caa6ef57de3950efc6d2aa2bb4ffb8a2af0fe4",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/admin-proofs-v321.cjs",
       "status": "current",
       "digest": "11c3e359520634651d9fbfdce52b6b04568c6e947afcd48b4fbbc8f34ac7a7ae",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/admin-push-v275.cjs",
       "status": "current",
       "digest": "ed8ed3717a0e3498d062b21cf36e8d280e090ee1df831ff10ba74b6bd163770b",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/admin-runtime-v275.cjs",
       "status": "current",
       "digest": "c2ebcae043a347ac7aca63ae0575778c00b588fa10895cafcadcfd53b8821d93",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/admin-taxi-v329.cjs",
       "status": "current",
       "digest": "bc8d5fbcee148ce5ec9bee2114d824ca5882f873f851b3d302da5024b5154897",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/booking-deadline-v331.mjs",
       "status": "current",
       "digest": "3fb8347273463aec00f437c39f84117954d9b5c6fac2fa329610253e567582d0",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-android-dock-v389-browser.cjs",
       "status": "current",
       "digest": "813e799a6fae3e3ab1c4877a4077c67678c4dcb8edfa7594f1615056e997a828",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-auth-glass-v386-browser.cjs",
       "status": "current",
       "digest": "2833ad2b8698461a863e9d358ba759aacc7d7c5541b838131397c1ca872fa201",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-auth-recovery-v418.cjs",
       "status": "current",
       "digest": "b92da34ec98568b9eb7229fb8051d4ffb6d675fece49062c95d8e9852fe2cdfc",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-auth-v418-browser.cjs",
       "status": "current",
       "digest": "a73d1c48d4a6ee65abe061375f322684a04246189ae16446c39dccf3069dffcf",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
       "status": "updated",
-      "digest": "554f63ac72aabca341a197607661e10723c04a48c1740f2ae4b7cf323a2dabd4",
-      "evidence": "Preserve the hundred-percent fill-to-date badge connection and verify readable date ink under both light and dark palettes; pass math, privacy and booking rules unchanged.",
-      "approvedContract": "Approved compact booking tray and visual revisions, retaining operational and accessibility assertions.",
+      "digest": "ee18bb8559c681ff35abc865861465d0d77baa194eba29c4a7dcb8ee85c9da9d",
+      "evidence": "Expiry badge changes independently from orange progress while preserving actual connector geometry and minimum text contrast, plus concise pass label with preserved full accessible label.",
+      "approvedContract": "Drag below acceptance threshold leaves the selection open; selected days and visit texts remain legible.",
       "securityPreserved": true
     },
     {
       "path": "tests/customer-compact-booking-v437.cjs",
       "status": "current",
       "digest": "adea2678bf05a4f370b3aa811ffc8cafdb79488955184f86a0c9b83edd9106d7",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-design.cjs",
-      "status": "updated",
+      "status": "current",
       "digest": "eaa2b5f08d12781390a9f31f42b693b4f92a867f48145b8f8634a84ff40c84b1",
-      "evidence": "Same real date selection, validation, taxi per dog and restoration; approved selected-days title and tray relation replace old adjacent siblings.",
-      "approvedContract": "Approved compact booking tray and visual revisions, retaining operational and accessibility assertions.",
-      "securityPreserved": true
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-en-nav-bulletins-v422-browser.cjs",
       "status": "updated",
-      "digest": "f46b33ef663996a25741d92af1b575247d1a13b4452d15dc23fb405fe9d29f94",
-      "evidence": "Approved Selected days/Vybraté dni heading; pending, success, locale and all navigation checks retained.",
-      "approvedContract": "Approved compact booking tray and visual revisions, retaining operational and accessibility assertions.",
+      "digest": "f443434bd5acd157a846497f847cb4871ac6b8576e47596e49bea404e6164538",
+      "evidence": "English numeric abbreviated date and short transport copy are checked; original actionable aria labels, modes and submit validation remain unchanged.",
+      "approvedContract": "Drag below acceptance threshold leaves the selection open; selected days and visit texts remain legible.",
       "securityPreserved": true
     },
     {
       "path": "tests/customer-en-ui-v420-browser.cjs",
       "status": "current",
       "digest": "4c915178ccc3f80174949daaf84e6c55170353dba78a2ac9dff6284b2d5b648c",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-followup-v376-browser.cjs",
       "status": "current",
       "digest": "c7356417c90302e803ac16a947d3e17280f727d8cab80e84abf0d740c6ce9016",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-guide-browser-v358.cjs",
       "status": "current",
       "digest": "b6a997b9807aeb541501779d44229194a47daeca1b5e117ed45a5561991f059a",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-guide-db-v358.cjs",
       "status": "current",
       "digest": "01bd67a3e9cbae8ef4d90e580804ac6818c3543af3325ee1b893b7d3d629a3fb",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-guide-v358.cjs",
       "status": "current",
       "digest": "ebd9bd655a8d71e86ef3087d0f73b4373f7bc791fe19a9bd760a861b18d3aae8",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-image-network-v404.cjs",
       "status": "current",
       "digest": "14ef09c9b098705c3c43e078b5d548b86fce1620f4e625fe9b4292ded04e318f",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-inbox-browser-v363.cjs",
       "status": "current",
       "digest": "31a7b8a458e7d18d13a0aa91b90686896310a2ef99afb5da0f9361d3b31f85e9",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-inbox-v363.cjs",
       "status": "current",
       "digest": "76ca7de30466595bba79eb7a02c1b17b685fbca670a179f04737e7470332af50",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-ios-menu-v426-browser.cjs",
       "status": "current",
       "digest": "29174e37e228298eb74a1898f3e36df87c22645c30e32cba42500afbc5d3e60a",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-legal-v411.cjs",
       "status": "current",
       "digest": "f5f2badec5865d962bb89786c3dc6dc7516c5028a647a4a192dfc21e0d54864f",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-liquid-browser-v364.cjs",
-      "status": "current",
-      "digest": "c525a913647857ce72c9ffd0f55465908a225e20c2d1160ecffd449d592c5a9c",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "status": "updated",
+      "digest": "85f5171c6e5eafbbdc05aec49264d49f08f78dec025cebddc103db3dcd2af46d",
+      "evidence": "Calendar month labels gain a year; preview availability and correct month geometry remain guarded.",
+      "approvedContract": "Drag below acceptance threshold leaves the selection open; selected days and visit texts remain legible.",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
       "status": "updated",
-      "digest": "e3e79559e3144017acbfa1cead3f5ce6aa3c71caeae2626adb4f84a3957f1c29",
-      "evidence": "Preserve existing fixtures; verify new App settings grouping, three vaccine status contrasts, owned photo and original fallback, date and visit cards in dark, independent tray scroll with two complete rows, month-end, keyboard and dock geometry. Existing calendar glow, login-backed locale and notification tests open the approved app settings disclosure before interacting; preserve native toggle, focus and accessibility fallback checks.",
-      "approvedContract": "Approved compact booking tray and visual revisions, retaining operational and accessibility assertions.",
+      "digest": "89412ff16c941807ead073c3a7b943ea896db267c59b697ddcdb1e43f9db7fb0",
+      "evidence": "In place on Chromium and WebKit, partial gesture selects nothing new and preserves all four chosen days and tray. Add dark date and visit label contrast; keep calendar bounds and transport assertions, including narrow SK and EN with wider glyphs, plus larger WebKit text along the wider 430px row.",
+      "approvedContract": "Drag below acceptance threshold leaves the selection open; selected days and visit texts remain legible.",
       "securityPreserved": true
     },
     {
       "path": "tests/customer-liquid-v3.cjs",
       "status": "current",
       "digest": "4e848ec7acfc88ddae8fdc414d3d6d4e9c3ca466ef27705a1c11b9748e6043e3",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-liquid-v364.cjs",
       "status": "current",
       "digest": "e383ba676d39ce859b2a8120db9409afc6be0b3702a5a8d0c8e0631993c07fcb",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-locale-v409-browser.cjs",
       "status": "current",
       "digest": "698a1db7e07ab0380223cb5cc48f1a8840ea1feca885de40aff7851c91b21d84",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-locale-v409.cjs",
       "status": "current",
       "digest": "595dd666d7a91175ad919d7bd47f2ea07afffbe04269042a39f86e67e6747f74",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-magnetic-board-v362.cjs",
       "status": "current",
       "digest": "120185d706be887cbdac83c138f3eb9d14186e6cc3692608f4b49444344a55b7",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-mobile-v393-browser.cjs",
       "status": "current",
       "digest": "98e7aa03e29038faa7bb1cf36e8c172231b488162b81363041889a96f14fa979",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-mobile-v393.cjs",
       "status": "current",
       "digest": "12d1e1a995568062cae297c9457aeb3546f7799deb3b196c61dc5693023660e0",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-native-photo-input-v302.cjs",
       "status": "current",
       "digest": "18e109a818a85df93326f65e20ad9fff86c561a9f1cc59e014e125b07e914867",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-native-push-v426-browser.cjs",
       "status": "current",
       "digest": "4cd99cd97305c4d0b28c6f7a5364a859bc72fe943dd6fa4c435a7a13e7dc3ae9",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-onboarding-v413.cjs",
       "status": "current",
       "digest": "1fc60044d56c90d9304a40ea867be05ab80b90ae466df5f3ca2d2c1f5731577c",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-polish-v396-browser.cjs",
       "status": "current",
       "digest": "93d88cc916c5af8fee3b84d0bd8b04c7ddc95e3ef2a1237ec49a3fea6787e549",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-polls-pilot-v432-browser.cjs",
       "status": "current",
       "digest": "99e9485b988d29f466388611ef1f44b6a346f3b7fab281864da20b436dd0e0d8",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-proof-delete-db-v392.cjs",
       "status": "current",
       "digest": "3e7d8efeeb6a1ab7142a0219bcdbddf94debacea85d26adcd150d9a5b83060d7",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-proof-delete-db-v427.cjs",
       "status": "current",
       "digest": "01466c79bd8c2997490d642b436281f1e661333a18848f1d6836c298c67e66f4",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-proof-delete-v392-browser.cjs",
       "status": "current",
       "digest": "bfecae9ce163146f723e64bcb518c85d626733636da4eaab310e542754ed2b9a",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-proof-delete-v392.cjs",
       "status": "current",
       "digest": "31341c27dbe14551d98297a1eae4666a1af76a4c2681f29c0bd3db41c8250292",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-proof-delete-v392.mjs",
       "status": "current",
       "digest": "93f162c62799d1f2f872c6f7c775d0fc4e26be7ce45ddad8b3a4023bd36ada4d",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-push-onboarding-v398-browser.cjs",
       "status": "current",
       "digest": "85856dd3b740b9f22203844973902b9a91d6dbfcb1ccd18b9524c21adfa9dd3b",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-push-routing-v363.cjs",
       "status": "current",
       "digest": "da943d9ade42dd5ef62bf67e9ab6bccaf70ef56c0f0c13b11b08c4510e915dcf",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-read-recovery-v367.cjs",
       "status": "current",
       "digest": "9259e8b2cf5d41b22d46765648f2c0bd0e453dc3b97550a7257166eb4cc44a1a",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-reels-v385-browser.cjs",
       "status": "current",
       "digest": "c21ebb8cfb394a17714d8dae565b817bfa4b3afdad8ce7380a357ba066e57bd7",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-release-contract.cjs",
       "status": "current",
       "digest": "3ac2d2eb5e575501008ca79158befeea4d36a83bb03b6a2633c966683218cbf7",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-replan-auto-v327.mjs",
       "status": "current",
       "digest": "47f51abcf4cb8f3e325abdcfc8dd039a478ba5eed420f1606894e194b68536ad",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-roster-unlinked-v389.cjs",
       "status": "current",
       "digest": "4a7b635545dbfbad20340c20d3d4107bf8e94264044d0aca83f713ab5f21282c",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-scroll-optics-v389-browser.cjs",
       "status": "current",
       "digest": "a2fa6b1b3e3589a8d330895fea75b3143afdf923753f9da9349dfea31a9ccdfe",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-session-rotation-browser.cjs",
       "status": "current",
       "digest": "6dfdad1e451fff99453f30f90b28db28b84d42412dae264882fc09bb75ff807c",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-session-rotation.cjs",
       "status": "current",
       "digest": "3300f9cd2c17be0a8a804bd9f5d7c571b50d4f0a079ed3cd9f6bc02e2c616ade",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-session-startup-v357.cjs",
       "status": "current",
       "digest": "09aed78c0ebb15097fa46719b510c49070bea373d4d7cd049351abe33c3c929a",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-settings-heading-v427.cjs",
       "status": "current",
       "digest": "e0efb93ee8ca265a8a41c285654697610495608d5b16f5625843bfc57e7c52af",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-shop-v414.cjs",
       "status": "current",
       "digest": "e0a9213448addf866d62fcdddf55abd0f58a94be66dfcece02d5432a8759b414",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-stable-vaccine-photos-v259.cjs",
       "status": "current",
       "digest": "72072fa773bc00b03a98af982bd7ad2ea9aa5f256ffab60527ea1a467850357a",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-surface-v361.cjs",
       "status": "current",
       "digest": "35a64d4b8e931dcb480ffd839cf566d9873b1fec90daf555a8a54c11a60878e3",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-taxi-cancel-v326.mjs",
       "status": "current",
       "digest": "2c99234ffb09c56bc5c8905e183bbdd9e06be34c743cc583bbad1096a3bc0077",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-transient-reads-v391.cjs",
       "status": "current",
       "digest": "5d4975d298168edb19250a487c6ad7ddb2635617863a60e22f37b269aae9e70f",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-vaccination-actions-v416-browser.cjs",
       "status": "current",
       "digest": "b559930e3b7201e458959912c3f03db3f02477553931b1f5f4ad18a0d0a6968c",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-vaccine-date-proof-v470.cjs",
       "status": "current",
       "digest": "1d2f8c8cff9232b4003f9aaf6fc3f7d85a0e7b2a9cd7ccfabb2239340bf05a72",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-vaccine-v287.cjs",
       "status": "current",
       "digest": "5e142733a7b342276e29d6f34b72f15f204b0d213714341c530cc9a67998f971",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-vaccine-wizard-v470-browser.cjs",
       "status": "current",
       "digest": "ea6f855bbfac63cefd5525bc5efa77322fdfeab8a98eebb772862bd86c358ad7",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-weight-v415-browser.cjs",
       "status": "current",
       "digest": "20f4876e9178c61727d5cb0fe4edb561165f6594f470586592d6297da553d99c",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-welcome-v403-browser.cjs",
       "status": "current",
       "digest": "a5c46ac55a24e7d6e2010c31b69683da778257ca3cf94e83e565bf1d90a5c599",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/loading-motion-v317.cjs",
       "status": "current",
       "digest": "52bbed233f02935a8bcfa6a16dbf2252bae02870d0783943b598b4babd9542cd",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/reservation-taxi-v327.mjs",
       "status": "current",
       "digest": "39b13ad7307adee88e7a9cf7064440c66ca7b975c12f7572b1cf164f9acaec0b",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/security-access-v336.mjs",
       "status": "current",
       "digest": "b869f9a4db3e64e2bb19861cf2b2481b852caa9fdbfa483d26cb05da27ea82ef",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/security-handlers-v336.mjs",
       "status": "current",
       "digest": "f907968967b7135af1d5010ea01e8c0c3f650e72961a5812b76628f685adab3f",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/taxi-directions-v329.mjs",
       "status": "current",
       "digest": "d39802d375651b1e0a33527d95cfaa60841124ab363912c0cc9dffff1f0f613d",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/taxi-notification-v326.cjs",
       "status": "current",
       "digest": "eadd48a16aab0713acc8f405b8a171115521c7956b1b81c6dc2c3f1a4e322bf8",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/taxi-notification-v329.cjs",
       "status": "current",
       "digest": "739a8462d9842c62766705eea5eceb05a14cd9762eb4c28f07c29308a1679de8",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/telemetry-browser-v345.cjs",
       "status": "current",
       "digest": "6b336c820dc7a2fd0ebebd4c8a9c8d2d84fd14266575a6439cd23bf65cfdf5fb",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/telemetry-db-v345.cjs",
       "status": "current",
       "digest": "462f14de8afa7b29cb406af3056d5fb8779b359db864019dcd273b21e6d58069",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/vaccination-first-review-l4-v420.cjs",
       "status": "current",
       "digest": "94ac4b21ee17f63cb71ccfe1eb6655096694f87c0d41bc4944e3386ba79af6d1",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/vaccine-push-batch-v343.cjs",
       "status": "current",
       "digest": "41e57eaa644c86b8bf7b46a2d2634dfadf6f2239a559d1eccf7a3123dba2ddbd",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     },
     {
       "path": "tests/customer-notice-pdf-v258.cjs",
       "status": "current",
       "digest": "1dedb65a6a223a07577ac87a5558f2e34ab7405f70d3ade8e63fe513a9544bf4",
-      "evidence": "Existing fixture assertions unchanged from the exact base."
+      "evidence": "Current fixture retained; no expectation changed from the exact base."
     }
   ]
 }

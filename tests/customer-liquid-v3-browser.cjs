@@ -508,6 +508,10 @@ async function assertDarkAppearance(browser,engine){
   assert(login.back&&!login.signup&&login.diff<2);assert.equal(login.color,'rgb(255, 255, 255)');
   await page.evaluate(()=>showAuth('signup'));
   assert.equal(await page.locator('#signupPhonePrefix').evaluate(e=>getComputedStyle(e).borderLeftWidth),'0px');
+  for(const id of ['privacyInfoBtn','showLogin']){
+   const colors=await page.locator('#'+id).evaluate(e=>[getComputedStyle(e).color,getComputedStyle(e.closest('.auth-card')).backgroundColor]);
+   assert(contrast(...colors)>=4.5,'dark signup action is legible: '+id);
+  }
   await page.emulateMedia({colorScheme:'light'});
   await page.reload({waitUntil:'domcontentloaded'});
   assert.equal(await theme(),'dark','saved setting is applied on the next page load');
@@ -575,7 +579,10 @@ async function assertPlumSurfaces(browser,engine){
   await page.evaluate(()=>window.openDogVisitsV99());
   const visits=page.locator('#dogVisitsModalV99');
   await visits.waitFor();
-  assert.equal(await visits.locator('.dog-visits-card-v99').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(48, 38, 51)');
+  const visitPanel=await visits.locator('.dog-visits-card-v99').evaluate(e=>[getComputedStyle(e).backgroundColor,getComputedStyle(e.closest('#dogVisitsModalV99')).getPropertyValue('--theme-panel').trim()]);
+  assert.equal(visitPanel[0],'rgb(56, 44, 59)','brighter matte visit surface');
+  const total=await visits.locator('.dog-visits-total-v99>span').evaluate(e=>[getComputedStyle(e).color,getComputedStyle(e.parentElement).backgroundColor]);
+  assert(contrast(...total)>=4.5,'visit label reads on its tile');
   await visits.locator('#dogVisitsCloseV99').click();
   await page.evaluate(()=>{
    state.data.requests=[{id:901,dog_id:1,status:'approved',reservation_date:'2026-12-08',entry_type:'single',can_manage:true}];
@@ -606,14 +613,16 @@ async function assertPlumSurfaces(browser,engine){
 }
 async function assertBookingTrayV498(browser,engine){
 const days=Array.from({length:31},(_,i)=>new Date(Date.UTC(2026,11,i+1))).filter(d=>d.getUTCDay()>0&&d.getUTCDay()<6).map(d=>({date:d.toISOString().slice(0,10),capacity:11,available:8,occupied:3,bookings_open:true}));
- for(const [width,height,theme,locale] of [[320,640,'dark','en'],[390,844,'light','sk'],[430,932,'dark','sk']]){
+ for(const [width,height,theme,locale] of [[320,640,'dark','en'],[320,640,'light','sk'],[390,844,'light','sk'],[430,932,'dark','sk']]){
   const {context,page}=await fixture(browser,1,width,engine);
   try{
    await page.setViewportSize({width,height});
    await page.emulateMedia({reducedMotion:'reduce',colorScheme:theme});
    await page.clock.setFixedTime(new Date('2026-12-01T08:38:00Z'));
    await page.evaluate(({days,locale})=>{
-    window.ChvostikovoLocale.setLanguage(locale);state.data.availability.days=days;renderAll();
+    window.ChvostikovoLocale.setLanguage(locale);state.data.availability.days=days;
+    state.data.passes=[{id:81,dog_id:1,status:'active',used_entries:0,total_entries:10,valid_from:'2026-12-01',valid_until:'2026-12-31'}];
+    renderAll();
     document.getElementById('bookingOverviewActionV485').click();
    },{days,locale});
    const tray=page.locator('#bookingSelectionTrayV498'), list=page.locator('#bookingPickerTaxiByDayV91');
@@ -623,6 +632,47 @@ const days=Array.from({length:31},(_,i)=>new Date(Date.UTC(2026,11,i+1))).filter
    for(const d of ['07','10','16','30'])await cell(d).evaluate(b=>b.click());
    await tray.waitFor();
    await page.waitForFunction(()=>document.querySelector('#bookingPickerTaxiByDayV91').style.getPropertyValue('--booking-list-cap-v498'));
+   // A real booking surface previously also triggered the global touch-back handler.
+   const gesture=await page.locator('#bookingPickerSubmitV37').evaluate(button=>{
+    const rect=button.getBoundingClientRect(),x=rect.left+18,y=rect.top+rect.height/2;
+    const touch=(type,px)=>{
+     const item={identifier:7,clientX:px,clientY:y,target:button};
+     const event=new Event(type,{bubbles:true,cancelable:true});
+     Object.defineProperties(event,{touches:{value:type==='touchend'?[]:[item]},changedTouches:{value:[item]}});
+     button.dispatchEvent(event);
+    };
+    const pointer=(type,px)=>button.dispatchEvent(new PointerEvent(type,{bubbles:true,isPrimary:true,pointerType:'touch',pointerId:7,button:0,clientX:px,clientY:y}));
+    touch('touchstart',x);pointer('pointerdown',x);pointer('pointermove',x+100);
+    touch('touchmove',x+100);pointer('pointerup',x+100);touch('touchend',x+100);
+    return {idle:button.dataset.swipeState==='ready'&&!button.classList.contains('booking-swipe-drag-v474'),
+     selected:document.querySelectorAll('#bookingPickerDaysV37 .booking-day-v37.selected').length,
+     hidden:document.getElementById('bookingPickerV37').classList.contains('hidden')};
+   });
+   assert.deepEqual(gesture,{idle:true,selected:4,hidden:false},'an incomplete swipe neither submits nor closes or clears the draft');
+   if(theme==='dark'){
+    const [ink,bg]=await list.locator('.selected-day-head-v462>strong').first().evaluate(e=>[getComputedStyle(e).color,getComputedStyle(e.closest('.design-selected-day')).backgroundColor]);
+    assert(contrast(ink,bg)>=4.5,'dark selected date contrast');
+    const calendarColors=await cell('07').evaluate(e=>[getComputedStyle(e.querySelector('strong')).color,getComputedStyle(e).backgroundColor]);
+    assert(contrast(...calendarColors)>=4.5,'dark selected calendar tile date contrast');
+
+   }
+   const heading=page.locator('#bookingPickerDaysV37 .calendar-month-v438').first();
+   assert.equal(await heading.textContent(),'December 2026');
+   // 320 stays in one row with a wider fallback font; the wider iPhone
+   // viewport also has a stronger font stress because its text scales up.
+   const spacing=width===320?.25:width===430?.55:0;
+   const widerFont=spacing?await page.addStyleTag({content:'#bookingSelectionTrayV498 .selected-day-single-v499 *{font-family:DejaVu Sans, sans-serif!important;letter-spacing:'+spacing+'px}'}):null;
+   const layouts=await list.locator('.selected-day-single-v499').evaluateAll(rows=>rows.map(row=>{
+    const d=row.querySelector('time'),p=row.querySelector('.selected-pass-badge-v462'),taxi=row.querySelector('.taxi-switch-v479'),box=e=>e.getBoundingClientRect();
+    const [a,b,c]=[d,p,taxi].map(box),r=box(row);
+    return {geometry:[a,b,c,r].map(x=>[x.left,x.right,x.width,x.height]),cli:taxi.clientWidth,scroll:taxi.scrollWidth,buttons:[...taxi.children].map(e=>[box(e).width,box(e).height]),date:d.textContent,badge:p.textContent,sameLine:Math.abs((a.y+a.height/2)-(b.y+b.height/2))<2&&Math.abs((a.y+a.height/2)-(c.y+c.height/2))<2,
+     room:a.right<=b.left&&b.right<=c.left&&c.right<=r.right&&taxi.scrollWidth<=taxi.clientWidth+1&&[...taxi.children].every(e=>box(e).height>=44&&box(e).width>=44)};
+   }));
+   assert.equal(layouts.length,4);
+   assert.equal(layouts[0].date,locale==='en'?'Mon 7/12/26':'Po. 7. 12. 26');
+   assert.equal(layouts[0].badge,locale==='en'?'1 of 10':'1 z 10');
+   assert(layouts.every(layout=>layout.sameLine&&layout.room),JSON.stringify(layouts));
+   await widerFont?.evaluate(el=>el.remove());
    const measure=()=>page.evaluate(()=>{
     let q=s=>document.querySelector(s),box=s=>q(s).getBoundingClientRect();
     let list=q('#bookingPickerTaxiByDayV91'), scroll=q('#bookingCalendarScrollV498');
