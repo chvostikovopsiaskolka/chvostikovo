@@ -85,11 +85,23 @@ export function basis(ctx){
  const paths=ctx.listPaths(),version=paths.includes('version.json')?releaseTools.releaseVersion(ctx.read('version.json')):null;
  return paths.filter(p=>!p.endsWith('.css')&&!p.endsWith('.md')&&!p.startsWith('.qa/')&&!p.startsWith('.github/')&&!p.startsWith('.githooks/')&&!p.startsWith('scripts/qa-')).sort().map(p=>[p,version&&['app.js','index.html','sw.js','version.json'].includes(p)?hash(releaseTools.normalizeRelease(p,normalize(ctx.read(p)),version)):blobDigest(ctx,p)]);
 }
-export function producer(ctx){return hash(JSON.stringify([workflow,...ctx.listPaths().filter(p=>/^scripts\/qa-(?:profile-|customer-|css-transport|css-units|source-graph|assertions)/.test(p)).sort()].map(p=>[p,hash(normalize(ctx.read(p)))])));}
+export function producer(ctx){return hash(JSON.stringify([workflow,...ctx.listPaths().filter(p=>/^scripts\/qa-(?:profile-|customer-|github-evidence|css-transport|css-units|source-graph|assertions)/.test(p)).sort()].map(p=>[p,hash(normalize(ctx.read(p)))])));}
 export function styleBasis(ctx){return ctx.listPaths().filter(p=>p.endsWith('.css')).sort().map(p=>{const css=cssUnits(normalize(ctx.read(p)));return [p,hash(JSON.stringify([css.shell,css.units.filter(u=>u.risk!=='local').map(u=>[u.id,u.digest])]))];});}
 export function dependencyInventory(ctx,group,evidence,runtime){
  const baseline=ctx.base?cssInputs({ref:ctx.base,listPaths:()=>[...tree(ctx.base).keys()]}):ctx.baselineCSS||cssInputs(ctx);
- if(!evidence||evidence.version!==2||evidence.producer!==producer(ctx)||JSON.stringify(evidence.runtime)!==JSON.stringify(runtime)||JSON.stringify(evidence.basis)!==JSON.stringify(basis(ctx))||JSON.stringify(evidence.cssInputs)!==JSON.stringify(baseline)||JSON.stringify(evidence.styleBasis)!==JSON.stringify(styleBasis(ctx)))throw Error('Dependency evidence missing/stale or runtime differs');
+ const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ const phase=ctx.ref===ctx.base?'base':'candidate';
+ const reject=reason=>{throw Error('Dependency evidence ['+phase+']: '+reason);};
+ if(!evidence)reject('missing');
+ if(evidence.version!==2)reject('stale schema');
+ if(evidence.producer!==producer(ctx))reject('stale producer');
+ if(!equal(evidence.runtime,runtime)){
+  const fields=Object.keys(runtime).filter(k=>!equal(evidence.runtime?.[k],runtime[k]));
+  reject('runtime differs'+(fields.length?': '+fields.join(', '):''));
+ }
+ if(!equal(evidence.cssInputs,baseline))reject('stale base stylesheets');
+ if(!equal(evidence.basis,basis(ctx)))reject('stale source/test inputs');
+ if(!equal(evidence.styleBasis,styleBasis(ctx)))reject('stale shared/structural CSS inputs');
  const actual=commands(ctx,group),rows=[];
  for(const c of actual){
   const entry=evidence.groups?.[group]?.find(e=>key(e)===key(c));

@@ -20,6 +20,26 @@ test('stale source, foreign runtime, structural or global CSS retain full fallba
  assert.throws(()=>select(files['styles.css'].replace('.pass-validity','body')),/stale/);
  assert.throws(()=>select(files['styles.css'].replace('color:#123456','display:none')),/stale/);
 });
+test('recovered exact baseline scopes an isolated change, but cannot bless different candidate sources',async()=>{
+ const {recoverEvidence}=await import('./qa-github-evidence.mjs');
+ const repository='team/app',branch='release',testedTree='c'.repeat(40),keyId='d'.repeat(64),pullRequest=11,ref={repo:{full_name:repository}};
+ const updated=ctx({...files,'styles.css':files['styles.css'].replace('#123456','#654321')});
+ const restored=await recoverEvidence({repository,branch,workflowPath:workflow,base,baseTree:testedTree,groupId:'unit',keyId,
+  api:async route=>route.includes('/commits/')?[{...ref,number:pullRequest,merged_at:'2026-12-06',merge_commit_sha:base,base:{...ref,ref:branch},head:{...ref,sha:head}}]:{workflow_runs:[{id:1,path:workflow,head_sha:head,head_repository:{full_name:repository},event:'pull_request',status:'completed',conclusion:'success'}]},
+  download:async()=>({...evidence,testedTree,artifactKey:keyId,pullRequest})
+ });
+ assert.equal(restored.result,'recovered');
+ const changes=[{path:'styles.css',status:'M'}],afterRows=dependencyInventory(updated,'unit',restored.payload,runtime);
+ const plan=preparePlan({base,head,changes,before:dependencySnapshot(context,dependencyInventory(context,'unit',restored.payload,runtime)),after:dependencySnapshot(updated,afterRows),inventory:afterRows.map(row=>row.id)});
+ assert.equal(plan.mode,'scoped');assert.deepEqual(plan.tests.map(decodeId).map(row=>row.file),['tests/pass.cjs']);
+ assert.throws(()=>dependencyInventory(ctx({...files,'app.js':'changed product'}),'unit',restored.payload,runtime),/stale source\/test inputs/);
+});
+test('reports the precise rejected evidence input without weakening the checks',()=>{
+ for(const [delta,message] of [[{version:1},'stale schema'],[{producer:'old'},'stale producer'],[{runtime:{...runtime,node:'wrong'}},'runtime differs: node'],[{cssInputs:[]},'stale base stylesheets'],[{basis:[]},'stale source/test inputs'],[{styleBasis:[]},'stale shared/structural CSS inputs']]){
+  assert.throws(()=>dependencyInventory(context,'unit',{...evidence,...delta},runtime),error=>error.message.endsWith(message));
+ }
+ assert.throws(()=>dependencyInventory(context,'unit',null,runtime),/missing$/);
+});
 test('missing observations stay opaque; native IDs preserve exact workflow environment and case',()=>{
  const incomplete={...evidence,groups:{unit:entries.filter(e=>!e.file.includes('auth'))}},unknown=dependencyInventory(context,'unit',incomplete,runtime);assert.equal(unknown.find(e=>e.file.includes('auth')).opaque,true);
  const c={file:'tests/pass-browser.cjs',args:['tests/pass-browser.cjs'],env:{V3_ENGINE:'webkit'}},name='pass | dogs=2 | width=390',id=idFor(c,name);assert.deepEqual(decodeId(id),{...c,name});assert.throws(()=>decodeId('tests/pass.cjs#qa=invalid'));
