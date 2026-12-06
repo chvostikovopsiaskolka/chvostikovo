@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "d64585fb170cc2145ac265d973f5dec9ac483a66",
-  "fingerprint": "c6177cb491b2d31ed08d6bd17768470f68af3a944b7db492b2fff990e2782ff5",
+  "fingerprint": "d0cb1a490f378af7ca49da1a8d5ea3762af036ae7c9543b4bd6b1e38e62884cf",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared appearance at prepaint and Settings, dark-only color rules across auth and customer screens; focus glyph changed per approval without losing keyboard cues. Release stamps only in existing app.js. Preserve full CI.",
@@ -140,9 +140,11 @@
     },
     {
       "path": "tests/customer-auth-v418-browser.cjs",
-      "status": "current",
-      "digest": "55a1293f38b9a1c50d1b53d6f6d777833508fa2c68b3b3da815f98d6d61d4ab3",
-      "evidence": "Existing product and security fixture unchanged from the exact base."
+      "status": "updated",
+      "digest": "a73d1c48d4a6ee65abe061375f322684a04246189ae16446c39dccf3069dffcf",
+      "evidence": "WebKit two CI failures at img.decode with aborted source change. Fixture still serves the real image; waits for completed exact dimensions before decode with no retry or error suppression. Cold, delayed and failed asset test stays unchanged.",
+      "approvedContract": "Keep real image decoding, portrait geometry and registration workflow checks. Synchronize on the live lazy image instead of intercepting the same asset after navigation.",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
