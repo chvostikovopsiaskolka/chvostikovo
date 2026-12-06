@@ -361,8 +361,8 @@ async function scenario(count){
   w.document.querySelector('#bookingPickerTaxiByDayV91 [data-taxi-mode="pickup"]').click();assert.equal(w.document.querySelector('#bookingPickerTaxiByDayV91 [data-taxi-mode="pickup"]').getAttribute('aria-pressed'),'true');
   assert.equal(w.document.getElementById('bookingPickerSubmitV37').disabled,false);
   assert.equal(w.document.getElementById('bookingPickerSubmitV37').hidden,false,'real reservation submit appears after selection');
-  assert.equal(w.document.getElementById('designSelectedDaysTitle').textContent,'Potvrďte termíny');
-  assert.equal(w.document.getElementById('designSelectedDaysTitle').previousElementSibling.id,'bookingPickerDaysV37','selected days remain below the calendar after selection');
+  assert.equal(w.document.getElementById('designSelectedDaysTitle').textContent,'Vybraté dni');
+  assert.equal(w.document.getElementById('bookingSelectionTrayV498').previousElementSibling.id,'bookingCalendarScrollV498','selected days remain below the calendar after selection');
   assert.equal(w.document.getElementById('designSelectedDaysTitle').nextElementSibling.id,'bookingPickerTaxiSectionV91','selected hint precedes selected dates');
   assert.equal(w.document.getElementById('designCapacityLegend'),null);
   assert.equal(w.document.getElementById('designMyBookings'),null,'booking page does not duplicate Overview');

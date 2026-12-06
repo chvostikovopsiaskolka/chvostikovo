@@ -492,9 +492,53 @@ async function assertDarkAppearance(browser,engine){
  }finally{await boot.context.close();}
  console.log('PASS dark preference, independent device scheme, Settings, login/signup, notice focus and original boot paws',engine);
 }
+async function assertBookingTrayV498(browser,engine){
+const days=Array.from({length:31},(_,i)=>new Date(Date.UTC(2026,11,i+1))).filter(d=>d.getUTCDay()>0&&d.getUTCDay()<6).map(d=>({date:d.toISOString().slice(0,10),capacity:11,available:8,occupied:3,bookings_open:true}));
+ for(const [width,height,theme,locale] of [[320,640,'dark','en'],[390,844,'light','sk'],[430,932,'dark','sk']]){
+  const {context,page}=await fixture(browser,1,width,engine);
+  try{
+   await page.setViewportSize({width,height});
+   await page.emulateMedia({reducedMotion:'reduce',colorScheme:theme});
+   await page.clock.setFixedTime(new Date('2026-12-01T08:38:00Z'));
+   await page.evaluate(({days,locale})=>{
+    window.ChvostikovoLocale.setLanguage(locale);state.data.availability.days=days;renderAll();
+    document.getElementById('bookingOverviewActionV485').click();
+   },{days,locale});
+   const tray=page.locator('#bookingSelectionTrayV498'), list=page.locator('#bookingPickerTaxiByDayV91');
+   const cell=d=>page.locator('#bookingPickerV37 .booking-day-v37[data-date="2026-12-'+d+'"]');
+   await cell('07').waitFor();
+   assert(await tray.isHidden(),'zero days');
+   for(const d of ['07','10','16','30'])await cell(d).evaluate(b=>b.click());
+   await tray.waitFor();
+   await page.waitForFunction(()=>document.querySelector('#bookingPickerTaxiByDayV91').style.getPropertyValue('--booking-list-cap-v498'));
+   const measure=()=>page.evaluate(()=>{
+    let q=s=>document.querySelector(s),box=s=>q(s).getBoundingClientRect();
+    let list=q('#bookingPickerTaxiByDayV91'), scroll=q('#bookingCalendarScrollV498');
+    return {trayTop:box('#bookingSelectionTrayV498').top,trayBottom:box('#bookingSelectionTrayV498').bottom,calendarBottom:box('#bookingCalendarScrollV498').bottom,dockTop:box('.bottom-nav').top,submitTop:box('#bookingPickerSubmitV37').top,listTop:box('#bookingPickerTaxiByDayV91').top,visible:[...list.children].filter(row=>row.getBoundingClientRect().bottom<=list.getBoundingClientRect().bottom+.5).length,scroll:list.scrollHeight-list.clientHeight,overflow:list.scrollWidth>list.clientWidth,calendarScroll:scroll.scrollHeight-scroll.clientHeight};
+   });
+   const first=await measure();
+   assert(first.trayBottom<first.dockTop);assert(first.calendarBottom<=first.trayTop);assert(first.submitTop<first.listTop);
+   assert.equal(first.visible,2);assert(first.scroll>0);assert(!first.overflow);
+   const reached=await page.locator('#bookingCalendarScrollV498').evaluate(el=>{el.scrollTop=el.scrollHeight;const day=el.querySelector('[data-date="2026-12-31"]');return day.getBoundingClientRect().bottom<=el.getBoundingClientRect().bottom;});
+   assert(reached);
+   await list.evaluate(el=>el.scrollTop=el.scrollHeight);
+   const taxi=list.locator('[data-taxi-toggle="2026-12-30"]');
+   await taxi.focus();await taxi.press('Enter');
+   assert.equal(await list.locator('.taxi-directions-v459 [data-taxi-mode]').count(),3);
+   assert.equal(await page.evaluate(()=>document.activeElement.dataset.taxiToggle),'2026-12-30');
+   const second=await measure();
+   assert(second.calendarBottom<=second.trayTop);assert(second.trayBottom<second.dockTop);assert(!second.overflow);
+   await list.locator('.taxi-directions-v459 [data-taxi-mode]').last().click();
+   assert.equal(await list.locator('.taxi-directions-v459 [aria-pressed=true]').count(),1);
+   console.log('PASS booking tray, month-end, transport and keyboard',engine,width,theme,locale);
+  }finally{await context.close();}
+
+ }
+}
 (async()=>{
  for(const type of process.env.V3_ENGINE==='webkit'?[webkit]:process.env.V3_ENGINE==='chromium'?[chromium]:[chromium,webkit]){
  let browser;const engine=type.name();
+ if(process.argv.includes('--booking-tray-only')){browser=await launch(type);try{await assertBookingTrayV498(browser,engine);}finally{await browser.close();}continue;}
  if(process.argv.includes('--theme-only')){browser=await launch(type);try{await assertDarkAppearance(browser,engine);}finally{await browser.close();}continue;}
  if(process.argv.includes('--glow-only')){browser=await launch(type);try{await assertCalendarGlow(browser,engine);}finally{await browser.close();}continue;}
  if(process.argv.includes('--dog-switch-only')){browser=await launch(type);try{await assertDogVisibilityV488(browser,engine);}finally{await browser.close();}continue;}
@@ -576,6 +620,7 @@ async function assertDarkAppearance(browser,engine){
  await context.close();
  if(dogs===1&&width===390&&!process.env.V3_BASELINE&&
     ((engine==='webkit'&&process.env.V3_LOW_CONTEXT)||engine==='chromium')){
+  await assertBookingTrayV498(browser,engine);
   await assertDarkAppearance(browser,engine);
   await assertCalendarGlow(browser,engine);
   await assertHotfixV487(browser,engine);

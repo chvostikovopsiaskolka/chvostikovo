@@ -1979,3 +1979,36 @@ html[data-customer-theme="dark"] #customerBulletinArticleV229.customer-bulletin-
 html[data-customer-theme] #bookingPickerV37 .booking-picker-close-v37{outline:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
 html[data-customer-theme="dark"] #bookingPickerV37 .booking-picker-close-v37{color:var(--theme-ink)!important}
 html[data-customer-theme] #bookingPickerV37 .booking-picker-close-v37:focus-visible{text-decoration:underline;text-underline-offset:3px}
+
+/* v498: existing booking controls in a separate scrollable selection tray. */
+.customer-design #bookingPickerV37.booking-tray-open-v498{overflow:hidden!important}
+.customer-design #bookingPickerV37.booking-tray-open-v498 .booking-picker-card-v37{
+ box-sizing:border-box;height:calc(100% - var(--booking-dock-clear-v498,calc(78px + env(safe-area-inset-bottom))));
+ display:flex!important;flex-direction:column;gap:6px;padding-bottom:0!important
+}
+#bookingPickerV37.booking-tray-open-v498 #bookingCalendarScrollV498{
+ flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y
+}
+#bookingSelectionTrayV498[hidden]{display:none!important}
+#bookingSelectionTrayV498{
+ display:grid;flex:0 0 auto;gap:4px;padding:7px 8px 5px;border:1px solid #efd6c0;border-radius:17px;
+ background:#fffaf6;color:#302720;box-shadow:0 -3px 17px #442a181c;text-align:start
+}
+#bookingSelectionTrayV498 #bookingPickerSubmitV37{margin:0!important;min-height:44px!important;width:100%!important}
+#bookingSelectionTrayV498 #designSelectedDaysTitle{margin:0!important;padding:0 2px;font-size:13px;font-weight:800;text-align:start}
+.customer-design #bookingPickerV37 #bookingSelectionTrayV498 #bookingPickerTaxiSectionV91{margin:0;min-width:0}
+.customer-design #bookingPickerV37 #bookingSelectionTrayV498 #bookingPickerTaxiByDayV91{
+ position:relative;max-height:min(var(--booking-list-cap-v498,112px),25dvh)!important;
+ min-width:0;overflow:auto!important;overscroll-behavior:contain;gap:4px;padding:0!important;scroll-padding-block:3px
+}
+.customer-design #bookingPickerV37 #bookingSelectionTrayV498 .design-selected-day{padding:3px 5px!important;border-radius:9px}
+.customer-design #bookingPickerV37 #bookingSelectionTrayV498 .taxi-switch-v479{padding:1px;max-width:100%}
+.customer-design #bookingPickerV37 #bookingSelectionTrayV498 .selected-day-head-v462>strong{font-size:clamp(12px,3.8vw,15px)}
+.customer-design #bookingPickerV37 #bookingSelectionTrayV498 .design-selected-day>.calendar-taxi-popover-v438{
+ position:static!important;grid-column:1/-1
+}
+html[data-customer-theme="dark"] #bookingSelectionTrayV498{background:var(--theme-panel);border-color:var(--theme-border);color:var(--theme-ink);box-shadow:0 -3px 17px #100c166b}
+@media(max-width:390px){
+ .customer-design #bookingPickerV37.booking-tray-open-v498 .booking-picker-head-v37{margin-bottom:5px!important}
+ .customer-design #bookingPickerV37.booking-tray-open-v498 #bookingPickerDaysV37 .calendar-row-v438 .booking-day-v37{height:44px!important;min-height:44px!important}
+}

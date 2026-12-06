@@ -791,7 +791,7 @@
 
     const selectedSection=byId('bookingPickerTaxiSectionV91');
     const taxiTitle=byId('designSelectedDaysTitle')||selectedSection?.querySelector('.booking-picker-taxi-title-v37');
-    if(taxiTitle){taxiTitle.id='designSelectedDaysTitle';taxiTitle.textContent='Potvrďte termíny';taxiTitle.hidden=selectedSection.classList.contains('hidden');}
+    if(taxiTitle){taxiTitle.id='designSelectedDaysTitle';taxiTitle.hidden=selectedSection.classList.contains('hidden');}
     picker.querySelectorAll('.booking-day-v37').forEach(button=>{const day=state.data?.availability?.days?.find(d=>d.date===button.dataset.date);if(!day)return;button.dataset.capacityLevel=day.bookings_open===false?'closed':button.classList.contains('booked')?'reserved':calendarCapacityLevelV439(day);button.title='Obsadené '+Number(day.occupied||0)+' z '+Number(day.capacity||0)+' miest';button.setAttribute('aria-label',new Intl.DateTimeFormat(document.documentElement.lang==='en'?'en':'sk-SK',{weekday:'long',day:'numeric',month:'numeric'}).format(new Date(day.date+'T12:00:00'))+' · '+(button.querySelector(':scope > span')?.textContent||'')+' · '+button.title);
       const span=button.querySelector(':scope > span');if(span){
         const showCapacity=!button.disabled&&!button.classList.contains('booked')&&button.dataset.full!=='true'&&button.dataset.capacityLevel!=='closed';
@@ -808,7 +808,50 @@
       const selected=!selectedSection.classList.contains('hidden');
       picker.classList.toggle('has-selected-days-v393',selected);
       const submit=byId('bookingPickerSubmitV37'),error=byId('bookingPickerErrorV95');
-      calendar.after(taxiTitle,selectedSection,error,submit);
+      let calendarScroll=byId('bookingCalendarScrollV498'),tray=byId('bookingSelectionTrayV498');
+      if(!tray){
+        calendarScroll=document.createElement('div');calendarScroll.id='bookingCalendarScrollV498';
+        tray=document.createElement('section');tray.id='bookingSelectionTrayV498';tray.setAttribute('aria-labelledby',taxiTitle.id);
+        const calendarNodes=[...card.children].filter(node=>![taxiTitle,selectedSection,error,submit].includes(node));
+        card.prepend(calendarScroll,tray);calendarScroll.append(...calendarNodes);
+        tray.append(submit,taxiTitle,selectedSection,error);
+        const list=byId('bookingPickerTaxiByDayV91');
+        list.tabIndex=0;
+        list.setAttribute('role','region');list.setAttribute('aria-labelledby',taxiTitle.id);
+        const fit=()=>{
+          if(tray.hidden)return;
+          const rows=[...list.children],first=rows[0],second=rows[1],dock=picker.ownerDocument.querySelector('.bottom-nav');
+          const bottom=pendingDockBottom(dock);
+          if(bottom!==null)picker.style.setProperty('--booking-dock-clear-v498',bottom+'px');
+          if(first){
+            const ordinary=first.querySelector('.taxi-switch-v479')?.offsetHeight||44;
+            const activeRow=rows.find(row=>row.querySelector('.taxi-directions-v459,.calendar-taxi-popover-v438'));
+            // Reserve the first two ordinary rows. While editing transport, give
+            // the list room for the open controls without covering the calendar.
+            const target=activeRow?Math.max(ordinary*2+16,activeRow.offsetHeight+6):
+              (second?second.offsetTop+second.offsetHeight-first.offsetTop:first.offsetHeight);
+            list.style.setProperty('--booking-list-cap-v498',Math.max(44,target)+'px');
+          }
+        };
+        function pendingDockBottom(dock){
+          const box=dock?.getBoundingClientRect();
+          return box?.height?Math.max(0,Math.ceil(innerHeight-box.top+6)):null;
+        }
+        if(typeof ResizeObserver==='function'){
+          const observer=new ResizeObserver(fit),dock=picker.ownerDocument.querySelector('.bottom-nav');
+          observer.observe(card);if(dock)observer.observe(dock);
+        }
+        taxiTitle.textContent='Vybraté dni';
+        tray.fitBookingTrayV498=fit;
+      }
+      const visible=selected||!submit.hidden||!error.classList.contains('hidden');
+      const wasVisible=picker.classList.contains('booking-tray-open-v498');
+      const previousScroll=wasVisible?calendarScroll.scrollTop:picker.scrollTop;
+      picker.classList.toggle('booking-tray-open-v498',visible);
+      tray.hidden=!visible;
+      tray.fitBookingTrayV498();
+      if(visible&&!wasVisible){picker.scrollTop=0;calendarScroll.scrollTop=previousScroll;}
+      else if(!visible&&wasVisible)picker.scrollTop=previousScroll;
     }
     winterDecorationV479(calendar,'stockings');
     winterDecorationV479(calendar,'calendar');
