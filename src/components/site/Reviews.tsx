@@ -1,7 +1,7 @@
 import { useRouterState } from "@tanstack/react-router";
 import { REVIEWS_EN } from "@/content/reviews-en";
 import { HERO_LEADING_REVIEWS_SK, HERO_LEADING_REVIEWS_EN, HERO_LEADING_REVIEW_PHOTOS } from "@/content/leading-public-reviews";
-import { useEffect, useRef, useState, type TouchEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type TouchEvent } from "react";
 import { REVIEWS } from "@/content/site";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { ArrowDown, ChevronLeft, ChevronRight, HeartHandshake, PawPrint, Play, Sparkles, type LucideIcon } from "lucide-react";
@@ -104,7 +104,7 @@ const NEW_PUBLIC_REVIEW_PHOTOS: Partial<Record<string, SchoolmateReview>> = {
   "Gabriela & Arsi": { dog: "Arsi", src: reviewArsi, parent: "mom" },
 };
 
-function SchoolmateReviewNote({ schoolmate, language }: { schoolmate: SchoolmateReview; language: "sk" | "en" }) {
+function SchoolmateReviewNote({ schoolmate, language, initialPortrait }: { schoolmate: SchoolmateReview; language: "sk" | "en"; initialPortrait: boolean }) {
   const bubbleRef = useRef<HTMLParagraphElement>(null);
   const [geometry, setGeometry] = useState<{ width: number; height: number } | null>(null);
   useEffect(() => {
@@ -144,7 +144,7 @@ function SchoolmateReviewNote({ schoolmate, language }: { schoolmate: Schoolmate
     : `Toto napísal${schoolmate.parent === "dad" ? " môj oco" : "a moja mamča"} o škôlke${schoolmate.dogGender ? `, ktorú veľmi ${schoolmate.dogGender === "female" ? "rada" : "rád"} navštevujem.` : ", kam chodím."}`;
   return (
     <div data-review-schoolmate={schoolmate.dog} className="mt-1 flex w-full min-w-0 items-center gap-2">
-      <img src={schoolmate.src} alt={schoolmate.dog} width={256} height={256} loading="lazy" decoding="async" className="size-12 shrink-0 rounded-lg object-cover sm:size-14" />
+      <img src={schoolmate.src} alt={schoolmate.dog} width={256} height={256} loading={initialPortrait ? "eager" : "lazy"} decoding="async" className="size-12 shrink-0 rounded-lg object-cover sm:size-14" />
       <p ref={bubbleRef} data-review-schoolmate-copy className={"relative isolate flex min-h-12 min-w-0 flex-1 items-center px-2.5 lg:w-fit lg:flex-[0_1_auto] py-2 text-xs font-bold leading-snug text-forest sm:text-[13px]" + (path ? "" : " rounded-xl bg-secondary/60")}>
         {geometry && path && <svg aria-hidden="true" focusable="false" data-review-speech-outline viewBox={`0 0 ${geometry.width} ${geometry.height}`} preserveAspectRatio="none" className="pointer-events-none absolute inset-0 -z-10 h-full w-full overflow-visible fill-secondary/60">
           <path d={path} />
@@ -263,7 +263,7 @@ function CompactReviewQuote({ text, language }: { text: string; language: "sk" |
   );
 }
 
-function ReviewCard({ name, text, language = "sk", paired = false, editorialUpdates = false, newPublicPhotos = false }: { name: string; text: string; language?: "sk" | "en"; paired?: boolean; editorialUpdates?: boolean; newPublicPhotos?: boolean }) {
+function ReviewCard({ name, text, language = "sk", paired = false, editorialUpdates = false, newPublicPhotos = false, initialPortrait = false }: { name: string; text: string; language?: "sk" | "en"; paired?: boolean; editorialUpdates?: boolean; newPublicPhotos?: boolean; initialPortrait?: boolean }) {
   const [open, setOpen] = useState(false);
   const body = useRef<HTMLQuoteElement>(null);
   const [clamped, setClamped] = useState(false);
@@ -301,7 +301,7 @@ function ReviewCard({ name, text, language = "sk", paired = false, editorialUpda
         )}
       </div>
       </>}
-      {schoolmate && <SchoolmateReviewNote schoolmate={schoolmate} language={language} />}
+      {schoolmate && <SchoolmateReviewNote schoolmate={schoolmate} language={language} initialPortrait={initialPortrait} />}
     </figure>
   );
 }
@@ -452,7 +452,7 @@ function ReviewCarousel({ reviews, hero = false, language = "sk", editorialUpdat
 }
 
 /** One or two real reviews per slide. Native touch scrolling, no autoplay; loop copies are inert. */
-function ManualReviewCarousel({ reviews, language, pageSize = 2, depth = false, editorialUpdates = false, newPublicPhotos = false }: { reviews: typeof REVIEWS; language: "sk" | "en"; pageSize?: 1 | 2; depth?: boolean; editorialUpdates?: boolean; newPublicPhotos?: boolean }) {
+function ManualReviewCarousel({ reviews, language, pageSize = 2, depth = false, editorialUpdates = false, newPublicPhotos = false, initialPortraits = false }: { reviews: typeof REVIEWS; language: "sk" | "en"; pageSize?: 1 | 2; depth?: boolean; editorialUpdates?: boolean; newPublicPhotos?: boolean; initialPortraits?: boolean }) {
   const track = useRef<HTMLDivElement>(null);
   const target = useRef<number | null>(null);
   const [physical, setPhysical] = useState(depth ? 1 : 0);
@@ -468,9 +468,12 @@ function ManualReviewCarousel({ reviews, language, pageSize = 2, depth = false, 
     const pages = Array.from(el.querySelectorAll<HTMLElement>(":scope > [data-review-slide]"));
     return Math.max(0, Math.min(el.scrollWidth - el.clientWidth, (pages[index]?.offsetLeft ?? 0) - (pages[0]?.offsetLeft ?? 0)));
   }
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = track.current;
     if (!el || !loops) return;
+    // The static page starts on the real first pair, with loop copies out of
+    // layout. Add them and move the native scroll origin before the same paint.
+    el.dataset['reviewLoopReady'] = "true";
     el.scrollTo({ left: position(el, 1), behavior: "instant" });
     setPhysical(1);
     // Keep the selected review at the center when a viewport resizes.
@@ -482,7 +485,7 @@ function ManualReviewCarousel({ reviews, language, pageSize = 2, depth = false, 
     };
     const observer = new ResizeObserver(reflow);
     observer.observe(el);
-    return () => { observer.disconnect(); window.clearTimeout(scrollTimer.current); };
+    return () => { observer.disconnect(); window.clearTimeout(scrollTimer.current); delete el.dataset['reviewLoopReady']; };
   }, [loops, count]);
   function updateActive() {
     const el = track.current;
@@ -544,7 +547,7 @@ function ManualReviewCarousel({ reviews, language, pageSize = 2, depth = false, 
             data-review-depth-state={depth ? (i === physical ? "center" : i < physical ? "previous" : "next") : undefined}
             inert={clone || (depth && i !== physical) || undefined} aria-hidden={clone || undefined}
             className={"flex min-w-0 shrink-0 flex-col gap-3 " + (depth ? "review-depth-pair snap-center" : "w-[86%] " + (i === pairs.length - 1 ? "snap-end" : "snap-start"))}>
-            {pair.map((review) => <ReviewCard key={review.name} name={review.name} text={review.text} language={language} editorialUpdates={editorialUpdates} newPublicPhotos={newPublicPhotos} paired />)}
+            {pair.map((review) => <ReviewCard key={review.name} name={review.name} text={review.text} language={language} editorialUpdates={editorialUpdates} newPublicPhotos={newPublicPhotos} initialPortrait={initialPortraits && !clone && logical(i) === 0} paired />)}
           </div>;
         })}
       </div>
@@ -820,7 +823,7 @@ export function Reviews({ reviews, variant = "default", language = "sk", manualP
           </>
         )}
 
-        {manualPairs || variant === "lead" || afterPricing ? <ManualReviewCarousel reviews={visibleReviews} language={language} pageSize={afterPricing ? 1 : 2} depth={publicHero || lowerHomeDepth} editorialUpdates={editorialUpdates} newPublicPhotos={newPublicPhotos} /> : <ReviewCarousel reviews={visibleReviews} hero={variant === "hero"} language={language} editorialUpdates={editorialUpdates} newPublicPhotos={newPublicPhotos} />}
+        {manualPairs || variant === "lead" || afterPricing ? <ManualReviewCarousel reviews={visibleReviews} language={language} pageSize={afterPricing ? 1 : 2} depth={publicHero || lowerHomeDepth} initialPortraits={publicHero} editorialUpdates={editorialUpdates} newPublicPhotos={newPublicPhotos} /> : <ReviewCarousel reviews={visibleReviews} hero={variant === "hero"} language={language} editorialUpdates={editorialUpdates} newPublicPhotos={newPublicPhotos} />}
       </div>
     </section>
   );

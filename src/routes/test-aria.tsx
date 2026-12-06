@@ -139,16 +139,6 @@ export function AriaPreviewPage() {
   const ariaChatRef = useRef<{ open: () => void }>(null);
   const adChatOpened = useRef(false);
   const [standaloneIOSSafari, setStandaloneIOSSafari] = useState(false);
-  const [mobilePaidHero, setMobilePaidHero] = useState(false);
-  useEffect(() => {
-    if (!isLiveLead) return;
-    const viewport = window.matchMedia("(max-width: 639px)");
-    const sync = () => setMobilePaidHero(viewport.matches);
-    sync();
-    viewport.addEventListener("change", sync);
-    return () => viewport.removeEventListener("change", sync);
-  }, [isLiveLead]);
-
   useEffect(() => {
     if (!isLiveLead) return;
     const ua = navigator.userAgent;
@@ -436,7 +426,6 @@ export function AriaPreviewPage() {
           </div>
         </section>);
   const upperLeadReviews = <Reviews variant="lead" reviewGroup="upper" />;
-  const leadReviewsSection = mobilePaidHero ? null : upperLeadReviews;
   const visitFormSection = (<section id="aria-first-visit-form" className="relative overflow-hidden bg-card py-10 sm:py-14">
           <SectionAmbientPaws />
           <div data-lead-form-shell={!isLiveLead || undefined} className="relative z-10 mx-auto max-w-2xl px-4">
@@ -573,7 +562,7 @@ export function AriaPreviewPage() {
   );
 
   return (
-    <div className={"aria-brand-experiment min-h-screen overflow-x-clip bg-background" + (isLiveLead ? " lead-brand-live" : "")} data-aria-brand-experiment="orange-rose" data-lead-mobile-hero={isLiveLead && mobilePaidHero || undefined} data-lead-ios-safari={isLiveLead && standaloneIOSSafari || undefined}>
+    <div className={"aria-brand-experiment min-h-screen overflow-x-clip bg-background" + (isLiveLead ? " lead-brand-live" : "")} data-aria-brand-experiment="orange-rose" data-lead-ios-safari={isLiveLead && standaloneIOSSafari || undefined}>
       <div className={isLiveLead ? undefined : "lead-brand-live"}>{ariaLauncher}</div>
 
       <main data-marketing-section-rhythm={isLiveLead || undefined}>
@@ -636,7 +625,7 @@ export function AriaPreviewPage() {
             </div>
           </div>
             {isLiveLead ? <>
-              {mobilePaidHero && <div data-paid-hero-reviews>{upperLeadReviews}</div>}
+              <div data-paid-hero-reviews>{upperLeadReviews}</div>
               <div data-aria-lead-form-spacing className="mt-5 sm:mt-4 lg:mt-3">{heroFormSection}</div>
             </> : <div data-aria-lead-review-spacing className="mt-0 sm:mt-2 lg:mt-2"><Reviews variant="hero" /></div>}
           </div>
@@ -662,7 +651,6 @@ export function AriaPreviewPage() {
         </section>
 
         {isLiveLead ? <>
-          {leadReviewsSection}
           {pricingSection}
           <Reviews variant="after-pricing" reviewGroup="lower" />
           {firstVisitSection}
