@@ -2102,9 +2102,6 @@ html.booking-dock-v485 .bottom-nav .booking-dock-dog-photo:has(>img.photo-ready-
 html.booking-dock-v485 .bottom-nav .booking-dock-dog-photo:not(:has(>img.photo-ready-v218)){display:none}
 html.booking-dock-v485 .bottom-nav .booking-dock-dog-photo>img{display:block;width:100%;height:100%;object-fit:cover}
 html.booking-dock-v485 .bottom-nav .nav-icon-v36:has(.booking-dock-dog-photo>img.photo-ready-v218)>svg{visibility:hidden}
-html.booking-dock-v485 .booking-dock-row[data-dock-action="settingsBack"]{
- display:flex;align-items:center;color:inherit;min-height:44px;text-align:start
-}
 @media not all and (prefers-reduced-transparency:reduce){
  @media not all and (prefers-contrast:more){
   html.customer-ios-v171.customer-design.customer-liquid-v364 .bottom-nav.lg-v3-host{backdrop-filter:blur(4px) saturate(121%)!important;-webkit-backdrop-filter:blur(4px) saturate(121%)!important}
@@ -2120,3 +2117,24 @@ html[data-customer-theme="dark"] .vacc-status-icon-v477[data-level="expired"]{--
 html[data-customer-theme="dark"] .vacc-status-icon-v477 .vacc-status-mark-v477{stroke:#302633}
 html[data-customer-theme="dark"] .design-vaccine-notice{background:#564132;color:#f5c999}
 html[data-customer-theme="dark"] .design-vaccine-notice.expired{background:#543542;color:#ffb5bd}
+html.booking-dock-v485 .booking-dock-app-settings{margin:0;padding:0;border:0;background:none}
+html.booking-dock-v485 .booking-dock-app-settings>summary{list-style:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html.booking-dock-v485 .booking-dock-app-settings>summary::-webkit-details-marker{display:none}
+html.booking-dock-v485 .booking-dock-app-settings[open]>summary>b{rotate:180deg}
+html.booking-dock-v485 .booking-dock-app-settings>summary:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+html.booking-dock-v485 .booking-dock-app-settings>.booking-dock-row:not(summary){padding-inline-start:11px}
+html[data-customer-theme="dark"].customer-design #customerDesignModal{background:#120c17b8}
+html[data-customer-theme="dark"].customer-design #customerDesignModal .design-modal-card>header{
+ background:var(--theme-panel);border-bottom:1px solid var(--theme-border);color:var(--theme-ink)
+}
+html[data-customer-theme="dark"].customer-design #customerDesignModal .design-modal-card>header :is(h2,.design-modal-close){color:var(--theme-ink)!important}
+html[data-customer-theme="dark"].customer-design #customerDesignModal .design-modal-card>header p{color:var(--theme-muted)}
+html[data-customer-theme="dark"].customer-design #customerDesignModal .design-classmates-v477 .design-roster-row{
+ background:var(--theme-raised);color:var(--theme-ink);border-color:var(--theme-border);box-shadow:none
+}
+html[data-customer-theme="dark"].customer-design #bookingTab #designNearest.design-nearest .design-visit-card:not(.design-visit-empty){
+ background:#433241!important;border-color:var(--theme-border)!important;box-shadow:0 6px 16px #100c164f!important
+}
+html[data-customer-theme="dark"].customer-design #designNearest .design-visit-card :is(.design-friends-button,.design-visit-edit,.design-visit-entries){
+ background:var(--theme-input)!important;color:var(--theme-accent)!important;border-color:var(--theme-border)!important
+}

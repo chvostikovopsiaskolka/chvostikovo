@@ -334,10 +334,13 @@ async function assertHotfixV487(browser,engine){
     const clean=async()=>{const v=await panel.locator('.booking-dock-close').evaluate(e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();return{outline:s.outlineStyle,border:s.borderTopWidth,bg:s.backgroundColor,shadow:s.boxShadow,w:r.width,h:r.height,text:e.textContent,label:e.getAttribute('aria-label')};});assert.equal(v.outline,'none');assert.equal(v.border,'0px');assert.equal(v.bg,'rgba(0, 0, 0, 0)');assert.equal(v.shadow,'none');assert(v.w>=44&&v.h>=44);assert.equal(v.text,'×');assert.equal(v.label,locale==='en'?'Close':'Zavrieť');};
     await trigger.tap();await clean();
     if(id==='bookingDockSettingsV485'){
-     assert.equal(await panel.locator('#bookingDockPushV485').count(),0,'preferences are grouped in App settings');
+     assert.equal((await trigger.innerText()).trim(),'Menu');
+     assert(await panel.locator('#bookingDockPushV485').isHidden(),'preferences stay collapsed by default');
      await panel.locator('[data-dock-action=appSettings]').click();await clean();
      assert(await panel.locator('.booking-dock-locale').evaluate(e=>e.previousElementSibling.contains(document.getElementById('bookingDockPushV485'))&&e.nextElementSibling.matches('.booking-dock-theme')&&e.firstElementChild.matches('span')&&(()=>{const t=e.lastElementChild.getBoundingClientRect(),n=document.getElementById('bookingDockPushV485').getBoundingClientRect();return e.firstElementChild.getBoundingClientRect().left<t.left&&t.width===n.width&&t.height===n.height&&Math.abs(t.right-n.right)<1&&[...e.querySelectorAll('button')].every(b=>b.getBoundingClientRect().width>=24&&b.getBoundingClientRect().height>=44);})()),'Language label left, same track geometry on right below notifications and before Appearance');
-     await panel.locator('[data-dock-action=settingsBack]').click();
+     assert(await panel.locator('details.booking-dock-app-settings').evaluate(e=>e.open&&e.contains(document.getElementById('bookingDockPushV485'))));
+     await panel.locator('[data-dock-action=appSettings]').click();
+     assert(await panel.locator('#bookingDockPushV485').isHidden());
      assert(await panel.locator('[data-dock-action=appSettings]').evaluate(e=>e===document.activeElement));
     }
     await panel.screenshot({path:path.join(out,`menu-${id}-${engine}-${width}-${locale}.png`)});
@@ -545,6 +548,22 @@ async function assertPlumSurfaces(browser,engine){
   const visits=page.locator('#dogVisitsModalV99');
   await visits.waitFor();
   assert.equal(await visits.locator('.dog-visits-card-v99').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(48, 38, 51)');
+  await visits.locator('#dogVisitsCloseV99').click();
+  await page.evaluate(()=>{
+   state.data.requests=[{id:901,dog_id:1,status:'approved',reservation_date:'2026-12-08',entry_type:'single',can_manage:true}];
+   state.data.availability.days=[{date:'2026-12-08',available:4,capacity:8,occupied:4,bookings_open:true,dogs:[{dog_id:12,name:'Fixture Photo',photo_url:'https://inbox.fixture/storage/fixture-classmate.png',sex:'female'},{dog_id:13,name:'Fixture No Photo',sex:'male'}]}];
+   renderAll();
+  });
+  const upcoming=page.locator('#designNearest .design-visit-card:not(.design-visit-empty)').first();
+  assert.equal(await upcoming.evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(67, 50, 65)');
+  await upcoming.locator('.design-friends-button').click();
+  const classmate=page.locator('#customerDesignModal .design-classmates-v477 .design-roster-row').first();
+  await classmate.waitFor();
+  const peer=await classmate.evaluate(e=>[getComputedStyle(e).color,getComputedStyle(e).backgroundColor]);
+  assert(contrast(...peer)>=4.5,'classmates are legible, with a matte surface');
+  assert.equal(await page.locator('#customerDesignModal .design-modal-card>header').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(48, 38, 51)');
+  const withoutPhoto=page.locator('#customerDesignModal .design-roster-row').filter({hasText:'Fixture No Photo'}).locator('.design-friend-photo');
+  assert.equal(await withoutPhoto.evaluate(e=>getComputedStyle(e,'::after').content),'none','no Christmas hat on fallback paw or unavailable photos');
   assert.deepEqual(errors,[]);
   console.log('PASS plum vaccination statuses, progress/date contrast, owned avatar and visits',engine);
  }finally{await context.close();}
