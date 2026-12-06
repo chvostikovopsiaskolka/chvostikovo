@@ -68,7 +68,7 @@ async function customerUpdateV477(browser,engine,dogs,width){
     const feedback=await day.evaluate(el=>{const s=getComputedStyle(el);return {opacity:Number(s.opacity),scale:s.scale,outline:s.outlineStyle,focus:el.matches(':focus-visible')};});
     assert.equal(feedback.opacity,1);assert.equal(feedback.scale,'none');assert.equal(feedback.outline,'solid',JSON.stringify(feedback));
    }
-   await expect(page.locator('#designSelectedDaysTitle')).toHaveText(lang==='en'?'Confirm your dates':'Potvrďte termíny');
+   await expect(page.locator('#designSelectedDaysTitle')).toHaveText(lang==='en'?'Selected days':'Vybraté dni');
    const group=page.locator('#bookingPickerTaxiByDayV91 .taxi-switch-v479').first();
    assert.equal(await group.getAttribute('role'),'group');await expect(group).toHaveAttribute('aria-label',lang==='en'?'Transport':'Odvoz');
    assert.equal(await group.locator('button').count(),2);
@@ -151,7 +151,7 @@ async function customerUpdateV477(browser,engine,dogs,width){
    assert(await selected.count()>0,'selected date appears');
    assert.match(await selected.first().locator('.selected-day-head-v462 > strong').innerText(),/Monday|Tuesday|Wednesday|Thursday|Friday/);
    assert.match(await selected.first().locator('[data-taxi-toggle]').first().innerText(),/With transport/);
-   assert.match(await page.locator('#designSelectedDaysTitle').innerText(),/Confirm your dates/);
+   assert.match(await page.locator('#designSelectedDaysTitle').innerText(),/Selected days/);
    await selected.first().locator('[data-taxi-toggle]').first().click();
    await page.waitForTimeout(120);
    assert.match(await page.locator('#bookingPickerTaxiByDayV91').innerText(),/Round trip/);

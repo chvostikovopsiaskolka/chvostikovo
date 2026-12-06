@@ -125,6 +125,7 @@
     el.dataset.friendKey = String(dog.dog_id || dog.key || dog.name);
     // Keep the tile dimensions stable without a paw over real photo uploads.
     // Non-photo / consent-hidden friends retain the pre-existing paw marker.
+    if (!dog.anonymous && !dog.photo_url) el.dataset.namedFallback='true';
     if (dog.photo_url) {
       const img = document.createElement('img');
       img.alt = dog.name || 'Psík'; img.decoding='async'; img.loading='eager'; img.fetchPriority='low';
@@ -542,22 +543,35 @@
     button.lastElementChild.textContent=label;
     return button;
   }
+  function renderBookingDockDogPhoto(button){
+    const icon=button?.firstElementChild;
+    if(!icon)return;
+    const dog=selectedDog();
+    let photo=icon.querySelector('.booking-dock-dog-photo');
+    if(!dog?.photo_url||!state.session?.user?.id){photo?.remove();return;}
+    if(!photo){
+      photo=document.createElement('span');photo.className='booking-dock-dog-photo';
+      photo.setAttribute('aria-hidden','true');icon.append(photo);
+    }
+    updateDogPhotoV260(photo,dog,'');
+  }
   function mountBookingDockV485(){
     if(!document.body||!state.session)return;
     const nav=document.querySelector('.bottom-nav'),legacy=byId('navBookAddV220'),oldMenu=byId('navDog'),messages=byId('customerMessagesV363'),shop=byId('customerShopV414');
     if(!nav||!legacy||!oldMenu||!messages||!shop)return;
     document.documentElement.classList.add('booking-dock-v485');
     if(byId('bookingDockMenuV485')){
+      renderBookingDockDogPhoto(byId('bookingDockDogV485'));
       byId('bookingDockDogV485').lastElementChild.textContent=bookingDockLabelV485('Môj psík','My dog');
-      byId('bookingDockSettingsV485').lastElementChild.textContent=bookingDockLabelV485('Nastavenia','Settings');
+      byId('bookingDockSettingsV485').lastElementChild.textContent=bookingDockLabelV485('Menu','Menu');
       return;
     }
     const dialog=document.createElement('dialog');dialog.id='bookingDockMenuV485';dialog.className='booking-dock-menu';dialog.setAttribute('aria-labelledby','bookingDockMenuTitleV485');
     const card=document.createElement('section');card.className='booking-dock-card';dialog.append(card);
     let trigger=null;
     const dog=bookingDockButtonV485('bookingDockDogV485','ci-dock-paw','Môj psík');
-    const settings=bookingDockButtonV485('bookingDockSettingsV485','ci-settings','Nastavenia');
-    messages.before(dog);shop.after(settings);
+    const settings=bookingDockButtonV485('bookingDockSettingsV485','ci-settings','Menu');
+    messages.before(dog);shop.after(settings);renderBookingDockDogPhoto(dog);
     document.body.append(dialog);
     dialog.addEventListener('close',()=>{if(!dialog.open){trigger?.setAttribute('aria-expanded','false');trigger=null;}});
     dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
@@ -568,9 +582,9 @@
       dialog.dataset.keyboardFocus=String(!!event?.isTrusted&&event.detail===0&&button.matches(':focus-visible'));
       trigger=button;button.setAttribute('aria-expanded','true');renderCard(type);dialog.showModal();
     }
-    function renderCard(type){
+    function renderCard(type,prefsOpen=false){
       card.replaceChildren();
-      const heading=document.createElement('h2');heading.id='bookingDockMenuTitleV485';heading.textContent=type==='dog'?bookingDockLabelV485('Môj psík','My dog'):bookingDockLabelV485('Nastavenia','Settings');
+      const heading=document.createElement('h2');heading.id='bookingDockMenuTitleV485';heading.textContent=type==='dog'?bookingDockLabelV485('Môj psík','My dog'):bookingDockLabelV485('Menu','Menu');
       const close=document.createElement('button');close.type='button';close.autofocus=true;close.className='booking-dock-close';close.textContent='×';close.setAttribute('aria-label',bookingDockLabelV485('Zavrieť','Close'));close.addEventListener('click',()=>dialog.close());
       const header=document.createElement('header');header.append(heading,close);card.append(header);
       const addRow=(source,iconId,sk,en)=>{
@@ -585,7 +599,7 @@
         addRow('menuVaccinations','ci-syringe','Očkovania','Vaccinations');
         addRow('menuGradebook','ci-book','Žiacka knižka','Report card');
         addRow('menuBulletinV229','ci-bell','Oznamy','Announcements');
-      }else{
+      }else if(type==='settings'){
         addRow('menuContact','ci-user','Moje kontaktné údaje','My contact details');
         addRow('menuPrivacy','ci-shield','Súkromie','Privacy');
         addRow('menuRules','ci-file','Podmienky škôlky','Daycare terms');
@@ -596,13 +610,18 @@
           card.append(deletion);
         }
         addRow('menuGuideV358','ci-book','Sprievodca appkou','App guide');
+        const prefs=document.createElement('details');prefs.className='booking-dock-app-settings';prefs.open=prefsOpen;
+        const summary=document.createElement('summary');summary.className='booking-dock-row';summary.dataset.dockAction='appSettings';
+        summary.innerHTML='<svg aria-hidden="true"><use href="#ci-settings"/></svg><span></span><b aria-hidden="true">⌄</b>';
+        summary.querySelector('span').textContent=bookingDockLabelV485('Nastavenia aplikácie','App settings');
+        prefs.append(summary);card.append(prefs);
         const notifications=document.createElement('div');notifications.className='booking-dock-row';
         notifications.innerHTML='<svg aria-hidden="true"><use href="#ci-bell"/></svg><span></span><button id="bookingDockPushV485" class="push-switch" type="button" role="switch"><span></span></button>';
         const label=bookingDockLabelV485('Upozornenia','Notifications');notifications.children[1].textContent=label;
         const push=notifications.querySelector('button');push.setAttribute('aria-label',label);
         push.setAttribute('aria-checked',String(!!state.pushEnabled));push.classList.toggle('active',!!state.pushEnabled);
 
-        card.append(notifications);
+        prefs.append(notifications);
         const localeSource=byId('customerLocaleInMenuV409'),locale=localeSource?.cloneNode(true);
         if(locale){
           locale.removeAttribute('id');locale.classList.add('booking-dock-row','booking-dock-locale');
@@ -612,21 +631,21 @@
             choice.setAttribute('aria-pressed',String(document.documentElement.lang===chosen));
             choice.addEventListener('click',()=>{
               localeSource.querySelector('button[data-customer-locale="'+chosen+'"]')?.click();
-              renderCard(type);
+              renderCard(type,true);
               card.querySelector('button[data-customer-locale="'+chosen+'"]')?.focus({preventScroll:true});
             });
           }
-          card.append(locale);
+          prefs.append(locale);
         }
         if(window.ChvostikovoTheme){
           const appearance=document.createElement('div');appearance.className='booking-dock-row booking-dock-theme';
-          const title=document.createElement('span');title.textContent=bookingDockLabelV485('Vzhľad','Appearance');
+          const title=document.createElement('span');title.textContent=bookingDockLabelV485('Režim','Appearance');
           const choices=document.createElement('div');choices.className='booking-dock-theme-choices';choices.setAttribute('role','group');choices.setAttribute('aria-label',title.textContent);
           for(const [value,sk,en] of [['light','Svetlý','Light'],['dark','Tmavý','Dark']]){
             const choice=document.createElement('button');choice.type='button';choice.dataset.customerThemeChoice=value;
             choice.textContent=bookingDockLabelV485(sk,en);choice.setAttribute('aria-pressed',String(window.ChvostikovoTheme.current()===value));choices.append(choice);
           }
-          appearance.append(title,choices);card.append(appearance);
+          appearance.append(title,choices);prefs.append(appearance);
         }
         addRow('menuLogout','ci-logout','Odhlásiť sa','Sign out');
         const footer=document.createElement('footer');footer.className='booking-dock-footer';
@@ -791,7 +810,7 @@
 
     const selectedSection=byId('bookingPickerTaxiSectionV91');
     const taxiTitle=byId('designSelectedDaysTitle')||selectedSection?.querySelector('.booking-picker-taxi-title-v37');
-    if(taxiTitle){taxiTitle.id='designSelectedDaysTitle';taxiTitle.textContent='Potvrďte termíny';taxiTitle.hidden=selectedSection.classList.contains('hidden');}
+    if(taxiTitle){taxiTitle.id='designSelectedDaysTitle';taxiTitle.hidden=selectedSection.classList.contains('hidden');}
     picker.querySelectorAll('.booking-day-v37').forEach(button=>{const day=state.data?.availability?.days?.find(d=>d.date===button.dataset.date);if(!day)return;button.dataset.capacityLevel=day.bookings_open===false?'closed':button.classList.contains('booked')?'reserved':calendarCapacityLevelV439(day);button.title='Obsadené '+Number(day.occupied||0)+' z '+Number(day.capacity||0)+' miest';button.setAttribute('aria-label',new Intl.DateTimeFormat(document.documentElement.lang==='en'?'en':'sk-SK',{weekday:'long',day:'numeric',month:'numeric'}).format(new Date(day.date+'T12:00:00'))+' · '+(button.querySelector(':scope > span')?.textContent||'')+' · '+button.title);
       const span=button.querySelector(':scope > span');if(span){
         const showCapacity=!button.disabled&&!button.classList.contains('booked')&&button.dataset.full!=='true'&&button.dataset.capacityLevel!=='closed';
@@ -808,7 +827,50 @@
       const selected=!selectedSection.classList.contains('hidden');
       picker.classList.toggle('has-selected-days-v393',selected);
       const submit=byId('bookingPickerSubmitV37'),error=byId('bookingPickerErrorV95');
-      calendar.after(taxiTitle,selectedSection,error,submit);
+      let calendarScroll=byId('bookingCalendarScrollV498'),tray=byId('bookingSelectionTrayV498');
+      if(!tray){
+        calendarScroll=document.createElement('div');calendarScroll.id='bookingCalendarScrollV498';
+        tray=document.createElement('section');tray.id='bookingSelectionTrayV498';tray.setAttribute('aria-labelledby',taxiTitle.id);
+        const calendarNodes=[...card.children].filter(node=>![taxiTitle,selectedSection,error,submit].includes(node));
+        card.prepend(calendarScroll,tray);calendarScroll.append(...calendarNodes);
+        tray.append(submit,taxiTitle,selectedSection,error);
+        const list=byId('bookingPickerTaxiByDayV91');
+        list.tabIndex=0;
+        list.setAttribute('role','region');list.setAttribute('aria-labelledby',taxiTitle.id);
+        const fit=()=>{
+          if(tray.hidden)return;
+          const rows=[...list.children],first=rows[0],second=rows[1],dock=picker.ownerDocument.querySelector('.bottom-nav');
+          const bottom=pendingDockBottom(dock);
+          if(bottom!==null)picker.style.setProperty('--booking-dock-clear-v498',bottom+'px');
+          if(first){
+            const ordinary=first.querySelector('.taxi-switch-v479')?.offsetHeight||44;
+            const activeRow=rows.find(row=>row.querySelector('.taxi-directions-v459,.calendar-taxi-popover-v438'));
+            // Reserve the first two ordinary rows. While editing transport, give
+            // the list room for the open controls without covering the calendar.
+            const target=activeRow?Math.max(ordinary*2+16,activeRow.offsetHeight+6):
+              (second?second.offsetTop+second.offsetHeight-first.offsetTop:first.offsetHeight);
+            list.style.setProperty('--booking-list-cap-v498',Math.max(44,target+20)+'px');
+          }
+        };
+        function pendingDockBottom(dock){
+          const box=dock?.getBoundingClientRect();
+          return box?.height?Math.max(0,Math.ceil(innerHeight-box.top+6)):null;
+        }
+        if(typeof ResizeObserver==='function'){
+          const observer=new ResizeObserver(fit),dock=picker.ownerDocument.querySelector('.bottom-nav');
+          observer.observe(card);if(dock)observer.observe(dock);
+        }
+        taxiTitle.textContent='Vybraté dni';
+        tray.fitBookingTrayV498=fit;
+      }
+      const visible=selected||!submit.hidden||!error.classList.contains('hidden');
+      const wasVisible=picker.classList.contains('booking-tray-open-v498');
+      const previousScroll=wasVisible?calendarScroll.scrollTop:picker.scrollTop;
+      picker.classList.toggle('booking-tray-open-v498',visible);
+      tray.hidden=!visible;
+      tray.fitBookingTrayV498();
+      if(visible&&!wasVisible){picker.scrollTop=0;calendarScroll.scrollTop=previousScroll;}
+      else if(!visible&&wasVisible)picker.scrollTop=previousScroll;
     }
     winterDecorationV479(calendar,'stockings');
     winterDecorationV479(calendar,'calendar');

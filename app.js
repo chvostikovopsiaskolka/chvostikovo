@@ -83,8 +83,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v497';
-const APP_VERSION='2.0.170';
+const APP_BUILD='v498';
+const APP_VERSION='2.0.171';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -3730,8 +3730,12 @@ function customerLegalDateTime(value){
 
     // Selected dates own the optional taxi disclosure; calendar tiles only select dates.
     $('bookingPickerTaxiSectionV91')?.classList.toggle('hidden',!selectedDatesV37.size);
-    $('bookingPickerTaxiByDayV91').classList.add('design-selected-days');
-    $('bookingPickerTaxiByDayV91').innerHTML=selectedDaysMarkupV360([...selectedDatesV37].sort(),expandedTaxiDateV201);
+    const selectedList=$('bookingPickerTaxiByDayV91'),selectedScroll=selectedList.scrollTop;
+    const taxiControl=document.activeElement;
+    const taxiFocus=selectedList.contains(taxiControl) && taxiControl.matches('[data-taxi-toggle],[data-taxi-none],[data-taxi-mode]')
+      ?[...taxiControl.attributes].filter(a=>a.name.startsWith('data-taxi-')).map(a=>[a.name,a.value]):null;
+    selectedList.classList.add('design-selected-days');
+    selectedList.innerHTML=selectedDaysMarkupV360([...selectedDatesV37].sort(),expandedTaxiDateV201);
     $('bookingPickerDaysV37').querySelectorAll('[data-taxi-toggle],.booking-taxi-inline-v201').forEach(node=>node.remove());
     $('bookingPickerTaxiByDayV91').querySelectorAll('[data-taxi-toggle]').forEach(button=>button.addEventListener('click',()=>{
       const date=button.dataset.taxiToggle;
@@ -3755,6 +3759,20 @@ function customerLegalDateTime(value){
     bookingSubmitPresentationV474(submit,count);
     $('sharedBookingReviewV257')?.remove();
     window.customerDesignPickerRender?.();
+    selectedList.scrollTop=selectedScroll;
+    if(taxiFocus?.length){
+      const controls=[...selectedList.querySelectorAll('[data-taxi-toggle],[data-taxi-none],[data-taxi-mode]')];
+      const date=taxiFocus.find(([key])=>['data-taxi-date','data-taxi-toggle'].includes(key))?.[1];
+      const focus=controls.find(control=>taxiFocus.every(([key,value])=>control.getAttribute(key)===value))
+        ||controls.find(control=>control.dataset.taxiToggle===date);
+      focus?.focus({preventScroll:true});
+      const row=focus?.closest('.design-selected-day');
+      const directions=row?.querySelector('.taxi-directions-v459,.calendar-taxi-popover-v438');
+      if(directions){
+        const pane=selectedList.getBoundingClientRect(),area=row.getBoundingClientRect();
+        if(area.top<pane.top||area.bottom>pane.bottom)selectedList.scrollTop+=area.top-pane.top;
+      }
+    }
   }
 
   function openPickerV37(preferredDogId=null,extraDate=null){

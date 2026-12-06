@@ -1267,6 +1267,9 @@ html.customer-design #designNearest.design-nearest:has(.design-visit-card:not(.d
 html.customer-design #designNearest.design-nearest .design-visit-card:not(.design-visit-empty){
  box-shadow:0 7px 19px -5px rgba(89,58,40,.14)!important;
 }
+html[data-customer-theme="light"].customer-design #designNearest.design-nearest .design-visit-card[data-status="approved"]:not(.design-visit-empty){
+ background:#fff3e8!important;box-shadow:inset 0 0 0 1px #e3c9b6,0 6px 16px -6px #593a4024!important;
+}
 html.customer-design #designTicket .design-ticket-usage .design-validity{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;color:#247646!important;font-weight:800!important}
 
 /* v445 month rail: the next month peeks into view; keep the outer liquid surface. */
@@ -1743,26 +1746,26 @@ html.customer-winter-v480 #designNearest::after{
  content:"";position:absolute;inset-block-start:-9px;inset-inline-end:-2px;z-index:2;pointer-events:none;
  inline-size:46px;block-size:46px;background:var(--customer-winter-wreath) center/contain no-repeat;transform:rotate(14deg);
 }
-html.customer-winter-v480 :is(#bookingDogDetailsOpenV242,.dual-dog-picture-v241):has(img){overflow:visible!important}
-html.customer-winter-v480 :is(.design-friend-strip,.design-classmates-v477) .design-friend-photo.design-photo-ready-v404{position:relative;overflow:visible}
+html.customer-winter-v480 :is(#bookingDogDetailsOpenV242:has(img,#bookingDogAvatar.dog-photo-missing-v412),.dual-dog-picture-v241:is(:has(img),.dog-photo-missing-v412)){overflow:visible!important}
+html.customer-winter-v480 :is(.design-friend-strip,.design-classmates-v477) .design-friend-photo:is(.design-photo-ready-v404,[data-named-fallback="true"]){position:relative;overflow:visible}
 html.customer-winter-v480 :is(.design-friend-strip,.design-classmates-v477) .design-friend-photo.design-photo-ready-v404 img{border-radius:inherit}
-html.customer-winter-v480 :is(#bookingDogDetailsOpenV242,.dual-dog-picture-v241):has(img)::after,
-html.customer-winter-v480 :is(.design-friend-strip,.design-classmates-v477) .design-friend-photo.design-photo-ready-v404::after{
+html.customer-winter-v480 :is(#bookingDogDetailsOpenV242:has(img,#bookingDogAvatar.dog-photo-missing-v412),.dual-dog-picture-v241:is(:has(img),.dog-photo-missing-v412))::after,
+html.customer-winter-v480 :is(.design-friend-strip,.design-classmates-v477) .design-friend-photo:is(.design-photo-ready-v404,[data-named-fallback="true"])::after{
  content:"";position:absolute;pointer-events:none;z-index:2;
  /* Put the brim across the rounded top-right shoulder, with the pom-pom outside the frame. */
  inline-size:clamp(35px,34%,49px);aspect-ratio:16/11;inset-block-start:-6px;inset-inline-end:-9px;
  background:var(--customer-winter-hat) center/contain no-repeat;transform:rotate(15deg);filter:drop-shadow(0 1px 1px #35151248);
 }
-html.customer-winter-v480 #bookingDogDetailsOpenV242:has(img)::after{inline-size:clamp(45px,36%,57px);inset-block-start:-8px;inset-inline-end:-10px}
-html.customer-winter-v480 :is(.design-friend-strip,.design-classmates-v477) .design-friend-photo.design-photo-ready-v404::after{inline-size:clamp(25px,53%,34px);inset-block-start:-12px;inset-inline-end:-4px}
+html.customer-winter-v480 #bookingDogDetailsOpenV242:has(img,#bookingDogAvatar.dog-photo-missing-v412)::after{inline-size:clamp(45px,36%,57px);inset-block-start:-8px;inset-inline-end:-10px}
+html.customer-winter-v480 :is(.design-friend-strip,.design-classmates-v477) .design-friend-photo:is(.design-photo-ready-v404,[data-named-fallback="true"])::after{inline-size:clamp(25px,53%,34px);inset-block-start:-12px;inset-inline-end:-4px}
 @media(forced-colors:active){
  html.customer-winter-v480.customer-design #bookingPickerV37 #bookingPickerDaysV37:has(> .calendar-month-v438[data-month$="-12"]),
  html.customer-winter-v480.customer-design #bookingPickerV37 #bookingPickerDaysV37 .calendar-month-pane-v445[data-month$="-12"]{background-image:none!important}
  html.customer-winter-v480 .customer-winter-lights-v479,
  html.customer-winter-v480 #customerWinterStockings,
  html.customer-winter-v480 #designNearest::after,
- html.customer-winter-v480 :is(#bookingDogDetailsOpenV242,.dual-dog-picture-v241):has(img)::after,
- html.customer-winter-v480 :is(.design-friend-strip,.design-classmates-v477) .design-friend-photo.design-photo-ready-v404::after{display:none}
+ html.customer-winter-v480 :is(#bookingDogDetailsOpenV242:has(img,#bookingDogAvatar.dog-photo-missing-v412),.dual-dog-picture-v241:is(:has(img),.dog-photo-missing-v412))::after,
+ html.customer-winter-v480 :is(.design-friend-strip,.design-classmates-v477) .design-friend-photo:is(.design-photo-ready-v404,[data-named-fallback="true"])::after{display:none}
 }
 
 /* Overview booking CTA and five equal dock targets; keep the existing modality/safe areas. */
@@ -1886,8 +1889,8 @@ html.customer-menu-compact-v436 #bookingTab #bellaOverviewScrollV454>#customerPo
 /* Dark-theme overlays are scoped to the customer document; light variables and
    all reservation/auth handlers stay on their original code path. */
 html[data-customer-theme="dark"]{
- color-scheme:dark;--theme-page:#17131c;--theme-panel:#2c2531;--theme-raised:#362b3b;--theme-input:#241e2a;
- --theme-border:#614e64;--theme-ink:#f8edf7;--theme-muted:#d2c3d2;--theme-pink:#ffb4db;--theme-accent:#ffc795;
+ color-scheme:dark;--theme-page:#211923;--theme-panel:#302633;--theme-raised:#3d3040;--theme-input:#261e29;
+ --theme-border:#614c63;--theme-ink:#f8edf7;--theme-muted:#d9c8da;--theme-pink:#eeb7d5;--theme-accent:#f5c5a5;
  --liquid-orange-v364:var(--theme-page);--liquid-panel-v364:var(--theme-panel);--liquid-surface-v364:var(--theme-panel);--liquid-shadow-v364:0 7px 22px #100c166b
 }
 html[data-customer-theme="dark"],html[data-customer-theme="dark"] body{background-color:var(--theme-page)!important;color:var(--theme-ink)!important}
@@ -1948,8 +1951,9 @@ html[data-customer-theme="dark"] #authView .signup-phone-field{background:var(--
 html[data-customer-theme="dark"] #authView .signup-phone-field #signupPhonePrefix{background:var(--theme-raised)!important;color:var(--theme-ink)!important;border:0!important;border-inline-end:1px solid var(--theme-border)!important;box-shadow:none!important;border-radius:0!important}
 html[data-customer-theme="dark"] #authView .signup-phone-field #signupPhone{background:transparent!important;border:0!important;box-shadow:none!important}
 html[data-customer-theme="dark"] #loading.loading-screen.loading-concept:not(.in-app){background:var(--theme-page)!important}
-html[data-customer-theme="dark"] #loading .customer-boot-paws-v474 svg{fill:#eba2ca;opacity:.67}
+html[data-customer-theme="dark"] #loading .customer-boot-paws-v474 svg{fill:#eba2ca}
 html[data-customer-theme="dark"] #loading .customer-boot-paws-v474 svg:nth-child(even){fill:#eeb581}
+@media(prefers-reduced-motion:reduce){html[data-customer-theme="dark"] #loading .customer-boot-paws-v474 svg{opacity:.33}}
 html[data-customer-theme="dark"] :is(#loading,#authView) .customer-aria-outline-v483 path{fill:#3a2a3d;stroke:#d69aba}
 html[data-customer-theme="dark"] :is(#loading,#authView) .customer-aria-bubble-v482{color:var(--theme-ink)}
 html[data-customer-theme="dark"] :is(#loading,#authView) .customer-aria-bubble-v482 strong{color:var(--theme-pink)}
@@ -1979,3 +1983,168 @@ html[data-customer-theme="dark"] #customerBulletinArticleV229.customer-bulletin-
 html[data-customer-theme] #bookingPickerV37 .booking-picker-close-v37{outline:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
 html[data-customer-theme="dark"] #bookingPickerV37 .booking-picker-close-v37{color:var(--theme-ink)!important}
 html[data-customer-theme] #bookingPickerV37 .booking-picker-close-v37:focus-visible{text-decoration:underline;text-underline-offset:3px}
+
+/* v498: existing booking controls in a separate scrollable selection tray. */
+.customer-design #bookingPickerV37.booking-tray-open-v498{overflow:hidden!important}
+.customer-design #bookingPickerV37.booking-tray-open-v498 .booking-picker-card-v37{
+ box-sizing:border-box;height:calc(100% - var(--booking-dock-clear-v498,calc(78px + env(safe-area-inset-bottom))));
+ display:flex!important;flex-direction:column;gap:6px;padding-bottom:0!important
+}
+#bookingPickerV37.booking-tray-open-v498 #bookingCalendarScrollV498{
+ flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y
+}
+#bookingSelectionTrayV498[hidden]{display:none!important}
+#bookingSelectionTrayV498{
+ display:grid;flex:0 0 auto;gap:4px;padding:7px 8px 5px;border:1px solid #efd6c0;border-radius:17px;
+ background:#fffaf6;color:#302720;box-shadow:0 -3px 17px #442a181c;text-align:start
+}
+#bookingSelectionTrayV498 #bookingPickerSubmitV37{margin:0!important;min-height:44px!important;width:100%!important}
+#bookingSelectionTrayV498 #designSelectedDaysTitle{margin:0!important;padding:0 2px;font-size:13px;font-weight:800;text-align:start}
+.customer-design #bookingPickerV37 #bookingSelectionTrayV498 #bookingPickerTaxiSectionV91{margin:0;min-width:0}
+.customer-design #bookingPickerV37 #bookingSelectionTrayV498 #bookingPickerTaxiByDayV91{
+ position:relative;max-height:min(var(--booking-list-cap-v498,112px),25dvh)!important;
+ min-width:0;overflow:auto!important;overscroll-behavior:contain;gap:4px;padding:8px 10px 12px!important;scroll-padding-block:8px 12px
+}
+.customer-design #bookingPickerV37 #bookingSelectionTrayV498 .design-selected-day{padding:3px 5px!important;border-radius:9px}
+.customer-design #bookingPickerV37 #bookingSelectionTrayV498 .taxi-switch-v479{padding:1px;max-width:100%}
+.customer-design #bookingPickerV37 #bookingSelectionTrayV498 .selected-day-head-v462>strong{font-size:clamp(12px,3.8vw,15px)}
+.customer-design #bookingPickerV37 #bookingSelectionTrayV498 .design-selected-day>.calendar-taxi-popover-v438{
+ position:static!important;grid-column:1/-1
+}
+html[data-customer-theme="dark"] #bookingSelectionTrayV498{background:var(--theme-panel);border-color:var(--theme-border);color:var(--theme-ink);box-shadow:0 -3px 17px #100c166b}
+@media(max-width:390px){
+ .customer-design #bookingPickerV37.booking-tray-open-v498 .booking-picker-head-v37{margin-bottom:5px!important}
+ .customer-design #bookingPickerV37.booking-tray-open-v498 #bookingPickerDaysV37 .calendar-row-v438 .booking-day-v37{height:44px!important;min-height:44px!important}
+}
+
+/* Customer appearance: keep the existing controls and layout, with audited surfaces. */
+html.customer-design #designTicket.design-pass-validity-v452{
+ --pass-time-color:#a65e33;--pass-time-track:#f8e6d9;--pass-date-bg:#f9eee7;--pass-date-ink:#764124
+}
+
+html[data-customer-theme="dark"].customer-design #designTicket.design-pass-validity-v452{
+ --pass-time-color:#d99b70;--pass-time-track:#4d3945;--pass-date-bg:#423343;--pass-date-ink:#f8d2bb
+}
+html.customer-design #bookingTab #designTicket.design-pass-validity-v452 .design-validity{
+ background:var(--pass-date-bg)!important;color:var(--pass-date-ink)!important;
+}
+html.customer-design #bookingTab #designTicket.design-pass-validity-v452:has(.design-pass-meter-v452[data-complete=true]) .design-validity{
+ background:var(--pass-time-color)!important;color:#fff!important;
+}
+html[data-customer-theme="dark"].customer-design #bookingTab #designTicket.design-pass-validity-v452:has(.design-pass-meter-v452[data-complete=true]) .design-validity{
+ color:#211923!important;
+}
+html.customer-design #bookingTab #designTicket.design-pass-validity-v452 .design-pass-remaining-v462{color:var(--pass-date-ink)}
+html[data-customer-theme="dark"].customer-design #bookingTab #bookingDogProfile{
+ --plum-profile:#563649;--profile-valid:#d1dec8;--profile-warning:#f5c999;--profile-invalid:#ffb5bd;
+ background:var(--plum-profile)!important;border-color:#946683!important
+}
+html[data-customer-theme="dark"].customer-design #bookingTab #bookingDogProfile :is(.dog-overview-content,.dual-dog-info-v254),
+html[data-customer-theme="dark"].customer-design #bookingTab #bookingDogProfile :is(.dog-overview-content,.dual-dog-info-v254)>.lg-v3-material{background:var(--plum-profile)!important}
+html[data-customer-theme="dark"].customer-design #bookingTab #bookingDogProfile :is(.dog-overview-content,.dual-dog-info-v254)>.lg-v3-material>.lg-v3-output{opacity:.13!important}
+html[data-customer-theme="dark"].customer-design #bookingTab #bookingDogProfile :is(h1,h2,h3,.dog-overview-name,[class*="dog-name"]){color:#ffe7f3!important}
+html.customer-design #bookingTab #bookingDogProfile :is(#bookingVaccinationStatus,.dual-dog-status-v254):is(.valid,.warning,.invalid)>span:last-child{font-size:inherit!important;font-weight:650}
+html.customer-design #bookingTab #bookingDogProfile :is(#bookingVaccinationStatus,.dual-dog-status-v254).valid>span:last-child{color:var(--profile-valid,#205840)!important}
+html.customer-design #bookingTab #bookingDogProfile :is(#bookingVaccinationStatus,.dual-dog-status-v254).warning>span:last-child{color:var(--profile-warning,#74440a)!important}
+html.customer-design #bookingTab #bookingDogProfile :is(#bookingVaccinationStatus,.dual-dog-status-v254).invalid>span:last-child{color:var(--profile-invalid,#882b46)!important}
+html[data-customer-theme="dark"].customer-design #bookingTab #bookingDogProfile :is(#bookingVaccinationStatus,.dual-dog-status-v254)>.overview-icon{background:transparent!important;color:inherit!important}
+html[data-customer-theme="dark"].customer-design #bookingTab :is(#deadlineText,#deadlineText strong,#deadlineText span,.design-visit-deadline){color:#f5c5a5!important}
+html[data-customer-theme="dark"].customer-design #bookingTab .customer-social-links-v223 a{background:#352a38!important;color:#f1cbe1!important;border:1px solid var(--theme-border)!important;box-shadow:none!important}
+html[data-customer-theme="dark"].customer-design #bookingTab .customer-social-links-v223 a :is(span,svg){color:inherit!important}
+html[data-customer-theme="dark"].customer-design body::before{
+ filter:brightness(1.30) saturate(.62);
+}
+html[data-customer-theme="dark"].customer-design:not(.customer-ios-v171) body{
+ background-blend-mode:normal;
+}
+html[data-customer-theme="dark"].customer-design #bookingPickerV37 #bookingPickerDaysV37{
+ background:#3a2d3e!important;border:1px solid var(--theme-border)!important;box-shadow:none!important;
+}
+html[data-customer-theme="dark"].customer-design #bookingPickerV37 #bookingPickerDaysV37 .calendar-later-v438{background:#342939!important;box-shadow:none!important}
+html[data-customer-theme="dark"].customer-design #bookingPickerV37 #bookingPickerDaysV37 .calendar-row-v438 .booking-day-v37:not(.selected):not(.booked):not(.disabled):not(:disabled)[data-capacity-level=free]{
+ background:#3b4e45!important;border-color:#75867a!important;box-shadow:none!important;
+}
+html[data-customer-theme="dark"].customer-design #bookingPickerV37 #bookingPickerDaysV37 .calendar-row-v438 .booking-day-v37:not(.selected):not(.booked):not(.disabled):not(:disabled)[data-capacity-level=limited]{
+ background:#5a4737!important;border-color:#8f7256!important;box-shadow:none!important;
+}
+html[data-customer-theme="dark"].customer-design #bookingPickerV37 #bookingPickerDaysV37 .calendar-row-v438 .booking-day-v37:not(.selected):not(.booked):not(.disabled):not(:disabled)[data-capacity-level=limited] :is(strong,span){color:#ffe5bd!important}
+html[data-customer-theme="dark"] .booking-dock-menu::backdrop{background:#120c17b8}
+html[data-customer-theme="dark"] :is(#dogVisitsModalV99,#dogDetailsModal[data-mode="vaccinations"]){background:#120c17b8!important}
+html[data-customer-theme="dark"].customer-design :is(.dog-visits-card-v99,#dogDetailsModal[data-mode="vaccinations"] :is(.legal-card,.vacc-proof-box-v104,.vaccine-box,.booking-vaccine-row-v307,.vacc-proof-thumb-v104,.l4-inline-v213)){
+ background:var(--theme-panel)!important;border-color:var(--theme-border)!important;color:var(--theme-ink)!important;box-shadow:none!important
+}
+html[data-customer-theme="dark"].customer-design :is(.dog-visits-total-v99,#dogVisitsModalV99 .v23-month-row){
+ background:var(--theme-raised)!important;border-color:var(--theme-border)!important;color:var(--theme-ink)!important;
+}
+html[data-customer-theme="dark"] :is(#dogVisitsModalV99,#dogDetailsModal[data-mode="vaccinations"]) :is(h2,h3,label,strong,.vacc-proof-delete-v470,.vacc-wizard-step-v470,.dog-visits-month-title-v99,.vaccine-disease-hint-v96){color:var(--theme-ink)!important}
+html[data-customer-theme="dark"].customer-design #dogDetailsModal[data-mode="vaccinations"] input[type="date"]{
+ color-scheme:dark;background:var(--theme-input)!important;border-color:var(--theme-border)!important;color:var(--theme-ink)!important;-webkit-text-fill-color:var(--theme-ink)!important
+}
+html.customer-design #dogDetailsModal[data-mode="vaccinations"] .vaccine-validity-v96{
+ --vaccine-ink:#205840;--vaccine-track:#e5eee7
+}
+html.customer-design #dogDetailsModal[data-mode="vaccinations"] .vaccine-validity-v96.warning{
+ --vaccine-ink:#74440a;--vaccine-track:#f8e9d2
+}
+html.customer-design #dogDetailsModal[data-mode="vaccinations"] .vaccine-validity-v96:is(.expired,.neutral){
+ --vaccine-ink:#882b46;--vaccine-track:#fae3e9
+}
+html[data-customer-theme="dark"].customer-design #dogDetailsModal[data-mode="vaccinations"] .vaccine-validity-v96{
+ --vaccine-ink:#d1dec8;--vaccine-track:#39463b
+}
+html[data-customer-theme="dark"].customer-design #dogDetailsModal[data-mode="vaccinations"] .vaccine-validity-v96.warning{
+ --vaccine-ink:#f5c999;--vaccine-track:#564132
+}
+html[data-customer-theme="dark"].customer-design #dogDetailsModal[data-mode="vaccinations"] .vaccine-validity-v96:is(.expired,.neutral){
+ --vaccine-ink:#ffb5bd;--vaccine-track:#543542
+}
+html.customer-design #dogDetailsModal[data-mode="vaccinations"] .vaccine-validity-v96 :is(.vacc-validity-label-v471,.vacc-expiry-date-v471){color:var(--vaccine-ink)!important}
+html.customer-design #dogDetailsModal[data-mode="vaccinations"] .vaccine-validity-v96 :is(.vacc-expiry-track-v471,.vacc-expiry-date-v471){background:var(--vaccine-track)!important;border-color:var(--vaccine-track)!important}
+html.customer-design #dogDetailsModal[data-mode="vaccinations"] .vaccine-validity-v96 .vacc-expiry-track-v471>i{background:var(--vaccine-ink)!important}
+html[data-customer-theme] .dog-visits-close-v99{background:transparent!important;border:0!important;box-shadow:none!important;color:inherit}
+html[data-customer-theme] .dog-visits-close-v99:focus-visible{text-decoration:underline;text-underline-offset:3px}
+html.booking-dock-v485 .bottom-nav #bookingDockDogV485>.nav-icon-v36{position:relative}
+html.booking-dock-v485 .bottom-nav .booking-dock-dog-photo:has(>img.photo-ready-v218){
+ display:block;position:absolute;inset:auto;left:50%;bottom:-1px;transform:translateX(-50%);
+ width:28px;height:28px;max-width:none;box-sizing:border-box;overflow:hidden;border-radius:50%;
+ border:1px solid #dcb4cf;box-shadow:0 1px 3px #3126315c;pointer-events:none;
+}
+html.booking-dock-v485 .bottom-nav .booking-dock-dog-photo:not(:has(>img.photo-ready-v218)){display:none}
+html.booking-dock-v485 .bottom-nav .booking-dock-dog-photo>img{display:block;width:100%;height:100%;object-fit:cover}
+html.booking-dock-v485 .bottom-nav .nav-icon-v36:has(.booking-dock-dog-photo>img.photo-ready-v218)>svg{visibility:hidden}
+@media not all and (prefers-reduced-transparency:reduce){
+ @media not all and (prefers-contrast:more){
+  html.customer-ios-v171.customer-design.customer-liquid-v364 .bottom-nav.lg-v3-host{backdrop-filter:blur(4px) saturate(121%)!important;-webkit-backdrop-filter:blur(4px) saturate(121%)!important}
+  html[data-customer-theme="light"].customer-ios-v171.customer-design.customer-liquid-v364 .bottom-nav.lg-v3-host>.lg-v3-material[data-renderer="fallback"]{background:rgba(255,252,250,.66)!important}
+  html[data-customer-theme="light"].customer-ios-v171.customer-design.customer-liquid-v364 .bottom-nav.lg-v3-host>.lg-v3-material[data-renderer="webgl"]{background:rgba(255,252,250,.56)!important}
+  html[data-customer-theme="dark"].customer-design.customer-liquid-v364 .bottom-nav.lg-v3-host>.lg-v3-material[data-renderer]{background:rgba(49,37,52,.82)!important}
+  html.customer-ios-v171.customer-design.customer-liquid-v364 .bottom-nav.lg-v3-host>.lg-v3-material>.lg-v3-output{opacity:.28!important}
+ }
+}
+html[data-customer-theme="dark"] .vacc-status-icon-v477[data-level="valid"]{--vacc-status-color:#afc6ab}
+html[data-customer-theme="dark"] .vacc-status-icon-v477[data-level="warning"]{--vacc-status-color:#e6b47e}
+html[data-customer-theme="dark"] .vacc-status-icon-v477[data-level="expired"]{--vacc-status-color:#e99ca9}
+html[data-customer-theme="dark"] .vacc-status-icon-v477 .vacc-status-mark-v477{stroke:#302633}
+html[data-customer-theme="dark"] .design-vaccine-notice{background:#564132;color:#f5c999}
+html[data-customer-theme="dark"] .design-vaccine-notice.expired{background:#543542;color:#ffb5bd}
+html.booking-dock-v485 .booking-dock-app-settings{margin:0;padding:0;border:0;background:none}
+html.booking-dock-v485 .booking-dock-app-settings>summary{list-style:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html.booking-dock-v485 .booking-dock-app-settings>summary::-webkit-details-marker{display:none}
+html.booking-dock-v485 .booking-dock-app-settings[open]>summary>b{rotate:180deg}
+html.booking-dock-v485 .booking-dock-app-settings>summary:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+html.booking-dock-v485 .booking-dock-app-settings>.booking-dock-row:not(summary){padding-inline-start:11px}
+html[data-customer-theme="dark"].customer-design #customerDesignModal{background:#120c17b8}
+html[data-customer-theme="dark"].customer-design #customerDesignModal .design-modal-card>header{
+ background:var(--theme-panel);border-bottom:1px solid var(--theme-border);color:var(--theme-ink)
+}
+html[data-customer-theme="dark"].customer-design #customerDesignModal .design-modal-card>header :is(h2,.design-modal-close){color:var(--theme-ink)!important}
+html[data-customer-theme="dark"].customer-design #customerDesignModal .design-modal-card>header p{color:var(--theme-muted)}
+html[data-customer-theme="dark"].customer-design #customerDesignModal .design-classmates-v477 .design-roster-row{
+ background:var(--theme-raised);color:var(--theme-ink);border-color:var(--theme-border);box-shadow:none
+}
+html[data-customer-theme="dark"].customer-design #bookingTab #designNearest.design-nearest .design-visit-card:not(.design-visit-empty){
+ background:#433241!important;border-color:var(--theme-border)!important;box-shadow:0 6px 16px #100c164f!important
+}
+html[data-customer-theme="dark"].customer-design #designNearest .design-visit-card :is(.design-friends-button,.design-visit-edit,.design-visit-entries){
+ background:var(--theme-input)!important;color:var(--theme-accent)!important;border-color:var(--theme-border)!important
+}

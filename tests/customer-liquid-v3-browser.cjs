@@ -91,7 +91,9 @@ async function assertWinter({page,errors},w,locale='sk'){
     assert.equal(hats.length,2);
     assert(hats.every(i=>i.w>=25&&i.pixels>0&&i.hat.includes('data:image/svg+xml')),'every visible portrait gets the same hat');
     assert(await roster.locator('.design-friend-photo:not(:has(img))').count()>=1,'fixture includes a visible no-photo tile');
-    assert((await roster.locator('.design-friend-photo:not(:has(img))').evaluateAll(photos=>photos.map(photo=>getComputedStyle(photo,'::after').backgroundImage))).every(image=>image==='none'),'paw-only and anonymous tiles remain undecorated');
+    const placeholders=await roster.locator('.design-friend-photo:not(:has(img))').evaluateAll(photos=>photos.map(photo=>({named:photo.dataset.namedFallback==='true',hat:getComputedStyle(photo,'::after').backgroundImage})));
+    assert(placeholders.some(p=>p.named),'a visible dog without a photo keeps its named fallback');
+    assert(placeholders.every(p=>p.named?p.hat.includes('data:image/svg+xml'):p.hat==='none'),'named fallback gets a hat; anonymous markers remain unchanged');
   };
   await verifyRosterHats('.design-friend-strip');
   await page.screenshot({path:path.join(out,`winter-${typeName(page)}-${w}-${locale}-${await ownPhotos.count()}dogs.png`),animations:'disabled'});
@@ -231,10 +233,18 @@ async function assertOverviewDock({page,errors}){
  await dock.locator('.lg-v3-material').waitFor({state:'attached'});
  const material=await dock.locator('.lg-v3-material').evaluate(e=>{
   const style=getComputedStyle(e),canvas=e.querySelector('.lg-v3-output');
-  return {face:style.background,output:canvas?Number(getComputedStyle(canvas).opacity):null};
+  const ios=document.documentElement.classList.contains('customer-ios-v171');
+  const liquidAllowed=matchMedia('not all and (prefers-reduced-transparency: reduce)').matches&&matchMedia('not all and (prefers-contrast: more)').matches;
+  return {face:style.background,output:canvas?Number(getComputedStyle(canvas).opacity):null,ios,liquidAllowed,renderer:e.dataset.renderer};
  });
- assert(/0[.]9[0162]?\b/.test(material.face)||material.face.includes('rgb(255, 255, 255)'),'brighter dock material cuts bleed-through: '+material.face);
- assert(material.output===null||material.output<=.13,'subtle live refraction remains when available');
+ if(material.ios&&material.liquidAllowed){
+  const alpha=material.renderer==='webgl'?'.56':'.66';
+  assert(material.face.includes('rgba(255, 252, 250, 0'+alpha+')'),'gentle iOS liquid surface: '+material.face);
+  assert(material.output===null||material.output===.28,'approved live refraction without the old opaque face');
+ }else{
+  assert(/0[.]9[0162]?\b/.test(material.face)||material.face.includes('rgb(255, 255, 255)'),'brighter dock material cuts bleed-through: '+material.face);
+  assert(material.output===null||material.output<=.13,'subtle live refraction remains when available');
+ }
  const activeInk=await dock.locator('#navBooking').evaluate(el=>{
   const linear=n=>{const x=n/255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4};
   const luminance=color=>color.match(/[0-9.]+/g).slice(0,3).map(Number).map(linear).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
@@ -263,7 +273,7 @@ async function assertOverviewDock({page,errors}){
  await page.evaluate(()=>{window.__dockPushToggles=0;window.ChvoNative={...window.ChvoNative,active:true,togglePush:async()=>{state.pushEnabled=!state.pushEnabled;window.__dockPushToggles++;}};});
  // Native focus return is defined from the focused invoker; WebKit touch does not focus buttons.
  await settings.focus();await page.keyboard.press('Enter');
- assert.deepEqual(await panel.locator('[data-dock-action]').evaluateAll(nodes=>nodes.map(el=>el.dataset.dockAction)),['menuContact','menuPrivacy','menuRules','menuGuideV358','menuLogout']);
+ assert.deepEqual(await panel.locator('[data-dock-action]').evaluateAll(nodes=>nodes.map(el=>el.dataset.dockAction)),['menuContact','menuPrivacy','menuRules','menuGuideV358','appSettings','menuLogout']);
  const deletion=panel.getByRole('link',{name:'Požiadať o vymazanie účtu'});
  assert.equal(await deletion.getAttribute('href'),'https://chvostikovo.sk/ochrana-osobnych-udajov#vymazanie-uctu');
  assert.equal(await deletion.getAttribute('rel'),'noopener noreferrer');
@@ -272,13 +282,16 @@ async function assertOverviewDock({page,errors}){
  const closeGeometry=await panel.getByRole('button',{name:'Zavrieť'}).evaluate(el=>{const box=el.getBoundingClientRect(),card=el.closest('.booking-dock-card').getBoundingClientRect();return{font:getComputedStyle(el).fontSize,top:box.top-card.top,right:card.right-box.right,width:box.width,height:box.height}});
  assert.equal(closeGeometry.font,'23px','approved slightly larger close glyph');
  assert(closeGeometry.top>=0&&closeGeometry.top<=8&&closeGeometry.right>=0&&closeGeometry.right<=9&&closeGeometry.width>=44&&closeGeometry.height>=44,'close remains in the upper corner with its whole touch target: '+JSON.stringify(closeGeometry));
+ const appSettings=panel.locator('details.booking-dock-app-settings');
+ assert.equal(await appSettings.evaluate(e=>e.open),false);
+ await appSettings.locator('summary').click();
  await panel.getByRole('button',{name:'EN',exact:true}).click();
- await panel.getByRole('heading',{name:'Settings'}).waitFor();
+ await panel.getByRole('heading',{name:'Menu'}).waitFor();
  assert.equal(await panel.getByRole('button',{name:'Privacy',exact:true}).count(),1);
  assert.equal(await panel.getByRole('button',{name:'Daycare terms',exact:true}).count(),1);
  assert.equal(await panel.getByRole('button',{name:'EN',exact:true}).getAttribute('aria-pressed'),'true');
  await panel.getByRole('button',{name:'SK',exact:true}).click();
- await panel.getByRole('heading',{name:'Nastavenia'}).waitFor();
+ await panel.getByRole('heading',{name:'Menu'}).waitFor();
  const sw=panel.getByRole('switch',{name:'Upozornenia'});
  assert.equal(await sw.getAttribute('aria-checked'),'false');
  for(const active of ['true','false']){await sw.click();await sw.locator('xpath=self::*[@aria-checked="'+active+'"]').waitFor();}
@@ -333,7 +346,16 @@ async function assertHotfixV487(browser,engine){
     const trigger=page.locator('#'+id),panel=page.locator('#bookingDockMenuV485');
     const clean=async()=>{const v=await panel.locator('.booking-dock-close').evaluate(e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();return{outline:s.outlineStyle,border:s.borderTopWidth,bg:s.backgroundColor,shadow:s.boxShadow,w:r.width,h:r.height,text:e.textContent,label:e.getAttribute('aria-label')};});assert.equal(v.outline,'none');assert.equal(v.border,'0px');assert.equal(v.bg,'rgba(0, 0, 0, 0)');assert.equal(v.shadow,'none');assert(v.w>=44&&v.h>=44);assert.equal(v.text,'×');assert.equal(v.label,locale==='en'?'Close':'Zavrieť');};
     await trigger.tap();await clean();
-    if(id==='bookingDockSettingsV485')assert(await panel.locator('.booking-dock-locale').evaluate(e=>e.previousElementSibling.contains(document.getElementById('bookingDockPushV485'))&&e.nextElementSibling.matches('.booking-dock-theme')&&e.nextElementSibling.nextElementSibling.dataset.dockAction==='menuLogout'&&e.firstElementChild.matches('span')&&(()=>{const t=e.lastElementChild.getBoundingClientRect(),n=document.getElementById('bookingDockPushV485').getBoundingClientRect();return e.firstElementChild.getBoundingClientRect().left<t.left&&t.width===n.width&&t.height===n.height&&Math.abs(t.right-n.right)<1&&[...e.querySelectorAll('button')].every(b=>b.getBoundingClientRect().width>=24&&b.getBoundingClientRect().height>=44);})()),'Language label left, same track geometry on right below notifications and before Appearance and sign-out');
+    if(id==='bookingDockSettingsV485'){
+     assert.equal((await trigger.innerText()).trim(),'Menu');
+     assert(await panel.locator('#bookingDockPushV485').isHidden(),'preferences stay collapsed by default');
+     await panel.locator('[data-dock-action=appSettings]').click();await clean();
+     assert(await panel.locator('.booking-dock-locale').evaluate(e=>e.previousElementSibling.contains(document.getElementById('bookingDockPushV485'))&&e.nextElementSibling.matches('.booking-dock-theme')&&e.firstElementChild.matches('span')&&(()=>{const t=e.lastElementChild.getBoundingClientRect(),n=document.getElementById('bookingDockPushV485').getBoundingClientRect();return e.firstElementChild.getBoundingClientRect().left<t.left&&t.width===n.width&&t.height===n.height&&Math.abs(t.right-n.right)<1&&[...e.querySelectorAll('button')].every(b=>b.getBoundingClientRect().width>=24&&b.getBoundingClientRect().height>=44);})()),'Language label left, same track geometry on right below notifications and before Appearance');
+     assert(await panel.locator('details.booking-dock-app-settings').evaluate(e=>e.open&&e.contains(document.getElementById('bookingDockPushV485'))));
+     await panel.locator('[data-dock-action=appSettings]').click();
+     assert(await panel.locator('#bookingDockPushV485').isHidden());
+     assert(await panel.locator('[data-dock-action=appSettings]').evaluate(e=>e===document.activeElement));
+    }
     await panel.screenshot({path:path.join(out,`menu-${id}-${engine}-${width}-${locale}.png`)});
     await panel.locator('.booking-dock-close').tap();assert(await panel.isHidden());
     await trigger.evaluate(e=>e.click());await clean();
@@ -393,7 +415,13 @@ async function assertCalendarGlow(browser,engine){
     await page.locator('#bookingDockSettingsV485').click();
     const settings=page.locator('#bookingDockMenuV485');
     assert.equal(await settings.getByRole('checkbox',{name:locale==='en'?'Twinkling lights':'Preblikávanie svetielok'}).count(),0);
-    assert(await settings.getByRole('switch',{name:locale==='en'?'Notifications':'Upozornenia'}).isVisible());
+    const appSettings=settings.locator('details.booking-dock-app-settings');
+    const notifications=settings.getByRole('switch',{name:locale==='en'?'Notifications':'Upozornenia'});
+    await appSettings.locator('summary').waitFor();
+    assert.equal(await appSettings.evaluate(e=>e.open),false,'app preferences are collapsed when opening Menu');
+    await appSettings.locator('summary').click();
+    await notifications.waitFor({state:'visible'});
+    assert(await appSettings.evaluate(e=>e.open),'the notifications switch is inside the expanded app preferences');
     await settings.locator('.booking-dock-close').click();
    }
    await page.locator('#bookingOverviewActionV485').click();
@@ -448,11 +476,12 @@ async function assertDarkAppearance(browser,engine){
  const nav=await page.locator('.bottom-nav').boundingBox();
  try{
   await page.emulateMedia({colorScheme:'dark'});await page.locator('html[data-customer-theme="dark"]').waitFor();
-  assert.equal(await bg(),'rgb(23, 19, 28)');
+  assert.equal(await bg(),'rgb(33, 25, 35)');
   await page.waitForSelector('.bottom-nav>.lg-v3-material',{state:'attached'});
-  assert.match(await page.locator('.bottom-nav>.lg-v3-material').evaluate(e=>getComputedStyle(e).backgroundColor),/^rgba?\(42, 35, 48/,'dark material cannot be a white dock underneath dark labels');
+  assert.match(await page.locator('.bottom-nav>.lg-v3-material').evaluate(e=>getComputedStyle(e).backgroundColor),/^rgba?\((42, 35, 48|49, 37, 52)/,'dark material cannot be a white dock underneath dark labels');
   await page.locator('#bookingDockSettingsV485').evaluate(b=>b.click());
   const menu=page.locator('#bookingDockMenuV485[open]');
+  await menu.locator('[data-dock-action=appSettings]').click();
   assert.equal(await menu.locator('[data-customer-theme-choice="dark"]').getAttribute('aria-pressed'),'true');
   await menu.locator('[data-customer-theme-choice="light"]').evaluate(b=>b.click());
   assert.equal(await theme(),'light');
@@ -475,7 +504,7 @@ async function assertDarkAppearance(browser,engine){
   const login=await page.locator('#loginForm').evaluate(f=>({back:!!document.getElementById('authBackV403').getClientRects().length,signup:!!document.getElementById('showSignup').getClientRects().length,
    diff:Math.abs(f.querySelector('.remember-row').getBoundingClientRect().top-document.getElementById('forgotPasswordBtn').getBoundingClientRect().top),
    color:getComputedStyle(document.querySelector('#customerLocaleSwitchV408 button')).color}));
-  assert.equal(await bg(),'rgb(23, 19, 28)','pinned iPhone wallpaper stays on dark canvas in auth');
+  assert.equal(await bg(),'rgb(33, 25, 35)','pinned iPhone wallpaper stays on dark canvas in auth');
   assert(login.back&&!login.signup&&login.diff<2);assert.equal(login.color,'rgb(255, 255, 255)');
   await page.evaluate(()=>showAuth('signup'));
   assert.equal(await page.locator('#signupPhonePrefix').evaluate(e=>getComputedStyle(e).borderLeftWidth),'0px');
@@ -487,14 +516,142 @@ async function assertDarkAppearance(browser,engine){
  const boot=await fixture(browser,0,320,engine,'',{coldBoot:true,beforeNavigate:p=>p.emulateMedia({colorScheme:'dark',reducedMotion:'reduce'})});
  try{
   assert.equal(await boot.page.locator('html').getAttribute('data-customer-theme'),'dark');
-  assert.equal(await boot.page.locator('#loading .customer-boot-paws-v474 svg').count(),24);
-  assert.equal(await boot.page.locator('#loading').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(23, 19, 28)');
+  const paws=boot.page.locator('#loading .customer-boot-paws-v474 svg');
+  assert.equal(await paws.count(),24);
+  assert(await paws.evaluateAll(nodes=>nodes.every(e=>getComputedStyle(e).animationName==='none'&&Number(getComputedStyle(e).opacity)===.33)));
+  await boot.page.emulateMedia({colorScheme:'dark',reducedMotion:'no-preference'});
+  assert(await paws.evaluateAll(nodes=>{
+   const late=nodes.at(-1),a=late.getAnimations()[0];if(!a)return false;
+   a.pause();a.currentTime=0;
+   return Number(getComputedStyle(late).opacity)===0;
+  }),'dark late paw is invisible before its first animation step (no all-paws flash)');
+
+  assert.equal(await boot.page.locator('#loading').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(33, 25, 35)');
  }finally{await boot.context.close();}
  console.log('PASS dark preference, independent device scheme, Settings, login/signup, notice focus and original boot paws',engine);
+}
+async function assertPlumSurfaces(browser,engine){
+ const sample=await fixture(browser,2,390,engine,'',{syntheticPhotos:true});
+ const {page,context,errors}=sample;
+ try{
+  const avatar=page.locator('#bookingDockDogV485 .booking-dock-dog-photo img');
+  const nav=page.locator('.bottom-nav'),initial=await nav.boundingBox();
+  await avatar.waitFor();
+  assert.equal((await avatar.boundingBox()).width,26,'28px avatar ring without changing dock height');
+  assert.equal((await page.locator('#bookingDockDogV485').innerText()).trim(),'Môj psík');
+  const old=await avatar.elementHandle();
+  await page.evaluate(()=>{state.data.dogs[0].photo_url+='?rotated=1';renderAll();});
+  assert(await old.evaluate(e=>e.isConnected),'unchanged owned photo does not flash on token renewal');
+  await page.evaluate(()=>{state.selectedDogId=2;renderAll();});
+  assert.equal(await avatar.count(),0,'dog with no photo shows paw, not other dog');
+  assert.equal(await page.locator('#bookingDockDogV485 svg').evaluate(e=>getComputedStyle(e).visibility),'visible');
+  await page.evaluate(()=>{state.selectedDogId=1;state.data.dogs=state.data.dogs.slice(0,1);renderAll();});
+  assert.deepEqual(await nav.boundingBox(),initial);
+  await page.clock.setFixedTime(new Date('2026-12-06T10:00:00Z'));
+  const check=async(level,date)=>{
+   await page.evaluate(date=>{state.data.vaccinations=state.data.vaccinations.filter(v=>v.dog_id===1);state.data.vaccinations.forEach(v=>v.valid_until=date);state.data.passes=[{id:81,dog_id:1,status:'active',used_entries:3,total_entries:10,valid_from:'2026-11-23',valid_until:'2026-12-23'}];renderAll();},date);
+   const selector='#bookingVaccinationStatus.'+level+'>span:last-child';
+   await page.waitForFunction(selector=>{const e=document.querySelector(selector);return e?.isConnected&&/^rgb/.test(getComputedStyle(e).color);},selector);
+   const colors=await page.evaluate(selector=>{const e=document.querySelector(selector);return [getComputedStyle(e).color,getComputedStyle(e.closest('.dog-overview-content')||document.getElementById('bookingDogProfile')).backgroundColor];},selector);
+   if(colors[1].startsWith('rgb('))assert(contrast(...colors)>=4.5,'status text reads on the card: '+colors);
+   return colors[0];
+  };
+  for(const mode of ['light','dark']){
+   await page.emulateMedia({colorScheme:mode});await page.locator('html[data-customer-theme="'+mode+'"]').waitFor();
+   const valid=await check('valid','2027-03-06');
+   const warning=await check('warning','2026-12-31');
+   const invalid=await check('invalid','2026-12-05');
+   assert.equal(new Set([valid,warning,invalid]).size,3,mode+': '+[valid,warning,invalid].join(' | '));
+   const badge=await page.locator('#designTicket .design-validity').evaluate(e=>[getComputedStyle(e).color,getComputedStyle(e).backgroundColor]);
+   assert(contrast(...badge)>=4.5,'pass date reads on both schemes');
+  }
+  await page.locator('#bookingVaccinationStatus').click();
+  const vaccine=page.locator('#dogDetailsModal[data-mode=vaccinations]');
+  await vaccine.waitFor();
+  assert.equal(await vaccine.locator('.vaccine-box').first().evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(48, 38, 51)');
+  await page.evaluate(()=>openDogDetails('vaccinations',false,'dates'));
+  assert.equal(await vaccine.locator('#rabiesUntil').evaluate(e=>getComputedStyle(e).color),'rgb(248, 237, 247)');
+  await page.evaluate(()=>document.getElementById('dogDetailsModal').classList.add('hidden'));
+  await page.evaluate(()=>window.openDogVisitsV99());
+  const visits=page.locator('#dogVisitsModalV99');
+  await visits.waitFor();
+  assert.equal(await visits.locator('.dog-visits-card-v99').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(48, 38, 51)');
+  await visits.locator('#dogVisitsCloseV99').click();
+  await page.evaluate(()=>{
+   state.data.requests=[{id:901,dog_id:1,status:'approved',reservation_date:'2026-12-08',entry_type:'single',can_manage:true}];
+   state.data.availability.days=[{date:'2026-12-08',available:4,capacity:8,occupied:4,bookings_open:true,dogs:[{dog_id:12,name:'Fixture Photo',photo_url:'https://inbox.fixture/storage/fixture-classmate.png',sex:'female'},{dog_id:13,name:'Fixture No Photo',sex:'male'}]}];
+   renderAll();
+  });
+  const upcoming=page.locator('#designNearest .design-visit-card:not(.design-visit-empty)').first();
+  await page.emulateMedia({colorScheme:'light'});await page.locator('html[data-customer-theme="light"]').waitFor();
+  const lightCard=await upcoming.evaluate(e=>{const s=getComputedStyle(e);return {background:s.backgroundColor,shadow:s.boxShadow,outer:getComputedStyle(e.closest('#designNearest')).backgroundColor,ink:getComputedStyle(e.querySelector('.design-nearest-head strong')).color};});
+  assert.equal(lightCard.background,'rgb(255, 243, 232)');
+  assert.notEqual(lightCard.background,lightCard.outer,'the light visit card must not merge with its parent');
+  assert.match(lightCard.shadow,/inset/);assert(contrast(lightCard.ink,lightCard.background)>=4.5);
+  await page.emulateMedia({colorScheme:'dark'});await page.locator('html[data-customer-theme="dark"]').waitFor();
+  assert.equal(await upcoming.evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(67, 50, 65)');
+  await upcoming.locator('.design-friends-button').click();
+  const classmate=page.locator('#customerDesignModal .design-classmates-v477 .design-roster-row').first();
+  await classmate.waitFor();
+  const peer=await classmate.evaluate(e=>[getComputedStyle(e).color,getComputedStyle(e).backgroundColor]);
+  assert(contrast(...peer)>=4.5,'classmates are legible, with a matte surface');
+  assert.equal(await page.locator('#customerDesignModal .design-modal-card>header').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(48, 38, 51)');
+  const withoutPhoto=page.locator('#customerDesignModal .design-roster-row').filter({hasText:'Fixture No Photo'}).locator('.design-friend-photo');
+  await page.locator('html.customer-winter-v480').waitFor();
+  assert.match(await withoutPhoto.evaluate(e=>getComputedStyle(e,'::after').backgroundImage),/data:image\/svg/,'named fallback paw gets a seasonal hat without disclosing any photo');
+  assert.equal(await withoutPhoto.locator('img').count(),0);
+  assert.deepEqual(errors,[]);
+  console.log('PASS plum vaccination statuses, progress/date contrast, owned avatar and visits',engine);
+ }finally{await context.close();}
+}
+async function assertBookingTrayV498(browser,engine){
+const days=Array.from({length:31},(_,i)=>new Date(Date.UTC(2026,11,i+1))).filter(d=>d.getUTCDay()>0&&d.getUTCDay()<6).map(d=>({date:d.toISOString().slice(0,10),capacity:11,available:8,occupied:3,bookings_open:true}));
+ for(const [width,height,theme,locale] of [[320,640,'dark','en'],[390,844,'light','sk'],[430,932,'dark','sk']]){
+  const {context,page}=await fixture(browser,1,width,engine);
+  try{
+   await page.setViewportSize({width,height});
+   await page.emulateMedia({reducedMotion:'reduce',colorScheme:theme});
+   await page.clock.setFixedTime(new Date('2026-12-01T08:38:00Z'));
+   await page.evaluate(({days,locale})=>{
+    window.ChvostikovoLocale.setLanguage(locale);state.data.availability.days=days;renderAll();
+    document.getElementById('bookingOverviewActionV485').click();
+   },{days,locale});
+   const tray=page.locator('#bookingSelectionTrayV498'), list=page.locator('#bookingPickerTaxiByDayV91');
+   const cell=d=>page.locator('#bookingPickerV37 .booking-day-v37[data-date="2026-12-'+d+'"]');
+   await cell('07').waitFor();
+   assert(await tray.isHidden(),'zero days');
+   for(const d of ['07','10','16','30'])await cell(d).evaluate(b=>b.click());
+   await tray.waitFor();
+   await page.waitForFunction(()=>document.querySelector('#bookingPickerTaxiByDayV91').style.getPropertyValue('--booking-list-cap-v498'));
+   const measure=()=>page.evaluate(()=>{
+    let q=s=>document.querySelector(s),box=s=>q(s).getBoundingClientRect();
+    let list=q('#bookingPickerTaxiByDayV91'), scroll=q('#bookingCalendarScrollV498');
+    return {trayTop:box('#bookingSelectionTrayV498').top,trayBottom:box('#bookingSelectionTrayV498').bottom,calendarBottom:box('#bookingCalendarScrollV498').bottom,dockTop:box('.bottom-nav').top,submitTop:box('#bookingPickerSubmitV37').top,listTop:box('#bookingPickerTaxiByDayV91').top,visible:[...list.children].filter(row=>row.getBoundingClientRect().bottom<=list.getBoundingClientRect().bottom+.5).length,scroll:list.scrollHeight-list.clientHeight,overflow:list.scrollWidth>list.clientWidth,calendarScroll:scroll.scrollHeight-scroll.clientHeight};
+   });
+   const first=await measure();
+   assert(first.trayBottom<first.dockTop);assert(first.calendarBottom<=first.trayTop);assert(first.submitTop<first.listTop);
+   assert.equal(first.visible,2);assert(first.scroll>0);assert(!first.overflow);
+   const reached=await page.locator('#bookingCalendarScrollV498').evaluate(el=>{el.scrollTop=el.scrollHeight;const day=el.querySelector('[data-date="2026-12-31"]');return day.getBoundingClientRect().bottom<=el.getBoundingClientRect().bottom;});
+   assert(reached);
+   await list.evaluate(el=>el.scrollTop=el.scrollHeight);
+   const taxi=list.locator('[data-taxi-toggle="2026-12-30"]');
+   await taxi.focus();await taxi.press('Enter');
+   assert.equal(await list.locator('.taxi-directions-v459 [data-taxi-mode]').count(),3);
+   assert.equal(await page.evaluate(()=>document.activeElement.dataset.taxiToggle),'2026-12-30');
+   const second=await measure();
+   assert(second.calendarBottom<=second.trayTop);assert(second.trayBottom<second.dockTop);assert(!second.overflow);
+   await list.locator('.taxi-directions-v459 [data-taxi-mode]').last().click();
+   assert.equal(await list.locator('.taxi-directions-v459 [aria-pressed=true]').count(),1);
+   console.log('PASS booking tray, month-end, transport and keyboard',engine,width,theme,locale);
+  }finally{await context.close();}
+
+ }
 }
 (async()=>{
  for(const type of process.env.V3_ENGINE==='webkit'?[webkit]:process.env.V3_ENGINE==='chromium'?[chromium]:[chromium,webkit]){
  let browser;const engine=type.name();
+ if(process.argv.includes('--booking-tray-only')){browser=await launch(type);try{await assertBookingTrayV498(browser,engine);}finally{await browser.close();}continue;}
+ if(process.argv.includes('--plum-only')){browser=await launch(type);try{await assertPlumSurfaces(browser,engine);}finally{await browser.close();}continue;}
  if(process.argv.includes('--theme-only')){browser=await launch(type);try{await assertDarkAppearance(browser,engine);}finally{await browser.close();}continue;}
  if(process.argv.includes('--glow-only')){browser=await launch(type);try{await assertCalendarGlow(browser,engine);}finally{await browser.close();}continue;}
  if(process.argv.includes('--dog-switch-only')){browser=await launch(type);try{await assertDogVisibilityV488(browser,engine);}finally{await browser.close();}continue;}
@@ -576,7 +733,9 @@ async function assertDarkAppearance(browser,engine){
  await context.close();
  if(dogs===1&&width===390&&!process.env.V3_BASELINE&&
     ((engine==='webkit'&&process.env.V3_LOW_CONTEXT)||engine==='chromium')){
+  await assertBookingTrayV498(browser,engine);
   await assertDarkAppearance(browser,engine);
+  await assertPlumSurfaces(browser,engine);
   await assertCalendarGlow(browser,engine);
   await assertHotfixV487(browser,engine);
   await assertDogVisibilityV488(browser,engine);
