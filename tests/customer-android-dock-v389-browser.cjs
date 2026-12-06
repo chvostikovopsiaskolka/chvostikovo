@@ -54,13 +54,13 @@ await page.waitForSelector('.bottom-nav>.lg-v3-material',{state:'attached'});
 const nav=page.locator('.bottom-nav'),before=await nav.boundingBox();
 if(type===webkit)await page.waitForFunction(()=>document.querySelector('.bottom-nav>.lg-v3-material')?.dataset.renderer==='webgl',null,{timeout:15000});
 const style=await nav.locator(':scope>.lg-v3-material').evaluate(el=>({background:getComputedStyle(el).backgroundColor,image:getComputedStyle(el).backgroundImage,blur:getComputedStyle(el).backdropFilter,renderer:el.dataset.renderer}));
-if(type===chromium){assert.equal(style.renderer,'fallback');assert.match(style.image,/linear-gradient/);assert.match(style.blur,/blur\(20px\)/);assert.equal(style.background,'rgba(255, 255, 255, 0.92)');assert.equal(await nav.locator('.lg-v3-output').count(),0);}
+if(type===chromium){assert.equal(style.renderer,'fallback');assert.match(style.image,/linear-gradient/);assert.match(style.blur,/blur\(15px\) saturate\(1\.15\)/);assert.equal(style.background,'rgba(255, 255, 255, 0.92)');assert.equal(await nav.locator('.lg-v3-output').count(),0);}
 else{
  const host=await nav.evaluate(el=>({bg:getComputedStyle(el).backgroundColor,blur:getComputedStyle(el).backdropFilter||getComputedStyle(el).webkitBackdropFilter}));
- assert.equal(host.bg,'rgba(0, 0, 0, 0)');assert.match(host.blur,/blur\(3px\)/);
- assert.equal(style.renderer,'webgl');assert.equal(style.background,'rgba(0, 0, 0, 0)');assert.equal(style.blur,'none');
+ assert.equal(host.bg,'rgba(0, 0, 0, 0)');assert.match(host.blur,/blur\(8px\) saturate\(1\.12\)/);
+ assert.equal(style.renderer,'webgl');assert.equal(style.background,'rgba(255, 252, 250, 0.9)');assert.equal(style.blur,'none');
  const material=await nav.locator(':scope>.lg-v3-material').evaluate(el=>({output:getComputedStyle(el.querySelector('.lg-v3-output')).display,opacity:getComputedStyle(el.querySelector('.lg-v3-output')).opacity,milk:getComputedStyle(el,'::after').backgroundColor,after:getComputedStyle(el,'::after').display}));
- assert.equal(material.output,'block');assert.equal(material.opacity,'0.35');assert.equal(material.milk,'rgba(255, 255, 255, 0.24)');assert.equal(material.after,'block');
+ assert.equal(material.output,'block');assert.equal(material.opacity,'0.13');assert.equal(material.milk,'rgba(255, 255, 255, 0.24)');assert.equal(material.after,'block');
  assert.equal(await nav.locator('.lg-v3-output').count(),1);
  assert((await page.evaluate(()=>customerLiquidV3Diagnostics())).contexts<=2);
 }
@@ -150,7 +150,7 @@ if(width===390){
  await page.mouse.up();await page.waitForFunction(()=>{const s=getComputedStyle(document.querySelector('#menuDogGroup > summary')).scale;return s==='none'||s==='1'});
  assert.deepEqual(await nav.boundingBox(),before,'whole-menu press leaves permanent dock fixed');
 }
-if(type===webkit){await page.waitForFunction(()=>document.querySelector('.bottom-nav>.lg-v3-material')?.dataset.renderer==='fallback');assert.equal(await nav.locator('.lg-v3-output').count(),0);assert.equal(await nav.locator(':scope>.lg-v3-material').evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(255, 255, 255, 0.24)');}
+if(type===webkit){await page.waitForFunction(()=>document.querySelector('.bottom-nav>.lg-v3-material')?.dataset.renderer==='fallback');assert.equal(await nav.locator('.lg-v3-output').count(),0);assert.equal(await nav.locator(':scope>.lg-v3-material').evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(255, 252, 250, 0.91)');}
 assert.deepEqual(errors,[]);assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'),'#ffffff');
 console.log('PASS dock milk/platform isolation/notice scroll/menu geometry',type.name(),width);
 await context.close();}

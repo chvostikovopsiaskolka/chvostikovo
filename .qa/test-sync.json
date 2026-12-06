@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "1b328dee4b20fa6c7009c1fe073bcb80754c6c38",
-  "fingerprint": "99187b1ff139c3dfbe3f732d8b215021034044af25d4bacfe42cfe966a3edd05",
+  "fingerprint": "10f81b913d88866f3601923baa1ef572cbd825b25f21de78db930e99c38536ee",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared customer PWA shell, Aria visual contour/copy layout, light dock color and icon, plus aligned release stamps. Existing behavior and security unchanged; full CI remains mandatory.",
@@ -122,9 +122,11 @@
     },
     {
       "path": "tests/customer-android-dock-v389-browser.cjs",
-      "status": "current",
-      "digest": "469b53da93db62542d8930e997138cd7ce741f4104deb6fce04cb1528216f9dd",
-      "evidence": "Existing fixture and assertions kept unchanged from the current production base."
+      "status": "updated",
+      "digest": "813e799a6fae3e3ab1c4877a4077c67678c4dcb8edfa7594f1615056e997a828",
+      "evidence": "Existing original five widths in Chromium and WebKit pass with new material constants. Pixel threshold and all functional checks unchanged.",
+      "securityPreserved": true,
+      "approvedContract": "Keep gentler light-dock blur and opacity while preserving real backdrop pixel response, reduced motion, geometry and reachability."
     },
     {
       "path": "tests/customer-auth-glass-v386-browser.cjs",
