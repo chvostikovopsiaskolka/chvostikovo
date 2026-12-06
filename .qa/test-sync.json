@@ -1,15 +1,15 @@
 {
   "version": 1,
   "base": "798ec6975d0a64937350bf49682e09964ce9afb4",
-  "fingerprint": "9be094b00a7addc459d7f1e225ebcccbb8643bf38a41be1b554b2ef32fa472da",
+  "fingerprint": "a6a9c084a285628745bfeeebf552acb094c03eb4ee6cdf610711614bb5cab276",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Booking confirmation drag must not trigger global back navigation; dark legibility and calendar/transport presentation updated without changing booking data, limits, navigation, style of the dock or Android.",
   "context": {
-    "source": "github",
+    "source": "mcp",
     "project": "chvostikovo",
     "snapshotSha": "7477c37603c3323c4723f8ee41ab6c5e04295589",
-    "route": "Manual fallback from connector no_route: CHV-BOOKING and QA-SCOPE-01",
+    "route": "CHV-BOOKING",
     "applied": [
       {
         "reference": "QA-SCOPE-01",
@@ -147,8 +147,8 @@
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
       "status": "updated",
-      "digest": "232be566d79d2e1549fdbb13d4952d8faf61d0fb187d853c092d22d3973b9fa9",
-      "evidence": "Expiry badge changes independently from orange progress while preserving actual connector geometry and minimum text contrast.",
+      "digest": "ee18bb8559c681ff35abc865861465d0d77baa194eba29c4a7dcb8ee85c9da9d",
+      "evidence": "Expiry badge changes independently from orange progress while preserving actual connector geometry and minimum text contrast, plus concise pass label with preserved full accessible label.",
       "approvedContract": "Drag below acceptance threshold leaves the selection open; selected days and visit texts remain legible.",
       "securityPreserved": true
     },
@@ -166,9 +166,11 @@
     },
     {
       "path": "tests/customer-en-nav-bulletins-v422-browser.cjs",
-      "status": "current",
-      "digest": "f46b33ef663996a25741d92af1b575247d1a13b4452d15dc23fb405fe9d29f94",
-      "evidence": "Current fixture retained; no expectation changed from the exact base."
+      "status": "updated",
+      "digest": "a2fb4c1ed30e52285cbcccf42a55e44164607e554119368763ac7a5f0b3c55a8",
+      "evidence": "English date abbreviation and year are checked; existing transport, locale, and submit validation remain unchanged.",
+      "approvedContract": "Drag below acceptance threshold leaves the selection open; selected days and visit texts remain legible.",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-en-ui-v420-browser.cjs",
@@ -232,14 +234,16 @@
     },
     {
       "path": "tests/customer-liquid-browser-v364.cjs",
-      "status": "current",
-      "digest": "c525a913647857ce72c9ffd0f55465908a225e20c2d1160ecffd449d592c5a9c",
-      "evidence": "Current fixture retained; no expectation changed from the exact base."
+      "status": "updated",
+      "digest": "85f5171c6e5eafbbdc05aec49264d49f08f78dec025cebddc103db3dcd2af46d",
+      "evidence": "Calendar month labels gain a year; preview availability and correct month geometry remain guarded.",
+      "approvedContract": "Drag below acceptance threshold leaves the selection open; selected days and visit texts remain legible.",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
       "status": "updated",
-      "digest": "8c752d5994c89e6d22e3e148da1a3bb96b1ad9d43fb7d08b20528373a6c776a4",
+      "digest": "42418a3b06de2527c95f6d7b05753047c1bc17ee8869f4e496cd375d86e1ff8e",
       "evidence": "In place on Chromium and WebKit, partial gesture selects nothing new and preserves all four chosen days and tray. Add dark date and visit label contrast; keep calendar bounds and transport assertions.",
       "approvedContract": "Drag below acceptance threshold leaves the selection open; selected days and visit texts remain legible.",
       "securityPreserved": true

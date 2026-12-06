@@ -149,7 +149,7 @@ async function customerUpdateV477(browser,engine,dogs,width){
    await available.click();await page.waitForTimeout(120);
    const selected=page.locator('#bookingPickerTaxiByDayV91 .design-selected-day');
    assert(await selected.count()>0,'selected date appears');
-   assert.match(await selected.first().locator('.selected-day-head-v462 > strong').innerText(),/Monday|Tuesday|Wednesday|Thursday|Friday/);
+   await expect(selected.first().locator('.selected-day-head-v462 > strong')).toHaveText(/^(Mon|Tue|Wed|Thu|Fri) \d{1,2} [A-Z][a-z]{2} \d{2}$/);
    assert.match(await selected.first().locator('[data-taxi-toggle]').first().innerText(),/With transport/);
    assert.match(await page.locator('#designSelectedDaysTitle').innerText(),/Selected days/);
    await selected.first().locator('[data-taxi-toggle]').first().click();

@@ -151,7 +151,9 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await directions461.locator('details,summary').count(),0,'no nested transport disclosure');
  assert.equal(await directions461.locator('[data-taxi-mode="pickup"]').isVisible(),true);
  assert.equal(await directions461.locator('[data-taxi-mode="pickup"]').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)');
- const passBadge=selected459.locator('.selected-pass-badge-v462').first();assert.match(await passBadge.textContent(),/Vstup 4 z 10/);
+ const passBadge=selected459.locator('.selected-pass-badge-v462').first();
+ if(dogs===1){assert.equal((await passBadge.textContent()).trim(),'4 z 10');assert.equal(await passBadge.getAttribute('aria-label'),'Vstup 4 z 10');}
+ else assert.match(await passBadge.textContent(),/^Bella · Vstup 4 z 10$/,'a shared pass retains the dog name, ordinal and total');
  assert.deepEqual(await passBadge.evaluate(el=>({bg:getComputedStyle(el).backgroundColor,fg:getComputedStyle(el).color,radius:getComputedStyle(el).borderTopLeftRadius})),{bg:'rgb(26, 96, 61)',fg:'rgb(255, 255, 255)',radius:'999px'});
  await directions461.locator('[data-taxi-mode="pickup"]').click();
  assert.equal(await directions461.locator('[data-taxi-mode="pickup"]').getAttribute('aria-pressed'),'true');

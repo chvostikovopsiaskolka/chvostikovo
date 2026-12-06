@@ -192,7 +192,7 @@ const scenarios={
   assert.equal(await page.locator('#bookingPickerDaysV37 .calendar-row-v438').first().getAttribute('data-week-from'),'2026-12-14');
   assert.equal(await page.locator('[data-date="2027-01-01"].booking-day-v37').count(),1);
   assert.equal(await page.locator('[data-date="2027-01-29"].booking-day-v37').count(),1);
-  assert.deepEqual(await page.locator('#bookingPickerDaysV37 .calendar-month-v438').allTextContents(),['December','Január']);
+  assert.deepEqual(await page.locator('#bookingPickerDaysV37 .calendar-month-v438').allTextContents(),['December 2026','Január 2027']);
   assert.equal(await page.locator('[data-week-from="2026-12-28"] .booking-day-v37').count(),5);
   await page.evaluate(()=>{const days=state.data.availability.days;for(let d=new Date('2027-02-01T12:00:00Z');d<=new Date('2027-02-28T12:00:00Z');d.setUTCDate(d.getUTCDate()+1))if(d.getUTCDay()>=1&&d.getUTCDay()<=5)days.push({date:d.toISOString().slice(0,10),available:8,capacity:10,occupied:2,bookings_open:true,dogs:[]});window.__calendarTestNowV442='2027-01-07T19:00:00.000Z';window.customerDesignRefreshCalendarV351();});
   assert.equal(await page.locator('[data-date="2027-02-01"].booking-day-v37').count(),0,'January begins Friday; December crossing row does not count toward January two rows');

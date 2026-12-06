@@ -620,7 +620,9 @@ const days=Array.from({length:31},(_,i)=>new Date(Date.UTC(2026,11,i+1))).filter
    await page.emulateMedia({reducedMotion:'reduce',colorScheme:theme});
    await page.clock.setFixedTime(new Date('2026-12-01T08:38:00Z'));
    await page.evaluate(({days,locale})=>{
-    window.ChvostikovoLocale.setLanguage(locale);state.data.availability.days=days;renderAll();
+    window.ChvostikovoLocale.setLanguage(locale);state.data.availability.days=days;
+    state.data.passes=[{id:81,dog_id:1,status:'active',used_entries:0,total_entries:10,valid_from:'2026-12-01',valid_until:'2026-12-31'}];
+    renderAll();
     document.getElementById('bookingOverviewActionV485').click();
    },{days,locale});
    const tray=page.locator('#bookingSelectionTrayV498'), list=page.locator('#bookingPickerTaxiByDayV91');
@@ -654,6 +656,18 @@ const days=Array.from({length:31},(_,i)=>new Date(Date.UTC(2026,11,i+1))).filter
     assert(contrast(...calendarColors)>=4.5,'dark selected calendar tile date contrast');
 
    }
+   const heading=page.locator('#bookingPickerDaysV37 .calendar-month-v438').first();
+   assert.equal(await heading.textContent(),'December 2026');
+   const layouts=await list.locator('.selected-day-single-v499').evaluateAll(rows=>rows.map(row=>{
+    const d=row.querySelector('time'),p=row.querySelector('.selected-pass-badge-v462'),taxi=row.querySelector('.taxi-switch-v479'),box=e=>e.getBoundingClientRect();
+    const [a,b,c]=[d,p,taxi].map(box),r=box(row);
+    return {geometry:[a,b,c,r].map(x=>[x.left,x.right,x.width,x.height]),cli:taxi.clientWidth,scroll:taxi.scrollWidth,buttons:[...taxi.children].map(e=>[box(e).width,box(e).height]),date:d.textContent,badge:p.textContent,sameLine:Math.abs((a.y+a.height/2)-(b.y+b.height/2))<2&&Math.abs((a.y+a.height/2)-(c.y+c.height/2))<2,
+     room:a.right<=b.left&&b.right<=c.left&&c.right<=r.right&&taxi.scrollWidth<=taxi.clientWidth+1&&[...taxi.children].every(e=>box(e).height>=44&&box(e).width>=44)};
+   }));
+   assert.equal(layouts.length,4);
+   assert.equal(layouts[0].date,locale==='en'?'Mon 7 Dec 26':'Po. 7. 12. 26');
+   assert.equal(layouts[0].badge,locale==='en'?'1 of 10':'1 z 10');
+   assert(layouts.every(layout=>layout.sameLine&&layout.room),JSON.stringify(layouts));
    const measure=()=>page.evaluate(()=>{
     let q=s=>document.querySelector(s),box=s=>q(s).getBoundingClientRect();
     let list=q('#bookingPickerTaxiByDayV91'), scroll=q('#bookingCalendarScrollV498');

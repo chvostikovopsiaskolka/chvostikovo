@@ -2241,3 +2241,29 @@ html[data-customer-theme="dark"] #customerNoticeOverviewV376 .customer-notice-me
 html[data-customer-theme="dark"] #supportChatModalV52 #supportChatStaffAvatarV180{
  background:var(--theme-raised)!important;color:var(--theme-accent)!important
 }
+/* One compact date and pass counter line; two-dog and uncertain quotes keep room. */
+html.customer-design #bookingPickerV37 #bookingSelectionTrayV498 .selected-day-single-v499{
+ grid-template-columns:minmax(0,1fr) min(54%,154px)!important;
+ gap:4px!important;align-items:center
+}
+html.customer-design #bookingPickerV37 #bookingSelectionTrayV498 .selected-day-single-v499>.selected-day-head-v462{
+ display:flex;grid-area:1/1;justify-content:flex-start;gap:4px
+}
+html.customer-design #bookingPickerV37 #bookingSelectionTrayV498 .selected-day-single-v499 .selected-day-head-v462>strong{
+ white-space:nowrap;overflow-wrap:normal;font-size:clamp(11px,3.2vw,14px)
+}
+html.customer-design #bookingPickerV37 #bookingSelectionTrayV498 .selected-day-single-v499 .selected-pass-labels-v462{
+ flex:none;margin:0
+}
+html.customer-design #bookingPickerV37 #bookingSelectionTrayV498 .selected-day-single-v499 .selected-pass-badge-v462:not(.selected-pass-uncertain-v499){
+ white-space:nowrap;padding:3px 4px;font-size:10px
+}
+html.customer-design #bookingPickerV37 #bookingSelectionTrayV498 .selected-day-single-v499:has(.selected-pass-uncertain-v499)>.selected-day-head-v462{
+ flex-wrap:wrap
+}
+html.customer-design #bookingPickerV37 #bookingSelectionTrayV498 .selected-day-single-v499 .taxi-switch-v479{
+ align-self:center
+}
+html.customer-design #bookingPickerV37 #bookingSelectionTrayV498 .selected-day-single-v499 .taxi-switch-v479>button{
+ font-size:clamp(10px,2.85vw,12px);min-height:44px;padding-inline:1px
+}
