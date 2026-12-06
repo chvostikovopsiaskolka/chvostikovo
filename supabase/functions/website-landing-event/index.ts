@@ -89,7 +89,12 @@ function legacyClassifySource(input: Json) {
 
   if (isHost("chvostikovo.sk") || isHost("chvostikovopsiaskolka.github.io")) return "internal_navigation";
 
-  if (isMetaSource && paidMedium) return "meta_paid";
+  // "an" is ambiguous on its own; accept the Audience Network shortcut
+  // only with the explicit paid markers used by the lead campaign.
+  const isPaidAudienceNetwork = utmSource.trim() === "an" &&
+    utmMedium.trim() === "paid_social" &&
+    String(input.utm_campaign || "").trim().toLowerCase() === "lead_web";
+  if ((isMetaSource && paidMedium) || isPaidAudienceNetwork) return "meta_paid";
   if (isGoogleSource && paidMedium) return "google_paid";
   if (isBingSource && paidMedium) return "bing_paid";
 

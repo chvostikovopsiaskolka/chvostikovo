@@ -12,6 +12,14 @@ const cases=[
  [{utm_source:'chatgpt.com'},'ai_referral'],[{utm_source:' HTTPS://WWW.CHATGPT.COM/ '},'ai_referral'],[{utm_source:'chatgpt%2ecom'},'ai_referral'],
  [{referrer_host:'www.perplexity.ai'},'ai_referral'],[{referrer_host:'gemini.google.com'},'ai_referral'],[{utm_source:'claude'},'ai_referral'],[{referrer_host:'copilot.microsoft.com'},'ai_referral'],
  [{},'direct'],[{referrer_host:'www.google.com'},'google_organic'],[{utm_source:'facebook',utm_medium:'paid_social',has_fbclid:true,referrer_host:'chatgpt.com'},'meta_paid'],
+ [{utm_source:'an',utm_medium:'paid_social',utm_campaign:'lead_web',has_fbclid:true},'meta_paid'],
+ [{utm_source:' AN ',utm_medium:' PAID_SOCIAL ',utm_campaign:' LEAD_WEB '},'meta_paid'],
+ [{utm_source:'an',utm_medium:'paid_social',has_fbclid:true},'meta_referral'],
+ [{utm_source:'an',utm_medium:'organic',utm_campaign:'lead_web',has_fbclid:true},'meta_referral'],
+ [{utm_source:'an',utm_medium:'paid_social',utm_campaign:'other',has_fbclid:true},'meta_referral'],
+ [{utm_source:'other-an',utm_medium:'paid_social',utm_campaign:'lead_web',has_fbclid:true},'meta_referral'],
+ [{has_fbclid:true},'meta_referral'],
+ [{utm_source:'an',utm_medium:'paid_social',utm_campaign:'lead_web',referrer_host:'chvostikovo.sk',has_fbclid:true},'internal_navigation'],
  [{utm_source:'google',utm_medium:'cpc',referrer_host:'chatgpt.com'},'google_paid'],[{utm_source:'chatgpt.com',referrer_host:'chvostikovo.sk'},'internal_navigation'],
  [{referrer_host:'chatgpt.com.evil.test'},'referral'],[{utm_source:'newsletter',referrer_host:'chatgpt.com'},'utm_other'],[{utm_source:'chatgpt.com',utm_medium:'cpc'},'utm_other'],
  [{referrer_host:'openai.com'},'referral'],[{utm_source:'%E0%A4%A'},'utm_other'],[{utm_source:null},'direct'],[{referrer_host:'gemini.google.com.evil.test'},'referral']
@@ -33,5 +41,5 @@ for(const consent of [false,true])for(const ref of ['','https://www.perplexity.a
  const first=module.getTrafficAttribution();assert.equal(first.source,'chatgpt.com');window.location={href:'https://chvostikovo.sk/psia-skolka-kosice',search:''};document.referrer='https://chvostikovo.sk/';assert.deepEqual(module.getTrafficAttribution(),first);
  const payload={traffic_source:first.source,traffic_medium:first.medium,landing_page:first.landing_page,referrer:first.referrer,marketing_consent:consent};assert.equal(payload.traffic_source,'chatgpt.com');
 }
-console.log('PASS: 19 classification cases, 56 unchanged legacy cases, 7 crawler exclusions, single existing request, interaction attempt, consent-independent original form/session attribution. No production requests.');
+console.log(`PASS: ${cases.length} classification cases, 56 unchanged legacy cases, 7 crawler exclusions, single existing request, interaction attempt, consent-independent original form/session attribution. No production requests.`);
 })().catch(e=>{console.error(e);process.exitCode=1});
