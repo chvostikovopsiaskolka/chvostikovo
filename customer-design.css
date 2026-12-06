@@ -2418,7 +2418,7 @@ html[data-customer-theme=dark] #customerPassportV500{--passport-surface:#49364c}
 .booking-dock-backdrop-v500:not([hidden]){position:fixed;inset:0;z-index:11900;background:#2517273d}
 html[data-customer-theme=dark] .booking-dock-backdrop-v500:not([hidden]){background:#120c17b8}
 #bookingDockMenuV485[open]{z-index:11910}
-html.customer-design.booking-dock-v485:is([data-dock-screen=dog],[data-dock-screen=settings],[data-dock-screen=messages]) .bottom-nav{
+html.customer-design.booking-dock-v485:is([data-dock-screen=dog],[data-dock-screen=settings],[data-dock-screen=messages],[data-dock-screen=passport]) .bottom-nav{
  display:grid!important;visibility:visible!important;pointer-events:auto!important;z-index:12250!important;
 }
 html.customer-design.booking-dock-v485[data-dock-screen] .bottom-nav #navBooking{background:transparent!important;box-shadow:none!important;border-color:transparent!important;color:#20242a!important}
@@ -2426,10 +2426,10 @@ html.customer-design.booking-dock-v485[data-dock-screen] .bottom-nav #navBooking
 html[data-customer-theme=dark].customer-design.booking-dock-v485[data-dock-screen] .bottom-nav #navBooking{color:var(--theme-ink)!important}
 html.customer-design.booking-dock-v485:not([data-dock-screen]) .bottom-nav #navBooking:is(.active,[aria-current=page])>span:last-child{color:#fff!important}
 html.customer-design.booking-dock-v485:not([data-dock-screen]):not(.design-reservations-open) .bottom-nav #navBooking:is(.active,[aria-current=page]){background-color:#b54808!important;color:#fff!important}
-html.customer-design.booking-dock-v485[data-dock-screen=dog] #bookingDockDogV485,
+html.customer-design.booking-dock-v485:is([data-dock-screen=dog],[data-dock-screen=passport]) #bookingDockDogV485,
 html.customer-design.booking-dock-v485[data-dock-screen=settings] #bookingDockSettingsV485,
 html.customer-design.booking-dock-v485[data-dock-screen=messages] #customerMessagesV363{background:#b54808!important;color:#fff!important}
-html[data-customer-theme=dark].customer-design.booking-dock-v485[data-dock-screen=dog] #bookingDockDogV485,
+html[data-customer-theme=dark].customer-design.booking-dock-v485:is([data-dock-screen=dog],[data-dock-screen=passport]) #bookingDockDogV485,
 html[data-customer-theme=dark].customer-design.booking-dock-v485[data-dock-screen=settings] #bookingDockSettingsV485,
 html[data-customer-theme=dark].customer-design.booking-dock-v485[data-dock-screen=messages] #customerMessagesV363{background:#ff822e!important;color:#28180e!important}
 html.customer-design.booking-dock-v485[data-dock-screen=messages] #supportChatModalV52 .support-chat-card-v52{height:min(var(--chat-card-height,56dvh),calc(100dvh - var(--chat-card-top,12px) - 74px - env(safe-area-inset-bottom)))!important}
@@ -2439,3 +2439,12 @@ html.customer-design.booking-dock-v485[data-dock-screen=messages] #supportChatMo
  height:calc(100dvh - 74px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;border-radius:0 0 16px 16px!important;
  }
 }
+
+#customerPassportPageV500{position:fixed;inset:0 0 calc(64px + env(safe-area-inset-bottom));z-index:1050;overflow:auto;overscroll-behavior:contain;background:#fffafb;color:#2b202c;padding:max(16px,env(safe-area-inset-top)) 16px 18px;box-sizing:border-box}
+#customerPassportPageV500>header,#customerPassportV500{width:min(100%,520px);margin-inline:auto}
+#customerPassportPageV500>header{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:3px;margin-block-end:13px}
+#customerPassportPageV500 h1{font-size:clamp(23px,6vw,32px);margin:0}
+#customerPassportPageV500 h1:focus{outline:none}
+#customerPassportPageV500>header p{grid-column:1/-1;margin:0;font-size:13px;color:inherit}
+#customerPassportBackV500{border:0;background:transparent;color:inherit;font-size:26px;min-height:44px}
+html[data-customer-theme=dark] #customerPassportPageV500{background:#2b2030;color:var(--theme-ink)}

@@ -69,7 +69,13 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await passport.waitFor({state:'visible'});
  assert.equal(await passport.locator('.passport-vaccine').count(),3,'Bella has three tracked vaccination rows');
  assert.match(await passport.locator('.passport-identity').textContent(),/Bella/);
- await page.locator('#customerDesignModal .design-modal-close').click();
+ assert.equal(await page.locator('#customerPassportPageV500[aria-labelledby=customerPassportTitleV500]').count(),1,'separate in-app page');
+ assert(await page.locator('.bottom-nav').isVisible(),'passport keeps the bottom dock available');
+ assert.equal(await page.locator('#bookingDockDogV485').getAttribute('aria-current'),'page');
+ const nativeBack=await page.evaluate(()=>document.dispatchEvent(new CustomEvent('chvo-native-back',{cancelable:true})));
+ assert.equal(nativeBack,false,'Android system Back returns from passport without exiting');
+ await passportTrigger.click();await passport.waitFor({state:'visible'});
+ await page.locator('#customerPassportBackV500').click();
  assert.equal(await passport.count(),0,'no private contents left in the closed dialog');
  if(dogs===2){
    await page.evaluate(()=>{state.selectedDogId=2;renderAll()});

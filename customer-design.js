@@ -43,7 +43,6 @@
   function closeModal() {
     const resolve=cancellationResolveV326;cancellationResolveV326=null;resolve?.(null);
     byId('customerDesignModal')?.classList.add('hidden'); rosterDate = null;
-    const passport=byId('customerPassportV500'); if(passport)passport.remove();
     document.documentElement.classList.remove('design-modal-open');
     if (modalReturn?.isConnected) modalReturn.focus({preventScroll:true});
   }
@@ -431,11 +430,31 @@
     return matches.length===1&&chosen&&Number(chosen.id)===Number(matches[0].id)?chosen:null;
   }
   function passportCopyV500(sk,en){return document.documentElement.lang==='en'?en:sk;}
+  let passportReturnV500=null,passportAppWasInertV500=false;
+  function closePassportV500(restoreFocus=true){
+    const page=byId('customerPassportPageV500');if(!page)return;
+    page.remove();
+    if(dockRootV500.dataset.dockScreen==='passport')delete dockRootV500.dataset.dockScreen;
+    byId('bookingDockDogV485')?.removeAttribute('aria-current');
+    const app=byId('appView'),home=byId('navBooking');
+    if(app)app.inert=passportAppWasInertV500;
+    if(home?.classList.contains('active'))home.setAttribute('aria-current','page');
+    if(restoreFocus&&passportReturnV500?.isConnected)passportReturnV500.focus({preventScroll:true});
+    passportReturnV500=null;
+  }
   function openPassportV500(){
     const dog=passportDogV500();if(!dog)return;
     const tr=passportCopyV500,profile=state.data.profile||{},today=bratislavaToday();
-    showModal(tr('Preukaz psíka','Dog record'),tr('Súkromný prehľad · nenahrádza očkovací preukaz','Private overview · not an official vaccination record'));
-    const body=byId('customerDesignModalBody');
+    if(byId('customerPassportPageV500'))return;
+    const picker=byId('bookingPickerV37');
+    if(picker&&!picker.classList.contains('hidden'))window.closeBookingPickerV305?.();
+    const page=document.createElement('main');page.id='customerPassportPageV500';page.setAttribute('aria-labelledby','customerPassportTitleV500');
+    const heading=document.createElement('header');
+    const title=document.createElement('h1');title.id='customerPassportTitleV500';title.textContent=tr('Preukaz psíka','Dog record');title.tabIndex=-1;
+    const caption=document.createElement('p');caption.textContent=tr('Súkromný prehľad · nenahrádza očkovací preukaz','Private overview · not an official vaccination record');
+    const close=document.createElement('button');close.id='customerPassportBackV500';close.type='button';close.textContent='×';close.setAttribute('aria-label',tr('Späť na prehľad','Back to overview'));close.addEventListener('click',()=>closePassportV500());
+    heading.append(title,close,caption);page.append(heading);
+    page.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();closePassportV500();}});
     const root=document.createElement('section');root.id='customerPassportV500';
     const txt=(v)=>esc(String(v??'').trim()||'—');
     const date=v=>v&&/^\d{4}-\d{2}-\d{2}$/.test(v)?skDate(v):'—';
@@ -459,11 +478,18 @@
         const status=!meter?tr('Nezadané','Not recorded'):meter.days<0?tr('Po platnosti','Expired'):tr('Platí do','Valid until')+' '+date(until);
         return `<div class="passport-vaccine"><strong>${tr(sk,en)}</strong><small>${txt(status)}</small>${meter?`<progress max="100" value="${Math.round(meter.percent)}" aria-label="${tr('Posledných 365 dní do skončenia platnosti','Final 365 days before expiry')}"></progress>`:''}</div>`;
       }).join('')}<button type="button" data-passport-action="vaccinations">${tr('Otvoriť očkovania','Open vaccinations')}</button></section>`;
-    body.replaceChildren(root);
+    page.append(root);document.body.append(page);
+    const app=byId('appView');
+    passportReturnV500=document.activeElement;passportAppWasInertV500=!!app?.inert;
+    if(app)app.inert=true;
+    dockRootV500.dataset.dockScreen='passport';
+    byId('navBooking')?.removeAttribute('aria-current');
+    byId('bookingDockDogV485')?.setAttribute('aria-current','page');
+    title.focus({preventScroll:true});
     updateDogPhotoV260(root.querySelector('.passport-photo'),dog,tr('Fotka psíka','Dog photo'));
     root.querySelectorAll('[data-passport-action]').forEach(btn=>btn.addEventListener('click',()=>{
       if(!passportDogV500())return;
-      closeModal();openDogDetails(btn.dataset.passportAction);
+      closePassportV500();openDogDetails(btn.dataset.passportAction);
     }));
   }
   function syncPassportV500(){
@@ -473,7 +499,7 @@
       ? profileRoot.querySelector('[data-dog-panel="'+Number(dog?.id)+'"] .dual-dog-info-v254')
       : profileRoot?.querySelector('.dog-overview-content');
     let button=byId('customerPassportOpenV500');
-    if(!dog||!host){button?.remove();if(byId('customerPassportV500'))closeModal();return;}
+    if(!dog||!host){button?.remove();closePassportV500(false);return;}
     if(!button){
       button=document.createElement('button');button.id='customerPassportOpenV500';button.type='button';
       button.addEventListener('click',openPassportV500);
@@ -664,6 +690,7 @@
       const button=event.target.closest('button,a[href]');
       if(!button||!state.session)return;
       if(button.id==='customerShopV414')return; // Leaving the app does not set an active destination.
+      if(dockRootV500.dataset.dockScreen==='passport')closePassportV500(false);
       if(dockRootV500.dataset.dockScreen==='messages'){
         if(button===messages){event.preventDefault();event.stopPropagation();return;}
         byId('supportChatCloseV52')?.click();
