@@ -1,84 +1,55 @@
 {
   "version": 2,
-  "base": "d9e374f1e633037cca5db2d2db63f4819d21143e",
-  "fingerprint": "a389c8a9402cfb25325b108685e1c5003212581c4a69d3f97120860186e67f4b",
+  "base": "79b6c79b575f5ad04b4fad2257e8f77ac5f77a55",
+  "fingerprint": "9ee9ddac7e99c1d6f4060e05593580b207969b686edd25de362441892f9cc5d6",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared review UI, puppy hero/benefits, and stable paid initial order. Existing selector retains full web scope for shared runtime; forms, analytics, PWA and photo bytes are unchanged.",
+  "scopeEvidence": "A shared contact component and public attribution collector trigger the full existing web and form gates. No customer portal, ads, consent change, schema, form conversion signals, or historic events are modified.",
   "context": {
-    "source": "mcp",
+    "source": "github-fallback",
     "project": "chvostikovo",
-    "snapshotSha": "8442e7d8a0b9627b0e5bb02bff3e7bf0208d8d59",
-    "route": "CHV-HERO",
+    "snapshotSha": "7477c37603c3323c4723f8ee41ab6c5e04295589",
+    "route": "no_route",
+    "fallbackReason": "Hive Mind has no specific route for the combination of cookieless phone telemetry and campaign-specific Edge source classification. Verified current published source and public form/Pages contracts manually.",
     "applied": [
       {
-        "reference": "CHV-HERO / HERO-MOBILE-01",
-        "decision": "Reuse the native swipe carousel and existing public first-pair data. Keep initial desktop and mobile layout and do not touch the Hero interaction stack."
+        "reference": "01-Chvostikovo/06-Web-SEO-tracking-a-suhlas.md and project AGENTS.md",
+        "decision": "Reuse the website interaction endpoint without modifying consent, forms, dialer links or other conversion measurement."
       },
       {
-        "reference": "QA-SCOPE-01 / project release",
-        "decision": "Reproduce on the served previous build with hydration delayed, then add a browser regression to the existing test and preserve mandatory CI."
+        "reference": "QA-SCOPE-01 / public website release",
+        "decision": "Bind both changed regressions before first push, preserve the full required browser and form gates and keep Edge runtime release separate from Pages."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "0433db6965ef21b0c672d512de09852fcfb53bc65b27438f0e621bcc72dacbdc",
+      "digest": "2c13a2ccd44dd43c5b2edccfbe3585dca77d9e1af49cef849dd5e9b9cbb9097d",
       "status": "updated",
-      "evidence": "Prior WebKit build shows the Monty/Arsi wrap copy centered before hydration. Exact public HOME test holds JavaScript until CSS and initial portraits are available, checks the real pair on HOME, Puppy and paid LEAD, and samples every animation frame while releasing hydration. Existing Puppy layout asserts the direct photos-to-Monty gap, approved image bytes and benefits before pricing.",
-      "approvedContract": "Kevin and Teo are centered from the initial HOME markup onward, with no intermediate pair. Manual swipe, both circular directions and visual side cards remain.",
       "securityPreserved": true,
+      "approvedContract": "Public Monty telephone anchors retain native tel activation and send one deduplicated cookieless phone_click per placement without contact information or a conversion event.",
+      "evidence": "Existing first-visit browser journey checks all five home, paid and puppy placements at 390px. A test-local collector returns synthetic responses; DOM body activation is observed before the fixture prevents a dialer launch. Exact candidate Chromium smoke exercised all five.",
       "assertions": [
         {
-          "scenario": "HOME first paint under slow scripts",
-          "before": "Server HTML starts at physical scrollLeft=0 with the last review pair occupying that position before scrolling on effect.",
-          "after": "Before boot the genuine first pair and its eager photos are already present and centered. Every sampled frame remains on the initial pair through hydration; existing live loop interactions stay."
-        },
-        {
-          "scenario": "Puppy photos, checker and benefits",
-          "before": "Three orange labels separate the portraits from Monty; the right original image draws into the very edge; the benefits follow pricing.",
-          "after": "No label strip, measured gap before Monty, 5% right portrait inset with identical source bytes, same benefits before pricing and pricing still before lower reviews."
-        },
-        {
-          "scenario": "Paid campaign stable enquiry position",
-          "before": "Server HTML renders Monty and the form above the reviews until a browser width effect moves the reviews.",
-          "after": "A single reviews node precedes the same Monty form from static HTML through hydration and viewport resize; both form anchors and the enquiry state remain."
-        },
-        {
-          "scenario": "Existing moving daycare photo opens in touch WebKit",
-          "before": "The generic locator click waited for a carousel photo to stop moving, timed out and never tested the lightbox.",
-          "after": "A real viewport tap uses the current hit-tested photo while autoplay remains on, verifies the exact photo and runs the same lightbox arrows, keyboard, swipe, bounds and dismissal assertions."
+          "scenario": "Two rapid activations within a session at each Monty telephone placement",
+          "before": "Native telephone links activate, but no phone click is received from the shared Monty component.",
+          "after": "Native activation remains unblocked, and exactly one phone_click has the current placement slug and SK locale with no telephone number."
         }
       ],
       "retained": [
-        "Native swipes, keyboard and navigation dots",
-        "Loop wrapping in both directions, blurred neighboring cards, no autoplay and reduced-motion behavior",
-        "Browser isolation, analytics blocking, cookies, forms, and actual touch or pointer events"
+        "Existing Monty placement counts, outline and narrower phone geometry; overlapping form and single headline; first-visit choice, validation, modal and checkout regressions remain intact."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Independent Home and paid LEAD at 390 and 1280, Puppy at 390. Same-origin assets and normal CSS only; hold scripts without denying images, use no UI input, release and assert actual native geometry during paint. Existing gallery opening samples a safe viewport point on a moving photo and taps it without changing carousel behavior. Limit the new photo interaction to HOME; preview remains on its previously passing test path."
+        "evidence": "Uses the existing fresh browser context per route and viewport, one scoped collector only during the simulated native anchor action, and no outbound write or dialer launch."
       }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
-      "status": "updated",
       "digest": "cdaa66024d9ca11c27ed9a9c5b0f0269ed1e21c5dc9e54fc7d53fe59e1d7dd7b",
-      "evidence": "Layout contract recognises the exact paid stable Hero and retains the full-check boundary; tests still reject missing review wrappers and all prior unsafe patterns.",
-      "approvedContract": "Read a stable static paid Hero before pricing; a structural change is never content-only.",
-      "securityPreserved": true,
-      "assertions": [
-        {
-          "scenario": "Paid layout allowlist",
-          "before": "Proof allowed only legacy review section immediately before pricing.",
-          "after": "Proof accepts one exact stable reviews wrapper before the Hero form; arbitrary move and conditional reordering are rejected."
-        }
-      ],
-      "retained": [
-        "Refuse functional and unsafe changes for content-only scope",
-        "Historical supported layouts and exact fallback checks"
-      ]
+      "status": "current",
+      "evidence": "Existing selector remains fail-closed for shared source, form and backend changes. Required CI will run both browsers and complete form/consent regressions."
     }
   ]
 }

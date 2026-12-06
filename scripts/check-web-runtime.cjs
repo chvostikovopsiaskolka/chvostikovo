@@ -1058,6 +1058,43 @@ async function assertFirstVisitJourney(browser, engine) {
             !card.querySelector('p[data-lead-form-intro], h2[data-lead-form-intro]:not(.sr-only), h3[data-lead-form-intro]:not(.sr-only)'));
         });
         if(!formLayout)throw Error('Monty paws must overlap the form and not repeat its intro '+route+' '+width);
+        if(width===390&&brandPreviewCandidate){
+          const phone=monty.locator('a[href^="tel:"]');
+          const source='monty_'+(await monty.getAttribute('data-monty-contact')).replace(/-/g,'_')+'_phone';
+          const requests=[];
+          const pattern='**/functions/v1/website-landing-event';
+          const intercept=async requestRoute=>{
+            const request=requestRoute.request();
+            if(request.method()==='POST'){
+              const payload=request.postDataJSON();
+              if(payload.event_name)requests.push(payload);
+            }
+            return requestRoute.fulfill({status:200,json:{},
+              headers:{'Access-Control-Allow-Origin':new URL(base).origin,'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'content-type'}});
+          };
+          // Test only against the candidate and a mocked collector. Observe
+          // defaultPrevented before the fixture prevents launching a dialer.
+          await page.route(pattern,intercept);
+          try{
+            const [,dialerUnblocked]=await Promise.all([
+              page.waitForResponse(response=>response.url().endsWith('/website-landing-event')&&
+                response.request().method()==='POST'&&response.request().postDataJSON()?.event_source===source,{timeout:5000}),
+              phone.evaluate(el=>{
+                const observed=[];
+                const interceptDial=e=>{observed.push(!e.defaultPrevented);e.preventDefault();};
+                window.addEventListener('click',interceptDial);
+                try{el.click();el.click();}finally{window.removeEventListener('click',interceptDial);}
+                return observed.length===2&&observed.every(Boolean);
+              }),
+            ]);
+            if(!dialerUnblocked)throw Error('Tracking must not block Monty telephone activation '+source);
+            if(requests.length!==1)throw Error('Expected exactly one deduplicated Monty phone_click '+source);
+            const [event]=requests;
+            if(event.event_name!=='phone_click'||event.event_source!==source||event.language!=='sk'||'phone' in event||'attempt_id' in event||JSON.stringify(event).includes('951069395')){
+              throw Error('Monty contact telemetry must be a single phone_click without number '+source);
+            }
+          }finally{await page.unroute(pattern,intercept);}
+        }
         if(route==='/psia-skolka-pre-steniatka/'&&!await monty.evaluate(el=>{const dog=el.querySelector('img[alt=Monty]'),card=el.parentElement.querySelector('[data-lead-form-shell]');return Boolean(dog&&card&&!el.parentElement.querySelector('img[src*="skolkari-web-4"]')&&el.getBoundingClientRect().bottom<=card.getBoundingClientRect().top+1&&dog.getBoundingClientRect().left>=0&&el.getBoundingClientRect().right<=innerWidth+1&&document.getElementById('aria-puppy-check')&&document.querySelector('#puppy-bottom-contact form'));}))throw Error('Puppy Monty replaces only the visit crown');
       }
       const options=form.locator(en?'label:has(input[name=interest])':'label:has(input[name=zaujem])');
