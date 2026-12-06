@@ -2037,7 +2037,7 @@ html[data-customer-theme="dark"].customer-design #bookingTab #bookingDogProfile 
 html[data-customer-theme="dark"].customer-design #bookingTab #bookingDogProfile :is(.dog-overview-content,.dual-dog-info-v254)>.lg-v3-material{background:var(--plum-profile)!important}
 html[data-customer-theme="dark"].customer-design #bookingTab #bookingDogProfile :is(.dog-overview-content,.dual-dog-info-v254)>.lg-v3-material>.lg-v3-output{opacity:.13!important}
 html[data-customer-theme="dark"].customer-design #bookingTab #bookingDogProfile :is(h1,h2,h3,.dog-overview-name,[class*="dog-name"]){color:#ffe7f3!important}
-html.customer-design #bookingTab #bookingDogProfile :is(#bookingVaccinationStatus,.dual-dog-status-v254):is(.valid,.warning,.invalid)>span:last-child{font-size:clamp(10px,2.95vw,12px)!important;font-weight:650}
+html.customer-design #bookingTab #bookingDogProfile :is(#bookingVaccinationStatus,.dual-dog-status-v254):is(.valid,.warning,.invalid)>span:last-child{font-size:inherit!important;font-weight:650}
 html.customer-design #bookingTab #bookingDogProfile :is(#bookingVaccinationStatus,.dual-dog-status-v254).valid>span:last-child{color:var(--profile-valid,#205840)!important}
 html.customer-design #bookingTab #bookingDogProfile :is(#bookingVaccinationStatus,.dual-dog-status-v254).warning>span:last-child{color:var(--profile-warning,#74440a)!important}
 html.customer-design #bookingTab #bookingDogProfile :is(#bookingVaccinationStatus,.dual-dog-status-v254).invalid>span:last-child{color:var(--profile-invalid,#882b46)!important}
