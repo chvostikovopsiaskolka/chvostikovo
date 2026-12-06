@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "36faf989f4c088266459156486733515a2cdcd54",
-  "fingerprint": "032235afa9e2fa6cb97fb5075fa247ec8d863184c99552c9a3dc01c439a938e1",
+  "fingerprint": "d8233379183d1801d1f421aa5d35b5ce26c62c6795ecdc621a19122b0ba1b9f2",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Approved bounded booking tray and plum palette with two-theme vaccine and pass contrasts, UI-only settings grouping, owned dog avatar and mild dock optics. Existing reservation, dog access, camera, vaccine, preference and pass storage contracts preserved.",
@@ -241,8 +241,8 @@
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
       "status": "updated",
-      "digest": "c67866b0ad3d3006766fe4c3f2ff2d6329101601866f572c4a99c78b725506ee",
-      "evidence": "Preserve existing fixtures; verify new App settings grouping, three vaccine status contrasts, owned photo and original fallback, date and visit cards in dark, independent tray scroll with two complete rows, month-end, keyboard and dock geometry.",
+      "digest": "e3e79559e3144017acbfa1cead3f5ce6aa3c71caeae2626adb4f84a3957f1c29",
+      "evidence": "Preserve existing fixtures; verify new App settings grouping, three vaccine status contrasts, owned photo and original fallback, date and visit cards in dark, independent tray scroll with two complete rows, month-end, keyboard and dock geometry. Existing calendar glow, login-backed locale and notification tests open the approved app settings disclosure before interacting; preserve native toggle, focus and accessibility fallback checks.",
       "approvedContract": "Approved compact booking tray and visual revisions, retaining operational and accessibility assertions.",
       "securityPreserved": true
     },

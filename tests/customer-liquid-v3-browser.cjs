@@ -233,10 +233,18 @@ async function assertOverviewDock({page,errors}){
  await dock.locator('.lg-v3-material').waitFor({state:'attached'});
  const material=await dock.locator('.lg-v3-material').evaluate(e=>{
   const style=getComputedStyle(e),canvas=e.querySelector('.lg-v3-output');
-  return {face:style.background,output:canvas?Number(getComputedStyle(canvas).opacity):null};
+  const ios=document.documentElement.classList.contains('customer-ios-v171');
+  const liquidAllowed=matchMedia('not all and (prefers-reduced-transparency: reduce)').matches&&matchMedia('not all and (prefers-contrast: more)').matches;
+  return {face:style.background,output:canvas?Number(getComputedStyle(canvas).opacity):null,ios,liquidAllowed,renderer:e.dataset.renderer};
  });
- assert(/0[.]9[0162]?\b/.test(material.face)||material.face.includes('rgb(255, 255, 255)'),'brighter dock material cuts bleed-through: '+material.face);
- assert(material.output===null||material.output<=.13,'subtle live refraction remains when available');
+ if(material.ios&&material.liquidAllowed){
+  const alpha=material.renderer==='webgl'?'.56':'.66';
+  assert(material.face.includes('rgba(255, 252, 250, 0'+alpha+')'),'gentle iOS liquid surface: '+material.face);
+  assert(material.output===null||material.output===.28,'approved live refraction without the old opaque face');
+ }else{
+  assert(/0[.]9[0162]?\b/.test(material.face)||material.face.includes('rgb(255, 255, 255)'),'brighter dock material cuts bleed-through: '+material.face);
+  assert(material.output===null||material.output<=.13,'subtle live refraction remains when available');
+ }
  const activeInk=await dock.locator('#navBooking').evaluate(el=>{
   const linear=n=>{const x=n/255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4};
   const luminance=color=>color.match(/[0-9.]+/g).slice(0,3).map(Number).map(linear).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
@@ -265,7 +273,7 @@ async function assertOverviewDock({page,errors}){
  await page.evaluate(()=>{window.__dockPushToggles=0;window.ChvoNative={...window.ChvoNative,active:true,togglePush:async()=>{state.pushEnabled=!state.pushEnabled;window.__dockPushToggles++;}};});
  // Native focus return is defined from the focused invoker; WebKit touch does not focus buttons.
  await settings.focus();await page.keyboard.press('Enter');
- assert.deepEqual(await panel.locator('[data-dock-action]').evaluateAll(nodes=>nodes.map(el=>el.dataset.dockAction)),['menuContact','menuPrivacy','menuRules','menuGuideV358','menuLogout']);
+ assert.deepEqual(await panel.locator('[data-dock-action]').evaluateAll(nodes=>nodes.map(el=>el.dataset.dockAction)),['menuContact','menuPrivacy','menuRules','menuGuideV358','appSettings','menuLogout']);
  const deletion=panel.getByRole('link',{name:'Požiadať o vymazanie účtu'});
  assert.equal(await deletion.getAttribute('href'),'https://chvostikovo.sk/ochrana-osobnych-udajov#vymazanie-uctu');
  assert.equal(await deletion.getAttribute('rel'),'noopener noreferrer');
@@ -274,13 +282,16 @@ async function assertOverviewDock({page,errors}){
  const closeGeometry=await panel.getByRole('button',{name:'Zavrieť'}).evaluate(el=>{const box=el.getBoundingClientRect(),card=el.closest('.booking-dock-card').getBoundingClientRect();return{font:getComputedStyle(el).fontSize,top:box.top-card.top,right:card.right-box.right,width:box.width,height:box.height}});
  assert.equal(closeGeometry.font,'23px','approved slightly larger close glyph');
  assert(closeGeometry.top>=0&&closeGeometry.top<=8&&closeGeometry.right>=0&&closeGeometry.right<=9&&closeGeometry.width>=44&&closeGeometry.height>=44,'close remains in the upper corner with its whole touch target: '+JSON.stringify(closeGeometry));
+ const appSettings=panel.locator('details.booking-dock-app-settings');
+ assert.equal(await appSettings.evaluate(e=>e.open),false);
+ await appSettings.locator('summary').click();
  await panel.getByRole('button',{name:'EN',exact:true}).click();
- await panel.getByRole('heading',{name:'Settings'}).waitFor();
+ await panel.getByRole('heading',{name:'Menu'}).waitFor();
  assert.equal(await panel.getByRole('button',{name:'Privacy',exact:true}).count(),1);
  assert.equal(await panel.getByRole('button',{name:'Daycare terms',exact:true}).count(),1);
  assert.equal(await panel.getByRole('button',{name:'EN',exact:true}).getAttribute('aria-pressed'),'true');
  await panel.getByRole('button',{name:'SK',exact:true}).click();
- await panel.getByRole('heading',{name:'Nastavenia'}).waitFor();
+ await panel.getByRole('heading',{name:'Menu'}).waitFor();
  const sw=panel.getByRole('switch',{name:'Upozornenia'});
  assert.equal(await sw.getAttribute('aria-checked'),'false');
  for(const active of ['true','false']){await sw.click();await sw.locator('xpath=self::*[@aria-checked="'+active+'"]').waitFor();}
@@ -404,7 +415,13 @@ async function assertCalendarGlow(browser,engine){
     await page.locator('#bookingDockSettingsV485').click();
     const settings=page.locator('#bookingDockMenuV485');
     assert.equal(await settings.getByRole('checkbox',{name:locale==='en'?'Twinkling lights':'Preblikávanie svetielok'}).count(),0);
-    assert(await settings.getByRole('switch',{name:locale==='en'?'Notifications':'Upozornenia'}).isVisible());
+    const appSettings=settings.locator('details.booking-dock-app-settings');
+    const notifications=settings.getByRole('switch',{name:locale==='en'?'Notifications':'Upozornenia'});
+    await appSettings.locator('summary').waitFor();
+    assert.equal(await appSettings.evaluate(e=>e.open),false,'app preferences are collapsed when opening Menu');
+    await appSettings.locator('summary').click();
+    await notifications.waitFor({state:'visible'});
+    assert(await appSettings.evaluate(e=>e.open),'the notifications switch is inside the expanded app preferences');
     await settings.locator('.booking-dock-close').click();
    }
    await page.locator('#bookingOverviewActionV485').click();
