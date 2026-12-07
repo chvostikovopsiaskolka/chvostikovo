@@ -671,7 +671,6 @@
     updateDogPhotoV260(photo,dog,'');
   }
   const dockRootV500=document.documentElement;
-  let dockChatLaunchV500=false;
   function setDockMessageV500(open){
     if(open)dockRootV500.dataset.dockScreen='messages';
     else if(dockRootV500.dataset.dockScreen==='messages')delete dockRootV500.dataset.dockScreen;
@@ -739,7 +738,7 @@
       }
       if(button===messages){
         event.preventDefault();event.stopImmediatePropagation();
-        dockChatLaunchV500=true;try{openCustomerChat();}finally{dockChatLaunchV500=false;}
+        openCustomerChat();
       }
     },true);
     function open(type,button,event){
@@ -1100,8 +1099,10 @@
   };
   let chatPickerScroll=null;
   window.customerDesignKeepPickerForChat=()=>{const picker=byId('bookingPickerV37');if(!picker||picker.classList.contains('hidden'))return false;chatPickerScroll=picker.scrollTop;picker.inert=true;return true;};
-  window.customerDesignChatOpened=()=>{
-    if(dockChatLaunchV500){setDockMessageV500(true);byId('supportChatModalV52')?.setAttribute('aria-modal','false');}
+  window.customerDesignChatOpened=({fromBookingPrompt=false}={})=>{
+    const useDock=!!state.session&&!!byId('bookingDockMenuV485')&&!fromBookingPrompt;
+    setDockMessageV500(useDock);
+    byId('supportChatModalV52')?.setAttribute('aria-modal',String(!useDock));
     return window.customerDesignKeepPickerForChat();
   };
   window.customerDesignChatClosed=()=>{setDockMessageV500(false);byId('supportChatModalV52')?.setAttribute('aria-modal','true');const picker=byId('bookingPickerV37');if(chatPickerScroll!==null&&picker&&!picker.classList.contains('hidden')){picker.inert=false;picker.scrollTop=chatPickerScroll;document.documentElement.classList.add('design-reservations-open');byId('bookingTab').inert=true;}chatPickerScroll=null;};
