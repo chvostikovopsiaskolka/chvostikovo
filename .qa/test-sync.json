@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "93bf55cbb65fc76fead0b63813e4ae9b53f70aeb",
-  "fingerprint": "6f5dd3249ca5f3a5368dbe712b61336ba480e3798ad8f0fa21f457f51e59a2f2",
+  "fingerprint": "1f6d9627693b6f31abd27cf48ba8ff54cf49c18a623997f02d8a1ef978781c28",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared bottom navigation paint plus private passport pilot UI and existing scoped client editors. No booking, vaccination backend, security policy, backend schema or admin changes. Shared app changes retain both full existing CI jobs.",

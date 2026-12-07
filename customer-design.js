@@ -590,7 +590,7 @@
     form.onsubmit=async event=>{
       event.preventDefault();if(!current()||save.disabled)return;
       const inputs=Object.fromEntries(new FormData(form)),v=key=>String(inputs[key]||'').trim();
-      if(!contact&&(!v('birth_date')||!v('breed')||!v('sex')){
+      if(!contact&&(!v('birth_date')||!v('breed')||!v('sex'))){
         message.textContent=tr('Doplňte dátum narodenia, plemeno a pohlavie psíka.','Enter birth date, breed and sex.');return;
       }
       const weightText=v('weight_kg').replace(',','.'),weight=weightText?Number(weightText):null;
