@@ -2,7 +2,7 @@
 import {createSourceAdapter} from './qa-source-graph.mjs';
 import {workflowInventory} from './qa-workflow-inventory.mjs';
 import {readFileSync} from 'node:fs';
-import {dependencyRuntime,dependencyInventory,dependencySnapshot} from './qa-customer-dependencies.mjs';
+import {dependencyRuntime,dependencyInventory,dependencySnapshot,inlineShadowContext} from './qa-customer-dependencies.mjs';
 const adapter=createSourceAdapter({groups:{unit:ctx=>workflowInventory(ctx,'.github/workflows/admin-stability.yml','verify'),browser:ctx=>workflowInventory(ctx,'.github/workflows/admin-stability.yml','liquid-v3-browser')},runner:['node','scripts/qa-run-list.mjs']});
 export const approvedScopeVersion=1,scopeAccepted=true;
 // Assertion review always covers real physical fixtures, including every
@@ -35,3 +35,9 @@ export function selectedCommand(tests,group='unit'){return ['node','scripts/qa-c
 // Keep the existing workflow's build prerequisites, environment variants and
 // full fallback. The generic command must never silently omit them.
 export async function fullCommand(){throw Error('customer full execution is owned by admin-stability.yml; use that verified workflow');}
+
+// The unmodified portable planner accepts an explicit adapter loader. Shadow
+// snapshots use the same inventory and runner but never own execution output.
+export const inlineShadowAdapter={approvedScopeVersion,scopeAccepted,
+ snapshot:(ctx,group)=>snapshot(inlineShadowContext(ctx),group),
+ inventory:(ctx,group)=>inventory(inlineShadowContext(ctx),group),selectedCommand};

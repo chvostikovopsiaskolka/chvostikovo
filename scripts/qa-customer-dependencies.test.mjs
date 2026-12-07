@@ -36,9 +36,13 @@ test('recovered exact baseline scopes an isolated change, but cannot bless diffe
 });
 test('reports the precise rejected evidence input without weakening the checks',()=>{
  for(const [delta,message] of [[{version:1},'stale schema'],[{producer:'old'},'stale producer'],[{runtime:{...runtime,node:'wrong'}},'runtime differs: node'],[{cssInputs:[]},'stale base stylesheets'],[{basis:[]},'stale source/test inputs'],[{styleBasis:[]},'stale shared/structural CSS inputs']]){
-  assert.throws(()=>dependencyInventory(context,'unit',{...evidence,...delta},runtime),error=>error.message.endsWith(message));
+  assert.throws(()=>dependencyInventory(context,'unit',{...evidence,...delta},runtime),error=>error.message.includes(message));
  }
  assert.throws(()=>dependencyInventory(context,'unit',null,runtime),/missing$/);
+});
+test('reports source, fixture and structural CSS drift together but still runs full',()=>{
+ const next=ctx({...files,'app.js':'changed product','tests/pass.cjs':'changed test program','styles.css':files['styles.css'].replace('color:#123456','display:none')});
+ assert.throws(()=>dependencyInventory(next,'unit',evidence,runtime),error=>error.message.endsWith('stale source/test inputs: app.js, tests/pass.cjs; stale shared/structural CSS inputs: styles.css'));
 });
 test('missing observations stay opaque; native IDs preserve exact workflow environment and case',()=>{
  const incomplete={...evidence,groups:{unit:entries.filter(e=>!e.file.includes('auth'))}},unknown=dependencyInventory(context,'unit',incomplete,runtime);assert.equal(unknown.find(e=>e.file.includes('auth')).opaque,true);
@@ -128,4 +132,49 @@ test('real customer adapter falls back cleanly when dependency evidence is unava
   }
   await new Promise(resolve=>setImmediate(resolve));
  }finally{if(previous===undefined)delete process.env.QA_DEPENDENCY_EVIDENCE;else process.env.QA_DEPENDENCY_EVIDENCE=previous;}
+});
+
+test('shadow compares old and new exact graph for narrowly proven inline paint',async()=>{
+ const {inlineStyleBasis}=await import('./qa-customer-dependencies.mjs');
+ const source="function mount(){const style=document.createElement('style');style.id='paint-local';style.textContent='.pass-validity{color:#123456}.shared-nav{color:#aaaaaa}';document.head.appendChild(style);}";
+ const baseline=ctx({...files,'app.js':source});
+ const fixtureEntries=entries.map(e=>({...e,inlineSourceReads:e.file.endsWith('/auth.cjs')?['app.js']:[]}));
+ const observed={...evidence,basis:basis(baseline),inlineStyleBasis:inlineStyleBasis(baseline),groups:{unit:fixtureEntries}};
+ const old={...baseline,shadow:true};
+ const plan=code=>{
+  const update={...ctx({...files,'app.js':code}),shadow:true,base:undefined,ref:'',baselineContext:()=>baseline};
+  const updated=dependencyInventory(update,'unit',observed,runtime);
+  return preparePlan({base,head,changes:[{path:'app.js',status:'M'}],before:dependencySnapshot(old,dependencyInventory(old,'unit',observed,runtime)),after:dependencySnapshot(update,updated),inventory:updated.map(r=>r.id)});
+ };
+ const local=plan(source.replace('#123456','#654321'));
+ const opaque={...observed,groups:{unit:fixtureEntries.map(e=>e.file.endsWith('/news.cjs')?{...e,inlineSourceReads:undefined,cases:e.cases.map(c=>({...c,opaque:true}))}:e)}};
+ const candidate={...ctx({...files,'app.js':source.replace('#123456','#654321')}),shadow:true,ref:'',baselineContext:()=>baseline};
+ const beforeOpaque=dependencyInventory(old,'unit',opaque,runtime),afterOpaque=dependencyInventory(candidate,'unit',opaque,runtime);
+ assert.equal(preparePlan({base,head,changes:[{path:'app.js',status:'M'}],before:dependencySnapshot(old,beforeOpaque),after:dependencySnapshot(candidate,afterOpaque),inventory:afterOpaque.map(r=>r.id)}).mode,'full','an unknown dynamic reader is retained');
+ assert.equal(local.mode,'scoped');
+ assert.deepEqual(local.tests.map(decodeId).map(t=>t.file),['tests/auth.cjs','tests/pass.cjs']);
+ assert.equal(plan(source.replace('#aaaaaa','#bbbbbb')).mode,'full');
+ for(const bad of [
+  source.replace('.pass-validity','.changed-class'),
+  source.replace('color:#123456','color:red'),
+  source.replace('color:#123456','color:#123456;padding:2px'),
+  source.replace('const style','let style'),
+  source.replace('document.head.appendChild(style)','document.body.appendChild(style)'),
+  source.replace('document.head.appendChild(style)','document.head.appendChild(style); console.log(style)'),
+  source+'function newNavigation(){return true;}',
+ ])assert.throws(()=>plan(bad),/stale source\/test inputs/);
+ const updated=ctx({...files,'app.js':source.replace('#123456','#654321')});
+ assert.throws(()=>dependencyInventory(updated,'unit',observed,runtime),/stale source\/test inputs/,'ordinary CI still requires full');
+ const forged={...observed,basis:[]};
+ const update={...updated,shadow:true,ref:'',baselineContext:()=>baseline};
+ assert.throws(()=>dependencyInventory(update,'unit',forged,runtime),/stale source\/test inputs/,'cannot reuse candidate-matching paint fingerprint with mismatched original basis');
+});
+
+test('inline shadow rejects stored fingerprint substituted for the exact old code',async()=>{
+ const {inlineStyleBasis}=await import('./qa-customer-dependencies.mjs');
+ const original="function mount(){const style=document.createElement('style');style.id='paint-local';style.textContent='.pass-validity{color:#123456}';document.head.appendChild(style);}";
+ const baseline=ctx({...files,'app.js':original});
+ const next={...ctx({...files,'app.js':original.replace('.pass-validity','.changed-structure')}),ref:'',shadow:true,baselineContext:()=>baseline};
+ const forged={...evidence,basis:basis(baseline),inlineStyleBasis:inlineStyleBasis(next)};
+ assert.throws(()=>dependencyInventory(next,'unit',forged,runtime),/stale source\/test inputs/);
 });

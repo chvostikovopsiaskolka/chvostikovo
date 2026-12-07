@@ -33,7 +33,8 @@ function normalizeRelease(file,source,v){
 // One selector: exact Git evidence goes through the shared QA planner.
 async function scopeFromGit(base,head,group='unit',options={}){
  const {planFromGit}=await import('../scripts/qa-impact-ci.mjs');
- const plan=await planFromGit(base,head,{...options,group});
+ const shadowAdapter=options.shadow?{loadAdapter:async()=>(await import('../scripts/qa-project-adapter.mjs')).inlineShadowAdapter}:{};
+ const plan=await planFromGit(base,head,{...shadowAdapter,...options,group});
  if(plan.mode==='scoped')try{
   const {decodeId,prerequisites,dependencyRuntime}=await import('../scripts/qa-customer-dependencies.mjs');
   const run=args=>(options.git||execFileSync)('git',args,{encoding:'utf8',maxBuffer:32*1024*1024});
@@ -59,6 +60,15 @@ if(require.main===module)(async()=>{
  }
  const base=action,head=b,group=c||'unit';if(!groups.has(group))throw Error('Unknown group');
  const plan={base,head,group,...await scopeFromGit(base,head,group)};
+ // Shadow the stricter inline-paint classifier beside the original full
+ // suite. Never persist its plan or pass it to --run. Future activation
+ // requires matching real Chromium/WebKit coverage and timing evidence.
+ if(plan.mode==='full'&&plan.reasons?.some(reason=>reason.includes('Dependency evidence [candidate]: stale source/test inputs')))try{
+  const shadow=await scopeFromGit(base,head,group,{shadow:true});
+  console.error('QA-SCOPE-01-SHADOW '+JSON.stringify({base,head,group,mode:shadow.mode,selected:shadow.mode==='scoped'?shadow.tests.length:null,reasons:shadow.reasons.filter(reason=>!reason.startsWith('tests/')).slice(0,5).map(reason=>reason.split('; tests/')[0].slice(0,240))}));
+ }catch{
+  console.error('QA-SCOPE-01-SHADOW optional classification unavailable; continuing full original suite');
+ }
  if(process.env.QA_PLAN_FILE){fs.mkdirSync(path.dirname(process.env.QA_PLAN_FILE),{recursive:true});fs.writeFileSync(process.env.QA_PLAN_FILE,JSON.stringify(plan)+'\n');}
  console.log('scope='+plan.mode);console.error('QA-SCOPE-01 '+JSON.stringify({base,head,group,mode:plan.mode,tests:plan.tests,reasons:plan.reasons}));
 })().catch(error=>{console.error(error.message);process.exitCode=1;});
