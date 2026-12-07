@@ -2144,7 +2144,7 @@ html[data-customer-theme="dark"].customer-design #customerDesignModal .design-cl
  background:var(--theme-raised);color:var(--theme-ink);border-color:var(--theme-border);box-shadow:none
 }
 html[data-customer-theme="dark"].customer-design #bookingTab #designNearest.design-nearest .design-visit-card:not(.design-visit-empty){
- background:#433241!important;border-color:var(--theme-border)!important;box-shadow:0 6px 16px #100c164f!important
+ background:var(--theme-raised,#433241)!important;border-color:var(--theme-border)!important;box-shadow:0 6px 16px #100c164f!important
 }
 html[data-customer-theme="dark"].customer-design #designNearest .design-visit-card :is(.design-friends-button,.design-visit-edit,.design-visit-entries){
  background:var(--theme-input)!important;color:var(--theme-accent)!important;border-color:var(--theme-border)!important
@@ -2425,13 +2425,10 @@ html.customer-design.booking-dock-v485[data-dock-screen=messages] #supportChatMo
 }
 
 /* v501: approved graphite overview and compact booking surfaces. */
-html[data-customer-theme=dark]{
+html[data-customer-theme=dark].customer-design :is(#bookingTab,#bookingPickerV37){
  --theme-page:#211d25;--theme-panel:#282a31;--theme-raised:#303139;
  --theme-input:#22242a;--theme-border:#48464f;--theme-ink:#f7f3f6;--theme-muted:#c6bec8;
  --overview-space-joined:8px;--overview-space-cards:16px;--overview-space-sections:24px;
-}
-html[data-customer-theme=dark].customer-design :is(#bookingTab,#bookingPickerV37){
- --theme-panel:#282a31;--theme-raised:#303139;--theme-border:#48464f;--theme-ink:#f7f3f6;--theme-muted:#c6bec8;
 }
 html[data-customer-theme=dark].customer-design #bookingPickerV37 .booking-picker-card-v37{background:var(--theme-page)!important}
 html[data-customer-theme=dark] body::before{filter:brightness(1.19) saturate(.35)}

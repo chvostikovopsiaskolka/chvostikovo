@@ -620,7 +620,7 @@ async function assertPlumSurfaces(browser,engine){
   assert.notEqual(lightCard.background,lightCard.outer,'the light visit card must not merge with its parent');
   assert.match(lightCard.shadow,/inset/);assert(contrast(lightCard.ink,lightCard.background)>=4.5);
   await page.emulateMedia({colorScheme:'dark'});await page.locator('html[data-customer-theme="dark"]').waitFor();
-  assert.equal(await upcoming.evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(67, 50, 65)');
+  assert.equal(await upcoming.evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(48, 49, 57)','approved graphite raised card on dark Overview');
   await upcoming.locator('.design-friends-button').click();
   const classmate=page.locator('#customerDesignModal .design-classmates-v477 .design-roster-row').first();
   await classmate.waitFor();

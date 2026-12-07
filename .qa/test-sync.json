@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "19df4cb0c39e2173ceaf0ffb81bf96fcc4b71efc",
-  "fingerprint": "873265d927b193e102a7b46eea3a0745276c345df1c104e444730717fc3ed85c",
+  "fingerprint": "174edc0c854aafac5f0666136d7d4fbb2066ecd659be9bd910cfd83c7a1852cf",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Approved customer v501 styling and shared dock, verified narrow transport and wider handle, iOS edge Back, and own-account own-dog Bella UI on existing authenticated data. No admin, booking policy, backend migration or native Play release.",
@@ -160,9 +160,11 @@
     },
     {
       "path": "tests/customer-design.cjs",
-      "status": "current",
-      "digest": "eaa2b5f08d12781390a9f31f42b693b4f92a867f48145b8f8634a84ff40c84b1",
-      "evidence": "Current fixture retained unchanged from exact production base."
+      "status": "updated",
+      "digest": "5021736f356863e9d9f6edb99890ac2f03603effe47469adcffbe6f37e26d6fd",
+      "evidence": "Keep Android middle-screen behavior and verify approved iOS edge-only one-layer back, protected mandatory form and the unchanged unsaved-edit safeguard.",
+      "approvedContract": "Keep Android middle-screen behavior and verify approved iOS edge-only one-layer back, protected mandatory form and the unchanged unsaved-edit safeguard.",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-en-nav-bulletins-v422-browser.cjs",
@@ -241,7 +243,7 @@
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
       "status": "updated",
-      "digest": "f58a180b7efa658d1033f6038b0d9fce71cd06da9a028d87ede75c81663cef52",
+      "digest": "7b2caaf9543964e77d24ab72a43341a15778960da670fade5299fb484dd2ebd0",
       "evidence": "Adjust explicit approved color and handle geometry while retaining width, focus, reduced motion, accessibility, reservation and transport checks.",
       "approvedContract": "Adjust explicit approved color and handle geometry while retaining width, focus, reduced motion, accessibility, reservation and transport checks.",
       "securityPreserved": true
