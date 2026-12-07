@@ -26,7 +26,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
   const homeDock = variant === "main" || variant === "en";
   const skHomeSurface = desktopHome && variant === "main" && !english;
   const marketing = !homeDock;
-  const oneRow = desktopHome || variant === "lead" || variant === "puppy";
+  const oneRow = desktopHome && homeDock;
   const [landingApplication, setLandingApplication] = useState(false);
   const [landingApplicationSent, setLandingApplicationSent] = useState(false);
   const homePath = variant === "lead" ? "/psia-skolka-kosice"

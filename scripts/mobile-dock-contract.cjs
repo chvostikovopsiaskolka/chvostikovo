@@ -144,15 +144,15 @@ assert(puppyAria.includes("<AriaLeadAssistant") &&
   puppyAria.includes('requirementsSectionId="puppy-first-visit"') &&
   puppyAria.includes("<AriaPuppyChecker") &&
   puppyAria.includes("puppy_landing_aria_interest") &&
-  puppyAria.includes('<MobileDock variant="puppy" />') && !puppyAria.includes("<Header"),
-  "Puppy keeps its Aria and accessible check/contact handoff plus one shared dock");
+  !puppyAria.includes("<MobileDock") && !puppyAria.includes("<Header"),
+  "Puppy keeps Aria and the accessible check/contact handoff without a navigation bar");
 const liveLead = read("src/routes/psia-skolka-kosice.tsx");
 const ariaLead = read("src/routes/test-aria.tsx");
 assert(liveLead.includes("component: AriaPreviewPage") && !liveLead.includes("component: LeadLandingPage") &&
   liveLead.includes('content: "noindex, follow"') && liveLead.includes('rel: "canonical"') &&
-  ariaLead.includes("<AriaLeadAssistant") && ariaLead.includes('{isLiveLead && <MobileDock variant="lead" />}') && !ariaLead.includes("<Header landingMinimal") &&
+  ariaLead.includes("<AriaLeadAssistant") && !ariaLead.includes("<MobileDock") && !ariaLead.includes("<Header landingMinimal") &&
   ariaLead.includes("<LeadStepForm") && ariaLead.includes("<AriaPuppyChecker"),
-  "Approved Aria must render on the paid campaign lead route with preserved canonical/noindex and a single stable dock");
+  "Approved Aria must render on the paid campaign lead route with preserved canonical/noindex and without a separate navigation bar");
 const homepage = read("src/routes/index.tsx");
 const homeChecker = read("src/components/site/HomePuppyChecker.tsx");
 assert(!homepage.includes("<HomePuppyChecker />") && read("src/routes/en.dog-daycare-kosice.tsx").includes('<HomePuppyChecker language="en"') &&
@@ -435,7 +435,7 @@ assert.deepStrictEqual(ARIA_ROUTES,['/psia-skolka-kosice/','/test-aria/','/psia-
 assert(english.includes('<Hero language="en"') && english.includes('<FirstVisit language="en"') && english.includes('<Pricing interestMode homeLayout language="en"') && english.includes('<HomePuppyChecker language="en"') && english.includes('<Faq homeLayout language="en"'), "EN must reuse homepage components");
 assert(!english.includes('/produkty') && !english.includes('/psia-skolka-pre-steniatka') && !english.includes('MobileLanguageHeader'), "Untranslated destinations and standalone mobile header must not return");
 const oneRowCss=read("src/components/site/MobileDockHomeOrange.css");
-assert(dock.includes("const oneRow = desktopHome") && dock.includes('data-one-row-dock') && dock.includes('one-row-phone-mobile'), "Use one compact row with visible call and language on the four landings");
+assert(dock.includes("const oneRow = desktopHome") && dock.includes('data-one-row-dock') && dock.includes('one-row-phone-mobile'), "Use one compact row with visible call and language on the two home pages");
 assert(dock.includes('<DialogPrimitive.Trigger asChild>') && dock.includes('one-row-menu-application') && dock.includes('data-one-row-mobile-only'), "More groups secondary links and mobile application in an accessible dialog");
 assert(dock.includes('id === "top" ? ""') && dock.includes('"en-first-visit"') && dock.includes('/#steniatka'), "Keep the localized landing destinations");
 assert(oneRowCss.includes('min-width: 44px') && oneRowCss.includes('min-height: 44px') && oneRowCss.includes('grid-template-columns: repeat(3, minmax(44px, 1fr))'), "Keep single-row controls usable at narrow widths");

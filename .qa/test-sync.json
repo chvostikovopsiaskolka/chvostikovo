@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "d8632c703282e1f81e21ca0f7bd5378b303d5b3d",
-  "fingerprint": "4849eb69b2fc5e4829098f5a3e4363e085c19614e599d1fa49213a82998823e0",
+  "fingerprint": "ac151d76594fee97365c56ab880228da6823091140d2c0fd481478628a518c37",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Changes to shared navigation, consent presentation, pricing and global style with four established consumers; existing selector remains fail-closed to full Chromium/WebKit and form gates. No customer portal or backend changes.",
@@ -24,7 +24,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "d92885c14c780297425435d031c180bd4bd39105d19055c6c8d6555bf43384e6",
+      "digest": "1483c00437928083bc497fc98009962c1333cf71f51370d6625868dbe257bf08",
       "status": "updated",
       "securityPreserved": true,
       "approvedContract": "Keep existing routes and consent choices; simplify navigation, preserve hero content with scoped font, and use comparable pricing cards and separate taxi across four marketing routes.",
@@ -32,8 +32,8 @@
       "assertions": [
         {
           "scenario": "Responsive dock and initial consent",
-          "before": "Older desktop/mobile layout has multiple rows; paid and puppy have no primary dock.",
-          "after": "Four marketing routes expose the condensed action row with remaining destinations in More. On mobile the initial notice owns the bottom position."
+          "before": "Home has multiple navigation rows; paid and puppy already use Aria without a separate bar.",
+          "after": "Slovak and English home expose one row with remaining destinations in More and the mobile initial notice owns its bottom position. Paid and Puppy keep clickable Aria and no separate bar on mobile or desktop."
         },
         {
           "scenario": "Pricing at phone and PC widths",

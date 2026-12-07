@@ -15,7 +15,6 @@ import { InquirySection } from "@/components/site/InquirySection";
 import { MontyContact } from "@/components/site/MontyContact";
 import { LeadFormIntro } from "@/components/site/LeadFormIntro";
 import { LeadStepForm, LEAD_STEP_INTERESTS } from "@/components/site/LeadStepForm";
-import { MobileDock } from "@/components/site/MobileDock";
 import { AriaLeadAssistant } from "@/components/site/AriaLeadAssistant";
 import { SchoolmatesFormCrown } from "@/components/site/SchoolmatesFormCrown";
 import { FormDialog } from "@/components/site/FormDialog";
@@ -565,7 +564,6 @@ export function AriaPreviewPage() {
   return (
     <div className={"aria-brand-experiment min-h-screen overflow-x-clip bg-background" + (isLiveLead ? " lead-brand-live" : "")} data-aria-brand-experiment="orange-rose" data-lead-ios-safari={isLiveLead && standaloneIOSSafari || undefined}>
       <div className={isLiveLead ? undefined : "lead-brand-live"}>{ariaLauncher}</div>
-      {isLiveLead && <MobileDock variant="lead" />}
 
       <main data-marketing-section-rhythm={isLiveLead ? "refined" : undefined}>
         <section className={isLiveLead ? "hero-safe-top relative flex flex-col sm:min-h-[100svh] sm:justify-start sm:pt-16 lg:pt-8" : "hero-safe-top relative flex min-h-[100svh] flex-col overflow-hidden pt-14 sm:pt-16 lg:pt-8"}>

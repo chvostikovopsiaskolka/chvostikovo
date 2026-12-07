@@ -10,7 +10,6 @@ import {
   Users,
 } from "lucide-react";
 import { Footer } from "@/components/site/Contact";
-import { MobileDock } from "@/components/site/MobileDock";
 import { AriaLeadAssistant } from "@/components/site/AriaLeadAssistant";
 import { AriaPuppyChecker } from "@/components/site/AriaPuppyChecker";
 import { PuppyCheckerCallout } from "@/components/site/PuppyCheckerCallout";
@@ -218,8 +217,6 @@ function PuppyDaycarePage() {
         onOpenPuppyChecker={() => document.getElementById("aria-puppy-check")?.scrollIntoView({ block: "start" })}
         hidden={formOpen || heroPhotoOpen !== null}
       />
-
-      <MobileDock variant="puppy" />
 
       <main data-marketing-section-rhythm="refined">
         <section data-puppy-hero className="hero-safe-top relative overflow-hidden bg-white pt-3 pb-6 sm:pt-5 sm:pb-10 lg:pt-8">

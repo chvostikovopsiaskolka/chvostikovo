@@ -117,7 +117,7 @@ export function CookieBanner() {
   const path = routePath.replace(/\/$/, "") || "/";
   const isPaidLead = path === "/psia-skolka-kosice";
   const isHome = ["/", "/en/dog-daycare-kosice"].includes(path);
-  const oneRowDockPage = isHome || isPaidLead || path === "/psia-skolka-pre-steniatka";
+  const oneRowDockPage = isHome;
   // Public routes share the initial card; TEST Aria owns its legacy dialog.
   const nonmodalNotice = path !== "/test-aria";
 

@@ -710,8 +710,6 @@ async function assertPaidAriaChat(page, {visualOnly=false}={}) {
       await chat.getByRole('button',{name:'Close',exact:true}).click();
       await chat.waitFor({state:'hidden'});return;
     }
-    const marketingDock=page.locator('.mobile-dock[data-one-row-dock]');
-    if(await marketingDock.count() && await marketingDock.isVisible())throw new Error('Public shortcuts must yield to the open Aria chat');
     await chat.locator('[data-aria-chat-other-cta]').click();
     const other=chat.locator('[data-aria-chat-other]');
     const question=other.locator('textarea[name="otazka"]');
@@ -752,7 +750,6 @@ async function assertPaidAriaChat(page, {visualOnly=false}={}) {
     if(marketingAllowed ? meta.length!==1||meta[0][3]?.eventID!==posted[2].meta_event_id : meta.length!==0)throw new Error('Chat Meta success must preserve consent and the server deduplication ID');
     await chat.getByRole('button',{name:'Close',exact:true}).click();
     await chat.waitFor({state:'hidden'});
-    if(await marketingDock.count())await marketingDock.waitFor({state:'visible'});
     await trigger.click();
     await chat.waitFor({state:'visible'});
     if(await chat.locator('[data-aria-chat-inline]').count()!==2||!(await chat.innerText()).includes('20 €/deň'))throw new Error('Paid chat must preserve conversation history on reopen');
@@ -1722,35 +1719,24 @@ async function openCompactMenu(page,en=false) {
 }
 
 async function assertCampaignNavigation(browser,engine) {
-  for(const [route, price] of [['/psia-skolka-kosice/','lead-pricing'],['/psia-skolka-pre-steniatka/','puppy-pricing']]){
+  for(const route of ['/psia-skolka-kosice/','/psia-skolka-pre-steniatka/']){
     const context=await browser.newContext({viewport:{width:320,height:844},reducedMotion:'reduce'});
     try{
       await context.route('**/*',r=>['GET','HEAD'].includes(r.request().method())&&new URL(r.request().url()).origin===new URL(base).origin?r.continue():r.abort());
       const page=await context.newPage();
       await page.goto(new URL(route,base).href);
-      const notice=page.locator('[data-cookie-before-navigation]');
-      const nav=page.locator('[data-one-row-dock]');
-      await notice.waitFor({state:'visible'});
-      if(await nav.isVisible())throw new Error('Mobile navigation competes with the first cookie notice '+route);
-      await notice.locator('[data-cookie-action="necessary"]').click();
-      await notice.waitFor({state:'hidden'});
-      await assertCompactDockRow(page,['Domov','Cenník','Zavolať','SK','EN','Viac']);
+      const nav=page.locator('.mobile-dock');
+      await page.getByRole('button',{name:'Len nevyhnutné',exact:true}).click();
       const launcher=page.locator('[data-aria-chat-trigger]');
-      await launcher.waitFor({state:'visible'});
-      const dockTop=(await nav.boundingBox()).y, aria=await launcher.boundingBox();
-      if(aria.y+aria.height>dockTop+1)throw new Error('New bar overlaps Aria '+route);
-      await nav.getByRole('link',{name:'Cenník',exact:true}).click();
-      await page.waitForFunction(id=>location.hash==='#'+id&&Math.abs(document.getElementById(id).getBoundingClientRect().top-8)<16,price);
-      const menu=await openCompactMenu(page);
-      await menu.getByRole('button',{name:'Prihláška do škôlky',exact:true}).click();
-      const longForm=page.locator('[data-form-dialog] [data-application-form]');
-      await longForm.waitFor({state:'visible'});
-      if(await nav.isVisible())throw new Error('Dock must not obstruct the full application '+route);
-      await page.locator('[data-form-dialog]').getByRole('button',{name:'Close',exact:true}).click();
-      await nav.waitFor({state:'visible'});
-      await page.setViewportSize({width:1024,height:900});
-      await assertCompactDockRow(page,['Domov','Ako to funguje','Cenník','Priestory','Prihláška','+421 951 069 395','SK','EN','Viac'],true);
-      console.log('PASS '+engine+' one-row campaign navigation and consent '+route);
+      const check=async width=>{
+        await page.setViewportSize({width,height:844});
+        await launcher.waitFor({state:'visible'});
+        if(await nav.count())throw new Error('Aria landing must not mount a separate navigation bar '+route);
+        await launcher.click({trial:true});
+      };
+      await check(320);
+      await check(1280);
+      console.log('PASS '+engine+' Aria without a separate navigation bar '+route);
     }finally{await context.close();}
   }
 }
@@ -2265,13 +2251,12 @@ async function assertTestAriaStatic(browser, engine) {
       }finally{await context.close();}
     };
     const test=await sample('/test-aria/'),lead=await sample('/psia-skolka-kosice/');
-    // The paid launcher clears its new dock; TEST must stay put.
+    // Paid-mobile launcher uses its established inset; TEST must stay put.
     // Normalize only y, retain x, dimensions, content and desktop parity.
     const expectedTestBottom=Math.min(52,Math.max(12,844*.18-110));
     const paidMobile=width<640;
-    const expectedLeadBottom=paidMobile?69:72;
-    const offsetsOk=Math.abs(lead.guideBottom-expectedLeadBottom)<=1&&(!paidMobile||Math.abs(test.guideBottom-expectedTestBottom)<=1);
-    const yOffset=test.guideBottom-expectedLeadBottom;
+    const offsetsOk=!paidMobile||(Math.abs(test.guideBottom-expectedTestBottom)<=1&&Math.abs(lead.guideBottom-12)<=1);
+    const yOffset=paidMobile?expectedTestBottom-12:0;
     if(!offsetsOk||test.choices.join('|')!==lead.choices.join('|')||test.greeting!==lead.greeting||
       test.head.some((v,i)=>Math.abs(v+(i===1?yOffset:0)-lead.head[i])>2))
       throw Error('TEST launcher parity except portrait and approved paid mobile inset '+JSON.stringify({width,test,lead,yOffset}));
@@ -4817,8 +4802,8 @@ async function assertReviewCandidate(browser,engine){
                 robots !== 'index, follow' || !schema.some(value => value.includes('FAQPage')) ||
                 !(await page.title()).includes('šteniatka'))
               throw new Error('Puppy organic SEO canonical, indexing or FAQ contract missing');
-            if (await page.locator('.mobile-dock:not([data-one-row-dock]), [data-puppy-landing] > header').count())
-              throw new Error('Puppy must not render a duplicate header or legacy dock');
+            if (await page.locator('.mobile-dock, [data-puppy-landing] > header').count())
+              throw new Error('Puppy must use Aria without an extra header or dock');
             for (const width of [320, 375, 390, 430]) {
               await page.setViewportSize({ width, height: 844 });
               // CSS scroll-behavior:smooth can leave the previous width's

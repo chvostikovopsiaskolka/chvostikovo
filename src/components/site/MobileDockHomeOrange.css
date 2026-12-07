@@ -101,7 +101,7 @@ body.site-brand .mobile-dock[data-home-dock] .mobile-dock-bar :is(a, button):foc
   }
 }
 
-/* The four daycare landings use one row; legacy navigation elsewhere is unchanged. */
+/* Slovak and English home use one row; the Aria landings do not mount a dock. */
 .mobile-dock[data-one-row-dock] .mobile-dock-bar {
   --one-row-ink: #26322b;
   --one-row-edge: #874004;
@@ -166,24 +166,12 @@ body.site-brand .mobile-dock[data-home-dock] .mobile-dock-bar :is(a, button):foc
 .mobile-dock[data-one-row-dock] [data-desktop-dock-logo],
 .mobile-dock[data-one-row-dock] .one-row-phone-desktop { display: none; }
 
-/* An open Aria panel owns the bottom of the viewport, not the floating shortcuts. */
-body:has([data-aria-chat], [data-aria-chat-lead], [data-aria-panel]) .mobile-dock[data-one-row-dock] {
-  visibility: hidden;
-  pointer-events: none;
-}
-
 @media (max-width: 1023px) {
   .mobile-dock[data-one-row-dock] [data-one-row-desktop-only] { display: none; }
   body:has(.mobile-dock[data-one-row-dock]) { padding-bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
   html:has(.mobile-dock[data-one-row-dock]) { scroll-padding-bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
   body:has([data-cookie-before-navigation]) .mobile-dock[data-one-row-dock] {
     visibility: hidden;
-  }
-  .lead-brand-live:has(.mobile-dock[data-one-row-dock]) [data-aria-guide][data-aria-lead-chat]:not(:has([data-aria-chat-lead], [data-aria-chat], [data-aria-panel])) {
-    bottom: calc(69px + env(safe-area-inset-bottom, 0px));
-  }
-  body:has([data-cookie-before-navigation]) .lead-brand-live:has(.mobile-dock[data-one-row-dock]) [data-aria-guide][data-aria-lead-chat]:not(:has([data-aria-chat-lead], [data-aria-chat], [data-aria-panel])) {
-    bottom: max(12px, env(safe-area-inset-bottom, 0px));
   }
 }
 @media (min-width: 1024px) {
@@ -202,16 +190,9 @@ body:has([data-aria-chat], [data-aria-chat-lead], [data-aria-panel]) .mobile-doc
     padding: 4px 9px;
   }
   body:has([data-cookie-home][data-cookie-initial]) .mobile-dock[data-one-row-dock][data-variant="main"] .mobile-dock-bar,
-  .mobile-dock[data-one-row-dock][data-desktop-floating="true"] .mobile-dock-bar,
-  .mobile-dock[data-one-row-dock]:is([data-variant="lead"], [data-variant="puppy"]) .mobile-dock-bar {
+  .mobile-dock[data-one-row-dock][data-desktop-floating="true"] .mobile-dock-bar {
     width: min(1010px, calc(100% - 32px));
   }
-  .mobile-dock[data-one-row-dock]:is([data-variant="lead"], [data-variant="puppy"]) {
-    position: fixed;
-    inset-inline: 0;
-    bottom: 3px;
-  }
-  .mobile-dock[data-one-row-dock]:is([data-variant="lead"], [data-variant="puppy"]) .mobile-dock-bar { width: 100%; }
   .mobile-dock[data-one-row-dock][data-desktop-home-dock] .mobile-dock-item {
     min-height: 44px;
     flex: 1 1 auto;
@@ -244,9 +225,6 @@ body:has([data-aria-chat], [data-aria-chat-lead], [data-aria-panel]) .mobile-doc
   .one-row-menu .mobile-dock-menu-links { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
   .one-row-menu .mobile-dock-menu-links a { display: flex; align-items: center; min-height: 44px; border-radius: 13px; padding: 6px 12px; }
   .one-row-menu .mobile-dock-menu-links a:hover { background: #ffe4ba; }
-  .lead-brand-live:has(.mobile-dock[data-one-row-dock]) [data-aria-guide][data-aria-lead-chat]:not(:has([data-aria-chat-lead], [data-aria-chat], [data-aria-panel])) {
-    bottom: calc(72px + env(safe-area-inset-bottom, 0px));
-  }
 }
 @media (prefers-reduced-transparency: reduce) {
   body.site-brand .mobile-dock[data-one-row-dock] .mobile-dock-bar { background-image: none !important; backdrop-filter: none; }
