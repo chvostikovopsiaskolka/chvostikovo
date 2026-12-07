@@ -21,3 +21,8 @@
     text-align: center;
   }
 }
+
+/* Keep the paid headline's short first phrase together on the narrowest phones. */
+@media (max-width: 359px) {
+  .lead-brand-live [data-marketing-hero-title] { font-size: clamp(29px, 9.2vw, 35px); }
+}

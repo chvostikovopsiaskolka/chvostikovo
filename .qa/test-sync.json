@@ -1,55 +1,59 @@
 {
   "version": 2,
-  "base": "79b6c79b575f5ad04b4fad2257e8f77ac5f77a55",
-  "fingerprint": "9ee9ddac7e99c1d6f4060e05593580b207969b686edd25de362441892f9cc5d6",
+  "base": "d8632c703282e1f81e21ca0f7bd5378b303d5b3d",
+  "fingerprint": "9bfa56b0f994c49813cda26e96dede371cbaa5590329d322bf39bbbf48d5509f",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "A shared contact component and public attribution collector trigger the full existing web and form gates. No customer portal, ads, consent change, schema, form conversion signals, or historic events are modified.",
+  "scopeEvidence": "Changes to shared navigation, consent presentation, pricing and global style with four established consumers; existing selector remains fail-closed to full Chromium/WebKit and form gates. No customer portal or backend changes.",
   "context": {
-    "source": "github-fallback",
+    "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "7477c37603c3323c4723f8ee41ab6c5e04295589",
-    "route": "no_route",
-    "fallbackReason": "Hive Mind has no specific route for the combination of cookieless phone telemetry and campaign-specific Edge source classification. Verified current published source and public form/Pages contracts manually.",
+    "snapshotSha": "a7e70b9d31ed2834e5a278984fbf293391ad5b73",
+    "route": "CHV-HERO",
     "applied": [
       {
-        "reference": "01-Chvostikovo/06-Web-SEO-tracking-a-suhlas.md and project AGENTS.md",
-        "decision": "Reuse the website interaction endpoint without modifying consent, forms, dialer links or other conversion measurement."
+        "reference": "01-Chvostikovo/04-Web-stranky-a-UX and repository AGENTS.md",
+        "decision": "Use the existing Pages layout, preserve artwork, CTA and consent behavior, verify 320/390 plus desktop with original form journeys."
       },
       {
-        "reference": "QA-SCOPE-01 / public website release",
-        "decision": "Bind both changed regressions before first push, preserve the full required browser and form gates and keep Edge runtime release separate from Pages."
+        "reference": "QA-SCOPE-01",
+        "decision": "Update the original geometry assertions and retain unchanged regressions; shared navigation/pricing is not an isolated change."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "2c13a2ccd44dd43c5b2edccfbe3585dca77d9e1af49cef849dd5e9b9cbb9097d",
+      "digest": "1483c00437928083bc497fc98009962c1333cf71f51370d6625868dbe257bf08",
       "status": "updated",
       "securityPreserved": true,
-      "approvedContract": "Public Monty telephone anchors retain native tel activation and send one deduplicated cookieless phone_click per placement without contact information or a conversion event.",
-      "evidence": "Existing first-visit browser journey checks all five home, paid and puppy placements at 390px. A test-local collector returns synthetic responses; DOM body activation is observed before the fixture prevents a dialer launch. Exact candidate Chromium smoke exercised all five.",
+      "approvedContract": "Keep existing routes and consent choices; simplify navigation, preserve hero content with scoped font, and use comparable pricing cards and separate taxi across four marketing routes.",
+      "evidence": "Reviewed existing full web browser contracts for four marketing routes, the untouched Aria test route, cookie interactions, pricing values, and form operation. The mandatory hosted candidate checks remain in place.",
       "assertions": [
         {
-          "scenario": "Two rapid activations within a session at each Monty telephone placement",
-          "before": "Native telephone links activate, but no phone click is received from the shared Monty component.",
-          "after": "Native activation remains unblocked, and exactly one phone_click has the current placement slug and SK locale with no telephone number."
+          "scenario": "Responsive dock and initial consent",
+          "before": "Home has multiple navigation rows; paid and puppy already use Aria without a separate bar.",
+          "after": "Slovak and English home expose one row with remaining destinations in More and the mobile initial notice owns its bottom position. Paid and Puppy keep clickable Aria and no separate bar on mobile or desktop."
+        },
+        {
+          "scenario": "Pricing at phone and PC widths",
+          "before": "The amount cards have pink/pill styling and a full-width taxi, and share a detached benefits list.",
+          "after": "Equal price cards with original amounts and included services have their own enquiry actions, inline savings and a compact separate centered orange taxi."
         }
       ],
       "retained": [
-        "Existing Monty placement counts, outline and narrower phone geometry; overlapping form and single headline; first-visit choice, validation, modal and checkout regressions remain intact."
+        "Existing analytics, consent gate, form validation, preview routes, first-visit copy and booking-related checks remain. No form submission is made by navigation or rendering assertions."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Uses the existing fresh browser context per route and viewport, one scoped collector only during the simulated native anchor action, and no outbound write or dialer launch."
+        "evidence": "Use browser-provided independent contexts for supplemental navigation journeys. Original Test Aria and consent state journeys remain separate; clicks are guarded against sending real data."
       }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "cdaa66024d9ca11c27ed9a9c5b0f0269ed1e21c5dc9e54fc7d53fe59e1d7dd7b",
       "status": "current",
-      "evidence": "Existing selector remains fail-closed for shared source, form and backend changes. Required CI will run both browsers and complete form/consent regressions."
+      "evidence": "Selector behavior is unchanged: shared style and navigation dependency changes retain the required full test scope."
     }
   ]
 }

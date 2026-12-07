@@ -30,7 +30,7 @@ import { AriaPuppyChecker } from "@/components/site/AriaPuppyChecker";
 import { AriaHighlightedText } from "@/components/site/AriaPreviewText";
 import { FriendshipFeature } from "@/components/site/FriendshipFeature";
 import { EditorialBenefits } from "@/components/site/EditorialBenefits";
-import { Requirements, FirstVisitIntro, FirstVisitCards, FirstVisitInlineForm, DaycarePricingCards, DaycareIncludedCard, DaycareTaxiNote, FaqList } from "@/components/site/Info";
+import { Requirements, FirstVisitIntro, FirstVisitCards, FirstVisitInlineForm, DaycarePricingCards, DaycareTaxiNote, FaqList } from "@/components/site/Info";
 import { Footer } from "@/components/site/Contact";
 import { ABOUT_MORE, SafetyCertificates } from "@/components/site/Story";
 import { PawTrailBackground } from "@/components/site/PawTrailBackground";
@@ -333,7 +333,7 @@ export function AriaPreviewPage() {
       <div className="relative z-10 mx-auto max-w-5xl px-4">
         <h2 className="section-title text-center text-3xl sm:text-4xl">Koľko stojí deň v škôlke?</h2>
         <DantePricingCallout campaign />
-        <div className="mx-auto mt-7 grid max-w-3xl grid-cols-2 items-stretch gap-3 sm:gap-6"><DaycarePricingCards campaign /><DaycareIncludedCard campaign /><DaycareTaxiNote campaign /></div>
+        <div className="mx-auto mt-6 max-w-3xl sm:mt-8"><DaycarePricingCards campaign onInterest={(plan) => openLeadModal(`lead_pricing_interest_${plan}`)} /><DaycareTaxiNote campaign /></div>
       </div>
     </section>
   ) : (<section id="lead-pricing" className="relative scroll-mt-24 overflow-hidden bg-secondary/35 py-10 sm:py-14">
@@ -565,7 +565,7 @@ export function AriaPreviewPage() {
     <div className={"aria-brand-experiment min-h-screen overflow-x-clip bg-background" + (isLiveLead ? " lead-brand-live" : "")} data-aria-brand-experiment="orange-rose" data-lead-ios-safari={isLiveLead && standaloneIOSSafari || undefined}>
       <div className={isLiveLead ? undefined : "lead-brand-live"}>{ariaLauncher}</div>
 
-      <main data-marketing-section-rhythm={isLiveLead || undefined}>
+      <main data-marketing-section-rhythm={isLiveLead ? "refined" : undefined}>
         <section className={isLiveLead ? "hero-safe-top relative flex flex-col sm:min-h-[100svh] sm:justify-start sm:pt-16 lg:pt-8" : "hero-safe-top relative flex min-h-[100svh] flex-col overflow-hidden pt-14 sm:pt-16 lg:pt-8"}>
           <PawTrailBackground landingBottomPaws />
 
@@ -578,7 +578,7 @@ export function AriaPreviewPage() {
             <div data-lead-hero-grid={isLiveLead || undefined} className="w-full min-w-0 text-center">
               {/* Screenshot hierarchy: H1, four schoolmates, badge, liquid copy, reviews. */}
               <div aria-hidden="true" data-aria-hero-heading-spacer className={isLiveLead ? "h-1 sm:h-5" : "h-[14px] sm:h-5"} />
-              <h1 className={(isLiveLead ? "mt-3 translate-y-0 " : "mt-3 ") + "text-[38px] leading-[1.07] tracking-[-0.03em] text-forest sm:text-5xl sm:leading-[1.06] lg:mt-1 lg:text-[58px] lg:leading-[1.05]"}>
+              <h1 data-marketing-hero-title={isLiveLead || undefined} className={(isLiveLead ? "mt-3 translate-y-0 " : "mt-3 ") + "text-[38px] leading-[1.07] tracking-[-0.03em] text-forest sm:text-5xl sm:leading-[1.06] lg:mt-1 lg:text-[58px] lg:leading-[1.05]"}>
                 {isLiveLead ? <>
                   <span data-lead-title-flow className="contents">Miesto, ktoré si váš
                     <span className="block text-coral-dark">psík zamiluje</span>

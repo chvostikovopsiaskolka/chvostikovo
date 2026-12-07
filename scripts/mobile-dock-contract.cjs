@@ -144,15 +144,15 @@ assert(puppyAria.includes("<AriaLeadAssistant") &&
   puppyAria.includes('requirementsSectionId="puppy-first-visit"') &&
   puppyAria.includes("<AriaPuppyChecker") &&
   puppyAria.includes("puppy_landing_aria_interest") &&
-  !puppyAria.includes("<MobileDock"),
-  "Approved puppy landing must use Aria navigation and an accessible puppy-check/contact handoff, not two competing mobile docks");
+  !puppyAria.includes("<MobileDock") && !puppyAria.includes("<Header"),
+  "Puppy keeps Aria and the accessible check/contact handoff without a navigation bar");
 const liveLead = read("src/routes/psia-skolka-kosice.tsx");
 const ariaLead = read("src/routes/test-aria.tsx");
 assert(liveLead.includes("component: AriaPreviewPage") && !liveLead.includes("component: LeadLandingPage") &&
   liveLead.includes('content: "noindex, follow"') && liveLead.includes('rel: "canonical"') &&
-  ariaLead.includes("<AriaLeadAssistant") && !ariaLead.includes("<Header landingMinimal") &&
+  ariaLead.includes("<AriaLeadAssistant") && !ariaLead.includes("<MobileDock") && !ariaLead.includes("<Header landingMinimal") &&
   ariaLead.includes("<LeadStepForm") && ariaLead.includes("<AriaPuppyChecker"),
-  "Approved Aria must render on the paid campaign lead route with preserved canonical/noindex and a single stable dock");
+  "Approved Aria must render on the paid campaign lead route with preserved canonical/noindex and without a separate navigation bar");
 const homepage = read("src/routes/index.tsx");
 const homeChecker = read("src/components/site/HomePuppyChecker.tsx");
 assert(!homepage.includes("<HomePuppyChecker />") && read("src/routes/en.dog-daycare-kosice.tsx").includes('<HomePuppyChecker language="en"') &&
@@ -324,8 +324,8 @@ const visitIntroIndex = lowerVisitForm.indexOf('{isLiveLead && visitFormIntro}')
 assert(crownIndex >= 0 && visitCardIndex > crownIndex && visitIntroIndex > visitCardIndex &&
        visitIntroIndex < lowerVisitForm.indexOf('<LeadStepForm') &&
        paidLeadCurrent.includes('{isLiveLead && heroFormIntro}') &&
-       paidLeadCurrent.includes('data-lead-pricing-extras={isLiveLead || undefined}'),
-       "Shared form intros belong inside their cards; pricing extras share a row");
+       paidLeadCurrent.includes('<DaycarePricingCards campaign') && paidLeadCurrent.includes('<DaycareTaxiNote campaign />'),
+       "Shared form intros belong inside their cards; paid pricing includes its independent taxi card");
 
 // APP-01 responsive-mosaic restoration: reuse existing AriaMosaicGallery,
 // the original eight GALLERY Wix asset IDs and matching 1600px/92Q CDN
@@ -434,12 +434,13 @@ assert.deepStrictEqual(ARIA_ROUTES,['/psia-skolka-kosice/','/test-aria/','/psia-
 
 assert(english.includes('<Hero language="en"') && english.includes('<FirstVisit language="en"') && english.includes('<Pricing interestMode homeLayout language="en"') && english.includes('<HomePuppyChecker language="en"') && english.includes('<Faq homeLayout language="en"'), "EN must reuse homepage components");
 assert(!english.includes('/produkty') && !english.includes('/psia-skolka-pre-steniatka') && !english.includes('MobileLanguageHeader'), "Untranslated destinations and standalone mobile header must not return");
-const compactEntries=dock.slice(dock.indexOf("const homeMenuEntries"),dock.indexOf("const menuEntries ="));
-assert(compactEntries.includes('icon:Dog') && compactEntries.includes('#aria-puppy-check') && compactEntries.includes('skHomeSurface ? "/#steniatka" : "/psia-skolka-pre-steniatka/"') && compactEntries.includes('#prva-navsteva') && compactEntries.includes('Časté otázky') && !compactEntries.includes('Prečo Chvostíkovo'), "Puppy shortcut and localized FAQ");
-const compactPanel=dock.slice(dock.indexOf('{homeDock && <div className="mobile-dock-compact-menu"'),dock.indexOf('{sections.map'));
-assert(compactPanel.includes('data-home-menu') && compactPanel.includes('homeMenuEntries.map') && compactPanel.includes('<LanguageSwitch') && compactPanel.includes('data-home-dock-phone'), "Permanent top row includes call and language");
-assert(dock.includes('{!homeDock && <DialogPrimitive.Root') && css.includes('grid-column: 1 / -1') && css.includes('padding-bottom: calc(136px'), "Home dock has no menu dialog and reserves its height");
-assert(!hero.includes('data-home-hero-phone') && dock.includes('trackCookielessInteraction("phone_click", english ? "en_mobile_dock_phone" : "home_mobile_dock_phone", language)') && !hero.includes('trackMarketingInteraction("phone_click"'), "Mobile call moved to dock, delegated Pixel remains single");
+const oneRowCss=read("src/components/site/MobileDockHomeOrange.css");
+assert(dock.includes("const oneRow = desktopHome") && dock.includes('data-one-row-dock') && dock.includes('one-row-phone-mobile'), "Use one compact row with visible call and language on the two home pages");
+assert(dock.includes('<DialogPrimitive.Trigger asChild>') && dock.includes('one-row-menu-application') && dock.includes('data-one-row-mobile-only'), "More groups secondary links and mobile application in an accessible dialog");
+assert(dock.includes('id === "top" ? ""') && dock.includes('"en-first-visit"') && dock.includes('/#steniatka'), "Keep the localized landing destinations");
+assert(oneRowCss.includes('min-width: 44px') && oneRowCss.includes('min-height: 44px') && oneRowCss.includes('grid-template-columns: repeat(3, minmax(44px, 1fr))'), "Keep single-row controls usable at narrow widths");
+assert(oneRowCss.includes('body:has([data-cookie-before-navigation]) .mobile-dock[data-one-row-dock]') && read("src/components/site/CookieBanner.tsx").includes('oneRowDockPage && !hasSavedConsent'), "First-visit cookie panel does not compete with compact mobile bar");
+assert(!hero.includes('data-home-hero-phone') && dock.includes('trackCookielessInteraction("phone_click", phoneSource, language)') && !hero.includes('trackMarketingInteraction("phone_click"'), "Mobile call uses its existing source; delegated Pixel is single");
 const switchSource = read("src/components/site/LanguageSwitch.tsx");
 assert(switchSource.includes('Link') && switchSource.includes('preload="intent"') && switchSource.includes('hrefLang={code}'), "Language switch must preserve accessible router links");
 
@@ -448,8 +449,5 @@ assert(hero.includes("data-home-hero-desktop-phone") && hero.includes("PHONE_PRE
 assert(header.includes('<MobileDock desktopHome onApplicationOpen=') && english.includes('variant="en" desktopHome'),"SK/EN home reuses one desktop dock");
 assert(css.includes('body:has([data-desktop-home-dock])') && css.includes('data-desktop-floating="true"'),"Desktop dock reserves a real slot and floats only on home");
 
-assert(css.includes("grid-template-columns: repeat(6, minmax(0, 1fr))") && css.includes("grid-column: 1 / -1; grid-row: 1; justify-self: center") && css.includes("grid-row: 2; min-width: 0"), "Desktop home dock has separate upper shortcuts and lower main links");
-
-assert(dock.includes("Why choose us?") && dock.includes('label:"Ako to funguje", icon:House, href:"/#prva-navsteva"') && dock.includes("data-desktop-only-shortcut") && css.includes(".mobile-dock[data-home-dock] [data-desktop-only-shortcut] { display: none !important; }"), "Why shortcut must be desktop only");
-
-assert(css.includes(".mobile-dock[data-home-dock] .mobile-dock-item.is-active:hover { background: #f8ddec; }") && css.includes(".mobile-dock[data-desktop-home-dock] .mobile-dock-item.is-active:hover { background: #f8ddec; }"), "Selected home section uses the same rose color on mobile and desktop");
+assert(oneRowCss.includes('justify-content: space-between') && oneRowCss.includes('data-one-row-desktop-only') && dock.includes('one-row-phone-desktop'), "Desktop shows a single navigation row with phone, language and additional direct sections");
+assert(oneRowCss.includes('.mobile-dock[data-one-row-dock] .mobile-dock-item.is-active') && oneRowCss.includes('background: #fff'), "Current section retains the separate white chip in both languages");

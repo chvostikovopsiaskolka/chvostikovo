@@ -134,7 +134,7 @@ export function AriaLeadAssistant({
 
   // Paid-only: use the actual Hero boundary, not a timer or raw scrollY.
   useEffect(() => {
-    if (!leadChat) return;
+    if (!leadChat || hidden) return;
     const hero = document.querySelector<HTMLElement>("main > section.hero-safe-top");
     if (!hero) return;
     let frame = 0;
@@ -149,7 +149,9 @@ export function AriaLeadAssistant({
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     window.visualViewport?.addEventListener("resize", schedule);
-    update();
+    // A modal can restore the page to the same scroll offset in WebKit.
+    // Re-measure after the launcher remounts, even if no scroll event arrives.
+    schedule();
     return () => {
       observer.disconnect();
       window.removeEventListener("scroll", schedule);
@@ -157,7 +159,7 @@ export function AriaLeadAssistant({
       window.visualViewport?.removeEventListener("resize", schedule);
       cancelAnimationFrame(frame);
     };
-  }, [leadChat]);
+  }, [leadChat, hidden]);
 
   const speechRef = useRef<HTMLDivElement>(null);
   const portraitRef = useRef<HTMLImageElement>(null);
