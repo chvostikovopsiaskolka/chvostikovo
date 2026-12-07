@@ -17,7 +17,12 @@ async function fixture(saved,{mode='ok',defer=false,remember=true}={}){
  Object.assign(w,{matchMedia:()=>({matches:false,addEventListener(){},removeEventListener(){}}),scrollTo(){},ResizeObserver:class{observe(){}disconnect(){}},IntersectionObserver:class{observe(){}disconnect(){}},WebSocket:class{static OPEN=1;static CONNECTING=0;constructor(){this.readyState=0;this.sent=[];sockets.push(this)}send(body){this.sent.push(JSON.parse(body))}close(){this.readyState=3}},fetch:async(url,opts={})=>{
   const path=String(url);calls.push({path,headers:opts.headers||{},method:opts.method||'GET',body:opts.body});
   if(path.includes('grant_type=refresh_token')){await barrier;if(mode==='network')throw new TypeError('offline');if(mode==='503')return response({message:'refresh token temporarily unavailable'},503);if(mode==='revoked')return response({code:'refresh_token_not_found',message:'Invalid refresh token'},400);return response(session('new',3600));}
-  if(path.includes('/customer-portal-api')){if(w.bootstrapFailure)return response({error:'Could not query the database for the schema cache. Retrying.'},503);if(mode==='fallback401'&&opts.headers.Authorization!=='Bearer new')return response({error:'Prihlásenie vypršalo.'},401);return response(data);}
+  if(path.includes('/customer-portal-api')){
+   if(w.apiTimeouts>0){w.apiTimeouts--;if(w.offlineOnTimeout)Object.defineProperty(w.navigator,'onLine',{value:false,configurable:true});
+    if(opts.signal)return new Promise((_,reject)=>{if(opts.signal.aborted)reject(new Error('aborted'));else opts.signal.addEventListener('abort',()=>reject(new Error('aborted')),{once:true})});
+    throw Object.assign(new Error('synthetic write timeout'),{name:'TimeoutError'});
+   }
+   if(w.bootstrapFailure)return response({error:'Could not query the database for the schema cache. Retrying.'},503);if(mode==='fallback401'&&opts.headers.Authorization!=='Bearer new')return response({error:'Prihlásenie vypršalo.'},401);return response(data);}
   if(path.includes('/admin-push')){if(w.pushBarrier)await w.pushBarrier;return response({ok:true});}
   if(path.includes('portal_sync_owner_terms_v254')){if(w.termsBarrier)await w.termsBarrier;if(w.termsFailure)return response({message:'Synthetic failure'},503);if(w.terms401&&opts.headers.Authorization!=='Bearer new')return response({message:'expired'},401);return response([{dog_id:1,terms_version:'synthetic-terms',accepted_at:'2099-01-01'}]);}
   if(path.includes('portal_terms_documents'))return response([{version:'synthetic-terms',document_hash:'hash'}]);
@@ -54,6 +59,31 @@ async function waitBoot(f){await tick(850);assert.deepEqual(f.errors,[]);}
   const reads=f.calls.filter(c=>c.path.endsWith('/customer-portal-api')).length;assert.equal(reads,2,'one foreground data sync');
  }finally{f.w.close()}
  console.log('PASS valid session zero refresh; expired foreground/focus shares one refresh and one data sync');
+ for(const scenario of ['recovered','offline','exhausted','ordinary read','write']){
+  f=await fixture(session('valid',3600));
+  try{
+   await waitBoot(f);
+   const endpoint=()=>f.calls.filter(c=>c.path.endsWith('/customer-portal-api'));
+   const before=endpoint().length, initialData=f.run('state.data');
+   const original=f.w.setTimeout.bind(f.w);
+   f.w.setTimeout=(fn,ms,...args)=>original(fn,ms===15000?5:ms,...args);
+   f.w.apiTimeouts=scenario==='exhausted'?2:1;
+   f.w.offlineOnTimeout=scenario==='offline';
+   if(scenario==='ordinary read'||scenario==='write'){
+    await assert.rejects(f.run(scenario==='write'?"api({action:'synthetic-write'})":'api()'),e=>e.name==='TimeoutError');
+   }else{
+    f.run('lastResumeRefresh=0;customerUpdateLastCheck=Date.now()');
+    await f.run('refreshOnResume()');await tick(530);
+    assert.equal(f.w.__chvoStartupTimingV423.kind,'resume',scenario);
+    assert.equal(f.w.__chvoStartupTimingV423.status,scenario==='recovered'?'complete':'failed',scenario);
+    assert(f.w.document.getElementById('authView').classList.contains('hidden'),scenario);
+    assert(!f.w.document.getElementById('appView').classList.contains('hidden'),scenario);
+    if(scenario!=='recovered')assert.equal(f.run('state.data'),initialData,scenario);
+   }
+   assert.deepEqual(endpoint().slice(before).map(c=>c.method),scenario==='write'?['POST']:scenario==='recovered'||scenario==='exhausted'?['GET','GET']:['GET'],scenario);
+  }finally{f.w.close()}
+ }
+ console.log('PASS resume-only timeout recovery: bounded GET retry, never offline or writes, preserves visible data');
  for(const mode of ['network','503','revoked']){
   f=await fixture(session(),{mode});
   try{await tick(80);assert.equal(protectedCalls(f).length,0);const stored=f.w.localStorage.getItem(key);assert.equal(!!stored,mode!=='revoked',mode+' session persistence');assert.equal(refreshes(f).length,1);assert.deepEqual(f.errors,[]);}finally{f.w.close()}

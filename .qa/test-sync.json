@@ -1,19 +1,19 @@
 {
   "version": 1,
-  "base": "1947713353709c8240c880346cc5509079deeeb2",
-  "fingerprint": "2a57cc9ece10b61b4780cef96efe798b238e1278df4a0085e25aa57b0cad7ecb",
+  "base": "b7da0d678a31ca4192f42680257adbce5eeaf6f7",
+  "fingerprint": "474671cd59ee9ada4cc7386213a77c2b13f3f61d489d383d1d8b083a9add6831",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "PWA v503: Bellin private passport per approved preview; full viewport and clickable vaccine details; all-user dark dock and alternating exact days/date for dated passes. Preserve vaccine/booking eligibility, account/dog boundaries, transport selection, safe areas and native Back. No server, DB, notification or Play release changes.",
+  "scopeEvidence": "PWA v504: only a read-only foreground-resume timeout may reuse the existing bounded retry with visible page, online state and unchanged account. Preserve cold startup, realtime, writes, booking, session recovery and telemetry behavior; required full CI.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "b7cecbfdea995296d3af5408be2b87a6745ba7d5",
-    "route": "CHV-PWA",
+    "snapshotSha": "95a7be944caa4ab36d928b889bd4ff3d596be28e",
+    "route": "no_route",
     "applied": [
       {
-        "reference": "QA-SCOPE-01",
-        "decision": "Reuse the real push/deep-link inbox fixture, existing bilingual reservation and dark mode tests. Keep full coverage when exact dependency proof is unavailable."
+        "reference": "QA-SCOPE-01 / AGENTS / STABILITY",
+        "decision": "Connector had no exact route; use canonical customer PWA branch and full CI. Reuse scoped session startup, transport, read recovery and runtime checks."
       }
     ]
   },
@@ -146,11 +146,9 @@
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
-      "status": "updated",
+      "status": "current",
       "digest": "d15dfbd98ab6768343df2dc3f07d3eb5ed6528784c03b757fec1473b0210dd39",
-      "evidence": "Retain scoped owner/dog tests, status and booking-eligibility guards, dual-dog normal actions, native Back and pass meter. Verify layout and full-width vaccine actions, six-second expiry/day rotation and reduced motion.",
-      "approvedContract": "Retain scoped owner/dog tests, status and booking-eligibility guards, dual-dog normal actions, native Back and pass meter. Verify layout and full-width vaccine actions, six-second expiry/day rotation and reduced motion.",
-      "securityPreserved": true
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-compact-booking-v437.cjs",
@@ -406,9 +404,11 @@
     },
     {
       "path": "tests/customer-session-startup-v357.cjs",
-      "status": "current",
-      "digest": "09aed78c0ebb15097fa46719b510c49070bea373d4d7cd049351abe33c3c929a",
-      "evidence": "Current fixture retained unchanged from exact production base."
+      "status": "updated",
+      "digest": "1cdbea7162285a9510ed0db1a5ef843c2927df54bde6e8b9418dc0ebfcf52473",
+      "evidence": "Preserve original login and session coverage; exercise foreground timeout, offline, repeat failure, ordinary read and non-replayed write through existing boot fixture.",
+      "approvedContract": "Preserve original login and session coverage; exercise foreground timeout, offline, repeat failure, ordinary read and non-replayed write through existing boot fixture.",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-settings-heading-v427.cjs",
