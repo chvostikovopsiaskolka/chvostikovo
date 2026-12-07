@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "19df4cb0c39e2173ceaf0ffb81bf96fcc4b71efc",
-  "fingerprint": "174edc0c854aafac5f0666136d7d4fbb2066ecd659be9bd910cfd83c7a1852cf",
+  "fingerprint": "b7dbae540c49fb9b2cd4631e0b1b2240737fe4d840154099478789939cb3d1f1",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Approved customer v501 styling and shared dock, verified narrow transport and wider handle, iOS edge Back, and own-account own-dog Bella UI on existing authenticated data. No admin, booking policy, backend migration or native Play release.",
@@ -236,9 +236,11 @@
     },
     {
       "path": "tests/customer-liquid-browser-v364.cjs",
-      "status": "current",
-      "digest": "6ca3003f31264dc6ef1acf0deb58cded1126e086102d4dd4d4aa57797c5afa44",
-      "evidence": "Current fixture retained unchanged from exact production base."
+      "status": "updated",
+      "digest": "27e9da0d9b387f250e206487570c368062e9231551852d3f8dd51e7f9844713a",
+      "evidence": "Measure swipe distance from rendered handle geometry. Preserve partial and canceled swipe, exact visual progress, valid full swipe and rejected reservation checks.",
+      "approvedContract": "Measure swipe distance from rendered handle geometry. Preserve partial and canceled swipe, exact visual progress, valid full swipe and rejected reservation checks.",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
