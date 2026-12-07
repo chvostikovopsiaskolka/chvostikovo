@@ -720,7 +720,11 @@
       if(action==='visits'){byId('passportVisitsV503')?.scrollIntoView({block:'start'});return;}
       if(action==='legacy-vaccines'){closePassportV500();openDogDetails('vaccinations');return;}
       if(action==='details'||action==='contact'){passportEditFields(root,dog,action);return;}
-      if(action==='photo'){showPhotoActionsV89(dog);return;}
+      if(action==='photo'){
+        const account=bellaAccountV450();
+        showPhotoActionsV89(dog,{dogId:dog.id,current:()=>root.isConnected&&account===bellaAccountV450()&&passportDogV500()?.id===dog.id});
+        return;
+      }
       if(action==='gradebook'){closePassportV500();byId('menuGradebook')?.click();}
     }));
     if(typeof focusVaccine==='string')showPassportVaccineV503(entries.find(item=>item.key===focusVaccine));

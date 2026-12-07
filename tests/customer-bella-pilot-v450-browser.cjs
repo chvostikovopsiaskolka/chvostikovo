@@ -92,6 +92,14 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await passportPage.locator('[data-passport-action=photo]').click();
  await page.locator('#photoActionsModalV89').waitFor({state:'visible'});
  assert.equal(await page.locator('#dogDetailsModal').isVisible(),false,'photo pencil does not open dog information');
+ await page.evaluate(async()=>{
+   const owner=state.session.user.id,input=document.getElementById('dogPhotoReplaceNativeV302'),target=input.__passportPhotoTargetV506;
+   if(!target||target.dogId!==1||!target.current())throw Error('Missing scoped passport photo intent');
+   const original=api;window.__stalePhotoWrites=0;api=(...args)=>{window.__stalePhotoWrites++;return original(...args);};
+   state.photoEdit={passportTarget:target};state.session.user.id='synthetic-browser';
+   try{await saveCroppedPhoto();}finally{state.session.user.id=owner;api=original;}
+ });
+ assert.equal(await page.evaluate(()=>window.__stalePhotoWrites),0,'discard a photo if the account changed across native picker/editor');
  await page.locator('#photoActionsCloseV89').click();await page.locator('#photoActionsModalV89').waitFor({state:'hidden'});
  await passportPage.locator('[data-passport-action=details]').click();
  await passportPage.locator('.passport-inline-form [name=breed]').fill('Synthetic breed');
