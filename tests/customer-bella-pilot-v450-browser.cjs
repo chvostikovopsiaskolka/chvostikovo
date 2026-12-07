@@ -86,6 +86,27 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await passportPage.waitFor({state:'visible'});
  assert.equal(await passportPage.locator('.passport-vaccine').count(),3);
  assert.match(await passportPage.locator('.passport-identity').textContent(),/Bella/);
+ assert.equal(await page.locator('#bookingDogProfile > #designTicket.passport-embedded-pass').count(),dogs===1?1:0,'only the pilot single-dog overview embeds its existing pass card');
+ const shortcuts=await passportPage.locator('.passport-shortcuts button').evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().top));
+ assert.equal(shortcuts.length,2);assert(Math.abs(shortcuts[0]-shortcuts[1])<2,'report card and visits are side by side');
+ await passportPage.locator('[data-passport-action=photo]').click();
+ await page.locator('#photoActionsModalV89').waitFor({state:'visible'});
+ assert.equal(await page.locator('#dogDetailsModal').isVisible(),false,'photo pencil does not open dog information');
+ await page.locator('#photoActionsCloseV89').click();await page.locator('#photoActionsModalV89').waitFor({state:'hidden'});
+ await passportPage.locator('[data-passport-action=details]').click();
+ await passportPage.locator('.passport-inline-form [name=breed]').fill('Synthetic breed');
+ assert.equal(await page.locator('#dogDetailsModal').isVisible(),false,'fields edit inline without old profile modal');
+ await page.evaluate(()=>{const original=api;window.__passportSaved=[];api=body=>body.action==='save_dog'?(window.__passportSaved.push(body),Promise.resolve({data:{linked:true}})):original(body);});
+ await passportPage.locator('.passport-inline-form [type=submit]').click();
+ await passportPage.getByText('Synthetic breed',{exact:true}).waitFor();
+ const payload=await page.evaluate(()=>window.__passportSaved[0]);
+ assert(payload.dog_id===1&&payload.care_fields_version===2&&payload.dog_name==='Bella'&&!Object.hasOwn(payload,'vaccinations'),'same linked dog; no vaccination write');
+ await passportPage.locator('[data-passport-action=reminders]').click();
+ await passportPage.locator('.passport-reminders textarea').fill('Kontrola\nPoznámka');
+ await passportPage.locator('.passport-reminders button[type=submit]').click();
+ assert.deepEqual(await passportPage.locator('.passport-reminder-list li').allTextContents(),['Kontrola','Poznámka']);
+ assert(await passportPage.locator('.passport-reminders').evaluate(el=>el.nextElementSibling.matches('.passport-contact')),'personal notes precede owner details');
+
  assert.equal(await page.locator('.bottom-nav').isVisible(),true,'dedicated card keeps dock visible');
  const home=page.locator('#navBooking');
  assert.equal(await passportPage.evaluate(el=>Math.abs(el.getBoundingClientRect().bottom-innerHeight)<=1),true,'passport extends behind and below dock');
@@ -93,19 +114,27 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await contact.evaluate(el=>el.open),false,'contact details are collapsed initially');
  await contact.locator('summary').click();
  assert.equal(await contact.evaluate(el=>el.open),true);
+ await contact.locator('[data-passport-action=contact]').click();
+ await contact.locator('input[name=full_name]').fill('Synthetic Owner');
+ await contact.locator('input[name=phone]').fill('+421901123456');
+ await page.evaluate(()=>{const original=api;api=body=>body.action==='save_profile'?(window.__passportSaved.push(body),Promise.resolve({data:body})):original(body);});
+ await contact.locator('button[type=submit]').click();
+ await contact.getByText('Synthetic Owner',{exact:true}).waitFor();
+ assert.deepEqual(await page.evaluate(()=>window.__passportSaved[1]),{action:'save_profile',full_name:'Synthetic Owner',phone:'+421901123456'});
  await contact.locator('summary').click();
  assert.equal(await passportPage.locator('.passport-chart>div').count(),3);
  assert.equal(await passportPage.locator('.passport-vaccine [data-passport-vaccine]').count(),3);
  assert.match(await passportPage.locator('section:has(.passport-extra) .passport-extra').innerText(),/Doplnkové informácie.*Alergie.*Povaha/s);
  const vaccineRows=await passportPage.locator('.passport-vaccine').evaluateAll(rows=>rows.map(row=>{
   const meter=row.querySelector('progress').getBoundingClientRect(),cta=row.querySelector('button').getBoundingClientRect(),label=row.querySelector('.passport-vaccine-head');
-  return {full:Math.abs(meter.width-cta.width)<=1,beneath:cta.top>=meter.bottom,copy:label.textContent,overflow:label.scrollWidth>label.clientWidth};
+  return {full:Math.abs(meter.width-cta.width)<=1,beneath:cta.top>=meter.bottom,copy:label.textContent,overflow:label.scrollWidth>label.clientWidth,dot:getComputedStyle(row.querySelector('.passport-progress'),'::after').width==='9px'};
  }));
- for(const row of vaccineRows){assert(row.full&&row.beneath&&!row.overflow);assert.match(row.copy,/• .*Platné do.*Zostáva/s);}
+ for(const row of vaccineRows){assert(row.full&&row.beneath&&!row.overflow&&row.dot);assert.match(row.copy,/Platné do.*Zostáva/s);}
  await verifyValidityCycle(passportPage.locator('#passportVaccine-rabies .validity-cycle-v503'));
  const originalTheme=await page.locator('html').getAttribute('data-customer-theme');
  for(const theme of ['dark','light']){
   await page.locator('html').evaluate((el,value)=>el.setAttribute('data-customer-theme',value),theme);
+  assert.equal(await passportNav.locator('span').last().evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)','chosen dog record stays white in both themes');
   const inactive=await home.evaluate(el=>({label:getComputedStyle(el.lastElementChild).color,stroke:getComputedStyle(el.querySelector('path')).stroke}));
   assert.deepEqual(inactive,theme==='dark'?{label:'rgb(255, 244, 251)',stroke:'rgb(255, 244, 251)'}:{label:'rgb(32, 36, 42)',stroke:'rgb(32, 36, 42)'});
  }
@@ -113,6 +142,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await passportPage.locator('[data-passport-vaccine="rabies"]').click();
  const vaccineDialog=page.locator('#passportVaccineDialogV503');
  assert.equal(await vaccineDialog.locator('h2').textContent(),'Besnota');
+ assert.equal(await vaccineDialog.locator('.passport-existing-editor').count(),0,'single vaccine never links to the bundled editor');
  await page.evaluate(()=>document.dispatchEvent(new Event('chvo-native-back',{cancelable:true})));
  await vaccineDialog.waitFor({state:'detached'});
  assert(await passportPage.isVisible(),'native back dismisses only the vaccine dialog');
@@ -200,12 +230,15 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  }),'public pass right usage → paws → dashed line → marker and end-connected date below');
  const passCycle=page.locator('#designTicket .design-validity .validity-cycle-v503');
  assert.equal(await passCycle.locator('.validity-left-v503').textContent(),'Zostáva 26 dní');
- await verifyValidityCycle(passCycle);
+ // Inspect reduced-motion CSS before the separate timeline probe touches WAAPI.
+ // Chrome can retain an animation after a scripted pause/play even when CSS says none.
  await page.emulateMedia({reducedMotion:'reduce'});
  assert(await passCycle.locator('.validity-left-v503').isVisible(),'reduced motion presents both values without animation');
  assert(await passCycle.locator('.validity-date-v503').isVisible());
- assert.equal(await passCycle.evaluate(el=>el.querySelector('.validity-date-v503').getAnimations().length),0);
+ await page.waitForFunction(()=>matchMedia('(prefers-reduced-motion: reduce)').matches&&document.querySelector('#designTicket .validity-date-v503')?.getAnimations().length===0);
  await page.emulateMedia({reducedMotion:'no-preference'});
+ await page.waitForFunction(()=>document.querySelector('#designTicket .validity-date-v503')?.getAnimations().length===1);
+ await verifyValidityCycle(passCycle);
  assert(await meter.evaluate(el=>{const m=el.getBoundingClientRect(),b=el.nextElementSibling.getBoundingClientRect(),s=getComputedStyle(el,'::after'),track=getComputedStyle(el),top=m.top+parseFloat(track.borderTopWidth)+parseFloat(s.top);const right=m.right-parseFloat(track.borderRightWidth)-parseFloat(s.right);return parseFloat(s.width)===1&&parseFloat(s.width)===parseFloat(track.borderRightWidth)&&parseFloat(s.borderLeftWidth)===0&&parseFloat(s.borderRightWidth)===0&&top<=m.bottom&&top+parseFloat(s.height)>=b.top&&s.backgroundColor===track.borderRightColor&&Math.abs(right-b.right)<2;}),'one-pixel connector joins track outline and date badge without a thick bridge');
  assert.equal(await page.evaluate(()=>typeof window.customerPollOwnerPreviewV463),'undefined','no owner-only poll preview hook');
  assert.equal(await page.locator('#designTicket .design-pass-preview-v463').count(),0,'owner uses the same pass card as customers');

@@ -2683,3 +2683,77 @@ html[data-customer-theme=dark].customer-design #bookingTab #designNearest #desig
 @media(prefers-reduced-motion:reduce){
  .validity-cycle-v503>span{grid-area:auto;animation:none;visibility:visible}
 }
+
+/* v506: use the calendar's original light orange everywhere on the light dock. */
+html:not([data-customer-theme=dark]).customer-design.booking-dock-v485 .bottom-nav
+ :is(#navBooking:is(.active,[aria-current=page]),#bookingDockDogV485:is([aria-expanded=true],[aria-current=page]),#bookingDockSettingsV485[aria-expanded=true],#customerMessagesV363[aria-current=page]){
+ background:var(--booking-active-orange)!important;color:#fff!important;
+}
+html:not([data-customer-theme=dark]).customer-design.booking-dock-v485:not([data-dock-screen]) .bottom-nav #navBooking:is(.active,[aria-current=page]){
+ background:var(--booking-active-orange)!important;color:#fff!important;
+}
+html:not([data-customer-theme=dark]).customer-design.booking-dock-v485[data-dock-screen] .bottom-nav #navBooking{background:transparent!important;color:#20242a!important}
+html:not([data-customer-theme=dark]).customer-design.booking-dock-v485:not([data-dock-screen]) .bottom-nav #navBooking :is(span,svg),
+html:not([data-customer-theme=dark]).customer-design.booking-dock-v485[data-dock-screen=dog] .bottom-nav #bookingDockDogV485,
+html:not([data-customer-theme=dark]).customer-design.booking-dock-v485[data-dock-screen=passport] .bottom-nav #bookingDockDogV485,
+html:not([data-customer-theme=dark]).customer-design.booking-dock-v485[data-dock-screen=settings] .bottom-nav #bookingDockSettingsV485,
+html:not([data-customer-theme=dark]).customer-design.booking-dock-v485[data-dock-screen=messages] .bottom-nav #customerMessagesV363,
+html[data-customer-theme=dark].customer-design.booking-dock-v485:is([data-dock-screen=dog],[data-dock-screen=passport]) .bottom-nav #bookingDockDogV485{
+ color:#fff!important;text-shadow:0 1px 2px #5a2509,0 0 1px #5a2509;
+}
+html:not([data-customer-theme=dark]).customer-design.booking-dock-v485[data-dock-screen=messages] .bottom-nav #customerMessagesV363,
+html:not([data-customer-theme=dark]).customer-design.booking-dock-v485:is([data-dock-screen=dog],[data-dock-screen=passport],[data-dock-screen=settings]) .bottom-nav :is(#bookingDockDogV485,#bookingDockSettingsV485):is([aria-expanded=true],[aria-current=page]){
+ background:var(--booking-active-orange)!important;
+}
+html.customer-design.booking-dock-v485:is([data-dock-screen=dog],[data-dock-screen=passport]) .bottom-nav #bookingDockDogV485>span:last-child{color:#fff!important}
+html:not([data-customer-theme=dark]).customer-design #bookingTab #bookingDogProfile[data-passport-overview] #customerPassportOpenV500{
+ background:var(--booking-active-orange);color:#fff;text-shadow:0 1px 2px #5a2509,0 0 1px #5a2509;
+}
+
+/* Bellin pilot only. Keep the familiar photo and read-only pass numbers. */
+html.customer-design #bookingTab #bookingDogProfile[data-passport-overview]:not(.dual-dog-v241){grid-template-columns:minmax(0,40fr) minmax(0,60fr)!important}
+#bookingDogProfile[data-passport-overview]>#designTicket.passport-embedded-pass{
+ grid-column:1/-1;width:100%;margin:1px 0 0;min-width:0;box-sizing:border-box;
+}
+#customerPassportOverviewV501 .passport-overview-status{
+ border-color:#d3adca;background:linear-gradient(145deg,#fff8fc,#eed1e6 98%);
+ box-shadow:inset 0 1px 0 #ffffff80,0 2px 6px #7142601c;
+}
+html[data-customer-theme=dark] #customerPassportOverviewV501 .passport-overview-status{border-color:#80677f;background:linear-gradient(145deg,#514052,#392e40)}
+html[data-customer-theme=dark] #customerPassportOverviewV501 [data-status=soon]{border-color:#786044;background:linear-gradient(145deg,#534035,#3c302b)}
+#customerPassportPageV500{inset:0;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+#customerPassportV500 .passport-identity{padding-bottom:14px;border-bottom:1px solid var(--passport-border)}
+#customerPassportV500 .passport-portrait .passport-edit{
+ inset:auto 0 0 auto;color:white;background:transparent;border:0;filter:drop-shadow(0 1px 3px #241424);
+}
+#customerPassportV500 .passport-shortcuts{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;justify-items:stretch}
+#customerPassportV500 .passport-shortcuts button{
+ justify-content:center;padding:6px;border:1px solid var(--passport-border);border-radius:11px;background:var(--passport-surface);
+ box-shadow:0 3px 8px #2c17211b;line-height:1.2;
+}
+#customerPassportV500 .passport-vaccine-head{justify-content:space-between}
+#customerPassportV500 .passport-validity{margin-inline-start:auto;text-align:end}
+#customerPassportV500 .passport-progress{position:relative;margin-block:3px;--passport-dot:var(--passport-fill)}
+#customerPassportV500 .passport-vaccine:is([data-status=soon],[data-status=expired]) .passport-progress{--passport-dot:var(--passport-near)}
+#customerPassportV500 .passport-progress::after{
+ content:"";position:absolute;top:50%;inset-inline-start:clamp(4.5px,var(--passport-progress),calc(100% - 4.5px));width:9px;height:9px;
+ transform:translate(-50%,-50%);border-radius:50%;background:var(--passport-dot);pointer-events:none;
+}
+#customerPassportV500 .passport-vet-section{background:#f4ecfa;border-color:#cfbcdf}
+html[data-customer-theme=dark] #customerPassportV500 .passport-vet-section{background:#403044;border-color:#785d7b}
+#customerPassportV500 .passport-reminder-list{padding-inline-start:21px;margin:6px 0}
+#customerPassportV500 .passport-reminder-list li{margin-block:5px;line-height:1.35;overflow-wrap:anywhere}
+#customerPassportV500 .passport-reminder-list li::marker{color:var(--passport-chart)}
+#customerPassportV500 .passport-reminder-empty{margin:8px 0 0;color:var(--passport-muted);font-size:.84rem}
+#customerPassportV500 .passport-field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+#customerPassportV500 form label{display:grid;gap:4px;min-width:0;font-size:.81rem}
+#customerPassportV500 form label:has(textarea){grid-column:1/-1}
+#customerPassportV500 form :is(input,textarea,select){
+ width:100%;min-width:0;min-height:44px;box-sizing:border-box;font:inherit;color:inherit;
+ background:var(--passport-cell);border:1px solid var(--passport-border);border-radius:9px;padding:8px;
+}
+#customerPassportV500 .passport-edit-actions{display:flex;gap:8px;justify-content:flex-end}
+#customerPassportV500 [role=status]{margin:4px 0;color:var(--passport-muted);font-size:.82rem}
+#customerPassportV500 .passport-legacy-vaccines{margin-block-start:12px;width:100%;font-size:.77rem}
+#customerPassportV500 [hidden]{display:none!important}
+html[data-dock-screen=passport] :is(#photoActionsModalV89,#photoCropModal){z-index:12500}
