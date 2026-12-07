@@ -78,7 +78,8 @@ async function customerUpdateV477(browser,engine,dogs,width){
    assert(await noTransport.evaluate(b=>b.matches(':focus-visible')&&getComputedStyle(b).outlineWidth==='2px'));
    await expect(noTransport).toBeVisible();
    const selectedTransportPaint=el=>{const s=getComputedStyle(el);const fill=getComputedStyle(el,'::before');return [fill.backgroundColor,s.color,s.textShadow,parseFloat(s.webkitTextStrokeWidth),parseFloat(fill.top),parseFloat(fill.bottom)];};
-   const expectedTransportPaint=['rgb(255, 116, 22)','rgb(255, 255, 255)','none',0,5,5];
+   const expectedTransportPaint=['rgb(255, 116, 22)','rgb(255, 255, 255)','none',0,9,9];
+   assert(await group.evaluate(el=>el.getBoundingClientRect().width<=124&&[...el.querySelectorAll('button > span')].every(c=>getComputedStyle(c).whiteSpace==='nowrap')),'compact transport controls keep one line');
    const activeDockOrange=await page.locator('#navBooking').evaluate(el=>getComputedStyle(el).backgroundColor);
    assert.equal(activeDockOrange,'rgb(255, 116, 22)','active booking dock remains unchanged');
    assert.deepEqual(await noTransport.evaluate(selectedTransportPaint),expectedTransportPaint);
@@ -96,8 +97,8 @@ async function customerUpdateV477(browser,engine,dogs,width){
     await expect(submit).toHaveClass(/booking-swipe-drag-v474/);
     assert.equal(await submit.evaluate(el=>el.style.getPropertyValue('--booking-swipe-fill-v476')),'','initial press has no fill');
     await page.mouse.move(x+18,y);
-    const paint=await submit.evaluate(el=>({fill:parseFloat(el.style.getPropertyValue('--booking-swipe-fill-v476')),position:parseFloat(el.style.getPropertyValue('--booking-swipe-x-v474')),travel:el.getBoundingClientRect().width-54,opacity:Number(getComputedStyle(el).opacity),filter:getComputedStyle(el).filter}));
-    assert(Math.abs(paint.fill-18/paint.travel*100)<1&&Math.abs(paint.position-18)<1,JSON.stringify(paint));assert.equal(paint.opacity,1);assert.equal(paint.filter,'none');
+    const paint=await submit.evaluate(el=>({fill:parseFloat(el.style.getPropertyValue('--booking-swipe-fill-v476')),position:parseFloat(el.style.getPropertyValue('--booking-swipe-x-v474')),travel:el.getBoundingClientRect().width-parseFloat(getComputedStyle(el,'::before').width),width:parseFloat(getComputedStyle(el,'::before').width),edge:parseFloat(getComputedStyle(el,'::before').left)+parseFloat(getComputedStyle(el).borderLeftWidth),opacity:Number(getComputedStyle(el).opacity),filter:getComputedStyle(el).filter}));
+    assert(Math.abs(paint.fill-18/paint.travel*100)<1&&Math.abs(paint.position-18)<1,JSON.stringify(paint));assert(paint.width>=60&&Math.abs(paint.edge)<1,'wider handle must meet left edge');assert.equal(paint.opacity,1);assert.equal(paint.filter,'none');
     await page.mouse.up();
     assert.equal(await page.evaluate(()=>window.__submitCallsV477),0,'short drag does not submit');
     assert.equal(await submit.evaluate(el=>el.style.getPropertyValue('--booking-swipe-fill-v476')),'','cancel restores ready fill');

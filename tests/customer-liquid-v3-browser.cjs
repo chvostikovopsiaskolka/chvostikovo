@@ -678,7 +678,7 @@ const days=Array.from({length:31},(_,i)=>new Date(Date.UTC(2026,11,i+1))).filter
     assert(contrast(ink,bg)>=4.5,'dark selected date contrast');
     const calendarColors=await cell('07').evaluate(e=>[getComputedStyle(e.querySelector('strong')).color,getComputedStyle(e).backgroundColor]);
     assert(contrast(...calendarColors)>=4.5,'dark selected calendar tile date contrast');
-    assert.equal(calendarColors[1],'rgb(240, 176, 209)','selected dates have a rose surface only in dark mode');
+    assert.equal(calendarColors[1],'rgb(72, 52, 66)','selected dark dates use the approved muted plum surface with a rose border');
 
    }
    const heading=page.locator('#bookingPickerDaysV37 .calendar-month-v438').first();
@@ -696,7 +696,7 @@ const days=Array.from({length:31},(_,i)=>new Date(Date.UTC(2026,11,i+1))).filter
    assert(await monthRail.evaluate(el=>el.scrollLeft>0),'January stays reachable with the tray open');
    await monthControls.first().evaluate(b=>b.click());
    assert.equal(await monthRail.evaluate(el=>el.scrollLeft),0);
-   assert.equal(await page.locator('#bookingPickerSubmitV37').evaluate(e=>parseFloat(getComputedStyle(e,'::before').width)),54);
+   assert.equal(await page.locator('#bookingPickerSubmitV37').evaluate(e=>parseFloat(getComputedStyle(e,'::before').width)),62);
 
    // 320 stays in one row with a wider fallback font; the wider iPhone
    // viewport also has a stronger font stress because its text scales up.
@@ -705,7 +705,7 @@ const days=Array.from({length:31},(_,i)=>new Date(Date.UTC(2026,11,i+1))).filter
    const layouts=await list.locator('.selected-day-single-v499').evaluateAll(rows=>rows.map(row=>{
     const d=row.querySelector('time'),p=row.querySelector('.selected-pass-badge-v462'),taxi=row.querySelector('.taxi-switch-v479'),box=e=>e.getBoundingClientRect();
     const [a,b,c]=[d,p,taxi].map(box),r=box(row);
-    return {geometry:[a,b,c,r].map(x=>[x.left,x.right,x.width,x.height]),cli:taxi.clientWidth,scroll:taxi.scrollWidth,buttons:[...taxi.children].map(e=>[box(e).width,box(e).height]),date:d.textContent,badge:p.textContent,sameLine:Math.abs((a.y+a.height/2)-(b.y+b.height/2))<2&&Math.abs((a.y+a.height/2)-(c.y+c.height/2))<2,
+    return {geometry:[a,b,c,r].map(x=>[x.left,x.right,x.width,x.height]),cli:taxi.clientWidth,scroll:taxi.scrollWidth,buttons:[...taxi.children].map(e=>{const span=e.querySelector('span');return [box(e).width,box(e).height,e.scrollWidth,span?.scrollWidth,span?getComputedStyle(span).fontSize:null,span?getComputedStyle(span).letterSpacing:null]}),date:d.textContent,badge:p.textContent,sameLine:Math.abs((a.y+a.height/2)-(b.y+b.height/2))<2&&Math.abs((a.y+a.height/2)-(c.y+c.height/2))<2,
      room:a.right<=b.left&&b.right<=c.left&&c.right<=r.right&&taxi.scrollWidth<=taxi.clientWidth+1&&[...taxi.children].every(e=>box(e).height>=44&&box(e).width>=44)};
    }));
    assert.equal(layouts.length,4);
