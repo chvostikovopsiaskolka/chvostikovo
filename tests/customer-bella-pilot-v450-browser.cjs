@@ -9,7 +9,7 @@ assert.match(design,/BELLA_ASSISTANT_ACCOUNT_SHA256_V457=''/,'no assistant accou
 const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{64}'/,"BELLA_PILOT_ACCOUNT_SHA256_V450='"+createHash('sha256').update(preview).digest('hex')+"'").replace("BELLA_ASSISTANT_ACCOUNT_SHA256_V457=''","BELLA_ASSISTANT_ACCOUNT_SHA256_V457='"+hash+"'");
 (async()=>{
  let browser;try{
- browser=await engine.launch(engine===webkit?{headless:true}:{headless:true,args:['--no-sandbox']});
+ browser=await engine.launch(engine===webkit?{headless:true,executablePath:process.env.WEBKIT_PATH||undefined}:{headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
  for(const dogs of [1,2])for(const width of [320,390]){
  const context=await browser.newContext({viewport:{width,height:844},hasTouch:true,serviceWorkers:'block',...(engine===webkit?{userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1'}:{})}),page=await context.newPage(),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
@@ -35,6 +35,16 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    },null,{timeout:5000});
    try{return (await handle.jsonValue()).color;}finally{await handle.dispose();}
  }
+ const verifyValidityCycle=async(locator)=>{
+  assert.deepEqual(await locator.evaluate(el=>{
+   const d=el.querySelector('.validity-date-v503'),l=el.querySelector('.validity-left-v503');
+   const animations=[...d.getAnimations(),...l.getAnimations()];
+   const phase=ms=>{for(const a of animations){a.pause();a.currentTime=ms;}return [getComputedStyle(d).visibility,getComputedStyle(l).visibility,el.getBoundingClientRect().width];};
+   const first=phase(5999),second=phase(6000),again=phase(12000);
+   for(const a of animations){a.currentTime=0;a.play();}
+   return {first:first.slice(0,2),second:second.slice(0,2),again:again.slice(0,2),steady:first[2]===second[2]&&second[2]===again[2]};
+  }),{first:['visible','hidden'],second:['hidden','visible'],again:['visible','hidden'],steady:true});
+ };
  const count=()=>page.locator('#customerBellaPilotV450').count();
  const meter=page.locator('#designTicket .design-pass-meter-v452');
  await meter.waitFor({state:'visible'});
@@ -68,11 +78,45 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await passportTrigger.waitFor({state:'visible'});
  assert.equal(await page.locator('#customerPassportOverviewV501 button').count(),3,'only Bella sees three passport cards');
  assert.match(await passportNav.innerText(),/Preukaz psa/);
+ if(dogs===1){
+  const photo=await page.locator('#bookingDogAvatar').boundingBox(),name=await page.locator('#designDogName').boundingBox(),cta=await passportTrigger.boundingBox();
+  assert(photo&&name&&cta&&Math.abs(photo.y-name.y)<2&&Math.abs(photo.y+photo.height-cta.y-cta.height)<2,'portrait aligns from name to lower edge of overview CTA');
+ }
  await passportNav.click();
  await passportPage.waitFor({state:'visible'});
  assert.equal(await passportPage.locator('.passport-vaccine').count(),3);
  assert.match(await passportPage.locator('.passport-identity').textContent(),/Bella/);
  assert.equal(await page.locator('.bottom-nav').isVisible(),true,'dedicated card keeps dock visible');
+ const home=page.locator('#navBooking');
+ assert.equal(await passportPage.evaluate(el=>Math.abs(el.getBoundingClientRect().bottom-innerHeight)<=1),true,'passport extends behind and below dock');
+ const contact=passportPage.locator('.passport-contact');
+ assert.equal(await contact.evaluate(el=>el.open),false,'contact details are collapsed initially');
+ await contact.locator('summary').click();
+ assert.equal(await contact.evaluate(el=>el.open),true);
+ await contact.locator('summary').click();
+ assert.equal(await passportPage.locator('.passport-chart>div').count(),3);
+ assert.equal(await passportPage.locator('.passport-vaccine [data-passport-vaccine]').count(),3);
+ assert.match(await passportPage.locator('section:has(.passport-extra) .passport-extra').innerText(),/Doplnkové informácie.*Alergie.*Povaha/s);
+ const vaccineRows=await passportPage.locator('.passport-vaccine').evaluateAll(rows=>rows.map(row=>{
+  const meter=row.querySelector('progress').getBoundingClientRect(),cta=row.querySelector('button').getBoundingClientRect(),label=row.querySelector('.passport-vaccine-head');
+  return {full:Math.abs(meter.width-cta.width)<=1,beneath:cta.top>=meter.bottom,copy:label.textContent,overflow:label.scrollWidth>label.clientWidth};
+ }));
+ for(const row of vaccineRows){assert(row.full&&row.beneath&&!row.overflow);assert.match(row.copy,/• .*Platné do.*Zostáva/s);}
+ await verifyValidityCycle(passportPage.locator('#passportVaccine-rabies .validity-cycle-v503'));
+ const originalTheme=await page.locator('html').getAttribute('data-customer-theme');
+ for(const theme of ['dark','light']){
+  await page.locator('html').evaluate((el,value)=>el.setAttribute('data-customer-theme',value),theme);
+  const inactive=await home.evaluate(el=>({label:getComputedStyle(el.lastElementChild).color,stroke:getComputedStyle(el.querySelector('path')).stroke}));
+  assert.deepEqual(inactive,theme==='dark'?{label:'rgb(255, 244, 251)',stroke:'rgb(255, 244, 251)'}:{label:'rgb(32, 36, 42)',stroke:'rgb(32, 36, 42)'});
+ }
+ await page.locator('html').evaluate((el,value)=>value===null?el.removeAttribute('data-customer-theme'):el.setAttribute('data-customer-theme',value),originalTheme);
+ await passportPage.locator('[data-passport-vaccine="rabies"]').click();
+ const vaccineDialog=page.locator('#passportVaccineDialogV503');
+ assert.equal(await vaccineDialog.locator('h2').textContent(),'Besnota');
+ await page.evaluate(()=>document.dispatchEvent(new Event('chvo-native-back',{cancelable:true})));
+ await vaccineDialog.waitFor({state:'detached'});
+ assert(await passportPage.isVisible(),'native back dismisses only the vaccine dialog');
+ await passportPage.evaluate(el=>el.scrollTop=0);
  if(engine===webkit){
   const syntheticSwipe=async(x)=>passportPage.evaluate((target,x)=>{
    for(const [type,dx] of [['touchstart',0],['touchmove',95],['touchend',95]]){
@@ -85,6 +129,45 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
   await syntheticSwipe(10);
  }else await page.locator('#customerPassportBackV500').click();
  assert.equal(await passportPage.count(),0,'closing the passport removes the private content');
+ await page.evaluate(()=>{state.data.vaccinations.find(v=>v.dog_id===1&&v.vaccination_type==='rabies').valid_until='2026-12-10';renderAll();});
+ assert.equal(await page.locator('#customerPassportOverviewV501 button').count(),1,'only the vaccine requiring attention appears when others remain valid');
+ const warning=page.locator('#customerPassportOverviewV501 [data-vaccine=rabies]');
+ assert.equal(await warning.locator('svg path').count(),2,'triangle includes exclamation mark');
+ if(dogs===1){
+  for(const id of ['#bookingVaccinationStatus','#bookingVisitCount','#bookingGradebook'])assert.equal(await page.locator(id).isVisible(),false,'legacy detail row stays hidden');
+ }
+ if(dogs===2){
+  assert(await page.locator('[data-dog-panel="2"] .dual-dog-status-v254').isVisible(),'non-pilot dog retains its legacy status');
+  assert(await page.locator('[data-dog-panel="2"] .dual-dog-visits-v254').isVisible(),'non-pilot dog retains visit access');
+ }
+ await warning.click();
+ assert.equal(await page.locator('#dogDetailsModal').isVisible(),false,'passport button does not activate the dual-dog editor');
+ await page.locator('#passportVaccineDialogV503[open]').waitFor();
+ assert.equal(await page.locator('#passportVaccineDialogV503 h2').textContent(),'Besnota');
+ await page.locator('#passportVaccineDialogV503 header button').click();
+ await page.locator('#customerPassportBackV500').click();
+ await page.evaluate(()=>{state.data.vaccinations.find(v=>v.dog_id===1&&v.vaccination_type==='rabies').valid_until='2099-12-31';renderAll();});
+ for(const [scenario,date,tone,eligible] of [['no L4',undefined,'valid',true],['L4 missing date',null,'missing',false],['L4 expired','2026-11-27','expired',false],['L4 expires in 21 days','2026-12-19','soon',true]]){
+  assert.equal(await page.evaluate(date=>{
+   state.data.vaccinations=state.data.vaccinations.filter(v=>v.vaccination_type!=='lepto_l4');
+   if(date!==undefined)state.data.vaccinations.push({dog_id:1,vaccination_type:'lepto_l4',valid_until:date});
+   renderAll();
+   return customerVaccinationsBookingEligibleV470(selectedDog());
+  },date),eligible,scenario+' leaves existing booking eligibility unchanged');
+  const infectious=page.locator('#customerPassportOverviewV501 [data-vaccine=infectious]');
+  assert.equal(await infectious.getAttribute('data-status'),tone,scenario+' overview badge');
+  await passportTrigger.click();
+  const panel=passportPage.locator('#passportVaccine-infectious');
+  assert.equal(await panel.getAttribute('data-status'),tone);
+  if(tone==='missing')assert.equal(await panel.locator('progress').count(),0);
+  if(tone==='soon')assert.match(await panel.locator('.validity-left-v503').textContent(),/Zostáva 21 dní/);
+  await panel.getByRole('button',{name:'Aktualizovať očkovanie'}).click();
+  assert.equal(await page.locator('#passportVaccineDialogV503 h2').textContent(),'Infekčné');
+  if(tone==='missing')assert.match(await page.locator('#passportVaccineDialogV503 p').innerText(),/leptospiróza/i);
+  await page.locator('#passportVaccineDialogV503 header button').click();
+  await page.locator('#customerPassportBackV500').click();
+ }
+ await page.evaluate(()=>{state.data.vaccinations=state.data.vaccinations.filter(v=>v.vaccination_type!=='lepto_l4');renderAll();});
  if(dogs===2){
    await page.evaluate(()=>{state.selectedDogId=2;renderAll()});
    assert.equal(await passportTrigger.count(),0,'other dog does not gain access to Bella passport');
@@ -115,9 +198,14 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const r=el.closest('#designTicket'),head=r.querySelector('.design-ticket-head'),paws=r.querySelector('.design-paws'),usage=r.querySelector('.design-ticket-usage'),badge=r.querySelector('.design-validity'),m=el.getBoundingClientRect(),b=badge.getBoundingClientRect();
    return head.nextElementSibling===usage&&usage.nextElementSibling===paws&&paws.nextElementSibling===el&&el.nextElementSibling===badge&&getComputedStyle(paws).borderBottomStyle==='dashed'&&getComputedStyle(usage).justifyContent==='flex-end'&&b.top-m.bottom>=4&&b.top-m.bottom<=7&&Math.abs(b.right-m.right)<2&&getComputedStyle(badge,'::before').content==='none'&&getComputedStyle(el,'::after').content!=='none'&&getComputedStyle(el.firstElementChild,'::after').content!=='none'&&getComputedStyle(badge).backgroundColor!=='rgba(0, 0, 0, 0)';
  }),'public pass right usage → paws → dashed line → marker and end-connected date below');
- assert(await meter.locator('.design-pass-remaining-v462').isVisible());
- assert.equal(await meter.locator('.design-pass-remaining-v462').textContent(),'Zostávajú 3 týždne');
- assert(await meter.evaluate(el=>{const hint=getComputedStyle(el.querySelector('.design-pass-remaining-v462')),date=getComputedStyle(el.nextElementSibling);return parseFloat(date.fontSize)===11&&parseFloat(date.fontSize)-parseFloat(hint.fontSize)<=1&&Number(date.fontWeight)<Number(hint.fontWeight); }),'expiry typography stays balanced with remaining weeks');
+ const passCycle=page.locator('#designTicket .design-validity .validity-cycle-v503');
+ assert.equal(await passCycle.locator('.validity-left-v503').textContent(),'Zostáva 26 dní');
+ await verifyValidityCycle(passCycle);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ assert(await passCycle.locator('.validity-left-v503').isVisible(),'reduced motion presents both values without animation');
+ assert(await passCycle.locator('.validity-date-v503').isVisible());
+ assert.equal(await passCycle.evaluate(el=>el.querySelector('.validity-date-v503').getAnimations().length),0);
+ await page.emulateMedia({reducedMotion:'no-preference'});
  assert(await meter.evaluate(el=>{const m=el.getBoundingClientRect(),b=el.nextElementSibling.getBoundingClientRect(),s=getComputedStyle(el,'::after'),track=getComputedStyle(el),top=m.top+parseFloat(track.borderTopWidth)+parseFloat(s.top);const right=m.right-parseFloat(track.borderRightWidth)-parseFloat(s.right);return parseFloat(s.width)===1&&parseFloat(s.width)===parseFloat(track.borderRightWidth)&&parseFloat(s.borderLeftWidth)===0&&parseFloat(s.borderRightWidth)===0&&top<=m.bottom&&top+parseFloat(s.height)>=b.top&&s.backgroundColor===track.borderRightColor&&Math.abs(right-b.right)<2;}),'one-pixel connector joins track outline and date badge without a thick bridge');
  assert.equal(await page.evaluate(()=>typeof window.customerPollOwnerPreviewV463),'undefined','no owner-only poll preview hook');
  assert.equal(await page.locator('#designTicket .design-pass-preview-v463').count(),0,'owner uses the same pass card as customers');
@@ -127,7 +215,6 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert(await page.locator('#designTicket .design-paws').evaluate(el=>{const rs=[...el.children].map(c=>c.getBoundingClientRect());return rs.length===20&&Math.abs(rs[0].top-rs[9].top)<1&&rs[10].top>rs[0].bottom&&Math.abs(rs[10].top-rs[19].top)<1&&el.scrollWidth<=el.clientWidth+1;}),'20 paws fit two rows');
  await page.evaluate(()=>{state.data.passes[0].total_entries=10;renderAll();});
  assert.equal(await page.locator('#designTicket .design-paws>span').count(),10);
- assert(await meter.locator('.design-pass-remaining-v462').evaluate(el=>{const h=el.getBoundingClientRect(),m=el.parentElement.getBoundingClientRect();const b=el.closest('#designTicket').querySelector('.design-validity').getBoundingClientRect();return Math.abs(h.left-m.left)<2&&h.top>=m.bottom&&Math.abs(h.top-b.top)<2&&h.right<=b.left-1}),'time hint left and expiry right on the same row without overlap');
 
  await previewFirst.click();
  const article460=page.locator('#customerBulletinArticleV229');
@@ -241,7 +328,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    return {badge:style.backgroundColor,fill:getComputedStyle(el.firstElementChild).backgroundColor,contrast:(channels[1]+.05)/(channels[0]+.05)};
   });
   await assertConnected();
-  assert.equal(completed.fill,theme==='dark'?'rgb(203, 149, 110)':'rgb(181, 92, 39)','the progress fill stays orange even when the pass is expiring');
+  assert.equal(completed.fill,theme==='dark'?'rgb(255, 179, 124)':'rgb(182, 40, 73)','approaching expiry uses muted orange on dark and red on light');
   assert.notEqual(completed.fill,completed.badge,'expiry stays distinguishable on the date badge alone');
   assert(completed.contrast>=4.5,'filled date text remains readable in '+theme);
  }

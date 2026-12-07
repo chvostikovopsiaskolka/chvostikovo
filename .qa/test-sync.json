@@ -1,15 +1,15 @@
 {
   "version": 1,
-  "base": "6aa25f07c17d881741ca39506249e58be15d3fd1",
-  "fingerprint": "bb52f36a8272c4b8a43dfcf06f513686f3ed8ba1a48b51ce4de6c643050bcc0c",
+  "base": "1947713353709c8240c880346cc5509079deeeb2",
+  "fingerprint": "2a57cc9ece10b61b4780cef96efe798b238e1278df4a0085e25aa57b0cad7ecb",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "PWA v502: charcoal Overview icon parity, dock layout for direct message notification, visually compact transport and raised announcement card. Preserve late-booking modal payload and interactions, pending/success/confirmation, dark and light state, 44px targets, pink selection, owner-only passport, service worker parity.",
+  "scopeEvidence": "PWA v503: Bellin private passport per approved preview; full viewport and clickable vaccine details; all-user dark dock and alternating exact days/date for dated passes. Preserve vaccine/booking eligibility, account/dog boundaries, transport selection, safe areas and native Back. No server, DB, notification or Play release changes.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "0856a01e8d49cb8dc93160628ba935ba036abf03",
-    "route": "CHV-MESSAGES",
+    "snapshotSha": "b7cecbfdea995296d3af5408be2b87a6745ba7d5",
+    "route": "CHV-PWA",
     "applied": [
       {
         "reference": "QA-SCOPE-01",
@@ -146,9 +146,11 @@
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
-      "status": "current",
-      "digest": "065a29615f0451dfa85e75c5f58a3cb1c835e2cef467b7abae79ed64f6933c56",
-      "evidence": "Current fixture retained unchanged from exact production base."
+      "status": "updated",
+      "digest": "d15dfbd98ab6768343df2dc3f07d3eb5ed6528784c03b757fec1473b0210dd39",
+      "evidence": "Retain scoped owner/dog tests, status and booking-eligibility guards, dual-dog normal actions, native Back and pass meter. Verify layout and full-width vaccine actions, six-second expiry/day rotation and reduced motion.",
+      "approvedContract": "Retain scoped owner/dog tests, status and booking-eligibility guards, dual-dog normal actions, native Back and pass meter. Verify layout and full-width vaccine actions, six-second expiry/day rotation and reduced motion.",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-compact-booking-v437.cjs",
@@ -164,11 +166,9 @@
     },
     {
       "path": "tests/customer-en-nav-bulletins-v422-browser.cjs",
-      "status": "updated",
+      "status": "current",
       "digest": "e3eb4ae34fa1bdcf6979760c3561874ea24c67a8f681f7882eadb0d89447aa65",
-      "evidence": "Assert the tighter painted transport shape and max width without changing hit target, label, focus or booking checks.",
-      "approvedContract": "Assert the tighter painted transport shape and max width without changing hit target, label, focus or booking checks.",
-      "securityPreserved": true
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-en-ui-v420-browser.cjs",
@@ -208,11 +208,9 @@
     },
     {
       "path": "tests/customer-inbox-browser-v363.cjs",
-      "status": "updated",
+      "status": "current",
       "digest": "6ee6ff0a7ecbb0643a90fa2ebe3a1e361026be3158c7b4337b29ec0360deb5d6",
-      "evidence": "Verify real notification entry and same dock geometry, navigation closes chat; preserve late-booking modal and isolation.",
-      "approvedContract": "Verify real notification entry and same dock geometry, navigation closes chat; preserve late-booking modal and isolation.",
-      "securityPreserved": true
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-inbox-v363.cjs",
@@ -240,11 +238,9 @@
     },
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
-      "status": "updated",
+      "status": "current",
       "digest": "fb37edb18304e6c3bcff315e5041dfd2632024fae6f403a31367b9dcbf5cc128",
-      "evidence": "Verify rendered active icon and text use the same readable dark color and card is differentiated; keep all existing keyboard, login and notice assertions.",
-      "approvedContract": "Verify rendered active icon and text use the same readable dark color and card is differentiated; keep all existing keyboard, login and notice assertions.",
-      "securityPreserved": true
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-liquid-v3.cjs",
