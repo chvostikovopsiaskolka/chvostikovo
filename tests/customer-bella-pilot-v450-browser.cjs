@@ -11,7 +11,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  let browser;try{
  browser=await engine.launch(engine===webkit?{headless:true}:{headless:true,args:['--no-sandbox']});
  for(const dogs of [1,2])for(const width of [320,390]){
- const context=await browser.newContext({viewport:{width,height:844},hasTouch:true,serviceWorkers:'block'}),page=await context.newPage(),errors=[];
+ const context=await browser.newContext({viewport:{width,height:844},hasTouch:true,serviceWorkers:'block',...(engine===webkit?{userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1'}:{})}),page=await context.newPage(),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',async route=>{
  const url=new URL(route.request().url()),f=path.join(process.cwd(),url.pathname==='/'?'index.html':url.pathname);
@@ -40,6 +40,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await meter.waitFor({state:'visible'});
  assert.equal(await page.locator('#designTicket').evaluate(el=>el.classList.contains('design-pass-stack-v459')),true,'public pass stack for ordinary account');
  assert.equal(await count(),0,'ordinary account has no Bella');
+ assert.equal(await page.locator('#customerPassportOpenV500,#customerPassportPageV500,#customerPassportOverviewV501').count(),0,'ordinary accounts cannot access pilot UI');
  assert.equal(await page.locator('#designTicket .design-pass-preview-v463').count(),0,'ordinary account has no owner sample');
  await page.evaluate(()=>{window.openBookingPickerV37();window.customerDesignRefreshCalendarV351()});
  assert.equal(await page.locator('.bella-capacity-v450').count(),dogs===2?2:3,'public strips only on days with enough places for selected dogs');
@@ -61,6 +62,36 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await meter.waitFor({state:'visible'});
  await page.waitForFunction(()=>document.documentElement.classList.contains('overview-pilot-active-v457'));
  assert.equal(await count(),0,'overview-only account has no Bella');
+ const passportTrigger=page.locator('#customerPassportOpenV500');
+ const passportPage=page.locator('#customerPassportPageV500');
+ const passportNav=page.locator('#bookingDockDogV485');
+ await passportTrigger.waitFor({state:'visible'});
+ assert.equal(await page.locator('#customerPassportOverviewV501 button').count(),3,'only Bella sees three passport cards');
+ assert.match(await passportNav.innerText(),/Preukaz psa/);
+ await passportNav.click();
+ await passportPage.waitFor({state:'visible'});
+ assert.equal(await passportPage.locator('.passport-vaccine').count(),3);
+ assert.match(await passportPage.locator('.passport-identity').textContent(),/Bella/);
+ assert.equal(await page.locator('.bottom-nav').isVisible(),true,'dedicated card keeps dock visible');
+ if(engine===webkit){
+  const syntheticSwipe=async(x)=>passportPage.evaluate((target,x)=>{
+   for(const [type,dx] of [['touchstart',0],['touchmove',95],['touchend',95]]){
+    const t={identifier:3,clientX:x+dx,clientY:100},event=new Event(type,{bubbles:true,cancelable:true});
+    Object.defineProperties(event,{touches:{value:type==='touchend'?[]:[t]},changedTouches:{value:[t]}});
+    target.dispatchEvent(event);
+   }
+  },x);
+  await syntheticSwipe(56);assert(await passportPage.isVisible(),'iOS gesture from middle is not back');
+  await syntheticSwipe(10);
+ }else await page.locator('#customerPassportBackV500').click();
+ assert.equal(await passportPage.count(),0,'closing the passport removes the private content');
+ if(dogs===2){
+   await page.evaluate(()=>{state.selectedDogId=2;renderAll()});
+   assert.equal(await passportTrigger.count(),0,'other dog does not gain access to Bella passport');
+   await page.evaluate(()=>{state.selectedDogId=1;renderAll()});
+   await passportTrigger.waitFor({state:'visible'});
+ }
+
  const previewNotice=page.locator('#customerNoticeOverviewV376');
  const previewFirst=previewNotice.locator('[data-announcement-id="61"]');
  await page.waitForFunction(()=>document.getElementById('customerNoticeOverviewV376')?.dataset.pilotV453==='true');

@@ -428,11 +428,15 @@ async function scenario(count){
     const start={clientX:x,clientY:120,identifier:1},end={clientX:x+140,clientY:120,identifier:1};event('touchstart',[start]);event('touchmove',[end]);event('touchend',[],[end]);
   }
   // Navigation fixture has completed onboarding; retain separate mandatory-form guard below.
-  run("loading(false);document.getElementById('installGuideContinue')?.click();window.runCustomerOnboardingV75=()=>{};state.data.profile.privacy_notice_acknowledged_at='2099-01-01';state.data.profile.push_prompt_answered_at='2099-01-01';document.querySelectorAll('.onboarding-modal-v75,#privacyInfoModal,#schoolTermsModal').forEach(el=>el.classList.add('hidden'));showApp();switchTab('menu')");swipe();assert.equal(run('state.activeTab'),'booking');
+  run("loading(false);document.getElementById('installGuideContinue')?.click();window.runCustomerOnboardingV75=()=>{};state.data.profile.privacy_notice_acknowledged_at='2099-01-01';state.data.profile.push_prompt_answered_at='2099-01-01';document.querySelectorAll('.onboarding-modal-v75,#privacyInfoModal,#schoolTermsModal').forEach(el=>el.classList.add('hidden'));showApp();switchTab('menu')");
+  const ios=count===2,back=()=>swipe(w.document.body,ios?10:70);
+  if(ios){swipe();assert.equal(run('state.activeTab'),'menu','iOS drag from the middle is not back');}
+  back();assert.equal(run('state.activeTab'),'booking');
   run('window.openBookingPickerV37()');swipe(w.document.getElementById('bookingPickerV37'),10);assert(w.document.getElementById('bookingPickerV37').classList.contains('hidden'));
-  run("switchTab('menu');openDogDetails('details',false);document.getElementById('dogBreed').value='Synthetic unsaved change'");w.confirm=()=>false;swipe();assert(!w.document.getElementById('dogDetailsModal').classList.contains('hidden'),'swipe respects unsaved fields without name');w.confirm=()=>true;swipe();assert(w.document.getElementById('dogDetailsModal').classList.contains('hidden'));assert.equal(run('state.activeTab'),'booking');
-  run("switchTab('menu');openDogDetails('vaccinations',false)");swipe();assert(w.document.getElementById('dogDetailsModal').classList.contains('hidden'));assert.equal(run('state.activeTab'),'booking');
-  run("switchTab('menu');openDogDetails('details',true)");swipe();assert(!w.document.getElementById('dogDetailsModal').classList.contains('hidden'),'mandatory form stays open');run('closeDogDetails(true);switchTab("booking")');
+  const checkLayerBack=()=>{assert.equal(run('state.activeTab'),ios?'menu':'booking','iOS closes just the current layer; Android keeps its existing overview shortcut');if(ios){back();assert.equal(run('state.activeTab'),'booking');}};
+  run("switchTab('menu');openDogDetails('details',false);document.getElementById('dogBreed').value='Synthetic unsaved change'");w.confirm=()=>false;back();assert(!w.document.getElementById('dogDetailsModal').classList.contains('hidden'),'swipe respects unsaved fields without name');w.confirm=()=>true;back();assert(w.document.getElementById('dogDetailsModal').classList.contains('hidden'));checkLayerBack();
+  run("switchTab('menu');openDogDetails('vaccinations',false)");back();assert(w.document.getElementById('dogDetailsModal').classList.contains('hidden'));checkLayerBack();
+  run("switchTab('menu');openDogDetails('details',true)");back();assert(!w.document.getElementById('dogDetailsModal').classList.contains('hidden'),'mandatory form stays open');run('closeDogDetails(true);switchTab("booking")');
   assert.deepEqual(errors,[]);
   console.log('PASS design '+count+' dog(s): 10/20 used paws, stable photos, optional L4, original editor, consent roster/shared entry, pending privacy, single ticket, empty CTA, 10 dates, optional per-dog taxi');
  }finally{w.close()}

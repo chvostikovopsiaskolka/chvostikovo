@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "base": "24fbd98dc1689ab433477a1440d6ed096eb9b21b",
-  "fingerprint": "be8776ec5dabab49a8a28a15f5f4ea6bd05339f9b5253cfdb3ae4a2359e38364",
+  "base": "19df4cb0c39e2173ceaf0ffb81bf96fcc4b71efc",
+  "fingerprint": "b7dbae540c49fb9b2cd4631e0b1b2240737fe4d840154099478789939cb3d1f1",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "App visual contrast and calendar, dock destinations, packaged Android Back, one-time optional interactive login persistence. No new data access, signed AAB, Android build, booking rules, or any passport feature.",
+  "scopeEvidence": "Approved customer v501 styling and shared dock, verified narrow transport and wider handle, iOS edge Back, and own-account own-dog Bella UI on existing authenticated data. No admin, booking policy, backend migration or native Play release.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "cb9cdaec4dcfadf2fa3c1e3d4c2c36d27b84e627",
+    "snapshotSha": "666dbc4abd5dcec04ea07ec39b7409bef3806443",
     "route": "CHV-PWA",
     "applied": [
       {
@@ -122,11 +122,9 @@
     },
     {
       "path": "tests/customer-android-dock-v389-browser.cjs",
-      "status": "updated",
+      "status": "current",
       "digest": "0f1b2c7a89009bf03bb842c0a0de4160b95e9a7ae9d8c50ac0ec36b02debe29a",
-      "evidence": "Native Back closes one app layer and respects opt-in dismissal and loading; root permits native minimize. The dock supports real Messages/Menu/My Dog interactions in each theme.",
-      "approvedContract": "Native Back closes one app layer and respects opt-in dismissal and loading; root permits native minimize. The dock supports real Messages/Menu/My Dog interactions in each theme.",
-      "securityPreserved": true
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-auth-glass-v386-browser.cjs",
@@ -142,18 +140,16 @@
     },
     {
       "path": "tests/customer-auth-v418-browser.cjs",
-      "status": "updated",
+      "status": "current",
       "digest": "0ff5ca5e02ed5c2de4a0571d53c698af7b3d1cfba91c54b25997e3243688b2aa",
-      "evidence": "One-time storage offer only after successful interactive unchecked login. Accept, decline, failure, manual checkbox override, dismissal, restart and prior behavior are preserved without storing passwords.",
-      "approvedContract": "One-time storage offer only after successful interactive unchecked login. Accept, decline, failure, manual checkbox override, dismissal, restart and prior behavior are preserved without storing passwords.",
-      "securityPreserved": true
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
       "status": "updated",
-      "digest": "c0a69e42d4e1d70355b9cf7770e7068db330f6a39726e400bb6f83a0684360af",
-      "evidence": "Theme and selection contrast; retain original public/assistant isolation, dates and booking checks. No new pilot.",
-      "approvedContract": "Theme and selection contrast; retain original public/assistant isolation, dates and booking checks. No new pilot.",
+      "digest": "065a29615f0451dfa85e75c5f58a3cb1c835e2cef467b7abae79ed64f6933c56",
+      "evidence": "Preserve normal accounts and earlier pilot behavior; assert account and dog isolation, dedicated card, visible dock and simulated iOS edge Back.",
+      "approvedContract": "Preserve normal accounts and earlier pilot behavior; assert account and dog isolation, dedicated card, visible dock and simulated iOS edge Back.",
       "securityPreserved": true
     },
     {
@@ -164,16 +160,18 @@
     },
     {
       "path": "tests/customer-design.cjs",
-      "status": "current",
-      "digest": "eaa2b5f08d12781390a9f31f42b693b4f92a867f48145b8f8634a84ff40c84b1",
-      "evidence": "Current fixture retained unchanged from exact production base."
+      "status": "updated",
+      "digest": "5021736f356863e9d9f6edb99890ac2f03603effe47469adcffbe6f37e26d6fd",
+      "evidence": "Keep Android middle-screen behavior and verify approved iOS edge-only one-layer back, protected mandatory form and the unchanged unsaved-edit safeguard.",
+      "approvedContract": "Keep Android middle-screen behavior and verify approved iOS edge-only one-layer back, protected mandatory form and the unchanged unsaved-edit safeguard.",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-en-nav-bulletins-v422-browser.cjs",
       "status": "updated",
-      "digest": "7aec4af9666454599209cb677be5ca45ac5ef2697c90300f135c3843a58cd898",
-      "evidence": "The fixed EN booking date is rendered without the year; assert thinner painted transport pill with unchanged color and preserved 44px controls; retain booking, transport, localization and announcement behavior checks.",
-      "approvedContract": "The fixed EN booking date is rendered without the year; assert thinner painted transport pill with unchanged color and preserved 44px controls; retain booking, transport, localization and announcement behavior checks.",
+      "digest": "6fa8f18e327a4756bae4d4a96528d4c781d119ed82f85d9b2f4928655d3610c3",
+      "evidence": "Preserve access and submission; assert compact 44px-hit transport controls and the wider flush booking handle.",
+      "approvedContract": "Preserve access and submission; assert compact 44px-hit transport controls and the wider flush booking handle.",
       "securityPreserved": true
     },
     {
@@ -239,17 +237,17 @@
     {
       "path": "tests/customer-liquid-browser-v364.cjs",
       "status": "updated",
-      "digest": "6ca3003f31264dc6ef1acf0deb58cded1126e086102d4dd4d4aa57797c5afa44",
-      "evidence": "Updated explicit approved overview palette and full-height destination with accessible dock; retain simulated keyboard bounds and restoration.",
-      "approvedContract": "Updated explicit approved overview palette and full-height destination with accessible dock; retain simulated keyboard bounds and restoration.",
+      "digest": "27e9da0d9b387f250e206487570c368062e9231551852d3f8dd51e7f9844713a",
+      "evidence": "Measure swipe distance from rendered handle geometry. Preserve partial and canceled swipe, exact visual progress, valid full swipe and rejected reservation checks.",
+      "approvedContract": "Measure swipe distance from rendered handle geometry. Preserve partial and canceled swipe, exact visual progress, valid full swipe and rejected reservation checks.",
       "securityPreserved": true
     },
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
       "status": "updated",
-      "digest": "37a5c1aef1a6ec2028c2761d2d38efd54aa051f3d89eeaa88e9033e83196dbe7",
-      "evidence": "Selected dates fit sans year, transport hit area stays accessible, capacity accent varies by theme and nested month scroll stays accessible independently of the outer overlay. Escape closes the open Menu with focus on the still-visible dock and restores focus.",
-      "approvedContract": "Selected dates fit sans year, transport hit area stays accessible, capacity accent varies by theme and nested month scroll stays accessible independently of the outer overlay. Escape closes the open Menu with focus on the still-visible dock and restores focus.",
+      "digest": "7b2caaf9543964e77d24ab72a43341a15778960da670fade5299fb484dd2ebd0",
+      "evidence": "Adjust explicit approved color and handle geometry while retaining width, focus, reduced motion, accessibility, reservation and transport checks.",
+      "approvedContract": "Adjust explicit approved color and handle geometry while retaining width, focus, reduced motion, accessibility, reservation and transport checks.",
       "securityPreserved": true
     },
     {
@@ -476,11 +474,9 @@
     },
     {
       "path": "tests/customer-vaccine-wizard-v470-browser.cjs",
-      "status": "updated",
+      "status": "current",
       "digest": "d173e5ab2dbf347f8959c45d7e1384d5f5e35bdd4c13d455beac82c5d0cb9574",
-      "evidence": "Vaccine upload progress is visually bare; proof controls on the distinct photo surface; preserve upload, delete, alerts and countdown.",
-      "approvedContract": "Vaccine upload progress is visually bare; proof controls on the distinct photo surface; preserve upload, delete, alerts and countdown.",
-      "securityPreserved": true
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-weight-v415-browser.cjs",

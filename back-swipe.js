@@ -56,7 +56,7 @@
   }
   // The Android wrapper minimizes only when the cancellable event is left unhandled.
   // Unlike the overview swipe shortcut, system Back dismisses at most one layer.
-  document.addEventListener('chvo-native-back',event=>{
+  function awayOneLayer(event){
     if(event.defaultPrevented)return;
     const loading=visible(document.getElementById('loading'));
     if(loading){event.preventDefault();return;}
@@ -77,13 +77,24 @@
       if(close&&!close.disabled)close.click();
       return;
     }
+    const passport= document.getElementById('customerPassportBackV500');
+    if(visible(passport)){event.preventDefault();passport.click();return;}
     const action=backAction();
     if(action){event.preventDefault();action();}
-  });
+  }
+  document.addEventListener('chvo-native-back',awayOneLayer);
+  const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   let start=null;
   document.addEventListener('touchstart',e=>{
     start=null;if(e.touches.length!==1)return;
     const t=e.touches[0];if(e.target.closest('input,textarea,select,[contenteditable="true"],canvas,[data-swipe-ignore],#photoCropModal,#photoActionsModalV89,.vacc-proof-viewer-v104'))return;
+    if(ios&&customerActive()){
+      if(t.clientX>24||horizontalSurface(e.target)||e.target.closest('#bookingPickerSubmitV37,#bookingCalendarScrollV498,.taxi-switch-v479'))return;
+      const dock=document.getElementById('bookingDockMenuV485');
+      if(!visibleLayers().length&&!dock?.open&&!visible(document.getElementById('customerPassportBackV500'))&&!backAction())return;
+      start={x:t.clientX,y:t.clientY,id:t.identifier,time:Date.now(),action:()=>awayOneLayer(new Event('chvo-native-back',{cancelable:true}))};
+      return;
+    }
     if(customerActive()){if(t.clientX>44&&horizontalSurface(e.target))return;}
     else if(t.clientX>44)return;
     const action=backAction();if(action)start={x:t.clientX,y:t.clientY,id:t.identifier,time:Date.now(),action};
