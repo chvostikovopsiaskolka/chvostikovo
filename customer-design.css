@@ -2705,9 +2705,15 @@ html:not([data-customer-theme=dark]).customer-design.booking-dock-v485[data-dock
 html:not([data-customer-theme=dark]).customer-design.booking-dock-v485:is([data-dock-screen=dog],[data-dock-screen=passport],[data-dock-screen=settings]) .bottom-nav :is(#bookingDockDogV485,#bookingDockSettingsV485):is([aria-expanded=true],[aria-current=page]){
  background:var(--booking-active-orange)!important;
 }
-html.customer-design.booking-dock-v485:is([data-dock-screen=dog],[data-dock-screen=passport]) .bottom-nav #bookingDockDogV485>span:last-child{color:#fff!important}
+/* White small text needs a solid darker backing; keep the surrounding tile orange. */
+html:not([data-customer-theme=dark]).customer-design.booking-dock-v485:not([data-dock-screen]) .bottom-nav #navBooking:is(.active,[aria-current=page])>span:last-child,
+html:not([data-customer-theme=dark]).customer-design.booking-dock-v485[data-dock-screen=settings] .bottom-nav #bookingDockSettingsV485>span:last-child,
+html:not([data-customer-theme=dark]).customer-design.booking-dock-v485[data-dock-screen=messages] .bottom-nav #customerMessagesV363>span:last-child,
+html.customer-design.booking-dock-v485:is([data-dock-screen=dog],[data-dock-screen=passport]) .bottom-nav #bookingDockDogV485>span:last-child{
+ color:#fff!important;background-color:#a34a10;border-radius:4px;box-shadow:0 0 0 1px #a34a10;text-shadow:none;
+}
 html:not([data-customer-theme=dark]).customer-design #bookingTab #bookingDogProfile[data-passport-overview] #customerPassportOpenV500{
- background:var(--booking-active-orange);color:#fff;text-shadow:0 1px 2px #5a2509,0 0 1px #5a2509;
+ background:var(--booking-active-orange);color:#2d190e;
 }
 
 /* Bellin pilot only. Keep the familiar photo and read-only pass numbers. */

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "93bf55cbb65fc76fead0b63813e4ae9b53f70aeb",
-  "fingerprint": "1f6d9627693b6f31abd27cf48ba8ff54cf49c18a623997f02d8a1ef978781c28",
+  "fingerprint": "9c346793eaf7fee8848c5e2bad4be0000b3fef03de17717a66d2c6b6f41e3049",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared bottom navigation paint plus private passport pilot UI and existing scoped client editors. No booking, vaccination backend, security policy, backend schema or admin changes. Shared app changes retain both full existing CI jobs.",
@@ -241,9 +241,11 @@
     },
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
-      "status": "current",
-      "digest": "fb37edb18304e6c3bcff315e5041dfd2632024fae6f403a31367b9dcbf5cc128",
-      "evidence": "Current fixture retained unchanged from exact production base."
+      "status": "updated",
+      "digest": "d631b8a4114d26fb911009b6f289d5121ac1050171a29d3ae8112f9855b698ab",
+      "evidence": "Keep the required 4.5:1 contrast for small active labels; measure the opaque label backing now painted behind the white text, assert the surrounding selected tile stays original orange and cover the active My dog state in the existing browser flow.",
+      "approvedContract": "Keep the required 4.5:1 contrast for small active labels; measure the opaque label backing now painted behind the white text, assert the surrounding selected tile stays original orange and cover the active My dog state in the existing browser flow.",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-liquid-v3.cjs",

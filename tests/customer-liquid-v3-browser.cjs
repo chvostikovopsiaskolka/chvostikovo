@@ -245,13 +245,18 @@ async function assertOverviewDock({page,errors}){
   assert(/0[.]9[0162]?\b/.test(material.face)||material.face.includes('rgb(255, 255, 255)'),'brighter dock material cuts bleed-through: '+material.face);
   assert(material.output===null||material.output<=.13,'subtle live refraction remains when available');
  }
- const activeInk=await dock.locator('#navBooking').evaluate(el=>{
-  const linear=n=>{const x=n/255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4};
-  const luminance=color=>color.match(/[0-9.]+/g).slice(0,3).map(Number).map(linear).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
-  const a=luminance(getComputedStyle(el.lastElementChild).color),b=luminance(getComputedStyle(el).backgroundColor);
-  return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
- });
- assert(activeInk>=4.5,'small active dock label contrast: '+activeInk);
+ const assertLightActiveInk=async id=>{
+  const paint=await dock.locator(id).evaluate(el=>{
+   const label=getComputedStyle(el.lastElementChild),tile=getComputedStyle(el);
+   return {ink:label.color,label:label.backgroundColor,tile:tile.backgroundColor};
+  });
+  assert.equal(paint.tile,'rgb(255, 116, 22)','light active tile keeps the original orange');
+  assert.equal(paint.ink,'rgb(255, 255, 255)','light active label is white');
+  const backing=paint.label==='rgba(0, 0, 0, 0)'?paint.tile:paint.label;
+  assert.match(backing,/^rgb\(/,'contrast is measured on the opaque surface actually painted behind the label');
+  assert(contrast(paint.ink,backing)>=4.5,'small active dock label contrast: '+JSON.stringify(paint));
+ };
+ await assertLightActiveInk('#navBooking');
  const dockBox=await dock.boundingBox();
  assert.equal(await cta.textContent(),'Prihlásiť psíka');
  const fill=await cta.evaluate(e=>getComputedStyle(e).backgroundColor);
@@ -301,6 +306,8 @@ async function assertOverviewDock({page,errors}){
  await page.keyboard.press('Escape');await panel.waitFor({state:'hidden'});
  assert(await settings.evaluate(e=>document.activeElement===e),await page.evaluate(()=>JSON.stringify({active:document.activeElement?.outerHTML.slice(0,600),open:document.getElementById('bookingDockMenuV485').open})));
  await page.locator('#bookingDockDogV485').click();
+ await panel.locator('[data-dock-action=menuDogDetails]').waitFor();
+ await assertLightActiveInk('#bookingDockDogV485');
  await panel.locator('[data-dock-action=menuDogDetails]').click();
  await page.locator('#dogDetailsModal').waitFor();
  await page.locator('#dogDetailsClose').click();
