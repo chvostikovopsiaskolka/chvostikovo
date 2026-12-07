@@ -68,6 +68,8 @@
       else if(remember.dispatchEvent(new Event('cancel',{cancelable:true})))remember.close();
       return;
     }
+    const passportVaccine=document.getElementById('passportVaccineDialogV503');
+    if(passportVaccine?.open){event.preventDefault();passportVaccine.close();return;}
     const dock=document.getElementById('bookingDockMenuV485');
     const top=dock?.open&&visible(dock)?dock:visibleLayers().at(-1);
     if(top){
