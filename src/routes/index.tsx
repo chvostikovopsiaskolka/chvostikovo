@@ -104,7 +104,7 @@ function Index() {
 
   return (
     <div className="min-h-screen bg-background">
-      <main data-marketing-section-rhythm>
+      <main data-marketing-section-rhythm="refined">
         <Hero onMobileInquiryOpen={openHeroInquiry} mobileInquiryOpen={heroInquiryOpen} />
         <Header desktopHome />
         {heroInquiryOpen && (

@@ -4,7 +4,9 @@ import { useEffect, useRef, useState, type MouseEvent } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { ArrowUp, Dog, Facebook, FilePenLine, Heart, House, Instagram, Menu, MessageCircle, Package, Phone, Star, Tag, Users, X } from "lucide-react";
 import logo from "@/assets/logo.png";
-import { PHONE, INSTAGRAM, FACEBOOK } from "@/content/site";
+import { FormDialog } from "./FormDialog";
+import { LongForm } from "./Forms";
+import { APPLICATION_SUBTITLE, APPLICATION_TITLE, PHONE_PRETTY, PHONE, INSTAGRAM, FACEBOOK } from "@/content/site";
 import { trackMarketingInteraction } from "@/lib/analytics";
 import { trackCookielessInteraction } from "@/lib/cookieless-interactions";
 
@@ -24,6 +26,9 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
   const homeDock = variant === "main" || variant === "en";
   const skHomeSurface = desktopHome && variant === "main" && !english;
   const marketing = !homeDock;
+  const oneRow = desktopHome || variant === "lead" || variant === "puppy";
+  const [landingApplication, setLandingApplication] = useState(false);
+  const [landingApplicationSent, setLandingApplicationSent] = useState(false);
   const homePath = variant === "lead" ? "/psia-skolka-kosice"
     : variant === "puppy" ? "/psia-skolka-pre-steniatka"
     : variant === "dog-sitting" ? "/strazenie-psov-kosice"
@@ -46,9 +51,9 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
       if (!slot || window.innerWidth < 1024) { setDesktopFloating(false); return; }
       const rect = slot.getBoundingClientRect();
       const slotBelowViewport = rect.bottom > window.innerHeight - 8;
-      // The SK HOME navigation must be usable on arrival without depending on
-      // cookie state or the first scroll. Preserve the in-flow slot when it fits.
-      setDesktopFloating((variant === "main" && slotBelowViewport) || (window.scrollY > 24 && !slotBelowViewport));
+      // The phone and navigation must be reachable on arrival in both languages.
+      // Preserve the in-flow slot when it fits, then float as the visitor explores.
+      setDesktopFloating(slotBelowViewport || window.scrollY > 24);
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
     const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(schedule) : undefined;
@@ -110,6 +115,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
       const sectionIds = sections.map(section => section.id);
       if (skHomeSurface) sectionIds.push("steniatka");
       if (desktopHome && homeDock && window.innerWidth >= 1024) sectionIds.push(reviewId);
+      if (oneRow) sectionIds.push(variant === "en" ? "en-first-visit" : "priestory");
       for (const id of sectionIds) {
         const el = document.getElementById(id);
         const top = el?.getBoundingClientRect().top;
@@ -165,21 +171,21 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
       if (frame) window.cancelAnimationFrame(frame);
       window.clearTimeout(idleTimer);
     };
-  }, [homePath, variant, homeDock, desktopHome, skHomeSurface]);
+  }, [homePath, variant, homeDock, desktopHome, skHomeSurface, oneRow]);
 
-  const go = (event: MouseEvent<HTMLAnchorElement>, href: string, fromMenu = false) => {
+  const go = (event: MouseEvent<HTMLAnchorElement>, href: string, fromMenu = false, preserveDockSource = false) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     const destination = new URL(href, window.location.href);
     const samePage = destination.pathname.replace(/\/$/, "") === window.location.pathname.replace(/\/$/, "");
-    if (homeDock && samePage && !destination.search) destination.search = window.location.search;
+    if ((homeDock || oneRow) && samePage && !destination.search) destination.search = window.location.search;
     // Preserve the historical navigation source when the HOME shortcut stays on-page.
     const puppyShortcut = variant === "main" && (destination.pathname === "/psia-skolka-pre-steniatka/" ||
       (skHomeSurface && destination.pathname === "/" && destination.hash === "#steniatka"));
     const targetId = (puppyShortcut ? "aria-puppy-check" : destination.hash.slice(1) || (destination.pathname.replace(/\/$/, "") === homePath.replace(/\/$/, "") ? "top" : destination.pathname.split("/").filter(Boolean).join("_")))
       .replace(/[^a-z0-9_-]/gi, "").slice(0, 70);
-    const desktop = desktopHome && window.innerWidth >= 1024;
-    const source = desktop ? `desktop_nav_${variant}_${targetId}` : `mobile_${fromMenu ? "menu" : "dock"}_${variant}_${targetId}`;
+    const desktop = (desktopHome || oneRow) && window.innerWidth >= 1024;
+    const source = desktop ? `desktop_nav_${variant}_${targetId}` : `mobile_${fromMenu && !preserveDockSource ? "menu" : "dock"}_${variant}_${targetId}`;
     void trackCookielessInteraction("nav_click", source, language);
     // Keep Pixel/GA4 interests separate from cookieless navigation and from successful leads.
     // The old header pricing link was measured, but the new dock lives outside <header>.
@@ -275,6 +281,104 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
     { label: "Škôlka pre šteniatka", href: "/psia-skolka-pre-steniatka" },
   ];
 
+
+  if (oneRow) {
+    const prices = variant === "lead" ? "lead-pricing" : variant === "puppy" ? "puppy-pricing" : english ? "pricing" : "cennik";
+    const how = variant === "lead" ? "lead-first-visit" : variant === "puppy" ? "puppy-first-visit" : english ? "en-first-visit" : "prva-navsteva";
+    const spaces = variant === "lead" ? "lead-photo-carousel" : variant === "puppy" ? "puppy-gallery" : english ? "spaces" : "priestory";
+    const faq = variant === "lead" ? "lead-faq" : variant === "puppy" ? "puppy-faq" : "faq";
+    const secondary = [
+      { href: homePath + "#" + how, label: english ? "How it works" : "Ako to funguje", mobile: true },
+      { href: homePath + "#" + spaces, label: english ? "Facilities" : "Priestory", mobile: true },
+      ...(homeDock ? [
+        { href: homePath + (english ? "#about" : "#o-nas"), label: english ? "About" : "O nás" },
+        { href: homePath + (english ? "#more-reviews" : "#recenzie-dalsie"), label: english ? "Reviews" : "Recenzie" },
+      ] : []),
+      ...(variant === "puppy" ? [{ href: homePath + "#aria-puppy-check", label: "Overiť prijatie šteniatka" }] : [{ href: english ? homePath + "#aria-puppy-check" : variant === "main" ? "/#steniatka" : "/psia-skolka-pre-steniatka/", label: english ? "Have a puppy?" : "Máte šteniatko?" }]),
+      { href: variant === "lead" ? homePath + "#lead-requirements" : english ? homePath + "#requirements" : "/#podmienky", label: english ? "Rules" : "Podmienky" },
+      { href: homePath + "#" + faq, label: english ? "FAQ" : "Časté otázky" },
+      ...(!english ? [{ href: "/produkty", label: "Produkty" }] : []),
+      { href: variant === "lead" ? homePath + "#aria-first-visit-form" : variant === "puppy" ? homePath + "#puppy-bottom-contact" : english ? homePath + "#contact" : "/#kontakt", label: english ? "Contact" : "Kontakt" },
+    ];
+    const application = () => {
+      navigatingRef.current = true;
+      if (onApplicationOpen) openApplication();
+      else {
+        setMenuOpen(false);
+        void trackCookielessInteraction("nav_click", (window.innerWidth >= 1024 ? "desktop_nav_" : "mobile_dock_") + variant + "_application", language);
+        setLandingApplicationSent(false);
+        setLandingApplication(true);
+      }
+    };
+    const item = (id: string, label: string, Icon: typeof House, desktopOnly = false) => {
+      const href = homePath + (id === "top" ? "" : "#" + id);
+      return <a href={href} data-one-row-desktop-only={desktopOnly || undefined}
+        aria-current={activeSection === id ? "location" : undefined}
+        className={"mobile-dock-item" + (activeSection === id ? " is-active" : "")}
+        onClick={(event) => go(event, href)}>
+        <Icon size={18} strokeWidth={1.9} aria-hidden="true" /><span>{label}</span>
+      </a>;
+    };
+    const phoneSource = english ? "en_mobile_dock_phone" : variant === "main" ? "home_mobile_dock_phone" : "mobile_dock_menu";
+    return <>
+      <DialogPrimitive.Root open={menuOpen} onOpenChange={(open) => {
+        if (open) navigatingRef.current = false;
+        setMenuOpen(open);
+      }}>
+        <nav ref={desktopDockRef} className="mobile-dock" data-one-row-dock data-variant={variant} data-home-dock={homeDock || undefined} data-sk-home-dock={skHomeSurface || undefined}
+          data-desktop-home-dock data-desktop-floating={desktopFloating ? "true" : "false"} data-hydrated={hydrated ? "true" : "false"}
+          aria-label={english ? "Main navigation" : "Hlavná navigácia"}>
+          <div className="mobile-dock-bar">
+            <img data-desktop-dock-logo src={logo} alt="Chvostíkovo" width={108} height={26} />
+            {item("top", english ? "Home" : "Domov", House)}
+            {item(how, english ? "How it works" : "Ako to funguje", Users, true)}
+            {item(prices, english ? "Prices" : "Cenník", Tag)}
+            {item(spaces, english ? "Facilities" : "Priestory", House, true)}
+            <button type="button" className="mobile-dock-item mobile-dock-apply" data-one-row-desktop-only onClick={application}>
+              <FilePenLine size={18} aria-hidden="true" /><span>{english ? "Apply" : "Prihláška"}</span>
+            </button>
+            <a data-home-dock-phone className="mobile-dock-item one-row-phone" href={"tel:" + PHONE}
+              data-tracking-source={phoneSource} onClick={() => {
+                void trackCookielessInteraction("phone_click", phoneSource, language);
+              }}>
+              <Phone size={18} aria-hidden="true" />
+              <span className="one-row-phone-mobile">{english ? "Call" : "Zavolať"}</span>
+              <span className="one-row-phone-desktop">{PHONE_PRETTY}</span>
+            </a>
+            <LanguageSwitch language={language} source={"mobile_dock_" + variant + "_language"} />
+            <DialogPrimitive.Trigger asChild>
+              <button type="button" className={"mobile-dock-item" + (menuOpen ? " is-active" : "")}
+                onClick={() => { if (!menuOpen) void trackCookielessInteraction("nav_click", `${window.innerWidth >= 1024 ? "desktop_nav" : "mobile_dock"}_${variant}_menu_open`, language); }}>
+                <Menu size={18} aria-hidden="true" /><span>{english ? "More" : "Viac"}</span>
+              </button>
+            </DialogPrimitive.Trigger>
+          </div>
+        </nav>
+        <DialogPrimitive.Portal>
+          <DialogPrimitive.Overlay className="mobile-dock-overlay one-row-overlay" />
+          <DialogPrimitive.Content className="mobile-dock-menu one-row-menu" onCloseAutoFocus={(event) => {
+            if (navigatingRef.current) event.preventDefault();
+          }}>
+            <div className="mobile-dock-menu-heading">
+              <DialogPrimitive.Title className="mobile-dock-menu-title font-display text-xl font-bold text-forest">{english ? "More" : "Viac"}</DialogPrimitive.Title>
+              <DialogPrimitive.Close type="button" aria-label={english ? "Close menu" : "Zavrieť menu"} className="mobile-dock-menu-close"><X size={20} aria-hidden="true" /></DialogPrimitive.Close>
+            </div>
+            <DialogPrimitive.Description className="sr-only">{english ? "More daycare pages" : "Ďalšie stránky škôlky"}</DialogPrimitive.Description>
+            <div className="mobile-dock-menu-links">
+              <button type="button" className="one-row-menu-application" data-one-row-mobile-only onClick={application}>{english ? "Apply" : "Prihláška do škôlky"}</button>
+              {secondary.map(({ href, label, mobile }) => (
+                <a key={href} href={href} data-one-row-mobile-only={mobile || undefined} onClick={(event) => go(event, href, true, homeDock)}>{label}</a>
+              ))}
+            </div>
+          </DialogPrimitive.Content>
+        </DialogPrimitive.Portal>
+      </DialogPrimitive.Root>
+      {marketing && <FormDialog open={landingApplication} onOpenChange={setLandingApplication} hideHeader={landingApplicationSent}
+        title={landingApplicationSent ? "Prihláška odoslaná" : APPLICATION_TITLE} subtitle={APPLICATION_SUBTITLE}>
+        <LongForm onSent={() => setLandingApplicationSent(true)} />
+      </FormDialog>}
+    </>;
+  }
 
   return (
     <>

@@ -1,3 +1,5 @@
+import danteTaxi from "@/assets/dante-dog-taxi.webp";
+import "./pricing-cards.css";
 import { DantePricingCallout } from "./DantePricingCallout";
 import { EnglishInquiryForm } from "./EnglishInquiryForm";
 import { HOME_PRIMARY_FAQ_EN } from "@/content/home-faq-en";
@@ -184,40 +186,72 @@ export function FirstVisitInlineForm({ language = "sk", id = "prva-navsteva-form
   </div>;
 }
 
-export function DaycarePricingCards({ campaign = false, language = "sk" }: { campaign?: boolean; language?: "sk" | "en" }) {
-  return (<div data-home-prices={campaign ? undefined : true} data-lead-prices={campaign || undefined} className="col-span-2 mb-2 grid min-w-0 grid-cols-2 items-stretch gap-3 sm:mb-3 sm:gap-5">
-            {PRICING.map(item => <article key={item.name} data-home-price-card={campaign ? undefined : item.highlight ? "pass" : "single"} data-lead-price-card={campaign ? (item.highlight ? "pass" : "single") : undefined}
-              className={"relative grid min-w-0 grid-rows-[auto_auto_auto] content-start items-center justify-items-center gap-1 rounded-3xl px-2 pb-4 pt-3 text-center shadow-card sm:px-4 sm:pb-5 sm:pt-4 " + (item.highlight ? "bg-[#f8ddeb] ring-2 ring-coral" : "bg-card")}>
-              <h3 className="whitespace-nowrap font-display text-[clamp(11px,3.3vw,15px)] font-bold leading-snug text-forest sm:text-xl">{language === "en" ? (item.highlight ? "10-visit pass" : "Single visit") : item.name}</h3>
-              <p data-home-price={campaign ? undefined : true} data-lead-price={campaign || undefined} data-lead-price-per-day={campaign && item.highlight || undefined} className={"whitespace-nowrap font-display text-[clamp(22px,6vw,30px)] font-bold leading-tight sm:text-4xl " + (item.highlight ? "text-[#b82e7f]" : "text-[#ffa414]")}>{item.highlight ? <>{Number.parseInt(item.price, 10) / 10}&nbsp;€</> : item.price.replace(" ", "\u00a0")}<span className="text-[0.55em]">{language === "en" ? " / day" : " / deň"}</span></p>
-              {item.highlight ? <>
-                <p data-home-pass-total={campaign ? undefined : true} data-lead-pass-total={campaign || undefined} className="whitespace-nowrap font-display text-[clamp(10px,3vw,14px)] font-semibold leading-snug text-forest sm:text-lg"><strong>{item.price.replace(" ", "\u00a0")}</strong> · {language === "en" ? "10 visits" : "10 vstupov"}</p>
-                <span data-home-best-value={campaign ? undefined : true} data-lead-best-value={campaign || undefined} className="absolute bottom-0 left-1/2 inline-flex -translate-x-1/2 translate-y-1/2 items-center justify-center whitespace-nowrap rounded-full bg-coral px-1.5 py-1 font-display text-[clamp(8px,2.15vw,12px)] font-bold leading-tight tracking-[-0.025em] text-white shadow-sm">{language === "en" ? "Best value. Save €50" : "Najvýhodnejšie. Ušetríte 50 €"}</span>
-              </> : null}
-            </article>)}
-          </div>);
+const INCLUDED_EN = [
+  "Professional and safe daytime care",
+  "Walks and an outdoor run of up to 80 m²",
+  "An active day, games and fun with friends",
+  "A family environment and all-day supervision",
+  "Individual attention for every dog",
+  "Drinking water and healthy treats",
+];
+
+export function DaycarePricingCards({ campaign = false, language = "sk", onInterest }: {
+  campaign?: boolean;
+  language?: "sk" | "en";
+  onInterest: (plan: "single" | "pass") => void;
+}) {
+  const en = language === "en";
+  const included = en ? INCLUDED_EN : INCLUDED.filter((item) => item !== "Fotky a videá z priebehu dňa");
+  return (<div data-home-prices={!campaign || undefined} data-lead-prices={campaign || undefined} className="daycare-price-grid grid">
+    {PRICING.map((item) => {
+      const plan = item.highlight ? "pass" : "single";
+      return <article key={plan} data-home-price-card={!campaign ? plan : undefined} data-lead-price-card={campaign ? plan : undefined}
+        className="daycare-price-card" data-plan={plan}>
+        <h3>{en ? item.highlight ? "10-visit pass" : "Single visit" : item.name}</h3>
+        <p data-home-price={!campaign || undefined} data-lead-price={campaign || undefined} data-lead-price-per-day={campaign && item.highlight || undefined} className="daycare-price-amount">
+          {item.highlight ? <>{Number.parseInt(item.price, 10) / 10}&nbsp;€</> : item.price.replace(" ", "\u00a0")}<span>{en ? " / day" : " / deň"}</span>
+        </p>
+        <div className="daycare-price-total">
+          {item.highlight && <p data-home-pass-total={!campaign || undefined} data-lead-pass-total={campaign || undefined}><strong>{item.price.replace(" ", "\u00a0")}</strong> · {en ? "10 visits" : "10 vstupov"}</p>}
+        </div>
+        <button type="button" className="daycare-price-cta" data-daycare-price-cta={plan} onClick={() => onInterest(plan)}>
+          {en ? "Enquire about daycare" : "Mám záujem o škôlku"}
+        </button>
+        {item.highlight && <p data-home-best-value={!campaign || undefined} data-lead-best-value={campaign || undefined} className="daycare-price-saving">
+          {en ? "Save €50 compared with 10 single visits" : "Ušetríte 50 € oproti 10 jednorazovým vstupom"}
+        </p>}
+        <div data-daycare-included className="daycare-price-included">
+          <h4>{en ? "Included with every visit" : "Čo je v cene zahrnuté"}</h4>
+          <ul>{included.map((feature) => <li key={feature}><Check size={14} aria-hidden="true" /><span>{feature}</span></li>)}
+            {item.highlight && <li data-pass-app-benefit><Check size={14} aria-hidden="true" /><span>{en ? "See used and remaining visits in the customer app." : "Využité aj zostávajúce vstupy vidíte v zákazníckej appke."}</span></li>}
+          </ul>
+        </div>
+      </article>;
+    })}
+  </div>);
 }
 
 export function DaycareTaxiNote({ campaign = false, language = "sk" }: { campaign?: boolean; language?: "sk" | "en" }) {
-  return (<p data-home-taxi={campaign ? undefined : true} data-aria-taxi={campaign || undefined} className="col-span-2 flex min-w-0 items-center justify-center gap-1.5 rounded-2xl bg-[#c92c89] px-2 py-3 text-center text-[clamp(10px,3vw,14px)] font-semibold leading-snug text-white sm:gap-2 sm:text-sm">
-            <Car className="size-4 shrink-0 text-white sm:size-5" aria-hidden="true" />
-            <span className="whitespace-nowrap">{language === "en" ? "Pick-up and drop-off: " : "Odvoz a vyzdvihnutie: "}<strong>{language === "en" ? "€5 / trip" : "5 € / jazda"}</strong></span>
-          </p>);
-}
-
-export function DaycareIncludedCard({ language = "sk", campaign = false }: { language?: "sk" | "en"; campaign?: boolean } = {}) {
-  return (
-    <div data-daycare-included data-home-included={campaign ? undefined : true} className="col-span-2 min-w-0 rounded-3xl bg-card p-4 shadow-card sm:p-6 lg:p-8">
-      <h3 className="text-center font-display text-base font-bold text-forest sm:text-xl">{language === "en" ? "Included with every visit" : "Čo je v cene zahrnuté"}</h3>
-      <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-3 text-xs leading-relaxed sm:gap-x-6 sm:text-base">
-        {(language === "en" ? ["Professional and safe daytime care", "Walks and outdoor run of up to 80 m²", "An active day, games and fun with friends", "A family environment and all-day supervision", "Individual attention for every dog", "Drinking water and healthy treats"] : INCLUDED.filter(item => item !== "Fotky a videá z priebehu dňa")).map(item => <li key={item} className="flex min-w-0 gap-1.5 sm:gap-2.5"><Check className="mt-1 size-3 shrink-0 text-green-700 sm:size-4" aria-hidden="true" /><strong className="min-w-0 font-bold text-forest/85">{item}</strong></li>)}
-      </ul>
-    </div>
-  );
+  const en = language === "en";
+  return <aside data-home-taxi={!campaign || undefined} data-aria-taxi={campaign || undefined} className="daycare-taxi-card">
+    <img src={danteTaxi} width={800} height={533} loading="lazy" decoding="async" alt="" />
+    <h3>{en ? "Dog taxi" : "Psí taxík"}</h3>
+    <p className="daycare-taxi-price"><strong>{en ? "€5 / trip" : "5 € / jazda"}</strong></p>
+    <p>{en ? "To or from daycare. Round trip: 2 rides (€10)." : "Do škôlky alebo zo škôlky. Tam aj späť: 2 jazdy (10 €)."}</p>
+  </aside>;
 }
 
 export function Pricing({ interestMode = false, homeLayout = false, language = "sk" }: { interestMode?: boolean; homeLayout?: boolean; language?: "sk" | "en" } = {}) {
   const [open, setOpen] = useState(false);
+
+  const [pricingSource, setPricingSource] = useState("");
+  const openPricing = (plan: "single" | "pass") => {
+    const source = `${language === "en" ? "en" : "home"}_pricing_interest_${plan}`;
+    trackMarketingInteraction("inquiry_cta", source);
+    void trackCookielessInteraction("inquiry_cta", source, language);
+    setPricingSource(source);
+    setOpen(true);
+  };
 
   if (homeLayout) return (
     <section id={language === "en" ? "pricing" : "cennik"} data-home-pricing className="relative scroll-mt-24 overflow-hidden bg-secondary py-10 sm:py-14">
@@ -227,12 +261,17 @@ export function Pricing({ interestMode = false, homeLayout = false, language = "
         {language === "sk" ? (
           <DantePricingCallout />
         ) : <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-forest/80 sm:text-base">{language === "en" ? "Every visit includes the same care. A pass simply offers better value. " : "V každom vstupe dostane psík to isté – nerobíme rozdiely. Permanentka je cenovo výhodnejšia. "}<DaycareVisitHours language={language} /><strong data-pass-attendance className="mt-2 block font-bold text-forest">{language === "en" ? "A pass requires regular attendance at least twice a week." : "Podmienkou kúpy permanentky je pravidelná návšteva škôlky minimálne 2× týždenne."}</strong></p>}
-        <div data-home-pricing-columns className="mx-auto mt-7 grid max-w-3xl grid-cols-2 items-stretch gap-3 sm:gap-6">
-          <DaycarePricingCards language={language} />
-          <DaycareIncludedCard language={language} />
+        <div data-home-pricing-columns className="mx-auto mt-6 max-w-3xl sm:mt-8">
+          <DaycarePricingCards language={language} onInterest={openPricing} />
           <DaycareTaxiNote language={language} />
         </div>
       </div>
+      <FormDialog open={open} onOpenChange={setOpen}
+        title={language === "en" ? "What are you looking for for your dog?" : INQUIRY_TITLE}
+        subtitle={language === "en" ? "Fill in a short, no-obligation enquiry. We will be in touch." : INQUIRY_SUBTITLE}>
+        {language === "en" ? <EnglishInquiryForm key={pricingSource} questionInHeading compact trackingSource={pricingSource} />
+          : <LeadStepForm key={pricingSource} questionInHeading compact trackingSource={pricingSource} />}
+      </FormDialog>
     </section>
   );
 

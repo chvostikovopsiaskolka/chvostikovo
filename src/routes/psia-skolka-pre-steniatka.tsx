@@ -10,6 +10,7 @@ import {
   Users,
 } from "lucide-react";
 import { Footer } from "@/components/site/Contact";
+import { MobileDock } from "@/components/site/MobileDock";
 import { AriaLeadAssistant } from "@/components/site/AriaLeadAssistant";
 import { AriaPuppyChecker } from "@/components/site/AriaPuppyChecker";
 import { PuppyCheckerCallout } from "@/components/site/PuppyCheckerCallout";
@@ -17,7 +18,7 @@ import { DantePricingCallout } from "@/components/site/DantePricingCallout";
 import { FaqAnswer } from "@/components/site/ContextFaq";
 import type { PuppyCheckInput } from "@/lib/inquiry";
 import { LEAD_STEP_INTERESTS } from "@/components/site/LeadStepForm";
-import { DaycarePricingCards, DaycareIncludedCard, DaycareTaxiNote, FirstVisitCards, FirstVisitInlineForm } from "@/components/site/Info";
+import { DaycarePricingCards, DaycareTaxiNote, FirstVisitCards, FirstVisitInlineForm } from "@/components/site/Info";
 import { DaycarePhotoCarousel } from "@/components/site/DaycarePhotoCarousel";
 import { HomePuppyPerspective } from "@/components/site/HomePuppyPerspective";
 import { FriendshipFeature } from "@/components/site/FriendshipFeature";
@@ -218,12 +219,14 @@ function PuppyDaycarePage() {
         hidden={formOpen || heroPhotoOpen !== null}
       />
 
-      <main data-marketing-section-rhythm>
+      <MobileDock variant="puppy" />
+
+      <main data-marketing-section-rhythm="refined">
         <section data-puppy-hero className="hero-safe-top relative overflow-hidden bg-white pt-3 pb-6 sm:pt-5 sm:pb-10 lg:pt-8">
           <PawTrailBackground landingBottomPaws />
           <div className="relative z-10 mx-auto w-full max-w-5xl px-4 text-center">
             <div className="mx-auto flex w-full max-w-[640px] min-w-0 flex-col items-center pt-1 sm:pt-3 lg:max-w-[44rem]">
-              <h1 className="w-full text-[clamp(22px,6.6vw,29px)] leading-[1.08] tracking-[-0.03em] text-[#ffa414] sm:text-3xl lg:text-[clamp(26px,3.8svh,38px)]">
+              <h1 data-marketing-hero-title className="w-full text-[clamp(22px,6.6vw,29px)] leading-[1.08] tracking-[-0.03em] text-[#ffa414] sm:text-3xl lg:text-[clamp(26px,3.8svh,38px)]">
                 Noví kamoši. Nové zážitky.
                 <span data-puppy-title-second className="mt-2 block text-[#b82e7f] sm:mt-3">Deň plný objavovania.</span>
               </h1>
@@ -309,7 +312,7 @@ function PuppyDaycarePage() {
           <div className="relative z-10 mx-auto max-w-5xl px-4">
             <h2 className="section-title text-center text-3xl sm:text-4xl">Koľko stojí deň v škôlke?</h2>
             <DantePricingCallout campaign />
-            <div className="mx-auto mt-7 grid max-w-3xl grid-cols-2 items-stretch gap-3 sm:gap-6"><DaycarePricingCards campaign /><DaycareIncludedCard campaign /><DaycareTaxiNote campaign /></div>
+            <div className="mx-auto mt-6 max-w-3xl sm:mt-8"><DaycarePricingCards campaign onInterest={(plan) => openForm(`puppy_pricing_interest_${plan}`)} /><DaycareTaxiNote campaign /></div>
           </div>
         </section>
 

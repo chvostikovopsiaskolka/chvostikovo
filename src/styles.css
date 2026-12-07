@@ -2322,6 +2322,7 @@ body:has([data-form-dialog], [data-aria-chat], [data-aria-panel], [data-stand-li
 /* Extra mobile breathing room at the outer edge only. The transparent
    border preserves each section's own background and existing inner padding. */
 @media (max-width: 639px) {
+  [data-marketing-section-rhythm="refined"] { --marketing-section-edge: 12px; }
   [data-marketing-section-rhythm] > :is(
     section:not(.hero-safe-top, #top, [hidden], [aria-hidden="true"], [data-home-hero-revealed-form]),
     [data-first-visit-inline-form],
@@ -2331,9 +2332,12 @@ body:has([data-form-dialog], [data-aria-chat], [data-aria-panel], [data-stand-li
     #kontakt,
     #contact
   ) {
-    border-block-start: 8px solid transparent;
+    border-block-start: var(--marketing-section-edge, 8px) solid transparent;
   }
 }
+
+/* The hero stays in its existing layout; only its headline gets the new face. */
+[data-marketing-hero-title] { font-family: "Plus Jakarta Sans", var(--font-display); }
 
 /* One rhythm for public marketing headings. Hero and form/dialog UI keep their own scale. */
 [data-marketing-section-rhythm] > section:not(.hero-safe-top, #top) h2:not(.sr-only, [data-lead-form-intro], [data-lead-form-shell] h2, [data-puppy-checker-callout] h2, [role="dialog"] h2) {

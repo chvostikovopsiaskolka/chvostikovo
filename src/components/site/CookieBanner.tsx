@@ -117,6 +117,7 @@ export function CookieBanner() {
   const path = routePath.replace(/\/$/, "") || "/";
   const isPaidLead = path === "/psia-skolka-kosice";
   const isHome = ["/", "/en/dog-daycare-kosice"].includes(path);
+  const oneRowDockPage = isHome || isPaidLead || path === "/psia-skolka-pre-steniatka";
   // Public routes share the initial card; TEST Aria owns its legacy dialog.
   const nonmodalNotice = path !== "/test-aria";
 
@@ -211,7 +212,9 @@ export function CookieBanner() {
         const desktop = window.innerWidth >= 1024;
         const height = bar?.offsetHeight || 0;
         const bottom = desktop ? 12 : (dock ? parseFloat(getComputedStyle(dock).bottom) || 7 : 7);
-        const clearance = desktop ? Math.max(132, height + bottom + 10) : height ? height + bottom + 10 : 145;
+        const compactDock = dock?.hasAttribute("data-one-row-dock");
+        const clearance = compactDock ? (desktop ? (height || 54) + bottom + 10 : 12)
+          : desktop ? Math.max(132, height + bottom + 10) : height ? height + bottom + 10 : 145;
         const nextClearance = Math.ceil(clearance) + "px";
         if (panel.style.getPropertyValue("--cookie-clearance") !== nextClearance) {
           panel.style.setProperty("--cookie-clearance", nextClearance);
@@ -380,6 +383,7 @@ export function CookieBanner() {
       ref={compactRef}
       data-cookie-compact={compact || undefined}
       data-cookie-initial={!showDetails || undefined}
+      data-cookie-before-navigation={oneRowDockPage && !hasSavedConsent || undefined}
       data-cookie-slim={slimInitial || undefined}
       data-cookie-home={compact && isHome || undefined}
       data-cookie-paid-lead={compact && isPaidLead || undefined}
