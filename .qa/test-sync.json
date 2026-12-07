@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "d8632c703282e1f81e21ca0f7bd5378b303d5b3d",
-  "fingerprint": "ac151d76594fee97365c56ab880228da6823091140d2c0fd481478628a518c37",
+  "fingerprint": "9bfa56b0f994c49813cda26e96dede371cbaa5590329d322bf39bbbf48d5509f",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Changes to shared navigation, consent presentation, pricing and global style with four established consumers; existing selector remains fail-closed to full Chromium/WebKit and form gates. No customer portal or backend changes.",

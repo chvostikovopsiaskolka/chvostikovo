@@ -4,9 +4,7 @@ import { useEffect, useRef, useState, type MouseEvent } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { ArrowUp, Dog, Facebook, FilePenLine, Heart, House, Instagram, Menu, MessageCircle, Package, Phone, Star, Tag, Users, X } from "lucide-react";
 import logo from "@/assets/logo.png";
-import { FormDialog } from "./FormDialog";
-import { LongForm } from "./Forms";
-import { APPLICATION_SUBTITLE, APPLICATION_TITLE, PHONE_PRETTY, PHONE, INSTAGRAM, FACEBOOK } from "@/content/site";
+import { PHONE_PRETTY, PHONE, INSTAGRAM, FACEBOOK } from "@/content/site";
 import { trackMarketingInteraction } from "@/lib/analytics";
 import { trackCookielessInteraction } from "@/lib/cookieless-interactions";
 
@@ -27,8 +25,6 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
   const skHomeSurface = desktopHome && variant === "main" && !english;
   const marketing = !homeDock;
   const oneRow = desktopHome && homeDock;
-  const [landingApplication, setLandingApplication] = useState(false);
-  const [landingApplicationSent, setLandingApplicationSent] = useState(false);
   const homePath = variant === "lead" ? "/psia-skolka-kosice"
     : variant === "puppy" ? "/psia-skolka-pre-steniatka"
     : variant === "dog-sitting" ? "/strazenie-psov-kosice"
@@ -283,32 +279,23 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
 
 
   if (oneRow) {
-    const prices = variant === "lead" ? "lead-pricing" : variant === "puppy" ? "puppy-pricing" : english ? "pricing" : "cennik";
-    const how = variant === "lead" ? "lead-first-visit" : variant === "puppy" ? "puppy-first-visit" : english ? "en-first-visit" : "prva-navsteva";
-    const spaces = variant === "lead" ? "lead-photo-carousel" : variant === "puppy" ? "puppy-gallery" : english ? "spaces" : "priestory";
-    const faq = variant === "lead" ? "lead-faq" : variant === "puppy" ? "puppy-faq" : "faq";
+    const prices = english ? "pricing" : "cennik";
+    const how = english ? "en-first-visit" : "prva-navsteva";
+    const spaces = english ? "spaces" : "priestory";
     const secondary = [
       { href: homePath + "#" + how, label: english ? "How it works" : "Ako to funguje", mobile: true },
       { href: homePath + "#" + spaces, label: english ? "Facilities" : "Priestory", mobile: true },
-      ...(homeDock ? [
-        { href: homePath + (english ? "#about" : "#o-nas"), label: english ? "About" : "O nás" },
-        { href: homePath + (english ? "#more-reviews" : "#recenzie-dalsie"), label: english ? "Reviews" : "Recenzie" },
-      ] : []),
-      ...(variant === "puppy" ? [{ href: homePath + "#aria-puppy-check", label: "Overiť prijatie šteniatka" }] : [{ href: english ? homePath + "#aria-puppy-check" : variant === "main" ? "/#steniatka" : "/psia-skolka-pre-steniatka/", label: english ? "Have a puppy?" : "Máte šteniatko?" }]),
-      { href: variant === "lead" ? homePath + "#lead-requirements" : english ? homePath + "#requirements" : "/#podmienky", label: english ? "Rules" : "Podmienky" },
-      { href: homePath + "#" + faq, label: english ? "FAQ" : "Časté otázky" },
+      { href: homePath + (english ? "#about" : "#o-nas"), label: english ? "About" : "O nás" },
+      { href: homePath + (english ? "#more-reviews" : "#recenzie-dalsie"), label: english ? "Reviews" : "Recenzie" },
+      { href: english ? homePath + "#aria-puppy-check" : "/#steniatka", label: english ? "Have a puppy?" : "Máte šteniatko?" },
+      { href: english ? homePath + "#requirements" : "/#podmienky", label: english ? "Rules" : "Podmienky" },
+      { href: homePath + "#faq", label: english ? "FAQ" : "Časté otázky" },
       ...(!english ? [{ href: "/produkty", label: "Produkty" }] : []),
-      { href: variant === "lead" ? homePath + "#aria-first-visit-form" : variant === "puppy" ? homePath + "#puppy-bottom-contact" : english ? homePath + "#contact" : "/#kontakt", label: english ? "Contact" : "Kontakt" },
+      { href: english ? homePath + "#contact" : "/#kontakt", label: english ? "Contact" : "Kontakt" },
     ];
     const application = () => {
       navigatingRef.current = true;
-      if (onApplicationOpen) openApplication();
-      else {
-        setMenuOpen(false);
-        void trackCookielessInteraction("nav_click", (window.innerWidth >= 1024 ? "desktop_nav_" : "mobile_dock_") + variant + "_application", language);
-        setLandingApplicationSent(false);
-        setLandingApplication(true);
-      }
+      openApplication();
     };
     const item = (id: string, label: string, Icon: typeof House, desktopOnly = false) => {
       const href = homePath + (id === "top" ? "" : "#" + id);
@@ -373,10 +360,6 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
           </DialogPrimitive.Content>
         </DialogPrimitive.Portal>
       </DialogPrimitive.Root>
-      {marketing && <FormDialog open={landingApplication} onOpenChange={setLandingApplication} hideHeader={landingApplicationSent}
-        title={landingApplicationSent ? "Prihláška odoslaná" : APPLICATION_TITLE} subtitle={APPLICATION_SUBTITLE}>
-        <LongForm onSent={() => setLandingApplicationSent(true)} />
-      </FormDialog>}
     </>;
   }
 
