@@ -37,7 +37,16 @@ async function prepareNotice(page){
 const scenarios={
 "navigation":async({page,context,height,errors,nav},dogs,width)=>{
   assert.equal(await page.locator('#designTicket').count(),0,'no single entry card in the DOM');
-  assert.equal(await page.locator('#navBooking').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(181, 72, 8)','active overview orange stays legible with a white label');
+  assert.equal(await page.locator('#navBooking').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 116, 22)','light overview and reservation share the original orange');
+  const dogDock=page.locator('#bookingDockDogV485'),homeDock=page.locator('#navBooking');
+  const dogPaint=()=>dogDock.evaluate(el=>[getComputedStyle(el).backgroundColor,getComputedStyle(el.lastElementChild).color]);
+  await dogDock.click();
+  await page.locator('#bookingDockMenuV485[open]').waitFor();
+  assert.deepEqual(await dogPaint(),['rgb(255, 116, 22)','rgb(255, 255, 255)'],'light My dog uses the calendar orange and white label for regular users');
+  assert.equal(await homeDock.evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)','only one destination is highlighted');
+  await homeDock.click();
+  await page.locator('#bookingDockMenuV485[open]').waitFor({state:'hidden'});
+
   const visibleDock=await page.locator('.bottom-nav>:is(button,a)').evaluateAll(els=>els.filter(e=>getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().width>0).map(e=>({id:e.id,h:e.getBoundingClientRect().height,w:e.getBoundingClientRect().width})));assert.deepEqual(visibleDock.map(e=>e.id),['navBooking','bookingDockDogV485','customerMessagesV363','customerShopV414','bookingDockSettingsV485']);assert(visibleDock.every(e=>e.h>=44&&e.h<=48&&e.w>=44),'five original accessible targets');assert.equal(await page.locator('#customerMessagesV363 use').getAttribute('href'),'#ci-dock-message-v442');
   assert(Math.max(...visibleDock.map(e=>e.w))-Math.min(...visibleDock.map(e=>e.w))<2,'equal widths after moving booking out of the dock');assert.equal(await page.locator('.bottom-nav').evaluate(el=>el.parentElement.tagName),'BODY');
   assert.equal(await page.locator('#navBookAddV220').isVisible(),false);

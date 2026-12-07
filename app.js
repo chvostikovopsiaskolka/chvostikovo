@@ -84,8 +84,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v505';
-const APP_VERSION='2.0.178';
+const APP_BUILD='v506';
+const APP_VERSION='2.0.179';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -1759,25 +1759,28 @@ function ensurePhotoActionsV89(){
   // no scripted .click(), and no changes to picker/modal lifecycle.
   const direct=$('dogPhotoReplaceNativeV302');
   direct.addEventListener('click',()=>{
+    direct.__passportPhotoPressedV506=direct.__passportPhotoTargetV506;
     window.__customerPhotoPickerV88=true;
     setTimeout(()=>{if(!window.__customerPhotoDecodeV88)window.__customerPhotoPickerV88=false},20000);
   });
   direct.addEventListener('change',openPhotoEditor);
-  direct.addEventListener('cancel',()=>{window.__customerPhotoPickerV88=false;});
+  direct.addEventListener('cancel',()=>{direct.__passportPhotoPressedV506=null;window.__customerPhotoPickerV88=false;});
 }
 function closePhotoActionsV89(){
   $('photoActionsModalV89')?.classList.add('hidden');
+  const direct=$('dogPhotoReplaceNativeV302');if(direct)direct.__passportPhotoTargetV506=null;
 }
 function selectNewDogPhotoV89(){
   // Legacy no-photo path only. A replacement in an existing profile uses
   // dogPhotoReplaceNativeV302 directly, without programmatic input.click().
   $('dogPhotoInput')?.click();
 }
-function showPhotoActionsV89(dog){
+function showPhotoActionsV89(dog,passportTarget=null){
   ensurePhotoActionsV89();
   $('photoActionsModalV89').dataset.dogId=String(dog.id);
-  $('photoEditCurrentV89').onclick=()=>{closePhotoActionsV89();openExistingPhotoEditorV89(dog)};
-  $('photoDeleteV89').onclick=()=>deleteCurrentDogPhotoV89(dog);
+  $('dogPhotoReplaceNativeV302').__passportPhotoTargetV506=passportTarget;
+  $('photoEditCurrentV89').onclick=()=>{closePhotoActionsV89();openExistingPhotoEditorV89(dog,passportTarget)};
+  $('photoDeleteV89').onclick=()=>deleteCurrentDogPhotoV89(dog,passportTarget);
   $('photoActionsModalV89').classList.remove('hidden');
 }
 function fileDataUrlV88(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(reader.error||new Error('read failed'));reader.readAsDataURL(file)})}
@@ -1795,7 +1798,7 @@ function beginPhotoEditV89(img,options={}){
   ensurePhotoEditor();
   $('photoCropCanvas').resetPhotoGestures?.();
   const startZoom=Math.max(1,Math.min(3,Number(options.startZoom)||1));
-  state.photoEdit={img,url:null,zoom:startZoom,ox:0,oy:0};
+  state.photoEdit={img,url:null,zoom:startZoom,ox:0,oy:0,passportTarget:options.passportTarget||null};
   clampPhotoOffset(true);
   drawPhotoCrop();
   $('photoCropModal').classList.remove('hidden');
@@ -1803,12 +1806,15 @@ function beginPhotoEditV89(img,options={}){
 async function openPhotoEditor(e){
   const file=e.target.files?.[0];
   window.__customerPhotoPickerV88=false;
+  const passportTarget=e.target.__passportPhotoPressedV506||e.target.__passportPhotoTargetV506;
+  e.target.__passportPhotoPressedV506=null;
   if(!file)return;
   if(e.target.id==='dogPhotoReplaceNativeV302')closePhotoActionsV89();
   window.__customerPhotoDecodeV88=true;
   try{
     const img=await decodePhotoFileV88(file);
-    beginPhotoEditV89(img);
+    if(passportTarget&&!passportTarget.current()){img.close?.();return;}
+    if(passportTarget)beginPhotoEditV89(img,{passportTarget});else beginPhotoEditV89(img);
   }catch(_){
     const heic=/hei[cf]/i.test(String(file.type||''))||/\.hei[cf]$/i.test(String(file.name||''));
     toast(heic?'Túto HEIC fotku iPhone nevedel spracovať. Skúste inú fotku alebo screenshot.':'Fotku sa nepodarilo načítať. Skúste ju vybrať znova.')
@@ -1818,8 +1824,8 @@ async function openPhotoEditor(e){
     e.target.value=''
   }
 }
-async function openExistingPhotoEditorV89(dog){
-  if(!dog?.photo_url)return;
+async function openExistingPhotoEditorV89(dog,passportTarget=null){
+  if(!dog?.photo_url||passportTarget&&!passportTarget.current())return;
   try{
     loading(true);
     const response=await fetch(dog.photo_url,{cache:'no-store'});
@@ -1828,18 +1834,19 @@ async function openExistingPhotoEditorV89(dog){
     const img=await decodePhotoFileV88(blob);
     // The stored profile image is already square-cropped. Start slightly zoomed
     // so there is immediately room to reposition it with one finger.
-    beginPhotoEditV89(img,{startZoom:1.12});
+    if(passportTarget&&!passportTarget.current()){img.close?.();return;}
+    beginPhotoEditV89(img,{startZoom:1.12,passportTarget});
   }catch(_){
     toast('Aktuálnu fotku sa nepodarilo otvoriť na úpravu. Skúste nahrať novú.')
   }finally{loading(false)}
 }
-async function deleteCurrentDogPhotoV89(dog){
-  if(!dog?.photo_url)return closePhotoActionsV89();
-  if(!confirm('Naozaj chcete zmazať profilovú fotku psíka?'))return;
+async function deleteCurrentDogPhotoV89(dog,passportTarget=null){
+  if(!dog?.photo_url||passportTarget&&!passportTarget.current())return closePhotoActionsV89();
+  if(!confirm('Naozaj chcete zmazať profilovú fotku psíka?')||passportTarget&&!passportTarget.current())return;
   try{
     loading(true);
     await api({action:'delete_dog_photo',photo_scope:'account',dog_id:Number(dog.id)});
-    closePhotoActionsV89();
+    closePhotoActionsV89();if(passportTarget&&!passportTarget.current())return;
     dog.photo_url=null;dog.photo_path=null;dog.photo_updated_at=new Date().toISOString();
     toast('Fotka bola zmazaná.');
     await bootstrap(false);
@@ -1850,7 +1857,17 @@ function clampPhotoOffset(reset=false){const e=state.photoEdit;if(!e)return;cons
 function drawPhotoCrop(){const e=state.photoEdit;if(!e)return;const c=$('photoCropCanvas'),ctx=c.getContext('2d'),base=Math.max(640/e.img.width,640/e.img.height),scale=base*e.zoom;ctx.clearRect(0,0,640,640);ctx.drawImage(e.img,e.ox,e.oy,e.img.width*scale,e.img.height*scale)}
 function closePhotoEditor(){$('photoCropCanvas')?.resetPhotoGestures?.();if(state.photoEdit?.url)URL.revokeObjectURL(state.photoEdit.url);try{state.photoEdit?.img?.close?.()}catch(_){}state.photoEdit=null;$('photoCropModal')?.classList.add('hidden')}
 function photoJpegData(){const c=$('photoCropCanvas');for(const q of [.9,.84,.78,.72]){const data=c.toDataURL('image/jpeg',q),bytes=Math.ceil((data.length-data.indexOf(',')-1)*3/4);if(bytes<900000)return data}return c.toDataURL('image/jpeg',.68)}
-async function saveCroppedPhoto(){if(!state.photoEdit)return;try{loading(true);await api({action:'upload_dog_photo',photo_scope:'account',dog_id:Number(state.selectedDogId),image_data:photoJpegData()});closePhotoEditor();toast('Fotka je uložená.');await bootstrap(false)}catch(e){toast(e.message)}finally{loading(false)}}
+async function saveCroppedPhoto(){
+  if(!state.photoEdit)return;
+  const target=state.photoEdit.passportTarget;
+  if(target&&!target.current())return closePhotoEditor();
+  try{
+    loading(true);
+    await api({action:'upload_dog_photo',photo_scope:'account',dog_id:target?.dogId??Number(state.selectedDogId),image_data:photoJpegData()});
+    closePhotoEditor();if(target&&!target.current())return;
+    toast('Fotka je uložená.');await bootstrap(false);
+  }catch(e){toast(e.message)}finally{loading(false)}
+}
 function urlBase64ToUint8Array(s){const p='='.repeat((4-s.length%4)%4),b=(s+p).replace(/-/g,'+').replace(/_/g,'/'),raw=atob(b);return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)))}
 async function registerSW(){if('serviceWorker'in navigator)try{await navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'})}catch(e){console.warn(e)}}
 
