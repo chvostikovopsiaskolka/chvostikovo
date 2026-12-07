@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 const {chromium,webkit}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'/playwright');
 (async()=>{
  const engine=process.env.V3_ENGINE==='webkit'?webkit:chromium;
- const browser=await engine.launch(engine===chromium?{args:['--no-sandbox']}:{});
+ const browser=await engine.launch(engine===chromium?{executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']}:{executablePath:process.env.WEBKIT_PATH});
  try{
  for(const dogs of [1,2])for(const width of [320,390,430]){
   const {page,context,errors}=await require('./liquid-v3-fixture.cjs')(browser,dogs,width,engine.name());

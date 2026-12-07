@@ -1,8 +1,8 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict'),{stripTypeScriptTypes}=require('node:module');
-const dir='supabase/functions/admin-push/',sent=[],queries=[];let handler;
+const dir='supabase/functions/admin-push/',sent=[],queries=[],native=[];let handler;
 const source=fs.readFileSync(process.env.ADMIN_PUSH_SOURCE||dir+'index.ts','utf8').replace(/^import[^\n]+\n/gm,'');
 const helper=fs.readFileSync(dir+'security-v336.ts','utf8').replace(/^export /gm,'');
-const ctx={Request,Response,URL,console,crypto,fetch:async(url)=>{const u=new URL(url);queries.push(u.pathname+u.search);
+const ctx={Request,Response,URL,console,crypto,async dispatchNative(message){native.push(message);return {sent:0}},fetch:async(url)=>{const u=new URL(url);queries.push(u.pathname+u.search);
  if(u.pathname.endsWith('/rpc/admin_push_runtime_config'))return Response.json({vapid_public_key:'fixture',vapid_private_key:'fixture',webhook_secret:'fixture-secret'});
  if(u.pathname.endsWith('/portal_push_subscriptions')||u.pathname.endsWith('/admin_push_subscriptions'))return Response.json([{endpoint:'https://synthetic.invalid/device',p256dh:'fake',auth:'fake'}]);
  if(u.pathname.endsWith('/portal_conversations'))return Response.json([{id:7}]);
@@ -13,7 +13,7 @@ vm.createContext(ctx);vm.runInContext(stripTypeScriptTypes(helper+'\n'+source,{m
 (async()=>{
  for(const [type,entity,id,expected] of [['staff_message_customer','conversation',7,'/?open=messages&conversation=7&recipient=synthetic-user'],['announcement_push','announcement',9,'/?open=announcement&announcement=9&recipient=synthetic-user'],['staff_message_customer','conversation',-1,'/'],['staff_message_customer','announcement',9,'/'],['dog_approved','dog',1,'/'],['customer_message_admin','conversation',7,'/']]){
   sent.length=0;const r=await handler(new Request('https://synthetic.invalid/push',{method:'POST',headers:{'x-push-secret':'fixture-secret'},body:JSON.stringify({table:'portal_notifications',type:'INSERT',record:{id:99,recipient_user_id:'synthetic-user',notification_type:type,entity_type:entity,entity_id:id,title:'Synthetic title',body:'https://untrusted.invalid'}})}));
-  assert.equal(r.status,200);assert.equal(sent.length,1,'one push per device');assert.equal(sent[0].data.url,expected);assert.equal(sent[0].tag,'portal-99');
+  assert.equal(r.status,200);assert.equal(sent.length,1,'one push per device');assert.equal(sent[0].data.url,expected);assert.equal(sent[0].tag,'portal-99');assert.equal(native.at(-1).audience,type==='customer_message_admin'?'admin':'customer');
  }
  for(const [body,expected] of [['Dobrý deň, zajtrajšiu návštevu Belly máme potvrdenú. Tešíme sa na ňu! 🐾','Dobrý deň, zajtrajšiu návštevu Belly máme potvrdenú. Tešíme sa na ňu! 🐾'],['  ahoj'+String.fromCharCode(10)+' svet  ','ahoj svet'],['','Máte novú správu od Chvostíkova.'],[null,'Máte novú správu od Chvostíkova.'],[{},'Máte novú správu od Chvostíkova.'],['🐾'.repeat(250),'🐾'.repeat(240)+'…']]){
   sent.length=0;const r=await handler(new Request('https://synthetic.invalid/push',{method:'POST',headers:{'x-push-secret':'fixture-secret'},body:JSON.stringify({table:'portal_notifications',type:'INSERT',record:{id:100,recipient_user_id:'synthetic-user',notification_type:'staff_message_customer',entity_type:'conversation',entity_id:7,title:'old title',push_body:'unrelated override',body}})}));

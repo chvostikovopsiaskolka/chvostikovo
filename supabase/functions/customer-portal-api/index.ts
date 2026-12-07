@@ -196,7 +196,7 @@ async function withSignedPhotos(rows: Array<Json>, userId?: string) {
   }));
 }
 
-async function signedVaccinationProofUrl(pathValue: unknown) {
+async function signedVaccinationProofUrl(pathValue: unknown, expiresIn = 3600) {
   const path = cleanText(pathValue, 500);
   if (!path) return null;
   const objectPath = path.split('/').map(encodeURIComponent).join('/');
@@ -209,7 +209,7 @@ async function signedVaccinationProofUrl(pathValue: unknown) {
         Authorization: 'Bearer ' + SERVICE_KEY,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ expiresIn: 3600 }),
+      body: JSON.stringify({ expiresIn }),
     },
   );
   if (!response.ok) return null;
@@ -563,9 +563,11 @@ async function customerBootstrap(user: Json, token: string) {
     vaccinationProofs = await withSignedVaccinationProofs(dogResults[5] as Array<Json>);
   }
 
+  const passportDogId = passportPilotDog(user, profile, linkedDogRows);
   return {
     profile,
     dogs,
+    ...(passportDogId ? {passport_vaccine_pilot_dog_id:passportDogId} : {}),
     submissions,
     requests,
     shared_passes_enabled: sharedInfo.enabled === true,
@@ -758,6 +760,92 @@ function cleanDogPayload(payload: Json) {
 async function ownsDog(userId: string, dogId: number) {
   const dogs = await linkedDogs(userId);
   return dogs.some((dog) => Number(dog.id) === dogId);
+}
+
+function passportPilotDog(user: Json, profile: Json, dogs: Array<Json>) {
+  const account = Deno.env.get('PASSPORT_VACCINE_PILOT_USER_ID');
+  const configured = Deno.env.get('PASSPORT_VACCINE_PILOT_DOG_ID') || '';
+  const dogId = Number(configured);
+  return account && user.id === account && user.email_confirmed_at && profile?.status === 'active' &&
+    /^[1-9]\d*$/.test(configured) && Number.isSafeInteger(dogId) &&
+    dogs.some(dog => Number(dog.id) === dogId && dog.active === true) ? dogId : null;
+}
+
+async function passportVaccine(user: Json, payload: Json, action: string) {
+  const userId = String(user.id);
+  const dogId = payload.dog_id;
+  if (userId !== Deno.env.get('PASSPORT_VACCINE_PILOT_USER_ID') ||
+      dogId !== Number(Deno.env.get('PASSPORT_VACCINE_PILOT_DOG_ID')) ||
+      !Number.isSafeInteger(dogId) || Number(dogId) <= 0) return fail('Táto úprava nie je dostupná.', 403);
+  const [profiles, dogs] = await Promise.all([
+    rest('customer_profiles?user_id=eq.' + encodeURIComponent(userId) + '&select=status&limit=1') as Promise<Array<Json>>,
+    linkedDogs(userId),
+  ]);
+  if (passportPilotDog(user, profiles[0], dogs) !== dogId) return fail('Táto úprava nie je dostupná.', 403);
+  const kind = payload.vaccination_type;
+  if (kind !== 'rabies' && kind !== 'infectious' && kind !== 'kennel_cough') return fail('Vyberte očkovanie.');
+  const scope = {p_user_id:userId,p_dog_id:dogId,p_type:kind};
+  const details = () => rest('rpc/portal_passport_vaccine_detail', {method:'POST',body:scope}) as Promise<Json>;
+  const canWrite = Deno.env.get('PASSPORT_VACCINE_PILOT_WRITES_ENABLED') === 'true';
+  if (action === 'get_passport_vaccine') {
+    const {proof_path, pending_until} = await details();
+    return json({data:{proof_url:await signedVaccinationProofUrl(proof_path),pending_until,writes_enabled:canWrite}});
+  }
+  if (!canWrite) return fail('Príjem návrhov je pozastavený.',403);
+  if (action === 'upload_passport_vaccine_proof') {
+    const {pending_until} = await details();
+    if (pending_until) return fail('Návrh už čaká na kontrolu.', 409);
+    const encoded = String(payload.image_data || '');
+    const match = encoded.length <= 1677750 && encoded.match(/^data:image\/jpeg;base64,([A-Za-z0-9+/]+={0,2})$/);
+    if (!match) return fail('Vyberte fotografiu vo formáte JPEG.');
+    let bytes: Uint8Array;
+    try { bytes = Uint8Array.from(atob(match[1]), char => char.charCodeAt(0)); }
+    catch { return fail('Fotografiu sa nepodarilo načítať.'); }
+    const n = bytes.length;
+    if (n < 5 || n > 1258291 || bytes[0] !== 255 || bytes[1] !== 216 || bytes[n-2] !== 255 || bytes[n-1] !== 217) return fail('Fotografia musí byť platný JPEG do 1,2 MB.');
+    const uploadId = crypto.randomUUID();
+    const path = 'dogs/' + dogId + '/passport-drafts/' + kind + '/' + uploadId + '.jpg';
+    const response = await fetch(SUPABASE_URL + '/storage/v1/object/vaccination-proof-photos/' + path, {
+      method:'POST',headers:{apikey:SERVICE_KEY,Authorization:'Bearer ' + SERVICE_KEY,'Content-Type':'image/jpeg','x-upsert':'false'},body:bytes,
+    });
+    if (!response.ok) return fail('Novú fotografiu sa nepodarilo nahrať. Skúste znova.', 502);
+    return json({data:{upload_id:uploadId}});
+  }
+  const uploadId = payload.upload_id;
+  const until = typeof payload.valid_until === 'string' && validIsoDate(payload.valid_until);
+  const previous = payload.previous_valid_until;
+  if (typeof uploadId !== 'string' || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(uploadId) ||
+      !until || (previous !== null && (typeof previous !== 'string' || !validIsoDate(previous)))) return fail('Skontrolujte fotografiu a dátum platnosti.');
+  return json({data:await rest('rpc/portal_submit_passport_vaccine', {method:'POST',body:{
+    ...scope, p_upload_id:uploadId, p_valid_until:until, p_previous_valid_until:previous,
+  }})});
+}
+
+async function staffPassportVaccine(userId: string, payload: Json, action: string) {
+  const account = Deno.env.get('PASSPORT_VACCINE_PILOT_USER_ID');
+  const dog = Deno.env.get('PASSPORT_VACCINE_PILOT_DOG_ID') || '';
+  const dogId = Number(dog);
+  if (!account || !/^[1-9]\d*$/.test(dog) || !Number.isSafeInteger(dogId)) {
+    return action === 'admin_passport_review_ids' ? json({data:[]}) : fail('Pilotná kontrola nie je dostupná.',403);
+  }
+  const validId = (id: unknown) => Number.isSafeInteger(id) && Number(id) > 0;
+  const scope = {p_staff_id:userId,p_user_id:account,p_dog_id:dogId};
+  if (action === 'admin_passport_review_ids') {
+    const ids = payload.event_ids;
+    if (!Array.isArray(ids) || ids.length > 50 || !ids.every(validId)) return fail('Neplatný rozsah kontroly.');
+    if (!ids.length) return json({data:[]});
+    return json({data:await rest('rpc/portal_staff_passport_review_ids',{method:'POST',body:{...scope,p_event_ids:ids}})});
+  }
+  const eventId = payload.event_id;
+  const deciding = action === 'admin_passport_review_decide';
+  const canDecide = Deno.env.get('PASSPORT_VACCINE_PILOT_WRITES_ENABLED') === 'true';
+  if (deciding && !canDecide) return fail('Rozhodovanie o návrhoch je pozastavené.',403);
+  const decision = deciding ? payload.decision : null;
+  if (!validId(eventId) || (deciding && decision !== 'approved' && decision !== 'rejected')) return fail('Neplatné rozhodnutie.');
+  const result = await rest('rpc/portal_staff_passport_review',{method:'POST',body:{...scope,p_event_id:eventId,p_decision:decision}}) as Json;
+  if (deciding) return json({data:result});
+  const {proof_path, previous_valid_until, proposed_valid_until} = result;
+  return json({data:{previous_valid_until,proposed_valid_until,proof_url:await signedVaccinationProofUrl(proof_path,120),decisions_enabled:canDecide}});
 }
 
 function dogCarePatch(payload: Json, cleaned: Json, vaccinationsProvided: boolean): Json {
@@ -1288,6 +1376,13 @@ Deno.serve(async (req: Request) => {
     let body:Json={};try{body=JSON.parse(rawBody)}catch{}
     const action = String(body.action || '');
     if(!staff){const scope=action==='send_message'?'message_user':action.startsWith('upload_')?'upload_user':'mutation_user';const limited=await securityLimitV336(req,scope,String(user.id),SUPABASE_URL,SERVICE_KEY,CORS);if(limited)return limited;}
+    if (action === 'get_passport_vaccine' || action === 'upload_passport_vaccine_proof' || action === 'submit_passport_vaccine') {
+      return await passportVaccine(user, body, action);
+    }
+    if (action === 'admin_passport_review_ids' || action === 'admin_passport_review_detail' || action === 'admin_passport_review_decide') {
+      if (!staff) return fail('Prístup len pre personál.',403);
+      return await staffPassportVaccine(String(user.id),body,action);
+    }
     if (action === 'save_profile') return json({ data: await saveProfile(user, body) });
     if (action === 'save_dog') {
       await ensureProfile(user);
