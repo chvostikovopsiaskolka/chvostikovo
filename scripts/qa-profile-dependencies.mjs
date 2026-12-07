@@ -1,13 +1,13 @@
 // Build a bounded CI cache artifact from successful original fixture runs.
 // This stores hashes/dependencies, never secrets, application data or a wiki.
 import fs from 'node:fs';import path from 'node:path';import {execFileSync} from 'node:child_process';import {pathToFileURL} from 'node:url';
-import {basis,styleBasis,cssInputs,producer,commands,hash,normalize,dependencyRuntime,dependencyInventory,idFor,key,decodeId} from './qa-customer-dependencies.mjs';
+import {basis,inlineStyleBasis,styleBasis,cssInputs,producer,commands,hash,normalize,dependencyRuntime,dependencyInventory,idFor,key,decodeId} from './qa-customer-dependencies.mjs';
 import {cssReadsAreTransport} from './qa-css-transport.mjs';
 const unique=a=>[...new Set(a)].sort(),envKey=e=>JSON.stringify(Object.entries(e||{}).sort());
 export function profileKey(ctx,group){return hash(JSON.stringify([group,dependencyRuntime(group),producer(ctx),basis(ctx),cssInputs(ctx)]));}
 export function mergeSelectedEntry(command,previous,current,selected){
  if(!current.verified||selected.includes(idFor(command,null))||!previous?.cases?.length)return current;
- return {...current,cssReads:unique([...(previous.cssReads||[]),...current.cssReads]),sourceReads:previous.sourceReads===undefined?undefined:unique([...previous.sourceReads,...(current.sourceReads||[])]),cases:previous.cases.map(sample=>selected.includes(idFor(command,sample.name))?current.cases.find(next=>next.name===sample.name)||{...sample,opaque:true}:sample)};
+ return {...current,cssReads:unique([...(previous.cssReads||[]),...current.cssReads]),sourceReads:previous.sourceReads===undefined?undefined:unique([...previous.sourceReads,...(current.sourceReads||[])]),inlineSourceReads:previous.inlineSourceReads===undefined?undefined:unique([...previous.inlineSourceReads,...(current.inlineSourceReads||[])]),cases:previous.cases.map(sample=>selected.includes(idFor(command,sample.name))?current.cases.find(next=>next.name===sample.name)||{...sample,opaque:true}:sample)};
 }
 export function assemble(ctx,group,{io,dom,native=[],previous,plan}){
  const selected=plan?.mode==='scoped'?new Set(plan.tests):null;
@@ -31,10 +31,10 @@ export function assemble(ctx,group,{io,dom,native=[],previous,plan}){
    const names=registered.length?unique(registered.flatMap(r=>r.names)):observed.some(r=>r.name!==path.posix.basename(c.file))?unique(observed.map(r=>r.name)):[null];
    cases=names.map(name=>{const samples=name===null?observed:observed.filter(r=>r.name===name);return {name,tokens:unique(samples.flatMap(r=>r.tokens||[])),opaque:unknown||!samples.length||samples.some(r=>r.version!==2||r.limitations?.length||r.rawRules?.length||r.rawTexts?.length)};});
   }else cases=[{name:null,tokens:[],opaque:unknown}];
-  const current={...c,verified:true,cssReads:transport?[]:cssReads,sourceReads:transport?[]:unique(reads.flatMap(r=>r.sourceReads||[])),cases};
+  const current={...c,verified:true,cssReads:transport?[]:cssReads,sourceReads:transport?[]:unique(reads.flatMap(r=>r.sourceReads||[])),inlineSourceReads:reads.every(r=>Array.isArray(r.inlineSourceReads))?unique(reads.flatMap(r=>r.inlineSourceReads)):undefined,cases};
   entries.push(selected?mergeSelectedEntry(c,old,current,chosen):current);
  }
- return {version:2,runtime:dependencyRuntime(group),producer:producer(ctx),basis:basis(ctx),cssInputs:cssInputs(ctx),styleBasis:styleBasis(ctx),groups:{[group]:entries}};
+ return {version:2,runtime:dependencyRuntime(group),producer:producer(ctx),basis:basis(ctx),inlineStyleBasis:inlineStyleBasis(ctx),cssInputs:cssInputs(ctx),styleBasis:styleBasis(ctx),groups:{[group]:entries}};
 }
 function records(directory){return fs.existsSync(directory)?fs.readdirSync(directory).filter(p=>p.endsWith('.json')).map(p=>JSON.parse(fs.readFileSync(path.join(directory,p)))):[];}
 if(process.argv[1]&&pathToFileURL(path.resolve(process.argv[1])).href===import.meta.url){

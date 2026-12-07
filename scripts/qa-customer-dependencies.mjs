@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';import path from 'node:path';import {fileURLToPath} from 'node:url';
 import {readFileSync} from 'node:fs';
 import {cssUnits} from './qa-css-units.mjs';
+import {inlineStyleInput,inlineStyleUnits} from './qa-customer-inline-style.mjs';
 import releaseTools from '../tools/customer-ci-impact.cjs';
 export const hash=s=>createHash('sha256').update(s).digest('hex');
 export const normalize=s=>s.replace(/\r\n/g,'\n');
@@ -23,6 +24,15 @@ export function blobDigest(ctx,p){
  let bytes=ctx.bytes?ctx.bytes(p):Buffer.from(ctx.read(p),'utf8');
  if(/\.(?:[cm]?js|jsx|tsx?|html?|json|sql|svg|xml|toml|ya?ml|lock|webmanifest|csv|sh|ps1|txt|css)$/i.test(p)||/^(?:\.git[^/]*|LICENSE[^/]*|CNAME|Dockerfile|Makefile)$/.test(path.posix.basename(p))){try{new TextDecoder('utf-8',{fatal:true}).decode(bytes);bytes=Buffer.from(normalize(bytes.toString('utf8')),'utf8');}catch{}}
  return createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+}
+// Shadow context stays in the customer adapter. Do not fork the common
+// QA-SCOPE-01 planner distributed and pinned by Bellaris Workspace.
+export function inlineShadowContext(ctx){
+ const baseline=tree(ctx.base);
+ return {...ctx,shadow:true,baselineContext:()=>({ref:ctx.base,listPaths:()=>[...baseline.keys()],read:p=>{
+  if(!baseline.has(p))throw Error('Missing tracked baseline input');
+  return execFileSync('git',['show',ctx.base+':'+p],{cwd:projectRoot,encoding:'utf8',maxBuffer:32*1024*1024,stdio:['pipe','pipe','pipe']});
+ }})};
 }
 export const cssInputs=ctx=>ctx.listPaths().filter(p=>p.endsWith('.css')).sort().map(p=>[p,blobDigest(ctx,p)]);
 export function commands(ctx,group){
@@ -85,6 +95,18 @@ export function basis(ctx){
  const paths=ctx.listPaths(),version=paths.includes('version.json')?releaseTools.releaseVersion(ctx.read('version.json')):null;
  return paths.filter(p=>!p.endsWith('.css')&&!p.endsWith('.md')&&!p.startsWith('.qa/')&&!p.startsWith('.github/')&&!p.startsWith('.githooks/')&&!p.startsWith('scripts/qa-')).sort().map(p=>[p,version&&['app.js','index.html','sw.js','version.json'].includes(p)?hash(releaseTools.normalizeRelease(p,normalize(ctx.read(p)),version)):blobDigest(ctx,p)]);
 }
+// Shadow proof: whole normalized input inventory with only proven inline paint
+// literals masked. The original exact baseline is checked independently.
+export function inlineStyleBasis(ctx,exact=basis(ctx)){
+ const version=ctx.listPaths().includes('version.json')?releaseTools.releaseVersion(ctx.read('version.json')):null;
+ return exact.map(([p,digest])=>{
+  if(!inlineStyleInput(p))return [p,digest];
+  const text=normalize(ctx.read(p));
+  const source=version&&p==='app.js'?releaseTools.normalizeRelease(p,text,version):text;
+  const {shell,units}=inlineStyleUnits(p,source);
+  return [p,units.length?hash(shell):digest];
+ });
+}
 export function producer(ctx){return hash(JSON.stringify([workflow,...ctx.listPaths().filter(p=>/^scripts\/qa-(?:profile-|customer-|github-evidence|css-transport|css-units|source-graph|assertions)/.test(p)).sort()].map(p=>[p,hash(normalize(ctx.read(p)))])));}
 export function styleBasis(ctx){return ctx.listPaths().filter(p=>p.endsWith('.css')).sort().map(p=>{const css=cssUnits(normalize(ctx.read(p)));return [p,hash(JSON.stringify([css.shell,css.units.filter(u=>u.risk!=='local').map(u=>[u.id,u.digest])]))];});}
 export function dependencyInventory(ctx,group,evidence,runtime){
@@ -100,8 +122,27 @@ export function dependencyInventory(ctx,group,evidence,runtime){
   reject('runtime differs'+(fields.length?': '+fields.join(', '):''));
  }
  if(!equal(evidence.cssInputs,baseline))reject('stale base stylesheets');
- if(!equal(evidence.basis,basis(ctx)))reject('stale source/test inputs');
- if(!equal(evidence.styleBasis,styleBasis(ctx)))reject('stale shared/structural CSS inputs');
+ const candidateBasis=basis(ctx),candidateStyles=styleBasis(ctx);
+ const drift=[];
+ const shadowInline=(()=>{
+  if(ctx.shadow!==true||ctx.ref===ctx.base||typeof ctx.baselineContext!=='function'||
+   !Array.isArray(evidence.inlineStyleBasis)||equal(evidence.basis,candidateBasis))return false;
+  const exactBase=ctx.baselineContext(), baseBasis=basis(exactBase);
+  return equal(evidence.basis,baseBasis)&&
+   equal(evidence.inlineStyleBasis,inlineStyleBasis(exactBase,baseBasis))&&
+   equal(evidence.inlineStyleBasis,inlineStyleBasis(ctx,candidateBasis));
+ })();
+ const describe=(previous,current)=>{
+  // Never emit arbitrary evidence paths. Only show validated tracked inputs.
+  if(!Array.isArray(previous)||previous.some(e=>!Array.isArray(e)||e.length!==2||typeof e[0]!=='string'||typeof e[1]!=='string')||new Set(previous.map(e=>e[0])).size!==previous.length)return 'invalid inventory';
+  const wanted=new Map(current),old=new Map(previous),tracked=ctx.listPaths();
+  const changed=tracked.filter(p=>wanted.get(p)!==old.get(p)).sort();
+  const removed=[...old.keys()].filter(p=>!wanted.has(p)).length;
+  return [...changed.slice(0,8),...(changed.length>8?[String(changed.length-8)+' more']:[]),...(removed?[String(removed)+' removed inputs']:[])].join(', ')||'inventory ordering differs';
+ };
+ if(!equal(evidence.basis,candidateBasis)&&!shadowInline)drift.push('stale source/test inputs: '+describe(evidence.basis,candidateBasis));
+ if(!equal(evidence.styleBasis,candidateStyles))drift.push('stale shared/structural CSS inputs: '+describe(evidence.styleBasis,candidateStyles));
+ if(drift.length)reject(drift.join('; '));
  const actual=commands(ctx,group),rows=[];
  for(const c of actual){
   const entry=evidence.groups?.[group]?.find(e=>key(e)===key(c));
@@ -110,15 +151,25 @@ export function dependencyInventory(ctx,group,evidence,runtime){
   const cases=entry.cases.length?entry.cases:[{name:null,tokens:[],opaque:false}];
   for(const sample of cases){
    if(!Array.isArray(sample.tokens)||sample.tokens.some(t=>typeof t!=='string')||typeof sample.opaque!=='boolean'||sample.name!==null&&typeof sample.name!=='string')throw Error('Invalid DOM dependency sample');
-   rows.push({...c,id:idFor(c,sample.name),name:sample.name,tokens:unique(sample.tokens),cssReads:unique(entry.cssReads),sourceReads:entry.sourceReads,opaque:sample.opaque===true});
+   rows.push({...c,id:idFor(c,sample.name),name:sample.name,tokens:unique(sample.tokens),cssReads:unique(entry.cssReads),sourceReads:entry.sourceReads,inlineSourceReads:entry.inlineSourceReads,opaque:sample.opaque===true});
   }
  }
  if(new Set(rows.map(r=>r.id)).size!==rows.length)throw Error('Ambiguous fixture observations');return rows;
 }
 export function dependencySnapshot(ctx,rows){
- const nodes=[],styles=[];
+ const nodes=[],styles=[],inlineStyles=[];
  const releaseFiles=ctx.listPaths().filter(p=>['app.js','index.html','sw.js','version.json'].includes(p));
- for(const p of releaseFiles)nodes.push({id:p+'#release',path:p,kind:'source',risk:'shared',opaque:false,digest:hash(normalize(ctx.read(p))),deps:[]});
+ const inline=new Map(),inlinePaths=ctx.shadow===true?new Set(ctx.listPaths()):null;
+ if(ctx.shadow===true)for(const p of [...inlinePaths].filter(inlineStyleInput)){
+  const split=inlineStyleUnits(p,normalize(ctx.read(p)));
+  if(!split.units.length)continue;
+  inline.set(p,split.shell);
+  for(const u of split.units){
+   const item={...u,id:p+'#'+u.id,path:p};inlineStyles.push(item);
+   nodes.push({id:item.id,path:p,kind:'source',risk:u.risk,opaque:false,digest:u.digest,deps:[]});
+  }
+ }
+ for(const p of releaseFiles)nodes.push({id:p+'#release',path:p,kind:'source',risk:'shared',opaque:false,digest:hash(inline.get(p)??normalize(ctx.read(p))),deps:[]});
  for(const p of ctx.listPaths().filter(p=>p.endsWith('.css'))){
   const css=cssUnits(normalize(ctx.read(p)));nodes.push({id:p+'#shell',path:p,kind:'source',risk:'unknown',opaque:false,digest:hash(css.shell),deps:[]});
   for(const u of css.units){const item={...u,id:p+'#'+u.id,path:p};styles.push(item);nodes.push({id:item.id,path:p,kind:'source',risk:u.risk,opaque:false,digest:u.digest,deps:[]});}
@@ -127,9 +178,11 @@ export function dependencySnapshot(ctx,rows){
   // A necessary selector key absent from every observed DOM state cannot
   // match that fixture. Raw CSS readers consume the entire stylesheet.
   const tokens=new Set(row.tokens),deps=styles.filter(u=>row.cssReads.includes(u.path)||u.requirements.some(keys=>keys.every(k=>tokens.has(k)))).map(u=>u.id);
+  const knownReads=Array.isArray(row.inlineSourceReads)&&row.inlineSourceReads.every(p=>typeof p==='string'&&inlinePaths?.has(p));
+  const inlineDeps=inlineStyles.filter(u=>!knownReads||row.inlineSourceReads.includes(u.path)||row.sourceReads?.includes(u.path)||u.requirements.some(keys=>keys.every(k=>tokens.has(k)))).map(u=>u.id);
   for(const p of row.cssReads)if(!ctx.listPaths().includes(p))throw Error('Missing observed CSS input');
   const releaseConsumer=!Array.isArray(row.sourceReads)||row.sourceReads.some(p=>releaseFiles.includes(p))||/APP_(?:BUILD|VERSION)|version\.json|serviceWorker|sw\.js|location\.reload/.test(ctx.read(row.file));
-  nodes.push({id:row.id,path:row.file,kind:'test',risk:'local',opaque:row.opaque,digest:hash(normalize(ctx.read(row.file))+'\0'+row.id),deps:unique([...deps,...(releaseConsumer?releaseFiles.map(p=>p+'#release'):[])])});
+  nodes.push({id:row.id,path:row.file,kind:'test',risk:'local',opaque:row.opaque,digest:hash(normalize(ctx.read(row.file))+'\0'+row.id),deps:unique([...deps,...inlineDeps,...(releaseConsumer?releaseFiles.map(p=>p+'#release'):[])])});
  }
  return {complete:true,nodes,tests:rows.map(r=>r.id).sort()};
 }
