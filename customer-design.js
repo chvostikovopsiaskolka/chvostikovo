@@ -575,7 +575,7 @@
       if(typeof config==='number')input.maxLength=config;
       if(key==='birth_date')input.max=bratislavaToday();
       if(key==='weight_kg')input.inputMode='decimal';
-      if(key==='full_name'||key==='phone')input.required=true;
+      if(['full_name','phone','birth_date','breed','sex'].includes(key))input.required=true;
       input.value=value??'';wrap.append(input);grid.append(wrap);
     }
     const actions=document.createElement('div');actions.className='passport-edit-actions';
@@ -590,6 +590,9 @@
     form.onsubmit=async event=>{
       event.preventDefault();if(!current()||save.disabled)return;
       const inputs=Object.fromEntries(new FormData(form)),v=key=>String(inputs[key]||'').trim();
+      if(!contact&&(!v('birth_date')||!v('breed')||!v('sex')){
+        message.textContent=tr('Doplňte dátum narodenia, plemeno a pohlavie psíka.','Enter birth date, breed and sex.');return;
+      }
       const weightText=v('weight_kg').replace(',','.'),weight=weightText?Number(weightText):null;
       if(!contact&&((weightText&&(!/^\d+(?:\.\d+)?$/.test(weightText)||weight<.1||weight>150))||v('birth_date')>bratislavaToday())){
         message.textContent=tr('Skontrolujte dátum narodenia a váhu (0,1 až 150 kg).','Check birth date and weight (0.1 to 150 kg).');return;

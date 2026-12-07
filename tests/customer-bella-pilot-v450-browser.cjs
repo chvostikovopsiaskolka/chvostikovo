@@ -103,6 +103,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.locator('#photoActionsCloseV89').click();await page.locator('#photoActionsModalV89').waitFor({state:'hidden'});
  await passportPage.locator('[data-passport-action=details]').click();
  await passportPage.locator('.passport-inline-form [name=breed]').fill('Synthetic breed');
+ await passportPage.locator('.passport-inline-form [name=birth_date]').fill('2019-11-07');
  assert.equal(await page.locator('#dogDetailsModal').isVisible(),false,'fields edit inline without old profile modal');
  await page.evaluate(()=>{const original=api;window.__passportSaved=[];api=body=>body.action==='save_dog'?(window.__passportSaved.push(body),Promise.resolve({data:{linked:true}})):original(body);});
  await passportPage.locator('.passport-inline-form [type=submit]').click();

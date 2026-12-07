@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "93bf55cbb65fc76fead0b63813e4ae9b53f70aeb",
-  "fingerprint": "7f24541ac2a02066af0d9aefed80e4c40c95961ad9c6a8a92f2f41740f00eb8e",
+  "fingerprint": "6f5dd3249ca5f3a5368dbe712b61336ba480e3798ad8f0fa21f457f51e59a2f2",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared bottom navigation paint plus private passport pilot UI and existing scoped client editors. No booking, vaccination backend, security policy, backend schema or admin changes. Shared app changes retain both full existing CI jobs.",
@@ -148,7 +148,7 @@
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
       "status": "updated",
-      "digest": "ed7ab88517371858a5e8e5dc77c699748095b883484da5ab8a3be685317f6de4",
+      "digest": "370850e48d4d1c007949f9d23bc166d562786daba2cb2415f3679d2491cd4234",
       "evidence": "Preserve private pilot, shared-pass and all original onboarding/gestures checks. Verify existing photo editor opens without dog modal, inline save scopes to the established dog update without vaccine fields, notes list is device-only and precedes contacts, pass is moved once and does not affect the other dog, validity stays visible at right with track marker, and each vaccine dialog has no bundled-form redirect. Reduced-motion assertion waits for media propagation and still requires zero animations.",
       "approvedContract": "Preserve private pilot, shared-pass and all original onboarding/gestures checks. Verify existing photo editor opens without dog modal, inline save scopes to the established dog update without vaccine fields, notes list is device-only and precedes contacts, pass is moved once and does not affect the other dog, validity stays visible at right with track marker, and each vaccine dialog has no bundled-form redirect. Reduced-motion assertion waits for media propagation and still requires zero animations.",
       "securityPreserved": true
