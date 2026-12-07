@@ -557,16 +557,16 @@ jobs:
         run: node --test scripts/qa-customer-dependencies.test.mjs scripts/qa-github-evidence.test.mjs
         env:
           QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
-      - name: Reuse pinned playwright1.62.1-pngjs7.0.0
+      - name: Reuse pinned playwright1.62.1-pngjs7.0.0-pglite0.5.10
         uses: actions/cache@v4
         id: customer-runtime-cache
         with:
           path: ${{ runner.temp }}/chvo-v3-browser/node_modules
-          key: customer-playwright1.62.1-pngjs7.0.0-${{ runner.os }}-${{ runner.arch }}-node22
+          key: customer-playwright1.62.1-pngjs7.0.0-pglite0.5.10-${{ runner.os }}-${{ runner.arch }}-node22
       - name: Install browser test runtime
         run: |-
           if [ "${{ steps.customer-runtime-cache.outputs.cache-hit }}" != "true" ]; then
-            npm install --prefix "$RUNNER_TEMP/chvo-v3-browser" --no-save --no-package-lock playwright@1.62.1 pngjs@7.0.0 --no-audit --no-fund
+            npm install --prefix "$RUNNER_TEMP/chvo-v3-browser" --no-save --no-package-lock playwright@1.62.1 pngjs@7.0.0 @electric-sql/pglite@0.5.10 --no-audit --no-fund
           fi
           echo "CODEX_PRIMARY_RUNTIME_NODE_MODULES=$RUNNER_TEMP/chvo-v3-browser/node_modules" >> "$GITHUB_ENV"
       - name: Reuse pinned Playwright browsers
@@ -668,6 +668,8 @@ jobs:
           V3_ENGINE=webkit node tests/customer-weight-v415-browser.cjs
           node tests/customer-vaccine-wizard-v470-browser.cjs
           V3_ENGINE=webkit node tests/customer-vaccine-wizard-v470-browser.cjs
+          PASSPORT_PGLITE_PATH="$CODEX_PRIMARY_RUNTIME_NODE_MODULES/@electric-sql/pglite" node tests/customer-passport-single-vaccine-browser.mjs
+          PASSPORT_PGLITE_PATH="$CODEX_PRIMARY_RUNTIME_NODE_MODULES/@electric-sql/pglite" V3_ENGINE=webkit node tests/customer-passport-single-vaccine-browser.mjs
           node tests/customer-vaccination-actions-v416-browser.cjs
           V3_ENGINE=webkit node tests/customer-vaccination-actions-v416-browser.cjs
           node tests/customer-proof-delete-v392-browser.cjs

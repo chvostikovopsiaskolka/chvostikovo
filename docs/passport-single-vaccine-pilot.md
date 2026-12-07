@@ -1,0 +1,51 @@
+# Pilot aktualizácie jedného očkovania
+
+Lokálny kandidát používa zákaznícku PWA v504 a existujúcu staff kontrolu zo samostatného repozitára `chvostikovopsiaskolka/chvostikovo-admin/main`. Admin základ je `08987890f39da1f18cce22d912f92f10b0348039`. Vercel projekt `chvostikovo-app` publikuje administráciu zo zostaveného `dist/`. Zdroj `src/admin.html` zostal pripnutý kontrolným súčtom. Oddelený lokálny admin patch mení iba zostavenie existujúceho renderera kontroly.
+
+## Tok používateľa a personálu
+
+Zákazník zvolí jednu kategóriu a nahrá nový súkromný JPEG. Zadaný dátum potom odošle do existujúcej kontrolnej tabuľky. Samotný upload a podanie nahraditeľného návrhu nemenia schválené dáta. Pôvodné spoločné fotografie sa nekategorizujú. Ak je evidovaná samostatná L4, návrh na infekčné očkovanie sa týka DHPPi a spoločná platnosť sa naďalej zobrazuje podľa skoršieho z oboch dátumov.
+
+Staff otvorí kartu Očkovania a konkrétny návrh pri psovi. Až v otvorenom detaile dostane súkromný odkaz platný 120 sekúnd. Rozhodnutie má dve samostatné tlačidlá. Pri odmietnutí sa zaznamená len výsledok v existujúcej položke, pričom originál a schválená platnosť zostanú dostupné. Skupinové Skontrolované ďalej spracúva bežné položky. Databázový CHECK zablokuje použitie skupinovej akcie na návrh aj zo starej verzie admina.
+
+Schválenie vo svojej transakcii zamkne psa a položku, overí aktívneho staff používateľa, priradenie psa, revíziu pôvodného záznamu a existenciu nového súboru. Nastaví nový dátum a históriu dôkazu iba pri vybranom type. Ďalšie typy aj ich dôkazové príznaky vrátane L4 ostanú nedotknuté. Opakovanie rovnakého rozhodnutia vráti jeho výsledok. Opačné rozhodnutie po uzavretí server zamietne. Pri neprítomnom pôvodnom spoločnom doklade sa rozhodnutie zastaví a položka sa môže posúdiť cez bežný tok.
+
+Schválený typový doklad sa eviduje v existujúcej tabuľke dokladov a zostáva súkromný. Zámerne ostáva mimo spoločného galériového výberu `is_current`, preto nemôže slúžiť ako nový dôkaz pre ostatné typy pri staršom hromadnom uložení. Preukaz použije typový doklad cez dôkazové ID schváleného typu. Fyzický súbor sa medzi úložiskami nekopíruje. Pred zapnutím je nutné potvrdiť ochranu referencovaného objektu pred retenčnou úlohou.
+
+## Rozsah a poradie na samostatné schválenie
+
+1. **Overiť metadáta schémy pred akoukoľvek zmenou.** Jednorazovo porovnať signatúry a hash definícií pre staff list/mark, `private.vaccination_change_v234`, proof-accept/delete, booking gate a unikátny kľúč review. Potvrdiť, že date trigger po zapísaní zhodnej schválenej projekcie nevytvorí duplicitnú udalosť, a že proof-accept nespracúva `is_current=false`. Overiť granty a politiky existujúcich tabuliek, bucketu a cleanup. Zápis pod `dogs/<id>/passport-drafts/<typ>/` musí byť dostupný iba autorizovanému Edge serveru. Cleanup nesmie zmazať objekt odkazovaný návrhom alebo rozhodnutím. Webhook musí prenášať diskriminátor návrhu. Ak sa produkčná definícia líši, pokračovať až po novej cielenej syntetickej regresii. V tomto zadaní produkčné schémy, Auth a prevádzkové údaje neboli čítané.
+2. **Pripraviť presnú väzbu bez inventára používateľov.** Oprávnený personál nezávisle potvrdí existujúcu nemennú auth UUID a interné ID psa z konkrétneho účtu a konkrétneho záznamu. Následná autorizovaná kontrola viaže oba parametre v jedinom dotaze cez `auth.users.id`, `customer_profiles.user_id`, `customer_owner_links.user_id` a `dogs.id`. Vráti len stav áno/nie pre potvrdený e-mail, aktívny profil, aktívneho psa a povolenú väzbu `owner_id` vrátane `allowed_dog_ids`. Vyžaduje sa existencia presne označeného psa a účtu. Vyhľadávanie podľa mena, hromadný export a zápis nového priradenia sem nepatria. Hodnoty uložiť iba do existujúcej chránenej konfigurácie `PASSPORT_VACCINE_PILOT_USER_ID` a `PASSPORT_VACCINE_PILOT_DOG_ID`. Starý doklad sa priradí iba po samostatnom overení konkrétneho ID a typu neaktívneho dokladu, so zhodou `dog_id` a `is_current=false`. Pri prípadnom ručnom označení overiť, že `accepted_proof_id` ani `date_proof_id` iného typu naň neodkazujú. Databáza zakazuje označiť aktívnu spoločnú fotku typom. Existujúce spoločné fotky sa ponechajú bez zásahu. Bez dôkazu môže pilot fungovať bez zobrazenia starého typového dokladu.
+3. **Pripraviť backend so zastavenými zápismi.** Ponechať `PASSPORT_VACCINE_PILOT_WRITES_ENABLED` vypnuté. Overiť rollback zálohu definícií a schváliť zmenu existujúceho push handlera, aby ignoroval návrhové udalosti. Nadviazať lokálnym SQL v poradí `passport-single-vaccine-pilot.sql` a `passport-single-vaccine-staff-pilot.sql`. SQL je aditívne, bez backfillu a ďalšej fronty. Po oboch SQL krokoch a sprístupnení nového stĺpca v PostgREST nasadiť príslušný Edge kód cez samostatne schválený release. Push handler pilotné udalosti potlačí a odfiltruje ich aj zo skupín bežných udalostí s rovnakým časom. Obe staff RPC majú EXECUTE iba pre service role. Server overuje staff aj SQL hranica znovu. Pri vypnutom prepínači je podanie aj rozhodnutie blokované.
+4. **Pripraviť oba schválené frontendové release kroky.** Použiť existujúce produkčné vetvy a samostatné Vercel projekty. Pred zapnutím urobiť kontrolovaný readback zostavení a spojenia na staff RPC, chráneného odkazu, prázdnej alebo pripravenej pilotnej pozície a neprítomnosti prístupu iného účtu. Po explicitnom schválení ostrého prípadu zapnúť zápisy len pre overenú dvojicu. Kontrolované reálne schválenie ani reálny push nie sú súčasťou tohto kandidáta.
+5. **Rollback bez prepisu histórie.** Najprv vypnúť `PASSPORT_VACCINE_PILOT_WRITES_ENABLED`. Pri ponechanej overenej väzbe sa už schválené doklady stále zobrazia. Keď dobehnú rozpracované požiadavky, podľa potreby obnoviť predchádzajúce preverené zostavenia admina a PWA. Pri existujúcich rozhodnutiach nevracať dátumy a nemať starý admin rozhodovať o čakajúcich pilotných položkách. Ak bolo potrebné stiahnuť aj staff RPC, použiť staff rollback až po vypnutí frontendu a zachovať zákaznícke čítanie. Odobratie väzby vypne pilotné zobrazenie, pričom sa schválené dátumy a súbory uchovajú. Základný SQL rollback je určený len pre prázdne rozšírenie a pri pilotných údajoch sa zastaví. Pred odstránením stĺpcov obnoviť push handler, ktorý ich nevyžaduje.
+
+Jednorazová kontrola väzby pre už potvrdené UUID a ID psa v bode 2 vráti jediný boolean. Konkrétne parametre zostanú v chránenom prostredí.
+
+```sql
+select exists (
+  select 1 from auth.users u
+  join public.customer_profiles p on p.user_id=u.id
+  join public.customer_owner_links l on l.user_id=u.id
+  join public.dogs d on d.owner_id=l.owner_id and d.id=$2::bigint
+  where u.id=$1::uuid and u.email_confirmed_at is not null
+    and p.status='active' and d.active
+    and (l.allowed_dog_ids is null or d.id=any(l.allowed_dog_ids))
+) as pilot_binding_valid;
+```
+
+## Lokálne overenie
+
+Admin sa zostaví cez `npm run build` v izolovanom režime a bez zmeny pripnutého zdroja. Test `tests/customer-passport-single-vaccine-browser.mjs` v zákazníckom repozitári používa skutočné UI, Edge handler, sledovaný v470 dátumový trigger, tracked v427 proof-delete, proof-accept s popísaným správaním a staff list vo fixture databáze. Dispatch náhrada zachytáva `to_jsonb(new)` pri INSERT pending a pri zmene `created_at` čakajúceho záznamu a odovzdá ho skutočnému Edge handleru so simulovaným odoslaním. Kontrolný rollback test dokazuje, že obyčajný dátumový trigger reaktivuje historickú udalosť, zatiaľ čo pilotné schválenie tú istú udalosť ani dispatch nemení. Pre skutočné zostavené UI admina dostať jeho `dist/` do testu cez `PASSPORT_ADMIN_DIST`. Voliteľný `PASSPORT_SCREENSHOTS` ukladá snímky zo syntetického behu. Samostatne spustiť admin `npm test` a zákaznícke regresie `customer-vaccine-date-proof-v470.cjs`, `vaccination-first-review-l4-v420.cjs`, `customer-vaccine-wizard-v470-browser.cjs` a `vaccine-push-batch-v343.cjs`. Posielač v poslednom teste je plne simulovaný.
+
+## Ďalšie navrhované fázy
+
+1. Po overení e-mailu a priradení psa otvoriť onboarding v štýle preukazu. Údaje psíka zahŕňajú meno a fotku, dátum narodenia a vypočítaný vek, plemeno, pohlavie, kastráciu, váhu, alergie a povahu pre škôlku.
+2. Nasledujú tri povinné očkovacie kategórie s aktuálnym pravidlom L4. Štvrtý, voliteľný krok Prevencia pokrýva odčervenie a vonkajšie parazity. Rozlíši vykonané a plánované ošetrenie, umožní pripomenutie a nepodmieňuje rezerváciu.
+3. Voliteľný veterinár má názov, adresu a telefón na recepciu. Zavolanie pre seba a zdieľanie kontaktu so škôlkou pre prípad núdze sú oddelené akcie. Vlastný termín a voliteľný export do Google Kalendára patria do ďalšej etapy.
+
+### Produkčné poradie artefaktov
+
+Produkčný DB krok `20261207132758` je už zapísaný a overený, bez opakovania SQL. Produkčný bundle `admin-push` v44 pri preflighte obsahoval `native-dispatch.ts` a `fcm.ts`, ktoré v Git báze zákazníckej vetvy neboli. Kandidát dopĺňa pôvodné produkčné moduly a zachováva ich existujúce autorizované doručovanie. Jediná zmena oproti produkčnému handleru je potlačenie a vylúčenie pilotných udalostí v zoskupení bežných webhookov. `customer-portal-api` v72 sa pri preflighte zhodoval s Git bázou.
+
+Pri vypnutých zápisoch najprv overiť `admin-push`, potom `customer-portal-api` a až potom nechať admin prepnúť na nový renderer. PWA v505 používa pilotnú trasu len ak autorizovaný server vráti povolené psie ID. Nasadenú verziu každej Edge funkcie aj oba frontendové commity skontrolovať priamo v príslušnej službe. Pre bežný účet overenie iba číta. Prvý ostrý doklad nahráva zákazník.

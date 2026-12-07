@@ -1,3 +1,4 @@
+import { dispatchNative } from "./native-dispatch.ts";
 import {securityLimitV336,securityAccessV336} from "./security-v336.ts";
 import webpush from "npm:web-push@3.6.7";
 
@@ -104,6 +105,7 @@ async function messageForWebhook(body: Json) {
   const id = String(record.id || Date.now());
 
   if (table === "portal_vaccination_review_events_v234") {
+    if (record.passport_upload_id != null || record.passport_baseline_token != null) return null;
     // v343: one save is one transaction; its review rows share the exact created_at.
     // Only the lowest event ID sends, even when webhooks arrive concurrently/out of order.
     // Only on a genuinely pending event: staff marking reviewed never sends another push.
@@ -115,7 +117,7 @@ async function messageForWebhook(body: Json) {
     if (!Number.isSafeInteger(eventId) || eventId <= 0 || !savedAt) return null;
     // Preserve PostgreSQL microseconds; Date conversion would merge distinct saves.
     const batch = await rest("portal_vaccination_review_events_v234?dog_id=eq." + dogId +
-      "&created_at=eq." + encodeURIComponent(savedAt) + "&select=id,review_status&order=id.asc&limit=100");
+      "&created_at=eq." + encodeURIComponent(savedAt) + "&passport_upload_id=is.null&select=id,review_status&order=id.asc&limit=100");
     if (!Array.isArray(batch) || Number(batch[0]?.id) !== eventId ||
         batch[0]?.review_status !== "pending") return null;
     const dogRows = await rest("dogs?id=eq." + dogId + "&select=name&limit=1");
@@ -595,7 +597,10 @@ async function dispatch(body: Json) {
       }
     }
   }
-  return { sent, removed, ignored: false };
+  let nativeSent = 0;
+  try { nativeSent = (await dispatchNative(message, SUPABASE_URL, SERVICE_KEY)).sent; }
+  catch { console.error("Native push dispatch unavailable"); }
+  return { sent, removed, nativeSent, ignored: false };
 }
 
 Deno.serve(async (req: Request) => {
@@ -652,4 +657,3 @@ Deno.serve(async (req: Request) => {
     return response({ error: error instanceof Error ? error.message : String(error) }, 400);
   }
 });
-

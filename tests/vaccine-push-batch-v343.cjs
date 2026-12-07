@@ -2,15 +2,16 @@ const fs=require('fs'),vm=require('vm'),assert=require('assert/strict'),{stripTy
 const base='supabase/functions/admin-push/';
 const helper=fs.readFileSync(base+'security-v336.ts','utf8').replace(/export /g,'');
 const source=fs.readFileSync(process.env.ADMIN_PUSH_SOURCE||base+'index.ts','utf8').replace(/^import[^\n]+\n/gm,'');
-let handler;const sent=[],queries=[];let events=[],devices=1;
-const c={Request,Response,URL,console,crypto,fetch:async(url)=>{
+let handler;const sent=[],queries=[],native=[];let events=[],devices=1;
+const c={Request,Response,URL,console,crypto,async dispatchNative(message){native.push(message);return {sent:0}},fetch:async(url)=>{
  const u=new URL(url);queries.push(u.pathname+u.search);
  if(u.pathname.endsWith('/rpc/admin_push_runtime_config'))return Response.json({vapid_public_key:'fixture',vapid_private_key:'fixture',webhook_secret:'fixture-secret'});
  if(u.pathname.endsWith('/portal_vaccination_review_events_v234')){
   if(!u.searchParams.has('dog_id'))return Response.json(events.filter(e=>e.review_status==='pending'));
   const dog=Number((u.searchParams.get('dog_id')||'').replace('eq.',''));
   const time=(u.searchParams.get('created_at')||'').replace('eq.','');
-  return Response.json(events.filter(e=>e.dog_id===dog&&e.created_at===time).sort((a,b)=>a.id-b.id));
+  const onlyLegacy=u.searchParams.get('passport_upload_id')==='is.null';
+  return Response.json(events.filter(e=>e.dog_id===dog&&e.created_at===time&&(!onlyLegacy||e.passport_upload_id==null)).sort((a,b)=>a.id-b.id));
  }
  if(u.pathname.endsWith('/dogs'))return Response.json([{name:'Synthetic Bella'}]);
  if(u.pathname.endsWith('/admin_push_subscriptions'))return Response.json(Array.from({length:devices},(_,i)=>({id:i+1,endpoint:'https://fixture.invalid/'+i,p256dh:'fake',auth:'fake'})));
@@ -35,6 +36,14 @@ async function post(record,type='INSERT'){
  events=[row(1),row(2,'infectious'),row(3,'rabies',2)];sent.length=0;await Promise.all(events.map(e=>post(e)));assert.equal(sent.length,2,'different dogs never merge');
  events=[row(1),row(2,'infectious',1,stamp.replace('373375','373376'))];sent.length=0;await Promise.all(events.map(e=>post(e)));assert.equal(sent.length,2,'microseconds preserved: distinct saves never merge');
  const reviewed={...row(1),review_status:'reviewed'};events=[reviewed];sent.length=0;await post(reviewed,'UPDATE');assert.equal(sent.length,0,'staff review is silent');
+ const pilot={...row(10),passport_upload_id:'synthetic',passport_baseline_token:'synthetic'};
+ events=[pilot];const readCount=queries.length,nativeCount=native.length;await post(pilot);await post({...pilot,review_status:'reviewed'},'UPDATE');
+ assert.equal(sent.length,0,'pilot draft and decision are silent');assert.equal(queries.length,readCount,'pilot does not look up recipients');assert.equal(native.length,nativeCount,'pilot does not reach native dispatch');
+ const legacyAtSameInstant=row(11,'infectious');
+ events=[pilot,legacyAtSameInstant];await post(legacyAtSameInstant);
+ assert.equal(sent.length,1,'an older pilot event at the exact same timestamp cannot suppress a legacy push');
+ assert.match(sent[0].body.body,/Infekčné ochorenia/,'draft does not enlarge the legacy batch');
+ sent.length=0;
  events=[];await post(row(1));assert.equal(sent.length,0,'obsolete webhook is ignored');
  await post({...row(1),created_at:null});assert.equal(sent.length,0,'malformed event is ignored');
  events=[row(1),row(2)];devices=2;sent.length=0;await Promise.all(events.map(e=>post(e)));assert.equal(sent.length,2,'one push to each active device');

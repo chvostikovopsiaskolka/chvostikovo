@@ -2630,6 +2630,17 @@ html[data-customer-theme=dark] #customerPassportV500 [data-status=expired] .pass
 #passportVaccineDialogV503 button{min-height:44px;border:0;border-radius:11px;color:inherit;background:transparent}
 #passportVaccineDialogV503 header button{width:44px;font-size:24px}
 #passportVaccineDialogV503 .passport-existing-editor{display:block;width:100%;margin-top:12px;background:#a6410d;color:#fff;font-weight:750}
+#passportVaccineDialogV503{max-height:calc(100dvh - 32px);overflow:auto}
+#passportVaccineDialogV503 fieldset{min-inline-size:0;margin:12px 0 0;padding:10px;border:1px solid currentColor;border-radius:12px}
+#passportVaccineDialogV503 fieldset:disabled{opacity:.65}
+#passportVaccineDialogV503 legend{padding:0 4px;font-weight:700}
+#passportVaccineDialogV503 .passport-vaccine-proof{display:block;max-width:100%;max-height:160px;margin:8px auto;object-fit:contain;border-radius:8px}
+#passportVaccineDialogV503 [hidden]{display:none}
+#passportVaccineDialogV503 .passport-vaccine-filename{display:block;overflow-wrap:anywhere}
+#passportVaccineDialogV503 input[type=file]{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+#passportVaccineDialogV503 input[type=file]+label{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+#passportVaccineDialogV503 input[type=file]:focus-visible+label{outline:2px solid currentColor;outline-offset:2px}
+#passportVaccineDialogV503 input[type=date]{display:block;width:100%;min-width:0;min-height:44px;box-sizing:border-box}
 html[data-customer-theme=dark] #passportVaccineDialogV503{background:#352b3b;border-color:#706074;color:#fff4fb}
 
 /* Compact Bella overview without the old duplicate dog information. */
