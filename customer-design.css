@@ -2190,7 +2190,7 @@ html[data-customer-theme="dark"].customer-design #bookingPickerV37 #bookingSelec
 }
 html[data-customer-theme="dark"].customer-design #bookingPickerV37 #bookingSelectionTrayV498 :is(#designSelectedDaysTitle,.selected-day-head-v462>strong){color:var(--theme-ink)!important}
 html[data-customer-theme="dark"].customer-design #bookingPickerV37 #bookingSelectionTrayV498 .taxi-switch-v479{
- background:#322938!important;border-color:#8b728d!important;box-shadow:inset 0 1px 0 #ffffff17!important
+ background:transparent!important;border-color:transparent!important;box-shadow:none!important
 }
 html[data-customer-theme="dark"].customer-design #bookingPickerV37 #bookingSelectionTrayV498 .taxi-switch-v479>button:not([aria-pressed=true]){
  background:transparent!important;color:var(--theme-ink)!important
@@ -2458,18 +2458,33 @@ html[data-customer-theme=dark].customer-design #bookingPickerV37 #bookingSelecti
 
 /* Keep touch targets; compact only the painted taxi controls and their text. */
 html.customer-design #bookingPickerV37 #bookingSelectionTrayV498 .taxi-switch-v479{
- inline-size:min(100%,123px);justify-self:end
+ inline-size:min(100%,clamp(110px,29vw,122px));justify-self:end;position:relative;isolation:isolate;
+ background:transparent!important;border-color:transparent!important;box-shadow:none!important
 }
 html.customer-design #bookingPickerV37 #bookingSelectionTrayV498 .selected-day-single-v499 .taxi-switch-v479>button{
  font-size:clamp(9px,2.7vw,10.5px);padding-inline:1px
 }
 html.customer-design #bookingPickerV37 #bookingSelectionTrayV498 .selected-day-single-v499 .taxi-switch-v479>button>span{white-space:nowrap}
-html.customer-design #bookingPickerV37 #bookingSelectionTrayV498 .taxi-switch-v479>button[aria-pressed=true]::before{inset-block:9px}
+html.customer-design #bookingPickerV37 #bookingSelectionTrayV498 .taxi-switch-v479::before{
+ content:"";position:absolute;inset:8px 0;z-index:-1;pointer-events:none;border:1px solid #e8cbbd;border-radius:999px;background:#f8e8df
+}
+html[data-customer-theme=dark].customer-design #bookingPickerV37 #bookingSelectionTrayV498 .taxi-switch-v479::before{background:#322938;border-color:#8b728d}
+html.customer-design #bookingPickerV37 #bookingSelectionTrayV498 .taxi-switch-v479>button[aria-pressed=true]::before{inset-block:10px}
+html[data-customer-theme=dark].customer-design #bookingTab #customerNoticeOverviewV376 .customer-notice-panel-v383{
+ background:#3c3540!important;box-shadow:inset 0 0 0 1px #68556a,0 2px 6px #100e1629!important
+}
+html[data-customer-theme=dark].customer-design #bookingTab #customerNoticeOverviewV376 .customer-notice-panel-v383>.lg-v3-material{background:#3c3540!important}
 html.customer-design #bookingPickerV37 #bookingPickerSubmitV37.booking-swipe-v474::before{
  inset-inline-start:-1px;width:62px;border-radius:26px
 }
 html.customer-design #bookingPickerV37 #bookingPickerSubmitV37.booking-swipe-v474{padding-inline:65px!important}
-html[data-customer-theme=dark].customer-design.booking-dock-v485 .bottom-nav #navBooking>span:last-child{color:inherit!important}
+html[data-customer-theme=dark].customer-design.booking-dock-v485 .bottom-nav #navBooking :is(span,svg,path){
+ color:inherit!important
+}
+html[data-customer-theme=dark].customer-design.booking-dock-v485 .bottom-nav #navBooking svg path{stroke:currentColor!important}
+html[data-customer-theme=dark].customer-design.booking-dock-v485:not([data-dock-screen]) .bottom-nav #navBooking:is(.active,[aria-current=page]) :is(span,svg,path){
+ color:#28180e!important
+}
 html[data-customer-theme=dark].customer-design.booking-dock-v485:not([data-dock-screen]):not(.design-reservations-open) .bottom-nav #navBooking:is(.active,[aria-current=page]),
 html[data-customer-theme=dark].customer-design.booking-dock-v485.design-reservations-open .bottom-nav #navBooking,
 html[data-customer-theme=dark].customer-design.booking-dock-v485[data-dock-screen=messages] .bottom-nav #customerMessagesV363{
@@ -2533,7 +2548,7 @@ html.customer-design #bookingTab #bookingDogProfile[data-passport-overview]:not(
 }
 /* SK uses longer transport labels; keep 44px targets and leave room for the pass count. */
 html.customer-design:lang(sk) #bookingPickerV37 #bookingSelectionTrayV498 .selected-day-single-v499{
- grid-template-columns:minmax(0,1fr) min(40%,123px)!important;
+ grid-template-columns:minmax(0,1fr) min(40%,clamp(110px,29vw,122px))!important;
 }
 html.customer-design:lang(sk) #bookingPickerV37 #bookingSelectionTrayV498 .selected-day-single-v499 .taxi-switch-v479{
  grid-template-columns:minmax(44px,1fr) minmax(44px,1fr)

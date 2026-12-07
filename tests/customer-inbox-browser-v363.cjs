@@ -33,6 +33,20 @@ const output=process.env.V3_SCREENSHOTS||'/tmp';fs.mkdirSync(output,{recursive:t
   await page.goBack();await page.waitForTimeout(80);assert(await page.locator('#customerBulletinHistoryV229').isVisible());
   await page.locator('#customerBulletinHistoryV229 .customer-bulletin-close-v229').click();await page.waitForTimeout(80);assert(!await page.locator('#customerBulletinHistoryV229').isVisible());assert(!await page.locator('#appView').evaluate(el=>el.inert));
   await page.locator('#customerMessagesV363').click();assert(await page.locator('#supportChatModalV52').isVisible());await page.locator('#supportChatCloseV52').click();
+  // The actual notification route used to bypass the dock chat hook.
+  await page.evaluate(()=>{history.replaceState(null,'','/?open=messages&conversation=7&recipient=synthetic-browser');window.dispatchEvent(new Event('chvo-native-notification-v426'));});
+  const direct=page.locator('#supportChatModalV52');
+  await direct.waitFor();
+  assert.equal(await direct.getAttribute('aria-modal'),'false');
+  assert.equal(await page.locator('#customerMessagesV363').getAttribute('aria-current'),'page');
+  assert(await page.locator('.bottom-nav').isVisible());
+  if(width<=520){const box=await direct.locator('.support-chat-card-v52').boundingBox();assert(box.y<=12&&box.height>=height-110);}
+  await page.locator('#navBooking').click();
+  assert(!await direct.isVisible());
+  await page.evaluate(()=>window.openCustomerLateBookingMessage(1,'2026-12-09','Doplnková rezervácia',true));
+  assert.equal(await direct.getAttribute('aria-modal'),'true','explicit booking composition preserves modal isolation');
+  assert(!await page.locator('.bottom-nav').isVisible());
+  await page.locator('#supportChatCloseV52').click();
   const after=await page.locator('.bottom-nav').boundingBox();assert.deepEqual(after,nav);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.deepEqual(errors,[]);
   console.log('PASS browser inbox/sheet/ten/cards/read/back/scroll/chat/nav',dogs,width);await context.close();
  }}finally{await browser?.close();}

@@ -1,19 +1,19 @@
 {
   "version": 1,
-  "base": "19df4cb0c39e2173ceaf0ffb81bf96fcc4b71efc",
-  "fingerprint": "b7dbae540c49fb9b2cd4631e0b1b2240737fe4d840154099478789939cb3d1f1",
+  "base": "6aa25f07c17d881741ca39506249e58be15d3fd1",
+  "fingerprint": "bb52f36a8272c4b8a43dfcf06f513686f3ed8ba1a48b51ce4de6c643050bcc0c",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Approved customer v501 styling and shared dock, verified narrow transport and wider handle, iOS edge Back, and own-account own-dog Bella UI on existing authenticated data. No admin, booking policy, backend migration or native Play release.",
+  "scopeEvidence": "PWA v502: charcoal Overview icon parity, dock layout for direct message notification, visually compact transport and raised announcement card. Preserve late-booking modal payload and interactions, pending/success/confirmation, dark and light state, 44px targets, pink selection, owner-only passport, service worker parity.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "666dbc4abd5dcec04ea07ec39b7409bef3806443",
-    "route": "CHV-PWA",
+    "snapshotSha": "0856a01e8d49cb8dc93160628ba935ba036abf03",
+    "route": "CHV-MESSAGES",
     "applied": [
       {
         "reference": "QA-SCOPE-01",
-        "decision": "Use existing auth and booking, dock and vaccine browser fixtures. Keep existing functional, privacy, permissions, submission and mandatory CI cases."
+        "decision": "Reuse the real push/deep-link inbox fixture, existing bilingual reservation and dark mode tests. Keep full coverage when exact dependency proof is unavailable."
       }
     ]
   },
@@ -146,11 +146,9 @@
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
-      "status": "updated",
+      "status": "current",
       "digest": "065a29615f0451dfa85e75c5f58a3cb1c835e2cef467b7abae79ed64f6933c56",
-      "evidence": "Preserve normal accounts and earlier pilot behavior; assert account and dog isolation, dedicated card, visible dock and simulated iOS edge Back.",
-      "approvedContract": "Preserve normal accounts and earlier pilot behavior; assert account and dog isolation, dedicated card, visible dock and simulated iOS edge Back.",
-      "securityPreserved": true
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-compact-booking-v437.cjs",
@@ -160,18 +158,16 @@
     },
     {
       "path": "tests/customer-design.cjs",
-      "status": "updated",
+      "status": "current",
       "digest": "5021736f356863e9d9f6edb99890ac2f03603effe47469adcffbe6f37e26d6fd",
-      "evidence": "Keep Android middle-screen behavior and verify approved iOS edge-only one-layer back, protected mandatory form and the unchanged unsaved-edit safeguard.",
-      "approvedContract": "Keep Android middle-screen behavior and verify approved iOS edge-only one-layer back, protected mandatory form and the unchanged unsaved-edit safeguard.",
-      "securityPreserved": true
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-en-nav-bulletins-v422-browser.cjs",
       "status": "updated",
-      "digest": "6fa8f18e327a4756bae4d4a96528d4c781d119ed82f85d9b2f4928655d3610c3",
-      "evidence": "Preserve access and submission; assert compact 44px-hit transport controls and the wider flush booking handle.",
-      "approvedContract": "Preserve access and submission; assert compact 44px-hit transport controls and the wider flush booking handle.",
+      "digest": "e3eb4ae34fa1bdcf6979760c3561874ea24c67a8f681f7882eadb0d89447aa65",
+      "evidence": "Assert the tighter painted transport shape and max width without changing hit target, label, focus or booking checks.",
+      "approvedContract": "Assert the tighter painted transport shape and max width without changing hit target, label, focus or booking checks.",
       "securityPreserved": true
     },
     {
@@ -212,9 +208,11 @@
     },
     {
       "path": "tests/customer-inbox-browser-v363.cjs",
-      "status": "current",
-      "digest": "31a7b8a458e7d18d13a0aa91b90686896310a2ef99afb5da0f9361d3b31f85e9",
-      "evidence": "Current fixture retained unchanged from exact production base."
+      "status": "updated",
+      "digest": "6ee6ff0a7ecbb0643a90fa2ebe3a1e361026be3158c7b4337b29ec0360deb5d6",
+      "evidence": "Verify real notification entry and same dock geometry, navigation closes chat; preserve late-booking modal and isolation.",
+      "approvedContract": "Verify real notification entry and same dock geometry, navigation closes chat; preserve late-booking modal and isolation.",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-inbox-v363.cjs",
@@ -236,18 +234,16 @@
     },
     {
       "path": "tests/customer-liquid-browser-v364.cjs",
-      "status": "updated",
+      "status": "current",
       "digest": "27e9da0d9b387f250e206487570c368062e9231551852d3f8dd51e7f9844713a",
-      "evidence": "Measure swipe distance from rendered handle geometry. Preserve partial and canceled swipe, exact visual progress, valid full swipe and rejected reservation checks.",
-      "approvedContract": "Measure swipe distance from rendered handle geometry. Preserve partial and canceled swipe, exact visual progress, valid full swipe and rejected reservation checks.",
-      "securityPreserved": true
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
       "status": "updated",
-      "digest": "7b2caaf9543964e77d24ab72a43341a15778960da670fade5299fb484dd2ebd0",
-      "evidence": "Adjust explicit approved color and handle geometry while retaining width, focus, reduced motion, accessibility, reservation and transport checks.",
-      "approvedContract": "Adjust explicit approved color and handle geometry while retaining width, focus, reduced motion, accessibility, reservation and transport checks.",
+      "digest": "fb37edb18304e6c3bcff315e5041dfd2632024fae6f403a31367b9dcbf5cc128",
+      "evidence": "Verify rendered active icon and text use the same readable dark color and card is differentiated; keep all existing keyboard, login and notice assertions.",
+      "approvedContract": "Verify rendered active icon and text use the same readable dark color and card is differentiated; keep all existing keyboard, login and notice assertions.",
       "securityPreserved": true
     },
     {

@@ -479,6 +479,11 @@ async function assertDarkAppearance(browser,engine){
  try{
   await page.emulateMedia({colorScheme:'dark'});await page.locator('html[data-customer-theme="dark"]').waitFor();
   assert.equal(await bg(),'rgb(33, 25, 35)');
+  const activeHome=await page.locator('#navBooking').evaluate(e=>{
+    const fg=getComputedStyle(e.lastElementChild).color;
+    return {fg,stroke:getComputedStyle(e.querySelector('svg path')).stroke,active:e.matches('.active,[aria-current=page]')};
+  });
+  assert.deepEqual(activeHome,{fg:'rgb(40, 24, 14)',stroke:'rgb(40, 24, 14)',active:true});
   await page.waitForSelector('.bottom-nav>.lg-v3-material',{state:'attached'});
   assert.match(await page.locator('.bottom-nav>.lg-v3-material').evaluate(e=>getComputedStyle(e).backgroundColor),/^rgba?\((42, 35, 48|49, 37, 52)/,'dark material cannot be a white dock underneath dark labels');
   await page.locator('#bookingDockSettingsV485').evaluate(b=>b.click());
@@ -496,6 +501,12 @@ async function assertDarkAppearance(browser,engine){
   assert.deepEqual(await page.locator('.bottom-nav').boundingBox(),nav);
   await page.route(/\/storage\/v1\/object\/public\/chvostikovo-bulletin-public\/fixture\/dark-notice\.png$/,r=>r.fulfill({body:fs.readFileSync('loading-brand.png'),contentType:'image/png'}));
   await page.evaluate(async()=>{window.__noticeFixture=[{id:61,active:true,title:'Oznam',body:'Text oznamu',image_path:'fixture/dark-notice.png',overview_text:'Podrobnosti',valid_from:'2020-01-02',show_in_overview:true}];await loadAnnouncements(true);});
+  const overview=await page.locator('#customerNoticeOverviewV376').evaluate(e=>{
+    const panel=e.querySelector('.customer-notice-panel-v383');
+    return [getComputedStyle(e).backgroundColor,getComputedStyle(panel).backgroundColor,getComputedStyle(panel).boxShadow];
+  });
+  assert.notEqual(overview[0],overview[1]);
+  assert.match(overview[2],/inset/);
   await page.getByText('Otvoriť oznam',{exact:false}).first().evaluate(e=>e.click());
   const close=page.locator('#customerBulletinArticleV229 .customer-bulletin-close-v229');
   const paint=await close.evaluate(e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();return [s.outlineStyle,s.borderTopWidth,s.backgroundColor,r.height]});
