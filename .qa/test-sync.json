@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "d8632c703282e1f81e21ca0f7bd5378b303d5b3d",
-  "fingerprint": "d2710a87b20142b7a47a08d7421eb49fc63cfe2637485fd4e2f1c3cfea29bb1a",
+  "fingerprint": "f2825d54f0555fe5d49b681f07622179f8efb61be4a04b8165579285a3a57610",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Changes to shared navigation, consent presentation, pricing and global style with four established consumers; existing selector remains fail-closed to full Chromium/WebKit and form gates. No customer portal or backend changes.",
@@ -28,7 +28,7 @@
       "status": "updated",
       "securityPreserved": true,
       "approvedContract": "Keep existing routes and consent choices; simplify navigation, preserve hero content with scoped font, and use comparable pricing cards and separate taxi across four marketing routes.",
-      "evidence": "Reviewed existing full web browser contracts for four marketing routes, the untouched Aria test route, cookie interactions, pricing values, and form operation. The mandatory hosted candidate checks remain in place.",
+      "evidence": "Reviewed existing full web browser contracts for four marketing routes, the untouched Aria test route, cookie interactions, pricing values, and form operation. The mandatory hosted candidate checks remain in place. Existing paid return/interest regression passed the formerly failing WebKit step without editing that assertion.",
       "assertions": [
         {
           "scenario": "Responsive dock and initial consent",
@@ -39,6 +39,11 @@
           "scenario": "Pricing at phone and PC widths",
           "before": "The amount cards have pink/pill styling and a full-width taxi, and share a detached benefits list.",
           "after": "Equal price cards with original amounts and included services have their own enquiry actions, inline savings and a compact separate centered orange taxi."
+        },
+        {
+          "scenario": "Paid Aria after closing interest and returning to Hero in WebKit",
+          "before": "Post-Hero action could remain at scrollY zero because closing the dialog does not always dispatch another scroll event.",
+          "after": "Re-measure the existing Hero boundary when the launcher becomes visible; the original requirements action returns."
         }
       ],
       "retained": [
