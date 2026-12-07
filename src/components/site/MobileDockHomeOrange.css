@@ -166,6 +166,12 @@ body.site-brand .mobile-dock[data-home-dock] .mobile-dock-bar :is(a, button):foc
 .mobile-dock[data-one-row-dock] [data-desktop-dock-logo],
 .mobile-dock[data-one-row-dock] .one-row-phone-desktop { display: none; }
 
+/* An open Aria panel owns the bottom of the viewport, not the floating shortcuts. */
+body:has([data-aria-chat], [data-aria-chat-lead], [data-aria-panel]) .mobile-dock[data-one-row-dock] {
+  visibility: hidden;
+  pointer-events: none;
+}
+
 @media (max-width: 1023px) {
   .mobile-dock[data-one-row-dock] [data-one-row-desktop-only] { display: none; }
   body:has(.mobile-dock[data-one-row-dock]) { padding-bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }

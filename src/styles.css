@@ -2338,6 +2338,9 @@ body:has([data-form-dialog], [data-aria-chat], [data-aria-panel], [data-stand-li
 
 /* The hero stays in its existing layout; only its headline gets the new face. */
 [data-marketing-hero-title] { font-family: "Plus Jakarta Sans", var(--font-display); }
+@media (max-width: 639px) {
+  [data-puppy-hero] h1[data-marketing-hero-title] { font-size: clamp(22px, 6.6vw, 29px); }
+}
 
 /* One rhythm for public marketing headings. Hero and form/dialog UI keep their own scale. */
 [data-marketing-section-rhythm] > section:not(.hero-safe-top, #top) h2:not(.sr-only, [data-lead-form-intro], [data-lead-form-shell] h2, [data-puppy-checker-callout] h2, [role="dialog"] h2) {

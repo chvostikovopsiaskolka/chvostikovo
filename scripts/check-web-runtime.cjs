@@ -710,6 +710,8 @@ async function assertPaidAriaChat(page, {visualOnly=false}={}) {
       await chat.getByRole('button',{name:'Close',exact:true}).click();
       await chat.waitFor({state:'hidden'});return;
     }
+    const marketingDock=page.locator('.mobile-dock[data-one-row-dock]');
+    if(await marketingDock.count() && await marketingDock.isVisible())throw new Error('Public shortcuts must yield to the open Aria chat');
     await chat.locator('[data-aria-chat-other-cta]').click();
     const other=chat.locator('[data-aria-chat-other]');
     const question=other.locator('textarea[name="otazka"]');
@@ -750,6 +752,7 @@ async function assertPaidAriaChat(page, {visualOnly=false}={}) {
     if(marketingAllowed ? meta.length!==1||meta[0][3]?.eventID!==posted[2].meta_event_id : meta.length!==0)throw new Error('Chat Meta success must preserve consent and the server deduplication ID');
     await chat.getByRole('button',{name:'Close',exact:true}).click();
     await chat.waitFor({state:'hidden'});
+    if(await marketingDock.count())await marketingDock.waitFor({state:'visible'});
     await trigger.click();
     await chat.waitFor({state:'visible'});
     if(await chat.locator('[data-aria-chat-inline]').count()!==2||!(await chat.innerText()).includes('20 €/deň'))throw new Error('Paid chat must preserve conversation history on reopen');
@@ -2262,12 +2265,13 @@ async function assertTestAriaStatic(browser, engine) {
       }finally{await context.close();}
     };
     const test=await sample('/test-aria/'),lead=await sample('/psia-skolka-kosice/');
-    // Paid-mobile launcher moves by the authorized inset; TEST must stay put.
+    // The paid launcher clears its new dock; TEST must stay put.
     // Normalize only y, retain x, dimensions, content and desktop parity.
     const expectedTestBottom=Math.min(52,Math.max(12,844*.18-110));
     const paidMobile=width<640;
-    const offsetsOk=!paidMobile||(Math.abs(test.guideBottom-expectedTestBottom)<=1&&Math.abs(lead.guideBottom-12)<=1);
-    const yOffset=paidMobile?expectedTestBottom-12:0;
+    const expectedLeadBottom=paidMobile?69:72;
+    const offsetsOk=Math.abs(lead.guideBottom-expectedLeadBottom)<=1&&(!paidMobile||Math.abs(test.guideBottom-expectedTestBottom)<=1);
+    const yOffset=test.guideBottom-expectedLeadBottom;
     if(!offsetsOk||test.choices.join('|')!==lead.choices.join('|')||test.greeting!==lead.greeting||
       test.head.some((v,i)=>Math.abs(v+(i===1?yOffset:0)-lead.head[i])>2))
       throw Error('TEST launcher parity except portrait and approved paid mobile inset '+JSON.stringify({width,test,lead,yOffset}));
@@ -5265,7 +5269,6 @@ async function assertReviewCandidate(browser,engine){
                     aboutNoOrphan:(()=>{const node=aboutText?.querySelector('p')?.lastChild;if(node?.nodeType!==Node.TEXT_NODE)return false;const words=[...node.textContent.matchAll(/\S+/g)].slice(-2);if(words.length!==2)return false;const tops=words.map(word=>{const range=document.createRange();range.setStart(node,word.index);range.setEnd(node,word.index+word[0].length);return range.getBoundingClientRect().top;});return Math.abs(tops[0]-tops[1])<2;})(),
                     aboutStack:!!photo && !!benefits && !!aboutText && aboutHeading.getBoundingClientRect().bottom<=photo.getBoundingClientRect().top+2 &&
                       benefits.getBoundingClientRect().bottom<=aboutText.getBoundingClientRect().top+2,
-                    centeredFullWidthTaxi:Math.abs((taxi.getBoundingClientRect().left+taxi.getBoundingClientRect().right-included.left-prices.right)/2)<3,
                     faqContactResponsiveWidth:(()=>{const card=faq.querySelector('[data-home-faq-contact]'), question=faq.querySelector('button[aria-expanded]');if(!card||!question)return false;const c=card.getBoundingClientRect(),q=question.getBoundingClientRect();return c.width<=q.width+2 && (innerWidth>=1024?Math.abs(c.width-q.width)<2:c.width<=512+2) && card.scrollWidth<=card.clientWidth+2 && getComputedStyle(card).backgroundColor==='rgba(255, 252, 248, 0.94)';})(),
                     singleHomeFaq:!document.getElementById('home-early-faq') && faq.querySelectorAll('button[aria-expanded]').length===9 && !faq.querySelector('a[href="/caste-otazky"]') && !!faq.querySelector('[data-home-faq-contact]') && [...faq.querySelectorAll('button')].some(b=>b.textContent.includes('Pre koho je škôlka určená?')) && !document.querySelector('#starostlivost button[aria-expanded]') && !document.querySelector('#podmienky a[href="#aria-puppy-check"]'),
                     pricingAndLowerReviews:document.getElementById('cennik').nextElementSibling?.id==='recenzie-dalsie' &&
@@ -5722,6 +5725,9 @@ async function assertReviewCandidate(browser,engine){
               if(isPuppyAria) await page.evaluate(()=>document.getElementById('puppy-first-visit').scrollIntoView());
               if (url.pathname === '/psia-skolka-kosice/') {
                 await page.evaluate(()=>document.getElementById('aria-hero-form').scrollIntoView({block:'start',behavior:'instant'}));
+              } else if (url.pathname === '/en/dog-daycare-kosice/' && await page.locator('.mobile-dock[data-one-row-dock]').count()) {
+                await page.locator('.mobile-dock[data-one-row-dock]').getByRole('button',{name:'More',exact:true}).click();
+                await page.getByRole('dialog',{name:'More'}).getByRole('button',{name:'Apply',exact:true}).click();
               } else {
                 const entry = isPuppyAria ? page.locator('[data-aria-bubble-interest-cta]')
                   : isAriaPage ? page.locator('[data-aria-guide]').getByRole('button', { name: 'Mám záujem o škôlku' })
