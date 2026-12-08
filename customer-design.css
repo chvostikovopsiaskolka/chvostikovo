@@ -2763,3 +2763,93 @@ html[data-customer-theme=dark] #customerPassportV500 .passport-vet-section{backg
 #customerPassportV500 .passport-legacy-vaccines{margin-block-start:12px;width:100%;font-size:.77rem}
 #customerPassportV500 [hidden]{display:none!important}
 html[data-dock-screen=passport] :is(#photoActionsModalV89,#photoCropModal){z-index:12500}
+
+/* Bella preview: isolated layout changes, no customer-wide palette changes. */
+@font-face{font-family:"Bella Jakarta";src:url("./bella-passport-jakarta.ttf") format("truetype");font-weight:800;font-display:swap}
+#customerPassportTitleV500,#customerPassportV500 :is(h3,h4),#bookingDogProfile[data-passport-overview] :is(#designDogName,#designTicket h2,#designTicket h3){font-family:"Bella Jakarta",system-ui,sans-serif;font-weight:800}
+#customerPassportOverviewV501 .passport-overview-status{
+ background:linear-gradient(145deg,#fffdfaeb 4%,#ffe4f2ba 54%,#edbbdfa6);
+ border:1px solid #d6a8cddf;box-shadow:inset 0 1px 0 #ffffffed,inset 0 -3px 8px #92537414,0 3px 6px #7142601c;
+}
+html[data-customer-theme=dark] #customerPassportOverviewV501 .passport-overview-status{
+ background:linear-gradient(145deg,#705363bd,#3c3042e8 63%,#352b3b);
+ box-shadow:inset 0 1px 0 #edbbde38,inset 0 -3px 7px #22162670,0 3px 7px #170e1b5b;
+}
+html:not([data-customer-theme=dark]).customer-design #bookingTab #bookingDogProfile[data-passport-overview] > #designTicket.passport-embedded-pass{
+ background:#fffaf1!important;border-color:#e7d8c6!important;
+}
+html:not([data-customer-theme=dark]).customer-design #bookingTab #bookingDogProfile[data-passport-overview] > #designTicket.passport-embedded-pass>.lg-v3-material{
+ background:#fffaf1!important;opacity:.72!important;
+}
+#customerPassportV500 .passport-identity{grid-template-columns:minmax(0,39fr) minmax(0,61fr);gap:10px;align-items:stretch;padding:0;border:0}
+#customerPassportV500 .passport-identity .passport-photo{
+ position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;border-radius:16px;
+ background:var(--passport-cell);overflow:hidden;
+}
+#customerPassportV500 .passport-identity .passport-photo img{width:100%;height:100%;object-fit:cover;object-position:center}
+#customerPassportV500 .passport-portrait .passport-edit{inset:auto 2px 2px auto;color:white;filter:drop-shadow(0 1px 2px #0e0910) drop-shadow(0 3px 6px #160d1d)}
+#customerPassportV500 .passport-portrait .passport-edit svg{width:21px;height:21px;stroke-width:2}
+#customerPassportV500 [data-passport-dog-fields]{padding:6px 8px 8px}
+#customerPassportV500 [data-passport-dog-fields] .passport-heading{min-height:44px;gap:0}
+#customerPassportV500 [data-passport-dog-fields] .passport-heading h3{margin:0;font-size:.86rem}
+#customerPassportV500 [data-passport-dog-fields] .passport-edit{margin-inline-end:-7px}
+#customerPassportV500 [data-passport-dog-fields] dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:0}
+#customerPassportV500 [data-passport-dog-fields] dl>div{padding:5px 6px}
+#customerPassportV500 [data-passport-dog-fields] dt{font-size:.645rem}
+#customerPassportV500 [data-passport-dog-fields] dd{font-size:.72rem;overflow-wrap:anywhere}
+#customerPassportV500 [data-passport-dog-fields] .passport-field-grid{grid-template-columns:1fr}
+#customerPassportV500 .passport-extra-preview[hidden]{display:none}
+#customerPassportV500 .passport-contact{width:94%;justify-self:center;padding:5px 12px}
+#customerPassportV500 .passport-prevention-preview{padding-top:10px;border-top:1px solid var(--passport-border);margin-top:14px}
+#customerPassportV500 .passport-prevention-preview h4{margin:0;font-size:.91rem}
+html:not([data-customer-theme=dark]) #customerPassportOverviewV501 .passport-overview-status[data-status=soon]{
+ background:linear-gradient(145deg,#fffdfaeb 5%,#fff2d6c7 54%,#ffe4a8ba);
+ border-color:#e9c986;box-shadow:inset 0 1px 0 #fffffff9,inset 0 -3px 8px #ae7a2c15,0 3px 6px #7142601c;
+}
+html[data-customer-theme=dark] #customerPassportOverviewV501 .passport-overview-status[data-status=soon]{
+ background:linear-gradient(145deg,#70584bbd,#463542e8 63%,#352b3b);
+ border-color:#826955;box-shadow:inset 0 1px 0 #f6d5aa45,inset 0 -3px 7px #22162670,0 3px 7px #170e1b5b;
+}
+/* Bella layout preview: editing overlays each field without replacing its tile. */
+#customerPassportV500 .passport-identity-preview-form{display:grid;gap:14px;min-width:0;margin:0}
+#customerPassportV500 .passport-preview-data-tile,
+#customerPassportV500 .passport-vet-section dl>div{
+ background:linear-gradient(148deg,#ffffff94,#ebe0e877);
+ box-shadow:inset 0 1px 0 #ffffffc6,0 1px 3px #39273909;
+}
+html[data-customer-theme=dark] #customerPassportV500 .passport-preview-data-tile,
+html[data-customer-theme=dark] #customerPassportV500 .passport-vet-section dl>div{
+ background:linear-gradient(148deg,#f1d4eb1d,#ecd0e910);
+ box-shadow:inset 0 1px 0 #fae3f114,0 1px 3px #1a101a20;
+}
+#customerPassportV500 .passport-preview-data-tile dd{position:relative;min-inline-size:0;margin:0}
+#customerPassportV500 .passport-preview-data-tile dt{overflow-wrap:anywhere}
+#customerPassportV500 .passport-preview-field{display:block;position:absolute;inset:0;min-width:0;color:inherit}
+#customerPassportV500 .preview-value-hidden{visibility:hidden}
+#customerPassportV500 .passport-preview-field :is(input,textarea,select){
+ box-sizing:border-box;width:100%;height:100%;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:4px;
+ background:transparent!important;color:inherit!important;font:inherit;line-height:inherit;outline:0;box-shadow:none;
+}
+#customerPassportV500 .passport-preview-field textarea{resize:none;vertical-align:top}
+#customerPassportV500 .passport-preview-field input[type=date]{position:absolute;inset:0;opacity:0}
+#customerPassportV500 .passport-preview-field [data-preview-date-label]{display:block;pointer-events:none}
+#customerPassportV500 .passport-identity-preview-form[data-editing=true] .passport-preview-data-tile{
+ box-shadow:inset 0 0 0 1px #b279a55b,inset 0 1px 0 #ffffff36;
+}
+#customerPassportV500 .passport-preview-data-tile:focus-within{outline:2px solid #a34a87;outline-offset:1px}
+#customerPassportV500 .passport-preview-photo-control{position:absolute;inset:auto 4px 4px;display:grid;place-items:center}
+#customerPassportV500 .passport-preview-photo-control button{display:grid;place-items:center;min-height:44px;width:100%;box-sizing:border-box;border-radius:8px;background:#291c2caa;color:white;cursor:pointer;text-align:center;padding:3px;font-size:.73rem;font-weight:700}
+#customerPassportV500 .passport-preview-edit-actions{display:flex;align-items:center;justify-content:end;gap:6px;flex-wrap:wrap}
+#customerPassportV500 .passport-preview-edit-actions small{margin-inline-end:auto}
+#customerPassportV500 .passport-preview-edit-actions button{min-height:44px;padding-inline:10px;font-size:.78rem}
+#customerPassportV500 .passport-preview-data-tile dt label{display:block;color:inherit;font:inherit;line-height:inherit}
+
+#customerPassportV500 :is(.passport-preview-data-tile,.passport-vet-section dl>div){
+ border-color:#93698426;border-radius:12px
+}
+html[data-customer-theme=dark] #customerPassportV500 :is(.passport-preview-data-tile,.passport-vet-section dl>div){
+ background:linear-gradient(148deg,#f3d9ee26,#ecd0e910);border-color:#f0d7e924
+}
+
+#customerPassportV500 .passport-prevention-preview p{margin:4px 0 0;color:var(--passport-muted);font-size:.77rem}
+#customerPassportV500 .passport-preview-photo-control button:focus-visible{outline:2px solid white;outline-offset:-3px}

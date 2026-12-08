@@ -547,23 +547,15 @@
     passportReturnV500=null;
   }
   function passportEditFields(root,dog,mode){
-    const tr=passportCopyV500, section=root.querySelector(mode==='details'?'[data-passport-dog-fields]':'.passport-contact');
+    const tr=passportCopyV500, section=root.querySelector('.passport-contact');
     if(!section||section.querySelector('form'))return;
-    const viewer=section.querySelectorAll('dl,.passport-extra');
+    const viewer=[...section.querySelectorAll('dl')];
     const editButton=section.querySelector('.passport-edit');
     const form=document.createElement('form');form.className='passport-inline-form';
-    const contact=mode==='contact',profile=state.data.profile||{};
-    const fields=contact?[
+    const profile=state.data.profile||{};
+    const fields=[
       ['full_name',tr('Meno','Name'),'text',profile.full_name,150],
       ['phone',tr('Telefón','Phone'),'tel',profile.phone,40],
-    ]:[
-      ['birth_date',tr('Narodenie','Date of birth'),'date',dog.birth_date],
-      ['breed',tr('Plemeno','Breed'),'text',dog.breed,150],
-      ['weight_kg',tr('Váha (kg)','Weight (kg)'),'text',dog.weight_kg,6],
-      ['sex',tr('Pohlavie','Sex'),'select',dog.sex,[['','—'],['female',tr('Fenka','Female')],['male',tr('Pes','Male')]]],
-      ['neutered',tr('Kastrácia','Neutered'),'select',dog.neutered==null?'':String(dog.neutered),[['','—'],['true',tr('Áno','Yes')],['false',tr('Nie','No')]]],
-      ['allergies',tr('Alergie, lieky a zdravotné obmedzenia','Allergies, medication and health restrictions'),'textarea',dog.allergies,3000],
-      ['temperament',tr('Povaha a ďalšie informácie','Temperament and other information'),'textarea',dog.temperament,3000],
     ];
     const grid=document.createElement('div');grid.className='passport-field-grid';form.append(grid);
     for(const [key,label,type,value,config] of fields){
@@ -571,10 +563,7 @@
       title.textContent=label;wrap.append(title);
       const input=document.createElement(type==='select'||type==='textarea'?type:'input');
       input.name=key;if(input.tagName==='INPUT')input.type=type;
-      if(type==='select')for(const [v,t] of config)input.add(new Option(t,v));
       if(typeof config==='number')input.maxLength=config;
-      if(key==='birth_date')input.max=bratislavaToday();
-      if(key==='weight_kg')input.inputMode='decimal';
       if(['full_name','phone','birth_date','breed','sex'].includes(key))input.required=true;
       input.value=value??'';wrap.append(input);grid.append(wrap);
     }
@@ -590,26 +579,63 @@
     form.onsubmit=async event=>{
       event.preventDefault();if(!current()||save.disabled)return;
       const inputs=Object.fromEntries(new FormData(form)),v=key=>String(inputs[key]||'').trim();
-      if(!contact&&(!v('birth_date')||!v('breed')||!v('sex'))){
-        message.textContent=tr('Doplňte dátum narodenia, plemeno a pohlavie psíka.','Enter birth date, breed and sex.');return;
-      }
-      const weightText=v('weight_kg').replace(',','.'),weight=weightText?Number(weightText):null;
-      if(!contact&&((weightText&&(!/^\d+(?:\.\d+)?$/.test(weightText)||weight<.1||weight>150))||v('birth_date')>bratislavaToday())){
-        message.textContent=tr('Skontrolujte dátum narodenia a váhu (0,1 až 150 kg).','Check birth date and weight (0.1 to 150 kg).');return;
-      }
       save.disabled=cancel.disabled=true;
       try{
-        const body=contact?{action:'save_profile',full_name:v('full_name'),phone:v('phone')}:
-          {action:'save_dog',dog_id:dog.id,dog_name:passportDogV500().name,birth_date:v('birth_date')||null,age_text:dogAgeText(v('birth_date'))||'',breed:v('breed'),weight_kg:weight,sex:v('sex'),neutered:v('neutered')===''?null:v('neutered')==='true',allergies:v('allergies'),temperament:v('temperament'),care_fields_version:2};
+        const body={action:'save_profile',full_name:v('full_name'),phone:v('phone')};
         customerMutationRevisionV145++;
         const result=await api(body);if(!current())return;
-        if(contact)Object.assign(state.data.profile,{full_name:result?.data?.full_name??body.full_name,phone:result?.data?.phone??body.phone});
-        else Object.assign(passportDogV500(),{birth_date:body.birth_date,age_text:body.age_text,breed:body.breed,weight_kg:body.weight_kg,sex:body.sex,neutered:body.neutered,allergies:body.allergies,temperament:body.temperament});
+        Object.assign(state.data.profile,{full_name:result?.data?.full_name??body.full_name,phone:result?.data?.phone??body.phone});
         const scroll=byId('customerPassportPageV500')?.scrollTop||0;
         closePassportV500(false);openPassportV500();
         const newPage=byId('customerPassportPageV500');if(newPage)newPage.scrollTop=scroll;
-        if(contact&&newPage)newPage.querySelector('.passport-contact').open=true;
+        if(newPage)newPage.querySelector('.passport-contact').open=true;
         newPage?.querySelector('[data-passport-action="'+mode+'"]')?.focus({preventScroll:true});
+        toast(tr('Údaje sú uložené.','Details saved.'));
+      }catch(error){if(current())message.textContent=error?.message||tr('Údaje sa nepodarilo uložiť.','Could not save your details.');}
+      finally{save.disabled=cancel.disabled=false;}
+    };
+  }
+  function bindPassportDogEditV508(root,dog){
+    const tr=passportCopyV500,form=root.querySelector('.passport-identity-preview-form');
+    if(!form||form.dataset.editing==='true')return;
+    const pencil=form.querySelector('[data-passport-action=details]'),cancel=form.querySelector('[data-preview-cancel]'),save=form.querySelector('[type=submit]');
+    const message=form.querySelector('[data-passport-dog-status]');
+    const editors=[...form.querySelectorAll('input,select,textarea')];
+    const account=bellaAccountV450(),current=()=>root.isConnected&&account===bellaAccountV450()&&passportDogV500()?.id===dog.id;
+    const start=editors.map(el=>el.value);
+    const renderDate=()=>{const el=form.querySelector('input[type=date]');form.querySelector('[data-preview-date-label]').textContent=el.value?skDate(el.value):'—';};
+    const setEditing=show=>{
+      form.dataset.editing=String(show);
+      for(const node of form.querySelectorAll('[data-preview-edit]'))node.hidden=!show;
+      for(const node of form.querySelectorAll('[data-preview-read]'))node.classList.toggle('preview-value-hidden',show);
+      for(const el of editors)el.disabled=!show;
+      pencil.setAttribute('aria-expanded',String(show));pencil.focus({preventScroll:true});
+    };
+    setEditing(true);renderDate();
+    form.querySelector('input[type=date]').onchange=renderDate;
+    cancel.onclick=()=>{if(!current())return;editors.forEach((el,i)=>{el.value=start[i];});setEditing(false);};
+    form.onsubmit=async event=>{
+      event.preventDefault();
+      if(!current()||save.disabled||form.dataset.editing!=='true')return;
+      const inputs=new FormData(form),v=key=>String(inputs.get(key)||'').trim();
+      if(!v('birth_date')||!v('breed')||!v('sex')){
+        message.textContent=tr('Doplňte dátum narodenia, plemeno a pohlavie psíka.','Enter birth date, breed and sex.');return;
+      }
+      const weightText=v('weight_kg').replace(',','.'),weight=weightText?Number(weightText):null;
+      if((weightText&&(!/^\d+(?:\.\d+)?$/.test(weightText)||weight<.1||weight>150))||v('birth_date')>bratislavaToday()){
+        message.textContent=tr('Skontrolujte dátum narodenia a váhu (0,1 až 150 kg).','Check birth date and weight (0.1 to 150 kg).');return;
+      }
+      const body={action:'save_dog',dog_id:dog.id,dog_name:passportDogV500().name,birth_date:v('birth_date'),age_text:dogAgeText(v('birth_date'))||'',breed:v('breed'),weight_kg:weight,sex:v('sex'),neutered:v('neutered')===''?null:v('neutered')==='true',allergies:v('allergies'),temperament:v('temperament'),care_fields_version:2};
+      save.disabled=cancel.disabled=true;
+      try{
+        customerMutationRevisionV145++;
+        await api(body);
+        if(!current())return;
+        Object.assign(passportDogV500(),{birth_date:body.birth_date,age_text:body.age_text,breed:body.breed,weight_kg:body.weight_kg,sex:body.sex,neutered:body.neutered,allergies:body.allergies,temperament:body.temperament});
+        const scroll=byId('customerPassportPageV500')?.scrollTop||0;
+        closePassportV500(false);openPassportV500();
+        const page=byId('customerPassportPageV500');if(page)page.scrollTop=scroll;
+        page?.querySelector('[data-passport-action=details]')?.focus({preventScroll:true});
         toast(tr('Údaje sú uložené.','Details saved.'));
       }catch(error){if(current())message.textContent=error?.message||tr('Údaje sa nepodarilo uložiť.','Could not save your details.');}
       finally{save.disabled=cancel.disabled=false;}
@@ -650,6 +676,13 @@
     const entries=passportVaccineEntriesV503(dog,today);
     const edit=(action,sk,en)=>`<button class="passport-edit" type="button" data-passport-action="${action}" aria-label="${tr(sk,en)}" title="${tr(sk,en)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m15 5 4 4M4 20l4-.8L20 7l-4-4L4.8 15z"/></svg></button>`;
     const field=(sk,en,value)=>`<div><dt>${tr(sk,en)}</dt><dd>${txt(value)}</dd></div>`;
+    const previewField=(key,sk,en,value,raw,type='text',options=[])=>{
+      const label=tr(sk,en),id='passportPreview-'+key,safe=esc(String(raw??''));
+      const editor=type==='select'?`<select id="${id}" name="${key}" disabled>${options.map(([val,copy])=>`<option value="${val}" ${String(raw??'')===val?'selected':''}>${esc(copy)}</option>`).join('')}</select>`:
+        type==='textarea'?`<textarea id="${id}" name="${key}" rows="2" maxlength="3000" disabled>${safe}</textarea>`:
+        `<input id="${id}" name="${key}" type="${type}" value="${safe}" ${key==='weight_kg'?'inputmode="decimal"':''} ${type==='date'?'max="'+bratislavaToday()+'"':'maxlength="150"'} disabled>`;
+      return `<div class="passport-preview-data-tile"><dt><label for="${id}">${label}</label></dt><dd><span data-preview-read>${txt(value)}</span><span class="passport-preview-field" data-preview-edit hidden>${type==='date'?'<span data-preview-date-label aria-hidden="true">'+txt(value)+'</span>':''}${editor}</span></dd></div>`;
+    };
     const neutered=dog.neutered==null?'—':dog.neutered?tr('Áno','Yes'):tr('Nie','No');
     const chosenMonths=Array.from({length:3},(_,i)=>{
       const month=new Date(Date.UTC(Number(today.slice(0,4)),Number(today.slice(5,7))-3+i,1));
@@ -659,22 +692,27 @@
     });
     const high=Math.max(1,...chosenMonths.map(([,n])=>n??0));
     root.innerHTML=`
-      <div class="passport-identity">
-        <div class="passport-portrait"><div class="passport-photo"></div>${edit('photo','Upraviť fotku','Edit photo')}</div>
-        <div class="passport-name"><strong>${txt(dog.name)}</strong></div>
-        <div class="passport-shortcuts"><button type="button" data-passport-action="gradebook"><svg aria-hidden="true"><use href="#ci-book"/></svg>${tr('Žiacka knižka','Report card')}</button><button type="button" data-passport-action="visits">${tr('Návštevy škôlky','Daycare visits')} ›</button></div>
-      </div>
-      <section data-passport-dog-fields><div class="passport-heading"><h3>${tr('Údaje psíka','Dog details')}</h3>${edit('details','Upraviť údaje psíka','Edit dog details')}</div><dl>
-        ${field('Meno','Name',dog.name)}
-        ${field('Pohlavie','Sex',dog.sex==='female'?tr('Fenka','Female'):dog.sex==='male'?tr('Pes','Male'):'—')}
-        ${field('Narodenie','Date of birth',date(dog.birth_date))}
-        ${field('Váha','Weight',dog.weight_kg==null?'':dog.weight_kg+' kg')}
-        ${field('Plemeno','Breed',dog.breed)}
-        ${field('Kastrácia','Neutered',neutered)}
-      </dl><div class="passport-extra"><h4>${tr('Doplnkové informácie','Additional information')}</h4><dl class="passport-notes">
-        ${field('Alergie, lieky a zdravotné obmedzenia','Allergies, medication and health restrictions',dog.allergies)}
-        ${field('Povaha a ďalšie informácie','Temperament and other information',dog.temperament)}
-      </dl></div></section>
+      <form class="passport-identity-preview-form">
+        <div class="passport-identity">
+          <div class="passport-portrait"><div class="passport-photo"></div><div class="passport-preview-photo-control" data-preview-edit hidden>
+            <button type="button" data-passport-action="photo">${tr('Zmeniť fotku','Change photo')}</button>
+          </div></div>
+          <section data-passport-dog-fields><div class="passport-heading"><h3>${tr('Údaje psíka','Dog details')}</h3>${edit('details','Upraviť údaje psíka','Edit dog details')}</div><dl>
+            ${field('Meno','Name',dog.name)}
+            ${previewField('sex','Pohlavie','Sex',dog.sex==='female'?tr('Fenka','Female'):dog.sex==='male'?tr('Pes','Male'):'—',dog.sex,'select',[['','—'],['female',tr('Fenka','Female')],['male',tr('Pes','Male')]])}
+            ${previewField('birth_date','Narodenie','Date of birth',date(dog.birth_date),dog.birth_date,'date')}
+            ${previewField('weight_kg','Váha','Weight',dog.weight_kg==null?'':dog.weight_kg+' kg',dog.weight_kg)}
+            ${previewField('breed','Plemeno','Breed',dog.breed,dog.breed)}
+            ${previewField('neutered','Kastrácia','Neutered',neutered,dog.neutered==null?'':String(dog.neutered),'select',[['','—'],['true',tr('Áno','Yes')],['false',tr('Nie','No')]])}
+          </dl></section>
+        </div>
+        <section class="passport-extra-preview"><h3>${tr('Doplnkové informácie','Additional information')}</h3><dl class="passport-notes">
+          ${previewField('allergies','Alergie, lieky a zdravotné obmedzenia','Allergies, medication and health restrictions',dog.allergies,dog.allergies,'textarea')}
+          ${previewField('temperament','Povaha a ďalšie informácie','Temperament and other information',dog.temperament,dog.temperament,'textarea')}
+        </dl></section>
+        <div class="passport-preview-edit-actions" data-preview-edit hidden><small role="status" data-passport-dog-status></small><button type="button" data-preview-cancel>${tr('Zrušiť','Cancel')}</button><button type="submit">${tr('Uložiť','Save')}</button></div>
+      </form>
+      <div class="passport-shortcuts"><button type="button" data-passport-action="gradebook"><svg aria-hidden="true"><use href="#ci-book"/></svg>${tr('Žiacka knižka','Report card')}</button><button type="button" data-passport-action="visits"><span aria-hidden="true">▥</span>${tr('Návštevy škôlky','Daycare visits')}</button></div>
       <section class="passport-reminders"><div class="passport-heading"><h3>${tr('Vlastné pripomienky','Personal reminders')}</h3>${edit('reminders','Upraviť pripomienky','Edit reminders')}</div>
         <small>${tr('Poznámky len v tomto zariadení, bez upozornení.','Notes on this device only, without notifications.')}</small>
         <p class="passport-reminder-empty">${tr('Zatiaľ bez poznámok.','No notes yet.')}</p><ul class="passport-reminder-list"></ul>
@@ -696,8 +734,9 @@
         </article>`;
       }).join('')}
       <button class="passport-legacy-vaccines" type="button" data-passport-action="legacy-vaccines">${tr('Pôvodný formulár očkovaní','Original vaccination form')}</button>
-      </section>
-      <section><h3>${tr('Prevencia','Prevention')}</h3><div class="passport-preview-row">${tr('Odčervenie','Deworming')} <small>${tr('Pripravujeme','Coming later')}</small></div><div class="passport-preview-row">${tr('Kliešte a blchy','Ticks and fleas')} <small>${tr('Pripravujeme','Coming later')}</small></div></section>
+      <div class="passport-prevention-preview"><div class="passport-heading"><h4>${tr('Prevencia','Prevention')}</h4><small>${tr('Pripravujeme','Coming later')}</small></div>
+        <p>${tr('Odčervenie a ochranu pred kliešťami a blchami zatiaľ nie je možné uložiť.','Deworming and tick/flea protection cannot be saved yet.')}</p>
+      </div></section>
       <section class="passport-vet-section"><div class="passport-heading"><h3>${tr('Môj veterinár','My vet')}</h3><small>${tr('Pripravujeme','Coming later')}</small></div>
         <dl class="passport-vet">${field('Názov ambulancie','Clinic name','')}${field('Adresa ambulancie','Clinic address','')}${field('Telefón na recepciu','Reception phone','')}</dl>
       </section>
@@ -722,7 +761,8 @@
       const action=btn.dataset.passportAction;
       if(action==='visits'){byId('passportVisitsV503')?.scrollIntoView({block:'start'});return;}
       if(action==='legacy-vaccines'){closePassportV500();openDogDetails('vaccinations');return;}
-      if(action==='details'||action==='contact'){passportEditFields(root,dog,action);return;}
+      if(action==='details'){bindPassportDogEditV508(root,dog);return;}
+      if(action==='contact'){passportEditFields(root,dog,action);return;}
       if(action==='photo'){
         const account=bellaAccountV450();
         showPhotoActionsV89(dog,{dogId:dog.id,current:()=>root.isConnected&&account===bellaAccountV450()&&passportDogV500()?.id===dog.id});
@@ -747,7 +787,7 @@
       const attention=entries.filter(item=>item.tone!=='valid');
       const visible=attention.length?attention:entries;
       status.toggleAttribute('data-attention',attention.length>0);
-      status.innerHTML=(attention.length?`<small class="passport-overview-caption">${tr('Platnosť očkovaní','Vaccination status')}</small>`:'')+visible.map(({key,label,tone})=>{
+      status.innerHTML=visible.map(({key,label,tone})=>{
         const stateLabel={expired:tr('Po platnosti','Expired'),missing:tr('Nezadané','Not recorded'),soon:tr('Končí platnosť','Expiring soon'),valid:tr('Platné','Valid')}[tone];
         return `<button type="button" class="passport-overview-status" data-status="${tone}" data-vaccine="${key}" aria-label="${label} · ${stateLabel}"><strong aria-hidden="true">${tone==='valid'?'✓':'<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3 18 17H2Z" stroke-linejoin="round"/><path d="M10 8v4" stroke-linecap="round"/><circle cx="10" cy="14.6" r=".55" fill="currentColor" stroke="none"/></svg>'}</strong><span>${label}</span></button>`;
       }).join('');
