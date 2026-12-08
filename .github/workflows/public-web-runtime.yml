@@ -96,8 +96,10 @@ jobs:
             echo "/tmp/web-preview-tools" >> "$GITHUB_PATH"
           fi
       - uses: oven-sh/setup-bun@v2
-      - name: Verify impact selection guards
-        run: node --test scripts/public-web-impact.test.cjs
+      - name: Verify impact selection and browser launch guards
+        run: |
+          bash -n scripts/run-public-web-browsers.sh
+          node --test scripts/public-web-impact.test.cjs scripts/run-public-web-browsers.test.cjs
       - name: Select affected candidate routes from exact merge commit
         if: github.event_name == 'pull_request'
         env:
@@ -140,21 +142,8 @@ jobs:
         # Keep the original required job identity. Both engines have independent
         # output directories and processes; neither success can mask a failure.
         run: |
-          set -o pipefail
           start=$SECONDS
-          (RUNTIME_ENGINE=chromium RUNTIME_REPORT_DIR=runtime-report/chromium node scripts/check-web-runtime.cjs 2>&1 | sed -u 's/^/[chromium] /' | tee /tmp/chromium-runtime.log) &
-          chromium_pid=$!
-          (RUNTIME_ENGINE=webkit RUNTIME_REPORT_DIR=runtime-report/webkit node scripts/check-web-runtime.cjs 2>&1 | sed -u 's/^/[webkit] /' | tee /tmp/webkit-runtime.log) &
-          webkit_pid=$!
-          chromium_status=0
-          webkit_status=0
-          wait "$chromium_pid" || chromium_status=$?
-          wait "$webkit_pid" || webkit_status=$?
-          echo "Chromium status=$chromium_status; WebKit status=$webkit_status"
-          # A failing left-hand command in an && list does not stop bash -e.
-          if [ "$chromium_status" -ne 0 ] || [ "$webkit_status" -ne 0 ]; then
-            exit 1
-          fi
+          bash scripts/run-public-web-browsers.sh
           full_elapsed=$((SECONDS-start))
           if [ "$EVENT_NAME" = "pull_request" ] && [ "$WEB_RUNTIME_SCOPE" = "full" ] &&
              git diff --name-only "$IMPACT_BASE" "$IMPACT_HEAD" -- scripts/public-web-impact.cjs | grep -Fxq scripts/public-web-impact.cjs &&
@@ -166,20 +155,8 @@ jobs:
             bun run check:types
             node scripts/check-seo-indexability.cjs
             start=$SECONDS
-            WEB_RUNTIME_SCOPE=reviews RUNTIME_ENGINE=chromium RUNTIME_REPORT_DIR=runtime-report/review-proof-chromium node scripts/check-web-runtime.cjs > /tmp/review-proof-chromium.log 2>&1 &
-            chromium_pid=$!
-            WEB_RUNTIME_SCOPE=reviews RUNTIME_ENGINE=webkit RUNTIME_REPORT_DIR=runtime-report/review-proof-webkit node scripts/check-web-runtime.cjs > /tmp/review-proof-webkit.log 2>&1 &
-            webkit_pid=$!
-            chromium_status=0
-            webkit_status=0
-            wait "$chromium_pid" || chromium_status=$?
-            wait "$webkit_pid" || webkit_status=$?
-            cat /tmp/review-proof-chromium.log /tmp/review-proof-webkit.log
-            printf '%s\n' "Exact-candidate paired browsers: full=${full_elapsed}s, review proof=$((SECONDS-start))s; Chromium=$chromium_status WebKit=$webkit_status" >> "$GITHUB_STEP_SUMMARY"
-            # A failing left-hand command in an && list does not stop bash -e.
-            if [ "$chromium_status" -ne 0 ] || [ "$webkit_status" -ne 0 ]; then
-              exit 1
-            fi
+            WEB_RUNTIME_SCOPE=reviews bash scripts/run-public-web-browsers.sh runtime-report/review-proof
+            printf '%s\n' "Exact-candidate paired browsers: full=${full_elapsed}s, review proof=$((SECONDS-start))s" >> "$GITHUB_STEP_SUMMARY"
           fi
       - uses: actions/upload-artifact@v4
         if: always()

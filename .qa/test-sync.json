@@ -1,19 +1,19 @@
 {
   "version": 2,
-  "base": "364da114811f127271c76e77d1f145c243c0b011",
-  "fingerprint": "f0724b13fa3a66ffb0e95ad614954689b1cc43816209b34407e19cd081e3df4b",
+  "base": "5ad8524d0a0da585d881667b61880b3062d7d8df",
+  "fingerprint": "bf6ab0ad501fb61403347ed14691b6df2678f219baa24a216179f17fa8c79cff",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Changes to shared navigation, contact overlay, pricing cards and root font reach four marketing routes. Existing browser and form gates remain full.",
+  "scopeEvidence": "A change to the launch workflow retains both full browser engines and the existing form and dependency gates.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "851c05d7435c5dbeba8c4019dca425cd6d20aa14",
-    "route": "WEB-HERO",
+    "snapshotSha": "dcaedc9f4946ec8db7855353f37014241f5b7bb1",
+    "route": "QA-CI",
     "applied": [
       {
-        "reference": "HERO-MOBILE-01, QA-SCOPE-01 and current public web release contract",
-        "decision": "Use existing public route fixtures, established font, contact surface and direct phone/link tracking; retain every existing mandatory check."
+        "reference": "QA-SCOPE-01 and Chvostikovo AGENTS.md",
+        "decision": "Use the current candidate workflow and independent browser runs; preserve required check identity and full fallback."
       }
     ]
   },
@@ -21,35 +21,32 @@
     {
       "path": "scripts/check-web-runtime.cjs",
       "digest": "4c9c6119113cbf80b2a1368ab5274b6b5d81e7928892d3c4bc97137790af12b5",
-      "status": "updated",
-      "securityPreserved": true,
-      "approvedContract": "Keep existing public routes, forms, consent, attribution and prices while adopting the approved navigation, contact entry, heading styles and card layout.",
-      "evidence": "Adapt existing fixtures for both home languages, pre-consent static map for HOME/EN only, menu/phone effects, original form, pricing and typography.",
-      "assertions": [
-        {
-          "scenario": "Home dock, language and contact",
-          "before": "Dock directly dialed, language was in the row, active marker was white and desktop Hero had a duplicate phone.",
-          "after": "Orange active marker and separate centered language tab; Kontakt shows real phone, email and local map, then the original short enquiry. Phone attribution is tested on real dial link; Hero no longer has a duplicate."
-        },
-        {
-          "scenario": "Footer map, pricing and typography",
-          "before": "HOME/EN map required functional consent; paid cards reserved space for savings, and the new font was only tested in Hero.",
-          "after": "HOME/EN show the existing static map image/link with no embed; other routes retain functional iframe consent. At XL the footer email remains one visible line. The bilingual footer test queries the current DOM through hydration and requires one real visible decoded 1536 by 1024 image, the exact label and business link and no embed. Cards retain equal heights/prices with pass-only booking, original centered total under the daily price and round CTA arrow; font extends only to editorial headings."
-        }
-      ],
-      "retained": [
-        "Original consent and functional iframe behavior on other routes, distinct attribution and form sends, native keyboard interactions, isolated fixtures, price amounts, layout, navigation and TEST-only appearance remain."
-      ],
-      "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Reuse existing per-flow browser contexts, intercept analytics in fixtures, close Kontakt and enquiry before other tests, and measure neutral CTA paint and use a hit-tested touch path for preferences."
-      }
+      "status": "current",
+      "evidence": "Reviewed existing full web browser and route selection coverage; no candidate web assertion was removed or altered."
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "90c41fed3c2876fa8089137af09ce732061f31442c0cebb59deed9010bc7262b",
       "status": "current",
-      "evidence": "No change to the selector and this cross-component candidate keeps the conservative full scope."
+      "evidence": "Reviewed existing full web browser and route selection coverage; no candidate web assertion was removed or altered."
+    },
+    {
+      "path": "scripts/run-public-web-browsers.test.cjs",
+      "digest": "cd926b6dbf56c90d9f15e5cb6f8c1b197bb022d7f6e7971425916484148d5766",
+      "status": "updated",
+      "securityPreserved": true,
+      "approvedContract": "Keep both required engines independent and fail on either failure; expose each exit result and duration.",
+      "evidence": "Run the production launcher with synthetic entrypoints for both success and independent failure paths.",
+      "assertions": [
+        {
+          "scenario": "Engine result and failure propagation",
+          "before": "Pipeline failure guard existed without an executable regression test or per-engine duration report.",
+          "after": "A stub suite proves success, Chromium failure, WebKit failure and both fail, with branded reports isolated per engine."
+        }
+      ],
+      "retained": [
+        "Original runtime assertions, exact impact selection, schedule, required job and failure rules are unchanged."
+      ]
     }
   ]
 }
