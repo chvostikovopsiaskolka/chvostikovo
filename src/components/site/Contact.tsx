@@ -117,7 +117,7 @@ function ContactDetails({ language, staticArrivalMap }: { language: "sk" | "en";
           </a>
         </ContactRow>
         <ContactRow icon={<Mail className="size-5" />} label={isEnglish ? "Email" : "E-mail"}>
-          <a href={`mailto:${EMAIL}`} className={"break-all hover:text-coral " + (staticArrivalMap ? "" : "lg:break-normal lg:whitespace-nowrap")}>
+          <a href={`mailto:${EMAIL}`} className={"break-all hover:text-coral " + (staticArrivalMap ? "xl:break-normal xl:whitespace-nowrap" : "lg:break-normal lg:whitespace-nowrap")}>
             {EMAIL}
           </a>
         </ContactRow>

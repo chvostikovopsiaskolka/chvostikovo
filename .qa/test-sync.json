@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "364da114811f127271c76e77d1f145c243c0b011",
-  "fingerprint": "ccf449f9da2c5e53f026d79c747b28d6fb2b0f8633ba86c31fd1ec4153b1a703",
+  "fingerprint": "a43ea328508f38fc533791c53d6b6943cebe78e7899736e45dee4b93e114c167",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Changes to shared navigation, contact overlay, pricing cards and root font reach four marketing routes. Existing browser and form gates remain full.",
@@ -34,7 +34,7 @@
         {
           "scenario": "Footer map, pricing and typography",
           "before": "HOME/EN map required functional consent; paid cards reserved space for savings, and the new font was only tested in Hero.",
-          "after": "HOME/EN show the existing static map image/link with no embed; other routes retain functional iframe consent. Cards retain equal heights/prices with pass-only booking, original centered total under the daily price and round CTA arrow; font extends only to editorial headings."
+          "after": "HOME/EN show the existing static map image/link with no embed; other routes retain functional iframe consent. At XL the footer email remains one visible line, while smaller widths can wrap. Cards retain equal heights/prices with pass-only booking, original centered total under the daily price and round CTA arrow; font extends only to editorial headings."
         }
       ],
       "retained": [
