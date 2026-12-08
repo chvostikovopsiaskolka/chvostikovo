@@ -46,21 +46,20 @@
   font-weight: 700;
   pointer-events: none;
 }
+.daycare-price-total::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #b82e7f;
+  clip-path: polygon(0 0, 32% 0, 100% 68%, 100% 100%);
+}
 .daycare-price-total > span {
   position: absolute;
-  top: 31%;
-  right: -28%;
-  display: grid;
-  grid-auto-flow: column;
-  justify-content: center;
-  align-items: center;
-  column-gap: .24em;
-  width: 140%;
-  height: 24%;
+  top: 43%;
+  left: 58%;
   white-space: nowrap;
-  transform: rotate(45deg);
+  transform: translate(-50%, -50%) rotate(45deg);
   background: #b82e7f;
-  box-shadow: 0 2px 6px rgb(112 52 3 / 23%);
 }
 .daycare-price-cta {
   --chv-cta-press: 1;
