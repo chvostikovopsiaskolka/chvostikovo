@@ -4833,8 +4833,14 @@ async function assertReviewCandidate(browser,engine){
                 document.body.style.scrollBehavior = 'auto';
                 window.scrollTo(0, 0);
               });
+              // The lead-style Aria stage stays "intro" after scrolling;
+              // wait for its actual top-of-page choices to reset before using
+              // a different viewport. Otherwise WebKit can see the previous
+              // width's contact CTA while the pending scroll frame replaces it.
               await page.waitForFunction(() =>
-                window.scrollY < 2 && document.querySelector('[data-aria-guide]')?.dataset.ariaStage === 'intro');
+                window.scrollY < 2 && document.querySelector('[data-aria-guide]')?.dataset.ariaStage === 'intro' &&
+                !!document.querySelector('[data-aria-guide] [data-aria-bubble-question="requirements"]') &&
+                !document.querySelector('[data-aria-guide] [data-aria-bubble-interest-cta]'));
               const speech = aria.locator('[data-aria-message]');
               if (await aria.getAttribute('data-aria-stage') !== 'intro' ||
                   !await speech.isVisible() || await speech.getAttribute('data-aria-suppressed') !== 'false')

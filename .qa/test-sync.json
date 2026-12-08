@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "a2856a7b8db8bf46cc4caeebe643ce235f85897c",
-  "fingerprint": "d3e19840aef0e05d2653ce06aabf2f2ee4d46c651b91a0e39b1835275bd8850d",
+  "fingerprint": "fb6302fbaba13b65e41cd2679023690419d3f9c8743df540ce01e98dfce8f079",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Changes to shared price-card markup and dock style have four marketing route consumers. The existing selector retains required Chromium/WebKit and form checks. No change to customer portal.",
@@ -25,11 +25,11 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "69d3bef5c9a1c7ff4f265020d8fd133174b45a5a7abc73aba7b9f48571a0e392",
+      "digest": "4eaea3ac0ececd648f0408b24113fad30e8fd484d4473b16983668b290608941",
       "status": "updated",
       "securityPreserved": true,
       "approvedContract": "Keep both price cards the same height with bold benefits and separate CTA source; no taxi image overlap; use a compact translucent dock with a quieter language control.",
-      "evidence": "Reviewed existing full web browser contracts for four marketing routes and retained the untouched Aria test route, cookie interactions, pricing values, and form operation. Hosted full browser evidence caught an 8px overflow caused by the decorative container and the legacy 13-item total check. Retain the substantive geometry check and assert seven shared items per card plus the single pass-only item.",
+      "evidence": "Reviewed existing full web browser contracts for four marketing routes and retained the untouched Aria test route, cookie interactions, pricing values, and form operation. Hosted full browser evidence caught an 8px overflow caused by the decorative container and the legacy 13-item total check. Retain the substantive geometry check and assert seven shared items per card plus the single pass-only item. Hosted WebKit identified an intermittent stale CTA after a viewport reset. Local browser sampling confirms the old fixture can proceed before the top-of-page choices return.",
       "assertions": [
         {
           "scenario": "Responsive HOME/EN dock",
@@ -40,6 +40,11 @@
           "scenario": "Pricing at phone and PC widths",
           "before": "CTA colors differed, reservation was not listed in both plans, taxi image could overlap pricing.",
           "after": "Both shared lists have exactly seven items plus one pass-only benefit in the pass card; the taxi image stays below both cards. Preserve the existing no-overflow check; constrain decorative paws horizontally."
+        },
+        {
+          "scenario": "Puppy Aria between mobile viewport transitions",
+          "before": "The stage marker remained intro even if the previous scroll state still exposed the contact action.",
+          "after": "Require the real requirements choice and no contact action at the top before measuring and scrolling; preserve the contact and flicker assertions after scrolling."
         }
       ],
       "retained": [
@@ -47,7 +52,7 @@
       ],
       "isolation": {
         "strategy": "not-stateful",
-        "evidence": "The new computed style, text and geometry assertions are read-only and do not scroll, click, submit or change the prior fixture state. Existing isolated modal interaction is unchanged."
+        "evidence": "The new computed style, text and geometry assertions are read-only and do not scroll, click, submit or change the prior fixture state. Existing isolated modal interaction is unchanged. The existing viewport fixture waits for rendered intro controls, not only scroll position, before continuing."
       }
     },
     {
