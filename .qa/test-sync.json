@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "364da114811f127271c76e77d1f145c243c0b011",
-  "fingerprint": "1f6fd050154998bab374768943bf00cd0606eacc4fc2c73904371f441e950e3f",
+  "fingerprint": "f0724b13fa3a66ffb0e95ad614954689b1cc43816209b34407e19cd081e3df4b",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Changes to shared navigation, contact overlay, pricing cards and root font reach four marketing routes. Existing browser and form gates remain full.",
@@ -20,7 +20,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "fbc9cb262491c6a3d256cc08469e5e9f4301efa4714a84a71808ec2eabd00189",
+      "digest": "4c9c6119113cbf80b2a1368ab5274b6b5d81e7928892d3c4bc97137790af12b5",
       "status": "updated",
       "securityPreserved": true,
       "approvedContract": "Keep existing public routes, forms, consent, attribution and prices while adopting the approved navigation, contact entry, heading styles and card layout.",
@@ -34,7 +34,7 @@
         {
           "scenario": "Footer map, pricing and typography",
           "before": "HOME/EN map required functional consent; paid cards reserved space for savings, and the new font was only tested in Hero.",
-          "after": "HOME/EN show the existing static map image/link with no embed; other routes retain functional iframe consent. At XL the footer email remains one visible line. The native map scroll still requires an intersecting, decoded 1536 by 1024 image and exact link. Cards retain equal heights/prices with pass-only booking, original centered total under the daily price and round CTA arrow; font extends only to editorial headings."
+          "after": "HOME/EN show the existing static map image/link with no embed; other routes retain functional iframe consent. At XL the footer email remains one visible line. The bilingual footer test queries the current DOM through hydration and requires one real visible decoded 1536 by 1024 image, the exact label and business link and no embed. Cards retain equal heights/prices with pass-only booking, original centered total under the daily price and round CTA arrow; font extends only to editorial headings."
         }
       ],
       "retained": [

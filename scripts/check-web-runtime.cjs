@@ -903,6 +903,34 @@ async function assertArrivalImage(map, expectedLabel='Otvoriť v Google Maps') {
   return img.evaluate(el=>el.naturalWidth===1536&&el.naturalHeight===1024);
 }
 
+// The first footer check can span hydration. Query the current DOM on each
+// poll so a replaced source or link cannot leave a stale Playwright handle.
+async function assertLocalFooterArrivalImage(page, expectedLabel, expectedHref) {
+  const selector='footer [data-footer-map]';
+  const statePage=await page.waitForFunction(({selector,expectedLabel,expectedHref})=>{
+    const slots=document.querySelectorAll(selector);
+    if(slots.length!==1)return false;
+    const slot=slots[0], links=slot.querySelectorAll('a[data-daycare-arrival-map]');
+    if(links.length!==1||slot.querySelector('iframe'))return false;
+    const link=links[0], images=link.querySelectorAll('img');
+    if(images.length!==1||link.getAttribute('href')!==expectedHref||
+      link.target!=='_blank'||link.innerText.trim()!==expectedLabel)return false;
+    const img=images[0],r=img.getBoundingClientRect();
+    const inView=r.width>0&&r.height>0&&r.right>0&&r.left<innerWidth&&r.bottom>0&&r.top<innerHeight;
+    if(!inView&&r.width>0&&r.height>0)link.scrollIntoView({block:'center',behavior:'instant'});
+    return inView&&img.complete&&img.naturalWidth===1536&&img.naturalHeight===1024;
+  },{selector,expectedLabel,expectedHref},{timeout:15000,polling:150}).catch(async cause=>{
+    const state=await page.evaluate(selector=>[...document.querySelectorAll(selector)].map(slot=>{
+      const link=slot.querySelector('a[data-daycare-arrival-map]'), img=link?.querySelector('img');
+      return {ready:document.readyState,iframes:slot.querySelectorAll('iframe').length,
+        label:link?.innerText.trim(), href:link?.getAttribute('href'),target:link?.target,
+        src:img?.currentSrc, size:img&&[img.naturalWidth,img.naturalHeight], z:img?.getBoundingClientRect().toJSON()};
+    }),selector);
+    throw new Error('Current local footer image/link did not meet the contract: '+JSON.stringify(state),{cause});
+  });
+  await statePage.dispose();
+}
+
 // A fresh context per route keeps this contact journey out of the existing
 // auth, pricing, review, consent and synthetic-submit sequences.
 async function assertFirstVisitJourney(browser, engine) {
@@ -1654,10 +1682,7 @@ async function assertFooterMapGeometry(browser, engine) {
         await map.waitFor({state:'visible'});
         if (['/','/en/dog-daycare-kosice/'].includes(route)) {
           const local=map.locator('a[data-daycare-arrival-map]');
-          if(await map.count()!==1||await map.locator('iframe').count()||await local.count()!==1||
-             await local.getAttribute('href')!==readPublicContent().MAP_LINK||await local.getAttribute('target')!=='_blank'||
-             !await local.getByText(/Otvoriť v Google Mapách|Open in Google Maps/).count()||!await assertArrivalImage(local,route.startsWith('/en/')?'Open in Google Maps':'Otvoriť v Google Mapách'))
-            throw Error('HOME/EN local footer map and external link must work without third-party embed or consent '+route);
+          await assertLocalFooterArrivalImage(page,route.startsWith('/en/')?'Open in Google Maps':'Otvoriť v Google Mapách',readPublicContent().MAP_LINK);
           for(const width of [320,375,390,430,1440]){
             await page.setViewportSize({width,height:width>=1024?900:844});
             await centerFixtureControl(local);
