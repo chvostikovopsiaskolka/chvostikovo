@@ -1396,7 +1396,7 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
     await page.setViewportSize({width:390,height:844});
     await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
     await assertPaidAriaChat(page,{visualOnly:true});
-    if(!await assertArrivalImage(arrival))throw new Error('Campaign arrival map dimensions');
+    if(!await assertArrivalImage(arrival,'Otvoriť v Google Mapách'))throw new Error('Campaign footer arrival map dimensions');
     await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
     return;
   }
@@ -1438,7 +1438,7 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
   await breed.fill('');
   await form.getByRole('button',{name:'Pokračovať',exact:true}).waitFor({state:'visible'});
   await assertPaidAriaChat(page);
-  if(!await assertArrivalImage(arrival))throw new Error('Campaign arrival map dimensions');
+  if(!await assertArrivalImage(arrival,'Otvoriť v Google Mapách'))throw new Error('Campaign footer arrival map dimensions');
   await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
   await page.waitForFunction(()=>scrollY<5,null,{timeout:5000});
 }

@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "85bd11de8e4bf97a38d4bdd95083b1e6932d6306",
-  "fingerprint": "d978e297f7766b8dbeb6d88de6b81858248dc6863e51a72b8a1cbbf250afe8c9",
+  "fingerprint": "64bd50e901b00e63205d42cee632a573b7efb12ba76aa1dd7923c249dcd8c133",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Changes to HOME/EN menu and contact, shared pricing cards and the paid landing footer affect more than one surface. Keep existing browser and form gates full.",
@@ -20,11 +20,11 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "42acd930d08d8979678eaab2896726c3419f94730a0218db2b2965707305ff69",
+      "digest": "6bc5b6cd841394917cd5abdf3c40712b1a2111e45cd8b7f62093a3894c66892b",
       "status": "updated",
       "securityPreserved": true,
       "approvedContract": "Keep existing route, form, consent, attribution and price contracts while adopting approved menu, contact map and pass visuals.",
-      "evidence": "Existing fixtures check language routes and event source, no duplicate visible links, full decoded contact map, prices and ribbon, and preserve the map after moving it to the paid footer.",
+      "evidence": "Existing fixtures check language routes and event source, no duplicate visible links, full decoded contact map, prices and ribbon, and verify the footer map label separately from the retained chat map label, its canonical destination and decoded image.",
       "assertions": [
         {
           "scenario": "Home menu and contact",
