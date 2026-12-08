@@ -434,21 +434,17 @@ const progressSource = readFileSync(new URL("../src/lib/form-progress.ts", impor
 assert(forms.includes("progress.onInvalidCapture") && forms.includes("progress.onBlurCapture"), "SK forms must record browser-native validation and per-field completion.");
 assert(englishForm.includes("progress.onInvalidCapture"), "EN enquiry must record native validation.");
  
-// v304: English landing and modal share exactly three visible native radio options.
-// The display text is compact but the original CRM-compatible English values stay unchanged.
-assert(englishForm.includes('type="radio" name="interest" value={option.value} required aria-label={option.value}'), "EN guided interest requires a mandatory accessible native radio group.");
-assert(englishForm.includes("grid-cols-3") && englishForm.includes("peer-checked:border-coral") && englishForm.includes("peer-focus-visible:outline") && englishForm.includes("-webkit-tap-highlight-color:transparent"), "EN cards need three columns, clear selection, keyboard focus, and no iOS tap highlight.");
-assert(englishForm.includes('lines: ["Learn more", "about daycare"]') && englishForm.includes('lines: ["Regular", "visits"]') && englishForm.includes('lines: ["Occasional", "visits"]'), "EN short labels must preserve the exact three categories.");
-assert(!englishForm.includes("One-off daytime care") && !englishForm.includes('<select id={`en-${formId}-interest`'), "Remove the fourth EN option and dropdown only.");
-assert(!englishForm.includes("defaultChecked") && !englishForm.includes('checked={'), "Do not preselect EN enquiry radio options.");
-assert(englishForm.includes('fd.get("interest")') && englishForm.includes('zaujem: `EN – Dog daycare enquiry | ${interest}`'), "Preserve original EN -> CRM mapping and tracking.");
+// EN keeps the already accepted CRM information label without asking twice.
+assert(!englishForm.includes('name="interest"') &&
+  englishForm.includes('zaujem: "EN – Dog daycare enquiry | I just want more information"') &&
+  englishForm.includes('{contactStarted && <fieldset') && englishForm.includes('disabled={step !== 2}'),
+  "EN starts with dog details only and mounts contact after the visitor continues.");
 for (const enInterest of ["I just want more information", "Regular daycare visits", "Occasional daycare"]) {
-  assert(englishForm.includes(enInterest), "Original EN CRM values must remain unchanged.");
   const fullInterest = `EN – Dog daycare enquiry | ${enInterest}`;
   const payload = shortSchema.parse({ typ: "informacie", consent: true, meno: "Test", telefon: phone, zaujem: fullInterest });
-  assert(buildDbPayload(payload).interest_reason === fullInterest, "Every selected EN interest value must be preserved in CRM.");
+  assert(buildDbPayload(payload).interest_reason === fullInterest, "The original EN CRM values remain backward-compatible.");
 }
-assert(!shortSchema.safeParse({ typ: "informacie", consent: true, meno: "Test", telefon: phone, zaujem: "" }).success, "Unselected English interest must remain invalid.");
+assert(!shortSchema.safeParse({ typ: "informacie", consent: true, meno: "Test", telefon: phone, zaujem: "" }).success, "A blank payload interest still fails validation.");
 
 assert(progressSource.includes("hasAnalyticsConsent()"), "Field analytics must require analytics consent.");
 assert(!progressSource.includes("JSON.stringify(target.value)") && !progressSource.includes("event.target.value"), "Never transmit form values in diagnostics.");
@@ -491,7 +487,8 @@ assert(ariaLandingTracking.includes('const isLiveLead = useRouterState') &&
   ariaLandingTracking.includes('setPuppyCheck(details)'),
   "Approved live Aria must have one dock, shared guided lead and puppy-to-contact attribution");
 assert(stagedLeadSource.includes("zaujem: selectedInterest") &&
-  stagedLeadSource.includes('name="zaujem"') &&
+  !stagedLeadSource.includes('name="zaujem"') &&
+  stagedLeadSource.includes('presetInterest || LEAD_STEP_INTERESTS[0].value') &&
   stagedLeadSource.includes("PrivacyConsentCheckbox") &&
   stagedLeadSource.includes("startFormAttempt(trackingSource)") &&
   stagedLeadSource.includes('trackMetaFormConversion("informacie"') &&
@@ -504,9 +501,10 @@ assert(stagedLeadSource.includes('name="meno"') &&
   stagedLeadSource.includes('name="email"') &&
   stagedLeadSource.includes("<PhoneField"),
   "Paid and homepage enquiry must expose contact, required breed and optional sex");
-assert(stagedLeadSource.includes('value={option.value} required={step === 1}') &&
-  !stagedLeadSource.includes('value={option.value} required aria-label'),
-  "When puppy eligibility preselects a fourth allowlisted interest, hidden native radio requirements must not block a valid contact submission");
+assert(stagedLeadSource.includes('{contactStarted && <fieldset') &&
+  stagedLeadSource.includes('disabled={step !== 2}') &&
+  stagedLeadSource.includes('const contextualPuppy = Boolean(puppyCheck && presetInterest)'),
+  "SK contact must not be in the first step; completed puppy-check handoff keeps the approved preset.");
 
 const homePuppy = readFileSync(new URL("../src/components/site/HomePuppyChecker.tsx", import.meta.url), "utf8");
 const homePage = readFileSync(new URL("../src/routes/index.tsx", import.meta.url), "utf8");
@@ -560,7 +558,8 @@ assert(!shortSchema.safeParse({ typ: "informacie", consent: true, meno: "Test", 
 // v306: typography-only changes in the three option groups; input value attributes are unchanged.
 assert(applicationSource.includes('option.value === "Občas podľa potreby"') && applicationSource.includes("text-xs font-bold sm:text-[13px]") && applicationSource.includes("text-[10px] font-normal sm:text-[11px]"), "Application choice titles must be bold and descriptions smaller; occasional full title bold.");
 assert(shortFormSource.includes('option.value === "Potrebujem škôlku občas"') && shortFormSource.includes("text-xs font-bold sm:text-[13px]") && shortFormSource.includes("text-[10px] font-normal sm:text-[11px]"), "SK enquiry choice titles must stand out without changing option values.");
-assert(englishForm.includes('i === 0 ? "font-bold" : "font-medium"') && englishForm.includes("peer-checked:border-coral"), "EN guided enquiry cards must preserve accessible visual hierarchy.");
+assert(englishForm.includes('>Dog details</h3>') && englishForm.includes('>Contact details</h3>') &&
+  englishForm.includes('type="submit"') && englishForm.includes('>Continue</button>'), "EN two-step enquiry must show clear, native step controls.");
 assert(applicationSource.includes("min-h-20") && !applicationSource.includes("min-h-24"), "Only application usage cards should be more compact.");
 
 

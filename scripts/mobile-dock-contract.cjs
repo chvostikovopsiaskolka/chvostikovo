@@ -378,8 +378,9 @@ assert(leadContact.indexOf('<InquiryDogFields language={language}') < leadContac
        leadContact.includes('data-inquiry-owner-row') &&
        read('src/components/site/EnglishInquiryForm.tsx').includes('data-inquiry-owner-row'),
        "Shared enquiry dog fields precede the compact owner and telephone row");
-assert(leadContact.includes("compact = false") && leadContact.includes('min-h-[72px] py-2 sm:min-h-24'),
-       "Only explicitly compact forms may shorten choices, without changing transport");
+assert(leadContact.includes("compact = false") && leadContact.includes("data-lead-dog-step") &&
+       leadContact.includes("{contactStarted && <fieldset") && !leadContact.includes('name="zaujem"'),
+       "Compact enquiries start with dog details and mount contact only after continuing");
 assert(ariaAssistant.includes('data-aria-interest-cta') && ariaAssistant.includes('aria-label="Mám záujem o škôlku"') &&
        css.includes('.lead-brand-live [data-aria-section-navigation] [data-aria-interest-cta]'),
        "Legacy orange dock actions remain available without changing preview docks");

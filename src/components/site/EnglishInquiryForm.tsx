@@ -16,13 +16,13 @@ import { InquirySubmissionError, reportInquiryError, runFormTelemetry, inquiryDi
 function sourceRef() { return currentSourceRef("/en/dog-daycare-kosice"); }
 
 export function EnglishInquiryForm({
-  trackingSource = "english_page", questionInHeading = false, compact = false,
+  trackingSource = "english_page", compact = false,
 }: {
   trackingSource?: string; questionInHeading?: boolean; compact?: boolean;
 }) {
   const formId = useId();
   const [step, setStep] = useState<1 | 2>(1);
-  const [selectedInterest, setSelectedInterest] = useState("");
+  const [contactStarted, setContactStarted] = useState(false);
   const [sent, setSent] = useState(false);
   const [receipt, setReceipt] = useState<{ phone: string; auth: { id: number; token: string } | null } | null>(null);
   const [loading, setLoading] = useState(false);
@@ -38,9 +38,18 @@ export function EnglishInquiryForm({
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (loading || step !== 2 || !selectedInterest) return;
+    if (loading) return;
 
     const form = e.currentTarget;
+    const breed = String(new FormData(form).get("plemeno") ?? "").trim();
+    if (!breed) { setError("Enter your dog’s breed."); return; }
+    if (step === 1) {
+      onFormChange();
+      setError(null);
+      setContactStarted(true);
+      setStep(2);
+      return;
+    }
     progress.markAttempt();
     const attemptId = startFormAttempt(trackingSource, "en");
 
@@ -51,7 +60,6 @@ export function EnglishInquiryForm({
       const fd = new FormData(form);
       const source_ref = sourceRef();
       const attribution = getTrafficAttribution();
-      const interest = String(fd.get("interest") ?? "").trim();
       const submittedPhone = phoneFromForm(form, `en-${formId}-phone`);
       const submission = await submitInquiry({
         typ: "informacie",
@@ -68,8 +76,8 @@ export function EnglishInquiryForm({
         meno: String(fd.get("name") ?? "").trim(),
         telefon: submittedPhone,
         email: String(fd.get("email") ?? "").trim() || undefined,
-        zaujem: `EN – Dog daycare enquiry | ${interest}`,
-        plemeno: String(fd.get("plemeno") ?? "").trim(),
+        zaujem: "EN – Dog daycare enquiry | I just want more information",
+        plemeno: breed,
         ...(String(fd.get("pohlavie") || "") ? { pohlavie: String(fd.get("pohlavie")) as "male" | "female" } : {}),
       }, attemptId);
 
@@ -132,38 +140,17 @@ export function EnglishInquiryForm({
           <div className={`h-full rounded-full bg-coral transition-all duration-300 ${step === 1 ? "w-1/2" : "w-full"}`} />
         </div>
       </div>
-      <div className={step === 1 ? (compact ? "space-y-3" : "space-y-5") : "hidden"} aria-hidden={step !== 1}>
-        <fieldset className="min-w-0">
-          <legend className={questionInHeading ? "sr-only" : "mb-3 font-display text-lg font-bold leading-snug text-forest sm:text-xl"}>
-            What are you looking for for your dog?
-          </legend>
-          <div className="grid grid-cols-3 gap-1.5 sm:gap-2.5">
-            {([
-              { value: "I just want more information", lines: ["Learn more", "about daycare"] },
-              { value: "Regular daycare visits", lines: ["Regular", "visits"] },
-              { value: "Occasional daycare", lines: ["Occasional", "visits"] },
-            ] as const).map((option) => (
-              <label key={option.value} className="relative min-w-0 cursor-pointer [-webkit-tap-highlight-color:transparent]">
-                <input type="radio" name="interest" value={option.value} required aria-label={option.value}
-                  onChange={() => setSelectedInterest(option.value)} className="peer sr-only" />
-                <span className={"flex h-full min-w-0 flex-col items-center justify-center rounded-2xl border border-forest/15 bg-white px-1.5 text-center leading-[1.3] text-forest shadow-sm transition peer-checked:border-coral peer-checked:bg-secondary/55 peer-checked:ring-1 peer-checked:ring-coral/40 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-coral sm:px-3 " + (compact ? "min-h-[72px] py-2 sm:min-h-24" : "min-h-24 py-3 sm:min-h-28")}>
-                  {option.lines.map((line, i) => (
-                    <span key={line} className={`block max-w-full break-words text-[10.5px] [overflow-wrap:anywhere] sm:text-xs ${i === 0 ? "font-bold" : "font-medium"}`}>{line}</span>
-                  ))}
-                </span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <button type="button" disabled={!selectedInterest} onClick={() => setStep(2)}
-          className="btn-coral min-h-12 w-full px-4 py-3 font-bold disabled:cursor-not-allowed disabled:opacity-50">
-          Continue
-        </button>
+      <div hidden={step !== 1} data-lead-dog-step className={step === 1 ? "space-y-3" : "hidden"}>
+        <h3 className="font-display text-lg font-bold leading-snug text-forest sm:text-xl">Dog details</h3>
+        <InquiryDogFields idPrefix={`en-${formId}`} language="en" />
+        {step === 1 && <>
+          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+          <button type="submit" className="btn-coral min-h-12 w-full px-4 py-3 font-bold">Continue</button>
+        </>}
       </div>
-      <div className={step === 2 ? "space-y-3.5" : "hidden"} aria-hidden={step !== 2}>
+      {contactStarted && <fieldset data-lead-contact-step disabled={step !== 2} hidden={step !== 2} className={step === 2 ? "min-w-0 space-y-3.5 border-0 p-0" : "hidden"}>
         <h3 className="font-display text-lg font-bold leading-snug text-forest sm:text-xl">Contact details</h3>
         <p className="text-sm leading-relaxed text-forest/70">Leave your contact details and we will get in touch.</p>
-        <InquiryDogFields idPrefix={`en-${formId}`} language="en" />
         <div data-inquiry-owner-row className="grid min-w-0 grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] items-end gap-2 sm:grid-cols-2">
           <div className="min-w-0">
             <label className="label-sm" htmlFor={`en-${formId}-name`}>Your name *</label>
@@ -179,7 +166,7 @@ export function EnglishInquiryForm({
         <PrivacyConsentCheckbox language="en" />
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-2">
-          <button type="button" disabled={loading} onClick={() => setStep(1)}
+          <button type="button" disabled={loading} onClick={() => { setError(null); setStep(1); }}
             className="min-h-12 rounded-full border border-forest/20 px-4 font-semibold text-forest hover:bg-secondary/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-coral">
             Back
           </button>
@@ -187,7 +174,7 @@ export function EnglishInquiryForm({
             {loading ? "Sending…" : "Send enquiry"}
           </button>
         </div>
-      </div>
+      </fieldset>}
     </form>
   );
 }

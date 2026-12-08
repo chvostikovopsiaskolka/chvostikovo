@@ -22,15 +22,17 @@ export const LEAD_STEP_INTERESTS = [
   { value: "Mám záujem využívať škôlku občasne", lines: ["Mám záujem", "občasne", "využívať škôlku"] },
 ] as const;
 
-export function LeadStepForm({ trackingSource, onSent, questionInHeading = false, compact = false, hideContactDescription = false, chatReceipt = false, contactOnly = false, presetInterest, ariaPreview = true, puppyCheck, language = "sk" }: { trackingSource: string; onSent?: () => void; questionInHeading?: boolean; compact?: boolean; hideContactDescription?: boolean; chatReceipt?: boolean; contactOnly?: boolean; presetInterest?: string | undefined; ariaPreview?: boolean; puppyCheck?: PuppyCheckInput | undefined; language?: "sk" | "en" }) {
+export function LeadStepForm({ trackingSource, onSent, compact = false, hideContactDescription = false, chatReceipt = false, presetInterest, puppyCheck, language = "sk" }: { trackingSource: string; onSent?: () => void; questionInHeading?: boolean; compact?: boolean; hideContactDescription?: boolean; chatReceipt?: boolean; presetInterest?: string | undefined; ariaPreview?: boolean; puppyCheck?: PuppyCheckInput | undefined; language?: "sk" | "en" }) {
   const t = (sk:string,en:string) => language === "en" ? en : sk;
   const formId = useId();
   const formRef = useRef<HTMLFormElement>(null);
-  const [step, setStep] = useState<1 | 2>(presetInterest ? 2 : 1);
-  const [selectedInterest, setSelectedInterest] = useState(presetInterest ?? "");
-  const fixedContact = contactOnly && Boolean(presetInterest);
-  // Shared required breed and optional sex for information, regular, occasional and puppy leads.
-  // Carry the puppy breed into contact, where owners may correct it.
+  const contextualPuppy = Boolean(puppyCheck && presetInterest);
+  const fixedContact = contextualPuppy;
+  const [step, setStep] = useState<1 | 2>(fixedContact ? 2 : 1);
+  // No contact inputs exist in the DOM before an intentional step or a completed puppy check.
+  const [contactStarted, setContactStarted] = useState(fixedContact);
+  const selectedInterest = presetInterest || LEAD_STEP_INTERESTS[0].value;
+  // Share the breed input across the two steps, including the editable puppy prefill.
   const [breed, setBreed] = useState(puppyCheck?.dog_breed ?? "");
   const [sent, setSent] = useState(false);
   const [receipt, setReceipt] = useState<{ phone: string; auth: { id: number; token: string } | null } | null>(null);
@@ -56,12 +58,19 @@ export function LeadStepForm({ trackingSource, onSent, questionInHeading = false
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (loading || step !== 2 || !selectedInterest) return;
+    if (loading) return;
     const form = event.currentTarget;
     // Read the actual form: browser autofill can omit the React onChange event.
     const breedValue = String(new FormData(form).get("plemeno") || "").trim();
     if (!breedValue) { setError(t("Vyplňte plemeno psíka.", "Enter your dog’s breed.")); return; }
     if (breedValue !== breed) setBreed(breedValue);
+    if (step === 1) {
+      trackStart();
+      setError(null);
+      setContactStarted(true);
+      setStep(2);
+      return;
+    }
     const attemptId = language === "en" ? startFormAttempt(trackingSource, language) : startFormAttempt(trackingSource);
     progress.markAttempt();
     setLoading(true);
@@ -152,7 +161,7 @@ export function LeadStepForm({ trackingSource, onSent, questionInHeading = false
       onChangeCapture={(event) => { trackStart(); progress.onChangeCapture(event); }}
       className={(compact ? "space-y-3" : "space-y-5") + " text-left"}
     >
-      {!fixedContact && <div data-lead-step-progress className={puppyCheck ? "space-y-2 [[data-form-dialog]_&]:pt-6" : "space-y-2"}>
+      <div data-lead-step-progress className={puppyCheck ? "space-y-2 [[data-form-dialog]_&]:pt-6" : "space-y-2"}>
         <div className="flex justify-between gap-2 text-xs font-semibold text-forest/75" aria-live="polite">
           <span>{t("Krátky","Short")} <strong>{t("nezáväzný formulár","no-obligation enquiry")}</strong></span>
           <span>{language === "en" ? `Step ${step} of 2` : `Krok ${step} z 2`}</span>
@@ -160,36 +169,18 @@ export function LeadStepForm({ trackingSource, onSent, questionInHeading = false
         <div role="progressbar" aria-label={t("Postup formulára","Enquiry progress")} aria-valuenow={step} aria-valuemin={1} aria-valuemax={2} className="h-1.5 overflow-hidden rounded-full bg-forest/10">
           <div className={`h-full rounded-full bg-coral transition-all duration-300 ${step === 1 ? "w-1/2" : "w-full"}`} />
         </div>
-      </div>}
-
-      <div className={step === 1 ? (compact ? "space-y-3" : "space-y-5") : "hidden"} aria-hidden={step !== 1}>
-        <fieldset className="min-w-0">
-          <legend className={questionInHeading ? "sr-only" : "mb-3 font-display text-lg font-bold leading-snug text-forest sm:text-xl"}>
-            {t("Čo hľadáte pre svojho psíka?","What are you looking for for your dog?")}
-          </legend>
-          <div className="grid grid-cols-3 gap-1.5 sm:gap-2.5">
-            {LEAD_STEP_INTERESTS.map((option) => (
-              <label key={option.value} className="relative min-w-0 cursor-pointer [-webkit-tap-highlight-color:transparent]">
-                <input type="radio" name="zaujem" value={option.value} required={step === 1} aria-label={language === "en" ? (["Learn more","Regular visits","Occasional visits"][LEAD_STEP_INTERESTS.indexOf(option)] ?? option.value) : option.value} defaultChecked={presetInterest === option.value}
-                  onChange={() => setSelectedInterest(option.value)} className="peer sr-only" />
-                <span className={`flex h-full min-w-0 flex-col items-center justify-center rounded-2xl border border-forest/15 bg-white px-1.5 text-center leading-[1.3] text-forest shadow-sm transition peer-checked:border-coral peer-checked:bg-secondary/55 peer-checked:ring-1 peer-checked:ring-coral/40 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-coral sm:px-3 ${compact ? "min-h-[72px] py-2 sm:min-h-24" : "min-h-24 py-3 sm:min-h-28"}`}>
-                  {(language === "en" ? [["Learn more","about daycare"],["Regular","visits"],["Occasional","visits"]][LEAD_STEP_INTERESTS.indexOf(option)]! : option.lines).map((line, i) => (
-                    <span key={line} className={`block max-w-full break-words text-[10.5px] [overflow-wrap:anywhere] sm:text-xs ${ariaPreview && (/informovať|pravidelne|občasne/i.test(line)) ? "font-extrabold" : i === 0 ? "font-bold" : "font-medium"}`}>
-                      {line}
-                    </span>
-                  ))}
-                </span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <button type="button" disabled={!selectedInterest} onClick={() => setStep(2)}
-          className="btn-coral min-h-12 w-full px-4 py-3 font-bold disabled:cursor-not-allowed disabled:opacity-50">
-          {t("Pokračovať","Continue")}
-        </button>
       </div>
 
-      <div className={step === 2 ? "space-y-3.5" : "hidden"} aria-hidden={step !== 2}>
+      {!fixedContact && <div hidden={step !== 1} data-lead-dog-step className={step === 1 ? "space-y-3" : "hidden"}>
+        <h3 className="font-display text-lg font-bold leading-snug text-forest sm:text-xl">{t("Údaje o psíkovi","Dog details")}</h3>
+        <InquiryDogFields language={language} idPrefix={`lead-step-${formId}`} breed={breed} onBreedChange={(event) => setBreed(event.target.value)} />
+        {step === 1 && <>
+          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+          <button type="submit" className="btn-coral min-h-12 w-full px-4 py-3 font-bold">{t("Pokračovať","Continue")}</button>
+        </>}
+      </div>}
+
+      {contactStarted && <fieldset data-lead-contact-step disabled={step !== 2} hidden={step !== 2} className={step === 2 ? "min-w-0 space-y-3.5 border-0 p-0" : "hidden"}>
         <h3 className="font-display text-lg font-bold leading-snug text-forest sm:text-xl">{t("Kontaktné údaje","Contact details")}</h3>
         {puppyCheck && (
           <p data-puppy-check-disclosure className="text-xs leading-relaxed text-forest/75">
@@ -199,7 +190,7 @@ export function LeadStepForm({ trackingSource, onSent, questionInHeading = false
         {!hideContactDescription && <p className="text-sm leading-relaxed text-forest/70">
           {t("Nechajte nám kontakt a ozveme sa vám ohľadom vášho záujmu.","Leave your contact details and we will get in touch.")}
         </p>}
-        <InquiryDogFields language={language} idPrefix={`lead-step-${formId}`} breed={breed} onBreedChange={(event) => setBreed(event.target.value)} />
+        {fixedContact && <InquiryDogFields language={language} idPrefix={`lead-step-${formId}`} breed={breed} onBreedChange={(event) => setBreed(event.target.value)} />}
         <div data-inquiry-owner-row className="grid min-w-0 grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] items-end gap-2 sm:grid-cols-2">
           <div className="min-w-0">
             <label className="label-sm" htmlFor={`lead-step-${formId}-meno`}>{t("Meno majiteľa *","Owner’s name *")}</label>
@@ -215,7 +206,7 @@ export function LeadStepForm({ trackingSource, onSent, questionInHeading = false
         <PrivacyConsentCheckbox language={language} />
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         <div className={puppyCheck || fixedContact ? "grid grid-cols-1 gap-2" : "grid grid-cols-[auto_minmax(0,1fr)] gap-2"}>
-          {!puppyCheck && !fixedContact && <button type="button" onClick={() => setStep(1)} disabled={loading}
+          {!puppyCheck && !fixedContact && <button type="button" onClick={() => { setError(null); setStep(1); }} disabled={loading}
             className="min-h-12 rounded-full border border-forest/20 px-4 font-semibold text-forest hover:bg-secondary/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-coral">
             {t("Späť","Back")}
           </button>}
@@ -223,7 +214,7 @@ export function LeadStepForm({ trackingSource, onSent, questionInHeading = false
             {loading ? t("Odosielam…","Sending…") : t("Odoslať záujem","Send enquiry")}
           </button>
         </div>
-      </div>
+      </fieldset>}
     </form>
   );
 }

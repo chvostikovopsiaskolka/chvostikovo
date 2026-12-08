@@ -1,10 +1,10 @@
 {
   "version": 2,
-  "base": "43130b4fc6d76c9c492cf9a938a0e2168403f9c5",
-  "fingerprint": "d2444e62dd0ac7c730928d7dd93d062f8526d38e32a25f6b32d13bf6abd7b453",
+  "base": "25231813c440ac5ff5857749295741e5c9cc519e",
+  "fingerprint": "cd661dddfe0e2ced4a26675965625d6591c2264e4478f846b760f8ea007ec658",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Changes to price-card interaction, dock styles and page order have four marketing route consumers. The existing selector retains required Chromium/WebKit and form checks. No change to customer portal.",
+  "scopeEvidence": "Changes to shared contact flow and fixture assertions affect multiple routes; both independent browsers and the form funnel remain required.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -13,64 +13,47 @@
     "applied": [
       {
         "reference": "01-Chvostikovo/04-Web-stranky-a-UX and repository AGENTS.md",
-        "decision": "Reuse the approved HOME/EN dock, preserve all destinations, attribution and consent behavior, and fix viewport position without a scroll observer."
+        "decision": "Reuse the approved reusable form and field components and preserve consent, route attribution, retry and contact metadata."
       },
       {
         "reference": "QA-SCOPE-01",
-        "decision": "Original fixed-position/test and desktop geometry contracts are updated, and mandatory browser and form gates remain."
+        "decision": "Update the original form fixtures to the approved two-stage behavior and keep required browser/funnel checks."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "ecdaad1b7497a568ef894369ce63e95ee7e57dd51b38096aecbc2930098b3f37",
+      "digest": "b5b3c3074361707a4de0381f593f3c8442c80d01e8fe7d3c6e73bd6e3b3dedd7",
       "status": "updated",
       "securityPreserved": true,
-      "approvedContract": "Keep desktop navigation fixed from first paint and visible when More is open; small visual feedback on pricing CTAs and a wider desktop taxi, with mobile sizing unchanged.",
-      "evidence": "Existing navigation, initial consent and pricing layout regressions are updated in place. Both menu layering and reduced motion are verified. No real data sent.",
+      "approvedContract": "Replace the repeated interest selector with dog details as step 1 and mount contact only after continuing. Use the existing CRM information value, preserve explicit puppy context and the application.",
+      "evidence": "Update existing browser paths for Home, EN, LEAD, Puppy and dialogs, and preserve native validation, consent, retry, attribution and typed values on back.",
       "assertions": [
         {
-          "scenario": "Desktop navigation and consent",
-          "before": "Dock could occupy a slot below the hero and become fixed after scrolling; More hid the bar.",
-          "after": "Dock is pinned at top-of-page and remains pinned when scrolling or using More; the proper application overlay still takes priority and initial cookie notice stays clear."
+          "scenario": "Enquiry arrival and deliberate contact reveal",
+          "before": "The first panel repeated a three-choice interest question and contact markup was hidden in the same form.",
+          "after": "Dog details come first, contact inputs are absent before Continue, and Back keeps both stages without submitting anything."
         },
         {
-          "scenario": "Pricing at phone and PC widths",
-          "before": "CTA paint changed on hover but had no press animation; desktop taxi had a single plan width.",
-          "after": "Pointer hover expands slightly and a press shrinks, without a transform under reduced motion. Increase taxi width and list spacing only on desktop; keep text and art separated. Four routes show pricing directly after the first-visit form."
-        },
-        {
-          "scenario": "Pricing CTA paint and motion states",
-          "before": "The equality check could compare a hovered CTA with a resting CTA after previous pointer interactions.",
-          "after": "Park the pointer and assert both CTAs are neutral before the same resting-paint check; separately keep the existing reduced-motion, hover and press checks."
+          "scenario": "CRM and conversion",
+          "before": "A selected interest was sent with original route and consent, including explicit puppy paths.",
+          "after": "Use the approved default information value or the existing explicit puppy preset, keeping route attribution and only reporting confirmed submits."
         }
       ],
       "retained": [
-        "Existing analytics, consent gate, form validation, preview routes, prices, first-visit copy and booking-related checks remain. No form submission is made by navigation or rendering assertions."
+        "Existing analytics, consent gate, form validation, preview routes, retry, booking and application controls remain. No actual user data is sent in browser fixtures."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Pricing checks run in an independent per-route context with real user transport blocked. Desktop pointer state and reduced motion are explicitly reset before subsequent assertions. A neutral pointer reset is asserted before computed style parity."
+        "evidence": "Use existing per-route form and modal contexts; synthetic writes are intercepted. Original keyboard, consent and retry assertions remain."
       }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "90c41fed3c2876fa8089137af09ce732061f31442c0cebb59deed9010bc7262b",
-      "status": "updated",
-      "securityPreserved": true,
-      "approvedContract": "Keep existing proof for historical paid layouts and recognize the exact approved first-visit-before-pricing order without narrowing structural coverage.",
-      "evidence": "Read-only source proofs distinguish both pinned orders and require full checks for the structural reflow.",
-      "assertions": [
-        {
-          "scenario": "Paid campaign structural order proof",
-          "before": "The pinned campaign has pricing and lower reviews before first-visit steps and form.",
-          "after": "Recognize the first-visit steps and form before pricing and lower reviews, with full checks for the change."
-        }
-      ],
-      "retained": [
-        "Unknown sequences and unrelated changes remain fail closed, and original pinned compatibility remains."
-      ]
+      "status": "current",
+      "evidence": "No change to the checked selector; full browser and form coverage stays required."
     }
   ]
 }
