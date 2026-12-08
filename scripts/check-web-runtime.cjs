@@ -1084,7 +1084,23 @@ async function assertFirstVisitJourney(browser, engine) {
             benefits:cards.every(card=>card.querySelector('li:nth-child(2) strong')?.textContent===(isEn?'A family environment and all-day supervision':'Rodinné prostredie a celodenný dohľad')&&card.querySelectorAll('[data-price-app-booking]').length===(card.dataset.plan==='pass'?1:0)&&[...card.querySelectorAll('li')].every(li=>li.querySelector('strong'))),
             neutralCta:ctas.every(c=>c&&!c.matches(':hover,:active')),
             sameCta:ctas.length===2&&ctas.every(c=>c.clientHeight>=42&&style(c).backgroundColor===style(ctas[0]).backgroundColor&&c.scrollWidth<=c.clientWidth+1&&(()=>{const arrow=c.querySelector('.daycare-price-cta-arrow'),r=arrow.getBoundingClientRect();return style(arrow).backgroundColor==='rgb(184, 46, 127)'&&style(arrow).borderRadius==='50%'&&Math.abs(r.width-r.height)<2;})()),
-            passTotal:(()=>{const p=cards.find(card=>card.dataset.plan==='pass'),s=p?.querySelector('.daycare-price-total'),box=p?.getBoundingClientRect(),r=s?.getBoundingClientRect();return !!r&&r.left>=box.left&&r.right<=box.right&&r.top>=p.querySelector('.daycare-price-amount').getBoundingClientRect().bottom-1&&r.bottom<=p.querySelector('[data-daycare-price-cta]').getBoundingClientRect().top+1&&/200\s*€\s*·/.test(s.textContent)&&!p.querySelector('[data-home-best-value],[data-lead-best-value]');})(),
+            passTotal:(()=>{
+              const p=cards.find(card=>card.dataset.plan==='pass'),s=p?.querySelector('.daycare-price-total'),strip=s?.firstElementChild,title=p?.querySelector('h3');
+              if(!p||!s||!strip||!title)return false;
+              const box=p.getBoundingClientRect(),r=s.getBoundingClientRect(),h=title.getBoundingClientRect(),paint=style(s),stripPaint=style(strip);
+              const walker=document.createTreeWalker(strip,NodeFilter.SHOW_TEXT),glyphs=[];
+              while(walker.nextNode()){
+                const range=document.createRange();range.selectNodeContents(walker.currentNode);
+                glyphs.push(...[...range.getClientRects()].filter(x=>x.width>0&&x.height>0));
+              }
+              return paint.position==='absolute'&&paint.overflow==='hidden'&&Math.abs(r.left-box.left)<2&&Math.abs(r.top-box.top)<2&&
+                stripPaint.backgroundColor==='rgb(255, 225, 128)'&&stripPaint.color==='rgb(56, 36, 7)'&&
+                new DOMMatrixReadOnly(stripPaint.transform).b<-.7&&style(title).color==='rgb(255, 255, 255)'&&style(title).backgroundColor==='rgb(184, 46, 127)'&&
+                glyphs.length>0&&glyphs.every(x=>x.left>=r.left-1&&x.right<=r.right+1&&x.top>=r.top-1&&x.bottom<=r.bottom+1&&
+                  !(x.left<h.right&&x.right>h.left&&x.top<h.bottom&&x.bottom>h.top))&&
+                (isEn?/200\s*€\s*·\s*10 visits/:/200\s*€\s*·\s*10 vstupov/).test(s.textContent)&&
+                !p.querySelector('[data-home-best-value],[data-lead-best-value]');
+            })(),
             decor:grid.querySelectorAll('.daycare-price-paws svg').length===4&&cards.every(card=>style(card).boxShadow!=='none'),
             taxi:!!image&&style(taxi).backgroundColor==='rgb(255, 205, 140)'&&image.getBoundingClientRect().top>=Math.max(...boxes.map(b=>b.bottom)),
             taxiTextFits:!image||[...taxi.querySelectorAll('h3,p')].every(el=>el.getBoundingClientRect().right<=image.getBoundingClientRect().left-8)};
@@ -1303,8 +1319,8 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
     structure.faq.join('|')!=='eligibility|supervision|first-visit|first-group|taxi|puppies'||structure.forms!==2||structure.benefits!==3||structure.requirements!==5||
     structure.carousel!==1||!structure.checker||!structure.faqLast||!structure.health||!structure.inquiryHeadings||!structure.inquirySubtitles||structure.mapLinks.length<2||structure.mapLinks.some(link=>link!==expected.MAP_LINK)||structure.robots!=='noindex, follow'||!structure.separated||structure.daily!=='20 € / deň'||
     structure.single.includes('10 vstupov')||/pondelok|7:00|4 mesiacov/i.test(structure.single)||!/7:00 do 17:00.*rezervovať vopred/.test(structure.visitHours))throw new Error('Campaign content structure: '+JSON.stringify(structure));
-  const arrival=page.locator('#aria-mosaic [data-daycare-arrival-map]');
-  if(await arrival.getAttribute('href')!==expected.MAP_LINK)throw new Error('Campaign arrival map link');
+  const arrival=page.locator('footer [data-daycare-arrival-map]');
+  if(await page.locator('#aria-mosaic [data-daycare-arrival-map]').count()!==0 || await arrival.count()!==1 || await arrival.getAttribute('href')!==expected.MAP_LINK)throw new Error('Campaign arrival map belongs to the footer only');
   const locationBlock=page.locator('#aria-mosaic [data-daycare-location-copy]');
   const locationCopy=await locationBlock.innerText();
   const boldLocations=await locationBlock.locator('strong').allTextContents();
@@ -1342,7 +1358,7 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
         admissionClear:(()=>{const h=box('#lead-requirements h2');return [...document.querySelectorAll('#lead-requirements > [aria-hidden="true"] svg')].every(e=>{const p=e.getBoundingClientRect();return p.right<=h.left||p.left>=h.right||p.bottom<=h.top||p.top>=h.bottom;});})(),
         galleryEdge:(()=>{const r=box('#lead-photo-carousel [data-gesture-track="photos"]');return Math.abs(r.left)<2&&Math.abs(r.right-document.documentElement.offsetWidth)<2;})(),
         locationBold:[...document.querySelectorAll('[data-aria-location-chips] > *')].every(e=>Number(getComputedStyle(e).fontWeight)>=700&&(innerWidth<1024||e.getBoundingClientRect().width>0&&getComputedStyle(e).backgroundColor==='rgb(255, 231, 184)')),
-        arrivalLayout:(()=>{const map=document.querySelector('#aria-mosaic [data-daycare-arrival-map]'), gallery=map.nextElementSibling;const m=map.getBoundingClientRect(),g=gallery.getBoundingClientRect();return Math.abs(m.left-g.left)<2&&Math.abs(m.right-g.right)<2&&m.bottom<=g.top&&m.width>0&&map.scrollWidth<=map.clientWidth+1;})(),
+        arrivalLayout:(()=>{const map=document.querySelector('footer [data-daycare-arrival-map]'), slot=map.closest('[data-footer-map]'), gallery=document.querySelector('#aria-mosaic');const m=map.getBoundingClientRect(),g=gallery.getBoundingClientRect(),r=slot.getBoundingClientRect();return Math.abs(m.left-r.left)<2&&Math.abs(m.right-r.right)<2&&g.bottom<=m.top&&m.width>0&&map.scrollWidth<=map.clientWidth+1;})(),
         locationLayout:(()=>{const e=document.querySelector('#aria-mosaic [data-daycare-location-copy]');const p=e.querySelectorAll('p')[1];return p.textContent.trim().endsWith('autoumyvárke.')&&!e.textContent.includes('bezplatné parkovisko')&&getComputedStyle(p).whiteSpace==='pre-line'&&(innerWidth<1024||Math.abs(e.getBoundingClientRect().width-(e.parentElement.clientWidth-32))<2);})(),
         headingTwoLines:(()=>{const display=document.querySelector('[data-lead-title-display]'),flow=document.querySelector('[data-lead-title-flow]'),h=flow.closest('h1');if(innerWidth<1024)return getComputedStyle(display).display==='none'&&getComputedStyle(flow.querySelector('span')).color==='rgb(184, 46, 127)';const accent=flow.querySelector('span'),range=document.createRange();range.selectNode(flow.firstChild);const first=[...range.getClientRects()].filter(r=>r.width>0&&r.height>0);range.selectNodeContents(accent);const second=[...range.getClientRects()].filter(r=>r.width>0&&r.height>0);const b=h.getBoundingClientRect();return getComputedStyle(display).display==='none'&&getComputedStyle(flow).opacity==='1'&&getComputedStyle(accent).color==='rgb(184, 46, 127)'&&first.length>0&&second.length>0&&[first,second].every(rs=>new Set(rs.map(r=>Math.round(r.top))).size===1&&rs.every(r=>r.left>=b.left-1&&r.right<=b.right+1))&&second[0].top>first[0].top;})(),
         headingGeometry:(()=>{const d=document.querySelector('[data-lead-title-display]'),f=document.querySelector('[data-lead-title-flow]'),h=d.closest('h1');if(innerWidth<1024)return null;return {font:getComputedStyle(d).fontSize,heading:h.getBoundingClientRect().toJSON(),flow:f.getBoundingClientRect().toJSON(),display:d.getBoundingClientRect().toJSON(),scrollHeight:d.scrollHeight,clientHeight:h.clientHeight,lines:[...d.children].map(n=>{const r=document.createRange();r.selectNodeContents(n);return [...r.getClientRects()].map(x=>x.toJSON())})};})(),
@@ -1680,7 +1696,7 @@ async function assertFooterMapGeometry(browser, engine) {
         const map = page.locator('footer [data-footer-map]');
         await page.evaluate(()=>document.fonts.ready);
         await map.waitFor({state:'visible'});
-        if (['/','/en/dog-daycare-kosice/'].includes(route)) {
+        if (['/','/en/dog-daycare-kosice/','/psia-skolka-kosice/'].includes(route)) {
           const local=map.locator('a[data-daycare-arrival-map]');
           await assertLocalFooterArrivalImage(page,route.startsWith('/en/')?'Open in Google Maps':'Otvoriť v Google Mapách',readPublicContent().MAP_LINK);
           for(const width of [320,375,390,430,1440]){
@@ -1800,15 +1816,12 @@ async function assertFooterMapGeometry(browser, engine) {
 // Keep the single-row navigation compact, legible and usable at the actual entry point.
 async function assertHomeDockSurface(page) {
   const state=await page.locator('.mobile-dock[data-home-dock] .mobile-dock-bar').evaluate(bar=>{
-    const css=getComputedStyle(bar),language=bar.parentElement.querySelector('[data-language-switch]');
-    const links=[...language.querySelectorAll('a')], active=links.filter(link=>link.getAttribute('aria-current')==='page');
-    const mobile=innerWidth<1024, activePaint=active[0]&&getComputedStyle(active[0],'::before');
+    const css=getComputedStyle(bar),mobile=innerWidth<1024;
     return {paint:(mobile?css.backgroundColor==='rgba(255, 202, 128, 0.85)'&&(css.backdropFilter||css.webkitBackdropFilter||'').includes('blur'):css.backgroundColor==='rgb(255, 202, 128)')&&css.backgroundImage.includes('gradient')&&css.boxShadow.includes('inset'),
-      language:active.length===1&&active[0].lang===language.dataset.languageSwitch&&activePaint.backgroundColor==='rgb(255, 164, 20)'&&activePaint.top==='12px'&&getComputedStyle(active[0]).color==='rgb(84, 47, 31)',
-      languageTargets:!bar.contains(language)&&links.length===2&&links.every(el=>el.offsetWidth>=44&&el.offsetHeight>=44)&&language.getBoundingClientRect().bottom<=bar.getBoundingClientRect().top+1,
+      languageHidden:!bar.parentElement.querySelector('[data-language-switch]'),
       barHeight:bar.getBoundingClientRect().height};
   });
-  if(!state.paint||!state.language||!state.languageTargets||state.barHeight>62)throw new Error('Compact single-row dock '+JSON.stringify(state));
+  if(!state.paint||!state.languageHidden||state.barHeight>62)throw new Error('Compact single-row dock '+JSON.stringify(state));
 }
 
 async function assertCompactDockRow(page, expected, desktop=false) {
@@ -1838,6 +1851,32 @@ async function openCompactMenu(page,en=false) {
   await trigger.click();
   const panel=page.locator('.one-row-menu');
   await panel.waitFor({state:'visible'});
+  const detail=await panel.evaluate(menu=>{
+    const rect=node=>node?.getBoundingClientRect();
+    const featured=menu.querySelector('.one-row-menu-featured');
+    const [apply,puppy]=[...featured.children].map(rect);
+    const applyStyle=getComputedStyle(featured.children[0]),puppyStyle=getComputedStyle(featured.children[1]);
+    const links=menu.querySelector('.mobile-dock-menu-links');
+    const language=links.lastElementChild.querySelector('[data-language-switch]');
+    const localeLinks=[...language.querySelectorAll('a')], current=localeLinks.find(link=>link.getAttribute('aria-current')==='page');
+    const dock=document.querySelector('[data-one-row-dock]');
+    const visible=node=>node.getClientRects().length>0;
+    const hrefs=new Set([...dock.querySelectorAll('a[href]')].filter(visible).map(a=>a.getAttribute('href')));
+    const duplicates=[...links.querySelectorAll('a[href]')].filter(a=>!language.contains(a)&&visible(a)&&hrefs.has(a.getAttribute('href'))).map(a=>a.getAttribute('href'));
+    return {
+      fits:links.scrollWidth<=links.clientWidth+1&&apply.height>=44&&puppy.height>=44&&Math.abs(apply.top-puppy.top)<2&&apply.right<=puppy.left,
+      colors:[applyStyle.backgroundColor,puppyStyle.backgroundColor],
+      contactDuplicate:!!menu.querySelector('.one-row-menu-contact'),
+      duplicates,
+      current:current?.lang,
+      localeLabels:localeLinks.map(a=>a.getAttribute('aria-label')),
+      targets:localeLinks.every(a=>a.offsetWidth>=44&&a.offsetHeight>=44),
+      centered:Math.abs((rect(language).left+rect(language).right)-(rect(links).left+rect(links).right))<3,
+    };
+  });
+  if(!detail.fits||detail.colors.join('|')!=='rgb(255, 228, 160)|rgb(249, 213, 232)'||detail.contactDuplicate||
+    detail.duplicates.length||detail.current!==(en?'en':'sk')||detail.localeLabels.join('|')!=='Slovenčina|English'||!detail.targets||!detail.centered)
+    throw new Error('More dialog layout/locales/duplicate links '+JSON.stringify(detail));
   return panel;
 }
 
@@ -1906,6 +1945,27 @@ async function assertApplicationPreview(page,en) {
   console.log('PASS application preview '+(en?'EN':'SK'));
 }
 
+async function assertContactLayout(contact) {
+  const shape=await contact.evaluate(async dialog=>{
+    const scroller=dialog.querySelector('.home-dock-contact-body');
+    const map=dialog.querySelector('[data-daycare-arrival-map]');
+    const img=map.querySelector('img');
+    await img.decode();
+    map.scrollIntoView({block:'center'});
+    const s=scroller.getBoundingClientRect(),m=map.getBoundingClientRect(),i=img.getBoundingClientRect();
+    const cta=dialog.querySelector('[data-contact-enquiry]').getBoundingClientRect();
+    return {
+      fullMap:img.naturalWidth===1536&&img.naturalHeight===1024&&
+        Math.abs(i.width/i.height-1.5)<.004&&Math.abs(m.width-i.width)<1&&Math.abs(m.height-i.height)<1&&
+        getComputedStyle(img).objectFit==='contain'&&m.top>=s.top-1&&m.bottom<=s.bottom+1,
+      compactCta:cta.height>=44&&cta.height<=50&&cta.width+32<s.width,
+      socials:[...dialog.querySelectorAll('[data-social-links="dock-contact"] a')].map(a=>getComputedStyle(a).backgroundColor),
+    };
+  });
+  const distinctTints=shape.socials.length===2&&shape.socials[0]!==shape.socials[1];
+  if(!shape.fullMap||!shape.compactCta||!distinctTints)throw new Error('Kontakt map/CTA/social layout '+JSON.stringify(shape));
+}
+
 async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={}) {
   const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   const captured=[];
@@ -1935,7 +1995,10 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
       await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
       await assertHomeDockActiveColor(page,false);
       await assertHomeDockSurface(page);
+      const panel=await openCompactMenu(page);
       await page.screenshot({path:path.join(out,'compact-sk-menu-'+engine+'-'+width+'.png')});
+      await page.keyboard.press('Escape');
+      await panel.waitFor({state:'hidden'});
     }
     await (await openCompactMenu(page)).locator('[href$="#prva-navsteva"]').click();
     await page.waitForFunction(()=>location.hash==='#prva-navsteva'&&Math.abs(document.getElementById('prva-navsteva').getBoundingClientRect().top-8)<16);
@@ -1947,7 +2010,9 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
     const menu=await openCompactMenu(page);
     const puppyLink=menu.locator('a[href="/#steniatka"]');
     if(!await puppyLink.isVisible())throw new Error('SK dock does not expose its localized Puppy destination');
-    await menu.locator('a[href="/#faq"]').click();
+    await puppyLink.click();
+    await page.waitForFunction(()=>location.hash==='#steniatka');
+    await page.locator('[data-one-row-dock] a[href="/#faq"]').click();
     await page.waitForFunction(()=>location.hash==='#faq');
     await page.locator('.mobile-dock').getByRole('link',{name:'Domov',exact:true}).click();
     await page.waitForFunction(()=>scrollY<5&&!location.hash&&location.search.includes('utm_campaign=bilingual'));
@@ -1961,6 +2026,7 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
       await contact.locator('[data-daycare-arrival-map]').getAttribute('href')!==readPublicContent().MAP_LINK||
       await contact.locator('iframe').count()||!(await contact.innerText()).includes('Poľská 6'))
       throw Error('Contact keeps actual call, email, address and local map without third-party embed');
+    await assertContactLayout(contact);
     await activateFixtureControl(contact.locator('[data-home-dock-phone]'));
     await page.keyboard.press('Escape');
     await contact.waitFor({state:'hidden'});
@@ -1974,7 +2040,7 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
     await page.keyboard.press('Escape');
     await enquiry.waitFor({state:'hidden'});
 
-    await page.locator('[data-one-row-dock] [data-language-switch] a[lang="en"]').click();
+    await (await openCompactMenu(page)).locator('[data-language-switch] a[lang="en"]').click();
     await page.waitForURL(/\/en\/dog-daycare-kosice\/?$/);
     await page.waitForFunction(()=>document.documentElement.lang==='en');
     if(!navigationOnly)await assertApplicationPreview(page,true);
@@ -1987,22 +2053,24 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
       const ok=await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);
       if(!ok)throw new Error('EN overflow at '+width);
       if(width<1024){
-        const menu=page.locator('[data-one-row-dock]');
-        await menu.waitFor({state:'visible'});
-        const selected=menu.locator('[data-language-switch] a[lang="en"]');
-        if(await selected.getAttribute('aria-current')!=='page')throw new Error('EN active state missing');
         await assertCompactHomeMenu(page,true);
         await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
         await assertHomeDockActiveColor(page,true);
         await assertHomeDockSurface(page);
-        const buttons=await menu.locator('[data-language-switch] a').evaluateAll(es=>es.map(e=>e.getBoundingClientRect().toJSON()));
-        if(buttons.some(b=>b.width<44||b.height<44))throw new Error('Language target too small');
+        const menu=await openCompactMenu(page,true);
         await page.screenshot({path:path.join(out,'bilingual-menu-'+engine+'-'+width+'.png')});
+        await page.keyboard.press('Escape');
+        await menu.waitFor({state:'hidden'});
       }else{
         if(await page.locator('[data-home-hero-desktop-phone]').count()||
           !await page.locator('[data-dock-contact-trigger]').isVisible()||
           !await page.locator('#home-hero-learn-more').isVisible())
           throw Error('The desktop Hero keeps its CTA without duplicating phone contact');
+        await activateFixtureControl(page.locator('[data-dock-contact-trigger]'));
+        await contact.waitFor({state:'visible'});
+        await assertContactLayout(contact);
+        await page.keyboard.press('Escape');
+        await contact.waitFor({state:'hidden'});
         await page.screenshot({path:path.join(out,'bilingual-desktop-'+engine+'.png')});
       }
     }
@@ -2023,13 +2091,14 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
     await page.waitForFunction(()=>location.hash==='#spaces');
     await page.setViewportSize({width:1440,height:900});
     const pv=await page.evaluate(()=>window.__bilingualPixel.filter(a=>a[0]==='track'&&a[1]==='PageView').length);
-    await page.locator('[data-desktop-home-dock] [data-language-switch] a[lang="sk"]').click();
+    await (await openCompactMenu(page,true)).locator('[data-language-switch] a[lang="sk"]').click();
     await page.waitForURL(u=>u.pathname==='/');
     await page.waitForFunction(n=>window.__bilingualPixel.filter(a=>a[0]==='track'&&a[1]==='PageView').length===n+1,pv);
     if(await page.evaluate(()=>window.__bilingualDocument)!==doc)throw new Error('Desktop language switch reloaded document');
+    if(!captured.some(r=>r.body?.event_name==='nav_click'&&r.body?.event_source==='mobile_dock_main_language_en')||!captured.some(r=>r.body?.event_name==='nav_click'&&r.body?.event_source==='mobile_dock_en_language_sk'))throw new Error('Language navigation did not preserve its analytics attribution');
     if(await page.evaluate(()=>window.__bilingualPixel.some(a=>a[0]==='track'&&['Lead','CompleteRegistration'].includes(a[1]))))throw new Error('Language navigation emitted conversion');
     for(const en of [false,true]){
-      if(en){await page.locator('[data-desktop-home-dock] [data-language-switch] a[lang="en"]').click();await page.waitForFunction(()=>document.documentElement.lang==='en');}
+      if(en){await (await openCompactMenu(page)).locator('[data-language-switch] a[lang="en"]').click();await page.waitForFunction(()=>document.documentElement.lang==='en');}
       for(const width of [1024,1280,1440,1920]){
         await page.setViewportSize({width,height:900});
         await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
@@ -2040,7 +2109,7 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
           return getComputedStyle(el).position==='fixed' && r.top>=0 && Math.abs(r.bottom-innerHeight+12)<2;
         });
         if(!await dockPin())throw new Error('Desktop dock must float before first scroll '+width);
-        await assertCompactDockRow(page,en?['Home','How it works','Prices','Facilities','Apply','Contact','FAQ','More']:['Domov','Ako to funguje','Cenník','Priestory','Prihláška','Kontakt','Časté otázky','Viac'],true);
+        await assertCompactDockRow(page,en?['Home','How it works','Prices','Facilities','Contact','FAQ','More']:['Domov','Ako to funguje','Cenník','Priestory','Kontakt','Časté otázky','Viac'],true);
         await assertHomeDockActiveColor(page,en);
         await assertHomeDockSurface(page);
         if(await page.locator('[data-desktop-home-dock]').count()!==1 || await page.locator('header.fixed').count())throw new Error('Only one desktop navigation '+width);
@@ -5411,12 +5480,9 @@ async function assertReviewCandidate(browser,engine){
                       const visible=selector=>[...bar.querySelectorAll(selector)].find(el=>el.getClientRects().length);
                       const tone=el=>el?getComputedStyle(el).backgroundColor:null;
                       const active=bar.querySelector('.mobile-dock-item[aria-current="location"]');
-                      const sk=dock.querySelector('[data-language-switch] a[lang="sk"]');
-                      const en=dock.querySelector('[data-language-switch] a[lang="en"]');
                       return dock.hasAttribute('data-one-row-dock') && tone(bar)===(innerWidth<1024?'rgba(255, 202, 128, 0.85)':'rgb(255, 202, 128)') &&
-                        (!active || tone(active)==='rgb(255, 164, 20)') && !!en && !!sk &&
-                        getComputedStyle(sk,'::before').backgroundColor==='rgb(255, 164, 20)' && tone(en)==='rgba(0, 0, 0, 0)' &&
-                        (innerWidth<1024 ? !visible('.mobile-dock-apply') : tone(visible('.mobile-dock-apply'))==='rgb(255, 164, 20)');
+                        (!active || tone(active)==='rgb(255, 164, 20)') && !dock.querySelector('[data-language-switch]') &&
+                        !visible('.mobile-dock-apply');
                     })(),
                     mainMenuOrder:!!dock.querySelector('[data-dock-contact-trigger][aria-haspopup="dialog"]')&&[...dock.querySelectorAll('.mobile-dock-bar > a')].filter(el=>el.getClientRects().length).map(el=>el.getAttribute('href')).join('|')===(innerWidth<1024?'/|/#cennik|/#faq':'/|/#prva-navsteva|/#cennik|/#priestory|/#faq'),
                     benefitChipsSingleRow:benefitPills.length===3 && benefitPills.every(r=>Math.abs(r.top-benefitPills[0].top)<2),

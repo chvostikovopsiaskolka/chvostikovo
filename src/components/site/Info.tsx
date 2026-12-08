@@ -220,13 +220,11 @@ export function DaycarePricingCards({ campaign = false, language = "sk", onInter
       const plan = item.highlight ? "pass" : "single";
       return <article key={plan} data-home-price-card={!campaign ? plan : undefined} data-lead-price-card={campaign ? plan : undefined}
         className="daycare-price-card" data-plan={plan}>
+        {item.highlight && <p className="daycare-price-total" data-home-pass-total={!campaign || undefined} data-lead-pass-total={campaign || undefined}><span><strong>{item.price.replace(" ", "\u00a0")}</strong> · {en ? "10 visits" : "10 vstupov"}</span></p>}
         <h3>{en ? item.highlight ? "10-visit pass" : "Single visit" : item.name}</h3>
         <p data-home-price={!campaign || undefined} data-lead-price={campaign || undefined} data-lead-price-per-day={campaign && item.highlight || undefined} className="daycare-price-amount">
           {item.highlight ? <>{Number.parseInt(item.price, 10) / 10}&nbsp;€</> : item.price.replace(" ", "\u00a0")}<span>{en ? " / day" : " / deň"}</span>
         </p>
-        <div className="daycare-price-total">
-          {item.highlight && <p data-home-pass-total={!campaign || undefined} data-lead-pass-total={campaign || undefined}><strong>{item.price.replace(" ", "\u00a0")}</strong> · {en ? "10 visits" : "10 vstupov"}</p>}
-        </div>
         <button type="button" className="daycare-price-cta" data-daycare-price-cta={plan} onClick={() => onInterest(plan)}>
           <span>{en ? "Enquire about daycare" : "Mám záujem o škôlku"}</span>
           <span className="daycare-price-cta-arrow" aria-hidden="true"><ArrowRight size={17} /></span>

@@ -438,8 +438,15 @@ assert(english.includes('<Hero language="en"') && english.includes('<FirstVisit 
 assert(!english.includes('/produkty') && !english.includes('/psia-skolka-pre-steniatka') && !english.includes('MobileLanguageHeader'), "Untranslated destinations and standalone mobile header must not return");
 const oneRowCss=read("src/components/site/MobileDockHomeOrange.css");
 const dockContact=read("src/components/site/DockContactDialog.tsx");
-assert(dock.includes("const oneRow = desktopHome") && dock.includes('data-one-row-dock') && dock.includes('data-dock-contact-trigger') && dock.includes('one-row-language-tab'), "Use one compact row with Contact and a separate visible language tab on both home pages");
-assert(dock.includes('<DialogPrimitive.Trigger asChild>') && dock.includes('one-row-menu-application') && dock.includes('data-one-row-mobile-only'), "More groups secondary links and mobile application in an accessible dialog");
+const oneRowDock = dock.slice(dock.indexOf("  if (oneRow) {"), dock.indexOf('      <nav className="mobile-dock" data-variant='));
+const oneRowBar = oneRowDock.slice(0, oneRowDock.indexOf("</nav>"));
+const oneRowMenu = oneRowDock.slice(oneRowDock.indexOf("<DialogPrimitive.Content"));
+assert(dock.includes("const oneRow = desktopHome") && oneRowBar.includes('data-one-row-dock') && oneRowBar.includes('data-dock-contact-trigger') &&
+       !oneRowBar.includes("<LanguageSwitch"), "One compact row with Contact and no visible language protrusion");
+assert(oneRowMenu.includes('one-row-menu-featured') && oneRowMenu.includes('one-row-menu-application') && oneRowMenu.includes('one-row-menu-puppy') &&
+       oneRowMenu.includes('data-one-row-mobile-only') && !oneRowMenu.includes('one-row-menu-contact'), "More has both featured actions, mobile-only direct shortcuts and no duplicate Contact");
+assert(oneRowMenu.indexOf("secondary.map") < oneRowMenu.indexOf("one-row-menu-language") &&
+       oneRowMenu.includes('source={"mobile_dock_" + variant + "_language"}'), "Place accessible language switching after the menu links with its existing analytics source");
 assert(dock.includes('id === "top" ? ""') && dock.includes('"en-first-visit"') && dock.includes('/#steniatka'), "Keep the localized landing destinations");
 assert(oneRowCss.includes('min-width: 44px') && oneRowCss.includes('min-height: 44px') && oneRowCss.includes('grid-template-columns: repeat(5, minmax(44px, 1fr))'), "Keep single-row controls usable at narrow widths");
 assert(oneRowCss.includes('body:has([data-cookie-before-navigation]) .mobile-dock[data-one-row-dock]') && read("src/components/site/CookieBanner.tsx").includes('oneRowDockPage && !hasSavedConsent'), "First-visit cookie panel does not compete with compact mobile bar");

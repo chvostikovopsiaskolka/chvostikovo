@@ -1,52 +1,55 @@
 {
   "version": 2,
-  "base": "5ad8524d0a0da585d881667b61880b3062d7d8df",
-  "fingerprint": "a07d3f46fac9722483fedcab88b01ea3bab9cf830344a58dea8820140f5f066a",
+  "base": "85bd11de8e4bf97a38d4bdd95083b1e6932d6306",
+  "fingerprint": "d978e297f7766b8dbeb6d88de6b81858248dc6863e51a72b8a1cbbf250afe8c9",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "A change to the launch workflow retains both full browser engines and the existing form and dependency gates.",
+  "scopeEvidence": "Changes to HOME/EN menu and contact, shared pricing cards and the paid landing footer affect more than one surface. Keep existing browser and form gates full.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "dcaedc9f4946ec8db7855353f37014241f5b7bb1",
-    "route": "QA-CI",
+    "snapshotSha": "1bd13d69515b3f0260036aa0d0e304e9e260f418",
+    "route": "CHV-HERO",
     "applied": [
       {
-        "reference": "QA-SCOPE-01 and Chvostikovo AGENTS.md",
-        "decision": "Use the current candidate workflow and independent browser runs; preserve required check identity and full fallback."
+        "reference": "HERO-MOBILE-01, QA-SCOPE-01 and current live web release evidence",
+        "decision": "Use existing route fixtures; preserve tracking, prices, form behavior, consent and both mandatory browser engines."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "4c9c6119113cbf80b2a1368ab5274b6b5d81e7928892d3c4bc97137790af12b5",
-      "status": "current",
-      "evidence": "Reviewed existing full web browser and route selection coverage; no candidate web assertion was removed or altered."
+      "digest": "42acd930d08d8979678eaab2896726c3419f94730a0218db2b2965707305ff69",
+      "status": "updated",
+      "securityPreserved": true,
+      "approvedContract": "Keep existing route, form, consent, attribution and price contracts while adopting approved menu, contact map and pass visuals.",
+      "evidence": "Existing fixtures check language routes and event source, no duplicate visible links, full decoded contact map, prices and ribbon, and preserve the map after moving it to the paid footer.",
+      "assertions": [
+        {
+          "scenario": "Home menu and contact",
+          "before": "Language protruded from the dock and the contact map could be clipped.",
+          "after": "More carries both locale links once; contact controls stay hit-testable and preserve the full decoded map."
+        },
+        {
+          "scenario": "Paid arrival map and pricing",
+          "before": "Paid gallery duplicated the map; pass total was beneath the day amount.",
+          "after": "Paid footer shows the only static page map and Aria retains the location answer. Same pass sum and prices, corner ribbon and aligned controls."
+        }
+      ],
+      "retained": [
+        "Original consent and iframe behavior on unaffected routes, distinct attribution and form sends, native keyboard interactions, isolated fixtures, price amounts, layout, navigation and TEST-only appearance remain."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Use separate browser contexts with isolated locale/cookie state and intercepted analytics. Close each dialog before navigating, and use only read-only fixtures."
+      }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "90c41fed3c2876fa8089137af09ce732061f31442c0cebb59deed9010bc7262b",
       "status": "current",
-      "evidence": "Reviewed existing full web browser and route selection coverage; no candidate web assertion was removed or altered."
-    },
-    {
-      "path": "scripts/run-public-web-browsers.test.cjs",
-      "digest": "5ea091d4c547d27d9d7b1e6b6e9c4108e19508e3ae79872f843f6b9ba374a50b",
-      "status": "updated",
-      "securityPreserved": true,
-      "approvedContract": "Keep both required engines independent and fail on either failure; expose each exit result and duration.",
-      "evidence": "Run the production launcher with synthetic entrypoints for both success and independent failure paths.",
-      "assertions": [
-        {
-          "scenario": "Engine result and failure propagation",
-          "before": "Pipeline failure guard existed without an executable regression test or per-engine duration report.",
-          "after": "A stub suite proves success, Chromium failure, WebKit failure and both fail, with branded reports isolated per engine."
-        }
-      ],
-      "retained": [
-        "Original runtime assertions, exact impact selection, schedule, required job and failure rules are unchanged."
-      ]
+      "evidence": "No change to the selector and this shared candidate keeps the conservative fallback."
     }
   ]
 }

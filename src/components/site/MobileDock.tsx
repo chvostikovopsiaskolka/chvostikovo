@@ -259,14 +259,13 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
     const prices = english ? "pricing" : "cennik";
     const how = english ? "en-first-visit" : "prva-navsteva";
     const spaces = english ? "spaces" : "priestory";
+    const puppyHref = english ? homePath + "#aria-puppy-check" : "/#steniatka";
     const secondary = [
       { href: homePath + "#" + how, label: english ? "How it works" : "Ako to funguje", mobile: true },
       { href: homePath + "#" + spaces, label: english ? "Facilities" : "Priestory", mobile: true },
       { href: homePath + (english ? "#about" : "#o-nas"), label: english ? "About" : "O nás" },
       { href: homePath + (english ? "#more-reviews" : "#recenzie-dalsie"), label: english ? "Reviews" : "Recenzie" },
-      { href: english ? homePath + "#aria-puppy-check" : "/#steniatka", label: english ? "Have a puppy?" : "Máte šteniatko?" },
       { href: english ? homePath + "#requirements" : "/#podmienky", label: english ? "Rules" : "Podmienky" },
-      { href: homePath + "#faq", label: english ? "FAQ" : "Časté otázky" },
       ...(!english ? [{ href: "/produkty", label: "Produkty" }] : []),
     ];
     const application = () => {
@@ -305,9 +304,6 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
             {item(how, english ? "How it works" : "Ako to funguje", Users, true)}
             {item(prices, english ? "Prices" : "Cenník", Tag)}
             {item(spaces, english ? "Facilities" : "Priestory", House, true)}
-            <button type="button" className="mobile-dock-item mobile-dock-apply" data-one-row-desktop-only onClick={application}>
-              <FilePenLine size={18} aria-hidden="true" /><span>{english ? "Apply" : "Prihláška"}</span>
-            </button>
             <button type="button" ref={contactButtonRef} data-dock-contact-trigger aria-haspopup="dialog"
               aria-expanded={contactPanel === "contact"} onClick={openContact}
               className={"mobile-dock-item" + (contactPanel === "contact" ? " is-active" : "")}>
@@ -321,9 +317,6 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
               </button>
             </DialogPrimitive.Trigger>
           </div>
-          <div className="one-row-language-tab">
-            <LanguageSwitch language={language} source={"mobile_dock_" + variant + "_language"} />
-          </div>
         </nav>
         <DialogPrimitive.Portal>
           <DialogPrimitive.Overlay className="mobile-dock-overlay one-row-overlay" />
@@ -336,11 +329,23 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
             </div>
             <DialogPrimitive.Description className="sr-only">{english ? "More daycare pages" : "Ďalšie stránky škôlky"}</DialogPrimitive.Description>
             <div className="mobile-dock-menu-links">
-              <button type="button" className="one-row-menu-application" data-one-row-mobile-only onClick={application}>{english ? "Apply" : "Prihláška do škôlky"}</button>
+              <div className="one-row-menu-featured">
+                <button type="button" className="one-row-menu-application" onClick={application}>
+                  <FilePenLine size={18} aria-hidden="true" />{english ? "Apply" : "Prihláška do škôlky"}
+                </button>
+                <a className="one-row-menu-puppy" href={puppyHref} onClick={(event) => go(event, puppyHref, true, homeDock)}>
+                  <Dog size={18} aria-hidden="true" />{english ? "Have a puppy?" : "Máte šteniatko?"}
+                </a>
+              </div>
               {secondary.map(({ href, label, mobile }) => (
                 <a key={href} href={href} data-one-row-mobile-only={mobile || undefined} onClick={(event) => go(event, href, true, homeDock)}>{label}</a>
               ))}
-              <button type="button" className="one-row-menu-contact" onClick={openContact}>{contactLabel}</button>
+              <div className="one-row-menu-language">
+                <LanguageSwitch language={language} source={"mobile_dock_" + variant + "_language"} onNavigate={() => {
+                  navigatingRef.current = true;
+                  setMenuOpen(false);
+                }} />
+              </div>
             </div>
           </DialogPrimitive.Content>
         </DialogPrimitive.Portal>
