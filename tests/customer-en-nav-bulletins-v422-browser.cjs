@@ -79,7 +79,20 @@ async function customerUpdateV477(browser,engine,dogs,width){
    await expect(noTransport).toBeVisible();
    const selectedTransportPaint=el=>{const s=getComputedStyle(el);const fill=getComputedStyle(el,'::before');return [fill.backgroundColor,s.color,s.textShadow,parseFloat(s.webkitTextStrokeWidth),parseFloat(fill.top),parseFloat(fill.bottom)];};
    const expectedTransportPaint=['rgb(204, 73, 5)','rgb(255, 255, 255)','none',0,10,10];
-   assert(await group.evaluate(el=>el.getBoundingClientRect().width<=150&&el.scrollWidth<=el.clientWidth+1&&[...el.querySelectorAll('button > span')].every(c=>getComputedStyle(c).whiteSpace==='nowrap')),'compact transport controls keep one line');
+   const transport=await group.evaluate(el=>{
+    const groups=[...el.closest('.design-selected-day').querySelectorAll('.taxi-switch-v479')];
+    return groups.map(g=>({
+     width:g.getBoundingClientRect().width,scroll:g.scrollWidth,client:g.clientWidth,
+     labels:[...g.querySelectorAll('button > span')].map(c=>{
+      const r=document.createRange();r.selectNodeContents(c);
+      const b=c.parentElement.getBoundingClientRect(),t=r.getBoundingClientRect();
+      return {text:c.textContent,nowrap:getComputedStyle(c).whiteSpace==='nowrap',left:t.left-b.left,right:b.right-t.right,height:b.height};
+     })
+    }));
+   });
+   assert.equal(transport.length,dogs);
+   assert(transport.every(g=>g.width<=150&&g.scroll<=g.client+1&&g.labels.length===2&&g.labels.every(label=>label.nowrap&&label.height>=44&&label.left>=0&&label.right>=0)),
+    'compact transport labels fit their own tap targets: '+JSON.stringify({dogs,width,lang,transport}));
    const activeDockOrange=await page.locator('#navBooking').evaluate(el=>getComputedStyle(el).backgroundColor);
    assert.equal(activeDockOrange,'rgb(204, 73, 5)','dock and booking use the unified light selection');
    assert.deepEqual(await noTransport.evaluate(selectedTransportPaint),expectedTransportPaint);

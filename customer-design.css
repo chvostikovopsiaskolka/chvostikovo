@@ -2896,12 +2896,16 @@ html.customer-design #bookingPickerV37 #bookingSelectionTrayV498 .selected-day-s
 @media(max-width:350px){
  html.customer-design:lang(sk) #bookingPickerV37 #bookingSelectionTrayV498 .selected-day-single-v499{grid-template-columns:minmax(0,1fr) 108px!important}
 }
+/* The wider paired control must fit the actual label inside its own tap target. */
 html.customer-design #bookingPickerV37 #bookingSelectionTrayV498 .taxi-dog-v459:has(>strong) .taxi-switch-v479{
- inline-size:min(100%,clamp(120px,33vw,138px))
+ inline-size:min(100%,136px);box-sizing:border-box
 }
 html.customer-design:lang(en) #bookingPickerV37 #bookingSelectionTrayV498 .taxi-dog-v459:has(>strong) .taxi-switch-v479{
- inline-size:min(100%,144px)
+ inline-size:min(100%,148px);grid-template-columns:minmax(44px,1fr) minmax(44px,1.14fr)
 }
-html.customer-design:lang(en) #bookingPickerV37 #bookingSelectionTrayV498 .taxi-dog-v459:has(>strong) .taxi-switch-v479>button{
+html.customer-design #bookingPickerV37 #bookingSelectionTrayV498 .taxi-dog-v459:has(>strong) .taxi-switch-v479>button{
  font-size:10px;padding-inline:1px
+}
+html.customer-design #bookingPickerV37 #bookingSelectionTrayV498 .taxi-dog-v459:has(>strong) .taxi-switch-v479>button>span{
+ white-space:nowrap
 }

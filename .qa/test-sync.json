@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "23884e035f4951d1b88b69462c7ea06ac777b8f7",
-  "fingerprint": "9f6f8df3905bf234c82a05b54d520bb96ac060f62039d65efeece4159e2e1098",
+  "fingerprint": "1aade3a11e5148d025700c7d2568f5f7be190aaf65868f84962404531e061225",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared dock and picker plus a private gated visual improvement, retaining both mandatory jobs.",
@@ -181,7 +181,7 @@
     },
     {
       "path": "tests/customer-en-nav-bulletins-v422-browser.cjs",
-      "digest": "be77e902765f676fba5af0c1938e6faeee959872600839def3306d6959cb8bd3",
+      "digest": "ea356394c2cd54d1c843d003f809efe726d7ba2e9576086b92d2fd6a9573b3b8",
       "status": "updated",
       "securityPreserved": true,
       "approvedContract": "Marek requested clearer light booking paint, stable lights, larger transport and centered entry, and Bella-only passport refinements. No backend or booking behavior changes.",
