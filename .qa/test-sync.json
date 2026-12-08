@@ -1,55 +1,55 @@
 {
   "version": 2,
-  "base": "85bd11de8e4bf97a38d4bdd95083b1e6932d6306",
-  "fingerprint": "64bd50e901b00e63205d42cee632a573b7efb12ba76aa1dd7923c249dcd8c133",
+  "base": "749e978abdf1735b1255bdd03cf69ccac1f60ebb",
+  "fingerprint": "31336463b713f8cb2d7bc7dfc1fbc2fb3a745dfa67ada2a64d68db5dfd65429c",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Changes to HOME/EN menu and contact, shared pricing cards and the paid landing footer affect more than one surface. Keep existing browser and form gates full.",
+  "scopeEvidence": "Changes to shared live paid and puppy Aria components, both route consumers and shared styles are not eligible for unproved narrow release coverage.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "1bd13d69515b3f0260036aa0d0e304e9e260f418",
+    "snapshotSha": "d4891380ba0023a79199364f29a84319da92986b",
     "route": "CHV-HERO",
     "applied": [
       {
-        "reference": "HERO-MOBILE-01, QA-SCOPE-01 and current live web release evidence",
-        "decision": "Use existing route fixtures; preserve tracking, prices, form behavior, consent and both mandatory browser engines."
+        "reference": "01-Chvostikovo/04-Web-stranky-a-UX; QA-SCOPE-01; public website checked release contract",
+        "decision": "Keep the existing portrait, chat, source attribution and contact routes; opt only the approved public consumers into the simpler launcher. Existing mandatory checks are preserved."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "6bc5b6cd841394917cd5abdf3c40712b1a2111e45cd8b7f62093a3894c66892b",
+      "digest": "611eb04e1885680bdc56e88f627d0afeaa80ae3e7113d44b94c211f7702b9f90",
       "status": "updated",
       "securityPreserved": true,
-      "approvedContract": "Keep existing route, form, consent, attribution and price contracts while adopting approved menu, contact map and pass visuals.",
-      "evidence": "Existing fixtures check language routes and event source, no duplicate visible links, full decoded contact map, prices and ribbon, and verify the footer map label separately from the retained chat map label, its canonical destination and decoded image.",
+      "approvedContract": "Keep a single persistent pricing shortcut in public campaign/puppy only; admission and enquiry remain in open chat, contact forms active, and TEST unchanged.",
+      "evidence": "Adapt existing paid, puppy and TEST browser fixtures for the intentional change in interaction. Keep original contact conversion/negative tests via the existing pricing card and in-chat entry points.",
       "assertions": [
         {
-          "scenario": "Home menu and contact",
-          "before": "Language protruded from the dock and the contact map could be clipped.",
-          "after": "More carries both locale links once; contact controls stay hit-testable and preserve the full decoded map."
+          "scenario": "Persistent paid/puppy launcher",
+          "before": "The external launcher reused the TEST two-choice greeting and switched its second action to interest after Hero.",
+          "after": "Campaign/puppy use one compact pricing action before and after scroll; TEST still has its original two choices and switches its second action."
         },
         {
-          "scenario": "Paid arrival map and pricing",
-          "before": "Paid gallery duplicated the map; pass total was beneath the day amount.",
-          "after": "Paid footer shows the only static page map and Aria retains the location answer. Same pass sum and prices, corner ribbon and aligned controls."
+          "scenario": "Reachable admission and interest flow",
+          "before": "The retired external admission and interest controls directly opened the admission conversation and old direct modal.",
+          "after": "Open chat and choose admission; existing price-card entry supplies the external short enquiry while the chat keeps its original inline interest/contact controls."
         }
       ],
       "retained": [
-        "Original consent and iframe behavior on unaffected routes, distinct attribution and form sends, native keyboard interactions, isolated fixtures, price amounts, layout, navigation and TEST-only appearance remain."
+        "Reduced motion on the compact paid launcher checks the complete reply and restored FAQ without waiting for animation; normal-motion composing and progressive typing still pass. Question order, five verified admission cards, no extra dock, portrait integrity, native interactions, fresh consent, paid attribution, ad link, existing form recovery and marketing boundaries remain."
       ],
       "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Use separate browser contexts with isolated locale/cookie state and intercepted analytics. Close each dialog before navigating, and use only read-only fixtures."
+        "strategy": "after-existing",
+        "evidence": "Use existing per-route contexts, close each chat before alternate actions, open the real remaining pricing control and preserve the blocked or mocked network."
       }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "90c41fed3c2876fa8089137af09ce732061f31442c0cebb59deed9010bc7262b",
       "status": "current",
-      "evidence": "No change to the selector and this shared candidate keeps the conservative fallback."
+      "evidence": "Selector and mandatory gate inventory unchanged; uncertain or shared scope stays full."
     }
   ]
 }

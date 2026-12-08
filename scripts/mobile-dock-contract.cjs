@@ -297,7 +297,9 @@ assert(!paidLeadCurrent.includes('data-aria-lead-hero-cta') &&
        !paidLeadCurrent.includes('readStoredConsent()') &&
        paidLeadCurrent.includes('lead_landing_aria_chat_auto_open') &&
        ariaGuideCurrent.includes('data-aria-bubble-interest-cta') &&
-       ariaGuideCurrent.includes('pastLeadHero') &&
+       ariaGuideCurrent.includes('!compactPricingLauncher && (pastLeadHero') &&
+       paidLeadCurrent.includes('compactPricingLauncher={isLiveLead}') &&
+       ariaGuideCurrent.includes('briskTyping={compactPricingLauncher}') &&
        !paidLeadCurrent.includes('data-lead-faq-cta') && paidLeadCurrent.includes('contactSource="lead_requirements_interest"') &&
        ariaGuideCurrent.includes('useImperativeHandle(openChatRef, () => ({ open: () => openChat() }))') &&
        paidLeadCurrent.includes('data-lead-inline-card') &&
