@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "13afc877296cd72ba7d648df3268a12254c887d6",
-  "fingerprint": "facf82424892fa2b828730326737c4530b2f4f6afa8708d7e1469469957a1db9",
+  "fingerprint": "a05543ccb8cdf8d9c2b5bcd776a076d43c0e5a80c113cefd1c8d26f14f42e5ff",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared public pricing, CTA, and HOME/EN dock styles; full mandatory checks retained.",
@@ -20,11 +20,11 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "5719912279dbf56432e1c689deda097e142690a3dad1d2431453afa91429f2cc",
+      "digest": "4a371fcb1e3f1e543a0d9e073c39b905141e5c0298c339ff8d622e615def1ea3",
       "status": "updated",
       "securityPreserved": true,
       "approvedContract": "Keep fees, pricing CTA paths, contact and attribution intact; revise only pass styling/copy and feedback.",
-      "evidence": "Existing pricing fixture now checks bottom-right flat pink total, white day rate on plum, one pass-only app callout, equal active chip insets and real hover/press with reduced motion.",
+      "evidence": "Existing pricing fixture now checks bottom-right flat pink total, white day rate on plum, one pass-only app callout, equal active chip insets and desktop hover and coarse-pointer press separately, both with reduced-motion checks.",
       "assertions": [
         {
           "scenario": "Pass summary and app benefit",

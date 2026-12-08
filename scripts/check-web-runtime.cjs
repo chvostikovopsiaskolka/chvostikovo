@@ -1121,10 +1121,24 @@ async function assertFirstVisitJourney(browser, engine) {
               throw Error('A touch must show stationary press feedback under reduced motion');
           }finally{await primary.dispatchEvent('pointercancel',gesture);}
           if(await primary.getAttribute('data-cta-touch-pressed')!==null)throw Error('Cancelled touch left a permanent CTA press state');
+          if(await page.evaluate(()=>matchMedia('(hover: hover) and (pointer: fine)').matches))
+            throw Error('The mobile CTA fixture must use a coarse pointer without hover');
+          await page.emulateMedia({reducedMotion:'no-preference'});
+          try{
+            await primary.dispatchEvent('pointerdown',gesture);
+            await page.waitForFunction(()=>{
+              const el=document.querySelector('#top .hero-cta-primary[data-cta-touch-pressed]');
+              return !!el&&new DOMMatrixReadOnly(getComputedStyle(el).transform).a<.985;
+            },null,{timeout:3000});
+          }finally{
+            await primary.dispatchEvent('pointercancel',gesture);
+            await page.emulateMedia({reducedMotion:'reduce'});
+          }
+          if(await primary.getAttribute('data-cta-touch-pressed')!==null)throw Error('Mobile CTA did not reset after cancelling the animated press');
         }
-        if(width===1440||(width===390&&route==='/')){
+        if(width===1440){
           const priceCta='.daycare-price-grid [data-daycare-price-cta="single"]';
-          const controls=width===390?['#top .hero-cta-primary']:[priceCta];
+          const controls=[priceCta];
           for (const selector of controls) {
             const cta=page.locator(selector).first();
             await cta.scrollIntoViewIfNeeded();
