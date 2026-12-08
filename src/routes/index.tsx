@@ -138,7 +138,7 @@ function Index() {
         <PhotoStrip />
         <div id="kontakt" className="scroll-mt-24"><InquirySection allScreens matchHero compact narrowDesktop monty="home-contact" title={INQUIRY_TITLE} /></div>
       </main>
-      <Footer />
+      <Footer staticArrivalMap />
       {directInquiryOpen && (
         <FormDialog open={directInquiryOpen} onOpenChange={closeDirectInquiry} aboveCookieNotice
           title={VISIT_INQUIRY_TITLE} subtitle={INQUIRY_SUBTITLE}>

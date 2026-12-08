@@ -194,7 +194,6 @@ const PRICE_BENEFITS = {
     ["Aktívny deň, hry", " a šantenie s kamošmi"],
     ["Individuálny prístup", " ku každému psíkovi"],
     ["Pitný režim", " a zdravé mlsky"],
-    ["Rezervácia miesta", " prostredníctvom zákazníckej appky"],
   ],
   en: [
     ["Professional and safe", " daytime care"],
@@ -203,7 +202,6 @@ const PRICE_BENEFITS = {
     ["An active day, games", " and fun with friends"],
     ["Individual attention", " for every dog"],
     ["Drinking water", " and healthy treats"],
-    ["Reserve a spot", " through the customer app"],
   ],
 } as const;
 
@@ -233,12 +231,10 @@ export function DaycarePricingCards({ campaign = false, language = "sk", onInter
           <span>{en ? "Enquire about daycare" : "Mám záujem o škôlku"}</span>
           <span className="daycare-price-cta-arrow" aria-hidden="true"><ArrowRight size={17} /></span>
         </button>
-        {item.highlight && <p data-home-best-value={!campaign || undefined} data-lead-best-value={campaign || undefined} className="daycare-price-saving">
-          {en ? "Save €50 compared with 10 single visits" : "Ušetríte 50 € oproti 10 jednorazovým vstupom"}
-        </p>}
         <div data-daycare-included className="daycare-price-included">
           <h4>{en ? "Included with every visit" : "Čo je v cene zahrnuté"}</h4>
-          <ul>{included.map(([label, detail], i) => <li key={label} data-price-app-booking={i === included.length - 1 || undefined}><Check size={14} aria-hidden="true" /><span><strong>{label}</strong>{detail}</span></li>)}
+          <ul>{included.map(([label, detail]) => <li key={label}><Check size={14} aria-hidden="true" /><span><strong>{label}</strong>{detail}</span></li>)}
+            {item.highlight && <li data-price-app-booking><Check size={14} aria-hidden="true" /><span>{en ? <><strong>Reserve a spot</strong> through the customer app</> : <><strong>Rezervácia miesta</strong> prostredníctvom zákazníckej appky</>}</span></li>}
             {item.highlight && <li data-pass-app-benefit><Check size={14} aria-hidden="true" /><span>{en ? <><strong>See used and remaining visits</strong> in the customer app.</> : <><strong>Využité aj zostávajúce vstupy</strong> vidíte v zákazníckej appke.</>}</span></li>}
           </ul>
         </div>

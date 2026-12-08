@@ -1,4 +1,5 @@
 import { LanguageSwitch } from "./LanguageSwitch";
+import { DockContactDialog, type DockContactPanel } from "./DockContactDialog";
 import "./MobileDockHomeOrange.css";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
@@ -30,6 +31,8 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
     : variant === "dog-sitting" ? "/strazenie-psov-kosice"
     : english ? "/en/dog-daycare-kosice" : "/";
   const [menuOpen, setMenuOpen] = useState(false);
+  const [contactPanel, setContactPanel] = useState<DockContactPanel>(null);
+  const contactButtonRef = useRef<HTMLButtonElement>(null);
   const [activeSection, setActiveSection] = useState("top");
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [hydrated, setHydrated] = useState(false);
@@ -85,7 +88,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
       const sectionIds = sections.map(section => section.id);
       if (skHomeSurface) sectionIds.push("steniatka");
       if (desktopHome && homeDock && window.innerWidth >= 1024) sectionIds.push(reviewId);
-      if (oneRow) sectionIds.push(variant === "en" ? "en-first-visit" : "priestory");
+      if (oneRow) sectionIds.push(variant === "en" ? "en-first-visit" : "priestory", "faq");
       for (const id of sectionIds) {
         const el = document.getElementById(id);
         const top = el?.getBoundingClientRect().top;
@@ -265,7 +268,6 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
       { href: english ? homePath + "#requirements" : "/#podmienky", label: english ? "Rules" : "Podmienky" },
       { href: homePath + "#faq", label: english ? "FAQ" : "Časté otázky" },
       ...(!english ? [{ href: "/produkty", label: "Produkty" }] : []),
-      { href: english ? homePath + "#contact" : "/#kontakt", label: english ? "Contact" : "Kontakt" },
     ];
     const application = () => {
       navigatingRef.current = true;
@@ -280,7 +282,15 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
         <Icon size={18} strokeWidth={1.9} aria-hidden="true" /><span>{label}</span>
       </a>;
     };
-    const phoneSource = english ? "en_mobile_dock_phone" : variant === "main" ? "home_mobile_dock_phone" : "mobile_dock_menu";
+    const contactLabel = english ? "Contact" : "Kontakt";
+    const openContact = () => {
+      if (menuOpen) {
+        navigatingRef.current = true;
+        setMenuOpen(false);
+      }
+      void trackCookielessInteraction("nav_click", `${window.innerWidth >= 1024 ? "desktop_nav" : "mobile_dock"}_${variant}_contact_open`, language);
+      setContactPanel("contact");
+    };
     return <>
       <DialogPrimitive.Root open={menuOpen} onOpenChange={(open) => {
         if (open) navigatingRef.current = false;
@@ -298,21 +308,21 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
             <button type="button" className="mobile-dock-item mobile-dock-apply" data-one-row-desktop-only onClick={application}>
               <FilePenLine size={18} aria-hidden="true" /><span>{english ? "Apply" : "Prihláška"}</span>
             </button>
-            <a data-home-dock-phone className="mobile-dock-item one-row-phone" href={"tel:" + PHONE}
-              data-tracking-source={phoneSource} onClick={() => {
-                void trackCookielessInteraction("phone_click", phoneSource, language);
-              }}>
-              <Phone size={18} aria-hidden="true" />
-              <span className="one-row-phone-mobile">{english ? "Call" : "Zavolať"}</span>
-              <span className="one-row-phone-desktop">{PHONE_PRETTY}</span>
-            </a>
-            <LanguageSwitch language={language} source={"mobile_dock_" + variant + "_language"} />
+            <button type="button" ref={contactButtonRef} data-dock-contact-trigger aria-haspopup="dialog"
+              aria-expanded={contactPanel === "contact"} onClick={openContact}
+              className={"mobile-dock-item" + (contactPanel === "contact" ? " is-active" : "")}>
+              <Phone size={18} aria-hidden="true" /><span>{contactLabel}</span>
+            </button>
+            {item("faq", english ? "FAQ" : "Časté otázky", MessageCircle)}
             <DialogPrimitive.Trigger asChild>
               <button type="button" className={"mobile-dock-item" + (menuOpen ? " is-active" : "")}
                 onClick={() => { if (!menuOpen) void trackCookielessInteraction("nav_click", `${window.innerWidth >= 1024 ? "desktop_nav" : "mobile_dock"}_${variant}_menu_open`, language); }}>
                 <Menu size={18} aria-hidden="true" /><span>{english ? "More" : "Viac"}</span>
               </button>
             </DialogPrimitive.Trigger>
+          </div>
+          <div className="one-row-language-tab">
+            <LanguageSwitch language={language} source={"mobile_dock_" + variant + "_language"} />
           </div>
         </nav>
         <DialogPrimitive.Portal>
@@ -330,10 +340,12 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
               {secondary.map(({ href, label, mobile }) => (
                 <a key={href} href={href} data-one-row-mobile-only={mobile || undefined} onClick={(event) => go(event, href, true, homeDock)}>{label}</a>
               ))}
+              <button type="button" className="one-row-menu-contact" onClick={openContact}>{contactLabel}</button>
             </div>
           </DialogPrimitive.Content>
         </DialogPrimitive.Portal>
       </DialogPrimitive.Root>
+      <DockContactDialog language={language} panel={contactPanel} onPanelChange={setContactPanel} triggerRef={contactButtonRef} />
     </>;
   }
 

@@ -139,6 +139,6 @@ function EnglishDogDaycarePage() {
       <PhotoStrip />
       <div id="contact" className="scroll-mt-24"><InquirySection allScreens matchHero compact narrowDesktop language="en" trackingSource="en_contact" title="Interested in daycare?" subtitle="Fill in a short, no-obligation enquiry. We will be in touch." /></div>
     </main>
-    <Footer language="en" />
+    <Footer language="en" staticArrivalMap />
   </div>;
 }
