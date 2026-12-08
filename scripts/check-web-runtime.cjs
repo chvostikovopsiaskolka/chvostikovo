@@ -883,11 +883,20 @@ async function assertPaidReturnNavigation(browser,engine) {
 async function assertArrivalImage(map, expectedLabel='Otvoriť v Google Maps') {
   if((await map.innerText()).trim()!==expectedLabel)throw new Error('Arrival map action label: expected '+expectedLabel);
   const img=map.locator('img');
-  await img.scrollIntoViewIfNeeded({timeout:10000});
-  // A lazy image may temporarily report complete before a source is selected.
-  // Wait for actual pixels rather than calling decode() during that race.
-  await map.page().waitForFunction(el=>el.complete&&el.naturalWidth>0,
-    await img.elementHandle({timeout:5000}),{timeout:10000}).catch(async error=>{
+  // No pointer action is performed here. Scroll the real link in one browser
+  // turn; actionability's stability loop can stall during first-page layout.
+  // Keep the lazy-load proof: the actual image must intersect the viewport,
+  // have decoded pixels and retain its original dimensions. A layout shift
+  // during hydration may displace the first scroll; re-center only when that
+  // happens, within the same bounded wait, never retry a broken in-view image.
+  await map.page().waitForFunction(el=>{
+      if(!el.isConnected)return false;
+      const r=el.getBoundingClientRect();
+      const inView=r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight;
+      if(!inView&&r.width>0&&r.height>0)el.closest('a')?.scrollIntoView({block:'center',behavior:'instant'});
+      return inView&&el.complete&&el.naturalWidth>0;
+    },
+    await img.elementHandle({timeout:5000}),{timeout:10000,polling:150}).catch(async error=>{
       const state=await img.evaluate(el=>({src:el.getAttribute('src'),currentSrc:el.currentSrc,complete:el.complete,width:el.naturalWidth,height:el.naturalHeight,rect:el.getBoundingClientRect().toJSON()}));
       throw new Error('Arrival image did not load: '+JSON.stringify(state),{cause:error});
     });
