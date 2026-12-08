@@ -76,6 +76,7 @@ export function AriaLeadAssistant({
   anchorOverrides,
   guidedChatPreview = false,
   leadChat = false,
+  compactPricingLauncher = false,
   hidePuppyQuestion = false,
   portraitSrc = ARIA_HEAD_DATA_URI,
   portraitOnRight = false,
@@ -98,6 +99,8 @@ export function AriaLeadAssistant({
   guidedChatPreview?: boolean;
   /** Existing chat behavior with the approved paid left-side launcher, without its navigation. */
   leadChat?: boolean;
+  /** Public campaign/puppy only: one persistent external pricing shortcut. */
+  compactPricingLauncher?: boolean;
   /** Puppy landing already has the single eligibility checker in its Hero. */
   hidePuppyQuestion?: boolean;
   /** Optional approved high-resolution portrait, scoped to this route. */
@@ -134,7 +137,7 @@ export function AriaLeadAssistant({
 
   // Paid-only: use the actual Hero boundary, not a timer or raw scrollY.
   useEffect(() => {
-    if (!leadChat || hidden) return;
+    if (!leadChat || compactPricingLauncher || hidden) return;
     const hero = document.querySelector<HTMLElement>("main > section.hero-safe-top");
     if (!hero) return;
     let frame = 0;
@@ -159,7 +162,7 @@ export function AriaLeadAssistant({
       window.visualViewport?.removeEventListener("resize", schedule);
       cancelAnimationFrame(frame);
     };
-  }, [leadChat, hidden]);
+  }, [leadChat, compactPricingLauncher, hidden]);
 
   const speechRef = useRef<HTMLDivElement>(null);
   const portraitRef = useRef<HTMLImageElement>(null);
@@ -481,7 +484,7 @@ export function AriaLeadAssistant({
   if (hidden) return null;
 
   return (
-    <aside aria-label="Aria – sprievodkyňa Chvostíkovom" data-aria-guide data-aria-lead-chat={leadChat || undefined} data-aria-test-motion={testMotion ? motion.phase : undefined} data-aria-controls-blocked={testMotion && motion.blocked || undefined} data-aria-motion-ready={testMotion ? motion.ready : undefined} data-intro={stage === "intro" ? "true" : "false"} data-aria-stage={stage}
+    <aside aria-label="Aria – sprievodkyňa Chvostíkovom" data-aria-guide data-aria-lead-chat={leadChat || undefined} data-aria-compact-pricing={compactPricingLauncher || undefined} data-aria-test-motion={testMotion ? motion.phase : undefined} data-aria-controls-blocked={testMotion && motion.blocked || undefined} data-aria-motion-ready={testMotion ? motion.ready : undefined} data-intro={stage === "intro" ? "true" : "false"} data-aria-stage={stage}
       className="pointer-events-none fixed inset-x-0 bottom-[max(94px,calc(env(safe-area-inset-bottom)+78px))] z-40 px-2 sm:bottom-4 sm:px-4">
       <div className="pointer-events-none relative mx-auto w-full max-w-[690px] pb-0">
         {panel && (
@@ -656,15 +659,15 @@ export function AriaLeadAssistant({
                     {leadChat ? (
                       <>
                         <p data-aria-bubble-greeting className="rounded-[14px_14px_14px_5px] bg-white/90 px-2 py-1.5 font-display font-medium text-[#26322b] shadow-sm">
-                          Ahoj, volám sa <strong className="font-extrabold text-coral-dark">Aria.</strong>{" "}
-                          <strong className="font-extrabold sm:hidden">Čo ťa zaujíma?</strong><strong className="hidden font-extrabold sm:inline">Čo ťa zaujíma v našej škôlke?</strong>
+                          Ahoj, volám sa <strong className="font-extrabold text-coral-dark">Aria.</strong>
+                          {!compactPricingLauncher && <>{" "}<strong className="font-extrabold sm:hidden">Čo ťa zaujíma?</strong><strong className="hidden font-extrabold sm:inline">Čo ťa zaujíma v našej škôlke?</strong></>}
                         </p>
-                        <div data-aria-bubble-choices className="mt-1.5 grid grid-cols-2 gap-1.5">
+                        <div data-aria-bubble-choices className={"mt-1.5 grid gap-1.5 " + (compactPricingLauncher ? "grid-cols-1" : "grid-cols-2")}>
                           <button type="button" data-aria-bubble-question="pricing" onClick={() => openChat("pricing")}
                             className="min-h-11 min-w-0 rounded-xl border border-[#b82e7f]/25 bg-white/85 px-1 py-1 text-center font-display text-[11px] font-bold leading-tight text-[#26322b] shadow-sm hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#9e336f] sm:text-xs">
                             Aký je cenník škôlky?
                           </button>
-                          {pastLeadHero ? (
+                          {!compactPricingLauncher && (pastLeadHero ? (
                             <button type="button" data-aria-bubble-interest-cta aria-haspopup="dialog" onClick={openInterest}
                               className="min-h-11 min-w-0 rounded-xl border border-transparent bg-[#ffa414] px-1 py-1 text-center font-display text-[11px] font-bold leading-tight text-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#9e336f] sm:text-xs">
                               Mám záujem
@@ -674,7 +677,7 @@ export function AriaLeadAssistant({
                               className="min-h-11 min-w-0 rounded-xl border border-[#b82e7f]/25 bg-white/85 px-1 py-1 text-center font-display text-[11px] font-bold leading-tight text-[#26322b] shadow-sm hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#9e336f] sm:text-xs">
                               Aké sú podmienky prijatia?
                             </button>
-                          )}
+                          ))}
                         </div>
                       </>
                     ) : (
@@ -784,7 +787,7 @@ export function AriaLeadAssistant({
         {(guidedChatPreview || leadChat) && (chatActivated || leadChat) && (
           <AriaChatBoundary open={chatOpen} onClose={closeTrackedChat}>
             <Suspense fallback={null}>
-              <AriaGuidedChat open={chatOpen} initialQuestionId={requestedChatQuestion} dockless={leadChat} portraitSrc={portraitSrc} hidePuppyQuestion={hidePuppyQuestion}
+              <AriaGuidedChat open={chatOpen} initialQuestionId={requestedChatQuestion} dockless={leadChat} briskTyping={compactPricingLauncher} portraitSrc={portraitSrc} hidePuppyQuestion={hidePuppyQuestion}
                 trackingPrefix={trackingPrefix === "lead_landing_aria" ? "lead_landing_aria_chat" : hidePuppyQuestion ? trackingPrefix + "_chat" : "aria_preview_v3_chat"}
                 formPrefix={trackingPrefix === "lead_landing_aria" ? "lead_landing_aria_chat" : hidePuppyQuestion ? trackingPrefix + "_chat" : "aria_preview_chat"}
                 onClose={closeTrackedChat} />

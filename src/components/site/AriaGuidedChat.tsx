@@ -91,9 +91,9 @@ const chatQuestions: Question[] = [
   },
 ];
 
-export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefix, formPrefix, dockless = false, portraitSrc = ARIA_HEAD_DATA_URI, hidePuppyQuestion = false }: {
+export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefix, formPrefix, dockless = false, briskTyping = false, portraitSrc = ARIA_HEAD_DATA_URI, hidePuppyQuestion = false }: {
   open: boolean; onClose: () => void; initialQuestionId: "pricing" | "requirements" | null;
-  trackingPrefix: string; formPrefix: string; dockless?: boolean; portraitSrc?: string; hidePuppyQuestion?: boolean;
+  trackingPrefix: string; formPrefix: string; dockless?: boolean; briskTyping?: boolean; portraitSrc?: string; hidePuppyQuestion?: boolean;
 }) {
   function track(action: string) {
     // Never send free-text, names, phone numbers or emails in behavioural events.
@@ -108,7 +108,7 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
   const [introComposing, setIntroComposing] = useState(true);
   useEffect(() => {
     if (!open) { setIntroLength(0); setIntroComposing(true); return; }
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches && !dockless;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches && (briskTyping || !dockless);
     setIntroLength(0); setIntroComposing(true);
     let interval: number | undefined;
     // The direct pricing CTA gives the full greeting briefly before Aria
@@ -128,10 +128,10 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
           if (next >= introText.length) { window.clearInterval(interval); return introText.length; }
           return next;
         });
-      }, preselected ? 18 : 36);
-    }, preselected ? 260 : 950);
+      }, preselected ? 18 : briskTyping ? 24 : 36);
+    }, briskTyping && reduced ? 0 : preselected ? 260 : briskTyping ? 480 : 950);
     return () => { window.clearTimeout(delay); if (interval !== undefined) window.clearInterval(interval); };
-  }, [open, initialQuestionId, dockless]);
+  }, [open, initialQuestionId, dockless, briskTyping]);
 
   const [puppyCheck, setPuppyCheck] = useState<PuppyCheckInput | null>(null);
   const [puppyContactIsEligible, setPuppyContactIsEligible] = useState(false);
@@ -159,8 +159,8 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
     const text = messages.find(item => item.id === typingId)?.text;
     if (!text) { setTypingId(null); return; }
     const visibleTextLength = plainChatText(text).length;
-    // Lead reveals words without spatial movement; reduced motion softens its dots in CSS.
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches && !dockless;
+    // Public landing pages reveal words faster and skip visual typing for reduced motion.
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches && (briskTyping || !dockless);
     const words = plainChatText(text).match(/\S+\s*|\s+/g) ?? [];
     // Aria first pauses as if composing, then reveals the answer gradually.
     // One timer per active message; cleanup prevents late updates after closing.
@@ -176,13 +176,13 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
           window.clearInterval(interval);
           setTypingId(null);
         }
-      }, 95);
-    }, 1000);
+      }, briskTyping ? 48 : 95);
+    }, briskTyping && reduced ? 0 : briskTyping ? 450 : 1000);
     return () => {
       window.clearTimeout(delay);
       if (interval !== undefined) window.clearInterval(interval);
     };
-  }, [typingId, messages, dockless]);
+  }, [typingId, messages, dockless, briskTyping]);
 
   // On mobile, never pin the viewport to scrollHeight during each typewriter
   // tick: that hid the progressively written reply until animation completed.

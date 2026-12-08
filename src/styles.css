@@ -1690,6 +1690,9 @@ body.site-brand:has(#top) #home-hero-learn-more:is(:hover, :active) {
   .lead-brand-live [data-aria-lead-chat] [data-aria-chat-trigger] { left: 0; width: clamp(60px, calc(20vw - 4px), 84px); height: clamp(60px, calc(20vw - 4px), 84px); }
   .lead-brand-live [data-aria-lead-chat] [data-aria-message] { left: 0; width: 100%; max-width: none; margin-inline: 0; padding-left: calc(clamp(60px, calc(20vw - 4px), 84px) + 4px); }
   .lead-brand-live [data-aria-lead-chat] [data-aria-speech] { width: 100%; max-width: none; padding-inline: 6px; }
+  /* Narrow only the public folded speech; the dialog and TEST stay unchanged. */
+  .lead-brand-live [data-aria-compact-pricing] [data-aria-speech] { width: min(100%, 14.5rem); }
+
   .lead-brand-live [data-aria-lead-chat] [data-aria-message] p { font-size: clamp(.625rem, .025rem + 2.8vw, .8125rem); }
 }
 .lead-brand-live [data-aria-lead-chat] [data-aria-message] p strong { font-size: inherit; line-height: inherit; }

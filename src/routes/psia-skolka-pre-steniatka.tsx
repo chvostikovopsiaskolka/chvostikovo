@@ -203,6 +203,7 @@ function PuppyDaycarePage() {
         trackingPrefix="puppy_landing_aria"
         requirementsSectionId="puppy-first-visit"
         leadChat
+        compactPricingLauncher
         sectionNavigation
         portraitSrc={leadAriaHead}
         hidePuppyQuestion
