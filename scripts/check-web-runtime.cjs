@@ -416,11 +416,10 @@ async function assertSlimCookieFirstVisit(browser,engine) {
       await notice.getByRole('switch').first().waitFor({state:'visible'});
       const choices=await notice.getByRole('switch').evaluateAll(nodes=>nodes.map(el=>[el.getAttribute('aria-checked'),el.disabled]));
       if(JSON.stringify(choices)!==JSON.stringify([['true',true],['false',false],['false',false],['false',false]])||await page.evaluate(()=>localStorage.getItem('chvostikovo-cookies')!==null))throw new Error('Opening first-visit settings grants consent '+route);
-      // Exercise a real pointer on the already-visible settings control.
-      // Keep that action independent of touch synthesis after popup/resize.
+      // Use the fixture's real touch path with viewport hit-testing after the
+      // preference panel reopens; a synthesized mouse can stall in mobile WebKit.
       const necessary=notice.locator('[data-cookie-action="necessary"]');
-      await centerFixtureControl(necessary);
-      await necessary.click({timeout:5000});
+      await activateFixtureControl(necessary);
       await notice.waitFor({state:'hidden',timeout:10000}).catch(async error=>{
         throw Error('Necessary-only setting did not close the hydrated dialog '+route+' '+String(error));
       });
@@ -881,8 +880,8 @@ async function assertPaidReturnNavigation(browser,engine) {
 }
 
 // Exercise a real lazy-loaded image only after the existing first-fold checks.
-async function assertArrivalImage(map) {
-  if((await map.innerText()).trim()!=='Otvoriť v Google Maps')throw new Error('Arrival map action label');
+async function assertArrivalImage(map, expectedLabel='Otvoriť v Google Maps') {
+  if((await map.innerText()).trim()!==expectedLabel)throw new Error('Arrival map action label: expected '+expectedLabel);
   const img=map.locator('img');
   await img.scrollIntoViewIfNeeded({timeout:10000});
   // A lazy image may temporarily report complete before a source is selected.
@@ -1010,7 +1009,9 @@ async function assertFirstVisitJourney(browser, engine) {
         const pricingCopy=await dante.locator('[data-pricing-dante-copy]').evaluate(el=>({color:getComputedStyle(el).color, minimum:!!el.querySelector('[data-pass-attendance]')}));
         const singleBenefits=pricing.locator('.daycare-price-card[data-plan="single"] [data-daycare-included] li');
         const passBenefits=pricing.locator('.daycare-price-card[data-plan="pass"] [data-daycare-included] li');
-        if(pricingCopy.color!=='rgb(23, 23, 23)'||pricingCopy.minimum||await singleBenefits.count()!==7||await passBenefits.count()!==8)throw Error('Seven shared benefits, pass-only benefit and black pricing copy '+route);
+        if(pricingCopy.color!=='rgb(23, 23, 23)'||pricingCopy.minimum||await singleBenefits.count()!==6||await passBenefits.count()!==8||
+          await singleBenefits.locator('[data-price-app-booking], [data-pass-app-benefit]').count()!==0||
+          await passBenefits.filter({has:page.locator('strong', {hasText:'Rezervácia miesta'})}).count()!==1)throw Error('Six shared benefits, two pass-only benefits and black pricing copy '+route);
       }
       if(puppy){
         const note=page.locator('#puppy-perspective [data-puppy-benefits-note]');
@@ -1046,7 +1047,7 @@ async function assertFirstVisitJourney(browser, engine) {
             benefits:cards.every(card=>card.querySelector('li:nth-child(2) strong')?.textContent===(isEn?'A family environment and all-day supervision':'Rodinné prostredie a celodenný dohľad')&&card.querySelectorAll('[data-price-app-booking]').length===(card.dataset.plan==='pass'?1:0)&&[...card.querySelectorAll('li')].every(li=>li.querySelector('strong'))),
             neutralCta:ctas.every(c=>c&&!c.matches(':hover,:active')),
             sameCta:ctas.length===2&&ctas.every(c=>c.clientHeight>=42&&style(c).backgroundColor===style(ctas[0]).backgroundColor&&c.scrollWidth<=c.clientWidth+1&&(()=>{const arrow=c.querySelector('.daycare-price-cta-arrow'),r=arrow.getBoundingClientRect();return style(arrow).backgroundColor==='rgb(184, 46, 127)'&&style(arrow).borderRadius==='50%'&&Math.abs(r.width-r.height)<2;})()),
-            passBadge:(()=>{const p=cards.find(card=>card.dataset.plan==='pass'),s=p?.querySelector('.daycare-price-total'),box=p?.getBoundingClientRect(),r=s?.getBoundingClientRect();return !!r&&r.right<=box.right&&r.left>box.left+box.width*.25&&r.top<box.top+40&&!p.querySelector('[data-home-best-value],[data-lead-best-value]');})(),
+            passTotal:(()=>{const p=cards.find(card=>card.dataset.plan==='pass'),s=p?.querySelector('.daycare-price-total'),box=p?.getBoundingClientRect(),r=s?.getBoundingClientRect();return !!r&&r.left>=box.left&&r.right<=box.right&&r.top>=p.querySelector('.daycare-price-amount').getBoundingClientRect().bottom-1&&r.bottom<=p.querySelector('[data-daycare-price-cta]').getBoundingClientRect().top+1&&/200\s*€\s*·/.test(s.textContent)&&!p.querySelector('[data-home-best-value],[data-lead-best-value]');})(),
             decor:grid.querySelectorAll('.daycare-price-paws svg').length===4&&cards.every(card=>style(card).boxShadow!=='none'),
             taxi:!!image&&style(taxi).backgroundColor==='rgb(255, 205, 140)'&&image.getBoundingClientRect().top>=Math.max(...boxes.map(b=>b.bottom)),
             taxiTextFits:!image||[...taxi.querySelectorAll('h3,p')].every(el=>el.getBoundingClientRect().right<=image.getBoundingClientRect().left-8)};
@@ -1646,7 +1647,7 @@ async function assertFooterMapGeometry(browser, engine) {
           const local=map.locator('a[data-daycare-arrival-map]');
           if(await map.count()!==1||await map.locator('iframe').count()||await local.count()!==1||
              await local.getAttribute('href')!==readPublicContent().MAP_LINK||await local.getAttribute('target')!=='_blank'||
-             !await local.getByText(/Otvoriť v Google Mapách|Open in Google Maps/).count()||!await assertArrivalImage(local))
+             !await local.getByText(/Otvoriť v Google Mapách|Open in Google Maps/).count()||!await assertArrivalImage(local,route.startsWith('/en/')?'Open in Google Maps':'Otvoriť v Google Mapách'))
             throw Error('HOME/EN local footer map and external link must work without third-party embed or consent '+route);
           for(const width of [320,375,390,430,1440]){
             await page.setViewportSize({width,height:width>=1024?900:844});
@@ -6495,7 +6496,7 @@ async function assertReviewCandidate(browser,engine){
             if(!homeLayout)throw new Error('HOME location heading/chips/full-width matched type');
             const homeArrival=productPage.locator('footer [data-daycare-arrival-map]');
             if(await productPage.locator('#priestory [data-daycare-arrival-map]').count() ||
-              await homeArrival.getAttribute('href')!==readPublicContent().MAP_LINK||!await assertArrivalImage(homeArrival))
+              await homeArrival.getAttribute('href')!==readPublicContent().MAP_LINK||!await assertArrivalImage(homeArrival,'Otvoriť v Google Mapách'))
               throw Error('HOME uses the original arrival map once, in the footer');
              const mosaicShape=await productPage.locator('[data-home-spaces-mosaic]').evaluate(el=>({
               columns:getComputedStyle(el).gridTemplateColumns.split(' ').length,count:el.querySelectorAll('[data-home-space-photo]').length,
