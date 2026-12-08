@@ -123,6 +123,10 @@ test('content scope proves map/copy and the bounded paid section permutation',()
  assert.deepEqual(orderProof(pinned)?.order,orderProof(reorderedChecker).order);
  assert.equal(contentFileOnly(files[1],reorderedChecker,pinned),false,'structural layout must use full checks');
  assert.equal(orderProof(pinned.replace(stable,'{mobilePaidHero && reviews}')),null,'do not trust a JS-only order');
+ const reflow=pinned.replace('          {pricingSection}\n          <Reviews variant="after-pricing" reviewGroup="lower" />\n          {firstVisitSection}\n          {paidVisitForm}', '          {firstVisitSection}\n          {paidVisitForm}\n          {pricingSection}\n          <Reviews variant="after-pricing" reviewGroup="lower" />');
+ assert.deepEqual(orderProof(reflow)?.order.slice(0,6),['recenzie','lead-first-visit','lead-friendship-form','lead-pricing','recenzie-dalsie','lead-photo-carousel']);
+ assert.equal(contentFileOnly(files[1],pinned,reflow),false,'visit-before-pricing reflow is a structural change and requires full checks');
+
 
 });
 

@@ -108,8 +108,8 @@ const friendshipApplication = story.slice(story.indexOf("export function Friends
 assert(friendshipApplication.includes('data-home-friendship-form') && friendshipApplication.includes('<LongForm collapsible') && !friendshipApplication.includes('<FormDialog'), "Friendship uses a single expandable inline full application");
 assert(read("src/components/site/Forms.tsx").includes('hidden={!expanded} disabled={!expanded}') && read("src/components/site/Forms.tsx").includes('if (!expanded) return;'), "Collapsed registration must not submit");
 const newHomeIntake = read("src/routes/index.tsx");
-assert(newHomeIntake.includes('<FirstVisit />\n        <ReviewReasons variant="home"') &&
-       newHomeIntake.includes('<Reviews variant="after-pricing" reviewGroup="lower" />\n        <HomePuppyPerspective />\n        <Requirements homeCards contactSource="home_requirements_interest" />\n        <FriendshipApplication />\n        <Gallery homeMosaic />\n        <Care ') &&
+assert(newHomeIntake.includes('<FirstVisit />\n        <Pricing interestMode homeLayout />\n        <Reviews variant="after-pricing" reviewGroup="lower" />\n        <ReviewReasons variant="home"') &&
+       newHomeIntake.includes('<DaycarePhotoCarousel />\n        <HomePuppyPerspective />\n        <Requirements homeCards contactSource="home_requirements_interest" />\n        <FriendshipApplication />\n        <Gallery homeMosaic />\n        <Care ') &&
        !newHomeIntake.includes('<Why />') && !newHomeIntake.includes('<HomePuppyChecker'), "First visit follows Hero reviews, then lower reviews → requirements → registration → facilities → care; SK checker has a dedicated route");
 assert(!why.includes("<LongForm") && !why.includes("<LeadStepForm") && !why.includes('href={`tel:') && !why.includes("home_why_application"), "Why retains article but not duplicated contact/application actions");
 assert(!friendshipApplication.includes("<LeadStepForm") && read("src/routes/index.tsx").includes("<FriendshipApplication />"), "Homepage friendship must not open a short inquiry");
@@ -331,7 +331,7 @@ assert(crownIndex >= 0 && visitCardIndex > crownIndex && visitIntroIndex > visit
 // the original eight GALLERY Wix asset IDs and matching 1600px/92Q CDN
 // variants; never duplicate the moving carousel or alter preview's order.
 const ariaMosaicCurrent = read("src/components/site/AriaMosaicGallery.tsx");
-const campaignOrder = paidLeadCurrent.slice(paidLeadCurrent.indexOf('{isLiveLead ? <>\n          {pricingSection}'));
+const campaignOrder = paidLeadCurrent.slice(paidLeadCurrent.indexOf('{isLiveLead ? <>\n          {firstVisitSection}'));
 assert(campaignOrder.includes('<AriaMosaicGallery paidLead />') &&
        campaignOrder.indexOf('{benefitsSection}') < campaignOrder.indexOf('<AriaMosaicGallery paidLead />') &&
        ariaMosaicCurrent.includes('GALLERY.slice(0, 8)') &&
@@ -367,9 +367,10 @@ assert(hero.includes('<Reviews variant="hero" language={language} manualPairs re
        paid.includes('data-paid-hero-inline') && paid.includes('{heroFormSection}</div>') &&
        paidLeadCurrent.includes('<div data-paid-hero-reviews>{upperLeadReviews}</div>\n              <div data-aria-lead-form-spacing') &&
        campaignOrder.indexOf('{pricingSection}') < campaignOrder.indexOf('<Reviews variant="after-pricing" reviewGroup="lower" />') &&
-       campaignOrder.indexOf('<Reviews variant="after-pricing" reviewGroup="lower" />') < campaignOrder.indexOf('{firstVisitSection}') &&
+       campaignOrder.indexOf('{paidVisitForm}') < campaignOrder.indexOf('{pricingSection}') &&
+       campaignOrder.indexOf('<Reviews variant="after-pricing" reviewGroup="lower" />') < campaignOrder.indexOf('{leadPhotoGallery}') &&
        paidLeadCurrent.includes('<Reviews variant="lead" reviewGroup="upper" />') &&
-       english.includes('<Pricing interestMode homeLayout language="en" />\n      <Reviews variant="after-pricing" language="en" reviewGroup="lower" />\n      <FriendshipApplication language="en" />') &&
+       english.includes('<FirstVisit language="en" />\n      <Pricing interestMode homeLayout language="en" />\n      <Reviews variant="after-pricing" language="en" reviewGroup="lower" />') &&
        campaignOrder.indexOf('{paidVisitForm}') > campaignOrder.indexOf('{firstVisitSection}') &&
        campaignOrder.indexOf('{paidVisitForm}') < campaignOrder.indexOf('{leadPhotoGallery}'),
        "Compact campaign enquiry follows reviews in stable markup; pricing and photos keep the approved order");
@@ -409,7 +410,7 @@ assert(hero.includes('data-home-hero-photo={index + 1}') &&
 // the existing gallery immediately after Why Chvostikovo + About.
 const homePage = read("src/routes/index.tsx");
 assert(homePage.indexOf('<About homeLayout />') < homePage.indexOf('<DaycarePhotoCarousel />') &&
-       homePage.indexOf('<DaycarePhotoCarousel />') < homePage.indexOf('<Pricing interestMode homeLayout />') &&
+       homePage.indexOf('<DaycarePhotoCarousel />') < homePage.indexOf('<HomePuppyPerspective />') &&
        homePage.split('<DaycarePhotoCarousel />').length === 2,
        "Existing carousel belongs just below the Home Why/About sequence, once only");
 assert(hero.includes('hero-cta-primary min-h-[46px]') &&
@@ -447,7 +448,8 @@ assert(switchSource.includes('Link') && switchSource.includes('preload="intent"'
 assert(hero.includes("data-home-hero-desktop-phone") && hero.includes("PHONE_PRETTY") && hero.includes("home_hero_phone_desktop") && hero.includes("en_hero_phone_desktop"), "Desktop Hero phone must show canonical number and separate tracking source");
 
 assert(header.includes('<MobileDock desktopHome onApplicationOpen=') && english.includes('variant="en" desktopHome'),"SK/EN home reuses one desktop dock");
-assert(css.includes('body:has([data-desktop-home-dock])') && css.includes('data-desktop-floating="true"'),"Desktop dock reserves a real slot and floats only on home");
+assert(oneRowCss.includes('position: fixed;\n    bottom: 12px;') && dock.includes('data-desktop-floating="true"') && !dock.includes('setDesktopFloating'), "SK/EN desktop dock is fixed on arrival without scroll-dependent state");
+assert(css.includes('[data-state="open"]:not(.one-row-menu)') && oneRowCss.includes('z-index: 54; background:'), "More menu keeps its desktop dock visible while other dialogs retain their own layer");
 
 assert(oneRowCss.includes('justify-content: space-between') && oneRowCss.includes('data-one-row-desktop-only') && dock.includes('one-row-phone-desktop'), "Desktop shows a single navigation row with phone, language and additional direct sections");
 assert(oneRowCss.includes('.mobile-dock[data-one-row-dock] .mobile-dock-item.is-active') && oneRowCss.includes('background: #fff'), "Current section retains the separate white chip in both languages");

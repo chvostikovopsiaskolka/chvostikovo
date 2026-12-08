@@ -651,10 +651,10 @@ export function AriaPreviewPage() {
         </section>
 
         {isLiveLead ? <>
-          {pricingSection}
-          <Reviews variant="after-pricing" reviewGroup="lower" />
           {firstVisitSection}
           {paidVisitForm}
+          {pricingSection}
+          <Reviews variant="after-pricing" reviewGroup="lower" />
           {leadPhotoGallery}
           {caretakersSection}
           {puppyChecker}

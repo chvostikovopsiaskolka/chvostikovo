@@ -44,7 +44,20 @@
   box-shadow: inset 0 1px rgb(255 255 255 / 70%), 0 3px 8px rgb(105 35 79 / 15%);
   cursor: pointer;
 }
-.daycare-price-cta:hover { background: #ffd5e9; }
+@media (hover: hover) and (pointer: fine) {
+  .daycare-price-cta:hover { background: #ffd5e9; box-shadow: 0 6px 13px rgb(105 35 79 / 23%); }
+}
+.daycare-price-cta:active {
+  background: #ffcde5;
+  box-shadow: inset 0 2px 6px rgb(105 35 79 / 18%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .daycare-price-cta { transition: transform 150ms ease-out, background-color 150ms ease-out, box-shadow 150ms ease-out; }
+  @media (hover: hover) and (pointer: fine) {
+    .daycare-price-cta:hover { transform: translateY(-1px) scale(1.02); }
+  }
+  .daycare-price-cta:active { transform: scale(.97); transition-duration: 80ms; }
+}
 .daycare-price-cta-arrow {
   display: grid;
   place-items: center;
@@ -77,4 +90,14 @@
 }
 @media (min-width: 640px) {
   .daycare-taxi-card { width: calc((100% - 16px) / 2); }
+}
+@media (min-width: 1024px) {
+  .daycare-price-included ul { gap: 12px; margin-top: 12px; }
+  .daycare-price-included li { gap: 8px; line-height: 1.4; }
+  .daycare-taxi-card {
+    width: min(30rem, 63%);
+    /* Percent padding uses the parent width; reserve 47% of the card for the image. */
+    padding-inline: 22px min(29.6%, 14.1rem);
+  }
+  .daycare-taxi-card img { width: 43%; right: 3%; }
 }

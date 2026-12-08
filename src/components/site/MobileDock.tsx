@@ -33,33 +33,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
   const [activeSection, setActiveSection] = useState("top");
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [hydrated, setHydrated] = useState(false);
-  const desktopDockRef = useRef<HTMLElement>(null);
-  const [desktopFloating, setDesktopFloating] = useState(false);
   useEffect(() => { setHydrated(true); }, []);
-  // The desktop slot follows Hero reviews in normal flow. Keep its reserved
-  // height when the bar floats so the next section never jumps.
-  useEffect(() => {
-    if (!desktopHome || !homeDock) return;
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const slot = desktopDockRef.current;
-      if (!slot || window.innerWidth < 1024) { setDesktopFloating(false); return; }
-      const rect = slot.getBoundingClientRect();
-      const slotBelowViewport = rect.bottom > window.innerHeight - 8;
-      // The phone and navigation must be reachable on arrival in both languages.
-      // Preserve the in-flow slot when it fits, then float as the visitor explores.
-      setDesktopFloating(slotBelowViewport || window.scrollY > 24);
-    };
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
-    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(schedule) : undefined;
-    if (desktopDockRef.current) observer?.observe(desktopDockRef.current);
-    observer?.observe(document.documentElement);
-    update();
-    window.addEventListener("scroll", schedule, {passive:true});
-    window.addEventListener("resize", schedule);
-    return () => { observer?.disconnect(); window.removeEventListener("scroll", schedule); window.removeEventListener("resize", schedule); if(frame) cancelAnimationFrame(frame); };
-  }, [desktopHome, homeDock, variant]);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const navigatingRef = useRef(false);
 
@@ -312,8 +286,8 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
         if (open) navigatingRef.current = false;
         setMenuOpen(open);
       }}>
-        <nav ref={desktopDockRef} className="mobile-dock" data-one-row-dock data-variant={variant} data-home-dock={homeDock || undefined} data-sk-home-dock={skHomeSurface || undefined}
-          data-desktop-home-dock data-desktop-floating={desktopFloating ? "true" : "false"} data-hydrated={hydrated ? "true" : "false"}
+        <nav className="mobile-dock" data-one-row-dock data-variant={variant} data-home-dock={homeDock || undefined} data-sk-home-dock={skHomeSurface || undefined}
+          data-desktop-home-dock data-desktop-floating="true" data-hydrated={hydrated ? "true" : "false"}
           aria-label={english ? "Main navigation" : "Hlavná navigácia"}>
           <div className="mobile-dock-bar">
             <img data-desktop-dock-logo src={logo} alt="Chvostíkovo" width={108} height={26} />
@@ -365,7 +339,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
 
   return (
     <>
-      <nav ref={desktopDockRef} className="mobile-dock" data-variant={variant} data-home-dock={homeDock || undefined} data-sk-home-dock={skHomeSurface || undefined} data-desktop-home-dock={desktopHome && homeDock || undefined} data-desktop-floating={desktopFloating ? "true" : "false"} data-hydrated={hydrated ? "true" : "false"} aria-label={english ? "Main navigation" : "Hlavná navigácia"}>
+      <nav className="mobile-dock" data-variant={variant} data-home-dock={homeDock || undefined} data-sk-home-dock={skHomeSurface || undefined} data-desktop-home-dock={desktopHome && homeDock || undefined} data-hydrated={hydrated ? "true" : "false"} aria-label={english ? "Main navigation" : "Hlavná navigácia"}>
         {!homeDock && <button
             type="button"
             className="mobile-dock-back-top"
