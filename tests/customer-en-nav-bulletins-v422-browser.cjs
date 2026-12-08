@@ -83,15 +83,17 @@ async function customerUpdateV477(browser,engine,dogs,width){
     const groups=[...el.closest('.design-selected-day').querySelectorAll('.taxi-switch-v479')];
     return groups.map(g=>({
      width:g.getBoundingClientRect().width,scroll:g.scrollWidth,client:g.clientWidth,
+     withinRow:g.getBoundingClientRect().left>=g.closest('.design-selected-day').getBoundingClientRect().left&&g.getBoundingClientRect().right<=g.closest('.design-selected-day').getBoundingClientRect().right,
      labels:[...g.querySelectorAll('button > span')].map(c=>{
       const r=document.createRange();r.selectNodeContents(c);
       const b=c.parentElement.getBoundingClientRect(),t=r.getBoundingClientRect();
-      return {text:c.textContent,nowrap:getComputedStyle(c).whiteSpace==='nowrap',left:t.left-b.left,right:b.right-t.right,height:b.height};
+      return {text:c.textContent,nowrap:getComputedStyle(c).whiteSpace==='nowrap',left:t.left-b.left,right:b.right-t.right,height:b.height,width:b.width};
      })
     }));
    });
    assert.equal(transport.length,dogs);
-   assert(transport.every(g=>g.width<=150&&g.scroll<=g.client+1&&g.labels.length===2&&g.labels.every(label=>label.nowrap&&label.height>=44&&label.left>=0&&label.right>=0)),
+   const maxSwitchWidth=dogs===2&&lang==='en'?172:150;
+   assert(transport.every(g=>g.withinRow&&g.width<=maxSwitchWidth&&g.scroll<=g.client+1&&g.labels.length===2&&g.labels.every(label=>label.nowrap&&label.width>=44&&label.height>=44&&label.left>=0&&label.right>=0)),
     'compact transport labels fit their own tap targets: '+JSON.stringify({dogs,width,lang,transport}));
    const activeDockOrange=await page.locator('#navBooking').evaluate(el=>getComputedStyle(el).backgroundColor);
    assert.equal(activeDockOrange,'rgb(204, 73, 5)','dock and booking use the unified light selection');
