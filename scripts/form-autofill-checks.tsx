@@ -62,6 +62,17 @@ function consent(marketing: boolean) {
   dom.document.cookie = "_fbp=fb.1.123.test; path=/";
   dom.document.cookie = "_fbc=fb.1.123.test; path=/";
 }
+async function advanceGuidedContact(form: HTMLFormElement) {
+  assert(!form.querySelector('input[autocomplete="name"],input[type="tel"],input[type="email"]'), "Personal contact inputs must be absent before the dog step");
+  const breed=form.querySelector<HTMLInputElement>('[data-lead-dog-step] input[name="plemeno"]')!;
+  assert(breed?.required,"The guided enquiry starts with required dog details");
+  breed.value="Labrador";
+  const next=form.querySelector<HTMLButtonElement>('[data-lead-dog-step] button[type="submit"]')!;
+  await React.act(async () => next.click());
+  assert.equal(form.getAttribute('data-lead-step'),'2',"Dog details advance to the contact step");
+  assert(form.querySelector('[data-lead-contact-step] input[autocomplete="name"]'),"Contact appears only on step 2");
+  assert(!requests.some(r=>r.url.endsWith('/web-form-submit') || r.body.event_name==='form_attempt' || r.body.event_name==='form_submit'),"Dog step must not submit or report a conversion");
+}
 let passed = 0;
 try {
   for (const test of cases) for (const marketing of [false, true]) for (const raw of formats) for (const mode of ["silent-autofill", "input-event"]) {
@@ -77,16 +88,9 @@ try {
     const root = createRoot(container as any);
     await React.act(async () => root.render(test.component));
     const form = container.querySelector("form")!;
-    if (form.hasAttribute("data-lead-step-form")) {
-      const interest = form.querySelector<HTMLInputElement>('input[type="radio"][name="zaujem"], input[type="radio"][name="interest"]')!;
-      await React.act(async () => interest.click());
-      const next = [...form.querySelectorAll("button")].find((button) => /^(Pokračovať|Continue)$/.test(button.textContent?.trim() || ""));
-      assert(next && !next.disabled, `${test.name}: guided form did not enable Continue`);
-      await React.act(async () => next!.click());
-      assert(form.querySelector<HTMLInputElement>('input[name="meno"], input[name="name"]'),
-        `${test.name}: guided form did not advance to contact fields`);
-    }
+    if(form.hasAttribute("data-lead-step-form")) await advanceGuidedContact(form);
     for (const el of form.querySelectorAll("input, textarea, select")) {
+      if(el.closest("[data-lead-dog-step]")) continue;
       if (el instanceof dom.HTMLSelectElement) {
         if (!el.hasAttribute("data-phone-prefix")) el.value = el.options[1]!.value;
       } else if (el instanceof dom.HTMLInputElement && el.type === "radio") {
@@ -216,14 +220,9 @@ try {
     const root = createRoot(container as any);
     await React.act(async () => root.render(component));
     const form = container.querySelector("form")!;
-    if (form.hasAttribute("data-lead-step-form")) {
-      const interest = form.querySelector<HTMLInputElement>('input[type="radio"][name="zaujem"], input[type="radio"][name="interest"]')!;
-      await React.act(async () => interest.click());
-      const next = [...form.querySelectorAll("button")].find(button => /^(Pokračovať|Continue)$/.test(button.textContent?.trim() || ""));
-      assert(next && !next.disabled, "Guided form must enable Continue after choosing an interest");
-      await React.act(async () => next!.click());
-    }
+    if(form.hasAttribute("data-lead-step-form")) await advanceGuidedContact(form);
     for (const el of form.querySelectorAll("input, textarea, select")) {
+      if(el.closest("[data-lead-dog-step]")) continue;
       if (el instanceof dom.HTMLSelectElement) {
         if (!el.hasAttribute("data-phone-prefix")) el.value = el.options[1]!.value;
       } else if (el instanceof dom.HTMLInputElement && el.type === "radio") {
