@@ -27,6 +27,8 @@ for engine in chromium webkit; do
     echo "Missing browser result: $engine" >&2
     exit 1
   fi
+  read -r name status elapsed < "$report_root/$engine.result"
+  printf '%s result: exit=%s duration=%s\n' "$name" "$status" "$elapsed"
 done
 if [[ -n ${GITHUB_STEP_SUMMARY:-} ]]; then
   {

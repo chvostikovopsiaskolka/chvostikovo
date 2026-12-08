@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "5ad8524d0a0da585d881667b61880b3062d7d8df",
-  "fingerprint": "bf6ab0ad501fb61403347ed14691b6df2678f219baa24a216179f17fa8c79cff",
+  "fingerprint": "a07d3f46fac9722483fedcab88b01ea3bab9cf830344a58dea8820140f5f066a",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "A change to the launch workflow retains both full browser engines and the existing form and dependency gates.",
@@ -32,7 +32,7 @@
     },
     {
       "path": "scripts/run-public-web-browsers.test.cjs",
-      "digest": "cd926b6dbf56c90d9f15e5cb6f8c1b197bb022d7f6e7971425916484148d5766",
+      "digest": "5ea091d4c547d27d9d7b1e6b6e9c4108e19508e3ae79872f843f6b9ba374a50b",
       "status": "updated",
       "securityPreserved": true,
       "approvedContract": "Keep both required engines independent and fail on either failure; expose each exit result and duration.",

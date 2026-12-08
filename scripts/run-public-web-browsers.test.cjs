@@ -26,6 +26,7 @@ for (const [chromium, webkit] of [[0, 0], [17, 0], [0, 23], [17, 23]]) {
       const report = readFileSync(summary, 'utf8');
       assert.match(report, /scope=reviews/);
       for (const [engine, status] of [['chromium', chromium], ['webkit', webkit]]) {
+        assert.match(run.stdout, new RegExp(`^${engine} result: exit=${status} duration=[0-9]+s$`, 'm'));
         assert.match(report, new RegExp(`[|] ${engine} [|] ${status} [|] [0-9]+s [|]`));
         assert.equal(readFileSync(join(dir, 'reports', engine + '.log'), 'utf8'), `[${engine}] ${engine} fixture\n`);
       }
