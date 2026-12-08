@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "23884e035f4951d1b88b69462c7ea06ac777b8f7",
-  "fingerprint": "1aade3a11e5148d025700c7d2568f5f7be190aaf65868f84962404531e061225",
+  "fingerprint": "7a575b427213135252925a4e9f6b29b6bb5b796383201299411f5a439ed51a9e",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared dock and picker plus a private gated visual improvement, retaining both mandatory jobs.",

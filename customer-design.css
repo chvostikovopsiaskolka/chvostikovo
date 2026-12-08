@@ -2894,7 +2894,8 @@ html:not([data-customer-theme=dark]).customer-design #bookingPickerV37{--booking
 }
 html.customer-design #bookingPickerV37 #bookingSelectionTrayV498 .selected-day-single-v499 .taxi-switch-v479{inline-size:100%}
 @media(max-width:350px){
- html.customer-design:lang(sk) #bookingPickerV37 #bookingSelectionTrayV498 .selected-day-single-v499{grid-template-columns:minmax(0,1fr) 108px!important}
+ html.customer-design:lang(sk) #bookingPickerV37 #bookingSelectionTrayV498 .selected-day-single-v499{grid-template-columns:minmax(0,1fr) 118px!important}
+ html.customer-design:lang(sk) #bookingPickerV37 #bookingSelectionTrayV498 .selected-day-single-v499 .selected-pass-badge-v462:not(.selected-pass-uncertain-v499){padding-inline:2px}
 }
 /* The wider paired control must fit the actual label inside its own tap target. */
 html.customer-design #bookingPickerV37 #bookingSelectionTrayV498 .taxi-dog-v459:has(>strong) .taxi-switch-v479{
