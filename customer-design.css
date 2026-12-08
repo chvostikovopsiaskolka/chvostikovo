@@ -2763,3 +2763,33 @@ html[data-customer-theme=dark] #customerPassportV500 .passport-vet-section{backg
 #customerPassportV500 .passport-legacy-vaccines{margin-block-start:12px;width:100%;font-size:.77rem}
 #customerPassportV500 [hidden]{display:none!important}
 html[data-dock-screen=passport] :is(#photoActionsModalV89,#photoCropModal){z-index:12500}
+
+/* Prevention editor: same passport surface, separately gated by the server. */
+#customerPassportV500 [data-passport-prevention]{border-top:1px solid var(--passport-border);padding-top:12px;margin-top:12px}
+#customerPassportV500 [data-passport-prevention] h4{margin:0 0 7px;font-size:.95rem}
+#customerPassportV500 [data-prevention-row]{display:grid;gap:7px;margin:6px 0 0;padding:8px 0;border-bottom:1px solid var(--passport-border);min-width:0}
+#customerPassportV500 [data-prevention-row]:last-child{border-bottom:0}
+#customerPassportV500 [data-prevention-row] strong{font-size:.875rem}
+#customerPassportV500 [data-prevention-row] progress{appearance:none;display:block;width:100%;height:5px;border:0;border-radius:8px;background:var(--passport-track);overflow:hidden}
+#customerPassportV500 [data-prevention-row] progress::-webkit-progress-bar{background:var(--passport-track)}
+#customerPassportV500 [data-prevention-row] progress::-webkit-progress-value{background:var(--passport-fill)}
+#customerPassportV500 [data-prevention-row] progress::-moz-progress-bar{background:var(--passport-fill)}
+#customerPassportV500 [data-prevention-row]:is([data-status=soon],[data-status=expired]){--passport-fill:var(--passport-near)}
+#passportPreventionDialog{width:min(380px,calc(100% - 32px));margin:auto;box-sizing:border-box;border:1px solid #e6d3e0;border-radius:20px;padding:16px;color:#30242c;background:#fff7f9;max-height:calc(100dvh - 32px);overflow:auto}
+html[data-customer-theme=dark] #passportPreventionDialog{background:#352b3b;border-color:#706074;color:#fff4fb;color-scheme:dark}
+#passportPreventionDialog::backdrop{background:#1b1123a8}
+#passportPreventionDialog header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#passportPreventionDialog h2{margin:0;font-size:1.2rem}
+#passportPreventionDialog button{min-height:44px;border:0;border-radius:11px;color:inherit;background:transparent}
+#passportPreventionDialog .prevention-close{width:44px;font-size:24px}
+#passportPreventionDialog .prevention-save{display:block;width:100%;margin-top:12px;background:#a6410d;color:#fff;font-weight:750}
+html[data-customer-theme=dark] #passportPreventionDialog .prevention-save{background:#ff9858;color:#2d190e}
+#passportPreventionDialog button:disabled{opacity:.55}
+#passportPreventionDialog [hidden]{display:none}
+#passportPreventionDialog input[type=date]{display:block;width:100%;min-width:0;min-height:44px;box-sizing:border-box;border-radius:8px}
+#passportPreventionDialog input[type=file]{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+#passportPreventionDialog input[type=file]+label{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;cursor:pointer}
+#passportPreventionDialog :is(button:focus-visible,input[type=file]:focus-visible+label){outline:2px solid currentColor;outline-offset:2px}
+#passportPreventionDialog .prevention-photo{max-height:160px;max-width:100%;object-fit:contain;display:block;margin:8px auto;border-radius:8px}
+#passportPreventionDialog .prevention-photo[hidden]{display:none}
+#passportPreventionDialog .prevention-filename{display:block;overflow-wrap:anywhere}

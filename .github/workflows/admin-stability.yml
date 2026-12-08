@@ -668,6 +668,9 @@ jobs:
           V3_ENGINE=webkit node tests/customer-weight-v415-browser.cjs
           node tests/customer-vaccine-wizard-v470-browser.cjs
           V3_ENGINE=webkit node tests/customer-vaccine-wizard-v470-browser.cjs
+          PASSPORT_PGLITE_PATH="$CODEX_PRIMARY_RUNTIME_NODE_MODULES/@electric-sql/pglite" node tests/customer-passport-prevention-backend.mjs
+          node tests/customer-passport-prevention-browser.cjs
+          V3_ENGINE=webkit node tests/customer-passport-prevention-browser.cjs
           PASSPORT_PGLITE_PATH="$CODEX_PRIMARY_RUNTIME_NODE_MODULES/@electric-sql/pglite" node tests/customer-passport-single-vaccine-browser.mjs
           PASSPORT_PGLITE_PATH="$CODEX_PRIMARY_RUNTIME_NODE_MODULES/@electric-sql/pglite" V3_ENGINE=webkit node tests/customer-passport-single-vaccine-browser.mjs
           node tests/customer-vaccination-actions-v416-browser.cjs
