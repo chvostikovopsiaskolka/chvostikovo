@@ -1,55 +1,51 @@
 {
   "version": 2,
-  "base": "13afc877296cd72ba7d648df3268a12254c887d6",
-  "fingerprint": "a05543ccb8cdf8d9c2b5bcd776a076d43c0e5a80c113cefd1c8d26f14f42e5ff",
+  "base": "754b3c11f1fdf29e116ebcb6742c18ef0cb9e532",
+  "fingerprint": "a9c261f8f89a7dfb8e64850ce76eebf09ed4713415e89b3a07899b7e3103cf94",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared public pricing, CTA, and HOME/EN dock styles; full mandatory checks retained.",
+  "scopeEvidence": "Shared public pricing cards across HOME, EN, LEAD and Puppy, full mandatory checks retained.",
   "context": {
-    "source": "mcp",
+    "source": "github-fallback",
     "project": "chvostikovo",
-    "snapshotSha": "6a76d5668e5491eb25c5cdcb5857c722cfc9ce37",
-    "route": "CHV-HERO",
+    "snapshotSha": "e9f9af4eae840302c4b23e2f232292fa3215e0c4",
+    "route": "no_route",
+    "fallbackReason": "No exact Hive route for price-card styling; read the canonical website UX section, release contract and existing fixtures.",
     "applied": [
       {
         "reference": "01-Chvostikovo/04-Web-stranky-a-UX, QA-SCOPE-01 and public website checked release contract",
-        "decision": "Use existing price cards and CTA. Validate real phone/desktop layout, shared surfaces and untouched prices."
+        "decision": "Use the old diagonal geometry mirrored to the right, reuse the existing checklist and preserve the original CTA and prices."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "4a371fcb1e3f1e543a0d9e073c39b905141e5c0298c339ff8d622e615def1ea3",
+      "digest": "0fc42b39deadfc83725edb2412f1032b02454d67bdc5ffe745afe19c5beb3c28",
       "status": "updated",
       "securityPreserved": true,
-      "approvedContract": "Keep fees, pricing CTA paths, contact and attribution intact; revise only pass styling/copy and feedback.",
-      "evidence": "Existing pricing fixture now checks bottom-right flat pink total, white day rate on plum, one pass-only app callout, equal active chip insets and desktop hover and coarse-pointer press separately, both with reduced-motion checks.",
+      "approvedContract": "Keep fees, pricing CTA paths, contact and attribution intact; revise only pass styling and checklist copy.",
+      "evidence": "Exact pricing fixture asserts right top ribbon and direction, transparent white rate, one ordinary pass-only checklist item and SK punctuation.",
       "assertions": [
         {
           "scenario": "Pass summary and app benefit",
-          "before": "Tilted yellow left ribbon and two separate app benefits.",
-          "after": "Flat pink bottom-right badge and one clear app benefit in a raised panel; total unchanged."
-        },
-        {
-          "scenario": "Primary button and dock",
-          "before": "Pricing only has press scaling; mobile Home outer side inset larger than top.",
-          "after": "Shared authorized CTAs respond without animating reduced motion; mobile HOME/EN active first item has equal left/top insets."
+          "before": "Flat bottom-right badge, rate on a coloured tile, separate raised benefit.",
+          "after": "Sloped corner ribbon at the top right, transparent white daily rate, same app benefit as the last list item."
         }
       ],
       "retained": [
-        "Equal card heights, price and taxi charges, decoration, CTA tappability and contact dialog/no submit side effect, cookies and landing-page separation."
+        "Equal card heights, price and taxi charges, decoration, CTA tappability, contact dialog with no submit side effect, cookies, navigation and landing-page separation."
       ],
       "isolation": {
         "strategy": "after-existing",
-        "evidence": "Assert settled computed styles, then hold click without submitting and restore reduced motion."
+        "evidence": "Assert settled computed styles and the existing shared routes without emitting analytics."
       }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "90c41fed3c2876fa8089137af09ce732061f31442c0cebb59deed9010bc7262b",
       "status": "current",
-      "evidence": "Existing safe fallback and checkout scope inventory unchanged; shared routes require full checks. Structural mobile-dock-contract outside this inventory independently verifies the approved motion selector boundaries."
+      "evidence": "Existing safe fallback and checkout scope inventory unchanged; shared routes require full checks."
     }
   ]
 }

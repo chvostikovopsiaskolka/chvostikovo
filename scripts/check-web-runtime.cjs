@@ -1044,7 +1044,7 @@ async function assertFirstVisitJourney(browser, engine) {
         const singleBenefits=pricing.locator('.daycare-price-card[data-plan="single"] [data-daycare-included] li');
         const passBenefits=pricing.locator('.daycare-price-card[data-plan="pass"] [data-daycare-included] li');
         const appBenefit=pricing.locator('.daycare-price-card[data-plan="pass"] [data-pass-app-benefit][data-price-app-booking]');
-        if(pricingCopy.color!=='rgb(23, 23, 23)'||pricingCopy.minimum||await singleBenefits.count()!==6||await passBenefits.count()!==6||
+        if(pricingCopy.color!=='rgb(23, 23, 23)'||pricingCopy.minimum||await singleBenefits.count()!==6||await passBenefits.count()!==7||
           await pricing.locator('.daycare-price-card[data-plan="single"] [data-pass-app-benefit]').count()!==0||
           await appBenefit.count()!==1||!/Rezervácia miesta a prehľad zostávajúcich vstupov v zákazníckej appke/.test(await appBenefit.textContent()))throw Error('Six shared benefits and one combined app benefit only for the pass '+route);
       }
@@ -1087,13 +1087,16 @@ async function assertFirstVisitJourney(browser, engine) {
                 title=pass?.querySelector('h3'),amount=pass?.querySelector('.daycare-price-amount'),
                 panel=pass?.querySelector('[data-pass-app-benefit]'),included=pass?.querySelector('[data-daycare-included]');
               if(!pass||!badge||!title||!amount||!panel||!included)return false;
-              const box=pass.getBoundingClientRect(),r=badge.getBoundingClientRect(),benefit=panel.getBoundingClientRect();
-              return style(badge).position!=='absolute'&&style(badge).transform==='none'&&style(badge).boxShadow==='none'&&
-                style(badge).backgroundColor==='rgb(184, 46, 127)'&&style(badge).color==='rgb(255, 255, 255)'&&
+              const box=pass.getBoundingClientRect(),r=badge.getBoundingClientRect(),ribbon=badge.firstElementChild,
+                heading=title.getBoundingClientRect(),label=included.querySelector('h4')?.textContent;
+              return style(badge).position==='absolute'&&ribbon&&new DOMMatrix(style(ribbon).transform).b>0&&
+                style(ribbon).backgroundColor==='rgb(184, 46, 127)'&&style(badge).color==='rgb(255, 255, 255)'&&
                 style(title).color==='rgb(255, 255, 255)'&&style(amount).color==='rgb(255, 255, 255)'&&
-                style(amount).backgroundColor==='rgb(128, 51, 87)'&&r.left>=box.left&&r.right<=box.right&&r.bottom<=box.bottom&&
-                benefit.top>=included.getBoundingClientRect().bottom&&r.top>=benefit.bottom&&Math.abs(r.right-benefit.right)<2&&
-                benefit.width>r.width&&panel.scrollWidth<=panel.clientWidth+1&&badge.scrollWidth<=badge.clientWidth+1&&
+                style(amount).backgroundColor==='rgba(0, 0, 0, 0)'&&Math.abs(r.right-box.right)<1&&Math.abs(r.top-box.top)<1&&
+                heading.top>=r.top+r.height*.54&&panel.matches('li')&&panel.parentElement.parentElement===included&&
+                panel===panel.parentElement.lastElementChild&&style(panel).backgroundColor==='rgba(0, 0, 0, 0)'&&
+                style(panel).boxShadow==='none'&&panel.scrollWidth<=panel.clientWidth+1&&
+                label===(isEn?'Included with every visit':'Čo je v cene zahrnuté:')&&
                 (isEn?/200\s*€\s*·\s*10 visits/:/200\s*€\s*·\s*10 vstupov/).test(badge.textContent)&&
                 !pass.querySelector('[data-home-best-value],[data-lead-best-value]');
             })(),
