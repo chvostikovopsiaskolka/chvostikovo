@@ -567,7 +567,7 @@ async function customerBootstrap(user: Json, token: string) {
   return {
     profile,
     dogs,
-    ...(passportDogId ? {passport_vaccine_pilot_dog_id:passportDogId} : {}),
+    ...(passportDogId ? {passport_vaccine_pilot_dog_id:passportDogId,passport_prevention_pilot_dog_id:passportDogId} : {}),
     submissions,
     requests,
     shared_passes_enabled: sharedInfo.enabled === true,
@@ -819,6 +819,86 @@ async function passportVaccine(user: Json, payload: Json, action: string) {
   return json({data:await rest('rpc/portal_submit_passport_vaccine', {method:'POST',body:{
     ...scope, p_upload_id:uploadId, p_valid_until:until, p_previous_valid_until:previous,
   }})});
+}
+
+const PREVENTION_BUCKET = 'passport-prevention-pilot';
+
+async function passportPrevention(user: Json, payload: Json, action: string) {
+  const userId = String(user.id);
+  const dogId = payload.dog_id;
+  // Same verified immutable pilot identity; never enables vaccine writes.
+  if (userId !== Deno.env.get('PASSPORT_VACCINE_PILOT_USER_ID') ||
+      dogId !== Number(Deno.env.get('PASSPORT_VACCINE_PILOT_DOG_ID')) ||
+      !Number.isSafeInteger(dogId) || Number(dogId) <= 0) return fail('Prevencia nie je pre tento účet dostupná.',403);
+  const kind = payload.kind;
+  if (kind !== 'deworming' && kind !== 'external_parasites') return fail('Vyberte typ prevencie.');
+  const [profiles,dogs] = await Promise.all([
+    rest('customer_profiles?user_id=eq.' + encodeURIComponent(userId) + '&select=status&limit=1') as Promise<Array<Json>>,
+    linkedDogs(userId),
+  ]);
+  if (passportPilotDog(user,profiles[0],dogs) !== dogId) return fail('Prevencia nie je pre tento účet dostupná.',403);
+
+  const scope={p_user_id:userId,p_dog_id:dogId,p_kind:kind};
+  const prefix='dogs/' + dogId + '/' + userId + '/' + kind + '/';
+  const safePath=(value:unknown):value is string => typeof value==='string' && value.startsWith(prefix) &&
+    /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\.jpg$/.test(value.slice(prefix.length));
+  const serviceHeaders={apikey:SERVICE_KEY,Authorization:'Bearer ' + SERVICE_KEY,'Content-Type':'application/json'};
+  const storage=SUPABASE_URL + '/storage/v1/object/';
+  const summarize=async (row:Json) => {
+    let photoUrl:string|null=null;
+    if (safePath(row.photo_path)) {
+      try {
+        const response=await fetch(storage + 'sign/' + PREVENTION_BUCKET + '/' + row.photo_path,{
+          method:'POST',headers:serviceHeaders,body:JSON.stringify({expiresIn:300})
+        });
+        if (response.ok) {
+          const body=await response.json() as Json;
+          const signed=String(body.signedURL || body.signedUrl || '');
+          const signedPath='/object/sign/' + PREVENTION_BUCKET + '/' + row.photo_path;
+          const relative='/storage/v1' + signedPath;
+          if (signed.startsWith(signedPath+'?')) photoUrl=SUPABASE_URL + '/storage/v1' + signed;
+          else if (signed.startsWith(SUPABASE_URL+relative+'?')) photoUrl=signed;
+        }
+      } catch { /* The date is saved even if the image's short-lived link can't be refreshed. */ }
+    }
+    return {valid_until:row.valid_until ?? null, updated_at:row.updated_at ?? null, photo_url:photoUrl};
+  };
+  if (action === 'get_passport_prevention') {
+    const current=await rest('rpc/portal_passport_prevention_detail',{method:'POST',body:scope}) as Json;
+    return json({data:await summarize(current)});
+  }
+
+  const until=typeof payload.valid_until === 'string' ? validIsoDate(payload.valid_until) : null;
+  let realDate='';
+  try { if (until) realDate=new Date(until+'T00:00:00.000Z').toISOString().slice(0,10); } catch { /* invalid date */ }
+  if (!until || realDate !== until || until < '1900-01-01') return fail('Skontrolujte dátum platnosti.');
+  let photoPath:string|null=null;
+  if (payload.photo_base64 !== undefined) {
+    const encoded=payload.photo_base64;
+    if (typeof encoded !== 'string' || encoded.length > 1677724 || !/^[A-Za-z0-9+/]+={0,2}$/.test(encoded))
+      return fail('Vyberte fotografiu vo formáte JPEG.');
+    let bytes:Uint8Array;
+    try { bytes=Uint8Array.from(atob(encoded),char=>char.charCodeAt(0)); } catch { return fail('Fotografiu sa nepodarilo načítať.'); }
+    const n=bytes.length;
+    if (n<5 || n>1258291 || bytes[0]!==255 || bytes[1]!==216 || bytes[n-2]!==255 || bytes[n-1]!==217)
+      return fail('Fotografia musí byť platný JPEG do 1,2 MB.');
+    photoPath=prefix + crypto.randomUUID() + '.jpg';
+    const uploaded=await fetch(storage + PREVENTION_BUCKET + '/' + photoPath,{
+      method:'POST',headers:{...serviceHeaders,'Content-Type':'image/jpeg','x-upsert':'false'},body:bytes
+    });
+    if (!uploaded.ok) return fail('Fotografiu sa nepodarilo nahrať.',502);
+  }
+  const saved=await rest('rpc/portal_save_passport_prevention',{method:'POST',
+    body:{...scope,p_valid_until:until,p_photo_path:photoPath}}) as Json;
+  if (safePath(saved.replaced_photo_path) && saved.replaced_photo_path !== saved.photo_path) {
+    try {
+      const removed=await fetch(storage+PREVENTION_BUCKET,{
+        method:'DELETE',headers:serviceHeaders,body:JSON.stringify({prefixes:[saved.replaced_photo_path]})
+      });
+      if (!removed.ok) console.warn('passport prevention: previous photo cleanup pending');
+    } catch { console.warn('passport prevention: previous photo cleanup pending'); }
+  }
+  return json({data:await summarize(saved)});
 }
 
 async function staffPassportVaccine(userId: string, payload: Json, action: string) {
@@ -1375,7 +1455,10 @@ Deno.serve(async (req: Request) => {
     if(rawBody.length>9_000_000)return fail('Požiadavka je príliš veľká.',413);
     let body:Json={};try{body=JSON.parse(rawBody)}catch{}
     const action = String(body.action || '');
-    if(!staff){const scope=action==='send_message'?'message_user':action.startsWith('upload_')?'upload_user':'mutation_user';const limited=await securityLimitV336(req,scope,String(user.id),SUPABASE_URL,SERVICE_KEY,CORS);if(limited)return limited;}
+    if(!staff){const scope=action==='send_message'?'message_user':(action.startsWith('upload_')||(action==='save_passport_prevention'&&body.photo_base64!==undefined))?'upload_user':'mutation_user';const limited=await securityLimitV336(req,scope,String(user.id),SUPABASE_URL,SERVICE_KEY,CORS);if(limited)return limited;}
+    if (action === 'get_passport_prevention' || action === 'save_passport_prevention') {
+      return await passportPrevention(user,body,action);
+    }
     if (action === 'get_passport_vaccine' || action === 'upload_passport_vaccine_proof' || action === 'submit_passport_vaccine') {
       return await passportVaccine(user, body, action);
     }

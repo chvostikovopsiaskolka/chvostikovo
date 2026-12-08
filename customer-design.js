@@ -533,10 +533,106 @@
     document.body.append(dialog);dialog.showModal();
     if(enabled)mountPassportVaccineUpdate(dialog,entry,dog);
   }
+  function passportPreventionAllowed(dog){
+    return Number.isSafeInteger(dog?.id)&&dog.id===state.data?.passport_prevention_pilot_dog_id&&dog.id===passportDogV500()?.id;
+  }
+  function mountPassportPrevention(section,dog){
+    if(!section||!passportPreventionAllowed(dog))return;
+    const tr=passportCopyV500,account=bellaAccountV450();
+    const current=()=>section.isConnected&&account===bellaAccountV450()&&passportPreventionAllowed(dog);
+    const day=value=>{
+      if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return null;
+      const parsed=new Date(value+'T12:00:00Z');
+      return Number.isFinite(parsed.getTime())&&parsed.toISOString().slice(0,10)===value?value:null;
+    };
+    const update=(row,data)=>{
+      const progress=row.querySelector('progress'),title=row.querySelector('strong').textContent;
+      const valid=day(data?.valid_until),start=day(data?.updated_at?.slice(0,10)),today=bratislavaToday();
+      const elapsed=(left,right)=>Date.parse(left+'T12:00:00Z')-Date.parse(right+'T12:00:00Z');
+      const amount=!valid?0:valid<today?100:start&&start<valid?Math.max(0,Math.min(100,elapsed(today,start)/elapsed(valid,start)*100)):0;
+      progress.value=Math.round(amount);
+      row.dataset.status=!valid?'missing':valid<today?'expired':elapsed(valid,today)<=7*86400000?'soon':'valid';
+      progress.setAttribute('aria-label',title+' · '+(!valid?tr('Platnosť nie je zadaná','No validity date recorded'):tr('Priebeh platnosti','Validity progress')));
+    };
+    for(const row of section.querySelectorAll('[data-prevention-row]')){
+      const button=row.querySelector('button'),kind=row.dataset.preventionRow,title=row.querySelector('strong').textContent;
+      const request=(action,values={})=>api({action,dog_id:dog.id,kind,...values});
+      let revision=0;
+      const refresh=async()=>{
+        const stamp=++revision;
+        try{
+          const {data}=await request('get_passport_prevention');
+          if(current()&&revision===stamp)update(row,data);
+        }catch(_){/* The editor retries with an explicit load error if needed. */}
+      };
+      button.onclick=()=>{
+        if(!current()||byId('passportPreventionDialog')||byId('passportVaccineDialogV503'))return;
+        const dialog=document.createElement('dialog');dialog.id='passportPreventionDialog';
+        dialog.setAttribute('aria-labelledby','passportPreventionTitle');
+        dialog.innerHTML=`<header><h2 id="passportPreventionTitle"></h2><button type="button" class="prevention-close" aria-label="${tr('Zavrieť','Close')}">×</button></header>
+          <div class="prevention-message" role="status"></div>
+          <form hidden>
+            <label for="passportPreventionDate">${tr('Dátum platnosti','Validity date')}</label>
+            <input id="passportPreventionDate" type="date" required>
+            <img class="prevention-photo" referrerpolicy="no-referrer" alt="${tr('Aktuálna fotka','Current photo')}" hidden>
+            <input id="passportPreventionFile" type="file" accept="image/*">
+            <label for="passportPreventionFile">${tr('Vybrať fotografiu (nepovinné)','Choose photo (optional)')}</label>
+            <span class="prevention-filename"></span>
+            <button type="submit" class="prevention-save">${tr('Uložiť','Save')}</button>
+          </form>`;
+        dialog.querySelector('h2').textContent=title;
+        const form=dialog.querySelector('form'),date=dialog.querySelector('input[type=date]'),file=dialog.querySelector('input[type=file]');
+        const image=dialog.querySelector('img'),message=dialog.querySelector('[role=status]'),close=dialog.querySelector('.prevention-close');
+        const submit=dialog.querySelector('[type=submit]');
+        const here=()=>dialog.isConnected&&dialog.open&&current();
+        let busy=false;
+        close.onclick=()=>{if(!busy)dialog.close();};
+        dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault();});
+        dialog.addEventListener('close',()=>{dialog.remove();if(current())button.focus({preventScroll:true});},{once:true});
+        file.onchange=()=>{dialog.querySelector('.prevention-filename').textContent=file.files[0]?.name||'';};
+        image.onerror=()=>{image.hidden=true;};
+        document.body.append(dialog);dialog.showModal();
+        message.textContent=tr('Načítavam…','Loading…');
+        const stamp=++revision;
+        request('get_passport_prevention').then(({data})=>{
+          if(!here())return;
+          if(stamp===revision)update(row,data);
+          date.value=day(data?.valid_until)||'';
+          if(typeof data?.photo_url==='string'&&data.photo_url.startsWith('https://')){
+            image.src=data.photo_url;image.hidden=false;
+          }
+          message.textContent='';form.hidden=false;date.focus();
+        }).catch(()=>{if(here())message.textContent=tr('Záznam sa nepodarilo načítať. Zavrite ho a skúste znova.','Could not load the record. Close and try again.');});
+        form.onsubmit=async e=>{
+          e.preventDefault();const valid=day(date.value);
+          if(!here()||busy||!valid)return;
+          const selected=file.files[0];busy=true;submit.disabled=close.disabled=date.disabled=file.disabled=true;
+          message.textContent=tr('Ukladám…','Saving…');
+          try{
+            let proof={};
+            if(selected){
+              const {dataUrl}=await v105PrepareProof(selected);
+              proof={photo_base64:dataUrl.replace(/^data:image\/jpeg;base64,/,'')};
+            }
+            if(!here())return;
+            const {data}=await request('save_passport_prevention',{valid_until:valid,...proof});
+            if(!here())return;
+            ++revision;update(row,data);busy=false;dialog.close();
+          }catch(_){
+            if(here())message.textContent=tr('Záznam sa nepodarilo uložiť. Skúste znova.','Could not save the record. Try again.');
+          }finally{
+            busy=false;if(here())submit.disabled=close.disabled=date.disabled=file.disabled=false;
+          }
+        };
+      };
+      void refresh();
+    }
+  }
   let passportReturnV500=null,passportAppWasInertV500=false;
   function closePassportV500(restoreFocus=true){
     const page=byId('customerPassportPageV500');if(!page)return;
     byId('passportVaccineDialogV503')?.remove();
+    byId('passportPreventionDialog')?.remove();
     page.remove();
     if(dockRootV500.dataset.dockScreen==='passport')delete dockRootV500.dataset.dockScreen;
     byId('bookingDockDogV485')?.removeAttribute('aria-current');
@@ -696,8 +792,14 @@
         </article>`;
       }).join('')}
       <button class="passport-legacy-vaccines" type="button" data-passport-action="legacy-vaccines">${tr('Pôvodný formulár očkovaní','Original vaccination form')}</button>
-      </section>
-      <section><h3>${tr('Prevencia','Prevention')}</h3><div class="passport-preview-row">${tr('Odčervenie','Deworming')} <small>${tr('Pripravujeme','Coming later')}</small></div><div class="passport-preview-row">${tr('Kliešte a blchy','Ticks and fleas')} <small>${tr('Pripravujeme','Coming later')}</small></div></section>
+      ${passportPreventionAllowed(dog)?`<div data-passport-prevention><h4>${tr('Prevencia','Prevention')}</h4>
+        ${[['deworming','Odčervenie','Deworming'],['external_parasites','Kliešte a blchy','Ticks and fleas']].map(([key,sk,en])=>`
+          <article data-prevention-row="${key}" data-status="missing">
+            <strong>${tr(sk,en)}</strong><progress max="100" value="0" aria-label="${tr(sk,en)} · ${tr('Priebeh platnosti','Validity progress')}"></progress>
+            <button type="button" class="passport-vaccine-cta" aria-label="${tr('Aktualizovať','Update')} · ${tr(sk,en)}">${tr('Aktualizovať','Update')}</button>
+          </article>`).join('')}
+        </div>`:''}</section>
+      ${passportPreventionAllowed(dog)?'':`<section><h3>${tr('Prevencia','Prevention')}</h3><div class="passport-preview-row">${tr('Odčervenie','Deworming')} <small>${tr('Pripravujeme','Coming later')}</small></div><div class="passport-preview-row">${tr('Kliešte a blchy','Ticks and fleas')} <small>${tr('Pripravujeme','Coming later')}</small></div></section>`}
       <section class="passport-vet-section"><div class="passport-heading"><h3>${tr('Môj veterinár','My vet')}</h3><small>${tr('Pripravujeme','Coming later')}</small></div>
         <dl class="passport-vet">${field('Názov ambulancie','Clinic name','')}${field('Adresa ambulancie','Clinic address','')}${field('Telefón na recepciu','Reception phone','')}</dl>
       </section>
@@ -716,6 +818,7 @@
       const current=passportDogV500();
       if(current?.id===dog.id)showPassportVaccineV503(passportVaccineEntriesV503(current,bratislavaToday()).find(item=>item.key===btn.dataset.passportVaccine));
     });
+    mountPassportPrevention(root.querySelector('[data-passport-prevention]'),dog);
     bindPassportReminders(root,dog);
     root.querySelectorAll('[data-passport-action]:not([data-passport-action=reminders])').forEach(btn=>btn.addEventListener('click',()=>{
       if(!passportDogV500())return;
@@ -734,6 +837,10 @@
   }
   function syncPassportV500(){
     const dog=passportDogV500();
+    const prevention=byId('customerPassportV500')?.querySelector('[data-passport-prevention]');
+    if(prevention&&!passportPreventionAllowed(dog)){
+      byId('passportPreventionDialog')?.remove();prevention.remove();
+    }
     const profileRoot=byId('bookingDogProfile');
     const host=profileRoot?.classList.contains('dual-dog-v241')
       ? profileRoot.querySelector('[data-dog-panel="'+Number(dog?.id)+'"] .dual-dog-info-v254')
