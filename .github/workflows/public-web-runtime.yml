@@ -22,9 +22,9 @@ jobs:
     # Version-pinned official image provides browser binaries and all system libraries without fragile apt mirror fetches.
     container:
       image: mcr.microsoft.com/playwright:v1.56.1-noble
-    # Browser installation can exceed 10 minutes on a cold GitHub runner.
-    # Keep full Chromium + WebKit regression coverage and give it enough time.
-    timeout-minutes: 25
+    # Keep both complete browser regressions. A full workflow hit the 25 min cap
+    # before either buffered report was available; retain a bounded 35 min budget.
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
@@ -129,6 +129,7 @@ jobs:
           python3 -m http.server 4173 --directory dist/client > /tmp/web-runtime-server.log 2>&1 &
           for attempt in $(seq 1 30); do curl --fail --silent http://127.0.0.1:4173/ > /dev/null && break; sleep 1; done
       - name: Verify hydrated pages in Chromium and Safari WebKit
+        shell: bash
         env:
           IMPACT_BASE: ${{ github.event.pull_request.base.sha || github.sha }}
           IMPACT_HEAD: ${{ github.sha }}
@@ -139,21 +140,16 @@ jobs:
         # Keep the original required job identity. Both engines have independent
         # output directories and processes; neither success can mask a failure.
         run: |
+          set -o pipefail
           start=$SECONDS
-          RUNTIME_ENGINE=chromium RUNTIME_REPORT_DIR=runtime-report/chromium node scripts/check-web-runtime.cjs > /tmp/chromium-runtime.log 2>&1 &
+          (RUNTIME_ENGINE=chromium RUNTIME_REPORT_DIR=runtime-report/chromium node scripts/check-web-runtime.cjs 2>&1 | sed -u 's/^/[chromium] /' | tee /tmp/chromium-runtime.log) &
           chromium_pid=$!
-          RUNTIME_ENGINE=webkit RUNTIME_REPORT_DIR=runtime-report/webkit node scripts/check-web-runtime.cjs > /tmp/webkit-runtime.log 2>&1 &
+          (RUNTIME_ENGINE=webkit RUNTIME_REPORT_DIR=runtime-report/webkit node scripts/check-web-runtime.cjs 2>&1 | sed -u 's/^/[webkit] /' | tee /tmp/webkit-runtime.log) &
           webkit_pid=$!
           chromium_status=0
           webkit_status=0
           wait "$chromium_pid" || chromium_status=$?
           wait "$webkit_pid" || webkit_status=$?
-          echo "::group::Chromium results"
-          cat /tmp/chromium-runtime.log
-          echo "::endgroup::"
-          echo "::group::WebKit results"
-          cat /tmp/webkit-runtime.log
-          echo "::endgroup::"
           echo "Chromium status=$chromium_status; WebKit status=$webkit_status"
           # A failing left-hand command in an && list does not stop bash -e.
           if [ "$chromium_status" -ne 0 ] || [ "$webkit_status" -ne 0 ]; then

@@ -4,7 +4,7 @@ import { DantePricingCallout } from "./DantePricingCallout";
 import { EnglishInquiryForm } from "./EnglishInquiryForm";
 import { HOME_PRIMARY_FAQ_EN } from "@/content/home-faq-en";
 import { useState, type ReactNode } from "react";
-import { Syringe, PawPrint, Droplets, HeartPulse, Check, Plus, Minus, Car, CalendarDays } from "lucide-react";
+import { Syringe, PawPrint, Droplets, HeartPulse, Check, Plus, Minus, Car, CalendarDays, ArrowRight } from "lucide-react";
 import { FormDialog } from "./FormDialog";
 import { HomeFaqContactForm, LongForm } from "./Forms";
 import { LeadStepForm } from "./LeadStepForm";
@@ -186,14 +186,26 @@ export function FirstVisitInlineForm({ language = "sk", id = "prva-navsteva-form
   </div>;
 }
 
-const INCLUDED_EN = [
-  "Professional and safe daytime care",
-  "Walks and an outdoor run of up to 80 m²",
-  "An active day, games and fun with friends",
-  "A family environment and all-day supervision",
-  "Individual attention for every dog",
-  "Drinking water and healthy treats",
-];
+const PRICE_BENEFITS = {
+  sk: [
+    ["Profesionálne a bezpečné", " denné stráženie"],
+    ["Rodinné prostredie a celodenný dohľad", ""],
+    ["Prechádzky a výbeh", " s rozlohou až 80 m²"],
+    ["Aktívny deň, hry", " a šantenie s kamošmi"],
+    ["Individuálny prístup", " ku každému psíkovi"],
+    ["Pitný režim", " a zdravé mlsky"],
+    ["Rezervácia miesta", " prostredníctvom zákazníckej appky"],
+  ],
+  en: [
+    ["Professional and safe", " daytime care"],
+    ["A family environment and all-day supervision", ""],
+    ["Walks and an outdoor run", " of up to 80 m²"],
+    ["An active day, games", " and fun with friends"],
+    ["Individual attention", " for every dog"],
+    ["Drinking water", " and healthy treats"],
+    ["Reserve a spot", " through the customer app"],
+  ],
+} as const;
 
 export function DaycarePricingCards({ campaign = false, language = "sk", onInterest }: {
   campaign?: boolean;
@@ -201,8 +213,11 @@ export function DaycarePricingCards({ campaign = false, language = "sk", onInter
   onInterest: (plan: "single" | "pass") => void;
 }) {
   const en = language === "en";
-  const included = en ? INCLUDED_EN : INCLUDED.filter((item) => item !== "Fotky a videá z priebehu dňa");
+  const included = PRICE_BENEFITS[language];
   return (<div data-home-prices={!campaign || undefined} data-lead-prices={campaign || undefined} className="daycare-price-grid grid">
+    <div className="daycare-price-paws" aria-hidden="true">
+      <PawPrint /><PawPrint /><PawPrint /><PawPrint />
+    </div>
     {PRICING.map((item) => {
       const plan = item.highlight ? "pass" : "single";
       return <article key={plan} data-home-price-card={!campaign ? plan : undefined} data-lead-price-card={campaign ? plan : undefined}
@@ -215,15 +230,16 @@ export function DaycarePricingCards({ campaign = false, language = "sk", onInter
           {item.highlight && <p data-home-pass-total={!campaign || undefined} data-lead-pass-total={campaign || undefined}><strong>{item.price.replace(" ", "\u00a0")}</strong> · {en ? "10 visits" : "10 vstupov"}</p>}
         </div>
         <button type="button" className="daycare-price-cta" data-daycare-price-cta={plan} onClick={() => onInterest(plan)}>
-          {en ? "Enquire about daycare" : "Mám záujem o škôlku"}
+          <span>{en ? "Enquire about daycare" : "Mám záujem o škôlku"}</span>
+          <span className="daycare-price-cta-arrow" aria-hidden="true"><ArrowRight size={17} /></span>
         </button>
         {item.highlight && <p data-home-best-value={!campaign || undefined} data-lead-best-value={campaign || undefined} className="daycare-price-saving">
           {en ? "Save €50 compared with 10 single visits" : "Ušetríte 50 € oproti 10 jednorazovým vstupom"}
         </p>}
         <div data-daycare-included className="daycare-price-included">
           <h4>{en ? "Included with every visit" : "Čo je v cene zahrnuté"}</h4>
-          <ul>{included.map((feature) => <li key={feature}><Check size={14} aria-hidden="true" /><span>{feature}</span></li>)}
-            {item.highlight && <li data-pass-app-benefit><Check size={14} aria-hidden="true" /><span>{en ? "See used and remaining visits in the customer app." : "Využité aj zostávajúce vstupy vidíte v zákazníckej appke."}</span></li>}
+          <ul>{included.map(([label, detail], i) => <li key={label} data-price-app-booking={i === included.length - 1 || undefined}><Check size={14} aria-hidden="true" /><span><strong>{label}</strong>{detail}</span></li>)}
+            {item.highlight && <li data-pass-app-benefit><Check size={14} aria-hidden="true" /><span>{en ? <><strong>See used and remaining visits</strong> in the customer app.</> : <><strong>Využité aj zostávajúce vstupy</strong> vidíte v zákazníckej appke.</>}</span></li>}
           </ul>
         </div>
       </article>;

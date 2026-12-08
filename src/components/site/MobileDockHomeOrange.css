@@ -117,7 +117,7 @@ body.site-brand .mobile-dock[data-home-dock] .mobile-dock-bar :is(a, button):foc
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 75%), 0 4px 16px rgb(38 50 43 / 12%) !important;
 }
 .mobile-dock[data-one-row-dock] .mobile-dock-item {
-  min-height: 48px;
+  min-height: 44px;
   min-width: 44px;
   gap: 2px;
   padding: 2px;
@@ -132,20 +132,43 @@ body.site-brand .mobile-dock[data-home-dock] .mobile-dock-bar :is(a, button):foc
   box-shadow: inset 0 0 0 1px var(--one-row-edge);
 }
 .mobile-dock[data-one-row-dock] [data-language-switch] {
-  background: #ffe4ba;
-  padding: 1px;
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+  padding: 0;
   align-self: center;
-  box-shadow: inset 0 0 0 1px var(--one-row-edge);
+}
+.mobile-dock[data-one-row-dock] [data-language-switch]::before {
+  content: "";
+  position: absolute;
+  inset: 10px 6px;
+  border-radius: 999px;
+  background: rgb(255 242 217 / 68%);
+  box-shadow: inset 0 0 0 1px rgb(123 66 27 / 21%);
+  pointer-events: none;
+  z-index: -1;
 }
 .mobile-dock[data-one-row-dock] [data-language-switch] a {
   min-width: 44px;
   min-height: 44px;
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+  box-shadow: none;
   padding: 0;
+  font-size: 11px;
   color: var(--one-row-ink);
 }
-.mobile-dock[data-one-row-dock] [data-language-switch] a[aria-current="page"] {
-  background: var(--one-row-edge);
-  color: white;
+.mobile-dock[data-one-row-dock] [data-language-switch] a[aria-current="page"] { color: #542f1f; }
+.mobile-dock[data-one-row-dock] [data-language-switch] a[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  inset: 12px 5px;
+  border-radius: 999px;
+  background: #ffd59b;
+  box-shadow: inset 0 1px rgb(255 255 255 / 70%);
+  pointer-events: none;
+  z-index: -1;
 }
 .mobile-dock[data-one-row-dock] :is(a, button):focus-visible {
   outline: 2px solid var(--one-row-edge);
@@ -167,6 +190,17 @@ body.site-brand .mobile-dock[data-home-dock] .mobile-dock-bar :is(a, button):foc
 .mobile-dock[data-one-row-dock] .one-row-phone-desktop { display: none; }
 
 @media (max-width: 1023px) {
+  body.site-brand:has(#top) .mobile-dock[data-one-row-dock][data-home-dock] .mobile-dock-bar,
+  body.site-brand .mobile-dock[data-one-row-dock][data-home-dock] .mobile-dock-bar {
+    padding-block: 2px;
+    background-color: rgb(255 202 128 / 85%);
+    background-image: linear-gradient(160deg, rgb(255 236 202 / 62%), rgb(255 178 97 / 38%)) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(115%);
+    backdrop-filter: blur(12px) saturate(115%);
+  }
+  @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    body.site-brand .mobile-dock[data-one-row-dock][data-home-dock] .mobile-dock-bar { background-color: #ffca80; }
+  }
   .mobile-dock[data-one-row-dock] [data-one-row-desktop-only] { display: none; }
   body:has(.mobile-dock[data-one-row-dock]) { padding-bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
   html:has(.mobile-dock[data-one-row-dock]) { scroll-padding-bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
@@ -227,10 +261,17 @@ body.site-brand .mobile-dock[data-home-dock] .mobile-dock-bar :is(a, button):foc
   .one-row-menu .mobile-dock-menu-links a:hover { background: #ffe4ba; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  body.site-brand .mobile-dock[data-one-row-dock] .mobile-dock-bar { background-image: none !important; backdrop-filter: none; }
+  body.site-brand:has(#top) .mobile-dock[data-one-row-dock][data-home-dock] .mobile-dock-bar,
+  body.site-brand .mobile-dock[data-one-row-dock][data-home-dock] .mobile-dock-bar {
+    background-color: #ffca80; background-image: none !important; -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .mobile-dock[data-one-row-dock] [data-language-switch]::before { background: #fff2d9; }
 }
 @media (forced-colors: active) {
-  body.site-brand .mobile-dock[data-one-row-dock] .mobile-dock-bar { background: Canvas; border-color: CanvasText; background-image: none !important; }
+  body.site-brand:has(#top) .mobile-dock[data-one-row-dock][data-home-dock] .mobile-dock-bar,
+  body.site-brand .mobile-dock[data-one-row-dock][data-home-dock] .mobile-dock-bar { background-color: Canvas; border-color: CanvasText; background-image: none !important; }
+  .mobile-dock[data-one-row-dock] [data-language-switch] a[aria-current="page"] { color: HighlightText; forced-color-adjust: none; }
+  .mobile-dock[data-one-row-dock] [data-language-switch] a[aria-current="page"]::before { background: Highlight; forced-color-adjust: none; }
 }
 
 /* Override the former EN five-equal-cell grid; SK/EN together need 88px. */
