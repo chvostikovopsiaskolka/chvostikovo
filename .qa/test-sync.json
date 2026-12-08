@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "43130b4fc6d76c9c492cf9a938a0e2168403f9c5",
-  "fingerprint": "452032c8ce22f36cf5aa5b74c15e90509b8d874b90d36144b1a2bd13392ac508",
+  "fingerprint": "d2444e62dd0ac7c730928d7dd93d062f8526d38e32a25f6b32d13bf6abd7b453",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Changes to price-card interaction, dock styles and page order have four marketing route consumers. The existing selector retains required Chromium/WebKit and form checks. No change to customer portal.",
@@ -24,7 +24,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "afe5a14aed50a7a7be7a81e0ff9d18570cb8d3216f072e8266e5ba317fae48f6",
+      "digest": "ecdaad1b7497a568ef894369ce63e95ee7e57dd51b38096aecbc2930098b3f37",
       "status": "updated",
       "securityPreserved": true,
       "approvedContract": "Keep desktop navigation fixed from first paint and visible when More is open; small visual feedback on pricing CTAs and a wider desktop taxi, with mobile sizing unchanged.",
@@ -39,6 +39,11 @@
           "scenario": "Pricing at phone and PC widths",
           "before": "CTA paint changed on hover but had no press animation; desktop taxi had a single plan width.",
           "after": "Pointer hover expands slightly and a press shrinks, without a transform under reduced motion. Increase taxi width and list spacing only on desktop; keep text and art separated. Four routes show pricing directly after the first-visit form."
+        },
+        {
+          "scenario": "Pricing CTA paint and motion states",
+          "before": "The equality check could compare a hovered CTA with a resting CTA after previous pointer interactions.",
+          "after": "Park the pointer and assert both CTAs are neutral before the same resting-paint check; separately keep the existing reduced-motion, hover and press checks."
         }
       ],
       "retained": [
@@ -46,7 +51,7 @@
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Pricing checks run in an independent per-route context with real user transport blocked. Desktop pointer state and reduced motion are explicitly reset before subsequent assertions."
+        "evidence": "Pricing checks run in an independent per-route context with real user transport blocked. Desktop pointer state and reduced motion are explicitly reset before subsequent assertions. A neutral pointer reset is asserted before computed style parity."
       }
     },
     {

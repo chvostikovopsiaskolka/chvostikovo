@@ -1019,6 +1019,10 @@ async function assertFirstVisitJourney(browser, engine) {
         if(!layout)throw Error('Approved dog must sit over the centered checker on '+route+' '+width);
       }
       if(brandPreviewCandidate&&route!=='/test-aria/'){
+        // Earlier clicks leave a real desktop pointer position. After layout
+        // changes or scrolling it can hover a pricing CTA without a new move.
+        // Compare resting styles before testing the deliberate hover and press.
+        await page.mouse.move(0,0);
         const pricing= await page.locator('.daycare-price-grid').evaluate(grid=>{
           const cards=[...grid.querySelectorAll('.daycare-price-card')];
           const taxi=grid.nextElementSibling,image=taxi?.querySelector('img');
@@ -1028,6 +1032,7 @@ async function assertFirstVisitJourney(browser, engine) {
           const isEn=document.documentElement.lang==='en';
           return {equal:boxes.length===2&&Math.abs(boxes[0].bottom-boxes[1].bottom)<2&&boxes[0].right<=boxes[1].left,
             benefits:cards.every(card=>card.querySelector('li:nth-child(2) strong')?.textContent===(isEn?'A family environment and all-day supervision':'Rodinné prostredie a celodenný dohľad')&&card.querySelectorAll('[data-price-app-booking]').length===1&&[...card.querySelectorAll('li')].every(li=>li.querySelector('strong'))),
+            neutralCta:ctas.every(c=>c&&!c.matches(':hover,:active')),
             sameCta:ctas.length===2&&ctas.every(c=>c.clientHeight>=42&&style(c).backgroundColor===style(ctas[0]).backgroundColor&&c.scrollWidth<=c.clientWidth+1&&style(c.querySelector('.daycare-price-cta-arrow')).backgroundColor==='rgb(184, 46, 127)'),
             decor:grid.querySelectorAll('.daycare-price-paws svg').length===4&&cards.every(card=>style(card).boxShadow!=='none'),
             taxi:!!image&&style(taxi).backgroundColor==='rgb(255, 205, 140)'&&image.getBoundingClientRect().top>=Math.max(...boxes.map(b=>b.bottom)),
