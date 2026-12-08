@@ -127,13 +127,13 @@ function EnglishDogDaycarePage() {
       <About language="en" homeLayout />
       <DaycarePhotoCarousel language="en" />
       <HomePuppyChecker language="en" />
-      <Pricing interestMode homeLayout language="en" />
-      <Reviews variant="after-pricing" language="en" reviewGroup="lower" />
       <FriendshipApplication language="en" />
       <Requirements id="requirements" language="en" contactSource="en_requirements_interest" title="What your dog needs before daycare" />
       <Care language="en" showEmbeddedFriendship={false} showInterest={false} showContextFaq={false} homeCombined />
       <Gallery language="en" homeMosaic />
       <FirstVisit language="en" />
+      <Pricing interestMode homeLayout language="en" />
+      <Reviews variant="after-pricing" language="en" reviewGroup="lower" />
       <Faq homeLayout language="en" />
       <Partners language="en" />
       <PhotoStrip />

@@ -275,6 +275,17 @@ function PuppyDaycarePage() {
         </section>
         <FirstVisitInlineForm id="puppy-first-visit-form" monty="puppy-first-visit" trackingSource="puppy_landing_first_visit_inline" />
 
+        <section id="puppy-pricing" className="relative scroll-mt-24 overflow-hidden bg-[#ffe7bd] py-10 sm:py-14">
+          <SectionAmbientPaws />
+          <div className="relative z-10 mx-auto max-w-5xl px-4">
+            <h2 className="section-title text-center text-3xl sm:text-4xl">Koľko stojí deň v škôlke?</h2>
+            <DantePricingCallout campaign />
+            <div className="mx-auto mt-6 max-w-3xl sm:mt-8"><DaycarePricingCards campaign onInterest={(plan) => openForm(`puppy_pricing_interest_${plan}`)} /><DaycareTaxiNote campaign /></div>
+          </div>
+        </section>
+
+        <Reviews reviews={PUPPY_REVIEWS} variant="after-pricing" reviewGroup="lower" depthLower />
+
         <section id="puppy-benefits" className="relative scroll-mt-20 overflow-hidden bg-card py-10 sm:py-14">
           <SectionAmbientPaws />
           <div className="relative z-10 mx-auto max-w-6xl px-4 text-center">
@@ -303,17 +314,6 @@ function PuppyDaycarePage() {
 
           </div>
         </section>
-
-        <section id="puppy-pricing" className="relative scroll-mt-24 overflow-hidden bg-[#ffe7bd] py-10 sm:py-14">
-          <SectionAmbientPaws />
-          <div className="relative z-10 mx-auto max-w-5xl px-4">
-            <h2 className="section-title text-center text-3xl sm:text-4xl">Koľko stojí deň v škôlke?</h2>
-            <DantePricingCallout campaign />
-            <div className="mx-auto mt-6 max-w-3xl sm:mt-8"><DaycarePricingCards campaign onInterest={(plan) => openForm(`puppy_pricing_interest_${plan}`)} /><DaycareTaxiNote campaign /></div>
-          </div>
-        </section>
-
-        <Reviews reviews={PUPPY_REVIEWS} variant="after-pricing" reviewGroup="lower" depthLower />
 
         <FriendshipFeature />
 

@@ -212,6 +212,11 @@ body.site-brand .mobile-dock[data-home-dock] .mobile-dock-bar :is(a, button):foc
   html:has(.mobile-dock[data-one-row-dock]) { scroll-padding-bottom: 76px; }
   body:has(.mobile-dock[data-one-row-dock]) { padding-bottom: 76px; }
   .mobile-dock[data-one-row-dock][data-desktop-home-dock] {
+    position: fixed;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
     width: min(1010px, calc(100% - 32px));
     height: 58px;
   }
@@ -219,13 +224,9 @@ body.site-brand .mobile-dock[data-home-dock] .mobile-dock-bar :is(a, button):foc
     display: flex;
     justify-content: space-between;
     align-items: center;
-    min-height: 54px;
+    min-height: 58px;
     gap: clamp(3px, .75vw, 12px);
     padding: 4px 9px;
-  }
-  body:has([data-cookie-home][data-cookie-initial]) .mobile-dock[data-one-row-dock][data-variant="main"] .mobile-dock-bar,
-  .mobile-dock[data-one-row-dock][data-desktop-floating="true"] .mobile-dock-bar {
-    width: min(1010px, calc(100% - 32px));
   }
   .mobile-dock[data-one-row-dock][data-desktop-home-dock] .mobile-dock-item {
     min-height: 44px;
@@ -245,7 +246,7 @@ body.site-brand .mobile-dock[data-home-dock] .mobile-dock-bar :is(a, button):foc
   .mobile-dock[data-one-row-dock] .one-row-phone-desktop { display: inline; }
   .mobile-dock-overlay.one-row-overlay {
     display: block !important;
-    position: fixed; inset: 0; z-index: 56; background: rgb(20 47 36 / 33%);
+    position: fixed; inset: 0; z-index: 54; background: rgb(20 47 36 / 33%);
   }
   .mobile-dock-menu.one-row-menu {
     position: fixed; display: flex !important; flex-direction: column;
