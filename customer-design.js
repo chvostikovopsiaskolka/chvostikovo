@@ -294,13 +294,17 @@
     const root=document.documentElement;
     scroll.classList.add('rubber-content-v477');
     if(scroll.__rubberCleanupV468){scroll.__rubberRefreshV469?.();return;}
-    const motion=matchMedia('(prefers-reduced-motion: reduce)'),portrait=matchMedia('(min-height:541px)');
+    const motionQuery='(prefers-reduced-motion: reduce)';
+    const motion=matchMedia(motionQuery),portrait=matchMedia('(min-height:541px)');
+    // WebKit can deliver the change notification after a new gesture begins.
+    // Read the current preference when deciding whether to own that gesture.
+    const reducedMotionNow=()=>matchMedia(motionQuery).matches;
     let gesture=null,offset=0,timer=0,sizeFrame=0;
     const range=()=>{const owner=documentScroll?document.scrollingElement:scroll;return {top:owner.scrollTop,max:Math.max(0,owner.scrollHeight-owner.clientHeight)};};
     // Decide touch ownership before Safari starts a gesture, not after its first move.
     function refreshShort(){
       if(gesture||offset||scroll.classList.contains('rubber-return-v468'))return;
-      const short=active()&&!motion.matches&&range().max<=1;
+      const short=active()&&!reducedMotionNow()&&range().max<=1;
       if(scroll.classList.contains('rubber-short-v469')!==short)scroll.classList.toggle('rubber-short-v469',short);
     }
     const active=()=>scroll.isConnected&&root.classList.contains('customer-design')&&(documentScroll||root.classList.contains('overview-pilot-active-v457'))&&portrait.matches&&!document.hidden&&!scroll.closest('.hidden,[inert]')&&!root.matches('.design-modal-open,.design-reservations-open,.support-chat-open-v52,.dog-details-open')&&!document.querySelector('.bottom-nav[inert]')&&(window.visualViewport?.scale||1)<=1.01;
@@ -331,7 +335,7 @@
         if(Math.abs(dx)>=Math.abs(dy)||!(dy>0&&gesture.top||dy<0&&gesture.bottom)){gesture=null;return;}
         gesture.dir=Math.sign(dy);
       }
-      if(motion.matches){scroll.classList.add('rubber-feedback-v477');return;}
+      if(reducedMotionNow()){scroll.classList.add('rubber-feedback-v477');return;}
       // A short scrollport owns vertical feedback via touch-action:pan-x; WebKit
       // can deliver a non-cancelable move even though it has no vertical range.
       // Do not discard that gesture. Long-content native scroll remains guarded.
