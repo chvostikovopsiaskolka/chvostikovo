@@ -9,6 +9,7 @@ import { EnglishInquiryForm } from "./EnglishInquiryForm";
 import { LegalDialog, type LegalDialogType } from "./LegalDialog";
 import { hasFunctionalConsent } from "@/lib/consent";
 import { SectionAmbientPaws } from "./SectionAmbientPaws";
+import { DaycareArrivalMap } from "./DaycareArrivalMap";
 
 export function Contact() {
   return (
@@ -70,11 +71,11 @@ export function EnglishContact({ onEnquire }: { onEnquire?: () => void } = {}) {
   );
 }
 
-function SocialLinks({ language }: { language: "sk" | "en" }) {
+export function SocialLinks({ language, placement = "footer" }: { language: "sk" | "en"; placement?: "footer" | "dock-contact" }) {
   const isEnglish = language === "en";
 
   return (
-    <nav data-social-links="footer" className="grid w-full grid-cols-2 gap-3" aria-label={isEnglish ? "Social networks" : "Sociálne siete"}>
+    <nav data-social-links={placement} className="grid w-full grid-cols-2 gap-3" aria-label={isEnglish ? "Social networks" : "Sociálne siete"}>
       <a
         href={INSTAGRAM}
         target="_blank"
@@ -99,11 +100,11 @@ function SocialLinks({ language }: { language: "sk" | "en" }) {
   );
 }
 
-function ContactDetails({ language }: { language: "sk" | "en" }) {
+function ContactDetails({ language, staticArrivalMap }: { language: "sk" | "en"; staticArrivalMap: boolean }) {
   const isEnglish = language === "en";
 
   return (
-    <div className="grid gap-7 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-center">
+    <div className={"grid gap-7 lg:items-center " + (staticArrivalMap ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]" : "lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]")}>
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         <ContactRow icon={<MapPin className="size-5" />} label={isEnglish ? "Address" : "Adresa"}>
           <a href={MAP_LINK} target="_blank" rel="noreferrer" className="hover:text-coral">
@@ -116,7 +117,7 @@ function ContactDetails({ language }: { language: "sk" | "en" }) {
           </a>
         </ContactRow>
         <ContactRow icon={<Mail className="size-5" />} label={isEnglish ? "Email" : "E-mail"}>
-          <a href={`mailto:${EMAIL}`} className="break-all hover:text-coral lg:break-normal lg:whitespace-nowrap">
+          <a href={`mailto:${EMAIL}`} className={"break-all hover:text-coral " + (staticArrivalMap ? "" : "lg:break-normal lg:whitespace-nowrap")}>
             {EMAIL}
           </a>
         </ContactRow>
@@ -130,7 +131,11 @@ function ContactDetails({ language }: { language: "sk" | "en" }) {
       </div>
 
       <div className="min-w-0">
-        <FunctionalMap language={language} />
+        {staticArrivalMap ? (
+          <div data-footer-map className={`overflow-hidden shadow-card ${footerMapRadius}`}>
+            <DaycareArrivalMap language={language} contactContext className="footer-static-arrival-map" />
+          </div>
+        ) : <FunctionalMap language={language} />}
       </div>
     </div>
   );
@@ -213,7 +218,7 @@ function ContactRow({
   );
 }
 
-export function Footer({ language = "sk" }: { language?: "sk" | "en" }) {
+export function Footer({ language = "sk", staticArrivalMap = false }: { language?: "sk" | "en"; staticArrivalMap?: boolean }) {
   const [legalDialog, setLegalDialog] = useState<LegalDialogType | null>(null);
   const isEnglish = language === "en";
 
@@ -221,14 +226,14 @@ export function Footer({ language = "sk" }: { language?: "sk" | "en" }) {
     <>
       <footer className="bg-forest py-9 text-cream/80">
         <div className="mx-auto max-w-6xl px-4">
-          <div data-footer-contact-card className="rounded-[var(--footer-card-radius)] bg-cream p-[var(--footer-card-padding)] text-forest [--footer-card-radius:calc(var(--radius)_+_12px)] [--footer-card-padding:1.25rem] sm:[--footer-card-padding:1.75rem]">
+          <div id={staticArrivalMap ? "footer-contact" : undefined} data-footer-contact-card className="rounded-[var(--footer-card-radius)] bg-cream p-[var(--footer-card-padding)] text-forest [--footer-card-radius:calc(var(--radius)_+_12px)] [--footer-card-padding:1.25rem] sm:[--footer-card-padding:1.75rem]">
             <div className="mb-6 flex flex-col items-center gap-4 lg:flex-row lg:justify-between">
               <img src={logo} alt={isEnglish ? "Chvostíkovo dog daycare" : "Chvostíkovo psia škôlka"} className="h-8 w-auto" loading="lazy" />
               <div className="w-full lg:hidden">
                 <SocialLinks language={language} />
               </div>
             </div>
-            <ContactDetails language={language} />
+            <ContactDetails language={language} staticArrivalMap={staticArrivalMap} />
           </div>
           <nav
             aria-label={isEnglish ? "Legal information" : "Právne informácie"}

@@ -1043,12 +1043,13 @@ async function assertFirstVisitJourney(browser, engine) {
           const style=el=>getComputedStyle(el);
           const isEn=document.documentElement.lang==='en';
           return {equal:boxes.length===2&&Math.abs(boxes[0].bottom-boxes[1].bottom)<2&&boxes[0].right<=boxes[1].left,
-            benefits:cards.every(card=>card.querySelector('li:nth-child(2) strong')?.textContent===(isEn?'A family environment and all-day supervision':'Rodinné prostredie a celodenný dohľad')&&card.querySelectorAll('[data-price-app-booking]').length===1&&[...card.querySelectorAll('li')].every(li=>li.querySelector('strong'))),
+            benefits:cards.every(card=>card.querySelector('li:nth-child(2) strong')?.textContent===(isEn?'A family environment and all-day supervision':'Rodinné prostredie a celodenný dohľad')&&card.querySelectorAll('[data-price-app-booking]').length===(card.dataset.plan==='pass'?1:0)&&[...card.querySelectorAll('li')].every(li=>li.querySelector('strong'))),
             neutralCta:ctas.every(c=>c&&!c.matches(':hover,:active')),
-            sameCta:ctas.length===2&&ctas.every(c=>c.clientHeight>=42&&style(c).backgroundColor===style(ctas[0]).backgroundColor&&c.scrollWidth<=c.clientWidth+1&&style(c.querySelector('.daycare-price-cta-arrow')).backgroundColor==='rgb(184, 46, 127)'),
+            sameCta:ctas.length===2&&ctas.every(c=>c.clientHeight>=42&&style(c).backgroundColor===style(ctas[0]).backgroundColor&&c.scrollWidth<=c.clientWidth+1&&(()=>{const arrow=c.querySelector('.daycare-price-cta-arrow'),r=arrow.getBoundingClientRect();return style(arrow).backgroundColor==='rgb(184, 46, 127)'&&style(arrow).borderRadius==='50%'&&Math.abs(r.width-r.height)<2;})()),
+            passBadge:(()=>{const p=cards.find(card=>card.dataset.plan==='pass'),s=p?.querySelector('.daycare-price-total'),box=p?.getBoundingClientRect(),r=s?.getBoundingClientRect();return !!r&&r.right<=box.right&&r.left>box.left+box.width*.25&&r.top<box.top+40&&!p.querySelector('[data-home-best-value],[data-lead-best-value]');})(),
             decor:grid.querySelectorAll('.daycare-price-paws svg').length===4&&cards.every(card=>style(card).boxShadow!=='none'),
             taxi:!!image&&style(taxi).backgroundColor==='rgb(255, 205, 140)'&&image.getBoundingClientRect().top>=Math.max(...boxes.map(b=>b.bottom)),
-            taxiTextFits:!image||innerWidth<1024||[...taxi.querySelectorAll('h3,p')].every(el=>el.getBoundingClientRect().right<=image.getBoundingClientRect().left-2)};
+            taxiTextFits:!image||[...taxi.querySelectorAll('h3,p')].every(el=>el.getBoundingClientRect().right<=image.getBoundingClientRect().left-8)};
         });
         if(!Object.values(pricing).every(Boolean))throw Error('Polished pricing at '+route+' '+width+' '+JSON.stringify(pricing));
         if(width===1440){
@@ -1078,7 +1079,19 @@ async function assertFirstVisitJourney(browser, engine) {
         const cards=page.locator('.daycare-price-grid');
         const hero=page.locator('main h1[data-marketing-hero-title]:visible').first();
         if(!(await hero.evaluate(el=>getComputedStyle(el).fontFamily.includes('Plus Jakarta Sans'))))
-          throw Error('New display font must be scoped to the existing hero headline '+route);
+          throw Error('Preserve the current Hero font '+route);
+        const typography=await page.locator('main[data-marketing-section-rhythm="refined"]').evaluate(main=>{
+          const excluded='[data-lead-form-intro], [data-lead-form-shell] *, [data-puppy-checker-callout] *, [role="dialog"] *';
+          const headings=[...main.querySelectorAll('h1,h2,h3,h4,h5,h6')]
+            .filter(el=>el.getClientRects().length&&el.textContent.trim());
+          const jakarta=el=>getComputedStyle(el).fontFamily.startsWith('"Plus Jakarta Sans"');
+          return {
+            editorial:headings.filter(el=>!el.matches(excluded)).length,
+            wrong:headings.filter(el=>jakarta(el)===el.matches(excluded)).map(el=>el.textContent.trim()),
+          };
+        });
+        if(typography.editorial<3||typography.wrong.length)
+          throw Error('Display font only on editorial headings '+route+' '+JSON.stringify(typography));
         for(const plan of ['single','pass']){
           const control=cards.locator('[data-daycare-price-cta="'+plan+'"]');
           await activateFixtureControl(control);
@@ -1629,6 +1642,26 @@ async function assertFooterMapGeometry(browser, engine) {
         const map = page.locator('footer [data-footer-map]');
         await page.evaluate(()=>document.fonts.ready);
         await map.waitFor({state:'visible'});
+        if (['/','/en/dog-daycare-kosice/'].includes(route)) {
+          const local=map.locator('a[data-daycare-arrival-map]');
+          if(await map.count()!==1||await map.locator('iframe').count()||await local.count()!==1||
+             await local.getAttribute('href')!==readPublicContent().MAP_LINK||await local.getAttribute('target')!=='_blank'||
+             !await local.getByText(/Otvoriť v Google Mapách|Open in Google Maps/).count()||!await assertArrivalImage(local))
+            throw Error('HOME/EN local footer map and external link must work without third-party embed or consent '+route);
+          for(const width of [320,375,390,430,1440]){
+            await page.setViewportSize({width,height:width>=1024?900:844});
+            await centerFixtureControl(local);
+            const layout=await local.evaluate(el=>{
+              const r=el.getBoundingClientRect(),box=el.closest('[data-footer-map]').getBoundingClientRect();
+              const badge=el.querySelector('span').getBoundingClientRect();
+              return r.width>0&&r.height>0&&r.left>=0&&r.right<=innerWidth+1&&
+                Math.abs(r.width-box.width)<2&&badge.left>=r.left&&badge.right<=r.right&&badge.top>=r.top&&badge.bottom<=r.bottom;
+            });
+            if(!layout)throw Error('Local footer map badge fits at '+route+' '+width);
+          }
+          results.push({engine,route:'local footer map '+route,status:'PASS'});
+          continue;
+        }
         if (await map.count()!==1 || await map.locator('iframe').count()!==0 ||
             await map.getByRole('button',{name:/Otvoriť nastavenia cookies|Open cookie settings/}).count()!==1)
           throw new Error('Footer map must preserve the functional-consent placeholder: '+route);
@@ -1732,12 +1765,12 @@ async function assertFooterMapGeometry(browser, engine) {
 // Keep the single-row navigation compact, legible and usable at the actual entry point.
 async function assertHomeDockSurface(page) {
   const state=await page.locator('.mobile-dock[data-home-dock] .mobile-dock-bar').evaluate(bar=>{
-    const css=getComputedStyle(bar),language=bar.querySelector('[data-language-switch]');
+    const css=getComputedStyle(bar),language=bar.parentElement.querySelector('[data-language-switch]');
     const links=[...language.querySelectorAll('a')], active=links.filter(link=>link.getAttribute('aria-current')==='page');
     const mobile=innerWidth<1024, activePaint=active[0]&&getComputedStyle(active[0],'::before');
     return {paint:(mobile?css.backgroundColor==='rgba(255, 202, 128, 0.85)'&&(css.backdropFilter||css.webkitBackdropFilter||'').includes('blur'):css.backgroundColor==='rgb(255, 202, 128)')&&css.backgroundImage.includes('gradient')&&css.boxShadow.includes('inset'),
-      language:active.length===1&&active[0].lang===language.dataset.languageSwitch&&activePaint.backgroundColor==='rgb(255, 213, 155)'&&activePaint.top==='12px'&&getComputedStyle(active[0]).color==='rgb(84, 47, 31)',
-      languageTargets:links.length===2&&links.every(el=>el.offsetWidth>=44&&el.offsetHeight>=44),
+      language:active.length===1&&active[0].lang===language.dataset.languageSwitch&&activePaint.backgroundColor==='rgb(255, 164, 20)'&&activePaint.top==='12px'&&getComputedStyle(active[0]).color==='rgb(84, 47, 31)',
+      languageTargets:!bar.contains(language)&&links.length===2&&links.every(el=>el.offsetWidth>=44&&el.offsetHeight>=44)&&language.getBoundingClientRect().bottom<=bar.getBoundingClientRect().top+1,
       barHeight:bar.getBoundingClientRect().height};
   });
   if(!state.paint||!state.language||!state.languageTargets||state.barHeight>62)throw new Error('Compact single-row dock '+JSON.stringify(state));
@@ -1751,14 +1784,14 @@ async function assertCompactDockRow(page, expected, desktop=false) {
     const boxes=shown.map(a=>a.getBoundingClientRect());
     return {labels:shown.map(a=>a.innerText.trim()),inside:r.left>=0&&r.right<=innerWidth+1&&el.scrollWidth<=el.clientWidth+1,
       ownRow:boxes.every(b=>Math.abs((b.top+b.bottom-boxes[0].top-boxes[0].bottom)/2)<3&&b.width>=44&&b.height>=44),
-      separated:boxes.every((b,i)=>!i||boxes[i-1].right<=b.left+1),height:r.height,phone:el.querySelector('[data-home-dock-phone]').getAttribute('href'),
+      separated:boxes.every((b,i)=>!i||boxes[i-1].right<=b.left+1),height:r.height,contact:el.querySelector('[data-dock-contact-trigger]')?.getAttribute('aria-haspopup'),
       reserve:parseFloat(getComputedStyle(document.body).paddingBottom)};
   });
-  if(state.labels.join('|')!==expected.join('|')||!state.inside||!state.ownRow||!state.separated||state.height>62||state.phone!=='tel:+421951069395'||!desktop&&state.reserve<state.height)throw new Error('Navigation row '+JSON.stringify(state));
+  if(state.labels.join('|')!==expected.join('|')||!state.inside||!state.ownRow||!state.separated||state.height>62||state.contact!=='dialog'||!desktop&&state.reserve<state.height)throw new Error('Navigation row '+JSON.stringify(state));
 }
 
 async function assertCompactHomeMenu(page,en) {
-  await assertCompactDockRow(page,en?['Home','Prices','Call','SK','EN','More']:['Domov','Cenník','Zavolať','SK','EN','Viac']);
+  await assertCompactDockRow(page,en?['Home','Prices','Contact','FAQ','More']:['Domov','Cenník','Kontakt','Časté otázky','Viac']);
   const crop=await page.locator('[data-home-hero-photo] img').evaluateAll(imgs=>imgs.map(img=>getComputedStyle(img).objectPosition));
   if(crop.join('|')!=='50% 0%|50% 50%')throw new Error('Only the collies photo should use the top-biased crop: '+crop.join('|'));
   if(await page.locator('[data-home-hero-phone]').count())throw new Error('Duplicate mobile Hero phone');
@@ -1798,7 +1831,7 @@ async function assertCampaignNavigation(browser,engine) {
 
 // Both HOME locales share the white current-section state.
 async function assertHomeDockActiveColor(page,en,section='top') {
-  const expectedColor='rgb(255, 255, 255)';
+  const expectedColor='rgb(255, 164, 20)';
   const expectedPath=en?'/en/dog-daycare-kosice':'/';
   const selector='.mobile-dock[data-home-dock] .mobile-dock-item[aria-current="location"]';
   try {
@@ -1885,8 +1918,27 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
     await page.waitForFunction(()=>scrollY<5&&!location.hash&&location.search.includes('utm_campaign=bilingual'));
     if(await page.evaluate(()=>window.__bilingualDocument)!==doc)throw new Error('Home must scroll without reload or attribution loss');
     await page.evaluate(()=>document.addEventListener('click',e=>{if(e.target.closest?.('[data-home-dock-phone]'))e.preventDefault();},true));
-    await activateFixtureControl(page.locator('[data-home-dock-phone]'));
+    await activateFixtureControl(page.locator('[data-dock-contact-trigger]'));
+    const contact=page.locator('[data-dock-contact]');
+    await contact.waitFor({state:'visible'});
+    if(await contact.locator('[data-home-dock-phone]').getAttribute('href')!=='tel:+421951069395'||
+      !await contact.locator('a[href^="mailto:"]').count()||
+      await contact.locator('[data-daycare-arrival-map]').getAttribute('href')!==readPublicContent().MAP_LINK||
+      await contact.locator('iframe').count()||!(await contact.innerText()).includes('Poľská 6'))
+      throw Error('Contact keeps actual call, email, address and local map without third-party embed');
+    await activateFixtureControl(contact.locator('[data-home-dock-phone]'));
+    await page.keyboard.press('Escape');
+    await contact.waitFor({state:'hidden'});
     if(await page.evaluate(()=>window.__bilingualPixel.some(a=>a[0]==='track'&&a[1]==='Contact')))throw new Error('Unconsented phone Pixel');
+    await activateFixtureControl(page.locator('[data-dock-contact-trigger]'));
+    await activateFixtureControl(contact.locator('[data-contact-enquiry]'));
+    const enquiry=page.locator('[data-form-dialog="simple-v300"] [data-lead-step-form]');
+    await enquiry.waitFor({state:'visible'});
+    if(await enquiry.getAttribute('data-lead-step')!=='1'||await enquiry.locator('[data-lead-contact-step]').count())
+      throw Error('Kontakt opens the short dog-first enquiry, not the application or early contact');
+    await page.keyboard.press('Escape');
+    await enquiry.waitFor({state:'hidden'});
+
     await page.locator('[data-one-row-dock] [data-language-switch] a[lang="en"]').click();
     await page.waitForURL(/\/en\/dog-daycare-kosice\/?$/);
     await page.waitForFunction(()=>document.documentElement.lang==='en');
@@ -1912,18 +1964,21 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
         if(buttons.some(b=>b.width<44||b.height<44))throw new Error('Language target too small');
         await page.screenshot({path:path.join(out,'bilingual-menu-'+engine+'-'+width+'.png')});
       }else{
-        const desktopPhone=await page.locator('[data-home-hero-desktop-phone]').evaluate(el=>{
-          const p=el.getBoundingClientRect(),a=el.parentElement.querySelector('#home-hero-learn-more').getBoundingClientRect();
-          return {text:el.textContent.trim(),href:el.getAttribute('href'),aligned:Math.abs((p.top+p.bottom-a.top-a.bottom)/2)<3,fit:p.left>=a.right+4&&p.right<=innerWidth&&p.height>=44};
-        });
-        if(!desktopPhone.aligned||!desktopPhone.fit||desktopPhone.text!=='+421 951 069 395'||desktopPhone.href!=='tel:+421951069395')throw new Error('Desktop Hero phone '+JSON.stringify(desktopPhone));
+        if(await page.locator('[data-home-hero-desktop-phone]').count()||
+          !await page.locator('[data-dock-contact-trigger]').isVisible()||
+          !await page.locator('#home-hero-learn-more').isVisible())
+          throw Error('The desktop Hero keeps its CTA without duplicating phone contact');
         await page.screenshot({path:path.join(out,'bilingual-desktop-'+engine+'.png')});
       }
     }
     await page.evaluate(()=>{const c=JSON.parse(localStorage.getItem('chvostikovo-cookies'));c.marketing=true;c.analytics=true;localStorage.setItem('chvostikovo-cookies',JSON.stringify(c));window.dispatchEvent(new CustomEvent('chvostikovo-consent-changed',{detail:c}));});
     await page.waitForFunction(()=>window.__bilingualPixel.some(a=>a[0]==='track'&&a[1]==='PageView'));
     await page.setViewportSize({width:390,height:844});
-    await activateFixtureControl(page.locator('[data-home-dock-phone]'));
+    await activateFixtureControl(page.locator('[data-dock-contact-trigger]'));
+    await contact.waitFor({state:'visible'});
+    await activateFixtureControl(contact.locator('[data-home-dock-phone]'));
+    await page.keyboard.press('Escape');
+    await contact.waitFor({state:'hidden'});
     await page.waitForFunction(()=>window.__bilingualPixel.filter(a=>a[0]==='track'&&a[1]==='Contact'&&a[2]?.source==='en_mobile_dock_phone').length===1);
     if(await page.evaluate(()=>window.__bilingualGa.filter(a=>a[0]==='event'&&a[1]==='phone_click'&&a[2]?.cta_source==='en_mobile_dock_phone').length)!==1)throw new Error('EN phone GA4 must emit once');
     if(!captured.some(r=>r.body?.event_name==='phone_click'&&r.body?.event_source==='home_mobile_dock_phone')||!captured.some(r=>r.body?.event_name==='phone_click'&&r.body?.event_source==='en_mobile_dock_phone'))throw new Error('Cookieless phone sources missing');
@@ -1950,7 +2005,7 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
           return getComputedStyle(el).position==='fixed' && r.top>=0 && Math.abs(r.bottom-innerHeight+12)<2;
         });
         if(!await dockPin())throw new Error('Desktop dock must float before first scroll '+width);
-        await assertCompactDockRow(page,en?['Home','How it works','Prices','Facilities','Apply','+421 951 069 395','SK','EN','More']:['Domov','Ako to funguje','Cenník','Priestory','Prihláška','+421 951 069 395','SK','EN','Viac'],true);
+        await assertCompactDockRow(page,en?['Home','How it works','Prices','Facilities','Apply','Contact','FAQ','More']:['Domov','Ako to funguje','Cenník','Priestory','Prihláška','Kontakt','Časté otázky','Viac'],true);
         await assertHomeDockActiveColor(page,en);
         await assertHomeDockSurface(page);
         if(await page.locator('[data-desktop-home-dock]').count()!==1 || await page.locator('header.fixed').count())throw new Error('Only one desktop navigation '+width);
@@ -4474,16 +4529,22 @@ async function assertReviewCandidate(browser,engine){
               const pageCards = await Promise.all([page.locator('#lead-pricing article').nth(0).boundingBox(), page.locator('#lead-pricing article').nth(1).boundingBox()]);
               if (cols !== 2 || !pageCards[0] || !pageCards[1] || Math.abs(pageCards[0].height - pageCards[1].height) > 2 || (url.pathname === '/test-aria/' && Math.max(pageCards[0].height, pageCards[1].height) > 175))
                 throw new Error('Preview webpage pricing must display equal height columns at ' + width);
-              const valuePill = page.locator('#lead-pricing [data-lead-best-value]');
-              const labelShape = await valuePill.evaluate(el => {
-                const r = el.getBoundingClientRect(), card = el.closest('article')?.getBoundingClientRect();
-                return { text: el.textContent.trim(), fits: el.scrollWidth <= el.clientWidth + 2,
-                  row: r.height <= parseFloat(getComputedStyle(el).lineHeight) * 1.8,
-                  inside: !!card && r.bottom <= card.bottom + 2 && r.top >= card.top };
-              });
-              if (labelShape.text !== (url.pathname === '/test-aria/' ? 'Najvýhodnejšie. Ušetríte 50 €' : 'Ušetríte 50 € oproti 10 jednorazovým vstupom') ||
-                  !labelShape.fits || (url.pathname === '/test-aria/' && !labelShape.row) || !labelShape.inside)
-                throw new Error('Permanentka value label must fit on one bottom line at ' + width + ': ' + JSON.stringify(labelShape));
+              if (url.pathname === '/test-aria/') {
+                const valuePill = page.locator('#lead-pricing [data-lead-best-value]');
+                const labelShape = await valuePill.evaluate(el => {
+                  const r = el.getBoundingClientRect(), card = el.closest('article')?.getBoundingClientRect();
+                  return { text: el.textContent.trim(), fits: el.scrollWidth <= el.clientWidth + 2,
+                    row: r.height <= parseFloat(getComputedStyle(el).lineHeight) * 1.8,
+                    inside: !!card && r.bottom <= card.bottom + 2 && r.top >= card.top };
+                });
+                if (labelShape.text !== 'Najvýhodnejšie. Ušetríte 50 €' ||
+                    !labelShape.fits || !labelShape.row || !labelShape.inside)
+                  throw new Error('Permanentka value label must fit on one bottom line at ' + width + ': ' + JSON.stringify(labelShape));
+              } else {
+                const total=page.locator('#lead-pricing [data-lead-pass-total]');
+                if(!await total.getByText('200 €',{exact:true}).count()||await page.locator('#lead-pricing [data-lead-best-value]').count())
+                  throw Error('Paid pass shows its total without the former savings label');
+              }
               if (url.pathname === '/test-aria/' && !await page.getByRole('heading', { name: 'Takto vyzerá Chvostíkovo' }).count())
                 throw new Error('Preview mosaic title regression');
               if (url.pathname === '/psia-skolka-kosice/') {
@@ -4557,7 +4618,7 @@ async function assertReviewCandidate(browser,engine){
                   (await page.locator('[data-aria-location-chips] a').count() !== 1 ||
                    !await page.locator('[data-aria-location-chips]').getByText('Bezplatné parkovanie').count()))
                 throw new Error('Preview static mosaic must preserve location and parking chips');
-              if (!await page.locator('#lead-pricing [data-lead-best-value]').getByText(/Ušetríte 50/).count())
+              if (url.pathname === '/test-aria/' && !await page.locator('#lead-pricing [data-lead-best-value]').getByText(/Ušetríte 50/).count())
                 throw new Error('Lead permanentka must retain the orange best-value label');
               if (await page.locator('#aria-mosaic img').count() !== 8)
                 throw new Error('Paid LEAD and preview must both reuse the original eight-photo mosaic');
@@ -5289,7 +5350,7 @@ async function assertReviewCandidate(browser,engine){
                       const value=pass.querySelector('[data-home-price]'),sv=single.querySelector('[data-home-price]'),saving=pass.querySelector('[data-home-best-value]');
                       return /20\s*€\s*\/ deň/.test(value.textContent)&&/25\s*€\s*\/ deň/.test(sv.textContent)&&
                         /200\s*€\s*·\s*10 vstupov/.test(pass.querySelector('[data-home-pass-total]').textContent)&&
-                        /Ušetríte 50\s*€/.test(saving.textContent)&&saving.getBoundingClientRect().bottom<=cards[1].bottom&&
+                        !saving&&!single.querySelector('[data-price-app-booking]')&&!!pass.querySelector('[data-price-app-booking]')&&
                         !/od prvého vstupu|platí|platnosť/i.test(pass.textContent)&&
                         /7:00 do 17:00.*rezervovať vopred/.test(document.querySelector('#cennik [data-daycare-visit-hours]')?.textContent||'')&&
                         Math.abs(sv.getBoundingClientRect().top-value.getBoundingClientRect().top)<2;
@@ -5315,14 +5376,14 @@ async function assertReviewCandidate(browser,engine){
                       const visible=selector=>[...bar.querySelectorAll(selector)].find(el=>el.getClientRects().length);
                       const tone=el=>el?getComputedStyle(el).backgroundColor:null;
                       const active=bar.querySelector('.mobile-dock-item[aria-current="location"]');
-                      const sk=visible('[data-language-switch] a[lang="sk"]');
-                      const en=visible('[data-language-switch] a[lang="en"]');
+                      const sk=dock.querySelector('[data-language-switch] a[lang="sk"]');
+                      const en=dock.querySelector('[data-language-switch] a[lang="en"]');
                       return dock.hasAttribute('data-one-row-dock') && tone(bar)===(innerWidth<1024?'rgba(255, 202, 128, 0.85)':'rgb(255, 202, 128)') &&
-                        (!active || tone(active)==='rgb(255, 255, 255)') && !!en && !!sk &&
-                        getComputedStyle(sk,'::before').backgroundColor==='rgb(255, 213, 155)' && tone(en)==='rgba(0, 0, 0, 0)' &&
+                        (!active || tone(active)==='rgb(255, 164, 20)') && !!en && !!sk &&
+                        getComputedStyle(sk,'::before').backgroundColor==='rgb(255, 164, 20)' && tone(en)==='rgba(0, 0, 0, 0)' &&
                         (innerWidth<1024 ? !visible('.mobile-dock-apply') : tone(visible('.mobile-dock-apply'))==='rgb(255, 164, 20)');
                     })(),
-                    mainMenuOrder:[...dock.querySelectorAll('.mobile-dock-bar > a')].filter(el=>el.getClientRects().length).map(el=>el.getAttribute('href')).join('|')===(innerWidth<1024?'/|/#cennik|tel:+421951069395':'/|/#prva-navsteva|/#cennik|/#priestory|tel:+421951069395'),
+                    mainMenuOrder:!!dock.querySelector('[data-dock-contact-trigger][aria-haspopup="dialog"]')&&[...dock.querySelectorAll('.mobile-dock-bar > a')].filter(el=>el.getClientRects().length).map(el=>el.getAttribute('href')).join('|')===(innerWidth<1024?'/|/#cennik|/#faq':'/|/#prva-navsteva|/#cennik|/#priestory|/#faq'),
                     benefitChipsSingleRow:benefitPills.length===3 && benefitPills.every(r=>Math.abs(r.top-benefitPills[0].top)<2),
                     certs:document.querySelectorAll('#o-nas [data-safety-certificates] img').length===2 &&
                       (() => {
@@ -6432,13 +6493,10 @@ async function assertReviewCandidate(browser,engine){
               return getComputedStyle(heading).textAlign==='center'&&getComputedStyle(chips).justifyContent==='center'&&style.textAlign==='center'&&h.bottom<=k.top&&k.bottom<=p.top&&p.bottom<=c.top&&Math.abs(p.left-c.left)<2&&Math.abs(p.right-c.right)<2&&Math.abs(c.width-(copy.parentElement.clientWidth-32))<2&&style.fontSize===answer.fontSize&&style.fontFamily===answer.fontFamily&&style.lineHeight===answer.lineHeight&&(innerWidth<1024||lines.size===1);
             });
             if(!homeLayout)throw new Error('HOME location heading/chips/full-width matched type');
-            const homeArrival=productPage.locator('#priestory [data-daycare-arrival-map]');
-            if(await homeArrival.getAttribute('href')!==readPublicContent().MAP_LINK||!await assertArrivalImage(homeArrival)||!await homeArrival.evaluate(el=>{
-              const b=el.getBoundingClientRect(),gallery=el.parentElement,g=gallery.getBoundingClientRect(),photos=[...gallery.querySelectorAll('[data-home-space-photo]')].map(e=>e.getBoundingClientRect());
-              const last=photos.at(-1),image=el.querySelector("img"),imgStyle=getComputedStyle(image),i=image.getBoundingClientRect();
-              const fills=innerWidth>=1024?imgStyle.objectFit==="cover"&&imgStyle.objectPosition==="100% 50%"&&Math.abs(i.width-b.width)<2&&Math.abs(i.height-b.height)<2:imgStyle.objectFit==="contain";
-              return fills&&gallery.hasAttribute('data-home-spaces-mosaic')&&b.width>0&&el.scrollWidth<=el.clientWidth+1&&(innerWidth>=1024?Math.abs(b.top-last.top)<2&&Math.abs(b.bottom-last.bottom)<2&&Math.abs(b.width-last.width)<2&&b.left>last.right&&Math.abs(b.right-g.right)<2:Math.abs(b.left-g.left)<2&&Math.abs(b.right-g.right)<2&&b.bottom<=photos[0].top);
-            }))throw new Error('HOME arrival map responsive grid/link/asset');
+            const homeArrival=productPage.locator('footer [data-daycare-arrival-map]');
+            if(await productPage.locator('#priestory [data-daycare-arrival-map]').count() ||
+              await homeArrival.getAttribute('href')!==readPublicContent().MAP_LINK||!await assertArrivalImage(homeArrival))
+              throw Error('HOME uses the original arrival map once, in the footer');
              const mosaicShape=await productPage.locator('[data-home-spaces-mosaic]').evaluate(el=>({
               columns:getComputedStyle(el).gridTemplateColumns.split(' ').length,count:el.querySelectorAll('[data-home-space-photo]').length,
               paired:innerWidth>=1024||[...el.querySelectorAll('[data-home-mosaic-hygiene]')].every((card,i)=>{const photos=[...el.querySelectorAll('[data-home-space-photo]')].map(p=>p.getBoundingClientRect());const r=card.getBoundingClientRect();return Math.abs(photos[i*2].top-photos[i*2+1].top)<2 && r.top>=photos[i*2].bottom && r.top-photos[i*2].bottom<24 && (i===2||photos[i*2+2].top>=r.bottom && photos[i*2+2].top-r.bottom<24);}),quality:[...el.querySelectorAll('button img')].every(img=>img.getAttribute('src').includes('/w_1600,h_1600,al_c,q_92,enc_auto/')&&img.getAttribute('srcset').includes('900w'))

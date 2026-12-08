@@ -198,22 +198,23 @@ export function CookieBanner() {
   // or navigation height instead of changing either component's geometry.
   useEffect(() => {
     if (!nonmodalNotice || !open || showDetails || chatHost || !compactRef.current) return;
-    // HOME's desktop navigation has an in-flow slot and a separately fixed
-    // bar. Never use the slot's scroll-relative top as a fixed clearance.
-    // Reserve the bar height even before it floats, so scrolling cannot
-    // move the notice or change its available height.
+    // Keep the HOME notice above the fixed dock and its protruding language
+    // tab. Use heights, not scroll-dependent positions, for stable clearance.
     if (isHome) {
       const panel = compactRef.current;
       let homeFrame = 0;
       const dock = document.querySelector<HTMLElement>(".mobile-dock[data-home-dock]");
       const bar = dock?.querySelector<HTMLElement>(".mobile-dock-bar");
+      const languageTab = dock?.querySelector<HTMLElement>(".one-row-language-tab");
       const measureHome = () => {
         homeFrame = 0;
         const desktop = window.innerWidth >= 1024;
         const height = bar?.offsetHeight || 0;
         const bottom = desktop ? 12 : (dock ? parseFloat(getComputedStyle(dock).bottom) || 7 : 7);
         const compactDock = dock?.hasAttribute("data-one-row-dock");
-        const clearance = compactDock ? (desktop ? (height || 54) + bottom + 10 : 12)
+        const tabHeight = languageTab?.offsetHeight || 0;
+        const clearance = compactDock
+          ? (desktop ? (tabHeight ? Math.max(132, (height || 54) + tabHeight + bottom + 10) : (height || 54) + bottom + 10) : 12)
           : desktop ? Math.max(132, height + bottom + 10) : height ? height + bottom + 10 : 145;
         const nextClearance = Math.ceil(clearance) + "px";
         if (panel.style.getPropertyValue("--cookie-clearance") !== nextClearance) {
@@ -225,6 +226,7 @@ export function CookieBanner() {
       const scheduleHome = () => { if (!homeFrame) homeFrame = requestAnimationFrame(measureHome); };
       const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(scheduleHome) : null;
       if (bar) observer?.observe(bar);
+      if (languageTab) observer?.observe(languageTab);
       window.addEventListener("resize", scheduleHome);
       window.visualViewport?.addEventListener("resize", scheduleHome);
       measureHome();

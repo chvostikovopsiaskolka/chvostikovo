@@ -437,20 +437,21 @@ assert.deepStrictEqual(ARIA_ROUTES,['/psia-skolka-kosice/','/test-aria/','/psia-
 assert(english.includes('<Hero language="en"') && english.includes('<FirstVisit language="en"') && english.includes('<Pricing interestMode homeLayout language="en"') && english.includes('<HomePuppyChecker language="en"') && english.includes('<Faq homeLayout language="en"'), "EN must reuse homepage components");
 assert(!english.includes('/produkty') && !english.includes('/psia-skolka-pre-steniatka') && !english.includes('MobileLanguageHeader'), "Untranslated destinations and standalone mobile header must not return");
 const oneRowCss=read("src/components/site/MobileDockHomeOrange.css");
-assert(dock.includes("const oneRow = desktopHome") && dock.includes('data-one-row-dock') && dock.includes('one-row-phone-mobile'), "Use one compact row with visible call and language on the two home pages");
+const dockContact=read("src/components/site/DockContactDialog.tsx");
+assert(dock.includes("const oneRow = desktopHome") && dock.includes('data-one-row-dock') && dock.includes('data-dock-contact-trigger') && dock.includes('one-row-language-tab'), "Use one compact row with Contact and a separate visible language tab on both home pages");
 assert(dock.includes('<DialogPrimitive.Trigger asChild>') && dock.includes('one-row-menu-application') && dock.includes('data-one-row-mobile-only'), "More groups secondary links and mobile application in an accessible dialog");
 assert(dock.includes('id === "top" ? ""') && dock.includes('"en-first-visit"') && dock.includes('/#steniatka'), "Keep the localized landing destinations");
-assert(oneRowCss.includes('min-width: 44px') && oneRowCss.includes('min-height: 44px') && oneRowCss.includes('grid-template-columns: repeat(3, minmax(44px, 1fr))'), "Keep single-row controls usable at narrow widths");
+assert(oneRowCss.includes('min-width: 44px') && oneRowCss.includes('min-height: 44px') && oneRowCss.includes('grid-template-columns: repeat(5, minmax(44px, 1fr))'), "Keep single-row controls usable at narrow widths");
 assert(oneRowCss.includes('body:has([data-cookie-before-navigation]) .mobile-dock[data-one-row-dock]') && read("src/components/site/CookieBanner.tsx").includes('oneRowDockPage && !hasSavedConsent'), "First-visit cookie panel does not compete with compact mobile bar");
-assert(!hero.includes('data-home-hero-phone') && dock.includes('trackCookielessInteraction("phone_click", phoneSource, language)') && !hero.includes('trackMarketingInteraction("phone_click"'), "Mobile call uses its existing source; delegated Pixel is single");
+assert(!hero.includes('data-home-hero-phone') && dockContact.includes('trackCookielessInteraction("phone_click", phoneSource, language)') && !hero.includes('trackMarketingInteraction("phone_click"'), "Mobile call uses its existing source; delegated Pixel is single");
 const switchSource = read("src/components/site/LanguageSwitch.tsx");
 assert(switchSource.includes('Link') && switchSource.includes('preload="intent"') && switchSource.includes('hrefLang={code}'), "Language switch must preserve accessible router links");
 
-assert(hero.includes("data-home-hero-desktop-phone") && hero.includes("PHONE_PRETTY") && hero.includes("home_hero_phone_desktop") && hero.includes("en_hero_phone_desktop"), "Desktop Hero phone must show canonical number and separate tracking source");
+assert(!hero.includes("data-home-hero-desktop-phone") && dockContact.includes("data-home-dock-phone") && dockContact.includes("PHONE_PRETTY"), "Contact has the canonical phone without a duplicate in Hero");
 
 assert(header.includes('<MobileDock desktopHome onApplicationOpen=') && english.includes('variant="en" desktopHome'),"SK/EN home reuses one desktop dock");
 assert(oneRowCss.includes('position: fixed;\n    bottom: 12px;') && dock.includes('data-desktop-floating="true"') && !dock.includes('setDesktopFloating'), "SK/EN desktop dock is fixed on arrival without scroll-dependent state");
 assert(css.includes('[data-state="open"]:not(.one-row-menu)') && oneRowCss.includes('z-index: 54; background:'), "More menu keeps its desktop dock visible while other dialogs retain their own layer");
 
-assert(oneRowCss.includes('justify-content: space-between') && oneRowCss.includes('data-one-row-desktop-only') && dock.includes('one-row-phone-desktop'), "Desktop shows a single navigation row with phone, language and additional direct sections");
-assert(oneRowCss.includes('.mobile-dock[data-one-row-dock] .mobile-dock-item.is-active') && oneRowCss.includes('background: #fff'), "Current section retains the separate white chip in both languages");
+assert(oneRowCss.includes('justify-content: space-between') && oneRowCss.includes('data-one-row-desktop-only') && dock.includes('data-dock-contact-trigger'), "Desktop shows a single row with Contact and additional direct sections");
+assert(oneRowCss.includes('.mobile-dock[data-one-row-dock] .mobile-dock-item.is-active') && oneRowCss.includes('--one-row-active: #ffa414'), "Current section uses the approved orange chip in both languages");
