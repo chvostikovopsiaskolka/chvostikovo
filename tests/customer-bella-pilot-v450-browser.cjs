@@ -15,6 +15,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',async route=>{
  const url=new URL(route.request().url()),f=path.join(process.cwd(),url.pathname==='/'?'index.html':url.pathname);
+ if(url.pathname==='/bella-passport-jakarta.ttf')return route.fulfill({body:fs.readFileSync(f),contentType:'font/ttf'});
+ if(url.pathname.endsWith('/storage/fixture-dog.png'))return route.fulfill({body:fs.readFileSync('bella-pilot-v450.webp'),contentType:'image/webp'});
  if(url.pathname.endsWith('/fixture/notice.png'))return route.fulfill({body:'<svg xmlns="http://www.w3.org/2000/svg" width="100" height="160"><rect width="100" height="160" fill="pink"/></svg>',contentType:'image/svg+xml'});
  if(url.hostname==='inbox.fixture'&&fs.existsSync(f))return route.fulfill({body:url.pathname==='/customer-design.js'?syntheticDesign:fs.readFileSync(f),contentType:f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':f.endsWith('.png')?'image/png':f.endsWith('.webp')?'image/webp':'text/html'});
  return route.fulfill({body:'[]',contentType:'application/json'});
@@ -52,6 +54,18 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await count(),0,'ordinary account has no Bella');
  assert.equal(await page.locator('#customerPassportOpenV500,#customerPassportPageV500,#customerPassportOverviewV501').count(),0,'ordinary accounts cannot access pilot UI');
  assert.equal(await page.locator('#designTicket .design-pass-preview-v463').count(),0,'ordinary account has no owner sample');
+ // The ordinary account still uses the original bundled vaccination views.
+ await page.evaluate(()=>openDogDetails('vaccinations'));
+ const ordinaryVaccines=page.locator('#dogDetailsModal');
+ assert.equal(await ordinaryVaccines.getAttribute('data-vaccine-view'),'summary');
+ for(const id of ['rabiesUntil','infectiousUntil','kennelUntil']){
+   assert.equal(await ordinaryVaccines.locator('#'+id).inputValue(),'2099-12-31');
+ }
+ await ordinaryVaccines.locator('#vaccWizardEditV470').click();
+ assert.equal(await ordinaryVaccines.getAttribute('data-vaccine-view'),'photos');
+ assert.equal(await page.locator('#passportVaccineDialogV503').count(),0);
+ await page.evaluate(()=>closeDogDetails(true));
+
  await page.evaluate(()=>{window.openBookingPickerV37();window.customerDesignRefreshCalendarV351()});
  assert.equal(await page.locator('.bella-capacity-v450').count(),dogs===2?2:3,'public strips only on days with enough places for selected dogs');
  const onePlace=page.locator('.booking-day-v37[data-date="2026-12-02"]');
@@ -78,6 +92,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await passportTrigger.waitFor({state:'visible'});
  assert.equal(await page.locator('#customerPassportOverviewV501 button').count(),3,'only Bella sees three passport cards');
  assert.match(await passportNav.innerText(),/Preukaz psa/);
+ await page.evaluate(()=>document.fonts.ready);
  if(dogs===1){
   const photo=await page.locator('#bookingDogAvatar').boundingBox(),name=await page.locator('#designDogName').boundingBox(),cta=await passportTrigger.boundingBox();
   assert(photo&&name&&cta&&Math.abs(photo.y-name.y)<2&&Math.abs(photo.y+photo.height-cta.y-cta.height)<2,'portrait aligns from name to lower edge of overview CTA');
@@ -89,6 +104,27 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await page.locator('#bookingDogProfile > #designTicket.passport-embedded-pass').count(),dogs===1?1:0,'only the pilot single-dog overview embeds its existing pass card');
  const shortcuts=await passportPage.locator('.passport-shortcuts button').evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().top));
  assert.equal(shortcuts.length,2);assert(Math.abs(shortcuts[0]-shortcuts[1])<2,'report card and visits are side by side');
+ const dogEditor=passportPage.locator('.passport-identity-preview-form'),pencil=dogEditor.locator('[data-passport-action=details]');
+ await page.evaluate(()=>document.fonts.ready);
+ assert(await passportPage.locator('h1').evaluate(el=>getComputedStyle(el).fontFamily.includes('Bella Jakarta')&&document.fonts.check('800 16px "Bella Jakarta"')));
+ assert.match(await passportPage.locator('.passport-prevention-preview').innerText(),/Pripravujeme.*nedá|Pripravujeme.*nie je možné/s);
+ assert.equal(await passportPage.locator('.passport-prevention-preview button,.passport-prevention-preview input,.passport-prevention-preview progress').count(),0,'never show sample dates, saving or fictional validity');
+ const geom=()=>dogEditor.evaluate(form=>{
+   const page=form.closest('#customerPassportPageV500');
+   return [...form.querySelectorAll('.passport-photo,[data-passport-dog-fields],.passport-preview-data-tile,.passport-extra-preview')].map(e=>{
+     const r=e.getBoundingClientRect();return [r.x,r.y+page.scrollTop,r.width,r.height].map(Math.round);
+   });
+ });
+ const dogBefore=await geom();
+ assert(Math.abs(dogBefore[0][1]-dogBefore[1][1])<=1&&Math.abs(dogBefore[0][3]-dogBefore[1][3])<=1,'photo and dog data align');
+ await pencil.click();
+ assert.deepEqual(await geom(),dogBefore,'editing keeps the original boxes in both axes');
+ assert(await pencil.evaluate(el=>document.activeElement===el),'editing never autofocuses the native calendar');
+ assert.equal(await dogEditor.locator('[name=name]').count(),0,'unsupported renaming does not appear saved');
+ await dogEditor.locator('[name=breed]').fill('Cancelled value');
+ await dogEditor.locator('[data-preview-cancel]').click();
+ assert.equal(await dogEditor.getByText('Cancelled value',{exact:true}).count(),0);
+ await pencil.click();
  await passportPage.locator('[data-passport-action=photo]').click();
  await page.locator('#photoActionsModalV89').waitFor({state:'visible'});
  assert.equal(await page.locator('#dogDetailsModal').isVisible(),false,'photo pencil does not open dog information');
@@ -101,12 +137,11 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  });
  assert.equal(await page.evaluate(()=>window.__stalePhotoWrites),0,'discard a photo if the account changed across native picker/editor');
  await page.locator('#photoActionsCloseV89').click();await page.locator('#photoActionsModalV89').waitFor({state:'hidden'});
- await passportPage.locator('[data-passport-action=details]').click();
- await passportPage.locator('.passport-inline-form [name=breed]').fill('Synthetic breed');
- await passportPage.locator('.passport-inline-form [name=birth_date]').fill('2019-11-07');
+ await dogEditor.locator('[name=breed]').fill('Synthetic breed');
+ await dogEditor.locator('[name=birth_date]').fill('2019-11-07');
  assert.equal(await page.locator('#dogDetailsModal').isVisible(),false,'fields edit inline without old profile modal');
  await page.evaluate(()=>{const original=api;window.__passportSaved=[];api=body=>body.action==='save_dog'?(window.__passportSaved.push(body),Promise.resolve({data:{linked:true}})):original(body);});
- await passportPage.locator('.passport-inline-form [type=submit]').click();
+ await dogEditor.locator('[type=submit]').click();
  await passportPage.getByText('Synthetic breed',{exact:true}).waitFor();
  const payload=await page.evaluate(()=>window.__passportSaved[0]);
  assert(payload.dog_id===1&&payload.care_fields_version===2&&payload.dog_name==='Bella'&&!Object.hasOwn(payload,'vaccinations'),'same linked dog; no vaccination write');
@@ -133,7 +168,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await contact.locator('summary').click();
  assert.equal(await passportPage.locator('.passport-chart>div').count(),3);
  assert.equal(await passportPage.locator('.passport-vaccine [data-passport-vaccine]').count(),3);
- assert.match(await passportPage.locator('section:has(.passport-extra) .passport-extra').innerText(),/Doplnkové informácie.*Alergie.*Povaha/s);
+ assert.match(await passportPage.locator('.passport-extra-preview').innerText(),/Doplnkové informácie.*Alergie.*Povaha/s);
  const vaccineRows=await passportPage.locator('.passport-vaccine').evaluateAll(rows=>rows.map(row=>{
   const meter=row.querySelector('progress').getBoundingClientRect(),cta=row.querySelector('button').getBoundingClientRect(),label=row.querySelector('.passport-vaccine-head');
   return {full:Math.abs(meter.width-cta.width)<=1,beneath:cta.top>=meter.bottom,copy:label.textContent,overflow:label.scrollWidth>label.clientWidth,dot:getComputedStyle(row.querySelector('.passport-progress'),'::after').width==='9px'};
@@ -423,8 +458,15 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await assistant.locator('.bella-message-v450').evaluate(el=>getComputedStyle(el).color),'rgb(36, 118, 70)');
  assert.equal(await assistant.locator('.bella-bubble-v450').evaluate(el=>getComputedStyle(el).borderTopColor),'rgb(239, 139, 55)');
  assert(await page.locator('#customerBellaPilotV450').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
- await page.evaluate(()=>{window.__notificationMarks=[];const oldApi=api;api=async(payload)=>{if(payload.action==='mark_notifications_read'){window.__notificationMarks.push(payload.notification_ids);return {ok:true}}return oldApi(payload)};state.data.notifications=[{id:791,notification_type:'fixture_booking_update',title:'Zmena rezervácie',body:'Rezervácia na 30.11. bola zrušená.',read_at:null}];renderNotifications();});
- assert.match(await page.locator('.bella-message-v450').textContent(),/Rezervácia na 30.11. bola zrušená/);
+ // This fixture intentionally bypasses onboarding and switches synthetic sessions.
+ // Restore the established-account precondition for this isolated notification scenario.
+ await page.evaluate(()=>{window.__customerOnboardingCompleteV75=true;window.__notificationMarks=[];const oldApi=api;api=async(payload)=>{if(payload.action==='mark_notifications_read'){window.__notificationMarks.push(payload.notification_ids);return {ok:true}}return oldApi(payload)};state.data.notifications=[{id:791,notification_type:'fixture_booking_update',title:'Zmena rezervácie',body:'Rezervácia na 30.11. bola zrušená.',read_at:null}];renderNotifications();});
+ try{
+  await page.locator('.bella-message-v450').filter({hasText:/Rezervácia na 30.11. bola zrušená/}).waitFor({state:'visible',timeout:1500});
+ }catch(error){
+  const diagnostics=await page.evaluate(()=>({ready:window.__customerOnboardingCompleteV75,pilot:window.customerBellaPilotEnabledV453?.(),records:state.data.notifications.map(n=>[n.id,!!n.read_at]),popup:customerPopupRowsV454().map(n=>n.id),allowed:bellaPopupRowsV454().map(n=>n.id)}));
+  throw new Error('Booking notice route not shown: '+JSON.stringify(diagnostics),{cause:error});
+ }
  assert.equal(await page.locator('#notificationPopup:not(.hidden)').count(),0,'informational update moves into Bella');
  assert.deepEqual(await page.evaluate(()=>window.__notificationMarks),[],'display is not an acknowledgement');
  await page.locator('.bella-action-v450').click();
