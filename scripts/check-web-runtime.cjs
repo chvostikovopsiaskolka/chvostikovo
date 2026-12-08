@@ -197,6 +197,19 @@ async function activateMovingDaycarePhoto(track) {
 
 // Exercise the actual visible radio and next button; settle scrolling before
 // clicking so a moving viewport or fixed mobile dock cannot intercept it.
+async function assertFreshCompactHomeLead(form, label) {
+  const shape=await form.evaluate(el=>{
+    const panel=el.closest('[data-lead-form-shell]');
+    const input=el.querySelector('[data-lead-dog-step] input[name="plemeno"]');
+    const r=panel?.getBoundingClientRect(), b=input?.getBoundingClientRect();
+    return {compact:panel?.hasAttribute('data-compact-hero-form'), step:el.dataset.leadStep,
+      fit:!!r&&!!b&&b.width>0&&b.left>=r.left&&b.right<=r.right,
+      contactMounted:!!el.querySelector('[data-lead-contact-step]')};
+  });
+  if(!shape.compact||shape.step!=='1'||!shape.fit||shape.contactMounted)
+    throw Error('Fresh HOME enquiry must show only dog details in its compact card '+label+' '+JSON.stringify(shape));
+}
+
 async function advanceLeadContact(form, breed = 'Labrador') {
   const dogs=form.locator('[data-lead-dog-step]');
   await dogs.waitFor({state:'visible',timeout:5000});
@@ -723,8 +736,10 @@ async function assertPaidAriaChat(page, {visualOnly=false}={}) {
     // Aria mounts the widget only when its preceding typed answer completes.
     await form.waitFor({state:'visible',timeout:15000});
     await form.getByRole('progressbar').waitFor({state:'visible',timeout:5000});
-    const questionLegend=await form.locator('legend').filter({hasText:'Čo hľadáte pre svojho psíka?'}).evaluate(el=>({hidden:el.classList.contains('sr-only'),text:el.textContent.trim()}));
-    if(!questionLegend.hidden||questionLegend.text!=='Čo hľadáte pre svojho psíka?')throw new Error('Chat enquiry keeps its accessible question without duplicate headline: '+JSON.stringify(questionLegend));
+    if(await form.getByRole('heading',{name:'Údaje o psíkovi',exact:true}).count()!==1||
+      await form.getByText('Čo hľadáte pre svojho psíka?',{exact:true}).count()||
+      await form.locator('[data-lead-contact-step]').count())
+      throw new Error('Chat enquiry must show one accessible dog-details heading without the former intent step or early contact fields');
     await advanceLeadContact(form,'Írsky vlkodav');
     await form.locator('input[name="meno"]').fill('Test Záujem');
     await form.locator('input[name="telefon"]').fill('+421901234567');
@@ -5529,6 +5544,8 @@ async function assertReviewCandidate(browser,engine){
               if(await page.locator('#aria-puppy-check').count())throw new Error('SK FAQ must point to the dedicated Puppy route');
               for(const id of ['informujte-sa','prva-navsteva-form']) {
                 const inquiry=page.locator('#'+id+' [data-lead-step-form]');
+                // Check the absent contact DOM before intentionally mounting it.
+                await assertFreshCompactHomeLead(inquiry,id);
                 await advanceLeadContact(inquiry);
                 await inquiry.locator('[role="progressbar"][aria-valuenow="2"]').waitFor({state:'attached',timeout:7000}).catch(() => { throw new Error('Inline contact step did not advance: '+id); });
                 await inquiry.locator('input[name="meno"]').waitFor({state:'visible',timeout:7000}).catch(() => { throw new Error('Inline contact step not visible: '+id); });
@@ -5683,7 +5700,7 @@ async function assertReviewCandidate(browser,engine){
           if (!bellaris && !restricted && ['/', '/psia-skolka-kosice/', '/psia-skolka-pre-steniatka/', '/strazenie-psov-kosice/', '/en/dog-daycare-kosice/'].includes(url.pathname)) {
             if (url.pathname === '/') {
               // CTA reveals a shared inline form AFTER Hero/reviews, without modal.
-              // Validate real iPhone width, all three interests and step 2.
+              // Validate the fresh dog-first flow and contact at real iPhone width.
               await page.setViewportSize({width:390,height:844});
               // The carousel checks leave the page scrolled; restore the real
               // mobile HOME entry and wait for media/layout before native input.
@@ -5702,13 +5719,7 @@ async function assertReviewCandidate(browser,engine){
                   await page.locator('#top [data-lead-step-form]:visible').count() ||
                   await page.getByRole('dialog').count())
                 throw new Error('Home interest CTA must reveal the in-page form after Hero');
-              const compactHomeForms=await page.evaluate(()=>['#home-hero-interest','#prva-navsteva-form','#informujte-sa'].map(id=>{
-                const panel=document.querySelector(id+' [data-lead-form-shell]');
-                const dog=panel?.querySelector('[data-lead-dog-step]'), input=dog?.querySelector('input[name="plemeno"]');
-                const r=panel?.getBoundingClientRect(),b=input?.getBoundingClientRect();
-                return {id,preset:panel?.hasAttribute('data-compact-hero-form'),fit:r&&b&&b.left>=r.left&&b.right<=r.right&&!panel.querySelector('[data-lead-contact-step]')};
-              }));
-              if(compactHomeForms.some(x=>!x.preset||!x.fit))throw new Error('HOME enquiry must start with dog fields only, within the compact card: '+JSON.stringify(compactHomeForms));
+              await assertFreshCompactHomeLead(inline,'home-hero-interest');
               await advanceLeadContact(inline);
               await inline.locator('input[name="meno"]').waitFor({state:'visible',timeout:5000});
               await inline.locator('input[name="telefon"]').waitFor({state:'visible',timeout:5000});

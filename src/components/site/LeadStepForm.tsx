@@ -161,7 +161,7 @@ export function LeadStepForm({ trackingSource, onSent, compact = false, hideCont
       onChangeCapture={(event) => { trackStart(); progress.onChangeCapture(event); }}
       className={(compact ? "space-y-3" : "space-y-5") + " text-left"}
     >
-      {!fixedContact && <div data-lead-step-progress className={puppyCheck ? "space-y-2 [[data-form-dialog]_&]:pt-6" : "space-y-2"}>
+      <div data-lead-step-progress className={puppyCheck ? "space-y-2 [[data-form-dialog]_&]:pt-6" : "space-y-2"}>
         <div className="flex justify-between gap-2 text-xs font-semibold text-forest/75" aria-live="polite">
           <span>{t("Krátky","Short")} <strong>{t("nezáväzný formulár","no-obligation enquiry")}</strong></span>
           <span>{language === "en" ? `Step ${step} of 2` : `Krok ${step} z 2`}</span>
@@ -169,7 +169,7 @@ export function LeadStepForm({ trackingSource, onSent, compact = false, hideCont
         <div role="progressbar" aria-label={t("Postup formulára","Enquiry progress")} aria-valuenow={step} aria-valuemin={1} aria-valuemax={2} className="h-1.5 overflow-hidden rounded-full bg-forest/10">
           <div className={`h-full rounded-full bg-coral transition-all duration-300 ${step === 1 ? "w-1/2" : "w-full"}`} />
         </div>
-      </div>}
+      </div>
 
       {!fixedContact && <div hidden={step !== 1} data-lead-dog-step className={step === 1 ? "space-y-3" : "hidden"}>
         <h3 className="font-display text-lg font-bold leading-snug text-forest sm:text-xl">{t("Údaje o psíkovi","Dog details")}</h3>

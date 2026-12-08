@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "25231813c440ac5ff5857749295741e5c9cc519e",
-  "fingerprint": "afbe676f99243ee68025a8b747e34b22ac4e65e8dc0ceb85758f60af504d2515",
+  "fingerprint": "cd661dddfe0e2ced4a26675965625d6591c2264e4478f846b760f8ea007ec658",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Changes to shared contact flow and fixture assertions affect multiple routes; both independent browsers and the form funnel remain required.",
@@ -24,7 +24,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "aadbb4f0420eadb256598a49eb35d2994ff92426f83ad174dbf668f5490d0d13",
+      "digest": "b5b3c3074361707a4de0381f593f3c8442c80d01e8fe7d3c6e73bd6e3b3dedd7",
       "status": "updated",
       "securityPreserved": true,
       "approvedContract": "Replace the repeated interest selector with dog details as step 1 and mount contact only after continuing. Use the existing CRM information value, preserve explicit puppy context and the application.",
