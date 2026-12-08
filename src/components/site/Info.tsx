@@ -220,6 +220,7 @@ export function DaycarePricingCards({ campaign = false, language = "sk", onInter
       const plan = item.highlight ? "pass" : "single";
       return <article key={plan} data-home-price-card={!campaign ? plan : undefined} data-lead-price-card={campaign ? plan : undefined}
         className="daycare-price-card" data-plan={plan}>
+        {item.highlight && <p className="daycare-price-total" data-home-pass-total={!campaign || undefined} data-lead-pass-total={campaign || undefined}><span><strong>{item.price.replace(" ", "\u00a0")}</strong> · {en ? "10 visits" : "10 vstupov"}</span></p>}
         <h3>{en ? item.highlight ? "10-visit pass" : "Single visit" : item.name}</h3>
         <p data-home-price={!campaign || undefined} data-lead-price={campaign || undefined} data-lead-price-per-day={campaign && item.highlight || undefined} className="daycare-price-amount">
           {item.highlight ? <>{Number.parseInt(item.price, 10) / 10}&nbsp;€</> : item.price.replace(" ", "\u00a0")}<span>{en ? " / day" : " / deň"}</span>
@@ -229,17 +230,14 @@ export function DaycarePricingCards({ campaign = false, language = "sk", onInter
           <span className="daycare-price-cta-arrow" aria-hidden="true"><ArrowRight size={17} /></span>
         </button>
         <div data-daycare-included className="daycare-price-included">
-          <h4>{en ? "Included with every visit" : "Čo je v cene zahrnuté"}</h4>
+          <h4>{en ? "Included with every visit" : "Čo je v cene zahrnuté:"}</h4>
           <ul>{included.map(([label, detail]) => <li key={label}><Check size={14} aria-hidden="true" /><span><strong>{label}</strong>{detail}</span></li>)}
+            {item.highlight && <li data-price-app-booking data-pass-app-benefit>
+              <Check size={14} aria-hidden="true" />
+              <span>{en ? <><strong>Book a spot and see remaining visits</strong> in the customer app.</> : <><strong>Rezervácia miesta a prehľad zostávajúcich vstupov</strong> v zákazníckej appke.</>}</span>
+            </li>}
           </ul>
         </div>
-        {item.highlight && <div className="daycare-price-pass-extras">
-          <div className="daycare-price-app-benefit" data-price-app-booking data-pass-app-benefit>
-            <Check size={14} aria-hidden="true" />
-            <span>{en ? <><strong>Book a spot and see remaining visits</strong> in the customer app.</> : <><strong>Rezervácia miesta a prehľad zostávajúcich vstupov</strong> v zákazníckej appke.</>}</span>
-          </div>
-          {item.highlight && <p className="daycare-price-total" data-home-pass-total={!campaign || undefined} data-lead-pass-total={campaign || undefined}><span><strong>{item.price.replace(" ", "\u00a0")}</strong> · {en ? "10 visits" : "10 vstupov"}</span></p>}
-        </div>}
       </article>;
     })}
   </div>);
