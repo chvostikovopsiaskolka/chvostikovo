@@ -1016,6 +1016,22 @@ async function assertFirstVisitJourney(browser, engine) {
         const layout=await checker.evaluate((el,puppy)=>{const img=el.querySelector('[data-puppy-checker-portrait]'),intro=el.querySelector('[data-puppy-checker-callout]'),card=el.querySelector('[data-aria-puppy-card]');if(!img||!intro||!card)return false;const a=img.getBoundingClientRect(),b=card.getBoundingClientRect(),r=intro.getBoundingClientRect();return a.width>0&&a.height<=212&&Math.abs((b.left+b.right-r.left-r.right)/2)<3&&Math.abs(a.bottom-b.top)<12&&a.top<b.top&&intro.querySelector('h2').textContent.includes('spĺňa podmienky prijatia')&&img.alt===(puppy?'Monty':'Falco')&&(intro.querySelector('p')?.textContent==='Prijatie potvrdíme po kontrole očkovania a úvodnej návšteve.');},puppy);
         if(!layout)throw Error('Approved dog must sit over the centered checker on '+route+' '+width);
       }
+      if(brandPreviewCandidate&&route!=='/test-aria/'){
+        const pricing= await page.locator('.daycare-price-grid').evaluate(grid=>{
+          const cards=[...grid.querySelectorAll('.daycare-price-card')];
+          const taxi=grid.nextElementSibling,image=taxi?.querySelector('img');
+          const boxes=cards.map(card=>card.getBoundingClientRect());
+          const ctas=cards.map(card=>card.querySelector('[data-daycare-price-cta]'));
+          const style=el=>getComputedStyle(el);
+          const isEn=document.documentElement.lang==='en';
+          return {equal:boxes.length===2&&Math.abs(boxes[0].bottom-boxes[1].bottom)<2&&boxes[0].right<=boxes[1].left,
+            benefits:cards.every(card=>card.querySelector('li:nth-child(2) strong')?.textContent===(isEn?'A family environment and all-day supervision':'Rodinné prostredie a celodenný dohľad')&&card.querySelectorAll('[data-price-app-booking]').length===1&&[...card.querySelectorAll('li')].every(li=>li.querySelector('strong'))),
+            sameCta:ctas.length===2&&ctas.every(c=>c.clientHeight>=42&&style(c).backgroundColor===style(ctas[0]).backgroundColor&&c.scrollWidth<=c.clientWidth+1&&style(c.querySelector('.daycare-price-cta-arrow')).backgroundColor==='rgb(184, 46, 127)'),
+            decor:grid.querySelectorAll('.daycare-price-paws svg').length===4&&cards.every(card=>style(card).boxShadow!=='none'),
+            taxi:!!image&&style(taxi).backgroundColor==='rgb(255, 205, 140)'&&image.getBoundingClientRect().top>=Math.max(...boxes.map(b=>b.bottom))};
+        });
+        if(!Object.values(pricing).every(Boolean))throw Error('Polished pricing at '+route+' '+width+' '+JSON.stringify(pricing));
+      }
       if(width===390&&brandPreviewCandidate&&route!=='/test-aria/'){
         const cards=page.locator('.daycare-price-grid');
         const hero=page.locator('main h1[data-marketing-hero-title]:visible').first();
@@ -1680,8 +1696,9 @@ async function assertHomeDockSurface(page) {
   const state=await page.locator('.mobile-dock[data-home-dock] .mobile-dock-bar').evaluate(bar=>{
     const css=getComputedStyle(bar),language=bar.querySelector('[data-language-switch]');
     const links=[...language.querySelectorAll('a')], active=links.filter(link=>link.getAttribute('aria-current')==='page');
-    return {paint:css.backgroundColor==='rgb(255, 202, 128)'&&css.backgroundImage.includes('gradient')&&css.boxShadow.includes('inset'),
-      language:active.length===1&&active[0].lang===language.dataset.languageSwitch&&getComputedStyle(active[0]).backgroundColor==='rgb(135, 64, 4)'&&getComputedStyle(active[0]).color==='rgb(255, 255, 255)',
+    const mobile=innerWidth<1024, activePaint=active[0]&&getComputedStyle(active[0],'::before');
+    return {paint:(mobile?css.backgroundColor==='rgba(255, 202, 128, 0.85)'&&(css.backdropFilter||css.webkitBackdropFilter||'').includes('blur'):css.backgroundColor==='rgb(255, 202, 128)')&&css.backgroundImage.includes('gradient')&&css.boxShadow.includes('inset'),
+      language:active.length===1&&active[0].lang===language.dataset.languageSwitch&&activePaint.backgroundColor==='rgb(255, 213, 155)'&&activePaint.top==='12px'&&getComputedStyle(active[0]).color==='rgb(84, 47, 31)',
       languageTargets:links.length===2&&links.every(el=>el.offsetWidth>=44&&el.offsetHeight>=44),
       barHeight:bar.getBoundingClientRect().height};
   });
@@ -5267,9 +5284,9 @@ async function assertReviewCandidate(browser,engine){
                       const active=bar.querySelector('.mobile-dock-item[aria-current="location"]');
                       const sk=visible('[data-language-switch] a[lang="sk"]');
                       const en=visible('[data-language-switch] a[lang="en"]');
-                      return dock.hasAttribute('data-one-row-dock') && tone(bar)==='rgb(255, 202, 128)' &&
-                        (!active || tone(active)==='rgb(255, 255, 255)') && !!en &&
-                        tone(sk)==='rgb(135, 64, 4)' && tone(en)==='rgba(0, 0, 0, 0)' &&
+                      return dock.hasAttribute('data-one-row-dock') && tone(bar)===(innerWidth<1024?'rgba(255, 202, 128, 0.85)':'rgb(255, 202, 128)') &&
+                        (!active || tone(active)==='rgb(255, 255, 255)') && !!en && !!sk &&
+                        getComputedStyle(sk,'::before').backgroundColor==='rgb(255, 213, 155)' && tone(en)==='rgba(0, 0, 0, 0)' &&
                         (innerWidth<1024 ? !visible('.mobile-dock-apply') : tone(visible('.mobile-dock-apply'))==='rgb(255, 164, 20)');
                     })(),
                     mainMenuOrder:[...dock.querySelectorAll('.mobile-dock-bar > a')].filter(el=>el.getClientRects().length).map(el=>el.getAttribute('href')).join('|')===(innerWidth<1024?'/|/#cennik|tel:+421951069395':'/|/#prva-navsteva|/#cennik|/#priestory|tel:+421951069395'),

@@ -1,52 +1,53 @@
 {
   "version": 2,
-  "base": "d8632c703282e1f81e21ca0f7bd5378b303d5b3d",
-  "fingerprint": "9bfa56b0f994c49813cda26e96dede371cbaa5590329d322bf39bbbf48d5509f",
+  "base": "a2856a7b8db8bf46cc4caeebe643ce235f85897c",
+  "fingerprint": "a1b1cbf0b5a5e1a88e1f108eb243419583ca2a99bdcb7f6e680d70b6a5ae897d",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Changes to shared navigation, consent presentation, pricing and global style with four established consumers; existing selector remains fail-closed to full Chromium/WebKit and form gates. No customer portal or backend changes.",
+  "scopeEvidence": "Changes to shared price-card markup and dock style have four marketing route consumers. The existing selector retains required Chromium/WebKit and form checks. No change to customer portal.",
   "context": {
-    "source": "mcp",
+    "source": "github-fallback",
     "project": "chvostikovo",
-    "snapshotSha": "a7e70b9d31ed2834e5a278984fbf293391ad5b73",
-    "route": "CHV-HERO",
+    "snapshotSha": "75e5e1e31be354a180808a3182de28d1b4b55121",
+    "route": "no_route",
+    "fallbackReason": "The taxi term resolved to booking rather than the public marketing route; the explicit marketing route query had no match. Verified the production branch and canonical web release via immutable GitHub source.",
     "applied": [
       {
-        "reference": "01-Chvostikovo/04-Web-stranky-a-UX and repository AGENTS.md",
-        "decision": "Use the existing Pages layout, preserve artwork, CTA and consent behavior, verify 320/390 plus desktop with original form journeys."
+        "reference": "01-Chvostikovo/04-Web-stranky-a-UX, web #708",
+        "decision": "Use the approved price-card and taxi artwork with only the designated HOME/EN dock; preserve actual forms, prices, tracking and cookie gating."
       },
       {
-        "reference": "QA-SCOPE-01",
-        "decision": "Update the original geometry assertions and retain unchanged regressions; shared navigation/pricing is not an isolated change."
+        "reference": "QA-SCOPE-01 and repository AGENTS.md",
+        "decision": "Update the original geometry and paint assertions for the active candidate. Preserve the mandated CI and scope fallback."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "1483c00437928083bc497fc98009962c1333cf71f51370d6625868dbe257bf08",
+      "digest": "70a2bf4d61f2dc9f85169bb234192b5fd5e0c1c21ebe3c167d21a633b33f7fad",
       "status": "updated",
       "securityPreserved": true,
-      "approvedContract": "Keep existing routes and consent choices; simplify navigation, preserve hero content with scoped font, and use comparable pricing cards and separate taxi across four marketing routes.",
-      "evidence": "Reviewed existing full web browser contracts for four marketing routes, the untouched Aria test route, cookie interactions, pricing values, and form operation. The mandatory hosted candidate checks remain in place.",
+      "approvedContract": "Keep both price cards the same height with bold benefits and separate CTA source; no taxi image overlap; use a compact translucent dock with a quieter language control.",
+      "evidence": "Reviewed existing full web browser contracts for four marketing routes and retained the untouched Aria test route, cookie interactions, pricing values, and form operation.",
       "assertions": [
         {
-          "scenario": "Responsive dock and initial consent",
-          "before": "Home has multiple navigation rows; paid and puppy already use Aria without a separate bar.",
-          "after": "Slovak and English home expose one row with remaining destinations in More and the mobile initial notice owns its bottom position. Paid and Puppy keep clickable Aria and no separate bar on mobile or desktop."
+          "scenario": "Responsive HOME/EN dock",
+          "before": "Dock used an opaque gradient and a full dark active language capsule.",
+          "after": "Mobile dock uses a translucent gradient and a smaller painted language capsule without reducing 44px link targets; no dock on paid or Puppy pages."
         },
         {
           "scenario": "Pricing at phone and PC widths",
-          "before": "The amount cards have pink/pill styling and a full-width taxi, and share a detached benefits list.",
-          "after": "Equal price cards with original amounts and included services have their own enquiry actions, inline savings and a compact separate centered orange taxi."
+          "before": "CTA colors differed, reservation was not listed in both plans, taxi image could overlap pricing.",
+          "after": "CTAs match and stay usable, both plans include booking and second-position supervision, the taxi image stays below both cards."
         }
       ],
       "retained": [
-        "Existing analytics, consent gate, form validation, preview routes, first-visit copy and booking-related checks remain. No form submission is made by navigation or rendering assertions."
+        "Existing analytics, consent gate, form validation, preview routes, prices, first-visit copy and booking-related checks remain. No form submission is made by navigation or rendering assertions."
       ],
       "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Use browser-provided independent contexts for supplemental navigation journeys. Original Test Aria and consent state journeys remain separate; clicks are guarded against sending real data."
+        "strategy": "not-stateful",
+        "evidence": "The new computed style, text and geometry assertions are read-only and do not scroll, click, submit or change the prior fixture state. Existing isolated modal interaction is unchanged."
       }
     },
     {
