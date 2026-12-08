@@ -692,10 +692,11 @@
     });
     const high=Math.max(1,...chosenMonths.map(([,n])=>n??0));
     root.innerHTML=`
+      <div class="passport-shortcuts"><button type="button" data-passport-action="gradebook"><svg aria-hidden="true"><use href="#ci-book"/></svg>${tr('Žiacka knižka','Report card')}</button><button type="button" data-passport-action="visits"><span aria-hidden="true">▥</span>${tr('Návštevy škôlky','Daycare visits')}</button></div>
       <form class="passport-identity-preview-form">
         <div class="passport-identity">
           <div class="passport-portrait"><div class="passport-photo"></div><div class="passport-preview-photo-control" data-preview-edit hidden>
-            <button type="button" data-passport-action="photo">${tr('Zmeniť fotku','Change photo')}</button>
+            <button type="button" data-passport-action="photo">${tr('Fotka','Photo')}</button>
           </div></div>
           <section data-passport-dog-fields><div class="passport-heading"><h3>${tr('Údaje psíka','Dog details')}</h3>${edit('details','Upraviť údaje psíka','Edit dog details')}</div><dl>
             ${field('Meno','Name',dog.name)}
@@ -712,7 +713,6 @@
         </dl></section>
         <div class="passport-preview-edit-actions" data-preview-edit hidden><small role="status" data-passport-dog-status></small><button type="button" data-preview-cancel>${tr('Zrušiť','Cancel')}</button><button type="submit">${tr('Uložiť','Save')}</button></div>
       </form>
-      <div class="passport-shortcuts"><button type="button" data-passport-action="gradebook"><svg aria-hidden="true"><use href="#ci-book"/></svg>${tr('Žiacka knižka','Report card')}</button><button type="button" data-passport-action="visits"><span aria-hidden="true">▥</span>${tr('Návštevy škôlky','Daycare visits')}</button></div>
       <section class="passport-reminders"><div class="passport-heading"><h3>${tr('Vlastné pripomienky','Personal reminders')}</h3>${edit('reminders','Upraviť pripomienky','Edit reminders')}</div>
         <small>${tr('Poznámky len v tomto zariadení, bez upozornení.','Notes on this device only, without notifications.')}</small>
         <p class="passport-reminder-empty">${tr('Zatiaľ bez poznámok.','No notes yet.')}</p><ul class="passport-reminder-list"></ul>

@@ -153,6 +153,7 @@ async function assertWinter({page,errors},w,locale='sk'){
   await date.click();
   assert.equal(await cal.count(),1,'one stocking strand below the calendar');
   assert.equal(await top.count(),1,'calendar redraw retains one stockings ornament');
+  for(const strand of [top,cal])assert(await touchesEdges(strand,'#bookingPickerV37 .booking-picker-card-v37'),'selection does not shrink the festive line');
   const selectedDate=await date.getAttribute('data-date');
   // Leave the clicked control through the real UI, then re-query the rendered replacement on each frame.
   await page.locator('#bookingPickerV37 h2').first().click();
@@ -160,11 +161,11 @@ async function assertWinter({page,errors},w,locale='sk'){
   catch(error){console.error('RESTING PAINT DIAGNOSTICS',await page.evaluate(date=>{const el=document.querySelector('#bookingPickerDaysV37 .booking-day-v37[data-date="'+date+'"]'),s=el&&getComputedStyle(el);return{date,connected:el?.isConnected,classes:el?.className,active:document.activeElement?.outerHTML.slice(0,200),focus:el?.matches(':focus-visible'),outline:s?.outline,opacity:s?.opacity};},selectedDate));throw error;}
   const selected=await date.evaluate(el=>{const s=getComputedStyle(el),label=el.querySelector('strong'),bar=el.querySelector('.bella-capacity-v450'),fill=bar.querySelector('i'),r=bar.getBoundingClientRect();return{bg:s.backgroundColor,ink:getComputedStyle(label).color,stroke:getComputedStyle(label).webkitTextStrokeColor,strokeWidth:parseFloat(getComputedStyle(label).webkitTextStrokeWidth),border:s.borderColor,outline:s.outlineWidth,outlineStyle:s.outlineStyle,shadow:s.boxShadow,bar:getComputedStyle(bar).backgroundColor,fill:getComputedStyle(fill).backgroundColor,fillPercent:parseFloat(fill.style.width),barWidth:r.width,barHeight:r.height,label:el.querySelector(':scope>span')?.textContent,labelInk:getComputedStyle(el.querySelector(':scope>span')).color,level:el.dataset.capacityLevel,date:el.dataset.date};});
   const dock=await page.locator('#navBooking').evaluate(el=>getComputedStyle(el).backgroundColor);
-  assert.equal(dock,'rgb(255, 116, 22)');assert.equal(selected.bg,dock);assert.equal(selected.border,dock,'no new contrasting selected outline');assert.equal(selected.outlineStyle,'none','no painted resting outline; Chrome 151 retains a nonzero computed width even for none');assert.equal(selected.ink,'rgb(255, 255, 255)');assert.equal(selected.strokeWidth,0,'selected white date has no glyph outline');
+  assert.equal(dock,'rgb(204, 73, 5)');assert.equal(selected.bg,dock);assert.equal(selected.border,dock,'no new contrasting selected outline');assert.equal(selected.outlineStyle,'none','no painted resting outline; Chrome 151 retains a nonzero computed width even for none');assert.equal(selected.ink,'rgb(255, 255, 255)');assert.equal(selected.strokeWidth,0,'selected white date has no glyph outline');
   assert.equal(selected.labelInk,'rgb(255, 255, 255)');
-  assert.equal(selected.bar,'rgb(255, 255, 255)');
-  assert.equal(selected.fill,selected.level==='limited'?'rgb(179, 135, 21)':'rgb(19, 90, 54)');
-  assert(selected.barWidth>15&&selected.barHeight>=4&&contrast(selected.bar,selected.fill)>=3,'capacity fill stays distinct on the white track');
+  assert.equal(selected.bar,'rgb(141, 60, 9)');
+  assert.equal(selected.fill,'rgb(255, 245, 232)');
+  assert(selected.barWidth>15&&selected.barHeight>=4&&contrast(selected.bar,selected.fill)>=3,'capacity fill stays distinct on the warm selection track');
   const capacity=await page.evaluate(date=>state.data.availability.days.find(d=>d.date===date),selected.date);
   assert(Math.abs(selected.fillPercent-capacity.occupied/capacity.capacity*100)<.1,'selected bar retains the actual fixture capacity ratio');assert(selected.label.includes(String(capacity.available)),'available count stays visible');
   const day=page.locator('#bookingPickerTaxiByDayV91 .selected-day-v459').first();
@@ -202,7 +203,7 @@ async function assertWinter({page,errors},w,locale='sk'){
   const limited=page.locator('.booking-day-v37[data-date="2026-12-09"]');
   await limited.click();
   const limitedFill=await limited.locator('.bella-capacity-v450>i').evaluate(el=>({bg:getComputedStyle(el).backgroundColor,width:el.style.width}));
-  assert.deepEqual(limitedFill,{bg:'rgb(179, 135, 21)',width:'75%'},'limited capacity uses golden fill and the true ratio');
+  assert.deepEqual(limitedFill,{bg:'rgb(255, 245, 232)',width:'75%'},'limited selected date has the same ivory fill at the actual capacity ratio');
   console.log('PAINT selected booking',typeName(page),w,locale,JSON.stringify(selected));
   await page.screenshot({path:path.join(out,`calendar-${typeName(page)}-${w}-${locale}.png`),animations:'disabled'});
   assert.equal(await cal.count(),1,'one stocking strand below the calendar');
@@ -250,8 +251,9 @@ async function assertOverviewDock({page,errors}){
    const label=getComputedStyle(el.lastElementChild),tile=getComputedStyle(el);
    return {ink:label.color,label:label.backgroundColor,tile:tile.backgroundColor};
   });
-  assert.equal(paint.tile,'rgb(255, 116, 22)','light active tile keeps the original orange');
+  assert.equal(paint.tile,'rgb(204, 73, 5)','light active tile uses one readable orange');
   assert.equal(paint.ink,'rgb(255, 255, 255)','light active label is white');
+  assert.equal(paint.label,'rgba(0, 0, 0, 0)','no second painted backing behind the label');
   const backing=paint.label==='rgba(0, 0, 0, 0)'?paint.tile:paint.label;
   assert.match(backing,/^rgb\(/,'contrast is measured on the opaque surface actually painted behind the label');
   assert(contrast(paint.ink,backing)>=4.5,'small active dock label contrast: '+JSON.stringify(paint));
