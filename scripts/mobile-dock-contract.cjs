@@ -94,7 +94,10 @@ assert(css.includes("inset 0 -2px 0 var(--cta-lower-edge)"), "Bottom inner shado
 assert(css.includes("0 9px 21px -6px var(--cta-drop-shadow)"), "Soft drop shadow missing");
 assert(css.includes("@media (hover: hover) and (pointer: fine)"), "Hover glow must not affect touch");
 assert(css.includes("@media (prefers-reduced-motion: reduce)"), "Reduced motion preference required");
-assert(!css.includes("transform: scale("), "CTA must not scale on touch and shift adjacent labels");
+const signaturePress = css.match(/@media \(prefers-reduced-motion: no-preference\) \{\s*([^{}]+):not\(:disabled\):is\(:active, \[data-cta-touch-pressed\]\) \{ transform: scale\(\.97\);[^{}]*\}\s*\}/);
+assert(signaturePress && signaturePress[1].includes(".hero-cta-primary") &&
+  signaturePress[1].includes(".mobile-dock *") && signaturePress[1].includes("[data-cookie-consent] *"),
+  "Only enabled public CTA use the approved visual press transform; retain stationary dock and cookie controls");
 
 
 // Conversion CTA structure: main Why explicitly starts the full dog application;

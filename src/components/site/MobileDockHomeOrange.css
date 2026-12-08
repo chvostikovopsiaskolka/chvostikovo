@@ -189,7 +189,9 @@ body.site-brand .mobile-dock[data-home-dock] .mobile-dock-bar :is(a, button):foc
 @media (max-width: 1023px) {
   body.site-brand:has(#top) .mobile-dock[data-one-row-dock][data-home-dock] .mobile-dock-bar,
   body.site-brand .mobile-dock[data-one-row-dock][data-home-dock] .mobile-dock-bar {
-    padding-block: 2px;
+    /* Match the chip inset at the top and both ends of the bar. */
+    --one-row-chip-inset: 2px;
+    padding: var(--one-row-chip-inset);
     background-color: rgb(255 202 128 / 85%);
     background-image: linear-gradient(160deg, rgb(255 236 202 / 62%), rgb(255 178 97 / 38%)) !important;
     -webkit-backdrop-filter: blur(12px) saturate(115%);
