@@ -144,7 +144,10 @@ for (const slug of [
   assert(markup.includes("Spoznáme sa aj s vaším psíkom?"), "Article bottom inquiry heading missing");
   assert(markup.includes("data-blog-article-header"), "Compact article header missing");
   assert(markup.includes('id="zaujem"'), "Visible inline form section is missing");
-  assert(markup.includes('name="meno"') && markup.includes('name="telefon"'), "Inline inquiry fields missing from prerender");
+  const inquiry = markup.slice(markup.indexOf('id="zaujem"')).match(/<form\b[^>]*\bdata-lead-step-form(?:[\s=>])[^>]*>[\s\S]*?<\/form>/)?.[0];
+  assert(inquiry && inquiry.includes('data-lead-step="1"') && inquiry.includes('data-lead-dog-step'), "Dog-first inline inquiry missing from prerender");
+  assert(/<input\b[^>]*\bname="plemeno"[^>]*>/.test(inquiry) && inquiry.includes("Pokračovať"), "Inline inquiry dog fields or Continue missing");
+  assert(!/\bname="(?:meno|telefon|email)"/.test(inquiry) && !inquiry.includes("data-lead-contact-step"), "Inline contact fields must not mount in article prerender");
   assert(markup.includes('href="/#cennik"'), "Pricing button below inquiry form missing");
   assert(markup.includes('href="/#podmienky"'), "Conditions button below inquiry form missing");
   const expectedPhotos = slug === "kam-so-psom-pocas-pracovneho-dna"
