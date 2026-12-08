@@ -689,7 +689,7 @@ export function AriaPreviewPage() {
 
       </main>
 
-      <Footer />
+      <Footer staticArrivalMap={isLiveLead} />
 
       <Dialog open={puppyModalOpen} onOpenChange={setPuppyModalOpen}>
         <DialogContent className={(isLiveLead ? "" : "aria-preview-modal ") + "form-liquid-surface max-h-[min(87dvh,780px)] w-[calc(100%-24px)] overflow-y-auto overscroll-contain rounded-3xl border border-forest/10 bg-card p-4 text-forest shadow-2xl sm:max-w-xl sm:p-6"} aria-describedby={undefined}>

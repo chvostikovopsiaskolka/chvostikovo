@@ -52,30 +52,34 @@ export function DockContactDialog({ language, panel, onPanelChange, triggerRef }
             {english ? "Get in touch with Chvostíkovo or find directions to the daycare." : "Kontaktujte Chvostíkovo alebo si pozrite cestu do škôlky."}
           </Dialog.Description>
           <div className="home-dock-contact-body">
-            <div className="home-dock-contact-actions">
-              <a data-home-dock-phone href={"tel:" + PHONE} data-tracking-source={phoneSource}
-                onClick={() => void trackCookielessInteraction("phone_click", phoneSource, language)}>
-                <Phone size={17} aria-hidden="true" />{PHONE_PRETTY}
-              </a>
-              <a href={"mailto:" + EMAIL} onClick={() => void trackCookielessInteraction("nav_click", "dock_" + variant + "_contact_email", language)}>
-                <Mail size={17} aria-hidden="true" />{EMAIL}
-              </a>
+            <div className="home-dock-contact-info">
+              <div className="home-dock-contact-actions">
+                <a data-home-dock-phone href={"tel:" + PHONE} data-tracking-source={phoneSource}
+                  onClick={() => void trackCookielessInteraction("phone_click", phoneSource, language)}>
+                  <Phone size={17} aria-hidden="true" />{PHONE_PRETTY}
+                </a>
+                <a href={"mailto:" + EMAIL} onClick={() => void trackCookielessInteraction("nav_click", "dock_" + variant + "_contact_email", language)}>
+                  <Mail size={17} aria-hidden="true" />{EMAIL}
+                </a>
+              </div>
+              <button type="button" data-contact-enquiry className="btn-coral home-dock-contact-cta"
+                onClick={() => {
+                  leavingForEnquiry.current = true;
+                  void trackCookielessInteraction("inquiry_cta", enquirySource, language);
+                  onPanelChange("enquiry");
+                }}>
+                {english ? "Open short enquiry form" : "Otvoriť krátky formulár"}
+              </button>
+              <div className="home-dock-contact-details">
+                <p><Clock size={17} aria-hidden="true" /><span><strong>{english ? "Opening hours by reservation" : "Otváracie hodiny na rezerváciu"}</strong><br />{english ? "Monday – Friday" : "Pondelok – piatok"}, 7:00 – 17:00</span></p>
+                <p><MapPin size={17} aria-hidden="true" /><span><strong>{english ? "Address" : "Adresa"}</strong><br />{ADDRESS.street}, {ADDRESS.postalCode} {ADDRESS.city}</span></p>
+              </div>
             </div>
-            <button type="button" data-contact-enquiry className="btn-coral home-dock-contact-cta"
-              onClick={() => {
-                leavingForEnquiry.current = true;
-                void trackCookielessInteraction("inquiry_cta", enquirySource, language);
-                onPanelChange("enquiry");
-              }}>
-              {english ? "Open short enquiry form" : "Otvoriť krátky formulár"}
-            </button>
-            <div className="home-dock-contact-details">
-              <p><Clock size={17} aria-hidden="true" /><span><strong>{english ? "Opening hours by reservation" : "Otváracie hodiny na rezerváciu"}</strong><br />{english ? "Monday – Friday" : "Pondelok – piatok"}, 7:00 – 17:00</span></p>
-              <p><MapPin size={17} aria-hidden="true" /><span><strong>{english ? "Address" : "Adresa"}</strong><br />{ADDRESS.street}, {ADDRESS.postalCode} {ADDRESS.city}</span></p>
+            <div className="home-dock-contact-location">
+              <DaycareArrivalMap language={language} contactContext className="home-dock-contact-map"
+                onOpen={() => void trackCookielessInteraction("nav_click", "dock_" + variant + "_contact_map", language)} />
+              <SocialLinks language={language} placement="dock-contact" />
             </div>
-            <DaycareArrivalMap language={language} contactContext className="home-dock-contact-map"
-              onOpen={() => void trackCookielessInteraction("nav_click", "dock_" + variant + "_contact_map", language)} />
-            <SocialLinks language={language} placement="dock-contact" />
           </div>
         </Dialog.Content>
       </Dialog.Portal>
