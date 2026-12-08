@@ -116,6 +116,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    });
  });
  const dogBefore=await geom();
+ assert(shortcuts[0]<dogBefore[0][1],'shortcuts come before the portrait and dog details');
+ assert(dogBefore[0][2]/(dogBefore[0][2]+dogBefore[1][2])>=.43,'portrait has more room');
  assert(Math.abs(dogBefore[0][1]-dogBefore[1][1])<=1&&Math.abs(dogBefore[0][3]-dogBefore[1][3])<=1,'photo and dog data align');
  await pencil.click();
  assert.deepEqual(await geom(),dogBefore,'editing keeps the original boxes in both axes');
@@ -125,7 +127,9 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await dogEditor.locator('[data-preview-cancel]').click();
  assert.equal(await dogEditor.getByText('Cancelled value',{exact:true}).count(),0);
  await pencil.click();
- await passportPage.locator('[data-passport-action=photo]').click();
+ const photoAction=passportPage.locator('[data-passport-action=photo]');
+ assert((await photoAction.boundingBox()).width<dogBefore[0][2]*.55,'editing presents a compact photo action');
+ await photoAction.click();
  await page.locator('#photoActionsModalV89').waitFor({state:'visible'});
  assert.equal(await page.locator('#dogDetailsModal').isVisible(),false,'photo pencil does not open dog information');
  await page.evaluate(async()=>{
@@ -331,15 +335,15 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await page.locator('#bookingDogProfile').evaluate(el=>el.getBoundingClientRect().top),profileTop,'profile fixed without assistant');
  await page.evaluate(()=>{document.getElementById('previewFixtureSpacer').remove();document.getElementById('bellaOverviewScrollV454').scrollTop=0;window.openBookingPickerV37();});
  const activeDockOrange=await page.locator('#navBooking').evaluate(el=>getComputedStyle(el).backgroundColor);
- assert.equal(activeDockOrange,'rgb(255, 116, 22)','active booking dock still uses the original orange');
+ assert.equal(activeDockOrange,'rgb(204, 73, 5)','active booking dock still uses a single orange surface');
  const tile459=page.locator('.booking-day-v37[data-date="2026-11-30"]');if(!(await tile459.getAttribute('class')).includes('selected'))await tile459.click();
- assert.equal(await tile459.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 116, 22)');
+ assert.equal(await tile459.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(204, 73, 5)');
  assert.equal(await tile459.locator('.bella-capacity-v450').count(),1);
  assert.match(await tile459.locator('strong').evaluate(el=>getComputedStyle(el,'::before').content),/✓/);
  const selected459=page.locator('.selected-day-v459').filter({has:page.locator('[data-taxi-toggle="2026-11-30"]')});
  const taxi459=selected459.locator('[data-taxi-toggle]').first();await taxi459.click();
  const selectedPaint459=el=>{const s=getComputedStyle(el),fill=el.closest('.taxi-switch-v479')?getComputedStyle(el,'::before').backgroundColor:s.backgroundColor;return [fill,s.color,parseFloat(s.webkitTextStrokeWidth)];};
- const approvedPaint459=['rgb(255, 116, 22)','rgb(255, 255, 255)',0];
+ const approvedPaint459=['rgb(204, 73, 5)','rgb(255, 255, 255)',0];
  assert.deepEqual(await taxi459.evaluate(selectedPaint459),approvedPaint459);
  const directions461=selected459.locator('.taxi-directions-v459').first();
  assert(!/€/.test(await directions461.textContent()),'no prices in compact choice labels');

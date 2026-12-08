@@ -37,12 +37,12 @@ async function prepareNotice(page){
 const scenarios={
 "navigation":async({page,context,height,errors,nav},dogs,width)=>{
   assert.equal(await page.locator('#designTicket').count(),0,'no single entry card in the DOM');
-  assert.equal(await page.locator('#navBooking').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 116, 22)','light overview and reservation share the original orange');
+  assert.equal(await page.locator('#navBooking').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(204, 73, 5)','light overview and reservation share the unified selection orange');
   const dogDock=page.locator('#bookingDockDogV485'),homeDock=page.locator('#navBooking');
   const dogPaint=()=>dogDock.evaluate(el=>[getComputedStyle(el).backgroundColor,getComputedStyle(el.lastElementChild).color]);
   await dogDock.click();
   await page.locator('#bookingDockMenuV485[open]').waitFor();
-  assert.deepEqual(await dogPaint(),['rgb(255, 116, 22)','rgb(255, 255, 255)'],'light My dog uses the calendar orange and white label for regular users');
+  assert.deepEqual(await dogPaint(),['rgb(204, 73, 5)','rgb(255, 255, 255)'],'light My dog uses the calendar orange and white label for regular users');
   assert.equal(await homeDock.evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)','only one destination is highlighted');
   await homeDock.click();
   await page.locator('#bookingDockMenuV485[open]').waitFor({state:'hidden'});
@@ -137,7 +137,7 @@ const scenarios={
 "calendar":async({page,context,height,errors,nav},dogs,width)=>{
   await page.evaluate(()=>{state.data.dogs[0].sex='female';state.data.dogs[0].name='Alexandriana Veľmi dlhé meno';renderDog();});
   await page.evaluate(()=>{window.__calendarTestNowV442='2099-01-01T09:00:00.000Z';bratislavaToday=()=> '2099-01-01';state.data.availability={days:Array.from({length:15},(_,i)=>({date:'2099-01-'+String(5+i+Math.floor(i/5)*2).padStart(2,'0'),available:8,capacity:10,occupied:2,bookings_open:true,dogs:[]}))};});await page.locator('#bookingOverviewActionV485').click();await page.waitForTimeout(100);
-  assert.equal(await page.locator('#navBooking').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 116, 22)','overview remains the active dock destination while the booking overlay is open');
+  assert.equal(await page.locator('#navBooking').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(204, 73, 5)','overview remains the active dock destination while the booking overlay is open');
   assert.equal(await page.locator('#designCapacityLegend').count(),0);assert.equal(await page.locator('#designMyBookings').count(),0,'booking page does not repeat Overview reservations');assert(await page.locator('#bookingPickerDaysV37').isVisible());assert.equal(await page.locator('#bookingPickerV37').evaluate(el=>getComputedStyle(el).backgroundColor),await page.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor));
   assert.deepEqual(await page.locator('.bottom-nav').boundingBox(),nav,'reservation rail stable');const firstWeekFrame=page.locator('#bookingPickerDaysV37');const frame=await firstWeekFrame.evaluate(el=>({padding:parseFloat(getComputedStyle(el).paddingTop),shadow:getComputedStyle(el).boxShadow}));assert(frame.padding>=10,'calendar group has safe outer inset');
   const bounds=await page.locator('#bookingPickerDaysV37').evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth}));assert(bounds.scroll<=bounds.width+1);assert(frame.shadow.includes('inset'),'visible week/group boundary');assert((await page.locator('.booking-day-v37').first().evaluate(el=>getComputedStyle(el).boxShadow)).includes('inset'),'day boundary');
@@ -219,7 +219,7 @@ const scenarios={
   assert.equal(tiles[3].full,String(dogs===2),'one remaining place cannot accept two selected dogs');assert.equal(tiles[3].contact,String(dogs===2));
   const dec=page.locator('.booking-day-v37[data-date="2026-12-02"]');if(!await dec.evaluate(el=>el.classList.contains('selected')))await dec.click();
   const selectedStyle=await dec.evaluate(el=>{const tile=getComputedStyle(el),date=getComputedStyle(el.querySelector('strong'));return {bg:tile.backgroundColor,border:tile.borderTopWidth,date:[date.color,parseFloat(date.webkitTextStrokeWidth),date.textShadow],labels:[...el.querySelectorAll('small')].map(x=>[getComputedStyle(x).color,getComputedStyle(x).textShadow])};});
-  assert.equal(selectedStyle.bg,'rgb(255, 116, 22)');assert.deepEqual(selectedStyle.date,['rgb(255, 255, 255)',0,'none']);assert(selectedStyle.labels.length>=1&&selectedStyle.labels.every(([color,shadow])=>color==='rgb(255, 255, 255)'&&shadow==='none'));assert(parseFloat(selectedStyle.border)>=1);assert.match(await dec.locator('strong').evaluate(el=>getComputedStyle(el,'::before').content),/✓/);
+  assert.equal(selectedStyle.bg,'rgb(204, 73, 5)');assert.deepEqual(selectedStyle.date,['rgb(255, 255, 255)',0,'none']);assert(selectedStyle.labels.length>=1&&selectedStyle.labels.every(([color,shadow])=>color==='rgb(255, 255, 255)'&&shadow==='none'));assert(parseFloat(selectedStyle.border)>=1);assert.match(await dec.locator('strong').evaluate(el=>getComputedStyle(el,'::before').content),/✓/);
   const wrapper=await page.locator('#bookingPickerTaxiSectionV91').evaluate(el=>({bg:getComputedStyle(el).backgroundColor,border:getComputedStyle(el).borderTopWidth,shadow:getComputedStyle(el).boxShadow}));assert.equal(wrapper.bg,'rgba(0, 0, 0, 0)');assert.equal(wrapper.border,'0px');assert.equal(wrapper.shadow,'none');
   const taxiToggle=page.locator('#bookingPickerTaxiByDayV91 [data-taxi-toggle="2026-12-02"]').first();await taxiToggle.scrollIntoViewIfNeeded();
   const row=page.locator('.selected-day-v459').filter({has:page.locator('[data-taxi-toggle="2026-12-02"]')});await taxiToggle.click();

@@ -78,10 +78,10 @@ async function customerUpdateV477(browser,engine,dogs,width){
    assert(await noTransport.evaluate(b=>b.matches(':focus-visible')&&getComputedStyle(b).outlineWidth==='2px'));
    await expect(noTransport).toBeVisible();
    const selectedTransportPaint=el=>{const s=getComputedStyle(el);const fill=getComputedStyle(el,'::before');return [fill.backgroundColor,s.color,s.textShadow,parseFloat(s.webkitTextStrokeWidth),parseFloat(fill.top),parseFloat(fill.bottom)];};
-   const expectedTransportPaint=['rgb(255, 116, 22)','rgb(255, 255, 255)','none',0,10,10];
-   assert(await group.evaluate(el=>el.getBoundingClientRect().width<=122&&[...el.querySelectorAll('button > span')].every(c=>getComputedStyle(c).whiteSpace==='nowrap')),'compact transport controls keep one line');
+   const expectedTransportPaint=['rgb(204, 73, 5)','rgb(255, 255, 255)','none',0,10,10];
+   assert(await group.evaluate(el=>el.getBoundingClientRect().width<=150&&el.scrollWidth<=el.clientWidth+1&&[...el.querySelectorAll('button > span')].every(c=>getComputedStyle(c).whiteSpace==='nowrap')),'compact transport controls keep one line');
    const activeDockOrange=await page.locator('#navBooking').evaluate(el=>getComputedStyle(el).backgroundColor);
-   assert.equal(activeDockOrange,'rgb(255, 116, 22)','active booking dock remains unchanged');
+   assert.equal(activeDockOrange,'rgb(204, 73, 5)','dock and booking use the unified light selection');
    assert.deepEqual(await noTransport.evaluate(selectedTransportPaint),expectedTransportPaint);
    const withTransport=group.locator('[data-taxi-toggle]');
    await withTransport.click();
