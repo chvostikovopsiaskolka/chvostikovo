@@ -1,55 +1,55 @@
 {
   "version": 2,
-  "base": "749e978abdf1735b1255bdd03cf69ccac1f60ebb",
-  "fingerprint": "31336463b713f8cb2d7bc7dfc1fbc2fb3a745dfa67ada2a64d68db5dfd65429c",
+  "base": "13afc877296cd72ba7d648df3268a12254c887d6",
+  "fingerprint": "a05543ccb8cdf8d9c2b5bcd776a076d43c0e5a80c113cefd1c8d26f14f42e5ff",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Changes to shared live paid and puppy Aria components, both route consumers and shared styles are not eligible for unproved narrow release coverage.",
+  "scopeEvidence": "Shared public pricing, CTA, and HOME/EN dock styles; full mandatory checks retained.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "d4891380ba0023a79199364f29a84319da92986b",
+    "snapshotSha": "6a76d5668e5491eb25c5cdcb5857c722cfc9ce37",
     "route": "CHV-HERO",
     "applied": [
       {
-        "reference": "01-Chvostikovo/04-Web-stranky-a-UX; QA-SCOPE-01; public website checked release contract",
-        "decision": "Keep the existing portrait, chat, source attribution and contact routes; opt only the approved public consumers into the simpler launcher. Existing mandatory checks are preserved."
+        "reference": "01-Chvostikovo/04-Web-stranky-a-UX, QA-SCOPE-01 and public website checked release contract",
+        "decision": "Use existing price cards and CTA. Validate real phone/desktop layout, shared surfaces and untouched prices."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "611eb04e1885680bdc56e88f627d0afeaa80ae3e7113d44b94c211f7702b9f90",
+      "digest": "4a371fcb1e3f1e543a0d9e073c39b905141e5c0298c339ff8d622e615def1ea3",
       "status": "updated",
       "securityPreserved": true,
-      "approvedContract": "Keep a single persistent pricing shortcut in public campaign/puppy only; admission and enquiry remain in open chat, contact forms active, and TEST unchanged.",
-      "evidence": "Adapt existing paid, puppy and TEST browser fixtures for the intentional change in interaction. Keep original contact conversion/negative tests via the existing pricing card and in-chat entry points.",
+      "approvedContract": "Keep fees, pricing CTA paths, contact and attribution intact; revise only pass styling/copy and feedback.",
+      "evidence": "Existing pricing fixture now checks bottom-right flat pink total, white day rate on plum, one pass-only app callout, equal active chip insets and desktop hover and coarse-pointer press separately, both with reduced-motion checks.",
       "assertions": [
         {
-          "scenario": "Persistent paid/puppy launcher",
-          "before": "The external launcher reused the TEST two-choice greeting and switched its second action to interest after Hero.",
-          "after": "Campaign/puppy use one compact pricing action before and after scroll; TEST still has its original two choices and switches its second action."
+          "scenario": "Pass summary and app benefit",
+          "before": "Tilted yellow left ribbon and two separate app benefits.",
+          "after": "Flat pink bottom-right badge and one clear app benefit in a raised panel; total unchanged."
         },
         {
-          "scenario": "Reachable admission and interest flow",
-          "before": "The retired external admission and interest controls directly opened the admission conversation and old direct modal.",
-          "after": "Open chat and choose admission; existing price-card entry supplies the external short enquiry while the chat keeps its original inline interest/contact controls."
+          "scenario": "Primary button and dock",
+          "before": "Pricing only has press scaling; mobile Home outer side inset larger than top.",
+          "after": "Shared authorized CTAs respond without animating reduced motion; mobile HOME/EN active first item has equal left/top insets."
         }
       ],
       "retained": [
-        "Reduced motion on the compact paid launcher checks the complete reply and restored FAQ without waiting for animation; normal-motion composing and progressive typing still pass. Question order, five verified admission cards, no extra dock, portrait integrity, native interactions, fresh consent, paid attribution, ad link, existing form recovery and marketing boundaries remain."
+        "Equal card heights, price and taxi charges, decoration, CTA tappability and contact dialog/no submit side effect, cookies and landing-page separation."
       ],
       "isolation": {
         "strategy": "after-existing",
-        "evidence": "Use existing per-route contexts, close each chat before alternate actions, open the real remaining pricing control and preserve the blocked or mocked network."
+        "evidence": "Assert settled computed styles, then hold click without submitting and restore reduced motion."
       }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "90c41fed3c2876fa8089137af09ce732061f31442c0cebb59deed9010bc7262b",
       "status": "current",
-      "evidence": "Selector and mandatory gate inventory unchanged; uncertain or shared scope stays full."
+      "evidence": "Existing safe fallback and checkout scope inventory unchanged; shared routes require full checks. Structural mobile-dock-contract outside this inventory independently verifies the approved motion selector boundaries."
     }
   ]
 }

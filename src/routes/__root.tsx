@@ -23,6 +23,7 @@ import {
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { captureTrafficAttribution } from "@/lib/traffic-source";
+import { bindCtaTouchFeedback } from "@/lib/cta-touch-feedback";
 
 function NotFoundComponent() {
   return (
@@ -190,6 +191,7 @@ function RootComponent() {
 
   useEffect(() => {
     captureTrafficAttribution();
+    return bindCtaTouchFeedback();
   }, []);
 
   return (

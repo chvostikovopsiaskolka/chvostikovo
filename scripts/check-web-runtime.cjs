@@ -1043,9 +1043,10 @@ async function assertFirstVisitJourney(browser, engine) {
         const pricingCopy=await dante.locator('[data-pricing-dante-copy]').evaluate(el=>({color:getComputedStyle(el).color, minimum:!!el.querySelector('[data-pass-attendance]')}));
         const singleBenefits=pricing.locator('.daycare-price-card[data-plan="single"] [data-daycare-included] li');
         const passBenefits=pricing.locator('.daycare-price-card[data-plan="pass"] [data-daycare-included] li');
-        if(pricingCopy.color!=='rgb(23, 23, 23)'||pricingCopy.minimum||await singleBenefits.count()!==6||await passBenefits.count()!==8||
-          await singleBenefits.locator('[data-price-app-booking], [data-pass-app-benefit]').count()!==0||
-          await passBenefits.filter({has:page.locator('strong', {hasText:'Rezervácia miesta'})}).count()!==1)throw Error('Six shared benefits, two pass-only benefits and black pricing copy '+route);
+        const appBenefit=pricing.locator('.daycare-price-card[data-plan="pass"] [data-pass-app-benefit][data-price-app-booking]');
+        if(pricingCopy.color!=='rgb(23, 23, 23)'||pricingCopy.minimum||await singleBenefits.count()!==6||await passBenefits.count()!==6||
+          await pricing.locator('.daycare-price-card[data-plan="single"] [data-pass-app-benefit]').count()!==0||
+          await appBenefit.count()!==1||!/Rezervácia miesta a prehľad zostávajúcich vstupov v zákazníckej appke/.test(await appBenefit.textContent()))throw Error('Six shared benefits and one combined app benefit only for the pass '+route);
       }
       if(puppy){
         const note=page.locator('#puppy-perspective [data-puppy-benefits-note]');
@@ -1078,52 +1079,87 @@ async function assertFirstVisitJourney(browser, engine) {
           const style=el=>getComputedStyle(el);
           const isEn=document.documentElement.lang==='en';
           return {equal:boxes.length===2&&Math.abs(boxes[0].bottom-boxes[1].bottom)<2&&boxes[0].right<=boxes[1].left,
-            benefits:cards.every(card=>card.querySelector('li:nth-child(2) strong')?.textContent===(isEn?'A family environment and all-day supervision':'Rodinné prostredie a celodenný dohľad')&&card.querySelectorAll('[data-price-app-booking]').length===(card.dataset.plan==='pass'?1:0)&&[...card.querySelectorAll('li')].every(li=>li.querySelector('strong'))),
+            benefits:cards.every(card=>card.querySelector('li:nth-child(2) strong')?.textContent===(isEn?'A family environment':'Rodinné prostredie')&&card.querySelectorAll('[data-price-app-booking]').length===(card.dataset.plan==='pass'?1:0)&&[...card.querySelectorAll('li')].every(li=>li.querySelector('strong'))),
             neutralCta:ctas.every(c=>c&&!c.matches(':hover,:active')),
             sameCta:ctas.length===2&&ctas.every(c=>c.clientHeight>=42&&style(c).backgroundColor===style(ctas[0]).backgroundColor&&c.scrollWidth<=c.clientWidth+1&&(()=>{const arrow=c.querySelector('.daycare-price-cta-arrow'),r=arrow.getBoundingClientRect();return style(arrow).backgroundColor==='rgb(184, 46, 127)'&&style(arrow).borderRadius==='50%'&&Math.abs(r.width-r.height)<2;})()),
             passTotal:(()=>{
-              const p=cards.find(card=>card.dataset.plan==='pass'),s=p?.querySelector('.daycare-price-total'),strip=s?.firstElementChild,title=p?.querySelector('h3');
-              if(!p||!s||!strip||!title)return false;
-              const box=p.getBoundingClientRect(),r=s.getBoundingClientRect(),h=title.getBoundingClientRect(),paint=style(s),stripPaint=style(strip);
-              const walker=document.createTreeWalker(strip,NodeFilter.SHOW_TEXT),glyphs=[];
-              while(walker.nextNode()){
-                const range=document.createRange();range.selectNodeContents(walker.currentNode);
-                glyphs.push(...[...range.getClientRects()].filter(x=>x.width>0&&x.height>0));
-              }
-              return paint.position==='absolute'&&paint.overflow==='hidden'&&Math.abs(r.left-box.left)<2&&Math.abs(r.top-box.top)<2&&
-                stripPaint.backgroundColor==='rgb(255, 225, 128)'&&stripPaint.color==='rgb(56, 36, 7)'&&
-                new DOMMatrixReadOnly(stripPaint.transform).b<-.7&&style(title).color==='rgb(255, 255, 255)'&&style(title).backgroundColor==='rgb(184, 46, 127)'&&
-                glyphs.length>0&&glyphs.every(x=>x.left>=r.left-1&&x.right<=r.right+1&&x.top>=r.top-1&&x.bottom<=r.bottom+1&&
-                  !(x.left<h.right&&x.right>h.left&&x.top<h.bottom&&x.bottom>h.top))&&
-                (isEn?/200\s*€\s*·\s*10 visits/:/200\s*€\s*·\s*10 vstupov/).test(s.textContent)&&
-                !p.querySelector('[data-home-best-value],[data-lead-best-value]');
+              const pass=cards.find(card=>card.dataset.plan==='pass'), badge=pass?.querySelector('.daycare-price-total'),
+                title=pass?.querySelector('h3'),amount=pass?.querySelector('.daycare-price-amount'),
+                panel=pass?.querySelector('[data-pass-app-benefit]'),included=pass?.querySelector('[data-daycare-included]');
+              if(!pass||!badge||!title||!amount||!panel||!included)return false;
+              const box=pass.getBoundingClientRect(),r=badge.getBoundingClientRect(),benefit=panel.getBoundingClientRect();
+              return style(badge).position!=='absolute'&&style(badge).transform==='none'&&style(badge).boxShadow==='none'&&
+                style(badge).backgroundColor==='rgb(184, 46, 127)'&&style(badge).color==='rgb(255, 255, 255)'&&
+                style(title).color==='rgb(255, 255, 255)'&&style(amount).color==='rgb(255, 255, 255)'&&
+                style(amount).backgroundColor==='rgb(128, 51, 87)'&&r.left>=box.left&&r.right<=box.right&&r.bottom<=box.bottom&&
+                benefit.top>=included.getBoundingClientRect().bottom&&r.top>=benefit.bottom&&Math.abs(r.right-benefit.right)<2&&
+                benefit.width>r.width&&panel.scrollWidth<=panel.clientWidth+1&&badge.scrollWidth<=badge.clientWidth+1&&
+                (isEn?/200\s*€\s*·\s*10 visits/:/200\s*€\s*·\s*10 vstupov/).test(badge.textContent)&&
+                !pass.querySelector('[data-home-best-value],[data-lead-best-value]');
             })(),
             decor:grid.querySelectorAll('.daycare-price-paws svg').length===4&&cards.every(card=>style(card).boxShadow!=='none'),
             taxi:!!image&&style(taxi).backgroundColor==='rgb(255, 205, 140)'&&image.getBoundingClientRect().top>=Math.max(...boxes.map(b=>b.bottom)),
             taxiTextFits:!image||[...taxi.querySelectorAll('h3,p')].every(el=>el.getBoundingClientRect().right<=image.getBoundingClientRect().left-8)};
         });
         if(!Object.values(pricing).every(Boolean))throw Error('Polished pricing at '+route+' '+width+' '+JSON.stringify(pricing));
-        if(width===1440){
-          const cta=page.locator('.daycare-price-grid [data-daycare-price-cta="single"]');
-          await cta.scrollIntoViewIfNeeded();
-          await cta.hover();
-          if(await cta.evaluate(el=>getComputedStyle(el).transform!=='none'))throw Error('Reduced motion must keep pricing CTA still '+route);
+        if((route==='/'||route==='/en/dog-daycare-kosice/')&&width<1024){
+          await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+          await page.waitForFunction(()=>{
+            const bar=document.querySelector('[data-one-row-dock] .mobile-dock-bar'),chip=bar?.querySelector('[aria-current="location"]');
+            if(!chip||chip!==bar.querySelector('.mobile-dock-item'))return false;
+            const a=bar.getBoundingClientRect(),b=chip.getBoundingClientRect();
+            return Math.abs((b.left-a.left)-(b.top-a.top))<=1;
+          },null,{timeout:3500});
+        }
+        if(width===390&&route==='/'){
+          const primary=page.locator('#top .hero-cta-primary:visible').first();
+          const gesture={pointerType:'touch',pointerId:721,isPrimary:true};
+          await primary.dispatchEvent('pointerdown',gesture);
+          try{
+            if(await primary.getAttribute('data-cta-touch-pressed')!==''||
+               await primary.evaluate(el=>getComputedStyle(el).transform!=='none'||!getComputedStyle(el).boxShadow.includes('inset')))
+              throw Error('A touch must show stationary press feedback under reduced motion');
+          }finally{await primary.dispatchEvent('pointercancel',gesture);}
+          if(await primary.getAttribute('data-cta-touch-pressed')!==null)throw Error('Cancelled touch left a permanent CTA press state');
+          if(await page.evaluate(()=>matchMedia('(hover: hover) and (pointer: fine)').matches))
+            throw Error('The mobile CTA fixture must use a coarse pointer without hover');
           await page.emulateMedia({reducedMotion:'no-preference'});
           try{
-            await page.waitForFunction(scaleSource=>{
-              const el=document.querySelector('.daycare-price-grid [data-daycare-price-cta="single"]'), style=getComputedStyle(el);
-              return style.transform!=='none'&&new DOMMatrixReadOnly(style.transform).a>scaleSource;
-            },1.009,{timeout:3000});
-            await page.mouse.down();
+            await primary.dispatchEvent('pointerdown',gesture);
+            await page.waitForFunction(()=>{
+              const el=document.querySelector('#top .hero-cta-primary[data-cta-touch-pressed]');
+              return !!el&&new DOMMatrixReadOnly(getComputedStyle(el).transform).a<.985;
+            },null,{timeout:3000});
+          }finally{
+            await primary.dispatchEvent('pointercancel',gesture);
+            await page.emulateMedia({reducedMotion:'reduce'});
+          }
+          if(await primary.getAttribute('data-cta-touch-pressed')!==null)throw Error('Mobile CTA did not reset after cancelling the animated press');
+        }
+        if(width===1440){
+          const priceCta='.daycare-price-grid [data-daycare-price-cta="single"]';
+          const controls=[priceCta];
+          for (const selector of controls) {
+            const cta=page.locator(selector).first();
+            await cta.scrollIntoViewIfNeeded();
+            await cta.hover();
+            if(await cta.evaluate(el=>getComputedStyle(el).transform!=='none'))throw Error('Reduced motion must keep CTA still '+route+' '+selector);
+            await page.emulateMedia({reducedMotion:'no-preference'});
             try{
-              await page.waitForFunction(()=>{
-                const el=document.querySelector('.daycare-price-grid [data-daycare-price-cta="single"]'), t=getComputedStyle(el).transform;
-                return t!=='none'&&new DOMMatrixReadOnly(t).a<.985;
-              },null,{timeout:3000});
-            }finally{await page.mouse.move(0,0);await page.mouse.up();}
-          }finally{await page.emulateMedia({reducedMotion:'reduce'});}
-          const empty=await page.locator('[data-form-dialog]').count();
-          if(empty)throw Error('Testing CTA press must not leave the enquiry open '+route);
+              await page.waitForFunction(sel=>{
+                const el=document.querySelector(sel), t=getComputedStyle(el).transform;
+                return t!=='none'&&new DOMMatrixReadOnly(t).a>1.009;
+              },selector,{timeout:3000});
+              await page.mouse.down();
+              try{
+                await page.waitForFunction(sel=>{
+                  const el=document.querySelector(sel), t=getComputedStyle(el).transform;
+                  return t!=='none'&&new DOMMatrixReadOnly(t).a<.985;
+                },selector,{timeout:3000});
+              }finally{await page.mouse.move(0,0);await page.mouse.up();}
+            }finally{await page.emulateMedia({reducedMotion:'reduce'});}
+          }
+          if(await page.locator('[data-form-dialog]').count())throw Error('Testing CTA press must not leave the enquiry open '+route);
         }
       }
       if(width===390&&brandPreviewCandidate&&route!=='/test-aria/'){
