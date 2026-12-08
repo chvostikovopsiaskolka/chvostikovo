@@ -1,5 +1,5 @@
 .daycare-price-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(8px, 2.7vw, 16px); position: relative; isolation: isolate; }
-.daycare-price-paws { position: absolute; inset: -18px -8px; z-index: -1; color: #aa527d; opacity: .31; pointer-events: none; }
+.daycare-price-paws { position: absolute; inset: -18px 0; z-index: -1; color: #aa527d; opacity: .31; pointer-events: none; }
 .daycare-price-paws svg { position: absolute; width: clamp(23px, 4vw, 35px); height: auto; }
 .daycare-price-paws svg:nth-child(1) { top: -5px; left: 18%; transform: rotate(-24deg); }
 .daycare-price-paws svg:nth-child(2) { top: -10px; right: 12%; transform: rotate(20deg); }

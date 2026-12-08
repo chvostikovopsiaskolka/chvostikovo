@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "a2856a7b8db8bf46cc4caeebe643ce235f85897c",
-  "fingerprint": "a1b1cbf0b5a5e1a88e1f108eb243419583ca2a99bdcb7f6e680d70b6a5ae897d",
+  "fingerprint": "d3e19840aef0e05d2653ce06aabf2f2ee4d46c651b91a0e39b1835275bd8850d",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Changes to shared price-card markup and dock style have four marketing route consumers. The existing selector retains required Chromium/WebKit and form checks. No change to customer portal.",
@@ -25,11 +25,11 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "70a2bf4d61f2dc9f85169bb234192b5fd5e0c1c21ebe3c167d21a633b33f7fad",
+      "digest": "69d3bef5c9a1c7ff4f265020d8fd133174b45a5a7abc73aba7b9f48571a0e392",
       "status": "updated",
       "securityPreserved": true,
       "approvedContract": "Keep both price cards the same height with bold benefits and separate CTA source; no taxi image overlap; use a compact translucent dock with a quieter language control.",
-      "evidence": "Reviewed existing full web browser contracts for four marketing routes and retained the untouched Aria test route, cookie interactions, pricing values, and form operation.",
+      "evidence": "Reviewed existing full web browser contracts for four marketing routes and retained the untouched Aria test route, cookie interactions, pricing values, and form operation. Hosted full browser evidence caught an 8px overflow caused by the decorative container and the legacy 13-item total check. Retain the substantive geometry check and assert seven shared items per card plus the single pass-only item.",
       "assertions": [
         {
           "scenario": "Responsive HOME/EN dock",
@@ -39,7 +39,7 @@
         {
           "scenario": "Pricing at phone and PC widths",
           "before": "CTA colors differed, reservation was not listed in both plans, taxi image could overlap pricing.",
-          "after": "CTAs match and stay usable, both plans include booking and second-position supervision, the taxi image stays below both cards."
+          "after": "Both shared lists have exactly seven items plus one pass-only benefit in the pass card; the taxi image stays below both cards. Preserve the existing no-overflow check; constrain decorative paws horizontally."
         }
       ],
       "retained": [

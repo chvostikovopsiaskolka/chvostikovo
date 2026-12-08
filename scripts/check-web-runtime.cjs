@@ -996,7 +996,9 @@ async function assertFirstVisitJourney(browser, engine) {
       if(route==='/'||puppy||route==='/psia-skolka-kosice/'){
         const pricing=dante.locator('xpath=ancestor::section[1]');
         const pricingCopy=await dante.locator('[data-pricing-dante-copy]').evaluate(el=>({color:getComputedStyle(el).color, minimum:!!el.querySelector('[data-pass-attendance]')}));
-        if(pricingCopy.color!=='rgb(23, 23, 23)'||pricingCopy.minimum||await pricing.locator('[data-daycare-included] li').count()!==13)throw Error('Shared care list and black pricing copy '+route);
+        const singleBenefits=pricing.locator('.daycare-price-card[data-plan="single"] [data-daycare-included] li');
+        const passBenefits=pricing.locator('.daycare-price-card[data-plan="pass"] [data-daycare-included] li');
+        if(pricingCopy.color!=='rgb(23, 23, 23)'||pricingCopy.minimum||await singleBenefits.count()!==7||await passBenefits.count()!==8)throw Error('Seven shared benefits, pass-only benefit and black pricing copy '+route);
       }
       if(puppy){
         const note=page.locator('#puppy-perspective [data-puppy-benefits-note]');
