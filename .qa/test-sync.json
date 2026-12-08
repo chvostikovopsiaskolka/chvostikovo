@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "749e978abdf1735b1255bdd03cf69ccac1f60ebb",
-  "fingerprint": "a3aa547d0e6d0472bf18c900d633a5422ba9f0cb5e25b65aaa2a28c48f0d46b1",
+  "fingerprint": "31336463b713f8cb2d7bc7dfc1fbc2fb3a745dfa67ada2a64d68db5dfd65429c",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Changes to shared live paid and puppy Aria components, both route consumers and shared styles are not eligible for unproved narrow release coverage.",
@@ -20,7 +20,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "a8c45566bdcb6cd3a3141b5eb4ed0a71ae4f494741ca368daa5d4e54ea96439d",
+      "digest": "611eb04e1885680bdc56e88f627d0afeaa80ae3e7113d44b94c211f7702b9f90",
       "status": "updated",
       "securityPreserved": true,
       "approvedContract": "Keep a single persistent pricing shortcut in public campaign/puppy only; admission and enquiry remain in open chat, contact forms active, and TEST unchanged.",
@@ -38,7 +38,7 @@
         }
       ],
       "retained": [
-        "Question order, five verified admission cards, no extra dock, portrait integrity, native interactions, fresh consent, paid attribution, ad link, existing form recovery and marketing boundaries remain."
+        "Reduced motion on the compact paid launcher checks the complete reply and restored FAQ without waiting for animation; normal-motion composing and progressive typing still pass. Question order, five verified admission cards, no extra dock, portrait integrity, native interactions, fresh consent, paid attribution, ad link, existing form recovery and marketing boundaries remain."
       ],
       "isolation": {
         "strategy": "after-existing",

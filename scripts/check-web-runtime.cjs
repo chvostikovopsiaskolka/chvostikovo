@@ -764,13 +764,15 @@ async function assertPaidAriaChat(page, {visualOnly=false}={}) {
     await page.emulateMedia({reducedMotion:'reduce'});
     const calmerQuestion=chat.locator('[data-aria-chat-question="caretakers"]');
     await calmerQuestion.waitFor({state:'visible',timeout:10000});await calmerQuestion.click();
-    const calmer=chat.locator('[data-aria-typing="true"]');
-    await calmer.locator('.aria-composing-dot').first().waitFor({state:'visible'});
-    if(await calmer.locator('.aria-composing-dot').first().evaluate(el=>getComputedStyle(el).animationName)!=='aria-composing-fade')throw new Error('Reduced-motion dots must use a gentle non-spatial pulse');
-    await page.waitForFunction(()=>{const e=document.querySelector('[data-aria-chat-lead] [data-aria-typing="true"] [aria-hidden="true"]');return (e?.textContent?.length||0)>12;},null,{timeout:5000});
-    const firstLength=await calmer.evaluate(el=>el.querySelector('[aria-hidden="true"]')?.textContent?.length||0);
-    await page.waitForFunction(previous=>{const e=document.querySelector('[data-aria-chat-lead] [data-aria-typing="true"] [aria-hidden="true"]');return (e?.textContent?.length||0)>previous;},firstLength,{timeout:5000});
-    await calmer.waitFor({state:'detached',timeout:20000});
+    // The compact public launcher deliberately skips incremental typing for reduced motion.
+    // The normal-motion composing, typing and FAQ-order checks above still apply.
+    await page.waitForFunction(()=>{
+      const replies=document.querySelectorAll('[data-aria-chat-lead] [data-aria-chat-turn="aria"]');
+      const reply=replies[replies.length-1];
+      return reply&&!reply.querySelector('[data-aria-typing="true"]')&&
+        /Adriana a Marek/.test(reply.textContent)&&/príjemne a bez zbytočného stresu/.test(reply.textContent);
+    },null,{timeout:3500});
+    await chat.locator('[data-aria-chat-questions]').waitFor({state:'visible',timeout:3500});
     await page.emulateMedia({reducedMotion:originalReduced?'reduce':'no-preference'});
     await chat.getByRole('button',{name:'Close',exact:true}).click();
     await chat.waitFor({state:'hidden'});
