@@ -847,6 +847,7 @@ async function assertPaidReturnNavigation(browser,engine) {
     const pricing=page.locator('[data-aria-bubble-question="pricing"]');
     const expectOne=async()=>{
       await pricing.waitFor({state:'visible'});
+      if((await page.locator('[data-aria-bubble-greeting]').innerText()).replace(/\s+/g,' ').trim()!=='Ahoj, volám sa Aria. Čo ťa zaujíma o škôlke?')throw new Error('Public Aria must keep the welcome question during scroll');
       if(await page.locator('[data-aria-bubble-question]').count()!==1||
           await page.locator('[data-aria-bubble-interest-cta]').count())throw new Error('Public Aria must keep one pricing shortcut during scroll');
     };
@@ -1412,7 +1413,7 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
         reviewGap:parseFloat(getComputedStyle(document.querySelector('[data-aria-lead-form-spacing]')).marginTop),
         inlineInset:(()=>{const shell=document.querySelector('[data-aria-lead-form-spacing]'),section=shell.querySelector(':scope > [data-paid-hero-inline]');return section.getBoundingClientRect().top-shell.getBoundingClientRect().top;})(),
         galleryBelow:box('#lead-photo-carousel').top>=innerHeight-2,
-        greetingFit:(()=>{const p=document.querySelector('[data-aria-bubble-greeting]');if(getComputedStyle(p).visibility==='hidden')return false;const range=document.createRange();range.selectNodeContents(p);const rects=[...range.getClientRects()].filter(r=>r.width>0&&r.height>0);const expected='Ahoj, volám sa Aria.';return p.innerText.replace(/\s+/g,' ').trim()===expected&&new Set(rects.map(r=>Math.round(r.top))).size===1&&p.scrollWidth<=p.clientWidth+1&&rects.every(r=>r.right<=p.getBoundingClientRect().right+1)&&(innerWidth>=640||face.left>=6&&face.left<=10);})(),
+        greetingFit:(()=>{const p=document.querySelector('[data-aria-bubble-greeting]');if(getComputedStyle(p).visibility==='hidden')return false;const range=document.createRange();range.selectNodeContents(p);const rects=[...range.getClientRects()].filter(r=>r.width>0&&r.height>0);const expected='Ahoj, volám sa Aria. Čo ťa zaujíma o škôlke?', bounds=p.getBoundingClientRect();return p.innerText.replace(/\s+/g,' ').trim()===expected&&rects.length>0&&p.scrollWidth<=p.clientWidth+1&&rects.every(r=>r.left>=bounds.left-1&&r.right<=bounds.right+1)&&(innerWidth>=640||face.left>=6&&face.left<=10);})(),
         compactLauncher:(()=>{const buttons=[...document.querySelectorAll('[data-aria-bubble-question]')],s=box('[data-aria-speech]'),rs=buttons.map(e=>e.getBoundingClientRect());return rs.length===1&&buttons[0].dataset.ariaBubbleQuestion==='pricing'&&!document.querySelector('[data-aria-bubble-interest-cta]')&&(innerWidth>=640||s.width<=233)&&rs.every(r=>r.height>=44&&r.left>=s.left&&r.right<=s.right)&&buttons.every(e=>e.scrollWidth<=e.clientWidth+1&&Math.abs(parseFloat(getComputedStyle(e).borderTopLeftRadius)-12)<0.5&&Math.abs(parseFloat(getComputedStyle(e).borderBottomRightRadius)-12)<0.5);})(),
         // Retain original mobile dock bounds plus independent form geometry.
         mobileLauncherLayout:(()=>{if(innerWidth>=640)return true;const service=box('[data-aria-service-group]'),speech=box('[data-aria-speech]');const form=document.querySelector('#aria-hero-form [data-lead-step-form]');const rect=form.getBoundingClientRect(),choices=[...form.querySelectorAll('[data-lead-dog-step] input[name="plemeno"], [data-lead-dog-step] button')];const guide=getComputedStyle(document.querySelector('[data-aria-guide]'));return choices.length===2&&!form.querySelector('[data-lead-contact-step]')&&rect.left>=0&&rect.right<=innerWidth+1&&rect.height<=210&&rect.top>=photos.bottom&&choices.every(el=>el.getBoundingClientRect().height>=36&&el.scrollWidth<=el.clientWidth+1)&&service.top<=64&&guide.position==='fixed'&&parseFloat(guide.bottom)>=12&&speech.bottom<=innerHeight-12;})(),
@@ -2472,7 +2473,7 @@ async function assertTestAriaStatic(browser, engine) {
           return {asset:img.src.includes(expected),size:expected==='aria-fluffy-head-'?img.naturalWidth>=1024&&img.naturalHeight>=850:img.naturalWidth>=400&&img.naturalHeight>=400,head:[head.x,head.y,head.width,head.height],guideBottom:parseFloat(getComputedStyle(el).bottom),inside:head.left>=-1&&head.right<=innerWidth+1&&bubble.left>=-1&&bubble.right<=innerWidth+1,
             choices:[...el.querySelectorAll('[data-aria-bubble-question]')].map(e=>e.textContent.trim()),greeting:el.querySelector('[data-aria-bubble-greeting]').textContent.trim()};
         },expectedAsset);
-        if(!initial.asset||!initial.size||!initial.inside||!(testRoute?initial.greeting.startsWith('Ahoj, volám sa Aria.'):initial.greeting==='Ahoj, volám sa Aria.')||JSON.stringify(initial.choices)!==JSON.stringify(testRoute?['Aký je cenník škôlky?','Aké sú podmienky prijatia?']:['Aký je cenník škôlky?']))throw Error('Static Aria welcome/portrait '+pathname+' '+JSON.stringify(initial));
+        if(!initial.asset||!initial.size||!initial.inside||!(testRoute?initial.greeting.startsWith('Ahoj, volám sa Aria.'):initial.greeting==='Ahoj, volám sa Aria. Čo ťa zaujíma o škôlke?')||JSON.stringify(initial.choices)!==JSON.stringify(testRoute?['Aký je cenník škôlky?','Aké sú podmienky prijatia?']:['Aký je cenník škôlky?']))throw Error('Static Aria welcome/portrait '+pathname+' '+JSON.stringify(initial));
         const paidMobile=!testRoute&&width<640;
         if(paidMobile)await assertPaidHeroSwap(page,width);
         const noMotion=async()=>{
@@ -5220,6 +5221,12 @@ async function assertReviewCandidate(browser,engine){
             await page.evaluate(() => window.scrollTo(0, 0));
             await page.waitForTimeout(190);
 
+            const puppyGreeting=aria.locator('[data-aria-bubble-greeting]');
+            await puppyGreeting.waitFor({state:'visible'});
+            if((await puppyGreeting.innerText()).replace(/\s+/g,' ').trim()!=='Ahoj, volám sa Aria. Čo ťa zaujíma o škôlke?'||
+               await aria.locator('[data-aria-bubble-question]').count()!==1||
+               await aria.locator('[data-aria-bubble-question="pricing"]').count()!==1)
+              throw new Error('Puppy welcome keeps the question and one pricing shortcut');
             // The approved puppy route now uses the same dockless chat as LEAD.
             await aria.locator('[data-aria-chat-trigger]').click();
             const puppyChat=page.locator('[data-aria-chat-lead]');
