@@ -78,6 +78,7 @@ export function AriaLeadAssistant({
   leadChat = false,
   compactPricingLauncher = false,
   desktopRequirements = false,
+  greetingLineBreak = false,
   hidePuppyQuestion = false,
   portraitSrc = ARIA_HEAD_DATA_URI,
   portraitOnRight = false,
@@ -103,6 +104,7 @@ export function AriaLeadAssistant({
   /** Public campaign/puppy only: one persistent external pricing shortcut. */
   compactPricingLauncher?: boolean;
   desktopRequirements?: boolean;
+  greetingLineBreak?: boolean;
   /** Puppy landing already has the single eligibility checker in its Hero. */
   hidePuppyQuestion?: boolean;
   /** Optional approved high-resolution portrait, scoped to this route. */
@@ -662,7 +664,7 @@ export function AriaLeadAssistant({
                       <>
                         <p data-aria-bubble-greeting className="rounded-[14px_14px_14px_5px] bg-white/90 px-2 py-1.5 font-display font-medium text-[#26322b] shadow-sm">
                           Ahoj, volám sa <strong className="font-extrabold text-coral-dark">Aria.</strong>
-                          {compactPricingLauncher ? <>{" "}<strong className="font-extrabold">Čo ťa zaujíma o škôlke?</strong></> : <>{" "}<strong className="font-extrabold sm:hidden">Čo ťa zaujíma?</strong><strong className="hidden font-extrabold sm:inline">Čo ťa zaujíma v našej škôlke?</strong></>}
+                          {compactPricingLauncher ? <>{greetingLineBreak && <br />}{" "}<strong className="font-extrabold">Čo ťa zaujíma o škôlke?</strong></> : <>{" "}<strong className="font-extrabold sm:hidden">Čo ťa zaujíma?</strong><strong className="hidden font-extrabold sm:inline">Čo ťa zaujíma v našej škôlke?</strong></>}
                         </p>
                         <div data-aria-bubble-choices className={"mt-1.5 grid gap-1.5 " + (compactPricingLauncher ? (desktopRequirements ? "grid-cols-1 lg:grid-cols-2" : "grid-cols-1") : "grid-cols-2")}>
                           <button type="button" data-aria-bubble-question="pricing" onClick={() => openChat("pricing")}

@@ -420,10 +420,11 @@ async function assertSlimCookieFirstVisit(browser,engine) {
       await notice.getByRole('switch').first().waitFor({state:'visible'});
       const choices=await notice.getByRole('switch').evaluateAll(nodes=>nodes.map(el=>[el.getAttribute('aria-checked'),el.disabled]));
       if(JSON.stringify(choices)!==JSON.stringify([['true',true],['false',false],['false',false],['false',false]])||await page.evaluate(()=>localStorage.getItem('chvostikovo-cookies')!==null))throw new Error('Opening first-visit settings grants consent '+route);
-      // Use the fixture's real touch path with viewport hit-testing after the
-      // preference panel reopens; a synthesized mouse can stall in mobile WebKit.
+      // The settings panel was reopened with Enter. Complete that keyboard
+      // path with the focused CTA; touch controls are verified above and
+      // necessary-only is exercised by native viewport input in the fresh journey.
       const necessary=notice.locator('[data-cookie-action="necessary"]');
-      await activateFixtureControl(necessary);
+      await necessary.press('Enter',{timeout:5000});
       await notice.waitFor({state:'hidden',timeout:10000}).catch(async error=>{
         throw Error('Necessary-only setting did not close the hydrated dialog '+route+' '+String(error));
       });
@@ -955,8 +956,15 @@ async function assertFirstVisitJourney(browser, engine) {
       await context.route('**/*',r=>['GET','HEAD'].includes(r.request().method())&&new URL(r.request().url()).origin===new URL(base).origin&&r.request().resourceType()!=='media'?r.continue():r.abort());
       const page=await context.newPage();await page.goto(new URL(route,base).href,{waitUntil:'domcontentloaded'});
       const cookies=page.locator('[data-cookie-consent]');
-      await cookies.locator('[data-cookie-action="necessary"]').click({timeout:10000});
-      await cookies.waitFor({state:'hidden',timeout:6000});
+      const necessary=cookies.locator('[data-cookie-action="necessary"]');
+      await necessary.waitFor({state:'visible',timeout:10000});
+      await activateFixtureControl(necessary);
+      await cookies.waitFor({state:'hidden',timeout:6000}).catch(cause=>{
+        throw new Error('First-visit necessary-only did not close the notice '+route+' '+width,{cause});
+      });
+      const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('chvostikovo-cookies')||'null'));
+      if(!saved?.necessary||saved.functional||saved.analytics||saved.marketing)
+        throw new Error('First-visit consent not limited to necessary '+route+' '+width);
       const section=page.locator('#'+sectionId), target=page.locator('#'+targetId);
       const intro=section.locator('[data-first-visit-intro]');
       const en=route.startsWith('/en/'), puppy=sectionId==='puppy-first-visit';
@@ -1432,7 +1440,7 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
         reviewGap:parseFloat(getComputedStyle(document.querySelector('[data-aria-lead-form-spacing]')).marginTop),
         inlineInset:(()=>{const shell=document.querySelector('[data-aria-lead-form-spacing]'),section=shell.querySelector(':scope > [data-paid-hero-inline]');return section.getBoundingClientRect().top-shell.getBoundingClientRect().top;})(),
         galleryBelow:box('#lead-photo-carousel').top>=innerHeight-2,
-        greetingFit:(()=>{const p=document.querySelector('[data-aria-bubble-greeting]');if(getComputedStyle(p).visibility==='hidden')return false;const range=document.createRange(),walker=document.createTreeWalker(p,NodeFilter.SHOW_TEXT),lines=[];while(walker.nextNode()){const node=walker.currentNode;if(!node.textContent.trim())continue;range.selectNodeContents(node);for(const r of range.getClientRects())if(r.width>0&&r.height>0)lines.push(r);}const tops=[];for(const r of lines)if(!tops.some(top=>Math.abs(top-r.top)<=2))tops.push(r.top);const rects=lines,expected='Ahoj, volám sa Aria. Čo ťa zaujíma o škôlke?',bounds=p.getBoundingClientRect();return tops.length<=(innerWidth>=640?1:2)&&parseFloat(getComputedStyle(p).fontSize)>=(innerWidth>=1024?17:innerWidth>=640?11.5:10.55)&&p.innerText.replace(/\s+/g,' ').trim()===expected&&rects.length>0&&p.scrollWidth<=p.clientWidth+1&&rects.every(r=>r.left>=bounds.left-1&&r.right<=bounds.right+1)&&(innerWidth>=640||face.left>=6&&face.left<=10);})(),
+        greetingFit:(()=>{const p=document.querySelector('[data-aria-bubble-greeting]');if(getComputedStyle(p).visibility==='hidden')return false;const range=document.createRange(),walker=document.createTreeWalker(p,NodeFilter.SHOW_TEXT),lines=[];while(walker.nextNode()){const node=walker.currentNode;if(!node.textContent.trim())continue;range.selectNodeContents(node);for(const r of range.getClientRects())if(r.width>0&&r.height>0)lines.push(r);}const tops=[];for(const r of lines)if(!tops.some(top=>Math.abs(top-r.top)<=2))tops.push(r.top);const rects=lines,expected='Ahoj, volám sa Aria. Čo ťa zaujíma o škôlke?',bounds=p.getBoundingClientRect();const parts=p.querySelectorAll("strong"),breakLine=parts[0]?.nextElementSibling;return tops.length===2&&breakLine?.tagName==="BR"&&breakLine.nextElementSibling===parts[1]&&parts[1].getBoundingClientRect().top-parts[0].getBoundingClientRect().top>=parseFloat(getComputedStyle(p).fontSize)*.75&&parseFloat(getComputedStyle(p).fontSize)>=(innerWidth>=1024?17:innerWidth>=640?11.5:10.55)&&p.innerText.replace(/\s+/g,' ').trim()===expected&&rects.length>0&&p.scrollWidth<=p.clientWidth+1&&rects.every(r=>r.left>=bounds.left-1&&r.right<=bounds.right+1)&&(innerWidth>=640||face.left>=6&&face.left<=10);})(),
         compactLauncher:(()=>{
           const buttons=[...document.querySelectorAll('[data-aria-bubble-question]')].filter(e=>e.getClientRects().length),
             desktop=innerWidth>=1024,s=box('[data-aria-speech]'),p=box('[data-aria-bubble-greeting]'),insetLeft=p.left-s.left,
