@@ -1,72 +1,55 @@
 {
   "version": 2,
-  "base": "4416a8b7cf31efc603dafd25731ecf31923ff86c",
-  "fingerprint": "081d931cdc93a84125590d5bcef418ccbf7e258796eee347aa09d6186509130c",
+  "base": "0bdcadad98c992323ab12c57a1ce107560cb067f",
+  "fingerprint": "5e9f4cfe73939eb5becd691daaee2b19c57b0b0304fc4280f7ab6c3398897ea4",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared workflow and browser runtime require their full existing scope. This first check only stops already failing candidates early.",
+  "scopeEvidence": "Restore the previously approved folded Aria greeting and isolate the crashing WebKit fixture. Exact existing full browser and form gates remain mandatory.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
     "snapshotSha": "43b637d093f7cdb76536c7c3805a509d176a1c07",
-    "route": "CHV-FORM-UI",
+    "route": "CHV-HERO",
     "applied": [
       {
-        "reference": "QA-SCOPE-01 / 01-Chvostikovo/13-Web-PWA-testy-a-rollbacky",
-        "decision": "Use real existing email and local-map contact assertions twice in separate short and required suites; preserve all successful-release obligations."
+        "reference": "01-Chvostikovo/04-Web-stranky-a-UX; QA-SCOPE-01; public website checked release contract",
+        "decision": "Restore only the folded question in production LEAD/Puppy; unchanged inner chat, TEST and other routes, no new navigation."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "d00fedf687802ad90146129071d5e20844fc2f8fe5317704698741204f419c6a",
+      "digest": "d4cdcf487ede341b0cd3997081d0ad4e321e4a0dddec6fdb3f8949431b58a534",
       "status": "updated",
       "securityPreserved": true,
-      "approvedContract": "Marek approved fast contact regression feedback in existing required public web CI; all long and form success requirements are preserved.",
-      "evidence": "Same existing browser runner; real older contact build fails in both browsers while current build passes, launcher unit guard independently retains both engine statuses.",
+      "approvedContract": "Restore the question alongside the welcome by request. Keep one pricing shortcut on both routes, no additional CTA, forms or tracking changes.",
+      "evidence": "Existing paid and puppy browser cases verify exact copy, continued scroll action, and text fully inside the original bubble on narrow viewports. WebKit isolation changes only the browser lifecycle, not consent, keyboard, hit-test or storage assertions.",
       "assertions": [
         {
-          "scenario": "Contact layout in candidate",
-          "before": "Email/mapping regressions could be noticed while deep in the long runtime suite.",
-          "after": "Existing desktop-email and SK/EN map assertions run against the built candidate in an isolated first step, with separate browser reports."
+          "scenario": "Folded public greeting",
+          "before": "Ahoj, volám sa Aria. only, a single line required.",
+          "after": "Ahoj, volám sa Aria. Čo ťa zaujíma o škôlke? may wrap but the full greeting fits. Pricing shortcut remains the only folded question."
+        },
+        {
+          "scenario": "WebKit first-visit cookie fixture process",
+          "before": "The fixture ran in the WebKit process that already exercised footer and navigation routes. CI crashed repeatedly before completion.",
+          "after": "The identical fixture runs once in a fresh WebKit process; its failures still fail the full required runtime check."
         }
       ],
       "retained": [
-        "Full live and candidate browser assertions, local map geometry, both engines, no third-party traffic."
+        "Tap target, outer bubble width, portrait geometry, consent, attribution, TEST/warm chat and existing pricing and form tests remain."
       ],
       "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "A fresh browser context only GETs the exact local preview. The full workflow uses its existing isolated contexts."
-      }
-    },
-    {
-      "path": "scripts/run-public-web-browsers.test.cjs",
-      "digest": "456c6ca4089488e3acb7c4be0e371ae9b9630c14c387551872b670aa3882f846",
-      "status": "updated",
-      "securityPreserved": true,
-      "approvedContract": "Marek approved fast contact regression feedback in existing required public web CI; all long and form success requirements are preserved.",
-      "evidence": "Same existing browser runner; real older contact build fails in both browsers while current build passes, launcher unit guard independently retains both engine statuses.",
-      "assertions": [
-        {
-          "scenario": "Two-step required CI wiring",
-          "before": "The workflow only launched the original configured suite.",
-          "after": "Assert the short fail-closed contact gate immediately precedes the unchanged required checks without global scope override."
-        }
-      ],
-      "retained": [
-        "Independent Chromium and WebKit exit codes, logs, receipts, timed failures."
-      ],
-      "isolation": {
-        "strategy": "not-stateful",
-        "evidence": "Reads versioned workflow source; fake exit-code fixtures are kept independently."
+        "strategy": "after-existing",
+        "evidence": "The first-visit cookie checks use a separate browser process in WebKit. Each route keeps the same isolated context and user actions."
       }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "90c41fed3c2876fa8089137af09ce732061f31442c0cebb59deed9010bc7262b",
       "status": "current",
-      "evidence": "Selector remains unchanged; workflow changes do not authorize any narrower tests."
+      "evidence": "Selector and mandatory gate inventory retained."
     }
   ]
 }
