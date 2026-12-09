@@ -116,9 +116,16 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  });
  const dogBefore=await geom();
  assert(dogBefore[0][1]<dogBefore[dogBefore.length-1][1],'extra details share the card below the photo');
- assert(dogBefore[0][2]/(dogBefore[0][2]+dogBefore[1][2])>=.43,'portrait has more room');
- assert(Math.abs(dogBefore[0][2]-dogBefore[0][3])<=1,'the private portrait is square');
- assert(Math.abs(dogBefore[0][1]+dogBefore[0][3]/2-dogBefore[1][1]-dogBefore[1][3]/2)<=1.5,'photo and dog data stay vertically centred');
+ assert(Math.abs(dogBefore[0][2]-dogBefore[1][2])<=1,'portrait and overlay use the full width');
+ assert(dogBefore[0][3]<=dogBefore[0][2]*1.12,'the portrait does not become an oversized banner');
+ assert(dogBefore[0][1]<dogBefore[1][1]&&dogBefore[1][1]+dogBefore[1][3]<=dogBefore[0][1]+dogBefore[0][3]+1,'details overlap the lower photograph rather than adding a panel below it');
+ assert(await dogEditor.locator('[data-passport-dog-fields]').evaluate(el=>getComputedStyle(el,'::before').backdropFilter.includes('blur(')));
+ assert(await pencil.evaluate(button=>{
+   const title=button.previousElementSibling,heading=button.parentElement,photo=heading.nextElementSibling.querySelector('.passport-photo');
+   return title?.textContent==='Údaje psíka'&&button.getBoundingClientRect().left>=title.getBoundingClientRect().right
+     &&heading.getBoundingClientRect().bottom<=photo.getBoundingClientRect().top;
+ }), 'pencil is next to the heading above the portrait');
+ assert.equal(await dogEditor.getByRole('button',{name:'Upraviť fotku'}).isVisible(),false);
  await pencil.click();
  assert.deepEqual(await geom(),dogBefore,'editing keeps the original boxes in both axes');
  assert(await pencil.evaluate(el=>document.activeElement===el),'editing never autofocuses the native calendar');
@@ -128,6 +135,12 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await dogEditor.getByText('Cancelled value',{exact:true}).count(),0);
  await pencil.click();
  const photoAction=passportPage.locator('[data-passport-action=photo]');
+ assert.equal(await photoAction.textContent(),'Upraviť fotku');
+ const inside=await photoAction.evaluate(button=>{
+  const b=button.getBoundingClientRect(),p=button.closest('.passport-identity').querySelector('.passport-photo').getBoundingClientRect();
+  return b.top>=p.top&&b.top-p.top<=10&&b.right<=p.right+1&&p.right-b.right<=10;
+ });
+ assert(inside,'photo edit is at the upper-right of the portrait');
  assert((await photoAction.boundingBox()).width<dogBefore[0][2]*.55,'editing presents a compact photo action');
  await photoAction.click();
  await page.locator('#photoActionsModalV89').waitFor({state:'visible'});
@@ -187,7 +200,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
     const luminance=color=>color.match(/[0-9.]+/g).slice(0,3).map(Number).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
     return {foreground:fg,background:bg,ratio:(Math.max(luminance(fg),luminance(bg))+.05)/(Math.min(luminance(fg),luminance(bg))+.05),separateChip:getComputedStyle(el.lastElementChild).backgroundColor};
   });
-  assert.equal(active.foreground,'rgb(48, 23, 8)','approved Bella palette uses dark text on a light apricot selection');
+  assert.equal(active.foreground,theme==='dark'?'rgb(43, 32, 42)':'rgb(255, 255, 255)','Bella uses the approved selected text token');
+  assert.equal(active.background,theme==='dark'?'rgb(228, 163, 201)':'rgb(184, 46, 127)','selected fill follows the approved mode token');
   assert(active.ratio>=4.5,'the label remains readable in '+theme+': '+JSON.stringify(active));
   assert.equal(active.separateChip,'rgba(0, 0, 0, 0)','no second color chip under the label');
   const inactive=await home.evaluate(el=>({label:getComputedStyle(el.lastElementChild).color,stroke:getComputedStyle(el.querySelector('path')).stroke}));
@@ -335,10 +349,12 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.waitForFunction(()=>document.getElementById('bellaOverviewScrollV454').scrollTop>100);
  assert.equal(await page.locator('#bookingDogProfile').evaluate(el=>el.getBoundingClientRect().top),profileTop,'profile fixed without assistant');
  await page.evaluate(()=>{document.getElementById('previewFixtureSpacer').remove();document.getElementById('bellaOverviewScrollV454').scrollTop=0;window.openBookingPickerV37();});
- const activeDockOrange=await page.locator('#bellaReservationsDock').evaluate(el=>getComputedStyle(el).backgroundColor);
- assert.equal(activeDockOrange,'rgb(255, 207, 179)','the Bella calendar shows the Reservations dock destination on apricot');
+ const calendarDock=page.locator('#bellaCalendarDock');
+ assert.equal(await calendarDock.getAttribute('aria-current'),'page','the Bella calendar marks its own dock destination');
+ assert.equal(await page.locator('#bellaReservationsDock').getAttribute('aria-current'),null);
+ assert.equal(await calendarDock.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(184, 46, 127)');
  const tile459=page.locator('.booking-day-v37[data-date="2026-11-30"]');if(!(await tile459.getAttribute('class')).includes('selected'))await tile459.click();
- assert.equal(await tile459.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(204, 73, 5)');
+ assert.equal(await tile459.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(184, 46, 127)');
  assert.equal(await tile459.locator('.bella-capacity-v450').count(),1);
  assert.match(await tile459.locator('strong').evaluate(el=>getComputedStyle(el,'::before').content),/✓/);
  const selected459=page.locator('.selected-day-v459').filter({has:page.locator('[data-taxi-toggle="2026-11-30"]')});
@@ -347,31 +363,42 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const approvedPaint459=['rgb(204, 73, 5)','rgb(255, 255, 255)',0];
  assert.deepEqual(await taxi459.evaluate(selectedPaint459),['rgb(255, 223, 114)','rgb(36, 26, 1)',0]);
  assert.equal(await taxi459.getAttribute('aria-expanded'),'true');
- const directions461=selected459.locator('.taxi-directions-v459').first();
+ const directionGroups=selected459.locator('.taxi-directions-v459 .taxi-dog-v459');
+ assert.equal(await directionGroups.count(),dogs,'each selected dog retains its own original transport directions');
+ const directions461=directionGroups.first();
  assert(!/€/.test(await directions461.textContent()),'no prices in compact choice labels');
  assert.equal(await directions461.locator('details,summary').count(),0,'no nested transport disclosure');
  assert.equal(await directions461.locator('[data-taxi-mode="pickup"]').isVisible(),true);
  assert.equal(await directions461.locator('[data-taxi-mode="pickup"]').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)');
- const passBadge=selected459.locator('.selected-pass-badge-v462').first();
- if(dogs===1){assert.equal((await passBadge.textContent()).trim(),'Vstup 4 z 10');assert.equal(await passBadge.getAttribute('aria-label'),'Vstup 4 z 10');}
- else assert.match(await passBadge.textContent(),/^Bella · Vstup 4 z 10$/,'a shared pass retains the dog name, ordinal and total');
- assert.deepEqual(await passBadge.evaluate(el=>({bg:getComputedStyle(el).backgroundColor,fg:getComputedStyle(el).color,radius:getComputedStyle(el).borderTopLeftRadius})),{bg:'rgb(26, 96, 61)',fg:'rgb(255, 255, 255)',radius:'999px'});
+ const passBadge=selected459.locator('.bella-selected-pass');
+ await passBadge.waitFor({state:'visible',timeout:4500});
+ if(dogs===1)assert.equal((await passBadge.textContent()).trim(),'Vstup 4 z 10');
+ else {
+   assert.equal((await passBadge.textContent()).trim(),'4 z 10','only the covered dog projects an ordinal');
+   assert.equal(await passBadge.locator('span').getAttribute('title'),'Bella · Vstup 4 z 10');
+ }
+ assert.match(await passBadge.getAttribute('title'),/Skutočné čerpanie potvrdí škôlka/);
+ assert(await selected459.evaluate(row=>{
+  const date=row.querySelector('time'),pass=row.querySelector('.bella-selected-pass'),taxi=row.querySelector('.bella-taxi-trigger');
+  const area=[date,pass,taxi].map(e=>e.getBoundingClientRect());const center=r=>(r.top+r.bottom)/2;
+  return area.every(r=>Math.abs(center(r)-center(area[0]))<=2)&&area[0].right<=area[1].left&&area[1].right<=area[2].left;
+ }),'entry count is visible between date and taxi on the same row');
  await directions461.locator('[data-taxi-mode="pickup"]').click();
  assert.equal(await directions461.locator('[data-taxi-mode="pickup"]').getAttribute('aria-pressed'),'true');
  assert.deepEqual(await directions461.locator('[data-taxi-mode="pickup"]').evaluate(selectedPaint459),approvedPaint459);
  await directions461.locator('[data-taxi-mode="dropoff"]').click();
  assert.equal(await directions461.locator('[data-taxi-mode="dropoff"]').getAttribute('aria-pressed'),'true');
- assert(await selected459.locator('.taxi-directions-v459').first().evaluate(el=>{const buttons=[...el.querySelectorAll(':scope > button')],rects=buttons.map(b=>b.getBoundingClientRect());return buttons.map(b=>b.dataset.taxiMode).join(',')==='pickup,pickup_dropoff,dropoff'&&buttons.map(b=>b.textContent).join('|')==='Do škôlky|Do/zo škôlky|Zo škôlky'&&rects.every(r=>Math.abs(r.top-rects[0].top)<2&&Math.abs(r.width-rects[0].width)<2&&r.height>=44)&&el.scrollWidth<=el.clientWidth+1}),'three equal transport buttons on one row, original modes and no overflow');
+ assert(await selected459.locator('.taxi-directions-v459 .taxi-grid-v459').first().evaluate(el=>{const buttons=[...el.querySelectorAll(':scope > button')],rects=buttons.map(b=>b.getBoundingClientRect());return buttons.map(b=>b.dataset.taxiMode).join(',')==='pickup,pickup_dropoff,dropoff'&&buttons.map(b=>b.textContent).join('|')==='Do škôlky|Do/zo škôlky|Zo škôlky'&&rects.every(r=>Math.abs(r.top-rects[0].top)<2&&Math.abs(r.width-rects[0].width)<2&&r.height>=44)&&el.scrollWidth<=el.clientWidth+1}),'three equal transport buttons on one row, original modes and no overflow');
  await selected459.locator('[data-taxi-mode="pickup_dropoff"]').first().click();assert.equal(await selected459.locator('[data-taxi-mode="pickup_dropoff"]').first().getAttribute('aria-pressed'),'true');
  assert.equal(await selected459.locator('[data-taxi-none]').count(),0,'Bellin disclosure does not show a second no-transport control');
  await selected459.locator('[data-taxi-mode="pickup_dropoff"]').first().click();
  assert.equal(await selected459.locator('[data-taxi-mode="pickup_dropoff"]').first().getAttribute('aria-pressed'),'false');
- assert.equal(await taxi459.innerText(),'Pridať odvoz');
+ assert.match(await taxi459.innerText(),/^\+\s*Pridať odvoz$/);
  await taxi459.click();
  assert.equal(await taxi459.getAttribute('aria-expanded'),'false');
  assert.equal(await taxi459.getAttribute('aria-pressed'),'false','tapping the same direction removes transport and closing resets the disclosure');
  await page.evaluate(()=>window.closeBookingPickerV305());
- assert.equal(await page.locator('#navBookAddV220').isVisible(),false,'booking is no longer a dock destination');
+ assert.equal(await page.locator('#navBookAddV220').isVisible(),false,'the legacy add-action stays hidden, separate from the Calendar tab');
  await page.evaluate(()=>{state.session.user.id='synthetic-bella-owner';renderAll();});
  await page.locator('#customerBellaPilotV450').waitFor({state:'visible'});
  assert.equal(await page.locator('#designTicket .design-pass-preview-v463').count(),0,'no private pass preview on account switch');
