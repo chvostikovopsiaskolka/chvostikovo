@@ -130,6 +130,18 @@ jobs:
           fi
           python3 -m http.server 4173 --directory dist/client > /tmp/web-runtime-server.log 2>&1 &
           for attempt in $(seq 1 30); do curl --fail --silent http://127.0.0.1:4173/ > /dev/null && break; sleep 1; done
+      - name: Check contact geometry before the long browser suite
+        if: github.event_name == 'pull_request'
+        shell: bash
+        timeout-minutes: 2
+        env:
+          NODE_PATH: /tmp/web-runtime/node_modules
+          WEB_SITE: ${{ matrix.site }}
+          WEB_BASE_URL: http://127.0.0.1:4173
+          WEB_RUNTIME_SCOPE: contact-preflight
+        # Both engines must pass; a red preflight must not start the long step.
+        # This environment is step-local, so the existing scope below is unchanged.
+        run: bash scripts/run-public-web-browsers.sh runtime-report/contact-preflight
       - name: Verify hydrated pages in Chromium and Safari WebKit
         shell: bash
         env:
