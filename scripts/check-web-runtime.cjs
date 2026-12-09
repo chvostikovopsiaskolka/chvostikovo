@@ -8,12 +8,12 @@ const bellaris = process.env.WEB_SITE === 'bellaris';
 const { ARIA_ROUTES } = require('./public-web-impact.cjs');
 const {readPublicContent}=require('./public-content-impact.cjs');
 const runtimeScope = process.env.WEB_RUNTIME_SCOPE || 'full';
-if(!['full','aria','aria-visual','navigation','content','reviews','lead-acceptance','lead-interest-modal'].includes(runtimeScope)||bellaris&&runtimeScope!=='full')throw new Error('Invalid public web runtime scope');
+if(!['full','aria','aria-visual','navigation','content','reviews','lead-acceptance','lead-interest-modal','contact-preflight'].includes(runtimeScope)||bellaris&&runtimeScope!=='full')throw new Error('Invalid public web runtime scope');
 const base = process.env.WEB_BASE_URL || (bellaris ? 'https://bellaris.sk' : 'https://chvostikovo.sk');
 const fullRoutes = bellaris ? ['/', '/cennik/', '/postup/'] : ['/', '/psia-skolka-kosice/', '/psia-skolka-pre-steniatka/', '/strazenie-psov-kosice/', '/en/dog-daycare-kosice/', '/test-aria/'];
 const urls = (runtimeScope === 'aria-visual' ? ['/psia-skolka-kosice/'] : runtimeScope === 'aria' ? ARIA_ROUTES : fullRoutes).map(route => new URL(route, base));
 const brandPreviewCandidate = new URL(base).hostname === '127.0.0.1';
-if(['aria-visual','navigation','content','reviews','lead-acceptance','lead-interest-modal'].includes(runtimeScope)&&!brandPreviewCandidate)throw new Error('Visual assertions require a freshly built local candidate');
+if(['aria-visual','navigation','content','reviews','lead-acceptance','lead-interest-modal','contact-preflight'].includes(runtimeScope)&&!brandPreviewCandidate)throw new Error('Visual assertions require a freshly built local candidate');
 const out = process.env.RUNTIME_REPORT_DIR || 'runtime-report';
 fs.mkdirSync(out, { recursive: true });
 const results = [];
@@ -1697,6 +1697,67 @@ async function assertBilingualLegalFooter(browser, engine) {
   }
 }
 
+// Shared with the required full route: the short gate does not replace it.
+async function assertDesktopFooterEmail(footer) {
+  const email = footer.locator('a[href^="mailto:"]');
+  if (await email.count() !== 1) throw new Error('Footer email link missing');
+  const emailLayout = await email.evaluate((link) => ({
+    whiteSpace: getComputedStyle(link).whiteSpace,
+    fragments: link.getClientRects().length,
+    right: link.getBoundingClientRect().right,
+    footerRight: link.closest('footer')?.querySelector('.bg-cream')?.getBoundingClientRect().right ?? 0,
+  }));
+  if (emailLayout.whiteSpace !== 'nowrap' || emailLayout.fragments !== 1 ||
+      emailLayout.right > emailLayout.footerRight - 8) {
+    throw new Error('Desktop footer email must remain on one visible line: ' + JSON.stringify(emailLayout));
+  }
+}
+
+async function assertContactPreflight(browser,engine) {
+  const origin=new URL(base).origin;
+  const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce'});
+  const expectedHref=readPublicContent().MAP_LINK;
+  try {
+    await context.addInitScript(()=>localStorage.setItem('chvostikovo-cookies',JSON.stringify({
+      version:'2026-10-03-v2',savedAt:new Date().toISOString(),necessary:true,functional:false,analytics:false,marketing:false
+    })));
+    await context.route('**/*',route=>{
+      const request=route.request();
+      return ['GET','HEAD'].includes(request.method())&&new URL(request.url()).origin===origin
+        &&request.resourceType()!=='media'
+        ?route.continue():route.abort();
+    });
+    const page=await context.newPage();
+    const open=async target=>{
+      const response=await page.goto(new URL(target,origin).href,{waitUntil:'domcontentloaded',timeout:12000});
+      if(response?.status()!==200)throw Error('Contact preflight '+target+' returned '+response?.status());
+    };
+    await open('/');
+    // The footer is prerendered. Its geometry does not depend on the
+    // unrelated desktop navigation hydrating before the check.
+    const footer=page.locator('footer');
+    await footer.locator('a[href^="mailto:"]').waitFor({state:'visible',timeout:8000});
+    await page.evaluate(async()=>{
+      await document.fonts.ready;
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    });
+    await assertDesktopFooterEmail(footer);
+    for(const width of [320,390]){
+      await page.setViewportSize({width,height:844});
+      await assertLocalFooterArrivalImage(page,'Otvoriť v Google Mapách',expectedHref);
+    }
+    await page.setViewportSize({width:320,height:844});
+    await open('/en/dog-daycare-kosice/');
+    await assertLocalFooterArrivalImage(page,'Open in Google Maps',expectedHref);
+    results.push({engine,scope:'contact-preflight',status:'PASS'});
+    console.log('PASS '+engine+' contact preflight: desktop email and SK/EN footer map');
+  } catch(error) {
+    results.push({engine,scope:'contact-preflight',status:'FAIL',error:error.message});
+    failures.push(error);
+    console.error('FAIL '+engine+' contact preflight: '+(error.stack||error.message));
+  } finally { await context.close(); }
+}
+
 async function assertFooterMapGeometry(browser, engine) {
   const context = await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   const origin = new URL(base).origin;
@@ -3045,6 +3106,10 @@ async function assertReviewCandidate(browser,engine){
     if(runtimeScope==='content'){
       await assertPublicContent(browser,engine);
       results.push({engine,scope:'content',status:'PASS'});
+      continue;
+    }
+    if(runtimeScope==='contact-preflight'){
+      await assertContactPreflight(browser,engine);
       continue;
     }
     if(runtimeScope==='navigation'){
@@ -6688,18 +6753,7 @@ async function assertReviewCandidate(browser,engine){
             }
             if (width === 1440) {
               const footer = productPage.locator('footer');
-              const email = footer.locator('a[href^="mailto:"]');
-              if (await email.count() !== 1) throw new Error('Footer email link missing');
-              const emailLayout = await email.evaluate((link) => ({
-                whiteSpace: getComputedStyle(link).whiteSpace,
-                fragments: link.getClientRects().length,
-                right: link.getBoundingClientRect().right,
-                footerRight: link.closest('footer')?.querySelector('.bg-cream')?.getBoundingClientRect().right ?? 0,
-              }));
-              if (emailLayout.whiteSpace !== 'nowrap' || emailLayout.fragments !== 1 ||
-                  emailLayout.right > emailLayout.footerRight - 8) {
-                throw new Error('Desktop footer email must remain on one visible line: ' + JSON.stringify(emailLayout));
-              }
+              await assertDesktopFooterEmail(footer);
               // Measure the related footer elements in one layout snapshot.
               // Independent boundingBox calls can straddle a late image/font reflow.
               await footer.getByText('Pondelok – piatok', {exact:true}).waitFor({state:'visible'});
