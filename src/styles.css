@@ -1707,12 +1707,16 @@ body.site-brand:has(#top) #home-hero-learn-more:is(:hover, :active) {
   filter: drop-shadow(0 3px 4px rgb(62 28 50 / 22%));
 }
 .lead-brand-live:not([data-puppy-landing]) [data-aria-compact-pricing] p[data-aria-bubble-greeting] {
-  font-size: .58125rem;
-  padding-inline: 5px;
+  width: fit-content;
+  max-width: 100%;
+  font-size: clamp(.61875rem, .54rem + .4vw, .6375rem);
+  letter-spacing: -.042em;
+  padding-inline: .4375rem;
 }
 .lead-brand-live:not([data-puppy-landing]) [data-aria-compact-pricing] [data-aria-bubble-question="pricing"] {
   justify-self: end;
-  padding-inline: .75rem;
+  font-size: .59375rem;
+  padding-inline: .4375rem;
   background-color: #fae3ef;
 }
 .lead-brand-live:not([data-puppy-landing]) [data-aria-compact-pricing] [data-aria-bubble-question="pricing"]:hover {
@@ -1724,7 +1728,7 @@ body.site-brand:has(#top) #home-hero-learn-more:is(:hover, :active) {
     padding-inline: 12px;
   }
   .lead-brand-live:not([data-puppy-landing]) [data-aria-compact-pricing] p[data-aria-bubble-greeting] {
-    font-size: .625rem;
+    font-size: .66875rem;
   }
 }
 

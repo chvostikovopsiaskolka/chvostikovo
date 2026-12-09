@@ -983,19 +983,20 @@ async function assertFirstVisitJourney(browser, engine) {
       if(route==='/psia-skolka-kosice/'?await phone.getAttribute('href')!=='tel:+421951069395':await phone.count())throw Error('Campaign-only direct phone '+route);
       if(route!=='/test-aria/'){
         const hours=page.locator('[data-daycare-visit-hours]');
-        const hoursCopy=en?'Daycare is open Monday to Friday, 7:00–17:00. Please book your dog’s place in advance.':'Škôlka je otvorená od pondelka do piatku od 7:00 do 17:00. Miesto v škôlke si musíte rezervovať vopred.';
-        await hours.first().waitFor({state:'visible', timeout:5000});
-        const expectedPeriod=en?'Monday to Friday, 7:00–17:00':'od pondelka do piatku od 7:00 do 17:00';
-        const actualHours=await hours.evaluateAll(elements=>elements.map(el=>{
-          // Compare the rendered words, not server/client text-node boundaries.
-          const strong=[...el.querySelectorAll('strong[data-daycare-hours-highlight]')];
-          return {copy:el.innerText.replace(/\s+/gu,' ').trim(),period:strong.map(e=>e.innerText.replace(/\s+/gu,' ').trim()),colors:strong.map(e=>getComputedStyle(e).color)};
-        }));
         const retiredHours=await page.locator('[data-single-visit-age],[data-home-opening-hours]').count();
-        if(actualHours.length!==1||actualHours[0].copy!==hoursCopy||retiredHours)throw Error('Shared pricing hours with reserve wording outside price cards '+route+' '+JSON.stringify({actualHours,expected:hoursCopy,retiredHours}));
-        if(actualHours[0].period.length!==1||actualHours[0].period[0]!==expectedPeriod||actualHours[0].colors[0]!=='rgb(149, 68, 0)')throw Error('Use readable brand orange for the opening period only '+route+' '+JSON.stringify(actualHours));
-        const footerHours=page.locator('footer').getByText(en?'Daycare by reservation':'Škôlka na rezerváciu',{exact:true});
-        if(await footerHours.count()!==1)throw Error('Bilingual daycare-by-reservation footer '+route);
+        if(retiredHours)throw Error('Retired age or opening hours inside a price card '+route);
+        if(en){
+          await hours.first().waitFor({state:'visible', timeout:5000});
+          const actual=await hours.evaluateAll(elements=>elements.map(el=>{
+            const strong=el.querySelector('strong[data-daycare-hours-highlight]');
+            return {copy:el.innerText.replace(/\s+/gu,' ').trim(),period:strong?.textContent,color:strong&&getComputedStyle(strong).color};
+          }));
+          if(actual.length!==1||actual[0].copy!=='Daycare is open Monday to Friday, 7:00–17:00. Please book your dog’s place in advance.'||
+            actual[0].period!=='Monday to Friday, 7:00–17:00'||actual[0].color!=='rgb(149, 68, 0)')throw Error('English pricing hours changed '+JSON.stringify(actual));
+        }else if(await hours.count())throw Error('SK hours belong in Contact, without duplication in prices '+route);
+        const footer=page.locator('footer');
+        const footerHours=footer.getByText(en?'Daycare by reservation':'Škôlka na rezerváciu',{exact:true});
+        if(await footerHours.count()!==1||!await footer.getByText('7:00 – 17:00',{exact:true}).isVisible())throw Error('Bilingual daycare-by-reservation and opening hours in footer '+route);
       }
       const dante=page.locator('[data-pricing-dante]');
       if(route==='/'){
@@ -1030,14 +1031,14 @@ async function assertFirstVisitJourney(browser, engine) {
             mobileOffset:innerWidth>=640||a.top>b.top&&a.top-b.top<=20,
             rounded:parseFloat(s.borderRadius)>=20&&outline.getAttribute('fill').startsWith('url(')&&getComputedStyle(img).filter.includes('drop-shadow'),
             tail:(innerWidth>=640?Math.abs(tipY-mouthY)<28:marker.offsetWidth>=10&&Math.abs(tipY-mouthY)<5&&tipX>=silhouetteX-1&&tipX-silhouetteX<8&&parseFloat(s.fontSize)<=13)&&outline.getAttribute('d').endsWith('Z')&&outline.parentElement.querySelectorAll(':scope > path').length===1,
-            originalPricing:el.nextElementSibling?.querySelectorAll('[data-home-price-card]').length===2&&!!copy.querySelector('[data-daycare-visit-hours]')&&!copy.querySelector('[data-pass-attendance]'),
-            ownerCopy:copy.innerText.includes('Pri pravidelných návštevách je permanentka cenovo výhodnejšia.')&&[...copy.querySelectorAll('strong')].some(s=>s.textContent==='Nerobíme rozdiely medzi jednorazovým vstupom a permanentkou.'&&getComputedStyle(s).color==='rgb(0, 0, 0)')};
+            originalPricing:el.nextElementSibling?.querySelectorAll('[data-home-price-card]').length===2&&!el.querySelector('[data-daycare-visit-hours],[data-pass-attendance]'),
+            ownerCopy:copy.innerText.replace(/\s+/gu,' ').trim()==='Či mi rodičia zaplatia jednorazový vstup alebo permanentku, postarajú sa o mňa rovnako. Ak chodím viac než dvakrát do týždňa, s permanentkou sa mi návštevy oplatia viac.'&&getComputedStyle(copy.querySelector('strong')).color==='rgb(0, 0, 0)'&&a.width<=(innerWidth>=640?167:150)};
         });
         if(Object.values(scene).some(ok=>!ok))throw Error('Dante pricing portrait or bubble '+JSON.stringify(scene));
         const falco=page.locator('#steniatka:has(+ #podmienky)');
         if(await falco.getByRole('heading',{name:'Máte šteniatko?',exact:true}).count()!==1 || await falco.locator('[data-home-puppy-lead] strong').count()!==2)throw Error('Falco before admission with visible heading and emphasized copy');
       }else if(puppy||route==='/psia-skolka-kosice/'){
-        if(await dante.count()!==1||!await dante.locator('[data-pricing-dante-copy] strong').getByText('Nerobíme rozdiely medzi jednorazovým vstupom a permanentkou.',{exact:true}).count())throw Error('One shared Dante pricing prompt on '+route);
+        if(await dante.count()!==1||(await dante.locator('[data-pricing-dante-copy]').innerText()).replace(/\s+/gu,' ').trim()!=='Či mi rodičia zaplatia jednorazový vstup alebo permanentku, postarajú sa o mňa rovnako. Ak chodím viac než dvakrát do týždňa, s permanentkou sa mi návštevy oplatia viac.')throw Error('One shared Dante pricing prompt on '+route);
       }else if(await dante.count())throw Error('Dante art must not change TEST or English prices');
       if(route==='/'||puppy||route==='/psia-skolka-kosice/'){
         const pricing=dante.locator('xpath=ancestor::section[1]');
@@ -1357,13 +1358,14 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
     robots:document.querySelector('meta[name="robots"]')?.content,
     daily:document.querySelector('[data-lead-price-per-day]')?.textContent.replace(/\s+/g,' ').trim(),
     single:document.querySelector('#lead-pricing article')?.textContent,
-    visitHours:document.querySelector('#lead-pricing [data-daycare-visit-hours]')?.textContent,
+    pricingHoursAbsent:!document.querySelector('#lead-pricing [data-daycare-visit-hours]'),
+    contactHours:document.querySelector('footer')?.innerText.replace(/\s+/gu,' ').trim()||'',
   }),expected);
   if(structure.order.filter(id=>expected.order.includes(id)).join('|')!==expected.order.join('|')||
     !await page.locator('section.hero-safe-top #aria-hero-form [data-lead-step-form]').count()||
     structure.faq.join('|')!=='eligibility|supervision|first-visit|first-group|taxi|puppies'||structure.forms!==2||structure.benefits!==3||structure.requirements!==5||
     structure.carousel!==1||!structure.checker||!structure.faqLast||!structure.health||!structure.inquiryHeadings||!structure.inquirySubtitles||structure.mapLinks.length<2||structure.mapLinks.some(link=>link!==expected.MAP_LINK)||structure.robots!=='noindex, follow'||!structure.separated||structure.daily!=='20 € / deň'||
-    structure.single.includes('10 vstupov')||/pondelok|7:00|4 mesiacov/i.test(structure.single)||!/7:00 do 17:00.*rezervovať vopred/.test(structure.visitHours))throw new Error('Campaign content structure: '+JSON.stringify(structure));
+    structure.single.includes('10 vstupov')||/pondelok|7:00|4 mesiacov/i.test(structure.single)||!structure.pricingHoursAbsent||!/Škôlka na rezerváciu\s+Pondelok\s*[–-]\s*piatok\s+7:00\s*[–-]\s*17:00/i.test(structure.contactHours))throw new Error('Campaign content structure: '+JSON.stringify(structure));
   const arrival=page.locator('footer [data-daycare-arrival-map]');
   if(await page.locator('#aria-mosaic [data-daycare-arrival-map]').count()!==0 || await arrival.count()!==1 || await arrival.getAttribute('href')!==expected.MAP_LINK)throw new Error('Campaign arrival map belongs to the footer only');
   const locationBlock=page.locator('#aria-mosaic [data-daycare-location-copy]');
@@ -1421,8 +1423,8 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
         reviewGap:parseFloat(getComputedStyle(document.querySelector('[data-aria-lead-form-spacing]')).marginTop),
         inlineInset:(()=>{const shell=document.querySelector('[data-aria-lead-form-spacing]'),section=shell.querySelector(':scope > [data-paid-hero-inline]');return section.getBoundingClientRect().top-shell.getBoundingClientRect().top;})(),
         galleryBelow:box('#lead-photo-carousel').top>=innerHeight-2,
-        greetingFit:(()=>{const p=document.querySelector('[data-aria-bubble-greeting]');if(getComputedStyle(p).visibility==='hidden')return false;const range=document.createRange(),walker=document.createTreeWalker(p,NodeFilter.SHOW_TEXT),lines=[];while(walker.nextNode()){const node=walker.currentNode;if(!node.textContent.trim())continue;range.selectNodeContents(node);for(const r of range.getClientRects())if(r.width>0&&r.height>0)lines.push(r);}const tops=[];for(const r of lines)if(!tops.some(top=>Math.abs(top-r.top)<=2))tops.push(r.top);const rects=lines,expected='Ahoj, volám sa Aria. Čo ťa zaujíma o škôlke?',bounds=p.getBoundingClientRect();return tops.length===1&&parseFloat(getComputedStyle(p).fontSize)<=11&&p.innerText.replace(/\s+/g,' ').trim()===expected&&rects.length>0&&p.scrollWidth<=p.clientWidth+1&&rects.every(r=>r.left>=bounds.left-1&&r.right<=bounds.right+1)&&(innerWidth>=640||face.left>=6&&face.left<=10);})(),
-        compactLauncher:(()=>{const buttons=[...document.querySelectorAll('[data-aria-bubble-question]')],s=box('[data-aria-speech]'),rs=buttons.map(e=>e.getBoundingClientRect());return rs.length===1&&buttons[0].dataset.ariaBubbleQuestion==='pricing'&&!document.querySelector('[data-aria-bubble-interest-cta]')&&(innerWidth>=640?s.width>=267&&s.width<=269:s.width>192&&s.width<=245)&&rs.every(r=>r.height>=44&&r.width<s.width*.8&&r.top>=box("[data-aria-bubble-greeting]").bottom&&Math.abs(s.right-r.right-parseFloat(getComputedStyle(document.querySelector("[data-aria-speech]")).paddingRight))<=2)&&buttons.every(e=>e.scrollWidth<=e.clientWidth+1&&Math.abs(parseFloat(getComputedStyle(e).borderTopLeftRadius)-12)<0.5&&Math.abs(parseFloat(getComputedStyle(e).borderBottomRightRadius)-12)<0.5);})(),
+        greetingFit:(()=>{const p=document.querySelector('[data-aria-bubble-greeting]');if(getComputedStyle(p).visibility==='hidden')return false;const range=document.createRange(),walker=document.createTreeWalker(p,NodeFilter.SHOW_TEXT),lines=[];while(walker.nextNode()){const node=walker.currentNode;if(!node.textContent.trim())continue;range.selectNodeContents(node);for(const r of range.getClientRects())if(r.width>0&&r.height>0)lines.push(r);}const tops=[];for(const r of lines)if(!tops.some(top=>Math.abs(top-r.top)<=2))tops.push(r.top);const rects=lines,expected='Ahoj, volám sa Aria. Čo ťa zaujíma o škôlke?',bounds=p.getBoundingClientRect();return tops.length===1&&Math.abs(parseFloat(getComputedStyle(p).fontSize)-(innerWidth>=640?10.7:Math.max(9.9,Math.min(10.2,8.64+innerWidth*.004))))<=.2&&p.innerText.replace(/\s+/g,' ').trim()===expected&&rects.length>0&&p.scrollWidth<=p.clientWidth+1&&rects.every(r=>r.left>=bounds.left-1&&r.right<=bounds.right+1)&&(innerWidth>=640||face.left>=6&&face.left<=10);})(),
+        compactLauncher:(()=>{const buttons=[...document.querySelectorAll('[data-aria-bubble-question]')],s=box('[data-aria-speech]'),p=box('[data-aria-bubble-greeting]'),insetLeft=p.left-s.left,rs=buttons.map(e=>e.getBoundingClientRect());return rs.length===1&&Math.abs(parseFloat(getComputedStyle(buttons[0]).fontSize)-9.5)<=.15&&Math.abs(insetLeft-(s.right-rs[0].right))<=1&&buttons[0].dataset.ariaBubbleQuestion==='pricing'&&!document.querySelector('[data-aria-bubble-interest-cta]')&&(innerWidth>=640?s.width>=267&&s.width<=269:s.width>192&&s.width<=245)&&rs.every(r=>r.height>=44&&r.width<s.width*.8&&r.top>=box("[data-aria-bubble-greeting]").bottom&&Math.abs(s.right-r.right-parseFloat(getComputedStyle(document.querySelector("[data-aria-speech]")).paddingRight))<=2)&&buttons.every(e=>e.scrollWidth<=e.clientWidth+1&&Math.abs(parseFloat(getComputedStyle(e).borderTopLeftRadius)-12)<0.5&&Math.abs(parseFloat(getComputedStyle(e).borderBottomRightRadius)-12)<0.5);})(),
         // Retain original mobile dock bounds plus independent form geometry.
         mobileLauncherLayout:(()=>{if(innerWidth>=640)return true;const service=box('[data-aria-service-group]'),speech=box('[data-aria-speech]');const form=document.querySelector('#aria-hero-form [data-lead-step-form]');const rect=form.getBoundingClientRect(),choices=[...form.querySelectorAll('[data-lead-dog-step] input[name="plemeno"], [data-lead-dog-step] button')];const guide=getComputedStyle(document.querySelector('[data-aria-guide]'));return choices.length===2&&!form.querySelector('[data-lead-contact-step]')&&rect.left>=0&&rect.right<=innerWidth+1&&rect.height<=210&&rect.top>=photos.bottom&&choices.every(el=>el.getBoundingClientRect().height>=36&&el.scrollWidth<=el.clientWidth+1)&&service.top<=64&&guide.position==='fixed'&&parseFloat(guide.bottom)>=16&&speech.bottom<=innerHeight-16;})(),
         dockInside:innerWidth<640?dock.top>=photos.bottom:dock.top>=0&&dock.bottom<=innerHeight+1,
@@ -5585,7 +5587,8 @@ async function assertReviewCandidate(browser,engine){
                         /200\s*€\s*·\s*10 vstupov/.test(pass.querySelector('[data-home-pass-total]').textContent)&&
                         !saving&&!single.querySelector('[data-price-app-booking]')&&!!pass.querySelector('[data-price-app-booking]')&&
                         !/od prvého vstupu|platí|platnosť/i.test(pass.textContent)&&
-                        /7:00 do 17:00.*rezervovať vopred/.test(document.querySelector('#cennik [data-daycare-visit-hours]')?.textContent||'')&&
+                        !document.querySelector('#cennik [data-daycare-visit-hours]')&&
+                        /Škôlka na rezerváciu\s+Pondelok\s*[–-]\s*piatok\s+7:00\s*[–-]\s*17:00/i.test(document.querySelector('footer')?.innerText.replace(/\s+/gu,' ').trim()||'')&&
                         Math.abs(sv.getBoundingClientRect().top-value.getBoundingClientRect().top)<2;
                     })(),
                     passOrange:getComputedStyle(document.querySelector('[data-home-price-card="pass"]')).backgroundColor==='rgb(255, 164, 20)',

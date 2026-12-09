@@ -1,61 +1,55 @@
 {
   "version": 2,
-  "base": "7273859257f762512400ddb50a89baa827c38cb1",
-  "fingerprint": "851d27a6e2444f9587ff7e55032c0944461108fc51c62d5b5f305ae254b67ed5",
+  "base": "0e3805ea429f58d8a59efb12538bb8aa9194a5e1",
+  "fingerprint": "0eb0065256a233b17985abe1968f6c712bf97b20f46b24de0f3752e9bf277503",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Two route-restricted CSS changes use existing browser fixtures; current shared CSS selector fails closed, so keep both mandatory checks.",
+  "scopeEvidence": "Paid LEAD collapsed widget CSS plus shared SK Dante pricing copy and their affected assertions; do not override the existing full-scope CSS fallback.",
   "context": {
-    "source": "github-fallback",
+    "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "a0042320b9c8953181a01e1b275d854a2dc326ea",
-    "route": "no_route",
-    "fallbackReason": "Hive matched customer portal messages/PWA for a public website request; project AGENTS confirms Pages main and public browser QA contract.",
+    "snapshotSha": "9e06fc72157d7eaf3f058858229e3351f6fdc93a",
+    "route": "QA-CI",
     "applied": [
       {
         "reference": "QA-SCOPE-01 / 01-Chvostikovo/AGENTS.md",
-        "decision": "Use existing SK/EN navigation and paid LEAD first-fold browser fixtures on the existing Pages main pipeline."
+        "decision": "Use the existing paid LEAD first-fold fixture and exact checked GitHub Pages pipeline; preserve mandatory checks."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "fb9e787d25faad0b90ebee29b0e806a93c98c82a95d3450d682fdb4113bc5ad9",
+      "digest": "b01a8708a3e648586c171d4d0a1f5eb5e0e362e2c532c489fa9faf61beeabe17",
       "status": "updated",
       "securityPreserved": true,
-      "approvedContract": "Only SK HOME dock grows 2 px; only paid LEAD folded Aria becomes wider, lifts 4 px and looks like a two-message chat.",
-      "evidence": "Existing geometry fixtures evaluate actual computed fonts, text rects, click targets and desktop heights on both engines; route-specific styling does not change application logic.",
+      "approvedContract": "Paid LEAD-only folded Aria: bigger greeting, smaller pricing shortcut text and symmetric side insets; shared SK pricing speech uses Marek’s equal-care and frequent-visit wording and a smaller portrait; opening hours remain in Contact.",
+      "evidence": "Existing first-fold checks verify one-line accessible text hierarchy, alignment, 44px shortcut and original pricing route. Browser probe on the exact build measures these in the supported engines. Existing HOME and paid campaign checks now fail for missing or incorrect hours in the Contact footer or redundant hours in pricing. Exact earlier CI first-visit path already verified real footer hours across both engines; added predicates tested against correct, duplicate, missing and wrong cases.",
       "assertions": [
         {
-          "scenario": "Paid folded launcher naturally fits greeting and uses a separate right side pricing shortcut",
-          "before": "Two greeting lines in 192/240px with full-row pricing and 12px mobile bottom offset.",
-          "after": "One greeting line, up to 244/268px, compact right-aligned 44px pricing, 16px mobile and 4px desktop bottom; original chat and other launchers kept."
+          "scenario": "Readable chat-like headline and pricing response",
+          "before": "9.3/10 px greeting and 11/12 px pricing shortcut.",
+          "after": "Responsive 9.9–10.7 px greeting and 9.5 px pricing label, with equal outer side offsets and 7 px horizontal inner padding."
         },
         {
-          "scenario": "SK HOME desktop bar and EN isolation",
-          "before": "Both docks 58px.",
-          "after": "SK dock 60px and EN stays 58px, pinned before scroll and during More."
-        },
-        {
-          "scenario": "SK HOME mobile dock height with symmetric active chip",
-          "before": "44px chip with equal inset. Adding padding only above the chip makes the inset 2px taller than the left.",
-          "after": "46px chip in SK only; original equal left/top/bottom inset, unchanged width, fixed bottom and EN 44px chip."
+          "scenario": "SK pricing callout",
+          "before": "Long preamble and operating hours inside the Dante bubble.",
+          "after": "Exact two-sentence equal-care and value speech with smaller portrait; released opening hours stay in Contact/footer, unchanged EN and TEST."
         }
       ],
       "retained": [
-        "Original first-fold geometry, accessibility minimum, visual bounds, consent, attribution, pricing action, actual chat, EN and original TEST/Puppy flows."
+        "One-line greeting in supported widths, 44 px tap target, existing chat, original form, consent, attribution, TEST/Puppy, unchanged dock."
       ],
       "isolation": {
         "strategy": "after-existing",
-        "evidence": "Only checks existing page in its original isolated context; no additional real POST or cookie operation."
+        "evidence": "Evaluates the existing rendered folded widget on paid LEAD only."
       }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "90c41fed3c2876fa8089137af09ce732061f31442c0cebb59deed9010bc7262b",
       "status": "current",
-      "evidence": "Existing exact diff selector and both required checks are unmodified."
+      "evidence": "Exact scope and required CI remain unchanged."
     }
   ]
 }
