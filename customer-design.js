@@ -861,7 +861,18 @@
     }
     const bubble=host.firstElementChild,copy=bubble.firstElementChild;
     const notices=window.customerBellinAriaRows?.()||[];
-    const item=notices.find(n=>n.type==='day_closed'&&!ariaDismissed.has(n.key))||notices.find(n=>!ariaDismissed.has(n.key));
+    const storageKey='bellin:aria:seen:'+owner;
+    let seen=[];try{seen=JSON.parse(localStorage.getItem(storageKey)||'[]');if(!Array.isArray(seen))seen=[];}catch(_){}
+    const recentApproval=(state.data?.requests||[]).filter(r=>{
+      const age=Date.now()-Date.parse(r.decided_at);
+      return Number(r.dog_id)===Number(dog.id)&&r.status==='approved'&&/^\d{4}-\d{2}-\d{2}$/.test(r.reservation_date)&&
+        age>=0&&age<48*3600*1000&&r.reservation_date>=bratislavaToday()&&
+        (state.data?.reservations||[]).some(a=>Number(a.id)===Number(r.reservation_id)&&Number(a.dog_id)===Number(dog.id)&&a.status==='booked');
+    }).sort((a,b)=>Date.parse(b.decided_at)-Date.parse(a.decided_at)).find(r=>!seen.includes('booking:'+r.id)&&!ariaDismissed.has('booking:'+r.id));
+    const approval=recentApproval&&{key:'booking:'+recentApproval.id,type:'booking_approved',text:passportCopyV500(
+      'Rezervácia na '+skDate(recentApproval.reservation_date).replace(/\s*20\d{2}$/,'')+' je schválená. Už sa tešíme!',
+      'Your reservation for '+new Intl.DateTimeFormat('en',{day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(recentApproval.reservation_date))+' is confirmed. See you soon!')};
+    const item=notices.find(n=>n.type==='day_closed'&&!ariaDismissed.has(n.key))||notices.find(n=>!ariaDismissed.has(n.key))||approval;
     const bulletin=window.customerBellaPriorityNoticeV450?.();
     const bulletinKey=bulletin?'bulletin:'+bulletin.id:'';
     const key=item?.key||(bulletinKey&&!ariaDismissed.has(bulletinKey)?bulletinKey:'');
@@ -870,7 +881,11 @@
     if(copy.textContent!==text)copy.textContent=text;
     const close=bubble.querySelector('button');
     close.setAttribute('aria-label',passportCopyV500('Zavrieť oznam','Dismiss notification'));
-    close.onclick=()=>{ariaDismissed.add(key);bubble.hidden=true;if(item?.id)window.customerAcknowledgeBellinAria?.(item.id);};
+    close.onclick=()=>{
+      ariaDismissed.add(key);bubble.hidden=true;
+      if(item?.type==='booking_approved'&&approval)try{localStorage.setItem(storageKey,JSON.stringify([...seen,approval.key].slice(-30)));ariaDismissed.add(approval.key);}catch(_){}
+      if(item?.id)window.customerAcknowledgeBellinAria?.(item.id);
+    };
   };
   let closeBellaPilotMenu=null;
   function showBellaReservations(show){

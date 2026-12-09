@@ -279,7 +279,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert(await previewFirst.evaluate(el=>{const p=el.querySelector('.customer-notice-thumb-v363').getBoundingClientRect(),t=el.querySelector('.customer-notice-head-v363').getBoundingClientRect();return Math.abs(p.width-p.height)<1&&p.right<=t.left;}),'approved photo on left without Bella');
  await previewNotice.locator(':scope > .lg-v3-material').waitFor({state:'attached'});
  assert.equal(await noticeBackground(),'rgba(0, 0, 0, 0)');
- assert.match(await page.locator('#designTicket .design-validity').textContent(),/^23\.\s*12\.\s*2026$/);
+ assert.equal(await page.locator('#designTicket .design-validity').textContent(),'Platnosť do 23.12.2026');
  assert.equal(await page.locator('#designTicket .design-validity .validity-cycle-v503').count(),0);
  assert(await meter.evaluate(el=>{
    const r=el.closest('#designTicket'),head=r.querySelector('.design-ticket-head'),paws=r.querySelector('.design-paws'),usage=r.querySelector('.design-ticket-usage'),badge=r.querySelector('.design-validity');
@@ -345,7 +345,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const taxi459=selected459.locator('[data-taxi-toggle]').first();await taxi459.click();
  const selectedPaint459=el=>{const s=getComputedStyle(el),fill=el.closest('.taxi-switch-v479')?getComputedStyle(el,'::before').backgroundColor:s.backgroundColor;return [fill,s.color,parseFloat(s.webkitTextStrokeWidth)];};
  const approvedPaint459=['rgb(204, 73, 5)','rgb(255, 255, 255)',0];
- assert.deepEqual(await taxi459.evaluate(selectedPaint459),approvedPaint459);
+ assert.deepEqual(await taxi459.evaluate(selectedPaint459),['rgb(255, 223, 114)','rgb(36, 26, 1)',0]);
+ assert.equal(await taxi459.getAttribute('aria-expanded'),'true');
  const directions461=selected459.locator('.taxi-directions-v459').first();
  assert(!/€/.test(await directions461.textContent()),'no prices in compact choice labels');
  assert.equal(await directions461.locator('details,summary').count(),0,'no nested transport disclosure');
@@ -362,8 +363,13 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await directions461.locator('[data-taxi-mode="dropoff"]').getAttribute('aria-pressed'),'true');
  assert(await selected459.locator('.taxi-directions-v459').first().evaluate(el=>{const buttons=[...el.querySelectorAll(':scope > button')],rects=buttons.map(b=>b.getBoundingClientRect());return buttons.map(b=>b.dataset.taxiMode).join(',')==='pickup,pickup_dropoff,dropoff'&&buttons.map(b=>b.textContent).join('|')==='Do škôlky|Do/zo škôlky|Zo škôlky'&&rects.every(r=>Math.abs(r.top-rects[0].top)<2&&Math.abs(r.width-rects[0].width)<2&&r.height>=44)&&el.scrollWidth<=el.clientWidth+1}),'three equal transport buttons on one row, original modes and no overflow');
  await selected459.locator('[data-taxi-mode="pickup_dropoff"]').first().click();assert.equal(await selected459.locator('[data-taxi-mode="pickup_dropoff"]').first().getAttribute('aria-pressed'),'true');
- await selected459.locator('[data-taxi-none]').first().click();assert.equal(await selected459.locator('[data-taxi-none]').first().getAttribute('aria-pressed'),'true');
- assert.deepEqual(await selected459.locator('[data-taxi-none]').first().evaluate(selectedPaint459),approvedPaint459,'selected no-transport uses white ink without a glyph outline');
+ assert.equal(await selected459.locator('[data-taxi-none]').count(),0,'Bellin disclosure does not show a second no-transport control');
+ await selected459.locator('[data-taxi-mode="pickup_dropoff"]').first().click();
+ assert.equal(await selected459.locator('[data-taxi-mode="pickup_dropoff"]').first().getAttribute('aria-pressed'),'false');
+ assert.equal(await taxi459.innerText(),'Pridať odvoz');
+ await taxi459.click();
+ assert.equal(await taxi459.getAttribute('aria-expanded'),'false');
+ assert.equal(await taxi459.getAttribute('aria-pressed'),'false','tapping the same direction removes transport and closing resets the disclosure');
  await page.evaluate(()=>window.closeBookingPickerV305());
  assert.equal(await page.locator('#navBookAddV220').isVisible(),false,'booking is no longer a dock destination');
  await page.evaluate(()=>{state.session.user.id='synthetic-bella-owner';renderAll();});

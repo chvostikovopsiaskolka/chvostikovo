@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "094da730feec4dc26db749e0b33831f43e42f6ef",
-  "fingerprint": "22da5cf0f20ebaf1260e181f46242d34ff99efffda360662f39b8ca63d282657",
+  "fingerprint": "64799d3a70ee21fd7c87685825801a51dc628e54774426613407686f203aab53",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Gated Bella single-dog redesign; existing shared shell, booking paths and auth boundaries are preserved. Retain all mandatory checks and test the approved private design separately.",
@@ -147,7 +147,7 @@
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
       "status": "updated",
-      "digest": "3be31c8ef7c7ca7c62c6ec068a2fbd0d9ba238dc812ac50e4a5181c152a4b78c",
+      "digest": "942bcf75565ef7360df545098ed3e9e544c085908393c62ccce02f94d241b778",
       "evidence": "Approved private dock and layout changed; existing navigation, foreground, cutoff, capacity, accessibility and public session isolation fixtures remain verified in the prior and complementary candidate fixture.",
       "approvedContract": "Approved private dock and layout changed; existing navigation, foreground, cutoff, capacity, accessibility and public session isolation fixtures remain verified in the prior and complementary candidate fixture.",
       "securityPreserved": true
@@ -575,7 +575,7 @@
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
       "status": "updated",
-      "digest": "1e87afd7397e5c5bac365c2ffc1a4ed71cb8892bfb4c5def97f72529a63e56b5",
+      "digest": "92ae44c2c4f9068f28df08846a71bc1e998e6a6ef3313d8c93ac941a1335ae98",
       "evidence": "New browser fixture asserts existing authenticated account and selected Bella, four visible destinations, narrower passport face without losing the target, separate Aria, notice fallback, calendar/taxi behavior and ordinary and second-dog isolation.",
       "approvedContract": "New browser fixture asserts existing authenticated account and selected Bella, four visible destinations, narrower passport face without losing the target, separate Aria, notice fallback, calendar/taxi behavior and ordinary and second-dog isolation.",
       "securityPreserved": true

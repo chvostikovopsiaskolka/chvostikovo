@@ -78,6 +78,15 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await tr('#bellaAriaDock button').click();
  assert(await tr('#bellaAriaDock .bella-aria-bubble').isHidden());
 
+ await page.evaluate(()=>{
+   state.data.requests=[{id:792,dog_id:1,reservation_id:793,reservation_date:bratislavaToday(),status:'approved',decided_at:new Date().toISOString()}];
+   state.data.reservations=[{id:793,dog_id:1,status:'booked',reservation_date:bratislavaToday()}];
+   renderNotifications();
+ });
+ await visible('#bellaAriaDock .bella-aria-bubble');
+ assert.match(await tr('#bellaAriaDock .bella-aria-bubble p').innerText(),/schválená. Už sa tešíme!/);
+ await tr('#bellaAriaDock button').click();
+ await page.evaluate(()=>{state.data.requests=[];state.data.reservations=[];renderNotifications();});
  await page.evaluate(async()=>{window.__noticeFixture=[{id:61,active:true,title:'Otváracie dni počas sviatkov',body:'Skúšobný oznam',image_path:'fixture/notice.png',overview_text:'Skúšobný oznam',valid_from:'2026-12-01',show_in_overview:true}];await loadAnnouncements(true);});
  await page.evaluate(()=>{const a={id:201,dog_id:1,reservation_date:'2026-12-10',status:'approved',taxi_mode:'none',reservation_id:101};state.data.reservations=[{...a,id:101,status:'booked'}];state.data.requests=[a,{...a,id:202,reservation_id:null,reservation_date:'2026-12-11',status:'pending',taxi_mode:'pickup'}];renderAll()});
  await visible('#designNearest .design-visit-card[data-bella-card]');
