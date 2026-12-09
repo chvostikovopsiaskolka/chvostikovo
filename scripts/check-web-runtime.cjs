@@ -407,8 +407,12 @@ async function assertSlimCookieFirstVisit(browser,engine) {
         await assertCookieBrandSurface(policyPage);
         await policyPage.close();
       }
-      await notice.getByRole('switch').nth(1).click();
-      if(route.startsWith('/en/'))await close.click();
+      const functional=notice.getByRole('switch').nth(1);
+      // This is a touch fixture, including after closing the policy popup.
+      // Use the same real, hit-tested input as the consent controls below.
+      await activateFixtureControl(functional);
+      if(await functional.getAttribute('aria-checked')!=='true')throw Error('Functional cookie preference did not toggle '+route);
+      if(route.startsWith('/en/'))await activateFixtureControl(close);
       else await close.press('Escape');
       await gear.waitFor({state:'visible'});
       if(await page.evaluate(()=>localStorage.getItem('chvostikovo-cookies')!==null)||!await gear.evaluate(el=>document.activeElement===el))throw new Error('Closing cookie settings did not restore the no-consent notice '+route);
@@ -1051,12 +1055,18 @@ async function assertFirstVisitJourney(browser, engine) {
       }
       if(puppy){
         const note=page.locator('#puppy-perspective [data-puppy-benefits-note]');
-        const order=await section.evaluate(el=>({review:el.previousElementSibling?.previousElementSibling?.id,perspective:el.previousElementSibling?.id,price:el.nextElementSibling?.nextElementSibling?.id,benefits:el.nextElementSibling?.nextElementSibling?.nextElementSibling?.nextElementSibling?.id,faqBeforeContact:document.getElementById('puppy-faq')?.nextElementSibling?.id==='puppy-bottom-contact',noteOutside:!el.querySelector('[data-puppy-benefits-note]')}));
-        if(order.review!=='recenzie'||order.perspective!=='puppy-perspective'||order.benefits!=='puppy-benefits'||order.price!=='puppy-pricing'||!order.noteOutside||!order.faqBeforeContact||
-          (await intro.locator('strong').textContent())!=='platné očkovanie'||!/(štyroch mesiacov)/.test(await intro.textContent())||
+        const order=await section.evaluate(el=>{
+          const price=el.nextElementSibling, lowerReview=price?.nextElementSibling;
+          return {review:el.previousElementSibling?.previousElementSibling?.id,perspective:el.previousElementSibling?.id,
+            price:price?.id,lowerReview:lowerReview?.id,benefits:lowerReview?.nextElementSibling?.id,
+            faqBeforeContact:document.getElementById('puppy-faq')?.nextElementSibling?.id==='puppy-bottom-contact',noteOutside:!el.querySelector('[data-puppy-benefits-note]')};
+        });
+        if(order.review!=='recenzie'||order.perspective!=='puppy-perspective'||order.price!=='puppy-pricing'||order.lowerReview!=='recenzie-dalsie'||order.benefits!=='puppy-benefits'||!order.noteOutside||!order.faqBeforeContact)
+          throw Error('Puppy first-visit hierarchy '+JSON.stringify(order));
+        if((await intro.locator('strong').textContent())!=='platné očkovanie'||!/(štyroch mesiacov)/.test(await intro.textContent())||
           await note.locator('h2').textContent()!=='Náš pohľad na šteniatko v škôlke'||!await note.getByAltText('Falco ako šteniatko',{exact:true}).count()||
           /(očkovan|2 mesiace)/i.test(await page.locator('#puppy-pricing').textContent())||
-          await section.locator('[data-puppy-visit-check]').count())throw Error('Puppy first-visit hierarchy, vaccine copy, nonduplicated pricing and checker');
+          await section.locator('[data-puppy-visit-check]').count())throw Error('Puppy vaccine copy, nonduplicated pricing and checker');
         await page.locator('#puppy-faq summary').first().click();
         if(!await page.locator('#puppy-faq strong').getByText('platného očkovania',{exact:true}).count())throw Error('Puppy FAQ must highlight admission requirement');
         await page.locator('#puppy-faq summary').first().click();
