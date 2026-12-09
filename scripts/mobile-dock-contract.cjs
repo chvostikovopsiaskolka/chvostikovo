@@ -116,14 +116,16 @@ assert(newHomeIntake.includes('<FirstVisit />\n        <Pricing interestMode hom
        !newHomeIntake.includes('<Why />') && !newHomeIntake.includes('<HomePuppyChecker'), "First visit follows Hero reviews, then lower reviews → requirements → registration → facilities → care; SK checker has a dedicated route");
 assert(!why.includes("<LongForm") && !why.includes("<LeadStepForm") && !why.includes('href={`tel:') && !why.includes("home_why_application"), "Why retains article but not duplicated contact/application actions");
 assert(!friendshipApplication.includes("<LeadStepForm") && read("src/routes/index.tsx").includes("<FriendshipApplication />"), "Homepage friendship must not open a short inquiry");
-assert(!info.includes('data-first-visit-inline-cta') && first.includes('<FirstVisitInlineForm language={language} narrowDesktop monty={language === "sk"} />') &&
-       first.indexOf('</section>') < first.indexOf('<FirstVisitInlineForm language={language}') &&
-       !first.includes("hideInterest") && !first.includes("interestValue"), "Existing short enquiry follows the first visit steps without a redundant CTA");
-assert(!first.includes("<LongForm"), "Intro visit should not present a full application");
 const reviewHomepage = read("src/routes/index.tsx");
-assert(!reviewHomepage.includes('<FirstVisitInlineForm') && first.includes('id = "prva-navsteva-form"') &&
-       first.includes('"home_first_visit_interest"') && first.includes('<InquirySection allScreens matchHero compact'),
-       "Homepage first visit must expose one ordinary inline inquiry with its original tracking source");
+const englishVisitRoute = read("src/routes/en.dog-daycare-kosice.tsx");
+assert(!info.includes('data-first-visit-inline-cta') &&
+       !first.slice(0, first.indexOf('export function FirstVisitInlineForm')).includes('<FirstVisitInlineForm') &&
+       !first.includes("<LongForm") && !first.includes("hideInterest") && !first.includes("interestValue"), "First visit contains the three steps, not an inline or full application");
+assert(reviewHomepage.includes('<ReviewReasons variant="home" withVideo showCta={false} />\n        <FirstVisitInlineForm narrowDesktop monty />\n        <About homeLayout />') &&
+       englishVisitRoute.includes('<ReviewReasons variant="home" withVideo showCta={false} language="en" />\n      <FirstVisitInlineForm language="en" narrowDesktop />\n      <About language="en" homeLayout />') &&
+       first.includes('id = "prva-navsteva-form"') && first.includes('"home_first_visit_interest"') &&
+       first.includes('"en_first_visit"') && first.includes('<InquirySection allScreens matchHero compact'),
+       "SK/EN short enquiry follows Why before About and retains its two tracking sources");
 assert(reviewHomepage.includes('<Pricing interestMode homeLayout />') && pricing.includes('data-home-pricing-columns') && pricing.includes('grid-cols-2'), "Homepage pricing must preserve two columns including narrow phones");
 assert(info.includes('flex-nowrap items-center') && info.includes('sm:gap-2') && info.includes('Odvoz / vyzdvihnutie: 5 € / jazda'), "Taxi note must stay one-line and preserve 5 euro fare");
 assert(info.includes('!text-[clamp(10px,2.75vw,14px)] !leading-tight whitespace-nowrap'), "Homepage inquiry CTA must stay one line on narrow phones");
@@ -232,8 +234,8 @@ assert(firstVisitComponent.includes("export function FirstVisitCards") &&
        !puppyVisitRoute.includes('<FirstVisitCards formHref=') &&
        !puppyVisitRoute.includes('data-puppy-visit-check') && puppyVisitRoute.includes('intro={<PuppyCheckerCallout portrait="monty" />}') &&
        puppyVisitRoute.indexOf('<Reviews reviews={PUPPY_REVIEWS}') < puppyVisitRoute.indexOf('<section id="puppy-first-visit"') &&
-       puppyVisitRoute.indexOf('<section id="puppy-first-visit"') < puppyVisitRoute.indexOf('<FirstVisitInlineForm id="puppy-first-visit-form"') &&
-       puppyVisitRoute.indexOf('<FirstVisitInlineForm id="puppy-first-visit-form"') < puppyVisitRoute.indexOf('<section id="puppy-pricing"') &&
+       puppyVisitRoute.indexOf('<section id="puppy-first-visit"') < puppyVisitRoute.indexOf('<section id="puppy-pricing"') &&
+       puppyVisitRoute.includes('<div id="puppy-gallery"><DaycarePhotoCarousel /></div>\n        <FirstVisitInlineForm id="puppy-first-visit-form"') &&
        firstVisitComponent.includes('FIRST_VISIT_STEPS_EN : FIRST_VISIT_STEPS_SK).map') &&
        !firstVisitComponent.includes('data-home-first-visit-notice'),
        "Shared three-step explanation; Puppy retains its checker and removes redundant first-visit CTA");
@@ -300,7 +302,9 @@ assert(!paidLeadCurrent.includes('data-aria-lead-hero-cta') &&
        !paidLeadCurrent.includes('readStoredConsent()') &&
        paidLeadCurrent.includes('lead_landing_aria_chat_auto_open') &&
        ariaGuideCurrent.includes('data-aria-bubble-interest-cta') &&
-       ariaGuideCurrent.includes('!compactPricingLauncher && (pastLeadHero') &&
+       ariaGuideCurrent.includes('(!compactPricingLauncher || desktopRequirements)') &&
+       ariaGuideCurrent.includes('desktopRequirements ? " hidden lg:block"') &&
+       paidLeadCurrent.includes('desktopRequirements={isLiveLead}') &&
        paidLeadCurrent.includes('compactPricingLauncher={isLiveLead}') &&
        ariaGuideCurrent.includes('briskTyping={compactPricingLauncher}') &&
        !paidLeadCurrent.includes('data-lead-faq-cta') && paidLeadCurrent.includes('contactSource="lead_requirements_interest"') &&
@@ -372,12 +376,11 @@ assert(hero.includes('<Reviews variant="hero" language={language} manualPairs re
        paid.includes('data-paid-hero-inline') && paid.includes('{heroFormSection}</div>') &&
        paidLeadCurrent.includes('<div data-paid-hero-reviews>{upperLeadReviews}</div>\n              <div data-aria-lead-form-spacing') &&
        campaignOrder.indexOf('{pricingSection}') < campaignOrder.indexOf('<Reviews variant="after-pricing" reviewGroup="lower" />') &&
-       campaignOrder.indexOf('{paidVisitForm}') < campaignOrder.indexOf('{pricingSection}') &&
+       campaignOrder.includes('{firstVisitSection}\n          {pricingSection}') &&
        campaignOrder.indexOf('<Reviews variant="after-pricing" reviewGroup="lower" />') < campaignOrder.indexOf('{leadPhotoGallery}') &&
        paidLeadCurrent.includes('<Reviews variant="lead" reviewGroup="upper" />') &&
        english.includes('<FirstVisit language="en" />\n      <Pricing interestMode homeLayout language="en" />\n      <Reviews variant="after-pricing" language="en" reviewGroup="lower" />') &&
-       campaignOrder.indexOf('{paidVisitForm}') > campaignOrder.indexOf('{firstVisitSection}') &&
-       campaignOrder.indexOf('{paidVisitForm}') < campaignOrder.indexOf('{leadPhotoGallery}'),
+       campaignOrder.includes('{leadPhotoGallery}\n          {paidVisitForm}\n          {caretakersSection}'),
        "Compact campaign enquiry follows reviews in stable markup; pricing and photos keep the approved order");
 assert(leadContact.indexOf('<InquiryDogFields language={language}') < leadContact.indexOf('data-inquiry-owner-row') &&
        leadContact.includes('data-inquiry-owner-row') &&

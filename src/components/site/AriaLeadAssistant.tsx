@@ -77,6 +77,7 @@ export function AriaLeadAssistant({
   guidedChatPreview = false,
   leadChat = false,
   compactPricingLauncher = false,
+  desktopRequirements = false,
   hidePuppyQuestion = false,
   portraitSrc = ARIA_HEAD_DATA_URI,
   portraitOnRight = false,
@@ -101,6 +102,7 @@ export function AriaLeadAssistant({
   leadChat?: boolean;
   /** Public campaign/puppy only: one persistent external pricing shortcut. */
   compactPricingLauncher?: boolean;
+  desktopRequirements?: boolean;
   /** Puppy landing already has the single eligibility checker in its Hero. */
   hidePuppyQuestion?: boolean;
   /** Optional approved high-resolution portrait, scoped to this route. */
@@ -662,19 +664,19 @@ export function AriaLeadAssistant({
                           Ahoj, volám sa <strong className="font-extrabold text-coral-dark">Aria.</strong>
                           {compactPricingLauncher ? <>{" "}<strong className="font-extrabold">Čo ťa zaujíma o škôlke?</strong></> : <>{" "}<strong className="font-extrabold sm:hidden">Čo ťa zaujíma?</strong><strong className="hidden font-extrabold sm:inline">Čo ťa zaujíma v našej škôlke?</strong></>}
                         </p>
-                        <div data-aria-bubble-choices className={"mt-1.5 grid gap-1.5 " + (compactPricingLauncher ? "grid-cols-1" : "grid-cols-2")}>
+                        <div data-aria-bubble-choices className={"mt-1.5 grid gap-1.5 " + (compactPricingLauncher ? (desktopRequirements ? "grid-cols-1 lg:grid-cols-2" : "grid-cols-1") : "grid-cols-2")}>
                           <button type="button" data-aria-bubble-question="pricing" onClick={() => openChat("pricing")}
                             className="min-h-11 min-w-0 rounded-xl border border-[#b82e7f]/25 bg-white/85 px-1 py-1 text-center font-display text-[11px] font-bold leading-tight text-[#26322b] shadow-sm hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#9e336f] sm:text-xs">
                             Aký je cenník škôlky?
                           </button>
-                          {!compactPricingLauncher && (pastLeadHero ? (
+                          {(!compactPricingLauncher || desktopRequirements) && (!desktopRequirements && pastLeadHero ? (
                             <button type="button" data-aria-bubble-interest-cta aria-haspopup="dialog" onClick={openInterest}
                               className="min-h-11 min-w-0 rounded-xl border border-transparent bg-[#ffa414] px-1 py-1 text-center font-display text-[11px] font-bold leading-tight text-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#9e336f] sm:text-xs">
                               Mám záujem
                             </button>
                           ) : (
                             <button type="button" data-aria-bubble-question="requirements" onClick={() => openChat("requirements")}
-                              className="min-h-11 min-w-0 rounded-xl border border-[#b82e7f]/25 bg-white/85 px-1 py-1 text-center font-display text-[11px] font-bold leading-tight text-[#26322b] shadow-sm hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#9e336f] sm:text-xs">
+                              className={"min-h-11 min-w-0 rounded-xl border border-[#b82e7f]/25 bg-white/85 px-1 py-1 text-center font-display text-[11px] font-bold leading-tight text-[#26322b] shadow-sm hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#9e336f] sm:text-xs" + (desktopRequirements ? " hidden lg:block" : "")}>
                               Aké sú podmienky prijatia?
                             </button>
                           ))}

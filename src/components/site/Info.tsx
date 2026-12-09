@@ -157,7 +157,7 @@ export function FirstVisitCards({ language = "sk", phoneTrackingSource }: { lang
 }
 
 export function FirstVisit({ language = "sk" }: { language?: "sk" | "en" } = {}) {
-  return <>
+  return (
     <section id={language === "en" ? "en-first-visit" : "prva-navsteva"} className="relative scroll-mt-24 overflow-hidden bg-[#91406b] py-10 text-white sm:py-14">
       <SectionAmbientPaws tone="dark" />
       <div className="relative z-10 mx-auto max-w-6xl px-4">
@@ -165,8 +165,7 @@ export function FirstVisit({ language = "sk" }: { language?: "sk" | "en" } = {})
         <FirstVisitCards language={language} />
       </div>
     </section>
-    <FirstVisitInlineForm language={language} narrowDesktop monty={language === "sk"} />
-  </>;
+  );
 }
 
 export function DaycareVisitHours({ language = "sk" }: { language?: "sk" | "en" } = {}) {
