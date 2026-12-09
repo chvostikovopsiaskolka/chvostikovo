@@ -1112,8 +1112,16 @@ async function assertFirstVisitJourney(browser, engine) {
             const bar=document.querySelector('[data-one-row-dock] .mobile-dock-bar'),chip=bar?.querySelector('[aria-current="location"]');
             if(!chip||chip!==bar.querySelector('.mobile-dock-item'))return false;
             const a=bar.getBoundingClientRect(),b=chip.getBoundingClientRect();
-            return Math.abs((b.left-a.left)-(b.top-a.top))<=1;
-          },null,{timeout:3500});
+            return Math.abs((b.left-a.left)-(b.top-a.top))<=1 &&
+              Math.abs((a.bottom-b.bottom)-(b.top-a.top))<=1 &&
+              Math.abs(b.height-(document.documentElement.lang==='en'?44:46))<=1;
+          },null,{timeout:3500}).catch(async cause=>{
+            const geometry=await page.locator('[data-one-row-dock] .mobile-dock-bar').evaluate(bar=>{
+              const a=bar.getBoundingClientRect(),b=bar.querySelector('[aria-current="location"]')?.getBoundingClientRect();
+              return b&&{left:b.left-a.left,top:b.top-a.top,bottom:a.bottom-b.bottom,height:b.height};
+            });
+            throw new Error('Mobile HOME dock active-chip height or inset '+route+' '+width+' '+JSON.stringify(geometry),{cause});
+          });
         }
         if(width===390&&route==='/'){
           const primary=page.locator('#top .hero-cta-primary:visible').first();
@@ -1413,15 +1421,15 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
         reviewGap:parseFloat(getComputedStyle(document.querySelector('[data-aria-lead-form-spacing]')).marginTop),
         inlineInset:(()=>{const shell=document.querySelector('[data-aria-lead-form-spacing]'),section=shell.querySelector(':scope > [data-paid-hero-inline]');return section.getBoundingClientRect().top-shell.getBoundingClientRect().top;})(),
         galleryBelow:box('#lead-photo-carousel').top>=innerHeight-2,
-        greetingFit:(()=>{const p=document.querySelector('[data-aria-bubble-greeting]');if(getComputedStyle(p).visibility==='hidden')return false;const range=document.createRange(),walker=document.createTreeWalker(p,NodeFilter.SHOW_TEXT),lines=[];while(walker.nextNode()){const node=walker.currentNode;if(!node.textContent.trim())continue;range.selectNodeContents(node);for(const r of range.getClientRects())if(r.width>0&&r.height>0)lines.push(r);}const tops=[];for(const r of lines)if(!tops.some(top=>Math.abs(top-r.top)<=2))tops.push(r.top);const rects=lines,expected='Ahoj, volám sa Aria. Čo ťa zaujíma o škôlke?',bounds=p.getBoundingClientRect();return tops.length===2&&parseFloat(getComputedStyle(p).fontSize)<=12&&p.innerText.replace(/\s+/g,' ').trim()===expected&&rects.length>0&&p.scrollWidth<=p.clientWidth+1&&rects.every(r=>r.left>=bounds.left-1&&r.right<=bounds.right+1)&&(innerWidth>=640||face.left>=6&&face.left<=10);})(),
-        compactLauncher:(()=>{const buttons=[...document.querySelectorAll('[data-aria-bubble-question]')],s=box('[data-aria-speech]'),rs=buttons.map(e=>e.getBoundingClientRect());return rs.length===1&&buttons[0].dataset.ariaBubbleQuestion==='pricing'&&!document.querySelector('[data-aria-bubble-interest-cta]')&&(innerWidth>=1024?s.width<=241:s.width<=193)&&rs.every(r=>r.height>=44&&r.left>=s.left&&r.right<=s.right)&&buttons.every(e=>e.scrollWidth<=e.clientWidth+1&&Math.abs(parseFloat(getComputedStyle(e).borderTopLeftRadius)-12)<0.5&&Math.abs(parseFloat(getComputedStyle(e).borderBottomRightRadius)-12)<0.5);})(),
+        greetingFit:(()=>{const p=document.querySelector('[data-aria-bubble-greeting]');if(getComputedStyle(p).visibility==='hidden')return false;const range=document.createRange(),walker=document.createTreeWalker(p,NodeFilter.SHOW_TEXT),lines=[];while(walker.nextNode()){const node=walker.currentNode;if(!node.textContent.trim())continue;range.selectNodeContents(node);for(const r of range.getClientRects())if(r.width>0&&r.height>0)lines.push(r);}const tops=[];for(const r of lines)if(!tops.some(top=>Math.abs(top-r.top)<=2))tops.push(r.top);const rects=lines,expected='Ahoj, volám sa Aria. Čo ťa zaujíma o škôlke?',bounds=p.getBoundingClientRect();return tops.length===1&&parseFloat(getComputedStyle(p).fontSize)<=11&&p.innerText.replace(/\s+/g,' ').trim()===expected&&rects.length>0&&p.scrollWidth<=p.clientWidth+1&&rects.every(r=>r.left>=bounds.left-1&&r.right<=bounds.right+1)&&(innerWidth>=640||face.left>=6&&face.left<=10);})(),
+        compactLauncher:(()=>{const buttons=[...document.querySelectorAll('[data-aria-bubble-question]')],s=box('[data-aria-speech]'),rs=buttons.map(e=>e.getBoundingClientRect());return rs.length===1&&buttons[0].dataset.ariaBubbleQuestion==='pricing'&&!document.querySelector('[data-aria-bubble-interest-cta]')&&(innerWidth>=640?s.width>=267&&s.width<=269:s.width>192&&s.width<=245)&&rs.every(r=>r.height>=44&&r.width<s.width*.8&&r.top>=box("[data-aria-bubble-greeting]").bottom&&Math.abs(s.right-r.right-parseFloat(getComputedStyle(document.querySelector("[data-aria-speech]")).paddingRight))<=2)&&buttons.every(e=>e.scrollWidth<=e.clientWidth+1&&Math.abs(parseFloat(getComputedStyle(e).borderTopLeftRadius)-12)<0.5&&Math.abs(parseFloat(getComputedStyle(e).borderBottomRightRadius)-12)<0.5);})(),
         // Retain original mobile dock bounds plus independent form geometry.
-        mobileLauncherLayout:(()=>{if(innerWidth>=640)return true;const service=box('[data-aria-service-group]'),speech=box('[data-aria-speech]');const form=document.querySelector('#aria-hero-form [data-lead-step-form]');const rect=form.getBoundingClientRect(),choices=[...form.querySelectorAll('[data-lead-dog-step] input[name="plemeno"], [data-lead-dog-step] button')];const guide=getComputedStyle(document.querySelector('[data-aria-guide]'));return choices.length===2&&!form.querySelector('[data-lead-contact-step]')&&rect.left>=0&&rect.right<=innerWidth+1&&rect.height<=210&&rect.top>=photos.bottom&&choices.every(el=>el.getBoundingClientRect().height>=36&&el.scrollWidth<=el.clientWidth+1)&&service.top<=64&&guide.position==='fixed'&&parseFloat(guide.bottom)>=12&&speech.bottom<=innerHeight-12;})(),
+        mobileLauncherLayout:(()=>{if(innerWidth>=640)return true;const service=box('[data-aria-service-group]'),speech=box('[data-aria-speech]');const form=document.querySelector('#aria-hero-form [data-lead-step-form]');const rect=form.getBoundingClientRect(),choices=[...form.querySelectorAll('[data-lead-dog-step] input[name="plemeno"], [data-lead-dog-step] button')];const guide=getComputedStyle(document.querySelector('[data-aria-guide]'));return choices.length===2&&!form.querySelector('[data-lead-contact-step]')&&rect.left>=0&&rect.right<=innerWidth+1&&rect.height<=210&&rect.top>=photos.bottom&&choices.every(el=>el.getBoundingClientRect().height>=36&&el.scrollWidth<=el.clientWidth+1)&&service.top<=64&&guide.position==='fixed'&&parseFloat(guide.bottom)>=16&&speech.bottom<=innerHeight-16;})(),
         dockInside:innerWidth<640?dock.top>=photos.bottom:dock.top>=0&&dock.bottom<=innerHeight+1,
         formLayout:proof.width>0&&proof.height<=210&&proof.top>=Math.max(photos.bottom,pills.bottom)&&proof.left>=0&&proof.right<=innerWidth+1,proofBottom:proof.bottom,ariaTop:aria.top,faceWidth:face?.width,
         widget:(()=>{const speech=box('[data-aria-speech]');const tail=document.querySelector('[data-aria-speech] [data-aria-tail]');return dock.height<=1&&Math.abs(face.width-(innerWidth>=640?104:Math.min(84,Math.max(60,innerWidth*.2-4))))<2&&
           speech.left-face.right>=2&&speech.left-face.right<=5&&dock.top-speech.bottom>=8&&speech.left>=0&&speech.right<=innerWidth&&
-          (innerWidth<1024||speech.width>=220&&speech.width<=241)&&!!tail&&Number(tail.dataset.tipX)<-8&&
+          (innerWidth<1024||speech.width>=267&&speech.width<=269)&&!!tail&&Number(tail.dataset.tipX)<-8&&
           document.querySelectorAll('[data-aria-section-navigation]').length===0&&document.querySelectorAll('[data-aria-chat-trigger]').length===1&&document.querySelectorAll('[data-aria-panel], [data-aria-chat]').length===0;})()};
     });
     if(!fold.formLayout||Math.abs(fold.inlineInset-6)>.5||!fold.galleryEdge||!fold.mobileOrder||!fold.admissionClear||!fold.locationBold||!fold.arrivalLayout||!fold.locationLayout||!fold.headingTwoLines||!fold.hoursRemoved||!fold.desktop||!fold.pairedBenefits||!fold.cards||!fold.cleanSections||!fold.certificateWidth||fold.pillCount!==3||!fold.pillBg||fold.overflow||!fold.dockInside||!fold.widget||!fold.actionRemoved||!fold.pillBold||fold.pillGap<5||!fold.photoCrop||!fold.greetingFit||!fold.compactLauncher||!fold.mobileLauncherLayout||width<640&&(!fold.galleryBelow||fold.reviewGap<10)||
@@ -2207,6 +2215,8 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
           return getComputedStyle(el).position==='fixed' && r.top>=0 && Math.abs(r.bottom-innerHeight+12)<2;
         });
         if(!await dockPin())throw new Error('Desktop dock must float before first scroll '+width);
+        const dockHeight=(await dock.locator('.mobile-dock-bar').boundingBox())?.height;
+        if(Math.abs(dockHeight-(en?58:60))>1)throw new Error('Desktop dock height must grow only on SK HOME '+width+': '+dockHeight);
         await assertCompactDockRow(page,en?['Home','How it works','Prices','Facilities','Contact','FAQ','More']:['Domov','Ako to funguje','Cenník','Priestory','Kontakt','Časté otázky','Viac'],true);
         await assertHomeDockActiveColor(page,en);
         await assertHomeDockSurface(page);
@@ -2572,8 +2582,9 @@ async function assertTestAriaStatic(browser, engine) {
     // Normalize only y, retain x, dimensions, content and desktop parity.
     const expectedTestBottom=Math.min(52,Math.max(12,844*.18-110));
     const paidMobile=width<640;
-    const offsetsOk=!paidMobile||(Math.abs(test.guideBottom-expectedTestBottom)<=1&&Math.abs(lead.guideBottom-12)<=1);
-    const yOffset=paidMobile?expectedTestBottom-12:0;
+    const expectedLeadBottom=paidMobile?16:4;
+    const offsetsOk=paidMobile ? Math.abs(test.guideBottom-expectedTestBottom)<=1&&Math.abs(lead.guideBottom-expectedLeadBottom)<=1 : Math.abs(lead.guideBottom-expectedLeadBottom)<=1;
+    const yOffset=(paidMobile?expectedTestBottom:test.guideBottom)-expectedLeadBottom;
     if(!offsetsOk||test.choices[0]!==lead.choices[0]||
       test.head.some((v,i)=>Math.abs(v+(i===1?yOffset:0)-lead.head[i])>2))
       throw Error('TEST launcher parity except portrait and approved paid mobile inset '+JSON.stringify({width,test,lead,yOffset}));

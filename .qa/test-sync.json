@@ -1,56 +1,61 @@
 {
   "version": 2,
-  "base": "f9199970d6d0dd3c364d97f610019f29c51d0d9e",
-  "fingerprint": "35e58d3c39dbf3da3f7d29047a9299b1a0bf085f0a1d54507a089a65687a8925",
+  "base": "7273859257f762512400ddb50a89baa827c38cb1",
+  "fingerprint": "851d27a6e2444f9587ff7e55032c0944461108fc51c62d5b5f305ae254b67ed5",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Paid visible greeting geometry only; no open dialog, form, pricing, or tracking changes. Preserve all required checks.",
+  "scopeEvidence": "Two route-restricted CSS changes use existing browser fixtures; current shared CSS selector fails closed, so keep both mandatory checks.",
   "context": {
-    "source": "mcp",
+    "source": "github-fallback",
     "project": "chvostikovo",
-    "snapshotSha": "7966596dc99242bd7c525a91a7d579377dbfca7e",
-    "route": "WEB-FONTS",
+    "snapshotSha": "a0042320b9c8953181a01e1b275d854a2dc326ea",
+    "route": "no_route",
+    "fallbackReason": "Hive matched customer portal messages/PWA for a public website request; project AGENTS confirms Pages main and public browser QA contract.",
     "applied": [
       {
-        "reference": "QA-SCOPE-01; public website checked release contract",
-        "decision": "Use relative font and width sizes on the paid campaign folded launcher; the source diff and existing browser fixture are authoritative for scope, not the broad typography match."
+        "reference": "QA-SCOPE-01 / 01-Chvostikovo/AGENTS.md",
+        "decision": "Use existing SK/EN navigation and paid LEAD first-fold browser fixtures on the existing Pages main pipeline."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "f1d047a067e396f312c67a5d2864316507f8a013869162b9966a21c9c77e0b4b",
+      "digest": "fb9e787d25faad0b90ebee29b0e806a93c98c82a95d3450d682fdb4113bc5ad9",
       "status": "updated",
       "securityPreserved": true,
-      "approvedContract": "Wrap the same greeting to exactly two lines at the default supported widths and narrow the paid bubble without changing the pricing action or other launchers.",
-      "evidence": "Existing paid first-fold regression checks two actual text lines and measured cap, including original mobile and desktop CTA bounds. Existing redirect fixture still requires the actual visible FAQ and exact destination, without waiting on the temporary page load lifecycle.",
+      "approvedContract": "Only SK HOME dock grows 2 px; only paid LEAD folded Aria becomes wider, lifts 4 px and looks like a two-message chat.",
+      "evidence": "Existing geometry fixtures evaluate actual computed fonts, text rects, click targets and desktop heights on both engines; route-specific styling does not change application logic.",
       "assertions": [
         {
-          "scenario": "Folded paid campaign greeting and single pricing shortcut at mobile/tablet/desktop",
-          "before": "The full welcome could fit or wrap; desktop expected a 455–482 px bubble.",
-          "after": "The first sentence is on its own line, then the question. Text fits at a smaller size with a 192 px mobile/tablet cap and 240 px desktop bubble."
+          "scenario": "Paid folded launcher naturally fits greeting and uses a separate right side pricing shortcut",
+          "before": "Two greeting lines in 192/240px with full-row pricing and 12px mobile bottom offset.",
+          "after": "One greeting line, up to 244/268px, compact right-aligned 44px pricing, 16px mobile and 4px desktop bottom; original chat and other launchers kept."
         },
         {
-          "scenario": "Actual legacy FAQ redirect in WebKit and Chromium",
-          "before": "The browser waited for a load event across a temporary alias navigation, which interrupted the wait in the WebKit 1440 px CI case.",
-          "after": "After the alias navigation, wait for the real destination locator, then require the exact same-origin /#faq URL and all nine expanded-state controls."
+          "scenario": "SK HOME desktop bar and EN isolation",
+          "before": "Both docks 58px.",
+          "after": "SK dock 60px and EN stays 58px, pinned before scroll and during More."
+        },
+        {
+          "scenario": "SK HOME mobile dock height with symmetric active chip",
+          "before": "44px chip with equal inset. Adding padding only above the chip makes the inset 2px taller than the left.",
+          "after": "46px chip in SK only; original equal left/top/bottom inset, unchanged width, fixed bottom and EN 44px chip."
         }
       ],
       "retained": [
-        "Original first-fold geometry, consent, attribution, pricing action, 44 px tap target, in-chat behavior and TEST/Puppy checks stay intact.",
-        "FAQ alias still must reach the visible home FAQ contact and nine questions; exact origin, path and hash are checked and only the known exact redirect race on goto is tolerated."
+        "Original first-fold geometry, accessibility minimum, visual bounds, consent, attribution, pricing action, actual chat, EN and original TEST/Puppy flows."
       ],
       "isolation": {
         "strategy": "after-existing",
-        "evidence": "Same hydrated route and existing viewport changes; no new outbound request or write."
+        "evidence": "Only checks existing page in its original isolated context; no additional real POST or cookie operation."
       }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "90c41fed3c2876fa8089137af09ce732061f31442c0cebb59deed9010bc7262b",
       "status": "current",
-      "evidence": "Existing selector decisions and conservative fallback policy are unchanged."
+      "evidence": "Existing exact diff selector and both required checks are unmodified."
     }
   ]
 }
