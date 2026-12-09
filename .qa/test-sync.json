@@ -1,7 +1,7 @@
 {
   "version": 2,
-  "base": "4416a8b7cf31efc603dafd25731ecf31923ff86c",
-  "fingerprint": "1062f2e66e7cce83ac1c423d8fa83e1a738cc2bd6ef2d7a4cccea742186878e0",
+  "base": "0bdcadad98c992323ab12c57a1ce107560cb067f",
+  "fingerprint": "5ba57c613a52c9a308ec741b62b617ac0f1b4e5b30353d0068d5eec997eb2990",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "A public launcher text change on campaign and puppy. Keep existing route and form checks and allow only proven narrowing.",
@@ -20,7 +20,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "443451199907d108ce9824012390794ecf184f7d105aea8c6dfe6dc309ba2aed",
+      "digest": "55538f221eb1e6cd40affa763762caa1a4105a21ec88e7ba3797188437f97280",
       "status": "updated",
       "securityPreserved": true,
       "approvedContract": "Restore the question alongside the welcome by request. Keep one pricing shortcut on both routes, no additional CTA, forms or tracking changes.",
