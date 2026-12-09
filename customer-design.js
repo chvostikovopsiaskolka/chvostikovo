@@ -728,15 +728,15 @@
     const photoTone=dog.sex==='male'?'blue':dog.sex==='female'?'pink':'neutral';
     root.innerHTML=`
       <form class="passport-identity-preview-form" data-photo-tone="${photoTone}">
+        <div class="passport-details-heading"><h3 id="passportDetailsHeadingV512">${tr('Údaje psíka','Dog details')}</h3>${edit('details','Upraviť údaje psíka','Edit dog details')}</div>
         <div class="passport-identity">
           <div class="passport-portrait"><div class="passport-photo"></div></div>
           <div class="passport-portrait-tools">
-            ${edit('details','Upraviť údaje psíka','Edit dog details')}
             <div class="passport-preview-photo-control" data-preview-edit hidden>
               <button type="button" data-passport-action="photo">${tr('Upraviť fotku','Edit photo')}</button>
             </div>
           </div>
-          <section data-passport-dog-fields><div class="passport-heading"><h3>${tr('Údaje psíka','Dog details')}</h3></div><dl>
+          <section data-passport-dog-fields aria-labelledby="passportDetailsHeadingV512"><dl>
             ${field('Meno','Name',dog.name)}
             ${previewField('sex','Pohlavie','Sex',dog.sex==='female'?tr('Fenka','Female'):dog.sex==='male'?tr('Pes','Male'):'—',dog.sex,'select',[['','—'],['female',tr('Fenka','Female')],['male',tr('Pes','Male')]])}
             ${previewField('birth_date','Narodenie','Date of birth',date(dog.birth_date),dog.birth_date,'date')}

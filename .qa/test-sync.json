@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "08ad5d3f942df6335b82c321da5a366a2507e15f",
-  "fingerprint": "332ba511edaecabdac006b50409adb2a211f185aa40e8ba0dcadfe94ed0469cc",
+  "fingerprint": "980ed20e223f82a6e9421026d1dc546bd9279fbd0f34aecbca8ca51dc79bcf03",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Existing pilot requires authenticated Bella account plus currently selected Bella. Detached review worktrees were isolated; no public behavior, endpoint, data contract, payments, pricing or new alerts. Shared customer JS/CSS and booking views require untouched mandatory full jobs for both engines.",
@@ -148,7 +148,7 @@
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
       "status": "updated",
-      "digest": "102adcc8a8d9ab5da893b7a7d537f81a1f5e5598765f916994050a7fc2945978",
+      "digest": "5508d8e10dc8a84d4533846da0e16ee24f9b7a95558181c70ccf4f0825a7ca6e",
       "evidence": "Existing exact account and dog isolation assertions remain while the pilot photo/picker layout is measured with its new internal placement.",
       "approvedContract": "Maintain authenticated-plus-selected-Bella fixture and current passport/booking behaviors only for their approved scope.",
       "securityPreserved": true,
@@ -590,7 +590,7 @@
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
       "status": "updated",
-      "digest": "31670d51a1ffffabce5549eededb69a8b16033a2d28ce2eaaa15617b5b2a0f0d",
+      "digest": "6dbedca79b067cbd2323a91019c61a50e86bf6d7f9906d4c5476f869523a2ed8",
       "evidence": "Existing approved-design suite tests the new scope instead of old idle Aria, old geometry, menu placement or fixed old paint. It retains existing calendar interactions and checks palette RGB, layout, control bounds, dismissal, and non-pilot behavior with network fixture.",
       "approvedContract": "Only the authorized Bella account and active pilot dog: current preview colors, tighter overview, calendar vs reservations, no idle mascot, no in-app pass expiry intervention, inline photo overlay, and simple contact/settings. Ordinary customers and non-pilot dogs keep all existing behavior.",
       "securityPreserved": true,

@@ -119,9 +119,12 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert(Math.abs(dogBefore[0][2]-dogBefore[1][2])<=1,'portrait and overlay use the full width');
  assert(dogBefore[0][3]<=dogBefore[0][2]*1.12,'the portrait does not become an oversized banner');
  assert(dogBefore[0][1]<dogBefore[1][1]&&dogBefore[1][1]+dogBefore[1][3]<=dogBefore[0][1]+dogBefore[0][3]+1,'details overlap the lower photograph rather than adding a panel below it');
- assert(await dogEditor.locator('[data-passport-dog-fields]').evaluate(el=>getComputedStyle(el).backdropFilter.includes('blur(')));
- const pencilBefore=await pencil.boundingBox();
- assert(pencilBefore.x>dogBefore[0][0]+dogBefore[0][2]*.7&&pencilBefore.y<dogBefore[1][1],'pencil in the top-right photo corner');
+ assert(await dogEditor.locator('[data-passport-dog-fields]').evaluate(el=>getComputedStyle(el,'::before').backdropFilter.includes('blur(')));
+ assert(await pencil.evaluate(button=>{
+   const title=button.previousElementSibling,heading=button.parentElement,photo=heading.nextElementSibling.querySelector('.passport-photo');
+   return title?.textContent==='Údaje psíka'&&button.getBoundingClientRect().left>=title.getBoundingClientRect().right
+     &&heading.getBoundingClientRect().bottom<=photo.getBoundingClientRect().top;
+ }), 'pencil is next to the heading above the portrait');
  assert.equal(await dogEditor.getByRole('button',{name:'Upraviť fotku'}).isVisible(),false);
  await pencil.click();
  assert.deepEqual(await geom(),dogBefore,'editing keeps the original boxes in both axes');
@@ -133,6 +136,11 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await pencil.click();
  const photoAction=passportPage.locator('[data-passport-action=photo]');
  assert.equal(await photoAction.textContent(),'Upraviť fotku');
+ const inside=await photoAction.evaluate(button=>{
+  const b=button.getBoundingClientRect(),p=button.closest('.passport-identity').querySelector('.passport-photo').getBoundingClientRect();
+  return b.top>=p.top&&b.top-p.top<=10&&b.right<=p.right+1&&p.right-b.right<=10;
+ });
+ assert(inside,'photo edit is at the upper-right of the portrait');
  assert((await photoAction.boundingBox()).width<dogBefore[0][2]*.55,'editing presents a compact photo action');
  await photoAction.click();
  await page.locator('#photoActionsModalV89').waitFor({state:'visible'});

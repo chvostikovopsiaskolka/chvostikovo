@@ -3509,17 +3509,22 @@ html[data-bella-redesign] #customerPassportV500 .passport-identity .passport-pho
 }
 html[data-bella-redesign] #customerPassportV500 .passport-identity .passport-photo img{height:calc(100% + 38px);object-position:center bottom;transform:translateY(-38px)}
 html[data-bella-redesign] #customerPassportV500 .passport-identity [data-passport-dog-fields]{
- min-width:0;margin-block-start:clamp(142px,45vw,179px);padding:8px;
- border:0;border-radius:0;
- background:transparent;
+ position:relative;min-width:0;margin-block-start:clamp(162px,50vw,199px);padding:8px;
+ border:0;border-radius:0;background:transparent;
+}
+html[data-bella-redesign] #customerPassportV500 .passport-identity [data-passport-dog-fields]::before{
+ content:"";position:absolute;inset:-26px 0 0;pointer-events:none;
  -webkit-backdrop-filter:blur(11px);backdrop-filter:blur(11px);
+ -webkit-mask-image:linear-gradient(to bottom,transparent,#000 30px);
+ mask-image:linear-gradient(to bottom,transparent,#000 30px);
 }
-html[data-bella-redesign] #customerPassportV500 .passport-identity [data-passport-dog-fields] .passport-heading{
- min-height:0;margin-block-end:6px;color:#fff;
- text-shadow:0 1px 2px #160e18,0 1px 5px #160e18,0 0 2px #160e18;
+html[data-bella-redesign] #customerPassportV500 .passport-details-heading{
+ display:flex;align-items:center;gap:6px;margin-block:-4px -6px;
 }
+html[data-bella-redesign] #customerPassportV500 .passport-details-heading h3{margin:0}
+
 html[data-bella-redesign] #customerPassportV500 .passport-identity [data-passport-dog-fields] dl{
- grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;
+ position:relative;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;
 }
 html[data-bella-redesign] #customerPassportV500 .passport-identity [data-passport-dog-fields] dl>div{
  min-width:0;padding:5px 6px;
@@ -3531,13 +3536,13 @@ html[data-bella-redesign] #customerPassportV500 .passport-identity [data-passpor
 html[data-bella-redesign] #customerPassportV500 .passport-portrait-tools{
  position:absolute;z-index:2;inset:6px 6px auto auto;display:flex;flex-direction:row-reverse;align-items:center;gap:5px;
 }
-html[data-bella-redesign] #customerPassportV500 .passport-portrait-tools .passport-edit{
+html[data-bella-redesign] #customerPassportV500 .passport-details-heading .passport-edit{
  display:grid;place-items:center;min-height:44px;min-width:44px;
  margin:0;padding:0;border:0;border-radius:12px;
  background:color-mix(in srgb,var(--chv-card,var(--passport-surface)) 92%,transparent);
  color:var(--chv-ink,var(--bella-ink));box-shadow:var(--chv-shadow,0 2px 6px #160d1d2b);
 }
-html[data-bella-redesign] #customerPassportV500 .passport-portrait-tools .passport-edit[aria-expanded=true]{
+html[data-bella-redesign] #customerPassportV500 .passport-details-heading .passport-edit[aria-expanded=true]{
  background:var(--chv-brand-action,var(--bella-reservation-accent));color:var(--chv-brand-action-text,#fff);
 }
 html[data-bella-redesign] #customerPassportV500 .passport-portrait-tools .passport-preview-photo-control{position:static}
@@ -3545,7 +3550,7 @@ html[data-bella-redesign] #customerPassportV500 .passport-portrait-tools .passpo
  min-height:44px;padding-inline:9px;background:color-mix(in srgb,var(--chv-card,var(--passport-surface)) 90%,transparent);
  color:var(--chv-ink,var(--bella-ink));
 }
-html[data-bella-redesign] #customerPassportV500 .passport-portrait-tools>:is(button,div button):focus-visible{
+html[data-bella-redesign] #customerPassportV500 :is(.passport-portrait-tools,.passport-details-heading) button:focus-visible{
  outline:2px solid var(--chv-focus,var(--bella-rose));outline-offset:1px;
 }
 html[data-bella-redesign] #customerPassportV500 .passport-extra-preview{
@@ -3762,4 +3767,16 @@ html[data-bella-redesign][data-customer-theme=dark].customer-design.booking-dock
 }
 html[data-bella-redesign][data-customer-theme=dark].customer-design.booking-dock-v485:is([data-bella-screen=reservations],.design-reservations-open) .bottom-nav #navBooking:is(.active,[aria-current=page]) :is(span,svg,path){
  color:inherit!important;stroke:currentColor!important;
+}
+
+/* Pilot: keep the date, progress fill and endpoint on the same status color. */
+html[data-bella-redesign] #customerPassportV500 .passport-vaccine[data-status]{--passport-validity-tone:var(--chv-progress)}
+html[data-bella-redesign] #customerPassportV500 .passport-vaccine[data-status=soon]{--passport-validity-tone:var(--chv-warning)}
+html[data-bella-redesign] #customerPassportV500 .passport-vaccine[data-status=expired]{--passport-validity-tone:var(--chv-error)}
+html[data-bella-redesign] #customerPassportV500 .passport-vaccine[data-status=missing]{--passport-validity-tone:var(--chv-muted)}
+html[data-bella-redesign] #customerPassportV500 .passport-vaccine[data-status] .passport-validity{color:var(--passport-validity-tone)!important}
+html[data-bella-redesign] #customerPassportV500 .passport-vaccine[data-status] progress{--passport-fill:var(--passport-validity-tone)}
+html[data-bella-redesign] #customerPassportV500 .passport-vaccine[data-status] .passport-progress{--passport-dot:var(--passport-validity-tone)}
+html[data-bella-redesign].customer-design #bookingTab #designTicket.passport-embedded-pass[data-validity-level=red]{
+ --pass-meter-fill:var(--chv-error);--pass-time-color:var(--chv-error);
 }

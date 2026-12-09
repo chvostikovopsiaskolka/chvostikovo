@@ -362,12 +362,28 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert(await tr('#customerPassportV500 .passport-identity').evaluate(el=>{
    const hero=el.getBoundingClientRect(),photo=el.querySelector('.passport-photo').getBoundingClientRect(),fields=el.querySelector('[data-passport-dog-fields]'),data=fields.getBoundingClientRect();
    const tiles=Array.from(fields.querySelectorAll('dl>div'),tile=>tile.getBoundingClientRect());
-   const panel=getComputedStyle(fields),original=getComputedStyle(el.querySelector('.passport-photo img'));
+   const panel=getComputedStyle(fields),blur=getComputedStyle(fields,'::before'),original=getComputedStyle(el.querySelector('.passport-photo img'));
+   const title=el.previousElementSibling;
    return photo.width>=hero.width-3&&photo.height<photo.width*1.12&&data.top>photo.top&&data.bottom<=photo.bottom+1
-     &&panel.backdropFilter==='blur(11px)'&&panel.backgroundColor==='rgba(0, 0, 0, 0)'&&panel.backgroundImage==='none'
+     &&blur.backdropFilter==='blur(11px)'&&(blur.maskImage||blur.webkitMaskImage).includes('linear-gradient')
+     &&title.querySelector('h3').textContent==='Údaje psíka'&&title.getBoundingClientRect().bottom<=hero.top+1&&title.querySelector('[data-passport-action=details]')
+     &&panel.backgroundColor==='rgba(0, 0, 0, 0)'&&panel.backgroundImage==='none'
      &&original.filter==='none'&&original.opacity==='1'&&tiles.length===6
      &&tiles.every(tile=>tile.top>=photo.top&&tile.bottom<=photo.bottom+1&&tile.left>=photo.left&&tile.right<=photo.right);
  }), 'six frosted data tiles overlay the compact full-width portrait');
+ const colors=await tr('#customerPassportVaccinesV501 .passport-vaccine').first().evaluate(row=>{
+   const root=document.documentElement,theme=root.getAttribute('data-customer-theme'),status=row.dataset.status;
+   const probe=document.createElement('span');row.append(probe);
+   try{return ['light','dark'].flatMap(mode=>{
+     root.setAttribute('data-customer-theme',mode);
+     return Object.entries({valid:'progress',soon:'warning',expired:'error'}).map(([state,token])=>{
+       row.dataset.status=state;
+       probe.style.color='var(--chv-'+token+')';
+       return [getComputedStyle(row.querySelector('.passport-validity')).color,getComputedStyle(row.querySelector('progress')).color,getComputedStyle(row.querySelector('.passport-progress'),'::after').backgroundColor,getComputedStyle(probe).color];
+     });
+   });}finally{row.dataset.status=status;probe.remove();if(theme===null)root.removeAttribute('data-customer-theme');else root.setAttribute('data-customer-theme',theme);}
+ });
+ assert(colors.every(([date,fill,dot,token])=>date===token&&fill===token&&dot===token),JSON.stringify(colors));
  assert.equal(await tr('.passport-shortcuts button').count(),0);
  assert.equal(await tr('#customerPassportV500 .passport-identity-preview-form > .passport-extra-preview').count(),1);
  assert.equal(await tr('.passport-photo').evaluate(el=>getComputedStyle(el).borderTopColor),'rgb(206, 118, 166)');
