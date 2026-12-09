@@ -4,7 +4,7 @@ import { Hero } from "@/components/site/Hero";
 import { MobileDock } from "@/components/site/MobileDock";
 import { ReviewReasons, Reviews } from "@/components/site/Reviews";
 import { About, Care, FriendshipApplication, Partners } from "@/components/site/Story";
-import { Pricing, Requirements, FirstVisit, Faq } from "@/components/site/Info";
+import { Pricing, Requirements, FirstVisit, FirstVisitInlineForm, Faq } from "@/components/site/Info";
 import { DaycarePhotoCarousel } from "@/components/site/DaycarePhotoCarousel";
 import { Gallery } from "@/components/site/Gallery";
 import { HomePuppyChecker } from "@/components/site/HomePuppyChecker";
@@ -124,6 +124,7 @@ function EnglishDogDaycarePage() {
         </div>
       </section>}
       <ReviewReasons variant="home" withVideo showCta={false} language="en" />
+      <FirstVisitInlineForm language="en" narrowDesktop />
       <About language="en" homeLayout />
       <DaycarePhotoCarousel language="en" />
       <HomePuppyChecker language="en" />

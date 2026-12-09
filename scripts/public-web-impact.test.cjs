@@ -125,6 +125,11 @@ test('content scope proves map/copy and the bounded paid section permutation',()
  assert.equal(orderProof(pinned.replace(stable,'{mobilePaidHero && reviews}')),null,'do not trust a JS-only order');
  const reflow=pinned.replace('          {pricingSection}\n          <Reviews variant="after-pricing" reviewGroup="lower" />\n          {firstVisitSection}\n          {paidVisitForm}', '          {firstVisitSection}\n          {paidVisitForm}\n          {pricingSection}\n          <Reviews variant="after-pricing" reviewGroup="lower" />');
  assert.deepEqual(orderProof(reflow)?.order.slice(0,6),['recenzie','lead-first-visit','lead-friendship-form','lead-pricing','recenzie-dalsie','lead-photo-carousel']);
+ const inquiryMoved=reflow.replace('          {paidVisitForm}\n','').replace('          {leadPhotoGallery}','          {leadPhotoGallery}\n          {paidVisitForm}');
+ assert.deepEqual(orderProof(inquiryMoved)?.order.slice(0,6),['recenzie','lead-first-visit','lead-pricing','recenzie-dalsie','lead-photo-carousel','lead-friendship-form']);
+ assert.equal(orderProof(inquiryMoved)?.order.filter(id=>id==='lead-friendship-form').length,1);
+ assert.equal(contentFileOnly('src/routes/test-aria.tsx',reflow,inquiryMoved),false);
+
  assert.equal(contentFileOnly(files[1],pinned,reflow),false,'visit-before-pricing reflow is a structural change and requires full checks');
 
 

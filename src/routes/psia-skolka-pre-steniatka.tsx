@@ -274,7 +274,6 @@ function PuppyDaycarePage() {
             <FirstVisitCards />
           </div>
         </section>
-        <FirstVisitInlineForm id="puppy-first-visit-form" monty="puppy-first-visit" trackingSource="puppy_landing_first_visit_inline" />
 
         <section id="puppy-pricing" className="relative scroll-mt-24 overflow-hidden bg-[#ffe7bd] py-10 sm:py-14">
           <SectionAmbientPaws />
@@ -319,6 +318,7 @@ function PuppyDaycarePage() {
         <FriendshipFeature />
 
         <div id="puppy-gallery"><DaycarePhotoCarousel /></div>
+        <FirstVisitInlineForm id="puppy-first-visit-form" monty="puppy-first-visit" trackingSource="puppy_landing_first_visit_inline" />
 
         <section id="puppy-faq" className="relative overflow-hidden bg-[#fff0d5] py-10 sm:py-14">
           <SectionAmbientPaws />

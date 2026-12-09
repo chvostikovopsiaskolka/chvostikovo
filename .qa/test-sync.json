@@ -1,55 +1,76 @@
 {
   "version": 2,
-  "base": "0e3805ea429f58d8a59efb12538bb8aa9194a5e1",
-  "fingerprint": "0eb0065256a233b17985abe1968f6c712bf97b20f46b24de0f3752e9bf277503",
+  "base": "5247b2580ccfcb1e898acf8bd49ac2c7186de818",
+  "fingerprint": "1ad828a3d9cb927bfbf1087567b1629cd0388ee1d60ba55eb42a7723f2ff0e4c",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Paid LEAD collapsed widget CSS plus shared SK Dante pricing copy and their affected assertions; do not override the existing full-scope CSS fallback.",
+  "scopeEvidence": "Shared marketing CSS and multiple form consuming routes require full existing browser and form gates. The order proof keeps the reflow outside the copy-only exception.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "9e06fc72157d7eaf3f058858229e3351f6fdc93a",
+    "snapshotSha": "5e222bd622ee831a3386699f02d0ece0062a9d6d",
     "route": "QA-CI",
     "applied": [
       {
-        "reference": "QA-SCOPE-01 / 01-Chvostikovo/AGENTS.md",
-        "decision": "Use the existing paid LEAD first-fold fixture and exact checked GitHub Pages pipeline; preserve mandatory checks."
+        "reference": "QA-SCOPE-01 / public website release contract",
+        "decision": "Use existing first-visit, Aria, form and content-order guards; exact candidate on both engines and Pages main only."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "b01a8708a3e648586c171d4d0a1f5eb5e0e362e2c532c489fa9faf61beeabe17",
+      "digest": "3426bdeb4d608e4a49edc9b2368e3155035b5f62d488c8d8ccc44c9ecad6ef2a",
       "status": "updated",
       "securityPreserved": true,
-      "approvedContract": "Paid LEAD-only folded Aria: bigger greeting, smaller pricing shortcut text and symmetric side insets; shared SK pricing speech uses Marek’s equal-care and frequent-visit wording and a smaller portrait; opening hours remain in Contact.",
-      "evidence": "Existing first-fold checks verify one-line accessible text hierarchy, alignment, 44px shortcut and original pricing route. Browser probe on the exact build measures these in the supported engines. Existing HOME and paid campaign checks now fail for missing or incorrect hours in the Contact footer or redundant hours in pricing. Exact earlier CI first-visit path already verified real footer hours across both engines; added predicates tested against correct, duplicate, missing and wrong cases.",
+      "approvedContract": "Only public paid LEAD gets wider desktop Aria and the restored requirements shortcut. Move the same four inline inquiries without changing ids, consent, attribution, forms or handlers; pricing immediately follows first visit.",
+      "evidence": "Existing browser and impact tests now exercise the new section locations and keep approval gates. The runtime verifies both desktop buttons and one on mobile, actual requirements chat, short form placement, preserved independent hero form and original consent/attribution assertions.",
       "assertions": [
         {
-          "scenario": "Readable chat-like headline and pricing response",
-          "before": "9.3/10 px greeting and 11/12 px pricing shortcut.",
-          "after": "Responsive 9.9–10.7 px greeting and 9.5 px pricing label, with equal outer side offsets and 7 px horizontal inner padding."
+          "scenario": "Inline inquiry reflow and desktop Aria",
+          "before": "Inline inquiry after first visit; one paid shortcut at all widths.",
+          "after": "Pricing immediately after first visit; inline inquiry under Why on HOME/EN or carousel on paid/Puppy; paid desktop adds original requirements shortcut in a wider bubble."
         },
         {
-          "scenario": "SK pricing callout",
-          "before": "Long preamble and operating hours inside the Dante bubble.",
-          "after": "Exact two-sentence equal-care and value speech with smaller portrait; released opening hours stay in Contact/footer, unchanged EN and TEST."
+          "scenario": "Puppy first-visit hierarchy",
+          "before": "The extra inline form was presumed to be a sibling before the pricing block.",
+          "after": "Require the immediate price, lower reviews and benefits in sequence while independently checking inquiry placement, vaccine copy and the separate FAQ/contact."
+        },
+        {
+          "scenario": "Cookie preference toggle in touch context",
+          "before": "Synthetic mouse click could stall after the policy tab closed; switching on was not asserted before discarding.",
+          "after": "Use the existing hit-tested real touch input, assert the functional switch turns on, close settings, and retain all assertions proving no consent on dismissal and a reset on reopening."
         }
       ],
       "retained": [
-        "One-line greeting in supported widths, 44 px tap target, existing chat, original form, consent, attribution, TEST/Puppy, unchanged dock."
+        "Original first-visit copy and 3 stages, tracking source, anchor IDs, consent, conversion and form validation, layout on preview, puppy contact, pricing, menu, and required full both-engine suite."
       ],
       "isolation": {
-        "strategy": "after-existing",
-        "evidence": "Evaluates the existing rendered folded widget on paid LEAD only."
+        "strategy": "fresh-context",
+        "evidence": "Existing isolated static-launcher context asserts click into conditions without external POST; isolated first-visit route contexts retain guard against real submission. Cookie preference still uses a fresh context per route and the native touch helper; no forced interaction or consent bypass."
       }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
-      "digest": "90c41fed3c2876fa8089137af09ce732061f31442c0cebb59deed9010bc7262b",
-      "status": "current",
-      "evidence": "Exact scope and required CI remain unchanged."
+      "digest": "6eae9dd56b1f17406fac85c892334a7cf3bed452cb2d3d0bb1a0ca57e2d86ade",
+      "status": "updated",
+      "securityPreserved": true,
+      "approvedContract": "Only public paid LEAD gets wider desktop Aria and the restored requirements shortcut. Move the same four inline inquiries without changing ids, consent, attribution, forms or handlers; pricing immediately follows first visit.",
+      "evidence": "Existing browser and impact tests now exercise the new section locations and keep approval gates. The runtime verifies both desktop buttons and one on mobile, actual requirements chat, short form placement, preserved independent hero form and original consent/attribution assertions.",
+      "assertions": [
+        {
+          "scenario": "Inline inquiry reflow and desktop Aria",
+          "before": "Inline inquiry after first visit; one paid shortcut at all widths.",
+          "after": "Pricing immediately after first visit; inline inquiry under Why on HOME/EN or carousel on paid/Puppy; paid desktop adds original requirements shortcut in a wider bubble."
+        }
+      ],
+      "retained": [
+        "Original first-visit copy and 3 stages, tracking source, anchor IDs, consent, conversion and form validation, layout on preview, puppy contact, pricing, menu, and required full both-engine suite."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Existing isolated static-launcher context asserts click into conditions without external POST; isolated first-visit route contexts retain guard against real submission."
+      }
     }
   ]
 }

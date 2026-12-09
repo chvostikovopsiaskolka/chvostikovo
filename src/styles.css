@@ -1699,23 +1699,23 @@ body.site-brand:has(#top) #home-hero-learn-more:is(:hover, :active) {
 /* Folded paid campaign launcher: Aria left, visitor response right. */
 .lead-brand-live:not([data-puppy-landing]) [data-aria-compact-pricing] [data-aria-speech] {
   flex: 0 1 auto;
-  width: min(100%, 15.25rem);
+  width: min(100%, 15.5rem);
   max-width: 100%;
   padding-inline: 8px;
 }
 .lead-brand-live:not([data-puppy-landing]) [data-aria-compact-pricing] [data-aria-speech] > svg {
-  filter: drop-shadow(0 3px 4px rgb(62 28 50 / 22%));
+  filter: drop-shadow(0 2px 6px rgb(62 28 50 / 30%));
 }
 .lead-brand-live:not([data-puppy-landing]) [data-aria-compact-pricing] p[data-aria-bubble-greeting] {
   width: fit-content;
   max-width: 100%;
-  font-size: clamp(.61875rem, .54rem + .4vw, .6375rem);
+  font-size: clamp(.6625rem, .58rem + .4vw, .6875rem);
   letter-spacing: -.042em;
   padding-inline: .4375rem;
 }
 .lead-brand-live:not([data-puppy-landing]) [data-aria-compact-pricing] [data-aria-bubble-question="pricing"] {
   justify-self: end;
-  font-size: .59375rem;
+  font-size: .6375rem;
   padding-inline: .4375rem;
   background-color: #fae3ef;
 }
@@ -1728,7 +1728,23 @@ body.site-brand:has(#top) #home-hero-learn-more:is(:hover, :active) {
     padding-inline: 12px;
   }
   .lead-brand-live:not([data-puppy-landing]) [data-aria-compact-pricing] p[data-aria-bubble-greeting] {
-    font-size: .66875rem;
+    font-size: .725rem;
+  }
+}
+@media (min-width: 1024px) {
+  .lead-brand-live:not([data-puppy-landing]) [data-aria-compact-pricing] [data-aria-speech] {
+    flex: 0 0 30rem;
+    width: 30rem;
+    max-width: 30rem;
+    padding-inline: 24px;
+  }
+  .lead-brand-live:not([data-puppy-landing]) [data-aria-compact-pricing] p[data-aria-bubble-greeting] {
+    font-size: 1.0625rem;
+    letter-spacing: -.025em;
+  }
+  .lead-brand-live:not([data-puppy-landing]) [data-aria-compact-pricing] [data-aria-bubble-question] {
+    justify-self: stretch;
+    font-size: .875rem;
   }
 }
 
