@@ -417,3 +417,14 @@ body.site-brand .mobile-dock[data-home-dock][data-one-row-dock] .mobile-dock-ite
     forced-color-adjust: none;
   }
 }
+
+/* Slovak homepage only: extend the painted bar upward by two pixels. */
+@media (max-width: 1023px) {
+  body.site-brand:has(#top) .mobile-dock[data-one-row-dock][data-home-dock][data-variant="main"] .mobile-dock-bar {
+    padding-block-start: calc(var(--one-row-chip-inset) + 2px);
+  }
+}
+@media (min-width: 1024px) {
+  .mobile-dock[data-one-row-dock][data-desktop-home-dock][data-variant="main"] { height: 60px; }
+  .mobile-dock[data-one-row-dock][data-desktop-home-dock][data-variant="main"] .mobile-dock-bar { min-height: 60px; }
+}
