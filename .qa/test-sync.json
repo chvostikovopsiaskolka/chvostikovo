@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "08ad5d3f942df6335b82c321da5a366a2507e15f",
-  "fingerprint": "35937cac18b8dfffb14b3cc6529568f98c38e34306cacc1edebbbb209839d36a",
+  "fingerprint": "332ba511edaecabdac006b50409adb2a211f185aa40e8ba0dcadfe94ed0469cc",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Existing pilot requires authenticated Bella account plus currently selected Bella. Detached review worktrees were isolated; no public behavior, endpoint, data contract, payments, pricing or new alerts. Shared customer JS/CSS and booking views require untouched mandatory full jobs for both engines.",
@@ -590,7 +590,7 @@
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
       "status": "updated",
-      "digest": "89b51ca9a2831c079cd832a8160f44a724b9dc85d054ee4a4c3afb048af702c0",
+      "digest": "31670d51a1ffffabce5549eededb69a8b16033a2d28ce2eaaa15617b5b2a0f0d",
       "evidence": "Existing approved-design suite tests the new scope instead of old idle Aria, old geometry, menu placement or fixed old paint. It retains existing calendar interactions and checks palette RGB, layout, control bounds, dismissal, and non-pilot behavior with network fixture.",
       "approvedContract": "Only the authorized Bella account and active pilot dog: current preview colors, tighter overview, calendar vs reservations, no idle mascot, no in-app pass expiry intervention, inline photo overlay, and simple contact/settings. Ordinary customers and non-pilot dogs keep all existing behavior.",
       "securityPreserved": true,

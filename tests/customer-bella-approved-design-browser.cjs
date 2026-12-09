@@ -362,8 +362,10 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert(await tr('#customerPassportV500 .passport-identity').evaluate(el=>{
    const hero=el.getBoundingClientRect(),photo=el.querySelector('.passport-photo').getBoundingClientRect(),fields=el.querySelector('[data-passport-dog-fields]'),data=fields.getBoundingClientRect();
    const tiles=Array.from(fields.querySelectorAll('dl>div'),tile=>tile.getBoundingClientRect());
+   const panel=getComputedStyle(fields),original=getComputedStyle(el.querySelector('.passport-photo img'));
    return photo.width>=hero.width-3&&photo.height<photo.width*1.12&&data.top>photo.top&&data.bottom<=photo.bottom+1
-     &&getComputedStyle(fields).backdropFilter.includes('blur(')&&tiles.length===6
+     &&panel.backdropFilter==='blur(11px)'&&panel.backgroundColor==='rgba(0, 0, 0, 0)'&&panel.backgroundImage==='none'
+     &&original.filter==='none'&&original.opacity==='1'&&tiles.length===6
      &&tiles.every(tile=>tile.top>=photo.top&&tile.bottom<=photo.bottom+1&&tile.left>=photo.left&&tile.right<=photo.right);
  }), 'six frosted data tiles overlay the compact full-width portrait');
  assert.equal(await tr('.passport-shortcuts button').count(),0);

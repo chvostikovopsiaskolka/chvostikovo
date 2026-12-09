@@ -3511,11 +3511,12 @@ html[data-bella-redesign] #customerPassportV500 .passport-identity .passport-pho
 html[data-bella-redesign] #customerPassportV500 .passport-identity [data-passport-dog-fields]{
  min-width:0;margin-block-start:clamp(142px,45vw,179px);padding:8px;
  border:0;border-radius:0;
- background:color-mix(in srgb,var(--chv-card,var(--passport-surface)) 61%,transparent);
- -webkit-backdrop-filter:blur(13px);backdrop-filter:blur(13px);
+ background:transparent;
+ -webkit-backdrop-filter:blur(11px);backdrop-filter:blur(11px);
 }
 html[data-bella-redesign] #customerPassportV500 .passport-identity [data-passport-dog-fields] .passport-heading{
- min-height:0;margin-block-end:6px;color:var(--chv-ink,var(--bella-ink));
+ min-height:0;margin-block-end:6px;color:#fff;
+ text-shadow:0 1px 2px #160e18,0 1px 5px #160e18,0 0 2px #160e18;
 }
 html[data-bella-redesign] #customerPassportV500 .passport-identity [data-passport-dog-fields] dl{
  grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;
