@@ -1358,13 +1358,14 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
     robots:document.querySelector('meta[name="robots"]')?.content,
     daily:document.querySelector('[data-lead-price-per-day]')?.textContent.replace(/\s+/g,' ').trim(),
     single:document.querySelector('#lead-pricing article')?.textContent,
-    visitHours:document.querySelector('#lead-pricing [data-daycare-visit-hours]')?.textContent,
+    pricingHoursAbsent:!document.querySelector('#lead-pricing [data-daycare-visit-hours]'),
+    contactHours:document.querySelector('footer')?.innerText.replace(/\s+/gu,' ').trim()||'',
   }),expected);
   if(structure.order.filter(id=>expected.order.includes(id)).join('|')!==expected.order.join('|')||
     !await page.locator('section.hero-safe-top #aria-hero-form [data-lead-step-form]').count()||
     structure.faq.join('|')!=='eligibility|supervision|first-visit|first-group|taxi|puppies'||structure.forms!==2||structure.benefits!==3||structure.requirements!==5||
     structure.carousel!==1||!structure.checker||!structure.faqLast||!structure.health||!structure.inquiryHeadings||!structure.inquirySubtitles||structure.mapLinks.length<2||structure.mapLinks.some(link=>link!==expected.MAP_LINK)||structure.robots!=='noindex, follow'||!structure.separated||structure.daily!=='20 € / deň'||
-    structure.single.includes('10 vstupov')||/pondelok|7:00|4 mesiacov/i.test(structure.single)||!/7:00 do 17:00.*rezervovať vopred/.test(structure.visitHours))throw new Error('Campaign content structure: '+JSON.stringify(structure));
+    structure.single.includes('10 vstupov')||/pondelok|7:00|4 mesiacov/i.test(structure.single)||!structure.pricingHoursAbsent||!/Škôlka na rezerváciu\s+Pondelok\s*[–-]\s*piatok\s+7:00\s*[–-]\s*17:00/i.test(structure.contactHours))throw new Error('Campaign content structure: '+JSON.stringify(structure));
   const arrival=page.locator('footer [data-daycare-arrival-map]');
   if(await page.locator('#aria-mosaic [data-daycare-arrival-map]').count()!==0 || await arrival.count()!==1 || await arrival.getAttribute('href')!==expected.MAP_LINK)throw new Error('Campaign arrival map belongs to the footer only');
   const locationBlock=page.locator('#aria-mosaic [data-daycare-location-copy]');
@@ -5586,7 +5587,8 @@ async function assertReviewCandidate(browser,engine){
                         /200\s*€\s*·\s*10 vstupov/.test(pass.querySelector('[data-home-pass-total]').textContent)&&
                         !saving&&!single.querySelector('[data-price-app-booking]')&&!!pass.querySelector('[data-price-app-booking]')&&
                         !/od prvého vstupu|platí|platnosť/i.test(pass.textContent)&&
-                        /7:00 do 17:00.*rezervovať vopred/.test(document.querySelector('#cennik [data-daycare-visit-hours]')?.textContent||'')&&
+                        !document.querySelector('#cennik [data-daycare-visit-hours]')&&
+                        /Škôlka na rezerváciu\s+Pondelok\s*[–-]\s*piatok\s+7:00\s*[–-]\s*17:00/i.test(document.querySelector('footer')?.innerText.replace(/\s+/gu,' ').trim()||'')&&
                         Math.abs(sv.getBoundingClientRect().top-value.getBoundingClientRect().top)<2;
                     })(),
                     passOrange:getComputedStyle(document.querySelector('[data-home-price-card="pass"]')).backgroundColor==='rgb(255, 164, 20)',

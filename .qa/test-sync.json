@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "0e3805ea429f58d8a59efb12538bb8aa9194a5e1",
-  "fingerprint": "b9135bd17d2f2d054ebb0267c259642d20856b2b52cfef12a68c846065871ba7",
+  "fingerprint": "0eb0065256a233b17985abe1968f6c712bf97b20f46b24de0f3752e9bf277503",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Paid LEAD collapsed widget CSS plus shared SK Dante pricing copy and their affected assertions; do not override the existing full-scope CSS fallback.",
@@ -20,11 +20,11 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "7a37a97ea1eed436e65332bf7efdeb92e85620fda343c96ba51c1a8ef2b70018",
+      "digest": "b01a8708a3e648586c171d4d0a1f5eb5e0e362e2c532c489fa9faf61beeabe17",
       "status": "updated",
       "securityPreserved": true,
       "approvedContract": "Paid LEAD-only folded Aria: bigger greeting, smaller pricing shortcut text and symmetric side insets; shared SK pricing speech uses Marek’s equal-care and frequent-visit wording and a smaller portrait; opening hours remain in Contact.",
-      "evidence": "Existing first-fold checks verify one-line accessible text hierarchy, alignment, 44px shortcut and original pricing route. Browser probe on the exact build measures these in the supported engines.",
+      "evidence": "Existing first-fold checks verify one-line accessible text hierarchy, alignment, 44px shortcut and original pricing route. Browser probe on the exact build measures these in the supported engines. Existing HOME and paid campaign checks now fail for missing or incorrect hours in the Contact footer or redundant hours in pricing. Exact earlier CI first-visit path already verified real footer hours across both engines; added predicates tested against correct, duplicate, missing and wrong cases.",
       "assertions": [
         {
           "scenario": "Readable chat-like headline and pricing response",
