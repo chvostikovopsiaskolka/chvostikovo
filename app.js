@@ -59,6 +59,8 @@ function createCompactChatLayout(modal,card,thread,input){
   const root=document.documentElement;
   root.style.setProperty('--phone-portrait-width',portraitWidth+'px');
   root.classList.add('phone-portrait-layout');
+  // A browser tab keeps its responsive landscape layout; this is for the installed app.
+  if(!(navigator.standalone===true||matchMedia('(display-mode:standalone)').matches))return;
   const prompt=document.getElementById('customerPortraitGuardV510');
   const orientation=screen.orientation;
   function landscape(){
@@ -79,7 +81,7 @@ function createCompactChatLayout(modal,card,thread,input){
     if(!wide&&prompt.open)prompt.close();
   }
   function requestLock(){
-    if(document.hidden||!(navigator.standalone===true||matchMedia('(display-mode:standalone)').matches))return;
+    if(document.hidden)return;
     // The OS or browser may refuse this request. The guard keeps the existing view intact.
     try{Promise.resolve(orientation?.lock?.('portrait-primary')).catch(()=>{});}catch{}
   }
