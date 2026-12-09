@@ -6974,8 +6974,11 @@ async function assertReviewCandidate(browser,engine){
               const message=String(error),expected=new URL('/#faq',base).href;
               if(!message.includes(`Navigation to "${faqAlias}" is interrupted by another navigation to "${expected}"`)) throw error;
             }
-            await productPage.waitForURL(url=>url.pathname==='/'&&url.hash==='#faq');
+            // The alias can replace the temporary document before WebKit signals load.
+            // Wait for the real destination's content, then verify its exact URL.
             await productPage.locator('#faq [data-home-faq-contact]').waitFor({state:'visible'});
+            if(productPage.url()!==new URL('/#faq',base).href)
+              throw new Error('FAQ redirect reached an unexpected URL: '+productPage.url());
             if(await productPage.locator('#faq button[aria-expanded]').count()!==9) throw new Error('FAQ redirect did not land on consolidated home content');
             results.push({engine, restricted:false, route:'product-inquiries-' + width, status:'PASS'});
             console.log('PASS product inquiries and retired shop redirects ' + engine + ' ' + width);
