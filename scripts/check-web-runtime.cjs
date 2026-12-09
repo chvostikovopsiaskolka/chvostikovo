@@ -1112,8 +1112,16 @@ async function assertFirstVisitJourney(browser, engine) {
             const bar=document.querySelector('[data-one-row-dock] .mobile-dock-bar'),chip=bar?.querySelector('[aria-current="location"]');
             if(!chip||chip!==bar.querySelector('.mobile-dock-item'))return false;
             const a=bar.getBoundingClientRect(),b=chip.getBoundingClientRect();
-            return Math.abs((b.left-a.left)-(b.top-a.top))<=1;
-          },null,{timeout:3500});
+            return Math.abs((b.left-a.left)-(b.top-a.top))<=1 &&
+              Math.abs((a.bottom-b.bottom)-(b.top-a.top))<=1 &&
+              Math.abs(b.height-(document.documentElement.lang==='en'?44:46))<=1;
+          },null,{timeout:3500}).catch(async cause=>{
+            const geometry=await page.locator('[data-one-row-dock] .mobile-dock-bar').evaluate(bar=>{
+              const a=bar.getBoundingClientRect(),b=bar.querySelector('[aria-current="location"]')?.getBoundingClientRect();
+              return b&&{left:b.left-a.left,top:b.top-a.top,bottom:a.bottom-b.bottom,height:b.height};
+            });
+            throw new Error('Mobile HOME dock active-chip height or inset '+route+' '+width+' '+JSON.stringify(geometry),{cause});
+          });
         }
         if(width===390&&route==='/'){
           const primary=page.locator('#top .hero-cta-primary:visible').first();

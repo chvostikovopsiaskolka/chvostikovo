@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "7273859257f762512400ddb50a89baa827c38cb1",
-  "fingerprint": "9ff2b6dd775ebe048bced5ddd6982306b7cee8ddc3e6851d58b1f9b8451b2076",
+  "fingerprint": "851d27a6e2444f9587ff7e55032c0944461108fc51c62d5b5f305ae254b67ed5",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Two route-restricted CSS changes use existing browser fixtures; current shared CSS selector fails closed, so keep both mandatory checks.",
@@ -21,7 +21,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "ef191216d88fa819c18e0db2ca6b55bf289c2dec06a3b86840cec64c41767f38",
+      "digest": "fb9e787d25faad0b90ebee29b0e806a93c98c82a95d3450d682fdb4113bc5ad9",
       "status": "updated",
       "securityPreserved": true,
       "approvedContract": "Only SK HOME dock grows 2 px; only paid LEAD folded Aria becomes wider, lifts 4 px and looks like a two-message chat.",
@@ -36,6 +36,11 @@
           "scenario": "SK HOME desktop bar and EN isolation",
           "before": "Both docks 58px.",
           "after": "SK dock 60px and EN stays 58px, pinned before scroll and during More."
+        },
+        {
+          "scenario": "SK HOME mobile dock height with symmetric active chip",
+          "before": "44px chip with equal inset. Adding padding only above the chip makes the inset 2px taller than the left.",
+          "after": "46px chip in SK only; original equal left/top/bottom inset, unchanged width, fixed bottom and EN 44px chip."
         }
       ],
       "retained": [
