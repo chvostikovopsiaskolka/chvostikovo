@@ -4,7 +4,8 @@
   grid-template-columns: minmax(0, 29%) minmax(0, 1fr);
   gap: clamp(5px, 1.15vw, 13px);
   align-items: start;
-  max-width: 46rem;
+  width: 92%;
+  max-width: 40rem;
   margin: 1.2rem auto 0;
   text-align: left;
 }
@@ -120,7 +121,7 @@
 @media (max-width: 639px) {
   .pricing-dante {
     container-type: inline-size;
-    --dante-gap: clamp(7px, 2.2vw, 14px);
+    --dante-gap: clamp(5px, calc(2.2vw - 2px), 12px);
     column-gap: var(--dante-gap);
   }
   .pricing-dante__dog { margin-left: -16px; }
