@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "be4391f0c2c59000831e8e540494e09559909388",
-  "fingerprint": "c15027e2ab9de6e34bca68bce0a822612f54e17517f050562dbe8f1e83fd3508",
+  "fingerprint": "783b012c1ce99b98ce757861965b9712a1f5a0c44a71d95a78e945e71fbb42d6",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Paid Aria greeting only. The shared launcher export has known TEST and Puppy consumers, both confirmed unchanged locally. Preserve the existing browser/form gates and exact generated site checks.",
@@ -21,16 +21,26 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "d48589ac289b55c1ad89c27140ab196bc92020374443c713e46ce3d1ed2869c5",
+      "digest": "ba5818d2e7c6d7090cbb9516ec3836d3fcb6a63579ac1d9ded2fa2157c75a08c",
       "status": "updated",
       "securityPreserved": true,
-      "approvedContract": "Only on paid LEAD, move the exact existing Aria question to a new line. No new shortcuts, handlers or styles.",
-      "evidence": "Existing runtime now asserts two visual lines, explicit break immediately before the question, same copy and font/readability/no overflow. Local compiled Chromium passed paid/Puppy/TEST at 320, 390 and 1440 pixels.",
+      "approvedContract": "Only on paid LEAD, move the exact existing Aria question to a new line. No new shortcuts, handlers or styles. Preserve existing cookie protections and verify actual necessary-only storage in the original first-visit browser flow.",
+      "evidence": "Existing runtime now asserts two visual lines, explicit break immediately before the question, same copy and font/readability/no overflow. Local compiled Chromium passed paid/Puppy/TEST at 320, 390 and 1440 pixels. First CI attempt stopped in two cookie fixtures, independent of successful Chromium Aria scenarios. Targeted fixture change uses hit-tested native input in fresh journey and keyboard confirmation of already keyboard-opened preference panel.",
       "assertions": [
         {
           "scenario": "Paid folded Aria greeting",
           "before": "Could fit a combined line or wrap mid-question depending on width.",
           "after": "Exactly two lines with the whole original question starting the second."
+        },
+        {
+          "scenario": "Fresh first visit necessary-only",
+          "before": "Synthetic click on a mobile viewport and hidden-dialog check without confirming persisted choices.",
+          "after": "Native touch or mouse with element hit-test and visible readiness; dialog must close and storage must retain only necessary consent."
+        },
+        {
+          "scenario": "Reopened preferences necessary-only",
+          "before": "After keyboard reopen, mobile WebKit attempted native locator stability on the resetting panel and lost the page.",
+          "after": "Complete the existing keyboard path without pointer/layout interference; the real button must close the popup and write only necessary consent. Retain the other native touch interactions."
         }
       ],
       "retained": [
@@ -38,7 +48,7 @@
       ],
       "isolation": {
         "strategy": "not-stateful",
-        "evidence": "Geometry-only assertion in existing isolated route fixture; adds no clicks, writes, interactions, or consent changes."
+        "evidence": "Geometry-only assertion in existing isolated route fixture; adds no clicks, writes, interactions, or consent changes. The existing fresh per-route cookie browser contexts are retained. The newly verified necessary-only storage does not preseed a consent or mask real pointer behavior."
       }
     },
     {

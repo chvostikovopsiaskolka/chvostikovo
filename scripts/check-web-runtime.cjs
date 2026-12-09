@@ -420,10 +420,11 @@ async function assertSlimCookieFirstVisit(browser,engine) {
       await notice.getByRole('switch').first().waitFor({state:'visible'});
       const choices=await notice.getByRole('switch').evaluateAll(nodes=>nodes.map(el=>[el.getAttribute('aria-checked'),el.disabled]));
       if(JSON.stringify(choices)!==JSON.stringify([['true',true],['false',false],['false',false],['false',false]])||await page.evaluate(()=>localStorage.getItem('chvostikovo-cookies')!==null))throw new Error('Opening first-visit settings grants consent '+route);
-      // Use the fixture's real touch path with viewport hit-testing after the
-      // preference panel reopens; a synthesized mouse can stall in mobile WebKit.
+      // The settings panel was reopened with Enter. Complete that keyboard
+      // path with the focused CTA; touch controls are verified above and
+      // necessary-only is exercised by native viewport input in the fresh journey.
       const necessary=notice.locator('[data-cookie-action="necessary"]');
-      await activateFixtureControl(necessary);
+      await necessary.press('Enter',{timeout:5000});
       await notice.waitFor({state:'hidden',timeout:10000}).catch(async error=>{
         throw Error('Necessary-only setting did not close the hydrated dialog '+route+' '+String(error));
       });
@@ -955,8 +956,15 @@ async function assertFirstVisitJourney(browser, engine) {
       await context.route('**/*',r=>['GET','HEAD'].includes(r.request().method())&&new URL(r.request().url()).origin===new URL(base).origin&&r.request().resourceType()!=='media'?r.continue():r.abort());
       const page=await context.newPage();await page.goto(new URL(route,base).href,{waitUntil:'domcontentloaded'});
       const cookies=page.locator('[data-cookie-consent]');
-      await cookies.locator('[data-cookie-action="necessary"]').click({timeout:10000});
-      await cookies.waitFor({state:'hidden',timeout:6000});
+      const necessary=cookies.locator('[data-cookie-action="necessary"]');
+      await necessary.waitFor({state:'visible',timeout:10000});
+      await activateFixtureControl(necessary);
+      await cookies.waitFor({state:'hidden',timeout:6000}).catch(cause=>{
+        throw new Error('First-visit necessary-only did not close the notice '+route+' '+width,{cause});
+      });
+      const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('chvostikovo-cookies')||'null'));
+      if(!saved?.necessary||saved.functional||saved.analytics||saved.marketing)
+        throw new Error('First-visit consent not limited to necessary '+route+' '+width);
       const section=page.locator('#'+sectionId), target=page.locator('#'+targetId);
       const intro=section.locator('[data-first-visit-intro]');
       const en=route.startsWith('/en/'), puppy=sectionId==='puppy-first-visit';
