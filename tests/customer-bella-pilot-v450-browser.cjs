@@ -22,6 +22,14 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  return route.fulfill({body:'[]',contentType:'application/json'});
  });
   await page.addInitScript(()=>{const NativeDate=Date;window.Date=class extends NativeDate{constructor(...args){super(...(args.length?args:[window.__calendarTestNowV442||NativeDate.now()]));}static now(){return window.__calendarTestNowV442?new NativeDate(window.__calendarTestNowV442).getTime():NativeDate.now();}};sessionStorage.setItem('chvostikovo_install_guide_seen_v1','1');Object.defineProperty(navigator,'serviceWorker',{value:undefined});window.__noticeFixture=[];window.__noticeReads=[];window.__calls=[];window.fetch=async(url,opts={})=>{window.__calls.push(String(url));let data=[];if(String(url).includes('portal_announcements?'))data=window.__noticeFixture;if(String(url).includes('portal_announcement_dismissals?')){if(opts.method==='POST')window.__noticeReads.push(JSON.parse(opts.body).announcement_id);else data=window.__noticeReads.map(announcement_id=>({announcement_id}));}return {ok:true,status:200,json:async()=>data,text:async()=>JSON.stringify(data),headers:{get:()=>''}};};});
+  await page.addInitScript(width=>{
+    const orientation=new EventTarget();
+    orientation.type='portrait-primary';
+    orientation.lock=async value=>{window.__portraitLockRequests.push(value);throw new DOMException('Unavailable in fixture','NotSupportedError');};
+    Object.defineProperty(navigator,'standalone',{value:true});
+    Object.defineProperties(screen,{width:{value:width},height:{value:844},orientation:{value:orientation}});
+    window.__portraitLockRequests=[];
+  },width);
   await page.goto('https://inbox.fixture/');await page.waitForTimeout(400);
   await page.evaluate(dogs=>{queueCustomerSync=()=>{};window.runCustomerOnboardingV75=()=>{};state.session={user:{id:'synthetic-browser'},access_token:'fixture',expires_at:Date.parse('2100-01-01T00:00:00Z')/1000};state.selectedDogId=1;state.data={profile:{status:'active',intro_guide_eligible:false,privacy_notice_acknowledged_at:'2026-01-01',push_prompt_answered_at:'2026-01-01'},dogs:Array.from({length:dogs},(_,i)=>({id:i+1,name:i?'Iris':'Bella',sex:i?'male':'female',default_entry_type:'single',photo_path:'fixture/dog',photo_url:i?null:'https://inbox.fixture/storage/fixture-dog.png',share_name_photo_at:'2026-01-01'})),messages:[],conversation_id:7,vaccinations:Array.from({length:dogs},(_,i)=>['rabies','infectious','kennel_cough'].map(vaccination_type=>({dog_id:i+1,vaccination_type,valid_until:'2099-12-31'}))).flat(),vaccination_proofs:Array.from({length:dogs},(_,i)=>({id:i+1,dog_id:i+1,storage_path:'fixture'})),dog_onboarding:Array.from({length:dogs},(_,i)=>({dog_id:i+1,details_prompt_answered_at:'2026-01-01'})),passes:[],requests:[],reservations:[],visits:[],pass_requests:[],monthly_totals:[],notifications:[],availability:{days:[]}};showApp();renderAll();loading(false);window.__customerOnboardingCompleteV75=true;return loadAnnouncements(true);},dogs);
 
@@ -97,8 +105,48 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
   const photo=await page.locator('#bookingDogAvatar').boundingBox(),name=await page.locator('#designDogName').boundingBox(),cta=await passportTrigger.boundingBox();
   assert(photo&&name&&cta&&Math.abs(photo.y-name.y)<2&&Math.abs(photo.y+photo.height-cta.y-cta.height)<2,'portrait aligns from name to lower edge of overview CTA');
  }
+ // Route through the real dock, not the shared chat DOM or internal handler.
+ const dockTap=async selector=>{
+   const target=page.locator(selector);await target.waitFor({state:'visible'});
+   const b=await target.boundingBox();assert(b&&b.width>0&&b.height>0);
+   const x=b.x+b.width/2,y=b.y+b.height/2;
+   assert(await page.evaluate(({x,y,selector})=>!!document.elementFromPoint(x,y)?.closest(selector),{x,y,selector}));
+   await page.mouse.click(x,y);
+ };
+ const chat=page.locator('#supportChatModalV52');
+ await dockTap('#customerMessagesV363');
+ await chat.waitFor({state:'visible'});
+ await dockTap('#bookingDockDogV485');
+ await passportPage.waitFor({state:'visible'});
+ assert.equal(await chat.isVisible(),false,'the chat is closed before the private passport takes the dock');
+ await dockTap('#navBooking');
+ assert.equal(await passportPage.count(),0);
+ assert.equal(await chat.isVisible(),false);
+ assert.equal(await page.locator('#appView').evaluate(el=>el.inert),false,'overview resumes interactive');
+ assert.equal(await page.locator('#navBooking').getAttribute('aria-current'),'page');
+
  await passportNav.click();
  await passportPage.waitFor({state:'visible'});
+ if(dogs===1&&width===390){
+   const guard=page.locator('#customerPortraitGuardV510');
+   const setType=type=>page.evaluate(type=>{screen.orientation.type=type;screen.orientation.dispatchEvent(new Event('change'));},type);
+   assert((await page.evaluate(()=>window.__portraitLockRequests)).includes('portrait-primary'));
+   await page.setViewportSize({width:390,height:330});
+   assert.equal(await guard.isVisible(),false,'a keyboard-sized viewport must not look like physical rotation');
+   await page.setViewportSize({width:844,height:390});
+   await setType('landscape-primary');
+   await guard.waitFor({state:'visible'});
+   assert.match(await guard.innerText(),/Otočte telefón na výšku/);
+   assert.equal(await passportPage.count(),1,'current page stays mounted');
+   assert(await guard.evaluate(el=>el.matches(':modal')));
+   await page.keyboard.press('Escape');
+   assert.equal(await guard.isVisible(),true,'no accidental dismissal sideways');
+   await page.setViewportSize({width:390,height:844});
+   await setType('portrait-primary');
+   await guard.waitFor({state:'hidden'});
+   assert.equal(await passportPage.count(),1,'same page resumes upright');
+   assert.equal(await passportPage.isVisible(),true);
+ }
  assert.equal(await passportPage.locator('.passport-vaccine').count(),3);
  assert.match(await passportPage.locator('.passport-identity').textContent(),/Bella/);
  assert.equal(await page.locator('#bookingDogProfile > #designTicket.passport-embedded-pass').count(),dogs===1?1:0,'only the pilot single-dog overview embeds its existing pass card');

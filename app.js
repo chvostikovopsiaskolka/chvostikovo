@@ -53,15 +53,45 @@ function createCompactChatLayout(modal,card,thread,input){
  };
 }
 (function preservePhoneLayout(){
-    // Screen dimensions remain stable when the keyboard opens or the phone rotates.
-    if (matchMedia('(pointer:coarse)').matches) {
-      const portraitWidth = Math.min(screen.width, screen.height);
-      if (portraitWidth >= 280 && portraitWidth <= 520) {
-        document.documentElement.style.setProperty('--phone-portrait-width', portraitWidth + 'px');
-        document.documentElement.classList.add('phone-portrait-layout');
-      }
+  const coarse=matchMedia('(pointer:coarse)');
+  const portraitWidth=Math.min(screen.width,screen.height);
+  if(!coarse.matches||portraitWidth<280||portraitWidth>520)return;
+  const root=document.documentElement;
+  root.style.setProperty('--phone-portrait-width',portraitWidth+'px');
+  root.classList.add('phone-portrait-layout');
+  // A browser tab keeps its responsive landscape layout; this is for the installed app.
+  if(!(navigator.standalone===true||matchMedia('(display-mode:standalone)').matches))return;
+  const prompt=document.getElementById('customerPortraitGuardV510');
+  const orientation=screen.orientation;
+  function landscape(){
+    if(!matchMedia('(orientation:landscape)').matches)return false;
+    if(typeof orientation?.type==='string'&&/^(portrait|landscape)-/.test(orientation.type))return orientation.type.startsWith('landscape');
+    if(typeof window.orientation==='number')return Math.abs(window.orientation)%180===90;
+    return screen.width>screen.height;
+  }
+  function sync(){
+    if(!prompt)return;
+    const wide=landscape(), en=root.lang==='en';
+    if(wide&&prompt.dataset.locale!==(en?'en':'sk')){
+      prompt.dataset.locale=en?'en':'sk';
+      prompt.firstElementChild.textContent=en?'Turn your phone upright':'Otočte telefón na výšku';
+      prompt.lastElementChild.textContent=en?'Chvostíkovo works in portrait.':'Chvostíkovo funguje na výšku.';
     }
-
+    if(wide&&!prompt.open)prompt.showModal();
+    if(!wide&&prompt.open)prompt.close();
+  }
+  function requestLock(){
+    if(document.hidden)return;
+    // The OS or browser may refuse this request. The guard keeps the existing view intact.
+    try{Promise.resolve(orientation?.lock?.('portrait-primary')).catch(()=>{});}catch{}
+  }
+  prompt?.addEventListener('cancel',event=>event.preventDefault());
+  orientation?.addEventListener?.('change',sync);
+  window.addEventListener('orientationchange',sync);
+  window.addEventListener('resize',sync);
+  window.addEventListener('pageshow',()=>{sync();requestLock();});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync();requestLock();}});
+  sync();
 })();
 'use strict';
 
@@ -84,8 +114,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v509';
-const APP_VERSION='2.0.182';
+const APP_BUILD='v510';
+const APP_VERSION='2.0.183';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.

@@ -3471,3 +3471,13 @@ button span,button svg,button svg *{pointer-events:none}
 .vacc-status-icon-v477 .vacc-status-mark-v477{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #dogDetailsModal[data-vaccine-view="summary"] .vaccine-validity-v96.warning{--expiry-color:#806000;--expiry-track:#f5edcd}
 #dogDetailsModal[data-vaccine-view="summary"] .vacc-validity-label-v471{display:block!important;min-width:0;color:var(--expiry-color);text-align:left}
+
+/* Keep the current customer view mounted when the platform won't lock rotation. */
+#customerPortraitGuardV510 { box-sizing:border-box; width:min(340px,calc(100% - 48px)); max-height:calc(100% - 28px); padding:22px; background:#fff8f1; color:#281c28; border:1px solid #f1bd9a; border-radius:20px; text-align:center; }
+#customerPortraitGuardV510:not([open]) { display:none; }
+#customerPortraitGuardV510::backdrop { background:#fff4ea; }
+#customerPortraitGuardV510 h2 { font-size:clamp(1.05rem,3vw,1.35rem); margin:0; }
+#customerPortraitGuardV510 p { margin:8px 0 0; }
+html[data-customer-theme="dark"] #customerPortraitGuardV510 { background:#26202b; color:#fff1f6; border-color:#67435d; }
+html[data-customer-theme="dark"] #customerPortraitGuardV510::backdrop { background:#17121b; }
+html:has(#customerPortraitGuardV510[open]) { overflow:hidden; }
