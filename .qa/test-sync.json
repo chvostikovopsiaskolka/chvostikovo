@@ -1,16 +1,15 @@
 {
   "version": 1,
-  "base": "23884e035f4951d1b88b69462c7ea06ac777b8f7",
-  "fingerprint": "de6d78cf9fe75ea965bbcb3ecc38004d61b9ff98589c923aca9220b6abc19363",
+  "base": "094da730feec4dc26db749e0b33831f43e42f6ef",
+  "fingerprint": "51c2fc33f6852258d80bbf849ca1c7206799df50a6adb4c634c42acb435f6960",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared dock and picker plus a private gated visual improvement, retaining both mandatory jobs.",
+  "scopeEvidence": "Shared app shell, dock capture handler and private passport regression; keep full required checks.",
   "context": {
-    "source": "github-fallback",
+    "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "68cb3349b96c03fecf6dd3fd025206e25793908a",
-    "route": "no_route",
-    "fallbackReason": "No exact Hive route for combined booking and private visual adjustments. Used canonical customer PWA release and runtime evidence.",
+    "snapshotSha": "43b637d093f7cdb76536c7c3805a509d176a1c07",
+    "route": "QA-CI",
     "applied": [
       {
         "reference": "QA-SCOPE-01 / APP-01 / 01-Chvostikovo/10-PWA-ockovania-a-fotografie",
@@ -147,16 +146,16 @@
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
-      "digest": "7c0882a8a5db442192a02c126ebdaa2e258fc79e9d94e26f0819a9b2c9afa37f",
+      "digest": "103dddde460a6b2b66b5cac3ac7d0ba1817addee52cb1ef5d3ac64d06bd73686",
       "status": "updated",
       "securityPreserved": true,
-      "approvedContract": "Marek requested clearer light booking paint, stable lights, larger transport and centered entry, and Bella-only passport refinements. No backend or booking behavior changes.",
+      "approvedContract": "Marek approved portrait-only phones and the narrow Správy → Bellin Preukaz → Prehľad correction in v510. No auth, backend, booking, or pricing changes.",
       "evidence": "Existing real browser fixtures exercise actual markup and styles at narrow widths under both engines.",
       "assertions": [
         {
           "scenario": "Private dog passport",
-          "before": "Photo used 39% width, wide edit button below photo, school shortcuts after profile.",
-          "after": "A 45% portrait with compact photo edit and school shortcuts before the dog details, fields still edit in place."
+          "before": "The private record could open before closing messages; portrait layout limited horizontal width but did not guard device rotation.",
+          "after": "Both dock paths close the prior chat correctly; device rotation displays a local guard if the platform refuses portrait lock and restores the same page upright."
         }
       ],
       "retained": [
@@ -182,24 +181,8 @@
     {
       "path": "tests/customer-en-nav-bulletins-v422-browser.cjs",
       "digest": "4738730026f238ab5fc41881dc1c897b32565d7a0ddb15a02d0d8a28d79427af",
-      "status": "updated",
-      "securityPreserved": true,
-      "approvedContract": "Marek requested clearer light booking paint, stable lights, larger transport and centered entry, and Bella-only passport refinements. No backend or booking behavior changes.",
-      "evidence": "Existing real browser fixtures exercise actual markup and styles at narrow widths under both engines.",
-      "assertions": [
-        {
-          "scenario": "Dock and booking visuals",
-          "before": "A separate dark label backing, capacity-dependent fill on selected light dates, winter wire collapses inside the tray.",
-          "after": "One opaque orange active tile with contrast at least 4.5:1, ivory capacity fill preserving the actual ratio, both winter strands reach the same edges before and after selection."
-        }
-      ],
-      "retained": [
-        "Booking submission and capacity ratio, swiping, scroll isolation, 44 px tap targets, label contrast, restricted owner and vaccine scope."
-      ],
-      "isolation": {
-        "strategy": "after-existing",
-        "evidence": "Synthetic session; no live writes."
-      }
+      "status": "current",
+      "evidence": "Existing candidate assertion retained."
     },
     {
       "path": "tests/customer-en-ui-v420-browser.cjs",
@@ -264,46 +247,14 @@
     {
       "path": "tests/customer-liquid-browser-v364.cjs",
       "digest": "d8ea15269f36f119e7cd3b04c75c8e4df31871d50f889d703e6adf18e283bd1b",
-      "status": "updated",
-      "securityPreserved": true,
-      "approvedContract": "Marek requested clearer light booking paint, stable lights, larger transport and centered entry, and Bella-only passport refinements. No backend or booking behavior changes.",
-      "evidence": "Existing real browser fixtures exercise actual markup and styles at narrow widths under both engines.",
-      "assertions": [
-        {
-          "scenario": "Dock and booking visuals",
-          "before": "A separate dark label backing, capacity-dependent fill on selected light dates, winter wire collapses inside the tray.",
-          "after": "One opaque orange active tile with contrast at least 4.5:1, ivory capacity fill preserving the actual ratio, both winter strands reach the same edges before and after selection."
-        }
-      ],
-      "retained": [
-        "Booking submission and capacity ratio, swiping, scroll isolation, 44 px tap targets, label contrast, restricted owner and vaccine scope."
-      ],
-      "isolation": {
-        "strategy": "after-existing",
-        "evidence": "Synthetic session; no live writes."
-      }
+      "status": "current",
+      "evidence": "Existing candidate assertion retained."
     },
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
       "digest": "1c3b16bd1d677ba52b1b5b946fba314820d29c12c1cb39c7eb93c6bf6852d95b",
-      "status": "updated",
-      "securityPreserved": true,
-      "approvedContract": "Marek requested clearer light booking paint, stable lights, larger transport and centered entry, and Bella-only passport refinements. No backend or booking behavior changes.",
-      "evidence": "Existing real browser fixtures exercise actual markup and styles at narrow widths under both engines.",
-      "assertions": [
-        {
-          "scenario": "Dock and booking visuals",
-          "before": "A separate dark label backing, capacity-dependent fill on selected light dates, winter wire collapses inside the tray.",
-          "after": "One opaque orange active tile with contrast at least 4.5:1, ivory capacity fill preserving the actual ratio, both winter strands reach the same edges before and after selection."
-        }
-      ],
-      "retained": [
-        "Booking submission and capacity ratio, swiping, scroll isolation, 44 px tap targets, label contrast, restricted owner and vaccine scope."
-      ],
-      "isolation": {
-        "strategy": "after-existing",
-        "evidence": "Synthetic session; no live writes."
-      }
+      "status": "current",
+      "evidence": "Existing candidate assertion retained."
     },
     {
       "path": "tests/customer-liquid-v3.cjs",

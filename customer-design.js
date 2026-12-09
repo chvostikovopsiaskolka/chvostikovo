@@ -997,12 +997,12 @@
       if(button.id==='customerShopV414')return; // Leaving the app does not set an active destination.
       if(dockRootV500.dataset.dockScreen==='passport'&&button.id==='bookingDockDogV485'){event.preventDefault();event.stopPropagation();return;}
       if(dockRootV500.dataset.dockScreen==='passport')closePassportV500(false);
-      if(button.id==='bookingDockDogV485'&&passportDogV500()){
-        event.preventDefault();event.stopPropagation();dismissDock(false);openPassportV500();return;
-      }
       if(dockRootV500.dataset.dockScreen==='messages'){
         if(button===messages){event.preventDefault();event.stopPropagation();return;}
         byId('supportChatCloseV52')?.click();
+      }
+      if(button.id==='bookingDockDogV485'&&passportDogV500()){
+        event.preventDefault();event.stopPropagation();dismissDock(false);openPassportV500();return;
       }
       if(dialog.open){
         if(button===trigger){event.preventDefault();event.stopPropagation();dismissDock();return;}
