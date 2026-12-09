@@ -1696,6 +1696,26 @@ body.site-brand:has(#top) #home-hero-learn-more:is(:hover, :active) {
   .lead-brand-live [data-aria-lead-chat] [data-aria-message] p { font-size: clamp(.625rem, .025rem + 2.8vw, .8125rem); }
 }
 .lead-brand-live [data-aria-lead-chat] [data-aria-message] p strong { font-size: inherit; line-height: inherit; }
+/* Only the folded campaign greeting: puppy and TEST retain their layout. */
+.lead-brand-live:not([data-puppy-landing]) [data-aria-compact-pricing] [data-aria-speech] {
+  flex: 0 1 auto;
+  width: min(100%, 12rem);
+  max-width: 100%;
+  padding-inline: 8px;
+}
+.lead-brand-live:not([data-puppy-landing]) [data-aria-compact-pricing] [data-aria-bubble-greeting] {
+  font-size: clamp(.625rem, .125rem + 2.45vw, .75rem);
+}
+.lead-brand-live:not([data-puppy-landing]) [data-aria-compact-pricing] [data-aria-bubble-greeting] > strong:last-child {
+  display: block;
+}
+@media (min-width: 1024px) {
+  .lead-brand-live:not([data-puppy-landing]) [data-aria-compact-pricing] [data-aria-speech] {
+    width: 15rem;
+    padding-inline: 12px;
+  }
+}
+
 .lead-brand-live [data-aria-chat-trigger] { background: transparent; box-shadow: none; -webkit-tap-highlight-color: transparent; }
 /* Paid headline accent uses the same brand colors at every viewport. */
 .lead-brand-live [data-lead-hero-grid] h1 [data-lead-title-flow] { color: var(--preview-logo-orange, #a95400); }
