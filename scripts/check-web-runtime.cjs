@@ -1739,18 +1739,38 @@ async function assertBilingualLegalFooter(browser, engine) {
 }
 
 // Shared with the required full route: the short gate does not replace it.
-async function assertDesktopFooterEmail(footer) {
-  const email = footer.locator('a[href^="mailto:"]');
-  if (await email.count() !== 1) throw new Error('Footer email link missing');
-  const emailLayout = await email.evaluate((link) => ({
-    whiteSpace: getComputedStyle(link).whiteSpace,
-    fragments: link.getClientRects().length,
-    right: link.getBoundingClientRect().right,
-    footerRight: link.closest('footer')?.querySelector('.bg-cream')?.getBoundingClientRect().right ?? 0,
-  }));
-  if (emailLayout.whiteSpace !== 'nowrap' || emailLayout.fragments !== 1 ||
-      emailLayout.right > emailLayout.footerRight - 8) {
-    throw new Error('Desktop footer email must remain on one visible line: ' + JSON.stringify(emailLayout));
+async function assertDesktopFooterContact(footer) {
+  const card = footer.locator('[data-footer-contact-card]');
+  const sample = await card.evaluate((el) => {
+    const email = el.querySelector('a[href^="mailto:"]'), phone = el.querySelector('a[href^="tel:"]');
+    const map = el.querySelector('[data-footer-map]');
+    if (!email || !phone || !map) return null;
+    const field = link => link.closest('p')?.parentElement?.parentElement;
+    const emailField = field(email), phoneField = field(phone), hoursField = emailField?.nextElementSibling;
+    if (!emailField || !phoneField || !hoursField) return null;
+    const textRects = link => {
+      const range = document.createRange();
+      range.selectNodeContents(link);
+      return [...range.getClientRects()].filter(rect => rect.width > 0);
+    };
+    const emailLines = textRects(email), phoneLines = textRects(phone);
+    const emailBox = emailField.getBoundingClientRect(), phoneBox = phoneField.getBoundingClientRect();
+    const hoursBox = hoursField.getBoundingClientRect(), cardBox = el.getBoundingClientRect();
+    // Measuring width against the whole card misses an email crossing into Hours.
+    const inside = (rects, box) => rects.length > 0 && rects.every(rect => rect.left >= box.left - 1 && rect.right <= box.right + 1);
+    return {
+      emailLines: emailLines.length, phoneLines: phoneLines.length,
+      emailInside: inside(emailLines, emailBox), phoneInside: inside(phoneLines, phoneBox),
+      emailGap: hoursBox.left - Math.max(...emailLines.map(rect => rect.right)),
+      mapInside: map.getBoundingClientRect().right <= cardBox.right,
+      horizontalOverflow: document.documentElement.scrollWidth > innerWidth + 1,
+    };
+  });
+  const width = await footer.page().evaluate(() => innerWidth);
+  if (!sample || !sample.emailInside || !sample.phoneInside || !sample.mapInside ||
+      sample.emailGap < 8 || sample.horizontalOverflow || sample.phoneLines !== 1 ||
+      width >= 1280 && sample.emailLines !== 1) {
+    throw new Error('Desktop footer contact rows overlap or wrap incorrectly at ' + width + ': ' + JSON.stringify(sample));
   }
 }
 
@@ -1773,25 +1793,30 @@ async function assertContactPreflight(browser,engine) {
       const response=await page.goto(new URL(target,origin).href,{waitUntil:'domcontentloaded',timeout:12000});
       if(response?.status()!==200)throw Error('Contact preflight '+target+' returned '+response?.status());
     };
-    await open('/');
-    // The footer is prerendered. Its geometry does not depend on the
-    // unrelated desktop navigation hydrating before the check.
-    const footer=page.locator('footer');
-    await footer.locator('a[href^="mailto:"]').waitFor({state:'visible',timeout:8000});
-    await page.evaluate(async()=>{
-      await document.fonts.ready;
-      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-    });
-    await assertDesktopFooterEmail(footer);
-    for(const width of [320,390]){
-      await page.setViewportSize({width,height:844});
-      await assertLocalFooterArrivalImage(page,'Otvoriť v Google Mapách',expectedHref);
+    for (const [target, mapLabel] of [
+      ['/', 'Otvoriť v Google Mapách'],
+      ['/en/dog-daycare-kosice/', 'Open in Google Maps'],
+      ['/psia-skolka-kosice/', 'Otvoriť v Google Mapách'],
+    ]) {
+      await page.setViewportSize({width:1440,height:900});
+      await open(target);
+      const footer = page.locator('footer');
+      await footer.locator('a[href^="mailto:"]').waitFor({state:'visible',timeout:8000});
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      });
+      for (const width of [1440,1280,1024]) {
+        await page.setViewportSize({width,height:900});
+        await assertDesktopFooterContact(footer);
+      }
+      for (const width of target === '/' ? [320,390] : [320]) {
+        await page.setViewportSize({width,height:844});
+        await assertLocalFooterArrivalImage(page,mapLabel,expectedHref);
+      }
     }
-    await page.setViewportSize({width:320,height:844});
-    await open('/en/dog-daycare-kosice/');
-    await assertLocalFooterArrivalImage(page,'Open in Google Maps',expectedHref);
     results.push({engine,scope:'contact-preflight',status:'PASS'});
-    console.log('PASS '+engine+' contact preflight: desktop email and SK/EN footer map');
+    console.log('PASS '+engine+' contact preflight: desktop contact rows and SK/EN/LEAD footer maps');
   } catch(error) {
     results.push({engine,scope:'contact-preflight',status:'FAIL',error:error.message});
     failures.push(error);
@@ -6826,7 +6851,7 @@ async function assertReviewCandidate(browser,engine){
             }
             if (width === 1440) {
               const footer = productPage.locator('footer');
-              await assertDesktopFooterEmail(footer);
+              await assertDesktopFooterContact(footer);
               // Measure the related footer elements in one layout snapshot.
               // Independent boundingBox calls can straddle a late image/font reflow.
               await footer.getByText('Pondelok – piatok', {exact:true}).waitFor({state:'visible'});
