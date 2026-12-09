@@ -1724,6 +1724,7 @@ async function assertContactPreflight(browser,engine) {
     await context.route('**/*',route=>{
       const request=route.request();
       return ['GET','HEAD'].includes(request.method())&&new URL(request.url()).origin===origin
+        &&request.resourceType()!=='media'
         ?route.continue():route.abort();
     });
     const page=await context.newPage();
@@ -1732,9 +1733,15 @@ async function assertContactPreflight(browser,engine) {
       if(response?.status()!==200)throw Error('Contact preflight '+target+' returned '+response?.status());
     };
     await open('/');
-    await page.locator('[data-desktop-home-dock][data-hydrated="true"]').waitFor({state:'attached',timeout:8000});
-    await page.evaluate(()=>document.fonts.ready);
-    await assertDesktopFooterEmail(page.locator('footer'));
+    // The footer is prerendered. Its geometry does not depend on the
+    // unrelated desktop navigation hydrating before the check.
+    const footer=page.locator('footer');
+    await footer.locator('a[href^="mailto:"]').waitFor({state:'visible',timeout:8000});
+    await page.evaluate(async()=>{
+      await document.fonts.ready;
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    });
+    await assertDesktopFooterEmail(footer);
     for(const width of [320,390]){
       await page.setViewportSize({width,height:844});
       await assertLocalFooterArrivalImage(page,'Otvoriť v Google Mapách',expectedHref);

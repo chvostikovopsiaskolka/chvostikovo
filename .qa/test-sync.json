@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "4416a8b7cf31efc603dafd25731ecf31923ff86c",
-  "fingerprint": "076a700c65c84cd4f1ee7a98ec7f1627286112211fd71fd37f3450e94f4a8ec5",
+  "fingerprint": "081d931cdc93a84125590d5bcef418ccbf7e258796eee347aa09d6186509130c",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared workflow and browser runtime require their full existing scope. This first check only stops already failing candidates early.",
@@ -20,7 +20,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "9132655cbf370ba44ec6a275532be1d556a9d77a289a38e4da3b1e1d7685d646",
+      "digest": "d00fedf687802ad90146129071d5e20844fc2f8fe5317704698741204f419c6a",
       "status": "updated",
       "securityPreserved": true,
       "approvedContract": "Marek approved fast contact regression feedback in existing required public web CI; all long and form success requirements are preserved.",
