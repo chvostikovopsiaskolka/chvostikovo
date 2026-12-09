@@ -1,639 +1,584 @@
 {
   "version": 1,
-  "base": "23884e035f4951d1b88b69462c7ea06ac777b8f7",
-  "fingerprint": "de6d78cf9fe75ea965bbcb3ecc38004d61b9ff98589c923aca9220b6abc19363",
+  "base": "094da730feec4dc26db749e0b33831f43e42f6ef",
+  "fingerprint": "22da5cf0f20ebaf1260e181f46242d34ff99efffda360662f39b8ca63d282657",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared dock and picker plus a private gated visual improvement, retaining both mandatory jobs.",
+  "scopeEvidence": "Gated Bella single-dog redesign; existing shared shell, booking paths and auth boundaries are preserved. Retain all mandatory checks and test the approved private design separately.",
   "context": {
-    "source": "github-fallback",
+    "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "68cb3349b96c03fecf6dd3fd025206e25793908a",
-    "route": "no_route",
-    "fallbackReason": "No exact Hive route for combined booking and private visual adjustments. Used canonical customer PWA release and runtime evidence.",
+    "snapshotSha": "6d623ee63b5a23f060fcdad448d89090e36729b8",
+    "route": "QA-CI",
     "applied": [
       {
-        "reference": "QA-SCOPE-01 / APP-01 / 01-Chvostikovo/10-PWA-ockovania-a-fotografie",
-        "decision": "Reuse exact current dog/profile/photo actions and current pilot gate. No Supabase, Edge, migration, photo-proof or ordinary vaccine changes."
+        "reference": "QA-SCOPE-01 / APP-01",
+        "decision": "Use existing auth and booking, dock and vaccine fixtures. Full mandatory jobs for shared shell; keep public/adjacent dog isolation and preserve existing reservation, transport and notification permissions."
       }
     ]
   },
   "tests": [
     {
       "path": "tests/admin-access-v336.cjs",
-      "digest": "194d988197e324c4505e02291ed257c6a3c6b2e9e1ef93b92fc276729fabdbb7",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "194d988197e324c4505e02291ed257c6a3c6b2e9e1ef93b92fc276729fabdbb7",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/admin-attendance-v283.cjs",
-      "digest": "ce71951da5fd5c212b3140e1d2c7418de7b3c91b72a196902f0ca74813bfd7c7",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "ce71951da5fd5c212b3140e1d2c7418de7b3c91b72a196902f0ca74813bfd7c7",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/admin-batch-approval-v284.cjs",
-      "digest": "ac4ee32c1313cbac5207be05834aea134fad44376982b2434399b53bcfd0a5d4",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "ac4ee32c1313cbac5207be05834aea134fad44376982b2434399b53bcfd0a5d4",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/admin-capacity-db-v322.mjs",
-      "digest": "18ff37b66fe686bcb0d202942ab6cf9d3fe9f3ebb736c7d77ad0b5c5c8d84cc8",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "18ff37b66fe686bcb0d202942ab6cf9d3fe9f3ebb736c7d77ad0b5c5c8d84cc8",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/admin-capacity-ui-v322.cjs",
-      "digest": "fdbf4026f6b5e03d82516ab18490c3757b4c7fae8a0e77456456e5fac7977316",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "fdbf4026f6b5e03d82516ab18490c3757b4c7fae8a0e77456456e5fac7977316",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/admin-chat-v325.cjs",
-      "digest": "e9345f3e0cf62399610d33a608ac953f122b6003a09a745d8133ec6bc07ebd78",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "e9345f3e0cf62399610d33a608ac953f122b6003a09a745d8133ec6bc07ebd78",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/admin-existing-v275.cjs",
-      "digest": "5eae6469c8c13312da6c3c863ec34fd929502ddbc00941eef1b586111f7231ec",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "5eae6469c8c13312da6c3c863ec34fd929502ddbc00941eef1b586111f7231ec",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/admin-loader-auth-v323.cjs",
-      "digest": "361440a74dd71c7c60b5105995f8235225a6e75ccb6bb73483430b2f80925e96",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "361440a74dd71c7c60b5105995f8235225a6e75ccb6bb73483430b2f80925e96",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/admin-mobile-v287.cjs",
-      "digest": "378c9b23743fc32ca593bc6de5ad9e758ea1b2bf955fb06d26a705a82f1e3013",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "378c9b23743fc32ca593bc6de5ad9e758ea1b2bf955fb06d26a705a82f1e3013",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/admin-nav-v275.cjs",
-      "digest": "2d25e4065a2d99699dcb99e81287c00bb51e77a6b424e7817a1c927a7bc66486",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "2d25e4065a2d99699dcb99e81287c00bb51e77a6b424e7817a1c927a7bc66486",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/admin-owner-review-v334.cjs",
-      "digest": "9d00cf06d11869ddbadade463e6ca7a1bd269d4c63b1a718c3a991fd81d30d29",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "9d00cf06d11869ddbadade463e6ca7a1bd269d4c63b1a718c3a991fd81d30d29",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/admin-proofs-api-v321.mjs",
-      "digest": "191b84245a93bf81665f3a6af3caa6ef57de3950efc6d2aa2bb4ffb8a2af0fe4",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "191b84245a93bf81665f3a6af3caa6ef57de3950efc6d2aa2bb4ffb8a2af0fe4",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/admin-proofs-v321.cjs",
-      "digest": "11c3e359520634651d9fbfdce52b6b04568c6e947afcd48b4fbbc8f34ac7a7ae",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "11c3e359520634651d9fbfdce52b6b04568c6e947afcd48b4fbbc8f34ac7a7ae",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/admin-push-v275.cjs",
-      "digest": "ed8ed3717a0e3498d062b21cf36e8d280e090ee1df831ff10ba74b6bd163770b",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "ed8ed3717a0e3498d062b21cf36e8d280e090ee1df831ff10ba74b6bd163770b",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/admin-runtime-v275.cjs",
-      "digest": "c2ebcae043a347ac7aca63ae0575778c00b588fa10895cafcadcfd53b8821d93",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "c2ebcae043a347ac7aca63ae0575778c00b588fa10895cafcadcfd53b8821d93",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/admin-taxi-v329.cjs",
-      "digest": "bc8d5fbcee148ce5ec9bee2114d824ca5882f873f851b3d302da5024b5154897",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "bc8d5fbcee148ce5ec9bee2114d824ca5882f873f851b3d302da5024b5154897",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/booking-deadline-v331.mjs",
-      "digest": "3fb8347273463aec00f437c39f84117954d9b5c6fac2fa329610253e567582d0",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "3fb8347273463aec00f437c39f84117954d9b5c6fac2fa329610253e567582d0",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-android-dock-v389-browser.cjs",
-      "digest": "0f1b2c7a89009bf03bb842c0a0de4160b95e9a7ae9d8c50ac0ec36b02debe29a",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "0f1b2c7a89009bf03bb842c0a0de4160b95e9a7ae9d8c50ac0ec36b02debe29a",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-auth-glass-v386-browser.cjs",
-      "digest": "2833ad2b8698461a863e9d358ba759aacc7d7c5541b838131397c1ca872fa201",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "2833ad2b8698461a863e9d358ba759aacc7d7c5541b838131397c1ca872fa201",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-auth-recovery-v418.cjs",
-      "digest": "b92da34ec98568b9eb7229fb8051d4ffb6d675fece49062c95d8e9852fe2cdfc",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "b92da34ec98568b9eb7229fb8051d4ffb6d675fece49062c95d8e9852fe2cdfc",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-auth-v418-browser.cjs",
-      "digest": "0ff5ca5e02ed5c2de4a0571d53c698af7b3d1cfba91c54b25997e3243688b2aa",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "0ff5ca5e02ed5c2de4a0571d53c698af7b3d1cfba91c54b25997e3243688b2aa",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
-      "digest": "7c0882a8a5db442192a02c126ebdaa2e258fc79e9d94e26f0819a9b2c9afa37f",
       "status": "updated",
-      "securityPreserved": true,
-      "approvedContract": "Marek requested clearer light booking paint, stable lights, larger transport and centered entry, and Bella-only passport refinements. No backend or booking behavior changes.",
-      "evidence": "Existing real browser fixtures exercise actual markup and styles at narrow widths under both engines.",
-      "assertions": [
-        {
-          "scenario": "Private dog passport",
-          "before": "Photo used 39% width, wide edit button below photo, school shortcuts after profile.",
-          "after": "A 45% portrait with compact photo edit and school shortcuts before the dog details, fields still edit in place."
-        }
-      ],
-      "retained": [
-        "Booking submission and capacity ratio, swiping, scroll isolation, 44 px tap targets, label contrast, restricted owner and vaccine scope."
-      ],
-      "isolation": {
-        "strategy": "after-existing",
-        "evidence": "Synthetic session; no live writes."
-      }
+      "digest": "3be31c8ef7c7ca7c62c6ec068a2fbd0d9ba238dc812ac50e4a5181c152a4b78c",
+      "evidence": "Approved private dock and layout changed; existing navigation, foreground, cutoff, capacity, accessibility and public session isolation fixtures remain verified in the prior and complementary candidate fixture.",
+      "approvedContract": "Approved private dock and layout changed; existing navigation, foreground, cutoff, capacity, accessibility and public session isolation fixtures remain verified in the prior and complementary candidate fixture.",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-compact-booking-v437.cjs",
-      "digest": "adea2678bf05a4f370b3aa811ffc8cafdb79488955184f86a0c9b83edd9106d7",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "adea2678bf05a4f370b3aa811ffc8cafdb79488955184f86a0c9b83edd9106d7",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-design.cjs",
-      "digest": "5021736f356863e9d9f6edb99890ac2f03603effe47469adcffbe6f37e26d6fd",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "5021736f356863e9d9f6edb99890ac2f03603effe47469adcffbe6f37e26d6fd",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-en-nav-bulletins-v422-browser.cjs",
+      "status": "current",
       "digest": "4738730026f238ab5fc41881dc1c897b32565d7a0ddb15a02d0d8a28d79427af",
-      "status": "updated",
-      "securityPreserved": true,
-      "approvedContract": "Marek requested clearer light booking paint, stable lights, larger transport and centered entry, and Bella-only passport refinements. No backend or booking behavior changes.",
-      "evidence": "Existing real browser fixtures exercise actual markup and styles at narrow widths under both engines.",
-      "assertions": [
-        {
-          "scenario": "Dock and booking visuals",
-          "before": "A separate dark label backing, capacity-dependent fill on selected light dates, winter wire collapses inside the tray.",
-          "after": "One opaque orange active tile with contrast at least 4.5:1, ivory capacity fill preserving the actual ratio, both winter strands reach the same edges before and after selection."
-        }
-      ],
-      "retained": [
-        "Booking submission and capacity ratio, swiping, scroll isolation, 44 px tap targets, label contrast, restricted owner and vaccine scope."
-      ],
-      "isolation": {
-        "strategy": "after-existing",
-        "evidence": "Synthetic session; no live writes."
-      }
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-en-ui-v420-browser.cjs",
-      "digest": "4c915178ccc3f80174949daaf84e6c55170353dba78a2ac9dff6284b2d5b648c",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "4c915178ccc3f80174949daaf84e6c55170353dba78a2ac9dff6284b2d5b648c",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-followup-v376-browser.cjs",
-      "digest": "c7356417c90302e803ac16a947d3e17280f727d8cab80e84abf0d740c6ce9016",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "c7356417c90302e803ac16a947d3e17280f727d8cab80e84abf0d740c6ce9016",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-guide-browser-v358.cjs",
-      "digest": "b6a997b9807aeb541501779d44229194a47daeca1b5e117ed45a5561991f059a",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "b6a997b9807aeb541501779d44229194a47daeca1b5e117ed45a5561991f059a",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-guide-db-v358.cjs",
-      "digest": "01bd67a3e9cbae8ef4d90e580804ac6818c3543af3325ee1b893b7d3d629a3fb",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "01bd67a3e9cbae8ef4d90e580804ac6818c3543af3325ee1b893b7d3d629a3fb",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-guide-v358.cjs",
-      "digest": "ebd9bd655a8d71e86ef3087d0f73b4373f7bc791fe19a9bd760a861b18d3aae8",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "ebd9bd655a8d71e86ef3087d0f73b4373f7bc791fe19a9bd760a861b18d3aae8",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-image-network-v404.cjs",
-      "digest": "14ef09c9b098705c3c43e078b5d548b86fce1620f4e625fe9b4292ded04e318f",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "14ef09c9b098705c3c43e078b5d548b86fce1620f4e625fe9b4292ded04e318f",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-inbox-browser-v363.cjs",
-      "digest": "6ee6ff0a7ecbb0643a90fa2ebe3a1e361026be3158c7b4337b29ec0360deb5d6",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "6ee6ff0a7ecbb0643a90fa2ebe3a1e361026be3158c7b4337b29ec0360deb5d6",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-inbox-v363.cjs",
-      "digest": "76ca7de30466595bba79eb7a02c1b17b685fbca670a179f04737e7470332af50",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "76ca7de30466595bba79eb7a02c1b17b685fbca670a179f04737e7470332af50",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-ios-menu-v426-browser.cjs",
-      "digest": "29174e37e228298eb74a1898f3e36df87c22645c30e32cba42500afbc5d3e60a",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "29174e37e228298eb74a1898f3e36df87c22645c30e32cba42500afbc5d3e60a",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-legal-v411.cjs",
-      "digest": "f5f2badec5865d962bb89786c3dc6dc7516c5028a647a4a192dfc21e0d54864f",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "f5f2badec5865d962bb89786c3dc6dc7516c5028a647a4a192dfc21e0d54864f",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-liquid-browser-v364.cjs",
+      "status": "current",
       "digest": "d8ea15269f36f119e7cd3b04c75c8e4df31871d50f889d703e6adf18e283bd1b",
-      "status": "updated",
-      "securityPreserved": true,
-      "approvedContract": "Marek requested clearer light booking paint, stable lights, larger transport and centered entry, and Bella-only passport refinements. No backend or booking behavior changes.",
-      "evidence": "Existing real browser fixtures exercise actual markup and styles at narrow widths under both engines.",
-      "assertions": [
-        {
-          "scenario": "Dock and booking visuals",
-          "before": "A separate dark label backing, capacity-dependent fill on selected light dates, winter wire collapses inside the tray.",
-          "after": "One opaque orange active tile with contrast at least 4.5:1, ivory capacity fill preserving the actual ratio, both winter strands reach the same edges before and after selection."
-        }
-      ],
-      "retained": [
-        "Booking submission and capacity ratio, swiping, scroll isolation, 44 px tap targets, label contrast, restricted owner and vaccine scope."
-      ],
-      "isolation": {
-        "strategy": "after-existing",
-        "evidence": "Synthetic session; no live writes."
-      }
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
+      "status": "current",
       "digest": "1c3b16bd1d677ba52b1b5b946fba314820d29c12c1cb39c7eb93c6bf6852d95b",
-      "status": "updated",
-      "securityPreserved": true,
-      "approvedContract": "Marek requested clearer light booking paint, stable lights, larger transport and centered entry, and Bella-only passport refinements. No backend or booking behavior changes.",
-      "evidence": "Existing real browser fixtures exercise actual markup and styles at narrow widths under both engines.",
-      "assertions": [
-        {
-          "scenario": "Dock and booking visuals",
-          "before": "A separate dark label backing, capacity-dependent fill on selected light dates, winter wire collapses inside the tray.",
-          "after": "One opaque orange active tile with contrast at least 4.5:1, ivory capacity fill preserving the actual ratio, both winter strands reach the same edges before and after selection."
-        }
-      ],
-      "retained": [
-        "Booking submission and capacity ratio, swiping, scroll isolation, 44 px tap targets, label contrast, restricted owner and vaccine scope."
-      ],
-      "isolation": {
-        "strategy": "after-existing",
-        "evidence": "Synthetic session; no live writes."
-      }
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-liquid-v3.cjs",
-      "digest": "4e848ec7acfc88ddae8fdc414d3d6d4e9c3ca466ef27705a1c11b9748e6043e3",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "4e848ec7acfc88ddae8fdc414d3d6d4e9c3ca466ef27705a1c11b9748e6043e3",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-liquid-v364.cjs",
-      "digest": "e383ba676d39ce859b2a8120db9409afc6be0b3702a5a8d0c8e0631993c07fcb",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "e383ba676d39ce859b2a8120db9409afc6be0b3702a5a8d0c8e0631993c07fcb",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-locale-v409-browser.cjs",
-      "digest": "698a1db7e07ab0380223cb5cc48f1a8840ea1feca885de40aff7851c91b21d84",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "698a1db7e07ab0380223cb5cc48f1a8840ea1feca885de40aff7851c91b21d84",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-locale-v409.cjs",
-      "digest": "595dd666d7a91175ad919d7bd47f2ea07afffbe04269042a39f86e67e6747f74",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "595dd666d7a91175ad919d7bd47f2ea07afffbe04269042a39f86e67e6747f74",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-magnetic-board-v362.cjs",
-      "digest": "120185d706be887cbdac83c138f3eb9d14186e6cc3692608f4b49444344a55b7",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "120185d706be887cbdac83c138f3eb9d14186e6cc3692608f4b49444344a55b7",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-mobile-v393-browser.cjs",
-      "digest": "98e7aa03e29038faa7bb1cf36e8c172231b488162b81363041889a96f14fa979",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "98e7aa03e29038faa7bb1cf36e8c172231b488162b81363041889a96f14fa979",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-mobile-v393.cjs",
-      "digest": "12d1e1a995568062cae297c9457aeb3546f7799deb3b196c61dc5693023660e0",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "12d1e1a995568062cae297c9457aeb3546f7799deb3b196c61dc5693023660e0",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-native-photo-input-v302.cjs",
-      "digest": "18e109a818a85df93326f65e20ad9fff86c561a9f1cc59e014e125b07e914867",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "18e109a818a85df93326f65e20ad9fff86c561a9f1cc59e014e125b07e914867",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-native-push-v426-browser.cjs",
-      "digest": "4cd99cd97305c4d0b28c6f7a5364a859bc72fe943dd6fa4c435a7a13e7dc3ae9",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "4cd99cd97305c4d0b28c6f7a5364a859bc72fe943dd6fa4c435a7a13e7dc3ae9",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-onboarding-v413.cjs",
-      "digest": "1fc60044d56c90d9304a40ea867be05ab80b90ae466df5f3ca2d2c1f5731577c",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "1fc60044d56c90d9304a40ea867be05ab80b90ae466df5f3ca2d2c1f5731577c",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-passport-single-vaccine-browser.mjs",
-      "digest": "af8ca5b1311c8f3ae8d52dc4bf33314ce992997ff0017a5e45ebb0f7e62804a1",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "af8ca5b1311c8f3ae8d52dc4bf33314ce992997ff0017a5e45ebb0f7e62804a1",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-polish-v396-browser.cjs",
-      "digest": "93d88cc916c5af8fee3b84d0bd8b04c7ddc95e3ef2a1237ec49a3fea6787e549",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "93d88cc916c5af8fee3b84d0bd8b04c7ddc95e3ef2a1237ec49a3fea6787e549",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-polls-pilot-v432-browser.cjs",
-      "digest": "99e9485b988d29f466388611ef1f44b6a346f3b7fab281864da20b436dd0e0d8",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "99e9485b988d29f466388611ef1f44b6a346f3b7fab281864da20b436dd0e0d8",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-proof-delete-db-v392.cjs",
-      "digest": "3e7d8efeeb6a1ab7142a0219bcdbddf94debacea85d26adcd150d9a5b83060d7",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "3e7d8efeeb6a1ab7142a0219bcdbddf94debacea85d26adcd150d9a5b83060d7",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-proof-delete-db-v427.cjs",
-      "digest": "01466c79bd8c2997490d642b436281f1e661333a18848f1d6836c298c67e66f4",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "01466c79bd8c2997490d642b436281f1e661333a18848f1d6836c298c67e66f4",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-proof-delete-v392-browser.cjs",
-      "digest": "bfecae9ce163146f723e64bcb518c85d626733636da4eaab310e542754ed2b9a",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "bfecae9ce163146f723e64bcb518c85d626733636da4eaab310e542754ed2b9a",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-proof-delete-v392.cjs",
-      "digest": "31341c27dbe14551d98297a1eae4666a1af76a4c2681f29c0bd3db41c8250292",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "31341c27dbe14551d98297a1eae4666a1af76a4c2681f29c0bd3db41c8250292",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-proof-delete-v392.mjs",
-      "digest": "93f162c62799d1f2f872c6f7c775d0fc4e26be7ce45ddad8b3a4023bd36ada4d",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "93f162c62799d1f2f872c6f7c775d0fc4e26be7ce45ddad8b3a4023bd36ada4d",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-push-onboarding-v398-browser.cjs",
-      "digest": "85856dd3b740b9f22203844973902b9a91d6dbfcb1ccd18b9524c21adfa9dd3b",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "85856dd3b740b9f22203844973902b9a91d6dbfcb1ccd18b9524c21adfa9dd3b",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-push-routing-v363.cjs",
-      "digest": "3fef79c4850b425f8731686ee220db16d4bed5a6b9fec630393db897553a81a1",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "3fef79c4850b425f8731686ee220db16d4bed5a6b9fec630393db897553a81a1",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-read-recovery-v367.cjs",
-      "digest": "9259e8b2cf5d41b22d46765648f2c0bd0e453dc3b97550a7257166eb4cc44a1a",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "9259e8b2cf5d41b22d46765648f2c0bd0e453dc3b97550a7257166eb4cc44a1a",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-reels-v385-browser.cjs",
-      "digest": "c21ebb8cfb394a17714d8dae565b817bfa4b3afdad8ce7380a357ba066e57bd7",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "c21ebb8cfb394a17714d8dae565b817bfa4b3afdad8ce7380a357ba066e57bd7",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-release-contract.cjs",
-      "digest": "3ac2d2eb5e575501008ca79158befeea4d36a83bb03b6a2633c966683218cbf7",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "3ac2d2eb5e575501008ca79158befeea4d36a83bb03b6a2633c966683218cbf7",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-replan-auto-v327.mjs",
-      "digest": "47f51abcf4cb8f3e325abdcfc8dd039a478ba5eed420f1606894e194b68536ad",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "47f51abcf4cb8f3e325abdcfc8dd039a478ba5eed420f1606894e194b68536ad",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-roster-unlinked-v389.cjs",
-      "digest": "4a7b635545dbfbad20340c20d3d4107bf8e94264044d0aca83f713ab5f21282c",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "4a7b635545dbfbad20340c20d3d4107bf8e94264044d0aca83f713ab5f21282c",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-scroll-optics-v389-browser.cjs",
-      "digest": "a2fa6b1b3e3589a8d330895fea75b3143afdf923753f9da9349dfea31a9ccdfe",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "a2fa6b1b3e3589a8d330895fea75b3143afdf923753f9da9349dfea31a9ccdfe",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-session-rotation-browser.cjs",
-      "digest": "6dfdad1e451fff99453f30f90b28db28b84d42412dae264882fc09bb75ff807c",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "6dfdad1e451fff99453f30f90b28db28b84d42412dae264882fc09bb75ff807c",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-session-rotation.cjs",
-      "digest": "3300f9cd2c17be0a8a804bd9f5d7c571b50d4f0a079ed3cd9f6bc02e2c616ade",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "3300f9cd2c17be0a8a804bd9f5d7c571b50d4f0a079ed3cd9f6bc02e2c616ade",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-session-startup-v357.cjs",
-      "digest": "1cdbea7162285a9510ed0db1a5ef843c2927df54bde6e8b9418dc0ebfcf52473",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "1cdbea7162285a9510ed0db1a5ef843c2927df54bde6e8b9418dc0ebfcf52473",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-settings-heading-v427.cjs",
-      "digest": "e0efb93ee8ca265a8a41c285654697610495608d5b16f5625843bfc57e7c52af",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "e0efb93ee8ca265a8a41c285654697610495608d5b16f5625843bfc57e7c52af",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-shop-v414.cjs",
-      "digest": "e0a9213448addf866d62fcdddf55abd0f58a94be66dfcece02d5432a8759b414",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "e0a9213448addf866d62fcdddf55abd0f58a94be66dfcece02d5432a8759b414",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-stable-vaccine-photos-v259.cjs",
-      "digest": "72072fa773bc00b03a98af982bd7ad2ea9aa5f256ffab60527ea1a467850357a",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "72072fa773bc00b03a98af982bd7ad2ea9aa5f256ffab60527ea1a467850357a",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-surface-v361.cjs",
-      "digest": "35a64d4b8e931dcb480ffd839cf566d9873b1fec90daf555a8a54c11a60878e3",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "35a64d4b8e931dcb480ffd839cf566d9873b1fec90daf555a8a54c11a60878e3",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-taxi-cancel-v326.mjs",
-      "digest": "2c99234ffb09c56bc5c8905e183bbdd9e06be34c743cc583bbad1096a3bc0077",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "2c99234ffb09c56bc5c8905e183bbdd9e06be34c743cc583bbad1096a3bc0077",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-transient-reads-v391.cjs",
-      "digest": "5d4975d298168edb19250a487c6ad7ddb2635617863a60e22f37b269aae9e70f",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "5d4975d298168edb19250a487c6ad7ddb2635617863a60e22f37b269aae9e70f",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-vaccination-actions-v416-browser.cjs",
-      "digest": "b559930e3b7201e458959912c3f03db3f02477553931b1f5f4ad18a0d0a6968c",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "b559930e3b7201e458959912c3f03db3f02477553931b1f5f4ad18a0d0a6968c",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-vaccine-date-proof-v470.cjs",
-      "digest": "1d2f8c8cff9232b4003f9aaf6fc3f7d85a0e7b2a9cd7ccfabb2239340bf05a72",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "1d2f8c8cff9232b4003f9aaf6fc3f7d85a0e7b2a9cd7ccfabb2239340bf05a72",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-vaccine-v287.cjs",
-      "digest": "5e142733a7b342276e29d6f34b72f15f204b0d213714341c530cc9a67998f971",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "5e142733a7b342276e29d6f34b72f15f204b0d213714341c530cc9a67998f971",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-vaccine-wizard-v470-browser.cjs",
-      "digest": "18daf17110375b174760678ed4faa0b2ec1a1ee7b5cc92df5e7ea5bda4ee5103",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "18daf17110375b174760678ed4faa0b2ec1a1ee7b5cc92df5e7ea5bda4ee5103",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-weight-v415-browser.cjs",
-      "digest": "20f4876e9178c61727d5cb0fe4edb561165f6594f470586592d6297da553d99c",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "20f4876e9178c61727d5cb0fe4edb561165f6594f470586592d6297da553d99c",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/customer-welcome-v403-browser.cjs",
-      "digest": "a5c46ac55a24e7d6e2010c31b69683da778257ca3cf94e83e565bf1d90a5c599",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "a5c46ac55a24e7d6e2010c31b69683da778257ca3cf94e83e565bf1d90a5c599",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/helpers/passport-admin-browser.cjs",
-      "digest": "c63aad46b1338e516b3d7b6fa356318182cd86e742856bb0e8b3186d37e82a65",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "c63aad46b1338e516b3d7b6fa356318182cd86e742856bb0e8b3186d37e82a65",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/helpers/passport-review-dispatch.mjs",
-      "digest": "7eb79d1e2dffb6be8c7c30b655b80595b3da66fd27d182012095f1a2dcd87a20",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "7eb79d1e2dffb6be8c7c30b655b80595b3da66fd27d182012095f1a2dcd87a20",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/liquid-v3-fixture.cjs",
-      "digest": "2701b9b774d71d12baa0353f57f7b0027ea6694c47fc97d8673f94e4f79c8ab8",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "2701b9b774d71d12baa0353f57f7b0027ea6694c47fc97d8673f94e4f79c8ab8",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/loading-motion-v317.cjs",
-      "digest": "52bbed233f02935a8bcfa6a16dbf2252bae02870d0783943b598b4babd9542cd",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "52bbed233f02935a8bcfa6a16dbf2252bae02870d0783943b598b4babd9542cd",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/reservation-taxi-v327.mjs",
-      "digest": "39b13ad7307adee88e7a9cf7064440c66ca7b975c12f7572b1cf164f9acaec0b",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "39b13ad7307adee88e7a9cf7064440c66ca7b975c12f7572b1cf164f9acaec0b",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/security-access-v336.mjs",
-      "digest": "b869f9a4db3e64e2bb19861cf2b2481b852caa9fdbfa483d26cb05da27ea82ef",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "b869f9a4db3e64e2bb19861cf2b2481b852caa9fdbfa483d26cb05da27ea82ef",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/security-handlers-v336.mjs",
-      "digest": "f907968967b7135af1d5010ea01e8c0c3f650e72961a5812b76628f685adab3f",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "f907968967b7135af1d5010ea01e8c0c3f650e72961a5812b76628f685adab3f",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/taxi-directions-v329.mjs",
-      "digest": "d39802d375651b1e0a33527d95cfaa60841124ab363912c0cc9dffff1f0f613d",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "d39802d375651b1e0a33527d95cfaa60841124ab363912c0cc9dffff1f0f613d",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/taxi-notification-v326.cjs",
-      "digest": "eadd48a16aab0713acc8f405b8a171115521c7956b1b81c6dc2c3f1a4e322bf8",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "eadd48a16aab0713acc8f405b8a171115521c7956b1b81c6dc2c3f1a4e322bf8",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/taxi-notification-v329.cjs",
-      "digest": "739a8462d9842c62766705eea5eceb05a14cd9762eb4c28f07c29308a1679de8",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "739a8462d9842c62766705eea5eceb05a14cd9762eb4c28f07c29308a1679de8",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/telemetry-browser-v345.cjs",
-      "digest": "6b336c820dc7a2fd0ebebd4c8a9c8d2d84fd14266575a6439cd23bf65cfdf5fb",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "6b336c820dc7a2fd0ebebd4c8a9c8d2d84fd14266575a6439cd23bf65cfdf5fb",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/telemetry-db-v345.cjs",
-      "digest": "462f14de8afa7b29cb406af3056d5fb8779b359db864019dcd273b21e6d58069",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "462f14de8afa7b29cb406af3056d5fb8779b359db864019dcd273b21e6d58069",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/vaccination-first-review-l4-v420.cjs",
-      "digest": "94ac4b21ee17f63cb71ccfe1eb6655096694f87c0d41bc4944e3386ba79af6d1",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "94ac4b21ee17f63cb71ccfe1eb6655096694f87c0d41bc4944e3386ba79af6d1",
+      "evidence": "Current fixture retained unchanged from exact production base."
     },
     {
       "path": "tests/vaccine-push-batch-v343.cjs",
-      "digest": "1d61002abe85f16d8eab97aae72564ecf3883ec8ba30ad0393a7ed83641b78a3",
       "status": "current",
-      "evidence": "Existing candidate assertion retained."
+      "digest": "1d61002abe85f16d8eab97aae72564ecf3883ec8ba30ad0393a7ed83641b78a3",
+      "evidence": "Current fixture retained unchanged from exact production base."
+    },
+    {
+      "path": "tests/customer-bella-approved-design-browser.cjs",
+      "status": "updated",
+      "digest": "1e87afd7397e5c5bac365c2ffc1a4ed71cb8892bfb4c5def97f72529a63e56b5",
+      "evidence": "New browser fixture asserts existing authenticated account and selected Bella, four visible destinations, narrower passport face without losing the target, separate Aria, notice fallback, calendar/taxi behavior and ordinary and second-dog isolation.",
+      "approvedContract": "New browser fixture asserts existing authenticated account and selected Bella, four visible destinations, narrower passport face without losing the target, separate Aria, notice fallback, calendar/taxi behavior and ordinary and second-dog isolation.",
+      "securityPreserved": true
     }
   ]
 }
