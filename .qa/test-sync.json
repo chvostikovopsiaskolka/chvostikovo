@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "0bdcadad98c992323ab12c57a1ce107560cb067f",
-  "fingerprint": "5ba57c613a52c9a308ec741b62b617ac0f1b4e5b30353d0068d5eec997eb2990",
+  "fingerprint": "5e9f4cfe73939eb5becd691daaee2b19c57b0b0304fc4280f7ab6c3398897ea4",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "A public launcher text change on campaign and puppy. Keep existing route and form checks and allow only proven narrowing.",
+  "scopeEvidence": "Restore the previously approved folded Aria greeting and isolate the crashing WebKit fixture. Exact existing full browser and form gates remain mandatory.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -20,16 +20,21 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "55538f221eb1e6cd40affa763762caa1a4105a21ec88e7ba3797188437f97280",
+      "digest": "d4cdcf487ede341b0cd3997081d0ad4e321e4a0dddec6fdb3f8949431b58a534",
       "status": "updated",
       "securityPreserved": true,
       "approvedContract": "Restore the question alongside the welcome by request. Keep one pricing shortcut on both routes, no additional CTA, forms or tracking changes.",
-      "evidence": "Existing paid and puppy browser cases verify exact copy, continued scroll action, and text fully inside the original bubble on narrow viewports.",
+      "evidence": "Existing paid and puppy browser cases verify exact copy, continued scroll action, and text fully inside the original bubble on narrow viewports. WebKit isolation changes only the browser lifecycle, not consent, keyboard, hit-test or storage assertions.",
       "assertions": [
         {
           "scenario": "Folded public greeting",
           "before": "Ahoj, volám sa Aria. only, a single line required.",
           "after": "Ahoj, volám sa Aria. Čo ťa zaujíma o škôlke? may wrap but the full greeting fits. Pricing shortcut remains the only folded question."
+        },
+        {
+          "scenario": "WebKit first-visit cookie fixture process",
+          "before": "The fixture ran in the WebKit process that already exercised footer and navigation routes. CI crashed repeatedly before completion.",
+          "after": "The identical fixture runs once in a fresh WebKit process; its failures still fail the full required runtime check."
         }
       ],
       "retained": [
@@ -37,7 +42,7 @@
       ],
       "isolation": {
         "strategy": "after-existing",
-        "evidence": "Uses the existing real hydrated route fixtures; no outbound traffic or writes."
+        "evidence": "The first-visit cookie checks use a separate browser process in WebKit. Each route keeps the same isolated context and user actions."
       }
     },
     {

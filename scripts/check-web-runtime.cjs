@@ -3120,7 +3120,23 @@ async function assertReviewCandidate(browser,engine){
       results.push({engine,scope:'navigation',status:'PASS'});
       continue;
     }
-    if (!bellaris && brandPreviewCandidate && runtimeScope==='full') { await assertBilingualLegalFooter(browser, engine); await assertFooterMapGeometry(browser, engine); await assertBilingualNavigation(browser,engine); await assertCampaignNavigation(browser,engine); await assertSlimCookieFirstVisit(browser,engine); await assertStableHomeCookie(browser,engine); }
+    if (!bellaris && brandPreviewCandidate && runtimeScope==='full') {
+      await assertBilingualLegalFooter(browser, engine);
+      await assertFooterMapGeometry(browser, engine);
+      await assertBilingualNavigation(browser,engine);
+      await assertCampaignNavigation(browser,engine);
+      // The WebKit target crashed at different steps of first-visit cookie
+      // checks after this prefix in CI. Isolate that fixture in its own
+      // browser process, retaining all checks and propagating any failure.
+      if (engine === 'webkit') {
+        const cookieBrowser = await browserType.launch();
+        try { await assertSlimCookieFirstVisit(cookieBrowser,engine); }
+        finally { await cookieBrowser.close(); }
+      } else {
+        await assertSlimCookieFirstVisit(browser,engine);
+      }
+      await assertStableHomeCookie(browser,engine);
+    }
     for (const restricted of (runtimeScope==='aria-visual'?[false]:[false,true])) {
       const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
       // Each URL must start without a saved choice from the preceding URL.
