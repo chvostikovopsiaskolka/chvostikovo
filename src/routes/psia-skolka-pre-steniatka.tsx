@@ -358,7 +358,7 @@ function PuppyDaycarePage() {
               <p className="mt-2 text-sm leading-relaxed text-forest/70 sm:text-base">Radi vám odpovieme na otázky o škôlke pre šteniatka.</p>
             </div>
             <div data-lead-form-shell className="form-liquid-surface rounded-3xl border border-forest/10 bg-white p-4 shadow-card sm:p-6">
-              <LeadStepForm trackingSource="puppy_landing_bottom" presetInterest={LEAD_STEP_INTERESTS[0].value} compact hideContactDescription />
+              <LeadStepForm trackingSource="puppy_landing_bottom" presetInterest={LEAD_STEP_INTERESTS[0].value} compact />
             </div>
           </div>
         </section>

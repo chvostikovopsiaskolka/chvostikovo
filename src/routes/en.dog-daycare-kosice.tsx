@@ -105,10 +105,12 @@ function EnglishHeader() {
 function EnglishDogDaycarePage() {
   const [heroInquiryOpen, setHeroInquiryOpen] = useState(false);
   const heroInquiryRef = useRef<HTMLElement>(null);
-  const scrollToInquiry = () => { heroInquiryRef.current?.scrollIntoView({block:"start",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); };
+  const inquiryPanel = () => window.matchMedia("(min-width: 1024px)").matches
+    ? document.getElementById("home-hero-inline-form") : heroInquiryRef.current;
+  const scrollToInquiry = () => { inquiryPanel()?.scrollIntoView({block:"start",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); };
   useEffect(() => {
     if (!heroInquiryOpen) return;
-    const frame = requestAnimationFrame(()=>{scrollToInquiry();heroInquiryRef.current?.querySelector<HTMLElement>("h2")?.focus({preventScroll:true});});
+    const frame = requestAnimationFrame(()=>{scrollToInquiry();inquiryPanel()?.querySelector<HTMLElement>("h2")?.focus({preventScroll:true});});
     return ()=>cancelAnimationFrame(frame);
   }, [heroInquiryOpen]);
   return <div className="min-h-screen bg-background">
@@ -118,8 +120,8 @@ function EnglishDogDaycarePage() {
       {heroInquiryOpen && <section id="home-hero-interest" ref={heroInquiryRef} data-home-hero-revealed-form data-compact-hero-form className="relative scroll-mt-20 overflow-hidden bg-card px-4 pb-11 pt-6 lg:hidden">
         <SectionAmbientPaws />
         <div data-lead-form-shell className="form-liquid-surface relative z-10 mx-auto max-w-xl overflow-hidden rounded-[26px] px-4 py-6 min-[390px]:px-6">
-          <h2 data-lead-form-intro tabIndex={-1} className="font-display text-center text-lg font-bold text-forest focus:outline-none">What are you looking for for your dog?</h2>
-          <p data-lead-form-intro className="mt-2 mb-4 text-center text-sm text-muted-foreground">Fill in a short <strong className="font-bold text-forest">no-obligation enquiry</strong>. We will be in touch.</p>
+          <h2 data-lead-form-intro tabIndex={-1} className="font-display text-center text-lg font-bold text-forest focus:outline-none">Would you and your dog like to meet us?</h2>
+          <p data-lead-form-intro className="mt-2 mb-4 text-center text-sm text-muted-foreground">Fill in a short <strong className="font-bold text-forest">no-obligation enquiry</strong> and we’ll be in touch.</p>
           <EnglishInquiryForm trackingSource="en_hero_mobile_form" questionInHeading compact />
         </div>
       </section>}

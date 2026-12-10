@@ -5,8 +5,8 @@ import { ARIA_HEAD_DATA_URI } from "@/assets/aria-assistant-head";
 import { AdmissionVaccinationList, ARIA_PREVIEW_REQUIREMENTS, AriaHighlightedText } from "./AriaPreviewText";
 import { PHONE, PHONE_PRETTY, PRICING, DAYCARE_LOCATION_QUESTION, DAYCARE_LOCATION_ANSWER } from "@/content/site";
 import { DaycareArrivalMap } from "./DaycareArrivalMap";
-import { ShortForm, HomeFaqContactForm } from "./Forms";
-import { LeadStepForm } from "./LeadStepForm";
+import { HomeFaqContactForm } from "./Forms";
+import { LeadStepForm, LEAD_STEP_INTERESTS } from "./LeadStepForm";
 import { AriaPuppyChecker } from "./AriaPuppyChecker";
 import type { PuppyCheckInput } from "@/lib/inquiry";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -277,7 +277,7 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
     nextId.current += 3;
     setTypedLength(0);
     setMessages(current => [...current,
-      { id, side: "person", text: "Mám záujem o škôlku." },
+      { id, side: "person", text: "Mám záujem o úvodnú návštevu." },
       { id: id + 1, side: "aria", text: "Haf, jasné! 🐾 Vyplň krátky nezáväzný formulár priamo tu v chate a moji rodičia sa ti ozvú." },
       { id: id + 2, side: "aria", text: "", widget: "interest" },
     ]);
@@ -361,9 +361,9 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
                         <span className="mt-1 block">Vek: {puppyCheck.age_months} mesiacov · očkovania: besnota, DHPPi+L, kotercový kašeľ –
                           {Object.values(puppyCheck.vaccines).every(value => value === "yes") ? " všetky potvrdené" : " nie všetky potvrdené"}.</span>
                       </p>
-                      <ShortForm hideInterest showChatDogFields trackingSource={formPrefix + "_puppy_contact"}
+                      <LeadStepForm compact chatReceipt trackingSource={formPrefix + "_puppy_contact"}
                         puppyCheck={puppyCheck}
-                        interestValue={puppyContactIsEligible ? "Mám záujem o škôlku pre šteniatko" : "Chcem sa informovať o škôlke"}
+                        presetInterest={puppyContactIsEligible ? "Mám záujem o škôlku pre šteniatko" : LEAD_STEP_INTERESTS[0].value}
                         onSent={() => track("puppy_contact_submitted")} />
                     </div>
                   )}
@@ -470,7 +470,7 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
             </button>
             <button type="button" data-aria-chat-interest-cta onClick={showInterest}
               className="min-h-11 min-w-0 flex-[1.6] rounded-xl bg-[#9e336f] px-2 py-2 text-xs font-extrabold leading-tight text-white shadow-sm focus-visible:outline-2 focus-visible:outline-[#9e336f]">
-              Mám záujem o škôlku
+              Bezplatná úvodná návšteva
             </button>
           </nav>
         )}

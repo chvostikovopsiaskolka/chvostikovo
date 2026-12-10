@@ -70,7 +70,7 @@ async function advanceGuidedContact(form: HTMLFormElement) {
   const next=form.querySelector<HTMLButtonElement>('[data-lead-dog-step] button[type="submit"]')!;
   await React.act(async () => next.click());
   assert.equal(form.getAttribute('data-lead-step'),'2',"Dog details advance to the contact step");
-  assert(form.querySelector('[data-lead-contact-step] input[autocomplete="name"]'),"Contact appears only on step 2");
+  assert(form.querySelector('[data-lead-contact-step] input[autocomplete="tel"]'),"Contact appears only on step 2");
   assert(!requests.some(r=>r.url.endsWith('/web-form-submit') || r.body.event_name==='form_attempt' || r.body.event_name==='form_submit'),"Dog step must not submit or report a conversion");
 }
 let passed = 0;
@@ -135,7 +135,12 @@ try {
     assert(!submission[0]!.body.source_ref.includes("fbclid"));
     assert(!JSON.stringify(submission[0]!.body.raw_payload).includes("fbclid"));
     assert.equal(submission[0]!.body.phone, "+421915349028");
-    assert.equal(submission[0]!.body.owner_name, "TEST – autofill regression");
+    if (form.hasAttribute("data-lead-step-form")) {
+      assert.equal(submission[0]!.body.lead_variant, "intro_visit");
+      assert(!("owner_name" in submission[0]!.body) && !("email" in submission[0]!.body) && !("dog_sex" in submission[0]!.body));
+    } else {
+      assert.equal(submission[0]!.body.owner_name, "TEST – autofill regression");
+    }
     if (weight) {
       assert.equal(submission[0]!.body.dog_weight_kg, 25.5);
       assert.equal(submission[0]!.body.dog_breed, "TEST – autofill regression");

@@ -65,7 +65,7 @@ function RequirementsContact({ language, source }: { language: "sk" | "en"; sour
   return <>
     <div data-admission-actions className="mt-4 grid min-w-0 grid-cols-2 gap-2">
       <a href={`tel:${PHONE}`} onClick={() => void trackCookielessInteraction("phone_click", source + "_phone", language)} className="inline-flex min-h-11 min-w-0 items-center justify-center rounded-full border border-forest/20 bg-card px-1 text-center text-[11px] font-bold text-forest sm:text-sm" aria-label={`${en ? "Call" : "Zavolať"} ${PHONE_PRETTY}`}>{PHONE_PRETTY}</a>
-      <button type="button" onClick={() => { trackMarketingInteraction("inquiry_cta", source); void trackCookielessInteraction("inquiry_cta", source, language); setOpen(true); }} className="btn-coral inline-flex min-h-11 min-w-0 items-center justify-center px-1 text-center text-[11px] font-bold sm:text-sm">{en ? "I'm interested" : "Mám záujem"}</button>
+      <button type="button" onClick={() => { trackMarketingInteraction("inquiry_cta", source, en ? "Free first visit" : "Bezplatná návšteva"); void trackCookielessInteraction("inquiry_cta", source, language); setOpen(true); }} className="btn-coral inline-flex min-h-11 min-w-0 items-center justify-center px-1 text-center text-[11px] font-bold sm:text-sm">{en ? "Free first visit" : "Bezplatná návšteva"}</button>
     </div>
     <FormDialog open={open} onOpenChange={setOpen} title={en ? "Interested in daycare?" : INQUIRY_TITLE} subtitle={en ? "Fill in the enquiry form and we’ll get back to you as soon as possible." : INQUIRY_SUBTITLE}>
       {en ? <EnglishInquiryForm questionInHeading trackingSource={source} /> : <LeadStepForm questionInHeading trackingSource={source} />}
@@ -225,7 +225,7 @@ export function DaycarePricingCards({ campaign = false, language = "sk", onInter
           {item.highlight ? <>{Number.parseInt(item.price, 10) / 10}&nbsp;€</> : item.price.replace(" ", "\u00a0")}<span>{en ? " / day" : " / deň"}</span>
         </p>
         <button type="button" className="daycare-price-cta" data-daycare-price-cta={plan} onClick={() => onInterest(plan)}>
-          <span>{en ? "Enquire about daycare" : "Mám záujem o škôlku"}</span>
+          <span>{en ? "Free first visit" : "Bezplatná návšteva"}</span>
           <span className="daycare-price-cta-arrow" aria-hidden="true"><ArrowRight size={17} /></span>
         </button>
         <div data-daycare-included className="daycare-price-included">
@@ -258,7 +258,7 @@ export function Pricing({ interestMode = false, homeLayout = false, language = "
   const [pricingSource, setPricingSource] = useState("");
   const openPricing = (plan: "single" | "pass") => {
     const source = `${language === "en" ? "en" : "home"}_pricing_interest_${plan}`;
-    trackMarketingInteraction("inquiry_cta", source);
+    trackMarketingInteraction("inquiry_cta", source, language === "en" ? "Free first visit" : "Bezplatná návšteva");
     void trackCookielessInteraction("inquiry_cta", source, language);
     setPricingSource(source);
     setOpen(true);

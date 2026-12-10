@@ -368,7 +368,7 @@ assert(hero.includes('<Reviews variant="hero" language={language} manualPairs re
        read('src/routes/index.tsx').includes('{heroInquiryOpen && (') &&
        english.includes('{heroInquiryOpen && <section') &&
        !read('src/routes/index.tsx').includes('<Reviews variant="hero" />') &&
-       hero.includes('data-lead-form-intro className={"text-center text-xl text-forest "') &&
+       hero.includes('data-lead-form-intro tabIndex={-1} className="text-center text-xl text-forest') &&
        read('src/routes/index.tsx').includes('data-lead-form-intro tabIndex={-1} className="font-display text-center') &&
        english.includes('data-lead-form-intro tabIndex={-1} className="font-display text-center') &&
        read('src/components/site/AriaGuidedChat.tsx').includes('trackingSource={formPrefix + "_interest"} questionInHeading compact chatReceipt') &&
@@ -382,10 +382,11 @@ assert(hero.includes('<Reviews variant="hero" language={language} manualPairs re
        english.includes('<FirstVisit language="en" />\n      <Pricing interestMode homeLayout language="en" />\n      <Reviews variant="after-pricing" language="en" reviewGroup="lower" />') &&
        campaignOrder.includes('{leadPhotoGallery}\n          {paidVisitForm}\n          {caretakersSection}'),
        "Compact campaign enquiry follows reviews in stable markup; pricing and photos keep the approved order");
-assert(leadContact.indexOf('<InquiryDogFields language={language}') < leadContact.indexOf('data-inquiry-owner-row') &&
-       leadContact.includes('data-inquiry-owner-row') &&
-       read('src/components/site/EnglishInquiryForm.tsx').includes('data-inquiry-owner-row'),
-       "Shared enquiry dog fields precede the compact owner and telephone row");
+assert(leadContact.includes('<InquiryDogFields includeSex={false}') &&
+       leadContact.includes('name="telefon"') && !leadContact.includes('name="meno"') &&
+       !leadContact.includes('name="email"') &&
+       read('src/components/site/EnglishInquiryForm.tsx').includes('<LeadStepForm language="en"'),
+       "Both languages share the breed-only first step and phone-only second step.");
 assert(leadContact.includes("compact = false") && leadContact.includes("data-lead-dog-step") &&
        leadContact.includes("{contactStarted && <fieldset") && !leadContact.includes('name="zaujem"'),
        "Compact enquiries start with dog details and mount contact only after continuing");

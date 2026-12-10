@@ -78,7 +78,7 @@ export function AriaLeadAssistant({
   leadChat = false,
   compactPricingLauncher = false,
   desktopRequirements = false,
-  greetingLineBreak = false,
+  minimizeOutsideHero = false,
   hidePuppyQuestion = false,
   portraitSrc = ARIA_HEAD_DATA_URI,
   portraitOnRight = false,
@@ -104,7 +104,7 @@ export function AriaLeadAssistant({
   /** Public campaign/puppy only: one persistent external pricing shortcut. */
   compactPricingLauncher?: boolean;
   desktopRequirements?: boolean;
-  greetingLineBreak?: boolean;
+  minimizeOutsideHero?: boolean;
   /** Puppy landing already has the single eligibility checker in its Hero. */
   hidePuppyQuestion?: boolean;
   /** Optional approved high-resolution portrait, scoped to this route. */
@@ -138,10 +138,16 @@ export function AriaLeadAssistant({
   const [pricingVisitOpen, setPricingVisitOpen] = useState(false);
   const [activeLeadSection, setActiveLeadSection] = useState("");
   const [pastLeadHero, setPastLeadHero] = useState(false);
+  const [mobile, setMobile] = useState(false);
+  const [formInUse, setFormInUse] = useState(false);
+  const [chatDismissed, setChatDismissed] = useState(false);
+  const minimized = minimizeOutsideHero && mobile && !chatOpen && (pastLeadHero || chatDismissed);
+  const launcherSuppressed = minimizeOutsideHero && formInUse;
+  const assistantRef = useRef<HTMLElement>(null);
 
   // Paid-only: use the actual Hero boundary, not a timer or raw scrollY.
   useEffect(() => {
-    if (!leadChat || compactPricingLauncher || hidden) return;
+    if (!leadChat || (compactPricingLauncher && !minimizeOutsideHero) || hidden) return;
     const hero = document.querySelector<HTMLElement>("main > section.hero-safe-top");
     if (!hero) return;
     let frame = 0;
@@ -166,7 +172,43 @@ export function AriaLeadAssistant({
       window.visualViewport?.removeEventListener("resize", schedule);
       cancelAnimationFrame(frame);
     };
-  }, [leadChat, compactPricingLauncher, hidden]);
+  }, [leadChat, compactPricingLauncher, hidden, minimizeOutsideHero]);
+
+  useEffect(() => {
+    if (!minimizeOutsideHero || hidden) return;
+    const smallScreen = window.matchMedia("(max-width: 639px)");
+    const viewport = window.visualViewport;
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      setMobile(smallScreen.matches);
+      const focused = document.activeElement;
+      // DialogContent is portaled, so an input in our open chat is not
+      // necessarily a DOM descendant of the floating launcher.
+      const inChat = assistantRef.current?.contains(focused) ||
+        (chatOpen && Boolean(focused?.closest('[data-aria-chat][data-state="open"]')));
+      // A heading focused for step announcements is not an active form control.
+      const form = focused?.matches("input, select, textarea, button, [contenteditable=true]") &&
+        focused.closest("form, [data-aria-puppy-card]");
+      const keyboard = viewport && viewport.scale === 1 &&
+        window.innerHeight - viewport.height > 120;
+      // Keep the form state mounted when a visitor briefly uses another form.
+      setFormInUse(!inChat && Boolean(form || keyboard));
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(measure); };
+    document.addEventListener("focusin", schedule);
+    document.addEventListener("focusout", schedule);
+    viewport?.addEventListener("resize", schedule);
+    smallScreen.addEventListener("change", schedule);
+    measure();
+    return () => {
+      document.removeEventListener("focusin", schedule);
+      document.removeEventListener("focusout", schedule);
+      viewport?.removeEventListener("resize", schedule);
+      smallScreen.removeEventListener("change", schedule);
+      cancelAnimationFrame(frame);
+    };
+  }, [minimizeOutsideHero, hidden, chatOpen]);
 
   const speechRef = useRef<HTMLDivElement>(null);
   const portraitRef = useRef<HTMLImageElement>(null);
@@ -209,7 +251,7 @@ export function AriaLeadAssistant({
       window.visualViewport?.removeEventListener("resize", requestMeasure);
       if (frame) window.cancelAnimationFrame(frame);
     };
-  }, [hidden, stage, guidedChatPreview, rightAlignedBubble, chatOpen, panel, idlePrompt]);
+  }, [hidden, stage, guidedChatPreview, rightAlignedBubble, chatOpen, panel, idlePrompt, minimized, launcherSuppressed]);
 
   // Stable sections rather than flipping a bubble on every scroll pixel.
   // Hysteresis keeps iOS browser chrome resizing from thrashing the dock.
@@ -383,6 +425,7 @@ export function AriaLeadAssistant({
 
   function closeTrackedChat() {
     if (trackingPrefix === "lead_landing_aria") trackAriaChatAction("close");
+    setChatDismissed(true);
     setChatOpen(false);
   }
 
@@ -488,7 +531,7 @@ export function AriaLeadAssistant({
   if (hidden) return null;
 
   return (
-    <aside aria-label="Aria – sprievodkyňa Chvostíkovom" data-aria-guide data-aria-lead-chat={leadChat || undefined} data-aria-compact-pricing={compactPricingLauncher || undefined} data-aria-test-motion={testMotion ? motion.phase : undefined} data-aria-controls-blocked={testMotion && motion.blocked || undefined} data-aria-motion-ready={testMotion ? motion.ready : undefined} data-intro={stage === "intro" ? "true" : "false"} data-aria-stage={stage}
+    <aside ref={assistantRef} data-aria-mobile-minimized={minimized || undefined} data-aria-launcher-suppressed={launcherSuppressed || undefined} inert={launcherSuppressed} aria-hidden={launcherSuppressed || undefined} aria-label="Aria – sprievodkyňa Chvostíkovom" data-aria-guide data-aria-lead-chat={leadChat || undefined} data-aria-compact-pricing={compactPricingLauncher || undefined} data-aria-test-motion={testMotion ? motion.phase : undefined} data-aria-controls-blocked={testMotion && motion.blocked || undefined} data-aria-motion-ready={testMotion ? motion.ready : undefined} data-intro={stage === "intro" ? "true" : "false"} data-aria-stage={stage}
       className="pointer-events-none fixed inset-x-0 bottom-[max(94px,calc(env(safe-area-inset-bottom)+78px))] z-40 px-2 sm:bottom-4 sm:px-4">
       <div className="pointer-events-none relative mx-auto w-full max-w-[690px] pb-0">
         {panel && (
@@ -627,7 +670,7 @@ export function AriaLeadAssistant({
           </div>
         )}
 
-        {!panel && !(chatOpen && (!leadChat || chatReady)) && (
+        {!minimized && !panel && !(chatOpen && (!leadChat || chatReady)) && (
           <div data-aria-message data-aria-suppressed={scrolling ? "true" : "false"} inert={scrolling} aria-hidden={scrolling || undefined}
             className={rightAlignedBubble ? "pointer-events-none mb-3 flex w-full justify-end pr-[85px] sm:pr-[110px]" : sectionNavigation ? "pointer-events-none mx-auto mb-3 flex w-[calc(100%-12px)] max-w-[440px] justify-start pl-[106px] sm:max-w-[500px] sm:pl-[120px]" : "pointer-events-none mb-2 flex w-full justify-start pl-[75px] sm:pl-[96px]"}>
             <div ref={speechRef} data-aria-speech data-aria-outline-ready={outlineReady}
@@ -664,7 +707,7 @@ export function AriaLeadAssistant({
                       <>
                         <p data-aria-bubble-greeting className="rounded-[14px_14px_14px_5px] bg-white/90 px-2 py-1.5 font-display font-medium text-[#26322b] shadow-sm">
                           Ahoj, volám sa <strong className="font-extrabold text-coral-dark">Aria.</strong>
-                          {compactPricingLauncher ? <>{greetingLineBreak && <br />}{" "}<strong className="font-extrabold">Čo ťa zaujíma o škôlke?</strong></> : <>{" "}<strong className="font-extrabold sm:hidden">Čo ťa zaujíma?</strong><strong className="hidden font-extrabold sm:inline">Čo ťa zaujíma v našej škôlke?</strong></>}
+                          {minimizeOutsideHero ? <>{" "}<strong className="font-extrabold">Čo ťa zaujíma?</strong></> : compactPricingLauncher ? <>{" "}<strong className="font-extrabold">Čo ťa zaujíma o škôlke?</strong></> : <>{" "}<strong className="font-extrabold sm:hidden">Čo ťa zaujíma?</strong><strong className="hidden font-extrabold sm:inline">Čo ťa zaujíma v našej škôlke?</strong></>}
                         </p>
                         <div data-aria-bubble-choices className={"mt-1.5 grid gap-1.5 " + (compactPricingLauncher ? (desktopRequirements ? "grid-cols-1 lg:grid-cols-2" : "grid-cols-1") : "grid-cols-2")}>
                           <button type="button" data-aria-bubble-question="pricing" onClick={() => openChat("pricing")}

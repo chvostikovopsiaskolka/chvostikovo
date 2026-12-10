@@ -147,55 +147,7 @@ export function AriaPreviewPage() {
 
   // Keep the paid launcher out of an active inline enquiry only when their
   // rectangles overlap. Scrolling past the form restores the launcher.
-  useEffect(() => {
-    if (!isLiveLead) return;
-    const root = document.querySelector<HTMLElement>(".lead-brand-live");
-    const shell = root?.querySelector<HTMLElement>("[data-paid-hero-inline]");
-    if (!root || !shell) return;
-    let frame = 0;
-    const measure = () => {
-      frame = 0;
-      const form = shell.querySelector<HTMLElement>("[data-lead-step-form]");
-      const guide = root.querySelector<HTMLElement>("[data-aria-guide]");
-      const speech = guide?.querySelector<HTMLElement>("[data-aria-message]");
-      const portrait = guide?.querySelector<HTMLElement>("[data-aria-chat-trigger]");
-      const r = form?.getBoundingClientRect();
-      // A visible idle form is not an active enquiry. Only protect actual
-      // interaction or the contact step, not ordinary Hero browsing.
-      const active = form && (form.getAttribute("data-lead-step") === "2" || form.contains(document.activeElement));
-      const overlaps = r && [speech, portrait].some(node => {
-        if (!node) return false;
-        const b = node.getBoundingClientRect();
-        return b.width > 0 && b.height > 0 && b.top < window.innerHeight &&
-          r.top < b.bottom + 8 && r.bottom > b.top - 8 && r.left < b.right && r.right > b.left;
-      });
-      root.toggleAttribute("data-lead-form-occluded", window.innerWidth < 640 && !!active && !!overlaps);
-    };
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(measure); };
-    const resize = typeof ResizeObserver !== "undefined" ? new ResizeObserver(schedule) : null;
-    resize?.observe(shell);
-    const guide = root.querySelector<HTMLElement>("[data-aria-guide]");
-    if (guide) resize?.observe(guide);
-    const changes = new MutationObserver(schedule);
-    changes.observe(shell, {subtree:true, childList:true, attributes:true, attributeFilter:["data-lead-step"]});
-    window.addEventListener("scroll", schedule, {passive:true});
-    window.addEventListener("resize", schedule);
-    window.visualViewport?.addEventListener("resize", schedule);
-    shell.addEventListener("focusin", schedule);
-    shell.addEventListener("focusout", schedule);
-    schedule();
-    return () => {
-      cancelAnimationFrame(frame);
-      changes.disconnect();
-      resize?.disconnect();
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-      window.visualViewport?.removeEventListener("resize", schedule);
-      shell.removeEventListener("focusin", schedule);
-      shell.removeEventListener("focusout", schedule);
-      root.removeAttribute("data-lead-form-occluded");
-    };
-  }, [isLiveLead]);
+
 
   // A paid Aria entry is a functional chat request, not a marketing consent.
   // Keep the original query intact. The nonmodal cookie notice yields to the
@@ -233,7 +185,7 @@ export function AriaPreviewPage() {
   }
 
   function openLeadModal(source: string) {
-    trackMarketingInteraction("inquiry_cta", source);
+    trackMarketingInteraction("inquiry_cta", source, "Bezplatná návšteva");
     void trackCookielessInteraction("inquiry_cta", source);
     setAriaPreset(undefined);
     setPuppyCheck(undefined);
@@ -408,7 +360,7 @@ export function AriaPreviewPage() {
       <MontyContact placement="paid-hero" />
       <div data-lead-form-shell data-lead-inline-card data-compact-hero-form className="form-liquid-surface relative mx-auto w-full max-w-2xl rounded-3xl border border-forest/10 bg-white px-3 py-3 shadow-card sm:px-5 sm:py-4">
         <h2 data-lead-form-intro className="sr-only">{INQUIRY_TITLE}</h2>
-        <LeadStepForm questionInHeading compact hideContactDescription ariaPreview={false} trackingSource="lead_landing_aria_hero_inline" />
+        <LeadStepForm questionInHeading compact ariaPreview={false} trackingSource="lead_landing_aria_hero_inline" />
       </div>
     </section>
   ) : (<section id="aria-hero-form" hidden={false} className="relative z-10 scroll-mt-24 overflow-hidden bg-white pb-8 pt-4 sm:pb-12 sm:pt-6">
@@ -558,7 +510,7 @@ export function AriaPreviewPage() {
   );
 
   const ariaLauncher = (
-    <AriaLeadAssistant trackingPrefix={isLiveLead ? "lead_landing_aria" : "aria_preview_v3"} openChatRef={isLiveLead ? ariaChatRef : undefined} onOpenInfo={() => openAriaForm(true)} onOpenInterest={() => openAriaForm(false)} onOpenPuppyChecker={() => setPuppyModalOpen(true)} puppyStartSectionId="aria-caretakers" leadChat portraitSrc={isLiveLead ? leadAriaHead : plushAriaHead} compactPricingLauncher={isLiveLead} desktopRequirements={isLiveLead} greetingLineBreak={isLiveLead} portraitOnRight={false} sectionNavigation {...(isLiveLead ? { anchorOverrides: { "lead-requirements": "lead-knowledge" } } : {})} onRevealInlineForm={isLiveLead ? () => revealLeadHeroForm("lead_landing_aria_dock_interest") : undefined} hidden={leadModalOpen || puppyModalOpen} />
+    <AriaLeadAssistant trackingPrefix={isLiveLead ? "lead_landing_aria" : "aria_preview_v3"} openChatRef={isLiveLead ? ariaChatRef : undefined} onOpenInfo={() => openAriaForm(true)} onOpenInterest={() => openAriaForm(false)} onOpenPuppyChecker={() => setPuppyModalOpen(true)} puppyStartSectionId="aria-caretakers" leadChat portraitSrc={isLiveLead ? leadAriaHead : plushAriaHead} compactPricingLauncher={isLiveLead} desktopRequirements={isLiveLead} minimizeOutsideHero={isLiveLead} portraitOnRight={false} sectionNavigation {...(isLiveLead ? { anchorOverrides: { "lead-requirements": "lead-knowledge" } } : {})} onRevealInlineForm={isLiveLead ? () => revealLeadHeroForm("lead_landing_aria_dock_interest") : undefined} hidden={leadModalOpen || puppyModalOpen} />
   );
 
   return (
@@ -709,7 +661,7 @@ export function AriaPreviewPage() {
         title={INQUIRY_TITLE}
         {...(isLiveLead && leadModalSource === "lead_landing_aria_interest" ? {} : { subtitle: INQUIRY_SUBTITLE })}
       >
-        <LeadStepForm key={leadModalSource} questionInHeading ariaPreview compact={isLiveLead && leadModalSource === "lead_landing_aria_interest"} hideContactDescription={isLiveLead && leadModalSource === "lead_landing_aria_interest"} trackingSource={leadModalSource} presetInterest={ariaPreset} puppyCheck={puppyCheck} />
+        <LeadStepForm key={leadModalSource} questionInHeading ariaPreview compact={isLiveLead && leadModalSource === "lead_landing_aria_interest"} trackingSource={leadModalSource} presetInterest={ariaPreset} puppyCheck={puppyCheck} />
       </FormDialog>
     </div>
   );

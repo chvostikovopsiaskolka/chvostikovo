@@ -1,20 +1,90 @@
 const fs=require('fs'),vm=require('vm'),ts=require('typescript'),assert=require('assert/strict');
 const source=fs.readFileSync('supabase/functions/web-form-submit/index.ts','utf8');
-function boot({insertFail=false,recoveryFail=false}={}){let handler;const calls=[],stored=[];const fetch=async(u,o={})=>{calls.push([u,o]);if(String(u).includes('/rpc/consume_request_limit_v336'))return Response.json(true);if(String(u).includes('/web_form_recoveries_v273')){if(o.method==='POST')stored.push(JSON.parse(o.body));return new Response(null,{status:recoveryFail?503:204})}if(String(u).includes('/web_form_submissions?'))return Response.json([]);if(String(u).endsWith('/web_form_submissions'))return insertFail?new Response('permission test',{status:403}):Response.json([{id:123}]);throw Error('Unexpected transport '+u)};const context={Deno:{serve:fn=>handler=fn,env:{get:k=>({SUPABASE_URL:'https://db.test',SUPABASE_SERVICE_ROLE_KEY:'test-key'})[k]}},EdgeRuntime:{waitUntil:()=>{}},Request,Response,URL,Headers,crypto:globalThis.crypto,TextEncoder,AbortSignal,console:{log(){},warn(){},error(){}},fetch,exports:{}};// Exercise the actual deployed security helper with an affirmative synthetic
+function boot({insertFail=false,recoveryFail=false,notifications=false}={}) {
+  let handler, saved;
+  const calls=[],stored=[],emails=[],conversions=[];
+  const fetch=async(u,o={})=>{
+    const url=String(u);
+    calls.push([url,o]);
+    if(url.includes('/rpc/consume_request_limit_v336'))return Response.json(true);
+    if(url.includes('/web_form_recoveries_v273')){
+      if(o.method==='POST')stored.push(JSON.parse(o.body));
+      return new Response(null,{status:recoveryFail?503:204});
+    }
+    if(url.includes('/web_form_submissions?'))return Response.json(saved&&url.includes(encodeURIComponent(saved.phone))?[{id:123}]:[]);
+    if(url.endsWith('/web_form_submissions')){
+      if(insertFail)return new Response('permission test',{status:403});
+      saved=JSON.parse(o.body);
+      return Response.json([{id:123}]);
+    }
+    if(url.includes('/rpc/get_web_form_sms_bridge_config'))return Response.json(null);
+    if(url==='https://api.resend.com/emails'){
+      emails.push(JSON.parse(o.body));
+      return Response.json({id:'fixture'});
+    }
+    if(url.startsWith('https://graph.facebook.com/')){
+      conversions.push(JSON.parse(o.body));
+      return Response.json({events_received:1});
+    }
+    throw Error('Unexpected transport '+url);
+  };
+  const env={SUPABASE_URL:'https://db.test',SUPABASE_SERVICE_ROLE_KEY:'test-key'};
+  if(notifications)Object.assign(env,{RESEND_API_KEY:'synthetic-resend',META_CAPI_ACCESS_TOKEN:'synthetic-meta'});
+  const context={Deno:{serve:fn=>handler=fn,env:{get:k=>env[k]}},EdgeRuntime:{waitUntil:()=>{}},Request,Response,URL,Headers,crypto:globalThis.crypto,TextEncoder,AbortSignal,AbortController,setTimeout,clearTimeout,console:{log(){},warn(){},error(){}},fetch,exports:{}};
+  // Exercise the actual deployed security helper with an affirmative synthetic
 // RPC; never replace its production rate-limit checks just to make tests pass.
 const securityModule={exports:{}};
 const compilerOptions={target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS};
 vm.runInNewContext(ts.transpileModule(fs.readFileSync('supabase/functions/web-form-submit/security-v336.ts','utf8'),{compilerOptions}).outputText,{...context,exports:securityModule.exports});
 context.require=(specifier)=>{if(specifier==='./security-v336.ts')return securityModule.exports;throw Error('Unknown require '+specifier)};
-vm.runInNewContext(ts.transpileModule(source,{compilerOptions}).outputText,context);return {handler,calls,stored}}
+vm.runInNewContext(ts.transpileModule(source,{compilerOptions}).outputText,context);return {handler,calls,stored,emails,conversions,get saved(){return saved}}}
 const lead={form_type:'lead',owner_name:'Synthetic Test',phone:'+421000000000',consent:true,form_attempt_id:'00000000-0000-4000-8000-000000000273',interest_reason:'Mám záujem o pravidelné návštevy',traffic_source:'qa'};
+const anonymous = Object.fromEntries(Object.entries(lead).filter(([key]) => key !== 'owner_name'));
+Object.assign(anonymous, {lead_variant:'intro_visit',dog_breed:'Labrador'});
 const app={...lead,form_type:'application',dog_name:'Test Dog',dog_breed:'Labrador',dog_weight_kg:25,dog_sex:'Pes',dog_age_text:'2 roky',dog_neutered:'Nie',interest_reason:'Občas podľa potreby',dog_temperament:'Test temperament',dog_allergies:''};
 async function post(b,p){const r=await b.handler(new Request('https://edge.test',{method:'POST',headers:{Origin:'https://chvostikovo.sk','Content-Type':'application/json'},body:JSON.stringify(p)}));return [r.status,await r.json()]}
 (async()=>{
-for(const payload of [lead,app]){const b=boot(),[status,j]=await post(b,payload);assert.equal(status,201);assert.equal(j.submission_id,123);assert.match(j.phone_edit_token,/^[a-f0-9-]{36}\.[a-f0-9-]{36}$/);assert.equal(b.stored.length,1);assert.equal(b.stored[0].owner_name,payload.owner_name);assert(!JSON.stringify(b.stored[0]).includes('_phone_edit_hash'));assert(b.calls.findIndex(([u])=>u.includes('recoveries'))<b.calls.findIndex(([u,o])=>u.endsWith('web_form_submissions')&&o.method==='POST'))}
-for(const payload of [lead,app]){const b=boot({insertFail:true}),[status,j]=await post(b,payload);assert.equal(status,500);assert.equal(j.recovery_saved,true);assert.equal(b.stored[0].phone,payload.phone);assert.equal(b.stored[0].recovery_payload.form_type,payload.form_type);assert(b.calls.some(([u,o])=>u.includes('recoveries')&&o.method==='PATCH'));assert(!b.calls.some(([u])=>u.includes('resend')||u.includes('facebook')))}
+for(const payload of [lead,app,anonymous]){const b=boot(),[status,j]=await post(b,payload);assert.equal(status,201);assert.equal(j.submission_id,123);assert.match(j.phone_edit_token,/^[a-f0-9-]{36}\.[a-f0-9-]{36}$/);assert.equal(b.stored.length,1);assert.equal(b.stored[0].owner_name,payload.owner_name ?? null);assert(!JSON.stringify(b.stored[0]).includes('_phone_edit_hash'));assert(b.calls.findIndex(([u])=>u.includes('recoveries'))<b.calls.findIndex(([u,o])=>u.endsWith('web_form_submissions')&&o.method==='POST'))}
+for(const payload of [lead,app,anonymous]){const b=boot({insertFail:true}),[status,j]=await post(b,payload);assert.equal(status,500);assert.equal(j.recovery_saved,true);assert.equal(b.stored[0].phone,payload.phone);assert.equal(b.stored[0].recovery_payload.form_type,payload.form_type);assert(b.calls.some(([u,o])=>u.includes('recoveries')&&o.method==='PATCH'));assert(!b.calls.some(([u])=>u.includes('resend')||u.includes('facebook')))}
 {const b=boot({insertFail:true,recoveryFail:true}),[status,j]=await post(b,lead);assert.equal(status,500);assert.equal(j.recovery_saved,false)}
 {const b=boot(),[status,j]=await post(b,{...lead,action:'recover_contact'});assert.equal(status,202);assert(j.recovery_saved);assert(!b.calls.some(([u,o])=>u.endsWith('web_form_submissions')&&o.method==='POST'))}
 {const b=boot(),[status]=await post(b,{...lead,dry_run:true});assert.equal(status,200);assert.equal(b.calls.length,0)}
+for (const bad of [{ dog_breed:' ' }, { phone:'+0123456789' }, { owner_name:'Synthetic' }, { cta_source:'home_faq_contact' }, { dog_sex:'male' }]) {
+  const b=boot();
+  assert.equal((await post(b,{...anonymous,...bad}))[0],400);
+  assert.equal(b.calls.length,0,'rejected input must not write or notify');
+}
+{
+  const b=boot();
+  assert.equal((await post(b,{...anonymous,action:'recover_contact'}))[0],202);
+  assert.equal(b.stored[0].owner_name,null);
+  assert.equal(b.stored[0].recovery_payload.dog_breed,'Labrador');
+  assert.equal(b.stored[0].recovery_payload.lead_variant,'intro_visit');
+}
+{
+  const b=boot({notifications:true});
+  const input={...anonymous, cta_source:'lead_landing_aria_chat_interest',
+    traffic_source:'fixture',traffic_medium:'social',utm_campaign:'intro_visit',source_ref:'/psia-skolka-kosice/',
+    marketing_consent:true,meta_event_id:'fixture-event',raw_payload:{'Šteniatko – vek':'4 mesiace','Šteniatko – besnota':'Áno'}};
+  assert.equal((await post(b,input))[0],201);
+  assert.equal(b.saved.owner_name,null);
+  assert.equal(b.saved.dog_breed,'Labrador');
+  assert.equal(b.saved.raw_payload.utm_campaign,'intro_visit');
+  assert.equal(b.saved.raw_payload.raw_payload['Šteniatko – vek'],'4 mesiace');
+  assert.equal(b.emails.length,1);
+  assert.match(b.emails[0].text,/Plemeno psíka: Labrador/);
+  assert.match(b.emails[0].text,/Šteniatko – vek: 4 mesiace/);
+  assert.doesNotMatch(b.emails[0].text,/Meno majiteľa:/);
+  assert.equal(b.conversions.length,1);
+  assert.equal(b.conversions[0].data[0].event_id,'fixture-event');
+  assert.equal(b.conversions[0].data[0].event_name,'Lead');
+  assert.equal((await post(b,input))[0],429);
+  assert.equal(b.emails.length,1);
+  assert.equal(b.conversions.length,1);
+  const denied=boot({notifications:true});
+  assert.equal((await post(denied,{...input,marketing_consent:false}))[0],201);
+  assert.equal(denied.emails.length,1);
+  assert.equal(denied.conversions.length,0);
+}
 console.log('PASS full Edge: lead+application tokens, recovery-before-insert, failed insert retains data without conversion/SMS, honest recovery failure, contact-only action and side-effect-free dry_run');
 })().catch(e=>{console.error(e);process.exitCode=1});

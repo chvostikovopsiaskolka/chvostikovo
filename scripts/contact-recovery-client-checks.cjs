@@ -2,5 +2,9 @@ const assert=require('assert/strict'),{createJiti}=require('jiti');const values=
 const input={typ:'informacie',consent:true,meno:'Synthetic Contact',telefon:'+421000000000',zaujem:'Mám záujem o pravidelné návštevy'};
 (async()=>{const jiti=createJiti(process.cwd()+'/recovery-client-runner.cjs',{alias:{'@':process.cwd()+'/src'}}),m=await jiti.import('./src/lib/form-recovery.ts');await new Promise(r=>setImmediate(r));
  const saved=await m.preserveFailedContact(input,'00000000-0000-4000-8000-000000000273');assert.equal(saved,false);assert.equal(values.size,1);const draft=JSON.parse([...values.values()][0]);assert.equal(draft.phone,input.telefon);assert.equal(draft.owner_name,input.meno);assert(!('dog_allergies' in draft));offline=false;events.online();await new Promise(r=>setImmediate(r));assert.equal(values.size,0,'online retry clears only acknowledged recovery');assert.equal(calls.at(-1).action,'recover_contact');
- assert.equal(await m.preserveFailedContact({...input,consent:false}),false);m.stageContactDraft(input,'00000000-0000-4000-8000-000000000274');assert.equal(values.size,1);m.clearRecoveredContact();assert.equal(values.size,0);console.log('PASS client recovery: contact staged, offline retained, online delivery acknowledged, no-consent excluded, successful form clears draft');
+ assert.equal(await m.preserveFailedContact({...input,consent:false}),false);m.stageContactDraft(input,'00000000-0000-4000-8000-000000000274');assert.equal(values.size,1);m.clearRecoveredContact();assert.equal(values.size,0);const {meno,...lead}=input; const intro={...lead,lead_variant:'intro_visit',plemeno:'Labrador'};
+ assert.equal(await m.preserveFailedContact(intro),true);
+ assert.equal(calls.at(-1).dog_breed,'Labrador');assert(!('owner_name' in calls.at(-1)));
+ assert.equal(await m.preserveFailedContact({...intro,plemeno:''}),false);
+ console.log('PASS client recovery: contact staged, offline retained, online delivery acknowledged, no-consent excluded, successful form clears draft');
 })().catch(e=>{console.error(e);process.exitCode=1});

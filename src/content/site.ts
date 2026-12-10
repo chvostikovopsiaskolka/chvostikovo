@@ -13,8 +13,8 @@ export const DAYCARE_LOCATION_QUESTION = "Kde sa škôlka nachádza?";
 export const DAYCARE_LOCATION_ANSWER = "Nájdete nás v Košiciach na Poľskej 6, medzi Starou nemocnicou a Verejným cintorínom.\n\nOdbočuje sa z ulice Rastislavova pri autoumyvárke.\nPriamo pri škôlke máme bezplatné parkovisko.\n\nAk prichádzate MHD, najbližšia je zastávka Poľská, kam premávajú autobusy 12 a 54.";
 // Gallery chips and illustration already show parking; keep the full location answer for FAQ and Aria.
 export const DAYCARE_LOCATION_WEB_COPY = DAYCARE_LOCATION_ANSWER.replace("\nPriamo pri škôlke máme bezplatné parkovisko.", "");
-export const INQUIRY_TITLE = "Chcete sa informovať o škôlke?";
-export const INQUIRY_SUBTITLE = "Vyplňte krátky nezáväzný formulár a ozveme sa vám späť hneď, ako to bude možné.";
+export const INQUIRY_TITLE = "Chcete nás s vaším psíkom spoznať?";
+export const INQUIRY_SUBTITLE = "Vyplňte krátky nezáväzný formulár a ozveme sa vám.";
 export const VISIT_INQUIRY_TITLE = "Máte záujem o návštevu?";
 export const FACEBOOK = "https://www.facebook.com/profile.php?id=61564093374033";
 export const INSTAGRAM = "https://www.instagram.com/chvostikovo.psiaskolka/";

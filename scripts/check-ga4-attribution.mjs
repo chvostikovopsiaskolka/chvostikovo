@@ -21,7 +21,7 @@ globalThis.window = {
   fbq(...args) { meta.push(args); },
   dataLayer: layer,
 };
-const { trackMarketingInteraction, trackFormSubmit } = await import("../src/lib/analytics.ts");
+const { trackMarketingInteraction, trackFormSubmit, trackLeadFormProgress } = await import("../src/lib/analytics.ts");
 const events = [
   ["phone_click", "phone_click"],
   ["inquiry_cta", "inquiry_cta_click"],
@@ -42,6 +42,15 @@ for (const [kind, name] of events) {
   assert.equal(Object.hasOwn(data, "source"), false, "GTM dataLayer cannot confuse CTA and source");
 }
 assert(meta.some((hit) => hit[2]?.source === "hero_mobile"), "Meta existing parameter unchanged");
+trackMarketingInteraction("inquiry_cta", "home_hero_interest_mobile", "Dohodnúť si úvodnú návštevu");
+assert.equal(sent.at(-1)[2].cta_source, "home_hero_interest_mobile");
+assert.equal(sent.at(-1)[2].cta_label, "Dohodnúť si úvodnú návštevu");
+const metaBeforeProgress = meta.length;
+for (const event of ["lead_form_continue", "lead_phone_corrected"]) {
+  trackLeadFormProgress(event, "home_hero_interest_mobile");
+  assert.deepEqual(sent.at(-1), ["event", event, { cta_source: "home_hero_interest_mobile", page_path: "/" }]);
+}
+assert.equal(meta.length, metaBeforeProgress, "A step or phone correction is not a Meta conversion");
 trackFormSubmit({ formType: "informacie", sourceRef: "/", ctaSource: "lead_landing_benefits", trafficSource: "google", trafficMedium: "organic" });
 assert.equal(sent.at(-1)[1], "generate_lead");
 assert.equal(sent.at(-1)[2].cta_source, "lead_landing_benefits");
@@ -52,5 +61,6 @@ const before = [sent.length, layer.length, meta.length];
 analyticsConsent = false;
 marketingConsent = false;
 trackMarketingInteraction("hero_learn_more", "hero_mobile");
+trackLeadFormProgress("lead_phone_corrected", "home_hero_interest_mobile");
 assert.deepEqual([sent.length, layer.length, meta.length], before, "Consent behavior must remain intact");
 console.log("[analytics] PASS: GA4 CTA attribution, Meta parity, consent and lead events");

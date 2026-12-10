@@ -29,6 +29,10 @@ function pushAnalyticsEvent(eventName: string, params: EventParams) {
   }
 }
 
+export function trackLeadFormProgress(event: "lead_form_continue" | "lead_phone_corrected", source: string) {
+  pushAnalyticsEvent(event, { cta_source: source, page_path: pagePath() });
+}
+
 function trackMetaStandard(eventName: string, params: EventParams, eventId?: string) {
   if (typeof window === "undefined" || !hasMarketingConsent()) return;
 
@@ -67,6 +71,7 @@ function trackMetaCustom(eventName: string, params: EventParams) {
 export function trackMarketingInteraction(
   kind: "inquiry_cta" | "phone_click" | "view_pricing" | "hero_learn_more" | "explore_daycare" | "view_care",
   source: string,
+  label?: string,
 ) {
   const params = {
     source,
@@ -74,6 +79,7 @@ export function trackMarketingInteraction(
   };
   const gaParams = {
     cta_source: source,
+    ...(label ? { cta_label: label } : {}),
     page_path: pagePath(),
   };
 

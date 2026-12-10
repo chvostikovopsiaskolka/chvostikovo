@@ -430,15 +430,26 @@ for (const usage of ["Pravidelne – 1 až 2× týždenne", "Pravidelne – 1× 
 
 assert((forms.match(/<LeadPhoneReceipt /g)||[]).length===2, "Lead and application must both offer the same phone receipt.");
 const englishForm = readFileSync(new URL("../src/components/site/EnglishInquiryForm.tsx", import.meta.url), "utf8");
+const sharedLeadForm = readFileSync(new URL("../src/components/site/LeadStepForm.tsx", import.meta.url), "utf8");
 const progressSource = readFileSync(new URL("../src/lib/form-progress.ts", import.meta.url), "utf8");
 assert(forms.includes("progress.onInvalidCapture") && forms.includes("progress.onBlurCapture"), "SK forms must record browser-native validation and per-field completion.");
-assert(englishForm.includes("progress.onInvalidCapture"), "EN enquiry must record native validation.");
+assert(englishForm.includes('<LeadStepForm language="en"') && sharedLeadForm.includes("progress.onInvalidCapture"), "EN enquiry must use the shared native validation flow.");
  
 // EN keeps the already accepted CRM information label without asking twice.
-assert(!englishForm.includes('name="interest"') &&
-  englishForm.includes('zaujem: "EN – Dog daycare enquiry | I just want more information"') &&
-  englishForm.includes('{contactStarted && <fieldset') && englishForm.includes('disabled={step !== 2}'),
-  "EN starts with dog details only and mounts contact after the visitor continues.");
+assert(!sharedLeadForm.includes('name="interest"') &&
+  sharedLeadForm.includes('EN_DAYCARE_ENQUIRY') &&
+  sharedLeadForm.includes('{contactStarted && <fieldset') && sharedLeadForm.includes('disabled={step !== 2}'),
+  "EN starts with breed only and mounts contact after the visitor continues.");
+const firstVisit = { typ: "informacie", lead_variant: "intro_visit", consent: true,
+  telefon: phone, zaujem: "Chcem sa informovať o škôlke", plemeno: "Labrador" } as const;
+const firstVisitPayload = buildDbPayload(inquirySchema.parse(firstVisit));
+assert(firstVisitPayload.dog_breed === "Labrador" && !("owner_name" in firstVisitPayload) &&
+  !("email" in firstVisitPayload) && !("dog_sex" in firstVisitPayload) &&
+  !("Meno majiteľa" in firstVisitPayload.raw_payload), "A first-visit request must send no substitute personal fields.");
+for (const bad of [{ plemeno: " " }, { plemeno: "x".repeat(81) }, { telefon: "123" }, { meno: "Synthetic" }, { cta_source: "home_faq_contact" }]) {
+  assert(!inquirySchema.safeParse({ ...firstVisit, ...bad }).success, "The minimal contract cannot bypass required values or contact-question rules.");
+}
+assert(!inquirySchema.safeParse({ ...firstVisit, lead_variant: undefined }).success, "Legacy requests still need a name.");
 for (const enInterest of ["I just want more information", "Regular daycare visits", "Occasional daycare"]) {
   const fullInterest = `EN – Dog daycare enquiry | ${enInterest}`;
   const payload = shortSchema.parse({ typ: "informacie", consent: true, meno: "Test", telefon: phone, zaujem: fullInterest });
@@ -469,9 +480,9 @@ assert(stagedLeadSource.includes('const [breed, setBreed] = useState(puppyCheck?
   stagedLeadSource.includes('<InquiryDogFields') &&
   stagedLeadSource.includes("dog_breed: breedValue || undefined") &&
   inquiryDogFields.includes('name="plemeno"') && inquiryDogFields.includes('required className="field') &&
-  inquiryDogFields.includes('name="pohlavie"') && inquiryDogFields.includes('Sex (optional)') &&
+  stagedLeadSource.includes('includeSex={false}') && !stagedLeadSource.includes('name="pohlavie"') &&
   !stagedLeadSource.includes("showBreed") && !stagedLeadSource.includes("ariaPreview && selectedInterest"),
-  "The shared SK/EN short enquiry must require breed, keep optional dog sex and retain the puppy breed handoff.");
+  "The shared SK/EN short enquiry must require breed, omit dog sex and retain the puppy breed handoff.");
 const releasedLeadRoute = readFileSync(new URL("../src/routes/psia-skolka-kosice.tsx", import.meta.url), "utf8");
 assert(releasedLeadRoute.includes('component: AriaPreviewPage') &&
   !releasedLeadRoute.includes('component: LeadLandingPage') &&
@@ -488,19 +499,18 @@ assert(ariaLandingTracking.includes('const isLiveLead = useRouterState') &&
   "Approved live Aria must have one dock, shared guided lead and puppy-to-contact attribution");
 assert(stagedLeadSource.includes("zaujem: selectedInterest") &&
   !stagedLeadSource.includes('name="zaujem"') &&
-  stagedLeadSource.includes('presetInterest || LEAD_STEP_INTERESTS[0].value') &&
+  stagedLeadSource.includes('presetInterest || (language') &&
   stagedLeadSource.includes("PrivacyConsentCheckbox") &&
-  stagedLeadSource.includes("startFormAttempt(trackingSource)") &&
+  stagedLeadSource.includes("startFormAttempt(trackingSource, language)") &&
   stagedLeadSource.includes('trackMetaFormConversion("informacie"') &&
   stagedLeadSource.includes("LeadPhoneReceipt"),
   "All lead routes must preserve consent, CRM interest, successful-conversion tracking and receipt");
-assert(stagedLeadSource.includes('name="meno"') &&
-  stagedLeadSource.includes('<InquiryDogFields') &&
+assert(!stagedLeadSource.includes('name="meno"') &&
+  stagedLeadSource.includes('<InquiryDogFields includeSex={false}') &&
   inquiryDogFields.includes('name="plemeno"') &&
-  inquiryDogFields.includes('name="pohlavie"') &&
-  stagedLeadSource.includes('name="email"') &&
+  !stagedLeadSource.includes('name="email"') &&
   stagedLeadSource.includes("<PhoneField"),
-  "Paid and homepage enquiry must expose contact, required breed and optional sex");
+  "Paid and homepage enquiry must expose only required breed and phone.");
 assert(stagedLeadSource.includes('{contactStarted && <fieldset') &&
   stagedLeadSource.includes('disabled={step !== 2}') &&
   stagedLeadSource.includes('const contextualPuppy = Boolean(puppyCheck && presetInterest)'),
@@ -534,7 +544,7 @@ assert(stagedLeadSource.includes('dog_breed: breedValue || undefined') &&
   stagedLeadSource.includes('trackCookielessInteraction("form_submit"'),
   "Breed, source and successful conversion must be retained inside shared LeadStepForm");
 assert(backendUsageSrc.includes("if (leadBreed) payload.dog_breed = leadBreed;") &&
-  backendUsageSrc.includes('text(input.dog_breed ?? input.plemeno, 80)') &&
+  backendUsageSrc.includes('text(input.dog_breed ?? input.plemeno, introVisit ? 81 : 80)') &&
   backendUsageSrc.includes('Plemeno psíka: ${text(payload.dog_breed, 80)}') &&
   backendUsageSrc.indexOf("if (!LEAD_INTERESTS.has(rawInterest))") <
     backendUsageSrc.indexOf("if (leadBreed) payload.dog_breed = leadBreed;"),
@@ -558,17 +568,17 @@ assert(!shortSchema.safeParse({ typ: "informacie", consent: true, meno: "Test", 
 // v306: typography-only changes in the three option groups; input value attributes are unchanged.
 assert(applicationSource.includes('option.value === "Občas podľa potreby"') && applicationSource.includes("text-xs font-bold sm:text-[13px]") && applicationSource.includes("text-[10px] font-normal sm:text-[11px]"), "Application choice titles must be bold and descriptions smaller; occasional full title bold.");
 assert(shortFormSource.includes('option.value === "Potrebujem škôlku občas"') && shortFormSource.includes("text-xs font-bold sm:text-[13px]") && shortFormSource.includes("text-[10px] font-normal sm:text-[11px]"), "SK enquiry choice titles must stand out without changing option values.");
-assert(englishForm.includes('>Dog details</h3>') && englishForm.includes('>Contact details</h3>') &&
-  englishForm.includes('type="submit"') && englishForm.includes('>Continue</button>'), "EN two-step enquiry must show clear, native step controls.");
+assert(sharedLeadForm.includes("What kind of dog do you have?") && sharedLeadForm.includes("What number can we reach you on?") &&
+  sharedLeadForm.includes('type="submit"') && sharedLeadForm.includes('"Continue"'), "EN two-step enquiry must show clear, native step controls.");
 assert(applicationSource.includes("min-h-20") && !applicationSource.includes("min-h-24"), "Only application usage cards should be more compact.");
 
 
-assert(forms.includes('name="email"') && englishForm.includes('name="email"'), "Enquiry forms must offer optional email.");
-assert(forms.includes('LeadPhoneReceipt') && englishForm.includes('LeadPhoneReceipt'), "Receipts must display a submitted phone.");
+assert(forms.includes('name="email"') && !sharedLeadForm.includes('name="email"'), "Legacy/contact-question forms retain their email field and the first-visit form omits it.");
+assert(forms.includes('LeadPhoneReceipt') && sharedLeadForm.includes('LeadPhoneReceipt'), "Receipts must display a submitted phone.");
 const receiptSource = readFileSync(new URL("../src/components/site/LeadPhoneReceipt.tsx", import.meta.url), "utf8");
 const smsDelayMigration = readFileSync(new URL("../supabase/migrations/20261013_lead_sms_two_minute_delay.sql", import.meta.url), "utf8");
 assert(receiptSource.includes("smsQueued") && receiptSource.includes("SMS bude odoslaná na aktualizované číslo."), "Phone correction must confirm queued SMS or explain a previously sent SMS.");
-assert(stagedLeadSource.includes("Príde vám SMS potvrdenie o prijatí záujmu") && forms.includes("Príde vám SMS potvrdenie o prijatí záujmu") && englishForm.includes("You will receive an SMS confirmation") && !receiptSource.includes("približne o 2 minúty"), "Success copy must promise SMS receipt without timing.");
+assert(stagedLeadSource.includes("Príde vám SMS potvrdenie o prijatí záujmu") && forms.includes("Príde vám SMS potvrdenie o prijatí záujmu") && sharedLeadForm.includes("You will receive an SMS confirmation") && !receiptSource.includes("približne o 2 minúty"), "Success copy must promise SMS receipt without timing.");
 assert(smsDelayMigration.includes("new.created_at + interval '2 minutes'") && smsDelayMigration.includes("greatest(available_at,v_created_at+interval '2 minutes')"), "Queued lead SMS must retain the two-minute delay even after correction.");
 assert(smsDelayMigration.includes("new.form_type='lead'") && smsDelayMigration.includes("ELSE now()"), "Application SMS must not be delayed.");
 
@@ -578,7 +588,7 @@ assert(backend.includes('securityLimitV336') && backend.includes('securityAccess
 assert(backend.includes('--- KONTROLA ŠTENIATKA (ÚDAJE OD MAJITEĽA) ---') &&
   backend.includes("input.raw_payload") && backend.includes("'Šteniatko – kotercový kašeľ'"),
   "Operator notification must include the submitted puppy-check fields, not just the lead interest.");
-assert(backend.includes("/^\\+\\d{7,15}$/"), "Critical form check failed: web-form-submit phone regex is not the expected E.164 validation.");
+assert(backend.includes("/^\\+[1-9]\\d{6,14}$/"), "Critical form check failed: web-form-submit phone regex is not the expected E.164 validation.");
 assert(backend.includes("input.dry_run === true"), "Critical form check failed: backend dry-run smoke-test support is missing.");
 assert(backend.includes("correct_web_lead_phone_once") && backend.includes("phone_edit_token"), "Backend must implement the one-time phone correction.");
 

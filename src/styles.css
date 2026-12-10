@@ -1709,14 +1709,15 @@ body.site-brand:has(#top) #home-hero-learn-more:is(:hover, :active) {
 .lead-brand-live:not([data-puppy-landing]) [data-aria-compact-pricing] p[data-aria-bubble-greeting] {
   width: fit-content;
   max-width: 100%;
-  font-size: clamp(.6625rem, .58rem + .4vw, .6875rem);
-  letter-spacing: -.042em;
+  font-size: .8125rem;
+  letter-spacing: -.02em;
   padding-inline: .4375rem;
 }
 .lead-brand-live:not([data-puppy-landing]) [data-aria-compact-pricing] [data-aria-bubble-question="pricing"] {
   justify-self: end;
-  font-size: .6375rem;
-  padding-inline: .4375rem;
+  min-height: 44px;
+  font-size: .75rem;
+  padding-inline: .5rem;
   background-color: #fae3ef;
 }
 .lead-brand-live:not([data-puppy-landing]) [data-aria-compact-pricing] [data-aria-bubble-question="pricing"]:hover {
@@ -1724,18 +1725,18 @@ body.site-brand:has(#top) #home-hero-learn-more:is(:hover, :active) {
 }
 @media (min-width: 640px) {
   .lead-brand-live:not([data-puppy-landing]) [data-aria-compact-pricing] [data-aria-speech] {
-    width: 16.75rem;
+    width: 18rem;
     padding-inline: 12px;
   }
   .lead-brand-live:not([data-puppy-landing]) [data-aria-compact-pricing] p[data-aria-bubble-greeting] {
-    font-size: .725rem;
+    font-size: .875rem;
   }
 }
 @media (min-width: 1024px) {
   .lead-brand-live:not([data-puppy-landing]) [data-aria-compact-pricing] [data-aria-speech] {
-    flex: 0 0 30rem;
-    width: 30rem;
-    max-width: 30rem;
+    flex: 0 0 27rem;
+    width: 27rem;
+    max-width: 27rem;
     padding-inline: 24px;
   }
   .lead-brand-live:not([data-puppy-landing]) [data-aria-compact-pricing] p[data-aria-bubble-greeting] {
@@ -2261,9 +2262,9 @@ body:has([data-form-dialog], [data-aria-chat], [data-aria-panel], [data-stand-li
 @media (min-width: 640px) { .lead-brand-live #recenzie { padding-top: 3rem; padding-bottom: 2rem; } }
 @media (max-width: 639px) {
   .lead-brand-live[data-lead-ios-safari] [data-aria-lead-form-spacing] { margin-top: 10px; }
-  /* Keep the fixed helper available during browsing, never over the active contact form. */
-  .lead-brand-live[data-lead-form-occluded] [data-aria-guide]:not(:has([data-aria-chat], [data-aria-chat-lead], [data-aria-panel])) { visibility: hidden; }
 }
+/* Availability is driven by focus and the visual viewport. */
+[data-aria-guide][data-aria-launcher-suppressed] { visibility: hidden; }
 [data-cookie-compact] .lead-cookie-liquid { background-image: linear-gradient(145deg, rgba(255,255,255,.9), rgba(255,255,255,.55)), radial-gradient(ellipse at 5% 0%, #ffe1b5, transparent 70%), radial-gradient(ellipse at 95% 100%, #f8ddeb, transparent 70%); background-color: #fff; backdrop-filter: blur(12px); }
 
 /* Mobile consent: same choices and 44px targets, less vertical chrome.
@@ -2427,5 +2428,34 @@ main[data-marketing-section-rhythm="refined"] :is(h1, h2, h3, h4, h5, h6):not(:w
 @media (max-width: 639px) {
   .aria-brand-experiment.lead-brand-live:not([data-puppy-landing]) [data-aria-guide][data-aria-compact-pricing]:not(:has([data-aria-chat-lead], [data-aria-chat], [data-aria-panel])) {
     bottom: max(16px, calc(env(safe-area-inset-bottom, 0px) - 2px));
+  }
+  .lead-brand-live:not([data-puppy-landing]) [data-aria-compact-pricing] [data-aria-speech] {
+    width: min(100%, 16.75rem);
+    padding-inline: 4px;
+  }
+  .lead-brand-live:not([data-puppy-landing]) [data-aria-compact-pricing] p[data-aria-bubble-greeting] {
+    padding-inline: 3px;
+  }
+  .lead-brand-live [data-aria-mobile-minimized] [data-aria-chat-trigger] {
+    bottom: 0;
+    left: max(0px, calc(env(safe-area-inset-left, 0px) - 4px));
+    width: 48px;
+    height: 48px;
+  }
+}
+
+@media (max-width: 359px) {
+  .lead-brand-live:not([data-puppy-landing]) [data-aria-guide][data-aria-compact-pricing] {
+    padding-inline-end: max(4px, env(safe-area-inset-right, 0px));
+  }
+  .lead-brand-live:not([data-puppy-landing]) [data-aria-compact-pricing] [data-aria-message] {
+    padding-inline-start: 56px;
+  }
+  .lead-brand-live:not([data-puppy-landing]) [data-aria-compact-pricing]:not([data-aria-mobile-minimized]) [data-aria-chat-trigger] {
+    width: 56px;
+    height: 56px;
+  }
+  .lead-brand-live:not([data-puppy-landing]) [data-aria-compact-pricing] [data-aria-speech] {
+    padding-inline: 2px;
   }
 }

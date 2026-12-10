@@ -1,4 +1,6 @@
 import { useId, useState, type FormEvent } from "react";
+import { trackLeadFormProgress } from "@/lib/analytics";
+import { runFormTelemetry } from "@/lib/form-errors";
 import { correctInquiryPhone } from "@/lib/submit-inquiry";
 
 type CorrectionAuth = { id: number; token: string } | null;
@@ -7,10 +9,12 @@ export function LeadPhoneReceipt({
   initialPhone,
   correctionAuth,
   language = "sk",
+  trackingSource,
 }: {
   initialPhone: string;
   correctionAuth: CorrectionAuth;
   language?: "sk" | "en";
+  trackingSource?: string;
 }) {
   const inputId = useId();
   const [phone, setPhone] = useState(initialPhone);
@@ -35,6 +39,7 @@ export function LeadPhoneReceipt({
       setCorrected(true);
       setSmsQueued(result.smsQueued);
       setEditing(false);
+      if (trackingSource) runFormTelemetry(() => trackLeadFormProgress("lead_phone_corrected", trackingSource));
     } catch {
       setError(en
         ? "We could not save the correction. Please call us."

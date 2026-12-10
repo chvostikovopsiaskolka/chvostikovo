@@ -1,11 +1,11 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import type { PuppyCheckInput } from "@/lib/inquiry";
+import { EN_DAYCARE_ENQUIRY, INTRO_VISIT_VARIANT, type PuppyCheckInput } from "@/lib/inquiry";
 import { Check } from "lucide-react";
 import { currentSourceRef } from "@/lib/tracking-sanitization";
 import { useFormProgress } from "@/lib/form-progress";
 import { submitInquiry } from "@/lib/submit-inquiry";
 import { getTrafficAttribution } from "@/lib/traffic-source";
-import { trackFormSubmit, trackMetaFormConversion } from "@/lib/analytics";
+import { trackFormSubmit, trackLeadFormProgress, trackMetaFormConversion } from "@/lib/analytics";
 import { startFormAttempt, trackCookielessInteraction } from "@/lib/cookieless-interactions";
 import { InquirySubmissionError, reportInquiryError, runFormTelemetry, inquiryDiagnosticSuffix } from "@/lib/form-errors";
 import { phoneFromForm } from "@/lib/phone";
@@ -22,7 +22,7 @@ export const LEAD_STEP_INTERESTS = [
   { value: "Mám záujem využívať škôlku občasne", lines: ["Mám záujem", "občasne", "využívať škôlku"] },
 ] as const;
 
-export function LeadStepForm({ trackingSource, onSent, compact = false, hideContactDescription = false, chatReceipt = false, presetInterest, puppyCheck, language = "sk" }: { trackingSource: string; onSent?: () => void; questionInHeading?: boolean; compact?: boolean; hideContactDescription?: boolean; chatReceipt?: boolean; presetInterest?: string | undefined; ariaPreview?: boolean; puppyCheck?: PuppyCheckInput | undefined; language?: "sk" | "en" }) {
+export function LeadStepForm({ trackingSource, onSent, compact = false, chatReceipt = false, presetInterest, puppyCheck, language = "sk" }: { trackingSource: string; onSent?: () => void; questionInHeading?: boolean; compact?: boolean; chatReceipt?: boolean; presetInterest?: string | undefined; ariaPreview?: boolean; puppyCheck?: PuppyCheckInput | undefined; language?: "sk" | "en" }) {
   const t = (sk:string,en:string) => language === "en" ? en : sk;
   const formId = useId();
   const formRef = useRef<HTMLFormElement>(null);
@@ -31,7 +31,7 @@ export function LeadStepForm({ trackingSource, onSent, compact = false, hideCont
   const [step, setStep] = useState<1 | 2>(fixedContact ? 2 : 1);
   // No contact inputs exist in the DOM before an intentional step or a completed puppy check.
   const [contactStarted, setContactStarted] = useState(fixedContact);
-  const selectedInterest = presetInterest || LEAD_STEP_INTERESTS[0].value;
+  const selectedInterest = presetInterest || (language === "en" ? EN_DAYCARE_ENQUIRY : LEAD_STEP_INTERESTS[0].value);
   // Share the breed input across the two steps, including the editable puppy prefill.
   const [breed, setBreed] = useState(puppyCheck?.dog_breed ?? "");
   const [sent, setSent] = useState(false);
@@ -39,6 +39,14 @@ export function LeadStepForm({ trackingSource, onSent, compact = false, hideCont
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const formStarted = useRef(false);
+  const submissionInFlight = useRef(false);
+  const continued = useRef(false);
+  const stepHeading = useRef<HTMLHeadingElement>(null);
+
+  function moveToStep(next: 1 | 2) {
+    setStep(next);
+    window.requestAnimationFrame(() => stepHeading.current?.focus({ preventScroll: true }));
+  }
   const progress = useFormProgress(trackingSource, language);
 
   // Only older engines need a class fallback for the scoped :has() rules.
@@ -58,30 +66,46 @@ export function LeadStepForm({ trackingSource, onSent, compact = false, hideCont
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (loading) return;
+    if (submissionInFlight.current) return;
     const form = event.currentTarget;
     // Read the actual form: browser autofill can omit the React onChange event.
-    const breedValue = String(new FormData(form).get("plemeno") || "").trim();
+    const breedValue = step === 1 || fixedContact
+      ? String(new FormData(form).get("plemeno") || "").trim()
+      : breed;
     if (!breedValue) { setError(t("Vyplňte plemeno psíka.", "Enter your dog’s breed.")); return; }
     if (breedValue !== breed) setBreed(breedValue);
     if (step === 1) {
       trackStart();
       setError(null);
       setContactStarted(true);
-      setStep(2);
+      moveToStep(2);
+      if (!continued.current) {
+        continued.current = true;
+        runFormTelemetry(() => trackLeadFormProgress("lead_form_continue", trackingSource));
+      }
       return;
     }
-    const attemptId = language === "en" ? startFormAttempt(trackingSource, language) : startFormAttempt(trackingSource);
+    const attemptId = startFormAttempt(trackingSource, language);
     progress.markAttempt();
+    const phoneInput = form.querySelector<HTMLInputElement>('input[name="telefon"]');
+    let phone: string;
+    try {
+      phone = phoneFromForm(form, phoneInput?.id ?? "");
+    } catch {
+      void trackCookielessInteraction("form_error", trackingSource + ":phone_normalization", language, attemptId);
+      setError(t("Zadajte platné telefónne číslo.", "Enter a valid phone number."));
+      phoneInput?.focus();
+      return;
+    }
+    submissionInFlight.current = true;
     setLoading(true);
     setError(null);
     try {
-      const fields = new FormData(form);
-      const phone = phoneFromForm(form, `lead-step-${formId}-tel`);
       const attribution = getTrafficAttribution();
       const source_ref = currentSourceRef("/");
       const result = await submitInquiry({
         typ: "informacie",
+        lead_variant: INTRO_VISIT_VARIANT,
         consent: true,
         source_ref,
         landing_page: attribution.landing_page,
@@ -92,12 +116,9 @@ export function LeadStepForm({ trackingSource, onSent, compact = false, hideCont
         utm_term: attribution.term,
         utm_content: attribution.content,
         cta_source: trackingSource,
-        meno: String(fields.get("meno") || "").trim(),
         telefon: phone,
-        email: String(fields.get("email") || "").trim() || undefined,
         zaujem: selectedInterest,
         plemeno: breedValue,
-        ...(String(fields.get("pohlavie") || "") ? { pohlavie: String(fields.get("pohlavie")) as "male" | "female" } : {}),
         ...(puppyCheck ? { puppy_check: { ...puppyCheck, dog_breed: breedValue || undefined } } : {}),
       }, attemptId);
       void trackCookielessInteraction("form_submit", trackingSource, language, attemptId);
@@ -123,6 +144,7 @@ export function LeadStepForm({ trackingSource, onSent, compact = false, hideCont
         ? t("Odoslanie formulára zlyhalo, ale váš kontakt sme zachovali. Ozveme sa vám.","Submission failed, but we saved your contact details. We will get in touch.")
         : t("Odoslanie zlyhalo. Skúste to znova alebo nám zavolajte.","Submission failed. Try again or call us."));
     } finally {
+      submissionInFlight.current = false;
       setLoading(false);
     }
   }
@@ -139,7 +161,7 @@ export function LeadStepForm({ trackingSource, onSent, compact = false, hideCont
           {t("Váš záujem sme prijali. Príde vám SMS potvrdenie o prijatí záujmu.","We received your enquiry. You will receive an SMS confirmation.")}
         </p>
         </>}
-        {receipt && <LeadPhoneReceipt initialPhone={receipt.phone} correctionAuth={receipt.auth} language={language} />}
+        {receipt && <LeadPhoneReceipt initialPhone={receipt.phone} correctionAuth={receipt.auth} language={language} trackingSource={trackingSource} />}
         {!chatReceipt && <div data-lead-success-links className="mt-2 flex flex-wrap justify-center gap-3 text-sm font-semibold text-forest">
           <a href={t("/#podmienky","/en/dog-daycare-kosice#requirements")} onClick={() => void trackCookielessInteraction("success_conditions_click", trackingSource, language)} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-forest/20 bg-white px-4 py-2 text-forest shadow-sm hover:bg-secondary/55 focus-visible:outline-2 focus-visible:outline-coral">{t("Podmienky prijatia","Admission requirements")}</a>
           <a href={t("/#cennik","/en/dog-daycare-kosice#pricing")} onClick={() => void trackCookielessInteraction("success_pricing_click", trackingSource, language)} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-forest/20 bg-white px-4 py-2 text-forest shadow-sm hover:bg-secondary/55 focus-visible:outline-2 focus-visible:outline-coral">{t("Cenník","Prices")}</a>
@@ -171,47 +193,36 @@ export function LeadStepForm({ trackingSource, onSent, compact = false, hideCont
         </div>
       </div>
 
-      {!fixedContact && <div hidden={step !== 1} data-lead-dog-step className={step === 1 ? "space-y-3" : "hidden"}>
-        <h3 className="font-display text-lg font-bold leading-snug text-forest sm:text-xl">{t("Údaje o psíkovi","Dog details")}</h3>
-        <InquiryDogFields language={language} idPrefix={`lead-step-${formId}`} breed={breed} onBreedChange={(event) => setBreed(event.target.value)} />
+      {!fixedContact && <fieldset hidden={step !== 1} disabled={step !== 1} data-lead-dog-step className={step === 1 ? "min-w-0 space-y-3 border-0 p-0" : "hidden"}>
+        <h3 ref={step === 1 ? stepHeading : undefined} tabIndex={-1} className="font-display text-lg font-bold leading-snug text-forest sm:text-xl">{t("Akého psíka máte?", "What kind of dog do you have?")}</h3>
+        <InquiryDogFields includeSex={false} language={language} idPrefix={`lead-step-${formId}`} breed={breed} onBreedChange={(event) => setBreed(event.target.value)} />
         {step === 1 && <>
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           <button type="submit" className="btn-coral min-h-12 w-full px-4 py-3 font-bold">{t("Pokračovať","Continue")}</button>
         </>}
-      </div>}
+      </fieldset>}
 
       {contactStarted && <fieldset data-lead-contact-step disabled={step !== 2} hidden={step !== 2} className={step === 2 ? "min-w-0 space-y-3.5 border-0 p-0" : "hidden"}>
-        <h3 className="font-display text-lg font-bold leading-snug text-forest sm:text-xl">{t("Kontaktné údaje","Contact details")}</h3>
+        <h3 ref={step === 2 ? stepHeading : undefined} tabIndex={-1} className="font-display text-lg font-bold leading-snug text-forest sm:text-xl">{t("Na akom čísle vás zastihneme?", "What number can we reach you on?")}</h3>
         {puppyCheck && (
           <p data-puppy-check-disclosure className="text-xs leading-relaxed text-forest/75">
             {t("Výsledok kontroly odošleme spolu s kontaktom až po potvrdení formulára.","We send the check results with your contact details only when you confirm the form.")}
           </p>
         )}
-        {!hideContactDescription && <p className="text-sm leading-relaxed text-forest/70">
-          {t("Nechajte nám kontakt a ozveme sa vám ohľadom vášho záujmu.","Leave your contact details and we will get in touch.")}
+        {!fixedContact && <p className="text-sm leading-relaxed text-forest/70">
+          {t("Ozveme sa vám, porozprávame sa o vašom psíkovi a dohodneme si ďalší postup.", "We’ll call to talk about your dog and agree on the next steps.")}
         </p>}
-        {fixedContact && <InquiryDogFields language={language} idPrefix={`lead-step-${formId}`} breed={breed} onBreedChange={(event) => setBreed(event.target.value)} />}
-        <div data-inquiry-owner-row className="grid min-w-0 grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] items-end gap-2 sm:grid-cols-2">
-          <div className="min-w-0">
-            <label className="label-sm" htmlFor={`lead-step-${formId}-meno`}>{t("Meno majiteľa *","Owner’s name *")}</label>
-            <input id={`lead-step-${formId}-meno`} name="meno" autoComplete="name" required className="field min-w-0 w-full" placeholder={t("Vaše meno","Your name")} />
-          </div>
-          <PhoneField className="min-w-0 [&_select]:px-1 [&_input]:px-1.5 sm:[&_select]:px-2 [&_input]:min-w-0" id={`lead-step-${formId}-tel`} name="telefon" language={language} label={t("Telefón *","Phone *")} />
-        </div>
-        <div>
-          <label className="label-sm" htmlFor={`lead-step-${formId}-email`}>{t("E-mail (nepovinné)","Email (optional)")}</label>
-          <input id={`lead-step-${formId}-email`} name="email" type="email" autoComplete="email" maxLength={254} className="field" placeholder={t("vas@email.sk","you@example.com")} />
-          <p className="mt-1 text-xs text-forest/65">{t("Pre prípad, že sa vám nebudeme vedieť dovolať.","In case we cannot reach you by phone.")}</p>
-        </div>
+        {fixedContact && <InquiryDogFields includeSex={false} language={language} idPrefix={`lead-step-${formId}`} breed={breed} onBreedChange={(event) => setBreed(event.target.value)} />}
+        <PhoneField id={`lead-step-${formId}-tel`} name="telefon" language={language} label={t("Telefónne číslo *", "Phone number *")} />
         <PrivacyConsentCheckbox language={language} />
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         <div className={puppyCheck || fixedContact ? "grid grid-cols-1 gap-2" : "grid grid-cols-[auto_minmax(0,1fr)] gap-2"}>
-          {!puppyCheck && !fixedContact && <button type="button" onClick={() => { setError(null); setStep(1); }} disabled={loading}
+          {!puppyCheck && !fixedContact && <button type="button" onClick={() => { setError(null); moveToStep(1); }} disabled={loading}
             className="min-h-12 rounded-full border border-forest/20 px-4 font-semibold text-forest hover:bg-secondary/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-coral">
             {t("Späť","Back")}
           </button>}
-          <button type="submit" disabled={loading} className="btn-coral min-h-12 min-w-0 px-4 py-3 font-bold disabled:opacity-60">
-            {loading ? t("Odosielam…","Sending…") : t("Odoslať záujem","Send enquiry")}
+          <button type="submit" disabled={loading} className="btn-coral min-h-12 min-w-0 px-2 py-2 text-sm font-bold leading-tight disabled:opacity-60 sm:px-4 sm:text-base">
+            {loading ? t("Odosielam…","Sending…") : t("Mám záujem o úvodnú návštevu", "I’m interested in a first visit")}
           </button>
         </div>
       </fieldset>}
