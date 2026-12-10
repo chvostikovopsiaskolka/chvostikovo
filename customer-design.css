@@ -4063,3 +4063,38 @@ html[data-bella-redesign].customer-design.booking-dock-v485[data-dock-screen=pas
 html[data-bella-redesign].overview-pilot-active-v457.customer-design:has(#bookingTab:not(.hidden):not([inert])>#bookingPickerV37[data-bellin-inline]) #appView.app{height:auto!important;min-height:100dvh!important;max-height:none!important;padding-bottom:calc(78px + env(safe-area-inset-bottom))!important}
 html[data-bella-redesign].overview-pilot-active-v457.customer-design #bookingTab:not(.hidden):has(>#bookingPickerV37[data-bellin-inline]){height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}
 html[data-bella-redesign].customer-design #bookingTab:has(>#bookingPickerV37[data-bellin-inline])> *{flex-shrink:0}
+
+/* Bellin pilot: one scrollable overview and a fixed profile above the nav.
+   Compact spacing: existing 12px divided by 1.618, rounded to 8px. */
+html[data-bella-redesign].customer-design:has(#bookingTab:not(.hidden)>[data-bellin-inline]){
+ --bellin-compact-gap:8px;
+ --bellin-dock-base:var(--bellin-nav-offset,calc(66px + max(8px,env(safe-area-inset-bottom))));
+ --bellin-dock-inset:calc(var(--bellin-dock-base) + var(--bellin-compact-gap));
+ --bellin-dock-content-inset:calc(var(--bellin-dock-inset) + var(--bellin-profile-height,220px) + var(--bellin-compact-gap));
+}
+html[data-bella-redesign].overview-pilot-active-v457.customer-design:has(#bookingTab:not(.hidden)>#bookingPickerV37[data-bellin-inline]) #appView.app{
+ height:100dvh!important;max-height:100dvh!important;padding-bottom:0!important;box-sizing:border-box;
+}
+html[data-bella-redesign].overview-pilot-active-v457.customer-design #bookingTab:not(.hidden):has(>#bookingPickerV37[data-bellin-inline]){
+ height:calc(100dvh - max(8px,env(safe-area-inset-top)) - var(--bellin-dock-content-inset))!important;
+ overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;
+ scroll-padding-block:8px;scrollbar-width:none;
+}
+html[data-bella-redesign].customer-design #bookingTab:has(>[data-bellin-inline])::-webkit-scrollbar{display:none}
+html[data-bella-redesign].customer-design #bookingTab:not(.hidden)>#customerNoticeOverviewV376{
+ --bellin-compact-gap:8px;
+ margin-block:0!important;
+}
+html[data-bella-redesign].customer-design #bookingTab:not(.hidden):has(>[data-bellin-inline]){gap:var(--bellin-compact-gap)}
+html[data-bella-redesign].customer-design #bookingTab:not(.hidden)>#customerNoticeOverviewV376 .customer-notice-carousel-v376{column-gap:var(--bellin-compact-gap)}
+html[data-bella-redesign].customer-design #bookingTab:not(.hidden):has(>[data-bellin-inline])>#bookingDogProfile[data-passport-overview]{
+ position:fixed!important;inset:auto 0 var(--bellin-dock-inset) 0!important;
+ margin-inline:auto!important;width:var(--bella-shell-width)!important;box-sizing:border-box;
+ z-index:170;max-height:max(128px,calc(70dvh - var(--bellin-dock-inset)));overflow:auto;
+ overscroll-behavior:contain;
+}
+html[data-bella-redesign].customer-design #bookingTab:not(.hidden):has(>[data-bellin-inline])>#bookingDogProfile[data-passport-overview]>*{flex-shrink:0}
+html[data-bella-redesign].customer-design #bookingPickerV37[data-bellin-inline] #bellaAriaDock{
+ position:fixed!important;inset:auto 0 var(--bellin-dock-content-inset) 0!important;
+ margin:0 auto!important;width:var(--bella-shell-width)!important;z-index:171;
+}
