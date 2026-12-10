@@ -90,7 +90,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const passportPage=page.locator('#customerPassportPageV500');
  const passportNav=passportTrigger;
  await passportTrigger.waitFor({state:'visible'});
- await page.locator('#bookingTab > #bookingPickerV37[data-bellin-inline]').waitFor({state:'visible'});
+ await page.locator('#bookingTab > #bellaOverviewScrollV454 > #bookingPickerV37[data-bellin-inline]').waitFor({state:'visible'});
  assert.equal(await page.locator('#bookingDogProfile .passport-overview-status').count(),0,'Overview has no vaccination strip');
  assert.match(await passportNav.innerText(),/Preukaz psíka/);
  await page.evaluate(()=>document.fonts.ready);
@@ -343,15 +343,15 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.evaluate(()=>{window.__calendarTestNowV442='2026-11-29T08:00:00.000Z';renderAll();});
  assert.equal(await page.evaluate(()=>window.customerOverviewBookingGuidanceV442().next.text),'Rezervujte dnes do 20:00.');
  await page.evaluate(()=>{window.__calendarTestNowV442='2026-11-28T08:00:00.000Z';renderAll();});
- const inline=page.locator('#bookingTab > #bookingPickerV37[data-bellin-inline]');
+ const inline=page.locator('#bookingTab > #bellaOverviewScrollV454 > #bookingPickerV37[data-bellin-inline]');
  await inline.waitFor({state:'visible'});
  const profileTop=await page.locator('#bookingDogProfile').evaluate(el=>el.getBoundingClientRect().top);
  const calendarTop=await inline.evaluate(el=>el.getBoundingClientRect().top);
- await page.evaluate(()=>{const spacer=document.createElement('div');spacer.id='scrollFixture';spacer.style.height='800px';$('bookingTab').append(spacer);$('bookingTab').scrollTop=$('bookingTab').scrollHeight;});
- await page.waitForFunction(()=>$('bookingTab').scrollTop>100&&window.scrollY===0);
+ await page.evaluate(()=>{const spacer=document.createElement('div');spacer.id='scrollFixture';spacer.style.height='800px';$('bellaOverviewScrollV454').append(spacer);$('bellaOverviewScrollV454').scrollTop=$('bellaOverviewScrollV454').scrollHeight;});
+ await page.waitForFunction(()=>$('bellaOverviewScrollV454').scrollTop>100&&window.scrollY===0);
  assert(Math.abs(await page.locator('#bookingDogProfile').evaluate(el=>el.getBoundingClientRect().top)-profileTop)<=1,'the portrait stays fixed above navigation while Overview scrolls');
  assert(await inline.evaluate((el,top)=>el.getBoundingClientRect().top<top-100,calendarTop),'the existing calendar genuinely scrolls independently of the portrait');
- await page.evaluate(()=>{$('scrollFixture').remove();$('bookingTab').scrollTop=0;});
+ await page.evaluate(()=>{$('scrollFixture').remove();$('bellaOverviewScrollV454').scrollTop=0;});
  assert.equal(await page.locator('#navBooking').getAttribute('aria-current'),'page','inline calendar remains on Overview');
  assert.equal(await page.locator('#bellaReservationsDock').getAttribute('aria-current'),null);
  const tile459=page.locator('.booking-day-v37[data-date="2026-11-30"]');if(!(await tile459.getAttribute('class')).includes('selected'))await tile459.click();
