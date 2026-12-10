@@ -309,3 +309,5 @@ export const FAQ = [
 ];
 
 
+
+export const PAID_ARIA_GREETING = "Ahoj, opýtaj sa ma, čo ťa zaujíma o škôlke.";

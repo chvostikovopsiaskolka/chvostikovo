@@ -1,3 +1,4 @@
+import { PAID_ARIA_GREETING } from "@/content/site";
 import { Component, lazy, Suspense, useEffect, useId, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from "react";
 import { BookOpen, Euro, Menu, PawPrint, ShieldCheck, UsersRound, X, ArrowRight } from "lucide-react";
 import { AriaReturnToTop } from "./AriaReturnToTop";
@@ -712,8 +713,9 @@ export function AriaLeadAssistant({
                     {leadChat ? (
                       <>
                         <p data-aria-bubble-greeting className="rounded-[14px_14px_14px_5px] bg-white/90 px-2 py-1.5 font-display font-medium text-[#26322b] shadow-sm">
-                          Ahoj, volám sa <strong className="font-extrabold text-coral-dark">Aria.</strong>
-                          {minimizeOutsideHero ? <>{" "}<strong className="font-extrabold">Čo ťa zaujíma?</strong></> : compactPricingLauncher ? <>{" "}<strong className="font-extrabold">Čo ťa zaujíma o škôlke?</strong></> : <>{" "}<strong className="font-extrabold sm:hidden">Čo ťa zaujíma?</strong><strong className="hidden font-extrabold sm:inline">Čo ťa zaujíma v našej škôlke?</strong></>}
+                          {minimizeOutsideHero ? PAID_ARIA_GREETING :
+                            <>Ahoj, volám sa <strong className="font-extrabold text-coral-dark">Aria.</strong>
+                            {compactPricingLauncher ? <>{" "}<strong className="font-extrabold">Čo ťa zaujíma o škôlke?</strong></> : <>{" "}<strong className="font-extrabold sm:hidden">Čo ťa zaujíma?</strong><strong className="hidden font-extrabold sm:inline">Čo ťa zaujíma v našej škôlke?</strong></>}</>}
                         </p>
                         <div data-aria-bubble-choices className={"mt-1.5 grid gap-1.5 " + (compactPricingLauncher ? (desktopRequirements ? "grid-cols-1 lg:grid-cols-2" : "grid-cols-1") : "grid-cols-2")}>
                           <button type="button" data-aria-bubble-question="pricing" onClick={() => openChat("pricing")}
@@ -840,7 +842,7 @@ export function AriaLeadAssistant({
         {(guidedChatPreview || leadChat) && (chatActivated || leadChat) && (
           <AriaChatBoundary open={chatOpen} onClose={closeTrackedChat}>
             <Suspense fallback={null}>
-              <AriaGuidedChat open={chatOpen} initialQuestionId={requestedChatQuestion} dockless={leadChat} briskTyping={compactPricingLauncher} portraitSrc={portraitSrc} hidePuppyQuestion={hidePuppyQuestion}
+              <AriaGuidedChat open={chatOpen} initialQuestionId={requestedChatQuestion} dockless={leadChat} compactGreeting={minimizeOutsideHero} briskTyping={compactPricingLauncher} portraitSrc={portraitSrc} hidePuppyQuestion={hidePuppyQuestion}
                 trackingPrefix={trackingPrefix === "lead_landing_aria" ? "lead_landing_aria_chat" : hidePuppyQuestion ? trackingPrefix + "_chat" : "aria_preview_v3_chat"}
                 formPrefix={trackingPrefix === "lead_landing_aria" ? "lead_landing_aria_chat" : hidePuppyQuestion ? trackingPrefix + "_chat" : "aria_preview_chat"}
                 onClose={closeTrackedChat} />

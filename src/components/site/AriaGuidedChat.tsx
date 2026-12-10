@@ -1,3 +1,4 @@
+import { PAID_ARIA_GREETING } from "@/content/site";
 import { DAYCARE_VISIT_HOURS_SK, FIRST_VISIT_QUESTION, FIRST_VISIT_STEPS_SK } from "@/content/site";
 import { useEffect, useId, useRef, useState } from "react";
 import { ChvostikovoPaw } from "./ChvostikovoPaw";
@@ -91,9 +92,10 @@ const chatQuestions: Question[] = [
   },
 ];
 
-export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefix, formPrefix, dockless = false, briskTyping = false, portraitSrc = ARIA_HEAD_DATA_URI, hidePuppyQuestion = false }: {
+export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefix, formPrefix, dockless = false, compactGreeting = false, briskTyping = false, portraitSrc = ARIA_HEAD_DATA_URI, hidePuppyQuestion = false }: {
   open: boolean; onClose: () => void; initialQuestionId: "pricing" | "requirements" | null;
-  trackingPrefix: string; formPrefix: string; dockless?: boolean; briskTyping?: boolean; portraitSrc?: string; hidePuppyQuestion?: boolean;
+  trackingPrefix: string; formPrefix: string; dockless?: boolean;
+  compactGreeting?: boolean; briskTyping?: boolean; portraitSrc?: string; hidePuppyQuestion?: boolean;
 }) {
   function track(action: string) {
     // Never send free-text, names, phone numbers or emails in behavioural events.
@@ -103,7 +105,7 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
   const [answered, setAnswered] = useState<string[]>([]);
   const [typingId, setTypingId] = useState<number | null>(null);
   const [typedLength, setTypedLength] = useState(0);
-  const introText = dockless ? "Ahoj, volám sa Aria. Čo ťa zaujíma o našej škôlke?" : "Ahoj, volám sa Aria. Čo ťa zaujíma o našej škôlke? Haf! 🐾";
+  const introText = compactGreeting ? PAID_ARIA_GREETING : dockless ? "Ahoj, volám sa Aria. Čo ťa zaujíma o našej škôlke?" : "Ahoj, volám sa Aria. Čo ťa zaujíma o našej škôlke? Haf! 🐾";
   const [introLength, setIntroLength] = useState(0);
   const [introComposing, setIntroComposing] = useState(true);
   useEffect(() => {
@@ -333,7 +335,7 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
             <img src={portraitSrc} alt="" width={36} height={36} className="size-9 shrink-0 object-contain" />
             <div id={chatId + "-intro"} className="max-w-[87%] rounded-[20px_20px_20px_6px] bg-white px-3 py-3 text-[13px] leading-relaxed text-[#26322b] shadow-sm sm:text-sm">
               <span className="sr-only">{introText}</span>
-              <span aria-hidden="true">{introComposing ? <span data-aria-intro-composing className="inline-flex items-center gap-1"><span className={dockless ? "aria-composing-dot size-1.5 rounded-full bg-[#9e336f]" : "size-1.5 motion-safe:animate-bounce rounded-full bg-[#9e336f]"} /><span className={dockless ? "aria-composing-dot size-1.5 rounded-full bg-[#9e336f] [animation-delay:160ms]" : "size-1.5 motion-safe:animate-bounce rounded-full bg-[#9e336f] [animation-delay:120ms]"} /><span className={dockless ? "aria-composing-dot size-1.5 rounded-full bg-[#9e336f] [animation-delay:320ms]" : "size-1.5 motion-safe:animate-bounce rounded-full bg-[#9e336f] [animation-delay:240ms]"} /></span> : dockless ? renderChatText("Ahoj, volám sa **Aria.** **Čo ťa zaujíma o našej škôlke?**", introLength) : introText.slice(0, introLength)}</span>
+              <span aria-hidden="true">{introComposing ? <span data-aria-intro-composing className="inline-flex items-center gap-1"><span className={dockless ? "aria-composing-dot size-1.5 rounded-full bg-[#9e336f]" : "size-1.5 motion-safe:animate-bounce rounded-full bg-[#9e336f]"} /><span className={dockless ? "aria-composing-dot size-1.5 rounded-full bg-[#9e336f] [animation-delay:160ms]" : "size-1.5 motion-safe:animate-bounce rounded-full bg-[#9e336f] [animation-delay:120ms]"} /><span className={dockless ? "aria-composing-dot size-1.5 rounded-full bg-[#9e336f] [animation-delay:320ms]" : "size-1.5 motion-safe:animate-bounce rounded-full bg-[#9e336f] [animation-delay:240ms]"} /></span> : dockless && !compactGreeting ? renderChatText("Ahoj, volám sa **Aria.** **Čo ťa zaujíma o našej škôlke?**", introLength) : introText.slice(0, introLength)}</span>
             </div>
           </div>
 

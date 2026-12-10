@@ -19,7 +19,7 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
   const t = (sk: string, en: string) => language === "en" ? en : sk;
   const desktopSource = t("hero_desktop_inline", "en_hero_desktop_inline");
   const mobileSource = t("home_hero_interest_mobile", "en_hero_mobile_form");
-  const visitCta = t("Dohodnúť si úvodnú návštevu", "Arrange a first visit");
+  const visitCta = t("Dohodnite si úvodnú návštevu", "Arrange a first visit");
   const visitNote = t("Úvodná návšteva je bezplatná.", "The first visit is free.");
   function openInquiry(source: string) {
     trackMarketingInteraction("inquiry_cta", source, visitCta);

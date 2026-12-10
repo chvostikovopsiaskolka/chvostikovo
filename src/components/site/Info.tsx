@@ -225,7 +225,7 @@ export function DaycarePricingCards({ campaign = false, language = "sk", onInter
           {item.highlight ? <>{Number.parseInt(item.price, 10) / 10}&nbsp;€</> : item.price.replace(" ", "\u00a0")}<span>{en ? " / day" : " / deň"}</span>
         </p>
         <button type="button" className="daycare-price-cta" data-daycare-price-cta={plan} onClick={() => onInterest(plan)}>
-          <span>{en ? "Free first visit" : "Bezplatná návšteva"}</span>
+          <span>{en ? "Free first visit" : "Mám záujem"}</span>
           <span className="daycare-price-cta-arrow" aria-hidden="true"><ArrowRight size={17} /></span>
         </button>
         <div data-daycare-included className="daycare-price-included">
@@ -258,7 +258,7 @@ export function Pricing({ interestMode = false, homeLayout = false, language = "
   const [pricingSource, setPricingSource] = useState("");
   const openPricing = (plan: "single" | "pass") => {
     const source = `${language === "en" ? "en" : "home"}_pricing_interest_${plan}`;
-    trackMarketingInteraction("inquiry_cta", source, language === "en" ? "Free first visit" : "Bezplatná návšteva");
+    trackMarketingInteraction("inquiry_cta", source, language === "en" ? "Free first visit" : "Mám záujem");
     void trackCookielessInteraction("inquiry_cta", source, language);
     setPricingSource(source);
     setOpen(true);

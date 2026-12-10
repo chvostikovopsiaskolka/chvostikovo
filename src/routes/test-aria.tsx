@@ -185,7 +185,7 @@ export function AriaPreviewPage() {
   }
 
   function openLeadModal(source: string) {
-    trackMarketingInteraction("inquiry_cta", source, "Bezplatná návšteva");
+    trackMarketingInteraction("inquiry_cta", source, "Mám záujem");
     void trackCookielessInteraction("inquiry_cta", source);
     setAriaPreset(undefined);
     setPuppyCheck(undefined);
@@ -528,7 +528,7 @@ export function AriaPreviewPage() {
           <div data-aria-hero-content className={"relative w-full shrink-0" + (!isLiveLead ? " z-10" : "")}>
             <div className={isLiveLead ? "relative z-10 mx-auto w-full max-w-4xl px-4 pb-1 pt-1 sm:pb-4 sm:pt-5 lg:max-w-5xl lg:pt-7" : "mx-auto w-full max-w-4xl px-4 pb-3 pt-4 sm:pb-4 sm:pt-5 lg:pt-7"}>
             <div data-lead-hero-grid={isLiveLead || undefined} className="w-full min-w-0 text-center">
-              {/* Screenshot hierarchy: H1, four schoolmates, badge, liquid copy, reviews. */}
+              {/* Paid: heading, benefits, photos, visit CTA, proof. Preview stays separate. */}
               <div aria-hidden="true" data-aria-hero-heading-spacer className={isLiveLead ? "h-1 sm:h-5" : "h-[14px] sm:h-5"} />
               <h1 data-marketing-hero-title={isLiveLead || undefined} className={(isLiveLead ? "mt-3 translate-y-0 " : "mt-3 ") + "text-[38px] leading-[1.07] tracking-[-0.03em] text-forest sm:text-5xl sm:leading-[1.06] lg:mt-1 lg:text-[58px] lg:leading-[1.05]"}>
                 {isLiveLead ? <>
@@ -544,15 +544,15 @@ export function AriaPreviewPage() {
                 </>}
               </h1>
 
-              <div data-aria-service-group className={isLiveLead ? "relative mx-auto mt-4 w-fit max-w-full sm:mt-5" : "relative mx-auto mt-[64px] w-fit max-w-full sm:mt-[72px] lg:mt-[110px]"}>
+              {!isLiveLead && <div data-aria-service-group className="relative mx-auto mt-[64px] w-fit max-w-full sm:mt-[72px] lg:mt-[110px]">
                 {/* Four schoolmates rest directly above the badge as in the reference. */}
-                {!isLiveLead && <div data-aria-hero-dogs className="pointer-events-none absolute inset-x-0 bottom-full z-10 lg:inset-x-auto lg:left-1/2 lg:w-[460px] lg:-translate-x-1/2">
+                <div data-aria-hero-dogs className="pointer-events-none absolute inset-x-0 bottom-full z-10 lg:inset-x-auto lg:left-1/2 lg:w-[460px] lg:-translate-x-1/2">
                   <SchoolmatesFormCrown compact desktopWide />
-                </div>}
+                </div>
                 <p data-aria-service-badge className="inline-flex max-w-full items-center justify-center rounded-full bg-coral px-2.5 py-2 text-center font-display text-[8px] font-bold uppercase leading-tight tracking-[0.015em] text-white shadow-card min-[390px]:px-3 min-[390px]:text-[9.5px] sm:px-5 sm:py-2.5 sm:text-sm">
-                  {isLiveLead ? "Psia škôlka v Košiciach pre stredné a veľké psy" : "Denné stráženie stredných a veľkých psíkov"}
+                  Denné stráženie stredných a veľkých psíkov
                 </p>
-              </div>
+              </div>}
 
               {isLiveLead && <div data-lead-hero-pills className="mx-auto mt-2 flex max-w-md flex-wrap justify-center gap-1">
                 {["Celodenný dohľad", "Vlastný výbeh", "Od 20 € / deň"].map((text,i) => <span key={text} data-lead-hero-pill={i+1} className="rounded-full bg-[#f8ddeb] px-2 py-1 font-display text-[10px] font-semibold leading-tight text-forest">{text}</span>)}
@@ -574,6 +574,13 @@ export function AriaPreviewPage() {
                 <strong className="font-extrabold text-forest">Kým vy pracujete</strong>, váš psík môže <strong className="font-extrabold text-forest">tráviť deň s kamošmi</strong>, užije si <strong className="font-extrabold text-forest">pohyb, hry, oddych</strong> aj pozornosť pod <strong className="font-extrabold text-forest">celodenným dohľadom</strong>.
               </p>
               )}
+              {isLiveLead && <div data-lead-hero-action className="mx-auto w-full max-w-[320px]">
+                <a className="hero-cta-primary flex w-full items-center justify-center font-display font-bold" data-paid-hero-form-jump
+                  href="#aria-hero-form" onClick={() => {
+                    trackMarketingInteraction("inquiry_cta", "lead_landing_hero_form_jump", "Dohodnite si úvodnú návštevu");
+                    void trackCookielessInteraction("inquiry_cta", "lead_landing_hero_form_jump", "sk");
+                  }}>Dohodnite si úvodnú návštevu</a>
+              </div>}
             </div>
           </div>
             {isLiveLead ? <>
