@@ -94,8 +94,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.match(await passportNav.innerText(),/Preukaz psíka/);
  await page.evaluate(()=>document.fonts.ready);
  if(dogs===1){
-  const photo=await page.locator('#bookingDogAvatar').boundingBox(),name=await page.locator('#designDogName').boundingBox(),cta=await passportTrigger.boundingBox();
-  assert(photo&&name&&cta&&name.x+name.width<=cta.x+2&&Math.abs(name.y+name.height/2-cta.y-cta.height/2)<3,'approved one-line CTA is adjacent to the dog name, not below the photo');
+  const photo=await page.locator('#bookingDogAvatar').boundingBox(),cta=await passportTrigger.boundingBox();
+  assert(photo&&cta&&photo.x+photo.width<=cta.x+2&&cta.y<photo.y+photo.height,'approved CTA sits to the right of the photo');
  }
  await passportNav.click();
  await passportPage.waitFor({state:'visible'});
@@ -229,7 +229,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  }else await page.locator('#customerPassportBackV500').click();
  assert.equal(await passportPage.count(),0,'closing the passport removes the private content');
  await page.evaluate(()=>{state.data.vaccinations.find(v=>v.dog_id===1&&v.vaccination_type==='rabies').valid_until='2026-12-10';renderAll();});
- assert.equal(await page.locator('#customerPassportOverviewV501 button').count(),3,'Bella pilot keeps all three vaccine badges visible when one requires attention');
+ assert.equal(await page.locator('#customerPassportOverviewV501 button').count(),3,'all three vaccine statuses are still available to the detailed views');
  assert.equal(await page.locator('#customerPassportOverviewV501 [data-status=soon]').count(),1,'only the expiring vaccine is called out');
  const warning=page.locator('#customerPassportOverviewV501 [data-vaccine=rabies]');
  assert.equal(await warning.locator('svg path').count(),2,'triangle includes exclamation mark');
@@ -240,7 +240,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
   assert(await page.locator('[data-dog-panel="2"] .dual-dog-status-v254').isVisible(),'non-pilot dog retains its legacy status');
   assert(await page.locator('[data-dog-panel="2"] .dual-dog-visits-v254').isVisible(),'non-pilot dog retains visit access');
  }
- await warning.click();
+ await page.locator('#bellaOverviewVaccines[data-status=soon]').click();
  assert.equal(await page.locator('#dogDetailsModal').isVisible(),false,'passport button does not activate the dual-dog editor');
  await page.locator('#passportVaccineDialogV503[open]').waitFor();
  assert.equal(await page.locator('#passportVaccineDialogV503 h2').textContent(),'Besnota');
