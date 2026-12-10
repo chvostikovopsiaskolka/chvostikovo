@@ -1863,7 +1863,7 @@
           if(tray.hidden)return;
           const rows=[...list.children],first=rows[0],second=rows[1],dock=picker.ownerDocument.querySelector('.bottom-nav');
           const bottom=pendingDockBottom(dock);
-          if(bottom!==null)picker.style.setProperty('--booking-dock-clear-v498',bottom+'px');
+          if(bottom!==null&&picker.style.getPropertyValue('--booking-dock-clear-v498')!==bottom+'px')picker.style.setProperty('--booking-dock-clear-v498',bottom+'px');
           if(first){
             const ordinary=first.querySelector('.taxi-switch-v479')?.offsetHeight||44;
             const activeRow=rows.find(row=>row.querySelector('.taxi-directions-v459,.calendar-taxi-popover-v438'));
@@ -1871,7 +1871,8 @@
             // the list room for the open controls without covering the calendar.
             const target=activeRow?Math.max(ordinary*2+16,activeRow.offsetHeight+6):
               (second?second.offsetTop+second.offsetHeight-first.offsetTop:first.offsetHeight);
-            list.style.setProperty('--booking-list-cap-v498',Math.max(44,target+20)+'px');
+            const cap=Math.max(44,target+20)+'px';
+            if(list.style.getPropertyValue('--booking-list-cap-v498')!==cap)list.style.setProperty('--booking-list-cap-v498',cap);
           }
         };
         function pendingDockBottom(dock){
@@ -1879,7 +1880,11 @@
           return box?.height?Math.max(0,Math.ceil(innerHeight-box.top+6)):null;
         }
         if(typeof ResizeObserver==='function'){
-          const observer=new ResizeObserver(fit),dock=picker.ownerDocument.querySelector('.bottom-nav');
+          let inlineFrame=0;
+          const observer=new ResizeObserver(()=>{
+            if(!picker.hasAttribute('data-bellin-inline')){fit();return;}
+            if(!inlineFrame)inlineFrame=requestAnimationFrame(()=>{inlineFrame=0;fit();});
+          }),dock=picker.ownerDocument.querySelector('.bottom-nav');
           observer.observe(card);if(dock)observer.observe(dock);
         }
         taxiTitle.textContent='Vybraté dni';

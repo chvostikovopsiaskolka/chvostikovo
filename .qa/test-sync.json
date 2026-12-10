@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "fc0635e0580156077ade3b91c79a2b5ddbf7fbec",
-  "fingerprint": "0f031dbb8168c8b59bb3aac3a2eccdbee1ef0515ebbf41f4724697f4b2359f13",
+  "fingerprint": "a5b24b2e5007e747a16a00cda9c9cf67deca3fd259aca1df66240218a3f6eede",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Exact customer diff changes the pilot calendar and its booking presentation, scoped photo/record navigation, back dismissal classification and aligned release markers. Shared backend behavior is retained; run required full CI.",
