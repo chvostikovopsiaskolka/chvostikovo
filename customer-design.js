@@ -390,16 +390,18 @@
     const overview=byId('bookingTab'),profile=byId('bookingDogProfile');if(!overview||!profile||!overviewEnabledV457())return;
     let scroll=byId('bellaOverviewScrollV454'),created=false;
     if(!scroll){scroll=document.createElement('div');scroll.id='bellaOverviewScrollV454';scroll.setAttribute('role','region');scroll.setAttribute('aria-label','Prehľad');scroll.tabIndex=0;profile.after(scroll);created=true;}
-    let previous=byId('customerWinterLights-overview');if(previous?.parentElement!==scroll)previous=null;
+    const bellinHome=!!passportDogV500()&&document.documentElement.dataset.bellaScreen!=='reservations';
+    let previous=bellinHome?byId('bookingPickerV37')||byId('customerNoticeOverviewV376'):byId('customerWinterLights-overview');
+    if(previous?.parentElement!==scroll)previous=bellinHome&&byId('customerNoticeOverviewV376')?.parentElement===scroll?byId('customerNoticeOverviewV376'):null;
     for(const id of ['customerInboxV363','designTicket','customerVaccineRenewalV470','designNearest','customerNoticeOverviewV376','customerPollMenuV432','notificationList']){
       const node=byId(id);if(!node)continue;
-      if(byId('bookingPickerV37')?.hasAttribute('data-bellin-inline')&&['designNearest','customerNoticeOverviewV376'].includes(id))continue;
+      if(bellinHome&&['designNearest','customerNoticeOverviewV376'].includes(id))continue;
       if(id==='designTicket'&&node.parentElement===profile&&profile.hasAttribute('data-passport-overview'))continue;
       const target=previous?previous.nextElementSibling:scroll.firstElementChild;
       if(node!==target)scroll.insertBefore(node,target);previous=node;
     }
-    if(created)window.customerPollRefreshLayoutV454?.();
-    installOverviewRubberV468(scroll);
+    if(created){window.customerPollRefreshLayoutV454?.();if(bellinHome)window.customerRefreshNoticeOverviewV376?.();}
+    if(bellinHome)scroll.__rubberCleanupV468?.();else installOverviewRubberV468(scroll);
     return scroll;
   }
   function restoreBellaMiddleV454(){
@@ -1373,12 +1375,7 @@
     },true);
     function open(type,button,event){
       if(!state.session||dialog.open)return;
-      dialog.style.removeProperty('--bella-overview-menu-bottom');
-      const portrait=byId('bookingDogProfile');
-      if(type==='settings'&&byId('bookingPickerV37')?.hasAttribute('data-bellin-inline')&&portrait?.getClientRects().length){
-        const box=portrait.getBoundingClientRect();
-        if(box.top>=innerHeight*.44&&box.top<innerHeight-65)dialog.style.setProperty('--bella-overview-menu-bottom',Math.max(69,Math.round(innerHeight-box.top+8))+'px');
-      }
+      // Bellin Menu opens from the navigation edge, over the profile.
       dialog.dataset.keyboardFocus=String(!!event?.isTrusted&&event.detail===0&&button.matches(':focus-visible'));
       trigger=button;button.setAttribute('aria-expanded','true');byId('navBooking')?.removeAttribute('aria-current');
       dockRootV500.dataset.dockScreen=type;
@@ -1571,9 +1568,8 @@
       if(!profile.isConnected||!profile.getClientRects().length)return;
       const navOffset=Math.ceil((parseFloat(getComputedStyle(nav).bottom)||0)+nav.getBoundingClientRect().height);
       const root=document.documentElement;
-      const set=(name,value)=>{const px=Math.ceil(value)+'px';if(root.style.getPropertyValue(name)!==px)root.style.setProperty(name,px);};
-      set('--bellin-nav-offset',navOffset);
-      set('--bellin-profile-height',profile.getBoundingClientRect().height);
+      const px=navOffset+'px';
+      if(root.style.getPropertyValue('--bellin-nav-offset')!==px)root.style.setProperty('--bellin-nav-offset',px);
     };
     bellinDockObserver=new ResizeObserver(measure);
     bellinDockObserver.observe(nav);bellinDockObserver.observe(profile);
@@ -1594,15 +1590,15 @@
       if(!picker?.hasAttribute('data-bellin-inline'))return;
       const card=picker.querySelector('.booking-picker-card-v37'),tray=byId('bookingSelectionTrayV498');
       if(!card||!tray)return;
-      if(picker.parentElement!==tab){
-        const notice=byId('customerNoticeOverviewV376');
-        if(notice?.parentElement===tab)notice.after(picker);else tab.prepend(picker);
-      }
+      const scroll=bellaMiddleV454();if(!scroll)return;
+      const notice=byId('customerNoticeOverviewV376');
+      const target=notice?.parentElement===scroll?notice.nextElementSibling:scroll.firstElementChild;
+      if(picker!==target)scroll.insertBefore(picker,target||null);
       measureBellinProfileDock(profile);
-      if(nearest.parentElement!==card||nearest.nextElementSibling!==tray&&nearest.nextElementSibling?.id!=='bellaAriaDock')tray.before(nearest);
-      if(picker.nextElementSibling!==profile)picker.after(profile);
+      if(nearest.parentElement!==card||nearest.nextElementSibling!==tray)tray.before(nearest);
+      if(scroll.nextElementSibling!==profile)scroll.after(profile);
       const aria=byId('bellaAriaDock');
-      if(aria&&aria.nextElementSibling!==tray)tray.before(aria);
+      if(aria&&aria.nextElementSibling!==profile)profile.before(aria);
     });
   }
   function nearest() {
@@ -1742,7 +1738,7 @@
     overviewGuidanceV442(root);
     syncBellaOverviewMessage();
     byId('designBulletinTitle')?.remove();
-    const inbox=byId('customerInboxV363'),profile=byId('bookingDogProfile'),scroll=byId('bellaOverviewScrollV454');if(inbox&&scroll&&overviewEnabledV457()){const first=[...scroll.children].find(node=>node.id!=='customerWinterLights-overview');if(first!==inbox)scroll.insertBefore(inbox,first||null);}else if(inbox&&profile?.nextElementSibling!==inbox)profile?.after(inbox);
+    const inbox=byId('customerInboxV363'),profile=byId('bookingDogProfile'),scroll=byId('bellaOverviewScrollV454');if(inbox&&scroll&&overviewEnabledV457()){if(!pilot||list){const first=[...scroll.children].find(node=>node.id!=='customerWinterLights-overview');if(first!==inbox)scroll.insertBefore(inbox,first||null);}}else if(inbox&&profile?.nextElementSibling!==inbox)profile?.after(inbox);
     window.customerRefreshNoticeOverviewV376?.();
     if(overviewEnabledV457())renderBellaV450();
     placeBookingDockSocialV485(inbox,scroll);

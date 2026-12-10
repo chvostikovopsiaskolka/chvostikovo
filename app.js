@@ -84,8 +84,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v515';
-const APP_VERSION='2.0.188';
+const APP_BUILD='v516';
+const APP_VERSION='2.0.189';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -5257,9 +5257,12 @@ function installVaccinationViewerZoomV244(modal){
     }
     if(!$('designNearest')||!anchor||!selected.length){host?.remove();return;}
     if(!host){host=el('section','customer-notice-overview-v376');host.id='customerNoticeOverviewV376';host.setAttribute('aria-label','Oznamy škôlky');}
-    // On the private overview the announcement has one owner and one position.
-    const bellinOverview=window.customerBellinBookingPreview?.()===true&&document.documentElement.dataset.bellaScreen!=='reservations'?$('bookingTab'):null;
-    if(bellinOverview){if(bellinOverview.firstElementChild!==host)bellinOverview.prepend(host);}
+    // The Bellin overview owns published notices in its scroll region from
+    // the first paint. Never use the reservation card as their mount there.
+    const bellin=window.customerBellinBookingPreview?.()===true;
+    if(bellin&&document.documentElement.dataset.bellaScreen==='reservations'){host.remove();return;}
+    const bellinOverview=bellin?$('bellaOverviewScrollV454'):null;
+    if(bellin){if(!bellinOverview)return;if(bellinOverview.firstElementChild!==host)bellinOverview.prepend(host);}
     else if(anchor.nextElementSibling!==host)anchor.after(host);
     const expectedMode=String(pilot),renderedMode=host.dataset.pilotV453;
     const key=JSON.stringify([pilot,selected.map(row=>[row.id,row.title,row.body,row.overview_text,row.image_path,rowsState.read.has(Number(row.id))])]);
