@@ -2406,7 +2406,7 @@ main[data-marketing-section-rhythm="refined"] :is(h1, h2, h3, h4, h5, h6):not(:w
 }
 
 /* One rhythm for public marketing headings. Hero and form/dialog UI keep their own scale. */
-[data-marketing-section-rhythm] > section:not(.hero-safe-top, #top) h2:not(.sr-only, [data-lead-form-intro], [data-lead-form-shell] h2, [data-puppy-checker-callout] h2, [role="dialog"] h2) {
+[data-marketing-section-rhythm] > section:not(.hero-safe-top, #top) h2:not(.sr-only, [data-lead-form-intro], [data-lead-form-shell] h2, [data-puppy-checker-callout] h2, [role="dialog"] h2, [data-pricing-dante-heading] h2) {
   font-family: var(--marketing-heading-face, var(--font-display));
   font-size: clamp(1.625rem, 3.5vw, 2.25rem);
   font-weight: 700;
@@ -2416,7 +2416,7 @@ main[data-marketing-section-rhythm="refined"] :is(h1, h2, h3, h4, h5, h6):not(:w
   text-wrap: balance;
   white-space: normal;
 }
-[data-marketing-section-rhythm] > section:not(.hero-safe-top, #top) h2:not(.sr-only, [data-lead-form-intro], [data-lead-form-shell] h2, [data-puppy-checker-callout] h2, [role="dialog"] h2) + p {
+[data-marketing-section-rhythm] > section:not(.hero-safe-top, #top) h2:not(.sr-only, [data-lead-form-intro], [data-lead-form-shell] h2, [data-puppy-checker-callout] h2, [role="dialog"] h2, [data-pricing-dante-heading] h2) + p {
   text-align: center;
 }
 
@@ -2473,20 +2473,31 @@ main[data-marketing-section-rhythm="refined"] :is(h1, h2, h3, h4, h5, h6):not(:w
   }
 }
 
-.lead-brand-live [data-lead-hero-action] { margin-block-start: 4px; max-width: 320px; }
+.lead-brand-live [data-lead-hero-grid] { --lead-hero-breath: clamp(10px, 3.08vw, 14px); }
+.lead-brand-live [data-lead-hero-action] { margin-block-start: var(--lead-hero-breath); max-width: 320px; }
 .lead-brand-live [data-paid-hero-form-jump] {
   white-space: nowrap; overflow-wrap: normal;
   font-size: clamp(13px, 3.7vw, 16px);
 }
 @media (max-width: 639px) {
   .lead-brand-live [data-lead-hero-grid] { grid-template-areas: "title" "pills" "photos" "action"; }
-  .lead-brand-live [data-lead-hero-pills] { margin-block-start: 4px; }
-  .lead-brand-live:not([data-puppy-landing]) [data-aria-compact-pricing] p[data-aria-bubble-greeting] {
-    margin-inline-start: 3px; font-size: clamp(11.5px, 3.0vw, 12.5px); letter-spacing: -.025em;
+  .lead-brand-live [data-lead-hero-pills] { margin-block-start: var(--lead-hero-breath); }
+  .lead-brand-live:not([data-puppy-landing]) [data-aria-compact-pricing] [data-aria-speech] {
+    width: min(100%, 17.75rem);
+    padding-inline: 8px;
   }
-  .lead-brand-live:not([data-puppy-landing]) [data-aria-compact-pricing] [data-aria-bubble-question="pricing"] { margin-inline-end: 4px; }
+  .lead-brand-live:not([data-puppy-landing]) [data-aria-compact-pricing] p[data-aria-bubble-greeting] {
+    padding-inline: 6px; font-size: clamp(11.5px, 3.0vw, 12.5px); letter-spacing: -.027em;
+  }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .lead-brand-live [data-lead-hero-pills] { margin-block-start: var(--lead-hero-breath); }
+  .lead-brand-live:not([data-puppy-landing]) [data-aria-compact-pricing] [data-aria-speech] { width: 19rem; }
 }
 @media (min-width: 1024px) {
+  .lead-brand-live:not([data-puppy-landing]) [data-aria-compact-pricing] [data-aria-speech] {
+    flex-basis: 28rem; width: 28rem; max-width: 28rem;
+  }
   .lead-brand-live [data-lead-hero-grid] { grid-template-areas: "title" "photos" "pills" "action"; }
   .lead-brand-live [data-lead-hero-action] { margin-block-start: 0; }
 }
@@ -2494,5 +2505,11 @@ main[data-marketing-section-rhythm="refined"] :is(h1, h2, h3, h4, h5, h6):not(:w
   .lead-brand-live:not([data-puppy-landing]) [data-aria-compact-pricing] p[data-aria-bubble-greeting] {
     font-size: .78rem;
     white-space: nowrap;
+  }
+}
+
+@media (max-width: 359px) {
+  .lead-brand-live:not([data-puppy-landing]) [data-aria-compact-pricing] p[data-aria-bubble-greeting] {
+    font-size: .6875rem;
   }
 }

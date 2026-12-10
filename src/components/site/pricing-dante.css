@@ -150,3 +150,30 @@
   align-content: center;
   min-height: calc(var(--dog-tail-y) + 33px);
 }
+
+
+/* On LEAD, the bubble itself is the heading. Follow the mouth vertically
+   with the entire compact bubble instead of stretching it to reach the tail. */
+.pricing-dante[data-pricing-dante-heading] { margin-block-start: 0; }
+.pricing-dante[data-pricing-dante-heading] .pricing-dante__bubble {
+  --dante-mouth-row: calc(7px + var(--dog-tail-y));
+  margin-block-start: max(0px, calc(var(--dante-mouth-row) - 25px));
+  min-height: 48px;
+  padding: .56rem .69rem;
+  --dog-tail-y: calc(22px + 16.3cqw);
+}
+.pricing-dante[data-pricing-dante-heading] .dog-speech__marker { top: 50%; }
+.pricing-dante[data-pricing-dante-heading] .pricing-dante__question {
+  margin: 0;
+  font-size: clamp(17px, 4.7vw, 29px);
+  text-wrap: balance;
+}
+@media (min-width: 640px) {
+  .pricing-dante[data-pricing-dante-heading] .pricing-dante__bubble {
+    --dante-mouth-row: calc(32px + var(--dog-tail-y));
+    --dog-tail-y: clamp(36px, 4vw, 56px);
+    min-height: 54px;
+    margin-block-start: calc(var(--dante-mouth-row) - 27px);
+    padding: .7rem 1rem;
+  }
+}
