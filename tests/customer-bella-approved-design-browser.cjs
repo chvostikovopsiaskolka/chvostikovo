@@ -47,6 +47,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    await page.evaluate(()=>{state.data.notifications=[];renderNotifications();});
  }
  assert.equal(await tr('#bellaCalendarDock').count(),0);
+ await visible('#customerWinterLights-overview');
  assert(await page.evaluate(()=>window.customerOverviewBookingGuidanceV442().missed),'use the existing missed-Sunday booking window');
  await visible('#designWeekDeadline');
  if(dogs===1){
@@ -60,6 +61,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  }
  await page.evaluate(()=>{state.session.user.id='synthetic-overview-owner';renderAll();});
  await visible('#bellaReservationsDock');await visible('#bellaOverviewMessages');await visible('#bookingTab > #bookingPickerV37[data-bellin-inline]');
+ assert.equal(await tr('.customer-winter-lights-v479:visible').count(),0,'Bellin Overview has no winter light strand');
  assert.equal(await tr('#designWeekDeadline').isVisible(),false,'pilot gate immediately suppresses the Sunday promo');
  await visible('#designNearest .design-empty-heading');
  assert.equal(await tr('#bookingOverviewActionV485').isVisible(),false);
@@ -405,6 +407,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await tr("#supportChatModalV52").waitFor({state:"hidden",timeout:4500});
  await tr('#bellaOverviewPassport').click();
  await visible('#customerPassportPageV500');
+ assert.equal(await tr('.customer-winter-lights-v479:visible').count(),0,'Bellin Passport has no winter light strand behind the panel');
  const sections=tr('.bella-passport-sections button');
  assert.deepEqual(await sections.allTextContents(),['Údaje psíka','Môj veterinár','Návštevy']);
  const sectionOrder=()=>tr('#customerPassportV500').evaluate(root=>[...root.children].map(node=>node.id||node.className));

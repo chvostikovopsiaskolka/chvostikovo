@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "fc0635e0580156077ade3b91c79a2b5ddbf7fbec",
-  "fingerprint": "dd30865fc0d051fcc5f5404d33e7313cb0f5725a32bc265bfb766a202174d3a2",
+  "fingerprint": "ab1da089199346c4c2982d3ff16e683a08ea52eb79666e5b9418c4fd838489fc",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Exact customer diff changes the pilot calendar and its booking presentation, scoped photo/record navigation, back dismissal classification and aligned release markers. Shared backend behavior is retained; run required full CI.",
@@ -653,11 +653,16 @@
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
       "status": "updated",
-      "digest": "c78ab7f5d29300c14e778470357f9a33a189ce016e27b19dfb88d9b578724476",
+      "digest": "25689c982281ba411a87b5749a91f6db938136d96525c8de38026d8eb07adccc",
       "evidence": "Actual Chromium and WebKit synthetic browser checks cover mobile layout, chat and unread status, authorized Aria actions, section order and draft retention, real booking controls, and non-pilot isolation.",
       "approvedContract": "Bellin Overview orders notices, an inline real calendar, its nearest reservation, and portrait actions. The optional pass is above the portraits. Record and Reservations keep the ordinary three-destination dock.",
       "securityPreserved": true,
       "assertions": [
+        {
+          "scenario": "Animated winter strand",
+          "before": "The strand can still render behind the pilot passport after leaving the inline calendar.",
+          "after": "No strand on the private pilot surfaces; the ordinary account still renders it for the same December fixture."
+        },
         {
           "scenario": "Overview and Messages",
           "before": "Three photo-side action cards and name with metadata.",

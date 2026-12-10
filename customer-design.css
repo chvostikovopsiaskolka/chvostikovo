@@ -4051,7 +4051,8 @@ html[data-bella-redesign].customer-design #bookingTab:has(>[data-bellin-inline])
 html[data-bella-redesign].customer-design #bookingTab:has(>[data-bellin-inline]) #bellaOverviewPortrait .bella-overview-caption{position:relative;inset:auto;align-self:end;text-align:left;justify-items:start;background:linear-gradient(transparent,#261321c4);border-radius:0 0 15px 15px}
 html[data-bella-redesign].customer-design #bookingTab:has(>[data-bellin-inline]) #bellaOverviewActions #bellaOverviewMessages{background:var(--chv-warn-soft,var(--bella-profile))!important}
 html[data-bella-redesign].customer-design #bookingTab:has(>[data-bellin-inline]) #bellaOverviewActions #bellaOverviewMessages i:not([hidden]){position:static;margin-inline-start:auto}
-html[data-bella-redesign].customer-design #bookingTab:has(>[data-bellin-inline]) #customerWinterLights-overview{display:none!important}
+/* Bellin pilot only: no animated winter strand, including behind open panels. */
+html[data-bella-redesign] .customer-winter-lights-v479{display:none!important}
 
 html[data-bella-redesign].customer-design #bookingTab:has(>[data-bellin-inline]) #bellaOverviewPortrait #bookingDogAvatar{grid-column:1!important;grid-row:1!important;aspect-ratio:auto!important;background-color:var(--bella-profile)!important}
 html[data-bella-redesign] #bookingDockMenuV485[data-bella-menu][style*="--bella-overview-menu-bottom"]{bottom:var(--bella-overview-menu-bottom)!important;max-height:calc(100dvh - var(--bella-overview-menu-bottom) - env(safe-area-inset-top) - 7px)}
