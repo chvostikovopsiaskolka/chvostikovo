@@ -83,6 +83,8 @@
   }
   function vaccineRenewalCardV470(){
     const profile=byId('bookingDogProfile');if(!profile)return;
+    let root=byId('customerVaccineRenewalV470');
+    if(passportDogV500()){root?.remove();return;}
     const today=bratislavaToday(),soon=vaccineDateAddV470(today,7),isEn=window.ChvostikovoLocale?.getLanguage?.()==='en';
     const names=isEn?{rabies:'Rabies',infectious:'Infectious diseases',kennel_cough:'Kennel cough',lepto_l4:'Leptospirosis L4'}:{rabies:'Besnota',infectious:'Infekčné ochorenia',kennel_cough:'Kotercový kašeľ',lepto_l4:'Leptospiróza L4'};
     const rows=(state.data?.vaccinations||[]),items=(state.data?.dogs||[]).map(dog=>{
@@ -90,7 +92,6 @@
       const missing=['rabies','infectious','kennel_cough'].some(type=>!latest.some(v=>v.vaccination_type===type))||!vaccinationProofsForDogV104(dog.id).length;
       return {dog,missing,expired:latest.filter(v=>String(v.valid_until)<today),upcoming:latest.filter(v=>String(v.valid_until)>=today&&String(v.valid_until)<=soon)};
     }).filter(x=>x.missing||x.expired.length||x.upcoming.length);
-    let root=byId('customerVaccineRenewalV470');
     if(!items.length){root?.remove();return;}
     if(!root){root=document.createElement('section');root.id='customerVaccineRenewalV470';root.className='design-vaccine-renewal-v470';}
     const anchor=byId('designTicket')||byId('customerInboxV363')||profile;
@@ -221,7 +222,7 @@
     const source=byId('passSummary'),dog=selectedDog(); if(!source||!dog)return;
     let root=byId('designTicket');
     const originalTitle=source.querySelector('span')?.textContent||'Vstup',counts=source.querySelector('strong')?.textContent||'';
-    if(counts==='Jednorazový'||counts==='Single visit'){root?.remove();return;}
+    if(counts==='Jednorazový'||counts==='Single visit'||(passportDogV500()&&activePassFor(dog.id)?.status!=='active')){root?.remove();return;}
     if(!root){root=document.createElement('section');root.id='designTicket';root.className='design-ticket';root.setAttribute('aria-label','Permanentka a vstupy');(byId('customerInboxV363')||byId('bookingDogProfile')).after(root);}
     root.classList.toggle('male',dog.sex==='male');
     root.classList.toggle('design-ticket-single',counts==='Jednorazový');
@@ -282,7 +283,7 @@
     const next=block.querySelector('#designReservationNotice'),missed=block.querySelector('#designWeekDeadline');
     if(next.dataset.noticeText!==model.next.text){next.textContent=model.next.text;next.dataset.noticeText=model.next.text;}next.dataset.deadline=model.next.deadline;
     next.dataset.weekFrom=model.next.from;next.dataset.weekTo=model.next.to;next.hidden=!!model.next.hidden;
-    missed.dataset.weekFrom=model.from;missed.dataset.weekTo=model.to;missed.hidden=!model.missed;
+    missed.dataset.weekFrom=model.from;missed.dataset.weekTo=model.to;missed.hidden=!model.missed||!!passportDogV500();
     let dogLabel=block.querySelector('.design-guidance-dog-v477');
     if(model.dogName){if(!dogLabel){dogLabel=document.createElement('small');dogLabel.className='design-guidance-dog-v477';block.prepend(dogLabel);}dogLabel.textContent=model.dogName;}else dogLabel?.remove();
     block.hidden=next.hidden&&missed.hidden;
@@ -392,6 +393,7 @@
     let previous=byId('customerWinterLights-overview');if(previous?.parentElement!==scroll)previous=null;
     for(const id of ['customerInboxV363','designTicket','customerVaccineRenewalV470','designNearest','customerNoticeOverviewV376','customerPollMenuV432','notificationList']){
       const node=byId(id);if(!node)continue;
+      if(byId('bookingPickerV37')?.hasAttribute('data-bellin-inline')&&['designNearest','customerNoticeOverviewV376'].includes(id))continue;
       if(id==='designTicket'&&node.parentElement===profile&&profile.hasAttribute('data-passport-overview'))continue;
       const target=previous?previous.nextElementSibling:scroll.firstElementChild;
       if(node!==target)scroll.insertBefore(node,target);previous=node;
@@ -437,7 +439,8 @@
       const hash=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
       const assistant=!!BELLA_ASSISTANT_ACCOUNT_SHA256_V457&&hash===BELLA_ASSISTANT_ACCOUNT_SHA256_V457;
       if(hash!==BELLA_PILOT_ACCOUNT_SHA256_V450&&!assistant)return;
-      bellaAllowedV450=id;bellaAssistantAllowedV457=assistant;bellaPassportAllowedV500=!assistant;ticket();syncPassportV500();renderBellaV450();window.customerRefreshNoticeOverviewV376?.();bellaMiddleV454();renderNotifications();
+      bellaAllowedV450=id;bellaAssistantAllowedV457=assistant;bellaPassportAllowedV500=!assistant;
+      vaccineRenewalCardV470();nearest();bellaMiddleV454();renderNotifications();
       if(byId('bookingPickerV37')&&!byId('bookingPickerV37').classList.contains('hidden'))window.customerDesignRefreshCalendarV351?.();
     }).catch(()=>{if(epoch===bellaEpochV450&&id===bellaAccountV450())bellaCheckedV450='';});
   }
@@ -691,14 +694,34 @@
       return {short,name,count:future?null:totals.get(key)??visits.get(key)??null,future};
     });
     const high=Math.max(0,...data.map(row=>row.count??0)),step=Math.max(1,Math.ceil(high/3)),x=i=>32+24.8*i,y=n=>101-25*n/step;
-    const marks=data.map(({count},i)=>count===null?'':`<circle cx="${x(i)}" cy="${y(count)}" r="3.3"><title>${esc(data[i].name)}: ${count}</title></circle>`).join('');
-    const lines=data.slice(1).map(({count},i)=>count===null||data[i].count===null?'':`<path d="M${x(i)} ${y(data[i].count)} L${x(i+1)} ${y(count)}"/>`).join('');
+    const marks=data.map(({count},i)=>count===null||data[i-1]?.count!=null||data[i+1]?.count!=null?'':`<circle cx="${x(i)}" cy="${y(count)}" r="2"><title>${esc(data[i].name)}: ${count}</title></circle>`).join('');
+    const lines=data.slice(1).map(({count},i)=>{
+      if(count===null||data[i].count===null)return '';
+      const mid=(x(i)+x(i+1))/2,start=y(data[i].count),end=y(count);
+      return `<path d="M${x(i)} ${start} C${mid} ${start} ${mid} ${end} ${x(i+1)} ${end}"/>`;
+    }).join('');
     const ticks=[0,step,2*step,3*step].map(n=>`<line x1="25" x2="312" y1="${y(n)}" y2="${y(n)}"/><text x="21" y="${y(n)+3}" text-anchor="end">${n}</text>`).join('');
     return `<section id="passportVisitsV503"><div class="passport-heading"><h3>${tr('Návštevy škôlky','Daycare visits')} · ${year}</h3><small>${tr('Celkovo','Total')}: <b>${totalVisits(dog)}</b></small></div>
       <svg class="passport-year-chart" viewBox="0 0 320 126" role="img" aria-labelledby="passportYearChartTitle"><title id="passportYearChartTitle">${tr('Počet návštev podľa mesiaca','Visits by month')} · ${year}</title>
         <g class="passport-year-ticks">${ticks}${data.map(({short},i)=>`<text x="${x(i)}" y="119" text-anchor="middle">${short}</text>`).join('')}</g>
         <g class="passport-year-points">${lines}${marks}</g></svg>
       ${data.some(row=>row.count!==null)?'<details class="passport-year-counts"><summary>'+tr('Počty po mesiacoch','Monthly counts')+'</summary><dl>'+data.filter(row=>!row.future).map(row=>`<div><dt>${esc(row.name)}</dt><dd>${row.count??'—'}</dd></div>`).join('')+'</dl></details>':'<p class="passport-year-empty">'+tr('Mesačné údaje zatiaľ nie sú k dispozícii.','No monthly figures yet.')+'</p>'}</section>`;
+  }
+  function updatePassportPortrait(photo,dog){
+    const identity=photo.dataset.dogPhotoV260;
+    updateDogPhotoV260(photo,dog,passportCopyV500('Fotka psíka','Dog photo'),{fullSize:true});
+    if(identity===photo.dataset.dogPhotoV260)return;
+    photo.style.removeProperty('--passport-photo-source');
+    photo.style.removeProperty('--passport-photo-ratio');
+    const img=photo.querySelector('img');
+    if(!img)return;
+    const showBackdrop=()=>{
+      if(img.parentElement!==photo)return;
+      photo.style.setProperty('--passport-photo-source','url('+JSON.stringify(img.currentSrc)+')');
+      photo.style.setProperty('--passport-photo-ratio',String(img.naturalWidth/img.naturalHeight));
+    };
+    if(img.complete&&img.naturalWidth)showBackdrop();
+    else img.addEventListener('load',showBackdrop,{once:true});
   }
   function openPassportV500(focusVaccine){
     const dog=passportDogV500();if(!dog)return;
@@ -725,11 +748,10 @@
       return `<div class="passport-preview-data-tile"><dt><label for="${id}">${label}</label></dt><dd><span data-preview-read>${txt(value)}</span><span class="passport-preview-field" data-preview-edit hidden>${type==='date'?'<span data-preview-date-label aria-hidden="true">'+txt(value)+'</span>':''}${editor}</span></dd></div>`;
     };
     const neutered=dog.neutered==null?'—':dog.neutered?tr('Áno','Yes'):tr('Nie','No');
-    const photoTone=dog.sex==='male'?'blue':dog.sex==='female'?'pink':'neutral';
     root.innerHTML=`
-      <form class="passport-identity-preview-form" data-photo-tone="${photoTone}">
-        <div class="passport-details-heading"><h3 id="passportDetailsHeadingV512">${tr('Údaje psíka','Dog details')}</h3>${edit('details','Upraviť údaje psíka','Edit dog details')}</div>
+      <form id="passportDogDetails" class="passport-identity-preview-form">
         <div class="passport-identity">
+          <div class="passport-details-heading"><h3 id="passportDetailsHeadingV512">${tr('Údaje psíka','Dog details')}</h3>${edit('details','Upraviť údaje psíka','Edit dog details')}</div>
           <div class="passport-portrait"><div class="passport-photo"></div></div>
           <div class="passport-portrait-tools">
             <div class="passport-preview-photo-control" data-preview-edit hidden>
@@ -775,8 +797,15 @@
       <div class="passport-prevention-preview"><div class="passport-heading"><h4>${tr('Prevencia','Prevention')}</h4><small>${tr('Pripravujeme','Coming later')}</small></div>
         <p>${tr('Odčervenie a ochranu pred kliešťami a blchami zatiaľ nie je možné uložiť.','Deworming and tick/flea protection cannot be saved yet.')}</p>
       </div></section>
-      <section class="passport-vet-section"><div class="passport-heading"><h3>${tr('Môj veterinár','My vet')}</h3><small>${tr('Pripravujeme','Coming later')}</small></div>
-        <dl class="passport-vet">${field('Názov ambulancie','Clinic name','')}${field('Adresa ambulancie','Clinic address','')}${field('Telefón na recepciu','Reception phone','')}</dl>
+      <section id="passportVet" class="passport-vet-section" aria-labelledby="passportVetTitle">
+        <div class="passport-heading"><h3 id="passportVetTitle">${tr('Môj veterinár','My vet')}</h3>
+          <span class="passport-vet-edit-status">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m15 5 4 4M4 20l4-.8L20 7l-4-4L4.8 15z"/></svg>
+            <small>${tr('Úprava zatiaľ nedostupná','Editing is unavailable')}</small>
+          </span>
+        </div>
+        <dl class="passport-vet">${field('Názov ambulancie','Clinic name','')}${field('Adresa ambulancie','Clinic address','')}</dl>
+        <p class="passport-vet-contact">${tr('Telefón ambulancie zatiaľ nie je k dispozícii.','The clinic phone number is not available yet.')}</p>
       </section>
       ${bellaYearVisits(dog,today)}
       <section class="passport-friends-preview"><div class="passport-heading"><h3>${tr('Najčastejší kamoši','Most frequent daycare friends')}</h3><small>${tr('Pripravujeme','Coming later')}</small></div>
@@ -785,17 +814,44 @@
     const sections=document.createElement('nav');
     sections.className='bella-passport-sections';
     sections.setAttribute('aria-label',tr('Sekcie preukazu','Dog record sections'));
-    for(const [selector,sk,en] of [['.passport-details-heading h3','Údaje psíka','Dog details'],['.passport-vet-section h3','Môj veterinár','My vet'],['#passportVisitsV503 h3','Návštevy','Visits']]){
-      const target=root.querySelector(selector);
-      if(!target)continue;
+    const originalOrder=[...root.children];
+    const motion=matchMedia('(prefers-reduced-motion: reduce)');
+    let animation;
+    let selected;
+    const switches=[
+      ['#passportDogDetails','Údaje psíka','Dog details'],
+      ['#passportVet','Môj veterinár','My vet'],
+      ['#passportVisitsV503','Návštevy','Visits'],
+    ].map(([selector,sk,en])=>{
+      const section=root.querySelector(selector),target=section.querySelector('h3');
+      const nodes=section.id==='passportVisitsV503'?[section,section.nextElementSibling]:[section];
+      const button=document.createElement('button');
+      button.type='button';button.textContent=tr(sk,en);
+      button.setAttribute('aria-controls',section.id);
+      button.setAttribute('aria-pressed',String(section===originalOrder[0]));
       target.tabIndex=-1;
-      const button=document.createElement('button');button.type='button';button.textContent=tr(sk,en);
+      const control={button,section,nodes};
       button.addEventListener('click',()=>{
+        if(control!==selected){
+          animation?.cancel();
+          const anchor=originalOrder[originalOrder.indexOf(selected.nodes.at(-1))+1]||null;
+          for(const node of selected.nodes)root.insertBefore(node,anchor);
+          root.prepend(...nodes);
+          selected.button.setAttribute('aria-pressed','false');
+          button.setAttribute('aria-pressed','true');
+          selected=control;
+          if(!motion.matches&&typeof section.animate==='function'){
+            animation=section.animate([{transform:'translateY(7px)'},{transform:'none'}],
+              {duration:170,easing:'ease-out'});
+          }
+        }
+        page.scrollTo({top:0,behavior:'instant'});
         target.focus({preventScroll:true});
-        target.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
       });
       sections.append(button);
-    }
+      return control;
+    });
+    selected=switches[0];
     page.append(sections,root);document.body.append(page);
     const app=byId('appView');passportReturnV500=document.activeElement;passportAppWasInertV500=!!app?.inert;
     if(app)app.inert=true;
@@ -803,7 +859,7 @@
     byId('navBooking')?.removeAttribute('aria-current');
     byId('bookingDockDogV485')?.setAttribute('aria-current','page');
     title.focus({preventScroll:true});
-    updateDogPhotoV260(root.querySelector('.passport-photo'),dog,tr('Fotka psíka','Dog photo'));
+    updatePassportPortrait(root.querySelector('.passport-photo'),dog);
     root.querySelectorAll('[data-passport-vaccine]').forEach(btn=>btn.onclick=()=>{
       const current=passportDogV500();
       if(current?.id===dog.id)showPassportVaccineV503(passportVaccineEntriesV503(current,bratislavaToday()).find(item=>item.key===btn.dataset.passportVaccine));
@@ -824,18 +880,6 @@
     }));
     if(typeof focusVaccine==='string')showPassportVaccineV503(entries.find(item=>item.key===focusVaccine));
   }
-  function bellaRoundedAge(dog){
-    const tr=passportCopyV500,birth=String(dog?.birth_date||''),today=bratislavaToday();
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(birth)||birth>today)return '';
-    const [y,m,d]=birth.split('-').map(Number),[yy,mm,dd]=today.split('-').map(Number);
-    const months=(yy-y)*12+mm-m-(dd<d?1:0);
-    if(months<9)return tr('Menej ako rok','Under a year');
-    const age=Math.round(months/6)/2;
-    if(document.documentElement.lang==='en')return age+' '+(age===1?'year':'years');
-    if(age%1)return age.toLocaleString('sk-SK')+' roka';
-    return age+' '+(age===1?'rok':age<5?'roky':'rokov');
-  }
-  function bellaDogMeta(dog){return [String(dog?.breed||'').trim(),bellaRoundedAge(dog)].filter(Boolean).join(' · ');}
   const bellaCalendarOutline='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>';
   const bellaArrow='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
   const bellaTaxiIcon='<svg class="bella-taxi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7V5.5h6V7M5 11l1.5-3.1A1.5 1.5 0 0 1 7.9 7h8.2a1.5 1.5 0 0 1 1.4.9L19 11M5 11h14a2 2 0 0 1 2 2v3.5H3V13a2 2 0 0 1 2-2Zm0 5.5v2m14-2v2m-12-5h1.5m7 0H17"/></svg>';
@@ -845,7 +889,8 @@
     const root=document.documentElement;
     if(!root.hasAttribute('data-bella-redesign'))return;
     const overlay=root.dataset.dockScreen;
-    const booking=!byId('bookingPickerV37')?.classList.contains('hidden')&&!!byId('bookingPickerV37');
+    const picker=byId('bookingPickerV37');
+    const booking=!!picker&&!picker.classList.contains('hidden')&&!picker.hasAttribute('data-bellin-inline');
     const active=overlay?null:booking?'bellaCalendarDock':root.dataset.bellaScreen==='reservations'?'bellaReservationsDock':'navBooking';
     for(const id of ['navBooking','bellaReservationsDock','bellaCalendarDock']){
       const button=byId(id);if(!button)continue;
@@ -861,9 +906,11 @@
     root.toggleAttribute('data-bella-redesign',!!dog);
     window.customerRefreshBellinAria?.();
     if(!dog){
-      if(leaving)byId('designNearest')?.remove();
+      if(leaving&&byId('designNearest')?.closest('#bookingPickerV37'))byId('customerInboxV363')?.after(byId('designNearest'));
+      if(leaving){byId('designNearest')?.remove();if(byId('bookingPickerV37')?.hasAttribute('data-bellin-inline'))window.closeBookingPickerV305?.();}
       delete root.dataset.bellaScreen;
-      for(const id of ['bellaOverviewMeta','bellaOverviewShortcuts','bellaBookingsFriends','bellaBookingsDog','bellaCalendarDogs'])byId(id)?.remove();
+      restoreBellaOverviewPortrait();
+      for(const id of ['bellaOverviewActions','bellaBookingsFriends','bellaBookingsDog','bellaCalendarDogs'])byId(id)?.remove();
       byId('bellaReservationsDock')?.remove();
       byId('bellaCalendarDock')?.remove();
       closeBellaPilotMenu?.();
@@ -909,47 +956,57 @@
       }catch(_){}
     }
     if(!dog||document.hidden){closeBellinAriaPresentation();return;}
-    const notices=(window.customerBellinAriaRows?.()||[]).filter(n=>String(n.text||'').trim());
+    const tr=passportCopyV500;
     const eligible=key=>!ariaDismissed.has(key)&&(!ariaPresented.has(key)||ariaActive===key);
-    const recentApproval=(state.data?.requests||[]).filter(r=>{
-      const age=Date.now()-Date.parse(r.decided_at);
-      return Number(r.dog_id)===Number(dog.id)&&r.status==='approved'&&/^\d{4}-\d{2}-\d{2}$/.test(r.reservation_date)&&
-        age>=0&&age<48*3600*1000&&r.reservation_date>=bratislavaToday()&&
-        (state.data?.reservations||[]).some(a=>Number(a.id)===Number(r.reservation_id)&&Number(a.dog_id)===Number(dog.id)&&a.status==='booked');
-    }).sort((a,b)=>Date.parse(b.decided_at)-Date.parse(a.decided_at)).find(r=>eligible('booking:'+r.id));
-    const approval=recentApproval&&{key:'booking:'+recentApproval.id,type:'booking_approved',text:passportCopyV500(
-      'Rezervácia na '+skDate(recentApproval.reservation_date).replace(/\s*20\d{2}$/,'')+' je schválená. Už sa tešíme!',
-      'Your reservation for '+new Intl.DateTimeFormat('en',{day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(recentApproval.reservation_date))+' is confirmed. See you soon!')};
-    const item=notices.find(n=>n.type==='day_closed'&&eligible(n.key))||notices.find(n=>eligible(n.key))||approval;
+    const vaccineKey=entry=>'vaccine:'+dog.id+':'+entry.key+':'+entry.until;
+    const vaccine=passportVaccineEntriesV503(dog,bratislavaToday())
+      .filter(entry=>entry.meter&&entry.meter.days>=0&&entry.meter.days<=7&&eligible(vaccineKey(entry)))
+      .sort((a,b)=>a.meter.days-b.meter.days)[0];
+    const closure=window.customerBellinAriaRows?.().find(row=>row.type==='day_closed'&&row.text.trim()&&eligible(row.key));
     const bulletin=window.customerBellaPriorityNoticeV450?.();
     const bulletinKey=bulletin?'bulletin:'+bulletin.id:'';
-    const key=item?.key||(bulletinKey&&eligible(bulletinKey)?bulletinKey:'');
+    const key=vaccine?vaccineKey(vaccine):closure?.key||(bulletinKey&&eligible(bulletinKey)?bulletinKey:'');
     if(!key){closeBellinAriaPresentation();return;}
-    const text=item?.text||passportCopyV500('V sekcii Oznamy je nový oznam.','There is a new post in Announcements.');
+    let text=closure?.text||tr('V sekcii Oznamy je nový oznam.','There is a new post in Announcements.');
+    let action=closure?null:tr('Otvoriť oznam','Open announcement');
+    if(vaccine){
+      const days=vaccine.meter.days;
+      const when=new Intl.RelativeTimeFormat(tr('sk','en'),{numeric:'auto'}).format(days,'day');
+      text=tr('Platnosť očkovania „'+vaccine.label+'“ končí '+when+'.',vaccine.label+' vaccination expires '+when+'.');
+      action=tr('Aktualizovať očkovanie','Update vaccination');
+    }
     let host=byId('bellaAriaDock');
     if(!host){
       host=document.createElement('aside');host.id='bellaAriaDock';host.setAttribute('aria-label','Aria');
-      host.innerHTML='<img src="/customer-aria-welcome-v478.webp" alt="" width="56" height="56"><div class="bella-aria-bubble"><p role="status"></p><button type="button" aria-label="Zavrieť oznam">×</button></div>';
+      host.innerHTML='<img src="/customer-aria-welcome-v478.webp" alt="" width="56" height="56"><div class="bella-aria-bubble"><p role="status"></p><button class="bella-aria-action" type="button"></button><button class="bella-aria-close" type="button">×</button></div>';
       document.body.append(host);
     }
     ariaActive=key;
     if(!ariaPresented.has(key)){
       ariaPresented.add(key);
-      // Remember presentation without changing the existing read state, inbox or push.
       try{localStorage.setItem('bellin:aria:seen:'+owner,JSON.stringify([...ariaPresented].slice(-60)));}catch(_){}
     }
     const bubble=host.querySelector('.bella-aria-bubble'),copy=bubble.firstElementChild;
-    bubble.toggleAttribute('data-urgent',item?.type==='day_closed');
+    bubble.dataset.reason=vaccine?'vaccine':closure?'closure':'bulletin';
+    bubble.toggleAttribute('data-urgent',vaccine||closure);
     if(copy.textContent!==text)copy.textContent=text;
-    const close=bubble.querySelector('button');
-    close.setAttribute('aria-label',passportCopyV500('Zavrieť oznam','Dismiss notification'));
+    const cta=bubble.querySelector('.bella-aria-action');
+    cta.hidden=!action;
+    cta.textContent=action||'';
+    cta.onclick=()=>{
+      if(owner!==bellaAccountV450()||dog.id!==passportDogV500()?.id||ariaActive!==key)return;
+      if(vaccine){
+        openPassportV500(vaccine.key);
+        closeBellinAriaPresentation();
+        passportReturnV500=byId('bookingDockDogV485');
+      }else if(!closure&&bulletin)void window.openCustomerAnnouncementV363?.(bulletin.id,closeBellinAriaPresentation);
+    };
+    const close=bubble.querySelector('.bella-aria-close');
+    close.setAttribute('aria-label',tr('Zavrieť oznam','Dismiss notification'));
+    placeBellaInlineCalendar();
     close.onclick=()=>{
       closeBellinAriaPresentation();
-      if(item?.type==='booking_approved'&&approval){
-        ariaDismissed.add(approval.key);ariaPresented.add(approval.key);
-        try{localStorage.setItem('bellin:aria:seen:'+owner,JSON.stringify([...ariaPresented].slice(-60)));}catch(_){}
-      }
-      if(item?.id)window.customerAcknowledgeBellinAria?.(item.id);
+      if(!vaccine&&closure?.id)window.customerAcknowledgeBellinAria?.(closure.id);
     };
   };
   window.addEventListener('pagehide',closeBellinAriaPresentation);
@@ -960,26 +1017,92 @@
   function showBellaReservations(show){
     if(!passportDogV500())return;
     if(show)document.documentElement.dataset.bellaScreen='reservations';else delete document.documentElement.dataset.bellaScreen;
+    const current=byId('designNearest');if(current?.closest('#bookingPickerV37'))byId('customerInboxV363')?.after(current);
     window.closeBookingPickerV305?.();
     nearest();
     const scroll=byId('bellaOverviewScrollV454');if(scroll)scroll.scrollTop=0;
     window.scrollTo({top:0,left:0,behavior:'instant'});
   }
-  function bellaCompactIdentity(target,container,dogs,withMeta=false){
-    if(!container)return;
+  function bellaCompactIdentity(target,container,dogs){
+    if(!container)return null;
+    const pilot=passportDogV500();
+    if(!pilot)return null;
     let card=byId(target);
     if(!card){card=document.createElement('section');card.id=target;card.className='bella-compact-identity';container.prepend(card);}
     const stamp=JSON.stringify(dogs.map(d=>[d.id,d.name]));
     card.classList.toggle('bella-multi',dogs.length>1);
     if(card.dataset.dogs!==stamp){
       card.dataset.dogs=stamp;
-      card.innerHTML=dogs.map(d=>`<div class="bella-compact-dog"><div class="bella-compact-photo" aria-hidden="true"></div><div><strong>${esc(d.name||'Psík')}</strong>${withMeta?'<small></small>':''}</div></div>`).join('');
+      card.innerHTML=dogs.map(d=>`<div class="bella-compact-dog"><div class="bella-compact-photo" aria-hidden="true"></div><strong>${esc(d.name||'Psík')}</strong></div>`).join('');
     }
-    [...card.children].filter(n=>n.classList.contains('bella-compact-dog')).forEach((row,i)=>{
-      const dog=dogs[i];updateDogPhotoV260(row.firstElementChild,dog,'');
-      const info=row.querySelector('small');if(info)info.textContent=dogs.length===1?bellaDogMeta(dog):'';
-    });
+    card.querySelectorAll('.bella-compact-photo').forEach((photo,i)=>updateDogPhotoV260(photo,dogs[i],''));
+    const tr=passportCopyV500,entries=passportVaccineEntriesV503(pilot,bratislavaToday());
+    const tag=target==='bellaBookingsDog'?'button':'span';
+    let strip=card.querySelector('.bella-compact-vaccines');
+    if(!strip){
+      strip=document.createElement('div');strip.className='bella-compact-vaccines';strip.setAttribute('role','group');card.append(strip);
+      if(tag==='button')strip.addEventListener('click',event=>{
+        const button=event.target.closest('button[data-vaccine]');
+        if(button&&passportDogV500())openPassportV500(button.dataset.vaccine);
+      });
+    }
+    strip.setAttribute('aria-label',tr('Očkovania · ','Vaccinations · ')+pilot.name);
+    const allValid=entries.length===3&&entries.every(entry=>entry.tone==='valid');
+    strip.toggleAttribute('data-all-valid',allValid);
+    const markup=allValid?'<span class="bella-all-vaccines-valid">'+bellaApprovedCheck+tr('Všetky očkovania platné','All vaccinations valid')+'</span>':entries.map(({key,label,tone})=>{
+      const stateLabel={expired:tr('Po platnosti','Expired'),missing:tr('Nezadané','Not recorded'),soon:tr('Končí platnosť','Expiring soon'),valid:tr('Platné','Valid')}[tone];
+      const glyph={valid:'✓',soon:'!',expired:'!',missing:'?'}[tone];
+      const type=tag==='button'?' type="button"':'';
+      return `<${tag}${type} class="passport-overview-status" data-status="${tone}" data-vaccine="${key}" aria-label="${esc(label)} · ${stateLabel}"><strong aria-hidden="true">${glyph}</strong><span>${esc(label)}</span></${tag}>`;
+    }).join('');
+    if(strip.dataset.markup!==markup){strip.dataset.markup=markup;strip.innerHTML=markup;}
     return card;
+  }
+  function bellaOverviewDogMeta(dog){
+    const age=dogAgeParts(dog.birth_date),en=document.documentElement.lang==='en';
+    const ageLabel=!age?'':!en?dogAgeText(dog.birth_date):age.years
+      ?age.years+(age.years===1?' year':' years'):age.months
+        ?age.months+(age.months===1?' month':' months'):'Under a month';
+    return [String(dog.breed||'').trim(),ageLabel].filter(Boolean).join(' · ');
+  }
+  function bellaSyncPortraitMeta(node,dog){
+    const text=bellaOverviewDogMeta(dog);
+    node.hidden=!text;
+    if(node.textContent!==text)node.textContent=text;
+  }
+  function syncBellaOverviewMessage(){
+    const profile=byId('bookingDogProfile');
+    const dual=profile?.classList.contains('dual-dog-v241'),host=byId(dual?'bookingMultiDogsV241':'bellaOverviewPortrait');
+    let actions=byId('bellaOverviewActions');
+    if(!host||!passportDogV500()||document.documentElement.dataset.bellaScreen==='reservations'){actions?.remove();return;}
+    if(!actions){
+      actions=document.createElement('div');actions.id='bellaOverviewActions';
+      actions.innerHTML='<button id="bellaOverviewPassport" type="button"><svg aria-hidden="true"><use href="#ci-file"/></svg><span></span></button>'
+        +'<button id="bellaOverviewMessages" type="button"><svg aria-hidden="true"><use href="#ci-message"/></svg><span></span><i hidden aria-hidden="true"></i></button>';
+      actions.firstElementChild.addEventListener('click',()=>openPassportV500());
+      actions.lastElementChild.addEventListener('click',()=>openCustomerChat());
+    }
+    if(actions.parentElement!==host)host.append(actions);
+    const tr=passportCopyV500,chat=byId('bellaOverviewMessages'),badge=chat.lastElementChild;
+    actions.firstElementChild.querySelector('span').textContent=tr('Preukaz psíka','Dog record');
+    let phone=byId('bellaOverviewPhone');
+    if(!phone){phone=document.createElement('a');phone.id='bellaOverviewPhone';phone.href=document.querySelector('.call-card[href^=tel]')?.getAttribute('href')||'tel:+421951069395';phone.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2c-3-1.2-5.8-4-7-7l2-2-2-5Z"/></svg><span></span>';actions.append(phone);}
+    phone.lastElementChild.textContent=tr('Zavolajte nám','Call us');
+    const unread=(state.data?.messages||[]).filter(message=>message.sender_role==='staff'&&!message.read_at).length;
+    actions.firstElementChild.querySelector('span').textContent=tr('Preukaz psíka','Dog record');
+    actions.firstElementChild.setAttribute('aria-label',tr('Preukaz psíka','Dog record'));
+    chat.querySelector('span').textContent=tr('Napíšte nám správu','Message us');
+    chat.setAttribute('aria-label',tr('Napíšte nám správu','Message us')+(unread?tr(', '+unread+' neprečítaných',', '+unread+' unread'):''));
+    badge.textContent=unread>99?'99+':String(unread);badge.hidden=!unread;
+  }
+  addCustomerHook('afterUpdateUnread',syncBellaOverviewMessage);
+  function restoreBellaOverviewPortrait(){
+    const center=byId('bellaOverviewPortrait');
+    if(!center)return;
+    const avatar=byId('bookingDogAvatar'),name=byId('bookingDogName');
+    if(avatar)byId('bookingDogDetailsOpenV242')?.prepend(avatar);
+    if(name)(byId('designDogName')||byId('bookingDogDetailsOpenV242'))?.append(name);
+    center.remove();
   }
   function syncPassportV500(){
     const dog=passportDogV500();
@@ -989,82 +1112,37 @@
       ? profileRoot.querySelector('[data-dog-panel="'+Number(dog?.id)+'"] .dual-dog-info-v254')
       : profileRoot?.querySelector('.dog-overview-content');
     profileRoot?.toggleAttribute('data-passport-overview',!!dog&&!!host);
-    let status=byId('customerPassportOverviewV501');
-    if(!dog||!host)status?.remove();
-    else {
-      if(!status){status=document.createElement('div');status.id='customerPassportOverviewV501';}
-      const tr=passportCopyV500,entries=passportVaccineEntriesV503(dog,bratislavaToday());
-      const attention=entries.filter(item=>item.tone!=='valid');
-      const visible=entries;
-      status.toggleAttribute('data-attention',attention.length>0);
-      status.innerHTML=visible.map(({key,label,tone})=>{
-        const stateLabel={expired:tr('Po platnosti','Expired'),missing:tr('Nezadané','Not recorded'),soon:tr('Končí platnosť','Expiring soon'),valid:tr('Platné','Valid')}[tone];
-        const shortKennel=key==='kennel_cough'&&document.documentElement.lang!=='en';
-        const labelHtml=shortKennel?'Kotercový<br>kašeľ':esc(label);
-        return `<button type="button" class="passport-overview-status" data-status="${tone}" data-vaccine="${key}" aria-label="${label} · ${stateLabel}"><strong aria-hidden="true">${tone==='valid'?'✓':'<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3 18 17H2Z" stroke-linejoin="round"/><path d="M10 8v4" stroke-linecap="round"/><circle cx="10" cy="14.6" r=".55" fill="currentColor" stroke="none"/></svg>'}</strong><span>${labelHtml}</span></button>`;
-      }).join('');
-      for(const control of status.querySelectorAll('button'))control.onclick=()=>openPassportV500(control.dataset.vaccine);
-      if(status.parentNode!==host)host.append(status);
-    }
-    let button=byId('customerPassportOpenV500');
     const openedPhoto=byId('customerPassportV500')?.querySelector('.passport-photo');
-    if(dog&&openedPhoto)updateDogPhotoV260(openedPhoto,dog,passportCopyV500('Fotka psíka','Dog photo'));
+    if(dog&&openedPhoto)updatePassportPortrait(openedPhoto,dog);
     const navLabel=byId('bookingDockDogV485')?.lastElementChild;
     if(navLabel)navLabel.textContent=dog?passportCopyV500('Preukaz psíka','Dog record'):passportCopyV500('Môj psík','My dog');
     const menuIcon=byId('bookingDockSettingsV485')?.querySelector('use');
     if(menuIcon)menuIcon.setAttribute('href',dog?'#ci-passport-menu-v503':'#ci-settings');
-    if(!dog||!host){button?.remove();closePassportV500(false);return;}
-    if(!button){
-      button=document.createElement('button');button.id='customerPassportOpenV500';button.type='button';
-      button.addEventListener('click',openPassportV500);
-    }
-    const label=passportCopyV500('Preukaz psíka','Dog record');
-    if(button.dataset.label!==label){button.dataset.label=label;button.innerHTML='<span class="bella-passport-face"><span>'+label+'</span>'+bellaArrow+'</span>';}
-    const name=host.querySelector('#designDogName,.dual-dog-name-v241');
-    const tr=passportCopyV500;
-    let shortcuts=byId('bellaOverviewShortcuts');
-    if(!shortcuts){
-      shortcuts=document.createElement('div');shortcuts.id='bellaOverviewShortcuts';
-      const chat=document.createElement('button');chat.id='bellaOverviewMessages';chat.type='button';
-      chat.addEventListener('click',()=>openCustomerChat());
-      const vaccine=document.createElement('button');vaccine.id='bellaOverviewVaccines';vaccine.type='button';
-      vaccine.addEventListener('click',()=>{
-        const active=passportDogV500();if(!active)return;
-        const issues=passportVaccineEntriesV503(active,bratislavaToday()).filter(entry=>entry.tone!=='valid');
-        if(issues.length===1){openPassportV500(issues[0].key);return;}
-        openPassportV500();
-        const section=byId('customerPassportVaccinesV501');
-        if(!section)return;
-        const title=section.querySelector('h3');title.tabIndex=-1;title.focus({preventScroll:true});
-        title.scrollIntoView({block:'start',behavior:'instant'});
-      });
-      shortcuts.append(button,chat,vaccine);
-    }else if(button.parentNode!==shortcuts)shortcuts.prepend(button);
-    const chat=shortcuts.querySelector('#bellaOverviewMessages');
-    const unread=Number(byId('customerMessagesCountV363')?.textContent)||0;
-    chat.textContent=tr('Napíšte nám správu','Message us')+(unread?' · '+unread:'');
-    if(unread)chat.setAttribute('aria-label',tr('Napíšte nám správu, '+unread+' neprečítaných','Message us, '+unread+' unread'));else chat.removeAttribute('aria-label');
-    const vaccines=shortcuts.querySelector('#bellaOverviewVaccines'),tones=[...status.children].map(node=>node.dataset.status);
-    const tone=['expired','missing','soon'].find(value=>tones.includes(value))||'valid';
-    vaccines.dataset.status=tone;
-    vaccines.setAttribute('aria-label',tr('Očkovania','Vaccinations')+' · '+({expired:tr('Po platnosti','Expired'),missing:tr('Nezadané','Not recorded'),soon:tr('Končí platnosť','Expiring soon'),valid:tr('Platné','Valid')})[tone]);
-    vaccines.innerHTML=tr('Očkovania','Vaccinations')+' <span aria-hidden="true">'+({expired:'!',missing:'△',soon:'△',valid:'✓'})[tone]+'</span>';
-    let meta=byId('bellaOverviewMeta');
-    if(!meta){meta=document.createElement('p');meta.id='bellaOverviewMeta';}
-    meta.textContent=bellaDogMeta(dog);meta.hidden=!meta.textContent;
-    if(name){if(name.nextElementSibling!==meta)name.after(meta);}else if(meta.parentNode!==host)host.prepend(meta);
-    if(shortcuts.parentNode!==host)host.append(shortcuts);
-    const compact=byId('bellaBookingsDog');
-    if(compact){
-      let strip=compact.querySelector('.bella-compact-vaccines');
-      if(!strip){strip=document.createElement('div');strip.className='bella-compact-vaccines';compact.append(strip);}
-      for(const n of status.children){
-        let item=strip.querySelector('[data-vaccine="'+n.dataset.vaccine+'"]');
-        if(!item){item=n.cloneNode(true);strip.append(item);}
-        item.dataset.status=n.dataset.status;item.innerHTML=n.innerHTML;item.setAttribute('aria-label',n.getAttribute('aria-label'));
-        item.onclick=()=>openPassportV500(n.dataset.vaccine);
+    if(!dog||!host){closePassportV500(false);return;}
+    if(profileRoot.classList.contains('dual-dog-v241')){
+      restoreBellaOverviewPortrait();
+      for(const row of state.data.dogs||[]){
+        const photo=profileRoot.querySelector('[data-dog-panel="'+Number(row.id)+'"] .dual-dog-photo-v254');
+        if(!photo)continue;
+        let meta=photo.querySelector('.bella-dual-photo-meta');
+        if(!meta){meta=document.createElement('small');meta.className='bella-dual-photo-meta';photo.append(meta);}
+        bellaSyncPortraitMeta(meta,row);
       }
     }
+    else{
+      const avatar=byId('bookingDogAvatar'),name=byId('bookingDogName');
+      if(avatar&&name&&!byId('bellaOverviewPortrait')){
+        const center=document.createElement('div');center.id='bellaOverviewPortrait';
+        const caption=document.createElement('div');caption.className='bella-overview-caption';
+        const meta=document.createElement('small');meta.id='bellaOverviewMeta';
+        caption.append(meta,name);center.append(avatar,caption);profileRoot.prepend(center);
+      }
+      const center=byId('bellaOverviewPortrait');
+      if(center){center.dataset.photoTone=dog.sex==='male'?'blue':dog.sex==='female'?'pink':'neutral';if(avatar)updateDogPhotoV260(avatar,dog,'');}
+      const meta=byId('bellaOverviewMeta');
+      if(meta)bellaSyncPortraitMeta(meta,dog);
+    }
+
   }
   // Recover the verified overview presentation on return from background independently of assistant mounting.
   function restoreOverviewPresentationV458(){
@@ -1262,7 +1340,7 @@
         // Close before opening anything else, so focus and the view behind the dock are restored first.
         byId('supportChatCloseV52')?.click();
       }
-      if(passportDogV500()&&button.id!=='bellaCalendarDock'&&byId('bookingPickerV37')&&!byId('bookingPickerV37').classList.contains('hidden')){
+      if(passportDogV500()&&button.id!=='bellaCalendarDock'&&byId('bookingPickerV37')&&!byId('bookingPickerV37').classList.contains('hidden')&&!byId('bookingPickerV37').hasAttribute('data-bellin-inline')){
         window.closeBookingPickerV305?.();
         if(!byId('bookingPickerV37').classList.contains('hidden')){event.preventDefault();event.stopPropagation();return;}
       }
@@ -1290,6 +1368,12 @@
     },true);
     function open(type,button,event){
       if(!state.session||dialog.open)return;
+      dialog.style.removeProperty('--bella-overview-menu-bottom');
+      const portrait=byId('bookingDogProfile');
+      if(type==='settings'&&byId('bookingPickerV37')?.hasAttribute('data-bellin-inline')&&portrait?.getClientRects().length){
+        const box=portrait.getBoundingClientRect();
+        if(box.top>=innerHeight*.44&&box.top<innerHeight-65)dialog.style.setProperty('--bella-overview-menu-bottom',Math.max(69,Math.round(innerHeight-box.top+8))+'px');
+      }
       dialog.dataset.keyboardFocus=String(!!event?.isTrusted&&event.detail===0&&button.matches(':focus-visible'));
       trigger=button;button.setAttribute('aria-expanded','true');byId('navBooking')?.removeAttribute('aria-current');
       dockRootV500.dataset.dockScreen=type;
@@ -1324,7 +1408,6 @@
       }else if(type==='settings'){
         if(!passportDogV500())addRow('menuContact','ci-user','Moje kontaktné údaje','My contact details');
         else if(pilot){
-          addRow('menuBulletinV229','ci-bell','Oznamy','Announcements');
           addRow('menuGradebook','ci-book','Žiacka knižka','Report card');
           const shopLink=shop.cloneNode(true);shopLink.removeAttribute('id');shopLink.className='booking-dock-row';shopLink.href=shopLink.href.replace('utm_content=bottom_nav','utm_content=menu');shopLink.append(document.createElement('b'));shopLink.lastElementChild.textContent='›';card.append(shopLink);
           const contact=document.createElement('details');contact.className='booking-dock-app-settings bella-menu-contact';contact.open=contactOpen;
@@ -1473,6 +1556,30 @@
     }).join('');
     if(group.previewMarkup!==markup){group.innerHTML=markup;group.previewMarkup=markup;}
   }
+  let bellaInlineQueued=false;
+  function placeBellaInlineCalendar(){
+    if(!passportDogV500()||document.documentElement.dataset.bellaScreen==='reservations')return;
+    if(bellaInlineQueued)return;
+    bellaInlineQueued=true;
+    requestAnimationFrame(()=>{
+      bellaInlineQueued=false;
+      const tab=byId('bookingTab'),nearest=byId('designNearest'),profile=byId('bookingDogProfile');
+      if(!passportDogV500()||!tab||tab.classList.contains('hidden')||!nearest||!profile||document.documentElement.dataset.bellaScreen==='reservations')return;
+      let picker=byId('bookingPickerV37');
+      if(!picker||picker.classList.contains('hidden'))window.openBookingPickerV37?.(null,null,true);
+      picker=byId('bookingPickerV37');
+      if(!picker?.hasAttribute('data-bellin-inline'))return;
+      const card=picker.querySelector('.booking-picker-card-v37'),tray=byId('bookingSelectionTrayV498');
+      if(!card||!tray)return;
+      const notice=byId('customerNoticeOverviewV376');
+      if(picker.parentElement!==tab)tab.prepend(picker);
+      if(notice&&picker.previousElementSibling!==notice)picker.before(notice);
+      if(nearest.parentElement!==card||nearest.nextElementSibling!==tray&&nearest.nextElementSibling?.id!=='bellaAriaDock')tray.before(nearest);
+      if(picker.nextElementSibling!==profile)picker.after(profile);
+      const aria=byId('bellaAriaDock');
+      if(aria&&aria.nextElementSibling!==tray)tray.before(aria);
+    });
+  }
   function nearest() {
     checkBellaV450();mountBookingDockV485();
     const pilot=!!passportDogV500(),list=pilot&&document.documentElement.dataset.bellaScreen==='reservations';
@@ -1496,6 +1603,7 @@
     ticket();
     const anchor=document.querySelector('#designTicket:not(.passport-embedded-pass)')||byId('customerInboxV363');if(!anchor)return;
     let root=byId('designNearest');
+    if(list&&root?.closest('#bookingPickerV37'))anchor.after(root);
     if(!root){root=document.createElement('section');root.id='designNearest';root.className='design-nearest';anchor.after(root);}
     const clock=overviewClock(),end=new Date(clock.date+'T12:00:00Z');end.setUTCDate(end.getUTCDate()+14);
     const all=futureItems().filter(r=>overviewDayVisible(r.reservation_date,clock));
@@ -1583,6 +1691,10 @@
     if(pilot){
       const title=root.querySelector('.design-visits-title h2');
       title.innerHTML=bellaCalendarOutline+'<span>'+passportCopyV500('Moje rezervácie','My reservations')+'</span>';
+      const empty=root.querySelector('.design-empty-heading');
+      if(!list&&empty)empty.textContent=all.length
+        ?passportCopyV500('Najbližšia rezervácia je neskôr než o dva týždne.','Your next reservation is more than two weeks away.')
+        :passportCopyV500('Zatiaľ nemáte vytvorenú rezerváciu.','You have no reservations yet.');
       const cta=byId('bookingOverviewActionV485');
       if(cta){
         const add=list||dates.length;
@@ -1603,6 +1715,7 @@
     }
     root.querySelector('.compact-overview-v437')?.remove();
     overviewGuidanceV442(root);
+    syncBellaOverviewMessage();
     byId('designBulletinTitle')?.remove();
     const inbox=byId('customerInboxV363'),profile=byId('bookingDogProfile'),scroll=byId('bellaOverviewScrollV454');if(inbox&&scroll&&overviewEnabledV457()){const first=[...scroll.children].find(node=>node.id!=='customerWinterLights-overview');if(first!==inbox)scroll.insertBefore(inbox,first||null);}else if(inbox&&profile?.nextElementSibling!==inbox)profile?.after(inbox);
     window.customerRefreshNoticeOverviewV376?.();
@@ -1610,6 +1723,7 @@
     placeBookingDockSocialV485(inbox,scroll);
     if(pilot){
       const lights=byId('customerWinterLights-overview');if(lights&&profile?.nextElementSibling!==lights)profile?.after(lights);
+      placeBellaInlineCalendar();
     }
   }
   // Decorative only; use the same local daycare date as the existing calendar.
@@ -1714,7 +1828,7 @@
     if(legacy){const weeks=byId('weekDays');if(weeks)byId('bookingTab')?.append(weeks);legacy.remove();}
     byId('designBookingCarousel')?.remove();byId('designBookingSwipeHint')?.remove();
     // Reservation guidance is owned exclusively by the Overview card.
-    picker.querySelectorAll('#designReservationNotice,#designWeekDeadline').forEach(node=>node.remove());
+    picker.querySelectorAll('#designReservationNotice,#designWeekDeadline').forEach(node=>{if(!node.closest('#designNearest'))node.remove();});
 
     const selectedSection=byId('bookingPickerTaxiSectionV91');
     const taxiTitle=byId('designSelectedDaysTitle')||selectedSection?.querySelector('.booking-picker-taxi-title-v37');
@@ -1786,12 +1900,6 @@
       const compact=bellaCompactIdentity('bellaCalendarDogs',scroller,dogs.length>1?dogs.slice(0,2):[passportDogV500()]);
       const head=close.closest('.booking-picker-head-v37');
       if(head&&compact&&head.nextElementSibling!==compact)head.after(compact);
-      if(dogs.length===1&&compact){
-        const source=byId('customerPassportOverviewV501');
-        let strip=compact.querySelector('.bella-compact-vaccines');
-        if(!strip){strip=document.createElement('div');strip.className='bella-compact-vaccines';compact.append(strip);}
-        if(source)strip.innerHTML=[...source.children].map(node=>`<span class="passport-overview-status" data-status="${node.dataset.status}" aria-label="${esc(node.getAttribute('aria-label'))}">${node.innerHTML}</span>`).join('');
-      }
       byId('customerWinterLights-calendar')?.remove();
       addBellaMonthArrows(calendar);
       byId('bookingPickerTitleV37').textContent=passportCopyV500('Kalendár','Calendar');
@@ -1880,10 +1988,10 @@
     byId('supportChatModalV52')?.setAttribute('aria-modal',String(!useDock));
     return window.customerDesignKeepPickerForChat();
   };
-  window.customerDesignChatClosed=()=>{setDockMessageV500(false);byId('supportChatModalV52')?.setAttribute('aria-modal','true');const picker=byId('bookingPickerV37');if(chatPickerScroll!==null&&picker&&!picker.classList.contains('hidden')){picker.inert=false;picker.scrollTop=chatPickerScroll;document.documentElement.classList.add('design-reservations-open');byId('bookingTab').inert=true;}chatPickerScroll=null;};
-  window.customerDesignPickerOpened=()=>{window.customerDesignPickerRender();document.documentElement.classList.add('design-reservations-open');byId('bookingTab').inert=true;syncBellaBookingDock();};
+  window.customerDesignChatClosed=()=>{setDockMessageV500(false);byId('supportChatModalV52')?.setAttribute('aria-modal','true');const picker=byId('bookingPickerV37');if(chatPickerScroll!==null&&picker&&!picker.classList.contains('hidden')){picker.inert=false;picker.scrollTop=chatPickerScroll;if(!picker.hasAttribute('data-bellin-inline')){document.documentElement.classList.add('design-reservations-open');byId('bookingTab').inert=true;}}chatPickerScroll=null;};
+  window.customerDesignPickerOpened=()=>{window.customerDesignPickerRender();if(!byId('bookingPickerV37')?.hasAttribute('data-bellin-inline')){document.documentElement.classList.add('design-reservations-open');byId('bookingTab').inert=true;}syncBellaBookingDock();};
   window.customerDesignPickerClosed=()=>{if(!byId('bookingTaxiEditV201')?.classList.contains('hidden')){byId('bookingTaxiEditV201')?.classList.add('hidden');window.customerDesignTaxiClosed();}byId('bookingPickerV37').inert=false;document.documentElement.classList.remove('design-reservations-open');byId('bookingTab').inert=false;syncBellaBookingDock();};
-  customerHooks.afterSwitchTab.push(()=>{window.closeBookingPickerV305?.();layout();});
+  customerHooks.afterSwitchTab.push(()=>{const nearest=byId('designNearest');if(nearest?.closest('#bookingPickerV37'))byId('customerInboxV363')?.after(nearest);window.closeBookingPickerV305?.();layout();});
   // Reuse the same gesture owner for document-scrolled sections. Never translate
   // the app/body or its fixed dock, and never fetch/reload for a visual pull.
   for(const id of ['menuTab','dogTab','staffTab','messagesTab']){const section=byId(id);if(section)installOverviewRubberV468(section,true);}

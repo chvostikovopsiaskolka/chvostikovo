@@ -1,20 +1,19 @@
 {
   "version": 1,
-  "base": "f49d6723a35710cee354b58ffe66f4dfbd34e2fc",
-  "fingerprint": "f90ea8da272f7254c7fce440048f9abad8c5cc152fa6f0016605e550fe269122",
+  "base": "fc0635e0580156077ade3b91c79a2b5ddbf7fbec",
+  "fingerprint": "0f031dbb8168c8b59bb3aac3a2eccdbee1ef0515ebbf41f4724697f4b2359f13",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Existing authenticated-owner plus selected Bella gate; shared presentation JS/CSS and version identifiers retain full required customer CI. No backend, pass, reservation or public-flow change. No estimate or sample names represent real co-attendance.",
+  "scopeEvidence": "Exact customer diff changes the pilot calendar and its booking presentation, scoped photo/record navigation, back dismissal classification and aligned release markers. Shared backend behavior is retained; run required full CI.",
   "context": {
-    "source": "github-fallback",
+    "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "f1e090c789fec03c97a677730542a59461374b2d",
-    "route": "CHV-PWA",
-    "fallbackReason": "Combined lookup matched CHV-PASSES because it mentioned preserving the current pass, but exact change is the customer PWA shell.",
+    "snapshotSha": "e4a2c3580832e4e84a2acd07714c3c948c3eb5d4",
+    "route": "QA-CI",
     "applied": [
       {
-        "reference": "QA-SCOPE-01 / APP-01 / v512 checked production",
-        "decision": "Use existing private and non-pilot fixtures and full required CI. Keep authenticated owner and selected Bella gate and reuse all existing app endpoints."
+        "reference": "QA-SCOPE-01 and APP-01",
+        "decision": "Inspect the actual customer browser fixture, preserve owner and selected-dog gates, and verify rendered order, geometry and photo source before branch review."
       }
     ]
   },
@@ -148,28 +147,23 @@
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
       "status": "updated",
-      "digest": "be0eac0050dad712f46295467431e7a8a9bec133827f4829a1d4056d17566dc8",
-      "evidence": "Existing pilot browser handoffs now open Chat from Overview, open the sole expiring vaccination directly, and verify in-page focus targets, current pass design, and the absence of the removed Menu action without altering other flows.",
-      "approvedContract": "The existing authenticated and selected Bella design replaces overview vaccination shortcuts with three actions beside the photo, moves Chat from Menu, and adds same-page passport section shortcuts and a reserved place for shared-visit history.",
+      "digest": "639edb2b96b3b1786680a3b67755230477009cfce9a7c773ef8328330e821aa6",
+      "evidence": "The current synthetic pilot on one and two dogs asserts square overview, scoped dock navigation, correct vaccine dialog, and borderless passport editor geometry.",
+      "approvedContract": "The dog record opens from the portrait shortcut. A separate three-destination dock remains fixed. Aria reaches the applicable vaccine during the existing seven-day renewal window.",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "Overview and direct contact",
-          "before": "A title-adjacent passport CTA, three vaccine buttons and a Menu Messages entry.",
-          "after": "Three touch targets beside the photo, overview Messages, and single-click direct access to one vaccine requiring attention."
-        },
-        {
-          "scenario": "Passport and reservations",
-          "before": "One long passport with no shortcuts, no friends section in reservation list.",
-          "after": "Three local jump targets within the same page; reservation layout and established operations preserved."
+          "scenario": "Record and one expiring vaccine",
+          "before": "Dedicated Overview passport and vaccine cards.",
+          "after": "Record in portrait shortcut; seven-day warning opens the identical Rabies update view."
         }
       ],
       "retained": [
-        "No production writes in synthetic browser tests; preserve live reservation dates and transport behavior, existing pass presentation, notifications, vaccine proof safety, keyboard/focus, ordinary owner and non-pilot dog isolation."
+        "Preserve vaccine eligibility and proof, photo replacement, transport, secondary dog isolation, owner scope, and logout assertions."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Each scenario uses fresh Playwright contexts and synthetic owner/dog/auth/network data."
+        "evidence": "Each viewport and dog-count case uses its own synthetic browser context."
       }
     },
     {
@@ -258,18 +252,9 @@
     },
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
-      "status": "updated",
+      "status": "current",
       "digest": "a1bc2e3392cd12af1a8682b9537b3e684d190978d719297b2280fd2dace3390b",
-      "evidence": "CI 48513821060 reached the public visits contrast fixture but sampled an empty CSS value. The renderer replaces the tile on refresh. Resolve its current connected, visible label and read both opaque computed colors atomically, retaining the 4.5:1 threshold and timeout on invalid styles.",
-      "securityPreserved": true,
-      "approvedContract": "Preserve existing dark visit tile, 4.5:1 contrast and all public regressions.",
-      "assertions": [
-        {
-          "scenario": "Public dark visit tile contrast",
-          "before": "Capture element handle whose visit tile can be replaced during fixture refresh.",
-          "after": "Read the current connected, visible tile in one browser turn; require meaningful painted colors, then enforce the same contrast."
-        }
-      ]
+      "evidence": "Current fixture retained unchanged from the exact production base."
     },
     {
       "path": "tests/customer-liquid-v3.cjs",
@@ -333,9 +318,25 @@
     },
     {
       "path": "tests/customer-passport-single-vaccine-browser.mjs",
-      "status": "current",
-      "digest": "af8ca5b1311c8f3ae8d52dc4bf33314ce992997ff0017a5e45ebb0f7e62804a1",
-      "evidence": "Current fixture retained unchanged from exact production base."
+      "status": "updated",
+      "digest": "b50f07e160e3863185940d4cb242fbc6cb3576d11a935ea553ee03ce0fa55377",
+      "evidence": "Both positive entry points use the pilot-scoped portrait shortcut, and negative checks still require that the other dog and account cannot reach the pilot record.",
+      "approvedContract": "Passport access goes through the Overview portrait shortcut, with the same authenticated owner and selected-dog boundary.",
+      "assertions": [
+        {
+          "scenario": "Real passport entry and isolation",
+          "before": "Open and deny the pilot overview button.",
+          "after": "Open from the scoped portrait shortcut and verify the pilot marker and dock route are absent for the other dog and account."
+        }
+      ],
+      "retained": [
+        "All existing proof upload, DB and authentication gates, checksum, retries and rollback scenarios remain intact."
+      ],
+      "securityPreserved": true,
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Each viewport and dog-count case uses its own synthetic browser context."
+      }
     },
     {
       "path": "tests/customer-polish-v396-browser.cjs",
@@ -465,9 +466,25 @@
     },
     {
       "path": "tests/customer-surface-v361.cjs",
-      "status": "current",
-      "digest": "35a64d4b8e931dcb480ffd839cf566d9873b1fec90daf555a8a54c11a60878e3",
-      "evidence": "Current fixture retained unchanged from exact production base."
+      "status": "updated",
+      "digest": "117966ad733bdaaa5139d25ca395c95f426530d2676589ab02c0cab028c307d5",
+      "evidence": "Static consumer guard plus browser navigation and date-window regressions.",
+      "approvedContract": "Only the picker-owned duplicate guidance is removed; the same Overview card is now a child of the inline picker.",
+      "assertions": [
+        {
+          "scenario": "Overview guidance ownership",
+          "before": "Calendar never contained an Overview card.",
+          "after": "Remove duplicate guidance outside the relocated Overview card."
+        }
+      ],
+      "retained": [
+        "Existing notice, late-contact, photo accessibility and cache checks are unchanged."
+      ],
+      "securityPreserved": true,
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Each viewport and dog-count case uses its own synthetic browser context."
+      }
     },
     {
       "path": "tests/customer-taxi-cancel-v326.mjs",
@@ -604,28 +621,38 @@
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
       "status": "updated",
-      "digest": "eb6e88ee2cdedf772d1668224121b277198729e927c76705cd16b6982c7ffdd5",
-      "evidence": "Existing pilot browser handoffs now open Chat from Overview, open the sole expiring vaccination directly, and verify in-page focus targets, current pass design, and the absence of the removed Menu action without altering other flows.",
-      "approvedContract": "The existing authenticated and selected Bella design replaces overview vaccination shortcuts with three actions beside the photo, moves Chat from Menu, and adds same-page passport section shortcuts and a reserved place for shared-visit history.",
+      "digest": "c78ab7f5d29300c14e778470357f9a33a189ce016e27b19dfb88d9b578724476",
+      "evidence": "Actual Chromium and WebKit synthetic browser checks cover mobile layout, chat and unread status, authorized Aria actions, section order and draft retention, real booking controls, and non-pilot isolation.",
+      "approvedContract": "Bellin Overview orders notices, an inline real calendar, its nearest reservation, and portrait actions. The optional pass is above the portraits. Record and Reservations keep the ordinary three-destination dock.",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "Overview and direct contact",
-          "before": "A title-adjacent passport CTA, three vaccine buttons and a Menu Messages entry.",
-          "after": "Three touch targets beside the photo, overview Messages, and single-click direct access to one vaccine requiring attention."
+          "scenario": "Overview and Messages",
+          "before": "Three photo-side action cards and name with metadata.",
+          "after": "Lower framed portrait with original photo, optional pass above, and functioning dog record, messaging, and call shortcuts. Two dogs share one action row."
         },
         {
-          "scenario": "Passport and reservations",
-          "before": "One long passport with no shortcuts, no friends section in reservation list.",
-          "after": "Three local jump targets within the same page; reservation layout and established operations preserved."
+          "scenario": "Aria conditions",
+          "before": "Booking approvals and a bulletin reminder without a direct CTA.",
+          "after": "One eligible seven-day vaccine, closure, or unread bulletin with existing scoped actions and no duplicate vaccine section."
+        },
+        {
+          "scenario": "Reservations and Calendar",
+          "before": "Different dog cards, with calendar omitting the vaccine row for two dogs.",
+          "after": "Overview has the inline picker, retains the attended week through 23:59, and fits two of three selected rows before the existing submit. In Reservations the original modal remains available, including statuses and transport."
+        },
+        {
+          "scenario": "Passport",
+          "before": "Portrait border and separate edit heading.",
+          "after": "Borderless proportional portrait and smaller fields, transparent 44px edit affordance; truthful empty vet information in two columns, contact below; the graph uses smooth segments only across known adjacent months."
         }
       ],
       "retained": [
-        "No production writes in synthetic browser tests; preserve live reservation dates and transport behavior, existing pass presentation, notifications, vaccine proof safety, keyboard/focus, ordinary owner and non-pilot dog isolation."
+        "Confirm mock owner and selected dog access, booking edits/transport, pass paws, announcement read and dismiss flows, chat, dock geometry, focused virtual navigation, legacy read paths, and same vaccination action."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Each scenario uses fresh Playwright contexts and synthetic owner/dog/auth/network data."
+        "evidence": "Each viewport and dog-count case uses its own synthetic browser context."
       }
     }
   ]
