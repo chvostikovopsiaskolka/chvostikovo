@@ -2509,7 +2509,13 @@ main[data-marketing-section-rhythm="refined"] :is(h1, h2, h3, h4, h5, h6):not(:w
 }
 
 @media (max-width: 359px) {
+  /* Keep the same side clearance when a narrow browser also reserves a scrollbar. */
+  .lead-brand-live:not([data-puppy-landing]) [data-aria-compact-pricing] [data-aria-speech] {
+    padding-inline: 7px;
+  }
   .lead-brand-live:not([data-puppy-landing]) [data-aria-compact-pricing] p[data-aria-bubble-greeting] {
     font-size: .6875rem;
+    padding-inline: 5px;
+    letter-spacing: -.057em;
   }
 }

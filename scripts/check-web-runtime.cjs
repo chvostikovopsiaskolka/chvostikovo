@@ -2287,7 +2287,7 @@ async function assertConversionPreflight(browser,engine) {
             fits:el.scrollWidth<=el.clientWidth+1};
         });
         const pricing=page.locator('[data-aria-bubble-question="pricing"]');
-        if(bubble.text!=='Ahoj, opýtaj sa ma, čo ťa zaujíma o škôlke.'||bubble.size<11.5||!bubble.oneLine||!bubble.fits||(await pricing.boundingBox()).height<44)
+        if(bubble.text!=='Ahoj, opýtaj sa ma, čo ťa zaujíma o škôlke.'||bubble.size<(width<360?11:11.5)||!bubble.oneLine||!bubble.fits||(await pricing.boundingBox()).height<44)
           throw Error('Compact Aria at '+width+': '+JSON.stringify(bubble));
         const expandedHead=await page.locator('[data-aria-lead-chat] [data-aria-chat-trigger]').boundingBox();
         if((await pricing.locator('[data-aria-price-label]').boundingBox()).height>=44)throw Error('Visible price chip must be shorter than its touch target');
