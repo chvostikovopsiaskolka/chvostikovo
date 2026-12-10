@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "fc0635e0580156077ade3b91c79a2b5ddbf7fbec",
-  "fingerprint": "5e2b774c55960d7c04a3173705fb49e99adb6e3dfd7bc368f8dd84e0e2d56e78",
+  "fingerprint": "dd30865fc0d051fcc5f5404d33e7313cb0f5725a32bc265bfb766a202174d3a2",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Exact customer diff changes the pilot calendar and its booking presentation, scoped photo/record navigation, back dismissal classification and aligned release markers. Shared backend behavior is retained; run required full CI.",
@@ -252,9 +252,25 @@
     },
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
-      "status": "current",
-      "digest": "a1bc2e3392cd12af1a8682b9537b3e684d190978d719297b2280fd2dace3390b",
-      "evidence": "Current fixture retained unchanged from the exact production base."
+      "status": "updated",
+      "digest": "6665f32ebe11653b89195e772620c58c4e623f3819fbd265b586bc32023ae99a",
+      "evidence": "The browser samples the painted checker in CSS-pixel coordinates, using an integer-aligned scanline below the intentional bulb halos. A real opaque negative control must fail the same >80% threshold.",
+      "securityPreserved": true,
+      "approvedContract": "The winter strand outside the pilot must still let the page show through without covering scroll content.",
+      "assertions": [
+        {
+          "scenario": "December strand transparency",
+          "before": "A fractional screenshot origin could select a different row in different browser paints.",
+          "after": "Anchor sampling to the lower rendered edge after paint; retain the threshold and log the browser, viewport and locale on failure."
+        }
+      ],
+      "retained": [
+        "Existing positive transparency threshold, edge-to-edge geometry, season boundaries, reduced motion, two-dog and locale cases, and scroll/booking visual assertions."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Each viewport and dog-count case uses its own synthetic browser context."
+      }
     },
     {
       "path": "tests/customer-liquid-v3.cjs",
