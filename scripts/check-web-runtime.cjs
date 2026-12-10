@@ -1057,13 +1057,13 @@ async function assertFirstVisitJourney(browser, engine) {
             rounded:parseFloat(s.borderRadius)>=20&&outline.getAttribute('fill').startsWith('url(')&&getComputedStyle(img).filter.includes('drop-shadow'),
             tail:(innerWidth>=640?Math.abs(tipY-mouthY)<28:marker.offsetWidth>=10&&Math.abs(tipY-mouthY)<5&&tipX>=silhouetteX-1&&tipX-silhouetteX<8&&parseFloat(s.fontSize)<=13)&&outline.getAttribute('d').endsWith('Z')&&outline.parentElement.querySelectorAll(':scope > path').length===1,
             originalPricing:el.nextElementSibling?.querySelectorAll('[data-home-price-card]').length===2&&!el.querySelector('[data-daycare-visit-hours],[data-pass-attendance]'),
-            ownerCopy:copy.innerText.replace(/\s+/gu,' ').trim()==='Či mi rodičia zaplatia jednorazový vstup alebo permanentku, postarajú sa o mňa rovnako. Ak chodím viac než dvakrát do týždňa, s permanentkou sa mi návštevy oplatia viac.'&&getComputedStyle(copy.querySelector('strong')).color==='rgb(0, 0, 0)'&&a.width<=(innerWidth>=640?167:150)};
+            ownerCopy:copy.innerText.replace(/\s+/gu,' ').trim()==='Či mi rodičia zaplatia jednorazový vstup alebo permanentku, postarajú sa o mňa rovnako. Ak chodím viac než dvakrát do týždňa, s permanentkou sú návštevy výhodnejšie pre mojich rodičov.'&&[...copy.querySelectorAll('strong')].map(e=>getComputedStyle(e).color).join('|')==='rgb(120, 38, 66)|rgb(168, 36, 111)|rgb(168, 36, 111)'&&a.width<=(innerWidth>=640?167:150)};
         });
         if(Object.values(scene).some(ok=>!ok))throw Error('Dante pricing portrait or bubble '+JSON.stringify(scene));
         const falco=page.locator('#steniatka:has(+ #podmienky)');
         if(await falco.getByRole('heading',{name:'Máte šteniatko?',exact:true}).count()!==1 || await falco.locator('[data-home-puppy-lead] strong').count()!==2)throw Error('Falco before admission with visible heading and emphasized copy');
       }else if(puppy||route==='/psia-skolka-kosice/'){
-        if(await dante.count()!==1||(await dante.locator('[data-pricing-dante-copy]').innerText()).replace(/\s+/gu,' ').trim()!=='Či mi rodičia zaplatia jednorazový vstup alebo permanentku, postarajú sa o mňa rovnako. Ak chodím viac než dvakrát do týždňa, s permanentkou sa mi návštevy oplatia viac.')throw Error('One shared Dante pricing prompt on '+route);
+        if(await dante.count()!==1||(await dante.locator('[data-pricing-dante-copy]').innerText()).replace(/\s+/gu,' ').trim()!=='Či mi rodičia zaplatia jednorazový vstup alebo permanentku, postarajú sa o mňa rovnako. Ak chodím viac než dvakrát do týždňa, s permanentkou sú návštevy výhodnejšie pre mojich rodičov.')throw Error('One shared Dante pricing prompt on '+route);
       }else if(await dante.count())throw Error('Dante art must not change TEST or English prices');
       if(route==='/'||puppy||route==='/psia-skolka-kosice/'){
         const pricing=dante.locator('xpath=ancestor::section[1]');
@@ -2156,14 +2156,13 @@ async function assertContactLayout(contact) {
     const email=dialog.querySelector('a[href^="mailto:"]');
     const details=[...dialog.querySelectorAll('.home-dock-contact-details p')];
     const rect=el=>el.getBoundingClientRect();
-    const nodes=[social,map,phone,cta,email,...details];
-    const center=box=>box.left+box.width/2;
+    const nodes=[social,map,...details,email,phone];
     const phoneStyle=getComputedStyle(phone);
     const contrast=phoneStyle.backgroundColor==='rgb(183, 78, 20)'&&phoneStyle.color==='rgb(255, 255, 255)';
     const socials=[...social.querySelectorAll('a')];
     return {
       order:nodes.every((node,i)=>!i||rect(node).top>=rect(nodes[i-1]).bottom-1),
-      centered:Math.abs(center(rect(phone))-center(rect(cta)))<2,
+      actions:Math.abs(rect(phone).width-rect(cta).width)<2&&Math.abs(rect(phone).top-rect(cta).top)<2&&Math.abs(rect(phone).bottom-rect(cta).bottom)<2&&rect(phone).right<=rect(cta).left&&phone.scrollWidth<=phone.clientWidth+1&&cta.scrollWidth<=cta.clientWidth+1,
       targets:rect(phone).height>=44&&rect(cta).height>=44,
       contrast,
       map:map.querySelector('img').naturalWidth===1536&&getComputedStyle(map.querySelector('img')).objectFit==='contain',
@@ -2257,11 +2256,23 @@ async function assertConversionPreflight(browser,engine) {
         const pricing=page.locator('[data-aria-bubble-question="pricing"]');
         if(bubble.text!=='Ahoj, volám sa Aria. Čo ťa zaujíma?'||bubble.size<13||!bubble.oneLine||!bubble.fits||(await pricing.boundingBox()).height<44)
           throw Error('Compact Aria at '+width+': '+JSON.stringify(bubble));
-        await page.locator('#lead-pricing').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+        const expandedHead=await page.locator('[data-aria-lead-chat] [data-aria-chat-trigger]').boundingBox();
+        if((await pricing.locator('[data-aria-price-label]').boundingBox()).height>=44)throw Error('Visible price chip must be shorter than its touch target');
+        await page.evaluate(()=>{
+          const form=document.querySelector('[data-paid-hero-inline]');
+          scrollTo({top:scrollY+form.getBoundingClientRect().bottom-(innerHeight-150),behavior:'instant'});
+        });
         const minimized=page.locator('[data-aria-mobile-minimized] [data-aria-chat-trigger]');
         await minimized.waitFor({state:'visible'});
         const head=await minimized.boundingBox();
-        if(await greeting.count()||head.width<44||head.width>56||head.x>16) throw Error('Aria did not reduce to the edge portrait');
+        if(await greeting.count()||Math.abs(head.width-expandedHead.width)>1||Math.abs(head.height-expandedHead.height)>1||head.x>16||
+          !await page.locator('[data-paid-hero-inline] [data-lead-step="1"]').isVisible()||
+          !await page.locator('main > section.hero-safe-top').evaluate(hero=>hero.getBoundingClientRect().bottom>0))
+          throw Error('Aria did not collapse at the form boundary without shrinking the portrait');
+        const monty=await page.locator('[data-paid-hero-inline] [data-monty-contact]').evaluate(el=>
+          getComputedStyle(el.querySelector('.monty-contact__call')).fontSize===getComputedStyle(el.querySelector('.monty-contact__bubble')).fontSize);
+        if(!monty)throw Error('Monty contact sentence uses mismatched font sizes');
+        await page.locator('#lead-pricing').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
         if(width===390){
           if(ariaEvents.some(event=>event.action==='close')) throw Error('Automatic minimization emitted a manual close');
           await minimized.click();
@@ -5775,6 +5786,16 @@ async function assertReviewCandidate(browser,engine){
               } while(true);
               if(!ready(homeState))throw new Error('Hero viewport or prominent CTA did not settle: '+JSON.stringify({expected:width,...homeState}));
               const ctaPair = hero.locator('.hero-cta-pair:visible');
+              if(url.pathname==='/'&&width<1024){
+                const heroCopy=await primary.evaluate(node=>{
+                  const range=document.createRange();range.selectNodeContents(node);
+                  const rects=[...range.getClientRects()].filter(r=>r.width>0&&r.height>0);
+                  const outer=node.getBoundingClientRect(), arrow=parseFloat(getComputedStyle(node,'::after').width);
+                  return rects.length>0&&new Set(rects.map(r=>Math.round(r.top))).size===1&&rects.every(r=>r.left>=outer.left&&r.right<=outer.right-arrow-3)&&
+                    node.nextElementSibling?.textContent==='Úvodná návšteva je bezplatná.';
+                });
+                if(!heroCopy)throw Error('The one-line Home Hero CTA or its free visit note did not fit at '+width);
+              }
               if (url.pathname === '/') {
                 if (width < 1024) {
                   if (homeState.photoCount !== 2 || !homeState.expectedVisible ||

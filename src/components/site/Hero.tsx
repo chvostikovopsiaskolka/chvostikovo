@@ -20,7 +20,7 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
   const desktopSource = t("hero_desktop_inline", "en_hero_desktop_inline");
   const mobileSource = t("home_hero_interest_mobile", "en_hero_mobile_form");
   const visitCta = t("Dohodnúť si úvodnú návštevu", "Arrange a first visit");
-  const visitNote = t("Úvodná návšteva je bezplatná a nezáväzná.", "The first visit is free and no obligation.");
+  const visitNote = t("Úvodná návšteva je bezplatná.", "The first visit is free.");
   function openInquiry(source: string) {
     trackMarketingInteraction("inquiry_cta", source, visitCta);
     void trackCookielessInteraction("inquiry_cta", source, language);
@@ -57,7 +57,7 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
               </button>
             ))}
           </div>
-          <div className="home-hero-cta mx-auto mt-4 flex w-full max-w-[280px] flex-col items-center">
+          <div className="home-hero-cta mx-auto mt-4 flex w-full max-w-[320px] flex-col items-center">
             <button type="button" data-home-hero-interest-cta aria-controls="home-hero-interest"
               aria-expanded={mobileInquiryOpen}
               onClick={() => openInquiry(mobileSource)}
