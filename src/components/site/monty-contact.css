@@ -119,3 +119,8 @@
   margin-inline: .35rem;
   font-size: clamp(.68rem, 2.8vw, .92rem);
 }
+@media (max-width: 359px) {
+  /* Keep the phone inline at the narrowest shared form width. Both parts
+     of the sentence still inherit the same type scale. */
+  .monty-contact__bubble { font-size: .74rem; }
+}
