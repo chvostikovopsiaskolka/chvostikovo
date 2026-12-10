@@ -35,12 +35,15 @@ export const puppyCheckSchema = z.object({
 export type PuppyCheckInput = z.infer<typeof puppyCheckSchema>;
 
 export const HOME_FAQ_CONTACT_SOURCE = "home_faq_contact";
+export const INTRO_VISIT_VARIANT = "intro_visit";
+export const EN_DAYCARE_ENQUIRY = "EN – Dog daycare enquiry | I just want more information";
 
 export const shortSchema = z.object({
   typ: z.literal("informacie"),
   consent: z.literal(true),
   source_ref: z.string().max(TRACKING_LIMITS.source_ref).optional(),
-  meno: z.string().min(1).max(200),
+  lead_variant: z.literal(INTRO_VISIT_VARIANT).optional(),
+  meno: z.string().trim().min(1).max(200).optional(),
   telefon: z.string().regex(/^\+\d{7,15}$/),
   zaujem: z.string().min(1).max(300),
   plemeno: z.string().trim().max(200).optional(),
@@ -81,8 +84,15 @@ export const longSchema = z.object({
 }).merge(attributionSchema);
 
 export const inquirySchema = z.discriminatedUnion("typ", [shortSchema, longSchema]).superRefine((data, ctx) => {
+  if (data.typ === "informacie" && data.lead_variant === INTRO_VISIT_VARIANT) {
+    if (!data.plemeno || data.plemeno.length > 80) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["plemeno"], message: "Vyplňte plemeno psíka." });
+    if (data.meno || data.email || data.pohlavie || data.otazka) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["typ"], message: "Krátky formulár prijíma údaje o plemene a telefóne." });
+    }
+  } else if (data.typ === "informacie" && data.meno === undefined) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["meno"], message: "Vyplňte meno." });
+  }
   if (data.typ === "informacie" && data.cta_source === HOME_FAQ_CONTACT_SOURCE) {
-    if (!data.meno.trim()) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["meno"], message: "Vyplňte meno." });
     if (!data.email) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["email"], message: "Vyplňte e-mail." });
     if (!data.otazka) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["otazka"], message: "Vyplňte otázku." });
   }
@@ -133,7 +143,7 @@ export function buildFields(data: InquiryData): Array<{ label: string; value: st
     const vaccineText = { yes: "Áno", no: "Nie", unknown: "Neviem" } as const;
     const puppy = data.puppy_check;
     return [
-      { label: "Meno majiteľa", value: data.meno },
+      ...(data.meno ? [{ label: "Meno majiteľa", value: data.meno }] : []),
       { label: "Telefón", value: data.telefon },
       ...(data.email ? [{ label: "E-mail", value: data.email }] : []),
       { label: "O čo máte záujem?", value: data.zaujem },
@@ -191,7 +201,8 @@ export function buildDbPayload(data: InquiryData) {
   if (data.typ === "informacie") {
     return {
       form_type: "lead",
-      owner_name: data.meno,
+      ...(data.lead_variant ? { lead_variant: data.lead_variant } : {}),
+      ...(data.meno ? { owner_name: data.meno } : {}),
       phone: data.telefon,
       ...(data.email ? { email: data.email } : {}),
       interest_reason: data.zaujem,

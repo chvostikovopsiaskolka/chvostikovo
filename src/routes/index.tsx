@@ -85,7 +85,8 @@ function Index() {
   useEffect(() => {
     if (!heroInquiryOpen) return;
     const frame = requestAnimationFrame(() => {
-      const panel = heroInquiryRef.current;
+      const panel = window.matchMedia("(min-width: 1024px)").matches
+        ? document.getElementById("home-hero-inline-form") : heroInquiryRef.current;
       panel?.scrollIntoView({ behavior: isReducedMotion() ? "auto" : "smooth", block: "start" });
       panel?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
     });
@@ -94,7 +95,9 @@ function Index() {
 
   function openHeroInquiry() {
     if (heroInquiryOpen) {
-      heroInquiryRef.current?.scrollIntoView({
+      const panel = window.matchMedia("(min-width: 1024px)").matches
+        ? document.getElementById("home-hero-inline-form") : heroInquiryRef.current;
+      panel?.scrollIntoView({
         behavior: isReducedMotion() ? "auto" : "smooth", block: "start",
       });
     } else {

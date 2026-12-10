@@ -1,20 +1,22 @@
 import type { ChangeEventHandler } from "react";
 
-/** Shared, compact breed + optional sex row for every short enquiry. */
+/** Breed field shared with legacy informational forms. */
 export function InquiryDogFields({
   idPrefix,
   language = "sk",
   breed,
   onBreedChange,
+  includeSex = true,
 }: {
   idPrefix: string;
   language?: "sk" | "en";
   breed?: string;
   onBreedChange?: ChangeEventHandler<HTMLInputElement>;
+  includeSex?: boolean;
 }) {
   const en = language === "en";
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_minmax(124px,0.9fr)] gap-2 sm:grid-cols-2" data-inquiry-dog-fields>
+    <div className={includeSex ? "grid grid-cols-[minmax(0,1fr)_minmax(124px,0.9fr)] gap-2 sm:grid-cols-2" : "min-w-0"} data-inquiry-dog-fields>
       <div className="min-w-0">
         <label className="label-sm" htmlFor={`${idPrefix}-plemeno`}>{en ? "Dog breed *" : "Plemeno psíka *"}</label>
         <input id={`${idPrefix}-plemeno`} name="plemeno" type="text" maxLength={80}
@@ -22,7 +24,7 @@ export function InquiryDogFields({
           placeholder={en ? "e.g. Labrador" : "Napr. labrador"}
           {...(onBreedChange ? { value: breed ?? "", onChange: onBreedChange } : { defaultValue: breed })} />
       </div>
-      <fieldset className="min-w-0">
+      {includeSex && <fieldset className="min-w-0">
         <legend className="label-sm">{en ? "Sex (optional)" : "Pohlavie (nepovinné)"}</legend>
         <div className="grid grid-cols-2 gap-1">
           {([["male", en ? "Male" : "Pes"], ["female", en ? "Female" : "Fena"]] as const).map(([value, label]) => (
@@ -34,7 +36,7 @@ export function InquiryDogFields({
             </label>
           ))}
         </div>
-      </fieldset>
+      </fieldset>}
     </div>
   );
 }

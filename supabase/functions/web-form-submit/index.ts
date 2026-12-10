@@ -8,6 +8,7 @@ const ALLOWED_ORIGINS = new Set([
 ]);
 
 // Explicitly supported contact-only questions from Aria and homepage FAQ.
+const INTRO_VISIT_VARIANT = "intro_visit";
 const ARIA_QUESTION_SOURCES = new Set([
   'aria_preview_chat_other',
   'lead_landing_aria_chat_other',
@@ -214,7 +215,7 @@ async function sendNotificationEmail(payload: Record<string, unknown>, input: Re
 
   const lines: string[] = [];
 
-  lines.push(`Meno majiteľa: ${String(payload.owner_name ?? '')}`);
+  if (payload.owner_name) lines.push(`Meno majiteľa: ${String(payload.owner_name ?? '')}`);
   lines.push(`Telefón: ${String(payload.phone ?? '')}`);
   if (!isApplication && payload.email) lines.push(`E-mail: ${String(payload.email)}`);
 
@@ -403,13 +404,17 @@ async function saveFormRecoveryV273(input: Record<string, unknown>, payload: Rec
   const url=Deno.env.get('SUPABASE_URL'),key=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   const kind=payload?.form_type??input.form_type;if(!['lead','application'].includes(String(kind)))return false;
   const name=text(payload?.owner_name ?? input.owner_name,160),phone=text(payload?.phone ?? input.phone,40);
-  if(!url||!key||input.consent!==true||!name||!/^\+[1-9]\d{6,14}$/.test(phone))return false;
+  const introVisit = kind === 'lead' && input.lead_variant === INTRO_VISIT_VARIANT &&
+    !ARIA_QUESTION_SOURCES.has(text(input.cta_source, 100));
+  const breed = text(payload?.dog_breed ?? input.dog_breed, 81);
+  if(!url||!key||input.consent!==true||(introVisit ? !breed || breed.length > 80 : !name)||!/^\+[1-9]\d{6,14}$/.test(phone))return false;
   const id=String(input.form_attempt_id||'');if(!/^[0-9a-f-]{36}$/i.test(id))return false;
   const dogs=Array.isArray((payload?.raw_payload as Record<string,unknown>)?.dogs)?(payload!.raw_payload as Record<string,unknown>).dogs as Array<Record<string,unknown>>:[];
   const clean=payload?Object.fromEntries(Object.entries(payload).filter(([k])=>!['raw_payload','status','source'].includes(k))):{};
   if(dogs.length)clean.dogs=dogs;
-  const row={attempt_id:id,form_type:kind==='application'?'application':'lead',owner_name:name,phone,
-    email:text(input.email,254)||null,dog_names:text(dogs.map(d=>text(d.dog_name,160)).join(' a ')||input.dog_name,330),
+  if (introVisit) Object.assign(clean, { lead_variant: INTRO_VISIT_VARIANT, dog_breed: breed });
+  const row={attempt_id:id,form_type:kind==='application'?'application':'lead',owner_name:introVisit ? null : name,phone,
+    email:introVisit ? null : text(input.email,254)||null,dog_names:text(dogs.map(d=>text(d.dog_name,160)).join(' a ')||input.dog_name,330),
     interest_reason:text(payload?.interest_reason??input.interest_reason,300),source_ref:text(input.source_ref||'/',500),error_stage:stage,
     recovery_payload:clean};
   if(input.action==='recover_contact')try{
@@ -495,7 +500,15 @@ Deno.serve(async (req: Request) => {
     const leadEmail = rawEmail.toLowerCase();
     const consent = input.consent === true || text(input.consent, 10).toLowerCase() === 'true';
     if (!['lead', 'application'].includes(formType)) return response(origin, 400, { ok: false, error: 'invalid_form_type' });
-    if (!ownerName || !/^\+\d{7,15}$/.test(phone) || !consent) return response(origin, 400, { ok: false, error: 'missing_required_fields' });
+    const introVisit = formType === 'lead' && input.lead_variant === INTRO_VISIT_VARIANT;
+    const leadBreed = formType === 'lead' ? text(input.dog_breed ?? input.plemeno, introVisit ? 81 : 80) : '';
+    if (!/^\+[1-9]\d{6,14}$/.test(phone) || !consent || (!introVisit && !ownerName)) {
+      return response(origin, 400, { ok: false, error: 'missing_required_fields' });
+    }
+    if (introVisit && (!leadBreed || leadBreed.length > 80 || ownerName || leadEmail ||
+        input.dog_sex != null || input.pohlavie != null || ARIA_QUESTION_SOURCES.has(text(input.cta_source, 100)))) {
+      return response(origin, 400, { ok: false, error: 'invalid_intro_visit' });
+    }
 
     const marketingConsent = input.marketing_consent === true;
     const phoneEditToken = `${crypto.randomUUID()}.${crypto.randomUUID()}`;
@@ -511,7 +524,7 @@ Deno.serve(async (req: Request) => {
     let payload: Record<string, unknown> = {
       form_type: formType,
       status: 'new',
-      owner_name: ownerName,
+      owner_name: introVisit ? null : ownerName,
       phone,
       ...(formType === 'lead' && leadEmail ? { email: leadEmail } : {}),
       consent: true,
@@ -556,10 +569,8 @@ Deno.serve(async (req: Request) => {
         if (!LEAD_INTERESTS.has(rawInterest)) return response(origin, 400, { ok: false, error: 'invalid_interest' });
         payload = { ...payload, interest_reason: rawInterest };
       }
-      // A short enquiry is still a single lead, but optional breed must be
-      // available in the normal CRM column and operator notification, not
-      // solely in raw_payload. Preserve the existing interest allowlist.
-      const leadBreed = text(input.dog_breed ?? input.plemeno, 80);
+      // Keep breed available in the standard CRM column and operator notification.
+      // Legacy leads can still omit it.
       if (leadBreed) payload.dog_breed = leadBreed;
       // An optional SK/EN enquiry dog sex belongs to the lead's CRM column,
       // not to interest_reason or a second conversion/record.

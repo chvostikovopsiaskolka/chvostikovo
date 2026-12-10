@@ -1,11 +1,42 @@
-import { SUPABASE_ENDPOINT, type InquiryInput } from "./inquiry";
+import { INTRO_VISIT_VARIANT, SUPABASE_ENDPOINT, type InquiryInput } from "./inquiry";
 import { normalizePhone } from "./phone";
 const KEY="chvostikovo_pending_contact_v273";
-type Contact={action:"recover_contact";form_attempt_id:string;form_type:"lead"|"application";owner_name:string;phone:string;email:string;dog_name:string;interest_reason:string;source_ref:string;consent:true;expires_at:number};
-function contact(input:InquiryInput,attemptId:string):Contact|null{
-  if(input.consent!==true||!input.meno?.trim())return null;
-  let phone:string;try{phone=normalizePhone(input.telefon)}catch{return null}
-  return {action:"recover_contact",form_attempt_id:attemptId,form_type:input.typ==="prihlaska"?"application":"lead",owner_name:input.meno.trim().slice(0,160),phone,email:"email" in input?String(input.email||"").slice(0,254):"",dog_name:"pes" in input?String(input.pes||"").slice(0,160):"",interest_reason:"duvod" in input?String(input.duvod||"").slice(0,300):"zaujem" in input?String(input.zaujem||"").slice(0,300):"",source_ref:String(input.source_ref||"/").slice(0,500),consent:true,expires_at:Date.now()+86400000};
+type Contact = {
+  action: "recover_contact";
+  form_attempt_id: string;
+  form_type: "lead" | "application";
+  owner_name?: string;
+  lead_variant?: typeof INTRO_VISIT_VARIANT;
+  dog_breed?: string;
+  phone: string;
+  email: string;
+  dog_name: string;
+  interest_reason: string;
+  source_ref: string;
+  consent: true;
+  expires_at: number;
+};
+
+function contact(input: InquiryInput, attemptId: string): Contact | null {
+  const introVisit = input.typ === "informacie" && input.lead_variant === INTRO_VISIT_VARIANT;
+  const ownerName = String(input.meno ?? "").trim().slice(0, 160);
+  const breed = introVisit ? String(input.plemeno ?? "").trim() : undefined;
+  if (input.consent !== true || (introVisit ? !breed || breed.length > 80 : !ownerName)) return null;
+  let phone: string;
+  try { phone = normalizePhone(input.telefon); } catch { return null; }
+  return {
+    action: "recover_contact",
+    form_attempt_id: attemptId,
+    form_type: input.typ === "prihlaska" ? "application" : "lead",
+    ...(introVisit ? { lead_variant: INTRO_VISIT_VARIANT, ...(breed ? { dog_breed: breed } : {}) } : (ownerName ? { owner_name: ownerName } : {})),
+    phone,
+    email: input.typ === "informacie" ? String(input.email ?? "").slice(0, 254) : "",
+    dog_name: input.typ === "prihlaska" ? String(input.pes ?? "").slice(0, 160) : "",
+    interest_reason: String((input.typ === "prihlaska" ? input.duvod : input.zaujem) ?? "").slice(0, 300),
+    source_ref: String(input.source_ref || "/").slice(0, 500),
+    consent: true,
+    expires_at: Date.now() + 86400000,
+  };
 }
 async function send(value:Contact){try{const r=await fetch(SUPABASE_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(value),signal:AbortSignal.timeout(4000)});const j=await r.json();return r.ok&&j.recovery_saved===true}catch{return false}}
 export function stageContactDraft(input:InquiryInput,attemptId:string){const value=contact(input,attemptId);if(value)try{sessionStorage.setItem(KEY,JSON.stringify(value))}catch{}}

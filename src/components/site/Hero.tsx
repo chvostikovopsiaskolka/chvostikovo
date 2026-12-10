@@ -1,9 +1,10 @@
-import { INQUIRY_TITLE } from "@/content/site";
+import { INQUIRY_SUBTITLE, INQUIRY_TITLE } from "@/content/site";
 import { EnglishInquiryForm } from "./EnglishInquiryForm";
 import { useState } from "react";
 import { LeadStepForm } from "./LeadStepForm";
 import { LEAD_REVIEW_GAP_PHOTOS } from "./DaycarePhotoCarousel";
 import { PhotoLightbox } from "./PhotoLightbox";
+import { LeadFormIntro } from "./LeadFormIntro";
 import { Reviews } from "./Reviews";
 import { PawTrailBackground } from "./PawTrailBackground";
 import { SchoolmatesFormCrown } from "./SchoolmatesFormCrown";
@@ -16,6 +17,15 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
   language?: "sk" | "en";
 }) {
   const t = (sk: string, en: string) => language === "en" ? en : sk;
+  const desktopSource = t("hero_desktop_inline", "en_hero_desktop_inline");
+  const mobileSource = t("home_hero_interest_mobile", "en_hero_mobile_form");
+  const visitCta = t("Dohodnúť si úvodnú návštevu", "Arrange a first visit");
+  const visitNote = t("Úvodná návšteva je bezplatná a nezáväzná.", "The first visit is free and no obligation.");
+  function openInquiry(source: string) {
+    trackMarketingInteraction("inquiry_cta", source, visitCta);
+    void trackCookielessInteraction("inquiry_cta", source, language);
+    onMobileInquiryOpen();
+  }
   const [activePhoto, setActivePhoto] = useState<number | null>(null);
 
   return (
@@ -47,22 +57,20 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
               </button>
             ))}
           </div>
-          <div className="home-hero-cta mx-auto mt-5 flex w-full max-w-[280px] items-center justify-center">
+          <div className="home-hero-cta mx-auto mt-4 flex w-full max-w-[280px] flex-col items-center">
             <button type="button" data-home-hero-interest-cta aria-controls="home-hero-interest"
               aria-expanded={mobileInquiryOpen}
-              onClick={() => {
-                trackMarketingInteraction("inquiry_cta", t("home_hero_interest_mobile", "en_hero_mobile_form"));
-                onMobileInquiryOpen();
-              }}
-              className="hero-cta-primary min-h-[46px] min-w-0 flex-1 rounded-full font-display text-base font-bold">
-              {t("Mám záujem o škôlku", "I'm interested in daycare")}
+              onClick={() => openInquiry(mobileSource)}
+              className="hero-cta-primary min-h-[46px] w-full rounded-full font-display text-base font-bold">
+              {visitCta}
             </button>
+            <p className="mt-1 text-xs text-forest/80">{visitNote}</p>
           </div>
         </div>
 
         {/* Desktop layout */}
         <div className="hidden lg:grid lg:grid-cols-[1.05fr_0.95fr] lg:items-end lg:gap-10">
-          <div className="home-hero-column self-start flex min-w-0 flex-col lg:pt-20">
+          <div className="home-hero-column self-start flex min-w-0 flex-col lg:pt-12">
             <p className="order-1 mx-0 mb-3 mt-0 font-display text-sm font-bold uppercase tracking-[0.16em] text-coral-dark">
               {t("Denná starostlivosť o stredných a veľkých psíkov", "Daycare for medium and large dogs")}
             </p>
@@ -72,30 +80,34 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
               <span data-home-hero-title-line className="block">{t("ktorú si váš psík ", "your dog ")}<span className="text-coral-dark">{t("zamiluje", "will love")}</span></span>
             </h1>
 
-            <div className="home-hero-desktop-cta order-3 mt-6 flex items-center justify-start gap-3">
+            <div className="home-hero-desktop-cta order-3 mt-5 grid justify-items-start gap-1">
+              <button type="button" className="hero-cta-primary" data-home-hero-desktop-interest-cta
+                aria-expanded={mobileInquiryOpen} aria-controls="home-hero-inline-form"
+                onClick={() => openInquiry(desktopSource)}>{visitCta}</button>
+              <p className="text-sm text-forest/80">{visitNote}</p>
               <a id="home-hero-learn-more" href={t("#preco-chvostikovo", "#en-benefits")} onClick={() => {
                 trackMarketingInteraction("hero_learn_more", t("hero_desktop", "en_hero_desktop_cta"));
                 void trackCookielessInteraction("explore_daycare", t("home_hero_desktop_20261028", "en_hero_desktop_cta"), language);
-              }} className="hero-cta-primary min-w-0 flex-1 max-w-[320px]">{t("Chcem zistiť viac", "Learn more")}</a>
+              }} className="min-h-11 inline-flex items-center font-semibold text-forest hover:underline">{t("Chcem zistiť viac", "Learn more")}</a>
             </div>
           </div>
 
-          <div id="home-hero-inline-form" className="min-w-0 scroll-mt-24 lg:w-[95%] lg:justify-self-end">
+          {mobileInquiryOpen && <div id="home-hero-inline-form" className="min-w-0 scroll-mt-24 lg:w-[95%] lg:justify-self-end">
             {language === "en" && <SchoolmatesFormCrown compact />}
             <div data-lead-form-shell data-home-form-panel data-compact-hero-form className="form-liquid-surface rounded-4xl border border-white/50 bg-card/20 px-8 pt-9 pb-8 shadow-soft ring-1 ring-forest/8 backdrop-blur-[1px]">
-              <h2 data-lead-form-intro className={"text-center text-xl text-forest " + (language === "sk" ? "sm:whitespace-nowrap" : "")}>
-                {t(INQUIRY_TITLE, "What are you looking for for your dog?")}
+              <h2 data-lead-form-intro tabIndex={-1} className="text-center text-xl text-forest focus:outline-none">
+                {t(INQUIRY_TITLE, "Would you and your dog like to meet us?")}
               </h2>
               <p data-lead-form-intro className="mt-2 mb-4 text-center text-sm text-muted-foreground">
-                {language === "en" ? <>Fill in a short <strong className="font-bold text-forest">no-obligation enquiry</strong>. We will be in touch.</> : <>Vyplňte krátky <strong className="font-bold text-forest">nezáväzný formulár</strong> a ozveme sa vám späť hneď, ako to bude možné.</>}
+                <LeadFormIntro text={t(INQUIRY_SUBTITLE, "Fill in a short, no-obligation enquiry and we’ll be in touch.")} />
               </p>
 
               {language === "en" ? <EnglishInquiryForm questionInHeading compact trackingSource="en_hero_desktop_inline" /> : <LeadStepForm questionInHeading compact trackingSource="hero_desktop_inline" />}
             </div>
-          </div>
+          </div>}
         </div>
       </div>
-      <div className="relative z-10 mt-11 sm:mt-10 lg:mt-5"><Reviews variant="hero" language={language} manualPairs reviewGroup="upper" /></div>
+      <div className="relative z-10 mt-6 sm:mt-10 lg:mt-5"><Reviews variant="hero" language={language} manualPairs reviewGroup="upper" /></div>
       <PhotoLightbox photos={LEAD_REVIEW_GAP_PHOTOS} active={activePhoto}
         onChange={setActivePhoto} onClose={() => setActivePhoto(null)} language={language} />
     </section>
