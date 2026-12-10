@@ -625,8 +625,17 @@ async function assertPlumSurfaces(browser,engine){
   await visits.waitFor();
   const visitPanel=await visits.locator('.dog-visits-card-v99').evaluate(e=>[getComputedStyle(e).backgroundColor,getComputedStyle(e.closest('#dogVisitsModalV99')).getPropertyValue('--theme-panel').trim()]);
   assert.equal(visitPanel[0],'rgb(56, 44, 59)','brighter matte visit surface');
-  const total=await visits.locator('.dog-visits-total-v99>span').evaluate(e=>[getComputedStyle(e).color,getComputedStyle(e.parentElement).backgroundColor]);
-  assert(contrast(...total)>=4.5,'visit label reads on its tile');
+  // The visits refresh can replace the tile after Playwright resolves a locator.
+  // Read its live node and both painted colors in the same browser turn.
+  const painted=await page.waitForFunction(()=>{
+   const label=document.querySelector('#dogVisitsModalV99:not(.hidden) .dog-visits-total-v99>span');
+   if(!label?.isConnected||!label.getClientRects().length)return false;
+   const colors=[getComputedStyle(label).color,getComputedStyle(label.parentElement).backgroundColor];
+   return colors.every(color=>/^rgb\(\d+, \d+, \d+\)$/.test(color))?colors:false;
+  });
+  const total=await painted.jsonValue();
+  await painted.dispose();
+  assert(contrast(...total)>=4.5,'visit label reads on its tile: '+total.join(' / '));
   await visits.locator('#dogVisitsCloseV99').click();
   await page.evaluate(()=>{
    state.data.requests=[{id:901,dog_id:1,status:'approved',reservation_date:'2026-12-08',entry_type:'single',can_manage:true}];

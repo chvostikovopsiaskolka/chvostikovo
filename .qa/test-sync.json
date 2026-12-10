@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "f49d6723a35710cee354b58ffe66f4dfbd34e2fc",
-  "fingerprint": "d70d1a6e48ce40d2d5fbda344f2422573ded8e30c8ad69fb5f84c24f064b03eb",
+  "fingerprint": "f90ea8da272f7254c7fce440048f9abad8c5cc152fa6f0016605e550fe269122",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Existing authenticated-owner plus selected Bella gate; shared presentation JS/CSS and version identifiers retain full required customer CI. No backend, pass, reservation or public-flow change. No estimate or sample names represent real co-attendance.",
@@ -258,9 +258,18 @@
     },
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
-      "status": "current",
-      "digest": "1c3b16bd1d677ba52b1b5b946fba314820d29c12c1cb39c7eb93c6bf6852d95b",
-      "evidence": "Current fixture retained unchanged from exact production base."
+      "status": "updated",
+      "digest": "a1bc2e3392cd12af1a8682b9537b3e684d190978d719297b2280fd2dace3390b",
+      "evidence": "CI 48513821060 reached the public visits contrast fixture but sampled an empty CSS value. The renderer replaces the tile on refresh. Resolve its current connected, visible label and read both opaque computed colors atomically, retaining the 4.5:1 threshold and timeout on invalid styles.",
+      "securityPreserved": true,
+      "approvedContract": "Preserve existing dark visit tile, 4.5:1 contrast and all public regressions.",
+      "assertions": [
+        {
+          "scenario": "Public dark visit tile contrast",
+          "before": "Capture element handle whose visit tile can be replaced during fixture refresh.",
+          "after": "Read the current connected, visible tile in one browser turn; require meaningful painted colors, then enforce the same contrast."
+        }
+      ]
     },
     {
       "path": "tests/customer-liquid-v3.cjs",
