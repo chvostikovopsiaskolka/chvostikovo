@@ -346,10 +346,12 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const inline=page.locator('#bookingTab > #bookingPickerV37[data-bellin-inline]');
  await inline.waitFor({state:'visible'});
  const profileTop=await page.locator('#bookingDogProfile').evaluate(el=>el.getBoundingClientRect().top);
- await page.evaluate(()=>{const spacer=document.createElement('div');spacer.id='scrollFixture';spacer.style.height='800px';document.getElementById('bookingTab').append(spacer);window.scrollTo(0,document.documentElement.scrollHeight);});
- await page.waitForFunction(()=>window.scrollY>100);
- assert(await page.locator('#bookingDogProfile').evaluate(el=>el.getBoundingClientRect().top)<profileTop,'the portrait moves with the overview document');
- await page.evaluate(()=>{document.getElementById('scrollFixture').remove();window.scrollTo(0,0);});
+ const calendarTop=await inline.evaluate(el=>el.getBoundingClientRect().top);
+ await page.evaluate(()=>{const spacer=document.createElement('div');spacer.id='scrollFixture';spacer.style.height='800px';$('bookingTab').append(spacer);$('bookingTab').scrollTop=$('bookingTab').scrollHeight;});
+ await page.waitForFunction(()=>$('bookingTab').scrollTop>100&&window.scrollY===0);
+ assert(Math.abs(await page.locator('#bookingDogProfile').evaluate(el=>el.getBoundingClientRect().top)-profileTop)<=1,'the portrait stays fixed above navigation while Overview scrolls');
+ assert(await inline.evaluate((el,top)=>el.getBoundingClientRect().top<top-100,calendarTop),'the existing calendar genuinely scrolls independently of the portrait');
+ await page.evaluate(()=>{$('scrollFixture').remove();$('bookingTab').scrollTop=0;});
  assert.equal(await page.locator('#navBooking').getAttribute('aria-current'),'page','inline calendar remains on Overview');
  assert.equal(await page.locator('#bellaReservationsDock').getAttribute('aria-current'),null);
  const tile459=page.locator('.booking-day-v37[data-date="2026-11-30"]');if(!(await tile459.getAttribute('class')).includes('selected'))await tile459.click();

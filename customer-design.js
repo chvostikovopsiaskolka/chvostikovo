@@ -909,6 +909,10 @@
       if(leaving&&byId('designNearest')?.closest('#bookingPickerV37'))byId('customerInboxV363')?.after(byId('designNearest'));
       if(leaving){byId('designNearest')?.remove();if(byId('bookingPickerV37')?.hasAttribute('data-bellin-inline'))window.closeBookingPickerV305?.();}
       delete root.dataset.bellaScreen;
+      if(leaving){
+        bellinDockObserver?.disconnect();bellinDockObserver=null;bellinDockProfile=null;
+        root.style.removeProperty('--bellin-nav-offset');root.style.removeProperty('--bellin-profile-height');
+      }
       restoreBellaOverviewPortrait();
       for(const id of ['bellaOverviewActions','bellaBookingsFriends','bellaBookingsDog','bellaCalendarDogs'])byId(id)?.remove();
       byId('bellaReservationsDock')?.remove();
@@ -1021,6 +1025,7 @@
     window.closeBookingPickerV305?.();
     nearest();
     const scroll=byId('bellaOverviewScrollV454');if(scroll)scroll.scrollTop=0;
+    const tab=byId('bookingTab');if(tab)tab.scrollTop=0;
     window.scrollTo({top:0,left:0,behavior:'instant'});
   }
   function bellaCompactIdentity(target,container,dogs){
@@ -1556,6 +1561,24 @@
     }).join('');
     if(group.previewMarkup!==markup){group.innerHTML=markup;group.previewMarkup=markup;}
   }
+  let bellinDockObserver=null,bellinDockProfile=null;
+  function measureBellinProfileDock(profile){
+    const nav=document.querySelector('.bottom-nav');
+    if(!nav||bellinDockProfile===profile)return;
+    bellinDockObserver?.disconnect();
+    bellinDockProfile=profile;
+    const measure=()=>{
+      if(!profile.isConnected||!profile.getClientRects().length)return;
+      const navOffset=Math.ceil((parseFloat(getComputedStyle(nav).bottom)||0)+nav.getBoundingClientRect().height);
+      const root=document.documentElement;
+      const set=(name,value)=>{const px=Math.ceil(value)+'px';if(root.style.getPropertyValue(name)!==px)root.style.setProperty(name,px);};
+      set('--bellin-nav-offset',navOffset);
+      set('--bellin-profile-height',profile.getBoundingClientRect().height);
+    };
+    bellinDockObserver=new ResizeObserver(measure);
+    bellinDockObserver.observe(nav);bellinDockObserver.observe(profile);
+    measure();
+  }
   let bellaInlineQueued=false;
   function placeBellaInlineCalendar(){
     if(!passportDogV500()||document.documentElement.dataset.bellaScreen==='reservations')return;
@@ -1571,9 +1594,11 @@
       if(!picker?.hasAttribute('data-bellin-inline'))return;
       const card=picker.querySelector('.booking-picker-card-v37'),tray=byId('bookingSelectionTrayV498');
       if(!card||!tray)return;
-      const notice=byId('customerNoticeOverviewV376');
-      if(picker.parentElement!==tab)tab.prepend(picker);
-      if(notice&&picker.previousElementSibling!==notice)picker.before(notice);
+      if(picker.parentElement!==tab){
+        const notice=byId('customerNoticeOverviewV376');
+        if(notice?.parentElement===tab)notice.after(picker);else tab.prepend(picker);
+      }
+      measureBellinProfileDock(profile);
       if(nearest.parentElement!==card||nearest.nextElementSibling!==tray&&nearest.nextElementSibling?.id!=='bellaAriaDock')tray.before(nearest);
       if(picker.nextElementSibling!==profile)picker.after(profile);
       const aria=byId('bellaAriaDock');

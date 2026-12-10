@@ -192,10 +192,36 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await tr('#designNearest .bella-booking-taxi').isVisible(),false);
  assert.equal(await tr('#bookingOverviewActionV485').isVisible(),false);
  assert.equal(await tr('#customerNoticeOverviewV376 .customer-notice-megaphone-v454').isVisible(),false);
- assert(await page.evaluate(()=>{
-   const ids=['customerNoticeOverviewV376','bookingPickerDaysV37','designNearest','bookingDogProfile'];
-   return ids.map(id=>$(id).getBoundingClientRect().top).every((top,i,a)=>i===0||top>a[i-1]);
- }),'the actual overview orders notice, calendar, nearest reservation, and portrait');
+ const dockLayout=()=>page.evaluate(()=>{
+   const tab=$('bookingTab'),notice=$('customerNoticeOverviewV376'),profile=$('bookingDogProfile');
+   const nav=document.querySelector('.bottom-nav'),pick=$('bookingPickerV37'),near=$('designNearest');
+   return {first:tab.firstElementChild===notice,calendarFollows:notice.nextElementSibling===pick,
+     carouselGap:parseFloat(getComputedStyle(notice.querySelector('.customer-notice-carousel-v376')).columnGap),
+     sectionGap:pick.getBoundingClientRect().top-notice.getBoundingClientRect().bottom,
+     profileTop:profile.getBoundingClientRect().top,position:getComputedStyle(profile).position,
+     navGap:nav.getBoundingClientRect().top-profile.getBoundingClientRect().bottom,
+     nearestTop:near.getBoundingClientRect().top,y:tab.scrollTop};
+ });
+ await page.evaluate(()=>$('bookingTab').scrollTo({top:0,behavior:'instant'}));
+ const topLayout=await dockLayout();
+ assert(topLayout.first&&topLayout.calendarFollows&&topLayout.position==='fixed',JSON.stringify(topLayout));
+ assert.equal(topLayout.carouselGap,8);
+ assert(Math.abs(topLayout.sectionGap-8)<=1&&Math.abs(topLayout.navGap-8)<=1,JSON.stringify(topLayout));
+ await page.evaluate(async()=>{
+   const tab=$('bookingTab'),host=$('customerNoticeOverviewV376'),moves=[];
+   const observer=new MutationObserver(records=>moves.push(...records.filter(r=>[...r.removedNodes].includes(host))));
+   observer.observe(tab,{childList:true,subtree:true});
+   window.customerRefreshNoticeOverviewV376();
+   window.customerRefreshNoticeOverviewV376();
+   tab.scrollTo({top:tab.scrollHeight,behavior:'instant'});
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+   observer.disconnect();
+   window.noticeDockMoves=moves.length;
+ });
+ const scrolled=await dockLayout();
+ assert.equal(await page.evaluate(()=>window.noticeDockMoves),0,'refresh must never remount the notice below reservations');
+ assert(scrolled.y>0&&Math.abs(scrolled.profileTop-topLayout.profileTop)<=1&&Math.abs(scrolled.navGap-8)<=1&&scrolled.nearestTop<topLayout.nearestTop,JSON.stringify({topLayout,scrolled}));
+ await page.evaluate(()=>$('bookingTab').scrollTo({top:0,behavior:'instant'}));
  assert.equal(await tr('#bellaReservationsDock').getAttribute('aria-label'),'Moje rezervácie');
  assert.equal(await tr('#bellaReservationsDock > span:last-child').innerText(),width<=375?'Rezervácie':'Moje rezervácie');
  assert.equal(await tr('#designNearest .design-friends-button').count(),1);
