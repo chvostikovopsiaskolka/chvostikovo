@@ -1,20 +1,20 @@
 {
   "version": 1,
-  "base": "08ad5d3f942df6335b82c321da5a366a2507e15f",
-  "fingerprint": "980ed20e223f82a6e9421026d1dc546bd9279fbd0f34aecbca8ca51dc79bcf03",
+  "base": "f49d6723a35710cee354b58ffe66f4dfbd34e2fc",
+  "fingerprint": "f90ea8da272f7254c7fce440048f9abad8c5cc152fa6f0016605e550fe269122",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Existing pilot requires authenticated Bella account plus currently selected Bella. Detached review worktrees were isolated; no public behavior, endpoint, data contract, payments, pricing or new alerts. Shared customer JS/CSS and booking views require untouched mandatory full jobs for both engines.",
+  "scopeEvidence": "Existing authenticated-owner plus selected Bella gate; shared presentation JS/CSS and version identifiers retain full required customer CI. No backend, pass, reservation or public-flow change. No estimate or sample names represent real co-attendance.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
-    "snapshotSha": "c80417c7f90c43c1600e0e3d260e2d1839c1fcbd",
-    "route": "no_route",
-    "fallbackReason": "Hive Mind did not return an exact result for the combined private selected-dog overview, passport and menu release.",
+    "snapshotSha": "f1e090c789fec03c97a677730542a59461374b2d",
+    "route": "CHV-PWA",
+    "fallbackReason": "Combined lookup matched CHV-PASSES because it mentioned preserving the current pass, but exact change is the customer PWA shell.",
     "applied": [
       {
-        "reference": "QA-SCOPE-01 / APP-01 / v511 checked production",
-        "decision": "Reuse the existing two-part scope, booking and consent contracts and production v511 fixtures. Measure light/dark palette contrast and check real public/other dog fallbacks in the isolated browser. Keep all required jobs."
+        "reference": "QA-SCOPE-01 / APP-01 / v512 checked production",
+        "decision": "Use existing private and non-pilot fixtures and full required CI. Keep authenticated owner and selected Bella gate and reuse all existing app endpoints."
       }
     ]
   },
@@ -148,23 +148,28 @@
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
       "status": "updated",
-      "digest": "5508d8e10dc8a84d4533846da0e16ee24f9b7a95558181c70ccf4f0825a7ca6e",
-      "evidence": "Existing exact account and dog isolation assertions remain while the pilot photo/picker layout is measured with its new internal placement.",
-      "approvedContract": "Maintain authenticated-plus-selected-Bella fixture and current passport/booking behaviors only for their approved scope.",
+      "digest": "be0eac0050dad712f46295467431e7a8a9bec133827f4829a1d4056d17566dc8",
+      "evidence": "Existing pilot browser handoffs now open Chat from Overview, open the sole expiring vaccination directly, and verify in-page focus targets, current pass design, and the absence of the removed Menu action without altering other flows.",
+      "approvedContract": "The existing authenticated and selected Bella design replaces overview vaccination shortcuts with three actions beside the photo, moves Chat from Menu, and adds same-page passport section shortcuts and a reserved place for shared-visit history.",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "Private passport layout and existing editing behavior",
-          "before": "Photo and detail tiles shared two side-by-side columns.",
-          "after": "Photo spans the header and detail tiles are inside its lower area; no backend changes and no effect on a different dog or account."
+          "scenario": "Overview and direct contact",
+          "before": "A title-adjacent passport CTA, three vaccine buttons and a Menu Messages entry.",
+          "after": "Three touch targets beside the photo, overview Messages, and single-click direct access to one vaccine requiring attention."
+        },
+        {
+          "scenario": "Passport and reservations",
+          "before": "One long passport with no shortcuts, no friends section in reservation list.",
+          "after": "Three local jump targets within the same page; reservation layout and established operations preserved."
         }
       ],
       "retained": [
-        "No production writes in synthetic browser tests; retain actual interactions, reservation dates and transport behavior, existing persisted settings, vaccine proof safety, keyboard/focus as applicable, ordinary owner and non-pilot dog isolation."
+        "No production writes in synthetic browser tests; preserve live reservation dates and transport behavior, existing pass presentation, notifications, vaccine proof safety, keyboard/focus, ordinary owner and non-pilot dog isolation."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Each scenario uses fresh Playwright contexts and synthetic owner/dog/auth/network data. Persisted lifecycle is exercised within its own test context only."
+        "evidence": "Each scenario uses fresh Playwright contexts and synthetic owner/dog/auth/network data."
       }
     },
     {
@@ -253,9 +258,18 @@
     },
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
-      "status": "current",
-      "digest": "1c3b16bd1d677ba52b1b5b946fba314820d29c12c1cb39c7eb93c6bf6852d95b",
-      "evidence": "Current fixture retained unchanged from exact production base."
+      "status": "updated",
+      "digest": "a1bc2e3392cd12af1a8682b9537b3e684d190978d719297b2280fd2dace3390b",
+      "evidence": "CI 48513821060 reached the public visits contrast fixture but sampled an empty CSS value. The renderer replaces the tile on refresh. Resolve its current connected, visible label and read both opaque computed colors atomically, retaining the 4.5:1 threshold and timeout on invalid styles.",
+      "securityPreserved": true,
+      "approvedContract": "Preserve existing dark visit tile, 4.5:1 contrast and all public regressions.",
+      "assertions": [
+        {
+          "scenario": "Public dark visit tile contrast",
+          "before": "Capture element handle whose visit tile can be replaced during fixture refresh.",
+          "after": "Read the current connected, visible tile in one browser turn; require meaningful painted colors, then enforce the same contrast."
+        }
+      ]
     },
     {
       "path": "tests/customer-liquid-v3.cjs",
@@ -590,38 +604,28 @@
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
       "status": "updated",
-      "digest": "6dbedca79b067cbd2323a91019c61a50e86bf6d7f9906d4c5476f869523a2ed8",
-      "evidence": "Existing approved-design suite tests the new scope instead of old idle Aria, old geometry, menu placement or fixed old paint. It retains existing calendar interactions and checks palette RGB, layout, control bounds, dismissal, and non-pilot behavior with network fixture.",
-      "approvedContract": "Only the authorized Bella account and active pilot dog: current preview colors, tighter overview, calendar vs reservations, no idle mascot, no in-app pass expiry intervention, inline photo overlay, and simple contact/settings. Ordinary customers and non-pilot dogs keep all existing behavior.",
+      "digest": "eb6e88ee2cdedf772d1668224121b277198729e927c76705cd16b6982c7ffdd5",
+      "evidence": "Existing pilot browser handoffs now open Chat from Overview, open the sole expiring vaccination directly, and verify in-page focus targets, current pass design, and the absence of the removed Menu action without altering other flows.",
+      "approvedContract": "The existing authenticated and selected Bella design replaces overview vaccination shortcuts with three actions beside the photo, moves Chat from Menu, and adds same-page passport section shortcuts and a reserved place for shared-visit history.",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "Overview and notice lifecycle",
-          "before": "Dock always reserved room for idle Aria and the overview card had more headroom.",
-          "after": "Normal independent dock, active notices only, measured tight but safe overview layout, persisted dismissal and pilot-only hiding of expiry notice."
+          "scenario": "Overview and direct contact",
+          "before": "A title-adjacent passport CTA, three vaccine buttons and a Menu Messages entry.",
+          "after": "Three touch targets beside the photo, overview Messages, and single-click direct access to one vaccine requiring attention."
         },
         {
-          "scenario": "Picker and bottom navigation",
-          "before": "Selected dates used additional stacked rows and calendar highlighted the reservations list.",
-          "after": "Independent Calendar and Reservations actions; date/applicable pass and taxi action fit on one row without losing expanded taxi choices."
-        },
-        {
-          "scenario": "Passport and Menu",
-          "before": "Data beside photo and settings at equal hierarchy.",
-          "after": "Data overlays lower photo, pencil edits inline, Contact and settings visibly expand with compact aligned toggles."
-        },
-        {
-          "scenario": "Pilot color tokens",
-          "before": "Locally chosen HEX across screens.",
-          "after": "Exact approved semantic palette and both-theme selected text/state contrast within the active Bella scope."
+          "scenario": "Passport and reservations",
+          "before": "One long passport with no shortcuts, no friends section in reservation list.",
+          "after": "Three local jump targets within the same page; reservation layout and established operations preserved."
         }
       ],
       "retained": [
-        "No production writes in synthetic browser tests; retain actual interactions, reservation dates and transport behavior, existing persisted settings, vaccine proof safety, keyboard/focus as applicable, ordinary owner and non-pilot dog isolation."
+        "No production writes in synthetic browser tests; preserve live reservation dates and transport behavior, existing pass presentation, notifications, vaccine proof safety, keyboard/focus, ordinary owner and non-pilot dog isolation."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Each scenario uses fresh Playwright contexts and synthetic owner/dog/auth/network data. Persisted lifecycle is exercised within its own test context only."
+        "evidence": "Each scenario uses fresh Playwright contexts and synthetic owner/dog/auth/network data."
       }
     }
   ]
