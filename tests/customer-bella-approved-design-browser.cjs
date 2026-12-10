@@ -233,10 +233,10 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const menu=$('bookingDockMenuV485'),profile=$('bookingDogProfile'),nav=document.querySelector('.bottom-nav');
    const p=profile.getBoundingClientRect(),m=menu.getBoundingClientRect(),n=nav.getBoundingClientRect();
    const x=p.left+p.width/2,y=p.top+(p.height/2),hit=document.elementFromPoint(x,y);
-   return {profile:p.toJSON(),menu:m.toJSON(),nav:n.toJSON(),offset:getComputedStyle(document.documentElement).getPropertyValue('--bellin-nav-offset'), covers:menu.contains(hit),hit:hit?.id||hit?.className,inert:$('appView').inert};
+   return {profile:p.toJSON(),menu:m.toJSON(),nav:n.toJSON(),offset:getComputedStyle(document.documentElement).getPropertyValue('--bellin-nav-offset'), covers:menu.contains(hit),hit:hit?.id||hit?.className,inert:$('appView').inert,actionsFit:[...profile.querySelectorAll('#bellaOverviewActions :is(button,a)')].every(el=>{const r=el.getBoundingClientRect();return r.height>=44&&r.top>=p.top&&r.bottom<=p.bottom+1;})};
  });
- const {profile:profileBox,menu:menuBox,nav:navBox,covers,inert}=openMenuGeometry;
- assert(profileBox.height>80&&menuBox.top<profileBox.top&&menuBox.bottom>(profileBox.top+profileBox.height/2)&&Math.abs(navBox.top-menuBox.bottom-8)<=2&&covers&&inert,
+ const {profile:profileBox,menu:menuBox,nav:navBox,covers,inert,actionsFit}=openMenuGeometry;
+ assert(profileBox.height>=44&&actionsFit&&menuBox.top<profileBox.top&&menuBox.bottom>(profileBox.top+profileBox.height/2)&&Math.abs(navBox.top-menuBox.bottom-8)<=2&&covers&&inert,
    'opened Menu covers the stationary profile, with the navigation still below: '+JSON.stringify(openMenuGeometry));
  await tr('#bookingDockMenuV485 .booking-dock-close').tap();
  await tr('#bookingDockMenuV485').waitFor({state:'hidden',timeout:4500});

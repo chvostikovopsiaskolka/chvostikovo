@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "8a657fc6f456a1664dc694416dc15068f948fd85",
-  "fingerprint": "1cd171735a6411b323799c3e7efe4aa73530a216765b641c85dc17dd401f5604",
+  "fingerprint": "a08178e688561ec6676e0b84d3caa21d2e1ceef0ff6e12a246b27eb3c34a1764",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared announcement render entry with private-only branch, client release markers, Bellin dock CSS and geometry test. Preserve required full CI and all existing public behavior.",
@@ -590,7 +590,7 @@
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
       "status": "updated",
-      "digest": "3c442e0d3cea8aad6f2cd8670183b1a67cc2afe16f9a185beac7e7d7b558e7c7",
+      "digest": "f0d4702824f81733616f98fdfd1b040764a24ae30a18dd60fa7a50573b7247bb",
       "evidence": "Actual browser geometry at top and after scrolling, announcements refresh mutation, 8 px gap, safe notice/read flow and existing non-pilot isolation.",
       "securityPreserved": true,
       "approvedContract": "Authorized Bellin Overview keeps the profile outside the inner scroll, keeps announcements at its top and opens Menu over the profile.",
