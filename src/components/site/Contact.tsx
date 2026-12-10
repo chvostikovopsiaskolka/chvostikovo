@@ -104,8 +104,8 @@ function ContactDetails({ language, staticArrivalMap }: { language: "sk" | "en";
   const isEnglish = language === "en";
 
   return (
-    <div className={"grid gap-7 lg:items-center " + (staticArrivalMap ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]" : "lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]")}>
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+    <div className={"grid gap-7 lg:items-center " + (staticArrivalMap ? "lg:grid-cols-[minmax(0,1.16fr)_minmax(0,1fr)]" : "lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]")}>
+      <div className={"grid min-w-0 gap-5 sm:grid-cols-2 " + (staticArrivalMap ? "lg:grid-cols-[minmax(0,1fr)_12rem]" : "lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]")}>
         <ContactRow icon={<MapPin className="size-5" />} label={isEnglish ? "Address" : "Adresa"}>
           <a href={MAP_LINK} target="_blank" rel="noreferrer" className="hover:text-coral">
             Poľská 6, 040 01 Košice
@@ -117,7 +117,7 @@ function ContactDetails({ language, staticArrivalMap }: { language: "sk" | "en";
           </a>
         </ContactRow>
         <ContactRow icon={<Mail className="size-5" />} label={isEnglish ? "Email" : "E-mail"}>
-          <a href={`mailto:${EMAIL}`} className={"break-all hover:text-coral " + (staticArrivalMap ? "xl:break-normal xl:whitespace-nowrap" : "lg:break-normal lg:whitespace-nowrap")}>
+          <a href={`mailto:${EMAIL}`} className={staticArrivalMap ? "[overflow-wrap:anywhere] hover:text-coral" : "break-all hover:text-coral lg:break-normal lg:whitespace-nowrap"}>
             {EMAIL}
           </a>
         </ContactRow>
@@ -208,7 +208,7 @@ function ContactRow({
       <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-secondary text-forest">
         {icon}
       </span>
-      <div>
+      <div className="min-w-0">
         <p className="font-display text-xs font-semibold tracking-wide text-forest/60 uppercase">
           {label}
         </p>
