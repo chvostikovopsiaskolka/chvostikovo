@@ -84,8 +84,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v513';
-const APP_VERSION='2.0.186';
+const APP_BUILD='v514';
+const APP_VERSION='2.0.187';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -143,7 +143,8 @@ let state={data:null,session:null,storage:localStorage,selectedDogId:null,active
 try{window.ChvoTelemetry?.init({app:'customer',build:APP_TELEMETRY_BUILD,base:SUPABASE_URL,key:SUPABASE_KEY,getToken:()=>state.session?.access_token||'',isReady:()=>document.getElementById('loading')?.classList.contains('hidden')===true,getSurface:()=>{
  if(!document.getElementById('supportChatModalV52')?.classList.contains('hidden'))return 'messages';
  if(!document.getElementById('dogDetailsModal')?.classList.contains('hidden'))return 'dog-details';
- if(!document.getElementById('bookingPickerV37')?.classList.contains('hidden'))return 'reservations';
+ const picker=document.getElementById('bookingPickerV37');
+ if(picker&&!picker.classList.contains('hidden')&&!picker.hasAttribute('data-bellin-inline'))return 'reservations';
  return state.activeTab==='menu'?'menu':'overview';
 }});}catch(_){}
 // One concurrent read for onboarding, settings and rules; never share account state.
@@ -366,20 +367,29 @@ function authorizeOwnThumbsV474(data){
  media.activate(account,data?.dogs||[],state.storage===localStorage,(id)=>state.session?.user?.id===account&&(state.data?.dogs||[]).some(d=>String(d.id)===id&&identities.get(id)===dogPhotoIdentityV260(d)));
 }
 function dogPhotoIdentityV260(dog){return [state.session?.user?.id||'',dog?.id,dog?.photo_path||String(dog?.photo_url||'').split('?')[0],dog?.photo_updated_at||''].join('|')}
-function updateDogPhotoV260(root,dog,alt='Fotka psíka'){
+function updateDogPhotoV260(root,dog,alt='Fotka psíka',{fullSize=false}={}){
   if(!root)return;
   const key=dogPhotoIdentityV260(dog);
   if(root.dataset.dogPhotoV260!==key){
     root.replaceChildren();root.dataset.dogPhotoV260=key;
     if(dog?.photo_url){
-      const img=document.createElement('img');img.decoding='async';img.fetchPriority='high';img.alt=alt;const cached=window.ChvoCustomerOwnMediaV474?.source(dog);img.src=cached||dog.photo_url;if(cached)img.addEventListener('error',()=>{if(root.dataset.dogPhotoV260===key&&img.parentElement===root)img.src=dog.photo_url},{once:true});
+      const img=document.createElement('img');
+      img.decoding='async';img.fetchPriority='high';img.alt=alt;
+      const cached=window.ChvoCustomerOwnMediaV474?.source(dog);
+      const primary=fullSize?dog.photo_url:cached||dog.photo_url;
+      let fallback=fullSize?cached:dog.photo_url;
       img.addEventListener('error',()=>{
         if(root.dataset.dogPhotoV260!==key||img.parentElement!==root)return;
-        if(cached&&img.getAttribute('src')===dog.photo_url&&!img.dataset.thumbFallbackV474){img.dataset.thumbFallbackV474='1';img.addEventListener('error',()=>{if(root.dataset.dogPhotoV260===key&&img.parentElement===root){root.replaceChildren(document.createTextNode('🐾'));root.classList.add('dog-photo-missing-v412');}},{once:true});return;}
+        if(fallback&&fallback!==img.getAttribute('src')){
+          img.src=fallback;
+          fallback=null;
+          return;
+        }
         root.replaceChildren(document.createTextNode('🐾'));
         root.classList.add('dog-photo-missing-v412');
-      },{once:true});
+      });
       root.append(img);
+      img.src=primary;
       root.classList.remove('dog-photo-missing-v412');
     }else{
       root.textContent='🐾';
@@ -3687,7 +3697,7 @@ function customerLegalDateTime(value){
     ensureTaxiStyleV201();
     document.body.insertAdjacentHTML('beforeend',`<div id="bookingPickerV37" class="booking-picker-v37 hidden" role="dialog" aria-modal="true" aria-labelledby="bookingPickerTitleV37"><div class="booking-picker-card-v37"><div class="booking-picker-head-v37"><div><small>Rezervácia škôlky</small><h2 id="bookingPickerTitleV37">Vyberte deň alebo dni</h2><p id="bookingPickerRangeV37"></p></div><button id="bookingPickerCloseV37" class="booking-picker-close-v37" type="button" aria-label="Zavrieť">×</button></div><div id="bookingPickerDogWrapV37" class="booking-picker-dog-v37 hidden"><label for="bookingPickerDogV37">Psík</label><select id="bookingPickerDogV37" class="input"></select></div><div id="bookingPickerSmartDaysV199" class="booking-smart-v199 hidden" role="group" aria-label="Opakované dni rezervácie"></div><div id="bookingPickerDaysV37" class="booking-picker-days-v37"></div><div id="bookingPickerTaxiSectionV91" class="booking-picker-taxi-section-v91 hidden"><div class="booking-picker-taxi-title-v37">Taxi podľa vybraného dňa</div><div id="bookingPickerTaxiByDayV91" class="booking-picker-taxi-by-day-v91"></div></div><div id="bookingPickerErrorV95" class="booking-picker-error-v95 hidden"></div><button id="bookingPickerSubmitV37" class="btn full booking-picker-submit-v37" type="button" disabled>Vyberte deň</button></div></div>`);
     $('bookingPickerCloseV37').addEventListener('click',closePickerV37);
-    $('bookingPickerV37').addEventListener('click',e=>{if(e.target===$('bookingPickerV37'))closePickerV37()});
+    $('bookingPickerV37').addEventListener('click',e=>{if(e.target===$('bookingPickerV37')&&!e.target.hasAttribute('data-bellin-inline'))closePickerV37()});
     $('bookingPickerDogV37').addEventListener('change',e=>{
       if(submittingV37)return;pairBookingV254=e.target.value==='both';e.target.blur();pairTaxiV254.clear();
       if(!pairBookingV254)state.selectedDogId=Number(e.target.value);
@@ -3750,7 +3760,9 @@ function customerLegalDateTime(value){
     const attended=dogs.length>0&&dogs.every(d=>(state.data?.visits||[]).some(v=>Number(v.dog_id)===Number(d.id)&&v.visit_date>=monday&&v.visit_date<=today));
     // Keep the existing visit-based rule, plus the same Thursday cutoff for all dogs.
     // Filter by real dates, not a five-element offset: sparse availability must not skip next week.
-    const start=attended||pickerWeekEndedV442(clock)?smartShiftV199(sunday,1):monday;
+    const weekday=new Date(clock.date+'T12:00:00Z').getUTCDay();
+    const hideWeek=bellinBookingPreview()?[0,5,6].includes(weekday):attended||pickerWeekEndedV442(clock);
+    const start=hideWeek?smartShiftV199(sunday,1):monday;
     return days.filter(day=>day.date>=start);
   }
   let pickerCutoffTimerV442=null;
@@ -3759,7 +3771,7 @@ function customerLegalDateTime(value){
     const picker=$('bookingPickerV37'),clock=bratislavaClockV95();
     if(!picker||picker.classList.contains('hidden')||document.visibilityState==='hidden'||!Number.isFinite(clock.minutes))return;
     const now=new Date(),weekday=new Date(clock.date+'T12:00:00Z').getUTCDay();
-    const minutes=weekday===4&&clock.minutes<1200?1200-clock.minutes:1440-clock.minutes;
+    const minutes=!bellinBookingPreview()&&weekday===4&&clock.minutes<1200?1200-clock.minutes:1440-clock.minutes;
     pickerCutoffTimerV442=setTimeout(refreshPickerCutoffV442,Math.max(1000,minutes*60000-now.getSeconds()*1000-now.getMilliseconds()));
   }
   function refreshPickerCutoffV442(){
@@ -3778,7 +3790,7 @@ function customerLegalDateTime(value){
     const dog=selectedDog(),dogs=state.data?.dogs||[],days=pickerDaysV393();
     if(!dog)return;
     const clock=bratislavaClockV95();
-    if(!submittingV37&&pickerWeekEndedV442(clock)){
+    if(!submittingV37&&(bellinBookingPreview()?[0,5,6].includes(new Date(clock.date+'T12:00:00Z').getUTCDay()):pickerWeekEndedV442(clock))){
       const nextMonday=smartShiftV199(smartMondayV199(clock.date),7);
       for(const date of selectedDatesV37)if(date<nextMonday){selectedDatesV37.delete(date);selectedTaxiByDateV91.delete(date);if(expandedTaxiDateV201===date)expandedTaxiDateV201=null;}
     }
@@ -3896,12 +3908,13 @@ function customerLegalDateTime(value){
     }
   }
 
-  function openPickerV37(preferredDogId=null,extraDate=null){
+  function openPickerV37(preferredDogId=null,extraDate=null,inline=false){
+    inline=inline&&bellinBookingPreview();
     if(submittingV37)return;
     const dogs=state.data?.dogs||[];
     const readySingle=(typeof preferredDogId==='number'&&Number.isInteger(preferredDogId))
       ?dogs.find(d=>Number(d.id)===preferredDogId&&customerVaccinationsBookingEligibleV470(d)):null;
-    if(!readySingle&&openBookingVaccineGateV307())return;
+    if(!inline&&!readySingle&&openBookingVaccineGateV307())return;
     $('sharedBookingReviewV257')?.remove();pairBookingV254=dogs.length===2&&!readySingle;pairTaxiV254.clear();pickerEpochV157++;
     if(readySingle){
       state.selectedDogId=Number(readySingle.id);
@@ -3911,9 +3924,11 @@ function customerLegalDateTime(value){
     selectedDatesV37.clear();selectedTaxiByDateV91.clear();expandedTaxiDateV201=null;renewalCheckedDogV157=null;smartDaysDismissedV199=false;futureWeekExpandedV235=false;pickerErrorV95('');
     compactSeedPickerV437(pickerDaysV393(),extraDate);
     calendarMonthSelectionV445='';
+    ensurePickerV37();
+    $('bookingPickerV37').toggleAttribute('data-bellin-inline',inline);
     renderPickerV37();
     $('bookingPickerV37').classList.remove('hidden');
-    document.documentElement.classList.add('booking-picker-open-v37');
+    if(!inline)document.documentElement.classList.add('booking-picker-open-v37');
     $('bookingPickerV37').scrollTop=0;
     window.customerDesignPickerOpened?.();
     schedulePickerCutoffV442();
@@ -3941,7 +3956,7 @@ function customerLegalDateTime(value){
   };
   window.customerDesignRefreshCalendarV351=()=>renderPickerV37();
   window.customerDesignCanEditTaxi=row=>allowedTaxiEditV201(row);
-  function closePickerV37(){if(submittingV37)return;clearTimeout(pickerCutoffTimerV442);pickerCutoffTimerV442=null;pickerEpochV157++;$('bookingPickerV37')?.classList.add('hidden');document.documentElement.classList.remove('booking-picker-open-v37');window.customerDesignPickerClosed?.();pickerErrorV95('');if(pendingPassRenewalV95){const renewal=pendingPassRenewalV95;pendingPassRenewalV95=null;setTimeout(()=>window.showPassRenewalAfterBookingV94?.(renewal.dogId,renewal.date),100)}}
+  function closePickerV37(){if(submittingV37)return;clearTimeout(pickerCutoffTimerV442);pickerCutoffTimerV442=null;pickerEpochV157++;const picker=$('bookingPickerV37');picker?.classList.add('hidden');if(picker?.hasAttribute('data-bellin-inline')){picker.removeAttribute('data-bellin-inline');document.body.append(picker);}document.documentElement.classList.remove('booking-picker-open-v37');window.customerDesignPickerClosed?.();pickerErrorV95('');if(pendingPassRenewalV95){const renewal=pendingPassRenewalV95;pendingPassRenewalV95=null;setTimeout(()=>window.showPassRenewalAfterBookingV94?.(renewal.dogId,renewal.date),100)}}
 
   async function submitPickerV37(){
     const dog=selectedDog(),dates=[...selectedDatesV37].sort();

@@ -17,7 +17,7 @@ assert(js.includes('reminder.hidden=hasFutureBooking||hasWeekBookingV337(reminde
 assert(design.includes('overviewGuidanceV442(root)'));
 assert(design.includes('next.hidden=!!model.next.hidden'));
 assert(design.includes('missed.hidden=!model.missed'));
-assert(design.includes("picker.querySelectorAll('#designReservationNotice,#designWeekDeadline').forEach(node=>node.remove())"));
+assert(design.includes("picker.querySelectorAll('#designReservationNotice,#designWeekDeadline').forEach(node=>{if(!node.closest('#designNearest'))node.remove();})"),'the picker removes its own guidance but not the relocated Overview card');
 // Visual v361 invariants persist across later customer releases.
 assert(/^v[0-9]+$/.test(ver.build)&&Number(ver.build.slice(1))>=361);
 assert(js.includes("const APP_BUILD='"+ver.build+"'")&&js.includes("const APP_VERSION='"+ver.version+"'"));

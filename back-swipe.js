@@ -1,7 +1,7 @@
 'use strict';
 /* Edge swipe reuses the existing close actions, including their save/onboarding guards. */
 (function installBackSwipe(){
-  const layerSelector='[role="dialog"],.legal-modal,.overlay,.v41-dashboard-modal,.settings-modal-v36,.booking-picker-v37,.photo-modal,.notification-popup,.vacc-proof-viewer-v104';
+  const layerSelector='[role="dialog"],.legal-modal,.overlay,.v41-dashboard-modal,.settings-modal-v36,.booking-picker-v37:not([data-bellin-inline]),.photo-modal,.notification-popup,.vacc-proof-viewer-v104';
   const visible=el=>el&&!el.closest('.hidden')&&el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden';
   const customerActive=()=>document.getElementById('appView')&&!document.getElementById('appView').classList.contains('hidden')&&typeof state!=='undefined';
   const closeButton=top=>{

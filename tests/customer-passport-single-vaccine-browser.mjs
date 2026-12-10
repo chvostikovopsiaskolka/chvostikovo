@@ -246,7 +246,7 @@ try{
       };
       renderAll();
     },{owner,expiry});
-    await page.locator('#customerPassportOpenV500').click();
+    await page.locator('html[data-bella-redesign] #bellaOverviewPassport').click();
     const dialog=page.locator('#passportVaccineDialogV503');
     const card=type=>page.locator('[data-passport-vaccine="'+type+'"]');
     const close=()=>dialog.getByRole('button',{name:'Zavrieť'}).click();
@@ -443,7 +443,7 @@ try{
     assert.equal(bootstrap.status,200);
     assert.deepEqual(bootstrap.body.vaccinations.slice().sort((a,b)=>a.dog_id-b.dog_id||a.vaccination_type.localeCompare(b.vaccination_type)),approved.vaccination);
     await page.evaluate(async()=>{customerPendingScopes.add('dog');await flushCustomerSync();});
-    await page.locator('#customerPassportOpenV500').click();
+    await page.locator('html[data-bella-redesign] #bellaOverviewPassport').click();
     await card('infectious').click();
     await dialog.locator('img').waitFor();
     assert.match(await dialog.locator('img').getAttribute('src'),/approved.png/);
@@ -504,9 +504,9 @@ try{
 
     await page.evaluate(()=>{state.selectedDogId=2;renderAll();});
     assert.equal(await dialog.count(),0);
-    assert.equal(await page.locator('#customerPassportOpenV500').count(),0);
+    assert.equal(await page.locator('html[data-bella-redesign] #bookingDockDogV485').count(),0);
     await page.evaluate(other=>{state.session.user.id=other;state.selectedDogId=1;renderAll();},other);
-    assert.equal(await page.locator('#customerPassportOpenV500').count(),0);
+    assert.equal(await page.locator('html[data-bella-redesign] #bookingDockDogV485').count(),0);
     assert.deepEqual(errors,[]);
 
     // After a completed pilot, a fresh ordinary proof still drives the actual

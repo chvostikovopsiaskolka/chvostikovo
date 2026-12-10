@@ -42,9 +42,30 @@ async function assertWinter({page,errors},w,locale='sk'){
   // Real rendered transparency: a diagnostic checker behind the strand must show through its gaps.
   const scroller=page.locator('#bellaOverviewScrollV454'),oldStyle=await scroller.getAttribute('style');
   await scroller.evaluate(el=>{el.style.setProperty('background-image','linear-gradient(90deg,#123456 50%,#d9e8f7 50%)','important');el.style.backgroundSize='40px 40px';});
-  const lightBox=await overview.boundingBox(),probe=PNG.sync.read(await page.screenshot({clip:{x:lightBox.x,y:lightBox.y,width:Math.floor(lightBox.width),height:32},animations:'disabled'}));
-  let clear=0;for(let x=0;x<probe.width;x++){const i=(31*probe.width+x)*4,expected=x%40<20?[18,52,86]:[217,232,247];if(expected.every((v,c)=>Math.abs(probe.data[i+c]-v)<25))clear++;}
-  assert(clear/probe.width>.8,'rendered strand has transparent gaps, with no continuous pale backing or mask');
+  // Locale switching and the December render can both alter the scrollport
+  // height. Wait for the diagnostic paint and anchor the final scanline at
+  // the strand's lower edge, below the intentional bulb halos.
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  const lightBox=await overview.boundingBox();
+  const y=Math.ceil(lightBox.y),bottom=Math.floor(lightBox.y+lightBox.height);
+  const clip={x:lightBox.x,y,width:Math.floor(lightBox.width),height:bottom-y};
+  const checkerCoverage=async()=>{
+   const probe=PNG.sync.read(await page.screenshot({clip,animations:'disabled',scale:'css'}));
+   let clear=0;
+   for(let x=0;x<probe.width;x++){
+    const i=((probe.height-1)*probe.width+x)*4,expected=x%40<20?[18,52,86]:[217,232,247];
+    if(expected.every((v,c)=>Math.abs(probe.data[i+c]-v)<25))clear++;
+   }
+   return clear/probe.width;
+  };
+  const clear=await checkerCoverage();
+  if(clear<=.8)await page.screenshot({path:path.join(out,`winter-transparency-${typeName(page)}-${w}-${locale}.png`),animations:'disabled'});
+  assert(clear>.8,`rendered strand has transparent gaps, with no continuous pale backing or mask (${typeName(page)} ${w} ${locale}: ${clear.toFixed(3)})`);
+  // A known opaque strip must fail the same pixel check (not just computed CSS).
+  const oldLightStyle=await overview.getAttribute('style');
+  await overview.evaluate(el=>el.style.setProperty('background-color','#fff','important'));
+  try{assert(await checkerCoverage()<=.8,'opaque negative control covers the checker');}
+  finally{await overview.evaluate((el,style)=>{if(style===null)el.removeAttribute('style');else el.setAttribute('style',style);},oldLightStyle);}
   await scroller.evaluate((el,style)=>{if(style===null)el.removeAttribute('style');else el.setAttribute('style',style);},oldStyle);
   const validity=page.locator('#designTicket>.design-validity');await validity.waitFor();
   await scroller.evaluate(el=>{const tail=document.createElement('div');tail.id='winterScrollProbe';tail.style.height='700px';tail.setAttribute('aria-hidden','true');el.append(tail);const badge=el.querySelector('#designTicket>.design-validity');el.scrollTop=badge.getBoundingClientRect().top-el.getBoundingClientRect().top-8;});
