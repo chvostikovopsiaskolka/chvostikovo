@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "94e0ff88726459bcae62a40a33eea8a77aa33c6b",
-  "fingerprint": "88bee1f53d5ba2347e0e2a4391e4e662f238c15a84e960cd5c8129713fae35b4",
+  "fingerprint": "09b9a4edc92b05656adab12d3ba5667a49692748e751e00db5bc9d0691f2e4c1",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Paid Hero CTA adds one tracked anchor to an existing form. Shared copy and styling only for affected pages, keep mandatory full runtime and unchanged form transport/consent.",
@@ -20,7 +20,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "06e57447f95a8aac81c5357725f16711d6f13971077e28e6a7f1586b5f7b2fd5",
+      "digest": "484c4a817d16fa7d3162005de377eb06a68853058bf6d39456a80e750861819b",
       "status": "updated",
       "securityPreserved": true,
       "approvedContract": "Keep existing workflow and sources; adjust approved copy, sizes, modal order and early Aria boundary only.",
@@ -40,6 +40,11 @@
           "scenario": "Aria and Monty copy",
           "before": "Aria introduced herself and Monty could wrap the heading.",
           "after": "Exact shorter mobile-layout greeting fits one line, uses the same value inside chat, with heading Aria z Chvostíkova; Monty fits one row and offer has side space."
+        },
+        {
+          "scenario": "Invalid phone response",
+          "before": "WebKit could leave phone empty when typing raced the scheduled step-heading focus; native required validation prevented the application-level alert.",
+          "after": "Wait for the real heading focus before typing. Keep both native taps; prove the invalid value stayed in the phone field, exact accessible error appeared and no lead was transported."
         },
         {
           "scenario": "Existing full-application preview under mobile dock",

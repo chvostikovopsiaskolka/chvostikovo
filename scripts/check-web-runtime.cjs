@@ -2361,6 +2361,11 @@ async function assertConversionPreflight(browser,engine) {
         const after=await desktopPosition();
         if(before.some((value,i)=>Math.abs(value-after[i])>2))throw Error('Opening the phone step moved the desktop Hero');
       }
+      // The form focuses its heading on the animation frame after the step
+      // mounts. Do not start typing before that accessibility hand-off:
+      // WebKit can otherwise send fill's key input to the heading.
+      const phoneHeading=await form.locator('[data-lead-contact-step] h3').elementHandle();
+      await page.waitForFunction(el=>document.activeElement===el,phoneHeading,{timeout:5000});
       const phone=form.locator('input[type="tel"]');
       await phone.fill('123');
       if(paid){
@@ -2368,9 +2373,13 @@ async function assertConversionPreflight(browser,engine) {
         if(await page.locator('[data-aria-chat-trigger]').isVisible())throw Error('Aria still visible while phone is active');
       }
       const submit=form.getByRole('button',{name:en?'I’m interested in a first visit':'Mám záujem o úvodnú návštevu',exact:true});
-      await form.locator('input[type="checkbox"][required]').check();
+      const privacy=form.locator('input[type="checkbox"][required]');
+      await privacy.check();
+      const validationFixture={checked:await privacy.isChecked(),phone:await phone.inputValue()};
+      if(!validationFixture.checked||validationFixture.phone!=='123')
+        throw Error('Phone validation fixture lost its input or acknowledgement: '+JSON.stringify(validationFixture));
       await activateFixtureControl(submit);
-      await form.getByRole('alert').waitFor();
+      await form.getByRole('alert').filter({hasText:en?'Enter a valid phone number.':'Zadajte platné telefónne číslo.'}).waitFor();
       if(posts.length)throw Error('Invalid phone reached transport');
       await phone.fill('912 345 678');
       await activateFixtureControl(form.getByRole('button',{name:en?'Back':'Späť',exact:true}));
