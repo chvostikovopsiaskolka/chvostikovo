@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "fc0635e0580156077ade3b91c79a2b5ddbf7fbec",
-  "fingerprint": "a5b24b2e5007e747a16a00cda9c9cf67deca3fd259aca1df66240218a3f6eede",
+  "fingerprint": "5e2b774c55960d7c04a3173705fb49e99adb6e3dfd7bc368f8dd84e0e2d56e78",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Exact customer diff changes the pilot calendar and its booking presentation, scoped photo/record navigation, back dismissal classification and aligned release markers. Shared backend behavior is retained; run required full CI.",
@@ -294,9 +294,25 @@
     },
     {
       "path": "tests/customer-mobile-v393.cjs",
-      "status": "current",
-      "digest": "12d1e1a995568062cae297c9457aeb3546f7799deb3b196c61dc5693023660e0",
-      "evidence": "Current fixture retained unchanged from exact production base."
+      "status": "updated",
+      "digest": "76b42a33591fafd728e43cafb5a7894be27395450085015770669db98c24d845",
+      "evidence": "Production selector extracted into the existing calendar VM; the harness explicitly exercises ordinary and Bellin contexts at the local date boundary.",
+      "approvedContract": "The calendar helper consumes the authenticated pilot hook, leaving ordinary attendance and Thursday-cutoff rules unchanged.",
+      "assertions": [
+        {
+          "scenario": "Visit on Tuesday and Thursday 23:59",
+          "before": "Actual attendance hides the ordinary current week.",
+          "after": "Ordinary behavior remains; Bellin retains attended week at Thursday 23:59, not at Friday 00:00."
+        }
+      ],
+      "retained": [
+        "Existing two-dog attendance handling, month/year rollover, sparse dates and booked exclusion."
+      ],
+      "securityPreserved": true,
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Each viewport and dog-count case uses its own synthetic browser context."
+      }
     },
     {
       "path": "tests/customer-native-photo-input-v302.cjs",
