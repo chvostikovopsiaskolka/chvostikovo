@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "a6057e5c36aeaf5529fc244d2b60eb989ae5a6f8",
-  "fingerprint": "3d99358a1982ee300be03b7ba47802e5b98c2d125d14dce3817dc88d0bd00f6b",
+  "fingerprint": "4054efbe8b5d9174444f86ff971066c0a32fea2e141b244e8e17160dad451469",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared announcement render entry with private-only branch, client release markers, Bellin dock CSS and geometry test. Preserve required full CI and all existing public behavior.",
@@ -148,7 +148,7 @@
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
       "status": "updated",
-      "digest": "e991b00655286f06714b1e36c48a0dbc4a704e84118da9af8599a64546bbdf0f",
+      "digest": "e7c600fc0ecaa4f0fb70ecad1fa16a1bf7c4fc04db5f180d659eb6ceef0583c8",
       "evidence": "Actual browser geometry at top and after scrolling, announcements refresh mutation, 8 px gap, safe notice/read flow and existing non-pilot isolation.",
       "securityPreserved": true,
       "approvedContract": "Only the authorized Bellin Overview fixes the dog profile above the independent navigation and anchors announcements at the top.",

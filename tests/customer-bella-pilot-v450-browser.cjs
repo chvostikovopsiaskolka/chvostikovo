@@ -346,9 +346,11 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const inline=page.locator('#bookingTab > #bookingPickerV37[data-bellin-inline]');
  await inline.waitFor({state:'visible'});
  const profileTop=await page.locator('#bookingDogProfile').evaluate(el=>el.getBoundingClientRect().top);
+ const calendarTop=await inline.evaluate(el=>el.getBoundingClientRect().top);
  await page.evaluate(()=>{const spacer=document.createElement('div');spacer.id='scrollFixture';spacer.style.height='800px';$('bookingTab').append(spacer);$('bookingTab').scrollTop=$('bookingTab').scrollHeight;});
  await page.waitForFunction(()=>$('bookingTab').scrollTop>100&&window.scrollY===0);
- assert(await page.locator('#bookingDogProfile').evaluate(el=>el.getBoundingClientRect().top)<profileTop,'the portrait moves with the overview document');
+ assert(Math.abs(await page.locator('#bookingDogProfile').evaluate(el=>el.getBoundingClientRect().top)-profileTop)<=1,'the portrait stays fixed above navigation while Overview scrolls');
+ assert(await inline.evaluate((el,top)=>el.getBoundingClientRect().top<top-100,calendarTop),'the existing calendar genuinely scrolls independently of the portrait');
  await page.evaluate(()=>{$('scrollFixture').remove();$('bookingTab').scrollTop=0;});
  assert.equal(await page.locator('#navBooking').getAttribute('aria-current'),'page','inline calendar remains on Overview');
  assert.equal(await page.locator('#bellaReservationsDock').getAttribute('aria-current'),null);
