@@ -756,8 +756,12 @@ async function assertPaidAriaChat(page, {visualOnly=false}={}) {
     await advanceLeadContact(form,'Írsky vlkodav');
 
     await form.locator('input[name="telefon"]').fill('+421901234567');
-    if(!await chat.isVisible()||await page.locator('[data-aria-launcher-suppressed]').count())
-      throw new Error('Aria hid its own active chat form');
+    // Let Aria process the focus event and distinguish the portaled dialog
+    // from a regular form. A locator being fillable alone does not prove it.
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    const chatFocus=await chat.evaluate(el=>el.contains(document.activeElement));
+    if(!chatFocus||!await chat.isVisible()||await page.locator('[data-aria-launcher-suppressed]').count())
+      throw new Error('Aria hid its own active chat form or lost dialog focus');
     await form.locator('input[type="checkbox"]').check();
     failNext=true;
     await form.getByRole('button',{name:'Mám záujem o úvodnú návštevu',exact:true}).click();
@@ -1528,8 +1532,25 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
     if(await breed.inputValue()!==marker||await form.getAttribute('data-lead-step')!=='2')throw Error('Changing paid Hero breakpoint reset the single form or its data');
   }
   await form.getByRole('button',{name:'Späť',exact:true}).click();
+  const dogStepHeading=form.getByRole('heading',{name:'Akého psíka máte?',exact:true});
+  await page.waitForFunction(()=>document.activeElement?.matches('#aria-hero-form [data-lead-dog-step] h3'),null,{timeout:5000});
+  if(!await dogStepHeading.isVisible())throw new Error('Returning to dog details must focus the step heading');
   await breed.fill('');
   await form.getByRole('button',{name:'Pokračovať',exact:true}).waitFor({state:'visible'});
+  // The FAQ/form journey leaves the page below Hero (and may leave focus
+  // inside the form). Exercise the collapsed state before returning to the
+  // actual Hero shortcut, just as a visitor would. Keep native hit testing.
+  await page.evaluate(()=>{
+    document.activeElement?.blur();
+    const hero=document.querySelector('main > section.hero-safe-top');
+    scrollTo({top:scrollY+hero.getBoundingClientRect().bottom+60,behavior:'instant'});
+  });
+  const guide=page.locator('[data-aria-lead-chat]');
+  await page.locator('[data-aria-mobile-minimized] [data-aria-chat-trigger]').waitFor({state:'visible',timeout:5000});
+  if(await guide.locator('[data-aria-bubble-question="pricing"]').count()||await guide.locator('[data-aria-chat]').count())
+    throw new Error('Below Hero Aria must remain collapsed until explicitly opened');
+  await assertHeroAriaEntry(page);
+  await guide.locator('[data-aria-bubble-question="pricing"]').waitFor({state:'visible',timeout:5000});
   await assertPaidAriaChat(page);
   if(!await assertArrivalImage(arrival,'Otvoriť v Google Mapách'))throw new Error('Campaign footer arrival map dimensions');
   await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));

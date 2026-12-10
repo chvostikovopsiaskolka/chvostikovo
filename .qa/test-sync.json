@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "fa8243226f226c8a96b1a01d7c40ca6ec82f59ad",
-  "fingerprint": "a5e04afeaebf8b523d20bdd848b905cc3010f8766ace91685b353f01a64d5e8b",
+  "fingerprint": "ee4019479f1d8c73a517973595a1bf4dc9e3321bf7f18fc8ac265b1a5137e154",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared SK/EN enquiry, public routes and styles, analytics, Edge transport and recovery contract. Run the full fallback and both required browser engines. Local conversion and contact preflights exercise the Pages build. The former standalone CTA and live attribution scripts have no current runner dependency. Live form writes are excluded.",
@@ -28,11 +28,11 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "07d5f92e010c53b43d2cad25aff356dbc5261145fbbbc562bf323070b771ab4b",
+      "digest": "dc39857395bc13687c814d23515fbd31702779f9edb0a524624c6a6b56fee4a3",
       "status": "updated",
       "securityPreserved": true,
       "approvedContract": "Breed then phone in standard forms. Successful puppy precheck shows both fields together. Intentional Hero reveal, compact paid-Aria and reordered existing contact modal.",
-      "evidence": "Pages build exercised through normal routes using intercepted browser transport. Existing historical lead, Aria, contact, and copy assertions updated where the prompt changes them.",
+      "evidence": "Pages build exercised through normal routes using intercepted browser transport. Existing historical lead, Aria, contact, and copy assertions updated where the prompt changes them. Full CI 48612016570 then found the old paid Aria shortcut click still used the page while inquiry focus and the post-Hero route state were active. The scenario now proves the collapsed state below Hero, releases form focus, and re-enters the real Hero before native hit testing. Chromium isolated campaign traced active phone focus to the Radix dialog portal, not the floating aside, which incorrectly triggered unrelated-form suppression. Focus in the open Aria dialog is now exempt; the test measures the settled focus and suppression state. WebKit focused the accessibility heading one frame after returning to the dog step; heading focus is announced as before but no longer counts as active form entry.",
       "assertions": [
         {
           "scenario": "SK/EN HOME and paid enquiries",
@@ -48,6 +48,21 @@
           "scenario": "Puppy precheck handoff",
           "before": "Contact fixture accepted removed owner/sex fields.",
           "after": "Keep age and vaccination gates, one contact screen with required breed and phone, and verify the same structured puppy context reaches the synthetic receiver."
+        },
+        {
+          "scenario": "Paid FAQ and form handoff back to Aria Hero shortcut",
+          "before": "The browser tried the Hero pricing shortcut after the FAQ/lead form journey without checking collapsed state or releasing form focus.",
+          "after": "Both privacy contexts must show only the portrait below Hero, then show the Hero pricing question after returning to the top; native activation and the rest of the real chat/form flow are retained."
+        },
+        {
+          "scenario": "Active input in the portaled Aria chat",
+          "before": "The launcher treated the chat phone field as an external form because the dialog is mounted outside the aside.",
+          "after": "Native chat input focus must stay in the open dialog and the launcher must not be suppressed by its own form; ordinary external forms and a simulated keyboard remain covered separately."
+        },
+        {
+          "scenario": "Form step heading focus on WebKit",
+          "before": "Returning to dog details could move focus to a non-editable heading after dismissal and keep Aria suppressed without a keyboard.",
+          "after": "The heading must receive accessible focus, then the end-to-end journey must minimize below Hero and restore the pricing control at Hero. Only interactive form controls or the external keyboard suppress Aria."
         }
       ],
       "retained": [
@@ -58,7 +73,7 @@
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Each conversion route/viewport gets a new isolated context, blocks external requests and intercepts leads, correction, and analytics."
+        "evidence": "Each conversion route/viewport gets a new isolated context, blocks external requests and intercepts leads, correction, and analytics. Campaign journey restores document focus and scroll at the transition into the existing chat scenario without erasing consent, storage or attribution."
       }
     },
     {

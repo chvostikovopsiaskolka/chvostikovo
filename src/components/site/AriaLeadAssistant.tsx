@@ -183,8 +183,13 @@ export function AriaLeadAssistant({
       frame = 0;
       setMobile(smallScreen.matches);
       const focused = document.activeElement;
-      const inChat = assistantRef.current?.contains(focused);
-      const form = focused?.closest("form, [data-aria-puppy-card]");
+      // DialogContent is portaled, so an input in our open chat is not
+      // necessarily a DOM descendant of the floating launcher.
+      const inChat = assistantRef.current?.contains(focused) ||
+        (chatOpen && Boolean(focused?.closest('[data-aria-chat][data-state="open"]')));
+      // A heading focused for step announcements is not an active form control.
+      const form = focused?.matches("input, select, textarea, button, [contenteditable=true]") &&
+        focused.closest("form, [data-aria-puppy-card]");
       const keyboard = viewport && viewport.scale === 1 &&
         window.innerHeight - viewport.height > 120;
       // Keep the form state mounted when a visitor briefly uses another form.
@@ -203,7 +208,7 @@ export function AriaLeadAssistant({
       smallScreen.removeEventListener("change", schedule);
       cancelAnimationFrame(frame);
     };
-  }, [minimizeOutsideHero, hidden]);
+  }, [minimizeOutsideHero, hidden, chatOpen]);
 
   const speechRef = useRef<HTMLDivElement>(null);
   const portraitRef = useRef<HTMLImageElement>(null);
