@@ -222,6 +222,11 @@ async function assertFreshCompactHomeLead(form, label) {
     throw Error('Fresh HOME enquiry must show only dog details in its compact card '+label+' '+JSON.stringify(shape));
 }
 
+async function waitForLeadHeadingFocus(form,step){
+  const heading=await form.locator(step===1?'[data-lead-dog-step] h3':'[data-lead-contact-step] h3').elementHandle({timeout:5000});
+  await form.page().waitForFunction(el=>document.activeElement===el,heading,{timeout:5000});
+}
+
 async function advanceLeadContact(form, breed = 'Labrador') {
   const dogs=form.locator('[data-lead-dog-step]');
   await dogs.waitFor({state:'visible',timeout:5000});
@@ -231,11 +236,14 @@ async function advanceLeadContact(form, breed = 'Labrador') {
       (!contact || (contact.hidden && contact.disabled));
   });
   if(!initial)throw new Error('Lead must start with dog details and no available contact inputs');
-  await dogs.locator('input[name="plemeno"]').fill(breed);
+  const breedInput=dogs.locator('input[name="plemeno"]');
+  await breedInput.fill(breed);
+  if(await breedInput.inputValue()!==breed)throw Error('Breed fixture lost its typed value before Continue');
   await activateFixtureControl(form.getByRole('button',{name:/^(Pokračovať|Continue)$/}));
   await form.locator('[role="progressbar"][aria-valuenow="2"]').waitFor({state:'visible',timeout:5000});
   await form.locator('[data-lead-contact-step]').waitFor({state:'visible',timeout:5000});
   if(await dogs.isVisible())throw new Error('The contact step must not expose the dog step');
+  await waitForLeadHeadingFocus(form,2);
 }
 
 async function assertLeadContactIntro(form) {
@@ -2361,11 +2369,6 @@ async function assertConversionPreflight(browser,engine) {
         const after=await desktopPosition();
         if(before.some((value,i)=>Math.abs(value-after[i])>2))throw Error('Opening the phone step moved the desktop Hero');
       }
-      // The form focuses its heading on the animation frame after the step
-      // mounts. Do not start typing before that accessibility hand-off:
-      // WebKit can otherwise send fill's key input to the heading.
-      const phoneHeading=await form.locator('[data-lead-contact-step] h3').elementHandle();
-      await page.waitForFunction(el=>document.activeElement===el,phoneHeading,{timeout:5000});
       const phone=form.locator('input[type="tel"]');
       await phone.fill('123');
       if(paid){
@@ -6205,6 +6208,9 @@ async function assertReviewCandidate(browser,engine){
                 await inquiry.locator('[role="progressbar"][aria-valuenow="2"]').waitFor({state:'attached',timeout:7000}).catch(() => { throw new Error('Inline contact step did not advance: '+id); });
                 await inquiry.locator('input[name="telefon"]').waitFor({state:'visible',timeout:7000}).catch(() => { throw new Error('Inline contact step not visible: '+id); });
                 await inquiry.getByRole('button',{name:'Späť',exact:true}).click();
+                // Back schedules the first heading's focus. Wait before
+                // filling the next form so WebKit does not type into that heading.
+                await waitForLeadHeadingFocus(inquiry,1);
               }
               const application=page.locator('[data-home-friendship-form]');
               const toggle=application.locator('#home-friendship-application');
