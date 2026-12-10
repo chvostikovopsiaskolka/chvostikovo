@@ -150,15 +150,21 @@ export function AriaLeadAssistant({
     if (!leadChat || (compactPricingLauncher && !minimizeOutsideHero) || hidden) return;
     const hero = document.querySelector<HTMLElement>("main > section.hero-safe-top");
     if (!hero) return;
+    const paidForm = minimizeOutsideHero ? hero.querySelector<HTMLElement>("[data-paid-hero-inline]") : null;
     let frame = 0;
     const update = () => {
       frame = 0;
-      const bottom = hero.getBoundingClientRect().bottom;
-      setPastLeadHero(previous => previous ? bottom <= 32 : bottom <= 0);
+      const bottom = (paidForm || hero).getBoundingClientRect().bottom;
+      const viewport = window.visualViewport;
+      // Fold when the fixed bubble would begin to cover the next section,
+      // not when the entire padded Hero finally leaves the screen.
+      const boundary = paidForm ? (viewport?.height ?? window.innerHeight) + (viewport?.offsetTop ?? 0) - 125 : 0;
+      setPastLeadHero(previous => previous ? bottom <= boundary + 24 : bottom <= boundary);
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
     const observer = new ResizeObserver(schedule);
     observer.observe(hero);
+    if (paidForm) observer.observe(paidForm);
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     window.visualViewport?.addEventListener("resize", schedule);
@@ -712,7 +718,7 @@ export function AriaLeadAssistant({
                         <div data-aria-bubble-choices className={"mt-1.5 grid gap-1.5 " + (compactPricingLauncher ? (desktopRequirements ? "grid-cols-1 lg:grid-cols-2" : "grid-cols-1") : "grid-cols-2")}>
                           <button type="button" data-aria-bubble-question="pricing" onClick={() => openChat("pricing")}
                             className="min-h-11 min-w-0 rounded-xl border border-[#b82e7f]/25 bg-white/85 px-1 py-1 text-center font-display text-[11px] font-bold leading-tight text-[#26322b] shadow-sm hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#9e336f] sm:text-xs">
-                            Aký je cenník škôlky?
+                            {minimizeOutsideHero ? <span data-aria-price-label>Aký je cenník škôlky?</span> : "Aký je cenník škôlky?"}
                           </button>
                           {(!compactPricingLauncher || desktopRequirements) && (!desktopRequirements && pastLeadHero ? (
                             <button type="button" data-aria-bubble-interest-cta aria-haspopup="dialog" onClick={openInterest}

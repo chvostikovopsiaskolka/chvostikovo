@@ -1,105 +1,71 @@
 {
   "version": 2,
-  "base": "fa8243226f226c8a96b1a01d7c40ca6ec82f59ad",
-  "fingerprint": "ee4019479f1d8c73a517973595a1bf4dc9e3321bf7f18fc8ac265b1a5137e154",
+  "base": "6a80fc049e0b5f6001bb13781a35a5e2c7c71128",
+  "fingerprint": "f21bc7c2928c5e7d9a3242847bf9e6f9edcbd848513ce2a847f31e7a2db5cac3",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared SK/EN enquiry, public routes and styles, analytics, Edge transport and recovery contract. Run the full fallback and both required browser engines. Local conversion and contact preflights exercise the Pages build. The former standalone CTA and live attribution scripts have no current runner dependency. Live form writes are excluded.",
+  "scopeEvidence": "Shared paid launcher interaction, home Hero and contact, and reused pricing/Monty copy. Browser matrix at 320–430 and existing full required public checks; no changes to form transport, DB or ads.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "e4a2c3580832e4e84a2acd07714c3c948c3eb5d4",
+    "snapshotSha": "1cb1c10f44988dd30c1d5d454b6c59eb0a3ffa8e",
     "route": "CHV-HERO",
     "applied": [
       {
-        "reference": "Chvostíkovo web UX, form/CRM and deployment contracts",
-        "decision": "Reuse breed-first form, approved LEAD image/assets and map. Preserve source IDs, privacy and correction. Main/Pages and Edge/DB remain distinct release paths."
-      },
-      {
-        "reference": "QA-SCOPE-01 and PR #712 form regression",
-        "decision": "Check actual HTML and hydrated steps, keep all relevant application and consent assertions, use isolated contexts for form, Aria and viewport transitions, retain full fallback."
-      },
-      {
-        "reference": "Bellaris form and CRM contract",
-        "decision": "Read actual autofilled DOM, emit conversion only after server success, keep named legacy payloads and fixture-only transport. Phone-only recovery is tested with a separately gated SQL candidate."
+        "reference": "QA-SCOPE-01 and web form contract",
+        "decision": "Reuse responsive HOME/EN/LEAD/Puppy fixtures and the current Aria/Contact flow assertions, keep full fallback and no production writes."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "dc39857395bc13687c814d23515fbd31702779f9edb0a524624c6a6b56fee4a3",
+      "digest": "541355d9374c35ecff409756c6bb742760af29b9730fdffa50322a889f7e0d57",
       "status": "updated",
       "securityPreserved": true,
-      "approvedContract": "Breed then phone in standard forms. Successful puppy precheck shows both fields together. Intentional Hero reveal, compact paid-Aria and reordered existing contact modal.",
-      "evidence": "Pages build exercised through normal routes using intercepted browser transport. Existing historical lead, Aria, contact, and copy assertions updated where the prompt changes them. Full CI 48612016570 then found the old paid Aria shortcut click still used the page while inquiry focus and the post-Hero route state were active. The scenario now proves the collapsed state below Hero, releases form focus, and re-enters the real Hero before native hit testing. Chromium isolated campaign traced active phone focus to the Radix dialog portal, not the floating aside, which incorrectly triggered unrelated-form suppression. Focus in the open Aria dialog is now exempt; the test measures the settled focus and suppression state. WebKit focused the accessibility heading one frame after returning to the dog step; heading focus is announced as before but no longer counts as active form entry.",
+      "approvedContract": "Keep existing workflow and sources; adjust approved copy, sizes, modal order and early Aria boundary only.",
+      "evidence": "Exact Pages build verified on native Chromium and WebKit DOM for responsive contact, one-line Home Hero, paid Aria before/after scroll without size change, isolated form submission/recovery.",
       "assertions": [
         {
-          "scenario": "SK/EN HOME and paid enquiries",
-          "before": "Second step expected owner name and email or desktop form on first paint.",
-          "after": "Both languages share the breed-only first step and phone-only second step; both Hero layouts open after the CTA, retain typed values, and preserve sources."
+          "scenario": "Home CTA and Monty copy",
+          "before": "Hero CTA could wrap; Monty call sentence used a separate size.",
+          "after": "One-line CTA keeps arrow and exact note; Monty call and continuation inherit the same size."
         },
         {
-          "scenario": "Paid Aria and contact modal",
-          "before": "Paid greeting wrapped after the name and persisted during scroll; contact links appeared before the map.",
-          "after": "At 320 px the greeting occupies one measured line, collapses outside the Hero without a close event, and the existing contact controls render in requested order."
+          "scenario": "Responsive contact actions",
+          "before": "Phone and short-form controls stacked above contacts and opening hours.",
+          "after": "Socials/map/details/email then 50/50 actions with no overflow or reduced tap size."
         },
         {
-          "scenario": "Puppy precheck handoff",
-          "before": "Contact fixture accepted removed owner/sex fields.",
-          "after": "Keep age and vaccination gates, one contact screen with required breed and phone, and verify the same structured puppy context reaches the synthetic receiver."
+          "scenario": "Aria selection and focus",
+          "before": "Bubble waited for the padded Hero to completely leave the viewport and shrank the dog head.",
+          "after": "Collapse at the actual form boundary without shrinking head, visibly compact price chip while touch target remains 44px."
         },
         {
-          "scenario": "Paid FAQ and form handoff back to Aria Hero shortcut",
-          "before": "The browser tried the Hero pricing shortcut after the FAQ/lead form journey without checking collapsed state or releasing form focus.",
-          "after": "Both privacy contexts must show only the portrait below Hero, then show the Hero pricing question after returning to the top; native activation and the rest of the real chat/form flow are retained."
-        },
-        {
-          "scenario": "Active input in the portaled Aria chat",
-          "before": "The launcher treated the chat phone field as an external form because the dialog is mounted outside the aside.",
-          "after": "Native chat input focus must stay in the open dialog and the launcher must not be suppressed by its own form; ordinary external forms and a simulated keyboard remain covered separately."
-        },
-        {
-          "scenario": "Form step heading focus on WebKit",
-          "before": "Returning to dog details could move focus to a non-editable heading after dismissal and keep Aria suppressed without a keyboard.",
-          "after": "The heading must receive accessible focus, then the end-to-end journey must minimize below Hero and restore the pricing control at Hero. Only interactive form controls or the external keyboard suppress Aria."
+          "scenario": "Dante original pricing layout",
+          "before": "Equal care was black bold and the pack sentence used the old voice.",
+          "after": "Only the two plan terms and frequency are highlighted and the new text keeps the original markup topology and image."
         }
       ],
       "retained": [
-        "Existing FAQ question form and plain-contact non-conversion",
-        "Required privacy consent, field/payload validation and failure-before-success assertions",
-        "A single attribution and correction flow and Meta event identity",
-        "Original full application and static map, external-link and cookie requirements"
+        "Preserve existing Chromium and WebKit auth-free form check, all live source IDs, holdouts, keyboard/focus/manual close, browser error submits, and consent or dedup assertions."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Each conversion route/viewport gets a new isolated context, blocks external requests and intercepts leads, correction, and analytics. Campaign journey restores document focus and scroll at the transition into the existing chat scenario without erasing consent, storage or attribution."
+        "evidence": "Each viewport and engine runs in a fresh browser context with isolated transport and no live conversion."
       }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "6eae9dd56b1f17406fac85c892334a7cf3bed452cb2d3d0bb1a0ca57e2d86ade",
       "status": "current",
-      "evidence": "No selector or runner definition changes; the exact shared component and Edge diff selects the full browser/form fallback."
+      "evidence": "Existing candidate assertion preserved unchanged from current production base."
     },
     {
       "path": "supabase/tests/intro-visit-contact-recovery.sql",
       "digest": "eb3be670f3429674e887f6c30e8961ea2e3ee46a8e6e9aacf5f900fa9dc02f89",
-      "status": "updated",
-      "securityPreserved": true,
-      "approvedContract": "Support phone-only recovery while retaining named recovery, SMS delay and at-most-once correction.",
-      "evidence": "Isolated PGlite rejected the anonymous recovery before the candidate and accepted the expected transaction after it. No external transport and synthetic rows rolled back.",
-      "assertions": [
-        {
-          "scenario": "Phone-only recovery and correction",
-          "before": "The production-compatible recovery schema rejects a null owner name.",
-          "after": "Only matching anonymous phone and breed recovery is resolved, SMS language and delay persist, and the edit token changes the original row once."
-        }
-      ],
-      "retained": [
-        "The original application owner requirement and named-contact resolution",
-        "Original existing SMS delay and hashed correction token behavior"
-      ]
+      "status": "current",
+      "evidence": "Existing candidate assertion preserved unchanged from current production base."
     }
   ]
 }

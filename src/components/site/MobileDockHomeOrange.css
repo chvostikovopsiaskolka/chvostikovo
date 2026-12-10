@@ -429,3 +429,17 @@ body.site-brand .mobile-dock[data-home-dock][data-one-row-dock] .mobile-dock-ite
   .mobile-dock[data-one-row-dock][data-desktop-home-dock][data-variant="main"] { height: 60px; }
   .mobile-dock[data-one-row-dock][data-desktop-home-dock][data-variant="main"] .mobile-dock-bar { min-height: 60px; }
 }
+
+.home-dock-contact-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  align-items: stretch;
+}
+.home-dock-contact-actions > :is(a, button) {
+  width: 100%; min-width: 0; min-height: 44px;
+  padding-inline: 6px; text-align: center; line-height: 1.15;
+  font-size: clamp(.65rem, 3vw, .9rem);
+}
+.home-dock-contact-actions .home-dock-contact-phone { white-space: nowrap; gap: 4px; }
+.home-dock-contact-actions .home-dock-contact-phone svg { position: static; width: clamp(12px, 3vw, 18px); }
