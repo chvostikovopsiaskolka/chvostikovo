@@ -968,6 +968,17 @@ async function assertLocalFooterArrivalImage(page, expectedLabel, expectedHref) 
   await statePage.dispose();
 }
 
+async function assertDaycarePricingBenefits(dante,route) {
+  const pricing=dante.locator('xpath=ancestor::section[1]');
+  const pricingCopy=await dante.locator('[data-pricing-dante-copy]').evaluate(el=>({color:getComputedStyle(el).color, minimum:!!el.querySelector('[data-pass-attendance]')}));
+  const singleBenefits=pricing.locator('.daycare-price-card[data-plan="single"] [data-daycare-included] li');
+  const passBenefits=pricing.locator('.daycare-price-card[data-plan="pass"] [data-daycare-included] li');
+  const appBenefit=pricing.locator('.daycare-price-card[data-plan="pass"] [data-pass-app-benefit][data-price-app-booking]');
+  if(pricingCopy.color!=='rgb(23, 23, 23)'||pricingCopy.minimum||await singleBenefits.count()!==6||await passBenefits.count()!==7||
+    await pricing.locator('.daycare-price-card[data-plan="single"] [data-pass-app-benefit]').count()!==0||
+    await appBenefit.count()!==1||!/Rezervácia miesta a prehľad zostávajúcich vstupov v zákazníckej appke/.test(await appBenefit.textContent()))throw Error('Pricing prompt color and plan benefits '+route+': '+JSON.stringify(pricingCopy));
+}
+
 // A fresh context per route keeps this contact journey out of the existing
 // auth, pricing, review, consent and synthetic-submit sequences.
 async function assertFirstVisitJourney(browser, engine) {
@@ -1086,14 +1097,7 @@ async function assertFirstVisitJourney(browser, engine) {
         if(await dante.count()!==1||(await dante.locator('[data-pricing-dante-copy]').innerText()).replace(/\s+/gu,' ').trim()!=='Koľko stojí deň v škôlke?')throw Error('One shared Dante pricing prompt on '+route);
       }else if(await dante.count())throw Error('Dante art must not change TEST or English prices');
       if(route==='/'||puppy||route==='/psia-skolka-kosice/'){
-        const pricing=dante.locator('xpath=ancestor::section[1]');
-        const pricingCopy=await dante.locator('[data-pricing-dante-copy]').evaluate(el=>({color:getComputedStyle(el).color, minimum:!!el.querySelector('[data-pass-attendance]')}));
-        const singleBenefits=pricing.locator('.daycare-price-card[data-plan="single"] [data-daycare-included] li');
-        const passBenefits=pricing.locator('.daycare-price-card[data-plan="pass"] [data-daycare-included] li');
-        const appBenefit=pricing.locator('.daycare-price-card[data-plan="pass"] [data-pass-app-benefit][data-price-app-booking]');
-        if(pricingCopy.color!=='rgb(23, 23, 23)'||pricingCopy.minimum||await singleBenefits.count()!==6||await passBenefits.count()!==7||
-          await pricing.locator('.daycare-price-card[data-plan="single"] [data-pass-app-benefit]').count()!==0||
-          await appBenefit.count()!==1||!/Rezervácia miesta a prehľad zostávajúcich vstupov v zákazníckej appke/.test(await appBenefit.textContent()))throw Error('Six shared benefits and one combined app benefit only for the pass '+route);
+        await assertDaycarePricingBenefits(dante,route);
       }
       if(puppy){
         const note=page.locator('#puppy-perspective [data-puppy-benefits-note]');
@@ -1235,7 +1239,7 @@ async function assertFirstVisitJourney(browser, engine) {
           const excluded='[data-lead-form-intro], [data-lead-form-shell] *, [data-puppy-checker-callout] *, [role="dialog"] *';
           const headings=[...main.querySelectorAll('h1,h2,h3,h4,h5,h6')]
             .filter(el=>el.getClientRects().length&&el.textContent.trim());
-          const jakarta=el=>getComputedStyle(el).fontFamily.startsWith('"Plus Jakarta Sans"');
+          const jakarta=el=>getComputedStyle(el).fontFamily.split(',')[0].trim().replace(/^["']|["']$/g,'')==='Plus Jakarta Sans';
           return {
             editorial:headings.filter(el=>!el.matches(excluded)).length,
             wrong:headings.filter(el=>jakarta(el)===el.matches(excluded)).map(el=>el.textContent.trim()),
@@ -2269,6 +2273,7 @@ async function assertConversionPreflight(browser,engine) {
       const paid=route===routes[2], en=route===routes[1];
       let form, source;
       if(paid){
+        await assertDaycarePricingBenefits(page.locator('#lead-pricing [data-pricing-dante]'),route);
         const greeting=page.locator('[data-aria-bubble-greeting]');
         await greeting.waitFor();
         await page.evaluate(()=>document.fonts.ready);

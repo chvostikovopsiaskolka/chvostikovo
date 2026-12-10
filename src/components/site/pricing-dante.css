@@ -166,6 +166,7 @@
 .pricing-dante[data-pricing-dante-heading] .pricing-dante__question {
   margin: 0;
   font-size: clamp(17px, 4.7vw, 29px);
+  color: inherit;
   text-wrap: balance;
 }
 @media (min-width: 640px) {

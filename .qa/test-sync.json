@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "1a7ac590f1e1b5e0a36a7e5efcb12de05f369f83",
-  "fingerprint": "5224d5e62f8f8181c41e2890749d147f8c87a1eebf8e4a58da76034c3cd855d8",
+  "fingerprint": "3ed4566be56cb50874ab54bd7d5e7067a0c48576522128ff20986f01acca83a6",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "LEAD visual only: balanced Hero spacing, an inset emphatic Aria greeting, and compact Dante pricing heading. Shared component/CSS consumers retain full runtime. No form, consent, attribution, pricing or routing change.",
@@ -20,7 +20,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "6ec8f10ebedc2cae646a1d704030c2f67799b9da037af4611a95f83310adc1a3",
+      "digest": "bc93a34e89aa28c8d1812cb7735091bfa3f364ca691266e1b99235cda7f7e69c",
       "status": "updated",
       "securityPreserved": true,
       "approvedContract": "Only public LEAD visual spacing, greeting emphasis and the pricing heading; preserve routing, target height, analytics and existing interaction paths.",
@@ -40,6 +40,11 @@
           "scenario": "Dante serves as paid pricing heading",
           "before": "Duplicate heading and legacy tail-driven empty vertical space.",
           "after": "One section heading in the bubble with compact relative bounds while preserving content and plans."
+        },
+        {
+          "scenario": "Pricing contract in the earlier conversion gate",
+          "before": "The semantic heading inherited its class color rather than the existing prompt wrapper color, discovered late by full first-visit CI.",
+          "after": "Heading retains the prompt color; the identical color/benefit assertion also runs in conversion preflight. Existing full first-visit check is retained."
         }
       ],
       "retained": [
