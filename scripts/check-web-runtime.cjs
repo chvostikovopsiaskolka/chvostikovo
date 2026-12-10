@@ -138,9 +138,21 @@ async function activateFixtureControl(control) {
       const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
       const hit=document.elementFromPoint(x,y);
       return {ready:x>=0&&y>=0&&x<innerWidth&&y<innerHeight&&!!hit&&el.contains(hit),
-        closing:!!hit?.closest('div[data-state="closed"].fixed.inset-0'),rect:r.toJSON(),hit:hit?.outerHTML?.slice(0,180)};
+        closing:!!hit?.closest('div[data-state="closed"].fixed.inset-0'),
+        dock:!!hit?.closest('.mobile-dock[data-home-dock]'),rect:r.toJSON(),hit:hit?.outerHTML?.slice(0,180)};
     });
     let target=await readTarget();
+    if(!target.ready&&target.dock&&await control.getAttribute('id')==='home-friendship-application'){
+      // Filling preview fields may leave the nearby toggle geometrically
+      // visible under the fixed dock. Scroll the document as a user would,
+      // then require the original native hit test and pointer action.
+      await control.evaluate(el=>{
+        const r=el.getBoundingClientRect();
+        window.scrollBy({top:r.top+r.height/2-innerHeight/2,behavior:'instant'});
+      });
+      await centerFixtureControl(control);
+      target=await readTarget();
+    }
     if(!target.ready&&target.closing){
       // Check the actual control's interception. A retained exit overlay on
       // an unrelated stacking layer must not block other form checks.
