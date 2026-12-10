@@ -2472,3 +2472,27 @@ main[data-marketing-section-rhythm="refined"] :is(h1, h2, h3, h4, h5, h6):not(:w
     background: #fae3ef; border: 1px solid #b82e7f40; border-radius: 11px; font-size: .6875rem;
   }
 }
+
+.lead-brand-live [data-lead-hero-action] { margin-block-start: 4px; max-width: 320px; }
+.lead-brand-live [data-paid-hero-form-jump] {
+  white-space: nowrap; overflow-wrap: normal;
+  font-size: clamp(13px, 3.7vw, 16px);
+}
+@media (max-width: 639px) {
+  .lead-brand-live [data-lead-hero-grid] { grid-template-areas: "title" "pills" "photos" "action"; }
+  .lead-brand-live [data-lead-hero-pills] { margin-block-start: 4px; }
+  .lead-brand-live:not([data-puppy-landing]) [data-aria-compact-pricing] p[data-aria-bubble-greeting] {
+    margin-inline-start: 3px; font-size: clamp(11.5px, 3.0vw, 12.5px); letter-spacing: -.025em;
+  }
+  .lead-brand-live:not([data-puppy-landing]) [data-aria-compact-pricing] [data-aria-bubble-question="pricing"] { margin-inline-end: 4px; }
+}
+@media (min-width: 1024px) {
+  .lead-brand-live [data-lead-hero-grid] { grid-template-areas: "title" "photos" "pills" "action"; }
+  .lead-brand-live [data-lead-hero-action] { margin-block-start: 0; }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .lead-brand-live:not([data-puppy-landing]) [data-aria-compact-pricing] p[data-aria-bubble-greeting] {
+    font-size: .78rem;
+    white-space: nowrap;
+  }
+}

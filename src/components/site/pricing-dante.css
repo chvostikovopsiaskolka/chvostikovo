@@ -137,3 +137,16 @@
     top: calc(var(--dog-tail-y) - 9px);
   }
 }
+
+.pricing-dante__question {
+  font-family: "Plus Jakarta Sans", var(--font-display);
+  font-size: clamp(15px, 3.65vw, 23px);
+  font-weight: 800;
+  line-height: 1.15;
+  color: #26322b;
+}
+.pricing-dante .pricing-dante__bubble {
+  display: grid;
+  align-content: center;
+  min-height: calc(var(--dog-tail-y) + 33px);
+}
