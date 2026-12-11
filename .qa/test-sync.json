@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "36bcd27a296dae8a3f2839b70e9dc84eab95ef99",
-  "fingerprint": "935b5a27f656fde6e9ce1014eff61c19b7334fd7cda342d74f53faecff35e81b",
+  "fingerprint": "fe4f4055d985526237dba325329e472b777932db05e39da9d9ca1fc2ed879d44",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared short form and CSS consumers. No schema, Edge, wording on EN standalone, or attribution change; preserve mandatory form/page tests. Existing mobile-dock-contract.cjs (outside adapter inventory) reviewed and run: direct Contact, FAQ retained in More, proven links unchanged.",
@@ -21,9 +21,9 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "3fbc0aacb324e8cb9c5369f0b560688c1db7baa73e081b519782ca5d4bb02d45",
+      "digest": "eb1e80efb54ed3ed07e5d058e744c3fbf91422b6f2ba89e3ffff5c5612029d31",
       "status": "updated",
-      "evidence": "First-visit and existing HOME+LEAD browser paths verify semantics, shape/phone geometry, no duplicate intro, visible step focus and shared draft; additional solid-button contrast and absence of redundant phone in the visit modal; direct Contact restores focus and FAQ is reachable from More. Structural contract retains CTA, phone sources and narrow touch targets. Existing Dante geometry checks now sample after decoded art and loaded fonts (no threshold change). The campaign overview and early conversion preflight now share the exact Monty title and phone guard. Both verify the solid CTA without relying on the former pseudo-element.",
+      "evidence": "First-visit and existing HOME+LEAD browser paths verify semantics, shape/phone geometry, no duplicate intro, visible step focus and shared draft; additional solid-button contrast and absence of redundant phone in the visit modal; direct Contact restores focus and FAQ is reachable from More. Structural contract retains CTA, phone sources and narrow touch targets. Existing Dante geometry checks now sample after decoded art and loaded fonts (no threshold change). The campaign overview and early conversion preflight now share the exact Monty title and phone guard. Both verify the solid CTA without relying on the former pseudo-element. Sample stable geometry after the native jump and require approved base or hover fill, white arrow/text, 4.5:1 contrast and original 44 px hit target.",
       "securityPreserved": true,
       "approvedContract": "Monty alone presents the visit title, subheading and original tracked tel link; associated card starts at step one. Short forms without Monty keep title and subtitle; number belongs to Monty/Contact. The SK HOME dock shows Contact and leaves FAQ in More. Continue is solid with a white arrow and text.",
       "assertions": [

@@ -2295,15 +2295,25 @@ async function assertContactLayout(contact) {
 
 async function assertSolidVisitContinue(container) {
   const button=container.locator('[data-visit-continue]');
-  if(await button.count()!==1||!await button.evaluate(el=>{
+  if(await button.count()!==1)throw Error('Expected exactly one short-form Continue button');
+  // A native touch on the jump link can leave Safari hover state active
+  // after the anchor scroll. Both authored fills must be solid and readable.
+  await centerFixtureControl(button);
+  const style=await button.evaluate(el=>{
     const css=getComputedStyle(el),arrow=el.querySelector('svg');
     const box=el.getBoundingClientRect(),icon=arrow?.getBoundingClientRect();
     const l=css.backgroundColor.match(/\d+/g).slice(0,3).map(n=>Number(n)/255).map(n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4);
-    return css.backgroundColor==='rgb(183, 78, 20)'&&css.color==='rgb(255, 255, 255)'&&
-      1.05/(l[0]*.2126+l[1]*.7152+l[2]*.0722+.05)>=4.5&&
-      !!icon&&icon.width>=16&&icon.left>=box.left+box.width*.7&&icon.right<=box.right&&box.height>=44&&
-      getComputedStyle(arrow).stroke==='rgb(255, 255, 255)';
-  }))throw Error('Continue requires a solid accessible brand fill and white arrow/text');
+    return {
+      fill:css.backgroundColor,text:css.color,stroke:arrow&&getComputedStyle(arrow).stroke,
+      contrast:1.05/(l[0]*.2126+l[1]*.7152+l[2]*.0722+.05),
+      rightArrow:!!icon&&icon.width>=16&&icon.left>=box.left+box.width*.7&&icon.right<=box.right,
+      height:box.height,hover:el.matches(':hover'),
+    };
+  });
+  if(!['rgb(183, 78, 20)','rgb(161, 67, 16)'].includes(style.fill)||
+    style.text!=='rgb(255, 255, 255)'||style.stroke!=='rgb(255, 255, 255)'||
+    style.contrast<4.5||!style.rightArrow||style.height<44)
+    throw Error('Continue requires a solid accessible brand fill and white arrow/text: '+JSON.stringify(style));
 }
 
 async function assertConversionPreflight(browser,engine) {
