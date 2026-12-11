@@ -1,9 +1,8 @@
 import { EnglishInquiryForm } from "./EnglishInquiryForm";
-import { LeadFormIntro } from "./LeadFormIntro";
 import { useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { trackMarketingInteraction } from "@/lib/analytics";
-import { LeadStepForm } from "./LeadStepForm";
+import { FIRST_VISIT_HEADING, FIRST_VISIT_SUBHEADING, LeadStepForm, VisitCallLink } from "./LeadStepForm";
 import { SectionAmbientPaws } from "./SectionAmbientPaws";
 import { FormDialog } from "./FormDialog";
 import { SchoolmatesFormCrown } from "./SchoolmatesFormCrown";
@@ -37,8 +36,8 @@ export function InquiryCtaSection() {
   );
 }
 
-export function InquirySection({ allScreens = false, matchHero = false, compact = false, narrowDesktop = false, id = "informujte-sa", trackingSource = "care_inline_mobile", title = INFO_TITLE, subtitle = INFO_SUBTITLE, language = "sk", monty = false }: {
-  allScreens?: boolean; matchHero?: boolean; compact?: boolean; narrowDesktop?: boolean; id?: string; trackingSource?: string; title?: string; subtitle?: string | undefined; language?: "sk" | "en"; monty?: boolean | "puppy-first-visit" | "paid-first-visit" | "home-contact";
+export function InquirySection({ allScreens = false, matchHero = false, compact = false, narrowDesktop = false, id = "informujte-sa", trackingSource = "care_inline_mobile", language = "sk", monty = false, sharedVisit = false }: {
+  allScreens?: boolean; matchHero?: boolean; compact?: boolean; narrowDesktop?: boolean; id?: string; trackingSource?: string; title?: string; subtitle?: string | undefined; language?: "sk" | "en"; sharedVisit?: boolean; monty?: boolean | "puppy-first-visit" | "paid-first-visit" | "home-contact";
 } = {}) {
   const montyPlacement = language === "sk" && monty ? (monty === true ? "home-first-visit" : monty) : null;
   return (
@@ -50,12 +49,12 @@ export function InquirySection({ allScreens = false, matchHero = false, compact 
         <div data-lead-form-shell data-home-inquiry-card={matchHero || undefined} data-compact-hero-form={compact || undefined} className={(matchHero
           ? "form-liquid-surface min-w-0 rounded-4xl border border-white/50 bg-card px-8 pb-8 shadow-soft ring-1 ring-forest/8"
           : "form-liquid-surface relative z-0 min-w-0 rounded-4xl bg-secondary/70 px-6 pb-6 shadow-soft ring-1 ring-coral/15 sm:px-8 sm:pb-8") + (montyPlacement ? " pt-5 sm:pt-6" : matchHero ? " pt-9" : " pt-12 sm:pt-14")}>
-          <h3 data-lead-form-intro className={montyPlacement ? "sr-only" : "text-center text-forest " + (matchHero ? "text-xl" : "text-2xl")}>{title}</h3>
-          {!montyPlacement && <p data-lead-form-intro className="mt-2 mb-5 text-center text-sm leading-relaxed text-muted-foreground">
-            {subtitle && <LeadFormIntro text={subtitle} />}
-          </p>}
-
-          {language === "en" ? <EnglishInquiryForm questionInHeading compact={compact} trackingSource={trackingSource} /> : <LeadStepForm questionInHeading compact={compact} trackingSource={trackingSource} />}
+          <div className="mb-5 text-center" data-lead-form-intro>
+            <h2 className="font-display text-xl font-bold text-forest">{language === "en" ? "Free introductory visit" : FIRST_VISIT_HEADING}</h2>
+            <p className="mt-1 mb-3 text-sm text-muted-foreground">{language === "en" ? "Would you and your dog like to meet us?" : FIRST_VISIT_SUBHEADING}</p>
+            <VisitCallLink placement={trackingSource} language={language} />
+          </div>
+          {language === "en" ? <EnglishInquiryForm questionInHeading compact={compact} trackingSource={trackingSource} /> : <LeadStepForm sharedVisit={sharedVisit} questionInHeading compact={compact} trackingSource={trackingSource} />}
 
         </div>
       </div>

@@ -8,6 +8,7 @@ type Contact = {
   owner_name?: string;
   lead_variant?: typeof INTRO_VISIT_VARIANT;
   dog_breed?: string;
+  intro_visit_identity?: "dog_name";
   phone: string;
   email: string;
   dog_name: string;
@@ -21,17 +22,19 @@ function contact(input: InquiryInput, attemptId: string): Contact | null {
   const introVisit = input.typ === "informacie" && input.lead_variant === INTRO_VISIT_VARIANT;
   const ownerName = String(input.meno ?? "").trim().slice(0, 160);
   const breed = introVisit ? String(input.plemeno ?? "").trim() : undefined;
-  if (input.consent !== true || (introVisit ? !breed || breed.length > 80 : !ownerName)) return null;
+  const byName = introVisit && input.intro_visit_identity === "dog_name";
+  const dogName = byName ? String(input.pes ?? "").trim() : "";
+  if (input.consent !== true || (introVisit ? byName ? !dogName || dogName.length > 70 : !breed || breed.length > 80 : !ownerName)) return null;
   let phone: string;
   try { phone = normalizePhone(input.telefon); } catch { return null; }
   return {
     action: "recover_contact",
     form_attempt_id: attemptId,
     form_type: input.typ === "prihlaska" ? "application" : "lead",
-    ...(introVisit ? { lead_variant: INTRO_VISIT_VARIANT, ...(breed ? { dog_breed: breed } : {}) } : (ownerName ? { owner_name: ownerName } : {})),
+    ...(introVisit ? { lead_variant: INTRO_VISIT_VARIANT, ...(byName ? { intro_visit_identity: "dog_name" as const } : breed ? { dog_breed: breed } : {}) } : (ownerName ? { owner_name: ownerName } : {})),
     phone,
     email: input.typ === "informacie" ? String(input.email ?? "").slice(0, 254) : "",
-    dog_name: input.typ === "prihlaska" ? String(input.pes ?? "").slice(0, 160) : "",
+    dog_name: input.typ === "prihlaska" ? String(input.pes ?? "").slice(0, 160) : dogName,
     interest_reason: String((input.typ === "prihlaska" ? input.duvod : input.zaujem) ?? "").slice(0, 300),
     source_ref: String(input.source_ref || "/").slice(0, 500),
     consent: true,

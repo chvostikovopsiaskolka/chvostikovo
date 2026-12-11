@@ -173,12 +173,12 @@ export function DaycareVisitHours({ language = "sk" }: { language?: "sk" | "en" 
   return <span data-daycare-visit-hours className="mt-2 block font-semibold text-forest">{opening}<strong data-daycare-hours-highlight className="font-bold text-[#954400]">{period}</strong>{reservation}</span>;
 }
 
-export function FirstVisitInlineForm({ language = "sk", id = "prva-navsteva-form", legacyId, trackingSource, narrowDesktop = false, monty = false }: {
-  language?: "sk" | "en"; id?: string; legacyId?: string; trackingSource?: string; narrowDesktop?: boolean; monty?: boolean | "puppy-first-visit" | "paid-first-visit";
+export function FirstVisitInlineForm({ language = "sk", id = "prva-navsteva-form", legacyId, trackingSource, narrowDesktop = false, monty = false, sharedVisit = false }: {
+  language?: "sk" | "en"; id?: string; legacyId?: string; trackingSource?: string; narrowDesktop?: boolean; sharedVisit?: boolean; monty?: boolean | "puppy-first-visit" | "paid-first-visit";
 } = {}) {
   const en = language === "en";
   return <div id={legacyId} data-first-visit-inline-form className="scroll-mt-24 bg-card pt-8">
-    <InquirySection allScreens matchHero compact narrowDesktop={narrowDesktop} language={language} id={id} monty={monty}
+    <InquirySection allScreens matchHero compact narrowDesktop={narrowDesktop} language={language} id={id} monty={monty} sharedVisit={sharedVisit}
       trackingSource={trackingSource ?? (en ? "en_first_visit" : "home_first_visit_interest")}
       title={en ? "Interested in a first visit?" : VISIT_INQUIRY_TITLE}
       subtitle={en ? "Fill in a short, no-obligation enquiry. We will be in touch." : undefined} />

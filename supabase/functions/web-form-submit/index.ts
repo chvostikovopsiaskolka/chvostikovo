@@ -407,12 +407,14 @@ async function saveFormRecoveryV273(input: Record<string, unknown>, payload: Rec
   const introVisit = kind === 'lead' && input.lead_variant === INTRO_VISIT_VARIANT &&
     !ARIA_QUESTION_SOURCES.has(text(input.cta_source, 100));
   const breed = text(payload?.dog_breed ?? input.dog_breed, 81);
-  if(!url||!key||input.consent!==true||(introVisit ? !breed || breed.length > 80 : !name)||!/^\+[1-9]\d{6,14}$/.test(phone))return false;
+  const namedIntro = introVisit && input.intro_visit_identity === 'dog_name';
+  const leadDogName = text(payload?.dog_name ?? input.dog_name, 71);
+  if(!url||!key||input.consent!==true||(introVisit ? namedIntro ? !leadDogName || leadDogName.length > 70 : !breed || breed.length > 80 : !name)||!/^\+[1-9]\d{6,14}$/.test(phone))return false;
   const id=String(input.form_attempt_id||'');if(!/^[0-9a-f-]{36}$/i.test(id))return false;
   const dogs=Array.isArray((payload?.raw_payload as Record<string,unknown>)?.dogs)?(payload!.raw_payload as Record<string,unknown>).dogs as Array<Record<string,unknown>>:[];
   const clean=payload?Object.fromEntries(Object.entries(payload).filter(([k])=>!['raw_payload','status','source'].includes(k))):{};
   if(dogs.length)clean.dogs=dogs;
-  if (introVisit) Object.assign(clean, { lead_variant: INTRO_VISIT_VARIANT, dog_breed: breed });
+  if (introVisit) Object.assign(clean, { lead_variant: INTRO_VISIT_VARIANT, ...(namedIntro ? { intro_visit_identity: 'dog_name', dog_name: leadDogName } : { dog_breed: breed }) });
   const row={attempt_id:id,form_type:kind==='application'?'application':'lead',owner_name:introVisit ? null : name,phone,
     email:introVisit ? null : text(input.email,254)||null,dog_names:text(dogs.map(d=>text(d.dog_name,160)).join(' a ')||input.dog_name,330),
     interest_reason:text(payload?.interest_reason??input.interest_reason,300),source_ref:text(input.source_ref||'/',500),error_stage:stage,
@@ -458,6 +460,37 @@ Deno.serve(async (req: Request) => {
       return response(origin,saved?202:503,{ok:saved,recovery_saved:saved});
     }
 
+    if (input.action === 'supplement_intro_visit') {
+      const id = Number(input.submission_id);
+      const token = text(input.edit_token, 100);
+      const breed = text(input.dog_breed, 81);
+      const age = text(input.dog_age_text, 41);
+      if (!Number.isSafeInteger(id) || id <= 0 ||
+          !/^[0-9a-f-]{36}\.[0-9a-f-]{36}$/.test(token) || (!breed && !age) || breed.length > 80 || age.length > 40)
+        return response(origin, 400, { ok: false, error: 'invalid_intro_visit_details' });
+      const url = Deno.env.get('SUPABASE_URL') || '', key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
+      const limited = await securityLimitV336(req, 'correction_ip', '', url, key, {'Access-Control-Allow-Origin':origin,Vary:'Origin'});
+      if (limited) return limited;
+      if (!url || !key) throw new Error('Missing Supabase environment');
+      // Atomically scope the permitted column update to the original row and
+      // independent, expiring receipt. No new lead, SMS, pixel or CAPI call.
+      const hash = await sha256Hex(token);
+      const filter = new URLSearchParams({ id: 'eq.'+id, form_type: 'eq.lead',
+        created_at: 'gte.'+new Date(Date.now()-15*60*1000).toISOString(),
+        'raw_payload->>intro_visit_identity': 'eq.dog_name',
+        'raw_payload->>_lead_details_edit_hash': 'eq.'+hash,
+        select: 'id' });
+      const patched = await fetch(url+'/rest/v1/web_form_submissions?'+filter,{
+        method:'PATCH', headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json',Prefer:'return=representation'},
+        body:JSON.stringify({ ...(breed ? {dog_breed:breed} : {}), ...(age ? {dog_age_text:age} : {}) }),
+        signal:AbortSignal.timeout(6000),
+      });
+      if(!patched.ok)throw new Error('Lead supplement failed: '+patched.status);
+      const rows=await patched.json();
+      return Array.isArray(rows)&&rows.length===1 ? response(origin,200,{ok:true}) :
+        response(origin,403,{ok:false,error:'correction_expired'});
+    }
+
     if (input.action === 'correct_lead_phone') {
       const submissionId = Number(input.submission_id);
       const editToken = text(input.edit_token, 100);
@@ -501,11 +534,15 @@ Deno.serve(async (req: Request) => {
     const consent = input.consent === true || text(input.consent, 10).toLowerCase() === 'true';
     if (!['lead', 'application'].includes(formType)) return response(origin, 400, { ok: false, error: 'invalid_form_type' });
     const introVisit = formType === 'lead' && input.lead_variant === INTRO_VISIT_VARIANT;
+    const namedIntro = introVisit && input.intro_visit_identity === 'dog_name';
+    const leadDogName = namedIntro ? text(input.dog_name, 71) : '';
     const leadBreed = formType === 'lead' ? text(input.dog_breed ?? input.plemeno, introVisit ? 81 : 80) : '';
     if (!/^\+[1-9]\d{6,14}$/.test(phone) || !consent || (!introVisit && !ownerName)) {
       return response(origin, 400, { ok: false, error: 'missing_required_fields' });
     }
-    if (introVisit && (!leadBreed || leadBreed.length > 80 || ownerName || leadEmail ||
+    if (introVisit && ((namedIntro ? !leadDogName || leadDogName.length > 70 || !!leadBreed ||
+        /[\u0000-\u001F\u007F]/.test(leadDogName) || phone.startsWith('+421') && !/^\+421[1-9]\d{8}$/.test(phone) :
+        !leadBreed || leadBreed.length > 80) || ownerName || leadEmail ||
         input.dog_sex != null || input.pohlavie != null || ARIA_QUESTION_SOURCES.has(text(input.cta_source, 100)))) {
       return response(origin, 400, { ok: false, error: 'invalid_intro_visit' });
     }
@@ -513,13 +550,17 @@ Deno.serve(async (req: Request) => {
     const marketingConsent = input.marketing_consent === true;
     const phoneEditToken = `${crypto.randomUUID()}.${crypto.randomUUID()}`;
     const phoneEditHash = phoneEditToken ? await sha256Hex(phoneEditToken) : '';
+    const detailsToken = namedIntro ? `${crypto.randomUUID()}.${crypto.randomUUID()}` : '';
+    const detailsHash = detailsToken ? await sha256Hex(detailsToken) : '';
+    // A public caller cannot choose or persist receipt authorization metadata.
+    const { _phone_edit_hash: _untrustedPhone, _lead_details_edit_hash: _untrustedDetails, ...safeInput } = input;
     const storedRawPayload = marketingConsent
       ? {
-          ...input,
+          ...safeInput,
           meta_client_ip: clientIp(req),
           meta_user_agent: text(req.headers.get('user-agent') || '', 500),
         }
-      : input;
+      : safeInput;
 
     let payload: Record<string, unknown> = {
       form_type: formType,
@@ -531,7 +572,7 @@ Deno.serve(async (req: Request) => {
       source: 'chvostikovo.sk',
       source_ref: text(input.source_ref || '/', 500),
       raw_payload: phoneEditHash
-        ? { ...storedRawPayload, _phone_edit_hash: phoneEditHash }
+        ? { ...storedRawPayload, _phone_edit_hash: phoneEditHash, ...(detailsHash ? { _lead_details_edit_hash: detailsHash } : {}) }
         : storedRawPayload,
     };
 
@@ -572,6 +613,7 @@ Deno.serve(async (req: Request) => {
       // Keep breed available in the standard CRM column and operator notification.
       // Legacy leads can still omit it.
       if (leadBreed) payload.dog_breed = leadBreed;
+      if (namedIntro) payload.dog_name = leadDogName;
       // An optional SK/EN enquiry dog sex belongs to the lead's CRM column,
       // not to interest_reason or a second conversion/record.
       const leadSex = sex(input.dog_sex ?? input.pohlavie);
@@ -719,7 +761,7 @@ Deno.serve(async (req: Request) => {
     return response(origin, 201, {
       ok: true,
       ...(savedSubmissionId && phoneEditToken
-        ? { submission_id: savedSubmissionId, phone_edit_token: phoneEditToken }
+        ? { submission_id: savedSubmissionId, phone_edit_token: phoneEditToken, ...(detailsToken ? { details_edit_token: detailsToken } : {}) }
         : {}),
     });
   } catch (error) {

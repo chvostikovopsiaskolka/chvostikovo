@@ -11,6 +11,18 @@ function boot({insertFail=false,recoveryFail=false,notifications=false}={}) {
       if(o.method==='POST')stored.push(JSON.parse(o.body));
       return new Response(null,{status:recoveryFail?503:204});
     }
+    if(url.includes('/web_form_submissions?')&&o.method==='PATCH'){
+      const filters=new URL(url).searchParams;
+      assert.deepEqual([...filters.keys()].sort(),['created_at','form_type','id','raw_payload->>_lead_details_edit_hash','raw_payload->>intro_visit_identity','select'].sort());
+      if(saved&&filters.get('id')==='eq.123'&&filters.get('form_type')==='eq.lead'&&
+        filters.get('raw_payload->>intro_visit_identity')==='eq.dog_name'&&
+        filters.get('raw_payload->>_lead_details_edit_hash')==='eq.'+saved.raw_payload._lead_details_edit_hash){
+        const values=JSON.parse(o.body);
+        assert(Object.keys(values).every(key=>['dog_breed','dog_age_text'].includes(key)));
+        Object.assign(saved,values);return Response.json([{id:123}]);
+      }
+      return Response.json([]);
+    }
     if(url.includes('/web_form_submissions?'))return Response.json(saved&&url.includes(encodeURIComponent(saved.phone))?[{id:123}]:[]);
     if(url.endsWith('/web_form_submissions')){
       if(insertFail)return new Response('permission test',{status:403});
@@ -30,7 +42,7 @@ function boot({insertFail=false,recoveryFail=false,notifications=false}={}) {
   };
   const env={SUPABASE_URL:'https://db.test',SUPABASE_SERVICE_ROLE_KEY:'test-key'};
   if(notifications)Object.assign(env,{RESEND_API_KEY:'synthetic-resend',META_CAPI_ACCESS_TOKEN:'synthetic-meta'});
-  const context={Deno:{serve:fn=>handler=fn,env:{get:k=>env[k]}},EdgeRuntime:{waitUntil:()=>{}},Request,Response,URL,Headers,crypto:globalThis.crypto,TextEncoder,AbortSignal,AbortController,setTimeout,clearTimeout,console:{log(){},warn(){},error(){}},fetch,exports:{}};
+  const context={Deno:{serve:fn=>handler=fn,env:{get:k=>env[k]}},EdgeRuntime:{waitUntil:()=>{}},Request,Response,URL,URLSearchParams,Headers,crypto:globalThis.crypto,TextEncoder,AbortSignal,AbortController,setTimeout,clearTimeout,console:{log(){},warn(){},error(){}},fetch,exports:{}};
   // Exercise the actual deployed security helper with an affirmative synthetic
 // RPC; never replace its production rate-limit checks just to make tests pass.
 const securityModule={exports:{}};
@@ -85,6 +97,29 @@ for (const bad of [{ dog_breed:' ' }, { phone:'+0123456789' }, { owner_name:'Syn
   assert.equal((await post(denied,{...input,marketing_consent:false}))[0],201);
   assert.equal(denied.emails.length,1);
   assert.equal(denied.conversions.length,0);
+}
+{
+  const {dog_breed: omitted, ...visit}=anonymous;
+  const named={...visit,intro_visit_identity:'dog_name',dog_name:'Bodka',phone:'+421912345678',marketing_consent:false,traffic_source:'fixture'};
+  const b=boot({notifications:true});
+  const [status,receipt]=await post(b,named);
+  assert.equal(status,201);assert.equal(b.saved.dog_name,'Bodka');
+  assert.equal(b.saved.owner_name,null);assert.equal(b.saved.dog_breed,undefined);
+  assert.equal(b.stored[0].recovery_payload.dog_name,'Bodka');
+  assert.equal(b.stored[0].recovery_payload.intro_visit_identity,'dog_name');
+  assert.notEqual(receipt.phone_edit_token,receipt.details_edit_token);
+  assert.doesNotMatch(JSON.stringify(b.saved),new RegExp(receipt.details_edit_token,'i'));
+  const details={action:'supplement_intro_visit',submission_id:123,edit_token:receipt.details_edit_token,dog_breed:'Labrador',dog_age_text:'2 roky'};
+  assert.equal((await post(b,{...details,submission_id:124}))[0],403);
+  assert.equal((await post(b,{...details,edit_token:receipt.phone_edit_token}))[0],403);
+  assert.equal((await post(b,details))[0],200);
+  assert.equal(b.saved.dog_breed,'Labrador');assert.equal(b.saved.dog_age_text,'2 roky');
+  assert.equal(b.calls.filter(([url,o])=>url.endsWith('/web_form_submissions')&&o.method==='POST').length,1);
+  assert.equal(b.emails.length,1);assert.match(b.emails[0].text,/Bodka/);assert.equal(b.conversions.length,0);
+  for(const bad of [{dog_name:' '},{phone:'+42191234'},{dog_name:'x'.repeat(71)}]){
+    const rejected=boot();assert.equal((await post(rejected,{...named,...bad}))[0],400);
+    assert(!rejected.calls.length);
+  }
 }
 console.log('PASS full Edge: lead+application tokens, recovery-before-insert, failed insert retains data without conversion/SMS, honest recovery failure, contact-only action and side-effect-free dry_run');
 })().catch(e=>{console.error(e);process.exitCode=1});

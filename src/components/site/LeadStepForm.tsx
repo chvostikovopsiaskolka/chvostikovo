@@ -1,18 +1,16 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { createContext, useContext, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Check, Phone } from "lucide-react";
+import { PHONE, PHONE_PRETTY } from "@/content/site";
 import { EN_DAYCARE_ENQUIRY, INTRO_VISIT_VARIANT, type PuppyCheckInput } from "@/lib/inquiry";
-import { Check } from "lucide-react";
 import { currentSourceRef } from "@/lib/tracking-sanitization";
-import { useFormProgress } from "@/lib/form-progress";
-import { submitInquiry } from "@/lib/submit-inquiry";
+import { submitInquiry, correctInquiryPhone, supplementVisitInquiry } from "@/lib/submit-inquiry";
 import { getTrafficAttribution } from "@/lib/traffic-source";
-import { trackFormSubmit, trackLeadFormProgress, trackMetaFormConversion } from "@/lib/analytics";
+import { trackFormSubmit, trackLeadFormProgress, trackMetaFormConversion, trackVisitFormEvent } from "@/lib/analytics";
+import { InquirySubmissionError, inquiryDiagnosticSuffix, reportInquiryError, runFormTelemetry } from "@/lib/form-errors";
+import { normalizeVisitPhone } from "@/lib/phone";
+import { hasAnalyticsConsent } from "@/lib/consent";
+import { useFormProgress } from "@/lib/form-progress";
 import { startFormAttempt, trackCookielessInteraction } from "@/lib/cookieless-interactions";
-import { InquirySubmissionError, reportInquiryError, runFormTelemetry, inquiryDiagnosticSuffix } from "@/lib/form-errors";
-import { phoneFromForm } from "@/lib/phone";
-import { PrivacyConsentCheckbox } from "./PrivacyConsentCheckbox";
-import { PhoneField } from "./PhoneField";
-import { LeadPhoneReceipt } from "./LeadPhoneReceipt";
-import { InquiryDogFields } from "./InquiryDogFields";
 
 // Shared Slovak two-step enquiry across the public website. The stored interest_reason
 // intentionally matches the existing production Edge allowlist; route context stays in cta_source.
@@ -22,210 +20,291 @@ export const LEAD_STEP_INTERESTS = [
   { value: "Mám záujem využívať škôlku občasne", lines: ["Mám záujem", "občasne", "využívať škôlku"] },
 ] as const;
 
-export function LeadStepForm({ trackingSource, onSent, compact = false, chatReceipt = false, presetInterest, puppyCheck, language = "sk" }: { trackingSource: string; onSent?: () => void; questionInHeading?: boolean; compact?: boolean; chatReceipt?: boolean; presetInterest?: string | undefined; ariaPreview?: boolean; puppyCheck?: PuppyCheckInput | undefined; language?: "sk" | "en" }) {
-  const t = (sk:string,en:string) => language === "en" ? en : sk;
-  const formId = useId();
-  const formRef = useRef<HTMLFormElement>(null);
-  const contextualPuppy = Boolean(puppyCheck && presetInterest);
-  const fixedContact = contextualPuppy;
-  const [step, setStep] = useState<1 | 2>(fixedContact ? 2 : 1);
-  // No contact inputs exist in the DOM before an intentional step or a completed puppy check.
-  const [contactStarted, setContactStarted] = useState(fixedContact);
-  const selectedInterest = presetInterest || (language === "en" ? EN_DAYCARE_ENQUIRY : LEAD_STEP_INTERESTS[0].value);
-  // Share the breed input across the two steps, including the editable puppy prefill.
-  const [breed, setBreed] = useState(puppyCheck?.dog_breed ?? "");
-  const [sent, setSent] = useState(false);
-  const [receipt, setReceipt] = useState<{ phone: string; auth: { id: number; token: string } | null } | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const formStarted = useRef(false);
-  const submissionInFlight = useRef(false);
+
+export const FIRST_VISIT_HEADING = "Bezplatná úvodná návšteva";
+export const FIRST_VISIT_SUBHEADING = "Chcete nás s vaším psíkom spoznať?";
+export type VisitSurface = "inline" | "nav_modal";
+type Auth = { id: number; token: string } | null;
+type ErrorState = { field?: "dog" | "phone" | "consent"; text: string };
+type Receipt = {phone: string; correction: Auth; supplement: Auth};
+type VisitState = {
+  step: 1 | 2; dog: string; phone: string; consent: boolean;
+  phase: "draft" | "submitting" | "sent"; receipt: Receipt | null; error: ErrorState | null;
+};
+function useVisitDraft(initialDog = "") {
+  const [state, set] = useState<VisitState>({step:1,dog:initialDog,phone:"",consent:false,phase:"draft",receipt:null,error:null});
+  const busy = useRef(false);
+  const started = useRef(false);
   const continued = useRef(false);
-  const stepHeading = useRef<HTMLHeadingElement>(null);
+  const update = (patch: Partial<VisitState>) => set(prev => ({...prev,...patch}));
+  return {state,update,busy,started,continued};
+}
+const SharedVisit = createContext<ReturnType<typeof useVisitDraft> | null>(null);
+export function VisitDraftProvider({children}:{children:ReactNode}) {
+  const draft = useVisitDraft();
+  return <SharedVisit.Provider value={draft}>{children}</SharedVisit.Provider>;
+}
 
-  function moveToStep(next: 1 | 2) {
-    setStep(next);
-    window.requestAnimationFrame(() => stepHeading.current?.focus({ preventScroll: true }));
-  }
+export function VisitCallLink({surface="inline", placement, language="sk", receipt=false}:{
+  surface?:VisitSurface; placement:string; language?:"sk"|"en"; receipt?:boolean;
+}) {
+  return <a href={`tel:${PHONE}`} data-visit-form-call className="visit-contact-button"
+    onClick={()=>trackVisitFormEvent("call_click",surface,placement)}>
+    <Phone aria-hidden="true" size={16} />
+    {language==="en" ? (receipt ? "Prefer not to wait? Call us on" : "Call") :
+      (receipt ? "Nechcete čakať? Zavolajte nám na" : "Zavolať")} {PHONE_PRETTY}
+  </a>;
+}
+
+type LeadProps = {
+  trackingSource: string; onSent?:()=>void; questionInHeading?:boolean; compact?:boolean; chatReceipt?:boolean;
+  presetInterest?:string | undefined; ariaPreview?:boolean; puppyCheck?:PuppyCheckInput | undefined; language?:"sk"|"en";
+  sharedVisit?:boolean; surface?:VisitSurface;
+};
+export function LeadStepForm({trackingSource,onSent,compact=false,chatReceipt=false,presetInterest,puppyCheck,
+  language="sk",sharedVisit=false,surface="inline"}:LeadProps) {
+  const local = useVisitDraft(puppyCheck?.dog_name ?? "");
+  const shared = useContext(SharedVisit);
+  const draft = sharedVisit && shared ? shared : local;
+  const {state,update,busy,started,continued} = draft;
   const progress = useFormProgress(trackingSource, language);
+  const en = language==="en";
+  const t=(sk:string,english:string)=>en?english:sk;
+  const id = useId();
+  const shell = useRef<HTMLDivElement>(null);
+  const stepHeading = useRef<HTMLHeadingElement>(null);
+  const seen = useRef(false);
+  // A separate puppy suitability checker keeps its already-completed answers.
+  const fixedContact = Boolean(puppyCheck && presetInterest);
+  const step = fixedContact ? 2 : state.step;
+  const dogId=`${id}-dog`, telId=`${id}-tel`, consentId=`${id}-consent`;
+  const phoneError = state.error?.field==="phone" ? state.error.text : "";
+  const dogError = state.error?.field==="dog" ? state.error.text : "";
 
-  // Only older engines need a class fallback for the scoped :has() rules.
-  useEffect(() => {
-    if (typeof CSS !== "undefined" && CSS.supports("selector(:has(*))")) return;
-    const shell = formRef.current?.closest("[data-lead-form-shell]");
-    if (!shell) return;
-    shell.classList.toggle("lead-contact-step", step === 2 && !sent);
-    return () => shell.classList.remove("lead-contact-step");
-  }, [step, sent]);
+  useEffect(()=>{
+    const target=shell.current;
+    if(!target||seen.current)return;
+    const visible=()=>{
+      const r=target.getBoundingClientRect();
+      if(r.width&&r.height&&r.bottom>0&&r.top<window.innerHeight&&!target.closest('[aria-hidden="true"]'))
+        seen.current=trackVisitFormEvent("form_view",surface,trackingSource);
+    };
+    const observer=typeof IntersectionObserver!=="undefined"?new IntersectionObserver(es=>{
+      if(!seen.current&&es.some(e=>e.isIntersecting))visible();
+    }):null;
+    observer?.observe(target);
+    if(!observer)visible();
+    window.addEventListener("chvostikovo-consent-changed",visible);
+    return ()=>{observer?.disconnect();window.removeEventListener("chvostikovo-consent-changed",visible);};
+  },[surface,trackingSource]);
+
+  useEffect(()=>{
+    const parent=shell.current?.closest("[data-lead-form-shell]");
+    if(!parent||surface==="nav_modal")return;
+    parent.classList.toggle("lead-contact-step",step===2&&!state.receipt);
+    return ()=>parent.classList.remove("lead-contact-step");
+  },[step,state.receipt,surface]);
 
   function trackStart() {
-    if (formStarted.current) return;
-    formStarted.current = true;
-    void trackCookielessInteraction("form_start", trackingSource, language);
+    if (started.current||!hasAnalyticsConsent()) return;
+    started.current=true;
+    void trackCookielessInteraction("form_start",trackingSource,language);
   }
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (submissionInFlight.current) return;
-    const form = event.currentTarget;
-    // Read the actual form: browser autofill can omit the React onChange event.
-    const breedValue = step === 1 || fixedContact
-      ? String(new FormData(form).get("plemeno") || "").trim()
-      : breed;
-    if (!breedValue) { setError(t("Vyplňte plemeno psíka.", "Enter your dog’s breed.")); return; }
-    if (breedValue !== breed) setBreed(breedValue);
-    if (step === 1) {
-      trackStart();
-      setError(null);
-      setContactStarted(true);
-      moveToStep(2);
+  function move(next:1|2) {
+    update({step:next,error:null});
+    window.requestAnimationFrame(()=>stepHeading.current?.focus({preventScroll:true}));
+  }
+  function validatePhone(value:string):string {
+    try {normalizeVisitPhone(value);return "";} catch {
+      return t("Zadajte celé telefónne číslo.","Enter a complete phone number.");
+    }
+  }
+
+  async function onSubmit(e:FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if(busy.current || state.phase==="sent")return;
+    const form=e.currentTarget, values=new FormData(form);
+    const dog=String(values.get("pes") ?? state.dog).trim();
+    if(!dog||dog.length>70){
+      update({error:{field:"dog",text:t("Vyplňte meno psíka.","Enter your dog’s name.")}});form.querySelector<HTMLInputElement>('[name="pes"]')?.focus();return;
+    }
+    if(step===1){
+      update({dog});
       if (!continued.current) {
-        continued.current = true;
-        runFormTelemetry(() => trackLeadFormProgress("lead_form_continue", trackingSource));
+        continued.current=trackVisitFormEvent("form_step1_complete",surface,trackingSource);
+        runFormTelemetry(()=>trackLeadFormProgress("lead_form_continue",trackingSource));
       }
-      return;
+      move(2);return;
     }
-    const attemptId = startFormAttempt(trackingSource, language);
+    const raw=String(values.get("telefon") ?? state.phone), error=validatePhone(raw);
+    if(error){update({phone:raw,error:{field:"phone",text:error}});form.querySelector<HTMLInputElement>('[name="telefon"]')?.focus();return;}
+    if(values.get("visit_consent")!=="yes"){
+      update({error:{field:"consent",text:t("Potvrďte súhlas s kontaktovaním.","Confirm that we may contact you.")}});
+      form.querySelector<HTMLInputElement>('[name="visit_consent"]')?.focus();return;
+    }
+    const phone=normalizeVisitPhone(raw);
+    const attemptId=hasAnalyticsConsent()?startFormAttempt(trackingSource, language):undefined;
     progress.markAttempt();
-    const phoneInput = form.querySelector<HTMLInputElement>('input[name="telefon"]');
-    let phone: string;
-    try {
-      phone = phoneFromForm(form, phoneInput?.id ?? "");
-    } catch {
-      void trackCookielessInteraction("form_error", trackingSource + ":phone_normalization", language, attemptId);
-      setError(t("Zadajte platné telefónne číslo.", "Enter a valid phone number."));
-      phoneInput?.focus();
-      return;
-    }
-    submissionInFlight.current = true;
-    setLoading(true);
-    setError(null);
-    try {
-      const attribution = getTrafficAttribution();
-      const source_ref = currentSourceRef("/");
-      const result = await submitInquiry({
-        typ: "informacie",
-        lead_variant: INTRO_VISIT_VARIANT,
-        consent: true,
-        source_ref,
-        landing_page: attribution.landing_page,
-        referrer: attribution.referrer,
-        traffic_source: attribution.source,
-        traffic_medium: attribution.medium,
-        utm_campaign: attribution.campaign,
-        utm_term: attribution.term,
-        utm_content: attribution.content,
-        cta_source: trackingSource,
-        telefon: phone,
-        zaujem: selectedInterest,
-        plemeno: breedValue,
-        ...(puppyCheck ? { puppy_check: { ...puppyCheck, dog_breed: breedValue || undefined } } : {}),
-      }, attemptId);
-      void trackCookielessInteraction("form_submit", trackingSource, language, attemptId);
-      runFormTelemetry(() => {
-        trackFormSubmit({
-          formType: "informacie",
-          sourceRef: source_ref,
-          trafficSource: attribution.source,
-          trafficMedium: attribution.medium,
-          landingPage: attribution.landing_page,
-          ctaSource: trackingSource,
-        });
-        trackMetaFormConversion("informacie", trackingSource, result.metaEventId);
-      });
+    busy.current=true;update({phase:"submitting",error:null,phone:raw,dog,consent:true});
+    try{
+      const attribution=getTrafficAttribution(), source_ref=currentSourceRef("/");
+      const result=await submitInquiry({
+        typ:"informacie",lead_variant:INTRO_VISIT_VARIANT,intro_visit_identity:"dog_name",
+        pes:dog,telefon:phone,consent:true,source_ref,cta_source: trackingSource,
+        landing_page:attribution.landing_page,referrer:attribution.referrer,
+        traffic_source:attribution.source,traffic_medium:attribution.medium,
+        utm_campaign:attribution.campaign,utm_term:attribution.term,utm_content:attribution.content,
+        zaujem:presetInterest || (en?EN_DAYCARE_ENQUIRY:LEAD_STEP_INTERESTS[0].value),
+        ...(puppyCheck?{puppy_check:{...puppyCheck,dog_name:dog}}:{}),
+      },attemptId);
       progress.markSuccess();
-      setReceipt({ phone, auth: result.phoneCorrection });
-      setSent(true);
-      runFormTelemetry(() => onSent?.());
+      if (hasAnalyticsConsent()) void trackCookielessInteraction("form_submit",trackingSource,language,attemptId);
+      update({phase:"sent",receipt:{phone,correction:result.phoneCorrection,supplement:result.leadSupplement}});
+      window.requestAnimationFrame(()=>stepHeading.current?.focus({preventScroll:true}));
+      runFormTelemetry(()=>{
+        trackVisitFormEvent("form_submit",surface,trackingSource);
+        trackFormSubmit({formType:"informacie",sourceRef:source_ref,trafficSource:attribution.source,
+          trafficMedium:attribution.medium,landingPage:attribution.landing_page,ctaSource:trackingSource});
+        trackMetaFormConversion("informacie",trackingSource,result.metaEventId);
+      });
+      runFormTelemetry(()=>onSent?.());
     } catch (cause) {
-      const diagnostic = reportInquiryError(cause);
-      void trackCookielessInteraction("form_error", `${trackingSource}:${diagnostic.stage}${inquiryDiagnosticSuffix(diagnostic)}`, language, attemptId);
-      setError(cause instanceof InquirySubmissionError && cause.recoverySaved
-        ? t("Odoslanie formulára zlyhalo, ale váš kontakt sme zachovali. Ozveme sa vám.","Submission failed, but we saved your contact details. We will get in touch.")
-        : t("Odoslanie zlyhalo. Skúste to znova alebo nám zavolajte.","Submission failed. Try again or call us."));
-    } finally {
-      submissionInFlight.current = false;
-      setLoading(false);
-    }
+      if (hasAnalyticsConsent()) {
+        const diagnostic=reportInquiryError(cause);
+        void trackCookielessInteraction("form_error",trackingSource+":"+diagnostic.stage+inquiryDiagnosticSuffix(diagnostic),language,attemptId);
+      }
+      update({phase:"draft",error:{text:cause instanceof InquirySubmissionError && cause.recoverySaved
+        ? t("Odoslanie zlyhalo, ale kontakt sme zachovali. Ozveme sa vám.","Submission failed, but we saved your contact details.")
+        : t("Odoslanie sa nepodarilo. Skúste to znova alebo nám zavolajte.","Submission failed. Try again or call us.")}});
+    } finally {busy.current=false;}
   }
 
-  if (sent) {
-    return (
-      <div className={(chatReceipt ? "flex flex-col items-center gap-2" : "flex min-h-75 flex-col items-center justify-center gap-3") + " text-center"} data-lead-step-success>
-        {chatReceipt ? <p role="status" className="sr-only">{t("Ďakujeme za váš záujem.","Thank you for your enquiry.")}</p> : <>
-        <div className="flex size-14 items-center justify-center rounded-full bg-secondary text-forest">
-          <Check className="size-7" aria-hidden="true" />
-        </div>
-        <h3 className="font-display text-xl font-bold text-forest">{t("Ďakujeme za váš záujem.","Thank you for your enquiry.")}</h3>
-        <p className="max-w-sm text-sm leading-relaxed text-forest/75">
-          {t("Váš záujem sme prijali. Príde vám SMS potvrdenie o prijatí záujmu.","We received your enquiry. You will receive an SMS confirmation.")}
-        </p>
-        </>}
-        {receipt && <LeadPhoneReceipt initialPhone={receipt.phone} correctionAuth={receipt.auth} language={language} trackingSource={trackingSource} />}
-        {!chatReceipt && <div data-lead-success-links className="mt-2 flex flex-wrap justify-center gap-3 text-sm font-semibold text-forest">
-          <a href={t("/#podmienky","/en/dog-daycare-kosice#requirements")} onClick={() => void trackCookielessInteraction("success_conditions_click", trackingSource, language)} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-forest/20 bg-white px-4 py-2 text-forest shadow-sm hover:bg-secondary/55 focus-visible:outline-2 focus-visible:outline-coral">{t("Podmienky prijatia","Admission requirements")}</a>
-          <a href={t("/#cennik","/en/dog-daycare-kosice#pricing")} onClick={() => void trackCookielessInteraction("success_pricing_click", trackingSource, language)} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-forest/20 bg-white px-4 py-2 text-forest shadow-sm hover:bg-secondary/55 focus-visible:outline-2 focus-visible:outline-coral">{t("Cenník","Prices")}</a>
-        </div>}
-      </div>
-    );
-  }
-
-  return (
-    <form
-      ref={formRef}
-      data-lead-step-form
-      data-lead-step={step}
-      data-lead-contact-only={fixedContact || undefined}
-      onSubmit={onSubmit}
-      onInputCapture={progress.onInputCapture}
-      onBlurCapture={progress.onBlurCapture}
-      onInvalidCapture={progress.onInvalidCapture}
-      onChangeCapture={(event) => { trackStart(); progress.onChangeCapture(event); }}
-      className={(compact ? "space-y-3" : "space-y-5") + " text-left"}
-    >
-      <div data-lead-step-progress className={puppyCheck ? "space-y-2 [[data-form-dialog]_&]:pt-6" : "space-y-2"}>
-        <div className="flex justify-between gap-2 text-xs font-semibold text-forest/75" aria-live="polite">
-          <span>{t("Krátky","Short")} <strong>{t("nezáväzný formulár","no-obligation enquiry")}</strong></span>
-          <span>{language === "en" ? `Step ${step} of 2` : `Krok ${step} z 2`}</span>
+  return <div ref={shell} data-visit-form-surface={surface}>
+  {state.receipt ? <VisitReceipt receipt={state.receipt} onUpdate={receipt=>update({receipt})} busy={busy}
+    headingRef={stepHeading} surface={surface} placement={trackingSource} language={language} compact={chatReceipt} /> :
+    <form data-lead-step-form data-lead-step={step} data-lead-contact-only={fixedContact||undefined} onSubmit={onSubmit} noValidate onInputCapture={progress.onInputCapture}
+      onChangeCapture={e=>{trackStart();progress.onChangeCapture(e);}}
+      onBlurCapture={progress.onBlurCapture} onInvalidCapture={progress.onInvalidCapture}
+      className={(compact?"space-y-3":"space-y-4")+" text-left"}>
+      <div data-lead-step-progress className={puppyCheck?"space-y-2 [[data-form-dialog]_&]:pt-6":"space-y-2"}>
+        <div className="flex items-center justify-between gap-2 text-xs font-semibold text-forest/75" aria-live="polite">
+          <span>{t("Krátky nezáväzný formulár","Short no-obligation enquiry")}</span>
+          <span>{t(`Krok ${step} z 2`,`Step ${step} of 2`)}</span>
         </div>
         <div role="progressbar" aria-label={t("Postup formulára","Enquiry progress")} aria-valuenow={step} aria-valuemin={1} aria-valuemax={2} className="h-1.5 overflow-hidden rounded-full bg-forest/10">
-          <div className={`h-full rounded-full bg-coral transition-all duration-300 ${step === 1 ? "w-1/2" : "w-full"}`} />
+          <div className={`h-full rounded-full bg-coral ${step===1?"w-1/2":"w-full"}`} />
         </div>
       </div>
-
-      {!fixedContact && <fieldset hidden={step !== 1} disabled={step !== 1} data-lead-dog-step className={step === 1 ? "min-w-0 space-y-3 border-0 p-0" : "hidden"}>
-        <h3 ref={step === 1 ? stepHeading : undefined} tabIndex={-1} className="font-display text-lg font-bold leading-snug text-forest sm:text-xl">{t("Akého psíka máte?", "What kind of dog do you have?")}</h3>
-        <InquiryDogFields includeSex={false} language={language} idPrefix={`lead-step-${formId}`} breed={breed} onBreedChange={(event) => setBreed(event.target.value)} />
-        {step === 1 && <>
-          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-          <button type="submit" className="btn-coral min-h-12 w-full px-4 py-3 font-bold">{t("Pokračovať","Continue")}</button>
-        </>}
+      {step===1 && <fieldset data-lead-dog-step className="min-w-0 space-y-3 border-0 p-0">
+        <h3 ref={stepHeading} tabIndex={-1} className="font-display text-lg font-bold text-forest">
+          <label htmlFor={dogId}>{t("Ako sa volá váš psík?","What’s your dog’s name?")}</label>
+        </h3>
+        <input data-visit-dog-name id={dogId} name="pes" className="field" placeholder={t("Napr. Rocky","e.g. Rocky")}
+          value={state.dog} onChange={e=>update({dog:e.target.value,error:null})} required maxLength={70} autoComplete="off"
+          aria-invalid={!!dogError} aria-describedby={dogError?`${dogId}-error`:undefined} />
+        {dogError&&<p id={`${dogId}-error`} role="alert" className="text-sm text-destructive">{dogError}</p>}
+        <button type="submit" className="btn-coral visit-submit min-h-12 w-full">{t("Pokračovať","Continue")}</button>
       </fieldset>}
-
-      {contactStarted && <fieldset data-lead-contact-step disabled={step !== 2} hidden={step !== 2} className={step === 2 ? "min-w-0 space-y-3.5 border-0 p-0" : "hidden"}>
-        <h3 ref={step === 2 ? stepHeading : undefined} tabIndex={-1} className="font-display text-lg font-bold leading-snug text-forest sm:text-xl">{t("Na akom čísle vás zastihneme?", "What number can we reach you on?")}</h3>
-        {puppyCheck && (
-          <p data-puppy-check-disclosure className="text-xs leading-relaxed text-forest/75">
-            {t("Výsledok kontroly odošleme spolu s kontaktom až po potvrdení formulára.","We send the check results with your contact details only when you confirm the form.")}
-          </p>
-        )}
-        {!fixedContact && <p className="text-sm leading-relaxed text-forest/70">
-          {t("Ozveme sa vám, porozprávame sa o vašom psíkovi a dohodneme si ďalší postup.", "We’ll call to talk about your dog and agree on the next steps.")}
-        </p>}
-        {fixedContact && <InquiryDogFields includeSex={false} language={language} idPrefix={`lead-step-${formId}`} breed={breed} onBreedChange={(event) => setBreed(event.target.value)} />}
-        <PhoneField id={`lead-step-${formId}-tel`} name="telefon" language={language} label={t("Telefónne číslo *", "Phone number *")} />
-        <PrivacyConsentCheckbox language={language} />
-        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-        <div className={puppyCheck || fixedContact ? "grid grid-cols-1 gap-2" : "grid grid-cols-[auto_minmax(0,1fr)] gap-2"}>
-          {!puppyCheck && !fixedContact && <button type="button" onClick={() => { setError(null); moveToStep(1); }} disabled={loading}
-            className="min-h-12 rounded-full border border-forest/20 px-4 font-semibold text-forest hover:bg-secondary/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-coral">
-            {t("Späť","Back")}
-          </button>}
-          <button type="submit" disabled={loading} className="btn-coral min-h-12 min-w-0 px-2 py-2 text-sm font-bold leading-tight disabled:opacity-60 sm:px-4 sm:text-base">
-            {loading ? t("Odosielam…","Sending…") : t("Mám záujem o úvodnú návštevu", "I’m interested in a first visit")}
+      {step===2 && <fieldset data-lead-contact-step className="min-w-0 space-y-3 border-0 p-0">
+        <h3 ref={stepHeading} tabIndex={-1} className="font-display text-lg font-bold text-forest">
+          <label htmlFor={telId}>{t("Na aké číslo sa vám môžeme ozvať?","What number can we call you on?")}</label>
+        </h3>
+        {fixedContact&&<div className="space-y-1">
+          <label className="label-sm" htmlFor={dogId}>{t("Ako sa volá váš psík?","What’s your dog’s name?")}</label>
+          <input data-visit-dog-name id={dogId} name="pes" className="field" required autoComplete="off" maxLength={70}
+            value={state.dog} aria-invalid={!!dogError} aria-describedby={dogError?`${dogId}-error`:undefined}
+            onChange={e=>update({dog:e.target.value,error:null})} />
+          {dogError&&<p id={`${dogId}-error`} role="alert" className="text-sm text-destructive">{dogError}</p>}
+        </div>}
+        {puppyCheck&&<p data-puppy-check-disclosure className="text-xs text-forest/75">{t("Výsledok predbežnej kontroly odošleme spolu s kontaktom až po potvrdení formulára.","We’ll send the preliminary check result with your contact details.")}</p>}
+        <div className="space-y-1">
+        <input data-visit-phone id={telId} name="telefon" type="tel" inputMode="tel" autoComplete="tel" className="field" required
+          placeholder="0912 345 678" maxLength={30} value={state.phone} aria-invalid={!!phoneError} aria-describedby={phoneError?`${telId}-error`:undefined}
+          onBlur={e=>{const value=e.target.value,error=value.trim()?validatePhone(value):"";
+            if(error)update({error:{field:"phone",text:error}});}}
+          onChange={e=>update({phone:e.target.value,...(phoneError?{error:validatePhone(e.target.value)?{field:"phone",text:validatePhone(e.target.value)}:null}:{})})} />
+        <p id={`${telId}-error`} role={phoneError?"alert":undefined} className="min-h-4 text-xs leading-4 text-destructive">{phoneError}</p>
+        </div>
+        <div className={fixedContact?"grid gap-2":"grid grid-cols-[auto_minmax(0,1fr)] gap-2"}>
+          {!fixedContact&&<button type="button" onClick={()=>move(1)} disabled={state.phase==="submitting"} className="min-h-12 rounded-full border border-forest/20 px-4 font-semibold text-forest">{t("Späť","Back")}</button>}
+          <button type="submit" disabled={state.phase==="submitting"} className="visit-submit min-h-12">
+            {state.phase==="submitting"?t("Odosielam…","Sending…"):t("Odoslať","Send")}
           </button>
         </div>
+        <div className="flex items-start gap-2 text-xs leading-snug text-forest">
+          <input id={consentId} name="visit_consent" value="yes" type="checkbox" required className="mt-0.5 shrink-0" checked={state.consent}
+            aria-invalid={state.error?.field==="consent"} aria-describedby={state.error?.field==="consent"?`${consentId}-error`:undefined}
+            onChange={e=>update({consent:e.target.checked,error:null})} />
+          <span><label htmlFor={consentId}>{t("Súhlasím so spracovaním údajov na účel kontaktovania.","I agree to my details being used to contact me.")}</label>{" "}
+            <a href={t("/ochrana-osobnych-udajov","/en/privacy")} target="_blank" rel="noreferrer" className="underline">{t("Zásady ochrany údajov","Privacy policy")}</a></span>
+        </div>
+        {state.error && !["dog","phone"].includes(state.error.field||"") && <p id={`${consentId}-error`} role="alert" className="text-sm text-destructive">{state.error.text}</p>}
       </fieldset>}
-    </form>
-  );
+    </form>}
+  </div>;
+}
+
+function VisitReceipt({receipt,onUpdate,busy,headingRef,surface,placement,language,compact}:{
+  receipt:Receipt;onUpdate:(data:Receipt)=>void;busy:{current:boolean};headingRef:React.RefObject<HTMLHeadingElement|null>;
+  surface:VisitSurface;placement:string;language:"sk"|"en";compact:boolean;
+}) {
+  const en=language==="en",t=(sk:string,e:string)=>en?e:sk,id=useId();
+  const [edit,setEdit]=useState(false),[saving,setSaving]=useState(false),[problem,setProblem]=useState(""),[optionalSaved,setOptionalSaved]=useState(false);
+  const phoneField=useRef<HTMLInputElement>(null);
+  async function correction(e:FormEvent<HTMLFormElement>) {
+    e.preventDefault();if(!receipt.correction||busy.current)return;
+    let phone:string;
+    try{phone=normalizeVisitPhone(String(new FormData(e.currentTarget).get("correction")||""));}
+    catch{setProblem(t("Zadajte platné telefónne číslo.","Enter a valid phone number."));phoneField.current?.focus();return;}
+    busy.current=true;setSaving(true);setProblem("");
+    try{
+      const result=await correctInquiryPhone(receipt.correction,phone);
+      onUpdate({...receipt,phone:result.phone,correction:null});setEdit(false);
+      window.requestAnimationFrame(()=>headingRef.current?.focus({preventScroll:true}));
+      trackVisitFormEvent("form_phone_edit",surface,placement);
+      trackLeadFormProgress("lead_phone_corrected",placement);
+    }catch{setProblem(t("Číslo sme nevedeli opraviť. Prosíme, zavolajte nám.","We couldn’t update the number. Please call us."));}
+    finally{busy.current=false;setSaving(false);}
+  }
+  async function supplement(e:FormEvent<HTMLFormElement>){
+    e.preventDefault();if(!receipt.supplement||busy.current)return;
+    const data=new FormData(e.currentTarget), breed=String(data.get("breed")||"").trim(),age=String(data.get("age")||"").trim();
+    if(!breed&&!age){setProblem(t("Vyplňte plemeno alebo vek, prípadne doplnenie preskočte.","Add a breed or age, or skip this step."));return;}
+    busy.current=true;setSaving(true);setProblem("");
+    try{await supplementVisitInquiry(receipt.supplement,breed,age);onUpdate({...receipt,supplement:null});setOptionalSaved(true);}
+    catch{setProblem(t("Doplnenie sme neuložili. Váš kontakt už máme.","We couldn’t save these details. We already have your contact."));}
+    finally{busy.current=false;setSaving(false);}
+  }
+  return <div data-lead-step-success className="space-y-3 text-left">
+    {!compact&&<Check className="size-7 text-forest" aria-hidden="true"/>}
+    <h3 tabIndex={-1} ref={headingRef} role="status" className="font-display text-lg font-bold text-forest break-words">
+      {t("Ďakujeme! Ozveme sa čo najskôr na","Thank you! We’ll call you as soon as possible on")} {receipt.phone}.
+    </h3>
+    {receipt.correction && (edit?<form onSubmit={correction} className="space-y-2">
+      <label htmlFor={`${id}-correct`} className="label-sm">{t("Správne telefónne číslo","Correct phone number")}</label>
+      <input ref={phoneField} className="field" id={`${id}-correct`} name="correction" type="tel" inputMode="tel" autoComplete="tel"
+        required defaultValue={receipt.phone} aria-describedby={problem?`${id}-problem`:undefined} aria-invalid={!!problem}/>
+      <div className="grid grid-cols-2 gap-2"><button type="button" className="min-h-11 underline" onClick={()=>{setEdit(false);setProblem("");}}>{t("Späť","Back")}</button>
+        <button type="submit" className="visit-submit min-h-11" disabled={saving}>{t("Uložiť opravu","Save number")}</button></div>
+    </form>:<div className="flex flex-wrap items-center gap-x-2 text-sm"><span>{t("Nie je to správne číslo?","Is that number wrong?")}</span>
+      <button type="button" className="min-h-11 font-bold underline" onClick={()=>{setProblem("");setEdit(true);window.requestAnimationFrame(()=>phoneField.current?.focus());}}>{t("Upraviť","Edit")}</button></div>)}
+    <VisitCallLink surface={surface} placement={placement} language={language} receipt />
+    {receipt.supplement&&!edit&&<details className="rounded-2xl bg-secondary/60 px-3">
+      <summary className="flex min-h-11 cursor-pointer items-center text-sm font-bold">{t("Pomôžte nám pripraviť sa (nepovinné)","Help us prepare (optional)")}</summary>
+      <form className="space-y-2 pb-3" onSubmit={supplement}>
+        <label className="label-sm" htmlFor={`${id}-breed`}>{t("Plemeno psíka","Dog’s breed")}</label>
+        <input className="field" id={`${id}-breed`} name="breed" maxLength={80} />
+        <label className="label-sm" htmlFor={`${id}-age`}>{t("Vek psíka","Dog’s age")}</label>
+        <input className="field" id={`${id}-age`} name="age" maxLength={40} placeholder={t("Napr. 2 roky","e.g. 2 years")} />
+        <button type="submit" className="visit-submit min-h-11 w-full" disabled={saving}>{t("Odoslať doplnenie","Send additional details")}</button>
+      </form>
+    </details>}
+    {!compact&&<div data-lead-success-links className="flex flex-wrap gap-2 text-sm font-semibold text-forest">
+      <a className="inline-flex min-h-11 items-center rounded-xl border border-forest/20 bg-white px-3" href={t("/#podmienky","/en/dog-daycare-kosice#requirements")}>{t("Podmienky prijatia","Admission requirements")}</a>
+      <a className="inline-flex min-h-11 items-center rounded-xl border border-forest/20 bg-white px-3" href={t("/#cennik","/en/dog-daycare-kosice#pricing")}>{t("Cenník","Prices")}</a>
+    </div>}
+    {optionalSaved&&<p role="status" className="text-sm">{t("Ďakujeme, údaje sme doplnili.","Thanks, we’ve added those details.")}</p>}
+    {problem&&<p id={`${id}-problem`} role="alert" className="text-sm text-destructive">{problem}</p>}
+  </div>;
 }

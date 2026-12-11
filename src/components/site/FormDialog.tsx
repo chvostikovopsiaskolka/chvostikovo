@@ -1,5 +1,5 @@
 import { LeadFormIntro } from "./LeadFormIntro";
-import { useEffect, useRef, type FocusEvent, type ReactNode } from "react";
+import { useEffect, useRef, type FocusEvent, type ReactNode, type RefObject } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 /** Visual contact CTA; inputs are only mounted in the existing open FormDialog. */
@@ -41,6 +41,8 @@ export function FormDialog({
   previewBrand = false,
   paidLeadInterest = false,
   aboveCookieNotice = false,
+  visitSheet = false,
+  returnFocusRef,
   children,
 }: {
   open: boolean;
@@ -55,6 +57,8 @@ export function FormDialog({
   paidLeadInterest?: boolean;
   /** User-requested direct entry sits over the still-unanswered cookie notice. */
   aboveCookieNotice?: boolean;
+  visitSheet?: boolean;
+  returnFocusRef?: RefObject<HTMLButtonElement | null>;
   children: ReactNode;
 }) {
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -152,9 +156,14 @@ export function FormDialog({
         data-form-dialog="simple-v300"
         data-paid-lead-interest-modal={paidLeadInterest || undefined}
         data-lead-form-shell
+        data-visit-sheet={visitSheet || undefined}
+        onCloseAutoFocus={(event) => {
+          if (returnFocusRef?.current) { event.preventDefault(); returnFocusRef.current.focus({preventScroll:true}); }
+        }}
         onOpenAutoFocus={(event) => {
           event.preventDefault();
-          titleRef.current?.focus({ preventScroll: true });
+          const field = visitSheet && contentScrollRef.current?.querySelector<HTMLElement>("[data-visit-dog-name], [data-visit-phone]");
+          (field || titleRef.current)?.focus({ preventScroll: true });
         }}
         className={"form-dialog form-liquid-surface left-3 right-3 top-3 w-auto max-w-none max-h-[88svh] gap-4 overflow-hidden rounded-3xl border-none bg-card p-4 sm:left-1/2 sm:right-auto sm:top-1/2 sm:w-[calc(100%-1.5rem)] sm:max-w-3xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:p-7" + (previewBrand ? " aria-preview-modal" : "") + (aboveCookieNotice ? " z-[111]" : "")}
       >
@@ -162,7 +171,7 @@ export function FormDialog({
           <DialogTitle ref={titleRef} tabIndex={-1} className="sr-only">{title}</DialogTitle>
         ) : (
           <DialogHeader data-lead-dialog-intro className="shrink-0">
-            <DialogTitle ref={titleRef} tabIndex={-1} className="pr-6 text-left font-display text-base leading-snug text-forest outline-none sm:text-xl">{title}</DialogTitle>
+            <DialogTitle ref={titleRef} tabIndex={-1} className="pr-12 text-left font-display text-base leading-snug text-forest outline-none sm:text-xl">{title}</DialogTitle>
             {subtitle && <p className="pr-6 text-left text-sm text-forest/80">{subtitle && <LeadFormIntro text={subtitle} />}</p>}
           </DialogHeader>
         )}

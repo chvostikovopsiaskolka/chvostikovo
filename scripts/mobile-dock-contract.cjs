@@ -121,7 +121,7 @@ const englishVisitRoute = read("src/routes/en.dog-daycare-kosice.tsx");
 assert(!info.includes('data-first-visit-inline-cta') &&
        !first.slice(0, first.indexOf('export function FirstVisitInlineForm')).includes('<FirstVisitInlineForm') &&
        !first.includes("<LongForm") && !first.includes("hideInterest") && !first.includes("interestValue"), "First visit contains the three steps, not an inline or full application");
-assert(reviewHomepage.includes('<ReviewReasons variant="home" withVideo showCta={false} />\n        <FirstVisitInlineForm narrowDesktop monty />\n        <About homeLayout />') &&
+assert(reviewHomepage.includes('<ReviewReasons variant="home" withVideo showCta={false} />\n        <FirstVisitInlineForm narrowDesktop monty sharedVisit />\n        <About homeLayout />') &&
        englishVisitRoute.includes('<ReviewReasons variant="home" withVideo showCta={false} language="en" />\n      <FirstVisitInlineForm language="en" narrowDesktop />\n      <About language="en" homeLayout />') &&
        first.includes('id = "prva-navsteva-form"') && first.includes('"home_first_visit_interest"') &&
        first.includes('"en_first_visit"') && first.includes('<InquirySection allScreens matchHero compact'),
@@ -274,8 +274,9 @@ assert(productContact.includes('Odkiaľ ste? (adresa, mesto, PSČ)') &&
        "Keep one original location input with street, city and postcode; no extra delivery form");
 const leadContact = read("src/components/site/LeadStepForm.tsx");
 assert(productContact.includes('<PrivacyConsentCheckbox />') &&
-       leadContact.includes('<PrivacyConsentCheckbox language={language} />'),
-       "Both daycare and product inquiries must reuse exactly the same privacy notice");
+       leadContact.includes('name="visit_consent"') && leadContact.includes('"/ochrana-osobnych-udajov"') &&
+       leadContact.includes('Súhlasím so spracovaním údajov na účel kontaktovania.'),
+       "Product retains the privacy modal; new visit consent uses the public privacy policy and explicit contact-purpose consent" );
 assert(productSchema.includes("normalizeProductLocation(input.customer_location)") &&
        productSchema.includes('placePart.replace(/\\s*,\\s*/g, " ")') &&
        productEdge.includes('const customerLocation = text(input.customer_location, 120)') &&
@@ -382,13 +383,13 @@ assert(hero.includes('<Reviews variant="hero" language={language} manualPairs re
        english.includes('<FirstVisit language="en" />\n      <Pricing interestMode homeLayout language="en" />\n      <Reviews variant="after-pricing" language="en" reviewGroup="lower" />') &&
        campaignOrder.includes('{leadPhotoGallery}\n          {paidVisitForm}\n          {caretakersSection}'),
        "Compact campaign enquiry follows reviews in stable markup; pricing and photos keep the approved order");
-assert(leadContact.includes('<InquiryDogFields includeSex={false}') &&
+assert(leadContact.includes('data-visit-dog-name') && leadContact.includes('name="pes"') &&
        leadContact.includes('name="telefon"') && !leadContact.includes('name="meno"') &&
        !leadContact.includes('name="email"') &&
        read('src/components/site/EnglishInquiryForm.tsx').includes('<LeadStepForm language="en"'),
-       "Both languages share the breed-only first step and phone-only second step.");
-assert(leadContact.includes("compact = false") && leadContact.includes("data-lead-dog-step") &&
-       leadContact.includes("{contactStarted && <fieldset") && !leadContact.includes('name="zaujem"'),
+       "Both languages share the dog-name-only first step and phone-only second step.");
+assert(leadContact.includes("compact=false") && leadContact.includes("data-lead-dog-step") &&
+       leadContact.includes("{step===2 && <fieldset") && !leadContact.includes('name="zaujem"'),
        "Compact enquiries start with dog details and mount contact only after continuing");
 assert(ariaAssistant.includes('data-aria-interest-cta') && ariaAssistant.includes('aria-label="Mám záujem o škôlku"') &&
        css.includes('.lead-brand-live [data-aria-section-navigation] [data-aria-interest-cta]'),
@@ -453,7 +454,9 @@ const oneRowMenu = oneRowDock.slice(oneRowDock.indexOf("<DialogPrimitive.Content
 assert(dock.includes("const oneRow = desktopHome") && oneRowBar.includes('data-one-row-dock') && oneRowBar.includes('data-dock-contact-trigger') &&
        !oneRowBar.includes("<LanguageSwitch"), "One compact row with Contact and no visible language protrusion");
 assert(oneRowMenu.includes('one-row-menu-featured') && oneRowMenu.includes('one-row-menu-application') && oneRowMenu.includes('one-row-menu-puppy') &&
-       oneRowMenu.includes('data-one-row-mobile-only') && !oneRowMenu.includes('one-row-menu-contact'), "More has both featured actions, mobile-only direct shortcuts and no duplicate Contact");
+       oneRowMenu.includes('data-one-row-mobile-only') && oneRowMenu.includes('skHomeSurface && <button className="one-row-menu-contact"') &&
+       oneRowBar.includes('skHomeSurface ? <button type="button" ref={visitButtonRef}') &&
+       oneRowBar.includes('data-dock-visit-trigger'), "SK More owns Contact and the dock owns the first-visit action; EN retains direct Contact" );
 assert(oneRowMenu.indexOf("secondary.map") < oneRowMenu.indexOf("one-row-menu-language") &&
        oneRowMenu.includes('source={"mobile_dock_" + variant + "_language"}'), "Place accessible language switching after the menu links with its existing analytics source");
 assert(dock.includes('id === "top" ? ""') && dock.includes('"en-first-visit"') && dock.includes('/#steniatka'), "Keep the localized landing destinations");

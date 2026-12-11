@@ -29,6 +29,14 @@ function pushAnalyticsEvent(eventName: string, params: EventParams) {
   }
 }
 
+export function trackVisitFormEvent(event: "form_view" | "form_step1_complete" | "form_submit" | "form_phone_edit" | "call_click",
+  source: "inline" | "nav_modal", placement: string): boolean {
+  if (typeof window === "undefined" || !hasAnalyticsConsent() || /^(?:\/test-aria)(?:\/|$)/.test(window.location.pathname)
+      || new URL(window.location.href).searchParams.get("utm_source") === "qa") return false;
+  pushAnalyticsEvent(event, { source, cta_source: placement });
+  return true;
+}
+
 export function trackLeadFormProgress(event: "lead_form_continue" | "lead_phone_corrected", source: string) {
   pushAnalyticsEvent(event, { cta_source: source, page_path: pagePath() });
 }
