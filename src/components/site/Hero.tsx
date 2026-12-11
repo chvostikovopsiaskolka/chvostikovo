@@ -1,7 +1,6 @@
-import { INQUIRY_SUBTITLE, INQUIRY_TITLE } from "@/content/site";
 import { EnglishInquiryForm } from "./EnglishInquiryForm";
 import { useState } from "react";
-import { LeadStepForm } from "./LeadStepForm";
+import { FIRST_VISIT_HEADING, FIRST_VISIT_SUBHEADING, LeadStepForm } from "./LeadStepForm";
 import { LEAD_REVIEW_GAP_PHOTOS } from "./DaycarePhotoCarousel";
 import { PhotoLightbox } from "./PhotoLightbox";
 import { LeadFormIntro } from "./LeadFormIntro";
@@ -96,10 +95,10 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
             {language === "en" && <SchoolmatesFormCrown compact />}
             <div data-lead-form-shell data-home-form-panel data-compact-hero-form className="form-liquid-surface rounded-4xl border border-white/50 bg-card/20 px-8 pt-9 pb-8 shadow-soft ring-1 ring-forest/8 backdrop-blur-[1px]">
               <h2 data-lead-form-intro tabIndex={-1} className="text-center text-xl text-forest focus:outline-none">
-                {t(INQUIRY_TITLE, "Would you and your dog like to meet us?")}
+                {t(FIRST_VISIT_HEADING, "Would you and your dog like to meet us?")}
               </h2>
               <p data-lead-form-intro className="mt-2 mb-4 text-center text-sm text-muted-foreground">
-                <LeadFormIntro text={t(INQUIRY_SUBTITLE, "Fill in a short, no-obligation enquiry and we’ll be in touch.")} />
+                <LeadFormIntro text={t(FIRST_VISIT_SUBHEADING, "Fill in a short, no-obligation enquiry and we’ll be in touch.")} />
               </p>
 
               {language === "en" ? <EnglishInquiryForm questionInHeading compact trackingSource="en_hero_desktop_inline" /> : <LeadStepForm questionInHeading compact trackingSource="hero_desktop_inline" />}

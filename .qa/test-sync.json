@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "36bcd27a296dae8a3f2839b70e9dc84eab95ef99",
-  "fingerprint": "181aa1e28a55b01ca3fea791b76c81b06d06258688a14ab3619facb6cc32975d",
+  "fingerprint": "643b4bc69365de88798a95cf519975e1caf4bd213014b9add3a3824d1f770ddb",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared short form and CSS consumers. No schema, Edge, wording on EN standalone, or attribution change; preserve mandatory form/page tests.",
+  "scopeEvidence": "Shared short form and CSS consumers. No schema, Edge, wording on EN standalone, or attribution change; preserve mandatory form/page tests. Existing mobile-dock-contract.cjs (outside adapter inventory) reviewed and run: direct Contact, FAQ retained in More, proven links unchanged.",
   "context": {
     "source": "github-fallback",
     "fallbackReason": "Connector returned no_route for Monty and lead presentation; existing CHV-FORM-UI contract is present in the exact prior receipt and production release wiki.",
@@ -14,18 +14,18 @@
     "applied": [
       {
         "reference": "QA-SCOPE-01 and live #743 wiki",
-        "decision": "Connector did not map the Monty placement; existing tested flow retained. Use one bubble + card and move only the existing nav-modal call action below Continue."
+        "decision": "Connector did not map the Monty placement; existing tested flow retained. One Monty intro, solid accessible Continue, and direct Contact instead of duplicate SK phone actions. Keep common submission and focus behavior."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "47a5397da69733af260f9e3fc8a1ab64470a024416234f282b3be8fca58407e8",
+      "digest": "57cb1dfc41e6eae73bb7b041e939450345133cebc978c0afe304a2d8da5951a1",
       "status": "updated",
-      "evidence": "First-visit and existing HOME+LEAD browser paths verify semantics, shape/phone geometry, no duplicate intro, visible step focus and shared draft; additional exact modal geometry inside current conversion preflight.",
+      "evidence": "First-visit and existing HOME+LEAD browser paths verify semantics, shape/phone geometry, no duplicate intro, visible step focus and shared draft; additional solid-button contrast and absence of redundant phone in the visit modal; direct Contact restores focus and FAQ is reachable from More. Structural contract retains CTA, phone sources and narrow touch targets. Existing Dante geometry checks now sample after decoded art and loaded fonts (no threshold change).",
       "securityPreserved": true,
-      "approvedContract": "Monty alone presents the visit title, subheading and original tracked tel link; associated card starts at step one. The nav modal retains its heading and moves the secondary tracked tel action below Continue.",
+      "approvedContract": "Monty alone presents the visit title, subheading and original tracked tel link; associated card starts at step one. Short forms without Monty keep title and subtitle; number belongs to Monty/Contact. The SK HOME dock shows Contact and leaves FAQ in More. Continue is solid with a white arrow and text.",
       "assertions": [
         {
           "scenario": "Inline introduction under Monty",
@@ -35,7 +35,7 @@
         {
           "scenario": "SK HOME bottom visit drawer",
           "before": "Phone CTA is above the first step.",
-          "after": "Unchanged dialog title, phone CTA below Continue with alebo, valid telephone href and minimum touch target; no shortcut in step two."
+          "after": "Dialog has the title and subheading without a telephone CTA. SK HOME Contact in the dock opens the existing panel, returns focus; FAQ is accessible in More. Continue is solid with white text and arrow at 4.5:1."
         }
       ],
       "retained": [

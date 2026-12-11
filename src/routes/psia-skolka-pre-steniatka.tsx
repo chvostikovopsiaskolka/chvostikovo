@@ -23,7 +23,7 @@ import { HomePuppyPerspective } from "@/components/site/HomePuppyPerspective";
 import { FriendshipFeature } from "@/components/site/FriendshipFeature";
 import { PawTrailBackground } from "@/components/site/PawTrailBackground";
 import { SectionAmbientPaws } from "@/components/site/SectionAmbientPaws";
-import { LeadStepForm } from "@/components/site/LeadStepForm";
+import { FIRST_VISIT_HEADING, FIRST_VISIT_SUBHEADING, LeadStepForm } from "@/components/site/LeadStepForm";
 import { FormDialog } from "@/components/site/FormDialog";
 import { Reviews } from "@/components/site/Reviews";
 import { REVIEWS } from "@/content/site";
@@ -354,8 +354,8 @@ function PuppyDaycarePage() {
         <section id="puppy-bottom-contact" className="scroll-mt-24 bg-card py-10 sm:py-16">
           <div className="mx-auto max-w-2xl px-4">
             <div className="mx-auto mb-5 text-center">
-              <h2 className="section-title text-3xl sm:text-4xl">Chcete sa informovať o škôlke pre šteniatka?</h2>
-              <p className="mt-2 text-sm leading-relaxed text-forest/70 sm:text-base">Radi vám odpovieme na otázky o škôlke pre šteniatka.</p>
+              <h2 className="section-title text-3xl sm:text-4xl">{FIRST_VISIT_HEADING}</h2>
+              <p className="mt-2 text-sm leading-relaxed text-forest/70 sm:text-base">{FIRST_VISIT_SUBHEADING}</p>
             </div>
             <div data-lead-form-shell className="form-liquid-surface rounded-3xl border border-forest/10 bg-white p-4 shadow-card sm:p-6">
               <LeadStepForm trackingSource="puppy_landing_bottom" presetInterest={LEAD_STEP_INTERESTS[0].value} compact />
@@ -372,8 +372,8 @@ function PuppyDaycarePage() {
       <FormDialog
         open={formOpen}
         onOpenChange={setFormOpen}
-        title="Čo hľadáte pre svojho psíka?"
-        subtitle="Vyplňte krátky nezáväzný formulár. Ozveme sa vám."
+        title={FIRST_VISIT_HEADING}
+        subtitle={FIRST_VISIT_SUBHEADING}
       >
         <LeadStepForm key={formSource} questionInHeading trackingSource={formSource}
           presetInterest={formPreset} puppyCheck={puppyCheck} />

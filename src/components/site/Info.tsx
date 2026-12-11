@@ -7,10 +7,10 @@ import { useState, type ReactNode } from "react";
 import { Syringe, PawPrint, Droplets, HeartPulse, Check, Plus, Minus, Car, CalendarDays, ArrowRight } from "lucide-react";
 import { FormDialog } from "./FormDialog";
 import { HomeFaqContactForm, LongForm } from "./Forms";
-import { LeadStepForm } from "./LeadStepForm";
+import { FIRST_VISIT_HEADING, FIRST_VISIT_SUBHEADING, LeadStepForm } from "./LeadStepForm";
 import { trackMarketingInteraction } from "@/lib/analytics";
 import { trackCookielessInteraction } from "@/lib/cookieless-interactions";
-import { REQUIREMENTS, PRICING, INCLUDED, FAQ, PHONE, PHONE_PRETTY, MAP_LINK, DAYCARE_LOCATION_QUESTION, INQUIRY_TITLE, INQUIRY_SUBTITLE, VISIT_INQUIRY_TITLE, FIRST_VISIT_STEPS_SK, FIRST_VISIT_STEPS_EN, DAYCARE_VISIT_HOURS, DAYCARE_WALKS_SK, DAYCARE_WALKS_EN } from "@/content/site";
+import { REQUIREMENTS, PRICING, INCLUDED, FAQ, PHONE, PHONE_PRETTY, MAP_LINK, DAYCARE_LOCATION_QUESTION, VISIT_INQUIRY_TITLE, FIRST_VISIT_STEPS_SK, FIRST_VISIT_STEPS_EN, DAYCARE_VISIT_HOURS, DAYCARE_WALKS_SK, DAYCARE_WALKS_EN } from "@/content/site";
 import { AdmissionVaccinationList, ARIA_PREVIEW_REQUIREMENTS, AriaHighlightedText } from "@/components/site/AriaPreviewText";
 import { SectionAmbientPaws } from "./SectionAmbientPaws";
 import { FirstVisitPhoto } from "./FirstVisitPhoto";
@@ -63,11 +63,11 @@ function RequirementsContact({ language, source }: { language: "sk" | "en"; sour
   const [open, setOpen] = useState(false);
   const en = language === "en";
   return <>
-    <div data-admission-actions className="mt-4 grid min-w-0 grid-cols-2 gap-2">
-      <a href={`tel:${PHONE}`} onClick={() => void trackCookielessInteraction("phone_click", source + "_phone", language)} className="inline-flex min-h-11 min-w-0 items-center justify-center rounded-full border border-forest/20 bg-card px-1 text-center text-[11px] font-bold text-forest sm:text-sm" aria-label={`${en ? "Call" : "Zavolať"} ${PHONE_PRETTY}`}>{PHONE_PRETTY}</a>
+    <div data-admission-actions className={"mt-4 grid min-w-0 gap-2 " + (en ? "grid-cols-2" : "grid-cols-1")}>
+      {en && <a href={`tel:${PHONE}`} onClick={() => void trackCookielessInteraction("phone_click", source + "_phone", language)} className="inline-flex min-h-11 min-w-0 items-center justify-center rounded-full border border-forest/20 bg-card px-1 text-center text-[11px] font-bold text-forest sm:text-sm" aria-label={`${en ? "Call" : "Zavolať"} ${PHONE_PRETTY}`}>{PHONE_PRETTY}</a>}
       <button type="button" onClick={() => { trackMarketingInteraction("inquiry_cta", source, en ? "Free first visit" : "Bezplatná návšteva"); void trackCookielessInteraction("inquiry_cta", source, language); setOpen(true); }} className="btn-coral inline-flex min-h-11 min-w-0 items-center justify-center px-1 text-center text-[11px] font-bold sm:text-sm">{en ? "Free first visit" : "Bezplatná návšteva"}</button>
     </div>
-    <FormDialog open={open} onOpenChange={setOpen} title={en ? "Interested in daycare?" : INQUIRY_TITLE} subtitle={en ? "Fill in the enquiry form and we’ll get back to you as soon as possible." : INQUIRY_SUBTITLE}>
+    <FormDialog open={open} onOpenChange={setOpen} title={en ? "Interested in daycare?" : FIRST_VISIT_HEADING} subtitle={en ? "Fill in the enquiry form and we’ll get back to you as soon as possible." : FIRST_VISIT_SUBHEADING}>
       {en ? <EnglishInquiryForm questionInHeading trackingSource={source} /> : <LeadStepForm questionInHeading trackingSource={source} />}
     </FormDialog>
   </>;
@@ -279,8 +279,8 @@ export function Pricing({ interestMode = false, homeLayout = false, language = "
         </div>
       </div>
       <FormDialog open={open} onOpenChange={setOpen}
-        title={language === "en" ? "What are you looking for for your dog?" : INQUIRY_TITLE}
-        subtitle={language === "en" ? "Fill in a short, no-obligation enquiry. We will be in touch." : INQUIRY_SUBTITLE}>
+        title={language === "en" ? "What are you looking for for your dog?" : FIRST_VISIT_HEADING}
+        subtitle={language === "en" ? "Fill in a short, no-obligation enquiry. We will be in touch." : FIRST_VISIT_SUBHEADING}>
         {language === "en" ? <EnglishInquiryForm key={pricingSource} questionInHeading compact trackingSource={pricingSource} />
           : <LeadStepForm key={pricingSource} questionInHeading compact trackingSource={pricingSource} />}
       </FormDialog>
@@ -367,8 +367,8 @@ export function Pricing({ interestMode = false, homeLayout = false, language = "
       <FormDialog
         open={open}
         onOpenChange={setOpen}
-        title={interestMode ? INQUIRY_TITLE : "Prihláška do škôlky"}
-        subtitle={interestMode ? INQUIRY_SUBTITLE : "Povedzte nám viac o svojom psíkovi. Po odoslaní prihlášky sa vám ozveme a dohodneme ďalší postup."}
+        title={interestMode ? FIRST_VISIT_HEADING : "Prihláška do škôlky"}
+        subtitle={interestMode ? FIRST_VISIT_SUBHEADING : "Povedzte nám viac o svojom psíkovi. Po odoslaní prihlášky sa vám ozveme a dohodneme ďalší postup."}
       >
         {interestMode ? <LeadStepForm questionInHeading trackingSource="home_pricing_interest_20261028" /> : <LongForm />}
       </FormDialog>

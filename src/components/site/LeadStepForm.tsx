@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { Check, Phone } from "lucide-react";
+import { ArrowRight, Check, Phone } from "lucide-react";
 import { PHONE, PHONE_PRETTY } from "@/content/site";
 import { EN_DAYCARE_ENQUIRY, INTRO_VISIT_VARIANT, type PuppyCheckInput } from "@/lib/inquiry";
 import { currentSourceRef } from "@/lib/tracking-sanitization";
@@ -59,10 +59,10 @@ export function VisitCallLink({surface="inline", placement, language="sk", recei
 type LeadProps = {
   trackingSource: string; onSent?:()=>void; questionInHeading?:boolean; compact?:boolean; chatReceipt?:boolean;
   presetInterest?:string | undefined; ariaPreview?:boolean; puppyCheck?:PuppyCheckInput | undefined; language?:"sk"|"en";
-  sharedVisit?:boolean; surface?:VisitSurface;
+  sharedVisit?:boolean; surface?:VisitSurface; montyIntro?:boolean;
 };
 export function LeadStepForm({trackingSource,onSent,compact=false,chatReceipt=false,presetInterest,puppyCheck,
-  language="sk",sharedVisit=false,surface="inline"}:LeadProps) {
+  language="sk",sharedVisit=false,surface="inline",montyIntro=false}:LeadProps) {
   const local = useVisitDraft(puppyCheck?.dog_name ?? "");
   const shared = useContext(SharedVisit);
   const draft = sharedVisit && shared ? shared : local;
@@ -187,7 +187,7 @@ export function LeadStepForm({trackingSource,onSent,compact=false,chatReceipt=fa
       onChangeCapture={e=>{trackStart();progress.onChangeCapture(e);}}
       onBlurCapture={progress.onBlurCapture} onInvalidCapture={progress.onInvalidCapture}
       className={(compact?"space-y-3":"space-y-4")+" text-left"}>
-      <div data-lead-step-progress className={puppyCheck?"space-y-2 [[data-form-dialog]_&]:pt-6":"space-y-2"}>
+      <div data-lead-step-progress className={montyIntro && step===1 ? "sr-only" : puppyCheck ? "space-y-2 [[data-form-dialog]_&]:pt-6" : "space-y-2"}>
         <div className="flex items-center justify-between gap-2 text-xs font-semibold text-forest/75" aria-live="polite">
           <span>{t("Krátky nezáväzný formulár","Short no-obligation enquiry")}</span>
           <span>{t(`Krok ${step} z 2`,`Step ${step} of 2`)}</span>
@@ -204,11 +204,9 @@ export function LeadStepForm({trackingSource,onSent,compact=false,chatReceipt=fa
           value={state.dog} onChange={e=>update({dog:e.target.value,error:null})} required maxLength={70} autoComplete="off"
           aria-invalid={!!dogError} aria-describedby={dogError?`${dogId}-error`:undefined} />
         {dogError&&<p id={`${dogId}-error`} role="alert" className="text-sm text-destructive">{dogError}</p>}
-        <button type="submit" className="btn-coral visit-submit min-h-12 w-full">{t("Pokračovať","Continue")}</button>
-        {surface==="nav_modal" && <div data-visit-step-call className="grid gap-1 justify-items-center text-center">
-          <span className="text-sm text-muted-foreground">{t("alebo","or")}</span>
-          <VisitCallLink surface={surface} placement={trackingSource} language={language} />
-        </div>}
+        <button type="submit" data-visit-continue className="visit-submit min-h-12 w-full">
+          {t("Pokračovať","Continue")}<ArrowRight size={20} aria-hidden="true" />
+        </button>
       </fieldset>}
       {step===2 && <fieldset data-lead-contact-step className="min-w-0 space-y-3 border-0 p-0">
         <h3 ref={stepHeading} tabIndex={-1} className="font-display text-lg font-bold text-forest">
@@ -293,7 +291,7 @@ function VisitReceipt({receipt,onUpdate,busy,headingRef,surface,placement,langua
         <button type="submit" className="visit-submit min-h-11" disabled={saving}>{t("Uložiť opravu","Save number")}</button></div>
     </form>:<div className="flex flex-wrap items-center gap-x-2 text-sm"><span>{t("Nie je to správne číslo?","Is that number wrong?")}</span>
       <button type="button" className="min-h-11 font-bold underline" onClick={()=>{setProblem("");setEdit(true);window.requestAnimationFrame(()=>phoneField.current?.focus());}}>{t("Upraviť","Edit")}</button></div>)}
-    <VisitCallLink surface={surface} placement={placement} language={language} receipt />
+    {language==="en" && <VisitCallLink surface={surface} placement={placement} language={language} receipt />}
     {receipt.supplement&&!edit&&<details className="rounded-2xl bg-secondary/60 px-3">
       <summary className="flex min-h-11 cursor-pointer items-center text-sm font-bold">{t("Pomôžte nám pripraviť sa (nepovinné)","Help us prepare (optional)")}</summary>
       <form className="space-y-2 pb-3" onSubmit={supplement}>

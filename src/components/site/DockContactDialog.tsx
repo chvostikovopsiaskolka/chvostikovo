@@ -1,12 +1,12 @@
 import { useRef, type RefObject } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Clock, Mail, MapPin, Phone, X } from "lucide-react";
-import { ADDRESS, EMAIL, INQUIRY_SUBTITLE, INQUIRY_TITLE, PHONE, PHONE_PRETTY } from "@/content/site";
+import { ADDRESS, EMAIL, PHONE, PHONE_PRETTY } from "@/content/site";
 import { trackCookielessInteraction } from "@/lib/cookieless-interactions";
 import { DaycareArrivalMap } from "./DaycareArrivalMap";
 import { SocialLinks } from "./Contact";
 import { FormDialog } from "./FormDialog";
-import { LeadStepForm } from "./LeadStepForm";
+import { FIRST_VISIT_HEADING, FIRST_VISIT_SUBHEADING, LeadStepForm } from "./LeadStepForm";
 import { EnglishInquiryForm } from "./EnglishInquiryForm";
 
 export type DockContactPanel = "contact" | "enquiry" | null;
@@ -85,8 +85,8 @@ export function DockContactDialog({ language, panel, onPanelChange, triggerRef }
         reset();
         requestAnimationFrame(() => triggerRef.current?.focus({ preventScroll: true }));
       }
-    }} title={english ? "Interested in daycare?" : INQUIRY_TITLE}
-      subtitle={english ? "Fill in a short, no-obligation enquiry. We will be in touch." : INQUIRY_SUBTITLE}>
+    }} title={english ? "Interested in daycare?" : FIRST_VISIT_HEADING}
+      subtitle={english ? "Fill in a short, no-obligation enquiry. We will be in touch." : FIRST_VISIT_SUBHEADING}>
       {english
         ? <EnglishInquiryForm trackingSource={enquirySource} questionInHeading compact />
         : <LeadStepForm trackingSource={enquirySource} questionInHeading compact />}

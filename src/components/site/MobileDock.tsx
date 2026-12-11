@@ -320,16 +320,17 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
             {item(how, english ? "How it works" : "Ako to funguje", Users, true)}
             {item(prices, english ? "Prices" : "Cenník", Tag)}
             {item(spaces, english ? "Facilities" : "Priestory", House, true)}
-            {skHomeSurface ? <button type="button" ref={visitButtonRef} data-dock-visit-trigger aria-haspopup="dialog"
+            {skHomeSurface && <button type="button" ref={visitButtonRef} data-dock-visit-trigger aria-haspopup="dialog"
               aria-expanded={visitOpen} aria-current={activeSection === "intro_visit" ? "location" : undefined}
               onClick={() => setVisitOpen(true)} className="mobile-dock-item dock-visit-action">
               <CalendarDays size={18} aria-hidden="true" /><span>Dohodnúť návštevu</span>
-            </button> : <button type="button" ref={contactButtonRef} data-dock-contact-trigger aria-haspopup="dialog"
+            </button>}
+            <button type="button" ref={contactButtonRef} data-dock-contact-trigger aria-haspopup="dialog"
               aria-expanded={contactPanel === "contact"} onClick={openContact}
               className={"mobile-dock-item" + (contactPanel === "contact" ? " is-active" : "")}>
               <Phone size={18} aria-hidden="true" /><span>{contactLabel}</span>
-            </button>}
-            {item("faq", english ? "FAQ" : "Časté otázky", MessageCircle)}
+            </button>
+            {!skHomeSurface && item("faq", english ? "FAQ" : "Časté otázky", MessageCircle)}
             <DialogPrimitive.Trigger asChild>
               <button ref={menuButtonRef} type="button" className={"mobile-dock-item" + (menuOpen ? " is-active" : "")}
                 onClick={() => { if (!menuOpen) void trackCookielessInteraction("nav_click", `${window.innerWidth >= 1024 ? "desktop_nav" : "mobile_dock"}_${variant}_menu_open`, language); }}>
@@ -360,8 +361,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
               {secondary.map(({ href, label, mobile }) => (
                 <a key={href} href={href} data-one-row-mobile-only={mobile || undefined} onClick={(event) => go(event, href, true, homeDock)}>{label}</a>
               ))}
-              {skHomeSurface && <button className="one-row-menu-contact" type="button" data-dock-contact-trigger
-                aria-haspopup="dialog" onClick={openContact}><Phone size={17} aria-hidden="true" />Kontakt</button>}
+              {skHomeSurface && <a href={homePath + "#faq"} onClick={(event) => go(event, homePath + "#faq", true, homeDock)}>Časté otázky</a>}
               <div className="one-row-menu-language">
                 <LanguageSwitch language={language} source={"mobile_dock_" + variant + "_language"} onNavigate={() => {
                   navigatingRef.current = true;
@@ -372,7 +372,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
           </DialogPrimitive.Content>
         </DialogPrimitive.Portal>
       </DialogPrimitive.Root>
-      <DockContactDialog language={language} panel={contactPanel} onPanelChange={setContactPanel} triggerRef={skHomeSurface ? menuButtonRef : contactButtonRef} />
+      <DockContactDialog language={language} panel={contactPanel} onPanelChange={setContactPanel} triggerRef={contactButtonRef} />
       {skHomeSurface && <FormDialog open={visitOpen} onOpenChange={setVisitOpen} title={FIRST_VISIT_HEADING}
         subtitle={FIRST_VISIT_SUBHEADING} visitSheet returnFocusRef={visitButtonRef}>
         <LeadStepForm sharedVisit surface="nav_modal" compact trackingSource="home_bottom_nav_visit" />

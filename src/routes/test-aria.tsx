@@ -14,7 +14,7 @@ import {
 import { InquirySection } from "@/components/site/InquirySection";
 import { MontyContact } from "@/components/site/MontyContact";
 import { LeadFormIntro } from "@/components/site/LeadFormIntro";
-import { LeadStepForm, LEAD_STEP_INTERESTS } from "@/components/site/LeadStepForm";
+import { FIRST_VISIT_HEADING, FIRST_VISIT_SUBHEADING, LeadStepForm, LEAD_STEP_INTERESTS } from "@/components/site/LeadStepForm";
 import { AriaLeadAssistant } from "@/components/site/AriaLeadAssistant";
 import { SchoolmatesFormCrown } from "@/components/site/SchoolmatesFormCrown";
 import { FormDialog } from "@/components/site/FormDialog";
@@ -351,14 +351,14 @@ export function AriaPreviewPage() {
           <SectionAmbientPaws tone="dark" />
           <div className="relative z-10 mx-auto max-w-5xl px-4 text-center">
             <FirstVisitIntro />
-            <FirstVisitCards phoneTrackingSource={isLiveLead ? "lead_first_visit_to_hero_phone" : undefined} />
+            <FirstVisitCards />
           </div>
         </section>);
   const heroFormSection = isLiveLead ? (
     <section id="aria-hero-form" data-paid-hero-inline className="relative z-10 scroll-mt-24 px-4">
       <MontyContact placement="paid-hero" />
       <div data-lead-form-shell data-lead-inline-card data-compact-hero-form className="form-liquid-surface relative mx-auto w-full max-w-2xl rounded-3xl border border-forest/10 bg-white px-3 py-3 shadow-card sm:px-5 sm:py-4">
-        <LeadStepForm questionInHeading compact ariaPreview={false} trackingSource="lead_landing_aria_hero_inline" />
+        <LeadStepForm montyIntro questionInHeading compact ariaPreview={false} trackingSource="lead_landing_aria_hero_inline" />
       </div>
     </section>
   ) : (<section id="aria-hero-form" hidden={false} className="relative z-10 scroll-mt-24 overflow-hidden bg-white pb-8 pt-4 sm:pb-12 sm:pt-6">
@@ -663,8 +663,8 @@ export function AriaPreviewPage() {
         paidLeadInterest={isLiveLead && leadModalSource === "lead_landing_aria_interest"}
         open={leadModalOpen}
         onOpenChange={setLeadModalOpen}
-        title={INQUIRY_TITLE}
-        {...(isLiveLead && leadModalSource === "lead_landing_aria_interest" ? {} : { subtitle: INQUIRY_SUBTITLE })}
+        title={isLiveLead ? FIRST_VISIT_HEADING : INQUIRY_TITLE}
+        subtitle={isLiveLead ? FIRST_VISIT_SUBHEADING : INQUIRY_SUBTITLE}
       >
         <LeadStepForm key={leadModalSource} questionInHeading ariaPreview compact={isLiveLead && leadModalSource === "lead_landing_aria_interest"} trackingSource={leadModalSource} presetInterest={ariaPreset} puppyCheck={puppyCheck} />
       </FormDialog>

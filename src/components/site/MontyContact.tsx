@@ -15,8 +15,10 @@ export function MontyContact({ placement }: { placement: MontyPlacement }) {
       <DogSpeechBubble className="monty-contact__bubble">
         <h2 className="monty-contact__title font-display" data-monty-visit-title>{FIRST_VISIT_HEADING}</h2>
         <p className="monty-contact__question font-display">{FIRST_VISIT_SUBHEADING}</p>
+        {placement === "paid-first-visit" ? <p>Vyplňte krátky nezáväzný formulár nižšie.</p> : <>
         <p className="monty-contact__call"><span>Môžete nám zavolať na</span> <a className="monty-contact__phone font-display" href={"tel:" + PHONE} onClick={() => void trackCookielessInteraction("phone_click", phoneTrackingSource, "sk")}><span className="monty-contact__phone-badge">{PHONE_PRETTY}</span></a></p>
         <p>alebo vyplniť nezáväzný formulár nižšie.</p>
+        </>}
       </DogSpeechBubble>
     </div>
   );

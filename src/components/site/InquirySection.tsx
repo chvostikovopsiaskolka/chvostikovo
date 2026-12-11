@@ -8,7 +8,6 @@ import { FormDialog } from "./FormDialog";
 import { SchoolmatesFormCrown } from "./SchoolmatesFormCrown";
 import { MontyContact } from "./MontyContact";
 
-import { INQUIRY_TITLE as INFO_TITLE, INQUIRY_SUBTITLE as INFO_SUBTITLE } from "@/content/site";
 
 export function InquiryCtaSection() {
   const [open, setOpen] = useState(false);
@@ -29,7 +28,7 @@ export function InquiryCtaSection() {
         </button>
       </div>
 
-      <FormDialog open={open} onOpenChange={setOpen} title={INFO_TITLE} subtitle={INFO_SUBTITLE}>
+      <FormDialog open={open} onOpenChange={setOpen} title={FIRST_VISIT_HEADING} subtitle={FIRST_VISIT_SUBHEADING}>
         <LeadStepForm questionInHeading trackingSource="after_video" />
       </FormDialog>
     </section>
@@ -52,9 +51,9 @@ export function InquirySection({ allScreens = false, matchHero = false, compact 
           {!montyPlacement && <div className="mb-5 text-center" data-lead-form-intro>
             <h2 className="font-display text-xl font-bold text-forest">{language === "en" ? "Free introductory visit" : FIRST_VISIT_HEADING}</h2>
             <p className="mt-1 mb-3 text-sm text-muted-foreground">{language === "en" ? "Would you and your dog like to meet us?" : FIRST_VISIT_SUBHEADING}</p>
-            <VisitCallLink placement={trackingSource} language={language} />
+            {language === "en" && <VisitCallLink placement={trackingSource} language={language} />}
           </div>}
-          {language === "en" ? <EnglishInquiryForm questionInHeading compact={compact} trackingSource={trackingSource} /> : <LeadStepForm sharedVisit={sharedVisit} questionInHeading compact={compact} trackingSource={trackingSource} />}
+          {language === "en" ? <EnglishInquiryForm questionInHeading compact={compact} trackingSource={trackingSource} /> : <LeadStepForm montyIntro={!!montyPlacement} sharedVisit={sharedVisit} questionInHeading compact={compact} trackingSource={trackingSource} />}
 
         </div>
       </div>
