@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "df75b6cb24d9e91503c9e65eb99d4d8c56f05e4d",
-  "fingerprint": "7a2da4a22817234dc9c4e9b5df29940e23a6b941e172743296d3099f9d8219dc",
+  "fingerprint": "d017ddea2270135a403d38198c2ad7d1882503752769c54f4821cdc5d92f80c1",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared short forms and Edge touch SK, EN, LEAD, Puppy and other lead placements. Broader mandatory CI retained, including unrelated LongForm and legacy compatibility.",
+  "scopeEvidence": "Shared short forms and Edge touch SK, EN, LEAD, Puppy and other lead placements. Broader mandatory CI retained, including unrelated LongForm and legacy compatibility. Prerender guard now checks the new required name on all blog lead placements; its canonical, sitemap and no-early-contact checks are unchanged.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
