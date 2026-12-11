@@ -979,6 +979,38 @@ async function assertDaycarePricingBenefits(dante,route) {
     await appBenefit.count()!==1||!/Rezervácia miesta a prehľad zostávajúcich vstupov v zákazníckej appke/.test(await appBenefit.textContent()))throw Error('Pricing prompt color and plan benefits '+route+': '+JSON.stringify(pricingCopy));
 }
 
+async function assertPublicPricingDesign(page,route,width) {
+  const applies=route==='/'||route==='/psia-skolka-kosice/';
+  const section=page.locator(route==='/'?'#cennik':route==='/psia-skolka-kosice/'?'#lead-pricing':route.startsWith('/en/')?'#pricing':'#puppy-pricing');
+  const actual=await section.evaluate(el=>{
+    const pass=el.querySelector('.daycare-price-card[data-plan="pass"]'),single=el.querySelector('.daycare-price-card[data-plan="single"]');
+    const card=getComputedStyle(pass),amount=getComputedStyle(pass.querySelector('.daycare-price-amount')),ribbon=pass.querySelector('.daycare-price-total > span');
+    const heading=el.querySelector('[data-pricing-dante-heading] h2'),speech=heading?.closest('[data-dog-speech]');
+    const head=heading&&speech?(()=>{
+      const range=document.createRange(),bounds=heading.getBoundingClientRect();range.selectNodeContents(heading);
+      const lines=[...range.getClientRects()].filter(r=>r.width>0),style=getComputedStyle(speech);
+      return {
+        label:el.getAttribute('aria-labelledby')===heading.id&&el.querySelectorAll('h2').length===1,
+        text:heading.textContent.trim(),lines:lines.length,size:parseFloat(getComputedStyle(heading).fontSize),
+        fits:lines.every(r=>r.left>=bounds.left-1&&r.right<=bounds.right+1),
+        desktopEdge:speech.getBoundingClientRect().right-Math.max(...lines.map(r=>r.right))-parseFloat(style.paddingRight)-parseFloat(style.borderRightWidth),
+      };
+    })():null;
+    return {
+      approved:el.hasAttribute('data-price-pass-apricot'),fill:card.backgroundColor,frame:card.boxShadow.includes('rgb(255, 164, 20) 0px 0px 0px 3px inset'),
+      amount:amount.color,single:getComputedStyle(single).backgroundColor,ribbon:getComputedStyle(ribbon).backgroundColor,
+      aligned:Math.abs(single.getBoundingClientRect().height-pass.getBoundingClientRect().height)<2,head,
+    };
+  });
+  const head=actual.head;
+  if(actual.approved!==applies||actual.fill!==(applies?'rgb(255, 225, 190)':'rgb(255, 164, 20)')||actual.frame!==applies||
+     actual.amount!==(applies?'rgb(112, 48, 84)':'rgb(255, 255, 255)')||actual.single!=='rgb(255, 250, 241)'||
+     actual.ribbon!=='rgb(184, 46, 127)'||!actual.aligned||
+     (applies?(!head||!head.label||head.text!=='Koľko stojí deň v škôlke?'||!head.fits||head.size<15||
+       head.lines<1||head.lines>(width>=375?1:2)||width>=640&&Math.abs(head.desktopEdge)>3):!!head))
+    throw Error('Pricing art or approved card finish '+route+' '+width+': '+JSON.stringify(actual));
+}
+
 // A fresh context per route keeps this contact journey out of the existing
 // auth, pricing, review, consent and synthetic-submit sequences.
 async function assertFirstVisitJourney(browser, engine) {
@@ -1079,16 +1111,18 @@ async function assertFirstVisitJourney(browser, engine) {
             }
           }
           const glass=getComputedStyle(bubble.querySelector('.dog-speech__glass'));
+          const speechLabel=()=>copy.tagName==='H2'&&el.closest('section').getAttribute('aria-labelledby')===copy.id;
+
           return {full:img.naturalWidth===660&&Math.abs(a.width/a.height-img.naturalWidth/img.naturalHeight)<.015,
             contained:a.left>=0&&b.right<=innerWidth+1&&copy.scrollWidth<=copy.clientWidth+1,
             layer:Number(s.zIndex)>Number(getComputedStyle(img).zIndex),
             overlap:innerWidth<640?a.right-b.left>2&&a.right-b.left<40:a.right<=b.left,
             glass:(glass.backdropFilter||glass.webkitBackdropFilter||'').includes('blur(12px)'),
-            mobileOffset:innerWidth>=640||a.top>b.top&&a.top-b.top<=20,
+            compact:speechLabel()&&b.height-copy.getBoundingClientRect().height<=32,
             rounded:parseFloat(s.borderRadius)>=20&&outline.getAttribute('fill').startsWith('url(')&&getComputedStyle(img).filter.includes('drop-shadow'),
             tail:(innerWidth>=640?Math.abs(tipY-mouthY)<28:marker.offsetWidth>=10&&Math.abs(tipY-mouthY)<5&&tipX>=silhouetteX-1&&tipX-silhouetteX<8&&parseFloat(s.fontSize)<=13)&&outline.getAttribute('d').endsWith('Z')&&outline.parentElement.querySelectorAll(':scope > path').length===1,
             originalPricing:el.nextElementSibling?.querySelectorAll('[data-home-price-card]').length===2&&!el.querySelector('[data-daycare-visit-hours],[data-pass-attendance]'),
-            ownerCopy:copy.innerText.replace(/\s+/gu,' ').trim()==='Koľko stojí deň v škôlke?'&&Number(getComputedStyle(copy.querySelector('strong')).fontWeight)>=750&&a.width<=(innerWidth>=640?167:150)};
+            ownerCopy:copy.innerText.replace(/\s+/gu,' ').trim()==='Koľko stojí deň v škôlke?'&&Number(getComputedStyle(copy).fontWeight)>=750&&a.width<=(innerWidth>=640?167:150)};
         });
         if(Object.values(scene).some(ok=>!ok))throw Error('Dante pricing portrait or bubble '+JSON.stringify(scene));
         const falco=page.locator('#steniatka:has(+ #podmienky)');
@@ -1148,7 +1182,7 @@ async function assertFirstVisitJourney(browser, engine) {
                 heading=title.getBoundingClientRect(),label=included.querySelector('h4')?.textContent;
               return style(badge).position==='absolute'&&ribbon&&new DOMMatrix(style(ribbon).transform).b>0&&
                 style(ribbon).backgroundColor==='rgb(184, 46, 127)'&&style(badge).color==='rgb(255, 255, 255)'&&
-                style(title).color==='rgb(255, 255, 255)'&&style(amount).color==='rgb(255, 255, 255)'&&
+                style(title).color==='rgb(255, 255, 255)'&&style(amount).color===(grid.closest('[data-price-pass-apricot]')?'rgb(112, 48, 84)':'rgb(255, 255, 255)')&&
                 style(amount).backgroundColor==='rgba(0, 0, 0, 0)'&&Math.abs(r.right-box.right)<1&&Math.abs(r.top-box.top)<1&&
                 heading.top>=r.top+r.height*.54&&panel.matches('li')&&panel.parentElement.parentElement===included&&
                 panel===panel.parentElement.lastElementChild&&style(panel).backgroundColor==='rgba(0, 0, 0, 0)'&&
@@ -1480,20 +1514,30 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
         pillRows:new Set(visiblePills.map(el=>Math.round(el.getBoundingClientRect().top))).size,
         actionCorrect:!document.querySelector('[data-aria-lead-hero-cta],[data-aria-service-badge]')&&action?.height>=44&&action.top>=photos.bottom-1&&action.bottom<=review.top+1&&document.querySelector('[data-paid-hero-form-jump]')?.getAttribute('href')==='#aria-hero-form',
         heroBreathing:innerWidth>=1024||(pills.top-title.bottom>=9&&action.top-photos.bottom>=9&&Math.abs((pills.top-title.bottom)-(action.top-photos.bottom))<=1),
-        danteHeading:(()=>{const section=document.querySelector('#lead-pricing'),head=section.querySelector('[data-pricing-dante-heading] h2'),speech=head?.closest('[data-dog-speech]');return !!head&&section.querySelectorAll('h2').length===1&&section.getAttribute('aria-labelledby')===head.id&&parseFloat(getComputedStyle(head).fontSize)>=17&&speech.getBoundingClientRect().height-head.getBoundingClientRect().height<=32&&head.scrollWidth<=head.clientWidth+1;})(),
+        danteHeading:(()=>{
+          const section=document.querySelector('#lead-pricing'),head=section.querySelector('[data-pricing-dante-heading] h2'),speech=head?.closest('[data-dog-speech]');
+          if(!head||!speech)return false;
+          const range=document.createRange(),bounds=head.getBoundingClientRect();range.selectNodeContents(head);
+          const lines=[...range.getClientRects()].filter(r=>r.width>0);
+          return section.querySelectorAll('h2').length===1&&section.getAttribute('aria-labelledby')===head.id&&
+            parseFloat(getComputedStyle(head).fontSize)>=(innerWidth>=640?17:15)&&speech.getBoundingClientRect().height-bounds.height<=32&&
+            lines.length>=1&&lines.length<=(innerWidth>=375?1:2)&&lines.every(r=>r.left>=bounds.left-1&&r.right<=bounds.right+1)&&head.scrollWidth<=head.clientWidth+1;
+        })(),
         pillBold:visiblePills.every(el=>Number(getComputedStyle(el).fontWeight)>=700),
         pillGap:parseFloat(getComputedStyle(document.querySelector('[data-lead-hero-pills]')).columnGap),
         photoCrop:(()=>{const imgs=[...document.querySelectorAll('[data-lead-hero-photo] img')],short=innerWidth<640&&innerHeight<=740;return imgs.length===2&&imgs.every(el=>getComputedStyle(el).objectFit==='cover'&&getComputedStyle(el).objectPosition===(innerWidth>=1024?'50% 0%':short?'50% 35%':innerWidth<640?'50% 58%':'50% 50%'))&&(!short||innerWidth<390||(imgs.every(el=>el.getBoundingClientRect().height>=108)&&proof.top-photos.bottom>=14));})(),
         reviewGap:parseFloat(getComputedStyle(document.querySelector('[data-aria-lead-form-spacing]')).marginTop),
         inlineInset:(()=>{const shell=document.querySelector('[data-aria-lead-form-spacing]'),section=shell.querySelector(':scope > [data-paid-hero-inline]');return section.getBoundingClientRect().top-shell.getBoundingClientRect().top;})(),
         galleryBelow:box('#lead-photo-carousel').top>=innerHeight-2,
-        greetingFit:(()=>{const p=document.querySelector('[data-aria-bubble-greeting]');if(getComputedStyle(p).visibility==='hidden')return false;const range=document.createRange(),walker=document.createTreeWalker(p,NodeFilter.SHOW_TEXT),lines=[];while(walker.nextNode()){const node=walker.currentNode;if(!node.textContent.trim())continue;range.selectNodeContents(node);for(const r of range.getClientRects())if(r.width>0&&r.height>0)lines.push(r);}const tops=[];for(const r of lines)if(!tops.some(top=>Math.abs(top-r.top)<=2))tops.push(r.top);const rects=lines,expected='Ahoj, opýtaj sa ma, čo ťa zaujíma o škôlke.',bounds=p.getBoundingClientRect();return tops.length===1&&!p.querySelector('br')&&parseFloat(getComputedStyle(p).fontSize)>=(innerWidth>=1024?16:innerWidth<360?11:11.5)&&p.innerText.replace(/\s+/g,' ').trim()===expected&&rects.length>0&&p.scrollWidth<=p.clientWidth+1&&rects.every(r=>r.left>=bounds.left-1&&r.right<=bounds.right+1)&&(innerWidth>=640||face.left>=6&&face.left<=10);})(),
+        greetingFit:(()=>{const p=document.querySelector('[data-aria-bubble-greeting]');if(getComputedStyle(p).visibility==='hidden')return false;const range=document.createRange(),walker=document.createTreeWalker(p,NodeFilter.SHOW_TEXT),lines=[];while(walker.nextNode()){const node=walker.currentNode;if(!node.textContent.trim())continue;range.selectNodeContents(node);for(const r of range.getClientRects())if(r.width>0&&r.height>0)lines.push(r);}const tops=[];for(const r of lines)if(!tops.some(top=>Math.abs(top-r.top)<=2))tops.push(r.top);const rects=lines,expected='Ahoj, opýtaj sa ma, čo ťa zaujíma o škôlke.',bounds=p.getBoundingClientRect();return tops.length===1&&!p.querySelector('br')&&parseFloat(getComputedStyle(p).fontSize)>=(innerWidth>=1024?16:innerWidth<360?10:10.5)&&p.innerText.replace(/\s+/g,' ').trim()===expected&&rects.length>0&&p.scrollWidth<=p.clientWidth+1&&rects.every(r=>r.left>=bounds.left-1&&r.right<=bounds.right+1)&&(innerWidth>=640||face.left>=6&&face.left<=10);})(),
         compactLauncher:(()=>{
           const buttons=[...document.querySelectorAll('[data-aria-bubble-question]')].filter(e=>e.getClientRects().length),
             desktop=innerWidth>=1024,s=box('[data-aria-speech]'),p=box('[data-aria-bubble-greeting]'),insetLeft=p.left-s.left,
             rs=buttons.map(e=>e.getBoundingClientRect());
           const shadow=getComputedStyle(document.querySelector('[data-aria-speech] > svg')).filter;
-          return rs.length===(desktop?2:1)&&shadow.includes('0px 2px 6px')&&
+          const greeting=document.querySelector('[data-aria-bubble-greeting]'),price=buttons[0]?.querySelector('[data-aria-price-label]');
+          const rounded=(el,r)=>['borderTopLeftRadius','borderTopRightRadius','borderBottomLeftRadius','borderBottomRightRadius'].every(key=>Math.abs(parseFloat(getComputedStyle(el)[key])-r)<.5);
+          return rounded(greeting,14)&&price&&rounded(innerWidth<640?price:buttons[0],14)&&rs.at(-1)?.right-p.right>=4&&rs.length===(desktop?2:1)&&shadow.includes('0px 2px 6px')&&
             Math.abs(insetLeft-(s.right-rs.at(-1).right))<=(desktop?1:3)&&insetLeft>=7&&s.right-p.right>=7&&
             [...document.querySelectorAll('[data-aria-bubble-greeting] strong')].map(e=>e.textContent).join('|')==='opýtaj sa|zaujíma o škôlke'&&
             [...document.querySelectorAll('[data-aria-bubble-greeting] strong')].every(e=>Number(getComputedStyle(e).fontWeight)>=700)&&buttons[0].dataset.ariaBubbleQuestion==='pricing'&&
@@ -1502,7 +1546,7 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
             (desktop?s.width>=447&&s.width<=449:innerWidth>=640?s.width>=303&&s.width<=305:s.width>192&&s.width<=285)&&
             rs.every(r=>r.height>=44&&r.width<s.width*.8&&r.top>=p.bottom)&&
             buttons.every(e=>e.scrollWidth<=e.clientWidth+1&&parseFloat(getComputedStyle(e).fontSize)>=(desktop?14:10.15)&&
-              Math.abs(parseFloat(getComputedStyle(e).borderTopLeftRadius)-12)<.5&&Math.abs(parseFloat(getComputedStyle(e).borderBottomRightRadius)-12)<.5);
+              rounded(e,e.dataset.ariaBubbleQuestion==='pricing'?14:12));
         })(),
         // Retain original mobile dock bounds plus independent form geometry.
         mobileLauncherLayout:(()=>{if(innerWidth>=640)return true;const speech=box('[data-aria-speech]');const form=document.querySelector('#aria-hero-form [data-lead-step-form]');const rect=form.getBoundingClientRect(),choices=[...form.querySelectorAll('[data-lead-dog-step] input[name="plemeno"], [data-lead-dog-step] button')];const guide=getComputedStyle(document.querySelector('[data-aria-guide]'));return choices.length===2&&!form.querySelector('[data-lead-contact-step]')&&rect.left>=0&&rect.right<=innerWidth+1&&rect.height<=210&&rect.top>=photos.bottom&&choices.every(el=>el.getBoundingClientRect().height>=36&&el.scrollWidth<=el.clientWidth+1)&&title.top<=64&&guide.position==='fixed'&&parseFloat(guide.bottom)>=16&&speech.bottom<=innerHeight-16;})(),
@@ -2240,6 +2284,8 @@ async function assertConversionPreflight(browser,engine) {
       const consent=page.locator('[data-cookie-consent][role="dialog"]');
       await consent.locator('[data-cookie-action="necessary"]').click();
       await consent.waitFor({state:'hidden'});
+      await page.evaluate(()=>document.fonts.ready);
+      await assertPublicPricingDesign(page,route,width);
       if(route===routes[3]){
         const checker=page.locator('#aria-puppy-check');
         const age=checker.getByRole('slider');
@@ -2292,7 +2338,7 @@ async function assertConversionPreflight(browser,engine) {
             fits:el.scrollWidth<=el.clientWidth+1};
         });
         const pricing=page.locator('[data-aria-bubble-question="pricing"]');
-        if(bubble.text!=='Ahoj, opýtaj sa ma, čo ťa zaujíma o škôlke.'||bubble.size<(width<360?11:11.5)||!bubble.oneLine||!bubble.fits||(await pricing.boundingBox()).height<44)
+        if(bubble.text!=='Ahoj, opýtaj sa ma, čo ťa zaujíma o škôlke.'||Math.abs(bubble.size-(width<360?10:Math.max(10.5,Math.min(width*.03-1,11.5))))>.1||!bubble.oneLine||!bubble.fits||(await pricing.boundingBox()).height<44)
           throw Error('Compact Aria at '+width+': '+JSON.stringify(bubble));
         const expandedHead=await page.locator('[data-aria-lead-chat] [data-aria-chat-trigger]').boundingBox();
         if((await pricing.locator('[data-aria-price-label]').boundingBox()).height>=44)throw Error('Visible price chip must be shorter than its touch target');
@@ -5975,7 +6021,7 @@ async function assertReviewCandidate(browser,engine){
                         /Škôlka na rezerváciu\s+Pondelok\s*[–-]\s*piatok\s+7:00\s*[–-]\s*17:00/i.test(document.querySelector('footer')?.innerText.replace(/\s+/gu,' ').trim()||'')&&
                         Math.abs(sv.getBoundingClientRect().top-value.getBoundingClientRect().top)<2;
                     })(),
-                    passOrange:getComputedStyle(document.querySelector('[data-home-price-card="pass"]')).backgroundColor==='rgb(255, 164, 20)',
+                    passApricot:(()=>{const s=getComputedStyle(document.querySelector('[data-home-price-card="pass"]'));return s.backgroundColor==='rgb(255, 225, 190)'&&s.boxShadow.includes('rgb(255, 164, 20) 0px 0px 0px 3px inset');})(),
                     taxiCentered:!!taxi&&taxi.getBoundingClientRect().top>=prices.bottom+7&&/5\s*€\s*\/ jazda/.test(taxi.textContent)&&
                       !!taxi.querySelector('img[src*="dante-dog-taxi"]')&&Math.abs((taxi.getBoundingClientRect().left+taxi.getBoundingClientRect().right-prices.left-prices.right)/2)<2&&
                       (innerWidth<640 || (innerWidth<1024 ? taxi.getBoundingClientRect().width<=cards[0].width+6 : taxi.getBoundingClientRect().width>cards[0].width+15 && taxi.getBoundingClientRect().width<prices.width)),
