@@ -1,50 +1,40 @@
 {
   "version": 2,
-  "base": "1a7ac590f1e1b5e0a36a7e5efcb12de05f369f83",
-  "fingerprint": "3ed4566be56cb50874ab54bd7d5e7067a0c48576522128ff20986f01acca83a6",
+  "base": "0f911436f47522c596f9f865b026e96fc1b9cd84",
+  "fingerprint": "57d36fc715a36e502d7fe81628b66b24e37751dba853741ef4260597d259dd03",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "LEAD visual only: balanced Hero spacing, an inset emphatic Aria greeting, and compact Dante pricing heading. Shared component/CSS consumers retain full runtime. No form, consent, attribution, pricing or routing change.",
+  "scopeEvidence": "LEAD visual only: Dante responsive heading fit and rounded Aria intro chat labels with 1px smaller greeting. Shared CSS and unknown affected selector retain full runtime. No pricing, consent, form, navigation or analytics changes.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "2379a1ca51865ad12ee2e247ec1bcaa1e2379d7f",
+    "snapshotSha": "875cd08d7104d5e2f29257967d9d867cc195e704",
     "route": "CHV-HERO",
     "applied": [
       {
         "reference": "HERO-MOBILE-01, QA-SCOPE-01 and web release contract",
-        "decision": "Use one spacing token for the two marked gaps and check both actual boundary rectangles per viewport. Preserve existing mandatory full browser coverage of shared styles and components."
+        "decision": "Apply the existing CTA/geometry regression harness. Check text baseline rectangles and fallback wrapping before full CI; keep the required coverage."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "bc93a34e89aa28c8d1812cb7735091bfa3f364ca691266e1b99235cda7f7e69c",
+      "digest": "4e2706f7a5527e19ea47219e6a6a61ffda9d82ffadf52c3c7514a859060447f9",
       "status": "updated",
       "securityPreserved": true,
       "approvedContract": "Only public LEAD visual spacing, greeting emphasis and the pricing heading; preserve routing, target height, analytics and existing interaction paths.",
-      "evidence": "Existing paid visual matrix checks equal Hero gap via boxes, safe speech insets and emphasis with text still fitting, and one semantic Dante heading without forced empty height.",
+      "evidence": "Measured actual Range rectangles plus compact card geometry; retains earlier pricing content, consent, 44px CTA and alignment checks.",
       "assertions": [
         {
-          "scenario": "Measured mobile and tablet Hero symmetry",
-          "before": "Heading-to-pills and photos-to-CTA used independent cramped margins.",
-          "after": "Both spaces are at least 9px and differ by no more than 1px. CTA anchor and 44px target retained."
+          "scenario": "Responsive Dante heading",
+          "before": "390px and 430px were two lines. Old check verified size and fit but not number of text rows.",
+          "after": "375px and above one line, 320px may wrap instead of going below 15px. Real text bounds checked early in conversion and visual matrix."
         },
         {
-          "scenario": "Aria greeting in folded bubble",
-          "before": "The visible greeting touched the SVG edges and had no target emphasis.",
-          "after": "Both phrases are bold, insets at least 7px, greeting fits and launcher behaves as before."
-        },
-        {
-          "scenario": "Dante serves as paid pricing heading",
-          "before": "Duplicate heading and legacy tail-driven empty vertical space.",
-          "after": "One section heading in the bubble with compact relative bounds while preserving content and plans."
-        },
-        {
-          "scenario": "Pricing contract in the earlier conversion gate",
-          "before": "The semantic heading inherited its class color rather than the existing prompt wrapper color, discovered late by full first-visit CI.",
-          "after": "Heading retains the prompt color; the identical color/benefit assertion also runs in conversion preflight. Existing full first-visit check is retained."
+          "scenario": "Aria greeting and price as chat labels",
+          "before": "Asymmetric greeting corner, small question corners and visually aligned trailing edges.",
+          "after": "All corners 14px on both visible labels with greeting 1px smaller; opposite alignment with separation. Original 44px touch target and emphasis retained."
         }
       ],
       "retained": [

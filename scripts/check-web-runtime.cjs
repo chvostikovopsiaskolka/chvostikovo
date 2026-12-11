@@ -1480,20 +1480,30 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
         pillRows:new Set(visiblePills.map(el=>Math.round(el.getBoundingClientRect().top))).size,
         actionCorrect:!document.querySelector('[data-aria-lead-hero-cta],[data-aria-service-badge]')&&action?.height>=44&&action.top>=photos.bottom-1&&action.bottom<=review.top+1&&document.querySelector('[data-paid-hero-form-jump]')?.getAttribute('href')==='#aria-hero-form',
         heroBreathing:innerWidth>=1024||(pills.top-title.bottom>=9&&action.top-photos.bottom>=9&&Math.abs((pills.top-title.bottom)-(action.top-photos.bottom))<=1),
-        danteHeading:(()=>{const section=document.querySelector('#lead-pricing'),head=section.querySelector('[data-pricing-dante-heading] h2'),speech=head?.closest('[data-dog-speech]');return !!head&&section.querySelectorAll('h2').length===1&&section.getAttribute('aria-labelledby')===head.id&&parseFloat(getComputedStyle(head).fontSize)>=17&&speech.getBoundingClientRect().height-head.getBoundingClientRect().height<=32&&head.scrollWidth<=head.clientWidth+1;})(),
+        danteHeading:(()=>{
+          const section=document.querySelector('#lead-pricing'),head=section.querySelector('[data-pricing-dante-heading] h2'),speech=head?.closest('[data-dog-speech]');
+          if(!head||!speech)return false;
+          const range=document.createRange(),bounds=head.getBoundingClientRect();range.selectNodeContents(head);
+          const lines=[...range.getClientRects()].filter(r=>r.width>0);
+          return section.querySelectorAll('h2').length===1&&section.getAttribute('aria-labelledby')===head.id&&
+            parseFloat(getComputedStyle(head).fontSize)>=(innerWidth>=640?17:15)&&speech.getBoundingClientRect().height-bounds.height<=32&&
+            lines.length>=1&&lines.length<=(innerWidth>=375?1:2)&&lines.every(r=>r.left>=bounds.left-1&&r.right<=bounds.right+1)&&head.scrollWidth<=head.clientWidth+1;
+        })(),
         pillBold:visiblePills.every(el=>Number(getComputedStyle(el).fontWeight)>=700),
         pillGap:parseFloat(getComputedStyle(document.querySelector('[data-lead-hero-pills]')).columnGap),
         photoCrop:(()=>{const imgs=[...document.querySelectorAll('[data-lead-hero-photo] img')],short=innerWidth<640&&innerHeight<=740;return imgs.length===2&&imgs.every(el=>getComputedStyle(el).objectFit==='cover'&&getComputedStyle(el).objectPosition===(innerWidth>=1024?'50% 0%':short?'50% 35%':innerWidth<640?'50% 58%':'50% 50%'))&&(!short||innerWidth<390||(imgs.every(el=>el.getBoundingClientRect().height>=108)&&proof.top-photos.bottom>=14));})(),
         reviewGap:parseFloat(getComputedStyle(document.querySelector('[data-aria-lead-form-spacing]')).marginTop),
         inlineInset:(()=>{const shell=document.querySelector('[data-aria-lead-form-spacing]'),section=shell.querySelector(':scope > [data-paid-hero-inline]');return section.getBoundingClientRect().top-shell.getBoundingClientRect().top;})(),
         galleryBelow:box('#lead-photo-carousel').top>=innerHeight-2,
-        greetingFit:(()=>{const p=document.querySelector('[data-aria-bubble-greeting]');if(getComputedStyle(p).visibility==='hidden')return false;const range=document.createRange(),walker=document.createTreeWalker(p,NodeFilter.SHOW_TEXT),lines=[];while(walker.nextNode()){const node=walker.currentNode;if(!node.textContent.trim())continue;range.selectNodeContents(node);for(const r of range.getClientRects())if(r.width>0&&r.height>0)lines.push(r);}const tops=[];for(const r of lines)if(!tops.some(top=>Math.abs(top-r.top)<=2))tops.push(r.top);const rects=lines,expected='Ahoj, opýtaj sa ma, čo ťa zaujíma o škôlke.',bounds=p.getBoundingClientRect();return tops.length===1&&!p.querySelector('br')&&parseFloat(getComputedStyle(p).fontSize)>=(innerWidth>=1024?16:innerWidth<360?11:11.5)&&p.innerText.replace(/\s+/g,' ').trim()===expected&&rects.length>0&&p.scrollWidth<=p.clientWidth+1&&rects.every(r=>r.left>=bounds.left-1&&r.right<=bounds.right+1)&&(innerWidth>=640||face.left>=6&&face.left<=10);})(),
+        greetingFit:(()=>{const p=document.querySelector('[data-aria-bubble-greeting]');if(getComputedStyle(p).visibility==='hidden')return false;const range=document.createRange(),walker=document.createTreeWalker(p,NodeFilter.SHOW_TEXT),lines=[];while(walker.nextNode()){const node=walker.currentNode;if(!node.textContent.trim())continue;range.selectNodeContents(node);for(const r of range.getClientRects())if(r.width>0&&r.height>0)lines.push(r);}const tops=[];for(const r of lines)if(!tops.some(top=>Math.abs(top-r.top)<=2))tops.push(r.top);const rects=lines,expected='Ahoj, opýtaj sa ma, čo ťa zaujíma o škôlke.',bounds=p.getBoundingClientRect();return tops.length===1&&!p.querySelector('br')&&parseFloat(getComputedStyle(p).fontSize)>=(innerWidth>=1024?16:innerWidth<360?10:10.5)&&p.innerText.replace(/\s+/g,' ').trim()===expected&&rects.length>0&&p.scrollWidth<=p.clientWidth+1&&rects.every(r=>r.left>=bounds.left-1&&r.right<=bounds.right+1)&&(innerWidth>=640||face.left>=6&&face.left<=10);})(),
         compactLauncher:(()=>{
           const buttons=[...document.querySelectorAll('[data-aria-bubble-question]')].filter(e=>e.getClientRects().length),
             desktop=innerWidth>=1024,s=box('[data-aria-speech]'),p=box('[data-aria-bubble-greeting]'),insetLeft=p.left-s.left,
             rs=buttons.map(e=>e.getBoundingClientRect());
           const shadow=getComputedStyle(document.querySelector('[data-aria-speech] > svg')).filter;
-          return rs.length===(desktop?2:1)&&shadow.includes('0px 2px 6px')&&
+          const greeting=document.querySelector('[data-aria-bubble-greeting]'),price=buttons[0]?.querySelector('[data-aria-price-label]');
+          const rounded=(el,r)=>['borderTopLeftRadius','borderTopRightRadius','borderBottomLeftRadius','borderBottomRightRadius'].every(key=>Math.abs(parseFloat(getComputedStyle(el)[key])-r)<.5);
+          return rounded(greeting,14)&&price&&rounded(innerWidth<640?price:buttons[0],14)&&rs.at(-1)?.right-p.right>=4&&rs.length===(desktop?2:1)&&shadow.includes('0px 2px 6px')&&
             Math.abs(insetLeft-(s.right-rs.at(-1).right))<=(desktop?1:3)&&insetLeft>=7&&s.right-p.right>=7&&
             [...document.querySelectorAll('[data-aria-bubble-greeting] strong')].map(e=>e.textContent).join('|')==='opýtaj sa|zaujíma o škôlke'&&
             [...document.querySelectorAll('[data-aria-bubble-greeting] strong')].every(e=>Number(getComputedStyle(e).fontWeight)>=700)&&buttons[0].dataset.ariaBubbleQuestion==='pricing'&&
@@ -1502,7 +1512,7 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
             (desktop?s.width>=447&&s.width<=449:innerWidth>=640?s.width>=303&&s.width<=305:s.width>192&&s.width<=285)&&
             rs.every(r=>r.height>=44&&r.width<s.width*.8&&r.top>=p.bottom)&&
             buttons.every(e=>e.scrollWidth<=e.clientWidth+1&&parseFloat(getComputedStyle(e).fontSize)>=(desktop?14:10.15)&&
-              Math.abs(parseFloat(getComputedStyle(e).borderTopLeftRadius)-12)<.5&&Math.abs(parseFloat(getComputedStyle(e).borderBottomRightRadius)-12)<.5);
+              rounded(e,e.dataset.ariaBubbleQuestion==='pricing'?14:12));
         })(),
         // Retain original mobile dock bounds plus independent form geometry.
         mobileLauncherLayout:(()=>{if(innerWidth>=640)return true;const speech=box('[data-aria-speech]');const form=document.querySelector('#aria-hero-form [data-lead-step-form]');const rect=form.getBoundingClientRect(),choices=[...form.querySelectorAll('[data-lead-dog-step] input[name="plemeno"], [data-lead-dog-step] button')];const guide=getComputedStyle(document.querySelector('[data-aria-guide]'));return choices.length===2&&!form.querySelector('[data-lead-contact-step]')&&rect.left>=0&&rect.right<=innerWidth+1&&rect.height<=210&&rect.top>=photos.bottom&&choices.every(el=>el.getBoundingClientRect().height>=36&&el.scrollWidth<=el.clientWidth+1)&&title.top<=64&&guide.position==='fixed'&&parseFloat(guide.bottom)>=16&&speech.bottom<=innerHeight-16;})(),
@@ -2277,6 +2287,13 @@ async function assertConversionPreflight(browser,engine) {
         const greeting=page.locator('[data-aria-bubble-greeting]');
         await greeting.waitFor();
         await page.evaluate(()=>document.fonts.ready);
+        const heading=await page.locator('#lead-pricing [data-pricing-dante-heading] h2').evaluate(el=>{
+          const range=document.createRange(),bounds=el.getBoundingClientRect();range.selectNodeContents(el);
+          const lines=[...range.getClientRects()].filter(r=>r.width>0);
+          return {lines:lines.length,size:parseFloat(getComputedStyle(el).fontSize),fits:lines.every(r=>r.left>=bounds.left-1&&r.right<=bounds.right+1)};
+        });
+        if(heading.size<15||heading.lines<1||heading.lines>(width>=375?1:2)||!heading.fits)
+          throw Error('Dante pricing heading at '+width+': '+JSON.stringify(heading));
         const bubble=await greeting.evaluate(el=>{
           const style=getComputedStyle(el);
           const text=document.createRange();
@@ -2292,7 +2309,7 @@ async function assertConversionPreflight(browser,engine) {
             fits:el.scrollWidth<=el.clientWidth+1};
         });
         const pricing=page.locator('[data-aria-bubble-question="pricing"]');
-        if(bubble.text!=='Ahoj, opýtaj sa ma, čo ťa zaujíma o škôlke.'||bubble.size<(width<360?11:11.5)||!bubble.oneLine||!bubble.fits||(await pricing.boundingBox()).height<44)
+        if(bubble.text!=='Ahoj, opýtaj sa ma, čo ťa zaujíma o škôlke.'||Math.abs(bubble.size-(width<360?10:Math.max(10.5,Math.min(width*.03-1,11.5))))>.1||!bubble.oneLine||!bubble.fits||(await pricing.boundingBox()).height<44)
           throw Error('Compact Aria at '+width+': '+JSON.stringify(bubble));
         const expandedHead=await page.locator('[data-aria-lead-chat] [data-aria-chat-trigger]').boundingBox();
         if((await pricing.locator('[data-aria-price-label]').boundingBox()).height>=44)throw Error('Visible price chip must be shorter than its touch target');
