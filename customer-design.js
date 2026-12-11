@@ -433,7 +433,7 @@
     if(ticketRoot?.classList.contains('design-pass-validity-v452')){ticketRoot.classList.remove('design-pass-validity-v452');delete ticketRoot.dataset.validityLevel;delete ticketRoot.dataset.presentationKey;ticketRoot.querySelector('.design-pass-meter-v452')?.remove();}
     if(!bellaReadyV450())document.querySelectorAll('.bella-capacity-v450').forEach(el=>el.remove());
   }
-  window.customerBellaPilotClearV450=()=>{passportTrialV519=null;++bellaEpochV450;bellaCheckedV450='';bellaAllowedV450='';bellaAssistantAllowedV457=false;bellaPassportAllowedV500=false;clearBellaUiV450();syncPassportV500();};
+  window.customerBellaPilotClearV450=()=>{passportTrialV519=null;passportTrialChoice=null;++bellaEpochV450;bellaCheckedV450='';bellaAllowedV450='';bellaAssistantAllowedV457=false;bellaPassportAllowedV500=false;clearBellaUiV450();syncPassportV500();};
   function checkBellaV450(){
     const id=bellaAccountV450();
     if(!bellaReadyV450()){if(bellaCheckedV450||bellaAllowedV450)window.customerBellaPilotClearV450();return;}
@@ -475,10 +475,13 @@
       return {key,label:tr(sk,en),primary,requiresL4,l4,until,meter,l4Missing,tone:!meter?'missing':meter.days<0?'expired':meter.days<=30?'soon':'valid'};
     });
   }
-  let passportTrialV519=null;
+  let passportTrialV519=null,passportTrialChoice=null;
   function bellinPassportTrial(dog){
-    if(new URLSearchParams(location.search).get('bella_nahlad')!=='preukaz'||!dog||passportDogV500()?.id!==dog.id)return null;
+    if(!dog||passportDogV500()?.id!==dog.id)return null;
     const owner=bellaAccountV450();
+    const requested=passportTrialChoice?.owner===owner&&passportTrialChoice?.dog===dog.id
+      ?passportTrialChoice.enabled:new URLSearchParams(location.search).get('bella_nahlad')==='preukaz';
+    if(!requested)return null;
     if(passportTrialV519?.owner!==owner||passportTrialV519?.dog!==dog.id){
       const samples={rabies:'2098-04-15',infectious:'2098-09-10',kennel_cough:'2098-11-20'};
       passportTrialV519={owner,dog:dog.id,samples,vet:null};
@@ -914,6 +917,24 @@
     sections.className='bella-passport-sections';
     sections.setAttribute('aria-label',tr('Sekcie preukazu','Dog record sections'));
     const trialNote=root.querySelector('[data-passport-trial]');
+    const trialEntry=trialNote||document.createElement('aside');
+    if(!trialNote){
+      trialEntry.className='passport-trial-entry';
+      trialEntry.dataset.passportPracticeEntry='';
+    }
+    const trialButton=document.createElement('button');
+    trialButton.className='passport-existing-editor passport-trial-toggle';
+    trialButton.type='button';
+    trialButton.textContent=trial?tr('Späť na bežný preukaz','Back to regular record'):tr('Vyskúšať očkovania a veterinára','Try vaccinations and vet details');
+    trialButton.onclick=()=>{
+      if(passportDogV500()?.id!==dog.id||!root.isConnected)return;
+      passportTrialChoice={owner:bellaAccountV450(),dog:dog.id,enabled:!trial};
+      const previous=passportReturnV500;
+      closePassportV500(false);openPassportV500();
+      passportReturnV500=previous;
+      byId('customerPassportV500')?.querySelector('.passport-trial-toggle')?.focus({preventScroll:true});
+    };
+    trialEntry.append(trialButton);
     const originalOrder=[...root.children].filter(node=>node!==trialNote);
     const motion=matchMedia('(prefers-reduced-motion: reduce)');
     let animation;
@@ -952,7 +973,7 @@
       return control;
     });
     selected=switches[0];
-    page.append(sections,root);document.body.append(page);
+    page.append(sections);if(!trialNote)page.append(trialEntry);page.append(root);document.body.append(page);
     const app=byId('appView');passportReturnV500=document.activeElement;passportAppWasInertV500=!!app?.inert;
     if(app)app.inert=true;
     dockRootV500.dataset.dockScreen='passport';

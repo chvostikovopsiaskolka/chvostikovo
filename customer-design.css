@@ -4334,3 +4334,6 @@ html[data-bella-redesign].customer-design #bookingTab:has(>#bellaOverviewScrollV
 #customerPassportV500[data-passport-trial-active] .passport-vet-section button{
   -webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;
 }
+
+#customerPassportPageV500 .passport-trial-entry{display:flex;justify-content:center;margin-block:0 .5rem}
+#customerPassportPageV500 .passport-trial-toggle{min-height:44px;max-width:100%;text-align:center;align-self:start}

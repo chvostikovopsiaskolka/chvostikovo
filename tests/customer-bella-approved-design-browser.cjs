@@ -719,13 +719,15 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  }
 
  await page.evaluate(()=>{
-   history.replaceState(null,'','/?bella_nahlad=preukaz');
    window.__trialActions=[];
    window.__trialRealVaccines=JSON.stringify(state.data.vaccinations);
    const realApi=api;
    api=(payload,...rest)=>{window.__trialActions.push(payload.action);return realApi(payload,...rest);};
  });
  await tr('#bellaOverviewPassport').click();
+ assert.equal(new URL(page.url()).search,'','installed app entry must not need a query or Safari');
+ assert.equal(await tr('[data-passport-trial]').count(),0,'normal passport remains the default');
+ await page.getByRole('button',{name:'Vyskúšať očkovania a veterinára'}).click();
  await visible('#customerPassportV500 [data-passport-trial]');
  const rabies=tr('#passportVaccine-rabies');
  const otherDate=await tr('#passportVaccine-infectious .passport-validity').textContent();
@@ -765,11 +767,14 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await vet.locator('dd').first().textContent(),'Testovacia ambulancia');
  assert(await page.evaluate(()=>JSON.stringify(state.data.vaccinations)===window.__trialRealVaccines),'practice must not change actual vaccine data');
  assert.deepEqual(await page.evaluate(()=>window.__trialActions),[],'the trial must not call any Portal API');
+ await page.getByRole('button',{name:'Späť na bežný preukaz'}).click();
+ assert.equal(await tr('[data-passport-trial]').count(),0);
+ await page.getByRole('button',{name:'Vyskúšať očkovania a veterinára'}).waitFor();
  await tr('#navBooking').click();
  await tr('#bookingDockSettingsV485').click();
  await visible('#bookingDockMenuV485[data-bella-menu]');
- await page.evaluate(()=>{state.session.user.id='synthetic-browser';renderAll()});
- assert.equal(await tr('[data-passport-trial]').count(),0,'ordinary account cannot activate practice via pasted URL');
+ await page.evaluate(()=>{history.replaceState(null,'','/?bella_nahlad=preukaz');state.session.user.id='synthetic-browser';renderAll()});
+ assert.equal(await tr('[data-passport-trial],.passport-trial-toggle').count(),0,'ordinary account cannot activate practice via pasted URL or in-app control');
 
  assert.equal(await tr('#bookingDockMenuV485').isVisible(),false);
  assert.equal(await tr('html').getAttribute('data-bella-redesign'),null);
