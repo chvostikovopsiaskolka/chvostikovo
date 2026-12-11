@@ -1448,12 +1448,29 @@ async function assertFirstVisitJourney(browser, engine) {
   }
 }
 
+// Shared by the fast conversion preflight and the full campaign journey so
+// a stale placement contract fails before the long browser matrix.
+async function assertPaidEnquiryPresentation(page) {
+  const valid=await page.evaluate(()=>['aria-hero-form','aria-first-visit-form'].every((id,i)=>{
+      const section=document.getElementById(id);
+      const monty=section?.querySelector('[data-monty-contact]');
+      const form=section?.querySelector('[data-lead-form-shell]');
+      const numbers=section?.querySelectorAll('a[href^="tel:"]');
+      return monty?.querySelector('[data-monty-visit-title]')?.textContent.trim()==='Bezplatná úvodná návšteva'&&
+        monty.querySelector('.monty-contact__question')?.textContent.trim()==='Chcete nás s vaším psíkom spoznať?'&&
+        !!form?.querySelector('[data-lead-step-form]')&&!form.querySelector('[data-lead-form-intro],a[href^="tel:"]')&&
+        numbers?.length===(i===0?1:0)&&(i!==0||monty.contains(numbers[0])&&numbers[0].getAttribute('href')==='tel:+421951069395');
+    }));
+  if(!valid)throw Error('Both campaign enquiries need Monty’s title; only the upper Monty can show a phone number');
+}
+
 async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=null}={}) {
   await page.locator('[data-aria-lead-chat] img[alt^="Aria"]').evaluate(async image=>{
     await image.decode();
     if(image.naturalWidth<400||image.naturalHeight<400)throw new Error("Paid Aria must use the approved high-resolution head");
   });
   const expected=readPublicContent();
+  await assertPaidEnquiryPresentation(page);
   const structure=await page.evaluate(expected=>({
     order:[...document.querySelector('main').children].flatMap(el=>el.querySelector('[data-paid-hero-reviews] > #recenzie')?[el.id,'recenzie']:[el.id]),
     faq:[...document.querySelectorAll('[data-lead-faq]')].map(el=>el.dataset.leadFaq),
@@ -1468,8 +1485,6 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
     faqLast:document.querySelector('main')?.lastElementChild?.id === 'lead-faq',
     health:document.querySelector('#lead-requirements')?.textContent.includes(expected.health),
     mapLinks:[...document.querySelectorAll('#aria-mosaic a[href*="maps"], footer a[href*="maps"]')].map(a=>a.getAttribute('href')),
-    inquiryHeadings:document.querySelector('#aria-hero-form h2')?.textContent.trim()===expected.INQUIRY_TITLE && document.querySelector('#aria-first-visit-form [data-lead-form-intro] h2')?.textContent.trim()==='Bezplatná úvodná návšteva',
-    inquirySubtitles:!document.querySelector('#aria-hero-form p[data-lead-form-intro], #aria-first-visit-form p[data-lead-form-intro]'),
     separated:!document.querySelector('[data-lead-faq-cta]') && !!document.querySelector('#lead-requirements [data-admission-actions] button') && !document.querySelector('#lead-knowledge #lead-faq'),
     robots:document.querySelector('meta[name="robots"]')?.content,
     daily:document.querySelector('[data-lead-price-per-day]')?.textContent.replace(/\s+/g,' ').trim(),
@@ -1480,7 +1495,7 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
   if(structure.order.filter(id=>expected.order.includes(id)).join('|')!==expected.order.join('|')||
     !await page.locator('section.hero-safe-top #aria-hero-form [data-lead-step-form]').count()||
     structure.faq.join('|')!=='eligibility|supervision|first-visit|first-group|taxi|puppies'||structure.forms!==2||structure.benefits!==3||structure.requirements!==5||
-    structure.carousel!==1||!structure.checker||!structure.faqLast||!structure.health||!structure.inquiryHeadings||!structure.inquirySubtitles||structure.mapLinks.length<2||structure.mapLinks.some(link=>link!==expected.MAP_LINK)||structure.robots!=='noindex, follow'||!structure.separated||structure.daily!=='20 € / deň'||
+    structure.carousel!==1||!structure.checker||!structure.faqLast||!structure.health||structure.mapLinks.length<2||structure.mapLinks.some(link=>link!==expected.MAP_LINK)||structure.robots!=='noindex, follow'||!structure.separated||structure.daily!=='20 € / deň'||
     structure.single.includes('10 vstupov')||/pondelok|7:00|4 mesiacov/i.test(structure.single)||!structure.pricingHoursAbsent||!/Škôlka na rezerváciu\s+Pondelok\s*[–-]\s*piatok\s+7:00\s*[–-]\s*17:00/i.test(structure.contactHours))throw new Error('Campaign content structure: '+JSON.stringify(structure));
   const arrival=page.locator('footer [data-daycare-arrival-map]');
   if(await page.locator('#aria-mosaic [data-daycare-arrival-map]').count()!==0 || await arrival.count()!==1 || await arrival.getAttribute('href')!==expected.MAP_LINK)throw new Error('Campaign arrival map belongs to the footer only');
@@ -1620,8 +1635,7 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
   await page.waitForFunction(()=>{const r=document.getElementById('aria-hero-form').getBoundingClientRect();return r.top>=0&&r.top<130;},null,{timeout:5000});
   if(await page.getByRole('dialog').count())throw new Error('Campaign hero in-page enquiry must not open a modal');
   const form=page.locator('#aria-hero-form [data-lead-step-form]');
-  const formCircle=await form.getByRole('button',{name:'Pokračovať',exact:true}).evaluate(el=>{const icon=getComputedStyle(el,'::after');return {width:parseFloat(icon.width),height:parseFloat(icon.height),end:parseFloat(icon.right),button:el.getBoundingClientRect().height,decorative:icon.pointerEvents==='none'};});
-  if(formCircle.width!==36||formCircle.height!==36||formCircle.end!==5||formCircle.button<formCircle.height+2||!formCircle.decorative)throw new Error('Form CTA circle geometry '+JSON.stringify(formCircle));
+  await assertSolidVisitContinue(form);
   const marker='Bodka';
   await advanceLeadContact(form,marker);
   await assertLeadContactIntro(form);
@@ -2361,6 +2375,7 @@ async function assertConversionPreflight(browser,engine) {
       const paid=route===routes[2], en=route===routes[1];
       let form, source;
       if(paid){
+        await assertPaidEnquiryPresentation(page);
         await assertDaycarePricingBenefits(page.locator('#lead-pricing [data-pricing-dante]'),route);
         const greeting=page.locator('[data-aria-bubble-greeting]');
         await greeting.waitFor();
