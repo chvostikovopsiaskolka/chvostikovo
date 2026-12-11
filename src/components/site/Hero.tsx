@@ -1,5 +1,5 @@
 import { EnglishInquiryForm } from "./EnglishInquiryForm";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FIRST_VISIT_HEADING, FIRST_VISIT_SUBHEADING, LeadStepForm } from "./LeadStepForm";
 import { LEAD_REVIEW_GAP_PHOTOS } from "./DaycarePhotoCarousel";
 import { PhotoLightbox } from "./PhotoLightbox";
@@ -20,16 +20,32 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
   const mobileSource = t("home_hero_interest_mobile", "en_hero_mobile_form");
   const visitCta = t("Dohodnite si úvodnú návštevu", "Arrange a first visit");
   const visitNote = t("Úvodná návšteva je bezplatná.", "The first visit is free.");
+  const isHome = language === "sk";
+  const [homeMobileInquiryOpen, setHomeMobileInquiryOpen] = useState(false);
+  const homeMobileInquiryRef = useRef<HTMLDivElement>(null);
+  function focusHomeMobileInquiry() {
+    const panel = homeMobileInquiryRef.current;
+    panel?.querySelector<HTMLElement>("[data-lead-form-intro]")?.focus({ preventScroll: true });
+    panel?.scrollIntoView({ block: "start" });
+  }
+  useEffect(() => {
+    if (homeMobileInquiryOpen) focusHomeMobileInquiry();
+  }, [homeMobileInquiryOpen]);
+
   function openInquiry(source: string) {
     trackMarketingInteraction("inquiry_cta", source, visitCta);
     void trackCookielessInteraction("inquiry_cta", source, language);
-    onMobileInquiryOpen?.();
+    if (isHome) {
+      if (homeMobileInquiryOpen) focusHomeMobileInquiry();
+      else setHomeMobileInquiryOpen(true);
+    } else {
+      onMobileInquiryOpen?.();
+    }
   }
-  const isHome = language === "sk";
-  const learnMore = (mobile = false) => <a id={mobile ? undefined : "home-hero-learn-more"} data-home-hero-learn={isHome || undefined}
+  const learnMore = () => <a id="home-hero-learn-more" data-home-hero-learn={isHome || undefined}
     href={t("#preco-chvostikovo", "#en-benefits")} onClick={() => {
-      trackMarketingInteraction("hero_learn_more", mobile ? "hero_mobile" : t("hero_desktop", "en_hero_desktop_cta"));
-      void trackCookielessInteraction("explore_daycare", mobile ? "home_hero_mobile_learn_more" : t("home_hero_desktop_20261028", "en_hero_desktop_cta"), language);
+      trackMarketingInteraction("hero_learn_more", t("hero_desktop", "en_hero_desktop_cta"));
+      void trackCookielessInteraction("explore_daycare", t("home_hero_desktop_20261028", "en_hero_desktop_cta"), language);
     }} className={isHome ? "hero-cta-primary min-h-11 max-w-[320px]" : "min-h-11 inline-flex items-center font-semibold text-forest hover:underline"}>{t("Chcem zistiť viac", "Learn more")}</a>;
   const [activePhoto, setActivePhoto] = useState<number | null>(null);
 
@@ -49,8 +65,6 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
             <span className="block">{t("ktorú si ", "your dog ")}<span data-home-mobile-orange-phrase className="text-coral-dark">{t("váš psík zamiluje", "will love")}</span></span>
           </h1>
 
-          {isHome && <div className="mt-4 flex justify-center">{learnMore(true)}</div>}
-
           {/* Reuse the exact two approved LEAD photos, without new assets. */}
           <div data-home-hero-photos className="mx-auto mt-6 grid w-full max-w-xl grid-cols-2 gap-2.5 sm:gap-4">
             {LEAD_REVIEW_GAP_PHOTOS.map((photo, index) => (
@@ -64,20 +78,20 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
               </button>
             ))}
           </div>
-          {!isHome && <div className="home-hero-cta mx-auto mt-4 flex w-full max-w-[320px] flex-col items-center">
+          <div className="home-hero-cta mx-auto mt-4 flex w-full max-w-[320px] flex-col items-center">
             <button type="button" data-home-hero-interest-cta aria-controls="home-hero-interest"
-              aria-expanded={mobileInquiryOpen}
+              aria-expanded={isHome ? homeMobileInquiryOpen : (mobileInquiryOpen ?? false)}
               onClick={() => openInquiry(mobileSource)}
               className="hero-cta-primary min-h-[46px] w-full rounded-full font-display text-base font-bold">
               {visitCta}
             </button>
             <p className="mt-1 text-xs text-forest/80">{visitNote}</p>
-          </div>}
+          </div>
 
         </div>
 
         {/* Desktop layout */}
-        <div className="hidden lg:grid lg:grid-cols-[1.05fr_0.95fr] lg:items-end lg:gap-10">
+        <div className={isHome ? "hidden lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-start lg:gap-10" : "hidden lg:grid lg:grid-cols-[1.05fr_0.95fr] lg:items-end lg:gap-10"}>
           <div className="home-hero-column self-start flex min-w-0 flex-col lg:pt-12">
             <p className="order-1 mx-0 mb-3 mt-0 font-display text-sm font-bold uppercase tracking-[0.16em] text-coral-dark">
               {t("Denná starostlivosť o stredných a veľkých psíkov", "Daycare for medium and large dogs")}
@@ -99,7 +113,7 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
             </div>
           </div>
 
-          {(isHome || mobileInquiryOpen) && <div id="home-hero-inline-form" data-home-hero-visible-form={isHome || undefined} className="min-w-0 scroll-mt-24 lg:w-[95%] lg:justify-self-end">
+          {(isHome || mobileInquiryOpen) && <div id="home-hero-inline-form" data-home-hero-visible-form={isHome || undefined} className={`min-w-0 scroll-mt-24 lg:w-[95%] lg:justify-self-end ${isHome ? "lg:col-start-2 lg:row-start-1" : ""}`}>
             {language === "en" && <SchoolmatesFormCrown compact />}
             {isHome ? <HomeHeroVisitPanel trackingSource={desktopSource} /> : <div data-lead-form-shell data-home-form-panel data-compact-hero-form className="form-liquid-surface rounded-4xl border border-white/50 bg-card/20 px-8 pt-9 pb-8 shadow-soft ring-1 ring-forest/8 backdrop-blur-[1px]">
               <h2 data-lead-form-intro tabIndex={-1} className="text-center text-xl text-forest focus:outline-none">
@@ -115,8 +129,8 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
         </div>
       </div>
       <div className="relative z-10 mt-6 sm:mt-10 lg:mt-5"><Reviews variant="hero" language={language} manualPairs reviewGroup="upper" /></div>
-      {isHome && <div id="home-hero-interest" data-home-hero-visible-form className="relative z-10 mx-auto mt-5 w-full max-w-xl px-4 lg:hidden">
-        <HomeHeroVisitPanel trackingSource={mobileSource} />
+      {isHome && <div id="home-hero-interest" ref={homeMobileInquiryRef} hidden={!homeMobileInquiryOpen} data-home-hero-revealed-form className="relative z-10 mx-auto mt-5 w-full max-w-xl scroll-mt-24 px-4 lg:hidden">
+        {homeMobileInquiryOpen && <HomeHeroVisitPanel trackingSource={mobileSource} />}
       </div>}
       <PhotoLightbox photos={LEAD_REVIEW_GAP_PHOTOS} active={activePhoto}
         onChange={setActivePhoto} onClose={() => setActivePhoto(null)} language={language} />
@@ -128,7 +142,7 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
 function HomeHeroVisitPanel({trackingSource}:{trackingSource:string}) {
   return <div data-lead-form-shell data-home-form-panel data-compact-hero-form
     className="form-liquid-surface rounded-[26px] border border-white/50 bg-card/20 px-4 py-5 shadow-soft ring-1 ring-forest/8 min-[390px]:px-6 lg:rounded-4xl lg:px-8 lg:py-7">
-    <h2 data-lead-form-intro className="text-center text-xl text-forest">{FIRST_VISIT_HEADING}</h2>
+    <h2 data-lead-form-intro tabIndex={-1} className="text-center text-xl text-forest focus:outline-none">{FIRST_VISIT_HEADING}</h2>
     <p data-lead-form-intro className="mb-4 mt-2 text-center text-sm text-muted-foreground"><LeadFormIntro text={FIRST_VISIT_SUBHEADING} /></p>
     <LeadStepForm questionInHeading compact sharedVisit trackingSource={trackingSource} />
   </div>;
