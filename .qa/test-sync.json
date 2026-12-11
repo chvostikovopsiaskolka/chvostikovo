@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "eed20cbe29dc563ba7d6f8896f5083a15adebbb0",
-  "fingerprint": "d02483f361c7a9c799d49869811c39e1c1fe41fcab4febf5bb5be2d13e215dbf",
+  "fingerprint": "fae78cf63b73048718b1a05210916c7e983e42d9dceb2874fdc08dc38150f5b3",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared client, Edge authentication and database change require full original customer CI; synthetic end-to-end scenarios run before insertion.",
@@ -146,9 +146,11 @@
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
-      "status": "current",
-      "digest": "872dceba261f6349b19a841a89cdd8ad38f5ae9e868553db3e264f99d2437330",
-      "evidence": "Source identical to the exact v519 base; existing behavior and coverage remain required."
+      "status": "updated",
+      "digest": "6301e3d28b017f0e8b273d3b84900ff7d4daa1199f9e2cdf003c346ed05fb0a3",
+      "evidence": "Chromium and WebKit assert exactly where focus goes and that Cancel restores it; account separation and remaining form assertions are unchanged.",
+      "securityPreserved": true,
+      "approvedContract": "Replace pencil with Save and Cancel in the header without opening the date picker."
     },
     {
       "path": "tests/customer-compact-booking-v437.cjs",

@@ -141,11 +141,15 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await dogEditor.getByRole('button',{name:'Upraviť fotku'}).isVisible(),false);
  await pencil.click();
  assert.deepEqual(await geom(),dogBefore,'editing keeps the original boxes in both axes');
- assert(await pencil.evaluate(el=>document.activeElement===el),'editing never autofocuses the native calendar');
+ const dogHeaderSave=dogEditor.locator('.passport-details-heading button[type=submit]');
+ assert.equal(await pencil.isVisible(),false,'edit controls replace the pencil');
+ assert(await dogHeaderSave.evaluate(el=>document.activeElement===el),'focus moves to Save in the heading, never to the native calendar');
+ assert(await dogEditor.locator('.passport-details-heading [data-preview-cancel]').isVisible(),'Cancel is also in the heading');
  assert.equal(await dogEditor.locator('[name=name]').count(),0,'unsupported renaming does not appear saved');
  await dogEditor.locator('[name=breed]').fill('Cancelled value');
  await dogEditor.locator('[data-preview-cancel]').click();
  assert.equal(await dogEditor.getByText('Cancelled value',{exact:true}).count(),0);
+ assert(await pencil.evaluate(el=>document.activeElement===el),'Cancel restores focus to the pencil');
  await pencil.click();
  const photoAction=passportPage.locator('[data-passport-action=photo]');
  assert.equal(await photoAction.textContent(),'Upraviť fotku');
