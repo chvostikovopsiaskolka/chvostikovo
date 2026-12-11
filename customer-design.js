@@ -975,14 +975,19 @@
     if(!dog||document.hidden){closeBellinAriaPresentation();return;}
     const tr=passportCopyV500;
     const eligible=key=>!ariaDismissed.has(key)&&(!ariaPresented.has(key)||ariaActive===key);
+    // A one-session visual sample, available only after the actual Bellin pilot gate.
+    // No fabricated vaccination or seen state is written to the account or browser.
+    const demoKey='preview:vaccine';
+    const demo=new URLSearchParams(location.search).get('bella_nahlad')==='ockovanie'&&eligible(demoKey);
+
     const vaccineKey=entry=>'vaccine:'+dog.id+':'+entry.key+':'+entry.until;
-    const vaccine=passportVaccineEntriesV503(dog,bratislavaToday())
+    const vaccine=demo?{key:'rabies',label:tr('Besnota','Rabies'),meter:{days:5}}:passportVaccineEntriesV503(dog,bratislavaToday())
       .filter(entry=>entry.meter&&entry.meter.days>=0&&entry.meter.days<=7&&eligible(vaccineKey(entry)))
       .sort((a,b)=>a.meter.days-b.meter.days)[0];
     const closure=window.customerBellinAriaRows?.().find(row=>row.type==='day_closed'&&row.text.trim()&&eligible(row.key));
     const bulletin=window.customerBellaPriorityNoticeV450?.();
     const bulletinKey=bulletin?'bulletin:'+bulletin.id:'';
-    const key=vaccine?vaccineKey(vaccine):closure?.key||(bulletinKey&&eligible(bulletinKey)?bulletinKey:'');
+    const key=demo?demoKey:vaccine?vaccineKey(vaccine):closure?.key||(bulletinKey&&eligible(bulletinKey)?bulletinKey:'');
     if(!key){closeBellinAriaPresentation();return;}
     let text=closure?.text||tr('V sekcii Oznamy je nový oznam.','There is a new post in Announcements.');
     let action=closure?null:tr('Otvoriť oznam','Open announcement');
@@ -990,6 +995,7 @@
       const days=vaccine.meter.days;
       const when=new Intl.RelativeTimeFormat(tr('sk','en'),{numeric:'auto'}).format(days,'day');
       text=tr('Platnosť očkovania „'+vaccine.label+'“ končí '+when+'.',vaccine.label+' vaccination expires '+when+'.');
+      if(demo)text=tr('Ukážka: ','Preview: ')+text;
       action=tr('Aktualizovať očkovanie','Update vaccination');
     }
     let host=byId('bellaAriaDock');
@@ -999,7 +1005,7 @@
       document.body.append(host);
     }
     ariaActive=key;
-    if(!ariaPresented.has(key)){
+    if(!demo&&!ariaPresented.has(key)){
       ariaPresented.add(key);
       try{localStorage.setItem('bellin:aria:seen:'+owner,JSON.stringify([...ariaPresented].slice(-60)));}catch(_){}
     }
@@ -1012,7 +1018,12 @@
     cta.textContent=action||'';
     cta.onclick=()=>{
       if(owner!==bellaAccountV450()||dog.id!==passportDogV500()?.id||ariaActive!==key)return;
-      if(vaccine){
+      if(demo){
+        closeBellinAriaPresentation();
+        openPassportV500();
+        byId('customerPassportV500')?.querySelector('#passportVaccine-rabies')?.scrollIntoView?.({block:'center'});
+        passportReturnV500=byId('bookingDockDogV485');
+      }else if(vaccine){
         openPassportV500(vaccine.key);
         closeBellinAriaPresentation();
         passportReturnV500=byId('bookingDockDogV485');
@@ -1103,7 +1114,7 @@
   const bellinCutoutShape='<svg class="bellin-cutout-shape" aria-hidden="true" focusable="false"><path/></svg>';
   const bellinCutoutSymbols={
     valid:'<path d="m4 10 4 4 8-8"/>',
-    soon:'<path d="M10 3 2 17h16L10 3Z M10 8v4 M10 14.5h.01"/>',
+    soon:'<path stroke-width="1.55" d="M10 2.5 2 17.5h16L10 2.5Z"/><path stroke-width="1.45" d="M10 7.5v4.7 M10 14.6h.01"/>',
     expired:'<path d="M10 4v8 M10 15.5h.01"/>',
     pending:'<circle cx="10" cy="10" r="7"/><path d="M10 6v4l3 2"/>',
     missing:'<path d="M6 10h8"/>'
@@ -1112,7 +1123,7 @@
     const vector=node.querySelector(':scope > .bellin-cutout-shape'),path=vector?.firstElementChild;
     const w=node.clientWidth,h=node.clientHeight;
     if(!path||w<45||h<38)return;
-    const tiny=node.dataset.bellinCutout==='action'||node.id==='designTicket',n=tiny?27:34,r=tiny?10:13;
+    const tiny=node.dataset.bellinCutout==='action'||node.id==='designTicket',n=27,r=tiny?10:13;
     const d=`M ${n+12} 1 H ${w-r-1} Q ${w-1} 1 ${w-1} ${r+1} V ${h-r-1} Q ${w-1} ${h-1} ${w-r-1} ${h-1} H ${r+1} Q 1 ${h-1} 1 ${h-r-1} V ${n+12} Q 1 ${n+2} 11 ${n+2} C ${n-1} ${n+3} ${n+2} ${n-4} ${n+2} 11 Q ${n+2} 1 ${n+12} 1 Z`;
     vector.setAttribute('viewBox',`0 0 ${w} ${h}`);
     path.setAttribute('d',d);
@@ -1123,8 +1134,14 @@
     node.dataset.bellinSide=side;
     if(!node.querySelector(':scope > .bellin-cutout-shape')){
       node.insertAdjacentHTML('afterbegin',bellinCutoutShape);
-      if(tone!=='action')node.insertAdjacentHTML('beforeend',`<span class="bellin-state-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${bellinCutoutSymbols[tone]}</svg></span>`);
       observeBellinCutout(node);
+    }
+    if(tone!=='action'){
+      const badge=node.querySelector(':scope > .bellin-state-icon');
+      if(!badge||badge.dataset.tone!==tone){
+        badge?.remove();
+        node.insertAdjacentHTML('beforeend',`<span class="bellin-state-icon" data-tone="${tone}" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${bellinCutoutSymbols[tone]}</svg></span>`);
+      }
     }
     drawBellinCutout(node);
   }
@@ -1183,7 +1200,10 @@
     const center=byId('bellaOverviewPortrait');
     if(!center)return;
     const avatar=byId('bookingDogAvatar'),name=byId('bookingDogName');
-    if(avatar)byId('bookingDogDetailsOpenV242')?.prepend(avatar);
+    if(avatar){
+      avatar.removeAttribute('role');avatar.removeAttribute('tabindex');avatar.removeAttribute('aria-label');
+      byId('bookingDogDetailsOpenV242')?.prepend(avatar);
+    }
     if(name)(byId('designDogName')||byId('bookingDogDetailsOpenV242'))?.append(name);
     center.remove();
   }
@@ -1221,12 +1241,41 @@
         caption.append(meta,name);center.append(avatar,caption);profileRoot.prepend(center);
       }
       const center=byId('bellaOverviewPortrait');
-      if(center){center.dataset.photoTone=dog.sex==='male'?'blue':dog.sex==='female'?'pink':'neutral';if(avatar)updateDogPhotoV260(avatar,dog,'');}
+      if(center){
+        center.dataset.photoTone=dog.sex==='male'?'blue':dog.sex==='female'?'pink':'neutral';
+        if(avatar){
+          updateDogPhotoV260(avatar,dog,'');
+          avatar.setAttribute('role','button');avatar.tabIndex=0;
+          avatar.setAttribute('aria-label',passportCopyV500('Otvoriť fotku: ','View photo: ')+dog.name);
+        }
+      }
       const meta=byId('bellaOverviewMeta');
       if(meta)bellaSyncPortraitMeta(meta,dog);
     }
 
   }
+  function openBellinPortrait(event){
+    const target=event.target?.closest?.('#bellaOverviewPortrait #bookingDogAvatar,#bookingDogProfile [data-dog-panel] .dual-dog-photo-v254');
+    const pilot=passportDogV500(),tab=byId('bookingTab');
+    if(!target||!pilot||tab?.classList.contains('hidden')||document.documentElement.dataset.bellaScreen==='reservations')return;
+    if(event.type==='keydown'&&(!target.matches('#bookingDogAvatar')||!['Enter',' '].includes(event.key)))return;
+    const id=target.closest('[data-dog-panel]')?.dataset.dogPanel||pilot.id;
+    const dog=state.data.dogs.find(row=>Number(row.id)===Number(id));
+    if(!dog)return;
+    event.preventDefault();event.stopImmediatePropagation();
+    target.focus({preventScroll:true});
+    const label=passportCopyV500('Fotka psíka','Dog photo');
+    showModal(label,'',dog.sex!=='male',false,'portrait');
+    const body=byId('customerDesignModalBody');
+    const figure=document.createElement('figure'),photo=document.createElement('div'),caption=document.createElement('figcaption');
+    photo.className='bellin-photo-zoom';
+    caption.textContent=[dog.name,bellaOverviewDogMeta(dog)].filter(Boolean).join(' · ');
+    caption.title=caption.textContent;
+    updateDogPhotoV260(photo,dog,label+': '+dog.name,{fullSize:true});
+    figure.append(photo,caption);body.replaceChildren(figure);
+  }
+  document.addEventListener('click',openBellinPortrait,true);
+  document.addEventListener('keydown',openBellinPortrait,true);
   // Recover the verified overview presentation on return from background independently of assistant mounting.
   function restoreOverviewPresentationV458(){
     if(!bellaReadyV450())return;
@@ -1967,6 +2016,10 @@
         list.setAttribute('role','region');list.setAttribute('aria-labelledby',taxiTitle.id);
         const fit=()=>{
           if(tray.hidden)return;
+          if(picker.hasAttribute('data-bellin-inline')){
+            const reserve=Math.ceil(tray.getBoundingClientRect().height+8)+'px';
+            if(picker.style.getPropertyValue('--bellin-sheet-height')!==reserve)picker.style.setProperty('--bellin-sheet-height',reserve);
+          }
           const rows=[...list.children],first=rows[0],second=rows[1],dock=picker.ownerDocument.querySelector('.bottom-nav');
           const bottom=pendingDockBottom(dock);
           if(bottom!==null&&picker.style.getPropertyValue('--booking-dock-clear-v498')!==bottom+'px')picker.style.setProperty('--booking-dock-clear-v498',bottom+'px');
