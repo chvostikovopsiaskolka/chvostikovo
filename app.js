@@ -84,8 +84,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v516';
-const APP_VERSION='2.0.189';
+const APP_BUILD='v517';
+const APP_VERSION='2.0.190';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -4409,7 +4409,11 @@ async function togglePushDirect(btn){
 
   function renderSupportStaffAvatarV180(){
     const avatar=$('supportChatStaffAvatarV180');if(!avatar)return;
-    const url=String(state.data?.chat_staff_photo_url||'');
+    const aria=window.customerBellinBookingPreview?.()===true,modal=$('supportChatModalV52');
+    modal?.toggleAttribute('data-bellin-aria-chat',aria);
+    const title=$('supportChatTitleV52');
+    if(title)title.textContent=aria?'Aria z Chvostíkova':'Chvostíkovo';
+    const url=aria?'/customer-aria-welcome-v478.webp':String(state.data?.chat_staff_photo_url||'');
     const image=avatar.querySelector('img');
     const identity=value=>{try{const u=new URL(value,location.href);return u.origin+u.pathname}catch(_){return value}};
     if(url){if(!image||identity(image.src)!==identity(url))avatar.innerHTML='<img src="'+esc(url)+'" alt="Chvostíkovo">';}
@@ -4418,7 +4422,7 @@ async function togglePushDirect(btn){
     const call=$('supportChatCallV182');
     if(call){
       const phone=String(state.data?.chat_staff_phone||'').trim();
-      const tel=phone.replace(/(?!^\+)\D/g,'');
+      const tel=aria?'':phone.replace(/(?!^\+)\D/g,'');
       call.classList.toggle('hidden',!tel);
       if(tel)call.href='tel:'+tel;else call.removeAttribute('href');
     }
@@ -4432,10 +4436,13 @@ async function togglePushDirect(btn){
     root.classList.remove('hidden');
     const owner=String(state.session?.user?.id||'')+'|'+String(state.data?.conversation_id||'');
     if(root.dataset.owner!==owner){root.replaceChildren();root.dataset.owner=owner}
-    if(!rows.length){if(!root.querySelector('.message-empty'))root.innerHTML='<div class="message-empty">Zatiaľ tu nemáte žiadne správy.</div>';}
+    const aria=$('supportChatModalV52')?.hasAttribute('data-bellin-aria-chat');
+    let welcome=root.querySelector('[data-bellin-chat-welcome]');
+    if(!aria&&welcome){welcome.remove();welcome=null;}
+    if(!rows.length&&!aria){if(!root.querySelector('.message-empty'))root.innerHTML='<div class="message-empty">Zatiaľ tu nemáte žiadne správy.</div>';}
     else{
       root.querySelector('.message-empty')?.remove();
-      const existing=new Map(Array.from(root.children,e=>[e.dataset.messageId,e]));
+      const existing=new Map(Array.from(root.querySelectorAll(':scope > [data-message-id]'),e=>[e.dataset.messageId,e]));
       rows.forEach((m,i)=>{
         const key=String(m.id??('row-'+i));let bubble=existing.get(key);existing.delete(key);
         if(!bubble){bubble=document.createElement('div');bubble.dataset.messageId=key;bubble.innerHTML='<p></p><small></small>';}
@@ -4444,6 +4451,16 @@ async function togglePushDirect(btn){
         if(root.children[i]!==bubble)root.insertBefore(bubble,root.children[i]||null);
       });
       for(const bubble of existing.values())bubble.remove();
+    }
+    // Local introduction is not a staff message: it has no ID or API payload.
+    if(aria){
+      if(!welcome){
+        welcome=document.createElement('div');welcome.className='message-bubble bellin-chat-welcome';
+        welcome.setAttribute('data-bellin-chat-welcome','');
+        welcome.innerHTML='<img src="/customer-aria-welcome-v478.webp" alt="" width="32" height="32"><p></p>';
+      }
+      welcome.lastElementChild.textContent=document.documentElement.lang==='en'?'Hi! Need a hand? Tell us how we can help.':'Ahoj! Potrebuješ poradiť? Napíš nám, s čím ti pomôžeme.';
+      if(root.lastElementChild!==welcome)root.append(welcome);
     }
     requestAnimationFrame(()=>{root.scrollTop=nearBottom?root.scrollHeight:previousTop});
   }
@@ -5262,7 +5279,12 @@ function installVaccinationViewerZoomV244(modal){
     const bellin=window.customerBellinBookingPreview?.()===true;
     if(bellin&&document.documentElement.dataset.bellaScreen==='reservations'){host.remove();return;}
     const bellinOverview=bellin?$('bellaOverviewScrollV454'):null;
-    if(bellin){if(!bellinOverview)return;if(bellinOverview.firstElementChild!==host)bellinOverview.prepend(host);}
+    if(bellin){
+      if(!bellinOverview)return;
+      const profile=$('bookingDogProfile');
+      if(profile?.parentElement===bellinOverview){if(profile.nextElementSibling!==host)profile.after(host);}
+      else if(bellinOverview.firstElementChild!==host)bellinOverview.prepend(host);
+    }
     else if(anchor.nextElementSibling!==host)anchor.after(host);
     const expectedMode=String(pilot),renderedMode=host.dataset.pilotV453;
     const key=JSON.stringify([pilot,selected.map(row=>[row.id,row.title,row.body,row.overview_text,row.image_path,rowsState.read.has(Number(row.id))])]);
