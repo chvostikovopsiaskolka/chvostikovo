@@ -358,7 +358,6 @@ export function AriaPreviewPage() {
     <section id="aria-hero-form" data-paid-hero-inline className="relative z-10 scroll-mt-24 px-4">
       <MontyContact placement="paid-hero" />
       <div data-lead-form-shell data-lead-inline-card data-compact-hero-form className="form-liquid-surface relative mx-auto w-full max-w-2xl rounded-3xl border border-forest/10 bg-white px-3 py-3 shadow-card sm:px-5 sm:py-4">
-        <h2 data-lead-form-intro className="sr-only">{INQUIRY_TITLE}</h2>
         <LeadStepForm questionInHeading compact ariaPreview={false} trackingSource="lead_landing_aria_hero_inline" />
       </div>
     </section>

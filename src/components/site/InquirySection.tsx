@@ -49,11 +49,11 @@ export function InquirySection({ allScreens = false, matchHero = false, compact 
         <div data-lead-form-shell data-home-inquiry-card={matchHero || undefined} data-compact-hero-form={compact || undefined} className={(matchHero
           ? "form-liquid-surface min-w-0 rounded-4xl border border-white/50 bg-card px-8 pb-8 shadow-soft ring-1 ring-forest/8"
           : "form-liquid-surface relative z-0 min-w-0 rounded-4xl bg-secondary/70 px-6 pb-6 shadow-soft ring-1 ring-coral/15 sm:px-8 sm:pb-8") + (montyPlacement ? " pt-5 sm:pt-6" : matchHero ? " pt-9" : " pt-12 sm:pt-14")}>
-          <div className="mb-5 text-center" data-lead-form-intro>
+          {!montyPlacement && <div className="mb-5 text-center" data-lead-form-intro>
             <h2 className="font-display text-xl font-bold text-forest">{language === "en" ? "Free introductory visit" : FIRST_VISIT_HEADING}</h2>
             <p className="mt-1 mb-3 text-sm text-muted-foreground">{language === "en" ? "Would you and your dog like to meet us?" : FIRST_VISIT_SUBHEADING}</p>
             <VisitCallLink placement={trackingSource} language={language} />
-          </div>
+          </div>}
           {language === "en" ? <EnglishInquiryForm questionInHeading compact={compact} trackingSource={trackingSource} /> : <LeadStepForm sharedVisit={sharedVisit} questionInHeading compact={compact} trackingSource={trackingSource} />}
 
         </div>

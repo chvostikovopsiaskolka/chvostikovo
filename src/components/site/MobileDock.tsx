@@ -1,5 +1,5 @@
 import { FormDialog } from "./FormDialog";
-import { FIRST_VISIT_HEADING, FIRST_VISIT_SUBHEADING, LeadStepForm, VisitCallLink } from "./LeadStepForm";
+import { FIRST_VISIT_HEADING, FIRST_VISIT_SUBHEADING, LeadStepForm } from "./LeadStepForm";
 import { LanguageSwitch } from "./LanguageSwitch";
 import { DockContactDialog, type DockContactPanel } from "./DockContactDialog";
 import "./MobileDockHomeOrange.css";
@@ -375,7 +375,6 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
       <DockContactDialog language={language} panel={contactPanel} onPanelChange={setContactPanel} triggerRef={skHomeSurface ? menuButtonRef : contactButtonRef} />
       {skHomeSurface && <FormDialog open={visitOpen} onOpenChange={setVisitOpen} title={FIRST_VISIT_HEADING}
         subtitle={FIRST_VISIT_SUBHEADING} visitSheet returnFocusRef={visitButtonRef}>
-        <div className="mb-3"><VisitCallLink surface="nav_modal" placement="home_bottom_nav_visit" /></div>
         <LeadStepForm sharedVisit surface="nav_modal" compact trackingSource="home_bottom_nav_visit" />
       </FormDialog>}
     </>;

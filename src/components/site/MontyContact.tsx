@@ -1,6 +1,7 @@
 import montyPortrait from "@/assets/monty-contact.webp";
 import { PHONE, PHONE_PRETTY } from "@/content/site";
 import { trackCookielessInteraction } from "@/lib/cookieless-interactions";
+import { FIRST_VISIT_HEADING, FIRST_VISIT_SUBHEADING } from "./LeadStepForm";
 import { DogSpeechBubble } from "./DogSpeechBubble";
 import "./monty-contact.css";
 
@@ -12,8 +13,8 @@ export function MontyContact({ placement }: { placement: MontyPlacement }) {
     <div className="monty-contact" data-monty-contact={placement}>
       <img className="monty-contact__dog" src={montyPortrait} alt="Monty" width={281} height={660} loading="lazy" decoding="async" />
       <DogSpeechBubble className="monty-contact__bubble">
-        <p className="monty-contact__question font-display">Chcete nás s vaším psíkom spoznať?</p>
-        <p><strong>Dohodnime si bezplatnú úvodnú návštevu.</strong></p>
+        <h2 className="monty-contact__title font-display" data-monty-visit-title>{FIRST_VISIT_HEADING}</h2>
+        <p className="monty-contact__question font-display">{FIRST_VISIT_SUBHEADING}</p>
         <p className="monty-contact__call"><span>Môžete nám zavolať na</span> <a className="monty-contact__phone font-display" href={"tel:" + PHONE} onClick={() => void trackCookielessInteraction("phone_click", phoneTrackingSource, "sk")}><span className="monty-contact__phone-badge">{PHONE_PRETTY}</span></a></p>
         <p>alebo vyplniť nezáväzný formulár nižšie.</p>
       </DogSpeechBubble>

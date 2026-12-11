@@ -1275,7 +1275,7 @@ async function assertFirstVisitJourney(browser, engine) {
         if(!(await hero.evaluate(el=>getComputedStyle(el).fontFamily.includes('Plus Jakarta Sans'))))
           throw Error('Preserve the current Hero font '+route);
         const typography=await page.locator('main[data-marketing-section-rhythm="refined"]').evaluate(main=>{
-          const excluded='[data-lead-form-intro], [data-lead-form-shell] *, [data-puppy-checker-callout] *, [role="dialog"] *';
+          const excluded='[data-lead-form-intro], [data-monty-visit-title], [data-lead-form-shell] *, [data-puppy-checker-callout] *, [role="dialog"] *';
           const headings=[...main.querySelectorAll('h1,h2,h3,h4,h5,h6')]
             .filter(el=>el.getClientRects().length&&el.textContent.trim());
           const jakarta=el=>getComputedStyle(el).fontFamily.split(',')[0].trim().replace(/^["']|["']$/g,'')==='Plus Jakarta Sans';
@@ -1327,6 +1327,8 @@ async function assertFirstVisitJourney(browser, engine) {
       for(const selector of montySelectors){
         const monty=page.locator(selector);
         if(await monty.count()!==1||await monty.getByRole('link',{name:'+421 951 069 395'}).getAttribute('href')!=='tel:+421951069395')throw Error('One Monty telephone prompt at the correct contact form '+route);
+        if(await monty.getByRole('heading',{name:'Bezplatná úvodná návšteva',exact:true}).count()!==1)
+          throw Error('Monty owns the visit title '+route);
         await monty.locator('[data-dog-speech-outline]').waitFor({state:'attached'});
         const shape=await monty.evaluate(el=>{
           const p=el.querySelector('[data-dog-speech-outline]'), question=el.querySelector('.monty-contact__question'), call=el.querySelector('.monty-contact__call'), label=call?.querySelector('span'), phone=call?.querySelector('a');
@@ -1347,7 +1349,7 @@ async function assertFirstVisitJourney(browser, engine) {
           const card=el.parentElement.querySelector('[data-lead-form-shell]');
           const dog=el.querySelector('img')?.getBoundingClientRect(), shell=card?.getBoundingClientRect();
           return Boolean(card && dog && shell && dog.bottom>=shell.top+3 &&
-            card.querySelectorAll('[data-lead-form-intro] h2').length<=1);
+            !card.querySelector('[data-lead-form-intro],[data-visit-form-call]'));
         });
         if(!formLayout)throw Error('Monty paws must overlap the form and not repeat its intro '+route+' '+width);
         if(width===390&&brandPreviewCandidate){
@@ -2489,9 +2491,21 @@ async function assertConversionPreflight(browser,engine) {
         if(await modal.getByRole('heading',{name:'Bezplatná úvodná návšteva',exact:true}).count()!==1||
           await modal.locator('[name=pes]').inputValue()!=='Bodka')throw Error('Visit dialog and inline draft diverged');
         await page.waitForFunction(()=>document.activeElement?.matches('[data-visit-sheet] [name=pes]'));
+        const stepCall=modal.locator('[data-lead-dog-step] [data-visit-step-call]');
+        if(await stepCall.count()!==1 ||
+          !await stepCall.evaluate(el=>{
+            const btn=el.previousElementSibling,link=el.querySelector('a');
+            const a=btn?.getBoundingClientRect(),b=link?.getBoundingClientRect();
+            return !!a&&!!b&&btn.textContent.trim()==='Pokračovať'&&
+              el.firstElementChild.textContent.trim()==='alebo'&&a.bottom<=b.top&&b.height>=44&&
+              link.getAttribute('href')==='tel:+421951069395';
+          })||await modal.locator('[data-visit-form-call]').count()!==1)
+          throw Error('Modal call must be the secondary action below Continue');
+
         await page.keyboard.press('Shift+Tab');
         if(!await modal.evaluate(el=>el.contains(document.activeElement)))throw Error('Focus escaped the visit dialog');
         await advanceLeadContact(modal.locator('[data-lead-step-form]'),'Bodka');
+        if(await modal.locator('[data-visit-step-call]').count())throw Error('Step-one phone shortcut leaked into step two');
         await modal.locator('[name=telefon]').fill('0912 345 678');
         await page.keyboard.press('Escape');
         await modal.waitFor({state:'hidden'});
@@ -2729,6 +2743,16 @@ async function assertPublicContent(browser,engine){
         const checkMap=async selector=>{const links=page.locator(selector+' a[href*="maps"]');if(await links.count()<1||!(await links.evaluateAll(es=>es.map(e=>e.getAttribute('href')))).every(h=>h===expected.MAP_LINK))throw new Error('Map differs '+route+' '+selector);};
         const checkCopy=async(selector,heading)=>{
           const box=page.locator(selector);await box.waitFor({state:'attached'});
+          const monty=box.locator('[data-monty-contact]');
+          if(await monty.count()){
+            const panel=box.locator('[data-lead-form-shell]').last();
+            if(await monty.getByRole('heading',{name:'Bezplatná úvodná návšteva',exact:true}).count()!==1||
+              !await monty.getByText('Chcete nás s vaším psíkom spoznať?',{exact:true}).isVisible()||
+              !await monty.getByText('alebo vyplniť nezáväzný formulár nižšie.',{exact:true}).isVisible()||
+              await panel.locator('[data-lead-form-intro],[data-visit-form-call]').count())
+              throw new Error('Monty intro and plain inline form '+route+' '+selector);
+            return;
+          }
           const actual=await box.locator('[data-lead-form-intro]').evaluateAll(es=>es.flatMap(e=>e.matches('h2,h3,p')?[e.textContent.trim()]:[...e.querySelectorAll('h2,h3,p')].map(n=>n.textContent.trim())));
           const approvedIntro=heading==='Bezplatná úvodná návšteva'
             ? actual.includes('Chcete nás s vaším psíkom spoznať?')
@@ -5271,9 +5295,10 @@ async function assertReviewCandidate(browser,engine){
                   const inside=await page.locator('#'+id+' [data-lead-step-form]').evaluate(el=>{
                     const shell=el.closest('[data-lead-form-shell]');
                     return !!shell?.classList.contains('form-liquid-surface')&&
-                      !!shell.querySelector(':scope > [data-lead-form-intro] h2, :scope > h2[data-lead-form-intro], :scope > h3[data-lead-form-intro]');
+                      !shell.querySelector('[data-lead-form-intro],[data-visit-form-call]')&&
+                      !!shell.previousElementSibling?.querySelector('[data-monty-visit-title]');
                   });
-                  if(!inside)throw new Error('Paid LEAD introduction must be inside the form card: '+id);
+                  if(!inside)throw new Error('Paid LEAD introduction belongs only to Monty: '+id);
                 }
               } else {
                 const firstVisitCompact = await page.locator('#lead-pricing details').evaluate(el => {
@@ -6025,7 +6050,7 @@ async function assertReviewCandidate(browser,engine){
                     reviewsInHero:document.getElementById('top').contains(document.getElementById('recenzie')),
                     tickerAbsent:!document.querySelector('main .info-ticker-track'),
                     benefitsMoved:!!photo && !!benefits && benefits.getBoundingClientRect().top>=photo.getBoundingClientRect().bottom && !document.querySelector('#top [data-hero-benefits]'),
-                    bottomInquiry:document.querySelector('#kontakt #informujte-sa [data-lead-step-form]') && !document.querySelector('#kontakt [data-long-form]') && document.querySelector('#informujte-sa [data-lead-form-intro] h2')?.textContent==='Bezplatná úvodná návšteva',
+                    bottomInquiry:document.querySelector('#kontakt #informujte-sa [data-lead-step-form]') && !document.querySelector('#kontakt [data-long-form]') && document.querySelector('#informujte-sa [data-monty-visit-title]')?.textContent==='Bezplatná úvodná návšteva' && !document.querySelector('#informujte-sa [data-lead-form-shell] [data-lead-form-intro]'),
                     aboutWidth:(()=>{const copy=document.querySelector('#o-nas [data-about-expanded]').getBoundingClientRect();const pictures=document.querySelector('#o-nas [data-about-expanded]').parentElement.nextElementSibling.getBoundingClientRect();return Math.abs(copy.width-pictures.width)<2;})(),
                     forms:['informujte-sa','prva-navsteva-form'].every(id=>document.getElementById(id)?.querySelector('[data-lead-step-form]')),
                     uniqueFields:inputs.length===new Set(inputs).size,

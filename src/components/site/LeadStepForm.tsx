@@ -205,6 +205,10 @@ export function LeadStepForm({trackingSource,onSent,compact=false,chatReceipt=fa
           aria-invalid={!!dogError} aria-describedby={dogError?`${dogId}-error`:undefined} />
         {dogError&&<p id={`${dogId}-error`} role="alert" className="text-sm text-destructive">{dogError}</p>}
         <button type="submit" className="btn-coral visit-submit min-h-12 w-full">{t("Pokračovať","Continue")}</button>
+        {surface==="nav_modal" && <div data-visit-step-call className="grid gap-1 justify-items-center text-center">
+          <span className="text-sm text-muted-foreground">{t("alebo","or")}</span>
+          <VisitCallLink surface={surface} placement={trackingSource} language={language} />
+        </div>}
       </fieldset>}
       {step===2 && <fieldset data-lead-contact-step className="min-w-0 space-y-3 border-0 p-0">
         <h3 ref={stepHeading} tabIndex={-1} className="font-display text-lg font-bold text-forest">
