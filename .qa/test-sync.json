@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "addddc5e54205fb2e4f4836518de7f2b37463f31",
-  "fingerprint": "7a6bdf90cb616ac547e59108f0f892acbbe863188de52d7f4b2bf134053e0751",
+  "fingerprint": "8a0df48c61b712ec14bf0ee439e34d113f460b663dd55fff862c5bfc972c93d1",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared short enquiry presentation and compatible Edge validation warrant the unchanged mandatory full browser and form gates. Existing critical-form-checks, form-recovery-checks and mobile-dock-contract checks updated and run by their existing wrapper; no data schema, security rules, or public tracking control changed.",
@@ -20,7 +20,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "ef1a55c21d56bdea4e692c1574815f476e8ffe4dbd2ae2a9b2bcfd9334607e15",
+      "digest": "c2b6677148d9d1426ff9f87c9f3db2572c61949d351ed43e528f45e2c848e418",
       "status": "updated",
       "evidence": "No-click SK Hero, shared visible progress, labelled horizontal fields and light-orange accessible Continue. Both fields survive Back and reach the mocked transport individually. First-visit mobile checks preserve reviews before cookie notice and require the lead to remain reachable without accepting it. Requirements reuses native tel and existing short form. EN Hero disclosure retained.",
       "securityPreserved": true,
@@ -40,6 +40,11 @@
           "scenario": "Admission contact pair and CTA contrast",
           "before": "SK conditions only showed the visit button; Continue had dark fill and white glyphs.",
           "after": "Visit plus native telephone link. Continue uses the brand orange plus dark text and arrow at 4.5:1 or above."
+        },
+        {
+          "scenario": "Noindex Aria preview palette",
+          "before": "The shared light-orange override unintentionally recolored the preview Hero and first-visit controls.",
+          "after": "Early browser preflight verifies both preview controls keep the already-approved dark orange and white text, while the public conversion path keeps the new light orange style. The full route check is unchanged."
         }
       ],
       "retained": [

@@ -2326,7 +2326,25 @@ async function assertSolidVisitContinue(container) {
     throw Error('Continue requires a solid light-orange fill and readable arrow/text: '+JSON.stringify(style));
 }
 
+async function assertAriaPreviewShortFormPalette(browser,engine) {
+  const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
+  try {
+    await context.route('**/*',route=>new URL(route.request().url()).origin===new URL(base).origin?route.continue():route.abort());
+    const page=await context.newPage();
+    await page.goto(new URL('/test-aria/',base).href,{waitUntil:'domcontentloaded'});
+    for(const id of ['aria-hero-form','aria-first-visit-form']){
+      const button=page.locator('#'+id+' [data-visit-continue]');
+      await button.waitFor({state:'attached'});
+      const colors=await button.evaluate(el=>[getComputedStyle(el).backgroundColor,getComputedStyle(el).color]);
+      if(colors[0]!=='rgb(183, 78, 20)'||colors[1]!=='rgb(255, 255, 255)')
+        throw Error('Approved noindex Aria preview keeps its solid dark CTA '+id+': '+JSON.stringify(colors));
+    }
+    console.log('PASS '+engine+' existing noindex Aria preview CTA palette');
+  } finally { await context.close(); }
+}
+
 async function assertConversionPreflight(browser,engine) {
+  await assertAriaPreviewShortFormPalette(browser,engine);
   const routes=['/','/en/dog-daycare-kosice/','/psia-skolka-kosice/','/psia-skolka-pre-steniatka/'];
   for(const route of [routes[2],routes[3],routes[0],routes[1]]) for(const width of (route===routes[3]?[390]:route===routes[2]?[320,375,390,430]:[320,375,390,430,1440])){
     const context=await browser.newContext({viewport:{width,height:844},hasTouch:width<640,reducedMotion:'reduce'});
