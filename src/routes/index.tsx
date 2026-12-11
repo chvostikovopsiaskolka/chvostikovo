@@ -13,7 +13,7 @@ import { Footer } from "@/components/site/Contact";
 import { InquirySection } from "@/components/site/InquirySection";
 import { INQUIRY_TITLE, INQUIRY_SUBTITLE, VISIT_INQUIRY_TITLE } from "@/content/site";
 import { LeadFormIntro } from "@/components/site/LeadFormIntro";
-import { LeadStepForm } from "@/components/site/LeadStepForm";
+import { LeadStepForm, VisitDraftProvider } from "@/components/site/LeadStepForm";
 import { FormDialog } from "@/components/site/FormDialog";
 import { SectionAmbientPaws } from "@/components/site/SectionAmbientPaws";
 import { DaycarePhotoCarousel } from "@/components/site/DaycarePhotoCarousel";
@@ -106,7 +106,7 @@ function Index() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <VisitDraftProvider><div className="min-h-screen bg-background">
       <main data-marketing-section-rhythm="refined">
         <Hero onMobileInquiryOpen={openHeroInquiry} mobileInquiryOpen={heroInquiryOpen} />
         <Header desktopHome />
@@ -127,7 +127,7 @@ function Index() {
         <Pricing interestMode homeLayout />
         <Reviews variant="after-pricing" reviewGroup="lower" />
         <ReviewReasons variant="home" withVideo showCta={false} />
-        <FirstVisitInlineForm narrowDesktop monty />
+        <FirstVisitInlineForm narrowDesktop monty sharedVisit />
         <About homeLayout />
         <DaycarePhotoCarousel />
         <HomePuppyPerspective />
@@ -149,6 +149,6 @@ function Index() {
           <LeadStepForm questionInHeading compact trackingSource="home_first_visit_interest" />
         </FormDialog>
       )}
-    </div>
+    </div></VisitDraftProvider>
   );
 }

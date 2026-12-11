@@ -150,7 +150,7 @@ const faqContact = buildDbPayload(inquirySchema.parse(faqContactInput));
 assert(faqContact.cta_source === "home_faq_contact" && faqContact.raw_payload["Otázka návštevníka"] === faqContactInput.otazka && !("dog_breed" in faqContact), "FAQ contact must retain the question and source without dog details.");
 for (const patch of [{ email: undefined }, { otazka: undefined }, { meno: " " }, { consent: false }]) assert(!inquirySchema.safeParse({ ...faqContactInput, ...patch }).success, "FAQ contact requires the question, identity and consent.");
 const faqFormBlock = ariaFormsSource.slice(ariaFormsSource.indexOf("export function HomeFaqContactForm"), ariaFormsSource.indexOf("/** Inline binary choices"));
-assert(faqFormBlock.includes("await submitInquiry(") && faqFormBlock.includes("trackFaqContactSubmit(source)") && !faqFormBlock.includes("trackMetaFormConversion") && !faqFormBlock.includes("trackFormSubmit") && !faqFormBlock.includes('trackCookielessInteraction("form_submit"') && faqFormBlock.includes('trackAriaChatAction("form_submit", "other", attemptId)'), "FAQ contact may record dedicated Aria success but must never emit the ordinary form/advertising conversion.");
+assert(faqFormBlock.includes("await submitInquiry(") && faqFormBlock.includes("trackFaqContactSubmit(source)") && !faqFormBlock.includes("trackMetaFormConversion") && !faqFormBlock.includes("trackFormSubmit") && !faqFormBlock.includes('trackVisitFormEvent("form_submit"') && faqFormBlock.includes('trackAriaChatAction("form_submit", "other", attemptId)'), "FAQ contact may record dedicated Aria success but must never emit the ordinary form/advertising conversion.");
 assert(ariaAnalyticsSource.includes('pushAnalyticsEvent("faq_contact_submit"') && ariaBackend.includes("'home_faq_contact',"), "FAQ contact source must be isolated on both analytics and server.");
 assert(readFileSync(new URL("../src/lib/submit-inquiry.ts", import.meta.url), "utf8").includes("data.cta_source !== HOME_FAQ_CONTACT_SOURCE"), "Do not attach Meta consent/identifiers to FAQ contact transport.");
 
@@ -191,7 +191,7 @@ const ariaChatMobile = readFileSync(new URL("../src/components/site/AriaGuidedCh
 assert(ariaChatMobile.includes('const visibleQuestions = unanswered.slice(0, 4)') &&
   !ariaChatMobile.includes('data-aria-chat-followup-prompt') &&
   ariaChatMobile.includes('compact chatReceipt') &&
-  guidedLeadTracking.includes('!chatReceipt && <div data-lead-success-links') &&
+  guidedLeadTracking.includes('!compact&&<div data-lead-success-links') &&
   ariaChatMobile.indexOf('data-aria-chat-other-cta') < ariaChatMobile.indexOf('data-aria-chat-interest-cta') &&
   ariaChatMobile.includes('data-aria-chat-inline') &&
   ariaChatMobile.includes('data-aria-chat-message-id') &&
@@ -239,9 +239,9 @@ assert(sharedFaqForm.includes('source = HOME_FAQ_CONTACT_SOURCE') &&
   sharedFaqForm.includes('trackAriaQuestionSubmit(source)'),
   "APP-01 Aria contact must reuse homepage question-first form with own analytics.");
 
-const successBoundary = guidedLeadTracking.indexOf("const result = await submitInquiry(");
+const successBoundary = guidedLeadTracking.indexOf("const result=await submitInquiry(");
 const conversionBoundaries = [
-  guidedLeadTracking.indexOf('trackCookielessInteraction("form_submit"'),
+  guidedLeadTracking.indexOf('trackVisitFormEvent("form_submit"'),
   guidedLeadTracking.indexOf('trackFormSubmit({'),
   guidedLeadTracking.indexOf('trackMetaFormConversion("informacie"'),
 ];
@@ -438,8 +438,8 @@ assert(englishForm.includes('<LeadStepForm language="en"') && sharedLeadForm.inc
 // EN keeps the already accepted CRM information label without asking twice.
 assert(!sharedLeadForm.includes('name="interest"') &&
   sharedLeadForm.includes('EN_DAYCARE_ENQUIRY') &&
-  sharedLeadForm.includes('{contactStarted && <fieldset') && sharedLeadForm.includes('disabled={step !== 2}'),
-  "EN starts with breed only and mounts contact after the visitor continues.");
+  sharedLeadForm.includes('{step===2 && <fieldset') && sharedLeadForm.includes('{step===1 && <fieldset'),
+  "EN starts with dog name only and mounts contact after the visitor continues.");
 const firstVisit = { typ: "informacie", lead_variant: "intro_visit", consent: true,
   telefon: phone, zaujem: "Chcem sa informovať o škôlke", plemeno: "Labrador" } as const;
 const firstVisitPayload = buildDbPayload(inquirySchema.parse(firstVisit));
@@ -476,13 +476,16 @@ for (const value of allowedStagedInterests) {
   assert(payload.interest_reason === value, "New interest must be stored verbatim");
 }
 const inquiryDogFields=readFileSync(new URL("../src/components/site/InquiryDogFields.tsx", import.meta.url), "utf8");
-assert(stagedLeadSource.includes('const [breed, setBreed] = useState(puppyCheck?.dog_breed ?? "")') &&
-  stagedLeadSource.includes('<InquiryDogFields') &&
-  stagedLeadSource.includes("dog_breed: breedValue || undefined") &&
-  inquiryDogFields.includes('name="plemeno"') && inquiryDogFields.includes('required className="field') &&
-  stagedLeadSource.includes('includeSex={false}') && !stagedLeadSource.includes('name="pohlavie"') &&
-  !stagedLeadSource.includes("showBreed") && !stagedLeadSource.includes("ariaPreview && selectedInterest"),
-  "The shared SK/EN short enquiry must require breed, omit dog sex and retain the puppy breed handoff.");
+const namedVisit = { ...firstVisit, plemeno: undefined, intro_visit_identity:"dog_name", pes:"Bodka" } as const;
+const namedVisitPayload = buildDbPayload(inquirySchema.parse(namedVisit));
+assert(namedVisitPayload.dog_name==="Bodka" && !("dog_breed" in namedVisitPayload) &&
+  !("owner_name" in namedVisitPayload) && !("email" in namedVisitPayload) && !("dog_sex" in namedVisitPayload),
+  "Name-only contract must not fabricate or add data.");
+for (const pes of [" ", "x".repeat(71)]) {
+  assert(!inquirySchema.safeParse({...namedVisit,pes}).success,"Name is required and bounded.");
+}
+assert(stagedLeadSource.includes('name="pes"') && stagedLeadSource.includes('puppy_check:{...puppyCheck,dog_name:dog}') &&
+  !stagedLeadSource.includes('name="pohlavie"'), "Share name with the puppy handoff without asking for sex.");
 const releasedLeadRoute = readFileSync(new URL("../src/routes/psia-skolka-kosice.tsx", import.meta.url), "utf8");
 assert(releasedLeadRoute.includes('component: AriaPreviewPage') &&
   !releasedLeadRoute.includes('component: LeadLandingPage') &&
@@ -497,23 +500,22 @@ assert(ariaLandingTracking.includes('const isLiveLead = useRouterState') &&
   !ariaLandingTracking.includes('<Header landingMinimal') &&
   ariaLandingTracking.includes('setPuppyCheck(details)'),
   "Approved live Aria must have one dock, shared guided lead and puppy-to-contact attribution");
-assert(stagedLeadSource.includes("zaujem: selectedInterest") &&
+assert(stagedLeadSource.includes("zaujem:presetInterest") &&
   !stagedLeadSource.includes('name="zaujem"') &&
-  stagedLeadSource.includes('presetInterest || (language') &&
-  stagedLeadSource.includes("PrivacyConsentCheckbox") &&
+  stagedLeadSource.includes('presetInterest || (en') &&
+  stagedLeadSource.includes('name="visit_consent"') &&
   stagedLeadSource.includes("startFormAttempt(trackingSource, language)") &&
   stagedLeadSource.includes('trackMetaFormConversion("informacie"') &&
-  stagedLeadSource.includes("LeadPhoneReceipt"),
+  stagedLeadSource.includes("VisitReceipt"),
   "All lead routes must preserve consent, CRM interest, successful-conversion tracking and receipt");
 assert(!stagedLeadSource.includes('name="meno"') &&
-  stagedLeadSource.includes('<InquiryDogFields includeSex={false}') &&
-  inquiryDogFields.includes('name="plemeno"') &&
+  stagedLeadSource.includes('name="pes"') &&
   !stagedLeadSource.includes('name="email"') &&
-  stagedLeadSource.includes("<PhoneField"),
-  "Paid and homepage enquiry must expose only required breed and phone.");
-assert(stagedLeadSource.includes('{contactStarted && <fieldset') &&
-  stagedLeadSource.includes('disabled={step !== 2}') &&
-  stagedLeadSource.includes('const contextualPuppy = Boolean(puppyCheck && presetInterest)'),
+  stagedLeadSource.includes('type="tel" inputMode="tel" autoComplete="tel"'),
+  "Paid and homepage enquiry must expose only required dog name and phone.");
+assert(stagedLeadSource.includes('{step===2 && <fieldset') &&
+  stagedLeadSource.includes('{step===1 && <fieldset') &&
+  stagedLeadSource.includes('const fixedContact = Boolean(puppyCheck && presetInterest)'),
   "SK contact must not be in the first step; completed puppy-check handoff keeps the approved preset.");
 
 const homePuppy = readFileSync(new URL("../src/components/site/HomePuppyChecker.tsx", import.meta.url), "utf8");
@@ -539,10 +541,10 @@ assert(!homePage.includes("<HomePuppyChecker") &&
 assert(!releasedLeadRoute.includes("submitInquiry(") &&
   !homePuppy.includes("submitInquiry(") && !puppyLandingSource.includes("submitInquiry("),
   "Routes/checker must not bypass the single existing backend submission gate");
-assert(stagedLeadSource.includes('dog_breed: breedValue || undefined') &&
+assert(stagedLeadSource.includes('pes:dog,telefon:phone') &&
   stagedLeadSource.includes("cta_source: trackingSource") &&
-  stagedLeadSource.includes('trackCookielessInteraction("form_submit"'),
-  "Breed, source and successful conversion must be retained inside shared LeadStepForm");
+  stagedLeadSource.includes('trackVisitFormEvent("form_submit"'),
+  "Dog name, source and successful conversion must be retained inside shared LeadStepForm");
 assert(backendUsageSrc.includes("if (leadBreed) payload.dog_breed = leadBreed;") &&
   backendUsageSrc.includes('text(input.dog_breed ?? input.plemeno, introVisit ? 81 : 80)') &&
   backendUsageSrc.includes('Plemeno psíka: ${text(payload.dog_breed, 80)}') &&
@@ -568,17 +570,19 @@ assert(!shortSchema.safeParse({ typ: "informacie", consent: true, meno: "Test", 
 // v306: typography-only changes in the three option groups; input value attributes are unchanged.
 assert(applicationSource.includes('option.value === "Občas podľa potreby"') && applicationSource.includes("text-xs font-bold sm:text-[13px]") && applicationSource.includes("text-[10px] font-normal sm:text-[11px]"), "Application choice titles must be bold and descriptions smaller; occasional full title bold.");
 assert(shortFormSource.includes('option.value === "Potrebujem škôlku občas"') && shortFormSource.includes("text-xs font-bold sm:text-[13px]") && shortFormSource.includes("text-[10px] font-normal sm:text-[11px]"), "SK enquiry choice titles must stand out without changing option values.");
-assert(sharedLeadForm.includes("What kind of dog do you have?") && sharedLeadForm.includes("What number can we reach you on?") &&
+assert(sharedLeadForm.includes("What’s your dog’s name?") && sharedLeadForm.includes("What number can we call you on?") &&
   sharedLeadForm.includes('type="submit"') && sharedLeadForm.includes('"Continue"'), "EN two-step enquiry must show clear, native step controls.");
 assert(applicationSource.includes("min-h-20") && !applicationSource.includes("min-h-24"), "Only application usage cards should be more compact.");
 
 
 assert(forms.includes('name="email"') && !sharedLeadForm.includes('name="email"'), "Legacy/contact-question forms retain their email field and the first-visit form omits it.");
-assert(forms.includes('LeadPhoneReceipt') && sharedLeadForm.includes('LeadPhoneReceipt'), "Receipts must display a submitted phone.");
+assert(forms.includes('LeadPhoneReceipt') && sharedLeadForm.includes('VisitReceipt'), "Receipts must display a submitted phone.");
 const receiptSource = readFileSync(new URL("../src/components/site/LeadPhoneReceipt.tsx", import.meta.url), "utf8");
 const smsDelayMigration = readFileSync(new URL("../supabase/migrations/20261013_lead_sms_two_minute_delay.sql", import.meta.url), "utf8");
 assert(receiptSource.includes("smsQueued") && receiptSource.includes("SMS bude odoslaná na aktualizované číslo."), "Phone correction must confirm queued SMS or explain a previously sent SMS.");
-assert(stagedLeadSource.includes("Príde vám SMS potvrdenie o prijatí záujmu") && forms.includes("Príde vám SMS potvrdenie o prijatí záujmu") && sharedLeadForm.includes("You will receive an SMS confirmation") && !receiptSource.includes("približne o 2 minúty"), "Success copy must promise SMS receipt without timing.");
+assert(stagedLeadSource.includes("Ďakujeme! Ozveme sa čo najskôr na") && stagedLeadSource.includes("correctInquiryPhone") &&
+  forms.includes("Príde vám SMS potvrdenie o prijatí záujmu") && !receiptSource.includes("približne o 2 minúty"),
+  "Short visit confirms the submitted phone; legacy form keeps its approved SMS copy.");
 assert(smsDelayMigration.includes("new.created_at + interval '2 minutes'") && smsDelayMigration.includes("greatest(available_at,v_created_at+interval '2 minutes')"), "Queued lead SMS must retain the two-minute delay even after correction.");
 assert(smsDelayMigration.includes("new.form_type='lead'") && smsDelayMigration.includes("ELSE now()"), "Application SMS must not be delayed.");
 

@@ -91,6 +91,8 @@ async function submitInquiryCore(input: InquiryInput, attemptId?: string) {
     databaseSaved: true,
     metaEventId,
     marketingConsent,
+    leadSupplement: result?.submission_id && result?.details_edit_token
+      ? { id: Number(result.submission_id), token: String(result.details_edit_token) } : null,
     phoneCorrection: result?.submission_id && result?.phone_edit_token
       ? { id: Number(result.submission_id), token: String(result.phone_edit_token) } : null,
   };
@@ -117,4 +119,16 @@ export async function correctInquiryPhone(auth: { id: number; token: string }, n
   const result = await response.json().catch(() => null);
   if (result?.ok !== true) throw new InquirySubmissionError("backend_response", response.status);
   return { phone, smsQueued: result.sms_queued === true };
+}
+
+
+export async function supplementVisitInquiry(auth: { id: number; token: string }, breed: string, age: string) {
+  const res = await fetch(SUPABASE_ENDPOINT, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "supplement_intro_visit", submission_id: auth.id,
+      edit_token: auth.token, dog_breed: breed.trim(), dog_age_text: age.trim() }),
+  });
+  const result = await res.json().catch(() => null);
+  if (!res.ok || result?.ok !== true) throw new InquirySubmissionError("backend_response", res.status);
 }

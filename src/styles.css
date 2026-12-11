@@ -2521,3 +2521,23 @@ main[data-marketing-section-rhythm="refined"] :is(h1, h2, h3, h4, h5, h6):not(:w
     letter-spacing: -.057em;
   }
 }
+
+/* Intro-visit only: existing brand ink with accessible solid controls. */
+.visit-submit {
+  display:inline-flex;align-items:center;justify-content:center;border-radius:999px;
+  padding:.65rem 1rem;background:#b74e14;color:#fff;font:inherit;font-weight:750;
+}
+.visit-submit:hover { background:#a14310; }
+.visit-submit:disabled { opacity:.65; }
+.visit-submit:focus-visible,.visit-contact-button:focus-visible { outline:2px solid #703054;outline-offset:3px; }
+.visit-contact-button {
+  display:inline-flex;min-height:44px;align-items:center;justify-content:center;gap:.45rem;
+  padding:.45rem .8rem;border:1px solid currentColor;border-radius:999px;color:#703054;
+  font-weight:700;font-size:.875rem;text-align:center;
+}
+.visit-contact-button svg { flex:none; }
+
+[data-visit-sheet] > button:last-child{min-width:44px;min-height:44px;display:grid;place-items:center;top:6px;right:6px;}
+@media (max-width:639px){
+ .form-dialog[data-visit-sheet]{top:auto;bottom:0;left:0;right:0;max-height:90svh;border-radius:24px 24px 0 0;padding-bottom:max(18px,env(safe-area-inset-bottom));}
+}

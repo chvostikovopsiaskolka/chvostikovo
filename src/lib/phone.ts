@@ -28,6 +28,15 @@ export function normalizePhone(value: string, prefix = "+421") {
   return phone;
 }
 
+// A Slovak number needs the complete 9-digit national part. International
+// + numbers from English visitors keep their actual country code.
+export function normalizeVisitPhone(value: string) {
+  const phone = normalizePhone(value);
+  if (phone.startsWith("+421") && !/^\+421[1-9]\d{8}$/.test(phone))
+    throw new InquirySubmissionError("phone_normalization");
+  return phone;
+}
+
 export function splitInitialPhone(value: string) {
   const compact = value.replace(/[\s().-]/g, "").replace(/^00/, "+");
   const prefix = COUNTRY_CODES.find((code) => compact.startsWith(code)) ?? "+421";

@@ -1,9 +1,11 @@
+import { FormDialog } from "./FormDialog";
+import { FIRST_VISIT_HEADING, FIRST_VISIT_SUBHEADING, LeadStepForm, VisitCallLink } from "./LeadStepForm";
 import { LanguageSwitch } from "./LanguageSwitch";
 import { DockContactDialog, type DockContactPanel } from "./DockContactDialog";
 import "./MobileDockHomeOrange.css";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { ArrowUp, Dog, Facebook, FilePenLine, Heart, House, Instagram, Menu, MessageCircle, Package, Phone, Star, Tag, Users, X } from "lucide-react";
+import { ArrowUp, CalendarDays, Dog, Facebook, FilePenLine, Heart, House, Instagram, Menu, MessageCircle, Package, Phone, Star, Tag, Users, X } from "lucide-react";
 import logo from "@/assets/logo.png";
 import { PHONE_PRETTY, PHONE, INSTAGRAM, FACEBOOK } from "@/content/site";
 import { trackMarketingInteraction } from "@/lib/analytics";
@@ -32,6 +34,8 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
     : english ? "/en/dog-daycare-kosice" : "/";
   const [menuOpen, setMenuOpen] = useState(false);
   const [contactPanel, setContactPanel] = useState<DockContactPanel>(null);
+  const [visitOpen, setVisitOpen] = useState(false);
+  const visitButtonRef = useRef<HTMLButtonElement>(null);
   const contactButtonRef = useRef<HTMLButtonElement>(null);
   const [activeSection, setActiveSection] = useState("top");
   const [showBackToTop, setShowBackToTop] = useState(false);
@@ -80,6 +84,18 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
     const updateActiveSection = () => {
       if (window.location.pathname.replace(/\/$/, "") !== homePath.replace(/\/$/, "")) {
         setActiveSection("");
+        return;
+      }
+      if (skHomeSurface) {
+        const center = window.innerHeight / 2;
+        const section = [...document.querySelectorAll<HTMLElement>("main[data-marketing-section-rhythm] > :is(section, div)")].find(el => {
+          const box = el.getBoundingClientRect();
+          return box.height > 0 && box.top <= center && box.bottom > center;
+        });
+        const desktopForm = section?.querySelector("#home-hero-inline-form")?.getBoundingClientRect();
+        const isForm = section?.matches("[data-first-visit-inline-form], #home-hero-interest, #kontakt")
+          || (desktopForm && desktopForm.top <= center && desktopForm.bottom > center);
+        setActiveSection(isForm ? "intro_visit" : section?.id || "");
         return;
       }
       let active = homeDock ? "" : "top";
@@ -304,14 +320,18 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
             {item(how, english ? "How it works" : "Ako to funguje", Users, true)}
             {item(prices, english ? "Prices" : "Cenník", Tag)}
             {item(spaces, english ? "Facilities" : "Priestory", House, true)}
-            <button type="button" ref={contactButtonRef} data-dock-contact-trigger aria-haspopup="dialog"
+            {skHomeSurface ? <button type="button" ref={visitButtonRef} data-dock-visit-trigger aria-haspopup="dialog"
+              aria-expanded={visitOpen} aria-current={activeSection === "intro_visit" ? "location" : undefined}
+              onClick={() => setVisitOpen(true)} className="mobile-dock-item dock-visit-action">
+              <CalendarDays size={18} aria-hidden="true" /><span>Dohodnúť návštevu</span>
+            </button> : <button type="button" ref={contactButtonRef} data-dock-contact-trigger aria-haspopup="dialog"
               aria-expanded={contactPanel === "contact"} onClick={openContact}
               className={"mobile-dock-item" + (contactPanel === "contact" ? " is-active" : "")}>
               <Phone size={18} aria-hidden="true" /><span>{contactLabel}</span>
-            </button>
+            </button>}
             {item("faq", english ? "FAQ" : "Časté otázky", MessageCircle)}
             <DialogPrimitive.Trigger asChild>
-              <button type="button" className={"mobile-dock-item" + (menuOpen ? " is-active" : "")}
+              <button ref={menuButtonRef} type="button" className={"mobile-dock-item" + (menuOpen ? " is-active" : "")}
                 onClick={() => { if (!menuOpen) void trackCookielessInteraction("nav_click", `${window.innerWidth >= 1024 ? "desktop_nav" : "mobile_dock"}_${variant}_menu_open`, language); }}>
                 <Menu size={18} aria-hidden="true" /><span>{english ? "More" : "Viac"}</span>
               </button>
@@ -340,6 +360,8 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
               {secondary.map(({ href, label, mobile }) => (
                 <a key={href} href={href} data-one-row-mobile-only={mobile || undefined} onClick={(event) => go(event, href, true, homeDock)}>{label}</a>
               ))}
+              {skHomeSurface && <button className="one-row-menu-contact" type="button" data-dock-contact-trigger
+                aria-haspopup="dialog" onClick={openContact}><Phone size={17} aria-hidden="true" />Kontakt</button>}
               <div className="one-row-menu-language">
                 <LanguageSwitch language={language} source={"mobile_dock_" + variant + "_language"} onNavigate={() => {
                   navigatingRef.current = true;
@@ -350,7 +372,12 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
           </DialogPrimitive.Content>
         </DialogPrimitive.Portal>
       </DialogPrimitive.Root>
-      <DockContactDialog language={language} panel={contactPanel} onPanelChange={setContactPanel} triggerRef={contactButtonRef} />
+      <DockContactDialog language={language} panel={contactPanel} onPanelChange={setContactPanel} triggerRef={skHomeSurface ? menuButtonRef : contactButtonRef} />
+      {skHomeSurface && <FormDialog open={visitOpen} onOpenChange={setVisitOpen} title={FIRST_VISIT_HEADING}
+        subtitle={FIRST_VISIT_SUBHEADING} visitSheet returnFocusRef={visitButtonRef}>
+        <div className="mb-3"><VisitCallLink surface="nav_modal" placement="home_bottom_nav_visit" /></div>
+        <LeadStepForm sharedVisit surface="nav_modal" compact trackingSource="home_bottom_nav_visit" />
+      </FormDialog>}
     </>;
   }
 

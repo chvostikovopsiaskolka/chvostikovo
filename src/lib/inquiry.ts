@@ -43,6 +43,8 @@ export const shortSchema = z.object({
   consent: z.literal(true),
   source_ref: z.string().max(TRACKING_LIMITS.source_ref).optional(),
   lead_variant: z.literal(INTRO_VISIT_VARIANT).optional(),
+  intro_visit_identity: z.literal("dog_name").optional(),
+  pes: z.string().trim().min(1).max(70).optional(),
   meno: z.string().trim().min(1).max(200).optional(),
   telefon: z.string().regex(/^\+\d{7,15}$/),
   zaujem: z.string().min(1).max(300),
@@ -85,7 +87,9 @@ export const longSchema = z.object({
 
 export const inquirySchema = z.discriminatedUnion("typ", [shortSchema, longSchema]).superRefine((data, ctx) => {
   if (data.typ === "informacie" && data.lead_variant === INTRO_VISIT_VARIANT) {
-    if (!data.plemeno || data.plemeno.length > 80) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["plemeno"], message: "Vyplňte plemeno psíka." });
+    if (data.intro_visit_identity === "dog_name") {
+      if (!data.pes || data.plemeno) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["pes"], message: "Vyplňte meno psíka." });
+    } else if (!data.plemeno || data.plemeno.length > 80) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["plemeno"], message: "Vyplňte plemeno psíka." });
     if (data.meno || data.email || data.pohlavie || data.otazka) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["typ"], message: "Krátky formulár prijíma údaje o plemene a telefóne." });
     }
@@ -145,6 +149,7 @@ export function buildFields(data: InquiryData): Array<{ label: string; value: st
     return [
       ...(data.meno ? [{ label: "Meno majiteľa", value: data.meno }] : []),
       { label: "Telefón", value: data.telefon },
+      ...(data.pes ? [{ label: "Meno psa", value: data.pes }] : []),
       ...(data.email ? [{ label: "E-mail", value: data.email }] : []),
       { label: "O čo máte záujem?", value: data.zaujem },
       ...(data.otazka ? [{ label: "Otázka návštevníka", value: data.otazka }] : []),
@@ -202,6 +207,7 @@ export function buildDbPayload(data: InquiryData) {
     return {
       form_type: "lead",
       ...(data.lead_variant ? { lead_variant: data.lead_variant } : {}),
+      ...(data.intro_visit_identity === "dog_name" ? { intro_visit_identity: data.intro_visit_identity, dog_name: data.pes } : {}),
       ...(data.meno ? { owner_name: data.meno } : {}),
       phone: data.telefon,
       ...(data.email ? { email: data.email } : {}),
