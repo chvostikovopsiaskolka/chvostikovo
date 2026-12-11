@@ -771,17 +771,41 @@ function passportPilotDog(user: Json, profile: Json, dogs: Array<Json>) {
     dogs.some(dog => Number(dog.id) === dogId && dog.active === true) ? dogId : null;
 }
 
-async function passportVaccine(user: Json, payload: Json, action: string) {
+async function authorizedPassportDog(user: Json, dogId: unknown) {
+
   const userId = String(user.id);
-  const dogId = payload.dog_id;
   if (userId !== Deno.env.get('PASSPORT_VACCINE_PILOT_USER_ID') ||
       dogId !== Number(Deno.env.get('PASSPORT_VACCINE_PILOT_DOG_ID')) ||
-      !Number.isSafeInteger(dogId) || Number(dogId) <= 0) return fail('Táto úprava nie je dostupná.', 403);
+      !Number.isSafeInteger(dogId) || Number(dogId) <= 0) return false;
   const [profiles, dogs] = await Promise.all([
     rest('customer_profiles?user_id=eq.' + encodeURIComponent(userId) + '&select=status&limit=1') as Promise<Array<Json>>,
     linkedDogs(userId),
   ]);
-  if (passportPilotDog(user, profiles[0], dogs) !== dogId) return fail('Táto úprava nie je dostupná.', 403);
+  if (passportPilotDog(user, profiles[0], dogs) !== dogId) return false;
+  return true;
+}
+
+async function passportVet(user: Json, payload: Json, action: string) {
+  const dogId = payload.dog_id;
+  if (!await authorizedPassportDog(user, dogId)) return fail('Táto úprava nie je dostupná.', 403);
+  const scope = {p_user_id:String(user.id),p_dog_id:dogId};
+  if (action === 'get_passport_vet') return json({data:await rest('rpc/portal_passport_vet_contact',{method:'POST',body:scope})});
+  if (Deno.env.get('PASSPORT_VET_PILOT_WRITES_ENABLED') !== 'true') return fail('Ukladanie veterinára je pozastavené.', 403);
+  const {name,address,phone} = payload;
+  if (typeof name !== 'string' || typeof address !== 'string' || typeof phone !== 'string' ||
+      !name.trim() || name.trim().length > 150 || !address.trim() || address.trim().length > 300 ||
+      phone.length > 30) return fail('Skontrolujte údaje ambulancie.');
+  const normalized=phone.replace(/[\s().-]/g,'').replace(/^00/,'+').replace(/^0(?=\d{9}$)/,'+421');
+  if (!/^\+[1-9]\d{7,14}$/.test(normalized)) return fail('Zadajte platné telefónne číslo.');
+  return json({data:await rest('rpc/portal_passport_vet_contact',{method:'POST',body:{
+    ...scope,p_contact:{name:name.trim(),address:address.trim(),phone:normalized},
+  }})});
+}
+
+async function passportVaccine(user: Json, payload: Json, action: string) {
+  const userId=String(user.id);
+  const dogId=payload.dog_id;
+  if (!await authorizedPassportDog(user, dogId)) return fail('Táto úprava nie je dostupná.', 403);
   const kind = payload.vaccination_type;
   if (kind !== 'rabies' && kind !== 'infectious' && kind !== 'kennel_cough') return fail('Vyberte očkovanie.');
   const scope = {p_user_id:userId,p_dog_id:dogId,p_type:kind};
@@ -1376,6 +1400,7 @@ Deno.serve(async (req: Request) => {
     let body:Json={};try{body=JSON.parse(rawBody)}catch{}
     const action = String(body.action || '');
     if(!staff){const scope=action==='send_message'?'message_user':action.startsWith('upload_')?'upload_user':'mutation_user';const limited=await securityLimitV336(req,scope,String(user.id),SUPABASE_URL,SERVICE_KEY,CORS);if(limited)return limited;}
+    if (action === 'get_passport_vet' || action === 'save_passport_vet') return await passportVet(user, body, action);
     if (action === 'get_passport_vaccine' || action === 'upload_passport_vaccine_proof' || action === 'submit_passport_vaccine') {
       return await passportVaccine(user, body, action);
     }

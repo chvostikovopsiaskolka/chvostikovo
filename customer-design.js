@@ -688,7 +688,8 @@
       for(const node of form.querySelectorAll('[data-preview-edit]'))node.hidden=!show;
       for(const node of form.querySelectorAll('[data-preview-read]'))node.classList.toggle('preview-value-hidden',show);
       for(const el of editors)el.disabled=!show;
-      pencil.setAttribute('aria-expanded',String(show));pencil.focus({preventScroll:true});
+      pencil.setAttribute('aria-expanded',String(show));pencil.hidden=show;
+      (show?save:pencil).focus({preventScroll:true});
     };
     setEditing(true);renderDate();
     form.querySelector('input[type=date]').onchange=renderDate;
@@ -785,34 +786,56 @@
     if(img.complete&&img.naturalWidth)showBackdrop();
     else img.addEventListener('load',showBackdrop,{once:true});
   }
-  function bindTrialVet(root,dog,trial){
+  function bindPassportVet(root,dog,trial){
     const tr=passportCopyV500,section=root.querySelector('#passportVet');
     const pencil=section.querySelector('[data-passport-action=trial-vet]');
     const form=section.querySelector('form'),status=section.querySelector('[data-trial-vet-status]');
     const display=section.querySelectorAll('dd'),phone=section.querySelector('.passport-vet-contact');
-    const current=()=>root.isConnected&&bellinPassportTrial(dog)===trial;
-    const show=(editing)=>{form.hidden=!editing;pencil.setAttribute('aria-expanded',String(editing));};
+    const cancel=section.querySelector('[data-trial-vet-cancel]'),save=section.querySelector('[data-vet-save]');
+    const actions=section.querySelector('.passport-vet-header-actions');
+    const account=bellaAccountV450(),current=()=>root.isConnected&&account===bellaAccountV450()&&
+      (trial?bellinPassportTrial(dog)===trial:passportDogV500()?.id===dog.id&&state.data?.passport_vaccine_pilot_dog_id===dog.id);
+    let contact=trial?.vet||null, loading=false, loaded=!!trial, busy=false;
+    const show=editing=>{form.hidden=actions.hidden=!editing;pencil.hidden=editing;pencil.setAttribute('aria-expanded',String(editing));};
     const render=()=>{
-      const values=trial.vet||{name:'—',address:'—',phone:''};
-      display[0].textContent=values.name;display[1].textContent=values.address;
-      phone.textContent=values.phone||tr('Telefón ambulancie zatiaľ nie je k dispozícii.','The clinic phone number is not available yet.');
+      display[0].textContent=contact?.name||'—';display[1].textContent=contact?.address||'—';
+      if(contact?.phone && /^[+]?[1-9]\d{7,14}$/.test(contact.phone)){
+        const link=document.createElement('a');link.href='tel:'+contact.phone;link.textContent=contact.phone;phone.replaceChildren(link);
+      }else phone.textContent=tr('Telefón ambulancie zatiaľ nie je k dispozícii.','The clinic phone number is not available yet.');
     };
-    pencil.onclick=()=>{
-      if(!current()||!form.hidden)return;
-      for(const field of form.querySelectorAll('input'))field.value=trial.vet?.[field.name]||'';
+    const load=async()=>{
+      if(loading)return false;
+      loading=pencil.disabled=true;
+      try{
+        const result=await api({action:'get_passport_vet',dog_id:dog.id});
+        if(!current())return false;
+        contact=result.data;loaded=true;render();status.textContent='';return true;
+      }catch{if(current())status.textContent=tr('Údaje ambulancie sa nepodarilo načítať. Skúste znova.','Could not load clinic details. Try again.');return false;}
+      finally{loading=pencil.disabled=false;}
+    };
+    pencil.onclick=async()=>{
+      if(!current()||!form.hidden||(!loaded&&!await load())||!current())return;
+      for(const field of form.querySelectorAll('input'))field.value=contact?.[field.name]||'';
       form.elements.phone.setCustomValidity('');status.textContent='';show(true);form.elements.name.focus({preventScroll:true});
     };
-    form.querySelector('[data-trial-vet-cancel]').onclick=()=>{show(false);pencil.focus({preventScroll:true});};
+    cancel.onclick=()=>{if(busy)return;show(false);status.textContent='';pencil.focus({preventScroll:true});};
     form.elements.phone.oninput=()=>form.elements.phone.setCustomValidity('');
-    form.onsubmit=event=>{
-      event.preventDefault();if(!current())return;
+    form.onsubmit=async event=>{
+      event.preventDefault();if(!current()||busy||form.hidden)return;
       const name=form.elements.name.value.trim(),address=form.elements.address.value.trim(),phone=form.elements.phone.value.replace(/[\s().-]/g,'').replace(/^00/,'+').replace(/^0(?=\d{9}$)/,'+421');
-      form.elements.phone.setCustomValidity(/^\+?[1-9]\d{7,14}$/.test(phone)?'':tr('Zadajte platné telefónne číslo.','Enter a valid phone number.'));
+      form.elements.phone.setCustomValidity((trial?/^[+]?[1-9]\d{7,14}$/:/^[+][1-9]\d{7,14}$/).test(phone)?'':tr('Zadajte platné telefónne číslo.','Enter a valid phone number.'));
       if(!form.reportValidity()||!name||!address){if(!name||!address)status.textContent=tr('Zadajte názov a adresu ambulancie.','Enter the clinic name and address.');return;}
-      trial.vet={name,address,phone};render();show(false);
-      status.textContent=tr('Uložené v skúšobnom náhľade.','Saved in this preview.');pencil.focus({preventScroll:true});
+      busy=save.disabled=cancel.disabled=true;
+      try{
+        if(trial){trial.vet={name,address,phone};contact=trial.vet;}
+        else{const result=await api({action:'save_passport_vet',dog_id:dog.id,name,address,phone});if(!current())return;contact=result.data;}
+        render();show(false);
+        status.textContent=trial?tr('Uložené v skúšobnom náhľade.','Saved in this preview.'):tr('Údaje ambulancie sú uložené.','Clinic details saved.');
+        pencil.focus({preventScroll:true});
+      }catch(error){if(current())status.textContent=error?.message||tr('Údaje sa nepodarilo uložiť.','Could not save your details.');}
+      finally{busy=save.disabled=cancel.disabled=false;}
     };
-    show(false);render();
+    show(false);render();if(!trial)void load();
   }
   function openPassportV500(focusVaccine){
     const dog=passportDogV500();if(!dog)return;
@@ -829,8 +852,13 @@
     const txt=(v)=>esc(String(v??'').trim()||'—');
     const date=v=>v&&/^\d{4}-\d{2}-\d{2}$/.test(v)?skDate(v):'—';
     const trial=bellinPassportTrial(dog),entries=trialVaccineEntries(trial,dog,today);
+    const hasVet=!!trial||dog.id===state.data?.passport_vaccine_pilot_dog_id;
     root.toggleAttribute('data-passport-trial-active',!!trial);
     const edit=(action,sk,en)=>`<button class="passport-edit" type="button" data-passport-action="${action}" aria-label="${tr(sk,en)}" title="${tr(sk,en)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m15 5 4 4M4 20l4-.8L20 7l-4-4L4.8 15z"/></svg></button>`;
+    const headerActions=(kind,form,attrs)=>`<div class="passport-header-actions ${kind==='vet'?'passport-vet-header-actions':''}" ${attrs} hidden>
+        <button type="button" class="passport-edit" data-${kind==='vet'?'trial-vet':'preview'}-cancel aria-label="${tr('Zrušiť','Cancel')}" title="${tr('Zrušiť','Cancel')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+        <button type="submit" class="passport-edit" form="${form}" ${kind==='vet'?'data-vet-save':''} aria-label="${tr('Uložiť','Save')}" title="${tr('Uložiť','Save')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button>
+      </div>`;
     const field=(sk,en,value)=>`<div><dt>${tr(sk,en)}</dt><dd>${txt(value)}</dd></div>`;
     const previewField=(key,sk,en,value,raw,type='text',options=[])=>{
       const label=tr(sk,en),id='passportPreview-'+key,safe=esc(String(raw??''));
@@ -844,7 +872,7 @@
       ${trial?`<aside class="passport-trial-note" data-passport-trial><strong>${tr('Skúšobný preukaz Belly','Bella’s practice record')}</strong><small>${tr('Očkovania a veterinár sú nanečisto. Zmeny ostanú v tomto náhľade do obnovenia stránky.','Vaccinations and vet details are for practice. Changes last until the page is refreshed.')}</small></aside>`:''}
       <form id="passportDogDetails" class="passport-identity-preview-form">
         <div class="passport-identity">
-          <div class="passport-details-heading"><h3 id="passportDetailsHeadingV512">${tr('Údaje psíka','Dog details')}</h3>${edit('details','Upraviť údaje psíka','Edit dog details')}</div>
+          <div class="passport-details-heading"><h3 id="passportDetailsHeadingV512">${tr('Údaje psíka','Dog details')}</h3>${edit('details','Upraviť údaje psíka','Edit dog details')}${headerActions('dog','passportDogDetails','data-preview-edit')}</div>
           <div class="passport-portrait"><div class="passport-photo"></div></div>
           <div class="passport-portrait-tools">
             <div class="passport-preview-photo-control" data-preview-edit hidden>
@@ -864,7 +892,7 @@
           ${previewField('allergies','Alergie, lieky a zdravotné obmedzenia','Allergies, medication and health restrictions',dog.allergies,dog.allergies,'textarea')}
           ${previewField('temperament','Povaha a ďalšie informácie','Temperament and other information',dog.temperament,dog.temperament,'textarea')}
         </dl></section>
-        <div class="passport-preview-edit-actions" data-preview-edit hidden><small role="status" data-passport-dog-status></small><button type="button" data-preview-cancel>${tr('Zrušiť','Cancel')}</button><button type="submit">${tr('Uložiť','Save')}</button></div>
+        <small role="status" data-preview-edit data-passport-dog-status hidden></small>
       </form>
       <section class="passport-reminders"><div class="passport-heading"><h3>${tr('Vlastné pripomienky','Personal reminders')}</h3>${edit('reminders','Upraviť pripomienky','Edit reminders')}</div>
         <small>${tr('Poznámky len v tomto zariadení, bez upozornení.','Notes on this device only, without notifications.')}</small>
@@ -892,18 +920,17 @@
       </div></section>
       <section id="passportVet" class="passport-vet-section" aria-labelledby="passportVetTitle">
         <div class="passport-heading"><h3 id="passportVetTitle">${tr('Môj veterinár','My vet')}</h3>
-          ${trial?edit('trial-vet','Upraviť veterinára','Edit vet'):`<span class="passport-vet-edit-status">
+          ${hasVet?edit('trial-vet','Upraviť veterinára','Edit vet')+headerActions('vet','passportVetForm',''):`<span class="passport-vet-edit-status">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m15 5 4 4M4 20l4-.8L20 7l-4-4L4.8 15z"/></svg>
             <small>${tr('Úprava zatiaľ nedostupná','Editing is unavailable')}</small>
           </span>`}
         </div>
         <dl class="passport-vet">${field('Názov ambulancie','Clinic name','')}${field('Adresa ambulancie','Clinic address','')}</dl>
         <p class="passport-vet-contact">${tr('Telefón ambulancie zatiaľ nie je k dispozícii.','The clinic phone number is not available yet.')}</p>
-        ${trial?`<form class="passport-trial-vet-form" hidden>
+        ${hasVet?`<form id="passportVetForm" class="passport-trial-vet-form" hidden>
           <label>${tr('Názov ambulancie','Clinic name')}<input name="name" required maxlength="150"></label>
           <label>${tr('Adresa ambulancie','Clinic address')}<input name="address" required maxlength="300"></label>
           <label>${tr('Telefón na recepciu','Reception phone')}<input name="phone" type="tel" inputmode="tel" required maxlength="30"></label>
-          <div class="passport-preview-edit-actions"><button type="button" data-trial-vet-cancel>${tr('Zrušiť','Cancel')}</button><button type="submit">${tr('Uložiť','Save')}</button></div>
         </form><small role="status" data-trial-vet-status></small>`:''}
       </section>
       ${bellaYearVisits(dog,today)}
@@ -967,8 +994,8 @@
     });
     if(trial){
       for(const btn of root.querySelectorAll('[data-passport-action]:not([data-passport-action=trial-vet])'))btn.hidden=true;
-      bindTrialVet(root,dog,trial);
     }else bindPassportReminders(root,dog);
+    if(hasVet)bindPassportVet(root,dog,trial);
     root.querySelector('[data-passport-action=details]')?.setAttribute('aria-expanded','false');
     root.querySelectorAll('[data-passport-action]:not([data-passport-action=reminders])').forEach(btn=>btn.addEventListener('click',()=>{
       if(!passportDogV500())return;
