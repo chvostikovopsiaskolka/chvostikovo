@@ -2523,6 +2523,19 @@ main[data-marketing-section-rhythm="refined"] :is(h1, h2, h3, h4, h5, h6):not(:w
 }
 
 /* Intro-visit only: existing brand ink with accessible solid controls. */
+/* Keep the required name prominent; give breed room only while editing it. */
+[data-lead-dog-step] [data-visit-dog-fields] {
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+}
+[data-lead-dog-step] [data-visit-dog-fields]:has(input[name="plemeno"]:focus) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-lead-dog-step] [data-visit-dog-fields] {
+    transition: grid-template-columns 160ms ease-out;
+  }
+}
+
 .visit-submit {
   display:inline-flex;align-items:center;justify-content:center;border-radius:999px;
   padding:.65rem 1rem;background:#b74e14;color:#fff;font:inherit;font-weight:750;

@@ -2589,7 +2589,29 @@ async function assertConversionPreflight(browser,engine) {
       const desktopColumn=page.locator('#top .home-hero-column');
       const desktopPosition=()=>desktopColumn.evaluate(el=>{const r=el.getBoundingClientRect();return [r.left,r.top+scrollY,r.width,r.height];});
       const before=width>=1024?await desktopPosition():null;
+      const dogFields=form.locator('[data-visit-dog-fields]');
+      const waitForWiderDogField=async (name)=>{
+        const id=await dogFields.locator('input[name="'+name+'"]').getAttribute('id');
+        await page.waitForFunction(({id,name})=>{
+          const input=document.getElementById(id);
+          const host=input?.closest('[data-visit-dog-fields]')?.getBoundingClientRect();
+          const fields=input?.closest('[data-visit-dog-fields]')?.querySelectorAll('input');
+          if(!host||fields?.length!==2)return false;
+          const [dog,breed]=Array.from(fields,x=>x.getBoundingClientRect());
+          return dog.left>=host.left-1&&breed.right<=host.right+1&&Math.abs(dog.top-breed.top)<2&&
+            dog.width>=64&&breed.width>=64&&(name==='pes'?dog.width>breed.width+10:breed.width>dog.width+10);
+        },{id,name},{timeout:2500});
+      };
+      await waitForWiderDogField('pes');
+      await breed.fill('Bodka');
+      await breed.press('Tab');
+      if(!await breedField.evaluate(el=>document.activeElement===el))throw Error('Optional breed not next in keyboard order');
+      await waitForWiderDogField('plemeno');
       await breedField.fill('Írsky vlkodav');
+      await breedField.press('Shift+Tab');
+      await waitForWiderDogField('pes');
+      if(await breed.inputValue()!=='Bodka'||await breedField.inputValue()!=='Írsky vlkodav')
+        throw Error('Dog field resizing lost entered values');
       await advanceLeadContact(form,'Bodka');
       if(before){
         const after=await desktopPosition();

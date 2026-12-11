@@ -1,63 +1,62 @@
 {
   "version": 2,
-  "base": "d9ea6361135a45aa5bf8ea2d5bc48a3fda2e377c",
-  "fingerprint": "13b8756321a275b47dda59a497b10890ab38c01d186dc65633c18eeba5649bfd",
+  "base": "bf3b91064d122ea3e374666479fe9a6608ad6b75",
+  "fingerprint": "cd77ae15dfcc813ca58f4b8eaa45abecb48a333bf99860283285cbe07a649443",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "SK mobile visit CTA only, unchanged desktop, EN, shared enquiry and contact; both engines verify literal label, width, tap targets and the same form/contact entry. Keep required shared browser/form gates.",
+  "scopeEvidence": "Shared short visit form: visible fields only, first step only. Both engines test focus geometry; keep the required shared browser/form gates.",
   "context": {
-    "source": "github-fallback",
-    "route": "no_route",
+    "source": "mcp",
     "project": "chvostikovo",
-    "fallbackReason": "Hive Mind returned no_route for the narrow mobile CTA change. Used canonical GitHub AGENTS and QA-SCOPE-01 plus the existing MobileDock and its browser coverage.",
-    "snapshotSha": "1527264c06830d8441ea381c61aad5ac6fce72e7",
+    "snapshotSha": "42022734bbb914d195f808b1df697ab4758a531a",
+    "route": "CHV-FORM-UI",
     "applied": [
       {
-        "reference": "QA-SCOPE-01, MobileDock existing compact row/shared form contract",
-        "decision": "Reuse the single visit and single contact trigger; change only mobile SK label and track sizes, preserve 44px targets and validate existing SK mobile/desktop plus EN routes."
+        "reference": "CHV-FORM-UI / QA-SCOPE-01 / Web and PWA release contract",
+        "decision": "Use the existing field grid and existing conversion preflight. No form-state, submission, backend, marketing or navigation change."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "1ab707e05765bfa8c6ac26bc3f0c103b233e78226c1fa006874a100a0a322c1f",
+      "digest": "4ce7116e9f60d8290be02be012aa491b74c7cf7706150bcc2f35e70c75667415",
       "status": "updated",
-      "evidence": "Fresh-production-equivalent Pages artifact verified on Chromium and Safari WebKit at 320, 375, 390 and 430 CSS px plus desktop and EN. Same near button focus/geometry and submit path; no production lead.",
+      "evidence": "The existing browser conversion preflight measures both width states, verifies keyboard order, optional breed and preserved text before advancing.",
       "securityPreserved": true,
-      "approvedContract": "Only SK mobile dock CTA gets a wider two-line introduction label and tighter gaps; no change to mobile targets, contact, consent, shared form, desktop or EN.",
+      "approvedContract": "Name is wider by default; optional breed becomes wider only while focused. Same field order and values.",
       "assertions": [
         {
-          "scenario": "SK mobile bottom nav",
-          "before": "Dock used five equal tracks, with the short action label.",
-          "after": "The exact longer caption is accessible and at least 12 CSS pixels wider than siblings; each control is at least 44 CSS pixels, in one row and without overlap or overflow."
+          "scenario": "Width versus focus on shared visit form",
+          "before": "Two equal controls compete for attention.",
+          "after": "Name is wider at rest, keyboard-focus on breed widens it, returning to name reverses widths, and entered values remain intact."
         }
       ],
       "retained": [
-        "Existing contact entry and telephone, full shared form flow, consent, attribution, deduplication, desktop and EN dock, footer and campaign guards."
+        "Existing labels, adjacency, phone step, consent, attribution, deduplication and separate puppy/application paths."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Isolated browser contexts and local Pages artifacts, blocking POST in the focused check. No real leads or mutations."
+        "evidence": "Existing local Pages browser contexts with stubbed or blocked submissions."
       }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "6eae9dd56b1f17406fac85c892334a7cf3bed452cb2d3d0bb1a0ca57e2d86ade",
       "status": "current",
-      "evidence": "Source identical to the verified current production base; pilot and CRM/phone recovery contracts are not changed."
+      "evidence": "Canonical assertions unchanged from the exact production base."
     },
     {
       "path": "supabase/tests/intro-visit-contact-recovery.sql",
       "digest": "eb3be670f3429674e887f6c30e8961ea2e3ee46a8e6e9aacf5f900fa9dc02f89",
       "status": "current",
-      "evidence": "Source identical to the verified current production base; pilot and CRM/phone recovery contracts are not changed."
+      "evidence": "Canonical assertions unchanged from the exact production base."
     },
     {
       "path": "supabase/tests/intro-visit-name-recovery.sql",
       "digest": "7fb801abf07e7a6d92b729b9d84626e7c926bb87096f8a330c9af17965b4a9fe",
       "status": "current",
-      "evidence": "Source identical to the verified current production base; pilot and CRM/phone recovery contracts are not changed."
+      "evidence": "Canonical assertions unchanged from the exact production base."
     }
   ]
 }
