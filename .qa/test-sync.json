@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "3f9d1aff01dc0086c151397cc32e6628c346022b",
-  "fingerprint": "821f288c24aeb44bec52d007f389dca1d679bac0dfd1a3b6e17680744ad14a66",
+  "fingerprint": "0c41956b00b51b36fbd24a45287857958357d192f957f95b1b2cf542d86868c9",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared PWA client changes keep full required CI. New interactions are private account-gated, without backend or API changes.",
@@ -146,9 +146,25 @@
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
-      "status": "current",
-      "digest": "3c808a06d10a5e5390d92f1dd31716f522500751d633544894d714eaf2e9cf3b",
-      "evidence": "Current fixture retained unchanged from exact v517 production base."
+      "status": "updated",
+      "digest": "872dceba261f6349b19a841a89cdd8ad38f5ae9e868553db3e264f99d2437330",
+      "evidence": "Current synthetic-auth Chromium/WebKit fixture exercises the real booking entry point, photo dialog and tray at 320/390 px for one and two dogs without writes.",
+      "securityPreserved": true,
+      "approvedContract": "Only the existing private Bella account receives equal cutout medals, pass layout, a view-only photo modal, and the calendar selection tray above the dock.",
+      "assertions": [
+        {
+          "scenario": "Count, visibility and row fit of 10/20 retained pass entries",
+          "before": "The shared 20-paw test required 10+10 even in the approved single-dog embedded pilot variant.",
+          "after": "Require 7+7+6 for 20 and 5+5 for 10 only in the single dog Bellin Overview; assert every icon is visible, non-overlapping and within the width. Preserve original 10+10 elsewhere."
+        }
+      ],
+      "retained": [
+        "Existing authorized pilot/ordinary account isolation, pass, portfolio, announcements, booking, menu, support, calendar cutoff and taxi checks."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Each dog-count and viewport combination has its own synthetic Chromium or WebKit context."
+      }
     },
     {
       "path": "tests/customer-compact-booking-v437.cjs",

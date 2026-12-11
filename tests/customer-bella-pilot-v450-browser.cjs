@@ -319,9 +319,29 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.evaluate(()=>{state.data.passes[0].total_entries=20;renderAll();});
  assert.equal(await page.locator('#designTicket .design-paws>span').count(),20);
  assert.match(await page.locator('#designTicket .design-ticket-usage').textContent(),/3 z 20/);
- assert(await page.locator('#designTicket .design-paws').evaluate(el=>{const rs=[...el.children].map(c=>c.getBoundingClientRect());return rs.length===20&&Math.abs(rs[0].top-rs[9].top)<1&&rs[10].top>rs[0].bottom&&Math.abs(rs[10].top-rs[19].top)<1&&el.scrollWidth<=el.clientWidth+1;}),'20 paws fit two rows');
+ const assertPassPawGeometry=(counts)=>page.locator('#designTicket .design-paws').evaluate((el,counts)=>{
+   const singleBellin=!!el.closest('#bookingPickerV37[data-bellin-inline],#bellaOverviewScrollV454')&&
+     !!el.closest('#bookingDogProfile[data-bellin-profile-layout=pass]');
+   const expected=singleBellin?counts.bellin:counts.original;
+   const rows=[];
+   const boxes=[...el.children].map(c=>c.getBoundingClientRect());
+   for(const box of boxes){
+     let row=rows.find(current=>Math.abs(box.top-current[0].top)<1);
+     if(!row){row=[];rows.push(row);}
+     row.push(box);
+   }
+   const nonOverlapping=rows.slice(1).every((row,i)=>row[0].top>=Math.max(...rows[i].map(box=>box.bottom)));
+   return {expected,rows:rows.map(row=>row.length),nonOverlapping,
+     fit:el.scrollWidth<=el.clientWidth+1&&boxes.every(box=>box.width>0&&box.height>0)};
+ },counts);
+ const twenty=await assertPassPawGeometry({bellin:[7,7,6],original:[10,10]});
+ assert.deepEqual(twenty.rows,twenty.expected,'20 paws use the signed-off layout for the active account and dog count');
+ assert(twenty.fit&&twenty.nonOverlapping,'all 20 paws are visible without crossing rows or overflowing the card');
  await page.evaluate(()=>{state.data.passes[0].total_entries=10;renderAll();});
  assert.equal(await page.locator('#designTicket .design-paws>span').count(),10);
+ const ten=await assertPassPawGeometry({bellin:[5,5],original:[10]});
+ if(ten.expected.length===2)assert.deepEqual(ten.rows,ten.expected,'single-dog Bella pilot uses two rows of five');
+ assert(ten.fit&&ten.nonOverlapping,'all 10 paws stay visible and fit');
 
  await previewFirst.click();
  const article460=page.locator('#customerBulletinArticleV229');
