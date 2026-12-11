@@ -241,8 +241,12 @@ async function openHomeHeroMobile(page) {
   await activateFixtureControl(entry);
   await panel.locator('[data-lead-step-form]').waitFor({state:'visible',timeout:5000});
   await page.waitForFunction(() => document.activeElement?.matches('#home-hero-interest [data-lead-form-intro][tabindex="-1"]'));
-  if(await entry.getAttribute('aria-expanded')!=='true' || await page.locator('[data-form-dialog]').count())
-    throw Error('The mobile HOME visit button must open a single inline form');
+  const visibleForms=await page.locator('#top [data-lead-step-form]:visible').count();
+  // The HOME consent notice is a nonmodal dialog and may remain open.
+  // Exclude only that notice, not form dialogs or a modal cookie settings panel.
+  const unexpectedDialogs=await page.locator('[role="dialog"]:visible:not([data-cookie-consent][aria-modal="false"])').count();
+  if(await entry.getAttribute('aria-expanded')!=='true' || visibleForms!==1 || unexpectedDialogs || await page.locator('[data-form-dialog]').count())
+    throw Error('The mobile HOME visit button must open a single inline form: '+JSON.stringify({visibleForms,unexpectedDialogs}));
   return panel;
 }
 
@@ -6644,9 +6648,6 @@ async function assertReviewCandidate(browser,engine){
               await page.locator('.mobile-dock[data-hydrated="true"]').waitFor({state:'attached'});
               await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
               const inline=(await openHomeHeroMobile(page)).locator('[data-lead-step-form]');
-              await inline.waitFor({state:'visible',timeout:5000});
-              if(await page.locator('#top [data-lead-step-form]:visible').count()!==1||await page.getByRole('dialog').count())
-                throw new Error('Mobile HOME must have one inline lead form and no dialog');
               await assertFreshCompactHomeLead(inline,'home-hero-interest');
               await advanceLeadContact(inline);
               await inline.locator('input[name="telefon"]').waitFor({state:'visible',timeout:5000});
