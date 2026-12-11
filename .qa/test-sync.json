@@ -1,67 +1,63 @@
 {
   "version": 2,
-  "base": "b862b5489f98a987b304fb134747d56f1ef6346c",
-  "fingerprint": "a3937ae2a5d63a46d49a91490cc70fda2a6a65df0bc6c53fba150d01a0c30ef0",
+  "base": "d9ea6361135a45aa5bf8ea2d5bc48a3fda2e377c",
+  "fingerprint": "13b8756321a275b47dda59a497b10890ab38c01d186dc65633c18eeba5649bfd",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Only the existing SK Home Hero presentation and entry flow change; its shared EN Hero consumer and all other forms are preserved by full required browser and form gates. Existing data, tracking and submission architecture stay unchanged.",
+  "scopeEvidence": "SK mobile visit CTA only, unchanged desktop, EN, shared enquiry and contact; both engines verify literal label, width, tap targets and the same form/contact entry. Keep required shared browser/form gates.",
   "context": {
-    "source": "mcp",
-    "route": "CHV-HERO",
+    "source": "github-fallback",
+    "route": "no_route",
     "project": "chvostikovo",
-    "snapshotSha": "5ba9aa456f7366a3540ea839215a585a35a2c5f3",
+    "fallbackReason": "Hive Mind returned no_route for the narrow mobile CTA change. Used canonical GitHub AGENTS and QA-SCOPE-01 plus the existing MobileDock and its browser coverage.",
+    "snapshotSha": "1527264c06830d8441ea381c61aad5ac6fce72e7",
     "applied": [
       {
-        "reference": "CHV-HERO, QA-SCOPE-01 and live #745 record",
-        "decision": "Use the existing form and consent fixture. Measure the actual right column and left sole link independently of mobile disclosure, including narrow and intermediate breakpoints."
+        "reference": "QA-SCOPE-01, MobileDock existing compact row/shared form contract",
+        "decision": "Reuse the single visit and single contact trigger; change only mobile SK label and track sizes, preserve 44px targets and validate existing SK mobile/desktop plus EN routes."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "67c619cffec42420881dc5cd66d2e085775efbb67cce2ab677443c7aac11ea00",
+      "digest": "1ab707e05765bfa8c6ac26bc3f0c103b233e78226c1fa006874a100a0a322c1f",
       "status": "updated",
-      "evidence": "Geometry and single visible CTA at all affected viewports; focus after disclosure, pre-consent hit target, native reachable Continue, two labelled dog fields and shared pre-existing conversion/validation.",
+      "evidence": "Fresh-production-equivalent Pages artifact verified on Chromium and Safari WebKit at 320, 375, 390 and 430 CSS px plus desktop and EN. Same near button focus/geometry and submit path; no production lead.",
       "securityPreserved": true,
-      "approvedContract": "Only SK Home differs by viewport: heading and sole Learn More link on left, always-visible lead form on right, reviews below on desktop; restored visit CTA unveils form on phone. Keep existing two labelled fields, tracking, cookies and EN disclosure.",
+      "approvedContract": "Only SK mobile dock CTA gets a wider two-line introduction label and tighter gaps; no change to mobile targets, contact, consent, shared form, desktop or EN.",
       "assertions": [
         {
-          "scenario": "Home Hero entry before interaction",
-          "before": "The phone form rendered before any action, and desktop test asserted visibility, not explicit horizontal placement.",
-          "after": "Closed mobile entry opens by the visit button; desktop verifies horizontal separation, overlaps the copy vertically, aligns title + learn link and keeps reviews below."
-        },
-        {
-          "scenario": "Consent, focus and old CTA regression",
-          "before": "Cookie preflight scrolled to an already visible form, without interacting with a control.",
-          "after": "Independent page opens the visit control with the notice still present; checks one visible form, focus and no unexpected dialog, excluding only the nonmodal cookie notice; Friendship keeps the same isolated dialog check. Cookie policy popup uses a separate fresh context from the main touch and settings test, with all assertions retained; transport remains mocked."
+          "scenario": "SK mobile bottom nav",
+          "before": "Dock used five equal tracks, with the short action label.",
+          "after": "The exact longer caption is accessible and at least 12 CSS pixels wider than siblings; each control is at least 44 CSS pixels, in one row and without overlap or overflow."
         }
       ],
       "retained": [
-        "Both engines, consent, attribution, duplicate/phone correction checks, requirements tap geometry, modal controls, photo image layout and other websites."
+        "Existing contact entry and telephone, full shared form flow, consent, attribution, deduplication, desktop and EN dock, footer and campaign guards."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Existing local/CI fixture creates isolated browser contexts and intercepts the API. No lead, contact or conversion writes to production."
+        "evidence": "Isolated browser contexts and local Pages artifacts, blocking POST in the focused check. No real leads or mutations."
       }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "6eae9dd56b1f17406fac85c892334a7cf3bed452cb2d3d0bb1a0ca57e2d86ade",
       "status": "current",
-      "evidence": "Source identical to the exact #745 production base; pilot and CRM/phone recovery contracts are not changed."
+      "evidence": "Source identical to the verified current production base; pilot and CRM/phone recovery contracts are not changed."
     },
     {
       "path": "supabase/tests/intro-visit-contact-recovery.sql",
       "digest": "eb3be670f3429674e887f6c30e8961ea2e3ee46a8e6e9aacf5f900fa9dc02f89",
       "status": "current",
-      "evidence": "Source identical to the exact #745 production base; pilot and CRM/phone recovery contracts are not changed."
+      "evidence": "Source identical to the verified current production base; pilot and CRM/phone recovery contracts are not changed."
     },
     {
       "path": "supabase/tests/intro-visit-name-recovery.sql",
       "digest": "7fb801abf07e7a6d92b729b9d84626e7c926bb87096f8a330c9af17965b4a9fe",
       "status": "current",
-      "evidence": "Source identical to the exact #745 production base; pilot and CRM/phone recovery contracts are not changed."
+      "evidence": "Source identical to the verified current production base; pilot and CRM/phone recovery contracts are not changed."
     }
   ]
 }

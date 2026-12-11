@@ -323,7 +323,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
             {skHomeSurface && <button type="button" ref={visitButtonRef} data-dock-visit-trigger aria-haspopup="dialog"
               aria-expanded={visitOpen} aria-current={activeSection === "intro_visit" ? "location" : undefined}
               onClick={() => setVisitOpen(true)} className="mobile-dock-item dock-visit-action">
-              <CalendarDays size={18} aria-hidden="true" /><span>Dohodnúť návštevu</span>
+              <CalendarDays size={18} aria-hidden="true" /><span data-dock-visit-desktop>Dohodnúť návštevu</span><span data-dock-visit-mobile>Dohodnite si bezplatnú <span>úvodnú návštevu</span></span>
             </button>}
             <button type="button" ref={contactButtonRef} data-dock-contact-trigger aria-haspopup="dialog"
               aria-expanded={contactPanel === "contact"} onClick={openContact}

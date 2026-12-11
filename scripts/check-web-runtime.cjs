@@ -2215,16 +2215,16 @@ async function assertCompactDockRow(page, expected, desktop=false) {
   const state=await nav.locator('.mobile-dock-bar').evaluate(el=>{
     const r=el.getBoundingClientRect(), shown=[...el.querySelectorAll('a,button')].filter(a=>a.getClientRects().length);
     const boxes=shown.map(a=>a.getBoundingClientRect());
-    return {labels:shown.map(a=>a.innerText.trim()),inside:r.left>=0&&r.right<=innerWidth+1&&el.scrollWidth<=el.clientWidth+1,
+    return {labels:shown.map(a=>a.innerText.replace(/\s+/g,' ').trim()),visitWidth:el.querySelector('[data-dock-visit-trigger]')?.getBoundingClientRect().width??0,maxSibling:Math.max(...shown.filter(a=>!a.hasAttribute('data-dock-visit-trigger')).map(a=>a.getBoundingClientRect().width)),inside:r.left>=0&&r.right<=innerWidth+1&&el.scrollWidth<=el.clientWidth+1,
       ownRow:boxes.every(b=>Math.abs((b.top+b.bottom-boxes[0].top-boxes[0].bottom)/2)<3&&b.width>=44&&b.height>=44),
       separated:boxes.every((b,i)=>!i||boxes[i-1].right<=b.left+1),height:r.height,contact:el.querySelector('[data-dock-contact-trigger], [data-dock-visit-trigger]')?.getAttribute('aria-haspopup'),
       reserve:parseFloat(getComputedStyle(document.body).paddingBottom)};
   });
-  if(state.labels.join('|')!==expected.join('|')||!state.inside||!state.ownRow||!state.separated||state.height>62||state.contact!=='dialog'||!desktop&&state.reserve<state.height)throw new Error('Navigation row '+JSON.stringify(state));
+  if(state.labels.join('|')!==expected.join('|')||!state.inside||!state.ownRow||!state.separated||state.height>62||state.contact!=='dialog'||!desktop&&(state.reserve<state.height||(state.visitWidth>0&&state.visitWidth<state.maxSibling+12)))throw new Error('Navigation row '+JSON.stringify(state));
 }
 
 async function assertCompactHomeMenu(page,en) {
-  await assertCompactDockRow(page,en?['Home','Prices','Contact','FAQ','More']:['Domov','Cenník','Dohodnúť návštevu','Kontakt','Viac']);
+  await assertCompactDockRow(page,en?['Home','Prices','Contact','FAQ','More']:['Domov','Cenník','Dohodnite si bezplatnú úvodnú návštevu','Kontakt','Viac']);
   const crop=await page.locator('[data-home-hero-photo] img').evaluateAll(imgs=>imgs.map(img=>getComputedStyle(img).objectPosition));
   if(crop.join('|')!=='50% 0%|50% 50%')throw new Error('Only the collies photo should use the top-biased crop: '+crop.join('|'));
   if(await page.locator('[data-home-hero-phone]').count())throw new Error('Duplicate mobile Hero phone');
