@@ -458,6 +458,11 @@ body.site-brand .mobile-dock[data-home-dock][data-one-row-dock] .mobile-dock-ite
     padding-inline: 3px;
   }
   .mobile-dock[data-sk-home-dock] [data-dock-visit-desktop] { display: none; }
+  .mobile-dock[data-one-row-dock][data-sk-home-dock] .dock-visit-action {
+    /* Keep two label lines and the icon within the existing 46px row. */
+    gap: 1px;
+    padding-block: 1px;
+  }
   .mobile-dock[data-one-row-dock][data-sk-home-dock] .dock-visit-action [data-dock-visit-mobile],
   .mobile-dock[data-one-row-dock][data-sk-home-dock] .dock-visit-action [data-dock-visit-mobile] > span {
     display: block;

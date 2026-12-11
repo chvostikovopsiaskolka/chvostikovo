@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "d9ea6361135a45aa5bf8ea2d5bc48a3fda2e377c",
-  "fingerprint": "55a3488e9aec71812f05cea5b152c984b512ecd77d4d3d8ea6cd3937f716bbd6",
+  "fingerprint": "13b8756321a275b47dda59a497b10890ab38c01d186dc65633c18eeba5649bfd",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "SK mobile visit CTA only, unchanged desktop, EN, shared enquiry and contact; both engines verify literal label, width, tap targets and the same form/contact entry. Keep required shared browser/form gates.",
