@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "b862b5489f98a987b304fb134747d56f1ef6346c",
-  "fingerprint": "23f4a95c139c49bf0ac40cb81e9adcd79ba73e4c3f9aa19e57a55c9d7dc57850",
+  "fingerprint": "bc7e6ddd41ae9de78ab694d85d7b10d35d99960ba39e3d85a3e08c4db3b8add5",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Only the existing SK Home Hero presentation and entry flow change; its shared EN Hero consumer and all other forms are preserved by full required browser and form gates. Existing data, tracking and submission architecture stay unchanged.",
@@ -20,7 +20,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "803cfa1b1db0f5794ee2aae6d7e4dce9908212344da4e8886f84a7f1726d7794",
+      "digest": "b7f448b964e5e84f6be8d36d8cd825b4fc11e21d1ff524b78dd124b82c21a257",
       "status": "updated",
       "evidence": "Geometry and single visible CTA at all affected viewports; focus after disclosure, pre-consent hit target, native reachable Continue, two labelled dog fields and shared pre-existing conversion/validation.",
       "securityPreserved": true,
@@ -34,7 +34,7 @@
         {
           "scenario": "Consent, focus and old CTA regression",
           "before": "Cookie preflight scrolled to an already visible form, without interacting with a control.",
-          "after": "Independent page opens the visit control with the notice still present; checks one visible form, focus and no unexpected dialog, excluding only the nonmodal cookie notice; checkout transport remains mocked."
+          "after": "Independent page opens the visit control with the notice still present; checks one visible form, focus and no unexpected dialog, excluding only the nonmodal cookie notice; Friendship keeps the same isolated dialog check without relaxing full application fields, size or close; transport remains mocked."
         }
       ],
       "retained": [

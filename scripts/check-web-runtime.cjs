@@ -230,6 +230,11 @@ async function assertHomeHeroDesktop(page) {
   if(!layout)throw Error('Desktop HOME must keep heading + Learn More on the left, live form on the right, and reviews below');
 }
 
+function modalDialogsOutsideNotice(page) {
+  // A nonmodal consent banner must not be mistaken for an overlay.
+  return page.locator('[role="dialog"]:visible:not([data-cookie-consent][aria-modal="false"])');
+}
+
 async function openHomeHeroMobile(page) {
   const entry = page.locator('#top [data-home-hero-interest-cta]');
   const panel = page.locator('#top #home-hero-interest');
@@ -242,9 +247,7 @@ async function openHomeHeroMobile(page) {
   await panel.locator('[data-lead-step-form]').waitFor({state:'visible',timeout:5000});
   await page.waitForFunction(() => document.activeElement?.matches('#home-hero-interest [data-lead-form-intro][tabindex="-1"]'));
   const visibleForms=await page.locator('#top [data-lead-step-form]:visible').count();
-  // The HOME consent notice is a nonmodal dialog and may remain open.
-  // Exclude only that notice, not form dialogs or a modal cookie settings panel.
-  const unexpectedDialogs=await page.locator('[role="dialog"]:visible:not([data-cookie-consent][aria-modal="false"])').count();
+  const unexpectedDialogs=await modalDialogsOutsideNotice(page).count();
   if(await entry.getAttribute('aria-expanded')!=='true' || visibleForms!==1 || unexpectedDialogs || await page.locator('[data-form-dialog]').count())
     throw Error('The mobile HOME visit button must open a single inline form: '+JSON.stringify({visibleForms,unexpectedDialogs}));
   return panel;
@@ -6715,7 +6718,7 @@ async function assertReviewCandidate(browser,engine){
               const toggle=application.locator('#home-friendship-application');
               await activateFixtureControl(toggle);
               await application.locator('input[name="pes"]').waitFor({state:'visible',timeout:5000});
-              if(!await application.locator('input[name="pes"]').isVisible() || await application.locator('[data-lead-step-form]').count() || await page.getByRole('dialog').count()) throw new Error('Friendship must expand the existing application in-place');
+              if(!await application.locator('input[name="pes"]').isVisible() || await application.locator('[data-lead-step-form]').count() || await modalDialogsOutsideNotice(page).count() || await page.locator('[data-form-dialog]').count()) throw new Error('Friendship must expand the existing application in-place');
               const fits=await application.evaluate(el=>{const b=el.getBoundingClientRect();return b.width<=innerWidth-16 && el.scrollWidth<=el.clientWidth+2 && (innerWidth<1024 || b.width>=800);});
               if(!fits)throw new Error('Inline application responsive width incorrect');
               await activateFixtureControl(toggle);
