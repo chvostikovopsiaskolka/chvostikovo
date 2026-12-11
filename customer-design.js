@@ -270,6 +270,8 @@
       }else if(badge)(meter||paws||usageRow).after(badge);
     }
     if(material)root.prepend(material);
+    if(embed&&progress)decorateBellinCutout(root,progress.level==='red'?'expired':progress.level==='yellow'?'soon':'valid');
+    else{delete root.dataset.bellinCutout;delete root.dataset.bellinSide;}
   }
   // A locale switch doesn't change the account data; repaint just its pass presentation.
   window.customerDesignRefreshLocaleV420=()=>{if(state.data){ticket();vaccineRenewalCardV470();if(byId('dogDetailsModal')?.dataset.mode==='vaccinations')updateVaccinationStatusesV96();}};
@@ -866,6 +868,7 @@
     byId('bookingDockDogV485')?.setAttribute('aria-current','page');
     title.focus({preventScroll:true});
     updatePassportPortrait(root.querySelector('.passport-photo'),dog);
+    root.querySelectorAll('.passport-vaccine').forEach(node=>decorateBellinCutout(node,node.dataset.status));
     root.querySelectorAll('[data-passport-vaccine]').forEach(btn=>btn.onclick=()=>{
       const current=passportDogV500();
       if(current?.id===dog.id)showPassportVaccineV503(passportVaccineEntriesV503(current,bratislavaToday()).find(item=>item.key===btn.dataset.passportVaccine));
@@ -1085,6 +1088,46 @@
     node.hidden=!text;
     if(node.textContent!==text)node.textContent=text;
   }
+  // Presentation only. The border is one vector with an actual concave notch.
+  let bellinCutoutResize;
+  function observeBellinCutout(node){
+    if(typeof ResizeObserver!=='function')return;
+    bellinCutoutResize??=new ResizeObserver(entries=>{
+      for(const {target} of entries){
+        if(!target.isConnected){bellinCutoutResize.unobserve(target);continue;}
+        drawBellinCutout(target);
+      }
+    });
+    bellinCutoutResize.observe(node);
+  }
+  const bellinCutoutShape='<svg class="bellin-cutout-shape" aria-hidden="true" focusable="false"><path/></svg>';
+  const bellinCutoutSymbols={
+    valid:'<path d="m4 10 4 4 8-8"/>',
+    soon:'<path d="M10 3 2 17h16L10 3Z M10 8v4 M10 14.5h.01"/>',
+    expired:'<path d="M10 4v8 M10 15.5h.01"/>',
+    pending:'<circle cx="10" cy="10" r="7"/><path d="M10 6v4l3 2"/>',
+    missing:'<path d="M6 10h8"/>'
+  };
+  function drawBellinCutout(node){
+    const vector=node.querySelector(':scope > .bellin-cutout-shape'),path=vector?.firstElementChild;
+    const w=node.clientWidth,h=node.clientHeight;
+    if(!path||w<45||h<38)return;
+    const tiny=node.dataset.bellinCutout==='action'||node.id==='designTicket',n=tiny?27:34,r=tiny?10:13;
+    const d=`M ${n+12} 1 H ${w-r-1} Q ${w-1} 1 ${w-1} ${r+1} V ${h-r-1} Q ${w-1} ${h-1} ${w-r-1} ${h-1} H ${r+1} Q 1 ${h-1} 1 ${h-r-1} V ${n+12} Q 1 ${n+2} 11 ${n+2} C ${n-1} ${n+3} ${n+2} ${n-4} ${n+2} 11 Q ${n+2} 1 ${n+12} 1 Z`;
+    vector.setAttribute('viewBox',`0 0 ${w} ${h}`);
+    path.setAttribute('d',d);
+    path.setAttribute('transform',node.dataset.bellinSide==='end'?`translate(${w} 0) scale(-1 1)`:'');
+  }
+  function decorateBellinCutout(node,tone,side='start'){
+    node.dataset.bellinCutout=tone;
+    node.dataset.bellinSide=side;
+    if(!node.querySelector(':scope > .bellin-cutout-shape')){
+      node.insertAdjacentHTML('afterbegin',bellinCutoutShape);
+      if(tone!=='action')node.insertAdjacentHTML('beforeend',`<span class="bellin-state-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${bellinCutoutSymbols[tone]}</svg></span>`);
+      observeBellinCutout(node);
+    }
+    drawBellinCutout(node);
+  }
   function syncBellaOverviewMessage(){
     const profile=byId('bookingDogProfile');
     const dual=profile?.classList.contains('dual-dog-v241');
@@ -1097,21 +1140,21 @@
     profile.dataset.bellinProfileLayout=dual?'multi':hasPass?'pass':'single';
     if(!actions){
       actions=document.createElement('div');actions.id='bellaOverviewActions';
-      actions.innerHTML='<button id="bellaOverviewPassport" type="button"><svg aria-hidden="true"><use href="#ci-file"/></svg><span></span></button>'
-        +'<button id="bellaOverviewMessages" type="button"><svg aria-hidden="true"><use href="#ci-message"/></svg><span></span><b data-bellin-message-hours hidden aria-hidden="true"></b><i hidden aria-hidden="true"></i></button>';
+      actions.innerHTML='<button id="bellaOverviewPassport" type="button"><span class="bellin-action-icon" aria-hidden="true"><svg aria-hidden="true"><use href="#ci-file"/></svg></span><span class="bellin-action-label"></span></button>'
+        +'<button id="bellaOverviewMessages" type="button"><span class="bellin-action-icon" aria-hidden="true"><svg aria-hidden="true"><use href="#ci-message"/></svg></span><span class="bellin-action-label"></span><b data-bellin-message-hours hidden aria-hidden="true"></b><i hidden aria-hidden="true"></i></button>';
       actions.firstElementChild.addEventListener('click',()=>openPassportV500());
       actions.lastElementChild.addEventListener('click',()=>openCustomerChat());
     }
     if(actions.parentElement!==host)host.append(actions);
     const tr=passportCopyV500,chat=byId('bellaOverviewMessages'),badge=chat.lastElementChild;
-    actions.firstElementChild.querySelector('span').textContent=tr('Preukaz psíka','Dog record');
     let phone=byId('bellaOverviewPhone');
-    if(!phone){phone=document.createElement('a');phone.id='bellaOverviewPhone';phone.href=document.querySelector('.call-card[href^=tel]')?.getAttribute('href')||'tel:+421951069395';phone.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2c-3-1.2-5.8-4-7-7l2-2-2-5Z"/></svg><span></span>';actions.append(phone);}
+    if(!phone){phone=document.createElement('a');phone.id='bellaOverviewPhone';phone.href=document.querySelector('.call-card[href^=tel]')?.getAttribute('href')||'tel:+421951069395';phone.innerHTML='<span class="bellin-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2c-3-1.2-5.8-4-7-7l2-2-2-5Z"/></svg></span><span class="bellin-action-label"></span>';actions.append(phone);}
     phone.lastElementChild.textContent=tr('Zavolajte nám','Call us');
     const unread=(state.data?.messages||[]).filter(message=>message.sender_role==='staff'&&!message.read_at).length;
-    actions.firstElementChild.querySelector('span').textContent=tr('Preukaz psíka','Dog record');
+    actions.firstElementChild.querySelector('.bellin-action-label').textContent=tr('Preukaz psíka','Dog record');
     actions.firstElementChild.setAttribute('aria-label',tr('Preukaz psíka','Dog record'));
-    chat.querySelector('span').textContent=tr('Napíšte nám správu','Message us');
+    chat.querySelector('.bellin-action-label').textContent=tr(dual||hasPass?'Napíšte nám':'Napíšte nám správu','Message us');
+    for(const btn of actions.children)decorateBellinCutout(btn,'action');
     chat.dataset.unread=String(unread);
     syncBellaMessagingHours();
     badge.textContent=unread>99?'99+':String(unread);badge.hidden=!unread;
@@ -1729,6 +1772,14 @@
           if(list){edit.setAttribute('hidden','');bellaReservationActions(card,entryRows,multi);}
           else{edit.removeAttribute('hidden');card.querySelector('.bella-booking-actions')?.remove();}
         }
+        if(pilot){
+          decorateBellinCutout(card,status==='approved'?'valid':status==='pending'?'pending':'expired',list?'end':'start');
+          const symbol=card.querySelector(':scope > .bellin-state-icon');
+          symbol.removeAttribute('aria-hidden');symbol.setAttribute('role','img');
+          symbol.setAttribute('aria-label',status==='approved'?passportCopyV500('Potvrdená rezervácia','Confirmed booking'):
+            status==='pending'?passportCopyV500('Čaká na schválenie','Pending approval'):passportCopyV500('Zamietnutá rezervácia','Declined booking'));
+        }
+        else{delete card.dataset.bellinCutout;delete card.dataset.bellinSide;}
         if(carousel.children[i]!==card)carousel.insertBefore(card,carousel.children[i]||null);
         if(approved){
           const rows=friends(date).slice(0,5),strip=card.querySelector('.design-friend-strip');

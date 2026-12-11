@@ -4141,7 +4141,7 @@ html[data-bella-redesign].customer-design #bookingTab:has(>#bellaOverviewScrollV
 }
 html[data-bella-redesign].customer-design #bookingTab:has(>#bellaOverviewScrollV454>[data-bellin-inline]) #bookingDogProfile[data-bellin-profile-layout]>#bellaOverviewActions :is(a,button){
  position:relative;grid-area:auto!important;max-width:none;aspect-ratio:auto;justify-content:center!important;
- flex-direction:column;text-align:center;line-height:1.15;justify-self:stretch;align-self:stretch;min-height:56px!important;overflow-wrap:anywhere;font-family:inherit!important;font-weight:750!important;
+ flex-direction:row;text-align:start;line-height:1.15;justify-self:stretch;align-self:stretch;min-height:56px!important;overflow-wrap:anywhere;font-family:inherit!important;font-weight:750!important;
 }
 html[data-bella-redesign] #bookingDogProfile[data-bellin-profile-layout]>#bellaOverviewActions [data-bellin-message-hours]{
  position:absolute;inset:5px 5px auto auto;
@@ -4159,3 +4159,65 @@ html[data-bella-redesign] #bookingDogProfile[data-bellin-profile-layout] #bellaO
 #supportChatModalV52[data-bellin-aria-chat] #supportChatStaffAvatarV180{border-radius:50%}
 #supportChatModalV52[data-bellin-aria-chat] .bellin-chat-welcome{display:flex;align-items:center;gap:8px}
 #supportChatModalV52[data-bellin-aria-chat] .bellin-chat-welcome img{width:32px;height:32px;border-radius:50%;object-fit:cover;flex:none}
+
+/* Bella overview only: shared icon treatment for passport, message and phone. */
+html[data-bella-redesign] #bellaOverviewActions .bellin-action-icon{
+ display:grid;place-items:center;inline-size:23px;block-size:23px;flex:0 0 23px;
+ border-radius:50%;background:var(--chv-card);color:var(--chv-ink);
+ box-shadow:inset 0 0 0 1px var(--chv-edge);
+}
+html[data-bella-redesign] #bellaOverviewActions .bellin-action-label{
+ min-inline-size:0;max-inline-size:100%;overflow-wrap:normal;
+}
+html[data-bella-redesign] #bookingTab:has(>#bellaOverviewScrollV454>[data-bellin-inline]) #bellaOverviewActions .bellin-action-icon svg{
+ inline-size:14px!important;block-size:14px!important;
+}
+@media(max-width:350px){
+ html[data-bella-redesign] #bellaOverviewActions .bellin-action-icon{
+  inline-size:19px;block-size:19px;flex-basis:19px;
+ }
+}
+
+/* Bella only: icon sits beside a cut-out border, not inside the painted card. */
+html[data-bella-redesign] [data-bellin-cutout]{--bellin-cutout-ink:var(--chv-success);--bellin-cutout-fill:var(--chv-card);position:relative;isolation:isolate}
+html[data-bella-redesign] [data-bellin-cutout=soon],html[data-bella-redesign] [data-bellin-cutout=pending]{--bellin-cutout-ink:var(--chv-warning)}
+html[data-bella-redesign] [data-bellin-cutout=expired]{--bellin-cutout-ink:var(--chv-error)}
+html[data-bella-redesign] [data-bellin-cutout=missing]{--bellin-cutout-ink:var(--chv-muted)}
+html[data-bella-redesign] .bellin-cutout-shape{position:absolute;inset:0;width:100%!important;height:100%!important;pointer-events:none;z-index:-1;overflow:visible}
+html[data-bella-redesign] .bellin-cutout-shape path{fill:var(--bellin-cutout-fill);stroke:var(--bellin-cutout-ink);stroke-width:1.15;vector-effect:non-scaling-stroke}
+html[data-bella-redesign].customer-design :is(#bookingTab,#customerPassportV500) :is(.passport-vaccine,.design-visit-card,#designTicket)[data-bellin-cutout],
+html[data-bella-redesign].customer-design #bookingTab:has(>#bellaOverviewScrollV454>[data-bellin-inline]) #bellaOverviewActions [data-bellin-cutout]{
+ background:transparent!important;border-color:transparent!important;box-shadow:none!important;
+}
+html[data-bella-redesign] .bellin-state-icon,html[data-bella-redesign] #bellaOverviewActions .bellin-action-icon{
+ display:grid;place-items:center;position:absolute;inset:2px auto auto 2px;inline-size:26px;block-size:26px;
+ border-radius:50%;background:var(--bellin-cutout-ink);color:var(--chv-card);pointer-events:none;
+}
+html[data-bella-redesign] .bellin-state-icon svg{width:17px;height:17px}
+html[data-bella-redesign] [data-bellin-side=end]>.bellin-state-icon{inset-inline: auto 2px}
+html[data-bella-redesign] #bellaOverviewActions [data-bellin-cutout]{--bellin-cutout-ink:var(--chv-progress);--bellin-cutout-fill:var(--chv-raised)}
+html[data-bella-redesign] #bellaOverviewActions [data-bellin-cutout] .bellin-action-icon{inline-size:22px;block-size:22px}
+html[data-bella-redesign].customer-design #bookingTab:has(>#bellaOverviewScrollV454>[data-bellin-inline]) #bookingDogProfile #bellaOverviewActions [data-bellin-cutout]{
+ min-height:47px!important;padding-inline:34px 3px!important;justify-content:flex-start!important;
+}
+html[data-bella-redesign] #designTicket[data-bellin-cutout] .bellin-state-icon{inline-size:22px;block-size:22px}
+html[data-bella-redesign] #designTicket[data-bellin-cutout] .design-ticket-head{padding-inline-start:24px}
+html[data-bella-redesign] #designTicket[data-bellin-cutout] .design-ticket-head h2>svg{display:none}
+html[data-bella-redesign] #customerPassportV500 .passport-vaccine[data-bellin-cutout]{padding:12px 10px 9px;margin-block:8px}
+html[data-bella-redesign] #customerPassportV500 .passport-vaccine[data-bellin-cutout] .passport-vaccine-head{padding-inline-start:36px}
+html[data-bella-redesign] #designNearest .design-visit-card[data-bellin-cutout][data-bellin-side=start] .design-nearest-head{padding-inline-start:34px}
+html[data-bella-redesign] #designNearest .design-visit-card[data-bellin-cutout][data-bellin-side=end] .design-nearest-head{padding-inline-end:37px}
+html[data-bella-redesign] #designNearest .design-visit-card[data-bellin-cutout] .bella-booking-check{display:none}
+html[data-bella-redesign].customer-design #bookingTab:has(>#bellaOverviewScrollV454>[data-bellin-inline]) #bellaOverviewActions [data-bellin-cutout]>.bellin-cutout-shape{
+ width:100%!important;height:100%!important;stroke:none;fill:none;overflow:visible;
+}
+/* The original surface must not paint square pixels behind the cutout. */
+html[data-bella-redesign].customer-design #bookingTab #bookingDogProfile[data-passport-overview]>#designTicket.passport-embedded-pass[data-bellin-cutout]{
+ background:transparent!important;border-color:transparent!important;box-shadow:none!important;
+}
+html[data-bella-redesign] #designTicket[data-bellin-cutout]>.lg-v3-material{display:none!important}
+html[data-bella-redesign].customer-design #bookingTab #designNearest.design-nearest .design-visit-card[data-bella-card][data-status][data-bellin-cutout]:not(.design-visit-empty){
+ background:transparent!important;border-color:transparent!important;box-shadow:none!important;
+}
+html[data-bella-redesign][data-bella-screen=reservations] #designNearest [data-bellin-cutout=valid]{--bellin-cutout-fill:var(--bella-booked-tint)}
+html[data-bella-redesign][data-bella-screen=reservations] #designNearest [data-bellin-cutout=pending]{--bellin-cutout-fill:var(--bella-pending-tint)}

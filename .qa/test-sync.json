@@ -1,15 +1,15 @@
 {
   "version": 1,
   "base": "1806cde5b86c97e723b294b4db5f1e52b31342e7",
-  "fingerprint": "e59992f6b78df16f8d645d879be92b807a3acee56ba29551dbd836a1d267ab6d",
+  "fingerprint": "d94a7dc797d210c8c0b63c5402e01ae552768b7a480391a9d78609ce85309895",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared announcement render entry with private-only branch, client release markers, Bellin dock CSS and geometry test. Preserve required full CI and all existing public behavior.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "875cd08d7104d5e2f29257967d9d867cc195e704",
-    "route": "CHV-MESSAGES",
+    "snapshotSha": "acf98e86ccd468b7f572a24313754bf4c200773c",
+    "route": "QA-CI",
     "applied": [
       {
         "reference": "QA-SCOPE-01 and APP-01",
@@ -150,8 +150,13 @@
       "digest": "3c808a06d10a5e5390d92f1dd31716f522500751d633544894d714eaf2e9cf3b",
       "evidence": "Existing isolated Chromium/WebKit fixtures assert profile/notice/calendar order, horizontal fit, nested scrolling, menu, all pass variants, chat schedule boundaries, and ordinary-account isolation.",
       "securityPreserved": true,
-      "approvedContract": "Authorized Bellin pilot keeps one vertical scroll, puts the profile first, supports one/two dogs and active 10/20-entry passes, and dresses existing support chat with a local introduction.",
+      "approvedContract": "Authorized Bellin pilot keeps one vertical scroll, puts the profile first, supports one/two dogs and active 10/20-entry passes, dresses existing support chat with a local introduction, and uses actual border cutouts for shortcuts, passes, reservations and vaccinations.",
       "assertions": [
+        {
+          "scenario": "Rounded card cutouts at 320 and 390 px",
+          "before": "The status or action glyph sat over a rectangular painted tile.",
+          "after": "A real concave SVG border leaves the glyph outside the fill; public accounts have no private cutouts. Reservation colors and accessible labels, shortcut hit areas and vaccination states are verified."
+        },
         {
           "scenario": "Overview placement under scroll and refresh",
           "before": "The v516 profile was fixed at the bottom, and the rotated decoration in the reservations card created a real 7px overflow in WebKit.",
@@ -599,11 +604,16 @@
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
       "status": "updated",
-      "digest": "706a8047e09d28749695fc3f4345e210439a0cce27ebda4eb4961e33af61d73a",
+      "digest": "8dfe178b7fc08abf387433f1a7b59b369590f8085b261bd742ddd4672e8b3c32",
       "evidence": "Existing isolated Chromium/WebKit fixtures assert profile/notice/calendar order, horizontal fit, nested scrolling, menu, all pass variants, chat schedule boundaries, and ordinary-account isolation.",
       "securityPreserved": true,
-      "approvedContract": "Authorized Bellin pilot keeps one vertical scroll, puts the profile first, supports one/two dogs and active 10/20-entry passes, and dresses existing support chat with a local introduction.",
+      "approvedContract": "Authorized Bellin pilot keeps one vertical scroll, puts the profile first, supports one/two dogs and active 10/20-entry passes, dresses existing support chat with a local introduction, and uses actual border cutouts for shortcuts, passes, reservations and vaccinations.",
       "assertions": [
+        {
+          "scenario": "Rounded card cutouts at 320 and 390 px",
+          "before": "The status or action glyph sat over a rectangular painted tile.",
+          "after": "A real concave SVG border leaves the glyph outside the fill; public accounts have no private cutouts. Reservation colors and accessible labels, shortcut hit areas and vaccination states are verified."
+        },
         {
           "scenario": "Overview placement under scroll and refresh",
           "before": "The v516 profile was fixed at the bottom, and the rotated decoration in the reservations card created a real 7px overflow in WebKit.",
