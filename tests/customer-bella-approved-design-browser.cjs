@@ -34,9 +34,29 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const modalProof=async(name)=>{if(capture)await page.screenshot({path:process.env.BELLA_SHOT_DIR+'/'+name+'.png',animations:'disabled'});};
  const tr=(selector)=>page.locator(selector);
  const visible=(selector)=>tr(selector).first().waitFor({state:'visible',timeout:4500});
+ const cutout=async(selector,tone,side='start')=>{
+   const tile=tr(selector).first();
+   await tile.locator(':scope > .bellin-cutout-shape path[d]').waitFor({state:'attached',timeout:4500});
+   const checks=await tile.evaluate((node,[tone,side])=>{
+     const path=node.querySelector(':scope > .bellin-cutout-shape path');
+     const symbol=node.querySelector(':scope > :is(.bellin-state-icon,.bellin-action-icon)');
+     const rect=symbol.getBoundingClientRect(),box=node.getBoundingClientRect();
+     const x=rect.left+rect.width/2-box.left,y=rect.top+rect.height/2-box.top;
+     const localX=side==='end'?node.clientWidth-x:x;
+     return {tone:node.dataset.bellinCutout===tone,side:node.dataset.bellinSide===side,
+       concave:path.getAttribute('d').includes(' C ')&&!path.isPointInFill(new DOMPoint(localX,y)),
+       body:path.isPointInFill(new DOMPoint(node.clientWidth/2,node.clientHeight/2)),
+       color:getComputedStyle(path).stroke===getComputedStyle(symbol).backgroundColor,
+       transparent:getComputedStyle(node).backgroundColor==='rgba(0, 0, 0, 0)',
+       position:side==='end'?x>node.clientWidth/2:x<node.clientWidth/2};
+   },[tone,side]);
+   assert(Object.values(checks).every(Boolean),selector+' rounded cutout: '+JSON.stringify(checks));
+ };
+
  await page.evaluate(()=>{window.__calendarTestNowV442='2026-12-09T08:15:00Z';state.data.dogs[0].birth_date='2023-12-09';state.data.dogs[0].breed='Border kólia';state.data.availability.days=Array.from({length:42},(_,i)=>{const d=new Date(Date.UTC(2026,11,7+i));return {date:d.toISOString().slice(0,10),capacity:10,occupied:3,available:7,bookings_open:d.getUTCDay()>0&&d.getUTCDay()<6,dogs:[{dog_id:95,name:'Testovací škôlkar',photo_url:'https://inbox.fixture/storage/fixture-dog.png?friend=1'}]}}).filter(d=>{const weekday=new Date(d.date+'T12:00:00Z').getUTCDay();return weekday>0&&weekday<6});state.data.availability.opening_preview=state.data.availability.days.filter(d=>d.date.startsWith('2027-01-')).map(({date,bookings_open})=>({date,bookings_open}));renderAll();});
  assert.equal(await tr('html').getAttribute('data-bella-redesign'),null);
  assert.equal(await tr('#bellaReservationsDock').count(),0);
+ assert.equal(await tr('[data-bellin-cutout],.bellin-state-icon').count(),0,'ordinary account has no private cutouts');
  assert.equal(await tr('html').evaluate(el=>getComputedStyle(el).getPropertyValue('--chv-page').trim()),'','ordinary account cannot activate pilot palette');
  if(dogs===1){
    await page.evaluate(()=>{
@@ -59,7 +79,15 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    assert.equal(await publicDate.locator('.validity-left-v503').evaluate(el=>getComputedStyle(el).visibility),'visible');
    await page.emulateMedia({reducedMotion:'no-preference'});
  }
- await page.evaluate(()=>{state.session.user.id='synthetic-overview-owner';renderAll();});
+ await page.evaluate(()=>{state.data.chat_staff_phone='+421 951 069 395';state.data.messages=[{id:31,body:'Skúška <správy>',sender_role:'customer',created_at:new Date().toISOString()}];openCustomerChat();});
+ await visible('#supportChatModalV52');
+ assert.equal(await tr('#supportChatTitleV52').innerText(),'Chvostíkovo');
+ assert.equal(await tr('#supportChatCallV182').getAttribute('href'),'tel:+421951069395');
+ assert.equal(await tr('[data-bellin-chat-welcome]').count(),0);
+ assert.equal(await tr('#supportMessageThreadV52 [data-message-id="31"] p').innerText(),'Skúška <správy>');
+ await tr('#supportChatCloseV52').tap();
+ await tr('#supportChatModalV52').waitFor({state:'hidden',timeout:4500});
+ await page.evaluate(()=>{state.data.messages=[];state.session.user.id='synthetic-overview-owner';renderAll();});
  await visible('#bellaReservationsDock');await visible('#bellaOverviewMessages');await visible('#bookingTab > #bellaOverviewScrollV454 > #bookingPickerV37[data-bellin-inline]');
  assert.equal(await tr('.customer-winter-lights-v479:visible').count(),0,'Bellin Overview has no winter light strand');
  assert.equal(await tr('#designWeekDeadline').isVisible(),false,'pilot gate immediately suppresses the Sunday promo');
@@ -100,15 +128,55 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const restingDock=await tr('.bottom-nav').boundingBox();
  assert.equal(await tr('#customerPassportOverviewV501').count(),0);
  assert.equal(await tr('#bookingDogProfile #bellaOverviewMessages').count(),1);
- if(dogs===1)assert(await page.evaluate(()=>{
-   const avatar=$('bookingDogAvatar'),photo=avatar.getBoundingClientRect(),profile=$('bookingDogProfile').getBoundingClientRect();
-   const name=$('bookingDogName').getBoundingClientRect(),pass=$('designTicket').getBoundingClientRect();
-   const record=$('bellaOverviewPassport').getBoundingClientRect(),chat=$('bellaOverviewMessages').getBoundingClientRect();
-   const css=getComputedStyle(avatar);
-   return photo.width>100&&photo.height>=110&&record.left>=photo.right&&chat.left>=photo.right&&record.bottom<=chat.top
-     &&css.borderTopWidth==='1px'&&css.maskImage==='none'
-     &&name.left>=photo.left&&name.right<=photo.right&&name.top>photo.top&&name.bottom<=photo.bottom&&pass.bottom<=photo.top&&getComputedStyle($('bookingDogName')).color==='rgb(255, 255, 255)';
- }), 'the lightly framed portrait contains the white name, with the active pass above the portrait');
+ const layoutState=()=>page.evaluate(()=>{
+   const root=$('bookingDogProfile'),sc=$('bellaOverviewScrollV454'),box=root.getBoundingClientRect();
+   const rect=e=>e?.getBoundingClientRect().toJSON()||null, photos=[...root.querySelectorAll('.dual-dog-photo-v254')].map(rect);
+   const portrait=rect($('bookingDogAvatar')),pass=rect($('designTicket')),actions=[...root.querySelectorAll('#bellaOverviewActions :is(a,button)')].map(rect);
+   return {layout:root.dataset.bellinProfileLayout,first:sc.firstElementChild===root,profile:box.toJSON(),portrait,pass,actions,photos,
+     paws:root.querySelectorAll('#designTicket .design-paws span').length,meter:!!root.querySelector('#designTicket [role="progressbar"]'),
+     phoneFont:getComputedStyle($('bellaOverviewPhone')).fontFamily===getComputedStyle($('bellaOverviewMessages')).fontFamily};
+ });
+ const setPass=count=>page.evaluate(n=>{
+   state.data.passes=n?[{id:81,dog_id:1,status:'active',used_entries:3,total_entries:n,valid_from:'2026-11-03',valid_until:'2026-12-23'}]:[];
+   renderAll();
+ },count);
+ for(const count of [0,20,10]){
+   await setPass(count);
+   await page.waitForFunction(([n,d])=>$('bookingDogProfile').dataset.bellinProfileLayout===(d>1?'multi':n?'pass':'single')&&$('bookingDogProfile').querySelectorAll('#designTicket .design-paws span').length===n,[count,dogs]);
+   const p=await layoutState();
+   assert(p.first&&p.phoneFont&&p.actions.length===3&&p.actions.every(r=>r.height>=44&&r.left>=p.profile.left-1&&r.right<=p.profile.right+1),JSON.stringify(p));
+   assert(await tr('#bellaOverviewActions :is(a,button)').evaluateAll(items=>items.every(item=>{
+     const icon=item.querySelector('.bellin-action-icon'),label=item.querySelector('.bellin-action-label');
+     if(!icon||!label)return false;
+     const a=icon.getBoundingClientRect(),b=label.getBoundingClientRect(),tile=item.getBoundingClientRect();
+     return a.right<=b.left&&b.right<=tile.right&&a.width===a.height&&getComputedStyle(icon).borderRadius==='50%';
+   })),'all three action icons are circular and precede the text without overflow');
+   for(const id of ['Passport','Messages','Phone'])await cutout('#bellaOverview'+id,'action');
+   if(count)await cutout('#designTicket','valid');
+   assert.equal(p.paws,count);
+   if(dogs===2){
+     assert(p.photos.length===2&&Math.abs(p.photos[0].top-p.photos[1].top)<2&&p.photos[0].right<=p.photos[1].left,JSON.stringify(p));
+     if(count)assert(p.pass.top>=p.photos[0].bottom-1&&p.actions[0].top>=p.pass.bottom-1&&p.meter,JSON.stringify(p));
+     else assert(p.actions[0].top>=p.photos[0].bottom-1,JSON.stringify(p));
+   }else if(count){
+     assert(p.portrait.right<=p.pass.left+1&&Math.abs(p.portrait.top-p.pass.top)<2&&p.actions[0].top>=p.pass.bottom-1&&p.meter,JSON.stringify(p));
+   }else assert(!p.pass&&p.actions.every((r,i)=>r.left>=p.portrait.right-1&&(!i||r.top>=p.actions[i-1].bottom-1)),JSON.stringify(p));
+ }
+ for(const [now,on] of [['2026-12-09T05:59:00Z',false],['2026-12-09T06:00:00Z',true],['2026-12-09T18:59:00Z',true],['2026-12-09T19:00:00Z',false]]){
+   await page.evaluate(value=>{window.__calendarTestNowV442=value;renderAll();},now);
+   assert.equal(await tr('[data-bellin-message-hours]').isVisible(),on);
+ }
+ await page.evaluate(()=>{window.__calendarTestNowV442='2026-12-09T08:15:00Z';state.data.chat_staff_phone='+421 951 069 395';renderAll();});
+ await tr('#bellaOverviewMessages').tap();
+ await visible('#supportChatModalV52[data-bellin-aria-chat]');
+ assert.equal(await tr('#supportChatTitleV52').innerText(),'Aria z Chvostíkova');
+ assert.match(await tr('#supportChatStaffAvatarV180 img').getAttribute('src'),/customer-aria-welcome-v478/);
+ assert.equal(await tr('#supportChatCallV182').isVisible(),false);
+ assert.equal(await tr('#supportChatCallV182').getAttribute('href'),null);
+ assert.match(await tr('#supportMessageThreadV52 [data-bellin-chat-welcome]').innerText(),/Ahoj! Potrebuješ poradiť/);
+ assert.equal(await page.evaluate(()=>state.data.messages.length),0,'greeting is not a real or stored staff message');
+ await tr('#supportChatCloseV52').tap();
+ await tr('#supportChatModalV52').waitFor({state:'hidden',timeout:4500});
  await page.evaluate(()=>{
    state.data.notifications=[{id:790,entity_id:81,notification_type:'pass_expiry',event_key:'pass_expiry:81:2026-12-23:14',title:'Permanentka končí',body:'Vyberte termín.'}];
    renderNotifications();
@@ -138,7 +206,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.deepEqual(await tr('.bottom-nav').boundingBox(),restingDock,'Aria does not move the dock');
  assert(await aria.evaluate(host=>{
    const face=host.querySelector('img').getBoundingClientRect(),bubble=host.querySelector('.bella-aria-bubble').getBoundingClientRect(),profile=document.querySelector('#bookingDogProfile').getBoundingClientRect();
-   return face.right<=bubble.left&&bubble.right<=innerWidth&&face.bottom<=profile.top+1;
+   const nav=document.querySelector('.bottom-nav').getBoundingClientRect();return face.right<=bubble.left&&bubble.right<=innerWidth&&face.bottom<=nav.top+1&&face.top>=profile.bottom-1;
  }));
  await aria.getByRole('button',{name:'Aktualizovať očkovanie'}).click();
  await visible('#passportVaccineDialogV503[open]');
@@ -194,10 +262,11 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const dockLayout=()=>page.evaluate(()=>{
    const tab=$('bellaOverviewScrollV454'),notice=$('customerNoticeOverviewV376'),profile=$('bookingDogProfile');
    const nav=document.querySelector('.bottom-nav'),pick=$('bookingPickerV37'),near=$('designNearest');
-   return {first:tab.firstElementChild===notice,calendarFollows:notice.nextElementSibling===pick,
+   return {first:tab.firstElementChild===profile&&profile.nextElementSibling===notice,calendarFollows:notice.nextElementSibling===pick,
      carouselGap:parseFloat(getComputedStyle(notice.querySelector('.customer-notice-carousel-v376')).columnGap),
      sectionGap:pick.getBoundingClientRect().top-notice.getBoundingClientRect().bottom,
-     profileTop:profile.getBoundingClientRect().top, separate:profile.parentElement===$('bookingTab')&&!tab.contains(profile),
+     profileTop:profile.getBoundingClientRect().top, separate:profile.parentElement===tab&&!tab.contains(nav),
+     x:tab.scrollLeft,outerWidth:tab.clientWidth,scrollWidth:tab.scrollWidth,
      navGap:nav.getBoundingClientRect().top-profile.getBoundingClientRect().bottom,
      nearestTop:near.getBoundingClientRect().top,noticeTop:notice.getBoundingClientRect().top,calendarTop:pick.getBoundingClientRect().top,y:tab.scrollTop,
      debug:[...(profile.parentElement?.children||[]),nav].map(e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return [e.id||e.className,r.top,r.bottom,c.display,c.position,c.flex,c.margin,c.bottom];}),
@@ -208,7 +277,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const topLayout=await dockLayout();
  assert(topLayout.first&&topLayout.calendarFollows&&topLayout.separate,JSON.stringify(topLayout));
  assert.equal(topLayout.carouselGap,8);
- assert(Math.abs(topLayout.sectionGap-8)<=1&&Math.abs(topLayout.navGap-8)<=1,JSON.stringify(topLayout));
+ assert(Math.abs(topLayout.sectionGap-8)<=1&&topLayout.scrollWidth<=topLayout.outerWidth+1&&topLayout.x===0,JSON.stringify(topLayout));
  await page.evaluate(async()=>{
    const tab=$('bellaOverviewScrollV454'),host=$('customerNoticeOverviewV376'),moves=[];
    const observer=new MutationObserver(records=>moves.push(...records.filter(r=>[...r.removedNodes].includes(host))));
@@ -217,14 +286,14 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    await loadAnnouncements(true);
    window.dispatchEvent(new Event('pageshow'));
    window.customerRefreshNoticeOverviewV376();
-   tab.scrollTo({top:tab.scrollHeight,behavior:'instant'});
+   tab.scrollTo({top:tab.scrollHeight,left:120,behavior:'instant'});
    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
    observer.disconnect();
    window.noticeDockMoves=moves.length;
  });
  const scrolled=await dockLayout();
  assert.equal(await page.evaluate(()=>window.noticeDockMoves),0,'refresh must never remount the notice below reservations');
- assert(scrolled.y>0&&Math.abs(scrolled.profileTop-topLayout.profileTop)<=1&&Math.abs(scrolled.navGap-8)<=1&&scrolled.nearestTop<topLayout.nearestTop,JSON.stringify({topLayout,scrolled}));
+ assert(scrolled.y>0&&scrolled.x===0&&Math.abs(topLayout.profileTop-scrolled.profileTop-scrolled.y)<=1&&scrolled.nearestTop<topLayout.nearestTop,JSON.stringify({topLayout,scrolled}));
  assert(Math.abs(topLayout.noticeTop-scrolled.noticeTop-scrolled.y)<=1&&Math.abs(topLayout.calendarTop-scrolled.calendarTop-scrolled.y)<=1,'notice and calendar move together, exactly with the shared scroll');
  await tr('#bookingDockSettingsV485').tap();
  await visible('#bookingDockMenuV485[open]');
@@ -232,12 +301,12 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const openMenuGeometry=await page.evaluate(()=>{
    const menu=$('bookingDockMenuV485'),profile=$('bookingDogProfile'),nav=document.querySelector('.bottom-nav');
    const p=profile.getBoundingClientRect(),m=menu.getBoundingClientRect(),n=nav.getBoundingClientRect();
-   const x=p.left+p.width/2,y=p.top+(p.height/2),hit=document.elementFromPoint(x,y);
+   const x=m.left+m.width/2,y=m.top+(m.height/2),hit=document.elementFromPoint(x,y);
    return {profile:p.toJSON(),menu:m.toJSON(),nav:n.toJSON(),offset:getComputedStyle(document.documentElement).getPropertyValue('--bellin-nav-offset'), covers:menu.contains(hit),hit:hit?.id||hit?.className,inert:$('appView').inert,actionsFit:[...profile.querySelectorAll('#bellaOverviewActions :is(button,a)')].every(el=>{const r=el.getBoundingClientRect();return r.height>=44&&r.top>=p.top&&r.bottom<=p.bottom+1;})};
  });
  const {profile:profileBox,menu:menuBox,nav:navBox,covers,inert,actionsFit}=openMenuGeometry;
- assert(profileBox.height>=44&&actionsFit&&menuBox.top<profileBox.top&&menuBox.bottom>(profileBox.top+profileBox.height/2)&&Math.abs(navBox.top-menuBox.bottom-8)<=2&&covers&&inert,
-   'opened Menu covers the stationary profile, with the navigation still below: '+JSON.stringify(openMenuGeometry));
+ assert(profileBox.height>=44&&actionsFit&&menuBox.top>=0&&Math.abs(navBox.top-menuBox.bottom-8)<=2&&covers&&inert,
+   'opened Menu owns focus above the unchanged navigation: '+JSON.stringify(openMenuGeometry));
  await tr('#bookingDockMenuV485 .booking-dock-close').tap();
  await tr('#bookingDockMenuV485').waitFor({state:'hidden',timeout:4500});
  const afterMenu=await dockLayout();
@@ -295,9 +364,12 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  }
 
  assert(!/Bez odvozu/.test(await tr('#designNearest').innerText()));
- assert.equal(await tr('#designNearest [data-status=approved] .bella-booking-check').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(36, 115, 71)');
- const shownColors=await tr('#designNearest :is([data-status=approved],[data-status=pending])[data-bella-card]').evaluateAll(nodes=>nodes.map(el=>getComputedStyle(el).backgroundColor));
+ await cutout('#designNearest [data-status=approved]','valid','end');
+ await cutout('#designNearest [data-status=pending]','pending','end');
+ const shownColors=await tr('#designNearest :is([data-status=approved],[data-status=pending])[data-bella-card] > .bellin-cutout-shape path').evaluateAll(nodes=>nodes.map(el=>getComputedStyle(el).fill));
  assert.deepEqual(shownColors,['rgb(237, 247, 239)','rgb(255, 246, 221)']);
+ assert.equal(await tr('#designNearest [data-status=approved] .bellin-state-icon').getAttribute('aria-label'),'Potvrdená rezervácia');
+ assert.equal(await tr('#designNearest [data-status=pending] .bellin-state-icon').getAttribute('aria-label'),'Čaká na schválenie');
  const actionFace=await tr('#designNearest [data-status=approved] .bella-booking-actions button').evaluateAll(nodes=>nodes.map(el=>[getComputedStyle(el).color,getComputedStyle(el,'::before').borderTopColor,getComputedStyle(el,'::before').top]));
  assert.deepEqual(actionFace,[['rgb(121, 83, 0)','rgb(184, 129, 6)','5px'],['rgb(166, 37, 58)','rgb(196, 81, 98)','5px']]);
  if(dogs===1){
@@ -516,6 +588,12 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
      &&correctFill&&tiles.length===6
      &&tiles.every(tile=>tile.top>=photo.top&&tile.bottom<=photo.bottom+1&&tile.left>=photo.left&&tile.right<=photo.right);
  }), 'six frosted data tiles overlay the compact full-width portrait');
+ for(const [delta,status] of [[90,'valid'],[7,'soon'],[-1,'expired'],[90,'valid']]){
+   await tr('#customerPassportBackV500').click();
+   await page.evaluate(delta=>{state.data.vaccinations.find(row=>row.dog_id===1&&row.vaccination_type==='rabies').valid_until=vaccineDateAddV470(bratislavaToday(),delta);renderAll();},delta);
+   await tr('#bellaOverviewPassport').click();
+   await cutout('#customerPassportVaccinesV501 .passport-vaccine[data-status='+status+']',status);
+ }
  const colors=await tr('#customerPassportVaccinesV501 .passport-vaccine').first().evaluate(row=>{
    const root=document.documentElement,theme=root.getAttribute('data-customer-theme'),status=row.dataset.status;
    const probe=document.createElement('span');row.append(probe);

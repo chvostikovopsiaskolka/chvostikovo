@@ -230,9 +230,12 @@
     // Source is translated live (0 z 10 → 0 of 10); neither locale may erase pass paws.
     const match=counts.match(/(\d+)\s+(?:z|of)\s+(\d+)/i),small=[...source.querySelectorAll('small')].map(x=>x.textContent).filter(s=>s!=='Použité vstupy'&&s!=='Visits used').join(' · ');
     const passportProfile=byId('bookingDogProfile');
-    const embed=!!(match&&passportDogV500()?.id===dog.id&&passportProfile&&!passportProfile.classList.contains('dual-dog-v241'));
+    const embed=!!(match&&passportDogV500()?.id===dog.id&&passportProfile&&document.documentElement.dataset.bellaScreen!=='reservations');
     root.classList.toggle('passport-embedded-pass',embed);
-    if(embed&&root.parentElement!==passportProfile)passportProfile.append(root);
+    if(embed){
+      const actions=passportProfile.querySelector(':scope > #bellaOverviewActions');
+      if(root.parentElement!==passportProfile||(actions&&root.nextElementSibling!==actions))passportProfile.insertBefore(root,actions);
+    }
     if(!embed&&root.parentElement===passportProfile)(byId('customerInboxV363')||passportProfile).after(root);
     const validity=small.replace(/(\d{2})\.(\d{2})\.(\d{4})/g,(_,d,m,y)=>`${d}. ${m}. ${y.slice(-2)}`).replace(/(\d{4})/g,y=>y.slice(-2));
     const date=small.match(/(?:Platí do|Valid until|\bdo)\s+(.*)/i)?.[1];
@@ -267,6 +270,8 @@
       }else if(badge)(meter||paws||usageRow).after(badge);
     }
     if(material)root.prepend(material);
+    if(embed&&progress)decorateBellinCutout(root,progress.level==='red'?'expired':progress.level==='yellow'?'soon':'valid');
+    else{delete root.dataset.bellinCutout;delete root.dataset.bellinSide;}
   }
   // A locale switch doesn't change the account data; repaint just its pass presentation.
   window.customerDesignRefreshLocaleV420=()=>{if(state.data){ticket();vaccineRenewalCardV470();if(byId('dogDetailsModal')?.dataset.mode==='vaccinations')updateVaccinationStatusesV96();}};
@@ -396,6 +401,7 @@
     for(const id of ['customerInboxV363','designTicket','customerVaccineRenewalV470','designNearest','customerNoticeOverviewV376','customerPollMenuV432','notificationList']){
       const node=byId(id);if(!node)continue;
       if(bellinHome&&['designNearest','customerNoticeOverviewV376'].includes(id))continue;
+      if(bellinHome&&profile?.parentElement===scroll&&previous===null)previous=profile;
       if(id==='designTicket'&&node.parentElement===profile&&profile.hasAttribute('data-passport-overview'))continue;
       const target=previous?previous.nextElementSibling:scroll.firstElementChild;
       if(node!==target)scroll.insertBefore(node,target);previous=node;
@@ -862,6 +868,7 @@
     byId('bookingDockDogV485')?.setAttribute('aria-current','page');
     title.focus({preventScroll:true});
     updatePassportPortrait(root.querySelector('.passport-photo'),dog);
+    root.querySelectorAll('.passport-vaccine').forEach(node=>decorateBellinCutout(node,node.dataset.status));
     root.querySelectorAll('[data-passport-vaccine]').forEach(btn=>btn.onclick=()=>{
       const current=passportDogV500();
       if(current?.id===dog.id)showPassportVaccineV503(passportVaccineEntriesV503(current,bratislavaToday()).find(item=>item.key===btn.dataset.passportVaccine));
@@ -911,10 +918,14 @@
       if(leaving&&byId('designNearest')?.closest('#bookingPickerV37'))byId('customerInboxV363')?.after(byId('designNearest'));
       if(leaving){byId('designNearest')?.remove();if(byId('bookingPickerV37')?.hasAttribute('data-bellin-inline'))window.closeBookingPickerV305?.();}
       delete root.dataset.bellaScreen;
+      byId('bookingDogProfile')?.removeAttribute('data-bellin-profile-layout');
+      clearTimeout(bellaMessageHoursTimer);
       if(leaving){
         bellinDockObserver?.disconnect();bellinDockObserver=null;bellinDockProfile=null;
         root.style.removeProperty('--bellin-nav-offset');root.style.removeProperty('--bellin-profile-height');
       }
+      const oldProfile=byId('bookingDogProfile'),oldScroll=byId('bellaOverviewScrollV454');
+      if(leaving&&oldProfile?.parentElement===oldScroll)oldScroll.before(oldProfile);
       restoreBellaOverviewPortrait();
       for(const id of ['bellaOverviewActions','bellaBookingsFriends','bellaBookingsDog','bellaCalendarDogs'])byId(id)?.remove();
       byId('bellaReservationsDock')?.remove();
@@ -1077,31 +1088,96 @@
     node.hidden=!text;
     if(node.textContent!==text)node.textContent=text;
   }
+  // Presentation only. The border is one vector with an actual concave notch.
+  let bellinCutoutResize;
+  function observeBellinCutout(node){
+    if(typeof ResizeObserver!=='function')return;
+    bellinCutoutResize??=new ResizeObserver(entries=>{
+      for(const {target} of entries){
+        if(!target.isConnected){bellinCutoutResize.unobserve(target);continue;}
+        drawBellinCutout(target);
+      }
+    });
+    bellinCutoutResize.observe(node);
+  }
+  const bellinCutoutShape='<svg class="bellin-cutout-shape" aria-hidden="true" focusable="false"><path/></svg>';
+  const bellinCutoutSymbols={
+    valid:'<path d="m4 10 4 4 8-8"/>',
+    soon:'<path d="M10 3 2 17h16L10 3Z M10 8v4 M10 14.5h.01"/>',
+    expired:'<path d="M10 4v8 M10 15.5h.01"/>',
+    pending:'<circle cx="10" cy="10" r="7"/><path d="M10 6v4l3 2"/>',
+    missing:'<path d="M6 10h8"/>'
+  };
+  function drawBellinCutout(node){
+    const vector=node.querySelector(':scope > .bellin-cutout-shape'),path=vector?.firstElementChild;
+    const w=node.clientWidth,h=node.clientHeight;
+    if(!path||w<45||h<38)return;
+    const tiny=node.dataset.bellinCutout==='action'||node.id==='designTicket',n=tiny?27:34,r=tiny?10:13;
+    const d=`M ${n+12} 1 H ${w-r-1} Q ${w-1} 1 ${w-1} ${r+1} V ${h-r-1} Q ${w-1} ${h-1} ${w-r-1} ${h-1} H ${r+1} Q 1 ${h-1} 1 ${h-r-1} V ${n+12} Q 1 ${n+2} 11 ${n+2} C ${n-1} ${n+3} ${n+2} ${n-4} ${n+2} 11 Q ${n+2} 1 ${n+12} 1 Z`;
+    vector.setAttribute('viewBox',`0 0 ${w} ${h}`);
+    path.setAttribute('d',d);
+    path.setAttribute('transform',node.dataset.bellinSide==='end'?`translate(${w} 0) scale(-1 1)`:'');
+  }
+  function decorateBellinCutout(node,tone,side='start'){
+    node.dataset.bellinCutout=tone;
+    node.dataset.bellinSide=side;
+    if(!node.querySelector(':scope > .bellin-cutout-shape')){
+      node.insertAdjacentHTML('afterbegin',bellinCutoutShape);
+      if(tone!=='action')node.insertAdjacentHTML('beforeend',`<span class="bellin-state-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${bellinCutoutSymbols[tone]}</svg></span>`);
+      observeBellinCutout(node);
+    }
+    drawBellinCutout(node);
+  }
   function syncBellaOverviewMessage(){
     const profile=byId('bookingDogProfile');
-    const dual=profile?.classList.contains('dual-dog-v241'),host=byId(dual?'bookingMultiDogsV241':'bellaOverviewPortrait');
+    const dual=profile?.classList.contains('dual-dog-v241');
+    const hasPass=byId('designTicket')?.parentElement===profile;
+    const host=dual||hasPass?profile:byId('bellaOverviewPortrait');
     let actions=byId('bellaOverviewActions');
-    if(!host||!passportDogV500()||document.documentElement.dataset.bellaScreen==='reservations'){actions?.remove();return;}
+    if(!host||!passportDogV500()||document.documentElement.dataset.bellaScreen==='reservations'){
+      actions?.remove();profile?.removeAttribute('data-bellin-profile-layout');return;
+    }
+    profile.dataset.bellinProfileLayout=dual?'multi':hasPass?'pass':'single';
     if(!actions){
       actions=document.createElement('div');actions.id='bellaOverviewActions';
-      actions.innerHTML='<button id="bellaOverviewPassport" type="button"><svg aria-hidden="true"><use href="#ci-file"/></svg><span></span></button>'
-        +'<button id="bellaOverviewMessages" type="button"><svg aria-hidden="true"><use href="#ci-message"/></svg><span></span><i hidden aria-hidden="true"></i></button>';
+      actions.innerHTML='<button id="bellaOverviewPassport" type="button"><span class="bellin-action-icon" aria-hidden="true"><svg aria-hidden="true"><use href="#ci-file"/></svg></span><span class="bellin-action-label"></span></button>'
+        +'<button id="bellaOverviewMessages" type="button"><span class="bellin-action-icon" aria-hidden="true"><svg aria-hidden="true"><use href="#ci-message"/></svg></span><span class="bellin-action-label"></span><b data-bellin-message-hours hidden aria-hidden="true"></b><i hidden aria-hidden="true"></i></button>';
       actions.firstElementChild.addEventListener('click',()=>openPassportV500());
       actions.lastElementChild.addEventListener('click',()=>openCustomerChat());
     }
     if(actions.parentElement!==host)host.append(actions);
     const tr=passportCopyV500,chat=byId('bellaOverviewMessages'),badge=chat.lastElementChild;
-    actions.firstElementChild.querySelector('span').textContent=tr('Preukaz psíka','Dog record');
     let phone=byId('bellaOverviewPhone');
-    if(!phone){phone=document.createElement('a');phone.id='bellaOverviewPhone';phone.href=document.querySelector('.call-card[href^=tel]')?.getAttribute('href')||'tel:+421951069395';phone.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2c-3-1.2-5.8-4-7-7l2-2-2-5Z"/></svg><span></span>';actions.append(phone);}
+    if(!phone){phone=document.createElement('a');phone.id='bellaOverviewPhone';phone.href=document.querySelector('.call-card[href^=tel]')?.getAttribute('href')||'tel:+421951069395';phone.innerHTML='<span class="bellin-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2c-3-1.2-5.8-4-7-7l2-2-2-5Z"/></svg></span><span class="bellin-action-label"></span>';actions.append(phone);}
     phone.lastElementChild.textContent=tr('Zavolajte nám','Call us');
     const unread=(state.data?.messages||[]).filter(message=>message.sender_role==='staff'&&!message.read_at).length;
-    actions.firstElementChild.querySelector('span').textContent=tr('Preukaz psíka','Dog record');
+    actions.firstElementChild.querySelector('.bellin-action-label').textContent=tr('Preukaz psíka','Dog record');
     actions.firstElementChild.setAttribute('aria-label',tr('Preukaz psíka','Dog record'));
-    chat.querySelector('span').textContent=tr('Napíšte nám správu','Message us');
-    chat.setAttribute('aria-label',tr('Napíšte nám správu','Message us')+(unread?tr(', '+unread+' neprečítaných',', '+unread+' unread'):''));
+    chat.querySelector('.bellin-action-label').textContent=tr(dual||hasPass?'Napíšte nám':'Napíšte nám správu','Message us');
+    for(const btn of actions.children)decorateBellinCutout(btn,'action');
+    chat.dataset.unread=String(unread);
+    syncBellaMessagingHours();
     badge.textContent=unread>99?'99+':String(unread);badge.hidden=!unread;
   }
+  function syncBellaMessagingHours(){
+    const chat=byId('bellaOverviewMessages'),dot=chat?.querySelector('[data-bellin-message-hours]');
+    if(!dot||!passportDogV500())return;
+    const {minutes}=overviewClock(),unread=Number(chat.dataset.unread)||0,tr=passportCopyV500;
+    const day=minutes>=7*60&&minutes<20*60;
+    dot.hidden=!day;
+    chat.setAttribute('aria-label',tr('Napíšte nám správu','Message us')+
+      (day?tr(', čas na správy 7:00 až 20:00',', messaging hours 7 am to 8 pm'):'')+
+      (unread?tr(', '+unread+' neprečítaných',', '+unread+' unread'):''));
+  }
+  // This indicator describes local hours, not staff presence. No polling or network.
+  let bellaMessageHoursTimer=0;
+  function refreshBellaMessagingHours(){
+    clearTimeout(bellaMessageHoursTimer);
+    if(!byId('bellaOverviewMessages')||!passportDogV500()||document.hidden)return;
+    syncBellaMessagingHours();
+    bellaMessageHoursTimer=setTimeout(refreshBellaMessagingHours,60000-Date.now()%60000+20);
+  }
+  document.addEventListener('visibilitychange',refreshBellaMessagingHours);
   addCustomerHook('afterUpdateUnread',syncBellaOverviewMessage);
   function restoreBellaOverviewPortrait(){
     const center=byId('bellaOverviewPortrait');
@@ -1591,20 +1667,24 @@
       const card=picker.querySelector('.booking-picker-card-v37'),tray=byId('bookingSelectionTrayV498');
       if(!card||!tray)return;
       const scroll=bellaMiddleV454();if(!scroll)return;
+      if(scroll.firstElementChild!==profile)scroll.prepend(profile);
       const notice=byId('customerNoticeOverviewV376');
-      const target=notice?.parentElement===scroll?notice.nextElementSibling:scroll.firstElementChild;
+      if(notice&&profile.nextElementSibling!==notice)profile.after(notice);
+      const target=notice?.parentElement===scroll?notice.nextElementSibling:profile.nextElementSibling;
       if(picker!==target)scroll.insertBefore(picker,target||null);
       measureBellinProfileDock(profile);
+      refreshBellaMessagingHours();
       if(nearest.parentElement!==card||nearest.nextElementSibling!==tray)tray.before(nearest);
-      if(scroll.nextElementSibling!==profile)scroll.after(profile);
       const aria=byId('bellaAriaDock');
-      if(aria&&aria.nextElementSibling!==profile)profile.before(aria);
+      if(aria&&scroll.nextElementSibling!==aria)scroll.after(aria);
     });
   }
   function nearest() {
     checkBellaV450();mountBookingDockV485();
     const pilot=!!passportDogV500(),list=pilot&&document.documentElement.dataset.bellaScreen==='reservations';
     if(list){
+      const oldProfile=byId('bookingDogProfile'),oldScroll=byId('bellaOverviewScrollV454');
+      if(oldProfile?.parentElement===oldScroll)oldScroll.before(oldProfile);
       const identity=bellaCompactIdentity('bellaBookingsDog',byId('bookingTab'),[passportDogV500()]);
       if(identity&&!byId('bellaBookingsFriends')){
         const friends=document.createElement('section');friends.id='bellaBookingsFriends';
@@ -1692,6 +1772,14 @@
           if(list){edit.setAttribute('hidden','');bellaReservationActions(card,entryRows,multi);}
           else{edit.removeAttribute('hidden');card.querySelector('.bella-booking-actions')?.remove();}
         }
+        if(pilot){
+          decorateBellinCutout(card,status==='approved'?'valid':status==='pending'?'pending':'expired',list?'end':'start');
+          const symbol=card.querySelector(':scope > .bellin-state-icon');
+          symbol.removeAttribute('aria-hidden');symbol.setAttribute('role','img');
+          symbol.setAttribute('aria-label',status==='approved'?passportCopyV500('Potvrdená rezervácia','Confirmed booking'):
+            status==='pending'?passportCopyV500('Čaká na schválenie','Pending approval'):passportCopyV500('Zamietnutá rezervácia','Declined booking'));
+        }
+        else{delete card.dataset.bellinCutout;delete card.dataset.bellinSide;}
         if(carousel.children[i]!==card)carousel.insertBefore(card,carousel.children[i]||null);
         if(approved){
           const rows=friends(date).slice(0,5),strip=card.querySelector('.design-friend-strip');
@@ -1742,10 +1830,7 @@
     window.customerRefreshNoticeOverviewV376?.();
     if(overviewEnabledV457())renderBellaV450();
     placeBookingDockSocialV485(inbox,scroll);
-    if(pilot){
-      const lights=byId('customerWinterLights-overview');if(lights&&profile?.nextElementSibling!==lights)profile?.after(lights);
-      placeBellaInlineCalendar();
-    }
+    if(pilot)placeBellaInlineCalendar();
   }
   // Decorative only; use the same local daycare date as the existing calendar.
   // Refresh only on its normal render/open lifecycle, never schedule background work.
@@ -1755,7 +1840,7 @@
     if(!active){['customerWinterLights-overview','customerWinterLights-calendar','customerWinterStockings'].forEach(id=>byId(id)?.remove());return;}
     const stockings=surface==='stockings',id=stockings?'customerWinterStockings':'customerWinterLights-'+surface;
     let line=byId(id);
-    if(!anchor){line?.remove();return;}
+    if(!anchor||(surface==='overview'&&passportDogV500())){line?.remove();return;}
     if(!line){
       line=document.createElement('div');
       line.id=id;

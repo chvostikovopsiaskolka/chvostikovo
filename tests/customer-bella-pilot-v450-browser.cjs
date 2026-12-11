@@ -93,6 +93,16 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.locator('#bookingTab > #bellaOverviewScrollV454 > #bookingPickerV37[data-bellin-inline]').waitFor({state:'visible'});
  assert.equal(await page.locator('#bookingDogProfile .passport-overview-status').count(),0,'Overview has no vaccination strip');
  assert.match(await passportNav.innerText(),/Preukaz psíka/);
+ await page.evaluate(()=>{state.data.chat_staff_phone='+421 951 069 395';renderAll();});
+ const chat=page.locator('#supportChatModalV52');
+ await page.locator('#bellaOverviewMessages').tap();
+ await chat.waitFor({state:'visible'});
+ assert.equal(await chat.locator('#supportChatTitleV52').innerText(),'Aria z Chvostíkova');
+ assert.equal(await chat.locator('#supportChatCallV182').isVisible(),false);
+ assert.equal(await chat.locator('[data-bellin-chat-welcome]').count(),1);
+ assert.equal(await page.evaluate(()=>state.data.messages.length),0,'greeting is not a staff record');
+ await chat.locator('#supportChatCloseV52').tap();
+ await chat.waitFor({state:'hidden'});
  await page.evaluate(()=>document.fonts.ready);
  if(dogs===1){
   const photo=await page.locator('#bellaOverviewPortrait #bookingDogAvatar').boundingBox();
@@ -103,7 +113,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await passportPage.waitFor({state:'visible'});
  assert.equal(await passportPage.locator('.passport-vaccine').count(),3);
  assert.match(await passportPage.locator('.passport-identity').textContent(),/Bella/);
- assert.equal(await page.locator('#bookingDogProfile > #designTicket.passport-embedded-pass').count(),dogs===1?1:0,'only the pilot single-dog overview embeds its existing pass card');
+ assert.equal(await page.locator('#bookingDogProfile > #designTicket.passport-embedded-pass').count(),1,'Bellin Overview embeds the existing pass for either dog count');
  assert.equal(await passportPage.locator('.passport-shortcuts button').count(),0);
  const dogEditor=passportPage.locator('.passport-identity-preview-form'),pencil=dogEditor.locator('[data-passport-action=details]');
  await page.evaluate(()=>document.fonts.ready);
@@ -234,7 +244,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
   for(const id of ['#bookingVaccinationStatus','#bookingVisitCount','#bookingGradebook'])assert.equal(await page.locator(id).isVisible(),false,'legacy detail row stays hidden');
  }
  if(dogs===2){
-  assert.equal(await page.locator('#bookingMultiDogsV241 #bellaOverviewActions :is(button,a)').count(),3,'the two-portrait pilot has one shared action row');
+  assert.equal(await page.locator('#bookingDogProfile[data-bellin-profile-layout=multi] > #bellaOverviewActions :is(button,a)').count(),3,'the two-portrait pilot has one shared action row');
   await page.evaluate(()=>{state.selectedDogId=2;renderAll()});
   assert.equal(await page.locator('html').getAttribute('data-bella-redesign'),null,'selecting the other dog removes the scoped pilot');
   assert(await page.locator('[data-dog-panel="2"] .dual-dog-status-v254').isVisible(),'non-pilot dog retains its legacy status');
@@ -349,8 +359,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const calendarTop=await inline.evaluate(el=>el.getBoundingClientRect().top);
  await page.evaluate(()=>{const spacer=document.createElement('div');spacer.id='scrollFixture';spacer.style.height='800px';$('bellaOverviewScrollV454').append(spacer);$('bellaOverviewScrollV454').scrollTop=$('bellaOverviewScrollV454').scrollHeight;});
  await page.waitForFunction(()=>$('bellaOverviewScrollV454').scrollTop>100&&window.scrollY===0);
- assert(Math.abs(await page.locator('#bookingDogProfile').evaluate(el=>el.getBoundingClientRect().top)-profileTop)<=1,'the portrait stays fixed above navigation while Overview scrolls');
- assert(await inline.evaluate((el,top)=>el.getBoundingClientRect().top<top-100,calendarTop),'the existing calendar genuinely scrolls independently of the portrait');
+ assert(await page.locator('#bookingDogProfile').evaluate((el,top)=>el.parentElement.id==='bellaOverviewScrollV454'&&el.getBoundingClientRect().top<top-100,profileTop),'the portrait is first in the single vertical Overview scroll');
+ assert(await inline.evaluate((el,top)=>el.getBoundingClientRect().top<top-100,calendarTop),'the existing calendar genuinely scrolls with the overview portrait');
  await page.evaluate(()=>{$('scrollFixture').remove();$('bellaOverviewScrollV454').scrollTop=0;});
  assert.equal(await page.locator('#navBooking').getAttribute('aria-current'),'page','inline calendar remains on Overview');
  assert.equal(await page.locator('#bellaReservationsDock').getAttribute('aria-current'),null);
