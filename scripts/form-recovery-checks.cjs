@@ -56,6 +56,25 @@ Object.assign(anonymous, {lead_variant:'intro_visit',dog_breed:'Labrador'});
 const app={...lead,form_type:'application',dog_name:'Test Dog',dog_breed:'Labrador',dog_weight_kg:25,dog_sex:'Pes',dog_age_text:'2 roky',dog_neutered:'Nie',interest_reason:'Občas podľa potreby',dog_temperament:'Test temperament',dog_allergies:''};
 async function post(b,p){const r=await b.handler(new Request('https://edge.test',{method:'POST',headers:{Origin:'https://chvostikovo.sk','Content-Type':'application/json'},body:JSON.stringify(p)}));return [r.status,await r.json()]}
 (async()=>{
+// A named enquiry may now carry the actual breed in the same submission.
+{
+  const {dog_breed,...legacy}=anonymous;
+  const named={...legacy,intro_visit_identity:'dog_name',dog_name:'Bodka',phone:'+421912345678'};
+  const b=boot({notifications:true});
+  assert.equal((await post(b,{...named,dog_breed:'Írsky vlkodav'}))[0],201);
+  assert.equal(b.saved.dog_name,'Bodka');
+  assert.equal(b.saved.dog_breed,'Írsky vlkodav');
+  assert.equal(b.stored[0].recovery_payload.dog_breed,'Írsky vlkodav');
+  assert.equal(b.stored[0].recovery_payload.dog_name,'Bodka');
+  assert.match(b.emails[0].text,/Plemeno psíka: Írsky vlkodav/);
+  const rescue=boot();
+  assert.equal((await post(rescue,{...named,dog_breed:'Írsky vlkodav',action:'recover_contact'}))[0],202);
+  assert.equal(rescue.stored[0].recovery_payload.dog_breed,'Írsky vlkodav');
+  assert.equal((await post(boot(),named))[0],201);
+  const oversize=boot();
+  assert.equal((await post(oversize,{...named,dog_breed:'x'.repeat(81)}))[0],400);
+  assert.equal(oversize.calls.length,0);
+}
 for(const payload of [lead,app,anonymous]){const b=boot(),[status,j]=await post(b,payload);assert.equal(status,201);assert.equal(j.submission_id,123);assert.match(j.phone_edit_token,/^[a-f0-9-]{36}\.[a-f0-9-]{36}$/);assert.equal(b.stored.length,1);assert.equal(b.stored[0].owner_name,payload.owner_name ?? null);assert(!JSON.stringify(b.stored[0]).includes('_phone_edit_hash'));assert(b.calls.findIndex(([u])=>u.includes('recoveries'))<b.calls.findIndex(([u,o])=>u.endsWith('web_form_submissions')&&o.method==='POST'))}
 for(const payload of [lead,app,anonymous]){const b=boot({insertFail:true}),[status,j]=await post(b,payload);assert.equal(status,500);assert.equal(j.recovery_saved,true);assert.equal(b.stored[0].phone,payload.phone);assert.equal(b.stored[0].recovery_payload.form_type,payload.form_type);assert(b.calls.some(([u,o])=>u.includes('recoveries')&&o.method==='PATCH'));assert(!b.calls.some(([u])=>u.includes('resend')||u.includes('facebook')))}
 {const b=boot({insertFail:true,recoveryFail:true}),[status,j]=await post(b,lead);assert.equal(status,500);assert.equal(j.recovery_saved,false)}

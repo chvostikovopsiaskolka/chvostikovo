@@ -481,10 +481,15 @@ const namedVisitPayload = buildDbPayload(inquirySchema.parse(namedVisit));
 assert(namedVisitPayload.dog_name==="Bodka" && !("dog_breed" in namedVisitPayload) &&
   !("owner_name" in namedVisitPayload) && !("email" in namedVisitPayload) && !("dog_sex" in namedVisitPayload),
   "Name-only contract must not fabricate or add data.");
+const namedWithBreed = buildDbPayload(inquirySchema.parse({...namedVisit, plemeno:"Írsky vlkodav"}));
+assert(namedWithBreed.dog_name==="Bodka" && namedWithBreed.dog_breed==="Írsky vlkodav", "Name and optional breed map to separate CRM fields.");
+for (const plemeno of ["x".repeat(81), "A\nB"]) {
+  assert(!inquirySchema.safeParse({...namedVisit,plemeno}).success,"Named visit breed stays bounded and single-line.");
+}
 for (const pes of [" ", "x".repeat(71)]) {
   assert(!inquirySchema.safeParse({...namedVisit,pes}).success,"Name is required and bounded.");
 }
-assert(stagedLeadSource.includes('name="pes"') && stagedLeadSource.includes('puppy_check:{...puppyCheck,dog_name:dog}') &&
+assert(stagedLeadSource.includes('name="pes"') && stagedLeadSource.includes('puppy_check:{...puppyCheck,dog_name:dog,...(breed?{dog_breed:breed}:{})}') &&
   !stagedLeadSource.includes('name="pohlavie"'), "Share name with the puppy handoff without asking for sex.");
 const releasedLeadRoute = readFileSync(new URL("../src/routes/psia-skolka-kosice.tsx", import.meta.url), "utf8");
 assert(releasedLeadRoute.includes('component: AriaPreviewPage') &&
@@ -541,7 +546,7 @@ assert(!homePage.includes("<HomePuppyChecker") &&
 assert(!releasedLeadRoute.includes("submitInquiry(") &&
   !homePuppy.includes("submitInquiry(") && !puppyLandingSource.includes("submitInquiry("),
   "Routes/checker must not bypass the single existing backend submission gate");
-assert(stagedLeadSource.includes('pes:dog,telefon:phone') &&
+assert(stagedLeadSource.includes('pes:dog,...(breed?{plemeno:breed}:{}),telefon:phone') &&
   stagedLeadSource.includes("cta_source: trackingSource") &&
   stagedLeadSource.includes('trackVisitFormEvent("form_submit"'),
   "Dog name, source and successful conversion must be retained inside shared LeadStepForm");

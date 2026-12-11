@@ -2529,7 +2529,8 @@ main[data-marketing-section-rhythm="refined"] :is(h1, h2, h3, h4, h5, h6):not(:w
 }
 /* Keep the short-form first step solid even inside themed form surfaces. */
 [data-visit-continue] {
-  position:relative;border:1px solid #b74e14;
+  position:relative;border:1px solid #ffa414;
+  background:#ffa414;color:#331e2b;
   padding-inline:2.5rem;
 }
 [data-visit-continue] > svg {
@@ -2537,6 +2538,12 @@ main[data-marketing-section-rhythm="refined"] :is(h1, h2, h3, h4, h5, h6):not(:w
   transform:translateY(-50%);pointer-events:none;
 }
 .visit-submit:hover { background:#a14310; }
+[data-visit-continue]:hover { background:#f49a13; }
+/* The noindex Aria experiment keeps its approved, separate dark CTA palette. */
+.aria-brand-experiment:not(.lead-brand-live) [data-visit-continue] {
+  border-color:#b74e14;background:#b74e14;color:#fff;
+}
+.aria-brand-experiment:not(.lead-brand-live) [data-visit-continue]:hover { background:#a14310; }
 .visit-submit:disabled { opacity:.65; }
 .visit-submit:focus-visible,.visit-contact-button:focus-visible { outline:2px solid #703054;outline-offset:3px; }
 .visit-contact-button {
