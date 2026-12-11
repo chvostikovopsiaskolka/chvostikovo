@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "eed20cbe29dc563ba7d6f8896f5083a15adebbb0",
-  "fingerprint": "fae78cf63b73048718b1a05210916c7e983e42d9dceb2874fdc08dc38150f5b3",
+  "fingerprint": "752bfb29e0738403b75dd85a23aace53c441a89e5687589418baec20ad7f5dc2",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared client, Edge authentication and database change require full original customer CI; synthetic end-to-end scenarios run before insertion.",
@@ -147,10 +147,10 @@
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
       "status": "updated",
-      "digest": "6301e3d28b017f0e8b273d3b84900ff7d4daa1199f9e2cdf003c346ed05fb0a3",
+      "digest": "54d232a5cd38c7a7f7384b49713dcb90d4146b7cb452e16a43f899c20b23f256",
       "evidence": "Chromium and WebKit assert exactly where focus goes and that Cancel restores it; account separation and remaining form assertions are unchanged.",
       "securityPreserved": true,
-      "approvedContract": "Replace pencil with Save and Cancel in the header without opening the date picker."
+      "approvedContract": "Replace pencil with Save and Cancel in the header without opening the date picker; move owner details into their own passport section."
     },
     {
       "path": "tests/customer-compact-booking-v437.cjs",
@@ -579,9 +579,11 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "status": "current",
-      "digest": "c875eb8b226d38981c6a2b8449b91b828b52a084b24f2cdb327705e0cc4d700f",
-      "evidence": "Source identical to the exact v519 base; existing behavior and coverage remain required."
+      "status": "updated",
+      "digest": "0206d2275f163fc848168bb168ac3c2e42f010b9f3dd9781563a2699835cb945",
+      "evidence": "Existing browser suite now asserts the pilot geometry and layout, calendar placement and interaction, owner form retention and monthly counts; preserves public isolation and authorization fixtures.",
+      "securityPreserved": true,
+      "approvedContract": "Compact pilot CTA without cutouts, pass alignment, separate calendar opening/return, owner section promotion and expanded monthly visits."
     }
   ]
 }

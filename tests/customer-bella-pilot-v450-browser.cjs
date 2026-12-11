@@ -189,9 +189,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const home=page.locator('#navBooking');
  assert.equal(await passportPage.evaluate(el=>Math.abs(el.getBoundingClientRect().bottom-innerHeight)<=1),true,'passport extends behind and below dock');
  const contact=passportPage.locator('.passport-contact');
- assert.equal(await contact.evaluate(el=>el.open),false,'contact details are collapsed initially');
- await contact.locator('summary').click();
- assert.equal(await contact.evaluate(el=>el.open),true);
+ await passportPage.getByRole('button',{name:'Údaje majiteľa'}).click();
+ assert.equal(await contact.evaluate(el=>el===el.parentElement.firstElementChild),true,'owner section moves to the top without remounting');
  await contact.locator('[data-passport-action=contact]').click();
  await contact.locator('input[name=full_name]').fill('Synthetic Owner');
  await contact.locator('input[name=phone]').fill('+421901123456');
@@ -199,7 +198,6 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await contact.locator('button[type=submit]').click();
  await contact.getByText('Synthetic Owner',{exact:true}).waitFor();
  assert.deepEqual(await page.evaluate(()=>window.__passportSaved[1]),{action:'save_profile',full_name:'Synthetic Owner',phone:'+421901123456'});
- await contact.locator('summary').click();
  assert.equal(await passportPage.locator('.passport-year-ticks text[y="119"]').count(),12);
  assert.equal(await passportPage.locator('.passport-vaccine [data-passport-vaccine]').count(),3);
  assert.match(await passportPage.locator('.passport-extra-preview').innerText(),/Doplnkové informácie.*Alergie.*Povaha/s);
@@ -308,7 +306,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert(await previewFirst.evaluate(el=>{const p=el.querySelector('.customer-notice-thumb-v363').getBoundingClientRect(),t=el.querySelector('.customer-notice-head-v363').getBoundingClientRect();return Math.abs(p.width-p.height)<1&&p.right<=t.left;}),'approved photo on left without Bella');
  await previewNotice.locator(':scope > .lg-v3-material').waitFor({state:'attached'});
  assert.equal(await noticeBackground(),'rgba(0, 0, 0, 0)');
- assert.equal(await page.locator('#designTicket .design-validity').textContent(),'Platnosť do 23.12.2026');
+ assert.equal(await page.locator('#designTicket .design-validity').textContent(),'Využite do 23.12.2026');
  assert.equal(await page.locator('#designTicket .design-validity .validity-cycle-v503').count(),0);
  assert(await meter.evaluate(el=>{
    const r=el.closest('#designTicket'),head=r.querySelector('.design-ticket-head'),paws=r.querySelector('.design-paws'),usage=r.querySelector('.design-ticket-usage'),badge=r.querySelector('.design-validity');

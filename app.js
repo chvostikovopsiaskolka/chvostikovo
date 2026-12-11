@@ -3925,7 +3925,14 @@ function customerLegalDateTime(value){
     compactSeedPickerV437(pickerDaysV393(),extraDate);
     calendarMonthSelectionV445='';
     ensurePickerV37();
-    $('bookingPickerV37').toggleAttribute('data-bellin-inline',inline);
+    const picker=$('bookingPickerV37');
+    if(!inline&&picker.hasAttribute('data-bellin-inline')){
+      // Extract the overview card first; the standalone picker must not live inside the inert overview.
+      const nearest=$('designNearest');
+      if(nearest&&picker.contains(nearest))picker.after(nearest);
+      document.body.append(picker);
+    }
+    picker.toggleAttribute('data-bellin-inline',inline);
     renderPickerV37();
     $('bookingPickerV37').classList.remove('hidden');
     if(!inline)document.documentElement.classList.add('booking-picker-open-v37');
