@@ -448,6 +448,24 @@ body.site-brand .mobile-dock[data-home-dock][data-one-row-dock] .mobile-dock-ite
  min-height:44px;background:#a34517!important;color:white!important;
  font-weight:800;text-align:center;line-height:1.04;
 }
+@media (min-width: 1024px) {
+  .mobile-dock[data-sk-home-dock] [data-dock-visit-mobile] { display: none; }
+}
+@media (max-width: 1023px) {
+  .mobile-dock[data-one-row-dock][data-sk-home-dock] .mobile-dock-bar {
+    grid-template-columns: repeat(2, minmax(44px, 1fr)) minmax(108px, 1.85fr) repeat(2, minmax(44px, 1fr));
+    gap: 1px;
+    padding-inline: 3px;
+  }
+  .mobile-dock[data-sk-home-dock] [data-dock-visit-desktop] { display: none; }
+  .mobile-dock[data-one-row-dock][data-sk-home-dock] .dock-visit-action [data-dock-visit-mobile],
+  .mobile-dock[data-one-row-dock][data-sk-home-dock] .dock-visit-action [data-dock-visit-mobile] > span {
+    display: block;
+    font-size: clamp(9px, 2.75vw, 11px);
+    line-height: 1.08;
+    white-space: nowrap;
+  }
+}
 .mobile-dock[data-sk-home-dock] .dock-visit-action:focus-visible,
 .mobile-dock[data-sk-home-dock] .dock-visit-action[aria-current]{
  outline:2px solid #fff;outline-offset:-3px;
