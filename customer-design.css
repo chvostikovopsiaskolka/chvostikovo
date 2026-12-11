@@ -4316,3 +4316,21 @@ html[data-bella-redesign] #bellaOverviewPortrait #bookingDogAvatar:focus-visible
 html[data-bella-redesign].customer-design #bookingTab:has(>#bellaOverviewScrollV454>[data-bellin-inline]) #bookingDogProfile[data-bellin-profile-layout=pass][data-passport-overview]:not(.dual-dog-v241) #bellaOverviewPortrait #bookingDogAvatar{
  height:100%!important;min-height:134px;align-self:stretch;
 }
+
+/* Explicit, local practice mode on the existing Bellin passport only. */
+#customerPassportV500 .passport-trial-note{
+  display:grid;gap:3px;padding:12px 14px;border:1px solid currentColor;border-radius:14px;
+}
+#customerPassportV500 .passport-trial-note small{line-height:1.35}
+#customerPassportV500 .passport-trial-vet-form:not([hidden]){
+  display:grid;gap:8px;margin-block-start:10px;
+}
+#customerPassportV500 .passport-trial-vet-form label{display:grid;gap:4px;font-size:.81rem}
+#customerPassportV500 .passport-trial-vet-form input{
+  box-sizing:border-box;width:100%;min-height:44px;padding:8px 10px;border:1px solid currentColor;
+  border-radius:9px;color:inherit;background:transparent;
+}
+#customerPassportV500[data-passport-trial-active] [data-passport-action][hidden]{display:none!important}
+#customerPassportV500[data-passport-trial-active] .passport-vet-section button{
+  -webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;
+}
