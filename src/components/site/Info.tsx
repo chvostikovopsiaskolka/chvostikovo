@@ -265,13 +265,14 @@ export function Pricing({ interestMode = false, homeLayout = false, language = "
   };
 
   if (homeLayout) return (
-    <section id={language === "en" ? "pricing" : "cennik"} data-home-pricing className="relative scroll-mt-24 overflow-hidden bg-secondary py-10 sm:py-14">
+    <section id={language === "en" ? "pricing" : "cennik"} data-home-pricing aria-labelledby={language === "sk" ? "home-pricing-title" : undefined} data-price-pass-apricot={language === "sk" || undefined} className="relative scroll-mt-24 overflow-hidden bg-secondary py-10 sm:py-14">
       <SectionAmbientPaws />
       <div className="relative z-10 mx-auto max-w-5xl px-4">
-        <h2 className="section-title text-center text-3xl sm:text-4xl">{language === "en" ? "Our daycare prices" : "Cenník našich služieb"}</h2>
         {language === "sk" ? (
-          <DantePricingCallout />
-        ) : <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-forest/80 sm:text-base">{language === "en" ? "Every visit includes the same care. A pass simply offers better value. " : "V každom vstupe dostane psík to isté – nerobíme rozdiely. Permanentka je cenovo výhodnejšia. "}<DaycareVisitHours language={language} /><strong data-pass-attendance className="mt-2 block font-bold text-forest">{language === "en" ? "A pass requires regular attendance at least twice a week." : "Podmienkou kúpy permanentky je pravidelná návšteva škôlky minimálne 2× týždenne."}</strong></p>}
+          <DantePricingCallout headingId="home-pricing-title" />
+        ) : <>
+          <h2 className="section-title text-center text-3xl sm:text-4xl">Our daycare prices</h2>
+          <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-forest/80 sm:text-base">{language === "en" ? "Every visit includes the same care. A pass simply offers better value. " : "V každom vstupe dostane psík to isté – nerobíme rozdiely. Permanentka je cenovo výhodnejšia. "}<DaycareVisitHours language={language} /><strong data-pass-attendance className="mt-2 block font-bold text-forest">{language === "en" ? "A pass requires regular attendance at least twice a week." : "Podmienkou kúpy permanentky je pravidelná návšteva škôlky minimálne 2× týždenne."}</strong></p></>}
         <div data-home-pricing-columns className="mx-auto mt-6 max-w-3xl sm:mt-8">
           <DaycarePricingCards language={language} onInterest={openPricing} />
           <DaycareTaxiNote language={language} />

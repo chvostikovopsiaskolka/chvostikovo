@@ -280,7 +280,7 @@ export function AriaPreviewPage() {
   );
 
   const pricingSection = isLiveLead ? (
-    <section id="lead-pricing" aria-labelledby="lead-pricing-title" className="relative scroll-mt-24 overflow-hidden bg-[#ffe7bd] py-10 sm:py-14">
+    <section id="lead-pricing" aria-labelledby="lead-pricing-title" data-price-pass-apricot className="relative scroll-mt-24 overflow-hidden bg-[#ffe7bd] py-10 sm:py-14">
       <SectionAmbientPaws />
       <div className="relative z-10 mx-auto max-w-5xl px-4">
         <DantePricingCallout campaign headingId="lead-pricing-title" />

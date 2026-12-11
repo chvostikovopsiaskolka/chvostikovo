@@ -152,7 +152,7 @@
 }
 
 
-/* On LEAD, the bubble itself is the heading. Follow the mouth vertically
+/* On Slovak HOME and LEAD, the bubble itself is the heading. Follow the mouth vertically
    with the entire compact bubble instead of stretching it to reach the tail. */
 .pricing-dante[data-pricing-dante-heading] { margin-block-start: 0; }
 .pricing-dante[data-pricing-dante-heading] .pricing-dante__bubble {
@@ -182,6 +182,9 @@
     --dante-mouth-row: calc(32px + var(--dog-tail-y));
     --dog-tail-y: clamp(36px, 4vw, 56px);
     min-height: 54px;
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    justify-self: start;
     margin-block-start: calc(var(--dante-mouth-row) - 27px);
     padding: .7rem 1rem;
   }

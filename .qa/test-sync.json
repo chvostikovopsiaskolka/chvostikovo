@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "0f911436f47522c596f9f865b026e96fc1b9cd84",
-  "fingerprint": "57d36fc715a36e502d7fe81628b66b24e37751dba853741ef4260597d259dd03",
+  "fingerprint": "a165e8ae2ca356354c26b1e950c8a676b567c8c922038ddccf68289f74b09554",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "LEAD visual only: Dante responsive heading fit and rounded Aria intro chat labels with 1px smaller greeting. Shared CSS and unknown affected selector retain full runtime. No pricing, consent, form, navigation or analytics changes.",
+  "scopeEvidence": "Visual bundle approved for SK HOME and LEAD: unified Dante semantic heading with shorter desktop bubble, approved apricot pass finish and rounded LEAD Aria chat chips. Prices, other variants and interaction contracts unchanged. Shared consumers retain full runtime.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -20,10 +20,10 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "4e2706f7a5527e19ea47219e6a6a61ffda9d82ffadf52c3c7514a859060447f9",
+      "digest": "a5cba79710e3a915f3eaaab088b47827602653d482b86d7fd06b66ab999a21ec",
       "status": "updated",
       "securityPreserved": true,
-      "approvedContract": "Only public LEAD visual spacing, greeting emphasis and the pricing heading; preserve routing, target height, analytics and existing interaction paths.",
+      "approvedContract": "Public SK HOME and LEAD pricing visuals and LEAD Aria labels only. Preserve copy, prices, eligibility, routing, touch targets, consent, analytics, forms and other routes.",
       "evidence": "Measured actual Range rectangles plus compact card geometry; retains earlier pricing content, consent, 44px CTA and alignment checks.",
       "assertions": [
         {
@@ -35,6 +35,11 @@
           "scenario": "Aria greeting and price as chat labels",
           "before": "Asymmetric greeting corner, small question corners and visually aligned trailing edges.",
           "after": "All corners 14px on both visible labels with greeting 1px smaller; opposite alignment with separation. Original 44px touch target and emphasis retained."
+        },
+        {
+          "scenario": "Approved HOME/LEAD pricing finish and desktop fit",
+          "before": "HOME duplicated the pricing title, desktop bubble ended well beyond the text, card used a full orange background.",
+          "after": "One accessible heading per affected route, desktop bubble ends after the natural text and normal padding. Apricot fill, inset orange stroke, dark amount, same ribbon and alignment. EN and puppy keep prior style."
         }
       ],
       "retained": [
