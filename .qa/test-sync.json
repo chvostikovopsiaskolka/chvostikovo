@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "df75b6cb24d9e91503c9e65eb99d4d8c56f05e4d",
-  "fingerprint": "d017ddea2270135a403d38198c2ad7d1882503752769c54f4821cdc5d92f80c1",
+  "fingerprint": "ebce11d70ba57165bcae1b4f8ac50e55844a86907848cca16ca79cd0b800ca46",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared short forms and Edge touch SK, EN, LEAD, Puppy and other lead placements. Broader mandatory CI retained, including unrelated LongForm and legacy compatibility. Prerender guard now checks the new required name on all blog lead placements; its canonical, sitemap and no-early-contact checks are unchanged.",
@@ -20,7 +20,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "8dc2ddfc7f52929f8d4e0cf305321fe8345a1f8d088bab7748dfb01aa71ceb70",
+      "digest": "39bdcdee1880f91a9ec24d8bc52dcd99d64670dce7a841561743f73ba85b4140",
       "status": "updated",
       "securityPreserved": true,
       "approvedContract": "All existing short lead forms; SK HOME dock only; explicit contact consent and cookie-gated analytics; no actual sends in test.",
@@ -30,6 +30,11 @@
           "scenario": "First-visit enquiry and dock",
           "before": "Old breed capture, legacy CTA and Contact in the dock.",
           "after": "Required dog name followed by phone; stable error layout; SK primary visit action opens modal that shares inline state and appends details to the same receipt."
+        },
+        {
+          "scenario": "Monty wording and updated full-browser assertions",
+          "before": "Older tests expected the original intro copy and the presence of Contact at the same place in SK and EN, and counted short-form analytics without consent.",
+          "after": "Check actual new Monty wording, unchanged clickable phone and bubble, new SK CTA; EN still has direct Contact. Verify positive funnel with explicitly enabled analytics and negative with necessary-only, keeping no-send and failure/retry assertions."
         }
       ],
       "retained": [

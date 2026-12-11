@@ -1313,8 +1313,8 @@ async function assertFirstVisitJourney(browser, engine) {
       }
       const form=target.locator('form').first();
       await form.waitFor({state:'visible',timeout:6000});
-      const headingText=en?'Interested in a first visit?':'Máte záujem o návštevu?';
-      if(await target.getByRole('heading',{name:headingText}).count()!==1 || route==='/'&&await target.locator('h3[data-lead-form-intro]:not(.sr-only)').count())throw Error('Wrong visit enquiry heading '+route);
+      const headingText=en?'Free introductory visit':route==='/test-aria/'?'Máte záujem o návštevu?':'Bezplatná úvodná návšteva';
+      if(await target.getByRole('heading',{name:headingText}).count()!==1 || route!=='/test-aria/'&&await target.getByRole('heading',{name:headingText}).isHidden())throw Error('Wrong visit enquiry heading '+route);
       const montySelectors=route==='/'?['#prva-navsteva-form [data-monty-contact="home-first-visit"]','#informujte-sa [data-monty-contact="home-contact"]']
         :route==='/psia-skolka-kosice/'?['#aria-hero-form [data-monty-contact="paid-hero"]','#aria-first-visit-form [data-monty-contact="paid-first-visit"]']
         :route==='/psia-skolka-pre-steniatka/'?['#puppy-first-visit-form [data-monty-contact="puppy-first-visit"]']:[];
@@ -1330,10 +1330,11 @@ async function assertFirstVisitJourney(browser, engine) {
           const a=label.getBoundingClientRect(),b=phone.getBoundingClientRect(),row=call.getBoundingClientRect();
           return p.getAttribute('d').endsWith('Z')&&p.parentElement.querySelectorAll(':scope > path').length===1
             &&question.textContent==='Chcete nás s vaším psíkom spoznať?'&&getComputedStyle(question).color==='rgb(23, 23, 23)'
-            &&a.left>=row.left-1&&b.right<=row.right+1&&a.right<=b.left&&Math.abs((a.top+a.bottom)-(b.top+b.bottom))<3
+            &&[a,b].every(box=>box.left>=row.left-1&&box.right<=row.right+1)
+            &&((a.right<=b.left&&Math.abs((a.top+a.bottom)-(b.top+b.bottom))<3)||(a.width+b.width+parseFloat(getComputedStyle(call).columnGap)>row.width-1&&a.bottom<=b.top+1))
             &&b.height>=44&&phone.firstElementChild.getBoundingClientRect().height<=30
             &&parseFloat(getComputedStyle(phone.firstElementChild).borderTopLeftRadius)<=9
-            &&next.textContent==='alebo vyplňte krátky formulár nižšie.'&&next.getBoundingClientRect().top>=row.bottom-1
+            &&label.textContent==='Môžete nám zavolať na'&&next.textContent==='alebo vyplniť nezáväzný formulár nižšie.'&&next.getBoundingClientRect().top>=row.bottom-1
             &&el.querySelector('.monty-contact__dog').getBoundingClientRect().height>=(innerWidth>=640?170:102);
         });
         if(!shape)throw Error('Monty requires one outline, dark title and compact inline phone '+route+' '+width);
@@ -1341,7 +1342,7 @@ async function assertFirstVisitJourney(browser, engine) {
           const card=el.parentElement.querySelector('[data-lead-form-shell]');
           const dog=el.querySelector('img')?.getBoundingClientRect(), shell=card?.getBoundingClientRect();
           return Boolean(card && dog && shell && dog.bottom>=shell.top+3 &&
-            !card.querySelector('p[data-lead-form-intro], h2[data-lead-form-intro]:not(.sr-only), h3[data-lead-form-intro]:not(.sr-only)'));
+            card.querySelectorAll('[data-lead-form-intro] h2').length<=1);
         });
         if(!formLayout)throw Error('Monty paws must overlap the form and not repeat its intro '+route+' '+width);
         if(width===390&&brandPreviewCandidate){
@@ -1445,7 +1446,7 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
     faqLast:document.querySelector('main')?.lastElementChild?.id === 'lead-faq',
     health:document.querySelector('#lead-requirements')?.textContent.includes(expected.health),
     mapLinks:[...document.querySelectorAll('#aria-mosaic a[href*="maps"], footer a[href*="maps"]')].map(a=>a.getAttribute('href')),
-    inquiryHeadings:document.querySelector('#aria-hero-form h2')?.textContent.trim()===expected.INQUIRY_TITLE && document.querySelector('#aria-first-visit-form h3')?.textContent.trim()===expected.VISIT_INQUIRY_TITLE,
+    inquiryHeadings:document.querySelector('#aria-hero-form h2')?.textContent.trim()===expected.INQUIRY_TITLE && document.querySelector('#aria-first-visit-form [data-lead-form-intro] h2')?.textContent.trim()==='Bezplatná úvodná návšteva',
     inquirySubtitles:!document.querySelector('#aria-hero-form p[data-lead-form-intro], #aria-first-visit-form p[data-lead-form-intro]'),
     separated:!document.querySelector('[data-lead-faq-cta]') && !!document.querySelector('#lead-requirements [data-admission-actions] button') && !document.querySelector('#lead-knowledge #lead-faq'),
     robots:document.querySelector('meta[name="robots"]')?.content,
@@ -2724,7 +2725,11 @@ async function assertPublicContent(browser,engine){
         const checkCopy=async(selector,heading)=>{
           const box=page.locator(selector);await box.waitFor({state:'attached'});
           const actual=await box.locator('[data-lead-form-intro]').evaluateAll(es=>es.flatMap(e=>e.matches('h2,h3,p')?[e.textContent.trim()]:[...e.querySelectorAll('h2,h3,p')].map(n=>n.textContent.trim())));
-          if(!actual.includes(heading)||!actual.includes(expected.INQUIRY_SUBTITLE))throw new Error('Enquiry copy '+route+' '+selector+' '+actual);
+          const approvedIntro=heading==='Bezplatná úvodná návšteva'
+            ? actual.includes('Chcete nás s vaším psíkom spoznať?')
+            : actual.includes(expected.INQUIRY_SUBTITLE) ||
+              await box.locator('[data-monty-contact]').filter({hasText:'alebo vyplniť nezáväzný formulár nižšie.'}).count()===1;
+          if(!actual.includes(heading)||!approvedIntro)throw new Error('Enquiry copy '+route+' '+selector+' '+actual);
         };
         const checkHealth=async(selector,value)=>{if(!(await page.locator(selector).textContent()).includes(value))throw new Error('Admission content '+route);};
         const rejectCookie=async()=>{const button=page.getByRole('button',{name:/Len nevyhnutné|Odmietnuť|Necessary only|Reject/}).first();if(await button.isVisible())await activateFixtureControl(button);};
@@ -2732,14 +2737,14 @@ async function assertPublicContent(browser,engine){
         await checkMap('footer');
         if(route==='/'){
           await page.locator('.mobile-dock[data-hydrated="true"]').waitFor({state:'attached'});await rejectCookie();
-          await checkMap('#priestory');await checkHealth('#podmienky',expected.health);await checkCopy('#informujte-sa',expected.INQUIRY_TITLE);await checkCopy('#prva-navsteva-form',expected.VISIT_INQUIRY_TITLE);
+          await checkMap('#priestory');await checkHealth('#podmienky',expected.health);await checkCopy('#informujte-sa','Bezplatná úvodná návšteva');await checkCopy('#prva-navsteva-form','Bezplatná úvodná návšteva');
           await page.setViewportSize({width:320,height:844});
           await activateFixtureControl(page.locator('[data-home-hero-interest-cta]'));await checkCopy('#home-hero-interest',expected.INQUIRY_TITLE);await fit('#home-hero-interest [data-lead-form-shell]');
           const form=page.locator('#home-hero-interest [data-lead-step-form]');await advanceLeadContact(form);await assertLeadContactIntro(form);
           await page.setViewportSize({width:1440,height:900});await checkCopy('#home-hero-inline-form',expected.INQUIRY_TITLE);await fit('#home-hero-inline-form [data-lead-form-shell]');
         }else if(route==='/psia-skolka-kosice/'){
           await page.locator('[data-aria-speech] [data-aria-tail]').waitFor({state:'attached'});await rejectCookie();
-          await checkMap('#aria-mosaic');await checkHealth('#lead-requirements',expected.health);await checkCopy('#aria-hero-form',expected.INQUIRY_TITLE);await checkCopy('#aria-first-visit-form',expected.VISIT_INQUIRY_TITLE);
+          await checkMap('#aria-mosaic');await checkHealth('#lead-requirements',expected.health);await checkCopy('#aria-hero-form',expected.INQUIRY_TITLE);await checkCopy('#aria-first-visit-form','Bezplatná úvodná návšteva');
           const order=campaignSectionIds(await page.locator('main').evaluate(el=>[...el.children].map(node=>({id:node.id,review:!!node.querySelector('[data-paid-hero-reviews] > #recenzie')})))).filter(id=>expected.order.includes(id));if(order.join('|')!==expected.order.join('|'))throw Error('Paid section order');
           if(await page.locator('main [data-lead-step-form]').count()!==2)throw Error('Paid enquiry missing or duplicated');
           for(const width of [320,390,1440]){await page.setViewportSize({width,height:844});await fit('#aria-hero-form [data-lead-form-shell]');await fit('#lead-friendship-form [data-lead-form-shell]');}
@@ -5486,6 +5491,12 @@ async function assertReviewCandidate(browser,engine){
             await assertHeroAriaEntry(page);
             if(trackedEvents.some(e=>e.name==='explore_daycare'&&e.source==='lead_landing_hero_aria_cta')||trackedEvents.filter(e=>e.name==='form_submit').length!==priorSubmits||submissions.length)throw new Error('Removed Hero CTA must not emit tracking or conversion');
             // Test the retained direct inline form without the removed duplicate CTA. Preserve failure/retry tracking.
+            await page.evaluate(()=>{
+              const consent={...JSON.parse(localStorage.getItem('chvostikovo-cookies')||'{}'),
+                version:'2026-10-03-v2',savedAt:new Date().toISOString(),necessary:true,analytics:true,marketing:false};
+              localStorage.setItem('chvostikovo-cookies',JSON.stringify(consent));
+              window.dispatchEvent(new CustomEvent('chvostikovo-consent-changed',{detail:consent}));
+            });
             await page.evaluate(()=>document.getElementById('aria-hero-form').scrollIntoView({block:'start',behavior:'instant'}));
             const contact = page.locator('#aria-hero-form [data-lead-step-form]');
             await contact.waitFor({ state: 'visible' });
@@ -5817,6 +5828,12 @@ async function assertReviewCandidate(browser,engine){
             // Simulate failed lead, separate recover_contact, then accepted
             // lead. Every POST is fulfilled within Playwright: no Supabase,
             // SMS, email, CRM or real marketing conversion is sent.
+            await page.evaluate(()=>{
+              const consent={...JSON.parse(localStorage.getItem('chvostikovo-cookies')||'{}'),
+                version:'2026-10-03-v2',savedAt:new Date().toISOString(),necessary:true,analytics:true,marketing:false};
+              localStorage.setItem('chvostikovo-cookies',JSON.stringify(consent));
+              window.dispatchEvent(new CustomEvent('chvostikovo-consent-changed',{detail:consent}));
+            });
             const syntheticLeads = [];
             const syntheticRecoveries = [];
             await page.route('**/functions/v1/web-form-submit', async route => {
@@ -5981,7 +5998,7 @@ async function assertReviewCandidate(browser,engine){
                   await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
                   await page.waitForFunction(()=>scrollY<5,null,{timeout:5000});
                 }
-                const layout = await page.evaluate(expectedTitle => {
+                const layout = await page.evaluate(() => {
                   const ids=['top','prva-navsteva','cennik','recenzie-dalsie','preco-chvostikovo','prva-navsteva-form','o-nas','podmienky','psie-priatelstva','priestory','starostlivost','preco','faq','informujte-sa'];
                   const nodes=ids.map(id=>document.getElementById(id));
                   const photo=document.querySelector('#o-nas img'), benefits=document.querySelector('#o-nas [data-hero-benefits]');
@@ -6003,7 +6020,7 @@ async function assertReviewCandidate(browser,engine){
                     reviewsInHero:document.getElementById('top').contains(document.getElementById('recenzie')),
                     tickerAbsent:!document.querySelector('main .info-ticker-track'),
                     benefitsMoved:!!photo && !!benefits && benefits.getBoundingClientRect().top>=photo.getBoundingClientRect().bottom && !document.querySelector('#top [data-hero-benefits]'),
-                    bottomInquiry:document.querySelector('#kontakt #informujte-sa [data-lead-step-form]') && !document.querySelector('#kontakt [data-long-form]') && document.querySelector('#informujte-sa h3')?.textContent===expectedTitle,
+                    bottomInquiry:document.querySelector('#kontakt #informujte-sa [data-lead-step-form]') && !document.querySelector('#kontakt [data-long-form]') && document.querySelector('#informujte-sa [data-lead-form-intro] h2')?.textContent==='Bezplatná úvodná návšteva',
                     aboutWidth:(()=>{const copy=document.querySelector('#o-nas [data-about-expanded]').getBoundingClientRect();const pictures=document.querySelector('#o-nas [data-about-expanded]').parentElement.nextElementSibling.getBoundingClientRect();return Math.abs(copy.width-pictures.width)<2;})(),
                     forms:['informujte-sa','prva-navsteva-form'].every(id=>document.getElementById(id)?.querySelector('[data-lead-step-form]')),
                     uniqueFields:inputs.length===new Set(inputs).size,
@@ -6096,7 +6113,7 @@ async function assertReviewCandidate(browser,engine){
                         (!active || tone(active)==='rgb(255, 164, 20)') && !dock.querySelector('[data-language-switch]') &&
                         !visible('.mobile-dock-apply');
                     })(),
-                    mainMenuOrder:!!dock.querySelector('[data-dock-contact-trigger][aria-haspopup="dialog"]')&&[...dock.querySelectorAll('.mobile-dock-bar > a')].filter(el=>el.getClientRects().length).map(el=>el.getAttribute('href')).join('|')===(innerWidth<1024?'/|/#cennik|/#faq':'/|/#prva-navsteva|/#cennik|/#priestory|/#faq'),
+                    mainMenuOrder:!!dock.querySelector('[data-dock-visit-trigger][aria-haspopup="dialog"]')&&!dock.querySelector('[data-dock-contact-trigger]')&&[...dock.querySelectorAll('.mobile-dock-bar > a')].filter(el=>el.getClientRects().length).map(el=>el.getAttribute('href')).join('|')===(innerWidth<1024?'/|/#cennik|/#faq':'/|/#prva-navsteva|/#cennik|/#priestory|/#faq'),
                     benefitChipsSingleRow:benefitPills.length===3 && benefitPills.every(r=>Math.abs(r.top-benefitPills[0].top)<2),
                     certs:document.querySelectorAll('#o-nas [data-safety-certificates] img').length===2 &&
                       (() => {
@@ -6175,14 +6192,14 @@ async function assertReviewCandidate(browser,engine){
                         style.backdropFilter.includes('blur') &&
                         style.backgroundColor === 'rgba(255, 252, 248, 0.94)' &&
                         parseFloat(style.borderTopWidth)>=1.4 &&
-                        links.length===1 && monty?.contains(links[0]) &&
-                        links[0].getAttribute('href')==='tel:+421951069395';
+                        links.length===2 && monty?.contains(links[0]) && el.contains(links[1]) &&
+                        [...links].every(link=>link.getAttribute('href')==='tel:+421951069395'&&link.getBoundingClientRect().height>=44);
                     })(),
                     firstVisit:getComputedStyle(document.getElementById('prva-navsteva')).backgroundColor==='rgb(145, 64, 107)' && ![...document.querySelectorAll('#prva-navsteva button')].some(el=>el.textContent.includes('Dohodnúť úvodnú návštevu')),
                     pricingFits:[...document.querySelectorAll('[data-home-pricing-columns] *')].every(el=>el.scrollWidth<=el.clientWidth+2),
                     paws:!!document.querySelector('#top .paw-trail-background'),
                   };
-                },readPublicContent().INQUIRY_TITLE);
+                });
                 if(Object.values(layout).some(value=>!value)) throw new Error('Home brand/layout regression at '+width+'px: '+JSON.stringify(layout));
                 if (width===320) {
                   // Narrow Android short viewport: review proof visible above
@@ -6583,7 +6600,7 @@ async function assertReviewCandidate(browser,engine){
               const form=forms.nth(i);
               if(await form.getAttribute('data-lead-step')==='1')await advanceLeadContact(form);
               if(url.pathname.startsWith('/en/')) {
-                await form.getByRole('heading',{name:'What number can we reach you on?',exact:true}).waitFor({state:'visible'});
+                await form.getByRole('heading',{name:'What number can we call you on?',exact:true}).waitFor({state:'visible'});
                 if(await form.getAttribute('data-lead-step')!=='2')throw new Error('EN contact step missing');
               } else await assertLeadContactIntro(form);
               const sharedBack=form.getByRole('button',{name:url.pathname.startsWith('/en/')?'Back':'Späť',exact:true});
