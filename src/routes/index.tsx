@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Header } from "@/components/site/Header";
 import { Hero } from "@/components/site/Hero";
 import { Gallery } from "@/components/site/Gallery";
@@ -11,10 +11,8 @@ import { ProductSection } from "@/components/site/ProductSection";
 import { PhotoStrip } from "@/components/site/PhotoStrip";
 import { Footer } from "@/components/site/Contact";
 import { InquirySection } from "@/components/site/InquirySection";
-import { LeadFormIntro } from "@/components/site/LeadFormIntro";
 import { FIRST_VISIT_HEADING, FIRST_VISIT_SUBHEADING, LeadStepForm, VisitDraftProvider } from "@/components/site/LeadStepForm";
 import { FormDialog } from "@/components/site/FormDialog";
-import { SectionAmbientPaws } from "@/components/site/SectionAmbientPaws";
 import { DaycarePhotoCarousel } from "@/components/site/DaycarePhotoCarousel";
 import { HomePuppyPerspective } from "@/components/site/HomePuppyPerspective";
 
@@ -62,7 +60,6 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const [heroInquiryOpen, setHeroInquiryOpen] = useState(false);
   const [directInquiryOpen, setDirectInquiryOpen] = useState(false);
 
   useEffect(() => {
@@ -78,50 +75,11 @@ function Index() {
       window.history.replaceState(window.history.state, "", current.pathname + current.search + current.hash);
     }
   }
-  const heroInquiryRef = useRef<HTMLElement>(null);
-  const isReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  useEffect(() => {
-    if (!heroInquiryOpen) return;
-    const frame = requestAnimationFrame(() => {
-      const panel = window.matchMedia("(min-width: 1024px)").matches
-        ? document.getElementById("home-hero-inline-form") : heroInquiryRef.current;
-      panel?.scrollIntoView({ behavior: isReducedMotion() ? "auto" : "smooth", block: "start" });
-      panel?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [heroInquiryOpen]);
-
-  function openHeroInquiry() {
-    if (heroInquiryOpen) {
-      const panel = window.matchMedia("(min-width: 1024px)").matches
-        ? document.getElementById("home-hero-inline-form") : heroInquiryRef.current;
-      panel?.scrollIntoView({
-        behavior: isReducedMotion() ? "auto" : "smooth", block: "start",
-      });
-    } else {
-      setHeroInquiryOpen(true);
-    }
-  }
-
   return (
     <VisitDraftProvider><div className="min-h-screen bg-background">
       <main data-marketing-section-rhythm="refined">
-        <Hero onMobileInquiryOpen={openHeroInquiry} mobileInquiryOpen={heroInquiryOpen} />
+        <VisitDraftProvider><Hero /></VisitDraftProvider>
         <Header desktopHome />
-        {heroInquiryOpen && (
-          <section id="home-hero-interest" ref={heroInquiryRef} data-home-hero-revealed-form
-            className="relative scroll-mt-20 overflow-hidden bg-card px-4 pb-11 pt-6 lg:hidden">
-            <SectionAmbientPaws />
-            <div data-lead-form-shell data-compact-hero-form className="form-liquid-surface relative z-10 mx-auto max-w-xl overflow-hidden rounded-[26px] px-4 py-6 min-[390px]:px-6">
-              <h2 data-lead-form-intro tabIndex={-1} className="font-display text-center text-lg font-bold text-forest focus:outline-none">
-                {FIRST_VISIT_HEADING}
-              </h2>
-              <p data-lead-form-intro className="mt-2 mb-4 text-center text-sm text-muted-foreground"><LeadFormIntro text={FIRST_VISIT_SUBHEADING} /></p>
-              <LeadStepForm trackingSource="home_hero_interest_mobile" questionInHeading compact />
-            </div>
-          </section>
-        )}
         <FirstVisit />
         <Pricing interestMode homeLayout />
         <Reviews variant="after-pricing" reviewGroup="lower" />

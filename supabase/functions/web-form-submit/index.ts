@@ -409,12 +409,12 @@ async function saveFormRecoveryV273(input: Record<string, unknown>, payload: Rec
   const breed = text(payload?.dog_breed ?? input.dog_breed, 81);
   const namedIntro = introVisit && input.intro_visit_identity === 'dog_name';
   const leadDogName = text(payload?.dog_name ?? input.dog_name, 71);
-  if(!url||!key||input.consent!==true||(introVisit ? namedIntro ? !leadDogName || leadDogName.length > 70 : !breed || breed.length > 80 : !name)||!/^\+[1-9]\d{6,14}$/.test(phone))return false;
+  if(!url||!key||input.consent!==true||(introVisit ? namedIntro ? !leadDogName || leadDogName.length > 70 || breed.length > 80 || /[\u0000-\u001F\u007F]/.test(breed) : !breed || breed.length > 80 : !name)||!/^\+[1-9]\d{6,14}$/.test(phone))return false;
   const id=String(input.form_attempt_id||'');if(!/^[0-9a-f-]{36}$/i.test(id))return false;
   const dogs=Array.isArray((payload?.raw_payload as Record<string,unknown>)?.dogs)?(payload!.raw_payload as Record<string,unknown>).dogs as Array<Record<string,unknown>>:[];
   const clean=payload?Object.fromEntries(Object.entries(payload).filter(([k])=>!['raw_payload','status','source'].includes(k))):{};
   if(dogs.length)clean.dogs=dogs;
-  if (introVisit) Object.assign(clean, { lead_variant: INTRO_VISIT_VARIANT, ...(namedIntro ? { intro_visit_identity: 'dog_name', dog_name: leadDogName } : { dog_breed: breed }) });
+  if (introVisit) Object.assign(clean, { lead_variant: INTRO_VISIT_VARIANT, ...(namedIntro ? { intro_visit_identity: 'dog_name', dog_name: leadDogName, ...(breed ? { dog_breed: breed } : {}) } : { dog_breed: breed }) });
   const row={attempt_id:id,form_type:kind==='application'?'application':'lead',owner_name:introVisit ? null : name,phone,
     email:introVisit ? null : text(input.email,254)||null,dog_names:text(dogs.map(d=>text(d.dog_name,160)).join(' a ')||input.dog_name,330),
     interest_reason:text(payload?.interest_reason??input.interest_reason,300),source_ref:text(input.source_ref||'/',500),error_stage:stage,
@@ -540,7 +540,7 @@ Deno.serve(async (req: Request) => {
     if (!/^\+[1-9]\d{6,14}$/.test(phone) || !consent || (!introVisit && !ownerName)) {
       return response(origin, 400, { ok: false, error: 'missing_required_fields' });
     }
-    if (introVisit && ((namedIntro ? !leadDogName || leadDogName.length > 70 || !!leadBreed ||
+    if (introVisit && ((namedIntro ? !leadDogName || leadDogName.length > 70 || leadBreed.length > 80 || /[\u0000-\u001F\u007F]/.test(leadBreed) ||
         /[\u0000-\u001F\u007F]/.test(leadDogName) || phone.startsWith('+421') && !/^\+421[1-9]\d{8}$/.test(phone) :
         !leadBreed || leadBreed.length > 80) || ownerName || leadEmail ||
         input.dog_sex != null || input.pohlavie != null || ARIA_QUESTION_SOURCES.has(text(input.cta_source, 100)))) {

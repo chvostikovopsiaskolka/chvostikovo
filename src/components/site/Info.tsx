@@ -62,10 +62,12 @@ const reqIcons = [Syringe, PawPrint, Droplets, HeartPulse, CalendarDays];
 function RequirementsContact({ language, source }: { language: "sk" | "en"; source: string }) {
   const [open, setOpen] = useState(false);
   const en = language === "en";
+  const call = <a href={`tel:${PHONE}`} onClick={() => void trackCookielessInteraction("phone_click", source + "_phone", language)} className="inline-flex min-h-11 min-w-0 items-center justify-center rounded-full border border-forest/20 bg-card px-1 text-center text-[11px] font-bold text-forest sm:text-sm" aria-label={`${en ? "Call" : "Zavolať"} ${PHONE_PRETTY}`}>{en ? PHONE_PRETTY : "Zavolať"}</a>;
   return <>
-    <div data-admission-actions className={"mt-4 grid min-w-0 gap-2 " + (en ? "grid-cols-2" : "grid-cols-1")}>
-      {en && <a href={`tel:${PHONE}`} onClick={() => void trackCookielessInteraction("phone_click", source + "_phone", language)} className="inline-flex min-h-11 min-w-0 items-center justify-center rounded-full border border-forest/20 bg-card px-1 text-center text-[11px] font-bold text-forest sm:text-sm" aria-label={`${en ? "Call" : "Zavolať"} ${PHONE_PRETTY}`}>{PHONE_PRETTY}</a>}
-      <button type="button" onClick={() => { trackMarketingInteraction("inquiry_cta", source, en ? "Free first visit" : "Bezplatná návšteva"); void trackCookielessInteraction("inquiry_cta", source, language); setOpen(true); }} className="btn-coral inline-flex min-h-11 min-w-0 items-center justify-center px-1 text-center text-[11px] font-bold sm:text-sm">{en ? "Free first visit" : "Bezplatná návšteva"}</button>
+    <div data-admission-actions className="mt-4 grid min-w-0 grid-cols-2 gap-2">
+      {en && call}
+      <button type="button" onClick={() => { trackMarketingInteraction("inquiry_cta", source, en ? "Free first visit" : "Dohodnite si návštevu"); void trackCookielessInteraction("inquiry_cta", source, language); setOpen(true); }} className="btn-coral inline-flex min-h-11 min-w-0 items-center justify-center px-1 text-center text-[11px] font-bold sm:text-sm">{en ? "Free first visit" : "Dohodnite si návštevu"}</button>
+      {!en && call}
     </div>
     <FormDialog open={open} onOpenChange={setOpen} title={en ? "Interested in daycare?" : FIRST_VISIT_HEADING} subtitle={en ? "Fill in the enquiry form and we’ll get back to you as soon as possible." : FIRST_VISIT_SUBHEADING}>
       {en ? <EnglishInquiryForm questionInHeading trackingSource={source} /> : <LeadStepForm questionInHeading trackingSource={source} />}

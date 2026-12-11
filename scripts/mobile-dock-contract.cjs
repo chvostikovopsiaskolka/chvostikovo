@@ -362,15 +362,15 @@ assert(hero.includes('data-home-hero-photos') &&
        hero.includes('data-home-hero-interest-cta') &&
        hero.includes('LEAD_REVIEW_GAP_PHOTOS') &&
        hero.includes('data-home-form-panel') &&
-       read('src/routes/index.tsx').includes('data-home-hero-revealed-form') &&
-       read('src/routes/index.tsx').includes('trackingSource="home_hero_interest_mobile" questionInHeading compact'),
-       "Mobile home Hero retains photos and CTA-revealed compact shared enquiry");
+       hero.includes('data-home-hero-visible-form') &&
+       hero.includes('<HomeHeroVisitPanel trackingSource={mobileSource}'),
+       "Mobile SK Home Hero retains photos and immediately visible compact shared enquiry");
 assert(hero.includes('<Reviews variant="hero" language={language} manualPairs reviewGroup="upper" />') &&
-       read('src/routes/index.tsx').includes('{heroInquiryOpen && (') &&
+       read('src/routes/index.tsx').includes('<VisitDraftProvider><Hero /></VisitDraftProvider>') &&
        english.includes('{heroInquiryOpen && <section') &&
        !read('src/routes/index.tsx').includes('<Reviews variant="hero" />') &&
        hero.includes('data-lead-form-intro tabIndex={-1} className="text-center text-xl text-forest') &&
-       read('src/routes/index.tsx').includes('data-lead-form-intro tabIndex={-1} className="font-display text-center') &&
+       hero.includes('function HomeHeroVisitPanel') &&
        english.includes('data-lead-form-intro tabIndex={-1} className="font-display text-center') &&
        read('src/components/site/AriaGuidedChat.tsx').includes('trackingSource={formPrefix + "_interest"} questionInHeading compact chatReceipt') &&
        paid.includes('<MontyContact placement="paid-hero" />') && !paid.includes('data-lead-form-intro className="sr-only"') &&
@@ -384,10 +384,10 @@ assert(hero.includes('<Reviews variant="hero" language={language} manualPairs re
        campaignOrder.includes('{leadPhotoGallery}\n          {paidVisitForm}\n          {caretakersSection}'),
        "Compact campaign enquiry follows reviews in stable markup; pricing and photos keep the approved order");
 assert(leadContact.includes('data-visit-dog-name') && leadContact.includes('name="pes"') &&
-       leadContact.includes('name="telefon"') && !leadContact.includes('name="meno"') &&
+       leadContact.includes('name="telefon"') && leadContact.includes('name="plemeno"') && !leadContact.includes('name="meno"') &&
        !leadContact.includes('name="email"') &&
        read('src/components/site/EnglishInquiryForm.tsx').includes('<LeadStepForm language="en"'),
-       "Both languages share the dog-name-only first step and phone-only second step.");
+       "Both languages share the dog-name and breed first step and phone-only second step.");
 assert(leadContact.includes("compact=false") && leadContact.includes("data-lead-dog-step") &&
        leadContact.includes("{step===2 && <fieldset") && !leadContact.includes('name="zaujem"'),
        "Compact enquiries start with dog details and mount contact only after continuing");
@@ -409,12 +409,12 @@ for (const path of ["src/components/site/Hero.tsx","src/components/site/InquiryS
 
 // APP-01 mobile Hero media/CTA/review order + existing liquid panels.
 assert(hero.includes('data-home-hero-photo={index + 1}') &&
-       hero.includes('onMobileInquiryOpen()') &&
-       read('src/routes/index.tsx').indexOf('data-home-hero-revealed-form') <
-       read('src/routes/index.tsx').indexOf('<ReviewReasons variant="home"') &&
+       hero.includes('data-home-hero-learn') &&
+       hero.indexOf('data-home-hero-photos') < hero.indexOf('id="home-hero-interest"') &&
+       hero.indexOf('id="home-hero-interest"') < hero.indexOf('<Reviews variant="hero"') &&
        css.includes('.site-brand #top [data-home-hero-photos]') &&
        css.includes('border: 2px solid rgb(184 46 127 / 32%)'),
-       'Home mobile photo pair, CTA-to-inline-form and liquid border contract');
+       'Home mobile photo pair, visible inline form and liquid border contract');
 
 
 // APP-01 23 Nov: small mobile-only Hero spacing, one thinner CTA, and
@@ -424,7 +424,7 @@ assert(homePage.indexOf('<About homeLayout />') < homePage.indexOf('<DaycarePhot
        homePage.indexOf('<DaycarePhotoCarousel />') < homePage.indexOf('<HomePuppyPerspective />') &&
        homePage.split('<DaycarePhotoCarousel />').length === 2,
        "Existing carousel belongs just below the Home Why/About sequence, once only");
-assert(hero.includes('hero-cta-primary min-h-[46px]') &&
+assert(hero.includes('hero-cta-primary min-h-11 max-w-[320px]') &&
        css.includes('--hero-content-top: 2.25rem; /* mobile home Hero') &&
        css.includes('[data-home-hero-interest-cta] { min-height: 46px; padding-block: 0.5rem; }') &&
        css.includes('margin-top: clamp(1.75rem, 6.5vw, 2.25rem)'),
