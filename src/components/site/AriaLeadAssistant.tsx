@@ -1,4 +1,3 @@
-import { PAID_ARIA_GREETING } from "@/content/site";
 import { Component, lazy, Suspense, useEffect, useId, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from "react";
 import { BookOpen, Euro, Menu, PawPrint, ShieldCheck, UsersRound, X, ArrowRight } from "lucide-react";
 import { AriaReturnToTop } from "./AriaReturnToTop";
@@ -713,7 +712,7 @@ export function AriaLeadAssistant({
                     {leadChat ? (
                       <>
                         <p data-aria-bubble-greeting className="rounded-[14px_14px_14px_5px] bg-white/90 px-2 py-1.5 font-display font-medium text-[#26322b] shadow-sm">
-                          {minimizeOutsideHero ? PAID_ARIA_GREETING :
+                          {minimizeOutsideHero ? <>Ahoj, <strong className="font-bold">opýtaj sa</strong> ma, čo ťa <strong className="font-bold">zaujíma o škôlke</strong>.</> :
                             <>Ahoj, volám sa <strong className="font-extrabold text-coral-dark">Aria.</strong>
                             {compactPricingLauncher ? <>{" "}<strong className="font-extrabold">Čo ťa zaujíma o škôlke?</strong></> : <>{" "}<strong className="font-extrabold sm:hidden">Čo ťa zaujíma?</strong><strong className="hidden font-extrabold sm:inline">Čo ťa zaujíma v našej škôlke?</strong></>}</>}
                         </p>

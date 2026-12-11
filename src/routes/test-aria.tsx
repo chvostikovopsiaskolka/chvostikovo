@@ -280,11 +280,10 @@ export function AriaPreviewPage() {
   );
 
   const pricingSection = isLiveLead ? (
-    <section id="lead-pricing" className="relative scroll-mt-24 overflow-hidden bg-[#ffe7bd] py-10 sm:py-14">
+    <section id="lead-pricing" aria-labelledby="lead-pricing-title" className="relative scroll-mt-24 overflow-hidden bg-[#ffe7bd] py-10 sm:py-14">
       <SectionAmbientPaws />
       <div className="relative z-10 mx-auto max-w-5xl px-4">
-        <h2 className="section-title text-center text-3xl sm:text-4xl">Koľko stojí deň v škôlke?</h2>
-        <DantePricingCallout campaign />
+        <DantePricingCallout campaign headingId="lead-pricing-title" />
         <div className="mx-auto mt-6 max-w-3xl sm:mt-8"><DaycarePricingCards campaign onInterest={(plan) => openLeadModal(`lead_pricing_interest_${plan}`)} /><DaycareTaxiNote campaign /></div>
       </div>
     </section>

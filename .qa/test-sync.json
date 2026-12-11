@@ -1,68 +1,58 @@
 {
   "version": 2,
-  "base": "94e0ff88726459bcae62a40a33eea8a77aa33c6b",
-  "fingerprint": "29dbb3d70b40da5bd7eed3e5801bb1f2a59521d0169d0b77297d2abd76be23aa",
+  "base": "1a7ac590f1e1b5e0a36a7e5efcb12de05f369f83",
+  "fingerprint": "3ed4566be56cb50874ab54bd7d5e7067a0c48576522128ff20986f01acca83a6",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Paid Hero CTA adds one tracked anchor to an existing form. Shared copy and styling only for affected pages, keep mandatory full runtime and unchanged form transport/consent.",
+  "scopeEvidence": "LEAD visual only: balanced Hero spacing, an inset emphatic Aria greeting, and compact Dante pricing heading. Shared component/CSS consumers retain full runtime. No form, consent, attribution, pricing or routing change.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "49bdfec220ea5e12c6f034f93dfbd2bc625b7b3f",
+    "snapshotSha": "2379a1ca51865ad12ee2e247ec1bcaa1e2379d7f",
     "route": "CHV-HERO",
     "applied": [
       {
-        "reference": "QA-SCOPE-01 and web form contract",
-        "decision": "Use existing CTA event pipeline, no new lead transport or analytics service. Compare production WebKit/Chromium layouts and actual form path."
+        "reference": "HERO-MOBILE-01, QA-SCOPE-01 and web release contract",
+        "decision": "Use one spacing token for the two marked gaps and check both actual boundary rectangles per viewport. Preserve existing mandatory full browser coverage of shared styles and components."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "dbeff04dcac46d90580a50544a650ec982f7f81da2df1cd8ba2bb6f3bf3f52ab",
+      "digest": "bc93a34e89aa28c8d1812cb7735091bfa3f364ca691266e1b99235cda7f7e69c",
       "status": "updated",
       "securityPreserved": true,
-      "approvedContract": "Keep existing workflow and sources; adjust approved copy, sizes, modal order and early Aria boundary only.",
-      "evidence": "Existing paid and home browser fixtures measure one-line copy, preview separation, CTA-to-form order, anchor and real isolated enquiry path, and the original GA/Meta and server checks.",
+      "approvedContract": "Only public LEAD visual spacing, greeting emphasis and the pricing heading; preserve routing, target height, analytics and existing interaction paths.",
+      "evidence": "Existing paid visual matrix checks equal Hero gap via boxes, safe speech insets and emphasis with text still fitting, and one semantic Dante heading without forced empty height.",
       "assertions": [
         {
-          "scenario": "Home CTA and paid Hero order",
-          "before": "Home used the infinitive; paid Hero showed the service badge and had no CTA.",
-          "after": "Both use Dohodnite si; paid Hero has the new native href with 44px target and no repeated service badge."
+          "scenario": "Measured mobile and tablet Hero symmetry",
+          "before": "Heading-to-pills and photos-to-CTA used independent cramped margins.",
+          "after": "Both spaces are at least 9px and differ by no more than 1px. CTA anchor and 44px target retained."
         },
         {
-          "scenario": "Existing lead attribution",
-          "before": "The existing short form and paid interactions retained their named sources.",
-          "after": "New CTA gets its own inquiry event and preserves UTM; no submit before actual form action, original submit source remains."
+          "scenario": "Aria greeting in folded bubble",
+          "before": "The visible greeting touched the SVG edges and had no target emphasis.",
+          "after": "Both phrases are bold, insets at least 7px, greeting fits and launcher behaves as before."
         },
         {
-          "scenario": "Aria and Monty copy",
-          "before": "Aria introduced herself and Monty could wrap the heading.",
-          "after": "Exact shorter mobile-layout greeting fits one line, uses the same value inside chat, with heading Aria z Chvostíkova; Monty fits one row and offer has side space."
+          "scenario": "Dante serves as paid pricing heading",
+          "before": "Duplicate heading and legacy tail-driven empty vertical space.",
+          "after": "One section heading in the bubble with compact relative bounds while preserving content and plans."
         },
         {
-          "scenario": "Invalid phone response",
-          "before": "WebKit left phone empty before validation and, separately, moved focus from the next form’s breed input to a previous form heading. The native required check correctly blocked the empty payload.",
-          "after": "Shared helper waits for the real contact heading focus, the paired HOME forms wait for real Back heading focus, and breed and invalid phone are verified typed before each native click. Exact error and no lead transport retained."
-        },
-        {
-          "scenario": "Existing full-application preview under mobile dock",
-          "before": "Native auto scroll could leave the touch target underneath the fixed dock after text entry.",
-          "after": "Only that detected fixture occlusion triggers real document scrolling; the original target hit, native tap, and expand/collapse data assertions still must pass."
-        },
-        {
-          "scenario": "Dante and pricing cards",
-          "before": "Dante used a multi-sentence speech and CTA said Bezplatná návšteva.",
-          "after": "One bold question, original portrait, geometry, prices and plan/source IDs. CTA label Mám záujem."
+          "scenario": "Pricing contract in the earlier conversion gate",
+          "before": "The semantic heading inherited its class color rather than the existing prompt wrapper color, discovered late by full first-visit CI.",
+          "after": "Heading retains the prompt color; the identical color/benefit assertion also runs in conversion preflight. Existing full first-visit check is retained."
         }
       ],
       "retained": [
-        "Preserve existing Chromium and WebKit owner-free form checks, all existing source IDs, physical click, manual close and consent boundaries, isolated conversion and correction assertions."
+        "Existing Chromium/WebKit, actual CTA, consent and lead interaction paths, 44px hit areas and positive/negative route scoping."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Each viewport and engine runs in a fresh browser context with isolated transport and no live conversion."
+        "evidence": "Each candidate visual test uses separate browser context and blocked outbound writes."
       }
     },
     {
