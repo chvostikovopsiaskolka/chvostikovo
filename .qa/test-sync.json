@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "df75b6cb24d9e91503c9e65eb99d4d8c56f05e4d",
-  "fingerprint": "ebce11d70ba57165bcae1b4f8ac50e55844a86907848cca16ca79cd0b800ca46",
+  "fingerprint": "04b86a48e798eb0e22dc75e565f17b99f85f13615ed10b9f2674405698ee049e",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared short forms and Edge touch SK, EN, LEAD, Puppy and other lead placements. Broader mandatory CI retained, including unrelated LongForm and legacy compatibility. Prerender guard now checks the new required name on all blog lead placements; its canonical, sitemap and no-early-contact checks are unchanged.",
@@ -20,7 +20,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "39bdcdee1880f91a9ec24d8bc52dcd99d64670dce7a841561743f73ba85b4140",
+      "digest": "73f6ab6783ac409d7f544e449e14ccee18abf1a3abfc05e0383f503b5cb3fa74",
       "status": "updated",
       "securityPreserved": true,
       "approvedContract": "All existing short lead forms; SK HOME dock only; explicit contact consent and cookie-gated analytics; no actual sends in test.",
@@ -35,6 +35,11 @@
           "scenario": "Monty wording and updated full-browser assertions",
           "before": "Older tests expected the original intro copy and the presence of Contact at the same place in SK and EN, and counted short-form analytics without consent.",
           "after": "Check actual new Monty wording, unchanged clickable phone and bubble, new SK CTA; EN still has direct Contact. Verify positive funnel with explicitly enabled analytics and negative with necessary-only, keeping no-send and failure/retry assertions."
+        },
+        {
+          "scenario": "Exact old-field and Aria receipt regressions",
+          "before": "Fresh HOME and LEAD back path referenced the removed breed field. Paid Aria used an old prompt assertion with a mock that did not return server receipt tokens.",
+          "after": "Both back paths retain the typed name in the approved field. Paid Aria fixture returns edit tokens and requires the submitted phone and SMS-free edit action, preserves blocked-storage, fail/retry, absence of cross-page link and duplicate prompt, source and Meta consent/dedup guards."
         }
       ],
       "retained": [

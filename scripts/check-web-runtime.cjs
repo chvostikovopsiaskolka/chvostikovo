@@ -236,9 +236,9 @@ async function advanceLeadContact(form, breed = 'Labrador') {
       (!contact || (contact.hidden && contact.disabled));
   });
   if(!initial)throw new Error('Lead must start with dog details and no available contact inputs');
-  const breedInput=dogs.locator('input[name="pes"]');
-  await breedInput.fill(breed);
-  if(await breedInput.inputValue()!==breed)throw Error('Breed fixture lost its typed value before Continue');
+  const dogName=dogs.locator('input[name="pes"]');
+  await dogName.fill(breed);
+  if(await dogName.inputValue()!==breed)throw Error('Dog-name fixture lost its typed value before Continue');
   await activateFixtureControl(form.getByRole('button',{name:/^(Pokračovať|Continue)$/}));
   await form.locator('[role="progressbar"][aria-valuenow="2"]').waitFor({state:'visible',timeout:5000});
   await form.locator('[data-lead-contact-step]').waitFor({state:'visible',timeout:5000});
@@ -676,7 +676,7 @@ async function assertPaidAriaChat(page, {visualOnly=false}={}) {
     const data=route.request().postDataJSON();
     if(data.cta_source)posted.push(data);
     if(failNext && data.cta_source){failNext=false;await route.fulfill({status:500,contentType:'application/json',headers,body:'{"ok":false}'});return;}
-    await route.fulfill({status:200,contentType:'application/json',headers,body:'{"ok":true}'});
+    await route.fulfill({status:200,contentType:'application/json',headers,body:data.cta_source==='lead_landing_aria_chat_interest'?JSON.stringify({ok:true,submission_id:71,phone_edit_token:'synthetic-aria-edit',details_edit_token:'synthetic-aria-details'}):'{"ok":true}'});
   };
   if(!visualOnly)await page.route('**/functions/v1/web-form-submit',handler);
   try {
@@ -789,7 +789,12 @@ async function assertPaidAriaChat(page, {visualOnly=false}={}) {
     if(await page.evaluate(()=>window.__ariaMetaAudit.calls.some(call=>call[0]==='track'&&call[1]==='Lead')))throw new Error('Failed chat interest emitted a Meta Lead');
     await form.getByRole('button',{name:'Odoslať',exact:true}).click();
     await interest.locator('[data-lead-step-success]').waitFor({state:'visible'});
-    if(await interest.locator('[data-lead-success-links]').count()||!await interest.getByText('Je toto telefónne číslo správne?').count()||await chat.locator('[data-aria-chat-followup-prompt]').count())throw new Error('Chat receipt must retain phone verification without page links or repeat prompt');
+    if(await interest.locator('[data-lead-success-links]').count()||
+       await interest.getByRole('status').filter({hasText:'Ďakujeme! Ozveme sa čo najskôr na +421901234567.'}).count()!==1||
+       await interest.getByText('Nie je to správne číslo?',{exact:true}).count()!==1||
+       await interest.getByRole('button',{name:'Upraviť',exact:true}).count()!==1||
+       await chat.locator('[data-aria-chat-followup-prompt]').count())
+      throw new Error('Chat receipt must show submitted phone and SMS-free correction without cross-page navigation or repeating the prompt');
     if(posted.length!==3||posted[2].cta_source!=='lead_landing_aria_chat_interest'||posted[2].marketing_consent!==marketingAllowed)throw new Error('Paid chat source/consent: '+JSON.stringify(posted.map(p=>({source:p.cta_source,marketing:p.marketing_consent}))));
     const meta=await page.evaluate(()=>window.__ariaMetaAudit.calls.filter(call=>call[0]==='track'&&call[1]==='Lead'));
     if(marketingAllowed ? meta.length!==1||meta[0][3]?.eventID!==posted[2].meta_event_id : meta.length!==0)throw new Error('Chat Meta success must preserve consent and the server deduplication ID');
@@ -6429,7 +6434,7 @@ async function assertReviewCandidate(browser,engine){
             if (await wizard.locator('input[name="meno"]').count() || !await wizard.locator('input[name="telefon"]').isVisible())
               throw new Error('Lead contact fields missing');
             await wizard.getByRole('button', { name: 'Späť' }).click();
-            if(await wizard.locator('input[name="plemeno"]').inputValue()!=='Labrador')throw new Error('Wizard lost dog details on back');
+            if(await wizard.locator('input[name="pes"]').inputValue()!=='Labrador')throw new Error('Wizard lost dog details on back');
             await page.setViewportSize({ width: 1440, height: 900 });
             if (!await page.locator('#lead-form-desktop [data-lead-step-form]').isVisible()) throw new Error('Missing desktop hero wizard');
             if (!await page.locator('#lead-form-pricing [data-lead-step-form]').count() || !await page.locator('[data-lead-step-form]').last().count()) throw new Error('Missing additional inline lead forms');
@@ -6506,7 +6511,7 @@ async function assertReviewCandidate(browser,engine){
               await advanceLeadContact(inline);
               await inline.locator('input[name="telefon"]').waitFor({state:'visible',timeout:5000});
               await inline.getByRole('button',{name:'Späť',exact:true}).click();
-              if(await inline.locator('input[name="plemeno"]').inputValue()!=='Labrador')throw new Error('Revealed dog details were lost on back');
+              if(await inline.locator('input[name="pes"]').inputValue()!=='Labrador')throw new Error('Revealed dog details were lost on back');
             } else {
               if(isPuppyAria) await page.evaluate(()=>document.getElementById('puppy-pricing').scrollIntoView());
               if (url.pathname === '/psia-skolka-kosice/') {
