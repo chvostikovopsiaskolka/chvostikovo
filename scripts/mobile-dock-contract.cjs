@@ -411,7 +411,7 @@ for (const path of ["src/components/site/Hero.tsx","src/components/site/InquiryS
 assert(hero.includes('data-home-hero-photo={index + 1}') &&
        hero.includes('data-home-hero-learn') &&
        hero.indexOf('data-home-hero-photos') < hero.indexOf('id="home-hero-interest"') &&
-       hero.indexOf('id="home-hero-interest"') < hero.indexOf('<Reviews variant="hero"') &&
+       hero.indexOf('<Reviews variant="hero"') < hero.indexOf('id="home-hero-interest"') &&
        css.includes('.site-brand #top [data-home-hero-photos]') &&
        css.includes('border: 2px solid rgb(184 46 127 / 32%)'),
        'Home mobile photo pair, visible inline form and liquid border contract');

@@ -73,9 +73,7 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
             </button>
             <p className="mt-1 text-xs text-forest/80">{visitNote}</p>
           </div>}
-          {isHome && <div id="home-hero-interest" data-home-hero-visible-form className="mx-auto mt-5 w-full max-w-xl">
-            <HomeHeroVisitPanel trackingSource={mobileSource} />
-          </div>}
+
         </div>
 
         {/* Desktop layout */}
@@ -117,6 +115,9 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
         </div>
       </div>
       <div className="relative z-10 mt-6 sm:mt-10 lg:mt-5"><Reviews variant="hero" language={language} manualPairs reviewGroup="upper" /></div>
+      {isHome && <div id="home-hero-interest" data-home-hero-visible-form className="relative z-10 mx-auto mt-5 w-full max-w-xl px-4 lg:hidden">
+        <HomeHeroVisitPanel trackingSource={mobileSource} />
+      </div>}
       <PhotoLightbox photos={LEAD_REVIEW_GAP_PHOTOS} active={activePhoto}
         onChange={setActivePhoto} onClose={() => setActivePhoto(null)} language={language} />
     </section>

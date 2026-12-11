@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "addddc5e54205fb2e4f4836518de7f2b37463f31",
-  "fingerprint": "caea7a87e4eb8ef1c5442d270c1ed2dc59bd7360087ca0d5f205e25cd761c55c",
+  "fingerprint": "7a6bdf90cb616ac547e59108f0f892acbbe863188de52d7f4b2bf134053e0751",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared short enquiry presentation and compatible Edge validation warrant the unchanged mandatory full browser and form gates. Existing critical-form-checks, form-recovery-checks and mobile-dock-contract checks updated and run by their existing wrapper; no data schema, security rules, or public tracking control changed.",
@@ -20,16 +20,16 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "fa2930860f716cb58a44f7180a650bcc69921f014db37a9056535de8731ffc1f",
+      "digest": "ef1a55c21d56bdea4e692c1574815f476e8ffe4dbd2ae2a9b2bcfd9334607e15",
       "status": "updated",
-      "evidence": "No-click SK Hero, shared visible progress, labelled horizontal fields and light-orange accessible Continue. Both fields survive Back and reach the mocked transport individually. Requirements reuses native tel and existing short form. EN Hero disclosure retained.",
+      "evidence": "No-click SK Hero, shared visible progress, labelled horizontal fields and light-orange accessible Continue. Both fields survive Back and reach the mocked transport individually. First-visit mobile checks preserve reviews before cookie notice and require the lead to remain reachable without accepting it. Requirements reuses native tel and existing short form. EN Hero disclosure retained.",
       "securityPreserved": true,
-      "approvedContract": "SK HOME never collapses the lead in its Hero; one Learn More anchor is visible, the shared first step has name and breed with progress, and Requirements has visit and phone side by side.",
+      "approvedContract": "SK HOME never collapses the lead in its Hero; mobile puts it below the reviews so first-visit cookie notice does not obscure the ratings. Desktop keeps it beside the heading. Shared first step has name and breed with progress; Requirements has visit and phone side by side.",
       "assertions": [
         {
           "scenario": "Home Hero entry before interaction",
           "before": "SK displayed the visit CTA and mounted the form only after activating it.",
-          "after": "SK shows one learned-more anchor and one visible short enquiry at mobile and desktop."
+          "after": "SK shows one Learn More anchor and one rendered short enquiry below mobile reviews or beside desktop heading. Cookie-nonmodal fixture checks native hit target while notice remains open."
         },
         {
           "scenario": "Monty short form and phone transport",

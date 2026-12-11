@@ -373,6 +373,18 @@ async function assertSlimCookieFirstVisit(browser,engine) {
             return {panelTop:panel.top,content:r?.toJSON(),visible:!!r&&r.width>0&&r.top>=0&&r.bottom<=panel.top+1};
           },reviewId);
           if(!fold.visible)throw new Error('First-visit Hero content obscured '+route+' '+width+' '+JSON.stringify(fold));
+          if(route==='/'){
+            const form=page.locator('#top #home-hero-interest [data-lead-step-form]');
+            const action=form.locator('[data-visit-continue]');
+            if(!await form.isVisible())throw new Error('The mobile Hero enquiry must render without a click or cookie consent');
+            await centerFixtureControl(action);
+            const reach=await action.evaluate(el=>{
+              const r=el.getBoundingClientRect(), hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+              return r.height>=44&&el.contains(hit)&&r.bottom<=document.querySelector('[data-cookie-panel]').getBoundingClientRect().top+1;
+            });
+            if(!reach)throw new Error('First-visit Hero form cannot be reached with visible consent notice '+width);
+            await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+          }
         }
       }
       await page.setViewportSize({width:390,height:844});
@@ -6129,7 +6141,7 @@ async function assertReviewCandidate(browser,engine){
                       return images.every(img=>img.complete && img.naturalWidth>0) &&
                         Math.abs(a.top-b.top)<2 && a.right<=b.left+2 &&
                         Math.min(a.width,b.width)>80 &&
-                        a.top>=c.bottom+14 && d.top>=document.getElementById('home-hero-interest').getBoundingClientRect().bottom+15 &&
+                        a.top>=c.bottom+14 && d.top>=a.bottom+15 && document.getElementById('home-hero-interest').getBoundingClientRect().top>=d.bottom+12 &&
                         a.left>=-1 && b.right<=innerWidth+1;
                     })(),
                     galleryImmediatelyAfterAbout:(() => {
@@ -6149,7 +6161,8 @@ async function assertReviewCandidate(browser,engine){
                       return topSpace >= (shortNarrow ? 16 : 30) &&
                         cta.top>=title.bottom+12 && photos.top>=cta.bottom+14 &&
                         cta.height>=44 && cta.height<=49 &&
-                        reviews.top>=document.getElementById('home-hero-interest').getBoundingClientRect().bottom+(shortNarrow ? 10 : 18);
+                        reviews.top>=photos.bottom+(shortNarrow ? 10 : 18) &&
+                        document.getElementById('home-hero-interest').getBoundingClientRect().top>=reviews.bottom+12;
                     })(),
                     reasonThirdNoRule:innerWidth>=640 || (() => {
                       const third=document.querySelectorAll('#preco-chvostikovo [data-video-reasons-copy] article')[2];
