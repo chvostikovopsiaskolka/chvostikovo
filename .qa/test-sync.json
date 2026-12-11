@@ -1,84 +1,68 @@
 {
   "version": 2,
-  "base": "df75b6cb24d9e91503c9e65eb99d4d8c56f05e4d",
-  "fingerprint": "04b86a48e798eb0e22dc75e565f17b99f85f13615ed10b9f2674405698ee049e",
+  "base": "36bcd27a296dae8a3f2839b70e9dc84eab95ef99",
+  "fingerprint": "fe4f4055d985526237dba325329e472b777932db05e39da9d9ca1fc2ed879d44",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared short forms and Edge touch SK, EN, LEAD, Puppy and other lead placements. Broader mandatory CI retained, including unrelated LongForm and legacy compatibility. Prerender guard now checks the new required name on all blog lead placements; its canonical, sitemap and no-early-contact checks are unchanged.",
+  "scopeEvidence": "Shared short form and CSS consumers. No schema, Edge, wording on EN standalone, or attribution change; preserve mandatory form/page tests. Existing mobile-dock-contract.cjs (outside adapter inventory) reviewed and run: direct Contact, FAQ retained in More, proven links unchanged.",
   "context": {
-    "source": "mcp",
-    "project": "chvostikovo",
-    "snapshotSha": "875cd08d7104d5e2f29257967d9d867cc195e704",
+    "source": "github-fallback",
+    "fallbackReason": "Connector returned no_route for Monty and lead presentation; existing CHV-FORM-UI contract is present in the exact prior receipt and production release wiki.",
     "route": "CHV-FORM-UI",
+    "project": "chvostikovo",
+    "snapshotSha": "f68a30e9e4b8aadb10d3ccc92b0a6ebb874a5701",
     "applied": [
       {
-        "reference": "QA-SCOPE-01 and CHV-FORM-UI existing contract",
-        "decision": "Reuse the canonical lead receiver, receipt, Radix modal, form sources and CI rather than adding a second funnel. Check the exact recovery function on an isolated PostgreSQL fixture and verify viewport/focus before release."
+        "reference": "QA-SCOPE-01 and live #743 wiki",
+        "decision": "Connector did not map the Monty placement; existing tested flow retained. One Monty intro, solid accessible Continue, and direct Contact instead of duplicate SK phone actions. Keep common submission and focus behavior."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "73f6ab6783ac409d7f544e449e14ccee18abf1a3abfc05e0383f503b5cb3fa74",
+      "digest": "eb1e80efb54ed3ed07e5d058e744c3fbf91422b6f2ba89e3ffff5c5612029d31",
       "status": "updated",
+      "evidence": "First-visit and existing HOME+LEAD browser paths verify semantics, shape/phone geometry, no duplicate intro, visible step focus and shared draft; additional solid-button contrast and absence of redundant phone in the visit modal; direct Contact restores focus and FAQ is reachable from More. Structural contract retains CTA, phone sources and narrow touch targets. Existing Dante geometry checks now sample after decoded art and loaded fonts (no threshold change). The campaign overview and early conversion preflight now share the exact Monty title and phone guard. Both verify the solid CTA without relying on the former pseudo-element. Sample stable geometry after the native jump and require approved base or hover fill, white arrow/text, 4.5:1 contrast and original 44 px hit target.",
       "securityPreserved": true,
-      "approvedContract": "All existing short lead forms; SK HOME dock only; explicit contact consent and cookie-gated analytics; no actual sends in test.",
-      "evidence": "Verify actual hydrated pages, same lead ID, consent and source properties.",
+      "approvedContract": "Monty alone presents the visit title, subheading and original tracked tel link; associated card starts at step one. Short forms without Monty keep title and subtitle; number belongs to Monty/Contact. The SK HOME dock shows Contact and leaves FAQ in More. Continue is solid with a white arrow and text.",
       "assertions": [
         {
-          "scenario": "First-visit enquiry and dock",
-          "before": "Old breed capture, legacy CTA and Contact in the dock.",
-          "after": "Required dog name followed by phone; stable error layout; SK primary visit action opens modal that shares inline state and appends details to the same receipt."
+          "scenario": "Inline introduction under Monty",
+          "before": "The standalone form repeats title, same question and a second telephone CTA.",
+          "after": "Exactly one visible title in Monty and no duplicate intro or call in its form card; Monty hit target and step heading remain."
         },
         {
-          "scenario": "Monty wording and updated full-browser assertions",
-          "before": "Older tests expected the original intro copy and the presence of Contact at the same place in SK and EN, and counted short-form analytics without consent.",
-          "after": "Check actual new Monty wording, unchanged clickable phone and bubble, new SK CTA; EN still has direct Contact. Verify positive funnel with explicitly enabled analytics and negative with necessary-only, keeping no-send and failure/retry assertions."
-        },
-        {
-          "scenario": "Exact old-field and Aria receipt regressions",
-          "before": "Fresh HOME and LEAD back path referenced the removed breed field. Paid Aria used an old prompt assertion with a mock that did not return server receipt tokens.",
-          "after": "Both back paths retain the typed name in the approved field. Paid Aria fixture returns edit tokens and requires the submitted phone and SMS-free edit action, preserves blocked-storage, fail/retry, absence of cross-page link and duplicate prompt, source and Meta consent/dedup guards."
+          "scenario": "SK HOME bottom visit drawer",
+          "before": "Phone CTA is above the first step.",
+          "after": "Dialog has the title and subheading without a telephone CTA. SK HOME Contact in the dock opens the existing panel, returns focus; FAQ is accessible in More. Continue is solid with white text and arrow at 4.5:1."
         }
       ],
       "retained": [
-        "Both engines, phone/consent validation, responsive geometry, attribution, failure and retry, EN contact shortcut, puppy age and vaccination, paid chats and untouched application."
+        "Existing responsive HOME/EN/LEAD/Puppy, consent, treatment of real recovery/edit payloads, portaled focus/visibility, previous step details retention, full application and navigation."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Fresh browser context with synthetic transport and external writes intercepted."
+        "evidence": "Existing Chromium and WebKit fixtures use clean contexts and no actual submissions or calls."
       }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "6eae9dd56b1f17406fac85c892334a7cf3bed452cb2d3d0bb1a0ca57e2d86ade",
       "status": "current",
-      "evidence": "Retain full mandatory fallback for shared forms backend and navigation."
+      "evidence": "Same source as the exact #743 production base."
     },
     {
       "path": "supabase/tests/intro-visit-contact-recovery.sql",
       "digest": "eb3be670f3429674e887f6c30e8961ea2e3ee46a8e6e9aacf5f900fa9dc02f89",
       "status": "current",
-      "evidence": "Legacy owner and breed recovery, SMS delay and in-place phone correction retained."
+      "evidence": "Same source as the exact #743 production base."
     },
     {
       "path": "supabase/tests/intro-visit-name-recovery.sql",
       "digest": "7fb801abf07e7a6d92b729b9d84626e7c926bb87096f8a330c9af17965b4a9fe",
-      "status": "updated",
-      "securityPreserved": true,
-      "approvedContract": "All existing short lead forms; SK HOME dock only; explicit contact consent and cookie-gated analytics; no actual sends in test.",
-      "evidence": "PostgreSQL fixture uses synthetic rolled-back data only.",
-      "assertions": [
-        {
-          "scenario": "Name-based recovery",
-          "before": "Only breed and owner-name association was covered.",
-          "after": "Resolve matching normalized dog-name and phone, never different dog, identity strategy or phone."
-        }
-      ],
-      "retained": [
-        "Legacy SQL fixture remains untouched."
-      ]
+      "status": "current",
+      "evidence": "Same source as the exact #743 production base."
     }
   ]
 }

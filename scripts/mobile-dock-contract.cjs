@@ -228,7 +228,7 @@ assert(reviewComponent.includes('data-review-manual="true"') &&
        "Home, paid LEAD and puppy use native manual pairs of original reviews");
 const puppyVisitRoute=read('src/routes/psia-skolka-pre-steniatka.tsx');
 assert(firstVisitComponent.includes("export function FirstVisitCards") &&
-       paidLeadRoute.includes('<FirstVisitCards phoneTrackingSource=') &&
+       paidLeadRoute.includes('<FirstVisitCards />') && !paidLeadRoute.includes('lead_first_visit_to_hero_phone') &&
        puppyVisitRoute.includes('<FirstVisitCards />') &&
        puppyVisitRoute.includes('<FirstVisitInlineForm id="puppy-first-visit-form"') &&
        !puppyVisitRoute.includes('<FirstVisitCards formHref=') &&
@@ -373,7 +373,7 @@ assert(hero.includes('<Reviews variant="hero" language={language} manualPairs re
        read('src/routes/index.tsx').includes('data-lead-form-intro tabIndex={-1} className="font-display text-center') &&
        english.includes('data-lead-form-intro tabIndex={-1} className="font-display text-center') &&
        read('src/components/site/AriaGuidedChat.tsx').includes('trackingSource={formPrefix + "_interest"} questionInHeading compact chatReceipt') &&
-       paid.includes('data-lead-form-intro className="sr-only"') &&
+       paid.includes('<MontyContact placement="paid-hero" />') && !paid.includes('data-lead-form-intro className="sr-only"') &&
        paid.includes('data-paid-hero-inline') && paid.includes('{heroFormSection}</div>') &&
        paidLeadCurrent.includes('<div data-paid-hero-reviews>{upperLeadReviews}</div>\n              <div data-aria-lead-form-spacing') &&
        campaignOrder.indexOf('{pricingSection}') < campaignOrder.indexOf('<Reviews variant="after-pricing" reviewGroup="lower" />') &&
@@ -454,9 +454,9 @@ const oneRowMenu = oneRowDock.slice(oneRowDock.indexOf("<DialogPrimitive.Content
 assert(dock.includes("const oneRow = desktopHome") && oneRowBar.includes('data-one-row-dock') && oneRowBar.includes('data-dock-contact-trigger') &&
        !oneRowBar.includes("<LanguageSwitch"), "One compact row with Contact and no visible language protrusion");
 assert(oneRowMenu.includes('one-row-menu-featured') && oneRowMenu.includes('one-row-menu-application') && oneRowMenu.includes('one-row-menu-puppy') &&
-       oneRowMenu.includes('data-one-row-mobile-only') && oneRowMenu.includes('skHomeSurface && <button className="one-row-menu-contact"') &&
-       oneRowBar.includes('skHomeSurface ? <button type="button" ref={visitButtonRef}') &&
-       oneRowBar.includes('data-dock-visit-trigger'), "SK More owns Contact and the dock owns the first-visit action; EN retains direct Contact" );
+       oneRowMenu.includes('data-one-row-mobile-only') && oneRowMenu.includes('homePath + "#faq"') && !oneRowMenu.includes('data-dock-contact-trigger') &&
+       oneRowBar.includes('skHomeSurface && <button type="button" ref={visitButtonRef}') &&
+       oneRowBar.includes('data-dock-visit-trigger'), "SK dock owns both visit and contact, with FAQ inside More; EN retains direct Contact" );
 assert(oneRowMenu.indexOf("secondary.map") < oneRowMenu.indexOf("one-row-menu-language") &&
        oneRowMenu.includes('source={"mobile_dock_" + variant + "_language"}'), "Place accessible language switching after the menu links with its existing analytics source");
 assert(dock.includes('id === "top" ? ""') && dock.includes('"en-first-visit"') && dock.includes('/#steniatka'), "Keep the localized landing destinations");

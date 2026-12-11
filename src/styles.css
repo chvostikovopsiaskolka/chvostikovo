@@ -2402,13 +2402,13 @@ body:has([data-form-dialog], [data-aria-chat], [data-aria-panel], [data-stand-li
 /* Extend the existing Hero typeface to editorial headings, not controls,
    enquiry steps or dialogs. Existing size, rhythm and weights stay intact. */
 main[data-marketing-section-rhythm="refined"] :is(h1, h2, h3, h4, h5, h6):not(:where(
-  [data-lead-form-intro], [data-lead-form-shell] *, [data-puppy-checker-callout] *, [role="dialog"] *
+  [data-lead-form-intro], [data-monty-visit-title], [data-lead-form-shell] *, [data-puppy-checker-callout] *, [role="dialog"] *
 )) {
   font-family: var(--marketing-heading-face);
 }
 
 /* One rhythm for public marketing headings. Hero and form/dialog UI keep their own scale. */
-[data-marketing-section-rhythm] > section:not(.hero-safe-top, #top) h2:not(.sr-only, [data-lead-form-intro], [data-lead-form-shell] h2, [data-puppy-checker-callout] h2, [role="dialog"] h2, [data-pricing-dante-heading] h2) {
+[data-marketing-section-rhythm] > section:not(.hero-safe-top, #top) h2:not(.sr-only, [data-lead-form-intro], [data-monty-visit-title], [data-lead-form-shell] h2, [data-puppy-checker-callout] h2, [role="dialog"] h2, [data-pricing-dante-heading] h2) {
   font-family: var(--marketing-heading-face, var(--font-display));
   font-size: clamp(1.625rem, 3.5vw, 2.25rem);
   font-weight: 700;
@@ -2418,7 +2418,7 @@ main[data-marketing-section-rhythm="refined"] :is(h1, h2, h3, h4, h5, h6):not(:w
   text-wrap: balance;
   white-space: normal;
 }
-[data-marketing-section-rhythm] > section:not(.hero-safe-top, #top) h2:not(.sr-only, [data-lead-form-intro], [data-lead-form-shell] h2, [data-puppy-checker-callout] h2, [role="dialog"] h2, [data-pricing-dante-heading] h2) + p {
+[data-marketing-section-rhythm] > section:not(.hero-safe-top, #top) h2:not(.sr-only, [data-lead-form-intro], [data-monty-visit-title], [data-lead-form-shell] h2, [data-puppy-checker-callout] h2, [role="dialog"] h2, [data-pricing-dante-heading] h2) + p {
   text-align: center;
 }
 
@@ -2526,6 +2526,15 @@ main[data-marketing-section-rhythm="refined"] :is(h1, h2, h3, h4, h5, h6):not(:w
 .visit-submit {
   display:inline-flex;align-items:center;justify-content:center;border-radius:999px;
   padding:.65rem 1rem;background:#b74e14;color:#fff;font:inherit;font-weight:750;
+}
+/* Keep the short-form first step solid even inside themed form surfaces. */
+[data-visit-continue] {
+  position:relative;border:1px solid #b74e14;
+  padding-inline:2.5rem;
+}
+[data-visit-continue] > svg {
+  position:absolute;inset-inline-end:.85rem;top:50%;
+  transform:translateY(-50%);pointer-events:none;
 }
 .visit-submit:hover { background:#a14310; }
 .visit-submit:disabled { opacity:.65; }

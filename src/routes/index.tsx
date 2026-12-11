@@ -11,9 +11,8 @@ import { ProductSection } from "@/components/site/ProductSection";
 import { PhotoStrip } from "@/components/site/PhotoStrip";
 import { Footer } from "@/components/site/Contact";
 import { InquirySection } from "@/components/site/InquirySection";
-import { INQUIRY_TITLE, INQUIRY_SUBTITLE, VISIT_INQUIRY_TITLE } from "@/content/site";
 import { LeadFormIntro } from "@/components/site/LeadFormIntro";
-import { LeadStepForm, VisitDraftProvider } from "@/components/site/LeadStepForm";
+import { FIRST_VISIT_HEADING, FIRST_VISIT_SUBHEADING, LeadStepForm, VisitDraftProvider } from "@/components/site/LeadStepForm";
 import { FormDialog } from "@/components/site/FormDialog";
 import { SectionAmbientPaws } from "@/components/site/SectionAmbientPaws";
 import { DaycarePhotoCarousel } from "@/components/site/DaycarePhotoCarousel";
@@ -116,9 +115,9 @@ function Index() {
             <SectionAmbientPaws />
             <div data-lead-form-shell data-compact-hero-form className="form-liquid-surface relative z-10 mx-auto max-w-xl overflow-hidden rounded-[26px] px-4 py-6 min-[390px]:px-6">
               <h2 data-lead-form-intro tabIndex={-1} className="font-display text-center text-lg font-bold text-forest focus:outline-none">
-                {INQUIRY_TITLE}
+                {FIRST_VISIT_HEADING}
               </h2>
-              <p data-lead-form-intro className="mt-2 mb-4 text-center text-sm text-muted-foreground"><LeadFormIntro text={INQUIRY_SUBTITLE} /></p>
+              <p data-lead-form-intro className="mt-2 mb-4 text-center text-sm text-muted-foreground"><LeadFormIntro text={FIRST_VISIT_SUBHEADING} /></p>
               <LeadStepForm trackingSource="home_hero_interest_mobile" questionInHeading compact />
             </div>
           </section>
@@ -140,12 +139,12 @@ function Index() {
         <Partners />
         <UsefulInfo />
         <PhotoStrip />
-        <div id="kontakt" className="scroll-mt-24"><InquirySection allScreens matchHero compact narrowDesktop monty="home-contact" title={INQUIRY_TITLE} /></div>
+        <div id="kontakt" className="scroll-mt-24"><InquirySection allScreens matchHero compact narrowDesktop monty="home-contact" /></div>
       </main>
       <Footer staticArrivalMap />
       {directInquiryOpen && (
         <FormDialog open={directInquiryOpen} onOpenChange={closeDirectInquiry} aboveCookieNotice
-          title={VISIT_INQUIRY_TITLE} subtitle={INQUIRY_SUBTITLE}>
+          title={FIRST_VISIT_HEADING} subtitle={FIRST_VISIT_SUBHEADING}>
           <LeadStepForm questionInHeading compact trackingSource="home_first_visit_interest" />
         </FormDialog>
       )}

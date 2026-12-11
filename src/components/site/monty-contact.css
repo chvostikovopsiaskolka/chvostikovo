@@ -115,9 +115,13 @@
   font-size: clamp(.65rem, 2.85vw, .98rem);
   white-space: nowrap;
 }
-.monty-contact__question + p {
-  margin-inline: .35rem;
-  font-size: clamp(.68rem, 2.8vw, .92rem);
+.monty-contact__bubble .monty-contact__title {
+  margin: 0 .2rem .2rem;
+  color: #a8246f;
+  font-size: clamp(.83rem, 3.4vw, 1.17rem);
+  font-weight: 750;
+  line-height: 1.22;
+  text-wrap: balance;
 }
 @media (max-width: 359px) {
   /* Keep the phone inline at the narrowest shared form width. Both parts
