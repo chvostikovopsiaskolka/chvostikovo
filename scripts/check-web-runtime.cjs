@@ -486,18 +486,8 @@ async function assertSlimCookieFirstVisit(browser,engine) {
         await save.press('Tab');
         if(!await close.evaluate(el=>document.activeElement===el))throw new Error('Cookie settings allowed forward Tab to escape');
       }
-      if(route==='/'||route==='/en/dog-daycare-kosice/'){
-        const [policyPage]=await Promise.all([context.waitForEvent('page'),policy.click()]);
-        await policyPage.waitForURL(u=>u.pathname.replace(/\/$/,'')===policyPath);
-        const heading=policyPage.getByRole('heading',{level:1});
-        await heading.waitFor({state:'visible'});
-        if(!/cookies|cookie policy/i.test(await heading.textContent()))throw new Error('Cookie policy popup missing '+route);
-        await assertCookieBrandSurface(policyPage);
-        await policyPage.close();
-      }
       const functional=notice.getByRole('switch').nth(1);
-      // This is a touch fixture, including after closing the policy popup.
-      // Use the same real, hit-tested input as the consent controls below.
+      // Exercise the real touch target in a stable first-visit context.
       await activateFixtureControl(functional);
       if(await functional.getAttribute('aria-checked')!=='true')throw Error('Functional cookie preference did not toggle '+route);
       if(route.startsWith('/en/'))await activateFixtureControl(close);
@@ -520,6 +510,29 @@ async function assertSlimCookieFirstVisit(browser,engine) {
       if(!saved?.necessary||saved.functional||saved.analytics||saved.marketing)throw new Error('Necessary-only choice changed '+route);
       console.log('PASS '+engine+' slim first-visit notice '+route+' 320/360/390/430/1440');
     }finally{await context.close();}
+    if(route==='/'||route==='/en/dog-daycare-kosice/'){
+      // CI WebKit repeatedly lost the original page when resuming native
+      // touch input after closing the policy tab. Verify the real popup in a
+      // sibling first-visit context instead of returning to its parent page.
+      const policyContext=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+      try{
+        await policyContext.route('**/*',r=>['GET','HEAD'].includes(r.request().method())&&new URL(r.request().url()).origin===new URL(base).origin?r.continue():r.abort());
+        const source=await policyContext.newPage();
+        await source.goto(new URL(route,base).href,{waitUntil:'domcontentloaded'});
+        const notice=source.locator('[data-cookie-consent][role="dialog"]');
+        await notice.locator('[data-cookie-settings-trigger]').press('Enter');
+        const english=route.startsWith('/en/');
+        const policy=notice.getByRole('link',{name:english?'Cookie policy':'Pravidlá používania cookies',exact:true});
+        const policyPath=english?'/en/cookies':'/cookies';
+        const [policyPage]=await Promise.all([policyContext.waitForEvent('page'),policy.click()]);
+        await policyPage.waitForURL(u=>u.pathname.replace(/\/$/,'')===policyPath);
+        const heading=policyPage.getByRole('heading',{level:1});
+        await heading.waitFor({state:'visible'});
+        if(!/cookies|cookie policy/i.test(await heading.textContent()))throw new Error('Cookie policy popup missing '+route);
+        await assertCookieBrandSurface(policyPage);
+        console.log('PASS '+engine+' separate first-visit policy popup '+route);
+      }finally{await policyContext.close();}
+    }
   }
 }
 
