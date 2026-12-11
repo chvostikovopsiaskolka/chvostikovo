@@ -363,8 +363,10 @@ assert(hero.includes('data-home-hero-photos') &&
        hero.includes('LEAD_REVIEW_GAP_PHOTOS') &&
        hero.includes('data-home-form-panel') &&
        hero.includes('data-home-hero-visible-form') &&
-       hero.includes('<HomeHeroVisitPanel trackingSource={mobileSource}'),
-       "Mobile SK Home Hero retains photos and immediately visible compact shared enquiry");
+       hero.includes('hidden={!homeMobileInquiryOpen}') &&
+       hero.includes('{homeMobileInquiryOpen && <HomeHeroVisitPanel trackingSource={mobileSource}') &&
+       hero.includes('lg:col-start-2 lg:row-start-1'),
+       "SK Home Hero retains photos, mobile disclosure and visible desktop right column");
 assert(hero.includes('<Reviews variant="hero" language={language} manualPairs reviewGroup="upper" />') &&
        read('src/routes/index.tsx').includes('<VisitDraftProvider><Hero /></VisitDraftProvider>') &&
        english.includes('{heroInquiryOpen && <section') &&

@@ -209,6 +209,50 @@ async function activateMovingDaycarePhoto(track) {
 
 // Exercise the actual visible radio and next button; settle scrolling before
 // clicking so a moving viewport or fixed mobile dock cannot intercept it.
+async function assertHomeHeroDesktop(page) {
+  const layout = await page.locator('#top').evaluate(hero => {
+    const box = el => el?.getBoundingClientRect();
+    const title = hero.querySelector('.home-hero-column h1');
+    const copy = title?.closest('.home-hero-column');
+    const actions = copy?.querySelector('.home-hero-desktop-cta');
+    const learn = actions?.querySelector('a');
+    const card = hero.querySelector('#home-hero-inline-form');
+    const r = box(card), c = box(copy), a = box(learn), h = box(title);
+    const reviews = box(hero.querySelector('#recenzie'));
+    return !!r?.width && !!c?.width && !!a?.height && !!reviews?.height &&
+      r.left >= c.right+12 && r.right <= innerWidth+1 && r.top+16 < c.bottom &&
+      h.bottom < a.top && Math.abs(h.left-a.left) <=2 &&
+      a.bottom <= reviews.top+1 && r.bottom <= reviews.top+1 &&
+      actions.querySelectorAll('a,button').length === 1 &&
+      learn.textContent.trim() === 'Chcem zistiť viac' && learn.getAttribute('href') === '#preco-chvostikovo' &&
+      !!card.querySelector('[data-lead-step-form]');
+  });
+  if(!layout)throw Error('Desktop HOME must keep heading + Learn More on the left, live form on the right, and reviews below');
+}
+
+function modalDialogsOutsideNotice(page) {
+  // A nonmodal consent banner must not be mistaken for an overlay.
+  return page.locator('[role="dialog"]:visible:not([data-cookie-consent][aria-modal="false"])');
+}
+
+async function openHomeHeroMobile(page) {
+  const entry = page.locator('#top [data-home-hero-interest-cta]');
+  const panel = page.locator('#top #home-hero-interest');
+  if(await entry.getAttribute('aria-expanded') !== 'false' || await panel.isVisible() ||
+    !/^Dohodnite si úvodnú návštevu$/.test((await entry.innerText()).trim()) ||
+    await entry.getAttribute('aria-controls') !== 'home-hero-interest') {
+    throw Error('Mobile HOME must initially offer only the introductory-visit disclosure');
+  }
+  await activateFixtureControl(entry);
+  await panel.locator('[data-lead-step-form]').waitFor({state:'visible',timeout:5000});
+  await page.waitForFunction(() => document.activeElement?.matches('#home-hero-interest [data-lead-form-intro][tabindex="-1"]'));
+  const visibleForms=await page.locator('#top [data-lead-step-form]:visible').count();
+  const unexpectedDialogs=await modalDialogsOutsideNotice(page).count();
+  if(await entry.getAttribute('aria-expanded')!=='true' || visibleForms!==1 || unexpectedDialogs || await page.locator('[data-form-dialog]').count())
+    throw Error('The mobile HOME visit button must open a single inline form: '+JSON.stringify({visibleForms,unexpectedDialogs}));
+  return panel;
+}
+
 async function assertFreshCompactHomeLead(form, label) {
   const shape=await form.evaluate(el=>{
     const panel=el.closest('[data-lead-form-shell]');
@@ -374,16 +418,20 @@ async function assertSlimCookieFirstVisit(browser,engine) {
           },reviewId);
           if(!fold.visible)throw new Error('First-visit Hero content obscured '+route+' '+width+' '+JSON.stringify(fold));
           if(route==='/'){
-            const form=page.locator('#top #home-hero-interest [data-lead-step-form]');
-            const action=form.locator('[data-visit-continue]');
-            if(!await form.isVisible())throw new Error('The mobile Hero enquiry must render without a click or cookie consent');
-            await centerFixtureControl(action);
-            const reach=await action.evaluate(el=>{
-              const r=el.getBoundingClientRect(), hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
-              return r.height>=44&&el.contains(hit)&&r.bottom<=document.querySelector('[data-cookie-panel]').getBoundingClientRect().top+1;
-            });
-            if(!reach)throw new Error('First-visit Hero form cannot be reached with visible consent notice '+width);
-            await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+            const testPage=await context.newPage();
+            try{
+              await testPage.setViewportSize({width,height:844});
+              await testPage.goto(new URL(route,base).href,{waitUntil:'domcontentloaded'});
+              await testPage.locator('[data-cookie-panel]').waitFor({state:'visible'});
+              const panel=await openHomeHeroMobile(testPage);
+              const action=panel.locator('[data-visit-continue]');
+              await centerFixtureControl(action);
+              const reach=await action.evaluate(el=>{
+                const r=el.getBoundingClientRect(), hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+                return r.height>=44&&el.contains(hit)&&r.bottom<=document.querySelector('[data-cookie-panel]').getBoundingClientRect().top+1;
+              });
+              if(!reach)throw new Error('First-visit Hero form cannot be reached with visible consent notice '+width);
+            }finally{await testPage.close();}
           }
         }
       }
@@ -438,18 +486,8 @@ async function assertSlimCookieFirstVisit(browser,engine) {
         await save.press('Tab');
         if(!await close.evaluate(el=>document.activeElement===el))throw new Error('Cookie settings allowed forward Tab to escape');
       }
-      if(route==='/'||route==='/en/dog-daycare-kosice/'){
-        const [policyPage]=await Promise.all([context.waitForEvent('page'),policy.click()]);
-        await policyPage.waitForURL(u=>u.pathname.replace(/\/$/,'')===policyPath);
-        const heading=policyPage.getByRole('heading',{level:1});
-        await heading.waitFor({state:'visible'});
-        if(!/cookies|cookie policy/i.test(await heading.textContent()))throw new Error('Cookie policy popup missing '+route);
-        await assertCookieBrandSurface(policyPage);
-        await policyPage.close();
-      }
       const functional=notice.getByRole('switch').nth(1);
-      // This is a touch fixture, including after closing the policy popup.
-      // Use the same real, hit-tested input as the consent controls below.
+      // Exercise the real touch target in a stable first-visit context.
       await activateFixtureControl(functional);
       if(await functional.getAttribute('aria-checked')!=='true')throw Error('Functional cookie preference did not toggle '+route);
       if(route.startsWith('/en/'))await activateFixtureControl(close);
@@ -472,6 +510,29 @@ async function assertSlimCookieFirstVisit(browser,engine) {
       if(!saved?.necessary||saved.functional||saved.analytics||saved.marketing)throw new Error('Necessary-only choice changed '+route);
       console.log('PASS '+engine+' slim first-visit notice '+route+' 320/360/390/430/1440');
     }finally{await context.close();}
+    if(route==='/'||route==='/en/dog-daycare-kosice/'){
+      // CI WebKit repeatedly lost the original page when resuming native
+      // touch input after closing the policy tab. Verify the real popup in a
+      // sibling first-visit context instead of returning to its parent page.
+      const policyContext=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+      try{
+        await policyContext.route('**/*',r=>['GET','HEAD'].includes(r.request().method())&&new URL(r.request().url()).origin===new URL(base).origin?r.continue():r.abort());
+        const source=await policyContext.newPage();
+        await source.goto(new URL(route,base).href,{waitUntil:'domcontentloaded'});
+        const notice=source.locator('[data-cookie-consent][role="dialog"]');
+        await notice.locator('[data-cookie-settings-trigger]').press('Enter');
+        const english=route.startsWith('/en/');
+        const policy=notice.getByRole('link',{name:english?'Cookie policy':'Pravidlá používania cookies',exact:true});
+        const policyPath=english?'/en/cookies':'/cookies';
+        const [policyPage]=await Promise.all([policyContext.waitForEvent('page'),policy.click()]);
+        await policyPage.waitForURL(u=>u.pathname.replace(/\/$/,'')===policyPath);
+        const heading=policyPage.getByRole('heading',{level:1});
+        await heading.waitFor({state:'visible'});
+        if(!/cookies|cookie policy/i.test(await heading.textContent()))throw new Error('Cookie policy popup missing '+route);
+        await assertCookieBrandSurface(policyPage);
+        console.log('PASS '+engine+' separate first-visit policy popup '+route);
+      }finally{await policyContext.close();}
+    }
   }
 }
 
@@ -2346,7 +2407,7 @@ async function assertAriaPreviewShortFormPalette(browser,engine) {
 async function assertConversionPreflight(browser,engine) {
   await assertAriaPreviewShortFormPalette(browser,engine);
   const routes=['/','/en/dog-daycare-kosice/','/psia-skolka-kosice/','/psia-skolka-pre-steniatka/'];
-  for(const route of [routes[2],routes[3],routes[0],routes[1]]) for(const width of (route===routes[3]?[390]:route===routes[2]?[320,375,390,430]:[320,375,390,430,1440])){
+  for(const route of [routes[2],routes[3],routes[0],routes[1]]) for(const width of (route===routes[3]?[390]:route===routes[2]?[320,375,390,430]:[320,375,390,430,...(route===routes[0]?[1024,1280]:[]),1440])){
     const context=await browser.newContext({viewport:{width,height:844},hasTouch:width<640,reducedMotion:'reduce'});
     const posts=[],ariaEvents=[],ctaEvents=[];
     try{
@@ -2504,10 +2565,10 @@ async function assertConversionPreflight(browser,engine) {
         if(en){
           if(await page.locator(target).count()||await cta.getAttribute('aria-expanded')!=='false')throw Error('EN Hero contact visible before action');
           await cta.click();
+        }else if(desktop){
+          await assertHomeHeroDesktop(page);
         }else{
-          if(await cta.count()||!await page.locator(target+' [data-lead-step-form]').isVisible()||
-            await page.locator('#top [data-home-hero-learn]:visible').getAttribute('href')!=='#preco-chvostikovo')
-            throw Error('HOME requires an immediately visible lead and one Learn More anchor');
+          await openHomeHeroMobile(page);
         }
         form=page.locator(target+' [data-lead-step-form]');
         source=en?(desktop?'en_hero_desktop_inline':'en_hero_mobile_form'):(desktop?'hero_desktop_inline':'home_hero_interest_mobile');
@@ -2856,6 +2917,7 @@ async function assertPublicContent(browser,engine){
           await page.locator('.mobile-dock[data-hydrated="true"]').waitFor({state:'attached'});await rejectCookie();
           await checkMap('#priestory');await checkHealth('#podmienky',expected.health);await checkCopy('#informujte-sa','Bezplatná úvodná návšteva');await checkCopy('#prva-navsteva-form','Bezplatná úvodná návšteva');
           await page.setViewportSize({width:320,height:844});
+          await openHomeHeroMobile(page);
           await checkCopy('#home-hero-interest','Bezplatná úvodná návšteva');await fit('#home-hero-interest [data-lead-form-shell]');
           const form=page.locator('#home-hero-interest [data-lead-step-form]');await advanceLeadContact(form);await assertLeadContactIntro(form);
           await page.setViewportSize({width:1440,height:900});await checkCopy('#home-hero-inline-form','Bezplatná úvodná návšteva');await fit('#home-hero-inline-form [data-lead-form-shell]');
@@ -2929,12 +2991,13 @@ async function assertLeadAcceptance(browser, engine) {
       const hero=page.locator('#top'),entry=hero.locator('[data-home-hero-interest-cta]');
       await hero.locator('#'+reviewId).waitFor({state:'visible'});
       if(route==='/'){
-        if(!await page.locator('#home-hero-interest [data-lead-step-form]').isVisible()||await entry.count())throw Error('SK HOME must keep the mobile form visible');
+        if(await page.locator('#home-hero-interest').isVisible()||await entry.getAttribute('aria-expanded')!=='false')throw Error('SK HOME must not pre-open the enquiry');
       }else if(await page.locator('#home-hero-interest').count()||await entry.getAttribute('aria-expanded')!=='false')throw Error('EN enquiry must not be pre-opened');
       // Keep native cookie handling and the existing EN click-to-open behavior.
       if(await page.locator('[data-cookie-consent][role="status"]').count())throw Error('Cookie save confirmation must stay removed');
       await page.waitForFunction(()=>document.body.style.position!=='fixed'&&document.documentElement.style.overflow!=='hidden');
-      if(route!=='/')await activateFixtureControl(entry);
+      if(route==='/')await openHomeHeroMobile(page);
+      else await activateFixtureControl(entry);
       await page.locator('#home-hero-interest [data-lead-step-form]').waitFor({state:'visible'});
       await page.setViewportSize({width:1440,height:900});
       await hero.locator('#home-hero-inline-form [data-lead-step-form]').waitFor({state:'visible'});
@@ -6047,9 +6110,8 @@ async function assertReviewCandidate(browser,engine){
             for (const width of [320, 375, 390, 1440]) {
               await page.setViewportSize({ width, height: width >= 1024 ? 900 : 844 });
               const hero = page.locator('section.hero-safe-top').first();
-              const mainMobilePhotos = url.pathname === '/' && width < 1024;
               const primary = url.pathname === '/'
-                ? hero.locator('[data-home-hero-learn]:visible')
+                ? hero.locator(width<1024?'[data-home-hero-interest-cta]:visible':'[data-home-hero-learn]:visible')
                 : hero.locator('.hero-cta-primary:visible').first();
               // Earlier interactions use this page; restore the initial Hero position before measuring.
               await page.evaluate(() => window.scrollTo({top:0,behavior:'instant'}));
@@ -6064,7 +6126,7 @@ async function assertReviewCandidate(browser,engine){
                   return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility==='visible';
                 };
                 const count=selector=>root?[...root.querySelectorAll(selector)].filter(visible).length:0;
-                const button=homeRoute?[...(root?.querySelectorAll('[data-home-hero-learn]')||[])].find(visible):
+                const button=homeRoute?[...(root?.querySelectorAll(width<1024?'[data-home-hero-interest-cta]':'[data-home-hero-learn]')||[])].find(visible):
                   [...(root?.querySelectorAll('.hero-cta-primary')||[])].find(visible);
                 return {innerWidth,desktop:matchMedia('(min-width: 1024px)').matches,scrollY:window.scrollY,expectedVisible:visible(button),
                   primaryCount:count('.hero-cta-primary'),text:button?.textContent.trim(),photoCount:root?.querySelectorAll('[data-home-hero-photo]').length,
@@ -6086,18 +6148,19 @@ async function assertReviewCandidate(browser,engine){
                   const rects=[...range.getClientRects()].filter(r=>r.width>0&&r.height>0);
                   const outer=node.getBoundingClientRect(), arrow=parseFloat(getComputedStyle(node,'::after').width)||0;
                   return rects.length>0&&new Set(rects.map(r=>Math.round(r.top))).size===1&&rects.every(r=>r.left>=outer.left&&r.right<=outer.right-arrow-3)&&
-                    node.getAttribute('href')==='#preco-chvostikovo';
+                    node.getAttribute('aria-controls')==='home-hero-interest';
                 });
-                if(!heroCopy)throw Error('The one-line Home Learn More anchor did not fit at '+width);
+                if(!heroCopy)throw Error('The one-line Home mobile visit button did not fit at '+width);
               }
               if (url.pathname === '/') {
                 if (width < 1024) {
                   if (homeState.photoCount !== 2 || !homeState.expectedVisible ||
-                      homeState.text !== 'Chcem zistiť viac' || homeState.visibleFormCount !== 1 || homeState.visiblePairCount)
-                    throw new Error('Mobile HOME needs two photos, Learn More and the visible enquiry: ' + width);
+                      homeState.text !== 'Dohodnite si úvodnú návštevu' || homeState.visibleFormCount !== 0 || homeState.visiblePairCount)
+                    throw new Error('Mobile HOME needs two photos, a visit button and a closed enquiry: ' + width);
                 } else {
                   if ((await primary.innerText()).trim() !== 'Chcem zistiť viac' || homeState.visibleFormCount !== 1)
                     throw new Error('Desktop HOME needs Learn More and the visible enquiry: ' + width);
+                  await assertHomeHeroDesktop(page);
                   const aligned = await primary.evaluate(el => {
                     const r=el.getBoundingClientRect(), copy=document.querySelector('.home-hero-column h1').getBoundingClientRect();
                     return Math.abs(r.left-copy.left)<=2;
@@ -6151,7 +6214,7 @@ async function assertReviewCandidate(browser,engine){
                     })(),
                     mobileHeroPhotoOrder:innerWidth>=1024 || (() => {
                       const images=[...document.querySelectorAll('#top [data-home-hero-photo] img')];
-                      const cta=document.querySelector('#top [data-home-hero-learn]');
+                      const cta=document.querySelector('#top [data-home-hero-interest-cta]');
                       const reviews=document.querySelector('#top #recenzie');
                       if (images.length!==2 || !cta || !reviews) return false;
                       const a=images[0].getBoundingClientRect(), b=images[1].getBoundingClientRect();
@@ -6159,7 +6222,7 @@ async function assertReviewCandidate(browser,engine){
                       return images.every(img=>img.complete && img.naturalWidth>0) &&
                         Math.abs(a.top-b.top)<2 && a.right<=b.left+2 &&
                         Math.min(a.width,b.width)>80 &&
-                        a.top>=c.bottom+14 && d.top>=a.bottom+15 && document.getElementById('home-hero-interest').getBoundingClientRect().top>=d.bottom+12 &&
+                        c.top>=a.bottom+10 && d.top>=c.bottom+22 && document.getElementById('home-hero-interest').hidden &&
                         a.left>=-1 && b.right<=innerWidth+1;
                     })(),
                     galleryImmediatelyAfterAbout:(() => {
@@ -6171,16 +6234,16 @@ async function assertReviewCandidate(browser,engine){
                       const section=document.getElementById('top');
                       const title=section?.querySelector('h1')?.getBoundingClientRect();
                       const photos=section?.querySelector('[data-home-hero-photos]')?.getBoundingClientRect();
-                      const cta=section?.querySelector('[data-home-hero-learn]')?.getBoundingClientRect();
+                      const cta=section?.querySelector('[data-home-hero-interest-cta]')?.getBoundingClientRect();
                       const reviews=document.querySelector('#top #recenzie')?.getBoundingClientRect();
                       if(!section || !title || !photos || !cta || !reviews) return false;
                       const shortNarrow=innerWidth<380 && innerHeight<=800;
                       const topSpace=parseFloat(getComputedStyle(section).paddingTop);
                       return topSpace >= (shortNarrow ? 16 : 30) &&
-                        cta.top>=title.bottom+12 && photos.top>=cta.bottom+14 &&
+                        photos.top>=title.bottom+14 && cta.top>=photos.bottom+10 &&
                         cta.height>=44 && cta.height<=49 &&
-                        reviews.top>=photos.bottom+(shortNarrow ? 10 : 18) &&
-                        document.getElementById('home-hero-interest').getBoundingClientRect().top>=reviews.bottom+12;
+                        reviews.top>=cta.bottom+(shortNarrow ? 10 : 18) &&
+                        document.getElementById('home-hero-interest').hidden;
                     })(),
                     reasonThirdNoRule:innerWidth>=640 || (() => {
                       const third=document.querySelectorAll('#preco-chvostikovo [data-video-reasons-copy] article')[2];
@@ -6251,7 +6314,7 @@ async function assertReviewCandidate(browser,engine){
                       })(),
                     formDepth:getComputedStyle(document.querySelector('#informujte-sa [data-home-inquiry-card]')).boxShadow.includes('rgb'),
                     heroFormOrDesktopCta: innerWidth < 1024
-                      ? document.querySelector('#home-hero-interest [data-lead-step-form]')?.getBoundingClientRect().height>44
+                      ? !!document.getElementById('home-hero-interest')?.hidden && heroCta?.getBoundingClientRect().height>=44
                       : getComputedStyle(document.querySelector('#top .home-hero-desktop-cta .hero-cta-primary')).boxShadow!=='none',
                     earlyVisitAndAdmissionOrder:document.getElementById('top').contains(document.getElementById('recenzie')) && document.querySelector('main > #top + nav[data-home-dock] + #prva-navsteva, main > #top + nav[data-home-dock] + #home-hero-interest + #prva-navsteva')?.id==='prva-navsteva' &&
                       document.querySelector('#prva-navsteva + #cennik')?.id==='cennik' &&
@@ -6397,10 +6460,8 @@ async function assertReviewCandidate(browser,engine){
                     throw new Error('Desktop Hero benefit badges not aligned with text left edge: ' + delta);
                 }
               }
-              // Mobile home has an inline 2-step form instead of the old CTA.
-              // Check its real inputs above; don't wait for an absent button.
-              // Preserve desktop and other landing routes' CTA shadow checks.
-              if (!mainMobilePhotos) {
+              // Preserve the approved CTA feedback on mobile and desktop.
+              {
                 const primaryShadow = await primary.evaluate(el => getComputedStyle(el).boxShadow);
                 if (url.pathname === '/' && width >= 1024) {
                   if (primaryShadow === 'none') throw new Error('Main desktop amber CTA glow missing: ' + width);
@@ -6598,18 +6659,16 @@ async function assertReviewCandidate(browser,engine){
           // scroll while open. Keep the actual modal centered and scrollable.
           if (!bellaris && !restricted && ['/', '/psia-skolka-kosice/', '/psia-skolka-pre-steniatka/', '/strazenie-psov-kosice/', '/en/dog-daycare-kosice/'].includes(url.pathname)) {
             if (url.pathname === '/') {
-              // The restored mobile HOME form is visible without a click.
               await page.setViewportSize({width:390,height:844});
+              await page.goto(url.href,{waitUntil:'domcontentloaded'});
+              await page.locator('.mobile-dock[data-hydrated="true"]').waitFor({state:'attached'});
               await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
-              const inline=page.locator('#home-hero-interest[data-home-hero-visible-form] [data-lead-step-form]');
-              await inline.waitFor({state:'visible',timeout:5000});
-              if(await page.locator('#top [data-lead-step-form]:visible').count()!==1||await page.getByRole('dialog').count())
-                throw new Error('Mobile HOME must have one inline lead form and no dialog');
+              const inline=(await openHomeHeroMobile(page)).locator('[data-lead-step-form]');
               await assertFreshCompactHomeLead(inline,'home-hero-interest');
               await advanceLeadContact(inline);
               await inline.locator('input[name="telefon"]').waitFor({state:'visible',timeout:5000});
               await inline.getByRole('button',{name:'Späť',exact:true}).click();
-              if(await inline.locator('input[name="pes"]').inputValue()!=='Labrador')throw new Error('Visible Hero dog details were lost on back');
+              if(await inline.locator('input[name="pes"]').inputValue()!=='Labrador')throw new Error('Revealed Hero dog details were lost on back');
             } else {
               if(isPuppyAria) await page.evaluate(()=>document.getElementById('puppy-pricing').scrollIntoView());
               if (url.pathname === '/psia-skolka-kosice/') {
@@ -6672,7 +6731,7 @@ async function assertReviewCandidate(browser,engine){
               const toggle=application.locator('#home-friendship-application');
               await activateFixtureControl(toggle);
               await application.locator('input[name="pes"]').waitFor({state:'visible',timeout:5000});
-              if(!await application.locator('input[name="pes"]').isVisible() || await application.locator('[data-lead-step-form]').count() || await page.getByRole('dialog').count()) throw new Error('Friendship must expand the existing application in-place');
+              if(!await application.locator('input[name="pes"]').isVisible() || await application.locator('[data-lead-step-form]').count() || await modalDialogsOutsideNotice(page).count() || await page.locator('[data-form-dialog]').count()) throw new Error('Friendship must expand the existing application in-place');
               const fits=await application.evaluate(el=>{const b=el.getBoundingClientRect();return b.width<=innerWidth-16 && el.scrollWidth<=el.clientWidth+2 && (innerWidth<1024 || b.width>=800);});
               if(!fits)throw new Error('Inline application responsive width incorrect');
               await activateFixtureControl(toggle);
