@@ -117,6 +117,7 @@ export function AriaLeadAssistant({
   testMotion?: boolean;
 }) {
   const rightAlignedBubble = guidedChatPreview || portraitOnRight;
+  const refinedBubbles = leadChat && compactPricingLauncher && minimizeOutsideHero && !rightAlignedBubble;
   const liquidFillId = "aria-liquid-" + useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const [stage, setStage] = useState<"intro" | "puppy" | "contact">("intro");
   const stageRef = useRef<"intro" | "puppy" | "contact">("intro");
@@ -236,8 +237,8 @@ export function AriaLeadAssistant({
       const next = {
         width: Math.round(bubble.width),
         height: Math.round(bubble.height),
-        tipX: Math.round(head.left + head.width * (rightAlignedBubble ? 0.32 : sectionNavigation ? 0.88 : 0.68) - bubble.left),
-        tipY: Math.round(head.top + head.height * (rightAlignedBubble ? 0.65 : sectionNavigation ? 0.62 : 0.43) - bubble.top),
+        tipX: Math.round(head.left + head.width * (rightAlignedBubble ? 0.32 : refinedBubbles ? 0.72 : sectionNavigation ? 0.88 : 0.68) - bubble.left),
+        tipY: Math.round(head.top + head.height * (rightAlignedBubble ? 0.65 : refinedBubbles ? 0.78 : sectionNavigation ? 0.62 : 0.43) - bubble.top),
       };
       setSpeechGeometry(prev =>
         prev && Object.keys(next).every(key => prev[key as keyof typeof next] === next[key as keyof typeof next]) ? prev : next);
@@ -257,7 +258,7 @@ export function AriaLeadAssistant({
       window.visualViewport?.removeEventListener("resize", requestMeasure);
       if (frame) window.cancelAnimationFrame(frame);
     };
-  }, [hidden, stage, guidedChatPreview, rightAlignedBubble, chatOpen, panel, idlePrompt, minimized, launcherSuppressed]);
+  }, [hidden, stage, guidedChatPreview, rightAlignedBubble, chatOpen, panel, idlePrompt, minimized, launcherSuppressed, refinedBubbles, sectionNavigation]);
 
   // Stable sections rather than flipping a bubble on every scroll pixel.
   // Hysteresis keeps iOS browser chrome resizing from thrashing the dock.
@@ -530,14 +531,28 @@ export function AriaLeadAssistant({
     ]),
     "L 1 16 Q 1 1 16 1 Z",
   ].join(" ");
-  const speechPath = guidedChatPreview ? stablePreviewSpeechPath :
+  // A single outline joins the rounded silhouette and the short mouth-side tail.
+  const refinedTipX = Math.max(-20, Math.min(-6, tipX));
+  const refinedTipY = Math.max(23, Math.min(sh - 23, tipY));
+  const refinedTop = refinedTipY - 5;
+  const refinedBottom = refinedTipY + 1;
+  const refinedPath = [
+    "M 19 .5",
+    `H ${sw - 19} Q ${sw - .5} .5 ${sw - .5} 19`,
+    `V ${sh - 19} Q ${sw - .5} ${sh - .5} ${sw - 19} ${sh - .5}`,
+    `H 19 Q .5 ${sh - .5} .5 ${sh - 19}`,
+    `V ${refinedBottom} Q -5 ${refinedBottom + .3} ${refinedTipX} ${refinedBottom + .5}`,
+    `Q -4 ${refinedTop + 3} .5 ${refinedTop}`,
+    "V 19 Q .5 .5 19 .5 Z",
+  ].join(" ");
+  const speechPath = refinedBubbles ? refinedPath : guidedChatPreview ? stablePreviewSpeechPath :
     sectionNavigation && !portraitOnRight ? paidLeftSpeechPath :
     rightAlignedBubble ? rightSpeechPath : leftSpeechPath;
 
   if (hidden) return null;
 
   return (
-    <aside ref={assistantRef} data-aria-mobile-minimized={minimized || undefined} data-aria-launcher-suppressed={launcherSuppressed || undefined} inert={launcherSuppressed} aria-hidden={launcherSuppressed || undefined} aria-label="Aria – sprievodkyňa Chvostíkovom" data-aria-guide data-aria-lead-chat={leadChat || undefined} data-aria-compact-pricing={compactPricingLauncher || undefined} data-aria-test-motion={testMotion ? motion.phase : undefined} data-aria-controls-blocked={testMotion && motion.blocked || undefined} data-aria-motion-ready={testMotion ? motion.ready : undefined} data-intro={stage === "intro" ? "true" : "false"} data-aria-stage={stage}
+    <aside ref={assistantRef} data-aria-mobile-minimized={minimized || undefined} data-aria-launcher-suppressed={launcherSuppressed || undefined} inert={launcherSuppressed} aria-hidden={launcherSuppressed || undefined} aria-label="Aria – sprievodkyňa Chvostíkovom" data-aria-guide data-aria-refined-bubbles={refinedBubbles || undefined} data-aria-lead-chat={leadChat || undefined} data-aria-compact-pricing={compactPricingLauncher || undefined} data-aria-test-motion={testMotion ? motion.phase : undefined} data-aria-controls-blocked={testMotion && motion.blocked || undefined} data-aria-motion-ready={testMotion ? motion.ready : undefined} data-intro={stage === "intro" ? "true" : "false"} data-aria-stage={stage}
       className="pointer-events-none fixed inset-x-0 bottom-[max(94px,calc(env(safe-area-inset-bottom)+78px))] z-40 px-2 sm:bottom-4 sm:px-4">
       <div className="pointer-events-none relative mx-auto w-full max-w-[690px] pb-0">
         {panel && (
@@ -682,12 +697,12 @@ export function AriaLeadAssistant({
             <div ref={speechRef} data-aria-speech data-aria-outline-ready={outlineReady}
               className={"relative isolate inline-flex min-h-[48px] w-fit max-w-[min(75vw,390px)] items-center px-3 py-2 text-forest sm:max-w-[390px]" +
                 (outlineReady || leadChat ? "" : " rounded-[16px] bg-card ring-2 ring-forest/70")}>
-              {(outlineReady || leadChat) && <svg aria-hidden="true" data-aria-initial-outline={leadChat && !outlineReady ? true : undefined} data-aria-tail={outlineReady ? true : undefined} data-tip-x={guidedChatPreview ? previewTipX : tipX} data-tip-y={guidedChatPreview ? previewTipY : sectionNavigation && !portraitOnRight ? paidTipY : tipY}
-                data-tail-base-top={guidedChatPreview ? previewBaseTop : sectionNavigation && !portraitOnRight ? paidLeftBaseTop : rightAlignedBubble ? tailTopY : undefined}
-                data-tail-base-bottom={guidedChatPreview ? previewBaseBottom : sectionNavigation && !portraitOnRight ? paidLeftBaseBottom : rightAlignedBubble ? tailBottomY : undefined}
+              {(outlineReady || leadChat) && <svg aria-hidden="true" data-aria-initial-outline={leadChat && !outlineReady ? true : undefined} data-aria-tail={outlineReady ? true : undefined} data-tip-x={refinedBubbles ? refinedTipX : guidedChatPreview ? previewTipX : tipX} data-tip-y={refinedBubbles ? refinedTipY : guidedChatPreview ? previewTipY : sectionNavigation && !portraitOnRight ? paidTipY : tipY}
+                data-tail-base-top={refinedBubbles ? refinedTop : guidedChatPreview ? previewBaseTop : sectionNavigation && !portraitOnRight ? paidLeftBaseTop : rightAlignedBubble ? tailTopY : undefined}
+                data-tail-base-bottom={refinedBubbles ? refinedBottom : guidedChatPreview ? previewBaseBottom : sectionNavigation && !portraitOnRight ? paidLeftBaseBottom : rightAlignedBubble ? tailBottomY : undefined}
                 viewBox={`0 0 ${sw} ${sh}`} preserveAspectRatio="none"
                 className="pointer-events-none absolute inset-0 -z-10 h-full w-full overflow-visible text-forest/70">
-                {leadChat && <defs>
+                {leadChat && !refinedBubbles && <defs>
                   <linearGradient id={liquidFillId} x1="0%" y1="0%" x2="100%" y2="100%">
                     <stop offset="0%" stopColor="#fff" stopOpacity=".96" />
                     <stop offset="42%" stopColor="#fff" stopOpacity=".88" />
@@ -695,7 +710,7 @@ export function AriaLeadAssistant({
                     <stop offset="100%" stopColor="var(--aria-liquid-rose)" stopOpacity=".92" />
                   </linearGradient>
                 </defs>}
-                <path d={speechPath} fill={leadChat ? "url(#" + liquidFillId + ")" : "var(--card)"} stroke="currentColor" strokeWidth={sectionNavigation && !portraitOnRight ? 1.4 : 1.8}
+                <path d={speechPath} fill={refinedBubbles ? "#fffaf4" : leadChat ? "url(#" + liquidFillId + ")" : "var(--card)"} stroke={refinedBubbles ? "rgba(24,18,21,.58)" : "currentColor"} strokeWidth={refinedBubbles ? 1 : sectionNavigation && !portraitOnRight ? 1.4 : 1.8}
                   strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
               </svg>}
               {idlePrompt ? (
@@ -841,7 +856,7 @@ export function AriaLeadAssistant({
         {(guidedChatPreview || leadChat) && (chatActivated || leadChat) && (
           <AriaChatBoundary open={chatOpen} onClose={closeTrackedChat}>
             <Suspense fallback={null}>
-              <AriaGuidedChat open={chatOpen} initialQuestionId={requestedChatQuestion} dockless={leadChat} compactGreeting={minimizeOutsideHero} briskTyping={compactPricingLauncher} portraitSrc={portraitSrc} hidePuppyQuestion={hidePuppyQuestion}
+              <AriaGuidedChat open={chatOpen} initialQuestionId={requestedChatQuestion} dockless={leadChat} compactGreeting={minimizeOutsideHero} refinedBubbles={refinedBubbles} briskTyping={compactPricingLauncher} portraitSrc={portraitSrc} hidePuppyQuestion={hidePuppyQuestion}
                 trackingPrefix={trackingPrefix === "lead_landing_aria" ? "lead_landing_aria_chat" : hidePuppyQuestion ? trackingPrefix + "_chat" : "aria_preview_v3_chat"}
                 formPrefix={trackingPrefix === "lead_landing_aria" ? "lead_landing_aria_chat" : hidePuppyQuestion ? trackingPrefix + "_chat" : "aria_preview_chat"}
                 onClose={closeTrackedChat} />

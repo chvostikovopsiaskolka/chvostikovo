@@ -92,10 +92,10 @@ const chatQuestions: Question[] = [
   },
 ];
 
-export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefix, formPrefix, dockless = false, compactGreeting = false, briskTyping = false, portraitSrc = ARIA_HEAD_DATA_URI, hidePuppyQuestion = false }: {
+export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefix, formPrefix, dockless = false, compactGreeting = false, refinedBubbles = false, briskTyping = false, portraitSrc = ARIA_HEAD_DATA_URI, hidePuppyQuestion = false }: {
   open: boolean; onClose: () => void; initialQuestionId: "pricing" | "requirements" | null;
   trackingPrefix: string; formPrefix: string; dockless?: boolean;
-  compactGreeting?: boolean; briskTyping?: boolean; portraitSrc?: string; hidePuppyQuestion?: boolean;
+  compactGreeting?: boolean; refinedBubbles?: boolean; briskTyping?: boolean; portraitSrc?: string; hidePuppyQuestion?: boolean;
 }) {
   function track(action: string) {
     // Never send free-text, names, phone numbers or emails in behavioural events.
@@ -315,7 +315,7 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
 
   return (
     <Dialog open={open} onOpenChange={value => { if (!value) closeChat(); }}>
-      <DialogContent positioning="form" data-aria-chat data-aria-chat-lead={dockless || undefined} aria-describedby={chatId + "-intro"} overlayClassName={dockless ? "!bg-forest-deep/10 !backdrop-blur-[2px]" : "!bg-forest-deep/25 !backdrop-blur-[12px]"}
+      <DialogContent positioning="form" data-aria-chat data-aria-chat-lead={dockless || undefined} data-aria-refined-bubbles={refinedBubbles || undefined} aria-describedby={chatId + "-intro"} overlayClassName={dockless ? "!bg-forest-deep/10 !backdrop-blur-[2px]" : "!bg-forest-deep/25 !backdrop-blur-[12px]"}
         className={"aria-brand-experiment !fixed !flex !gap-0 left-2 right-2 top-auto z-50 min-h-0 w-auto max-w-none flex-col overflow-hidden rounded-[26px] border border-white/70 bg-white/80 backdrop-blur-3xl p-0 text-forest shadow-[0_24px_70px_rgba(25,48,37,.2)] sm:left-1/2 sm:right-auto sm:top-[54%] sm:bottom-auto sm:h-[min(85dvh,750px)] sm:w-[min(620px,calc(100vw-32px))] sm:-translate-x-1/2 sm:-translate-y-1/2 " +
           (dockless ? "bottom-[max(8px,env(safe-area-inset-bottom))] h-[min(94dvh,800px)]" :
             "bottom-[max(70px,calc(env(safe-area-inset-bottom)+60px))] h-[min(81dvh,720px)]")}>
@@ -333,7 +333,7 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
           data-aria-chat-history className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain [overflow-anchor:none] bg-[linear-gradient(145deg,rgba(255,240,213,.68),rgba(247,233,241,.55),rgba(237,248,240,.7))] backdrop-blur-xl px-3 py-4 sm:px-5">
           <div className="flex items-end gap-2">
             <img src={portraitSrc} alt="" width={36} height={36} className="size-9 shrink-0 object-contain" />
-            <div id={chatId + "-intro"} className="max-w-[87%] rounded-[20px_20px_20px_6px] bg-white px-3 py-3 text-[13px] leading-relaxed text-[#26322b] shadow-sm sm:text-sm">
+            <div data-aria-intro-bubble id={chatId + "-intro"} className="max-w-[87%] rounded-[20px_20px_20px_6px] bg-white px-3 py-3 text-[13px] leading-relaxed text-[#26322b] shadow-sm sm:text-sm">
               <span className="sr-only">{introText}</span>
               <span aria-hidden="true">{introComposing ? <span data-aria-intro-composing className="inline-flex items-center gap-1"><span className={dockless ? "aria-composing-dot size-1.5 rounded-full bg-[#9e336f]" : "size-1.5 motion-safe:animate-bounce rounded-full bg-[#9e336f]"} /><span className={dockless ? "aria-composing-dot size-1.5 rounded-full bg-[#9e336f] [animation-delay:160ms]" : "size-1.5 motion-safe:animate-bounce rounded-full bg-[#9e336f] [animation-delay:120ms]"} /><span className={dockless ? "aria-composing-dot size-1.5 rounded-full bg-[#9e336f] [animation-delay:320ms]" : "size-1.5 motion-safe:animate-bounce rounded-full bg-[#9e336f] [animation-delay:240ms]"} /></span> : dockless && !compactGreeting ? renderChatText("Ahoj, volám sa **Aria.** **Čo ťa zaujíma o našej škôlke?**", introLength) : introText.slice(0, introLength)}</span>
             </div>
@@ -394,7 +394,7 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
               <div key={message.id} data-aria-chat-turn={message.side} data-aria-chat-message-id={message.id}
                 className={"flex items-end gap-2 " + (message.side === "person" ? "justify-end" : "")}>
                 {message.side === "aria" && <img src={portraitSrc} alt="" width={36} height={36} className="size-9 shrink-0 object-contain" />}
-                <div data-aria-typing={isTyping ? "true" : undefined}
+                <div data-aria-turn-bubble data-aria-typing={isTyping ? "true" : undefined}
                   className={"whitespace-pre-line px-3 py-3 text-[13px] leading-relaxed shadow-sm sm:text-sm " +
                     (message.questionId === "requirements" ? "min-w-0 w-[calc(100%-44px)] max-w-[calc(100%-44px)] " : "max-w-[85%] ") +
                     (message.side === "person" ? "rounded-[20px_20px_6px_20px] bg-[#9e336f] text-white" :
