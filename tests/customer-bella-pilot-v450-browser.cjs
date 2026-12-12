@@ -359,6 +359,9 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
 
  await article460.locator('.customer-bulletin-understand-v460').click();
  await article460.waitFor({state:'hidden'});
+ // Closing hides the dialog immediately. Wait for the browser to finish history.back()
+ // before opening the next article, otherwise its pending popstate closes the new one.
+ await page.waitForFunction(()=>history.state?.customerBulletinV363!=='article');
  await page.evaluate(()=>document.querySelector('#customerNoticeOverviewV376 [data-announcement-id="62"]').click());
  await article460.waitFor({state:'visible'});
  assert.equal(await article460.locator('.customer-bulletin-photo-slot-v404').count(),0,'text-only notice has no empty photo slot');
