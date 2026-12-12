@@ -1,3 +1,4 @@
+import { DaycareIntro, DAYCARE_TAGLINE_FIRST, DAYCARE_TAGLINE_SECOND } from "@/components/site/DaycareIntro";
 import { createFileRoute, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import leadAriaHead from "@/assets/aria-fluffy-head.webp";
@@ -578,12 +579,12 @@ export function AriaPreviewPage() {
               <div aria-hidden="true" data-aria-hero-heading-spacer className={isLiveLead ? "h-1 sm:h-5" : "h-[14px] sm:h-5"} />
               <h1 data-marketing-hero-title={isLiveLead || undefined} className={(isLiveLead ? "mt-3 translate-y-0 " : "mt-3 ") + "text-[38px] leading-[1.07] tracking-[-0.03em] text-forest sm:text-5xl sm:leading-[1.06] lg:mt-1 lg:text-[58px] lg:leading-[1.05]"}>
                 {isLiveLead ? <>
-                  <span data-lead-title-flow className="contents">Miesto, ktoré si váš
-                    <span className="block text-coral-dark">psík zamiluje</span>
+                  <span data-lead-title-flow className="contents" style={{ color: "#b82e7f" }}>{DAYCARE_TAGLINE_FIRST}
+                    <span className="block text-[clamp(22px,6.2vw,38px)] sm:text-[length:inherit]" style={{ color: "#a95400" }}>{DAYCARE_TAGLINE_SECOND}</span>
                   </span>
                   <span data-lead-title-display aria-hidden="true" className="hidden">
-                    <span className="block">Miesto, ktoré si váš</span>
-                    <span className="block text-coral-dark">psík zamiluje</span>
+                    <span className="block">{DAYCARE_TAGLINE_FIRST}</span>
+                    <span className="block">{DAYCARE_TAGLINE_SECOND}</span>
                   </span>
                 </> : <>Miesto, ktoré si váš
                   <span className="block text-coral-dark">psík zamiluje</span>
@@ -656,6 +657,7 @@ export function AriaPreviewPage() {
         </section>
 
         {isLiveLead ? <>
+          <DaycareIntro campaign />
           {firstVisitSection}
           {pricingSection}
           <Reviews variant="after-pricing" reviewGroup="lower" />

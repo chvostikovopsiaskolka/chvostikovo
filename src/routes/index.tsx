@@ -1,3 +1,4 @@
+import { DaycareIntro } from "@/components/site/DaycareIntro";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Header } from "@/components/site/Header";
@@ -80,6 +81,7 @@ function Index() {
       <main data-marketing-section-rhythm="refined">
         <VisitDraftProvider><Hero /></VisitDraftProvider>
         <Header desktopHome />
+        <DaycareIntro />
         <FirstVisit />
         <Pricing interestMode homeLayout />
         <Reviews variant="after-pricing" reviewGroup="lower" />
