@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "0477b0864c461e2db5b26f2a6089722eb181ab9c",
-  "fingerprint": "8a8be7f493a4e2aa8f0af20b4a18cf5f1d9070c494417513db146e0f1209fc96",
+  "fingerprint": "35fc853cc62fdc510cc6d692ea5e2a0643213b926ad52813dbad331642913292",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Bella-gated customer-design CSS/JS and three existing UI/API browser fixtures. Shared runtime changes normalize to release stamps only. Production Edge/schema/storage/flags left out; scoped selection only where current dependency evidence permits.",
@@ -147,7 +147,7 @@
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
       "status": "updated",
-      "digest": "fb5214269b5a321782e8cbdbf1faef273081241a9b71cb1f05991015c462c354",
+      "digest": "01d3f2b49ea017259634580e1c8ade3c17d3028062b3e15961f174c2e4ac450d",
       "evidence": "Retains capacity and L4 rules; exercises display boundaries 7/8 and 30/31, distinguish missing/expired, and pass expiry cycle.",
       "approvedContract": "12 Dec: Bella-only overview and passport update, existing auth, reservation rules, separate per-type upload and review preserved.",
       "securityPreserved": true,
