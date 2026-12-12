@@ -782,6 +782,13 @@ async function assertPaidAriaChat(page, {visualOnly=false}={}) {
     if(!await chat.locator('[data-aria-chat-status]').getByText('Labky na klávesnici').count())throw new Error('Paid chat presence label missing');
     if(await trigger.evaluate(el=>getComputedStyle(el).backgroundColor)!=='rgba(0, 0, 0, 0)')throw new Error('Expanded portrait inherited a colored navigation background');
     await chat.locator('[data-aria-chat-turn="person"]').getByText('Aký je cenník škôlky?',{exact:true}).waitFor({state:'visible'});
+    const refined=await chat.evaluate(el=>{
+      const history=el.querySelector('[data-aria-chat-history]'),intro=el.querySelector('[data-aria-intro-bubble]'),question=el.querySelector('[data-aria-chat-turn="person"] [data-aria-turn-bubble]');
+      return history&&intro&&question&&getComputedStyle(history).backgroundColor==='rgb(250, 244, 239)'&&
+        getComputedStyle(intro).backgroundColor==='rgb(241, 229, 226)'&&getComputedStyle(question).backgroundColor==='rgb(158, 51, 111)'&&
+        [intro,question].every(b=>getComputedStyle(b).borderRadius==='16px'&&getComputedStyle(b,'::after').clipPath.startsWith('path('));
+    });
+    if(!refined)throw new Error('Paid chat should render separate rounded incoming and outgoing bubbles with small tails');
     const greeting=(await chat.locator('[id$="-intro"] > [aria-hidden="true"]').innerText()).replace(/\s+/g,' ').trim();
     if(greeting!=='Ahoj, opýtaj sa ma, čo ťa zaujíma o škôlke.'||!await chat.getByRole('heading',{name:'Aria z Chvostíkova',exact:true}).isVisible())throw new Error('Paid chat must use the current greeting and retain its Aria title');
     const typing=chat.locator('[data-aria-typing="true"]');
@@ -1646,7 +1653,11 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
           const shadow=getComputedStyle(document.querySelector('[data-aria-speech] > svg')).filter;
           const greeting=document.querySelector('[data-aria-bubble-greeting]'),price=buttons[0]?.querySelector('[data-aria-price-label]');
           const rounded=(el,r)=>['borderTopLeftRadius','borderTopRightRadius','borderBottomLeftRadius','borderBottomRightRadius'].every(key=>Math.abs(parseFloat(getComputedStyle(el)[key])-r)<.5);
-          return rounded(greeting,14)&&price&&rounded(innerWidth<640?price:buttons[0],14)&&rs.at(-1)?.right-p.right>=4&&rs.length===(desktop?2:1)&&shadow.includes('0px 2px 6px')&&
+          const outline=document.querySelector('[data-aria-speech] [data-aria-tail]'),shape=outline?.querySelector('path');
+          const contour=shape?.getAttribute('fill')==='#fffaf4'&&shape.getAttribute('stroke-width')==='1'&&
+            Number(outline.dataset.tailBaseBottom)-Number(outline.dataset.tailBaseTop)===6&&
+            Number(outline.dataset.tipX)>=-20;
+          return contour&&rounded(greeting,14)&&price&&[greeting,price].every(b=>getComputedStyle(b,'::after').clipPath.startsWith('path('))&&rounded(price,14)&&rs.at(-1)?.right-p.right>=4&&rs.length===(desktop?2:1)&&shadow.includes('0px 2px 6px')&&
             Math.abs(insetLeft-(s.right-rs.at(-1).right))<=(desktop?1:3)&&insetLeft>=7&&s.right-p.right>=7&&
             [...document.querySelectorAll('[data-aria-bubble-greeting] strong')].map(e=>e.textContent).join('|')==='opýtaj sa|zaujíma o škôlke'&&
             [...document.querySelectorAll('[data-aria-bubble-greeting] strong')].every(e=>Number(getComputedStyle(e).fontWeight)>=700)&&buttons[0].dataset.ariaBubbleQuestion==='pricing'&&

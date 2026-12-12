@@ -2570,3 +2570,35 @@ main[data-marketing-section-rhythm="refined"] :is(h1, h2, h3, h4, h5, h6):not(:w
 @media (max-width:639px){
  .form-dialog[data-visit-sheet]{top:auto;bottom:0;left:0;right:0;max-height:90svh;border-radius:24px 24px 0 0;padding-bottom:max(18px,env(safe-area-inset-bottom));}
 }
+
+/* Conversation styling, scoped to the approved campaign launcher and its chat. */
+[data-aria-refined-bubbles] {
+  --aria-message-fill: #f1e5e2;
+  --aria-question-fill: #eed2e4;
+}
+[data-aria-refined-bubbles] [data-aria-bubble-greeting] {
+  position: relative; background: var(--aria-message-fill); box-shadow: none;
+}
+.lead-brand-live:not([data-puppy-landing]) [data-aria-refined-bubbles] [data-aria-bubble-question="pricing"]:has([data-aria-price-label]) {
+  background: transparent; border-color: transparent; box-shadow: none; padding-inline: 5px;
+}
+[data-aria-refined-bubbles] [data-aria-price-label] {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  min-height: 28px; padding: 2px 7px; background: var(--aria-question-fill);
+  color: #41253a; border: 0; border-radius: 14px; white-space: normal;
+}
+[data-aria-refined-bubbles] [data-aria-bubble-question="pricing"]:hover [data-aria-price-label] { background: #e8c4da; }
+[data-aria-refined-bubbles] [data-aria-chat-history] { background: #faf4ef; backdrop-filter: none; }
+[data-aria-refined-bubbles] :is([data-aria-intro-bubble], [data-aria-turn-bubble]) {
+  position: relative; border-radius: 16px; box-shadow: none; padding: 8px 12px;
+}
+[data-aria-refined-bubbles] :is([data-aria-intro-bubble], [data-aria-chat-turn="aria"] > [data-aria-turn-bubble]) {
+  background: var(--aria-message-fill); color: #2c2428;
+}
+[data-aria-refined-bubbles] :is([data-aria-bubble-greeting], [data-aria-price-label], [data-aria-intro-bubble], [data-aria-turn-bubble])::after {
+  content: ""; position: absolute; bottom: 0; left: -4px; width: 9px; height: 8px;
+  background: inherit; clip-path: path("M 9 0 C 6 6 4 7 0 8 C 5 8 8 7 9 5 Z"); pointer-events: none;
+}
+[data-aria-refined-bubbles] :is([data-aria-price-label], [data-aria-chat-turn="person"] > [data-aria-turn-bubble])::after {
+  left: auto; right: -4px; transform: scaleX(-1);
+}
