@@ -4141,7 +4141,7 @@ html[data-bella-redesign].customer-design #bookingTab:has(>#bellaOverviewScrollV
 }
 html[data-bella-redesign].customer-design #bookingTab:has(>#bellaOverviewScrollV454>[data-bellin-inline]) #bookingDogProfile[data-bellin-profile-layout]>#bellaOverviewActions :is(a,button){
  position:relative;grid-area:auto!important;max-width:none;aspect-ratio:auto;justify-content:center!important;
- flex-direction:row;text-align:start;line-height:1.15;justify-self:stretch;align-self:stretch;min-height:56px!important;overflow-wrap:anywhere;font-family:inherit!important;font-weight:750!important;
+ flex-direction:row;text-align:start;line-height:1.15;justify-self:stretch;align-self:stretch;min-height:44px!important;overflow-wrap:anywhere;font-family:inherit!important;font-weight:750!important;
 }
 html[data-bella-redesign] #bookingDogProfile[data-bellin-profile-layout]>#bellaOverviewActions [data-bellin-message-hours]{
  position:absolute;inset:5px 5px auto auto;
@@ -4322,14 +4322,6 @@ html[data-bella-redesign].customer-design #bookingTab:has(>#bellaOverviewScrollV
   display:grid;gap:3px;padding:12px 14px;border:1px solid currentColor;border-radius:14px;
 }
 #customerPassportV500 .passport-trial-note small{line-height:1.35}
-#customerPassportV500 .passport-trial-vet-form:not([hidden]){
-  display:grid;gap:8px;margin-block-start:10px;
-}
-#customerPassportV500 .passport-trial-vet-form label{display:grid;gap:4px;font-size:.81rem}
-#customerPassportV500 .passport-trial-vet-form input{
-  box-sizing:border-box;width:100%;min-height:44px;padding:8px 10px;border:1px solid currentColor;
-  border-radius:9px;color:inherit;background:transparent;
-}
 #customerPassportV500[data-passport-trial-active] [data-passport-action][hidden]{display:none!important}
 #customerPassportV500[data-passport-trial-active] .passport-vet-section button{
   -webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;
@@ -4431,6 +4423,7 @@ html[data-bella-redesign] [data-bellin-section]{
  --bellin-cutout-ink:var(--bella-rose);background:transparent!important;
  border-color:transparent!important;box-shadow:none!important;
 }
+html[data-bella-redesign] [data-bellin-section]>.lg-v3-material{display:none!important}
 html[data-bella-redesign] [data-bellin-section]> .bellin-state-icon{inset:2px auto auto 2px}
 html[data-bella-redesign] [data-bellin-section] :is(.customer-notice-title-v381,.calendar-month-v438,.design-visits-title){padding-inline-start:32px}
 html[data-bella-redesign] #bookingDogProfile #designTicket.passport-embedded-pass{
