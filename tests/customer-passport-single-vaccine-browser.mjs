@@ -91,6 +91,11 @@ const staffRollback=fs.readFileSync('supabase/changes/passport-single-vaccine-st
 await db.exec(staffMigration);
 await db.exec(staffRollback);
 await db.exec(staffMigration);
+await db.exec(fs.readFileSync('supabase/changes/passport-vet-contact-pilot.sql','utf8'));
+await db.exec('set role authenticated');
+await assert.rejects(db.exec('select * from private.passport_vet_contact'),/permission denied/);
+await assert.rejects(db.query('select public.portal_passport_vet_contact($1,1)',[owner]),/permission denied/);
+await db.exec('reset role');
 const staffFunctions=JSON.parse(fs.readFileSync('supabase/backups/shared-v243-functions.json','utf8'));
 for(const name of ['portal_staff_vaccine_reviews_v234','portal_staff_mark_vaccine_review_v234']){
   await db.exec(staffFunctions.find(fn=>fn.name===name).definition);
@@ -139,6 +144,11 @@ async function transport(url,opts={}){
     uploadedImages.set(name,Buffer.from(opts.body));
     return result({});
   }
+  if(table==='portal_passport_vet_contact'){
+    assert.equal(token,'Bearer fixture-service');
+    const {rows}=await db.query('select public.portal_passport_vet_contact($1,$2,$3) as data',[body.p_user_id,body.p_dog_id,body.p_contact||null]);
+    return result(rows[0].data);
+  }
   if(!table.startsWith('portal_staff_passport_')&&table!=='portal_passport_vaccine_detail'&&table!=='portal_submit_passport_vaccine')return result([]);
   try{
     assert(token==='Bearer fixture-service','only the service may invoke pilot RPCs');
@@ -161,7 +171,7 @@ async function transport(url,opts={}){
 const environment={
   SUPABASE_URL:base,SUPABASE_SERVICE_ROLE_KEY:'fixture-service',
   PASSPORT_VACCINE_PILOT_USER_ID:owner,PASSPORT_VACCINE_PILOT_DOG_ID:'1',
-  PASSPORT_VACCINE_PILOT_WRITES_ENABLED:'true',
+  PASSPORT_VACCINE_PILOT_WRITES_ENABLED:'true',PASSPORT_VET_PILOT_WRITES_ENABLED:'true',
 };
 vm.runInNewContext(stripTypeScriptTypes(securityEdgeSourceV336('customer-portal-api')),{
   Deno:{env:{get:key=>enabled||!key.startsWith('PASSPORT_')?environment[key]:undefined},serve:fn=>{handler=fn;}},
@@ -247,6 +257,29 @@ try{
       renderAll();
     },{owner,expiry});
     await page.locator('html[data-bella-redesign] #bellaOverviewPassport').click();
+    const details=page.locator('#passportDogDetails');
+    await details.getByRole('button',{name:'Upraviť údaje psíka'}).click();
+    await details.locator('.passport-details-heading').getByRole('button',{name:'Zrušiť'}).click();
+    await details.getByRole('button',{name:'Upraviť údaje psíka'}).waitFor();
+    const vet=page.locator('#passportVet');
+    await vet.getByRole('button',{name:'Upraviť veterinára'}).click();
+    await vet.locator('input[name=name]').fill('Izolovaná skúšobná ambulancia');
+    await vet.locator('input[name=address]').fill('Fiktívna 1');
+    await vet.locator('input[name=phone]').fill('0905 000 000');
+    await vet.getByRole('button',{name:'Uložiť'}).click();
+    await vet.getByText('Údaje ambulancie sú uložené.').waitFor();
+    assert.equal(await vet.locator('a').getAttribute('href'),'tel:+421905000000');
+    assert.equal((await db.query('select clinic_name from private.passport_vet_contact where dog_id=1')).rows[0].clinic_name,'Izolovaná skúšobná ambulancia');
+    for(const [actor,dog] of [['fixture-other',1],['fixture-owner',2]]){
+      assert.equal((await post(actor,{action:'get_passport_vet',dog_id:dog})).status,403);
+      assert.equal((await post(actor,{action:'save_passport_vet',dog_id:dog,name:'Denied',address:'Denied',phone:'+421905000000'})).status,403);
+    }
+    const reread=await post('fixture-owner',{action:'get_passport_vet',dog_id:1});
+    assert.equal(reread.body.data.phone,'+421905000000');
+    assert.equal((await post('fixture-owner',{action:'save_passport_vet',dog_id:1,name:'Invalid',address:'Fiktívna 1',phone:'123'})).status,400);
+    environment.PASSPORT_VET_PILOT_WRITES_ENABLED='false';
+    assert.equal((await post('fixture-owner',{action:'save_passport_vet',dog_id:1,name:'Paused',address:'Fiktívna 1',phone:'+421905000000'})).status,403);
+    environment.PASSPORT_VET_PILOT_WRITES_ENABLED='true';
     const dialog=page.locator('#passportVaccineDialogV503');
     const card=type=>page.locator('[data-passport-vaccine="'+type+'"]');
     const close=()=>dialog.getByRole('button',{name:'Zavrieť'}).click();

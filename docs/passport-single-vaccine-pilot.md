@@ -49,3 +49,16 @@ Admin sa zostaví cez `npm run build` v izolovanom režime a bez zmeny pripnuté
 Produkčný DB krok `20261207132758` je už zapísaný a overený, bez opakovania SQL. Produkčný bundle `admin-push` v44 pri preflighte obsahoval `native-dispatch.ts` a `fcm.ts`, ktoré v Git báze zákazníckej vetvy neboli. Kandidát dopĺňa pôvodné produkčné moduly a zachováva ich existujúce autorizované doručovanie. Jediná zmena oproti produkčnému handleru je potlačenie a vylúčenie pilotných udalostí v zoskupení bežných webhookov. `customer-portal-api` v72 sa pri preflighte zhodoval s Git bázou.
 
 Pri vypnutých zápisoch najprv overiť `admin-push`, potom `customer-portal-api` a až potom nechať admin prepnúť na nový renderer. PWA v505 používa pilotnú trasu len ak autorizovaný server vráti povolené psie ID. Nasadenú verziu každej Edge funkcie aj oba frontendové commity skontrolovať priamo v príslušnej službe. Pre bežný účet overenie iba číta. Prvý ostrý doklad nahráva zákazník.
+
+### Pilot kontaktu na veterinára
+
+Kandidát dopĺňa jednu privátnu kartu s názvom ambulancie, adresou a telefónom na recepciu. Názov a adresa sú vedľa seba, číslo je samostatný odkaz na volanie. Úprava a uloženie sú priamo v hlavičke karty. Uloženie pozície v profile, podmienky očkovania ani push sa tým nemenia.
+
+Po povinných kontrolách skontrolovať presnú zhodu nasadeného Edge základu, aplikovať aditívne `supabase/changes/passport-vet-contact-pilot.sql`, overiť privátnu tabuľku a EXECUTE iba pre service role, nasadiť overený Edge bundle, potom frontend. Klient používa existujúcu autorizovanú pilotnú dvojicu, nie meno psa. Bez bezpečne potvrdenej dvojice pilot neotvárať. Zápis veterinára zapína len samostatný `PASSPORT_VET_PILOT_WRITES_ENABLED`; bez neho server ukladanie odmietne. Osobitný existujúci vaccine flag ostáva oddelený; pred jeho otvorením navyše overiť ochranu referencovaných súborov pri čistke. Žiadne vzorové údaje neukladať na produkcii. Prvý reálny kontakt vkladá Marek. Pri návrate vypnúť vet flag, obnoviť predchádzajúci Edge/client podľa potreby; rollback SQL iba odoberie oprávnenie na RPC a nevymaže uložené kontakty.
+
+### Bella v520: rozhranie schválené na prípravu 11.12.
+
+- Zachovaný dátový kontrakt permanentky; nadpis a čerpanie vľavo, dátum s „Využite do“ vpravo, žltý trojuholník pri končiacej platnosti. Dekoratívny výrez ostáva na stavovej karte, nie na troch rýchlych akciách.
+- „Pridať rezerváciu“ má rovnaké umiestnenie pod obsahom v oboch prehľadoch. Samostatný kalendár už nie je potomkom neaktívneho prehľadu. Inline kalendár a existujúce pravidlá rezervácií ostávajú.
+- Hore v preukaze: údaje psíka, údaje majiteľa a veterinár. Návštevy sú nižšie: existujúca krivka, samostatný celkový počet a viditeľná mesačná tabuľka. Chýbajúci údaj neznamená nulu. Vlastné pripomienky ostávajú na danom zariadení bez push upozornení.
+- Úprava je súčasťou jedného pilotného kandidáta; žiadne nové produkčné údaje, notifikácie ani plošný rollout týmto krokom.
