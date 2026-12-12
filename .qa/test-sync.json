@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "f19b7dbdfd935e32487910344373d7174b5881d4",
-  "fingerprint": "625380279ef271d156037e31ca98da81fdc245fbdce0c83a631a27e9cd194be2",
+  "fingerprint": "6c4147637f3f24c5896e3c2271bed4445a291631a7eb44bb7a4c510661b167aa",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Three route compositions, bounded campaign order proof and actual browser expectations only. Selector diff keeps required full checks.",
+  "scopeEvidence": "Three route compositions, bounded campaign order proof and actual browser expectations only. Selector diff keeps required full checks. The separate mobile-dock contract in the form workflow retains all structural assertions, with only the new HOME adjacency changed.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
