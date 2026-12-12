@@ -1,77 +1,50 @@
 {
   "version": 2,
-  "base": "e4653d7bb687fc80ee1437d138f9b4eff7a6a7eb",
-  "fingerprint": "e9acf79f3b5727a2fd5cc97e2d7411248bb681e880b60852221296c419c664b7",
+  "base": "a852ea4161f8661e0b6e47c7731f16dfaff46a68",
+  "fingerprint": "320462045acd4c2b512c8d446b6e4a8e58c8728ddb15325d63806155a8d44592",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared Hero and paid route rendering require the full existing mandatory gates. Reviewed HOME desktop learn anchor and existing request path, mobile form untouched, paid campaign title geometry, no change to alternate routes. Reviewed both failing exact CI checks and preserved existing campaign form/reviews, original mosaic image IDs/variants, and all later section order checks. The separate required mobile-dock-contract runner now uses the exact intro plus First Visit source boundary; the original eight-photo asset and variant assertions remain intact. Main HOME runtime keeps exact optional Hero panel and navigation adjacency while inserting the approved intro immediately before First Visit; later admission and calendar checks stay unchanged.",
+  "scopeEvidence": "Only Slovak HOME and paid campaign visual/content. Remove home hero tagline, keep existing CTA and short form; reuse the same three explanations and preserve test, EN, puppy, consent and forms.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "f8193c2b9a4346502ac55c907e57b1cb2acdb58a",
+    "snapshotSha": "1457c22a00c058e8c03afc1774ee36be5180d386",
     "route": "CHV-HERO",
     "applied": [
       {
-        "reference": "CHV-HERO / QA-SCOPE-01",
-        "decision": "Reuse Hero, first-visit and reviews and test affected desktop and narrow mobile behavior in both engines."
+        "reference": "QA-SCOPE-01 / exact candidate",
+        "decision": "Keep existing mandatory CI and validate both existing browser engines and unaffected routes/accounts."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "aa41cb9d9734484813b0eacd5881577a0b30476004b4d8aa5712e7fe8bb858ac",
+      "digest": "897c2c21d183edb8ce9c892280ea843765d66a3396ad3fb125de11e669b503d5",
       "status": "updated",
-      "evidence": "Exact visible copy, DOM order, CTA fragment and responsive heading geometry on approved routes.",
-      "approvedContract": "SK HOME only tagline and Learn More jump to the intro; paid campaign only two-tone hero and shared intro before first visit.",
+      "evidence": "Named existing assertions updated to the approved visual behavior; existing interactions and protected paths retained.",
+      "approvedContract": "HOME has no hero tagline; paid hero fonts match, and campaign dogs and single-line heading are centered.",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "Home desktop anchor",
-          "before": "Desktop Learn More targeted review reasons.",
-          "after": "Desktop Learn More still uses the original CTA and tracking and opens the new intro anchor."
-        },
-        {
-          "scenario": "Paid campaign heading",
-          "before": "Prior paid hero headline with reverse brand accents.",
-          "after": "New paid hero headline with approved pink then orange, and old headline in the new paid intro; verify it fits on one line on desktop."
-        },
-        {
-          "scenario": "Paid hero and first visit adjacency",
-          "before": "Hero with reviews and original form immediately preceded First Visit.",
-          "after": "The exact intro is now between the unchanged hero and First Visit."
-        },
-        {
-          "scenario": "HOME early First Visit and admission DOM order",
-          "before": "Header dock and optional hero inquiry must lead directly to First Visit.",
-          "after": "Require the new exact DaycareIntro between dock or optional inquiry and First Visit, then still require pricing and existing admission order."
+          "scenario": "Home and paid headings",
+          "before": "HOME had the hero tagline, paid hero font sizes differed on mobile and the intro used a side-by-side layout.",
+          "after": "HOME has no hero tagline; paid hero fonts match, and campaign dogs and single-line heading are centered."
         }
       ],
       "retained": [
-        "Original first-visit and consent flows, analytics, carousel, EN, puppy and test routes."
+        "Original checks for workflow, account isolation, health records and unmodified data and submission behavior."
       ],
       "isolation": {
         "strategy": "after-existing",
-        "evidence": "Use the existing anchor click and read-only new DOM assertions without additional lead or any form submit."
+        "evidence": "Retains original isolated contexts and checks on the same permitted test screens without production writes."
       }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "561a4b400ad52f112bbab1133e437d131af46f3fed7cd2f2c2ba924386b5e290",
-      "status": "updated",
-      "evidence": "Exercise exact new intro position, variant rejection and fail-closed classification on the existing structural fixture.",
-      "approvedContract": "Only insert the campaign DaycareIntro between existing reviewed hero and first visit, with all earlier and later forms, pricing and gallery contracts kept.",
-      "securityPreserved": true,
-      "assertions": [
-        {
-          "scenario": "Paid intro order proof",
-          "before": "Approved paid layout ended hero then first visit.",
-          "after": "Require intro exactly before first visit and keep scope full for the changed layout."
-        }
-      ],
-      "retained": [
-        "Original checks for paid/TEST distinction, original mosaics and contact/form wiring."
-      ]
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     }
   ]
 }

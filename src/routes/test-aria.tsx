@@ -577,10 +577,10 @@ export function AriaPreviewPage() {
             <div data-lead-hero-grid={isLiveLead || undefined} className="w-full min-w-0 text-center">
               {/* Paid: heading, benefits, photos, visit CTA, proof. Preview stays separate. */}
               <div aria-hidden="true" data-aria-hero-heading-spacer className={isLiveLead ? "h-1 sm:h-5" : "h-[14px] sm:h-5"} />
-              <h1 data-marketing-hero-title={isLiveLead || undefined} className={(isLiveLead ? "mt-3 translate-y-0 " : "mt-3 ") + "text-[38px] leading-[1.07] tracking-[-0.03em] text-forest sm:text-5xl sm:leading-[1.06] lg:mt-1 lg:text-[58px] lg:leading-[1.05]"}>
+              <h1 data-marketing-hero-title={isLiveLead || undefined} className={(isLiveLead ? "mt-3 translate-y-0 text-[clamp(21px,6.65vw,38px)] " : "mt-3 text-[38px] ") + " leading-[1.07] tracking-[-0.03em] text-forest sm:text-5xl sm:leading-[1.06] lg:mt-1 lg:text-[58px] lg:leading-[1.05]"}>
                 {isLiveLead ? <>
                   <span data-lead-title-flow className="contents" style={{ color: "#b82e7f" }}>{DAYCARE_TAGLINE_FIRST}
-                    <span className="block text-[clamp(22px,6.2vw,38px)] sm:text-[length:inherit]" style={{ color: "#a95400" }}>{DAYCARE_TAGLINE_SECOND}</span>
+                    <span className="block" style={{ color: "#a95400" }}>{DAYCARE_TAGLINE_SECOND}</span>
                   </span>
                   <span data-lead-title-display aria-hidden="true" className="hidden">
                     <span className="block">{DAYCARE_TAGLINE_FIRST}</span>
