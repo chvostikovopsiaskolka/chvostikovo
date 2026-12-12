@@ -86,9 +86,9 @@ function Index() {
         <ReviewReasons variant="home" withVideo showCta={false} />
         <FirstVisitInlineForm narrowDesktop monty sharedVisit />
         <About homeLayout />
+        <Care showEmbeddedFriendship={false} showInterest={false} showContextFaq={false} homeCombined />
         <DaycarePhotoCarousel />
         <HomePuppyPerspective />
-        <Care showEmbeddedFriendship={false} showInterest={false} showContextFaq={false} homeCombined />
         <Requirements homeCards contactSource="home_requirements_interest" />
         <FriendshipApplication />
         <Gallery homeMosaic />

@@ -611,11 +611,11 @@ export function AriaPreviewPage() {
           {firstVisitSection}
           {pricingSection}
           <Reviews variant="after-pricing" reviewGroup="lower" />
+          {benefitsSection}
           {leadPhotoGallery}
           {paidVisitForm}
           {caretakersSection}
           {puppyChecker}
-          {benefitsSection}
           {conditionsSection}
           <AriaMosaicGallery paidLead />
           {friendshipSection}

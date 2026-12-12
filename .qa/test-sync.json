@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "f19b7dbdfd935e32487910344373d7174b5881d4",
-  "fingerprint": "6c4147637f3f24c5896e3c2271bed4445a291631a7eb44bb7a4c510661b167aa",
+  "fingerprint": "d502c65fdca3205f8c585416b78ce890c0493d25fe4e4825d773e4abebf114b9",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Three route compositions, bounded campaign order proof and actual browser expectations only. Selector diff keeps required full checks. The separate mobile-dock contract in the form workflow retains all structural assertions, with only the new HOME adjacency changed.",
+  "scopeEvidence": "Latest approved structure: Slovak Home care before daycare photos, paid landing benefits before its first gallery, English Home care before admission. Puppy already before gallery. Reviewed Mobile dock, full browser fixtures, approved order proof and historical Falco admission adjacency. Keep required full gates.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -20,16 +20,16 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "04b8af1952ae19eaae25f99120a8d79880fcc79bcb67133e84d94208aa2b9dfc",
+      "digest": "4d69ff207c3c3ba2039d32f5ed46b7b121a2cb90605463e5aef88ad272e4a9c3",
       "status": "updated",
       "evidence": "Exact expected DOM order and campaign content proof adjusted for the approved move.",
       "securityPreserved": true,
-      "approvedContract": "Existing care and benefits content before admission; untouched routes, copy, forms and anchors retained.",
+      "approvedContract": "Existing blocks only, no copy/CTA/analytics changes: Slovak Home care before daycare photos, paid landing benefits before gallery, English Home care before admission.",
       "assertions": [
         {
-          "scenario": "Care before admission",
-          "before": "Admission precedes care/benefits.",
-          "after": "Care/benefits immediately precede admission in Slovak Home, English Home and paid lead."
+          "scenario": "Care order and unchanged neighboring gates",
+          "before": "SK care below facilities; EN care below admission; LEAD benefits below admission and first photo carousel.",
+          "after": "SK care follows About and precedes daycare photos; EN care precedes admission; LEAD benefits follow lower reviews and precede the first photo carousel."
         }
       ],
       "retained": [
@@ -42,16 +42,16 @@
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
-      "digest": "766ea6098eaf8f2cd255016bc47694bb96e59ab3a5c33f0b26e89130eba2315f",
+      "digest": "30d6d8fa064cbccd98785ad0e3ca364b6f867f5e2d70443aebff5ff3afc27bd5",
       "status": "updated",
       "evidence": "Exact expected DOM order and campaign content proof adjusted for the approved move.",
       "securityPreserved": true,
-      "approvedContract": "Existing care and benefits content before admission; untouched routes, copy, forms and anchors retained.",
+      "approvedContract": "Existing blocks only, no copy/CTA/analytics changes: Slovak Home care before daycare photos, paid landing benefits before gallery, English Home care before admission.",
       "assertions": [
         {
-          "scenario": "Care before admission",
-          "before": "Admission precedes care/benefits.",
-          "after": "Care/benefits immediately precede admission in Slovak Home, English Home and paid lead."
+          "scenario": "Care order and unchanged neighboring gates",
+          "before": "SK care below facilities; EN care below admission; LEAD benefits below admission and first photo carousel.",
+          "after": "SK care follows About and precedes daycare photos; EN care precedes admission; LEAD benefits follow lower reviews and precede the first photo carousel."
         }
       ],
       "retained": [
