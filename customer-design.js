@@ -726,6 +726,11 @@
       pencil.setAttribute('aria-expanded',String(show));pencil.hidden=show;
       (show?save:pencil).focus({preventScroll:true});
     };
+    for(const select of form.querySelectorAll('[data-passport-inline-select] select')){
+      const display=select.parentElement.querySelector('[data-preview-selected]');
+      const draw=()=>{display.textContent=select.selectedOptions[0]?.textContent||'—';};
+      select.onchange=draw;draw();
+    }
     setEditing(true);renderDate();
     form.querySelector('input[type=date]').onchange=renderDate;
     cancel.onclick=()=>{if(!current())return;editors.forEach((el,i)=>{el.value=start[i];});setEditing(false);};
@@ -894,6 +899,7 @@
     const date=v=>v&&/^\d{4}-\d{2}-\d{2}$/.test(v)?skDate(v):'—';
     const trial=bellinPassportTrial(dog),entries=trialVaccineEntries(trial,dog,today);
     const hasVet=!!trial||dog.id===state.data?.passport_vaccine_pilot_dog_id;
+    const refined=document.documentElement.hasAttribute('data-bella-redesign');
     root.toggleAttribute('data-passport-trial-active',!!trial);
     const edit=(action,sk,en)=>`<button class="passport-edit" type="button" data-passport-action="${action}" aria-label="${tr(sk,en)}" title="${tr(sk,en)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m15 5 4 4M4 20l4-.8L20 7l-4-4L4.8 15z"/></svg></button>`;
     const headerActions=(kind,form,attrs)=>`<div class="passport-header-actions ${kind==='vet'?'passport-vet-header-actions':''}" ${attrs} hidden>
@@ -901,16 +907,28 @@
         <button type="submit" class="passport-edit" form="${form}" ${kind==='vet'?'data-vet-save':''} aria-label="${tr('Uložiť','Save')}" title="${tr('Uložiť','Save')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button>
       </div>`;
     const field=(sk,en,value)=>`<div><dt>${tr(sk,en)}</dt><dd>${txt(value)}</dd></div>`;
+    const compactChevron='<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg>';
     const previewField=(key,sk,en,value,raw,type='text',options=[])=>{
       const label=tr(sk,en),id='passportPreview-'+key,safe=esc(String(raw??''));
       const editor=type==='select'?`<select id="${id}" name="${key}" disabled>${options.map(([val,copy])=>`<option value="${val}" ${String(raw??'')===val?'selected':''}>${esc(copy)}</option>`).join('')}</select>`:
         type==='textarea'?`<textarea id="${id}" name="${key}" rows="2" maxlength="3000" disabled>${safe}</textarea>`:
         `<input id="${id}" name="${key}" type="${type}" value="${safe}" ${key==='weight_kg'?'inputmode="decimal"':''} ${type==='date'?'max="'+bratislavaToday()+'"':'maxlength="150"'} disabled>`;
-      return `<div class="passport-preview-data-tile"><dt><label for="${id}">${label}</label></dt><dd><span data-preview-read>${txt(value)}</span><span class="passport-preview-field" data-preview-edit hidden>${type==='date'?'<span data-preview-date-label aria-hidden="true">'+txt(value)+'</span>':''}${editor}</span></dd></div>`;
+      const inlineSelect=refined&&type==='select';
+      const presentation=inlineSelect?`<span class="passport-select-face" aria-hidden="true"><span data-preview-selected>${txt(value)}</span>${compactChevron}</span>`:'';
+      return `<div class="passport-preview-data-tile"${inlineSelect?' data-passport-inline-select':''}><dt><label for="${id}">${label}</label></dt><dd><span data-preview-read>${txt(value)}</span><span class="passport-preview-field" data-preview-edit hidden>${type==='date'?'<span data-preview-date-label aria-hidden="true">'+txt(value)+'</span>':''}${presentation}${editor}</span></dd></div>`;
     };
     const vetField=(key,sk,en,type,max)=>`<div><dt><label for="passportVet-${key}">${tr(sk,en)}</label></dt><dd>
       <span data-vet-value>—</span>${hasVet?`<input id="passportVet-${key}" name="${key}" type="${type}" required maxlength="${max}" hidden disabled>`:''}</dd></div>`;
     const neutered=dog.neutered==null?'—':dog.neutered?tr('Áno','Yes'):tr('Nie','No');
+    const identityFields={
+      name:field('Meno','Name',dog.name),
+      sex:previewField('sex','Pohlavie','Sex',dog.sex==='female'?tr('Fenka','Female'):dog.sex==='male'?tr('Pes','Male'):'—',dog.sex,'select',[['','—'],['female',tr('Fenka','Female')],['male',tr('Pes','Male')]]),
+      birth:previewField('birth_date','Narodenie','Date of birth',date(dog.birth_date),dog.birth_date,'date'),
+      weight:previewField('weight_kg','Váha','Weight',dog.weight_kg==null?'':dog.weight_kg+' kg',dog.weight_kg),
+      breed:previewField('breed','Plemeno','Breed',dog.breed,dog.breed),
+      neutered:previewField('neutered','Kastrácia','Neutered',neutered,dog.neutered==null?'':String(dog.neutered),'select',[['','—'],['true',tr('Áno','Yes')],['false',tr('Nie','No')]]),
+    };
+    const fieldOrder=refined?['name','breed','sex','birth','weight','neutered']:['name','sex','birth','weight','breed','neutered'];
     root.innerHTML=`
       ${trial?`<aside class="passport-trial-note" data-passport-trial><strong>${tr('Skúšobný preukaz Belly','Bella’s practice record')}</strong><small>${tr('Očkovania a veterinár sú nanečisto. Zmeny ostanú v tomto náhľade do obnovenia stránky.','Vaccinations and vet details are for practice. Changes last until the page is refreshed.')}</small></aside>`:''}
       <form id="passportDogDetails" class="passport-identity-preview-form">
@@ -923,12 +941,7 @@
             </div>
           </div>
           <section data-passport-dog-fields aria-labelledby="passportDetailsHeadingV512"><dl>
-            ${field('Meno','Name',dog.name)}
-            ${previewField('sex','Pohlavie','Sex',dog.sex==='female'?tr('Fenka','Female'):dog.sex==='male'?tr('Pes','Male'):'—',dog.sex,'select',[['','—'],['female',tr('Fenka','Female')],['male',tr('Pes','Male')]])}
-            ${previewField('birth_date','Narodenie','Date of birth',date(dog.birth_date),dog.birth_date,'date')}
-            ${previewField('weight_kg','Váha','Weight',dog.weight_kg==null?'':dog.weight_kg+' kg',dog.weight_kg)}
-            ${previewField('breed','Plemeno','Breed',dog.breed,dog.breed)}
-            ${previewField('neutered','Kastrácia','Neutered',neutered,dog.neutered==null?'':String(dog.neutered),'select',[['','—'],['true',tr('Áno','Yes')],['false',tr('Nie','No')]])}
+            ${fieldOrder.map(key=>identityFields[key]).join('')}
           </dl></section>
         </div>
         <section class="passport-extra-preview"><h3>${tr('Doplnkové informácie','Additional information')}</h3><dl class="passport-notes">
@@ -1065,8 +1078,8 @@
     decorateBellinCutout(node,'action');
     node.dataset.bellinSection=kind;
     const glyph=kind==='notices'?'<path d="M4 10v4h4l8 3V7l-8 3H4Zm4 4 1.5 4"/>':
-      '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/>'+
-      (kind==='calendar'?'<path d="M12 12v6m-3-3h6"/>':'<path d="M10 13h3l-2 2h2v3h-3"/>');
+      kind==='calendar'?'<rect x="4" y="5" width="16" height="16" rx="3"/><path d="M8 3v4m8-4v4M4 10h16m-8 2.5v5m-2.5-2.5h5"/>':
+      '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/><path d="M10 13h3l-2 2h2v3h-3"/>';
     node.insertAdjacentHTML('beforeend',`<span class="bellin-state-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${glyph}</svg></span>`);
   }
   const bellaCalendarOutline='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>';

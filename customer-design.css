@@ -4496,3 +4496,52 @@ html[data-bella-redesign] #customerPassportV500 .passport-vet input:not([hidden]
  padding:4px 7px;border:1px solid var(--passport-border);border-radius:8px;
  background:var(--chv-card);color:var(--chv-ink);
 }
+
+/* Bellin pilot: matching label/value spacing, with the native picker still in reach. */
+html[data-bella-redesign] #customerPassportV500 .passport-identity [data-passport-dog-fields] dl>div{
+  min-inline-size:0;display:grid;grid-template-rows:auto 1fr;align-content:start;gap:3px;
+  padding:4px 6px;
+}
+html[data-bella-redesign] #customerPassportV500 .passport-identity [data-passport-dog-fields] dt{
+  margin:0;font-size:.79rem;font-weight:800;line-height:1.15;
+}
+html[data-bella-redesign] #customerPassportV500 .passport-identity [data-passport-dog-fields] dd{
+  margin:0;font-size:.72rem;font-weight:560;line-height:1.25;min-inline-size:0;
+}
+html[data-bella-redesign] #customerPassportV500 [data-passport-inline-select] .passport-preview-field:not([hidden]){
+  position:relative;display:grid;align-content:center;
+}
+html[data-bella-redesign] #customerPassportV500 [data-passport-inline-select] .preview-value-hidden{display:none}
+html[data-bella-redesign] #customerPassportV500 .passport-select-face{
+  display:inline-flex;align-items:center;justify-self:start;gap:3px;max-inline-size:100%;
+  min-block-size:27px;pointer-events:none;
+}
+html[data-bella-redesign] #customerPassportV500 .passport-select-face svg{
+  display:block;flex:none;inline-size:11px;block-size:11px;
+}
+html[data-bella-redesign] #customerPassportV500 [data-passport-inline-select] select{
+  position:absolute;inset:-17px 0 0;block-size:calc(100% + 17px);appearance:none;opacity:0;cursor:pointer;
+}
+html[data-bella-redesign] #customerPassportV500 .passport-identity-preview-form[data-editing=true] [data-passport-dog-fields] dl>div:has(input[type=date]) dd{
+  min-block-size:44px;
+}
+html[data-bella-redesign] #customerPassportV500 .passport-extra-preview .passport-notes{
+  gap:10px;
+}
+html[data-bella-redesign] #customerPassportV500 .passport-extra-preview .passport-notes>div{
+  display:grid;grid-template-rows:auto 1fr;gap:4px;padding:0;border:0;background:none;box-shadow:none;
+}
+html[data-bella-redesign] #customerPassportV500 .passport-extra-preview .passport-notes>div>dt{
+  font-size:.79rem;font-weight:800;margin:0;
+}
+html[data-bella-redesign] #customerPassportV500 .passport-extra-preview .passport-notes>div>dd{
+  min-block-size:48px;padding:6px 8px;border:1px solid var(--passport-border);
+  border-radius:10px;background:var(--passport-cell);font-size:.72rem;font-weight:560;
+}
+html[data-bella-redesign] #customerPassportV500 .passport-extra-preview .passport-notes .passport-preview-field{inset:6px 8px}
+html[data-bella-redesign] #customerPassportV500 .passport-identity-preview-form[data-editing=true] .passport-extra-preview .passport-notes>div{
+  box-shadow:none;
+}
+html[data-bella-redesign] [data-bellin-section=calendar]>.bellin-state-icon svg{
+  display:block;inline-size:17px;block-size:17px;place-self:center;
+}
