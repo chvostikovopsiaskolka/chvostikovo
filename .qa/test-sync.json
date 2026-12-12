@@ -1,578 +1,595 @@
 {
   "version": 1,
-  "base": "fdf54450999eb990350aa5a067cb0dea21a4fca1",
-  "fingerprint": "175deda5b207a18b7b6e63c60c57352673d52d4d8eadd69af4996ee53fe07ff1",
+  "base": "89cabb4fa49646b34b216cf10052f55f027522b4",
+  "fingerprint": "348ad8ef1f45ab6a2dc5ae7f9c8949d4cd66bffc0332e81146e8be01f7981267",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Bellin existing pilot only, using the existing immutable account gate; shared JS and CSS plus an approved browser fixture change. Full fallback as indicated by the existing exact dependency selector. Existing APIs, data, legacy customer behavior and modal/navigation remain unchanged. Prior exact candidate failed the unchanged original Bella geometry assertion when the editing face entered normal flow. Keep the edit face in the existing overlay; add the original pilot geometry test to the focused preflight (no assertion waived).",
+  "scopeEvidence": "Existing Bellin pilot only; two existing browser fixtures cover fixed profile, transparent navigation, narrow date, owner collapse and yellow vaccine presentation. Preserve health data, consent, capacity, reservations, vaccination submission, regular accounts and both browsers. Exact first CI found the pilot date input had been reduced below the existing minimum tap area. Restore the native 44px birth-date field within its allocated row, offset only the photo overlay starting point to preserve the same total portrait size, and rerun the real single-vaccine fixture in both engines without changing its assertions.",
   "context": {
-    "source": "mcp",
+    "source": "github-fallback",
     "project": "chvostikovo",
-    "snapshotSha": "a703a6381b0a07bebb4ddcf3459b3cc13860223d",
-    "route": "QA-CI",
+    "snapshotSha": "1457c22a00c058e8c03afc1774ee36be5180d386",
+    "route": "no_route",
+    "fallbackReason": "Connector returned no_route for Bella visual refinements; use the current canonical PWA release and vaccination contracts.",
     "applied": [
       {
-        "reference": "APP-01, QA-SCOPE-01 / PWA v521 verified release",
-        "decision": "Use real native controls and existing pilot fixture for 320/390 px, both browsers and 1/2 dogs. Reuse shared release normalization and keep existing required CI."
+        "reference": "QA-SCOPE-01 / exact candidate",
+        "decision": "Keep existing mandatory CI and validate both existing browser engines and unaffected routes/accounts."
       }
     ]
   },
   "tests": [
     {
       "path": "tests/admin-access-v336.cjs",
-      "status": "current",
       "digest": "194d988197e324c4505e02291ed257c6a3c6b2e9e1ef93b92fc276729fabdbb7",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/admin-attendance-v283.cjs",
-      "status": "current",
       "digest": "ce71951da5fd5c212b3140e1d2c7418de7b3c91b72a196902f0ca74813bfd7c7",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/admin-batch-approval-v284.cjs",
-      "status": "current",
       "digest": "ac4ee32c1313cbac5207be05834aea134fad44376982b2434399b53bcfd0a5d4",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/admin-capacity-db-v322.mjs",
-      "status": "current",
       "digest": "18ff37b66fe686bcb0d202942ab6cf9d3fe9f3ebb736c7d77ad0b5c5c8d84cc8",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/admin-capacity-ui-v322.cjs",
-      "status": "current",
       "digest": "fdbf4026f6b5e03d82516ab18490c3757b4c7fae8a0e77456456e5fac7977316",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/admin-chat-v325.cjs",
-      "status": "current",
       "digest": "e9345f3e0cf62399610d33a608ac953f122b6003a09a745d8133ec6bc07ebd78",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/admin-existing-v275.cjs",
-      "status": "current",
       "digest": "5eae6469c8c13312da6c3c863ec34fd929502ddbc00941eef1b586111f7231ec",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/admin-loader-auth-v323.cjs",
-      "status": "current",
       "digest": "361440a74dd71c7c60b5105995f8235225a6e75ccb6bb73483430b2f80925e96",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/admin-mobile-v287.cjs",
-      "status": "current",
       "digest": "378c9b23743fc32ca593bc6de5ad9e758ea1b2bf955fb06d26a705a82f1e3013",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/admin-nav-v275.cjs",
-      "status": "current",
       "digest": "2d25e4065a2d99699dcb99e81287c00bb51e77a6b424e7817a1c927a7bc66486",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/admin-owner-review-v334.cjs",
-      "status": "current",
       "digest": "9d00cf06d11869ddbadade463e6ca7a1bd269d4c63b1a718c3a991fd81d30d29",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/admin-proofs-api-v321.mjs",
-      "status": "current",
       "digest": "191b84245a93bf81665f3a6af3caa6ef57de3950efc6d2aa2bb4ffb8a2af0fe4",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/admin-proofs-v321.cjs",
-      "status": "current",
       "digest": "11c3e359520634651d9fbfdce52b6b04568c6e947afcd48b4fbbc8f34ac7a7ae",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/admin-push-v275.cjs",
-      "status": "current",
       "digest": "ed8ed3717a0e3498d062b21cf36e8d280e090ee1df831ff10ba74b6bd163770b",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/admin-runtime-v275.cjs",
-      "status": "current",
       "digest": "c2ebcae043a347ac7aca63ae0575778c00b588fa10895cafcadcfd53b8821d93",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/admin-taxi-v329.cjs",
-      "status": "current",
       "digest": "bc8d5fbcee148ce5ec9bee2114d824ca5882f873f851b3d302da5024b5154897",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/booking-deadline-v331.mjs",
-      "status": "current",
       "digest": "3fb8347273463aec00f437c39f84117954d9b5c6fac2fa329610253e567582d0",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-android-dock-v389-browser.cjs",
-      "status": "current",
       "digest": "0f1b2c7a89009bf03bb842c0a0de4160b95e9a7ae9d8c50ac0ec36b02debe29a",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-auth-glass-v386-browser.cjs",
-      "status": "current",
       "digest": "2833ad2b8698461a863e9d358ba759aacc7d7c5541b838131397c1ca872fa201",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-auth-recovery-v418.cjs",
-      "status": "current",
       "digest": "b92da34ec98568b9eb7229fb8051d4ffb6d675fece49062c95d8e9852fe2cdfc",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-auth-v418-browser.cjs",
-      "status": "current",
       "digest": "0ff5ca5e02ed5c2de4a0571d53c698af7b3d1cfba91c54b25997e3243688b2aa",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
+      "digest": "2075aa59e085e0b4b5d2b4d080e473f7b3fd7eea590e228f6a584ae30a3fe843",
       "status": "updated",
-      "digest": "b74e475d8089c8a26f30d7fbd489be2ec0a8aecd60ed88c52efe0d0338b007cd",
+      "evidence": "Named existing assertions updated to the approved visual behavior; existing interactions and protected paths retained.",
+      "approvedContract": "Portrait stays pinned, content travels under the floating dock, identity data align without boxes, and affected pilot visual states remain usable.",
       "securityPreserved": true,
-      "approvedContract": "Meno/Plemeno/Pohlavie over Narodenie/Váha/Kastrácia; consistently spaced headings and values; native select shows inline chevron in edit, notes labels above their fields, and December icon aligned in existing circle.",
-      "evidence": "Verify the real Bellin view and native edit control with the same synthetic Chromium/WebKit fixture; verify ordinary account isolation before entering the pilot.",
       "assertions": [
         {
-          "scenario": "Mobile labels, notes, select and icon in existing pilot",
-          "before": "Older fixture asserted presence but not alignment or field order.",
-          "after": "Check semantic DOM and membership of 2x3 track; exact label/value gaps; associated notes labels outside the border; center the existing SVG; select value changes and returns after cancel."
+          "scenario": "Bellin layout and profile interactions",
+          "before": "Portrait scrolled with dashboard; dock had an opaque surface and the passport used individual identity boxes.",
+          "after": "Portrait stays pinned, content travels under the floating dock, identity data align without boxes, and affected pilot visual states remain usable."
         }
       ],
       "retained": [
-        "Original design and validated account isolation, photo, booking, native picker, vaccine thresholds, review and vet editing checks."
+        "Original checks for workflow, account isolation, health records and unmodified data and submission behavior."
       ],
       "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Each dog count/width uses an independent synthetic account context; no production writes."
+        "strategy": "after-existing",
+        "evidence": "Retains original isolated contexts and checks on the same permitted test screens without production writes."
       }
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
-      "status": "current",
-      "digest": "01d3f2b49ea017259634580e1c8ade3c17d3028062b3e15961f174c2e4ac450d",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "digest": "e1a7e3d9eb4d6d16785a4b441976e6cb9230574ef37e89cde6b8c4e53659094c",
+      "status": "updated",
+      "evidence": "Named existing assertions updated to the approved visual behavior; existing interactions and protected paths retained.",
+      "approvedContract": "Portrait stays pinned, content travels under the floating dock, identity data align without boxes, and affected pilot visual states remain usable.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Bellin layout and profile interactions",
+          "before": "Portrait scrolled with dashboard; dock had an opaque surface and the passport used individual identity boxes.",
+          "after": "Portrait stays pinned, content travels under the floating dock, identity data align without boxes, and affected pilot visual states remain usable."
+        }
+      ],
+      "retained": [
+        "Original checks for workflow, account isolation, health records and unmodified data and submission behavior."
+      ],
+      "isolation": {
+        "strategy": "after-existing",
+        "evidence": "Retains original isolated contexts and checks on the same permitted test screens without production writes."
+      }
     },
     {
       "path": "tests/customer-compact-booking-v437.cjs",
-      "status": "current",
       "digest": "adea2678bf05a4f370b3aa811ffc8cafdb79488955184f86a0c9b83edd9106d7",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-design.cjs",
-      "status": "current",
       "digest": "5021736f356863e9d9f6edb99890ac2f03603effe47469adcffbe6f37e26d6fd",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-en-nav-bulletins-v422-browser.cjs",
-      "status": "current",
       "digest": "4738730026f238ab5fc41881dc1c897b32565d7a0ddb15a02d0d8a28d79427af",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-en-ui-v420-browser.cjs",
-      "status": "current",
       "digest": "4c915178ccc3f80174949daaf84e6c55170353dba78a2ac9dff6284b2d5b648c",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-followup-v376-browser.cjs",
-      "status": "current",
       "digest": "c7356417c90302e803ac16a947d3e17280f727d8cab80e84abf0d740c6ce9016",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-guide-browser-v358.cjs",
-      "status": "current",
       "digest": "b6a997b9807aeb541501779d44229194a47daeca1b5e117ed45a5561991f059a",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-guide-db-v358.cjs",
-      "status": "current",
       "digest": "01bd67a3e9cbae8ef4d90e580804ac6818c3543af3325ee1b893b7d3d629a3fb",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-guide-v358.cjs",
-      "status": "current",
       "digest": "ebd9bd655a8d71e86ef3087d0f73b4373f7bc791fe19a9bd760a861b18d3aae8",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-image-network-v404.cjs",
-      "status": "current",
       "digest": "14ef09c9b098705c3c43e078b5d548b86fce1620f4e625fe9b4292ded04e318f",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-inbox-browser-v363.cjs",
-      "status": "current",
       "digest": "6ee6ff0a7ecbb0643a90fa2ebe3a1e361026be3158c7b4337b29ec0360deb5d6",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-inbox-v363.cjs",
-      "status": "current",
       "digest": "76ca7de30466595bba79eb7a02c1b17b685fbca670a179f04737e7470332af50",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-ios-menu-v426-browser.cjs",
-      "status": "current",
       "digest": "29174e37e228298eb74a1898f3e36df87c22645c30e32cba42500afbc5d3e60a",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-legal-v411.cjs",
-      "status": "current",
       "digest": "f5f2badec5865d962bb89786c3dc6dc7516c5028a647a4a192dfc21e0d54864f",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-liquid-browser-v364.cjs",
-      "status": "current",
       "digest": "d8ea15269f36f119e7cd3b04c75c8e4df31871d50f889d703e6adf18e283bd1b",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
-      "status": "current",
       "digest": "6665f32ebe11653b89195e772620c58c4e623f3819fbd265b586bc32023ae99a",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-liquid-v3.cjs",
-      "status": "current",
       "digest": "4e848ec7acfc88ddae8fdc414d3d6d4e9c3ca466ef27705a1c11b9748e6043e3",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-liquid-v364.cjs",
-      "status": "current",
       "digest": "e383ba676d39ce859b2a8120db9409afc6be0b3702a5a8d0c8e0631993c07fcb",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-locale-v409-browser.cjs",
-      "status": "current",
       "digest": "698a1db7e07ab0380223cb5cc48f1a8840ea1feca885de40aff7851c91b21d84",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-locale-v409.cjs",
-      "status": "current",
       "digest": "595dd666d7a91175ad919d7bd47f2ea07afffbe04269042a39f86e67e6747f74",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-magnetic-board-v362.cjs",
-      "status": "current",
       "digest": "120185d706be887cbdac83c138f3eb9d14186e6cc3692608f4b49444344a55b7",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-mobile-v393-browser.cjs",
-      "status": "current",
       "digest": "98e7aa03e29038faa7bb1cf36e8c172231b488162b81363041889a96f14fa979",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-mobile-v393.cjs",
-      "status": "current",
       "digest": "76b42a33591fafd728e43cafb5a7894be27395450085015770669db98c24d845",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-native-photo-input-v302.cjs",
-      "status": "current",
       "digest": "18e109a818a85df93326f65e20ad9fff86c561a9f1cc59e014e125b07e914867",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-native-push-v426-browser.cjs",
-      "status": "current",
       "digest": "4cd99cd97305c4d0b28c6f7a5364a859bc72fe943dd6fa4c435a7a13e7dc3ae9",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-onboarding-v413.cjs",
-      "status": "current",
       "digest": "1fc60044d56c90d9304a40ea867be05ab80b90ae466df5f3ca2d2c1f5731577c",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-passport-single-vaccine-browser.mjs",
-      "status": "current",
       "digest": "90be06a38f1374e6d3a4a22d627bb249fb410e389f3fe5a9bc5fa5892bd5f655",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-polish-v396-browser.cjs",
-      "status": "current",
       "digest": "93d88cc916c5af8fee3b84d0bd8b04c7ddc95e3ef2a1237ec49a3fea6787e549",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-polls-pilot-v432-browser.cjs",
-      "status": "current",
       "digest": "99e9485b988d29f466388611ef1f44b6a346f3b7fab281864da20b436dd0e0d8",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-proof-delete-db-v392.cjs",
-      "status": "current",
       "digest": "3e7d8efeeb6a1ab7142a0219bcdbddf94debacea85d26adcd150d9a5b83060d7",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-proof-delete-db-v427.cjs",
-      "status": "current",
       "digest": "01466c79bd8c2997490d642b436281f1e661333a18848f1d6836c298c67e66f4",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-proof-delete-v392-browser.cjs",
-      "status": "current",
       "digest": "bfecae9ce163146f723e64bcb518c85d626733636da4eaab310e542754ed2b9a",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-proof-delete-v392.cjs",
-      "status": "current",
       "digest": "31341c27dbe14551d98297a1eae4666a1af76a4c2681f29c0bd3db41c8250292",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-proof-delete-v392.mjs",
-      "status": "current",
       "digest": "93f162c62799d1f2f872c6f7c775d0fc4e26be7ce45ddad8b3a4023bd36ada4d",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-push-onboarding-v398-browser.cjs",
-      "status": "current",
       "digest": "85856dd3b740b9f22203844973902b9a91d6dbfcb1ccd18b9524c21adfa9dd3b",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-push-routing-v363.cjs",
-      "status": "current",
       "digest": "3fef79c4850b425f8731686ee220db16d4bed5a6b9fec630393db897553a81a1",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-read-recovery-v367.cjs",
-      "status": "current",
       "digest": "9259e8b2cf5d41b22d46765648f2c0bd0e453dc3b97550a7257166eb4cc44a1a",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-reels-v385-browser.cjs",
-      "status": "current",
       "digest": "c21ebb8cfb394a17714d8dae565b817bfa4b3afdad8ce7380a357ba066e57bd7",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-release-contract.cjs",
-      "status": "current",
       "digest": "3ac2d2eb5e575501008ca79158befeea4d36a83bb03b6a2633c966683218cbf7",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-replan-auto-v327.mjs",
-      "status": "current",
       "digest": "47f51abcf4cb8f3e325abdcfc8dd039a478ba5eed420f1606894e194b68536ad",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-roster-unlinked-v389.cjs",
-      "status": "current",
       "digest": "4a7b635545dbfbad20340c20d3d4107bf8e94264044d0aca83f713ab5f21282c",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-scroll-optics-v389-browser.cjs",
-      "status": "current",
       "digest": "a2fa6b1b3e3589a8d330895fea75b3143afdf923753f9da9349dfea31a9ccdfe",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-session-rotation-browser.cjs",
-      "status": "current",
       "digest": "6dfdad1e451fff99453f30f90b28db28b84d42412dae264882fc09bb75ff807c",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-session-rotation.cjs",
-      "status": "current",
       "digest": "3300f9cd2c17be0a8a804bd9f5d7c571b50d4f0a079ed3cd9f6bc02e2c616ade",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-session-startup-v357.cjs",
-      "status": "current",
       "digest": "1cdbea7162285a9510ed0db1a5ef843c2927df54bde6e8b9418dc0ebfcf52473",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-settings-heading-v427.cjs",
-      "status": "current",
       "digest": "e0efb93ee8ca265a8a41c285654697610495608d5b16f5625843bfc57e7c52af",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-shop-v414.cjs",
-      "status": "current",
       "digest": "e0a9213448addf866d62fcdddf55abd0f58a94be66dfcece02d5432a8759b414",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-stable-vaccine-photos-v259.cjs",
-      "status": "current",
       "digest": "72072fa773bc00b03a98af982bd7ad2ea9aa5f256ffab60527ea1a467850357a",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-surface-v361.cjs",
-      "status": "current",
       "digest": "117966ad733bdaaa5139d25ca395c95f426530d2676589ab02c0cab028c307d5",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-taxi-cancel-v326.mjs",
-      "status": "current",
       "digest": "2c99234ffb09c56bc5c8905e183bbdd9e06be34c743cc583bbad1096a3bc0077",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-transient-reads-v391.cjs",
-      "status": "current",
       "digest": "5d4975d298168edb19250a487c6ad7ddb2635617863a60e22f37b269aae9e70f",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-vaccination-actions-v416-browser.cjs",
-      "status": "current",
       "digest": "b559930e3b7201e458959912c3f03db3f02477553931b1f5f4ad18a0d0a6968c",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-vaccine-date-proof-v470.cjs",
-      "status": "current",
       "digest": "1d2f8c8cff9232b4003f9aaf6fc3f7d85a0e7b2a9cd7ccfabb2239340bf05a72",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-vaccine-v287.cjs",
-      "status": "current",
       "digest": "5e142733a7b342276e29d6f34b72f15f204b0d213714341c530cc9a67998f971",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-vaccine-wizard-v470-browser.cjs",
-      "status": "current",
       "digest": "18daf17110375b174760678ed4faa0b2ec1a1ee7b5cc92df5e7ea5bda4ee5103",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-weight-v415-browser.cjs",
-      "status": "current",
       "digest": "20f4876e9178c61727d5cb0fe4edb561165f6594f470586592d6297da553d99c",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-welcome-v403-browser.cjs",
-      "status": "current",
       "digest": "a5c46ac55a24e7d6e2010c31b69683da778257ca3cf94e83e565bf1d90a5c599",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/loading-motion-v317.cjs",
-      "status": "current",
       "digest": "52bbed233f02935a8bcfa6a16dbf2252bae02870d0783943b598b4babd9542cd",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/reservation-taxi-v327.mjs",
-      "status": "current",
       "digest": "39b13ad7307adee88e7a9cf7064440c66ca7b975c12f7572b1cf164f9acaec0b",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/security-access-v336.mjs",
-      "status": "current",
       "digest": "b869f9a4db3e64e2bb19861cf2b2481b852caa9fdbfa483d26cb05da27ea82ef",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/security-handlers-v336.mjs",
-      "status": "current",
       "digest": "f907968967b7135af1d5010ea01e8c0c3f650e72961a5812b76628f685adab3f",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/taxi-directions-v329.mjs",
-      "status": "current",
       "digest": "d39802d375651b1e0a33527d95cfaa60841124ab363912c0cc9dffff1f0f613d",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/taxi-notification-v326.cjs",
-      "status": "current",
       "digest": "eadd48a16aab0713acc8f405b8a171115521c7956b1b81c6dc2c3f1a4e322bf8",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/taxi-notification-v329.cjs",
-      "status": "current",
       "digest": "739a8462d9842c62766705eea5eceb05a14cd9762eb4c28f07c29308a1679de8",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/telemetry-browser-v345.cjs",
-      "status": "current",
       "digest": "6b336c820dc7a2fd0ebebd4c8a9c8d2d84fd14266575a6439cd23bf65cfdf5fb",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/telemetry-db-v345.cjs",
-      "status": "current",
       "digest": "462f14de8afa7b29cb406af3056d5fb8779b359db864019dcd273b21e6d58069",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/vaccination-first-review-l4-v420.cjs",
-      "status": "current",
       "digest": "94ac4b21ee17f63cb71ccfe1eb6655096694f87c0d41bc4944e3386ba79af6d1",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/vaccine-push-batch-v343.cjs",
-      "status": "current",
       "digest": "1d61002abe85f16d8eab97aae72564ecf3883ec8ba30ad0393a7ed83641b78a3",
-      "evidence": "Assertion and digest unchanged from verified v521; keep its actual existing CI coverage."
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     }
   ]
 }

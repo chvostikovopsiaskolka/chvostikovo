@@ -401,7 +401,6 @@
     for(const id of ['customerInboxV363','designTicket','customerVaccineRenewalV470','designNearest','customerNoticeOverviewV376','customerPollMenuV432','notificationList']){
       const node=byId(id);if(!node)continue;
       if(bellinHome&&['designNearest','customerNoticeOverviewV376'].includes(id))continue;
-      if(bellinHome&&profile?.parentElement===scroll&&previous===null)previous=profile;
       if(id==='designTicket'&&node.parentElement===profile&&profile.hasAttribute('data-passport-overview'))continue;
       const target=previous?previous.nextElementSibling:scroll.firstElementChild;
       if(node!==target)scroll.insertBefore(node,target);previous=node;
@@ -923,7 +922,7 @@
     const identityFields={
       name:field('Meno','Name',dog.name),
       sex:previewField('sex','Pohlavie','Sex',dog.sex==='female'?tr('Fenka','Female'):dog.sex==='male'?tr('Pes','Male'):'—',dog.sex,'select',[['','—'],['female',tr('Fenka','Female')],['male',tr('Pes','Male')]]),
-      birth:previewField('birth_date','Narodenie','Date of birth',date(dog.birth_date),dog.birth_date,'date'),
+      birth:previewField('birth_date',refined?'Dátum narodenia':'Narodenie','Date of birth',date(dog.birth_date),dog.birth_date,'date'),
       weight:previewField('weight_kg','Váha','Weight',dog.weight_kg==null?'':dog.weight_kg+' kg',dog.weight_kg),
       breed:previewField('breed','Plemeno','Breed',dog.breed,dog.breed),
       neutered:previewField('neutered','Kastrácia','Neutered',neutered,dog.neutered==null?'':String(dog.neutered),'select',[['','—'],['true',tr('Áno','Yes')],['false',tr('Nie','No')]]),
@@ -956,7 +955,7 @@
         <form id="passportRemindersForm" hidden><label><span>${tr('Jeden bod na riadok','One item per line')}</span><textarea rows="4" maxlength="1000"></textarea></label>
           <p role="status"></p></form>
       </section>
-      <details id="passportOwnerDetails" class="passport-contact" open><summary><h3><strong><svg class="passport-owner-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.1"/><path d="M5.5 20v-1.6a5.8 5.8 0 0 1 5.8-5.8h1.4a5.8 5.8 0 0 1 5.8 5.8V20"/></svg>${tr('Kontaktné údaje majiteľa','Owner contact details')}</strong></h3></summary>
+      <details id="passportOwnerDetails" class="passport-contact"${refined?'':' open'}><summary><h3><strong><svg class="passport-owner-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.1"/><path d="M5.5 20v-1.6a5.8 5.8 0 0 1 5.8-5.8h1.4a5.8 5.8 0 0 1 5.8 5.8V20"/></svg>${tr('Kontaktné údaje majiteľa','Owner contact details')}</strong></h3></summary>
         <div class="passport-heading">${edit('contact','Upraviť meno a telefón','Edit name and phone')}${headerActions('contact','passportOwnerForm','')}</div>
         <dl>${field('Meno','Name',profile.full_name)}${field('Telefón','Phone',profile.phone)}${field('E-mail','Email',state.session?.user?.email)}</dl>
       </details>
@@ -1029,6 +1028,7 @@
           selected.button.setAttribute('aria-pressed','false');
           button.setAttribute('aria-pressed','true');
           selected=control;
+          if(section.id==='passportOwnerDetails')section.open=true;
           if(!motion.matches&&typeof section.animate==='function'){
             animation=section.animate([{transform:'translateY(7px)'},{transform:'none'}],
               {duration:170,easing:'ease-out'});
@@ -1077,7 +1077,7 @@
     if(!node||node.querySelector(':scope > .bellin-state-icon'))return;
     decorateBellinCutout(node,'action');
     node.dataset.bellinSection=kind;
-    const glyph=kind==='notices'?'<path d="M4 10v4h4l8 3V7l-8 3H4Zm4 4 1.5 4"/>':
+    const glyph=kind==='notices'?'<path d="M5 10a7 7 0 0 1 14 0v3l2 3H3l2-3v-3Zm5 10h4"/>':
       kind==='calendar'?'<rect x="4" y="5" width="16" height="16" rx="3"/><path d="M8 3v4m8-4v4M4 10h16m-8 2.5v5m-2.5-2.5h5"/>':
       '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/><path d="M10 13h3l-2 2h2v3h-3"/>';
     node.insertAdjacentHTML('beforeend',`<span class="bellin-state-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${glyph}</svg></span>`);
@@ -1112,7 +1112,6 @@
       if(leaving){byId('designNearest')?.remove();if(byId('bookingPickerV37')?.hasAttribute('data-bellin-inline'))window.closeBookingPickerV305?.();}
       delete root.dataset.bellaScreen;
       byId('bookingDogProfile')?.removeAttribute('data-bellin-profile-layout');
-      clearTimeout(bellaMessageHoursTimer);
       if(leaving){
         bellinDockObserver?.disconnect();bellinDockObserver=null;bellinDockProfile=null;
         root.style.removeProperty('--bellin-nav-offset');root.style.removeProperty('--bellin-profile-height');
@@ -1318,6 +1317,7 @@
     if(!path||w<45||h<38)return;
     const tiny=node.dataset.bellinCutout==='action'||node.id==='designTicket',n=27,r=tiny?10:13;
     const d=`M ${n+12} 1 H ${w-r-1} Q ${w-1} 1 ${w-1} ${r+1} V ${h-r-1} Q ${w-1} ${h-1} ${w-r-1} ${h-1} H ${r+1} Q 1 ${h-1} 1 ${h-r-1} V ${n+12} Q 1 ${n+2} 11 ${n+2} C ${n-1} ${n+3} ${n+2} ${n-4} ${n+2} 11 Q ${n+2} 1 ${n+12} 1 Z`;
+    if(node.hasAttribute('data-bellin-section')||node.id==='designTicket')node.style.setProperty('--bellin-surface-clip',`path("${d}")`);
     vector.setAttribute('viewBox',`0 0 ${w} ${h}`);
     path.setAttribute('d',d);
     path.setAttribute('transform',node.dataset.bellinSide==='end'?`translate(${w} 0) scale(-1 1)`:'');
@@ -1351,7 +1351,7 @@
     if(!actions){
       actions=document.createElement('div');actions.id='bellaOverviewActions';
       actions.innerHTML='<button id="bellaOverviewPassport" type="button"><span class="bellin-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3z M6 12 5 9l2.5 1h2L12 9l-1 3v1.5a2.5 2.5 0 0 1-5 0z M14 10h4m-4 4h4"/></svg></span><span class="bellin-action-label"></span></button>'
-        +'<button id="bellaOverviewMessages" type="button"><span class="bellin-action-icon" aria-hidden="true"><svg aria-hidden="true"><use href="#ci-message"/></svg></span><span class="bellin-action-label"></span><b data-bellin-message-hours hidden aria-hidden="true"></b><i hidden aria-hidden="true"></i></button>';
+        +'<button id="bellaOverviewMessages" type="button"><span class="bellin-action-icon" aria-hidden="true"><svg aria-hidden="true"><use href="#ci-message"/></svg></span><span class="bellin-action-label"></span><i hidden aria-hidden="true"></i></button>';
       actions.firstElementChild.addEventListener('click',()=>openPassportV500());
       actions.lastElementChild.addEventListener('click',()=>openCustomerChat());
     }
@@ -1365,28 +1365,9 @@
     actions.firstElementChild.setAttribute('aria-label',tr('Preukaz psíka','Dog record'));
     chat.querySelector('.bellin-action-label').textContent=tr(dual||hasPass?'Napíšte nám':'Napíšte nám správu','Message us');
     chat.dataset.unread=String(unread);
-    syncBellaMessagingHours();
+    chat.setAttribute('aria-label',tr('Napíšte nám správu','Message us')+(unread?tr(', '+unread+' neprečítaných',', '+unread+' unread'):''));
     badge.textContent=unread>99?'99+':String(unread);badge.hidden=!unread;
   }
-  function syncBellaMessagingHours(){
-    const chat=byId('bellaOverviewMessages'),dot=chat?.querySelector('[data-bellin-message-hours]');
-    if(!dot||!passportDogV500())return;
-    const {minutes}=overviewClock(),unread=Number(chat.dataset.unread)||0,tr=passportCopyV500;
-    const day=minutes>=7*60&&minutes<20*60;
-    dot.hidden=!day;
-    chat.setAttribute('aria-label',tr('Napíšte nám správu','Message us')+
-      (day?tr(', čas na správy 7:00 až 20:00',', messaging hours 7 am to 8 pm'):'')+
-      (unread?tr(', '+unread+' neprečítaných',', '+unread+' unread'):''));
-  }
-  // This indicator describes local hours, not staff presence. No polling or network.
-  let bellaMessageHoursTimer=0;
-  function refreshBellaMessagingHours(){
-    clearTimeout(bellaMessageHoursTimer);
-    if(!byId('bellaOverviewMessages')||!passportDogV500()||document.hidden)return;
-    syncBellaMessagingHours();
-    bellaMessageHoursTimer=setTimeout(refreshBellaMessagingHours,60000-Date.now()%60000+20);
-  }
-  document.addEventListener('visibilitychange',refreshBellaMessagingHours);
   addCustomerHook('afterUpdateUnread',syncBellaOverviewMessage);
   function restoreBellaOverviewPortrait(){
     const center=byId('bellaOverviewPortrait');
@@ -1915,15 +1896,14 @@
       const card=picker.querySelector('.booking-picker-card-v37'),tray=byId('bookingSelectionTrayV498');
       if(!card||!tray)return;
       const scroll=bellaMiddleV454();if(!scroll)return;
-      if(scroll.firstElementChild!==profile)scroll.prepend(profile);
+      if(profile.nextElementSibling!==scroll)scroll.before(profile);
       const notice=byId('customerNoticeOverviewV376');
       decorateBellaSection(notice,'notices');
       decorateBellaSection(byId('bookingPickerDaysV37'),'calendar');
-      if(notice&&profile.nextElementSibling!==notice)profile.after(notice);
-      const target=notice?.parentElement===scroll?notice.nextElementSibling:profile.nextElementSibling;
+      if(notice&&scroll.firstElementChild!==notice)scroll.prepend(notice);
+      const target=notice?.parentElement===scroll?notice.nextElementSibling:scroll.firstElementChild;
       if(picker!==target)scroll.insertBefore(picker,target||null);
       measureBellinProfileDock(profile);
-      refreshBellaMessagingHours();
       if(nearest.parentElement!==card||nearest.nextElementSibling!==tray)tray.before(nearest);
       const aria=byId('bellaAriaDock');
       if(aria&&scroll.nextElementSibling!==aria)scroll.after(aria);
