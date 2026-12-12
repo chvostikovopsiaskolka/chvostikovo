@@ -655,7 +655,7 @@ async function assertPaidHeroSwap(page,width){
       single:document.querySelectorAll('#recenzie').length===1&&document.querySelectorAll('#aria-hero-form').length===1&&document.querySelectorAll('#aria-first-visit-form').length===1&&form.querySelectorAll('[data-lead-step-form]').length===1,
       lower:pricing.nextElementSibling===lower&&pricing.previousElementSibling?.id==='lead-first-visit'&&document.getElementById('lead-photo-carousel')?.nextElementSibling?.id==='lead-friendship-form',
       deck:cards.map(c=>c.querySelector('figcaption')?.textContent.trim()).join('|')==='Danka & Kevin|Daniel & Teo',
-      stableOrder:hero.contains(reviews)&&hero.contains(form)&&follows(pictures,reviews)&&follows(reviews,form)&&second?.top>=first?.bottom-1&&reviews.getBoundingClientRect().bottom<=form.getBoundingClientRect().top+1&&hero.nextElementSibling?.id==='lead-first-visit',
+      stableOrder:hero.contains(reviews)&&hero.contains(form)&&follows(pictures,reviews)&&follows(reviews,form)&&second?.top>=first?.bottom-1&&reviews.getBoundingClientRect().bottom<=form.getBoundingClientRect().top+1&&hero.nextElementSibling?.id==='co-je-psia-skolka'&&hero.nextElementSibling.nextElementSibling?.id==='lead-first-visit',
       launcher:!!guide&&!hero.contains(guide)&&!document.querySelector('[data-paid-aria-slot]')&&getComputedStyle(guide).position==='fixed',
     };
   });

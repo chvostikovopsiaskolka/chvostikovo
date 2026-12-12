@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "e4653d7bb687fc80ee1437d138f9b4eff7a6a7eb",
-  "fingerprint": "245ef10b1c8c3c5ac3771930d0055277aac48832f18d2e9984c3045cbc7bb0f8",
+  "fingerprint": "791f9ede657b31ee56c623ea8080352aa05d57a3f0e8a03ccb129b61bdd70b67",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared Hero and paid route rendering require the full existing mandatory gates. Reviewed HOME desktop learn anchor and existing request path, mobile form untouched, paid campaign title geometry, no change to alternate routes.",
+  "scopeEvidence": "Shared Hero and paid route rendering require the full existing mandatory gates. Reviewed HOME desktop learn anchor and existing request path, mobile form untouched, paid campaign title geometry, no change to alternate routes. Reviewed both failing exact CI checks and preserved existing campaign form/reviews, original mosaic image IDs/variants, and all later section order checks. The separate required mobile-dock-contract runner now uses the exact intro plus First Visit source boundary; the original eight-photo asset and variant assertions remain intact.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -20,7 +20,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "88deffd63e3254288bd079050eac1a39971f26f86e52ed12d45273bfa67e980b",
+      "digest": "b558abf1d250b7a860fdf9a43433d1e81672d31f8c3986a34ed3ca4e4e836853",
       "status": "updated",
       "evidence": "Exact visible copy, DOM order, CTA fragment and responsive heading geometry on approved routes.",
       "approvedContract": "SK HOME only tagline and Learn More jump to the intro; paid campaign only two-tone hero and shared intro before first visit.",
@@ -35,6 +35,11 @@
           "scenario": "Paid campaign heading",
           "before": "Prior paid hero headline with reverse brand accents.",
           "after": "New paid hero headline with approved pink then orange, and old headline in the new paid intro; verify it fits on one line on desktop."
+        },
+        {
+          "scenario": "Paid hero and first visit adjacency",
+          "before": "Hero with reviews and original form immediately preceded First Visit.",
+          "after": "The exact intro is now between the unchanged hero and First Visit."
         }
       ],
       "retained": [
@@ -47,9 +52,21 @@
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
-      "digest": "30d6d8fa064cbccd98785ad0e3ca364b6f867f5e2d70443aebff5ff3afc27bd5",
-      "status": "current",
-      "evidence": "Existing selector and fail-closed regression unchanged; preserve full required gates for shared source."
+      "digest": "561a4b400ad52f112bbab1133e437d131af46f3fed7cd2f2c2ba924386b5e290",
+      "status": "updated",
+      "evidence": "Exercise exact new intro position, variant rejection and fail-closed classification on the existing structural fixture.",
+      "approvedContract": "Only insert the campaign DaycareIntro between existing reviewed hero and first visit, with all earlier and later forms, pricing and gallery contracts kept.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Paid intro order proof",
+          "before": "Approved paid layout ended hero then first visit.",
+          "after": "Require intro exactly before first visit and keep scope full for the changed layout."
+        }
+      ],
+      "retained": [
+        "Original checks for paid/TEST distinction, original mosaics and contact/form wiring."
+      ]
     }
   ]
 }

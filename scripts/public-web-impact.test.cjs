@@ -132,6 +132,11 @@ test('content scope proves map/copy and the bounded paid section permutation',()
  const careMoved=inquiryMoved.replace('          {benefitsSection}\n','').replace('          {leadPhotoGallery}','          {benefitsSection}\n          {leadPhotoGallery}');
  assert.deepEqual(orderProof(careMoved)?.order.slice(3,10),['recenzie-dalsie','lead-benefits','lead-photo-carousel','lead-friendship-form','aria-caretakers','aria-puppy-check','lead-knowledge']);
  assert.equal(contentFileOnly(files[1],inquiryMoved,careMoved),false,'approved reorder retains full checks');
+ const daycareIntro=careMoved.replace('          {firstVisitSection}', '          <DaycareIntro campaign />\n          {firstVisitSection}');
+ assert.deepEqual(orderProof(daycareIntro)?.order.slice(0,4),['recenzie','co-je-psia-skolka','lead-first-visit','lead-pricing']);
+ assert.equal(contentFileOnly(files[1],careMoved,daycareIntro),false,'new intro retains full checks');
+ assert.equal(orderProof(daycareIntro.replace('<DaycareIntro campaign />','<DaycareIntro />')),null,'do not accept other variants');
+ assert.equal(orderProof(daycareIntro.replace('          <DaycareIntro campaign />\n','').replace('          {pricingSection}', '          <DaycareIntro campaign />\n          {pricingSection}')),null,'do not accept a moved intro');
 
  assert.equal(contentFileOnly(files[1],pinned,reflow),false,'visit-before-pricing reflow is a structural change and requires full checks');
 
