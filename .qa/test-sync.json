@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "a852ea4161f8661e0b6e47c7731f16dfaff46a68",
-  "fingerprint": "8f99aa6bc88b8b8c549e753dee453c5085e7c808d17741a5746d35209d90e73a",
+  "fingerprint": "c56da73af815c9cbaba6cac93082062de709c9acc0561e190541c5e1bcba2833",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Only Slovak HOME and paid campaign visual/content. Remove home hero tagline, keep existing CTA and short form; reuse the same three explanations and preserve test, EN, puppy, consent and forms.",
@@ -20,7 +20,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "897c2c21d183edb8ce9c892280ea843765d66a3396ad3fb125de11e669b503d5",
+      "digest": "940eb82f00eecf860447a8d286161c4b155efdecdee9ee21798e9615b2879661",
       "status": "updated",
       "evidence": "Named existing assertions updated to the approved visual behavior; existing interactions and protected paths retained.",
       "approvedContract": "HOME has no hero tagline; paid hero fonts match, and campaign dogs and single-line heading are centered.",
