@@ -1,10 +1,10 @@
 {
   "version": 1,
   "base": "fdf54450999eb990350aa5a067cb0dea21a4fca1",
-  "fingerprint": "addd4776a0b6476c76d537744a9ae2d589dec91925c192be82d8b268448c0010",
+  "fingerprint": "175deda5b207a18b7b6e63c60c57352673d52d4d8eadd69af4996ee53fe07ff1",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Bellin existing pilot only, using the existing immutable account gate; shared JS and CSS plus an approved browser fixture change. Full fallback as indicated by the existing exact dependency selector. Existing APIs, data, legacy customer behavior and modal/navigation remain unchanged.",
+  "scopeEvidence": "Bellin existing pilot only, using the existing immutable account gate; shared JS and CSS plus an approved browser fixture change. Full fallback as indicated by the existing exact dependency selector. Existing APIs, data, legacy customer behavior and modal/navigation remain unchanged. Prior exact candidate failed the unchanged original Bella geometry assertion when the editing face entered normal flow. Keep the edit face in the existing overlay; add the original pilot geometry test to the focused preflight (no assertion waived).",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",

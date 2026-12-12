@@ -4509,21 +4509,17 @@ html[data-bella-redesign] #customerPassportV500 .passport-identity [data-passpor
   margin:0;font-size:.72rem;font-weight:560;line-height:1.25;min-inline-size:0;
 }
 html[data-bella-redesign] #customerPassportV500 [data-passport-inline-select] .passport-preview-field:not([hidden]){
-  position:relative;display:grid;align-content:center;
+  position:absolute;display:grid;align-content:start;
 }
-html[data-bella-redesign] #customerPassportV500 [data-passport-inline-select] .preview-value-hidden{display:none}
 html[data-bella-redesign] #customerPassportV500 .passport-select-face{
   display:inline-flex;align-items:center;justify-self:start;gap:3px;max-inline-size:100%;
-  min-block-size:27px;pointer-events:none;
+  pointer-events:none;
 }
 html[data-bella-redesign] #customerPassportV500 .passport-select-face svg{
   display:block;flex:none;inline-size:11px;block-size:11px;
 }
 html[data-bella-redesign] #customerPassportV500 [data-passport-inline-select] select{
-  position:absolute;inset:-17px 0 0;block-size:calc(100% + 17px);appearance:none;opacity:0;cursor:pointer;
-}
-html[data-bella-redesign] #customerPassportV500 .passport-identity-preview-form[data-editing=true] [data-passport-dog-fields] dl>div:has(input[type=date]) dd{
-  min-block-size:44px;
+  position:absolute;inset:-16px 0 auto;min-block-size:44px;appearance:none;opacity:0;cursor:pointer;
 }
 html[data-bella-redesign] #customerPassportV500 .passport-extra-preview .passport-notes{
   gap:10px;
