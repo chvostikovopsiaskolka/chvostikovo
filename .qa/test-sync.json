@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "e4653d7bb687fc80ee1437d138f9b4eff7a6a7eb",
-  "fingerprint": "791f9ede657b31ee56c623ea8080352aa05d57a3f0e8a03ccb129b61bdd70b67",
+  "fingerprint": "e9acf79f3b5727a2fd5cc97e2d7411248bb681e880b60852221296c419c664b7",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared Hero and paid route rendering require the full existing mandatory gates. Reviewed HOME desktop learn anchor and existing request path, mobile form untouched, paid campaign title geometry, no change to alternate routes. Reviewed both failing exact CI checks and preserved existing campaign form/reviews, original mosaic image IDs/variants, and all later section order checks. The separate required mobile-dock-contract runner now uses the exact intro plus First Visit source boundary; the original eight-photo asset and variant assertions remain intact.",
+  "scopeEvidence": "Shared Hero and paid route rendering require the full existing mandatory gates. Reviewed HOME desktop learn anchor and existing request path, mobile form untouched, paid campaign title geometry, no change to alternate routes. Reviewed both failing exact CI checks and preserved existing campaign form/reviews, original mosaic image IDs/variants, and all later section order checks. The separate required mobile-dock-contract runner now uses the exact intro plus First Visit source boundary; the original eight-photo asset and variant assertions remain intact. Main HOME runtime keeps exact optional Hero panel and navigation adjacency while inserting the approved intro immediately before First Visit; later admission and calendar checks stay unchanged.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -20,7 +20,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "b558abf1d250b7a860fdf9a43433d1e81672d31f8c3986a34ed3ca4e4e836853",
+      "digest": "aa41cb9d9734484813b0eacd5881577a0b30476004b4d8aa5712e7fe8bb858ac",
       "status": "updated",
       "evidence": "Exact visible copy, DOM order, CTA fragment and responsive heading geometry on approved routes.",
       "approvedContract": "SK HOME only tagline and Learn More jump to the intro; paid campaign only two-tone hero and shared intro before first visit.",
@@ -40,6 +40,11 @@
           "scenario": "Paid hero and first visit adjacency",
           "before": "Hero with reviews and original form immediately preceded First Visit.",
           "after": "The exact intro is now between the unchanged hero and First Visit."
+        },
+        {
+          "scenario": "HOME early First Visit and admission DOM order",
+          "before": "Header dock and optional hero inquiry must lead directly to First Visit.",
+          "after": "Require the new exact DaycareIntro between dock or optional inquiry and First Visit, then still require pricing and existing admission order."
         }
       ],
       "retained": [
