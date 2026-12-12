@@ -1,76 +1,77 @@
 {
   "version": 2,
-  "base": "f19b7dbdfd935e32487910344373d7174b5881d4",
-  "fingerprint": "e6a9863e7c27813d0ac1e3e45b67c443c118b5d6cdd5f9e4b9f05f02db92d9d8",
+  "base": "e4653d7bb687fc80ee1437d138f9b4eff7a6a7eb",
+  "fingerprint": "e9acf79f3b5727a2fd5cc97e2d7411248bb681e880b60852221296c419c664b7",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Latest approved structure: Slovak Home care before daycare photos, paid landing benefits before its first gallery, English Home care before admission. Puppy already before gallery. Reviewed Mobile dock, full browser fixtures, approved order proof and historical Falco admission adjacency. Keep required full gates. Existing shared dog bubble only opts in for Dante; existing CSS changes only paid Aria inner contours. Full browser/form checks retained. Reviewed the second HOME geometry assertion and preserved campaign first-visit form anchors after gallery hydration; deterministic 1440 WebKit reproduction, no test relaxations.",
+  "scopeEvidence": "Shared Hero and paid route rendering require the full existing mandatory gates. Reviewed HOME desktop learn anchor and existing request path, mobile form untouched, paid campaign title geometry, no change to alternate routes. Reviewed both failing exact CI checks and preserved existing campaign form/reviews, original mosaic image IDs/variants, and all later section order checks. The separate required mobile-dock-contract runner now uses the exact intro plus First Visit source boundary; the original eight-photo asset and variant assertions remain intact. Main HOME runtime keeps exact optional Hero panel and navigation adjacency while inserting the approved intro immediately before First Visit; later admission and calendar checks stay unchanged.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "399bebf64661ac09e527dea8452462a0fe476f35",
-    "route": "QA-CI",
+    "snapshotSha": "f8193c2b9a4346502ac55c907e57b1cb2acdb58a",
+    "route": "CHV-HERO",
     "applied": [
       {
-        "reference": "QA-SCOPE-01 / public GitHub Pages release",
-        "decision": "Use existing content order assertions and preserve fail-closed full gates for selector changes."
+        "reference": "CHV-HERO / QA-SCOPE-01",
+        "decision": "Reuse Hero, first-visit and reviews and test affected desktop and narrow mobile behavior in both engines."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "b3eb308549af5333021258ab1341f249a83e690744dbaac50ed39d7f68c17c6e",
+      "digest": "aa41cb9d9734484813b0eacd5881577a0b30476004b4d8aa5712e7fe8bb858ac",
       "status": "updated",
-      "evidence": "Exact expected DOM order and campaign content proof adjusted for the approved move.",
+      "evidence": "Exact visible copy, DOM order, CTA fragment and responsive heading geometry on approved routes.",
+      "approvedContract": "SK HOME only tagline and Learn More jump to the intro; paid campaign only two-tone hero and shared intro before first visit.",
       "securityPreserved": true,
-      "approvedContract": "Existing blocks only, no copy/CTA/analytics changes: Slovak Home care before daycare photos, paid landing benefits before gallery, English Home care before admission. Smooth slim integral Dante join and paid Aria chat tail, without changes to copy or behavior.",
       "assertions": [
         {
-          "scenario": "Care order and unchanged neighboring gates",
-          "before": "SK care below facilities; EN care below admission; LEAD benefits below admission and first photo carousel.",
-          "after": "SK care follows About and precedes daycare photos; EN care precedes admission; LEAD benefits follow lower reviews and precede the first photo carousel."
+          "scenario": "Home desktop anchor",
+          "before": "Desktop Learn More targeted review reasons.",
+          "after": "Desktop Learn More still uses the original CTA and tracking and opens the new intro anchor."
         },
         {
-          "scenario": "Bubble tail geometry",
-          "before": "Dante used a fixed join out of range at compact heights; the Aria chip tail had a shallow overlap.",
-          "after": "Dante has continuous ordered single contour joins. Paid Aria chip tail uses a small exterior point with longer smooth inset."
+          "scenario": "Paid campaign heading",
+          "before": "Prior paid hero headline with reverse brand accents.",
+          "after": "New paid hero headline with approved pink then orange, and old headline in the new paid intro; verify it fits on one line on desktop."
         },
         {
-          "scenario": "HOME gallery and paid lead deep link after section order changes",
-          "before": "HOME geometry expected the gallery directly after About; moving paid benefits left the primary form below the initial WebKit fragment position.",
-          "after": "HOME geometry expects About → care → gallery → puppies. Both paid visit hashes must still reach the existing form and diagnostic records route and actual offset."
+          "scenario": "Paid hero and first visit adjacency",
+          "before": "Hero with reviews and original form immediately preceded First Visit.",
+          "after": "The exact intro is now between the unchanged hero and First Visit."
+        },
+        {
+          "scenario": "HOME early First Visit and admission DOM order",
+          "before": "Header dock and optional hero inquiry must lead directly to First Visit.",
+          "after": "Require the new exact DaycareIntro between dock or optional inquiry and First Visit, then still require pricing and existing admission order."
         }
       ],
       "retained": [
-        "Unchanged form, analytics, health copy, maps, existing route differences, responsive geometry and full required checks."
+        "Original first-visit and consent flows, analytics, carousel, EN, puppy and test routes."
       ],
       "isolation": {
-        "strategy": "not-stateful",
-        "evidence": "Read-only sequence assertions on the same DOM; no extra click, submit or persistent state."
+        "strategy": "after-existing",
+        "evidence": "Use the existing anchor click and read-only new DOM assertions without additional lead or any form submit."
       }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
-      "digest": "30d6d8fa064cbccd98785ad0e3ca364b6f867f5e2d70443aebff5ff3afc27bd5",
+      "digest": "561a4b400ad52f112bbab1133e437d131af46f3fed7cd2f2c2ba924386b5e290",
       "status": "updated",
-      "evidence": "Exact expected DOM order and campaign content proof adjusted for the approved move.",
+      "evidence": "Exercise exact new intro position, variant rejection and fail-closed classification on the existing structural fixture.",
+      "approvedContract": "Only insert the campaign DaycareIntro between existing reviewed hero and first visit, with all earlier and later forms, pricing and gallery contracts kept.",
       "securityPreserved": true,
-      "approvedContract": "Existing blocks only, no copy/CTA/analytics changes: Slovak Home care before daycare photos, paid landing benefits before gallery, English Home care before admission.",
       "assertions": [
         {
-          "scenario": "Care order and unchanged neighboring gates",
-          "before": "SK care below facilities; EN care below admission; LEAD benefits below admission and first photo carousel.",
-          "after": "SK care follows About and precedes daycare photos; EN care precedes admission; LEAD benefits follow lower reviews and precede the first photo carousel."
+          "scenario": "Paid intro order proof",
+          "before": "Approved paid layout ended hero then first visit.",
+          "after": "Require intro exactly before first visit and keep scope full for the changed layout."
         }
       ],
       "retained": [
-        "Unchanged form, analytics, health copy, maps, existing route differences, responsive geometry and full required checks."
-      ],
-      "isolation": {
-        "strategy": "not-stateful",
-        "evidence": "Read-only sequence assertions on the same DOM; no extra click, submit or persistent state."
-      }
+        "Original checks for paid/TEST distinction, original mosaics and contact/form wiring."
+      ]
     }
   ]
 }

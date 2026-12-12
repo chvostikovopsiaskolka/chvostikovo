@@ -341,7 +341,9 @@ assert(crownIndex >= 0 && visitCardIndex > crownIndex && visitIntroIndex > visit
 // the original eight GALLERY Wix asset IDs and matching 1600px/92Q CDN
 // variants; never duplicate the moving carousel or alter preview's order.
 const ariaMosaicCurrent = read("src/components/site/AriaMosaicGallery.tsx");
-const campaignOrder = paidLeadCurrent.slice(paidLeadCurrent.indexOf('{isLiveLead ? <>\n          {firstVisitSection}'));
+const campaignStart = paidLeadCurrent.indexOf('{isLiveLead ? <>\n          <DaycareIntro campaign />\n          {firstVisitSection}');
+assert(campaignStart >= 0, 'Paid LEAD intro must immediately precede the first visit');
+const campaignOrder = paidLeadCurrent.slice(campaignStart);
 assert(campaignOrder.includes('<AriaMosaicGallery paidLead />') &&
        campaignOrder.indexOf('{benefitsSection}') < campaignOrder.indexOf('<AriaMosaicGallery paidLead />') &&
        ariaMosaicCurrent.includes('GALLERY.slice(0, 8)') &&

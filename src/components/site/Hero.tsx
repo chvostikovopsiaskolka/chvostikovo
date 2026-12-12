@@ -1,3 +1,4 @@
+import { DAYCARE_INTRO_ID, DAYCARE_TAGLINE } from "./DaycareIntro";
 import { EnglishInquiryForm } from "./EnglishInquiryForm";
 import { useEffect, useRef, useState } from "react";
 import { FIRST_VISIT_HEADING, FIRST_VISIT_SUBHEADING, LeadStepForm } from "./LeadStepForm";
@@ -43,7 +44,7 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
     }
   }
   const learnMore = () => <a id="home-hero-learn-more" data-home-hero-learn={isHome || undefined}
-    href={t("#preco-chvostikovo", "#en-benefits")} onClick={() => {
+    href={isHome ? "#" + DAYCARE_INTRO_ID : "#en-benefits"} onClick={() => {
       trackMarketingInteraction("hero_learn_more", t("hero_desktop", "en_hero_desktop_cta"));
       void trackCookielessInteraction("explore_daycare", t("home_hero_desktop_20261028", "en_hero_desktop_cta"), language);
     }} className={isHome ? "hero-cta-primary min-h-11 max-w-[320px]" : "min-h-11 inline-flex items-center font-semibold text-forest hover:underline"}>{t("Chcem zistiť viac", "Learn more")}</a>;
@@ -64,6 +65,7 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
             <span className="block">{t("Psia škôlka v Košiciach,", "Dog daycare in Košice")}</span>
             <span className="block">{t("ktorú si ", "your dog ")}<span data-home-mobile-orange-phrase className="text-coral-dark">{t("váš psík zamiluje", "will love")}</span></span>
           </h1>
+          {isHome && <p data-daycare-tagline className="mx-auto mt-2 max-w-[36ch] text-sm font-bold text-forest">{DAYCARE_TAGLINE}</p>}
 
           {/* Reuse the exact two approved LEAD photos, without new assets. */}
           <div data-home-hero-photos className="mx-auto mt-6 grid w-full max-w-xl grid-cols-2 gap-2.5 sm:gap-4">
@@ -101,6 +103,7 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
               <span className="block">{t("Psia škôlka v Košiciach,", "Dog daycare in Košice")}</span>
               <span data-home-hero-title-line className="block">{t("ktorú si váš psík ", "your dog ")}<span className="text-coral-dark">{t("zamiluje", "will love")}</span></span>
             </h1>
+            {isHome && <p data-daycare-tagline className="order-2 mt-3 text-lg font-bold text-forest">{DAYCARE_TAGLINE}</p>}
 
             <div className="home-hero-desktop-cta order-3 mt-5 grid justify-items-start gap-1">
               {!isHome && <>
