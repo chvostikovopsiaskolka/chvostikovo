@@ -141,6 +141,54 @@ export function AriaPreviewPage() {
   const [standaloneIOSSafari, setStandaloneIOSSafari] = useState(false);
   useEffect(() => {
     if (!isLiveLead) return;
+    let stop: (() => void) | undefined;
+    const stabilizeVisitAnchor = () => {
+      stop?.();
+      const hash = window.location.hash;
+      if (hash !== "#aria-first-visit-form" && hash !== "#lead-friendship-form") return;
+      const visit = document.getElementById("aria-first-visit-form");
+      const content = visit?.closest("main");
+      if (!visit || !content) return;
+      let frame = 0;
+      let done = false;
+      const align = () => {
+        if (done || frame) return;
+        frame = window.requestAnimationFrame(() => {
+          frame = 0;
+          if (done || window.location.hash !== hash) return;
+          const top = visit.getBoundingClientRect().top;
+          const margin = parseFloat(window.getComputedStyle(visit).scrollMarginTop) || 0;
+          // Safari may keep an earlier fragment offset while the gallery
+          // resolves. Re-align this form without moving other anchors.
+          if (Math.abs(top - margin) > 24) visit.scrollIntoView({ block: "start", behavior: "instant" });
+        });
+      };
+      const observer = new ResizeObserver(align);
+      const interrupts = ["pointerdown", "touchstart", "wheel", "keydown", "popstate"] as const;
+      const finish = () => {
+        done = true;
+        observer.disconnect();
+        window.cancelAnimationFrame(frame);
+        window.clearTimeout(timer);
+        window.removeEventListener("load", align);
+        interrupts.forEach(event => window.removeEventListener(event, finish));
+      };
+      const timer = window.setTimeout(finish, 3000);
+      stop = finish;
+      observer.observe(content);
+      window.addEventListener("load", align, { once: true });
+      interrupts.forEach(event => window.addEventListener(event, finish, { passive: true }));
+      align();
+    };
+    if (performance.getEntriesByType("navigation").every(entry => (entry as PerformanceNavigationTiming).type !== "back_forward")) {
+      stabilizeVisitAnchor();
+    }
+    window.addEventListener("hashchange", stabilizeVisitAnchor);
+    return () => { window.removeEventListener("hashchange", stabilizeVisitAnchor); stop?.(); };
+  }, [isLiveLead]);
+
+  useEffect(() => {
+    if (!isLiveLead) return;
     const ua = navigator.userAgent;
     setStandaloneIOSSafari(/iPhone|iPad|iPod/i.test(ua) && /Version\/[\d.]+.*Safari\//i.test(ua) && !/FBAN|FBAV|FB_IAB|FB4A|Instagram|CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua));
   }, [isLiveLead]);
@@ -611,12 +659,12 @@ export function AriaPreviewPage() {
           {firstVisitSection}
           {pricingSection}
           <Reviews variant="after-pricing" reviewGroup="lower" />
+          {benefitsSection}
           {leadPhotoGallery}
           {paidVisitForm}
           {caretakersSection}
           {puppyChecker}
           {conditionsSection}
-          {benefitsSection}
           <AriaMosaicGallery paidLead />
           {friendshipSection}
           {campaignFaqSection}

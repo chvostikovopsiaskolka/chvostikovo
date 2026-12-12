@@ -1,63 +1,76 @@
 {
   "version": 2,
-  "base": "7410112baf16614302c4caf993a6864ef0fa11cb",
-  "fingerprint": "8c829b202df940765d06ff3917fde60cccab6255600bb1e27185929b2eafced1",
+  "base": "f19b7dbdfd935e32487910344373d7174b5881d4",
+  "fingerprint": "e6a9863e7c27813d0ac1e3e45b67c443c118b5d6cdd5f9e4b9f05f02db92d9d8",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Campaign-only public Aria launcher contour and paid chat bubbles. Shared CSS and runtime fixture change retain full required browser and form gates.",
+  "scopeEvidence": "Latest approved structure: Slovak Home care before daycare photos, paid landing benefits before its first gallery, English Home care before admission. Puppy already before gallery. Reviewed Mobile dock, full browser fixtures, approved order proof and historical Falco admission adjacency. Keep required full gates. Existing shared dog bubble only opts in for Dante; existing CSS changes only paid Aria inner contours. Full browser/form checks retained. Reviewed the second HOME geometry assertion and preserved campaign first-visit form anchors after gallery hydration; deterministic 1440 WebKit reproduction, no test relaxations.",
   "context": {
-    "source": "github-fallback",
+    "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "8293be5926e522fd1ee3f0a7080572a65c7b35ed",
-    "route": "no_route",
-    "fallbackReason": "Hive matched the customer app CHV-MESSAGES; this is the public paid landing on web main, not the PWA.",
+    "snapshotSha": "399bebf64661ac09e527dea8452462a0fe476f35",
+    "route": "QA-CI",
     "applied": [
       {
-        "reference": "01-Chvostikovo/02-Nasadzovanie / QA-SCOPE-01",
-        "decision": "Use the existing public campaign chat and its required visual and behavior checks. No change to lead fields already shared in #752, analytics, data, or PWA."
+        "reference": "QA-SCOPE-01 / public GitHub Pages release",
+        "decision": "Use existing content order assertions and preserve fail-closed full gates for selector changes."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "5b88ce12bb30d535ba9040b80fac36e4dda426f4b53f84ce0ec78440bbaa62f5",
+      "digest": "b3eb308549af5333021258ab1341f249a83e690744dbaac50ed39d7f68c17c6e",
       "status": "updated",
-      "evidence": "Existing campaign entry point checks the continuous narrow one-color outline and both initial and actual chat turn tails.",
+      "evidence": "Exact expected DOM order and campaign content proof adjusted for the approved move.",
       "securityPreserved": true,
-      "approvedContract": "Approved mobile Aria preview: warm solid frame, slim attached tail, two rounded initial chips and chat bubbles retaining behavior.",
+      "approvedContract": "Existing blocks only, no copy/CTA/analytics changes: Slovak Home care before daycare photos, paid landing benefits before gallery, English Home care before admission. Smooth slim integral Dante join and paid Aria chat tail, without changes to copy or behavior.",
       "assertions": [
         {
-          "scenario": "Launcher contour and chat messages",
-          "before": "Gradient contour with a broad pointer and nested button-style treatments.",
-          "after": "A narrow continuous outline encloses a solid fill and short pointer; each inner bubble has an independent short tail in its message direction."
+          "scenario": "Care order and unchanged neighboring gates",
+          "before": "SK care below facilities; EN care below admission; LEAD benefits below admission and first photo carousel.",
+          "after": "SK care follows About and precedes daycare photos; EN care precedes admission; LEAD benefits follow lower reviews and precede the first photo carousel."
+        },
+        {
+          "scenario": "Bubble tail geometry",
+          "before": "Dante used a fixed join out of range at compact heights; the Aria chip tail had a shallow overlap.",
+          "after": "Dante has continuous ordered single contour joins. Paid Aria chip tail uses a small exterior point with longer smooth inset."
+        },
+        {
+          "scenario": "HOME gallery and paid lead deep link after section order changes",
+          "before": "HOME geometry expected the gallery directly after About; moving paid benefits left the primary form below the initial WebKit fragment position.",
+          "after": "HOME geometry expects About → care → gallery → puppies. Both paid visit hashes must still reach the existing form and diagnostic records route and actual offset."
         }
       ],
       "retained": [
-        "Original first-fold sizes, 44 px pricing hit target, header, chat typing, question ordering, contact form, minimization, consent and event assertions."
+        "Unchanged form, analytics, health copy, maps, existing route differences, responsive geometry and full required checks."
       ],
       "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Existing paid visual scenario creates fresh browser contexts and uses blocked or synthetic network requests; no lead submission."
+        "strategy": "not-stateful",
+        "evidence": "Read-only sequence assertions on the same DOM; no extra click, submit or persistent state."
       }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
-      "digest": "6eae9dd56b1f17406fac85c892334a7cf3bed452cb2d3d0bb1a0ca57e2d86ade",
-      "status": "current",
-      "evidence": "Canonical assertions unchanged from the exact production base."
-    },
-    {
-      "path": "supabase/tests/intro-visit-contact-recovery.sql",
-      "digest": "eb3be670f3429674e887f6c30e8961ea2e3ee46a8e6e9aacf5f900fa9dc02f89",
-      "status": "current",
-      "evidence": "Canonical assertions unchanged from the exact production base."
-    },
-    {
-      "path": "supabase/tests/intro-visit-name-recovery.sql",
-      "digest": "7fb801abf07e7a6d92b729b9d84626e7c926bb87096f8a330c9af17965b4a9fe",
-      "status": "current",
-      "evidence": "Canonical assertions unchanged from the exact production base."
+      "digest": "30d6d8fa064cbccd98785ad0e3ca364b6f867f5e2d70443aebff5ff3afc27bd5",
+      "status": "updated",
+      "evidence": "Exact expected DOM order and campaign content proof adjusted for the approved move.",
+      "securityPreserved": true,
+      "approvedContract": "Existing blocks only, no copy/CTA/analytics changes: Slovak Home care before daycare photos, paid landing benefits before gallery, English Home care before admission.",
+      "assertions": [
+        {
+          "scenario": "Care order and unchanged neighboring gates",
+          "before": "SK care below facilities; EN care below admission; LEAD benefits below admission and first photo carousel.",
+          "after": "SK care follows About and precedes daycare photos; EN care precedes admission; LEAD benefits follow lower reviews and precede the first photo carousel."
+        }
+      ],
+      "retained": [
+        "Unchanged form, analytics, health copy, maps, existing route differences, responsive geometry and full required checks."
+      ],
+      "isolation": {
+        "strategy": "not-stateful",
+        "evidence": "Read-only sequence assertions on the same DOM; no extra click, submit or persistent state."
+      }
     }
   ]
 }

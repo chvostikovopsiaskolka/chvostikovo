@@ -129,6 +129,9 @@ test('content scope proves map/copy and the bounded paid section permutation',()
  assert.deepEqual(orderProof(inquiryMoved)?.order.slice(0,6),['recenzie','lead-first-visit','lead-pricing','recenzie-dalsie','lead-photo-carousel','lead-friendship-form']);
  assert.equal(orderProof(inquiryMoved)?.order.filter(id=>id==='lead-friendship-form').length,1);
  assert.equal(contentFileOnly('src/routes/test-aria.tsx',reflow,inquiryMoved),false);
+ const careMoved=inquiryMoved.replace('          {benefitsSection}\n','').replace('          {leadPhotoGallery}','          {benefitsSection}\n          {leadPhotoGallery}');
+ assert.deepEqual(orderProof(careMoved)?.order.slice(3,10),['recenzie-dalsie','lead-benefits','lead-photo-carousel','lead-friendship-form','aria-caretakers','aria-puppy-check','lead-knowledge']);
+ assert.equal(contentFileOnly(files[1],inquiryMoved,careMoved),false,'approved reorder retains full checks');
 
  assert.equal(contentFileOnly(files[1],pinned,reflow),false,'visit-before-pricing reflow is a structural change and requires full checks');
 
