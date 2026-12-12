@@ -1,10 +1,10 @@
 {
   "version": 1,
   "base": "89cabb4fa49646b34b216cf10052f55f027522b4",
-  "fingerprint": "e158e18aba106b50e578c1891b85b38b6bdb1205043277c0446cd11da7573bcd",
+  "fingerprint": "348ad8ef1f45ab6a2dc5ae7f9c8949d4cd66bffc0332e81146e8be01f7981267",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Existing Bellin pilot only; two existing browser fixtures cover fixed profile, transparent navigation, narrow date, owner collapse and yellow vaccine presentation. Preserve health data, consent, capacity, reservations, vaccination submission, regular accounts and both browsers.",
+  "scopeEvidence": "Existing Bellin pilot only; two existing browser fixtures cover fixed profile, transparent navigation, narrow date, owner collapse and yellow vaccine presentation. Preserve health data, consent, capacity, reservations, vaccination submission, regular accounts and both browsers. Exact first CI found the pilot date input had been reduced below the existing minimum tap area. Restore the native 44px birth-date field within its allocated row, offset only the photo overlay starting point to preserve the same total portrait size, and rerun the real single-vaccine fixture in both engines without changing its assertions.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",

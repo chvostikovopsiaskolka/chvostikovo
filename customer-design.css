@@ -4610,8 +4610,9 @@ html[data-bella-redesign] #customerPassportV500 .passport-identity [data-passpor
 html[data-bella-redesign] #customerPassportV500 .passport-identity [data-passport-dog-fields] dd>[data-preview-read]{
  display:block;overflow:hidden;text-overflow:ellipsis;
 }
+html[data-bella-redesign] #customerPassportV500 .passport-identity [data-passport-dog-fields] dd:has(input[type=date]){min-block-size:44px}
 html[data-bella-redesign] #customerPassportV500 .passport-identity [data-passport-dog-fields] input[type=date]{
- display:block;block-size:25px;min-block-size:0;min-inline-size:0;max-inline-size:100%;padding:0 3px;
+ display:block;block-size:44px;min-block-size:44px;min-inline-size:0;max-inline-size:100%;padding:0 4px;
  background:#fff!important;color:#30242c!important;text-shadow:none;font-size:clamp(11px,3vw,14px);
 }
 html[data-bella-redesign] #customerPassportV500 .passport-identity [data-passport-dog-fields] input[type=date]::-webkit-date-and-time-value{text-align:start;margin:0}
@@ -4653,4 +4654,8 @@ html[data-bella-redesign][data-customer-theme=dark].customer-design.booking-dock
 }
 @media (prefers-contrast:more),(prefers-reduced-transparency:reduce){
  html[data-bella-redesign].customer-design.booking-dock-v485 .bottom-nav:has(#navBookAddV220) button:not([aria-current=page]){background:var(--chv-card)!important}
+}
+/* Reserve the 44px native birth-date target in the overlay, without making the photo taller. */
+html[data-bella-redesign] #customerPassportV500 .passport-identity [data-passport-dog-fields]{
+ margin-block-start:calc(clamp(162px,50vw,199px) - 18px);
 }
