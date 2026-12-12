@@ -145,6 +145,26 @@
       "evidence": "Same assertions as v520. Pilot-only presentation above the existing feature checks; unchanged endpoints, auth and booking rules."
     },
     {
+      "path": "tests/customer-bella-approved-design-browser.cjs",
+      "status": "updated",
+      "digest": "99e4f14d0c91e7c38fcbf66e0e350d4e81d43798db1506329ebd617dd2575fe3",
+      "securityPreserved": true,
+      "approvedContract": "12 Dec: Bella-only overview and passport, current cutouts and expiry boundaries. Preserve booking and ordinary-customer behavior.",
+      "evidence": "Existing approved-design suite passed Chromium and WebKit across 320/390 px and one/two dogs. Verify 10/20 entries, date cycle, real cutout vectors, status thresholds, inline vet save/cancel and focus.",
+      "assertions": [
+        {
+          "scenario": "Bella visual and interaction contract",
+          "before": "v520 exact display rules",
+          "after": "Start-side notch and proper card art; shorter pass; vaccine display, date and inline vet changes."
+        }
+      ],
+      "retained": [
+        "Booking flow and cancellation",
+        "Ordinary customer isolation",
+        "Pilot-only contact and practice behavior"
+      ]
+    },
+    {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
       "status": "updated",
       "digest": "01d3f2b49ea017259634580e1c8ade3c17d3028062b3e15961f174c2e4ac450d",
