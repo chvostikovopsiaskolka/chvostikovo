@@ -159,7 +159,10 @@
   --dante-mouth-row: calc(7px + var(--dog-tail-y));
   margin-block-start: max(0px, calc(var(--dante-mouth-row) - 25px));
   min-height: 48px;
-  padding: .56rem .69rem;
+  padding: .56rem .52rem;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  justify-self: start;
   --dog-tail-y: calc(22px + 16.3cqw);
 }
 .pricing-dante[data-pricing-dante-heading] .dog-speech__marker { top: 50%; }
@@ -186,6 +189,6 @@
     max-inline-size: 100%;
     justify-self: start;
     margin-block-start: calc(var(--dante-mouth-row) - 27px);
-    padding: .7rem 1rem;
+    padding: .7rem .75rem;
   }
 }
