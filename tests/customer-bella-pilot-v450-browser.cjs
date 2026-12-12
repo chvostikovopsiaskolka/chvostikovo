@@ -211,9 +211,12 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  for(const theme of ['dark','light']){
   await page.locator('html').evaluate((el,value)=>el.setAttribute('data-customer-theme',value),theme);
   const active=await home.evaluate(el=>{
-    const fg=getComputedStyle(el.lastElementChild).color,bg=getComputedStyle(el.closest('.bottom-nav')).backgroundColor;
-    const luminance=color=>color.match(/[0-9.]+/g).slice(0,3).map(Number).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
-    return {foreground:fg,background:bg,ratio:(Math.max(luminance(fg),luminance(bg))+.05)/(Math.min(luminance(fg),luminance(bg))+.05),separateChip:getComputedStyle(el.lastElementChild).backgroundColor};
+    const fg=getComputedStyle(el.lastElementChild).color,bg=getComputedStyle(el).backgroundColor;
+    const channels=color=>color.match(/[0-9.]+/g).map(Number);
+    const luminance=rgb=>rgb.slice(0,3).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+    const ink=luminance(channels(fg)),[r,g,b,a=1]=channels(bg);
+    const background=luminance([r,g,b].map(n=>n*a+(1-a)*(ink>.5?255:0)));
+    return {foreground:fg,background:bg,ratio:(Math.max(ink,background)+.05)/(Math.min(ink,background)+.05),separateChip:getComputedStyle(el.lastElementChild).backgroundColor};
   });
   assert.equal(await page.locator('#bookingDockDogV485').isVisible(),false,'the standalone record has just the ordinary lower navigation');
   assert(active.ratio>=4.5,'the label remains readable in '+theme+': '+JSON.stringify(active));
@@ -322,7 +325,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await page.locator('#designTicket .design-paws>span').count(),20);
  assert.match(await page.locator('#designTicket .design-ticket-usage').textContent(),/3 z 20/);
  const assertPassPawGeometry=(counts)=>page.locator('#designTicket .design-paws').evaluate((el,counts)=>{
-   const singleBellin=!!el.closest('#bookingPickerV37[data-bellin-inline],#bellaOverviewScrollV454')&&
+   const singleBellin=!!el.closest('#bookingTab:has(> #bellaOverviewScrollV454 > [data-bellin-inline])')&&
      !!el.closest('#bookingDogProfile[data-bellin-profile-layout=pass]');
    const expected=singleBellin?counts.bellin:counts.original;
    const rows=[];
@@ -384,8 +387,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const calendarTop=await inline.evaluate(el=>el.getBoundingClientRect().top);
  await page.evaluate(()=>{const spacer=document.createElement('div');spacer.id='scrollFixture';spacer.style.height='800px';$('bellaOverviewScrollV454').append(spacer);$('bellaOverviewScrollV454').scrollTop=$('bellaOverviewScrollV454').scrollHeight;});
  await page.waitForFunction(()=>$('bellaOverviewScrollV454').scrollTop>100&&window.scrollY===0);
- assert(await page.locator('#bookingDogProfile').evaluate((el,top)=>el.parentElement.id==='bellaOverviewScrollV454'&&el.getBoundingClientRect().top<top-100,profileTop),'the portrait is first in the single vertical Overview scroll');
- assert(await inline.evaluate((el,top)=>el.getBoundingClientRect().top<top-100,calendarTop),'the existing calendar genuinely scrolls with the overview portrait');
+ assert(await page.locator('#bookingDogProfile').evaluate((el,top)=>el.nextElementSibling.id==='bellaOverviewScrollV454'&&Math.abs(el.getBoundingClientRect().top-top)<=1,profileTop),'the portrait is pinned above the single vertical Overview scroll');
+ assert(await inline.evaluate((el,top)=>el.getBoundingClientRect().top<top-100,calendarTop),'the existing calendar genuinely scrolls beneath the pinned overview portrait');
  await page.evaluate(()=>{$('scrollFixture').remove();$('bellaOverviewScrollV454').scrollTop=0;});
  assert.equal(await page.locator('#navBooking').getAttribute('aria-current'),'page','inline calendar remains on Overview');
  assert.equal(await page.locator('#bellaReservationsDock').getAttribute('aria-current'),null);
