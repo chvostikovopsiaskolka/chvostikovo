@@ -255,14 +255,14 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  }
  await page.evaluate(()=>{state.data.vaccinations.find(v=>v.dog_id===1&&v.vaccination_type==='rabies').valid_until=vaccineDateAddV470(bratislavaToday(),7);renderAll();});
  const expiringCard=page.locator('#bellaAriaDock [data-reason=vaccine]');
- await expiringCard.getByRole('button',{name:'Aktualizovať očkovanie'}).click();
+ await expiringCard.getByRole('button',{name:/Aktualizovať očkovanie|Zobraziť doklad/}).click();
  assert.equal(await page.locator('#dogDetailsModal').isVisible(),false,'passport button does not activate the dual-dog editor');
  await page.locator('#passportVaccineDialogV503[open]').waitFor();
  assert.equal(await page.locator('#passportVaccineDialogV503 h2').textContent(),'Besnota');
  await page.locator('#passportVaccineDialogV503 header button').click();
  await page.locator('#customerPassportBackV500').click();
  await page.evaluate(()=>{state.data.vaccinations.find(v=>v.dog_id===1&&v.vaccination_type==='rabies').valid_until='2099-12-31';renderAll();});
- for(const [scenario,date,tone,eligible] of [['no L4',undefined,'valid',true],['L4 missing date',null,'missing',false],['L4 expired','2026-11-27','expired',false],['L4 expires in 21 days','2026-12-19','soon',true]]){
+ for(const [scenario,date,tone,eligible] of [['no L4',undefined,'valid',true],['L4 missing date',null,'missing',false],['L4 expired','2026-11-27','expired',false],['L4 seven days','2026-12-05','expired',true],['L4 eight days','2026-12-06','soon',true],['L4 thirty days','2026-12-28','soon',true],['L4 thirty-one days','2026-12-29','valid',true],['L4 expires in 21 days','2026-12-19','soon',true]]){
   assert.equal(await page.evaluate(date=>{
    state.data.vaccinations=state.data.vaccinations.filter(v=>v.vaccination_type!=='lepto_l4');
    if(date!==undefined)state.data.vaccinations.push({dog_id:1,vaccination_type:'lepto_l4',valid_until:date});
@@ -273,10 +273,10 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
   const panel=passportPage.locator('#passportVaccine-infectious');
   assert.equal(await panel.getAttribute('data-status'),tone);
   if(tone==='missing')assert.equal(await panel.locator('progress').count(),0);
-  if(tone==='soon')assert.match(await panel.locator('.validity-left-v503').textContent(),/Zostáva 21 dní/);
-  await panel.getByRole('button',{name:'Aktualizovať očkovanie'}).click();
+  if(tone==='soon')assert.match(await panel.locator('.validity-left-v503').textContent(),/Zostáva (8|21|30) dní/);
+  await panel.getByRole('button',{name:/Aktualizovať očkovanie|Zobraziť doklad/}).click();
   assert.equal(await page.locator('#passportVaccineDialogV503 h2').textContent(),'Infekčné');
-  if(tone==='missing')assert.match(await page.locator('#passportVaccineDialogV503 p').innerText(),/leptospiróza/i);
+  if(tone==='missing')assert.match(await page.locator('#passportVaccineDialogV503 header + p + p').innerText(),/leptospiróza/i);
   await page.locator('#passportVaccineDialogV503 header button').click();
   await page.locator('#customerPassportBackV500').click();
  }
@@ -306,8 +306,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert(await previewFirst.evaluate(el=>{const p=el.querySelector('.customer-notice-thumb-v363').getBoundingClientRect(),t=el.querySelector('.customer-notice-head-v363').getBoundingClientRect();return Math.abs(p.width-p.height)<1&&p.right<=t.left;}),'approved photo on left without Bella');
  await previewNotice.locator(':scope > .lg-v3-material').waitFor({state:'attached'});
  assert.equal(await noticeBackground(),'rgba(0, 0, 0, 0)');
- assert.equal(await page.locator('#designTicket .design-validity').textContent(),'Využite do 23.12.2026');
- assert.equal(await page.locator('#designTicket .design-validity .validity-cycle-v503').count(),0);
+ assert.equal(await page.locator('#designTicket .design-validity .validity-date-v503').textContent(),'Využite do 23.12.2026');
+ assert.equal(await page.locator('#designTicket .design-validity .validity-cycle-v503').count(),1);
  assert(await meter.evaluate(el=>{
    const r=el.closest('#designTicket'),head=r.querySelector('.design-ticket-head'),paws=r.querySelector('.design-paws'),usage=r.querySelector('.design-ticket-usage'),badge=r.querySelector('.design-validity');
    const b=getComputedStyle(badge),fill=getComputedStyle(el.firstElementChild);
@@ -359,6 +359,9 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
 
  await article460.locator('.customer-bulletin-understand-v460').click();
  await article460.waitFor({state:'hidden'});
+ // Closing hides the dialog immediately. Wait for the browser to finish history.back()
+ // before opening the next article, otherwise its pending popstate closes the new one.
+ await page.waitForFunction(()=>history.state?.customerBulletinV363!=='article');
  await page.evaluate(()=>document.querySelector('#customerNoticeOverviewV376 [data-announcement-id="62"]').click());
  await article460.waitFor({state:'visible'});
  assert.equal(await article460.locator('.customer-bulletin-photo-slot-v404').count(),0,'text-only notice has no empty photo slot');

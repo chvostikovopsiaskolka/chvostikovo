@@ -249,6 +249,9 @@ try{
       window.fetch=async (url,opts)=>{
         if(String(url).endsWith('/customer-portal-api')){
           const token=opts.headers.Authorization.slice(7);
+          if(opts.method==='POST'&&JSON.parse(opts.body).action==='get_passport_vaccine'&&window.__holdPassportRead){
+            await new Promise(resolve=>{window.__releasePassportRead=resolve;});
+          }
           const outcome=opts.method==='POST'?await window.passportApiFixture(token,JSON.parse(opts.body)):await window.passportGetFixture(token);
           return new Response(JSON.stringify(outcome.body),{status:outcome.status});
         }
@@ -259,6 +262,8 @@ try{
     await page.locator('html[data-bella-redesign] #bellaOverviewPassport').click();
     const details=page.locator('#passportDogDetails');
     await details.getByRole('button',{name:'Upraviť údaje psíka'}).click();
+    const birth=details.locator('input[type=date]');
+    assert(await birth.evaluate(el=>{const r=el.getBoundingClientRect(),p=el.closest('dd').getBoundingClientRect();return r.width>0&&r.right<=p.right+1&&r.height>=44;}));
     await details.locator('.passport-details-heading').getByRole('button',{name:'Zrušiť'}).click();
     await details.getByRole('button',{name:'Upraviť údaje psíka'}).waitFor();
     const vet=page.locator('#passportVet');
@@ -285,7 +290,7 @@ try{
     const close=()=>dialog.getByRole('button',{name:'Zavrieť'}).click();
     const file=dialog.locator('input[type=file]'),date=dialog.locator('input[type=date]');
     const upload=dialog.getByRole('button',{name:'Nahrať a pokračovať'});
-    const save=dialog.getByRole('button',{name:'Uložiť návrh na kontrolu'});
+    const save=dialog.getByRole('button',{name:'Aktualizovať očkovanie'});
     const syntheticPhoto=await page.evaluate(()=>{
       const canvas=document.createElement('canvas');
       canvas.width=600;canvas.height=300;
@@ -296,13 +301,22 @@ try{
       ctx.fillRect(45,182,410,3);ctx.fillRect(45,216,340,3);
       return canvas.toDataURL('image/png').split(',')[1];
     });
-    const selectPhoto=()=>file.setInputFiles({name:'synthetic.png',mimeType:'image/png',buffer:Buffer.from(syntheticPhoto,'base64')});
+    const selectPhoto=async()=>{
+      await file.setInputFiles({name:'synthetic.png',mimeType:'image/png',buffer:Buffer.from(syntheticPhoto,'base64')});
+      await dialog.locator('[data-passport-selected-photo]').waitFor({state:'visible'});
+    };
 
     assert.equal(await page.locator('[data-passport-vaccine]').count(),3);
+    await page.evaluate(()=>{window.__holdPassportRead=true;});
     await card('infectious').click();
+    await dialog.getByRole('status').getByText('Načítavam doklad…').waitFor();
+    assert(await upload.isHidden());
+    assert(await dialog.locator('form > img').isHidden());
+    await page.waitForFunction(()=>typeof window.__releasePassportRead==='function');
+    await page.evaluate(()=>{window.__holdPassportRead=false;window.__releasePassportRead();});
     await dialog.getByText(/zatiaľ nie je priradený/).waitFor();
     assert.match(await dialog.innerText(),/Infekčné.*DHPPi.*L4.*nemení/s);
-    assert(await dialog.locator('img').isHidden());
+    assert(await dialog.locator('form > img').isHidden());
     assert(!/Besnota|Kotercový kašeľ/.test(await dialog.innerText()));
     await close();
 
@@ -321,7 +335,7 @@ try{
     const bounds=await dialog.boundingBox();
     assert(bounds.x>=0&&bounds.x+bounds.width<=width&&bounds.y>=0);
     assert(await upload.evaluate(button=>button.getBoundingClientRect().height>=44));
-    assert.equal(await dialog.locator('img').getAttribute('src'),'https://inbox.fixture/storage/verified.png');
+    assert.equal(await dialog.locator('form > img').getAttribute('src'),'https://inbox.fixture/storage/verified.png');
     assert(await date.isHidden());
     failUpload=true;
     await selectPhoto();
@@ -356,7 +370,7 @@ try{
     await close();
     await card('rabies').click();
     await dialog.getByText(/Návrh čaká na kontrolu/).waitFor();
-    assert.equal(await dialog.locator('img').getAttribute('src'),'https://inbox.fixture/storage/verified.png');
+    assert.equal(await dialog.locator('form > img').getAttribute('src'),'https://inbox.fixture/storage/verified.png');
 
     // A legacy bulk event with the same proposed date stays in the same queue.
     await db.query("insert into portal_vaccination_review_events_v234(dog_id,vaccination_type,new_valid_until) values (1,'rabies',$1)",[renewal]);
@@ -372,7 +386,7 @@ try{
     await close();
     await card('rabies').click();
     await upload.waitFor();
-    assert.equal(await dialog.locator('img').getAttribute('src'),'https://inbox.fixture/storage/verified.png');
+    assert.equal(await dialog.locator('form > img').getAttribute('src'),'https://inbox.fixture/storage/verified.png');
 
     await close();
     await card('infectious').click();
@@ -478,16 +492,16 @@ try{
     await page.evaluate(async()=>{customerPendingScopes.add('dog');await flushCustomerSync();});
     await page.locator('html[data-bella-redesign] #bellaOverviewPassport').click();
     await card('infectious').click();
-    await dialog.locator('img').waitFor();
-    assert.match(await dialog.locator('img').getAttribute('src'),/approved.png/);
-    assert(await dialog.locator('img').evaluate(async img=>{await img.decode();return img.naturalWidth>1;}));
+    await dialog.locator('form > img').waitFor();
+    assert.match(await dialog.locator('form > img').getAttribute('src'),/approved.png/);
+    assert(await dialog.locator('form > img').evaluate(async img=>{await img.decode();return img.naturalWidth>1;}));
     assert.match(await dialog.innerText(),/DHPPi platí do.*2099.*L4.*2098/s);
     if(process.env.PASSPORT_SCREENSHOTS)await page.screenshot({path:process.env.PASSPORT_SCREENSHOTS+'/passport-customer-approved.png'});
     await close();
     await card('rabies').click();
-    await dialog.locator('img').waitFor();
+    await dialog.locator('form > img').waitFor();
     assert.match(await dialog.innerText(),/2098/);
-    assert.equal(await dialog.locator('img').getAttribute('src'),'https://inbox.fixture/storage/verified.png');
+    assert.equal(await dialog.locator('form > img').getAttribute('src'),'https://inbox.fixture/storage/verified.png');
     // Same date but a new row revision invalidates approval.
     await close();
     await card('kennel_cough').click();
