@@ -1383,7 +1383,10 @@ async function assertFirstVisitJourney(browser, engine) {
         }
       }
       await page.goto(new URL(route+'#'+targetId,base).href,{waitUntil:'domcontentloaded'});
-      await page.waitForFunction(id=>{const b=document.getElementById(id).getBoundingClientRect();return b.top>=-2&&b.top<innerHeight*0.55;},targetId,{timeout:6500});
+      await page.waitForFunction(id=>{const b=document.getElementById(id).getBoundingClientRect();return b.top>=-2&&b.top<innerHeight*0.55;},targetId,{timeout:6500}).catch(async cause=>{
+        const position=await page.locator('#'+targetId).evaluate(el=>({top:el.getBoundingClientRect().top,scrollY,hash:location.hash})).catch(()=>null);
+        throw Error('First-visit fragment does not reach the form: '+route+' '+width+' '+JSON.stringify(position),{cause});
+      });
       if(route==='/psia-skolka-kosice/'){
         await page.goto(new URL(route+'#lead-friendship-form',base).href,{waitUntil:'domcontentloaded'});
         await page.waitForFunction(()=>{const b=document.getElementById('aria-first-visit-form').getBoundingClientRect();return b.top>=-2&&b.top<innerHeight*0.55;},null,{timeout:6500});
@@ -6262,10 +6265,12 @@ async function assertReviewCandidate(browser,engine){
                         c.top>=a.bottom+10 && d.top>=c.bottom+22 && document.getElementById('home-hero-interest').hidden &&
                         a.left>=-1 && b.right<=innerWidth+1;
                     })(),
-                    galleryImmediatelyAfterAbout:(() => {
+                    careBeforeGalleryAfterAbout:(() => {
                       const about=document.getElementById('o-nas');
+                      const care=document.getElementById('starostlivost');
                       const gallery=document.querySelector('main > section[aria-label="Fotogaléria zo psiej škôlky Chvostíkovo"]');
-                      return !!about && !!gallery && about.nextElementSibling===gallery && gallery.nextElementSibling?.id==='steniatka';
+                      return !!about && !!care && !!gallery && about.nextElementSibling===care &&
+                        care.nextElementSibling===gallery && gallery.nextElementSibling?.id==='steniatka';
                     })(),
                     mobileHeroBreathingAndThinCta:innerWidth>=640 || (() => {
                       const section=document.getElementById('top');

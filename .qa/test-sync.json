@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "f19b7dbdfd935e32487910344373d7174b5881d4",
-  "fingerprint": "59f51a826897dce977919200d402afe9e1f08dfca62c1098e1ace4bb2047101c",
+  "fingerprint": "e6a9863e7c27813d0ac1e3e45b67c443c118b5d6cdd5f9e4b9f05f02db92d9d8",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Latest approved structure: Slovak Home care before daycare photos, paid landing benefits before its first gallery, English Home care before admission. Puppy already before gallery. Reviewed Mobile dock, full browser fixtures, approved order proof and historical Falco admission adjacency. Keep required full gates. Existing shared dog bubble only opts in for Dante; existing CSS changes only paid Aria inner contours. Full browser/form checks retained.",
+  "scopeEvidence": "Latest approved structure: Slovak Home care before daycare photos, paid landing benefits before its first gallery, English Home care before admission. Puppy already before gallery. Reviewed Mobile dock, full browser fixtures, approved order proof and historical Falco admission adjacency. Keep required full gates. Existing shared dog bubble only opts in for Dante; existing CSS changes only paid Aria inner contours. Full browser/form checks retained. Reviewed the second HOME geometry assertion and preserved campaign first-visit form anchors after gallery hydration; deterministic 1440 WebKit reproduction, no test relaxations.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -20,7 +20,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "ba91a73b51e84e3d5cbbb752dd64ba0556bbfa18e4829e7fc87c0d2152174362",
+      "digest": "b3eb308549af5333021258ab1341f249a83e690744dbaac50ed39d7f68c17c6e",
       "status": "updated",
       "evidence": "Exact expected DOM order and campaign content proof adjusted for the approved move.",
       "securityPreserved": true,
@@ -35,6 +35,11 @@
           "scenario": "Bubble tail geometry",
           "before": "Dante used a fixed join out of range at compact heights; the Aria chip tail had a shallow overlap.",
           "after": "Dante has continuous ordered single contour joins. Paid Aria chip tail uses a small exterior point with longer smooth inset."
+        },
+        {
+          "scenario": "HOME gallery and paid lead deep link after section order changes",
+          "before": "HOME geometry expected the gallery directly after About; moving paid benefits left the primary form below the initial WebKit fragment position.",
+          "after": "HOME geometry expects About → care → gallery → puppies. Both paid visit hashes must still reach the existing form and diagnostic records route and actual offset."
         }
       ],
       "retained": [
