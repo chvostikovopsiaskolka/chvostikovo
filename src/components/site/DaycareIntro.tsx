@@ -8,7 +8,7 @@ export const DAYCARE_TAGLINE_SECOND = "váš psík za kamošmi do škôlky";
 const points = [
   ["Čo je psia škôlka?", "Je to skoro ako škôlka pre deti, len pre psíkov. Ráno psíka privediete, cez deň sa pod dohľadom hrá s kamošmi a popoludní si ho vyzdvihnete."],
   ["Kedy vám pomôže?", "Keď ho cez deň nestíhate vyvenčiť, nechcete, aby bol dlho sám, alebo mu chcete dopriať aktívny deň s kamošmi."],
-  ["Pre koho je?", "Pre psíkov, ktorí sa chcú vyšantiť, spoznať nových kamošov a občas si medzi nimi aj schrupnúť. Vítame stredné a veľké psíky aj šteniatka od 4 mesiacov, ak spĺňajú podmienky prijatia a sú pripravené na kolektív."],
+  ["Pre koho je?", "Pre psíkov, ktorí sa chcú vyšantiť, spoznať nových kamošov a na chvíľu si oddýchnuť od rodičov. Vítame stredné a veľké psíky aj šteniatka od 4 mesiacov, ak spĺňajú podmienky prijatia a sú pripravené na kolektív."],
 ] as const;
 
 export function DaycareIntro({ campaign = false }: { campaign?: boolean }) {
