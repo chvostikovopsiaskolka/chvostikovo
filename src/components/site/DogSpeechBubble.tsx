@@ -5,7 +5,7 @@ type Geometry = { width: number; height: number; radius: number; tail: number; a
 
 // Background and outline follow the same closed silhouette. The tail never
 // needs its own color, border, shadow or separate overlap seam.
-export function DogSpeechBubble({ className, children }: { className?: string; children: ReactNode }) {
+export function DogSpeechBubble({ className, children, slimTail = false }: { className?: string; children: ReactNode; slimTail?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const marker = useRef<HTMLSpanElement>(null);
   const [size, setSize] = useState<Geometry>();
@@ -33,7 +33,14 @@ export function DogSpeechBubble({ className, children }: { className?: string; c
   }, []);
   const shape = size && (() => {
     const { width, height: h, tail: t } = size, w = width + t;
-    const r = Math.min(size.radius, h / 3), y = Math.max(r + 12, Math.min(h - r - 12, size.at));
+    const r = Math.min(size.radius, h / 3);
+    if (slimTail) {
+      // Keep both joins inside the straight edge even on the compact heading.
+      const join = Math.min(7, (h - 2 * r) / 2 - .8);
+      const y = Math.max(r + join + .3, Math.min(h - r - join - .3, size.at));
+      return `M ${t + r} 0.6 H ${w-r} Q ${w-.6} 0.6 ${w-.6} ${r} V ${h-r} Q ${w-.6} ${h-.6} ${w-r} ${h-.6} H ${t+r} Q ${t} ${h-.6} ${t} ${h-r} V ${y+join} C ${t} ${y+join*.38} ${t*.41} ${y+.1} 1.2 ${y-3.5} Q .4 ${y-3.85} 1.35 ${y-4} C ${t*.54} ${y-3.7} ${t} ${y-join*.61} ${t} ${y-join} V ${r} Q ${t} .6 ${t+r} .6 Z`;
+    }
+    const y = Math.max(r + 12, Math.min(h - r - 12, size.at));
     return `M ${t + r} 0.6 H ${w-r} Q ${w-.6} 0.6 ${w-.6} ${r} V ${h-r} Q ${w-.6} ${h-.6} ${w-r} ${h-.6} H ${t+r} Q ${t} ${h-.6} ${t} ${h-r} V ${y+10} C ${t} ${y+5} ${t*.38} ${y+3} 1 ${y-3} Q -.2 ${y-4} 2 ${y-5} C ${t*.54} ${y-2} ${t} ${y-7} ${t} ${y-11} V ${r} Q ${t} .6 ${t+r} .6 Z`;
   })();
   return <div ref={box} data-dog-speech className={"dog-speech " + (className ?? "")} data-dog-speech-ready={shape ? "true" : undefined}>

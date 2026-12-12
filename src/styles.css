@@ -2596,8 +2596,8 @@ main[data-marketing-section-rhythm="refined"] :is(h1, h2, h3, h4, h5, h6):not(:w
   background: var(--aria-message-fill); color: #2c2428;
 }
 [data-aria-refined-bubbles] :is([data-aria-bubble-greeting], [data-aria-price-label], [data-aria-intro-bubble], [data-aria-turn-bubble])::after {
-  content: ""; position: absolute; bottom: 0; left: -4px; width: 9px; height: 8px;
-  background: inherit; clip-path: path("M 9 0 C 6 6 4 7 0 8 C 5 8 8 7 9 5 Z"); pointer-events: none;
+  content: ""; position: absolute; bottom: 0; left: -4px; width: 16px; height: 12px;
+  background: inherit; clip-path: path("M 16 0 C 11 1 11 5 7 8 C 5 9.5 2.5 10.1 0 10.1 C 3.9 11.6 8.5 10.9 12.1 8.9 C 14.5 7.6 15.8 5.2 16 3.5 Z"); pointer-events: none;
 }
 [data-aria-refined-bubbles] :is([data-aria-price-label], [data-aria-chat-turn="person"] > [data-aria-turn-bubble])::after {
   left: auto; right: -4px; transform: scaleX(-1);

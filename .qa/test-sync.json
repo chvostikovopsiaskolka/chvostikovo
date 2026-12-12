@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "f19b7dbdfd935e32487910344373d7174b5881d4",
-  "fingerprint": "d502c65fdca3205f8c585416b78ce890c0493d25fe4e4825d773e4abebf114b9",
+  "fingerprint": "59f51a826897dce977919200d402afe9e1f08dfca62c1098e1ace4bb2047101c",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Latest approved structure: Slovak Home care before daycare photos, paid landing benefits before its first gallery, English Home care before admission. Puppy already before gallery. Reviewed Mobile dock, full browser fixtures, approved order proof and historical Falco admission adjacency. Keep required full gates.",
+  "scopeEvidence": "Latest approved structure: Slovak Home care before daycare photos, paid landing benefits before its first gallery, English Home care before admission. Puppy already before gallery. Reviewed Mobile dock, full browser fixtures, approved order proof and historical Falco admission adjacency. Keep required full gates. Existing shared dog bubble only opts in for Dante; existing CSS changes only paid Aria inner contours. Full browser/form checks retained.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -20,16 +20,21 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "4d69ff207c3c3ba2039d32f5ed46b7b121a2cb90605463e5aef88ad272e4a9c3",
+      "digest": "ba91a73b51e84e3d5cbbb752dd64ba0556bbfa18e4829e7fc87c0d2152174362",
       "status": "updated",
       "evidence": "Exact expected DOM order and campaign content proof adjusted for the approved move.",
       "securityPreserved": true,
-      "approvedContract": "Existing blocks only, no copy/CTA/analytics changes: Slovak Home care before daycare photos, paid landing benefits before gallery, English Home care before admission.",
+      "approvedContract": "Existing blocks only, no copy/CTA/analytics changes: Slovak Home care before daycare photos, paid landing benefits before gallery, English Home care before admission. Smooth slim integral Dante join and paid Aria chat tail, without changes to copy or behavior.",
       "assertions": [
         {
           "scenario": "Care order and unchanged neighboring gates",
           "before": "SK care below facilities; EN care below admission; LEAD benefits below admission and first photo carousel.",
           "after": "SK care follows About and precedes daycare photos; EN care precedes admission; LEAD benefits follow lower reviews and precede the first photo carousel."
+        },
+        {
+          "scenario": "Bubble tail geometry",
+          "before": "Dante used a fixed join out of range at compact heights; the Aria chip tail had a shallow overlap.",
+          "after": "Dante has continuous ordered single contour joins. Paid Aria chip tail uses a small exterior point with longer smooth inset."
         }
       ],
       "retained": [

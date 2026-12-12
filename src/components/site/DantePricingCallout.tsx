@@ -6,7 +6,7 @@ export function DantePricingCallout({ campaign = false, headingId }: { campaign?
   return (
     <div className="pricing-dante" data-pricing-dante data-pricing-dante-campaign={campaign || undefined} data-pricing-dante-heading={headingId ? true : undefined}>
       <img className="pricing-dante__dog" src={dantePricing} alt="Dante" width={660} height={880} loading="lazy" decoding="async" />
-      <DogSpeechBubble className="pricing-dante__bubble">
+      <DogSpeechBubble className="pricing-dante__bubble" slimTail>
         {headingId
           ? <h2 id={headingId} data-pricing-dante-copy className="pricing-dante__question">Koľko stojí deň v škôlke?</h2>
           : <p data-pricing-dante-copy><strong className="pricing-dante__question">Koľko stojí deň v škôlke?</strong></p>}

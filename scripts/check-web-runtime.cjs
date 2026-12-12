@@ -1184,6 +1184,9 @@ async function assertFirstVisitJourney(browser, engine) {
           await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
           const a=img.getBoundingClientRect(), b=bubble.getBoundingClientRect(), s=getComputedStyle(bubble);
           const marker=bubble.querySelector('.dog-speech__marker'), outline=bubble.querySelector('[data-dog-speech-outline]');
+          const path=outline.getAttribute('d');
+          const junction=/Q [0-9.]+ [0-9.]+ [0-9.]+ ([0-9.]+) V ([0-9.]+) C .*? V ([0-9.]+) Q/.exec(path);
+          const seamFree=!!junction&&+junction[1]>=+junction[2]&&+junction[2]>=+junction[3];
           const tipY=b.top+marker.offsetTop-4, mouthY=a.top+.322*a.height;
           const tipX=b.left-marker.offsetWidth;
           const canvas=document.createElement('canvas');
@@ -1207,7 +1210,7 @@ async function assertFirstVisitJourney(browser, engine) {
             glass:(glass.backdropFilter||glass.webkitBackdropFilter||'').includes('blur(12px)'),
             compact:speechLabel()&&b.height-copy.getBoundingClientRect().height<=32,
             rounded:parseFloat(s.borderRadius)>=20&&outline.getAttribute('fill').startsWith('url(')&&getComputedStyle(img).filter.includes('drop-shadow'),
-            tail:(innerWidth>=640?Math.abs(tipY-mouthY)<28:marker.offsetWidth>=10&&Math.abs(tipY-mouthY)<5&&tipX>=silhouetteX-1&&tipX-silhouetteX<8&&parseFloat(s.fontSize)<=13)&&outline.getAttribute('d').endsWith('Z')&&outline.parentElement.querySelectorAll(':scope > path').length===1,
+            tail:(innerWidth>=640?Math.abs(tipY-mouthY)<28:marker.offsetWidth>=10&&Math.abs(tipY-mouthY)<5&&tipX>=silhouetteX-1&&tipX-silhouetteX<8&&parseFloat(s.fontSize)<=13)&&seamFree&&path.endsWith('Z')&&outline.parentElement.querySelectorAll(':scope > path').length===1,
             originalPricing:el.nextElementSibling?.querySelectorAll('[data-home-price-card]').length===2&&!el.querySelector('[data-daycare-visit-hours],[data-pass-attendance]'),
             ownerCopy:copy.innerText.replace(/\s+/gu,' ').trim()==='Koľko stojí deň v škôlke?'&&Number(getComputedStyle(copy).fontWeight)>=750&&a.width<=(innerWidth>=640?167:150)};
         });
@@ -1657,7 +1660,7 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
           const contour=shape?.getAttribute('fill')==='#fffaf4'&&shape.getAttribute('stroke-width')==='1'&&
             Number(outline.dataset.tailBaseBottom)-Number(outline.dataset.tailBaseTop)===6&&
             Number(outline.dataset.tipX)>=-20;
-          return contour&&rounded(greeting,14)&&price&&[greeting,price].every(b=>getComputedStyle(b,'::after').clipPath.startsWith('path('))&&rounded(price,14)&&rs.at(-1)?.right-p.right>=4&&rs.length===(desktop?2:1)&&shadow.includes('0px 2px 6px')&&
+          return contour&&rounded(greeting,14)&&price&&[greeting,price].every(b=>{const tail=getComputedStyle(b,'::after');return tail.clipPath.startsWith('path(')&&tail.width==='16px'&&tail.height==='12px';})&&rounded(price,14)&&rs.at(-1)?.right-p.right>=4&&rs.length===(desktop?2:1)&&shadow.includes('0px 2px 6px')&&
             Math.abs(insetLeft-(s.right-rs.at(-1).right))<=(desktop?1:3)&&insetLeft>=7&&s.right-p.right>=7&&
             [...document.querySelectorAll('[data-aria-bubble-greeting] strong')].map(e=>e.textContent).join('|')==='opýtaj sa|zaujíma o škôlke'&&
             [...document.querySelectorAll('[data-aria-bubble-greeting] strong')].every(e=>Number(getComputedStyle(e).fontWeight)>=700)&&buttons[0].dataset.ariaBubbleQuestion==='pricing'&&
