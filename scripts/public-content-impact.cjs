@@ -45,10 +45,11 @@ function orderProof(source){
   const order=lines.map(line=>line==='          <AriaMosaicGallery paidLead />'?'mosaic':line==='          <Reviews variant="after-pricing" reviewGroup="lower" />'?'lowerReviewsSection':/^ {10}\{([A-Za-z]+)\}$/.exec(line)?.[1]);
   const first=(pinned?[pinnedInquiryAfterGallery,pinnedVisitBeforePricing,pinnedVisitFirst]:[visitFirst,splitFirst,acceptedFirst,currentFirst,legacyFirst]).find(candidate=>order.slice(0,candidate.length).join('|')===candidate.join('|'));if(!first)return null;
   const tail=order.slice(first.length);
-  const finalLayout=(first===visitFirst||first===pinnedVisitFirst||first===pinnedVisitBeforePricing||first===pinnedInquiryAfterGallery)&&tail.join('|')==='caretakersSection|puppyChecker|conditionsSection|benefitsSection|mosaic|friendshipSection|campaignFaqSection';
+  const careBeforeAdmission=first===pinnedInquiryAfterGallery&&tail.join('|')==='caretakersSection|puppyChecker|benefitsSection|conditionsSection|mosaic|friendshipSection|campaignFaqSection';
+  const finalLayout=careBeforeAdmission||((first===visitFirst||first===pinnedVisitFirst||first===pinnedVisitBeforePricing||first===pinnedInquiryAfterGallery)&&tail.join('|')==='caretakersSection|puppyChecker|conditionsSection|benefitsSection|mosaic|friendshipSection|campaignFaqSection');
   const legacyLayout=tail.indexOf('puppyChecker')===tail.indexOf('conditionsSection')+1&&tail.indexOf('benefitsSection')<tail.indexOf('mosaic');
   if(tail.length!==movable.length||new Set(tail).size!==movable.length||!movable.every(key=>tail.includes(key))||tail.at(-1)!=='campaignFaqSection'||(!finalLayout&&!legacyLayout))return null;
-  return {normalized:source.slice(0,a)+'<known paid lead section order:'+first.join('|')+(finalLayout?'|checker-after-about':'')+'>'+source.slice(b),order:(pinned?['leadReviewsSection',...order]:order).filter(key=>(first!==visitFirst&&first!==pinnedVisitFirst&&first!==pinnedVisitBeforePricing&&first!==pinnedInquiryAfterGallery)||key!=='friendshipSection').map(key=>ids[key])};
+  return {normalized:source.slice(0,a)+'<known paid lead section order:'+first.join('|')+(careBeforeAdmission?'|care-before-admission':finalLayout?'|checker-after-about':'')+'>'+source.slice(b),order:(pinned?['leadReviewsSection',...order]:order).filter(key=>(first!==visitFirst&&first!==pinnedVisitFirst&&first!==pinnedVisitBeforePricing&&first!==pinnedInquiryAfterGallery)||key!=='friendshipSection').map(key=>ids[key])};
 }
 function englishHealthProof(source){
   if(typeof source!=='string')return null;

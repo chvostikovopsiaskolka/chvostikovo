@@ -1,63 +1,66 @@
 {
   "version": 2,
-  "base": "7410112baf16614302c4caf993a6864ef0fa11cb",
-  "fingerprint": "8c829b202df940765d06ff3917fde60cccab6255600bb1e27185929b2eafced1",
+  "base": "f19b7dbdfd935e32487910344373d7174b5881d4",
+  "fingerprint": "625380279ef271d156037e31ca98da81fdc245fbdce0c83a631a27e9cd194be2",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Campaign-only public Aria launcher contour and paid chat bubbles. Shared CSS and runtime fixture change retain full required browser and form gates.",
+  "scopeEvidence": "Three route compositions, bounded campaign order proof and actual browser expectations only. Selector diff keeps required full checks.",
   "context": {
-    "source": "github-fallback",
+    "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "8293be5926e522fd1ee3f0a7080572a65c7b35ed",
-    "route": "no_route",
-    "fallbackReason": "Hive matched the customer app CHV-MESSAGES; this is the public paid landing on web main, not the PWA.",
+    "snapshotSha": "399bebf64661ac09e527dea8452462a0fe476f35",
+    "route": "QA-CI",
     "applied": [
       {
-        "reference": "01-Chvostikovo/02-Nasadzovanie / QA-SCOPE-01",
-        "decision": "Use the existing public campaign chat and its required visual and behavior checks. No change to lead fields already shared in #752, analytics, data, or PWA."
+        "reference": "QA-SCOPE-01 / public GitHub Pages release",
+        "decision": "Use existing content order assertions and preserve fail-closed full gates for selector changes."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "5b88ce12bb30d535ba9040b80fac36e4dda426f4b53f84ce0ec78440bbaa62f5",
+      "digest": "04b8af1952ae19eaae25f99120a8d79880fcc79bcb67133e84d94208aa2b9dfc",
       "status": "updated",
-      "evidence": "Existing campaign entry point checks the continuous narrow one-color outline and both initial and actual chat turn tails.",
+      "evidence": "Exact expected DOM order and campaign content proof adjusted for the approved move.",
       "securityPreserved": true,
-      "approvedContract": "Approved mobile Aria preview: warm solid frame, slim attached tail, two rounded initial chips and chat bubbles retaining behavior.",
+      "approvedContract": "Existing care and benefits content before admission; untouched routes, copy, forms and anchors retained.",
       "assertions": [
         {
-          "scenario": "Launcher contour and chat messages",
-          "before": "Gradient contour with a broad pointer and nested button-style treatments.",
-          "after": "A narrow continuous outline encloses a solid fill and short pointer; each inner bubble has an independent short tail in its message direction."
+          "scenario": "Care before admission",
+          "before": "Admission precedes care/benefits.",
+          "after": "Care/benefits immediately precede admission in Slovak Home, English Home and paid lead."
         }
       ],
       "retained": [
-        "Original first-fold sizes, 44 px pricing hit target, header, chat typing, question ordering, contact form, minimization, consent and event assertions."
+        "Unchanged form, analytics, health copy, maps, existing route differences, responsive geometry and full required checks."
       ],
       "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Existing paid visual scenario creates fresh browser contexts and uses blocked or synthetic network requests; no lead submission."
+        "strategy": "not-stateful",
+        "evidence": "Read-only sequence assertions on the same DOM; no extra click, submit or persistent state."
       }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
-      "digest": "6eae9dd56b1f17406fac85c892334a7cf3bed452cb2d3d0bb1a0ca57e2d86ade",
-      "status": "current",
-      "evidence": "Canonical assertions unchanged from the exact production base."
-    },
-    {
-      "path": "supabase/tests/intro-visit-contact-recovery.sql",
-      "digest": "eb3be670f3429674e887f6c30e8961ea2e3ee46a8e6e9aacf5f900fa9dc02f89",
-      "status": "current",
-      "evidence": "Canonical assertions unchanged from the exact production base."
-    },
-    {
-      "path": "supabase/tests/intro-visit-name-recovery.sql",
-      "digest": "7fb801abf07e7a6d92b729b9d84626e7c926bb87096f8a330c9af17965b4a9fe",
-      "status": "current",
-      "evidence": "Canonical assertions unchanged from the exact production base."
+      "digest": "766ea6098eaf8f2cd255016bc47694bb96e59ab3a5c33f0b26e89130eba2315f",
+      "status": "updated",
+      "evidence": "Exact expected DOM order and campaign content proof adjusted for the approved move.",
+      "securityPreserved": true,
+      "approvedContract": "Existing care and benefits content before admission; untouched routes, copy, forms and anchors retained.",
+      "assertions": [
+        {
+          "scenario": "Care before admission",
+          "before": "Admission precedes care/benefits.",
+          "after": "Care/benefits immediately precede admission in Slovak Home, English Home and paid lead."
+        }
+      ],
+      "retained": [
+        "Unchanged form, analytics, health copy, maps, existing route differences, responsive geometry and full required checks."
+      ],
+      "isolation": {
+        "strategy": "not-stateful",
+        "evidence": "Read-only sequence assertions on the same DOM; no extra click, submit or persistent state."
+      }
     }
   ]
 }

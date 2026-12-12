@@ -88,10 +88,10 @@ function Index() {
         <About homeLayout />
         <DaycarePhotoCarousel />
         <HomePuppyPerspective />
+        <Care showEmbeddedFriendship={false} showInterest={false} showContextFaq={false} homeCombined />
         <Requirements homeCards contactSource="home_requirements_interest" />
         <FriendshipApplication />
         <Gallery homeMosaic />
-        <Care showEmbeddedFriendship={false} showInterest={false} showContextFaq={false} homeCombined />
         <Faq homeLayout />
         <ProductSection />
         <Partners />

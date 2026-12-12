@@ -615,8 +615,8 @@ export function AriaPreviewPage() {
           {paidVisitForm}
           {caretakersSection}
           {puppyChecker}
-          {conditionsSection}
           {benefitsSection}
+          {conditionsSection}
           <AriaMosaicGallery paidLead />
           {friendshipSection}
           {campaignFaqSection}
