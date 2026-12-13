@@ -67,7 +67,7 @@ const FAQ = [
 
 const PUPPY_HERO_PHOTOS = [
   { src: puppyHeroAria, alt: "Šteniatko Ária v Chvostíkove", width: 960, height: 1280, objectPosition: "50% 33%", filter: "brightness(1.07) saturate(1.16)" },
-  { src: puppyHeroGael, alt: "Gael a Rocky v Chvostíkove", width: 960, height: 1280, objectPosition: "50% 4%", filter: "saturate(1.18)" },
+  { src: puppyHeroGael, alt: "Gael a Rocky v Chvostíkove", width: 960, height: 1280, objectPosition: "50% 2%", filter: "saturate(1.18)" },
 ];
 
 const PUPPY_REVIEW_NAMES = ["Ján & Max", "Dominika & Eros"];
@@ -204,6 +204,7 @@ function PuppyDaycarePage() {
         requirementsSectionId="puppy-first-visit"
         leadChat
         compactPricingLauncher
+        useRefinedBubbles
         sectionNavigation
         portraitSrc={leadAriaHead}
         hidePuppyQuestion
@@ -234,11 +235,10 @@ function PuppyDaycarePage() {
                     aria-label={"Zobraziť fotografiu: " + photo.alt} onClick={() => setHeroPhotoOpen(index)}
                     style={{ height: "var(--puppy-photo-height, clamp(112px, min(36vw, 26svh), 260px))" }}
                     className="relative min-w-0 overflow-hidden rounded-[20px] bg-secondary shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral">
-                    {index === 1 && <span aria-hidden="true" className="absolute inset-0 scale-110 bg-cover bg-top blur-lg" style={{ backgroundImage: `url("${photo.src}")` }} />}
                     <img src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} loading="eager"
                       fetchPriority={index === 0 ? "high" : "auto"} decoding="async"
                       style={{ objectPosition: photo.objectPosition, filter: photo.filter,
-                        ...(index === 1 ? { left: "5%", width: "95%", maskImage: "linear-gradient(to right, transparent, black 2px)" } : {}) }}
+                        ...(index === 1 ? { transform: "scale(1.07)", transformOrigin: "48% 10%" } : {}) }}
                       className="absolute inset-0 size-full object-cover" />
                   </button>
                 ))}
@@ -259,8 +259,14 @@ function PuppyDaycarePage() {
         <Reviews reviews={PUPPY_REVIEWS} variant="lead" reviewGroup="upper" />
 
         <HomePuppyPerspective detail={<>
-          <p>Škôlka pomáha šteniatkam spoznávať psích kamošov a získavať skúsenosti aj mimo domova. Hru, pohyb a oddych striedame podľa toho, čo šteniatko zvláda, aby sme ho nepreťažili fyzicky ani mentálne.</p>
-          <p>Škôlka je doplnok. Nenahrádza prechádzky, tréning samostatnosti ani čas strávený s vami. <strong>{PUPPY_VISIT_START}</strong> Ďalšie tempo nastavíme podľa toho, ako sa u nás cíti.</p>
+          <div>
+            <h3 className="font-display font-bold">Nové skúsenosti vlastným tempom</h3>
+            <p className="mt-1">Škôlka pomáha šteniatkam <strong>spoznávať psích kamošov</strong> a získavať skúsenosti aj mimo domova. <strong>Hru, pohyb a oddych striedame</strong> podľa toho, čo šteniatko zvláda, aby sme ho nepreťažili fyzicky ani mentálne.</p>
+          </div>
+          <div>
+            <h3 className="font-display font-bold">Ako často chodiť do škôlky?</h3>
+            <p className="mt-1">Škôlka je doplnok. <strong>Nenahrádza prechádzky, tréning samostatnosti ani čas s vami.</strong> {PUPPY_VISIT_START} Ďalšie tempo nastavíme podľa toho, ako sa u nás cíti.</p>
+          </div>
         </>} />
 
         <section id="puppy-first-visit" className="relative scroll-mt-24 overflow-hidden bg-[#91406b] py-10 text-cream sm:py-14">
@@ -275,11 +281,10 @@ function PuppyDaycarePage() {
           </div>
         </section>
 
-        <section id="puppy-pricing" className="relative scroll-mt-24 overflow-hidden bg-[#ffe7bd] py-10 sm:py-14">
+        <section id="puppy-pricing" aria-labelledby="puppy-pricing-title" className="relative scroll-mt-24 overflow-hidden bg-[#ffe7bd] py-10 sm:py-14">
           <SectionAmbientPaws />
           <div className="relative z-10 mx-auto max-w-5xl px-4">
-            <h2 className="section-title text-center text-3xl sm:text-4xl">Koľko stojí deň v škôlke?</h2>
-            <DantePricingCallout campaign />
+            <DantePricingCallout campaign headingId="puppy-pricing-title" />
             <div className="mx-auto mt-6 max-w-3xl sm:mt-8"><DaycarePricingCards campaign onInterest={(plan) => openForm(`puppy_pricing_interest_${plan}`)} /><DaycareTaxiNote campaign /></div>
           </div>
         </section>

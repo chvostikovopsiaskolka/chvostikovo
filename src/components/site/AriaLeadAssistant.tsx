@@ -79,6 +79,7 @@ export function AriaLeadAssistant({
   compactPricingLauncher = false,
   desktopRequirements = false,
   minimizeOutsideHero = false,
+  useRefinedBubbles = false,
   hidePuppyQuestion = false,
   portraitSrc = ARIA_HEAD_DATA_URI,
   portraitOnRight = false,
@@ -105,6 +106,8 @@ export function AriaLeadAssistant({
   compactPricingLauncher?: boolean;
   desktopRequirements?: boolean;
   minimizeOutsideHero?: boolean;
+  /** Reuse the approved speech design without changing when the launcher is shown. */
+  useRefinedBubbles?: boolean;
   /** Puppy landing already has the single eligibility checker in its Hero. */
   hidePuppyQuestion?: boolean;
   /** Optional approved high-resolution portrait, scoped to this route. */
@@ -117,7 +120,7 @@ export function AriaLeadAssistant({
   testMotion?: boolean;
 }) {
   const rightAlignedBubble = guidedChatPreview || portraitOnRight;
-  const refinedBubbles = leadChat && compactPricingLauncher && minimizeOutsideHero && !rightAlignedBubble;
+  const refinedBubbles = leadChat && compactPricingLauncher && (minimizeOutsideHero || useRefinedBubbles) && !rightAlignedBubble;
   const liquidFillId = "aria-liquid-" + useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const [stage, setStage] = useState<"intro" | "puppy" | "contact">("intro");
   const stageRef = useRef<"intro" | "puppy" | "contact">("intro");
@@ -727,14 +730,14 @@ export function AriaLeadAssistant({
                     {leadChat ? (
                       <>
                         <p data-aria-bubble-greeting className="rounded-[14px_14px_14px_5px] bg-white/90 px-2 py-1.5 font-display font-medium text-[#26322b] shadow-sm">
-                          {minimizeOutsideHero ? <>Ahoj, <strong className="font-bold">opýtaj sa</strong> ma, čo ťa <strong className="font-bold">zaujíma o škôlke</strong>.</> :
+                          {refinedBubbles ? <>Ahoj, <strong className="font-bold">opýtaj sa</strong> ma, čo ťa <strong className="font-bold">zaujíma o škôlke</strong>.</> :
                             <>Ahoj, volám sa <strong className="font-extrabold text-coral-dark">Aria.</strong>
                             {compactPricingLauncher ? <>{" "}<strong className="font-extrabold">Čo ťa zaujíma o škôlke?</strong></> : <>{" "}<strong className="font-extrabold sm:hidden">Čo ťa zaujíma?</strong><strong className="hidden font-extrabold sm:inline">Čo ťa zaujíma v našej škôlke?</strong></>}</>}
                         </p>
                         <div data-aria-bubble-choices className={"mt-1.5 grid gap-1.5 " + (compactPricingLauncher ? (desktopRequirements ? "grid-cols-1 lg:grid-cols-2" : "grid-cols-1") : "grid-cols-2")}>
                           <button type="button" data-aria-bubble-question="pricing" onClick={() => openChat("pricing")}
                             className="min-h-11 min-w-0 rounded-xl border border-[#b82e7f]/25 bg-white/85 px-1 py-1 text-center font-display text-[11px] font-bold leading-tight text-[#26322b] shadow-sm hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#9e336f] sm:text-xs">
-                            {minimizeOutsideHero ? <span data-aria-price-label>Aký je cenník škôlky?</span> : "Aký je cenník škôlky?"}
+                            {refinedBubbles ? <span data-aria-price-label>Aký je cenník škôlky?</span> : "Aký je cenník škôlky?"}
                           </button>
                           {(!compactPricingLauncher || desktopRequirements) && (!desktopRequirements && pastLeadHero ? (
                             <button type="button" data-aria-bubble-interest-cta aria-haspopup="dialog" onClick={openInterest}
@@ -856,7 +859,7 @@ export function AriaLeadAssistant({
         {(guidedChatPreview || leadChat) && (chatActivated || leadChat) && (
           <AriaChatBoundary open={chatOpen} onClose={closeTrackedChat}>
             <Suspense fallback={null}>
-              <AriaGuidedChat open={chatOpen} initialQuestionId={requestedChatQuestion} dockless={leadChat} compactGreeting={minimizeOutsideHero} refinedBubbles={refinedBubbles} briskTyping={compactPricingLauncher} portraitSrc={portraitSrc} hidePuppyQuestion={hidePuppyQuestion}
+              <AriaGuidedChat open={chatOpen} initialQuestionId={requestedChatQuestion} dockless={leadChat} compactGreeting={refinedBubbles} refinedBubbles={refinedBubbles} briskTyping={compactPricingLauncher} portraitSrc={portraitSrc} hidePuppyQuestion={hidePuppyQuestion}
                 trackingPrefix={trackingPrefix === "lead_landing_aria" ? "lead_landing_aria_chat" : hidePuppyQuestion ? trackingPrefix + "_chat" : "aria_preview_v3_chat"}
                 formPrefix={trackingPrefix === "lead_landing_aria" ? "lead_landing_aria_chat" : hidePuppyQuestion ? trackingPrefix + "_chat" : "aria_preview_chat"}
                 onClose={closeTrackedChat} />

@@ -9,11 +9,19 @@
 .daycare-intro__label { font-weight: 800; }
 .daycare-intro__label::before { content: ""; display: inline-block; inline-size: 5px; block-size: 5px; margin-inline-end: .42em; vertical-align: .14em; border-radius: 50%; background: #a95400; }
 .daycare-intro__emphasis { font-weight: 700; }
-[data-daycare-intro="campaign"] .daycare-intro__title img { align-self: flex-start; block-size: clamp(93px, 27vw, 146px); margin-block-start: -8px; }
+[data-daycare-intro="campaign"] .daycare-intro__title img { align-self: center; block-size: clamp(112px, 32vw, 166px); margin-block-start: -8px; }
 [data-daycare-intro="campaign"] #daycare-intro-heading { font-size: clamp(16px, 5.25vw, 34px) !important; white-space: nowrap !important; text-wrap: nowrap !important; }
 @media (min-width: 768px) {
   .daycare-intro { padding-block-end: 39px; }
   [data-daycare-intro="home"] .daycare-intro__title img { margin-block-start: -55px; }
+}
+/* The narrow layout also covers touch tablets in landscape. */
+@media (min-width: 640px) and (max-width: 1023px), (min-width: 1024px) and (max-width: 1366px) and (hover: none) and (pointer: coarse) {
+  .daycare-intro__title { align-items: center; }
+  [data-daycare-intro="campaign"] .daycare-intro__title img { block-size: clamp(158px, 22vw, 195px); }
+  [data-daycare-intro="home"] .daycare-intro__title img { align-self: center; margin-inline: auto; }
+}
+@media (min-width: 1024px) and (hover: hover), (min-width: 1024px) and (pointer: fine), (min-width: 1367px) {
   [data-daycare-intro="campaign"] { padding-block-start: 24px; }
   [data-daycare-intro="campaign"] .daycare-intro__layout { display: grid; max-inline-size: 880px; grid-template-columns: minmax(150px, 210px) minmax(0, 1fr); align-items: center; column-gap: 32px; }
   [data-daycare-intro="campaign"] .daycare-intro__title { display: contents; }

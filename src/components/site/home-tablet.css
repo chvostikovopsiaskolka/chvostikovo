@@ -1,0 +1,55 @@
+/* Slovak HOME only. The illustrated cards retain the existing DOM order. */
+@media (min-width: 640px) and (max-width: 1023px) {
+  body.site-brand:has(#prva-navsteva) #top .home-hero-cta {
+    max-inline-size: 342px;
+  }
+  body.site-brand:has(#prva-navsteva) #top .home-hero-cta [data-home-hero-interest-cta] {
+    white-space: nowrap !important;
+    overflow-wrap: normal;
+    font-size: clamp(15px, 2.45vw, 18px);
+  }
+  #podmienky [data-requirements-first-visit] {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 768px) {
+  /* The first text cell is intentionally empty in step 3: its body
+     shares the same baseline as the body of steps 1 and 2. */
+  #prva-navsteva [data-first-visit-step] h3 {
+    align-items: start;
+    min-block-size: 2lh;
+  }
+  #prva-navsteva [data-first-visit-step] h3 > [data-first-visit-number] {
+    margin-block-start: -1px;
+  }
+  @supports (grid-template-rows: subgrid) {
+    #prva-navsteva ol:has(> [data-first-visit-step]) { grid-template-rows: auto auto auto 1fr; row-gap: 0; }
+    #prva-navsteva [data-first-visit-step] {
+      display: grid;
+      grid-row: 1 / span 4;
+      grid-template-rows: subgrid;
+      align-items: start;
+    }
+    #prva-navsteva [data-first-visit-step] h3 { grid-row: 2; min-block-size: 0; }
+    #prva-navsteva [data-first-visit-step] h3 + div { display: contents; }
+    #prva-navsteva [data-first-visit-step] h3 + div > p { grid-row: 4; margin-block: 0; padding-block-start: 8px; }
+    #prva-navsteva [data-first-visit-step] h3 + div > p:has(> strong:only-child):not(:last-child) { grid-row: 3; }
+  }
+  @supports not (grid-template-rows: subgrid) {
+    #prva-navsteva [data-first-visit-step] h3 + div > p:first-child:not(:last-child) { min-block-size: 2.8em; }
+    #prva-navsteva [data-first-visit-step="3"] h3 + div { padding-block-start: calc(2.8em + 8px); }
+  }
+}
+@media (min-width: 640px) {
+  #cennik[data-home-pricing] [data-home-taxi] {
+    width: min(100%, clamp(24rem, 55vw, 32rem));
+    min-block-size: 116px;
+    padding-inline: clamp(16px, 2.6vw, 22px) 50%;
+  }
+  #cennik[data-home-pricing] [data-home-taxi] img {
+    width: 49%;
+    right: 2%;
+    bottom: 4%;
+  }
+  .mobile-dock[data-sk-home-dock] [data-dock-visit-mobile] > span { display: inline !important; }
+}

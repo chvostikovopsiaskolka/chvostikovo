@@ -2571,7 +2571,7 @@ main[data-marketing-section-rhythm="refined"] :is(h1, h2, h3, h4, h5, h6):not(:w
  .form-dialog[data-visit-sheet]{top:auto;bottom:0;left:0;right:0;max-height:90svh;border-radius:24px 24px 0 0;padding-bottom:max(18px,env(safe-area-inset-bottom));}
 }
 
-/* Conversation styling, scoped to the approved campaign launcher and its chat. */
+/* Shared opt-in conversation styling for the campaign and puppy launchers. */
 [data-aria-refined-bubbles] {
   --aria-message-fill: #f1e5e2;
   --aria-question-fill: #eed2e4;
@@ -2579,7 +2579,8 @@ main[data-marketing-section-rhythm="refined"] :is(h1, h2, h3, h4, h5, h6):not(:w
 [data-aria-refined-bubbles] [data-aria-bubble-greeting] {
   position: relative; background: var(--aria-message-fill); box-shadow: none;
 }
-.lead-brand-live:not([data-puppy-landing]) [data-aria-refined-bubbles] [data-aria-bubble-question="pricing"]:has([data-aria-price-label]) {
+.lead-brand-live:not([data-puppy-landing]) [data-aria-refined-bubbles] [data-aria-bubble-question="pricing"]:has([data-aria-price-label]),
+.lead-brand-live[data-puppy-landing] [data-aria-refined-bubbles] [data-aria-bubble-question="pricing"]:has([data-aria-price-label]) {
   background: transparent; border-color: transparent; box-shadow: none; padding-inline: 5px;
 }
 [data-aria-refined-bubbles] [data-aria-price-label] {
@@ -2601,4 +2602,12 @@ main[data-marketing-section-rhythm="refined"] :is(h1, h2, h3, h4, h5, h6):not(:w
 }
 [data-aria-refined-bubbles] :is([data-aria-price-label], [data-aria-chat-turn="person"] > [data-aria-turn-bubble])::after {
   left: auto; right: -4px; transform: scaleX(-1);
+}
+
+/* Fit the refined puppy launcher without inheriting the paid scroll behavior. */
+[data-puppy-landing] [data-aria-refined-bubbles] [data-aria-speech] {
+  --puppy-aria-greeting-size: clamp(.625rem, 2.9vw, .875rem);
+}
+[data-puppy-landing] [data-aria-refined-bubbles] [data-aria-bubble-greeting] {
+  font-size: var(--puppy-aria-greeting-size);
 }

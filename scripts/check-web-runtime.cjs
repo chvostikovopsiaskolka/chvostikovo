@@ -1066,6 +1066,7 @@ async function assertDaycarePricingBenefits(dante,route) {
 
 async function assertPublicPricingDesign(page,route,width) {
   const applies=route==='/'||route==='/psia-skolka-kosice/';
+  const compactHeading=applies||route==='/psia-skolka-pre-steniatka/';
   const section=page.locator(route==='/'?'#cennik':route==='/psia-skolka-kosice/'?'#lead-pricing':route.startsWith('/en/')?'#pricing':'#puppy-pricing');
   const actual=await section.evaluate(el=>{
     const pass=el.querySelector('.daycare-price-card[data-plan="pass"]'),single=el.querySelector('.daycare-price-card[data-plan="single"]');
@@ -1089,10 +1090,10 @@ async function assertPublicPricingDesign(page,route,width) {
     };
   });
   const head=actual.head;
-  if((applies && (actual.pawOverlap < 12 || actual.pawOverlap > 30)) || actual.approved!==applies||actual.fill!==(applies?'rgb(255, 225, 190)':'rgb(255, 164, 20)')||actual.frame!==applies||
+  if((compactHeading && (actual.pawOverlap < 12 || actual.pawOverlap > 30)) || actual.approved!==applies||actual.fill!==(applies?'rgb(255, 225, 190)':'rgb(255, 164, 20)')||actual.frame!==applies||
      actual.amount!==(applies?'rgb(112, 48, 84)':'rgb(255, 255, 255)')||actual.single!=='rgb(255, 250, 241)'||
      actual.ribbon!=='rgb(184, 46, 127)'||!actual.aligned||
-     (applies?(!head||!head.label||head.text!=='Koľko stojí deň v škôlke?'||!head.fits||head.size<15||
+     (compactHeading?(!head||!head.label||head.text!=='Koľko stojí deň v škôlke?'||!head.fits||head.size<15||
        head.lines<1||head.lines>(width>=375?1:2)||width>=640&&Math.abs(head.desktopEdge)>3):!!head))
     throw Error('Pricing art or approved card finish '+route+' '+width+': '+JSON.stringify(actual));
 }
@@ -1235,7 +1236,7 @@ async function assertFirstVisitJourney(browser, engine) {
         if(order.review!=='recenzie'||order.perspective!=='puppy-perspective'||order.price!=='puppy-pricing'||order.lowerReview!=='recenzie-dalsie'||order.benefits!=='puppy-benefits'||!order.noteOutside||!order.faqBeforeContact)
           throw Error('Puppy first-visit hierarchy '+JSON.stringify(order));
         if((await intro.locator('strong').textContent())!=='platné očkovanie'||!/(štyroch mesiacov)/.test(await intro.textContent())||
-          await note.locator('h2').textContent()!=='Náš pohľad na šteniatko v škôlke'||!await note.getByAltText('Falco ako šteniatko',{exact:true}).count()||
+          await note.locator('h2').textContent()!=='Náš pohľad na šteniatko v škôlke'||await note.locator('h3').count()!==2||await note.locator('p strong').count()!==3||!await note.getByAltText('Falco ako šteniatko',{exact:true}).count()||
           /(očkovan|2 mesiace)/i.test(await page.locator('#puppy-pricing').textContent())||
           await section.locator('[data-puppy-visit-check]').count())throw Error('Puppy vaccine copy, nonduplicated pricing and checker');
         await page.locator('#puppy-faq summary').first().click();
@@ -1628,7 +1629,7 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
         locationLayout:(()=>{const e=document.querySelector('#aria-mosaic [data-daycare-location-copy]');const p=e.querySelectorAll('p')[1];return p.textContent.trim().endsWith('autoumyvárke.')&&!e.textContent.includes('bezplatné parkovisko')&&getComputedStyle(p).whiteSpace==='pre-line'&&(innerWidth<1024||Math.abs(e.getBoundingClientRect().width-(e.parentElement.clientWidth-32))<2);})(),
         headingTwoLines:(()=>{const display=document.querySelector('[data-lead-title-display]'),flow=document.querySelector('[data-lead-title-flow]'),h=flow.closest('h1');if(flow.firstChild.textContent.trim()!=='Vy do práce,'||flow.querySelector('span').textContent!=='váš psík za kamošmi do škôlky'||getComputedStyle(flow).color!=='rgb(184, 46, 127)')return false;if(getComputedStyle(flow).fontSize!==getComputedStyle(flow.querySelector('span')).fontSize)return false;if(innerWidth<1024)return getComputedStyle(display).display==='none'&&getComputedStyle(flow.querySelector('span')).color==='rgb(169, 84, 0)';const accent=flow.querySelector('span'),range=document.createRange();range.selectNode(flow.firstChild);const first=[...range.getClientRects()].filter(r=>r.width>0&&r.height>0);range.selectNodeContents(accent);const second=[...range.getClientRects()].filter(r=>r.width>0&&r.height>0);const b=h.getBoundingClientRect();return getComputedStyle(display).display==='none'&&getComputedStyle(flow).opacity==='1'&&getComputedStyle(accent).color==='rgb(169, 84, 0)'&&first.length>0&&second.length>0&&[first,second].every(rs=>new Set(rs.map(r=>Math.round(r.top))).size===1&&rs.every(r=>r.left>=b.left-1&&r.right<=b.right+1))&&second[0].top>first[0].top;})(),
         headingGeometry:(()=>{const d=document.querySelector('[data-lead-title-display]'),f=document.querySelector('[data-lead-title-flow]'),h=d.closest('h1');if(innerWidth<1024)return null;return {font:getComputedStyle(d).fontSize,heading:h.getBoundingClientRect().toJSON(),flow:f.getBoundingClientRect().toJSON(),display:d.getBoundingClientRect().toJSON(),scrollHeight:d.scrollHeight,clientHeight:h.clientHeight,lines:[...d.children].map(n=>{const r=document.createRange();r.selectNodeContents(n);return [...r.getClientRects()].map(x=>x.toJSON())})};})(),
-        introSection:(()=>{const intro=document.querySelector('[data-daycare-intro="campaign"]'), h=intro?.querySelector('h2'), spans=h?.querySelectorAll('span');return intro?.nextElementSibling?.id==='lead-first-visit'&&intro.querySelectorAll('li').length===3&&intro.querySelectorAll('.daycare-intro__emphasis').length===6&&Number(getComputedStyle(intro.querySelector('ul')).fontWeight)<Number(getComputedStyle(intro.querySelector('.daycare-intro__emphasis')).fontWeight)&&Number(getComputedStyle(intro.querySelector('.daycare-intro__emphasis')).fontWeight)<Number(getComputedStyle(intro.querySelector('.daycare-intro__label')).fontWeight)&&h.textContent.trim()==='Miesto, ktoré si váš psík zamiluje'&&h.scrollWidth<=h.clientWidth+1&&getComputedStyle(h).textAlign==='center'&&(()=>{const photo=intro.querySelector('img').getBoundingClientRect(),list=intro.querySelector('ul').getBoundingClientRect(),heading=h.getBoundingClientRect();return innerWidth>=768?photo.right<=list.left:photo.bottom<=heading.top&&heading.bottom<=list.top&&Math.abs(photo.left-heading.left)<3;})()&&Math.abs(spans[0].getBoundingClientRect().top-spans[1].getBoundingClientRect().top)<1;})(),
+        introSection:(()=>{const intro=document.querySelector('[data-daycare-intro="campaign"]'), h=intro?.querySelector('h2'), spans=h?.querySelectorAll('span');return intro?.nextElementSibling?.id==='lead-first-visit'&&intro.querySelectorAll('li').length===3&&intro.querySelectorAll('.daycare-intro__emphasis').length===6&&Number(getComputedStyle(intro.querySelector('ul')).fontWeight)<Number(getComputedStyle(intro.querySelector('.daycare-intro__emphasis')).fontWeight)&&Number(getComputedStyle(intro.querySelector('.daycare-intro__emphasis')).fontWeight)<Number(getComputedStyle(intro.querySelector('.daycare-intro__label')).fontWeight)&&h.textContent.trim()==='Miesto, ktoré si váš psík zamiluje'&&h.scrollWidth<=h.clientWidth+1&&getComputedStyle(h).textAlign==='center'&&(()=>{const photo=intro.querySelector('img').getBoundingClientRect(),list=intro.querySelector('ul').getBoundingClientRect(),heading=h.getBoundingClientRect();const desktop=matchMedia('(min-width: 1024px) and (hover: hover), (min-width: 1024px) and (pointer: fine), (min-width: 1367px)').matches;return desktop?photo.right<=list.left:photo.bottom<=heading.top+1&&heading.bottom<=list.top&&Math.abs((photo.left+photo.right-heading.left-heading.right)/2)<3&&photo.height>=110;})()&&Math.abs(spans[0].getBoundingClientRect().top-spans[1].getBoundingClientRect().top)<1;})(),
         hoursRemoved:!document.querySelector('[data-lead-hero-hours]'),
         pairedBenefits:(()=>{const rows=[...document.querySelectorAll('[data-lead-benefits] > article')];return rows.length===3&&rows.every((e,i)=>{const image=e.querySelector('img').getBoundingClientRect(),text=e.querySelector('div').getBoundingClientRect();return image.right<text.left&&(!i||e.getBoundingClientRect().top>rows[i-1].getBoundingClientRect().bottom);});})(),
         cards:(()=>{const els=[...document.querySelectorAll('#lead-pricing [data-lead-price-card]')];const [a,b]=els.map(el=>el.getBoundingClientRect());const taxi=box('#lead-pricing [data-aria-taxi]');return els.length===2&&Math.abs(a.top-b.top)<2&&Math.abs(a.bottom-b.bottom)<2&&taxi.top>a.bottom&&Math.abs((taxi.left+taxi.right-a.left-b.right)/2)<3&&(innerWidth<640 || (innerWidth<1024 ? taxi.width<=Math.max(a.width,b.width)+6 : taxi.width>a.width+15 && taxi.width< b.right-a.left))&&els.every(e=>e.querySelector('[data-daycare-price-cta]')?.getBoundingClientRect().height>=44);})(),
@@ -2243,7 +2244,7 @@ async function assertCompactDockRow(page, expected, desktop=false) {
 }
 
 async function assertCompactHomeMenu(page,en) {
-  await assertCompactDockRow(page,en?['Home','Prices','Contact','FAQ','More']:['Domov','Cenník','Dohodnite si bezplatnú úvodnú návštevu','Kontakt','Viac']);
+  await assertCompactDockRow(page,en?['Home','Prices','Contact','FAQ','More']:['Domov','Cenník','Bezplatná úvodná návšteva','Kontakt','Viac']);
   const crop=await page.locator('[data-home-hero-photo] img').evaluateAll(imgs=>imgs.map(img=>getComputedStyle(img).objectPosition));
   if(crop.join('|')!=='50% 0%|50% 50%')throw new Error('Only the collies photo should use the top-biased crop: '+crop.join('|'));
   if(await page.locator('[data-home-hero-phone]').count())throw new Error('Duplicate mobile Hero phone');
@@ -3668,14 +3669,18 @@ async function assertPuppyHeroPortraits(page) {
   const pictures=await page.locator(selector).evaluateAll(images=>images.map(img=>({
     src:img.currentSrc,alt:img.alt,width:img.naturalWidth,height:img.naturalHeight,position:getComputedStyle(img).objectPosition,filter:getComputedStyle(img).filter,
     inset:(img.getBoundingClientRect().left-img.parentElement.getBoundingClientRect().left)/img.parentElement.clientWidth,
+    coverage:img.getBoundingClientRect().right>=img.parentElement.getBoundingClientRect().right-1 &&
+      img.getBoundingClientRect().top<=img.parentElement.getBoundingClientRect().top+1 &&
+      img.getBoundingClientRect().bottom>=img.parentElement.getBoundingClientRect().bottom-1,
+    transform:getComputedStyle(img).transform, mask:getComputedStyle(img).maskImage,
   })));
   const expected=[
     {alt:'Šteniatko Ária v Chvostíkove',position:'50% 33%',filter:'brightness(1.07) saturate(1.16)',digest:'8ee0ec51df4aeb7cf680945ab5f404cde2e82c7f5644ad77522beda09eb91bba'},
-    {alt:'Gael a Rocky v Chvostíkove',position:'50% 4%',filter:'saturate(1.18)',digest:'beb5ed41c26798bd8c2811c5a5dde03fcc2f31c433440d7c6afee8488b3a15b2'},
+    {alt:'Gael a Rocky v Chvostíkove',position:'50% 2%',filter:'saturate(1.18)',digest:'beb5ed41c26798bd8c2811c5a5dde03fcc2f31c433440d7c6afee8488b3a15b2'},
   ];
   for(const [index,picture] of pictures.entries()){
     const valid=expected[index],file=new URL(picture.src);
-    if(file.origin!==new URL(page.url()).origin||picture.alt!==valid.alt||picture.position!==valid.position||picture.filter!==valid.filter||picture.width!==960||picture.height!==1280||Math.abs(picture.inset-(index===1?.05:0))>.012)
+    if(file.origin!==new URL(page.url()).origin||picture.alt!==valid.alt||picture.position!==valid.position||picture.filter!==valid.filter||picture.width!==960||picture.height!==1280||Math.abs(picture.inset-(index===1?-.0336:0))>.012||!picture.coverage||picture.mask!=='none'||(index===1&&!picture.transform.startsWith('matrix(1.07')))
       throw Error('Approved puppy portrait metadata, order or framing changed: '+JSON.stringify(picture));
     const response=await page.request.get(file.href);
     if(!response.ok()||createHash('sha256').update(await response.body()).digest('hex')!==valid.digest)
@@ -5880,10 +5885,13 @@ async function assertReviewCandidate(browser,engine){
                 const [a,b] = photos.map(el => el.getBoundingClientRect());
                 const title = root.querySelector('h1').getBoundingClientRect();
                 const checker = root.querySelector('#aria-puppy-check [data-puppy-checker-callout=monty]').getBoundingClientRect();
+                const question=root.querySelector('[data-puppy-checker-callout=monty] h2'), bubble=question.parentElement.getBoundingClientRect();
+                const textRange=document.createRange();textRange.selectNodeContents(question);
+                const montyFits=[...textRange.getClientRects()].filter(r=>r.width>0).every(r=>r.left>=bubble.left+3&&r.right<=bubble.right-3);
                 const second = root.querySelector('[data-puppy-title-second]');
                 const service=root.querySelector('[data-aria-service-badge]');
                 const speech=document.querySelector('[data-aria-guide] [data-aria-message]').getBoundingClientRect();
-                const designEvidence = { noPills:!root.querySelector('[data-puppy-hero-pills],[data-lead-hero-pill]'), titleGap:parseFloat(getComputedStyle(second).marginTop), titleSize:parseFloat(getComputedStyle(root.querySelector('h1')).fontSize), noRepeatedServiceBadge:!service, checkerHeadingPresent:!!root.querySelector('#aria-puppy-check [data-puppy-checker-callout=monty] h2') };
+                const designEvidence = { noPills:!root.querySelector('[data-puppy-hero-pills],[data-lead-hero-pill]'), titleGap:parseFloat(getComputedStyle(second).marginTop), titleSize:parseFloat(getComputedStyle(root.querySelector('h1')).fontSize), noRepeatedServiceBadge:!service, checkerHeadingPresent:montyFits };
                 const design = designEvidence.noPills&&designEvidence.titleGap>=7&&designEvidence.titleSize<=29&&designEvidence.noRepeatedServiceBadge&&designEvidence.checkerHeadingPresent;
                 const clearsAria=speech.top>=0&&speech.bottom<=innerHeight+1;
                 return {design,designEvidence,clearsAria,count:photos.length, sameRow:!!a&&!!b&&Math.abs(a.top-b.top)<2&&Math.abs(a.height-b.height)<2,
@@ -6025,7 +6033,9 @@ async function assertReviewCandidate(browser,engine){
 
             const puppyGreeting=aria.locator('[data-aria-bubble-greeting]');
             await puppyGreeting.waitFor({state:'visible'});
-            if((await puppyGreeting.innerText()).replace(/\s+/g,' ').trim()!=='Ahoj, volám sa Aria. Čo ťa zaujíma o škôlke?'||
+            if((await puppyGreeting.innerText()).replace(/\s+/g,' ').trim()!=='Ahoj, opýtaj sa ma, čo ťa zaujíma o škôlke.'||
+               !(await aria.getAttribute('data-aria-refined-bubbles'))||
+               await aria.locator('[data-aria-price-label]').count()!==1||
                await aria.locator('[data-aria-bubble-question]').count()!==1||
                await aria.locator('[data-aria-bubble-question="pricing"]').count()!==1)
               throw new Error('Puppy welcome keeps the question and one pricing shortcut');
@@ -6149,6 +6159,33 @@ async function assertReviewCandidate(browser,engine){
           // Shared Slovak Hero CTA: approved home single interest CTA; other routes retain their pair.
           // Layout regression 320/375/390/1440 in Chromium and Safari WebKit.
           if (!bellaris && ['/', '/psia-skolka-kosice/', '/strazenie-psov-kosice/'].includes(url.pathname) && !isAriaPage) {
+            if (url.pathname === '/') {
+              await page.setViewportSize({width:820,height:900});
+              const tablet=await page.evaluate(async () => {
+                await document.fonts.ready;
+                const box=el=>el.getBoundingClientRect();
+                const align=values=>Math.max(...values)-Math.min(...values)<2;
+                const steps=[...document.querySelectorAll('#prva-navsteva [data-first-visit-step]')];
+                const rows=selector=>steps.flatMap(step=>[...step.querySelectorAll(selector)].map(el=>box(el).top));
+                const cta=document.querySelector('#top [data-home-hero-interest-cta]');
+                const range=document.createRange(); range.selectNodeContents(cta);
+                const rects=[...range.getClientRects()].filter(r=>r.width>0&&r.height>0);
+                const ctaBounds=box(cta);
+                const requirement=document.querySelector('#podmienky [data-requirements-first-visit]');
+                const taxi=document.querySelector('#cennik [data-home-taxi]');
+                const car=box(taxi.querySelector('img')),card=box(taxi);
+                const intro=document.querySelector('[data-daycare-intro="home"]');
+                const dog=box(intro.querySelector('img')),heading=box(intro.querySelector('h2')),section=box(intro);
+                return {intro:dog.bottom<=heading.top+1&&Math.abs((dog.left+dog.right-section.left-section.right)/2)<2,
+                  hero:rects.length>0&&align(rects.map(r=>r.top))&&rects.every(r=>r.left>=ctaBounds.left&&r.right<=ctaBounds.right-20),
+                  rows:steps.length===3&&align(rows('[data-first-visit-number]'))&&align(rows('h3 span:last-child'))&&
+                    align(rows('h3 + div > p:last-child'))&&rows('h3 + div > p:not(:last-child)').length===2&&align(rows('h3 + div > p:not(:last-child)')),
+                  requirement:Math.abs(box(requirement).width-box(requirement.parentElement).width)<2,
+                  taxi:card.width>=440&&car.width>=card.width*.47&&car.right<=card.right,
+                  viewport:document.documentElement.scrollWidth<=innerWidth+2};
+              });
+              if(Object.values(tablet).some(value=>!value))throw new Error('Home tablet layout at 820px: '+JSON.stringify(tablet));
+            }
             for (const width of [320, 375, 390, 1440]) {
               await page.setViewportSize({ width, height: width >= 1024 ? 900 : 844 });
               const hero = page.locator('section.hero-safe-top').first();
@@ -6315,7 +6352,8 @@ async function assertReviewCandidate(browser,engine){
                     passApricot:(()=>{const s=getComputedStyle(document.querySelector('[data-home-price-card="pass"]'));return s.backgroundColor==='rgb(255, 225, 190)'&&s.boxShadow.includes('rgb(255, 164, 20) 0px 0px 0px 3px inset');})(),
                     taxiCentered:!!taxi&&taxi.getBoundingClientRect().top>=prices.bottom+7&&/5\s*€\s*\/ jazda/.test(taxi.textContent)&&
                       !!taxi.querySelector('img[src*="dante-dog-taxi"]')&&Math.abs((taxi.getBoundingClientRect().left+taxi.getBoundingClientRect().right-prices.left-prices.right)/2)<2&&
-                      (innerWidth<640 || (innerWidth<1024 ? taxi.getBoundingClientRect().width<=cards[0].width+6 : taxi.getBoundingClientRect().width>cards[0].width+15 && taxi.getBoundingClientRect().width<prices.width)),
+                      (innerWidth<640 || (taxi.getBoundingClientRect().width>=384 && taxi.getBoundingClientRect().width<=513 && taxi.getBoundingClientRect().width<prices.width &&
+                        taxi.querySelector('img').getBoundingClientRect().width>=taxi.getBoundingClientRect().width*.47)),
                     compactIncludedHeading:[...document.querySelectorAll('#cennik [data-daycare-included] h4')].length===2,
                     aboutExpanded:!document.querySelector('#o-nas summary') && !!aboutText?.querySelector('strong') && aboutHeading.scrollWidth<=aboutHeading.clientWidth+2 &&
                       getComputedStyle(aboutText).textAlign==='left' && parseFloat(getComputedStyle(aboutText).fontSize)===16 && aboutText.getBoundingClientRect().width<=812,

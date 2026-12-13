@@ -1,3 +1,4 @@
+import "@/components/site/home-tablet.css";
 import { DaycareIntro } from "@/components/site/DaycareIntro";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
