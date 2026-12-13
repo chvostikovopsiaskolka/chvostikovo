@@ -1,16 +1,16 @@
 {
   "version": 1,
-  "base": "89cabb4fa49646b34b216cf10052f55f027522b4",
-  "fingerprint": "348ad8ef1f45ab6a2dc5ae7f9c8949d4cd66bffc0332e81146e8be01f7981267",
+  "base": "a035b14c0f8a1a90bdc32c3a8c4994feecb9b3d6",
+  "fingerprint": "03393b35025d3117e7f5273b8353cb21b96668192127cfc9e09663b460b4bfd6",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Existing Bellin pilot only; two existing browser fixtures cover fixed profile, transparent navigation, narrow date, owner collapse and yellow vaccine presentation. Preserve health data, consent, capacity, reservations, vaccination submission, regular accounts and both browsers. Exact first CI found the pilot date input had been reduced below the existing minimum tap area. Restore the native 44px birth-date field within its allocated row, offset only the photo overlay starting point to preserve the same total portrait size, and rerun the real single-vaccine fixture in both engines without changing its assertions.",
+  "scopeEvidence": "Same Bellin pilot gate. Scope: fixed brand header, embedded pass, four destinations and carousel layout for notices, current bookings and individual vaccinations. Unread priority uses existing read receipts only. Keep full customer suite for shared code; retain underlying booking/tray/transport/cancel, notice and health workflows and ordinary-account checks.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
-    "snapshotSha": "1457c22a00c058e8c03afc1774ee36be5180d386",
-    "route": "no_route",
-    "fallbackReason": "Connector returned no_route for Bella visual refinements; use the current canonical PWA release and vaccination contracts.",
+    "snapshotSha": "0fbf50f43a67b562b64ec6023c69095171218569",
+    "route": "ambiguous",
+    "fallbackReason": "Mixed booking, announcements and vaccination route is ambiguous. Follow current STABILITY.md, QA-SCOPE-01 and the existing pilot entry point; retain full coverage.",
     "applied": [
       {
         "reference": "QA-SCOPE-01 / exact candidate",
@@ -147,16 +147,16 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "2075aa59e085e0b4b5d2b4d080e473f7b3fd7eea590e228f6a584ae30a3fe843",
+      "digest": "77814096c0e8d0ddbeb92363ee7176cce0d693544adf518ae2ff523f53d3d251",
       "status": "updated",
       "evidence": "Named existing assertions updated to the approved visual behavior; existing interactions and protected paths retained.",
-      "approvedContract": "Portrait stays pinned, content travels under the floating dock, identity data align without boxes, and affected pilot visual states remain usable.",
+      "approvedContract": "Compact orange pinned profile and pass; booking cards show real status and actions inline; unread notice priority; existing passport opened via dock and three vaccines show as carousel with existing left cutouts.",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "Bellin layout and profile interactions",
-          "before": "Portrait scrolled with dashboard; dock had an opaque surface and the passport used individual identity boxes.",
-          "after": "Portrait stays pinned, content travels under the floating dock, identity data align without boxes, and affected pilot visual states remain usable."
+          "scenario": "Bellin overview, four dock destinations and passport carousel",
+          "before": "Large standalone profile, separate reservations tab, one preview booking and vertical vaccine cards.",
+          "after": "Compact orange pinned profile and pass; booking cards show real status and actions inline; unread notice priority; existing passport opened via dock and three vaccines show as carousel with existing left cutouts."
         }
       ],
       "retained": [
@@ -169,16 +169,16 @@
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
-      "digest": "e1a7e3d9eb4d6d16785a4b441976e6cb9230574ef37e89cde6b8c4e53659094c",
+      "digest": "b386e03770bb2f1fb15ef2600a265bbe8a2dc10c89e8374d7c297e4d4d50bfa4",
       "status": "updated",
       "evidence": "Named existing assertions updated to the approved visual behavior; existing interactions and protected paths retained.",
-      "approvedContract": "Portrait stays pinned, content travels under the floating dock, identity data align without boxes, and affected pilot visual states remain usable.",
+      "approvedContract": "Compact orange pinned profile and pass; booking cards show real status and actions inline; unread notice priority; existing passport opened via dock and three vaccines show as carousel with existing left cutouts.",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "Bellin layout and profile interactions",
-          "before": "Portrait scrolled with dashboard; dock had an opaque surface and the passport used individual identity boxes.",
-          "after": "Portrait stays pinned, content travels under the floating dock, identity data align without boxes, and affected pilot visual states remain usable."
+          "scenario": "Bellin overview, four dock destinations and passport carousel",
+          "before": "Large standalone profile, separate reservations tab, one preview booking and vertical vaccine cards.",
+          "after": "Compact orange pinned profile and pass; booking cards show real status and actions inline; unread notice priority; existing passport opened via dock and three vaccines show as carousel with existing left cutouts."
         }
       ],
       "retained": [
@@ -341,9 +341,25 @@
     },
     {
       "path": "tests/customer-passport-single-vaccine-browser.mjs",
-      "digest": "90be06a38f1374e6d3a4a22d627bb249fb410e389f3fe5a9bc5fa5892bd5f655",
-      "status": "current",
-      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
+      "digest": "9a45a12ae38dd04b0b5c4896ed6ae1fbe44a7cd6c6ba14119ca93a21b42768e5",
+      "status": "updated",
+      "evidence": "Named existing assertions updated to the approved visual behavior; existing interactions and protected paths retained.",
+      "approvedContract": "Compact orange pinned profile and pass; booking cards show real status and actions inline; unread notice priority; existing passport opened via dock and three vaccines show as carousel with existing left cutouts.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Bellin overview, four dock destinations and passport carousel",
+          "before": "Large standalone profile, separate reservations tab, one preview booking and vertical vaccine cards.",
+          "after": "Compact orange pinned profile and pass; booking cards show real status and actions inline; unread notice priority; existing passport opened via dock and three vaccines show as carousel with existing left cutouts."
+        }
+      ],
+      "retained": [
+        "Original checks for workflow, account isolation, health records and unmodified data and submission behavior."
+      ],
+      "isolation": {
+        "strategy": "after-existing",
+        "evidence": "Retains original isolated contexts and checks on the same permitted test screens without production writes."
+      }
     },
     {
       "path": "tests/customer-polish-v396-browser.cjs",
