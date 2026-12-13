@@ -1,44 +1,43 @@
 {
   "version": 2,
-  "base": "12f8a28074a82c8f7eb2ba8e200c9c4446209ffa",
-  "fingerprint": "540f22f16ee799f51b5f6f47ff5840a9b7d66cb71e73146376704ad1d23f56aa",
+  "base": "22fad00ebd8623481c1b90ff905d532174b5f305",
+  "fingerprint": "7e387c55d45142bf4ca537fad0988426ff99bf86d8dc6fef0948a2af278e88cd",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Only shared introduction markup and existing included-pricing benefits receive the one visual marker. No change to care, buttons, forms, prices or tracking; unknown and shared consumers keep full gates.",
+  "scopeEvidence": "Slovak HOME only, phone unaffected, presentational CSS and browser geometry coverage; prices, CTA, flow, section order, data and tracking stay unchanged.",
   "context": {
-    "source": "github-fallback",
+    "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "6acc1811daeab6d0cb60a6bbf3cf6cc9f4f007c5",
-    "route": "no_route",
-    "fallbackReason": "Connector returned no matching route for shared responsive visual checks. Use Chvostikovo project rules and canonical release/QA contracts.",
+    "snapshotSha": "59fbc503e8b58687899f824e6cba6f3ae45d05f1",
+    "route": "CHV-WEB-REVIEWS",
     "applied": [
       {
-        "reference": "Chvostikovo public web / QA-SCOPE-01",
-        "decision": "Reuse intro/pricing components for HOME, LEAD, Puppy and EN without widening eligibility or adding sections; preserve both engines and verify the absence of markers in care."
+        "reference": "Review layout route and QA-SCOPE-01",
+        "decision": "Use existing tablet Home overrides, shared pricing art remains unchanged, verify original review hit controls and unchanged taxi price without form interactions."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "40c06a15fe32abadac2afbde713c3087666c47d5f2da1911d08d8932c999a9bb",
+      "digest": "e9c6de02f9b6925536ab47d8033a52bd466c3551cbcfaea10afa67f28364b807",
       "status": "updated",
-      "evidence": "At each existing public pricing-design invocation verify that all 13 inclusion markers and all 3 existing intro markers render as decorative circles and no new marks appear elsewhere; preserve all existing pricing and first visit checks.",
-      "approvedContract": "Same circle check in the existing intro and included price benefits only, on all existing language and landing consumers.",
+      "evidence": "Chromium and WebKit compare control row and portrait clearance and rendered lines of taxicab description, then retain all previous assertions.",
+      "approvedContract": "Home review arrows/dots visually above the dog portrait and taxi detail at most two lines alongside art, without changing price.",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "Round orange benefit marks and negative placement guard",
-          "before": "Intro dot and plain pricing check without assertion of their shape or scope.",
-          "after": "Require decorative orange circle on every existing intro and pricing inclusion row, fitting without row overflow, with none outside the two sections."
+          "scenario": "Home review control separation and taxi description",
+          "before": "Review controls crossed the portrait by 26 CSS pixels; taxi text used four lines at 1440 px.",
+          "after": "Require clearance of at least five CSS pixels and at most two lines without touching the car at tested tablet and desktop widths."
         }
       ],
       "retained": [
-        "Prices, pass-only benefit, lead test fixtures, input behavior, consent, attribution, and mocked POST guards stay unchanged."
+        "Booking/pricing labels, taxicab art, section ordering, review navigation and all marketing form gates remain intact."
       ],
       "isolation": {
         "strategy": "not-stateful",
-        "evidence": "Runs after the existing font readiness wait; reads rendered geometry without clicks or writes."
+        "evidence": "Uses range and bounding boxes after font readiness; no data is sent or mutated."
       }
     },
     {

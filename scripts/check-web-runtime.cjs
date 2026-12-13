@@ -6210,6 +6210,22 @@ async function assertReviewCandidate(browser,engine){
           // Shared Slovak Hero CTA: approved home single interest CTA; other routes retain their pair.
           // Layout regression 320/375/390/1440 in Chromium and Safari WebKit.
           if (!bellaris && ['/', '/psia-skolka-kosice/', '/strazenie-psov-kosice/'].includes(url.pathname) && !isAriaPage) {
+            const verifyReviewAndTaxiSpacing=async()=>{
+                const result=await page.evaluate(async()=>{
+                  await document.fonts.ready;
+                  const controls=document.querySelector('#top #recenzie [data-review-pagination]').parentElement;
+                  const portrait=document.querySelector('[data-daycare-intro="home"] img').getBoundingClientRect();
+                  const taxi=document.querySelector('#cennik [data-home-taxi]');
+                  const range=document.createRange();range.selectNodeContents(taxi.querySelector('p:last-child'));
+                  const text=[...range.getClientRects()].filter(r=>r.width>0);
+                  const lines=new Set(text.map(r=>Math.round(r.top))).size;
+                  const car=taxi.querySelector('img').getBoundingClientRect();
+                  return {clearance:portrait.top-controls.getBoundingClientRect().bottom,lines,
+                    artClear:text.every(r=>r.right<=car.left+1),price:taxi.querySelector('.daycare-taxi-price').textContent};
+                });
+                if(result.clearance<5||result.lines<1||result.lines>2||!result.artClear||!/^5\s*€\s*\/\s*jazda$/u.test(result.price))
+                  throw new Error('Home review/taxi layout at '+(await page.viewportSize()).width+'px: '+JSON.stringify(result));
+              };
             if (url.pathname === '/') {
               await page.setViewportSize({width:820,height:900});
               const tablet=await page.evaluate(async () => {
@@ -6236,9 +6252,11 @@ async function assertReviewCandidate(browser,engine){
                   viewport:document.documentElement.scrollWidth<=innerWidth+2};
               });
               if(Object.values(tablet).some(value=>!value))throw new Error('Home tablet layout at 820px: '+JSON.stringify(tablet));
+              await verifyReviewAndTaxiSpacing();
             }
             for (const width of [320, 375, 390, 1440]) {
               await page.setViewportSize({ width, height: width >= 1024 ? 900 : 844 });
+              if(url.pathname==='/'&&width>=1024)await verifyReviewAndTaxiSpacing();
               const hero = page.locator('section.hero-safe-top').first();
               const primary = url.pathname === '/'
                 ? hero.locator(width<1024?'[data-home-hero-interest-cta]:visible':'[data-home-hero-learn]:visible')

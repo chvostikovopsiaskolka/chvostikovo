@@ -44,8 +44,19 @@
   #cennik[data-home-pricing] [data-home-taxi] {
     width: min(100%, clamp(24rem, 55vw, 32rem));
     min-block-size: 116px;
-    padding-inline: clamp(16px, 2.6vw, 22px) 50%;
+    /* Percentage padding was measured against the parent section. Keep
+       the left text column wide enough alongside the absolute car art. */
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 22px;
+    padding-inline: clamp(16px, 2.6vw, 22px);
   }
+  #cennik[data-home-pricing] [data-home-taxi] > :is(h3, p) { grid-column: 1; }
+  #top #recenzie :has(> [data-review-pagination]) {
+    position: relative;
+    top: -18px;
+  }
+  [data-daycare-intro="home"] .daycare-intro__title img { margin-block-start: -32px; }
   #cennik[data-home-pricing] [data-home-taxi] img {
     width: 49%;
     right: 2%;
