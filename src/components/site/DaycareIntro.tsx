@@ -1,4 +1,5 @@
 import "./daycare-intro.css";
+import { DaycareCheck } from "./DaycareCheck";
 import homeDog from "@/assets/daycare-intro-home.webp";
 import campaignDogs from "@/assets/daycare-intro-campaign.webp";
 
@@ -33,15 +34,18 @@ export function DaycareIntro({ campaign = false }: { campaign?: boolean }) {
             )}
           </h2>
         </div>
-        <ul className="daycare-intro__points m-0 list-none p-0 text-[15px] leading-[1.44] text-[#392d36] sm:text-[17px]">
+        <ul role="list" className="daycare-intro__points m-0 list-none text-[15px] leading-[1.44] text-[#392d36] sm:text-[17px]">
           {points.map(([label, copy], index) => {
             const phrases: readonly string[] = highlights[index] ?? [];
             return (
               <li key={label}>
-                <strong className="daycare-intro__label">{label}</strong>{" "}
-                {(phrases.length ? copy.split(new RegExp(`(${phrases.join("|")})`, "u")) : [copy]).map((part, partIndex) =>
-                  phrases.includes(part) ? <strong key={partIndex} className="daycare-intro__emphasis">{part}</strong> : part
-                )}
+                <DaycareCheck />
+                <div>
+                  <strong className="daycare-intro__label">{label}</strong>{" "}
+                  {(phrases.length ? copy.split(new RegExp(`(${phrases.join("|")})`, "u")) : [copy]).map((part, partIndex) =>
+                    phrases.includes(part) ? <strong key={partIndex} className="daycare-intro__emphasis">{part}</strong> : part
+                  )}
+                </div>
               </li>
             );
           })}

@@ -1,0 +1,14 @@
+.daycare-check {
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--daycare-check-size, 18px);
+  block-size: var(--daycare-check-size, 18px);
+  flex: none;
+  border-radius: 50%;
+  color: #a74108;
+  background: #ffead9;
+}
+.daycare-check > svg {
+  inline-size: 58%;
+  block-size: 58%;
+}
