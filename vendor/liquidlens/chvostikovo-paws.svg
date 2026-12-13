@@ -1,1 +1,23 @@
-<svg xmlns='http://www.w3.org/2000/svg' width='300' height='430' viewBox='0 0 300 430'><defs><g id='p' fill='white'><ellipse cx='16' cy='25' rx='12' ry='10'/><ellipse cx='0' cy='11' rx='5' ry='7' transform='rotate(-25 0 11)'/><ellipse cx='12' cy='3' rx='5' ry='7'/><ellipse cx='25' cy='5' rx='5' ry='7' transform='rotate(15 25 5)'/><ellipse cx='35' cy='15' rx='5' ry='7' transform='rotate(30 35 15)'/></g></defs><g opacity='.38'><use href='#p' transform='translate(27 34) rotate(-22) scale(1.15)'/><use href='#p' transform='translate(145 100) rotate(-15) scale(.8)'/><use href='#p' transform='translate(260 169) rotate(30) scale(1.35)'/><use href='#p' transform='translate(29 200) rotate(-25) scale(.6)'/><use href='#p' transform='translate(112 255) rotate(25) scale(1.4)'/><use href='#p' transform='translate(244 318) rotate(-22) scale(.7)'/><use href='#p' transform='translate(22 363) rotate(-15) scale(1)'/><use href='#p' transform='translate(170 406) rotate(30) scale(.5)'/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="430" viewBox="0 0 300 430">
+  <defs>
+    <g id="paw">
+      <ellipse cx="16" cy="25" rx="12" ry="10"/>
+      <ellipse cx="0" cy="11" rx="5" ry="7" transform="rotate(-25 0 11)"/>
+      <ellipse cx="12" cy="3" rx="5" ry="7"/>
+      <ellipse cx="25" cy="5" rx="5" ry="7" transform="rotate(15 25 5)"/>
+      <ellipse cx="35" cy="15" rx="5" ry="7" transform="rotate(30 35 15)"/>
+    </g>
+  </defs>
+  <g opacity=".24">
+    <g fill="#693C99">
+      <use href="#paw" transform="translate(29 30) rotate(-22) scale(.86)"/>
+      <use href="#paw" transform="translate(236 188) rotate(24) scale(.85)"/>
+      <use href="#paw" transform="translate(36 367) rotate(-12) scale(.72)"/>
+    </g>
+    <g fill="#FF7416">
+      <use href="#paw" transform="translate(160 94) rotate(-15) scale(.74)"/>
+      <use href="#paw" transform="translate(109 264) rotate(25) scale(.92)"/>
+      <use href="#paw" transform="translate(206 384) rotate(15) scale(.68)"/>
+    </g>
+  </g>
+</svg>

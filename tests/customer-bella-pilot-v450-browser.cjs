@@ -106,7 +106,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.evaluate(()=>document.fonts.ready);
  if(dogs===1){
   const photo=await page.locator('#bellaOverviewPortrait #bookingDogAvatar').boundingBox();
-  assert(photo&&photo.width>=35&&photo.width<=48&&Math.abs(photo.width-photo.height)<=1,'compact square portrait');
+  assert(photo&&photo.width>=60&&photo.width<=86&&Math.abs(photo.width-photo.height)<=1,'larger square Overview portrait');
   assert.equal(await page.locator('#customerPassportOpenV500,#bellaOverviewVaccines').count(),0,'the record is reached from the dock');
  }
  await passportNav.click();
@@ -211,7 +211,9 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  for(const theme of ['dark','light']){
   await page.locator('html').evaluate((el,value)=>el.setAttribute('data-customer-theme',value),theme);
   const active=await home.evaluate(el=>{
-    const fg=getComputedStyle(el.lastElementChild).color,bg=getComputedStyle(el).backgroundColor;
+    const fg=getComputedStyle(el.lastElementChild).color;
+    const ownBackground=getComputedStyle(el).backgroundColor;
+    const bg=ownBackground==='rgba(0, 0, 0, 0)'?getComputedStyle(el.closest('.bottom-nav')).backgroundColor:ownBackground;
     const channels=color=>color.match(/[0-9.]+/g).map(Number);
     const luminance=rgb=>rgb.slice(0,3).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
     const ink=luminance(channels(fg)),[r,g,b,a=1]=channels(bg);
@@ -409,8 +411,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await passBadge.waitFor({state:'visible',timeout:4500});
  if(dogs===1)assert.equal((await passBadge.textContent()).trim(),'Vstup 4 z 10');
  else {
-   assert.equal((await passBadge.textContent()).trim(),'4 z 10','only the covered dog projects an ordinal');
-   assert.equal(await passBadge.locator('span').getAttribute('title'),'Bella · Vstup 4 z 10');
+   assert.deepEqual(await passBadge.locator('span').allTextContents(),['4 z 10','Iris · Jednorazový vstup'],'only the covered dog projects an ordinal');
+   assert.equal(await passBadge.locator('span').first().getAttribute('title'),'Bella · Vstup 4 z 10');
  }
  assert.match(await passBadge.getAttribute('title'),/Skutočné čerpanie potvrdí škôlka/);
  assert(await selected459.evaluate(row=>{
