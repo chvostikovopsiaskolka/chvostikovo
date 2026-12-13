@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "a174bf5636edd2600923d9e26094f1766e54864d",
-  "fingerprint": "c38c920126e7684453b60775516d84055b7b9ebb23a52e2ab0b454744ab49efb",
+  "fingerprint": "c619ed56dd09de82314b9fd1b5190cc8a0347a99b5e3d692f700c37df121aab0",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Bellin opt-in overview presentation only: trim the inline calendar wrapper and align its icon, narrow four-plus bookings with readable short controls and retain 44px targets, crop only the existing collection image. Keep the full shared-runtime fallback and all booking, taxi, access and data assertions. Later approved scope: equal portrait and pass heights for one dog; reservation hierarchy with an unboxed classmates action and one pale-yellow transport control.",
@@ -184,9 +184,11 @@
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
-      "status": "current",
-      "digest": "51168a7feb36a023cb8adbf3f9050c15fe3943dde1ca50286df081570af2e39f",
-      "evidence": "Retain baseline v528 assertion and verified safety contract; no unrelated behavior is changed. Preserve full fallback."
+      "status": "updated",
+      "digest": "658c84709780227ae62acc76e41b9022fc23fe15392d8f312694991723242468",
+      "evidence": "Starší test teraz meria minimálnu a maximálnu šírku, rovnakú výšku, rovnaký horný okraj a nezávislé stĺpce. Ostatné funkčné, izolačné, bezpečnostné a obrazové kontroly ostali.",
+      "approvedContract": "Marek schválil väčšiu fotku rovnakej výšky s permanentkou v jednej línii (13.12., 21:58 SEČ).",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-compact-booking-v437.cjs",

@@ -106,7 +106,9 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.evaluate(()=>document.fonts.ready);
  if(dogs===1){
   const photo=await page.locator('#bellaOverviewPortrait #bookingDogAvatar').boundingBox();
-  assert(photo&&photo.width>=60&&photo.width<=86&&Math.abs(photo.width-photo.height)<=1,'larger square Overview portrait');
+  const ticket=await page.locator('#bookingDogProfile > #designTicket.passport-embedded-pass').boundingBox();
+  assert(photo&&ticket&&photo.width>=78&&photo.width<=103&&Math.abs(photo.height-ticket.height)<=1&&
+    Math.abs(photo.y-ticket.y)<=1&&photo.x+photo.width<ticket.x,'wider portrait matches the height of the pass');
   assert.equal(await page.locator('#customerPassportOpenV500,#bellaOverviewVaccines').count(),0,'the record is reached from the dock');
  }
  await passportNav.click();
