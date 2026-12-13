@@ -197,7 +197,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
        name.width>0&&name.left>=photo.left&&name.right<=photo.right&&name.top>=photo.top&&name.bottom<=photo.bottom+1),JSON.stringify(p));
      if(count)assert(p.pass.left>=p.photos[0].right+4&&p.pass.top>=p.profile.top+7&&p.pass.bottom<=p.profile.bottom-7&&Math.abs((p.pass.top+p.pass.bottom)-(p.profile.top+p.profile.bottom))<4,JSON.stringify(p));
    }else if(count){
-     assert(Math.abs(p.portrait.width-p.portrait.height)<=1&&p.portrait.width>=60&&p.portrait.width<=86&&p.portrait.right<=p.pass.left+1&&p.portrait.top<p.pass.bottom&&p.pass.top<p.portrait.bottom,JSON.stringify(p));
+     assert(Math.abs(p.portrait.height-p.pass.height)<=1&&p.portrait.width>=78&&p.portrait.width<=103&&p.portrait.right<=p.pass.left+1&&Math.abs(p.portrait.top-p.pass.top)<=1&&Math.abs(p.portrait.bottom-p.pass.bottom)<=1,JSON.stringify(p));
    }else assert(!p.pass,JSON.stringify(p));
    if(dogs===1)assert(p.caption.width>0&&p.caption.left>=p.portrait.left&&p.caption.right<=p.portrait.right&&p.caption.top>p.portrait.top+p.portrait.height/2&&p.caption.bottom<=p.portrait.bottom,JSON.stringify(p));
  }
@@ -339,7 +339,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const shape=card.querySelector(':scope > .bellin-cutout-shape');
    return {width:panel.width,center:Math.abs(panel.left+panel.width/2-wrap.left-wrap.width/2),dateGap:date.left-day.right,
      entryFits:entry.right<=header.right&&entry.left>=date.right,photos:photos.map(p=>[p.width,p.height]),
-     gaps:photos.slice(1).map((p,i)=>p.left-photos[i].right),cta:cta.width>=panel.width-23&&cta.top>=Math.max(...photos.map(p=>p.bottom)),
+     gaps:photos.slice(1).map((p,i)=>p.left-photos[i].right),cta:cta.width>=panel.width-23&&cta.top>=Math.max(...photos.map(p=>p.bottom))&&cta.height>=44&&getComputedStyle(card.querySelector('.design-friends-inline'),'::before').content==='none',
      ordered:box(cancel).right<=box(taxi).left&&!!(cancel.compareDocumentPosition(taxi)&Node.DOCUMENT_POSITION_FOLLOWING),
      label:cancel.textContent.includes('Zrušiť rezerváciu')&&!card.querySelector('.bella-classmates-label'),
      noOverflow:[cancel,taxi].every(button=>button.scrollWidth<=button.clientWidth+1),height:panel.height,
@@ -347,10 +347,10 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
      cancel:[box(cancel).width,box(cancel).height,getComputedStyle(cancel,'::before').content,getComputedStyle(cancel).backgroundColor],
      opaque:!getComputedStyle(shape.querySelector('path')).fill.includes('rgba'),shadow:getComputedStyle(shape).filter};
  });
- assert(singleReservation.width<=189&&singleReservation.height<=(dogs===1?177:191)&&singleReservation.center<=2&&singleReservation.dateGap<=3&&singleReservation.entryFits,JSON.stringify(singleReservation));
+ assert(singleReservation.width<=189&&singleReservation.height<=(dogs===1?183:197)&&singleReservation.center<=2&&singleReservation.dateGap<=3&&singleReservation.entryFits,JSON.stringify(singleReservation));
  assert(singleReservation.photos.length===3&&singleReservation.photos.every(([w,h])=>w>=36&&w===h)&&singleReservation.gaps.every(v=>v>=6&&v<=10)&&singleReservation.cta,JSON.stringify(singleReservation));
  assert(singleReservation.taxi[0]<145&&singleReservation.taxi[1]>=44,JSON.stringify(singleReservation));
- assert.deepEqual(singleReservation.taxi.slice(2),['rgb(255, 255, 255)','rgb(184, 129, 6)','rgb(121, 83, 0)','1px']);
+ assert.deepEqual(singleReservation.taxi.slice(2),['rgb(255, 245, 213)','rgb(228, 181, 74)','rgb(121, 83, 0)','1px']);
  assert(singleReservation.ordered&&singleReservation.label&&singleReservation.noOverflow&&singleReservation.cancel[0]>=44&&singleReservation.cancel[1]>=44&&singleReservation.cancel[2]==='none'&&singleReservation.cancel[3]==='rgba(0, 0, 0, 0)'&&singleReservation.opaque&&singleReservation.shadow!=='none',JSON.stringify(singleReservation));
  assert.equal(await approvedCard.locator('[data-bella-action=taxi] svg circle').count(),2,'side view car has two wheels');
  assert.equal(await approvedCard.locator('.design-friend-strip img').count(),2,'anonymous classmate has no photo');

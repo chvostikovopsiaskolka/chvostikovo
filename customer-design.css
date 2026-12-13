@@ -5343,3 +5343,42 @@ html[data-bella-redesign]:not([data-bella-screen=reservations]) #bellaOverviewSc
  content:"";position:absolute;inset:8px 0;z-index:-1;
  border:1px solid #b88106;border-radius:8px;background:#fff;pointer-events:none;
 }
+
+/* One portrait and its pass occupy the same row. The two-dog layout keeps
+   the existing stacked photos and separately centered pass. */
+html[data-bella-redesign].customer-design #bookingTab:has(>#bellaOverviewScrollV454>[data-bellin-inline]) #bookingDogProfile[data-bellin-profile-layout=pass]{
+ --bellin-photo-size:clamp(78px,24.7vw,103px);
+}
+html[data-bella-redesign].customer-design #bookingTab:has(>#bellaOverviewScrollV454>[data-bellin-inline]) #bookingDogProfile[data-passport-overview][data-bellin-profile-layout=pass]>#bellaOverviewPortrait{
+ align-self:stretch!important;height:auto!important;min-height:var(--bellin-photo-size)!important;
+}
+html[data-bella-redesign].customer-design #bookingTab:has(>#bellaOverviewScrollV454>[data-bellin-inline]) #bookingDogProfile[data-bellin-profile-layout=pass]>#designTicket.passport-embedded-pass{
+ align-self:stretch!important;
+}
+html[data-bella-redesign].customer-design #bookingTab:has(>#bellaOverviewScrollV454>[data-bellin-inline]) #bookingDogProfile[data-bellin-profile-layout=pass][data-passport-overview]:not(.dual-dog-v241) #bellaOverviewPortrait #bookingDogAvatar{
+ height:100%!important;aspect-ratio:auto!important;align-self:stretch;
+}
+
+/* One reservation contour; groups are separated by space, not extra boxes. */
+html[data-bella-redesign]:not([data-bella-screen=reservations]) #bellaOverviewScrollV454>#designNearest .design-visit-card .design-nearest-head{
+ flex-wrap:nowrap;align-items:center!important;gap:3px!important;padding-inline-end:25px!important;margin-block-end:4px;
+}
+html[data-bella-redesign] #bellaOverviewScrollV454>#designNearest:not([data-bellin-archive]) .design-nearest-head .bella-booking-day{font-size:.77rem!important}
+html[data-bella-redesign] #bellaOverviewScrollV454>#designNearest:not([data-bellin-archive]) .design-nearest-head .bella-booking-date{font-size:.94rem!important}
+html[data-bella-redesign] #bellaOverviewScrollV454>#designNearest:not([data-bellin-archive]) .design-nearest-head .bella-reservation-entry{font-size:.61rem!important}
+html[data-bella-redesign]:not([data-bella-screen=reservations]) #bellaOverviewScrollV454>#designNearest .design-friends-inline{
+ gap:4px;color:var(--chv-ink)!important;font-size:.73rem!important;font-weight:770;
+}
+html[data-bella-redesign]:not([data-bella-screen=reservations]) #bellaOverviewScrollV454>#designNearest .design-friends-inline::before{content:none}
+html[data-bella-redesign]:not([data-bella-screen=reservations]) #bellaOverviewScrollV454>#designNearest .design-friends-inline:focus-visible{
+ outline:2px solid currentColor;outline-offset:1px;
+}
+html[data-bella-redesign]:not([data-bella-screen=reservations]) #bellaOverviewScrollV454>#designNearest .bella-booking-action-row button[data-bella-action=taxi]{
+ font-size:.58rem!important;
+}
+html[data-bella-redesign]:not([data-bella-screen=reservations]) #bellaOverviewScrollV454>#designNearest .bella-booking-action-row button[data-bella-action=taxi]::before{
+ background:#fff5d5;border-color:#e4b54a;
+}
+html[data-bella-redesign]:not([data-bella-screen=reservations]) #bellaOverviewScrollV454>#designNearest .bella-booking-action-row button[data-bella-action=taxi] svg{
+ width:12px!important;height:12px!important;
+}

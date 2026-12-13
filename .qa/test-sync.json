@@ -1,10 +1,10 @@
 {
   "version": 1,
   "base": "a174bf5636edd2600923d9e26094f1766e54864d",
-  "fingerprint": "ee3c686147d05627f0b59a9fbe7c4ab2c616acc06118c76bdffb27525375133e",
+  "fingerprint": "bd8cbd23b4b98fae97673339f10d29c88beaa283a09174d3c93390e69a50931e",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Bellin opt-in overview presentation only: trim the inline calendar wrapper and align its icon, narrow four-plus bookings with readable short controls and retain 44px targets, crop only the existing collection image. Keep the full shared-runtime fallback and all booking, taxi, access and data assertions.",
+  "scopeEvidence": "Bellin opt-in overview presentation only: trim the inline calendar wrapper and align its icon, narrow four-plus bookings with readable short controls and retain 44px targets, crop only the existing collection image. Keep the full shared-runtime fallback and all booking, taxi, access and data assertions. Later approved scope: equal portrait and pass heights for one dog; reservation hierarchy with an unboxed classmates action and one pale-yellow transport control.",
   "context": {
     "source": "hive-mind",
     "project": "chvostikovo",
@@ -147,9 +147,9 @@
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
       "status": "updated",
-      "digest": "a544783a52d7599eeccd9c99e86ef2fd36a0e8e0e1d1bc7a6371083605ac2a22",
+      "digest": "b22bedb037208c3b7f6fe99c7a84bc833d42f5018783fe0216290893942651a0",
       "evidence": "Exercise ordinary account isolation, calendar profile and header notch, fixed overlay, readable cancellation with unchanged dialog, collector image cover vs logo contain, four bookings, touch targets, swipe and all existing booking interactions.",
-      "approvedContract": "Marek 13 Dec 2026: headings closer to the corner, no old calendar plate, compact booking actions labeled, cover for collection",
+      "approvedContract": "Marek 13 Dec 2026: headings closer to the corner, no old calendar plate, compact booking actions labeled, cover for collection; 13 Dec 21:58 approval, equal height in 10/20 pass and clean single-contour reservation with accessible transport button.",
       "securityPreserved": true,
       "assertions": [
         {

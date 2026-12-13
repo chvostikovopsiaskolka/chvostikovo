@@ -2020,7 +2020,12 @@
           }
           if(approved){
             const roster=card.querySelector('.design-friends-button');
-            if(pilot)roster.textContent=passportCopyV500('Zobraziť spolužiakov','View classmates');
+            if(pilot){
+              roster.textContent=passportCopyV500('Zobraziť spolužiakov','View classmates');
+              if(!list){
+                const arrow=document.createElement('span');arrow.setAttribute('aria-hidden','true');arrow.textContent='›';roster.append(arrow);
+              }
+            }
             roster.addEventListener('click',event=>{void openFriendsPreparedV404(date,event.currentTarget)});
           }
           card.querySelector('.design-visit-edit').addEventListener('click',()=>window.customerDesignEditReservation(date));
