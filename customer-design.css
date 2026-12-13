@@ -5253,3 +5253,56 @@ html[data-bella-redesign]:not([data-bella-screen=reservations]) #bellaOverviewSc
  grid-area:1/1/2/-1;justify-self:end;text-align:end;color:var(--chv-warning);
  font-size:.64rem;line-height:1.2;font-weight:750;margin:0 2px 1px 0;
 }
+
+/* Only the expiry choice uses Ária's compact bubble. Keep the existing
+   accessible dialog heading and last-entry modal unchanged. */
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-draft-renewal] .legal-card{
+ display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;
+ gap:9px;padding:16px 13px 15px;background:var(--chv-raised);
+}
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-draft-renewal] :is(#passRenewalTitleV38,.legal-kicker){
+ position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+ clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0;
+}
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-draft-renewal] #passRenewalCloseV38{
+ top:4px;right:4px;width:44px;height:44px;background:transparent;
+}
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-draft-renewal] .legal-body{
+ grid-column:1/-1;padding-top:17px;color:var(--chv-ink);
+}
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-draft-renewal] .bellin-renewal-message{
+ display:grid;grid-template-columns:clamp(38px,12vw,52px) minmax(0,1fr);
+ align-items:end;gap:7px;margin:6px 6px 10px 0;
+}
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-draft-renewal] .bellin-renewal-message>img{
+ width:100%;height:auto;object-fit:contain;filter:drop-shadow(0 2px 3px #44273d48);
+}
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-draft-renewal] .bellin-renewal-bubble{
+ position:relative;border:1px solid color-mix(in srgb,var(--bella-rose) 53%,transparent);
+ border-radius:14px;padding:8px 9px;background:color-mix(in srgb,var(--chv-raised) 85%,var(--bella-rose));
+ font-size:clamp(.73rem,3.2vw,.9rem);line-height:1.35;
+}
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-draft-renewal] .bellin-renewal-bubble::before{
+ content:"";position:absolute;bottom:12px;left:-4px;inline-size:6px;block-size:6px;
+ transform:rotate(45deg);background:inherit;
+ border-inline-start:1px solid color-mix(in srgb,var(--bella-rose) 53%,transparent);
+ border-block-end:1px solid color-mix(in srgb,var(--bella-rose) 53%,transparent);
+}
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-draft-renewal] .bellin-renewal-bubble p{margin:0 0 4px}
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-draft-renewal] .bellin-renewal-bubble p:last-child{margin:0}
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-draft-renewal] .pass-renewal-validity-v38{font-size:.92em;color:inherit}
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-draft-renewal] .pass-interest-disclaimer-v44{
+ margin:0;text-align:center;font-size:.68rem;color:var(--chv-muted);
+}
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-draft-renewal] :is(#passRenewalLaterV38,#passRenewalRequestV38){
+ grid-row:2;margin:0!important;min-height:44px;min-width:0;white-space:nowrap;
+ font-size:clamp(.66rem,3.1vw,.80rem);line-height:1.1;padding-inline:8px;
+}
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-draft-renewal] #passRenewalLaterV38{
+ grid-column:1;color:var(--chv-ink);background:var(--chv-card);
+ border:1px solid var(--chv-edge);box-shadow:none;
+}
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-draft-renewal] #passRenewalRequestV38{grid-column:2}
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-draft-renewal] #passRenewalLaterV38:focus-visible{
+ outline:2px solid var(--bella-rose)!important;outline-offset:2px!important;
+}

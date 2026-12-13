@@ -570,6 +570,16 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await inlineDate('28').evaluate(date=>date.click());
  await visible('#passRenewalModalV38[data-bellin-draft-renewal]');
  assert.match(await tr('#passRenewalDayV38').innerText(),/nebude platiť.*jednorazový vstup/);
+ assert(await tr('#passRenewalModalV38').evaluate(m=>{
+   const bubble=m.querySelector('.bellin-renewal-bubble'),h=m.querySelector('h2'),
+     n=m.querySelector('#passRenewalLaterV38'),yes=m.querySelector('#passRenewalRequestV38');
+   const a=n.getBoundingClientRect(),b=yes.getBoundingClientRect();
+   return m.getAttribute('aria-labelledby')===h.id&&h.getBoundingClientRect().width<=1&&
+     bubble.contains(m.querySelector('.pass-renewal-validity-v38'))&&
+     !bubble.textContent.includes('Ária z Chvostíkova')&&
+     a.right<b.left&&Math.abs(a.top-b.top)<1&&a.width<b.width&&
+     a.height>=44&&b.height>=44&&yes.scrollWidth<=yes.clientWidth+1&&getComputedStyle(yes).whiteSpace==='nowrap';
+ }),'the portrait bubble owns the copy and the same-row actions fit without losing an accessible title');
  assert(await tr('#passRenewalLaterV38').evaluate(el=>el===document.activeElement));
  await tr('#passRenewalModalV38').getByRole('button',{name:'Neskôr'}).click();
  await inlineDate('29').evaluate(date=>date.click());

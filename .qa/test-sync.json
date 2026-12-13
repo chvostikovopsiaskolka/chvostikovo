@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "a921ed3fa7c99021780660e00b9c8f7c1c2731e9",
-  "fingerprint": "98a9e23752fe703c23ef35628293096b7e019ec8e3cbbc3d6bfc9c7392dec581",
+  "fingerprint": "3790530461d64893805f1a13c2421cf276484cd4fbe103447d555a5eb6580e06",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Bellin opt-in gating unchanged. Actual overlay and section geometry, stacked portraits and unchanged account isolation. Existing renewal modal opens once from an explicit expired date selection; preserve RPC contracts and no automatic purchase. Full required shared runtime tests.",
@@ -152,9 +152,9 @@
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
       "status": "updated",
-      "digest": "e8f5c21aff2edd0ce071a8ddde8d7ab8ad939f670e3b9b7ba746b8c68173d769",
+      "digest": "4b925f3e750454f6fe8a2e741cb4cfa65fe799e37b7928317c4dab88f3262f45",
       "evidence": "Exercise existing fixture for one and two dogs at 320/390, 0/10/20 entries, overlap during scroll, closure routing and contextual expiry modal with declined non-write.",
-      "approvedContract": "Only Bella: photographs vertically stacked for two dogs, pass centered and not stretched, visibly translucent portrait overlay and true cutouts, centered full notice images, taxi labels above actions, and contextual expiry modal rather than inline CTA.",
+      "approvedContract": "Only Bella: photographs vertically stacked for two dogs, pass centered and not stretched, visibly translucent portrait overlay and true cutouts, centered full notice images, taxi labels above actions, and contextual expiry modal rather than inline CTA. Expiry dialog has a visually hidden accessible title, Aria bubble owns the text, and two same-row 44px actions with the main label on one line.",
       "securityPreserved": true,
       "assertions": [
         {
@@ -171,6 +171,11 @@
           "scenario": "Expiry and closure",
           "before": "Hidden inline button launched interest dialog and Aria surface could show non-vaccine text.",
           "after": "First real uncovered selection launches contextual modal; pending/other eligible pass and background redraw do not. Closure still visible without Aria and notices remain readable."
+        },
+        {
+          "scenario": "Ária bubble and expiry choice buttons",
+          "before": "The generic modal stacks actions and has visible standalone heading and hint",
+          "after": "Only in expiry, accessible heading stays but is visually hidden; the bubble contains the hint and narrow Neskôr sits left of the one-line CTA."
         }
       ],
       "retained": [

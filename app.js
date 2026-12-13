@@ -4270,6 +4270,7 @@ function customerLegalDateTime(value){
         const description=modal.querySelector('.legal-body>p:nth-child(2)');
         const hint=modal.querySelector('.pass-renewal-validity-v38');
         const disclaimer=modal.querySelector('.pass-interest-disclaimer-v44');
+        let ariaMessage=null;
         const original={title:title.textContent,day:day.textContent,
           description:description?.textContent,hint:hint?.textContent,yes:yes.textContent,later:later.textContent,disclaimer:disclaimer?.textContent};
         const isLast=item.reason==='last';
@@ -4277,22 +4278,23 @@ function customerLegalDateTime(value){
         day.textContent=isShared
           ?'Posledný vstup zo spoločnej permanentky na '+skDay(item.date)+' '+skDate(item.date)+' využije '+lastDog.name+'. '+dog.name+' má zatiaľ na tento deň jednorazový vstup.'
           :isLast?'Rezervácia pre '+dog.name+' na '+skDay(item.date)+' '+skDate(item.date)+' využije posledný voľný vstup z aktuálnej permanentky. Máte záujem o novú?'
-          :expiry?'Permanentka pre '+dog.name+' už na '+skDay(item.date)+' '+skDate(item.date)+' nebude platiť. Vybraný termín je preto jednorazový vstup.'
+          :expiry?'Na '+skDay(item.date)+' '+skDate(item.date)+' už permanentka nebude platiť. '+((state.data?.dogs||[]).length>1?'Pre psíka „'+dog.name+'“ je to preto jednorazový vstup.':'Vybraný termín je preto jednorazový vstup.')
           :dog.name+' má na '+skDay(item.date)+' '+skDate(item.date)+' odoslanú jednorazovú rezerváciu.';
         if(description)description.textContent=isShared
           ?'Máte záujem o novú spoločnú '+renewalTotal+'-vstupovú permanentku pre oboch psíkov – '+sharedNames+'?'
           :isLast?(renewalTotal===20?'Máte záujem o novú 20-vstupovú permanentku?':'Dajte nám vedieť tlačidlom nižšie.')
           :'Máte záujem o novú '+renewalTotal+'-vstupovú permanentku pre '+dog.name+'?';
+        if(expiry&&description)description.textContent='Máte záujem o novú permanentku?';
         if(hint)hint.textContent=isShared
           ?'Ak zvolíte Neskôr, '+lastDog.name+' využije posledný vstup z aktuálnej permanentky a '+dog.name+' zostane na jednorazovom vstupe.'
-          :isLast?'Ak zvolíte Neskôr, rezervácia zostane na aktuálnej permanentke.':'Ak zvolíte Neskôr, rezervácia pre '+dog.name+' zostane jednorazová.';
+          :isLast?'Ak zvolíte Neskôr, rezervácia zostane na aktuálnej permanentke.':expiry?'Ak zvolíte Neskôr, termín ostane jednorazový.':'Ak zvolíte Neskôr, rezervácia pre '+dog.name+' zostane jednorazová.';
         yes.textContent='Mám záujem o permanentku';
         later.textContent='Neskôr';
         if(expiry&&document.documentElement.lang==='en'){
           const date=new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).format(new Date(item.date+'T12:00:00Z'));
           title.textContent='Date outside your pass validity';
           day.textContent=dog.name+'’s pass will no longer be valid on '+date+'. It is currently a single visit.';
-          if(description)description.textContent='Are you interested in a new '+renewalTotal+'-visit pass for '+dog.name+'?';
+          if(description)description.textContent='Are you interested in a new pass?';
           if(hint)hint.textContent='If you choose Later, the date remains a single visit.';
           if(disclaimer)disclaimer.textContent='Sending interest creates no payment obligation and does not buy a pass.';
           yes.textContent='I’m interested in a pass';
@@ -4305,7 +4307,7 @@ function customerLegalDateTime(value){
           if(e.key==='Escape'){e.preventDefault();finish();return}
           if(e.key!=='Tab')return;
           if(busy){e.preventDefault();return}
-          const first=close,last=later;
+          const first=close,last=yes;
           if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
           if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
         };
@@ -4313,6 +4315,11 @@ function customerLegalDateTime(value){
           if(done||busy)return;
           done=true;modal.classList.add('hidden');
           modal.removeAttribute('data-bellin-draft-renewal');
+          if(ariaMessage){
+            disclaimer.before(...[day,description,hint].filter(Boolean));
+            ariaMessage.remove();
+            later.before(yes);
+          }
           modal.removeEventListener('keydown',onDraftKey);
           modal.removeEventListener('click',onBackdrop);
           yes.onclick=later.onclick=close.onclick=null;
@@ -4339,6 +4346,14 @@ function customerLegalDateTime(value){
           finally{busy=false;yes.disabled=later.disabled=close.disabled=false}
         };
         if(expiry){
+          ariaMessage=document.createElement('div');ariaMessage.className='bellin-renewal-message';
+          const portrait=document.createElement('img');portrait.src='/customer-aria-welcome-v478.webp';
+          portrait.alt='';portrait.width=52;portrait.height=52;
+          const bubble=document.createElement('div');bubble.className='bellin-renewal-bubble';
+          disclaimer.before(ariaMessage);
+          ariaMessage.append(portrait,bubble);
+          bubble.append(...[day,description,hint].filter(Boolean));
+          yes.before(later);
           modal.setAttribute('data-bellin-draft-renewal','');
           modal.addEventListener('keydown',onDraftKey);
         }
