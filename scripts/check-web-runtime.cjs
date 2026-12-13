@@ -1151,10 +1151,17 @@ async function assertFirstVisitJourney(browser, engine) {
         const target=document.getElementById(targetId);
         if(!previousId) return el.nextElementSibling?.id===targetId||!!el.nextElementSibling?.contains(target);
         const wrapper=target?.closest('[data-first-visit-inline-form]');
+        if(el.id==='lead-first-visit'){
+          const prices=document.getElementById(pricingId),care=document.getElementById('lead-benefits');
+          return !!prices&&!!care&&!!wrapper&&
+            Boolean(prices.compareDocumentPosition(care)&Node.DOCUMENT_POSITION_FOLLOWING)&&
+            care.nextElementSibling?.id===previousId&&el.previousElementSibling?.id===previousId&&
+            el.nextElementSibling===wrapper&&wrapper.nextElementSibling?.id===nextId;
+        }
         return !!wrapper&&el.nextElementSibling?.id===pricingId&&wrapper.previousElementSibling?.id===previousId&&wrapper.nextElementSibling?.id===nextId;
       },{targetId, previousId:puppy?'puppy-gallery':en?'en-benefits':route==='/'?'preco-chvostikovo':route==='/test-aria/'?null:'lead-photo-carousel',
         pricingId:puppy?'puppy-pricing':en?'pricing':route==='/'?'cennik':'lead-pricing',nextId:puppy?'puppy-faq':en?'about':route==='/'?'o-nas':'aria-caretakers'});
-      if(!placement)throw Error('First visit → pricing and dedicated short enquiry placement '+route);
+      if(!placement)throw Error('Route-specific visit/pricing order and dedicated short enquiry placement '+route);
       const copy=await section.locator('[data-first-visit-step="1"] p').allTextContents();
       if(copy.length!==2||copy[0]!== (en?'Call us or fill in the form.':'Zavolajte nám alebo vyplňte formulár.')||!/difficult situations|náročné situácie/.test(copy[1]))throw Error('First contact paragraphs '+route);
       const visitPrice=section.locator('[data-first-visit-step="2"] p');

@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "cf64640e176fbc9f8caf8603e556425df721d71d",
-  "fingerprint": "ed51877c8b729c9ce1f35b2bd0133f1dd0d267ef0f2985319384163289d1470e",
+  "fingerprint": "a937e3f637da080c0dd8442222fb5beeb929d473792ec6e25b66cd6e31d23381",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Campaign consent-safe CTA now reveals existing inline inquiry, care keeps the original three photos, Slovak HOME admission actions only. Shared dependencies retain full gates.",
@@ -20,7 +20,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "02a49f29f94ec8eea291860bbe3f10989e896b629d9d5386b8890de76aaabfeb",
+      "digest": "cb8f3c86d66d7f7878140a5504dcc0a1e61a039ae3a86a6d980a22094b5a14ce",
       "status": "updated",
       "evidence": "Verify initial paint, native CTA interaction and paid steps with mocked POSTs only; verify checker text in its speech outline and unchanged contact routing.",
       "approvedContract": "Paid form is hidden until action; unchanged campaign photos; selected campaign order; 48 px Slovak HOME admission actions with Mám záujem and Zavolať.",
@@ -40,6 +40,11 @@
           "scenario": "HOME contact actions",
           "before": "44px minimum and Dohodnite si návštevu",
           "after": "48px and Mám záujem; same native tel and modal."
+        },
+        {
+          "scenario": "Dedicated first-visit enquiry after approved campaign order",
+          "before": "Older all-routes pricing-after-visit implication failed solely on the re-ordered campaign.",
+          "after": "Assert prices before care, care and photo gallery before visit steps, and the original enquiry directly after visit steps; other route expectations unchanged."
         }
       ],
       "retained": [
