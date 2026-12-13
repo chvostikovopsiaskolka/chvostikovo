@@ -2243,7 +2243,7 @@ async function assertCompactDockRow(page, expected, desktop=false) {
 }
 
 async function assertCompactHomeMenu(page,en) {
-  await assertCompactDockRow(page,en?['Home','Prices','Contact','FAQ','More']:['Domov','Cenník','Dohodnite si bezplatnú úvodnú návštevu','Kontakt','Viac']);
+  await assertCompactDockRow(page,en?['Home','Prices','Contact','FAQ','More']:['Domov','Cenník','Bezplatná úvodná návšteva','Kontakt','Viac']);
   const crop=await page.locator('[data-home-hero-photo] img').evaluateAll(imgs=>imgs.map(img=>getComputedStyle(img).objectPosition));
   if(crop.join('|')!=='50% 0%|50% 50%')throw new Error('Only the collies photo should use the top-biased crop: '+crop.join('|'));
   if(await page.locator('[data-home-hero-phone]').count())throw new Error('Duplicate mobile Hero phone');
@@ -6149,6 +6149,30 @@ async function assertReviewCandidate(browser,engine){
           // Shared Slovak Hero CTA: approved home single interest CTA; other routes retain their pair.
           // Layout regression 320/375/390/1440 in Chromium and Safari WebKit.
           if (!bellaris && ['/', '/psia-skolka-kosice/', '/strazenie-psov-kosice/'].includes(url.pathname) && !isAriaPage) {
+            if (url.pathname === '/') {
+              await page.setViewportSize({width:820,height:900});
+              const tablet=await page.evaluate(async () => {
+                await document.fonts.ready;
+                const box=el=>el.getBoundingClientRect();
+                const align=values=>Math.max(...values)-Math.min(...values)<2;
+                const steps=[...document.querySelectorAll('#prva-navsteva [data-first-visit-step]')];
+                const rows=selector=>steps.flatMap(step=>[...step.querySelectorAll(selector)].map(el=>box(el).top));
+                const cta=document.querySelector('#top [data-home-hero-interest-cta]');
+                const range=document.createRange(); range.selectNodeContents(cta);
+                const rects=[...range.getClientRects()].filter(r=>r.width>0&&r.height>0);
+                const ctaBounds=box(cta);
+                const requirement=document.querySelector('#podmienky [data-requirements-first-visit]');
+                const taxi=document.querySelector('#cennik [data-home-taxi]');
+                const car=box(taxi.querySelector('img')),card=box(taxi);
+                return {hero:rects.length>0&&align(rects.map(r=>r.top))&&rects.every(r=>r.left>=ctaBounds.left&&r.right<=ctaBounds.right-20),
+                  rows:steps.length===3&&align(rows('[data-first-visit-number]'))&&align(rows('h3 span:last-child'))&&
+                    align(rows('h3 + div > p:last-child'))&&rows('h3 + div > p:not(:last-child)').length===2&&align(rows('h3 + div > p:not(:last-child)')),
+                  requirement:Math.abs(box(requirement).width-box(requirement.parentElement).width)<2,
+                  taxi:card.width>=440&&car.width>=card.width*.47&&car.right<=card.right,
+                  viewport:document.documentElement.scrollWidth<=innerWidth+2};
+              });
+              if(Object.values(tablet).some(value=>!value))throw new Error('Home tablet layout at 820px: '+JSON.stringify(tablet));
+            }
             for (const width of [320, 375, 390, 1440]) {
               await page.setViewportSize({ width, height: width >= 1024 ? 900 : 844 });
               const hero = page.locator('section.hero-safe-top').first();
@@ -6315,7 +6339,8 @@ async function assertReviewCandidate(browser,engine){
                     passApricot:(()=>{const s=getComputedStyle(document.querySelector('[data-home-price-card="pass"]'));return s.backgroundColor==='rgb(255, 225, 190)'&&s.boxShadow.includes('rgb(255, 164, 20) 0px 0px 0px 3px inset');})(),
                     taxiCentered:!!taxi&&taxi.getBoundingClientRect().top>=prices.bottom+7&&/5\s*€\s*\/ jazda/.test(taxi.textContent)&&
                       !!taxi.querySelector('img[src*="dante-dog-taxi"]')&&Math.abs((taxi.getBoundingClientRect().left+taxi.getBoundingClientRect().right-prices.left-prices.right)/2)<2&&
-                      (innerWidth<640 || (innerWidth<1024 ? taxi.getBoundingClientRect().width<=cards[0].width+6 : taxi.getBoundingClientRect().width>cards[0].width+15 && taxi.getBoundingClientRect().width<prices.width)),
+                      (innerWidth<640 || (taxi.getBoundingClientRect().width>=384 && taxi.getBoundingClientRect().width<=513 && taxi.getBoundingClientRect().width<prices.width &&
+                        taxi.querySelector('img').getBoundingClientRect().width>=taxi.getBoundingClientRect().width*.47)),
                     compactIncludedHeading:[...document.querySelectorAll('#cennik [data-daycare-included] h4')].length===2,
                     aboutExpanded:!document.querySelector('#o-nas summary') && !!aboutText?.querySelector('strong') && aboutHeading.scrollWidth<=aboutHeading.clientWidth+2 &&
                       getComputedStyle(aboutText).textAlign==='left' && parseFloat(getComputedStyle(aboutText).fontSize)===16 && aboutText.getBoundingClientRect().width<=812,
