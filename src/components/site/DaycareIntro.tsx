@@ -35,11 +35,11 @@ export function DaycareIntro({ campaign = false }: { campaign?: boolean }) {
         </div>
         <ul className="daycare-intro__points m-0 list-none p-0 text-[15px] leading-[1.44] text-[#392d36] sm:text-[17px]">
           {points.map(([label, copy], index) => {
-            const phrases: readonly string[] = highlights[index];
+            const phrases: readonly string[] = highlights[index] ?? [];
             return (
               <li key={label}>
                 <strong className="daycare-intro__label">{label}</strong>{" "}
-                {copy.split(new RegExp(`(${phrases.join("|")})`, "u")).map((part, partIndex) =>
+                {(phrases.length ? copy.split(new RegExp(`(${phrases.join("|")})`, "u")) : [copy]).map((part, partIndex) =>
                   phrases.includes(part) ? <strong key={partIndex} className="daycare-intro__emphasis">{part}</strong> : part
                 )}
               </li>
