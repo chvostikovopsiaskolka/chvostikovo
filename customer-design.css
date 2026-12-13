@@ -5361,7 +5361,7 @@ html[data-bella-redesign].customer-design #bookingTab:has(>#bellaOverviewScrollV
 
 /* One reservation contour; groups are separated by space, not extra boxes. */
 html[data-bella-redesign]:not([data-bella-screen=reservations]) #bellaOverviewScrollV454>#designNearest .design-visit-card .design-nearest-head{
- flex-wrap:nowrap;align-items:center!important;gap:3px!important;padding-inline-end:25px!important;margin-block-end:4px;
+ flex-wrap:nowrap;align-items:center!important;gap:3px!important;padding-inline-end:25px!important;margin-block-end:2px;
 }
 html[data-bella-redesign] #bellaOverviewScrollV454>#designNearest:not([data-bellin-archive]) .design-nearest-head .bella-booking-day{font-size:.77rem!important}
 html[data-bella-redesign] #bellaOverviewScrollV454>#designNearest:not([data-bellin-archive]) .design-nearest-head .bella-booking-date{font-size:.94rem!important}
