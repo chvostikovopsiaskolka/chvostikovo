@@ -1,20 +1,19 @@
 {
   "version": 1,
-  "base": "a035b14c0f8a1a90bdc32c3a8c4994feecb9b3d6",
-  "fingerprint": "03393b35025d3117e7f5273b8353cb21b96668192127cfc9e09663b460b4bfd6",
+  "base": "78b14b7c3506f2fd57e58d07c0774c9346d00f84",
+  "fingerprint": "68bc6500aa69fb4abf409df91afeefabc1492b6a02cea3cc3442bf42d3853097",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Same Bellin pilot gate. Scope: fixed brand header, embedded pass, four destinations and carousel layout for notices, current bookings and individual vaccinations. Unread priority uses existing read receipts only. Keep full customer suite for shared code; retain underlying booking/tray/transport/cancel, notice and health workflows and ordinary-account checks.",
+  "scopeEvidence": "Bellin pilot two surfaces only: white pinned header in light mode, pass hierarchy, and equal-height notice cards with their original image/copy and inline emoji. Original user data, notices/read status, calendar, reservations, vaccination, account gating, archive and other overview remain unchanged.",
   "context": {
-    "source": "github-fallback",
+    "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "0fbf50f43a67b562b64ec6023c69095171218569",
-    "route": "ambiguous",
-    "fallbackReason": "Mixed booking, announcements and vaccination route is ambiguous. Follow current STABILITY.md, QA-SCOPE-01 and the existing pilot entry point; retain full coverage.",
+    "snapshotSha": "70fd0b024654a5a062dfe8a091a33af905912e59",
+    "route": "WEB-CAROUSEL",
     "applied": [
       {
-        "reference": "QA-SCOPE-01 / exact candidate",
-        "decision": "Keep existing mandatory CI and validate both existing browser engines and unaffected routes/accounts."
+        "reference": "QA-SCOPE-01 / APP-01 / active PWA release contract",
+        "decision": "Reuse the current pilot component and carousel fixture. Route identifies carousel geometry; the current PWA contract controls account gate and release. Keep mandated shared-state CI."
       }
     ]
   },
@@ -147,16 +146,16 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "77814096c0e8d0ddbeb92363ee7176cce0d693544adf518ae2ff523f53d3d251",
+      "digest": "9554d1769429afac36fc67b95218eeffdee2ffde8f69026acd47dfd2def372d9",
       "status": "updated",
       "evidence": "Named existing assertions updated to the approved visual behavior; existing interactions and protected paths retained.",
-      "approvedContract": "Compact orange pinned profile and pass; booking cards show real status and actions inline; unread notice priority; existing passport opened via dock and three vaccines show as carousel with existing left cutouts.",
+      "approvedContract": "White light-mode header, stacked pass rows and aligned paw markers; equal thumbnail, title and teaser rows and inline emoji; only unread cards show Nový.",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "Bellin overview, four dock destinations and passport carousel",
-          "before": "Large standalone profile, separate reservations tab, one preview booking and vertical vaccine cards.",
-          "after": "Compact orange pinned profile and pass; booking cards show real status and actions inline; unread notice priority; existing passport opened via dock and three vaccines show as carousel with existing left cutouts."
+          "scenario": "Bellin compact header/pass and notices at narrow widths",
+          "before": "Orange chrome and compact pass, split emoji in flex, uneven card content and an explicit open label.",
+          "after": "White light-mode header, stacked pass rows and aligned paw markers; equal thumbnail, title and teaser rows and inline emoji; only unread cards show Nový."
         }
       ],
       "retained": [
@@ -169,16 +168,16 @@
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
-      "digest": "b386e03770bb2f1fb15ef2600a265bbe8a2dc10c89e8374d7c297e4d4d50bfa4",
+      "digest": "bcb2fcd5d430507193f4730278d018c95ff3e9df8147b21275640517940f3b71",
       "status": "updated",
       "evidence": "Named existing assertions updated to the approved visual behavior; existing interactions and protected paths retained.",
-      "approvedContract": "Compact orange pinned profile and pass; booking cards show real status and actions inline; unread notice priority; existing passport opened via dock and three vaccines show as carousel with existing left cutouts.",
+      "approvedContract": "White light-mode header, stacked pass rows and aligned paw markers; equal thumbnail, title and teaser rows and inline emoji; only unread cards show Nový.",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "Bellin overview, four dock destinations and passport carousel",
-          "before": "Large standalone profile, separate reservations tab, one preview booking and vertical vaccine cards.",
-          "after": "Compact orange pinned profile and pass; booking cards show real status and actions inline; unread notice priority; existing passport opened via dock and three vaccines show as carousel with existing left cutouts."
+          "scenario": "Bellin compact header/pass and notices at narrow widths",
+          "before": "Orange chrome and compact pass, split emoji in flex, uneven card content and an explicit open label.",
+          "after": "White light-mode header, stacked pass rows and aligned paw markers; equal thumbnail, title and teaser rows and inline emoji; only unread cards show Nový."
         }
       ],
       "retained": [
@@ -342,24 +341,8 @@
     {
       "path": "tests/customer-passport-single-vaccine-browser.mjs",
       "digest": "9a45a12ae38dd04b0b5c4896ed6ae1fbe44a7cd6c6ba14119ca93a21b42768e5",
-      "status": "updated",
-      "evidence": "Named existing assertions updated to the approved visual behavior; existing interactions and protected paths retained.",
-      "approvedContract": "Compact orange pinned profile and pass; booking cards show real status and actions inline; unread notice priority; existing passport opened via dock and three vaccines show as carousel with existing left cutouts.",
-      "securityPreserved": true,
-      "assertions": [
-        {
-          "scenario": "Bellin overview, four dock destinations and passport carousel",
-          "before": "Large standalone profile, separate reservations tab, one preview booking and vertical vaccine cards.",
-          "after": "Compact orange pinned profile and pass; booking cards show real status and actions inline; unread notice priority; existing passport opened via dock and three vaccines show as carousel with existing left cutouts."
-        }
-      ],
-      "retained": [
-        "Original checks for workflow, account isolation, health records and unmodified data and submission behavior."
-      ],
-      "isolation": {
-        "strategy": "after-existing",
-        "evidence": "Retains original isolated contexts and checks on the same permitted test screens without production writes."
-      }
+      "status": "current",
+      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
     },
     {
       "path": "tests/customer-polish-v396-browser.cjs",

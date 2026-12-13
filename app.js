@@ -84,8 +84,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v524';
-const APP_VERSION='2.0.197';
+const APP_BUILD='v525';
+const APP_VERSION='2.0.198';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -5231,7 +5231,7 @@ function installVaccinationViewerZoomV244(modal){
     if(chars.length>30)return {text:chars.slice(0,29).join('')+'…',suffix:''};
     return {text:label,suffix};
   }
-  function noticeCard(row,fromHistory,priority=false,pilot=false){
+  function noticeCard(row,fromHistory,priority=false,pilot=false,bellin=false){
     const pilotOverview=!fromHistory&&pilot;
     const b=el('button','customer-bulletin-history-row-v229');b.type='button';b.dataset.announcementId=String(row.id);
     const photo=noticePreviewPhotoV423(row.image_path),thumb=el('span','customer-notice-thumb-v363');
@@ -5258,16 +5258,17 @@ function installVaccinationViewerZoomV244(modal){
     }
     const content=el('span','customer-notice-content-v363');
     const head=el('span','customer-notice-head-v363'),headline=el('strong','',pilotOverview?'':row.title||'Oznam');head.append(headline);
-    if(pilotOverview){const fitted=overviewHeadlineV453(row.title);headline.append(el('span','customer-notice-head-text-v454',fitted.text));if(fitted.suffix)headline.append(el('span','customer-notice-head-emoji-v454',fitted.suffix));}
+    if(pilotOverview&&bellin){headline.classList.add('bellin-notice-title');headline.textContent=String(row.title||'Oznam');}
+    else if(pilotOverview){const fitted=overviewHeadlineV453(row.title);headline.append(el('span','customer-notice-head-text-v454',fitted.text));if(fitted.suffix)headline.append(el('span','customer-notice-head-emoji-v454',fitted.suffix));}
     const unread=!row.preview&&!rowsState.read.has(Number(row.id));
     if(!pilotOverview&&unread)head.append(el('span','customer-bulletin-new-v229','Nové'));
     if(pilotOverview)headline.title=String(row.title||'Oznam');
     // The full article remains unchanged; Overview only displays authored plain-text teaser.
     const excerpt=fromHistory?row.body||'':String(row.overview_text||'').trim();
     content.append(head);
-    if(excerpt)content.append(el('span','customer-notice-excerpt-v363',excerpt));
+    if(excerpt||bellin){const teaser=el('span','customer-notice-excerpt-v363',excerpt);if(!excerpt)teaser.setAttribute('aria-hidden','true');content.append(teaser);}
     const action=el('span','customer-notice-action-v363','Otvoriť oznam ›');
-    if(!pilotOverview)content.append(action);else{const footer=el('span','customer-notice-footer-v453');footer.append(action);if(unread)footer.append(el('span','customer-bulletin-new-v229','Nové'));content.append(footer);}
+    if(!pilotOverview)content.append(action);else{const footer=el('span','customer-notice-footer-v453');if(!bellin)footer.append(action);if(unread)footer.append(el('span','customer-bulletin-new-v229',bellin?'Nový':'Nové'));else if(bellin)footer.setAttribute('aria-hidden','true');content.append(footer);}
     const panel=el('span','customer-notice-panel-v383');if(pilotOverview)panel.append(thumb,content);else panel.append(content,thumb);b.append(panel);b.addEventListener('click',()=>openArticle(row,fromHistory));return b;
   }
   function drawOverview(){
@@ -5294,7 +5295,7 @@ function installVaccinationViewerZoomV244(modal){
     }
     else if(anchor.nextElementSibling!==host)anchor.after(host);
     const expectedMode=String(pilot),renderedMode=host.dataset.pilotV453;
-    const key=JSON.stringify([pilot,selected.map(row=>[row.id,row.title,row.body,row.overview_text,row.image_path,rowsState.read.has(Number(row.id))])]);
+    const key=JSON.stringify([pilot,bellin,selected.map(row=>[row.id,row.title,row.body,row.overview_text,row.image_path,rowsState.read.has(Number(row.id))])]);
     // Do not accept a cached/legacy layout as the approved preview just because its announcement data is unchanged.
     const panel=host.querySelector('.customer-notice-panel-v383');
     const correctLayout=!!panel&&!!host.querySelector('.customer-notice-megaphone-v454')===pilot&&!!host.querySelector('.customer-notice-footer-v453')===pilot&&(panel.querySelector('.customer-notice-thumb-v363')?.nextElementSibling?.classList.contains('customer-notice-content-v363')===true)===pilot;
@@ -5306,7 +5307,7 @@ function installVaccinationViewerZoomV244(modal){
     const heading=el('h2','customer-notice-title-v381',preview?'Oznamy · ukážka':'Oznamy');
     if(pilot){const mark=el('span','customer-notice-megaphone-v454','📣');mark.setAttribute('aria-hidden','true');heading.prepend(mark);}
     const track=el('div','customer-notice-carousel-v376');track.dataset.multiple=String(selected.length>1);track.setAttribute('role','region');track.setAttribute('aria-label','Oznamy škôlky');track.tabIndex=0;
-    selected.forEach((row,index)=>{const card=noticeCard(row,false,false,pilot);card.setAttribute('aria-label',(index+1)+' z '+selected.length+': '+(row.title||'Oznam'));track.append(card)});
+    selected.forEach((row,index)=>{const card=noticeCard(row,false,false,pilot,bellin&&pilot);const fresh=bellin&&pilot&&!row.preview&&!rowsState.read.has(Number(row.id));card.setAttribute('aria-label',(index+1)+' z '+selected.length+': '+(row.title||'Oznam')+(fresh?' · Nový oznam':''));track.append(card)});
     const header=el('div','customer-notice-header-v382'),stage=el('div','customer-notice-stage-v382');stage.dataset.multiple=String(selected.length>1);header.append(heading);stage.append(track);host.replaceChildren(header,stage);
     if(selected.length>1){
       const controls=el('div','customer-notice-controls-v381');

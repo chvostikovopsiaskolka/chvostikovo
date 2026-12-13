@@ -263,10 +263,10 @@
       if(paws)usageRow.after(paws);
       if(meter)(paws||usageRow).after(meter);
       if(embed){
-        head.append(usageRow);
-        if(paws)head.after(paws);
-        if(badge)(paws||head).after(badge);
-        if(meter)(badge||paws||head).after(meter);
+        if(badge)head.after(badge);
+        if(meter)(badge||head).after(meter);
+        if(paws)(meter||badge||head).after(paws);
+        (paws||meter||badge||head).after(usageRow);
       }else if(badge)(meter||paws||usageRow).after(badge);
     }
     if(material)root.prepend(material);
