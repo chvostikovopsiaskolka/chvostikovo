@@ -459,6 +459,7 @@ async function assertSlimCookieFirstVisit(browser,engine) {
               const r=a.getBoundingClientRect();
               return r.height>=44&&r.top>=0&&r.bottom<=innerHeight+1&&a.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
             });
+            await openPaidHeroEnquiry(page);
             const control=page.locator('#aria-hero-form [data-lead-step-form]').getByRole('button',{name:'Pokračovať',exact:true});
             await centerFixtureControl(control);
             const reachable=await control.evaluate(el=>{const r=el.getBoundingClientRect();return r.height>=44&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));});
@@ -641,6 +642,15 @@ async function assertCookieChoices(page) {
 function campaignSectionIds(elements){
   return elements.flatMap(el=>el.review?[el.id,'recenzie']:[el.id]);
 }
+async function openPaidHeroEnquiry(page) {
+  const panel=page.locator('#aria-hero-form');
+  if(await panel.isVisible())return;
+  const cta=page.locator('[data-paid-hero-form-jump]');
+  if(await cta.getAttribute('aria-expanded')!=='false')throw Error('Hidden paid enquiry state not announced');
+  await activateFixtureControl(cta);
+  await panel.waitFor({state:'visible'});
+  if(await cta.getAttribute('aria-expanded')!=='true')throw Error('Opened paid enquiry state not announced');
+}
 async function assertPaidHeroSwap(page,width){
   await page.waitForFunction(w=>innerWidth===w&&!!document.querySelector('.lead-brand-live [data-paid-hero-reviews] > #recenzie'),width);
   const state=await page.evaluate(()=>{
@@ -653,9 +663,9 @@ async function assertPaidHeroSwap(page,width){
     const [first,second]=cards.map(e=>e.getBoundingClientRect());
     return {
       single:document.querySelectorAll('#recenzie').length===1&&document.querySelectorAll('#aria-hero-form').length===1&&document.querySelectorAll('#aria-first-visit-form').length===1&&form.querySelectorAll('[data-lead-step-form]').length===1,
-      lower:pricing.nextElementSibling===lower&&pricing.previousElementSibling?.id==='lead-first-visit'&&document.getElementById('lead-photo-carousel')?.nextElementSibling?.id==='lead-friendship-form',
+      lower:pricing.nextElementSibling===lower&&pricing.previousElementSibling?.id==='co-je-psia-skolka'&&document.getElementById('lead-photo-carousel')?.nextElementSibling?.id==='lead-first-visit'&&document.getElementById('lead-first-visit')?.nextElementSibling?.id==='lead-friendship-form',
       deck:cards.map(c=>c.querySelector('figcaption')?.textContent.trim()).join('|')==='Danka & Kevin|Daniel & Teo',
-      stableOrder:hero.contains(reviews)&&hero.contains(form)&&follows(pictures,reviews)&&follows(reviews,form)&&second?.top>=first?.bottom-1&&reviews.getBoundingClientRect().bottom<=form.getBoundingClientRect().top+1&&hero.nextElementSibling?.id==='co-je-psia-skolka'&&hero.nextElementSibling.nextElementSibling?.id==='lead-first-visit',
+      stableOrder:hero.contains(reviews)&&hero.contains(form)&&follows(pictures,reviews)&&follows(reviews,form)&&second?.top>=first?.bottom-1&&(form.closest('[hidden]')||reviews.getBoundingClientRect().bottom<=form.getBoundingClientRect().top+1)&&hero.nextElementSibling?.id==='co-je-psia-skolka'&&hero.nextElementSibling.nextElementSibling?.id==='lead-pricing',
       launcher:!!guide&&!hero.contains(guide)&&!document.querySelector('[data-paid-aria-slot]')&&getComputedStyle(guide).position==='fixed',
     };
   });
@@ -1141,10 +1151,17 @@ async function assertFirstVisitJourney(browser, engine) {
         const target=document.getElementById(targetId);
         if(!previousId) return el.nextElementSibling?.id===targetId||!!el.nextElementSibling?.contains(target);
         const wrapper=target?.closest('[data-first-visit-inline-form]');
+        if(el.id==='lead-first-visit'){
+          const prices=document.getElementById(pricingId),care=document.getElementById('lead-benefits');
+          return !!prices&&!!care&&!!wrapper&&
+            Boolean(prices.compareDocumentPosition(care)&Node.DOCUMENT_POSITION_FOLLOWING)&&
+            care.nextElementSibling?.id===previousId&&el.previousElementSibling?.id===previousId&&
+            el.nextElementSibling===wrapper&&wrapper.nextElementSibling?.id===nextId;
+        }
         return !!wrapper&&el.nextElementSibling?.id===pricingId&&wrapper.previousElementSibling?.id===previousId&&wrapper.nextElementSibling?.id===nextId;
       },{targetId, previousId:puppy?'puppy-gallery':en?'en-benefits':route==='/'?'preco-chvostikovo':route==='/test-aria/'?null:'lead-photo-carousel',
         pricingId:puppy?'puppy-pricing':en?'pricing':route==='/'?'cennik':'lead-pricing',nextId:puppy?'puppy-faq':en?'about':route==='/'?'o-nas':'aria-caretakers'});
-      if(!placement)throw Error('First visit → pricing and dedicated short enquiry placement '+route);
+      if(!placement)throw Error('Route-specific visit/pricing order and dedicated short enquiry placement '+route);
       const copy=await section.locator('[data-first-visit-step="1"] p').allTextContents();
       if(copy.length!==2||copy[0]!== (en?'Call us or fill in the form.':'Zavolajte nám alebo vyplňte formulár.')||!/difficult situations|náročné situácie/.test(copy[1]))throw Error('First contact paragraphs '+route);
       const visitPrice=section.locator('[data-first-visit-step="2"] p');
@@ -1411,6 +1428,7 @@ async function assertFirstVisitJourney(browser, engine) {
         :route==='/psia-skolka-kosice/'?['#aria-hero-form [data-monty-contact="paid-hero"]','#aria-first-visit-form [data-monty-contact="paid-first-visit"]']
         :route==='/psia-skolka-pre-steniatka/'?['#puppy-first-visit-form [data-monty-contact="puppy-first-visit"]']:[];
       if(await page.locator('[data-monty-contact]').count()!==montySelectors.length)throw Error('Monty must be isolated to approved SK contact forms '+route);
+      if(route==='/psia-skolka-kosice/')await openPaidHeroEnquiry(page);
       for(const selector of montySelectors){
         const monty=page.locator(selector);
         const withPhone=!selector.includes('paid-first-visit');
@@ -1512,11 +1530,11 @@ async function assertFirstVisitJourney(browser, engine) {
         const [tel,interest]=[actions.locator('a'),actions.locator('button')];
         await centerFixtureControl(interest);
         const paint=await actions.evaluate(el=>{const [a,b]=[...el.children].map(c=>c.getBoundingClientRect()),p=el.parentElement.getBoundingClientRect();
-          return !!b&&Math.abs(a.width-b.width)<2&&a.height>=44&&b.height>=44&&a.right<b.left&&b.right<=p.right+1;
+          return !!b&&Math.abs(a.width-b.width)<2&&a.height>=(el.closest("#podmienky")&&location.pathname==="/" ? 48 : 44)&&Math.abs(a.height-b.height)<1&&a.right<b.left&&b.right<=p.right+1;
         });
         if(!paint||await tel.getAttribute('href')!=='tel:+421951069395'||(en
           ? !(await tel.textContent()).includes('+421 951 069 395')
-          : (await interest.textContent()).trim()!=='Dohodnite si návštevu'||(await tel.textContent()).trim()!=='Zavolať'))
+          : (await interest.textContent()).trim()!==(route==='/'?'Mám záujem':'Dohodnite si návštevu')||(await tel.textContent()).trim()!=='Zavolať'))
           throw Error('Requirements must show a native telephone link beside the short enquiry '+route);
         await interest.click();
         const dialog=page.getByRole('dialog');await dialog.waitFor({state:'visible',timeout:7000});
@@ -1590,6 +1608,8 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
   const boldLocations=await locationBlock.locator('strong').allTextContents();
   if(await locationBlock.locator('p').count()!==3||JSON.stringify(boldLocations)!==JSON.stringify(['Poľskej 6','Starou nemocnicou a Verejným cintorínom','ulice Rastislavova pri autoumyvárke','zastávka Poľská','autobusy 12 a 54']))throw new Error('Location emphasis or paragraph structure');
   if(!['Poľskej 6','Rastislavova','autoumyvárke','12 a 54'].every(value=>locationCopy.includes(value))||locationCopy.includes('bezplatné parkovisko')||!(await page.locator('[data-aria-location-chips]').textContent()).includes('Bezplatné parkovanie'))throw new Error('Campaign location copy or parking chip');
+  if(await page.locator('#lead-benefits h2').textContent()!=='Ako sa postaráme o psíka')throw Error('Paid care must replace the existing benefits heading');
+  if(await page.locator('#aria-hero-form').isHidden())await openPaidHeroEnquiry(page);
   for(const [width,height] of [[320,720],[360,780],[375,667],[390,740],[430,667],[390,844],[430,932],[768,1024],[1024,768],[1440,900],[1864,891]]) {
     await page.setViewportSize({width,height});
     await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
@@ -1629,7 +1649,7 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
         locationLayout:(()=>{const e=document.querySelector('#aria-mosaic [data-daycare-location-copy]');const p=e.querySelectorAll('p')[1];return p.textContent.trim().endsWith('autoumyvárke.')&&!e.textContent.includes('bezplatné parkovisko')&&getComputedStyle(p).whiteSpace==='pre-line'&&(innerWidth<1024||Math.abs(e.getBoundingClientRect().width-(e.parentElement.clientWidth-32))<2);})(),
         headingTwoLines:(()=>{const display=document.querySelector('[data-lead-title-display]'),flow=document.querySelector('[data-lead-title-flow]'),h=flow.closest('h1');if(flow.firstChild.textContent.trim()!=='Vy do práce,'||flow.querySelector('span').textContent!=='váš psík za kamošmi do škôlky'||getComputedStyle(flow).color!=='rgb(184, 46, 127)')return false;if(getComputedStyle(flow).fontSize!==getComputedStyle(flow.querySelector('span')).fontSize)return false;if(innerWidth<1024)return getComputedStyle(display).display==='none'&&getComputedStyle(flow.querySelector('span')).color==='rgb(169, 84, 0)';const accent=flow.querySelector('span'),range=document.createRange();range.selectNode(flow.firstChild);const first=[...range.getClientRects()].filter(r=>r.width>0&&r.height>0);range.selectNodeContents(accent);const second=[...range.getClientRects()].filter(r=>r.width>0&&r.height>0);const b=h.getBoundingClientRect();return getComputedStyle(display).display==='none'&&getComputedStyle(flow).opacity==='1'&&getComputedStyle(accent).color==='rgb(169, 84, 0)'&&first.length>0&&second.length>0&&[first,second].every(rs=>new Set(rs.map(r=>Math.round(r.top))).size===1&&rs.every(r=>r.left>=b.left-1&&r.right<=b.right+1))&&second[0].top>first[0].top;})(),
         headingGeometry:(()=>{const d=document.querySelector('[data-lead-title-display]'),f=document.querySelector('[data-lead-title-flow]'),h=d.closest('h1');if(innerWidth<1024)return null;return {font:getComputedStyle(d).fontSize,heading:h.getBoundingClientRect().toJSON(),flow:f.getBoundingClientRect().toJSON(),display:d.getBoundingClientRect().toJSON(),scrollHeight:d.scrollHeight,clientHeight:h.clientHeight,lines:[...d.children].map(n=>{const r=document.createRange();r.selectNodeContents(n);return [...r.getClientRects()].map(x=>x.toJSON())})};})(),
-        introSection:(()=>{const intro=document.querySelector('[data-daycare-intro="campaign"]'), h=intro?.querySelector('h2'), spans=h?.querySelectorAll('span');return intro?.nextElementSibling?.id==='lead-first-visit'&&intro.querySelectorAll('li').length===3&&intro.querySelectorAll('.daycare-intro__emphasis').length===6&&Number(getComputedStyle(intro.querySelector('ul')).fontWeight)<Number(getComputedStyle(intro.querySelector('.daycare-intro__emphasis')).fontWeight)&&Number(getComputedStyle(intro.querySelector('.daycare-intro__emphasis')).fontWeight)<Number(getComputedStyle(intro.querySelector('.daycare-intro__label')).fontWeight)&&h.textContent.trim()==='Miesto, ktoré si váš psík zamiluje'&&h.scrollWidth<=h.clientWidth+1&&getComputedStyle(h).textAlign==='center'&&(()=>{const photo=intro.querySelector('img').getBoundingClientRect(),list=intro.querySelector('ul').getBoundingClientRect(),heading=h.getBoundingClientRect();const desktop=matchMedia('(min-width: 1024px) and (hover: hover), (min-width: 1024px) and (pointer: fine), (min-width: 1367px)').matches;return desktop?photo.right<=list.left:photo.bottom<=heading.top+1&&heading.bottom<=list.top&&Math.abs((photo.left+photo.right-heading.left-heading.right)/2)<3&&photo.height>=110;})()&&Math.abs(spans[0].getBoundingClientRect().top-spans[1].getBoundingClientRect().top)<1;})(),
+        introSection:(()=>{const intro=document.querySelector('[data-daycare-intro="campaign"]'), h=intro?.querySelector('h2'), spans=h?.querySelectorAll('span');return intro?.nextElementSibling?.id==='lead-pricing'&&intro.querySelectorAll('li').length===3&&intro.querySelectorAll('.daycare-intro__emphasis').length===6&&Number(getComputedStyle(intro.querySelector('ul')).fontWeight)<Number(getComputedStyle(intro.querySelector('.daycare-intro__emphasis')).fontWeight)&&Number(getComputedStyle(intro.querySelector('.daycare-intro__emphasis')).fontWeight)<Number(getComputedStyle(intro.querySelector('.daycare-intro__label')).fontWeight)&&h.textContent.trim()==='Miesto, ktoré si váš psík zamiluje'&&h.scrollWidth<=h.clientWidth+1&&getComputedStyle(h).textAlign==='center'&&(()=>{const photo=intro.querySelector('img').getBoundingClientRect(),list=intro.querySelector('ul').getBoundingClientRect(),heading=h.getBoundingClientRect();const desktop=matchMedia('(min-width: 1024px) and (hover: hover), (min-width: 1024px) and (pointer: fine), (min-width: 1367px)').matches;return desktop?photo.right<=list.left:photo.bottom<=heading.top+1&&heading.bottom<=list.top&&Math.abs((photo.left+photo.right-heading.left-heading.right)/2)<3&&photo.height>=110;})()&&Math.abs(spans[0].getBoundingClientRect().top-spans[1].getBoundingClientRect().top)<1;})(),
         hoursRemoved:!document.querySelector('[data-lead-hero-hours]'),
         pairedBenefits:(()=>{const rows=[...document.querySelectorAll('[data-lead-benefits] > article')];return rows.length===3&&rows.every((e,i)=>{const image=e.querySelector('img').getBoundingClientRect(),text=e.querySelector('div').getBoundingClientRect();return image.right<text.left&&(!i||e.getBoundingClientRect().top>rows[i-1].getBoundingClientRect().bottom);});})(),
         cards:(()=>{const els=[...document.querySelectorAll('#lead-pricing [data-lead-price-card]')];const [a,b]=els.map(el=>el.getBoundingClientRect());const taxi=box('#lead-pricing [data-aria-taxi]');return els.length===2&&Math.abs(a.top-b.top)<2&&Math.abs(a.bottom-b.bottom)<2&&taxi.top>a.bottom&&Math.abs((taxi.left+taxi.right-a.left-b.right)/2)<3&&(innerWidth<640 || (innerWidth<1024 ? taxi.width<=Math.max(a.width,b.width)+6 : taxi.width>a.width+15 && taxi.width< b.right-a.left))&&els.every(e=>e.querySelector('[data-daycare-price-cta]')?.getBoundingClientRect().height>=44);})(),
@@ -1722,6 +1742,7 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
   if(trackedEvents){
     if(trackedEvents.some(e=>e.name==='explore_daycare'&&e.source==='lead_landing_hero_aria_cta')||trackedEvents.filter(e=>e.name==='form_submit').length!==beforeHeroSubmits)throw new Error('Removed Hero CTA must not emit tracking or conversion');
   }
+  await openPaidHeroEnquiry(page);
   await page.evaluate(()=>document.getElementById('aria-hero-form').scrollIntoView({block:'start',behavior:'instant'}));
   await page.waitForFunction(()=>{const r=document.getElementById('aria-hero-form').getBoundingClientRect();return r.top>=0&&r.top<130;},null,{timeout:5000});
   if(await page.getByRole('dialog').count())throw new Error('Campaign hero in-page enquiry must not open a modal');
@@ -2518,6 +2539,8 @@ async function assertConversionPreflight(browser,engine) {
           throw Error('Compact Aria at '+width+': '+JSON.stringify(bubble));
         const expandedHead=await page.locator('[data-aria-lead-chat] [data-aria-chat-trigger]').boundingBox();
         if((await pricing.locator('[data-aria-price-label]').boundingBox()).height>=44)throw Error('Visible price chip must be shorter than its touch target');
+        if(await page.locator('#aria-hero-form').isVisible())throw Error('Fresh paid Hero must not show the enquiry');
+        await openPaidHeroEnquiry(page);
         await page.evaluate(()=>{
           const form=document.querySelector('[data-paid-hero-inline]');
           scrollTo({top:scrollY+form.getBoundingClientRect().bottom-(innerHeight-150),behavior:'instant'});
@@ -2529,6 +2552,14 @@ async function assertConversionPreflight(browser,engine) {
           !await page.locator('[data-paid-hero-inline] [data-lead-step="1"]').isVisible()||
           !await page.locator('main > section.hero-safe-top').evaluate(hero=>hero.getBoundingClientRect().bottom>0))
           throw Error('Aria did not collapse at the form boundary without shrinking the portrait');
+        const puppyTextFits=await page.locator('#aria-puppy-check [data-puppy-checker-callout] [data-dog-speech]').evaluate(el=>{
+          const bubble=el.getBoundingClientRect();
+          return [...el.querySelectorAll('h2,p')].every(node=>{
+            const range=document.createRange();range.selectNodeContents(node);
+            return [...range.getClientRects()].filter(r=>r.width>0).every(r=>r.left>=bubble.left+3&&r.right<=bubble.right-3&&r.top>=bubble.top&&r.bottom<=bubble.bottom);
+          });
+        });
+        if(!puppyTextFits)throw Error('Paid puppy checker copy must fit its bubble even at '+width+'px');
         const monty=await page.locator('[data-paid-hero-inline] [data-monty-contact]').evaluate(el=>{
           const bubble=el.querySelector('.monty-contact__bubble'),heading=el.querySelector('.monty-contact__question');
           const range=document.createRange();range.selectNodeContents(heading);
@@ -2567,9 +2598,6 @@ async function assertConversionPreflight(browser,engine) {
         form=page.locator('#aria-hero-form [data-lead-step-form]');
         source='lead_landing_aria_hero_inline';
         if(width===390){
-          await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
-          const jump=page.locator('[data-paid-hero-form-jump]');
-          await activateFixtureControl(jump);
           await page.waitForFunction(()=>location.hash==='#aria-hero-form');
           if(!new URL(page.url()).searchParams.has('utm_campaign')||posts.length||await page.getByRole('dialog').count())
             throw Error('Paid Hero CTA must only jump to the existing form and retain attribution');
@@ -2970,7 +2998,7 @@ async function assertPublicContent(browser,engine){
           if(await page.locator('main [data-lead-step-form]').count()!==2)throw Error('Paid enquiry missing or duplicated');
           for(const width of [320,390,1440]){await page.setViewportSize({width,height:844});await fit('#aria-hero-form [data-lead-form-shell]');await fit('#lead-friendship-form [data-lead-form-shell]');}
           await page.setViewportSize({width:390,height:844});
-          await assertHeroAriaEntry(page);await page.evaluate(()=>document.getElementById('aria-hero-form').scrollIntoView({block:'start',behavior:'instant'}));await page.waitForFunction(()=>{const r=document.getElementById('aria-hero-form').getBoundingClientRect();return r.top>=0&&r.top<130;},null,{timeout:5000});
+          await assertHeroAriaEntry(page);await openPaidHeroEnquiry(page);await page.evaluate(()=>document.getElementById('aria-hero-form').scrollIntoView({block:'start',behavior:'instant'}));await page.waitForFunction(()=>{const r=document.getElementById('aria-hero-form').getBoundingClientRect();return r.top>=0&&r.top<130;},null,{timeout:5000});
           const form=page.locator('#aria-hero-form [data-lead-step-form]');await advanceLeadContact(form);await assertLeadContactIntro(form);
           await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
           await page.waitForFunction(()=>scrollY<5);
@@ -3077,6 +3105,7 @@ async function assertLeadAcceptance(browser, engine) {
       if(await page.locator('[data-cookie-consent][role="status"],[data-lead-cookie-saved]').count())throw Error('Cookie save confirmation must stay removed');
       if(!restricted)await assertCookieChoices(page);
       await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+      await openPaidHeroEnquiry(page);
       const form=page.locator('#aria-hero-form [data-lead-step-form]');
       await form.waitFor({state:'visible'});
       // Idle Hero must not hide the launcher just because the form is visible.
@@ -3118,7 +3147,7 @@ async function assertLeadAcceptance(browser, engine) {
       await reviews.locator('[data-lead-review-heading]').waitFor({state:'visible'});
       const reviewState=await reviews.evaluate(el=>{
         const h=el.querySelector('h2'),p=el.querySelector('[data-lead-review-heading] p'),a=h.getBoundingClientRect(),b=p.getBoundingClientRect();
-        return {white:getComputedStyle(el).backgroundColor==='rgb(255, 255, 255)',padding:parseFloat(getComputedStyle(el).paddingTop),order:document.querySelector('[data-paid-hero-reviews] > #recenzie')===el&&document.getElementById('lead-pricing')?.nextElementSibling?.id==='recenzie-dalsie'&&document.getElementById('recenzie-dalsie')?.nextElementSibling?.id==='lead-benefits'&&document.getElementById('lead-benefits')?.nextElementSibling?.id==='lead-photo-carousel'&&document.getElementById('lead-first-visit')?.nextElementSibling?.id==='lead-pricing'&&document.getElementById('lead-photo-carousel')?.nextElementSibling?.id==='lead-friendship-form'&&document.getElementById('lead-friendship-form')?.nextElementSibling?.id==='aria-caretakers',title:h.textContent.trim(),stars:p.textContent.includes('★★★★★')&&p.textContent.includes('5 z 5 na Google'),stack:b.top>=a.bottom,card:!!el.querySelector('[data-review-card]'),paws:!!el.querySelector('[aria-hidden="true"] svg')};
+        return {white:getComputedStyle(el).backgroundColor==='rgb(255, 255, 255)',padding:parseFloat(getComputedStyle(el).paddingTop),order:document.querySelector('[data-paid-hero-reviews] > #recenzie')===el&&document.getElementById('lead-pricing')?.nextElementSibling?.id==='recenzie-dalsie'&&document.getElementById('recenzie-dalsie')?.nextElementSibling?.id==='lead-benefits'&&document.getElementById('lead-benefits')?.nextElementSibling?.id==='lead-photo-carousel'&&document.getElementById('co-je-psia-skolka')?.nextElementSibling?.id==='lead-pricing'&&document.getElementById('lead-photo-carousel')?.nextElementSibling?.id==='lead-first-visit'&&document.getElementById('lead-first-visit')?.nextElementSibling?.id==='lead-friendship-form'&&document.getElementById('lead-friendship-form')?.nextElementSibling?.id==='aria-caretakers',title:h.textContent.trim(),stars:p.textContent.includes('★★★★★')&&p.textContent.includes('5 z 5 na Google'),stack:b.top>=a.bottom,card:!!el.querySelector('[data-review-card]'),paws:!!el.querySelector('[aria-hidden="true"] svg')};
       });
       if(!reviewState.white||reviewState.padding<12||!reviewState.order||reviewState.title!=='Viac ako 100 spokojných psíkov'||!reviewState.stars||!reviewState.stack||!reviewState.card||!reviewState.paws)throw Error('LEAD reviews '+JSON.stringify(reviewState));
       // Center the stationary review heading without changing manual scroll state.
@@ -3728,7 +3757,7 @@ async function assertPublicReviewFirstPaint(browser,engine) {
         const initialOrder=await page.evaluate(()=>{
           const reviews=document.getElementById('recenzie'),form=document.getElementById('aria-hero-form');
           window.__firstPaidForm=form;
-          return !!reviews&&!!form&&reviews.getBoundingClientRect().bottom<=form.getBoundingClientRect().top+1&&
+          return !!reviews&&!!form&&!!form.closest('[hidden]')&&
             Boolean(reviews.compareDocumentPosition(form)&Node.DOCUMENT_POSITION_FOLLOWING);
         });
         if(!initialOrder)throw Error('Paid Monty form appeared before reviews while JavaScript was held at '+width);
@@ -3762,7 +3791,7 @@ async function assertPublicReviewFirstPaint(browser,engine) {
       const after=await track.evaluate(measure);
       if(paid&&!await page.evaluate(()=>{
         const reviews=document.getElementById('recenzie'),form=document.getElementById('aria-hero-form');
-        return form===window.__firstPaidForm&&reviews.getBoundingClientRect().bottom<=form.getBoundingClientRect().top+1;
+        return form===window.__firstPaidForm&&!!reviews&&!!form.closest('[hidden]');
       }))throw Error('Paid review/form order or original form node changed during hydration at '+width);
       const frames=await page.evaluate(()=>{window.__recordHomeReviewPaint=false;return window.__homeReviewPaintFrames;});
       if(!after||after.pair!=='0'||!after.centered||!after.images.every(i=>i[2])||!frames.length||frames.some(i=>i!=='0'))
@@ -5628,6 +5657,7 @@ async function assertReviewCandidate(browser,engine){
               if (!stacked) throw new Error('Caretaker photo, badges and copy must be stacked and centered');
               if (await page.locator('#lead-first-visit').getByText('Úvodná návšteva zadarmo', { exact: true }).count())
                 throw new Error('Duplicated first-visit ribbon returned to three-step section');
+              if(url.pathname==='/psia-skolka-kosice/')await openPaidHeroEnquiry(page);
               const hero = page.locator('#aria-hero-form');
               if (!await hero.getByRole('heading', { name: 'Bezplatná úvodná návšteva', exact:true }).count())
                 throw new Error('New compact hero form heading missing');
@@ -5647,7 +5677,7 @@ async function assertReviewCandidate(browser,engine){
               await enquiry.getByRole('button',{name:'Späť',exact:true}).click();
               const hasCorrectOrder = await page.evaluate(() => {
                 const ids = window.location.pathname === '/psia-skolka-kosice/'
-                  ? ['recenzie','aria-hero-form', 'lead-first-visit', 'lead-pricing', 'recenzie-dalsie', 'lead-benefits', 'lead-photo-carousel', 'aria-first-visit-form', 'aria-caretakers', 'aria-about',
+                  ? ['recenzie','aria-hero-form', 'lead-pricing', 'recenzie-dalsie', 'lead-benefits', 'lead-photo-carousel', 'lead-first-visit', 'aria-first-visit-form', 'aria-caretakers', 'aria-about',
                       'aria-puppy-check', 'lead-requirements', 'aria-mosaic', 'lead-faq']
                   : ['recenzie', 'aria-caretakers', 'aria-about', 'aria-early-faq', 'aria-mosaic',
                      'lead-benefits', 'lead-pricing', 'lead-requirements', 'lead-faq',
@@ -5727,6 +5757,7 @@ async function assertReviewCandidate(browser,engine){
               localStorage.setItem('chvostikovo-cookies',JSON.stringify(consent));
               window.dispatchEvent(new CustomEvent('chvostikovo-consent-changed',{detail:consent}));
             });
+            await openPaidHeroEnquiry(page);
             await page.evaluate(()=>document.getElementById('aria-hero-form').scrollIntoView({block:'start',behavior:'instant'}));
             const contact = page.locator('#aria-hero-form [data-lead-step-form]');
             await contact.waitFor({ state: 'visible' });
@@ -6755,6 +6786,7 @@ async function assertReviewCandidate(browser,engine){
             } else {
               if(isPuppyAria) await page.evaluate(()=>document.getElementById('puppy-pricing').scrollIntoView());
               if (url.pathname === '/psia-skolka-kosice/') {
+                await openPaidHeroEnquiry(page);
                 await page.evaluate(()=>document.getElementById('aria-hero-form').scrollIntoView({block:'start',behavior:'instant'}));
               } else if (url.pathname === '/en/dog-daycare-kosice/' && await page.locator('.mobile-dock[data-one-row-dock]').count()) {
                 await page.locator('.mobile-dock[data-one-row-dock]').getByRole('button',{name:'More',exact:true}).click();

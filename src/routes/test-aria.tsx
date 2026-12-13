@@ -95,6 +95,21 @@ const BENEFITS = [
   },
 ];
 
+const PAID_CARE_COPY = [
+  {
+    title: "Pohyb a hra s kamošmi",
+    content: <>Psíky sa spolu hrajú vo vnútorných priestoroch aj vonku. Vo <strong className="font-bold text-forest">vlastnom výbehu</strong> sa môžu vyšantiť a vyvenčiť, chodíme aj na prechádzky.</>,
+  },
+  {
+    title: "Celý deň pod dohľadom",
+    content: <>Na psíkov dohliadajú <strong className="font-bold text-forest">minimálne dvaja opatrovatelia</strong>. Podľa nálady skupiny sa spolu hráme, skúšame jednoduché povely alebo im schováme pár maškŕt.</>,
+  },
+  {
+    title: "Každý psík má svoje tempo",
+    content: <>Všímame si, <strong className="font-bold text-forest">čo vášmu psíkovi v ten deň vyhovuje</strong>. Keď má chuť, zapojí sa do hry. Keď potrebuje pauzu, môže si oddýchnuť vnútri.</>,
+  },
+] as const;
+
 export const Route = createFileRoute("/test-aria")({
   head: () => ({
     meta: [
@@ -137,6 +152,16 @@ export function AriaPreviewPage() {
     </div>
   );
   const [leadModalOpen, setLeadModalOpen] = useState(false);
+  const [paidHeroFormOpen, setPaidHeroFormOpen] = useState(false);
+  useEffect(() => {
+    if (!isLiveLead) return;
+    const revealLinkedForm = () => {
+      if (window.location.hash === "#aria-hero-form") setPaidHeroFormOpen(true);
+    };
+    revealLinkedForm();
+    window.addEventListener("hashchange", revealLinkedForm);
+    return () => window.removeEventListener("hashchange", revealLinkedForm);
+  }, [isLiveLead]);
   const ariaChatRef = useRef<{ open: () => void }>(null);
   const adChatOpened = useRef(false);
   const [standaloneIOSSafari, setStandaloneIOSSafari] = useState(false);
@@ -146,8 +171,8 @@ export function AriaPreviewPage() {
     const stabilizeVisitAnchor = () => {
       stop?.();
       const hash = window.location.hash;
-      if (hash !== "#aria-first-visit-form" && hash !== "#lead-friendship-form") return;
-      const visit = document.getElementById("aria-first-visit-form");
+      if (hash !== "#aria-first-visit-form" && hash !== "#lead-friendship-form" && hash !== "#aria-hero-form") return;
+      const visit = document.getElementById(hash === "#aria-hero-form" ? "aria-hero-form" : "aria-first-visit-form");
       const content = visit?.closest("main");
       if (!visit || !content) return;
       let frame = 0;
@@ -156,7 +181,7 @@ export function AriaPreviewPage() {
         if (done || frame) return;
         frame = window.requestAnimationFrame(() => {
           frame = 0;
-          if (done || window.location.hash !== hash) return;
+          if (done || window.location.hash !== hash || !visit.getClientRects().length) return;
           const top = visit.getBoundingClientRect().top;
           const margin = parseFloat(window.getComputedStyle(visit).scrollMarginTop) || 0;
           // Safari may keep an earlier fragment offset while the gallery
@@ -177,6 +202,7 @@ export function AriaPreviewPage() {
       const timer = window.setTimeout(finish, 3000);
       stop = finish;
       observer.observe(content);
+      if (hash === "#aria-hero-form") observer.observe(visit);
       window.addEventListener("load", align, { once: true });
       interrupts.forEach(event => window.addEventListener(event, finish, { passive: true }));
       align();
@@ -219,12 +245,11 @@ export function AriaPreviewPage() {
   const [ariaPreset, setAriaPreset] = useState<string | undefined>(undefined);
   const [puppyCheck, setPuppyCheck] = useState<PuppyCheckInput | undefined>(undefined);
 
-  // The paid campaign keeps one existing two-step form after visit steps.
-  // Every interest action retains its attribution and scrolls to that form.
-  // Preserve attribution and the original form submit events.
-  function revealLeadHeroForm(source: string) {
-    trackMarketingInteraction("inquiry_cta", source);
-    void trackCookielessInteraction("inquiry_cta", source);
+  // Reveal the existing form without creating a second tracking or submit path.
+  function revealLeadHeroForm(source: string, label?: string) {
+    trackMarketingInteraction("inquiry_cta", source, label);
+    void trackCookielessInteraction("inquiry_cta", source, "sk");
+    setPaidHeroFormOpen(true);
     window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
       const target = document.getElementById("aria-hero-form");
       if (!target) return;
@@ -274,15 +299,16 @@ export function AriaPreviewPage() {
           <SectionAmbientPaws />
           <div className={isLiveLead ? "relative z-10 w-full text-center" : "relative z-10 mx-auto max-w-6xl px-4 text-center"}>
             <p className="font-display text-sm font-bold uppercase tracking-[0.16em] text-coral-dark">
-              Prečo Chvostíkovo
+              {isLiveLead ? "Deň v škôlke" : "Prečo Chvostíkovo"}
             </p>
             <h2 className="section-title mx-auto mt-2 max-w-3xl text-3xl sm:text-4xl">
-              Aktívny deň pre psíka. Pokojnejšia hlava pre vás.
+              {isLiveLead ? "Ako sa postaráme o psíka" : "Aktívny deň pre psíka. Pokojnejšia hlava pre vás."}
             </h2>
 
             {isLiveLead ? <>
               <div data-lead-benefits className="mx-auto mt-7 grid max-w-4xl gap-5 px-4 sm:gap-6">
-                {BENEFITS.map(({ title: benefitTitle, content, icon: Icon }, i) => {
+                {PAID_CARE_COPY.map(({ title: benefitTitle, content }, i) => {
+                  const Icon = BENEFITS[i]!.icon;
                   const photo = [DAYCARE_GALLERY_EXTRAS[2]!, DAYCARE_GALLERY_EXTRAS[1]!, DAYCARE_GALLERY_EXTRAS[0]!][i]!;
                   return <article key={benefitTitle} className="grid grid-cols-2 items-center gap-3 text-left sm:gap-8">
                     <img src={photo.src} alt={photo.alt} width={720} height={720} loading="lazy" decoding="async" className="aspect-[4/5] w-full rounded-[20px] object-cover shadow-card sm:aspect-[5/3]" style={{ objectPosition: i < 2 ? "50% 20%" : "50% 50%" }} />
@@ -623,16 +649,18 @@ export function AriaPreviewPage() {
               )}
               {isLiveLead && <div data-lead-hero-action className="mx-auto w-full max-w-[320px]">
                 <a className="hero-cta-primary flex w-full items-center justify-center font-display font-bold" data-paid-hero-form-jump
-                  href="#aria-hero-form" onClick={() => {
-                    trackMarketingInteraction("inquiry_cta", "lead_landing_hero_form_jump", "Dohodnite si úvodnú návštevu");
-                    void trackCookielessInteraction("inquiry_cta", "lead_landing_hero_form_jump", "sk");
+                  href="#aria-hero-form" aria-controls="aria-hero-form" aria-expanded={paidHeroFormOpen} onClick={(event) => {
+                    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                    event.preventDefault();
+                    if (window.location.hash !== "#aria-hero-form") window.history.pushState(window.history.state, "", "#aria-hero-form");
+                    revealLeadHeroForm("lead_landing_hero_form_jump", "Dohodnite si úvodnú návštevu");
                   }}>Dohodnite si úvodnú návštevu</a>
               </div>}
             </div>
           </div>
             {isLiveLead ? <>
               <div data-paid-hero-reviews>{upperLeadReviews}</div>
-              <div data-aria-lead-form-spacing className="mt-5 sm:mt-4 lg:mt-3">{heroFormSection}</div>
+              <div data-aria-lead-form-spacing hidden={!paidHeroFormOpen} className="mt-5 sm:mt-4 lg:mt-3">{heroFormSection}</div>
             </> : <div data-aria-lead-review-spacing className="mt-0 sm:mt-2 lg:mt-2"><Reviews variant="hero" /></div>}
           </div>
           {!isLiveLead && (
@@ -658,11 +686,11 @@ export function AriaPreviewPage() {
 
         {isLiveLead ? <>
           <DaycareIntro campaign />
-          {firstVisitSection}
           {pricingSection}
           <Reviews variant="after-pricing" reviewGroup="lower" />
           {benefitsSection}
           {leadPhotoGallery}
+          {firstVisitSection}
           {paidVisitForm}
           {caretakersSection}
           {puppyChecker}
