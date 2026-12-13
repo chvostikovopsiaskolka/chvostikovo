@@ -1,5 +1,6 @@
 import danteTaxi from "@/assets/dante-dog-taxi.webp";
 import "./pricing-cards.css";
+import { DaycareCheck } from "./DaycareCheck";
 import { DantePricingCallout } from "./DantePricingCallout";
 import { EnglishInquiryForm } from "./EnglishInquiryForm";
 import { HOME_PRIMARY_FAQ_EN } from "@/content/home-faq-en";
@@ -233,9 +234,9 @@ export function DaycarePricingCards({ campaign = false, language = "sk", onInter
         </button>
         <div data-daycare-included className="daycare-price-included">
           <h4>{en ? "Included with every visit" : "Čo je v cene zahrnuté:"}</h4>
-          <ul>{included.map(([label, detail]) => <li key={label}><Check size={14} aria-hidden="true" /><span><strong>{label}</strong>{detail}</span></li>)}
+          <ul role="list">{included.map(([label, detail]) => <li key={label}><DaycareCheck /><span><strong>{label}</strong>{detail}</span></li>)}
             {item.highlight && <li data-price-app-booking data-pass-app-benefit>
-              <Check size={14} aria-hidden="true" />
+              <DaycareCheck />
               <span>{en ? <><strong>Book a spot and see remaining visits</strong> in the customer app.</> : <><strong>Rezervácia miesta a prehľad zostávajúcich vstupov</strong> v zákazníckej appke.</>}</span>
             </li>}
           </ul>
@@ -343,7 +344,7 @@ export function Pricing({ interestMode = false, homeLayout = false, language = "
           <ul className="mx-auto mt-6 grid max-w-3xl gap-3 text-left text-[0.95rem] sm:grid-cols-2">
             {INCLUDED.map((item) => (
               <li key={item} className="flex gap-2.5">
-                <Check className="mt-0.5 size-4 shrink-0 text-coral" />
+                <DaycareCheck />
                 <span className="text-forest/85">{item}</span>
               </li>
             ))}

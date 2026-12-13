@@ -1078,6 +1078,26 @@ async function assertPublicPricingDesign(page,route,width) {
   const applies=route==='/'||route==='/psia-skolka-kosice/';
   const compactHeading=applies||route==='/psia-skolka-pre-steniatka/';
   const section=page.locator(route==='/'?'#cennik':route==='/psia-skolka-kosice/'?'#lead-pricing':route.startsWith('/en/')?'#pricing':'#puppy-pricing');
+  const markers=await section.evaluate(el=>{
+    const inclusions=[...el.querySelectorAll('[data-daycare-included] li')];
+    const intro=document.querySelector('[data-daycare-intro]');
+    const introRows=[...(intro?.querySelectorAll('li')??[])];
+    const valid=row=>{
+      const mark=row.querySelector(':scope > .daycare-check[aria-hidden="true"]');
+      if(!mark||!mark.querySelector('svg'))return false;
+      const style=getComputedStyle(mark),bounds=mark.getBoundingClientRect();
+      return style.borderRadius==='50%'&&style.backgroundColor==='rgb(255, 234, 217)'&&
+        style.color==='rgb(167, 65, 8)'&&bounds.width>=15&&Math.abs(bounds.width-bounds.height)<1&&
+        row.scrollWidth<=row.clientWidth+1;
+    };
+    return {
+      pricing:inclusions.length===13&&inclusions.every(valid),
+      intro:introRows.length===3&&introRows.every(valid),
+      outside:[...document.querySelectorAll('.daycare-check')].some(mark=>!mark.closest('[data-daycare-included], [data-daycare-intro]')),
+    };
+  });
+  const hasIntro=route==='/'||route==='/psia-skolka-kosice/';
+  if(!markers.pricing||hasIntro!==markers.intro||markers.outside)throw Error('Round checks must be confined to included pricing and existing explanation '+route+' @'+width+': '+JSON.stringify(markers));
   const actual=await section.evaluate(el=>{
     const pass=el.querySelector('.daycare-price-card[data-plan="pass"]'),single=el.querySelector('.daycare-price-card[data-plan="single"]');
     const card=getComputedStyle(pass),amount=getComputedStyle(pass.querySelector('.daycare-price-amount')),ribbon=pass.querySelector('.daycare-price-total > span');

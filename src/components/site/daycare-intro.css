@@ -5,9 +5,22 @@
 #daycare-intro-heading { margin: 0; color: #a95400; font-size: clamp(18px, 5.75vw, 34px) !important; font-weight: 800 !important; line-height: 1.13; letter-spacing: -.043em; text-align: center; }
 .daycare-intro__line { display: block; white-space: nowrap; }
 .daycare-intro__accent { color: #b82e7f; }
-.daycare-intro__points { display: grid; gap: 12px; max-inline-size: 650px; margin: 17px auto 0; font-weight: 400; }
-.daycare-intro__label { font-weight: 800; }
-.daycare-intro__label::before { content: ""; display: inline-block; inline-size: 5px; block-size: 5px; margin-inline-end: .42em; vertical-align: .14em; border-radius: 50%; background: #a95400; }
+.daycare-intro__points {
+  display: grid;
+  max-inline-size: 650px;
+  margin: 17px auto 0;
+  padding: 4px 15px;
+  border: 1px solid #f1e4dc;
+  border-radius: 23px;
+  background: #fff;
+  box-shadow: 0 6px 20px #411f2910;
+  text-align: start;
+  font-weight: 400;
+  --daycare-check-size: 24px;
+}
+.daycare-intro__points > li { display: grid; grid-template-columns: 24px minmax(0, 1fr); align-items: start; gap: 10px; padding-block: 12px; }
+.daycare-intro__points > li + li { border-block-start: 1px solid #f1e8e2; }
+.daycare-intro__label { display: block; margin-block-end: 3px; font-size: 1.04em; font-weight: 800; }
 .daycare-intro__emphasis { font-weight: 700; }
 [data-daycare-intro="campaign"] .daycare-intro__title img { align-self: center; block-size: clamp(112px, 32vw, 166px); margin-block-start: -8px; }
 [data-daycare-intro="campaign"] #daycare-intro-heading { font-size: clamp(16px, 5.25vw, 34px) !important; white-space: nowrap !important; text-wrap: nowrap !important; }
