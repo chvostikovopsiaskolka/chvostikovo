@@ -128,3 +128,10 @@
      of the sentence still inherit the same type scale. */
   .monty-contact__bubble { font-size: .74rem; }
 }
+
+
+/* The checker sentence is longer than the standard form greeting. */
+[data-puppy-checker-callout="monty"] .monty-contact__question {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

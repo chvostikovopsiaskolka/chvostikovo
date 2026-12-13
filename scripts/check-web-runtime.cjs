@@ -1066,6 +1066,7 @@ async function assertDaycarePricingBenefits(dante,route) {
 
 async function assertPublicPricingDesign(page,route,width) {
   const applies=route==='/'||route==='/psia-skolka-kosice/';
+  const compactHeading=applies||route==='/psia-skolka-pre-steniatka/';
   const section=page.locator(route==='/'?'#cennik':route==='/psia-skolka-kosice/'?'#lead-pricing':route.startsWith('/en/')?'#pricing':'#puppy-pricing');
   const actual=await section.evaluate(el=>{
     const pass=el.querySelector('.daycare-price-card[data-plan="pass"]'),single=el.querySelector('.daycare-price-card[data-plan="single"]');
@@ -1089,10 +1090,10 @@ async function assertPublicPricingDesign(page,route,width) {
     };
   });
   const head=actual.head;
-  if((applies && (actual.pawOverlap < 12 || actual.pawOverlap > 30)) || actual.approved!==applies||actual.fill!==(applies?'rgb(255, 225, 190)':'rgb(255, 164, 20)')||actual.frame!==applies||
+  if((compactHeading && (actual.pawOverlap < 12 || actual.pawOverlap > 30)) || actual.approved!==applies||actual.fill!==(applies?'rgb(255, 225, 190)':'rgb(255, 164, 20)')||actual.frame!==applies||
      actual.amount!==(applies?'rgb(112, 48, 84)':'rgb(255, 255, 255)')||actual.single!=='rgb(255, 250, 241)'||
      actual.ribbon!=='rgb(184, 46, 127)'||!actual.aligned||
-     (applies?(!head||!head.label||head.text!=='Koľko stojí deň v škôlke?'||!head.fits||head.size<15||
+     (compactHeading?(!head||!head.label||head.text!=='Koľko stojí deň v škôlke?'||!head.fits||head.size<15||
        head.lines<1||head.lines>(width>=375?1:2)||width>=640&&Math.abs(head.desktopEdge)>3):!!head))
     throw Error('Pricing art or approved card finish '+route+' '+width+': '+JSON.stringify(actual));
 }
@@ -1235,7 +1236,7 @@ async function assertFirstVisitJourney(browser, engine) {
         if(order.review!=='recenzie'||order.perspective!=='puppy-perspective'||order.price!=='puppy-pricing'||order.lowerReview!=='recenzie-dalsie'||order.benefits!=='puppy-benefits'||!order.noteOutside||!order.faqBeforeContact)
           throw Error('Puppy first-visit hierarchy '+JSON.stringify(order));
         if((await intro.locator('strong').textContent())!=='platné očkovanie'||!/(štyroch mesiacov)/.test(await intro.textContent())||
-          await note.locator('h2').textContent()!=='Náš pohľad na šteniatko v škôlke'||!await note.getByAltText('Falco ako šteniatko',{exact:true}).count()||
+          await note.locator('h2').textContent()!=='Náš pohľad na šteniatko v škôlke'||await note.locator('h3').count()!==2||await note.locator('p strong').count()!==3||!await note.getByAltText('Falco ako šteniatko',{exact:true}).count()||
           /(očkovan|2 mesiace)/i.test(await page.locator('#puppy-pricing').textContent())||
           await section.locator('[data-puppy-visit-check]').count())throw Error('Puppy vaccine copy, nonduplicated pricing and checker');
         await page.locator('#puppy-faq summary').first().click();
@@ -3668,14 +3669,18 @@ async function assertPuppyHeroPortraits(page) {
   const pictures=await page.locator(selector).evaluateAll(images=>images.map(img=>({
     src:img.currentSrc,alt:img.alt,width:img.naturalWidth,height:img.naturalHeight,position:getComputedStyle(img).objectPosition,filter:getComputedStyle(img).filter,
     inset:(img.getBoundingClientRect().left-img.parentElement.getBoundingClientRect().left)/img.parentElement.clientWidth,
+    coverage:img.getBoundingClientRect().right>=img.parentElement.getBoundingClientRect().right-1 &&
+      img.getBoundingClientRect().top<=img.parentElement.getBoundingClientRect().top+1 &&
+      img.getBoundingClientRect().bottom>=img.parentElement.getBoundingClientRect().bottom-1,
+    transform:getComputedStyle(img).transform, mask:getComputedStyle(img).maskImage,
   })));
   const expected=[
     {alt:'Šteniatko Ária v Chvostíkove',position:'50% 33%',filter:'brightness(1.07) saturate(1.16)',digest:'8ee0ec51df4aeb7cf680945ab5f404cde2e82c7f5644ad77522beda09eb91bba'},
-    {alt:'Gael a Rocky v Chvostíkove',position:'50% 4%',filter:'saturate(1.18)',digest:'beb5ed41c26798bd8c2811c5a5dde03fcc2f31c433440d7c6afee8488b3a15b2'},
+    {alt:'Gael a Rocky v Chvostíkove',position:'50% 2%',filter:'saturate(1.18)',digest:'beb5ed41c26798bd8c2811c5a5dde03fcc2f31c433440d7c6afee8488b3a15b2'},
   ];
   for(const [index,picture] of pictures.entries()){
     const valid=expected[index],file=new URL(picture.src);
-    if(file.origin!==new URL(page.url()).origin||picture.alt!==valid.alt||picture.position!==valid.position||picture.filter!==valid.filter||picture.width!==960||picture.height!==1280||Math.abs(picture.inset-(index===1?.05:0))>.012)
+    if(file.origin!==new URL(page.url()).origin||picture.alt!==valid.alt||picture.position!==valid.position||picture.filter!==valid.filter||picture.width!==960||picture.height!==1280||Math.abs(picture.inset-(index===1?-.0336:0))>.012||!picture.coverage||picture.mask!=='none'||(index===1&&!picture.transform.startsWith('matrix(1.07')))
       throw Error('Approved puppy portrait metadata, order or framing changed: '+JSON.stringify(picture));
     const response=await page.request.get(file.href);
     if(!response.ok()||createHash('sha256').update(await response.body()).digest('hex')!==valid.digest)
@@ -5880,10 +5885,13 @@ async function assertReviewCandidate(browser,engine){
                 const [a,b] = photos.map(el => el.getBoundingClientRect());
                 const title = root.querySelector('h1').getBoundingClientRect();
                 const checker = root.querySelector('#aria-puppy-check [data-puppy-checker-callout=monty]').getBoundingClientRect();
+                const question=root.querySelector('[data-puppy-checker-callout=monty] h2'), bubble=question.parentElement.getBoundingClientRect();
+                const textRange=document.createRange();textRange.selectNodeContents(question);
+                const montyFits=[...textRange.getClientRects()].filter(r=>r.width>0).every(r=>r.left>=bubble.left+3&&r.right<=bubble.right-3);
                 const second = root.querySelector('[data-puppy-title-second]');
                 const service=root.querySelector('[data-aria-service-badge]');
                 const speech=document.querySelector('[data-aria-guide] [data-aria-message]').getBoundingClientRect();
-                const designEvidence = { noPills:!root.querySelector('[data-puppy-hero-pills],[data-lead-hero-pill]'), titleGap:parseFloat(getComputedStyle(second).marginTop), titleSize:parseFloat(getComputedStyle(root.querySelector('h1')).fontSize), noRepeatedServiceBadge:!service, checkerHeadingPresent:!!root.querySelector('#aria-puppy-check [data-puppy-checker-callout=monty] h2') };
+                const designEvidence = { noPills:!root.querySelector('[data-puppy-hero-pills],[data-lead-hero-pill]'), titleGap:parseFloat(getComputedStyle(second).marginTop), titleSize:parseFloat(getComputedStyle(root.querySelector('h1')).fontSize), noRepeatedServiceBadge:!service, checkerHeadingPresent:montyFits };
                 const design = designEvidence.noPills&&designEvidence.titleGap>=7&&designEvidence.titleSize<=29&&designEvidence.noRepeatedServiceBadge&&designEvidence.checkerHeadingPresent;
                 const clearsAria=speech.top>=0&&speech.bottom<=innerHeight+1;
                 return {design,designEvidence,clearsAria,count:photos.length, sameRow:!!a&&!!b&&Math.abs(a.top-b.top)<2&&Math.abs(a.height-b.height)<2,
@@ -6025,7 +6033,9 @@ async function assertReviewCandidate(browser,engine){
 
             const puppyGreeting=aria.locator('[data-aria-bubble-greeting]');
             await puppyGreeting.waitFor({state:'visible'});
-            if((await puppyGreeting.innerText()).replace(/\s+/g,' ').trim()!=='Ahoj, volám sa Aria. Čo ťa zaujíma o škôlke?'||
+            if((await puppyGreeting.innerText()).replace(/\s+/g,' ').trim()!=='Ahoj, opýtaj sa ma, čo ťa zaujíma o škôlke.'||
+               !(await aria.getAttribute('data-aria-refined-bubbles'))||
+               await aria.locator('[data-aria-price-label]').count()!==1||
                await aria.locator('[data-aria-bubble-question]').count()!==1||
                await aria.locator('[data-aria-bubble-question="pricing"]').count()!==1)
               throw new Error('Puppy welcome keeps the question and one pricing shortcut');

@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "4d2c67fd3e9bf21f6d88b0678264c6798029825d",
-  "fingerprint": "667e7bda273745a17fdddf39c386423f5aaeaf40cbd9fbdf469882dd1c2a12ee",
+  "fingerprint": "70243c650917bb176e497a05871223f90c8165c17fb4f0534e5cd1fabae3ec5c",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Slovak home responsive layout/shorter dock label and centered intro portraits for home tablet and paid phone/tablet. Forms, prices, tracking and desktop retained.",
+  "scopeEvidence": "Slovak HOME responsive layout and dock, HOME and campaign portraits, and puppy landing presentation. Forms, prices, tracking and desktop HOME retained.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -20,10 +20,10 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "ab252e70358b97b31e23aa3f5cdcd0b5cc93ffc07023c47e54d6c8d74dbee53f",
+      "digest": "a8b81ad7337a2f9cd8c32a5b7e7e65cd3cfab551e07ab87c997c4187783b2fe9",
       "status": "updated",
       "evidence": "Shorter visible dock copy and new tablet geometry for the Hero, visit steps, taxi and admission card.",
-      "approvedContract": "The home tablet hero CTA fits one line, three visit cards align, taxi has more room, basic admission CTA spans the grid, and the mobile dock says Bezplatná úvodná návšteva. Intro portraits are centered above headings on tablet, and the campaign portraits are centered and slightly larger on phones; the desktop campaign keeps the side-by-side layout.",
+      "approvedContract": "The home tablet hero CTA fits one line, three visit cards align, taxi has more room, basic admission CTA spans the grid, and the mobile dock says Bezplatná úvodná návšteva. Intro portraits are centered above headings on tablet, and the campaign portraits are centered and slightly larger on phones; the desktop campaign keeps the side-by-side layout. Puppy only: Monty copy wraps within his bubble, the original right image is enlarged without an artificial edge, Dante uses the approved heading bubble, Aria uses refined chat shapes without changing visibility, and puppy care guidance has two subheadings.",
       "securityPreserved": true,
       "assertions": [
         {
@@ -35,10 +35,16 @@
           "scenario": "HOME and campaign portraits at phone/tablet breakpoints",
           "before": "Campaign portraits align left on phones and move beside text from 768px.",
           "after": "Campaign dogs center over centered headline at mobile and tablet widths; home tablet portrait centered; desktop unchanged."
+        },
+        {
+          "scenario": "Puppy landing visual consistency",
+          "before": "Monty overflows, right photo is inset with a blurred strip, pricing heading is duplicated and Aria uses legacy appearance.",
+          "after": "Natural Monty text wrap, full image coverage and zoom with exact same assets, single compact Dante heading and opt-in refined Aria, plus two copy blocks."
         }
       ],
       "retained": [
-        "Same browser coverage, dock interactions, form validation, attribution, taxi price and page order."
+        "Same browser coverage, dock interactions, form validation, attribution, taxi price and page order.",
+        "Puppy eligibility and its age/vaccination path, one pricing launcher, no duplicate checker, same lightbox assets, valid lead attribution and follow-up."
       ],
       "isolation": {
         "strategy": "after-existing",
