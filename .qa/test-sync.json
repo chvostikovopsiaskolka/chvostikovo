@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "4d2c67fd3e9bf21f6d88b0678264c6798029825d",
-  "fingerprint": "ff4e286b318cba6132e5dd3c5e71337b2d59e21563383add8e0ba08557a609c6",
+  "fingerprint": "667e7bda273745a17fdddf39c386423f5aaeaf40cbd9fbdf469882dd1c2a12ee",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Slovak home responsive layout and small dock label only. Preserve lead/EN/puppy content, shared interaction behavior, taxi pricing and tracking.",
+  "scopeEvidence": "Slovak home responsive layout/shorter dock label and centered intro portraits for home tablet and paid phone/tablet. Forms, prices, tracking and desktop retained.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -20,16 +20,21 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "95ce34fc365d03c545d08117c76225f89f4a8da82ec646455bc5f73e33b62caf",
+      "digest": "ab252e70358b97b31e23aa3f5cdcd0b5cc93ffc07023c47e54d6c8d74dbee53f",
       "status": "updated",
       "evidence": "Shorter visible dock copy and new tablet geometry for the Hero, visit steps, taxi and admission card.",
-      "approvedContract": "The home tablet hero CTA fits one line, three visit cards align, taxi has more room, basic admission CTA spans the grid, and the mobile dock says Bezplatná úvodná návšteva.",
+      "approvedContract": "The home tablet hero CTA fits one line, three visit cards align, taxi has more room, basic admission CTA spans the grid, and the mobile dock says Bezplatná úvodná návšteva. Intro portraits are centered above headings on tablet, and the campaign portraits are centered and slightly larger on phones; the desktop campaign keeps the side-by-side layout.",
       "securityPreserved": true,
       "assertions": [
         {
           "scenario": "Home tablet responsive layout and dock",
           "before": "No tablet regression assertion; the taxi was capped at price-card width and the dock label was longer.",
           "after": "820px verifies CTA line fit, step baselines, taxi growth and full-width first-visit requirements; shorter dock label only."
+        },
+        {
+          "scenario": "HOME and campaign portraits at phone/tablet breakpoints",
+          "before": "Campaign portraits align left on phones and move beside text from 768px.",
+          "after": "Campaign dogs center over centered headline at mobile and tablet widths; home tablet portrait centered; desktop unchanged."
         }
       ],
       "retained": [
