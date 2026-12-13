@@ -84,8 +84,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v525';
-const APP_VERSION='2.0.198';
+const APP_BUILD='v526';
+const APP_VERSION='2.0.199';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -841,7 +841,7 @@ function bookingEntrySummaryV326(row){
   const isPlanned=!!row.planned_pass_request_id||!!(passId&&(state.data?.passes||[]).some(p=>Number(p.id)===passId&&p.status==='queued'));
   const type=reservation?.entry_type||row.entry_type||dog?.default_entry_type;
   const pendingSingle=row.status==='pending'&&!number&&!total&&!reservation&&row.billing_choice==='auto'&&!row.projected_pass_id&&!row.planned_pass_request_id&&type!=='free';
-  return {isPlanned,label:number&&total?`Plánovaný vstup ${number} z ${total}`:pendingSingle||type==='single'?'Jednorazový vstup':type==='free'?'Bezplatný vstup':type==='pass'?'Vstup z permanentky':''};
+  return {isPlanned,number,total,label:number&&total?`Plánovaný vstup ${number} z ${total}`:pendingSingle||type==='single'?'Jednorazový vstup':type==='free'?'Bezplatný vstup':type==='pass'?'Vstup z permanentky':''};
 }
 function customerManagementClosedV314(date,now=new Date()){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(String(date||'')))return false;
@@ -3785,7 +3785,7 @@ function customerLegalDateTime(value){
   document.addEventListener('visibilitychange',refreshPickerCutoffV442);
   window.addEventListener('pageshow',refreshPickerCutoffV442);
   window.customerPickerDaysV393=pickerDaysV393;
-  function renderPickerV37(){
+  function renderPickerV37(showNewestSelection=false){
     ensurePickerV37();
     const dog=selectedDog(),dogs=state.data?.dogs||[],days=pickerDaysV393();
     if(!dog)return;
@@ -3848,7 +3848,8 @@ function customerLegalDateTime(value){
         window.openCustomerLateBookingMessage?.(Number(dog.id),date,message,true);
         return;
       }
-      if(selectedDatesV37.has(date)){
+      const adding=!selectedDatesV37.has(date);
+      if(!adding){
         selectedDatesV37.delete(date);
         selectedTaxiByDateV91.delete(date);
         if(expandedTaxiDateV201===date)expandedTaxiDateV201=null;
@@ -3857,17 +3858,19 @@ function customerLegalDateTime(value){
         selectedDatesV37.add(date);
         if(!selectedTaxiByDateV91.has(date))selectedTaxiByDateV91.set(date,'none');
       }
-      renderPickerV37();
+      renderPickerV37(adding);
     }));
 
     // Selected dates own the optional taxi disclosure; calendar tiles only select dates.
     $('bookingPickerTaxiSectionV91')?.classList.toggle('hidden',!selectedDatesV37.size);
     const selectedList=$('bookingPickerTaxiByDayV91'),selectedScroll=selectedList.scrollTop;
+    const pilot=bellinBookingPreview(),revealNewest=pilot&&showNewestSelection;
     const taxiControl=document.activeElement;
-    const taxiFocus=selectedList.contains(taxiControl) && taxiControl.matches('[data-taxi-toggle],[data-taxi-none],[data-taxi-mode]')
+    const taxiFocus=!revealNewest&&selectedList.contains(taxiControl) && taxiControl.matches('[data-taxi-toggle],[data-taxi-none],[data-taxi-mode]')
       ?[...taxiControl.attributes].filter(a=>a.name.startsWith('data-taxi-')).map(a=>[a.name,a.value]):null;
     selectedList.classList.add('design-selected-days');
-    selectedList.innerHTML=selectedDaysMarkupV360([...selectedDatesV37].sort(),expandedTaxiDateV201);
+    const selectedDates=[...selectedDatesV37];
+    selectedList.innerHTML=selectedDaysMarkupV360(pilot?selectedDates.reverse():selectedDates.sort(),expandedTaxiDateV201);
     $('bookingPickerDaysV37').querySelectorAll('[data-taxi-toggle],.booking-taxi-inline-v201').forEach(node=>node.remove());
     $('bookingPickerTaxiByDayV91').querySelectorAll('[data-taxi-toggle]').forEach(button=>button.addEventListener('click',()=>{
       const date=button.dataset.taxiToggle;
@@ -3892,7 +3895,7 @@ function customerLegalDateTime(value){
     $('sharedBookingReviewV257')?.remove();
     window.customerDesignPickerRender?.();
     window.ChvostikovoLocale?.refreshBooking?.($('bookingPickerV37'));
-    selectedList.scrollTop=selectedScroll;
+    selectedList.scrollTop=revealNewest?0:selectedScroll;
     if(taxiFocus?.length){
       const controls=[...selectedList.querySelectorAll('[data-taxi-toggle],[data-taxi-none],[data-taxi-mode]')];
       const date=taxiFocus.find(([key])=>['data-taxi-date','data-taxi-toggle'].includes(key))?.[1];
