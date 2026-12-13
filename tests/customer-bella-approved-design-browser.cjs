@@ -175,6 +175,27 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    assert.equal(await tr('#bookingDogProfile').evaluate(el=>getComputedStyle(el,'::before').content),'none');
    assert.equal(await tr('#bookingDogProfile #bellaOverviewMeta:visible,#bookingDogProfile .bella-dual-photo-meta:visible').count(),0);
    if(count){
+     const finish=await tr('#designTicket').evaluate(pass=>{
+       const profile=pass.closest('#bookingDogProfile'),root=document.documentElement;
+       const box=e=>{const r=e.getBoundingClientRect();return [r.width,r.height,r.y]};
+       const before=[box(profile),box(pass),box(document.getElementById('bookingPickerDaysV37'))];
+       const ink=getComputedStyle(pass).backgroundImage;
+       const style=[...document.styleSheets].flatMap(sheet=>{try{return [...sheet.cssRules]}catch{return []}}).find(rule=>rule.style?.backgroundImage?.includes('rgb(255, 219, 189)')&&rule.selectorText?.includes('#designTicket'));
+       if(!style)return {ink,shape:false};
+       const decl=style.style.cssText;
+       let relaxed,plain,dark;
+       try{
+         style.style.cssText='';
+         relaxed=[box(profile),box(pass),box(document.getElementById('bookingPickerDaysV37'))];
+         plain=getComputedStyle(pass).backgroundImage;
+         style.style.cssText=decl;
+         const previous=root.getAttribute('data-customer-theme');root.dataset.customerTheme='dark';
+         try{dark=getComputedStyle(pass).backgroundImage;}
+         finally{if(previous===null)root.removeAttribute('data-customer-theme');else root.dataset.customerTheme=previous;}
+       }finally{style.style.cssText=decl;}
+       return {ink,plain,dark,shape:before.flat().every((n,i)=>Math.abs(n-relaxed.flat()[i])<.5)};
+     });
+     assert(finish.ink.includes('rgb(255, 219, 189)')&&!finish.plain?.includes('rgb(255, 219, 189)')&&!finish.dark?.includes('rgb(255, 219, 189)')&&finish.shape,JSON.stringify(finish));
      const rows=await tr('#designTicket .design-paws > span').evaluateAll(nodes=>[...new Set(nodes.map(n=>Math.round(n.offsetTop)))].length);
      assert.equal(rows,count/10,'10 paws per row');
      assert(p.meter&&p.pass.right<=p.profile.right+1,JSON.stringify(p));
