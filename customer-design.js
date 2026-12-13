@@ -1819,7 +1819,17 @@
     const pilot=!!passportDogV500();
     if(!title)return;
     let button=root.querySelector('.booking-overview-cta');
-    if(!button){button=document.createElement('button');button.type='button';button.className='booking-overview-cta';button.id='bookingOverviewActionV485';button.addEventListener('click',()=>byId('navBookAddV220')?.click());}
+    if(!button){button=document.createElement('button');button.type='button';button.className='booking-overview-cta';button.id='bookingOverviewActionV485';button.addEventListener('click',()=>{
+      if(!passportDogV500()){byId('navBookAddV220')?.click();return;}
+      if(document.documentElement.dataset.bellaScreen==='reservations')byId('navBooking')?.click();
+      placeBellaInlineCalendar();
+      requestAnimationFrame(()=>{
+        const inline=byId('bookingPickerV37'),calendar=byId('bookingPickerDaysV37'),scroll=byId('bellaOverviewScrollV454');
+        if(!passportDogV500()||!inline?.hasAttribute('data-bellin-inline')||!calendar||!scroll?.contains(calendar))return;
+        scroll.scrollTo({top:scroll.scrollTop+calendar.getBoundingClientRect().top-scroll.getBoundingClientRect().top-6,
+          behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+      });
+    });}
     button.classList.toggle('booking-overview-add',active);
     const label=active?bookingDockLabelV485('Pridať rezerváciu +','Add booking +'):bookingDockLabelV485('Prihlásiť psíka','Book for my dog');
     if(!pilot&&button.textContent!==label)button.textContent=label;
@@ -2005,7 +2015,11 @@
             const edit=head.querySelector('.design-visit-edit');edit.innerHTML='<span class="bella-edit-label"><span>'+tr('Upraviť','Edit')+'</span>'+bellaArrow+'</span>';
             const directions=document.createElement('div');directions.className='bella-booking-directions';directions.hidden=true;head.append(directions);
           }
-          if(approved)card.querySelector('.design-friends-button').addEventListener('click',event=>{void openFriendsPreparedV404(date,event.currentTarget)});
+          if(approved){
+            const roster=card.querySelector('.design-friends-button');
+            if(pilot)roster.textContent=passportCopyV500('Zobraziť spolužiakov','View classmates');
+            roster.addEventListener('click',event=>{void openFriendsPreparedV404(date,event.currentTarget)});
+          }
           card.querySelector('.design-visit-edit').addEventListener('click',()=>window.customerDesignEditReservation(date));
         }
         card.setAttribute('aria-label',`${i===0?'Najbližšia návšteva, ':''}${skDay(date)} ${skDate(date)}`);
@@ -2050,7 +2064,7 @@
         else{delete card.dataset.bellinCutout;delete card.dataset.bellinSide;}
         if(carousel.children[i]!==card)carousel.insertBefore(card,carousel.children[i]||null);
         if(approved){
-          const rows=friends(date).slice(0,pilot&&!list?3:5),strip=card.querySelector('.design-friend-strip');
+          const rows=friends(date).slice(0,pilot?3:5),strip=card.querySelector('.design-friend-strip');
           reconcilePhotos(strip,rows);
           let empty=card.querySelector('.design-no-friends');
           if(!rows.length&&!empty){empty=document.createElement('p');empty.className='design-no-friends';empty.textContent='Zatiaľ sa neprihlásil žiaden spolužiak.';strip.after(empty);}
@@ -2188,7 +2202,7 @@
     const picker=byId('bookingPickerV37'),card=picker?.querySelector('.booking-picker-card-v37');if(!card)return;
     // Resume/bootstrap can advance availability while this page remains open.
     const calendar=byId('bookingPickerDaysV37');if(!calendar)return;
-    const days=window.customerPickerDaysV393?.()||[],tiles=calendar.querySelectorAll('.booking-day-v37[data-date]');
+    const days=window.customerPickerDisplayedDays?.()||[],tiles=calendar.querySelectorAll('.booking-day-v37[data-date]');
     if((days[0]?.date||'')!==(tiles[0]?.dataset.date||'')||(days[days.length-1]?.date||'')!==(tiles[tiles.length-1]?.dataset.date||'')){window.customerDesignRefreshCalendarV351?.();return;}
     picker.classList.add('design-reservations-page');picker.setAttribute('role','region');picker.removeAttribute('aria-modal');
     byId('bookingPickerTitleV37').textContent='Rezervácie';
@@ -2265,14 +2279,6 @@
         taxiTitle.textContent='Vybraté dni';
         tray.fitBookingTrayV498=fit;
       }
-      let dismissTray=tray.querySelector('.bellin-selection-close');
-      if(!dismissTray&&picker.hasAttribute('data-bellin-inline')&&passportDogV500()){
-        dismissTray=document.createElement('button');dismissTray.type='button';dismissTray.className='bellin-selection-close';
-        dismissTray.setAttribute('aria-label',passportCopyV500('Zavrieť vybraté dni','Close selected days'));
-        dismissTray.textContent='×';dismissTray.addEventListener('click',()=>window.closeBookingPickerV305?.());
-        tray.prepend(dismissTray);
-      }
-      if(dismissTray)dismissTray.hidden=!picker.hasAttribute('data-bellin-inline')||!passportDogV500();
       const visible=selected||!submit.hidden||!error.classList.contains('hidden');
       const wasVisible=picker.classList.contains('booking-tray-open-v498');
       const previousScroll=wasVisible?calendarScroll.scrollTop:picker.scrollTop;
