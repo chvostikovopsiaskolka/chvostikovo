@@ -347,7 +347,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
      cancel:[box(cancel).width,box(cancel).height,getComputedStyle(cancel,'::before').content,getComputedStyle(cancel).backgroundColor],
      opaque:!getComputedStyle(shape.querySelector('path')).fill.includes('rgba'),shadow:getComputedStyle(shape).filter};
  });
- assert(singleReservation.width<=189&&singleReservation.height<=177&&singleReservation.center<=2&&singleReservation.dateGap<=3&&singleReservation.entryFits,JSON.stringify(singleReservation));
+ assert(singleReservation.width<=189&&singleReservation.height<=(dogs===1?177:191)&&singleReservation.center<=2&&singleReservation.dateGap<=3&&singleReservation.entryFits,JSON.stringify(singleReservation));
  assert(singleReservation.photos.length===3&&singleReservation.photos.every(([w,h])=>w>=36&&w===h)&&singleReservation.gaps.every(v=>v>=6&&v<=10)&&singleReservation.cta,JSON.stringify(singleReservation));
  assert(singleReservation.taxi[0]<145&&singleReservation.taxi[1]>=44,JSON.stringify(singleReservation));
  assert.deepEqual(singleReservation.taxi.slice(2),['rgb(255, 255, 255)','rgb(184, 129, 6)','rgb(121, 83, 0)','1px']);

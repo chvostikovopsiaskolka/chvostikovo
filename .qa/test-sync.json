@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "a174bf5636edd2600923d9e26094f1766e54864d",
-  "fingerprint": "5d9b73a889a655768bb3dcacac5fe9b0ecad20ce790baa4050cd2e350bff6521",
+  "fingerprint": "ee3c686147d05627f0b59a9fbe7c4ab2c616acc06118c76bdffb27525375133e",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Bellin opt-in overview presentation only: trim the inline calendar wrapper and align its icon, narrow four-plus bookings with readable short controls and retain 44px targets, crop only the existing collection image. Keep the full shared-runtime fallback and all booking, taxi, access and data assertions.",
@@ -147,7 +147,7 @@
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
       "status": "updated",
-      "digest": "7f5a8512b4166ea343e5950c2a5ea73c84950c644f2911f9bc7255f509f30de1",
+      "digest": "a544783a52d7599eeccd9c99e86ef2fd36a0e8e0e1d1bc7a6371083605ac2a22",
       "evidence": "Exercise ordinary account isolation, calendar profile and header notch, fixed overlay, readable cancellation with unchanged dialog, collector image cover vs logo contain, four bookings, touch targets, swipe and all existing booking interactions.",
       "approvedContract": "Marek 13 Dec 2026: headings closer to the corner, no old calendar plate, compact booking actions labeled, cover for collection",
       "securityPreserved": true,
