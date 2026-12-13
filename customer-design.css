@@ -4659,3 +4659,168 @@ html[data-bella-redesign][data-customer-theme=dark].customer-design.booking-dock
 html[data-bella-redesign] #customerPassportV500 .passport-identity [data-passport-dog-fields]{
  margin-block-start:calc(clamp(162px,50vw,199px) - 18px);
 }
+
+/* v524, existing authenticated Bellin pilot only. Never change portal data. */
+html[data-bella-redesign].customer-design.booking-dock-v485 .bottom-nav{
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;
+}
+html[data-bella-redesign].customer-design.booking-dock-v485 .bottom-nav :is(#bellaReservationsDock,#bellaCalendarDock)[hidden],
+html[data-bella-redesign].customer-design #bookingTab #bookingDogProfile #bellaOverviewActions{display:none!important}
+html[data-bella-redesign].customer-design.booking-dock-v485 .bottom-nav #customerMessagesV363{
+ min-width:0;min-height:48px;display:grid!important;place-items:center;align-content:center;gap:2px;
+ border-radius:16px;background:transparent!important;box-shadow:none!important;border-color:transparent!important;color:var(--bella-ink)!important;
+}
+html[data-bella-redesign].customer-design.booking-dock-v485 .bottom-nav #customerMessagesV363>svg{width:21px;height:21px}
+html[data-bella-redesign].customer-design.booking-dock-v485 .bottom-nav #customerMessagesV363>span:not(.customer-inbox-count-v363){font-size:.64rem;line-height:1.05;font-weight:800}
+html[data-bella-redesign].customer-design #bookingTab:has(>#bellaOverviewScrollV454>[data-bellin-inline]) #bookingDogProfile[data-bellin-profile-layout]{
+ background:var(--chv-orange-500,#FFA414)!important;color:#2b202a!important;
+ border-radius:0!important;border:0!important;padding:7px 9px!important;box-shadow:0 2px 8px #2b202a20!important;
+ overflow:visible!important;align-items:center!important;gap:6px!important;
+}
+html[data-bella-redesign].customer-design #bookingTab:has(>#bellaOverviewScrollV454>[data-bellin-inline]) #bookingDogProfile[data-bellin-profile-layout]::before{
+ content:""!important;position:absolute;inset:auto 0 100%;height:max(8px,env(safe-area-inset-top));background:inherit;pointer-events:none;
+}
+html[data-bella-redesign].customer-design #bookingTab:has(>#bellaOverviewScrollV454>[data-bellin-inline]) #bookingDogProfile[data-bellin-profile-layout=pass]{
+ grid-template-columns:minmax(78px, .34fr) minmax(0,1fr)!important;
+}
+html[data-bella-redesign].customer-design #bookingTab:has(>#bellaOverviewScrollV454>[data-bellin-inline]) #bookingDogProfile[data-passport-overview] #bellaOverviewPortrait{
+ display:flex!important;position:relative!important;align-items:center!important;justify-content:flex-start!important;gap:4px;
+ max-width:100%;width:100%!important;min-width:0!important;min-height:0!important;margin:0!important;
+}
+html[data-bella-redesign].customer-design #bookingTab #bookingDogProfile[data-passport-overview] #bellaOverviewPortrait .bella-overview-caption{
+ position:static!important;padding:0!important;min-width:0;display:block!important;background:none!important;
+}
+html[data-bella-redesign].customer-design #bookingTab #bookingDogProfile[data-passport-overview] #bellaOverviewPortrait #bookingDogName{
+ color:#2b202a!important;text-shadow:none!important;font-size:clamp(.84rem,3.8vw,1.14rem)!important;margin:0!important;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;
+}
+html[data-bella-redesign].customer-design #bookingTab #bookingDogProfile[data-passport-overview] :is(#bellaOverviewMeta,.bella-dual-photo-meta){display:none!important}
+html[data-bella-redesign].customer-design #bookingTab:has(>#bellaOverviewScrollV454>[data-bellin-inline]) #bookingDogProfile[data-bellin-profile-layout][data-passport-overview] #bellaOverviewPortrait #bookingDogAvatar{
+ flex:none;inline-size:clamp(35px,10.5vw,47px)!important;block-size:clamp(35px,10.5vw,47px)!important;min-height:0!important;max-width:none!important;
+ border-radius:11px!important;align-self:center!important;overflow:hidden;box-shadow:none!important;
+}
+html[data-bella-redesign].customer-design #bookingTab #bookingDogProfile[data-bellin-profile-layout=multi] .dual-dog-photo-v254{
+ min-height:0!important;display:flex!important;align-items:center!important;gap:5px!important;
+}
+html[data-bella-redesign].customer-design #bookingTab #bookingDogProfile[data-bellin-profile-layout=multi] #bookingMultiDogsV241 .dual-dog-picture-v241{
+ width:42px!important;height:42px!important;min-width:42px!important;min-height:0!important;max-height:42px!important;
+ border-radius:10px!important;
+}
+html[data-bella-redesign].customer-design #bookingTab #bookingDogProfile[data-bellin-profile-layout=multi] #bookingMultiDogsV241 .dual-dog-name-v241{
+ position:static!important;color:#2b202a!important;background:none!important;text-shadow:none!important;font-size:.95rem!important;padding:0!important;
+}
+html[data-bella-redesign].customer-design #bookingTab:has(>#bellaOverviewScrollV454>[data-bellin-inline]) #bookingDogProfile[data-bellin-profile-layout]>#designTicket.passport-embedded-pass{
+ display:grid!important;grid-template-columns:minmax(0,1fr) max-content!important;grid-template-rows:auto auto 4px!important;
+ gap:3px 4px!important;min-height:0!important;padding:5px 6px!important;background:#fff2cf89!important;
+ border:0!important;box-shadow:none!important;border-radius:9px!important;align-self:center;
+ --pass-time-color:#693c99;--pass-time-track:#81513236;
+}
+html[data-bella-redesign] #bookingDogProfile #designTicket.passport-embedded-pass>:is(.bellin-state-icon,.bellin-cutout-shape,.lg-v3-material){display:none!important}
+html[data-bella-redesign].customer-design #bookingTab #bookingDogProfile #designTicket.passport-embedded-pass .design-ticket-head{
+ grid-area:1/1/2/3!important;display:flex!important;justify-content:space-between!important;align-items:center!important;min-height:0!important;padding:0!important;
+}
+html[data-bella-redesign].customer-design #bookingTab #bookingDogProfile #designTicket.passport-embedded-pass .design-ticket-head h2{
+ font-size:clamp(.53rem,2.4vw,.70rem)!important;color:#2b202a!important;padding:0!important;margin:0!important;
+}
+html[data-bella-redesign].customer-design #bookingTab #bookingDogProfile #designTicket.passport-embedded-pass .design-paws{
+ grid-area:2/1!important;display:grid!important;grid-template-columns:repeat(10,minmax(0,1fr))!important;
+ width:100%!important;gap:1px!important;padding:0!important;margin:0!important;border:0!important;
+}
+html[data-bella-redesign] #bookingDogProfile #designTicket.passport-embedded-pass .design-paws span{height:auto!important;min-height:0!important}
+html[data-bella-redesign] #bookingDogProfile #designTicket.passport-embedded-pass .design-paws svg{width:clamp(9px,3vw,16px)!important;height:auto!important;max-height:16px}
+html[data-bella-redesign].customer-design #bookingTab #bookingDogProfile #designTicket.passport-embedded-pass .design-ticket-usage{
+ grid-area:2/2!important;align-self:center;margin:0!important;padding:0!important;text-align:end!important;
+}
+html[data-bella-redesign].customer-design #bookingTab #bookingDogProfile #designTicket.passport-embedded-pass .design-ticket-usage p{
+ margin:0!important;color:#2b202a!important;font-size:clamp(.40rem,1.75vw,.58rem)!important;white-space:nowrap!important;
+}
+html[data-bella-redesign] #bookingDogProfile #designTicket.passport-embedded-pass .design-validity{
+ font-size:clamp(.39rem,1.65vw,.56rem)!important;color:#2b202a!important;min-height:0!important;white-space:nowrap!important;
+}
+html[data-bella-redesign] #bookingDogProfile #designTicket.passport-embedded-pass .design-pass-meter-v452{
+ grid-area:3/1/4/3!important;margin:0!important;height:4px!important;min-height:0!important;border:0!important;background:#81513236!important;
+}
+html[data-bella-redesign] #bookingDogProfile #designTicket.passport-embedded-pass .design-pass-meter-v452>span{background:#693c99!important}
+html[data-bella-redesign] #bookingDogProfile #designTicket.passport-embedded-pass .design-pass-meter-v452>span::after{display:none!important}
+html[data-bella-redesign]:not([data-bella-screen=reservations]) #bellaOverviewScrollV454>#designNearest{margin:0 0 8px!important;min-width:0}
+html[data-bella-redesign] :is(#bellaOverviewScrollV454>#designNearest:not([data-bellin-archive]) .design-overview-carousel,.bellin-vaccine-carousel,#customerNoticeOverviewV376 .customer-notice-carousel-v376){
+ display:grid!important;grid-auto-flow:column;grid-auto-columns:calc((100% - 17px)/2.13);grid-template-columns:none!important;
+ min-width:0;max-width:100%;gap:8px!important;overflow-x:auto!important;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;
+ scrollbar-width:none;padding:2px 0 7px!important;align-items:stretch;touch-action:pan-x pan-y;
+}
+html[data-bella-redesign] :is(#bellaOverviewScrollV454>#designNearest:not([data-bellin-archive]) .design-overview-carousel,.bellin-vaccine-carousel,#customerNoticeOverviewV376 .customer-notice-carousel-v376)>*{
+ min-width:0!important;width:100%!important;margin:0!important;scroll-snap-align:start;
+}
+html[data-bella-redesign]:not([data-bella-screen=reservations]) #bellaOverviewScrollV454>#designNearest .design-overview-carousel[data-single=true]{
+ grid-auto-columns:min(100%,258px);justify-content:center;
+}
+html[data-bella-redesign] #customerNoticeOverviewV376 .customer-notice-panel-v383{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto 1fr!important;gap:0!important;padding:0!important;
+ min-height:0!important;align-items:stretch!important;
+}
+html[data-bella-redesign] #customerNoticeOverviewV376 .customer-notice-thumb-v363{
+ width:100%!important;height:68px!important;aspect-ratio:auto!important;border-radius:13px 13px 0 0!important;overflow:hidden;
+}
+html[data-bella-redesign] #customerNoticeOverviewV376 .customer-notice-thumb-v363 img{width:100%!important;height:100%!important;object-fit:cover!important}
+html[data-bella-redesign] #customerNoticeOverviewV376 .customer-notice-content-v363{width:auto!important;padding:6px!important;gap:3px!important}
+html[data-bella-redesign] #customerNoticeOverviewV376 .customer-notice-footer-v453{margin:0!important}
+html[data-bella-redesign] #customerNoticeOverviewV376 :is(.customer-notice-head-text-v454,.customer-notice-excerpt-v363){
+ font-size:clamp(.61rem,2.5vw,.76rem)!important;white-space:normal!important;
+}
+html[data-bella-redesign] #bellaOverviewScrollV454 .design-visit-card[data-bella-card]{padding:6px!important;min-height:0!important}
+html[data-bella-redesign] #bellaOverviewScrollV454 .design-nearest-head{gap:2px!important;padding-inline-end:24px!important;flex-wrap:wrap}
+html[data-bella-redesign] #bellaOverviewScrollV454 .bella-booking-status{display:inline!important;font-size:.52rem!important;margin:0!important}
+html[data-bella-redesign] #bellaOverviewScrollV454 .bella-booking-check{display:none!important}
+html[data-bella-redesign] #bellaOverviewScrollV454 .design-friend-strip{gap:3px!important}
+html[data-bella-redesign] #bellaOverviewScrollV454 .design-friend-photo{width:22px!important;height:22px!important;border-radius:5px!important;margin:0!important}
+html[data-bella-redesign] #bellaOverviewScrollV454 .design-friend-photo img{border-radius:5px!important}
+html[data-bella-redesign]:not([data-bella-screen=reservations]) #bellaOverviewScrollV454>#designNearest .bella-booking-action-row{
+ display:grid!important;grid-template-columns:32px minmax(0,1fr)!important;gap:3px!important;
+}
+html[data-bella-redesign]:not([data-bella-screen=reservations]) #bellaOverviewScrollV454>#designNearest .bella-booking-action-row button{min-width:0;min-height:44px!important;padding:0 2px!important;white-space:nowrap;gap:3px!important;font-size:clamp(.50rem,2.35vw,.68rem)!important}
+html[data-bella-redesign]:not([data-bella-screen=reservations]) #bellaOverviewScrollV454>#designNearest .bella-booking-action-row button[data-bella-action=cancel]{grid-area:auto/1;order:-1}
+html[data-bella-redesign]:not([data-bella-screen=reservations]) #bellaOverviewScrollV454>#designNearest .bella-booking-action-row button[data-bella-action=taxi]{grid-column:2}
+html[data-bella-redesign]:not([data-bella-screen=reservations]) #bellaOverviewScrollV454>#designNearest .bella-booking-action-row>small{grid-column:1/-1}
+html[data-bella-redesign] .bellin-vaccine-carousel>.passport-vaccine{min-height:0!important;padding-inline:6px!important}
+html[data-bella-redesign] .bellin-vaccine-carousel .passport-vaccine-head{display:grid!important;gap:3px;white-space:normal}
+html[data-bella-redesign] .bellin-vaccine-carousel .passport-vaccine-cta{min-height:44px!important;font-size:.66rem!important;white-space:normal!important}
+html[data-bella-redesign].customer-design.booking-dock-v485 .bottom-nav:has(#navBookAddV220){grid-template-columns:repeat(4,minmax(0,1fr))!important}
+html[data-bella-redesign].customer-design.booking-dock-v485 .bottom-nav>#bookingDockDogV485{display:grid!important}
+html[data-bella-redesign]:not([data-bella-screen=reservations]) #bellaOverviewScrollV454 #bookingPickerDaysV37 .calendar-row-v438{gap:4px!important;padding-block:2px!important}
+html[data-bella-redesign]:not([data-bella-screen=reservations]) #bellaOverviewScrollV454 #bookingPickerDaysV37 .booking-day-v37{min-height:44px!important}
+html[data-bella-redesign]:not([data-bella-screen=reservations]) #bellaOverviewScrollV454>#designNearest .design-visit-card>.bella-booking-status{position:absolute;inset:5px 30px auto auto;max-width:50%;white-space:nowrap}
+html[data-bella-redesign].overview-pilot-active-v457.customer-design #bookingTab:has(>#bellaOverviewScrollV454>[data-bellin-inline]) #bookingDogProfile[data-bellin-profile-layout] #bellaOverviewActions{display:none!important}
+html[data-bella-redesign].customer-design #bookingTab #bookingDogProfile[data-passport-overview] #bellaOverviewPortrait .bella-overview-caption{align-self:center!important;width:auto!important}
+html[data-bella-redesign].customer-design #bookingTab:has(>#bellaOverviewScrollV454>[data-bellin-inline]) #bookingDogProfile[data-bellin-profile-layout]>#designTicket .design-paws:has(>span),
+html[data-bella-redesign].customer-design #bookingTab:has(>#bellaOverviewScrollV454>[data-bellin-inline]) #bookingDogProfile[data-bellin-profile-layout]>#designTicket .design-paws:has(>:nth-child(11)){
+ grid-template-columns:repeat(10,minmax(0,1fr))!important;
+}
+html[data-bella-redesign] #customerNoticeOverviewV376 .customer-notice-carousel-v376[data-multiple=false]{grid-auto-columns:min(100%,258px);justify-content:center}
+html[data-bella-redesign] #customerNoticeOverviewV376 .customer-notice-action-v363{white-space:normal!important}
+html[data-bella-redesign].customer-design #designNearest .design-visit-card[data-bella-card] .design-visit-edit[hidden],
+html[data-bella-redesign].customer-design #designNearest .design-visit-card[data-bella-card] .bella-booking-status[hidden]{display:none!important}
+html[data-bella-redesign].overview-pilot-active-v457.customer-design #bookingTab:not(.hidden):has(>#bellaOverviewScrollV454>[data-bellin-inline])>#bookingDogProfile[data-passport-overview]{
+ isolation:isolate;
+}
+html[data-bella-redesign].customer-design #bookingTab:has(>#bellaOverviewScrollV454>[data-bellin-inline]) #bookingDogProfile[data-bellin-profile-layout]::before{
+ inset:auto -12px 0;height:calc(100% + max(8px,env(safe-area-inset-top)));z-index:-1;
+}
+html[data-bella-redesign] #customerNoticeOverviewV376 .customer-notice-carousel-v376[data-multiple=false]{grid-auto-columns:min(100%,258px)}
+html[data-bella-redesign] #customerNoticeOverviewV376 .customer-notice-carousel-v376>.customer-bulletin-history-row-v229{max-width:none!important}
+html[data-bella-redesign]:not([data-bella-screen=reservations]) #bellaOverviewScrollV454>#designNearest .bella-booking-action-row>small:not(.bella-booking-action-note){grid-row:1}
+html[data-bella-redesign]:not([data-bella-screen=reservations]) #bellaOverviewScrollV454>#designNearest .bella-booking-action-row[role=group]>button{grid-row:2}
+html[data-bella-redesign] #bookingSelectionTrayV498 .bellin-selection-close{
+ position:absolute;z-index:2;inset:2px 2px auto auto;min-width:44px;min-height:44px;border:0;background:transparent;
+ color:var(--chv-ink);font:500 24px/1 system-ui;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;
+}
+html[data-bella-redesign] #bookingSelectionTrayV498 .bellin-selection-close[hidden]{display:none}
+html[data-bella-redesign] #bookingSelectionTrayV498 .bellin-selection-close:focus-visible{outline:2px solid var(--chv-focus);outline-offset:-3px}
+html[data-bella-redesign]:has(#bookingPickerV37[data-bellin-inline].booking-tray-open-v498) #bellaAriaDock{visibility:hidden}
+html[data-bella-redesign] #bookingPickerV37[data-bellin-inline].booking-tray-open-v498 #bookingSelectionTrayV498 #bookingPickerSubmitV37{margin-inline-end:43px!important;width:calc(100% - 43px)!important}
+html[data-bella-redesign] #bookingDogProfile #designTicket.passport-embedded-pass .design-ticket-head>.design-ticket-usage{
+ display:block!important;width:auto!important;margin:0!important;
+}
+html[data-bella-redesign] #bookingDogProfile #designTicket.passport-embedded-pass>.design-validity{
+ grid-area:2/2!important;align-self:center;justify-self:end;margin:0!important;padding:0!important;
+ background:none!important;border:0!important;text-align:end!important;
+}

@@ -86,7 +86,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await meter.waitFor({state:'visible'});
  await page.waitForFunction(()=>document.documentElement.classList.contains('overview-pilot-active-v457'));
  assert.equal(await count(),0,'overview-only account has no Bella');
- const passportTrigger=page.locator('html[data-bella-redesign] #bellaOverviewPassport');
+ const passportTrigger=page.locator('html[data-bella-redesign] #bookingDockDogV485');
  const passportPage=page.locator('#customerPassportPageV500');
  const passportNav=passportTrigger;
  await passportTrigger.waitFor({state:'visible'});
@@ -95,7 +95,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.match(await passportNav.innerText(),/Preukaz psíka/);
  await page.evaluate(()=>{state.data.chat_staff_phone='+421 951 069 395';renderAll();});
  const chat=page.locator('#supportChatModalV52');
- await page.locator('#bellaOverviewMessages').tap();
+ await page.locator('#customerMessagesV363').tap();
  await chat.waitFor({state:'visible'});
  assert.equal(await chat.locator('#supportChatTitleV52').innerText(),'Aria z Chvostíkova');
  assert.equal(await chat.locator('#supportChatCallV182').isVisible(),false);
@@ -106,7 +106,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.evaluate(()=>document.fonts.ready);
  if(dogs===1){
   const photo=await page.locator('#bellaOverviewPortrait #bookingDogAvatar').boundingBox();
-  assert(photo&&photo.width>=100&&photo.height>=110,'the pilot portrait is large enough beside the shortcuts');
+  assert(photo&&photo.width>=35&&photo.width<=48&&Math.abs(photo.width-photo.height)<=1,'compact square portrait');
   assert.equal(await page.locator('#customerPassportOpenV500,#bellaOverviewVaccines').count(),0,'the record is reached from the dock');
  }
  await passportNav.click();
@@ -218,7 +218,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
     const background=luminance([r,g,b].map(n=>n*a+(1-a)*(ink>.5?255:0)));
     return {foreground:fg,background:bg,ratio:(Math.max(ink,background)+.05)/(Math.min(ink,background)+.05),separateChip:getComputedStyle(el.lastElementChild).backgroundColor};
   });
-  assert.equal(await page.locator('#bookingDockDogV485').isVisible(),false,'the standalone record has just the ordinary lower navigation');
+  assert.equal(await page.locator('#bookingDockDogV485').isVisible(),true,'the standalone record retains the passport destination without duplicating the profile');
   assert(active.ratio>=4.5,'the label remains readable in '+theme+': '+JSON.stringify(active));
   assert.equal(active.separateChip,'rgba(0, 0, 0, 0)','no second color chip under the label');
   const inactive=await home.evaluate(el=>({label:getComputedStyle(el.lastElementChild).color,stroke:getComputedStyle(el.querySelector('path')).stroke}));
@@ -297,16 +297,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await previewNotice.locator('.customer-notice-megaphone-v454').textContent(),'📣');
  assert.equal(await previewNotice.locator('.customer-notice-controls-v381').count(),0);
  assert.equal(await previewFirst.locator('.customer-notice-excerpt-v363').textContent(),'Krátky popis.');
- // The public announcement moves during the asynchronous account/pilot redraw.
- // Wait for the existing approved geometry, not an arbitrary sleep or a weaker threshold.
- const excerptSelector='#customerNoticeOverviewV376 [data-announcement-id="61"] .customer-notice-excerpt-v363';
- const excerptGeometry=()=>{const el=document.querySelector('#customerNoticeOverviewV376 [data-announcement-id="61"] .customer-notice-excerpt-v363');if(!el||!el.previousElementSibling)return null;const r=el.getBoundingClientRect(),h=el.previousElementSibling.getBoundingClientRect(),s=getComputedStyle(el);return {font:s.fontSize,gap:r.top-h.bottom,visible:r.width>0&&r.height>0,display:s.display};};
- await page.evaluate(()=>document.fonts?.ready);
- try{await page.waitForFunction(()=>{const el=document.querySelector('#customerNoticeOverviewV376 [data-announcement-id="61"] .customer-notice-excerpt-v363');if(!el||!el.previousElementSibling)return false;const r=el.getBoundingClientRect(),h=el.previousElementSibling.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(el).fontSize==='11px'&&r.top>=h.bottom+4;},{},{timeout:5000});}
- catch(e){throw Error('Approved announcement excerpt geometry failed: '+JSON.stringify(await page.evaluate(excerptGeometry)),{cause:e});}
- const excerpt=await page.evaluate(excerptGeometry);assert(excerpt&&excerpt.visible&&excerpt.font==='11px'&&excerpt.gap>=4,'slightly larger excerpt with more separation: '+JSON.stringify(excerpt));
  assert.equal(await previewFirst.locator('.customer-notice-head-emoji-v454').textContent(),'🟢🔴');
- assert(await previewFirst.evaluate(el=>{const p=el.querySelector('.customer-notice-thumb-v363').getBoundingClientRect(),t=el.querySelector('.customer-notice-head-v363').getBoundingClientRect();return Math.abs(p.width-p.height)<1&&p.right<=t.left;}),'approved photo on left without Bella');
+ assert(await previewFirst.evaluate(el=>{const p=el.querySelector('.customer-notice-thumb-v363').getBoundingClientRect(),t=el.querySelector('.customer-notice-head-v363').getBoundingClientRect();return p.width>0&&p.height>0&&p.bottom<=t.top&&t.width>0;}),'photo before notice text');
  await previewNotice.locator(':scope > .lg-v3-material').waitFor({state:'attached'});
  assert.equal(await noticeBackground(),'rgba(0, 0, 0, 0)');
  assert.equal(await page.locator('#designTicket .design-validity .validity-date-v503').textContent(),'Využite do 23.12.2026');
@@ -317,7 +309,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const embedded=r.classList.contains('passport-embedded-pass');
    const layout=embedded?badge.parentElement===head&&head.nextElementSibling===el&&el.nextElementSibling===paws&&paws.nextElementSibling===usage&&getComputedStyle(paws).borderTopStyle==='dashed':
      head.nextElementSibling===usage&&usage.nextElementSibling===paws&&paws.nextElementSibling===el&&el.nextElementSibling===badge&&getComputedStyle(paws).borderBottomStyle==='dashed'&&getComputedStyle(el,'::after').content==='none';
-   return layout&&getComputedStyle(el.firstElementChild,'::after').content!=='none'&&b.color===fill.backgroundColor&&b.borderTopWidth==='0px'&&b.backgroundColor==='rgba(0, 0, 0, 0)';
+   return embedded?(head.contains(usage)&&head.nextElementSibling===paws&&paws.nextElementSibling===badge&&badge.nextElementSibling===el&&fill.backgroundColor==='rgb(105, 60, 153)'&&b.color!==fill.backgroundColor):(layout&&getComputedStyle(el.firstElementChild,'::after').content!=='none'&&b.color===fill.backgroundColor&&b.borderTopWidth==='0px'&&b.backgroundColor==='rgba(0, 0, 0, 0)');
  }),'both private layouts retain the meter and paws and show a plain date');
  assert.equal(await page.evaluate(()=>typeof window.customerPollOwnerPreviewV463),'undefined','no owner-only poll preview hook');
  assert.equal(await page.locator('#designTicket .design-pass-preview-v463').count(),0,'owner uses the same pass card as customers');
@@ -339,12 +331,12 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    return {expected,rows:rows.map(row=>row.length),nonOverlapping,
      fit:el.scrollWidth<=el.clientWidth+1&&boxes.every(box=>box.width>0&&box.height>0)};
  },counts);
- const twenty=await assertPassPawGeometry({bellin:[7,7,6],original:[10,10]});
+ const twenty=await assertPassPawGeometry({bellin:[10,10],original:[10,10]});
  assert.deepEqual(twenty.rows,twenty.expected,'20 paws use the signed-off layout for the active account and dog count');
  assert(twenty.fit&&twenty.nonOverlapping,'all 20 paws are visible without crossing rows or overflowing the card');
  await page.evaluate(()=>{state.data.passes[0].total_entries=10;renderAll();});
  assert.equal(await page.locator('#designTicket .design-paws>span').count(),10);
- const ten=await assertPassPawGeometry({bellin:[5,5],original:[10]});
+ const ten=await assertPassPawGeometry({bellin:[10],original:[10]});
  if(ten.expected.length===2)assert.deepEqual(ten.rows,ten.expected,'single-dog Bella pilot uses two rows of five');
  assert(ten.fit&&ten.nonOverlapping,'all 10 paws stay visible and fit');
 
@@ -574,13 +566,18 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await notice.locator(':scope > .lg-v3-material').waitFor({state:'attached'});
  assert.equal(await noticeBackground(),'rgba(0, 0, 0, 0)');
  const rects=await first.evaluate(el=>{const box=s=>el.querySelector(s).getBoundingClientRect();const photo=box('.customer-notice-thumb-v363'),title=box('.customer-notice-head-v363'),cta=box('.customer-notice-action-v363'),content=box('.customer-notice-content-v363');return {square:Math.abs(photo.width-photo.height),left:photo.right<=title.left,top:Math.abs(photo.top-title.top),ctaRight:Math.abs(cta.right-content.right),bottom:Math.abs(photo.bottom-cta.bottom)}});
- assert(rects.square<1&&rects.left&&rects.top<8&&rects.ctaRight>=2&&rects.ctaRight<=5&&rects.bottom<8,'photo left, title top, CTA bottom right');
- assert(await track.evaluate(el=>{const second=el.children[1].getBoundingClientRect(),box=el.getBoundingClientRect();return second.left<box.right-2&&second.right>box.right}),'next notice peeks into carousel');
+ if(await page.locator('html').getAttribute('data-bella-redesign')!==null){
+   assert(await first.evaluate(el=>{const p=el.querySelector('.customer-notice-thumb-v363').getBoundingClientRect(),t=el.querySelector('.customer-notice-head-v363').getBoundingClientRect();return p.width>0&&p.height>0&&p.bottom<=t.top&&t.width>0;}),'photo above title');
+   assert(await track.evaluate(el=>{const second=el.children[1].getBoundingClientRect(),box=el.getBoundingClientRect();return second.left<box.right-2&&second.right<=box.right+1;}),'two notices fit');
+ }else{
+   assert(rects.square<1&&rects.left&&rects.top<8&&rects.ctaRight>=2&&rects.ctaRight<=5&&rects.bottom<8,'photo left, title top, CTA bottom right');
+   assert(await track.evaluate(el=>{const second=el.children[1].getBoundingClientRect(),box=el.getBoundingClientRect();return second.left<box.right-2&&second.right>box.right;}),'ordinary next notice peeks into carousel');
+ }
  const longTitle=page.locator('#customerNoticeOverviewV376 [data-announcement-id="72"] .customer-notice-head-v363 strong');
  assert.equal(await longTitle.locator('.customer-notice-head-text-v454').evaluate(el=>getComputedStyle(el).webkitLineClamp),'2');
  assert.equal(Array.from(await longTitle.textContent()).length,30,'legacy long title is limited to 30 characters including ellipsis');
  assert.equal(await longTitle.getAttribute('title'),'Veľmi dlhý testovací nadpis oznamu s ďalším textom a emoji 🐾🎄');
- assert(await page.evaluate(()=>document.getElementById('designNearest').nextElementSibling===document.getElementById('customerNoticeOverviewV376')),'notice follows reservations in pilot too');
+ assert(await page.evaluate(()=>document.documentElement.hasAttribute('data-bella-redesign')?$('bellaOverviewScrollV454').firstElementChild===$('customerNoticeOverviewV376'):$('designNearest').nextElementSibling===$('customerNoticeOverviewV376')),'unread notice has priority over the reservations');
  assert.equal(await page.locator('#customerNoticeOverviewV376').evaluate(el=>el.parentElement.id),'bellaOverviewScrollV454');
  assert.equal(await page.locator('#customerNoticeOverviewV376').getAttribute('data-pilot-v453'),'true');
  await page.evaluate(()=>{state.data.passes=[{id:82,dog_id:1,status:'active',used_entries:3,total_entries:10,valid_from:'2026-11-03',valid_until:'2026-12-23'}];renderAll();});

@@ -259,7 +259,7 @@ try{
       };
       renderAll();
     },{owner,expiry});
-    await page.locator('html[data-bella-redesign] #bellaOverviewPassport').click();
+    await page.locator('html[data-bella-redesign] #bookingDockDogV485').click();
     const details=page.locator('#passportDogDetails');
     await details.getByRole('button',{name:'Upraviť údaje psíka'}).click();
     const birth=details.locator('input[type=date]');
@@ -490,7 +490,7 @@ try{
     assert.equal(bootstrap.status,200);
     assert.deepEqual(bootstrap.body.vaccinations.slice().sort((a,b)=>a.dog_id-b.dog_id||a.vaccination_type.localeCompare(b.vaccination_type)),approved.vaccination);
     await page.evaluate(async()=>{customerPendingScopes.add('dog');await flushCustomerSync();});
-    await page.locator('html[data-bella-redesign] #bellaOverviewPassport').click();
+    await page.locator('html[data-bella-redesign] #bookingDockDogV485').click();
     await card('infectious').click();
     await dialog.locator('form > img').waitFor();
     assert.match(await dialog.locator('form > img').getAttribute('src'),/approved.png/);
