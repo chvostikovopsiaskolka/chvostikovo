@@ -84,8 +84,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v529';
-const APP_VERSION='2.0.202';
+const APP_BUILD='v530';
+const APP_VERSION='2.0.203';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -4274,6 +4274,8 @@ function customerLegalDateTime(value){
         const original={title:title.textContent,day:day.textContent,
           description:description?.textContent,hint:hint?.textContent,yes:yes.textContent,later:later.textContent,disclaimer:disclaimer?.textContent};
         const isLast=item.reason==='last';
+        const ariaStyled=expiry||isLast&&window.customerBellinBookingPreview?.()===true;
+        const opener=document.activeElement;
         title.textContent=isShared?'Nová spoločná permanentka: '+sharedNames+'?':isLast?'Posledný vstup z permanentky':expiry?'Termín mimo platnosti permanentky':'Nová permanentka pre '+dog.name+'?';
         day.textContent=isShared
           ?'Posledný vstup zo spoločnej permanentky na '+skDay(item.date)+' '+skDate(item.date)+' využije '+lastDog.name+'. '+dog.name+' má zatiaľ na tento deň jednorazový vstup.'
@@ -4288,8 +4290,24 @@ function customerLegalDateTime(value){
         if(hint)hint.textContent=isShared
           ?'Ak zvolíte Neskôr, '+lastDog.name+' využije posledný vstup z aktuálnej permanentky a '+dog.name+' zostane na jednorazovom vstupe.'
           :isLast?'Ak zvolíte Neskôr, rezervácia zostane na aktuálnej permanentke.':expiry?'Ak zvolíte Neskôr, termín ostane jednorazový.':'Ak zvolíte Neskôr, rezervácia pre '+dog.name+' zostane jednorazová.';
+        if(ariaStyled&&isLast){
+          day.textContent='Touto rezerváciou využijete posledný vstup z permanentky.';
+          if(description)description.textContent=renewalTotal===20?'Máte záujem o novú 20-vstupovú permanentku?':'Máte záujem o novú permanentku?';
+          if(hint)hint.textContent='Ak zvolíte Neskôr, na túto návštevu sa použije posledný vstup z vašej permanentky.';
+          if(document.documentElement.lang==='en'){
+            title.textContent='Last visit on your pass';
+            day.textContent='This reservation will use the last visit on your pass.';
+            if(description)description.textContent=renewalTotal===20?'Are you interested in a new 20-visit pass?':'Are you interested in a new pass?';
+            if(hint)hint.textContent='If you choose Later, this visit will use the last entry on your pass.';
+          }
+        }
+
         yes.textContent='Mám záujem o permanentku';
         later.textContent='Neskôr';
+        if(ariaStyled&&isLast&&document.documentElement.lang==='en'){
+          yes.textContent='I’m interested in a pass';later.textContent='Later';
+        }
+
         if(expiry&&document.documentElement.lang==='en'){
           const date=new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).format(new Date(item.date+'T12:00:00Z'));
           title.textContent='Date outside your pass validity';
@@ -4307,7 +4325,7 @@ function customerLegalDateTime(value){
           if(e.key==='Escape'){e.preventDefault();finish();return}
           if(e.key!=='Tab')return;
           if(busy){e.preventDefault();return}
-          const first=close,last=yes;
+          const first=later,last=yes;
           if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
           if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
         };
@@ -4317,8 +4335,8 @@ function customerLegalDateTime(value){
           modal.removeAttribute('data-bellin-draft-renewal');
           if(ariaMessage){
             disclaimer.before(...[day,description,hint].filter(Boolean));
+            modal.querySelector('.legal-card').append(yes,later);
             ariaMessage.remove();
-            later.before(yes);
           }
           modal.removeEventListener('keydown',onDraftKey);
           modal.removeEventListener('click',onBackdrop);
@@ -4330,6 +4348,7 @@ function customerLegalDateTime(value){
           yes.textContent=original.yes;
           later.textContent=original.later;
           yes.disabled=later.disabled=close.disabled=false;
+          if(ariaStyled&&opener instanceof HTMLElement&&opener.isConnected)opener.focus({preventScroll:true});
           resolve();
         };
         later.onclick=close.onclick=finish;
@@ -4345,7 +4364,7 @@ function customerLegalDateTime(value){
           }catch(e){toast(e.message||'Záujem sa nepodarilo odoslať.')}
           finally{busy=false;yes.disabled=later.disabled=close.disabled=false}
         };
-        if(expiry){
+        if(ariaStyled){
           ariaMessage=document.createElement('div');ariaMessage.className='bellin-renewal-message';
           const portrait=document.createElement('img');portrait.src='/customer-aria-welcome-v478.webp';
           portrait.alt='';portrait.width=52;portrait.height=52;
@@ -4353,12 +4372,13 @@ function customerLegalDateTime(value){
           disclaimer.before(ariaMessage);
           ariaMessage.append(portrait,bubble);
           bubble.append(...[day,description,hint].filter(Boolean));
-          yes.before(later);
+          const actions=document.createElement('div');actions.className='bellin-renewal-actions';
+          actions.append(later,yes);bubble.append(actions);
           modal.setAttribute('data-bellin-draft-renewal','');
           modal.addEventListener('keydown',onDraftKey);
         }
         modal.classList.remove('hidden');
-        if(expiry)later.focus({preventScroll:true});
+        if(ariaStyled)later.focus({preventScroll:true});
       });
     }
   };
@@ -4515,7 +4535,7 @@ async function togglePushDirect(btn){
         '<div id="supportChatModalV52" class="legal-modal support-chat-modal-v52 hidden" role="dialog" aria-modal="true" aria-labelledby="supportChatTitleV52">'+
           '<div class="legal-card support-chat-card-v52">'+
             '<button id="supportChatCloseV52" class="legal-close" type="button" aria-label="Zavrieť">×</button>'+
-            '<div class="support-chat-head-v180"><span id="supportChatStaffAvatarV180" class="support-chat-staff-avatar-v180" aria-hidden="true">🐾</span><div><h2 id="supportChatTitleV52">Chvostíkovo</h2></div><a id="supportChatCallV182" class="support-chat-call-v182 hidden" href="#" aria-label="Zavolať do Chvostíkova"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.3 3.8 8 3.2c.6-.1 1.1.2 1.4.7l1.2 2.8c.2.5.1 1-.3 1.4L8.8 9.5a15.7 15.7 0 0 0 5.7 5.7l1.4-1.5c.4-.4.9-.5 1.4-.3l2.8 1.2c.5.2.8.8.7 1.4l-.6 2.7c-.1.7-.7 1.2-1.4 1.2C10.7 19.9 4.1 13.3 4.1 5.2c0-.7.5-1.3 1.2-1.4Z"/></svg></a></div>'+
+            '<div class="support-chat-head-v180"><span id="supportChatStaffAvatarV180" class="support-chat-staff-avatar-v180" aria-hidden="true">🐾</span><div><h2 id="supportChatTitleV52">Chvostíkovo</h2><p id="bellinChatPresence" role="status" hidden></p></div><a id="supportChatCallV182" class="support-chat-call-v182 hidden" href="#" aria-label="Zavolať do Chvostíkova"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.3 3.8 8 3.2c.6-.1 1.1.2 1.4.7l1.2 2.8c.2.5.1 1-.3 1.4L8.8 9.5a15.7 15.7 0 0 0 5.7 5.7l1.4-1.5c.4-.4.9-.5 1.4-.3l2.8 1.2c.5.2.8.8.7 1.4l-.6 2.7c-.1.7-.7 1.2-1.4 1.2C10.7 19.9 4.1 13.3 4.1 5.2c0-.7.5-1.3 1.2-1.4Z"/></svg></a></div>'+
             '<div id="supportMessageThreadV52" class="message-thread support-message-thread-v52"></div>'+
             '<form id="supportMessageFormV52" class="form-stack support-message-form-v52">'+
               '<div><label for="supportMessageBodyV52">Správa</label><textarea id="supportMessageBodyV52" class="input" rows="1" maxlength="2000" placeholder="Napíšte správu pre Chvostíkovo…" required></textarea></div>'+
@@ -4535,10 +4555,37 @@ async function togglePushDirect(btn){
     updateButton();
   }
 
+  let bellinChatPresenceTimer=0;
+  function bellinChatGreeting(daytime,en){
+    return daytime?(en?'Hi! Need a hand? Tell us how we can help.':'Ahoj! Potrebuješ poradiť? Napíš nám, s čím ti pomôžeme.')
+      :(en?'I’m away right now, but leave me a message. I’ll reply when I wake up in the morning.':'Momentálne tu nie som, ale napíš mi správu. Ráno, keď sa zobudím, ti odpíšem.');
+  }
+
+  function refreshBellinChatPresence(){
+    clearTimeout(bellinChatPresenceTimer);
+    const modal=$('supportChatModalV52'),presence=$('bellinChatPresence');
+    if(!presence)return;
+    const enabled=modal?.hasAttribute('data-bellin-aria-chat');
+    presence.hidden=!enabled;
+    if(!enabled)return;
+    const minutes=overviewClock().minutes,daytime=minutes>=7*60&&minutes<21*60;
+    const en=document.documentElement.lang==='en';
+    const copy=daytime?(en?'Paws on the keyboard':'Labky na klávesnici')
+      :(en?'I’m resting in my bed right now':'Momentálne oddychujem v peliešku');
+    if(presence.textContent!==copy)presence.textContent=copy;
+    presence.dataset.daytime=String(daytime);
+    const welcome=$('supportMessageThreadV52')?.querySelector('[data-bellin-chat-welcome] p');
+    if(welcome)welcome.textContent=bellinChatGreeting(daytime,en);
+    if(!modal.classList.contains('hidden')&&!document.hidden)
+      bellinChatPresenceTimer=setTimeout(refreshBellinChatPresence,60025-Date.now()%60000);
+  }
+  document.addEventListener('visibilitychange',refreshBellinChatPresence);
+
   function renderSupportStaffAvatarV180(){
     const avatar=$('supportChatStaffAvatarV180');if(!avatar)return;
     const aria=window.customerBellinBookingPreview?.()===true,modal=$('supportChatModalV52');
     modal?.toggleAttribute('data-bellin-aria-chat',aria);
+    refreshBellinChatPresence();
     const title=$('supportChatTitleV52');
     if(title)title.textContent=aria?'Aria z Chvostíkova':'Chvostíkovo';
     const url=aria?'/customer-aria-welcome-v478.webp':String(state.data?.chat_staff_photo_url||'');
@@ -4583,11 +4630,12 @@ async function togglePushDirect(btn){
     // Local introduction is not a staff message: it has no ID or API payload.
     if(aria){
       if(!welcome){
-        welcome=document.createElement('div');welcome.className='message-bubble bellin-chat-welcome';
+        welcome=document.createElement('div');welcome.className='bellin-chat-welcome';
         welcome.setAttribute('data-bellin-chat-welcome','');
         welcome.innerHTML='<img src="/customer-aria-welcome-v478.webp" alt="" width="32" height="32"><p></p>';
       }
-      welcome.lastElementChild.textContent=document.documentElement.lang==='en'?'Hi! Need a hand? Tell us how we can help.':'Ahoj! Potrebuješ poradiť? Napíš nám, s čím ti pomôžeme.';
+      const en=document.documentElement.lang==='en',daytime=$('bellinChatPresence')?.dataset.daytime!=='false';
+      welcome.lastElementChild.textContent=bellinChatGreeting(daytime,en);
       if(root.lastElementChild!==welcome)root.append(welcome);
     }
     requestAnimationFrame(()=>{root.scrollTop=nearBottom?root.scrollHeight:previousTop});
@@ -4620,6 +4668,7 @@ async function togglePushDirect(btn){
     document.documentElement.classList.add('support-chat-open-v52');
     $('appView').inert=true;
     $('supportChatModalV52').classList.remove('hidden');
+    refreshBellinChatPresence();
     window.customerDesignChatOpened?.({fromBookingPrompt:!!lateBookingContext});
     supportLayout.open();
     $('supportMessageSend').disabled=supportSending||!$('supportMessageBodyV52').value.trim();
@@ -4629,6 +4678,7 @@ async function togglePushDirect(btn){
 
   function close(){
     $('supportChatModalV52').classList.add('hidden');
+    clearTimeout(bellinChatPresenceTimer);
     document.documentElement.classList.remove('support-chat-open-v52');
     document.documentElement.style.removeProperty('--support-chat-lock-top');
     supportLayout?.close();
