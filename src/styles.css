@@ -2579,7 +2579,8 @@ main[data-marketing-section-rhythm="refined"] :is(h1, h2, h3, h4, h5, h6):not(:w
 [data-aria-refined-bubbles] [data-aria-bubble-greeting] {
   position: relative; background: var(--aria-message-fill); box-shadow: none;
 }
-.lead-brand-live [data-aria-refined-bubbles] [data-aria-bubble-question="pricing"]:has([data-aria-price-label]) {
+.lead-brand-live:not([data-puppy-landing]) [data-aria-refined-bubbles] [data-aria-bubble-question="pricing"]:has([data-aria-price-label]),
+.lead-brand-live[data-puppy-landing] [data-aria-refined-bubbles] [data-aria-bubble-question="pricing"]:has([data-aria-price-label]) {
   background: transparent; border-color: transparent; box-shadow: none; padding-inline: 5px;
 }
 [data-aria-refined-bubbles] [data-aria-price-label] {

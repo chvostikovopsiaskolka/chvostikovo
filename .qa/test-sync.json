@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "4d2c67fd3e9bf21f6d88b0678264c6798029825d",
-  "fingerprint": "70243c650917bb176e497a05871223f90c8165c17fb4f0534e5cd1fabae3ec5c",
+  "fingerprint": "8612e7ca08e9ade9cd9a72a1ff6717e89f50ec7cdd02b23562b7f792f4614772",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Slovak HOME responsive layout and dock, HOME and campaign portraits, and puppy landing presentation. Forms, prices, tracking and desktop HOME retained.",
@@ -14,6 +14,10 @@
       {
         "reference": "QA-SCOPE-01 / exact candidate",
         "decision": "Retain shared navigation, safe-area, forms and consent regressions. Add a read-only 820 px home layout check to the existing browser profile."
+      },
+      {
+        "reference": "Public web runtime run 49109546212",
+        "decision": "Keep the existing paid launcher selector specificity when extending the shared rule to puppy. Reproduce the unchanged campaign compactLauncher browser assertion; retain its thresholds."
       }
     ]
   },
