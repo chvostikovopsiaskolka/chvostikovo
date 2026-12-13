@@ -84,8 +84,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v527';
-const APP_VERSION='2.0.200';
+const APP_BUILD='v528';
+const APP_VERSION='2.0.201';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -715,7 +715,7 @@ function customerPopupRowsV454(){return (state.data?.notifications||[]).filter(n
 function bellaPopupRowsV454(){
   if(window.__customerOnboardingCompleteV75!==true||window.customerBellaPilotEnabledV453?.()!==true||matchMedia('(max-height:420px) and (orientation:landscape)').matches)return [];
   // Only short informational rows that the old popup could acknowledge. Retain the vaccine policy and lengthy notices in their original UI.
-  return customerPopupRowsV454().filter(n=>Number.isSafeInteger(Number(n.id))&&Number(n.id)>0&&n.notification_type!=='vaccination_expiry'&&String(n.title||'').length+String(n.body||'').length<=240&&(n.notification_type!=='poll_invitation'||window.customerPollPriorityV454?.()));
+  return customerPopupRowsV454().filter(n=>!(window.customerBellinBookingPreview?.()===true&&n.notification_type==='day_closed')&&Number.isSafeInteger(Number(n.id))&&Number(n.id)>0&&n.notification_type!=='vaccination_expiry'&&String(n.title||'').length+String(n.body||'').length<=240&&(n.notification_type!=='poll_invitation'||window.customerPollPriorityV454?.()));
 }
 window.customerBellaNotificationsV454=()=>bellaPopupRowsV454().map(n=>({id:Number(n.id),type:String(n.notification_type||''),title:String(n.title||''),body:vaccinationCopyV234(n)}));
 async function acknowledgeCustomerPopupRowsV454(ids){
@@ -731,11 +731,6 @@ window.customerBellaActNotificationV454=id=>{
   void acknowledgeCustomerPopupRowsV454([Number(row.id)]);renderNotifications();
   if(row.notification_type==='pass_expiry')customerCareAction(row);
   else if(row.notification_type==='poll_invitation')window.customerPollOpenOverviewV454?.();
-};
-const bellinAriaNoticeTypes=new Set(['booking_approved','day_closed']);
-window.customerBellinAriaRows=()=>window.customerBellinBookingPreview?.()===true?customerPopupRowsV454().filter(n=>bellinAriaNoticeTypes.has(n.notification_type)).map(n=>({key:'notice:'+Number(n.id),id:Number(n.id),type:n.notification_type,text:[n.title,n.body].filter(Boolean).join(' · ')})):[];
-window.customerAcknowledgeBellinAria=id=>{
-  if(window.customerBellinAriaRows().some(n=>n.id===id))void acknowledgeCustomerPopupRowsV454([id]);
 };
 function renderNotifications(){
   if(window.__customerOnboardingCompleteV75!==true){$('notificationPopup')?.classList.add('hidden');return}
@@ -754,8 +749,8 @@ function renderNotifications(){
   notice.innerHTML=[...groups.values()].map(group=>`<div class="care-notice"><strong>${esc(group[0].title)}</strong><p>${group.map(n=>esc(vaccinationCopyV234(n))).join('<br>')}</p>${group[0].notification_type==='vaccination_expiry'?`<p class="vacc-policy-note-v233">${esc(vaccinationCarePolicyV233)}</p>`:''}<button class="btn secondary compact" type="button" data-care-notice="${Number(group[0].id)}">${group[0].notification_type==='pass_expiry'?'Vybrať termín':'Pozrieť očkovania'}</button></div>`).join('');
   notice.querySelectorAll('[data-care-notice]').forEach(b=>b.addEventListener('click',()=>{const row=careRows.find(n=>Number(n.id)===Number(b.dataset.careNotice));if(row)customerCareAction(row)}));
   const routed=new Set(bellaPopupRowsV454().map(n=>Number(n.id)));
-  const ariaIds=new Set(window.customerBellinAriaRows().map(n=>n.id));
-  const rows=customerPopupRowsV454().filter(n=>!routed.has(Number(n.id))&&!ariaIds.has(Number(n.id)));
+  const bellin=window.customerBellinBookingPreview?.()===true;
+  const rows=customerPopupRowsV454().filter(n=>!routed.has(Number(n.id))&&!(bellin&&n.notification_type==='booking_approved'));
   window.customerRefreshBellinAria?.();
   if(window.customerBellaPilotEnabledV453?.()===true)window.customerBellaRefreshV450?.();
   let modal=$('notificationPopup');
@@ -3922,26 +3917,28 @@ function customerLegalDateTime(value){
         const focus=remaining[Math.min(index,remaining.length-1)]||$('bookingPickerDaysV37').querySelector('[data-date="'+date+'"]:not(:disabled)');
         focus?.focus({preventScroll:true});
       });
-      const offer=$('bellinDraftPassOffer')||document.createElement('button');
-      offer.id='bellinDraftPassOffer';offer.type='button';offer.className='btn secondary';
-      if(!offer.isConnected)$('bookingPickerTaxiSectionV91').append(offer);
-      const candidate=!bellinDraftRenewalDog&&selectedDates.flatMap(date=>pickerDogsV254().map(dog=>({date,dog,...bellinDraftPassForDay(dog,date)}))).find(row=>row.expired);
-      offer.hidden=!candidate||submittingV37;
-      offer.textContent=document.documentElement.lang==='en'?'Interested in a new pass':'Záujem o novú permanentku';
-      offer.onclick=async()=>{
-        if(!candidate||bellinDraftRenewalDog||submittingV37||!bellinBookingPreview()||!selectedDatesV37.has(candidate.date))return;
-        const {date,dog}=candidate;
-        if(!bellinDraftPassForDay(dog,date).expired)return;
-        bellinDraftRenewalDog=Number(dog.id);
-        offer.hidden=true;
-        const epoch=pickerEpochV157,account=state.session?.user?.id;
-        await window.showPostBookingPassChoicesV281?.([{dogId:dog.id,date,reason:'expiry',total:legacyPassRenewalTotalV299(dog.id)}]);
-        if(pickerEpochV157===epoch&&state.session?.user?.id===account&&bellinBookingPreview()){
-          renderPickerV37();
-          if(selectedDatesV37.size)$('bookingPickerSubmitV37')?.focus({preventScroll:true});
+      // Offer renewal only on an explicit day selection, not on background
+      // redraws. The existing modal handles consent and never purchases a pass.
+      if(revealNewest&&!bellinDraftRenewalDog&&!submittingV37){
+        const date=selectedDates[0];
+        const dog=pickerDogsV254().find(d=>date&&bellinDraftPassForDay(d,date).expired);
+        if(dog){
+          const epoch=pickerEpochV157,account=state.session?.user?.id;
+          requestAnimationFrame(async()=>{
+            if(epoch!==pickerEpochV157||account!==state.session?.user?.id||!bellinBookingPreview()
+              ||bellinDraftRenewalDog||submittingV37||!selectedDatesV37.has(date)
+              ||!pickerDogsV254().some(d=>Number(d.id)===Number(dog.id))
+              ||!bellinDraftPassForDay(dog,date).expired||document.querySelector('#passRenewalModalV38:not(.hidden)'))return;
+            bellinDraftRenewalDog=Number(dog.id);
+            await window.showPostBookingPassChoicesV281?.([{dogId:dog.id,date,reason:'expiry',total:legacyPassRenewalTotalV299(dog.id)}]);
+            if(pickerEpochV157===epoch&&state.session?.user?.id===account&&bellinBookingPreview()){
+              renderPickerV37();
+              if(selectedDatesV37.size)$('bookingPickerSubmitV37')?.focus({preventScroll:true});
+            }
+          });
         }
-      };
-    }else $('bellinDraftPassOffer')?.remove();
+      }
+    }
     $('bookingPickerDaysV37').querySelectorAll('[data-taxi-toggle],.booking-taxi-inline-v201').forEach(node=>node.remove());
     $('bookingPickerTaxiByDayV91').querySelectorAll('[data-taxi-toggle]').forEach(button=>button.addEventListener('click',()=>{
       const date=button.dataset.taxiToggle;
@@ -4276,11 +4273,11 @@ function customerLegalDateTime(value){
         const original={title:title.textContent,day:day.textContent,
           description:description?.textContent,hint:hint?.textContent,yes:yes.textContent,later:later.textContent,disclaimer:disclaimer?.textContent};
         const isLast=item.reason==='last';
-        title.textContent=isShared?'Nová spoločná permanentka: '+sharedNames+'?':isLast?'Posledný vstup z permanentky':'Nová permanentka pre '+dog.name+'?';
+        title.textContent=isShared?'Nová spoločná permanentka: '+sharedNames+'?':isLast?'Posledný vstup z permanentky':expiry?'Termín mimo platnosti permanentky':'Nová permanentka pre '+dog.name+'?';
         day.textContent=isShared
           ?'Posledný vstup zo spoločnej permanentky na '+skDay(item.date)+' '+skDate(item.date)+' využije '+lastDog.name+'. '+dog.name+' má zatiaľ na tento deň jednorazový vstup.'
           :isLast?'Rezervácia pre '+dog.name+' na '+skDay(item.date)+' '+skDate(item.date)+' využije posledný voľný vstup z aktuálnej permanentky. Máte záujem o novú?'
-          :expiry?'Permanentka pre '+dog.name+' už na '+skDay(item.date)+' '+skDate(item.date)+' nebude platiť.'
+          :expiry?'Permanentka pre '+dog.name+' už na '+skDay(item.date)+' '+skDate(item.date)+' nebude platiť. Vybraný termín je preto jednorazový vstup.'
           :dog.name+' má na '+skDay(item.date)+' '+skDate(item.date)+' odoslanú jednorazovú rezerváciu.';
         if(description)description.textContent=isShared
           ?'Máte záujem o novú spoločnú '+renewalTotal+'-vstupovú permanentku pre oboch psíkov – '+sharedNames+'?'
@@ -4293,8 +4290,8 @@ function customerLegalDateTime(value){
         later.textContent='Neskôr';
         if(expiry&&document.documentElement.lang==='en'){
           const date=new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).format(new Date(item.date+'T12:00:00Z'));
-          title.textContent='New pass for '+dog.name+'?';
-          day.textContent=dog.name+'’s pass will no longer be valid on '+date+'.';
+          title.textContent='Date outside your pass validity';
+          day.textContent=dog.name+'’s pass will no longer be valid on '+date+'. It is currently a single visit.';
           if(description)description.textContent='Are you interested in a new '+renewalTotal+'-visit pass for '+dog.name+'?';
           if(hint)hint.textContent='If you choose Later, the date remains a single visit.';
           if(disclaimer)disclaimer.textContent='Sending interest creates no payment obligation and does not buy a pass.';
