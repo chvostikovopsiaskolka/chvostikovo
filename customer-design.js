@@ -1863,8 +1863,8 @@
         pickup_dropoff:tr('Taxi do aj zo škôlky','Round-trip transport')
       })[row.taxi_mode]:'';
       const detail=direction||multi&&dog;
-      const taxiButton=`<button type="button" data-bella-action="taxi" data-bella-action-dog="${Number(row.dog_id)}" ${taxiAllowed?'':'disabled'}>${archive?bellaTaxiIcon:bellaSideCarIcon}${taxi}</button>`;
-      const cancelButton=`<button type="button" data-bella-action="cancel" data-bella-action-dog="${Number(row.dog_id)}" ${reservationCanCancel(row)?'':'disabled'} aria-label="${esc(cancel)}" title="${esc(cancel)}"><span aria-hidden="true">×</span><span class="bella-cancel-label">${cancel}</span></button>`;
+      const taxiButton=`<button type="button" data-bella-action="taxi" data-bella-action-dog="${Number(row.dog_id)}" ${taxiAllowed?'':'disabled'} aria-label="${esc(taxi)}">${archive?bellaTaxiIcon:'<span aria-hidden="true">+</span>'}${archive?taxi:tr('Taxi','Taxi')}</button>`;
+      const cancelButton=`<button type="button" data-bella-action="cancel" data-bella-action-dog="${Number(row.dog_id)}" ${reservationCanCancel(row)?'':'disabled'} aria-label="${esc(cancel)}" title="${esc(cancel)}"><span aria-hidden="true">×</span><span class="bella-cancel-label">${archive?cancel:tr('Storno','Cancel')}</span></button>`;
       return `<div class="bella-booking-action-row"${multi&&dog?' role="group" aria-label="'+esc(dog.name)+'"':''}>
         ${detail?'<small class="bella-action-direction">'+esc((multi&&dog?dog.name+(direction?' · ':''):'')+(direction||''))+'</small>':''}
         ${archive?taxiButton+cancelButton:cancelButton+taxiButton}
@@ -2021,7 +2021,7 @@
           if(approved){
             const roster=card.querySelector('.design-friends-button');
             if(pilot){
-              roster.textContent=passportCopyV500('Zobraziť spolužiakov','View classmates');
+              roster.textContent=passportCopyV500(list?'Zobraziť spolužiakov':'Zobraziť škôlkarov','View classmates');
               if(!list){
                 const arrow=document.createElement('span');arrow.setAttribute('aria-hidden','true');arrow.textContent='›';roster.append(arrow);
               }
@@ -2182,7 +2182,7 @@
     const headers=panes.map(pane=>pane.querySelector(':scope > .calendar-month-header-v447'));
     if(headers.some(header=>!header))return;
     rail.setAttribute('data-bella-month-arrows','');
-    const offset=i=>panes[i].offsetLeft-panes[0].offsetLeft;
+    const offset=i=>panes[i].getBoundingClientRect().left-panes[0].getBoundingClientRect().left;
     const active=()=>panes.reduce((best,pane,i)=>Math.abs(offset(i)-rail.scrollLeft)<Math.abs(offset(best)-rail.scrollLeft)?i:best,0);
     const buttons=headers.map((header,i)=>{
       const group=document.createElement('div');group.className='bella-month-arrows';header.append(group);
@@ -2193,7 +2193,7 @@
         button.disabled=target<0||target>=panes.length;
         button.addEventListener('click',event=>{
           if(button.disabled)return;
-          rail.scrollLeft=offset(target);setActive();
+          rail.scrollTo({left:offset(target),behavior:'instant'});setActive();
           if(event.detail===0)buttons[target].find(b=>!b.disabled)?.focus({preventScroll:true});
         });
         group.append(button);return button;
