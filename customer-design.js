@@ -1863,10 +1863,11 @@
         pickup_dropoff:tr('Taxi do aj zo škôlky','Round-trip transport')
       })[row.taxi_mode]:'';
       const detail=direction||multi&&dog;
+      const taxiButton=`<button type="button" data-bella-action="taxi" data-bella-action-dog="${Number(row.dog_id)}" ${taxiAllowed?'':'disabled'}>${archive?bellaTaxiIcon:bellaSideCarIcon}${taxi}</button>`;
+      const cancelButton=`<button type="button" data-bella-action="cancel" data-bella-action-dog="${Number(row.dog_id)}" ${reservationCanCancel(row)?'':'disabled'} aria-label="${esc(cancel)}" title="${esc(cancel)}"><span aria-hidden="true">×</span><span class="bella-cancel-label">${cancel}</span></button>`;
       return `<div class="bella-booking-action-row"${multi&&dog?' role="group" aria-label="'+esc(dog.name)+'"':''}>
         ${detail?'<small class="bella-action-direction">'+esc((multi&&dog?dog.name+(direction?' · ':''):'')+(direction||''))+'</small>':''}
-        <button type="button" data-bella-action="taxi" data-bella-action-dog="${Number(row.dog_id)}" ${taxiAllowed?'':'disabled'}>${archive?bellaTaxiIcon:bellaSideCarIcon}${taxi}</button>
-        <button type="button" data-bella-action="cancel" data-bella-action-dog="${Number(row.dog_id)}" ${reservationCanCancel(row)?'':'disabled'} aria-label="${esc(cancel)}" title="${esc(cancel)}"><span aria-hidden="true">×</span>${archive?cancel:''}</button>
+        ${archive?taxiButton+cancelButton:cancelButton+taxiButton}
         ${taxiAllowed?'':'<small class="bella-booking-action-note">'+tr('Odvoz teraz nemožno upraviť.','Transport cannot be edited right now.')+'</small>'}
       </div>`;
     }).join('');
@@ -2019,12 +2020,12 @@
           }
           if(approved){
             const roster=card.querySelector('.design-friends-button');
-            if(pilot&&!list){
-              const label=document.createElement('p');label.className='bella-classmates-label';
-              label.textContent=passportCopyV500('Spolužiaci','Classmates');
-              card.querySelector('.design-friends-line')?.prepend(label);
+            if(pilot){
+              roster.textContent=passportCopyV500('Zobraziť spolužiakov','View classmates');
+              if(!list){
+                const arrow=document.createElement('span');arrow.setAttribute('aria-hidden','true');arrow.textContent='›';roster.append(arrow);
+              }
             }
-            if(pilot)roster.textContent=passportCopyV500('Zobraziť spolužiakov','View classmates');
             roster.addEventListener('click',event=>{void openFriendsPreparedV404(date,event.currentTarget)});
           }
           card.querySelector('.design-visit-edit').addEventListener('click',()=>window.customerDesignEditReservation(date));

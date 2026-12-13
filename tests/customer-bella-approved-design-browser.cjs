@@ -50,7 +50,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
      return {tone:node.dataset.bellinCutout===tone,side:node.dataset.bellinSide===side,
        concave:path.getAttribute('d').includes(' C ')&&notchClear,
        body:bodyIn,
-       color:liquid?parseFloat(getComputedStyle(path).strokeWidth)<1&&surface.clipPath.startsWith('path(')&&surface.backgroundImage.includes('linear-gradient'):getComputedStyle(path).stroke===getComputedStyle(symbol).backgroundColor,
+       color:liquid?parseFloat(getComputedStyle(path).strokeWidth)<1&&surface.clipPath.startsWith('path(')&&(node.dataset.bellinSection==='calendar'?surface.backgroundColor!=='rgba(0, 0, 0, 0)'&&(surface.backdropFilter||surface.webkitBackdropFilter)==='none':surface.backgroundImage.includes('linear-gradient')):getComputedStyle(path).stroke===getComputedStyle(symbol).backgroundColor,
        transparent:getComputedStyle(node).backgroundColor==='rgba(0, 0, 0, 0)',
        position:side==='end'?x>node.clientWidth/2:x<node.clientWidth/2};
    },[tone,side]);
@@ -98,6 +98,22 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await visible('#designNearest .design-empty-heading');
  await visible('#designNearest > #bookingOverviewActionV485');
  await visible('#bookingTab [data-bellin-inline] .booking-day-v37');
+ const calendarFrame=await tr('#bookingPickerDaysV37[data-bellin-section=calendar]').evaluate(el=>{
+   const shell=el.closest('.booking-picker-card-v37'),rect=el.getBoundingClientRect();
+   const month=el.querySelector('.calendar-month-v438'),icon=el.querySelector(':scope > .bellin-state-icon svg');
+   const badge=icon.getBoundingClientRect(),heading=month.getBoundingClientRect();
+   const shape=el.querySelector(':scope > .bellin-cutout-shape path').cloneNode();
+   const wrapper=el.querySelector(':scope > .bellin-cutout-shape');
+   shape.style.fill='black';wrapper.append(shape);
+   const cx=badge.left+badge.width/2-rect.left,cy=badge.top+badge.height/2-rect.top;
+   const notchEmpty=!shape.isPointInFill(new DOMPoint(cx,cy));
+   shape.remove();
+   return {shell:getComputedStyle(shell).boxShadow,plate:getComputedStyle(shell).backgroundColor,
+     backdrop:(getComputedStyle(el,'::before').backdropFilter||getComputedStyle(el,'::before').webkitBackdropFilter),iconCenter:[cx,cy],notchEmpty,
+     titleGutter:heading.left-rect.left+parseFloat(getComputedStyle(month).paddingInlineStart)};
+ });
+ assert(calendarFrame.shell==='none'&&calendarFrame.plate==='rgba(0, 0, 0, 0)'&&calendarFrame.backdrop==='none'&&calendarFrame.notchEmpty,JSON.stringify(calendarFrame));
+ assert(calendarFrame.iconCenter.every(n=>n>=12&&n<=19)&&calendarFrame.titleGutter>=35&&calendarFrame.titleGutter<=51,JSON.stringify(calendarFrame));
  const palette = await page.evaluate(() => {
    const root=document.documentElement, prior=root.getAttribute('data-customer-theme');
    const c=hex=>hex.slice(1).match(/.{2}/g).map(x=>parseInt(x,16)/255).reduce((s,v,i)=>s+[.2126,.7152,.0722][i]*(v<=.04045?v/12.92:((v+.055)/1.055)**2.4),0);
@@ -181,7 +197,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
        name.width>0&&name.left>=photo.left&&name.right<=photo.right&&name.top>=photo.top&&name.bottom<=photo.bottom+1),JSON.stringify(p));
      if(count)assert(p.pass.left>=p.photos[0].right+4&&p.pass.top>=p.profile.top+7&&p.pass.bottom<=p.profile.bottom-7&&Math.abs((p.pass.top+p.pass.bottom)-(p.profile.top+p.profile.bottom))<4,JSON.stringify(p));
    }else if(count){
-     assert(Math.abs(p.portrait.width-p.portrait.height)<=1&&p.portrait.width>=60&&p.portrait.width<=86&&p.portrait.right<=p.pass.left+1&&p.portrait.top<p.pass.bottom&&p.pass.top<p.portrait.bottom,JSON.stringify(p));
+     assert(Math.abs(p.portrait.height-p.pass.height)<=1&&p.portrait.width>=78&&p.portrait.width<=103&&p.portrait.right<=p.pass.left+1&&Math.abs(p.portrait.top-p.pass.top)<=1&&Math.abs(p.portrait.bottom-p.pass.bottom)<=1,JSON.stringify(p));
    }else assert(!p.pass,JSON.stringify(p));
    if(dogs===1)assert(p.caption.width>0&&p.caption.left>=p.portrait.left&&p.caption.right<=p.portrait.right&&p.caption.top>p.portrait.top+p.portrait.height/2&&p.caption.bottom<=p.portrait.bottom,JSON.stringify(p));
  }
@@ -293,7 +309,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(noticeGeometry[0].position,'50% 50%');
  assert.equal(noticeGeometry[0].clamp,'2');
  assert.equal(await noticeCards.nth(1).locator('.customer-notice-excerpt-v363').textContent(),'Prvá veta. Druhá veta!');
- assert(await noticeCards.locator('img').evaluateAll(imgs=>imgs.every(img=>getComputedStyle(img).objectFit==='contain')));
+ assert.deepEqual(await noticeCards.locator('img').evaluateAll(imgs=>imgs.map(img=>getComputedStyle(img).objectFit)),['contain','cover'],'only the collection fills its thumbnail; the festive logo is not cropped');
  await page.evaluate(()=>{const a={id:201,dog_id:1,reservation_date:'2026-12-10',status:'approved',taxi_mode:'none',reservation_id:101};state.data.reservations=[{...a,id:101,status:'booked'}];state.data.requests=[a,{...a,id:202,reservation_id:null,reservation_date:'2026-12-11',status:'pending',taxi_mode:'pickup'}];renderAll()});
  await visible('#designNearest .design-visit-card[data-bella-card]');
  assert.equal(await tr('#designNearest').getByRole('img',{name:'Potvrdená rezervácia'}).count(),1);
@@ -319,21 +335,23 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const box=el=>el.getBoundingClientRect(),wrap=box(card.parentElement),panel=box(card),header=box(card.querySelector('.design-nearest-head'));
    const day=box(card.querySelector('.bella-booking-day')),date=box(card.querySelector('.bella-booking-date')),entry=box(card.querySelector('.bella-reservation-entry'));
    const photos=[...card.querySelectorAll('.design-friend-strip .design-friend-photo')].map(box);
-   const cta=box(card.querySelector('.design-friends-inline')),taxi=card.querySelector('[data-bella-action=taxi]'),cancel=card.querySelector('[data-bella-action=cancel]'),taxiFace=getComputedStyle(taxi);
+   const cta=box(card.querySelector('.design-friends-inline')),taxi=card.querySelector('[data-bella-action=taxi]'),cancel=card.querySelector('[data-bella-action=cancel]'),taxiFace=getComputedStyle(taxi,'::before');
    const shape=card.querySelector(':scope > .bellin-cutout-shape');
    return {width:panel.width,center:Math.abs(panel.left+panel.width/2-wrap.left-wrap.width/2),dateGap:date.left-day.right,
      entryFits:entry.right<=header.right&&entry.left>=date.right,photos:photos.map(p=>[p.width,p.height]),
-     gaps:photos.slice(1).map((p,i)=>p.left-photos[i].right),cta:cta.width>=panel.width-23&&cta.top>=Math.max(...photos.map(p=>p.bottom)),
-     ordered:box(cancel).right<=box(taxi).left,
+     gaps:photos.slice(1).map((p,i)=>p.left-photos[i].right),cta:cta.width>=panel.width-23&&cta.top>=Math.max(...photos.map(p=>p.bottom))&&cta.height>=44&&getComputedStyle(card.querySelector('.design-friends-inline'),'::before').content==='none',
+     ordered:box(cancel).right<=box(taxi).left&&!!(cancel.compareDocumentPosition(taxi)&Node.DOCUMENT_POSITION_FOLLOWING),
+     label:cancel.textContent.includes('Zrušiť rezerváciu')&&!card.querySelector('.bella-classmates-label'),
+     noOverflow:[cancel,taxi].every(button=>button.scrollWidth<=button.clientWidth+1),height:panel.height,
      taxi:[box(taxi).width,box(taxi).height,taxiFace.backgroundColor,taxiFace.borderTopColor,taxiFace.color,taxiFace.borderTopWidth],
      cancel:[box(cancel).width,box(cancel).height,getComputedStyle(cancel,'::before').content,getComputedStyle(cancel).backgroundColor],
      opaque:!getComputedStyle(shape.querySelector('path')).fill.includes('rgba'),shadow:getComputedStyle(shape).filter};
  });
- assert(singleReservation.width<=212&&singleReservation.center<=2&&singleReservation.dateGap<=3&&singleReservation.entryFits,JSON.stringify(singleReservation));
+ assert(singleReservation.width<=189&&singleReservation.height<=(dogs===1?183:197)&&singleReservation.center<=2&&singleReservation.dateGap<=3&&singleReservation.entryFits,JSON.stringify(singleReservation));
  assert(singleReservation.photos.length===3&&singleReservation.photos.every(([w,h])=>w>=36&&w===h)&&singleReservation.gaps.every(v=>v>=6&&v<=10)&&singleReservation.cta,JSON.stringify(singleReservation));
  assert(singleReservation.taxi[0]<145&&singleReservation.taxi[1]>=44,JSON.stringify(singleReservation));
- assert.deepEqual(singleReservation.taxi.slice(2),['rgb(255, 255, 255)','rgb(184, 129, 6)','rgb(121, 83, 0)','1px']);
- assert(singleReservation.ordered&&singleReservation.cancel[0]>=44&&singleReservation.cancel[1]>=44&&singleReservation.cancel[2]==='none'&&singleReservation.cancel[3]==='rgba(0, 0, 0, 0)'&&singleReservation.opaque&&singleReservation.shadow!=='none',JSON.stringify(singleReservation));
+ assert.deepEqual(singleReservation.taxi.slice(2),['rgb(255, 245, 213)','rgb(228, 181, 74)','rgb(121, 83, 0)','1px']);
+ assert(singleReservation.ordered&&singleReservation.label&&singleReservation.noOverflow&&singleReservation.cancel[0]>=44&&singleReservation.cancel[1]>=44&&singleReservation.cancel[2]==='none'&&singleReservation.cancel[3]==='rgba(0, 0, 0, 0)'&&singleReservation.opaque&&singleReservation.shadow!=='none',JSON.stringify(singleReservation));
  assert.equal(await approvedCard.locator('[data-bella-action=taxi] svg circle').count(),2,'side view car has two wheels');
  assert.equal(await approvedCard.locator('.design-friend-strip img').count(),2,'anonymous classmate has no photo');
  if(process.env.CAR_PROOF)await approvedCard.screenshot({path:process.env.CAR_PROOF+'/single-reservation-'+engine.name()+'-'+dogs+'-'+width+'.png'});
@@ -352,6 +370,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.deepEqual(await overviewBookings.locator('[data-visit-date]').evaluateAll(rows=>rows.map(row=>row.dataset.visitDate)),
    ['2026-12-10','2026-12-11','2027-01-07','2027-01-08'],'the overview contains future dates beyond the old summary window');
  assert.equal(await tr('#bellaAllReservations').count(),0,'the carousel replaces the extra button');
+ assert(await overviewBookings.locator('[data-visit-date]').evaluateAll(cards=>cards.every(card=>card.getBoundingClientRect().width<=189)),'four compact dates keep their independent swipe rail');
  await overviewBookings.focus({preventScroll:true});
  await overviewBookings.press('End');
  await page.waitForFunction(()=>{const rail=document.querySelector('#designNearest .design-overview-carousel');return rail.scrollLeft>=rail.scrollWidth-rail.clientWidth-2});
@@ -384,7 +403,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
 
  assert.equal(await tr('#designNearest .bella-booking-actions').count(),2);
  const inlineCancel=tr('#designNearest [data-bella-action=cancel]').first();
- assert.equal((await inlineCancel.innerText()).trim(),'×');
+ assert.equal((await inlineCancel.innerText()).trim().replace(/\s+/g,' '),'× Zrušiť rezerváciu');
  await inlineCancel.click();
  await visible('#customerDesignModalBody');
  assert.equal(await tr('#customerDesignModal [data-cancel-reason]').count(),3);
@@ -414,9 +433,10 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
      const clear=points.every(([dx,dy])=>!vector.isPointInFill(new DOMPoint(x+dx,y+dy)));vector.remove();
      return {clip:css.clipPath,paws:css.backgroundImage.includes('chvostikovo-paws'),clear,
        glass:css.backgroundImage.startsWith('linear-gradient')&&(css.backdropFilter||css.webkitBackdropFilter||'').includes('blur'),
+       opaque:css.backgroundColor!=='rgba(0, 0, 0, 0)'&&(css.backdropFilter||css.webkitBackdropFilter)==='none',
        aligned:Math.abs(x-17.5)<=1&&Math.abs(y-17.5)<=1};
    });
-   assert(surface.clip.startsWith('path(')&&surface.clear&&surface.aligned&&surface.glass&&!surface.paws,JSON.stringify(surface));
+   assert(surface.clip.startsWith('path(')&&surface.clear&&surface.aligned&&(kind==='calendar'?surface.opaque:surface.glass)&&!surface.paws,JSON.stringify(surface));
  }
  const snow=await tr('#bookingPickerDaysV37 .calendar-month-pane-v445[data-month$="-12"]').evaluate(pane=>{
    const css=getComputedStyle(pane,'::before');
