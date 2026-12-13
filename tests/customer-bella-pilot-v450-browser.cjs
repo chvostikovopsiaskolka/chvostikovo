@@ -297,7 +297,10 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await previewNotice.locator('.customer-notice-megaphone-v454').textContent(),'📣');
  assert.equal(await previewNotice.locator('.customer-notice-controls-v381').count(),0);
  assert.equal(await previewFirst.locator('.customer-notice-excerpt-v363').textContent(),'Krátky popis.');
- assert.equal(await previewFirst.locator('.customer-notice-head-emoji-v454').textContent(),'🟢🔴');
+ if(await page.locator('html').getAttribute('data-bella-redesign')!==null){
+   assert.match(await previewFirst.locator('.bellin-notice-title').textContent(),/ 🟢🔴$/);
+   assert.equal(await previewFirst.locator('.customer-notice-action-v363').count(),0);
+ }else assert.equal(await previewFirst.locator('.customer-notice-head-emoji-v454').textContent(),'🟢🔴');
  assert(await previewFirst.evaluate(el=>{const p=el.querySelector('.customer-notice-thumb-v363').getBoundingClientRect(),t=el.querySelector('.customer-notice-head-v363').getBoundingClientRect();return p.width>0&&p.height>0&&p.bottom<=t.top&&t.width>0;}),'photo before notice text');
  await previewNotice.locator(':scope > .lg-v3-material').waitFor({state:'attached'});
  assert.equal(await noticeBackground(),'rgba(0, 0, 0, 0)');
@@ -309,7 +312,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const embedded=r.classList.contains('passport-embedded-pass');
    const layout=embedded?badge.parentElement===head&&head.nextElementSibling===el&&el.nextElementSibling===paws&&paws.nextElementSibling===usage&&getComputedStyle(paws).borderTopStyle==='dashed':
      head.nextElementSibling===usage&&usage.nextElementSibling===paws&&paws.nextElementSibling===el&&el.nextElementSibling===badge&&getComputedStyle(paws).borderBottomStyle==='dashed'&&getComputedStyle(el,'::after').content==='none';
-   return embedded?(head.contains(usage)&&head.nextElementSibling===paws&&paws.nextElementSibling===badge&&badge.nextElementSibling===el&&fill.backgroundColor==='rgb(105, 60, 153)'&&b.color!==fill.backgroundColor):(layout&&getComputedStyle(el.firstElementChild,'::after').content!=='none'&&b.color===fill.backgroundColor&&b.borderTopWidth==='0px'&&b.backgroundColor==='rgba(0, 0, 0, 0)');
+   return embedded?(head.nextElementSibling===badge&&badge.nextElementSibling===el&&el.nextElementSibling===paws&&paws.nextElementSibling===usage&&getComputedStyle(paws).borderTopStyle==='dashed'&&fill.backgroundColor==='rgb(105, 60, 153)'&&b.color!==fill.backgroundColor):(layout&&getComputedStyle(el.firstElementChild,'::after').content!=='none'&&b.color===fill.backgroundColor&&b.borderTopWidth==='0px'&&b.backgroundColor==='rgba(0, 0, 0, 0)');
  }),'both private layouts retain the meter and paws and show a plain date');
  assert.equal(await page.evaluate(()=>typeof window.customerPollOwnerPreviewV463),'undefined','no owner-only poll preview hook');
  assert.equal(await page.locator('#designTicket .design-pass-preview-v463').count(),0,'owner uses the same pass card as customers');
@@ -556,26 +559,37 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.evaluate(()=>{window.__noticeFixture=[{id:71,active:true,title:'Otváracie dni počas sviatkov 🟢🔴',body:'Fixture',valid_from:'2020-01-02',show_in_overview:true},{id:72,active:true,title:'Veľmi dlhý testovací nadpis oznamu s ďalším textom a emoji 🐾🎄',body:'Other fixture',valid_from:'2020-01-01',show_in_overview:true}];return loadAnnouncements(true)});
  assert.match(await page.locator('.bella-message-v450').textContent(),/Otváracie dni počas sviatkov/);
  const headline=page.locator('#customerNoticeOverviewV376 [data-announcement-id="71"] .customer-notice-head-v363 strong');
+ const freshBellin=await page.locator('html').getAttribute('data-bella-redesign')!==null;
+ if(freshBellin){
+   assert.equal(await headline.textContent(),'Otváracie dni počas sviatkov 🟢🔴');
+   assert.equal(await headline.locator('.customer-notice-head-emoji-v454').count(),0,'emoji stays inline in the title text');
+ }else{
  assert.equal(await headline.textContent(),'Otváracie dni počas sviatkov🟢🔴');
  assert.equal(await headline.locator('.customer-notice-head-emoji-v454').textContent(),'🟢🔴');
  assert(await headline.locator('.customer-notice-head-emoji-v454').evaluate(el=>el.getBoundingClientRect().right<=el.closest('.customer-notice-content-v363').getBoundingClientRect().right+1),'emoji remains inside the text column');
+ }
  assert.equal(await headline.evaluate(el=>getComputedStyle(el).whiteSpace),'normal');
  const notice=page.locator('#customerNoticeOverviewV376'),first=notice.locator('[data-announcement-id="71"]'),track=notice.locator('.customer-notice-carousel-v376');
  assert.equal(await notice.locator('.customer-notice-megaphone-v454').textContent(),'📣');
  assert.equal(await notice.locator('.customer-notice-controls-v381').count(),0,'no visible arrows in pilot');
  await notice.locator(':scope > .lg-v3-material').waitFor({state:'attached'});
  assert.equal(await noticeBackground(),'rgba(0, 0, 0, 0)');
- const rects=await first.evaluate(el=>{const box=s=>el.querySelector(s).getBoundingClientRect();const photo=box('.customer-notice-thumb-v363'),title=box('.customer-notice-head-v363'),cta=box('.customer-notice-action-v363'),content=box('.customer-notice-content-v363');return {square:Math.abs(photo.width-photo.height),left:photo.right<=title.left,top:Math.abs(photo.top-title.top),ctaRight:Math.abs(cta.right-content.right),bottom:Math.abs(photo.bottom-cta.bottom)}});
  if(await page.locator('html').getAttribute('data-bella-redesign')!==null){
    assert(await first.evaluate(el=>{const p=el.querySelector('.customer-notice-thumb-v363').getBoundingClientRect(),t=el.querySelector('.customer-notice-head-v363').getBoundingClientRect();return p.width>0&&p.height>0&&p.bottom<=t.top&&t.width>0;}),'photo above title');
    assert(await track.evaluate(el=>{const second=el.children[1].getBoundingClientRect(),box=el.getBoundingClientRect();return second.left<box.right-2&&second.right<=box.right+1;}),'two notices fit');
  }else{
+ const rects=await first.evaluate(el=>{const box=s=>el.querySelector(s).getBoundingClientRect();const photo=box('.customer-notice-thumb-v363'),title=box('.customer-notice-head-v363'),cta=box('.customer-notice-action-v363'),content=box('.customer-notice-content-v363');return {square:Math.abs(photo.width-photo.height),left:photo.right<=title.left,top:Math.abs(photo.top-title.top),ctaRight:Math.abs(cta.right-content.right),bottom:Math.abs(photo.bottom-cta.bottom)}});
    assert(rects.square<1&&rects.left&&rects.top<8&&rects.ctaRight>=2&&rects.ctaRight<=5&&rects.bottom<8,'photo left, title top, CTA bottom right');
    assert(await track.evaluate(el=>{const second=el.children[1].getBoundingClientRect(),box=el.getBoundingClientRect();return second.left<box.right-2&&second.right>box.right;}),'ordinary next notice peeks into carousel');
  }
  const longTitle=page.locator('#customerNoticeOverviewV376 [data-announcement-id="72"] .customer-notice-head-v363 strong');
- assert.equal(await longTitle.locator('.customer-notice-head-text-v454').evaluate(el=>getComputedStyle(el).webkitLineClamp),'2');
- assert.equal(Array.from(await longTitle.textContent()).length,30,'legacy long title is limited to 30 characters including ellipsis');
+ if(freshBellin){
+   assert.equal(await longTitle.evaluate(el=>getComputedStyle(el).webkitLineClamp),'2');
+   assert.match(await longTitle.textContent(),/ 🐾🎄$/);
+ }else{
+   assert.equal(await longTitle.locator('.customer-notice-head-text-v454').evaluate(el=>getComputedStyle(el).webkitLineClamp),'2');
+   assert.equal(Array.from(await longTitle.textContent()).length,30,'legacy long title is limited to 30 characters including ellipsis');
+ }
  assert.equal(await longTitle.getAttribute('title'),'Veľmi dlhý testovací nadpis oznamu s ďalším textom a emoji 🐾🎄');
  assert(await page.evaluate(()=>document.documentElement.hasAttribute('data-bella-redesign')?$('bellaOverviewScrollV454').firstElementChild===$('customerNoticeOverviewV376'):$('designNearest').nextElementSibling===$('customerNoticeOverviewV376')),'unread notice has priority over the reservations');
  assert.equal(await page.locator('#customerNoticeOverviewV376').evaluate(el=>el.parentElement.id),'bellaOverviewScrollV454');
