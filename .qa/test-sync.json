@@ -1,43 +1,43 @@
 {
   "version": 2,
-  "base": "a852ea4161f8661e0b6e47c7731f16dfaff46a68",
-  "fingerprint": "c56da73af815c9cbaba6cac93082062de709c9acc0561e190541c5e1bcba2833",
+  "base": "6e4c2a1c884466a638633b8575aec6716f51e323",
+  "fingerprint": "e2c5f2c93818d806698570dc40f9a2ab764c5970a6ec8ed1e127a90bef532a3b",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Only Slovak HOME and paid campaign visual/content. Remove home hero tagline, keep existing CTA and short form; reuse the same three explanations and preserve test, EN, puppy, consent and forms.",
+  "scopeEvidence": "Slovak HOME and paid campaign intro only plus layout around the existing Dante heading; no content, contact, marketing or app change. Existing shared dependencies and fallback checks remain.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "1457c22a00c058e8c03afc1774ee36be5180d386",
-    "route": "CHV-HERO",
+    "snapshotSha": "84ea3215c5360144ae2cc798461961982fa7a634",
+    "route": "CHV-WEB-REVIEWS",
     "applied": [
       {
         "reference": "QA-SCOPE-01 / exact candidate",
-        "decision": "Keep existing mandatory CI and validate both existing browser engines and unaffected routes/accounts."
+        "decision": "Use the existing public browser fixtures, preserve protected routes, and only update approved portrait alignment expectation; geometry can also affect shared pricing, so do not narrow the existing required CI."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "940eb82f00eecf860447a8d286161c4b155efdecdee9ee21798e9615b2879661",
+      "digest": "e3a4f3ccf069f420113b056df67f35a5dd1dd3a1e146606981c0b2c7539cc051",
       "status": "updated",
-      "evidence": "Named existing assertions updated to the approved visual behavior; existing interactions and protected paths retained.",
-      "approvedContract": "HOME has no hero tagline; paid hero fonts match, and campaign dogs and single-line heading are centered.",
+      "evidence": "Updated existing pricing and paid-intro geometry checks and verified emphasis. All unrelated assertions remain unchanged.",
+      "approvedContract": "On mobile campaign dogs sit above the left end of the headline; emphasis ranks 400/700/800; Dante paws overlap the Slovak price card.",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "Home and paid headings",
-          "before": "HOME had the hero tagline, paid hero font sizes differed on mobile and the intro used a side-by-side layout.",
-          "after": "HOME has no hero tagline; paid hero fonts match, and campaign dogs and single-line heading are centered."
+          "scenario": "Dante and daycare intro presentation",
+          "before": "The campaign image centered above the mobile heading and no emphasis or card overlap was verified.",
+          "after": "Campaign dogs line up with the start of the heading on phones, remain left of the text on desktop, and the added emphasis and overlap are checked."
         }
       ],
       "retained": [
-        "Original checks for workflow, account isolation, health records and unmodified data and submission behavior."
+        "Pin the intro before the first visit and keep one-line campaign title without overflow; preserve desktop image-to-text separation, Dante silhouette, warm bubble, and all functional, security and analytics paths."
       ],
       "isolation": {
         "strategy": "after-existing",
-        "evidence": "Retains original isolated contexts and checks on the same permitted test screens without production writes."
+        "evidence": "Adds only read-only checks to existing DOM evaluation, does not submit or mutate state."
       }
     },
     {

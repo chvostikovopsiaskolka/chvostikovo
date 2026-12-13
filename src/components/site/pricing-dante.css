@@ -192,3 +192,20 @@
     padding: .7rem .75rem;
   }
 }
+
+/* Only where Dante is the actual HOME/LEAD heading. Keep the existing
+   dog-to-tail alignment; let the edge of the first price card sit under his paws. */
+:is([data-home-pricing],#lead-pricing)[data-price-pass-apricot] {
+  padding-block-start: 13px;
+}
+.pricing-dante[data-pricing-dante-heading] {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+.pricing-dante[data-pricing-dante-heading] + div {
+  margin-block-start: -21px;
+}
+@media (min-width: 768px) {
+  .pricing-dante[data-pricing-dante-heading] + div { margin-block-start: -25px; }
+}
