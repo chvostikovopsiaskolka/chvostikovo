@@ -131,7 +131,7 @@
 
 
 /* The checker sentence is longer than the standard form greeting. */
-[data-puppy-checker-callout="monty"] .monty-contact__question {
+[data-puppy-checker-callout] .monty-contact__bubble .monty-contact__question {
   white-space: normal;
   overflow-wrap: anywhere;
 }

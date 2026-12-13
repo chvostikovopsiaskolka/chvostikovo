@@ -158,11 +158,12 @@ export function AriaLeadAssistant({
     let frame = 0;
     const update = () => {
       frame = 0;
-      const bottom = (paidForm || hero).getBoundingClientRect().bottom;
+      const openForm = paidForm?.getClientRects().length ? paidForm : null;
+      const bottom = (openForm || hero).getBoundingClientRect().bottom;
       const viewport = window.visualViewport;
       // Fold when the fixed bubble would begin to cover the next section,
       // not when the entire padded Hero finally leaves the screen.
-      const boundary = paidForm ? (viewport?.height ?? window.innerHeight) + (viewport?.offsetTop ?? 0) - 125 : 0;
+      const boundary = openForm ? (viewport?.height ?? window.innerHeight) + (viewport?.offsetTop ?? 0) - 125 : 0;
       setPastLeadHero(previous => previous ? bottom <= boundary + 24 : bottom <= boundary);
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };

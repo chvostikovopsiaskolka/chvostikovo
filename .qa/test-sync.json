@@ -1,65 +1,61 @@
 {
   "version": 2,
-  "base": "4d2c67fd3e9bf21f6d88b0678264c6798029825d",
-  "fingerprint": "8612e7ca08e9ade9cd9a72a1ff6717e89f50ec7cdd02b23562b7f792f4614772",
+  "base": "cf64640e176fbc9f8caf8603e556425df721d71d",
+  "fingerprint": "ed51877c8b729c9ce1f35b2bd0133f1dd0d267ef0f2985319384163289d1470e",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Slovak HOME responsive layout and dock, HOME and campaign portraits, and puppy landing presentation. Forms, prices, tracking and desktop HOME retained.",
+  "scopeEvidence": "Campaign consent-safe CTA now reveals existing inline inquiry, care keeps the original three photos, Slovak HOME admission actions only. Shared dependencies retain full gates.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "84ea3215c5360144ae2cc798461961982fa7a634",
+    "snapshotSha": "4d8f16e03112fa8a6d980cd17a46d9fdeef2b6d7",
     "route": "CHV-HERO",
     "applied": [
       {
-        "reference": "QA-SCOPE-01 / exact candidate",
-        "decision": "Retain shared navigation, safe-area, forms and consent regressions. Add a read-only 820 px home layout check to the existing browser profile."
-      },
-      {
-        "reference": "Public web runtime run 49109546212",
-        "decision": "Keep the existing paid launcher selector specificity when extending the shared rule to puppy. Reproduce the unchanged campaign compactLauncher browser assertion; retain its thresholds."
+        "reference": "QA-SCOPE-01 / CHV-HERO",
+        "decision": "Use native hidden/aria-expanded, keep existing form submit and tracking source, preserve review/carousel cards and require both browser engines for shared CTA/launcher consumers."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "a8b81ad7337a2f9cd8c32a5b7e7e65cd3cfab551e07ab87c997c4187783b2fe9",
+      "digest": "02a49f29f94ec8eea291860bbe3f10989e896b629d9d5386b8890de76aaabfeb",
       "status": "updated",
-      "evidence": "Shorter visible dock copy and new tablet geometry for the Hero, visit steps, taxi and admission card.",
-      "approvedContract": "The home tablet hero CTA fits one line, three visit cards align, taxi has more room, basic admission CTA spans the grid, and the mobile dock says Bezplatná úvodná návšteva. Intro portraits are centered above headings on tablet, and the campaign portraits are centered and slightly larger on phones; the desktop campaign keeps the side-by-side layout. Puppy only: Monty copy wraps within his bubble, the original right image is enlarged without an artificial edge, Dante uses the approved heading bubble, Aria uses refined chat shapes without changing visibility, and puppy care guidance has two subheadings.",
+      "evidence": "Verify initial paint, native CTA interaction and paid steps with mocked POSTs only; verify checker text in its speech outline and unchanged contact routing.",
+      "approvedContract": "Paid form is hidden until action; unchanged campaign photos; selected campaign order; 48 px Slovak HOME admission actions with Mám záujem and Zavolať.",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "Home tablet responsive layout and dock",
-          "before": "No tablet regression assertion; the taxi was capped at price-card width and the dock label was longer.",
-          "after": "820px verifies CTA line fit, step baselines, taxi growth and full-width first-visit requirements; shorter dock label only."
+          "scenario": "Paid Hero disclosure",
+          "before": "Visible immediately on load, direct inline anchor",
+          "after": "Hidden before click, revealed in place with expanded state then continuation and focus tests."
         },
         {
-          "scenario": "HOME and campaign portraits at phone/tablet breakpoints",
-          "before": "Campaign portraits align left on phones and move beside text from 768px.",
-          "after": "Campaign dogs center over centered headline at mobile and tablet widths; home tablet portrait centered; desktop unchanged."
+          "scenario": "Paid care order and puppy callout",
+          "before": "First visit preceding pricing; puppy bubble was not checked for spill in campaign",
+          "after": "Intro then pricing, retained reviews/care and photos, then first visit; measured text bounds at mobile widths."
         },
         {
-          "scenario": "Puppy landing visual consistency",
-          "before": "Monty overflows, right photo is inset with a blurred strip, pricing heading is duplicated and Aria uses legacy appearance.",
-          "after": "Natural Monty text wrap, full image coverage and zoom with exact same assets, single compact Dante heading and opt-in refined Aria, plus two copy blocks."
+          "scenario": "HOME contact actions",
+          "before": "44px minimum and Dohodnite si návštevu",
+          "after": "48px and Mám záujem; same native tel and modal."
         }
       ],
       "retained": [
-        "Same browser coverage, dock interactions, form validation, attribution, taxi price and page order.",
-        "Puppy eligibility and its age/vaccination path, one pricing launcher, no duplicate checker, same lightbox assets, valid lead attribution and follow-up."
+        "Original enquiry validation, consent, attribution, step recovery and mock network guards",
+        "Reviewer identity and photo carousel coverage, Aria minimization and form suppression"
       ],
       "isolation": {
         "strategy": "after-existing",
-        "evidence": "Read-only evaluation in existing HOME layout fixture. Existing per-width loop resets viewport and scroll before testing."
+        "evidence": "Use native CTA action before testing visible subflow; check initial hidden paint in a fresh review fixture and explicitly prevent duplicate test clicks for attribution."
       }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "561a4b400ad52f112bbab1133e437d131af46f3fed7cd2f2c2ba924386b5e290",
       "status": "current",
-      "evidence": "Existing assertion and coverage unchanged; reviewed against exact approved candidate."
+      "evidence": "Existing strict content/asset/selector and historical section-order cases remain valid; no browser scope reduction. Unit command suite passed."
     }
   ]
 }
