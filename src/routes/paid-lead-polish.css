@@ -114,3 +114,80 @@
     border-block-start: var(--marketing-section-edge, 12px) solid transparent;
   }
 }
+
+/* The paid hero keeps its originals; the three badges share the photos' edges. */
+[data-paid-campaign-v2].lead-brand-live [data-lead-hero-grid] {
+  --paid-photo-width: min(100%, 42rem);
+  display: grid;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-areas: "title" "photos" "pills" "action";
+  justify-items: center;
+  row-gap: 0;
+}
+[data-paid-campaign-v2].lead-brand-live [data-aria-hero-heading-spacer] { display: none; }
+[data-paid-campaign-v2].lead-brand-live [data-marketing-hero-title] {
+  grid-area:title;
+  margin-block:0;
+  font-size:clamp(25px, 7.7vw, 36px);
+  font-weight:900;
+  line-height:1.04;
+  letter-spacing:-.043em;
+}
+[data-paid-campaign-v2].lead-brand-live [data-paid-title-line] {
+  display:block;
+  color:#a95400;
+  white-space:nowrap;
+}
+[data-paid-campaign-v2].lead-brand-live [data-paid-title-line]:first-child { color:#b82e7f; }
+[data-paid-campaign-v2].lead-brand-live :is([data-lead-hero-photos], [data-lead-hero-pills]) {
+  inline-size:var(--paid-photo-width);
+  max-inline-size:none;
+  margin:12px auto 0;
+}
+[data-paid-campaign-v2].lead-brand-live [data-lead-hero-photos] { grid-area:photos; }
+[data-paid-campaign-v2].lead-brand-live [data-lead-hero-pills] { grid-area:pills; display:grid; grid-template-columns:minmax(0,1.22fr) minmax(0,.96fr) minmax(0,.89fr); gap:clamp(5px,1.5vw,12px); }
+[data-paid-campaign-v2].lead-brand-live [data-lead-hero-pill] { min-inline-size:0; white-space:nowrap; text-align:center; }
+[data-paid-campaign-v2].lead-brand-live [data-lead-hero-action] { grid-area:action; margin:clamp(16px,4vw,25px) auto 0; max-width:320px; }
+[data-paid-campaign-v2].lead-brand-live [data-daycare-intro-in-hero] .daycare-intro__points { text-align:center; }
+[data-paid-campaign-v2].lead-brand-live [data-daycare-intro-in-hero] .daycare-intro__points > li { display:block; padding-block:12px; }
+[data-paid-campaign-v2].lead-brand-live [data-daycare-intro-in-hero] :is(.daycare-intro__label,#daycare-intro-heading) { text-align:center; }
+[data-paid-enrollment-steps] > li { padding-block:0 .75rem; border-block-end:1px solid #fff4; }
+[data-paid-enrollment-steps] > li > :first-child { block-size:clamp(105px, 32vw, 150px); margin-block:0 .3rem; }
+[data-paid-visit-actions] [data-paid-visit-modal-trigger] { min-inline-size:0; font-size:clamp(13px,3.8vw,16px); }
+[data-paid-campaign-v2].lead-brand-live #aria-caretakers [data-safety-diplomas] img { inline-size:100%; max-width:clamp(7.5rem,25vw,12rem); }
+[data-paid-campaign-v2].lead-brand-live [data-aria-lead-chat] [data-aria-bubble-greeting],
+body:has([data-paid-campaign-v2]) [data-aria-chat-lead] :is([data-aria-intro-bubble],[data-aria-chat-turn="aria"] > [data-aria-turn-bubble]) {
+  background:#763654;
+  color:#fff;
+  --aria-chat-bubble-bg:#763654;
+}
+[data-paid-campaign-v2] [data-aria-bubble-greeting] strong { color:inherit; }
+[data-paid-campaign-v2].lead-brand-live [data-aria-lead-chat] [data-aria-bubble-greeting]::after,
+body:has([data-paid-campaign-v2]) [data-aria-chat-lead] :is([data-aria-intro-bubble],[data-aria-chat-turn="aria"] > [data-aria-turn-bubble])::after {
+  background-color:#763654;
+}
+body:has([data-paid-campaign-v2]) [data-aria-chat-lead] :is([data-aria-composing],[data-aria-intro-composing]) span { background-color:#fff; }
+body:has([data-paid-campaign-v2]) [data-aria-chat-lead] [data-aria-chat-requirements] article { color:#26322b; }
+@media (max-width:639px) {
+  [data-paid-campaign-v2].lead-brand-live [data-lead-hero-pill] {
+    font-size:clamp(10px, 2.7vw, 13px);
+    padding-inline:clamp(5px,1.7vw,8px);
+  }
+}
+@media (min-width:640px) {
+  [data-paid-campaign-v2].lead-brand-live [data-marketing-hero-title] { font-size:clamp(37px,5.5vw,47px); }
+  [data-paid-enrollment-steps] > li { border-block-end:0; }
+}
+@media (min-width:1024px) {
+  [data-paid-campaign-v2].lead-brand-live [data-lead-hero-grid] { --paid-photo-width:var(--lead-desktop-row-width); }
+  [data-paid-campaign-v2].lead-brand-live [data-marketing-hero-title] { font-size:clamp(34px,5.2svh,51px); }
+}
+
+/* A scroll rail should fill the visible section even with desktop scrollbars. */
+@supports (width:1cqw) {
+  [data-paid-campaign-v2].lead-brand-live #aria-mosaic { container-type:inline-size; }
+  [data-paid-campaign-v2].lead-brand-live #aria-mosaic #lead-photo-carousel {
+    width:100cqw;
+    margin-inline-start:calc(50% - 50cqw);
+  }
+}

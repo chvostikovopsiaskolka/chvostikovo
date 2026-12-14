@@ -13,6 +13,8 @@ const points = [
   ["Pre koho je?", "Pre psíkov, ktorí chcú mať vlastnú partiu. Tentoraz bez rodičov. Vítame stredné a veľké psíky aj šteniatka od 4 mesiacov, ak spĺňajú podmienky prijatia a sú pripravené na kolektív."],
 ] as const;
 
+const paidHelp = "Keď ho cez deň nestíhate vyvenčiť, máte dlhú smenu, nechcete, aby bol dlho sám, alebo mu chcete dopriať aktívny deň s kamošmi v kolektíve psov.";
+
 const highlights = [
   ["pod dohľadom", "popoludní si ho vyzdvihnete"],
   ["nestíhate vyvenčiť", "aktívny deň s kamošmi"],
@@ -37,12 +39,13 @@ export function DaycareIntro({ campaign = false, inHero = false, language = "sk"
           </h2>
         </div>}
         {campaign ? <ul role="list" className="daycare-intro__points m-0 list-none text-[15px] leading-[1.44] text-[#392d36] sm:text-[17px]">
-          {points.map(([label, copy], index) => {
+          {points.map(([label, defaultCopy], index) => {
+            const copy = compactPaid && index === 1 ? paidHelp : defaultCopy;
             const phrases: readonly string[] = highlights[index] ?? [];
             const Heading = compactPaid ? (index === 0 ? "h2" : "h3") : "strong";
             return (
               <li key={label}>
-                <DaycareCheck />
+                {!compactPaid && <DaycareCheck />}
                 <div>
                   <Heading id={compactPaid && index === 0 ? "daycare-intro-heading" : undefined} className="daycare-intro__label">{label}</Heading>{" "}
                   {(phrases.length ? copy.split(new RegExp(`(${phrases.join("|")})`, "u")) : [copy]).map((part, partIndex) =>
