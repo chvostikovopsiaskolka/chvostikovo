@@ -1,49 +1,44 @@
 {
   "version": 2,
-  "base": "78e5390fc4b50e77e98c41783d2834ebe2453d5e",
-  "fingerprint": "48cf628e71b9071f5a0f435ede963cc7178de4bcc5ed3d0b0dec1e78595d83f5",
+  "base": "c572735f943dec72b0c8f67061d4c3bc6d1d0665",
+  "fingerprint": "2f9d955359316a54103f45b77edab222895c1057e09a701c9f8d00769f3f654c",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared public About removes duplicated badge row in SK and EN; approved SK updates add the full copy, three responsive cutouts, and a text-only ordered timeline. Paid content and conversion flow stay intact.",
+  "scopeEvidence": "Last Slovak HOME visual polish, limited to About and three care points. Shared components retain EN and campaign. Full required gates retained.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "6e8db354c0598229279eb2638b443ca7b3c66e2c",
+    "snapshotSha": "d591e98810f3c4efcc6cef5198a37e59e64db629",
     "route": "no_route",
     "applied": [
       {
-        "reference": "QA-SCOPE-01 / public website delivery",
-        "decision": "Use existing About, certificates and daycare layouts; verify real geometry and unchanged form/hero behavior via the exact candidate."
+        "reference": "QA-SCOPE-01 / HOME responsive care from #784",
+        "decision": "Reuse the three authorized cutouts and the existing About layout; test centered geometry, copy emphasis and no overflow; preserve English and paid flows."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "6671cfe7223a036a49b2d94ff66691d92cf631a5faf0dc8b0cb26d231931db27",
+      "digest": "fd59c593d1dc26bab3230a7649253fa10d8fd9379f65e7afa3e8a95730b8753f",
       "status": "updated",
-      "approvedContract": "Keep existing About substance, add owner introduction above photos, compact SK timeline, show authentic care cutouts and remove only redundant About badges.",
+      "approvedContract": "Center the approved About content and all three care portraits above centered copy on SK HOME only; brighten the first and last portraits without changing source files.",
       "securityPreserved": true,
-      "evidence": "Named geometry and structure checks for SK and unchanged EN timeline; paid flow asserts no duplicate badges. Required CI retains both browsers. The separate required mobile-dock structural fixture retains the team width and verifies removal of the extra About badges without removing the paid hero badges.",
+      "evidence": "Updated actual browser geometry and semantic emphasis checks replace the former small right-hand portrait and left alignment. Full required browser and form gates remain.",
       "assertions": [
         {
-          "scenario": "About and trust layout",
-          "before": "Homepage badge row sat under the photos and the older trust line introduced the body.",
-          "after": "No redundant badge row. The full introduction comes first, photos next, then the experience and trust box before certificates. Reading order in HTML also matches the visible order for keyboard and assistive technology."
+          "scenario": "Reading hierarchy in About",
+          "before": "Intro and full owner experience text were left aligned.",
+          "after": "Both center; establishment, experience and second home are highlighted while sentence wording and reading order remain."
         },
         {
-          "scenario": "SK timeline and responsive care cutouts",
-          "before": "Fixed photo layouts in timeline and rectangular care photos.",
-          "after": "Three text-only stages and three care cutouts; desktop headings align with a smaller portrait beside copy on mobile."
-        },
-        {
-          "scenario": "Paid campaign remains compact",
-          "before": "The shorter paid funnel already had no badge row in the caretakers section.",
-          "after": "A regression assertion ensures the paid caretakers stay free of duplicate badges while the existing hero badge checks remain."
+          "scenario": "SK HOME care portraits",
+          "before": "Middle portrait was to the right of text on phones and the images had original brightness.",
+          "after": "All three center above the titles across viewports with a small gap and brighter first and last portraits; retain text emphasis, titles and no overflow."
         }
       ],
       "retained": [
-        "Original localized enrollment, pricing, phone and form entrypoints, consent, attribution, certificates, and paid section order."
+        "No orphan at the end of the About paragraph; full copy, trust note, badges removal, certificates, no-photo SK timeline, EN layout, lead pricing and unique paid form, consent, attribution and product interaction checks."
       ],
       "isolation": {
         "strategy": "fresh-context",

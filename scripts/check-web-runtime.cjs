@@ -1269,8 +1269,11 @@ async function assertFirstVisitJourney(browser, engine) {
               new Set(images.map(el=>el.getAttribute('src'))).size===images.length&&images.every(img=>img.getAttribute('alt')&&img.loading==='lazy'&&img.width>0),
             carePhotos:en?photoCards.length===0:photoCards.length===3&&photoCards.every((img,index)=>{
               const r=img.getBoundingClientRect(),h=img.closest('li').querySelector('h3').getBoundingClientRect();
-              return img.loading==='lazy'&&img.getAttribute('alt')&&img.width>0&&getComputedStyle(img).objectFit==='contain'&&
-                (innerWidth<768&&index===1?r.left>=h.right-1&&r.width<=70:r.bottom<=h.top+1);
+              const li=img.closest('li'), paragraph=li.querySelector('p'), style=getComputedStyle(img);
+              return img.loading==='lazy'&&img.getAttribute('alt')&&img.width>0&&style.objectFit==='contain'&&
+                /^(?:50%|center) (?:100%|bottom)$/.test(style.objectPosition)&&Math.abs((r.left+r.right-h.left-h.right)/2)<2&&
+                h.top>=r.bottom-1&&h.top-r.bottom<=6&&getComputedStyle(paragraph).textAlign==='center'&&
+                !!paragraph.querySelector('strong')&&(index===1?style.filter==='none':/^brightness\(1\.1[14]\)$/.test(style.filter));
             })&&(innerWidth<768||(()=>{const tops=[...care.querySelectorAll('li h3')].map(h=>h.getBoundingClientRect().top);return Math.max(...tops)-Math.min(...tops)<2;})()),
             timelineEmphasis:en||[...day.querySelectorAll('.daycare-day-copy')].every(box=>!!box.querySelector('strong')),
             mobileFinish:en||(
@@ -6588,13 +6591,15 @@ async function assertReviewCandidate(browser,engine){
                         taxi.querySelector('img').getBoundingClientRect().width>=taxi.getBoundingClientRect().width*.47)),
                     compactIncludedHeading:[...document.querySelectorAll('#cennik [data-daycare-included] h4')].length===2,
                     aboutExpanded:!document.querySelector('#o-nas summary') && !!aboutText?.querySelector('strong') && aboutHeading.scrollWidth<=aboutHeading.clientWidth+2 &&
-                      getComputedStyle(aboutText).textAlign==='left' && parseFloat(getComputedStyle(aboutText).fontSize)===16 && aboutText.getBoundingClientRect().width<=812,
+                      getComputedStyle(aboutText).textAlign==='center'&&getComputedStyle(aboutIntro).textAlign==='center' && parseFloat(getComputedStyle(aboutText).fontSize)===16 && aboutText.getBoundingClientRect().width<=812,
                     aboutNoOrphan:(()=>{const node=aboutText?.querySelector('p')?.lastChild;if(node?.nodeType!==Node.TEXT_NODE)return false;const words=[...node.textContent.matchAll(/\S+/g)].slice(-2);if(words.length!==2)return false;const tops=words.map(word=>{const range=document.createRange();range.setStart(node,word.index);range.setEnd(node,word.index+word[0].length);return range.getBoundingClientRect().top;});return Math.abs(tops[0]-tops[1])<2;})(),
                     aboutStack:!!photo && !!aboutIntro && !!aboutText && aboutHeading.getBoundingClientRect().bottom<=aboutIntro.getBoundingClientRect().top+2 &&
                       !!(aboutIntro.compareDocumentPosition(photo)&Node.DOCUMENT_POSITION_FOLLOWING) && !!(photo.compareDocumentPosition(aboutText)&Node.DOCUMENT_POSITION_FOLLOWING) &&
                       aboutIntro.getBoundingClientRect().bottom<=photo.getBoundingClientRect().top+2 &&
                       photo.getBoundingClientRect().bottom<=aboutText.getBoundingClientRect().top+2 &&
                       ['Adriana a Marek','írskych vlkodavov','weimarského stavača','ruského barzoja'].every(term=>aboutIntro.textContent.includes(term)) &&
+                      ['štyroch psíkov','Tak vznikla psia škôlka Chvostíkovo.'].every(term=>[...aboutIntro.querySelectorAll('strong')].some(s=>s.textContent===term)) &&
+                      ['útulku','dočasnej opatere','druhom domove','zodpovednosť a pozornosť'].every(term=>[...aboutText.querySelectorAll('strong')].some(s=>s.textContent.includes(term))) &&
                       ['útulku','dočasnej opatere','druhom domove','zodpovednosť a pozornosť'].every(term=>aboutText.textContent.includes(term)) &&
                       aboutText.lastElementChild.matches('[data-home-owner-trust]') &&
                       aboutText.getBoundingClientRect().bottom<=document.querySelector('#o-nas [data-safety-certificates]').getBoundingClientRect().top+2,

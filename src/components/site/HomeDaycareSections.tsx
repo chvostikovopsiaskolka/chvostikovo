@@ -30,8 +30,8 @@ const copy = {
     care: "Ako sa postaráme o psíka v psej škôlke",
     careSteps: [
       ["Dohliadame na hru v skupine", <>Sme pri psíkoch a sledujeme, či si hru všetci užívajú. Keď je príliš divoká alebo vidíme napätie, <strong>včas ju prerušíme</strong>, aby neprerástla do konfliktu.</>],
-      ["Venujeme sa každému psíkovi", "Ak sa psík nechce zapojiť do spoločnej hry, dáme mu priestor a venujeme sa mu aj individuálne."],
-      ["Sme s vami v kontakte", "Počas dňa na vášho psíka dávame pozor. Ak sa niečo stane alebo si všimneme niečo nezvyčajné, hneď vám zavoláme."],
+      ["Venujeme sa každému psíkovi", <>Ak sa psík nechce zapojiť do spoločnej hry, <strong>dáme mu priestor</strong> a venujeme sa mu aj individuálne.</>],
+      ["Sme s vami v kontakte", <>Počas dňa na vášho psíka dávame pozor. Ak sa niečo stane alebo si všimneme niečo nezvyčajné, <strong>hneď vám zavoláme</strong>.</>],
     ],
     day: "Ako vyzerá deň v psej škôlke?",
     daySteps: [
@@ -134,8 +134,11 @@ export function HomeDaycareCare({ language = "sk" }: { language?: Language }) {
           const photo = carePhotos[i]!;
           return <li key={heading}>
             {language === "sk" && <img data-home-care-photo src={photo.src} width={photo.width} height={photo.height} alt={photo.alt} loading="lazy" decoding="async" />}
-            <DaycareCheck />
-            <div><h3 className="font-display font-bold text-forest">{heading}</h3><p className="mt-1 text-sm leading-relaxed text-forest/85 sm:text-base">{body}</p></div>
+            {language === "en" && <DaycareCheck />}
+            <div>
+              <h3 className="font-display font-bold text-forest">{language === "sk" && <DaycareCheck />}{heading}</h3>
+              <p className="mt-1 text-sm leading-relaxed text-forest/85 sm:text-base">{body}</p>
+            </div>
           </li>;
         })}
       </ul>

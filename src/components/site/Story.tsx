@@ -302,8 +302,8 @@ export function About({ language = "sk", homeLayout = false }: { language?: "sk"
         </h2>
       )}
       <div className={"relative z-10 mx-auto max-w-6xl px-4 " + (homeLayout ? "flex flex-col gap-7" : "grid items-center gap-10 lg:grid-cols-2")}>
-        {homeLayout && !isEnglish && <p data-about-intro className="order-none mx-auto w-full max-w-[810px] text-left leading-relaxed text-forest/85 [text-wrap:pretty]">
-          <strong className="font-extrabold text-forest">Ahojte, sme Adriana a Marek.</strong> Doma máme štyroch psíkov: dvoch írskych vlkodavov, jedného weimarského stavača a jedného ruského barzoja. Z lásky k psom a zvieratám sme v Košiciach vytvorili miesto, kam by sme aj my s pokojom zverili vlastných psíkov. Tak vznikla psia škôlka Chvostíkovo.
+        {homeLayout && !isEnglish && <p data-about-intro className="order-none mx-auto w-full max-w-[810px] text-center leading-relaxed text-forest/85 [text-wrap:pretty]">
+          <strong className="font-extrabold text-forest">Ahojte, sme Adriana a Marek.</strong> Doma máme <strong className="font-extrabold text-forest">štyroch psíkov</strong>: dvoch írskych vlkodavov, jedného weimarského stavača a jedného ruského barzoja. Z lásky k psom a zvieratám sme v Košiciach vytvorili miesto, kam by sme aj my s pokojom zverili vlastných psíkov. <strong className="font-extrabold text-forest">Tak vznikla psia škôlka Chvostíkovo.</strong>
         </p>}
         {homeLayout && !isEnglish && teamPhotos}
         <div className={homeLayout ? "order-2 mx-auto w-full max-w-[810px]" : ""}>
@@ -316,10 +316,10 @@ export function About({ language = "sk", homeLayout = false }: { language?: "sk"
           </h2>
           </>}
           {homeLayout ? (
-            <div data-about-expanded className="space-y-5 text-left text-base leading-relaxed text-forest/85 [text-wrap:pretty]">
+            <div data-about-expanded className={"space-y-5 text-base leading-relaxed text-forest/85 [text-wrap:pretty] " + (isEnglish ? "text-left" : "text-center")}>
               {isEnglish ? <><p>We are <strong className="font-extrabold text-forest">owners of large dogs ourselves</strong>, so we know what it feels like to entrust them to someone else.</p><p><strong>That is why Chvostíkovo was created</strong> — a dog daycare in Košice for medium and large breeds, putting safety, wellbeing and individual care first.</p><p>We have <strong>years of experience with dogs</strong>, including shelter work, foster care and raising our own dogs. We understand their needs, communication and behaviour in a group.</p><p>Chvostíkovo is more than daytime care. <strong>It is a second home</strong>, where every dog receives the same attention and responsibility we give our own dogs.</p></> : <>
-              <p>Máme za sebou <strong className="font-extrabold text-forest">roky práce so psami</strong>. Pracovali sme v útulku, starali sme sa o psov v dočasnej opatere a vychovávame vlastných psíkov. Tieto skúsenosti nás naučili všímať si, ako psy medzi sebou komunikujú, ako sa cítia v skupine a kedy im viac než hra prospeje chvíľa pokoja. Preto sú u nás <strong className="font-extrabold text-forest">bezpečie, pohoda a individuálny prístup</strong> na prvom mieste.</p>
-              <p>Chvostíkovo pre nás nie je len miesto, kde psík počká, kým skončíte v práci. Chceme, aby sa tu cítil ako v druhom domove. Každému psíkovi venujeme rovnakú <strong className="font-extrabold text-forest">zodpovednosť a pozornosť</strong> ako tým našim.</p>
+              <p>Máme za sebou <strong className="font-extrabold text-forest">roky práce so psami</strong>. <strong className="font-extrabold text-forest">Pracovali sme v útulku</strong>, starali sme sa o psov v <strong className="font-extrabold text-forest">dočasnej opatere</strong> a vychovávame vlastných psíkov. Tieto skúsenosti nás naučili všímať si, ako psy medzi sebou komunikujú, ako sa cítia v skupine a kedy im viac než hra prospeje chvíľa pokoja. Preto sú u nás <strong className="font-extrabold text-forest">bezpečie, pohoda a individuálny prístup</strong> na prvom mieste.</p>
+              <p>Chvostíkovo pre nás nie je len miesto, kde psík počká, kým skončíte v práci. Chceme, aby sa tu cítil ako v <strong className="font-extrabold text-forest">druhom domove</strong>. Každému psíkovi venujeme rovnakú <strong className="font-extrabold text-forest">zodpovednosť a pozornosť</strong> ako tým našim.</p>
               <p data-home-owner-trust className="rounded-2xl border border-[#e7c8da] bg-[#fff4f8] px-4 py-4 text-forest sm:px-6"><strong className="font-extrabold">Vieme, že zveriť svojho psíka niekomu inému nie je len tak.</strong> Chceme, aby ste od nás odchádzali do práce s pokojom a vedeli, že je oňho dobre postarané.</p></>}
             </div>
           ) : (
