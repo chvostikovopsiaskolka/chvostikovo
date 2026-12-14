@@ -1120,14 +1120,14 @@ async function assertPublicPricingDesign(page,route,width) {
     return {
       puppy:puppyRows.length===2&&puppyRows.every(row=>valid(row)),
       pricing:inclusions.length===13&&inclusions.every(row=>valid(row)),
-      intro:introRows.length===3&&introRows.every(row=>valid(row)),
+      campaignIntro:intro?.matches('[data-daycare-intro="campaign"]')===true&&introRows.length===3&&!intro.querySelector('.daycare-check'),
       conciseIntro:!!intro?.querySelector('[data-home-daycare-explanation]')&&introRows.length===0,
       care:[...document.querySelectorAll('[data-home-care-points] li')].length===3&&[...document.querySelectorAll('[data-home-care-points] li')].every(row=>valid(row,{care:true})),
       outside:[...document.querySelectorAll('.daycare-check')].some(mark=>!mark.closest('[data-daycare-included], [data-daycare-intro], [data-home-care-points], [data-puppy-hero-conditions]')),
     };
   });
   const home=route==='/'||route.startsWith('/en/');
-  if(!markers.pricing||(route==='/psia-skolka-pre-steniatka/')!==markers.puppy||(route==='/psia-skolka-kosice/')!==markers.intro||markers.conciseIntro!==home||markers.care!==home||markers.outside)throw Error('Round checks and concise introduction must match the route '+route+' @'+width+': '+JSON.stringify(markers));
+  if(!markers.pricing||(route==='/psia-skolka-pre-steniatka/')!==markers.puppy||(route==='/psia-skolka-kosice/')!==markers.campaignIntro||markers.conciseIntro!==home||markers.care!==home||markers.outside)throw Error('Round checks and concise introduction must match the route '+route+' @'+width+': '+JSON.stringify(markers));
   const actual=await section.evaluate(el=>{
     const pass=el.querySelector('.daycare-price-card[data-plan="pass"]'),single=el.querySelector('.daycare-price-card[data-plan="single"]');
     const card=getComputedStyle(pass),amount=getComputedStyle(pass.querySelector('.daycare-price-amount')),ribbon=pass.querySelector('.daycare-price-total > span');

@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "da84e285fa88f17712b5cbe0546b91d5f625cb3e",
-  "fingerprint": "ec98d607961fed753276ea62498ab707307fbc224f37c8838037806772665211",
+  "fingerprint": "523e58d8c2033f35774ee17c654c76aefce1a8e2b7bef5e796a43e4e78e4b700",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Approved paid-only campaign update. One existing inline form retained under FAQ, additional on-demand enrollment dialog reuses the same existing form, submit, consent and receipt. Preserve required browser/form CI because a shared route component and a real conversion surface are involved.",
@@ -20,7 +20,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "67b9d504197f36ce04138cec20bcd3e0612c35e9df01455f08e6a0ec8397de69",
+      "digest": "c34d77b3fc5594bae3c803124135e0440c86bb890e2750ede1f1d5cded67c821",
       "status": "updated",
       "approvedContract": "Approved paid hero and contact steps, locally scoped About/Aria treatment, and one optional real visit dialog with unchanged lead data contract.",
       "securityPreserved": true,
