@@ -312,7 +312,7 @@ for (const [markup, priceHeading, visitHeading] of [
   const h2 = [...markup.matchAll(/<h2\b([^>]*)>([^<]*)<\/h2>/gu)];
   assert(h2.filter(([, attr, title]) => attr.includes('id="home-pricing-title"') && title === priceHeading).length === 1,
     "The price question must be one real H2 in prerendered HTML: " + priceHeading);
-  assert(h2.some(([, , title]) => title === visitHeading), "Introductory visit must be its own prerendered H2: " + visitHeading);
+  assert([...markup.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gu)].some(([, html]) => html.replace(/<[^>]+>/gu, '') === visitHeading), "Introductory visit must be its own prerendered H2: " + visitHeading);
 }
 
 const homePricing = /<section\b[^>]*id="cennik"[^>]*>[\s\S]*?<\/section>/u.exec(homeHtml)?.[0] ?? "";

@@ -7,6 +7,7 @@ import { trackCookielessInteraction } from "@/lib/cookieless-interactions";
 import arrival from "@/assets/care-individual-original.webp";
 import play from "@/assets/care-dog-friends-square.webp";
 import rest from "@/assets/care-supervision-original.webp";
+import happyDog from "@/assets/care-happy-dog-square.webp";
 import "./home-daycare-sections.css";
 
 type Language = "sk" | "en";
@@ -20,9 +21,9 @@ const copy = {
       ["Prídete k nám aj so psíkom", <>Ukážeme vám škôlku a spoločne zistíme, či mu pobyt u nás môže vyhovovať.</>],
     ],
     visitSteps: [
-      ["Pozrieme sa, ako sa cíti", <>Prejdeme si priestory. Sledujeme, ako sa v nich psík cíti a ako reaguje na ostatných. <strong>Zoznamujeme ich postupne.</strong> Návšteva trvá približne hodinu, najviac hodinu a pol.</>],
-      ["Zhodnotíme, či mu škôlka sadne", <><strong>Ak psík pri prvej návšteve prejaví známky agresie, ďalšie návštevy neorganizujeme.</strong> Ide o bezpečnosť psíkov aj ľudí.</>],
-      ["Dohodneme, čo ďalej", <>Ak je len neistý, <strong>môžeme skúsiť krátku návštevu s vami alebo bez vás</strong> a potom vám povieme, ako ju zvládol. Ak sa psík u nás cíti dobre a sadne si s kolektívom, zapíšeme ho a ukážeme vám, ako si rezervovať prvý deň. Prvé návštevy mu pomôžu zvyknúť si a zistiť, že sa poňho vrátite.</>],
+      ["Pozrieme sa, ako sa cíti", <>Prejdeme si priestory. Sledujeme, ako sa v nich psík cíti a ako reaguje na ostatných. <strong>S kolektívom ho zoznamujeme postupne.</strong> Návšteva trvá približne hodinu, najviac hodinu a pol.</>],
+      ["Ak potrebuje viac času", <><p>Ak je psík neistý, bojazlivý alebo ešte nebol v kolektíve psov, <strong>môžeme skúsiť ďalšiu návštevu s vami alebo bez vás</strong>. Niektoré psy sa bez majiteľa správajú inak, pretože pri sebe nemajú svoju obvyklú oporu. Potom vám povieme, ako návštevu zvládol.</p><p><strong>Ak psík pri prvej návšteve prejaví známky agresie, do škôlky ho nemôžeme prijať.</strong> Ide o bezpečnosť psíkov a opatrovateľov.</p></>],
+      ["Dohodneme, čo ďalej", <><strong>Ak sa psík u nás cíti dobre a sadne si s kolektívom</strong>, zapíšeme ho a ukážeme vám, ako si rezervovať prvý deň. Prvé návštevy mu pomôžu zvyknúť si a zistiť, že sa poňho vrátite.</>],
     ],
     care: "Ako sa postaráme o psíka v psej škôlke",
     careSteps: [
@@ -32,14 +33,14 @@ const copy = {
     ],
     day: "Ako vyzerá deň v psej škôlke?",
     daySteps: [
-      { time: "7:00 – 8:30", title: "Príchod do škôlky", alt: "Weimarský stavač v škôlke", paragraphs: ["Psíkov prijímame od siedmej do pol deviatej. Niektorí sa hneď pustia do hry, iní potrebujú chvíľu, aby sa rozhliadli. Počas celého dňa sú s nimi minimálne dvaja opatrovatelia."] },
+      { time: "7:00 – 8:30", title: "Príchod do škôlky", alt: "Weimarský stavač v škôlke", paragraphs: [<>Psíkov prijímame <strong>od siedmej do pol deviatej</strong>. Niektorí sa hneď pustia do hry, iní potrebujú chvíľu, aby sa rozhliadli. Počas celého dňa sú s nimi <strong>minimálne dvaja opatrovatelia</strong>.</>] },
       { time: "Cez deň", title: "Výbeh, prechádzky a hry", alt: "Psí kamaráti spolu v škôlke", paragraphs: [
-        "Psíky sa po skupinkách striedajú vo výbehu, kde sa vyšantia aj vyvenčia. Výbeh je hneď pri škôlke a máme ho len pre seba. Chodíme aj na prechádzky.",
-        "Vnútri sa psíkovia hrajú spolu alebo s nami. Niekedy si precvičíme jednoduchý povel, inokedy hľadajú schované maškrty alebo si len užívajú kolektív a našu pozornosť.",
-        "Pohyb striedame s oddychom podľa toho, čo každému psíkovi v daný deň vyhovuje. Psíkov do hry nenútime. Ak majú chuť oddychovať, doprajeme im na to priestor. Po celý deň majú k dispozícii čerstvú vodu.",
-        "Aktivity prispôsobujeme aj počasiu, aby sa u nás psíkovia cítili príjemne počas celého roka.",
+        <>Psíky sa <strong>po skupinkách striedajú vo výbehu</strong>, kde sa vyšantia aj vyvenčia. Výbeh je hneď pri škôlke a máme ho len pre seba. Chodíme aj na <strong>prechádzky</strong>.</>,
+        <>Vnútri sa psíkovia hrajú spolu alebo s nami. Niekedy si precvičíme <strong>jednoduchý povel</strong>, inokedy hľadajú <strong>schované maškrty</strong> alebo si len užívajú kolektív a našu pozornosť.</>,
+        <><strong>Pohyb striedame s oddychom</strong> podľa toho, čo každému psíkovi v daný deň vyhovuje. Psíkov do hry nenútime. Ak majú chuť oddychovať, doprajeme im na to priestor. Po celý deň majú k dispozícii <strong>čerstvú vodu</strong>.</>,
+        <>Aktivity <strong>prispôsobujeme aj počasiu</strong>, aby sa u nás psíkovia cítili príjemne počas celého roka.</>,
       ] },
-      { time: "14:00 – 17:00", title: "Postupne domov", alt: "Dva psíky pri gauči v oddychovej časti škôlky", paragraphs: ["Od druhej popoludní si môžete psíka vyzdvihnúť. Niektorí sa ešte stihnú pohrať, iní si ľahnú a v pokoji počkajú, kým po nich prídete."] },
+      { time: "14:00 – 17:00", title: "Postupne domov", alt: "Dva psíky pri gauči v oddychovej časti škôlky", paragraphs: [<><strong>Od druhej popoludní</strong> si môžete psíka vyzdvihnúť. Niektorí sa ešte stihnú pohrať, iní si ľahnú a v pokoji počkajú, kým po nich prídete.</>] },
     ],
   },
   en: {
@@ -81,9 +82,16 @@ const dayPhotos = [
   { src: rest, width: 1200, height: 1600, position: "50% 36%" },
 ] as const;
 
+const carePhotos = [
+  { ...dayPhotos[1], alt: "Tri psíky v škôlke Chvostíkovo" },
+  { ...dayPhotos[2], alt: "Dva psíky pri gauči v oddychovej časti škôlky" },
+  { ...dayPhotos[0], alt: "Weimarský stavač v škôlke" },
+] as const;
+
 export function HomeEnrollment({ language = "sk" }: { language?: Language }) {
   const t = copy[language];
-  return <section id={language === "en" ? "en-first-visit" : "prva-navsteva"} data-home-enrollment aria-labelledby="home-enrollment-heading" className="relative scroll-mt-24 overflow-hidden bg-[#91406b] py-10 text-white sm:py-14">
+  const english = language === "en";
+  return <section id={english ? "en-first-visit" : "prva-navsteva"} data-home-enrollment aria-labelledby="home-enrollment-heading" className="relative scroll-mt-24 overflow-hidden bg-[#91406b] py-10 text-white sm:py-14">
     <SectionAmbientPaws tone="dark" />
     <div className="relative z-10 mx-auto max-w-6xl px-4">
       <div data-first-visit-intro className="text-center">
@@ -93,19 +101,19 @@ export function HomeEnrollment({ language = "sk" }: { language?: Language }) {
         {t.enroll.map(([heading, body], i) => <li key={heading} data-first-visit-step={i + 1}>
           <FirstVisitPhoto language={language} number={i + 1} />
           <div className="home-enrollment-copy">
-            <h3><span data-first-visit-number aria-hidden="true">{i + 1 < 10 ? "0" : ""}{i + 1}</span><span>{heading}</span></h3>
+            <h3>{english && <span data-first-visit-number aria-hidden="true">0{i + 1}</span>}{heading}</h3>
             <p>{body}</p>
           </div>
         </li>)}
       </ol>
-      <div data-home-visit-paw-trail className="home-enrollment-trail" aria-hidden="true">
+      {english && <div data-home-visit-paw-trail className="home-enrollment-trail" aria-hidden="true">
         {[0, 1, 2, 3].map(step => <span className="home-enrollment-paw-pair" key={step}><ChvostikovoPaw /><ChvostikovoPaw /></span>)}
-      </div>
-      <div id={language === "en" ? "en-introductory-visit" : "priebeh-uvodnej-navstevy"} data-home-visit-details className="scroll-mt-24">
-        <h2 className="font-display text-center text-3xl font-bold sm:text-4xl">{t.visit}</h2>
+      </div>}
+      <div id={english ? "en-introductory-visit" : "priebeh-uvodnej-navstevy"} data-home-visit-details className={english ? "scroll-mt-24" : "mt-8 scroll-mt-24 sm:mt-10"}>
+        <h2 className="font-display text-center text-3xl font-bold sm:text-4xl">{english ? t.visit : <>Ako prebieha <span data-home-visit-accent>úvodná návšteva</span> v psej škôlke?</>}</h2>
         <ol className="home-enrollment-grid home-enrollment-visit mt-5">
           {t.visitSteps.map(([heading, body], i) => <li key={heading}>
-            <h3><span aria-hidden="true">0{i + 1}</span><span>{heading}</span></h3><p>{body}</p>
+            <h3>{english && <span aria-hidden="true">0{i + 1}</span>}{heading}</h3>{!english && i === 1 ? body : <p>{body}</p>}
           </li>)}
         </ol>
       </div>
@@ -120,7 +128,14 @@ export function HomeDaycareCare({ language = "sk" }: { language?: Language }) {
     <div className="relative z-10 mx-auto max-w-5xl px-4">
       <h2 id="home-care-heading" className="section-title text-center text-3xl sm:text-4xl">{t.care}</h2>
       <ul className="home-care-points mt-7 list-none p-0" role="list">
-        {t.careSteps.map(([heading, body]) => <li key={heading}><DaycareCheck /><div><h3 className="font-display font-bold text-forest">{heading}</h3><p className="mt-1 text-sm leading-relaxed text-forest/85 sm:text-base">{body}</p></div></li>)}
+        {t.careSteps.map(([heading, body], i) => {
+          const photo = carePhotos[i]!;
+          return <li key={heading}>
+            {language === "sk" && <img data-home-care-photo src={photo.src} width={photo.width} height={photo.height} alt={photo.alt} loading="lazy" decoding="async" style={{ objectPosition: photo.position }} />}
+            <DaycareCheck />
+            <div><h3 className="font-display font-bold text-forest">{heading}</h3><p className="mt-1 text-sm leading-relaxed text-forest/85 sm:text-base">{body}</p></div>
+          </li>;
+        })}
       </ul>
       {language === "sk" && <div id="preco" className="mt-7 scroll-mt-24 text-center">
         <a href="/blog/je-psia-skolka-vhodna-pre-kazdeho-psa/" onClick={() => void trackCookielessInteraction("nav_click", "home_why_suitability_article")}
@@ -143,8 +158,11 @@ export function HomeDaycareDay({ language = "sk" }: { language?: Language }) {
           const photo = dayPhotos[i]!;
           return <li key={title}>
             <div className="daycare-day-time">{time}</div><h3 className="font-display text-lg font-bold text-forest sm:text-xl">{title}</h3>
-            <figure><img src={photo.src} width={photo.width} height={photo.height} alt={alt} loading="lazy" decoding="async" style={{ objectPosition: photo.position }} /></figure>
-            <div className="daycare-day-copy space-y-3 text-sm leading-relaxed text-forest/85 sm:text-base">{paragraphs.map(p => <p key={p}>{p}</p>)}</div>
+            <figure>
+              <img src={photo.src} width={photo.width} height={photo.height} alt={alt} loading="lazy" decoding="async" style={{ objectPosition: photo.position }} />
+              {language === "sk" && i === 1 && <img data-daycare-day-extra-photo src={happyDog} width={720} height={720} alt="Psík počas dňa v Chvostíkove" loading="lazy" decoding="async" />}
+            </figure>
+            <div className="daycare-day-copy space-y-3 text-sm leading-relaxed text-forest/85 sm:text-base">{paragraphs.map((p, index) => <p key={index}>{p}</p>)}</div>
           </li>;
         })}
       </ol>

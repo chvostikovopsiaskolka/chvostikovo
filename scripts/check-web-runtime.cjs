@@ -1166,7 +1166,11 @@ async function assertHomeEnrollmentDetails(page){
      !await enrollment.nth(1).locator('strong').getByText('Spomeňte aj náročné situácie:',{exact:true}).isVisible()||
      !await enrollment.nth(1).locator('strong').getByText('Úvodná návšteva je bezplatná.',{exact:true}).isVisible()||
      !await details.nth(0).getByText('najviac hodinu a pol',{exact:false}).isVisible()||
-     !await details.nth(1).locator('strong').getByText(/prejaví známky agresie, ďalšie návštevy neorganizujeme/).isVisible()||
+     !await details.nth(0).locator('strong').getByText('S kolektívom ho zoznamujeme postupne.',{exact:true}).isVisible()||
+     !await details.nth(1).locator('strong').getByText(/ďalšiu návštevu s vami alebo bez vás/).isVisible()||
+     !await details.nth(1).locator('strong').getByText(/prejaví známky agresie, do škôlky ho nemôžeme prijať/).isVisible()||
+     await block.locator('[data-first-visit-number], [data-home-visit-paw-trail]').count()!==0||
+     !await block.locator('[data-home-visit-accent]').getByText('úvodná návšteva',{exact:true}).isVisible()||
      !await details.nth(2).getByText('ako si rezervovať prvý deň',{exact:false}).isVisible())
     throw new Error('Homepage needs visible truthful-owner, duration, safety and first-booking guidance in its two groups of steps');
 }
@@ -1235,7 +1239,8 @@ async function assertFirstVisitJourney(browser, engine) {
           const boxes=[...details.querySelectorAll('h3')].map(e=>e.getBoundingClientRect());
           const price=document.getElementById(en?'pricing':'cennik'), priceHead=price.querySelector('h2');
           const align=innerWidth<768?boxes[0].top<boxes[1].top&&boxes[1].top<boxes[2].top:Math.max(...boxes.map(b=>b.top))-Math.min(...boxes.map(b=>b.top))<2;
-          const images=[...day.querySelectorAll('li figure img')];
+          const images=[...day.querySelectorAll('li figure img')].filter(img=>getComputedStyle(img).display!=='none');
+          const photoCards=[...care.querySelectorAll('[data-home-care-photo]')];
           const mobileFull=innerWidth>=768||images.every(img=>{
             const li=img.closest('li'), text=li.querySelector('.daycare-day-copy');
             return img.getBoundingClientRect().bottom<=text.getBoundingClientRect().top+1&&Math.abs(img.getBoundingClientRect().width-text.getBoundingClientRect().width)<2;
@@ -1244,14 +1249,18 @@ async function assertFirstVisitJourney(browser, engine) {
               intro.querySelector('[data-home-daycare-explanation]')&&!/4 mesiacov|four months|Kde nechať/.test(intro.textContent)&&
               intro.querySelector('h2').textContent===(en?'What is dog daycare?':'Čo je psia škôlka?')&&
               (en||['denné stráženie psíkov v kolektíve','pod celodenným dohľadom','stredné a veľké psy vrátane šteniatok','s kamošmi bez rodičov','psíkovia neprespávajú'].every(term=>intro.textContent.includes(term))),
-            steps:rounds.length===3&&rounds.every(r=>!!r.querySelector('p strong'))&&/agres|aggress/.test(rounds[1].querySelector('strong').textContent)&&
-              enrollment.querySelector('[data-home-visit-paw-trail]').querySelectorAll('svg').length===8&&
+            steps:rounds.length===3&&rounds.every(r=>!!r.querySelector('p strong'))&&[...rounds[1].querySelectorAll('strong')].some(s=>/agres|aggress/.test(s.textContent))&&
+              (en?enrollment.querySelector('[data-home-visit-paw-trail]').querySelectorAll('svg').length===8:
+              !enrollment.querySelector('[data-home-visit-paw-trail], [data-first-visit-number], .home-enrollment-visit h3 [aria-hidden]')&&
+              getComputedStyle(details.querySelector('[data-home-visit-accent]')).color==='rgb(255, 198, 108)')&&
               /náročné situácie|difficult situations/.test(enrollment.querySelector('[data-first-visit-step="2"] p').textContent),
             title:details.querySelector('h2').textContent===(en?'What happens at the introductory dog daycare visit?':'Ako prebieha úvodná návšteva v psej škôlke?'),
             pricing:enrollment.nextElementSibling===price&&price.querySelectorAll('h2').length===1&&price.getAttribute('aria-labelledby')===priceHead.id&&
               priceHead.textContent===(en?'How much does a day at dog daycare cost?':'Koľko stojí deň v psej škôlke?')&&(en||!!priceHead.closest('[data-dog-speech]')),
-            timeline:care.previousElementSibling.id===(en?'about':'o-nas')&&care.nextElementSibling===day&&images.length===3&&
-              new Set(images.map(el=>el.getAttribute('src'))).size===3&&images.every(img=>img.getAttribute('alt')&&img.loading==='lazy'&&img.width>0),
+            timeline:care.previousElementSibling.id===(en?'about':'o-nas')&&care.nextElementSibling===day&&images.length===(en||innerWidth<768?3:4)&&
+              new Set(images.map(el=>el.getAttribute('src'))).size===images.length&&images.every(img=>img.getAttribute('alt')&&img.loading==='lazy'&&img.width>0),
+            carePhotos:en?photoCards.length===0:photoCards.length===3&&photoCards.every(img=>img.loading==='lazy'&&img.width>0&&img.getBoundingClientRect().bottom<=img.closest('li').querySelector('h3').getBoundingClientRect().top+1),
+            timelineEmphasis:en||[...day.querySelectorAll('.daycare-day-copy')].every(box=>!!box.querySelector('strong')),
             mobileFull,align,noOverflow:document.documentElement.scrollWidth<=innerWidth+2};
         },{en});
         if(Object.values(content).some(v=>!v))throw Error('Localized enrollment, semantic pricing H2 and photo timeline '+route+' '+width+': '+JSON.stringify(content));
@@ -6566,7 +6575,7 @@ async function assertReviewCandidate(browser,engine){
                         visible(sidebar.querySelector('[data-sidebar-contact][aria-haspopup="dialog"]'))&&
                         sidebar.querySelector('[data-sidebar-home]')?.getAttribute('href')==='/'&&
                         hrefs(sidebar.querySelectorAll('.chv-sidebar-scroll > ul:first-of-type a'))===
-                          '/#co-je-psia-skolka|/#prva-navsteva|/#priebeh-uvodnej-navstevy|/#cennik|/#recenzie-dalsie|/#preco-chvostikovo|/#o-nas|/#starostlivost|/#den-v-psej-skolke|/#steniatka|/#podmienky|/#priestory|/#faq'&&
+                          '/#co-je-psia-skolka|/#prva-navsteva|/#priebeh-uvodnej-navstevy|/#cennik|/#preco-chvostikovo|/#o-nas|/#starostlivost|/#den-v-psej-skolke|/#steniatka|/#podmienky|/#priestory|/#faq'&&
                         hrefs(sidebar.querySelectorAll('ul[aria-label="Produkty"] a'))===
                           '/stojan-na-misky-pre-psa|/target-na-cvicenie-pre-psov';
                     })(),
