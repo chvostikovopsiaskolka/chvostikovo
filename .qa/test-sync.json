@@ -1,65 +1,60 @@
 {
   "version": 2,
-  "base": "520f3389d7c9ddfe898053faef8405d085a5355a",
-  "fingerprint": "99b80d84d0deb3987e6e288d6e7ad987baba5e13567c1e1e6bc9d97502c9a34b",
+  "base": "bfe3704dbda2f698b2e5fd4c130fd649b7465cc0",
+  "fingerprint": "ad9829717999411d23720ca76a0bbd5285a41a033fffdb488619ff8ce859c36e",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared home navigation, short form and global CSS consumers including HOME/EN/paid routes require the full public runtime fallback and both existing mandatory gates.",
+  "scopeEvidence": "Localized home routes reuse the existing first-visit photos, paw silhouette and typography; shared navigation/pricing components keep the mandatory full browser and form gates. Candidate checks cover home siblings, retained paid scope, anchors and preregistration journey.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "59fbc503e8b58687899f824e6cba6f3ae45d05f1",
-    "route": "CHV-HERO",
+    "snapshotSha": "7013a92decd423681ff6992506e662502d95f80a",
+    "route": "QA-CI",
     "applied": [
       {
-        "reference": "CHV-HERO, CHV-FORM-UI and QA-SCOPE-01",
-        "decision": "Reuse existing Hero visit dialog and stable contact actions/form attribution; layout-specific checks plus previously required form and public runtime guards."
+        "reference": "QA-SCOPE-01 and Chvostikovo web contract",
+        "decision": "Keep exact-diff public runtime and form guards, recognize modified bilingual SEO/layout assertions, test desktop/sidebar and narrow mobile without a production submit."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "6a8ef6dacaade1301fb26e1ca5844cee8cce2a1e4c363e7e8dceb893c08c2218",
+      "digest": "9e3b0162271b062853fd168311f218d41ea41cc08d233aa4f5608a6141793f79",
       "status": "updated",
-      "evidence": "Browser assertions exercise both desktop sidebars, retained mobile dock and shared form keyboard styles and flow.",
-      "approvedContract": "Approved SK sidebar polish and English desktop adoption with localized real destinations. Existing enquiry entry, form transfer, validation, analytics, consent and mobile navigation remain.",
+      "approvedContract": "Approved bilingual home explanation, enrollment and first visit, price heading, care list, and illustrated day timeline. Existing lead/puppy content, tracking, prices, contact and navigation controls are retained.",
       "securityPreserved": true,
+      "evidence": "Existing first visit journey, public pricing design, bilingual navigation, tablet and DOM order assertions plus draft checks on Chromium and WebKit. Static dock and prerender H2 guards synchronized.",
       "assertions": [
         {
-          "scenario": "EN desktop sidebar navigation and no duplicate enquiry",
-          "before": "English desktop displayed a bottom menu and did not have a sidebar entry to visit.",
-          "after": "On desktop the fixed sidebar contains the local anchors and opens the existing inline English form; mobile dock still works and untranslated destinations stay absent."
+          "scenario": "Home first visit page structure",
+          "before": "Same three-contact-step block across public surfaces.",
+          "after": "SK and EN homes have a three-step enrollment plus three steps of introductory-visit detail in one section; rest of surfaces retain their original journey."
         },
         {
-          "scenario": "Free visit modal header and keyboard focus",
-          "before": "Title and question used standard dialog typography; name inherited the saturated focus paint.",
-          "after": "Free visit intro matches Monty ink and bold question. Keyboard focus remains visible on the name without purple glow, with field resizing and stored values preserved."
+          "scenario": "Priced heading and content ordering",
+          "before": "Shorter Slovak Dante title, EN late pricing with checker earlier, and old home photo care section.",
+          "after": "Bilingual semantic price H2 text, reserved narrow wrapping, prices after enrollment, 3 checks in care, independent day timeline with 3 photos and full mobile text."
         },
         {
-          "scenario": "Both first-visit cookie panels coexist with fixed desktop sidebar",
-          "before": "EN cookie geometry expected a bottom desktop dock; SK already shared its viewport with a sidebar.",
-          "after": "Both language panels fit the remaining area without overlapping the active sidebar, and original mobile, first visit consent, close and reload checks remain."
-        },
-        {
-          "scenario": "Lazy local footer map readiness after navigation on a long homepage",
-          "before": "The readiness predicate both scrolled and measured a deferred image in the same polling loop. Chromium timed out even though the follow-up sample showed the correct resource, link and visible geometry.",
-          "after": "Begin loading with the existing native fixture centering before the timed readiness check. Keep recovery if reflow moves the image out of sight and preserve the timeout, single local image, link, localization and dimensions."
+          "scenario": "Desktop links and section anchors",
+          "before": "Sidebar links lacked visit details and timeline, EN link order differed from the new sections.",
+          "after": "Sidebar links use valid localized IDs in content order. Mobile, contacted form, language switch and telemetry behaviors remain."
         }
       ],
       "retained": [
-        "Both engines, consented PageView and form tracking, existing Contact/map/application controls, route content, mobile layouts, shared submission and receipt correction."
+        "Original paid and puppy instructions, protected contact/draft/recovery and analytics, sticky navigation, cookie choices, full registration, pricing numbers and CTA source guards."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Browser contexts isolate storage and all form submissions are intercepted; navigation checks use the existing localized routes and draft state."
+        "evidence": "Read layout/input in the existing fresh first-visit factory; no outside requests or new form submissions. Existing desktop link exercises and viewport restoration retained."
       }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "561a4b400ad52f112bbab1133e437d131af46f3fed7cd2f2c2ba924386b5e290",
       "status": "current",
-      "evidence": "16 tests pass; shared navigation/form imports retain full fallback and no selector changes."
+      "evidence": "Existing 16 exact-diff impact tests retained; additional launcher tests also passed. No selector change."
     }
   ]
 }

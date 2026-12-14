@@ -1,11 +1,13 @@
+import { DaycareIntro } from "@/components/site/DaycareIntro";
+import { HomeEnrollment, HomeDaycareCare, HomeDaycareDay } from "@/components/site/HomeDaycareSections";
 import "@/components/site/home-desktop-sidebar.css";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Hero } from "@/components/site/Hero";
 import { MobileDock } from "@/components/site/MobileDock";
 import { ReviewReasons, Reviews } from "@/components/site/Reviews";
-import { About, Care, FriendshipApplication, Partners } from "@/components/site/Story";
-import { Pricing, Requirements, FirstVisit, FirstVisitInlineForm, Faq } from "@/components/site/Info";
+import { About, FriendshipApplication, Partners } from "@/components/site/Story";
+import { Pricing, Requirements, FirstVisitInlineForm, Faq } from "@/components/site/Info";
 import { DaycarePhotoCarousel } from "@/components/site/DaycarePhotoCarousel";
 import { Gallery } from "@/components/site/Gallery";
 import { HomePuppyChecker } from "@/components/site/HomePuppyChecker";
@@ -130,18 +132,20 @@ function EnglishDogDaycarePage() {
           <EnglishInquiryForm trackingSource="en_hero_mobile_form" questionInHeading compact />
         </div>
       </section>}
+      <DaycareIntro language="en" />
+      <HomeEnrollment language="en" />
+      <Pricing interestMode homeLayout language="en" />
+      <Reviews variant="after-pricing" language="en" reviewGroup="lower" />
       <ReviewReasons variant="home" withVideo showCta={false} language="en" />
       <FirstVisitInlineForm language="en" narrowDesktop />
       <About language="en" homeLayout />
+      <HomeDaycareCare language="en" />
+      <HomeDaycareDay language="en" />
       <DaycarePhotoCarousel language="en" />
       <HomePuppyChecker language="en" />
       <FriendshipApplication language="en" />
-      <Care language="en" showEmbeddedFriendship={false} showInterest={false} showContextFaq={false} homeCombined />
       <Requirements id="requirements" language="en" contactSource="en_requirements_interest" title="What your dog needs before daycare" />
       <Gallery language="en" homeMosaic />
-      <FirstVisit language="en" />
-      <Pricing interestMode homeLayout language="en" />
-      <Reviews variant="after-pricing" language="en" reviewGroup="lower" />
       <Faq homeLayout language="en" />
       <Partners language="en" />
       <PhotoStrip />

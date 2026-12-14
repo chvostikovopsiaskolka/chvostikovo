@@ -1,0 +1,153 @@
+import { BookOpen } from "lucide-react";
+import { ChvostikovoPaw } from "./ChvostikovoPaw";
+import { DaycareCheck } from "./DaycareCheck";
+import { FirstVisitPhoto } from "./FirstVisitPhoto";
+import { SectionAmbientPaws } from "./SectionAmbientPaws";
+import { trackCookielessInteraction } from "@/lib/cookieless-interactions";
+import arrival from "@/assets/care-individual-original.webp";
+import play from "@/assets/care-dog-friends-square.webp";
+import rest from "@/assets/care-supervision-original.webp";
+import "./home-daycare-sections.css";
+
+type Language = "sk" | "en";
+const copy = {
+  sk: {
+    join: "Ako prihlásiť psíka do škôlky?",
+    visit: "Ako prebieha úvodná návšteva v psej škôlke?",
+    enroll: [
+      ["Ozvite sa nám", <>Zavolajte nám alebo vyplňte formulár.</>],
+      ["Porozprávame sa po telefóne", <>Poviete nám, aký je váš psík a prečo hľadáte škôlku. <strong>Spomeňte aj náročné situácie:</strong> čoho sa bojí, kedy zavrčí alebo či mal konflikt s iným psom. Dohodneme si termín. <strong>Úvodná návšteva je bezplatná.</strong></>],
+      ["Prídete k nám aj so psíkom", <>Ukážeme vám škôlku a spoločne zistíme, či mu pobyt u nás môže vyhovovať.</>],
+    ],
+    visitSteps: [
+      ["Pozrieme sa, ako sa cíti", <>Prejdeme si priestory. Sledujeme, ako sa v nich psík cíti a ako reaguje na ostatných. <strong>Zoznamujeme ich postupne.</strong></>],
+      ["Zhodnotíme, či mu škôlka sadne", <><strong>Ak psík pri prvej návšteve prejaví známky agresie, ďalšie návštevy neorganizujeme.</strong> Ide o bezpečnosť psíkov aj ľudí.</>],
+      ["Dohodneme, čo ďalej", <>Ak je len neistý, <strong>môžeme skúsiť krátku návštevu s vami alebo bez vás</strong> a potom vám povieme, ako ju zvládol. Po prijatí mu prvé návštevy pomôžu zvyknúť si a zistiť, že sa poňho vrátite.</>],
+    ],
+    care: "Ako sa postaráme o psíka v psej škôlke",
+    careSteps: [
+      ["Dohliadame na hru v skupine", "Sledujeme, či hra všetkým vyhovuje. Ak začne byť príliš divoká, prerušíme ju."],
+      ["Venujeme sa každému psíkovi", "Ak sa psík nechce zapojiť do spoločnej hry, dáme mu priestor a venujeme sa mu aj individuálne."],
+      ["Sme s vami v kontakte", "Ak sa psík necíti dobre alebo si všimneme niečo nezvyčajné, dáme vám vedieť."],
+    ],
+    day: "Ako vyzerá deň v psej škôlke?",
+    daySteps: [
+      { time: "7:00 – 8:30", title: "Príchod do škôlky", alt: "Weimarský stavač v škôlke", paragraphs: ["Psíkov prijímame od siedmej do pol deviatej. Niektorí sa hneď pustia do hry, iní potrebujú chvíľu, aby sa rozhliadli. Počas celého dňa sú s nimi minimálne dvaja opatrovatelia."] },
+      { time: "Cez deň", title: "Výbeh, prechádzky a hry", alt: "Psí kamaráti spolu v škôlke", paragraphs: [
+        "Psíky sa po skupinkách striedajú vo výbehu, kde sa vyšantia aj vyvenčia. Výbeh je hneď pri škôlke a máme ho len pre seba. Chodíme aj na prechádzky.",
+        "Vnútri sa psíkovia hrajú spolu alebo s nami. Niekedy si precvičíme jednoduchý povel, inokedy hľadajú schované maškrty alebo si len užívajú kolektív a našu pozornosť.",
+        "Pohyb striedame s oddychom podľa toho, čo každému psíkovi v daný deň vyhovuje. Psíkov do hry nenútime. Ak majú chuť oddychovať, doprajeme im na to priestor. Po celý deň majú k dispozícii čerstvú vodu.",
+        "Aktivity prispôsobujeme aj počasiu, aby sa u nás psíkovia cítili príjemne počas celého roka.",
+      ] },
+      { time: "14:00 – 17:00", title: "Postupne domov", alt: "Dva psíky pri gauči v oddychovej časti škôlky", paragraphs: ["Od druhej popoludní si môžete psíka vyzdvihnúť. Niektorí sa ešte stihnú pohrať, iní si ľahnú a v pokoji počkajú, kým po nich prídete."] },
+    ],
+  },
+  en: {
+    join: "How do I enrol my dog in daycare?",
+    visit: "What happens at the introductory dog daycare visit?",
+    enroll: [
+      ["Get in touch", <>Call us or fill in the form.</>],
+      ["Let’s talk on the phone", <>Tell us a little about your dog and why you're looking for daycare. <strong>Please mention difficult situations too:</strong> what scares them, when they growl or whether they've had a conflict with another dog. We'll arrange a time. <strong>The introductory visit is free.</strong></>],
+      ["Come and meet us with your dog", <>We'll show you around and see together whether daycare might suit your dog.</>],
+    ],
+    visitSteps: [
+      ["We see how your dog feels", <>We show you around and watch how your dog feels in the space and responds to other dogs. <strong>We introduce them gradually.</strong></>],
+      ["We assess if daycare suits them", <><strong>If your dog shows signs of aggression at the first visit, we don't arrange further visits.</strong> This keeps dogs and people safe.</>],
+      ["We agree on the next step", <>If your dog is just unsure, <strong>we can try a short visit with or without you</strong> and let you know how they got on. If they join daycare, those first visits help them settle in and learn that you'll come back for them.</>],
+    ],
+    care: "How we care for your dog at daycare",
+    careSteps: [
+      ["We supervise group play", "We watch how the dogs play and step in if it gets too boisterous."],
+      ["We give each dog individual attention", "If your dog doesn't feel like joining in, we give them space and spend time with them one to one."],
+      ["We keep in touch with you", "If your dog seems unwell or we notice anything unusual, we’ll let you know."],
+    ],
+    day: "What does a day at dog daycare look like?",
+    daySteps: [
+      { time: "7:00–8:30", title: "Drop-off", alt: "A Weimaraner at daycare", paragraphs: ["Dogs arrive between 7:00 and 8:30. Some start playing straight away, while others take a little time to look around. At least two caregivers are with them throughout the day."] },
+      { time: "During the day", title: "Outdoor play, walks and games", alt: "Dog friends together at daycare", paragraphs: [
+        "Dogs take turns in small groups in our outdoor run, right next to the daycare. They can burn off energy and take toilet breaks. We go out for walks too.",
+        "Indoors, the dogs play together or with us. We might practise a simple cue or hide some treats for them to find. Sometimes they just enjoy the company and attention.",
+        "We balance activity and rest based on what suits each dog that day. We never force dogs to play, and there’s room to rest whenever they need it. Fresh water is available all day.",
+        "We adapt activities to the weather so the dogs can stay comfortable all year round.",
+      ] },
+      { time: "14:00–17:00", title: "Pick-up", alt: "Two dogs by the sofa in the daycare rest area", paragraphs: ["You can pick up your dog from 14:00. Some dogs still have a little time left to play; others lie down and wait for you in peace."] },
+    ],
+  },
+} as const;
+
+const dayPhotos = [
+  { src: arrival, width: 1200, height: 1600, position: "50% 40%" },
+  { src: play, width: 720, height: 720, position: "50% 46%" },
+  { src: rest, width: 1200, height: 1600, position: "50% 36%" },
+] as const;
+
+export function HomeEnrollment({ language = "sk" }: { language?: Language }) {
+  const t = copy[language];
+  return <section id={language === "en" ? "en-first-visit" : "prva-navsteva"} data-home-enrollment aria-labelledby="home-enrollment-heading" className="relative scroll-mt-24 overflow-hidden bg-[#91406b] py-10 text-white sm:py-14">
+    <SectionAmbientPaws tone="dark" />
+    <div className="relative z-10 mx-auto max-w-6xl px-4">
+      <div data-first-visit-intro className="text-center">
+        <h2 id="home-enrollment-heading" className="font-display text-3xl font-bold sm:text-4xl">{t.join}</h2>
+      </div>
+      <ol className="home-enrollment-grid home-enrollment-intake mt-7">
+        {t.enroll.map(([heading, body], i) => <li key={heading} data-first-visit-step={i + 1}>
+          <FirstVisitPhoto language={language} number={i + 1} />
+          <div className="home-enrollment-copy">
+            <h3><span data-first-visit-number aria-hidden="true">{i + 1 < 10 ? "0" : ""}{i + 1}</span><span>{heading}</span></h3>
+            <p>{body}</p>
+          </div>
+        </li>)}
+      </ol>
+      <div data-home-visit-paw-trail className="home-enrollment-trail" aria-hidden="true">
+        {[0, 1, 2, 3].map(step => <span className="home-enrollment-paw-pair" key={step}><ChvostikovoPaw /><ChvostikovoPaw /></span>)}
+      </div>
+      <div id={language === "en" ? "en-introductory-visit" : "priebeh-uvodnej-navstevy"} data-home-visit-details className="scroll-mt-24">
+        <h2 className="font-display text-center text-3xl font-bold sm:text-4xl">{t.visit}</h2>
+        <ol className="home-enrollment-grid home-enrollment-visit mt-5">
+          {t.visitSteps.map(([heading, body], i) => <li key={heading}>
+            <h3><span aria-hidden="true">0{i + 1}</span><span>{heading}</span></h3><p>{body}</p>
+          </li>)}
+        </ol>
+      </div>
+    </div>
+  </section>;
+}
+
+export function HomeDaycareCare({ language = "sk" }: { language?: Language }) {
+  const t = copy[language];
+  return <section id={language === "en" ? "care" : "starostlivost"} data-home-care-points aria-labelledby="home-care-heading" className="relative scroll-mt-24 overflow-hidden py-10 sm:py-14">
+    <SectionAmbientPaws />
+    <div className="relative z-10 mx-auto max-w-5xl px-4">
+      <h2 id="home-care-heading" className="section-title text-center text-3xl sm:text-4xl">{t.care}</h2>
+      <ul className="home-care-points mt-7 list-none p-0" role="list">
+        {t.careSteps.map(([heading, body]) => <li key={heading}><DaycareCheck /><div><h3 className="font-display font-bold text-forest">{heading}</h3><p className="mt-1 text-sm leading-relaxed text-forest/85 sm:text-base">{body}</p></div></li>)}
+      </ul>
+      {language === "sk" && <div id="preco" className="mt-7 scroll-mt-24 text-center">
+        <a href="/blog/je-psia-skolka-vhodna-pre-kazdeho-psa/" onClick={() => void trackCookielessInteraction("nav_click", "home_why_suitability_article")}
+          className="inline-flex min-h-11 items-center justify-center gap-2 text-center font-display text-sm font-semibold leading-snug text-forest underline underline-offset-4 transition hover:text-coral-dark sm:text-base">
+          <BookOpen className="size-5 shrink-0 text-coral" aria-hidden="true" />
+          Prečítajte si viac o výhodách a vhodnosti psej škôlky
+        </a>
+      </div>}
+    </div>
+  </section>;
+}
+
+export function HomeDaycareDay({ language = "sk" }: { language?: Language }) {
+  const t = copy[language];
+  return <section id={language === "en" ? "en-day-at-daycare" : "den-v-psej-skolke"} data-home-daycare-day aria-labelledby="home-daycare-day-heading" className="relative scroll-mt-24 overflow-hidden bg-[#fff9f1] py-10 sm:py-14">
+    <div className="mx-auto max-w-5xl px-4 sm:px-7">
+      <h2 id="home-daycare-day-heading" className="section-title text-center text-3xl sm:text-4xl">{t.day}</h2>
+      <ol className="daycare-day-timeline mt-7 list-none p-0">
+        {t.daySteps.map(({ time, title, alt, paragraphs }, i) => {
+          const photo = dayPhotos[i]!;
+          return <li key={title}>
+            <div className="daycare-day-time">{time}</div><h3 className="font-display text-lg font-bold text-forest sm:text-xl">{title}</h3>
+            <figure><img src={photo.src} width={photo.width} height={photo.height} alt={alt} loading="lazy" decoding="async" style={{ objectPosition: photo.position }} /></figure>
+            <div className="daycare-day-copy space-y-3 text-sm leading-relaxed text-forest/85 sm:text-base">{paragraphs.map(p => <p key={p}>{p}</p>)}</div>
+          </li>;
+        })}
+      </ol>
+    </div>
+  </section>;
+}
