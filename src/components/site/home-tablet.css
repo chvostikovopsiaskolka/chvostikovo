@@ -13,32 +13,6 @@
   }
 }
 @media (min-width: 768px) {
-  /* The first text cell is intentionally empty in step 3: its body
-     shares the same baseline as the body of steps 1 and 2. */
-  #prva-navsteva [data-first-visit-step] h3 {
-    align-items: start;
-    min-block-size: 2lh;
-  }
-  #prva-navsteva [data-first-visit-step] h3 > [data-first-visit-number] {
-    margin-block-start: -1px;
-  }
-  @supports (grid-template-rows: subgrid) {
-    #prva-navsteva ol:has(> [data-first-visit-step]) { grid-template-rows: auto auto auto 1fr; row-gap: 0; }
-    #prva-navsteva [data-first-visit-step] {
-      display: grid;
-      grid-row: 1 / span 4;
-      grid-template-rows: subgrid;
-      align-items: start;
-    }
-    #prva-navsteva [data-first-visit-step] h3 { grid-row: 2; min-block-size: 0; }
-    #prva-navsteva [data-first-visit-step] h3 + div { display: contents; }
-    #prva-navsteva [data-first-visit-step] h3 + div > p { grid-row: 4; margin-block: 0; padding-block-start: 8px; }
-    #prva-navsteva [data-first-visit-step] h3 + div > p:has(> strong:only-child):not(:last-child) { grid-row: 3; }
-  }
-  @supports not (grid-template-rows: subgrid) {
-    #prva-navsteva [data-first-visit-step] h3 + div > p:first-child:not(:last-child) { min-block-size: 2.8em; }
-    #prva-navsteva [data-first-visit-step="3"] h3 + div { padding-block-start: calc(2.8em + 8px); }
-  }
 }
 @media (min-width: 640px) {
   #cennik[data-home-pricing] [data-home-taxi] {

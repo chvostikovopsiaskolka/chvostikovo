@@ -111,13 +111,20 @@ const friendshipApplication = story.slice(story.indexOf("export function Friends
 assert(friendshipApplication.includes('data-home-friendship-form') && friendshipApplication.includes('<LongForm collapsible') && !friendshipApplication.includes('<FormDialog'), "Friendship uses a single expandable inline full application");
 assert(read("src/components/site/Forms.tsx").includes('hidden={!expanded} disabled={!expanded}') && read("src/components/site/Forms.tsx").includes('if (!expanded) return;'), "Collapsed registration must not submit");
 const newHomeIntake = read("src/routes/index.tsx");
-assert(newHomeIntake.includes('<FirstVisit />\n        <Pricing interestMode homeLayout />\n        <Reviews variant="after-pricing" reviewGroup="lower" />\n        <ReviewReasons variant="home"') &&
-       newHomeIntake.includes('<About homeLayout />\n        <Care showEmbeddedFriendship={false} showInterest={false} showContextFaq={false} homeCombined />\n        <DaycarePhotoCarousel />\n        <HomePuppyPerspective />\n        <Requirements homeCards contactSource="home_requirements_interest" />\n        <FriendshipApplication />\n        <Gallery homeMosaic />\n        <Faq homeLayout />') &&
-       !newHomeIntake.includes('<Why />') && !newHomeIntake.includes('<HomePuppyChecker'), "First visit follows Hero reviews, then lower reviews → About → care → photos → puppies → requirements → registration → facilities; SK checker has a dedicated route");
+assert(newHomeIntake.includes('<HomeEnrollment />\n        <Pricing interestMode homeLayout />\n        <Reviews variant="after-pricing" reviewGroup="lower" />\n        <ReviewReasons variant="home"') &&
+       newHomeIntake.includes('<About homeLayout />\n        <HomeDaycareCare />\n        <HomeDaycareDay />\n        <DaycarePhotoCarousel />\n        <HomePuppyPerspective />\n        <Requirements homeCards contactSource="home_requirements_interest" />\n        <FriendshipApplication />\n        <Gallery homeMosaic />\n        <Faq homeLayout />') &&
+       !newHomeIntake.includes('<Why />') && !newHomeIntake.includes('<HomePuppyChecker'), "First visit follows Hero reviews, then lower reviews → About → care → day timeline → photos → puppies → requirements → registration → facilities; SK checker has a dedicated route");
 assert(!why.includes("<LongForm") && !why.includes("<LeadStepForm") && !why.includes('href={`tel:') && !why.includes("home_why_application"), "Why retains article but not duplicated contact/application actions");
 assert(!friendshipApplication.includes("<LeadStepForm") && read("src/routes/index.tsx").includes("<FriendshipApplication />"), "Homepage friendship must not open a short inquiry");
 const reviewHomepage = read("src/routes/index.tsx");
 const englishVisitRoute = read("src/routes/en.dog-daycare-kosice.tsx");
+const homeSections = read("src/components/site/HomeDaycareSections.tsx");
+assert(homeSections.includes('data-home-enrollment') && homeSections.includes('data-home-visit-details') &&
+       homeSections.includes('data-home-visit-paw-trail') && !homeSections.includes('<FormDialog') && !homeSections.includes('<LeadStepForm') &&
+       englishVisitRoute.includes('<DaycareIntro language="en" />\n      <HomeEnrollment language="en" />') &&
+       englishVisitRoute.includes('<About language="en" homeLayout />\n      <HomeDaycareCare language="en" />\n      <HomeDaycareDay language="en" />'),
+       "Localised explanation, one two-part enrollment block and separate care/day; no added form");
+
 assert(!info.includes('data-first-visit-inline-cta') &&
        !first.slice(0, first.indexOf('export function FirstVisitInlineForm')).includes('<FirstVisitInlineForm') &&
        !first.includes("<LongForm") && !first.includes("hideInterest") && !first.includes("interestValue"), "First visit contains the three steps, not an inline or full application");
@@ -384,7 +391,7 @@ assert(hero.includes('<Reviews variant="hero" language={language} manualPairs re
        campaignOrder.includes('{leadPhotoGallery}\n          {firstVisitSection}') &&
        campaignOrder.indexOf('<Reviews variant="after-pricing" reviewGroup="lower" />') < campaignOrder.indexOf('{leadPhotoGallery}') &&
        paidLeadCurrent.includes('<Reviews variant="lead" reviewGroup="upper" />') &&
-       english.includes('<FirstVisit language="en" />\n      <Pricing interestMode homeLayout language="en" />\n      <Reviews variant="after-pricing" language="en" reviewGroup="lower" />') &&
+       english.includes('<HomeEnrollment language="en" />\n      <Pricing interestMode homeLayout language="en" />\n      <Reviews variant="after-pricing" language="en" reviewGroup="lower" />') &&
        paid.includes('hidden={!paidHeroFormOpen}') &&
        campaignOrder.includes('{firstVisitSection}\n          {paidVisitForm}\n          {caretakersSection}'),
        "Compact campaign enquiry follows reviews in stable markup; pricing and photos keep the approved order");
@@ -449,7 +456,7 @@ assert.strictEqual(selectScope(['src/routes/index.tsx']),'full');
 assert.strictEqual(selectScope([]),'full');
 assert.deepStrictEqual(ARIA_ROUTES,['/psia-skolka-kosice/','/test-aria/','/psia-skolka-pre-steniatka/']);
 
-assert(english.includes('<Hero language="en"') && english.includes('<FirstVisit language="en"') && english.includes('<Pricing interestMode homeLayout language="en"') && english.includes('<HomePuppyChecker language="en"') && english.includes('<Faq homeLayout language="en"'), "EN must reuse homepage components");
+assert(english.includes('<Hero language="en"') && english.includes('<HomeEnrollment language="en"') && english.includes('<Pricing interestMode homeLayout language="en"') && english.includes('<HomePuppyChecker language="en"') && english.includes('<Faq homeLayout language="en"'), "EN must reuse homepage components");
 assert(!english.includes('/produkty') && !english.includes('/psia-skolka-pre-steniatka') && !english.includes('MobileLanguageHeader'), "Untranslated destinations and standalone mobile header must not return");
 const oneRowCss=read("src/components/site/MobileDockHomeOrange.css");
 const dockContact=read("src/components/site/DockContactDialog.tsx");

@@ -98,7 +98,10 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
         const desktopForm = section?.querySelector("#home-hero-inline-form")?.getBoundingClientRect();
         const isForm = section?.matches("[data-first-visit-inline-form], #home-hero-interest, #kontakt")
           || (desktopForm && desktopForm.top <= center && desktopForm.bottom > center);
-        setActiveSection(isForm ? "intro_visit" : section?.id || "");
+        const desktop = window.innerWidth >= 1024;
+        const visitDetails = desktop && section?.querySelector("[data-home-visit-details]");
+        const inVisitDetails = visitDetails && visitDetails.getBoundingClientRect().top <= center;
+        setActiveSection(isForm ? "intro_visit" : inVisitDetails ? visitDetails.id : section?.id || "");
         return;
       }
       let active = homeDock ? "" : "top";
@@ -108,7 +111,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
       if (skHomeSurface) sectionIds.push("steniatka");
       if (desktopHome && homeDock && window.innerWidth >= 1024) {
         sectionIds.push(reviewId);
-        if (english) sectionIds.push("en-benefits", "care", "aria-puppy-check");
+        if (english) sectionIds.push("en-benefits", "care", "aria-puppy-check", "en-what-is-daycare", "en-introductory-visit", "en-day-at-daycare");
       }
       if (oneRow) sectionIds.push(variant === "en" ? "en-first-visit" : "priestory", "faq");
       for (const id of sectionIds) {
@@ -313,25 +316,32 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
       setContactPanel("contact");
     };
     const sidebarItems = english ? [
-      { id: "about", label: "About the daycare" },
-      { id: "en-first-visit", label: "How it works" },
+      { id: "en-what-is-daycare", label: "What is dog daycare?" },
+      { id: "en-first-visit", label: "How to enrol" },
+      { id: "en-introductory-visit", label: "Introductory visit" },
       { id: "pricing", label: "Prices" },
-      { id: "spaces", label: "Facilities" },
-      { id: "en-benefits", label: "Why choose us?" },
-      { id: "care", label: "How we care for your dog" },
       { id: "more-reviews", label: "Reviews" },
-      { id: "requirements", label: "Admission requirements" },
+      { id: "en-benefits", label: "Why choose us?" },
+      { id: "about", label: "About the team" },
+      { id: "care", label: "How we care for your dog" },
+      { id: "en-day-at-daycare", label: "A day at daycare" },
       { id: "aria-puppy-check", label: "Have a puppy?" },
+      { id: "requirements", label: "Admission requirements" },
+      { id: "spaces", label: "Facilities" },
       { id: "faq", label: "FAQ" },
     ] : [
       { id: "co-je-psia-skolka", label: "Čo je psia škôlka?" },
-      { id: "prva-navsteva", label: "Ako to funguje" },
+      { id: "prva-navsteva", label: "Ako prihlásiť psíka" },
+      { id: "priebeh-uvodnej-navstevy", label: "Úvodná návšteva" },
       { id: "cennik", label: "Cenník" },
-      { id: "priestory", label: "Priestory" },
-      { id: "o-nas", label: "O nás" },
       { id: "recenzie-dalsie", label: "Recenzie" },
-      { id: "podmienky", label: "Podmienky" },
+      { id: "preco-chvostikovo", label: "Prečo Chvostíkovo?" },
+      { id: "o-nas", label: "O nás" },
+      { id: "starostlivost", label: "Ako sa postaráme" },
+      { id: "den-v-psej-skolke", label: "Deň v škôlke" },
       { id: "steniatka", label: "Máte šteniatko?" },
+      { id: "podmienky", label: "Podmienky" },
+      { id: "priestory", label: "Priestory" },
       { id: "faq", label: "Časté otázky" },
     ];
     const sidebarProducts = [

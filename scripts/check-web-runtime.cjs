@@ -686,7 +686,12 @@ async function assertHeroAriaEntry(page) {
   if(await page.locator('[data-aria-lead-hero-cta]').count())throw new Error('Removed paid Hero CTA must not exist');
   if(await page.locator('#aria-hero-form [data-lead-step-form]').count()!==1)throw new Error('Paid Hero inline enquiry must remain');
   if(await page.locator('[data-aria-chat]').isVisible())throw new Error('Unexpected chat opening before explicit action');
-  // Reset the viewport before testing the existing chat/form controls.
+  await resetPaidHeroViewport(page);
+}
+
+// A form jump can schedule smooth scroll over multiple animation frames.
+// Settle it before geometry is sampled at a different viewport or storage mode.
+async function resetPaidHeroViewport(page){
   await page.evaluate(async ()=>{
     const root=document.documentElement;
     const value=root.style.getPropertyValue('scroll-behavior'),priority=root.style.getPropertyPriority('scroll-behavior');
@@ -1111,11 +1116,13 @@ async function assertPublicPricingDesign(page,route,width) {
     return {
       pricing:inclusions.length===13&&inclusions.every(valid),
       intro:introRows.length===3&&introRows.every(valid),
-      outside:[...document.querySelectorAll('.daycare-check')].some(mark=>!mark.closest('[data-daycare-included], [data-daycare-intro]')),
+      conciseIntro:!!intro?.querySelector('[data-home-daycare-explanation]')&&introRows.length===0,
+      care:[...document.querySelectorAll('[data-home-care-points] li')].length===3&&[...document.querySelectorAll('[data-home-care-points] li')].every(valid),
+      outside:[...document.querySelectorAll('.daycare-check')].some(mark=>!mark.closest('[data-daycare-included], [data-daycare-intro], [data-home-care-points]')),
     };
   });
-  const hasIntro=route==='/'||route==='/psia-skolka-kosice/';
-  if(!markers.pricing||hasIntro!==markers.intro||markers.outside)throw Error('Round checks must be confined to included pricing and existing explanation '+route+' @'+width+': '+JSON.stringify(markers));
+  const home=route==='/'||route.startsWith('/en/');
+  if(!markers.pricing||(route==='/psia-skolka-kosice/')!==markers.intro||markers.conciseIntro!==home||markers.care!==home||markers.outside)throw Error('Round checks and concise introduction must match the route '+route+' @'+width+': '+JSON.stringify(markers));
   const actual=await section.evaluate(el=>{
     const pass=el.querySelector('.daycare-price-card[data-plan="pass"]'),single=el.querySelector('.daycare-price-card[data-plan="single"]');
     const card=getComputedStyle(pass),amount=getComputedStyle(pass.querySelector('.daycare-price-amount')),ribbon=pass.querySelector('.daycare-price-total > span');
@@ -1141,13 +1148,26 @@ async function assertPublicPricingDesign(page,route,width) {
   if((compactHeading && (actual.pawOverlap < 12 || actual.pawOverlap > 30)) || actual.approved!==applies||actual.fill!==(applies?'rgb(255, 225, 190)':'rgb(255, 164, 20)')||actual.frame!==applies||
      actual.amount!==(applies?'rgb(112, 48, 84)':'rgb(255, 255, 255)')||actual.single!=='rgb(255, 250, 241)'||
      actual.ribbon!=='rgb(184, 46, 127)'||!actual.aligned||
-     (compactHeading?(!head||!head.label||head.text!=='Koľko stojí deň v škôlke?'||!head.fits||head.size<15||
-       head.lines<1||head.lines>(width>=375?1:2)||width>=640&&Math.abs(head.desktopEdge)>3):!!head))
+     (compactHeading?(!head||!head.label||head.text!==(route==='/'?'Koľko stojí deň v psej škôlke?':'Koľko stojí deň v škôlke?')||!head.fits||head.size<15||
+       head.lines<1||head.lines>(width>=(route==="/"?640:375)?1:2)||width>=640&&Math.abs(head.desktopEdge)>3):!!head))
     throw Error('Pricing art or approved card finish '+route+' '+width+': '+JSON.stringify(actual));
 }
 
 // A fresh context per route keeps this contact journey out of the existing
 // auth, pricing, review, consent and synthetic-submit sequences.
+async function assertHomeEnrollmentDetails(page){
+  const block=page.locator('#prva-navsteva[data-home-enrollment]');
+  const enrollment=block.locator('[data-first-visit-step]');
+  const details=block.locator('[data-home-visit-details] li');
+  if(await enrollment.count()!==3||await details.count()!==3||
+     await block.getByRole('button',{name:'Zistite viac o úvodnej návšteve'}).count()!==0||
+     !await enrollment.nth(1).locator('strong').getByText('Spomeňte aj náročné situácie:',{exact:true}).isVisible()||
+     !await enrollment.nth(1).locator('strong').getByText('Úvodná návšteva je bezplatná.',{exact:true}).isVisible()||
+     !await details.nth(0).getByText('najviac hodinu a pol',{exact:false}).isVisible()||
+     !await details.nth(1).locator('strong').getByText(/prejaví známky agresie, ďalšie návštevy neorganizujeme/).isVisible()||
+     !await details.nth(2).getByText('ako si rezervovať prvý deň',{exact:false}).isVisible())
+    throw new Error('Homepage needs visible truthful-owner, duration, safety and first-booking guidance in its two groups of steps');
+}
 async function assertFirstVisitJourney(browser, engine) {
   const cases=[
     ['/',320,'prva-navsteva','prva-navsteva-form','podmienky'],
@@ -1157,6 +1177,7 @@ async function assertFirstVisitJourney(browser, engine) {
     ['/psia-skolka-pre-steniatka/',320,'puppy-first-visit','puppy-first-visit-form',null],
     ['/psia-skolka-pre-steniatka/',390,'puppy-first-visit','puppy-first-visit-form',null],
     ['/psia-skolka-pre-steniatka/',1440,'puppy-first-visit','puppy-first-visit-form',null],
+    ['/en/dog-daycare-kosice/',320,'en-first-visit','prva-navsteva-form','requirements'],
     ['/en/dog-daycare-kosice/',390,'en-first-visit','prva-navsteva-form','requirements'],
     ['/en/dog-daycare-kosice/',1440,'en-first-visit','prva-navsteva-form','requirements'],
     ['/psia-skolka-kosice/',1440,'lead-first-visit','aria-first-visit-form','lead-requirements'],
@@ -1179,9 +1200,9 @@ async function assertFirstVisitJourney(browser, engine) {
         throw new Error('First-visit consent not limited to necessary '+route+' '+width);
       const section=page.locator('#'+sectionId), target=page.locator('#'+targetId);
       const intro=section.locator('[data-first-visit-intro]');
-      const en=route.startsWith('/en/'), puppy=sectionId==='puppy-first-visit';
+      const en=route.startsWith('/en/'), puppy=sectionId==='puppy-first-visit', home=en||route==='/';
       const heading=await intro.locator('h2').textContent();
-      if(heading!==(en?'Your first visit in 3 steps':'Prvá návšteva v 3 krokoch')||await intro.locator('p br').count()!==(puppy?0:1)||
+      if(heading!==(home?(en?'How do I enrol my dog in daycare?':'Ako prihlásiť psíka do škôlky?'):'Prvá návšteva v 3 krokoch')||await intro.locator('p br').count()!==(puppy||home?0:1)||
         /Ako to funguje|How it works/.test(await intro.textContent())||await section.locator('[data-home-first-visit-notice], [data-home-free-visit]').count()||
         await section.locator('[data-first-visit-step]').count()!==3||await section.locator('[data-first-visit-inline-cta]').count())throw Error('Shared first visit structure '+route);
       if(await target.count()!==1)throw Error('Exactly one inline short enquiry '+route);
@@ -1200,6 +1221,41 @@ async function assertFirstVisitJourney(browser, engine) {
       },{targetId, previousId:puppy?'puppy-gallery':en?'en-benefits':route==='/'?'preco-chvostikovo':route==='/test-aria/'?null:'lead-photo-carousel',
         pricingId:puppy?'puppy-pricing':en?'pricing':route==='/'?'cennik':'lead-pricing',nextId:puppy?'puppy-faq':en?'about':route==='/'?'o-nas':'aria-caretakers'});
       if(!placement)throw Error('Route-specific visit/pricing order and dedicated short enquiry placement '+route);
+      if(home){
+        if(!en)await assertHomeEnrollmentDetails(page);
+        const content=await page.evaluate(({en})=>{
+          const enrollment=document.querySelector('[data-home-enrollment]');
+          const details=enrollment.querySelector('[data-home-visit-details]');
+          const rounds=[...details.querySelectorAll('li')];
+          const day=document.querySelector('[data-home-daycare-day]');
+          const care=document.querySelector('[data-home-care-points]');
+          const intro=document.querySelector('[data-daycare-intro="home"]');
+          const boxes=[...details.querySelectorAll('h3')].map(e=>e.getBoundingClientRect());
+          const price=document.getElementById(en?'pricing':'cennik'), priceHead=price.querySelector('h2');
+          const align=innerWidth<768?boxes[0].top<boxes[1].top&&boxes[1].top<boxes[2].top:Math.max(...boxes.map(b=>b.top))-Math.min(...boxes.map(b=>b.top))<2;
+          const images=[...day.querySelectorAll('li figure img')];
+          const mobileFull=innerWidth>=768||images.every(img=>{
+            const li=img.closest('li'), text=li.querySelector('.daycare-day-copy');
+            return img.getBoundingClientRect().bottom<=text.getBoundingClientRect().top+1&&Math.abs(img.getBoundingClientRect().width-text.getBoundingClientRect().width)<2;
+          });
+          return {intro:intro.nextElementSibling===enrollment&&intro.querySelector('img').getBoundingClientRect().bottom<=intro.querySelector('h2').getBoundingClientRect().top+1&&
+              intro.querySelector('[data-home-daycare-explanation]')&&!/4 mesiacov|four months|Kde nechať/.test(intro.textContent),
+            steps:rounds.length===3&&rounds.every(r=>!!r.querySelector('p strong'))&&/agres|aggress/.test(rounds[1].querySelector('strong').textContent)&&
+              enrollment.querySelector('[data-home-visit-paw-trail]').querySelectorAll('svg').length===8&&
+              /náročné situácie|difficult situations/.test(enrollment.querySelector('[data-first-visit-step="2"] p').textContent),
+            title:details.querySelector('h2').textContent===(en?'What happens at the introductory dog daycare visit?':'Ako prebieha úvodná návšteva v psej škôlke?'),
+            pricing:enrollment.nextElementSibling===price&&price.querySelectorAll('h2').length===1&&price.getAttribute('aria-labelledby')===priceHead.id&&
+              priceHead.textContent===(en?'How much does a day at dog daycare cost?':'Koľko stojí deň v psej škôlke?')&&(en||!!priceHead.closest('[data-dog-speech]')),
+            timeline:care.previousElementSibling.id===(en?'about':'o-nas')&&care.nextElementSibling===day&&images.length===3&&
+              new Set(images.map(el=>el.getAttribute('src'))).size===3&&images.every(img=>img.getAttribute('alt')&&img.loading==='lazy'&&img.width>0),
+            mobileFull,align,noOverflow:document.documentElement.scrollWidth<=innerWidth+2};
+        },{en});
+        if(Object.values(content).some(v=>!v))throw Error('Localized enrollment, semantic pricing H2 and photo timeline '+route+' '+width+': '+JSON.stringify(content));
+        const first=section.locator('[data-first-visit-step="1"] p');
+        if(await first.textContent()!==(en?'Call us or fill in the form.':'Zavolajte nám alebo vyplňte formulár.'))throw Error('Retain first contact entry '+route);
+        const noFee=section.locator('[data-first-visit-step="2"] strong').last();
+        if(await noFee.textContent()!==(en?'The introductory visit is free.':'Úvodná návšteva je bezplatná.'))throw Error('Retain emphasized no-fee visit '+route);
+      }else{
       const copy=await section.locator('[data-first-visit-step="1"] p').allTextContents();
       if(copy.length!==2||copy[0]!== (en?'Call us or fill in the form.':'Zavolajte nám alebo vyplňte formulár.')||!/difficult situations|náročné situácie/.test(copy[1]))throw Error('First contact paragraphs '+route);
       const visitPrice=section.locator('[data-first-visit-step="2"] p');
@@ -1207,6 +1263,7 @@ async function assertFirstVisitJourney(browser, engine) {
       if(!en&&await section.locator('[data-first-visit-step="3"] h3').getByText('Zo psíka sa stane škôlkár',{exact:true}).count()!==1)throw Error('Use Zo psíka on every Slovak first-visit step');
       const nextStep=await section.locator('[data-first-visit-step="3"] p').textContent();
       if(!(en?/book their first day/.test(nextStep):/rezervovať prvý deň/.test(nextStep)))throw Error('Admission follows through to first day '+route);
+      }
       const visuals=await section.locator('[data-first-visit-step]').evaluateAll(steps=>steps.map(step=>{const img=step.querySelector('[data-first-visit-cutout]'),n=step.querySelector('h3 [data-first-visit-number]');return [img?.getAttribute('alt')||'',img?getComputedStyle(img).objectFit:'',img?parseFloat(getComputedStyle(img).borderTopLeftRadius):-1,n?.textContent];}));
       if(visuals.length!==3||!visuals.every(([alt,fit,radius,n],i)=>alt&&fit==='contain'&&radius===0&&n===String(i+1).padStart(2,'0')))throw Error('First visit cutouts without frame and step number in heading '+route);
       const phone=section.locator('[data-first-visit-step="1"] [data-first-visit-phone]');
@@ -1269,7 +1326,7 @@ async function assertFirstVisitJourney(browser, engine) {
             rounded:parseFloat(s.borderRadius)>=20&&outline.getAttribute('fill').startsWith('url(')&&getComputedStyle(img).filter.includes('drop-shadow'),
             tail:(innerWidth>=640?Math.abs(tipY-mouthY)<28:marker.offsetWidth>=10&&Math.abs(tipY-mouthY)<5&&tipX>=silhouetteX-1&&tipX-silhouetteX<8&&parseFloat(s.fontSize)<=13)&&seamFree&&path.endsWith('Z')&&outline.parentElement.querySelectorAll(':scope > path').length===1,
             originalPricing:el.nextElementSibling?.querySelectorAll('[data-home-price-card]').length===2&&!el.querySelector('[data-daycare-visit-hours],[data-pass-attendance]'),
-            ownerCopy:copy.innerText.replace(/\s+/gu,' ').trim()==='Koľko stojí deň v škôlke?'&&Number(getComputedStyle(copy).fontWeight)>=750&&a.width<=(innerWidth>=640?167:150)};
+            ownerCopy:copy.innerText.replace(/\s+/gu,' ').trim()==='Koľko stojí deň v psej škôlke?'&&Number(getComputedStyle(copy).fontWeight)>=750&&a.width<=(innerWidth>=640?167:150)};
         });
         if(Object.values(scene).some(ok=>!ok))throw Error('Dante pricing portrait or bubble '+JSON.stringify(scene));
         const falco=page.locator('#steniatka:has(+ #podmienky)');
@@ -1649,13 +1706,19 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
   if(!['Poľskej 6','Rastislavova','autoumyvárke','12 a 54'].every(value=>locationCopy.includes(value))||locationCopy.includes('bezplatné parkovisko')||!(await page.locator('[data-aria-location-chips]').textContent()).includes('Bezplatné parkovanie'))throw new Error('Campaign location copy or parking chip');
   if(await page.locator('#lead-benefits h2').textContent()!=='Ako sa postaráme o psíka')throw Error('Paid care must replace the existing benefits heading');
   if(await page.locator('#aria-hero-form').isHidden())await openPaidHeroEnquiry(page);
+  // Inspect the Hero from the top, not during the jump that exposes its form.
+  await resetPaidHeroViewport(page);
+  await page.evaluate(()=>document.fonts.ready);
   for(const [width,height] of [[320,720],[360,780],[375,667],[390,740],[430,667],[390,844],[430,932],[768,1024],[1024,768],[1440,900],[1864,891]]) {
     await page.setViewportSize({width,height});
-    await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+    await resetPaidHeroViewport(page);
     await page.waitForTimeout(160);
     await assertPaidHeroSwap(page,width);
     // WebKit can paint the new viewport before the SVG ResizeObserver updates.
-    await page.waitForFunction(()=>Number(document.querySelector('[data-aria-speech] [data-aria-tail]')?.dataset.tipX)<(innerWidth<360?-5:-8),null,{timeout:3500});
+    await page.waitForFunction(()=>scrollY<5&&Number(document.querySelector('[data-aria-speech] [data-aria-tail]')?.dataset.tipX)<(innerWidth<360?-5:-8),null,{timeout:3500}).catch(async cause=>{
+      const state=await page.evaluate(()=>({scrollY,width:innerWidth,minimized:!!document.querySelector('[data-aria-mobile-minimized]'),tip:document.querySelector('[data-aria-speech] [data-aria-tail]')?.dataset.tipX}));
+      throw new Error('Paid Hero leader and tail not settled '+width+'×'+height+': '+JSON.stringify(state),{cause});
+    });
     const fold=await page.evaluate(()=>{
       const box=s=>{
         const node=document.querySelector(s);if(!node)return;
@@ -2308,7 +2371,10 @@ async function assertCompactHomeMenu(page,en) {
   const crop=await page.locator('[data-home-hero-photo] img').evaluateAll(imgs=>imgs.map(img=>getComputedStyle(img).objectPosition));
   if(crop.join('|')!=='50% 0%|50% 50%')throw new Error('Only the collies photo should use the top-biased crop: '+crop.join('|'));
   if(await page.locator('[data-home-hero-phone]').count())throw new Error('Duplicate mobile Hero phone');
-  if(en ? !await page.evaluate(()=>!!(document.querySelector('[data-home-puppy-checker]')?.compareDocumentPosition(document.querySelector('[data-home-pricing-columns]'))&Node.DOCUMENT_POSITION_FOLLOWING)) : await page.locator('#aria-puppy-check').count())throw new Error('EN keeps its inline checker; SK links to the dedicated Puppy route');
+  if(en ? !await page.evaluate(()=>{
+    const checker=document.querySelectorAll('[data-home-puppy-checker]'), pricing=document.querySelector('[data-home-pricing-columns]');
+    return checker.length===1&&!!pricing&&!!(pricing.compareDocumentPosition(checker[0])&Node.DOCUMENT_POSITION_FOLLOWING);
+  }) : await page.locator('#aria-puppy-check').count())throw new Error('EN keeps its inline checker after the earlier prices; SK links to the dedicated Puppy route');
 }
 
 async function openCompactMenu(page,en=false) {
@@ -2955,7 +3021,7 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
         return getComputedStyle(nav).position==='fixed'&&r.left===0&&r.top===0&&r.bottom===innerHeight&&
           nav.matches('[aria-label="Hlavná navigácia"]')&&nav.firstElementChild===button&&b.height>=44&&
           button.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))&&
-          topics[0]?.textContent==='Čo je psia škôlka?'&&topics[1]?.textContent==='Ako to funguje'&&
+          topics[0]?.textContent==='Čo je psia škôlka?'&&topics[1]?.textContent==='Ako prihlásiť psíka'&&
           [...nav.querySelectorAll('ul[aria-label="Produkty"] a')].map(e=>e.getAttribute('href')).join('|')==='/stojan-na-misky-pre-psa|/target-na-cvicenie-pre-psov'&&
           lang.height<=36&&phone?.getAttribute('href')==='tel:+421951069395'&&phone.getBoundingClientRect().bottom<=logo.getBoundingClientRect().top+1;
       });
@@ -2967,7 +3033,7 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
       if(!await pinned())throw Error('Slovak desktop sidebar moved after navigation '+width);
       await page.screenshot({path:path.join(out,'desktop-home-sidebar-'+engine+'-'+width+'.png')});
     }
-    for(const id of ['co-je-psia-skolka','prva-navsteva','cennik','priestory']){
+    for(const id of ['co-je-psia-skolka','prva-navsteva','priebeh-uvodnej-navstevy','cennik','starostlivost','den-v-psej-skolke','priestory']){
       const link=sidebar.locator('a[href$="#'+id+'"]');
       await link.click();
       await page.waitForFunction(id=>location.hash==='#'+id&&document.getElementById(id).getBoundingClientRect().top<240,id);
@@ -3001,7 +3067,7 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
         return nav.getAttribute('aria-label')==='Main navigation'&&getComputedStyle(nav).position==='fixed'&&
           r.left===0&&r.top===0&&r.bottom===innerHeight&&nav.firstElementChild===visit&&visit.getBoundingClientRect().height>=44&&
           getComputedStyle(nav).backgroundRepeat==='no-repeat'&&logo.right<=r.right&&logo.left+logo.width/2>r.left+r.width/2+2&&
-          hrefs.join('|')==='#about|#en-first-visit|#pricing|#spaces|#en-benefits|#care|#more-reviews|#requirements|#aria-puppy-check|#faq'&&
+          hrefs.join('|')==='#en-what-is-daycare|#en-first-visit|#en-introductory-visit|#pricing|#more-reviews|#en-benefits|#about|#care|#en-day-at-daycare|#aria-puppy-check|#requirements|#spaces|#faq'&&
           hrefs.every(h=>document.getElementById(h.slice(1)))&&
           nav.querySelectorAll('[data-language-switch] a').length===2&&!!nav.querySelector('a[href="tel:+421951069395"]')&&
           !nav.querySelector('a[href="/produkty"],a[href="/stojan-na-misky-pre-psa"],a[href="/target-na-cvicenie-pre-psov"]');
@@ -3015,7 +3081,7 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
       await page.screenshot({path:path.join(out,'desktop-home-sidebar-'+engine+'-en-'+width+'.png')});
     }
     const enSidebar=page.locator('[data-home-sidebar="en"]');
-    for(const id of ['pricing','en-first-visit','spaces']){
+    for(const id of ['pricing','en-first-visit','en-what-is-daycare','en-introductory-visit','care','en-day-at-daycare','spaces']){
       const link=enSidebar.locator('a[href$="#'+id+'"]');
       await link.click();
       await page.waitForFunction(id=>location.hash==='#'+id&&Math.abs(document.getElementById(id).getBoundingClientRect().top-8)<16,id);
@@ -3105,7 +3171,7 @@ async function assertPublicContent(browser,engine){
           await checkMap('#aria-mosaic');await checkHealth('#lead-requirements',expected.health);await checkCopy('#aria-hero-form',expected.INQUIRY_TITLE);await checkCopy('#aria-first-visit-form',expected.VISIT_INQUIRY_TITLE);
         }else if(route==='/en/dog-daycare-kosice/'){
           await checkMap('#spaces');await checkHealth('#requirements',expected.englishHealth);
-          if(await page.locator('main > #care + #requirements').count()!==1)throw Error('English care must precede admission');
+          if(await page.locator('main > #about + #care + #en-day-at-daycare').count()!==1||!await page.locator('#en-day-at-daycare ~ #requirements').count())throw Error('English team, care and day timeline must precede admission');
         }else{
           const health=page.locator('#podmienky,#lead-requirements');if(await health.count()===1)await checkHealth('#podmienky,#lead-requirements',expected.health);
         }
@@ -6317,7 +6383,7 @@ async function assertReviewCandidate(browser,engine){
                 return {intro:dog.bottom<=heading.top+1&&Math.abs((dog.left+dog.right-section.left-section.right)/2)<2,
                   hero:rects.length>0&&align(rects.map(r=>r.top))&&rects.every(r=>r.left>=ctaBounds.left&&r.right<=ctaBounds.right-20),
                   rows:steps.length===3&&align(rows('[data-first-visit-number]'))&&align(rows('h3 span:last-child'))&&
-                    align(rows('h3 + div > p:last-child'))&&rows('h3 + div > p:not(:last-child)').length===2&&align(rows('h3 + div > p:not(:last-child)')),
+                    align(rows('h3 + p'))&&rows('h3 + p').length===3,
                   requirement:Math.abs(box(requirement).width-box(requirement.parentElement).width)<2,
                   taxi:card.width>=440&&car.width>=card.width*.47&&car.right<=card.right,
                   viewport:document.documentElement.scrollWidth<=innerWidth+2};
@@ -6397,7 +6463,7 @@ async function assertReviewCandidate(browser,engine){
                   await page.waitForFunction(()=>scrollY<5,null,{timeout:5000});
                 }
                 const layout = await page.evaluate(() => {
-                  const ids=['top','co-je-psia-skolka','prva-navsteva','cennik','recenzie-dalsie','preco-chvostikovo','prva-navsteva-form','o-nas','starostlivost','preco','podmienky','psie-priatelstva','priestory','faq','informujte-sa'];
+                  const ids=['top','co-je-psia-skolka','prva-navsteva','cennik','recenzie-dalsie','preco-chvostikovo','prva-navsteva-form','o-nas','starostlivost','preco','den-v-psej-skolke','podmienky','psie-priatelstva','priestory','faq','informujte-sa'];
                   const nodes=ids.map(id=>document.getElementById(id));
                   const photo=document.querySelector('#o-nas img'), benefits=document.querySelector('#o-nas [data-hero-benefits]');
                   const cutout=document.querySelector('[data-schoolmates-cutout]');
@@ -6449,7 +6515,7 @@ async function assertReviewCandidate(browser,engine){
                       const care=document.getElementById('starostlivost');
                       const gallery=document.querySelector('main > section[aria-label="Fotogaléria zo psiej škôlky Chvostíkovo"]');
                       return !!about && !!care && !!gallery && about.nextElementSibling===care &&
-                        care.nextElementSibling===gallery && gallery.nextElementSibling?.id==='steniatka';
+                        care.nextElementSibling?.id==='den-v-psej-skolke' && care.nextElementSibling.nextElementSibling===gallery && gallery.nextElementSibling?.id==='steniatka';
                     })(),
                     mobileHeroBreathingAndThinCta:innerWidth>=640 || (() => {
                       const section=document.getElementById('top');
@@ -6473,7 +6539,7 @@ async function assertReviewCandidate(browser,engine){
                     sidebarExplore:innerWidth<1024||document.querySelector('[data-home-sidebar] a[href="/#co-je-psia-skolka"]')?.textContent==='Čo je psia škôlka?',
                     desktopFormClosed:innerWidth<1024||!document.querySelector('#home-hero-inline-form,[data-home-hero-desktop-form]'),
                     friendshipInline:!!document.querySelector('[data-home-friendship-form] #home-friendship-application')&&!document.getElementById('zaujem-po-priatelstvach')&&!document.querySelector('#preco button')&&!!document.querySelector('#starostlivost #preco'),
-                    firstVisitUsesOneFreeStatement:!document.querySelector('#prva-navsteva [data-home-free-visit]')&&document.querySelector('#prva-navsteva [data-first-visit-step="2"]').querySelector('p > strong')?.textContent==='Úvodná návšteva je bezplatná.',
+                    firstVisitUsesOneFreeStatement:!document.querySelector('#prva-navsteva [data-home-free-visit]')&&document.querySelector('#prva-navsteva [data-first-visit-step="2"]').querySelector('p > strong:last-child')?.textContent==='Úvodná návšteva je bezplatná.',
                     decorativePawsClearHeading:(()=>{const title=document.querySelector('#preco-chvostikovo h2').getBoundingClientRect();const layer=document.querySelector('#preco-chvostikovo [data-review-reasons-paws]');return !!layer?.closest('[data-schoolmates-frame]')&&layer.getBoundingClientRect().top>=title.bottom;})(),
                     pricing:cards.length===2 && Math.abs(cards[0].top-cards[1].top)<2 && Math.abs(cards[0].bottom-cards[1].bottom)<2 && cards[1].left>=cards[0].right+7 &&
                       [...document.querySelectorAll('#cennik [data-daycare-price-cta]')].length===2 &&
@@ -6528,7 +6594,7 @@ async function assertReviewCandidate(browser,engine){
                         visible(sidebar.querySelector('[data-sidebar-contact][aria-haspopup="dialog"]'))&&
                         sidebar.querySelector('[data-sidebar-home]')?.getAttribute('href')==='/'&&
                         hrefs(sidebar.querySelectorAll('.chv-sidebar-scroll > ul:first-of-type a'))===
-                          '/#co-je-psia-skolka|/#prva-navsteva|/#cennik|/#priestory|/#o-nas|/#recenzie-dalsie|/#podmienky|/#steniatka|/#faq'&&
+                          '/#co-je-psia-skolka|/#prva-navsteva|/#priebeh-uvodnej-navstevy|/#cennik|/#recenzie-dalsie|/#preco-chvostikovo|/#o-nas|/#starostlivost|/#den-v-psej-skolke|/#steniatka|/#podmienky|/#priestory|/#faq'&&
                         hrefs(sidebar.querySelectorAll('ul[aria-label="Produkty"] a'))===
                           '/stojan-na-misky-pre-psa|/target-na-cvicenie-pre-psov';
                     })(),
@@ -6557,7 +6623,7 @@ async function assertReviewCandidate(browser,engine){
                     earlyVisitAndAdmissionOrder:document.getElementById('top').contains(document.getElementById('recenzie')) && document.querySelector('main > #top + nav[data-home-sidebar] + nav[data-home-dock] + #co-je-psia-skolka + #prva-navsteva, main > #top + nav[data-home-sidebar] + nav[data-home-dock] + #home-hero-interest + #co-je-psia-skolka + #prva-navsteva')?.id==='prva-navsteva' &&
                       document.querySelector('#prva-navsteva + #cennik')?.id==='cennik' &&
                       document.querySelector('#steniatka + #podmienky')?.id==='podmienky' &&
-                      !!document.querySelector('#o-nas + #starostlivost + section[aria-label^="Fotogaléria"]') &&
+                      !!document.querySelector('#o-nas + #starostlivost + #den-v-psej-skolke + section[aria-label^="Fotogaléria"]') &&
                       document.getElementById('podmienky').nextElementSibling?.id==='psie-priatelstva' &&
                       document.getElementById('psie-priatelstva').nextElementSibling?.id==='priestory' &&
                       document.getElementById('priestory').nextElementSibling?.id==='faq',
@@ -7551,19 +7617,7 @@ async function assertReviewCandidate(browser,engine){
             await productPage.locator('.mobile-dock[data-hydrated="true"]').waitFor({ state: 'attached' });
             const homeConsent = productPage.getByRole('button', { name: 'Len nevyhnutné', exact: true });
             if (await homeConsent.isVisible()) await homeConsent.click();
-            // Canonical first-visit details now live in three always-visible
-            // steps. Verify the adaptation copy, truthful-owner emphasis and
-            // absence of the former duplicate disclosure instead of clicking
-            // a deliberately deleted button.
-            const intro = productPage.locator('#prva-navsteva');
-            const introSteps = intro.locator('[data-first-visit-step]');
-            if (await introSteps.count() !== 3 ||
-                await intro.getByRole('button', { name: 'Zistite viac o úvodnej návšteve' }).count() !== 0 ||
-                !await introSteps.nth(0).locator('strong').getByText('náročné situácie, nielen to dobré').count() ||
-                !await introSteps.nth(1).getByText('najviac hodinu a pol',{exact:false}).count() ||
-                !await introSteps.nth(2).getByText('zapíšeme ho do škôlky',{exact:false}).count()) {
-              throw new Error('Three first-visit steps must visibly cover the free visit, admission and truthful owner details without duplicate FAQ');
-            }
+            await assertHomeEnrollmentDetails(productPage);
             const careToggle = productPage.locator('#faq').getByRole('button', { name: 'Ako zabezpečujete bezpečnosť psíkov v škôlke?', exact: true });
             if (await careToggle.count() !== 1 || await productPage.locator('#starostlivost').getByRole('button', { name: /Ako dbáme na bezpečnosť|Hrajú sa psíkovia/ }).count()) {
               throw new Error('Safety and daily-rhythm FAQ must live in the single homepage FAQ, not Care');

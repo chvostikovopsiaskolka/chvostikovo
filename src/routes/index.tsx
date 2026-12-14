@@ -1,3 +1,4 @@
+import { HomeEnrollment, HomeDaycareCare, HomeDaycareDay } from "@/components/site/HomeDaycareSections";
 import "@/components/site/home-tablet.css";
 import "@/components/site/home-desktop-sidebar.css";
 import { DaycareIntro } from "@/components/site/DaycareIntro";
@@ -7,8 +8,8 @@ import { Header } from "@/components/site/Header";
 import { Hero } from "@/components/site/Hero";
 import { Gallery } from "@/components/site/Gallery";
 import { ReviewReasons, Reviews } from "@/components/site/Reviews";
-import { Care, About, Partners, FriendshipApplication } from "@/components/site/Story";
-import { Requirements, FirstVisit, FirstVisitInlineForm, Pricing, Faq, HOME_PRIMARY_FAQ } from "@/components/site/Info";
+import { About, Partners, FriendshipApplication } from "@/components/site/Story";
+import { Requirements, FirstVisitInlineForm, Pricing, Faq, HOME_PRIMARY_FAQ } from "@/components/site/Info";
 import { UsefulInfo } from "@/components/site/UsefulInfo";
 import { ProductSection } from "@/components/site/ProductSection";
 import { PhotoStrip } from "@/components/site/PhotoStrip";
@@ -84,13 +85,14 @@ function Index() {
         <VisitDraftProvider><Hero /></VisitDraftProvider>
         <Header desktopHome />
         <DaycareIntro />
-        <FirstVisit />
+        <HomeEnrollment />
         <Pricing interestMode homeLayout />
         <Reviews variant="after-pricing" reviewGroup="lower" />
         <ReviewReasons variant="home" withVideo showCta={false} />
         <FirstVisitInlineForm narrowDesktop monty sharedVisit />
         <About homeLayout />
-        <Care showEmbeddedFriendship={false} showInterest={false} showContextFaq={false} homeCombined />
+        <HomeDaycareCare />
+        <HomeDaycareDay />
         <DaycarePhotoCarousel />
         <HomePuppyPerspective />
         <Requirements homeCards contactSource="home_requirements_interest" />

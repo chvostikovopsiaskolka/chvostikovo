@@ -299,6 +299,16 @@ console.log("[seo] PASS: product sitemap + canonical + original photos + recipro
 }
 
 const enHome = fs.readFileSync("dist/client/en/dog-daycare-kosice/index.html","utf8");
+for (const [markup, priceHeading, visitHeading] of [
+  [homeHtml, "Koľko stojí deň v psej škôlke?", "Ako prebieha úvodná návšteva v psej škôlke?"],
+  [enHome, "How much does a day at dog daycare cost?", "What happens at the introductory dog daycare visit?"],
+]) {
+  const h2 = [...markup.matchAll(/<h2\b([^>]*)>([^<]*)<\/h2>/gu)];
+  assert(h2.filter(([, attr, title]) => attr.includes('id="home-pricing-title"') && title === priceHeading).length === 1,
+    "The price question must be one real H2 in prerendered HTML: " + priceHeading);
+  assert(h2.some(([, , title]) => title === visitHeading), "Introductory visit must be its own prerendered H2: " + visitHeading);
+}
+
 assert(/<html[^>]+lang="en"/.test(enHome) && enHome.includes("Dog daycare in Košice"), "English prerender content/language missing");
 assert(!enHome.includes('content="noindex'), "EN must stay indexable");
 for (const html of [homeHtml,enHome]) {

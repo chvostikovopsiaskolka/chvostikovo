@@ -19,9 +19,10 @@ const highlights = [
   ["stredné a veľké psíky", "šteniatka od 4 mesiacov"],
 ] as const;
 
-export function DaycareIntro({ campaign = false }: { campaign?: boolean }) {
+export function DaycareIntro({ campaign = false, language = "sk" }: { campaign?: boolean; language?: "sk" | "en" }) {
+  const en = language === "en" && !campaign;
   return (
-    <section id={DAYCARE_INTRO_ID} data-daycare-intro={campaign ? "campaign" : "home"} aria-labelledby="daycare-intro-heading"
+    <section id={en ? "en-what-is-daycare" : DAYCARE_INTRO_ID} data-daycare-intro-en={en || undefined} data-daycare-intro={campaign ? "campaign" : "home"} aria-labelledby="daycare-intro-heading"
       className="daycare-intro scroll-mt-24 border-t border-[#f3e8e1] bg-[#fffaf6] px-[18px] sm:px-8">
       <div className="daycare-intro__layout">
         <div className="daycare-intro__title">
@@ -30,11 +31,11 @@ export function DaycareIntro({ campaign = false }: { campaign?: boolean }) {
             {campaign ? (
               <><span className="daycare-intro__accent">Miesto, ktoré si</span>{" "}<span>váš psík zamiluje</span></>
             ) : (
-              <><span className="daycare-intro__line"><span className="daycare-intro__accent">{DAYCARE_TAGLINE_FIRST}</span>{" váš psík za"}</span>{" "}<span className="daycare-intro__line">kamošmi do škôlky</span></>
+              en ? "What is dog daycare?" : "Čo je psia škôlka?"
             )}
           </h2>
         </div>
-        <ul role="list" className="daycare-intro__points m-0 list-none text-[15px] leading-[1.44] text-[#392d36] sm:text-[17px]">
+        {campaign ? <ul role="list" className="daycare-intro__points m-0 list-none text-[15px] leading-[1.44] text-[#392d36] sm:text-[17px]">
           {points.map(([label, copy], index) => {
             const phrases: readonly string[] = highlights[index] ?? [];
             return (
@@ -49,7 +50,10 @@ export function DaycareIntro({ campaign = false }: { campaign?: boolean }) {
               </li>
             );
           })}
-        </ul>
+        </ul> : <p data-home-daycare-explanation className="mx-auto mt-3 max-w-[42rem] text-[15px] leading-relaxed text-[#392d36] sm:text-[17px]">
+          {en ? <>Chvostíkovo is a <strong>daytime dog daycare in Košice</strong> for medium and large dogs, including puppies. Drop your dog off in the morning and pick them up in the afternoon. Unlike at a dog hotel, dogs don’t stay overnight.</>
+            : <>Chvostíkovo je <strong>denná škôlka v Košiciach</strong> pre stredné a veľké psy vrátane šteniatok. Ráno psíka privediete, popoludní si ho vyzdvihnete. Na rozdiel od psieho hotela u nás neprespáva.</>}
+        </p>}
       </div>
     </section>
   );
