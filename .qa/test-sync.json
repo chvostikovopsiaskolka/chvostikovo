@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "78e5390fc4b50e77e98c41783d2834ebe2453d5e",
-  "fingerprint": "68dafe89f824b510fdfcedb59227be939cedfecde1f6e719a2d975ca18e95090",
+  "fingerprint": "48cf628e71b9071f5a0f435ede963cc7178de4bcc5ed3d0b0dec1e78595d83f5",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared public About removes duplicated badge row in SK and EN; approved SK updates add the full copy, three responsive cutouts, and a text-only ordered timeline. Paid content and conversion flow stay intact.",
@@ -20,7 +20,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "a8100ee752c30cb7cfd658973cd638645df3e77b05b0116e0e461ad9bfb4aa61",
+      "digest": "6671cfe7223a036a49b2d94ff66691d92cf631a5faf0dc8b0cb26d231931db27",
       "status": "updated",
       "approvedContract": "Keep existing About substance, add owner introduction above photos, compact SK timeline, show authentic care cutouts and remove only redundant About badges.",
       "securityPreserved": true,
@@ -29,7 +29,7 @@
         {
           "scenario": "About and trust layout",
           "before": "Homepage badge row sat under the photos and the older trust line introduced the body.",
-          "after": "No redundant badge row. The full introduction comes first, photos next, then the experience and trust box before certificates."
+          "after": "No redundant badge row. The full introduction comes first, photos next, then the experience and trust box before certificates. Reading order in HTML also matches the visible order for keyboard and assistive technology."
         },
         {
           "scenario": "SK timeline and responsive care cutouts",

@@ -6511,7 +6511,7 @@ async function assertReviewCandidate(browser,engine){
                     tickerAbsent:!document.querySelector('main .info-ticker-track'),
                     redundantBadgesAbsent:!document.querySelector('#o-nas [data-hero-benefits], #top [data-hero-benefits]'),
                     bottomInquiry:document.querySelector('#kontakt #informujte-sa [data-lead-step-form]') && !document.querySelector('#kontakt [data-long-form]') && document.querySelector('#informujte-sa [data-monty-visit-title]')?.textContent==='Bezplatná úvodná návšteva' && !document.querySelector('#informujte-sa [data-lead-form-shell] [data-lead-form-intro]'),
-                    aboutWidth:(()=>{const copy=document.querySelector('#o-nas [data-about-expanded]').getBoundingClientRect();const pictures=document.querySelector('#o-nas [data-about-expanded]').parentElement.nextElementSibling.getBoundingClientRect();return Math.abs(copy.width-pictures.width)<2;})(),
+                    aboutWidth:(()=>{const copy=document.querySelector('#o-nas [data-about-expanded]').getBoundingClientRect();const pictures=document.querySelector('#o-nas img').parentElement.getBoundingClientRect();return Math.abs(copy.width-pictures.width)<2;})(),
                     forms:['informujte-sa','prva-navsteva-form'].every(id=>document.getElementById(id)?.querySelector('[data-lead-step-form]')),
                     uniqueFields:inputs.length===new Set(inputs).size,
                     cutout:!!cutout && cutout.complete && cutout.naturalWidth>0,
@@ -6591,6 +6591,7 @@ async function assertReviewCandidate(browser,engine){
                       getComputedStyle(aboutText).textAlign==='left' && parseFloat(getComputedStyle(aboutText).fontSize)===16 && aboutText.getBoundingClientRect().width<=812,
                     aboutNoOrphan:(()=>{const node=aboutText?.querySelector('p')?.lastChild;if(node?.nodeType!==Node.TEXT_NODE)return false;const words=[...node.textContent.matchAll(/\S+/g)].slice(-2);if(words.length!==2)return false;const tops=words.map(word=>{const range=document.createRange();range.setStart(node,word.index);range.setEnd(node,word.index+word[0].length);return range.getBoundingClientRect().top;});return Math.abs(tops[0]-tops[1])<2;})(),
                     aboutStack:!!photo && !!aboutIntro && !!aboutText && aboutHeading.getBoundingClientRect().bottom<=aboutIntro.getBoundingClientRect().top+2 &&
+                      !!(aboutIntro.compareDocumentPosition(photo)&Node.DOCUMENT_POSITION_FOLLOWING) && !!(photo.compareDocumentPosition(aboutText)&Node.DOCUMENT_POSITION_FOLLOWING) &&
                       aboutIntro.getBoundingClientRect().bottom<=photo.getBoundingClientRect().top+2 &&
                       photo.getBoundingClientRect().bottom<=aboutText.getBoundingClientRect().top+2 &&
                       ['Adriana a Marek','írskych vlkodavov','weimarského stavača','ruského barzoja'].every(term=>aboutIntro.textContent.includes(term)) &&

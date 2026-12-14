@@ -268,6 +268,31 @@ export function Why() {
 export function About({ language = "sk", homeLayout = false }: { language?: "sk" | "en"; homeLayout?: boolean }) {
   const isEnglish = language === "en";
 
+  const teamPhotos = (
+        <div className={homeLayout ? "order-1 mx-auto w-full max-w-[810px] space-y-4" : "space-y-4"}>
+          <img
+            src={teamPhoto}
+            alt={isEnglish ? "The owners of Chvostíkovo dog daycare with their dogs" : "Majitelia psej škôlky Chvostíkovo so svojimi psíkmi"}
+            loading="lazy"
+            className="h-60 w-full rounded-4xl object-cover shadow-card sm:h-72 lg:h-80"
+          />
+          <div className="grid grid-cols-2 gap-3">
+            <img
+              src={dogsPair}
+              alt={isEnglish ? "Our Irish Wolfhounds" : "Naši psíci – írske vlkodavy"}
+              loading="lazy"
+              className="h-36 w-full rounded-3xl object-cover shadow-card sm:h-44"
+            />
+            <img
+              src={GARDEN_PHOTO}
+              alt={isEnglish ? "Our dogs relaxing in the garden" : "Naši psíci oddychujú v záhrade"}
+              loading="lazy"
+              className="h-36 w-full rounded-3xl object-cover shadow-card sm:h-44"
+            />
+          </div>
+        </div>
+  );
+
   return (
     <section id={isEnglish ? "about" : "o-nas"} className="relative scroll-mt-24 overflow-hidden py-12 sm:py-16">
       <SectionAmbientPaws />
@@ -280,6 +305,7 @@ export function About({ language = "sk", homeLayout = false }: { language?: "sk"
         {homeLayout && !isEnglish && <p data-about-intro className="order-none mx-auto w-full max-w-[810px] text-left leading-relaxed text-forest/85 [text-wrap:pretty]">
           <strong className="font-extrabold text-forest">Ahojte, sme Adriana a Marek.</strong> Doma máme štyroch psíkov: dvoch írskych vlkodavov, jedného weimarského stavača a jedného ruského barzoja. Z lásky k psom a zvieratám sme v Košiciach vytvorili miesto, kam by sme aj my s pokojom zverili vlastných psíkov. Tak vznikla psia škôlka Chvostíkovo.
         </p>}
+        {homeLayout && !isEnglish && teamPhotos}
         <div className={homeLayout ? "order-2 mx-auto w-full max-w-[810px]" : ""}>
           {!homeLayout && <>
           <span className="font-display text-sm font-semibold tracking-wide text-coral uppercase">
@@ -342,28 +368,7 @@ export function About({ language = "sk", homeLayout = false }: { language?: "sk"
           )}
         </div>
 
-        <div className={homeLayout ? "order-1 mx-auto w-full max-w-[810px] space-y-4" : "space-y-4"}>
-          <img
-            src={teamPhoto}
-            alt={isEnglish ? "The owners of Chvostíkovo dog daycare with their dogs" : "Majitelia psej škôlky Chvostíkovo so svojimi psíkmi"}
-            loading="lazy"
-            className="h-60 w-full rounded-4xl object-cover shadow-card sm:h-72 lg:h-80"
-          />
-          <div className="grid grid-cols-2 gap-3">
-            <img
-              src={dogsPair}
-              alt={isEnglish ? "Our Irish Wolfhounds" : "Naši psíci – írske vlkodavy"}
-              loading="lazy"
-              className="h-36 w-full rounded-3xl object-cover shadow-card sm:h-44"
-            />
-            <img
-              src={GARDEN_PHOTO}
-              alt={isEnglish ? "Our dogs relaxing in the garden" : "Naši psíci oddychujú v záhrade"}
-              loading="lazy"
-              className="h-36 w-full rounded-3xl object-cover shadow-card sm:h-44"
-            />
-          </div>
-        </div>
+        {(!homeLayout || isEnglish) && teamPhotos}
       </div>
 
       <SafetyCertificates language={language} homeLayout={homeLayout} />
