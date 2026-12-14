@@ -35,7 +35,8 @@
 .lead-brand-live [data-daycare-intro-in-hero] {
   margin-block-start: 4px;
   padding-block: 12px 18px;
-  background: #fffaf6;
+  background: transparent;
+  border-color: transparent;
 }
 .lead-brand-live [data-daycare-intro-in-hero] .daycare-intro__layout {
   display:block;
@@ -50,4 +51,66 @@
 }
 .lead-brand-live [data-daycare-intro-in-hero] .daycare-intro__points > li {
   padding-block: 8px;
+}
+
+/* Put the explanation over the existing Hero paw trail without an opaque slab. */
+.lead-brand-live [data-daycare-intro-in-hero] .daycare-intro__points {
+  background: rgb(255 255 255 / .50);
+  border-color: rgb(124 62 103 / .12);
+  backdrop-filter: blur(1px);
+}
+.lead-brand-live [data-daycare-intro-in-hero] .daycare-intro__label,
+.lead-brand-live [data-daycare-intro-in-hero] #daycare-intro-heading {
+  margin: 0 0 4px;
+  color: #692050;
+  text-align: start;
+  font-size: clamp(17px, 4.8vw, 22px) !important;
+  font-weight: 850 !important;
+  line-height: 1.18;
+  letter-spacing: -.025em;
+  white-space: normal !important;
+}
+
+/* Global desktop scroll-padding already reserves 88 px; do not reserve it twice. */
+@media (min-width: 640px) {
+  .lead-brand-live [data-paid-single-visit] [data-paid-hero-inline] {
+    scroll-margin-top: 24px;
+  }
+}
+
+/* The one photo rail retains its edge-to-edge swipe area within the compact location section. */
+.lead-brand-live #aria-mosaic #lead-photo-carousel {
+  width: 100vw;
+  margin-inline-start: calc(50% - 50vw);
+}
+
+/* A compact paid journey: retain the photos, proof and controls, not large section gaps. */
+@media (max-width: 639px) {
+  .lead-brand-live #aria-caretakers #aria-about > div > div:first-child > img {
+    height: clamp(150px, 44vw, 190px);
+  }
+  .lead-brand-live #aria-caretakers [data-safety-certificates] {
+    margin-top: 1.25rem;
+  }
+  .lead-brand-live #aria-caretakers [data-safety-certificates] > div {
+    gap: .75rem;
+    padding-block: 1rem;
+  }
+  .lead-brand-live #aria-caretakers [data-safety-diplomas] img {
+    max-width: 6rem;
+  }
+  .lead-brand-live [data-lead-benefits] > article > img {
+    aspect-ratio: 1;
+    max-height: 9rem;
+  }
+  .lead-brand-live #aria-mosaic [data-gesture-track="photos"] button {
+    max-height: 16rem;
+  }
+}
+
+@media (max-width: 639px) {
+  /* The consolidated form is still a below-Hero section boundary. */
+  .lead-brand-live [data-marketing-section-rhythm] > [data-paid-single-visit] {
+    border-block-start: var(--marketing-section-edge, 12px) solid transparent;
+  }
 }

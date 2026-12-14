@@ -1,55 +1,66 @@
 {
   "version": 2,
-  "base": "95c63c08cecbf833a4aeb5e55ab5a323a396f451",
-  "fingerprint": "cf339c0d760171c168a5b0d0c25e937afcc52128882de584488799fdc56ae5b4",
+  "base": "8c9a356a83cad30ced2b1ab0394c8a40efd6215a",
+  "fingerprint": "c3e65d9d2e0ff26a79929fa9687f6fe4b54549ff0a53f93be9c96fc3443e5e15",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Slovak HOME mobile hierarchy, reporting and reassurance copy, three owned care photos, daily timeline and responsive navigation. Shared components/tests retain both required public web gates. Correct mobile Dante tail clearance under the same geometry regression rather than relaxing it.",
+  "scopeEvidence": "Shorter paid page only. Both reviews, pricing, consent, attribution and conversion remain; shared requirements and promo structure require full runtime and form checks.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
     "snapshotSha": "e2ff9772a9bf84c11bc8684a32c1783b7daa40c6",
-    "route": "CHV-HERO",
+    "route": "CHV-FORM-UI",
     "applied": [
       {
-        "reference": "HERO-MOBILE-01 / QA-SCOPE-01 / CHV Web and UX",
-        "decision": "Keep the approved mobile dock and H2, reuse real enrollment cutouts and the existing timeline; align menu anchors and check narrow widths, without changing English, paid/puppy content, customer application, consent or tracking."
+        "reference": "QA-SCOPE-01 / CHV Web and UX / Lead form journey",
+        "decision": "Keep original event sources and functional form path with one real Monty form; use shared journey with route-specific branches, preserve both reviews, and keep both required release checks."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "49cfd15a7935495e942fe8a99414099954447936cb95b3f3218344668a4cdb0a",
+      "digest": "c13bea8e82d5cc3c223b23c6d08df3cba284a88946433ff369af384cd16bce65",
       "status": "updated",
-      "approvedContract": "Approved SK HOME follow-up: enrollment dogs above headings and compact Dante H2; three new care photos, no fixed arrival badge, safety and owner contact copy; mobile and desktop navigation match real sections.",
+      "approvedContract": "One visible Monty form under FAQ, paid compact section order, original CTA tracking, both existing reviews and unchanged other routes.",
       "securityPreserved": true,
-      "evidence": "Exact production build and DOM readback pass; focused Chromium at 320/390/820/1440, WebKit at 320/390 include real dock click under necessary consent. Full remote runtime and form tests remain required. Both browser logs pinned the initial failure to tail geometry; direct geometry checks at 320 and 390 show the fixed angle and silhouette clearance in both engines.",
+      "evidence": "Focused previous exact candidate passed paid order and actual M product dialog in Chromium and WebKit at 390/1440. Required CI will test exact combined tree.",
       "assertions": [
         {
-          "scenario": "Mobile visit and pricing",
-          "before": "Small dog images were to the side and Dante pricing H2 wrapped.",
-          "after": "Original dogs sit above their headings, visit blocks are separated, and Dante H2 fits one readable line."
+          "scenario": "Short paid progression and enquiry",
+          "before": "Hero disclosed a separate inline form, other interactions could open a second form.",
+          "after": "A single visible Monty form below FAQ is reached from the existing paid CTA controls. Confirm completion, consent and preserved source."
         },
         {
-          "scenario": "Care, daily timeline and More menu",
-          "before": "Care had no photos, calendar-like arrival badges and shallow mobile timeline crops.",
-          "after": "Three provided care photos, approved safety and owner contact, one About callout and no fixed badges; menu links to timeline without duplicating Cenník."
+          "scenario": "Compact first visit without changing organic routes",
+          "before": "Paid displayed the longer first-visit cards and embedded puppy checker.",
+          "after": "Paid uses a short enrolment block and FAQ links to the organic puppy checker. Preserve HOME/EN route-specific card and back-navigation assertions."
+        },
+        {
+          "scenario": "Mobile spacing before Monty",
+          "before": "The gate targeted the former standalone first-visit form.",
+          "after": "The new direct-child Monty wrapper must have the same 12 px mobile section separator, independent of Hero and dock."
+        },
+        {
+          "scenario": "Second paid review deck progression",
+          "before": "Older fixture expected care/gallery immediately after lower deck.",
+          "after": "Approved consecutive short path keeps pricing, reviews, enrollment, team, care, conditions, spaces, FAQ and the sole Monty while preserving organic review order."
         }
       ],
       "retained": [
-        "Booking and form guards, viewport coverage, consent, mobile nav, reviews and preserved English page."
+        "Both reviews as well as approved pricing, Aria, consent persistence, real form data shape, and source attribution. No real form submission.",
+        "Verified homepage hierarchy and strict narrow Dante tail geometry from #782."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Existing viewport-specific contexts and static build; no real form submissions."
+        "evidence": "Browser contexts isolate each route and viewport; network form requests and tracking are fixture-controlled."
       }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "37500feebe10e83c3dc6d00e2dc1cca35057bc3bcba89611f0c3b3194b7fe9e9",
       "status": "current",
-      "evidence": "All 16 exact-diff public web impact unit tests pass; no selector change."
+      "evidence": "All 16 exact-diff public web impact unit tests pass; paid functional change retains full required gates."
     }
   ]
 }

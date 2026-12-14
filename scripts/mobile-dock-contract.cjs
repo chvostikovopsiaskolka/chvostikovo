@@ -300,7 +300,7 @@ const paidLeadCurrent = read("src/routes/test-aria.tsx");
 const ariaGuideCurrent = read("src/components/site/AriaLeadAssistant.tsx");
 const storyCurrent = read("src/components/site/Story.tsx");
 assert(!paidLeadCurrent.includes('data-aria-lead-hero-cta') &&
-       paidLeadCurrent.includes('<FaqList items={LEAD_FAQ}') &&
+       paidLeadCurrent.includes('<FaqList items={LEAD_FAQ.map(') &&
        paidLeadCurrent.includes('const conditionsSection') &&
        !paidLeadCurrent.includes('lead_landing_hero_aria_cta') &&
        !paidLeadCurrent.includes('Spoznajte našu škôlku') &&
@@ -320,7 +320,7 @@ assert(!paidLeadCurrent.includes('data-aria-lead-hero-cta') &&
        paidLeadCurrent.includes('data-lead-inline-card') &&
        paidLeadCurrent.includes('data-aria-hero-form-dogs') &&
        paidLeadCurrent.includes('ariaPreview={!isLiveLead}') &&
-       paidLeadCurrent.includes('space-y-4 text-left') &&
+       paidLeadCurrent.includes('onContactInterest={(label) => goToPaidForm(') &&
        paidLeadCurrent.includes('<SafetyCertificates homeLayout />') &&
        ariaGuideCurrent.includes('onRevealInlineForm') &&
        css.includes('.lead-brand-live [data-aria-dock]') &&
@@ -351,8 +351,8 @@ const ariaMosaicCurrent = read("src/components/site/AriaMosaicGallery.tsx");
 const campaignStart = paidLeadCurrent.indexOf('{isLiveLead ? <>\n          <div data-paid-hero-reviews>{upperLeadReviews}</div>\n          {pricingSection}');
 assert(campaignStart >= 0, 'Paid LEAD moved upper reviews must immediately precede pricing');
 const campaignOrder = paidLeadCurrent.slice(campaignStart);
-assert(campaignOrder.includes('<AriaMosaicGallery paidLead />') &&
-       campaignOrder.indexOf('{benefitsSection}') < campaignOrder.indexOf('<AriaMosaicGallery paidLead />') &&
+assert(campaignOrder.includes('<AriaMosaicGallery paidLead>{leadPhotoGallery}</AriaMosaicGallery>') &&
+       campaignOrder.indexOf('{benefitsSection}') < campaignOrder.indexOf('<AriaMosaicGallery paidLead>{leadPhotoGallery}</AriaMosaicGallery>') &&
        ariaMosaicCurrent.includes('GALLERY.slice(0, 8)') &&
        ariaMosaicCurrent.includes('w_1600,h_1600,al_c,q_92,enc_auto') &&
        ariaMosaicCurrent.includes('w_900,h_900,al_c,q_85,enc_auto') &&
@@ -385,17 +385,17 @@ assert(hero.includes('<Reviews variant="hero" language={language} manualPairs re
        english.includes('data-lead-form-intro tabIndex={-1} className="font-display text-center') &&
        read('src/components/site/AriaGuidedChat.tsx').includes('trackingSource={formPrefix + "_interest"} questionInHeading compact chatReceipt') &&
        paid.includes('<MontyContact placement="paid-hero" />') && !paid.includes('data-lead-form-intro className="sr-only"') &&
-       paid.includes('data-paid-hero-inline') && paid.includes('{heroFormSection}</div>') &&
-       paidLeadCurrent.includes('<DaycareIntro campaign inHero />\n              <div data-aria-lead-form-spacing') &&
+       paid.includes('data-paid-hero-inline') && paid.includes('data-paid-single-visit') && paid.includes('target.focus({ preventScroll: true })') &&
+       paidLeadCurrent.includes('<DaycareIntro campaign inHero />') && !paidLeadCurrent.includes('data-aria-lead-form-spacing') &&
        paidLeadCurrent.includes('</section>\n\n        {isLiveLead ? <>\n          <div data-paid-hero-reviews>{upperLeadReviews}</div>\n          {pricingSection}') &&
        campaignOrder.indexOf('{pricingSection}') < campaignOrder.indexOf('<Reviews variant="after-pricing" reviewGroup="lower" />') &&
-       campaignOrder.includes('{leadPhotoGallery}\n          {firstVisitSection}') &&
-       campaignOrder.indexOf('<Reviews variant="after-pricing" reviewGroup="lower" />') < campaignOrder.indexOf('{leadPhotoGallery}') &&
+       campaignOrder.includes('{paidEnrollment}\n          {caretakersSection}\n          {benefitsSection}') &&
+       campaignOrder.indexOf('<Reviews variant="after-pricing" reviewGroup="lower" />') < campaignOrder.indexOf('{leadPhotoGallery}</AriaMosaicGallery>') &&
        paidLeadCurrent.includes('<Reviews variant="lead" reviewGroup="upper" />') &&
        english.includes('<HomeEnrollment language="en" />\n      <Pricing interestMode homeLayout language="en" />\n      <Reviews variant="after-pricing" language="en" reviewGroup="lower" />') &&
-       paid.includes('hidden={!paidHeroFormOpen}') &&
-       campaignOrder.includes('{firstVisitSection}\n          {paidVisitForm}\n          {caretakersSection}'),
-       "Compact campaign enquiry follows the Hero explanation and reviews follow the Hero; pricing and photos keep the approved order");
+       !paid.includes('hidden={!paidHeroFormOpen}') &&
+       campaignOrder.includes('{campaignFaqSection}\n          {paidVisitForm}'),
+       "One paid enquiry follows FAQ. Hero opens it, both review decks remain, and the TEST enquiry remains separate.");
 assert(leadContact.includes('data-visit-dog-name') && leadContact.includes('name="pes"') &&
        leadContact.includes('name="telefon"') && leadContact.includes('name="plemeno"') && !leadContact.includes('name="meno"') &&
        !leadContact.includes('name="email"') &&
