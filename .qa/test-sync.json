@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "4887633e181b66d09988d1f8982715573414a7ef",
-  "fingerprint": "2ed3cbdf34b96fe6585902c429004b59ee3c7cdd64727a1b4b527eb2c870f5ac",
+  "fingerprint": "11b7a4ebbbba85ed51bf955631599942d5ed2c480abe13c62160160af2140784",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Bella-scoped presentation and menu in customer-design, and existing browser fixture. Shared app.js adds optional pilot calendar state markup without changing reservation eligibility. Entry and worker changes normalize to release stamps. Preserve all required checks and fail-closed fallback.",
@@ -147,15 +147,15 @@
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
       "status": "updated",
-      "digest": "5d0a6bc2ff15761899c2609b639238f4ce70407e9448fc23e6cd0546ea103b10",
-      "evidence": "Verify stacked reservations, actual pass data in the badge, anonymous classmate privacy, one pending status and only Storno, existing approved taxi, labelled closed/past/full dates, the menu overlay on a scrolled Passport and keyboard focus restoration, both languages, actual links/settings and preserve the original booking and security regressions.",
+      "digest": "91989113d71e9468f04c54d009f41ff81f86736d562df08b37b059fd58cd0a06",
+      "evidence": "Verify the existing independent reservation swipe rail, centered single card and keyboard controls, actual pass data in the badge, anonymous classmate privacy, one pending status and only Storno, existing approved taxi, labelled closed/past/full dates, the menu overlay on a scrolled Passport and keyboard focus restoration, an accessible 20-visit pass in two rows of paws with a 10-visit-sized photo, both languages, actual links/settings and preserve the original booking and security regressions.",
       "approvedContract": "14 Dec: Bella-only reservation presentation, calendar colours and overlay menu. Preserve booking rules, actions, privacy, application links and pilot isolation.",
       "securityPreserved": true,
       "assertions": [
         {
           "scenario": "Overview reservations, calendar and menu",
           "before": "v533 reservation rail, calendar colours and destination menu with existing business logic.",
-          "after": "Verify stacked reservations, actual pass data in the badge, anonymous classmate privacy, one pending status and only Storno, existing approved taxi, labelled closed/past/full dates, the menu overlay on a scrolled Passport and keyboard focus restoration, both languages, actual links/settings and preserve the original booking and security regressions."
+          "after": "Verify the existing independent reservation swipe rail, centered single card and keyboard controls, actual pass data in the badge, anonymous classmate privacy, one pending status and only Storno, existing approved taxi, labelled closed/past/full dates, the menu overlay on a scrolled Passport and keyboard focus restoration, an accessible 20-visit pass in two rows of paws with a 10-visit-sized photo, both languages, actual links/settings and preserve the original booking and security regressions."
         }
       ],
       "retained": [
