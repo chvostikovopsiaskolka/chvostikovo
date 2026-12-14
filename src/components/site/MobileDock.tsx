@@ -21,12 +21,14 @@ type MobileDockProps = {
   desktopHome?: boolean;
   onApplicationOpen?: () => void;
   onInterestOpen?: () => void;
+  desktopInterestOpen?: boolean;
 };
 
-export function MobileDock({ language = "sk", variant = "main", desktopHome = false, onApplicationOpen, onInterestOpen }: MobileDockProps) {
+export function MobileDock({ language = "sk", variant = "main", desktopHome = false, onApplicationOpen, onInterestOpen, desktopInterestOpen }: MobileDockProps) {
   const english = language === "en";
   const homeDock = variant === "main" || variant === "en";
   const skHomeSurface = desktopHome && variant === "main" && !english;
+  const homeSidebar = desktopHome && homeDock;
   const marketing = !homeDock;
   const oneRow = desktopHome && homeDock;
   const homePath = variant === "lead" ? "/psia-skolka-kosice"
@@ -104,7 +106,10 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
       const reviewId = english ? "more-reviews" : "recenzie-dalsie";
       const sectionIds = sections.map(section => section.id);
       if (skHomeSurface) sectionIds.push("steniatka");
-      if (desktopHome && homeDock && window.innerWidth >= 1024) sectionIds.push(reviewId);
+      if (desktopHome && homeDock && window.innerWidth >= 1024) {
+        sectionIds.push(reviewId);
+        if (english) sectionIds.push("en-benefits", "care", "aria-puppy-check");
+      }
       if (oneRow) sectionIds.push(variant === "en" ? "en-first-visit" : "priestory", "faq");
       for (const id of sectionIds) {
         const el = document.getElementById(id);
@@ -161,7 +166,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
       if (frame) window.cancelAnimationFrame(frame);
       window.clearTimeout(idleTimer);
     };
-  }, [homePath, variant, homeDock, desktopHome, skHomeSurface, oneRow]);
+  }, [homePath, variant, homeDock, desktopHome, skHomeSurface, oneRow, english]);
 
   const go = (event: MouseEvent<HTMLAnchorElement>, href: string, fromMenu = false, preserveDockSource = false) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -307,7 +312,18 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
       void trackCookielessInteraction("nav_click", `${window.innerWidth >= 1024 ? "desktop_nav" : "mobile_dock"}_${variant}_contact_open`, language);
       setContactPanel("contact");
     };
-    const sidebarItems = [
+    const sidebarItems = english ? [
+      { id: "about", label: "About the daycare" },
+      { id: "en-first-visit", label: "How it works" },
+      { id: "pricing", label: "Prices" },
+      { id: "spaces", label: "Facilities" },
+      { id: "en-benefits", label: "Why choose us?" },
+      { id: "care", label: "How we care for your dog" },
+      { id: "more-reviews", label: "Reviews" },
+      { id: "requirements", label: "Admission requirements" },
+      { id: "aria-puppy-check", label: "Have a puppy?" },
+      { id: "faq", label: "FAQ" },
+    ] : [
       { id: "co-je-psia-skolka", label: "Čo je psia škôlka?" },
       { id: "prva-navsteva", label: "Ako to funguje" },
       { id: "cennik", label: "Cenník" },
@@ -323,29 +339,36 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
       { href: "/target-na-cvicenie-pre-psov", label: "Targety na cvičenie" },
     ];
     return <>
-      {skHomeSurface && <nav data-home-sidebar aria-label="Hlavná navigácia">
+      {homeSidebar && <nav data-home-sidebar={language} aria-label={english ? "Main navigation" : "Hlavná navigácia"}>
+        {english ? <button type="button" className="chv-sidebar-visit" data-sidebar-visit aria-expanded={desktopInterestOpen}
+          aria-controls={desktopInterestOpen ? "home-hero-inline-form" : undefined} onClick={() => {
+            void trackCookielessInteraction("nav_click", "desktop_nav_en_first_visit_form", language);
+            onInterestOpen?.();
+          }}>Free introductory visit</button> :
         <button type="button" className="chv-sidebar-visit" data-sidebar-visit aria-haspopup="dialog" aria-expanded={visitOpen}
-          onClick={event => { visitButtonRef.current = event.currentTarget; setVisitOpen(true); }}>{FIRST_VISIT_HEADING}</button>
+          onClick={event => { visitButtonRef.current = event.currentTarget; setVisitOpen(true); }}>{FIRST_VISIT_HEADING}</button>}
         <div className="chv-sidebar-scroll">
-          <a className="chv-sidebar-branch" data-sidebar-home href="/" onClick={event => go(event, "/")}
-            aria-current={activeSection === "top" ? "location" : undefined}>Psia škôlka</a>
+          <a className="chv-sidebar-branch" data-sidebar-home href={homePath} onClick={event => go(event, homePath)}
+            aria-current={activeSection === "top" ? "location" : undefined}>{english ? "Dog daycare" : "Psia škôlka"}</a>
           <ul className="chv-sidebar-links">
-            {sidebarItems.map(({id,label}) => <li key={id}><a href={"/#" + id} onClick={event => go(event, "/#" + id)}
+            {sidebarItems.map(({id,label}) => <li key={id}><a href={homePath + "#" + id} onClick={event => go(event, homePath + "#" + id)}
               aria-current={activeSection === id ? "location" : undefined}>{label}</a></li>)}
             <li><button type="button" data-sidebar-contact aria-haspopup="dialog" aria-expanded={contactPanel === "contact"}
-              onClick={event => { contactButtonRef.current = event.currentTarget; openContact(); }}>Kontakt</button></li>
-            <li><button type="button" onClick={application}>Prihláška do škôlky</button></li>
+              onClick={event => { contactButtonRef.current = event.currentTarget; openContact(); }}>{contactLabel}</button></li>
+            <li><button type="button" onClick={application}>{english ? "Daycare application" : "Prihláška do škôlky"}</button></li>
           </ul>
-          <span className="chv-sidebar-mini">Chvostíkovo mini <small>Pripravujeme</small></span>
-          <a className="chv-sidebar-branch" href="/produkty" onClick={event => go(event, "/produkty")}>Produkty</a>
-          <ul className="chv-sidebar-links" aria-label="Produkty">
-            {sidebarProducts.map(({href,label}) => <li key={href}><a href={href} onClick={event => go(event, href)}>{label}</a></li>)}
-          </ul>
+          <span className="chv-sidebar-mini">Chvostíkovo mini <small>{english ? "Coming soon" : "Pripravujeme"}</small></span>
+          {!english && <>
+            <a className="chv-sidebar-branch" href="/produkty" onClick={event => go(event, "/produkty")}>Produkty</a>
+            <ul className="chv-sidebar-links" aria-label="Produkty">
+              {sidebarProducts.map(({href,label}) => <li key={href}><a href={href} onClick={event => go(event, href)}>{label}</a></li>)}
+            </ul>
+          </>}
         </div>
         <div className="chv-sidebar-footer">
-          <LanguageSwitch language="sk" source="mobile_dock_main_language" />
+          <LanguageSwitch language={language} source={"mobile_dock_" + variant + "_language"} />
           <a className="chv-sidebar-phone" href={"tel:" + PHONE}>{PHONE_PRETTY}</a>
-          <a href="/" aria-label="Chvostíkovo – domov" onClick={event => go(event, "/")}>
+          <a className="chv-sidebar-logo" href={homePath} aria-label={english ? "Chvostíkovo home" : "Chvostíkovo – domov"} onClick={event => go(event, homePath)}>
             <img src={sidebarLogo} alt="Chvostíkovo" width={2005} height={400} />
           </a>
         </div>

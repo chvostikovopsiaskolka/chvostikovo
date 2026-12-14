@@ -1,3 +1,4 @@
+import "@/components/site/home-desktop-sidebar.css";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Hero } from "@/components/site/Hero";
@@ -92,12 +93,12 @@ export const Route = createFileRoute("/en/dog-daycare-kosice")({
 });
 
 
-function EnglishHeader() {
+function EnglishHeader({onInterestOpen, desktopInterestOpen}: {onInterestOpen: () => void; desktopInterestOpen: boolean}) {
   const [open, setOpen] = useState(false);
   const [sent, setSent] = useState(false);
   const application = () => { setSent(false); setOpen(true); };
   return <>
-    <MobileDock language="en" variant="en" desktopHome onApplicationOpen={application} />
+    <MobileDock language="en" variant="en" desktopHome onApplicationOpen={application} onInterestOpen={onInterestOpen} desktopInterestOpen={desktopInterestOpen} />
     <FormDialog open={open} onOpenChange={setOpen} hideHeader={sent} title={sent ? "Application submitted" : "Daycare application"} subtitle="Tell us more about your dog. We will get in touch to arrange the next steps."><LongForm language="en" onSent={()=>setSent(true)} /></FormDialog>
   </>;
 }
@@ -113,10 +114,14 @@ function EnglishDogDaycarePage() {
     const frame = requestAnimationFrame(()=>{scrollToInquiry();inquiryPanel()?.querySelector<HTMLElement>("h2")?.focus({preventScroll:true});});
     return ()=>cancelAnimationFrame(frame);
   }, [heroInquiryOpen]);
-  return <div className="min-h-screen bg-background">
+  const showHeroInquiry = () => {
+    if (!heroInquiryOpen) setHeroInquiryOpen(true);
+    else { scrollToInquiry(); inquiryPanel()?.querySelector<HTMLElement>("h2")?.focus({preventScroll:true}); }
+  };
+  return <div data-home-sidebar-layout="en" className="min-h-screen bg-background">
     <main data-marketing-section-rhythm="refined">
-      <Hero language="en" mobileInquiryOpen={heroInquiryOpen} onMobileInquiryOpen={()=>{if(heroInquiryOpen)scrollToInquiry();else setHeroInquiryOpen(true);}} />
-      <EnglishHeader />
+      <Hero language="en" mobileInquiryOpen={heroInquiryOpen} onMobileInquiryOpen={showHeroInquiry} />
+      <EnglishHeader onInterestOpen={showHeroInquiry} desktopInterestOpen={heroInquiryOpen} />
       {heroInquiryOpen && <section id="home-hero-interest" ref={heroInquiryRef} data-home-hero-revealed-form data-compact-hero-form className="relative scroll-mt-20 overflow-hidden bg-card px-4 pb-11 pt-6 lg:hidden">
         <SectionAmbientPaws />
         <div data-lead-form-shell className="form-liquid-surface relative z-10 mx-auto max-w-xl overflow-hidden rounded-[26px] px-4 py-6 min-[390px]:px-6">

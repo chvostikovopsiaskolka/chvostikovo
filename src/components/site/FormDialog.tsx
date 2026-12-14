@@ -1,3 +1,4 @@
+import { FIRST_VISIT_HEADING, FIRST_VISIT_SUBHEADING } from "./LeadStepForm";
 import { LeadFormIntro } from "./LeadFormIntro";
 import { useEffect, useRef, type FocusEvent, type ReactNode, type RefObject } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -170,7 +171,7 @@ export function FormDialog({
         {hideHeader ? (
           <DialogTitle ref={titleRef} tabIndex={-1} className="sr-only">{title}</DialogTitle>
         ) : (
-          <DialogHeader data-lead-dialog-intro className="shrink-0">
+          <DialogHeader data-lead-dialog-intro data-visit-dialog-brand={title === FIRST_VISIT_HEADING && subtitle === FIRST_VISIT_SUBHEADING || undefined} className="shrink-0">
             <DialogTitle ref={titleRef} tabIndex={-1} className="pr-12 text-left font-display text-base leading-snug text-forest outline-none sm:text-xl">{title}</DialogTitle>
             {subtitle && <p className="pr-6 text-left text-sm text-forest/80">{subtitle && <LeadFormIntro text={subtitle} />}</p>}
           </DialogHeader>

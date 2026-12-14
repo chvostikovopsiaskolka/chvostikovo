@@ -2524,6 +2524,18 @@ main[data-marketing-section-rhythm="refined"] :is(h1, h2, h3, h4, h5, h6):not(:w
 
 /* Intro-visit only: existing brand ink with accessible solid controls. */
 /* Keep the required name prominent; give breed room only while editing it. */
+[data-lead-step-form] [data-visit-dog-name]:focus:not([aria-invalid="true"]) {
+  border-color: #9c542f;
+  box-shadow: none;
+  background-color: #fff;
+}
+[data-lead-step-form] [data-visit-dog-name]:focus-visible {
+  outline: 2px solid #9c542f;
+  outline-offset: 2px;
+}
+[data-visit-dialog-brand] > h2 { color: #a8246f; }
+[data-visit-dialog-brand] > p { font-weight: 750; color: var(--color-forest); }
+
 [data-lead-dog-step] [data-visit-dog-fields] {
   grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
 }
