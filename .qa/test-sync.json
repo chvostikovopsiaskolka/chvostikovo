@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "c572735f943dec72b0c8f67061d4c3bc6d1d0665",
-  "fingerprint": "26dcdad9dc2bdad7430978cfb0597507442388c85bce2273190a20636e331610",
+  "fingerprint": "fdbd0e367205aff6c22165dd035dadb000136f98013f0aeb657a0fe5c06cad07",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Approved SK and EN homepage About and care plus scoped layout-only safeguards for existing desktop footer contacts and narrow campaign/puppy text. No content or form flow changes outside the approved home scope. Same CI gates.",
+  "scopeEvidence": "Approved SK and EN homepage About and care plus scoped layout-only safeguards for existing desktop footer contacts and narrow campaign/puppy text. No content or form flow changes outside the approved home scope. Same CI gates. Keep the approved single-line Slovak HOME price heading at tablet/desktop widths by scaling to its container after the sidebar enters.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -22,6 +22,10 @@
       {
         "reference": "QA-SCOPE-01 / paid phone-size typography with external fonts blocked",
         "decision": "Reuse the unchanged Monty heading and offer clearance checks and the campaign pricing heading line, semantic H2 and portrait overlap checks. Increase only available phone-width space; keep the same text, form, touch targets, desktop layout and headings in other routes."
+      },
+      {
+        "reference": "QA-SCOPE-01 / HOME pricing unchanged line and edge contract",
+        "decision": "Use the pricing grid width for the Slovak HOME heading sizing from 640px. Keep the existing browser requirement for exactly one complete line, tight bubble, and dog overlap; no changes to campaign/EN."
       }
     ]
   },

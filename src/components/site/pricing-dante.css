@@ -260,3 +260,15 @@
     font-family: "Plus Jakarta Sans", Poppins, Arial, ui-sans-serif, sans-serif;
   }
 }
+
+/* The sidebar changes the available HOME width at 1024px. Scale the
+   heading to its own grid rather than the viewport, even with fallback fonts. */
+@media (min-width: 640px) {
+  #cennik .pricing-dante[data-pricing-dante-heading] {
+    container-type: inline-size;
+  }
+  #cennik .pricing-dante[data-pricing-dante-heading] .pricing-dante__question {
+    font-size: clamp(1.0625rem, 4.12cqw, 1.8125rem);
+    text-wrap: wrap;
+  }
+}
