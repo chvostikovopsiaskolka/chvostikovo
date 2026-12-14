@@ -245,3 +245,15 @@
     --dog-tail-y:calc(15px + 14.5cqw);
   }
 }
+
+/* Leave a little more width for the short campaign heading at 375–430px.
+   Keep the portrait's painted dimensions and let enlarged text still wrap. */
+@media (max-width: 430px) {
+  #lead-pricing .pricing-dante[data-pricing-dante-campaign][data-pricing-dante-heading] {
+    grid-template-columns: minmax(0, 25%) minmax(0, 1fr);
+    --dante-gap: 5px;
+  }
+  #lead-pricing .pricing-dante[data-pricing-dante-campaign][data-pricing-dante-heading] .pricing-dante__dog {
+    width: 38cqw;
+  }
+}
