@@ -5,8 +5,9 @@ import { DockContactDialog, type DockContactPanel } from "./DockContactDialog";
 import "./MobileDockHomeOrange.css";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { ArrowUp, CalendarDays, Dog, Facebook, FilePenLine, Heart, House, Instagram, Menu, MessageCircle, Package, Phone, Star, Tag, Users, X } from "lucide-react";
+import { ArrowUp, Dog, Facebook, FilePenLine, Heart, House, Instagram, Menu, MessageCircle, Package, Phone, Star, Tag, Users, X } from "lucide-react";
 import logo from "@/assets/logo.png";
+import sidebarLogo from "@/assets/logo-home-sidebar.svg";
 import { PHONE_PRETTY, PHONE, INSTAGRAM, FACEBOOK } from "@/content/site";
 import { trackMarketingInteraction } from "@/lib/analytics";
 import { trackCookielessInteraction } from "@/lib/cookieless-interactions";
@@ -306,7 +307,49 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
       void trackCookielessInteraction("nav_click", `${window.innerWidth >= 1024 ? "desktop_nav" : "mobile_dock"}_${variant}_contact_open`, language);
       setContactPanel("contact");
     };
+    const sidebarItems = [
+      { id: "co-je-psia-skolka", label: "Čo je psia škôlka?" },
+      { id: "prva-navsteva", label: "Ako to funguje" },
+      { id: "cennik", label: "Cenník" },
+      { id: "priestory", label: "Priestory" },
+      { id: "o-nas", label: "O nás" },
+      { id: "recenzie-dalsie", label: "Recenzie" },
+      { id: "podmienky", label: "Podmienky" },
+      { id: "steniatka", label: "Máte šteniatko?" },
+      { id: "faq", label: "Časté otázky" },
+    ];
+    const sidebarProducts = [
+      { href: "/stojan-na-misky-pre-psa", label: "Stojany na misky" },
+      { href: "/target-na-cvicenie-pre-psov", label: "Targety na cvičenie" },
+    ];
     return <>
+      {skHomeSurface && <nav data-home-sidebar aria-label="Hlavná navigácia">
+        <button type="button" className="chv-sidebar-visit" data-sidebar-visit aria-haspopup="dialog" aria-expanded={visitOpen}
+          onClick={event => { visitButtonRef.current = event.currentTarget; setVisitOpen(true); }}>{FIRST_VISIT_HEADING}</button>
+        <div className="chv-sidebar-scroll">
+          <a className="chv-sidebar-branch" data-sidebar-home href="/" onClick={event => go(event, "/")}
+            aria-current={activeSection === "top" ? "location" : undefined}>Psia škôlka</a>
+          <ul className="chv-sidebar-links">
+            {sidebarItems.map(({id,label}) => <li key={id}><a href={"/#" + id} onClick={event => go(event, "/#" + id)}
+              aria-current={activeSection === id ? "location" : undefined}>{label}</a></li>)}
+            <li><button type="button" data-sidebar-contact aria-haspopup="dialog" aria-expanded={contactPanel === "contact"}
+              onClick={event => { contactButtonRef.current = event.currentTarget; openContact(); }}>Kontakt</button></li>
+            <li><button type="button" onClick={application}>Prihláška do škôlky</button></li>
+          </ul>
+          <span className="chv-sidebar-mini">Chvostíkovo mini <small>Pripravujeme</small></span>
+          <a className="chv-sidebar-branch" href="/produkty" onClick={event => go(event, "/produkty")}>Produkty</a>
+          <ul className="chv-sidebar-links" aria-label="Produkty">
+            {sidebarProducts.map(({href,label}) => <li key={href}><a href={href} onClick={event => go(event, href)}>{label}</a></li>)}
+          </ul>
+        </div>
+        <div className="chv-sidebar-footer">
+          <LanguageSwitch language="sk" source="mobile_dock_main_language" />
+          <a className="chv-sidebar-phone" href={"tel:" + PHONE}>{PHONE_PRETTY}</a>
+          <a href="/" aria-label="Chvostíkovo – domov" onClick={event => go(event, "/")}>
+            <img src={sidebarLogo} alt="Chvostíkovo" width={2005} height={400} />
+          </a>
+        </div>
+      </nav>}
       <DialogPrimitive.Root open={menuOpen} onOpenChange={(open) => {
         if (open) navigatingRef.current = false;
         setMenuOpen(open);
@@ -320,13 +363,13 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
             {item(how, english ? "How it works" : "Ako to funguje", Users, true)}
             {item(prices, english ? "Prices" : "Cenník", Tag)}
             {item(spaces, english ? "Facilities" : "Priestory", House, true)}
-            {skHomeSurface && <button type="button" ref={visitButtonRef} data-dock-visit-trigger aria-haspopup="dialog"
+            {skHomeSurface && <button type="button" data-dock-visit-trigger aria-haspopup="dialog"
               aria-expanded={visitOpen} aria-current={activeSection === "intro_visit" ? "location" : undefined}
-              onClick={() => setVisitOpen(true)} className="mobile-dock-item dock-visit-action">
-              <CalendarDays size={18} aria-hidden="true" /><span data-dock-visit-desktop>Dohodnúť návštevu</span><span data-dock-visit-mobile>Bezplatná <span>úvodná návšteva</span></span>
+              onClick={event => { visitButtonRef.current = event.currentTarget; setVisitOpen(true); }} className="mobile-dock-item dock-visit-action">
+              <span data-dock-visit-mobile>Bezplatná <span>úvodná návšteva</span></span>
             </button>}
-            <button type="button" ref={contactButtonRef} data-dock-contact-trigger aria-haspopup="dialog"
-              aria-expanded={contactPanel === "contact"} onClick={openContact}
+            <button type="button" data-dock-contact-trigger aria-haspopup="dialog"
+              aria-expanded={contactPanel === "contact"} onClick={event => { contactButtonRef.current = event.currentTarget; openContact(); }}
               className={"mobile-dock-item" + (contactPanel === "contact" ? " is-active" : "")}>
               <Phone size={18} aria-hidden="true" /><span>{contactLabel}</span>
             </button>

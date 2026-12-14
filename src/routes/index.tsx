@@ -1,4 +1,5 @@
 import "@/components/site/home-tablet.css";
+import "@/components/site/home-desktop-sidebar.css";
 import { DaycareIntro } from "@/components/site/DaycareIntro";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -78,7 +79,7 @@ function Index() {
     }
   }
   return (
-    <VisitDraftProvider><div className="min-h-screen bg-background">
+    <VisitDraftProvider><div data-home-sidebar-layout className="min-h-screen bg-background">
       <main data-marketing-section-rhythm="refined">
         <VisitDraftProvider><Hero /></VisitDraftProvider>
         <Header desktopHome />

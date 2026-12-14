@@ -445,7 +445,7 @@ body.site-brand .mobile-dock[data-home-dock][data-one-row-dock] .mobile-dock-ite
 .home-dock-contact-actions .home-dock-contact-phone svg { position: static; width: clamp(12px, 3vw, 18px); }
 
 .mobile-dock[data-sk-home-dock] .dock-visit-action{
- min-height:44px;background:#a34517!important;color:white!important;
+ min-height:44px;background:var(--one-row-active,#ffa414)!important;color:var(--one-row-ink,#26322b)!important;
  font-weight:800;text-align:center;line-height:1.04;
 }
 @media (min-width: 1024px) {
@@ -459,8 +459,9 @@ body.site-brand .mobile-dock[data-home-dock][data-one-row-dock] .mobile-dock-ite
   }
   .mobile-dock[data-sk-home-dock] [data-dock-visit-desktop] { display: none; }
   .mobile-dock[data-one-row-dock][data-sk-home-dock] .dock-visit-action {
-    /* Keep two label lines and the icon within the existing 46px row. */
-    gap: 1px;
+    justify-content: center;
+    align-items: center;
+    gap: 0;
     padding-block: 1px;
   }
   .mobile-dock[data-one-row-dock][data-sk-home-dock] .dock-visit-action [data-dock-visit-mobile],
