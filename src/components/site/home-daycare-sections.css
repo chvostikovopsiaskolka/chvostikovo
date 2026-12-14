@@ -49,33 +49,33 @@
 }
 
 [data-home-visit-accent] { color:#ffc66c; }
-[data-home-care-points][data-home-sk] .home-care-points > li {
+[data-home-care-points] .home-care-points > li {
   grid-template-columns:minmax(0,1fr);
   grid-template-rows:auto 1fr;
   gap:.2rem;
   text-align:center;
 }
-[data-home-care-points][data-home-sk] [data-home-care-photo] {
+[data-home-care-points] [data-home-care-photo] {
   display:block;
   inline-size:100%;
   block-size:clamp(100px,34vw,150px);
   object-fit:contain;
   object-position:center bottom;
 }
-[data-home-care-points][data-home-sk] li:is(:first-child,:last-child) [data-home-care-photo] {
+[data-home-care-points] li:is(:first-child,:last-child) [data-home-care-photo] {
   filter:brightness(1.11);
 }
-[data-home-care-points][data-home-sk] li:last-child [data-home-care-photo] { filter:brightness(1.14); }
-[data-home-care-points][data-home-sk] h3 {
+[data-home-care-points] li:last-child [data-home-care-photo] { filter:brightness(1.14); }
+[data-home-care-points] h3 {
   display:flex;
   align-items:center;
   justify-content:center;
   gap:.4rem;
   text-wrap:balance;
 }
-[data-home-care-points][data-home-sk] .daycare-check { flex:none; }
-[data-home-care-points][data-home-sk] li p { text-wrap:pretty; }
-[data-home-care-points][data-home-sk] strong,
+[data-home-care-points] .daycare-check { flex:none; }
+[data-home-care-points] li p { text-wrap:pretty; }
+[data-home-care-points] strong,
 .daycare-day-copy strong { color:var(--color-forest); font-weight:750; }
 [data-home-daycare-day][data-home-sk] .daycare-day-timeline > li { display:block; }
 [data-home-daycare-day][data-home-sk] .daycare-day-copy { margin-block-start:.4rem; }
@@ -87,5 +87,5 @@
   [data-home-enrollment][data-home-sk] .home-enrollment-visit > li + li { border-block-start-color:#fff6; }
 }
 @media (min-width:768px) {
-  [data-home-care-points][data-home-sk] .home-care-points > li { grid-template-rows:150px auto; }
+  [data-home-care-points] .home-care-points > li { grid-template-rows:150px auto; }
 }

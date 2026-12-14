@@ -1267,7 +1267,7 @@ async function assertFirstVisitJourney(browser, engine) {
               priceHead.textContent===(en?'How much does a day at dog daycare cost?':'Koľko stojí deň v psej škôlke?')&&(en||!!priceHead.closest('[data-dog-speech]')),
             timeline:care.previousElementSibling.id===(en?'about':'o-nas')&&care.nextElementSibling===day&&images.length===(en?3:0)&&day.querySelectorAll('li h3').length===3&&
               new Set(images.map(el=>el.getAttribute('src'))).size===images.length&&images.every(img=>img.getAttribute('alt')&&img.loading==='lazy'&&img.width>0),
-            carePhotos:en?photoCards.length===0:photoCards.length===3&&photoCards.every((img,index)=>{
+            carePhotos:photoCards.length===3&&photoCards.every((img,index)=>{
               const r=img.getBoundingClientRect(),h=img.closest('li').querySelector('h3').getBoundingClientRect();
               const li=img.closest('li'), paragraph=li.querySelector('p'), style=getComputedStyle(img);
               return img.loading==='lazy'&&img.getAttribute('alt')&&img.width>0&&style.objectFit==='contain'&&
@@ -1286,6 +1286,7 @@ async function assertFirstVisitJourney(browser, engine) {
               care.querySelector('li:last-child p').textContent==='Počas dňa na vášho psíka dávame pozor. Ak sa niečo stane alebo si všimneme niečo nezvyčajné, hneď vám zavoláme.'&&
               document.querySelectorAll('#o-nas [data-home-owner-trust]').length===1)&&
               !document.querySelector((en?'#about':'#o-nas')+' [data-hero-benefits]'),
+            centeredAbout:(()=>{const el=document.querySelector(en?'#about':'#o-nas'), intro=el.querySelector('[data-about-intro]'), text=el.querySelector('[data-about-expanded]'), trust=el.querySelector('[data-home-owner-trust]'), photo=el.querySelector('img');return !!intro&&!!trust&&getComputedStyle(intro).textAlign==='center'&&getComputedStyle(text).textAlign==='center'&&!!(intro.compareDocumentPosition(photo)&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(photo.compareDocumentPosition(text)&Node.DOCUMENT_POSITION_FOLLOWING)&&(!en||['four dogs','Chvostíkovo dog daycare'].every(t=>intro.textContent.includes(t)));})(),
             mobileFull,align,noOverflow:document.documentElement.scrollWidth<=innerWidth+2};
         },{en});
         if(Object.values(content).some(v=>!v))throw Error('Localized enrollment, semantic pricing H2 and daycare timeline '+route+' '+width+': '+JSON.stringify(content));
