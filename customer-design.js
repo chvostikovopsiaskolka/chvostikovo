@@ -174,15 +174,21 @@
       openFriends(date,rows);
     });
   }
-  const pendingCardObserver=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
-    for(const entry of entries){
-      const card=entry.target;
-      if(!entry.isIntersecting&&card.isConnected)continue;
-      pendingCardObserver.unobserve(card);
-      if(!card.isConnected||card.dataset.status!=='pending')continue;
-      paintPendingCard(card);
+  let pendingCardObserver=null;
+  function observePendingCard(card){
+    if(typeof IntersectionObserver!=='function'||typeof IntersectionObserver.prototype?.unobserve!=='function'){
+      paintPendingCard(card);return;
     }
-  }):null;
+    pendingCardObserver ??= new IntersectionObserver(entries=>{
+      for(const entry of entries){
+        const target=entry.target;
+        if(!entry.isIntersecting&&target.isConnected)continue;
+        pendingCardObserver.unobserve(target);
+        if(target.isConnected&&target.dataset.status==='pending')paintPendingCard(target);
+      }
+    });
+    pendingCardObserver.observe(card);
+  }
   function paintPendingCard(card){
     void pendingClassmates(card.dataset.visitDate,true,rows=>{
       if(!card.isConnected||card.dataset.status!=='pending'||!card.hasAttribute('data-pending-roster'))return false;
@@ -2211,7 +2217,7 @@
         }else if(pendingRoster&&card.pendingSnapshot!==state.data){
           card.pendingSnapshot=state.data;
           card.querySelector('.design-friend-strip').replaceChildren();
-          if(pendingCardObserver)pendingCardObserver.observe(card);else paintPendingCard(card);
+          observePendingCard(card);
         }
 
       });
