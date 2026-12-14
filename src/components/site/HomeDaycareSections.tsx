@@ -7,6 +7,9 @@ import { trackCookielessInteraction } from "@/lib/cookieless-interactions";
 import arrival from "@/assets/care-individual-original.webp";
 import play from "@/assets/care-dog-friends-square.webp";
 import rest from "@/assets/care-supervision-original.webp";
+import careGroup from "@/assets/home-care-group.webp";
+import careIndividual from "@/assets/home-care-individual.webp";
+import careContact from "@/assets/home-care-contact.webp";
 import happyDog from "@/assets/care-happy-dog-square.webp";
 import "./home-daycare-sections.css";
 
@@ -27,17 +30,17 @@ const copy = {
     ],
     care: "Ako sa postaráme o psíka v psej škôlke",
     careSteps: [
-      ["Dohliadame na hru v skupine", "Sledujeme, či hra všetkým vyhovuje. Ak začne byť príliš divoká, prerušíme ju."],
+      ["Dohliadame na hru v skupine", "Aj medzi psími kamošmi môže byť hra niekedy príliš divoká. Sme pri nich a sledujeme, či si ju všetci ešte užívajú. Keď vidíme napätie, hru včas prerušíme, aby neprerástla do konfliktu. Záleží nám na tom, aby boli psíky v bezpečí a cítili sa dobre fyzicky aj psychicky."],
       ["Venujeme sa každému psíkovi", "Ak sa psík nechce zapojiť do spoločnej hry, dáme mu priestor a venujeme sa mu aj individuálne."],
-      ["Sme s vami v kontakte", "Ak sa psík necíti dobre alebo si všimneme niečo nezvyčajné, dáme vám vedieť."],
+      ["Sme s vami v kontakte", "Počas dňa na vášho psíka dávame pozor. Ak sa niečo stane alebo si všimneme niečo nezvyčajné, hneď vám zavoláme."],
     ],
     day: "Ako vyzerá deň v psej škôlke?",
     daySteps: [
-      { time: "7:00 – 8:30", title: "Príchod do škôlky", alt: "Weimarský stavač v škôlke", paragraphs: [<>Psíkov prijímame <strong>od siedmej do pol deviatej</strong>. Niektorí sa hneď pustia do hry, iní potrebujú chvíľu, aby sa rozhliadli. Počas celého dňa sú s nimi <strong>minimálne dvaja opatrovatelia</strong>.</>] },
+      { time: "7:00 – 8:30", title: "Príchod do škôlky", alt: "Weimarský stavač v škôlke", paragraphs: [<>Psíkov prijímame <strong>ráno</strong>. Niektorí sa hneď pustia do hry, iní potrebujú chvíľu, aby sa rozhliadli. Počas celého dňa sú s nimi <strong>minimálne dvaja opatrovatelia</strong>.</>] },
       { time: "Cez deň", title: "Výbeh, prechádzky a hry", alt: "Psí kamaráti spolu v škôlke", paragraphs: [
-        <>Psíky sa <strong>po skupinkách striedajú vo výbehu</strong>, kde sa vyšantia aj vyvenčia. Výbeh je hneď pri škôlke a máme ho len pre seba. Chodíme aj na <strong>prechádzky</strong>.</>,
+        <>Psíky sa <strong>po skupinkách striedajú vo výbehu</strong>, kde sa vyšantia aj vyvenčia. Výbeh je hneď pri škôlke a máme ho len pre seba. Chodíme aj na <strong>prechádzky v okolí škôlky</strong>.</>,
         <>Vnútri sa psíkovia hrajú spolu alebo s nami. Niekedy si precvičíme <strong>jednoduchý povel</strong>, inokedy hľadajú <strong>schované maškrty</strong> alebo si len užívajú kolektív a našu pozornosť.</>,
-        <><strong>Pohyb striedame s oddychom</strong> podľa toho, čo každému psíkovi v daný deň vyhovuje. Psíkov do hry nenútime. Ak majú chuť oddychovať, doprajeme im na to priestor. Po celý deň majú k dispozícii <strong>čerstvú vodu</strong>.</>,
+        <><strong>Pohyb striedame s oddychom</strong> podľa toho, čo každému psíkovi v daný deň vyhovuje. Psíkov do hry nenútime. Ak majú chuť oddychovať, doprajeme im na to priestor. Po celý deň majú k dispozícii <strong>čerstvú vodu</strong>. Ako maškrtu im občas ponúkneme napríklad nakrájanú zeleninu.</>,
         <>Aktivity <strong>prispôsobujeme aj počasiu</strong>, aby sa u nás psíkovia cítili príjemne počas celého roka.</>,
       ] },
       { time: "14:00 – 17:00", title: "Postupne domov", alt: "Dva psíky pri gauči v oddychovej časti škôlky", paragraphs: [<><strong>Od druhej popoludní</strong> si môžete psíka vyzdvihnúť. Niektorí sa ešte stihnú pohrať, iní si ľahnú a v pokoji počkajú, kým po nich prídete.</>] },
@@ -83,15 +86,15 @@ const dayPhotos = [
 ] as const;
 
 const carePhotos = [
-  { ...dayPhotos[1], alt: "Tri psíky v škôlke Chvostíkovo" },
-  { ...dayPhotos[2], alt: "Dva psíky pri gauči v oddychovej časti škôlky" },
-  { ...dayPhotos[0], alt: "Weimarský stavač v škôlke" },
+  { src: careGroup, alt: "Tri hnedé psíky sediace vedľa seba v škôlke", position: "50% 52%", grade: "brightness(.97) saturate(.92)" },
+  { src: careIndividual, alt: "Strakatý psík na koberci sa pozerá do fotoaparátu", position: "50% 34%", grade: "brightness(1.02) saturate(.95)" },
+  { src: careContact, alt: "Tri psíky oddychujú spolu na podlahe a v pelechu", position: "50% 37%", grade: "brightness(1.08) saturate(.92)" },
 ] as const;
 
 export function HomeEnrollment({ language = "sk" }: { language?: Language }) {
   const t = copy[language];
   const english = language === "en";
-  return <section id={english ? "en-first-visit" : "prva-navsteva"} data-home-enrollment aria-labelledby="home-enrollment-heading" className="relative scroll-mt-24 overflow-hidden bg-[#91406b] py-10 text-white sm:py-14">
+  return <section id={english ? "en-first-visit" : "prva-navsteva"} data-home-enrollment data-home-sk={!english || undefined} aria-labelledby="home-enrollment-heading" className="relative scroll-mt-24 overflow-hidden bg-[#91406b] py-10 text-white sm:py-14">
     <SectionAmbientPaws tone="dark" />
     <div className="relative z-10 mx-auto max-w-6xl px-4">
       <div data-first-visit-intro className="text-center">
@@ -131,7 +134,7 @@ export function HomeDaycareCare({ language = "sk" }: { language?: Language }) {
         {t.careSteps.map(([heading, body], i) => {
           const photo = carePhotos[i]!;
           return <li key={heading}>
-            {language === "sk" && <img data-home-care-photo src={photo.src} width={photo.width} height={photo.height} alt={photo.alt} loading="lazy" decoding="async" style={{ objectPosition: photo.position }} />}
+            {language === "sk" && <img data-home-care-photo src={photo.src} width={720} height={960} alt={photo.alt} loading="lazy" decoding="async" style={{ objectPosition: photo.position, filter: photo.grade }} />}
             <DaycareCheck />
             <div><h3 className="font-display font-bold text-forest">{heading}</h3><p className="mt-1 text-sm leading-relaxed text-forest/85 sm:text-base">{body}</p></div>
           </li>;
@@ -150,16 +153,16 @@ export function HomeDaycareCare({ language = "sk" }: { language?: Language }) {
 
 export function HomeDaycareDay({ language = "sk" }: { language?: Language }) {
   const t = copy[language];
-  return <section id={language === "en" ? "en-day-at-daycare" : "den-v-psej-skolke"} data-home-daycare-day aria-labelledby="home-daycare-day-heading" className="relative scroll-mt-24 overflow-hidden bg-[#fff9f1] py-10 sm:py-14">
+  return <section id={language === "en" ? "en-day-at-daycare" : "den-v-psej-skolke"} data-home-daycare-day data-home-sk={language === "sk" || undefined} aria-labelledby="home-daycare-day-heading" className="relative scroll-mt-24 overflow-hidden bg-[#fff9f1] py-10 sm:py-14">
     <div className="mx-auto max-w-5xl px-4 sm:px-7">
       <h2 id="home-daycare-day-heading" className="section-title text-center text-3xl sm:text-4xl">{t.day}</h2>
       <ol className="daycare-day-timeline mt-7 list-none p-0">
         {t.daySteps.map(({ time, title, alt, paragraphs }, i) => {
           const photo = dayPhotos[i]!;
           return <li key={title}>
-            <div className="daycare-day-time">{time}</div><h3 className="font-display text-lg font-bold text-forest sm:text-xl">{title}</h3>
+            {language === "en" && <div className="daycare-day-time">{time}</div>}<h3 className="font-display text-lg font-bold text-forest sm:text-xl">{title}</h3>
             <figure>
-              <img src={photo.src} width={photo.width} height={photo.height} alt={alt} loading="lazy" decoding="async" style={{ objectPosition: photo.position }} />
+              <img src={photo.src} width={photo.width} height={photo.height} alt={alt} loading="lazy" decoding="async" style={{ objectPosition: language === "sk" ? ["50% 36%", "50% 50%", "50% 34%"][i] : photo.position }} />
               {language === "sk" && i === 1 && <img data-daycare-day-extra-photo src={happyDog} width={720} height={720} alt="Psík počas dňa v Chvostíkove" loading="lazy" decoding="async" />}
             </figure>
             <div className="daycare-day-copy space-y-3 text-sm leading-relaxed text-forest/85 sm:text-base">{paragraphs.map((p, index) => <p key={index}>{p}</p>)}</div>

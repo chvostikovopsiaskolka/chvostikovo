@@ -1,10 +1,10 @@
 {
   "version": 2,
-  "base": "21283f671e04bef2d9f662d2cdff689721af4191",
-  "fingerprint": "a6faebe34fd90de7fa5243562bb24268dc07a1720d92310d0b6ce0813fbcf6f0",
+  "base": "95c63c08cecbf833a4aeb5e55ab5a323a396f451",
+  "fingerprint": "cf339c0d760171c168a5b0d0c25e937afcc52128882de584488799fdc56ae5b4",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Remove number badges and decorative connector only on SK; amend visit copy and H2, timeline emphasis and existing photos; desktop SK sidebar price link only. Shared files still require full runtime and form gates.",
+  "scopeEvidence": "Slovak HOME mobile hierarchy, reporting and reassurance copy, three owned care photos, daily timeline and responsive navigation. Shared components/tests retain both required public web gates. Correct mobile Dante tail clearance under the same geometry regression rather than relaxing it.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -13,28 +13,28 @@
     "applied": [
       {
         "reference": "HERO-MOBILE-01 / QA-SCOPE-01 / CHV Web and UX",
-        "decision": "Reuse the paid Hero/Reviews and native touch tests, verify narrow viewport bounds and first proof order, leave TEST layout, HOME EN and conversion events unchanged."
+        "decision": "Keep the approved mobile dock and H2, reuse real enrollment cutouts and the existing timeline; align menu anchors and check narrow widths, without changing English, paid/puppy content, customer application, consent or tracking."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "51cc616aadca45b8eddd2c5fd01b4d6fadc116786918f004280caaf4f03c6430",
+      "digest": "49cfd15a7935495e942fe8a99414099954447936cb95b3f3218344668a4cdb0a",
       "status": "updated",
-      "approvedContract": "Nine approved annotations on the Slovak homepage only. Preserve booking, both review decks, pricing, other languages, form tracking and security.",
+      "approvedContract": "Approved SK HOME follow-up: enrollment dogs above headings and compact Dante H2; three new care photos, no fixed arrival badge, safety and owner contact copy; mobile and desktop navigation match real sections.",
       "securityPreserved": true,
-      "evidence": "Focused production-build checks passed in Chromium and WebKit at 320, 390, 820, 1214 and 1440 px, and unchanged English homepage. Updated runtime assertions preserve forms and scope.",
+      "evidence": "Exact production build and DOM readback pass; focused Chromium at 320/390/820/1440, WebKit at 320/390 include real dock click under necessary consent. Full remote runtime and form tests remain required. Both browser logs pinned the initial failure to tail geometry; direct geometry checks at 320 and 390 show the fixed angle and silhouette clearance in both engines.",
       "assertions": [
         {
-          "scenario": "Slovak introductory visit",
-          "before": "Number badges, paw connector and unchanged visit heading.",
-          "after": "Orange heading accent, no badges or paw trail, amended progression and aggression wording in one visit step; English retains original."
+          "scenario": "Mobile visit and pricing",
+          "before": "Small dog images were to the side and Dante pricing H2 wrapped.",
+          "after": "Original dogs sit above their headings, visit blocks are separated, and Dante H2 fits one readable line."
         },
         {
-          "scenario": "SK day, care and nav",
-          "before": "Three timeline photos, no care photos and sidebar Reviews link.",
-          "after": "Photo layouts, bold copy, Cenník highlight, Reviews absent from desktop SK links while review sections stay."
+          "scenario": "Care, daily timeline and More menu",
+          "before": "Care had no photos, calendar-like arrival badges and shallow mobile timeline crops.",
+          "after": "Three provided care photos, approved safety and owner contact, one About callout and no fixed badges; menu links to timeline without duplicating Cenník."
         }
       ],
       "retained": [
