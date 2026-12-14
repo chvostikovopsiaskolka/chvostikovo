@@ -630,6 +630,17 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const y=(name.top+name.bottom)/2;
    return name.right<=arrows.left-1&&[name.left+.5,name.right-.5].every(x=>title.contains(document.elementFromPoint(x,y)));
  }), 'both ends of the settled January title remain visible after returning from Passport');
+ const openingNote=tr('#bookingTab [data-bellin-inline] [data-month="2027-01"] .calendar-preview-note-v445');
+ assert.equal(await openingNote.innerText(),'Rezervácie budú sprístupnené neskôr.');
+ assert(await openingNote.evaluate(note=>{
+   const range=document.createRange();range.selectNodeContents(note);
+   const rail=note.closest('.calendar-month-rail-v445');
+   const [december,january]=[...rail.querySelectorAll('.calendar-month-header-v447')].map(e=>e.getBoundingClientRect());
+   const controls=rail.parentElement.querySelector('.bella-month-arrows-fixed').getBoundingClientRect();
+   const lines=[...range.getClientRects()];
+   return Math.abs(december.height-january.height)<=1&&lines.length>0&&lines.every(line=>
+     line.top>=controls.bottom-1&&[line.left+.5,line.right-.5].every(x=>note.contains(document.elementFromPoint(x,(line.top+line.bottom)/2))));
+ }),'the complete opening note clears the arrow hit area and calendar rows stay aligned');
  await fixedPrev.click();
  await page.waitForFunction(()=>document.querySelector('#bookingPickerDaysV37 .calendar-month-rail-v445').scrollLeft<2);
  const inlineDate=day=>tr('#bookingTab [data-bellin-inline] .booking-day-v37[data-date="2026-12-'+day+'"]');

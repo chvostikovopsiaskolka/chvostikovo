@@ -5582,3 +5582,13 @@ html[data-bella-redesign].customer-design #bookingTab #designNearest[data-bellin
 html[data-bella-redesign].customer-design #bookingTab #designNearest[data-bellin-compact-cta]>.design-visits-title>small:not([hidden]){
  grid-column:1/-1;min-inline-size:0;white-space:normal;
 }
+
+/* An opening note has its own row below the stationary month controls. */
+html[data-bella-redesign] #bookingPickerV37[data-bellin-inline] #bookingPickerDaysV37 .calendar-month-rail-v445:has(.calendar-preview-note-v445) .calendar-month-header-v447{
+ grid-template-columns:minmax(0,1fr);grid-template-rows:44px minmax(24px,auto);
+ min-block-size:68px;block-size:auto;row-gap:0;
+}
+html[data-bella-redesign] #bookingPickerV37[data-bellin-inline] #bookingPickerDaysV37 .calendar-month-header-v447>.calendar-preview-note-v445{
+ grid-row:2;align-self:start;padding:9px 5px 2px;
+ text-align:start;white-space:normal;overflow-wrap:anywhere;
+}
