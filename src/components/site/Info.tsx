@@ -60,7 +60,7 @@ const reqIcons = [Syringe, PawPrint, Droplets, HeartPulse, CalendarDays];
 
 // A requirements-card enquiry deliberately opens a dialog; a first-visit CTA
 // below points to that page’s existing inline enquiry instead.
-function RequirementsContact({ language, source, home = false }: { language: "sk" | "en"; source: string; home?: boolean }) {
+function RequirementsContact({ language, source, home = false, onInterest }: { language: "sk" | "en"; source: string; home?: boolean; onInterest?: (label: string) => void }) {
   const [open, setOpen] = useState(false);
   const en = language === "en";
   const interestLabel = en ? "Free first visit" : home ? "Mám záujem" : "Dohodnite si návštevu";
@@ -68,16 +68,16 @@ function RequirementsContact({ language, source, home = false }: { language: "sk
   return <>
     <div data-admission-actions className="mt-4 grid min-w-0 grid-cols-2 gap-2">
       {en && call}
-      <button type="button" onClick={() => { trackMarketingInteraction("inquiry_cta", source, interestLabel); void trackCookielessInteraction("inquiry_cta", source, language); setOpen(true); }} className={`btn-coral inline-flex ${home ? "min-h-12" : "min-h-11"} min-w-0 items-center justify-center px-1 text-center text-[11px] font-bold sm:text-sm`}>{interestLabel}</button>
+      <button type="button" onClick={() => { if (onInterest) { onInterest(interestLabel); return; } trackMarketingInteraction("inquiry_cta", source, interestLabel); void trackCookielessInteraction("inquiry_cta", source, language); setOpen(true); }} className={`btn-coral inline-flex ${home ? "min-h-12" : "min-h-11"} min-w-0 items-center justify-center px-1 text-center text-[11px] font-bold sm:text-sm`}>{interestLabel}</button>
       {!en && call}
     </div>
-    <FormDialog open={open} onOpenChange={setOpen} title={en ? "Interested in daycare?" : FIRST_VISIT_HEADING} subtitle={en ? "Fill in the enquiry form and we’ll get back to you as soon as possible." : FIRST_VISIT_SUBHEADING}>
+    {!onInterest && <FormDialog open={open} onOpenChange={setOpen} title={en ? "Interested in daycare?" : FIRST_VISIT_HEADING} subtitle={en ? "Fill in the enquiry form and we’ll get back to you as soon as possible." : FIRST_VISIT_SUBHEADING}>
       {en ? <EnglishInquiryForm questionInHeading trackingSource={source} /> : <LeadStepForm questionInHeading trackingSource={source} />}
-    </FormDialog>
+    </FormDialog>}
   </>;
 }
 
-export function Requirements({ id = "podmienky", showContextFaq = false, ariaPreview = false, hideEyebrow = false, embedded = false, homeCards = false, contactSource, title = "Čo musí psík spĺňať", language = "sk" }: { id?: string; showContextFaq?: boolean; ariaPreview?: boolean; hideEyebrow?: boolean; embedded?: boolean; homeCards?: boolean; contactSource?: string; title?: string; language?: "sk" | "en" } = {}) {
+export function Requirements({ id = "podmienky", showContextFaq = false, ariaPreview = false, hideEyebrow = false, embedded = false, homeCards = false, contactSource, onContactInterest, title = "Čo musí psík spĺňať", language = "sk" }: { id?: string; showContextFaq?: boolean; ariaPreview?: boolean; hideEyebrow?: boolean; embedded?: boolean; homeCards?: boolean; contactSource?: string; onContactInterest?: (label: string) => void; title?: string; language?: "sk" | "en" } = {}) {
   const Container = embedded ? "div" : "section";
   const Heading = embedded ? "h3" : "h2";
   return (
@@ -118,7 +118,7 @@ export function Requirements({ id = "podmienky", showContextFaq = false, ariaPre
                     <p><strong className="font-bold text-forest">{language === "en" ? DAYCARE_WALKS_EN : DAYCARE_WALKS_SK}</strong></p>
                   </div>
                 ) : <p className="mt-4 text-[0.95rem] leading-relaxed text-forest/80"><AriaHighlightedText text={r.text} /></p>}
-                {i === 4 && contactSource && <RequirementsContact language={language} source={contactSource} home={homeCards && language === "sk"} />}
+                {i === 4 && contactSource && <RequirementsContact language={language} source={contactSource} {...(onContactInterest ? { onInterest: onContactInterest } : {})} home={homeCards && language === "sk"} />}
               </article>
             );
           })}

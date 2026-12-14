@@ -16,7 +16,7 @@ export const highQualityMosaicSrc = (src: string) => src.replace(
   "/v1/fill/w_1600,h_1600,al_c,q_92,enc_auto/",
 );
 
-export function AriaMosaicGallery({ paidLead = false }: { paidLead?: boolean }) {
+export function AriaMosaicGallery({ paidLead = false, children }: { paidLead?: boolean; children?: React.ReactNode }) {
   const [selected, setSelected] = useState<number | null>(null);
   const photos = GALLERY.slice(0, 8).map(photo => ({
     ...photo,
@@ -60,13 +60,15 @@ export function AriaMosaicGallery({ paidLead = false }: { paidLead?: boolean }) 
             <Car className="size-4 shrink-0 text-coral" aria-hidden /> Bezplatné parkovanie
           </span>
         </div>
-        <div className="mt-6 grid grid-cols-2 gap-2.5 sm:gap-4">
+        {children ? <><div className="mt-4">{children}</div>
+          {paidLead && <p className="mt-4 text-center text-sm"><a data-paid-home-places-link href="/#priestory" className="font-semibold text-coral-dark underline underline-offset-4">Pozrite si priestory podrobnejšie</a></p>}
+        </> : <div className="mt-6 grid grid-cols-2 gap-2.5 sm:gap-4">
           <div className="grid gap-2.5 sm:gap-4">{left.map((photo, i) => tile(photo, i * 2, i))}</div>
           <div className="grid gap-2.5 pt-5 sm:gap-4 sm:pt-9">{right.map((photo, i) => tile(photo, i * 2 + 1, i))}</div>
-        </div>
+        </div>}
       </div>
-      <PhotoLightbox photos={photos} active={selected} onChange={setSelected}
-        onClose={() => setSelected(null)} />
+      {!children && <PhotoLightbox photos={photos} active={selected} onChange={setSelected}
+        onClose={() => setSelected(null)} />}
     </section>
   );
 }

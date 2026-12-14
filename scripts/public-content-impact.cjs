@@ -38,6 +38,11 @@ const ids={daycareIntro:'co-je-psia-skolka',paidVisitForm:'lead-friendship-form'
 function orderProof(source){
   if(typeof source!=='string')return null;
   const stableHero='<div data-paid-hero-reviews>{upperLeadReviews}</div>\n              <div data-aria-lead-form-spacing';
+  const shortTail='{isLiveLead ? <>\n          <div data-paid-hero-reviews>{upperLeadReviews}</div>\n          {pricingSection}\n          <Reviews variant="after-pricing" reviewGroup="lower" />\n          {paidEnrollment}\n          {caretakersSection}\n          {benefitsSection}\n          {conditionsSection}\n          <AriaMosaicGallery paidLead>{leadPhotoGallery}</AriaMosaicGallery>\n          {campaignFaqSection}\n          {paidVisitForm}\n        </> : <>';
+  if(source.split(shortTail).length===2&&source.includes('<DaycareIntro campaign inHero />')) {
+    // This structural release must never match a prior content-only proof.
+    return {normalized:source,order:['co-je-psia-skolka','recenzie','lead-pricing','recenzie-dalsie','lead-first-visit','aria-caretakers','lead-benefits','lead-knowledge','aria-mosaic','lead-faq','lead-friendship-form']};
+  }
   const integratedHeroMarker='<DaycareIntro campaign inHero />\n              <div data-aria-lead-form-spacing';
   const integratedTail='{isLiveLead ? <>\n          <div data-paid-hero-reviews>{upperLeadReviews}</div>\n          {pricingSection}';
   const integrated=source.split(integratedHeroMarker).length===2&&source.split(integratedTail).length===2;

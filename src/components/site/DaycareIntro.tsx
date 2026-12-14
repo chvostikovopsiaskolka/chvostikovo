@@ -21,11 +21,12 @@ const highlights = [
 
 export function DaycareIntro({ campaign = false, inHero = false, language = "sk" }: { campaign?: boolean; inHero?: boolean; language?: "sk" | "en" }) {
   const en = language === "en" && !campaign;
+  const compactPaid = campaign && inHero;
   return (
     <section id={en ? "en-what-is-daycare" : DAYCARE_INTRO_ID} data-daycare-intro-en={en || undefined} data-daycare-intro-in-hero={campaign && inHero || undefined} data-daycare-intro={campaign ? "campaign" : "home"} aria-labelledby="daycare-intro-heading"
       className="daycare-intro scroll-mt-24 border-t border-[#f3e8e1] bg-[#fffaf6] px-[18px] sm:px-8">
       <div className="daycare-intro__layout">
-        <div className="daycare-intro__title">
+        {!compactPaid && <div className="daycare-intro__title">
           {!(campaign && inHero) && <img src={campaign ? campaignDogs : homeDog} alt="" width={campaign ? 452 : 439} height={550} loading="lazy" decoding="async" />}
           <h2 id="daycare-intro-heading" className="daycare-intro__heading font-['Plus_Jakarta_Sans',sans-serif] font-extrabold">
             {campaign ? (
@@ -34,15 +35,16 @@ export function DaycareIntro({ campaign = false, inHero = false, language = "sk"
               en ? "What is dog daycare?" : "Čo je psia škôlka?"
             )}
           </h2>
-        </div>
+        </div>}
         {campaign ? <ul role="list" className="daycare-intro__points m-0 list-none text-[15px] leading-[1.44] text-[#392d36] sm:text-[17px]">
           {points.map(([label, copy], index) => {
             const phrases: readonly string[] = highlights[index] ?? [];
+            const Heading = compactPaid ? (index === 0 ? "h2" : "h3") : "strong";
             return (
               <li key={label}>
                 <DaycareCheck />
                 <div>
-                  <strong className="daycare-intro__label">{label}</strong>{" "}
+                  <Heading id={compactPaid && index === 0 ? "daycare-intro-heading" : undefined} className="daycare-intro__label">{label}</Heading>{" "}
                   {(phrases.length ? copy.split(new RegExp(`(${phrases.join("|")})`, "u")) : [copy]).map((part, partIndex) =>
                     phrases.includes(part) ? <strong key={partIndex} className="daycare-intro__emphasis">{part}</strong> : part
                   )}
