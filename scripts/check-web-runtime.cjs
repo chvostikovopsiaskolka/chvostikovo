@@ -1105,9 +1105,10 @@ async function assertPublicPricingDesign(page,route,width) {
     const inclusions=[...el.querySelectorAll('[data-daycare-included] li')];
     const intro=document.querySelector('[data-daycare-intro]');
     const introRows=[...(intro?.querySelectorAll('li')??[])];
-    const valid=row=>{
-      const mark=row.querySelector(':scope > .daycare-check[aria-hidden="true"]');
-      if(!mark||!mark.querySelector('svg'))return false;
+    const valid=(row,{care=false}={})=>{
+      const selector=care?':scope > div > h3 > .daycare-check[aria-hidden="true"]':':scope > .daycare-check[aria-hidden="true"]';
+      const [mark, ...duplicates]=row.querySelectorAll(selector);
+      if(!mark||duplicates.length||!mark.querySelector('svg'))return false;
       const style=getComputedStyle(mark),bounds=mark.getBoundingClientRect();
       return style.borderRadius==='50%'&&style.backgroundColor==='rgb(255, 234, 217)'&&
         style.color==='rgb(167, 65, 8)'&&bounds.width>=15&&Math.abs(bounds.width-bounds.height)<1&&
@@ -1115,11 +1116,11 @@ async function assertPublicPricingDesign(page,route,width) {
     };
     const puppyRows=[...document.querySelectorAll('[data-puppy-hero-conditions] > li')];
     return {
-      puppy:puppyRows.length===2&&puppyRows.every(valid),
-      pricing:inclusions.length===13&&inclusions.every(valid),
-      intro:introRows.length===3&&introRows.every(valid),
+      puppy:puppyRows.length===2&&puppyRows.every(row=>valid(row)),
+      pricing:inclusions.length===13&&inclusions.every(row=>valid(row)),
+      intro:introRows.length===3&&introRows.every(row=>valid(row)),
       conciseIntro:!!intro?.querySelector('[data-home-daycare-explanation]')&&introRows.length===0,
-      care:[...document.querySelectorAll('[data-home-care-points] li')].length===3&&[...document.querySelectorAll('[data-home-care-points] li')].every(valid),
+      care:[...document.querySelectorAll('[data-home-care-points] li')].length===3&&[...document.querySelectorAll('[data-home-care-points] li')].every(row=>valid(row,{care:true})),
       outside:[...document.querySelectorAll('.daycare-check')].some(mark=>!mark.closest('[data-daycare-included], [data-daycare-intro], [data-home-care-points], [data-puppy-hero-conditions]')),
     };
   });
