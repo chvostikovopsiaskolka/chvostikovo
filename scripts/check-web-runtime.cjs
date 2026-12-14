@@ -561,7 +561,7 @@ async function assertStableHomeCookie(browser,engine) {
       await page.evaluate(()=>document.fonts.ready);
       for(const [width,height] of [[1024,768],[1440,900],[1920,950],[390,844]]){
         await page.setViewportSize({width,height});
-        const desktop=width>=1024, pinned=wantsInitialDesktopDock&&desktop, sidebar=desktop&&route==='/';
+        const desktop=width>=1024, pinned=wantsInitialDesktopDock&&desktop, sidebar=desktop;
         const settle=async y=>{
           await page.evaluate(y=>scrollTo({top:y,behavior:'instant'}),y);
           await page.waitForFunction(y=>Math.abs(scrollY-y)<3,y,{timeout:5000});
@@ -604,14 +604,14 @@ async function assertStableHomeCookie(browser,engine) {
         await page.locator('[data-cookie-home]').waitFor({state:'hidden'});
         const assertDockOnArrival=async()=>{
           await page.locator('[data-desktop-home-dock][data-hydrated="true"]').waitFor({state:'attached'});
-          await page.waitForFunction(sk=>{
-            const n=document.querySelector(sk?'[data-home-sidebar]':'[data-desktop-home-dock]');
-            const bar=sk?n:n?.querySelector('.mobile-dock-bar'),link=bar?.querySelector('a[href$="#cennik"],a[href$="#pricing"]');
+          await page.waitForFunction(()=>{
+            const n=document.querySelector('[data-home-sidebar]');
+            const bar=n,link=bar?.querySelector('a[href$="#cennik"],a[href$="#pricing"]');
             if(!bar||!link||scrollY>2||document.querySelector('[data-cookie-home]'))return false;
             const r=bar.getBoundingClientRect(), l=link.getBoundingClientRect();
             const hit=document.elementFromPoint(l.x+l.width/2,l.y+l.height/2);
-            return getComputedStyle(n).position==='fixed'&&r.top>=0&&(sk?r.left===0&&Math.abs(r.bottom-innerHeight)<2:Math.abs(r.bottom-innerHeight+12)<2)&&link.contains(hit);
-          },route==='/',{timeout:5000});
+            return getComputedStyle(n).position==='fixed'&&r.top>=0&&(r.left===0&&Math.abs(r.bottom-innerHeight)<2)&&link.contains(hit);
+          },null,{timeout:5000});
         };
         await assertDockOnArrival();
         await page.reload({waitUntil:'domcontentloaded'});
@@ -2691,6 +2691,8 @@ async function assertConversionPreflight(browser,engine) {
       await breedField.fill('Írsky vlkodav');
       await breedField.press('Shift+Tab');
       await waitForWiderDogField('pes');
+      const dogFocus=await breed.evaluate(el=>{const s=getComputedStyle(el);return document.activeElement===el&&s.backgroundColor==='rgb(255, 255, 255)'&&s.boxShadow==='none'&&s.outlineStyle==='solid'&&s.outlineColor==='rgb(156, 84, 47)';});
+      if(!dogFocus)throw Error('Dog name needs visible neutral keyboard focus without a purple glow');
       if(await breed.inputValue()!=='Bodka'||await breedField.inputValue()!=='Írsky vlkodav')
         throw Error('Dog field resizing lost entered values');
       await advanceLeadContact(form,'Bodka');
@@ -2898,7 +2900,7 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
         await menu.waitFor({state:'hidden'});
       }else{
         if(await page.locator('[data-home-hero-desktop-phone]').count()||
-          !await page.locator('[data-dock-contact-trigger]').isVisible()||
+          !await page.locator('[data-sidebar-contact]').isVisible()||
           !await page.locator('#home-hero-learn-more').isVisible())
           throw Error('The desktop Hero keeps its CTA without duplicating phone contact');
         await openDockContact(page);
@@ -2926,7 +2928,7 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
     await page.waitForFunction(()=>location.hash==='#spaces');
     await page.setViewportSize({width:1440,height:900});
     const pv=await page.evaluate(()=>window.__bilingualPixel.filter(a=>a[0]==='track'&&a[1]==='PageView').length);
-    await (await openCompactMenu(page,true)).locator('[data-language-switch] a[lang="sk"]').click();
+    await page.locator('[data-home-sidebar] [data-language-switch] a[lang="sk"]').click();
     await page.waitForURL(u=>u.pathname==='/');
     await page.waitForFunction(n=>window.__bilingualPixel.filter(a=>a[0]==='track'&&a[1]==='PageView').length===n+1,pv);
     if(await page.evaluate(()=>window.__bilingualDocument)!==doc)throw new Error('Desktop language switch reloaded document');
@@ -2967,6 +2969,8 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
     await sidebarVisit.click();
     const visitModal=page.locator('[data-form-dialog="simple-v300"]:visible');
     await visitModal.locator('[data-lead-step-form]').waitFor({state:'visible'});
+    const style=await visitModal.locator('[data-visit-dialog-brand]').evaluate(el=>({title:getComputedStyle(el.querySelector('h2')).color, question:Number(getComputedStyle(el.querySelector('p')).fontWeight)}));
+    if(style.title!=='rgb(168, 36, 111)'||style.question<700)throw Error('Visit dialog needs the branded title and bold question');
     await page.keyboard.press('Escape');
     await visitModal.waitFor({state:'hidden'});
     await page.waitForFunction(()=>document.activeElement?.matches('[data-sidebar-visit]'));
@@ -2978,54 +2982,49 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
     await sidebar.locator('[data-language-switch] a[lang="en"]').click();
     await page.waitForFunction(()=>document.documentElement.lang==='en');
     if(await page.evaluate(()=>window.__bilingualDocument)!==doc)throw Error('Sidebar language switch reloaded document');
-    for(const en of [true]){
-      for(const width of [1024,1280,1440,1920]){
-        await page.setViewportSize({width,height:900});
-        await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
-        const dock=page.locator('[data-desktop-home-dock]');
-        await dock.waitFor({state:'visible'});
-        const dockPin=()=>dock.evaluate(el=>{
-          const r=el.querySelector('.mobile-dock-bar').getBoundingClientRect();
-          return getComputedStyle(el).position==='fixed' && r.top>=0 && Math.abs(r.bottom-innerHeight+12)<2;
-        });
-        if(!await dockPin())throw new Error('Desktop dock must float before first scroll '+width);
-        const dockHeight=(await dock.locator('.mobile-dock-bar').boundingBox())?.height;
-        if(Math.abs(dockHeight-(en?58:60))>1)throw new Error('Desktop dock height must grow only on SK HOME '+width+': '+dockHeight);
-        await assertCompactDockRow(page,en?['Home','How it works','Prices','Facilities','Contact','FAQ','More']:['Domov','Ako to funguje','Cenník','Priestory','Dohodnúť návštevu','Kontakt','Viac'],true);
-        await assertHomeDockActiveColor(page,en);
-        await assertHomeDockSurface(page);
-        if(await page.locator('[data-desktop-home-dock]').count()!==1 || await page.locator('header.fixed').count())throw new Error('Only one desktop navigation '+width);
-        const reviewId=en?'more-reviews':'recenzie-dalsie';
-        const menu=await openCompactMenu(page,en);
-        const menuBar=await dock.locator('.mobile-dock-bar').evaluate(el=>{
-          const bar=el.getBoundingClientRect(),dock=el.closest('[data-desktop-home-dock]');
-          const menu=document.querySelector('.one-row-menu'), overlay=document.querySelector('.one-row-overlay');
-          return getComputedStyle(el).visibility==='visible' && getComputedStyle(dock).visibility==='visible' &&
-            Number(getComputedStyle(dock).zIndex)>Number(getComputedStyle(overlay).zIndex) &&
-            menu.getBoundingClientRect().bottom<bar.top;
-        });
-        if(!menuBar||!await dockPin())throw new Error('Open desktop More must leave dock visible and below panel '+width);
-        const reviewsLink=menu.locator('a[href$="#'+reviewId+'"]');
-        if(await page.locator('#'+reviewId).count()!==1)throw Error('Desktop review shortcut target '+reviewId);
-        await reviewsLink.click();
-        await page.waitForFunction(id=>location.hash==='#'+id,reviewId);
-        await page.evaluate(()=>window.scrollTo({top:900,behavior:'instant'}));
-        if(!await dockPin())throw new Error('Desktop dock moved away from its initial fixed position');
-        await page.screenshot({path:path.join(out,'desktop-home-dock-'+engine+'-'+(en?'en':'sk')+'-'+width+'.png')});
-      }
-      const priceId=en?'pricing':'cennik';
-      await page.locator('[data-desktop-home-dock] .mobile-dock-item[href$="#'+priceId+'"]').click();
-      await assertHomeDockActiveColor(page,en,priceId);
-      await page.locator('[data-desktop-home-dock] .mobile-dock-item[href$="#'+priceId+'"]').hover();
-      await assertHomeDockActiveColor(page,en,priceId);
-      const introId=en?'en-first-visit':'prva-navsteva';
-      await page.locator('[data-desktop-home-dock] a[href$="#'+introId+'"]').click();
-      await page.waitForFunction(id=>location.hash==='#'+id&&Math.abs(document.getElementById(id).getBoundingClientRect().top-8)<16,introId);
-      const spacesId=en?'spaces':'priestory';
-      await page.locator('[data-desktop-home-dock] a[href$="#'+spacesId+'"]').click();
-      await page.waitForFunction(id=>location.hash==='#'+id&&Math.abs(document.getElementById(id).getBoundingClientRect().top-8)<16,spacesId);
-      await assertHomeDockActiveColor(page,en,spacesId);
+    for(const width of [1024,1280,1440,1920]){
+      await page.setViewportSize({width,height:900});
+      await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+      const enSidebar=page.locator('[data-home-sidebar="en"]');
+      await enSidebar.waitFor({state:'visible'});
+      const pinned=()=>enSidebar.evaluate(nav=>{
+        const r=nav.getBoundingClientRect(), visit=nav.querySelector('[data-sidebar-visit]');
+        const logo=nav.querySelector('.chv-sidebar-logo').getBoundingClientRect();
+        const hrefs=[...nav.querySelectorAll('.chv-sidebar-scroll > ul:first-of-type a')].map(e=>e.hash);
+        return nav.getAttribute('aria-label')==='Main navigation'&&getComputedStyle(nav).position==='fixed'&&
+          r.left===0&&r.top===0&&r.bottom===innerHeight&&nav.firstElementChild===visit&&visit.getBoundingClientRect().height>=44&&
+          getComputedStyle(nav).backgroundRepeat==='no-repeat'&&logo.right<=r.right&&logo.left+logo.width/2>r.left+r.width/2+2&&
+          hrefs.join('|')==='#about|#en-first-visit|#pricing|#spaces|#en-benefits|#care|#more-reviews|#requirements|#aria-puppy-check|#faq'&&
+          hrefs.every(h=>document.getElementById(h.slice(1)))&&
+          nav.querySelectorAll('[data-language-switch] a').length===2&&!!nav.querySelector('a[href="tel:+421951069395"]')&&
+          !nav.querySelector('a[href="/produkty"],a[href="/stojan-na-misky-pre-psa"],a[href="/target-na-cvicenie-pre-psov"]');
+      });
+      if(!await pinned()||await page.locator('[data-one-row-dock]:visible,header.fixed').count())throw Error('Only one fixed English desktop navigation '+width);
+      const review=enSidebar.getByRole('link',{name:'Reviews',exact:true});
+      await review.click();
+      await page.waitForFunction(()=>location.hash==='#more-reviews');
+      await page.evaluate(()=>window.scrollTo({top:900,behavior:'instant'}));
+      if(!await pinned())throw Error('English sidebar moved after navigation '+width);
+      await page.screenshot({path:path.join(out,'desktop-home-sidebar-'+engine+'-en-'+width+'.png')});
     }
+    const enSidebar=page.locator('[data-home-sidebar="en"]');
+    for(const id of ['pricing','en-first-visit','spaces']){
+      const link=enSidebar.locator('a[href$="#'+id+'"]');
+      await link.click();
+      await page.waitForFunction(id=>location.hash==='#'+id&&Math.abs(document.getElementById(id).getBoundingClientRect().top-8)<16,id);
+      await link.hover();
+      await page.waitForFunction(id=>[...document.querySelectorAll('[data-home-sidebar="en"] a[aria-current="location"]')].some(a=>a.hash==='#'+id),id);
+    }
+    const enVisit=enSidebar.getByRole('button',{name:'Free introductory visit',exact:true});
+    if(await enVisit.getAttribute('aria-expanded')!=='false'||await page.locator('#home-hero-inline-form').count())
+      throw Error('English sidebar enquiry must start closed');
+    await enVisit.click();
+    await page.locator('#home-hero-inline-form [data-lead-step-form]').waitFor({state:'visible'});
+    if(await enVisit.getAttribute('aria-expanded')!=='true'||await modalDialogsOutsideNotice(page).count())
+      throw Error('English sidebar must reveal the existing inline enquiry without opening a new dialog');
+    await enVisit.click();
+    if(await page.locator('#home-hero-inline-form [data-lead-step-form]').count()!==1)
+      throw Error('English sidebar must not duplicate the enquiry on repeated click');
     console.log('PASS bilingual navigation, responsive menu and consented PageView '+engine);
   } finally {await context.close();}
 }

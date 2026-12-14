@@ -473,8 +473,14 @@ assert(switchSource.includes('Link') && switchSource.includes('preload="intent"'
 
 assert(!hero.includes("data-home-hero-desktop-phone") && dockContact.includes("data-home-dock-phone") && dockContact.includes("PHONE_PRETTY"), "Contact has the canonical phone without a duplicate in Hero");
 
-assert(header.includes('<MobileDock desktopHome onApplicationOpen=') && english.includes('variant="en" desktopHome'),"SK/EN home reuses one desktop dock");
-assert(oneRowCss.includes('position: fixed;\n    bottom: 12px;') && dock.includes('data-desktop-floating="true"') && !dock.includes('setDesktopFloating'), "SK/EN desktop dock is fixed on arrival without scroll-dependent state");
+assert(header.includes('<MobileDock desktopHome onApplicationOpen=') && english.includes('variant="en" desktopHome'),"Both locales reuse the same navigation component");
+const bilingualSidebarCss = read("src/components/site/home-desktop-sidebar.css");
+assert(dock.includes("const homeSidebar = desktopHome && homeDock") &&
+       dock.includes("data-home-sidebar={language}") && english.includes('data-home-sidebar-layout="en"') &&
+       bilingualSidebarCss.includes("background-repeat: no-repeat") &&
+       bilingualSidebarCss.includes("[data-home-sidebar-layout] .mobile-dock[data-home-dock]") &&
+       bilingualSidebarCss.includes("position: fixed; inset: 0 auto 0 0"),
+       "Both desktop home locales show the shared, fixed sidebar while the compact mobile dock stays independent");
 assert(css.includes('[data-state="open"]:not(.one-row-menu)') && oneRowCss.includes('z-index: 54; background:'), "More menu keeps its desktop dock visible while other dialogs retain their own layer");
 
 assert(oneRowCss.includes('justify-content: space-between') && oneRowCss.includes('data-one-row-desktop-only') && dock.includes('data-dock-contact-trigger'), "Desktop shows a single row with Contact and additional direct sections");
