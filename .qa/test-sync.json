@@ -1,66 +1,60 @@
 {
   "version": 2,
-  "base": "8c9a356a83cad30ced2b1ab0394c8a40efd6215a",
-  "fingerprint": "c3e65d9d2e0ff26a79929fa9687f6fe4b54549ff0a53f93be9c96fc3443e5e15",
+  "base": "78e5390fc4b50e77e98c41783d2834ebe2453d5e",
+  "fingerprint": "c52fb53ca662e9e8151c142d3f903b1029bd734b899facced889d745b21df646",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shorter paid page only. Both reviews, pricing, consent, attribution and conversion remain; shared requirements and promo structure require full runtime and form checks.",
+  "scopeEvidence": "Shared public About removes duplicated badge row in SK and EN; approved SK updates add the full copy, three responsive cutouts, and a text-only ordered timeline. Paid content and conversion flow stay intact.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "e2ff9772a9bf84c11bc8684a32c1783b7daa40c6",
-    "route": "CHV-FORM-UI",
+    "snapshotSha": "6e8db354c0598229279eb2638b443ca7b3c66e2c",
+    "route": "no_route",
     "applied": [
       {
-        "reference": "QA-SCOPE-01 / CHV Web and UX / Lead form journey",
-        "decision": "Keep original event sources and functional form path with one real Monty form; use shared journey with route-specific branches, preserve both reviews, and keep both required release checks."
+        "reference": "QA-SCOPE-01 / public website delivery",
+        "decision": "Use existing About, certificates and daycare layouts; verify real geometry and unchanged form/hero behavior via the exact candidate."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "c13bea8e82d5cc3c223b23c6d08df3cba284a88946433ff369af384cd16bce65",
+      "digest": "a8100ee752c30cb7cfd658973cd638645df3e77b05b0116e0e461ad9bfb4aa61",
       "status": "updated",
-      "approvedContract": "One visible Monty form under FAQ, paid compact section order, original CTA tracking, both existing reviews and unchanged other routes.",
+      "approvedContract": "Keep existing About substance, add owner introduction above photos, compact SK timeline, show authentic care cutouts and remove only redundant About badges.",
       "securityPreserved": true,
-      "evidence": "Focused previous exact candidate passed paid order and actual M product dialog in Chromium and WebKit at 390/1440. Required CI will test exact combined tree.",
+      "evidence": "Named geometry and structure checks for SK and unchanged EN timeline; paid flow asserts no duplicate badges. Required CI retains both browsers.",
       "assertions": [
         {
-          "scenario": "Short paid progression and enquiry",
-          "before": "Hero disclosed a separate inline form, other interactions could open a second form.",
-          "after": "A single visible Monty form below FAQ is reached from the existing paid CTA controls. Confirm completion, consent and preserved source."
+          "scenario": "About and trust layout",
+          "before": "Homepage badge row sat under the photos and the older trust line introduced the body.",
+          "after": "No redundant badge row. The full introduction comes first, photos next, then the experience and trust box before certificates."
         },
         {
-          "scenario": "Compact first visit without changing organic routes",
-          "before": "Paid displayed the longer first-visit cards and embedded puppy checker.",
-          "after": "Paid uses a short enrolment block and FAQ links to the organic puppy checker. Preserve HOME/EN route-specific card and back-navigation assertions."
+          "scenario": "SK timeline and responsive care cutouts",
+          "before": "Fixed photo layouts in timeline and rectangular care photos.",
+          "after": "Three text-only stages and three care cutouts; desktop headings align with a smaller portrait beside copy on mobile."
         },
         {
-          "scenario": "Mobile spacing before Monty",
-          "before": "The gate targeted the former standalone first-visit form.",
-          "after": "The new direct-child Monty wrapper must have the same 12 px mobile section separator, independent of Hero and dock."
-        },
-        {
-          "scenario": "Second paid review deck progression",
-          "before": "Older fixture expected care/gallery immediately after lower deck.",
-          "after": "Approved consecutive short path keeps pricing, reviews, enrollment, team, care, conditions, spaces, FAQ and the sole Monty while preserving organic review order."
+          "scenario": "Paid campaign remains compact",
+          "before": "The shorter paid funnel already had no badge row in the caretakers section.",
+          "after": "A regression assertion ensures the paid caretakers stay free of duplicate badges while the existing hero badge checks remain."
         }
       ],
       "retained": [
-        "Both reviews as well as approved pricing, Aria, consent persistence, real form data shape, and source attribution. No real form submission.",
-        "Verified homepage hierarchy and strict narrow Dante tail geometry from #782."
+        "Original localized enrollment, pricing, phone and form entrypoints, consent, attribution, certificates, and paid section order."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Browser contexts isolate each route and viewport; network form requests and tracking are fixture-controlled."
+        "evidence": "Existing per-route and viewport browser checks retain fixture-controlled form and telephone flows."
       }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "37500feebe10e83c3dc6d00e2dc1cca35057bc3bcba89611f0c3b3194b7fe9e9",
       "status": "current",
-      "evidence": "All 16 exact-diff public web impact unit tests pass; paid functional change retains full required gates."
+      "evidence": "Existing exact-diff public-web selection tests retained and run without changing workflow routing."
     }
   ]
 }

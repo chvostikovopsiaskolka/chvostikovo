@@ -49,33 +49,43 @@
 }
 
 [data-home-visit-accent] { color:#ffc66c; }
-.home-care-points [data-home-care-photo] {
+[data-home-care-points][data-home-sk] [data-home-care-photo] {
   grid-column:1 / -1;
   display:block;
   inline-size:100%;
-  block-size:auto;
-  aspect-ratio:16/9;
-  object-fit:cover;
-  border-radius:.9rem;
+  block-size:clamp(110px,36vw,150px);
+  object-fit:contain;
 }
+[data-home-care-points][data-home-sk] strong,
 .daycare-day-copy strong { color:var(--color-forest); font-weight:750; }
-.daycare-day-timeline figure [data-daycare-day-extra-photo] { display:none; }
-@media (min-width:768px) {
-  .daycare-day-timeline figure:has([data-daycare-day-extra-photo]) { display:grid; gap:.65rem; background:transparent; border-radius:0; }
-  .daycare-day-timeline figure:has([data-daycare-day-extra-photo]) img { display:block; border-radius:.9rem; }
-}
-
-/* SK HOME: keep both dogs' heads in frame and use titles as timeline markers. */
-.home-care-points [data-home-care-photo] { aspect-ratio: 5 / 4; }
-[data-home-daycare-day][data-home-sk] figure img { aspect-ratio: 5 / 4; }
-[data-home-daycare-day][data-home-sk] .daycare-day-timeline > li:last-child figure img { aspect-ratio: 4 / 5; }
-[data-home-daycare-day][data-home-sk] .daycare-day-timeline > li::before { inset-block-start: .45rem; }
+[data-home-daycare-day][data-home-sk] .daycare-day-timeline > li { display:block; }
+[data-home-daycare-day][data-home-sk] .daycare-day-copy { margin-block-start:.4rem; }
+[data-home-daycare-day][data-home-sk] .daycare-day-timeline > li::before { inset-block-start:.45rem; }
 @media (max-width:767px) {
   [data-home-enrollment][data-home-sk] .home-enrollment-intake > li { display:block; text-align:center; }
   [data-home-enrollment][data-home-sk] .home-enrollment-intake > li > :first-child { block-size:clamp(128px,42vw,173px); margin:0 auto .65rem; }
   [data-home-enrollment][data-home-sk] .home-enrollment-intake h3 { justify-content:center; }
   [data-home-enrollment][data-home-sk] .home-enrollment-visit > li + li { border-block-start-color:#fff6; }
 }
+@media (max-width:767px) {
+  [data-home-care-points][data-home-sk] .home-care-points > li:nth-child(2) {
+    grid-template-columns:24px minmax(0,1fr) 64px;
+  }
+  [data-home-care-points][data-home-sk] li:nth-child(2) [data-home-care-photo] {
+    grid-column:3;
+    grid-row:1;
+    align-self:center;
+    block-size:78px;
+  }
+  [data-home-care-points][data-home-sk] li:nth-child(2) > :nth-child(2) {
+    grid-column:1;
+    grid-row:1;
+  }
+  [data-home-care-points][data-home-sk] li:nth-child(2) > :last-child {
+    grid-column:2;
+    grid-row:1;
+  }
+}
 @media (min-width:768px) {
-  [data-home-daycare-day][data-home-sk] .daycare-day-timeline > li:not(:last-child) figure img { aspect-ratio: 5 / 4; }
+  [data-home-care-points][data-home-sk] .home-care-points > li { grid-template-rows:150px auto; }
 }
