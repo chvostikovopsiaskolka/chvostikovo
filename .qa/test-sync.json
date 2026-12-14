@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "1c396aaf695e46a2bbf232c1f2672b84af0c755d",
-  "fingerprint": "c5c3eef045d52083a2f5366b76f9344be440fe4d64de9c79119b300a88cb3f56",
+  "fingerprint": "fda7dcbc7cc870549cb44326a959b8ecf3fe5d82891f106848ab61e3a1239c76",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Bellin customer-design and customer-portal-api Edge touch access, photos, and reservation states. Two existing fixtures updated. Shared entry, app and worker only have normalized release stamps. Full customer checks required",
