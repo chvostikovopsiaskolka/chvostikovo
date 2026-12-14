@@ -1213,11 +1213,17 @@ async function assertFirstVisitJourney(browser, engine) {
       const en=route.startsWith('/en/'), puppy=sectionId==='puppy-first-visit', home=en||route==='/';
       const heading=await intro.locator('h2').textContent();
       if(paid){
-        if(heading!=='Ako prihlásiť psíka do škôlky?'||await section.locator('ol li').count()!==3||
-           await section.locator('h3').textContent()!=='Ako prebieha úvodná návšteva?')
+        const enrollment=section.locator('[data-paid-enrollment-steps]');
+        const process=section.locator('[data-paid-visit-process]');
+        if(heading!=='Ako prihlásiť psíka do škôlky?'||
+           await enrollment.locator(':scope > li > h3').count()!==3||
+           await enrollment.locator(':scope > li [data-first-visit-cutout]').count()!==3||
+           await process.locator(':scope > h3').textContent()!=='Ako prebieha úvodná návšteva?'||
+           await process.locator('[data-paid-visit-stages] h4').count()!==3)
           throw Error('Compact paid enrollment and introductory visit structure');
         const copy=await section.textContent();
-        if(!['bezplatnú úvodnú návštevu','náročných situáciách','postupne zoznámime','známky agresie','rezervovať prvý deň'].every(term=>copy.includes(term)))throw Error('Paid first visit safety or enrollment guidance absent');
+        if(!['Úvodná návšteva je bezplatná.','náročných situáciách','postupne zoznámime','rezervovať prvý deň'].every(term=>copy.includes(term))||
+           !(await process.locator('[data-paid-visit-safety]').textContent()).includes('známky agresie'))throw Error('Paid first visit safety or enrollment guidance absent');
       }else if(heading!==(home?(en?'How do I enrol my dog in daycare?':'Ako prihlásiť psíka do škôlky?'):'Prvá návšteva v 3 krokoch')||await intro.locator('p br').count()!==(puppy||home?0:1)||
         /Ako to funguje|How it works/.test(await intro.textContent())||await section.locator('[data-home-first-visit-notice], [data-home-free-visit]').count()||
         await section.locator('[data-first-visit-step]').count()!==3||await section.locator('[data-first-visit-inline-cta]').count())throw Error('Shared first visit structure '+route);
