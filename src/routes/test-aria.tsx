@@ -591,7 +591,7 @@ export function AriaPreviewPage() {
       <div className={isLiveLead ? undefined : "lead-brand-live"}>{ariaLauncher}</div>
 
       <main data-marketing-section-rhythm={isLiveLead ? "refined" : undefined}>
-        <section className={isLiveLead ? "hero-safe-top relative flex flex-col sm:min-h-[100svh] sm:justify-start sm:pt-16 lg:pt-8" : "hero-safe-top relative flex min-h-[100svh] flex-col overflow-hidden pt-14 sm:pt-16 lg:pt-8"}>
+        <section data-paid-intro-hero={isLiveLead || undefined} className={isLiveLead ? "hero-safe-top relative flex flex-col sm:min-h-[100svh] sm:justify-start sm:pt-16 lg:pt-8" : "hero-safe-top relative flex min-h-[100svh] flex-col overflow-hidden pt-14 sm:pt-16 lg:pt-8"}>
           <PawTrailBackground landingBottomPaws />
 
           {/* Mobile paid LEAD content is vertically centered in the part of
@@ -601,7 +601,7 @@ export function AriaPreviewPage() {
           <div data-aria-hero-content className={"relative w-full shrink-0" + (!isLiveLead ? " z-10" : "")}>
             <div className={isLiveLead ? "relative z-10 mx-auto w-full max-w-4xl px-4 pb-1 pt-1 sm:pb-4 sm:pt-5 lg:max-w-5xl lg:pt-7" : "mx-auto w-full max-w-4xl px-4 pb-3 pt-4 sm:pb-4 sm:pt-5 lg:pt-7"}>
             <div data-lead-hero-grid={isLiveLead || undefined} className="w-full min-w-0 text-center">
-              {/* Paid: heading, benefits, photos, visit CTA, proof. Preview stays separate. */}
+              {/* Paid: heading, benefits, portraits and visit CTA; the explanation follows in the same Hero. Preview stays separate. */}
               <div aria-hidden="true" data-aria-hero-heading-spacer className={isLiveLead ? "h-1 sm:h-5" : "h-[14px] sm:h-5"} />
               <h1 data-marketing-hero-title={isLiveLead || undefined} className={(isLiveLead ? "mt-3 translate-y-0 text-[clamp(21px,6.65vw,38px)] " : "mt-3 text-[38px] ") + " leading-[1.07] tracking-[-0.03em] text-forest sm:text-5xl sm:leading-[1.06] lg:mt-1 lg:text-[58px] lg:leading-[1.05]"}>
                 {isLiveLead ? <>
@@ -659,7 +659,7 @@ export function AriaPreviewPage() {
             </div>
           </div>
             {isLiveLead ? <>
-              <div data-paid-hero-reviews>{upperLeadReviews}</div>
+              <DaycareIntro campaign inHero />
               <div data-aria-lead-form-spacing hidden={!paidHeroFormOpen} className="mt-5 sm:mt-4 lg:mt-3">{heroFormSection}</div>
             </> : <div data-aria-lead-review-spacing className="mt-0 sm:mt-2 lg:mt-2"><Reviews variant="hero" /></div>}
           </div>
@@ -685,7 +685,7 @@ export function AriaPreviewPage() {
         </section>
 
         {isLiveLead ? <>
-          <DaycareIntro campaign />
+          <div data-paid-hero-reviews>{upperLeadReviews}</div>
           {pricingSection}
           <Reviews variant="after-pricing" reviewGroup="lower" />
           {benefitsSection}

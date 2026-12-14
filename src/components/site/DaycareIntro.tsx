@@ -19,19 +19,19 @@ const highlights = [
   ["stredné a veľké psíky", "šteniatka od 4 mesiacov"],
 ] as const;
 
-export function DaycareIntro({ campaign = false, language = "sk" }: { campaign?: boolean; language?: "sk" | "en" }) {
+export function DaycareIntro({ campaign = false, inHero = false, language = "sk" }: { campaign?: boolean; inHero?: boolean; language?: "sk" | "en" }) {
   const en = language === "en" && !campaign;
   return (
-    <section id={en ? "en-what-is-daycare" : DAYCARE_INTRO_ID} data-daycare-intro-en={en || undefined} data-daycare-intro={campaign ? "campaign" : "home"} aria-labelledby="daycare-intro-heading"
+    <section id={en ? "en-what-is-daycare" : DAYCARE_INTRO_ID} data-daycare-intro-en={en || undefined} data-daycare-intro-in-hero={campaign && inHero || undefined} data-daycare-intro={campaign ? "campaign" : "home"} aria-labelledby="daycare-intro-heading"
       className="daycare-intro scroll-mt-24 border-t border-[#f3e8e1] bg-[#fffaf6] px-[18px] sm:px-8">
       <div className="daycare-intro__layout">
         <div className="daycare-intro__title">
-          <img src={campaign ? campaignDogs : homeDog} alt="" width={campaign ? 452 : 439} height={550} loading="lazy" decoding="async" />
+          {!(campaign && inHero) && <img src={campaign ? campaignDogs : homeDog} alt="" width={campaign ? 452 : 439} height={550} loading="lazy" decoding="async" />}
           <h2 id="daycare-intro-heading" className="daycare-intro__heading font-['Plus_Jakarta_Sans',sans-serif] font-extrabold">
             {campaign ? (
               <><span className="daycare-intro__accent">Miesto, ktoré si</span>{" "}<span>váš psík zamiluje</span></>
             ) : (
-              en ? "What is dog daycare?" : "Čo je psia škôlka?"
+              en ? "What is dog daycare?" : <><span className="daycare-intro__line"><span className="daycare-intro__accent">{DAYCARE_TAGLINE_FIRST}</span>{" váš psík za"}</span>{" "}<span className="daycare-intro__line">kamošmi do škôlky</span></>
             )}
           </h2>
         </div>

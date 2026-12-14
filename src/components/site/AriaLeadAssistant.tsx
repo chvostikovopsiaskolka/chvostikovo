@@ -1,3 +1,4 @@
+import { ARIA_QUESTION_LABELS } from "@/content/aria-question-labels";
 import { Component, lazy, Suspense, useEffect, useId, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from "react";
 import { BookOpen, Euro, Menu, PawPrint, ShieldCheck, UsersRound, X, ArrowRight } from "lucide-react";
 import { AriaReturnToTop } from "./AriaReturnToTop";
@@ -8,7 +9,7 @@ const loadAriaChat = () => import("./AriaGuidedChat").then((module) => ({ defaul
 const AriaGuidedChat = lazy(loadAriaChat);
 import brandWordmark from "@/assets/logo.png";
 import { DAYCARE_ELIGIBILITY_ANSWER } from "@/content/daycare-eligibility";
-import { FIRST_VISIT_ANSWER, FIRST_VISIT_QUESTION, PRICING } from "@/content/site";
+import { FIRST_VISIT_ANSWER, PRICING } from "@/content/site";
 import { AdmissionVaccinationList, ARIA_PREVIEW_REQUIREMENTS, AriaHighlightedText } from "@/components/site/AriaPreviewText";
 import { trackCookielessInteraction, trackAriaChatAction } from "@/lib/cookieless-interactions";
 import { trackMarketingInteraction } from "@/lib/analytics";
@@ -50,15 +51,15 @@ type Panel = "pricing" | "requirements" | "faq" | "menu" | null;
 
 const QUESTIONS = [
   {
-    title: "Pre koho je škôlka určená?",
+    title: ARIA_QUESTION_LABELS.eligibility,
     answer: DAYCARE_ELIGIBILITY_ANSWER,
   },
   {
-    title: "Prijímate aj šteniatka?",
+    title: ARIA_QUESTION_LABELS.puppy,
     answer: "Áno. Potrebujú platné očkovania proti besnote, DHPPi+L podľa požadovanej schémy a kotercovému kašľu. Vek a pripravenosť na kolektív posudzujeme individuálne.",
   },
   {
-    title: FIRST_VISIT_QUESTION,
+    title: ARIA_QUESTION_LABELS.first_visit,
     answer: FIRST_VISIT_ANSWER,
   },
 ] as const;
@@ -738,7 +739,7 @@ export function AriaLeadAssistant({
                         <div data-aria-bubble-choices className={"mt-1.5 grid gap-1.5 " + (compactPricingLauncher ? (desktopRequirements ? "grid-cols-1 lg:grid-cols-2" : "grid-cols-1") : "grid-cols-2")}>
                           <button type="button" data-aria-bubble-question="pricing" onClick={() => openChat("pricing")}
                             className="min-h-11 min-w-0 rounded-xl border border-[#b82e7f]/25 bg-white/85 px-1 py-1 text-center font-display text-[11px] font-bold leading-tight text-[#26322b] shadow-sm hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#9e336f] sm:text-xs">
-                            {refinedBubbles ? <span data-aria-price-label>Aký je cenník škôlky?</span> : "Aký je cenník škôlky?"}
+                            {refinedBubbles ? <span data-aria-price-label>{ARIA_QUESTION_LABELS.pricing}</span> : ARIA_QUESTION_LABELS.pricing}
                           </button>
                           {(!compactPricingLauncher || desktopRequirements) && (!desktopRequirements && pastLeadHero ? (
                             <button type="button" data-aria-bubble-interest-cta aria-haspopup="dialog" onClick={openInterest}
@@ -748,7 +749,7 @@ export function AriaLeadAssistant({
                           ) : (
                             <button type="button" data-aria-bubble-question="requirements" onClick={() => openChat("requirements")}
                               className={"min-h-11 min-w-0 rounded-xl border border-[#b82e7f]/25 bg-white/85 px-1 py-1 text-center font-display text-[11px] font-bold leading-tight text-[#26322b] shadow-sm hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#9e336f] sm:text-xs" + (desktopRequirements ? " hidden lg:block" : "")}>
-                              Aké sú podmienky prijatia?
+                              {ARIA_QUESTION_LABELS.requirements}
                             </button>
                           ))}
                         </div>
