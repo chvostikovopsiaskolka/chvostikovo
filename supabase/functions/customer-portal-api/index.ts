@@ -9,6 +9,7 @@ const CORS = {
 };
 
 type Json = Record<string, unknown>;
+const DOG_ROSTER_CONSENT_VERSION = '2026-09-09';
 
 function json(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -350,17 +351,25 @@ async function availabilityRows(path: string) {
     rows.push(...page);if(page.length<500)return rows;
   }
 }
-async function getAvailability(userId: string, linkedDogRows?: Array<Json>) {
-  const today = localDateIso();
+function availabilityDates(today: string) {
   const weekday = new Date(today + 'T12:00:00Z').getUTCDay();
   const firstMonday = addDays(today, weekday === 0 ? 1 : 1 - weekday);
   const [year, month] = today.split('-').map(Number);
   const endDate = new Date(Date.UTC(year, month + 1, 0, 12)).toISOString().slice(0, 10);
-  const dates = nextWeekdays(firstMonday, 50).filter(date => date <= endDate);
+  return nextWeekdays(firstMonday, 50).filter(date => date <= endDate);
+}
+
+function classmateDates(today: string, dates = availabilityDates(today)) {
+  return new Set(dates.filter(date=>date<=addDays(today,21)).slice(0,20));
+}
+
+async function getAvailability(userId: string, linkedDogRows?: Array<Json>) {
+  const today = localDateIso();
+  const dates = availabilityDates(today);
   // Read only January opening overrides, never extend availability or the reservation horizon.
   const openingPreviewDates = today >= '2026-11-27' && today < '2027-01-01' ? nextWeekdays('2027-01-01', 23).filter(date => date < '2027-02-01') : [];
   const openingSettingsEnd = openingPreviewDates.length ? openingPreviewDates[openingPreviewDates.length - 1] : dates[dates.length - 1];
-  const rosterDates = new Set(dates.filter(date=>date<=addDays(today,21)).slice(0,20));
+  const rosterDates = classmateDates(today, dates);
   const monday = dates[0];
   const friday = dates[dates.length - 1];
   const results = await Promise.all([
@@ -452,6 +461,7 @@ async function customerBootstrap(user: Json, token: string) {
     linkedDogs(userId),
     ensureDogSubmission(user),
   ]);
+  const passportDogId = passportPilotDog(user, profile, linkedDogRows);
   const dogIds = linkedDogRows.map((dog) => Number(dog.id)).filter(Boolean);
   const sharedActiveRequests = dogIds.length
     ? rest(
@@ -492,7 +502,8 @@ async function customerBootstrap(user: Json, token: string) {
   }
   const dogs = await withSignedPhotos(linkedDogRows.map((dog) => ({
     ...dog,
-    name: nameByDogId.get(Number(dog.id)) ||
+    name: (Number(dog.id) === passportDogId ? cleanText(dog.customer_name, 100) : null) ||
+      nameByDogId.get(Number(dog.id)) ||
       (linkedDogRows.length === 1 ? registrationDogName : null) ||
       cleanText(dog.customer_name, 100) ||
       dog.name,
@@ -563,11 +574,10 @@ async function customerBootstrap(user: Json, token: string) {
     vaccinationProofs = await withSignedVaccinationProofs(dogResults[5] as Array<Json>);
   }
 
-  const passportDogId = passportPilotDog(user, profile, linkedDogRows);
   return {
     profile,
     dogs,
-    ...(passportDogId ? {passport_vaccine_pilot_dog_id:passportDogId} : {}),
+    ...(passportDogId ? {passport_vaccine_pilot_dog_id:passportDogId,passport_classmates_and_name:true} : {}),
     submissions,
     requests,
     shared_passes_enabled: sharedInfo.enabled === true,
@@ -771,18 +781,72 @@ function passportPilotDog(user: Json, profile: Json, dogs: Array<Json>) {
     dogs.some(dog => Number(dog.id) === dogId && dog.active === true) ? dogId : null;
 }
 
-async function authorizedPassportDog(user: Json, dogId: unknown) {
-
+async function authorizedPassportDogs(user: Json, dogId: unknown) {
   const userId = String(user.id);
   if (userId !== Deno.env.get('PASSPORT_VACCINE_PILOT_USER_ID') ||
       dogId !== Number(Deno.env.get('PASSPORT_VACCINE_PILOT_DOG_ID')) ||
-      !Number.isSafeInteger(dogId) || Number(dogId) <= 0) return false;
+      !Number.isSafeInteger(dogId) || Number(dogId) <= 0) return null;
   const [profiles, dogs] = await Promise.all([
     rest('customer_profiles?user_id=eq.' + encodeURIComponent(userId) + '&select=status&limit=1') as Promise<Array<Json>>,
     linkedDogs(userId),
   ]);
-  if (passportPilotDog(user, profiles[0], dogs) !== dogId) return false;
-  return true;
+  return passportPilotDog(user, profiles[0], dogs) === dogId ? dogs : null;
+}
+
+async function authorizedPassportDog(user: Json, dogId: unknown) {
+  return !!await authorizedPassportDogs(user, dogId);
+}
+
+async function pendingPassportClassmates(user: Json, payload: Json) {
+  const date = validIsoDate(payload.date);
+  const today = localDateIso();
+  if (!date || date < today || !classmateDates(today).has(date)) return fail('Spolužiaci nie sú k dispozícii.', 403);
+  const ownDogs = await authorizedPassportDogs(user, payload.dog_id);
+  if (!ownDogs) return fail('Spolužiaci nie sú k dispozícii.', 403);
+  const ownIds = new Set(ownDogs.map(dog => Number(dog.id)));
+  const userId = encodeURIComponent(String(user.id));
+  const pending = await rest('customer_booking_requests?user_id=eq.' + userId + '&dog_id=eq.' + Number(payload.dog_id) +
+    '&reservation_date=eq.' + date + '&status=eq.pending&select=id&limit=1') as Array<Json>;
+  if (!pending.length) return fail('Spolužiaci nie sú k dispozícii.', 403);
+
+  const photoId = payload.photo_dog_id;
+  if (photoId !== undefined && (typeof photoId !== 'number' || !Number.isSafeInteger(photoId) || photoId < 1 || ownIds.has(photoId))) {
+    return fail('Fotografia nie je k dispozícii.', 403);
+  }
+  const enrolled = await availabilityRows('reservations?reservation_date=eq.' + date + '&status=in.(booked,attended)' +
+    (photoId === undefined ? '' : '&dog_id=eq.' + photoId) + '&select=id,dog_id,reservation_date');
+  const ids = [...new Set(enrolled.map(row => Number(row.dog_id)).filter(id => id > 0 && !ownIds.has(id)))];
+  const shared = ids.length ? await rest('dogs?id=' + encodeURIComponent(inFilter(ids)) +
+    '&active=eq.true&share_name_photo=eq.true&share_name_photo_at=not.is.null&share_name_photo_version=eq.' + DOG_ROSTER_CONSENT_VERSION +
+    '&select=id,owner_id,name,customer_name,sex,active,share_name_photo,share_name_photo_at,share_name_photo_version,photo_path&order=id.asc') as Array<Json> : [];
+  const consented = shared.filter(dog => dog.active === true && dog.share_name_photo === true &&
+    dog.share_name_photo_version === DOG_ROSTER_CONSENT_VERSION && Number.isFinite(Date.parse(String(dog.share_name_photo_at))) && Date.parse(String(dog.share_name_photo_at)) <= Date.now() &&
+    ids.includes(Number(dog.id)));
+  if (photoId !== undefined && consented.length !== 1) return fail('Fotografia nie je k dispozícii.', 403);
+  const paths = await rosterPhotoPaths(consented);
+  if (photoId === undefined) {
+    const dogs = consented.map(dog => ({
+      dog_id:Number(dog.id), name:dog.customer_name || dog.name || 'Psík', sex:dog.sex || null,
+      has_photo:!!paths.get(Number(dog.id)),
+    }));
+    const shown = payload.preview === true
+      ? dogs.sort((a,b) => Number(b.has_photo) - Number(a.has_photo)).slice(0,3) : dogs;
+    return json({data:{dogs:shown, anonymous_dogs:ids.length - dogs.length}});
+  }
+
+  const path = cleanText(paths.get(photoId), 500);
+  if (!path) return fail('Fotografia nie je k dispozícii.', 404);
+  const objectPath = path.split('/').map(encodeURIComponent).join('/');
+  const photo = await fetch(SUPABASE_URL + '/storage/v1/object/dog-profile-photos/' + objectPath,
+    {headers:{apikey:SERVICE_KEY, Authorization:'Bearer ' + SERVICE_KEY}});
+  const type = photo.headers.get('content-type')?.split(';')[0];
+  if (!photo.ok || !type || !['image/jpeg','image/webp','image/png'].includes(type) ||
+      Number(photo.headers.get('content-length')) > 1048576) return fail('Fotografia nie je k dispozícii.', 404);
+  const bytes = new Uint8Array(await photo.arrayBuffer());
+  if (!bytes.length || bytes.length > 1048576) return fail('Fotografia nie je k dispozícii.', 404);
+  let binary = '';
+  for (let offset=0; offset<bytes.length; offset+=8192) binary += String.fromCharCode(...bytes.subarray(offset,offset+8192));
+  return json({data:{image:'data:' + type + ';base64,' + btoa(binary)}});
 }
 
 async function passportVet(user: Json, payload: Json, action: string) {
@@ -897,6 +961,16 @@ async function saveDog(user: Json, payload: Json, token: string) {
   if (dogId) {
     const ownedDog = (await linkedDogs(userId)).find(dog => Number(dog.id) === dogId);
     if (!ownedDog) throw new Error('Tento psík nie je priradený k vášmu účtu.');
+    let customerName: string | null = null;
+    if (Object.hasOwn(payload, 'customer_name')) {
+      if (vaccinationsProvided || payload.care_fields_version !== 2 || !await authorizedPassportDog(user, dogId)) {
+        throw new Error('Táto úprava mena nie je dostupná.');
+      }
+      customerName = typeof payload.customer_name === 'string' ? payload.customer_name.trim() : null;
+      if (!customerName || customerName.length > 100 || /[\p{Cc}]/u.test(customerName)) {
+        throw new Error('Zadajte meno psíka do 100 znakov.');
+      }
+    }
     if (!vaccinationsProvided && payload.care_fields_version !== 2 && ownedDog.temperament) {
       throw new Error('Údaje psíka majú nové samostatné polia. Obnovte aplikáciu a skúste uloženie znova.');
     }
@@ -919,11 +993,16 @@ async function saveDog(user: Json, payload: Json, token: string) {
       sex: cleaned.sex,
       neutered: cleaned.neutered,
       ...dogCarePatch(payload, cleaned, vaccinationsProvided),
+      ...(customerName ? {customer_name:customerName} : {}),
     };
-    await rest('dogs?id=eq.' + dogId, {
-      method: 'PATCH',
-      body: dogPatch,
-    });
+    const dogPath = 'dogs?id=eq.' + dogId;
+    if (customerName) {
+      const updated = await rest(dogPath + '&owner_id=eq.' + Number(ownedDog.owner_id) + '&active=eq.true&select=id,customer_name',
+        {method:'PATCH', body:dogPatch, prefer:'return=representation'}) as Array<Json>;
+      if (updated.length !== 1 || updated[0].customer_name !== customerName) {
+        throw new Error('Zobrazované meno psíka sa nepodarilo uložiť.');
+      }
+    } else await rest(dogPath, {method:'PATCH', body:dogPatch});
     if (vaccinationsProvided) {
       return await userRpc('portal_save_vaccinations_v287', {
         p_dog_id: dogId, p_vaccinations: cleaned.vaccinations,
@@ -944,7 +1023,8 @@ async function saveDog(user: Json, payload: Json, token: string) {
         },
       });
     }
-    return { dog_id: dogId, linked: true, onboarding_complete: completeVaccinations };
+    return { dog_id: dogId, linked: true, onboarding_complete: completeVaccinations,
+      ...(customerName ? {customer_name:customerName} : {}) };
   }
 
   const submissionId = Number(payload.submission_id || 0);
@@ -1328,12 +1408,12 @@ async function setPhotoVisibility(userId: string, staff: boolean, payload: Json)
     body: {
       share_name_photo: granted,
       share_name_photo_at: decidedAt,
-      share_name_photo_version: '2026-09-09',
+      share_name_photo_version: DOG_ROSTER_CONSENT_VERSION,
     },
   });
   await rest('dog_visibility_consents', {
     method: 'POST',
-    body: { dog_id: dogId, changed_by: userId, granted, consent_version: '2026-09-09' },
+    body: { dog_id: dogId, changed_by: userId, granted, consent_version: DOG_ROSTER_CONSENT_VERSION },
   });
   return { dog_id: dogId, granted, decided_at: decidedAt };
 }
@@ -1400,6 +1480,7 @@ Deno.serve(async (req: Request) => {
     let body:Json={};try{body=JSON.parse(rawBody)}catch{}
     const action = String(body.action || '');
     if(!staff){const scope=action==='send_message'?'message_user':action.startsWith('upload_')?'upload_user':'mutation_user';const limited=await securityLimitV336(req,scope,String(user.id),SUPABASE_URL,SERVICE_KEY,CORS);if(limited)return limited;}
+    if (action === 'get_passport_pending_classmates') return await pendingPassportClassmates(user, body);
     if (action === 'get_passport_vet' || action === 'save_passport_vet') return await passportVet(user, body, action);
     if (action === 'get_passport_vaccine' || action === 'upload_passport_vaccine_proof' || action === 'submit_passport_vaccine') {
       return await passportVaccine(user, body, action);
