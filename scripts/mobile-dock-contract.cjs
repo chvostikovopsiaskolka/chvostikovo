@@ -329,8 +329,10 @@ assert(!paidLeadCurrent.includes('data-aria-lead-hero-cta') &&
        "Paid lead keeps its shared form/crown and unchanged dock without redundant Hero CTA");
 assert(storyCurrent.includes('max-w-[810px]') &&
        storyCurrent.includes('sm:h-72 lg:h-80') &&
-       storyCurrent.includes('lg:px-4 lg:text-xs'),
-       "Home desktop team image and all three green badges must share a wider row");
+       storyCurrent.includes('data-about-intro') &&
+       !storyCurrent.includes('data-hero-benefits') &&
+       paidLeadCurrent.includes('data-lead-hero-pill={i+1}'),
+       "Home keeps the wide team image and introduction without duplicate About badges; the distinct paid Hero badges stay");
 // Scope this assertion to the BOTTOM visit form: the hero now intentionally
 // uses the SAME form-liquid-surface class before it. A global indexOf would
 // confuse the two approved, independent form sections.

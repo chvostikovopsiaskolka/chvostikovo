@@ -1265,23 +1265,27 @@ async function assertFirstVisitJourney(browser, engine) {
             title:details.querySelector('h2').textContent===(en?'What happens at the introductory dog daycare visit?':'Ako prebieha úvodná návšteva v psej škôlke?'),
             pricing:enrollment.nextElementSibling===price&&price.querySelectorAll('h2').length===1&&price.getAttribute('aria-labelledby')===priceHead.id&&
               priceHead.textContent===(en?'How much does a day at dog daycare cost?':'Koľko stojí deň v psej škôlke?')&&(en||!!priceHead.closest('[data-dog-speech]')),
-            timeline:care.previousElementSibling.id===(en?'about':'o-nas')&&care.nextElementSibling===day&&images.length===(en||innerWidth<768?3:4)&&
+            timeline:care.previousElementSibling.id===(en?'about':'o-nas')&&care.nextElementSibling===day&&images.length===(en?3:0)&&day.querySelectorAll('li h3').length===3&&
               new Set(images.map(el=>el.getAttribute('src'))).size===images.length&&images.every(img=>img.getAttribute('alt')&&img.loading==='lazy'&&img.width>0),
-            carePhotos:en?photoCards.length===0:photoCards.length===3&&photoCards.every(img=>img.loading==='lazy'&&img.width>0&&img.getBoundingClientRect().bottom<=img.closest('li').querySelector('h3').getBoundingClientRect().top+1),
+            carePhotos:en?photoCards.length===0:photoCards.length===3&&photoCards.every((img,index)=>{
+              const r=img.getBoundingClientRect(),h=img.closest('li').querySelector('h3').getBoundingClientRect();
+              return img.loading==='lazy'&&img.getAttribute('alt')&&img.width>0&&getComputedStyle(img).objectFit==='contain'&&
+                (innerWidth<768&&index===1?r.left>=h.right-1&&r.width<=70:r.bottom<=h.top+1);
+            })&&(innerWidth<768||(()=>{const tops=[...care.querySelectorAll('li h3')].map(h=>h.getBoundingClientRect().top);return Math.max(...tops)-Math.min(...tops)<2;})()),
             timelineEmphasis:en||[...day.querySelectorAll('.daycare-day-copy')].every(box=>!!box.querySelector('strong')),
             mobileFinish:en||(
               (innerWidth>=640||headlineText.getClientRects().length===1)&&
               (innerWidth>=768||cutouts.every(img=>img.getBoundingClientRect().height>=125&&img.getBoundingClientRect().bottom<=img.closest('li').querySelector('h3').getBoundingClientRect().top+1))&&
               !day.querySelector('.daycare-day-time')&&
               /prechádzky v okolí škôlky/.test(day.textContent)&&/nakrájanú zeleninu/.test(day.textContent)&&
-              images.at(-1).getBoundingClientRect().height>=images.at(-1).getBoundingClientRect().width&&
-              photoCards.every(img=>/home-care-/.test(img.getAttribute('src')))&&
+              photoCards.every(img=>/home-care-.*-cutout/.test(img.getAttribute('src')))&&
               /aby neprerástla do konfliktu/.test(care.querySelector('li').textContent)&&
               care.querySelector('li:last-child p').textContent==='Počas dňa na vášho psíka dávame pozor. Ak sa niečo stane alebo si všimneme niečo nezvyčajné, hneď vám zavoláme.'&&
-              document.querySelectorAll('#o-nas [data-home-owner-trust]').length===1),
+              document.querySelectorAll('#o-nas [data-home-owner-trust]').length===1)&&
+              !document.querySelector((en?'#about':'#o-nas')+' [data-hero-benefits]'),
             mobileFull,align,noOverflow:document.documentElement.scrollWidth<=innerWidth+2};
         },{en});
-        if(Object.values(content).some(v=>!v))throw Error('Localized enrollment, semantic pricing H2 and photo timeline '+route+' '+width+': '+JSON.stringify(content));
+        if(Object.values(content).some(v=>!v))throw Error('Localized enrollment, semantic pricing H2 and daycare timeline '+route+' '+width+': '+JSON.stringify(content));
         const first=section.locator('[data-first-visit-step="1"] p');
         if(await first.textContent()!==(en?'Call us or fill in the form.':'Zavolajte nám alebo vyplňte formulár.'))throw Error('Retain first contact entry '+route);
         const noFee=section.locator('[data-first-visit-step="2"] strong').last();
@@ -1729,7 +1733,8 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
     compactJourney:!document.querySelector('main #aria-puppy-check')&&
       document.querySelectorAll('[data-paid-enrollment] ol li').length===3&&
       !!document.querySelector('[data-paid-enrollment] h3')&&
-      document.getElementById('aria-caretakers')?.nextElementSibling?.id==='lead-benefits',
+      document.getElementById('aria-caretakers')?.nextElementSibling?.id==='lead-benefits'&&
+      !document.querySelector('#aria-caretakers [data-hero-benefits]'),
     singleLast:document.querySelector('main')?.lastElementChild?.id==='lead-friendship-form' &&
       document.getElementById('lead-faq')?.nextElementSibling?.id==='lead-friendship-form',
     health:document.querySelector('#lead-requirements')?.textContent.includes(expected.health),
@@ -6487,13 +6492,12 @@ async function assertReviewCandidate(browser,engine){
                 const layout = await page.evaluate(() => {
                   const ids=['top','co-je-psia-skolka','prva-navsteva','cennik','recenzie-dalsie','preco-chvostikovo','prva-navsteva-form','o-nas','starostlivost','preco','den-v-psej-skolke','podmienky','psie-priatelstva','priestory','faq','informujte-sa'];
                   const nodes=ids.map(id=>document.getElementById(id));
-                  const photo=document.querySelector('#o-nas img'), benefits=document.querySelector('#o-nas [data-hero-benefits]');
+                  const photo=document.querySelector('#o-nas img'), aboutIntro=document.querySelector('#o-nas [data-about-intro]');
                   const cutout=document.querySelector('[data-schoolmates-cutout]');
                   const inputs=[...document.querySelectorAll('input[id]')].map(el=>el.id);
                   const prices=document.querySelector('[data-home-prices]').getBoundingClientRect();
                   const taxi=document.querySelector('[data-home-taxi]');
                   const cards=[...document.querySelectorAll('[data-home-price-card]')].map(el=>el.getBoundingClientRect());
-                  const benefitPills=[...document.querySelectorAll('#o-nas [data-hero-benefits] > span')].map(el=>el.getBoundingClientRect());
                   const aboutHeading=document.querySelector('#o-nas h2');
                   const aboutText=document.querySelector('#o-nas [data-about-expanded]');
                   const faq=document.querySelector('#faq');
@@ -6505,9 +6509,9 @@ async function assertReviewCandidate(browser,engine){
                     ordered:nodes.every((node,i)=>node && (!i || !!(nodes[i-1].compareDocumentPosition(node)&Node.DOCUMENT_POSITION_FOLLOWING))),
                     reviewsInHero:document.getElementById('top').contains(document.getElementById('recenzie')),
                     tickerAbsent:!document.querySelector('main .info-ticker-track'),
-                    benefitsMoved:!!photo && !!benefits && benefits.getBoundingClientRect().top>=photo.getBoundingClientRect().bottom && !document.querySelector('#top [data-hero-benefits]'),
+                    redundantBadgesAbsent:!document.querySelector('#o-nas [data-hero-benefits], #top [data-hero-benefits]'),
                     bottomInquiry:document.querySelector('#kontakt #informujte-sa [data-lead-step-form]') && !document.querySelector('#kontakt [data-long-form]') && document.querySelector('#informujte-sa [data-monty-visit-title]')?.textContent==='Bezplatná úvodná návšteva' && !document.querySelector('#informujte-sa [data-lead-form-shell] [data-lead-form-intro]'),
-                    aboutWidth:(()=>{const copy=document.querySelector('#o-nas [data-about-expanded]').getBoundingClientRect();const pictures=document.querySelector('#o-nas [data-about-expanded]').parentElement.nextElementSibling.getBoundingClientRect();return Math.abs(copy.width-pictures.width)<2;})(),
+                    aboutWidth:(()=>{const copy=document.querySelector('#o-nas [data-about-expanded]').getBoundingClientRect();const pictures=document.querySelector('#o-nas img').parentElement.getBoundingClientRect();return Math.abs(copy.width-pictures.width)<2;})(),
                     forms:['informujte-sa','prva-navsteva-form'].every(id=>document.getElementById(id)?.querySelector('[data-lead-step-form]')),
                     uniqueFields:inputs.length===new Set(inputs).size,
                     cutout:!!cutout && cutout.complete && cutout.naturalWidth>0,
@@ -6586,8 +6590,14 @@ async function assertReviewCandidate(browser,engine){
                     aboutExpanded:!document.querySelector('#o-nas summary') && !!aboutText?.querySelector('strong') && aboutHeading.scrollWidth<=aboutHeading.clientWidth+2 &&
                       getComputedStyle(aboutText).textAlign==='left' && parseFloat(getComputedStyle(aboutText).fontSize)===16 && aboutText.getBoundingClientRect().width<=812,
                     aboutNoOrphan:(()=>{const node=aboutText?.querySelector('p')?.lastChild;if(node?.nodeType!==Node.TEXT_NODE)return false;const words=[...node.textContent.matchAll(/\S+/g)].slice(-2);if(words.length!==2)return false;const tops=words.map(word=>{const range=document.createRange();range.setStart(node,word.index);range.setEnd(node,word.index+word[0].length);return range.getBoundingClientRect().top;});return Math.abs(tops[0]-tops[1])<2;})(),
-                    aboutStack:!!photo && !!benefits && !!aboutText && aboutHeading.getBoundingClientRect().bottom<=photo.getBoundingClientRect().top+2 &&
-                      benefits.getBoundingClientRect().bottom<=aboutText.getBoundingClientRect().top+2,
+                    aboutStack:!!photo && !!aboutIntro && !!aboutText && aboutHeading.getBoundingClientRect().bottom<=aboutIntro.getBoundingClientRect().top+2 &&
+                      !!(aboutIntro.compareDocumentPosition(photo)&Node.DOCUMENT_POSITION_FOLLOWING) && !!(photo.compareDocumentPosition(aboutText)&Node.DOCUMENT_POSITION_FOLLOWING) &&
+                      aboutIntro.getBoundingClientRect().bottom<=photo.getBoundingClientRect().top+2 &&
+                      photo.getBoundingClientRect().bottom<=aboutText.getBoundingClientRect().top+2 &&
+                      ['Adriana a Marek','írskych vlkodavov','weimarského stavača','ruského barzoja'].every(term=>aboutIntro.textContent.includes(term)) &&
+                      ['útulku','dočasnej opatere','druhom domove','zodpovednosť a pozornosť'].every(term=>aboutText.textContent.includes(term)) &&
+                      aboutText.lastElementChild.matches('[data-home-owner-trust]') &&
+                      aboutText.getBoundingClientRect().bottom<=document.querySelector('#o-nas [data-safety-certificates]').getBoundingClientRect().top+2,
                     faqContactResponsiveWidth:(()=>{const card=faq.querySelector('[data-home-faq-contact]'), question=faq.querySelector('button[aria-expanded]');if(!card||!question)return false;const c=card.getBoundingClientRect(),q=question.getBoundingClientRect();return c.width<=q.width+2 && (innerWidth>=1024?Math.abs(c.width-q.width)<2:c.width<=512+2) && card.scrollWidth<=card.clientWidth+2 && getComputedStyle(card).backgroundColor==='rgba(255, 252, 248, 0.94)';})(),
                     singleHomeFaq:!document.getElementById('home-early-faq') && faq.querySelectorAll('button[aria-expanded]').length===9 && !faq.querySelector('a[href="/caste-otazky"]') && !!faq.querySelector('[data-home-faq-contact]') && [...faq.querySelectorAll('button')].some(b=>b.textContent.includes('Pre koho je škôlka určená?')) && !document.querySelector('#starostlivost button[aria-expanded]') && !document.querySelector('#podmienky a[href="#aria-puppy-check"]'),
                     pricingAndLowerReviews:document.getElementById('cennik').nextElementSibling?.id==='recenzie-dalsie' &&
@@ -6620,7 +6630,6 @@ async function assertReviewCandidate(browser,engine){
                         hrefs(sidebar.querySelectorAll('ul[aria-label="Produkty"] a'))===
                           '/stojan-na-misky-pre-psa|/target-na-cvicenie-pre-psov';
                     })(),
-                    benefitChipsSingleRow:benefitPills.length===3 && benefitPills.every(r=>Math.abs(r.top-benefitPills[0].top)<2),
                     certs:document.querySelectorAll('#o-nas [data-safety-certificates] img').length===2 &&
                       (() => {
                         const heading=document.querySelector('#o-nas [data-safety-heading]');

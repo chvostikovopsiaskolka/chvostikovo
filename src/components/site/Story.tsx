@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BookOpen, Check, CheckCircle2 } from "lucide-react";
+import { BookOpen, Check } from "lucide-react";
 import { FormDialog } from "./FormDialog";
 import { Collapse } from "./Collapse";
 import { ContextFaq } from "./ContextFaq";
@@ -268,15 +268,44 @@ export function Why() {
 export function About({ language = "sk", homeLayout = false }: { language?: "sk" | "en"; homeLayout?: boolean }) {
   const isEnglish = language === "en";
 
+  const teamPhotos = (
+        <div className={homeLayout ? "order-1 mx-auto w-full max-w-[810px] space-y-4" : "space-y-4"}>
+          <img
+            src={teamPhoto}
+            alt={isEnglish ? "The owners of Chvostíkovo dog daycare with their dogs" : "Majitelia psej škôlky Chvostíkovo so svojimi psíkmi"}
+            loading="lazy"
+            className="h-60 w-full rounded-4xl object-cover shadow-card sm:h-72 lg:h-80"
+          />
+          <div className="grid grid-cols-2 gap-3">
+            <img
+              src={dogsPair}
+              alt={isEnglish ? "Our Irish Wolfhounds" : "Naši psíci – írske vlkodavy"}
+              loading="lazy"
+              className="h-36 w-full rounded-3xl object-cover shadow-card sm:h-44"
+            />
+            <img
+              src={GARDEN_PHOTO}
+              alt={isEnglish ? "Our dogs relaxing in the garden" : "Naši psíci oddychujú v záhrade"}
+              loading="lazy"
+              className="h-36 w-full rounded-3xl object-cover shadow-card sm:h-44"
+            />
+          </div>
+        </div>
+  );
+
   return (
     <section id={isEnglish ? "about" : "o-nas"} className="relative scroll-mt-24 overflow-hidden py-12 sm:py-16">
       <SectionAmbientPaws />
       {homeLayout && (
         <h2 className="section-title relative z-10 mx-auto mb-7 px-2 text-center text-[clamp(13px,4vw,32px)] leading-tight tracking-[-0.04em] whitespace-nowrap">
-          {isEnglish ? "Who will look after your dog?" : "Kto sa bude starať o vášho psíka?"}
+          {isEnglish ? "Who will look after your dog?" : "Kto sa postará o vášho psíka?"}
         </h2>
       )}
       <div className={"relative z-10 mx-auto max-w-6xl px-4 " + (homeLayout ? "flex flex-col gap-7" : "grid items-center gap-10 lg:grid-cols-2")}>
+        {homeLayout && !isEnglish && <p data-about-intro className="order-none mx-auto w-full max-w-[810px] text-left leading-relaxed text-forest/85 [text-wrap:pretty]">
+          <strong className="font-extrabold text-forest">Ahojte, sme Adriana a Marek.</strong> Doma máme štyroch psíkov: dvoch írskych vlkodavov, jedného weimarského stavača a jedného ruského barzoja. Z lásky k psom a zvieratám sme v Košiciach vytvorili miesto, kam by sme aj my s pokojom zverili vlastných psíkov. Tak vznikla psia škôlka Chvostíkovo.
+        </p>}
+        {homeLayout && !isEnglish && teamPhotos}
         <div className={homeLayout ? "order-2 mx-auto w-full max-w-[810px]" : ""}>
           {!homeLayout && <>
           <span className="font-display text-sm font-semibold tracking-wide text-coral uppercase">
@@ -288,10 +317,10 @@ export function About({ language = "sk", homeLayout = false }: { language?: "sk"
           </>}
           {homeLayout ? (
             <div data-about-expanded className="space-y-5 text-left text-base leading-relaxed text-forest/85 [text-wrap:pretty]">
-              {isEnglish ? <><p>We are <strong className="font-extrabold text-forest">owners of large dogs ourselves</strong>, so we know what it feels like to entrust them to someone else.</p><p><strong>That is why Chvostíkovo was created</strong> — a dog daycare in Košice for medium and large breeds, putting safety, wellbeing and individual care first.</p><p>We have <strong>years of experience with dogs</strong>, including shelter work, foster care and raising our own dogs. We understand their needs, communication and behaviour in a group.</p><p>Chvostíkovo is more than daytime care. <strong>It is a second home</strong>, where every dog receives the same attention and responsibility we give our own dogs.</p></> : <><p data-home-owner-trust className="rounded-2xl border border-[#e7c8da] bg-[#fff4f8] px-4 py-4 text-forest sm:px-6"><strong className="font-extrabold">Aj my sme majitelia veľkých psíkov.</strong> Vieme, aké je zveriť svojho psíka niekomu inému. Chceme, aby ste od nás odchádzali s pokojom a vedeli, že je oňho dobre postarané.</p>
-              <p><strong className="font-extrabold text-forest">Práve preto vzniklo Chvostíkovo</strong> — psia škôlka v Košiciach zameraná na <strong className="font-extrabold text-forest">stredné a veľké plemená</strong>, kde sú bezpečie, pohoda a individuálny prístup na prvom mieste.</p>
-              <p>Máme <strong className="font-extrabold text-forest">dlhoročné skúsenosti</strong> s prácou so psami: <strong className="font-extrabold text-forest">práca v útulku, starostlivosť o psov v dočasnej opatere a výchova vlastných psíkov</strong>. Tieto skúsenosti nás naučili rozumieť ich potrebám, komunikácii aj správaniu v skupine.</p>
-              <p>Chvostíkovo nie je len miesto na stráženie psov. <strong className="font-extrabold text-forest">Je to druhý domov</strong>, kde sa o každého člena svorky staráme s rovnakou zodpovednosťou a pozornosťou, akú venujeme našim vlastným psom.</p></>}
+              {isEnglish ? <><p>We are <strong className="font-extrabold text-forest">owners of large dogs ourselves</strong>, so we know what it feels like to entrust them to someone else.</p><p><strong>That is why Chvostíkovo was created</strong> — a dog daycare in Košice for medium and large breeds, putting safety, wellbeing and individual care first.</p><p>We have <strong>years of experience with dogs</strong>, including shelter work, foster care and raising our own dogs. We understand their needs, communication and behaviour in a group.</p><p>Chvostíkovo is more than daytime care. <strong>It is a second home</strong>, where every dog receives the same attention and responsibility we give our own dogs.</p></> : <>
+              <p>Máme za sebou <strong className="font-extrabold text-forest">roky práce so psami</strong>. Pracovali sme v útulku, starali sme sa o psov v dočasnej opatere a vychovávame vlastných psíkov. Tieto skúsenosti nás naučili všímať si, ako psy medzi sebou komunikujú, ako sa cítia v skupine a kedy im viac než hra prospeje chvíľa pokoja. Preto sú u nás <strong className="font-extrabold text-forest">bezpečie, pohoda a individuálny prístup</strong> na prvom mieste.</p>
+              <p>Chvostíkovo pre nás nie je len miesto, kde psík počká, kým skončíte v práci. Chceme, aby sa tu cítil ako v druhom domove. Každému psíkovi venujeme rovnakú <strong className="font-extrabold text-forest">zodpovednosť a pozornosť</strong> ako tým našim.</p>
+              <p data-home-owner-trust className="rounded-2xl border border-[#e7c8da] bg-[#fff4f8] px-4 py-4 text-forest sm:px-6"><strong className="font-extrabold">Vieme, že zveriť svojho psíka niekomu inému nie je len tak.</strong> Chceme, aby ste od nás odchádzali do práce s pokojom a vedeli, že je oňho dobre postarané.</p></>}
             </div>
           ) : (
           <div className="mt-5 space-y-4 text-forest/85">
@@ -339,35 +368,7 @@ export function About({ language = "sk", homeLayout = false }: { language?: "sk"
           )}
         </div>
 
-        <div className={homeLayout ? "order-1 mx-auto w-full max-w-[810px] space-y-4" : "space-y-4"}>
-          <img
-            src={teamPhoto}
-            alt={isEnglish ? "The owners of Chvostíkovo dog daycare with their dogs" : "Majitelia psej škôlky Chvostíkovo so svojimi psíkmi"}
-            loading="lazy"
-            className="h-60 w-full rounded-4xl object-cover shadow-card sm:h-72 lg:h-80"
-          />
-          <div className="grid grid-cols-2 gap-3">
-            <img
-              src={dogsPair}
-              alt={isEnglish ? "Our Irish Wolfhounds" : "Naši psíci – írske vlkodavy"}
-              loading="lazy"
-              className="h-36 w-full rounded-3xl object-cover shadow-card sm:h-44"
-            />
-            <img
-              src={GARDEN_PHOTO}
-              alt={isEnglish ? "Our dogs relaxing in the garden" : "Naši psíci oddychujú v záhrade"}
-              loading="lazy"
-              className="h-36 w-full rounded-3xl object-cover shadow-card sm:h-44"
-            />
-          </div>
-          {homeLayout && <div data-hero-benefits className="flex w-full flex-nowrap items-center justify-center gap-1 pt-2 sm:gap-2 lg:gap-3">
-            {(isEnglish ? ["All-day care", "Outdoor run", "Free first visit"] : ["Celodenný dohľad", "Vlastný výbeh", "Úvodná návšteva zadarmo"]).map(item => (
-              <span key={item} className="inline-flex min-w-0 items-center justify-center gap-0.5 whitespace-nowrap rounded-full bg-[#2d764b] px-1.5 py-1.5 text-[clamp(8px,2.1vw,11px)] font-bold leading-tight text-white shadow-card min-[350px]:px-2 min-[390px]:gap-1 min-[390px]:px-2.5 sm:gap-1.5 sm:px-3 sm:py-2 lg:px-4 lg:text-xs">
-                <CheckCircle2 className="size-3 shrink-0 sm:size-4" aria-hidden="true" />{item}
-              </span>
-            ))}
-          </div>}
-        </div>
+        {(!homeLayout || isEnglish) && teamPhotos}
       </div>
 
       <SafetyCertificates language={language} homeLayout={homeLayout} />

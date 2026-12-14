@@ -7,10 +7,9 @@ import { trackCookielessInteraction } from "@/lib/cookieless-interactions";
 import arrival from "@/assets/care-individual-original.webp";
 import play from "@/assets/care-dog-friends-square.webp";
 import rest from "@/assets/care-supervision-original.webp";
-import careGroup from "@/assets/home-care-group.webp";
-import careIndividual from "@/assets/home-care-individual.webp";
-import careContact from "@/assets/home-care-contact.webp";
-import happyDog from "@/assets/care-happy-dog-square.webp";
+import careGroup from "@/assets/home-care-group-cutout.webp";
+import careIndividual from "@/assets/home-care-individual-cutout.webp";
+import careContact from "@/assets/home-care-contact-cutout.webp";
 import "./home-daycare-sections.css";
 
 type Language = "sk" | "en";
@@ -30,7 +29,7 @@ const copy = {
     ],
     care: "Ako sa postaráme o psíka v psej škôlke",
     careSteps: [
-      ["Dohliadame na hru v skupine", "Aj medzi psími kamošmi môže byť hra niekedy príliš divoká. Sme pri nich a sledujeme, či si ju všetci ešte užívajú. Keď vidíme napätie, hru včas prerušíme, aby neprerástla do konfliktu. Záleží nám na tom, aby boli psíky v bezpečí a cítili sa dobre fyzicky aj psychicky."],
+      ["Dohliadame na hru v skupine", <>Sme pri psíkoch a sledujeme, či si hru všetci užívajú. Keď je príliš divoká alebo vidíme napätie, <strong>včas ju prerušíme</strong>, aby neprerástla do konfliktu.</>],
       ["Venujeme sa každému psíkovi", "Ak sa psík nechce zapojiť do spoločnej hry, dáme mu priestor a venujeme sa mu aj individuálne."],
       ["Sme s vami v kontakte", "Počas dňa na vášho psíka dávame pozor. Ak sa niečo stane alebo si všimneme niečo nezvyčajné, hneď vám zavoláme."],
     ],
@@ -86,9 +85,9 @@ const dayPhotos = [
 ] as const;
 
 const carePhotos = [
-  { src: careGroup, alt: "Tri hnedé psíky sediace vedľa seba v škôlke", position: "50% 52%", grade: "brightness(.97) saturate(.92)" },
-  { src: careIndividual, alt: "Strakatý psík na koberci sa pozerá do fotoaparátu", position: "50% 34%", grade: "brightness(1.02) saturate(.95)" },
-  { src: careContact, alt: "Tri psíky oddychujú spolu na podlahe a v pelechu", position: "50% 37%", grade: "brightness(1.08) saturate(.92)" },
+  { src: careGroup, alt: "Tri hnedé psíky sediace vedľa seba v škôlke", width: 620, height: 424 },
+  { src: careIndividual, alt: "Strakatý psík sa pozerá do fotoaparátu", width: 362, height: 480 },
+  { src: careContact, alt: "Psíky oddychujú spolu v pelechu", width: 525, height: 480 },
 ] as const;
 
 export function HomeEnrollment({ language = "sk" }: { language?: Language }) {
@@ -126,7 +125,7 @@ export function HomeEnrollment({ language = "sk" }: { language?: Language }) {
 
 export function HomeDaycareCare({ language = "sk" }: { language?: Language }) {
   const t = copy[language];
-  return <section id={language === "en" ? "care" : "starostlivost"} data-home-care-points aria-labelledby="home-care-heading" className="relative scroll-mt-24 overflow-hidden py-10 sm:py-14">
+  return <section id={language === "en" ? "care" : "starostlivost"} data-home-care-points data-home-sk={language === "sk" || undefined} aria-labelledby="home-care-heading" className="relative scroll-mt-24 overflow-hidden py-10 sm:py-14">
     <SectionAmbientPaws />
     <div className="relative z-10 mx-auto max-w-5xl px-4">
       <h2 id="home-care-heading" className="section-title text-center text-3xl sm:text-4xl">{t.care}</h2>
@@ -134,7 +133,7 @@ export function HomeDaycareCare({ language = "sk" }: { language?: Language }) {
         {t.careSteps.map(([heading, body], i) => {
           const photo = carePhotos[i]!;
           return <li key={heading}>
-            {language === "sk" && <img data-home-care-photo src={photo.src} width={720} height={960} alt={photo.alt} loading="lazy" decoding="async" style={{ objectPosition: photo.position, filter: photo.grade }} />}
+            {language === "sk" && <img data-home-care-photo src={photo.src} width={photo.width} height={photo.height} alt={photo.alt} loading="lazy" decoding="async" />}
             <DaycareCheck />
             <div><h3 className="font-display font-bold text-forest">{heading}</h3><p className="mt-1 text-sm leading-relaxed text-forest/85 sm:text-base">{body}</p></div>
           </li>;
@@ -161,10 +160,9 @@ export function HomeDaycareDay({ language = "sk" }: { language?: Language }) {
           const photo = dayPhotos[i]!;
           return <li key={title}>
             {language === "en" && <div className="daycare-day-time">{time}</div>}<h3 className="font-display text-lg font-bold text-forest sm:text-xl">{title}</h3>
-            <figure>
-              <img src={photo.src} width={photo.width} height={photo.height} alt={alt} loading="lazy" decoding="async" style={{ objectPosition: language === "sk" ? ["50% 36%", "50% 50%", "50% 34%"][i] : photo.position }} />
-              {language === "sk" && i === 1 && <img data-daycare-day-extra-photo src={happyDog} width={720} height={720} alt="Psík počas dňa v Chvostíkove" loading="lazy" decoding="async" />}
-            </figure>
+            {language === "en" && <figure>
+              <img src={photo.src} width={photo.width} height={photo.height} alt={alt} loading="lazy" decoding="async" style={{ objectPosition: photo.position }} />
+            </figure>}
             <div className="daycare-day-copy space-y-3 text-sm leading-relaxed text-forest/85 sm:text-base">{paragraphs.map((p, index) => <p key={index}>{p}</p>)}</div>
           </li>;
         })}
