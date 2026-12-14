@@ -364,11 +364,11 @@ assert(hero.includes('data-home-hero-photos') &&
        hero.includes('data-home-hero-interest-cta') &&
        hero.includes('LEAD_REVIEW_GAP_PHOTOS') &&
        hero.includes('data-home-form-panel') &&
-       hero.includes('data-home-hero-visible-form') &&
+       hero.includes('data-home-hero-desktop-interest-cta') && hero.includes('data-home-hero-desktop-form') &&
        hero.includes('hidden={!homeMobileInquiryOpen}') &&
        hero.includes('{homeMobileInquiryOpen && <HomeHeroVisitPanel trackingSource={mobileSource}') &&
-       hero.includes('lg:col-start-2 lg:row-start-1'),
-       "SK Home Hero retains photos, mobile disclosure and visible desktop right column");
+       dock.includes('data-home-sidebar') && dock.includes('data-sidebar-visit'),
+       "SK Home keeps photos and mobile disclosure; desktop opens the correctly labeled form from one CTA and left navigation");
 assert(hero.includes('<Reviews variant="hero" language={language} manualPairs reviewGroup="upper" />') &&
        read('src/routes/index.tsx').includes('<VisitDraftProvider><Hero /></VisitDraftProvider>') &&
        english.includes('{heroInquiryOpen && <section') &&
@@ -454,13 +454,13 @@ assert(!english.includes('/produkty') && !english.includes('/psia-skolka-pre-ste
 const oneRowCss=read("src/components/site/MobileDockHomeOrange.css");
 const dockContact=read("src/components/site/DockContactDialog.tsx");
 const oneRowDock = dock.slice(dock.indexOf("  if (oneRow) {"), dock.indexOf('      <nav className="mobile-dock" data-variant='));
-const oneRowBar = oneRowDock.slice(0, oneRowDock.indexOf("</nav>"));
+const oneRowBar = oneRowDock.slice(oneRowDock.indexOf('<nav className="mobile-dock" data-one-row-dock'), oneRowDock.lastIndexOf("</nav>"));
 const oneRowMenu = oneRowDock.slice(oneRowDock.indexOf("<DialogPrimitive.Content"));
 assert(dock.includes("const oneRow = desktopHome") && oneRowBar.includes('data-one-row-dock') && oneRowBar.includes('data-dock-contact-trigger') &&
        !oneRowBar.includes("<LanguageSwitch"), "One compact row with Contact and no visible language protrusion");
 assert(oneRowMenu.includes('one-row-menu-featured') && oneRowMenu.includes('one-row-menu-application') && oneRowMenu.includes('one-row-menu-puppy') &&
        oneRowMenu.includes('data-one-row-mobile-only') && oneRowMenu.includes('homePath + "#faq"') && !oneRowMenu.includes('data-dock-contact-trigger') &&
-       oneRowBar.includes('skHomeSurface && <button type="button" ref={visitButtonRef}') &&
+       oneRowBar.includes('skHomeSurface && <button type="button" data-dock-visit-trigger') && !oneRowBar.includes('<CalendarDays') &&
        oneRowBar.includes('data-dock-visit-trigger'), "SK dock owns both visit and contact, with FAQ inside More; EN retains direct Contact" );
 assert(oneRowMenu.indexOf("secondary.map") < oneRowMenu.indexOf("one-row-menu-language") &&
        oneRowMenu.includes('source={"mobile_dock_" + variant + "_language"}'), "Place accessible language switching after the menu links with its existing analytics source");

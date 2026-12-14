@@ -1,50 +1,55 @@
 {
   "version": 2,
-  "base": "22fad00ebd8623481c1b90ff905d532174b5f305",
-  "fingerprint": "5749f5113356d2a5fab09ff1a32a3c95b2cb55f6e72f21d4cc7e827643be026e",
+  "base": "a85428a674903aff1bca136051500c65f3ff09a1",
+  "fingerprint": "113f34ea909630d57dbdd6f8d4d6459dc24a569f268b6f9959275d543cccc760",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Slovak HOME only, phone unaffected, presentational CSS and browser geometry coverage; prices, CTA, flow, section order, data and tracking stay unchanged.",
+  "scopeEvidence": "Shared layout, bilingual navigation, contact and existing consent/visit UI; retain full required public runtime and form checks.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
     "snapshotSha": "59fbc503e8b58687899f824e6cba6f3ae45d05f1",
-    "route": "CHV-WEB-REVIEWS",
+    "route": "CHV-HERO",
     "applied": [
       {
-        "reference": "Review layout route and QA-SCOPE-01",
-        "decision": "Use existing tablet Home overrides, shared pricing art remains unchanged, verify original review hit controls and unchanged taxi price without form interactions."
+        "reference": "CHV-HERO, CHV-FORM-UI and QA-SCOPE-01",
+        "decision": "Reuse existing Hero visit dialog and stable contact actions/form attribution; layout-specific checks plus previously required form and public runtime guards."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "e9c6de02f9b6925536ab47d8033a52bd466c3551cbcfaea10afa67f28364b807",
+      "digest": "85bcf2202783421b22903ac486c994b21c1d5fb0204993a1c3c26133f476a70a",
       "status": "updated",
-      "evidence": "Browser geometry retains the original minimum 8px gap from each copy element to the car and the new maximum of two rendered lines.",
-      "approvedContract": "Home review arrows/dots visually above the dog portrait and taxi detail at most two lines alongside art, without changing price.",
+      "evidence": "Exercise real action controls, dialog focus, anchor order and consent position in the rendered site.",
+      "approvedContract": "Desktop Slovak HOME shows centered headline and existing visit modal from fixed navigation and Hero; mobile dock retains current actions without icon on centered visit CTA; EN unchanged.",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "Home review control separation and taxi description",
-          "before": "Review controls crossed the portrait by 26 CSS pixels; taxi text used four lines at 1440 px.",
-          "after": "Require clearance of at least five CSS pixels and at most two lines without touching the car at tested tablet and desktop widths."
+          "scenario": "SK desktop HOME and bilingual navigation",
+          "before": "SK desktop had a visible inline interest form and horizontal dock.",
+          "after": "SK desktop has centered CTA, fixed sidebar and existing shared accessible dialogs; EN retains layout."
+        },
+        {
+          "scenario": "SK desktop first-arrival consent",
+          "before": "Page-width centered consent panel.",
+          "after": "Consent panel centers in the remaining content and does not overlap the sidebar; choices/dismissal/backstop are unchanged."
         }
       ],
       "retained": [
-        "Booking/pricing labels, taxicab art, section ordering, review navigation and all marketing form gates remain intact."
+        "Original English desktop and mobile routes, paid conversion navigation and original forms and tracking assertions remain."
       ],
       "isolation": {
-        "strategy": "not-stateful",
-        "evidence": "Uses range and bounding boxes after font readiness; no data is sent or mutated."
+        "strategy": "fresh-context",
+        "evidence": "Each browser scenario opens a fresh context and existing form tests intercept submissions."
       }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "561a4b400ad52f112bbab1133e437d131af46f3fed7cd2f2c2ba924386b5e290",
       "status": "current",
-      "evidence": "Existing 16 scope tests passed; the selected shared component retains the full workflow."
+      "evidence": "16 tests pass; shared navigation/form imports retain full fallback and no selector changes."
     }
   ]
 }
