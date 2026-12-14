@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "c572735f943dec72b0c8f67061d4c3bc6d1d0665",
-  "fingerprint": "8c167c044d7f4aab73b779a127fbeaa2230960469c8b2707f6177e1d55be5e19",
+  "fingerprint": "87e34d9ba57d1370ab49c59b93b0799edb8048754f1a1e8f67d11b5feb156203",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Latest approved visual alignment of Slovak and English homepage About and care only. Paid and the separate day timeline have no content changes. Full required gates retained.",
+  "scopeEvidence": "Approved SK and EN homepage About and care polish plus the minimum shared desktop contact layout fix found by the unchanged local candidate preflight. Paid campaign content and timeline unchanged. Chromium and WebKit and form gates remain mandatory.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -14,6 +14,10 @@
       {
         "reference": "QA-SCOPE-01 / HOME responsive care from #784",
         "decision": "Reuse the three authorized cutouts and the existing bilingual About layouts; verify parity, translated content, responsive geometry, and unchanged paid and day timeline."
+      },
+      {
+        "reference": "QA-SCOPE-01 / contact preflight on native runner",
+        "decision": "Retain the existing no-wrap, clearance, bounds and static map checks without weakening; allocate desktop contact widths with external fonts blocked. Preserve mobile geometry and all contact links."
       }
     ]
   },

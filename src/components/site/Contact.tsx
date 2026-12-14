@@ -104,8 +104,8 @@ function ContactDetails({ language, staticArrivalMap }: { language: "sk" | "en";
   const isEnglish = language === "en";
 
   return (
-    <div className={"grid gap-7 lg:items-center " + (staticArrivalMap ? "lg:grid-cols-[minmax(0,1.16fr)_minmax(0,1fr)]" : "lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]")}>
-      <div className={"grid min-w-0 gap-5 sm:grid-cols-2 " + (staticArrivalMap ? "lg:grid-cols-[minmax(0,1fr)_12rem]" : "lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]")}>
+    <div className={"grid gap-7 lg:items-center " + (staticArrivalMap ? "lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]" : "lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]")}>
+      <div className={"grid min-w-0 gap-5 sm:grid-cols-2 " + (staticArrivalMap ? "lg:grid-cols-[minmax(0,1fr)_12.5rem] [&>div]:lg:gap-2 [&>div>span]:lg:size-8 [&>div>div>p:last-child]:lg:text-sm" : "lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]")}>
         <ContactRow icon={<MapPin className="size-5" />} label={isEnglish ? "Address" : "Adresa"}>
           <a href={MAP_LINK} target="_blank" rel="noreferrer" className="hover:text-coral">
             Poľská 6, 040 01 Košice
