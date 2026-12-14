@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "22fad00ebd8623481c1b90ff905d532174b5f305",
-  "fingerprint": "7e387c55d45142bf4ca537fad0988426ff99bf86d8dc6fef0948a2af278e88cd",
+  "fingerprint": "5749f5113356d2a5fab09ff1a32a3c95b2cb55f6e72f21d4cc7e827643be026e",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Slovak HOME only, phone unaffected, presentational CSS and browser geometry coverage; prices, CTA, flow, section order, data and tracking stay unchanged.",
@@ -22,7 +22,7 @@
       "path": "scripts/check-web-runtime.cjs",
       "digest": "e9c6de02f9b6925536ab47d8033a52bd466c3551cbcfaea10afa67f28364b807",
       "status": "updated",
-      "evidence": "Chromium and WebKit compare control row and portrait clearance and rendered lines of taxicab description, then retain all previous assertions.",
+      "evidence": "Browser geometry retains the original minimum 8px gap from each copy element to the car and the new maximum of two rendered lines.",
       "approvedContract": "Home review arrows/dots visually above the dog portrait and taxi detail at most two lines alongside art, without changing price.",
       "securityPreserved": true,
       "assertions": [
