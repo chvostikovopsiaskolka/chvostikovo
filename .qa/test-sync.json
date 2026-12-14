@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "d9fd66b6d9310ee746a9af27230dc368f18e2616",
-  "fingerprint": "c008c9a665778b08e82fa9e585234ab2886c99b210fcbd75444788aa74547ce4",
+  "fingerprint": "1893c45c6812a4eb22f8cca76a4f25f97b0cd1c714a5c19a32d76c50c7090c42",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared public FAQ labels and actual structure of paid and organic Hero change; existing mandatory runtime and form gates remain. Validate prerendered SEO separately, including pricing and unchanged free introductory visit.",
@@ -20,7 +20,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "9a9de1cc638a3df337a092db3693280fc2ca8f822b1fe4530817e5485e3b0bb8",
+      "digest": "5dead2fdcbb5936bfc2678ee1058df8077db24d85e01c3bed635d70ddf6bbf6c",
       "status": "updated",
       "approvedContract": "Paid lead and organic puppy Hero plus shared Aria FAQ labels; keep lead behavior intact.",
       "securityPreserved": true,
@@ -50,10 +50,16 @@
           "scenario": "Slovak home explanation",
           "before": "The existing title carried a shorter daytime definition.",
           "after": "Čo je psia škôlka? remains with fresh authority-approved description for the home only; the paid slogan remains its separate H1."
+        },
+        {
+          "scenario": "Paid first paint without JavaScript",
+          "before": "The guard required that the upper review deck appeared before the hidden Monty form in DOM order.",
+          "after": "Require the real closed Monty form inside the Hero, after CTA and explainer, with the upper review deck the immediate sibling before pricing; require identical Hero/form/deck nodes and ordering when hydration completes."
         }
       ],
       "retained": [
-        "Real click, paid review and gallery navigation, consent, attribution, visible CTA/phone editing, pricing facts, draft/recovery and submit isolation."
+        "Real click, paid review and gallery navigation, consent, attribution, visible CTA/phone editing, pricing facts, draft/recovery and submit isolation.",
+        "Use the same gated scripts, first review pair content/photos, actual paint frames, node identity and anti-flash conditions. Existing post-hydration interaction still verifies that the CTA opens the form."
       ],
       "isolation": {
         "strategy": "after-existing",

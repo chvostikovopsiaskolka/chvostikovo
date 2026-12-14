@@ -3910,15 +3910,25 @@ async function assertPublicReviewFirstPaint(browser,engine) {
         };
       };
       const paid=route==='/psia-skolka-kosice/';
-      if(paid){
-        const initialOrder=await page.evaluate(()=>{
-          const reviews=document.getElementById('recenzie'),form=document.getElementById('aria-hero-form');
-          window.__firstPaidForm=form;
-          return !!reviews&&!!form&&!!form.closest('[hidden]')&&
-            Boolean(reviews.compareDocumentPosition(form)&Node.DOCUMENT_POSITION_FOLLOWING);
-        });
-        if(!initialOrder)throw Error('Paid Monty form appeared before reviews while JavaScript was held at '+width);
-      }
+      const verifyPaidFirstPaint = capture => {
+        const hero=document.querySelector('[data-paid-intro-hero]');
+        const intro=hero?.querySelector('[data-daycare-intro-in-hero]');
+        const button=hero?.querySelector('[data-paid-hero-form-jump]');
+        const reviews=document.getElementById('recenzie');
+        const deck=reviews?.parentElement;
+        const form=document.getElementById('aria-hero-form');
+        const pricing=document.getElementById('lead-pricing');
+        const follows=(a,b)=>a&&b&&Boolean(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING);
+        if(capture)window.__paidFirstPaintNodes={hero,form,reviews};
+        const saved=window.__paidFirstPaintNodes;
+        return !!hero&&!!deck&&!!pricing&&!!form&&hero.contains(form)&&
+          Boolean(form.closest('[hidden]'))&&form.getClientRects().length===0&&
+          follows(button,intro)&&follows(intro,form)&&
+          deck.matches('[data-paid-hero-reviews]')&&hero.nextElementSibling===deck&&deck.nextElementSibling===pricing&&
+          saved?.hero===hero&&saved?.form===form&&saved?.reviews===reviews;
+      };
+      if(paid&&!await page.evaluate(verifyPaidFirstPaint,true))
+        throw Error('Paid first paint: expected the closed Monty form in Hero and the unchanged first review deck before pricing at '+width);
       const first=await track.evaluate(measure);
       if(!first||first.pair!=='0'||!first.centered||first.names.join('|')!=='Danka & Kevin|Daniel & Teo')
         throw Error('Wrong initial review pair '+route+' '+width+': '+JSON.stringify(first));
@@ -3946,10 +3956,8 @@ async function assertPublicReviewFirstPaint(browser,engine) {
       await page.waitForFunction(selector=>document.querySelector(selector)?.getAttribute('data-review-loop-ready')==='true',selector);
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
       const after=await track.evaluate(measure);
-      if(paid&&!await page.evaluate(()=>{
-        const reviews=document.getElementById('recenzie'),form=document.getElementById('aria-hero-form');
-        return form===window.__firstPaidForm&&!!reviews&&!!form.closest('[hidden]');
-      }))throw Error('Paid review/form order or original form node changed during hydration at '+width);
+      if(paid&&!await page.evaluate(verifyPaidFirstPaint,false))
+        throw Error('Paid first paint: hydration changed the Hero order, swapped the form/review nodes, or opened the form at '+width);
       const frames=await page.evaluate(()=>{window.__recordHomeReviewPaint=false;return window.__homeReviewPaintFrames;});
       if(!after||after.pair!=='0'||!after.centered||!after.images.every(i=>i[2])||!frames.length||frames.some(i=>i!=='0'))
         throw Error('Review carousel shifted during hydration '+route+' '+width+': '+JSON.stringify({after,frames}));
