@@ -228,6 +228,7 @@
   }
   [data-home-pricing] .pricing-dante[data-pricing-dante-heading] .pricing-dante__question {
     font-size:clamp(.9375rem,4.14cqw,1.15rem);
+    font-family:"Plus Jakarta Sans",Poppins,Arial,sans-serif;
     text-wrap:wrap;
   }
 }
@@ -243,5 +244,32 @@
   }
   [data-home-pricing] .pricing-dante[data-pricing-dante-heading] .pricing-dante__bubble {
     --dog-tail-y:calc(15px + 14.5cqw);
+  }
+}
+
+/* Leave a little more width for the short campaign heading at 375–430px.
+   Keep the portrait's painted dimensions and let enlarged text still wrap. */
+@media (max-width: 430px) {
+  :is(#lead-pricing,#puppy-pricing) .pricing-dante[data-pricing-dante-campaign][data-pricing-dante-heading] {
+    grid-template-columns: minmax(0, 25%) minmax(0, 1fr);
+    --dante-gap: 5px;
+  }
+  :is(#lead-pricing,#puppy-pricing) .pricing-dante[data-pricing-dante-campaign][data-pricing-dante-heading] .pricing-dante__dog {
+    width: 38cqw;
+  }
+  #puppy-pricing .pricing-dante[data-pricing-dante-heading] .pricing-dante__question {
+    font-family: "Plus Jakarta Sans", Poppins, Arial, ui-sans-serif, sans-serif;
+  }
+}
+
+/* The sidebar changes the available HOME width at 1024px. Scale the
+   heading to its own grid rather than the viewport, even with fallback fonts. */
+@media (min-width: 640px) {
+  #cennik .pricing-dante[data-pricing-dante-heading] {
+    container-type: inline-size;
+  }
+  #cennik .pricing-dante[data-pricing-dante-heading] .pricing-dante__question {
+    font-size: clamp(1.0625rem, 4.12cqw, 1.8125rem);
+    text-wrap: wrap;
   }
 }

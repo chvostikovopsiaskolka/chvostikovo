@@ -56,6 +56,8 @@
   font-weight: 700;
   pointer-events: none;
 }
+/* Keep the existing Slovak HOME ribbon readable with wider fallback glyphs. */
+#cennik .daycare-price-total { width: clamp(90px, 24vw, 118px); }
 .daycare-price-total::before {
   content: "";
   position: absolute;

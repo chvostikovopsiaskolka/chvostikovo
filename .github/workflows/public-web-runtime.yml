@@ -18,10 +18,8 @@ concurrency:
 
 jobs:
   runtime:
-    runs-on: ubuntu-latest
-    # Version-pinned official image provides browser binaries and all system libraries without fragile apt mirror fetches.
-    container:
-      image: mcr.microsoft.com/playwright:v1.56.1-noble
+    # Use the same Noble OS directly: avoid a blocking pre-checkout registry pull.
+    runs-on: ubuntu-24.04
     # Keep both complete browser regressions. A full workflow hit the 25 min cap
     # before either buffered report was available; retain a bounded 35 min budget.
     timeout-minutes: 35
@@ -114,9 +112,12 @@ jobs:
           printf '%s\n' "$result" >> "$GITHUB_ENV"
           printf '%s\n' "QA-SCOPE-01 base=$IMPACT_BASE head=$IMPACT_HEAD" "$result" >> "$GITHUB_STEP_SUMMARY"
       - name: Install isolated browser test runtime
+        timeout-minutes: 8
+        env:
+          PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT: '45000'
         run: |
           npm install --prefix /tmp/web-runtime --no-package-lock --no-audit --no-fund playwright@1.56.1
-          # Browsers and native dependencies are preinstalled in the pinned Playwright container.
+          /tmp/web-runtime/node_modules/.bin/playwright install --with-deps chromium webkit
       - name: Build candidate for pull requests
         if: github.event_name == 'pull_request'
         run: |

@@ -30,8 +30,8 @@ const copy = {
     care: "Ako sa postaráme o psíka v psej škôlke",
     careSteps: [
       ["Dohliadame na hru v skupine", <>Sme pri psíkoch a sledujeme, či si hru všetci užívajú. Keď je príliš divoká alebo vidíme napätie, <strong>včas ju prerušíme</strong>, aby neprerástla do konfliktu.</>],
-      ["Venujeme sa každému psíkovi", "Ak sa psík nechce zapojiť do spoločnej hry, dáme mu priestor a venujeme sa mu aj individuálne."],
-      ["Sme s vami v kontakte", "Počas dňa na vášho psíka dávame pozor. Ak sa niečo stane alebo si všimneme niečo nezvyčajné, hneď vám zavoláme."],
+      ["Venujeme sa každému psíkovi", <>Ak sa psík nechce zapojiť do spoločnej hry, <strong>dáme mu priestor</strong> a venujeme sa mu aj individuálne.</>],
+      ["Sme s vami v kontakte", <>Počas dňa na vášho psíka dávame pozor. Ak sa niečo stane alebo si všimneme niečo nezvyčajné, <strong>hneď vám zavoláme</strong>.</>],
     ],
     day: "Ako vyzerá deň v psej škôlke?",
     daySteps: [
@@ -60,9 +60,9 @@ const copy = {
     ],
     care: "How we care for your dog at daycare",
     careSteps: [
-      ["We supervise group play", "We watch how the dogs play and step in if it gets too boisterous."],
-      ["We give each dog individual attention", "If your dog doesn't feel like joining in, we give them space and spend time with them one to one."],
-      ["We keep in touch with you", "If your dog seems unwell or we notice anything unusual, we’ll let you know."],
+      ["We supervise group play", <>We watch how the dogs play and <strong>step in if it gets too boisterous</strong>.</>],
+      ["We give each dog individual attention", <>If your dog doesn’t feel like joining in, <strong>we give them space</strong> and spend time with them one to one.</>],
+      ["We keep in touch with you", <>If your dog seems unwell or we notice anything unusual, <strong>we’ll let you know</strong>.</>],
     ],
     day: "What does a day at dog daycare look like?",
     daySteps: [
@@ -85,9 +85,9 @@ const dayPhotos = [
 ] as const;
 
 const carePhotos = [
-  { src: careGroup, alt: "Tri hnedé psíky sediace vedľa seba v škôlke", width: 620, height: 424 },
-  { src: careIndividual, alt: "Strakatý psík sa pozerá do fotoaparátu", width: 362, height: 480 },
-  { src: careContact, alt: "Psíky oddychujú spolu v pelechu", width: 525, height: 480 },
+  { src: careGroup, alt: { sk: "Tri hnedé psíky sediace vedľa seba v škôlke", en: "Three brown dogs sitting side by side at daycare" }, width: 620, height: 424 },
+  { src: careIndividual, alt: { sk: "Strakatý psík sa pozerá do fotoaparátu", en: "A spotted dog looking at the camera" }, width: 362, height: 480 },
+  { src: careContact, alt: { sk: "Psíky oddychujú spolu v pelechu", en: "Dogs resting together in a dog bed" }, width: 525, height: 480 },
 ] as const;
 
 export function HomeEnrollment({ language = "sk" }: { language?: Language }) {
@@ -125,7 +125,7 @@ export function HomeEnrollment({ language = "sk" }: { language?: Language }) {
 
 export function HomeDaycareCare({ language = "sk" }: { language?: Language }) {
   const t = copy[language];
-  return <section id={language === "en" ? "care" : "starostlivost"} data-home-care-points data-home-sk={language === "sk" || undefined} aria-labelledby="home-care-heading" className="relative scroll-mt-24 overflow-hidden py-10 sm:py-14">
+  return <section id={language === "en" ? "care" : "starostlivost"} data-home-care-points aria-labelledby="home-care-heading" className="relative scroll-mt-24 overflow-hidden py-10 sm:py-14">
     <SectionAmbientPaws />
     <div className="relative z-10 mx-auto max-w-5xl px-4">
       <h2 id="home-care-heading" className="section-title text-center text-3xl sm:text-4xl">{t.care}</h2>
@@ -133,9 +133,11 @@ export function HomeDaycareCare({ language = "sk" }: { language?: Language }) {
         {t.careSteps.map(([heading, body], i) => {
           const photo = carePhotos[i]!;
           return <li key={heading}>
-            {language === "sk" && <img data-home-care-photo src={photo.src} width={photo.width} height={photo.height} alt={photo.alt} loading="lazy" decoding="async" />}
-            <DaycareCheck />
-            <div><h3 className="font-display font-bold text-forest">{heading}</h3><p className="mt-1 text-sm leading-relaxed text-forest/85 sm:text-base">{body}</p></div>
+            <img data-home-care-photo src={photo.src} width={photo.width} height={photo.height} alt={photo.alt[language]} loading="lazy" decoding="async" />
+            <div>
+              <h3 className="font-display font-bold text-forest"><DaycareCheck />{heading}</h3>
+              <p className="mt-1 text-sm leading-relaxed text-forest/85 sm:text-base">{body}</p>
+            </div>
           </li>;
         })}
       </ul>

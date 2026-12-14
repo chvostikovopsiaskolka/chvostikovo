@@ -2356,6 +2356,12 @@ body:has([data-form-dialog], [data-aria-chat], [data-aria-panel], [data-stand-li
   .aria-brand-experiment.lead-brand-live [data-paid-hero-reviews] > #recenzie {
     padding-block: 12px 8px;
   }
+  /* A stable fallback keeps the unchanged consent text readable in two
+     lines on ordinary phones before the brand font has loaded. */
+  [data-cookie-paid-lead][data-cookie-initial] #cookie-consent-title + p {
+    font-family: "Nunito Sans", Arial, sans-serif;
+  }
+
   /* Reclaim whitespace while the first notice shares the screen with the
      inline form and greeting. Keep all copy, media and 44px controls intact. */
   body:has([data-cookie-paid-lead][data-cookie-initial]) .aria-brand-experiment.lead-brand-live [data-aria-lead-form-spacing] {
