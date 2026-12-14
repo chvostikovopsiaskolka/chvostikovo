@@ -26,3 +26,28 @@
 @media (max-width: 359px) {
   .lead-brand-live [data-marketing-hero-title] { font-size: clamp(29px, 9.2vw, 35px); }
 }
+
+/* Keep the approved Hero portraits, but don't repeat the photo group in the explanatory block. */
+.lead-brand-live [data-paid-intro-hero].hero-safe-top {
+  min-block-size: 0;
+  justify-content: flex-start;
+}
+.lead-brand-live [data-daycare-intro-in-hero] {
+  margin-block-start: 4px;
+  padding-block: 12px 18px;
+  background: #fffaf6;
+}
+.lead-brand-live [data-daycare-intro-in-hero] .daycare-intro__layout {
+  display:block;
+  inline-size:100%;
+  max-inline-size:650px;
+}
+.lead-brand-live [data-daycare-intro-in-hero] .daycare-intro__title {
+  display:flex;
+}
+.lead-brand-live [data-daycare-intro-in-hero] .daycare-intro__points {
+  margin-block-start: 10px;
+}
+.lead-brand-live [data-daycare-intro-in-hero] .daycare-intro__points > li {
+  padding-block: 8px;
+}

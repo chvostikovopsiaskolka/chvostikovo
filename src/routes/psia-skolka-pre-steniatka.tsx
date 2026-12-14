@@ -1,14 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import leadAriaHead from "@/assets/aria-fluffy-head.webp";
-import puppyHeroAria from "@/assets/puppy-hero-aria.webp";
-import puppyHeroGael from "@/assets/puppy-hero-gael.webp";
-import { PhotoLightbox } from "@/components/site/PhotoLightbox";
 import {
   Heart,
   Moon,
   Users,
 } from "lucide-react";
+import { DaycareCheck } from "@/components/site/DaycareCheck";
 import { Footer } from "@/components/site/Contact";
 import { AriaLeadAssistant } from "@/components/site/AriaLeadAssistant";
 import { AriaPuppyChecker } from "@/components/site/AriaPuppyChecker";
@@ -33,9 +31,9 @@ import { trackCookielessInteraction } from "@/lib/cookieless-interactions";
 const BASE_URL = "https://chvostikovo.sk";
 const PAGE_URL = BASE_URL + "/psia-skolka-pre-steniatka/";
 const OG_IMAGE = BASE_URL + "/og-image.png";
-const title = "Psia škôlka pre šteniatka v Košiciach | Chvostíkovo";
+const title = "Psia škôlka pre šteniatka v Košiciach: kedy začať? | Chvostíkovo";
 const description =
-  "Psia škôlka pre šteniatka v Košiciach. Postupná socializácia, kontakt so psami a ľuďmi, pohyb aj oddych. Zistite, či je Chvostíkovo vhodné pre vaše šteniatko.";
+  "Kedy môže šteniatko do psej škôlky v Košiciach? Približne od 4 mesiacov, po kompletnom očkovaní. Overte si podmienky a dohodnite si úvodnú návštevu.";
 
 const PUPPY_VISIT_START = "Ak šteniatku škôlka vyhovuje, odporúčame začať jednou návštevou týždenne, najviac dvomi, s aspoň jedným voľným dňom medzi nimi.";
 const FAQ = [
@@ -63,11 +61,6 @@ const FAQ = [
     q: "Ako často odporúčate škôlku pre šteniatko?",
     a: PUPPY_VISIT_START + " Tempo prispôsobujeme tomu, ako sa šteniatko v kolektíve cíti a čo už zvláda.",
   },
-];
-
-const PUPPY_HERO_PHOTOS = [
-  { src: puppyHeroAria, alt: "Šteniatko Ária v Chvostíkove", width: 960, height: 1280, objectPosition: "50% 33%", filter: "brightness(1.07) saturate(1.16)" },
-  { src: puppyHeroGael, alt: "Gael a Rocky v Chvostíkove", width: 960, height: 1280, objectPosition: "50% 2%", filter: "saturate(1.18)" },
 ];
 
 const PUPPY_REVIEW_NAMES = ["Ján & Max", "Dominika & Eros"];
@@ -132,7 +125,6 @@ export const Route = createFileRoute("/psia-skolka-pre-steniatka")({
 });
 
 function PuppyDaycarePage() {
-  const [heroPhotoOpen, setHeroPhotoOpen] = useState<number | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [formSource, setFormSource] = useState("puppy_landing_modal");
   const [puppyCheck, setPuppyCheck] = useState<PuppyCheckInput | undefined>(undefined);
@@ -143,7 +135,7 @@ function PuppyDaycarePage() {
   // zero-height dock. Keep the last footer link above the speech and portrait.
   useEffect(() => {
     const root = landingRef.current;
-    if (!root || formOpen || heroPhotoOpen !== null) return;
+    if (!root || formOpen) return;
     const guide = root.querySelector<HTMLElement>("[data-aria-guide]");
     if (!guide) return;
     let frame = 0;
@@ -166,7 +158,7 @@ function PuppyDaycarePage() {
       window.visualViewport?.removeEventListener("resize", schedule);
       if (frame) cancelAnimationFrame(frame);
     };
-  }, [formOpen, heroPhotoOpen]);
+  }, [formOpen]);
 
   function openForm(source: string) {
     trackMarketingInteraction("inquiry_cta", source);
@@ -217,7 +209,7 @@ function PuppyDaycarePage() {
         onOpenInfo={openAriaInfo}
         onOpenInterest={() => openForm("puppy_landing_aria_interest")}
         onOpenPuppyChecker={() => document.getElementById("aria-puppy-check")?.scrollIntoView({ block: "start" })}
-        hidden={formOpen || heroPhotoOpen !== null}
+        hidden={formOpen}
       />
 
       <main data-marketing-section-rhythm="refined">
@@ -226,23 +218,14 @@ function PuppyDaycarePage() {
           <div className="relative z-10 mx-auto w-full max-w-5xl px-4 text-center">
             <div className="mx-auto flex w-full max-w-[640px] min-w-0 flex-col items-center pt-1 sm:pt-3 lg:max-w-[44rem]">
               <h1 data-marketing-hero-title className="w-full text-[clamp(22px,6.6vw,29px)] leading-[1.08] tracking-[-0.03em] text-[#ffa414] sm:text-3xl lg:text-[clamp(26px,3.8svh,38px)]">
-                Noví kamoši. Nové zážitky.
-                <span data-puppy-title-second className="mt-2 block text-[#b82e7f] sm:mt-3">Deň plný objavovania.</span>
+                Kedy môže šteniatko{" "}
+                <span data-puppy-title-second className="mt-1 block text-[#b82e7f] sm:mt-2">začať chodiť do škôlky?</span>
               </h1>
-              <div data-puppy-hero-photos className="mx-auto mt-3 grid w-full max-w-[min(640px,70svh)] grid-cols-2 gap-2.5 sm:gap-3 lg:max-w-[min(100%,44rem,calc(68svh+1rem))] lg:gap-4 lg:[--puppy-photo-height:clamp(216px,34svh,320px)]">
-                {PUPPY_HERO_PHOTOS.map((photo, index) => (
-                  <button key={photo.src} data-puppy-hero-photo={index + 1} data-lead-hero-photo={index + 1} type="button"
-                    aria-label={"Zobraziť fotografiu: " + photo.alt} onClick={() => setHeroPhotoOpen(index)}
-                    style={{ height: "var(--puppy-photo-height, clamp(112px, min(36vw, 26svh), 260px))" }}
-                    className="relative min-w-0 overflow-hidden rounded-[20px] bg-secondary shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral">
-                    <img src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} loading="eager"
-                      fetchPriority={index === 0 ? "high" : "auto"} decoding="async"
-                      style={{ objectPosition: photo.objectPosition, filter: photo.filter,
-                        ...(index === 1 ? { transform: "scale(1.07)", transformOrigin: "48% 10%" } : {}) }}
-                      className="absolute inset-0 size-full object-cover" />
-                  </button>
-                ))}
-              </div>
+              <ul role="list" data-puppy-hero-conditions className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm font-bold text-forest sm:text-base">
+                <li className="inline-flex items-center gap-1.5"><DaycareCheck /> Od 4 mesiacov</li>
+                <li className="inline-flex items-center gap-1.5"><DaycareCheck /> Kompletné očkovanie</li>
+              </ul>
+              <p data-puppy-hero-admission className="mt-2 max-w-md text-xs leading-relaxed text-forest/85 sm:text-sm">O prijatí rozhodneme po úvodnej návšteve podľa pripravenosti šteniatka a kontroly očkovania.</p>
             </div>
             <div className="mx-auto mt-4 w-full max-w-[min(640px,70svh)] text-center sm:mt-5">
               <AriaPuppyChecker
@@ -372,7 +355,6 @@ function PuppyDaycarePage() {
 
       <Footer />
 
-      <PhotoLightbox photos={PUPPY_HERO_PHOTOS} active={heroPhotoOpen} onChange={setHeroPhotoOpen} onClose={() => setHeroPhotoOpen(null)} />
 
       <FormDialog
         open={formOpen}

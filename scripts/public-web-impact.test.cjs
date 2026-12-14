@@ -138,6 +138,14 @@ test('content scope proves map/copy and the bounded paid section permutation',()
  assert.equal(orderProof(daycareIntro.replace('<DaycareIntro campaign />','<DaycareIntro />')),null,'do not accept other variants');
  assert.equal(orderProof(daycareIntro.replace('          <DaycareIntro campaign />\n','').replace('          {pricingSection}', '          <DaycareIntro campaign />\n          {pricingSection}')),null,'do not accept a moved intro');
 
+ const integrated=(careMoved.replace(stable,'<DaycareIntro campaign inHero />\n              <div data-aria-lead-form-spacing'))
+  .replace('{isLiveLead ? <>\n          {firstVisitSection}\n          {pricingSection}', '{isLiveLead ? <>\n          <div data-paid-hero-reviews>{upperLeadReviews}</div>\n          {pricingSection}')
+  .replace('          {leadPhotoGallery}\n          {paidVisitForm}', '          {leadPhotoGallery}\n          {firstVisitSection}\n          {paidVisitForm}');
+ assert.deepEqual(orderProof(integrated)?.order.slice(0,7),['co-je-psia-skolka','recenzie','lead-pricing','recenzie-dalsie','lead-benefits','lead-photo-carousel','lead-first-visit']);
+ assert.equal(orderProof(integrated.replace('campaign inHero','campaign')),null,'do not trust a missing Hero intro');
+ assert.equal(orderProof(integrated.replace('          <div data-paid-hero-reviews>{upperLeadReviews}</div>\n','')),null,'do not trust misplaced reviews');
+ assert.equal(contentFileOnly(files[1],careMoved,integrated),false);
+
  assert.equal(contentFileOnly(files[1],pinned,reflow),false,'visit-before-pricing reflow is a structural change and requires full checks');
 
 

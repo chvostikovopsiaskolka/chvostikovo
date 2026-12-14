@@ -19,14 +19,14 @@ const highlights = [
   ["stredné a veľké psíky", "šteniatka od 4 mesiacov"],
 ] as const;
 
-export function DaycareIntro({ campaign = false, language = "sk" }: { campaign?: boolean; language?: "sk" | "en" }) {
+export function DaycareIntro({ campaign = false, inHero = false, language = "sk" }: { campaign?: boolean; inHero?: boolean; language?: "sk" | "en" }) {
   const en = language === "en" && !campaign;
   return (
-    <section id={en ? "en-what-is-daycare" : DAYCARE_INTRO_ID} data-daycare-intro-en={en || undefined} data-daycare-intro={campaign ? "campaign" : "home"} aria-labelledby="daycare-intro-heading"
+    <section id={en ? "en-what-is-daycare" : DAYCARE_INTRO_ID} data-daycare-intro-en={en || undefined} data-daycare-intro-in-hero={campaign && inHero || undefined} data-daycare-intro={campaign ? "campaign" : "home"} aria-labelledby="daycare-intro-heading"
       className="daycare-intro scroll-mt-24 border-t border-[#f3e8e1] bg-[#fffaf6] px-[18px] sm:px-8">
       <div className="daycare-intro__layout">
         <div className="daycare-intro__title">
-          <img src={campaign ? campaignDogs : homeDog} alt="" width={campaign ? 452 : 439} height={550} loading="lazy" decoding="async" />
+          {!(campaign && inHero) && <img src={campaign ? campaignDogs : homeDog} alt="" width={campaign ? 452 : 439} height={550} loading="lazy" decoding="async" />}
           <h2 id="daycare-intro-heading" className="daycare-intro__heading font-['Plus_Jakarta_Sans',sans-serif] font-extrabold">
             {campaign ? (
               <><span className="daycare-intro__accent">Miesto, ktoré si</span>{" "}<span>váš psík zamiluje</span></>
@@ -52,7 +52,7 @@ export function DaycareIntro({ campaign = false, language = "sk" }: { campaign?:
           })}
         </ul> : <p data-home-daycare-explanation className="mx-auto mt-3 max-w-[42rem] text-[15px] leading-relaxed text-[#392d36] sm:text-[17px]">
           {en ? <>Chvostíkovo is a <strong>daytime dog daycare in Košice</strong> for medium and large dogs, including puppies. Drop your dog off in the morning and pick them up in the afternoon. Unlike at a dog hotel, dogs don’t stay overnight.</>
-            : <>Chvostíkovo je <strong>denná škôlka v Košiciach</strong> pre stredné a veľké psy vrátane šteniatok. Ráno psíka privediete, popoludní si ho vyzdvihnete. Na rozdiel od psieho hotela u nás neprespáva.</>}
+            : <>Je to <strong>denné stráženie psíkov v kolektíve</strong> pod celodenným dohľadom. V Chvostíkove vítame <strong>stredné a veľké psy vrátane šteniatok</strong>, ktoré si chcú užiť deň s kamošmi bez rodičov. Ráno psíka privediete, popoludní si ho vyzdvihnete. Na rozdiel od psieho hotela u nás psíkovia neprespávajú.</>}
         </p>}
       </div>
     </section>

@@ -103,12 +103,18 @@ assert(pagesConfig.includes('{ path: "/psia-skolka-pre-steniatka" }'),
 const puppySeoHtml = fs.readFileSync("dist/client/psia-skolka-pre-steniatka/index.html", "utf8");
 for (const term of [
   "Psia škôlka pre šteniatka v Košiciach",
-  "Noví kamoši.",
+  "Kedy môže šteniatko",
+  "začať chodiť do škôlky?",
+  "Od 4 mesiacov",
+  "Kompletné očkovanie",
   "https://chvostikovo.sk/psia-skolka-pre-steniatka/",
   "FAQPage",
   "index, follow",
   "sk_SK",
 ]) assert(puppySeoHtml.includes(term), "Puppy prerendered SEO content missing: " + term);
+const puppyHeroMarkup=puppySeoHtml.match(/<section\b[^>]*data-puppy-hero[^>]*>[\s\S]*?<\/h1>/u)?.[0];
+assert(puppyHeroMarkup?.includes('<h1') && puppyHeroMarkup.includes('Kedy môže šteniatko') &&
+  !puppySeoHtml.includes('data-puppy-hero-photos'), "Organic puppy question must be one real, photo-free H1 before hydration");
 assert(!puppySeoHtml.includes('content="noindex'),
   "Puppy landing must remain indexable, unlike the paid lead route");
 console.log("[seo] PASS: puppy sitemap, prerender, canonical, indexability and FAQ schema");
@@ -308,6 +314,18 @@ for (const [markup, priceHeading, visitHeading] of [
     "The price question must be one real H2 in prerendered HTML: " + priceHeading);
   assert(h2.some(([, , title]) => title === visitHeading), "Introductory visit must be its own prerendered H2: " + visitHeading);
 }
+
+const homePricing = /<section\b[^>]*id="cennik"[^>]*>[\s\S]*?<\/section>/u.exec(homeHtml)?.[0] ?? "";
+assert(homePricing.includes('aria-labelledby="home-pricing-title"') &&
+  /home-pricing-title[\s\S]*?<h3>Jednorazový vstup<\/h3>[\s\S]*?<h3>Permanentka<\/h3>/u.test(homePricing) &&
+  ["25 €", "200 €"].every(price => homePricing.replace(/\u00a0/gu, " ").includes(price)),
+  "Static Slovak price section must expose its labeled H2, H3 options and prices before hydration");
+const homeSchemas = [...homeHtml.matchAll(/<script[^>]+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gu)]
+  .map(([, json]) => JSON.parse(json));
+const pricingFaq = homeSchemas.find(schema => schema["@type"] === "FAQPage")?.mainEntity
+  .find(question => question.name === "Aký je cenník a treba si rezervovať miesto vopred?");
+assert(["25 €", "200 €", "10 vstupov", "20 € za deň", "Úvodná návšteva je bezplatná."].every(
+  fact => pricingFaq?.acceptedAnswer?.text.includes(fact)), "FAQ schema must keep exact public pricing and free introductory visit");
 
 assert(/<html[^>]+lang="en"/.test(enHome) && enHome.includes("Dog daycare in Košice"), "English prerender content/language missing");
 assert(!enHome.includes('content="noindex'), "EN must stay indexable");

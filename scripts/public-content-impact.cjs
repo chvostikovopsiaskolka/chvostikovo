@@ -38,16 +38,19 @@ const ids={daycareIntro:'co-je-psia-skolka',paidVisitForm:'lead-friendship-form'
 function orderProof(source){
   if(typeof source!=='string')return null;
   const stableHero='<div data-paid-hero-reviews>{upperLeadReviews}</div>\n              <div data-aria-lead-form-spacing';
-  const pinned=source.split(stableHero).length===2;
+  const integratedHeroMarker='<DaycareIntro campaign inHero />\n              <div data-aria-lead-form-spacing';
+  const integratedTail='{isLiveLead ? <>\n          <div data-paid-hero-reviews>{upperLeadReviews}</div>\n          {pricingSection}';
+  const integrated=source.split(integratedHeroMarker).length===2&&source.split(integratedTail).length===2;
+  const pinned=integrated||source.split(stableHero).length===2;
   const introMarker='{isLiveLead ? <>\n          <DaycareIntro campaign />\n          {firstVisitSection}';
   const funnelMarker='{isLiveLead ? <>\n          <DaycareIntro campaign />\n          {pricingSection}';
-  const start=(pinned?[funnelMarker,introMarker,'{isLiveLead ? <>\n          {firstVisitSection}','{isLiveLead ? <>\n          {pricingSection}']:['{isLiveLead ? <>\n          {leadReviewsSection}','{isLiveLead ? <>\n          {leadPhotoGallery}']).find(marker=>source.includes(marker));if(!start)return null;
+  const start=(pinned?[integratedTail,funnelMarker,introMarker,'{isLiveLead ? <>\n          {firstVisitSection}','{isLiveLead ? <>\n          {pricingSection}']:['{isLiveLead ? <>\n          {leadReviewsSection}','{isLiveLead ? <>\n          {leadPhotoGallery}']).find(marker=>source.includes(marker));if(!start)return null;
   const end='\n        </> : <>';
   const a=source.indexOf(start),b=source.indexOf(end,a);
   if(a<0||b<a||source.indexOf(start,a+1)>=0)return null;
   const lines=source.slice(a+start.indexOf('\n')+1,b).split('\n');
   const intro=start===introMarker||start===funnelMarker;
-  if(intro)lines.shift();
+  if(intro||integrated)lines.shift();
   const order=lines.map(line=>line==='          <AriaMosaicGallery paidLead />'?'mosaic':line==='          <Reviews variant="after-pricing" reviewGroup="lower" />'?'lowerReviewsSection':/^ {10}\{([A-Za-z]+)\}$/.exec(line)?.[1]);
   const first=(pinned?[pinnedCampaignFunnel,pinnedCareBeforeGallery,pinnedInquiryAfterGallery,pinnedVisitBeforePricing,pinnedVisitFirst]:[visitFirst,splitFirst,acceptedFirst,currentFirst,legacyFirst]).find(candidate=>order.slice(0,candidate.length).join('|')===candidate.join('|'));if(!first)return null;
   if(intro&&first!==pinnedCareBeforeGallery&&first!==pinnedCampaignFunnel)return null;
@@ -57,7 +60,7 @@ function orderProof(source){
   const finalLayout=careBeforeGallery||((first===visitFirst||first===pinnedVisitFirst||first===pinnedVisitBeforePricing||first===pinnedInquiryAfterGallery)&&tail.join('|')==='caretakersSection|puppyChecker|conditionsSection|benefitsSection|mosaic|friendshipSection|campaignFaqSection');
   const legacyLayout=tail.indexOf('puppyChecker')===tail.indexOf('conditionsSection')+1&&tail.indexOf('benefitsSection')<tail.indexOf('mosaic');
   if(tail.length!==expectedTail.length||new Set(tail).size!==expectedTail.length||!expectedTail.every(key=>tail.includes(key))||tail.at(-1)!=='campaignFaqSection'||(!finalLayout&&!legacyLayout))return null;
-  return {normalized:source.slice(0,a)+'<known paid lead section order:'+first.join('|')+(careBeforeGallery?'|care-before-gallery':finalLayout?'|checker-after-about':'')+(intro?'|daycare-intro-before-first-visit':'')+'>'+source.slice(b),order:(pinned?['leadReviewsSection',...(intro?['daycareIntro']:[]),...order]:order).filter(key=>(first!==visitFirst&&first!==pinnedVisitFirst&&first!==pinnedVisitBeforePricing&&first!==pinnedInquiryAfterGallery&&first!==pinnedCareBeforeGallery&&first!==pinnedCampaignFunnel)||key!=='friendshipSection').map(key=>ids[key])};
+  return {normalized:source.slice(0,a)+'<known paid lead section order:'+first.join('|')+(careBeforeGallery?'|care-before-gallery':finalLayout?'|checker-after-about':'')+(integrated?'|daycare-explanation-in-hero':intro?'|daycare-intro-before-first-visit':'')+'>'+source.slice(b),order:(integrated?['daycareIntro','leadReviewsSection',...order]:pinned?['leadReviewsSection',...(intro?['daycareIntro']:[]),...order]:order).filter(key=>(first!==visitFirst&&first!==pinnedVisitFirst&&first!==pinnedVisitBeforePricing&&first!==pinnedInquiryAfterGallery&&first!==pinnedCareBeforeGallery&&first!==pinnedCampaignFunnel)||key!=='friendshipSection').map(key=>ids[key])};
 }
 function englishHealthProof(source){
   if(typeof source!=='string')return null;

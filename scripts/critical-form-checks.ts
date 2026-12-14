@@ -206,18 +206,28 @@ assert(ariaChatMobile.includes('const visibleQuestions = unanswered.slice(0, 4)'
 
 // Approved 4 + 4 content stays confined to the TEST Aria chatbot. The
 // question IDs are also stable analytics event suffixes.
-const approvedTitles = [
-  "Aký je cenník škôlky?", "Aké sú podmienky prijatia?",
-  "Kto sa postará o psíka?", "Prijímate aj šteniatka?",
-  "Pre akých psíkov je škôlka určená?", "Ako prebieha zápis psíka?",
-  "Je potrebné rezervovať miesto vopred?", "Kde sa škôlka nachádza?",
-  "Aké priestory má škôlka?", "Ponúkate aj psie taxi?",
-];
+const approvedQuestions = {
+  pricing: "Koľko stojí deň v škôlke?",
+  requirements: "Čo musí môj psík spĺňať?",
+  caretakers: "Kto sa postará o môjho psíka?",
+  puppy: "Kedy môže moje šteniatko začať chodiť do škôlky?",
+  eligibility: "Je škôlka vhodná pre môjho psíka?",
+  first_visit: "Ako prebieha prvá návšteva?",
+  reservation: "Treba si miesto rezervovať vopred?",
+  location: "Kde sa škôlka nachádza?",
+  space: "Kde bude môj psík tráviť deň?",
+  taxi: "Viete môjho psíka vyzdvihnúť aj odviezť domov?",
+} as const;
 const locationContent = readFileSync(new URL("../src/content/site.ts", import.meta.url), "utf8");
-const chatTitleToken = (title: string) => title === "Kde sa škôlka nachádza?" ? 'title: DAYCARE_LOCATION_QUESTION' : title === "Ako prebieha zápis psíka?" ? 'title: FIRST_VISIT_QUESTION' : 'title: "' + title + '"';
-assert(locationContent.includes('export const FIRST_VISIT_QUESTION = "Ako prebieha zápis psíka?"') && locationContent.includes('export const DAYCARE_LOCATION_QUESTION = "Kde sa škôlka nachádza?"') &&
+const sharedAriaLabels = readFileSync(new URL("../src/content/aria-question-labels.ts", import.meta.url), "utf8");
+const ariaLauncher = readFileSync(new URL("../src/components/site/AriaLeadAssistant.tsx", import.meta.url), "utf8");
+const catalogTokens = Object.keys(approvedQuestions).map(id => 'title: ' + (id === 'location' ? 'DAYCARE_LOCATION_QUESTION' : 'ARIA_QUESTION_LABELS.' + id) + ',');
+assert(locationContent.includes('export const DAYCARE_LOCATION_QUESTION = "Kde sa škôlka nachádza?"') &&
   ariaChatMobile.includes('answer: "Haf! 🐾 " + DAYCARE_LOCATION_ANSWER + " 🧡"') &&
-  approvedTitles.every((title, index) => ariaChatMobile.includes(chatTitleToken(title)) && (index === 0 || ariaChatMobile.indexOf(chatTitleToken(approvedTitles[index - 1]!)) < ariaChatMobile.indexOf(chatTitleToken(title)))) &&
+  Object.entries(approvedQuestions).every(([id, title]) =>
+    ariaChatMobile.includes('id: "' + id + '"') && (id === 'location' || sharedAriaLabels.includes(id + ': "' + title + '",'))) &&
+  catalogTokens.every((token, index) => ariaChatMobile.includes(token) && (index === 0 || ariaChatMobile.indexOf(catalogTokens[index - 1]!) < ariaChatMobile.indexOf(token))) &&
+  ariaLauncher.includes('ARIA_QUESTION_LABELS.pricing') &&
   ariaChatMobile.includes('id: "reservation"') &&
   ariaChatMobile.includes("**do nedele 20:00**") &&
   ariaChatMobile.includes("**vieme sa dohodnúť aj individuálne**") &&

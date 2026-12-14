@@ -1,5 +1,6 @@
+import { ARIA_QUESTION_LABELS } from "@/content/aria-question-labels";
 import { PAID_ARIA_GREETING } from "@/content/site";
-import { DAYCARE_VISIT_HOURS_SK, FIRST_VISIT_QUESTION, FIRST_VISIT_STEPS_SK } from "@/content/site";
+import { DAYCARE_VISIT_HOURS_SK, FIRST_VISIT_STEPS_SK } from "@/content/site";
 import { useEffect, useId, useRef, useState } from "react";
 import { ChvostikovoPaw } from "./ChvostikovoPaw";
 import { ARIA_HEAD_DATA_URI } from "@/assets/aria-assistant-head";
@@ -37,7 +38,7 @@ const pricePass = PRICING.find((item) => item.highlight)?.price || "200 €";
 const chatQuestions: Question[] = [
   {
     id: "pricing",
-    title: "Aký je cenník škôlky?",
+    title: ARIA_QUESTION_LABELS.pricing,
     answer: "Haf! 🐾 **Jednorazový celodenný vstup stojí " + priceOne +
       ".**\n" + DAYCARE_VISIT_HOURS_SK + "\n\n" +
       "Ak plánuješ pravidelné návštevy, odporúčame **10-vstupovú permanentku**, kde jeden vstup vychádza na **20 €/deň**. " +
@@ -47,32 +48,32 @@ const chatQuestions: Question[] = [
   },
   {
     id: "requirements",
-    title: "Aké sú podmienky prijatia?",
+    title: ARIA_QUESTION_LABELS.requirements,
     answer: "Haf! 🐾 Toto sú naše hlavné podmienky prijatia:",
   },
   {
     id: "caretakers",
-    title: "Kto sa postará o psíka?",
+    title: ARIA_QUESTION_LABELS.caretakers,
     answer: "Haf! 🐾 O tvojho psíka sa počas celého pobytu postarajú **Adriana a Marek – moji rodičia!** 🐾\n\nSú to skúsení opatrovatelia, ktorí dohliadajú na spoločnú hru, bezpečné interakcie aj oddych. Každému psíkovi prispôsobujú aktivity podľa jeho potrieb a povahy.\n\nObaja absolvovali **kurz prvej pomoci pre psov**. Najdôležitejšia je pre nich bezpečnosť, individuálny prístup a to, aby sa každý škôlkar cítil príjemne a bez zbytočného stresu.",
   },
   {
     id: "puppy",
-    title: "Prijímate aj šteniatka?",
+    title: ARIA_QUESTION_LABELS.puppy,
     answer: "Haf! 🐾 Áno, prijímame aj očkované šteniatka **približne od 4 mesiacov**.\n\nZáleží na ich veku, kompletnom očkovaní a pripravenosti na kolektív.\n\nPoďme si spolu **orientačne overiť, či tvoje šteniatko spĺňa základné podmienky**. Konečné rozhodnutie o prijatí urobíme až po úvodnej návšteve.",
   },
   {
     id: "eligibility",
-    title: "Pre akých psíkov je škôlka určená?",
+    title: ARIA_QUESTION_LABELS.eligibility,
     answer: "Haf! 🐾 Naša škôlka je určená najmä pre **stredné a veľké psíky, spravidla nad 15 kg**.\n\nPrijímame aj očkované šteniatka približne od 4 mesiacov.\n\nDôležitá je povaha psíka, jeho zdravotný stav a schopnosť fungovať v kolektíve.\n\nTo, či je naša škôlka vhodná aj pre tvojho psíka, spoločne zistíme počas **bezplatnej úvodnej návštevy**.",
   },
   {
     id: "first_visit",
-    title: FIRST_VISIT_QUESTION,
+    title: ARIA_QUESTION_LABELS.first_visit,
     answer: "Haf! 🐾 " + FIRST_VISIT_STEPS_SK.map((step, i) => `${i + 1}. **${step.title}**\n${step.text}`).join("\n\n"),
   },
   {
     id: "reservation",
-    title: "Je potrebné rezervovať miesto vopred?",
+    title: ARIA_QUESTION_LABELS.reservation,
     answer: "Haf! 🐾 Áno, **miesto v škôlke je potrebné rezervovať vopred**, pretože máme obmedzenú kapacitu a chceme každému psíkovi zabezpečiť dostatok pozornosti.\n\nNaši škôlkari si rezervujú návštevy jednoducho cez **zákaznícku aplikáciu**, **do nedele 20:00** na nasledujúci týždeň.\n\nAk máš nepravidelný pracovný rozvrh, **vieme sa dohodnúť aj individuálne** podľa voľnej kapacity.\n\nAk k nám tvoj psík ešte nechodí, najprv spolu absolvujeme bezplatnú úvodnú návštevu.",
   },
   {
@@ -82,12 +83,12 @@ const chatQuestions: Question[] = [
   },
   {
     id: "space",
-    title: "Aké priestory má škôlka?",
+    title: ARIA_QUESTION_LABELS.space,
     answer: "Haf! 🐾 Naši škôlkari majú k dispozícii **vyhrievané vnútorné priestory** na hru aj oddych a vlastný **vonkajší výbeh s rozlohou približne 80 m²**.\n\nPočas dňa sa striedajú spoločné hry, aktivity a čas na odpočinok. Psíkov nenechávame hrať sa bez prestávky – všetko prispôsobujeme ich potrebám, veku aj aktuálnemu počasiu.",
   },
   {
     id: "taxi",
-    title: "Ponúkate aj psie taxi?",
+    title: ARIA_QUESTION_LABELS.taxi,
     answer: "Haf! 🐾 Áno! Ak nestíhaš svojho psíka priviezť alebo vyzdvihnúť, moji rodičia ti s tým môžu pomôcť.\n\nPonúkame **vyzdvihnutie aj odvoz psíka za 5 € za jednu jazdu**.\n\nSlužbu si môžeš dohodnúť pri rezervácii návštevy. Podrobnosti doladíme individuálne.",
   },
 ];
