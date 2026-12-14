@@ -686,7 +686,12 @@ async function assertHeroAriaEntry(page) {
   if(await page.locator('[data-aria-lead-hero-cta]').count())throw new Error('Removed paid Hero CTA must not exist');
   if(await page.locator('#aria-hero-form [data-lead-step-form]').count()!==1)throw new Error('Paid Hero inline enquiry must remain');
   if(await page.locator('[data-aria-chat]').isVisible())throw new Error('Unexpected chat opening before explicit action');
-  // Reset the viewport before testing the existing chat/form controls.
+  await resetPaidHeroViewport(page);
+}
+
+// A form jump can schedule smooth scroll over multiple animation frames.
+// Settle it before geometry is sampled at a different viewport or storage mode.
+async function resetPaidHeroViewport(page){
   await page.evaluate(async ()=>{
     const root=document.documentElement;
     const value=root.style.getPropertyValue('scroll-behavior'),priority=root.style.getPropertyPriority('scroll-behavior');
@@ -1150,6 +1155,19 @@ async function assertPublicPricingDesign(page,route,width) {
 
 // A fresh context per route keeps this contact journey out of the existing
 // auth, pricing, review, consent and synthetic-submit sequences.
+async function assertHomeEnrollmentDetails(page){
+  const block=page.locator('#prva-navsteva[data-home-enrollment]');
+  const enrollment=block.locator('[data-first-visit-step]');
+  const details=block.locator('[data-home-visit-details] li');
+  if(await enrollment.count()!==3||await details.count()!==3||
+     await block.getByRole('button',{name:'Zistite viac o úvodnej návšteve'}).count()!==0||
+     !await enrollment.nth(1).locator('strong').getByText('Spomeňte aj náročné situácie:',{exact:true}).isVisible()||
+     !await enrollment.nth(1).locator('strong').getByText('Úvodná návšteva je bezplatná.',{exact:true}).isVisible()||
+     !await details.nth(0).getByText('najviac hodinu a pol',{exact:false}).isVisible()||
+     !await details.nth(1).locator('strong').getByText(/prejaví známky agresie, ďalšie návštevy neorganizujeme/).isVisible()||
+     !await details.nth(2).getByText('ako si rezervovať prvý deň',{exact:false}).isVisible())
+    throw new Error('Homepage needs visible truthful-owner, duration, safety and first-booking guidance in its two groups of steps');
+}
 async function assertFirstVisitJourney(browser, engine) {
   const cases=[
     ['/',320,'prva-navsteva','prva-navsteva-form','podmienky'],
@@ -1204,6 +1222,7 @@ async function assertFirstVisitJourney(browser, engine) {
         pricingId:puppy?'puppy-pricing':en?'pricing':route==='/'?'cennik':'lead-pricing',nextId:puppy?'puppy-faq':en?'about':route==='/'?'o-nas':'aria-caretakers'});
       if(!placement)throw Error('Route-specific visit/pricing order and dedicated short enquiry placement '+route);
       if(home){
+        if(!en)await assertHomeEnrollmentDetails(page);
         const content=await page.evaluate(({en})=>{
           const enrollment=document.querySelector('[data-home-enrollment]');
           const details=enrollment.querySelector('[data-home-visit-details]');
@@ -1687,13 +1706,19 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
   if(!['Poľskej 6','Rastislavova','autoumyvárke','12 a 54'].every(value=>locationCopy.includes(value))||locationCopy.includes('bezplatné parkovisko')||!(await page.locator('[data-aria-location-chips]').textContent()).includes('Bezplatné parkovanie'))throw new Error('Campaign location copy or parking chip');
   if(await page.locator('#lead-benefits h2').textContent()!=='Ako sa postaráme o psíka')throw Error('Paid care must replace the existing benefits heading');
   if(await page.locator('#aria-hero-form').isHidden())await openPaidHeroEnquiry(page);
+  // Inspect the Hero from the top, not during the jump that exposes its form.
+  await resetPaidHeroViewport(page);
+  await page.evaluate(()=>document.fonts.ready);
   for(const [width,height] of [[320,720],[360,780],[375,667],[390,740],[430,667],[390,844],[430,932],[768,1024],[1024,768],[1440,900],[1864,891]]) {
     await page.setViewportSize({width,height});
-    await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+    await resetPaidHeroViewport(page);
     await page.waitForTimeout(160);
     await assertPaidHeroSwap(page,width);
     // WebKit can paint the new viewport before the SVG ResizeObserver updates.
-    await page.waitForFunction(()=>Number(document.querySelector('[data-aria-speech] [data-aria-tail]')?.dataset.tipX)<(innerWidth<360?-5:-8),null,{timeout:3500});
+    await page.waitForFunction(()=>scrollY<5&&Number(document.querySelector('[data-aria-speech] [data-aria-tail]')?.dataset.tipX)<(innerWidth<360?-5:-8),null,{timeout:3500}).catch(async cause=>{
+      const state=await page.evaluate(()=>({scrollY,width:innerWidth,minimized:!!document.querySelector('[data-aria-mobile-minimized]'),tip:document.querySelector('[data-aria-speech] [data-aria-tail]')?.dataset.tipX}));
+      throw new Error('Paid Hero leader and tail not settled '+width+'×'+height+': '+JSON.stringify(state),{cause});
+    });
     const fold=await page.evaluate(()=>{
       const box=s=>{
         const node=document.querySelector(s);if(!node)return;
@@ -7592,19 +7617,7 @@ async function assertReviewCandidate(browser,engine){
             await productPage.locator('.mobile-dock[data-hydrated="true"]').waitFor({ state: 'attached' });
             const homeConsent = productPage.getByRole('button', { name: 'Len nevyhnutné', exact: true });
             if (await homeConsent.isVisible()) await homeConsent.click();
-            // Canonical first-visit details now live in three always-visible
-            // steps. Verify the adaptation copy, truthful-owner emphasis and
-            // absence of the former duplicate disclosure instead of clicking
-            // a deliberately deleted button.
-            const intro = productPage.locator('#prva-navsteva');
-            const introSteps = intro.locator('[data-first-visit-step]');
-            if (await introSteps.count() !== 3 ||
-                await intro.getByRole('button', { name: 'Zistite viac o úvodnej návšteve' }).count() !== 0 ||
-                !await introSteps.nth(0).locator('strong').getByText('náročné situácie, nielen to dobré').count() ||
-                !await introSteps.nth(1).getByText('najviac hodinu a pol',{exact:false}).count() ||
-                !await introSteps.nth(2).getByText('zapíšeme ho do škôlky',{exact:false}).count()) {
-              throw new Error('Three first-visit steps must visibly cover the free visit, admission and truthful owner details without duplicate FAQ');
-            }
+            await assertHomeEnrollmentDetails(productPage);
             const careToggle = productPage.locator('#faq').getByRole('button', { name: 'Ako zabezpečujete bezpečnosť psíkov v škôlke?', exact: true });
             if (await careToggle.count() !== 1 || await productPage.locator('#starostlivost').getByRole('button', { name: /Ako dbáme na bezpečnosť|Hrajú sa psíkovia/ }).count()) {
               throw new Error('Safety and daily-rhythm FAQ must live in the single homepage FAQ, not Care');

@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "bfe3704dbda2f698b2e5fd4c130fd649b7465cc0",
-  "fingerprint": "ad9829717999411d23720ca76a0bbd5285a41a033fffdb488619ff8ce859c36e",
+  "fingerprint": "00a527ca8eccc6e493b071a4f6385bedfd3d489d0567c46c29f4b488990f1a33",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Localized home routes reuse the existing first-visit photos, paw silhouette and typography; shared navigation/pricing components keep the mandatory full browser and form gates. Candidate checks cover home siblings, retained paid scope, anchors and preregistration journey.",
@@ -20,11 +20,11 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "9e3b0162271b062853fd168311f218d41ea41cc08d233aa4f5608a6141793f79",
+      "digest": "428150f93b167d5ca56859f694eafc6f9fbbaf28348969e699dae1ad15ad2f1d",
       "status": "updated",
       "approvedContract": "Approved bilingual home explanation, enrollment and first visit, price heading, care list, and illustrated day timeline. Existing lead/puppy content, tracking, prices, contact and navigation controls are retained.",
       "securityPreserved": true,
-      "evidence": "Existing first visit journey, public pricing design, bilingual navigation, tablet and DOM order assertions plus draft checks on Chromium and WebKit. Static dock and prerender H2 guards synchronized.",
+      "evidence": "Existing first visit journey, public pricing design, bilingual navigation, tablet and DOM order assertions plus draft checks on Chromium and WebKit. Static dock and prerender H2 guards synchronized. Existing product-return HOME assertion now shares the bilingual visitor test’s Slovak enrollment guard. An independent blocked-storage WebKit fixture keeps the same original lead geometry/tail thresholds.",
       "assertions": [
         {
           "scenario": "Home first visit page structure",
@@ -40,6 +40,16 @@
           "scenario": "Desktop links and section anchors",
           "before": "Sidebar links lacked visit details and timeline, EN link order differed from the new sections.",
           "after": "Sidebar links use valid localized IDs in content order. Mobile, contacted form, language switch and telemetry behaviors remain."
+        },
+        {
+          "scenario": "HOME admission guidance reached from product roundtrip",
+          "before": "The helper expected pre-redesign wording and step indexes, even though the homepage visibly changed to two groups.",
+          "after": "Check honest contact, free visit, published duration, safety rule and first-booking guidance in their new positions on the rendered homepage. No duplicate FAQ action."
+        },
+        {
+          "scenario": "Paid visual regression fixture setup; no product behavior change",
+          "before": "Measurements could start while the genuine form jump still scrolls or the viewport settles, leaving the launcher minimized.",
+          "after": "After opening the real form, settle the native scroll on the Hero before timing and at each resized viewport. Retain the same 3.5 s cap, contour checks, disabled-storage coverage and stronger timeout diagnostics."
         }
       ],
       "retained": [
@@ -47,7 +57,7 @@
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Read layout/input in the existing fresh first-visit factory; no outside requests or new form submissions. Existing desktop link exercises and viewport restoration retained."
+        "evidence": "Read layout/input in the existing fresh first-visit factory; no outside requests or new form submissions. Existing desktop link exercises and viewport restoration retained. The paid measurement restores the top before observing the outline; the actual click and later scrolling/minimization scenarios stay intact."
       }
     },
     {

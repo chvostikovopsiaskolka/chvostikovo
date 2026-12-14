@@ -20,9 +20,9 @@ const copy = {
       ["Prídete k nám aj so psíkom", <>Ukážeme vám škôlku a spoločne zistíme, či mu pobyt u nás môže vyhovovať.</>],
     ],
     visitSteps: [
-      ["Pozrieme sa, ako sa cíti", <>Prejdeme si priestory. Sledujeme, ako sa v nich psík cíti a ako reaguje na ostatných. <strong>Zoznamujeme ich postupne.</strong></>],
+      ["Pozrieme sa, ako sa cíti", <>Prejdeme si priestory. Sledujeme, ako sa v nich psík cíti a ako reaguje na ostatných. <strong>Zoznamujeme ich postupne.</strong> Návšteva trvá približne hodinu, najviac hodinu a pol.</>],
       ["Zhodnotíme, či mu škôlka sadne", <><strong>Ak psík pri prvej návšteve prejaví známky agresie, ďalšie návštevy neorganizujeme.</strong> Ide o bezpečnosť psíkov aj ľudí.</>],
-      ["Dohodneme, čo ďalej", <>Ak je len neistý, <strong>môžeme skúsiť krátku návštevu s vami alebo bez vás</strong> a potom vám povieme, ako ju zvládol. Po prijatí mu prvé návštevy pomôžu zvyknúť si a zistiť, že sa poňho vrátite.</>],
+      ["Dohodneme, čo ďalej", <>Ak je len neistý, <strong>môžeme skúsiť krátku návštevu s vami alebo bez vás</strong> a potom vám povieme, ako ju zvládol. Ak sa psík u nás cíti dobre a sadne si s kolektívom, zapíšeme ho a ukážeme vám, ako si rezervovať prvý deň. Prvé návštevy mu pomôžu zvyknúť si a zistiť, že sa poňho vrátite.</>],
     ],
     care: "Ako sa postaráme o psíka v psej škôlke",
     careSteps: [
@@ -51,9 +51,9 @@ const copy = {
       ["Come and meet us with your dog", <>We'll show you around and see together whether daycare might suit your dog.</>],
     ],
     visitSteps: [
-      ["We see how your dog feels", <>We show you around and watch how your dog feels in the space and responds to other dogs. <strong>We introduce them gradually.</strong></>],
+      ["We see how your dog feels", <>We show you around and watch how your dog feels in the space and responds to other dogs. <strong>We introduce them gradually.</strong> The visit usually takes about an hour, or up to 90 minutes.</>],
       ["We assess if daycare suits them", <><strong>If your dog shows signs of aggression at the first visit, we don't arrange further visits.</strong> This keeps dogs and people safe.</>],
-      ["We agree on the next step", <>If your dog is just unsure, <strong>we can try a short visit with or without you</strong> and let you know how they got on. If they join daycare, those first visits help them settle in and learn that you'll come back for them.</>],
+      ["We agree on the next step", <>If your dog is just unsure, <strong>we can try a short visit with or without you</strong> and let you know how they got on. If your dog feels comfortable and gets on with the group, we’ll enrol them and show you how to book their first day. Those first visits help them learn that you’ll come back for them.</>],
     ],
     care: "How we care for your dog at daycare",
     careSteps: [
