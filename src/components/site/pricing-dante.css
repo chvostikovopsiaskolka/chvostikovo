@@ -209,3 +209,34 @@
 @media (min-width: 768px) {
   .pricing-dante[data-pricing-dante-heading] + div { margin-block-start: -25px; }
 }
+
+/* Only the Slovak homepage has the longer pricing question. */
+@media(max-width:639px) {
+  [data-home-pricing] .pricing-dante[data-pricing-dante-heading]:not([data-pricing-dante-campaign]) {
+    width:100%;
+    grid-template-columns:minmax(0,22%) minmax(0,1fr);
+    --dante-gap:3px;
+  }
+  [data-home-pricing] .pricing-dante[data-pricing-dante-heading] .pricing-dante__dog {
+    width:137%;
+    margin-left:-14px;
+  }
+  [data-home-pricing] .pricing-dante[data-pricing-dante-heading] .pricing-dante__bubble {
+    --dog-tail-y:calc(21px + 14.5cqw);
+    --dog-tail-width:clamp(9px,3cqw,14px);
+    padding-inline:clamp(5px,1.8cqw,12px);
+  }
+  [data-home-pricing] .pricing-dante[data-pricing-dante-heading] .pricing-dante__question {
+    font-size:clamp(.9375rem,4.14cqw,1.15rem);
+    text-wrap:wrap;
+  }
+}
+@media(max-width:359px) {
+  [data-home-pricing] .pricing-dante[data-pricing-dante-heading]:not([data-pricing-dante-campaign]) {
+    grid-template-columns:minmax(0,17%) minmax(0,1fr);
+  }
+  [data-home-pricing] .pricing-dante[data-pricing-dante-heading] .pricing-dante__dog {
+    width:158%;
+    margin-left:-15px;
+  }
+}

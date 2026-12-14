@@ -1241,6 +1241,8 @@ async function assertFirstVisitJourney(browser, engine) {
           const align=innerWidth<768?boxes[0].top<boxes[1].top&&boxes[1].top<boxes[2].top:Math.max(...boxes.map(b=>b.top))-Math.min(...boxes.map(b=>b.top))<2;
           const images=[...day.querySelectorAll('li figure img')].filter(img=>getComputedStyle(img).display!=='none');
           const photoCards=[...care.querySelectorAll('[data-home-care-photo]')];
+          const headlineText=document.createRange();headlineText.selectNodeContents(priceHead);
+          const cutouts=[...enrollment.querySelectorAll('.home-enrollment-intake [data-first-visit-cutout]')];
           const mobileFull=innerWidth>=768||images.every(img=>{
             const li=img.closest('li'), text=li.querySelector('.daycare-day-copy');
             return img.getBoundingClientRect().bottom<=text.getBoundingClientRect().top+1&&Math.abs(img.getBoundingClientRect().width-text.getBoundingClientRect().width)<2;
@@ -1261,6 +1263,16 @@ async function assertFirstVisitJourney(browser, engine) {
               new Set(images.map(el=>el.getAttribute('src'))).size===images.length&&images.every(img=>img.getAttribute('alt')&&img.loading==='lazy'&&img.width>0),
             carePhotos:en?photoCards.length===0:photoCards.length===3&&photoCards.every(img=>img.loading==='lazy'&&img.width>0&&img.getBoundingClientRect().bottom<=img.closest('li').querySelector('h3').getBoundingClientRect().top+1),
             timelineEmphasis:en||[...day.querySelectorAll('.daycare-day-copy')].every(box=>!!box.querySelector('strong')),
+            mobileFinish:en||(
+              (innerWidth>=640||headlineText.getClientRects().length===1)&&
+              (innerWidth>=768||cutouts.every(img=>img.getBoundingClientRect().height>=125&&img.getBoundingClientRect().bottom<=img.closest('li').querySelector('h3').getBoundingClientRect().top+1))&&
+              !day.querySelector('.daycare-day-time')&&
+              /prechádzky v okolí škôlky/.test(day.textContent)&&/nakrájanú zeleninu/.test(day.textContent)&&
+              images.at(-1).getBoundingClientRect().height>=images.at(-1).getBoundingClientRect().width&&
+              photoCards.every(img=>/home-care-/.test(img.getAttribute('src')))&&
+              /aby neprerástla do konfliktu/.test(care.querySelector('li').textContent)&&
+              care.querySelector('li:last-child p').textContent==='Počas dňa na vášho psíka dávame pozor. Ak sa niečo stane alebo si všimneme niečo nezvyčajné, hneď vám zavoláme.'&&
+              document.querySelectorAll('#o-nas [data-home-owner-trust]').length===1),
             mobileFull,align,noOverflow:document.documentElement.scrollWidth<=innerWidth+2};
         },{en});
         if(Object.values(content).some(v=>!v))throw Error('Localized enrollment, semantic pricing H2 and photo timeline '+route+' '+width+': '+JSON.stringify(content));
@@ -2414,13 +2426,14 @@ async function openCompactMenu(page,en=false) {
       contactDuplicate:!!menu.querySelector('[data-dock-contact-trigger]'),faqInside:!!menu.querySelector('a[href="/#faq"]'),
       duplicates,
       current:current?.lang,
+      skContents:['#co-je-psia-skolka','#prva-navsteva','#priebeh-uvodnej-navstevy','#o-nas','#starostlivost','#den-v-psej-skolke','#podmienky','#priestory'].every(id=>!!links.querySelector('a[href="/'+id+'"]')),
       localeLabels:localeLinks.map(a=>a.getAttribute('aria-label')),
       targets:localeLinks.every(a=>a.offsetWidth>=44&&a.offsetHeight>=44),
       centered:Math.abs((rect(language).left+rect(language).right)-(rect(links).left+rect(links).right))<3,
     };
   });
   if(!detail.fits||detail.colors.join('|')!=='rgb(255, 228, 160)|rgb(249, 213, 232)'||detail.contactDuplicate||detail.faqInside===en||
-    detail.duplicates.length||detail.current!==(en?'en':'sk')||detail.localeLabels.join('|')!=='Slovenčina|English'||!detail.targets||!detail.centered)
+    detail.duplicates.length||(!en&&!detail.skContents)||detail.current!==(en?'en':'sk')||detail.localeLabels.join('|')!=='Slovenčina|English'||!detail.targets||!detail.centered)
     throw new Error('More dialog layout/locales/duplicate links '+JSON.stringify(detail));
   return panel;
 }

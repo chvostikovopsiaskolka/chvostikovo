@@ -64,3 +64,18 @@
   .daycare-day-timeline figure:has([data-daycare-day-extra-photo]) { display:grid; gap:.65rem; background:transparent; border-radius:0; }
   .daycare-day-timeline figure:has([data-daycare-day-extra-photo]) img { display:block; border-radius:.9rem; }
 }
+
+/* SK HOME: keep both dogs' heads in frame and use titles as timeline markers. */
+.home-care-points [data-home-care-photo] { aspect-ratio: 5 / 4; }
+[data-home-daycare-day][data-home-sk] figure img { aspect-ratio: 5 / 4; }
+[data-home-daycare-day][data-home-sk] .daycare-day-timeline > li:last-child figure img { aspect-ratio: 4 / 5; }
+[data-home-daycare-day][data-home-sk] .daycare-day-timeline > li::before { inset-block-start: .45rem; }
+@media (max-width:767px) {
+  [data-home-enrollment][data-home-sk] .home-enrollment-intake > li { display:block; text-align:center; }
+  [data-home-enrollment][data-home-sk] .home-enrollment-intake > li > :first-child { block-size:clamp(128px,42vw,173px); margin:0 auto .65rem; }
+  [data-home-enrollment][data-home-sk] .home-enrollment-intake h3 { justify-content:center; }
+  [data-home-enrollment][data-home-sk] .home-enrollment-visit > li + li { border-block-start-color:#fff6; }
+}
+@media (min-width:768px) {
+  [data-home-daycare-day][data-home-sk] .daycare-day-timeline > li:not(:last-child) figure img { aspect-ratio: 5 / 4; }
+}
