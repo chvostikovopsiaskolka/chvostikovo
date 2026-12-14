@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "a85428a674903aff1bca136051500c65f3ff09a1",
-  "fingerprint": "03c3893e6838d22772743ef03eb0cbf571c71ae8cf1bac78075663a5c0f92375",
+  "fingerprint": "ebf347a1b8360424d25e21d2e33c6fc53239da612ad0d7d7b4e8c29e2179197f",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared layout, bilingual navigation, contact and existing consent/visit UI; retain full required public runtime and form checks.",
@@ -20,7 +20,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "05552eb66bcdeca2230bf526b18261b4799f098533eae21766109300efe83248",
+      "digest": "cf8b20e6fa03d50bd285307c07ce604a75fa73dbdc4d2d04dbc93f5394808e2d",
       "status": "updated",
       "evidence": "Exercise real action controls, dialog focus, anchor order and consent position in the rendered site.",
       "approvedContract": "Desktop Slovak HOME shows centered headline and existing visit modal from fixed navigation and Hero; mobile dock retains current actions without icon on centered visit CTA; EN unchanged.",
@@ -45,6 +45,11 @@
           "scenario": "HOME early sequence with approved sidebar element",
           "before": "The guard required that the fallback navigation node was the immediate sibling of Hero, and did not recognize the newly approved desktop sidebar in the DOM.",
           "after": "Require the new sidebar followed by the unchanged fallback dock and optional already-supported visit panel, then the same adjacent intro and first visit; reject an unexpected inserted section or missing navigation."
+        },
+        {
+          "scenario": "Visible SK HOME navigation and exact links by breakpoint",
+          "before": "The general home layout check read visible desktop links from the replaced horizontal dock.",
+          "after": "On mobile require the unchanged visible dock order and actions with no visible sidebar; on desktop require the visible sidebar, exclusive navigation and exact approved links and dialog triggers in order."
         }
       ],
       "retained": [

@@ -6509,7 +6509,23 @@ async function assertReviewCandidate(browser,engine){
                         (!active || tone(active)==='rgb(255, 164, 20)') && !dock.querySelector('[data-language-switch]') &&
                         !visible('.mobile-dock-apply');
                     })(),
-                    mainMenuOrder:!!dock.querySelector('[data-dock-visit-trigger][aria-haspopup="dialog"]')&&!!dock.querySelector('[data-dock-contact-trigger]')&&[...dock.querySelectorAll('.mobile-dock-bar > a')].filter(el=>el.getClientRects().length).map(el=>el.getAttribute('href')).join('|')===(innerWidth<1024?'/|/#cennik':'/|/#prva-navsteva|/#cennik|/#priestory'),
+                    mainMenuOrder:(()=> {
+                      const visible=el=>!!el?.getClientRects().length;
+                      const hrefs=links=>[...links].map(el=>el.getAttribute('href')).join('|');
+                      const sidebar=document.querySelector('[data-home-sidebar]');
+                      if(innerWidth<1024) return visible(dock)&&!visible(sidebar)&&
+                        visible(dock.querySelector('[data-dock-visit-trigger][aria-haspopup="dialog"]'))&&
+                        visible(dock.querySelector('[data-dock-contact-trigger]'))&&
+                        hrefs([...dock.querySelectorAll('.mobile-dock-bar > a')].filter(visible))==='/|/#cennik';
+                      const visit=sidebar?.querySelector('[data-sidebar-visit][aria-haspopup="dialog"]');
+                      return visible(sidebar)&&!visible(dock)&&visible(visit)&&sidebar.firstElementChild===visit&&
+                        visible(sidebar.querySelector('[data-sidebar-contact][aria-haspopup="dialog"]'))&&
+                        sidebar.querySelector('[data-sidebar-home]')?.getAttribute('href')==='/'&&
+                        hrefs(sidebar.querySelectorAll('.chv-sidebar-scroll > ul:first-of-type a'))===
+                          '/#co-je-psia-skolka|/#prva-navsteva|/#cennik|/#priestory|/#o-nas|/#recenzie-dalsie|/#podmienky|/#steniatka|/#faq'&&
+                        hrefs(sidebar.querySelectorAll('ul[aria-label="Produkty"] a'))===
+                          '/stojan-na-misky-pre-psa|/target-na-cvicenie-pre-psov';
+                    })(),
                     benefitChipsSingleRow:benefitPills.length===3 && benefitPills.every(r=>Math.abs(r.top-benefitPills[0].top)<2),
                     certs:document.querySelectorAll('#o-nas [data-safety-certificates] img').length===2 &&
                       (() => {
