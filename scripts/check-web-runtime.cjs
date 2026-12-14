@@ -3040,8 +3040,10 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
       });
       if(!await pinned()||await page.locator('[data-one-row-dock]:visible').count()||await page.locator('header.fixed').count())throw Error('One fixed SK desktop sidebar with reachable visit, bilingual switch, phone and products '+width);
       await assertHomeHeroDesktop(page);
-      await sidebar.locator('a[href$="#recenzie-dalsie"]').click();
-      await page.waitForFunction(()=>location.hash==='#recenzie-dalsie');
+      if(await sidebar.locator('a[href$="#recenzie-dalsie"]').count()||
+         !await page.locator('#recenzie-dalsie').count())throw Error('Slovak sidebar omits the Reviews link, not the content');
+      await sidebar.locator('a[data-sidebar-pricing][href$="#cennik"]').click();
+      await page.waitForFunction(()=>location.hash==='#cennik'&&document.getElementById('cennik').getBoundingClientRect().top<240);
       await page.evaluate(()=>window.scrollTo({top:900,behavior:'instant'}));
       if(!await pinned())throw Error('Slovak desktop sidebar moved after navigation '+width);
       await page.screenshot({path:path.join(out,'desktop-home-sidebar-'+engine+'-'+width+'.png')});
@@ -6363,7 +6365,7 @@ async function assertReviewCandidate(browser,engine){
                 const dog=box(intro.querySelector('img')),heading=box(intro.querySelector('h2')),section=box(intro);
                 return {intro:dog.bottom<=heading.top+1&&Math.abs((dog.left+dog.right-section.left-section.right)/2)<2,
                   hero:rects.length>0&&align(rects.map(r=>r.top))&&rects.every(r=>r.left>=ctaBounds.left&&r.right<=ctaBounds.right-20),
-                  rows:steps.length===3&&align(rows('[data-first-visit-number]'))&&align(rows('h3 span:last-child'))&&
+                  rows:steps.length===3&&rows('[data-first-visit-number]').length===0&&rows('h3').length===3&&align(rows('h3'))&&
                     align(rows('h3 + p'))&&rows('h3 + p').length===3,
                   requirement:Math.abs(box(requirement).width-box(requirement.parentElement).width)<2,
                   taxi:card.width>=440&&car.width>=card.width*.47&&car.right<=card.right,
