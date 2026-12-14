@@ -228,6 +228,7 @@
   }
   [data-home-pricing] .pricing-dante[data-pricing-dante-heading] .pricing-dante__question {
     font-size:clamp(.9375rem,4.14cqw,1.15rem);
+    font-family:"Plus Jakarta Sans",Poppins,Arial,sans-serif;
     text-wrap:wrap;
   }
 }
