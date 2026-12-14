@@ -214,16 +214,16 @@
 @media(max-width:639px) {
   [data-home-pricing] .pricing-dante[data-pricing-dante-heading]:not([data-pricing-dante-campaign]) {
     width:100%;
-    grid-template-columns:minmax(0,22%) minmax(0,1fr);
-    --dante-gap:3px;
+    grid-template-columns:minmax(0,min(22%,112px)) minmax(0,1fr);
+    --dante-gap:clamp(10px,2.85vw,16px);
   }
   [data-home-pricing] .pricing-dante[data-pricing-dante-heading] .pricing-dante__dog {
-    width:137%;
+    width:min(30.14cqw,149px);
     margin-left:-14px;
   }
   [data-home-pricing] .pricing-dante[data-pricing-dante-heading] .pricing-dante__bubble {
-    --dog-tail-y:calc(21px + 14.5cqw);
-    --dog-tail-width:clamp(9px,3cqw,14px);
+    --dog-tail-y:min(calc(20px + 14.5cqw),87px);
+    --dog-tail-width:clamp(10px,3cqw,14px);
     padding-inline:clamp(5px,1.8cqw,12px);
   }
   [data-home-pricing] .pricing-dante[data-pricing-dante-heading] .pricing-dante__question {
@@ -233,10 +233,15 @@
 }
 @media(max-width:359px) {
   [data-home-pricing] .pricing-dante[data-pricing-dante-heading]:not([data-pricing-dante-campaign]) {
-    grid-template-columns:minmax(0,17%) minmax(0,1fr);
+    grid-template-columns:minmax(0,19.86%) minmax(0,1fr);
+    --dante-gap:3px;
   }
   [data-home-pricing] .pricing-dante[data-pricing-dante-heading] .pricing-dante__dog {
-    width:158%;
+    /* Keep the portrait size independent of the narrow tail clearance. */
+    width:26.86cqw;
     margin-left:-15px;
+  }
+  [data-home-pricing] .pricing-dante[data-pricing-dante-heading] .pricing-dante__bubble {
+    --dog-tail-y:calc(15px + 14.5cqw);
   }
 }

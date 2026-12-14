@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "95c63c08cecbf833a4aeb5e55ab5a323a396f451",
-  "fingerprint": "ac05f0a2f58f1ba5ab5797f01d89e79b27918ff1a994ce0eeecb6bee158c6a7b",
+  "fingerprint": "cf339c0d760171c168a5b0d0c25e937afcc52128882de584488799fdc56ae5b4",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Slovak HOME mobile hierarchy, reporting and reassurance copy, three owned care photos, daily timeline and responsive navigation. Shared components/tests retain both required public web gates.",
+  "scopeEvidence": "Slovak HOME mobile hierarchy, reporting and reassurance copy, three owned care photos, daily timeline and responsive navigation. Shared components/tests retain both required public web gates. Correct mobile Dante tail clearance under the same geometry regression rather than relaxing it.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -24,7 +24,7 @@
       "status": "updated",
       "approvedContract": "Approved SK HOME follow-up: enrollment dogs above headings and compact Dante H2; three new care photos, no fixed arrival badge, safety and owner contact copy; mobile and desktop navigation match real sections.",
       "securityPreserved": true,
-      "evidence": "Exact production build and DOM readback pass; focused Chromium at 320/390/820/1440, WebKit at 320/390 include real dock click under necessary consent. Full remote runtime and form tests remain required.",
+      "evidence": "Exact production build and DOM readback pass; focused Chromium at 320/390/820/1440, WebKit at 320/390 include real dock click under necessary consent. Full remote runtime and form tests remain required. Both browser logs pinned the initial failure to tail geometry; direct geometry checks at 320 and 390 show the fixed angle and silhouette clearance in both engines.",
       "assertions": [
         {
           "scenario": "Mobile visit and pricing",
