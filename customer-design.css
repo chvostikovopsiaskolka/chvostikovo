@@ -5593,14 +5593,25 @@ html[data-bella-redesign] #bookingPickerV37[data-bellin-inline] #bookingPickerDa
  text-align:start;white-space:normal;overflow-wrap:anywhere;
 }
 
-/* Bellin pilot: reservations have a vertical reading order. Month paging remains separate. */
-html[data-bella-redesign] #bellaOverviewScrollV454>#designNearest:not([data-bellin-archive]) .design-overview-carousel[data-bellin-stacked]{
- grid-template-columns:minmax(0,1fr)!important;grid-auto-flow:row;grid-auto-columns:auto;
- overflow:visible!important;scroll-snap-type:none;touch-action:pan-y;
+/* Keep the 20-visit pass usage available to assistive technology without a fourth row. */
+html[data-bella-redesign].customer-design #bookingTab:has(>#bellaOverviewScrollV454>[data-bellin-inline]) #bookingDogProfile[data-bellin-profile-layout]>#designTicket.passport-embedded-pass[data-bellin-compact-pass]{
+ grid-template-rows:auto 4px auto!important;
 }
+html[data-bella-redesign].customer-design #bookingTab:has(>#bellaOverviewScrollV454>[data-bellin-inline]) #bookingDogProfile[data-passport-overview][data-bellin-profile-layout=pass]:has(>#designTicket[data-bellin-compact-pass])>#bellaOverviewPortrait{
+ align-self:center!important;height:var(--bellin-photo-size)!important;
+}
+
+/* Bellin pilot: reservation content, calendar states and the menu overlay. */
 html[data-bella-redesign] #bellaOverviewScrollV454 [data-bellin-section]:not([data-bellin-archive]) :is(.design-visits-title,.calendar-month-v438){inset-block-start:-4px}
+html[data-bella-redesign] #bellaOverviewScrollV454>#designNearest:not([data-bellin-archive]) .design-visit-card[data-status=approved] .design-nearest-head{
+ padding-inline-end:22px!important;
+}
+html[data-bella-redesign] #bellaOverviewScrollV454>#designNearest:not([data-bellin-archive]) .design-visit-card[data-status=approved] .design-nearest-head>strong{
+ flex:0 0 auto;white-space:nowrap;
+}
 html[data-bella-redesign] #bellaOverviewScrollV454>#designNearest:not([data-bellin-archive]) .design-nearest-head .bella-reservation-entry{
- border-radius:5px;padding:3px 6px;background:#693755;color:#fff!important;font-size:.67rem!important;line-height:1.15;
+ border-radius:5px;padding:3px;background:#693755;color:#fff!important;line-height:1.15;
+ max-inline-size:100%;min-inline-size:0;white-space:normal;text-align:center;
 }
 html[data-bella-redesign] #bellaOverviewScrollV454>#designNearest:not([data-bellin-archive]) .design-visit-card[data-status=approved] .design-friend-strip{
  justify-content:center;
@@ -5608,11 +5619,6 @@ html[data-bella-redesign] #bellaOverviewScrollV454>#designNearest:not([data-bell
 html[data-bella-redesign] #bellaOverviewScrollV454>#designNearest:not([data-bellin-archive]) .design-visit-card[data-status=approved]>.design-visit-footer{
  border-block-end:1px solid color-mix(in srgb,var(--bella-rose) 25%,transparent);
 }
-html[data-bella-redesign] #bellaOverviewScrollV454>#designNearest:not([data-bellin-archive]) .design-visit-card[data-status=approved] .bella-booking-action-row:not([data-pending]) button{
- inline-size:auto!important;min-inline-size:80px;padding-inline:8px!important;
-}
-html[data-bella-redesign] #bellaOverviewScrollV454>#designNearest:not([data-bellin-archive]) .design-visit-card[data-status=approved] button[data-bella-action=cancel]{justify-self:start}
-html[data-bella-redesign] #bellaOverviewScrollV454>#designNearest:not([data-bellin-archive]) .design-visit-card[data-status=approved] button[data-bella-action=taxi]{justify-self:end}
 html[data-bella-redesign].customer-design #bookingTab #designNearest[data-bellin-section] .design-visit-card[data-status=pending] .bella-booking-status{
  position:static;max-width:none;white-space:normal;
  justify-self:start;color:var(--chv-ink);background:none!important;font-size:.74rem!important;

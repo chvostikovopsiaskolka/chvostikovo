@@ -232,6 +232,8 @@
     const passportProfile=byId('bookingDogProfile');
     const embed=!!(match&&passportDogV500()?.id===dog.id&&passportProfile&&document.documentElement.dataset.bellaScreen!=='reservations');
     root.classList.toggle('passport-embedded-pass',embed);
+    const compactPass=embed&&Number(match[2])===20;
+    root.toggleAttribute('data-bellin-compact-pass',compactPass);
     if(embed){
       const actions=passportProfile.querySelector(':scope > #bellaOverviewActions');
       if(root.parentElement!==passportProfile||(actions&&root.nextElementSibling!==actions))passportProfile.insertBefore(root,actions);
@@ -252,7 +254,7 @@
     if(root.dataset.presentationKey===presentationKey)return;
     root.dataset.presentationKey=presentationKey;
     const material=root.querySelector(':scope > .lg-v3-material');
-    root.innerHTML=`<div class="design-ticket-head"><h2 aria-label="${esc(originalTitle)}">${icon("ticket")}<span>${esc(originalTitle)}</span></h2></div><div class="design-ticket-usage">${match?`<p>${usage}</p>`:`<p class="design-single-entry"><strong>${esc(counts==='Jednorazový'?'Jednorazový vstup':counts)}</strong></p>`}${badge?`<span class="design-validity" title="${esc(small)}">${progress?validityCycleV503(exactDate,remainingDaysV503(progress.remaining,isEn)):esc(exactDate)}</span>`:''}</div>${match?`<div class="design-paws" aria-hidden="true">${Array.from({length:Number(match[2])},(_,i)=>`<span class="${i<Number(match[1])?'used':''}">${icon('pass-paw')}</span>`).join('')}</div>`:''}`;
+    root.innerHTML=`<div class="design-ticket-head"><h2 aria-label="${esc(originalTitle)}">${icon("ticket")}<span>${esc(originalTitle)}</span></h2></div><div class="design-ticket-usage${compactPass?' design-sr-only':''}">${match?`<p>${usage}</p>`:`<p class="design-single-entry"><strong>${esc(counts==='Jednorazový'?'Jednorazový vstup':counts)}</strong></p>`}${badge?`<span class="design-validity" title="${esc(small)}">${progress?validityCycleV503(exactDate,remainingDaysV503(progress.remaining,isEn)):esc(exactDate)}</span>`:''}</div>${match?`<div class="design-paws" aria-hidden="true">${Array.from({length:Number(match[2])},(_,i)=>`<span class="${i<Number(match[1])?'used':''}">${icon('pass-paw')}</span>`).join('')}</div>`:''}`;
     if(progress){
       const meter=document.createElement('div');meter.className='design-pass-meter-v452';meter.setAttribute('role','progressbar');meter.setAttribute('aria-label',isEn?'Pass validity elapsed':'Uplynutá platnosť permanentky');meter.setAttribute('aria-valuemin','0');meter.setAttribute('aria-valuemax','100');meter.setAttribute('aria-valuenow',String(Math.round(progress.elapsedPercent)));meter.setAttribute('aria-valuetext',isEn?`${progress.remaining} days remaining, including today`:`Zostávajúce dni vrátane dneška: ${progress.remaining}`);
       const fill=document.createElement('span');fill.style.width=progress.elapsedPercent+'%';meter.dataset.complete=String(progress.elapsedPercent===100);meter.append(fill);root.querySelector('.design-paws')?.before(meter);
@@ -1986,13 +1988,24 @@
     const dates=bucket;
     if(dates.length){
       if(!root.querySelector('.design-overview-carousel'))root.innerHTML='<div class="design-visits-title"><h2>📅 Moje rezervácie</h2><small>Posuňte pre zobrazenie ďalších dní →</small></div><div class="design-overview-carousel" role="region" aria-label="Rezervované návštevy" tabindex="0"></div>';
-      const stacked=pilot&&!list;
-      root.querySelector('.design-visits-title small').hidden=list||stacked||dates.length<2;
+      root.querySelector('.design-visits-title small').hidden=list||dates.length<2;
       const carousel=root.querySelector('.design-overview-carousel');
       carousel.dataset.single=String(dates.length===1);
-      carousel.toggleAttribute('data-bellin-stacked',stacked);
-      if(stacked)carousel.removeAttribute('tabindex');else carousel.tabIndex=0;
-      carousel.onkeydown=null;
+      if(pilot&&!list&&!carousel.onkeydown){
+        carousel.onkeydown=event=>{
+          if(event.target!==carousel||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+          const cards=[...carousel.children];
+          if(cards.length<2)return;
+          const origin=cards[0].offsetLeft;
+          const index=cards.reduce((nearest,card,i)=>Math.abs(card.offsetLeft-origin-carousel.scrollLeft)
+            <Math.abs(cards[nearest].offsetLeft-origin-carousel.scrollLeft)?i:nearest,0);
+          const next=event.key==='ArrowLeft'?index-1:event.key==='ArrowRight'?index+1:
+            event.key==='Home'?0:event.key==='End'?cards.length-1:null;
+          if(next===null)return;
+          event.preventDefault();
+          carousel.scrollLeft=cards[Math.max(0,Math.min(next,cards.length-1))].offsetLeft-origin;
+        };
+      }else if(!pilot||list)carousel.onkeydown=null;
       [...carousel.children].forEach(card=>{if(!dates.includes(card.dataset.visitDate))card.remove();});
       dates.forEach((date,i)=>{
         const approved=approvedForDate(date),pending=all.some(r=>r.reservation_date===date&&r.status==='pending'),status=approved?'approved':pending?'pending':'rejected';
@@ -2010,7 +2023,7 @@
             const day=new Date(date+'T12:00:00Z'),en=document.documentElement.lang==='en';
             const shortDay=(en?['SUN','MON','TUE','WED','THU','FRI','SAT']:['ne','po','ut','str','štv','pi','so'])[day.getUTCDay()];
             const shortDate=new Intl.DateTimeFormat(en?'en':'sk-SK',{month:'numeric',day:'numeric',timeZone:'Europe/Bratislava'}).format(day);
-            dateLabel.innerHTML='<span class="bella-booking-day">'+shortDay+'</span><span class="bella-booking-date">'+esc(shortDate)+'</span>';
+            dateLabel.innerHTML='<span class="bella-booking-day">'+shortDay+'</span><span class="bella-booking-date">'+esc(list?shortDate:shortDate.replace(/\s+/g,''))+'</span>';
             head.querySelector('.design-approved,.design-visit-status')?.remove();
             const statusName=document.createElement('span');statusName.className='bella-booking-status';
             statusName.textContent=approved?tr('Schválená','Confirmed'):status==='pending'?tr('Čaká na schválenie','Awaiting approval'):tr('Zamietnutá','Declined');
