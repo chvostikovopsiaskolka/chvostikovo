@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "95c63c08cecbf833a4aeb5e55ab5a323a396f451",
-  "fingerprint": "eab2d8cca86782be8228c398273b07edd7b85a7ee01ae4e03bf7500b755a2450",
+  "fingerprint": "ee2011b558b90f9dbdb0283c4557b19ffffb3e59a5537a61b388424a084b40f4",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shorter paid page only. Both reviews, pricing, consent, attribution and conversion remain; shared requirements and promo structure require full runtime and form checks.",
@@ -20,7 +20,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "dafb9ce7bc7c180c2fca93b1555aec21c05390c3a25d6d170c23de315307c1ca",
+      "digest": "886bb9857d4e8c0e52e8db37f02422f7ac6a03539943b137ac1d76b90fce1594",
       "status": "updated",
       "approvedContract": "One visible Monty form under FAQ, paid compact section order, original CTA tracking, both existing reviews and unchanged other routes.",
       "securityPreserved": true,
@@ -35,6 +35,11 @@
           "scenario": "Compact first visit without changing organic routes",
           "before": "Paid displayed the longer first-visit cards and embedded puppy checker.",
           "after": "Paid uses a short enrolment block and FAQ links to the organic puppy checker. Preserve HOME/EN route-specific card and back-navigation assertions."
+        },
+        {
+          "scenario": "Mobile spacing before Monty",
+          "before": "The gate targeted the former standalone first-visit form.",
+          "after": "The new direct-child Monty wrapper must have the same 12 px mobile section separator, independent of Hero and dock."
         }
       ],
       "retained": [

@@ -107,3 +107,10 @@
     max-height: 16rem;
   }
 }
+
+@media (max-width: 639px) {
+  /* The consolidated form is still a below-Hero section boundary. */
+  .lead-brand-live [data-marketing-section-rhythm] > [data-paid-single-visit] {
+    border-block-start: var(--marketing-section-edge, 12px) solid transparent;
+  }
+}

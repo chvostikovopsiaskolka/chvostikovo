@@ -4142,7 +4142,7 @@ async function assertReviewCandidate(browser,engine){
             const afterHero={
               '/':['#prva-navsteva','[data-first-visit-inline-form]','#recenzie-dalsie'],
               '/en/dog-daycare-kosice/':['#en-benefits','[data-first-visit-inline-form]','#more-reviews'],
-              '/psia-skolka-kosice/':['#lead-pricing','#recenzie-dalsie','[data-first-visit-inline-form]'],
+              '/psia-skolka-kosice/':['#lead-pricing','#recenzie-dalsie','[data-paid-single-visit]'],
               '/psia-skolka-pre-steniatka/':['#recenzie','#puppy-perspective','#puppy-pricing','#puppy-gallery'],
               '/strazenie-psov-kosice/':['#recenzie','#dog-sitting-why','#dog-sitting-pricing'],
             }[url.pathname];
