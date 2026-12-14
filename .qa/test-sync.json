@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "c572735f943dec72b0c8f67061d4c3bc6d1d0665",
-  "fingerprint": "8f62a5384a6bfcdb0feffe685a53902799657c67f0ae642df2db9d1952eb6cfe",
+  "fingerprint": "03db67233220322f3cfbec4bc246f940a14d7045bf0479669cbb877d42c66875",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Approved SK and EN homepage About and care plus scoped layout-only safeguards for existing desktop footer contacts and narrow campaign/puppy text. No content or form flow changes outside the approved home scope. Same CI gates. Keep the approved single-line Slovak HOME price heading at tablet/desktop widths by scaling to its container after the sidebar enters. Keep campaign cookie notice copy and behavior unchanged, giving its initial text a stable font fallback at phone widths. Keep Slovak HOME mobile pricing heading and pass ribbon within their containers even with wider fallback glyphs.",
@@ -33,7 +33,7 @@
       },
       {
         "reference": "QA-SCOPE-01 / Slovak mobile price geometry",
-        "decision": "Baseline wide-font stress reproduced 320px H2 wrap and 375px ribbon overflow. Use a standard fallback without replacing brand font, and give the existing diagonal ribbon 4px more width; no copy, pricing, enrollment or test changes."
+        "decision": "Baseline wide-font stress reproduced 320px H2 wrap and ribbon overflow at 375–1440px (desktop client 110 / scroll 115). Preserve primary font and ribbon styling, use reliable fallback on mobile H2 and allow the Slovak HOME ribbon up to 118px. Same controls, prices and strict tests."
       }
     ]
   },
