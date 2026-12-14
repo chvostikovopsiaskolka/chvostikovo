@@ -232,6 +232,8 @@
     const passportProfile=byId('bookingDogProfile');
     const embed=!!(match&&passportDogV500()?.id===dog.id&&passportProfile&&document.documentElement.dataset.bellaScreen!=='reservations');
     root.classList.toggle('passport-embedded-pass',embed);
+    const compactPass=embed&&Number(match[2])===20;
+    root.toggleAttribute('data-bellin-compact-pass',compactPass);
     if(embed){
       const actions=passportProfile.querySelector(':scope > #bellaOverviewActions');
       if(root.parentElement!==passportProfile||(actions&&root.nextElementSibling!==actions))passportProfile.insertBefore(root,actions);
@@ -252,7 +254,7 @@
     if(root.dataset.presentationKey===presentationKey)return;
     root.dataset.presentationKey=presentationKey;
     const material=root.querySelector(':scope > .lg-v3-material');
-    root.innerHTML=`<div class="design-ticket-head"><h2 aria-label="${esc(originalTitle)}">${icon("ticket")}<span>${esc(originalTitle)}</span></h2></div><div class="design-ticket-usage">${match?`<p>${usage}</p>`:`<p class="design-single-entry"><strong>${esc(counts==='Jednorazový'?'Jednorazový vstup':counts)}</strong></p>`}${badge?`<span class="design-validity" title="${esc(small)}">${progress?validityCycleV503(exactDate,remainingDaysV503(progress.remaining,isEn)):esc(exactDate)}</span>`:''}</div>${match?`<div class="design-paws" aria-hidden="true">${Array.from({length:Number(match[2])},(_,i)=>`<span class="${i<Number(match[1])?'used':''}">${icon('pass-paw')}</span>`).join('')}</div>`:''}`;
+    root.innerHTML=`<div class="design-ticket-head"><h2 aria-label="${esc(originalTitle)}">${icon("ticket")}<span>${esc(originalTitle)}</span></h2></div><div class="design-ticket-usage${compactPass?' design-sr-only':''}">${match?`<p>${usage}</p>`:`<p class="design-single-entry"><strong>${esc(counts==='Jednorazový'?'Jednorazový vstup':counts)}</strong></p>`}${badge?`<span class="design-validity" title="${esc(small)}">${progress?validityCycleV503(exactDate,remainingDaysV503(progress.remaining,isEn)):esc(exactDate)}</span>`:''}</div>${match?`<div class="design-paws" aria-hidden="true">${Array.from({length:Number(match[2])},(_,i)=>`<span class="${i<Number(match[1])?'used':''}">${icon('pass-paw')}</span>`).join('')}</div>`:''}`;
     if(progress){
       const meter=document.createElement('div');meter.className='design-pass-meter-v452';meter.setAttribute('role','progressbar');meter.setAttribute('aria-label',isEn?'Pass validity elapsed':'Uplynutá platnosť permanentky');meter.setAttribute('aria-valuemin','0');meter.setAttribute('aria-valuemax','100');meter.setAttribute('aria-valuenow',String(Math.round(progress.elapsedPercent)));meter.setAttribute('aria-valuetext',isEn?`${progress.remaining} days remaining, including today`:`Zostávajúce dni vrátane dneška: ${progress.remaining}`);
       const fill=document.createElement('span');fill.style.width=progress.elapsedPercent+'%';meter.dataset.complete=String(progress.elapsedPercent===100);meter.append(fill);root.querySelector('.design-paws')?.before(meter);
@@ -1602,7 +1604,7 @@
     }
     const dialog=document.createElement('dialog');dialog.id='bookingDockMenuV485';dialog.className='booking-dock-menu';dialog.setAttribute('aria-labelledby','bookingDockMenuTitleV485');
     const card=document.createElement('section');card.className='booking-dock-card';dialog.append(card);
-    let trigger=null,holdInert=[];
+    let trigger=null,holdInert=[],pilotOverlay=false;
     const backdrop=document.createElement('div');backdrop.className='booking-dock-backdrop-v500';backdrop.hidden=true;backdrop.setAttribute('aria-hidden','true');
     const dog=bookingDockButtonV485('bookingDockDogV485','ci-dock-paw','Môj psík');
     const settings=bookingDockButtonV485('bookingDockSettingsV485','ci-settings','Menu');
@@ -1612,7 +1614,9 @@
       if(!trigger)return;
       const previous=trigger;trigger=null;previous.setAttribute('aria-expanded','false');
       backdrop.hidden=true;
-      if(dockRootV500.dataset.dockScreen==='dog'||dockRootV500.dataset.dockScreen==='settings')delete dockRootV500.dataset.dockScreen;
+      if(!pilotOverlay&&(dockRootV500.dataset.dockScreen==='dog'||dockRootV500.dataset.dockScreen==='settings'))delete dockRootV500.dataset.dockScreen;
+      dockRootV500.removeAttribute('data-bellin-menu-open');
+      pilotOverlay=false;
       for(const [el,wasInert] of holdInert)if(el.isConnected)el.inert=wasInert;
       holdInert=[];
       const home=byId('navBooking');if(home?.classList.contains('active'))home.setAttribute('aria-current','page');
@@ -1636,6 +1640,13 @@
       const button=event.target.closest('button,a[href]');
       if(!button||!state.session)return;
       if(button.id==='customerShopV414')return; // Leaving the app does not set an active destination.
+      if(button===settings&&passportDogV500()){
+        event.preventDefault();event.stopImmediatePropagation();
+        if(dialog.open)dismissDock();
+        else open('settings',settings,event);
+        return;
+      }
+      if(pilotOverlay&&dialog.open)dismissDock(false);
       if(dockRootV500.dataset.dockScreen==='passport'&&button.id==='bookingDockDogV485'){event.preventDefault();event.stopPropagation();return;}
       if(dockRootV500.dataset.dockScreen==='passport')closePassportV500(false);
       if(dockRootV500.dataset.dockScreen==='messages'){
@@ -1673,10 +1684,17 @@
       if(!state.session||dialog.open)return;
       // Bellin Menu opens from the navigation edge, over the profile.
       dialog.dataset.keyboardFocus=String(!!event?.isTrusted&&event.detail===0&&button.matches(':focus-visible'));
-      trigger=button;button.setAttribute('aria-expanded','true');byId('navBooking')?.removeAttribute('aria-current');
-      dockRootV500.dataset.dockScreen=type;
-      syncBellaBookingDock();
-      holdInert=[byId('appView'),byId('bookingPickerV37')].filter(Boolean).map(el=>[el,el.inert]);
+      trigger=button;button.setAttribute('aria-expanded','true');
+      pilotOverlay=type==='settings'&&!!passportDogV500();
+      if(pilotOverlay)dockRootV500.setAttribute('data-bellin-menu-open','');
+      else{
+        byId('navBooking')?.removeAttribute('aria-current');
+        dockRootV500.dataset.dockScreen=type;
+        syncBellaBookingDock();
+      }
+      const behind=['appView','bookingPickerV37'];
+      if(pilotOverlay)behind.push('customerPassportPageV500','supportChatModalV52');
+      holdInert=behind.map(byId).filter(Boolean).map(el=>[el,el.inert]);
       for(const [el] of holdInert)el.inert=true;
       renderCard(type);backdrop.hidden=false;dialog.show();
       dialog.querySelector('.booking-dock-close')?.focus({preventScroll:true});
@@ -1707,6 +1725,7 @@
         if(!passportDogV500())addRow('menuContact','ci-user','Moje kontaktné údaje','My contact details');
         else if(pilot){
           addRow('menuGradebook','ci-book','Žiacka knižka','Report card');
+          addRow('menuRules','ci-file','Podmienky škôlky','Daycare terms');
           const shopLink=shop.cloneNode(true);shopLink.removeAttribute('id');shopLink.className='booking-dock-row';shopLink.href=shopLink.href.replace('utm_content=bottom_nav','utm_content=menu');shopLink.append(document.createElement('b'));shopLink.lastElementChild.textContent='›';card.append(shopLink);
           const contact=document.createElement('details');contact.className='booking-dock-app-settings bella-menu-contact';contact.open=contactOpen;
           const contactTitle=document.createElement('summary');contactTitle.className='booking-dock-row';contactTitle.dataset.dockAction='daycareContact';
@@ -1765,7 +1784,7 @@
         }
         if(window.ChvostikovoTheme){
           const appearance=document.createElement('div');appearance.className='booking-dock-row booking-dock-theme';
-          const title=document.createElement('span');title.textContent=bookingDockLabelV485('Režim','Appearance');
+          const title=document.createElement('span');title.textContent=bookingDockLabelV485(pilot?'Vzhľad':'Režim','Appearance');
           const choices=document.createElement('div');choices.className='booking-dock-theme-choices';choices.setAttribute('role','group');choices.setAttribute('aria-label',title.textContent);
           for(const [value,sk,en] of [['light','Svetlý','Light'],['dark','Tmavý','Dark']]){
             const choice=document.createElement('button');choice.type='button';choice.dataset.customerThemeChoice=value;
@@ -1775,7 +1794,6 @@
         }
         if(pilot){
           addRow('menuPrivacy','ci-shield','Súkromie','Privacy',prefs);
-          addRow('menuRules','ci-file','Podmienky škôlky','Daycare terms',prefs);
           addRow('menuGuideV358','ci-book','Sprievodca appkou','App guide',prefs);
           if(deletion)prefs.append(deletion);
         }
@@ -1786,7 +1804,7 @@
             const source=document.querySelector(selector);if(!source)continue;
             const link=document.createElement('a');link.href=source.href;link.target='_blank';link.rel='noopener noreferrer';link.textContent=label;social.append(link);
           }
-          card.append(social);
+          prefs.append(social);
         }
         const footer=document.createElement('footer');footer.className='booking-dock-footer';
         footer.append(
@@ -1796,7 +1814,7 @@
         const version=byId('menuBuildVersion')?.textContent||'';
         footer.children[0].textContent=pilot?bookingDockLabelV485('Zákaznícka appka · ','Customer app · ')+version:version;
         footer.children[1].textContent='© '+(byId('menuCopyrightYear')?.textContent||new Date().getFullYear())+' Chvostíkovo · '+bookingDockLabelV485('Všetky práva vyhradené.','All rights reserved.');
-        card.append(footer);
+        (pilot?prefs:card).append(footer);
       }
     }
     dog.addEventListener('click',event=>open('dog',dog,event));
@@ -1863,13 +1881,14 @@
         dropoff:tr('Taxi zo škôlky','Transport from daycare'),
         pickup_dropoff:tr('Taxi do aj zo škôlky','Round-trip transport')
       })[row.taxi_mode]:'';
-      const detail=direction||multi&&dog;
+      const pending=row.status==='pending';
+      const detail=!pending&&(direction||multi&&dog);
       const taxiButton=`<button type="button" data-bella-action="taxi" data-bella-action-dog="${Number(row.dog_id)}" ${taxiAllowed?'':'disabled'} aria-label="${esc(taxi)}">${archive?bellaTaxiIcon:'<span aria-hidden="true">+</span>'}${archive?taxi:tr('Psí taxi','Dog taxi')}</button>`;
-      const cancelButton=`<button type="button" data-bella-action="cancel" data-bella-action-dog="${Number(row.dog_id)}" ${reservationCanCancel(row)?'':'disabled'} aria-label="${esc(cancel)}" title="${esc(cancel)}"><span aria-hidden="true">×</span><span class="bella-cancel-label">${archive?cancel:tr('Storno','Cancel')}</span></button>`;
-      return `<div class="bella-booking-action-row"${multi&&dog?' role="group" aria-label="'+esc(dog.name)+'"':''}>
+      const cancelButton=`<button type="button" data-bella-action="cancel" data-bella-action-dog="${Number(row.dog_id)}" ${reservationCanCancel(row)?'':'disabled'} aria-label="${esc(cancel)}" title="${esc(cancel)}"><span aria-hidden="true">×</span><span class="bella-cancel-label">${archive&&!pending?cancel:tr('Storno','Cancel')}</span></button>`;
+      return `<div class="bella-booking-action-row"${pending?' data-pending':''}${multi&&dog?' role="group" aria-label="'+esc(dog.name)+'"':''}>
         ${detail?'<small class="bella-action-direction">'+esc((multi&&dog?dog.name+(direction?' · ':''):'')+(direction||''))+'</small>':''}
-        ${archive?taxiButton+cancelButton:cancelButton+taxiButton}
-        ${taxiAllowed?'':'<small class="bella-booking-action-note">'+tr('Odvoz teraz nemožno upraviť.','Transport cannot be edited right now.')+'</small>'}
+        ${pending?cancelButton:archive?taxiButton+cancelButton:cancelButton+taxiButton}
+        ${pending||taxiAllowed?'':'<small class="bella-booking-action-note">'+tr('Odvoz teraz nemožno upraviť.','Transport cannot be edited right now.')+'</small>'}
       </div>`;
     }).join('');
     if(group.previewMarkup!==markup){group.innerHTML=markup;group.previewMarkup=markup;}
@@ -1992,8 +2011,9 @@
         const approved=approvedForDate(date),pending=all.some(r=>r.reservation_date===date&&r.status==='pending'),status=approved?'approved':pending?'pending':'rejected';
         let card=[...carousel.children].find(n=>n.dataset.visitDate===date);
         if(!card){card=document.createElement('article');card.className='design-visit-card';card.dataset.visitDate=date;}
-        if(card.dataset.status!==status||card.hasAttribute('data-bella-card')!==pilot||(pilot&&card.dataset.bellaList!==String(list))){
-          if(pilot)card.dataset.bellaList=String(list);
+        const locale=document.documentElement.lang;
+        if(card.dataset.status!==status||card.hasAttribute('data-bella-card')!==pilot||(pilot&&(card.dataset.bellaList!==String(list)||card.dataset.bellaLocale!==locale))){
+          if(pilot){card.dataset.bellaList=String(list);card.dataset.bellaLocale=locale;}
           card.dataset.status=status;card.toggleAttribute('data-bella-card',pilot);
           card.innerHTML=`<div class="design-nearest-head">${icon('calendar')}<strong><span class="design-visit-label"></span>${esc(skDay(date).slice(0,2).toLowerCase())} ${esc(skDate(date).replace(/\s*20\d{2}$/, ''))}</strong><button type="button" class="design-visit-edit" aria-label="Upraviť rezerváciu na ${esc(skDate(date))}"><span aria-hidden="true">✎</span> Upraviť</button>${approved?'<span class="design-approved" aria-label="Schválená">✓</span>':status==='pending'?'<span class="design-visit-status pending" aria-label="Čaká na schválenie" title="Čaká na schválenie">?</span>':'<span class="design-visit-status rejected" aria-label="Zamietnutá" title="Zamietnutá">×</span>'}</div>${approved?'<div class="design-friends-line"><div class="design-friend-strip"></div></div>':`<p class="design-waiting-friends">${status==='pending'?'Čaká na schválenie. Spolužiakov uvidíte po schválení rezervácie.':'Rezervácia bola zamietnutá.'}</p>`}<div class="design-visit-footer"><div class="design-visit-entries"></div>${approved?'<button type="button" class="design-friends-button design-friends-inline">Zobraziť spolužiakov v škôlke <span aria-hidden="true">›</span></button>':''}</div>`;
           if(pilot){
@@ -2003,14 +2023,15 @@
             const day=new Date(date+'T12:00:00Z'),en=document.documentElement.lang==='en';
             const shortDay=(en?['SUN','MON','TUE','WED','THU','FRI','SAT']:['ne','po','ut','str','štv','pi','so'])[day.getUTCDay()];
             const shortDate=new Intl.DateTimeFormat(en?'en':'sk-SK',{month:'numeric',day:'numeric',timeZone:'Europe/Bratislava'}).format(day);
-            dateLabel.innerHTML='<span class="bella-booking-day">'+shortDay+'</span><span class="bella-booking-date">'+esc(shortDate)+'</span>';
+            dateLabel.innerHTML='<span class="bella-booking-day">'+shortDay+'</span><span class="bella-booking-date">'+esc(list?shortDate:shortDate.replace(/\s+/g,''))+'</span>';
             head.querySelector('.design-approved,.design-visit-status')?.remove();
             const statusName=document.createElement('span');statusName.className='bella-booking-status';
-            statusName.textContent=approved?tr('Schválená','Confirmed'):status==='pending'?tr('Čaká','Pending'):tr('Zamietnutá','Declined');
+            statusName.textContent=approved?tr('Schválená','Confirmed'):status==='pending'?tr('Čaká na schválenie','Awaiting approval'):tr('Zamietnutá','Declined');
             if(list)dateLabel.after(statusName);else{
               head.append(card.querySelector('.design-visit-entries'));
               card.append(statusName);
             }
+            if(status==='pending')card.querySelector('.design-waiting-friends')?.remove();
             if(approved){
               const check=document.createElement('span');check.className='bella-booking-check';
               check.setAttribute('role','img');check.setAttribute('aria-label',tr('Potvrdená rezervácia','Confirmed booking'));
@@ -2036,6 +2057,7 @@
         const entryRows=all.filter(r=>r.reservation_date===date),multi=(state.data.dogs||[]).length>1;
         const directions=[];
         card.querySelector('.design-visit-entries').innerHTML=entryRows.map(row=>{
+          if(pilot&&row.status==='pending')return '';
           const {label,number,total}=bookingEntrySummaryV326(row),dog=state.data.dogs.find(d=>Number(d.id)===Number(row.dog_id));
           const tr=passportCopyV500,taxi=pilot?({
             pickup:tr('S odvozom do škôlky','Transport to daycare'),
@@ -2044,8 +2066,11 @@
           })[row.taxi_mode]:'';
           if(taxi)directions.push((multi&&dog?dog.name+' · ':'')+taxi);
           if(pilot&&!list){
-            if(!['approved','pending'].includes(row.status)||!(number>0&&total>=number))return '';
-            const count=tr('Vstup '+number+' z '+total,'Entry '+number+' of '+total);
+            if(row.status!=='approved')return '';
+            const count=number>0&&total>=number
+              ?tr(number+' z '+total+' vstupov',number+' of '+total+' visits')
+              :({'Jednorazový vstup':tr('Jednorazový vstup','Single visit'),'Bezplatný vstup':tr('Bezplatný vstup','Free visit'),'Vstup z permanentky':tr('Vstup z permanentky','Pass visit')})[label];
+            if(!count)return '';
             const title=multi&&dog?dog.name+' · '+count:count;
             return '<span class="bella-reservation-entry" title="'+esc(title)+'">'+esc(count)+'</span>';
           }
@@ -2057,18 +2082,22 @@
         if(pilot){
           const line=card.querySelector('.bella-booking-directions');
           line.innerHTML=directions.length?(list?bellaTaxiIcon:bellaSideCarIcon)+'<span>'+esc(directions.join(' · '))+'</span>':'';
-          line.hidden=!list||directions.length===0;
+          line.hidden=status==='pending'||!list||directions.length===0;
           const edit=card.querySelector('.design-visit-edit');
-          card.querySelector('.bella-booking-status').hidden=status==='approved'||list&&status==='pending';
+          card.querySelector('.bella-booking-status').hidden=status==='approved';
           edit.setAttribute('hidden','');
           bellaReservationActions(card,entryRows,multi);
         }
         if(pilot){
           decorateBellinCutout(card,status==='approved'?'valid':status==='pending'?'pending':'expired','end');
           const symbol=card.querySelector(':scope > .bellin-state-icon');
-          symbol.removeAttribute('aria-hidden');symbol.setAttribute('role','img');
-          symbol.setAttribute('aria-label',status==='approved'?passportCopyV500('Potvrdená rezervácia','Confirmed booking'):
-            status==='pending'?passportCopyV500('Čaká na schválenie','Pending approval'):passportCopyV500('Zamietnutá rezervácia','Declined booking'));
+          if(status==='pending'){
+            symbol.setAttribute('aria-hidden','true');
+            symbol.removeAttribute('role');symbol.removeAttribute('aria-label');
+          }else{
+            symbol.removeAttribute('aria-hidden');symbol.setAttribute('role','img');
+            symbol.setAttribute('aria-label',status==='approved'?passportCopyV500('Potvrdená rezervácia','Confirmed booking'):passportCopyV500('Zamietnutá rezervácia','Declined booking'));
+          }
         }
         else{delete card.dataset.bellinCutout;delete card.dataset.bellinSide;}
         if(carousel.children[i]!==card)carousel.insertBefore(card,carousel.children[i]||null);

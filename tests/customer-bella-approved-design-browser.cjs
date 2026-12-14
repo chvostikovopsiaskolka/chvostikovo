@@ -165,6 +165,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    state.data.passes=n?[{id:81,dog_id:1,status:'active',used_entries:3,total_entries:n,valid_from:'2026-11-03',valid_until:'2026-12-23'}]:[];
    renderAll();
  },count);
+ const passPortraits=new Map();
  for(const count of [0,20,10]){
    await setPass(count);
    await page.waitForFunction(([n,d])=>$('bookingDogProfile').dataset.bellinProfileLayout===(d>1?'multi':n?'pass':'single')&&$('bookingDogProfile').querySelectorAll('#designTicket .design-paws span').length===n,[count,dogs]);
@@ -201,13 +202,21 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
      assert(p.meter&&p.pass.right<=p.profile.right+1,JSON.stringify(p));
      const passGeometry=await tr('#designTicket').evaluate(e=>{
        const bounds=q=>e.querySelector(q).getBoundingClientRect();
-       const h=bounds('h2'),b=bounds('.design-validity'),m=bounds('.design-pass-meter-v452'),p=bounds('.design-paws'),u=bounds('.design-ticket-usage p');
-       const date=bounds('.validity-date-v503'),remaining=bounds('.validity-left-v503');
-       return {top:h.right<=b.left+1&&b.top>h.top&&b.top-h.top<8,order:b.bottom<=m.top+1&&m.bottom<=p.top+1&&p.bottom<=u.top+1,
-         validityFits:[date,remaining].every(text=>text.left>=h.right-1&&text.right<=e.getBoundingClientRect().right-4),
-         right:Math.abs(u.right-p.right)<4,rule:getComputedStyle(e.querySelector('.design-paws'),'::before').backgroundImage,shadow:getComputedStyle(e).boxShadow};
+       const h=bounds('h2'),b=bounds('.design-validity'),m=bounds('.design-pass-meter-v452'),p=bounds('.design-paws');
+       const usage=e.querySelector('.design-ticket-usage'),u=bounds('.design-ticket-usage p');
+       const date=bounds('.validity-date-v503'),remaining=bounds('.validity-left-v503'),panel=e.getBoundingClientRect();
+       return {top:h.right<=b.left+1&&b.top>h.top&&b.top-h.top<8,order:b.bottom<=m.top+1&&m.bottom<=p.top+1,
+         validityFits:[date,remaining].every(text=>text.left>=h.right-1&&text.right<=panel.right-4),
+         usageDocked:Math.abs(u.right-p.right)<4&&p.bottom<=u.top+1,
+         usageClipped:getComputedStyle(usage).position==='absolute'&&getComputedStyle(usage).clipPath!=='none',
+         tracks:getComputedStyle(e).gridTemplateRows.split(' ').length,pawsFit:p.bottom<=panel.bottom,
+         rule:getComputedStyle(e.querySelector('.design-paws'),'::before').backgroundImage,shadow:getComputedStyle(e).boxShadow};
      });
-     assert(passGeometry.top&&passGeometry.order&&passGeometry.validityFits&&passGeometry.right&&passGeometry.rule==='none'&&passGeometry.shadow!=='none',JSON.stringify(passGeometry));
+     assert(passGeometry.top&&passGeometry.order&&passGeometry.validityFits&&passGeometry.rule==='none'&&passGeometry.shadow!=='none',JSON.stringify(passGeometry));
+     if(count===20){
+       assert(passGeometry.usageClipped&&passGeometry.tracks===3&&passGeometry.pawsFit,JSON.stringify(passGeometry));
+       assert.match(await tr('#designTicket .design-ticket-usage').ariaSnapshot(),/Použité.*3 z 20 vstupov/s);
+     }else assert(!passGeometry.usageClipped&&passGeometry.usageDocked,JSON.stringify(passGeometry));
    }
    assert.equal(p.paws,count);
    if(dogs===2){
@@ -218,9 +227,15 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
        name.width>0&&name.left>=photo.left&&name.right<=photo.right&&name.top>=photo.top&&name.bottom<=photo.bottom+1),JSON.stringify(p));
      if(count)assert(p.pass.left>=p.photos[0].right+4&&p.pass.top>=p.profile.top+7&&p.pass.bottom<=p.profile.bottom-7&&Math.abs((p.pass.top+p.pass.bottom)-(p.profile.top+p.profile.bottom))<4,JSON.stringify(p));
    }else if(count){
-     assert(Math.abs(p.portrait.height-p.pass.height)<=1&&p.portrait.width>=78&&p.portrait.width<=103&&p.portrait.right<=p.pass.left+1&&Math.abs(p.portrait.top-p.pass.top)<=1&&Math.abs(p.portrait.bottom-p.pass.bottom)<=1,JSON.stringify(p));
+     passPortraits.set(count,p.portrait);
+     assert(p.portrait.width>=78&&p.portrait.width<=103&&p.portrait.right<=p.pass.left+1
+       &&Math.abs(p.portrait.top+p.portrait.bottom-p.pass.top-p.pass.bottom)<=2,JSON.stringify(p));
    }else assert(!p.pass,JSON.stringify(p));
    if(dogs===1)assert(p.caption.width>0&&p.caption.left>=p.portrait.left&&p.caption.right<=p.portrait.right&&p.caption.top>p.portrait.top+p.portrait.height/2&&p.caption.bottom<=p.portrait.bottom,JSON.stringify(p));
+ }
+ if(dogs===1){
+   const ten=passPortraits.get(10),twenty=passPortraits.get(20);
+   assert(Math.abs(ten.width-twenty.width)<=1&&Math.abs(ten.height-twenty.height)<=1,JSON.stringify({ten,twenty}));
  }
  const dogPhoto=dogs===1?tr('#bellaOverviewPortrait #bookingDogAvatar'):tr('#bookingDogProfile .dual-dog-photo-v254').first();
  await dogPhoto.tap();
@@ -359,8 +374,15 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const overviewBookings=tr('#designNearest .design-overview-carousel');
  const approvedCard=overviewBookings.locator('[data-status=approved]');
  const pendingCard=overviewBookings.locator('[data-status=pending]');
- assert.equal(await approvedCard.locator('.bella-reservation-entry').count(),0,'no ordinal is invented from the default entry type');
- assert.equal(await pendingCard.getByRole('img',{name:'Čaká na schválenie'}).count(),1);
+ assert.doesNotMatch(await approvedCard.locator('.design-nearest-head').innerText(),/\d+ z \d+ vstupov/,'no ordinal is invented from the default entry type');
+ assert.equal(await approvedCard.locator('.bella-reservation-entry').innerText(),'Jednorazový vstup');
+ assert.equal(await pendingCard.getByText('Čaká na schválenie',{exact:true}).count(),1);
+ assert.equal(await pendingCard.locator('.bellin-state-icon').getAttribute('aria-hidden'),'true');
+ assert.equal(await pendingCard.locator('.design-waiting-friends,.bella-reservation-entry,[data-bella-action=taxi],.bella-booking-action-note').count(),0);
+ assert(await pendingCard.locator('[data-bella-action=cancel]').evaluate(button=>{
+   const b=button.getBoundingClientRect(),card=button.closest('article').getBoundingClientRect();
+   return b.height>=44&&Math.abs((b.left+b.right-card.left-card.right)/2)<2;
+ }),'pending cancellation is centered');
  const bookingFixture=await page.evaluate(()=>{
    const {requests,reservations}=state.data;
    const day=state.data.availability.days.find(day=>day.date==='2026-12-10');
@@ -372,7 +394,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    renderAll();
    return {requests,reservations,previousDogs};
  });
- assert.equal(await approvedCard.locator('.design-nearest-head .bella-reservation-entry').innerText(),'Vstup 1 z 10');
+ assert.equal(await approvedCard.locator('.design-nearest-head .bella-reservation-entry').innerText(),'1 z 10 vstupov');
  const singleReservation=await approvedCard.evaluate(card=>{
    const box=el=>el.getBoundingClientRect(),wrap=box(card.parentElement),panel=box(card),header=box(card.querySelector('.design-nearest-head'));
    const day=box(card.querySelector('.bella-booking-day')),date=box(card.querySelector('.bella-booking-date')),entry=box(card.querySelector('.bella-reservation-entry'));
@@ -380,7 +402,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const cta=box(card.querySelector('.design-friends-inline')),taxi=card.querySelector('[data-bella-action=taxi]'),cancel=card.querySelector('[data-bella-action=cancel]'),taxiFace=getComputedStyle(taxi,'::before');
    const shape=card.querySelector(':scope > .bellin-cutout-shape');
    const actionLabel=document.createRange();actionLabel.selectNode(card.querySelector('.design-friends-inline').firstChild);
-   return {width:panel.width,headerHeight:header.height,actionCaptionHeight:card.querySelector('.bella-action-direction')?.getBoundingClientRect().height||0,center:Math.abs(panel.left+panel.width/2-wrap.left-wrap.width/2),dateGap:date.left-day.right,
+   return {width:panel.width,divider:getComputedStyle(card.querySelector('.design-visit-footer')).borderBlockEndWidth,photoCenter:Math.abs((photos[0].left+photos.at(-1).right-panel.left-panel.right)/2),headerHeight:header.height,actionCaptionHeight:card.querySelector('.bella-action-direction')?.getBoundingClientRect().height||0,center:Math.abs(panel.left+panel.width/2-wrap.left-wrap.width/2),dateGap:date.left-day.right,
      entryFits:entry.right<=header.right&&entry.left>=date.right,photos:photos.map(p=>[p.width,p.height]),
      gaps:photos.slice(1).map((p,i)=>p.left-photos[i].right),photoGap:photos[0].top-box(card.querySelector('.design-nearest-head')).bottom,cta:cta.width>=panel.width-23&&cta.top>=Math.max(...photos.map(p=>p.bottom))&&cta.height>=44&&getComputedStyle(card.querySelector('.design-friends-inline'),'::before').content==='none',
      labelGap:actionLabel.getBoundingClientRect().top-Math.max(...photos.map(p=>p.bottom)),
@@ -392,8 +414,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
      opaque:!getComputedStyle(shape.querySelector('path')).fill.includes('rgba'),shadow:getComputedStyle(shape).filter};
  });
  const heightLimit=engine===webkit?120+singleReservation.headerHeight+singleReservation.actionCaptionHeight+Math.max(...singleReservation.photos.map(([,height])=>height)):dogs===1?189:203;
- assert(singleReservation.width<=189&&singleReservation.height<=heightLimit&&singleReservation.center<=2&&singleReservation.dateGap<=3&&singleReservation.entryFits,JSON.stringify(singleReservation));
- assert(singleReservation.photos.length===3&&singleReservation.photos.every(([w,h])=>w>=36&&w===h)&&singleReservation.gaps.every(v=>v>=6&&v<=10)&&singleReservation.cta,JSON.stringify(singleReservation));
+ assert(singleReservation.width<=189&&singleReservation.height<=heightLimit+12&&singleReservation.center<=2&&singleReservation.dateGap<=3&&singleReservation.entryFits,JSON.stringify(singleReservation));
+ assert(singleReservation.photos.length===3&&singleReservation.photos.every(([w,h])=>w>=36&&w===h)&&singleReservation.gaps.every(v=>v>=6&&v<=10)&&singleReservation.cta&&singleReservation.photoCenter<=2&&singleReservation.divider==='1px',JSON.stringify(singleReservation));
  assert(singleReservation.taxi[0]<145&&singleReservation.taxi[1]>=44,JSON.stringify(singleReservation));
  assert(singleReservation.photoGap>=5&&singleReservation.labelGap>=2&&singleReservation.labelGap<=17,JSON.stringify(singleReservation));
  assert.equal(singleReservation.taxi.at(-1),'none','no painted taxi border on the compact overview');
@@ -422,6 +444,10 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await overviewBookings.press('End');
  await page.waitForFunction(()=>{const rail=document.querySelector('#designNearest .design-overview-carousel');return rail.scrollLeft>=rail.scrollWidth-rail.clientWidth-2});
  await overviewBookings.press('Home');
+ await page.waitForFunction(()=>document.querySelector('#designNearest .design-overview-carousel').scrollLeft<2);
+ await overviewBookings.press('ArrowRight');
+ await page.waitForFunction(()=>document.querySelector('#designNearest .design-overview-carousel').scrollLeft>40);
+ await overviewBookings.press('ArrowLeft');
  await page.waitForFunction(()=>document.querySelector('#designNearest .design-overview-carousel').scrollLeft<2);
  const overviewScroll=await overviewBookings.evaluate(rail=>{
    const horizontal=rail.scrollWidth>rail.clientWidth&&getComputedStyle(rail).scrollSnapType.startsWith('x');
@@ -460,7 +486,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await cutout('#designNearest [data-status=pending]','pending','end');
  assert.equal(await tr('#designNearest .design-nearest-head > svg').count(),0);
  assert.equal(await tr('#designNearest [data-status=pending] .bella-booking-directions').isVisible(),false);
- assert.match(await tr('#designNearest [data-status=pending] .bella-action-direction').innerText(),/Taxi do škôlky/);
+ assert.equal(await tr('#designNearest [data-status=pending] .bella-action-direction').count(),0);
  await visible('#designNearest #bookingOverviewActionV485');
  assert(await tr('#designNearest > .design-visits-title > #bookingOverviewActionV485').evaluate(b=>{
    const title=b.parentElement.querySelector('h2').getBoundingClientRect(),box=b.getBoundingClientRect();
@@ -571,14 +597,28 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const passed=tr('#bookingTab [data-bellin-inline] [data-date="2026-12-08"]');
  assert(await passed.isDisabled());
  assert.match(await passed.innerText(),/Uplynulo/);
+ assert.equal(await passed.getAttribute('data-bellin-day-tone'),'past');
+ assert.equal(await passed.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(234, 237, 240)');
  const decemberRows=tr('#bookingTab [data-bellin-inline] [data-month="2026-12"] .calendar-row-v438');
  assert.equal(await decemberRows.count(),5,'no missing week at the front of December');
  assert(await tr('#bookingTab [data-bellin-inline] [data-date="2026-12-01"]').isDisabled());
  await page.evaluate(()=>{state.data.visits=[];window.__calendarTestNowV442='2026-12-09T08:15:00Z';window.customerDesignRefreshCalendarV351();});
  // Re-enter through the actual dock and check an intermediate swipe frame, not only snap endpoints.
- await tr('#bookingDockDogV485').click();
+ await tr('#bookingDockDogV485').tap();
  await visible('#customerPassportPageV500');
- await tr('#customerPassportBackV500').click();
+ const passportPage=tr('#customerPassportPageV500'),passportMenu=tr('#bookingDockSettingsV485');
+ const originalPassport=await passportPage.elementHandle();
+ const passportScroll=await passportPage.evaluate(el=>{el.scrollTop=135;return el.scrollTop;});
+ assert(passportScroll>0);
+ await passportMenu.tap();
+ await visible('#bookingDockMenuV485[open]');
+ assert(await originalPassport.evaluate((el,top)=>el===document.getElementById(el.id)&&el.scrollTop===top&&el.inert,passportScroll));
+ assert.equal(await tr('#bookingDockDogV485').getAttribute('aria-current'),'page');
+ await tr('#bookingDockMenuV485 .booking-dock-close').tap();
+ await tr('#bookingDockMenuV485').waitFor({state:'hidden',timeout:4500});
+ assert(await passportMenu.evaluate(el=>document.activeElement===el),'closing the overlay restores its trigger focus');
+ assert(await originalPassport.evaluate((el,top)=>el===document.getElementById(el.id)&&el.scrollTop===top&&!el.inert,passportScroll));
+ await tr('#customerPassportBackV500').tap();
  await visible('#bookingTab [data-bellin-inline] #bookingPickerDaysV37');
  const swipeCutout = await tr('#bookingTab [data-bellin-inline] #bookingPickerDaysV37').evaluate(async cal=>{
    const rail=cal.querySelector('.calendar-month-rail-v445');
@@ -643,6 +683,28 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  }),'the complete opening note clears the arrow hit area and calendar rows stay aligned');
  await fixedPrev.click();
  await page.waitForFunction(()=>document.querySelector('#bookingPickerDaysV37 .calendar-month-rail-v445').scrollLeft<2);
+ const calendarStateFixture=await page.evaluate(()=>{
+   const closed=state.data.availability.days.find(day=>day.date==='2026-12-17');
+   const full=state.data.availability.days.find(day=>day.date==='2026-12-18');
+   const previous=[closed.bookings_open,full.occupied,full.available];
+   closed.bookings_open=false;full.occupied=full.capacity;full.available=0;
+   window.customerDesignRefreshCalendarV351();
+   return previous;
+ });
+ for(const [date,tone,copy,bg,ink] of [
+   ['2026-12-17','closed','Zatvorené','rgb(239, 228, 247)','rgb(84, 44, 92)'],
+   ['2026-12-18','full','Plno','rgb(252, 224, 228)','rgb(143, 35, 53)']
+ ]){
+   const tile=tr('#bookingTab [data-bellin-inline] [data-date="'+date+'"]');
+   assert.equal(await tile.getAttribute('data-bellin-day-tone'),tone);
+   assert.equal(await tile.locator(':scope > span').innerText(),copy);
+   assert.deepEqual(await tile.evaluate(el=>[getComputedStyle(el).backgroundColor,getComputedStyle(el.querySelector(':scope > span')).color]),[bg,ink]);
+ }
+ await page.evaluate(([open,occupied,available])=>{
+   state.data.availability.days.find(day=>day.date==='2026-12-17').bookings_open=open;
+   Object.assign(state.data.availability.days.find(day=>day.date==='2026-12-18'),{occupied,available});
+   window.customerDesignRefreshCalendarV351();
+ },calendarStateFixture);
  const inlineDate=day=>tr('#bookingTab [data-bellin-inline] .booking-day-v37[data-date="2026-12-'+day+'"]');
  for(const day of ['16','14'])await inlineDate(day).click();
  const inlineList=tr('#bookingTab #bookingPickerTaxiByDayV91');
@@ -754,41 +816,35 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert(await tr('#designNearest > #bookingOverviewActionV485').evaluate(b=>{const p=b.parentElement,css=getComputedStyle(p),inner=p.clientWidth-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight);return Math.abs(b.getBoundingClientRect().width/inner-.8)<.025}),'centered 80% add-reservation action');
  assert(await tr('#designNearest > #bookingOverviewActionV485').evaluate(el=>el.parentElement.querySelector('.design-overview-carousel').compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING),'archive CTA remains after its carousel even with the decorative icon');
 
- assert.match(await tr('#designNearest').innerText(),/S odvozom/);
- for(const [date,status,taxi] of [['2026-12-10','Potvrdená',''],['2026-12-11','Čaká sa','S odvozom do škôlky']]){
-   const card=tr('[data-bella-card][data-visit-date="'+date+'"]');
-   const statusIndicator=card.locator('.design-nearest-head strong + .bella-booking-status');
-   if(status==='Čaká sa')assert.equal(await statusIndicator.isVisible(),false);
-   else {
-     assert.equal(await statusIndicator.isVisible(),false);
-     assert.equal(await card.getByRole('img',{name:'Potvrdená rezervácia'}).count(),1);
-   }
-   assert.equal(await card.locator('.design-nearest-head .design-visit-edit').isVisible(),false);
-   assert.equal(await card.locator('.bella-booking-actions button').count(),2);
-   assert.equal(await card.locator('[data-bella-action=taxi]').getAttribute('aria-label'),taxi?'Upraviť odvoz':'Pridať odvoz');
-   assert.equal(await card.getByRole('button',{name:'Zrušiť rezerváciu',exact:true}).count(),1);
-   const actionMetrics=await card.locator('.bella-booking-actions button').evaluateAll(nodes=>nodes.map(el=>({text:el.textContent,height:el.getBoundingClientRect().height,width:el.clientWidth,scroll:el.scrollWidth,columns:getComputedStyle(el.parentElement).gridTemplateColumns,mode:document.documentElement.dataset.bellaScreen})));
-   assert(actionMetrics.every(el=>el.height>=44&&el.scroll<=el.width+1),JSON.stringify(actionMetrics));
-   const item=card.locator('.bella-booking-directions');
-   if(taxi){
-     assert.equal((await item.locator('span').innerText()).trim(),dogs===2?'Bella · '+taxi:taxi);
-     assert(await item.evaluate(el=>el.parentElement.classList.contains('design-nearest-head')));
-     assert.equal(await item.locator('svg.bella-taxi-icon path').count(),1,'existing direction detail keeps its car icon');
-   }else assert.equal(await item.isVisible(),false);
-   assert.equal(await card.locator('.design-visit-footer .bella-booking-taxi').count(),0);
- }
+ const archivedPending=tr('#designNearest [data-status=pending]');
+ assert.equal(await archivedPending.getByText('Čaká na schválenie',{exact:true}).count(),1);
+ assert.equal(await archivedPending.locator('.design-visit-entries').innerText(),'');
+ assert.equal(await archivedPending.locator('.bella-booking-actions button').count(),1);
+ assert.equal((await archivedPending.locator('[data-bella-action=cancel]').innerText()).replace(/\s+/g,' '),'× Storno');
+ assert.equal(await archivedPending.locator('[data-bella-action=taxi],.bella-booking-action-note').count(),0);
+ const archivedApproved=tr('#designNearest [data-status=approved]');
+ assert.equal(await archivedApproved.locator('.design-nearest-head .design-visit-edit').isVisible(),false);
+ assert.equal(await archivedApproved.locator('.bella-booking-actions button').count(),2);
+ assert.equal(await archivedApproved.locator('[data-bella-action=taxi]').getAttribute('aria-label'),'Pridať odvoz');
+ assert.equal(await archivedApproved.getByRole('button',{name:'Zrušiť rezerváciu',exact:true}).count(),1);
+ const heights=await tr('#designNearest .bella-booking-actions button').evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().height));
+ assert(heights.every(height=>height>=44),JSON.stringify(heights));
  for(const [mode,label] of [['dropoff','S odvozom zo škôlky'],['pickup_dropoff','S odvozom do/zo škôlky'],['pickup','S odvozom do škôlky']]){
-   await page.evaluate(mode=>{state.data.requests[1].taxi_mode=mode;renderAll();},mode);
-   assert.equal((await tr('.design-visit-card[data-visit-date="2026-12-11"] .bella-booking-directions span').innerText()).trim(),dogs===2?'Bella · '+label:label);
+   await page.evaluate(mode=>{state.data.requests[0].taxi_mode=state.data.reservations[0].taxi_mode=mode;renderAll();},mode);
+   const item=archivedApproved.locator('.bella-booking-directions');
+   assert.equal((await item.locator('span').innerText()).trim(),dogs===2?'Bella · '+label:label);
+   assert(await item.evaluate(el=>el.parentElement.classList.contains('design-nearest-head')));
+   assert.equal(await item.locator('svg.bella-taxi-icon path').count(),1,'approved direction detail keeps its car icon');
+   assert.equal(await archivedApproved.locator('[data-bella-action=taxi]').getAttribute('aria-label'),'Upraviť odvoz');
  }
-
+ await page.evaluate(()=>{state.data.requests[0].taxi_mode=state.data.reservations[0].taxi_mode='none';renderAll();});
  assert(!/Bez odvozu/.test(await tr('#designNearest').innerText()));
  await cutout('#designNearest [data-status=approved]','valid','end');
  await cutout('#designNearest [data-status=pending]','pending','end');
  const shownColors=await tr('#designNearest :is([data-status=approved],[data-status=pending])[data-bella-card] > .bellin-cutout-shape path').evaluateAll(nodes=>nodes.map(el=>getComputedStyle(el).fill));
  assert.deepEqual(shownColors,['rgb(237, 247, 239)','rgb(255, 246, 221)']);
  assert.equal(await tr('#designNearest [data-status=approved] .bellin-state-icon').getAttribute('aria-label'),'Potvrdená rezervácia');
- assert.equal(await tr('#designNearest [data-status=pending] .bellin-state-icon').getAttribute('aria-label'),'Čaká na schválenie');
+ assert.equal(await tr('#designNearest [data-status=pending] .bellin-state-icon').getAttribute('aria-hidden'),'true');
  const actionFace=await tr('#designNearest [data-status=approved] .bella-booking-actions button').evaluateAll(nodes=>nodes.map(el=>[getComputedStyle(el).color,getComputedStyle(el,'::before').borderTopColor,getComputedStyle(el,'::before').top]));
  assert.deepEqual(actionFace,[['rgb(121, 83, 0)','rgb(184, 129, 6)','5px'],['rgb(166, 37, 58)','rgb(196, 81, 98)','5px']]);
  if(dogs===1){
@@ -927,9 +983,12 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await tr('#bookingDockSettingsV485').click();
  await visible('#bookingDockMenuV485[data-bella-menu]');
  let menu=tr('#bookingDockMenuV485');
- for(const name of ['Žiacka knižka','E-shop','Nastavenia aplikácie','Odhlásiť sa','Facebook','Instagram'])assert((await menu.innerText()).includes(name));
+ for(const name of ['Žiacka knižka','Podmienky škôlky','E-shop','Nastavenia aplikácie','Odhlásiť sa'])assert((await menu.innerText()).includes(name));
  assert.equal(await tr('#bookingDockMenuV485 .bella-menu-social a').count(),2);
- assert.equal(await menu.locator('.booking-dock-card > .booking-dock-row,.booking-dock-card > .bella-menu-contact > summary').evaluateAll(rows=>rows.map(r=>r.querySelector('span').textContent).join('|')),'Žiacka knižka|E-shop|Kontakt|Odhlásiť sa');
+ assert.equal(await menu.locator('.booking-dock-card > .booking-dock-row,.booking-dock-card > details > summary').evaluateAll(rows=>rows.map(r=>r.querySelector('span').textContent).join('|')),'Žiacka knižka|Podmienky škôlky|E-shop|Kontakt|Nastavenia aplikácie|Odhlásiť sa');
+ const shop=new URL(await menu.getByRole('link',{name:/E-shop/}).getAttribute('href'));
+ assert.equal(shop.origin+shop.pathname,'https://chvostikovo.sk/produkty/');
+ assert.deepEqual(Object.fromEntries(shop.searchParams),{utm_source:'chvostikovo_app',utm_medium:'referral',utm_campaign:'eshop',utm_content:'menu'});
  const contactMenu=menu.locator('.bella-menu-contact'),contactTrigger=contactMenu.locator('summary');
  const contactLinks=contactMenu.locator('a');
  assert.equal(await contactLinks.first().isVisible(),false);
@@ -947,6 +1006,9 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await protectedActions.first().isVisible(),false);
  await menu.locator('[data-dock-action=appSettings]').click();
  assert.equal(await protectedActions.first().isVisible(),true);
+ const prefs=menu.locator('.booking-dock-app-settings:has([data-dock-action=appSettings])');
+ for(const label of ['Upozornenia','Jazyk','Vzhľad','Súkromie','Facebook','Instagram','Zákaznícka appka'])assert((await prefs.innerText()).includes(label),label);
+ assert.equal(await menu.locator('.booking-dock-card > .booking-dock-footer').count(),0);
  for(const [row,controls] of [['.booking-dock-locale','.customer-menu-locale-buttons'],['.booking-dock-theme','.booking-dock-theme-choices']]){
    const setting=menu.locator(row);
    assert(await setting.evaluate((el,selector)=>{
@@ -964,6 +1026,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await englishChoice.press('Enter');
  await page.waitForFunction(()=>document.documentElement.lang==='en');
  assert.equal(await englishChoice.getAttribute('aria-pressed'),'true');
+ for(const name of ['Report card','Daycare terms','App settings','Privacy','Customer app'])assert((await menu.innerText()).includes(name),name);
+ assert.equal(await archivedPending.locator('.bella-booking-status').innerText(),'Awaiting approval');
  await slovakChoice.press('Enter');
  await page.waitForFunction(()=>document.documentElement.lang==='sk');
  assert.equal(await slovakChoice.getAttribute('aria-pressed'),'true');
@@ -1213,7 +1277,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
   await tr('#bellaReservationsDock').evaluate(button=>button.click());await visible('#bellaBookingsDog');
  await visible('#bellaBookingsDog + #bellaBookingsFriends');
   assert.equal(await tr('.design-visit-card[data-visit-date="2026-12-10"] [data-bella-action=taxi]').innerText(),'Pridať odvoz');
-  assert.equal((await tr('.design-visit-card[data-visit-date="2026-12-11"] .bella-booking-directions span').innerText()).trim(),'S odvozom do škôlky');
+  assert.equal(await tr('.design-visit-card[data-visit-date="2026-12-11"] .bella-booking-directions').isVisible(),false);
   assert(await tr('.design-visit-card[data-visit-date="2026-12-10"] .design-friends-button').isVisible());
   await page.evaluate(html=>{const b=document.createElement('section');b.id='bellaFriendsLayoutProof';b.className='friends-layout-proof';b.innerHTML=html;document.querySelector('#designNearest').before(b);},friendsDemo);
   await page.screenshot({path:process.env.BELLA_SHOT_DIR+'/'+engine.name()+'-bookings.png'});

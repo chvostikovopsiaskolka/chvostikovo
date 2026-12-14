@@ -5592,3 +5592,67 @@ html[data-bella-redesign] #bookingPickerV37[data-bellin-inline] #bookingPickerDa
  grid-row:2;align-self:start;padding:9px 5px 2px;
  text-align:start;white-space:normal;overflow-wrap:anywhere;
 }
+
+/* Keep the 20-visit pass usage available to assistive technology without a fourth row. */
+html[data-bella-redesign].customer-design #bookingTab:has(>#bellaOverviewScrollV454>[data-bellin-inline]) #bookingDogProfile[data-bellin-profile-layout]>#designTicket.passport-embedded-pass[data-bellin-compact-pass]{
+ grid-template-rows:auto 4px auto!important;
+}
+html[data-bella-redesign].customer-design #bookingTab:has(>#bellaOverviewScrollV454>[data-bellin-inline]) #bookingDogProfile[data-passport-overview][data-bellin-profile-layout=pass]:has(>#designTicket[data-bellin-compact-pass])>#bellaOverviewPortrait{
+ align-self:center!important;height:var(--bellin-photo-size)!important;
+}
+
+/* Bellin pilot: reservation content, calendar states and the menu overlay. */
+html[data-bella-redesign] #bellaOverviewScrollV454 [data-bellin-section]:not([data-bellin-archive]) :is(.design-visits-title,.calendar-month-v438){inset-block-start:-4px}
+html[data-bella-redesign] #bellaOverviewScrollV454>#designNearest:not([data-bellin-archive]) .design-visit-card[data-status=approved] .design-nearest-head{
+ padding-inline-end:22px!important;
+}
+html[data-bella-redesign] #bellaOverviewScrollV454>#designNearest:not([data-bellin-archive]) .design-visit-card[data-status=approved] .design-nearest-head>strong{
+ flex:0 0 auto;white-space:nowrap;
+}
+html[data-bella-redesign] #bellaOverviewScrollV454>#designNearest:not([data-bellin-archive]) .design-nearest-head .bella-reservation-entry{
+ border-radius:5px;padding:3px;background:#693755;color:#fff!important;line-height:1.15;
+ max-inline-size:100%;min-inline-size:0;white-space:normal;text-align:center;
+}
+html[data-bella-redesign] #bellaOverviewScrollV454>#designNearest:not([data-bellin-archive]) .design-visit-card[data-status=approved] .design-friend-strip{
+ justify-content:center;
+}
+html[data-bella-redesign] #bellaOverviewScrollV454>#designNearest:not([data-bellin-archive]) .design-visit-card[data-status=approved]>.design-visit-footer{
+ border-block-end:1px solid color-mix(in srgb,var(--bella-rose) 25%,transparent);
+}
+html[data-bella-redesign].customer-design #bookingTab #designNearest[data-bellin-section] .design-visit-card[data-status=pending] .bella-booking-status{
+ position:static;max-width:none;white-space:normal;
+ justify-self:start;color:var(--chv-ink);background:none!important;font-size:.74rem!important;
+}
+html[data-bella-redesign] #bellaOverviewScrollV454>#designNearest .bella-booking-action-row[data-pending],
+html[data-bella-redesign] #designNearest[data-bellin-archive] .bella-booking-action-row[data-pending]{
+ display:flex!important;justify-content:center!important;
+}
+html[data-bella-redesign] #bellaOverviewScrollV454>#designNearest .bella-booking-action-row[data-pending] button[data-bella-action=cancel],
+html[data-bella-redesign] #designNearest[data-bellin-archive] .bella-booking-action-row[data-pending] button[data-bella-action=cancel]{
+ inline-size:auto!important;min-inline-size:64px;min-block-size:44px;
+}
+
+html[data-bella-redesign] #bookingPickerDaysV37 :is([data-bellin-day-tone=closed],[data-opening=closed]){
+ --bellin-day-fill:#efe4f7;--bellin-day-ink:#542c5c;--bellin-day-edge:#d6bfe2;
+}
+html[data-bella-redesign] #bookingPickerDaysV37 [data-bellin-day-tone=past]{
+ --bellin-day-fill:#eaedf0;--bellin-day-ink:#485360;--bellin-day-edge:#cbd2dc;
+}
+html[data-bella-redesign] #bookingPickerDaysV37 [data-bellin-day-tone=full]{
+ --bellin-day-fill:#fce0e4;--bellin-day-ink:#8f2335;--bellin-day-edge:#e9a1ad;
+}
+html[data-bella-redesign].customer-design #bookingPickerV37 #bookingPickerDaysV37 .calendar-row-v438 :is(.booking-day-v37[data-bellin-day-tone],.calendar-opening-day-v445[data-opening=closed]):not(.selected):not(.booked){
+ background:var(--bellin-day-fill)!important;border-color:var(--bellin-day-edge)!important;
+ color:var(--bellin-day-ink)!important;opacity:1;
+}
+html[data-bella-redesign].customer-design #bookingPickerV37 #bookingPickerDaysV37 .calendar-row-v438 :is(.booking-day-v37[data-bellin-day-tone],.calendar-opening-day-v445[data-opening=closed]):not(.selected):not(.booked)>:is(small,strong,span){
+ color:var(--bellin-day-ink)!important;
+}
+
+html[data-bella-redesign][data-bellin-menu-open].customer-design.booking-dock-v485 .bottom-nav{
+ display:grid!important;visibility:visible!important;pointer-events:auto!important;z-index:12250!important;
+}
+html[data-bella-redesign][data-bellin-menu-open].customer-design.booking-dock-v485 .bottom-nav #bookingDockSettingsV485[aria-expanded=true]{
+ background:var(--bella-selection)!important;color:var(--bella-selection-text)!important;
+}
+html[data-bella-redesign] #bookingDockMenuV485[data-bella-menu] .booking-dock-app-settings>.booking-dock-footer{padding-inline:7px}
