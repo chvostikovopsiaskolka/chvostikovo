@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "a85428a674903aff1bca136051500c65f3ff09a1",
-  "fingerprint": "113f34ea909630d57dbdd6f8d4d6459dc24a569f268b6f9959275d543cccc760",
+  "fingerprint": "fee26ac0dc945d0bf13719b533b6ba6e3f9c6d3191f9a760e249a02dcb5293e6",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared layout, bilingual navigation, contact and existing consent/visit UI; retain full required public runtime and form checks.",
@@ -20,7 +20,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "85bcf2202783421b22903ac486c994b21c1d5fb0204993a1c3c26133f476a70a",
+      "digest": "64d97d779863b4dfd57f89b804577c125750a70008da2d64d7ec21763118204d",
       "status": "updated",
       "evidence": "Exercise real action controls, dialog focus, anchor order and consent position in the rendered site.",
       "approvedContract": "Desktop Slovak HOME shows centered headline and existing visit modal from fixed navigation and Hero; mobile dock retains current actions without icon on centered visit CTA; EN unchanged.",
@@ -35,6 +35,11 @@
           "scenario": "SK desktop first-arrival consent",
           "before": "Page-width centered consent panel.",
           "after": "Consent panel centers in the remaining content and does not overlap the sidebar; choices/dismissal/backstop are unchanged."
+        },
+        {
+          "scenario": "Desktop submitted visit then independent Contact",
+          "before": "The conversion fixture still assumed an inline receipt and attempted to click Contact behind the open modal.",
+          "after": "After checking receipt and same-record correction, close the visit via its real button, verify focus return, then open Contact with its original real hit target and all map/form assertions."
         }
       ],
       "retained": [

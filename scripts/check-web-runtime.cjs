@@ -2780,6 +2780,12 @@ async function assertConversionPreflight(browser,engine) {
         await modal.waitFor({state:'hidden'});
       }
       if(!paid&&width===1440){
+        if(!en){
+          const heroDialog=page.locator('[data-form-dialog]').filter({has:page.locator('[data-home-hero-desktop-form]')});
+          // The approved desktop enquiry stays open at receipt. Dismiss it
+          // as a visitor would before checking the independent Contact flow.
+          await closeHomeDesktopVisit(page,heroDialog);
+        }
         await openDockContact(page);
         const contact=page.locator('[data-dock-contact]');
         await contact.waitFor();
