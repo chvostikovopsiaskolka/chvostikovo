@@ -31,7 +31,7 @@ export function DaycareIntro({ campaign = false, inHero = false, language = "sk"
             {campaign ? (
               <><span className="daycare-intro__accent">Miesto, ktoré si</span>{" "}<span>váš psík zamiluje</span></>
             ) : (
-              en ? "What is dog daycare?" : <><span className="daycare-intro__line"><span className="daycare-intro__accent">{DAYCARE_TAGLINE_FIRST}</span>{" váš psík za"}</span>{" "}<span className="daycare-intro__line">kamošmi do škôlky</span></>
+              en ? "What is dog daycare?" : "Čo je psia škôlka?"
             )}
           </h2>
         </div>
@@ -52,7 +52,7 @@ export function DaycareIntro({ campaign = false, inHero = false, language = "sk"
           })}
         </ul> : <p data-home-daycare-explanation className="mx-auto mt-3 max-w-[42rem] text-[15px] leading-relaxed text-[#392d36] sm:text-[17px]">
           {en ? <>Chvostíkovo is a <strong>daytime dog daycare in Košice</strong> for medium and large dogs, including puppies. Drop your dog off in the morning and pick them up in the afternoon. Unlike at a dog hotel, dogs don’t stay overnight.</>
-            : <>Chvostíkovo je <strong>denná škôlka v Košiciach</strong> pre stredné a veľké psy vrátane šteniatok. Ráno psíka privediete, popoludní si ho vyzdvihnete. Na rozdiel od psieho hotela u nás neprespáva.</>}
+            : <>Je to <strong>denné stráženie psíkov v kolektíve</strong> pod celodenným dohľadom. V Chvostíkove vítame <strong>stredné a veľké psy vrátane šteniatok</strong>, ktoré si chcú užiť deň s kamošmi bez rodičov. Ráno psíka privediete, popoludní si ho vyzdvihnete. Na rozdiel od psieho hotela u nás psíkovia neprespávajú.</>}
         </p>}
       </div>
     </section>

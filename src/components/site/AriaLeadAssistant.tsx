@@ -609,7 +609,7 @@ export function AriaLeadAssistant({
                       setPricingVisitOpen((v) => !v);
                     }}
                     className="mt-2 flex min-h-11 w-full items-center justify-between rounded-2xl border border-forest/15 bg-white/80 px-3 text-left text-sm font-semibold">
-                    {FIRST_VISIT_QUESTION} <span className="text-coral">{pricingVisitOpen ? "−" : "+"}</span>
+                    {ARIA_QUESTION_LABELS.first_visit} <span className="text-coral">{pricingVisitOpen ? "−" : "+"}</span>
                   </button>
                   {pricingVisitOpen && <div data-aria-first-visit className="mt-2 space-y-2 rounded-2xl bg-white/80 p-3">
                     {FIRST_VISIT_ANSWER.split(/\n+/).filter(Boolean).map((paragraph, i) =>

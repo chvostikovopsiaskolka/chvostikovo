@@ -1113,16 +1113,18 @@ async function assertPublicPricingDesign(page,route,width) {
         style.color==='rgb(167, 65, 8)'&&bounds.width>=15&&Math.abs(bounds.width-bounds.height)<1&&
         row.scrollWidth<=row.clientWidth+1;
     };
+    const puppyRows=[...document.querySelectorAll('[data-puppy-hero-conditions] > li')];
     return {
+      puppy:puppyRows.length===2&&puppyRows.every(valid),
       pricing:inclusions.length===13&&inclusions.every(valid),
       intro:introRows.length===3&&introRows.every(valid),
       conciseIntro:!!intro?.querySelector('[data-home-daycare-explanation]')&&introRows.length===0,
       care:[...document.querySelectorAll('[data-home-care-points] li')].length===3&&[...document.querySelectorAll('[data-home-care-points] li')].every(valid),
-      outside:[...document.querySelectorAll('.daycare-check')].some(mark=>!mark.closest('[data-daycare-included], [data-daycare-intro], [data-home-care-points]')),
+      outside:[...document.querySelectorAll('.daycare-check')].some(mark=>!mark.closest('[data-daycare-included], [data-daycare-intro], [data-home-care-points], [data-puppy-hero-conditions]')),
     };
   });
   const home=route==='/'||route.startsWith('/en/');
-  if(!markers.pricing||(route==='/psia-skolka-kosice/')!==markers.intro||markers.conciseIntro!==home||markers.care!==home||markers.outside)throw Error('Round checks and concise introduction must match the route '+route+' @'+width+': '+JSON.stringify(markers));
+  if(!markers.pricing||(route==='/psia-skolka-pre-steniatka/')!==markers.puppy||(route==='/psia-skolka-kosice/')!==markers.intro||markers.conciseIntro!==home||markers.care!==home||markers.outside)throw Error('Round checks and concise introduction must match the route '+route+' @'+width+': '+JSON.stringify(markers));
   const actual=await section.evaluate(el=>{
     const pass=el.querySelector('.daycare-price-card[data-plan="pass"]'),single=el.querySelector('.daycare-price-card[data-plan="single"]');
     const card=getComputedStyle(pass),amount=getComputedStyle(pass.querySelector('.daycare-price-amount')),ribbon=pass.querySelector('.daycare-price-total > span');
@@ -1239,7 +1241,9 @@ async function assertFirstVisitJourney(browser, engine) {
             return img.getBoundingClientRect().bottom<=text.getBoundingClientRect().top+1&&Math.abs(img.getBoundingClientRect().width-text.getBoundingClientRect().width)<2;
           });
           return {intro:intro.nextElementSibling===enrollment&&intro.querySelector('img').getBoundingClientRect().bottom<=intro.querySelector('h2').getBoundingClientRect().top+1&&
-              intro.querySelector('[data-home-daycare-explanation]')&&!/4 mesiacov|four months|Kde nechať/.test(intro.textContent),
+              intro.querySelector('[data-home-daycare-explanation]')&&!/4 mesiacov|four months|Kde nechať/.test(intro.textContent)&&
+              intro.querySelector('h2').textContent===(en?'What is dog daycare?':'Čo je psia škôlka?')&&
+              (en||['denné stráženie psíkov v kolektíve','pod celodenným dohľadom','stredné a veľké psy vrátane šteniatok','s kamošmi bez rodičov','psíkovia neprespávajú'].every(term=>intro.textContent.includes(term))),
             steps:rounds.length===3&&rounds.every(r=>!!r.querySelector('p strong'))&&/agres|aggress/.test(rounds[1].querySelector('strong').textContent)&&
               enrollment.querySelector('[data-home-visit-paw-trail]').querySelectorAll('svg').length===8&&
               /náročné situácie|difficult situations/.test(enrollment.querySelector('[data-first-visit-step="2"] p').textContent),
@@ -5617,7 +5621,7 @@ async function assertReviewCandidate(browser,engine){
                 throw new Error('Aria pricing cards must be compact FAQ-like rows at ' + width);
               const backgroundLocked = await page.evaluate(() => getComputedStyle(document.documentElement).overflow === 'hidden');
               if (!backgroundLocked) throw new Error('Expanded Aria panel must prevent background scrolling');
-              const visitQuestion = pricingPanel.getByRole('button', { name: 'Ako prebieha zápis psíka?' });
+              const visitQuestion = pricingPanel.getByRole('button', { name: 'Ako prebieha prvá návšteva?' });
               if (await visitQuestion.getAttribute('aria-expanded') !== 'true') await visitQuestion.click();
               await pricingPanel.locator('[data-aria-first-visit]').waitFor({ state: 'visible' });
               if (!await pricingPanel.isVisible()) throw new Error('First visit explanation must not redirect to FAQ');
