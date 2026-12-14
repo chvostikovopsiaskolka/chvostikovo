@@ -1050,6 +1050,11 @@ async function assertArrivalImage(map, expectedLabel='Otvoriť v Google Maps') {
 // poll so a replaced source or link cannot leave a stale Playwright handle.
 async function assertLocalFooterArrivalImage(page, expectedLabel, expectedHref) {
   const selector='footer [data-footer-map]';
+  // Begin loading the offscreen asset with the same stable native centering
+  // as the other footer checks, before the timed readiness check starts.
+  const link=page.locator(selector+' a[data-daycare-arrival-map]');
+  await link.waitFor({state:'visible',timeout:15000});
+  await centerFixtureControl(link);
   const statePage=await page.waitForFunction(({selector,expectedLabel,expectedHref})=>{
     const slots=document.querySelectorAll(selector);
     if(slots.length!==1)return false;
@@ -1060,6 +1065,7 @@ async function assertLocalFooterArrivalImage(page, expectedLabel, expectedHref) 
       link.target!=='_blank'||link.innerText.trim()!==expectedLabel)return false;
     const img=images[0],r=img.getBoundingClientRect();
     const inView=r.width>0&&r.height>0&&r.right>0&&r.left<innerWidth&&r.bottom>0&&r.top<innerHeight;
+    // A long section can reflow after hydration and move the target offscreen.
     if(!inView&&r.width>0&&r.height>0)link.scrollIntoView({block:'center',behavior:'instant'});
     return inView&&img.complete&&img.naturalWidth===1536&&img.naturalHeight===1024;
   },{selector,expectedLabel,expectedHref},{timeout:15000,polling:150}).catch(async cause=>{
@@ -1067,7 +1073,8 @@ async function assertLocalFooterArrivalImage(page, expectedLabel, expectedHref) 
       const link=slot.querySelector('a[data-daycare-arrival-map]'), img=link?.querySelector('img');
       return {ready:document.readyState,iframes:slot.querySelectorAll('iframe').length,
         label:link?.innerText.trim(), href:link?.getAttribute('href'),target:link?.target,
-        src:img?.currentSrc, size:img&&[img.naturalWidth,img.naturalHeight], z:img?.getBoundingClientRect().toJSON()};
+        src:img?.currentSrc, complete:img?.complete, size:img&&[img.naturalWidth,img.naturalHeight],
+        viewport:[innerWidth,innerHeight], z:img?.getBoundingClientRect().toJSON()};
     }),selector);
     throw new Error('Current local footer image/link did not meet the contract: '+JSON.stringify(state),{cause});
   });

@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "520f3389d7c9ddfe898053faef8405d085a5355a",
-  "fingerprint": "232368cedc9e09113be634866d349840421173c41ce7cfe627fa4ac5358ef4dd",
+  "fingerprint": "99b80d84d0deb3987e6e288d6e7ad987baba5e13567c1e1e6bc9d97502c9a34b",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared home navigation, short form and global CSS consumers including HOME/EN/paid routes require the full public runtime fallback and both existing mandatory gates.",
@@ -20,7 +20,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "a921c071ddbf3017ec57e2fc7dfa15be37aa202c01095c32898867b2efea09ff",
+      "digest": "6a8ef6dacaade1301fb26e1ca5844cee8cce2a1e4c363e7e8dceb893c08c2218",
       "status": "updated",
       "evidence": "Browser assertions exercise both desktop sidebars, retained mobile dock and shared form keyboard styles and flow.",
       "approvedContract": "Approved SK sidebar polish and English desktop adoption with localized real destinations. Existing enquiry entry, form transfer, validation, analytics, consent and mobile navigation remain.",
@@ -40,6 +40,11 @@
           "scenario": "Both first-visit cookie panels coexist with fixed desktop sidebar",
           "before": "EN cookie geometry expected a bottom desktop dock; SK already shared its viewport with a sidebar.",
           "after": "Both language panels fit the remaining area without overlapping the active sidebar, and original mobile, first visit consent, close and reload checks remain."
+        },
+        {
+          "scenario": "Lazy local footer map readiness after navigation on a long homepage",
+          "before": "The readiness predicate both scrolled and measured a deferred image in the same polling loop. Chromium timed out even though the follow-up sample showed the correct resource, link and visible geometry.",
+          "after": "Begin loading with the existing native fixture centering before the timed readiness check. Keep recovery if reflow moves the image out of sight and preserve the timeout, single local image, link, localization and dimensions."
         }
       ],
       "retained": [
