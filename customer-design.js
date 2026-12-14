@@ -121,7 +121,7 @@
   }
   function pendingClassmateDog(date) {
     const dog=passportDogV500();
-    if(!dog||state.data?.passport_vaccine_pilot_dog_id!==dog.id)return null;
+    if(!dog||state.data?.passport_classmates_and_name!==true||state.data.passport_vaccine_pilot_dog_id!==dog.id)return null;
     return futureItems().some(row=>row.status==='pending'&&row.can_manage===true&&
       row.reservation_date===date&&Number(row.dog_id)===dog.id)?dog:null;
   }
@@ -1014,7 +1014,7 @@
       <span data-vet-value>—</span>${hasVet?`<input id="passportVet-${key}" name="${key}" type="${type}" required maxlength="${max}" hidden disabled>`:''}</dd></div>`;
     const neutered=dog.neutered==null?'—':dog.neutered?tr('Áno','Yes'):tr('Nie','No');
     const identityFields={
-      name:state.data.passport_vaccine_pilot_dog_id===dog.id?
+      name:state.data.passport_classmates_and_name===true&&state.data.passport_vaccine_pilot_dog_id===dog.id?
         previewField('customer_name','Meno','Name',dog.name,dog.name):field('Meno','Name',dog.name),
       sex:previewField('sex','Pohlavie','Sex',dog.sex==='female'?tr('Fenka','Female'):dog.sex==='male'?tr('Pes','Male'):'—',dog.sex,'select',[['','—'],['female',tr('Fenka','Female')],['male',tr('Pes','Male')]]),
       birth:previewField('birth_date',refined?'Dátum narodenia':'Narodenie','Date of birth',date(dog.birth_date),dog.birth_date,'date'),

@@ -384,7 +384,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    return b.height>=44&&b.left-card.left<22&&b.right<card.left+card.width/2;
  }),'pending cancellation is at the lower left');
  await page.evaluate(image=>{
-   state.data.passport_vaccine_pilot_dog_id=1;
+   state.data.passport_vaccine_pilot_dog_id=1;state.data.passport_classmates_and_name=true;
    state.data.requests[1].can_manage=true;
    const original=window.fetch;
    window.__pendingClassmateCalls=[];
@@ -425,7 +425,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await classmates.getByRole('button',{name:'Zavrieť'}).tap();
  assert(await pendingFriends.evaluate(el=>document.activeElement===el));
  if(capture&&process.env.V535_PROOF)await pendingCard.screenshot({path:process.env.V535_PROOF+'/01-cakajuca-rezervacia.png'});
- await page.evaluate(()=>{delete state.data.passport_vaccine_pilot_dog_id;renderAll();});
+ await page.evaluate(()=>{delete state.data.passport_vaccine_pilot_dog_id;delete state.data.passport_classmates_and_name;renderAll();});
  assert.equal(await pendingFriends.count(),0);
  const bookingFixture=await page.evaluate(()=>{
    const {requests,reservations}=state.data;
@@ -1417,7 +1417,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.deepEqual(await page.evaluate(()=>window.__trialActions),[],'the trial must not call any Portal API');
  await page.evaluate(()=>{
    history.replaceState(null,'','/');
-   state.data.passport_vaccine_pilot_dog_id=1;
+   state.data.passport_vaccine_pilot_dog_id=1;state.data.passport_classmates_and_name=true;
    const original=window.fetch;
    window.fetch=async(url,opts={})=>{
      const body=opts.body&&JSON.parse(opts.body);
@@ -1446,7 +1446,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await tr('#navBooking').tap();
  await tr('#bookingDockDogV485').tap();
  assert.match(await tr('#passportDogDetails').innerText(),/Bella Skúšobná/);
- await page.evaluate(()=>{state.data.dogs[0].name='Bella';delete state.data.passport_vaccine_pilot_dog_id;});
+ await page.evaluate(()=>{state.data.dogs[0].name='Bella';delete state.data.passport_vaccine_pilot_dog_id;delete state.data.passport_classmates_and_name;});
  assert(await page.evaluate(()=>JSON.stringify(state.data.vaccinations)===window.__trialRealVaccines),'practice must not change actual vaccine data');
  assert.deepEqual(await page.evaluate(()=>window.__trialActions.filter(action=>action!=='get_passport_vet')),['save_dog'],'only the intended pilot write was sent');
  await tr('#navBooking').click();

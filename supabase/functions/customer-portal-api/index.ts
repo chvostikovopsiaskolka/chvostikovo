@@ -577,7 +577,7 @@ async function customerBootstrap(user: Json, token: string) {
   return {
     profile,
     dogs,
-    ...(passportDogId ? {passport_vaccine_pilot_dog_id:passportDogId} : {}),
+    ...(passportDogId ? {passport_vaccine_pilot_dog_id:passportDogId,passport_classmates_and_name:true} : {}),
     submissions,
     requests,
     shared_passes_enabled: sharedInfo.enabled === true,

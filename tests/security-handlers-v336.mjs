@@ -142,7 +142,9 @@ assert((await pilot.post(rosterAction)).status>=400);
 assert(!pilot.calls.some(call=>call.url.includes('/reservations?')));
 pilot=bootPilot({user:other,requestUser:other,requestStatus:'approved'});
 r=await pilot.get();assert.equal(r.status,200);
-const approved=(await r.json()).availability.days.find(day=>day.date===visitDate);
+const ordinaryBootstrap=await r.json();
+assert(!Object.hasOwn(ordinaryBootstrap,'passport_classmates_and_name'));
+const approved=ordinaryBootstrap.availability.days.find(day=>day.date===visitDate);
 assert(approved.roster_visible);
 assert(approved.dogs.some(row=>row.dog_id===10&&row.photo_url===null),'ordinary approved continues to show an undecided unlinked name only');
 assert(approved.dogs.some(row=>row.dog_id===8&&/object\/sign/.test(row.photo_url)));
@@ -159,7 +161,9 @@ assert.equal(JSON.parse(mutation.body).customer_name,'Bella Skúšobná');
 assert(!Object.hasOwn(JSON.parse(mutation.body),'name'));
 assert.equal(pilot.data.dog.name,'Evidenčná identita');
 r=await pilot.get();assert.equal(r.status,200);
-assert.equal((await r.json()).dogs[0].name,'Bella Skúšobná','stored alias wins for the actual server pilot after reload');
+const pilotBootstrap=await r.json();
+assert.equal(pilotBootstrap.passport_classmates_and_name,true);
+assert.equal(pilotBootstrap.dogs[0].name,'Bella Skúšobná','stored alias wins for the actual server pilot after reload');
 for(const [change,body] of [[{user:other},save],[{linked:[]},save],[{}, {...save,customer_name:' '}],
   [{}, {...save,customer_name:'a'.repeat(101)}],[{}, {...save,vaccinations:[]}]]){
  pilot=bootPilot(change);assert((await pilot.post(body)).status>=400);
