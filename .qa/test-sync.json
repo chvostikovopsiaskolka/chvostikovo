@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "bfc64570f1a80ef01493b396b16b4d5a0f206be7",
-  "fingerprint": "30a467678546b445ce627402266db6363bd10e15cd4f24e187b3b326c3091868",
+  "fingerprint": "f04e4370a587bd03e9bc881a43cec563730503315339e7efcb1c1478b3f94b94",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Bella-scoped customer-design stylesheet and two existing browser fixtures. Shared entry, app and worker only have normalized release stamps. Keep exact dependency selection and required fallback.",
@@ -147,7 +147,7 @@
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
       "status": "updated",
-      "digest": "2148d06fea03a4dd98b50cb8e454d8d6d547f9203424ee037d5eb6884a5dcd96",
+      "digest": "745b4785d0f01ff86bad71ee5f97c1e661044bd2402acc3e5ff38dd56a7b762a",
       "evidence": "Preserves notch and arrows on a real return from Passport and shows the full settled January title. Verifies shared Overview/Messages paint in both themes, edit-only field fill, 0/100/missing vaccine geometry, compact reservation and pass after removal of the dashed separator.",
       "approvedContract": "14 Dec: Bella-only presentation of pass, sections, messages, Passport fields and vaccine rows. Preserve data, booking, callbacks, authorizations and upload.",
       "securityPreserved": true,
