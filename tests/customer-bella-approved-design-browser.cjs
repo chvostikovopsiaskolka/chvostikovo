@@ -30,8 +30,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
 
  await page.evaluate(()=>{window.__calendarTestNowV442='2026-11-28T08:00:00.000Z';state.data.availability.days=Array.from({length:5},(_,i)=>({date:['2026-11-30','2026-12-01','2026-12-02','2026-12-03','2026-12-04'][i],capacity:11,occupied:[2,7,10,11,0][i],available:[9,4,1,0,11][i],bookings_open:i!==4}));state.data.passes=[{id:81,dog_id:1,status:'active',used_entries:3,total_entries:10,valid_from:'2026-11-03',valid_until:'2026-12-23'}];renderAll();});
 
- const capture=engine===chromium&&process.env.BELLA_SHOT_DIR&&dogs===1&&width===390;
- const modalProof=async(name)=>{if(capture)await page.screenshot({path:process.env.BELLA_SHOT_DIR+'/'+name+'.png',animations:'disabled'});};
+ const capture=engine===chromium&&(process.env.BELLA_SHOT_DIR||process.env.V535_PROOF)&&dogs===1&&width===390;
+ const modalProof=async(name)=>{if(capture&&process.env.BELLA_SHOT_DIR)await page.screenshot({path:process.env.BELLA_SHOT_DIR+'/'+name+'.png',animations:'disabled'});};
  const tr=(selector)=>page.locator(selector);
  const visible=(selector)=>tr(selector).first().waitFor({state:'visible',timeout:4500});
  const cutout=async(selector,tone,side='start')=>{
@@ -270,14 +270,14 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
      gap:bubble.left-photo.right,top:pane.top,pane:pane.height,viewport:innerHeight,safe:field.bottom<dock.top-16,field:field.height};
  });
  assert(geometry.avatar==='0px'&&geometry.wrapper==='rgba(0, 0, 0, 0)'&&geometry.gap>=6&&geometry.top>=17&&geometry.pane<geometry.viewport*0.75&&geometry.safe&&geometry.field>=44,JSON.stringify(geometry));
- if(capture)await page.screenshot({path:process.env.BELLA_SHOT_DIR+'/chat-aria-den.png',animations:'disabled'});
+ if(capture&&process.env.BELLA_SHOT_DIR)await page.screenshot({path:process.env.BELLA_SHOT_DIR+'/chat-aria-den.png',animations:'disabled'});
  await page.evaluate(()=>{window.__calendarTestNowV442='2026-12-09T19:59:00Z';runCustomerHooks('afterRenderMessages')});
  assert.equal(await ariaPresence.innerText(),'Labky na klávesnici');
  await page.evaluate(()=>{window.__calendarTestNowV442='2026-12-09T20:00:00Z';runCustomerHooks('afterRenderMessages')});
  assert.equal(await ariaPresence.innerText(),'Momentálne oddychujem v peliešku');
  assert.match(await tr('#supportMessageThreadV52 [data-bellin-chat-welcome]').innerText(),/Momentálne tu nie som.*Ráno.*ti odpíšem/);
  assert.equal(await tr('#supportMessageBodyV52').isEnabled(),true,'evening status never disables messages');
- if(capture)await page.screenshot({path:process.env.BELLA_SHOT_DIR+'/chat-aria-vecer.png',animations:'disabled'});
+ if(capture&&process.env.BELLA_SHOT_DIR)await page.screenshot({path:process.env.BELLA_SHOT_DIR+'/chat-aria-vecer.png',animations:'disabled'});
  await page.evaluate(()=>{window.__calendarTestNowV442='2026-12-09T08:15:00Z';});
 
  await tr('#supportChatCloseV52').tap();
@@ -381,8 +381,52 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await pendingCard.locator('.design-waiting-friends,.bella-reservation-entry,[data-bella-action=taxi],.bella-booking-action-note').count(),0);
  assert(await pendingCard.locator('[data-bella-action=cancel]').evaluate(button=>{
    const b=button.getBoundingClientRect(),card=button.closest('article').getBoundingClientRect();
-   return b.height>=44&&Math.abs((b.left+b.right-card.left-card.right)/2)<2;
- }),'pending cancellation is centered');
+   return b.height>=44&&b.left-card.left<22&&b.right<card.left+card.width/2;
+ }),'pending cancellation is at the lower left');
+ await page.evaluate(image=>{
+   state.data.passport_vaccine_pilot_dog_id=1;
+   state.data.requests[1].can_manage=true;
+   const original=window.fetch;
+   window.__pendingClassmateCalls=[];
+   window.fetch=async(url,opts={})=>{
+     const body=opts.body&&JSON.parse(opts.body);
+     if(body?.action!=='get_passport_pending_classmates')return original(url,opts);
+     window.__pendingClassmateCalls.push(body);
+     const data=body.photo_dog_id?{image}:{dogs:[{dog_id:95,name:'Testovací spolužiak',has_photo:true}],anonymous_dogs:1};
+     return {ok:true,status:200,text:async()=>JSON.stringify({data})};
+   };
+   renderAll();
+ },'data:image/webp;base64,'+fs.readFileSync('bella-pilot-v450.webp').toString('base64'));
+ await pendingCard.scrollIntoViewIfNeeded();
+ await pendingCard.locator('.design-friend-strip img').waitFor();
+ const pendingStatus=pendingCard.locator('.bella-booking-status');
+ assert(await pendingStatus.evaluate(el=>{
+   const a=el.getBoundingClientRect(),b=el.parentElement.getBoundingClientRect();
+   return Math.abs(a.left+a.right-b.left-b.right)<2&&a.bottom<=el.nextElementSibling.getBoundingClientRect().top
+     &&getComputedStyle(el).backgroundColor==='rgb(255, 240, 193)';
+ }));
+ const pendingFriends=pendingCard.getByRole('button',{name:'Zobraziť spolužiakov'});
+ await pendingFriends.tap();
+ const classmates=tr('#customerDesignModal[data-bella-modal=classmates]');
+ await classmates.locator('.design-roster-row img').waitFor();
+ assert.equal(await classmates.getByRole('heading').innerText(),'Spolužiaci v škôlke');
+ assert.equal(await classmates.locator('.design-roster-row[data-anonymous=true] img').count(),0);
+ const photoFit=await classmates.locator('.design-roster-row img').evaluate(async img=>{
+   await img.decode();const a=img.getBoundingClientRect(),b=img.parentElement.getBoundingClientRect();
+   return {image:a.toJSON(),frame:b.toJSON(),hat:getComputedStyle(img.parentElement,'::after').content,
+     background:getComputedStyle(img.closest('.design-roster-row')).backgroundColor};
+ });
+ assert(Math.abs(photoFit.image.width-photoFit.frame.width)<1&&Math.abs(photoFit.image.height-photoFit.frame.height)<1
+   &&photoFit.hat==='none'&&photoFit.background==='rgba(0, 0, 0, 0)',JSON.stringify(photoFit));
+ assert(await page.evaluate(()=>window.__pendingClassmateCalls.every(body=>body.dog_id===1&&body.date==='2026-12-11')));
+ if(capture&&process.env.V535_PROOF){
+   await classmates.locator('.design-modal-card').screenshot({path:process.env.V535_PROOF+'/02-spoluziaci.png'});
+ }
+ await classmates.getByRole('button',{name:'Zavrieť'}).tap();
+ assert(await pendingFriends.evaluate(el=>document.activeElement===el));
+ if(capture&&process.env.V535_PROOF)await pendingCard.screenshot({path:process.env.V535_PROOF+'/01-cakajuca-rezervacia.png'});
+ await page.evaluate(()=>{delete state.data.passport_vaccine_pilot_dog_id;renderAll();});
+ assert.equal(await pendingFriends.count(),0);
  const bookingFixture=await page.evaluate(()=>{
    const {requests,reservations}=state.data;
    const day=state.data.availability.days.find(day=>day.date==='2026-12-10');
@@ -394,16 +438,16 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    renderAll();
    return {requests,reservations,previousDogs};
  });
- assert.equal(await approvedCard.locator('.design-nearest-head .bella-reservation-entry').innerText(),'1 z 10 vstupov');
+ assert.equal(await approvedCard.locator('.design-nearest-head .bella-reservation-entry').count(),0);
  const singleReservation=await approvedCard.evaluate(card=>{
    const box=el=>el.getBoundingClientRect(),wrap=box(card.parentElement),panel=box(card),header=box(card.querySelector('.design-nearest-head'));
-   const day=box(card.querySelector('.bella-booking-day')),date=box(card.querySelector('.bella-booking-date')),entry=box(card.querySelector('.bella-reservation-entry'));
+   const day=box(card.querySelector('.bella-booking-day')),date=box(card.querySelector('.bella-booking-date'));
    const photos=[...card.querySelectorAll('.design-friend-strip .design-friend-photo')].map(box);
    const cta=box(card.querySelector('.design-friends-inline')),taxi=card.querySelector('[data-bella-action=taxi]'),cancel=card.querySelector('[data-bella-action=cancel]'),taxiFace=getComputedStyle(taxi,'::before');
    const shape=card.querySelector(':scope > .bellin-cutout-shape');
    const actionLabel=document.createRange();actionLabel.selectNode(card.querySelector('.design-friends-inline').firstChild);
    return {width:panel.width,divider:getComputedStyle(card.querySelector('.design-visit-footer')).borderBlockEndWidth,photoCenter:Math.abs((photos[0].left+photos.at(-1).right-panel.left-panel.right)/2),headerHeight:header.height,actionCaptionHeight:card.querySelector('.bella-action-direction')?.getBoundingClientRect().height||0,center:Math.abs(panel.left+panel.width/2-wrap.left-wrap.width/2),dateGap:date.left-day.right,
-     entryFits:entry.right<=header.right&&entry.left>=date.right,photos:photos.map(p=>[p.width,p.height]),
+     dateFits:date.right<=header.right,photos:photos.map(p=>[p.width,p.height]),
      gaps:photos.slice(1).map((p,i)=>p.left-photos[i].right),photoGap:photos[0].top-box(card.querySelector('.design-nearest-head')).bottom,cta:cta.width>=panel.width-23&&cta.top>=Math.max(...photos.map(p=>p.bottom))&&cta.height>=44&&getComputedStyle(card.querySelector('.design-friends-inline'),'::before').content==='none',
      labelGap:actionLabel.getBoundingClientRect().top-Math.max(...photos.map(p=>p.bottom)),
      ordered:box(cancel).right<=box(taxi).left&&!!(cancel.compareDocumentPosition(taxi)&Node.DOCUMENT_POSITION_FOLLOWING),
@@ -414,17 +458,17 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
      opaque:!getComputedStyle(shape.querySelector('path')).fill.includes('rgba'),shadow:getComputedStyle(shape).filter};
  });
  const heightLimit=engine===webkit?120+singleReservation.headerHeight+singleReservation.actionCaptionHeight+Math.max(...singleReservation.photos.map(([,height])=>height)):dogs===1?189:203;
- assert(singleReservation.width<=189&&singleReservation.height<=heightLimit+12&&singleReservation.center<=2&&singleReservation.dateGap<=3&&singleReservation.entryFits,JSON.stringify(singleReservation));
+ assert(singleReservation.width<=189&&singleReservation.height<=heightLimit+12&&singleReservation.center<=2&&singleReservation.dateGap<=3&&singleReservation.dateFits,JSON.stringify(singleReservation));
  assert(singleReservation.photos.length===3&&singleReservation.photos.every(([w,h])=>w>=36&&w===h)&&singleReservation.gaps.every(v=>v>=6&&v<=10)&&singleReservation.cta&&singleReservation.photoCenter<=2&&singleReservation.divider==='1px',JSON.stringify(singleReservation));
  assert(singleReservation.taxi[0]<145&&singleReservation.taxi[1]>=44,JSON.stringify(singleReservation));
  assert(singleReservation.photoGap>=5&&singleReservation.labelGap>=2&&singleReservation.labelGap<=17,JSON.stringify(singleReservation));
  assert.equal(singleReservation.taxi.at(-1),'none','no painted taxi border on the compact overview');
  assert(singleReservation.ordered&&singleReservation.label&&singleReservation.noOverflow&&singleReservation.cancel[0]>=44&&singleReservation.cancel[1]>=44&&singleReservation.cancel[2]==='none'&&singleReservation.cancel[3]==='rgba(0, 0, 0, 0)'&&singleReservation.opaque&&singleReservation.shadow!=='none',JSON.stringify(singleReservation));
  assert.equal((await approvedCard.locator('[data-bella-action=taxi]').innerText()).replace(/\s/g,''),'+Psítaxi');
- assert.match(await approvedCard.locator('.design-friends-inline').innerText(),/Zobraziť škôlkarov/);
+ assert.match(await approvedCard.locator('.design-friends-inline').innerText(),/Zobraziť spolužiakov/);
  assert.equal(await approvedCard.locator('.design-friend-strip img').count(),2,'anonymous classmate has no photo');
  if(process.env.CAR_PROOF)await approvedCard.screenshot({path:process.env.CAR_PROOF+'/single-reservation-'+engine.name()+'-'+dogs+'-'+width+'.png'});
- await approvedCard.getByRole('button',{name:/Zobraziť škôlkarov/}).click();
+ await approvedCard.getByRole('button',{name:/Zobraziť spolužiakov/}).click();
  await visible('#customerDesignModal .design-classmates-v477');
  assert.equal(await tr('#customerDesignModal .design-roster-row[data-anonymous=true] img').count(),0);
  await tr('#customerDesignModal .design-modal-close').click();
@@ -1129,21 +1173,33 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await tr('#passportDogDetails [data-preview-cancel]').click();
  assert.equal(await select.inputValue(),'female','cancel restores the native selection');
  assert(await fields.evaluate(el=>{
-   const tiles=Array.from(el.children),r=tiles.map(t=>t.getBoundingClientRect());
-   return r.length===6&&r.slice(0,3).every((a,i)=>Math.abs(a.x-r[i+3].x)<1&&Math.abs(a.y-r[0].y)<1&&
-     Math.abs(r[i+3].y-r[3].y)<1)&&tiles.every(t=>{
-       const [label,value]=t.children,lh=label.getBoundingClientRect(),vh=value.getBoundingClientRect();
-       return Math.abs(vh.top-lh.bottom-3)<1&&getComputedStyle(t).backgroundImage==='none'&&getComputedStyle(t).backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(t).borderTopWidth==='0px'&&parseFloat(getComputedStyle(label).fontSize)>parseFloat(getComputedStyle(value).fontSize);
-     });
- }),'three even columns, larger labels and one value gap');
+   const tiles=[...el.children],rect=tile=>tile.getBoundingClientRect(),[name,breed,sex,birth,w,n]=tiles.map(rect);
+   return name.right<=breed.left&&breed.right<=sex.left&&Math.abs(breed.top-sex.top)<1&&Math.abs(name.top-breed.top)<1
+     &&birth.left===name.left&&Math.abs(birth.right-sex.right)<1&&w.width<=109&&n.width<=109
+     &&tiles.every(t=>getComputedStyle(t).backgroundImage==='none'&&getComputedStyle(t).backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(t).borderTopWidth==='0px');
+ }),'photo fields align and keep a clean reading state');
  await originalForm.dispose();
  await page.emulateMedia({reducedMotion:'no-preference'});
  assert(await tr('#customerPassportV500 .passport-contact').evaluate(el=>Math.abs(el.getBoundingClientRect().width-el.previousElementSibling.getBoundingClientRect().width)<1));
  assert.equal(await tr('#customerPassportV500 .passport-contact h3 svg').count(),1);
  const owner=tr('#passportOwnerDetails');
  assert(await owner.evaluate(e=>e.open));
- await owner.locator('summary').click();assert.equal(await owner.locator('dl').isVisible(),false);
- await owner.locator('summary').click();assert.equal(await owner.locator('dl').isVisible(),true);
+ await owner.locator('summary').click();assert.equal(await owner.locator('[data-passport-owner-read]').isVisible(),false);
+ await owner.locator('summary').click();assert.equal(await owner.locator('[data-passport-owner-read]').isVisible(),true);
+ const editOwner=owner.getByRole('button',{name:'Upraviť meno a telefón'});
+ await editOwner.tap();
+ assert.equal(await owner.locator('input:focus').count(),0,'opening contact edit does not request the keyboard');
+ assert.equal(await owner.locator('input[type=email]').count(),0);
+ assert(await owner.locator('.passport-owner-email').isVisible());
+ const ownerCancel=owner.getByRole('button',{name:'Zrušiť'});
+ await ownerCancel.focus();
+ await page.keyboard.press('Tab');
+ await page.keyboard.press('Tab');
+ assert(await owner.locator('#passportOwnerForm [name=full_name]').evaluate(el=>el===document.activeElement));
+ await owner.locator('#passportOwnerForm [name=full_name]').fill('Neuložené meno');
+ await ownerCancel.tap();
+ assert(await editOwner.evaluate(el=>document.activeElement===el));
+ assert.doesNotMatch(await owner.innerText(),/Neuložené meno/);
  assert.equal(await owner.locator('dl>div').nth(1).evaluate(e=>getComputedStyle(e).borderTopLeftRadius),'0px');
 
  await tr('#customerPassportV500 .passport-photo img').evaluate(img=>img.decode());
@@ -1255,7 +1311,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
 
  assert.equal(await tr('#customerPassportPageV500').count(),0);
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
- if(capture){
+ if(capture&&process.env.BELLA_SHOT_DIR){
   await page.evaluate(()=>document.fonts.ready);
   await page.screenshot({path:process.env.BELLA_SHOT_DIR+'/'+engine.name()+'-home.png',fullPage:true});
   await tr('#bookingDockDogV485').click();await visible('#customerPassportPageV500');
@@ -1358,8 +1414,41 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await tr('#navBooking').click();
  await tr('#bookingDockDogV485').click();
  assert.equal(await vet.locator('[data-vet-value]').first().textContent(),'Testovacia ambulancia');
- assert(await page.evaluate(()=>JSON.stringify(state.data.vaccinations)===window.__trialRealVaccines),'practice must not change actual vaccine data');
  assert.deepEqual(await page.evaluate(()=>window.__trialActions),[],'the trial must not call any Portal API');
+ await page.evaluate(()=>{
+   history.replaceState(null,'','/');
+   state.data.passport_vaccine_pilot_dog_id=1;
+   const original=window.fetch;
+   window.fetch=async(url,opts={})=>{
+     const body=opts.body&&JSON.parse(opts.body);
+     if(body?.action!=='save_dog')return original(url,opts);
+     window.__savedDogName=body;
+     return {ok:true,status:200,text:async()=>JSON.stringify({data:{dog_id:1,customer_name:body.customer_name}})};
+   };
+ });
+ await tr('#navBooking').tap();
+ await tr('#bookingDockDogV485').tap();
+ await tr('[data-passport-action=details]').tap();
+ const dogName=tr('#passportPreview-customer_name');
+ await dogName.fill('Bella Skúšobná');
+ assert(await tr('#passportPreview-birth_date').evaluate(el=>{
+   const a=el.getBoundingClientRect(),label=el.closest('dd').previousElementSibling.getBoundingClientRect();
+   return a.height>=44&&label.right<a.left&&label.top<a.bottom&&getComputedStyle(el).backgroundColor==='rgb(240, 237, 240)';
+ }));
+ if(capture&&process.env.V535_PROOF)await tr('#passportDogDetails .passport-identity').screenshot({path:process.env.V535_PROOF+'/03-uprava-preukazu.png'});
+ await tr('#passportDogDetails').getByRole('button',{name:'Uložiť'}).tap();
+ await page.waitForFunction(()=>state.data.dogs[0].name==='Bella Skúšobná');
+ assert.deepEqual(await page.evaluate(()=>[window.__savedDogName.dog_id,window.__savedDogName.dog_name,window.__savedDogName.customer_name]),[1,'Bella','Bella Skúšobná']);
+ await page.evaluate(()=>{
+   state.data={...state.data,dogs:state.data.dogs.map(dog=>dog.id===1?{...dog,name:window.__savedDogName.customer_name}:dog)};
+   renderAll();
+ });
+ await tr('#navBooking').tap();
+ await tr('#bookingDockDogV485').tap();
+ assert.match(await tr('#passportDogDetails').innerText(),/Bella Skúšobná/);
+ await page.evaluate(()=>{state.data.dogs[0].name='Bella';delete state.data.passport_vaccine_pilot_dog_id;});
+ assert(await page.evaluate(()=>JSON.stringify(state.data.vaccinations)===window.__trialRealVaccines),'practice must not change actual vaccine data');
+ assert.deepEqual(await page.evaluate(()=>window.__trialActions.filter(action=>action!=='get_passport_vet')),['save_dog'],'only the intended pilot write was sent');
  await tr('#navBooking').click();
  await tr('#bookingDockSettingsV485').click();
  await visible('#bookingDockMenuV485[data-bella-menu]');

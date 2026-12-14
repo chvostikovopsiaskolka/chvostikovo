@@ -42,7 +42,9 @@
   }
   function closeModal() {
     const resolve=cancellationResolveV326;cancellationResolveV326=null;resolve?.(null);
-    byId('customerDesignModal')?.classList.add('hidden'); rosterDate = null;
+    const modal=byId('customerDesignModal');
+    if(modal?.dataset.bellaModal==='classmates')byId('customerDesignModalBody').replaceChildren();
+    modal?.classList.add('hidden'); rosterDate = null;
     document.documentElement.classList.remove('design-modal-open');
     if (modalReturn?.isConnected) modalReturn.focus({preventScroll:true});
   }
@@ -117,6 +119,76 @@
   function approvedForDate(date) {
     return futureItems().some(r => r.reservation_date === date && r.status === 'approved' && state.data.dogs.some(d => Number(d.id) === Number(r.dog_id)));
   }
+  function pendingClassmateDog(date) {
+    const dog=passportDogV500();
+    if(!dog||state.data?.passport_vaccine_pilot_dog_id!==dog.id)return null;
+    return futureItems().some(row=>row.status==='pending'&&row.can_manage===true&&
+      row.reservation_date===date&&Number(row.dog_id)===dog.id)?dog:null;
+  }
+  async function pendingClassmates(date,preview,onRows){
+    const dog=pendingClassmateDog(date),snapshot=state.data,owner=bellaAccountV450();
+    if(!dog)return;
+    const current=()=>state.data===snapshot&&bellaAccountV450()===owner&&!!pendingClassmateDog(date);
+    const request={action:'get_passport_pending_classmates',dog_id:dog.id,date};
+    try {
+      const result=await api({...request,preview});
+      if(!current())return;
+      const dogs=Array.isArray(result?.data?.dogs)?result.data.dogs.filter(row=>!snapshot.dogs.some(own=>Number(own.id)===Number(row.dog_id))):[];
+      const anonymous=Math.max(0,Number(result?.data?.anonymous_dogs)||0);
+      const rows=[...dogs,...Array.from({length:Math.min(anonymous,preview?3:30)},(_,i)=>({
+        name:passportCopyV500('Prihlásený spolužiak','Daycare classmate'),anonymous:true,key:'anonymous-'+i,
+      }))].slice(0,preview?3:Infinity);
+      if(onRows(rows)===false)return;
+      const photos=rows.filter(row=>row.has_photo);
+      for(let offset=0;offset<photos.length&&current();offset+=3){
+        await Promise.all(photos.slice(offset,offset+3).map(async row=>{
+          try {
+            const image=(await api({...request,photo_dog_id:row.dog_id}))?.data?.image;
+            if(current()&&typeof image==='string'&&/^data:image\/(?:jpeg|png|webp);base64,/.test(image)){
+              row.photo_url=image;
+              row.photo_updated_at='pending-photo-'+row.dog_id;
+            }
+          }catch{}
+        }));
+        if(current()&&onRows(rows)===false)return;
+      }
+    } catch {
+      if(current())onRows(null);
+    }
+  }
+  let pendingModalSnapshot=null;
+  function refreshClassmateModal(){
+    if(!rosterDate)return;
+    if(approvedForDate(rosterDate)){openFriends(rosterDate);return;}
+    if(!pendingClassmateDog(rosterDate)){closeModal();return;}
+    if(state.data!==pendingModalSnapshot)openPendingClassmates(rosterDate);
+  }
+  function openPendingClassmates(date,button){
+    if(!pendingClassmateDog(date))return;
+    pendingModalSnapshot=state.data;
+    const generation=++friendOpenGenerationV404;
+    openFriends(date,[],true);
+    if(button)modalReturn=button;
+    void pendingClassmates(date,false,rows=>{
+      if(generation!==friendOpenGenerationV404||rosterDate!==date)return false;
+      openFriends(date,rows);
+    });
+  }
+  const pendingCardObserver=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
+    for(const entry of entries){
+      const card=entry.target;
+      if(!entry.isIntersecting&&card.isConnected)continue;
+      pendingCardObserver.unobserve(card);
+      if(!card.isConnected||card.dataset.status!=='pending')continue;
+      paintPendingCard(card);
+    }
+  }):null;
+  function paintPendingCard(card){
+    void pendingClassmates(card.dataset.visitDate,true,rows=>{
+      if(!card.isConnected||card.dataset.status!=='pending'||!card.hasAttribute('data-pending-roster'))return false;
+      reconcilePhotos(card.querySelector('.design-friend-strip'),rows||[]);
+    });
+  }
   function friends(date) {
     if (!approvedForDate(date)) return [];
     const day = state.data?.availability?.days?.find(d => d.date === date);
@@ -160,10 +232,10 @@
   }
   let friendOpenGenerationV404=0;
   async function openFriendsPreparedV404(date,button) {
-    if(!approvedForDate(date))return;
+    if(!approvedForDate(date)){openPendingClassmates(date,button);return;}
     const generation=++friendOpenGenerationV404,owner=state.session?.user?.id;
     const urls=[...new Set(friends(date).map(d=>d.photo_url).filter(Boolean))].slice(0,12);
-    if(!urls.length){openFriends(date);return;}
+    if(!urls.length){openFriends(date);if(passportDogV500()&&button)modalReturn=button;return;}
     const original=button?.innerHTML;
     if(button){button.disabled=true;button.setAttribute('aria-busy','true');button.textContent='Načítavam fotografie…';}
     try{
@@ -180,18 +252,30 @@
         }))),
         new Promise(resolve=>setTimeout(resolve,3400))
       ]);
-      if(generation===friendOpenGenerationV404&&state.session?.user?.id===owner&&approvedForDate(date))openFriends(date);
+      if(generation===friendOpenGenerationV404&&state.session?.user?.id===owner&&approvedForDate(date)){
+        openFriends(date);if(passportDogV500()&&button)modalReturn=button;
+      }
     }finally{
       if(button?.isConnected){button.disabled=false;button.removeAttribute('aria-busy');button.innerHTML=original;}
     }
   }
-  function openFriends(date) {
-    if (!approvedForDate(date)) return;
+  function openFriends(date,pendingRows,loading=false) {
+    if (!approvedForDate(date) && !pendingClassmateDog(date)) return;
+    const pilot=!!passportDogV500(),tr=passportCopyV500;
     const updating=rosterDate===date&&!byId('customerDesignModal')?.classList.contains('hidden');
-    if(!updating)showModal('Spolužiaci v škôlke', skDay(date)+' '+skDate(date),selectedDog()?.sex!=='male'); rosterDate=date;
+    if(!updating)showModal(pilot?tr('Spolužiaci v škôlke','Daycare classmates'):'Spolužiaci v škôlke',
+      skDay(date)+' '+skDate(date),selectedDog()?.sex!=='male',false,pilot?'classmates':'');
+    rosterDate=date;
+    if(pilot)byId('customerDesignModal').querySelector('.design-modal-close').setAttribute('aria-label',tr('Zavrieť','Close'));
     const body=byId('customerDesignModalBody'); if(!updating)body.replaceChildren();body.classList.add('design-classmates-v477');
-    const rows=friends(date);
-    if(!rows.length){body.textContent='Zatiaľ tu nie sú ďalší spolužiaci.';return;}
+    const rows=pendingRows===undefined?friends(date):pendingRows;
+    if(!rows?.length){
+      const message=document.createElement('p');message.setAttribute('role','status');
+      message.textContent=loading?tr('Načítavam spolužiakov…','Loading classmates…'):
+        rows===null?tr('Spolužiaci teraz nie sú k dispozícii.','Classmates are unavailable right now.'):
+        pilot?tr('Zatiaľ tu nie sú ďalší spolužiaci.','No other classmates yet.'):'Zatiaľ tu nie sú ďalší spolužiaci.';
+      body.replaceChildren(message);return;
+    }
     body.querySelector('p')?.remove();
     const wanted=new Set(rows.map(d=>String(d.dog_id||d.key||d.name)));
     [...body.children].forEach(row=>{if(!wanted.has(row.dataset.rosterKey))row.remove();});
@@ -665,7 +749,7 @@
   function passportEditFields(root,dog,mode){
     const tr=passportCopyV500, section=root.querySelector('.passport-contact');
     if(!section||section.querySelector('form'))return;
-    const viewer=[...section.querySelectorAll('dl')];
+    const viewer=section.querySelector('[data-passport-owner-read]');
     const editButton=section.querySelector('.passport-edit');
     const form=document.createElement('form');form.className='passport-inline-form';form.id='passportOwnerForm';
     const profile=state.data.profile||{};
@@ -688,9 +772,9 @@
     const message=document.createElement('p');message.setAttribute('role','status');
     form.append(message);
     const account=bellaAccountV450(),current=()=>root.isConnected&&account===bellaAccountV450()&&passportDogV500()?.id===dog.id;
-    const restore=()=>{form.remove();actions.hidden=true;for(const el of viewer)el.hidden=false;editButton.hidden=false;editButton.focus({preventScroll:true});};
-    cancel.onclick=restore;actions.hidden=false;editButton.hidden=true;for(const el of viewer)el.hidden=true;section.append(form);
-    grid.querySelector('input,select')?.focus({preventScroll:true});
+    const restore=()=>{form.remove();actions.hidden=true;viewer.hidden=false;editButton.hidden=false;editButton.focus({preventScroll:true});};
+    cancel.onclick=restore;actions.hidden=false;editButton.hidden=true;viewer.hidden=true;viewer.before(form);
+    cancel.focus({preventScroll:true});
     form.onsubmit=async event=>{
       event.preventDefault();if(!current()||save.disabled)return;
       const inputs=Object.fromEntries(new FormData(form)),v=key=>String(inputs[key]||'').trim();
@@ -739,6 +823,9 @@
       event.preventDefault();
       if(!current()||save.disabled||form.dataset.editing!=='true')return;
       const inputs=new FormData(form),v=key=>String(inputs.get(key)||'').trim();
+      if(inputs.has('customer_name')&&!v('customer_name')){
+        message.textContent=tr('Zadajte meno psíka.','Enter the dog’s name.');return;
+      }
       if(!v('birth_date')||!v('breed')||!v('sex')){
         message.textContent=tr('Doplňte dátum narodenia, plemeno a pohlavie psíka.','Enter birth date, breed and sex.');return;
       }
@@ -746,14 +833,18 @@
       if((weightText&&(!/^\d+(?:\.\d+)?$/.test(weightText)||weight<.1||weight>150))||v('birth_date')>bratislavaToday()){
         message.textContent=tr('Skontrolujte dátum narodenia a váhu (0,1 až 150 kg).','Check birth date and weight (0.1 to 150 kg).');return;
       }
-      const body={action:'save_dog',dog_id:dog.id,dog_name:passportDogV500().name,birth_date:v('birth_date'),age_text:dogAgeText(v('birth_date'))||'',breed:v('breed'),weight_kg:weight,sex:v('sex'),neutered:v('neutered')===''?null:v('neutered')==='true',allergies:v('allergies'),temperament:v('temperament'),care_fields_version:2};
+      const body={action:'save_dog',dog_id:dog.id,dog_name:passportDogV500().name,
+        ...(inputs.has('customer_name')?{customer_name:v('customer_name')} : {}),birth_date:v('birth_date'),age_text:dogAgeText(v('birth_date'))||'',breed:v('breed'),weight_kg:weight,sex:v('sex'),neutered:v('neutered')===''?null:v('neutered')==='true',allergies:v('allergies'),temperament:v('temperament'),care_fields_version:2};
       save.disabled=cancel.disabled=true;
       try{
         customerMutationRevisionV145++;
-        await api(body);
+        const result=await api(body);
         if(!current())return;
-        Object.assign(passportDogV500(),{birth_date:body.birth_date,age_text:body.age_text,breed:body.breed,weight_kg:body.weight_kg,sex:body.sex,neutered:body.neutered,allergies:body.allergies,temperament:body.temperament});
+        const customerName=result?.data?.customer_name;
+        if(inputs.has('customer_name')&&typeof customerName!=='string')throw new Error(tr('Meno sa nepodarilo uložiť.','The name could not be saved.'));
+        Object.assign(passportDogV500(),{...(customerName?{name:customerName,customer_name:customerName}:{}),birth_date:body.birth_date,age_text:body.age_text,breed:body.breed,weight_kg:body.weight_kg,sex:body.sex,neutered:body.neutered,allergies:body.allergies,temperament:body.temperament});
         const scroll=byId('customerPassportPageV500')?.scrollTop||0;
+        if(customerName)renderDog();
         closePassportV500(false);openPassportV500();
         const page=byId('customerPassportPageV500');if(page)page.scrollTop=scroll;
         page?.querySelector('[data-passport-action=details]')?.focus({preventScroll:true});
@@ -908,12 +999,13 @@
         <button type="submit" class="passport-edit" form="${form}" ${kind==='vet'?'data-vet-save':''} aria-label="${tr('Uložiť','Save')}" title="${tr('Uložiť','Save')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button>
       </div>`;
     const field=(sk,en,value)=>`<div><dt>${tr(sk,en)}</dt><dd>${txt(value)}</dd></div>`;
+    const dogOutline='<svg class="passport-dog-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 6 4.7 4.8 2.8 9.5a3 3 0 0 0 3.5 3.6L7 12m9.5-6 2.8-1.2 1.9 4.7a3 3 0 0 1-3.5 3.6L17 12M6.5 11.5v3.2a5.5 5.5 0 0 0 11 0v-3.2a5.5 5.5 0 0 0-11 0ZM9.1 12h.1m5.6 0h.1M11 15h2l-1 1z"/></svg>';
     const compactChevron='<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg>';
     const previewField=(key,sk,en,value,raw,type='text',options=[])=>{
       const label=tr(sk,en),id='passportPreview-'+key,safe=esc(String(raw??''));
       const editor=type==='select'?`<select id="${id}" name="${key}" disabled>${options.map(([val,copy])=>`<option value="${val}" ${String(raw??'')===val?'selected':''}>${esc(copy)}</option>`).join('')}</select>`:
         type==='textarea'?`<textarea id="${id}" name="${key}" rows="2" maxlength="3000" disabled>${safe}</textarea>`:
-        `<input id="${id}" name="${key}" type="${type}" value="${safe}" ${key==='weight_kg'?'inputmode="decimal"':''} ${type==='date'?'max="'+bratislavaToday()+'"':'maxlength="150"'} disabled>`;
+        `<input id="${id}" name="${key}" type="${type}" value="${safe}" ${key==='weight_kg'?'inputmode="decimal"':''} ${type==='date'?'max="'+bratislavaToday()+'"':key==='customer_name'?'required maxlength="100"':'maxlength="150"'} disabled>`;
       const inlineSelect=refined&&type==='select';
       const presentation=inlineSelect?`<span class="passport-select-face" aria-hidden="true"><span data-preview-selected>${txt(value)}</span>${compactChevron}</span>`:'';
       return `<div class="passport-preview-data-tile"${inlineSelect?' data-passport-inline-select':''}><dt><label for="${id}">${label}</label></dt><dd><span data-preview-read>${txt(value)}</span><span class="passport-preview-field" data-preview-edit hidden>${type==='date'?'<span data-preview-date-label aria-hidden="true">'+txt(value)+'</span>':''}${presentation}${editor}</span></dd></div>`;
@@ -922,7 +1014,8 @@
       <span data-vet-value>—</span>${hasVet?`<input id="passportVet-${key}" name="${key}" type="${type}" required maxlength="${max}" hidden disabled>`:''}</dd></div>`;
     const neutered=dog.neutered==null?'—':dog.neutered?tr('Áno','Yes'):tr('Nie','No');
     const identityFields={
-      name:field('Meno','Name',dog.name),
+      name:state.data.passport_vaccine_pilot_dog_id===dog.id?
+        previewField('customer_name','Meno','Name',dog.name,dog.name):field('Meno','Name',dog.name),
       sex:previewField('sex','Pohlavie','Sex',dog.sex==='female'?tr('Fenka','Female'):dog.sex==='male'?tr('Pes','Male'):'—',dog.sex,'select',[['','—'],['female',tr('Fenka','Female')],['male',tr('Pes','Male')]]),
       birth:previewField('birth_date',refined?'Dátum narodenia':'Narodenie','Date of birth',date(dog.birth_date),dog.birth_date,'date'),
       weight:previewField('weight_kg','Váha','Weight',dog.weight_kg==null?'':dog.weight_kg+' kg',dog.weight_kg),
@@ -934,7 +1027,7 @@
       ${trial?`<aside class="passport-trial-note" data-passport-trial><strong>${tr('Skúšobný preukaz Belly','Bella’s practice record')}</strong><small>${tr('Očkovania a veterinár sú nanečisto. Zmeny ostanú v tomto náhľade do obnovenia stránky.','Vaccinations and vet details are for practice. Changes last until the page is refreshed.')}</small></aside>`:''}
       <form id="passportDogDetails" class="passport-identity-preview-form">
         <div class="passport-identity">
-          <div class="passport-details-heading"><h3 id="passportDetailsHeadingV512">${tr('Údaje psíka','Dog details')}</h3>${edit('details','Upraviť údaje psíka','Edit dog details')}${headerActions('dog','passportDogDetails','data-preview-edit')}</div>
+          <div class="passport-details-heading"><h3 id="passportDetailsHeadingV512">${dogOutline}${tr('Údaje psíka','Dog details')}</h3>${edit('details','Upraviť údaje psíka','Edit dog details')}${headerActions('dog','passportDogDetails','data-preview-edit')}</div>
           <div class="passport-portrait"><div class="passport-photo"></div></div>
           <div class="passport-portrait-tools">
             <div class="passport-preview-photo-control" data-preview-edit hidden>
@@ -958,8 +1051,11 @@
           <p role="status"></p></form>
       </section>
       <details id="passportOwnerDetails" class="passport-contact"${refined?'':' open'}><summary><h3><strong><svg class="passport-owner-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.1"/><path d="M5.5 20v-1.6a5.8 5.8 0 0 1 5.8-5.8h1.4a5.8 5.8 0 0 1 5.8 5.8V20"/></svg>${tr('Kontaktné údaje majiteľa','Owner contact details')}</strong></h3></summary>
-        <div class="passport-heading">${edit('contact','Upraviť meno a telefón','Edit name and phone')}${headerActions('contact','passportOwnerForm','')}</div>
-        <dl>${field('Meno','Name',profile.full_name)}${field('Telefón','Phone',profile.phone)}${field('E-mail','Email',state.session?.user?.email)}</dl>
+        <div class="passport-owner-fields">
+          <div class="passport-heading">${edit('contact','Upraviť meno a telefón','Edit name and phone')}${headerActions('contact','passportOwnerForm','')}</div>
+          <dl data-passport-owner-read>${field('Meno','Name',profile.full_name)}${field('Telefón','Phone',profile.phone)}</dl>
+          <dl class="passport-owner-email">${field('E-mail','Email',state.session?.user?.email)}</dl>
+        </div>
       </details>
       <section id="customerPassportVaccinesV501"><h3>${tr('Očkovania','Vaccinations')}</h3><div class="bellin-vaccine-carousel" role="region" aria-label="${tr('Očkovania','Vaccinations')}" tabindex="0">${entries.map(entry=>{
         const {key,until,meter,tone}=entry;
@@ -2006,16 +2102,20 @@
           carousel.scrollLeft=cards[Math.max(0,Math.min(next,cards.length-1))].offsetLeft-origin;
         };
       }else if(!pilot||list)carousel.onkeydown=null;
-      [...carousel.children].forEach(card=>{if(!dates.includes(card.dataset.visitDate))card.remove();});
+      [...carousel.children].forEach(card=>{if(!dates.includes(card.dataset.visitDate)){pendingCardObserver?.unobserve(card);card.remove();}});
       dates.forEach((date,i)=>{
         const approved=approvedForDate(date),pending=all.some(r=>r.reservation_date===date&&r.status==='pending'),status=approved?'approved':pending?'pending':'rejected';
+        const pendingRoster=pilot&&status==='pending'&&!!pendingClassmateDog(date);
+        const hasRoster=approved||pendingRoster;
         let card=[...carousel.children].find(n=>n.dataset.visitDate===date);
         if(!card){card=document.createElement('article');card.className='design-visit-card';card.dataset.visitDate=date;}
         const locale=document.documentElement.lang;
-        if(card.dataset.status!==status||card.hasAttribute('data-bella-card')!==pilot||(pilot&&(card.dataset.bellaList!==String(list)||card.dataset.bellaLocale!==locale))){
+        if(card.dataset.status!==status||card.hasAttribute('data-bella-card')!==pilot||(pilot&&(card.dataset.bellaList!==String(list)||card.dataset.bellaLocale!==locale||card.hasAttribute('data-pending-roster')!==pendingRoster))){
           if(pilot){card.dataset.bellaList=String(list);card.dataset.bellaLocale=locale;}
+          card.toggleAttribute('data-pending-roster',pendingRoster);
+          card.pendingSnapshot=null;
           card.dataset.status=status;card.toggleAttribute('data-bella-card',pilot);
-          card.innerHTML=`<div class="design-nearest-head">${icon('calendar')}<strong><span class="design-visit-label"></span>${esc(skDay(date).slice(0,2).toLowerCase())} ${esc(skDate(date).replace(/\s*20\d{2}$/, ''))}</strong><button type="button" class="design-visit-edit" aria-label="Upraviť rezerváciu na ${esc(skDate(date))}"><span aria-hidden="true">✎</span> Upraviť</button>${approved?'<span class="design-approved" aria-label="Schválená">✓</span>':status==='pending'?'<span class="design-visit-status pending" aria-label="Čaká na schválenie" title="Čaká na schválenie">?</span>':'<span class="design-visit-status rejected" aria-label="Zamietnutá" title="Zamietnutá">×</span>'}</div>${approved?'<div class="design-friends-line"><div class="design-friend-strip"></div></div>':`<p class="design-waiting-friends">${status==='pending'?'Čaká na schválenie. Spolužiakov uvidíte po schválení rezervácie.':'Rezervácia bola zamietnutá.'}</p>`}<div class="design-visit-footer"><div class="design-visit-entries"></div>${approved?'<button type="button" class="design-friends-button design-friends-inline">Zobraziť spolužiakov v škôlke <span aria-hidden="true">›</span></button>':''}</div>`;
+          card.innerHTML=`<div class="design-nearest-head">${icon('calendar')}<strong><span class="design-visit-label"></span>${esc(skDay(date).slice(0,2).toLowerCase())} ${esc(skDate(date).replace(/\s*20\d{2}$/, ''))}</strong><button type="button" class="design-visit-edit" aria-label="Upraviť rezerváciu na ${esc(skDate(date))}"><span aria-hidden="true">✎</span> Upraviť</button>${approved?'<span class="design-approved" aria-label="Schválená">✓</span>':status==='pending'?'<span class="design-visit-status pending" aria-label="Čaká na schválenie" title="Čaká na schválenie">?</span>':'<span class="design-visit-status rejected" aria-label="Zamietnutá" title="Zamietnutá">×</span>'}</div>${hasRoster?'<div class="design-friends-line"><div class="design-friend-strip"></div></div>':`<p class="design-waiting-friends">${status==='pending'?'Čaká na schválenie. Spolužiakov uvidíte po schválení rezervácie.':'Rezervácia bola zamietnutá.'}</p>`}<div class="design-visit-footer"><div class="design-visit-entries"></div>${hasRoster?'<button type="button" class="design-friends-button design-friends-inline">Zobraziť spolužiakov v škôlke <span aria-hidden="true">›</span></button>':''}</div>`;
           if(pilot){
             const tr=passportCopyV500,head=card.querySelector('.design-nearest-head');
             head.querySelector('svg')?.remove();
@@ -2027,7 +2127,9 @@
             head.querySelector('.design-approved,.design-visit-status')?.remove();
             const statusName=document.createElement('span');statusName.className='bella-booking-status';
             statusName.textContent=approved?tr('Schválená','Confirmed'):status==='pending'?tr('Čaká na schválenie','Awaiting approval'):tr('Zamietnutá','Declined');
-            if(list)dateLabel.after(statusName);else{
+            if(status==='pending')head.after(statusName);
+            else if(list)dateLabel.after(statusName);
+            else{
               head.append(card.querySelector('.design-visit-entries'));
               card.append(statusName);
             }
@@ -2040,10 +2142,10 @@
             const edit=head.querySelector('.design-visit-edit');edit.innerHTML='<span class="bella-edit-label"><span>'+tr('Upraviť','Edit')+'</span>'+bellaArrow+'</span>';
             const directions=document.createElement('div');directions.className='bella-booking-directions';directions.hidden=true;head.append(directions);
           }
-          if(approved){
+          if(hasRoster){
             const roster=card.querySelector('.design-friends-button');
             if(pilot){
-              roster.textContent=passportCopyV500(list?'Zobraziť spolužiakov':'Zobraziť škôlkarov','View classmates');
+              roster.textContent=passportCopyV500('Zobraziť spolužiakov','View classmates');
               if(!list){
                 const arrow=document.createElement('span');arrow.setAttribute('aria-hidden','true');arrow.textContent='›';roster.append(arrow);
               }
@@ -2065,11 +2167,10 @@
             pickup_dropoff:tr('S odvozom do/zo škôlky','Round-trip transport')
           })[row.taxi_mode]:'';
           if(taxi)directions.push((multi&&dog?dog.name+' · ':'')+taxi);
+          if(pilot&&number>0&&total>=number)return '';
           if(pilot&&!list){
             if(row.status!=='approved')return '';
-            const count=number>0&&total>=number
-              ?tr(number+' z '+total+' vstupov',number+' of '+total+' visits')
-              :({'Jednorazový vstup':tr('Jednorazový vstup','Single visit'),'Bezplatný vstup':tr('Bezplatný vstup','Free visit'),'Vstup z permanentky':tr('Vstup z permanentky','Pass visit')})[label];
+            const count=({'Jednorazový vstup':tr('Jednorazový vstup','Single visit'),'Bezplatný vstup':tr('Bezplatný vstup','Free visit'),'Vstup z permanentky':tr('Vstup z permanentky','Pass visit')})[label];
             if(!count)return '';
             const title=multi&&dog?dog.name+' · '+count:count;
             return '<span class="bella-reservation-entry" title="'+esc(title)+'">'+esc(count)+'</span>';
@@ -2107,6 +2208,10 @@
           let empty=card.querySelector('.design-no-friends');
           if(!rows.length&&!empty){empty=document.createElement('p');empty.className='design-no-friends';empty.textContent='Zatiaľ sa neprihlásil žiaden spolužiak.';strip.after(empty);}
           if(rows.length)empty?.remove();
+        }else if(pendingRoster&&card.pendingSnapshot!==state.data){
+          card.pendingSnapshot=state.data;
+          card.querySelector('.design-friend-strip').replaceChildren();
+          if(pendingCardObserver)pendingCardObserver.observe(card);else paintPendingCard(card);
         }
 
       });
@@ -2197,7 +2302,7 @@
     const nav=byId('navBooking');if(nav){const label=nav.querySelector(':scope > span:last-child');if(label)label.textContent='Prehľad';}
     ticket();vaccineRenewalCardV470();nearest();
     winterDecorationV479(profile,'overview');
-    if(rosterDate){if(approvedForDate(rosterDate))openFriends(rosterDate);else closeModal();}
+    refreshClassmateModal();
   }
   function reservationPresentationV360(root,preview=false){
     root?.querySelectorAll('.reserved-roster-v37').forEach(details=>{const card=details.closest('[data-date]'),date=card?.dataset.date;if(!date||(!preview&&!approvedForDate(date)))return;const button=document.createElement('button');button.type='button';button.className='design-carousel-friends';button.textContent='Pozrite si spolužiakov v škôlke ›';if(!preview)button.addEventListener('click',()=>openFriends(date));details.replaceWith(button);});
@@ -2446,7 +2551,7 @@
   customerHooks.afterRenderDog.push(layout);customerHooks.afterRenderPassSummary.push(layout);customerHooks.afterBootstrap.push(layout);
   document.addEventListener('click',e=>{const single=e.target.closest('#bookingVaccinationStatus'),dual=e.target.closest('.dual-dog-status-v254');if(!single&&!dual)return;e.preventDefault();e.stopImmediatePropagation();openVaccineSummary(dual?Number(dual.dataset.dogOpenV254):state.selectedDogId);},true);
   // Consent or booking changes invalidate an already open roster immediately.
-  customerHooks.afterApi.push(()=>{if(rosterDate){if(!approvedForDate(rosterDate))closeModal();else openFriends(rosterDate);}});
+  customerHooks.afterApi.push(body=>{if(body?.action!=='get_passport_pending_classmates')refreshClassmateModal();});
   if(state.data)layout();
 })();
 
