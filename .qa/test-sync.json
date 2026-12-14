@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "78e5390fc4b50e77e98c41783d2834ebe2453d5e",
-  "fingerprint": "c52fb53ca662e9e8151c142d3f903b1029bd734b899facced889d745b21df646",
+  "fingerprint": "68dafe89f824b510fdfcedb59227be939cedfecde1f6e719a2d975ca18e95090",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared public About removes duplicated badge row in SK and EN; approved SK updates add the full copy, three responsive cutouts, and a text-only ordered timeline. Paid content and conversion flow stay intact.",
@@ -24,7 +24,7 @@
       "status": "updated",
       "approvedContract": "Keep existing About substance, add owner introduction above photos, compact SK timeline, show authentic care cutouts and remove only redundant About badges.",
       "securityPreserved": true,
-      "evidence": "Named geometry and structure checks for SK and unchanged EN timeline; paid flow asserts no duplicate badges. Required CI retains both browsers.",
+      "evidence": "Named geometry and structure checks for SK and unchanged EN timeline; paid flow asserts no duplicate badges. Required CI retains both browsers. The separate required mobile-dock structural fixture retains the team width and verifies removal of the extra About badges without removing the paid hero badges.",
       "assertions": [
         {
           "scenario": "About and trust layout",
