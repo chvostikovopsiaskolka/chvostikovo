@@ -1,7 +1,7 @@
 {
   "version": 2,
-  "base": "95c63c08cecbf833a4aeb5e55ab5a323a396f451",
-  "fingerprint": "ee2011b558b90f9dbdb0283c4557b19ffffb3e59a5537a61b388424a084b40f4",
+  "base": "8c9a356a83cad30ced2b1ab0394c8a40efd6215a",
+  "fingerprint": "c3e65d9d2e0ff26a79929fa9687f6fe4b54549ff0a53f93be9c96fc3443e5e15",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shorter paid page only. Both reviews, pricing, consent, attribution and conversion remain; shared requirements and promo structure require full runtime and form checks.",
@@ -20,11 +20,11 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "886bb9857d4e8c0e52e8db37f02422f7ac6a03539943b137ac1d76b90fce1594",
+      "digest": "c13bea8e82d5cc3c223b23c6d08df3cba284a88946433ff369af384cd16bce65",
       "status": "updated",
       "approvedContract": "One visible Monty form under FAQ, paid compact section order, original CTA tracking, both existing reviews and unchanged other routes.",
       "securityPreserved": true,
-      "evidence": "Chromium and WebKit focused first visit both widths and earlier conversion checks; rebased build, TypeScript, dock and impact guards pass. Required CI will test exact candidate.",
+      "evidence": "Focused previous exact candidate passed paid order and actual M product dialog in Chromium and WebKit at 390/1440. Required CI will test exact combined tree.",
       "assertions": [
         {
           "scenario": "Short paid progression and enquiry",
@@ -40,10 +40,16 @@
           "scenario": "Mobile spacing before Monty",
           "before": "The gate targeted the former standalone first-visit form.",
           "after": "The new direct-child Monty wrapper must have the same 12 px mobile section separator, independent of Hero and dock."
+        },
+        {
+          "scenario": "Second paid review deck progression",
+          "before": "Older fixture expected care/gallery immediately after lower deck.",
+          "after": "Approved consecutive short path keeps pricing, reviews, enrollment, team, care, conditions, spaces, FAQ and the sole Monty while preserving organic review order."
         }
       ],
       "retained": [
-        "Both reviews as well as approved pricing, Aria, consent persistence, real form data shape, and source attribution. No real form submission."
+        "Both reviews as well as approved pricing, Aria, consent persistence, real form data shape, and source attribution. No real form submission.",
+        "Verified homepage hierarchy and strict narrow Dante tail geometry from #782."
       ],
       "isolation": {
         "strategy": "fresh-context",

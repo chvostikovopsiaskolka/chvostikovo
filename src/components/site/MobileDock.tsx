@@ -285,7 +285,25 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
     const how = english ? "en-first-visit" : "prva-navsteva";
     const spaces = english ? "spaces" : "priestory";
     const puppyHref = english ? homePath + "#aria-puppy-check" : "/#steniatka";
-    const secondary = [
+    const skHomeSections = [
+      { id: "co-je-psia-skolka", label: "Čo je psia škôlka?" },
+      { id: "prva-navsteva", label: "Ako prihlásiť psíka" },
+      { id: "priebeh-uvodnej-navstevy", label: "Úvodná návšteva" },
+      { id: "cennik", label: "Cenník" },
+      { id: "preco-chvostikovo", label: "Prečo Chvostíkovo?" },
+      { id: "o-nas", label: "Kto sa bude starať" },
+      { id: "starostlivost", label: "Ako sa postaráme" },
+      { id: "den-v-psej-skolke", label: "Deň v psej škôlke" },
+      { id: "steniatka", label: "Máte šteniatko?" },
+      { id: "podmienky", label: "Podmienky" },
+      { id: "priestory", label: "Priestory" },
+      { id: "faq", label: "Časté otázky" },
+    ];
+    const secondary = skHomeSurface ? [
+      ...skHomeSections.filter(({id}) => !["steniatka", "cennik", "faq"].includes(id)).map(({id, label}) => ({href: homePath + "#" + id, label, mobile: false})),
+      { href: "/#recenzie-dalsie", label: "Recenzie", mobile: false },
+      { href: "/produkty", label: "Produkty", mobile: false },
+    ] : [
       { href: homePath + "#" + how, label: english ? "How it works" : "Ako to funguje", mobile: true },
       { href: homePath + "#" + spaces, label: english ? "Facilities" : "Priestory", mobile: true },
       { href: homePath + (english ? "#about" : "#o-nas"), label: english ? "About" : "O nás" },
@@ -329,20 +347,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
       { id: "requirements", label: "Admission requirements" },
       { id: "spaces", label: "Facilities" },
       { id: "faq", label: "FAQ" },
-    ] : [
-      { id: "co-je-psia-skolka", label: "Čo je psia škôlka?" },
-      { id: "prva-navsteva", label: "Ako prihlásiť psíka" },
-      { id: "priebeh-uvodnej-navstevy", label: "Úvodná návšteva" },
-      { id: "cennik", label: "Cenník" },
-      { id: "preco-chvostikovo", label: "Prečo Chvostíkovo?" },
-      { id: "o-nas", label: "O nás" },
-      { id: "starostlivost", label: "Ako sa postaráme" },
-      { id: "den-v-psej-skolke", label: "Deň v škôlke" },
-      { id: "steniatka", label: "Máte šteniatko?" },
-      { id: "podmienky", label: "Podmienky" },
-      { id: "priestory", label: "Priestory" },
-      { id: "faq", label: "Časté otázky" },
-    ];
+    ] : skHomeSections;
     const sidebarProducts = [
       { href: "/stojan-na-misky-pre-psa", label: "Stojany na misky" },
       { href: "/target-na-cvicenie-pre-psov", label: "Targety na cvičenie" },
