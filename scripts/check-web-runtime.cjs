@@ -2724,11 +2724,19 @@ async function assertConversionPreflight(browser,engine) {
           const rects=[...range.getClientRects()].filter(r=>r.width>0);
           const bb=bubble.getBoundingClientRect(),offer=heading.nextElementSibling;
           range.selectNodeContents(offer);
-          return getComputedStyle(el.querySelector('.monty-contact__call')).fontSize===getComputedStyle(bubble).fontSize&&
-            new Set(rects.map(r=>Math.round(r.top))).size===1&&heading.scrollWidth<=heading.clientWidth+1&&
-            [...range.getClientRects()].filter(r=>r.width>0).every(r=>r.left>=bb.left+5&&r.right<=bb.right-5);
+          const offerInsets=[...range.getClientRects()].filter(r=>r.width>0).map(r=>[r.left-bb.left,bb.right-r.right]);
+          return {
+            equalFont:getComputedStyle(el.querySelector('.monty-contact__call')).fontSize===getComputedStyle(bubble).fontSize,
+            lines:new Set(rects.map(r=>Math.round(r.top))).size,
+            headingOverflow:heading.scrollWidth-heading.clientWidth,
+            offerInsets,
+            font:getComputedStyle(heading).font,
+            headingWidth:heading.clientWidth,
+          };
         });
-        if(!monty)throw Error('Monty heading must fit one line and offer must retain breathing room');
+        if(!monty.equalFont||monty.lines!==1||monty.headingOverflow>1||
+          !monty.offerInsets.every(([left,right])=>left>=5&&right>=5))
+          throw Error('Monty heading must fit one line and offer must retain breathing room at '+width+': '+JSON.stringify(monty));
         await page.locator('#lead-pricing').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
         if(width===390){
           if(ariaEvents.some(event=>event.action==='close')) throw Error('Automatic minimization emitted a manual close');

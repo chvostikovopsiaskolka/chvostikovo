@@ -144,5 +144,15 @@
     column-gap: 5px;
   }
   [data-monty-contact="paid-hero"] .monty-contact__bubble { padding-inline: 8px; }
-  [data-monty-contact="paid-hero"] .monty-contact__question { letter-spacing: -.035em; }
+  [data-monty-contact="paid-hero"] .monty-contact__question {
+    font-family: Poppins, Arial, ui-sans-serif, sans-serif;
+    letter-spacing: -.035em;
+  }
+}
+@media (max-width: 339px) {
+  [data-monty-contact="paid-hero"] {
+    /* Keep the same portrait size; reserve more speech width at 320px. */
+    --monty-column: 52px;
+  }
+  [data-monty-contact="paid-hero"] .monty-contact__dog { width: 60px; }
 }

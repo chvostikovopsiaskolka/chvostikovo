@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "c572735f943dec72b0c8f67061d4c3bc6d1d0665",
-  "fingerprint": "49894393b4f59e698933438a4f2a0f19e4e0881d6866ffe6bd6ae5358d0b6018",
+  "fingerprint": "26dcdad9dc2bdad7430978cfb0597507442388c85bce2273190a20636e331610",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Approved SK and EN homepage About and care plus scoped layout-only safeguards for existing desktop footer contacts and two campaign phone-size headings; no campaign wording or form flow changes. All existing gates retained.",
+  "scopeEvidence": "Approved SK and EN homepage About and care plus scoped layout-only safeguards for existing desktop footer contacts and narrow campaign/puppy text. No content or form flow changes outside the approved home scope. Same CI gates.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -28,11 +28,11 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "557d6b797033dbe0c6e888894c5d454716cc4cfb94bdbed5a75c05aef083c941",
+      "digest": "9de8def12eb0cd750465596c382533272a5989083ce5d351747ab08618771f3b",
       "status": "updated",
       "approvedContract": "Center both homepage versions for About and the three care points; introduce the owners in EN, preserve clear translated content and bring the same photos; brighten the specific first/last cutouts and keep photos aligned directly above each heading.",
       "securityPreserved": true,
-      "evidence": "Updated actual browser geometry and semantic emphasis checks replace the former small right-hand portrait and left alignment. Full required browser and form gates remain. Existing round check style, size, no-overflow and route-ownership assertions now find the same decorative check inside the care heading.",
+      "evidence": "Updated actual browser geometry and semantic emphasis checks replace the former small right-hand portrait and left alignment. Full required browser and form gates remain. Existing round check style, size, no-overflow and route-ownership assertions now find the same decorative check inside the care heading. Existing Monty assertion failures now include exact viewport, computed family, line count, overflow and actual offer insets.",
       "assertions": [
         {
           "scenario": "Reading hierarchy in About",
