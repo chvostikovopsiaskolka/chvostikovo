@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "21283f671e04bef2d9f662d2cdff689721af4191",
-  "fingerprint": "d2911a0f83bff39d852819a7549c71d00d9fde5e0121d0ce7ca7f842166e97a5",
+  "fingerprint": "a6faebe34fd90de7fa5243562bb24268dc07a1720d92310d0b6ce0813fbcf6f0",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Remove number badges and decorative connector only on SK; amend visit copy and H2, timeline emphasis and existing photos; desktop SK sidebar price link only. Shared files still require full runtime and form gates.",
@@ -20,7 +20,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "327b4d58f9b61d16f31f83f7f97fb806d66e2e37c65366e179a65e264893dec5",
+      "digest": "51cc616aadca45b8eddd2c5fd01b4d6fadc116786918f004280caaf4f03c6430",
       "status": "updated",
       "approvedContract": "Nine approved annotations on the Slovak homepage only. Preserve booking, both review decks, pricing, other languages, form tracking and security.",
       "securityPreserved": true,

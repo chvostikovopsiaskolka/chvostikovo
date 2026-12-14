@@ -1278,7 +1278,8 @@ async function assertFirstVisitJourney(browser, engine) {
       if(!(en?/book their first day/.test(nextStep):/rezervovať prvý deň/.test(nextStep)))throw Error('Admission follows through to first day '+route);
       }
       const visuals=await section.locator('[data-first-visit-step]').evaluateAll(steps=>steps.map(step=>{const img=step.querySelector('[data-first-visit-cutout]'),n=step.querySelector('h3 [data-first-visit-number]');return [img?.getAttribute('alt')||'',img?getComputedStyle(img).objectFit:'',img?parseFloat(getComputedStyle(img).borderTopLeftRadius):-1,n?.textContent];}));
-      if(visuals.length!==3||!visuals.every(([alt,fit,radius,n],i)=>alt&&fit==='contain'&&radius===0&&n===String(i+1).padStart(2,'0')))throw Error('First visit cutouts without frame and step number in heading '+route);
+      if(visuals.length!==3||!visuals.every(([alt,fit,radius,n],i)=>alt&&fit==='contain'&&radius===0&&
+        n===(route==='/'?undefined:String(i+1).padStart(2,'0'))))throw Error('First visit cutout and route-specific step-badge contract '+route);
       const phone=section.locator('[data-first-visit-step="1"] [data-first-visit-phone]');
       if(await phone.count())throw Error('First-visit instructions must not duplicate the number from Monty/Contact '+route);
       if(route!=='/test-aria/'){
@@ -6038,13 +6039,20 @@ async function assertReviewCandidate(browser,engine){
             await puppyPageLink.click();
             await page.waitForURL(u=>u.pathname==='/psia-skolka-pre-steniatka/');
             await page.locator('#aria-puppy-check [data-aria-puppy-step="age"]').waitFor({state:'visible'});
-            await page.goto(url.href,{waitUntil:'domcontentloaded'});
-            // Our per-document storage reset recreates the initial consent notice.
-            // Finish this new fixture before testing that Learn more opens no dialog.
+            // Wait for the user-visible puppy document to finish loading before
+            // exercising a real Back navigation. A competing goto during the
+            // Safari process swap can fail with a WebKit internal protocol error.
+            await page.waitForLoadState('load');
+            await page.goBack({waitUntil:'domcontentloaded'});
+            await page.waitForURL(u=>u.pathname==='/');
             const homeReturnNotice=page.locator('[data-cookie-consent][role="dialog"]');
             await page.locator('.mobile-dock[data-hydrated="true"]').waitFor({state:'attached'});
-            await activateFixtureControl(homeReturnNotice.locator('[data-cookie-action="necessary"]'));
-            await homeReturnNotice.waitFor({state:'hidden',timeout:10000});
+            if(await homeReturnNotice.isVisible()){
+              await activateFixtureControl(homeReturnNotice.locator('[data-cookie-action="necessary"]'));
+              await homeReturnNotice.waitFor({state:'hidden',timeout:10000});
+            }
+            if(await page.evaluate(()=>JSON.parse(localStorage.getItem('chvostikovo-cookies')||'null')?.necessary)!==true)
+              throw Error('Home back navigation must retain or restore necessary-only consent');
             await page.evaluate(() => window.scrollTo(0, 0));
           }
           if (/This page didn.t load|Stránku sa nepodarilo načítať/i.test(await page.locator('body').innerText())) throw new Error('Cookie selection crashed the page');
