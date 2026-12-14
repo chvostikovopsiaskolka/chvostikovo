@@ -47,3 +47,20 @@
   .daycare-day-timeline figure { grid-column:2; grid-row:1 / span 3; align-self:start; margin:0; }
   .daycare-day-timeline figure img { aspect-ratio:5/4; }
 }
+
+[data-home-visit-accent] { color:#ffc66c; }
+.home-care-points [data-home-care-photo] {
+  grid-column:1 / -1;
+  display:block;
+  inline-size:100%;
+  block-size:auto;
+  aspect-ratio:16/9;
+  object-fit:cover;
+  border-radius:.9rem;
+}
+.daycare-day-copy strong { color:var(--color-forest); font-weight:750; }
+.daycare-day-timeline figure [data-daycare-day-extra-photo] { display:none; }
+@media (min-width:768px) {
+  .daycare-day-timeline figure:has([data-daycare-day-extra-photo]) { display:grid; gap:.65rem; background:transparent; border-radius:0; }
+  .daycare-day-timeline figure:has([data-daycare-day-extra-photo]) img { display:block; border-radius:.9rem; }
+}

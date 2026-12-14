@@ -334,7 +334,6 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
       { id: "prva-navsteva", label: "Ako prihlásiť psíka" },
       { id: "priebeh-uvodnej-navstevy", label: "Úvodná návšteva" },
       { id: "cennik", label: "Cenník" },
-      { id: "recenzie-dalsie", label: "Recenzie" },
       { id: "preco-chvostikovo", label: "Prečo Chvostíkovo?" },
       { id: "o-nas", label: "O nás" },
       { id: "starostlivost", label: "Ako sa postaráme" },
@@ -361,7 +360,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
           <a className="chv-sidebar-branch" data-sidebar-home href={homePath} onClick={event => go(event, homePath)}
             aria-current={activeSection === "top" ? "location" : undefined}>{english ? "Dog daycare" : "Psia škôlka"}</a>
           <ul className="chv-sidebar-links">
-            {sidebarItems.map(({id,label}) => <li key={id}><a href={homePath + "#" + id} onClick={event => go(event, homePath + "#" + id)}
+            {sidebarItems.map(({id,label}) => <li key={id}><a href={homePath + "#" + id} onClick={event => go(event, homePath + "#" + id)} data-sidebar-pricing={!english && id === "cennik" || undefined}
               aria-current={activeSection === id ? "location" : undefined}>{label}</a></li>)}
             <li><button type="button" data-sidebar-contact aria-haspopup="dialog" aria-expanded={contactPanel === "contact"}
               onClick={event => { contactButtonRef.current = event.currentTarget; openContact(); }}>{contactLabel}</button></li>

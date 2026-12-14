@@ -1,10 +1,10 @@
 {
   "version": 2,
-  "base": "d9fd66b6d9310ee746a9af27230dc368f18e2616",
-  "fingerprint": "1893c45c6812a4eb22f8cca76a4f25f97b0cd1c714a5c19a32d76c50c7090c42",
+  "base": "21283f671e04bef2d9f662d2cdff689721af4191",
+  "fingerprint": "a6faebe34fd90de7fa5243562bb24268dc07a1720d92310d0b6ce0813fbcf6f0",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared public FAQ labels and actual structure of paid and organic Hero change; existing mandatory runtime and form gates remain. Validate prerendered SEO separately, including pricing and unchanged free introductory visit.",
+  "scopeEvidence": "Remove number badges and decorative connector only on SK; amend visit copy and H2, timeline emphasis and existing photos; desktop SK sidebar price link only. Shared files still require full runtime and form gates.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -20,69 +20,36 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "5dead2fdcbb5936bfc2678ee1058df8077db24d85e01c3bed635d70ddf6bbf6c",
+      "digest": "51cc616aadca45b8eddd2c5fd01b4d6fadc116786918f004280caaf4f03c6430",
       "status": "updated",
-      "approvedContract": "Paid lead and organic puppy Hero plus shared Aria FAQ labels; keep lead behavior intact.",
+      "approvedContract": "Nine approved annotations on the Slovak homepage only. Preserve booking, both review decks, pricing, other languages, form tracking and security.",
       "securityPreserved": true,
-      "evidence": "Update paid static/dynamic discovery and real CTA geometry, puppy flow and visible Aria choices, with no production form submissions. Form-job TypeScript and full-engine diagnostics added dedicated brand-icon checks and aligned the fallback pricing-panel first-visit label.",
+      "evidence": "Focused production-build checks passed in Chromium and WebKit at 320, 390, 820, 1214 and 1440 px, and unchanged English homepage. Updated runtime assertions preserve forms and scope.",
       "assertions": [
         {
-          "scenario": "Paid Hero and first reviews",
-          "before": "Upper review deck inside Hero, then standalone daycare explanation.",
-          "after": "Daycare explanation inside Hero after the first-screen CTA, upper review deck immediately after, pricing next; lower deck remains."
+          "scenario": "Slovak introductory visit",
+          "before": "Number badges, paw connector and unchanged visit heading.",
+          "after": "Orange heading accent, no badges or paw trail, amended progression and aggression wording in one visit step; English retains original."
         },
         {
-          "scenario": "Organic puppy Hero mobile through desktop",
-          "before": "Two large gallery thumbnails before the puppy checker.",
-          "after": "Semantic question, age and completed vaccinations, Monty and the original checker, then the original reviews; lower portraits still covered."
-        },
-        {
-          "scenario": "Aria price question and typing",
-          "before": "Aký je cenník škôlky? with transient indicator read after visual checks.",
-          "after": "Koľko stojí deň v škôlke? in launcher and actual chat; check transient typing as soon as chat opens before static style reads."
-        },
-        {
-          "scenario": "Round marks outside existing pricing and care",
-          "before": "Puppy route had no mark group before Monty.",
-          "after": "Exactly two matching brand marks are required inside puppy admissions; marks anywhere else still fail."
-        },
-        {
-          "scenario": "Slovak home explanation",
-          "before": "The existing title carried a shorter daytime definition.",
-          "after": "Čo je psia škôlka? remains with fresh authority-approved description for the home only; the paid slogan remains its separate H1."
-        },
-        {
-          "scenario": "Paid first paint without JavaScript",
-          "before": "The guard required that the upper review deck appeared before the hidden Monty form in DOM order.",
-          "after": "Require the real closed Monty form inside the Hero, after CTA and explainer, with the upper review deck the immediate sibling before pricing; require identical Hero/form/deck nodes and ordering when hydration completes."
+          "scenario": "SK day, care and nav",
+          "before": "Three timeline photos, no care photos and sidebar Reviews link.",
+          "after": "Photo layouts, bold copy, Cenník highlight, Reviews absent from desktop SK links while review sections stay."
         }
       ],
       "retained": [
-        "Real click, paid review and gallery navigation, consent, attribution, visible CTA/phone editing, pricing facts, draft/recovery and submit isolation.",
-        "Use the same gated scripts, first review pair content/photos, actual paint frames, node identity and anti-flash conditions. Existing post-hydration interaction still verifies that the CTA opens the form."
+        "Booking and form guards, viewport coverage, consent, mobile nav, reviews and preserved English page."
       ],
       "isolation": {
-        "strategy": "after-existing",
-        "evidence": "Existing paid CTA journey and viewport resets; organic assertions use fresh desktop/mobile contexts. Timing is observed at actual chat entry; no disabled guard or altered cap."
+        "strategy": "fresh-context",
+        "evidence": "Existing viewport-specific contexts and static build; no real form submissions."
       }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "37500feebe10e83c3dc6d00e2dc1cca35057bc3bcba89611f0c3b3194b7fe9e9",
-      "status": "updated",
-      "approvedContract": "Paid lead and organic puppy Hero plus shared Aria FAQ labels; keep lead behavior intact.",
-      "securityPreserved": true,
-      "evidence": "Recognize only the canonical paid layout markers; new structural change remains full scope.",
-      "assertions": [
-        {
-          "scenario": "Bounded section order proof",
-          "before": "Separate intro and reviews pinned inside Hero.",
-          "after": "Daycare intro exact marker inside Hero with upper reviews exact marker before pricing; negative fixtures reject missing/misplaced elements."
-        }
-      ],
-      "retained": [
-        "Historical source layouts remain recognized; uncertain or structural changes require full tests."
-      ]
+      "status": "current",
+      "evidence": "All 16 exact-diff public web impact unit tests pass; no selector change."
     }
   ]
 }
