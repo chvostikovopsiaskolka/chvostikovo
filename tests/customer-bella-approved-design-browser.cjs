@@ -1270,7 +1270,12 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const initialOrder=await sectionOrder();
  await page.evaluate(()=>document.fonts.ready);
  const top=(await tr('#passportDogDetails').boundingBox()).y;
+ const passportGeometry=()=>tr('#passportDogDetails').evaluate(form=>[...form.querySelectorAll('.passport-details-heading h3,.passport-photo,[data-passport-dog-fields] dl>div,[data-passport-dog-fields] dt,[data-passport-dog-fields] dd')].map(e=>{
+   const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(v=>Math.round(v*10)/10);
+ }));
+ const passportReadBounds=await passportGeometry();
  await tr('[data-passport-action=details]').click();
+ assert.deepEqual(await passportGeometry(),passportReadBounds,'title, photo, labels and field text slots do not move on edit');
  await tr('#passportDogDetails [name=breed]').fill('Unsubmitted draft');
  const originalForm=await tr('#passportDogDetails').elementHandle();
  const groups=[['passportOwnerDetails'],['passportVet'],['passportDogDetails']];
@@ -1290,10 +1295,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await tr('#passportDogDetails [name=breed]').inputValue(),'Unsubmitted draft');
  const fields=tr('#passportDogDetails [data-passport-dog-fields] dl');
  assert.deepEqual(await fields.locator('dt').allTextContents(),['Meno','Plemeno','Pohlavie','Narodenie','Váha','Kastrácia']);
- assert(await fields.evaluate(el=>[...el.children].every(tile=>{
-   const bg=getComputedStyle(tile).backgroundColor;
-   return tile.querySelector('[data-preview-edit]')?bg!=='rgba(0, 0, 0, 0)':bg==='rgba(0, 0, 0, 0)';
- })), 'only editable photo fields gain a backdrop');
+ assert(await fields.evaluate(el=>[...el.children].every(tile=>getComputedStyle(tile).backgroundColor==='rgba(0, 0, 0, 0)')),'fixed frost surface replaces individual edit boxes');
  const birth=tr('#passportPreview-birth_date');
  assert(await birth.evaluate(el=>{
    const target=el.getBoundingClientRect(),field=el.closest('dd').getBoundingClientRect();
@@ -1358,31 +1360,16 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
 
  await tr('#customerPassportV500 .passport-photo img').evaluate(img=>img.decode());
  assert(await tr('#customerPassportV500 .passport-identity').evaluate(el=>{
-   const portrait=el.querySelector('.passport-photo'),photo=portrait.getBoundingClientRect();
-   const hero=el.getBoundingClientRect(),fields=el.querySelector('[data-passport-dog-fields]'),data=fields.getBoundingClientRect();
-   const img=portrait.querySelector('img'),box=img.getBoundingClientRect(),position=.26;
-   const scale=Math.min(box.width/img.naturalWidth,box.height/img.naturalHeight);
-   const inlineGap=(box.width-img.naturalWidth*scale)/2,blockGap=box.height-img.naturalHeight*scale;
-   const fill=getComputedStyle(portrait,'::before');
-   const gaps=[blockGap*position,inlineGap,blockGap*(1-position),inlineGap];
-   const edges=['Top','Right','Bottom','Left'].map(side=>parseFloat(fill['border'+side+'Width']));
-   const correctFill=edges.every((width,i)=>Math.abs(width-12-gaps[i])<=1);
-   const tiles=Array.from(fields.querySelectorAll('dl>div'),tile=>tile.getBoundingClientRect());
-   const panel=getComputedStyle(fields),blur=getComputedStyle(fields,'::before'),original=getComputedStyle(img);
-   const title=el.querySelector('.passport-details-heading'),pencil=title.querySelector('[data-passport-action=details]');
-   return photo.width>=hero.width-3&&photo.height<photo.width*1.12&&data.top>photo.top&&data.bottom<=photo.bottom+1
-     &&data.top-photo.top>=184&&data.height<=95&&title.querySelectorAll('[data-passport-background-paw] ellipse').length===4
-     &&blur.backdropFilter==='blur(6px)'&&(blur.maskImage||blur.webkitMaskImage).includes('linear-gradient')
-     &&title.querySelector('h3').textContent==='Údaje psíka'&&title.getBoundingClientRect().bottom<=photo.top+1
-     &&pencil.getBoundingClientRect().width>=44&&getComputedStyle(pencil).backgroundColor==='rgba(0, 0, 0, 0)'
-     &&getComputedStyle(portrait).borderTopWidth==='0px'
-     &&panel.backgroundColor==='rgba(0, 0, 0, 0)'&&panel.backgroundImage==='none'
-     &&original.filter==='none'&&original.opacity==='1'&&original.objectFit==='contain'&&original.transform==='none'
-     &&original.maskImage.includes('linear-gradient')&&original.maskComposite.includes('intersect')
-     &&fill.filter==='blur(12px)'&&fill.borderImageSlice==='1% fill'&&fill.borderImageSource!=='none'
-     &&correctFill&&tiles.length===6
-     &&tiles.every(tile=>tile.top>=photo.top&&tile.bottom<=photo.bottom+1&&tile.left>=photo.left&&tile.right<=photo.right);
- }), 'six unboxed fields overlay the compact full-width portrait');
+   const portrait=el.querySelector('.passport-photo'), photo=portrait.getBoundingClientRect(), fields=el.querySelector('[data-passport-dog-fields]');
+   const data=fields.getBoundingClientRect(), img=portrait.querySelector('img'), original=getComputedStyle(img);
+   const form=el.closest('form'), title=el.querySelector('.passport-details-heading'), pencil=title.querySelector('[data-passport-action=details]');
+   return data.top>photo.top&&data.bottom<=photo.bottom+1&&data.left>=photo.left&&data.right<=photo.right&&
+     data.top-photo.top>=184&&data.height<=105&&fields.querySelectorAll('dl>div').length===6&&
+     getComputedStyle(fields).backdropFilter==='blur(4px)'&&title.querySelectorAll('[data-passport-background-paw] ellipse').length===4&&
+     getComputedStyle(title,'::before').maskImage!=='none'&&form.dataset.passportTone==='female'&&getComputedStyle(form).backgroundColor==='rgb(246, 237, 243)'&&
+     getComputedStyle(portrait).borderTopWidth==='1px'&&getComputedStyle(portrait,'::before').content==='none'&&
+     pencil.getBoundingClientRect().width>=44&&original.filter==='none'&&original.maskImage==='none'&&original.objectFit==='contain';
+ }), 'stable portrait frame, direct photo, paw accents and compact frost overlay');
  for(const [delta,status] of [[31,'valid'],[30,'soon'],[8,'soon'],[7,'expired'],[-1,'expired'],[90,'valid']]){
    await tr('#customerPassportBackV500').click();
    await page.evaluate(delta=>{state.data.vaccinations.find(row=>row.dog_id===1&&row.vaccination_type==='rabies').valid_until=vaccineDateAddV470(bratislavaToday(),delta);renderAll();},delta);
@@ -1457,7 +1444,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await tr('#passportVet a[href^="tel:"],#passportVet button').count(),0);
  assert.match(await tr('#passportVet .passport-vet-contact').innerText(),/nie je k dispozícii/);
  assert.equal(await tr('#customerPassportV500 .passport-identity-preview-form > .passport-extra-preview').count(),1);
- assert.equal(await tr('.passport-photo').evaluate(el=>getComputedStyle(el).borderTopWidth),'0px');
+ assert.equal(await tr('.passport-photo').evaluate(el=>getComputedStyle(el).borderTopWidth),'1px');
  assert.match(await tr('#passportVisitsV503 h3').innerText(),/2026/);
  assert.equal(await tr('.passport-year-ticks text[y="119"]').count(),12);
  assert.equal(await tr('#passportVisitsV503 > dl.passport-year-counts').count(),1);
@@ -1480,7 +1467,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await visible('#bookingDogProfile');
  await page.evaluate(()=>{state.data.dogs[0].sex='male';});
  await tr('#bookingDockDogV485').click();await visible('#customerPassportPageV500');
- assert.equal(await tr('.passport-photo').evaluate(el=>getComputedStyle(el).borderTopWidth),'0px');
+ assert.equal(await tr('.passport-photo').evaluate(el=>getComputedStyle(el).borderTopWidth),'1px');
  await tr('#navBooking').click();
  await page.evaluate(()=>{state.data.dogs[0].sex='female';renderAll();});
  if(dogs===1){
@@ -1591,6 +1578,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
      const body=opts.body&&JSON.parse(opts.body);
      if(body?.action!=='save_dog')return original(url,opts);
      window.__savedDogName=body;
+     await new Promise(resolve=>{window.__releaseDogSave=resolve;});
      return {ok:true,status:200,text:async()=>JSON.stringify({data:{dog_id:1,customer_name:body.customer_name}})};
    };
  });
@@ -1606,11 +1594,17 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const [name,,,birth,weight,neutered]=[...grid.children].map(node=>node.getBoundingClientRect());
    return hit.height>=44&&a.height>=25&&a.height<=31&&label.bottom<=a.top+1&&a.left>=birth.left&&a.right<=birth.right
      &&birth.top>name.bottom&&Math.abs(weight.top-birth.top)<1&&Math.abs(neutered.top-birth.top)<1
-     &&getComputedStyle(face).backgroundColor!=='rgba(0, 0, 0, 0)';
+     &&getComputedStyle(face).backgroundColor==='rgba(0, 0, 0, 0)';
  }));
  if(capture&&process.env.V535_PROOF)await tr('#passportDogDetails .passport-identity').screenshot({path:process.env.V535_PROOF+'/03-uprava-preukazu.png'});
+ const savingForm=await tr('#passportDogDetails').elementHandle();
  await tr('#passportDogDetails').getByRole('button',{name:'Uložiť'}).tap();
+ await page.waitForFunction(()=>typeof window.__releaseDogSave==='function');
+ assert.equal(await tr('[data-passport-dog-status]').innerText(),'Ukladám…');
+ assert.notEqual(await page.evaluate(()=>state.data.dogs[0].name),'Bella Skúšobná');
+ await page.evaluate(()=>window.__releaseDogSave());
  await page.waitForFunction(()=>state.data.dogs[0].name==='Bella Skúšobná');
+ assert(await savingForm.evaluate(el=>el===document.getElementById('passportDogDetails')),'saving keeps the same Passport DOM');
  assert.deepEqual(await page.evaluate(()=>[window.__savedDogName.dog_id,window.__savedDogName.dog_name,window.__savedDogName.customer_name]),[1,'Bella','Bella Skúšobná']);
  await page.evaluate(()=>{
    state.data={...state.data,dogs:state.data.dogs.map(dog=>dog.id===1?{...dog,name:window.__savedDogName.customer_name}:dog)};

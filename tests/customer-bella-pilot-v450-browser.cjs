@@ -130,10 +130,10 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  });
  const dogBefore=await geom();
  assert(dogBefore[0][1]<dogBefore[dogBefore.length-1][1],'extra details share the card below the photo');
- assert(Math.abs(dogBefore[0][2]-dogBefore[1][2])<=1,'portrait and overlay use the full width');
+ assert(dogBefore[1][2]<=dogBefore[0][2]&&dogBefore[0][2]-dogBefore[1][2]<=10,'overlay is inset and never wider than portrait');
  assert(dogBefore[0][3]<=dogBefore[0][2]*1.12,'the portrait does not become an oversized banner');
  assert(dogBefore[0][1]<dogBefore[1][1]&&dogBefore[1][1]+dogBefore[1][3]<=dogBefore[0][1]+dogBefore[0][3]+1,'details overlap the lower photograph rather than adding a panel below it');
- assert(await dogEditor.locator('[data-passport-dog-fields]').evaluate(el=>getComputedStyle(el,'::before').backdropFilter.includes('blur(')));
+ assert(await dogEditor.locator('[data-passport-dog-fields]').evaluate(el=>getComputedStyle(el).backdropFilter.includes('blur(')));
  assert(await pencil.evaluate(button=>{
    const title=button.previousElementSibling,heading=button.parentElement,photo=heading.parentElement.querySelector('.passport-photo');
    return title?.textContent==='Údaje psíka'&&button.getBoundingClientRect().left>=title.getBoundingClientRect().right
