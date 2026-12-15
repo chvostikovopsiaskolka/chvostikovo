@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "7717281cf0f927d84d42e77b197bd8a72c44a6c5",
-  "fingerprint": "37eea1c9a646cc427e3350c46b7b77cf5dd58193384b9a99ea3f5dfcbf22cc0f",
+  "fingerprint": "3e75de24a910e06bca6fa2e59c8d3f63a94c13418c822d31df7dc630fb5d40cd",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Restore paid speech greeting and price-only choice; reuse animated guided chat with six HOME SK/EN questions and original consented form flows.",

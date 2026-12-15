@@ -8,9 +8,10 @@ import { AdmissionVaccinationList, ARIA_PREVIEW_REQUIREMENTS, AriaHighlightedTex
 import { PHONE, PHONE_PRETTY, PRICING, DAYCARE_LOCATION_QUESTION, DAYCARE_LOCATION_ANSWER } from "@/content/site";
 import { DaycareArrivalMap } from "./DaycareArrivalMap";
 import { HomeFaqContactForm } from "./Forms";
+
 import { LeadStepForm, LEAD_STEP_INTERESTS } from "./LeadStepForm";
 import { AriaPuppyChecker } from "./AriaPuppyChecker";
-import type { PuppyCheckInput } from "@/lib/inquiry";
+import { HOME_FAQ_CONTACT_SOURCE, type PuppyCheckInput } from "@/lib/inquiry";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { trackCookielessInteraction, trackAriaChatAction } from "@/lib/cookieless-interactions";
 import { hasAnalyticsConsent } from "@/lib/consent";
@@ -148,7 +149,8 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
   const chatId = useId();
   const unanswered = catalogue.filter(question => !answered.includes(question.id) && !(hidePuppyQuestion && question.id === "puppy"));
   // Always offer the next four unanswered FAQ choices in the approved order.
-  const visibleQuestions = unanswered.slice(0, home ? 6 : 4);
+  const visibleQuestions = unanswered.slice(0, 4);
+  const offeredQuestions = home ? unanswered.slice(0, 6) : visibleQuestions;
   const introFinished = !introComposing && introLength >= introText.length;
   const menuReady = introFinished && typingId === null &&
     !(initialQuestionId && !answered.includes(initialQuestionId));
@@ -382,8 +384,8 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
                   )}
                   {message.widget === "other" && (
                     <div data-aria-chat-other className="space-y-2">
-                      <HomeFaqContactForm language={language} inAriaChat={Boolean(home)} {...(!home ? { source: formPrefix === "lead_landing_aria_chat"
-                        ? "lead_landing_aria_chat_other" : "aria_preview_chat_other" } : {})} compact
+                      <HomeFaqContactForm source={home ? HOME_FAQ_CONTACT_SOURCE : formPrefix === "lead_landing_aria_chat"
+                        ? "lead_landing_aria_chat_other" : "aria_preview_chat_other"} language={language} inAriaChat={Boolean(home)} compact
                         onStarted={() => track("other_question_started")}
                         onSent={() => track("other_question_submitted")} />
                       <a href={"tel:" + PHONE} className="flex min-h-11 items-center justify-center rounded-xl border border-[#9e336f]/30 px-3 text-xs font-bold text-[#9e336f]">
@@ -447,10 +449,10 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
             );
           })}
 
-          {menuReady && visibleQuestions.length > 0 && (
+          {menuReady && offeredQuestions.length > 0 && (
             <div data-aria-chat-questions aria-label={t("Vyber si otázku", "Choose a question")}
               className="grid w-full grid-cols-2 gap-2" role="group">
-              {visibleQuestions.map(question => (
+              {offeredQuestions.map(question => (
                 <button key={question.id} type="button" data-aria-chat-question={question.id}
                   onClick={() => ask(question)}
                   className={"min-h-11 min-w-0 rounded-xl border px-2 py-2.5 text-center text-xs font-semibold leading-snug shadow-sm transition-colors focus-visible:outline-2 focus-visible:outline-[#9e336f] " +
