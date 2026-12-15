@@ -5778,14 +5778,20 @@ html[data-bella-redesign] #bookingPickerDaysV37 .bellin-closed-lock{
  display:block;flex:none;margin-inline:auto;vertical-align:middle;
 }
 
-/* Bella pilot: a lower accent follows the existing card outline without changing its layout. */
+/* Bella pilot: neutral card body, quiet outline and status color on the bottom edge only. */
 html[data-bella-redesign] :is(#bellaOverviewScrollV454>#designNearest:not([data-bellin-archive]) .design-visit-card:is([data-status=approved],[data-status=pending]),#customerPassportV500 .bellin-vaccine-carousel>.passport-vaccine)>.bellin-cutout-shape:has(.bellin-card-lip)>path:first-child{
  fill:var(--chv-card);
+ stroke:var(--chv-edge);
+ filter:drop-shadow(0 2px 3px rgb(44 23 38 / 9%));
 }
 html[data-bella-redesign] .bellin-cutout-shape>.bellin-card-lip{
- fill:none;stroke:#dd8b3c;stroke-width:3;stroke-linecap:round;
+ fill:none;stroke:var(--bellin-lip-tone,#d58b41);stroke-width:3;stroke-linecap:round;
 }
-html[data-bella-redesign] .design-visit-card[data-status=approved]>.bellin-cutout-shape>.bellin-card-lip{stroke:#5f9a76}
+html[data-bella-redesign] .design-visit-card[data-status=approved],
+html[data-bella-redesign] #customerPassportV500 .bellin-vaccine-carousel>.passport-vaccine[data-status=valid]{--bellin-lip-tone:#548c68}
+html[data-bella-redesign] #customerPassportV500 .bellin-vaccine-carousel>.passport-vaccine[data-status=soon]{--bellin-lip-tone:#d9aa36}
+html[data-bella-redesign] #customerPassportV500 .bellin-vaccine-carousel>.passport-vaccine[data-status=expired]{--bellin-lip-tone:#bd5361}
+html[data-bella-redesign] #customerPassportV500 .bellin-vaccine-carousel>.passport-vaccine[data-status=missing]{--bellin-lip-tone:var(--chv-muted)}
 @media(forced-colors:active){
  html[data-bella-redesign] .bellin-cutout-shape>.bellin-card-lip{display:none}
 }

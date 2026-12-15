@@ -45,12 +45,14 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
      const localX=side==='end'?node.clientWidth-x:x;
      const liquid=node.hasAttribute('data-bellin-section')||node.id==='designTicket';
      const surface=getComputedStyle(node,'::before');
+     const lip=path.parentElement.querySelector('.bellin-card-lip');
+     const edge=document.createElement('i');edge.style.color='var(--chv-edge)';node.append(edge);const edgeColor=getComputedStyle(edge).color;edge.remove();
      const geometry=path.cloneNode(); geometry.style.fill='black';path.parentElement.append(geometry);
      const notchClear=!geometry.isPointInFill(new DOMPoint(localX,y)), bodyIn=geometry.isPointInFill(new DOMPoint(node.clientWidth/2,node.clientHeight/2));geometry.remove();
      return {tone:node.dataset.bellinCutout===tone,side:node.dataset.bellinSide===side,
        concave:path.getAttribute('d').includes(' C ')&&notchClear,
        body:bodyIn,
-       color:liquid?parseFloat(getComputedStyle(path).strokeWidth)<1&&surface.clipPath.startsWith('path(')&&(node.dataset.bellinSection==='calendar'?surface.backgroundColor!=='rgba(0, 0, 0, 0)'&&(surface.backdropFilter||surface.webkitBackdropFilter)==='none':surface.backgroundImage.includes('linear-gradient')):getComputedStyle(path).stroke===getComputedStyle(symbol).backgroundColor,
+       color:liquid?parseFloat(getComputedStyle(path).strokeWidth)<1&&surface.clipPath.startsWith('path(')&&(node.dataset.bellinSection==='calendar'?surface.backgroundColor!=='rgba(0, 0, 0, 0)'&&(surface.backdropFilter||surface.webkitBackdropFilter)==='none':surface.backgroundImage.includes('linear-gradient')):getComputedStyle(path).stroke===(lip?edgeColor:getComputedStyle(symbol).backgroundColor),
        transparent:getComputedStyle(node).backgroundColor==='rgba(0, 0, 0, 0)',
        position:side==='end'?x>node.clientWidth/2:x<node.clientWidth/2};
    },[tone,side]);
@@ -388,8 +390,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    });
    assert(info.stroke===color&&info.width==='3px'&&info.fill==='none'&&info.surface===info.expectedSurface&&info.left&&info.right&&info.lower,JSON.stringify(info));
  };
- await verifyCardLip(approvedCard,'rgb(95, 154, 118)');
- await verifyCardLip(pendingCard,'rgb(221, 139, 60)');
+ await verifyCardLip(approvedCard,'rgb(84, 140, 104)');
+ await verifyCardLip(pendingCard,'rgb(213, 139, 65)');
  if(capture&&process.env.V535_PROOF)await overviewBookings.screenshot({path:process.env.V535_PROOF+'/Rezervacie-spodny-lem.png'});
 
  assert.doesNotMatch(await approvedCard.locator('.design-nearest-head').innerText(),/\d+ z \d+ vstupov/,'no ordinal is invented from the default entry type');
@@ -1270,6 +1272,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    await page.evaluate(delta=>{state.data.vaccinations.find(row=>row.dog_id===1&&row.vaccination_type==='rabies').valid_until=vaccineDateAddV470(bratislavaToday(),delta);renderAll();},delta);
    await tr('#bookingDockDogV485').click();
    await cutout('#customerPassportVaccinesV501 .passport-vaccine[data-status='+status+']',status);
+   if(status==='soon')await verifyCardLip(tr('#passportVaccine-rabies'),'rgb(217, 170, 54)');
    if(status==='soon')assert(await tr('#passportVaccine-rabies .passport-vaccine-cta').evaluate(e=>{const c=getComputedStyle(e);return c.backgroundColor==='rgb(255, 242, 168)'&&c.borderTopColor==='rgb(220, 185, 0)'&&c.color==='rgb(33, 27, 9)';}),'soon vaccine CTA has the same warm yellow status and readable ink');
  }
  const vaccineRail=tr('.bellin-vaccine-carousel');
@@ -1286,7 +1289,15 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  });
  await tr('#bookingDockDogV485').click();
  const vaccinationCards=vaccineRail.locator('.passport-vaccine');
- for(const card of await vaccinationCards.all())await verifyCardLip(card,'rgb(221, 139, 60)');
+ for(const card of await vaccinationCards.all()){
+   const status=await card.getAttribute('data-status');
+   if(status==='missing'){
+     const neutral=await card.evaluate(row=>{const lip=row.querySelector('.bellin-card-lip'),probe=document.createElement('span');row.append(probe);
+       try{probe.style.color='var(--chv-muted)';return getComputedStyle(lip).stroke===getComputedStyle(probe).color}finally{probe.remove()}
+     });
+     assert(neutral,'missing vaccine evidence has a neutral lip');
+   }else await verifyCardLip(card,{valid:'rgb(84, 140, 104)',soon:'rgb(217, 170, 54)',expired:'rgb(189, 83, 97)'}[status]);
+ }
  if(capture&&process.env.V535_PROOF)await vaccineRail.screenshot({path:process.env.V535_PROOF+'/Ockovania-spodny-lem.png'});
  const vaccineGeometry=await vaccineRail.locator('.passport-vaccine').evaluateAll(cards=>cards.map(card=>{
    const box=card.getBoundingClientRect();

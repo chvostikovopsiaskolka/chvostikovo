@@ -1451,7 +1451,7 @@
         lip.setAttribute('class','bellin-card-lip');
         vector.append(lip);
       }
-      lip.setAttribute('d',`M 2 ${h-r-1} Q 2 ${h-2} ${r+1} ${h-2} H ${w-r-1} Q ${w-2} ${h-2} ${w-2} ${h-r-1}`);
+      lip.setAttribute('d',`M 3 ${h-6} Q 6 ${h-1} ${r+1} ${h-1} H ${w-r-1} Q ${w-6} ${h-1} ${w-3} ${h-6}`);
     } else vector.querySelector('.bellin-card-lip')?.remove();
   }
   function decorateBellinCutout(node,tone,side='start'){
