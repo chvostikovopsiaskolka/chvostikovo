@@ -330,7 +330,7 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
           <img src={portraitSrc} alt="" width={48} height={48} className="size-12 shrink-0 object-contain drop-shadow-sm" />
           <div className="min-w-0">
             <DialogTitle className="font-display text-base font-extrabold text-forest sm:text-lg">{t("Aria z Chvostíkova", "Aria from Chvostíkovo")}</DialogTitle>
-            {dockless && <p data-aria-chat-status title={t("Automatická sprievodkyňa", "Automated guide")} className="mt-0.5 flex items-center gap-1.5 text-xs font-medium text-forest/80">
+            {(dockless || home) && <p data-aria-chat-status title={t("Automatická sprievodkyňa", "Automated guide")} className="mt-0.5 flex items-center gap-1.5 text-xs font-medium text-forest/80">
               <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-emerald-500" /> {t("Labky na klávesnici", "Paws on the keyboard")}
             </p>}
           </div>

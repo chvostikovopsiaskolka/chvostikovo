@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "a9679d76d7b57c255b3fad5b88fc3f4235668194",
-  "fingerprint": "1d6b4fce832e73988be8f344a4d730e2f727fac43c267664370dd2595a1f3efd",
+  "fingerprint": "f1ffd1ca2fc7bf0b21c7cb23d7827f6cce10dc25203ad6f16e2422baba85ba79",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Approved speech palette on HOME SK/EN and paid lead only; preserve chat logic, tracking and form behavior.",
+  "scopeEvidence": "Approved speech palette on HOME SK/EN and paid lead only; reuse the localized keyboard status on HOME; preserve chat logic, tracking and form behavior.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -20,7 +20,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "749dc7e49e9b5517e2c40cef56566e6f4db3cffb8321561d2fccfa9f643e8a65",
+      "digest": "3c7f19b11576b055f991bbdb83d0496ba9f34060aecac318391615ff60b10f04",
       "status": "updated",
       "approvedContract": "HOME single plum speech shape, paid light backing, mirrored pink visitor bubbles on lead and HOME.",
       "securityPreserved": true,

@@ -3006,6 +3006,8 @@ async function assertHomeAria(browser,engine){
       await prompt.click();const d=p.locator('[data-aria-chat-home="'+language+'"]');
       await d.waitFor({state:'visible'});
       await d.locator('[data-aria-chat-questions]').waitFor({state:'visible'});
+      const statusText=language==='en'?'Paws on the keyboard':'Labky na klávesnici';
+      if(!await d.locator('header [data-aria-chat-status]').getByText(statusText,{exact:true}).isVisible())throw Error('Missing localized HOME Aria keyboard status');
       if(await d.locator('[data-aria-chat-question]').count()!==6||
         !(await d.locator('[data-aria-intro-bubble]').innerText()).includes(greeting)||
         !await d.locator('[data-aria-chat-action-panel] [data-aria-chat-interest-cta]').isVisible()||
