@@ -18,9 +18,9 @@
     const frame=before?{opacity:before.opacity,translate:before.translate}:null;
     stopSheetMotion(target);
     if(!lightPilotMotion(target)){done?.();return;}
-    const rest={opacity:1,translate:'0px 0px'}, tucked={opacity:0,translate:'0px 22px'};
+    const rest={opacity:1,translate:'0px 0px'}, tucked={opacity:0,translate:'0px 28px'};
     const motion=target.animate([frame??(opening?tucked:rest),opening?rest:tucked],
-      {duration:opening?240:190,easing:opening?'cubic-bezier(.22,1,.36,1)':'ease-in',fill:'both'});
+      {duration:opening?330:250,easing:opening?'cubic-bezier(.22,1,.36,1)':'ease-in',fill:'both'});
     sheetMotions.set(target,motion);
     motion.finished.then(()=>{
       if(sheetMotions.get(target)!==motion)return;
@@ -2082,6 +2082,10 @@
     const pilot=!!passportDogV500();
     if(!title)return;
     let button=root.querySelector('.booking-overview-cta');
+    if(pilot&&document.documentElement.dataset.bellaScreen!=='reservations'&&!root.hasAttribute('data-bellin-archive')){
+      button?.remove();
+      return;
+    }
     if(!button){button=document.createElement('button');button.type='button';button.className='booking-overview-cta';button.id='bookingOverviewActionV485';button.addEventListener('click',()=>{
       if(!passportDogV500()){byId('navBookAddV220')?.click();return;}
       if(document.documentElement.dataset.bellaScreen==='reservations')byId('navBooking')?.click();
@@ -2665,6 +2669,9 @@
       const head=close.closest('.booking-picker-head-v37');
       if(head&&compact&&head.nextElementSibling!==compact)head.after(compact);
       byId('customerWinterLights-calendar')?.remove();
+      // Calendar rendering replaces its children after each day selection.
+      // Reapply the same section contour without an additional booking render.
+      if(picker.hasAttribute('data-bellin-inline'))decorateBellaSection(calendar,'calendar');
       addBellaMonthArrows(calendar);
       byId('bookingPickerTitleV37').textContent=passportCopyV500('Kalendár','Calendar');
       close.setAttribute('aria-label',passportCopyV500('Zavrieť kalendár','Close calendar'));

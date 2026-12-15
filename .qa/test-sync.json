@@ -1,24 +1,19 @@
 {
   "version": 1,
-  "base": "0bffc169b22bf7d75a9827ac58294a25e6c6ae91",
-  "fingerprint": "da0da72ad0f1db95a9b608653731e3019c4a9d6ba955ffb3d167ff5af92c4b7c",
+  "base": "e216b032d570d0ca53b903fa219fb1235cfb3da9",
+  "fingerprint": "6ae85abcf05ed7686b7dd953bdec2d3f371e75bc74db067455367c906f1f1d0f",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Owner requested one light-mode Bella release: edge masks for calendar, bookings, actual photo overflow, motion of menu and selected days, passport editing glyph weights and successful-save feedback. Required shared suite retained.",
+  "scopeEvidence": "Owner approved Bella Overview only: preserve calendar plate during selection, feather month edges with tile insets, soften past dates, slower menu and tray, remove redundant CTA and wreath, pink notice rims; keep separate reservations archive and existing rules.",
   "context": {
-    "source": "github-fallback",
-    "fallbackReason": "Hive Mind supplied no matching route for the owner request; used verified customer branch, existing fixture and APP-01/QA-SCOPE-01 contract.",
+    "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "5b186bff2a1a2d2a189ff67ee5a90a8ee0cff531",
-    "route": "no_route",
+    "snapshotSha": "69e6ef053417cec0292c25e994159203f6f49c63",
+    "route": "CHV-PWA",
     "applied": [
       {
-        "reference": "APP-01 and QA-SCOPE-01, existing v539 calendar swipe",
-        "decision": "Put the fade on the entire clipping viewport, not a local title; retain snapped navigation, native focus, capacity and reservation behavior and full required shared checks."
-      },
-      {
-        "reference": "APP-01 motion/reduced-motion; existing Bellin dock, booking tray, Passport",
-        "decision": "Show actual presentation-only WAAPI entry/exit on existing sheets, no write or dock motion; focused and closed states remain independent; confirmed icon feedback after resolved save only."
+        "reference": "APP-01 / QA-SCOPE-01 and live iPhone screenshots",
+        "decision": "Keep the shared release gates and verify actual calendar/tray geometry, including redraw, without data or rollout changes."
       }
     ]
   },
@@ -151,11 +146,11 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "28c3d3fe23f25da6a850130949046fe11495d43ceb13a029fd8f6860bf1a3797",
+      "digest": "6bc2c476d9f793651a5b719526f85566ffd8e2d05987a16de3fc222a5232e521",
       "status": "updated",
-      "approvedContract": "One light-mode pilot: visible entry/exit for menu and selected days, stable dock, guarded rapid interactions, scoped passport SVG polish and edge-only fade for true overflow.",
+      "approvedContract": "Replace previous duplicate Overview CTA with direct calendar access, retain archive CTA and all booking behavior; assert new timing/color/contour geometry.",
       "securityPreserved": true,
-      "evidence": "Real Chromium and WebKit fixtures verify live animation keyframes, motion duration, arrow navigation, clipping and dock stability, plus no incidental writes and existing accessibility/Passport tests."
+      "evidence": "Same synthetic browser fixtures verify navigation and direct calendar taps, contour after selection, slower motion, pink rim, arrow usability and unchanged separate overlay and archive."
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
