@@ -1,10 +1,10 @@
 {
   "version": 2,
-  "base": "a0e815fc846a61b4e6d192112217b5d75e395191",
-  "fingerprint": "59acab02cb91291e6138ea68cfda9732b46fff697888977642ccf9ef518dbdc2",
+  "base": "e66f6863b7bde7d6f5ae7c76b0d38b111cf012d8",
+  "fingerprint": "508047356203d14ee329bc7cebe74372e0e460ca2ab56fe85e07f615f444a800",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "HOME SK/EN visual edit and owner-authored About introductions on HOME and paid lead. Keep existing public form / runtime checks; CSS and About component are shared. No lead fields, behavior, endpoints, consent, attribution or app changes. On the paid campaign, only the About introduction text changes; TEST excluded.",
+  "scopeEvidence": "Approved WEB visual paint and motion only on HOME SK/EN and paid lead: existing photo track, FAQ, select forms and rims. Preserve review carousel, CTAs, layouts, content, form behavior and tracking.",
   "context": {
     "source": "github-fallback",
     "fallbackReason": "Hive Mind returned no_route; checked current source and canonical release contract.",
@@ -21,36 +21,31 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "62faa3efcc7743e978730a8a3116df5bfe361c31317ac06aa2e88d55c51b05d9",
+      "digest": "f3d5169ce0388aa75a791b1b40ec033ff68b8d3bcb2bec495bd2c2aa09c2be9a",
       "status": "updated",
-      "approvedContract": "Home trust note, three Vizslas, admission cards/form surfaces and About intros on HOME SK/EN and paid lead.",
+      "approvedContract": "Keep existing form boundaries and neutral surface with a flush rose bottom rim, no colored top border.",
       "securityPreserved": true,
-      "evidence": "Tested exact Pages candidate at 320/390/1280 with both engines for SK, EN and the unchanged campaign. Existing test retains copy, visual placement, liquid border, links and form checks.",
+      "evidence": "Same public browser contract verifies existing form surface, focus, layout, and test-page isolation. Prior distinct screenshot/fixture verifies scroll mask endpoints, existing photo opening and reduced motion.",
       "assertions": [
         {
-          "scenario": "Home decorative trust and image finish",
-          "before": "Trust paragraph has no mark; supervision cutout has extra brightness.",
-          "after": "The reference-inspired open heart and offset filled paw are hidden from assistive technology; only supervision cutout gets lower brightness and saturation."
-        },
-        {
-          "scenario": "SK and EN Home admission and form surface",
-          "before": "White cards and neutral cream form.",
-          "after": "Five warm-white cards with orange lips and legible headings; original neutral form surface with only a rose lip below."
+          "scenario": "Home inquiry edge",
+          "before": "Pink lower accent used a shifted box shadow.",
+          "after": "Decorative radius-matched rim follows the bottom edge; neutral top and no pointer interception."
         }
       ],
       "retained": [
-        "Existing enrollment, order, navigation, paid campaign, lead attribution, consent, form action and keyboard tests."
+        "Existing paid/TEST isolation, shared form, responsive geometry, keyboard, accessibility and tracking regressions."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Each route and viewport uses a fresh browser context with intercepted network and no submit."
+        "evidence": "Each route and viewport uses fresh browser fixtures without external submission."
       }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "37500feebe10e83c3dc6d00e2dc1cca35057bc3bcba89611f0c3b3194b7fe9e9",
       "status": "current",
-      "evidence": "No change to the test selector or release checks."
+      "evidence": "Existing impact tests remain unchanged."
     }
   ]
 }

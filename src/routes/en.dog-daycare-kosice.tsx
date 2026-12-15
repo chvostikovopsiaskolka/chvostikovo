@@ -141,7 +141,7 @@ function EnglishDogDaycarePage() {
       <About language="en" homeLayout />
       <HomeDaycareCare language="en" />
       <HomeDaycareDay language="en" />
-      <DaycarePhotoCarousel language="en" />
+      <DaycarePhotoCarousel language="en" fadeTrackEdges />
       <HomePuppyChecker language="en" />
       <FriendshipApplication language="en" />
       <Requirements id="requirements" language="en" contactSource="en_requirements_interest" title="What your dog needs before daycare" />

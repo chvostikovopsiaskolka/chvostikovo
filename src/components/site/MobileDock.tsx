@@ -5,10 +5,10 @@ import { DockContactDialog, type DockContactPanel } from "./DockContactDialog";
 import "./MobileDockHomeOrange.css";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { ArrowUp, Dog, Facebook, FilePenLine, Heart, House, Instagram, Menu, MessageCircle, Package, Phone, Star, Tag, Users, X } from "lucide-react";
+import { ArrowUp, Dog, Facebook, FilePenLine, Heart, House, Instagram, MapPin, Menu, MessageCircle, Package, Phone, Star, Tag, Users, X } from "lucide-react";
 import logo from "@/assets/logo.png";
 import sidebarLogo from "@/assets/logo-home-sidebar.svg";
-import { PHONE_PRETTY, PHONE, INSTAGRAM, FACEBOOK } from "@/content/site";
+import { PHONE_PRETTY, PHONE, INSTAGRAM, FACEBOOK, MAP_LINK } from "@/content/site";
 import { trackMarketingInteraction } from "@/lib/analytics";
 import { trackCookielessInteraction } from "@/lib/cookieless-interactions";
 
@@ -363,10 +363,10 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
           onClick={event => { visitButtonRef.current = event.currentTarget; setVisitOpen(true); }}>{FIRST_VISIT_HEADING}</button>}
         <div className="chv-sidebar-scroll">
           <a className="chv-sidebar-branch" data-sidebar-home href={homePath} onClick={event => go(event, homePath)}
-            aria-current={activeSection === "top" ? "location" : undefined}>{english ? "Dog daycare" : "Psia škôlka"}</a>
+            aria-current={activeSection === "top" ? "location" : undefined}><span className="chv-sidebar-caption">{english ? "Dog daycare" : "Psia škôlka"}</span></a>
           <ul className="chv-sidebar-links">
             {sidebarItems.map(({id,label}) => <li key={id}><a href={homePath + "#" + id} onClick={event => go(event, homePath + "#" + id)} data-sidebar-pricing={!english && id === "cennik" || undefined}
-              aria-current={activeSection === id ? "location" : undefined}>{label}</a></li>)}
+              aria-current={activeSection === id ? "location" : undefined}><span className="chv-sidebar-caption">{label}</span></a></li>)}
             <li><button type="button" data-sidebar-contact aria-haspopup="dialog" aria-expanded={contactPanel === "contact"}
               onClick={event => { contactButtonRef.current = event.currentTarget; openContact(); }}>{contactLabel}</button></li>
             <li><button type="button" onClick={application}>{english ? "Daycare application" : "Prihláška do škôlky"}</button></li>
@@ -382,6 +382,9 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
         <div className="chv-sidebar-footer">
           <LanguageSwitch language={language} source={"mobile_dock_" + variant + "_language"} />
           <a className="chv-sidebar-phone" href={"tel:" + PHONE}>{PHONE_PRETTY}</a>
+          <a className="chv-sidebar-address" href={MAP_LINK} target="_blank" rel="noopener noreferrer">
+            <MapPin size={15} aria-hidden="true" /><span>Poľská 6, Košice</span>
+          </a>
           <a className="chv-sidebar-logo" href={homePath} aria-label={english ? "Chvostíkovo home" : "Chvostíkovo – domov"} onClick={event => go(event, homePath)}>
             <img src={sidebarLogo} alt="Chvostíkovo" width={2005} height={400} />
           </a>

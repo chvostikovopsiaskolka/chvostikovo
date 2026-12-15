@@ -1301,7 +1301,7 @@ async function assertFirstVisitJourney(browser, engine) {
               const inquiry=[...document.querySelectorAll('[data-home-inquiry-card]')];
               return mark?.getAttribute('aria-hidden')==='true'&&mark.tagName.toLowerCase()==='svg'&&mark.querySelectorAll('g ellipse').length===4&&
                 cards.length===5&&cards.every(card=>getComputedStyle(card).backgroundColor==='rgb(255, 253, 250)'&&getComputedStyle(card.querySelector('h3')).color==='rgb(147, 69, 0)')&&
-                inquiry.length===2&&inquiry.every(card=>getComputedStyle(card).backgroundColor==='rgba(255, 252, 248, 0.94)'&&getComputedStyle(card).boxShadow.includes('rgb(173, 82, 125)')&&getComputedStyle(card).borderTopColor==='rgba(0, 0, 0, 0)');
+                inquiry.length===2&&inquiry.every(card=>getComputedStyle(card).backgroundColor==='rgba(255, 252, 248, 0.94)'&&getComputedStyle(card,'::after').backgroundImage.includes('rgb(186, 100, 142)')&&getComputedStyle(card,'::after').pointerEvents==='none'&&getComputedStyle(card).borderTopColor==='rgba(0, 0, 0, 0)');
             })(),
             centeredAbout:(()=>{const el=document.querySelector(en?'#about':'#o-nas'), intro=el.querySelector('[data-about-intro]'), text=el.querySelector('[data-about-expanded]'), trust=el.querySelector('[data-home-owner-trust]'), photo=el.querySelector('img');return !!intro&&!!trust&&getComputedStyle(intro).textAlign==='center'&&getComputedStyle(text).textAlign==='center'&&!!(intro.compareDocumentPosition(photo)&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(photo.compareDocumentPosition(text)&Node.DOCUMENT_POSITION_FOLLOWING)&&(!en||['four dogs','Chvostíkovo dog daycare','our second year'].every(t=>intro.textContent.includes(t)));})(),
             mobileFull,align,noOverflow:document.documentElement.scrollWidth<=innerWidth+2};
@@ -3145,13 +3145,17 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
         const topics=nav.querySelectorAll('.chv-sidebar-scroll>ul:first-of-type a');
         const lang=nav.querySelector('[data-language-switch]').getBoundingClientRect();
         const phone=nav.querySelector('a[href^="tel:"]');
+        const map=nav.querySelector('.chv-sidebar-address');
         const logo=nav.querySelector('img[alt="Chvostíkovo"]');
         return getComputedStyle(nav).position==='fixed'&&r.left===0&&r.top===0&&r.bottom===innerHeight&&
           nav.matches('[aria-label="Hlavná navigácia"]')&&nav.firstElementChild===button&&b.height>=44&&
           button.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))&&
           topics[0]?.textContent==='Čo je psia škôlka?'&&topics[1]?.textContent==='Ako prihlásiť psíka'&&
           [...nav.querySelectorAll('ul[aria-label="Produkty"] a')].map(e=>e.getAttribute('href')).join('|')==='/stojan-na-misky-pre-psa|/target-na-cvicenie-pre-psov'&&
-          lang.height<=36&&phone?.getAttribute('href')==='tel:+421951069395'&&phone.getBoundingClientRect().bottom<=logo.getBoundingClientRect().top+1;
+          lang.height<=36&&phone?.getAttribute('href')==='tel:+421951069395'&&
+          getComputedStyle(button).backgroundColor==='rgb(255, 164, 20)'&&parseFloat(getComputedStyle(topics[0]).fontSize)===16&&
+          map?.textContent.trim()==='Poľská 6, Košice'&&map.getAttribute('href')==='https://maps.app.goo.gl/xRzZ8fC3fT8MCzeM7?g_st=ic'&&
+          phone.getBoundingClientRect().bottom<=map.getBoundingClientRect().top+1&&map.getBoundingClientRect().bottom<=logo.getBoundingClientRect().top+1;
       });
       if(!await pinned()||await page.locator('[data-one-row-dock]:visible').count()||await page.locator('header.fixed').count())throw Error('One fixed SK desktop sidebar with reachable visit, bilingual switch, phone and products '+width);
       await assertHomeHeroDesktop(page);
@@ -6788,7 +6792,7 @@ async function assertReviewCandidate(browser,engine){
                       return el.classList.contains('form-liquid-surface') &&
                         style.backdropFilter.includes('blur') &&
                         style.backgroundColor === 'rgba(255, 252, 248, 0.94)' &&
-                        style.borderTopColor==='rgba(0, 0, 0, 0)' && style.boxShadow.includes('rgb(173, 82, 125)') &&
+                        style.borderTopColor==='rgba(0, 0, 0, 0)' && getComputedStyle(el,'::after').backgroundImage.includes('rgb(186, 100, 142)')&&getComputedStyle(el,'::after').pointerEvents==='none' &&
                         links.length===1 && monty?.contains(links[0]) && !el.contains(links[0]) &&
                         [...links].every(link=>link.getAttribute('href')==='tel:+421951069395'&&link.getBoundingClientRect().height>=44);
                     })(),

@@ -2659,3 +2659,129 @@ main[data-marketing-section-rhythm="refined"] :is(h1, h2, h3, h4, h5, h6):not(:w
 [data-puppy-landing] [data-aria-refined-bubbles] [data-aria-bubble-greeting] {
   font-size: var(--puppy-aria-greeting-size);
 }
+
+/* Private web preview: progressively fade only the overflowing photography rail. */
+[data-photo-edges]:not(:focus-within){
+ --photo-fade:clamp(10px,3vw,20px);--photo-fade-left:0px;--photo-fade-right:0px;
+ -webkit-mask-image:linear-gradient(to right,transparent,#000 var(--photo-fade-left),#000 calc(100% - var(--photo-fade-right)),transparent);
+ mask-image:linear-gradient(to right,transparent,#000 var(--photo-fade-left),#000 calc(100% - var(--photo-fade-right)),transparent);
+}
+:is([data-photo-edges=left],[data-photo-edges=both]):not(:focus-within){--photo-fade-left:var(--photo-fade)}
+:is([data-photo-edges=right],[data-photo-edges=both]):not(:focus-within){--photo-fade-right:var(--photo-fade)}
+[data-home-sidebar-layout] :is(#podmienky,#requirements) [role=region]>article{
+ border-color:rgb(105 69 47 / 15%);
+}
+[data-home-sidebar-layout] :is(#podmienky,#requirements) article h3 svg[fill=none]{
+ stroke-linecap:round;stroke-linejoin:round;
+}
+@media (prefers-reduced-motion:no-preference){
+ :is([data-visit-sheet],[data-paid-lead-interest-modal]) [data-lead-dialog-intro]{
+  animation:chv-preview-form-caption 180ms ease-out both;
+ }
+}
+@keyframes chv-preview-form-caption{from{opacity:.72;translate:0 4px}to{opacity:1;translate:0 0}}
+@media(forced-colors:active){
+ [data-photo-edges]{mask-image:none!important;-webkit-mask-image:none!important}
+}
+
+/* Private comparison only: derive secondary accents without changing brand colors. */
+html:has(:is([data-home-sidebar-layout],[data-paid-campaign-v2])){
+ --preview-control-border:rgb(112 48 84 / 20%);
+ --preview-control-border-active:#9e6686;
+ --preview-control-hover:#faf1f6;
+}
+@supports (color: color-mix(in oklch, #703054, white)){
+ html:has(:is([data-home-sidebar-layout],[data-paid-campaign-v2])){
+  --preview-control-border:color-mix(in oklch,#703054 20%,transparent);
+  --preview-control-border-active:color-mix(in oklch,#703054 74%,white);
+  --preview-control-hover:color-mix(in oklch,#703054 7%,white);
+ }
+}
+/* Match the gallery-control border to its existing clipping radius. */
+[data-photo-edges] button:focus-visible{
+ outline:2px solid #703054;outline-offset:-4px;
+}
+/* Only fields nested inside the existing padded visit dialog get a derived radius. */
+html:has(:is([data-home-sidebar-layout],[data-paid-campaign-v2])) :is([data-visit-sheet],[data-paid-lead-interest-modal]) :is(input:not([type=checkbox],[type=radio]),select,textarea){
+ border-color:var(--preview-control-border);
+}
+html:has(:is([data-home-sidebar-layout],[data-paid-campaign-v2])) :is([data-visit-sheet],[data-paid-lead-interest-modal]) :is(input:not([type=checkbox],[type=radio]),select,textarea):focus-visible{
+ border-color:var(--preview-control-border-active);
+}
+@media (hover:hover) and (pointer:fine){
+ :is([data-home-sidebar-layout] #faq,[data-paid-campaign-v2] #lead-faq) button[aria-expanded]:hover{background-color:var(--preview-control-hover)}
+}
+@media (prefers-reduced-motion:no-preference){
+ :is([data-home-sidebar-layout] #faq,[data-paid-campaign-v2] #lead-faq) button[aria-expanded=true] + div{
+  animation:chv-preview-form-caption 180ms ease-out both;
+ }
+}
+
+@media (max-width:639px){
+ html:has(:is([data-home-sidebar-layout],[data-paid-campaign-v2])) [data-visit-sheet] [data-visit-dog-name]{
+  border-radius:max(0px,calc(24px - 16px));
+ }
+}
+
+/* A single depth edge follows the existing radius, with neutral sides/top.
+   Inner padding, form focus, cards' click targets and background stay put. */
+:is([data-home-visit-details] .home-enrollment-visit > li,[data-paid-visit-stages] > div,
+    [data-home-sidebar-layout] [data-home-taxi],[data-paid-campaign-v2] [data-aria-taxi],
+    [data-paid-campaign-v2] [data-paid-hero-inline] [data-lead-inline-card],
+    :is([data-home-inquiry-card],[data-home-form-panel],[data-home-friendship-form],[data-home-faq-contact]).form-liquid-surface:where([data-home-sidebar-layout] *),
+    [data-home-sidebar-layout] [data-home-hero-revealed-form] .form-liquid-surface) {
+  position:relative;
+  --chv-edge-tone:#e89b55;
+  --chv-edge-neutral:rgb(255 255 255 / 54%);
+}
+:is([data-paid-campaign-v2] [data-paid-hero-inline] [data-lead-inline-card],
+    :is([data-home-inquiry-card],[data-home-form-panel],[data-home-friendship-form],[data-home-faq-contact]).form-liquid-surface:where([data-home-sidebar-layout] *),
+    [data-home-sidebar-layout] [data-home-hero-revealed-form] .form-liquid-surface) {
+  --chv-edge-tone:#ba648e;
+  --chv-edge-neutral:rgb(255 255 255 / 88%);
+}
+:is([data-home-sidebar-layout] [data-home-taxi],[data-paid-campaign-v2] [data-aria-taxi]):is([data-home-taxi],[data-aria-taxi]) {
+  --chv-edge-tone:#974970;
+}
+:is([data-home-visit-details] .home-enrollment-visit > li,[data-paid-visit-stages] > div,
+    [data-home-sidebar-layout] [data-home-taxi],[data-paid-campaign-v2] [data-aria-taxi],
+    [data-paid-campaign-v2] [data-paid-hero-inline] [data-lead-inline-card],
+    :is([data-home-inquiry-card],[data-home-form-panel],[data-home-friendship-form],[data-home-faq-contact]).form-liquid-surface:where([data-home-sidebar-layout] *),
+    [data-home-sidebar-layout] [data-home-hero-revealed-form] .form-liquid-surface)::after {
+  content:"";
+  position:absolute;
+  inset:calc(-1 * var(--chv-edge-inset, 0px));
+  border-radius:inherit;
+  pointer-events:none;
+  box-shadow:inset 0 -3px var(--chv-edge-tone);
+}
+.site-brand [data-home-sidebar-layout] :is([data-home-inquiry-card],[data-home-form-panel],[data-home-friendship-form],[data-home-faq-contact]).form-liquid-surface,
+[data-home-sidebar-layout] [data-home-hero-revealed-form] .form-liquid-surface,
+.aria-brand-experiment[data-paid-campaign-v2] [data-paid-hero-inline] [data-lead-inline-card] {
+  --chv-edge-inset:2px;
+  border-color:transparent;
+  box-shadow:0 12px 24px -16px rgb(71 38 55 / 32%);
+}
+.aria-brand-experiment[data-paid-campaign-v2] [data-paid-hero-inline] [data-lead-inline-card] {
+  background-image:linear-gradient(180deg,rgb(255 255 255 / 44%),rgb(255 255 255 / 0%));
+}
+@supports ((mask-composite:exclude) or (-webkit-mask-composite:xor)) {
+  :is([data-home-visit-details] .home-enrollment-visit > li,[data-paid-visit-stages] > div,
+      [data-home-sidebar-layout] [data-home-taxi],[data-paid-campaign-v2] [data-aria-taxi],
+      [data-paid-campaign-v2] [data-paid-hero-inline] [data-lead-inline-card],
+      :is([data-home-inquiry-card],[data-home-form-panel],[data-home-friendship-form],[data-home-faq-contact]).form-liquid-surface:where([data-home-sidebar-layout] *),
+      [data-home-sidebar-layout] [data-home-hero-revealed-form] .form-liquid-surface)::after {
+    box-shadow:none;
+    padding:1px 1px 4px;
+    background:linear-gradient(180deg,var(--chv-edge-neutral) 0%,var(--chv-edge-neutral) 80%,var(--chv-edge-tone) 100%);
+    -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+    -webkit-mask-composite:xor;
+    mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+    mask-composite:exclude;
+  }
+}
+@media (forced-colors:active){
+  [data-home-visit-details] .home-enrollment-visit > li::after,[data-paid-visit-stages] > div::after,
+  [data-home-taxi]::after,[data-aria-taxi]::after,[data-paid-campaign-v2] [data-lead-inline-card]::after,
+  [data-home-sidebar-layout] .form-liquid-surface::after {display:none}
+}
