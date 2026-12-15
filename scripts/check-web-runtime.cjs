@@ -3021,7 +3021,7 @@ async function assertHomeAria(browser,engine){
       await p.setViewportSize({width:390,height:844});
       const bounds=await prompt.boundingBox(),bar=await dock.boundingBox();
       if(!bounds||bounds.height<44||bounds.x+bounds.width>390||!bar||bounds.y+bounds.height>bar.y)throw Error('Home Aria overlaps dock '+language);
-      const greeting=language==='en'?'Hi, how can I help you?':'Ahoj, ako ti môžem pomôcť?';
+      const greeting=language==='en'?'Hi, ask me about the dog daycare.':'Ahoj, opýtaj sa ma na informácie o škôlke.';
       if((await prompt.innerText()).trim()!==greeting)throw Error('Incorrect HOME launcher greeting');
       const launcherPaint=await prompt.evaluate(el=>{
         const head=el.previousElementSibling.getBoundingClientRect(), box=el.getBoundingClientRect(), tip=el.querySelector('svg').getBoundingClientRect();

@@ -45,7 +45,7 @@ export function HomeAria({ language = "sk" }: { language?: "sk" | "en" }) {
   const [pastTop, setPastTop] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
-  const greeting = en ? "Hi, how can I help you?" : "Ahoj, ako ti môžem pomôcť?";
+  const greeting = en ? "Hi, ask me about the dog daycare." : "Ahoj, opýtaj sa ma na informácie o škôlke.";
   const prefix = "home_" + language + "_aria";
   useEffect(() => {
     const read = () => setPastTop(window.scrollY > 50);
