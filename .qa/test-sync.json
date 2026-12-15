@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "e216b032d570d0ca53b903fa219fb1235cfb3da9",
-  "fingerprint": "6ae85abcf05ed7686b7dd953bdec2d3f371e75bc74db067455367c906f1f1d0f",
+  "fingerprint": "481cfe68c1165d17d34d7551f2ac0953544f93083a630cbbf011ae935afe0896",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Owner approved Bella Overview only: preserve calendar plate during selection, feather month edges with tile insets, soften past dates, slower menu and tray, remove redundant CTA and wreath, pink notice rims; keep separate reservations archive and existing rules.",
@@ -146,7 +146,7 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "6bc2c476d9f793651a5b719526f85566ffd8e2d05987a16de3fc222a5232e521",
+      "digest": "126c487b2c4cac7d482dd863e2826a64dbe77a0c56b4b89374a9820bf1322191",
       "status": "updated",
       "approvedContract": "Replace previous duplicate Overview CTA with direct calendar access, retain archive CTA and all booking behavior; assert new timing/color/contour geometry.",
       "securityPreserved": true,

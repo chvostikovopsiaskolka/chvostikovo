@@ -1066,7 +1066,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    if(two)Object.assign(state.data.passes[0],{is_shared:true,dog_ids:[1,2],used_entries:0});
    for(const row of [...state.data.requests,...state.data.reservations])row.entry_type='single';
  },dogs===2);
- await tr('#bookingPickerDaysV37 .booking-day-v37').first().scrollIntoViewIfNeeded();
+ await tr('#designNearest #bookingOverviewActionV485').click();
+ await visible('#bookingPickerV37 .booking-day-v37');
  // The separate calendar remains reachable through the existing dock entry.
  await page.evaluate(()=>window.openBookingPickerV37());
  await visible('#bellaCalendarDogs');
