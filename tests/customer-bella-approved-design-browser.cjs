@@ -1187,9 +1187,13 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  })), 'only editable photo fields gain a backdrop');
  const birth=tr('#passportPreview-birth_date');
  assert(await birth.evaluate(el=>{
-   const a=el.getBoundingClientRect(),b=el.closest('dd').getBoundingClientRect();
-   return a.left>=b.left-.5&&a.right<=b.right+.5&&a.top>=b.top-.5&&a.bottom<=b.bottom+.5&&a.height>=25&&a.height<=31;
- }),'native date control is entirely within its value row');
+   const target=el.getBoundingClientRect(),field=el.closest('dd').getBoundingClientRect();
+   const face=el.previousElementSibling.getBoundingClientRect();
+   const x=(target.left+target.right)/2;
+   return target.height>=44&&target.left>=field.left-.5&&target.right<=field.right+.5
+     &&face.height>=25&&face.height<=31&&face.top>=field.top-.5&&face.bottom<=field.bottom+.5
+     &&document.elementFromPoint(x,target.top+2)===el&&document.elementFromPoint(x,target.bottom-2)===el;
+ }),'the compact date face keeps a usable 44px native hit target');
  const select=tr('#passportPreview-sex'),sexFace=tr('[data-passport-inline-select]:has(#passportPreview-sex) .passport-select-face');
  assert.equal(await sexFace.locator('[data-preview-selected]').innerText(),'Fenka');
  assert(await sexFace.evaluate(el=>{
@@ -1486,12 +1490,13 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const dogName=tr('#passportPreview-customer_name');
  await dogName.fill('Bella Skúšobná');
  assert(await tr('#passportPreview-birth_date').evaluate(el=>{
-   const a=el.getBoundingClientRect(),label=el.closest('dd').previousElementSibling.getBoundingClientRect();
+   const face=el.previousElementSibling,a=face.getBoundingClientRect(),hit=el.getBoundingClientRect();
    const field=el.closest('dd'),tile=field.parentElement,grid=tile.parentElement;
+   const label=field.previousElementSibling.getBoundingClientRect();
    const [name,,,birth,weight,neutered]=[...grid.children].map(node=>node.getBoundingClientRect());
-   return a.height>=25&&a.height<=31&&label.bottom<=a.top+1&&a.left>=birth.left&&a.right<=birth.right
+   return hit.height>=44&&a.height>=25&&a.height<=31&&label.bottom<=a.top+1&&a.left>=birth.left&&a.right<=birth.right
      &&birth.top>name.bottom&&Math.abs(weight.top-birth.top)<1&&Math.abs(neutered.top-birth.top)<1
-     &&getComputedStyle(el).backgroundColor!=='rgba(0, 0, 0, 0)';
+     &&getComputedStyle(face).backgroundColor!=='rgba(0, 0, 0, 0)';
  }));
  if(capture&&process.env.V535_PROOF)await tr('#passportDogDetails .passport-identity').screenshot({path:process.env.V535_PROOF+'/03-uprava-preukazu.png'});
  await tr('#passportDogDetails').getByRole('button',{name:'Uložiť'}).tap();

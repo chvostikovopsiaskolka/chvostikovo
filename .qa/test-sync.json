@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "786b7d61301fce305574520e783a00c18dedd0de",
-  "fingerprint": "424070e5ba4deb5440a1964843ccdebb3fe32e8d2d294f29254b2ca5bfc3738a",
+  "fingerprint": "99c1d3e351e5eeb25ecfaa8045ee24d497a4b9349c1f296b7c9592da325cc445",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Bellin pilot-only visual accent with existing customer CI and revision stamps. No service changes.",
@@ -146,7 +146,7 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "c1f7a1bfddd503c2e252dcc80febe97870c17b0f313e1cb93d7893ac65c619a8",
+      "digest": "da2ac13350e062547aa5bcdc3a1b8305905ebadd68975540ee206ac8469b04a0",
       "status": "updated",
       "approvedContract": "Lower visual accent only: green confirmed, orange pending and Passport vaccinations; existing body surface and geometry preserved.",
       "securityPreserved": true,

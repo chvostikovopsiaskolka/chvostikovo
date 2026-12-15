@@ -5800,8 +5800,19 @@ html[data-bella-redesign] #customerPassportV500 .passport-identity-preview-form[
 html[data-bella-redesign] #customerPassportV500 .passport-identity [data-passport-dog-fields] dd:has(input[type=date]){
  min-block-size:26px;
 }
+/* The 26px face sits in the value row; the native picker covers the label
+   and value without stretching the portrait or overlapping the next row. */
+html[data-bella-redesign] #customerPassportV500 .passport-identity [data-passport-dog-fields] .passport-preview-field:not([hidden]) [data-preview-date-label]{
+ display:flex;align-items:center;box-sizing:border-box;block-size:26px;padding-inline:3px;
+ border:1px solid var(--passport-border);border-radius:6px;background:var(--chv-raised);
+ color:var(--chv-ink);text-shadow:none;white-space:nowrap;overflow:hidden;
+}
 html[data-bella-redesign] #customerPassportV500 .passport-identity [data-passport-dog-fields] input[type=date]{
- block-size:26px;min-block-size:26px;border-radius:6px;appearance:none;-webkit-appearance:none;
+ position:absolute;inset:auto;inset-inline-start:0;inset-block-start:-16px;z-index:1;
+ block-size:44px;min-block-size:44px;opacity:0;
+}
+html[data-bella-redesign] #customerPassportV500 .passport-identity [data-passport-dog-fields] .passport-preview-field:focus-within [data-preview-date-label]{
+ outline:2px solid currentColor;outline-offset:-2px;
 }
 html[data-bella-redesign] #customerPassportV500 .passport-identity [data-passport-dog-fields] dl>div,
 html[data-bella-redesign] #customerPassportV500 .passport-identity-preview-form[data-editing=true] [data-passport-dog-fields] dl>div{
