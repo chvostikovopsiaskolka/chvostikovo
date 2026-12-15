@@ -84,8 +84,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v542';
-const APP_VERSION='2.0.215';
+const APP_BUILD='v543';
+const APP_VERSION='2.0.216';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -4561,7 +4561,7 @@ async function togglePushDirect(btn){
   let bellinChatPresenceTimer=0;
   function bellinChatGreeting(daytime,en){
     return daytime?(en?'Hi! Need a hand? Tell us how we can help.':'Ahoj! Potrebuješ poradiť? Napíš nám, s čím ti pomôžeme.')
-      :(en?'I’m away right now, but leave me a message. I’ll reply when I wake up in the morning.':'Momentálne tu nie som, ale napíš mi správu. Ráno, keď sa zobudím, ti odpíšem.');
+      :(en?'I’m away right now, but leave me a message. I’ll reply when I wake up in the morning.':'Momentálne tu nie som, ale kľudne mi napíš správu. Keď sa ráno zobudím, tak ti veľmi rada odpíšem.');
   }
 
   function refreshBellinChatPresence(){
@@ -4577,6 +4577,7 @@ async function togglePushDirect(btn){
       :(en?'I’m resting in my bed right now':'Momentálne oddychujem v peliešku');
     if(presence.textContent!==copy)presence.textContent=copy;
     presence.dataset.daytime=String(daytime);
+    document.documentElement.dataset.bellinAvailable=String(daytime);
     const welcome=$('supportMessageThreadV52')?.querySelector('[data-bellin-chat-welcome] p');
     if(welcome)welcome.textContent=bellinChatGreeting(daytime,en);
     if(!modal.classList.contains('hidden')&&!document.hidden)
@@ -4626,6 +4627,12 @@ async function togglePushDirect(btn){
         if(!bubble){bubble=document.createElement('div');bubble.dataset.messageId=key;bubble.innerHTML='<p></p><small></small>';}
         const cls='message-bubble '+(m.sender_role==='customer'?'mine':'');if(bubble.className!==cls)bubble.className=cls;
         const body=String(m.body||''),time=skTime(m.created_at);if(bubble.firstChild.textContent!==body)bubble.firstChild.textContent=body;if(bubble.lastChild.textContent!==time)bubble.lastChild.textContent=time;
+        if(aria&&m.sender_role==='customer'){
+          let badge=bubble.querySelector('.bellin-sender');
+          if(!badge){badge=document.createElement('span');badge.className='bellin-sender';badge.setAttribute('aria-hidden','true');bubble.firstChild.after(badge);}
+          const dog=state.data.dogs?.find(d=>Number(d.id)===Number(state.selectedDogId))||state.data.dogs?.[0];
+          if(dog&&badge.dataset.dog!==String(dog.id)){badge.dataset.dog=String(dog.id);updateDogPhotoV260(badge,dog,'');}
+        }else bubble.querySelector('.bellin-sender')?.remove();
         if(root.children[i]!==bubble)root.insertBefore(bubble,root.children[i]||null);
       });
       for(const bubble of existing.values())bubble.remove();
@@ -4635,6 +4642,10 @@ async function togglePushDirect(btn){
       if(!welcome){
         welcome=document.createElement('div');welcome.className='bellin-chat-welcome';
         welcome.setAttribute('data-bellin-chat-welcome','');
+        try{
+          const key='bellin-greeting:'+owner;
+          if(!localStorage.getItem(key)){welcome.classList.add('bellin-first');localStorage.setItem(key,'1');}
+        }catch{}
         welcome.innerHTML='<img src="/customer-aria-welcome-v478.webp" alt="" width="32" height="32"><p></p>';
       }
       const en=document.documentElement.lang==='en',daytime=$('bellinChatPresence')?.dataset.daytime!=='false';
