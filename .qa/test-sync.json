@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "ccca479b1320e368fbe5b49a191029ac8d66546e",
-  "fingerprint": "c5646a50632d0ea8756b476849de8d45fc495a33feb1fedb2792a3b70c312f89",
+  "fingerprint": "a43f65f26c9339f993c1edcb06be18471b1f4cc71ff06adecfb5c38fc4a595ab",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Desktop SK/EN sidebar restyles against #803, no mobile geometry changes; full fallback for markup and layout.",
@@ -25,7 +25,7 @@
       "status": "updated",
       "approvedContract": "Owner approves returning to light apricot, removing groups, restoring colors, orange CTA and compact rail.",
       "securityPreserved": true,
-      "evidence": "Fresh exact local Chromium candidate passed the complete responsive navigation fixture, including SK/EN 1024–1920; exact hosted CSS matched. Wait on the same assertions after same-document locale transitions.",
+      "evidence": "Hosted full caught scrollHeight 805/807 after the mobile-to-desktop fixture. Preserve asserted 14px type, but set compact line-height, inset and standard text sizing so the rail fits without removing navigation.",
       "assertions": [
         {
           "scenario": "Rail palette, density and approved emphasis",
