@@ -1,41 +1,35 @@
 {
   "version": 2,
-  "base": "7717281cf0f927d84d42e77b197bd8a72c44a6c5",
-  "fingerprint": "e99f68b52da7b11a2f958a4b42eaeb37a9b17a0ef673a6427a3f0563b7ddc2d6",
+  "base": "a9679d76d7b57c255b3fad5b88fc3f4235668194",
+  "fingerprint": "f319b5bcfda4fa72cdd83882fdb0fc93a10a84b4787113efc838b5cea2d31eee",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Restore paid speech greeting and price-only choice; reuse animated guided chat with six HOME SK/EN questions and original consented form flows.",
+  "scopeEvidence": "Approved orange desktop sidebar, pale paws, white text and pink CTA/active caption on SK/EN; preserve layout and mobile navigation.",
   "context": {
-    "source": "github-fallback",
-    "fallbackReason": "Hive Mind matched CHV-MESSAGES and app branch from word chat; public HOME and campaign contract on main supersedes incorrect PWA route.",
+    "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "5b186bff2a1a2d2a189ff67ee5a90a8ee0cff531",
-    "route": "no_route",
+    "snapshotSha": "69e6ef053417cec0292c25e994159203f6f49c63",
+    "route": "CHV-HERO",
     "applied": [
       {
         "reference": "QA-SCOPE-01 and public web release contract",
-        "decision": "Reuse existing AriaGuidedChat; backend allowlist requires existing home_faq_contact source; no narrowing shared chat/form runtime."
+        "decision": "Change only existing desktop sidebar chrome; preserve bilingual navigation, focus, forms and mobile dock."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "743f402d1325dbb58865238ba049ccc8725a3126b49698a8de6353dda5fded49",
+      "digest": "12adb2c86befa0a4c6fa4ceac116bec48af906121a3ff26997ba130ade4a82e4",
       "status": "updated",
-      "approvedContract": "Keep form and consent boundaries, render the full guided chat on HOME and restore the paid greeting without other exterior questions.",
+      "approvedContract": "Desktop sidebar uses approved orange, white typography and pink CTA on both language routes.",
       "securityPreserved": true,
-      "evidence": "Browser guards exercise the six suggestions, bilingual typing, footer CTAs, FAQ form, pricing click tracking, viewport and existing paid chat isolation.",
+      "evidence": "Computed styles verify single shape, visible SVG, mirrored tails and palettes on both launcher and chat, with existing touch target, overflow and CTA assertions.",
       "assertions": [
         {
-          "scenario": "Aria welcome and actionable guided chat",
-          "before": "HOME opened an answer list; paid showed only an exterior price question with no welcome.",
-          "after": "HOME opens the shared chat with greeting, six choices and CTAs; paid renders welcome and price as the only exterior next step."
-        },
-        {
-          "scenario": "Paid and TEST static portrait fixture",
-          "before": "Main paid route asserted empty greeting while TEST retained its original greeting.",
-          "after": "Main paid route requires restored exact greeting; TEST retains its original greeting and both question choices."
+          "scenario": "Desktop sidebar color and geometry",
+          "before": "Desktop sidebar was cream with plum labels and an orange CTA.",
+          "after": "Check orange, white and rose from actual SK/EN computed style; keep all same-viewport and behavior checks."
         }
       ],
       "retained": [
