@@ -84,8 +84,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v535';
-const APP_VERSION='2.0.208';
+const APP_BUILD='v536';
+const APP_VERSION='2.0.209';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -3366,6 +3366,7 @@ function customerLegalDateTime(value){
         for(const day of week.days){
           const tile=document.createElement('div');tile.className='calendar-opening-day-v445';tile.dataset.previewDate=day.date;tile.dataset.opening=day.opening;
           const date=document.createElement('strong');date.textContent=Number(day.date.slice(8))+'.'+Number(day.date.slice(5,7))+'.';tile.append(date);
+          if(day.opening==='closed'&&bellinBookingPreview())tile.insertAdjacentHTML('afterbegin',bellinClosedLockV536);
           if(day.opening==='closed'||day.opening==='unknown'){const label=document.createElement('span');label.textContent=day.opening==='closed'?(en?'Closed':'Zatvorené'):(en?'Unconfirmed':'Nepotvrdené');tile.append(label)}
           grid.append(tile);
         }
@@ -3767,7 +3768,8 @@ function customerLegalDateTime(value){
 
   window.customerDesignHasWeekBooking=hasWeekBookingV337;
   let futureWeekExpandedV235=false;
-  function bookingDayMarkupV360(d,{selected=false,existing=false,lateContact=false,full=false,disabled=false,ownStatus='',closed=false,stateText='',taxiToggle='',bellinTone=''}={}){return `<div class="booking-day-wrap-v201"><button type="button" class="booking-day-v37 ${selected?'selected':''} ${existing?'booked':''} ${lateContact?'week-closed-v127':''} ${disabled?'disabled':''}" data-date="${d.date}" data-contact="${lateContact?'true':'false'}" data-full="${full?'true':'false'}" data-own-status="${ownStatus}" ${bellinTone?'data-bellin-day-tone="'+bellinTone+'"':''} ${disabled?'disabled':''}><small>${closed?'❌':esc(shortDayV37(d.date))}</small><strong>${esc(compactDateV37(d.date))}</strong><span>${closed?'Zatvorené':esc(stateText)}</span></button>${taxiToggle}</div>`;}
+  const bellinClosedLockV536='<svg class="bellin-closed-lock" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>';
+  function bookingDayMarkupV360(d,{selected=false,existing=false,lateContact=false,full=false,disabled=false,ownStatus='',closed=false,stateText='',taxiToggle='',bellinTone=''}={}){return `<div class="booking-day-wrap-v201"><button type="button" class="booking-day-v37 ${selected?'selected':''} ${existing?'booked':''} ${lateContact?'week-closed-v127':''} ${disabled?'disabled':''}" data-date="${d.date}" data-contact="${lateContact?'true':'false'}" data-full="${full?'true':'false'}" data-own-status="${ownStatus}" ${bellinTone?'data-bellin-day-tone="'+bellinTone+'"':''} ${disabled?'disabled':''}><small>${closed?(bellinTone==='closed'?bellinClosedLockV536:'❌'):esc(shortDayV37(d.date))}</small><strong>${esc(compactDateV37(d.date))}</strong><span>${closed?(bellinTone==='closed'&&document.documentElement.lang==='en'?'Closed':'Zatvorené'):esc(stateText)}</span></button>${taxiToggle}</div>`;}
   function pickerWeekLabelV393(date){
     const today=bratislavaClockV95().date,monday=new Date(today+'T12:00:00Z');
     const weekday=monday.getUTCDay();monday.setUTCDate(monday.getUTCDate()-(weekday===0?6:weekday-1));
