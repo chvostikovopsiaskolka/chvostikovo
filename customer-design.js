@@ -1032,7 +1032,7 @@
         <button type="submit" class="passport-edit" form="${form}" ${kind==='vet'?'data-vet-save':''} aria-label="${tr('Uložiť','Save')}" title="${tr('Uložiť','Save')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button>
       </div>`;
     const field=(sk,en,value)=>`<div><dt>${tr(sk,en)}</dt><dd>${txt(value)}</dd></div>`;
-    const dogOutline=refined?icon('paw'):'';
+    const dogOutline=refined?`<svg data-passport-background-paw aria-hidden="true" focusable="false" viewBox="0 0 38 38" fill="currentColor"><ellipse cx="5" cy="13" rx="4" ry="6" transform="rotate(-25 5 13)"/><ellipse cx="14" cy="6" rx="4" ry="6"/><ellipse cx="24" cy="6" rx="4" ry="6"/><ellipse cx="33" cy="13" rx="4" ry="6" transform="rotate(25 33 13)"/><path d="M6 28c0-5 8-14 13-14s13 9 13 14c0 6-7 6-13 3-6 3-13 3-13-3Z"/></svg>`:'';
     const compactChevron='<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg>';
     const previewField=(key,sk,en,value,raw,type='text',options=[])=>{
       const label=tr(sk,en),id='passportPreview-'+key,safe=esc(String(raw??''));
@@ -1444,6 +1444,15 @@
     if(node.dataset.bellinSection==='calendar')vector.setAttribute('preserveAspectRatio','none');
     path.setAttribute('d',d);
     path.setAttribute('transform',node.dataset.bellinSide==='end'?`translate(${w} 0) scale(-1 1)`:'');
+    if(node.matches('#bellaOverviewScrollV454 > #designNearest:not([data-bellin-archive]) .design-visit-card:is([data-status=approved],[data-status=pending]), #customerPassportV500 .bellin-vaccine-carousel > .passport-vaccine')){
+      let lip=vector.querySelector('.bellin-card-lip');
+      if(!lip){
+        lip=document.createElementNS('http://www.w3.org/2000/svg','path');
+        lip.setAttribute('class','bellin-card-lip');
+        vector.append(lip);
+      }
+      lip.setAttribute('d',`M 3 ${h-6} Q 6 ${h-1} ${r+1} ${h-1} H ${w-r-1} Q ${w-6} ${h-1} ${w-3} ${h-6}`);
+    } else vector.querySelector('.bellin-card-lip')?.remove();
   }
   function decorateBellinCutout(node,tone,side='start'){
     node.dataset.bellinCutout=tone;
@@ -1933,7 +1942,7 @@
             const source=document.querySelector(selector);if(!source)continue;
             const link=document.createElement('a');link.href=source.href;link.target='_blank';link.rel='noopener noreferrer';link.textContent=label;social.append(link);
           }
-          prefs.append(social);
+          card.append(social);
         }
         const footer=document.createElement('footer');footer.className='booking-dock-footer';
         footer.append(
@@ -1943,7 +1952,7 @@
         const version=byId('menuBuildVersion')?.textContent||'';
         footer.children[0].textContent=pilot?bookingDockLabelV485('Zákaznícka appka · ','Customer app · ')+version:version;
         footer.children[1].textContent='© '+(byId('menuCopyrightYear')?.textContent||new Date().getFullYear())+' Chvostíkovo · '+bookingDockLabelV485('Všetky práva vyhradené.','All rights reserved.');
-        (pilot?prefs:card).append(footer);
+        card.append(footer);
       }
     }
     dog.addEventListener('click',event=>open('dog',dog,event));

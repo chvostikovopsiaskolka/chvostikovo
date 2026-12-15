@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "base": "70502abb68e016b32c2ccc9dca322c81a0c3adde",
-  "fingerprint": "5f5042e948cc32fab5ba360b08ae894da067e778fc3850b76c5159a60c1bdfc8",
+  "base": "786b7d61301fce305574520e783a00c18dedd0de",
+  "fingerprint": "99c1d3e351e5eeb25ecfaa8045ee24d497a4b9349c1f296b7c9592da325cc445",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Bella-only client regression fix. Shared script release stamps and a pilot display-only lock. Existing backend permissions and full required customer CI retained; no production DB or Edge changes.",
+  "scopeEvidence": "Bellin pilot-only visual accent with existing customer CI and revision stamps. No service changes.",
   "context": {
     "source": "github",
     "project": "chvostikovo",
@@ -12,8 +12,8 @@
     "route": "CHV-BOOKING",
     "applied": [
       {
-        "reference": "APP-01, STABILITY, QA-SCOPE-01 and live v535",
-        "decision": "Use exact customer production base and retain server-side authorized roster, write and pilot controls. Fix the two-row passport, active reservation geometry and staging of decoded authorized photos."
+        "reference": "APP-01, STABILITY, QA-SCOPE-01 and live v536",
+        "decision": "Use the existing pilot-only SVG cutout and passport vaccine carousel without layout or business logic changes."
       }
     ]
   },
@@ -146,11 +146,11 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "57344acb44f0866e83e305a47678335fbf2cd3c49dcc2a0cefdf1056e00f1b55",
+      "digest": "da2ac13350e062547aa5bcdc3a1b8305905ebadd68975540ee206ac8469b04a0",
       "status": "updated",
-      "approvedContract": "Reservation cards render to viewport, compact status and Storno geometry, atomic classmate refresh, closed availability visually distinct, dog record returns to two rows with birth field usable.",
+      "approvedContract": "Lower visual accent only: green confirmed, orange pending and Passport vaccinations; existing body surface and geometry preserved.",
       "securityPreserved": true,
-      "evidence": "Existing signed-in synthetic fixture keeps full coverage for booking/auth and asserts authorized retained photos, access loss, two-row native date edit, single/card behavior and ordinary account isolation."
+      "evidence": "Existing signed-in synthetic fixture keeps full coverage for booking/auth and asserts state-specific lower edge geometry, the neutral surface, an in-section reservation rail, centered pending cancel, compact dog fields and the footer below logout."
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
