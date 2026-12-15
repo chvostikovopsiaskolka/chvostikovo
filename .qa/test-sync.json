@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "a0e815fc846a61b4e6d192112217b5d75e395191",
-  "fingerprint": "8bd556f71f94a67c3491e37183fd6f55e469191a6ce199a2bbd1137eba0e665d",
+  "fingerprint": "2ccd4d87f85aff8ed4067dacf5a8bccd8539578d99812665e6215ec057af2f07",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "HOME SK/EN visual edit and owner-authored About introduction. Keep existing public form / runtime checks; CSS and About component are shared. No lead fields, behavior, endpoints, consent, attribution, campaign or app changes. Only the About introduction text changes.",
+  "scopeEvidence": "HOME SK/EN visual edit and owner-authored About introductions on HOME and paid lead. Keep existing public form / runtime checks; CSS and About component are shared. No lead fields, behavior, endpoints, consent, attribution or app changes. On the paid campaign, only the About introduction text changes; TEST excluded.",
   "context": {
     "source": "github-fallback",
     "fallbackReason": "Hive Mind returned no_route; checked current source and canonical release contract.",
@@ -21,9 +21,9 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "7d8928c0edcfb98ca8c65b5bfc23935d45e6cbf1efd770390f10c684260480d7",
+      "digest": "10ed02843330dce6e152980226bd192c7ada2636384083f4ccfc83fc9fd45bd4",
       "status": "updated",
-      "approvedContract": "Only Home trust note, three Vizslas, admission cards and inline form surfaces change.",
+      "approvedContract": "Home trust note, three Vizslas, admission cards/form surfaces and About intros on HOME SK/EN and paid lead.",
       "securityPreserved": true,
       "evidence": "Tested exact Pages candidate at 320/390/1280 with both engines for SK, EN and the unchanged campaign. Existing test retains copy, visual placement, liquid border, links and form checks.",
       "assertions": [

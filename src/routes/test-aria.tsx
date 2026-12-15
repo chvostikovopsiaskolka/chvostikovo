@@ -488,7 +488,7 @@ export function AriaPreviewPage() {
                 </div>}
               </div>
               {isLiveLead ? (
-                <p className="mx-auto max-w-[680px] text-left text-sm leading-relaxed text-forest/80 sm:text-base"><strong>Ahojte, sme Adriana a Marek.</strong> Máme štyroch vlastných psíkov a skúsenosti z útulku aj z dočasnej opatery. Vďaka týmto skúsenostiam sme v Košiciach založili Chvostíkovo, aby mali psíky cez deň miesto, kde sa môžu pohrať, oddýchnuť si a cítiť sa bezpečne. A vy sa môžete v práci venovať svojmu dňu s pokojom, že je o vášho psíka dobre postarané.</p>
+                <p className="mx-auto max-w-[680px] text-left text-sm leading-relaxed text-forest/80 sm:text-base"><strong>Ahojte, sme Adriana a Marek.</strong> Máme štyroch vlastných psíkov a roky skúseností so psami, aj z útulku a dočasnej opatery. Chvostíkovo sme otvorili ako miesto, kam by sme aj my s pokojom zverili vlastných psíkov. Teší nás, že sa už druhý rok môžeme starať aj o tých vašich.</p>
               ) : (
                 <p className="mx-auto max-w-[680px] text-center text-sm leading-relaxed text-forest/75 sm:text-base">
                   Aj my sme <strong className="font-bold text-forest">majitelia veľkých psíkov</strong>, a preto poznáme ten pocit, keď ich máte zveriť niekomu inému. Aj preto vzniklo Chvostíkovo — miesto, kde psíkov <strong className="font-bold text-forest">spoznávame, rešpektujeme ich potreby</strong> a staráme sa o nich tak, ako by sme chceli pre svojich vlastných.

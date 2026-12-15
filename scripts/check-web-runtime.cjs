@@ -1792,7 +1792,7 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
       !!document.querySelector('[data-paid-visit-process] [data-paid-visit-modal-trigger]')&&
       document.querySelector('[data-paid-visit-call]')?.getAttribute('href')==='tel:+421951069395'&&
       document.querySelector('[data-paid-visit-safety]')?.textContent.includes('známky agresie')&&
-      document.querySelector('#aria-about p')?.textContent.includes('Vďaka týmto skúsenostiam')&&
+      ['roky skúseností so psami','s pokojom zverili vlastných psíkov','už druhý rok'].every(copy=>document.querySelector('#aria-about p')?.textContent.includes(copy))&&
       !!document.querySelector('[data-paid-enrollment] h3')&&
       document.getElementById('aria-caretakers')?.nextElementSibling?.id==='lead-benefits'&&
       !document.querySelector('#aria-caretakers [data-hero-benefits]'),
