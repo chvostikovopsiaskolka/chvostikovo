@@ -1,45 +1,44 @@
 {
   "version": 2,
-  "base": "294664285c126330872d5f340c3833ad4b906302",
-  "fingerprint": "fc62fc673daa8b9f7a83c35df4cbde48f259f0717f66473351b13c413941b342",
+  "base": "ccca479b1320e368fbe5b49a191029ac8d66546e",
+  "fingerprint": "d61aaba27beb046cf2e4000f8e919a9b5bebc9b7903099f362d0d1bc422ea1bb",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "HOME SK/EN desktop sidebar cosmetics plus layout, popover and desktop-only Aria launcher positioning/copy. Preserve all navigation and form flows. Exact selector remains full for mixed changes.",
+  "scopeEvidence": "HOME SK/EN and paid lead enrollment, form positioning/interaction, existing tracking, shared CSS and Aria dialogue. Full browser and form regression.",
   "context": {
-    "source": "github-fallback",
+    "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "dc63e1446dc277d4d2e04d4206c3fafe61df61f6",
-    "route": "CHV-ARIA-WEB-CHAT",
-    "fallbackReason": "Mixed navigation/chat terms selected customer chat; confirmed website source and public web UX route in canonical documents.",
+    "snapshotSha": "dcc37d8d0f04353818fd5ee66515accdc535c65c",
+    "route": "CHV-HERO",
     "applied": [
       {
         "reference": "01-Chvostikovo/04-Web-stranky-a-UX.md and QA-SCOPE-01",
-        "decision": "Reuse the existing fixed bilingual sidebar, logo artwork and Aria component; use the existing Radix popover; retain anchors and mobile/lead behavior."
+        "decision": "Keep one mounted lead form, two review decks, original submits and source attribution. Use full check for shared form and cross-route behavior."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "a075c6d81a244ea5ccaf4f3816c88f65ff1e835ff8ca74d39064c8870541a5f7",
+      "digest": "759c42aee303f450e5e4c33b0a930d25c4fcb793358f2644527eb65f4b5076ed",
       "status": "updated",
-      "approvedContract": "Approved desktop SK/EN sidebar and desktop-only Aria launcher appearance and copy.",
+      "approvedContract": "Owner approved hidden single campaign enquiry directly after Hero and separate safety note; desktop HOME contact width and stable conversation.",
       "securityPreserved": true,
-      "evidence": "Focused Chromium on built SK/EN verifies 1024–1920px layout, separate desktop/mobile copy, Mini Escape and focus; release retains full Chromium, WebKit and form checks.",
+      "evidence": "Checks SSR disclosure, native fragment, focus, exact form counts, localized safety placement, single-row CTAs, rendered chat styles and non-repeating greeting.",
       "assertions": [
         {
-          "scenario": "Fixed SK/EN sidebar paint and Mini popover",
-          "before": "Brick rail and permanent Mini status with light CTA logo tile.",
-          "after": "Brand orange rail, plum CTA, blank logo background and keyboard-dismissible Mini status."
+          "scenario": "One paid enquiry and existing CTA paths",
+          "before": "The only form was visible below FAQ.",
+          "after": "It starts hidden directly below Hero; CTA, nav and existing deep links reveal it."
         },
         {
-          "scenario": "Separate desktop/home launcher",
-          "before": "Desktop inherited the same greeting and floated nearer to the center.",
-          "after": "Desktop anchored next to sidebar with dark outline and separate copy; mobile and conversation initial copy unchanged."
+          "scenario": "Clear introductory visit and contact UI",
+          "before": "Safety copy was in a card or below the group and chat replayed the greeting.",
+          "after": "Safety follows the adaptation card, and HOME chat opens wider on desktop and retains conversation when reopened."
         }
       ],
       "retained": [
-        "Existing desktop anchors, ENG reviews and language navigation, conversions, mobile dock forms and lead tracking untouched."
+        "No real lead submit; existing synthetic submit, focus, field validation, marketing attribution, HTTPS routes and both browser engines remain protected."
       ],
       "isolation": {
         "strategy": "fresh-context",
@@ -50,7 +49,7 @@
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "0937b614fab6db1d6d06279f771f741ac02f7b7a0762cba847b97fb6e3b63fa6",
       "status": "current",
-      "evidence": "Existing impact tests remain unchanged."
+      "evidence": "Impact tests retained; wider shared CSS, form mounting and bilingual changes fall back to full."
     }
   ]
 }

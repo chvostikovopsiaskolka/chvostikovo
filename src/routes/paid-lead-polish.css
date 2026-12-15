@@ -151,9 +151,10 @@
 [data-paid-campaign-v2].lead-brand-live [data-daycare-intro-in-hero] .daycare-intro__points { text-align:center; }
 [data-paid-campaign-v2].lead-brand-live [data-daycare-intro-in-hero] .daycare-intro__points > li { display:block; padding-block:12px; }
 [data-paid-campaign-v2].lead-brand-live [data-daycare-intro-in-hero] :is(.daycare-intro__label,#daycare-intro-heading) { text-align:center; }
-[data-paid-enrollment-steps] > li { padding-block:0 .75rem; border-block-end:1px solid #fff4; }
+[data-paid-enrollment-steps] > li { padding-block:0 .75rem; }
+@media (max-width:639px) { [data-paid-enrollment-steps] > li:not(:last-child) { border-block-end:1px solid #fff4; } }
 [data-paid-enrollment-steps] > li > :first-child { block-size:clamp(105px, 32vw, 150px); margin-block:0 .3rem; }
-[data-paid-visit-actions] [data-paid-visit-modal-trigger] { min-inline-size:0; font-size:clamp(13px,3.8vw,16px); }
+[data-paid-visit-actions] [data-paid-visit-modal-trigger] { min-inline-size:0; white-space:nowrap; font-size:clamp(13px,3.8vw,16px); }
 [data-paid-campaign-v2].lead-brand-live #aria-caretakers [data-safety-diplomas] img { inline-size:100%; max-width:clamp(7.5rem,25vw,12rem); }
 [data-paid-campaign-v2].lead-brand-live [data-aria-lead-chat] [data-aria-bubble-greeting],
 body:has([data-paid-campaign-v2]) [data-aria-chat-lead] :is([data-aria-intro-bubble],[data-aria-chat-turn="aria"] > [data-aria-turn-bubble]) {

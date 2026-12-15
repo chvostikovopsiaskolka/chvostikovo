@@ -2859,3 +2859,52 @@ body:has([data-state="open"][role="dialog"]) [data-home-aria]{visibility:hidden}
   .home-aria-greeting--desktop{display:block}
 }
 [data-aria-price-only-launcher] [data-aria-speech] > svg{filter:drop-shadow(0 5px 8px rgb(34 18 27 / 27%))}
+
+/* A separate safety note follows the adaptation step on every layout. */
+.visit-safety-note,
+[data-home-visit-details] .home-enrollment-visit > [data-home-visit-safety] {
+  border:1px solid rgb(255 255 255 / 27%);
+  border-radius:1rem;
+  background:#612643;
+  padding:.65rem .85rem;
+  font-size:.875rem;
+  line-height:1.55;
+}
+[data-home-visit-details] .home-enrollment-visit > [data-home-visit-safety]::after { content:none; }
+.visit-safety-note p { margin:0; }
+@media (min-width:768px) {
+  [data-home-visit-safety] { grid-column:2; grid-row:2; }
+  [data-home-visit-stage="3"] { grid-column:3; grid-row:1; }
+}
+@media (min-width:640px) {
+  [data-paid-visit-safety] { grid-column:2; grid-row:2; }
+  [data-paid-visit-stages] > div:last-child { grid-column:3; grid-row:1; }
+}
+[data-paid-single-visit][hidden] { display:none !important; }
+[data-paid-campaign-v2] #lead-requirements [role="region"] > article {
+  box-shadow:0 4px 0 #e09149, 0 8px 12px -8px rgb(154 93 64 / 35%);
+}
+:is([data-aria-chat-home],body:has([data-paid-campaign-v2]) [data-aria-chat-lead])
+  [data-aria-chat-inline]:is([data-aria-chat-inline="interest"],[data-aria-chat-inline="other"],[data-aria-chat-inline="puppy_contact"]) {
+  position:relative;
+  box-shadow:inset 0 -3px #ba648e, 0 3px 9px rgb(133 66 100 / 12%);
+  padding-block-end:1rem;
+}
+:is([data-aria-chat-home],body:has([data-paid-campaign-v2]) [data-aria-chat-lead])
+  :is([data-aria-contact-continue],[data-visit-continue]) {
+  border-color:#ffa414;
+  background:#ffa414 !important;
+  color:#331e2b !important;
+}
+:is([data-aria-chat-home],body:has([data-paid-campaign-v2]) [data-aria-chat-lead])
+  :is([data-aria-contact-continue],[data-visit-continue]):hover { background:#f49a13 !important; }
+@media (min-width:1024px) {
+  [data-aria-chat-home] { width:min(676px,calc(100vw - 32px)) !important; }
+  [data-aria-chat-home] [data-aria-intro-bubble] { padding-inline:1.125rem; }
+}
+
+[data-paid-visit-actions] [data-paid-visit-modal-trigger] { white-space:nowrap; overflow-wrap:normal; }
+@media (forced-colors:active) {
+  :is([data-aria-chat-home],body:has([data-paid-campaign-v2]) [data-aria-chat-lead])
+    :is([data-aria-contact-continue],[data-visit-continue]) { background:ButtonFace !important; color:ButtonText !important; border-color:ButtonText; }
+}

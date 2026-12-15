@@ -370,7 +370,7 @@ export function HomeFaqContactForm({
         <label className="label-sm" htmlFor={id + "-question"}>{t("Vaša otázka *", "Your question *")}</label>
         <textarea id={id + "-question"} name="otazka" value={question} onChange={event => { setQuestion(event.target.value); trackStart(); }}
           rows={compact ? 3 : 4} required minLength={5} maxLength={600} className="field w-full resize-y" placeholder={t("Napíšte nám, čo vás zaujíma…", "Tell us what you would like to know…")} />
-        <button type="submit" className="btn-coral min-h-12 w-full px-4 py-3 font-bold">{t("Pokračovať", "Continue")}</button>
+        <button type="submit" data-aria-contact-continue className="btn-coral min-h-12 w-full px-4 py-3 font-bold">{t("Pokračovať", "Continue")}</button>
       </fieldset>
       <fieldset hidden={step !== 2} disabled={step !== 2 || loading} className="min-w-0 space-y-3">
         <h4 className="font-display font-bold text-forest">{t("Kontaktné údaje", "Contact details")}</h4>
