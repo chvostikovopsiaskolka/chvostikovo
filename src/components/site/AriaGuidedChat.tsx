@@ -16,7 +16,7 @@ import { trackCookielessInteraction, trackAriaChatAction } from "@/lib/cookieles
 import { hasAnalyticsConsent } from "@/lib/consent";
 
 type ChatMessage = { id: number; side: "person" | "aria"; text: string; questionId?: string; widget?: "puppy" | "puppy_contact" | "interest" | "other" };
-type Question = { id: string; title: string; answer: string };
+export type AriaChatQuestion = { id: string; title: string; answer: string };
 
 // Display emphasis without showing formatting markers during typewriter animation.
 const plainChatText = (value: string) => value.replace(/\*\*/g, "");
@@ -35,7 +35,7 @@ function renderChatText(value: string, visibleLength = Number.POSITIVE_INFINITY)
 const priceOne = PRICING.find((item) => !item.highlight)?.price || "25 €";
 const pricePass = PRICING.find((item) => item.highlight)?.price || "200 €";
 // Ordered ten-question catalogue; keep IDs stable for analytics.
-const chatQuestions: Question[] = [
+const chatQuestions: AriaChatQuestion[] = [
   {
     id: "pricing",
     title: ARIA_QUESTION_LABELS.pricing,
@@ -93,20 +93,24 @@ const chatQuestions: Question[] = [
   },
 ];
 
-export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefix, formPrefix, dockless = false, compactGreeting = false, refinedBubbles = false, briskTyping = false, portraitSrc = ARIA_HEAD_DATA_URI, hidePuppyQuestion = false }: {
+export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefix, formPrefix, dockless = false, compactGreeting = false, refinedBubbles = false, briskTyping = false, portraitSrc = ARIA_HEAD_DATA_URI, hidePuppyQuestion = false, home }: {
   open: boolean; onClose: () => void; initialQuestionId: "pricing" | "requirements" | null;
   trackingPrefix: string; formPrefix: string; dockless?: boolean;
   compactGreeting?: boolean; refinedBubbles?: boolean; briskTyping?: boolean; portraitSrc?: string; hidePuppyQuestion?: boolean;
+  home?: { language: "sk" | "en"; questions: readonly AriaChatQuestion[] };
 }) {
+  const language = home?.language ?? "sk";
+  const t = (sk: string, en: string) => language === "en" ? en : sk;
+  const catalogue = home?.questions ?? chatQuestions;
   function track(action: string) {
     // Never send free-text, names, phone numbers or emails in behavioural events.
-    void trackCookielessInteraction("explore_daycare", trackingPrefix + "_" + action);
+    void trackCookielessInteraction("explore_daycare", trackingPrefix + "_" + action, language);
   }
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [answered, setAnswered] = useState<string[]>([]);
   const [typingId, setTypingId] = useState<number | null>(null);
   const [typedLength, setTypedLength] = useState(0);
-  const introText = compactGreeting ? PAID_ARIA_GREETING : dockless ? "Ahoj, volám sa Aria. Čo ťa zaujíma o našej škôlke?" : "Ahoj, volám sa Aria. Čo ťa zaujíma o našej škôlke? Haf! 🐾";
+  const introText = home ? t("Ahoj, ako ti môžem pomôcť?", "Hi, how can I help you?") : compactGreeting ? PAID_ARIA_GREETING : dockless ? "Ahoj, volám sa Aria. Čo ťa zaujíma o našej škôlke?" : "Ahoj, volám sa Aria. Čo ťa zaujíma o našej škôlke? Haf! 🐾";
   const [introLength, setIntroLength] = useState(0);
   const [introComposing, setIntroComposing] = useState(true);
   useEffect(() => {
@@ -134,7 +138,7 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
       }, preselected ? 18 : briskTyping ? 24 : 36);
     }, briskTyping && reduced ? 0 : preselected ? 260 : briskTyping ? 480 : 950);
     return () => { window.clearTimeout(delay); if (interval !== undefined) window.clearInterval(interval); };
-  }, [open, initialQuestionId, dockless, briskTyping]);
+  }, [open, initialQuestionId, dockless, briskTyping, introText]);
 
   const [puppyCheck, setPuppyCheck] = useState<PuppyCheckInput | null>(null);
   const [puppyContactIsEligible, setPuppyContactIsEligible] = useState(false);
@@ -142,9 +146,9 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
   const scrollRef = useRef<HTMLDivElement>(null);
   const nextId = useRef(0);
   const chatId = useId();
-  const unanswered = chatQuestions.filter(question => !answered.includes(question.id) && !(hidePuppyQuestion && question.id === "puppy"));
+  const unanswered = catalogue.filter(question => !answered.includes(question.id) && !(hidePuppyQuestion && question.id === "puppy"));
   // Always offer the next four unanswered FAQ choices in the approved order.
-  const visibleQuestions = unanswered.slice(0, 4);
+  const visibleQuestions = unanswered.slice(0, home ? 6 : 4);
   const introFinished = !introComposing && introLength >= introText.length;
   const menuReady = introFinished && typingId === null &&
     !(initialQuestionId && !answered.includes(initialQuestionId));
@@ -236,7 +240,7 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
     onClose();
   }
 
-  function ask(question: Question, origin: "manual" | "automatic" = "manual") {
+  function ask(question: AriaChatQuestion, origin: "manual" | "automatic" = "manual") {
     if (typingId !== null || answered.includes(question.id) || (hidePuppyQuestion && question.id === "puppy")) return;
     if (trackingPrefix === "lead_landing_aria_chat") trackAriaChatAction(origin === "manual" ? "question" : "auto_question", question.id);
     track("question_" + question.id);
@@ -262,14 +266,14 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
         introComposing || introLength < introText.length ||
         answered.includes(initialQuestionId) || typingId !== null) return;
     const timer = window.setTimeout(() => {
-      const question = chatQuestions.find(item => item.id === initialQuestionId);
+      const question = catalogue.find(item => item.id === initialQuestionId);
       // A direct launcher button is a real visitor selection, not a bot-generated question.
       if (question) ask(question, dockless ? "manual" : "automatic");
     }, 240);
     return () => window.clearTimeout(timer);
     // ask() only appends a deterministic catalogue question; the stable state
     // guards above prevent a second answer on re-open.
-  }, [open, initialQuestionId, introComposing, introLength, answered, typingId]);
+  }, [open, initialQuestionId, introComposing, introLength, answered, typingId, catalogue]);
 
   function showInterest() {
     if (typingId !== null || messages[messages.length - 1]?.widget === "interest") return;
@@ -280,8 +284,8 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
     nextId.current += 3;
     setTypedLength(0);
     setMessages(current => [...current,
-      { id, side: "person", text: "Mám záujem o úvodnú návštevu." },
-      { id: id + 1, side: "aria", text: "Haf, jasné! 🐾 Vyplň krátky nezáväzný formulár priamo tu v chate a moji rodičia sa ti ozvú." },
+      { id, side: "person", text: t("Mám záujem o úvodnú návštevu.", "I’d like an introductory visit.") },
+      { id: id + 1, side: "aria", text: t("Haf, jasné! 🐾 Vyplň krátky nezáväzný formulár priamo tu v chate a moji rodičia sa ti ozvú.", "Of course! 🐾 Fill in this short form and my humans will get back to you.") },
       { id: id + 2, side: "aria", text: "", widget: "interest" },
     ]);
     setTypingId(id + 1);
@@ -306,8 +310,8 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
     nextId.current += 3;
     setTypedLength(0);
     setMessages(current => [...current,
-      { id, side: "person", text: "Mám inú otázku." },
-      { id: id + 1, side: "aria", text: "Haf! 🐾 Napíš mi najprv svoju otázku. V druhom kroku necháš kontakt a moji rodičia ti odpovedia." },
+      { id, side: "person", text: t("Mám inú otázku.", "I have another question.") },
+      { id: id + 1, side: "aria", text: t("Haf! 🐾 Napíš mi najprv svoju otázku. V druhom kroku necháš kontakt a moji rodičia ti odpovedia.", "Tell me your question first. Then leave your contact details and my humans will get back to you.") },
       { id: id + 2, side: "aria", text: "", widget: "other" },
     ]);
     setTypingId(id + 1);
@@ -316,27 +320,27 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
 
   return (
     <Dialog open={open} onOpenChange={value => { if (!value) closeChat(); }}>
-      <DialogContent positioning="form" data-aria-chat data-aria-chat-lead={dockless || undefined} data-aria-refined-bubbles={refinedBubbles || undefined} aria-describedby={chatId + "-intro"} overlayClassName={dockless ? "!bg-forest-deep/10 !backdrop-blur-[2px]" : "!bg-forest-deep/25 !backdrop-blur-[12px]"}
+      <DialogContent positioning="form" data-aria-chat data-aria-chat-home={home?.language} data-aria-chat-lead={dockless || undefined} data-aria-refined-bubbles={refinedBubbles || undefined} aria-describedby={chatId + "-intro"} overlayClassName={dockless ? "!bg-forest-deep/10 !backdrop-blur-[2px]" : "!bg-forest-deep/25 !backdrop-blur-[12px]"}
         className={"aria-brand-experiment !fixed !flex !gap-0 left-2 right-2 top-auto z-50 min-h-0 w-auto max-w-none flex-col overflow-hidden rounded-[26px] border border-white/70 bg-white/80 backdrop-blur-3xl p-0 text-forest shadow-[0_24px_70px_rgba(25,48,37,.2)] sm:left-1/2 sm:right-auto sm:top-[54%] sm:bottom-auto sm:h-[min(85dvh,750px)] sm:w-[min(620px,calc(100vw-32px))] sm:-translate-x-1/2 sm:-translate-y-1/2 " +
           (dockless ? "bottom-[max(8px,env(safe-area-inset-bottom))] h-[min(94dvh,800px)]" :
             "bottom-[max(70px,calc(env(safe-area-inset-bottom)+60px))] h-[min(81dvh,720px)]")}>
         <header className="flex shrink-0 items-center gap-3 border-b border-white/60 bg-white/45 backdrop-blur-2xl px-4 py-3 pr-12">
           <img src={portraitSrc} alt="" width={48} height={48} className="size-12 shrink-0 object-contain drop-shadow-sm" />
           <div className="min-w-0">
-            <DialogTitle className="font-display text-base font-extrabold text-forest sm:text-lg">Aria z Chvostíkova</DialogTitle>
-            {dockless && <p data-aria-chat-status title="Automatická sprievodkyňa" className="mt-0.5 flex items-center gap-1.5 text-xs font-medium text-forest/80">
-              <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-emerald-500" /> Labky na klávesnici
+            <DialogTitle className="font-display text-base font-extrabold text-forest sm:text-lg">{t("Aria z Chvostíkova", "Aria from Chvostíkovo")}</DialogTitle>
+            {dockless && <p data-aria-chat-status title={t("Automatická sprievodkyňa", "Automated guide")} className="mt-0.5 flex items-center gap-1.5 text-xs font-medium text-forest/80">
+              <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-emerald-500" /> {t("Labky na klávesnici", "Paws on the keyboard")}
             </p>}
           </div>
         </header>
 
-        <div ref={scrollRef} role="log" aria-label="Konverzácia s Ariou" aria-live="polite"
+        <div ref={scrollRef} role="log" aria-label={t("Konverzácia s Ariou", "Conversation with Aria")} aria-live="polite"
           data-aria-chat-history className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain [overflow-anchor:none] bg-[linear-gradient(145deg,rgba(255,240,213,.68),rgba(247,233,241,.55),rgba(237,248,240,.7))] backdrop-blur-xl px-3 py-4 sm:px-5">
           <div className="flex items-end gap-2">
             <img src={portraitSrc} alt="" width={36} height={36} className="size-9 shrink-0 object-contain" />
             <div data-aria-intro-bubble id={chatId + "-intro"} className="max-w-[87%] rounded-[20px_20px_20px_6px] bg-white px-3 py-3 text-[13px] leading-relaxed text-[#26322b] shadow-sm sm:text-sm">
               <span className="sr-only">{introText}</span>
-              <span aria-hidden="true">{introComposing ? <span data-aria-intro-composing className="inline-flex items-center gap-1"><span className={dockless ? "aria-composing-dot size-1.5 rounded-full bg-[#9e336f]" : "size-1.5 motion-safe:animate-bounce rounded-full bg-[#9e336f]"} /><span className={dockless ? "aria-composing-dot size-1.5 rounded-full bg-[#9e336f] [animation-delay:160ms]" : "size-1.5 motion-safe:animate-bounce rounded-full bg-[#9e336f] [animation-delay:120ms]"} /><span className={dockless ? "aria-composing-dot size-1.5 rounded-full bg-[#9e336f] [animation-delay:320ms]" : "size-1.5 motion-safe:animate-bounce rounded-full bg-[#9e336f] [animation-delay:240ms]"} /></span> : dockless && !compactGreeting ? renderChatText("Ahoj, volám sa **Aria.** **Čo ťa zaujíma o našej škôlke?**", introLength) : introText.slice(0, introLength)}</span>
+              <span aria-hidden="true">{introComposing ? <span data-aria-intro-composing className="inline-flex items-center gap-1"><span className={dockless ? "aria-composing-dot size-1.5 rounded-full bg-[#9e336f]" : "size-1.5 motion-safe:animate-bounce rounded-full bg-[#9e336f]"} /><span className={dockless ? "aria-composing-dot size-1.5 rounded-full bg-[#9e336f] [animation-delay:160ms]" : "size-1.5 motion-safe:animate-bounce rounded-full bg-[#9e336f] [animation-delay:120ms]"} /><span className={dockless ? "aria-composing-dot size-1.5 rounded-full bg-[#9e336f] [animation-delay:320ms]" : "size-1.5 motion-safe:animate-bounce rounded-full bg-[#9e336f] [animation-delay:240ms]"} /></span> : dockless && !compactGreeting && !home ? renderChatText("Ahoj, volám sa **Aria.** **Čo ťa zaujíma o našej škôlke?**", introLength) : introText.slice(0, introLength)}</span>
             </div>
           </div>
 
@@ -372,18 +376,18 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
                   )}
                   {message.widget === "interest" && (
                     <div data-aria-chat-interest data-lead-form-shell className="space-y-2">
-                      <LeadStepForm trackingSource={formPrefix + "_interest"} questionInHeading compact chatReceipt
+                      <LeadStepForm language={language} trackingSource={formPrefix + "_interest"} questionInHeading compact chatReceipt
                         onSent={() => track("interest_submitted")} />
                     </div>
                   )}
                   {message.widget === "other" && (
                     <div data-aria-chat-other className="space-y-2">
-                      <HomeFaqContactForm source={formPrefix === "lead_landing_aria_chat"
-                        ? "lead_landing_aria_chat_other" : "aria_preview_chat_other"} compact
+                      <HomeFaqContactForm language={language} inAriaChat={Boolean(home)} {...(!home ? { source: formPrefix === "lead_landing_aria_chat"
+                        ? "lead_landing_aria_chat_other" : "aria_preview_chat_other" } : {})} compact
                         onStarted={() => track("other_question_started")}
                         onSent={() => track("other_question_submitted")} />
                       <a href={"tel:" + PHONE} className="flex min-h-11 items-center justify-center rounded-xl border border-[#9e336f]/30 px-3 text-xs font-bold text-[#9e336f]">
-                        Alebo nám zavolaj na {PHONE_PRETTY}
+                        {t("Alebo nám zavolaj na", "Or call us on")} {PHONE_PRETTY}
                       </a>
                     </div>
                   )}
@@ -435,7 +439,7 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
                   )}
                 </div>
                 {message.side === "person" && (
-                  <span aria-label="Návštevník" className="grid size-9 shrink-0 place-items-center rounded-full bg-[#f6d8e9] text-[#9e336f]">
+                  <span aria-label={t("Návštevník", "Visitor")} className="grid size-9 shrink-0 place-items-center rounded-full bg-[#f6d8e9] text-[#9e336f]">
                     <ChvostikovoPaw className="size-5" />
                   </span>
                 )}
@@ -444,7 +448,7 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
           })}
 
           {menuReady && visibleQuestions.length > 0 && (
-            <div data-aria-chat-questions aria-label="Vyber si otázku"
+            <div data-aria-chat-questions aria-label={t("Vyber si otázku", "Choose a question")}
               className="grid w-full grid-cols-2 gap-2" role="group">
               {visibleQuestions.map(question => (
                 <button key={question.id} type="button" data-aria-chat-question={question.id}
@@ -465,15 +469,15 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
         {menuReady && (
           <nav data-aria-chat-action-panel
             data-aria-chat-followup={messages.length > 0 ? "true" : undefined}
-            aria-label="Možnosti pokračovania"
+            aria-label={t("Možnosti pokračovania", "Next steps")}
             className="flex shrink-0 items-stretch gap-2 border-t border-white/60 bg-white/80 px-2.5 py-2.5 backdrop-blur-2xl sm:px-5">
             <button type="button" data-aria-chat-other-cta onClick={showOther}
               className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#ffa414]/55 bg-[#fff0d5] px-2 py-2 text-[11px] font-extrabold leading-tight text-[#26322b] shadow-sm transition-colors hover:border-[#ffa414] hover:bg-[#ffe3b2] focus-visible:outline-2 focus-visible:outline-[#9e336f]">
-              Máš inú otázku?
+              {t("Máš inú otázku?", "Have another question?")}
             </button>
             <button type="button" data-aria-chat-interest-cta onClick={showInterest}
               className="min-h-11 min-w-0 flex-[1.6] rounded-xl bg-[#9e336f] px-2 py-2 text-xs font-extrabold leading-tight text-white shadow-sm focus-visible:outline-2 focus-visible:outline-[#9e336f]">
-              Bezplatná úvodná návšteva
+              {t("Bezplatná úvodná návšteva", "Free introductory visit")}
             </button>
           </nav>
         )}

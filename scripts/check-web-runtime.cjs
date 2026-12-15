@@ -1897,7 +1897,7 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
         pillGap:parseFloat(getComputedStyle(document.querySelector('[data-lead-hero-pills]')).columnGap),
         photoCrop:(()=>{const imgs=[...document.querySelectorAll('[data-lead-hero-photo] img')],short=innerWidth<640&&innerHeight<=740;return imgs.length===2&&imgs.every(el=>getComputedStyle(el).objectFit==='cover'&&getComputedStyle(el).objectPosition===(innerWidth>=1024?'50% 0%':short?'50% 35%':innerWidth<640?'50% 58%':'50% 50%'))&&(!short||innerWidth<390||(imgs.every(el=>el.getBoundingClientRect().height>=108)&&proof.top-photos.bottom>=14));})(),
         galleryBelow:box('#lead-photo-carousel').top>=innerHeight-2,
-        greetingFit:!document.querySelector('[data-aria-price-only-launcher] [data-aria-bubble-greeting]'),
+        greetingFit:(()=>{const speech=document.querySelector('[data-aria-price-only-launcher] [data-aria-speech]'),g=speech?.querySelector('[data-aria-bubble-greeting]'),path=speech?.querySelector('svg path');return !!g&&g.textContent.replace(/\s+/g,' ').trim()==='Ahoj, opýtaj sa ma, čo ťa zaujíma o škôlke.'&&g.scrollWidth<=g.clientWidth+1&&getComputedStyle(path).fill==='rgb(255, 255, 255)';})(),
         compactLauncher:(()=>{
           const guide=document.querySelector('[data-aria-price-only-launcher]'),buttons=[...guide.querySelectorAll('[data-aria-bubble-question]')],btn=buttons[0],price=btn?.querySelector('[data-aria-price-label]');
           if(buttons.length!==1||!price)return false;
@@ -2743,7 +2743,7 @@ async function assertConversionPreflight(browser,engine) {
         const greeting=page.locator('[data-aria-bubble-greeting]');
         const pricing=page.locator('[data-aria-bubble-question="pricing"]');
         await pricing.waitFor({state:'visible'});
-        if(await greeting.count()||await page.locator('[data-aria-bubble-question]').count()!==1||
+        if(!await greeting.isVisible()||await page.locator('[data-aria-bubble-question]').count()!==1||
           (await pricing.innerText()).trim()!=='Koľko stojí deň v škôlke?'||(await pricing.boundingBox()).height<44)
           throw Error('Compact pricing-only Aria launcher at '+width);
         const expandedHead=await page.locator('[data-aria-lead-chat] [data-aria-chat-trigger]').boundingBox();
@@ -2989,16 +2989,24 @@ async function assertHomeAria(browser,engine){
         return u.origin===new URL(base).origin&&['GET','HEAD'].includes(req.method())?r.continue():r.abort();
       });
       const p=await context.newPage();await p.goto(new URL(route,base).href);
-      const root=p.locator('[data-home-aria]'),prompt=root.locator('.home-aria-prompt');
+      const root=p.locator('[data-home-aria][data-home-aria-ready]'),prompt=root.locator('.home-aria-prompt');
       await prompt.waitFor({state:'visible'});
       const dock=p.locator('[data-home-dock]:visible').first();
       const bounds=await prompt.boundingBox(),bar=await dock.boundingBox();
       if(!bounds||bounds.height<44||bounds.x+bounds.width>390||!bar||bounds.y+bounds.height>bar.y)throw Error('Home Aria overlaps dock '+language);
-      await prompt.click();const d=p.getByRole('dialog',{name:language==='en'?'Ask Aria':'Opýtajte sa Arie'});
+      const greeting=language==='en'?'Hi, how can I help you?':'Ahoj, ako ti môžem pomôcť?';
+      if((await prompt.innerText()).trim()!==greeting)throw Error('Incorrect HOME launcher greeting');
+      await prompt.click();const d=p.locator('[data-aria-chat-home="'+language+'"]');
       await d.waitFor({state:'visible'});
-      if(await d.locator('.grid button').count()!==6)throw Error('HOME Aria must offer six choices');
+      await d.locator('[data-aria-chat-questions]').waitFor({state:'visible'});
+      if(await d.locator('[data-aria-chat-question]').count()!==6||
+        !(await d.locator('[data-aria-intro-bubble]').innerText()).includes(greeting)||
+        !await d.locator('[data-aria-chat-action-panel] [data-aria-chat-interest-cta]').isVisible()||
+        !await d.locator('[data-aria-chat-action-panel] [data-aria-chat-other-cta]').isVisible())throw Error('HOME Aria must open the guided chat with greeting, six choices and CTAs');
       await d.getByRole('button',{name:language==='en'?'How much does a day at daycare cost?':'Koľko stojí deň v škôlke?'}).click();
-      if(!await d.getByRole('log').locator('p').nth(1).isVisible())throw Error('HOME Aria answer missing');
+      await d.locator('[data-aria-chat-turn="aria"] [data-aria-turn-bubble]:not([data-aria-typing])').waitFor({state:'visible'});
+      await d.locator('[data-aria-chat-other-cta]').click();
+      await d.locator('[data-aria-chat-other] textarea').waitFor({state:'visible'});
       await p.keyboard.press('Escape');await d.waitFor({state:'hidden'});
       await p.evaluate(()=>scrollTo({top:340,behavior:'instant'}));await prompt.waitFor({state:'hidden'});
       if(!await root.locator('.home-aria-head').isVisible())throw Error('HOME Aria head disappears at scroll');
@@ -3007,8 +3015,8 @@ async function assertHomeAria(browser,engine){
           throw Error('HOME Aria analytics missing '+language+' '+source);
       }
       await p.setViewportSize({width:1440,height:940});
-      await root.locator('.home-aria-price').waitFor({state:'visible'});
-      if(await prompt.isVisible())throw Error('Only pricing should remain on HOME desktop');
+      await prompt.waitFor({state:'visible'});
+      if((await prompt.innerText()).trim()!==greeting)throw Error('Desktop must keep the HOME greeting');
       console.log('PASS '+engine+' HOME Aria '+language);
     }finally{await context.close()}
   }

@@ -2816,15 +2816,19 @@ html:has(:is([data-home-sidebar-layout],[data-paid-campaign-v2])) :is([data-visi
 }
 .home-aria-head{width:63px;height:63px;position:relative;z-index:1;flex:none;border:0;background:none}
 .home-aria-head img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 7px rgb(34 18 27 / 33%))}
-.home-aria-bubble{position:relative;isolation:isolate;min-height:44px;margin-inline-start:-2px;padding:8px 11px;background:none;border:0;color:#382531;font-size:12px;font-weight:600;white-space:nowrap}
-.home-aria-bubble svg{position:absolute;inset:4px auto 4px -11px;width:calc(100% + 11px);height:calc(100% - 8px);z-index:-1;overflow:visible;pointer-events:none;filter:drop-shadow(0 4px 8px rgb(34 18 27 / 23%))}
-.home-aria-bubble path{fill:#fff;stroke:rgb(0 0 0 / 27%)}
-.home-aria-price,[data-home-aria-scrolled] .home-aria-prompt{display:none}
+.home-aria-bubble{position:relative;isolation:isolate;min-height:51px;margin-inline-start:-3px;padding:8px 11px;background:none;border:0;color:#382531;font-size:13px;font-weight:650;white-space:nowrap}
+.home-aria-bubble svg{position:absolute;inset:1px auto 1px -11px;width:calc(100% + 11px);height:calc(100% - 2px);z-index:-1;overflow:visible;pointer-events:none;filter:drop-shadow(0 6px 9px rgb(34 18 27 / 32%))}
+.home-aria-bubble path{fill:#fff;stroke:#231d22}
+.home-aria-greeting{display:block;border-radius:13px;background:#763654;color:#fff;padding:6px 9px}
+[data-aria-chat-home] [data-aria-intro-bubble]{background:#763654;color:#fff}
 [data-home-aria] button:focus-visible{outline:2px solid #763654;outline-offset:3px;border-radius:20px}
 body:has([data-state="open"][role="dialog"]) [data-home-aria]{visibility:hidden}
+@media(max-width:1023px){
+  [data-home-aria-scrolled] .home-aria-prompt{display:none}
+}
 @media(min-width:1024px){
   [data-home-aria]{left:clamp(290px,36vw,610px);bottom:42px}
   .home-aria-head{width:86px;height:86px}
-  [data-home-aria] .home-aria-prompt{display:none}
-  .home-aria-price{display:block;font-size:14px}
+  .home-aria-prompt{font-size:15px}
 }
+[data-aria-price-only-launcher] [data-aria-speech] > svg{filter:drop-shadow(0 5px 8px rgb(34 18 27 / 27%))}

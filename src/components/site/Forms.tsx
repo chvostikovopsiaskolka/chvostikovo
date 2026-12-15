@@ -252,8 +252,9 @@ export function ShortForm({
 
 /** Shared two-step contact question for homepage and Aria, never a paid Lead conversion. */
 export function HomeFaqContactForm({
-  source = HOME_FAQ_CONTACT_SOURCE, compact = false, onStarted, onSent, language = "sk",
+  source = HOME_FAQ_CONTACT_SOURCE, compact = false, onStarted, onSent, language = "sk", inAriaChat = false,
 }: {
+  inAriaChat?: boolean;
   source?: typeof HOME_FAQ_CONTACT_SOURCE | "aria_preview_chat_other" | "lead_landing_aria_chat_other";
   compact?: boolean;
   language?: "sk" | "en";
@@ -274,13 +275,13 @@ export function HomeFaqContactForm({
   // Only the Aria internal scroll owner moves; the homepage/LEAD forms keep
   // their existing page scroll and browser autofill behavior.
   useEffect(() => {
-    if (!isAria) return;
+    if (!isAria && !inAriaChat) return;
     const container = formRef.current?.closest<HTMLElement>("[data-aria-chat-history]");
     if (container && formRef.current) {
       container.scrollTop += formRef.current.getBoundingClientRect().top -
         container.getBoundingClientRect().top - 12;
     }
-  }, [step, isAria]);
+  }, [step, isAria, inAriaChat]);
   function trackStart() {
     if (started.current) return;
     started.current = true;

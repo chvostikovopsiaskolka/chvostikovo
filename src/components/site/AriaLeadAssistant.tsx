@@ -1,6 +1,7 @@
 import { ARIA_QUESTION_LABELS } from "@/content/aria-question-labels";
-import { Component, lazy, Suspense, useEffect, useId, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from "react";
+import { lazy, Suspense, useEffect, useId, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { BookOpen, Euro, Menu, PawPrint, ShieldCheck, UsersRound, X, ArrowRight } from "lucide-react";
+import { AriaChatBoundary } from "./AriaChatBoundary";
 import { AriaReturnToTop } from "./AriaReturnToTop";
 import { useAriaTestMotion } from "./useAriaTestMotion";
 import { ARIA_HEAD_DATA_URI } from "@/assets/aria-assistant-head";
@@ -13,39 +14,6 @@ import { FIRST_VISIT_ANSWER, PRICING } from "@/content/site";
 import { AdmissionVaccinationList, ARIA_PREVIEW_REQUIREMENTS, AriaHighlightedText } from "@/components/site/AriaPreviewText";
 import { trackCookielessInteraction, trackAriaChatAction } from "@/lib/cookieless-interactions";
 import { trackMarketingInteraction } from "@/lib/analytics";
-
-// Isolate a failed lazy chat chunk (e.g. an outdated iOS page after a deploy).
-// The rest of the lead landing and its floating menu must stay usable.
-class AriaChatBoundary extends Component<
-  { open: boolean; onClose: () => void; children: ReactNode },
-  { failed: boolean }
-> {
-  override state = { failed: false };
-
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-
-  override render() {
-    if (this.state.failed) {
-      if (!this.props.open) return null;
-      return (
-        <section role="alert" data-aria-chat-load-error
-          className="pointer-events-auto fixed inset-x-4 bottom-[max(82px,calc(env(safe-area-inset-bottom)+68px))] z-[120] mx-auto max-w-sm rounded-2xl border border-forest/15 bg-card p-4 text-forest shadow-2xl">
-          <h2 className="font-display text-base font-bold">Chat sa nepodarilo otvoriť</h2>
-          <p className="mt-1 text-sm leading-relaxed">Skúste stránku obnoviť. Ostatné možnosti škôlky zostávajú dostupné.</p>
-          <div className="mt-3 flex gap-2">
-            <button type="button" onClick={() => window.location.reload()}
-              className="min-h-11 flex-1 rounded-xl bg-coral px-3 text-sm font-bold text-white">Obnoviť stránku</button>
-            <button type="button" onClick={this.props.onClose}
-              className="min-h-11 rounded-xl border border-forest/20 px-3 text-sm font-bold">Zavrieť</button>
-          </div>
-        </section>
-      );
-    }
-    return this.props.children;
-  }
-}
 
 type Panel = "pricing" | "requirements" | "faq" | "menu" | null;
 
@@ -107,7 +75,7 @@ export function AriaLeadAssistant({
   /** Public campaign/puppy only: one persistent external pricing shortcut. */
   compactPricingLauncher?: boolean;
   desktopRequirements?: boolean;
-  /** Only the external launcher changes; the full chat remains available. */
+  /** Keep the greeting with exactly one external question; the full chat remains available. */
   priceOnlyLauncher?: boolean;
   minimizeOutsideHero?: boolean;
   /** Reuse the approved speech design without changing when the launcher is shown. */
@@ -718,7 +686,7 @@ export function AriaLeadAssistant({
                     <stop offset="100%" stopColor="var(--aria-liquid-rose)" stopOpacity=".92" />
                   </linearGradient>
                 </defs>}
-                <path d={speechPath} fill={refinedBubbles ? "#fffaf4" : leadChat ? "url(#" + liquidFillId + ")" : "var(--card)"} stroke={refinedBubbles ? "rgba(24,18,21,.58)" : "currentColor"} strokeWidth={refinedBubbles ? 1 : sectionNavigation && !portraitOnRight ? 1.4 : 1.8}
+                <path d={speechPath} fill={priceOnlyLauncher ? "#fff" : refinedBubbles ? "#fffaf4" : leadChat ? "url(#" + liquidFillId + ")" : "var(--card)"} stroke={priceOnlyLauncher ? "#231d22" : refinedBubbles ? "rgba(24,18,21,.58)" : "currentColor"} strokeWidth={refinedBubbles ? 1 : sectionNavigation && !portraitOnRight ? 1.4 : 1.8}
                   strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
               </svg>}
               {idlePrompt ? (
@@ -734,11 +702,11 @@ export function AriaLeadAssistant({
                   <div className={"pointer-events-auto relative z-10 min-w-0" + (leadChat ? " w-full" : "")}>
                     {leadChat ? (
                       <>
-                        {!priceOnlyLauncher && <p data-aria-bubble-greeting className="rounded-[14px_14px_14px_5px] bg-white/90 px-2 py-1.5 font-display font-medium text-[#26322b] shadow-sm">
+                        <p data-aria-bubble-greeting className="rounded-[14px_14px_14px_5px] bg-white/90 px-2 py-1.5 font-display font-medium text-[#26322b] shadow-sm">
                           {refinedBubbles ? <>Ahoj, <strong className="font-bold">opýtaj sa</strong> ma, čo ťa <strong className="font-bold">zaujíma o škôlke</strong>.</> :
                             <>Ahoj, volám sa <strong className="font-extrabold text-coral-dark">Aria.</strong>
                             {compactPricingLauncher ? <>{" "}<strong className="font-extrabold">Čo ťa zaujíma o škôlke?</strong></> : <>{" "}<strong className="font-extrabold sm:hidden">Čo ťa zaujíma?</strong><strong className="hidden font-extrabold sm:inline">Čo ťa zaujíma v našej škôlke?</strong></>}</>}
-                        </p>}
+                        </p>
                         <div data-aria-bubble-choices className={"mt-1.5 grid gap-1.5 " + (priceOnlyLauncher ? "grid-cols-1" : compactPricingLauncher ? (desktopRequirements ? "grid-cols-1 lg:grid-cols-2" : "grid-cols-1") : "grid-cols-2")}>
                           <button type="button" data-aria-bubble-question="pricing" onClick={() => openChat("pricing")}
                             className="min-h-11 min-w-0 rounded-xl border border-[#b82e7f]/25 bg-white/85 px-1 py-1 text-center font-display text-[11px] font-bold leading-tight text-[#26322b] shadow-sm hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#9e336f] sm:text-xs">
