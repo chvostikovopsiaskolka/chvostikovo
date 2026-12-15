@@ -917,7 +917,7 @@
     }
     for(const item of state.data.visits||[]){
       const date=String(item.visit_date||'').slice(0,10),key=date.slice(0,7);
-      if(Number(item.dog_id)!==Number(dog.id)||!date.startsWith(year+'-')||date>today||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date)||seen.has(date))continue;
+      if(Number(item.dog_id)!==Number(dog.id)||date>today||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date)||seen.has(date))continue;
       seen.add(date);visits.set(key,(visits.get(key)||0)+1);
     }
     const labels=tr('Jan Feb Mar Apr Máj Jún Júl Aug Sep Okt Nov Dec','Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec').split(' ');
@@ -934,13 +934,25 @@
       return `<path d="M${x(i)} ${start} C${mid} ${start} ${mid} ${end} ${x(i+1)} ${end}"/>`;
     }).join('');
     const ticks=[0,step,2*step,3*step].map(n=>`<line x1="25" x2="312" y1="${y(n)}" y2="${y(n)}"/><text x="21" y="${y(n)+3}" text-anchor="end">${n}</text>`).join('');
+    const archived=new Map([...visits].filter(([key])=>key.slice(0,4)<year));
+    for(const item of state.data.monthly_totals||[]){
+      const key=String(item.month||'').slice(0,7),count=Number(item.visits);
+      if(Number(item.dog_id)===Number(dog.id)&&/^\d{4}-(0[1-9]|1[0-2])$/.test(key)&&key.slice(0,4)<year&&item.visits!=null&&Number.isInteger(count)&&count>=0)archived.set(key,count);
+    }
+    const archive=[...new Set([...archived.keys()].map(k=>k.slice(0,4)))].sort().reverse().map(older=>{
+      const rows=[...archived].filter(([key])=>key.startsWith(older+'-')).sort().map(([key,count])=>{
+        const name=new Intl.DateTimeFormat(tr('sk-SK','en'),{month:'long',timeZone:'UTC'}).format(new Date(key+'-01T12:00:00Z'));
+        return `<div><dt>${esc(name)}</dt><dd>${count}</dd></div>`;
+      }).join('');
+      return `<details class="bella-visit-year-archive"><summary>${tr('Návštevy škôlky','Daycare visits')} · ${older}</summary><dl class="passport-year-counts">${rows}</dl></details>`;
+    }).join('');
     return `<section id="passportVisitsV503"><div class="passport-heading"><h3>${tr('Návštevy škôlky','Daycare visits')} · ${year}</h3></div>
       <p class="passport-year-description">${tr('Prehľad návštev za jednotlivé mesiace','Visits by month')}</p>
       <svg class="passport-year-chart" viewBox="0 0 320 126" role="img" aria-labelledby="passportYearChartTitle"><title id="passportYearChartTitle">${tr('Počet návštev podľa mesiaca','Visits by month')} · ${year}</title>
         <g class="passport-year-ticks">${ticks}${data.map(({short},i)=>`<text x="${x(i)}" y="119" text-anchor="middle">${short}</text>`).join('')}</g>
         <g class="passport-year-points">${lines}${marks}</g></svg>
-      <p class="passport-year-total">${tr('Celkovo návštev škôlky','Total daycare visits')} <b>${totalVisits(dog)}</b></p>
-      ${data.some(row=>row.count!==null)?'<dl class="passport-year-counts" aria-label="'+tr('Počty po mesiacoch','Monthly counts')+'">'+data.filter(row=>!row.future).map(row=>`<div><dt>${esc(row.name)}</dt><dd>${row.count??'—'}</dd></div>`).join('')+'</dl>':'<p class="passport-year-empty">'+tr('Mesačné údaje zatiaľ nie sú k dispozícii.','No monthly figures yet.')+'</p>'}</section>`;
+      <p class="passport-year-total">${tr('Návštevy za všetky roky','All-time daycare visits')} <b>${totalVisits(dog)}</b></p>
+      ${data.some(row=>row.count!==null)?'<dl class="passport-year-counts" aria-label="'+tr('Počty po mesiacoch','Monthly counts')+'">'+data.filter(row=>!row.future).map(row=>`<div><dt>${esc(row.name)}</dt><dd>${row.count??'—'}</dd></div>`).join('')+'</dl>':'<p class="passport-year-empty">'+tr('Mesačné údaje zatiaľ nie sú k dispozícii.','No monthly figures yet.')+'</p>'}${archive}</section>`;
   }
   function updatePassportPortrait(photo,dog){
     const identity=photo.dataset.dogPhotoV260;
@@ -1128,9 +1140,7 @@
         </form>
       </section>
       ${bellaYearVisits(dog,today)}
-      <section class="passport-friends-preview"><div class="passport-heading"><h3>${tr('Najčastejší kamoši','Most frequent daycare friends')}</h3><small>${tr('Pripravujeme','Coming later')}</small></div>
-        <p>${tr('Do prehľadu sa započítajú len spoločné absolvované návštevy so súhlasom so zobrazením.','Only attended visits together and permission to show the other dog count.')}</p>
-      </section><small class="passport-disclaimer">${tr('Súkromná evidencia. Nenahrádza oficiálny očkovací preukaz.','Private record. Does not replace the official vaccination record.')}</small>`;
+      <small class="passport-disclaimer">${tr('Súkromná evidencia. Nenahrádza oficiálny očkovací preukaz.','Private record. Does not replace the official vaccination record.')}</small>`;
     const sections=document.createElement('nav');
     sections.className='bella-passport-sections';
     sections.setAttribute('aria-label',tr('Sekcie preukazu','Dog record sections'));
@@ -1145,7 +1155,7 @@
       ['#passportVet','Môj veterinár','My vet'],
     ].map(([selector,sk,en])=>{
       const section=root.querySelector(selector),target=section.querySelector('h3');
-      const nodes=section.id==='passportVisitsV503'?[section,section.nextElementSibling]:[section];
+      const nodes=[section];
       const button=document.createElement('button');
       button.type='button';button.textContent=tr(sk,en);
       button.setAttribute('aria-controls',section.id);
@@ -1243,6 +1253,11 @@
       const max=rail.scrollWidth-rail.clientWidth;
       rail.toggleAttribute('data-fade-start',max>1&&rail.scrollLeft>1);
       rail.toggleAttribute('data-fade-end',max>1&&rail.scrollLeft<max-1);
+      const next=rail.parentElement?.querySelector(':scope > .bella-visit-next');
+      if(next){
+        next.hidden=max<=1;
+        next.disabled=rail.scrollLeft>=max-1;
+      }
     };
     rail.bellinEdges=update;
     rail.addEventListener('scroll',update,{passive:true});
@@ -1478,9 +1493,9 @@
         vector.append(flat);
       }
       lip.setAttribute('d',`M 3 ${h-6} Q 6 ${h-1} ${r+1} ${h-1} H ${w-r-1} Q ${w-6} ${h-1} ${w-3} ${h-6}`);
-      // Follow exactly the lower half of the two quadratic corners of the face.
-      const y=h-1,x=1+r/4;
-      lip.nextElementSibling.setAttribute('d',`M ${x} ${y-r/4} Q ${1+r/2} ${y} ${1+r} ${y} H ${w-1-r} Q ${w-1-r/2} ${y} ${w-x} ${y-r/4} Q ${w-1-r/2} ${y-2} ${w-1-r} ${y-2} H ${1+r} Q ${1+r/2} ${y-2} ${x} ${y-r/4} Z`);
+      // Follow exactly the lower two thirds of the two quadratic corners of the face.
+      const y=h-1,x=1+r/9,inset=4;
+      lip.nextElementSibling.setAttribute('d',`M ${x} ${y-4*r/9} Q ${1+r/3} ${y} ${1+r} ${y} H ${w-1-r} Q ${w-1-r/3} ${y} ${w-x} ${y-4*r/9} Q ${w-1-r/3} ${y-inset} ${w-1-r} ${y-inset} H ${1+r} Q ${1+r/3} ${y-inset} ${x} ${y-4*r/9} Z`);
     } else vector.querySelectorAll('.bellin-card-lip,.bellin-flat-edge').forEach(edge=>edge.remove());
   }
   function decorateBellinCutout(node,tone,side='start'){
@@ -1720,7 +1735,13 @@
   }
   window.customerBellaRefreshV450=()=>{if(overviewEnabledV457())renderBellaV450();window.customerRefreshBellinAria?.();};
   // Keep the text in the chosen language even when no customer data changes.
-  new MutationObserver(()=>{if(bellaEnabledV450())renderBellaV450();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  function labelVisitNext(button){
+    button?.setAttribute('aria-label',passportCopyV500('Nasledujúca rezervácia','Next reservation'));
+  }
+  new MutationObserver(()=>{
+    if(bellaEnabledV450())renderBellaV450();
+    labelVisitNext(document.querySelector('#designNearest>.bella-visit-next'));
+  }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   function bellaCapacityV450(button,day,showCapacity){
     let bar=button.querySelector('.bella-capacity-v450');
     const capacity=Number(day.capacity),occupied=Number(day.occupied);
@@ -2157,7 +2178,24 @@
       if(!root.querySelector('.design-overview-carousel'))root.innerHTML='<div class="design-visits-title"><h2>📅 Moje rezervácie</h2><small>Posuňte pre zobrazenie ďalších dní →</small></div><div class="design-overview-carousel" role="region" aria-label="Rezervované návštevy" tabindex="0"></div>';
       root.querySelector('.design-visits-title small').hidden=list||dates.length<2;
       const carousel=root.querySelector('.design-overview-carousel');
-      if(pilot&&!list)watchBellinRail(carousel);
+      if(pilot&&!list){
+        watchBellinRail(carousel);
+        const hint=root.querySelector('.design-visits-title small');
+        hint.hidden=dates.length<2||document.documentElement.dataset.customerTheme!=='dark';
+        let next=root.querySelector('.bella-visit-next');
+        if(!next){
+          next=document.createElement('button');next.type='button';next.className='bella-visit-next';next.textContent='›';
+          next.addEventListener('click',()=>{
+            const start=carousel.firstElementChild?.offsetLeft||0;
+            const candidate=[...carousel.children].find(card=>card.offsetLeft-start>carousel.scrollLeft+2);
+            if(candidate)carousel.scrollTo({left:candidate.offsetLeft-start,behavior:'instant'});
+          });
+          root.append(next);
+        }
+        labelVisitNext(next);
+        if(carousel.bellinEdges)carousel.bellinEdges();
+        else next.hidden=dates.length<2;
+      }else root.querySelector('.bella-visit-next')?.remove();
       carousel.dataset.single=String(dates.length===1);
       if(pilot&&!list&&!carousel.onkeydown){
         carousel.onkeydown=event=>{
@@ -2435,7 +2473,17 @@
       fixedButtons[0].disabled=current===0;fixedButtons[1].disabled=current===panes.length-1;
       buttons.forEach((row,i)=>row.forEach(b=>b.tabIndex=i===current&&!b.disabled?0:-1));
     }
-    rail.addEventListener('scroll',setActive,{passive:true});setActive();
+    let settleTitle;
+    const clearFade=()=>rail.removeAttribute('data-bellin-title-moving');
+    rail.addEventListener('scroll',()=>{
+      setActive();
+      clearTimeout(settleTitle);
+      const moving=Math.abs(offset(active())-rail.scrollLeft)>3;
+      rail.toggleAttribute('data-bellin-title-moving',moving);
+      if(moving)settleTitle=setTimeout(clearFade,110);
+    },{passive:true});
+    rail.addEventListener('scrollend',clearFade);
+    setActive();
   }
   window.customerDesignPickerRender=()=>{
     checkBellaV450();

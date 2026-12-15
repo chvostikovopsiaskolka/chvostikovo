@@ -397,8 +397,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
      const probe=document.createElement('span');root.append(probe);
      try{probe.style.color='var(--chv-card)';const h=el.ownerSVGElement.viewBox.baseVal.height;
        return {stroke:css.stroke,width:css.strokeWidth,fill:css.fill,surface:face.fill,expectedSurface:getComputedStyle(probe).color,
-          left:el.getBBox().x>=4,right:el.getBBox().x+el.getBBox().width<=el.ownerSVGElement.viewBox.baseVal.width-4,
-          lower:el.getBBox().height<=3.3&&Math.abs(el.getBBox().y+el.getBBox().height-h+1)<.05&&css.display!=='none'&&getComputedStyle(el.previousElementSibling).display==='none'};
+          left:el.getBBox().x>=1&&el.getBBox().x<=3,right:el.getBBox().x+el.getBBox().width>=el.ownerSVGElement.viewBox.baseVal.width-3&&el.getBBox().x+el.getBBox().width<=el.ownerSVGElement.viewBox.baseVal.width-1,
+          lower:el.getBBox().height>=4&&el.getBBox().height<=7&&Math.abs(el.getBBox().y+el.getBBox().height-h+1)<.05&&css.display!=='none'&&getComputedStyle(el.previousElementSibling).display==='none'};
      }finally{probe.remove()}
    });
    assert(info.stroke==='none'&&info.fill===color&&info.surface===info.expectedSurface&&info.left&&info.right&&info.lower,JSON.stringify(info));
@@ -438,9 +438,13 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const a=el.getBoundingClientRect(),b=el.previousElementSibling.getBoundingClientRect();
    const footer=el.closest('article').querySelector('.design-visit-footer');
    return a.height>0&&a.left>=b.right-1&&Math.abs(a.top+a.bottom-b.top-b.bottom)<4
-     &&getComputedStyle(el).color==='rgb(128, 57, 3)'&&getComputedStyle(el.closest('article').querySelector('.bellin-state-icon')).backgroundColor==='rgb(184, 89, 22)'
+     &&getComputedStyle(el).color==='rgb(165, 76, 18)'&&getComputedStyle(el).backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(el.closest('article').querySelector('.bellin-state-icon')).backgroundColor==='rgb(184, 89, 22)'
      &&el.getAttribute('aria-label')==='Čaká na schválenie'&&getComputedStyle(footer).borderBlockEndWidth==='1px';
  }));
+ const cancelSizes=await overviewBookings.locator('[data-bella-action=cancel]').evaluateAll(nodes=>nodes.map(el=>{
+   const box=el.getBoundingClientRect(),css=getComputedStyle(el);return [box.width,box.height,css.fontSize,css.fontWeight];
+ }));
+ assert.deepEqual(cancelSizes[0],cancelSizes[1]);
  const pendingImage=pendingCard.locator('.design-friend-strip img');
  const originalPendingImage=await pendingImage.elementHandle();
  await page.evaluate(()=>{window.__holdPendingPhoto=true;state.data={...state.data};renderAll();});
@@ -537,11 +541,26 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  }),'the active rail stays below its heading and inside its section, with no horizontal document scroll');
  await overviewBookings.evaluate(el=>el.scrollLeft=0);
  await checkFade(overviewBookings,false,true);
+ const nextVisit=tr('#designNearest>.bella-visit-next');
+ await nextVisit.scrollIntoViewIfNeeded();
+ const beforeNext=await nextVisit.evaluate(btn=>{
+   const month=document.querySelector('.bella-month-arrows-fixed button:last-child'),r=btn.getBoundingClientRect();
+   const add=document.querySelector('#designNearest #bookingOverviewActionV485').getBoundingClientRect();
+   const style=el=>[getComputedStyle(el).fontSize,getComputedStyle(el).fontWeight,getComputedStyle(el).color].join('/');
+   return {aligned:Math.abs(r.right-month.getBoundingClientRect().right)<=1&&add.right<=r.left+1&&r.height>=44&&r.width>=44&&style(btn)===style(month),top:r.top,add:add.right,left:r.left};
+ });
+ assert(beforeNext.aligned,JSON.stringify(beforeNext));
+ assert.equal(await nextVisit.getAttribute('aria-label'),'Nasledujúca rezervácia');
+ await nextVisit.click();
+ assert(await overviewBookings.evaluate(rail=>Math.abs(rail.scrollLeft-(rail.children[1].offsetLeft-rail.children[0].offsetLeft))<=2));
+ assert(Math.abs((await nextVisit.boundingBox()).y-beforeNext.top)<=1,'next does not shift the section');
+ await overviewBookings.evaluate(el=>el.scrollLeft=0);
  await overviewBookings.focus({preventScroll:true});
  await overviewBookings.press('End');
  await page.waitForFunction(()=>{const rail=document.querySelector('#designNearest .design-overview-carousel');return rail.scrollLeft>=rail.scrollWidth-rail.clientWidth-2});
  await checkFade(overviewBookings,true,false);
  assert.equal(await overviewBookings.evaluate(el=>getComputedStyle(el).maskImage),'none');
+ assert(await nextVisit.isDisabled());
  await overviewBookings.press('Home');
  await page.waitForFunction(()=>document.querySelector('#designNearest .design-overview-carousel').scrollLeft<2);
  await overviewBookings.press('ArrowRight');
@@ -763,6 +782,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert(await fixedNext.isDisabled());
  const januaryTitle=tr('#bookingTab [data-bellin-inline] [data-month="2027-01"] .calendar-month-v438');
  assert.equal(await januaryTitle.innerText(),'Január 2027');
+ assert.equal(await januaryTitle.evaluate(el=>getComputedStyle(el).maskImage),'none');
  assert(await januaryTitle.evaluate(title=>{
    const range=document.createRange();range.selectNodeContents(title);
    const name=range.getBoundingClientRect(),arrows=title.closest('#bookingPickerDaysV37').querySelector('.bella-month-arrows-fixed').getBoundingClientRect();
@@ -1289,7 +1309,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const title=el.querySelector('.passport-details-heading'),pencil=title.querySelector('[data-passport-action=details]');
    return photo.width>=hero.width-3&&photo.height<photo.width*1.12&&data.top>photo.top&&data.bottom<=photo.bottom+1
      &&data.top-photo.top>=184&&data.height<=95&&title.querySelectorAll('[data-passport-background-paw] ellipse').length===4
-     &&blur.backdropFilter==='blur(7px)'&&(blur.maskImage||blur.webkitMaskImage).includes('linear-gradient')
+     &&blur.backdropFilter==='blur(6px)'&&(blur.maskImage||blur.webkitMaskImage).includes('linear-gradient')
      &&title.querySelector('h3').textContent==='Údaje psíka'&&title.getBoundingClientRect().bottom<=photo.top+1
      &&pencil.getBoundingClientRect().width>=44&&getComputedStyle(pencil).backgroundColor==='rgba(0, 0, 0, 0)'
      &&getComputedStyle(portrait).borderTopWidth==='0px'
@@ -1309,7 +1329,10 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    if(status==='soon')assert(await tr('#passportVaccine-rabies .passport-vaccine-cta').evaluate(e=>{const c=getComputedStyle(e);return c.backgroundColor==='rgb(255, 242, 168)'&&c.borderTopColor==='rgb(220, 185, 0)'&&c.color==='rgb(33, 27, 9)';}),'soon vaccine CTA has the same warm yellow status and readable ink');
  }
  const vaccineRail=tr('.bellin-vaccine-carousel');
- assert(await vaccineRail.evaluate(el=>{const [a,b,c]=[...el.children].map(x=>x.getBoundingClientRect()),right=el.getBoundingClientRect().right;return a.right<=b.left&&b.right<=c.left&&(right-c.left)/c.width>=.08&&(right-c.left)/c.width<=.18;}));
+ assert(await vaccineRail.evaluate(el=>{
+   const [a,b,c]=[...el.children].map(x=>x.getBoundingClientRect());
+   return a.right<=b.left&&b.right<=c.left&&c.right<=el.getBoundingClientRect().right+1&&el.scrollWidth<=el.clientWidth+1&&Math.abs(a.width-c.width)<1;
+ }),'three equally wide cards are fully visible');
  await tr('#customerPassportBackV500').click();
  await page.evaluate(()=>{
    window.__vaccineLayoutFixture=state.data.vaccinations;
@@ -1374,11 +1397,20 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await tr('.passport-photo').evaluate(el=>getComputedStyle(el).borderTopWidth),'0px');
  assert.match(await tr('#passportVisitsV503 h3').innerText(),/2026/);
  assert.equal(await tr('.passport-year-ticks text[y="119"]').count(),12);
- assert.equal(await tr('dl.passport-year-counts').count(),1);
- assert.deepEqual(await tr('.passport-year-counts dd').allTextContents(),['2','0','—','—','—','—','—','—','1','7','5','3']);
+ assert.equal(await tr('#passportVisitsV503 > dl.passport-year-counts').count(),1);
+ assert.deepEqual(await tr('#passportVisitsV503 > .passport-year-counts dd').allTextContents(),['2','0','—','—','—','—','—','—','1','7','5','3']);
+ const archived=tr('#passportVisitsV503 details.bella-visit-year-archive');
+ assert(await archived.count()>0&&await archived.evaluateAll(rows=>rows.every(row=>!row.open&&row.querySelector('dl dd'))),'previous years remain collapsed with source counts');
  assert.equal(await tr('.passport-year-points path[d*=" C"]').count(),4,'connect known adjacent months with smooth curves');
  assert.equal(await tr('.passport-year-points path').count(),4,'no connecting line across unknown months');
- assert.equal(await tr('#passportVisitsV503 + .passport-friends-preview').count(),1);
+ assert.equal(await tr('.passport-friends-preview,#passportVisitsV503 [class*=pie]').count(),0);
+ assert(await tr('#passportVisitsV503 > dl > div').evaluateAll(rows=>rows.every(row=>{
+   const style=getComputedStyle(row);
+   return style.borderBottomWidth==='1px'&&style.borderTopWidth==='0px'&&style.backgroundColor==='rgba(0, 0, 0, 0)';
+ })));
+ await archived.locator('summary').first().click();
+ assert.deepEqual(await archived.first().locator('dd').allTextContents(),['99']);
+ await archived.locator('summary').first().click();
 
  assert.equal(await tr('#supportChatModalV52').isVisible(),false);
  await tr('#navBooking').click();
@@ -1400,18 +1432,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
   await page.screenshot({path:process.env.BELLA_SHOT_DIR+'/'+engine.name()+'-home.png',fullPage:true});
   await tr('#bookingDockDogV485').click();await visible('#customerPassportPageV500');
   await page.screenshot({path:process.env.BELLA_SHOT_DIR+'/'+engine.name()+'-passport.png'});
-  await page.addStyleTag({content:`.friends-layout-proof{box-sizing:border-box;padding:12px;border-color:#ecdce7;background:#fdf8fc!important}
-.friends-layout-proof .friend-demo-title{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 0 2px;color:#382337;word-spacing:.14em;letter-spacing:-.02em}
-.friends-layout-proof .friend-demo-title small{font-size:9px;white-space:nowrap;word-spacing:.08em;letter-spacing:normal;background:#f4e3ef;color:#76245c;padding:3px 6px;border-radius:20px}
-.friends-layout-proof .friend-demo-period{color:#69495f;font-size:10px;margin:0 0 8px;display:block}
-.friends-layout-proof .friend-demo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
-.friends-layout-proof .friend-demo-dog{display:grid;justify-items:center;gap:2px;background:#fff;border:1px solid #f0dce9;border-radius:10px;padding:5px 3px;color:#5a3550;font-size:11px;text-align:center}
-.friends-layout-proof .friend-demo-dog i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#f4e5ee;font-style:normal;font-weight:800}
-.friends-layout-proof .friend-demo-dog small{font-size:9px}
-#bellaFriendsLayoutProof{margin:8px 0 12px;border:1px solid #ecdce7;border-radius:15px}`});
-  const friendsDemo = '<h3 class="friend-demo-title">Najčastejší kamoši <small>Ukážkové údaje</small></h3><span class="friend-demo-period">Spoločné návštevy za posledné 3 mesiace</span><div class="friend-demo-grid">'+[['Luno',8],['Nela',6],['Rex',4]].map(([name,n])=>'<div class="friend-demo-dog"><i>'+name[0]+'</i><strong>'+name+'</strong><small>'+n+'× spolu</small></div>').join('')+'</div>';
-  await page.evaluate(html=>{let b=document.querySelector('.passport-friends-preview');b.classList.add('friends-layout-proof');b.innerHTML=html;},friendsDemo);
-  await tr('.passport-friends-preview').scrollIntoViewIfNeeded();
+  await tr('#passportVisitsV503').scrollIntoViewIfNeeded();
   await page.screenshot({path:process.env.BELLA_SHOT_DIR+'/'+engine.name()+'-visits.png'});
   await tr('#navBooking').click();
   await tr('#bellaReservationsDock').evaluate(button=>button.click());await visible('#bellaBookingsDog');
