@@ -20,9 +20,10 @@ jobs:
   runtime:
     # Use the same Noble OS directly: avoid a blocking pre-checkout registry pull.
     runs-on: ubuntu-24.04
-    # Keep both complete browser regressions. A full workflow hit the 25 min cap
-    # before either buffered report was available; retain a bounded 35 min budget.
-    timeout-minutes: 35
+    # Bound the complete two-engine regression and paired review proof together.
+    # Run 49635557901 reached the 35-minute job cap during passing Chromium cases,
+    # before the paired review proof. Keep all existing tests and step limits.
+    timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:

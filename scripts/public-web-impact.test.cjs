@@ -242,3 +242,34 @@ test('review photo reuse admits only a matching raw digest and sole immutable co
  }
  assert.equal(selectScope([photo],evidence),'full');
 });
+
+test('existing HOME SK/EN sidebar paint selects only its navigation; other changes fail closed',()=>{
+ const path='src/components/site/home-desktop-sidebar.css';
+ const receipt='.qa/test-sync.json';
+ const existing='@media (min-width:1024px) { [data-home-sidebar] { color:#fff; background-color:#a84900; } }';
+ const paint=existing.replace('#a84900','#ab5000');
+ const consumers=['src/routes/en.dog-daycare-kosice.tsx','src/routes/index.tsx'];
+ const proof={before:{source:existing,consumers,staticImports:true},after:{source:paint,consumers,staticImports:true}};
+ const scoped={homeSidebar:proof};
+ assert.equal(selectScope([path],scoped),'home-sidebar');
+ assert.equal(selectScope([path,receipt],{homeSidebar:{...proof,reviewed:true}}),'home-sidebar');
+ assert.equal(formChecksRequired([path],scoped),false);
+ assert.equal(selectScope([path,receipt],scoped),'full');
+ assert.equal(selectScope([path],{}),'full');
+ assert.equal(selectScope([path,'src/styles.css'],scoped),'full');
+ assert.equal(selectScope([path,'scripts/check-web-runtime.cjs'],scoped),'full');
+ assert.equal(selectScope([path,'src/components/site/LeadStepForm.tsx'],scoped),'full');
+ assert.equal(formChecksRequired([path,'src/components/site/LeadStepForm.tsx'],scoped),true);
+ for(const source of [
+  paint.replace('min-width:1024px','min-width:500px'),
+  paint.replace('color:#fff','height:100px'),
+  paint+'\nbody{color:red;}',
+  paint.replace('[data-home-sidebar]','[data-home-sidebar], body'),
+  paint.replace('#ab5000','url("https://example.test/a")'),
+ ]){
+  assert.equal(selectScope([path],{homeSidebar:{...proof,after:{...proof.after,source}}}),'full');
+ }
+ for(const change of [{consumers:[...consumers,'src/routes/lead.tsx']},{consumers:consumers.slice(1)},{staticImports:false}]){
+  assert.equal(selectScope([path],{homeSidebar:{...proof,after:{...proof.after,...change}}}),'full');
+ }
+});

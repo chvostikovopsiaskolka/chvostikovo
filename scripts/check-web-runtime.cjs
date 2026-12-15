@@ -8,12 +8,12 @@ const bellaris = process.env.WEB_SITE === 'bellaris';
 const { ARIA_ROUTES } = require('./public-web-impact.cjs');
 const {readPublicContent}=require('./public-content-impact.cjs');
 const runtimeScope = process.env.WEB_RUNTIME_SCOPE || 'full';
-if(!['full','aria','aria-visual','navigation','content','reviews','lead-acceptance','lead-interest-modal','contact-preflight','conversion-preflight'].includes(runtimeScope)||bellaris&&runtimeScope!=='full')throw new Error('Invalid public web runtime scope');
+if(!['full','aria','aria-visual','navigation','home-sidebar','content','reviews','lead-acceptance','lead-interest-modal','contact-preflight','conversion-preflight'].includes(runtimeScope)||bellaris&&runtimeScope!=='full')throw new Error('Invalid public web runtime scope');
 const base = process.env.WEB_BASE_URL || (bellaris ? 'https://bellaris.sk' : 'https://chvostikovo.sk');
 const fullRoutes = bellaris ? ['/', '/cennik/', '/postup/'] : ['/', '/psia-skolka-kosice/', '/psia-skolka-pre-steniatka/', '/strazenie-psov-kosice/', '/en/dog-daycare-kosice/', '/test-aria/'];
 const urls = (runtimeScope === 'aria-visual' ? ['/psia-skolka-kosice/'] : runtimeScope === 'aria' ? ARIA_ROUTES : fullRoutes).map(route => new URL(route, base));
 const brandPreviewCandidate = new URL(base).hostname === '127.0.0.1';
-if(['aria-visual','navigation','content','reviews','lead-acceptance','lead-interest-modal','contact-preflight','conversion-preflight'].includes(runtimeScope)&&!brandPreviewCandidate)throw new Error('Visual assertions require a freshly built local candidate');
+if(['aria-visual','navigation','home-sidebar','content','reviews','lead-acceptance','lead-interest-modal','contact-preflight','conversion-preflight'].includes(runtimeScope)&&!brandPreviewCandidate)throw new Error('Visual assertions require a freshly built local candidate');
 const out = process.env.RUNTIME_REPORT_DIR || 'runtime-report';
 fs.mkdirSync(out, { recursive: true });
 const results = [];
@@ -4165,6 +4165,7 @@ async function assertPublicReviewFirstPaint(browser,engine) {
 async function assertReviewCandidate(browser,engine){
   for(const url of urls){
     const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+    await context.addInitScript(()=>localStorage.setItem('chvostikovo-cookies',JSON.stringify({version:'2026-10-03-v2',savedAt:new Date().toISOString(),necessary:true,functional:false,analytics:false,marketing:false})));
     const page=await context.newPage(),errors=[];
     page.on('pageerror',e=>errors.push(e.message));
     try{
@@ -4174,10 +4175,14 @@ async function assertReviewCandidate(browser,engine){
       });
       const response=await page.goto(url.href,{waitUntil:'domcontentloaded'});
       if(response?.status()!==200)throw Error('Review route HTTP: '+url.pathname);
-      // Start on a fresh page. The full scenario also dismisses consent before
-      // measuring the reviews to avoid treating legacy scroll lock as layout.
-      const notice=page.locator('[data-cookie-action="necessary"]');
-      if(await notice.isVisible())await notice.click();
+      // Consent behavior is tested separately; use the existing necessary-only
+      // fixture here rather than racing the banner's client-side hydration.
+      const reviewSelector=url.pathname==='/en/dog-daycare-kosice/'?'#reviews':'#recenzie';
+      if(['/','/en/dog-daycare-kosice/','/psia-skolka-kosice/','/psia-skolka-pre-steniatka/'].includes(url.pathname)){
+        const track=page.locator(reviewSelector+' [data-review-depth]').first();
+        await track.scrollIntoViewIfNeeded();
+        await page.waitForFunction(selector=>document.querySelector(selector+' [data-review-depth]')?.getAttribute('data-review-loop-ready')==='true',reviewSelector);
+      }
       await assertReviewExcerpts(page,url);
       await assertPublicReviews(page,url);
       if(url.pathname==='/psia-skolka-pre-steniatka/')await assertPuppyHeroFlow(page);
@@ -4219,6 +4224,11 @@ async function assertReviewCandidate(browser,engine){
     }
     if(runtimeScope==='contact-preflight'){
       await assertContactPreflight(browser,engine);
+      continue;
+    }
+    if(runtimeScope==='home-sidebar'){
+      await assertBilingualNavigation(browser,engine,{navigationOnly:true});
+      results.push({engine,scope:'home-sidebar',status:'PASS'});
       continue;
     }
     if(runtimeScope==='navigation'){
