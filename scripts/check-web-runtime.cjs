@@ -1902,10 +1902,12 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
           const guide=document.querySelector('[data-aria-price-only-launcher]'),buttons=[...guide.querySelectorAll('[data-aria-bubble-question]')],btn=buttons[0],price=btn?.querySelector('[data-aria-price-label]');
           if(buttons.length!==1||!price)return false;
           const css=getComputedStyle(price),tail=getComputedStyle(price,'::after'),r=btn.getBoundingClientRect();
+          const text=document.createRange();text.selectNodeContents(price);const label=price.getBoundingClientRect();
+          const textFits=[...text.getClientRects()].filter(rect=>rect.width>0).every(rect=>rect.left>=label.left-1&&rect.right<=label.right+1);
           return btn.dataset.ariaBubbleQuestion==='pricing'&&price.textContent.trim()==='Koľko stojí deň v škôlke?'&&
             css.backgroundColor==='rgb(245, 216, 233)'&&css.color==='rgb(65, 37, 58)'&&Number(css.fontWeight)===600&&
             tail.clipPath.startsWith('path(')&&tail.right==='-6px'&&tail.width==='19px'&&tail.transform==='matrix(-1, 0, 0, 1, 0, 0)'&&r.height>=44&&r.left>=0&&r.right<=innerWidth&&
-            price.scrollWidth<=price.clientWidth+1&&getComputedStyle(guide.querySelector('[data-aria-chat-trigger] img')).filter.includes('drop-shadow')&&
+            textFits&&getComputedStyle(guide.querySelector('[data-aria-chat-trigger] img')).filter.includes('drop-shadow')&&
             !guide.querySelector('[data-aria-bubble-interest-cta]');
         })(),
         // Retain original mobile dock bounds plus independent form geometry.
