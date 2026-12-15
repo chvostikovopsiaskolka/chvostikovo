@@ -2845,6 +2845,8 @@ body:has([data-paid-campaign-v2]) [data-aria-chat-lead][data-aria-refined-bubble
 [data-home-aria] button:focus-visible{outline:2px solid #763654;outline-offset:3px;border-radius:20px}
 body:has([data-state="open"][role="dialog"]) [data-home-aria]{visibility:hidden}
 @media(max-width:1023px){
+  [data-home-aria]{max-width:calc(100% - 20px)}
+  .home-aria-bubble{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
   [data-home-aria-scrolled] .home-aria-prompt{display:none}
 }
 @media(min-width:1024px){
