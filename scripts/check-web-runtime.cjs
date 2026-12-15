@@ -3210,7 +3210,27 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
     if(await page.evaluate(()=>window.__bilingualDocument)!==doc)throw new Error('Desktop language switch reloaded document');
     if(!captured.some(r=>r.body?.event_name==='nav_click'&&r.body?.event_source==='mobile_dock_main_language_en')||!captured.some(r=>r.body?.event_name==='nav_click'&&r.body?.event_source==='mobile_dock_en_language_sk'))throw new Error('Language navigation did not preserve its analytics attribution');
     if(await page.evaluate(()=>window.__bilingualPixel.some(a=>a[0]==='track'&&['Lead','CompleteRegistration'].includes(a[1]))))throw new Error('Language navigation emitted conversion');
-    const sidebar=page.locator('[data-home-sidebar]');
+    const sidebar=page.locator('[data-home-sidebar="sk"]');
+    await page.waitForFunction(()=>document.documentElement.lang==='sk');
+    const expectPinnedSidebar=async (sidebar,pinned,reason)=>{
+      await sidebar.waitFor({state:'visible'});
+      // This fixture resizes and switches locales in the same SPA document.
+      // Let the imported CSS, webfonts and scroll restoration settle, but
+      // retain the actual geometry and hit-test assertions.
+      await page.evaluate(()=>document.fonts.ready);
+      for(let attempt=0;attempt<24;attempt++){
+        if(await pinned())return;
+        await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(resolve)));
+      }
+      const state=await sidebar.evaluate(nav=>{
+        const buttons=nav.querySelector('.chv-sidebar-scroll'),visit=nav.querySelector('[data-sidebar-visit]');
+        const topic=nav.querySelector('[data-sidebar-topics] a'),r=visit.getBoundingClientRect(),style=getComputedStyle;
+        return {width:innerWidth,height:innerHeight,scrollY,layout:[buttons.scrollHeight,buttons.clientHeight],
+          visit:[style(visit).backgroundColor,style(visit).color,r.height,visit.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))],
+          topic:[style(topic).color,style(topic).fontSize],palette:style(nav).backgroundColor};
+      });
+      throw Error(reason+': '+JSON.stringify(state));
+    };
     for(const width of [1024,1280,1440,1920]){
       await page.setViewportSize({width,height:900});
       await sidebar.waitFor({state:'visible'});
@@ -3232,14 +3252,15 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
           map?.textContent.trim()==='Poľská 6, Košice'&&map.getAttribute('href')==='https://maps.app.goo.gl/xRzZ8fC3fT8MCzeM7?g_st=ic'&&
           phone.getBoundingClientRect().bottom<=map.getBoundingClientRect().top+1&&map.getBoundingClientRect().bottom<=logo.getBoundingClientRect().top+1;
       });
-      if(!await pinned()||await page.locator('[data-one-row-dock]:visible').count()||await page.locator('header.fixed').count())throw Error('One fixed SK desktop sidebar with reachable visit, bilingual switch, phone and products '+width);
+      await expectPinnedSidebar(sidebar,pinned,'One fixed SK desktop sidebar with reachable visit, bilingual switch, phone and products '+width);
+      if(await page.locator('[data-one-row-dock]:visible').count()||await page.locator('header.fixed').count())throw Error('Unexpected duplicate SK navigation '+width);
       await assertHomeHeroDesktop(page);
       if(await sidebar.locator('a[href$="#recenzie-dalsie"]').count()||
          !await page.locator('#recenzie-dalsie').count())throw Error('Slovak sidebar omits the Reviews link, not the content');
       await sidebar.locator('a[data-sidebar-pricing][href$="#cennik"]').click();
       await page.waitForFunction(()=>location.hash==='#cennik'&&document.getElementById('cennik').getBoundingClientRect().top<240);
       await page.evaluate(()=>window.scrollTo({top:900,behavior:'instant'}));
-      if(!await pinned())throw Error('Slovak desktop sidebar moved after navigation '+width);
+      await expectPinnedSidebar(sidebar,pinned,'Slovak desktop sidebar moved after navigation '+width);
       await page.screenshot({path:path.join(out,'desktop-home-sidebar-'+engine+'-'+width+'.png')});
     }
     for(const id of ['co-je-psia-skolka','prva-navsteva','priebeh-uvodnej-navstevy','cennik','starostlivost','den-v-psej-skolke','priestory']){
@@ -3289,12 +3310,13 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
           nav.querySelectorAll('[data-language-switch] a').length===2&&!!nav.querySelector('a[href="tel:+421951069395"]')&&
           !nav.querySelector('a[href="/produkty"],a[href="/stojan-na-misky-pre-psa"],a[href="/target-na-cvicenie-pre-psov"]');
       });
-      if(!await pinned()||await page.locator('[data-one-row-dock]:visible,header.fixed').count())throw Error('Only one fixed English desktop navigation '+width);
+      await expectPinnedSidebar(enSidebar,pinned,'Only one fixed English desktop navigation '+width);
+      if(await page.locator('[data-one-row-dock]:visible,header.fixed').count())throw Error('Unexpected duplicate EN navigation '+width);
       const review=enSidebar.getByRole('link',{name:'Reviews',exact:true});
       await review.click();
       await page.waitForFunction(()=>location.hash==='#more-reviews');
       await page.evaluate(()=>window.scrollTo({top:900,behavior:'instant'}));
-      if(!await pinned())throw Error('English sidebar moved after navigation '+width);
+      await expectPinnedSidebar(enSidebar,pinned,'English sidebar moved after navigation '+width);
       await page.screenshot({path:path.join(out,'desktop-home-sidebar-'+engine+'-en-'+width+'.png')});
     }
     const enSidebar=page.locator('[data-home-sidebar="en"]');

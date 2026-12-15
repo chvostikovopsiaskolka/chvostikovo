@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "ccca479b1320e368fbe5b49a191029ac8d66546e",
-  "fingerprint": "a5121ecb047e9c65780e95c6cd372b34cabef93b2545345542db27174f49d9e1",
+  "fingerprint": "c5646a50632d0ea8756b476849de8d45fc495a33feb1fedb2792a3b70c312f89",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Desktop SK/EN sidebar restyles against #803, no mobile geometry changes; full fallback for markup and layout.",
@@ -21,11 +21,11 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "d1a0f0af13ee1b12976f7f765b38f99acd96ee1bc6afb4a1f280fa776c858856",
+      "digest": "9fadfe749333246f84da23e13b9dedc2653e4946043b8882eff5f6fa48b0d6e4",
       "status": "updated",
       "approvedContract": "Owner approves returning to light apricot, removing groups, restoring colors, orange CTA and compact rail.",
       "securityPreserved": true,
-      "evidence": "Both locales check actual style, pinning and preserved navigation in browser, mobile behavior and Mini remain.",
+      "evidence": "Fresh exact local Chromium candidate passed the complete responsive navigation fixture, including SK/EN 1024–1920; exact hosted CSS matched. Wait on the same assertions after same-document locale transitions.",
       "assertions": [
         {
           "scenario": "Rail palette, density and approved emphasis",
