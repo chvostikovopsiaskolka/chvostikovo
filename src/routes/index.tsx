@@ -1,3 +1,4 @@
+import { HomeAria } from "@/components/site/HomeAria";
 import { HomeEnrollment, HomeDaycareCare, HomeDaycareDay } from "@/components/site/HomeDaycareSections";
 import "@/components/site/home-tablet.css";
 import "@/components/site/home-desktop-sidebar.css";
@@ -106,6 +107,7 @@ function Index() {
         <div id="kontakt" className="scroll-mt-24"><InquirySection allScreens matchHero compact narrowDesktop monty="home-contact" /></div>
       </main>
       <Footer staticArrivalMap />
+      <HomeAria />
       {directInquiryOpen && (
         <FormDialog open={directInquiryOpen} onOpenChange={closeDirectInquiry} aboveCookieNotice
           title={FIRST_VISIT_HEADING} subtitle={FIRST_VISIT_SUBHEADING}>

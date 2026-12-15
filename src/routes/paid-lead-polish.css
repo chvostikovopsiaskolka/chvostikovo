@@ -191,3 +191,21 @@ body:has([data-paid-campaign-v2]) [data-aria-chat-lead] [data-aria-chat-requirem
     margin-inline-start:calc(50% - 50cqw);
   }
 }
+
+/* Only the external paid launcher. Use the same lower-left silhouette as the chat messages. */
+[data-paid-campaign-v2] [data-aria-price-only-launcher] [data-aria-chat-trigger] img {
+  filter: contrast(1.1) saturate(1.05) drop-shadow(0 5px 8px rgb(34 18 27 / 32%));
+}
+[data-paid-campaign-v2] [data-aria-price-only-launcher] [data-aria-speech] {
+  -webkit-backdrop-filter:none; backdrop-filter:none;
+  filter: drop-shadow(0 5px 9px rgb(34 18 27 / 19%));
+}
+[data-paid-campaign-v2] [data-aria-price-only-launcher] [data-aria-speech] > svg { visibility:hidden; }
+[data-paid-campaign-v2] [data-aria-price-only-launcher] [data-aria-bubble-choices] { margin-top:0; }
+[data-paid-campaign-v2] [data-aria-price-only-launcher] [data-aria-price-label] {
+  min-height:36px; padding:5px 11px; background:#763654; color:#fff; font-weight:600;
+  box-shadow:inset 0 0 0 1px rgb(0 0 0 / 19%);
+}
+[data-paid-campaign-v2] [data-aria-price-only-launcher] [data-aria-price-label]::after {
+  left:-5px; right:auto; transform:none; bottom:0;
+}

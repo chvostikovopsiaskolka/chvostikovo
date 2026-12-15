@@ -1,44 +1,49 @@
 {
   "version": 2,
-  "base": "e66f6863b7bde7d6f5ae7c76b0d38b111cf012d8",
-  "fingerprint": "508047356203d14ee329bc7cebe74372e0e460ca2ab56fe85e07f615f444a800",
+  "base": "bfd62f91765969ac980b0410e168b6fd5dc8adfe",
+  "fingerprint": "c2df3a71dd983e381a543f7f3a166835cec0225a9f4a8b2e9645ebeb457da11e",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Approved WEB visual paint and motion only on HOME SK/EN and paid lead: existing photo track, FAQ, select forms and rims. Preserve review carousel, CTAs, layouts, content, form behavior and tracking.",
+  "scopeEvidence": "Approved public HOME SK/EN Aria and click sources, single paid launcher, frosted visit cards, taxi layering, navigation emphasis and one-way open application. Existing marketing forms and reviews remain intact.",
   "context": {
     "source": "github-fallback",
-    "fallbackReason": "Hive Mind returned no_route; checked current source and canonical release contract.",
+    "fallbackReason": "Combined owner acceptance checked by current source, exact Git diff and established public release contract.",
     "project": "chvostikovo",
-    "snapshotSha": "99584620bb710357109eef827dc6617e15e1147b",
+    "snapshotSha": "c7569d0584a816e9a6260945b973ab741cc214b0",
     "route": "no_route",
     "applied": [
       {
-        "reference": "QA-SCOPE-01 and public web release contract",
-        "decision": "Use the existing bilingual Home and icon library. Paint only Home surfaces; retain card carousel, form boundaries, color contrast, campaign isolation and no form submissions in browser proof."
+        "reference": "APP-01 and QA-SCOPE-01",
+        "decision": "Retain shared bilingual navigation, consent boundaries, form paths, focus and all required runtime checks."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "f3d5169ce0388aa75a791b1b40ec033ff68b8d3bcb2bec495bd2c2aa09c2be9a",
+      "digest": "0fefc093ad0aba1c483bcef9011809340b8edae03ee9b5234b6a16c8dd18c3b2",
       "status": "updated",
-      "approvedContract": "Keep existing form boundaries and neutral surface with a flush rose bottom rim, no colored top border.",
+      "approvedContract": "Paid launcher has just one pricing choice; HOME Aria has six questions with scoped SK/EN instrumentation.",
       "securityPreserved": true,
-      "evidence": "Same public browser contract verifies existing form surface, focus, layout, and test-page isolation. Prior distinct screenshot/fixture verifies scroll mask endpoints, existing photo opening and reduced motion.",
+      "evidence": "Synthetic transport intercepts events; retains separate form, chat and public route regressions.",
       "assertions": [
         {
-          "scenario": "Home inquiry edge",
-          "before": "Pink lower accent used a shifted box shadow.",
-          "after": "Decorative radius-matched rim follows the bottom edge; neutral top and no pointer interception."
+          "scenario": "Paid and Home Aria",
+          "before": "Paid greeting and requirements were outside the chat; HOME did not have a launcher.",
+          "after": "Only paid price is outside; the full chat and bilingual HOME opening, six choices and analytics are exercised."
+        },
+        {
+          "scenario": "One-way application expansion",
+          "before": "The fixture expanded and then activated the secondary collapse CTA.",
+          "after": "Initial partial form still cannot submit; expands with intact values and no collapse CTA or exposed owner step."
         }
       ],
       "retained": [
-        "Existing paid/TEST isolation, shared form, responsive geometry, keyboard, accessibility and tracking regressions."
+        "Existing paid/TEST isolation, first visit, form security and accessibility, CTA tracking and responsive coverage."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Each route and viewport uses fresh browser fixtures without external submission."
+        "evidence": "Each route uses fresh browser fixtures; all third-party writes are intercepted."
       }
     },
     {

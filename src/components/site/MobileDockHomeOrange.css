@@ -478,3 +478,16 @@ body.site-brand .mobile-dock[data-home-dock][data-one-row-dock] .mobile-dock-ite
 }
 .one-row-menu .one-row-menu-contact{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px;border-radius:13px;font-weight:650;}
 .one-row-menu .one-row-menu-contact:hover{background:#ffe4ba;}
+
+/* Paint only: keep the five existing control cells, focus and gestures. */
+@media (max-width:1023px) {
+  body.site-brand .mobile-dock[data-home-dock][data-one-row-dock] .mobile-dock-item.is-active {
+    border-radius:15px;
+  }
+  .mobile-dock[data-home-dock][data-one-row-dock] .mobile-dock-item > svg {
+    width:16px;
+    height:16px;
+    stroke-width:1.75;
+  }
+  .mobile-dock[data-sk-home-dock] .dock-visit-action { font-weight:700; }
+}
