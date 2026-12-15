@@ -265,6 +265,19 @@ export function Why() {
   );
 }
 
+function OwnerTrustMark() {
+  return <svg data-home-trust-mark aria-hidden="true" focusable="false" viewBox="0 0 40 40">
+    <path d="M17.3 34.6C11.3 28.9 5 21.6 4.4 15.6 3.6 8.9 7.4 4.6 12.7 4.1c4.2-.4 7.2 1.6 9.2 5.2 3.2-2.7 7-3.1 10.1-.9 3.2 2.2 4.3 5.9 3.8 9.2" fill="none" stroke="currentColor" strokeWidth="2.85" strokeLinecap="round" strokeLinejoin="round" />
+    <g transform="rotate(19 27 26)" fill="currentColor">
+      <path d="M26 21c2 0 3.2 2.2 4.8 3.6 1.7 1.5 3.4 3.3 2.8 5.3-.6 2-2.6 2.4-4.3 1.8-1.1-.4-2.1-.9-3.3-.9s-2.2.5-3.3.9c-1.7.6-3.7.2-4.3-1.8-.6-2 1.1-3.8 2.8-5.3C22.8 23.2 24 21 26 21Z" />
+      <ellipse cx="17.1" cy="21.4" rx="2.15" ry="3" transform="rotate(-27 17.1 21.4)" />
+      <ellipse cx="22.1" cy="16.5" rx="2.35" ry="3.3" transform="rotate(-10 22.1 16.5)" />
+      <ellipse cx="29.2" cy="16.5" rx="2.35" ry="3.3" transform="rotate(10 29.2 16.5)" />
+      <ellipse cx="34.3" cy="21.3" rx="2.15" ry="3" transform="rotate(27 34.3 21.3)" />
+    </g>
+  </svg>;
+}
+
 export function About({ language = "sk", homeLayout = false }: { language?: "sk" | "en"; homeLayout?: boolean }) {
   const isEnglish = language === "en";
 
@@ -304,9 +317,9 @@ export function About({ language = "sk", homeLayout = false }: { language?: "sk"
       <div className={"relative z-10 mx-auto max-w-6xl px-4 " + (homeLayout ? "flex flex-col gap-7" : "grid items-center gap-10 lg:grid-cols-2")}>
         {homeLayout && <p data-about-intro className="order-none mx-auto w-full max-w-[810px] text-center leading-relaxed text-forest/85 [text-wrap:pretty]">
           {isEnglish ? <>
-            <strong className="font-extrabold text-forest">Hi, we’re Adriana and Marek.</strong> We have <strong className="font-extrabold text-forest">four dogs</strong> at home: two Irish Wolfhounds, a Weimaraner and a Russian Borzoi. We wanted to create a place in Košice where we’d feel comfortable leaving our own dogs. <strong className="font-extrabold text-forest">That’s how Chvostíkovo dog daycare began.</strong>
+            <strong className="font-extrabold text-forest">Hi, we’re Adriana and Marek.</strong> We opened Chvostíkovo dog daycare because we love dogs and have spent years working with them. We have <strong className="font-extrabold text-forest">four dogs</strong> of our own: two Irish Wolfhounds, a Weimaraner and a Russian Borzoi. We wanted to create <strong className="font-extrabold text-forest">a place we’d trust with our own dogs</strong>. We’re now in our second year, and we’re so glad we get to look after yours too.
           </> : <>
-            <strong className="font-extrabold text-forest">Ahojte, sme Adriana a Marek.</strong> Doma máme <strong className="font-extrabold text-forest">štyroch psíkov</strong>: dvoch írskych vlkodavov, jedného weimarského stavača a jedného ruského barzoja. Z lásky k psom a zvieratám sme v Košiciach vytvorili miesto, kam by sme aj my s pokojom zverili vlastných psíkov. <strong className="font-extrabold text-forest">Tak vznikla psia škôlka Chvostíkovo.</strong>
+            <strong className="font-extrabold text-forest">Ahojte, sme Adriana a Marek.</strong> Chvostíkovo sme otvorili, pretože máme psíkov radi a už roky s nimi pracujeme. Doma máme <strong className="font-extrabold text-forest">štyroch psíkov</strong>: dvoch írskych vlkodavov, jedného weimarského stavača a jedného ruského barzoja. Chceli sme vytvoriť <strong className="font-extrabold text-forest">miesto, kam by sme aj my s pokojom zverili vlastných psíkov</strong>. Teší nás, že sa už druhý rok môžeme starať aj o tých vašich.
           </>}
         </p>}
         {homeLayout && teamPhotos}
@@ -324,11 +337,11 @@ export function About({ language = "sk", homeLayout = false }: { language?: "sk"
               {isEnglish ? <>
                 <p>We have <strong className="font-extrabold text-forest">years of experience working with dogs</strong>. We’ve <strong className="font-extrabold text-forest">worked at a shelter</strong>, <strong className="font-extrabold text-forest">fostered dogs</strong> and raised our own. We’ve learned how dogs communicate in a group and when they need a quiet moment instead of more play. <strong className="font-extrabold text-forest">Safety, wellbeing and individual attention</strong> come first.</p>
                 <p>Chvostíkovo is more than somewhere for your dog to wait while you’re at work. We want them to feel at home here. We give every dog <strong className="font-extrabold text-forest">the same care and attention</strong> we give our own.</p>
-                <p data-home-owner-trust className="rounded-2xl border border-[#e7c8da] bg-[#fff4f8] px-4 py-4 text-forest sm:px-6"><strong className="font-extrabold">We know it isn’t easy to leave your dog with someone else.</strong> We want you to head to work knowing your dog is in good hands.</p>
+                <p data-home-owner-trust className="rounded-2xl border border-[#e7c8da] bg-[#fff4f8] px-4 py-4 text-forest sm:px-6"><OwnerTrustMark /><strong className="font-extrabold">We know it isn’t easy to leave your dog with someone else.</strong> We want you to head to work knowing your dog is in good hands.</p>
               </> : <>
               <p>Máme za sebou <strong className="font-extrabold text-forest">roky práce so psami</strong>. <strong className="font-extrabold text-forest">Pracovali sme v útulku</strong>, starali sme sa o psov v <strong className="font-extrabold text-forest">dočasnej opatere</strong> a vychovávame vlastných psíkov. Tieto skúsenosti nás naučili všímať si, ako psy medzi sebou komunikujú, ako sa cítia v skupine a kedy im viac než hra prospeje chvíľa pokoja. Preto sú u nás <strong className="font-extrabold text-forest">bezpečie, pohoda a individuálny prístup</strong> na prvom mieste.</p>
               <p>Chvostíkovo pre nás nie je len miesto, kde psík počká, kým skončíte v práci. Chceme, aby sa tu cítil ako v <strong className="font-extrabold text-forest">druhom domove</strong>. Každému psíkovi venujeme rovnakú <strong className="font-extrabold text-forest">zodpovednosť a pozornosť</strong> ako tým našim.</p>
-              <p data-home-owner-trust className="rounded-2xl border border-[#e7c8da] bg-[#fff4f8] px-4 py-4 text-forest sm:px-6"><strong className="font-extrabold">Vieme, že zveriť svojho psíka niekomu inému nie je len tak.</strong> Chceme, aby ste od nás odchádzali do práce s pokojom a vedeli, že je oňho dobre postarané.</p></>}
+              <p data-home-owner-trust className="rounded-2xl border border-[#e7c8da] bg-[#fff4f8] px-4 py-4 text-forest sm:px-6"><OwnerTrustMark /><strong className="font-extrabold">Vieme, že zveriť svojho psíka niekomu inému nie je len tak.</strong> Chceme, aby ste od nás odchádzali do práce s pokojom a vedeli, že je oňho dobre postarané.</p></>}
             </div>
           ) : (
           <div className="mt-5 space-y-4 text-forest/85">

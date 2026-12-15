@@ -1282,7 +1282,7 @@ async function assertFirstVisitJourney(browser, engine) {
               return img.loading==='lazy'&&img.getAttribute('alt')&&img.width>0&&style.objectFit==='contain'&&
                 /^(?:50%|center) (?:100%|bottom)$/.test(style.objectPosition)&&Math.abs((r.left+r.right-h.left-h.right)/2)<2&&
                 h.top>=r.bottom-1&&h.top-r.bottom<=6&&getComputedStyle(paragraph).textAlign==='center'&&
-                !!paragraph.querySelector('strong')&&(index===1?style.filter==='none':/^brightness\(1\.1[14]\)$/.test(style.filter));
+                !!paragraph.querySelector('strong')&&(index===0?style.filter==='saturate(0.88) brightness(1.03)':index===1?style.filter==='none':style.filter==='brightness(1.14)');
             })&&(innerWidth<768||(()=>{const tops=[...care.querySelectorAll('li h3')].map(h=>h.getBoundingClientRect().top);return Math.max(...tops)-Math.min(...tops)<2;})()),
             timelineEmphasis:en||[...day.querySelectorAll('.daycare-day-copy')].every(box=>!!box.querySelector('strong')),
             mobileFinish:en||(
@@ -1295,7 +1295,15 @@ async function assertFirstVisitJourney(browser, engine) {
               care.querySelector('li:last-child p').textContent==='Počas dňa na vášho psíka dávame pozor. Ak sa niečo stane alebo si všimneme niečo nezvyčajné, hneď vám zavoláme.'&&
               document.querySelectorAll('#o-nas [data-home-owner-trust]').length===1)&&
               !document.querySelector((en?'#about':'#o-nas')+' [data-hero-benefits]'),
-            centeredAbout:(()=>{const el=document.querySelector(en?'#about':'#o-nas'), intro=el.querySelector('[data-about-intro]'), text=el.querySelector('[data-about-expanded]'), trust=el.querySelector('[data-home-owner-trust]'), photo=el.querySelector('img');return !!intro&&!!trust&&getComputedStyle(intro).textAlign==='center'&&getComputedStyle(text).textAlign==='center'&&!!(intro.compareDocumentPosition(photo)&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(photo.compareDocumentPosition(text)&Node.DOCUMENT_POSITION_FOLLOWING)&&(!en||['four dogs','Chvostíkovo dog daycare'].every(t=>intro.textContent.includes(t)));})(),
+            homeTrustSurfaces:(()=>{
+              const mark=document.querySelector('[data-home-owner-trust] [data-home-trust-mark]');
+              const cards=[...document.querySelectorAll((en?'#requirements':'#podmienky')+' [role="region"] > article')];
+              const inquiry=[...document.querySelectorAll('[data-home-inquiry-card]')];
+              return mark?.getAttribute('aria-hidden')==='true'&&mark.tagName.toLowerCase()==='svg'&&mark.querySelectorAll('g ellipse').length===4&&
+                cards.length===5&&cards.every(card=>getComputedStyle(card).backgroundColor==='rgb(255, 253, 250)'&&getComputedStyle(card.querySelector('h3')).color==='rgb(147, 69, 0)')&&
+                inquiry.length===2&&inquiry.every(card=>getComputedStyle(card).backgroundColor==='rgba(255, 252, 248, 0.94)'&&getComputedStyle(card).boxShadow.includes('rgb(173, 82, 125)')&&getComputedStyle(card).borderTopColor==='rgba(0, 0, 0, 0)');
+            })(),
+            centeredAbout:(()=>{const el=document.querySelector(en?'#about':'#o-nas'), intro=el.querySelector('[data-about-intro]'), text=el.querySelector('[data-about-expanded]'), trust=el.querySelector('[data-home-owner-trust]'), photo=el.querySelector('img');return !!intro&&!!trust&&getComputedStyle(intro).textAlign==='center'&&getComputedStyle(text).textAlign==='center'&&!!(intro.compareDocumentPosition(photo)&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(photo.compareDocumentPosition(text)&Node.DOCUMENT_POSITION_FOLLOWING)&&(!en||['four dogs','Chvostíkovo dog daycare','our second year'].every(t=>intro.textContent.includes(t)));})(),
             mobileFull,align,noOverflow:document.documentElement.scrollWidth<=innerWidth+2};
         },{en});
         if(Object.values(content).some(v=>!v))throw Error('Localized enrollment, semantic pricing H2 and daycare timeline '+route+' '+width+': '+JSON.stringify(content));
@@ -1784,7 +1792,7 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
       !!document.querySelector('[data-paid-visit-process] [data-paid-visit-modal-trigger]')&&
       document.querySelector('[data-paid-visit-call]')?.getAttribute('href')==='tel:+421951069395'&&
       document.querySelector('[data-paid-visit-safety]')?.textContent.includes('známky agresie')&&
-      document.querySelector('#aria-about p')?.textContent.includes('Vďaka týmto skúsenostiam')&&
+      ['roky skúseností so psami','s pokojom zverili vlastných psíkov','už druhý rok'].every(copy=>document.querySelector('#aria-about p')?.textContent.includes(copy))&&
       !!document.querySelector('[data-paid-enrollment] h3')&&
       document.getElementById('aria-caretakers')?.nextElementSibling?.id==='lead-benefits'&&
       !document.querySelector('#aria-caretakers [data-hero-benefits]'),
@@ -6666,8 +6674,8 @@ async function assertReviewCandidate(browser,engine){
                       !!(aboutIntro.compareDocumentPosition(photo)&Node.DOCUMENT_POSITION_FOLLOWING) && !!(photo.compareDocumentPosition(aboutText)&Node.DOCUMENT_POSITION_FOLLOWING) &&
                       aboutIntro.getBoundingClientRect().bottom<=photo.getBoundingClientRect().top+2 &&
                       photo.getBoundingClientRect().bottom<=aboutText.getBoundingClientRect().top+2 &&
-                      ['Adriana a Marek','írskych vlkodavov','weimarského stavača','ruského barzoja'].every(term=>aboutIntro.textContent.includes(term)) &&
-                      ['štyroch psíkov','Tak vznikla psia škôlka Chvostíkovo.'].every(term=>[...aboutIntro.querySelectorAll('strong')].some(s=>s.textContent===term)) &&
+                      ['Adriana a Marek','írskych vlkodavov','weimarského stavača','ruského barzoja','už druhý rok'].every(term=>aboutIntro.textContent.includes(term)) &&
+                      ['štyroch psíkov','miesto, kam by sme aj my s pokojom zverili vlastných psíkov'].every(term=>[...aboutIntro.querySelectorAll('strong')].some(s=>s.textContent===term)) &&
                       ['útulku','dočasnej opatere','druhom domove','zodpovednosť a pozornosť'].every(term=>[...aboutText.querySelectorAll('strong')].some(s=>s.textContent.includes(term))) &&
                       ['útulku','dočasnej opatere','druhom domove','zodpovednosť a pozornosť'].every(term=>aboutText.textContent.includes(term)) &&
                       aboutText.lastElementChild.matches('[data-home-owner-trust]') &&
@@ -6676,7 +6684,7 @@ async function assertReviewCandidate(browser,engine){
                     singleHomeFaq:!document.getElementById('home-early-faq') && faq.querySelectorAll('button[aria-expanded]').length===9 && !faq.querySelector('a[href="/caste-otazky"]') && !!faq.querySelector('[data-home-faq-contact]') && [...faq.querySelectorAll('button')].some(b=>b.textContent.includes('Pre koho je škôlka určená?')) && !document.querySelector('#starostlivost button[aria-expanded]') && !document.querySelector('#podmienky a[href="#aria-puppy-check"]'),
                     pricingAndLowerReviews:document.getElementById('cennik').nextElementSibling?.id==='recenzie-dalsie' &&
                       !document.querySelector('#aria-puppy-check'),
-                    orangeRequirementHeadings:[...document.querySelectorAll('#podmienky article h3')].every(el=>getComputedStyle(el).color==='rgb(255, 164, 20)'),
+                    orangeRequirementHeadings:(()=>{const cards=[...document.querySelectorAll('#podmienky article')];return cards.length===5&&cards.every(el=>getComputedStyle(el.querySelector('h3')).color==='rgb(147, 69, 0)'&&getComputedStyle(el).boxShadow.includes('rgb(224, 145, 73)'));})(),
                     approvedMainDock:(()=>{const style=getComputedStyle(dock.querySelector('.mobile-dock-bar'));return style.boxShadow.includes('inset') && style.backgroundImage.includes('gradient') && (style.backdropFilter||style.webkitBackdropFilter||'').includes('blur');})(),
                     distinguishMainDock:(()=>{
                       const bar=dock.querySelector('.mobile-dock-bar');
@@ -6780,7 +6788,7 @@ async function assertReviewCandidate(browser,engine){
                       return el.classList.contains('form-liquid-surface') &&
                         style.backdropFilter.includes('blur') &&
                         style.backgroundColor === 'rgba(255, 252, 248, 0.94)' &&
-                        parseFloat(style.borderTopWidth)>=1.4 &&
+                        style.borderTopColor==='rgba(0, 0, 0, 0)' && style.boxShadow.includes('rgb(173, 82, 125)') &&
                         links.length===1 && monty?.contains(links[0]) && !el.contains(links[0]) &&
                         [...links].every(link=>link.getAttribute('href')==='tel:+421951069395'&&link.getBoundingClientRect().height>=44);
                     })(),
