@@ -1,72 +1,52 @@
 {
   "version": 2,
-  "base": "7e03aeb8f5e6d8226cc03d556431f474f95b2a11",
-  "fingerprint": "c54c71062cfca29a17dfec2a21975966c3121e0607a5f105fc8989f55befcd28",
+  "base": "b11356a2312765b0ff1e1d4e1bfca66631a603cd",
+  "fingerprint": "0d71c0686200e175ef0480da4d436340dd16b5d4b6821a8e3a11db1758579e9c",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Existing public web selector and runtime route only; this policy candidate itself requires full Chromium/WebKit and form regression. No product files changed.",
+  "scopeEvidence": "HOME SK/EN displayed launcher and initial chat greeting only. No campaign, logic, palette, facts, CTA or tracking changes.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
     "snapshotSha": "dc63e1446dc277d4d2e04d4206c3fafe61df61f6",
     "route": "CHV-ARIA-WEB-CHAT",
-    "fallbackReason": "Used exact production Git diff and the existing QA-SCOPE-01 and Chvostikovo release evidence to reproduce full fallback; no routing rules changed.",
+    "fallbackReason": "Mixed navigation/chat terms selected customer chat; confirmed website source and public web UX route in canonical documents.",
     "applied": [
       {
         "reference": "01-Chvostikovo/04-Web-stranky-a-UX.md and QA-SCOPE-01",
-        "decision": "Retain all existing release checks and add a fail-closed classification only for a proven isolated HOME sidebar paint change."
+        "decision": "Reuse the same HOME greeting checks and geometries at 320–430px; keep paid lead copy unchanged."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "ae20c4be089a97d4131212e04e6473f1fa97eb6693b69291473e8d0fec630983",
+      "digest": "71d794930b0de298aae4f6997d4cb0ce3e624b5bb9e385dac1338589c8bc57f8",
       "status": "updated",
-      "approvedContract": "Use a bounded existing bilingual navigation suite only for provably isolated HOME sidebar paint.",
+      "approvedContract": "Owner exact Slovak HOME greeting and equivalent English translation",
       "securityPreserved": true,
-      "evidence": "Run existing bilingual navigation alone for the sidebar scope; unknown, mixed and policy changes remain full. Keep existing review assertions; isolate consent and wait for actual review initialization before responsive measurements.",
+      "evidence": "Both localized launcher and guided chat use the same explicitly requested greeting, retaining the width and touch geometry checks.",
       "assertions": [
         {
-          "scenario": "Run existing bilingual navigation alone for the sidebar scope",
-          "before": "Isolated HOME sidebar paint fell through to full.",
-          "after": "Isolated proven HOME sidebar paint selects HOME SK and EN, while mixed or unproven changes remain full."
-        },
-        {
-          "scenario": "CI paired reviews scenario",
-          "before": "Fresh page could resize before the review carousel initialized and time out while measuring.",
-          "after": "Consent is pre-seeded only for inspect-review fixture; wait on real anchored carousel before resizing and keep measured-width, typography and all navigation checks."
+          "scenario": "Localized HOME launcher and chat",
+          "before": "General greeting asks how it can help.",
+          "after": "Launcher and chat invite questions about the daycare in SK and EN."
         }
       ],
       "retained": [
-        "Existing form, broad browser, analytics, consent and unknown-diff protections."
+        "Original localized chat, CTA, analytics, color, all route and consent checks; no changes to the deployment gate.",
+        "Verified desktop orange-rail CSS and assertions remain from the current production base."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Pre-seed necessary-only consent for the fresh review fixture and wait for the real initialized carousel. Cookie tests and complete geometry assertions still run."
+        "evidence": "Each route and viewport uses fresh browser fixtures without external submission."
       }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "0937b614fab6db1d6d06279f771f741ac02f7b7a0762cba847b97fb6e3b63fa6",
-      "status": "updated",
-      "approvedContract": "Use a bounded existing bilingual navigation suite only for provably isolated HOME sidebar paint.",
-      "securityPreserved": true,
-      "evidence": "Check isolated paint, shared CSS, stale receipt and additional consumer; unknown, mixed and policy changes remain full.",
-      "assertions": [
-        {
-          "scenario": "Check isolated paint, shared CSS, stale receipt and additional consumer",
-          "before": "Isolated HOME sidebar paint fell through to full.",
-          "after": "Isolated proven HOME sidebar paint selects HOME SK and EN, while mixed or unproven changes remain full."
-        }
-      ],
-      "retained": [
-        "Existing form, broad browser, analytics, consent and unknown-diff protections."
-      ],
-      "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Reuses existing bilingual navigation fixture without changing any browser interactions."
-      }
+      "status": "current",
+      "evidence": "Existing impact tests remain unchanged."
     }
   ]
 }
