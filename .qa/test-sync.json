@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "70502abb68e016b32c2ccc9dca322c81a0c3adde",
-  "fingerprint": "64565898a46a817981e6a10f756612ed54dc4d18805e4266afef05b5991fcab6",
+  "fingerprint": "5f5042e948cc32fab5ba360b08ae894da067e778fc3850b76c5159a60c1bdfc8",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Bella-only client regression fix. Shared script release stamps and a pilot display-only lock. Existing backend permissions and full required customer CI retained; no production DB or Edge changes.",

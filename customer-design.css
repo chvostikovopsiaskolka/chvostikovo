@@ -5703,7 +5703,9 @@ html[data-bella-redesign] #customerPassportV500 .passport-identity [data-passpor
 html[data-bella-redesign] #customerPassportV500 .passport-identity [data-passport-dog-fields] dl{
  grid-template-columns:minmax(0,1.12fr) minmax(0,1.19fr) minmax(0,.84fr);gap:3px 6px;
 }
-html[data-bella-redesign] #customerPassportV500 .passport-identity [data-passport-dog-fields] dl>div{
+/* Reserve the same field geometry before and after the pencil is pressed. */
+html[data-bella-redesign] #customerPassportV500 .passport-identity [data-passport-dog-fields] dl>div,
+html[data-bella-redesign] #customerPassportV500 .passport-identity-preview-form[data-editing=true] [data-passport-dog-fields] dl>div{
  grid-template-rows:minmax(1.16em,auto) minmax(16px,1fr);
 }
 html[data-bella-redesign] #customerPassportV500 .passport-identity [data-passport-dog-fields] input[type=date]{
