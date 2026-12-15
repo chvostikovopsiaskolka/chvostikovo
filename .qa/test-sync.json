@@ -1,18 +1,18 @@
 {
   "version": 1,
-  "base": "68c0bb1c49e953ab735e61d3f1c00fce7b2cd4ac",
-  "fingerprint": "d59001d4b24e9aba1986dcbcbf6abba7ccb01b4b33a0a2e43d140c90ebd444e8",
+  "base": "c08d36fed3cbf9e516cb4695f8bf1f41038b8ca5",
+  "fingerprint": "606098cbb83c0c46c67379b1617aa4aaef2910a6c988274d9838629fb090034a",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Bellin light pilot, shared portal scripts, release stamps and stylesheet. Full customer suite required. No access or data changes.",
   "context": {
     "source": "github",
     "project": "chvostikovo",
-    "snapshotSha": "68cf67a329cb902820eef415ba1ea9554c5673ed",
+    "snapshotSha": "c7569d0584a816e9a6260945b973ab741cc214b0",
     "route": "CHV-VACCINES",
     "applied": [
       {
-        "reference": "APP-01, UI-CONTROLS-01, BM-006, QA-SCOPE-01 and live v537",
+        "reference": "APP-01, UI-CONTROLS-01, BM-006, QA-SCOPE-01 and live v538",
         "decision": "Retain the pilot gate, existing rail snapping, native Back handlers, vaccination semantics and 44px date target. Verify both engines."
       }
     ]
@@ -146,11 +146,11 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "a881c6296bf1f0decae92b88d3693f949403aaaf6225af0f90491a545cb2cbe2",
+      "digest": "4abb53a564a828d93aa34b199e6163213c80d506665a02d19a7990588477b0e6",
       "status": "updated",
-      "approvedContract": "Light mode uses an internal flat edge, orange pending status, softer portrait blur and conditional fades.",
+      "approvedContract": "Thicker internal edge, text-only waiting status, actual next-card chevron, three compact aligned vaccinations and history without friends preview.",
       "securityPreserved": true,
-      "evidence": "Synthetic pilot asserts edge containment, state colors, blur, focus, overflow, menu Back and reduced motion. Existing account isolation, writes and touch targets remain covered."
+      "evidence": "Updated synthetic geometry, next click and real month/archive assertions retain 1px symmetry, 44px touch, native Back, confirmed writes and isolation gates."
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
