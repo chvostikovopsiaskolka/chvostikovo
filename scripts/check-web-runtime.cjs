@@ -3228,7 +3228,7 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
           topics[0]?.textContent==='Čo je psia škôlka?'&&topics[1]?.textContent==='Ako prihlásiť psíka'&&
           [...nav.querySelectorAll('ul[aria-label="Produkty"] a')].map(e=>e.getAttribute('href')).join('|')==='/stojan-na-misky-pre-psa|/target-na-cvicenie-pre-psov'&&
           lang.height<=36&&phone?.getAttribute('href')==='tel:+421951069395'&&
-          getComputedStyle(button).backgroundColor==='rgb(118, 54, 84)'&&getComputedStyle(button).color==='rgb(255, 255, 255)'&&getComputedStyle(nav).backgroundColor==='rgb(255, 164, 20)'&&getComputedStyle(topics[0]).color==='rgb(50, 27, 22)'&&parseFloat(getComputedStyle(topics[0]).fontSize)===14&&
+          getComputedStyle(button).backgroundColor==='rgb(255, 164, 20)'&&getComputedStyle(button).color==='rgb(23, 20, 17)'&&getComputedStyle(nav).backgroundColor==='rgb(255, 243, 229)'&&getComputedStyle(topics[0]).color==='rgb(85, 32, 63)'&&parseFloat(getComputedStyle(topics[0]).fontSize)===14&&!nav.querySelector('.chv-sidebar-group')&&nav.querySelectorAll('[data-sidebar-key]').length===2&&nav.querySelector('.chv-sidebar-scroll').scrollHeight<=nav.querySelector('.chv-sidebar-scroll').clientHeight+1&&
           map?.textContent.trim()==='Poľská 6, Košice'&&map.getAttribute('href')==='https://maps.app.goo.gl/xRzZ8fC3fT8MCzeM7?g_st=ic'&&
           phone.getBoundingClientRect().bottom<=map.getBoundingClientRect().top+1&&map.getBoundingClientRect().bottom<=logo.getBoundingClientRect().top+1;
       });
@@ -3283,7 +3283,7 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
         const hrefs=[...nav.querySelectorAll('.chv-sidebar-scroll > ul:first-of-type a')].map(e=>e.hash);
         return nav.getAttribute('aria-label')==='Main navigation'&&getComputedStyle(nav).position==='fixed'&&
           r.left===0&&r.top===0&&r.bottom===innerHeight&&nav.firstElementChild===visit&&visit.getBoundingClientRect().height>=44&&
-          getComputedStyle(nav).backgroundRepeat==='no-repeat'&&getComputedStyle(nav).backgroundColor==='rgb(255, 164, 20)'&&getComputedStyle(nav).color==='rgb(50, 27, 22)'&&getComputedStyle(visit).backgroundColor==='rgb(118, 54, 84)'&&logo.right<=r.right&&logo.left+logo.width/2>r.left+r.width/2+2&&
+          getComputedStyle(nav).backgroundRepeat==='no-repeat'&&getComputedStyle(nav).backgroundColor==='rgb(255, 243, 229)'&&getComputedStyle(nav).color==='rgb(85, 32, 63)'&&getComputedStyle(visit).backgroundColor==='rgb(255, 164, 20)'&&!nav.querySelector('.chv-sidebar-group')&&nav.querySelectorAll('[data-sidebar-key]').length===2&&logo.right<=r.right&&logo.left+logo.width/2>r.left+r.width/2+2&&
           hrefs.join('|')==='#en-what-is-daycare|#en-first-visit|#en-introductory-visit|#pricing|#more-reviews|#en-benefits|#about|#care|#en-day-at-daycare|#aria-puppy-check|#requirements|#spaces|#faq'&&
           hrefs.every(h=>document.getElementById(h.slice(1)))&&
           nav.querySelectorAll('[data-language-switch] a').length===2&&!!nav.querySelector('a[href="tel:+421951069395"]')&&
