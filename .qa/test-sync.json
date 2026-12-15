@@ -1,49 +1,49 @@
 {
   "version": 2,
-  "base": "bfd62f91765969ac980b0410e168b6fd5dc8adfe",
-  "fingerprint": "c2df3a71dd983e381a543f7f3a166835cec0225a9f4a8b2e9645ebeb457da11e",
+  "base": "7717281cf0f927d84d42e77b197bd8a72c44a6c5",
+  "fingerprint": "e99f68b52da7b11a2f958a4b42eaeb37a9b17a0ef673a6427a3f0563b7ddc2d6",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Approved public HOME SK/EN Aria and click sources, single paid launcher, frosted visit cards, taxi layering, navigation emphasis and one-way open application. Existing marketing forms and reviews remain intact.",
+  "scopeEvidence": "Restore paid speech greeting and price-only choice; reuse animated guided chat with six HOME SK/EN questions and original consented form flows.",
   "context": {
     "source": "github-fallback",
-    "fallbackReason": "Combined owner acceptance checked by current source, exact Git diff and established public release contract.",
+    "fallbackReason": "Hive Mind matched CHV-MESSAGES and app branch from word chat; public HOME and campaign contract on main supersedes incorrect PWA route.",
     "project": "chvostikovo",
-    "snapshotSha": "c7569d0584a816e9a6260945b973ab741cc214b0",
+    "snapshotSha": "5b186bff2a1a2d2a189ff67ee5a90a8ee0cff531",
     "route": "no_route",
     "applied": [
       {
-        "reference": "APP-01 and QA-SCOPE-01",
-        "decision": "Retain shared bilingual navigation, consent boundaries, form paths, focus and all required runtime checks."
+        "reference": "QA-SCOPE-01 and public web release contract",
+        "decision": "Reuse existing AriaGuidedChat; backend allowlist requires existing home_faq_contact source; no narrowing shared chat/form runtime."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "0fefc093ad0aba1c483bcef9011809340b8edae03ee9b5234b6a16c8dd18c3b2",
+      "digest": "743f402d1325dbb58865238ba049ccc8725a3126b49698a8de6353dda5fded49",
       "status": "updated",
-      "approvedContract": "Paid launcher has just one pricing choice; HOME Aria has six questions with scoped SK/EN instrumentation.",
+      "approvedContract": "Keep form and consent boundaries, render the full guided chat on HOME and restore the paid greeting without other exterior questions.",
       "securityPreserved": true,
-      "evidence": "Synthetic transport intercepts events; retains separate form, chat and public route regressions.",
+      "evidence": "Browser guards exercise the six suggestions, bilingual typing, footer CTAs, FAQ form, pricing click tracking, viewport and existing paid chat isolation.",
       "assertions": [
         {
-          "scenario": "Paid and Home Aria",
-          "before": "Paid greeting and requirements were outside the chat; HOME did not have a launcher.",
-          "after": "Only paid price is outside; the full chat and bilingual HOME opening, six choices and analytics are exercised."
+          "scenario": "Aria welcome and actionable guided chat",
+          "before": "HOME opened an answer list; paid showed only an exterior price question with no welcome.",
+          "after": "HOME opens the shared chat with greeting, six choices and CTAs; paid renders welcome and price as the only exterior next step."
         },
         {
-          "scenario": "One-way application expansion",
-          "before": "The fixture expanded and then activated the secondary collapse CTA.",
-          "after": "Initial partial form still cannot submit; expands with intact values and no collapse CTA or exposed owner step."
+          "scenario": "Paid and TEST static portrait fixture",
+          "before": "Main paid route asserted empty greeting while TEST retained its original greeting.",
+          "after": "Main paid route requires restored exact greeting; TEST retains its original greeting and both question choices."
         }
       ],
       "retained": [
-        "Existing paid/TEST isolation, first visit, form security and accessibility, CTA tracking and responsive coverage."
+        "Existing paid/TEST isolation, shared form, responsive geometry, keyboard, accessibility and tracking regressions."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Each route uses fresh browser fixtures; all third-party writes are intercepted."
+        "evidence": "Each route and viewport uses fresh browser fixtures without external submission."
       }
     },
     {
