@@ -2821,6 +2821,7 @@ html:has(:is([data-home-sidebar-layout],[data-paid-campaign-v2])) :is([data-visi
 .home-aria-bubble svg{position:absolute;inset:2px auto 2px -21px;width:calc(100% + 21px);height:calc(100% - 4px);z-index:-1;overflow:visible;pointer-events:none;filter:drop-shadow(0 6px 10px rgb(34 18 27 / 39%))}
 .home-aria-bubble path{fill:#763654;stroke:none}
 .home-aria-greeting{display:block;color:inherit;padding-inline:5px}
+.home-aria-greeting--desktop{display:none}
 
 /* Public HOME and paid campaign only, including their portaled conversations. */
 [data-aria-chat-home],
@@ -2850,8 +2851,11 @@ body:has([data-state="open"][role="dialog"]) [data-home-aria]{visibility:hidden}
   [data-home-aria-scrolled] .home-aria-prompt{display:none}
 }
 @media(min-width:1024px){
-  [data-home-aria]{left:clamp(290px,36vw,610px);bottom:42px}
+  [data-home-aria]{left:calc(var(--chv-side-width, 196px) + 10px);bottom:42px}
   .home-aria-head{width:92px;height:92px}
-  .home-aria-prompt{font-size:15px}
+  .home-aria-prompt{font-size:14px;max-width:256px;white-space:normal;line-height:1.28;padding-block:10px}
+  .home-aria-bubble path{stroke:#49213a;stroke-width:1px}
+  .home-aria-greeting--mobile{display:none}
+  .home-aria-greeting--desktop{display:block}
 }
 [data-aria-price-only-launcher] [data-aria-speech] > svg{filter:drop-shadow(0 5px 8px rgb(34 18 27 / 27%))}

@@ -3061,7 +3061,18 @@ async function assertHomeAria(browser,engine){
       }
       await p.setViewportSize({width:1440,height:940});
       await prompt.waitFor({state:'visible'});
-      if((await prompt.innerText()).trim()!==greeting)throw Error('Desktop must keep the HOME greeting');
+      const desktopGreeting=language==='en'?'Hi, I’m Aria. Click to ask me about dog daycare.':'Ahoj, volám sa Aria. Klikni a opýtaj sa ma na informácie o škôlke.';
+      if((await prompt.innerText()).trim()!==desktopGreeting)throw Error('Desktop launcher must show its separate HOME greeting');
+      if(!await root.evaluate(el=>{
+        const bar=document.querySelector('[data-home-sidebar]')?.getBoundingClientRect();
+        const box=el.getBoundingClientRect();
+        const stroke=getComputedStyle(el.querySelector('.home-aria-bubble path')).stroke;
+        return !!bar&&box.left>=bar.right&&box.left-bar.right<=18&&box.right<=innerWidth&&stroke==='rgb(73, 33, 58)';
+      }))throw Error('Desktop HOME Aria needs to sit next to the sidebar with a dark outline');
+      await prompt.click();
+      await d.locator('[data-aria-intro-bubble]').waitFor({state:'visible'});
+      if(!(await d.locator('[data-aria-intro-bubble]').innerText()).includes(greeting))throw Error('Desktop launch must not replace the chat greeting');
+      await p.keyboard.press('Escape');await d.waitFor({state:'hidden'});
       console.log('PASS '+engine+' HOME Aria '+language);
     }finally{await context.close()}
   }
@@ -3217,7 +3228,7 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
           topics[0]?.textContent==='Čo je psia škôlka?'&&topics[1]?.textContent==='Ako prihlásiť psíka'&&
           [...nav.querySelectorAll('ul[aria-label="Produkty"] a')].map(e=>e.getAttribute('href')).join('|')==='/stojan-na-misky-pre-psa|/target-na-cvicenie-pre-psov'&&
           lang.height<=36&&phone?.getAttribute('href')==='tel:+421951069395'&&
-          getComputedStyle(button).backgroundColor==='rgb(168, 36, 111)'&&getComputedStyle(button).color==='rgb(255, 255, 255)'&&getComputedStyle(nav).backgroundColor==='rgb(168, 73, 0)'&&getComputedStyle(topics[0]).color==='rgb(255, 255, 255)'&&parseFloat(getComputedStyle(topics[0]).fontSize)===14&&
+          getComputedStyle(button).backgroundColor==='rgb(118, 54, 84)'&&getComputedStyle(button).color==='rgb(255, 255, 255)'&&getComputedStyle(nav).backgroundColor==='rgb(255, 164, 20)'&&getComputedStyle(topics[0]).color==='rgb(50, 27, 22)'&&parseFloat(getComputedStyle(topics[0]).fontSize)===14&&
           map?.textContent.trim()==='Poľská 6, Košice'&&map.getAttribute('href')==='https://maps.app.goo.gl/xRzZ8fC3fT8MCzeM7?g_st=ic'&&
           phone.getBoundingClientRect().bottom<=map.getBoundingClientRect().top+1&&map.getBoundingClientRect().bottom<=logo.getBoundingClientRect().top+1;
       });
@@ -3236,6 +3247,14 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
       await link.click();
       await page.waitForFunction(id=>location.hash==='#'+id&&document.getElementById(id).getBoundingClientRect().top<240,id);
     }
+    const mini=sidebar.locator('[data-sidebar-mini]');
+    const miniNote=page.getByRole('dialog',{name:'Stav Chvostíkovo mini'});
+    if(await miniNote.count())throw Error('Mini status starts closed');
+    await mini.click();
+    await miniNote.getByText('Pripravujeme',{exact:true}).waitFor({state:'visible'});
+    await page.keyboard.press('Escape');
+    await miniNote.waitFor({state:'hidden'});
+    await page.waitForFunction(()=>document.activeElement?.matches('[data-sidebar-mini]'));
     const sidebarVisit=sidebar.locator('[data-sidebar-visit]');
     await sidebarVisit.click();
     const visitModal=page.locator('[data-form-dialog="simple-v300"]:visible');
@@ -3264,7 +3283,7 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
         const hrefs=[...nav.querySelectorAll('.chv-sidebar-scroll > ul:first-of-type a')].map(e=>e.hash);
         return nav.getAttribute('aria-label')==='Main navigation'&&getComputedStyle(nav).position==='fixed'&&
           r.left===0&&r.top===0&&r.bottom===innerHeight&&nav.firstElementChild===visit&&visit.getBoundingClientRect().height>=44&&
-          getComputedStyle(nav).backgroundRepeat==='no-repeat'&&getComputedStyle(nav).backgroundColor==='rgb(168, 73, 0)'&&getComputedStyle(nav).color==='rgb(255, 255, 255)'&&getComputedStyle(visit).backgroundColor==='rgb(168, 36, 111)'&&logo.right<=r.right&&logo.left+logo.width/2>r.left+r.width/2+2&&
+          getComputedStyle(nav).backgroundRepeat==='no-repeat'&&getComputedStyle(nav).backgroundColor==='rgb(255, 164, 20)'&&getComputedStyle(nav).color==='rgb(50, 27, 22)'&&getComputedStyle(visit).backgroundColor==='rgb(118, 54, 84)'&&logo.right<=r.right&&logo.left+logo.width/2>r.left+r.width/2+2&&
           hrefs.join('|')==='#en-what-is-daycare|#en-first-visit|#en-introductory-visit|#pricing|#more-reviews|#en-benefits|#about|#care|#en-day-at-daycare|#aria-puppy-check|#requirements|#spaces|#faq'&&
           hrefs.every(h=>document.getElementById(h.slice(1)))&&
           nav.querySelectorAll('[data-language-switch] a').length===2&&!!nav.querySelector('a[href="tel:+421951069395"]')&&

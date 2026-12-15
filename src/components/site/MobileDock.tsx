@@ -5,6 +5,7 @@ import { DockContactDialog, type DockContactPanel } from "./DockContactDialog";
 import "./MobileDockHomeOrange.css";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
+import * as Popover from "@radix-ui/react-popover";
 import { ArrowUp, Dog, Facebook, FilePenLine, Heart, House, Instagram, MapPin, Menu, MessageCircle, Package, Phone, Star, Tag, Users, X } from "lucide-react";
 import logo from "@/assets/logo.png";
 import sidebarLogo from "@/assets/logo-home-sidebar.svg";
@@ -364,14 +365,34 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
         <div className="chv-sidebar-scroll">
           <a className="chv-sidebar-branch" data-sidebar-home href={homePath} onClick={event => go(event, homePath)}
             aria-current={activeSection === "top" ? "location" : undefined}><span className="chv-sidebar-caption">{english ? "Dog daycare" : "Psia škôlka"}</span></a>
-          <ul className="chv-sidebar-links">
-            {sidebarItems.map(({id,label}) => <li key={id}><a href={homePath + "#" + id} onClick={event => go(event, homePath + "#" + id)} data-sidebar-pricing={!english && id === "cennik" || undefined}
-              aria-current={activeSection === id ? "location" : undefined}><span className="chv-sidebar-caption">{label}</span></a></li>)}
+          <ul className="chv-sidebar-links" data-sidebar-topics>
+            {sidebarItems.map(({id,label}) => <li key={id}>
+              {(id === (english ? "en-what-is-daycare" : "co-je-psia-skolka") ||
+                id === (english ? "en-first-visit" : "prva-navsteva") ||
+                id === (english ? "more-reviews" : "preco-chvostikovo") ||
+                id === (english ? "aria-puppy-check" : "steniatka")) &&
+                <span className="chv-sidebar-group">{id === (english ? "en-what-is-daycare" : "co-je-psia-skolka") ? (english ? "Overview" : "O škôlke")
+                  : id === (english ? "en-first-visit" : "prva-navsteva") ? (english ? "Visits and prices" : "Návšteva a cenník")
+                  : id === (english ? "more-reviews" : "preco-chvostikovo") ? (english ? "Our daycare" : "Starostlivosť")
+                  : (english ? "Good to know" : "Praktické informácie")}</span>}
+              <a href={homePath + "#" + id} onClick={event => go(event, homePath + "#" + id)}
+                data-sidebar-pricing={id === prices || undefined}
+                aria-current={activeSection === id ? "location" : undefined}><span className="chv-sidebar-caption">{label}</span></a>
+            </li>)}
             <li><button type="button" data-sidebar-contact aria-haspopup="dialog" aria-expanded={contactPanel === "contact"}
               onClick={event => { contactButtonRef.current = event.currentTarget; openContact(); }}>{contactLabel}</button></li>
             <li><button type="button" onClick={application}>{english ? "Daycare application" : "Prihláška do škôlky"}</button></li>
           </ul>
-          <span className="chv-sidebar-mini">Chvostíkovo mini <small>{english ? "Coming soon" : "Pripravujeme"}</small></span>
+          <Popover.Root>
+            <Popover.Trigger type="button" className="chv-sidebar-mini" data-sidebar-mini>Chvostíkovo mini</Popover.Trigger>
+            <Popover.Portal>
+              <Popover.Content side="right" align="center" sideOffset={10} collisionPadding={14}
+                className="chv-sidebar-mini-popover" aria-label={english ? "Chvostíkovo mini status" : "Stav Chvostíkovo mini"}>
+                <Popover.Arrow className="chv-sidebar-mini-arrow" />
+                {english ? "Coming soon" : "Pripravujeme"}
+              </Popover.Content>
+            </Popover.Portal>
+          </Popover.Root>
           {!english && <>
             <a className="chv-sidebar-branch" href="/produkty" onClick={event => go(event, "/produkty")}>Produkty</a>
             <ul className="chv-sidebar-links" aria-label="Produkty">
