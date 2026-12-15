@@ -818,7 +818,7 @@ async function assertPaidAriaChat(page, {visualOnly=false}={}) {
       const history=el.querySelector('[data-aria-chat-history]'),intro=el.querySelector('[data-aria-intro-bubble]'),question=el.querySelector('[data-aria-chat-turn="person"] [data-aria-turn-bubble]');
       return history&&intro&&question&&getComputedStyle(history).backgroundColor==='rgb(250, 244, 239)'&&
         getComputedStyle(intro).backgroundColor==='rgb(118, 54, 84)'&&getComputedStyle(intro).color==='rgb(255, 255, 255)'&&
-        getComputedStyle(question).backgroundColor==='rgb(158, 51, 111)'&&
+        getComputedStyle(question).backgroundColor==='rgb(245, 216, 233)'&&getComputedStyle(question).color==='rgb(65, 37, 58)'&&getComputedStyle(question,'::after').right==='-6px'&&getComputedStyle(intro,'::after').left==='-6px'&&
         [...el.querySelectorAll('[data-aria-chat-turn="aria"] [data-aria-turn-bubble]')].every(b=>getComputedStyle(b).backgroundColor==='rgb(118, 54, 84)'&&getComputedStyle(b).color==='rgb(255, 255, 255)')&&
         [intro,question].every(b=>getComputedStyle(b).borderRadius==='16px'&&getComputedStyle(b,'::after').clipPath.startsWith('path('));
     });
@@ -1897,14 +1897,14 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
         pillGap:parseFloat(getComputedStyle(document.querySelector('[data-lead-hero-pills]')).columnGap),
         photoCrop:(()=>{const imgs=[...document.querySelectorAll('[data-lead-hero-photo] img')],short=innerWidth<640&&innerHeight<=740;return imgs.length===2&&imgs.every(el=>getComputedStyle(el).objectFit==='cover'&&getComputedStyle(el).objectPosition===(innerWidth>=1024?'50% 0%':short?'50% 35%':innerWidth<640?'50% 58%':'50% 50%'))&&(!short||innerWidth<390||(imgs.every(el=>el.getBoundingClientRect().height>=108)&&proof.top-photos.bottom>=14));})(),
         galleryBelow:box('#lead-photo-carousel').top>=innerHeight-2,
-        greetingFit:(()=>{const speech=document.querySelector('[data-aria-price-only-launcher] [data-aria-speech]'),g=speech?.querySelector('[data-aria-bubble-greeting]'),path=speech?.querySelector('svg path');return !!g&&g.textContent.replace(/\s+/g,' ').trim()==='Ahoj, opýtaj sa ma, čo ťa zaujíma o škôlke.'&&g.scrollWidth<=g.clientWidth+1&&getComputedStyle(path).fill==='rgb(255, 255, 255)';})(),
+        greetingFit:(()=>{const speech=document.querySelector('[data-aria-price-only-launcher] [data-aria-speech]'),g=speech?.querySelector('[data-aria-bubble-greeting]'),path=speech?.querySelector('svg path');return !!g&&g.textContent.replace(/\s+/g,' ').trim()==='Ahoj, opýtaj sa ma, čo ťa zaujíma o škôlke.'&&g.scrollWidth<=g.clientWidth+1&&getComputedStyle(path).fill==='rgb(255, 255, 255)'&&getComputedStyle(path).visibility==='visible';})(),
         compactLauncher:(()=>{
           const guide=document.querySelector('[data-aria-price-only-launcher]'),buttons=[...guide.querySelectorAll('[data-aria-bubble-question]')],btn=buttons[0],price=btn?.querySelector('[data-aria-price-label]');
           if(buttons.length!==1||!price)return false;
           const css=getComputedStyle(price),tail=getComputedStyle(price,'::after'),r=btn.getBoundingClientRect();
           return btn.dataset.ariaBubbleQuestion==='pricing'&&price.textContent.trim()==='Koľko stojí deň v škôlke?'&&
-            css.backgroundColor==='rgb(118, 54, 84)'&&css.color==='rgb(255, 255, 255)'&&Number(css.fontWeight)===600&&
-            tail.clipPath.startsWith('path(')&&tail.left==='-5px'&&r.height>=44&&r.left>=0&&r.right<=innerWidth&&
+            css.backgroundColor==='rgb(245, 216, 233)'&&css.color==='rgb(65, 37, 58)'&&Number(css.fontWeight)===600&&
+            tail.clipPath.startsWith('path(')&&tail.right==='-6px'&&tail.width==='19px'&&tail.transform==='matrix(-1, 0, 0, 1, 0, 0)'&&r.height>=44&&r.left>=0&&r.right<=innerWidth&&
             price.scrollWidth<=price.clientWidth+1&&getComputedStyle(guide.querySelector('[data-aria-chat-trigger] img')).filter.includes('drop-shadow')&&
             !guide.querySelector('[data-aria-bubble-interest-cta]');
         })(),
@@ -2996,6 +2996,13 @@ async function assertHomeAria(browser,engine){
       if(!bounds||bounds.height<44||bounds.x+bounds.width>390||!bar||bounds.y+bounds.height>bar.y)throw Error('Home Aria overlaps dock '+language);
       const greeting=language==='en'?'Hi, how can I help you?':'Ahoj, ako ti môžem pomôcť?';
       if((await prompt.innerText()).trim()!==greeting)throw Error('Incorrect HOME launcher greeting');
+      const launcherPaint=await prompt.evaluate(el=>{
+        const head=el.previousElementSibling.getBoundingClientRect(), box=el.getBoundingClientRect(), tip=el.querySelector('svg').getBoundingClientRect();
+        const path=getComputedStyle(el.querySelector('path')),text=getComputedStyle(el.querySelector('.home-aria-greeting'));
+        return path.fill==='rgb(118, 54, 84)'&&path.stroke==='rgb(255, 255, 255)'&&text.color==='rgb(255, 255, 255)'&&text.backgroundColor==='rgba(0, 0, 0, 0)'&&
+          tip.left<head.right&&tip.left>head.left+head.width/2&&box.top+box.height/2<head.top+head.height/2;
+      });
+      if(!launcherPaint)throw Error('HOME Aria must have a single plum speech shape by her muzzle');
       await prompt.click();const d=p.locator('[data-aria-chat-home="'+language+'"]');
       await d.waitFor({state:'visible'});
       await d.locator('[data-aria-chat-questions]').waitFor({state:'visible'});
@@ -3005,6 +3012,13 @@ async function assertHomeAria(browser,engine){
         !await d.locator('[data-aria-chat-action-panel] [data-aria-chat-other-cta]').isVisible())throw Error('HOME Aria must open the guided chat with greeting, six choices and CTAs');
       await d.getByRole('button',{name:language==='en'?'How much does a day at daycare cost?':'Koľko stojí deň v škôlke?'}).click();
       await d.locator('[data-aria-chat-turn="aria"] [data-aria-turn-bubble]:not([data-aria-typing])').waitFor({state:'visible'});
+      const chatPalette=await d.evaluate(el=>{
+        const outgoing=el.querySelector('[data-aria-chat-turn="person"] [data-aria-turn-bubble]'), incoming=el.querySelector('[data-aria-chat-turn="aria"] [data-aria-turn-bubble]');
+        return outgoing&&incoming&&getComputedStyle(outgoing).backgroundColor==='rgb(245, 216, 233)'&&getComputedStyle(outgoing).color==='rgb(65, 37, 58)'&&
+          getComputedStyle(incoming).backgroundColor==='rgb(118, 54, 84)'&&getComputedStyle(incoming).color==='rgb(255, 255, 255)'&&
+          getComputedStyle(outgoing,'::after').right==='-6px'&&getComputedStyle(incoming,'::after').left==='-6px';
+      });
+      if(!chatPalette)throw Error('HOME Aria and visitor must have distinct conversation bubbles');
       await d.locator('[data-aria-chat-other-cta]').click();
       await d.locator('[data-aria-chat-other] textarea').waitFor({state:'visible'});
       await p.keyboard.press('Escape');await d.waitFor({state:'hidden'});

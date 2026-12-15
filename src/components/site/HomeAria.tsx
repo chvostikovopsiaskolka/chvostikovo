@@ -62,7 +62,7 @@ export function HomeAria({ language = "sk" }: { language?: "sk" | "en" }) {
       </button>
       <button className="home-aria-bubble home-aria-prompt" type="button" aria-haspopup="dialog" aria-expanded={open} onPointerEnter={preload} onFocus={preload} onClick={show}>
         <svg viewBox="0 0 230 42" preserveAspectRatio="none" aria-hidden="true">
-          <path vectorEffect="non-scaling-stroke" d="M29 1 H209 Q229 1 229 21 Q229 41 209 41 H29 C17 41 11 36 2 40 C4 37 10 34 12 30 Q13 28 13 24 V16 Q13 1 29 1 Z" />
+          <path vectorEffect="non-scaling-stroke" d="M29 1 H209 Q229 1 229 21 Q229 41 209 41 H29 Q19 41 15 35 Q8 38 1 36 Q10 32 12 26 V17 Q12 1 29 1 Z" />
         </svg>
         <span className="home-aria-greeting">{greeting}</span>
       </button>
