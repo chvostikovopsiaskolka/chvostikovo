@@ -1,19 +1,19 @@
 {
   "version": 1,
-  "base": "e216b032d570d0ca53b903fa219fb1235cfb3da9",
-  "fingerprint": "481cfe68c1165d17d34d7551f2ac0953544f93083a630cbbf011ae935afe0896",
+  "base": "3a1d856a7a47a7ab5ddf3a662404d7cdc0137dc7",
+  "fingerprint": "afc8f7e03022b7eb9ceb10dcb76d2ddd47ce31ca40d27663306f837bfbd833bd",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Owner approved Bella Overview only: preserve calendar plate during selection, feather month edges with tile insets, soften past dates, slower menu and tray, remove redundant CTA and wreath, pink notice rims; keep separate reservations archive and existing rules.",
+  "scopeEvidence": "Bella Passport only: retain identical field geometry while editing, single frosted overlay, matching pink or blue frame and paw accents, and confirmed in-place dog/owner updates.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "69e6ef053417cec0292c25e994159203f6f49c63",
+    "snapshotSha": "98c364500ef58aceb81af0e7da7d3f0d45bd84ec",
     "route": "CHV-PWA",
     "applied": [
       {
-        "reference": "APP-01 / QA-SCOPE-01 and live iPhone screenshots",
-        "decision": "Keep the shared release gates and verify actual calendar/tray geometry, including redraw, without data or rollout changes."
+        "reference": "APP-01 and QA-SCOPE-01; Bellin Passport read/edit contract",
+        "decision": "Same real entry point, preserve APIs, permission checks, no rollout, no vet/vaccine, no sharing; test save result and clean rollback."
       }
     ]
   },
@@ -146,17 +146,19 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "126c487b2c4cac7d482dd863e2826a64dbe77a0c56b4b89374a9820bf1322191",
+      "digest": "91f18ec5d9c48c51787839c23668ef2926cd3c74672b1811d0f5bc8b93d4d7ee",
       "status": "updated",
-      "approvedContract": "Replace previous duplicate Overview CTA with direct calendar access, retain archive CTA and all booking behavior; assert new timing/color/contour geometry.",
+      "approvedContract": "Keep stable portrait geometry, replace edge blur with a subtle frame; preserve security, waits and existing flow.",
       "securityPreserved": true,
-      "evidence": "Same synthetic browser fixtures verify navigation and direct calendar taps, contour after selection, slower motion, pink rim, arrow usability and unchanged separate overlay and archive."
+      "evidence": "Same synthetic browser fixtures check read/edit geometry, frost and native hit targets, ordinary account gating and confirmed save without remounting."
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
-      "digest": "1911258b68f92f982cbdfb9764cd56b03525dccd27bd43ddcbb8c39dedcd464b",
-      "status": "current",
-      "evidence": "Existing assertions retained. No server, privacy-policy, permissions, payment, vaccination or customer data contract changes."
+      "digest": "06c5d007a5ad55b2d127a41ee3844d1d8167b7fdf7ca25e59c1f4d1e848f426f",
+      "status": "updated",
+      "evidence": "Same synthetic browser fixtures check read/edit geometry, frost and native hit targets, ordinary account gating and confirmed save without remounting.",
+      "approvedContract": "Keep stable portrait geometry, replace edge blur with a subtle frame; preserve security, waits and existing flow.",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-compact-booking-v437.cjs",

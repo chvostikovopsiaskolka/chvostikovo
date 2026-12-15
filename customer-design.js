@@ -852,17 +852,16 @@
       event.preventDefault();if(!current()||save.disabled)return;
       const inputs=Object.fromEntries(new FormData(form)),v=key=>String(inputs[key]||'').trim();
       save.disabled=cancel.disabled=true;
+      message.textContent=tr('Ukladám…','Saving…');
       try{
         const body={action:'save_profile',full_name:v('full_name'),phone:v('phone')};
         customerMutationRevisionV145++;
         const result=await api(body);if(!current())return;
         Object.assign(state.data.profile,{full_name:result?.data?.full_name??body.full_name,phone:result?.data?.phone??body.phone});
-        const scroll=byId('customerPassportPageV500')?.scrollTop||0;
-        closePassportV500(false);openPassportV500();
-        const newPage=byId('customerPassportPageV500');if(newPage)newPage.scrollTop=scroll;
-        if(newPage)newPage.querySelector('.passport-contact').open=true;
-        const edit=newPage?.querySelector('[data-passport-action="'+mode+'"]');
-        edit?.focus({preventScroll:true});animatePassportIcon(edit,true);
+        const {full_name,phone}=state.data.profile;
+        const values=viewer.querySelectorAll('dd');
+        values[0].textContent=full_name||'—';values[1].textContent=phone||'—';
+        restore();animatePassportIcon(editButton,true);
         toast(tr('Údaje sú uložené.','Details saved.'));
       }catch(error){if(current())message.textContent=error?.message||tr('Údaje sa nepodarilo uložiť.','Could not save your details.');}
       finally{save.disabled=cancel.disabled=false;}
@@ -876,9 +875,14 @@
     const editors=[...form.querySelectorAll('input,select,textarea')];
     const account=bellaAccountV450(),current=()=>root.isConnected&&account===bellaAccountV450()&&passportDogV500()?.id===dog.id;
     const start=editors.map(el=>el.value);
+    const updateValues=values=>editors.forEach(el=>{
+      const read=el.closest('[data-preview-edit]')?.previousElementSibling;
+      if(read?.matches('[data-preview-read]'))read.textContent=values[el.name]||'—';
+    });
     const renderDate=()=>{const el=form.querySelector('input[type=date]');form.querySelector('[data-preview-date-label]').textContent=el.value?skDate(el.value):'—';};
     const setEditing=show=>{
       form.dataset.editing=String(show);
+      message.textContent='';
       for(const node of form.querySelectorAll('[data-preview-edit]'))node.hidden=!show;
       for(const node of form.querySelectorAll('[data-preview-read]'))node.classList.toggle('preview-value-hidden',show);
       for(const el of editors)el.disabled=!show;
@@ -911,6 +915,7 @@
       const body={action:'save_dog',dog_id:dog.id,dog_name:passportDogV500().name,
         ...(inputs.has('customer_name')?{customer_name:v('customer_name')} : {}),birth_date:v('birth_date'),age_text:dogAgeText(v('birth_date'))||'',breed:v('breed'),weight_kg:weight,sex:v('sex'),neutered:v('neutered')===''?null:v('neutered')==='true',allergies:v('allergies'),temperament:v('temperament'),care_fields_version:2};
       save.disabled=cancel.disabled=true;
+      message.textContent=tr('Ukladám…','Saving…');
       try{
         customerMutationRevisionV145++;
         const result=await api(body);
@@ -918,12 +923,14 @@
         const customerName=result?.data?.customer_name;
         if(inputs.has('customer_name')&&typeof customerName!=='string')throw new Error(tr('Meno sa nepodarilo uložiť.','The name could not be saved.'));
         Object.assign(passportDogV500(),{...(customerName?{name:customerName,customer_name:customerName}:{}),birth_date:body.birth_date,age_text:body.age_text,breed:body.breed,weight_kg:body.weight_kg,sex:body.sex,neutered:body.neutered,allergies:body.allergies,temperament:body.temperament});
-        const scroll=byId('customerPassportPageV500')?.scrollTop||0;
+        updateValues({customer_name:customerName,breed:body.breed,sex:form.elements.sex.selectedOptions[0]?.textContent,
+          birth_date:skDate(body.birth_date),weight_kg:body.weight_kg==null?'':body.weight_kg+' kg',
+          neutered:form.elements.neutered.selectedOptions[0]?.textContent,allergies:body.allergies,temperament:body.temperament});
+        form.dataset.passportTone=body.sex;
+        for(const [index,el] of editors.entries())start[index]=el.value;
+        setEditing(false);
         if(customerName)renderDog();
-        closePassportV500(false);openPassportV500();
-        const page=byId('customerPassportPageV500');if(page)page.scrollTop=scroll;
-        const edit=page?.querySelector('[data-passport-action=details]');
-        edit?.focus({preventScroll:true});animatePassportIcon(edit,true);
+        animatePassportIcon(pencil,true);
         toast(tr('Údaje sú uložené.','Details saved.'));
       }catch(error){if(current())message.textContent=error?.message||tr('Údaje sa nepodarilo uložiť.','Could not save your details.');}
       finally{save.disabled=cancel.disabled=false;}
@@ -1113,7 +1120,7 @@
     const fieldOrder=refined?['name','breed','sex','birth','weight','neutered']:['name','sex','birth','weight','breed','neutered'];
     root.innerHTML=`
       ${trial?`<aside class="passport-trial-note" data-passport-trial><strong>${tr('Skúšobný preukaz Belly','Bella’s practice record')}</strong><small>${tr('Očkovania a veterinár sú nanečisto. Zmeny ostanú v tomto náhľade do obnovenia stránky.','Vaccinations and vet details are for practice. Changes last until the page is refreshed.')}</small></aside>`:''}
-      <form id="passportDogDetails" class="passport-identity-preview-form">
+      <form id="passportDogDetails" class="passport-identity-preview-form" data-passport-tone="${dog.sex==='male'?'male':dog.sex==='female'?'female':'neutral'}">
         <div class="passport-identity">
           <div class="passport-details-heading"><h3 id="passportDetailsHeadingV512">${dogOutline}${tr('Údaje psíka','Dog details')}</h3>${edit('details','Upraviť údaje psíka','Edit dog details')}${headerActions('dog','passportDogDetails','data-preview-edit')}</div>
           <div class="passport-portrait"><div class="passport-photo"></div></div>
@@ -1130,7 +1137,7 @@
           ${previewField('allergies','Alergie, lieky a zdravotné obmedzenia','Allergies, medication and health restrictions',dog.allergies,dog.allergies,'textarea')}
           ${previewField('temperament','Povaha a ďalšie informácie','Temperament and other information',dog.temperament,dog.temperament,'textarea')}
         </dl></section>
-        <small role="status" data-preview-edit data-passport-dog-status hidden></small>
+        <small role="status" data-passport-dog-status></small>
       </form>
       <section class="passport-reminders"><div class="passport-heading"><h3>${tr('Vlastné pripomienky','Personal reminders')}</h3>${edit('reminders','Upraviť pripomienky','Edit reminders')}${headerActions('notes','passportRemindersForm','')}</div>
         <small>${tr('Poznámky len v tomto zariadení, bez upozornení.','Notes on this device only, without notifications.')}</small>
@@ -1138,7 +1145,7 @@
         <form id="passportRemindersForm" hidden><label><span>${tr('Jeden bod na riadok','One item per line')}</span><textarea rows="4" maxlength="1000"></textarea></label>
           <p role="status"></p></form>
       </section>
-      <details id="passportOwnerDetails" class="passport-contact"${refined?'':' open'}><summary><h3><strong><svg class="passport-owner-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.1"/><path d="M5.5 20v-1.6a5.8 5.8 0 0 1 5.8-5.8h1.4a5.8 5.8 0 0 1 5.8 5.8V20"/></svg>${tr('Kontaktné údaje majiteľa','Owner contact details')}</strong></h3></summary>
+      <details id="passportOwnerDetails" class="passport-contact"${refined?'':' open'}><summary><h3><strong><svg class="passport-owner-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.1"/><path d="M5.5 20v-1.6a5.8 5.8 0 0 1 5.8-5.8h1.4a5.8 5.8 0 0 1 5.8 5.8V20"/></svg>${tr('Kontaktné údaje majiteľa','Owner contact details')}</strong></h3></summary>
         <div class="passport-owner-fields">
           <div class="passport-heading">${edit('contact','Upraviť meno a telefón','Edit name and phone')}${headerActions('contact','passportOwnerForm','')}</div>
           <dl data-passport-owner-read>${field('Meno','Name',profile.full_name)}${field('Telefón','Phone',profile.phone)}</dl>
