@@ -1253,10 +1253,11 @@
       const max=rail.scrollWidth-rail.clientWidth;
       rail.toggleAttribute('data-fade-start',max>1&&rail.scrollLeft>1);
       rail.toggleAttribute('data-fade-end',max>1&&rail.scrollLeft<max-1);
-      const next=rail.parentElement?.querySelector(':scope > .bella-visit-next');
-      if(next){
-        next.hidden=max<=1;
-        next.disabled=rail.scrollLeft>=max-1;
+      const arrows=rail.parentElement?.querySelector(':scope > .bella-visit-arrows');
+      if(arrows){
+        arrows.hidden=max<=1;
+        arrows.querySelector('[data-bella-visit-step=previous]').disabled=rail.scrollLeft<=1;
+        arrows.querySelector('[data-bella-visit-step=next]').disabled=rail.scrollLeft>=max-1;
       }
     };
     rail.bellinEdges=update;
@@ -1735,12 +1736,13 @@
   }
   window.customerBellaRefreshV450=()=>{if(overviewEnabledV457())renderBellaV450();window.customerRefreshBellinAria?.();};
   // Keep the text in the chosen language even when no customer data changes.
-  function labelVisitNext(button){
-    button?.setAttribute('aria-label',passportCopyV500('Nasledujúca rezervácia','Next reservation'));
+  function labelVisitArrows(root){
+    root?.querySelector('[data-bella-visit-step=previous]')?.setAttribute('aria-label',passportCopyV500('Predchádzajúca rezervácia','Previous reservation'));
+    root?.querySelector('[data-bella-visit-step=next]')?.setAttribute('aria-label',passportCopyV500('Nasledujúca rezervácia','Next reservation'));
   }
   new MutationObserver(()=>{
     if(bellaEnabledV450())renderBellaV450();
-    labelVisitNext(document.querySelector('#designNearest>.bella-visit-next'));
+    labelVisitArrows(document.querySelector('#designNearest>.bella-visit-arrows'));
   }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   function bellaCapacityV450(button,day,showCapacity){
     let bar=button.querySelector('.bella-capacity-v450');
@@ -2182,20 +2184,27 @@
         watchBellinRail(carousel);
         const hint=root.querySelector('.design-visits-title small');
         hint.hidden=dates.length<2||document.documentElement.dataset.customerTheme!=='dark';
-        let next=root.querySelector('.bella-visit-next');
-        if(!next){
-          next=document.createElement('button');next.type='button';next.className='bella-visit-next';next.textContent='›';
-          next.addEventListener('click',()=>{
-            const start=carousel.firstElementChild?.offsetLeft||0;
-            const candidate=[...carousel.children].find(card=>card.offsetLeft-start>carousel.scrollLeft+2);
-            if(candidate)carousel.scrollTo({left:candidate.offsetLeft-start,behavior:'instant'});
-          });
-          root.append(next);
+        let arrows=root.querySelector('.bella-visit-arrows');
+        if(!arrows){
+          arrows=document.createElement('div');arrows.className='bella-month-arrows bella-visit-arrows';
+          arrows.hidden=true;
+          for(const [delta,key] of [[-1,'previous'],[1,'next']]){
+            const button=document.createElement('button');button.type='button';button.dataset.bellaVisitStep=key;button.textContent=delta<0?'‹':'›';
+            button.addEventListener('click',event=>{
+              const cards=[...carousel.children],start=cards[0]?.offsetLeft||0,max=carousel.scrollWidth-carousel.clientWidth;
+              const destinations=[...new Set(cards.map(card=>Math.min(max,card.offsetLeft-start)))];
+              const target=delta<0?[...destinations].reverse().find(x=>x<carousel.scrollLeft-2):destinations.find(x=>x>carousel.scrollLeft+2);
+              if(target===undefined)return;
+              carousel.scrollTo({left:target,behavior:'instant'});carousel.bellinEdges?.();
+              if(event.detail===0&&button.disabled)arrows.querySelector('button:not(:disabled)')?.focus({preventScroll:true});
+            });
+            arrows.append(button);
+          }
+          root.append(arrows);
         }
-        labelVisitNext(next);
-        if(carousel.bellinEdges)carousel.bellinEdges();
-        else next.hidden=dates.length<2;
-      }else root.querySelector('.bella-visit-next')?.remove();
+        labelVisitArrows(arrows);
+        carousel.bellinEdges?.();
+      }else root.querySelector('.bella-visit-arrows')?.remove();
       carousel.dataset.single=String(dates.length===1);
       if(pilot&&!list&&!carousel.onkeydown){
         carousel.onkeydown=event=>{
@@ -2473,16 +2482,14 @@
       fixedButtons[0].disabled=current===0;fixedButtons[1].disabled=current===panes.length-1;
       buttons.forEach((row,i)=>row.forEach(b=>b.tabIndex=i===current&&!b.disabled?0:-1));
     }
-    let settleTitle;
-    const clearFade=()=>rail.removeAttribute('data-bellin-title-moving');
+    function updateEdges(){
+      rail.toggleAttribute('data-bellin-edges-moving',Math.abs(offset(active())-rail.scrollLeft)>3);
+    }
     rail.addEventListener('scroll',()=>{
       setActive();
-      clearTimeout(settleTitle);
-      const moving=Math.abs(offset(active())-rail.scrollLeft)>3;
-      rail.toggleAttribute('data-bellin-title-moving',moving);
-      if(moving)settleTitle=setTimeout(clearFade,110);
+      updateEdges();
     },{passive:true});
-    rail.addEventListener('scrollend',clearFade);
+    rail.addEventListener('scrollend',updateEdges);
     setActive();
   }
   window.customerDesignPickerRender=()=>{

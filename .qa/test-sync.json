@@ -1,19 +1,20 @@
 {
   "version": 1,
-  "base": "c08d36fed3cbf9e516cb4695f8bf1f41038b8ca5",
-  "fingerprint": "606098cbb83c0c46c67379b1617aa4aaef2910a6c988274d9838629fb090034a",
+  "base": "0bffc169b22bf7d75a9827ac58294a25e6c6ae91",
+  "fingerprint": "98a818750fe1f179b0b74131678189ca72a6d249801144049a62da8f6c4211d0",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Bellin light pilot, shared portal scripts, release stamps and stylesheet. Full customer suite required. No access or data changes.",
+  "scopeEvidence": "Bellin light pilot Overview only: full-width snapped rails, inner mask removed, two reservation arrows, higher aligned headings and distinguish closed vs past, no data change. Keep required shared checks.",
   "context": {
-    "source": "github",
+    "source": "github-fallback",
+    "fallbackReason": "Hive Mind supplied no matching route for the owner request; used verified customer branch, existing fixture and APP-01/QA-SCOPE-01 contract.",
     "project": "chvostikovo",
-    "snapshotSha": "c7569d0584a816e9a6260945b973ab741cc214b0",
-    "route": "CHV-VACCINES",
+    "snapshotSha": "5b186bff2a1a2d2a189ff67ee5a90a8ee0cff531",
+    "route": "no_route",
     "applied": [
       {
-        "reference": "APP-01, UI-CONTROLS-01, BM-006, QA-SCOPE-01 and live v538",
-        "decision": "Retain the pilot gate, existing rail snapping, native Back handlers, vaccination semantics and 44px date target. Verify both engines."
+        "reference": "APP-01 and QA-SCOPE-01, existing v539 calendar swipe",
+        "decision": "Put the fade on the entire clipping viewport, not a local title; retain snapped navigation, native focus, capacity and reservation behavior and full required shared checks."
       }
     ]
   },
@@ -146,11 +147,11 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "4abb53a564a828d93aa34b199e6163213c80d506665a02d19a7990588477b0e6",
+      "digest": "d7cc799b3ffe861f7fc08f2d709acdb154edb80e0f18b49d94a4fc56cd47192e",
       "status": "updated",
-      "approvedContract": "Thicker internal edge, text-only waiting status, actual next-card chevron, three compact aligned vaccinations and history without friends preview.",
+      "approvedContract": "Visible light pilot month/title swipes recede at the section edge; settled tiles stay crisp. Reservations have both functional arrows; closed is dark grey and past is light. Preserve appearance/status of existing lips and real book/storno actions.",
       "securityPreserved": true,
-      "evidence": "Updated synthetic geometry, next click and real month/archive assertions retain 1px symmetry, 44px touch, native Back, confirmed writes and isolation gates."
+      "evidence": "Synthetic Chromium and WebKit verify real scroll coordinates, test heading/arrow alignment at narrow widths, mask geometry, correct day states, ordered and keyboard-reachable reservation controls and existing access and data gates."
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
