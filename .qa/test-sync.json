@@ -1,7 +1,7 @@
 {
   "version": 2,
-  "base": "7e03aeb8f5e6d8226cc03d556431f474f95b2a11",
-  "fingerprint": "05a573bcf1accf8dcf49bc377f8d6b00662973e5694175d5c23d2dcc1ff0ebb3",
+  "base": "b11356a2312765b0ff1e1d4e1bfca66631a603cd",
+  "fingerprint": "0d71c0686200e175ef0480da4d436340dd16b5d4b6821a8e3a11db1758579e9c",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "HOME SK/EN displayed launcher and initial chat greeting only. No campaign, logic, palette, facts, CTA or tracking changes.",
@@ -21,7 +21,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "9d3d67a1958573ce2786885620eeafaf993fd023393c7422676dd6e6cd26a197",
+      "digest": "71d794930b0de298aae4f6997d4cb0ce3e624b5bb9e385dac1338589c8bc57f8",
       "status": "updated",
       "approvedContract": "Owner exact Slovak HOME greeting and equivalent English translation",
       "securityPreserved": true,
@@ -44,7 +44,7 @@
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
-      "digest": "37500feebe10e83c3dc6d00e2dc1cca35057bc3bcba89611f0c3b3194b7fe9e9",
+      "digest": "0937b614fab6db1d6d06279f771f741ac02f7b7a0762cba847b97fb6e3b63fa6",
       "status": "current",
       "evidence": "Existing impact tests remain unchanged."
     }
