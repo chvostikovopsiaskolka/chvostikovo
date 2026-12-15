@@ -517,6 +517,17 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal((await approvedCard.locator('[data-bella-action=taxi]').innerText()).replace(/\s/g,''),'+Psítaxi');
  assert.match(await approvedCard.locator('.design-friends-inline').innerText(),/Zobraziť spolužiakov/);
  assert.equal(await approvedCard.locator('.design-friend-strip img').count(),2,'anonymous classmate has no photo');
+ const classmateRail=approvedCard.locator('.design-friend-strip');
+ if(dogs===1&&width===320){
+   await checkFade(classmateRail,false,false);
+   await classmateRail.evaluate(el=>{el.style.maxInlineSize='72px';el.scrollLeft=0;});
+   await checkFade(classmateRail,false,true);
+   assert(await classmateRail.evaluate(el=>el.tabIndex===0&&(getComputedStyle(el).maskImage||'').includes('linear-gradient')),'overflowing photos have a keyboard-ready edge mask');
+   await classmateRail.evaluate(el=>{el.scrollLeft=el.scrollWidth;});
+   await checkFade(classmateRail,true,false);
+   await classmateRail.evaluate(el=>{el.style.removeProperty('max-inline-size');});
+   await checkFade(classmateRail,false,false);
+ }
  if(process.env.CAR_PROOF)await approvedCard.screenshot({path:process.env.CAR_PROOF+'/single-reservation-'+engine.name()+'-'+dogs+'-'+width+'.png'});
  await approvedCard.getByRole('button',{name:/Zobraziť spolužiakov/}).click();
  await visible('#customerDesignModal .design-classmates-v477');
@@ -537,23 +548,29 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert(await overviewBookings.evaluate(rail=>{
    const box=rail.getBoundingClientRect(),section=rail.closest('#designNearest').getBoundingClientRect();
    const title=rail.closest('#designNearest').querySelector('.design-visits-title').getBoundingClientRect();
-   return box.left>=section.left&&box.right<=section.right&&box.top>=title.bottom&&rail.scrollWidth>rail.clientWidth&&document.documentElement.scrollWidth===innerWidth;
+   return box.left>=section.left-1&&box.right<=section.right+1&&Math.abs(box.left-section.left)<=4&&Math.abs(box.right-section.right)<=4&&box.top>=title.bottom&&rail.scrollWidth>rail.clientWidth&&document.documentElement.scrollWidth===innerWidth;
  }),'the active rail stays below its heading and inside its section, with no horizontal document scroll');
  await overviewBookings.evaluate(el=>el.scrollLeft=0);
  await checkFade(overviewBookings,false,true);
- const nextVisit=tr('#designNearest>.bella-visit-next');
+ const nextVisit=tr('#designNearest>.bella-visit-arrows>[data-bella-visit-step=next]');
  await nextVisit.scrollIntoViewIfNeeded();
  const beforeNext=await nextVisit.evaluate(btn=>{
    const month=document.querySelector('.bella-month-arrows-fixed button:last-child'),r=btn.getBoundingClientRect();
    const add=document.querySelector('#designNearest #bookingOverviewActionV485').getBoundingClientRect();
+   const title=btn.closest('#designNearest').querySelector('.design-visits-title h2').getBoundingClientRect();
+   const mr=month.getBoundingClientRect();
    const style=el=>[getComputedStyle(el).fontSize,getComputedStyle(el).fontWeight,getComputedStyle(el).color].join('/');
-   return {aligned:Math.abs(r.right-month.getBoundingClientRect().right)<=1&&add.right<=r.left+1&&r.height>=44&&r.width>=44&&style(btn)===style(month),top:r.top,add:add.right,left:r.left};
+   return {aligned:Math.abs(r.right-month.getBoundingClientRect().right)<=1&&(add.right<=r.left+1||add.top>=r.bottom-2)&&r.height>=44&&r.width>=44&&style(btn)===style(month),top:r.top,add:add.toJSON(),arrow:r.toJSON(),month:mr.toJSON(),title:title.toJSON(),styles:[style(btn),style(month)]};
  });
  assert(beforeNext.aligned,JSON.stringify(beforeNext));
+ const prevVisit=tr('#designNearest>.bella-visit-arrows>[data-bella-visit-step=previous]');
+ assert(await prevVisit.isDisabled());
  assert.equal(await nextVisit.getAttribute('aria-label'),'Nasledujúca rezervácia');
  await nextVisit.click();
  assert(await overviewBookings.evaluate(rail=>Math.abs(rail.scrollLeft-(rail.children[1].offsetLeft-rail.children[0].offsetLeft))<=2));
  assert(Math.abs((await nextVisit.boundingBox()).y-beforeNext.top)<=1,'next does not shift the section');
+ await prevVisit.click();
+ assert(await overviewBookings.evaluate(rail=>rail.scrollLeft<=1));
  await overviewBookings.evaluate(el=>el.scrollLeft=0);
  await overviewBookings.focus({preventScroll:true});
  await overviewBookings.press('End');
@@ -608,8 +625,10 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await visible('#designNearest #bookingOverviewActionV485');
  assert(await tr('#designNearest > .design-visits-title > #bookingOverviewActionV485').evaluate(b=>{
    const title=b.parentElement.querySelector('h2').getBoundingClientRect(),box=b.getBoundingClientRect();
-   return title.right<=box.left&&box.height>=44&&Math.abs((title.top+title.bottom)-(box.top+box.bottom))<=3;
- }),'an active reservation keeps a quiet add action in the heading, with the full touch target');
+   const section=b.closest('#designNearest'), nav=section.querySelector('.bella-visit-arrows:not([hidden])')?.getBoundingClientRect();
+   const rail=section.querySelector('.design-overview-carousel').getBoundingClientRect();
+   return box.height>=44&&(nav?box.top>=nav.bottom-1&&box.bottom<=rail.top+2: title.right<=box.left&&Math.abs((title.top+title.bottom)-(box.top+box.bottom))<=3);
+ }),'the quiet add action stays above the cards and clears the new arrows without shrinking its touch target');
  for(const [id,kind] of [['#customerNoticeOverviewV376','notices'],['#bookingPickerDaysV37','calendar'],['#designNearest','bookings']]){
    assert.equal(await tr(id).getAttribute('data-bellin-section'),kind);
    if(kind==='calendar') assert(await tr(id+' > .bellin-state-icon svg').evaluate(svg=>{
@@ -687,9 +706,29 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.waitForFunction(()=>$('bellaOverviewScrollV454').firstElementChild.id==='customerNoticeOverviewV376');
  const afterPriority=await dockLayout();
 
- await tr('#bookingDockSettingsV485').tap();
+ const dockBeforeMotion=await tr('.bottom-nav').boundingBox();
+ await page.evaluate(()=>{
+   const original=Element.prototype.animate;window.__bellaSheetMotion=[];
+   Element.prototype.animate=function(frames,timing){
+     const effect=original.call(this,frames,timing);
+     if(['bookingDockMenuV485','bookingSelectionTrayV498'].includes(this.id)&&
+       effect.effect.getKeyframes().some(frame=>String(frame.translate).includes('22px'))&&
+       effect.effect.getKeyframes().some(frame=>Number(frame.opacity)===0))
+       window.__bellaSheetMotion.push({target:this.id,duration:effect.effect.getTiming().duration});
+     return effect;
+   };
+ });
+ const sheetMotion=async(sel,duration)=>{
+   const target=sel.slice(1);
+   await page.waitForFunction(([target,duration])=>window.__bellaSheetMotion.some(m=>m.target===target&&m.duration===duration),[target,duration]);
+   return page.evaluate(([target,duration])=>{const hits=window.__bellaSheetMotion.filter(m=>m.target===target&&m.duration===duration);window.__bellaSheetMotion=window.__bellaSheetMotion.filter(m=>!(m.target===target&&m.duration===duration));return hits.map(m=>m.duration);},[target,duration]);
+ };
+ await tr('#bookingDockSettingsV485').evaluate(button=>button.click());
  await visible('#bookingDockMenuV485[open]');
+ assert.deepEqual(await sheetMotion('#bookingDockMenuV485',240),[240],'menu slides and fades at entry');
  await tr('#bookingDockMenuV485').evaluate(el=>Promise.all(el.getAnimations().map(anim=>anim.finished.catch(()=>{}))));
+ const dockAfterMotion=await tr('.bottom-nav').boundingBox();
+ assert(Math.abs(dockAfterMotion.y-dockBeforeMotion.y)<=1&&Math.abs(dockAfterMotion.x-dockBeforeMotion.x)<=1,'menu motion does not move the dock');
  const openMenuGeometry=await page.evaluate(()=>{
    const menu=$('bookingDockMenuV485'),profile=$('bookingDogProfile'),nav=document.querySelector('.bottom-nav');
    const p=profile.getBoundingClientRect(),m=menu.getBoundingClientRect(),n=nav.getBoundingClientRect();
@@ -699,7 +738,15 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const {profile:profileBox,menu:menuBox,nav:navBox,covers,inert,actionsFit}=openMenuGeometry;
  assert(profileBox.height>=44&&actionsFit&&menuBox.top>=0&&Math.abs(navBox.top-menuBox.bottom-8)<=2&&covers&&inert,
    'opened Menu owns focus above the unchanged navigation: '+JSON.stringify(openMenuGeometry));
- await tr('#bookingDockMenuV485 .booking-dock-close').tap();
+ await tr('#bookingDockMenuV485 .booking-dock-close').evaluate(button=>button.click());
+ assert.deepEqual(await sheetMotion('#bookingDockMenuV485',190),[190],'menu exit slides and fades');
+ assert(await tr('#bookingDockMenuV485').evaluate(el=>el.inert),'exiting visual menu is not interactive');
+ assert.equal(await tr('#bookingDockSettingsV485').getAttribute('aria-expanded'),'false');
+ if(dogs===1&&width===320){
+   await tr('#bookingDockSettingsV485').evaluate(button=>button.click());
+   assert(await tr('#bookingDockMenuV485').evaluate(el=>el.open&&!el.inert&&!el.hasAttribute('data-bellin-closing')),'rapid reopen cancels the stale close');
+   await tr('#bookingDockMenuV485 .booking-dock-close').evaluate(button=>button.click());
+ }
  await tr('#bookingDockMenuV485').waitFor({state:'hidden',timeout:4500});
  const afterMenu=await dockLayout();
  assert(Math.abs(afterMenu.profileTop-afterPriority.profileTop)<=1&&Math.abs(afterMenu.y-afterPriority.y)<=1&&afterMenu.first);
@@ -758,14 +805,18 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
    const a=cal.getBoundingClientRect(),b=shape.getBoundingClientRect(),c=icon.getBoundingClientRect(),r=rail.getBoundingClientRect(),t=title.getBoundingClientRect();
    const top=title.getBoundingClientRect().top+t.height/2;
+   const edgeStyle=getComputedStyle(rail),tile=rail.querySelector('.booking-day-v37 strong');
    const arrowsAfter=arrows.getBoundingClientRect();
    const result={fixedArrows:arrowsBefore.width>=87&&Math.abs(arrowsBefore.left-arrowsAfter.left)<.5&&Math.abs((arrowsBefore.top-calendarBefore.top)-(arrowsAfter.top-a.top))<.5,moved:rail.scrollLeft>20,matched:Math.abs(a.top-b.top)<2&&Math.abs(a.left-b.left)<2,
       singlePaint:getComputedStyle(shape.firstElementChild).fill!=='none'&&getComputedStyle(cal,'::before').content==='none',
-      masked:!pane.contains(document.elementFromPoint(r.left+12,top)),
+      masked:edgeStyle.clipPath==='none'&&(edgeStyle.maskImage||edgeStyle.webkitMaskImage||'').includes('linear-gradient')&&rail.hasAttribute('data-bellin-edges-moving'),
+      alignedTitle:Math.abs(top-(arrowsAfter.top+arrowsAfter.bottom)/2)<=4,
+      edgeClearance:Math.abs(r.left-a.left)<=3&&Math.abs(r.right-a.right)<=3,
       arrowsMasked:!pane.contains(document.elementFromPoint(r.right-45,top)),
+      unchangedGlyph:getComputedStyle(title).maskImage==='none'&&getComputedStyle(tile).filter==='none',
       iconAligned:Math.abs(c.left-a.left-4)<=1&&Math.abs(c.top-a.top-4)<=1};
    rail.scrollLeft=oldMonth;rail.style.cssText=previous;scroller.scrollTo({top:oldTop,behavior:'instant'});
-   return {...result,arrowDebug:[arrowsBefore.toJSON(),arrowsAfter.toJSON(),getComputedStyle(arrows).display,arrows.childElementCount,arrows.parentElement.id]};
+   return {...result,arrowDebug:[arrowsBefore.toJSON(),arrowsAfter.toJSON(),getComputedStyle(arrows).display,arrows.childElementCount,arrows.parentElement.id,{titleMid:top,arrowsMid:(arrowsAfter.top+arrowsAfter.bottom)/2,mask:edgeStyle.maskImage,clip:edgeStyle.clipPath,edgesMoving:rail.hasAttribute('data-bellin-edges-moving')}]};
  });
  const {arrowDebug,...swipeChecks}=swipeCutout;
  assert(Object.values(swipeChecks).every(Boolean),'inline calendar after Passport and during swipe '+JSON.stringify(swipeCutout));
@@ -782,7 +833,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert(await fixedNext.isDisabled());
  const januaryTitle=tr('#bookingTab [data-bellin-inline] [data-month="2027-01"] .calendar-month-v438');
  assert.equal(await januaryTitle.innerText(),'Január 2027');
- assert.equal(await januaryTitle.evaluate(el=>getComputedStyle(el).maskImage),'none');
+ assert.equal(await januaryTitle.evaluate(el=>getComputedStyle(el.closest('.calendar-month-rail-v445')).maskImage),'none');
  assert(await januaryTitle.evaluate(title=>{
    const range=document.createRange();range.selectNodeContents(title);
    const name=range.getBoundingClientRect(),arrows=title.closest('#bookingPickerDaysV37').querySelector('.bella-month-arrows-fixed').getBoundingClientRect();
@@ -811,7 +862,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    return previous;
  });
  for(const [date,tone,copy,bg,ink] of [
-   ['2026-12-17','closed','Zatvorené','rgb(219, 234, 248)','rgb(36, 71, 100)'],
+   ['2026-12-17','closed','Zatvorené','rgb(77, 83, 92)','rgb(255, 255, 255)'],
    ['2026-12-18','full','Plno','rgb(252, 224, 228)','rgb(143, 35, 53)']
  ]){
    const tile=tr('#bookingTab [data-bellin-inline] [data-date="'+date+'"]');
@@ -825,7 +876,10 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    window.customerDesignRefreshCalendarV351();
  },calendarStateFixture);
  const inlineDate=day=>tr('#bookingTab [data-bellin-inline] .booking-day-v37[data-date="2026-12-'+day+'"]');
- for(const day of ['16','14'])await inlineDate(day).click();
+ await inlineDate('16').evaluate(day=>day.click());
+ assert.deepEqual(await sheetMotion('#bookingSelectionTrayV498',240),[240],'selected days slides and fades at entry');
+ await tr('#bookingSelectionTrayV498').evaluate(el=>Promise.all(el.getAnimations().map(anim=>anim.finished.catch(()=>{}))));
+ await inlineDate('14').click();
  const inlineList=tr('#bookingTab #bookingPickerTaxiByDayV91');
  await visible('#bookingTab [data-bellin-inline] #bookingPickerSubmitV37');
  const inlineGeometry=()=>inlineList.evaluate(list=>{
@@ -885,7 +939,11 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
      delete window.__draftAllocationFixture;window.customerDesignRefreshCalendarV351();
    });
  }
- for(const day of await dateOrder())await inlineList.locator('[data-bella-remove-day="'+day+'"]').click();
+ const remaining=await dateOrder();
+ for(const day of remaining.slice(0,-1))await inlineList.locator('[data-bella-remove-day="'+day+'"]').click();
+ await inlineList.locator('[data-bella-remove-day="'+remaining[remaining.length-1]+'"]').evaluate(button=>button.click());
+ assert.deepEqual(await sheetMotion('#bookingSelectionTrayV498',190),[190],'selected days slides and fades at exit');
+ assert(await tr('#bookingSelectionTrayV498').evaluate(el=>el.inert),'exiting tray cannot steal focus');
  await tr('#bookingSelectionTrayV498').waitFor({state:'hidden',timeout:4500});
  await inlineDate('28').evaluate(date=>date.click());
  await visible('#passRenewalModalV38[data-bellin-draft-renewal]');
