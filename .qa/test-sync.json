@@ -1,10 +1,10 @@
 {
   "version": 1,
   "base": "0bffc169b22bf7d75a9827ac58294a25e6c6ae91",
-  "fingerprint": "98a818750fe1f179b0b74131678189ca72a6d249801144049a62da8f6c4211d0",
+  "fingerprint": "da0da72ad0f1db95a9b608653731e3019c4a9d6ba955ffb3d167ff5af92c4b7c",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Bellin light pilot Overview only: full-width snapped rails, inner mask removed, two reservation arrows, higher aligned headings and distinguish closed vs past, no data change. Keep required shared checks.",
+  "scopeEvidence": "Owner requested one light-mode Bella release: edge masks for calendar, bookings, actual photo overflow, motion of menu and selected days, passport editing glyph weights and successful-save feedback. Required shared suite retained.",
   "context": {
     "source": "github-fallback",
     "fallbackReason": "Hive Mind supplied no matching route for the owner request; used verified customer branch, existing fixture and APP-01/QA-SCOPE-01 contract.",
@@ -15,6 +15,10 @@
       {
         "reference": "APP-01 and QA-SCOPE-01, existing v539 calendar swipe",
         "decision": "Put the fade on the entire clipping viewport, not a local title; retain snapped navigation, native focus, capacity and reservation behavior and full required shared checks."
+      },
+      {
+        "reference": "APP-01 motion/reduced-motion; existing Bellin dock, booking tray, Passport",
+        "decision": "Show actual presentation-only WAAPI entry/exit on existing sheets, no write or dock motion; focused and closed states remain independent; confirmed icon feedback after resolved save only."
       }
     ]
   },
@@ -147,11 +151,11 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "d7cc799b3ffe861f7fc08f2d709acdb154edb80e0f18b49d94a4fc56cd47192e",
+      "digest": "28c3d3fe23f25da6a850130949046fe11495d43ceb13a029fd8f6860bf1a3797",
       "status": "updated",
-      "approvedContract": "Visible light pilot month/title swipes recede at the section edge; settled tiles stay crisp. Reservations have both functional arrows; closed is dark grey and past is light. Preserve appearance/status of existing lips and real book/storno actions.",
+      "approvedContract": "One light-mode pilot: visible entry/exit for menu and selected days, stable dock, guarded rapid interactions, scoped passport SVG polish and edge-only fade for true overflow.",
       "securityPreserved": true,
-      "evidence": "Synthetic Chromium and WebKit verify real scroll coordinates, test heading/arrow alignment at narrow widths, mask geometry, correct day states, ordered and keyboard-reachable reservation controls and existing access and data gates."
+      "evidence": "Real Chromium and WebKit fixtures verify live animation keyframes, motion duration, arrow navigation, clipping and dock stability, plus no incidental writes and existing accessibility/Passport tests."
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",

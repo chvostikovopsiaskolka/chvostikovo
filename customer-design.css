@@ -5857,24 +5857,11 @@ html[data-bella-redesign]:not([data-customer-theme=dark]) #customerPassportV500 
  html[data-bella-redesign] [data-fade-start]{--left-edge:#0005}
  html[data-bella-redesign] [data-fade-end]{--right-edge:#0005}
 }
-@media(prefers-reduced-motion:no-preference){
- @supports(transition-behavior:allow-discrete){
-  html[data-bella-redesign]:not([data-customer-theme=dark]) #bookingDockMenuV485[data-bella-menu][open]{animation:none}
-  html[data-bella-redesign]:not([data-customer-theme=dark]) :is(#bookingDockMenuV485[data-bella-menu],#bookingPickerV37[data-bellin-inline] #bookingSelectionTrayV498){
-   transition:opacity 120ms ease,translate 150ms ease-out,display 150ms allow-discrete;
-  }
-  html[data-bella-redesign]:not([data-customer-theme=dark]) :is(#bookingDockMenuV485[data-bella-menu]:not([open]),#bookingPickerV37[data-bellin-inline] #bookingSelectionTrayV498[hidden]){
-   translate:0 12px;opacity:0;pointer-events:none;
-  }
-  @starting-style{
-   html[data-bella-redesign]:not([data-customer-theme=dark]) :is(#bookingDockMenuV485[data-bella-menu][open],#bookingPickerV37[data-bellin-inline] #bookingSelectionTrayV498:not([hidden])){
-    translate:0 12px;opacity:0;
-   }
-  }
- }
-}
+/* WAAPI uses the existing real sheets so older WebKit does not depend on
+   @starting-style / discrete display. The backdrop and dock stay stationary. */
+html[data-bella-redesign]:not([data-customer-theme=dark]) #bookingDockMenuV485[data-bella-menu][open]{animation:none}
+html[data-bella-redesign] :is(#bookingDockMenuV485,#bookingSelectionTrayV498)[data-bellin-closing]{pointer-events:none!important}
 
-/* Bellin pilot: useful reservation arrow and the same visual weight for both cancel actions. */
 html[data-bella-redesign]:not([data-customer-theme=dark]).customer-design #bookingTab #designNearest[data-bellin-section] .design-visit-card[data-status=pending] .design-nearest-head>.bella-booking-status{
  color:#a54c12!important;background:none!important;box-shadow:none;
 }
@@ -6005,4 +5992,32 @@ html[data-bella-redesign]:not([data-customer-theme=dark]).customer-design #booki
 
 html[data-bella-redesign]:not([data-customer-theme=dark]) #bellaOverviewScrollV454>#designNearest[data-bellin-section=bookings]>.bella-visit-arrows:not([hidden]){
  inset-inline-end:calc(var(--bellin-control-right) + 1px);
+}
+
+/* Align the existing Passport controls without changing the tap boxes or
+   replacing branded artwork. Inset surfaces follow their outer radius. */
+html[data-bella-redesign]:not([data-customer-theme=dark]) #customerPassportV500 .passport-edit{
+ --passport-icon-size:20px;
+ min-inline-size:44px;min-block-size:44px;
+}
+html[data-bella-redesign]:not([data-customer-theme=dark]) #customerPassportV500 .passport-edit svg{
+ inline-size:var(--passport-icon-size);block-size:var(--passport-icon-size);
+ stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
+}
+html[data-bella-redesign]:not([data-customer-theme=dark]) #bookingDockMenuV485[data-bella-menu] .booking-dock-card{
+ --bellin-sheet-radius:24px;
+ border-radius:var(--bellin-sheet-radius);
+ border-color:rgb(67 36 58 / .13);
+}
+html[data-bella-redesign]:not([data-customer-theme=dark]) #bookingDockMenuV485[data-bella-menu] .booking-dock-card .booking-dock-row>svg{
+ --bellin-icon-inset:12px;
+ border-radius:max(0px,calc(var(--bellin-sheet-radius) - var(--bellin-icon-inset)));
+}
+html[data-bella-redesign]:not([data-customer-theme=dark]) #bellaOverviewScrollV454 #designNearest .design-visit-card[data-bella-card] .design-friend-strip{
+ min-inline-size:0;max-inline-size:100%;
+ overflow-x:auto;scrollbar-width:none;overscroll-behavior-inline:contain;
+ justify-content:safe center;
+}
+html[data-bella-redesign]:not([data-customer-theme=dark]) #bellaOverviewScrollV454 #designNearest .design-visit-card[data-bella-card] .design-friend-strip:focus-visible{
+ outline:2px solid var(--chv-focus);outline-offset:-2px;border-radius:8px;
 }

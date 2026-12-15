@@ -4,6 +4,44 @@
   if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('customer-android');
   const byId = id => document.getElementById(id);
   const icon = name => `<svg aria-hidden="true"><use href="#ci-${name}"/></svg>`;
+  // Animate only presentation; keep the dock, scroll owner and writes unchanged.
+  const sheetMotions=new WeakMap();
+  function lightPilotMotion(target){
+    return !!target?.animate&&document.documentElement.matches('[data-bella-redesign]:not([data-customer-theme=dark])')&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+  function stopSheetMotion(target){
+    const previous=sheetMotions.get(target);
+    if(previous){sheetMotions.delete(target);previous.cancel();}
+  }
+  function animateSheet(target,opening,done){
+    const before=sheetMotions.has(target)?getComputedStyle(target):null;
+    const frame=before?{opacity:before.opacity,translate:before.translate}:null;
+    stopSheetMotion(target);
+    if(!lightPilotMotion(target)){done?.();return;}
+    const rest={opacity:1,translate:'0px 0px'}, tucked={opacity:0,translate:'0px 22px'};
+    const motion=target.animate([frame??(opening?tucked:rest),opening?rest:tucked],
+      {duration:opening?240:190,easing:opening?'cubic-bezier(.22,1,.36,1)':'ease-in',fill:'both'});
+    sheetMotions.set(target,motion);
+    motion.finished.then(()=>{
+      if(sheetMotions.get(target)!==motion)return;
+      sheetMotions.delete(target);done?.();motion.cancel();
+    },()=>{});
+  }
+  function animatePassportIcon(button,confirmed=false){
+    if(!lightPilotMotion(button))return;
+    const glyph=button.querySelector('svg');
+    if(!glyph)return;
+    const path=glyph.querySelector('path'),old=path?.getAttribute('d');
+    if(confirmed&&old)path.setAttribute('d','m5 12 4 4L19 6');
+    const animate=()=>glyph.animate([{opacity:.18,filter:'blur(3px)',scale:'.92'},{opacity:1,filter:'blur(0px)',scale:'1'}],
+      {duration:190,easing:'ease-out'});
+    const motion=animate();
+    if(confirmed&&old)motion.finished.then(()=>setTimeout(()=>{
+      if(!button.isConnected||path.getAttribute('d')!=='m5 12 4 4L19 6')return;
+      path.setAttribute('d',old);
+      if(lightPilotMotion(button))animate();
+    },420),()=>{});
+  }
   let modalReturn = null;
   let rosterDate = null;
   let cancellationResolveV326 = null;
@@ -260,6 +298,7 @@
       if (!node || node.dataset.photoVersion!==version || (dog.has_photo&&dog.photo_url&&node.querySelector('img')?.getAttribute('src')!==dog.photo_url)) { const next=photoNode(dog,'design-friend-photo'); if(node)node.replaceWith(next); node=next; }
       if(root.children[i]!==node)root.insertBefore(node,root.children[i]||null);
     });
+    if(root.closest('[data-bella-card]'))watchBellinRail(root);
   }
   let friendOpenGenerationV404=0;
   async function openFriendsPreparedV404(date,button) {
@@ -808,6 +847,7 @@
     const restore=()=>{form.remove();actions.hidden=true;viewer.hidden=false;editButton.hidden=false;editButton.focus({preventScroll:true});};
     cancel.onclick=restore;actions.hidden=false;editButton.hidden=true;viewer.hidden=true;viewer.before(form);
     cancel.focus({preventScroll:true});
+    animatePassportIcon(save);
     form.onsubmit=async event=>{
       event.preventDefault();if(!current()||save.disabled)return;
       const inputs=Object.fromEntries(new FormData(form)),v=key=>String(inputs[key]||'').trim();
@@ -821,7 +861,8 @@
         closePassportV500(false);openPassportV500();
         const newPage=byId('customerPassportPageV500');if(newPage)newPage.scrollTop=scroll;
         if(newPage)newPage.querySelector('.passport-contact').open=true;
-        newPage?.querySelector('[data-passport-action="'+mode+'"]')?.focus({preventScroll:true});
+        const edit=newPage?.querySelector('[data-passport-action="'+mode+'"]');
+        edit?.focus({preventScroll:true});animatePassportIcon(edit,true);
         toast(tr('Údaje sú uložené.','Details saved.'));
       }catch(error){if(current())message.textContent=error?.message||tr('Údaje sa nepodarilo uložiť.','Could not save your details.');}
       finally{save.disabled=cancel.disabled=false;}
@@ -842,8 +883,7 @@
       for(const node of form.querySelectorAll('[data-preview-read]'))node.classList.toggle('preview-value-hidden',show);
       for(const el of editors)el.disabled=!show;
       pencil.setAttribute('aria-expanded',String(show));pencil.hidden=show;
-      if(!document.documentElement.matches('[data-customer-theme=dark]')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
-        (show?save:pencil).querySelector('svg')?.animate?.([{opacity:0,scale:'.86'},{opacity:1,scale:'1'}],{duration:130});
+      animatePassportIcon(show?save:pencil);
       (show?save:pencil).focus({preventScroll:true});
     };
     for(const select of form.querySelectorAll('[data-passport-inline-select] select')){
@@ -882,7 +922,8 @@
         if(customerName)renderDog();
         closePassportV500(false);openPassportV500();
         const page=byId('customerPassportPageV500');if(page)page.scrollTop=scroll;
-        page?.querySelector('[data-passport-action=details]')?.focus({preventScroll:true});
+        const edit=page?.querySelector('[data-passport-action=details]');
+        edit?.focus({preventScroll:true});animatePassportIcon(edit,true);
         toast(tr('Údaje sú uložené.','Details saved.'));
       }catch(error){if(current())message.textContent=error?.message||tr('Údaje sa nepodarilo uložiť.','Could not save your details.');}
       finally{save.disabled=cancel.disabled=false;}
@@ -1040,10 +1081,10 @@
     const hasVet=!!trial||dog.id===state.data?.passport_vaccine_pilot_dog_id;
     const refined=document.documentElement.hasAttribute('data-bella-redesign');
     root.toggleAttribute('data-passport-trial-active',!!trial);
-    const edit=(action,sk,en)=>`<button class="passport-edit" type="button" data-passport-action="${action}" aria-label="${tr(sk,en)}" title="${tr(sk,en)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m15 5 4 4M4 20l4-.8L20 7l-4-4L4.8 15z"/></svg></button>`;
+    const edit=(action,sk,en)=>`<button class="passport-edit" type="button" data-passport-action="${action}" aria-label="${tr(sk,en)}" title="${tr(sk,en)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 20l4-.8L20 7l-4-4L4.8 15z"/></svg></button>`;
     const headerActions=(kind,form,attrs)=>`<div class="passport-header-actions ${kind==='vet'?'passport-vet-header-actions':''}" ${attrs} hidden>
-        <button type="button" class="passport-edit" data-${kind==='vet'?'trial-vet':'preview'}-cancel aria-label="${tr('Zrušiť','Cancel')}" title="${tr('Zrušiť','Cancel')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
-        <button type="submit" class="passport-edit" form="${form}" ${kind==='vet'?'data-vet-save':''} aria-label="${tr('Uložiť','Save')}" title="${tr('Uložiť','Save')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button>
+        <button type="button" class="passport-edit" data-${kind==='vet'?'trial-vet':'preview'}-cancel aria-label="${tr('Zrušiť','Cancel')}" title="${tr('Zrušiť','Cancel')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+        <button type="submit" class="passport-edit" form="${form}" ${kind==='vet'?'data-vet-save':''} aria-label="${tr('Uložiť','Save')}" title="${tr('Uložiť','Save')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button>
       </div>`;
     const field=(sk,en,value)=>`<div><dt>${tr(sk,en)}</dt><dd>${txt(value)}</dd></div>`;
     const dogOutline=refined?`<svg data-passport-background-paw aria-hidden="true" focusable="false" viewBox="0 0 38 38" fill="currentColor"><ellipse cx="5" cy="13" rx="4" ry="6" transform="rotate(-25 5 13)"/><ellipse cx="14" cy="6" rx="4" ry="6"/><ellipse cx="24" cy="6" rx="4" ry="6"/><ellipse cx="33" cy="13" rx="4" ry="6" transform="rotate(25 33 13)"/><path d="M6 28c0-5 8-14 13-14s13 9 13 14c0 6-7 6-13 3-6 3-13 3-13-3Z"/></svg>`:'';
@@ -1124,7 +1165,7 @@
       <section id="passportVet" class="passport-vet-section" aria-labelledby="passportVetTitle">
         <div class="passport-heading"><h3 id="passportVetTitle">${tr('Môj veterinár','My vet')}</h3>
           ${hasVet?edit('trial-vet','Upraviť veterinára','Edit vet')+headerActions('vet','passportVetForm',''):`<span class="passport-vet-edit-status">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m15 5 4 4M4 20l4-.8L20 7l-4-4L4.8 15z"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 20l4-.8L20 7l-4-4L4.8 15z"/></svg>
             <small>${tr('Úprava zatiaľ nedostupná','Editing is unavailable')}</small>
           </span>`}
         </div>
@@ -1253,6 +1294,16 @@
       const max=rail.scrollWidth-rail.clientWidth;
       rail.toggleAttribute('data-fade-start',max>1&&rail.scrollLeft>1);
       rail.toggleAttribute('data-fade-end',max>1&&rail.scrollLeft<max-1);
+      if(rail.matches('.design-friend-strip')){
+        const canScroll=max>1;
+        if(canScroll){
+          rail.tabIndex=0;
+          rail.setAttribute('role','region');
+          rail.setAttribute('aria-label',passportCopyV500('Fotky spolužiakov','Classmate photos'));
+        }else{
+          rail.removeAttribute('tabindex');rail.removeAttribute('role');rail.removeAttribute('aria-label');
+        }
+      }
       const arrows=rail.parentElement?.querySelector(':scope > .bella-visit-arrows');
       if(arrows){
         arrows.hidden=max<=1;
@@ -1813,9 +1864,20 @@
       syncBellaBookingDock();
       if(restoreFocus&&previous.isConnected)previous.focus({preventScroll:true});
     }
-    function dismissDock(restoreFocus=true){if(dialog.open)dialog.close();resetDock(restoreFocus);}
+    function dismissDock(restoreFocus=true){
+      if(restoreFocus&&dialog.open&&pilotOverlay&&lightPilotMotion(dialog)){
+        if(dialog.hasAttribute('data-bellin-closing'))return;
+        dialog.setAttribute('data-bellin-closing','');dialog.inert=true;
+        resetDock(true);
+        animateSheet(dialog,false,()=>{if(dialog.open)dialog.close();dialog.inert=false;dialog.removeAttribute('data-bellin-closing');});
+        return;
+      }
+      stopSheetMotion(dialog);
+      if(dialog.open)dialog.close();
+      dialog.inert=false;dialog.removeAttribute('data-bellin-closing');resetDock(restoreFocus);
+    }
     closeBellaPilotMenu=()=>{if(dialog.open&&dialog.hasAttribute('data-bella-menu'))dismissDock(false);};
-    dialog.addEventListener('close',()=>{if(!dialog.open)resetDock();});
+    dialog.addEventListener('close',()=>{if(!dialog.open){stopSheetMotion(dialog);dialog.inert=false;dialog.removeAttribute('data-bellin-closing');resetDock();}});
     backdrop.addEventListener('click',()=>dismissDock());
     // The dock remains interactive while this non-modal panel is open.
     // After a touch/locale change, keyboard focus can be outside the panel.
@@ -1832,11 +1894,13 @@
       if(button.id==='customerShopV414')return; // Leaving the app does not set an active destination.
       if(button===settings&&passportDogV500()){
         event.preventDefault();event.stopImmediatePropagation();
-        if(dialog.open)dismissDock();
+        if(dialog.hasAttribute('data-bellin-closing')){
+          dismissDock(false);open('settings',settings,event);
+        }else if(dialog.open)dismissDock();
         else open('settings',settings,event);
         return;
       }
-      if(pilotOverlay&&dialog.open)dismissDock(false);
+      if((pilotOverlay||dialog.hasAttribute('data-bellin-closing'))&&dialog.open)dismissDock(false);
       if(dockRootV500.dataset.dockScreen==='passport'&&button.id==='bookingDockDogV485'){event.preventDefault();event.stopPropagation();return;}
       if(dockRootV500.dataset.dockScreen==='passport')closePassportV500(false);
       if(dockRootV500.dataset.dockScreen==='messages'){
@@ -1887,6 +1951,7 @@
       holdInert=behind.map(byId).filter(Boolean).map(el=>[el,el.inert]);
       for(const [el] of holdInert)el.inert=true;
       renderCard(type);backdrop.hidden=false;dialog.show();
+      if(pilotOverlay&&lightPilotMotion(dialog))animateSheet(dialog,true);
       dialog.querySelector('.booking-dock-close')?.focus({preventScroll:true});
     }
     function renderCard(type,prefsOpen=false,contactOpen=false){
@@ -2539,7 +2604,7 @@
         list.tabIndex=0;
         list.setAttribute('role','region');list.setAttribute('aria-labelledby',taxiTitle.id);
         const fit=()=>{
-          if(tray.hidden)return;
+          if(tray.hidden||tray.hasAttribute('data-bellin-closing'))return;
           const inline=picker.hasAttribute('data-bellin-inline'),overview=inline?byId('bellaOverviewScrollV454'):null;
           if(overview){
             const reserve=Math.ceil(tray.getBoundingClientRect().height+8)+'px';
@@ -2578,7 +2643,17 @@
       const wasVisible=picker.classList.contains('booking-tray-open-v498');
       const previousScroll=wasVisible?calendarScroll.scrollTop:picker.scrollTop;
       picker.classList.toggle('booking-tray-open-v498',visible);
-      tray.hidden=!visible;
+      const animated=picker.hasAttribute('data-bellin-inline')&&lightPilotMotion(tray);
+      if(visible){
+        tray.hidden=false;tray.inert=false;tray.removeAttribute('data-bellin-closing');
+        if(animated&&!wasVisible)animateSheet(tray,true);
+      }else if(wasVisible&&animated){
+        // Functional state closes immediately; the fading surface cannot take focus.
+        tray.inert=true;tray.setAttribute('data-bellin-closing','');
+        animateSheet(tray,false,()=>{tray.hidden=true;tray.inert=false;tray.removeAttribute('data-bellin-closing');});
+      }else if(!tray.hasAttribute('data-bellin-closing')){
+        stopSheetMotion(tray);tray.hidden=true;tray.inert=false;
+      }
       tray.fitBookingTrayV498();
       if(visible&&!wasVisible){picker.scrollTop=0;calendarScroll.scrollTop=previousScroll;}
       else if(!visible&&wasVisible)picker.scrollTop=previousScroll;
