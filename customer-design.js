@@ -842,6 +842,8 @@
       for(const node of form.querySelectorAll('[data-preview-read]'))node.classList.toggle('preview-value-hidden',show);
       for(const el of editors)el.disabled=!show;
       pencil.setAttribute('aria-expanded',String(show));pencil.hidden=show;
+      if(!document.documentElement.matches('[data-customer-theme=dark]')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+        (show?save:pencil).querySelector('svg')?.animate?.([{opacity:0,scale:'.86'},{opacity:1,scale:'1'}],{duration:130});
       (show?save:pencil).focus({preventScroll:true});
     };
     for(const select of form.querySelectorAll('[data-passport-inline-select] select')){
@@ -1234,10 +1236,31 @@
     byId('bellaCalendarDock')?.setAttribute('aria-expanded',String(booking));
   }
 
+  // Observe only mounted rails. Re-rendered notices and photos replace their children.
+  function watchBellinRail(rail){
+    if(!rail||rail.bellinEdges||typeof ResizeObserver==='undefined')return;
+    const update=()=>{
+      const max=rail.scrollWidth-rail.clientWidth;
+      rail.toggleAttribute('data-fade-start',max>1&&rail.scrollLeft>1);
+      rail.toggleAttribute('data-fade-end',max>1&&rail.scrollLeft<max-1);
+    };
+    rail.bellinEdges=update;
+    rail.addEventListener('scroll',update,{passive:true});
+    const size=new ResizeObserver(update);
+    const refresh=()=>{
+      size.disconnect();size.observe(rail);
+      for(const child of rail.children)size.observe(child);
+      update();
+    };
+    new MutationObserver(refresh).observe(rail,{childList:true});
+    refresh();
+  }
+  window.customerWatchBellinRail=watchBellinRail;
   function syncBellaShell(dog){
     const root=document.documentElement;
     const leaving=root.hasAttribute('data-bella-redesign')&&!dog;
     root.toggleAttribute('data-bella-redesign',!!dog);
+    if(dog)watchBellinRail(byId('vaccProofCurrentV104'));
     window.customerRefreshBellinAria?.();
     if(!dog){
       if(leaving&&byId('designNearest')?.closest('#bookingPickerV37'))byId('customerInboxV363')?.after(byId('designNearest'));
@@ -1450,9 +1473,15 @@
         lip=document.createElementNS('http://www.w3.org/2000/svg','path');
         lip.setAttribute('class','bellin-card-lip');
         vector.append(lip);
+        const flat=lip.cloneNode();
+        flat.setAttribute('class','bellin-flat-edge');
+        vector.append(flat);
       }
       lip.setAttribute('d',`M 3 ${h-6} Q 6 ${h-1} ${r+1} ${h-1} H ${w-r-1} Q ${w-6} ${h-1} ${w-3} ${h-6}`);
-    } else vector.querySelector('.bellin-card-lip')?.remove();
+      // Follow exactly the lower half of the two quadratic corners of the face.
+      const y=h-1,x=1+r/4;
+      lip.nextElementSibling.setAttribute('d',`M ${x} ${y-r/4} Q ${1+r/2} ${y} ${1+r} ${y} H ${w-1-r} Q ${w-1-r/2} ${y} ${w-x} ${y-r/4} Q ${w-1-r/2} ${y-2} ${w-1-r} ${y-2} H ${1+r} Q ${1+r/2} ${y-2} ${x} ${y-r/4} Z`);
+    } else vector.querySelectorAll('.bellin-card-lip,.bellin-flat-edge').forEach(edge=>edge.remove());
   }
   function decorateBellinCutout(node,tone,side='start'){
     node.dataset.bellinCutout=tone;
@@ -2128,6 +2157,7 @@
       if(!root.querySelector('.design-overview-carousel'))root.innerHTML='<div class="design-visits-title"><h2>📅 Moje rezervácie</h2><small>Posuňte pre zobrazenie ďalších dní →</small></div><div class="design-overview-carousel" role="region" aria-label="Rezervované návštevy" tabindex="0"></div>';
       root.querySelector('.design-visits-title small').hidden=list||dates.length<2;
       const carousel=root.querySelector('.design-overview-carousel');
+      if(pilot&&!list)watchBellinRail(carousel);
       carousel.dataset.single=String(dates.length===1);
       if(pilot&&!list&&!carousel.onkeydown){
         carousel.onkeydown=event=>{
