@@ -36,7 +36,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const visible=(selector)=>tr(selector).first().waitFor({state:'visible',timeout:4500});
  const cutout=async(selector,tone,side='start')=>{
    const tile=tr(selector).first();
-   await tile.locator(':scope > .bellin-cutout-shape path[d]').waitFor({state:'attached',timeout:4500});
+   await tile.locator(':scope > .bellin-cutout-shape > path:first-child[d]').waitFor({state:'attached',timeout:4500});
    const checks=await tile.evaluate((node,[tone,side])=>{
      const path=node.querySelector(':scope > .bellin-cutout-shape path');
      const symbol=node.querySelector(':scope > :is(.bellin-state-icon,.bellin-action-icon)');
@@ -374,6 +374,24 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const overviewBookings=tr('#designNearest .design-overview-carousel');
  const approvedCard=overviewBookings.locator('[data-status=approved]');
  const pendingCard=overviewBookings.locator('[data-status=pending]');
+ const verifyCardLip=async(card,color)=>{
+   const lip=card.locator(':scope > .bellin-cutout-shape > .bellin-card-lip');
+   await lip.waitFor({state:'attached'});
+   const info=await lip.evaluate(el=>{
+     const root=el.closest('[data-bellin-cutout]'),css=getComputedStyle(el),face=getComputedStyle(el.previousElementSibling);
+     const probe=document.createElement('span');root.append(probe);
+     try{probe.style.color='var(--chv-card)';const h=el.ownerSVGElement.viewBox.baseVal.height;
+       return {stroke:css.stroke,width:css.strokeWidth,fill:css.fill,surface:face.fill,expectedSurface:getComputedStyle(probe).color,
+          left:el.getPointAtLength(0).y>=h-14.25,right:el.getPointAtLength(el.getTotalLength()).y>=h-14.25,
+          lower:el.getBBox().y+el.getBBox().height>=h-3};
+     }finally{probe.remove()}
+   });
+   assert(info.stroke===color&&info.width==='3px'&&info.fill==='none'&&info.surface===info.expectedSurface&&info.left&&info.right&&info.lower,JSON.stringify(info));
+ };
+ await verifyCardLip(approvedCard,'rgb(95, 154, 118)');
+ await verifyCardLip(pendingCard,'rgb(221, 139, 60)');
+ if(capture&&process.env.V535_PROOF)await overviewBookings.screenshot({path:process.env.V535_PROOF+'/Rezervacie-spodny-lem.png'});
+
  assert.doesNotMatch(await approvedCard.locator('.design-nearest-head').innerText(),/\d+ z \d+ vstupov/,'no ordinal is invented from the default entry type');
  assert.equal(await approvedCard.locator('.bella-reservation-entry').innerText(),'Jednorazový vstup');
  assert.equal(await pendingCard.getByText('Čaká',{exact:true}).count(),1);
@@ -561,7 +579,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
        Math.abs(icon.y+icon.height/2-circle.y-circle.height/2)<.6&&glyph.x+glyph.width/2===12&&glyph.y+glyph.height/2===12;
    }),'calendar glyph and svg align with their circle');
 
-   await tr(id+' > .bellin-cutout-shape path[d]').waitFor({state:'attached'});
+   await tr(id+' > .bellin-cutout-shape > path:first-child[d]').waitFor({state:'attached'});
    const surface=await tr(id).evaluate(node=>{
      const css=getComputedStyle(node,'::before'),path=node.querySelector(':scope > .bellin-cutout-shape path');
      const icon=node.querySelector(':scope > .bellin-state-icon').getBoundingClientRect(),box=node.getBoundingClientRect();
@@ -1267,6 +1285,9 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    renderAll();
  });
  await tr('#bookingDockDogV485').click();
+ const vaccinationCards=vaccineRail.locator('.passport-vaccine');
+ for(const card of await vaccinationCards.all())await verifyCardLip(card,'rgb(221, 139, 60)');
+ if(capture&&process.env.V535_PROOF)await vaccineRail.screenshot({path:process.env.V535_PROOF+'/Ockovania-spodny-lem.png'});
  const vaccineGeometry=await vaccineRail.locator('.passport-vaccine').evaluateAll(cards=>cards.map(card=>{
    const box=card.getBoundingClientRect();
    const at=q=>card.querySelector(q).getBoundingClientRect();

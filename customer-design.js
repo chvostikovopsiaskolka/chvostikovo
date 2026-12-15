@@ -1444,6 +1444,15 @@
     if(node.dataset.bellinSection==='calendar')vector.setAttribute('preserveAspectRatio','none');
     path.setAttribute('d',d);
     path.setAttribute('transform',node.dataset.bellinSide==='end'?`translate(${w} 0) scale(-1 1)`:'');
+    if(node.matches('#bellaOverviewScrollV454 > #designNearest:not([data-bellin-archive]) .design-visit-card:is([data-status=approved],[data-status=pending]), #customerPassportV500 .bellin-vaccine-carousel > .passport-vaccine')){
+      let lip=vector.querySelector('.bellin-card-lip');
+      if(!lip){
+        lip=document.createElementNS('http://www.w3.org/2000/svg','path');
+        lip.setAttribute('class','bellin-card-lip');
+        vector.append(lip);
+      }
+      lip.setAttribute('d',`M 2 ${h-r-1} Q 2 ${h-2} ${r+1} ${h-2} H ${w-r-1} Q ${w-2} ${h-2} ${w-2} ${h-r-1}`);
+    } else vector.querySelector('.bellin-card-lip')?.remove();
   }
   function decorateBellinCutout(node,tone,side='start'){
     node.dataset.bellinCutout=tone;

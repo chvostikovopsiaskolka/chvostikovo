@@ -4993,7 +4993,7 @@ html[data-bella-redesign] #bellaOverviewScrollV454>#designNearest:not([data-bell
 html[data-bella-redesign] #bellaOverviewScrollV454>#designNearest:not([data-bellin-archive]) .design-visit-card[data-bellin-cutout]>.bellin-cutout-shape{
  filter:drop-shadow(0 2px 2px color-mix(in srgb,var(--chv-ink) 17%,transparent));
 }
-html[data-bella-redesign] #bellaOverviewScrollV454>#designNearest:not([data-bellin-archive]) .design-visit-card[data-bellin-cutout]>.bellin-cutout-shape path{
+html[data-bella-redesign] #bellaOverviewScrollV454>#designNearest:not([data-bellin-archive]) .design-visit-card[data-bellin-cutout]>.bellin-cutout-shape path:first-child{
  fill:var(--chv-card);
 }
 html[data-bella-redesign] #bellaOverviewScrollV454>#designNearest:not([data-bellin-archive]) .design-nearest-head{
@@ -5776,4 +5776,16 @@ html[data-bella-redesign][data-customer-theme=dark] #bookingPickerDaysV37 :is([d
 }
 html[data-bella-redesign] #bookingPickerDaysV37 .bellin-closed-lock{
  display:block;flex:none;margin-inline:auto;vertical-align:middle;
+}
+
+/* Bella pilot: a lower accent follows the existing card outline without changing its layout. */
+html[data-bella-redesign] :is(#bellaOverviewScrollV454>#designNearest:not([data-bellin-archive]) .design-visit-card:is([data-status=approved],[data-status=pending]),#customerPassportV500 .bellin-vaccine-carousel>.passport-vaccine)>.bellin-cutout-shape:has(.bellin-card-lip)>path:first-child{
+ fill:var(--chv-card);
+}
+html[data-bella-redesign] .bellin-cutout-shape>.bellin-card-lip{
+ fill:none;stroke:#dd8b3c;stroke-width:3;stroke-linecap:round;
+}
+html[data-bella-redesign] .design-visit-card[data-status=approved]>.bellin-cutout-shape>.bellin-card-lip{stroke:#5f9a76}
+@media(forced-colors:active){
+ html[data-bella-redesign] .bellin-cutout-shape>.bellin-card-lip{display:none}
 }
