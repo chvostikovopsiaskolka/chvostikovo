@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BookOpen, Check, Heart, PawPrint } from "lucide-react";
+import { BookOpen, Check } from "lucide-react";
 import { FormDialog } from "./FormDialog";
 import { Collapse } from "./Collapse";
 import { ContextFaq } from "./ContextFaq";
@@ -266,7 +266,16 @@ export function Why() {
 }
 
 function OwnerTrustMark() {
-  return <span data-home-trust-mark aria-hidden="true"><Heart /><PawPrint /></span>;
+  return <svg data-home-trust-mark aria-hidden="true" focusable="false" viewBox="0 0 40 40">
+    <path d="M17 33C12 28 4 22 4 14.5A9 9 0 0 1 20 9a9 9 0 0 1 16 6.3" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+    <g fill="currentColor">
+      <ellipse cx="22" cy="17" rx="3.15" ry="3.8" transform="rotate(18 22 17)" />
+      <ellipse cx="29" cy="16.5" rx="3.15" ry="3.8" transform="rotate(-13 29 16.5)" />
+      <ellipse cx="35" cy="22.2" rx="3.2" ry="3.45" transform="rotate(30 35 22.2)" />
+      <ellipse cx="34.5" cy="29.5" rx="3" ry="3.2" transform="rotate(23 34.5 29.5)" />
+      <path d="M18 29c-3-4 3-9 8-8 5 1 6 6 5 11-.6 4-4.9 5-7.4 2.4-1.6-1.7-3.9-3.2-5.6-5.4Z" />
+    </g>
+  </svg>;
 }
 
 export function About({ language = "sk", homeLayout = false }: { language?: "sk" | "en"; homeLayout?: boolean }) {

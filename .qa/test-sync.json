@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "a0e815fc846a61b4e6d192112217b5d75e395191",
-  "fingerprint": "82e352423d4120908cc385cdbaac9b2acd345bf3fe68ea388643860606024eb6",
+  "fingerprint": "63086f442f4e5e6aa8a2a9b62ee9b66adf1ed0bcd1174010ad52191793a6e169",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "HOME SK/EN visual-only edit. Keep existing public form / runtime checks; CSS and About component are shared. No lead fields, behavior, text, endpoints, consent, attribution, campaign or app changes.",
@@ -21,7 +21,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "07cbac66fb3b243a1c99d924bc5f5edd87865eaabdb22da040c1bb54ee9e5ae5",
+      "digest": "b5df6bbd8aec0d7130dbac3f89f5d162703fa13ff853b5b943dcba560f49637e",
       "status": "updated",
       "approvedContract": "Only Home trust note, three Vizslas, admission cards and inline form surfaces change.",
       "securityPreserved": true,
@@ -30,12 +30,12 @@
         {
           "scenario": "Home decorative trust and image finish",
           "before": "Trust paragraph has no mark; supervision cutout has extra brightness.",
-          "after": "Decorative paired heart and paw are hidden from assistive technology; only supervision cutout gets lower brightness and saturation."
+          "after": "The reference-inspired open heart and offset filled paw are hidden from assistive technology; only supervision cutout gets lower brightness and saturation."
         },
         {
           "scenario": "SK and EN Home admission and form surface",
           "before": "White cards and neutral cream form.",
-          "after": "Five apricot cards with legible heading and pale rose inline forms with the existing border."
+          "after": "Five apricot cards with legible heading and original neutral inline form surfaces and border with a rose lip below."
         }
       ],
       "retained": [

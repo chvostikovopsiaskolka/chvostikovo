@@ -1299,9 +1299,9 @@ async function assertFirstVisitJourney(browser, engine) {
               const mark=document.querySelector('[data-home-owner-trust] [data-home-trust-mark]');
               const cards=[...document.querySelectorAll((en?'#requirements':'#podmienky')+' [role="region"] > article')];
               const inquiry=[...document.querySelectorAll('[data-home-inquiry-card]')];
-              return mark?.getAttribute('aria-hidden')==='true'&&mark.querySelectorAll('svg').length===2&&
+              return mark?.getAttribute('aria-hidden')==='true'&&mark.tagName.toLowerCase()==='svg'&&mark.querySelectorAll('g ellipse').length===4&&
                 cards.length===5&&cards.every(card=>getComputedStyle(card).backgroundColor==='rgb(255, 247, 238)'&&getComputedStyle(card.querySelector('h3')).color==='rgb(147, 69, 0)')&&
-                inquiry.length===2&&inquiry.every(card=>getComputedStyle(card).backgroundColor==='rgb(255, 243, 248)'&&parseFloat(getComputedStyle(card).borderTopWidth)>=1.4);
+                inquiry.length===2&&inquiry.every(card=>getComputedStyle(card).backgroundColor==='rgba(255, 252, 248, 0.94)'&&getComputedStyle(card).boxShadow.includes('rgb(210, 138, 175)')&&parseFloat(getComputedStyle(card).borderTopWidth)>=1.4);
             })(),
             centeredAbout:(()=>{const el=document.querySelector(en?'#about':'#o-nas'), intro=el.querySelector('[data-about-intro]'), text=el.querySelector('[data-about-expanded]'), trust=el.querySelector('[data-home-owner-trust]'), photo=el.querySelector('img');return !!intro&&!!trust&&getComputedStyle(intro).textAlign==='center'&&getComputedStyle(text).textAlign==='center'&&!!(intro.compareDocumentPosition(photo)&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(photo.compareDocumentPosition(text)&Node.DOCUMENT_POSITION_FOLLOWING)&&(!en||['four dogs','Chvostíkovo dog daycare'].every(t=>intro.textContent.includes(t)));})(),
             mobileFull,align,noOverflow:document.documentElement.scrollWidth<=innerWidth+2};
@@ -6787,7 +6787,7 @@ async function assertReviewCandidate(browser,engine){
                       const monty=document.querySelector('#informujte-sa [data-monty-contact="home-contact"]');
                       return el.classList.contains('form-liquid-surface') &&
                         style.backdropFilter.includes('blur') &&
-                        style.backgroundColor === 'rgb(255, 243, 248)' &&
+                        style.backgroundColor === 'rgba(255, 252, 248, 0.94)' &&
                         parseFloat(style.borderTopWidth)>=1.4 &&
                         links.length===1 && monty?.contains(links[0]) && !el.contains(links[0]) &&
                         [...links].every(link=>link.getAttribute('href')==='tel:+421951069395'&&link.getBoundingClientRect().height>=44);

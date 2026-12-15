@@ -1524,20 +1524,11 @@ body.site-brand:has(#top) #recenzie [data-gesture-track="reviews"],
 
 /* HOME SK and EN only. Keep the existing card sizes, glass border and forms. */
 [data-home-sidebar-layout] [data-home-trust-mark] {
-  position: relative;
-  display: grid;
-  place-items: center;
+  display: block;
   inline-size: 2rem;
   block-size: 2rem;
   margin: 0 auto .45rem;
   color: #97456f;
-}
-[data-home-sidebar-layout] [data-home-trust-mark] svg:first-child { inline-size: 2rem; block-size: 2rem; stroke-width: 1.65; }
-[data-home-sidebar-layout] [data-home-trust-mark] svg:last-child {
-  position: absolute;
-  inline-size: .79rem;
-  block-size: .79rem;
-  transform: translateY(-1px);
 }
 [data-home-sidebar-layout] :is(#podmienky, #requirements) [role="region"] > article {
   background-color: #fff7ee;
@@ -1547,9 +1538,7 @@ body.site-brand:has(#top) #recenzie [data-gesture-track="reviews"],
 [data-home-sidebar-layout] :is(#podmienky, #requirements) [role="region"] > article h3 { color: #934500; }
 .site-brand [data-home-sidebar-layout] :is([data-home-inquiry-card],[data-home-form-panel],[data-home-friendship-form],[data-home-faq-contact]).form-liquid-surface,
 [data-home-sidebar-layout] [data-home-hero-revealed-form] .form-liquid-surface {
-  background-color: #fff3f8;
-  background-image: linear-gradient(140deg, rgb(255 255 255 / 54%), rgb(239 186 213 / 19%));
-  box-shadow: 0 3px 0 rgb(151 69 111 / 21%), 0 14px 28px -17px rgb(91 39 69 / 25%);
+  box-shadow: 0 3px 0 #d28aaf, 0 14px 28px -17px rgb(91 39 69 / 25%);
 }
 @media (forced-colors: active) {
   [data-home-sidebar-layout] :is(#podmienky,#requirements) [role="region"] > article,
