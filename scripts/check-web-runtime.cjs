@@ -818,9 +818,9 @@ async function assertPaidAriaChat(page, {visualOnly=false}={}) {
       const history=el.querySelector('[data-aria-chat-history]'),intro=el.querySelector('[data-aria-intro-bubble]'),question=el.querySelector('[data-aria-chat-turn="person"] [data-aria-turn-bubble]');
       return history&&intro&&question&&getComputedStyle(history).backgroundColor==='rgb(250, 244, 239)'&&
         getComputedStyle(intro).backgroundColor==='rgb(118, 54, 84)'&&getComputedStyle(intro).color==='rgb(255, 255, 255)'&&
-        getComputedStyle(question).backgroundColor==='rgb(245, 216, 233)'&&getComputedStyle(question).color==='rgb(65, 37, 58)'&&getComputedStyle(question,'::after').right==='-6px'&&getComputedStyle(intro,'::after').left==='-6px'&&
+        getComputedStyle(question).backgroundColor==='rgb(245, 216, 233)'&&getComputedStyle(question).color==='rgb(65, 37, 58)'&&getComputedStyle(question,'::after').right==='-4px'&&getComputedStyle(intro,'::after').left==='-4px'&&
         [...el.querySelectorAll('[data-aria-chat-turn="aria"] [data-aria-turn-bubble]')].every(b=>getComputedStyle(b).backgroundColor==='rgb(118, 54, 84)'&&getComputedStyle(b).color==='rgb(255, 255, 255)')&&
-        [intro,question].every(b=>getComputedStyle(b).borderRadius==='16px'&&getComputedStyle(b,'::after').clipPath.startsWith('path('));
+        [intro,question].every(b=>getComputedStyle(b).borderRadius==='16px'&&getComputedStyle(b,'::after').clipPath.startsWith('path(')&&getComputedStyle(b,'::after').height==='12px');
     });
     if(!refined)throw new Error('Paid chat should render separate rounded incoming and outgoing bubbles with small tails');
     const greeting=(await chat.locator('[id$="-intro"] > [aria-hidden="true"]').innerText()).replace(/\s+/g,' ').trim();
@@ -828,6 +828,10 @@ async function assertPaidAriaChat(page, {visualOnly=false}={}) {
     await chat.locator('[data-aria-chat-question="pricing"]').waitFor({state:'detached'});
     await chat.locator('[data-aria-chat-questions]').waitFor({state:'visible',timeout:20000});
     if(await chat.locator('[data-aria-chat-question]').count()!==4||!(await chat.innerText()).includes('20 €/deň'))throw new Error('Paid chat must reuse pricing answer and refill four FAQ');
+    if(!await chat.locator('[data-aria-chat-turn="aria"] [data-aria-turn-bubble] strong').filter({hasText:/^20 €\/deň$/}).isVisible())throw new Error('Paid price emphasis missing');
+    const choices=await chat.locator('[data-aria-chat-question]').evaluateAll(nodes=>nodes.map(el=>[el.dataset.ariaChatQuestion,getComputedStyle(el).backgroundColor]));
+    if(!choices.some(([id,bg])=>id==='puppy'&&bg==='rgb(249, 229, 238)')||choices.some(([id,bg])=>id!=='puppy'&&bg!=='rgb(255, 255, 255)'))throw new Error('Paid choices preserve white with only puppy in pink');
+
     if(/od prvého vstupu|permanentka platí|platnosť permanentky/i.test(await chat.innerText()))throw new Error('Paid chat must not publish internal pass expiry');
     if(visualOnly){
       await chat.locator('[data-aria-chat-interest-cta]').click();
@@ -1902,12 +1906,17 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
           const guide=document.querySelector('[data-aria-price-only-launcher]'),buttons=[...guide.querySelectorAll('[data-aria-bubble-question]')],btn=buttons[0],price=btn?.querySelector('[data-aria-price-label]');
           if(buttons.length!==1||!price)return false;
           const css=getComputedStyle(price),tail=getComputedStyle(price,'::after'),r=btn.getBoundingClientRect();
+          const greeting=guide.querySelector('[data-aria-bubble-greeting]'), seam=getComputedStyle(greeting,'::after');
+          const line=document.createRange();line.setStart(greeting.firstChild,0);line.setEnd(greeting.firstChild,1);
+          const glyph=line.getBoundingClientRect(), greetingBounds=greeting.getBoundingClientRect();
+          const firstGlyphClear=getComputedStyle(greeting).isolation==='isolate'&&seam.zIndex==='-1'&&seam.left==='-5px'&&
+            seam.bottom==='-1px'&&glyph.width>0&&glyph.left>=greetingBounds.left;
           const text=document.createRange();text.selectNodeContents(price);const label=price.getBoundingClientRect();
           const textFits=[...text.getClientRects()].filter(rect=>rect.width>0).every(rect=>rect.left>=label.left-1&&rect.right<=label.right+1);
           return btn.dataset.ariaBubbleQuestion==='pricing'&&price.textContent.trim()==='Koľko stojí deň v škôlke?'&&
             css.backgroundColor==='rgb(245, 216, 233)'&&css.color==='rgb(65, 37, 58)'&&Number(css.fontWeight)===600&&
-            tail.clipPath.startsWith('path(')&&tail.right==='-6px'&&tail.width==='19px'&&tail.transform==='matrix(-1, 0, 0, 1, 0, 0)'&&r.height>=44&&r.left>=0&&r.right<=innerWidth&&
-            textFits&&getComputedStyle(guide.querySelector('[data-aria-chat-trigger] img')).filter.includes('drop-shadow')&&
+            tail.clipPath.startsWith('path(')&&tail.right==='-4px'&&tail.width==='16px'&&tail.transform==='matrix(-1, 0, 0, 1, 0, 0)'&&r.height>=44&&r.left>=0&&r.right<=innerWidth&&
+            textFits&&firstGlyphClear&&getComputedStyle(guide.querySelector('[data-aria-chat-trigger] img')).filter.includes('drop-shadow')&&
             !guide.querySelector('[data-aria-bubble-interest-cta]');
         })(),
         // Retain original mobile dock bounds plus independent form geometry.
@@ -2994,6 +3003,22 @@ async function assertHomeAria(browser,engine){
       const root=p.locator('[data-home-aria][data-home-aria-ready]'),prompt=root.locator('.home-aria-prompt');
       await prompt.waitFor({state:'visible'});
       const dock=p.locator('[data-home-dock]:visible').first();
+      for(const width of [320,360,375,390,430]){
+        await p.setViewportSize({width,height:844});
+        const concentric=await dock.locator('.mobile-dock-bar').evaluate(el=>{
+          const active=el.querySelector('.mobile-dock-item.is-active');
+          if(!active)return false;
+          const shell=el.getBoundingClientRect(),chip=active.getBoundingClientRect(),outer=getComputedStyle(el),inner=getComputedStyle(active);
+          const inset=chip.left-shell.left;
+          return inset>0&&Math.abs(chip.top-shell.top-inset)<.6&&Math.abs(shell.bottom-chip.bottom-inset)<.6&&
+            Math.abs(parseFloat(outer.borderTopLeftRadius)-parseFloat(inner.borderTopLeftRadius)-inset)<.6&&chip.height>=44&&
+            inner.backgroundColor==='rgb(255, 164, 20)';
+        });
+        if(!concentric)throw Error('HOME active dock end does not match the bar corners '+language+' '+width);
+        const box=await prompt.boundingBox();
+        if(!box||box.x+box.width>width)throw Error('Aria greeting exceeds viewport '+language+' '+width);
+      }
+      await p.setViewportSize({width:390,height:844});
       const bounds=await prompt.boundingBox(),bar=await dock.boundingBox();
       if(!bounds||bounds.height<44||bounds.x+bounds.width>390||!bar||bounds.y+bounds.height>bar.y)throw Error('Home Aria overlaps dock '+language);
       const greeting=language==='en'?'Hi, how can I help you?':'Ahoj, ako ti môžem pomôcť?';
@@ -3001,8 +3026,9 @@ async function assertHomeAria(browser,engine){
       const launcherPaint=await prompt.evaluate(el=>{
         const head=el.previousElementSibling.getBoundingClientRect(), box=el.getBoundingClientRect(), tip=el.querySelector('svg').getBoundingClientRect();
         const path=getComputedStyle(el.querySelector('path')),text=getComputedStyle(el.querySelector('.home-aria-greeting'));
-        return path.fill==='rgb(118, 54, 84)'&&path.stroke==='rgb(255, 255, 255)'&&text.color==='rgb(255, 255, 255)'&&text.backgroundColor==='rgba(0, 0, 0, 0)'&&
-          tip.left<head.right&&tip.left>head.left+head.width/2&&box.top+box.height/2<head.top+head.height/2;
+        return path.fill==='rgb(118, 54, 84)'&&path.stroke==='none'&&text.color==='rgb(255, 255, 255)'&&text.backgroundColor==='rgba(0, 0, 0, 0)'&&
+          tip.left<head.right&&tip.left>head.left+head.width/2&&box.top+box.height/2<head.top+head.height/2&&
+          head.width>=68&&box.left>head.right&&[el.querySelector('svg'),el.previousElementSibling.querySelector('img')].every(node=>getComputedStyle(node).filter.includes('drop-shadow'));
       });
       if(!launcherPaint)throw Error('HOME Aria must have a single plum speech shape by her muzzle');
       await prompt.click();const d=p.locator('[data-aria-chat-home="'+language+'"]');
@@ -3014,13 +3040,14 @@ async function assertHomeAria(browser,engine){
         !(await d.locator('[data-aria-intro-bubble]').innerText()).includes(greeting)||
         !await d.locator('[data-aria-chat-action-panel] [data-aria-chat-interest-cta]').isVisible()||
         !await d.locator('[data-aria-chat-action-panel] [data-aria-chat-other-cta]').isVisible())throw Error('HOME Aria must open the guided chat with greeting, six choices and CTAs');
+      if(!await d.locator('[data-aria-chat-question]').evaluateAll(nodes=>nodes.every(el=>getComputedStyle(el).backgroundColor==='rgb(255, 255, 255)')))throw Error('HOME question choices must remain white');
       await d.getByRole('button',{name:language==='en'?'How much does a day at daycare cost?':'Koľko stojí deň v škôlke?'}).click();
       await d.locator('[data-aria-chat-turn="aria"] [data-aria-turn-bubble]:not([data-aria-typing])').waitFor({state:'visible'});
       const chatPalette=await d.evaluate(el=>{
         const outgoing=el.querySelector('[data-aria-chat-turn="person"] [data-aria-turn-bubble]'), incoming=el.querySelector('[data-aria-chat-turn="aria"] [data-aria-turn-bubble]');
         return outgoing&&incoming&&getComputedStyle(outgoing).backgroundColor==='rgb(245, 216, 233)'&&getComputedStyle(outgoing).color==='rgb(65, 37, 58)'&&
           getComputedStyle(incoming).backgroundColor==='rgb(118, 54, 84)'&&getComputedStyle(incoming).color==='rgb(255, 255, 255)'&&
-          getComputedStyle(outgoing,'::after').right==='-6px'&&getComputedStyle(incoming,'::after').left==='-6px';
+          getComputedStyle(outgoing,'::after').right==='-4px'&&getComputedStyle(incoming,'::after').left==='-4px'&&getComputedStyle(incoming,'::after').height==='12px'&&!!incoming.querySelector('strong');
       });
       if(!chatPalette)throw Error('HOME Aria and visitor must have distinct conversation bubbles');
       await d.locator('[data-aria-chat-other-cta]').click();

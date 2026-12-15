@@ -481,8 +481,16 @@ body.site-brand .mobile-dock[data-home-dock][data-one-row-dock] .mobile-dock-ite
 
 /* Paint only: keep the five existing control cells, focus and gestures. */
 @media (max-width:1023px) {
+  body.site-brand:has(#top) .mobile-dock[data-home-dock][data-one-row-dock] .mobile-dock-bar,
+  body.site-brand .mobile-dock[data-home-dock][data-one-row-dock] .mobile-dock-bar {
+    --home-dock-radius:20px;
+    --home-dock-inset:3px;
+    border-radius:var(--home-dock-radius);
+    padding:var(--home-dock-inset);
+  }
   body.site-brand .mobile-dock[data-home-dock][data-one-row-dock] .mobile-dock-item.is-active {
-    border-radius:15px;
+    /* Include the bar's one-pixel border in the radial inset. */
+    border-radius:calc(var(--home-dock-radius) - var(--home-dock-inset) - 1px);
   }
   .mobile-dock[data-home-dock][data-one-row-dock] .mobile-dock-item > svg {
     width:16px;

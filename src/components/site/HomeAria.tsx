@@ -18,14 +18,23 @@ const questions = [
   ["taxi", "Ako funguje Psí taxík?", "How does dog taxi work?", 9],
 ] as const;
 
+// Highlight selected spans in the chat only; leave the shared web FAQ unchanged.
+const homeAnswerHighlights = {
+  pricing: /\d+(?:[,.]\d+)? €(?: za deň| per day)?|Úvodná návšteva je bezplatná|The introductory visit is free/gi,
+  eligibility: /stredné a veľké psy|medium and large dogs|očkované šteniatka|vaccinated puppies|bezplatnej úvodnej návšteve|free introductory visit/gi,
+  first_visit: /bezplatn[áéúý] úvodn[áéúý] návštev[auy]|free introductory visit|Introductions are gradual|zoznámime postupne/gi,
+  vaccinations: /besnote, infekčným ochoreniam \(DHPPi\+L\) a kotercovému kašľu|rabies, infectious diseases \(DHPPi\+L\) and kennel cough/gi,
+  day: /striedajú aktivity s časom na upokojenie a odpočinok|alternates activities and calm time/gi,
+  taxi: /\d+(?:[,.]\d+)? € (?:za jednu jazdu|per trip)|vyzdvihnutia a odvozu psíka|pick-up and drop-off/gi,
+};
 function makeHomeQuestions(language: "sk" | "en"): AriaChatQuestion[] {
-  return questions.map(([id, sk, en, source]) => ({
-    id, title: language === "en" ? en : sk,
-    answer: source === 0 ? (language === "en"
+  return questions.map(([id, sk, en, source]) => {
+    const answer = source === 0 ? (language === "en"
       ? "Dogs need valid vaccinations against rabies, infectious diseases (DHPPi+L) and kennel cough. If you are unsure, please bring your dog’s vaccination record to the introductory visit."
       : "Psík potrebuje platné očkovanie proti besnote, infekčným ochoreniam (DHPPi+L) a kotercovému kašľu. Ak si nie ste istí, prineste na úvodnú návštevu očkovací preukaz.")
-      : (language === "en" ? HOME_PRIMARY_FAQ_EN : HOME_PRIMARY_FAQ).find(e => e.trackingId === source)?.a ?? "",
-  }));
+      : (language === "en" ? HOME_PRIMARY_FAQ_EN : HOME_PRIMARY_FAQ).find(e => e.trackingId === source)?.a ?? "";
+    return { id, title: language === "en" ? en : sk, answer: answer.replace(homeAnswerHighlights[id], "**$&**") };
+  });
 }
 const homeQuestions = { sk: makeHomeQuestions("sk"), en: makeHomeQuestions("en") };
 
@@ -62,7 +71,7 @@ export function HomeAria({ language = "sk" }: { language?: "sk" | "en" }) {
       </button>
       <button className="home-aria-bubble home-aria-prompt" type="button" aria-haspopup="dialog" aria-expanded={open} onPointerEnter={preload} onFocus={preload} onClick={show}>
         <svg viewBox="0 0 230 42" preserveAspectRatio="none" aria-hidden="true">
-          <path vectorEffect="non-scaling-stroke" d="M29 1 H209 Q229 1 229 21 Q229 41 209 41 H29 Q19 41 15 35 Q8 38 1 36 Q10 32 12 26 V17 Q12 1 29 1 Z" />
+          <path vectorEffect="non-scaling-stroke" d="M42 1 H209 Q229 1 229 21 Q229 41 209 41 H42 Q29 41 24 33 C18 36 10 38 1 38 C12 35 20 30 22 24 V19 Q22 1 42 1 Z" />
         </svg>
         <span className="home-aria-greeting">{greeting}</span>
       </button>

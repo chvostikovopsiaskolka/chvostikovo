@@ -1,39 +1,51 @@
 {
   "version": 2,
-  "base": "a9d8100c6a64b40f8f3163fefd0bbce4e18b291d",
-  "fingerprint": "83315f3934e39230b5124d6f8571d53bf516b6d91b36594e240959f27b61116b",
+  "base": "b88bfff3be71e94a7669416fe9deb2d4c60cd80e",
+  "fingerprint": "d47d0dafb31eb5cda1aa6be318aaccbe8eaca44166860c2261cb36a89861060e",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Approved orange desktop sidebar, pale paws, white text and pink CTA/active caption on SK/EN; preserve layout and mobile navigation.",
+  "scopeEvidence": "Public HOME(SK/EN) and paid lead Aria visual and chat typography; mobile HOME dock geometry. No changes to forms, consent, tracking, puppy launcher or the customer app.",
   "context": {
-    "source": "mcp",
+    "source": "github-fallback",
     "project": "chvostikovo",
-    "snapshotSha": "69e6ef053417cec0292c25e994159203f6f49c63",
-    "route": "CHV-HERO",
+    "snapshotSha": "98c364500ef58aceb81af0e7da7d3f0d45bd84ec",
+    "route": "CHV-ARIA-WEB-CHAT",
+    "fallbackReason": "Mixed navigation/chat terms selected customer chat; confirmed website source and public web UX route in canonical documents.",
     "applied": [
       {
-        "reference": "QA-SCOPE-01 and public web release contract",
-        "decision": "Change only existing desktop sidebar chrome; preserve bilingual navigation, focus, forms and mobile dock."
+        "reference": "01-Chvostikovo/04-Web-stranky-a-UX.md and QA-SCOPE-01",
+        "decision": "Reuse the approved shared chat emphasis renderer and native HOME/paid browser fixtures; retain automatic exact-diff gates."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "bd4671316789f0ec9a8d602826705ef85057096063a0f7592fe41f79b264d729",
+      "digest": "1aebed0916ac1090305af7cdcc6878ed63aa107a5b0e57a1bb8eb84c1483e355",
       "status": "updated",
-      "approvedContract": "Desktop sidebar uses approved orange, white typography and pink CTA on both language routes.",
+      "approvedContract": "HOME larger head and borderless plum launcher; active mobile end chip follows the dock; HOME answers bold, paid answers unchanged; preserve white choices and restore thin tails.",
       "securityPreserved": true,
-      "evidence": "Computed styles verify single shape, visible SVG, mirrored tails and palettes on both launcher and chat, with existing touch target, overflow and CTA assertions.",
+      "evidence": "Existing candidate assertions inspect measured insets, rendered radii, painted colors, first-glyph seam layering and the completed chat.",
       "assertions": [
         {
-          "scenario": "Desktop sidebar color and geometry",
-          "before": "Desktop sidebar was cream with plum labels and an orange CTA.",
-          "after": "Check orange, white and rose from actual SK/EN computed style; keep all same-viewport and behavior checks."
+          "scenario": "Mobile HOME dock and launcher",
+          "before": "Active chip radius was fixed; Aria outline was white.",
+          "after": "Compare inset, corner radii and touch target at five widths; assert no SVG stroke, physical tail reach and no clipping."
+        },
+        {
+          "scenario": "Public Aria conversation",
+          "before": "HOME FAQ answers had no emphasis and in-chat tails were widened.",
+          "after": "Verify strong spans, white choices, paid puppy exception, and shared thin tails."
+        },
+        {
+          "scenario": "Paid lead speech near Ahoj",
+          "before": "Tail occupied the same paint layer as the greeting.",
+          "after": "Check actual first glyph box and tail painted behind the greeting, with a thin edge tail."
         }
       ],
       "retained": [
-        "Existing paid/TEST isolation, shared form, responsive geometry, keyboard, accessibility and tracking regressions."
+        "Original localized chat, CTA, analytics, color, all route and consent checks; no changes to the deployment gate.",
+        "Verified desktop orange-rail CSS and assertions remain from the current production base."
       ],
       "isolation": {
         "strategy": "fresh-context",
