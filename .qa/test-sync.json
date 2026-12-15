@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "a0e815fc846a61b4e6d192112217b5d75e395191",
-  "fingerprint": "5fbb0d1a9cc748ce90ff1f4b13e280e4c92ae096352310f6583b69e769e3dccc",
+  "fingerprint": "cd5f1c8ae47b89531beb9e05e6e148f8d459373778a63e4054cb2a8caf7d66e3",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "HOME SK/EN visual-only edit. Keep existing public form / runtime checks; CSS and About component are shared. No lead fields, behavior, text, endpoints, consent, attribution, campaign or app changes.",
+  "scopeEvidence": "HOME SK/EN visual edit and owner-authored About introduction. Keep existing public form / runtime checks; CSS and About component are shared. No lead fields, behavior, endpoints, consent, attribution, campaign or app changes. Only the About introduction text changes.",
   "context": {
     "source": "github-fallback",
     "fallbackReason": "Hive Mind returned no_route; checked current source and canonical release contract.",
@@ -21,7 +21,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "83d08e02f4521f2eac276a469de11a46317ab9e940da30ecb0820ee4cffd6048",
+      "digest": "7d8928c0edcfb98ca8c65b5bfc23935d45e6cbf1efd770390f10c684260480d7",
       "status": "updated",
       "approvedContract": "Only Home trust note, three Vizslas, admission cards and inline form surfaces change.",
       "securityPreserved": true,

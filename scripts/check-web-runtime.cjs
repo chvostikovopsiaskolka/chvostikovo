@@ -1303,7 +1303,7 @@ async function assertFirstVisitJourney(browser, engine) {
                 cards.length===5&&cards.every(card=>getComputedStyle(card).backgroundColor==='rgb(255, 253, 250)'&&getComputedStyle(card.querySelector('h3')).color==='rgb(147, 69, 0)')&&
                 inquiry.length===2&&inquiry.every(card=>getComputedStyle(card).backgroundColor==='rgba(255, 252, 248, 0.94)'&&getComputedStyle(card).boxShadow.includes('rgb(173, 82, 125)')&&getComputedStyle(card).borderTopColor==='rgba(0, 0, 0, 0)');
             })(),
-            centeredAbout:(()=>{const el=document.querySelector(en?'#about':'#o-nas'), intro=el.querySelector('[data-about-intro]'), text=el.querySelector('[data-about-expanded]'), trust=el.querySelector('[data-home-owner-trust]'), photo=el.querySelector('img');return !!intro&&!!trust&&getComputedStyle(intro).textAlign==='center'&&getComputedStyle(text).textAlign==='center'&&!!(intro.compareDocumentPosition(photo)&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(photo.compareDocumentPosition(text)&Node.DOCUMENT_POSITION_FOLLOWING)&&(!en||['four dogs','Chvostíkovo dog daycare'].every(t=>intro.textContent.includes(t)));})(),
+            centeredAbout:(()=>{const el=document.querySelector(en?'#about':'#o-nas'), intro=el.querySelector('[data-about-intro]'), text=el.querySelector('[data-about-expanded]'), trust=el.querySelector('[data-home-owner-trust]'), photo=el.querySelector('img');return !!intro&&!!trust&&getComputedStyle(intro).textAlign==='center'&&getComputedStyle(text).textAlign==='center'&&!!(intro.compareDocumentPosition(photo)&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(photo.compareDocumentPosition(text)&Node.DOCUMENT_POSITION_FOLLOWING)&&(!en||['four dogs','Chvostíkovo dog daycare','our second year'].every(t=>intro.textContent.includes(t)));})(),
             mobileFull,align,noOverflow:document.documentElement.scrollWidth<=innerWidth+2};
         },{en});
         if(Object.values(content).some(v=>!v))throw Error('Localized enrollment, semantic pricing H2 and daycare timeline '+route+' '+width+': '+JSON.stringify(content));
@@ -6674,7 +6674,7 @@ async function assertReviewCandidate(browser,engine){
                       !!(aboutIntro.compareDocumentPosition(photo)&Node.DOCUMENT_POSITION_FOLLOWING) && !!(photo.compareDocumentPosition(aboutText)&Node.DOCUMENT_POSITION_FOLLOWING) &&
                       aboutIntro.getBoundingClientRect().bottom<=photo.getBoundingClientRect().top+2 &&
                       photo.getBoundingClientRect().bottom<=aboutText.getBoundingClientRect().top+2 &&
-                      ['Adriana a Marek','írskych vlkodavov','weimarského stavača','ruského barzoja'].every(term=>aboutIntro.textContent.includes(term)) &&
+                      ['Adriana a Marek','írskych vlkodavov','weimarského stavača','ruského barzoja','už druhý rok'].every(term=>aboutIntro.textContent.includes(term)) &&
                       ['štyroch psíkov','Tak vznikla psia škôlka Chvostíkovo.'].every(term=>[...aboutIntro.querySelectorAll('strong')].some(s=>s.textContent===term)) &&
                       ['útulku','dočasnej opatere','druhom domove','zodpovednosť a pozornosť'].every(term=>[...aboutText.querySelectorAll('strong')].some(s=>s.textContent.includes(term))) &&
                       ['útulku','dočasnej opatere','druhom domove','zodpovednosť a pozornosť'].every(term=>aboutText.textContent.includes(term)) &&
