@@ -1,39 +1,50 @@
 {
   "version": 2,
-  "base": "a9679d76d7b57c255b3fad5b88fc3f4235668194",
-  "fingerprint": "0f5eddd151ff58e890cffa7270b32b2c96d5eb6654cbdafe1b36619428e51c74",
+  "base": "a9d8100c6a64b40f8f3163fefd0bbce4e18b291d",
+  "fingerprint": "abda8553fbceccb061ebe69df13e3bf7865351ece7018fb547d1346ae65ef10e",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Approved speech palette on HOME SK/EN and paid lead only; reuse the localized keyboard status on HOME; preserve chat logic, tracking and form behavior.",
+  "scopeEvidence": "Public HOME(SK/EN) and paid lead Aria visual and chat typography; mobile HOME dock geometry. No changes to forms, consent, tracking, puppy launcher or the customer app.",
   "context": {
-    "source": "mcp",
+    "source": "github-fallback",
     "project": "chvostikovo",
-    "snapshotSha": "59a74ee51756b2d70a44fc5d46f102aeccec5e5e",
+    "snapshotSha": "98c364500ef58aceb81af0e7da7d3f0d45bd84ec",
     "route": "CHV-ARIA-WEB-CHAT",
+    "fallbackReason": "Mixed navigation/chat terms selected customer chat; confirmed website source and public web UX route in canonical documents.",
     "applied": [
       {
-        "reference": "QA-SCOPE-01 and public web release contract",
-        "decision": "Use the existing bilingual Home and icon library. Paint only Home surfaces; retain card carousel, form boundaries, color contrast, campaign isolation and no form submissions in browser proof."
+        "reference": "01-Chvostikovo/04-Web-stranky-a-UX.md and QA-SCOPE-01",
+        "decision": "Reuse the approved shared chat emphasis renderer and native HOME/paid browser fixtures; retain automatic exact-diff gates."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "ad4a033959e1795f845e16ee58eb2be977ff809d2229fff5c82102824632a30c",
+      "digest": "e74de38deb823b812be4adf60b1b50b931b4ea1d09b02525d767dcd2b4b6a0f8",
       "status": "updated",
-      "approvedContract": "HOME single plum speech shape, paid light backing, mirrored pink visitor bubbles on lead and HOME.",
+      "approvedContract": "HOME larger head and borderless plum launcher; active mobile end chip follows the dock; HOME answers bold, paid answers unchanged; preserve white choices and restore thin tails.",
       "securityPreserved": true,
-      "evidence": "Computed styles verify single shape, visible SVG, mirrored tails and palettes on both launcher and chat, with existing touch target, overflow and CTA assertions.",
+      "evidence": "Existing candidate assertions inspect measured insets, rendered radii, painted colors, first-glyph seam layering and the completed chat.",
       "assertions": [
         {
-          "scenario": "Computed scope and geometry of public Aria bubbles",
-          "before": "HOME used white around a plum chip; paid backing was hidden and outgoing bubble was plum with a left tail.",
-          "after": "Verify single HOME shape at muzzle, visible paid backing, pink outgoing turns and right-pointing tail, preserving all behavior guards."
+          "scenario": "Mobile HOME dock and launcher",
+          "before": "Active chip radius was fixed; Aria outline was white.",
+          "after": "Compare inset, corner radii and touch target at five widths; assert no SVG stroke, physical tail reach and no clipping."
+        },
+        {
+          "scenario": "Public Aria conversation",
+          "before": "HOME FAQ answers had no emphasis and in-chat tails were widened.",
+          "after": "Verify strong spans, white choices, paid puppy exception, and shared thin tails."
+        },
+        {
+          "scenario": "Paid lead speech near Ahoj",
+          "before": "Tail occupied the same paint layer as the greeting.",
+          "after": "Check actual first glyph box and tail painted behind the greeting, with a thin edge tail."
         }
       ],
       "retained": [
-        "Existing paid/TEST isolation, shared form, responsive geometry, keyboard, accessibility and tracking regressions."
+        "Original localized chat, CTA, analytics, color, all route and consent checks; no changes to the deployment gate."
       ],
       "isolation": {
         "strategy": "fresh-context",

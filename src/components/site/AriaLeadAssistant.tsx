@@ -510,15 +510,21 @@ export function AriaLeadAssistant({
   // A single outline joins the rounded silhouette and the short mouth-side tail.
   const refinedTipX = Math.max(-20, Math.min(-6, tipX));
   const refinedTipY = Math.max(23, Math.min(sh - 23, tipY));
-  const refinedTop = refinedTipY - 5;
+  const slimPaidTail = priceOnlyLauncher;
+  const refinedTop = refinedTipY - (slimPaidTail ? 3 : 5);
   const refinedBottom = refinedTipY + 1;
   const refinedPath = [
     "M 19 .5",
     `H ${sw - 19} Q ${sw - .5} .5 ${sw - .5} 19`,
     `V ${sh - 19} Q ${sw - .5} ${sh - .5} ${sw - 19} ${sh - .5}`,
     `H 19 Q .5 ${sh - .5} .5 ${sh - 19}`,
-    `V ${refinedBottom} Q -5 ${refinedBottom + .3} ${refinedTipX} ${refinedBottom + .5}`,
-    `Q -4 ${refinedTop + 3} .5 ${refinedTop}`,
+    ...(slimPaidTail ? [
+      `V ${refinedBottom} C -.5 ${refinedBottom + 2} -7 ${refinedBottom + 2} ${refinedTipX} ${refinedBottom + 2}`,
+      `C -6 ${refinedBottom} .5 ${refinedTop + 1} .5 ${refinedTop}`,
+    ] : [
+      `V ${refinedBottom} Q -5 ${refinedBottom + .3} ${refinedTipX} ${refinedBottom + .5}`,
+      `Q -4 ${refinedTop + 3} .5 ${refinedTop}`,
+    ]),
     "V 19 Q .5 .5 19 .5 Z",
   ].join(" ");
   const speechPath = refinedBubbles ? refinedPath : guidedChatPreview ? stablePreviewSpeechPath :

@@ -192,7 +192,7 @@ body:has([data-paid-campaign-v2]) [data-aria-chat-lead] [data-aria-chat-requirem
   }
 }
 
-/* Only the external paid launcher. Restore the light shell and mirror the visitor’s wider tail. */
+/* Only the external paid launcher. Keep the light shell and use the shared thin conversation tails. */
 [data-paid-campaign-v2] [data-aria-price-only-launcher] [data-aria-chat-trigger] img {
   filter: contrast(1.1) saturate(1.05) drop-shadow(0 5px 8px rgb(34 18 27 / 32%));
 }
@@ -206,14 +206,13 @@ body:has([data-paid-campaign-v2]) [data-aria-chat-lead] [data-aria-chat-requirem
   min-height:36px; padding:5px 11px; background:#f5d8e9; color:#41253a; font-weight:600;
   box-shadow:inset 0 0 0 1px rgb(0 0 0 / 19%);
 }
-[data-paid-campaign-v2] [data-aria-price-only-launcher] [data-aria-price-label]::after {
-  left:auto; right:-6px; transform:scaleX(-1); bottom:0;
-  width:19px; height:14px;
-  clip-path:path("M 19 0 C 13 1 12 5 7 8 Q 3 10 0 11 Q 8 14 14 10 Q 19 7 19 4 Z");
+/* Anchor the tail to the lower-left seam, behind the greeting's first glyph. */
+[data-paid-campaign-v2].lead-brand-live [data-aria-price-only-launcher] [data-aria-bubble-greeting] {
+  isolation:isolate;
 }
-
 [data-paid-campaign-v2].lead-brand-live [data-aria-price-only-launcher] [data-aria-bubble-greeting]::after {
-  width:19px; height:14px; left:-6px;
-  clip-path:path("M 19 0 C 13 1 12 5 7 8 Q 3 10 0 11 Q 8 14 14 10 Q 19 7 19 4 Z");
+  z-index:-1;
+  left:-5px;
+  bottom:-1px;
 }
 [data-paid-campaign-v2] [data-aria-price-only-launcher] [data-aria-bubble-question="pricing"]:hover [data-aria-price-label] { background:#ebc5de; }
