@@ -93,7 +93,7 @@ function Index() {
         <About homeLayout />
         <HomeDaycareCare />
         <HomeDaycareDay />
-        <DaycarePhotoCarousel />
+        <DaycarePhotoCarousel fadeTrackEdges />
         <HomePuppyPerspective />
         <Requirements homeCards contactSource="home_requirements_interest" />
         <FriendshipApplication />

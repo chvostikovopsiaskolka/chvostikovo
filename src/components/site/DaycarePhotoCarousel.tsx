@@ -1,3 +1,4 @@
+import { usePhotoTrackEdges } from "./usePhotoTrackEdges";
 import { useEffect, useRef, useState } from "react";
 import { PhotoLightbox } from "./PhotoLightbox";
 import { DAYCARE_GALLERY_EXTRAS } from "@/content/site";
@@ -48,15 +49,17 @@ export const LEAD_REVIEW_GAP_PHOTOS = [
 
 const RESUME_DELAY = 2800;
 
-export function DaycarePhotoCarousel({ language = "sk", includeLeadHighlights = false }: {
+export function DaycarePhotoCarousel({ language = "sk", includeLeadHighlights = false, fadeTrackEdges = false }: {
   language?: "sk" | "en";
   includeLeadHighlights?: boolean;
+  fadeTrackEdges?: boolean;
 }) {
   const isEnglish = language === "en";
   const photos = includeLeadHighlights
     ? [...PHOTOS, ...LEAD_REVIEW_GAP_PHOTOS.filter(photo => !PHOTOS.some(existing => existing.src === photo.src))]
     : PHOTOS;
   const track = useRef<HTMLDivElement>(null);
+  usePhotoTrackEdges(track, fadeTrackEdges);
   const firstSet = useRef<HTMLDivElement>(null);
   const paused = useRef(false);
   const resumeTimer = useRef<number | null>(null);
@@ -103,6 +106,7 @@ export function DaycarePhotoCarousel({ language = "sk", includeLeadHighlights = 
     const el = track.current;
     if (!el) return;
 
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const speed = window.matchMedia("(max-width: 639px)").matches ? 22 : 28;
     let raf = 0;
     let last = 0;
@@ -116,7 +120,7 @@ export function DaycarePhotoCarousel({ language = "sk", includeLeadHighlights = 
       const dt = last === 0 ? 0 : Math.min((now - last) / 1000, 0.1);
       last = now;
 
-      if (!paused.current) {
+      if (!paused.current && !(fadeTrackEdges && reduced.matches)) {
         carry += speed * dt;
         const delta = Math.floor(carry);
 

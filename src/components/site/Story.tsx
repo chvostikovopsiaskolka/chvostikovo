@@ -268,7 +268,7 @@ export function Why() {
 function OwnerTrustMark() {
   return <svg data-home-trust-mark aria-hidden="true" focusable="false" viewBox="0 0 40 40">
     <path d="M17.3 34.6C11.3 28.9 5 21.6 4.4 15.6 3.6 8.9 7.4 4.6 12.7 4.1c4.2-.4 7.2 1.6 9.2 5.2 3.2-2.7 7-3.1 10.1-.9 3.2 2.2 4.3 5.9 3.8 9.2" fill="none" stroke="currentColor" strokeWidth="2.85" strokeLinecap="round" strokeLinejoin="round" />
-    <g transform="rotate(19 27 26)" fill="currentColor">
+    <g transform="translate(1 4.5) translate(27 26) scale(.83) translate(-27 -26) rotate(19 27 26)" fill="currentColor">
       <path d="M26 21c2 0 3.2 2.2 4.8 3.6 1.7 1.5 3.4 3.3 2.8 5.3-.6 2-2.6 2.4-4.3 1.8-1.1-.4-2.1-.9-3.3-.9s-2.2.5-3.3.9c-1.7.6-3.7.2-4.3-1.8-.6-2 1.1-3.8 2.8-5.3C22.8 23.2 24 21 26 21Z" />
       <ellipse cx="17.1" cy="21.4" rx="2.15" ry="3" transform="rotate(-27 17.1 21.4)" />
       <ellipse cx="22.1" cy="16.5" rx="2.35" ry="3.3" transform="rotate(-10 22.1 16.5)" />

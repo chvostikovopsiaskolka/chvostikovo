@@ -297,7 +297,7 @@ export function AriaPreviewPage() {
     setLeadModalOpen(true);
   }
 
-  const leadPhotoGallery = <div id="lead-photo-carousel" data-aria-lead-photos className="w-full scroll-mt-24 text-left"><DaycarePhotoCarousel includeLeadHighlights /></div>;
+  const leadPhotoGallery = <div id="lead-photo-carousel" data-aria-lead-photos className="w-full scroll-mt-24 text-left"><DaycarePhotoCarousel includeLeadHighlights fadeTrackEdges={isLiveLead} /></div>;
 
   const benefitsSection = (
         <section id="lead-benefits" className="relative overflow-hidden bg-card py-10 sm:py-14">
