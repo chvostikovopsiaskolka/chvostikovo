@@ -1,62 +1,67 @@
 {
   "version": 2,
-  "base": "b88bfff3be71e94a7669416fe9deb2d4c60cd80e",
-  "fingerprint": "d47d0dafb31eb5cda1aa6be318aaccbe8eaca44166860c2261cb36a89861060e",
+  "base": "7e03aeb8f5e6d8226cc03d556431f474f95b2a11",
+  "fingerprint": "5f33e3df92648095f955c174ece1a926ff750aeac86eafd9c0aafeefb3c5e8cb",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Public HOME(SK/EN) and paid lead Aria visual and chat typography; mobile HOME dock geometry. No changes to forms, consent, tracking, puppy launcher or the customer app.",
+  "scopeEvidence": "Existing public web selector and runtime route only; this policy candidate itself requires full Chromium/WebKit and form regression. No product files changed.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
-    "snapshotSha": "98c364500ef58aceb81af0e7da7d3f0d45bd84ec",
+    "snapshotSha": "dc63e1446dc277d4d2e04d4206c3fafe61df61f6",
     "route": "CHV-ARIA-WEB-CHAT",
-    "fallbackReason": "Mixed navigation/chat terms selected customer chat; confirmed website source and public web UX route in canonical documents.",
+    "fallbackReason": "Used exact production Git diff and the existing QA-SCOPE-01 and Chvostikovo release evidence to reproduce full fallback; no routing rules changed.",
     "applied": [
       {
         "reference": "01-Chvostikovo/04-Web-stranky-a-UX.md and QA-SCOPE-01",
-        "decision": "Reuse the approved shared chat emphasis renderer and native HOME/paid browser fixtures; retain automatic exact-diff gates."
+        "decision": "Retain all existing release checks and add a fail-closed classification only for a proven isolated HOME sidebar paint change."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "1aebed0916ac1090305af7cdcc6878ed63aa107a5b0e57a1bb8eb84c1483e355",
+      "digest": "637c9277bd6dfa5fc7deb93d799e2833637761d26db715793b9679ac7fad4d30",
       "status": "updated",
-      "approvedContract": "HOME larger head and borderless plum launcher; active mobile end chip follows the dock; HOME answers bold, paid answers unchanged; preserve white choices and restore thin tails.",
+      "approvedContract": "Use a bounded existing bilingual navigation suite only for provably isolated HOME sidebar paint.",
       "securityPreserved": true,
-      "evidence": "Existing candidate assertions inspect measured insets, rendered radii, painted colors, first-glyph seam layering and the completed chat.",
+      "evidence": "Run existing bilingual navigation alone for the sidebar scope; unknown, mixed and policy changes remain full.",
       "assertions": [
         {
-          "scenario": "Mobile HOME dock and launcher",
-          "before": "Active chip radius was fixed; Aria outline was white.",
-          "after": "Compare inset, corner radii and touch target at five widths; assert no SVG stroke, physical tail reach and no clipping."
-        },
-        {
-          "scenario": "Public Aria conversation",
-          "before": "HOME FAQ answers had no emphasis and in-chat tails were widened.",
-          "after": "Verify strong spans, white choices, paid puppy exception, and shared thin tails."
-        },
-        {
-          "scenario": "Paid lead speech near Ahoj",
-          "before": "Tail occupied the same paint layer as the greeting.",
-          "after": "Check actual first glyph box and tail painted behind the greeting, with a thin edge tail."
+          "scenario": "Run existing bilingual navigation alone for the sidebar scope",
+          "before": "Isolated HOME sidebar paint fell through to full.",
+          "after": "Isolated proven HOME sidebar paint selects HOME SK and EN, while mixed or unproven changes remain full."
         }
       ],
       "retained": [
-        "Original localized chat, CTA, analytics, color, all route and consent checks; no changes to the deployment gate.",
-        "Verified desktop orange-rail CSS and assertions remain from the current production base."
+        "Existing form, broad browser, analytics, consent and unknown-diff protections."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Each route and viewport uses fresh browser fixtures without external submission."
+        "evidence": "Reuses existing bilingual navigation fixture without changing any browser interactions."
       }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
-      "digest": "37500feebe10e83c3dc6d00e2dc1cca35057bc3bcba89611f0c3b3194b7fe9e9",
-      "status": "current",
-      "evidence": "Existing impact tests remain unchanged."
+      "digest": "0937b614fab6db1d6d06279f771f741ac02f7b7a0762cba847b97fb6e3b63fa6",
+      "status": "updated",
+      "approvedContract": "Use a bounded existing bilingual navigation suite only for provably isolated HOME sidebar paint.",
+      "securityPreserved": true,
+      "evidence": "Check isolated paint, shared CSS, stale receipt and additional consumer; unknown, mixed and policy changes remain full.",
+      "assertions": [
+        {
+          "scenario": "Check isolated paint, shared CSS, stale receipt and additional consumer",
+          "before": "Isolated HOME sidebar paint fell through to full.",
+          "after": "Isolated proven HOME sidebar paint selects HOME SK and EN, while mixed or unproven changes remain full."
+        }
+      ],
+      "retained": [
+        "Existing form, broad browser, analytics, consent and unknown-diff protections."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Reuses existing bilingual navigation fixture without changing any browser interactions."
+      }
     }
   ]
 }

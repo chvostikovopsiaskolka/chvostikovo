@@ -191,6 +191,43 @@ function reviewPortraitOnly(files,evidence){
     paths.every(p=>evidence.before.assets[p].hash!==evidence.after.assets[p].hash);
 }
 
+// Narrow visual-only scope: two observed static HOME imports, existing
+// desktop sidebar selectors and paint declarations only. Layout, behavior,
+// new selectors, and unknown dependencies stay on the standard full path.
+const homeSidebarCss='src/components/site/home-desktop-sidebar.css';
+const homeSidebarRoutes=['src/routes/en.dog-daycare-kosice.tsx','src/routes/index.tsx'];
+const homeSidebarReceipt='.qa/test-sync.json';
+function homeSidebarPaintOnly(before,after){
+  if(typeof before!=='string'||typeof after!=='string'||before===after)return false;
+  const approved=new Map([
+    ['[data-home-sidebar]', ['background-color','color','border-inline-end-color','--sidebar-orange','--sidebar-rose']],
+    ['.chv-sidebar-visit', ['background','background-color','color']],
+    ['[data-home-sidebar] [aria-current="location"] .chv-sidebar-caption',['color','background','background-color']],
+    ['.chv-sidebar-links',['color','border-inline-start-color']],
+    ['.chv-sidebar-links :is(a,button):hover, .chv-sidebar-branch:hover',['background-color']],
+    ['.chv-sidebar-phone',['color']], ['.chv-sidebar-address',['color']],
+    ['.chv-sidebar-logo',['background','background-color']],
+    ['.chv-sidebar-links a[data-sidebar-pricing]:not([aria-current="location"]) .chv-sidebar-caption',['color']],
+  ]);
+  let changed=0;
+  const normalize=source=>source.replace(/([^{}]+){([^{}]*)}/g,(all,selector,body)=>{
+    if(!approved.has(selector.trim()))return all;
+    return selector+'{'+body.replace(/([a-z-]+)\s*:\s*([^;{}]+);/g,(decl,key,value)=>{
+      const paint=/^(?:#[\da-fA-F]{3,8}|rgba?\([\d.\s,%/]+\)|var\(--sidebar-(?:orange|rose)\)|white|inherit|transparent)$/;
+      if(!approved.get(selector.trim()).includes(key)||!paint.test(value.trim()))return decl;
+      changed++;
+      return key+':<sidebar-paint>;';
+    })+'}';
+  });
+  return normalize(before)===normalize(after)&&changed>0;
+}
+function homeSidebarOnly(files,css){
+  const proof=css.homeSidebar;
+  return files.includes(homeSidebarCss)&&files.every(p=>p===homeSidebarCss||p===homeSidebarReceipt)&&
+    proof&&(!files.includes(homeSidebarReceipt)||proof.reviewed===true)&&
+    [proof.before,proof.after].every(x=>x?.consumers?.join('|')===homeSidebarRoutes.join('|')&&x.staticImports===true)&&
+    homeSidebarPaintOnly(proof.before.source,proof.after.source);
+}
 function selectScope(files, css={}) {
   if(modalScope(css.base,files,css.blobs))return 'lead-interest-modal';
   if(acceptanceScope(css.base,files,css.blobs))return 'lead-acceptance';
@@ -198,6 +235,7 @@ function selectScope(files, css={}) {
   if(paidPortraitOnly(files,css.portrait))return 'aria';
   if(reviewPortraitOnly(files,css.reviewPortrait))return 'reviews';
   if(publicContentOnly(files,css,contentFixtures))return 'content';
+  if(homeSidebarOnly(files,css))return 'home-sidebar';
   if(navigationOnly(files,css))return 'navigation';
   const scopedCss=files.includes('src/styles.css')&&scopedLeadCss(css.before,css.after);
   const greeting=files.includes('src/components/site/AriaGuidedChat.tsx')&&introCopyOnly(css.copyBefore,css.copyAfter);
@@ -208,7 +246,7 @@ function selectScope(files, css={}) {
 // stylesheet, missing before/after evidence, or CI change is not visual-only.
 function formChecksRequired(files, css={}) {
   const scope=selectScope(files,css);
-  if(scope==='content'||scope==='aria-visual')return false;
+  if(scope==='content'||scope==='aria-visual'||scope==='home-sidebar')return false;
   if(scope==='navigation'&&files.every(file=>file==='src/styles.css'||contentFixtures.has(file)))return false;
   if(scope==='aria'&&files.every(file=>file==='src/assets/aria-assistant-head-lead.webp'))return false;
   return true;
@@ -263,6 +301,19 @@ if(require.main===module){
         })),
       });
       css.reviewPortrait={before:snapshot(base),after:snapshot(head)};
+    }
+    if(files.includes(homeSidebarCss)&&files.every(p=>p===homeSidebarCss||p===homeSidebarReceipt)){
+      const snapshot=ref=>{
+        const consumerLines=execFileSync('git',['grep','--fixed-strings','--name-only','-e','home-desktop-sidebar',ref,'--','src','public','vite.config.ts','vite.config.pages.ts','package.json'],
+          {encoding:'utf8',maxBuffer:1024*1024}).trim().split('\n').map(l=>l.slice(ref.length+1)).sort();
+        return {consumers:consumerLines,staticImports:homeSidebarRoutes.every(p=>
+          read(p,ref).split('\n').filter(l=>l==='import "@/components/site/home-desktop-sidebar.css";').length===1),source:read(homeSidebarCss,ref)};
+      };
+      // The workflow also runs this gate independently; a stale, missing or
+      // unreviewed receipt can never be used to narrow a changed candidate.
+      const reviewed=!files.includes(homeSidebarReceipt)||JSON.parse(execFileSync(process.execPath,['scripts/qa-test-sync.mjs',base,head],
+        {encoding:'utf8',maxBuffer:1024*1024})).status==='pass';
+      css.homeSidebar={before:snapshot(base),after:snapshot(head),reviewed};
     }
     const scope=selectScope(files,css);
     console.error('QA-SCOPE-01 base='+base+' head='+head+' scope='+scope+' ('+files.length+' changed paths)');

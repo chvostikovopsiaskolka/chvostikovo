@@ -8,12 +8,12 @@ const bellaris = process.env.WEB_SITE === 'bellaris';
 const { ARIA_ROUTES } = require('./public-web-impact.cjs');
 const {readPublicContent}=require('./public-content-impact.cjs');
 const runtimeScope = process.env.WEB_RUNTIME_SCOPE || 'full';
-if(!['full','aria','aria-visual','navigation','content','reviews','lead-acceptance','lead-interest-modal','contact-preflight','conversion-preflight'].includes(runtimeScope)||bellaris&&runtimeScope!=='full')throw new Error('Invalid public web runtime scope');
+if(!['full','aria','aria-visual','navigation','home-sidebar','content','reviews','lead-acceptance','lead-interest-modal','contact-preflight','conversion-preflight'].includes(runtimeScope)||bellaris&&runtimeScope!=='full')throw new Error('Invalid public web runtime scope');
 const base = process.env.WEB_BASE_URL || (bellaris ? 'https://bellaris.sk' : 'https://chvostikovo.sk');
 const fullRoutes = bellaris ? ['/', '/cennik/', '/postup/'] : ['/', '/psia-skolka-kosice/', '/psia-skolka-pre-steniatka/', '/strazenie-psov-kosice/', '/en/dog-daycare-kosice/', '/test-aria/'];
 const urls = (runtimeScope === 'aria-visual' ? ['/psia-skolka-kosice/'] : runtimeScope === 'aria' ? ARIA_ROUTES : fullRoutes).map(route => new URL(route, base));
 const brandPreviewCandidate = new URL(base).hostname === '127.0.0.1';
-if(['aria-visual','navigation','content','reviews','lead-acceptance','lead-interest-modal','contact-preflight','conversion-preflight'].includes(runtimeScope)&&!brandPreviewCandidate)throw new Error('Visual assertions require a freshly built local candidate');
+if(['aria-visual','navigation','home-sidebar','content','reviews','lead-acceptance','lead-interest-modal','contact-preflight','conversion-preflight'].includes(runtimeScope)&&!brandPreviewCandidate)throw new Error('Visual assertions require a freshly built local candidate');
 const out = process.env.RUNTIME_REPORT_DIR || 'runtime-report';
 fs.mkdirSync(out, { recursive: true });
 const results = [];
@@ -4219,6 +4219,11 @@ async function assertReviewCandidate(browser,engine){
     }
     if(runtimeScope==='contact-preflight'){
       await assertContactPreflight(browser,engine);
+      continue;
+    }
+    if(runtimeScope==='home-sidebar'){
+      await assertBilingualNavigation(browser,engine,{navigationOnly:true});
+      results.push({engine,scope:'home-sidebar',status:'PASS'});
       continue;
     }
     if(runtimeScope==='navigation'){
