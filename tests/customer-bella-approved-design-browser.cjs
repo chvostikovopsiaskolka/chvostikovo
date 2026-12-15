@@ -252,9 +252,10 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.keyboard.press('Escape');
  await tr('#customerDesignModal').waitFor({state:'hidden',timeout:4500});
  if(dogs===1)assert(await dogPhoto.evaluate(n=>document.activeElement===n));
- assert.equal(await tr('[data-bellin-message-hours]').count(),0,'no staffing dot');
+ const availabilityDot=()=>tr('#customerMessagesV363>span:not(.customer-inbox-count-v363)').evaluate(el=>getComputedStyle(el,'::after').backgroundColor);
  assert.equal(await tr('#bellaOverviewMessages').getAttribute('aria-label'),'Napíšte nám správu');
  await page.evaluate(()=>{window.__calendarTestNowV442='2026-12-09T08:15:00Z';state.data.chat_staff_phone='+421 951 069 395';renderAll();});
+ assert.equal(await availabilityDot(),'rgb(69, 132, 92)');
  await tr('#customerMessagesV363').tap();
  await visible('#supportChatModalV52[data-bellin-aria-chat]');
  assert.equal(await tr('#supportChatTitleV52').innerText(),'Aria z Chvostíkova');
@@ -278,6 +279,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.evaluate(()=>{window.__calendarTestNowV442='2026-12-09T19:59:00Z';runCustomerHooks('afterRenderMessages')});
  assert.equal(await ariaPresence.innerText(),'Labky na klávesnici');
  await page.evaluate(()=>{window.__calendarTestNowV442='2026-12-09T20:00:00Z';runCustomerHooks('afterRenderMessages')});
+ assert.equal(await availabilityDot(),'rgb(145, 144, 152)');
  assert.equal(await ariaPresence.innerText(),'Momentálne oddychujem v peliešku');
  assert.match(await tr('#supportMessageThreadV52 [data-bellin-chat-welcome]').innerText(),/Momentálne tu nie som.*ráno.*ti veľmi rada odpíšem/);
  assert.equal(await tr('#supportMessageBodyV52').isEnabled(),true,'evening status never disables messages');

@@ -4566,24 +4566,27 @@ async function togglePushDirect(btn){
 
   function refreshBellinChatPresence(){
     clearTimeout(bellinChatPresenceTimer);
+    const minutes=overviewClock().minutes,daytime=minutes>=7*60&&minutes<21*60;
+    if(window.customerBellinBookingPreview?.()===true){
+      document.documentElement.dataset.bellinAvailable=String(daytime);
+      if(!document.hidden)bellinChatPresenceTimer=setTimeout(refreshBellinChatPresence,60025-Date.now()%60000);
+    }else delete document.documentElement.dataset.bellinAvailable;
     const modal=$('supportChatModalV52'),presence=$('bellinChatPresence');
     if(!presence)return;
     const enabled=modal?.hasAttribute('data-bellin-aria-chat');
     presence.hidden=!enabled;
     if(!enabled)return;
-    const minutes=overviewClock().minutes,daytime=minutes>=7*60&&minutes<21*60;
     const en=document.documentElement.lang==='en';
     const copy=daytime?(en?'Paws on the keyboard':'Labky na klávesnici')
       :(en?'I’m resting in my bed right now':'Momentálne oddychujem v peliešku');
     if(presence.textContent!==copy)presence.textContent=copy;
     presence.dataset.daytime=String(daytime);
-    document.documentElement.dataset.bellinAvailable=String(daytime);
     const welcome=$('supportMessageThreadV52')?.querySelector('[data-bellin-chat-welcome] p');
     if(welcome)welcome.textContent=bellinChatGreeting(daytime,en);
-    if(!modal.classList.contains('hidden')&&!document.hidden)
-      bellinChatPresenceTimer=setTimeout(refreshBellinChatPresence,60025-Date.now()%60000);
+
   }
   document.addEventListener('visibilitychange',refreshBellinChatPresence);
+  window.refreshBellinChatPresence=refreshBellinChatPresence;
 
   function renderSupportStaffAvatarV180(){
     const avatar=$('supportChatStaffAvatarV180');if(!avatar)return;

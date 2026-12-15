@@ -1619,6 +1619,7 @@
     drawBellinCutout(node);
   }
   function syncBellaOverviewMessage(){
+    window.refreshBellinChatPresence?.();
     const profile=byId('bookingDogProfile');
     const dual=profile?.classList.contains('dual-dog-v241');
     const hasPass=byId('designTicket')?.parentElement===profile;
