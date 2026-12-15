@@ -1,60 +1,56 @@
 {
   "version": 2,
-  "base": "da84e285fa88f17712b5cbe0546b91d5f625cb3e",
-  "fingerprint": "c76acd539178717b58c8674a3dd849bd021fc85bd7de10e8379635fc5bbb9cc9",
+  "base": "a0e815fc846a61b4e6d192112217b5d75e395191",
+  "fingerprint": "82e352423d4120908cc385cdbaac9b2acd345bf3fe68ea388643860606024eb6",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Approved paid-only campaign update. One existing inline form retained under FAQ, additional on-demand enrollment dialog reuses the same existing form, submit, consent and receipt. Preserve required browser/form CI because a shared route component and a real conversion surface are involved.",
+  "scopeEvidence": "HOME SK/EN visual-only edit. Keep existing public form / runtime checks; CSS and About component are shared. No lead fields, behavior, text, endpoints, consent, attribution, campaign or app changes.",
   "context": {
-    "source": "mcp",
+    "source": "github-fallback",
+    "fallbackReason": "Hive Mind returned no_route; checked current source and canonical release contract.",
     "project": "chvostikovo",
-    "snapshotSha": "d591e98810f3c4efcc6cef5198a37e59e64db629",
-    "route": "CHV-HERO",
+    "snapshotSha": "99584620bb710357109eef827dc6617e15e1147b",
+    "route": "no_route",
     "applied": [
       {
-        "reference": "QA-SCOPE-01 / CHV-HERO / paid lead and Aria approval",
-        "decision": "Use actual photos, signature CTA, existing FormDialog + LeadStepForm and close-focus contract. Preserve bottom Monty, original hero anchors, event attribution, pricing, review order, consent and noindex. No signup logic duplicated."
+        "reference": "QA-SCOPE-01 and public web release contract",
+        "decision": "Use the existing bilingual Home and icon library. Paint only Home surfaces; retain card carousel, form boundaries, color contrast, campaign isolation and no form submissions in browser proof."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "c518d652ca006858eda4a2738f08b2e0a36a9ef121a7edc5f7b113237c168048",
+      "digest": "07cbac66fb3b243a1c99d924bc5f5edd87865eaabdb22da040c1bb54ee9e5ae5",
       "status": "updated",
-      "approvedContract": "Approved paid hero and contact steps, locally scoped About/Aria treatment, and one optional real visit dialog with unchanged lead data contract.",
+      "approvedContract": "Only Home trust note, three Vizslas, admission cards and inline form surfaces change.",
       "securityPreserved": true,
-      "evidence": "Targeted geometry and exact copy assertions on the paid route, independent fixture checks direct visit contact, Escape focus restoration, existing inline form, proof sections, and both selected hues. No real form submission.",
+      "evidence": "Tested exact Pages candidate at 320/390/1280 with both engines for SK, EN and the unchanged campaign. Existing test retains copy, visual placement, liquid border, links and form checks.",
       "assertions": [
         {
-          "scenario": "Paid hero and intro",
-          "before": "Older headline and two mobile lines, mobile badges preceding photos, and left checklist.",
-          "after": "Three bigger headline lines on all sizes, actual photos before three aligned edge-to-edge badges, same signature CTA and centered explanatory copy without checkmarks."
+          "scenario": "Home decorative trust and image finish",
+          "before": "Trust paragraph has no mark; supervision cutout has extra brightness.",
+          "after": "Decorative paired heart and paw are hidden from assistive technology; only supervision cutout gets lower brightness and saturation."
         },
         {
-          "scenario": "Paid enrollment contact entry",
-          "before": "Compact plain steps without cutouts and without a direct optional enrollment dialog.",
-          "after": "Three existing cutouts sit above the headings, passage about adjustment and separate safeguard. Branded two-action row: native phone and existing two-step contact dialog. Check fields, close, focus and preserved inline form."
-        },
-        {
-          "scenario": "Chat palette and trust",
-          "before": "Aria greeting and inbound bubbles used the light shade and certificates were small on mobile.",
-          "after": "Light contrast text on plum assistant bubbles with same chat controls, user messages unchanged, readable owner copy and larger certificate images."
+          "scenario": "SK and EN Home admission and form surface",
+          "before": "White cards and neutral cream form.",
+          "after": "Five apricot cards with legible heading and pale rose inline forms with the existing border."
         }
       ],
       "retained": [
-        "Existing main SK/EN, both campaign review blocks, pricing, shop, native telephone, Aria dialog and ad entry, consent, attribution, verification of original paid and inline conversions."
+        "Existing enrollment, order, navigation, paid campaign, lead attribution, consent, form action and keyboard tests."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Existing per-route browser fixture mocks network, including conversion assertions. Added modal checks do not submit and verify closing restores focus."
+        "evidence": "Each route and viewport uses a fresh browser context with intercepted network and no submit."
       }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "37500feebe10e83c3dc6d00e2dc1cca35057bc3bcba89611f0c3b3194b7fe9e9",
       "status": "current",
-      "evidence": "Existing exact-diff public-web selection tests retained; campaign modifies shared route consumers and no scope guard is bypassed."
+      "evidence": "No change to the test selector or release checks."
     }
   ]
 }

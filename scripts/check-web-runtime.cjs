@@ -1282,7 +1282,7 @@ async function assertFirstVisitJourney(browser, engine) {
               return img.loading==='lazy'&&img.getAttribute('alt')&&img.width>0&&style.objectFit==='contain'&&
                 /^(?:50%|center) (?:100%|bottom)$/.test(style.objectPosition)&&Math.abs((r.left+r.right-h.left-h.right)/2)<2&&
                 h.top>=r.bottom-1&&h.top-r.bottom<=6&&getComputedStyle(paragraph).textAlign==='center'&&
-                !!paragraph.querySelector('strong')&&(index===1?style.filter==='none':/^brightness\(1\.1[14]\)$/.test(style.filter));
+                !!paragraph.querySelector('strong')&&(index===0?style.filter==='saturate(0.88) brightness(1.03)':index===1?style.filter==='none':style.filter==='brightness(1.14)');
             })&&(innerWidth<768||(()=>{const tops=[...care.querySelectorAll('li h3')].map(h=>h.getBoundingClientRect().top);return Math.max(...tops)-Math.min(...tops)<2;})()),
             timelineEmphasis:en||[...day.querySelectorAll('.daycare-day-copy')].every(box=>!!box.querySelector('strong')),
             mobileFinish:en||(
@@ -1295,6 +1295,14 @@ async function assertFirstVisitJourney(browser, engine) {
               care.querySelector('li:last-child p').textContent==='Počas dňa na vášho psíka dávame pozor. Ak sa niečo stane alebo si všimneme niečo nezvyčajné, hneď vám zavoláme.'&&
               document.querySelectorAll('#o-nas [data-home-owner-trust]').length===1)&&
               !document.querySelector((en?'#about':'#o-nas')+' [data-hero-benefits]'),
+            homeTrustSurfaces:(()=>{
+              const mark=document.querySelector('[data-home-owner-trust] [data-home-trust-mark]');
+              const cards=[...document.querySelectorAll((en?'#requirements':'#podmienky')+' [role="region"] > article')];
+              const inquiry=[...document.querySelectorAll('[data-home-inquiry-card]')];
+              return mark?.getAttribute('aria-hidden')==='true'&&mark.querySelectorAll('svg').length===2&&
+                cards.length===5&&cards.every(card=>getComputedStyle(card).backgroundColor==='rgb(255, 247, 238)'&&getComputedStyle(card.querySelector('h3')).color==='rgb(147, 69, 0)')&&
+                inquiry.length===2&&inquiry.every(card=>getComputedStyle(card).backgroundColor==='rgb(255, 243, 248)'&&parseFloat(getComputedStyle(card).borderTopWidth)>=1.4);
+            })(),
             centeredAbout:(()=>{const el=document.querySelector(en?'#about':'#o-nas'), intro=el.querySelector('[data-about-intro]'), text=el.querySelector('[data-about-expanded]'), trust=el.querySelector('[data-home-owner-trust]'), photo=el.querySelector('img');return !!intro&&!!trust&&getComputedStyle(intro).textAlign==='center'&&getComputedStyle(text).textAlign==='center'&&!!(intro.compareDocumentPosition(photo)&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(photo.compareDocumentPosition(text)&Node.DOCUMENT_POSITION_FOLLOWING)&&(!en||['four dogs','Chvostíkovo dog daycare'].every(t=>intro.textContent.includes(t)));})(),
             mobileFull,align,noOverflow:document.documentElement.scrollWidth<=innerWidth+2};
         },{en});
@@ -6779,7 +6787,7 @@ async function assertReviewCandidate(browser,engine){
                       const monty=document.querySelector('#informujte-sa [data-monty-contact="home-contact"]');
                       return el.classList.contains('form-liquid-surface') &&
                         style.backdropFilter.includes('blur') &&
-                        style.backgroundColor === 'rgba(255, 252, 248, 0.94)' &&
+                        style.backgroundColor === 'rgb(255, 243, 248)' &&
                         parseFloat(style.borderTopWidth)>=1.4 &&
                         links.length===1 && monty?.contains(links[0]) && !el.contains(links[0]) &&
                         [...links].every(link=>link.getAttribute('href')==='tel:+421951069395'&&link.getBoundingClientRect().height>=44);

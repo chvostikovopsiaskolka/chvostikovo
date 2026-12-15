@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BookOpen, Check } from "lucide-react";
+import { BookOpen, Check, Heart, PawPrint } from "lucide-react";
 import { FormDialog } from "./FormDialog";
 import { Collapse } from "./Collapse";
 import { ContextFaq } from "./ContextFaq";
@@ -265,6 +265,10 @@ export function Why() {
   );
 }
 
+function OwnerTrustMark() {
+  return <span data-home-trust-mark aria-hidden="true"><Heart /><PawPrint /></span>;
+}
+
 export function About({ language = "sk", homeLayout = false }: { language?: "sk" | "en"; homeLayout?: boolean }) {
   const isEnglish = language === "en";
 
@@ -324,11 +328,11 @@ export function About({ language = "sk", homeLayout = false }: { language?: "sk"
               {isEnglish ? <>
                 <p>We have <strong className="font-extrabold text-forest">years of experience working with dogs</strong>. We’ve <strong className="font-extrabold text-forest">worked at a shelter</strong>, <strong className="font-extrabold text-forest">fostered dogs</strong> and raised our own. We’ve learned how dogs communicate in a group and when they need a quiet moment instead of more play. <strong className="font-extrabold text-forest">Safety, wellbeing and individual attention</strong> come first.</p>
                 <p>Chvostíkovo is more than somewhere for your dog to wait while you’re at work. We want them to feel at home here. We give every dog <strong className="font-extrabold text-forest">the same care and attention</strong> we give our own.</p>
-                <p data-home-owner-trust className="rounded-2xl border border-[#e7c8da] bg-[#fff4f8] px-4 py-4 text-forest sm:px-6"><strong className="font-extrabold">We know it isn’t easy to leave your dog with someone else.</strong> We want you to head to work knowing your dog is in good hands.</p>
+                <p data-home-owner-trust className="rounded-2xl border border-[#e7c8da] bg-[#fff4f8] px-4 py-4 text-forest sm:px-6"><OwnerTrustMark /><strong className="font-extrabold">We know it isn’t easy to leave your dog with someone else.</strong> We want you to head to work knowing your dog is in good hands.</p>
               </> : <>
               <p>Máme za sebou <strong className="font-extrabold text-forest">roky práce so psami</strong>. <strong className="font-extrabold text-forest">Pracovali sme v útulku</strong>, starali sme sa o psov v <strong className="font-extrabold text-forest">dočasnej opatere</strong> a vychovávame vlastných psíkov. Tieto skúsenosti nás naučili všímať si, ako psy medzi sebou komunikujú, ako sa cítia v skupine a kedy im viac než hra prospeje chvíľa pokoja. Preto sú u nás <strong className="font-extrabold text-forest">bezpečie, pohoda a individuálny prístup</strong> na prvom mieste.</p>
               <p>Chvostíkovo pre nás nie je len miesto, kde psík počká, kým skončíte v práci. Chceme, aby sa tu cítil ako v <strong className="font-extrabold text-forest">druhom domove</strong>. Každému psíkovi venujeme rovnakú <strong className="font-extrabold text-forest">zodpovednosť a pozornosť</strong> ako tým našim.</p>
-              <p data-home-owner-trust className="rounded-2xl border border-[#e7c8da] bg-[#fff4f8] px-4 py-4 text-forest sm:px-6"><strong className="font-extrabold">Vieme, že zveriť svojho psíka niekomu inému nie je len tak.</strong> Chceme, aby ste od nás odchádzali do práce s pokojom a vedeli, že je oňho dobre postarané.</p></>}
+              <p data-home-owner-trust className="rounded-2xl border border-[#e7c8da] bg-[#fff4f8] px-4 py-4 text-forest sm:px-6"><OwnerTrustMark /><strong className="font-extrabold">Vieme, že zveriť svojho psíka niekomu inému nie je len tak.</strong> Chceme, aby ste od nás odchádzali do práce s pokojom a vedeli, že je oňho dobre postarané.</p></>}
             </div>
           ) : (
           <div className="mt-5 space-y-4 text-forest/85">

@@ -62,8 +62,8 @@
   object-fit:contain;
   object-position:center bottom;
 }
-[data-home-care-points] li:is(:first-child,:last-child) [data-home-care-photo] {
-  filter:brightness(1.11);
+[data-home-care-points] li:first-child [data-home-care-photo] {
+  filter:saturate(.88) brightness(1.03);
 }
 [data-home-care-points] li:last-child [data-home-care-photo] { filter:brightness(1.14); }
 [data-home-care-points] h3 {
