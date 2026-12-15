@@ -13,7 +13,7 @@ export function usePhotoTrackEdges(track: RefObject<HTMLDivElement | null>, enab
       const left = max > 2 && x > 2;
       const right = max > 2 && x < max - 2;
       const next = left ? (right ? "both" : "left") : (right ? "right" : "");
-      if (next && el.dataset.photoEdges !== next) el.dataset.photoEdges = next;
+      if (next && el.dataset['photoEdges'] !== next) el.dataset['photoEdges'] = next;
       if (!next && el.hasAttribute("data-photo-edges")) el.removeAttribute("data-photo-edges");
     };
     const queue = () => { if (!frame) frame = requestAnimationFrame(sync); };
