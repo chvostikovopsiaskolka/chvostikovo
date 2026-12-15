@@ -1,7 +1,7 @@
 {
   "version": 2,
-  "base": "a9679d76d7b57c255b3fad5b88fc3f4235668194",
-  "fingerprint": "f319b5bcfda4fa72cdd83882fdb0fc93a10a84b4787113efc838b5cea2d31eee",
+  "base": "a9d8100c6a64b40f8f3163fefd0bbce4e18b291d",
+  "fingerprint": "83315f3934e39230b5124d6f8571d53bf516b6d91b36594e240959f27b61116b",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Approved orange desktop sidebar, pale paws, white text and pink CTA/active caption on SK/EN; preserve layout and mobile navigation.",
@@ -20,7 +20,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "12adb2c86befa0a4c6fa4ceac116bec48af906121a3ff26997ba130ade4a82e4",
+      "digest": "bd4671316789f0ec9a8d602826705ef85057096063a0f7592fe41f79b264d729",
       "status": "updated",
       "approvedContract": "Desktop sidebar uses approved orange, white typography and pink CTA on both language routes.",
       "securityPreserved": true,
