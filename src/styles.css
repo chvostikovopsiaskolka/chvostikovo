@@ -2816,11 +2816,41 @@ html:has(:is([data-home-sidebar-layout],[data-paid-campaign-v2])) :is([data-visi
 }
 .home-aria-head{width:63px;height:63px;position:relative;z-index:1;flex:none;border:0;background:none}
 .home-aria-head img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 7px rgb(34 18 27 / 33%))}
-.home-aria-bubble{position:relative;isolation:isolate;min-height:51px;margin-inline-start:-3px;padding:8px 11px;background:none;border:0;color:#382531;font-size:13px;font-weight:650;white-space:nowrap}
-.home-aria-bubble svg{position:absolute;inset:1px auto 1px -11px;width:calc(100% + 11px);height:calc(100% - 2px);z-index:-1;overflow:visible;pointer-events:none;filter:drop-shadow(0 6px 9px rgb(34 18 27 / 32%))}
-.home-aria-bubble path{fill:#fff;stroke:#231d22}
-.home-aria-greeting{display:block;border-radius:13px;background:#763654;color:#fff;padding:6px 9px}
-[data-aria-chat-home] [data-aria-intro-bubble]{background:#763654;color:#fff}
+/* Keep the launcher a single speech shape; its lower-left tip sits beside the muzzle. */
+.home-aria-bubble{position:relative;isolation:isolate;min-height:44px;margin-inline-start:-6px;padding:8px 11px;background:none;border:0;color:#fff;font-size:13px;font-weight:650;white-space:nowrap;transform:translateY(-5px)}
+.home-aria-bubble svg{position:absolute;inset:2px auto 2px -10px;width:calc(100% + 10px);height:calc(100% - 4px);z-index:-1;overflow:visible;pointer-events:none;filter:drop-shadow(0 5px 8px rgb(34 18 27 / 29%))}
+.home-aria-bubble path{fill:#763654;stroke:#fff;stroke-width:1}
+.home-aria-greeting{display:block;color:inherit;padding-inline:5px}
+
+/* Public HOME and paid campaign only, including their portaled conversations. */
+[data-aria-chat-home],
+body:has([data-paid-campaign-v2]) [data-aria-chat-lead] {
+  --aria-message-fill:#763654;
+  --aria-question-fill:#f5d8e9;
+  --aria-question-ink:#41253a;
+}
+[data-aria-chat-home][data-aria-refined-bubbles],
+body:has([data-paid-campaign-v2]) [data-aria-chat-lead][data-aria-refined-bubbles] {
+  --aria-message-fill:#763654;
+  --aria-question-fill:#f5d8e9;
+}
+[data-aria-chat-home] :is([data-aria-intro-bubble],[data-aria-chat-turn="aria"] > [data-aria-turn-bubble]) {
+  color:#fff;
+}
+:is([data-aria-chat-home],body:has([data-paid-campaign-v2]) [data-aria-chat-lead]) [data-aria-chat-turn="person"] > [data-aria-turn-bubble] {
+  background:var(--aria-question-fill); color:var(--aria-question-ink);
+}
+[data-aria-chat-home] :is([data-aria-composing],[data-aria-intro-composing]) span,
+[data-aria-chat-home] [data-aria-turn-bubble][data-aria-typing="true"] span[aria-hidden="true"].align-middle { background-color:#fff; }
+:is([data-aria-chat-home],body:has([data-paid-campaign-v2]) [data-aria-chat-lead])
+  :is([data-aria-intro-bubble],[data-aria-turn-bubble])::after {
+  width:19px;height:14px;left:-6px;
+  clip-path:path("M 19 0 C 13 1 12 5 7 8 Q 3 10 0 11 Q 8 14 14 10 Q 19 7 19 4 Z");
+}
+:is([data-aria-chat-home],body:has([data-paid-campaign-v2]) [data-aria-chat-lead])
+  [data-aria-chat-turn="person"] > [data-aria-turn-bubble]::after {
+  left:auto;right:-6px;transform:scaleX(-1);
+}
 [data-home-aria] button:focus-visible{outline:2px solid #763654;outline-offset:3px;border-radius:20px}
 body:has([data-state="open"][role="dialog"]) [data-home-aria]{visibility:hidden}
 @media(max-width:1023px){

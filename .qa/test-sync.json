@@ -1,41 +1,35 @@
 {
   "version": 2,
-  "base": "7717281cf0f927d84d42e77b197bd8a72c44a6c5",
-  "fingerprint": "e99f68b52da7b11a2f958a4b42eaeb37a9b17a0ef673a6427a3f0563b7ddc2d6",
+  "base": "a9679d76d7b57c255b3fad5b88fc3f4235668194",
+  "fingerprint": "0f5eddd151ff58e890cffa7270b32b2c96d5eb6654cbdafe1b36619428e51c74",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Restore paid speech greeting and price-only choice; reuse animated guided chat with six HOME SK/EN questions and original consented form flows.",
+  "scopeEvidence": "Approved speech palette on HOME SK/EN and paid lead only; reuse the localized keyboard status on HOME; preserve chat logic, tracking and form behavior.",
   "context": {
-    "source": "github-fallback",
-    "fallbackReason": "Hive Mind matched CHV-MESSAGES and app branch from word chat; public HOME and campaign contract on main supersedes incorrect PWA route.",
+    "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "5b186bff2a1a2d2a189ff67ee5a90a8ee0cff531",
-    "route": "no_route",
+    "snapshotSha": "59a74ee51756b2d70a44fc5d46f102aeccec5e5e",
+    "route": "CHV-ARIA-WEB-CHAT",
     "applied": [
       {
         "reference": "QA-SCOPE-01 and public web release contract",
-        "decision": "Reuse existing AriaGuidedChat; backend allowlist requires existing home_faq_contact source; no narrowing shared chat/form runtime."
+        "decision": "Use the existing bilingual Home and icon library. Paint only Home surfaces; retain card carousel, form boundaries, color contrast, campaign isolation and no form submissions in browser proof."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "743f402d1325dbb58865238ba049ccc8725a3126b49698a8de6353dda5fded49",
+      "digest": "ad4a033959e1795f845e16ee58eb2be977ff809d2229fff5c82102824632a30c",
       "status": "updated",
-      "approvedContract": "Keep form and consent boundaries, render the full guided chat on HOME and restore the paid greeting without other exterior questions.",
+      "approvedContract": "HOME single plum speech shape, paid light backing, mirrored pink visitor bubbles on lead and HOME.",
       "securityPreserved": true,
-      "evidence": "Browser guards exercise the six suggestions, bilingual typing, footer CTAs, FAQ form, pricing click tracking, viewport and existing paid chat isolation.",
+      "evidence": "Computed styles verify single shape, visible SVG, mirrored tails and palettes on both launcher and chat, with existing touch target, overflow and CTA assertions.",
       "assertions": [
         {
-          "scenario": "Aria welcome and actionable guided chat",
-          "before": "HOME opened an answer list; paid showed only an exterior price question with no welcome.",
-          "after": "HOME opens the shared chat with greeting, six choices and CTAs; paid renders welcome and price as the only exterior next step."
-        },
-        {
-          "scenario": "Paid and TEST static portrait fixture",
-          "before": "Main paid route asserted empty greeting while TEST retained its original greeting.",
-          "after": "Main paid route requires restored exact greeting; TEST retains its original greeting and both question choices."
+          "scenario": "Computed scope and geometry of public Aria bubbles",
+          "before": "HOME used white around a plum chip; paid backing was hidden and outgoing bubble was plum with a left tail.",
+          "after": "Verify single HOME shape at muzzle, visible paid backing, pink outgoing turns and right-pointing tail, preserving all behavior guards."
         }
       ],
       "retained": [

@@ -192,7 +192,7 @@ body:has([data-paid-campaign-v2]) [data-aria-chat-lead] [data-aria-chat-requirem
   }
 }
 
-/* Only the external paid launcher. Use the same lower-left silhouette as the chat messages. */
+/* Only the external paid launcher. Restore the light shell and mirror the visitor’s wider tail. */
 [data-paid-campaign-v2] [data-aria-price-only-launcher] [data-aria-chat-trigger] img {
   filter: contrast(1.1) saturate(1.05) drop-shadow(0 5px 8px rgb(34 18 27 / 32%));
 }
@@ -200,12 +200,20 @@ body:has([data-paid-campaign-v2]) [data-aria-chat-lead] [data-aria-chat-requirem
   -webkit-backdrop-filter:none; backdrop-filter:none;
   filter: drop-shadow(0 5px 9px rgb(34 18 27 / 19%));
 }
-[data-paid-campaign-v2] [data-aria-price-only-launcher] [data-aria-speech] > svg { visibility:hidden; }
+[data-paid-campaign-v2] [data-aria-price-only-launcher] [data-aria-speech] > svg { visibility:visible; }
 [data-paid-campaign-v2] [data-aria-price-only-launcher] [data-aria-bubble-choices] { margin-top:0; }
 [data-paid-campaign-v2] [data-aria-price-only-launcher] [data-aria-price-label] {
-  min-height:36px; padding:5px 11px; background:#763654; color:#fff; font-weight:600;
+  min-height:36px; padding:5px 11px; background:#f5d8e9; color:#41253a; font-weight:600;
   box-shadow:inset 0 0 0 1px rgb(0 0 0 / 19%);
 }
 [data-paid-campaign-v2] [data-aria-price-only-launcher] [data-aria-price-label]::after {
-  left:-5px; right:auto; transform:none; bottom:0;
+  left:auto; right:-6px; transform:scaleX(-1); bottom:0;
+  width:19px; height:14px;
+  clip-path:path("M 19 0 C 13 1 12 5 7 8 Q 3 10 0 11 Q 8 14 14 10 Q 19 7 19 4 Z");
 }
+
+[data-paid-campaign-v2].lead-brand-live [data-aria-price-only-launcher] [data-aria-bubble-greeting]::after {
+  width:19px; height:14px; left:-6px;
+  clip-path:path("M 19 0 C 13 1 12 5 7 8 Q 3 10 0 11 Q 8 14 14 10 Q 19 7 19 4 Z");
+}
+[data-paid-campaign-v2] [data-aria-price-only-launcher] [data-aria-bubble-question="pricing"]:hover [data-aria-price-label] { background:#ebc5de; }
