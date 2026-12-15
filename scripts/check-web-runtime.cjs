@@ -2589,9 +2589,7 @@ async function assertApplicationPreview(page,en) {
   await activateFixtureControl(toggle);
   await form.locator('[name="vek"]').waitFor({state:'visible'});
   if(await name.inputValue()!=='Fixture'||await breed.inputValue()!=='Labrador'||await form.locator('[name="pes"]').count()!==1)throw new Error('Expanding lost preview data or duplicated fields');
-  await activateFixtureControl(toggle);
-  await form.locator('[name="vek"]').waitFor({state:'hidden'});
-  if(!await name.isVisible()||await name.inputValue()!=='Fixture'||await form.locator('[name="meno"]').isVisible())throw new Error('Collapsing lost preview data or exposed owner step');
+  if(await toggle.isVisible()||!await form.locator('[name="vek"]').isVisible()||!await name.isVisible()||await name.inputValue()!=='Fixture'||await form.locator('[name="meno"]').isVisible())throw new Error('Expanded application must stay open without a collapse CTA and preserve preview data');
   await name.fill('');await breed.fill('');
   console.log('PASS application preview '+(en?'EN':'SK'));
 }
@@ -6956,9 +6954,8 @@ async function assertReviewCandidate(browser,engine){
               await application.locator('input[name="pes"]').waitFor({state:'visible',timeout:5000});
               if(await owner.isVisible() || !await application.getByRole('radio',{name:'Fena',exact:true}).count() || await page.getByRole('dialog').count()) throw new Error('Inline application did not open dog step');
               if(brandPreviewCandidate)await assertApplicationDogLayout(application,engine,'inline');
-              await activateFixtureControl(toggle);
-              await application.locator('input[name="vek"]').waitFor({state:'hidden',timeout:5000});
-              if(await owner.isVisible()) throw new Error('Inline application collapse exposed owner step');
+              if(await toggle.isVisible()||!await application.locator('input[name="vek"]').isVisible()||await owner.isVisible())
+                throw new Error('Expanded application must keep its dog step without a collapse control');
               await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
             }
             await page.setViewportSize({ width: 390, height: 844 });
@@ -7167,13 +7164,12 @@ async function assertReviewCandidate(browser,engine){
               // Verify the real inline registration, not a second form or modal.
               const application=page.locator('[data-home-friendship-form]');
               const toggle=application.locator('#home-friendship-application');
-              await activateFixtureControl(toggle);
-              await application.locator('input[name="pes"]').waitFor({state:'visible',timeout:5000});
+              if(await toggle.isVisible()) await activateFixtureControl(toggle);
+              await application.locator('input[name="vek"]').waitFor({state:'visible',timeout:5000});
               if(!await application.locator('input[name="pes"]').isVisible() || await application.locator('[data-lead-step-form]').count() || await modalDialogsOutsideNotice(page).count() || await page.locator('[data-form-dialog]').count()) throw new Error('Friendship must expand the existing application in-place');
               const fits=await application.evaluate(el=>{const b=el.getBoundingClientRect();return b.width<=innerWidth-16 && el.scrollWidth<=el.clientWidth+2 && (innerWidth<1024 || b.width>=800);});
               if(!fits)throw new Error('Inline application responsive width incorrect');
-              await activateFixtureControl(toggle);
-              await application.locator('input[name="vek"]').waitFor({state:'hidden',timeout:5000});
+              if(await toggle.isVisible()||!await application.locator('input[name="vek"]').isVisible()) throw Error('Application must remain expanded');
             }
           }
           if (observeHomeResize) {

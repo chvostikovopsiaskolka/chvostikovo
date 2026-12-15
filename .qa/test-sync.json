@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "bfd62f91765969ac980b0410e168b6fd5dc8adfe",
-  "fingerprint": "c1021bd1a69debab81faaec424fd779146765a57104d965cf630b41c0651eceb",
+  "fingerprint": "c2df3a71dd983e381a543f7f3a166835cec0225a9f4a8b2e9645ebeb457da11e",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Approved public HOME SK/EN Aria and click sources, single paid launcher, frosted visit cards, taxi layering, navigation emphasis and one-way open application. Existing marketing forms and reviews remain intact.",
@@ -21,7 +21,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "031a09a8a0e8ffd9ea31a2a99c421c0632f1379daad88c503212e061653e3e4a",
+      "digest": "0fefc093ad0aba1c483bcef9011809340b8edae03ee9b5234b6a16c8dd18c3b2",
       "status": "updated",
       "approvedContract": "Paid launcher has just one pricing choice; HOME Aria has six questions with scoped SK/EN instrumentation.",
       "securityPreserved": true,
@@ -31,6 +31,11 @@
           "scenario": "Paid and Home Aria",
           "before": "Paid greeting and requirements were outside the chat; HOME did not have a launcher.",
           "after": "Only paid price is outside; the full chat and bilingual HOME opening, six choices and analytics are exercised."
+        },
+        {
+          "scenario": "One-way application expansion",
+          "before": "The fixture expanded and then activated the secondary collapse CTA.",
+          "after": "Initial partial form still cannot submit; expands with intact values and no collapse CTA or exposed owner step."
         }
       ],
       "retained": [
