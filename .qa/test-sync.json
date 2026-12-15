@@ -1,7 +1,7 @@
 {
   "version": 2,
-  "base": "a9d8100c6a64b40f8f3163fefd0bbce4e18b291d",
-  "fingerprint": "abda8553fbceccb061ebe69df13e3bf7865351ece7018fb547d1346ae65ef10e",
+  "base": "b88bfff3be71e94a7669416fe9deb2d4c60cd80e",
+  "fingerprint": "091298a116807215b2af1722453958f569716e3fa0f66fd654ecbd43b64b600a",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Public HOME(SK/EN) and paid lead Aria visual and chat typography; mobile HOME dock geometry. No changes to forms, consent, tracking, puppy launcher or the customer app.",
@@ -21,7 +21,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "e74de38deb823b812be4adf60b1b50b931b4ea1d09b02525d767dcd2b4b6a0f8",
+      "digest": "1aebed0916ac1090305af7cdcc6878ed63aa107a5b0e57a1bb8eb84c1483e355",
       "status": "updated",
       "approvedContract": "HOME larger head and borderless plum launcher; active mobile end chip follows the dock; HOME answers bold, paid answers unchanged; preserve white choices and restore thin tails.",
       "securityPreserved": true,
@@ -44,7 +44,8 @@
         }
       ],
       "retained": [
-        "Original localized chat, CTA, analytics, color, all route and consent checks; no changes to the deployment gate."
+        "Original localized chat, CTA, analytics, color, all route and consent checks; no changes to the deployment gate.",
+        "Verified desktop orange-rail CSS and assertions remain from the current production base."
       ],
       "isolation": {
         "strategy": "fresh-context",
