@@ -3153,7 +3153,7 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
           topics[0]?.textContent==='Čo je psia škôlka?'&&topics[1]?.textContent==='Ako prihlásiť psíka'&&
           [...nav.querySelectorAll('ul[aria-label="Produkty"] a')].map(e=>e.getAttribute('href')).join('|')==='/stojan-na-misky-pre-psa|/target-na-cvicenie-pre-psov'&&
           lang.height<=36&&phone?.getAttribute('href')==='tel:+421951069395'&&
-          getComputedStyle(button).backgroundColor==='rgb(255, 164, 20)'&&parseFloat(getComputedStyle(topics[0]).fontSize)>=14&&
+          getComputedStyle(button).backgroundColor==='rgb(255, 164, 20)'&&parseFloat(getComputedStyle(topics[0]).fontSize)===16&&
           map?.textContent.trim()==='Poľská 6, Košice'&&map.getAttribute('href')==='https://maps.app.goo.gl/xRzZ8fC3fT8MCzeM7?g_st=ic'&&
           phone.getBoundingClientRect().bottom<=map.getBoundingClientRect().top+1&&map.getBoundingClientRect().bottom<=logo.getBoundingClientRect().top+1;
       });
