@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "a0e815fc846a61b4e6d192112217b5d75e395191",
-  "fingerprint": "2ccd4d87f85aff8ed4067dacf5a8bccd8539578d99812665e6215ec057af2f07",
+  "fingerprint": "59acab02cb91291e6138ea68cfda9732b46fff697888977642ccf9ef518dbdc2",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "HOME SK/EN visual edit and owner-authored About introductions on HOME and paid lead. Keep existing public form / runtime checks; CSS and About component are shared. No lead fields, behavior, endpoints, consent, attribution or app changes. On the paid campaign, only the About introduction text changes; TEST excluded.",
@@ -21,7 +21,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "10ed02843330dce6e152980226bd192c7ada2636384083f4ccfc83fc9fd45bd4",
+      "digest": "62faa3efcc7743e978730a8a3116df5bfe361c31317ac06aa2e88d55c51b05d9",
       "status": "updated",
       "approvedContract": "Home trust note, three Vizslas, admission cards/form surfaces and About intros on HOME SK/EN and paid lead.",
       "securityPreserved": true,

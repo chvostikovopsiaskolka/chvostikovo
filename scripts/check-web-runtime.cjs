@@ -6675,7 +6675,7 @@ async function assertReviewCandidate(browser,engine){
                       aboutIntro.getBoundingClientRect().bottom<=photo.getBoundingClientRect().top+2 &&
                       photo.getBoundingClientRect().bottom<=aboutText.getBoundingClientRect().top+2 &&
                       ['Adriana a Marek','írskych vlkodavov','weimarského stavača','ruského barzoja','už druhý rok'].every(term=>aboutIntro.textContent.includes(term)) &&
-                      ['štyroch psíkov','Tak vznikla psia škôlka Chvostíkovo.'].every(term=>[...aboutIntro.querySelectorAll('strong')].some(s=>s.textContent===term)) &&
+                      ['štyroch psíkov','miesto, kam by sme aj my s pokojom zverili vlastných psíkov'].every(term=>[...aboutIntro.querySelectorAll('strong')].some(s=>s.textContent===term)) &&
                       ['útulku','dočasnej opatere','druhom domove','zodpovednosť a pozornosť'].every(term=>[...aboutText.querySelectorAll('strong')].some(s=>s.textContent.includes(term))) &&
                       ['útulku','dočasnej opatere','druhom domove','zodpovednosť a pozornosť'].every(term=>aboutText.textContent.includes(term)) &&
                       aboutText.lastElementChild.matches('[data-home-owner-trust]') &&
@@ -6684,7 +6684,7 @@ async function assertReviewCandidate(browser,engine){
                     singleHomeFaq:!document.getElementById('home-early-faq') && faq.querySelectorAll('button[aria-expanded]').length===9 && !faq.querySelector('a[href="/caste-otazky"]') && !!faq.querySelector('[data-home-faq-contact]') && [...faq.querySelectorAll('button')].some(b=>b.textContent.includes('Pre koho je škôlka určená?')) && !document.querySelector('#starostlivost button[aria-expanded]') && !document.querySelector('#podmienky a[href="#aria-puppy-check"]'),
                     pricingAndLowerReviews:document.getElementById('cennik').nextElementSibling?.id==='recenzie-dalsie' &&
                       !document.querySelector('#aria-puppy-check'),
-                    orangeRequirementHeadings:[...document.querySelectorAll('#podmienky article h3')].every(el=>getComputedStyle(el).color==='rgb(255, 164, 20)'),
+                    orangeRequirementHeadings:(()=>{const cards=[...document.querySelectorAll('#podmienky article')];return cards.length===5&&cards.every(el=>getComputedStyle(el.querySelector('h3')).color==='rgb(147, 69, 0)'&&getComputedStyle(el).boxShadow.includes('rgb(224, 145, 73)'));})(),
                     approvedMainDock:(()=>{const style=getComputedStyle(dock.querySelector('.mobile-dock-bar'));return style.boxShadow.includes('inset') && style.backgroundImage.includes('gradient') && (style.backdropFilter||style.webkitBackdropFilter||'').includes('blur');})(),
                     distinguishMainDock:(()=>{
                       const bar=dock.querySelector('.mobile-dock-bar');
