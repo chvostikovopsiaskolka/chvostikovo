@@ -125,10 +125,10 @@
     return futureItems().some(row=>row.status==='pending'&&row.can_manage===true&&
       row.reservation_date===date&&Number(row.dog_id)===dog.id)?dog:null;
   }
-  async function pendingClassmates(date,preview,onRows){
+  async function pendingClassmates(date,preview,onRows,onEligibility){
     const dog=pendingClassmateDog(date),snapshot=state.data,owner=bellaAccountV450();
     if(!dog)return;
-    const current=()=>state.data===snapshot&&bellaAccountV450()===owner&&!!pendingClassmateDog(date);
+    const current=()=>state.data===snapshot&&bellaAccountV450()===owner&&pendingClassmateDog(date)?.id===dog.id;
     const request={action:'get_passport_pending_classmates',dog_id:dog.id,date};
     try {
       const result=await api({...request,preview});
@@ -138,25 +138,39 @@
       const rows=[...dogs,...Array.from({length:Math.min(anonymous,preview?3:30)},(_,i)=>({
         name:passportCopyV500('Prihlásený spolužiak','Daycare classmate'),anonymous:true,key:'anonymous-'+i,
       }))].slice(0,preview?3:Infinity);
-      if(onRows(rows)===false)return;
+      if(onEligibility(rows)===false)return;
       const photos=rows.filter(row=>row.has_photo);
       for(let offset=0;offset<photos.length&&current();offset+=3){
         await Promise.all(photos.slice(offset,offset+3).map(async row=>{
           try {
             const image=(await api({...request,photo_dog_id:row.dog_id}))?.data?.image;
             if(current()&&typeof image==='string'&&/^data:image\/(?:jpeg|png|webp);base64,/.test(image)){
-              row.photo_url=image;
-              row.photo_updated_at='pending-photo-'+row.dog_id;
+              const decoded=new Image();decoded.src=image;
+              await decoded.decode();
+              if(current()){
+                row.photo_url=image;
+                row.photo_updated_at='pending-photo-'+row.dog_id;
+              }
             }
           }catch{}
         }));
-        if(current()&&onRows(rows)===false)return;
       }
+      if(current())onRows(rows);
     } catch {
       if(current())onRows(null);
     }
   }
-  let pendingModalSnapshot=null;
+  function retainEligibleClassmates(root,rows,keyAttr){
+    if(!root)return;
+    const wanted=new Map(rows.map(d=>[String(d.dog_id||d.key||d.name),d]));
+    for(const node of [...root.children]){
+      const row=wanted.get(node.dataset[keyAttr]);
+      const old=node.matches('.design-friend-photo')?node:node.querySelector('.design-friend-photo');
+      if(!row||(!row.has_photo&&old?.querySelector('img'))||
+        (node.querySelector('strong')?.textContent||old?.querySelector('img')?.alt||row.name)!==row.name)node.remove();
+    }
+  }
+  let pendingModalSnapshot=null,pendingModalScope=null;
   function refreshClassmateModal(){
     if(!rosterDate)return;
     if(approvedForDate(rosterDate)){openFriends(rosterDate);return;}
@@ -164,14 +178,21 @@
     if(state.data!==pendingModalSnapshot)openPendingClassmates(rosterDate);
   }
   function openPendingClassmates(date,button){
-    if(!pendingClassmateDog(date))return;
-    pendingModalSnapshot=state.data;
+    const dog=pendingClassmateDog(date);
+    if(!dog)return;
+    const scope=JSON.stringify([bellaAccountV450(),dog.id,date]);
+    const refreshing=rosterDate===date&&pendingModalScope===scope&&!button;
+    pendingModalSnapshot=state.data;pendingModalScope=scope;
     const generation=++friendOpenGenerationV404;
-    openFriends(date,[],true);
+    if(!refreshing)openFriends(date,[],true);
     if(button)modalReturn=button;
+    const current=()=>generation===friendOpenGenerationV404&&rosterDate===date;
     void pendingClassmates(date,false,rows=>{
-      if(generation!==friendOpenGenerationV404||rosterDate!==date)return false;
+      if(!current())return false;
       openFriends(date,rows);
+    },rows=>{
+      if(!current())return false;
+      retainEligibleClassmates(byId('customerDesignModalBody'),rows,'rosterKey');
     });
   }
   let pendingCardObserver=null;
@@ -190,9 +211,13 @@
     pendingCardObserver.observe(card);
   }
   function paintPendingCard(card){
+    const current=()=>card.isConnected&&card.dataset.status==='pending'&&card.hasAttribute('data-pending-roster');
     void pendingClassmates(card.dataset.visitDate,true,rows=>{
-      if(!card.isConnected||card.dataset.status!=='pending'||!card.hasAttribute('data-pending-roster'))return false;
+      if(!current())return false;
       reconcilePhotos(card.querySelector('.design-friend-strip'),rows||[]);
+    },rows=>{
+      if(!current())return false;
+      retainEligibleClassmates(card.querySelector('.design-friend-strip'),rows,'friendKey');
     });
   }
   function friends(date) {
@@ -232,7 +257,7 @@
     dogs.forEach((dog,i) => {
       const key=String(dog.dog_id || dog.key || dog.name),version=String(dog.photo_updated_at || dog.photo_path || dog.photo_url?.split('?')[0] || '');
       let node=[...root.children].find(n=>n.dataset.friendKey===key);
-      if (!node || node.dataset.photoVersion!==version) { const next=photoNode(dog,'design-friend-photo'); if(node)node.replaceWith(next); node=next; }
+      if (!node || node.dataset.photoVersion!==version || (dog.has_photo&&dog.photo_url&&node.querySelector('img')?.getAttribute('src')!==dog.photo_url)) { const next=photoNode(dog,'design-friend-photo'); if(node)node.replaceWith(next); node=next; }
       if(root.children[i]!==node)root.insertBefore(node,root.children[i]||null);
     });
   }
@@ -285,7 +310,7 @@
     body.querySelector('p')?.remove();
     const wanted=new Set(rows.map(d=>String(d.dog_id||d.key||d.name)));
     [...body.children].forEach(row=>{if(!wanted.has(row.dataset.rosterKey))row.remove();});
-    rows.forEach((d,i)=>{const key=String(d.dog_id||d.key||d.name);let row=[...body.children].find(row=>row.dataset.rosterKey===key);if(!row){row=document.createElement('div');row.className='design-roster-row';row.dataset.rosterKey=key;row.append(photoNode(d,'design-friend-photo'),document.createElement('strong'));}else{const version=String(d.photo_updated_at||d.photo_path||d.photo_url?.split('?')[0]||'');const oldPhoto=row.querySelector('.design-friend-photo');if(oldPhoto?.dataset.photoVersion!==version)oldPhoto?.replaceWith(photoNode(d,'design-friend-photo'));}row.dataset.anonymous=String(!!d.anonymous);row.querySelector('strong').textContent=d.name||'Prihlásený škôlkar';if(body.children[i]!==row)body.insertBefore(row,body.children[i]||null);});
+    rows.forEach((d,i)=>{const key=String(d.dog_id||d.key||d.name);let row=[...body.children].find(row=>row.dataset.rosterKey===key);if(!row){row=document.createElement('div');row.className='design-roster-row';row.dataset.rosterKey=key;row.append(photoNode(d,'design-friend-photo'),document.createElement('strong'));}else{const version=String(d.photo_updated_at||d.photo_path||d.photo_url?.split('?')[0]||'');const oldPhoto=row.querySelector('.design-friend-photo');if(oldPhoto?.dataset.photoVersion!==version||(d.has_photo&&d.photo_url&&oldPhoto?.querySelector('img')?.getAttribute('src')!==d.photo_url))oldPhoto?.replaceWith(photoNode(d,'design-friend-photo'));}row.dataset.anonymous=String(!!d.anonymous);row.querySelector('strong').textContent=d.name||'Prihlásený škôlkar';if(body.children[i]!==row)body.insertBefore(row,body.children[i]||null);});
   }
   // Calendar days in Bratislava; inclusive validity, independent of visits and DST.
   function passValidityV452(source){
@@ -516,6 +541,8 @@
   }
   function clearBellaUiV450(){
     hideBellaAssistantV457();
+    byId('designNearest')?.querySelectorAll('[data-pending-roster] .design-friend-strip').forEach(strip=>strip.replaceChildren());
+    if(pendingModalScope&&rosterDate)closeModal();
     window.customerBulletinResetPilotV460?.();
     document.documentElement.classList.remove('overview-pilot-active-v457');
     byId('bookingTab')?.style.removeProperty('--bella-height-v453');
@@ -1005,7 +1032,7 @@
         <button type="submit" class="passport-edit" form="${form}" ${kind==='vet'?'data-vet-save':''} aria-label="${tr('Uložiť','Save')}" title="${tr('Uložiť','Save')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button>
       </div>`;
     const field=(sk,en,value)=>`<div><dt>${tr(sk,en)}</dt><dd>${txt(value)}</dd></div>`;
-    const dogOutline='<svg class="passport-dog-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 6 4.7 4.8 2.8 9.5a3 3 0 0 0 3.5 3.6L7 12m9.5-6 2.8-1.2 1.9 4.7a3 3 0 0 1-3.5 3.6L17 12M6.5 11.5v3.2a5.5 5.5 0 0 0 11 0v-3.2a5.5 5.5 0 0 0-11 0ZM9.1 12h.1m5.6 0h.1M11 15h2l-1 1z"/></svg>';
+    const dogOutline=refined?icon('paw'):'';
     const compactChevron='<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg>';
     const previewField=(key,sk,en,value,raw,type='text',options=[])=>{
       const label=tr(sk,en),id='passportPreview-'+key,safe=esc(String(raw??''));
@@ -1023,7 +1050,7 @@
       name:state.data.passport_classmates_and_name===true&&state.data.passport_vaccine_pilot_dog_id===dog.id?
         previewField('customer_name','Meno','Name',dog.name,dog.name):field('Meno','Name',dog.name),
       sex:previewField('sex','Pohlavie','Sex',dog.sex==='female'?tr('Fenka','Female'):dog.sex==='male'?tr('Pes','Male'):'—',dog.sex,'select',[['','—'],['female',tr('Fenka','Female')],['male',tr('Pes','Male')]]),
-      birth:previewField('birth_date',refined?'Dátum narodenia':'Narodenie','Date of birth',date(dog.birth_date),dog.birth_date,'date'),
+      birth:previewField('birth_date','Narodenie','Date of birth',date(dog.birth_date),dog.birth_date,'date'),
       weight:previewField('weight_kg','Váha','Weight',dog.weight_kg==null?'':dog.weight_kg+' kg',dog.weight_kg),
       breed:previewField('breed','Plemeno','Breed',dog.breed,dog.breed),
       neutered:previewField('neutered','Kastrácia','Neutered',neutered,dog.neutered==null?'':String(dog.neutered),'select',[['','—'],['true',tr('Áno','Yes')],['false',tr('Nie','No')]]),
@@ -2119,7 +2146,7 @@
         if(card.dataset.status!==status||card.hasAttribute('data-bella-card')!==pilot||(pilot&&(card.dataset.bellaList!==String(list)||card.dataset.bellaLocale!==locale||card.hasAttribute('data-pending-roster')!==pendingRoster))){
           if(pilot){card.dataset.bellaList=String(list);card.dataset.bellaLocale=locale;}
           card.toggleAttribute('data-pending-roster',pendingRoster);
-          card.pendingSnapshot=null;
+          card.pendingSnapshot=null;card.pendingScope=null;
           card.dataset.status=status;card.toggleAttribute('data-bella-card',pilot);
           card.innerHTML=`<div class="design-nearest-head">${icon('calendar')}<strong><span class="design-visit-label"></span>${esc(skDay(date).slice(0,2).toLowerCase())} ${esc(skDate(date).replace(/\s*20\d{2}$/, ''))}</strong><button type="button" class="design-visit-edit" aria-label="Upraviť rezerváciu na ${esc(skDate(date))}"><span aria-hidden="true">✎</span> Upraviť</button>${approved?'<span class="design-approved" aria-label="Schválená">✓</span>':status==='pending'?'<span class="design-visit-status pending" aria-label="Čaká na schválenie" title="Čaká na schválenie">?</span>':'<span class="design-visit-status rejected" aria-label="Zamietnutá" title="Zamietnutá">×</span>'}</div>${hasRoster?'<div class="design-friends-line"><div class="design-friend-strip"></div></div>':`<p class="design-waiting-friends">${status==='pending'?'Čaká na schválenie. Spolužiakov uvidíte po schválení rezervácie.':'Rezervácia bola zamietnutá.'}</p>`}<div class="design-visit-footer"><div class="design-visit-entries"></div>${hasRoster?'<button type="button" class="design-friends-button design-friends-inline">Zobraziť spolužiakov v škôlke <span aria-hidden="true">›</span></button>':''}</div>`;
           if(pilot){
@@ -2133,7 +2160,12 @@
             head.querySelector('.design-approved,.design-visit-status')?.remove();
             const statusName=document.createElement('span');statusName.className='bella-booking-status';
             statusName.textContent=approved?tr('Schválená','Confirmed'):status==='pending'?tr('Čaká na schválenie','Awaiting approval'):tr('Zamietnutá','Declined');
-            if(status==='pending')head.after(statusName);
+            if(status==='pending'&&!list){
+              statusName.textContent=tr('Čaká','Pending');
+              statusName.setAttribute('aria-label',tr('Čaká na schválenie','Awaiting approval'));
+              statusName.title=statusName.getAttribute('aria-label');
+              dateLabel.after(statusName);
+            }else if(status==='pending')head.after(statusName);
             else if(list)dateLabel.after(statusName);
             else{
               head.append(card.querySelector('.design-visit-entries'));
@@ -2216,8 +2248,12 @@
           if(rows.length)empty?.remove();
         }else if(pendingRoster&&card.pendingSnapshot!==state.data){
           card.pendingSnapshot=state.data;
-          card.querySelector('.design-friend-strip').replaceChildren();
-          observePendingCard(card);
+          const scope=JSON.stringify([bellaAccountV450(),pendingClassmateDog(date)?.id,date]);
+          const strip=card.querySelector('.design-friend-strip');
+          if(card.pendingScope!==scope)strip.replaceChildren();
+          card.pendingScope=scope;
+          if(strip.childElementCount)paintPendingCard(card);
+          else observePendingCard(card);
         }
 
       });
