@@ -352,6 +352,19 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const noticeCards=tr('#customerNoticeOverviewV376 .customer-bulletin-history-row-v229');
  await noticeCards.first().waitFor({state:'visible'});
  assert.equal(await noticeCards.count(),2);
+ const checkFade=async(rail,start,end)=>{
+   await rail.evaluate(el=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+   assert.deepEqual(await rail.evaluate(el=>[el.hasAttribute('data-fade-start'),el.hasAttribute('data-fade-end')]),[start,end]);
+ };
+ const noticeTrack=tr('#customerNoticeOverviewV376 .customer-notice-carousel-v376');
+ await checkFade(noticeTrack,false,false);
+ await noticeTrack.evaluate(el=>el.style.setProperty('grid-auto-columns','80%','important'));
+ // WebKit can re-snap to the last card when the grid track changes.
+ await noticeTrack.evaluate(el=>{el.getBoundingClientRect();el.scrollTo({left:0,behavior:'instant'});});
+ await checkFade(noticeTrack,false,true);
+ assert(await noticeTrack.evaluate(el=>getComputedStyle(el).maskImage.includes('linear-gradient')));
+ await noticeTrack.evaluate(el=>el.style.removeProperty('grid-auto-columns'));
+ await checkFade(noticeTrack,false,false);
  const collectionPhoto=noticeCards.nth(1).locator('img');
  assert.equal(await collectionPhoto.getAttribute('src'),'/notice-previews/zbierka-v425.webp');
  assert(await collectionPhoto.evaluate(img=>img.decode().then(()=>img.naturalWidth>0)));
@@ -377,18 +390,18 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const approvedCard=overviewBookings.locator('[data-status=approved]');
  const pendingCard=overviewBookings.locator('[data-status=pending]');
  const verifyCardLip=async(card,color)=>{
-   const lip=card.locator(':scope > .bellin-cutout-shape > .bellin-card-lip');
+   const lip=card.locator(':scope > .bellin-cutout-shape > .bellin-flat-edge');
    await lip.waitFor({state:'attached'});
    const info=await lip.evaluate(el=>{
-     const root=el.closest('[data-bellin-cutout]'),css=getComputedStyle(el),face=getComputedStyle(el.previousElementSibling);
+     const root=el.closest('[data-bellin-cutout]'),css=getComputedStyle(el),face=getComputedStyle(el.parentElement.firstElementChild);
      const probe=document.createElement('span');root.append(probe);
      try{probe.style.color='var(--chv-card)';const h=el.ownerSVGElement.viewBox.baseVal.height;
        return {stroke:css.stroke,width:css.strokeWidth,fill:css.fill,surface:face.fill,expectedSurface:getComputedStyle(probe).color,
-          left:el.getPointAtLength(0).y>=h-14.25,right:el.getPointAtLength(el.getTotalLength()).y>=h-14.25,
-          lower:el.getBBox().y+el.getBBox().height>=h-3};
+          left:el.getBBox().x>=4,right:el.getBBox().x+el.getBBox().width<=el.ownerSVGElement.viewBox.baseVal.width-4,
+          lower:el.getBBox().height<=3.3&&Math.abs(el.getBBox().y+el.getBBox().height-h+1)<.05&&css.display!=='none'&&getComputedStyle(el.previousElementSibling).display==='none'};
      }finally{probe.remove()}
    });
-   assert(info.stroke===color&&info.width==='3px'&&info.fill==='none'&&info.surface===info.expectedSurface&&info.left&&info.right&&info.lower,JSON.stringify(info));
+   assert(info.stroke==='none'&&info.fill===color&&info.surface===info.expectedSurface&&info.left&&info.right&&info.lower,JSON.stringify(info));
  };
  await verifyCardLip(approvedCard,'rgb(84, 140, 104)');
  await verifyCardLip(pendingCard,'rgb(213, 139, 65)');
@@ -425,7 +438,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const a=el.getBoundingClientRect(),b=el.previousElementSibling.getBoundingClientRect();
    const footer=el.closest('article').querySelector('.design-visit-footer');
    return a.height>0&&a.left>=b.right-1&&Math.abs(a.top+a.bottom-b.top-b.bottom)<4
-     &&getComputedStyle(el).backgroundColor==='rgb(255, 240, 193)'
+     &&getComputedStyle(el).color==='rgb(128, 57, 3)'&&getComputedStyle(el.closest('article').querySelector('.bellin-state-icon')).backgroundColor==='rgb(184, 89, 22)'
      &&el.getAttribute('aria-label')==='Čaká na schválenie'&&getComputedStyle(footer).borderBlockEndWidth==='1px';
  }));
  const pendingImage=pendingCard.locator('.design-friend-strip img');
@@ -522,9 +535,13 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const title=rail.closest('#designNearest').querySelector('.design-visits-title').getBoundingClientRect();
    return box.left>=section.left&&box.right<=section.right&&box.top>=title.bottom&&rail.scrollWidth>rail.clientWidth&&document.documentElement.scrollWidth===innerWidth;
  }),'the active rail stays below its heading and inside its section, with no horizontal document scroll');
+ await overviewBookings.evaluate(el=>el.scrollLeft=0);
+ await checkFade(overviewBookings,false,true);
  await overviewBookings.focus({preventScroll:true});
  await overviewBookings.press('End');
  await page.waitForFunction(()=>{const rail=document.querySelector('#designNearest .design-overview-carousel');return rail.scrollLeft>=rail.scrollWidth-rail.clientWidth-2});
+ await checkFade(overviewBookings,true,false);
+ assert.equal(await overviewBookings.evaluate(el=>getComputedStyle(el).maskImage),'none');
  await overviewBookings.press('Home');
  await page.waitForFunction(()=>document.querySelector('#designNearest .design-overview-carousel').scrollLeft<2);
  await overviewBookings.press('ArrowRight');
@@ -924,7 +941,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await cutout('#designNearest [data-status=approved]','valid','end');
  await cutout('#designNearest [data-status=pending]','pending','end');
  const shownColors=await tr('#designNearest :is([data-status=approved],[data-status=pending])[data-bella-card] > .bellin-cutout-shape path').evaluateAll(nodes=>nodes.map(el=>getComputedStyle(el).fill));
- assert.deepEqual(shownColors,['rgb(237, 247, 239)','rgb(255, 246, 221)']);
+ assert.deepEqual(shownColors,['rgb(237, 247, 239)','rgb(255, 241, 229)']);
  assert.equal(await tr('#designNearest [data-status=approved] .bellin-state-icon').getAttribute('aria-label'),'Potvrdená rezervácia');
  assert.equal(await tr('#designNearest [data-status=pending] .bellin-state-icon').getAttribute('aria-hidden'),'true');
  const actionFace=await tr('#designNearest [data-status=approved] .bella-booking-actions button').evaluateAll(nodes=>nodes.map(el=>[getComputedStyle(el).color,getComputedStyle(el,'::before').borderTopColor,getComputedStyle(el,'::before').top]));
@@ -1065,6 +1082,15 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await tr('#bookingDockSettingsV485').click();
  await visible('#bookingDockMenuV485[data-bella-menu]');
  let menu=tr('#bookingDockMenuV485');
+ const dockTop=await tr('.bottom-nav').evaluate(el=>el.getBoundingClientRect().top);
+ assert(await page.evaluate(()=>!document.dispatchEvent(new Event('chvo-native-back',{cancelable:true}))));
+ await menu.waitFor({state:'hidden',timeout:3000});
+ assert.equal(await tr('.bottom-nav').evaluate(el=>el.getBoundingClientRect().top),dockTop);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await tr('#bookingDockSettingsV485').click();
+ await visible('#bookingDockMenuV485[data-bella-menu]');
+ assert(await menu.evaluate(el=>el.getAnimations().length===0));
+ await page.emulateMedia({reducedMotion:'no-preference'});
  for(const name of ['Žiacka knižka','Podmienky škôlky','E-shop','Nastavenia aplikácie','Odhlásiť sa'])assert((await menu.innerText()).includes(name));
  assert.equal(await tr('#bookingDockMenuV485 .bella-menu-social a').count(),2);
  assert.equal(await menu.locator('.booking-dock-card > .booking-dock-row,.booking-dock-card > details > summary').evaluateAll(rows=>rows.map(r=>r.querySelector('span').textContent).join('|')),'Žiacka knižka|Podmienky škôlky|E-shop|Kontakt|Nastavenia aplikácie|Odhlásiť sa');
@@ -1263,7 +1289,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const title=el.querySelector('.passport-details-heading'),pencil=title.querySelector('[data-passport-action=details]');
    return photo.width>=hero.width-3&&photo.height<photo.width*1.12&&data.top>photo.top&&data.bottom<=photo.bottom+1
      &&data.top-photo.top>=184&&data.height<=95&&title.querySelectorAll('[data-passport-background-paw] ellipse').length===4
-     &&blur.backdropFilter==='blur(11px)'&&(blur.maskImage||blur.webkitMaskImage).includes('linear-gradient')
+     &&blur.backdropFilter==='blur(7px)'&&(blur.maskImage||blur.webkitMaskImage).includes('linear-gradient')
      &&title.querySelector('h3').textContent==='Údaje psíka'&&title.getBoundingClientRect().bottom<=photo.top+1
      &&pencil.getBoundingClientRect().width>=44&&getComputedStyle(pencil).backgroundColor==='rgba(0, 0, 0, 0)'
      &&getComputedStyle(portrait).borderTopWidth==='0px'
@@ -1299,8 +1325,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  for(const card of await vaccinationCards.all()){
    const status=await card.getAttribute('data-status');
    if(status==='missing'){
-     const neutral=await card.evaluate(row=>{const lip=row.querySelector('.bellin-card-lip'),probe=document.createElement('span');row.append(probe);
-       try{probe.style.color='var(--chv-muted)';return getComputedStyle(lip).stroke===getComputedStyle(probe).color}finally{probe.remove()}
+     const neutral=await card.evaluate(row=>{const lip=row.querySelector('.bellin-flat-edge'),probe=document.createElement('span');row.append(probe);
+       try{probe.style.color='var(--chv-muted)';return getComputedStyle(lip).fill===getComputedStyle(probe).color}finally{probe.remove()}
      });
      assert(neutral,'missing vaccine evidence has a neutral lip');
    }else await verifyCardLip(card,{valid:'rgb(84, 140, 104)',soon:'rgb(217, 170, 54)',expired:'rgb(189, 83, 97)'}[status]);

@@ -1,19 +1,19 @@
 {
   "version": 1,
-  "base": "786b7d61301fce305574520e783a00c18dedd0de",
-  "fingerprint": "99c1d3e351e5eeb25ecfaa8045ee24d497a4b9349c1f296b7c9592da325cc445",
+  "base": "68c0bb1c49e953ab735e61d3f1c00fce7b2cd4ac",
+  "fingerprint": "d59001d4b24e9aba1986dcbcbf6abba7ccb01b4b33a0a2e43d140c90ebd444e8",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Bellin pilot-only visual accent with existing customer CI and revision stamps. No service changes.",
+  "scopeEvidence": "Bellin light pilot, shared portal scripts, release stamps and stylesheet. Full customer suite required. No access or data changes.",
   "context": {
     "source": "github",
     "project": "chvostikovo",
-    "snapshotSha": "eadf23754f362f456d3fae2cf2f9eda2b2210afe",
-    "route": "CHV-BOOKING",
+    "snapshotSha": "68cf67a329cb902820eef415ba1ea9554c5673ed",
+    "route": "CHV-VACCINES",
     "applied": [
       {
-        "reference": "APP-01, STABILITY, QA-SCOPE-01 and live v536",
-        "decision": "Use the existing pilot-only SVG cutout and passport vaccine carousel without layout or business logic changes."
+        "reference": "APP-01, UI-CONTROLS-01, BM-006, QA-SCOPE-01 and live v537",
+        "decision": "Retain the pilot gate, existing rail snapping, native Back handlers, vaccination semantics and 44px date target. Verify both engines."
       }
     ]
   },
@@ -146,11 +146,11 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "da2ac13350e062547aa5bcdc3a1b8305905ebadd68975540ee206ac8469b04a0",
+      "digest": "a881c6296bf1f0decae92b88d3693f949403aaaf6225af0f90491a545cb2cbe2",
       "status": "updated",
-      "approvedContract": "Lower visual accent only: green confirmed, orange pending and Passport vaccinations; existing body surface and geometry preserved.",
+      "approvedContract": "Light mode uses an internal flat edge, orange pending status, softer portrait blur and conditional fades.",
       "securityPreserved": true,
-      "evidence": "Existing signed-in synthetic fixture keeps full coverage for booking/auth and asserts state-specific lower edge geometry, the neutral surface, an in-section reservation rail, centered pending cancel, compact dog fields and the footer below logout."
+      "evidence": "Synthetic pilot asserts edge containment, state colors, blur, focus, overflow, menu Back and reduced motion. Existing account isolation, writes and touch targets remain covered."
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
