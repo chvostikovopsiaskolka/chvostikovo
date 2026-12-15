@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "7e03aeb8f5e6d8226cc03d556431f474f95b2a11",
-  "fingerprint": "5f33e3df92648095f955c174ece1a926ff750aeac86eafd9c0aafeefb3c5e8cb",
+  "fingerprint": "c54c71062cfca29a17dfec2a21975966c3121e0607a5f105fc8989f55befcd28",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Existing public web selector and runtime route only; this policy candidate itself requires full Chromium/WebKit and form regression. No product files changed.",
@@ -21,16 +21,21 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "637c9277bd6dfa5fc7deb93d799e2833637761d26db715793b9679ac7fad4d30",
+      "digest": "ae20c4be089a97d4131212e04e6473f1fa97eb6693b69291473e8d0fec630983",
       "status": "updated",
       "approvedContract": "Use a bounded existing bilingual navigation suite only for provably isolated HOME sidebar paint.",
       "securityPreserved": true,
-      "evidence": "Run existing bilingual navigation alone for the sidebar scope; unknown, mixed and policy changes remain full.",
+      "evidence": "Run existing bilingual navigation alone for the sidebar scope; unknown, mixed and policy changes remain full. Keep existing review assertions; isolate consent and wait for actual review initialization before responsive measurements.",
       "assertions": [
         {
           "scenario": "Run existing bilingual navigation alone for the sidebar scope",
           "before": "Isolated HOME sidebar paint fell through to full.",
           "after": "Isolated proven HOME sidebar paint selects HOME SK and EN, while mixed or unproven changes remain full."
+        },
+        {
+          "scenario": "CI paired reviews scenario",
+          "before": "Fresh page could resize before the review carousel initialized and time out while measuring.",
+          "after": "Consent is pre-seeded only for inspect-review fixture; wait on real anchored carousel before resizing and keep measured-width, typography and all navigation checks."
         }
       ],
       "retained": [
@@ -38,7 +43,7 @@
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Reuses existing bilingual navigation fixture without changing any browser interactions."
+        "evidence": "Pre-seed necessary-only consent for the fresh review fixture and wait for the real initialized carousel. Cookie tests and complete geometry assertions still run."
       }
     },
     {
