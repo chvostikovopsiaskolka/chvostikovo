@@ -112,7 +112,7 @@ assert(friendshipApplication.includes('data-home-friendship-form') && friendship
 assert(read("src/components/site/Forms.tsx").includes('hidden={!expanded} disabled={!expanded}') && read("src/components/site/Forms.tsx").includes('if (!expanded) return;'), "Collapsed registration must not submit");
 const newHomeIntake = read("src/routes/index.tsx");
 assert(newHomeIntake.includes('<HomeEnrollment />\n        <Pricing interestMode homeLayout />\n        <Reviews variant="after-pricing" reviewGroup="lower" />\n        <ReviewReasons variant="home"') &&
-       newHomeIntake.includes('<About homeLayout />\n        <HomeDaycareCare />\n        <HomeDaycareDay />\n        <DaycarePhotoCarousel />\n        <HomePuppyPerspective />\n        <Requirements homeCards contactSource="home_requirements_interest" />\n        <FriendshipApplication />\n        <Gallery homeMosaic />\n        <Faq homeLayout />') &&
+       newHomeIntake.includes('<About homeLayout />\n        <HomeDaycareCare />\n        <HomeDaycareDay />\n        <DaycarePhotoCarousel fadeTrackEdges />\n        <HomePuppyPerspective />\n        <Requirements homeCards contactSource="home_requirements_interest" />\n        <FriendshipApplication />\n        <Gallery homeMosaic />\n        <Faq homeLayout />') &&
        !newHomeIntake.includes('<Why />') && !newHomeIntake.includes('<HomePuppyChecker'), "First visit follows Hero reviews, then lower reviews → About → care → day timeline → photos → puppies → requirements → registration → facilities; SK checker has a dedicated route");
 assert(!why.includes("<LongForm") && !why.includes("<LeadStepForm") && !why.includes('href={`tel:') && !why.includes("home_why_application"), "Why retains article but not duplicated contact/application actions");
 assert(!friendshipApplication.includes("<LeadStepForm") && read("src/routes/index.tsx").includes("<FriendshipApplication />"), "Homepage friendship must not open a short inquiry");
@@ -435,9 +435,9 @@ assert(hero.includes('data-home-hero-photo={index + 1}') &&
 // APP-01 23 Nov: small mobile-only Hero spacing, one thinner CTA, and
 // the existing gallery immediately after Why Chvostikovo + About.
 const homePage = read("src/routes/index.tsx");
-assert(homePage.indexOf('<About homeLayout />') < homePage.indexOf('<DaycarePhotoCarousel />') &&
-       homePage.indexOf('<DaycarePhotoCarousel />') < homePage.indexOf('<HomePuppyPerspective />') &&
-       homePage.split('<DaycarePhotoCarousel />').length === 2,
+assert(homePage.indexOf('<About homeLayout />') < homePage.indexOf('<DaycarePhotoCarousel fadeTrackEdges />') &&
+       homePage.indexOf('<DaycarePhotoCarousel fadeTrackEdges />') < homePage.indexOf('<HomePuppyPerspective />') &&
+       homePage.split('<DaycarePhotoCarousel fadeTrackEdges />').length === 2,
        "Existing carousel belongs just below the Home Why/About sequence, once only");
 assert(hero.includes('hero-cta-primary min-h-11 max-w-[320px]') &&
        css.includes('--hero-content-top: 2.25rem; /* mobile home Hero') &&

@@ -3145,13 +3145,17 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
         const topics=nav.querySelectorAll('.chv-sidebar-scroll>ul:first-of-type a');
         const lang=nav.querySelector('[data-language-switch]').getBoundingClientRect();
         const phone=nav.querySelector('a[href^="tel:"]');
+        const map=nav.querySelector('.chv-sidebar-address');
         const logo=nav.querySelector('img[alt="Chvostíkovo"]');
         return getComputedStyle(nav).position==='fixed'&&r.left===0&&r.top===0&&r.bottom===innerHeight&&
           nav.matches('[aria-label="Hlavná navigácia"]')&&nav.firstElementChild===button&&b.height>=44&&
           button.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))&&
           topics[0]?.textContent==='Čo je psia škôlka?'&&topics[1]?.textContent==='Ako prihlásiť psíka'&&
           [...nav.querySelectorAll('ul[aria-label="Produkty"] a')].map(e=>e.getAttribute('href')).join('|')==='/stojan-na-misky-pre-psa|/target-na-cvicenie-pre-psov'&&
-          lang.height<=36&&phone?.getAttribute('href')==='tel:+421951069395'&&phone.getBoundingClientRect().bottom<=logo.getBoundingClientRect().top+1;
+          lang.height<=36&&phone?.getAttribute('href')==='tel:+421951069395'&&
+          getComputedStyle(button).backgroundColor==='rgb(255, 164, 20)'&&parseFloat(getComputedStyle(topics[0]).fontSize)>=14&&
+          map?.textContent.trim()==='Poľská 6, Košice'&&map.getAttribute('href')==='https://maps.app.goo.gl/xRzZ8fC3fT8MCzeM7?g_st=ic'&&
+          phone.getBoundingClientRect().bottom<=map.getBoundingClientRect().top+1&&map.getBoundingClientRect().bottom<=logo.getBoundingClientRect().top+1;
       });
       if(!await pinned()||await page.locator('[data-one-row-dock]:visible').count()||await page.locator('header.fixed').count())throw Error('One fixed SK desktop sidebar with reachable visit, bilingual switch, phone and products '+width);
       await assertHomeHeroDesktop(page);

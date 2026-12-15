@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "e66f6863b7bde7d6f5ae7c76b0d38b111cf012d8",
-  "fingerprint": "ff8c9b39e620d8d5fc4717b18789af6dc8f4058c91cb9a99422507b1183d35dd",
+  "fingerprint": "1dbb227fb16528309ea67a84ddc6232a11c1496a19548bb8fff1d9a23fbf313b",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Approved WEB visual paint and motion only on HOME SK/EN and paid lead: existing photo track, FAQ, select forms and rims. Preserve review carousel, CTAs, layouts, content, form behavior and tracking.",
@@ -21,7 +21,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "32337945d720ec00deca725b22f14b92f8febeca889f639bd751edc80f2dde41",
+      "digest": "7fda8a0053634d6f160548fec2d7b5abd8d07ba04f367b852d2770bfda6ddccc",
       "status": "updated",
       "approvedContract": "Keep existing form boundaries and neutral surface with a flush rose bottom rim, no colored top border.",
       "securityPreserved": true,
