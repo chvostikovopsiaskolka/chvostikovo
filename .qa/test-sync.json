@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "9caad7ded12f90cee26fa3dd59c5f8c8639f764b",
-  "fingerprint": "5f95ff6eecf09a64220904507bc500a5369b78bbb0ed4443973ac8af3a528027",
+  "fingerprint": "16179bf7f6ff3b5ddea0888701f3aa8d84e293ae03b4f9f57ef1d876d2884a13",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Existing pilot UI only. Shared client, shell and service worker require full fallback. No production changes to database, admin, approval or access.",
@@ -146,7 +146,7 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "303e768f431f31637d6a5a977e6937b4c942a4d1b4acaead13d5c396624fe8de",
+      "digest": "9880ae35455e0e69a5da484480fd704034d035772e7d7fe49034ca08c419c1cb",
       "status": "updated",
       "approvedContract": "v543 pilot overview and passport, two-step proof and date flow",
       "securityPreserved": true,

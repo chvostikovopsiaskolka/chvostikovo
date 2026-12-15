@@ -733,14 +733,14 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
      if(['bookingDockMenuV485','bookingSelectionTrayV498'].includes(this.id)&&
        effect.effect.getKeyframes().some(frame=>String(frame.translate).includes('28px'))&&
        effect.effect.getKeyframes().some(frame=>Number(frame.opacity)===0))
-       window.__bellaSheetMotion.push({target:this.id,duration:effect.effect.getTiming().duration});
+       window.__bellaSheetMotion.push({target:this.id,inert:this.inert,duration:effect.effect.getTiming().duration});
      return effect;
    };
  });
  const sheetMotion=async(sel,duration)=>{
    const target=sel.slice(1);
    await page.waitForFunction(([target,duration])=>window.__bellaSheetMotion.some(m=>m.target===target&&m.duration===duration),[target,duration]);
-   return page.evaluate(([target,duration])=>{const hits=window.__bellaSheetMotion.filter(m=>m.target===target&&m.duration===duration);window.__bellaSheetMotion=window.__bellaSheetMotion.filter(m=>!(m.target===target&&m.duration===duration));return hits.map(m=>m.duration);},[target,duration]);
+   return page.evaluate(([target,duration])=>{const hits=window.__bellaSheetMotion.filter(m=>m.target===target&&m.duration===duration);window.__bellaSheetMotion=window.__bellaSheetMotion.filter(m=>!(m.target===target&&m.duration===duration));if(duration===250&&!hits.every(m=>m.inert))throw new Error(target+" must be inert during exit");return hits.map(m=>m.duration);},[target,duration]);
  };
  await tr('#bookingDockSettingsV485').evaluate(button=>button.click());
  await visible('#bookingDockMenuV485[open]');
@@ -759,7 +759,6 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    'opened Menu owns focus above the unchanged navigation: '+JSON.stringify(openMenuGeometry));
  await tr('#bookingDockMenuV485 .booking-dock-close').evaluate(button=>button.click());
  assert.deepEqual(await sheetMotion('#bookingDockMenuV485',250),[250],'menu exit slides and fades');
- assert(await tr('#bookingDockMenuV485').evaluate(el=>el.inert),'exiting visual menu is not interactive');
  assert.equal(await tr('#bookingDockSettingsV485').getAttribute('aria-expanded'),'false');
  if(dogs===1&&width===320){
    await tr('#bookingDockSettingsV485').evaluate(button=>button.click());
@@ -967,7 +966,6 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  for(const day of remaining.slice(0,-1))await inlineList.locator('[data-bella-remove-day="'+day+'"]').click();
  await inlineList.locator('[data-bella-remove-day="'+remaining[remaining.length-1]+'"]').evaluate(button=>button.click());
  assert.deepEqual(await sheetMotion('#bookingSelectionTrayV498',250),[250],'selected days slides and fades at exit');
- assert(await tr('#bookingSelectionTrayV498').evaluate(el=>el.inert),'exiting tray cannot steal focus');
  await tr('#bookingSelectionTrayV498').waitFor({state:'hidden',timeout:4500});
  await inlineDate('28').evaluate(date=>date.click());
  await visible('#passRenewalModalV38[data-bellin-draft-renewal]');
