@@ -312,7 +312,7 @@ assert(!paidLeadCurrent.includes('data-aria-lead-hero-cta') &&
        ariaGuideCurrent.includes('data-aria-bubble-interest-cta') &&
        ariaGuideCurrent.includes('(!compactPricingLauncher || desktopRequirements)') &&
        ariaGuideCurrent.includes('desktopRequirements ? " hidden lg:block"') &&
-       paidLeadCurrent.includes('desktopRequirements={isLiveLead}') &&
+       paidLeadCurrent.includes('priceOnlyLauncher={isLiveLead}') && ariaGuideCurrent.includes('!priceOnlyLauncher && (!compactPricingLauncher || desktopRequirements)') &&
        paidLeadCurrent.includes('compactPricingLauncher={isLiveLead}') &&
        ariaGuideCurrent.includes('briskTyping={compactPricingLauncher}') &&
        !paidLeadCurrent.includes('data-lead-faq-cta') && paidLeadCurrent.includes('contactSource="lead_requirements_interest"') &&

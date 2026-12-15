@@ -79,6 +79,7 @@ export function AriaLeadAssistant({
   leadChat = false,
   compactPricingLauncher = false,
   desktopRequirements = false,
+  priceOnlyLauncher = false,
   minimizeOutsideHero = false,
   useRefinedBubbles = false,
   hidePuppyQuestion = false,
@@ -106,6 +107,8 @@ export function AriaLeadAssistant({
   /** Public campaign/puppy only: one persistent external pricing shortcut. */
   compactPricingLauncher?: boolean;
   desktopRequirements?: boolean;
+  /** Only the external launcher changes; the full chat remains available. */
+  priceOnlyLauncher?: boolean;
   minimizeOutsideHero?: boolean;
   /** Reuse the approved speech design without changing when the launcher is shown. */
   useRefinedBubbles?: boolean;
@@ -557,7 +560,7 @@ export function AriaLeadAssistant({
   if (hidden) return null;
 
   return (
-    <aside ref={assistantRef} data-aria-mobile-minimized={minimized || undefined} data-aria-launcher-suppressed={launcherSuppressed || undefined} inert={launcherSuppressed} aria-hidden={launcherSuppressed || undefined} aria-label="Aria – sprievodkyňa Chvostíkovom" data-aria-guide data-aria-refined-bubbles={refinedBubbles || undefined} data-aria-lead-chat={leadChat || undefined} data-aria-compact-pricing={compactPricingLauncher || undefined} data-aria-test-motion={testMotion ? motion.phase : undefined} data-aria-controls-blocked={testMotion && motion.blocked || undefined} data-aria-motion-ready={testMotion ? motion.ready : undefined} data-intro={stage === "intro" ? "true" : "false"} data-aria-stage={stage}
+    <aside ref={assistantRef} data-aria-mobile-minimized={minimized || undefined} data-aria-launcher-suppressed={launcherSuppressed || undefined} inert={launcherSuppressed} aria-hidden={launcherSuppressed || undefined} aria-label="Aria – sprievodkyňa Chvostíkovom" data-aria-guide data-aria-price-only-launcher={priceOnlyLauncher || undefined} data-aria-refined-bubbles={refinedBubbles || undefined} data-aria-lead-chat={leadChat || undefined} data-aria-compact-pricing={compactPricingLauncher || undefined} data-aria-test-motion={testMotion ? motion.phase : undefined} data-aria-controls-blocked={testMotion && motion.blocked || undefined} data-aria-motion-ready={testMotion ? motion.ready : undefined} data-intro={stage === "intro" ? "true" : "false"} data-aria-stage={stage}
       className="pointer-events-none fixed inset-x-0 bottom-[max(94px,calc(env(safe-area-inset-bottom)+78px))] z-40 px-2 sm:bottom-4 sm:px-4">
       <div className="pointer-events-none relative mx-auto w-full max-w-[690px] pb-0">
         {panel && (
@@ -731,17 +734,17 @@ export function AriaLeadAssistant({
                   <div className={"pointer-events-auto relative z-10 min-w-0" + (leadChat ? " w-full" : "")}>
                     {leadChat ? (
                       <>
-                        <p data-aria-bubble-greeting className="rounded-[14px_14px_14px_5px] bg-white/90 px-2 py-1.5 font-display font-medium text-[#26322b] shadow-sm">
+                        {!priceOnlyLauncher && <p data-aria-bubble-greeting className="rounded-[14px_14px_14px_5px] bg-white/90 px-2 py-1.5 font-display font-medium text-[#26322b] shadow-sm">
                           {refinedBubbles ? <>Ahoj, <strong className="font-bold">opýtaj sa</strong> ma, čo ťa <strong className="font-bold">zaujíma o škôlke</strong>.</> :
                             <>Ahoj, volám sa <strong className="font-extrabold text-coral-dark">Aria.</strong>
                             {compactPricingLauncher ? <>{" "}<strong className="font-extrabold">Čo ťa zaujíma o škôlke?</strong></> : <>{" "}<strong className="font-extrabold sm:hidden">Čo ťa zaujíma?</strong><strong className="hidden font-extrabold sm:inline">Čo ťa zaujíma v našej škôlke?</strong></>}</>}
-                        </p>
-                        <div data-aria-bubble-choices className={"mt-1.5 grid gap-1.5 " + (compactPricingLauncher ? (desktopRequirements ? "grid-cols-1 lg:grid-cols-2" : "grid-cols-1") : "grid-cols-2")}>
+                        </p>}
+                        <div data-aria-bubble-choices className={"mt-1.5 grid gap-1.5 " + (priceOnlyLauncher ? "grid-cols-1" : compactPricingLauncher ? (desktopRequirements ? "grid-cols-1 lg:grid-cols-2" : "grid-cols-1") : "grid-cols-2")}>
                           <button type="button" data-aria-bubble-question="pricing" onClick={() => openChat("pricing")}
                             className="min-h-11 min-w-0 rounded-xl border border-[#b82e7f]/25 bg-white/85 px-1 py-1 text-center font-display text-[11px] font-bold leading-tight text-[#26322b] shadow-sm hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#9e336f] sm:text-xs">
                             {refinedBubbles ? <span data-aria-price-label>{ARIA_QUESTION_LABELS.pricing}</span> : ARIA_QUESTION_LABELS.pricing}
                           </button>
-                          {(!compactPricingLauncher || desktopRequirements) && (!desktopRequirements && pastLeadHero ? (
+                          {!priceOnlyLauncher && (!compactPricingLauncher || desktopRequirements) && (!desktopRequirements && pastLeadHero ? (
                             <button type="button" data-aria-bubble-interest-cta aria-haspopup="dialog" onClick={openInterest}
                               className="min-h-11 min-w-0 rounded-xl border border-transparent bg-[#ffa414] px-1 py-1 text-center font-display text-[11px] font-bold leading-tight text-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#9e336f] sm:text-xs">
                               Mám záujem

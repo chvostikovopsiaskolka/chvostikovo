@@ -737,14 +737,15 @@ export function LongForm({ onSent, collapsible = false, onExpand, language = "sk
         </fieldset>
       </div>
       {collapsible && (
-        <button id="home-friendship-application" type="button"
+        <button id="home-friendship-application" type="button" hidden={expanded}
           aria-expanded={expanded} aria-controls={`l-${formId}-details`} disabled={loading}
           className="btn-coral w-full" onClick={() => {
-            if (!expanded) onExpand?.();
-            if (expanded) setStep(1);
-            setExpanded(!expanded);
+            if (expanded) return;
+            onExpand?.();
+            setExpanded(true);
+            requestAnimationFrame(() => document.getElementById(`l-${formId}-details`)?.querySelector<HTMLElement>("input:not([type=hidden]), select, textarea")?.focus({ preventScroll: true }));
           }}>
-          {expanded ? t("Zobraziť menej", "Show less") : t("Zobraziť celú prihlášku", "Show full application")}
+          {t("Zobraziť celú prihlášku", "Show full application")}
         </button>
       )}
     </form>

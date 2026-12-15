@@ -27,9 +27,9 @@
   [data-home-sidebar] .chv-sidebar-caption { border-radius: 6px; padding: 2px 6px; margin-inline-start: -6px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
   [data-home-sidebar] [aria-current="location"]:not(:hover) { background: transparent; }
   [data-home-sidebar] [aria-current="location"] .chv-sidebar-caption { color:#382015; background:#ffa414; }
-  .chv-sidebar-mini small { background: #fbe6f5; color: #8b2663; padding: 3px 4px; border-radius: 4px; font-size: 9px; }
+  .chv-sidebar-mini small { background: #fbe6f5; color: #8b2663; padding: 3px 4px; border-radius: 4px; font-size: 14px; }
   .chv-sidebar-links { border-inline-start: 1px solid #ead3df; margin: 0 0 4px 11px; padding-inline-start: 7px; color: #694558; }
-  .chv-sidebar-links :is(a,button) { display: flex; width: 100%; align-items: center; text-align: start; min-height: 30px; padding: 4px 6px; border-radius: 7px; font-size: 16px; font-weight: 650; }
+  .chv-sidebar-links :is(a,button) { display: flex; width: 100%; align-items: center; text-align: start; min-height: 30px; padding: 4px 6px; border-radius: 7px; font-size: 14px; font-weight: 650; }
   .chv-sidebar-links :is(a,button):hover, .chv-sidebar-branch:hover { background-color: #f8e8f1; }
   .chv-sidebar-footer { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: none; padding-block-start: 7px; }
   .chv-sidebar-footer [data-language-switch] { padding: 1px 2px; border: 1px solid #e6d3e2; background: #fff8fc; }

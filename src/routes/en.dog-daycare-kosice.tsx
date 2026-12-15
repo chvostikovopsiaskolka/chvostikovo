@@ -1,3 +1,4 @@
+import { HomeAria } from "@/components/site/HomeAria";
 import { DaycareIntro } from "@/components/site/DaycareIntro";
 import { HomeEnrollment, HomeDaycareCare, HomeDaycareDay } from "@/components/site/HomeDaycareSections";
 import "@/components/site/home-desktop-sidebar.css";
@@ -152,5 +153,6 @@ function EnglishDogDaycarePage() {
       <div id="contact" className="scroll-mt-24"><InquirySection allScreens matchHero compact narrowDesktop language="en" trackingSource="en_contact" title="Interested in daycare?" subtitle="Fill in a short, no-obligation enquiry. We will be in touch." /></div>
     </main>
     <Footer language="en" staticArrivalMap />
+    <HomeAria language="en" />
   </div>;
 }
