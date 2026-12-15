@@ -5695,7 +5695,7 @@ html[data-bella-redesign] #customerPassportV500 .passport-details-heading h3{
 }
 html[data-bella-redesign] #customerPassportV500 .passport-details-heading h3 svg{inline-size:20px;block-size:20px;flex:none}
 html[data-bella-redesign] #customerPassportV500 .passport-identity [data-passport-dog-fields]{
- margin-block-start:clamp(181px,55vw,217px);
+ margin-block-start:clamp(185px,57vw,225px);padding-block:3px 4px;
 }
 html[data-bella-redesign] #customerPassportV500 .passport-identity [data-passport-dog-fields]::before{
  inset-block-start:0;
@@ -5733,20 +5733,10 @@ html[data-bella-redesign] #customerPassportV500 #passportOwnerDetails :is(.passp
 }
 
 
-/* Bellin pilot: edge-to-edge scrolling without enlarging the resting cards. */
-@media(max-width:600px){
- html[data-bella-redesign]:has(#bellaOverviewScrollV454>#designNearest:not([data-bellin-archive]) .design-overview-carousel[data-single="false"]) body{overflow-x:visible!important}
- html[data-bella-redesign].overview-pilot-active-v457.customer-design #bookingTab:not(.hidden):has(>#bellaOverviewScrollV454>[data-bellin-inline])>#bellaOverviewScrollV454:has(>#designNearest:not([data-bellin-archive]) .design-overview-carousel[data-single="false"]){
-  --bellin-wide-inset:max(12px,calc((100vw - 366px)/2));
-  --bellin-rail-inset:calc(var(--bellin-wide-inset) + 14px);
-  margin-inline:calc(var(--bellin-surface-inset,8px) - var(--bellin-wide-inset))!important;
-  width:100vw!important;max-inline-size:none;padding-inline:var(--bellin-wide-inset)!important;
- }
- html[data-bella-redesign] #bellaOverviewScrollV454>#designNearest:not([data-bellin-archive]) .design-overview-carousel[data-single="false"]{
-  inline-size:100vw;max-width:none;margin-inline:calc(-1 * var(--bellin-rail-inset));
-  padding-inline:calc(var(--bellin-rail-inset) + 3px)!important;
-  scroll-padding-inline:calc(var(--bellin-rail-inset) + 3px);
- }
+/* Keep the swipe rail inside its own section, including the painted edges. */
+html[data-bella-redesign] #bellaOverviewScrollV454>#designNearest:not([data-bellin-archive]) .design-overview-carousel{
+ inline-size:100%;max-inline-size:100%;margin-inline:0;padding-inline:4px!important;
+ scroll-padding-inline:4px;box-sizing:border-box;overflow-x:auto;
 }
 html[data-bella-redesign] #bellaOverviewScrollV454>#designNearest:not([data-bellin-archive]) .design-visit-card{
  min-height:0!important;padding-block-end:3px!important;
@@ -5794,4 +5784,22 @@ html[data-bella-redesign] #customerPassportV500 .bellin-vaccine-carousel>.passpo
 html[data-bella-redesign] #customerPassportV500 .bellin-vaccine-carousel>.passport-vaccine[data-status=missing]{--bellin-lip-tone:var(--chv-muted)}
 @media(forced-colors:active){
  html[data-bella-redesign] .bellin-cutout-shape>.bellin-card-lip{display:none}
+}
+
+html[data-bella-redesign] #bellaOverviewScrollV454>#designNearest:not([data-bellin-archive]) .design-visit-card[data-status=pending] .bella-booking-actions{
+ display:flex!important;justify-content:center!important;align-items:center;
+}
+html[data-bella-redesign] #bellaOverviewScrollV454>#designNearest:not([data-bellin-archive]) .design-visit-card[data-status=pending] .bella-booking-actions [data-bella-action=cancel]{
+ flex:0 0 auto;inline-size:auto;justify-content:center;margin-inline:auto;
+}
+html[data-bella-redesign] #customerPassportV500 .passport-details-heading [data-passport-background-paw]{color:var(--bella-rose)}
+html[data-bella-redesign] #customerPassportV500 .passport-identity [data-passport-dog-fields] dl>div,
+html[data-bella-redesign] #customerPassportV500 .passport-identity-preview-form[data-editing=true] [data-passport-dog-fields] dl>div{
+ padding-block:2px;row-gap:2px;grid-template-rows:minmax(1.13em,auto) minmax(26px,1fr);
+}
+html[data-bella-redesign] #customerPassportV500 .passport-identity [data-passport-dog-fields] dd:has(input[type=date]){
+ min-block-size:26px;
+}
+html[data-bella-redesign] #customerPassportV500 .passport-identity [data-passport-dog-fields] input[type=date]{
+ block-size:26px;min-block-size:26px;border-radius:6px;appearance:none;-webkit-appearance:none;
 }

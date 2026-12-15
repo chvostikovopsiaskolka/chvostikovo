@@ -401,8 +401,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await pendingCard.locator('.design-waiting-friends,.bella-reservation-entry,[data-bella-action=taxi],.bella-booking-action-note').count(),0);
  assert(await pendingCard.locator('[data-bella-action=cancel]').evaluate(button=>{
    const b=button.getBoundingClientRect(),card=button.closest('article').getBoundingClientRect();
-   return b.height>=44&&b.left-card.left<22&&b.right<card.left+card.width/2;
- }),'pending cancellation is at the lower left');
+   return b.height>=44&&Math.abs((b.left+b.right-card.left-card.right)/2)<3;
+ }),'pending cancellation is centered and retains its touch target');
  await page.evaluate(image=>{
    state.data.passport_vaccine_pilot_dog_id=1;state.data.passport_classmates_and_name=true;
    state.data.requests[1].can_manage=true;
@@ -518,9 +518,10 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await tr('#bellaAllReservations').count(),0,'the carousel replaces the extra button');
  assert(await overviewBookings.locator('[data-visit-date]').evaluateAll(cards=>cards.every(card=>card.getBoundingClientRect().width<=189)),'four compact dates keep their independent swipe rail');
  assert(await overviewBookings.evaluate(rail=>{
-   const box=rail.getBoundingClientRect();
-   return Math.abs(box.left)<1&&Math.abs(box.right-innerWidth)<1&&document.documentElement.scrollWidth===innerWidth;
- }),'the active rail clips at the viewport, with no horizontal document scroll');
+   const box=rail.getBoundingClientRect(),section=rail.closest('#designNearest').getBoundingClientRect();
+   const title=rail.closest('#designNearest').querySelector('.design-visits-title').getBoundingClientRect();
+   return box.left>=section.left&&box.right<=section.right&&box.top>=title.bottom&&rail.scrollWidth>rail.clientWidth&&document.documentElement.scrollWidth===innerWidth;
+ }),'the active rail stays below its heading and inside its section, with no horizontal document scroll');
  await overviewBookings.focus({preventScroll:true});
  await overviewBookings.press('End');
  await page.waitForFunction(()=>{const rail=document.querySelector('#designNearest .design-overview-carousel');return rail.scrollLeft>=rail.scrollWidth-rail.clientWidth-2});
@@ -1088,8 +1089,10 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await menu.locator('[data-dock-action=appSettings]').click();
  assert.equal(await protectedActions.first().isVisible(),true);
  const prefs=menu.locator('.booking-dock-app-settings:has([data-dock-action=appSettings])');
- for(const label of ['Upozornenia','Jazyk','Vzhľad','Súkromie','Facebook','Instagram','Zákaznícka appka'])assert((await prefs.innerText()).includes(label),label);
- assert.equal(await menu.locator('.booking-dock-card > .booking-dock-footer').count(),0);
+ for(const label of ['Upozornenia','Jazyk','Vzhľad','Súkromie'])assert((await prefs.innerText()).includes(label),label);
+ assert.equal(await prefs.locator('.bella-menu-social,.booking-dock-footer').count(),0);
+ assert(await menu.locator('[data-dock-action=menuLogout]').evaluate(el=>el.nextElementSibling?.matches('.bella-menu-social')&&el.nextElementSibling.nextElementSibling?.matches('.booking-dock-footer')));
+ for(const label of ['Facebook','Instagram','Zákaznícka appka'])assert((await menu.innerText()).includes(label),label);
  for(const [row,controls] of [['.booking-dock-locale','.customer-menu-locale-buttons'],['.booking-dock-theme','.booking-dock-theme-choices']]){
    const setting=menu.locator(row);
    assert(await setting.evaluate((el,selector)=>{
@@ -1185,7 +1188,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const birth=tr('#passportPreview-birth_date');
  assert(await birth.evaluate(el=>{
    const a=el.getBoundingClientRect(),b=el.closest('dd').getBoundingClientRect();
-   return a.left>=b.left-.5&&a.right<=b.right+.5&&a.top>=b.top-.5&&a.bottom<=b.bottom+.5&&a.height>=44;
+   return a.left>=b.left-.5&&a.right<=b.right+.5&&a.top>=b.top-.5&&a.bottom<=b.bottom+.5&&a.height>=25&&a.height<=31;
  }),'native date control is entirely within its value row');
  const select=tr('#passportPreview-sex'),sexFace=tr('[data-passport-inline-select]:has(#passportPreview-sex) .passport-select-face');
  assert.equal(await sexFace.locator('[data-preview-selected]').innerText(),'Fenka');
@@ -1486,7 +1489,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const a=el.getBoundingClientRect(),label=el.closest('dd').previousElementSibling.getBoundingClientRect();
    const field=el.closest('dd'),tile=field.parentElement,grid=tile.parentElement;
    const [name,,,birth,weight,neutered]=[...grid.children].map(node=>node.getBoundingClientRect());
-   return a.height>=44&&label.bottom<=a.top+1&&a.left>=birth.left&&a.right<=birth.right
+   return a.height>=25&&a.height<=31&&label.bottom<=a.top+1&&a.left>=birth.left&&a.right<=birth.right
      &&birth.top>name.bottom&&Math.abs(weight.top-birth.top)<1&&Math.abs(neutered.top-birth.top)<1
      &&getComputedStyle(el).backgroundColor!=='rgba(0, 0, 0, 0)';
  }));

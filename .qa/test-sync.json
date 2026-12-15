@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "786b7d61301fce305574520e783a00c18dedd0de",
-  "fingerprint": "ec4f3e1bc4d50d02a07155515d695ba36582920d2bae1677b2f47e895dfcd159",
+  "fingerprint": "701d3d574a0cff0ef8609925c0eaf6a9272b2a677ddaaed92752c07c0dafef8c",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Bellin pilot-only visual accent with existing customer CI and revision stamps. No service changes.",
@@ -146,11 +146,11 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "b144f7248a0d68cb3cae4c676ef3b870eff3d576deef4b316ab05a0a07626bc5",
+      "digest": "ad33c52f0d385756c425fe7736413ee798df60d07fd8baf29c6b701cb5b2e78c",
       "status": "updated",
       "approvedContract": "Lower visual accent only: green confirmed, orange pending and Passport vaccinations; existing body surface and geometry preserved.",
       "securityPreserved": true,
-      "evidence": "Existing signed-in synthetic fixture keeps full coverage for booking/auth and asserts state-specific lower edge geometry, the neutral surface, and three side-by-side vaccination cards."
+      "evidence": "Existing signed-in synthetic fixture keeps full coverage for booking/auth and asserts state-specific lower edge geometry, the neutral surface, an in-section reservation rail, centered pending cancel, compact dog fields and the footer below logout."
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
