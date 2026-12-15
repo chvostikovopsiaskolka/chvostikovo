@@ -1258,7 +1258,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const panel=getComputedStyle(fields),blur=getComputedStyle(fields,'::before'),original=getComputedStyle(img);
    const title=el.querySelector('.passport-details-heading'),pencil=title.querySelector('[data-passport-action=details]');
    return photo.width>=hero.width-3&&photo.height<photo.width*1.12&&data.top>photo.top&&data.bottom<=photo.bottom+1
-     &&data.top-photo.top>=175&&title.querySelector('use')?.getAttribute('href')==='#ci-paw'
+     &&data.top-photo.top>=184&&data.height<=95&&title.querySelectorAll('[data-passport-background-paw] ellipse').length===4
      &&blur.backdropFilter==='blur(11px)'&&(blur.maskImage||blur.webkitMaskImage).includes('linear-gradient')
      &&title.querySelector('h3').textContent==='Údaje psíka'&&title.getBoundingClientRect().bottom<=photo.top+1
      &&pencil.getBoundingClientRect().width>=44&&getComputedStyle(pencil).backgroundColor==='rgba(0, 0, 0, 0)'
