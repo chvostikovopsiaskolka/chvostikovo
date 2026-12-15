@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "a0e815fc846a61b4e6d192112217b5d75e395191",
-  "fingerprint": "63086f442f4e5e6aa8a2a9b62ee9b66adf1ed0bcd1174010ad52191793a6e169",
+  "fingerprint": "5fbb0d1a9cc748ce90ff1f4b13e280e4c92ae096352310f6583b69e769e3dccc",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "HOME SK/EN visual-only edit. Keep existing public form / runtime checks; CSS and About component are shared. No lead fields, behavior, text, endpoints, consent, attribution, campaign or app changes.",
@@ -21,7 +21,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "b5df6bbd8aec0d7130dbac3f89f5d162703fa13ff853b5b943dcba560f49637e",
+      "digest": "83d08e02f4521f2eac276a469de11a46317ab9e940da30ecb0820ee4cffd6048",
       "status": "updated",
       "approvedContract": "Only Home trust note, three Vizslas, admission cards and inline form surfaces change.",
       "securityPreserved": true,
@@ -35,7 +35,7 @@
         {
           "scenario": "SK and EN Home admission and form surface",
           "before": "White cards and neutral cream form.",
-          "after": "Five apricot cards with legible heading and original neutral inline form surfaces and border with a rose lip below."
+          "after": "Five warm-white cards with orange lips and legible headings; original neutral form surface with only a rose lip below."
         }
       ],
       "retained": [
