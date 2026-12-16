@@ -202,7 +202,7 @@ body:has([data-paid-campaign-v2]) [data-aria-chat-lead] [data-aria-chat-requirem
 }
 [data-paid-campaign-v2] [data-aria-greeting-tail] { inset-inline-end:calc(100% - 2px); color:#763654; }
 [data-paid-campaign-v2] [data-aria-price-tail] { inset-inline-start:calc(100% - 2px); }
-[data-paid-campaign-v2].lead-brand-live [data-aria-price-only-launcher] [data-aria-bubble-greeting] { border-end-start-radius:4px; }
+[data-paid-campaign-v2].lead-brand-live [data-aria-lead-chat][data-aria-price-only-launcher] p[data-aria-bubble-greeting] { border-end-start-radius:4px; }
 [data-paid-campaign-v2].lead-brand-live [data-aria-price-only-launcher] [data-aria-price-label] { border-end-end-radius:4px; }
 @media (max-width:1023px) {
   [data-paid-campaign-v2].lead-brand-live [data-aria-price-only-launcher] [data-aria-bubble-question="pricing"]:has([data-aria-price-label]) {
