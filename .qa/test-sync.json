@@ -1,51 +1,61 @@
 {
   "version": 2,
-  "base": "286895c53633d31f6020715d97aaa1c6169393cb",
-  "fingerprint": "9f59ccdcb3694afa16beb8e75d8f64076fc284103d8691f98f9d8d8b902cfb4d",
+  "base": "f86251bc626d38272655308301083a9e1c275acf",
+  "fingerprint": "73f386f0955c2e95cb60fee5cd8c35bf178a1db36fab71c9a56affe8ad894716",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared Aria component plus campaign stylesheet and runtime fixture. Retain proven full fallback and required form protections.",
+  "scopeEvidence": "Shared HOME SK/EN and paid landing plus change to public runtime assertions, retain broad browser, analytics and form protection.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
-    "snapshotSha": "8720806d0fb280aa54ef1f82e2b8a02430bb5baf",
     "route": "no_route",
-    "fallbackReason": "Used in-tree AGENTS.md release contract and current candidate assertions.",
+    "snapshotSha": "8720806d0fb280aa54ef1f82e2b8a02430bb5baf",
+    "fallbackReason": "Hive Mind returned SEO-AUDIT only; applied current repository release and QA-SCOPE-01 directly.",
     "applied": [
       {
-        "reference": "QA-SCOPE-01 / AGENTS.md",
-        "decision": "Bind both tail checks to the exact candidate and keep Chromium/WebKit and existing form gates."
+        "reference": "QA-SCOPE-01 and repository AGENTS",
+        "decision": "Verify existing care cards and unchanged first-visit/form flows together with localized content and geometry."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "864e58a37de444603ff741eaaa66cade3826fa0c73fe5db1b93b37771923345e",
       "status": "updated",
-      "evidence": "Replaced near-touch assumption with overlap and inward shell clearance checks. Existing label, color, outline and click target checks remain. Short 320×720 reproduced the shared 14px radius overriding the campaign greeting corner; raise only its specificity. Existing checks remain unchanged.",
-      "approvedContract": "Keep both campaign launcher tails attached and wholly clear of text and shell outline.",
+      "approvedContract": "Keep old behavior while adding exactly four care cards, desktop safety full width, matching full-row highlight and right aligned pricing question.",
       "securityPreserved": true,
+      "evidence": "Chrome live-shaped local candidate at 320/390/1024/1440/1920, static HTML and SEO validated. All original CTA path and browser/flaky layout checks remain.",
       "assertions": [
         {
-          "scenario": "campaign compact Aria launcher",
-          "before": "Bounding boxes had at most one-pixel overlap at transparent rounded corners.",
-          "after": "Two-pixel overlap with a smaller solid corner and both painted tails inside the panel."
+          "scenario": "Care assets and semantics",
+          "before": "Exactly three existing photographed rows",
+          "after": "Existing three remain; fourth uses existing cutout on SK/EN and full uncropped photo on paid lead."
+        },
+        {
+          "scenario": "Desktop navigation and safety",
+          "before": "Active sidebar highlight behind label and safety centered in one column",
+          "after": "Hover and scroll selection share row color; note spans all three cards within three lines."
+        },
+        {
+          "scenario": "Paid opener price question",
+          "before": "Desktop question started near the greeting",
+          "after": "Desktop question is visibly right aligned without either speech outlined tail crossing or text collision."
         }
       ],
       "retained": [
-        "Original price text, fill, contrast, geometry, outline, greeting, minimized/chat and separate forms."
+        "Original first-visit safety wording and mobile order, FAQ, form analytics, reviews, contact and existing three photographed care rows."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Existing isolated browser fixture exercises live-equivalent campaign without real submissions."
-      }
+        "evidence": "Existing frozen fixtures and synthetic forms; no production writes."
+      },
+      "digest": "199bdbd3b638354c6bdf68d182452b647ee02841c6072c71962569d511309263"
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
-      "digest": "5a4547877d0f84d2e2dd266933b08180310011e7c836edd3769e29434b790935",
       "status": "current",
-      "evidence": "Existing candidate scope and assertion guard preserved. No selector edits."
+      "evidence": "Existing exact selector and negative FAQ/Monty branch proofs left intact; 19/19 checks passed.",
+      "digest": "5a4547877d0f84d2e2dd266933b08180310011e7c836edd3769e29434b790935"
     }
   ]
 }

@@ -1126,7 +1126,7 @@ async function assertPublicPricingDesign(page,route,width) {
       pricing:inclusions.length===13&&inclusions.every(row=>valid(row)),
       campaignIntro:intro?.matches('[data-daycare-intro="campaign"]')===true&&introRows.length===3&&!intro.querySelector('.daycare-check'),
       conciseIntro:!!intro?.querySelector('[data-home-daycare-explanation]')&&introRows.length===0,
-      care:[...document.querySelectorAll('[data-home-care-points] li')].length===3&&[...document.querySelectorAll('[data-home-care-points] li')].every(row=>valid(row,{care:true})),
+      care:[...document.querySelectorAll('[data-home-care-points] li')].length===4&&[...document.querySelectorAll('[data-home-care-points] li')].every(row=>valid(row,{care:true})),
       outside:[...document.querySelectorAll('.daycare-check')].some(mark=>!mark.closest('[data-daycare-included], [data-daycare-intro], [data-home-care-points], [data-puppy-hero-conditions]')),
     };
   });
@@ -1275,28 +1275,30 @@ async function assertFirstVisitJourney(browser, engine) {
               !enrollment.querySelector('[data-home-visit-paw-trail], [data-first-visit-number], .home-enrollment-visit h3 [aria-hidden]')&&
               getComputedStyle(details.querySelector('[data-home-visit-accent]')).color==='rgb(255, 198, 108)')&&
               /náročné situácie|difficult situations/.test(enrollment.querySelector('[data-first-visit-step="2"] p').textContent),
+            desktopSafety:(()=>{if(innerWidth<1024)return true;const note=details.querySelector('[data-home-visit-safety]'),s=note.getBoundingClientRect(),cards=rounds.map(row=>row.getBoundingClientRect());const text=document.createRange();text.selectNodeContents(note.querySelector('p'));const lines=new Set([...text.getClientRects()].filter(r=>r.height>0).map(r=>Math.round(r.top)));return s.top>=Math.max(...cards.map(r=>r.bottom))&&Math.abs(s.left-cards[0].left)<2&&Math.abs(s.right-cards[2].right)<2&&lines.size<=3;})(),
             title:details.querySelector('h2').textContent===(en?'What happens at the introductory dog daycare visit?':'Ako prebieha úvodná návšteva v psej škôlke?'),
             pricing:enrollment.nextElementSibling===price&&price.querySelectorAll('h2').length===1&&price.getAttribute('aria-labelledby')===priceHead.id&&
               priceHead.textContent===(en?'How much does a day at dog daycare cost?':'Koľko stojí deň v psej škôlke?')&&(en||!!priceHead.closest('[data-dog-speech]')),
             timeline:care.previousElementSibling.id===(en?'about':'o-nas')&&care.nextElementSibling===day&&images.length===(en?3:0)&&day.querySelectorAll('li h3').length===3&&
               new Set(images.map(el=>el.getAttribute('src'))).size===images.length&&images.every(img=>img.getAttribute('alt')&&img.loading==='lazy'&&img.width>0),
-            carePhotos:photoCards.length===3&&photoCards.every((img,index)=>{
+            carePhotos:photoCards.length===4&&photoCards.every((img,index)=>{
               const r=img.getBoundingClientRect(),h=img.closest('li').querySelector('h3').getBoundingClientRect();
               const li=img.closest('li'), paragraph=li.querySelector('p'), style=getComputedStyle(img);
               return img.loading==='lazy'&&img.getAttribute('alt')&&img.width>0&&style.objectFit==='contain'&&
                 /^(?:50%|center) (?:100%|bottom)$/.test(style.objectPosition)&&Math.abs((r.left+r.right-h.left-h.right)/2)<2&&
                 h.top>=r.bottom-1&&h.top-r.bottom<=6&&getComputedStyle(paragraph).textAlign==='center'&&
-                !!paragraph.querySelector('strong')&&(index===0?style.filter==='saturate(0.88) brightness(1.03)':index===1?style.filter==='none':style.filter==='brightness(1.14)');
-            })&&(innerWidth<768||(()=>{const tops=[...care.querySelectorAll('li h3')].map(h=>h.getBoundingClientRect().top);return Math.max(...tops)-Math.min(...tops)<2;})()),
+                !!paragraph.querySelector('strong')&&(index===0?style.filter==='saturate(0.88) brightness(1.03)':index===2?style.filter==='brightness(1.14)':style.filter==='none');
+            })&&(innerWidth<768||(()=>{const tops=[...care.querySelectorAll('li h3')].map(h=>h.getBoundingClientRect().top);return innerWidth>=1024?Math.max(...tops)-Math.min(...tops)<2:Math.abs(tops[0]-tops[1])<2&&Math.abs(tops[2]-tops[3])<2&&tops[2]>tops[0];})()),
+            healthCare:(()=>{const row=care.querySelector('[data-home-care-health]');return !!row&&row===care.querySelector('li:last-child')&&row.querySelector('h3')?.textContent.trim()===(en?'We look after your dog’s health':'Dbáme aj na zdravie')&&row.querySelector('img')?.getAttribute('src').includes('daycare-intro-campaign')&&(en?/allergies.*chronic.*treats/.test(row.textContent):/alergiu.*chronické.*maškrty/.test(row.textContent));})(),
             timelineEmphasis:en||[...day.querySelectorAll('.daycare-day-copy')].every(box=>!!box.querySelector('strong')),
             mobileFinish:en||(
               (innerWidth>=640||headlineText.getClientRects().length===1)&&
               (innerWidth>=768||cutouts.every(img=>img.getBoundingClientRect().height>=125&&img.getBoundingClientRect().bottom<=img.closest('li').querySelector('h3').getBoundingClientRect().top+1))&&
               !day.querySelector('.daycare-day-time')&&
               /prechádzky v okolí škôlky/.test(day.textContent)&&/nakrájanú zeleninu/.test(day.textContent)&&
-              photoCards.every(img=>/home-care-.*-cutout/.test(img.getAttribute('src')))&&
+              photoCards.slice(0,3).every(img=>/home-care-.*-cutout/.test(img.getAttribute('src')))&&
               /aby neprerástla do konfliktu/.test(care.querySelector('li').textContent)&&
-              care.querySelector('li:last-child p').textContent==='Počas dňa na vášho psíka dávame pozor. Ak sa niečo stane alebo si všimneme niečo nezvyčajné, hneď vám zavoláme.'&&
+              care.querySelector('li:nth-child(3) p').textContent==='Počas dňa na vášho psíka dávame pozor. Ak sa niečo stane alebo si všimneme niečo nezvyčajné, hneď vám zavoláme.'&&
               document.querySelectorAll('#o-nas [data-home-owner-trust]').length===1)&&
               !document.querySelector((en?'#about':'#o-nas')+' [data-hero-benefits]'),
             homeTrustSurfaces:(()=>{
@@ -1777,6 +1779,7 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
     faq:[...document.querySelectorAll('[data-lead-faq]')].map(el=>el.dataset.leadFaq),
     forms:document.querySelectorAll('main [data-lead-step-form]').length,
     benefits:document.querySelectorAll('[data-lead-benefits] h3').length,
+    careHealth:(()=>{const row=document.querySelector('[data-lead-benefits] > article[data-lead-care-health]:last-child');const img=row?.querySelector('img');return !!img&&img.getAttribute('src').includes('care-health-original')&&img.getAttribute('alt')&&img.loading==='lazy'&&getComputedStyle(img).objectFit==='contain'&&row.querySelector('h3')?.textContent==='Dbáme aj na zdravie'&&/Alergie.*chronické.*maškrty/.test(row.textContent);})(),
     requirements:document.querySelectorAll('#lead-requirements article').length,
     carousel:document.querySelectorAll('#lead-photo-carousel [data-gesture-track="photos"]').length,
     compactJourney:!document.querySelector('main #aria-puppy-check')&&
@@ -1802,7 +1805,7 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
   }),expected);
   if(structure.order.filter(id=>expected.order.includes(id)).join('|')!==expected.order.join('|')||
     await page.locator('section.hero-safe-top [data-lead-step-form]').count()||
-    structure.faq.join('|')!=='eligibility|supervision|first-visit|pricing|taxi|puppies'||structure.forms!==1||structure.benefits!==3||structure.requirements!==5||
+    structure.faq.join('|')!=='eligibility|supervision|first-visit|pricing|taxi|puppies'||structure.forms!==1||structure.benefits!==4||!structure.careHealth||structure.requirements!==5||
     structure.carousel!==1||!structure.compactJourney||!structure.singleBelowVisit||!structure.health||structure.mapLinks.length<2||structure.mapLinks.some(link=>link!==expected.MAP_LINK)||structure.robots!=='noindex, follow'||!structure.separated||structure.daily!=='20 € / deň'||
     structure.single.includes('10 vstupov')||/pondelok|7:00|4 mesiacov/i.test(structure.single)||!structure.pricingHoursAbsent||!/Škôlka na rezerváciu\s+Pondelok\s*[–-]\s*piatok\s+7:00\s*[–-]\s*17:00/i.test(structure.contactHours))throw new Error('Campaign content structure: '+JSON.stringify(structure));
   const arrival=page.locator('footer [data-daycare-arrival-map]');
@@ -1873,7 +1876,7 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
         headingGeometry:[...document.querySelectorAll('[data-paid-title-line]')].map(e=>e.getBoundingClientRect().toJSON()),
         introSection:(()=>{const intro=document.querySelector('[data-daycare-intro="campaign"]'), h=intro?.querySelector('h2'), ul=intro?.querySelector('ul');return intro?.closest('[data-paid-intro-hero]')?.nextElementSibling?.matches('[data-paid-hero-reviews]')&&!intro.querySelector('img')&&intro.querySelectorAll('li').length===3&&intro.querySelectorAll('h2,h3').length===3&&intro.querySelectorAll('.daycare-intro__emphasis').length===6&&!intro.querySelector('.daycare-check')&&getComputedStyle(ul).textAlign==='center'&&[h,...intro.querySelectorAll('h3')].every(e=>getComputedStyle(e).textAlign==='center')&&intro.textContent.includes('máte dlhú smenu')&&intro.textContent.includes('v kolektíve psov')&&Number(getComputedStyle(ul).fontWeight)<Number(getComputedStyle(h).fontWeight)&&h.textContent.trim()==='Čo je psia škôlka?'&&h.scrollWidth<=h.clientWidth+1&&getComputedStyle(intro).backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(ul).backgroundColor==='rgba(255, 255, 255, 0.5)';})(),
         hoursRemoved:!document.querySelector('[data-lead-hero-hours]'),
-        pairedBenefits:(()=>{const rows=[...document.querySelectorAll('[data-lead-benefits] > article')];return rows.length===3&&rows.every((e,i)=>{const image=e.querySelector('img').getBoundingClientRect(),text=e.querySelector('div').getBoundingClientRect();return image.right<text.left&&(!i||e.getBoundingClientRect().top>rows[i-1].getBoundingClientRect().bottom);});})(),
+        pairedBenefits:(()=>{const rows=[...document.querySelectorAll('[data-lead-benefits] > article')];return rows.length===4&&rows.every((e,i)=>{const image=e.querySelector('img').getBoundingClientRect(),text=e.querySelector('div').getBoundingClientRect();return image.right<text.left&&(!i||e.getBoundingClientRect().top>rows[i-1].getBoundingClientRect().bottom);});})(),
         cards:(()=>{const els=[...document.querySelectorAll('#lead-pricing [data-lead-price-card]')];const [a,b]=els.map(el=>el.getBoundingClientRect());const taxi=box('#lead-pricing [data-aria-taxi]');return els.length===2&&Math.abs(a.top-b.top)<2&&Math.abs(a.bottom-b.bottom)<2&&taxi.top>a.bottom&&Math.abs((taxi.left+taxi.right-a.left-b.right)/2)<3&&(innerWidth<640 || (innerWidth<1024 ? taxi.width<=Math.max(a.width,b.width)+6 : taxi.width>a.width+15 && taxi.width< b.right-a.left))&&els.every(e=>e.querySelector('[data-daycare-price-cta]')?.getBoundingClientRect().height>=44);})(),
         cleanSections:!document.querySelector('main #aria-puppy-check')&&document.querySelector('#lead-faq').parentElement.tagName==='MAIN',
         certificateWidth:(()=>{const e=document.querySelector('[data-safety-certificates]'), r=e.getBoundingClientRect();return getComputedStyle(e.firstElementChild).backgroundColor==='rgb(255, 231, 189)'&&(innerWidth<1024||r.width<=761&&Math.abs((r.left+r.right)/2-innerWidth/2)<20);})(),
@@ -1925,7 +1928,7 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
           return btn.dataset.ariaBubbleQuestion==='pricing'&&price.textContent.trim()==='Koľko stojí deň v škôlke?'&&
             css.backgroundColor==='rgb(245, 216, 233)'&&css.color==='rgb(65, 37, 58)'&&Number(css.fontWeight)===600&&
             visibleTails&&getComputedStyle(outline).stroke==='rgb(198, 175, 188)'&&parseFloat(getComputedStyle(outline).strokeWidth)===1&&r.height>=44&&r.left>=0&&r.right<=innerWidth&&
-            textFits&&tailsClear&&(innerWidth<1024||label.left<greetingBounds.left+35)&&getComputedStyle(guide.querySelector('[data-aria-chat-trigger] img')).filter.includes('drop-shadow')&&
+            textFits&&tailsClear&&(innerWidth<1024||(()=>{const shell=helloTail.closest('[data-aria-speech]').getBoundingClientRect();return label.left>=greetingBounds.left+35&&shell.right-label.right>=19&&shell.right-label.right<=36;})())&&getComputedStyle(guide.querySelector('[data-aria-chat-trigger] img')).filter.includes('drop-shadow')&&
             !guide.querySelector('[data-aria-bubble-interest-cta]');
         })(),
         // Retain original mobile dock bounds plus independent form geometry.
@@ -3342,6 +3345,16 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
       await link.click();
       await page.waitForFunction(id=>location.hash==='#'+id&&document.getElementById(id).getBoundingClientRect().top<240,id);
     }
+    const checkSidebarHighlight=async nav=>{
+      const afterScroll=nav.locator('.chv-sidebar-links a[aria-current=location]').first();
+      await page.mouse.move(900,90);
+      await afterScroll.waitFor({state:'visible'});
+      const active=await afterScroll.evaluate(a=>[getComputedStyle(a).backgroundColor,getComputedStyle(a.querySelector('.chv-sidebar-caption')).backgroundColor]);
+      const sibling=nav.locator('.chv-sidebar-links a:not([aria-current])').first();
+      await sibling.hover();
+      if(active[0]==='rgba(0, 0, 0, 0)'||active[1]!=='rgba(0, 0, 0, 0)'||active[0]!==await sibling.evaluate(a=>getComputedStyle(a).backgroundColor))throw Error('Desktop scroll-active and mouse hover must use the same full-row highlight');
+    };
+    await checkSidebarHighlight(sidebar);
     const mini=sidebar.locator('[data-sidebar-mini]');
     const miniNote=page.getByRole('dialog',{name:'Stav Chvostíkovo mini'});
     if(await miniNote.count())throw Error('Mini status starts closed');
@@ -3401,6 +3414,7 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
       await link.hover();
       await page.waitForFunction(id=>[...document.querySelectorAll('[data-home-sidebar="en"] a[aria-current="location"]')].some(a=>a.hash==='#'+id),id);
     }
+    await checkSidebarHighlight(enSidebar);
     const enVisit=enSidebar.getByRole('button',{name:'Free introductory visit',exact:true});
     if(await enVisit.getAttribute('aria-expanded')!=='false'||await page.locator('#home-hero-inline-form').count())
       throw Error('English sidebar enquiry must start closed');
