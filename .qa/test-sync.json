@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "89a5a620b45e7f116d8eea387523daeaf2e4283d",
-  "fingerprint": "03895f254fb6ac7ce5cec5e6c3cf9fd981d57f1a61e52673ee50612916d1ef64",
+  "fingerprint": "7d54a8227452be601fde85b457cc86a958c877b6a2798eaaf6cc977e2773cd27",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared FAQ UI and public copy reach Home SK/EN, lead and puppy; full required browser and form coverage retained. Built HTML and SEO check passed.",
@@ -44,7 +44,7 @@
         "strategy": "fresh-context",
         "evidence": "Uses existing isolated browser fixtures with intercepted form requests."
       },
-      "digest": "8f9337f23196f37fc5f35a5fda53da23848090363c453c9fa081c9d586dd0406"
+      "digest": "8535e262e841c7439664e64d66138365eb4c76d594c7cd968fb18f250e01891b"
     },
     {
       "path": "scripts/public-web-impact.test.cjs",

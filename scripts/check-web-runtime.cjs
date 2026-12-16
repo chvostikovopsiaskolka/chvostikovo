@@ -2759,6 +2759,16 @@ async function assertConversionPreflight(browser,engine) {
         await openPaidHeroEnquiry(page);
         const minimized=page.locator('[data-aria-mobile-minimized] [data-aria-chat-trigger]');
         await minimized.waitFor({state:'visible'});
+        await page.waitForFunction(()=>{
+          const form=document.querySelector('[data-paid-hero-inline]');
+          if(!form||document.activeElement!==form)return false;
+          const before=form.getBoundingClientRect().top;
+          return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+            const top=form.getBoundingClientRect().top;
+            const margin=(parseFloat(getComputedStyle(form).scrollMarginTop)||0)+(parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0);
+            resolve(Math.abs(top-before)<.5&&top>=-1&&top<=margin+2);
+          })));
+        },null,{timeout:5000});
         const head=await minimized.boundingBox();
         const placement=await page.locator('[data-paid-hero-inline]').evaluate(form=>{
           const hero=document.querySelector('main > section.hero-safe-top'), rect=form.getBoundingClientRect();
@@ -6815,7 +6825,7 @@ async function assertReviewCandidate(browser,engine){
                       aboutText.lastElementChild.matches('[data-home-owner-trust]') &&
                       aboutText.getBoundingClientRect().bottom<=document.querySelector('#o-nas [data-safety-certificates]').getBoundingClientRect().top+2,
                     faqContactResponsiveWidth:(()=>{const card=faq.querySelector('[data-home-faq-contact]'), question=faq.querySelector('button[aria-expanded]');if(!card||!question)return false;const c=card.getBoundingClientRect(),q=question.getBoundingClientRect();return c.width<=q.width+2 && (innerWidth>=1024?Math.abs(c.width-q.width)<2:c.width<=512+2) && card.scrollWidth<=card.clientWidth+2 && getComputedStyle(card).backgroundColor==='rgba(255, 252, 248, 0.94)';})(),
-                    singleHomeFaq:!document.getElementById('home-early-faq') && faq.querySelectorAll('button[aria-expanded]').length===9 && !faq.querySelector('a[href="/caste-otazky"]') && !!faq.querySelector('[data-home-faq-contact]') && [...faq.querySelectorAll('button')].some(b=>b.textContent.includes('Pre koho je škôlka určená?')) && !document.querySelector('#starostlivost button[aria-expanded]') && !document.querySelector('#podmienky a[href="#aria-puppy-check"]'),
+                    singleHomeFaq:!document.getElementById('home-early-faq') && faq.querySelectorAll('h3 > button[aria-expanded][aria-controls]').length===13 && !faq.querySelector('a[href="/caste-otazky"]') && !!faq.querySelector('[data-home-faq-contact]') && [...faq.querySelectorAll('button')].some(b=>b.textContent.includes('Pre koho je škôlka určená?')) && !document.querySelector('#starostlivost button[aria-expanded]') && !document.querySelector('#podmienky a[href="#aria-puppy-check"]'),
                     pricingAndLowerReviews:document.getElementById('cennik').nextElementSibling?.id==='recenzie-dalsie' &&
                       !document.querySelector('#aria-puppy-check'),
                     orangeRequirementHeadings:(()=>{const cards=[...document.querySelectorAll('#podmienky article')];return cards.length===5&&cards.every(el=>getComputedStyle(el.querySelector('h3')).color==='rgb(147, 69, 0)'&&getComputedStyle(el).boxShadow.includes('rgb(224, 145, 73)'));})(),
