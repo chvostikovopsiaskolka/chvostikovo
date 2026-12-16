@@ -542,3 +542,72 @@ body.site-brand .mobile-dock[data-home-dock][data-one-row-dock] .mobile-dock-ite
     grid-template-columns: repeat(6, minmax(44px, 1fr));
   }
 }
+
+/* The portal sits outside the dock; scope the layout to the two homepage menus. */
+[data-home-more] :is([data-home-menu-columns], [data-home-menu-column]) { display: contents; }
+@media (max-width: 1023px) {
+  [data-home-more] [data-home-menu-columns] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  [data-home-more] [data-home-menu-column] { display: grid; align-content: start; min-width: 0; }
+  [data-home-more] [data-home-menu-column="secondary"] {
+    border-inline-start: 1px solid rgb(56 30 49 / 20%);
+    padding-inline-start: 7px;
+  }
+  [data-home-more] [data-home-menu-column="primary"] { padding-inline-end: 7px; }
+  [data-home-more] .mobile-dock-menu-links [data-home-menu-column] > :is(a, button) {
+    justify-content: flex-start;
+    min-height: 44px;
+    padding-inline: 8px;
+    text-align: start;
+  }
+  [data-home-more] .mobile-dock-menu-links [data-home-menu-visit] {
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+  }
+  [data-home-more] .one-row-menu-language [data-language-switch] {
+    position: relative;
+    isolation: isolate;
+    padding-block: 0;
+    background: transparent;
+  }
+  [data-home-more] .one-row-menu-language [data-language-switch] > a {
+    position: relative;
+    isolation: isolate;
+    min-width: 58px;
+    background: transparent;
+    box-shadow: none;
+  }
+  [data-home-more] .one-row-menu-language [data-language-switch] > a[aria-current="page"] {
+    background: transparent;
+    box-shadow: none;
+  }
+  [data-home-more] .one-row-menu-language [data-language-switch]::before,
+  [data-home-more] .one-row-menu-language [data-language-switch] > a[aria-current="page"]::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    border-radius: 999px;
+    pointer-events: none;
+  }
+  [data-home-more] .one-row-menu-language [data-language-switch]::before {
+    inset: 4px 0;
+    background: var(--secondary, #fff4e5);
+  }
+  [data-home-more] .one-row-menu-language [data-language-switch] > a[aria-current="page"]::before {
+    inset: 7px 0;
+    background: #ffda94;
+  }
+}
+@media (max-width: 1023px) and (forced-colors: active) {
+  [data-home-more] .one-row-menu-language [data-language-switch] > a[aria-current="page"] {
+    background: transparent;
+    color: HighlightText;
+  }
+  [data-home-more] .one-row-menu-language [data-language-switch] > a[aria-current="page"]::before {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+}

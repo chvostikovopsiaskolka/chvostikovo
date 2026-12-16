@@ -332,6 +332,11 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
     const visitLabel = english ? "Free introductory visit" : FIRST_VISIT_HEADING;
     const menuProduct = homepage ? secondary.find(({ href }) => href === "/produkty") : undefined;
     const displayedSecondary = secondary.filter(({ href }) => !homepage || ![homePath + "#" + about, homePath + "#" + rules, menuProduct?.href].includes(href));
+    const spacesIndex = displayedSecondary.findIndex(({ href }) => href === homePath + "#" + spaces);
+    const moreSplit = spacesIndex < 0 ? displayedSecondary.length : spacesIndex;
+    const secondaryLinks = (items: typeof displayedSecondary) => items.map(({ href, label, mobile }) => (
+      <a key={href} href={href} data-one-row-mobile-only={mobile || undefined} onClick={(event) => go(event, href, true, homeDock)}>{label}</a>
+    ));
     const visitFromMenu = () => {
       navigatingRef.current = true;
       setMenuOpen(false);
@@ -456,7 +461,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
         </nav>
         <DialogPrimitive.Portal>
           <DialogPrimitive.Overlay className="mobile-dock-overlay one-row-overlay" />
-          <DialogPrimitive.Content className="mobile-dock-menu one-row-menu" onCloseAutoFocus={(event) => {
+          <DialogPrimitive.Content className="mobile-dock-menu one-row-menu" data-home-more={homepage || undefined} onCloseAutoFocus={(event) => {
             if (navigatingRef.current) event.preventDefault();
           }}>
             <div className="mobile-dock-menu-heading">
@@ -473,19 +478,27 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
                   {!homepage && <Dog size={18} aria-hidden="true" />}{english ? "Have a puppy?" : "Máte šteniatko?"}
                 </a>
               </div>
-              {displayedSecondary.map(({ href, label, mobile }) => (
-                <a key={href} href={href} data-one-row-mobile-only={mobile || undefined} onClick={(event) => go(event, href, true, homeDock)}>{label}</a>
-              ))}
-              {(skHomeSurface || homepage) && <a href={homePath + "#faq"} onClick={(event) => go(event, homePath + "#faq", true, homeDock)}>
-                {english ? "FAQ" : "Časté otázky"}
-              </a>}
-              {homepage && <button type="button" data-home-menu-contact aria-haspopup="dialog" onClick={() => {
-                contactButtonRef.current = menuButtonRef.current;
-                navigatingRef.current = true;
-                setMenuOpen(false);
-                requestAnimationFrame(() => requestAnimationFrame(openContact));
-              }}>{contactLabel}</button>}
-              {menuProduct && <a data-home-menu-products href={menuProduct.href} onClick={(event) => go(event, menuProduct.href, true, homeDock)}>{menuProduct.label}</a>}
+              {homepage ? <div data-home-menu-columns>
+                <div data-home-menu-column="primary">{secondaryLinks(displayedSecondary.slice(0, moreSplit))}</div>
+                <div data-home-menu-column="secondary">
+                  {secondaryLinks(displayedSecondary.slice(moreSplit))}
+                  <a href={homePath + "#faq"} onClick={(event) => go(event, homePath + "#faq", true, homeDock)}>
+                    {english ? "FAQ" : "Časté otázky"}
+                  </a>
+                  <button type="button" data-home-menu-contact aria-haspopup="dialog" onClick={() => {
+                    contactButtonRef.current = menuButtonRef.current;
+                    navigatingRef.current = true;
+                    setMenuOpen(false);
+                    requestAnimationFrame(() => requestAnimationFrame(openContact));
+                  }}>{contactLabel}</button>
+                  {menuProduct && <a data-home-menu-products href={menuProduct.href} onClick={(event) => go(event, menuProduct.href, true, homeDock)}>{menuProduct.label}</a>}
+                </div>
+              </div> : <>
+                {secondaryLinks(displayedSecondary)}
+                {skHomeSurface && <a href={homePath + "#faq"} onClick={(event) => go(event, homePath + "#faq", true, homeDock)}>
+                  {english ? "FAQ" : "Časté otázky"}
+                </a>}
+              </>}
               {homepage && <button type="button" data-home-menu-visit aria-haspopup={english ? undefined : "dialog"} onClick={visitFromMenu}>
                 {visitLabel}
               </button>}
