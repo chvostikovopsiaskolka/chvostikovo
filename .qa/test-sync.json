@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "d31b515e535f736a176c31a78951e8572261b100",
-  "fingerprint": "24b81935e9ebb766ef894a7bc31066335e5930e07ac433bc78a3d18a55a7864f",
+  "fingerprint": "9cb957fa34ae435f41556d05caabcf5d8682c8ca4c4bf63276562a0e70b91aad",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "HOME SK/EN and paid lead enrollment, form positioning/interaction, existing tracking, shared CSS and Aria dialogue. Full browser and form regression. The verified apricot navigation is retained unchanged.",
@@ -20,11 +20,11 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "c47dc295b13f6765ba61054691d28aa9e6a30abf41ba9f7033bf687b6a600407",
+      "digest": "a70561c960d250761aac5b8306018299bc628bb9e5eade34e7df75a9ce67db6c",
       "status": "updated",
       "approvedContract": "Owner approved hidden single campaign enquiry directly after Hero and separate safety note; desktop HOME contact width and stable conversation.",
       "securityPreserved": true,
-      "evidence": "Pre-rebase exact Chromium conversion and lead-acceptance passed; rebase cleanly preserved the desktop sidebar changes and pending required CI will run exact Chromium/WebKit and forms.",
+      "evidence": "Pre-rebase exact Chromium conversion and lead-acceptance passed; rebase cleanly preserved the desktop sidebar changes and pending required CI will run exact Chromium/WebKit and forms. Full hosted geometry assertion mistakenly included the intentionally protruding SVG in its text range. Measure the actual text node, keep outline, width, hit target and position checks. The short mobile hero preserves a 14px gap to the visible CTA rather than comparing against the now-hidden form. Desktop computed geometry exposed a centered price chip inside a fixed b400px button despite left grid alignment. Align within that button without shrinking the hit area. Retain one-line CTA via scoped override of shared CTA rules.",
       "assertions": [
         {
           "scenario": "One paid enquiry and existing CTA paths",

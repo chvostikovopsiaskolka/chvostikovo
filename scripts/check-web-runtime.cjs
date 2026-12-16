@@ -1902,7 +1902,7 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
         })(),
         pillBold:visiblePills.every(el=>Number(getComputedStyle(el).fontWeight)>=700),
         pillGap:parseFloat(getComputedStyle(document.querySelector('[data-lead-hero-pills]')).columnGap),
-        photoCrop:(()=>{const imgs=[...document.querySelectorAll('[data-lead-hero-photo] img')],short=innerWidth<640&&innerHeight<=740;return imgs.length===2&&imgs.every(el=>getComputedStyle(el).objectFit==='cover'&&getComputedStyle(el).objectPosition===(innerWidth>=1024?'50% 0%':short?'50% 35%':innerWidth<640?'50% 58%':'50% 50%'))&&(!short||innerWidth<390||(imgs.every(el=>el.getBoundingClientRect().height>=108)&&proof.top-photos.bottom>=14));})(),
+        photoCrop:(()=>{const imgs=[...document.querySelectorAll('[data-lead-hero-photo] img')],short=innerWidth<640&&innerHeight<=740;return imgs.length===2&&imgs.every(el=>getComputedStyle(el).objectFit==='cover'&&getComputedStyle(el).objectPosition===(innerWidth>=1024?'50% 0%':short?'50% 35%':innerWidth<640?'50% 58%':'50% 50%'))&&(!short||innerWidth<390||(imgs.every(el=>el.getBoundingClientRect().height>=108)&&pills.top-photos.bottom>=0&&action.top-photos.bottom>=14));})(),
         galleryBelow:box('#lead-photo-carousel').top>=innerHeight-2,
         greetingFit:(()=>{const speech=document.querySelector('[data-aria-price-only-launcher] [data-aria-speech]'),g=speech?.querySelector('[data-aria-bubble-greeting]'),path=speech?.querySelector('svg path');return !!g&&g.textContent.replace(/\s+/g,' ').trim()==='Ahoj, opýtaj sa ma, čo ťa zaujíma o škôlke.'&&g.scrollWidth<=g.clientWidth+1&&getComputedStyle(path).fill==='rgb(255, 255, 255)'&&getComputedStyle(path).visibility==='visible';})(),
         compactLauncher:(()=>{
@@ -1916,7 +1916,7 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
           const glyph=line.getBoundingClientRect(), greetingBounds=greeting.getBoundingClientRect();
           const firstGlyphClear=getComputedStyle(greeting).isolation==='isolate'&&seam.zIndex==='-1'&&seam.left==='-5px'&&
             seam.bottom==='-1px'&&glyph.width>0&&glyph.left>=greetingBounds.left;
-          const text=document.createRange();text.selectNodeContents(price);const label=price.getBoundingClientRect();
+          const text=document.createRange();text.selectNodeContents(price.firstChild);const label=price.getBoundingClientRect();
           const textFits=[...text.getClientRects()].filter(rect=>rect.width>0).every(rect=>rect.left>=label.left-1&&rect.right<=label.right+1);
           return btn.dataset.ariaBubbleQuestion==='pricing'&&price.textContent.trim()==='Koľko stojí deň v škôlke?'&&
             css.backgroundColor==='rgb(245, 216, 233)'&&css.color==='rgb(65, 37, 58)'&&Number(css.fontWeight)===600&&

@@ -2903,7 +2903,7 @@ body:has([data-state="open"][role="dialog"]) [data-home-aria]{visibility:hidden}
   [data-aria-chat-home] [data-aria-intro-bubble] { padding-inline:1.125rem; }
 }
 
-[data-paid-visit-actions] [data-paid-visit-modal-trigger] { white-space:nowrap; overflow-wrap:normal; }
+[data-paid-campaign-v2] [data-paid-visit-actions] .hero-cta-primary[data-paid-visit-modal-trigger] { white-space:nowrap !important; overflow-wrap:normal !important; padding-inline:clamp(8px,3vw,16px) !important; }
 @media (forced-colors:active) {
   :is([data-aria-chat-home],body:has([data-paid-campaign-v2]) [data-aria-chat-lead])
     :is([data-aria-contact-continue],[data-visit-continue]) { background:ButtonFace !important; color:ButtonText !important; border-color:ButtonText; }

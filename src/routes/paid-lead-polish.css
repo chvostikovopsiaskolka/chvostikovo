@@ -223,6 +223,9 @@ body:has([data-paid-campaign-v2]) [data-aria-chat-lead] [data-aria-chat-requirem
   [data-paid-campaign-v2] [data-aria-price-only-launcher] [data-aria-bubble-choices] {
     justify-items:start;
   }
+  [data-paid-campaign-v2].lead-brand-live [data-aria-price-only-launcher] [data-aria-bubble-question="pricing"]:has([data-aria-price-label]) {
+    display:flex; align-items:center; justify-content:flex-start;
+  }
   [data-paid-campaign-v2] [data-aria-price-only-launcher] :is([data-aria-bubble-greeting],[data-aria-price-label])::after {
     width:19px;
     height:13px;
