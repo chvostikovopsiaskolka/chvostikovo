@@ -22,9 +22,10 @@ const copy = {
       ["Porozprávame sa po telefóne", <>Poviete nám, aký je váš psík a prečo hľadáte škôlku. <strong>Spomeňte aj náročné situácie:</strong> čoho sa bojí, kedy zavrčí alebo či mal konflikt s iným psom. Dohodneme si termín. <strong>Úvodná návšteva je bezplatná.</strong></>],
       ["Prídete k nám aj so psíkom", <>Ukážeme vám škôlku a spoločne zistíme, či mu pobyt u nás môže vyhovovať.</>],
     ],
+    visitSafety: <><strong>Ak psík pri prvej návšteve prejaví známky agresie, do škôlky ho nemôžeme prijať.</strong> Ide o bezpečnosť psíkov a opatrovateľov.</>,
     visitSteps: [
       ["Pozrieme sa, ako sa cíti", <>Prejdeme si priestory. Sledujeme, ako sa v nich psík cíti a ako reaguje na ostatných. <strong>S kolektívom ho zoznamujeme postupne.</strong> Návšteva trvá približne hodinu, najviac hodinu a pol.</>],
-      ["Ak potrebuje viac času", <><p>Ak je psík neistý, bojazlivý alebo ešte nebol v kolektíve psov, <strong>môžeme skúsiť ďalšiu návštevu s vami alebo bez vás</strong>. Niektoré psy sa bez majiteľa správajú inak, pretože pri sebe nemajú svoju obvyklú oporu. Potom vám povieme, ako návštevu zvládol.</p><p><strong>Ak psík pri prvej návšteve prejaví známky agresie, do škôlky ho nemôžeme prijať.</strong> Ide o bezpečnosť psíkov a opatrovateľov.</p></>],
+      ["Ak potrebuje viac času", <>Ak je psík neistý, bojazlivý alebo ešte nebol v kolektíve psov, <strong>môžeme skúsiť ďalšiu návštevu s vami alebo bez vás</strong>. Niektoré psy sa bez majiteľa správajú inak, pretože pri sebe nemajú svoju obvyklú oporu. Potom vám povieme, ako návštevu zvládol.</>],
       ["Dohodneme, čo ďalej", <><strong>Ak sa psík u nás cíti dobre a sadne si s kolektívom</strong>, zapíšeme ho a ukážeme vám, ako si rezervovať prvý deň. Prvé návštevy mu pomôžu zvyknúť si a zistiť, že sa poňho vrátite.</>],
     ],
     care: "Ako sa postaráme o psíka v psej škôlke",
@@ -53,10 +54,11 @@ const copy = {
       ["Let’s talk on the phone", <>Tell us a little about your dog and why you're looking for daycare. <strong>Please mention difficult situations too:</strong> what scares them, when they growl or whether they've had a conflict with another dog. We'll arrange a time. <strong>The introductory visit is free.</strong></>],
       ["Come and meet us with your dog", <>We'll show you around and see together whether daycare might suit your dog.</>],
     ],
+    visitSafety: <><strong>If your dog shows signs of aggression at the first visit, we don't arrange further visits.</strong> This keeps dogs and people safe.</>,
     visitSteps: [
       ["We see how your dog feels", <>We show you around and watch how your dog feels in the space and responds to other dogs. <strong>We introduce them gradually.</strong> The visit usually takes about an hour, or up to 90 minutes.</>],
-      ["We assess if daycare suits them", <><strong>If your dog shows signs of aggression at the first visit, we don't arrange further visits.</strong> This keeps dogs and people safe.</>],
-      ["We agree on the next step", <>If your dog is just unsure, <strong>we can try a short visit with or without you</strong> and let you know how they got on. If your dog feels comfortable and gets on with the group, we’ll enrol them and show you how to book their first day. Those first visits help them learn that you’ll come back for them.</>],
+      ["We give them time", <>If your dog is just unsure, <strong>we can try a short visit with or without you</strong> and let you know how they got on.</>],
+      ["We agree on the next step", <><strong>If your dog feels comfortable and gets on with the group</strong>, we’ll enrol them and show you how to book their first day. Those first visits help them learn that you’ll come back for them.</>],
     ],
     care: "How we care for your dog at daycare",
     careSteps: [
@@ -114,9 +116,12 @@ export function HomeEnrollment({ language = "sk" }: { language?: Language }) {
       <div id={english ? "en-introductory-visit" : "priebeh-uvodnej-navstevy"} data-home-visit-details className={english ? "scroll-mt-24" : "mt-8 scroll-mt-24 sm:mt-10"}>
         <h2 className="font-display text-center text-3xl font-bold sm:text-4xl">{english ? t.visit : <>Ako prebieha <span data-home-visit-accent>úvodná návšteva</span> v psej škôlke?</>}</h2>
         <ol className="home-enrollment-grid home-enrollment-visit mt-5">
-          {t.visitSteps.map(([heading, body], i) => <li key={heading}>
-            <h3>{english && <span aria-hidden="true">0{i + 1}</span>}{heading}</h3>{!english && i === 1 ? body : <p>{body}</p>}
-          </li>)}
+          {t.visitSteps.flatMap(([heading, body], i) => [
+            <li key={heading} data-home-visit-stage={i + 1}>
+              <h3>{english && <span aria-hidden="true">0{i + 1}</span>}{heading}</h3><p>{body}</p>
+            </li>,
+            ...(i === 1 ? [<li key="safety" data-home-visit-safety className="visit-safety-note"><p>{t.visitSafety}</p></li>] : []),
+          ])}
         </ol>
       </div>
     </div>

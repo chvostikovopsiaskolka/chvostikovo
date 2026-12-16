@@ -111,11 +111,26 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
   const [answered, setAnswered] = useState<string[]>([]);
   const [typingId, setTypingId] = useState<number | null>(null);
   const [typedLength, setTypedLength] = useState(0);
-  const introText = home ? t("Ahoj, opýtaj sa ma na informácie o škôlke.", "Hi, ask me about the dog daycare.") : compactGreeting ? PAID_ARIA_GREETING : dockless ? "Ahoj, volám sa Aria. Čo ťa zaujíma o našej škôlke?" : "Ahoj, volám sa Aria. Čo ťa zaujíma o našej škôlke? Haf! 🐾";
+  const introText = home ? t("Ahoj, čo ťa zaujíma?", "Hi, what would you like to know?") : compactGreeting ? PAID_ARIA_GREETING : dockless ? "Ahoj, volám sa Aria. Čo ťa zaujíma o našej škôlke?" : "Ahoj, volám sa Aria. Čo ťa zaujíma o našej škôlke? Haf! 🐾";
+  const introStarted = useRef(false);
   const [introLength, setIntroLength] = useState(0);
   const [introComposing, setIntroComposing] = useState(true);
   useEffect(() => {
-    if (!open) { setIntroLength(0); setIntroComposing(true); return; }
+    if (!open) {
+      if (introStarted.current && (home || compactGreeting)) {
+        setIntroLength(introText.length);
+        setIntroComposing(false);
+      } else {
+        setIntroLength(0);
+        setIntroComposing(true);
+      }
+      return;
+    }
+    if (introStarted.current && (home || compactGreeting)) {
+      setIntroLength(introText.length);
+      setIntroComposing(false);
+      return;
+    }
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches && (briskTyping || !dockless);
     setIntroLength(0); setIntroComposing(true);
     let interval: number | undefined;
@@ -238,6 +253,7 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
   }, [open, messages, typingId, trackingPrefix]);
 
   function closeChat() {
+    introStarted.current = true;
     if (!engaged && messages.length === 0) track("closed_without_selection");
     onClose();
   }

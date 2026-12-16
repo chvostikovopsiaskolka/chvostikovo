@@ -39,6 +39,10 @@ function orderProof(source){
   if(typeof source!=='string')return null;
   const stableHero='<div data-paid-hero-reviews>{upperLeadReviews}</div>\n              <div data-aria-lead-form-spacing';
   const shortTail='{isLiveLead ? <>\n          <div data-paid-hero-reviews>{upperLeadReviews}</div>\n          {pricingSection}\n          <Reviews variant="after-pricing" reviewGroup="lower" />\n          {paidEnrollment}\n          {caretakersSection}\n          {benefitsSection}\n          {conditionsSection}\n          <AriaMosaicGallery paidLead>{leadPhotoGallery}</AriaMosaicGallery>\n          {campaignFaqSection}\n          {paidVisitForm}\n        </> : <>';
+  const revealedTail=shortTail.replace("          {paidVisitForm}\n","").replace('          <div data-paid-hero-reviews>','          {paidVisitForm}\n          <div data-paid-hero-reviews>');
+  if(source.split(revealedTail).length===2&&source.includes('<DaycareIntro campaign inHero />')) {
+    return {normalized:source,order:['co-je-psia-skolka','lead-friendship-form','recenzie','lead-pricing','recenzie-dalsie','lead-first-visit','aria-caretakers','lead-benefits','lead-knowledge','aria-mosaic','lead-faq']};
+  }
   if(source.split(shortTail).length===2&&source.includes('<DaycareIntro campaign inHero />')) {
     // This structural release must never match a prior content-only proof.
     return {normalized:source,order:['co-je-psia-skolka','recenzie','lead-pricing','recenzie-dalsie','lead-first-visit','aria-caretakers','lead-benefits','lead-knowledge','aria-mosaic','lead-faq','lead-friendship-form']};

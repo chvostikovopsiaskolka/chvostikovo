@@ -1,40 +1,49 @@
 {
   "version": 2,
-  "base": "ccca479b1320e368fbe5b49a191029ac8d66546e",
-  "fingerprint": "a43f65f26c9339f993c1edcb06be18471b1f4cc71ff06adecfb5c38fc4a595ab",
+  "base": "d31b515e535f736a176c31a78951e8572261b100",
+  "fingerprint": "9cb957fa34ae435f41556d05caabcf5d8682c8ca4c4bf63276562a0e70b91aad",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Desktop SK/EN sidebar restyles against #803, no mobile geometry changes; full fallback for markup and layout.",
+  "scopeEvidence": "HOME SK/EN and paid lead enrollment, form positioning/interaction, existing tracking, shared CSS and Aria dialogue. Full browser and form regression. The verified apricot navigation is retained unchanged.",
   "context": {
-    "source": "github-fallback",
+    "source": "mcp",
     "project": "chvostikovo",
     "snapshotSha": "dcc37d8d0f04353818fd5ee66515accdc535c65c",
     "route": "CHV-HERO",
-    "fallbackReason": "Verified original approved light sidebar directly in main history and reused the public release contract.",
     "applied": [
       {
         "reference": "01-Chvostikovo/04-Web-stranky-a-UX.md and QA-SCOPE-01",
-        "decision": "Restore only the desktop rail styling and list density, preserve nav actions and the Mini popover. Use full check for changed markup and dimensions."
+        "decision": "Keep one mounted lead form, two review decks, original submits and source attribution. Use full check for shared form and cross-route behavior."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "9fadfe749333246f84da23e13b9dedc2653e4946043b8882eff5f6fa48b0d6e4",
+      "digest": "a70561c960d250761aac5b8306018299bc628bb9e5eade34e7df75a9ce67db6c",
       "status": "updated",
-      "approvedContract": "Owner approves returning to light apricot, removing groups, restoring colors, orange CTA and compact rail.",
+      "approvedContract": "Owner approved hidden single campaign enquiry directly after Hero and separate safety note; desktop HOME contact width and stable conversation.",
       "securityPreserved": true,
-      "evidence": "Hosted full caught scrollHeight 805/807 after the mobile-to-desktop fixture. Preserve asserted 14px type, but set compact line-height, inset and standard text sizing so the rail fits without removing navigation.",
+      "evidence": "Pre-rebase exact Chromium conversion and lead-acceptance passed; rebase cleanly preserved the desktop sidebar changes and pending required CI will run exact Chromium/WebKit and forms. Full hosted geometry assertion mistakenly included the intentionally protruding SVG in its text range. Measure the actual text node, keep outline, width, hit target and position checks. The short mobile hero preserves a 14px gap to the visible CTA rather than comparing against the now-hidden form. Desktop computed geometry exposed a centered price chip inside a fixed b400px button despite left grid alignment. Align within that button without shrinking the hit area. Retain one-line CTA via scoped override of shared CTA rules.",
       "assertions": [
         {
-          "scenario": "Rail palette, density and approved emphasis",
-          "before": "Strong orange background, plum CTA, dark logo and group labels require scroll.",
-          "after": "Muted apricot, orange CTA with black text, original logo, flat list and emphasis on two links."
+          "scenario": "One paid enquiry and existing CTA paths",
+          "before": "The only form was visible below FAQ.",
+          "after": "It starts hidden directly below Hero; CTA, nav and existing deep links reveal it."
+        },
+        {
+          "scenario": "Clear introductory visit and contact UI",
+          "before": "Safety copy was in a card or below the group and chat replayed the greeting.",
+          "after": "Safety follows the adaptation card, and HOME chat opens wider on desktop and retains conversation when reopened."
+        },
+        {
+          "scenario": "Paid Aria geometry and persistent guidance",
+          "before": "The moved enquiry briefly left the mobile dock expanded; greeting, tails and trust note needed visual fixes.",
+          "after": "Mobile Aria collapses beside the revealed enquiry and preserves chat state; actual tail dimensions/outline and reused trust note are checked."
         }
       ],
       "retained": [
-        "Mini keyboard behavior, nav and anchors, phone/map/language switch, form focus and mobile navigation remain covered."
+        "No real lead submit; existing synthetic submit, focus, field validation, marketing attribution, HTTPS routes and both browser engines remain protected."
       ],
       "isolation": {
         "strategy": "fresh-context",
@@ -45,7 +54,7 @@
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "0937b614fab6db1d6d06279f771f741ac02f7b7a0762cba847b97fb6e3b63fa6",
       "status": "current",
-      "evidence": "Existing impact tests remain unchanged."
+      "evidence": "Impact tests retained; wider shared CSS, form mounting and bilingual changes fall back to full."
     }
   ]
 }
