@@ -1,20 +1,19 @@
 {
   "version": 2,
-  "base": "f86251bc626d38272655308301083a9e1c275acf",
-  "fingerprint": "73f386f0955c2e95cb60fee5cd8c35bf178a1db36fab71c9a56affe8ad894716",
+  "base": "082c04cdb38a202b80ee29bc7abb681c2e5ed1a4",
+  "fingerprint": "9f29b714f6c69625bc76103adf7e4bc69df62a80f787097041da3c930709889a",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared HOME SK/EN and paid landing plus change to public runtime assertions, retain broad browser, analytics and form protection.",
+  "scopeEvidence": "Paid campaign launcher and four care cards only; the original HOME, FAQ, form analytics and handoff remain unchanged.",
   "context": {
-    "source": "github-fallback",
+    "source": "mcp",
     "project": "chvostikovo",
-    "route": "no_route",
+    "route": "QA-CI",
     "snapshotSha": "8720806d0fb280aa54ef1f82e2b8a02430bb5baf",
-    "fallbackReason": "Hive Mind returned SEO-AUDIT only; applied current repository release and QA-SCOPE-01 directly.",
     "applied": [
       {
-        "reference": "QA-SCOPE-01 and repository AGENTS",
-        "decision": "Verify existing care cards and unchanged first-visit/form flows together with localized content and geometry."
+        "reference": "QA-SCOPE-01 and campaign release contract",
+        "decision": "Use exact browser assertion updates for the owner’s screenshot and preserve all required form/analytics tests."
       }
     ]
   },
@@ -22,24 +21,19 @@
     {
       "path": "scripts/check-web-runtime.cjs",
       "status": "updated",
-      "approvedContract": "Keep old behavior while adding exactly four care cards, desktop safety full width, matching full-row highlight and right aligned pricing question.",
+      "approvedContract": "Move both bubbles to their own bottom corners, swap health before contact, size all photos equally, and retain every live form/FAQ/CTA check.",
       "securityPreserved": true,
-      "evidence": "Chrome live-shaped local candidate at 320/390/1024/1440/1920, static HTML and SEO validated. All original CTA path and browser/flaky layout checks remain.",
+      "evidence": "Same fixture, scoped corner clearance, text and label overlap, exact card order, four photo rectangles and lazy source; required browser engines and form tracking unchanged.",
       "assertions": [
         {
-          "scenario": "Care assets and semantics",
-          "before": "Exactly three existing photographed rows",
-          "after": "Existing three remain; fourth uses existing cutout on SK/EN and full uncropped photo on paid lead."
+          "scenario": "Paid opener pricing and greeting tails",
+          "before": "Tails were six CSS pixels above the lower corners.",
+          "after": "Both tails meet the lower corners with unchanged text clearance, casing, seam overlap and controls."
         },
         {
-          "scenario": "Desktop navigation and safety",
-          "before": "Active sidebar highlight behind label and safety centered in one column",
-          "after": "Hover and scroll selection share row color; note spans all three cards within three lines."
-        },
-        {
-          "scenario": "Paid opener price question",
-          "before": "Desktop question started near the greeting",
-          "after": "Desktop question is visibly right aligned without either speech outlined tail crossing or text collision."
+          "scenario": "Paid photographed health and contact rows",
+          "before": "Health was last and used a taller portrait frame.",
+          "after": "Health precedes contact; the same named photo fills the same frame as the other three."
         }
       ],
       "retained": [
@@ -47,14 +41,14 @@
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Existing frozen fixtures and synthetic forms; no production writes."
+        "evidence": "Existing frozen campaign consent and local fixture; read-only asset tests without production writes."
       },
-      "digest": "199bdbd3b638354c6bdf68d182452b647ee02841c6072c71962569d511309263"
+      "digest": "2272d639c0989ffb5e6890aa768d9521201f8808371157ba1b72701419819507"
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "status": "current",
-      "evidence": "Existing exact selector and negative FAQ/Monty branch proofs left intact; 19/19 checks passed.",
+      "evidence": "Unchanged selection/fail-closed behavior; all 19 guard tests passed.",
       "digest": "5a4547877d0f84d2e2dd266933b08180310011e7c836edd3769e29434b790935"
     }
   ]
