@@ -367,16 +367,8 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
             aria-current={activeSection === "top" ? "location" : undefined}><span className="chv-sidebar-caption">{english ? "Dog daycare" : "Psia škôlka"}</span></a>
           <ul className="chv-sidebar-links" data-sidebar-topics>
             {sidebarItems.map(({id,label}) => <li key={id}>
-              {(id === (english ? "en-what-is-daycare" : "co-je-psia-skolka") ||
-                id === (english ? "en-first-visit" : "prva-navsteva") ||
-                id === (english ? "more-reviews" : "preco-chvostikovo") ||
-                id === (english ? "aria-puppy-check" : "steniatka")) &&
-                <span className="chv-sidebar-group">{id === (english ? "en-what-is-daycare" : "co-je-psia-skolka") ? (english ? "Overview" : "O škôlke")
-                  : id === (english ? "en-first-visit" : "prva-navsteva") ? (english ? "Visits and prices" : "Návšteva a cenník")
-                  : id === (english ? "more-reviews" : "preco-chvostikovo") ? (english ? "Our daycare" : "Starostlivosť")
-                  : (english ? "Good to know" : "Praktické informácie")}</span>}
               <a href={homePath + "#" + id} onClick={event => go(event, homePath + "#" + id)}
-                data-sidebar-pricing={id === prices || undefined}
+                data-sidebar-pricing={id === prices || undefined} data-sidebar-key={id === prices || id === (english ? "requirements" : "podmienky") || undefined}
                 aria-current={activeSection === id ? "location" : undefined}><span className="chv-sidebar-caption">{label}</span></a>
             </li>)}
             <li><button type="button" data-sidebar-contact aria-haspopup="dialog" aria-expanded={contactPanel === "contact"}
