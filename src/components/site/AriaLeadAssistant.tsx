@@ -712,6 +712,9 @@ export function AriaLeadAssistant({
                     {leadChat ? (
                       <>
                         <p data-aria-bubble-greeting className="rounded-[14px_14px_14px_5px] bg-white/90 px-2 py-1.5 font-display font-medium text-[#26322b] shadow-sm">
+                          {priceOnlyLauncher && <svg data-aria-greeting-tail aria-hidden="true" focusable="false" viewBox="0 0 16 10" preserveAspectRatio="none">
+                            <path d="M16 0 C12 1 11 4 7 6 C4 7.5 2 8 0 8.5 C4 9.5 8 9.3 11 8 C13 7 15 5.5 16 4.5 Z" fill="currentColor" />
+                          </svg>}
                           {refinedBubbles ? <>Ahoj, <strong className="font-bold">opýtaj sa</strong> ma, čo ťa <strong className="font-bold">zaujíma o škôlke</strong>.</> :
                             <>Ahoj, volám sa <strong className="font-extrabold text-coral-dark">Aria.</strong>
                             {compactPricingLauncher ? <>{" "}<strong className="font-extrabold">Čo ťa zaujíma o škôlke?</strong></> : <>{" "}<strong className="font-extrabold sm:hidden">Čo ťa zaujíma?</strong><strong className="hidden font-extrabold sm:inline">Čo ťa zaujíma v našej škôlke?</strong></>}</>}
@@ -719,9 +722,9 @@ export function AriaLeadAssistant({
                         <div data-aria-bubble-choices className={"mt-1.5 grid gap-1.5 " + (priceOnlyLauncher ? "grid-cols-1" : compactPricingLauncher ? (desktopRequirements ? "grid-cols-1 lg:grid-cols-2" : "grid-cols-1") : "grid-cols-2")}>
                           <button type="button" data-aria-bubble-question="pricing" onClick={() => openChat("pricing")}
                             className="min-h-11 min-w-0 rounded-xl border border-[#b82e7f]/25 bg-white/85 px-1 py-1 text-center font-display text-[11px] font-bold leading-tight text-[#26322b] shadow-sm hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#9e336f] sm:text-xs">
-                            {refinedBubbles ? <span data-aria-price-label>{ARIA_QUESTION_LABELS.pricing}{priceOnlyLauncher && <svg data-aria-price-tail aria-hidden="true" focusable="false" viewBox="0 0 19 14">
-                              <path d="M1 1 C5 4 5 7 11 10 C13 11 15 11.5 18 12 C12 13.5 6 12 1 9 Z" fill="var(--paid-price-fill)" />
-                              <path d="M1 1 C5 4 5 7 11 10 C13 11 15 11.5 18 12 C12 13.5 6 12 1 9" fill="none" stroke="var(--paid-price-outline)" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" />
+                            {refinedBubbles ? <span data-aria-price-label>{ARIA_QUESTION_LABELS.pricing}{priceOnlyLauncher && <svg data-aria-price-tail aria-hidden="true" focusable="false" viewBox="0 0 16 10" preserveAspectRatio="none">
+                              <path d="M0 0 C4 1 5 4 9 6 C12 7.5 14 8 16 8.5 C12 9.5 8 9.3 5 8 C3 7 1 5.5 0 4.5 Z" fill="var(--paid-price-fill)" />
+                              <path d="M0 0 C4 1 5 4 9 6 C12 7.5 14 8 16 8.5 C12 9.5 8 9.3 5 8 C3 7 1 5.5 0 4.5" fill="none" stroke="var(--paid-price-outline)" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" />
                             </svg>}</span> : ARIA_QUESTION_LABELS.pricing}
                           </button>
                           {!priceOnlyLauncher && (!compactPricingLauncher || desktopRequirements) && (!desktopRequirements && pastLeadHero ? (

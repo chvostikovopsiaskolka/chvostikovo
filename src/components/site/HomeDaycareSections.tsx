@@ -1,3 +1,4 @@
+import { VISIT_SAFETY } from "@/content/visit-safety";
 import { BookOpen } from "lucide-react";
 import { ChvostikovoPaw } from "./ChvostikovoPaw";
 import { DaycareCheck } from "./DaycareCheck";
@@ -22,7 +23,7 @@ const copy = {
       ["Porozprávame sa po telefóne", <>Poviete nám, aký je váš psík a prečo hľadáte škôlku. <strong>Spomeňte aj náročné situácie:</strong> čoho sa bojí, kedy zavrčí alebo či mal konflikt s iným psom. Dohodneme si termín. <strong>Úvodná návšteva je bezplatná.</strong></>],
       ["Prídete k nám aj so psíkom", <>Ukážeme vám škôlku a spoločne zistíme, či mu pobyt u nás môže vyhovovať.</>],
     ],
-    visitSafety: <><strong>Ak psík pri prvej návšteve prejaví známky agresie, do škôlky ho nemôžeme prijať.</strong> Ide o bezpečnosť psíkov a opatrovateľov.</>,
+    visitSafety: VISIT_SAFETY.sk,
     visitSteps: [
       ["Pozrieme sa, ako sa cíti", <>Prejdeme si priestory. Sledujeme, ako sa v nich psík cíti a ako reaguje na ostatných. <strong>S kolektívom ho zoznamujeme postupne.</strong> Návšteva trvá približne hodinu, najviac hodinu a pol.</>],
       ["Ak potrebuje viac času", <>Ak je psík neistý, bojazlivý alebo ešte nebol v kolektíve psov, <strong>môžeme skúsiť ďalšiu návštevu s vami alebo bez vás</strong>. Niektoré psy sa bez majiteľa správajú inak, pretože pri sebe nemajú svoju obvyklú oporu. Potom vám povieme, ako návštevu zvládol.</>],
@@ -54,7 +55,7 @@ const copy = {
       ["Let’s talk on the phone", <>Tell us a little about your dog and why you're looking for daycare. <strong>Please mention difficult situations too:</strong> what scares them, when they growl or whether they've had a conflict with another dog. We'll arrange a time. <strong>The introductory visit is free.</strong></>],
       ["Come and meet us with your dog", <>We'll show you around and see together whether daycare might suit your dog.</>],
     ],
-    visitSafety: <><strong>If your dog shows signs of aggression at the first visit, we don't arrange further visits.</strong> This keeps dogs and people safe.</>,
+    visitSafety: VISIT_SAFETY.en,
     visitSteps: [
       ["We see how your dog feels", <>We show you around and watch how your dog feels in the space and responds to other dogs. <strong>We introduce them gradually.</strong> The visit usually takes about an hour, or up to 90 minutes.</>],
       ["We give them time", <>If your dog is just unsure, <strong>we can try a short visit with or without you</strong> and let you know how they got on.</>],
@@ -120,7 +121,7 @@ export function HomeEnrollment({ language = "sk" }: { language?: Language }) {
             <li key={heading} data-home-visit-stage={i + 1}>
               <h3>{english && <span aria-hidden="true">0{i + 1}</span>}{heading}</h3><p>{body}</p>
             </li>,
-            ...(i === 1 ? [<li key="safety" data-home-visit-safety className="visit-safety-note"><p>{t.visitSafety}</p></li>] : []),
+            ...(i === 1 ? [<li key="safety" data-home-visit-safety className="visit-safety-note"><p><strong>{english ? "Safety at daycare." : "Bezpečnosť v škôlke."}</strong>{" "}{t.visitSafety}</p></li>] : []),
           ])}
         </ol>
       </div>
