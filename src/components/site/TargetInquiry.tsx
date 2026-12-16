@@ -2,21 +2,14 @@ import { useRef, useState, type FormEvent } from "react";
 import { Check } from "lucide-react";
 import { ProductInquirySteps } from "./ProductInquirySteps";
 import { ProductInquiryContact } from "./ProductInquiryContact";
-import type { TargetSize } from "./TargetVariantCards";
+import { TARGET_VARIANTS, type TargetSize } from "./TargetVariantCards";
 import { phoneFromForm } from "@/lib/phone";
 import { submitProductInquiry } from "@/lib/product-inquiry";
 
-const SIZE_OPTIONS: Array<{ value: TargetSize; label: string; detail: string }> = [
-  { value: "large", label: "Veľký", detail: "40 × 20 cm" },
-  { value: "medium", label: "Stredný", detail: "30 × 15 cm" },
-  { value: "small", label: "Malý", detail: "25 × 25 cm" },
-];
-
-
-export function useTargetInquiry({ sourceRef, phoneId }: { sourceRef: string; phoneId: string }) {
+export function useTargetInquiry({ sourceRef, phoneId, defaultSize = "large" }: { sourceRef: string; phoneId: string; defaultSize?: TargetSize }) {
   const submissionId = useRef(crypto.randomUUID());
   const submissionInFlight = useRef(false);
-  const [size, setSize] = useState<TargetSize>("large");
+  const [size, setSize] = useState<TargetSize>(defaultSize);
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [customerName, setCustomerName] = useState("");
   const [phone, setPhone] = useState("");
@@ -84,14 +77,14 @@ export function useTargetInquiry({ sourceRef, phoneId }: { sourceRef: string; ph
                 <div>
                   <p className="font-display text-sm font-bold text-forest">Veľkosť targetu *</p>
                   <div className="mt-3 grid grid-cols-3 gap-2">
-                    {SIZE_OPTIONS.map((option) => (
+                    {TARGET_VARIANTS.map((option) => (
                       <button key={option.value} type="button" onClick={() => setSize(option.value)}
                         aria-pressed={size === option.value}
                         className={size === option.value
                           ? "rounded-2xl border-2 border-coral bg-coral-soft/25 p-3 text-left"
                           : "rounded-2xl border-2 border-forest/10 bg-background p-3 text-left"}>
                         <span className="font-display text-sm font-bold text-forest">{option.label}</span>
-                        <span className="mt-1 block text-xs text-forest/60">{option.detail}</span>
+                        <span className="mt-1 block text-xs text-forest/60">{option.dimension}</span><strong className="mt-1 block text-xs text-forest">{option.price}</strong>
                       </button>
                     ))}
                   </div>

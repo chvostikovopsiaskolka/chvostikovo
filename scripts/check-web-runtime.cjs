@@ -7378,11 +7378,23 @@ async function assertReviewCandidate(browser,engine){
               if (relatedLayout.width>relatedLayout.viewport+1 || (width===390 ? relatedLayout.display!=='flex' || !relatedLayout.snap.startsWith('x') || relatedLayout.scroll<=relatedLayout.client : relatedLayout.display!=='grid')) throw new Error('Product article carousel/grid regression: '+JSON.stringify(relatedLayout));
               const heroTitle = productPage.getByRole('heading', { level: 1 });
               if (!await heroTitle.isVisible()) throw new Error('Product hero title missing: ' + route);
-              const detailText = route.includes('stojan')
-                ? 'Vyberte si variant a objednajte si stojan pre svojho psíka.'
-                : 'Vyberte si variant a objednajte si target pre svojho psíka.';
-              if ((await productPage.locator('h1 + p').innerText()).trim() !== detailText) {
-                throw new Error('Short product hero subtitle missing: ' + route);
+              const firstFold=await productPage.evaluate(()=>{
+                const title=document.querySelector('h1'),range=document.createRange();range.selectNodeContents(title);
+                const lines=new Set([...range.getClientRects()].filter(r=>r.width).map(r=>Math.round(r.top)));
+                const sidebar=document.querySelector('[data-home-sidebar]'),dock=document.querySelector('.mobile-dock-bar');
+                const card=document.querySelector('[data-product-variant-edge]'),button=card?.querySelector('button');
+                const a=button?.getBoundingClientRect(),price=button?.previousElementSibling?.getBoundingClientRect();
+                const visible=el=>!!el?.getClientRects().length;
+                return !!a&&!!price&&a.bottom<=innerHeight+1&&price.right<=a.left+1&&
+                  getComputedStyle(card).boxShadow.includes('224, 145, 73')&&
+                  (innerWidth>=1024?visible(sidebar)&&!visible(dock)&&lines.size===1:!visible(sidebar)&&visible(dock)&&lines.size<=3)&&
+                  !document.querySelector('[data-home-aria],[data-aria-guide]');
+              });
+              if(!firstFold)throw new Error('Product navigation, heading or first product price/action is not in the first fold: '+route);
+              const detailText=(await productPage.locator('h1 + p').innerText()).trim();
+              if (route.includes('stojan') ? detailText!=='Vyberte si variant a objednajte si stojan pre svojho psíka.' :
+                detailText.includes('Vyberte si variant a objednajte si target')||!detailText.includes('vyrábame ručne')) {
+                throw new Error('Wrong compact product introduction: ' + route);
               }
               if (route.includes('stojan')) {
                 const cards = productPage.locator('[data-product-stand-cards]');
@@ -7416,7 +7428,7 @@ async function assertReviewCandidate(browser,engine){
                 for (const type of ['small', 'large', 'extra_large']) {
                   const item = cards.locator('article[data-stand-size="' + type + '"]');
                   const photoHeight = await item.locator('img').evaluate(el => el.getBoundingClientRect().height);
-                  if (photoHeight < 300) throw new Error('Stand photo should be tall enough to show whole stand: ' + type);
+                  if (photoHeight < 175) throw new Error('Stand photo must retain usable height in the compact layout: ' + type);
                   if (await item.locator('svg.lucide-star').count() !== 5) throw new Error('Five decorative filled stars must appear above first feature');
                   const fill=await item.locator('svg.lucide-star').first().getAttribute('class');
                   if (!fill?.includes('fill-current')) throw new Error('Product stars must be filled');
@@ -7437,6 +7449,11 @@ async function assertReviewCandidate(browser,engine){
                 }
                 if (await productPage.getByText('Recenzie spokojných zákazníkov čoskoro').count()) throw new Error('No review teaser on stand detail');
                 if (await productPage.getByText('Potiahnite do strany').count()) throw new Error('Obvious swipe instruction should be removed');
+                if(!await productPage.locator('[data-stand-inline-form]').evaluate(el=>el.nextElementSibling?.matches('[data-product-related-articles]'))||
+                  !await productPage.locator('[data-stand-benefits]').evaluate(el=>{
+                    const btn=el.querySelector('button'),link=el.querySelector('a[href^="/blog/"]'),steps=el.querySelector('[data-stand-benefit-steps]');
+                    return btn.getBoundingClientRect().bottom<=link.getBoundingClientRect().top+1&&getComputedStyle(steps).backgroundColor==='rgba(0, 0, 0, 0)';
+                  }))throw new Error('Stand related reading must follow the form and the related CTA below the offer');
                 const stepList=productPage.locator('[data-stand-benefit-steps] ol');
                 const items=stepList.locator('[data-stand-benefit-step]');
                 if (await items.count()!==3) throw new Error('Three stand benefits expected');
@@ -7486,15 +7503,31 @@ async function assertReviewCandidate(browser,engine){
                 if (await dlg.locator('[aria-label="Postup dopytu"]').count()) throw new Error('Old three-box wizard still present');
                 const selected = dlg.locator('[data-stand-size-picker="inquiry"] button[aria-pressed="true"]');
                 if (!(await selected.innerText()).includes('M verzia')) throw new Error('Stand CTA did not preselect M');
+                const field=dlg.locator('[data-stand-height]');
+                await field.focus();
+                if(!await field.evaluate(el=>getComputedStyle(el).outlineColor==='rgb(169, 84, 0)'))throw Error('Stand height focus must be visible and not pink');
+                if(!await dlg.evaluate(el=>getComputedStyle(el,'::after').boxShadow.includes('173, 82, 125'))||
+                  !(await selected.innerText()).includes('Šírku a dĺžku stojana vieme prispôsobiť.'))throw Error('Stand form must show the matching product descriptions and bottom edge');
                 await dlg.getByPlaceholder('napr. 58').fill('65');
                 await dlg.getByRole('button',{name:'Pokračovať'}).click();
                 if (await dlg.locator('[data-product-inquiry-steps][data-step="2"]').count() !== 1) throw new Error('Stand personalization step missing');
                 if (await dlg.locator('[data-lead-dialog-intro]').count() || !(await dlg.evaluate(el=>getComputedStyle(el).backgroundColor==='rgba(255, 252, 248, 0.94)'))) throw new Error('Stand step two must hide intro and keep shared light liquid');
+                for(const color of ['Svetlohnedá','Tmavohnedá','Biela','Čierna']){
+                  if(!await dlg.getByRole('button',{name:color,exact:true}).count())throw Error('Missing stand personalization color '+color);
+                }
+                const custom=dlg.getByRole('button',{name:'Iné',exact:true});
+                if(await custom.count()!==2)throw Error('Each stand color group allows a custom option');
+                await custom.nth(0).click();await custom.nth(1).click();
+                if(await dlg.getByText('Zavoláme vám a doladíme farbu.',{exact:true}).count()!==2)throw Error('Custom color must show guidance in each group');
                 await dlg.getByPlaceholder('napr. Bella').fill('Rex');
                 await dlg.getByRole('button',{name:'Pokračovať'}).click();
                 if (await dlg.locator('[data-product-inquiry-steps][data-step="3"]').count() !== 1) throw new Error('Stand contact step missing');
               } else {
                 const targetCards=productPage.locator('[data-target-variant-cards]');
+                if(await targetCards.locator('article').first().getAttribute('data-target-size')!=='medium'||
+                  !await productPage.locator('[data-target-inline-form]').evaluate(el=>el.nextElementSibling?.matches('[data-product-related-articles]'))||
+                  !await productPage.locator('[data-target-inline-form] [data-product-enquiry-surface] form').isVisible())
+                  throw Error('Target starts from the medium variant and the open form must precede articles');
                 if (await targetCards.locator('article').count() !== 3)
                   throw new Error('Target must have exactly three stand-style size cards');
                 if (width===390 && !(await targetCards.evaluate(el=>el.scrollWidth>el.clientWidth+30)))
@@ -7508,11 +7541,11 @@ async function assertReviewCandidate(browser,engine){
                   const card=targetCards.locator('article[data-target-size="'+variant.type+'"]');
                   const content=await card.textContent();
                   if (!content?.includes(variant.label) || !content.includes(variant.size)
-                    || !content.includes('20 €')) throw new Error('Target size/card copy wrong: '+variant.type);
+                    || !content.includes(variant.type==='medium'?'18 €':'20 €')) throw new Error('Target size/card copy wrong: '+variant.type);
                   if (!(await card.locator('img').getAttribute('alt'))?.includes(variant.photo))
                     throw new Error('Target photo missing: '+variant.type);
                   const cardImageHeight=await card.locator('img').evaluate(el=>el.getBoundingClientRect().height);
-                  if (cardImageHeight < 300)throw new Error('Target photo needs tall product style');
+                  if (cardImageHeight < 175)throw new Error('Target photo must retain usable height in the compact layout');
                   const photoPosition=await card.locator('img').evaluate(el=>getComputedStyle(el).objectPosition);
                   if (photoPosition !== (variant.type === 'small' ? '50% 100%' : '50% 90%'))
                     throw new Error('Target crop mismatch; all sizes should reveal the product: '+variant.type+' '+photoPosition);
@@ -7545,6 +7578,7 @@ async function assertReviewCandidate(browser,engine){
                 // Preserve the existing SMALL CTA regression as well as the new MEDIUM option.
                 await targetCards.locator('[data-target-size="small"] button').click();
                 const smallDialog=productPage.getByRole('dialog',{name:action});
+                if(!await smallDialog.evaluate(el=>getComputedStyle(el,'::after').boxShadow.includes('173, 82, 125')))throw Error('Target enquiry bottom edge missing');
                 if(!(await smallDialog.locator('button[aria-pressed="true"]').innerText()).includes('Malý'))throw new Error('Small target CTA selection regressed');
                 await productPage.keyboard.press('Escape');
                 await smallDialog.waitFor({state:'hidden'});
@@ -7615,8 +7649,12 @@ async function assertReviewCandidate(browser,engine){
               if (await galleryTrack.count() !== 1 || await galleryTrack.locator('figure').count() !== (route.includes('stojan')?16:10)) {
                 throw new Error('Product gallery missing: '+route);
               }
-              const edgeBounds=await galleryTrack.evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:document.documentElement.offsetWidth};});
-              if(Math.abs(edgeBounds.left)>2||Math.abs(edgeBounds.right-edgeBounds.width)>2)throw new Error('Product gallery must reach both edges: '+JSON.stringify(edgeBounds));
+              const edgeBounds=await galleryTrack.evaluate(el=>{
+                const r=el.getBoundingClientRect(),rail=document.querySelector('[data-home-sidebar]');
+                const railEdge=rail?.getClientRects().length?rail.getBoundingClientRect().right:0;
+                return {left:r.left,right:r.right,width:document.documentElement.offsetWidth,railEdge};
+              });
+              if(Math.abs(edgeBounds.left-edgeBounds.railEdge)>2||Math.abs(edgeBounds.right-edgeBounds.width)>2)throw new Error('Product gallery must reach both available content edges without covering navigation: '+JSON.stringify(edgeBounds));
               if (!route.includes('stojan')) {
                 if(await galleryTrack.locator('[data-target-photo-open]').count()!==10) throw new Error('All target photos must be openable');
                 await galleryTrack.locator('[data-target-photo-open]').first().click();
@@ -8064,6 +8102,8 @@ async function assertReviewCandidate(browser,engine){
               if (!await productPage.getByRole('heading', { level: 1, name: /Naše produkty pre psov/i }).count()) {
                 throw new Error('Mobile dock did not open the existing products catalogue');
               }
+              if(!await productPage.locator('[data-products-carousel]').getByText('od 40 €',{exact:true}).isVisible()||
+                 !await productPage.locator('[data-products-carousel]').getByText('od 18 €',{exact:true}).isVisible())throw Error('Product catalogue starting prices differ');
               if (!await productPage.getByText('Praktické produkty, ktoré ručne vyrábame.', { exact: false }).count()) {
                 throw new Error('Updated catalogue intro missing');
               }
@@ -8080,15 +8120,15 @@ async function assertReviewCandidate(browser,engine){
               if (pageColors.meta !== 'only light' || !['only light', 'light only'].includes(pageColors.root)) {
                 throw new Error('Android Auto Dark Theme opt-out is missing: ' + JSON.stringify(pageColors));
               }
-              // Verify the short dock label on narrow Android-like viewports.
+              // The shared compact mobile dock now puts Conditions in More, including on the catalog.
               await productPage.setViewportSize({ width: 320, height: 760 });
-              const conditionsDock = productPage.locator('.mobile-dock[data-variant="main"] a[href="/#podmienky"]');
-               if (!await conditionsDock.isVisible()) throw new Error('Narrow dock must expose the new conditions shortcut');
-               const narrowLabel = await conditionsDock.locator('span').last().boundingBox();
-               const narrowItem = await conditionsDock.boundingBox();
-               if (!narrowLabel || !narrowItem || narrowLabel.x < narrowItem.x - 1 || narrowLabel.x + narrowLabel.width > narrowItem.x + narrowItem.width + 1) {
-                 throw new Error('Conditions label overflows its narrow dock button');
-               }
+              const conditionsMenu=await openCompactMenu(productPage);
+              const conditionsDock=conditionsMenu.getByRole('link',{name:'Podmienky',exact:true});
+              const narrowItem=await conditionsDock.boundingBox();
+              if(!narrowItem||await conditionsDock.getAttribute('href')!=='/#podmienky'||narrowItem.x<0||narrowItem.x+narrowItem.width>321)
+                throw new Error('Narrow shared menu must expose the Conditions anchor with no overflow');
+              await conditionsMenu.getByRole('button',{name:'Zavrieť menu',exact:true}).click();
+              await conditionsMenu.waitFor({state:'hidden'});
               await productPage.setViewportSize({ width: 390, height: 844 });
               const actionRows=await catalog.locator('[data-product-actions]').evaluateAll(nodes=>
                 nodes.map(el=>{const r=el.getBoundingClientRect();return {top:r.top,bottom:r.bottom};}));

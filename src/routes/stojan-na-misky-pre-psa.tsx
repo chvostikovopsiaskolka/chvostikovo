@@ -60,16 +60,16 @@ const FAQ = [
 
 
 const COLOR_OPTIONS: Array<{ value: StandColor; label: string }> = [
-  { value: "natural", label: "Svetlé" },
-  { value: "dark", label: "Tmavé" },
+  { value: "natural", label: "Svetlohnedá" },
+  { value: "dark", label: "Tmavohnedá" },
   { value: "white", label: "Biela" },
-  { value: "custom", label: "Iná" },
+  { value: "custom", label: "Iné" },
 ];
 
 const LETTER_OPTIONS: Array<{ value: LetterColor; label: string }> = [
-  { value: "light", label: "Svetlé" },
-  { value: "dark", label: "Tmavé" },
-  { value: "black", label: "Čierne" },
+  { value: "light", label: "Svetlohnedá" },
+  { value: "dark", label: "Tmavohnedá" },
+  { value: "black", label: "Čierna" },
   { value: "custom", label: "Iné" },
 ];
 
@@ -239,11 +239,11 @@ function BowlStandPage() {
                     <button key={option.value} type="button" onClick={() => setSize(option.value)}
                       aria-pressed={size === option.value}
                       className={size === option.value
-                        ? "min-w-0 rounded-2xl border-2 border-coral bg-coral-soft/25 p-2 text-left"
-                        : "min-w-0 rounded-2xl border-2 border-forest/10 bg-background p-2 text-left"}>
+                        ? "min-w-0 rounded-2xl border-2 border-coral bg-coral-soft/25 px-4 py-3 text-left"
+                        : "min-w-0 rounded-2xl border-2 border-forest/10 bg-background px-4 py-3 text-left"}>
                       <span className="flex flex-wrap items-baseline justify-between gap-x-2 font-display text-sm text-forest"><strong>{option.label}</strong><strong>{option.dimension}</strong></span>
                       <span className="mt-1 block whitespace-nowrap text-xs leading-snug text-forest/75">Výška nôh <strong className="text-forest">{option.height}</strong></span>
-                      <span className="mt-1 block text-xs leading-snug text-forest/75">{option.breed} · {option.bowls} {option.note}</span>
+                      <span className="mt-1 block text-sm leading-snug text-forest/90"><strong>{option.breed}</strong> · {option.bowls} {option.note}</span>
                     </button>
                   ))}
                 </div>
@@ -251,11 +251,11 @@ function BowlStandPage() {
                   Výška psíka v kohútiku *
                   <div className="relative mt-2">
                     <input value={dogHeight} onChange={(event) => { setDogHeight(event.target.value); setConfigError(""); }}
-                      inputMode="decimal" aria-required="true" placeholder="napr. 58"
+                      data-stand-height inputMode="decimal" aria-required="true" placeholder="napr. 58"
                       className="w-full rounded-2xl border border-forest/15 bg-background px-4 py-3 pr-12 font-sans text-base font-normal outline-none focus:border-coral" />
                     <span className="absolute top-1/2 right-4 -translate-y-1/2 text-sm text-forest/50">cm</span>
                   </div>
-                  <span className="mt-1 block font-sans text-xs font-normal text-forest/55">
+                  <span className="mt-1 block font-sans text-xs font-semibold text-forest/85">
                     Zadajte výšku psíka, nie výšku nôh stojana.
                   </span>
                 </label>
@@ -267,6 +267,7 @@ function BowlStandPage() {
                   <p className="font-display text-sm font-bold text-forest">Farba stojana</p>
                   <ChoiceGrid options={COLOR_OPTIONS} value={color}
                     onChange={(value) => setColor(value as StandColor)} />
+                  {color === "custom" && <p role="status" className="mt-2 text-sm text-forest/85">Zavoláme vám a doladíme farbu.</p>}
                 </div>
                 <label className="block font-display text-sm font-bold text-forest">
                   Meno na stojane (voliteľné)
@@ -281,6 +282,7 @@ function BowlStandPage() {
                   <p className="font-display text-sm font-bold text-forest">Farba písmen</p>
                   <ChoiceGrid options={LETTER_OPTIONS} value={letterColor}
                     onChange={(value) => setLetterColor(value as LetterColor)} />
+                  {letterColor === "custom" && <p role="status" className="mt-2 text-sm text-forest/85">Zavoláme vám a doladíme farbu.</p>}
                 </div>
               </div>
             )}
@@ -303,18 +305,18 @@ function BowlStandPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <Header homeSectionLinks />
+    <div data-product-detail-layout data-home-sidebar-layout className="min-h-screen bg-background">
+      <Header homeSectionLinks desktopHome />
       <main>
-        <section id="konfigurator" className="scroll-mt-24 relative overflow-hidden pt-8 pb-10 sm:pt-10 sm:pb-14 lg:pt-32">
+        <section id="konfigurator" className="scroll-mt-24 relative overflow-hidden pt-5 pb-10 sm:pt-8 sm:pb-14 lg:pt-12">
           <div className="absolute -top-24 -right-24 size-80 rounded-full bg-coral-soft/40 blur-3xl" aria-hidden="true" />
           <div className="relative mx-auto max-w-6xl px-4">
             <a href="/produkty"
-              className="mb-7 inline-flex items-center gap-2 text-sm font-semibold text-forest/65 transition-colors hover:text-coral">
+              className="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-forest/65 transition-colors hover:text-coral">
               <ArrowLeft className="size-4" /> Späť na produkty
             </a>
-            <div className="mx-auto max-w-3xl text-center">
-              <h1 className="text-4xl leading-[1.06] text-forest sm:text-5xl">
+            <div className="mx-auto max-w-5xl text-center">
+              <h1 className="text-[clamp(1.7rem,6.8vw,2.4rem)] leading-[1.06] text-forest lg:text-[clamp(1.8rem,3.55vw,3rem)]">
                 Drevený stojan na <span className="text-coral-dark">misky pre psa</span>
               </h1>
               <p className="mt-4 leading-relaxed text-forest/80 sm:text-lg">
@@ -337,8 +339,6 @@ function BowlStandPage() {
           </div>
           <div className="mt-8"><StandGalleryLoop /></div>
         </section>
-
-        <ProductRelatedArticles />
 
         <section data-stand-breeds className="py-14 sm:py-20">
           <div className="mx-auto max-w-5xl px-4 text-center">
@@ -369,7 +369,7 @@ function BowlStandPage() {
                 Tri praktické výhody stojana
               </h2>
               <StandBenefitSteps />
-              <div className="mt-8 flex flex-col items-center gap-3 sm:mt-10 sm:flex-row sm:justify-center">
+              <div className="mt-8 flex flex-col items-center gap-3 sm:mt-10">
                 <button type="button" onClick={() => openOrderOptions()}
                   className="btn-coral inline-flex min-h-12 items-center justify-center gap-2">
                   Mám záujem o stojan <ChevronRight aria-hidden="true" className="size-4" />
@@ -442,7 +442,7 @@ function BowlStandPage() {
                 Vyberte si veľkosť, farbu a personalizáciu. Dopyt je nezáväzný.
               </p>
             </div>
-            <div className="form-liquid-surface mt-8 rounded-[2rem] border border-forest/10 bg-card p-5 shadow-soft sm:p-9">
+            <div data-product-enquiry-surface className="form-liquid-surface mt-8 rounded-[2rem] border border-forest/10 bg-card p-5 shadow-soft sm:p-9">
               {isSubmitted ? (
                 <div role="status" className="rounded-3xl bg-secondary/70 px-5 py-8 text-center">
                   <Check className="mx-auto size-7 text-coral" />
@@ -454,8 +454,9 @@ function BowlStandPage() {
             </div>
           </div>
         </section>
+        <ProductRelatedArticles />
       </main>
-      <FormDialog open={orderOpen} onOpenChange={setOrderOpen}
+      <FormDialog productEnquiry open={orderOpen} onOpenChange={setOrderOpen}
         hideHeader={step > 1 || isSubmitted}
         title="Mám záujem o stojan"
         subtitle="V troch krátkych krokoch vyberte stojan, personalizáciu a kontaktné údaje.">

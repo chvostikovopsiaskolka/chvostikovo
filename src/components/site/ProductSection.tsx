@@ -10,7 +10,7 @@ const PRODUCTS = [
     alt: "Drevený stojan na misky pre psa",
     title: "Drevený stojan na misky pre psa",
     description: "Dve nerezové misky, výška podľa psíka a prevedenie s personalizáciou podľa vášho želania.",
-    price: "40 €",
+    price: "od 40 €",
     cta: "Pozrieť stojan",
   },
   {
@@ -19,7 +19,7 @@ const PRODUCTS = [
     alt: "Pes stojaci na drevenom targete na cvičenie",
     title: "Target na cvičenie pre psov",
     description: "Ručne vyrábaný drevený target s protišmykovým povrchom na tréning správneho postoja, koordinácie a rovnováhy.",
-    price: "20 €",
+    price: "od 18 €",
     cta: "Pozrieť target",
   },
 ];

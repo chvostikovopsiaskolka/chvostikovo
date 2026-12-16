@@ -11,7 +11,7 @@ const PRODUCTS = [
     eyebrow: "Stojany na misky",
     name: "Drevený stojan na misky pre psa",
     description: "Stabilný ručne vyrábaný stojan s dvoma miskami. Výšku, farbu aj meno prispôsobíme vášmu psíkovi.",
-    price: "40 €",
+    price: "od 40 €",
     features: [
       { icon: Sparkles, label: "2 misky v cene" },
       { icon: Type, label: "Personalizácia" },
@@ -25,7 +25,7 @@ const PRODUCTS = [
     eyebrow: "Tréningové pomôcky",
     name: "Target na cvičenie pre psov",
     description: "Drevený target s protišmykovým povrchom na tréning postoja, koordinácie a rovnováhy.",
-    price: "20 €",
+    price: "od 18 €",
     features: [
       { icon: ShieldCheck, label: "Protišmyk" },
       { icon: Hammer, label: "Ručná výroba" },

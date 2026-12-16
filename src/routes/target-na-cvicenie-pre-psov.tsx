@@ -12,7 +12,7 @@ import { ProductRelatedArticles } from "@/components/site/ProductRelatedArticles
 import { Footer } from "@/components/site/Contact";
 import { EdgePhotoCarousel } from "@/components/site/EdgePhotoCarousel";
 import { FormDialog } from "@/components/site/FormDialog";
-import { TargetVariantCards } from "@/components/site/TargetVariantCards";
+import { TARGET_VARIANTS, TargetVariantCards } from "@/components/site/TargetVariantCards";
 import { useTargetInquiry } from "@/components/site/TargetInquiry";
 import targetLargeDog from "@/assets/products/target-large-dog.jpeg";
 import targetLargeDetail from "@/assets/products/target-large-detail.jpeg";
@@ -31,7 +31,7 @@ const PAGE_URL = `${BASE_URL}/target-na-cvicenie-pre-psov/`;
 const OG_IMAGE = `${BASE_URL}/og-image.png`;
 const title = "Target na cvičenie pre psov | Ručná výroba | Chvostíkovo";
 const description =
-  "Ručne vyrábaný drevený target s protišmykovým povrchom na tréning správneho postoja, koordinácie a rovnováhy. Veľký 40 × 20 cm, stredný 30 × 15 cm alebo malý 25 × 25 cm, cena 20 €.";
+  "Ručne vyrábaný drevený target s protišmykovým povrchom na tréning správneho postoja, koordinácie a rovnováhy. Veľký 40 × 20 cm, stredný 30 × 15 cm alebo malý 25 × 25 cm. Cena od 18 €.";
 
 const INSPIRATION = [
   { src: targetMediumSide, alt: "Stredný target 30 × 15 cm – protišmykový povrch" },
@@ -80,13 +80,15 @@ export const Route = createFileRoute("/target-na-cvicenie-pre-psov")({
           ),
           brand: { "@type": "Brand", name: "Chvostíkovo" },
           material: "Drevo a protišmykový gumový povrch",
-          offers: {
+          offers: TARGET_VARIANTS.map(({value, label, price, dimension}) => ({
             "@type": "Offer",
+            name: `${label} target ${dimension}`,
+            sku: `target-${value}`,
             url: PAGE_URL,
             priceCurrency: "EUR",
-            price: "20",
+            price: price.split(" ")[0],
             availability: "https://schema.org/InStock",
-          },
+          })),
         }),
       },
     ],
@@ -108,25 +110,23 @@ function TargetGalleryLoop() {
 function TargetPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const { form, step, isSubmitted, setSize, setStep, setFormError } = useTargetInquiry({sourceRef:"/target-na-cvicenie-pre-psov",phoneId:"target-phone"});
+  const inline = useTargetInquiry({sourceRef:"/target-na-cvicenie-pre-psov",phoneId:"target-phone-inline",defaultSize:"medium"});
 
   return (
-    <div className="min-h-screen bg-background">
-      <Header homeSectionLinks />
+    <div data-product-detail-layout data-home-sidebar-layout className="min-h-screen bg-background">
+      <Header homeSectionLinks desktopHome />
       <main>
-        <section data-target-product-intro className="relative overflow-hidden pt-8 pb-10 sm:pt-10 sm:pb-14 lg:pt-32">
+        <section data-target-product-intro className="relative overflow-hidden pt-5 pb-10 sm:pt-8 sm:pb-14 lg:pt-12">
           <div aria-hidden="true" className="absolute -top-24 -right-24 size-80 rounded-full bg-coral-soft/40 blur-3xl" />
           <div className="relative mx-auto max-w-6xl px-4">
             <a href="/produkty"
-              className="mb-7 inline-flex items-center gap-2 text-sm font-semibold text-forest/65 transition-colors hover:text-coral">
+              className="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-forest/65 transition-colors hover:text-coral">
               <ArrowLeft className="size-4" /> Späť na produkty
             </a>
-            <div className="mx-auto max-w-3xl text-center">
-              <h1 className="text-[clamp(1.65rem,8.4vw,2.25rem)] leading-[1.06] text-forest sm:text-5xl">
-                Target na cvičenie <span className="block text-coral-dark sm:inline">pre psov</span>
+            <div className="mx-auto max-w-5xl text-center">
+              <h1 className="text-[clamp(1.7rem,6.8vw,2.4rem)] leading-[1.06] text-forest lg:text-[clamp(1.8rem,3.55vw,3rem)]">
+                Target na cvičenie <span className="text-coral-dark">pre psov</span>
               </h1>
-              <p className="mt-4 leading-relaxed text-forest/80 sm:text-lg">
-                Vyberte si variant a objednajte si target pre svojho psíka.
-              </p>
               <p className="mt-3 leading-relaxed text-forest/80">
                 Každý psík má iné potreby. Naše targety vyrábame ručne a po dohode vieme prispôsobiť ich výšku aj rozmery podľa vašich požiadaviek.
               </p>
@@ -200,28 +200,36 @@ function TargetPage() {
           <TargetGalleryLoop />
         </section>
 
-        <ProductRelatedArticles />
-
-        <section className="bg-forest py-12 text-cream sm:py-16">
-          <div className="mx-auto max-w-4xl px-4 text-center">
-            <h2 className="text-3xl text-cream sm:text-4xl">Máte záujem o target?</h2>
-            <p className="mx-auto mt-4 max-w-2xl leading-relaxed text-cream/80">
-              Vyberte si veľký, stredný alebo malý variant. Ak potrebujete inú výšku než bežných 5 cm,
-              uveďte ju do formulára a dohodneme sa podľa možností výroby.
-            </p>
-            <button
-              type="button"
-              onClick={() => setModalOpen(true)}
-              className="btn-coral mt-6 inline-flex items-center gap-2"
-            >
-              Mám záujem o target <ChevronRight className="size-4" />
-            </button>
+        <section aria-labelledby="target-first-training" className="bg-secondary/45 py-10 sm:py-14">
+          <div className="mx-auto max-w-3xl px-4">
+            <h2 id="target-first-training" className="section-title text-center text-2xl sm:text-3xl">Ako začať s targetom?</h2>
+            <ol className="mt-5 list-decimal space-y-3 pl-6 leading-relaxed text-forest/85">
+              <li><strong>Položte target na rovnú podlahu.</strong> Vyberte pokojné miesto a nechajte psíka, nech si ho najprv obzrie.</li>
+              <li><strong>Odmeňte prvý dotyk labkou.</strong> Nemusí na ňom hneď stáť. Odmeňte aj malý krok správnym smerom.</li>
+              <li><strong>Postupne pridajte pokyn alebo krátke zotrvanie.</strong> Trénujte chvíľku a skončite, kým to psíka baví.</li>
+            </ol>
           </div>
         </section>
+
+        <section id="objednavka-targetu" data-target-inline-form className="relative scroll-mt-20 bg-secondary/60 py-12 sm:py-16">
+          <div className="mx-auto max-w-3xl px-4">
+            <div className="text-center" hidden={inline.step > 1 || inline.isSubmitted}>
+              <h2 className="section-title text-3xl sm:text-4xl">Máte záujem o target?</h2>
+              <p className="mx-auto mt-3 max-w-xl leading-relaxed text-forest/75">
+                Vyberte rozmer a nechajte nám kontakt. Ak potrebujete inú výšku, uveďte ju vo formulári.
+              </p>
+            </div>
+            <div data-product-enquiry-surface className="form-liquid-surface relative mt-8 rounded-[2rem] bg-card p-5 sm:p-9">
+              {inline.form}
+            </div>
+          </div>
+        </section>
+        <ProductRelatedArticles />
       </main>
       <Footer />
 
       <FormDialog
+        productEnquiry
         open={modalOpen}
         onOpenChange={setModalOpen}
         hideHeader={step > 1 || isSubmitted}

@@ -2914,3 +2914,29 @@ body:has([data-state="open"][role="dialog"]) [data-home-aria]{visibility:hidden}
   .home-aria-head img { filter:drop-shadow(0 6px 10px rgb(34 18 27 / 53%)); }
   .home-aria-bubble svg { filter:drop-shadow(0 7px 12px rgb(34 18 27 / 50%)); }
 }
+
+/* Product cards and enquiries share the existing bottom-only depth treatment. */
+[data-product-detail-layout] [data-product-variant-edge] {
+  box-shadow:0 4px 0 #e09149,0 8px 12px -8px rgb(154 93 64 / 35%);
+}
+[data-product-enquiry-surface].form-liquid-surface {
+  border-color:transparent !important;
+  box-shadow:0 8px 12px -8px rgb(133 66 100 / 25%) !important;
+}
+[data-product-enquiry-surface].form-liquid-surface::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  box-shadow:inset 0 -3px #ad527d;
+  pointer-events:none;
+}
+@media (forced-colors:active) {
+  [data-product-enquiry-surface].form-liquid-surface::after { display:none; }
+}
+[data-product-enquiry-surface] [data-stand-height]:focus-visible {
+  border-color:#a95400;
+  outline:2px solid #a95400;
+  outline-offset:2px;
+  box-shadow:none;
+}

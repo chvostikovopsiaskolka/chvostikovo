@@ -26,7 +26,7 @@ const BENEFITS = [
 /** Mobile uses the proven first-visit photo circles, desktop retains the three numbered steps. */
 export function StandBenefitSteps() {
   return (
-    <div data-stand-benefit-steps className="relative mt-8 rounded-[1.75rem] border border-coral/20 bg-[#f8ddeb] px-4 py-7 sm:mt-10 sm:px-8 sm:py-9">
+    <div data-stand-benefit-steps className="relative mt-8 rounded-[1.75rem] px-4 py-7 sm:mt-10 sm:px-8 sm:py-9">
       <div aria-hidden="true" className="pointer-events-none absolute top-[59px] right-[16%] left-[16%] hidden h-[2px] bg-coral/35 md:block" />
       <ol className="relative grid grid-cols-1 gap-9 md:grid-cols-3 md:gap-6">
         {BENEFITS.map((benefit, index) => (

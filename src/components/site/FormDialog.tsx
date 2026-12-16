@@ -43,6 +43,7 @@ export function FormDialog({
   paidLeadInterest = false,
   aboveCookieNotice = false,
   visitSheet = false,
+  productEnquiry = false,
   returnFocusRef,
   children,
 }: {
@@ -59,6 +60,7 @@ export function FormDialog({
   /** User-requested direct entry sits over the still-unanswered cookie notice. */
   aboveCookieNotice?: boolean;
   visitSheet?: boolean;
+  productEnquiry?: boolean;
   returnFocusRef?: RefObject<HTMLButtonElement | null>;
   children: ReactNode;
 }) {
@@ -158,6 +160,7 @@ export function FormDialog({
         data-paid-lead-interest-modal={paidLeadInterest || undefined}
         data-lead-form-shell
         data-visit-sheet={visitSheet || undefined}
+        data-product-enquiry-surface={productEnquiry || undefined}
         onCloseAutoFocus={(event) => {
           if (returnFocusRef?.current) { event.preventDefault(); returnFocusRef.current.focus({preventScroll:true}); }
         }}
