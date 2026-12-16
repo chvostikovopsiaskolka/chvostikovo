@@ -1,19 +1,19 @@
 {
   "version": 1,
-  "base": "3a1d856a7a47a7ab5ddf3a662404d7cdc0137dc7",
-  "fingerprint": "afc8f7e03022b7eb9ceb10dcb76d2ddd47ce31ca40d27663306f837bfbd833bd",
+  "base": "9caad7ded12f90cee26fa3dd59c5f8c8639f764b",
+  "fingerprint": "a2a197f06cd17dace6a85966251cbbd3e97f014fa1e30591114249d17f9f26fa",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Bella Passport only: retain identical field geometry while editing, single frosted overlay, matching pink or blue frame and paw accents, and confirmed in-place dog/owner updates.",
+  "scopeEvidence": "Existing pilot UI including compact calendar counts. Shared client, shell and service worker require full fallback. No production changes to database, admin, approval or access.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "98c364500ef58aceb81af0e7da7d3f0d45bd84ec",
-    "route": "CHV-PWA",
+    "snapshotSha": "dcc37d8d0f04353818fd5ee66515accdc535c65c",
+    "route": "CHV-VACCINES",
     "applied": [
       {
-        "reference": "APP-01 and QA-SCOPE-01; Bellin Passport read/edit contract",
-        "decision": "Same real entry point, preserve APIs, permission checks, no rollout, no vet/vaccine, no sharing; test save result and clean rollback."
+        "reference": "APP-01, QA-SCOPE-01 and live v542",
+        "decision": "Verify roster stability, record layout, scoped overview, proof upload and pending confirmation via real browser controls. Keep the L4 rule and ordinary account checks."
       }
     ]
   },
@@ -146,18 +146,18 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "91f18ec5d9c48c51787839c23668ef2926cd3c74672b1811d0f5bc8b93d4d7ee",
+      "digest": "98d77beece7b538cc1eac6528b97b5db13983af0e40d744eeaa927c628c87d37",
       "status": "updated",
-      "approvedContract": "Keep stable portrait geometry, replace edge blur with a subtle frame; preserve security, waits and existing flow.",
+      "approvedContract": "v543 pilot overview and passport, two-step proof and date flow",
       "securityPreserved": true,
-      "evidence": "Same synthetic browser fixtures check read/edit geometry, frost and native hit targets, ordinary account gating and confirmed save without remounting."
+      "evidence": "Compare measured geometry across image loads, both engines, no save message before confirmation."
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
-      "digest": "06c5d007a5ad55b2d127a41ee3844d1d8167b7fdf7ca25e59c1f4d1e848f426f",
+      "digest": "bf37ad4cd97e3eae6e7c28af497695758cc8be0d6c6cf1a919c9384a1e54f5e7",
       "status": "updated",
-      "evidence": "Same synthetic browser fixtures check read/edit geometry, frost and native hit targets, ordinary account gating and confirmed save without remounting.",
-      "approvedContract": "Keep stable portrait geometry, replace edge blur with a subtle frame; preserve security, waits and existing flow.",
+      "evidence": "Calendar inflection, progress geometry, ordinary user, account change, L4, passport entry and overview controls.",
+      "approvedContract": "v543 pilot overview and passport, two-step proof and date flow",
       "securityPreserved": true
     },
     {
@@ -312,9 +312,11 @@
     },
     {
       "path": "tests/customer-passport-single-vaccine-browser.mjs",
-      "digest": "9a45a12ae38dd04b0b5c4896ed6ae1fbe44a7cd6c6ba14119ca93a21b42768e5",
-      "status": "current",
-      "evidence": "Existing assertions retained. No server, privacy-policy, permissions, payment, vaccination or customer data contract changes."
+      "digest": "eafabd58f66a569cc277c6ee7fc875f8c6fa7b25b72e8dd2cf24b261ed1c6d7a",
+      "status": "updated",
+      "evidence": "Database fixture retains pending review, upload and access assertions.",
+      "approvedContract": "v543 pilot overview and passport, two-step proof and date flow",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-polish-v396-browser.cjs",

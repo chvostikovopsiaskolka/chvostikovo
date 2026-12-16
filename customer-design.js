@@ -250,9 +250,12 @@
   }
   function paintPendingCard(card){
     const current=()=>card.isConnected&&card.dataset.status==='pending'&&card.hasAttribute('data-pending-roster');
+    const strip=card.querySelector('.design-friend-strip');
+    if(!strip.children.length)strip.setAttribute('aria-busy','true');
     void pendingClassmates(card.dataset.visitDate,true,rows=>{
       if(!current())return false;
-      reconcilePhotos(card.querySelector('.design-friend-strip'),rows||[]);
+      strip.removeAttribute('aria-busy');
+      reconcilePhotos(strip,rows||[]);
     },rows=>{
       if(!current())return false;
       retainEligibleClassmates(card.querySelector('.design-friend-strip'),rows,'friendKey');
@@ -620,6 +623,41 @@
   }
   window.customerBellinBookingPreview=()=>!!passportDogV500();
   function passportCopyV500(sk,en){return document.documentElement.lang==='en'?en:sk;}
+  function vaccineRail(entries,overview){
+    const tr=passportCopyV500,date=skDate;
+    return `<div class="bellin-vaccine-carousel" role="region" aria-label="${tr('Očkovania','Vaccinations')}" tabindex="0">${entries.map(entry=>{
+        const {key,until,meter,tone}=entry;
+        const label=key==='infectious'?tr('Infekčné ochorenia','Infectious diseases'):entry.label;
+        const remaining=!meter||meter.days<0?'':remainingDaysV503(meter.days,document.documentElement.lang==='en');
+        const statusDate=until?date(until):tr('Nezadané','Not recorded');
+        const cta=tr('Aktualizovať','Update');
+        return `<article class="passport-vaccine" id="${overview?'overview':'passport'}Vaccine-${key}" data-status="${tone}">
+          <div class="passport-vaccine-head"><strong>${label}</strong> <small class="passport-validity">${remaining&&meter.days<=30?tr('Zostáva:','Remaining:'):tr('Platné do:','Valid until:')}<b>${esc(remaining&&meter.days<=30?remaining.replace(/^(Zostáva|Remaining)\s*:?\s*/i,''):statusDate)}</b></small></div>
+          <span class="passport-vaccine-status">${passportVaccineStatus(meter)}</span>
+          ${meter?`<div class="passport-progress" style="--passport-progress:${Math.round(meter.percent)}%"><progress max="100" value="${Math.round(meter.percent)}" aria-label="${label} · ${tr('Platnosť','Validity')}"></progress></div>`:''}
+          <button type="button" class="passport-vaccine-cta" data-${overview?'overview':'passport'}-vaccine="${key}" aria-label="${cta} · ${label}">${cta}</button>
+        </article>`;
+      }).join('')}</div>`;
+  }
+  function overviewVaccines(){
+    const dog=passportDogV500();
+    if(!dog)return null;
+    const entries=passportVaccineEntriesV503(dog,bratislavaToday());
+    const block=byId('bellaOverviewVaccines')||document.createElement('section');
+    block.id='bellaOverviewVaccines';
+    const key=JSON.stringify([dog.id,document.documentElement.lang,entries]);
+    if(block.renderKey!==key){
+      block.renderKey=key;
+      block.innerHTML='<h3>'+passportCopyV500('Očkovania','Vaccinations')+'</h3>'+vaccineRail(entries,true);
+      block.querySelectorAll('.passport-vaccine').forEach(node=>decorateBellinCutout(node,node.dataset.status));
+      block.onclick=event=>{
+        const key=event.target.closest('[data-overview-vaccine]')?.dataset.overviewVaccine;
+        const current=passportDogV500();
+        if(key&&current?.id===dog.id)showPassportVaccineV503(passportVaccineEntriesV503(current,bratislavaToday()).find(item=>item.key===key));
+      };
+    }
+    return block;
+  }
   function passportVaccineTone(meter){
     return !meter?'missing':meter.days<=7?'expired':meter.days<=30?'soon':'valid';
   }
@@ -675,9 +713,8 @@
       <fieldset hidden><legend>${tr('Krok 1 z 2 · Nová fotografia','Step 1 of 2 · New photo')}</legend>
         <input type="file" id="passportVaccineFile" accept="image/*" required>
         <label class="vacc-wizard-add-v470" for="passportVaccineFile"><span aria-hidden="true">+</span><span>${tr('Vybrať fotografiu','Choose photo')}</span></label>
-        <small>${tr('1 fotografia · JPG, PNG, HEIC podľa zariadenia. Spracovaný JPG do 1,15 MB.','1 photo · JPG, PNG, HEIC where supported. Processed JPG up to 1.15 MB.')}</small>
         <img class="passport-vaccine-proof" data-passport-selected-photo alt="${tr('Vybraná fotografia','Selected photo')}" hidden>
-        <span class="passport-vaccine-filename"></span>
+        <button type="button" class="bella-replace" hidden aria-label="${tr('Vymeniť fotografiu','Replace photo')}">×</button>
         <button type="submit" class="passport-existing-editor">${tr('Nahrať a pokračovať','Upload and continue')}</button>
       </fieldset>
       <fieldset hidden><legend>${tr('Krok 2 z 2 · Nová platnosť','Step 2 of 2 · New expiry')}</legend>
@@ -688,16 +725,18 @@
     const [photoStep,dateStep]=form.querySelectorAll('fieldset');
     const photo=form.querySelector('img'),file=form.querySelector('input[type=file]'),date=form.querySelector('input[type=date]');
     const message=form.querySelector('[role=status]');
-    const missing=tr('K tomuto očkovaniu zatiaľ nie je priradený doklad.','No record is linked to this vaccination yet.');
+    const step=document.createElement('progress');step.max=2;step.value=1;step.setAttribute('aria-label',tr('Postup','Progress'));form.prepend(step);
     const pending=until=>tr('Návrh čaká na kontrolu. Navrhovaná platnosť do ','Pending review. Proposed expiry ') + skDate(until);
     let uploadId=null,busy=false;
     const stop=until=>{photoStep.hidden=dateStep.hidden=true;message.textContent=pending(until);};
     const preview=form.querySelector('[data-passport-selected-photo]');
+    const replace=form.querySelector('.bella-replace');
+    replace.onclick=()=>{file.value='';preview.hidden=replace.hidden=true;preview.removeAttribute('src');file.click();};
     file.onchange=async()=>{
       const selected=file.files[0];
       preview.hidden=true;
       preview.removeAttribute('src');
-      form.querySelector('.passport-vaccine-filename').textContent=selected?.name||'';
+      replace.hidden=!selected;
       if(!selected)return;
       try{
         const url=await v105BlobToDataUrl(selected);
@@ -740,8 +779,6 @@
         const progress=card?.querySelector('progress');
         if(card&&meter){const tone=passportVaccineTone(meter);card.dataset.status=tone;card.querySelector('.passport-vaccine-status').textContent=passportVaccineStatus(meter);decorateBellinCutout(card,tone);}
         if(meter&&progress){progress.value=Math.round(meter.percent);progress.parentElement.style.setProperty('--passport-progress',Math.round(meter.percent)+'%');}
-        dialog.querySelector('header + p + p').textContent=text;
-        const summary=dialog.querySelector('.passport-dialog-status');summary.textContent=passportVaccineStatus(meter);summary.dataset.tone=passportVaccineTone(meter);
         photo.src=trialProof({...entry,until:date.value});
         stop(date.value);
         message.textContent=tr('Skúšobná zmena uložená v tomto náhľade. Žiadny doklad sa neodoslal.','Sample change saved in this preview. No record was sent.');
@@ -753,7 +790,7 @@
       if(!current())return;
       if(data.proof_url){photo.src=data.proof_url;photo.hidden=false;}
       if(data.pending_until)stop(data.pending_until);
-      else if(data.writes_enabled){message.textContent=data.proof_url?'':missing;photoStep.hidden=false;}
+      else if(data.writes_enabled){message.textContent='';photoStep.hidden=false;}
       else message.textContent=tr('Príjem návrhov je pozastavený.','New submissions are paused.');
     }).catch(()=>{if(current())message.textContent=tr('Detail sa nepodarilo načítať. Zavrite ho a skúste znova.','Could not load the details. Close and try again.');});
     form.onsubmit=async event=>{
@@ -763,20 +800,28 @@
         message.textContent=tr('Zadajte nový dátum platnosti.','Enter a different expiry date.');return;
       }
       busy=true;photoStep.disabled=dateStep.disabled=true;
-      message.textContent=uploadId?tr('Ukladám návrh…','Submitting draft…'):tr('Nahrávam fotografiu…','Uploading photo…');
+      message.textContent='';
       try{
         if(!uploadId){
           const image=await v105PrepareProof(file.files[0]);
           if(!current())return;
           const {data}=await request('upload_passport_vaccine_proof',{image_data:image.dataUrl});
           if(!current())return;
-          uploadId=data.upload_id;
+          if(!data?.upload_id)throw Error('Missing receipt');
+          uploadId=data.upload_id;step.value=2;photo.hidden=true;
           photoStep.hidden=true;file.disabled=true;file.value='';dateStep.hidden=false;date.disabled=false;
           if(preview.src&&!preview.hidden)dateStep.prepend(preview);
           message.textContent=tr('Nová fotografia je nahratá.','New photo uploaded.');
         }else{
           const {data}=await request('submit_passport_vaccine',{upload_id:uploadId,valid_until:date.value,previous_valid_until:entry.primary||null});
-          if(current())stop(data.pending_until);
+          if(!data?.pending_until)throw Error('Missing receipt');
+          if(current()){
+            stop(data.pending_until);step.hidden=photo.hidden=true;
+            message.classList.add('bella-saved');
+            message.textContent=tr('Aktualizácia očkovania bola uložená','Vaccination update saved');
+            const timer=setTimeout(()=>{if(dialog.open)dialog.close();},10000);
+            dialog.addEventListener('close',()=>clearTimeout(timer),{once:true});
+          }
         }
       }catch(_){
         if(current())message.textContent=uploadId?tr('Návrh sa nepodarilo potvrdiť. Skúste znova alebo otvorte detail pre aktuálny stav.','Could not confirm the draft. Retry, or reopen to check its status.'):
@@ -795,9 +840,8 @@
     const tr=passportCopyV500,dialog=document.createElement('dialog');
     dialog.id='passportVaccineDialogV503';dialog.setAttribute('aria-labelledby','passportVaccineTitleV503');
     dialog.innerHTML=`<header><h2 id="passportVaccineTitleV503" tabindex="-1" autofocus>${entry.label}</h2><button type="button" aria-label="${tr('Zavrieť','Close')}">×</button></header>
-      <p class="passport-dialog-status" data-tone="${entry.tone}">${passportVaccineStatus(entry.meter)}</p>
-      <p>${entry.until?tr('Platí do','Valid until')+' '+esc(skDate(entry.until)):entry.l4Missing?tr('Chýba dátum platnosti očkovania: leptospiróza (L4).','Leptospirosis (L4) expiry is missing.'):tr('Platnosť zatiaľ nie je zadaná.','No expiry has been recorded.')}</p>
-      ${enabled?(entry.requiresL4?`<small>${tr('DHPPi platí do','DHPPi valid until')} ${entry.primary?esc(skDate(entry.primary)):'—'} · L4 ${entry.l4?esc(skDate(entry.l4)):tr('nezadaná','not recorded')}. ${tr('Samostatná L4 sa týmto návrhom nemení.','This draft keeps the separate L4 record.')}</small>`:entry.key==='infectious'?'<small>DHPPi+L</small>':''):
+      ${entry.l4Missing?'<small>'+tr('Chýba platnosť samostatného očkovania L4 (leptospiróza).','Missing separate L4 (leptospirosis) expiry date.')+'</small>':''}
+      ${enabled?(entry.requiresL4?`<small>DHPPi · ${tr('Samostatná L4 sa týmto návrhom nemení.','This draft keeps the separate L4 record.')}</small>`:entry.key==='infectious'?'<small>DHPPi+L</small>':''):
       `<small>${tr('Samostatná aktualizácia tohto očkovania ešte nie je aktivovaná.','Updating this vaccination separately is not active yet.')}</small>`}`;
     dialog.querySelector('header button').onclick=()=>dialog.close();
     dialog.addEventListener('close',()=>dialog.remove(),{once:true});
@@ -852,7 +896,7 @@
       event.preventDefault();if(!current()||save.disabled)return;
       const inputs=Object.fromEntries(new FormData(form)),v=key=>String(inputs[key]||'').trim();
       save.disabled=cancel.disabled=true;
-      message.textContent=tr('Ukladám…','Saving…');
+      message.textContent='';
       try{
         const body={action:'save_profile',full_name:v('full_name'),phone:v('phone')};
         customerMutationRevisionV145++;
@@ -915,7 +959,7 @@
       const body={action:'save_dog',dog_id:dog.id,dog_name:passportDogV500().name,
         ...(inputs.has('customer_name')?{customer_name:v('customer_name')} : {}),birth_date:v('birth_date'),age_text:dogAgeText(v('birth_date'))||'',breed:v('breed'),weight_kg:weight,sex:v('sex'),neutered:v('neutered')===''?null:v('neutered')==='true',allergies:v('allergies'),temperament:v('temperament'),care_fields_version:2};
       save.disabled=cancel.disabled=true;
-      message.textContent=tr('Ukladám…','Saving…');
+      message.textContent='';
       try{
         customerMutationRevisionV145++;
         const result=await api(body);
@@ -948,7 +992,12 @@
     toggle.setAttribute('aria-expanded','false');
     const controls=root.querySelector('.passport-reminders .passport-header-actions');
     const edit=active=>{form.hidden=controls.hidden=!active;toggle.hidden=active;toggle.setAttribute('aria-expanded',String(active));};
-    toggle.onclick=()=>{edit(true);textarea.focus({preventScroll:true});};
+    toggle.onclick=()=>{edit(true);controls.querySelector('button').focus({preventScroll:true});};
+    textarea.addEventListener('keydown',event=>{
+      if(event.key!=='Enter'||event.isComposing||event.shiftKey)return;
+      event.preventDefault();
+      if(textarea.value.length-textarea.selectionEnd+textarea.selectionStart<=997)textarea.setRangeText('\n• ',textarea.selectionStart,textarea.selectionEnd,'end');
+    });
     controls.querySelector('[data-preview-cancel]').onclick=()=>{try{textarea.value=(localStorage.getItem(key)||'').slice(0,1000);}catch{}notice.textContent='';edit(false);toggle.focus({preventScroll:true});};
     form.onsubmit=event=>{event.preventDefault();
       if(!root.isConnected||account!==bellaAccountV450()||passportDogV500()?.id!==dog.id)return;
@@ -994,13 +1043,21 @@
       }).join('');
       return `<details class="bella-visit-year-archive"><summary>${tr('Návštevy škôlky','Daycare visits')} · ${older}</summary><dl class="passport-year-counts">${rows}</dl></details>`;
     }).join('');
-    return `<section id="passportVisitsV503"><div class="passport-heading"><h3>${tr('Návštevy škôlky','Daycare visits')} · ${year}</h3></div>
+    const days=new Map();
+    for(const date of seen)if(date.startsWith(year+'-')){
+      const day=new Intl.DateTimeFormat(tr('sk-SK','en'),{weekday:'long',timeZone:'UTC'}).format(new Date(date+'T12:00Z'));
+      days.set(day,(days.get(day)||0)+1);
+    }
+    const maxDays=Math.max(0,...days.values());
+    const common=[...days].filter(([,n])=>n===maxDays).map(([name])=>name);
+    return `<section id="passportVisitsV503"><div class="passport-heading"><h3>${tr('Návštevy v škôlke','Daycare visits')}</h3></div><details open class="bella-current-year"><summary>${tr('Návštevy za rok','Visits in')} ${year}</summary>
       <p class="passport-year-description">${tr('Prehľad návštev za jednotlivé mesiace','Visits by month')}</p>
       <svg class="passport-year-chart" viewBox="0 0 320 126" role="img" aria-labelledby="passportYearChartTitle"><title id="passportYearChartTitle">${tr('Počet návštev podľa mesiaca','Visits by month')} · ${year}</title>
         <g class="passport-year-ticks">${ticks}${data.map(({short},i)=>`<text x="${x(i)}" y="119" text-anchor="middle">${short}</text>`).join('')}</g>
         <g class="passport-year-points">${lines}${marks}</g></svg>
-      <p class="passport-year-total">${tr('Návštevy za všetky roky','All-time daycare visits')} <b>${totalVisits(dog)}</b></p>
-      ${data.some(row=>row.count!==null)?'<dl class="passport-year-counts" aria-label="'+tr('Počty po mesiacoch','Monthly counts')+'">'+data.filter(row=>!row.future).map(row=>`<div><dt>${esc(row.name)}</dt><dd>${row.count??'—'}</dd></div>`).join('')+'</dl>':'<p class="passport-year-empty">'+tr('Mesačné údaje zatiaľ nie sú k dispozícii.','No monthly figures yet.')+'</p>'}${archive}</section>`;
+      <p class="passport-year-total">${tr('Návštevy spolu','Total visits')} <b>${data.some(row=>row.count!==null)?data.reduce((sum,row)=>sum+(row.count??0),0):'—'}</b></p>
+      ${common.length?'<p>'+tr('Najčastejšie dni podľa evidovaných dátumov','Most frequent days by recorded date')+': '+esc(common.join(', '))+'</p>':''}
+      ${data.some(row=>row.count!==null)?'<dl class="passport-year-counts" aria-label="'+tr('Počty po mesiacoch','Monthly counts')+'">'+data.filter(row=>!row.future).map(row=>`<div><dt>${esc(row.name)}</dt><dd>${row.count??'—'}</dd></div>`).join('')+'</dl>':'<p class="passport-year-empty">'+tr('Mesačné údaje zatiaľ nie sú k dispozícii.','No monthly figures yet.')+'</p>'}</details>${archive}</section>`;
   }
   function updatePassportPortrait(photo,dog){
     const identity=photo.dataset.dogPhotoV260;
@@ -1049,7 +1106,7 @@
     pencil.onclick=async()=>{
       if(!current()||!actions.hidden||(!loaded&&!await load())||!current())return;
       for(const field of form.querySelectorAll('input'))field.value=contact?.[field.name]||'';
-      form.elements.phone.setCustomValidity('');status.textContent='';show(true);form.elements.name.focus({preventScroll:true});
+      form.elements.phone.setCustomValidity('');status.textContent='';show(true);cancel.focus({preventScroll:true});
     };
     cancel.onclick=()=>{if(busy)return;show(false);status.textContent='';pencil.focus({preventScroll:true});};
     form.elements.phone.oninput=()=>form.elements.phone.setCustomValidity('');
@@ -1133,16 +1190,16 @@
             ${fieldOrder.map(key=>identityFields[key]).join('')}
           </dl></section>
         </div>
-        <section class="passport-extra-preview"><h3>${tr('Doplnkové informácie','Additional information')}</h3><dl class="passport-notes">
-          ${previewField('allergies','Alergie, lieky a zdravotné obmedzenia','Allergies, medication and health restrictions',dog.allergies,dog.allergies,'textarea')}
-          ${previewField('temperament','Povaha a ďalšie informácie','Temperament and other information',dog.temperament,dog.temperament,'textarea')}
+        <section class="passport-extra-preview"><dl class="passport-notes">
+          ${previewField('allergies','Alergie, lieky a iné','Allergies, medication and health restrictions',dog.allergies,dog.allergies,'textarea')}
+          ${previewField('temperament','Povaha','Temperament and other information',dog.temperament,dog.temperament,'textarea')}
         </dl></section>
         <small role="status" data-passport-dog-status></small>
       </form>
       <section class="passport-reminders"><div class="passport-heading"><h3>${tr('Vlastné pripomienky','Personal reminders')}</h3>${edit('reminders','Upraviť pripomienky','Edit reminders')}${headerActions('notes','passportRemindersForm','')}</div>
         <small>${tr('Poznámky len v tomto zariadení, bez upozornení.','Notes on this device only, without notifications.')}</small>
         <p class="passport-reminder-empty">${tr('Zatiaľ bez poznámok.','No notes yet.')}</p><ul class="passport-reminder-list"></ul>
-        <form id="passportRemindersForm" hidden><label><span>${tr('Jeden bod na riadok','One item per line')}</span><textarea rows="4" maxlength="1000"></textarea></label>
+        <form id="passportRemindersForm" hidden><label><span>${tr('Súkromné poznámky, len pre vás.','Private notes, just for you.')}</span><textarea rows="4" maxlength="1000"></textarea></label>
           <p role="status"></p></form>
       </section>
       <details id="passportOwnerDetails" class="passport-contact"${refined?'':' open'}><summary><h3><strong><svg class="passport-owner-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.1"/><path d="M5.5 20v-1.6a5.8 5.8 0 0 1 5.8-5.8h1.4a5.8 5.8 0 0 1 5.8 5.8V20"/></svg>${tr('Kontaktné údaje majiteľa','Owner contact details')}</strong></h3></summary>
@@ -1152,20 +1209,7 @@
           <dl class="passport-owner-email">${field('E-mail','Email',state.session?.user?.email)}</dl>
         </div>
       </details>
-      <section id="customerPassportVaccinesV501"><h3>${tr('Očkovania','Vaccinations')}</h3><div class="bellin-vaccine-carousel" role="region" aria-label="${tr('Očkovania','Vaccinations')}" tabindex="0">${entries.map(entry=>{
-        const {key,until,meter,tone}=entry;
-        const label=key==='infectious'?tr('Infekčné ochorenia','Infectious diseases'):entry.label;
-        const remaining=!meter||meter.days<0?'':remainingDaysV503(meter.days,document.documentElement.lang==='en');
-        const statusDate=until?tr(meter?.days<0?'Platilo do':'Platné do',meter?.days<0?'Was valid until':'Valid until')+' '+date(until):tr('Nezadané','Not recorded');
-        const cta=tone==='valid'?tr('Zobraziť doklad','View record'):tr('Aktualizovať očkovanie','Update vaccination');
-        return `<article class="passport-vaccine" id="passportVaccine-${key}" data-status="${tone}">
-          <div class="passport-vaccine-head"><strong>${label}</strong> <small class="passport-validity">${remaining?validityCycleV503(statusDate,remaining):esc(statusDate)}</small></div>
-          <span class="passport-vaccine-status">${passportVaccineStatus(meter)}</span>
-          ${meter?`<div class="passport-progress" style="--passport-progress:${Math.round(meter.percent)}%"><progress max="100" value="${Math.round(meter.percent)}" aria-label="${label} · ${tr('Platnosť','Validity')}"></progress></div>`:''}
-          <button type="button" class="passport-vaccine-cta" data-passport-vaccine="${key}" aria-label="${cta} · ${label}">${cta}</button>
-        </article>`;
-      }).join('')}</div>
-      <button class="passport-legacy-vaccines" type="button" data-passport-action="legacy-vaccines">${tr('Pôvodný formulár očkovaní','Original vaccination form')}</button>
+      <section id="customerPassportVaccinesV501"><h3>${tr('Očkovania','Vaccinations')}</h3>${vaccineRail(entries,false)}
       <div class="passport-prevention-preview"><div class="passport-heading"><h4>${tr('Prevencia','Prevention')}</h4><small>${tr('Pripravujeme','Coming later')}</small></div>
         <p>${tr('Odčervenie a ochranu pred kliešťami a blchami zatiaľ nie je možné uložiť.','Deworming and tick/flea protection cannot be saved yet.')}</p>
       </div></section>
@@ -1188,7 +1232,7 @@
         </form>
       </section>
       ${bellaYearVisits(dog,today)}
-      <small class="passport-disclaimer">${tr('Súkromná evidencia. Nenahrádza oficiálny očkovací preukaz.','Private record. Does not replace the official vaccination record.')}</small>`;
+      `;
     const sections=document.createElement('nav');
     sections.className='bella-passport-sections';
     sections.setAttribute('aria-label',tr('Sekcie preukazu','Dog record sections'));
@@ -1198,9 +1242,10 @@
     let animation;
     let selected;
     const switches=[
-      ['#passportDogDetails','Údaje psíka','Dog details'],
-      ['#passportOwnerDetails','Údaje majiteľa','Owner details'],
-      ['#passportVet','Môj veterinár','My vet'],
+      ['#passportDogDetails','Psík','Dog'],
+      ['#passportOwnerDetails','Majiteľ','Owner'],
+      ['#passportVet','Veterinár','Vet'],
+      ['#passportVisitsV503','Návštevy','Visits'],
     ].map(([selector,sk,en])=>{
       const section=root.querySelector(selector),target=section.querySelector('h3');
       const nodes=[section];
@@ -1253,7 +1298,6 @@
     root.querySelectorAll('[data-passport-action]:not([data-passport-action=reminders])').forEach(btn=>btn.addEventListener('click',()=>{
       if(!passportDogV500())return;
       const action=btn.dataset.passportAction;
-      if(action==='legacy-vaccines'){closePassportV500();openDogDetails('vaccinations');return;}
       if(action==='details'){bindPassportDogEditV508(root,dog);return;}
       if(action==='contact'){passportEditFields(root,dog,action);return;}
       if(action==='photo'){
@@ -1337,6 +1381,7 @@
     if(dog)watchBellinRail(byId('vaccProofCurrentV104'));
     window.customerRefreshBellinAria?.();
     if(!dog){
+      byId('bellaOverviewVaccines')?.remove();
       if(leaving&&byId('designNearest')?.closest('#bookingPickerV37'))byId('customerInboxV363')?.after(byId('designNearest'));
       if(leaving){byId('designNearest')?.remove();if(byId('bookingPickerV37')?.hasAttribute('data-bellin-inline'))window.closeBookingPickerV305?.();}
       delete root.dataset.bellaScreen;
@@ -1541,7 +1586,7 @@
     if(node.dataset.bellinSection==='calendar')vector.setAttribute('preserveAspectRatio','none');
     path.setAttribute('d',d);
     path.setAttribute('transform',node.dataset.bellinSide==='end'?`translate(${w} 0) scale(-1 1)`:'');
-    if(node.matches('#bellaOverviewScrollV454 > #designNearest:not([data-bellin-archive]) .design-visit-card:is([data-status=approved],[data-status=pending]), #customerPassportV500 .bellin-vaccine-carousel > .passport-vaccine')){
+    if(node.matches('#bellaOverviewScrollV454 > #designNearest:not([data-bellin-archive]) .design-visit-card:is([data-status=approved],[data-status=pending]), :is(#customerPassportV500,#bellaOverviewVaccines) .bellin-vaccine-carousel > .passport-vaccine')){
       let lip=vector.querySelector('.bellin-card-lip');
       if(!lip){
         lip=document.createElementNS('http://www.w3.org/2000/svg','path');
@@ -1574,6 +1619,7 @@
     drawBellinCutout(node);
   }
   function syncBellaOverviewMessage(){
+    window.refreshBellinChatPresence?.();
     const profile=byId('bookingDogProfile');
     const dual=profile?.classList.contains('dual-dog-v241');
     const hasPass=byId('designTicket')?.parentElement===profile;
@@ -1802,6 +1848,10 @@
     if(bellaEnabledV450())renderBellaV450();
     labelVisitArrows(document.querySelector('#designNearest>.bella-visit-arrows'));
   }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  function bellinCapacityLabel(count){
+    const unit=count===1?'miesto':count>=2&&count<=4?'miesta':'miest';
+    return count+' '+passportCopyV500(unit,count===1?'place':'places');
+  }
   function bellaCapacityV450(button,day,showCapacity){
     let bar=button.querySelector('.bella-capacity-v450');
     const capacity=Number(day.capacity),occupied=Number(day.occupied);
@@ -2058,6 +2108,10 @@
           addRow('menuPrivacy','ci-shield','Súkromie','Privacy',prefs);
           addRow('menuGuideV358','ci-book','Sprievodca appkou','App guide',prefs);
           if(deletion)prefs.append(deletion);
+          prefs.append(notifications);
+          if(locale)prefs.append(locale);
+          const theme=prefs.querySelector('.booking-dock-theme');
+          if(theme)prefs.append(theme);
         }
         addRow('menuLogout','ci-logout','Odhlásiť sa','Sign out');
         if(pilot){
@@ -2187,6 +2241,7 @@
     const reserved=!!nearest.querySelector('.design-visit-card:is([data-status=approved],[data-status=pending])');
     const order=reserved&&notice?.dataset.bellinUnread!=='true'
       ?[nearest,picker,notice]:[notice,picker,nearest];
+    if(passportDogV500())order.push(overviewVaccines());
     let cursor=scroll.firstChild;
     for(const node of order.filter(Boolean)){if(node!==cursor)scroll.insertBefore(node,cursor);cursor=node.nextSibling;}
   }
@@ -2414,6 +2469,7 @@
           const strip=card.querySelector('.design-friend-strip');
           if(card.pendingScope!==scope)strip.replaceChildren();
           card.pendingScope=scope;
+          if(!strip.children.length)strip.setAttribute('aria-busy','true');
           if(strip.childElementCount)paintPendingCard(card);
           else observePendingCard(card);
         }
@@ -2591,11 +2647,13 @@
     picker.querySelectorAll('.booking-day-v37').forEach(button=>{const day=state.data?.availability?.days?.find(d=>d.date===button.dataset.date);if(!day)return;button.dataset.capacityLevel=day.bookings_open===false?'closed':button.classList.contains('booked')?'reserved':calendarCapacityLevelV439(day);button.title='Obsadené '+Number(day.occupied||0)+' z '+Number(day.capacity||0)+' miest';button.setAttribute('aria-label',new Intl.DateTimeFormat(document.documentElement.lang==='en'?'en':'sk-SK',{weekday:'long',day:'numeric',month:'numeric'}).format(new Date(day.date+'T12:00:00'))+' · '+(button.querySelector(':scope > span')?.textContent||'')+' · '+button.title);
       const span=button.querySelector(':scope > span');if(span){
         const showCapacity=!button.disabled&&!button.classList.contains('booked')&&button.dataset.full!=='true'&&button.dataset.capacityLevel!=='closed';
-        if(showCapacity)span.textContent='Voľné: '+Math.max(0,Number(day.available)||0);
+        const count=Math.max(0,Number(day.available)||0);
+        const shortCount=showCapacity&&passportDogV500()&&['free','limited'].includes(button.dataset.capacityLevel);
+        if(showCapacity)span.textContent=shortCount?bellinCapacityLabel(count):'Voľné: '+count;
         span.querySelector('.design-capacity-dot')?.remove();
         span.classList.remove('calendar-count-hidden-v439');
         bellaCapacityV450(button,day,showCapacity);
-        if(showCapacity)button.setAttribute('aria-label',new Intl.DateTimeFormat(document.documentElement.lang==='en'?'en':'sk-SK',{weekday:'long',day:'numeric',month:'numeric'}).format(new Date(day.date+'T12:00:00'))+' · '+(document.documentElement.lang==='en'?'Free: ':'Voľné: ')+Math.max(0,Number(day.available)||0));
+        if(showCapacity)button.setAttribute('aria-label',new Intl.DateTimeFormat(document.documentElement.lang==='en'?'en':'sk-SK',{weekday:'long',day:'numeric',month:'numeric'}).format(new Date(day.date+'T12:00:00'))+' · '+(shortCount?span.textContent:passportCopyV500('Voľné: ','Free: ')+count));
       }
     });
     // Keep repeated-days suggestions ahead of the calendar, without any reservations strip.

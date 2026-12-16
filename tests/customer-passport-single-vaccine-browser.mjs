@@ -314,14 +314,14 @@ try{
     assert(await dialog.locator('form > img').isHidden());
     await page.waitForFunction(()=>typeof window.__releasePassportRead==='function');
     await page.evaluate(()=>{window.__holdPassportRead=false;window.__releasePassportRead();});
-    await dialog.getByText(/zatiaľ nie je priradený/).waitFor();
+    await upload.waitFor();assert.doesNotMatch(await dialog.innerText(),/zatiaľ nie je priradený/);
     assert.match(await dialog.innerText(),/Infekčné.*DHPPi.*L4.*nemení/s);
     assert(await dialog.locator('form > img').isHidden());
     assert(!/Besnota|Kotercový kašeľ/.test(await dialog.innerText()));
     await close();
 
     await card('kennel_cough').click();
-    await dialog.getByText(/zatiaľ nie je priradený/).waitFor();
+    await upload.waitFor();assert.doesNotMatch(await dialog.innerText(),/zatiaľ nie je priradený/);
     assert.match(await dialog.innerText(),/Kotercový kašeľ/);
     await selectPhoto();
     await upload.click();
@@ -357,7 +357,7 @@ try{
     assert.deepEqual({...draft,passport_upload_id:undefined},{dog_id:1,vaccination_type:'rabies',new_valid_until:null,passport_proposed_until:renewal,passport_upload_id:undefined});
     assert.equal(await date.inputValue(),renewal);
     await save.click();
-    await dialog.getByText(/Návrh čaká na kontrolu/).waitFor();
+    await dialog.getByText('Aktualizácia očkovania bola uložená').waitFor();
     assert.deepEqual(await queue(),[draft],'replay returns the same pending event');
     assert.deepEqual(await readApproved(),original);
     await db.query("select set_config('fixture.user_id',$1,false)",[other]);
@@ -399,7 +399,7 @@ try{
     await dialog.getByText(/Zadajte nový dátum/).waitFor();
     await date.fill(renewal);
     await save.click();
-    await dialog.getByText(/Návrh čaká na kontrolu/).waitFor();
+    await dialog.getByText('Aktualizácia očkovania bola uložená').waitFor();
     const pending=await queue();
     assert.deepEqual(pending.map(row=>[row.dog_id,row.vaccination_type,row.passport_proposed_until]),[
       [1,'infectious',renewal],
@@ -495,18 +495,18 @@ try{
     await dialog.locator('form > img').waitFor();
     assert.match(await dialog.locator('form > img').getAttribute('src'),/approved.png/);
     assert(await dialog.locator('form > img').evaluate(async img=>{await img.decode();return img.naturalWidth>1;}));
-    assert.match(await dialog.innerText(),/DHPPi platí do.*2099.*L4.*2098/s);
+    assert.doesNotMatch(await dialog.innerText(),/2099|2098/);assert.match(await dialog.innerText(),/L4/);
     if(process.env.PASSPORT_SCREENSHOTS)await page.screenshot({path:process.env.PASSPORT_SCREENSHOTS+'/passport-customer-approved.png'});
     await close();
     await card('rabies').click();
     await dialog.locator('form > img').waitFor();
-    assert.match(await dialog.innerText(),/2098/);
+    assert.doesNotMatch(await dialog.innerText(),/2098/);
     assert.equal(await dialog.locator('form > img').getAttribute('src'),'https://inbox.fixture/storage/verified.png');
     // Same date but a new row revision invalidates approval.
     await close();
     await card('kennel_cough').click();
     await selectPhoto();await upload.click();await date.waitFor();await date.fill(renewal);await save.click();
-    await dialog.getByText(/Návrh čaká na kontrolu/).waitFor();
+    await dialog.getByText('Aktualizácia očkovania bola uložená').waitFor();
     const staleId=(await db.query("select id from portal_vaccination_review_events_v234 where vaccination_type='kennel_cough' and passport_upload_id is not null")).rows[0].id;
     await db.query("update vaccinations set notes='synthetic revision' where dog_id=1 and vaccination_type='kennel_cough'");
     assert.match((await decision('approved',staleId)).body.error,/od odoslania zmenilo/);
@@ -514,7 +514,7 @@ try{
     await close();
     await card('kennel_cough').click();
     await upload.waitFor();await selectPhoto();await upload.click();await date.waitFor();await date.fill(renewal);await save.click();
-    await dialog.getByText(/Návrh čaká na kontrolu/).waitFor();
+    await dialog.getByText('Aktualizácia očkovania bola uložená').waitFor();
     const racingId=(await db.query("select id from portal_vaccination_review_events_v234 where vaccination_type='kennel_cough' and review_status='pending'")).rows[0].id;
     const racing=await Promise.all([decision('rejected',racingId),decision('approved',racingId)]);
     assert.deepEqual(racing.map(outcome=>outcome.status).sort(),[200,400]);
