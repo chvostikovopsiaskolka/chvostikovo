@@ -111,6 +111,23 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
     Math.abs(photo.y-ticket.y)<=1&&photo.x+photo.width<ticket.x,'wider portrait matches the height of the pass');
   assert.equal(await page.locator('#customerPassportOpenV500').count(),0,'the record is reached from the dock');
   assert.equal(await page.locator('#bellaOverviewVaccines .passport-vaccine:visible').count(),3);
+  const capacityDay=page.locator('#bookingPickerDaysV37 .booking-day-v37[data-date="2026-11-30"]');
+  assert.equal(await capacityDay.locator(':scope > span').textContent(),'9 miest');
+  if(dogs===1&&width===320){
+    const labels=await page.evaluate(()=>{
+      const day=state.data.availability.days.find(d=>d.date==='2026-11-30');
+      const initial=[day.available,day.occupied,document.documentElement.lang];
+      const read=(n,locale)=>{
+        day.available=n;day.occupied=day.capacity-n;document.documentElement.lang=locale;
+        window.customerDesignPickerRender();
+        return document.querySelector('#bookingPickerDaysV37 [data-date="2026-11-30"] > span').textContent;
+      };
+      const labels=[read(1,'sk'),read(2,'sk'),read(4,'sk'),read(5,'sk'),read(1,'en'),read(2,'en')];
+      [day.available,day.occupied,document.documentElement.lang]=initial;
+      window.customerDesignPickerRender();return labels;
+    });
+    assert.deepEqual(labels,['1 miesto','2 miesta','4 miesta','5 miest','1 place','2 places']);
+  }
   await page.locator('[data-overview-vaccine=rabies]').click();await page.locator('#passportVaccineDialogV503 header button').click();await page.locator('#passportVaccineDialogV503').waitFor({state:'detached'});
  }
  await passportNav.click();
@@ -555,7 +572,20 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.locator('#bookingPickerV37').waitFor({state:'visible'});
  assert.equal(await assistant.evaluate(el=>getComputedStyle(el).visibility),'hidden','assistant never covers picker');
  const one=page.locator('.booking-day-v37[data-date="2026-11-30"]');
- assert.equal(await one.locator(':scope > span').textContent(),'Voľné: 9');
+ const pilotCalendar=await page.evaluate(()=>!!window.customerBellinBookingPreview?.());
+ assert.equal(await one.locator(':scope > span').textContent(),pilotCalendar?'9 miest':'Voľné: 9');
+ if(pilotCalendar){
+   for(const [date,expected] of [['2026-11-30','9 miest'],['2026-12-01','4 miesta'],...(dogs===1?[['2026-12-02','1 miesto']]:[])]){
+     const day=page.locator('.booking-day-v37[data-date="'+date+'"]');
+     assert.equal(await day.locator(':scope > span').textContent(),expected);
+     assert((await day.getAttribute('aria-label')).endsWith(expected));
+     assert(await day.evaluate(el=>{
+       const label=el.querySelector('span'),box=node=>node.getBoundingClientRect();
+       return label.scrollWidth<=label.clientWidth+1&&getComputedStyle(label).whiteSpace==='nowrap'&&
+         box(el.querySelector('strong')).bottom<=box(label).top+1&&box(label).bottom<=box(el.querySelector('.bella-capacity-v450')).top+1;
+     }),'capacity stays between date and original progress');
+   }
+ }
  assert(Math.abs(parseFloat(await one.locator('.bella-capacity-v450>i').evaluate(el=>el.style.width))-200/11)<.01,'true occupied/capacity');
  assert(Math.abs((await one.boundingBox()).height-48)<1);
  assert.equal(await page.locator('.booking-day-v37[data-date="2026-12-03"] .bella-capacity-v450').count(),0);

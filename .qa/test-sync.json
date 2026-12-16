@@ -1,10 +1,10 @@
 {
   "version": 1,
   "base": "9caad7ded12f90cee26fa3dd59c5f8c8639f764b",
-  "fingerprint": "f57c3c46b7f8c7ce5f02a14f0d86bde7a6c1ae339c3f8ab4e0401b1d4d98d1f8",
+  "fingerprint": "a2a197f06cd17dace6a85966251cbbd3e97f014fa1e30591114249d17f9f26fa",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Existing pilot UI only. Shared client, shell and service worker require full fallback. No production changes to database, admin, approval or access.",
+  "scopeEvidence": "Existing pilot UI including compact calendar counts. Shared client, shell and service worker require full fallback. No production changes to database, admin, approval or access.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -154,9 +154,9 @@
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
-      "digest": "95b3373e4d7f8cfa762158179b569148c785db1b65adff93ee605f7b3c61d091",
+      "digest": "bf37ad4cd97e3eae6e7c28af497695758cc8be0d6c6cf1a919c9384a1e54f5e7",
       "status": "updated",
-      "evidence": "Ordinary user, account change, L4, passport entry and overview controls.",
+      "evidence": "Calendar inflection, progress geometry, ordinary user, account change, L4, passport entry and overview controls.",
       "approvedContract": "v543 pilot overview and passport, two-step proof and date flow",
       "securityPreserved": true
     },

@@ -1848,6 +1848,10 @@
     if(bellaEnabledV450())renderBellaV450();
     labelVisitArrows(document.querySelector('#designNearest>.bella-visit-arrows'));
   }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  function bellinCapacityLabel(count){
+    const unit=count===1?'miesto':count>=2&&count<=4?'miesta':'miest';
+    return count+' '+passportCopyV500(unit,count===1?'place':'places');
+  }
   function bellaCapacityV450(button,day,showCapacity){
     let bar=button.querySelector('.bella-capacity-v450');
     const capacity=Number(day.capacity),occupied=Number(day.occupied);
@@ -2643,11 +2647,13 @@
     picker.querySelectorAll('.booking-day-v37').forEach(button=>{const day=state.data?.availability?.days?.find(d=>d.date===button.dataset.date);if(!day)return;button.dataset.capacityLevel=day.bookings_open===false?'closed':button.classList.contains('booked')?'reserved':calendarCapacityLevelV439(day);button.title='Obsadené '+Number(day.occupied||0)+' z '+Number(day.capacity||0)+' miest';button.setAttribute('aria-label',new Intl.DateTimeFormat(document.documentElement.lang==='en'?'en':'sk-SK',{weekday:'long',day:'numeric',month:'numeric'}).format(new Date(day.date+'T12:00:00'))+' · '+(button.querySelector(':scope > span')?.textContent||'')+' · '+button.title);
       const span=button.querySelector(':scope > span');if(span){
         const showCapacity=!button.disabled&&!button.classList.contains('booked')&&button.dataset.full!=='true'&&button.dataset.capacityLevel!=='closed';
-        if(showCapacity)span.textContent='Voľné: '+Math.max(0,Number(day.available)||0);
+        const count=Math.max(0,Number(day.available)||0);
+        const shortCount=showCapacity&&passportDogV500()&&['free','limited'].includes(button.dataset.capacityLevel);
+        if(showCapacity)span.textContent=shortCount?bellinCapacityLabel(count):'Voľné: '+count;
         span.querySelector('.design-capacity-dot')?.remove();
         span.classList.remove('calendar-count-hidden-v439');
         bellaCapacityV450(button,day,showCapacity);
-        if(showCapacity)button.setAttribute('aria-label',new Intl.DateTimeFormat(document.documentElement.lang==='en'?'en':'sk-SK',{weekday:'long',day:'numeric',month:'numeric'}).format(new Date(day.date+'T12:00:00'))+' · '+(document.documentElement.lang==='en'?'Free: ':'Voľné: ')+Math.max(0,Number(day.available)||0));
+        if(showCapacity)button.setAttribute('aria-label',new Intl.DateTimeFormat(document.documentElement.lang==='en'?'en':'sk-SK',{weekday:'long',day:'numeric',month:'numeric'}).format(new Date(day.date+'T12:00:00'))+' · '+(shortCount?span.textContent:passportCopyV500('Voľné: ','Free: ')+count));
       }
     });
     // Keep repeated-days suggestions ahead of the calendar, without any reservations strip.
