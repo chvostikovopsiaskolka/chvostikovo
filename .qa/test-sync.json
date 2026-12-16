@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "078f940d6292e83e42dfbf640e5034224a4dd599",
-  "fingerprint": "143d2255b685f2ffd13eef431c4d15bc15601262c6a1c92b132a16ad504dfadf",
+  "fingerprint": "542948102ee27ae2630c3c28677f4a7fed8070f56715e53ff2ada0a54f2a2585",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared stylesheet edits scoped to product cards, Target surfaces and Stand inline input. Retain required browser and form protections and full fail-closed fallback.",
@@ -21,7 +21,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "98bece428c583f5aeae3eb7d9ddfb9477b3784595cd433adb764896cc258eb67",
+      "digest": "867a1af0a04162a0434fa2c553d2d7bd4dc4519d13d79d232e5560dbe1f04b13",
       "status": "updated",
       "evidence": "Chromium 320 and 390 candidate smoke verified CTA width, full photograph, 44px seamless article gap, one inset ring and focused viewport clearance.",
       "approvedContract": "Keep existing product behavior and visible pricing while updating presentation and moving a focused Stand inline field above a shrunken viewport.",
@@ -36,6 +36,11 @@
           "scenario": "Product CTA and mobile form keyboard",
           "before": "Narrow action, hard section break and layered focus paint; inline height could be covered.",
           "after": "Wide action and side lip, continuous article separation, one inset focus ring and 20px focused height clearance only during viewport shrink."
+        },
+        {
+          "scenario": "Target variant selection in rehabilitation article",
+          "before": "The shared form test chose the obsolete size name Stredný.",
+          "after": "Choose the visible medium variant by 30 × 15 cm and verify the same mocked submission preserves medium, source, height and type."
         }
       ],
       "retained": [

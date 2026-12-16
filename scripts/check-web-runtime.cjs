@@ -7819,7 +7819,7 @@ async function assertReviewCandidate(browser,engine){
             };
             await productPage.route(inquiryUrl,rehabMock);
             try{
-              await rehabForm.getByRole('button',{name:/Stredný/}).click();
+              await rehabForm.getByRole('button',{name:/^Target\s+30 × 15 cm\s/i}).click();
               await rehabForm.getByPlaceholder('5',{exact:true}).fill('4');
               await rehabForm.getByRole('button',{name:'Pokračovať',exact:true}).click();
               await rehabForm.getByRole('button',{name:'Pokračovať',exact:true}).click();
