@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "d34a6b2c76cc818faccaaafa08b307fee5d1a592",
-  "fingerprint": "db73a0113546baeb71892acf64dd8c4ef06b4b678be368b78bd15fbd9e824686",
+  "fingerprint": "3215ddd39579aacbb7fb94075551c81688a24d799d32123799b8c0320549e235",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Candidate changes the lead layout, mobile Aria and CTA target; full browser and form checks remain required.",
@@ -44,7 +44,7 @@
         "strategy": "fresh-context",
         "evidence": "Existing browser contexts and synthetic request fixtures remain."
       },
-      "digest": "18d65d24845b5faca812d75d5d91fd8905088f57e5ae3155c64b3b30ca07b7e8"
+      "digest": "61ff42d2d2243ed137a21891c1b9378dd25f1afd27b8d19c3316ebe6e63fc447"
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
