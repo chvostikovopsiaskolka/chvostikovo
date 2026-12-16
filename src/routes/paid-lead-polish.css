@@ -135,7 +135,7 @@
 }
 [data-paid-campaign-v2].lead-brand-live [data-paid-title-line] {
   display:block;
-  color:#a95400;
+  color:#f58300;
   white-space:nowrap;
 }
 [data-paid-campaign-v2].lead-brand-live [data-paid-title-line]:first-child { color:#b82e7f; }
@@ -204,8 +204,9 @@ body:has([data-paid-campaign-v2]) [data-aria-chat-lead] [data-aria-chat-requirem
 [data-paid-campaign-v2] [data-aria-price-only-launcher] [data-aria-speech] > svg { visibility:visible; }
 [data-paid-campaign-v2] [data-aria-price-only-launcher] [data-aria-bubble-choices] { margin-top:0; }
 [data-paid-campaign-v2] [data-aria-price-only-launcher] [data-aria-price-label] {
-  min-height:36px; padding:5px 11px; background:#f5d8e9; color:#41253a; font-weight:600;
-  box-shadow:inset 0 0 0 1px rgb(0 0 0 / 19%);
+  --paid-price-fill:#f5d8e9; --paid-price-outline:#c6afbc;
+  min-height:36px; padding:5px 11px; background:var(--paid-price-fill); color:#41253a; font-weight:600;
+  box-shadow:inset 0 0 0 1px var(--paid-price-outline);
 }
 /* Anchor the tail to the lower-left seam, behind the greeting's first glyph. */
 [data-paid-campaign-v2].lead-brand-live [data-aria-price-only-launcher] [data-aria-bubble-greeting] {
@@ -216,4 +217,40 @@ body:has([data-paid-campaign-v2]) [data-aria-chat-lead] [data-aria-chat-requirem
   left:-5px;
   bottom:-1px;
 }
-[data-paid-campaign-v2] [data-aria-price-only-launcher] [data-aria-bubble-question="pricing"]:hover [data-aria-price-label] { background:#ebc5de; }
+[data-paid-campaign-v2] [data-aria-price-only-launcher] [data-aria-bubble-question="pricing"]:hover [data-aria-price-label] { --paid-price-fill:#ebc5de; }
+
+@media (min-width:1024px) {
+  [data-paid-campaign-v2] [data-aria-price-only-launcher] [data-aria-bubble-choices] {
+    justify-items:start;
+  }
+  [data-paid-campaign-v2] [data-aria-price-only-launcher] :is([data-aria-bubble-greeting],[data-aria-price-label])::after {
+    width:19px;
+    height:13px;
+    clip-path:path("M 19 0 C 13 1 13 5 8 8.5 C 5 10 2.5 10.5 0 11 C 4.5 12.5 10 12 14 9.5 C 17 7.6 18.5 5.2 19 3.5 Z");
+  }
+}
+
+@media (max-width:767px) {
+  [data-paid-campaign-v2] [data-aria-price-only-launcher] [data-aria-chat-trigger] img {
+    filter:contrast(1.1) saturate(1.05) drop-shadow(0 6px 10px rgb(34 18 27 / 45%));
+  }
+  [data-paid-campaign-v2] [data-aria-price-only-launcher] [data-aria-speech] {
+    filter:drop-shadow(0 6px 11px rgb(34 18 27 / 29%));
+  }
+}
+
+[data-paid-campaign-v2] [data-lead-owner-trust] [data-home-trust-mark] {
+  display:block; inline-size:2.625rem; block-size:2.625rem; margin:0 auto .5rem; color:#934369;
+}
+[data-paid-campaign-v2] [data-aria-price-only-launcher] [data-aria-price-label]::after { content:none; }
+[data-paid-campaign-v2] [data-aria-price-tail] {
+  position:absolute; inline-size:18px; block-size:13px;
+  inset-inline-end:-5px; inset-block-end:0; pointer-events:none; overflow:visible;
+}
+@media (max-width:1023px) {
+  [data-paid-campaign-v2].lead-brand-live [data-aria-price-only-launcher] [data-aria-bubble-greeting]::after {
+    width:18px; height:13px;
+    clip-path:path("M 18 0 C 13 1 12 5 8 8.5 C 5 10 2.5 10.5 0 11 C 4.5 12.5 9.5 12 13.5 9.5 C 16 8 17.5 5.2 18 3.5 Z");
+  }
+}
+@media (min-width:1024px) { [data-paid-campaign-v2] [data-aria-price-tail] { inline-size:19px; block-size:14px; } }

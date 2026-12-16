@@ -126,7 +126,9 @@ export function AriaLeadAssistant({
     if (!leadChat || (compactPricingLauncher && !minimizeOutsideHero) || hidden) return;
     const hero = document.querySelector<HTMLElement>("main > section.hero-safe-top");
     if (!hero) return;
-    const paidForm = minimizeOutsideHero ? hero.querySelector<HTMLElement>("[data-paid-hero-inline]") : null;
+    const paidForm = minimizeOutsideHero
+      ? hero.parentElement?.querySelector<HTMLElement>("[data-paid-hero-inline]") ?? null
+      : null;
     let frame = 0;
     const update = () => {
       frame = 0;
@@ -716,7 +718,10 @@ export function AriaLeadAssistant({
                         <div data-aria-bubble-choices className={"mt-1.5 grid gap-1.5 " + (priceOnlyLauncher ? "grid-cols-1" : compactPricingLauncher ? (desktopRequirements ? "grid-cols-1 lg:grid-cols-2" : "grid-cols-1") : "grid-cols-2")}>
                           <button type="button" data-aria-bubble-question="pricing" onClick={() => openChat("pricing")}
                             className="min-h-11 min-w-0 rounded-xl border border-[#b82e7f]/25 bg-white/85 px-1 py-1 text-center font-display text-[11px] font-bold leading-tight text-[#26322b] shadow-sm hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#9e336f] sm:text-xs">
-                            {refinedBubbles ? <span data-aria-price-label>{ARIA_QUESTION_LABELS.pricing}</span> : ARIA_QUESTION_LABELS.pricing}
+                            {refinedBubbles ? <span data-aria-price-label>{ARIA_QUESTION_LABELS.pricing}{priceOnlyLauncher && <svg data-aria-price-tail aria-hidden="true" focusable="false" viewBox="0 0 19 14">
+                              <path d="M1 1 C5 4 5 7 11 10 C13 11 15 11.5 18 12 C12 13.5 6 12 1 9 Z" fill="var(--paid-price-fill)" />
+                              <path d="M1 1 C5 4 5 7 11 10 C13 11 15 11.5 18 12 C12 13.5 6 12 1 9" fill="none" stroke="var(--paid-price-outline)" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>}</span> : ARIA_QUESTION_LABELS.pricing}
                           </button>
                           {!priceOnlyLauncher && (!compactPricingLauncher || desktopRequirements) && (!desktopRequirements && pastLeadHero ? (
                             <button type="button" data-aria-bubble-interest-cta aria-haspopup="dialog" onClick={openInterest}

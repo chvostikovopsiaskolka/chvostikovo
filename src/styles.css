@@ -2908,3 +2908,9 @@ body:has([data-state="open"][role="dialog"]) [data-home-aria]{visibility:hidden}
   :is([data-aria-chat-home],body:has([data-paid-campaign-v2]) [data-aria-chat-lead])
     :is([data-aria-contact-continue],[data-visit-continue]) { background:ButtonFace !important; color:ButtonText !important; border-color:ButtonText; }
 }
+
+/* Keep the floating homepage guide distinct from photos and review cards on phones. */
+@media (max-width:767px) {
+  .home-aria-head img { filter:drop-shadow(0 6px 10px rgb(34 18 27 / 53%)); }
+  .home-aria-bubble svg { filter:drop-shadow(0 7px 12px rgb(34 18 27 / 50%)); }
+}

@@ -1,10 +1,10 @@
 {
   "version": 2,
-  "base": "ccca479b1320e368fbe5b49a191029ac8d66546e",
-  "fingerprint": "d61aaba27beb046cf2e4000f8e919a9b5bebc9b7903099f362d0d1bc422ea1bb",
+  "base": "d31b515e535f736a176c31a78951e8572261b100",
+  "fingerprint": "24b81935e9ebb766ef894a7bc31066335e5930e07ac433bc78a3d18a55a7864f",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "HOME SK/EN and paid lead enrollment, form positioning/interaction, existing tracking, shared CSS and Aria dialogue. Full browser and form regression.",
+  "scopeEvidence": "HOME SK/EN and paid lead enrollment, form positioning/interaction, existing tracking, shared CSS and Aria dialogue. Full browser and form regression. The verified apricot navigation is retained unchanged.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -20,11 +20,11 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "759c42aee303f450e5e4c33b0a930d25c4fcb793358f2644527eb65f4b5076ed",
+      "digest": "c47dc295b13f6765ba61054691d28aa9e6a30abf41ba9f7033bf687b6a600407",
       "status": "updated",
       "approvedContract": "Owner approved hidden single campaign enquiry directly after Hero and separate safety note; desktop HOME contact width and stable conversation.",
       "securityPreserved": true,
-      "evidence": "Checks SSR disclosure, native fragment, focus, exact form counts, localized safety placement, single-row CTAs, rendered chat styles and non-repeating greeting.",
+      "evidence": "Pre-rebase exact Chromium conversion and lead-acceptance passed; rebase cleanly preserved the desktop sidebar changes and pending required CI will run exact Chromium/WebKit and forms.",
       "assertions": [
         {
           "scenario": "One paid enquiry and existing CTA paths",
@@ -35,6 +35,11 @@
           "scenario": "Clear introductory visit and contact UI",
           "before": "Safety copy was in a card or below the group and chat replayed the greeting.",
           "after": "Safety follows the adaptation card, and HOME chat opens wider on desktop and retains conversation when reopened."
+        },
+        {
+          "scenario": "Paid Aria geometry and persistent guidance",
+          "before": "The moved enquiry briefly left the mobile dock expanded; greeting, tails and trust note needed visual fixes.",
+          "after": "Mobile Aria collapses beside the revealed enquiry and preserves chat state; actual tail dimensions/outline and reused trust note are checked."
         }
       ],
       "retained": [

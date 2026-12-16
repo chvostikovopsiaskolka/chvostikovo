@@ -1822,6 +1822,10 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
   const boldLocations=await locationBlock.locator('strong').allTextContents();
   if(await locationBlock.locator('p').count()!==3||JSON.stringify(boldLocations)!==JSON.stringify(['Poľskej 6','Starou nemocnicou a Verejným cintorínom','ulice Rastislavova pri autoumyvárke','zastávka Poľská','autobusy 12 a 54']))throw new Error('Location emphasis or paragraph structure');
   if(!['Poľskej 6','Rastislavova','autoumyvárke','12 a 54'].every(value=>locationCopy.includes(value))||locationCopy.includes('bezplatné parkovisko')||!(await page.locator('[data-aria-location-chips]').textContent()).includes('Bezplatné parkovanie'))throw new Error('Campaign location copy or parking chip');
+  const trust=page.locator('#aria-caretakers [data-lead-owner-trust]');
+  if(await trust.count()!==1 || !await trust.locator('[data-home-trust-mark]').isVisible() ||
+    !(await trust.innerText()).includes('zveriť svojho psíka niekomu inému nie je len tak'))
+    throw Error('Lead caretakers must reuse the visible HOME trust note');
   if(await page.locator('#lead-benefits h2').textContent()!=='Ako sa postaráme o psíka')throw Error('Paid care must replace the existing benefits heading');
   // Inspect the Hero from the top, not during a jump to the revealed form.
   await resetPaidHeroViewport(page);
@@ -1873,7 +1877,7 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
           const bounds=h.getBoundingClientRect();
           const rectangles=lines.map(line=>{const r=document.createRange();r.selectNodeContents(line);return [...r.getClientRects()].filter(x=>x.width>0);});
           return lines.map(l=>l.textContent).join('|')==='Vy do práce,|váš psík za kamošmi|do škôlky'&&
-            Number(getComputedStyle(h).fontWeight)>=850&&lines.every((line,i)=>getComputedStyle(line).color===(i===0?'rgb(184, 46, 127)':'rgb(169, 84, 0)'))&&
+            Number(getComputedStyle(h).fontWeight)>=850&&lines.every((line,i)=>getComputedStyle(line).color===(i===0?'rgb(184, 46, 127)':'rgb(245, 131, 0)'))&&
             rectangles.every((rs,i)=>rs.length===1&&rs[0].left>=bounds.left-1&&rs[0].right<=bounds.right+1&&(!i||rs[0].top>rectangles[i-1][0].top));
         })(),
         headingGeometry:[...document.querySelectorAll('[data-paid-title-line]')].map(e=>e.getBoundingClientRect().toJSON()),
@@ -1904,7 +1908,9 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
         compactLauncher:(()=>{
           const guide=document.querySelector('[data-aria-price-only-launcher]'),buttons=[...guide.querySelectorAll('[data-aria-bubble-question]')],btn=buttons[0],price=btn?.querySelector('[data-aria-price-label]');
           if(buttons.length!==1||!price)return false;
-          const css=getComputedStyle(price),tail=getComputedStyle(price,'::after'),r=btn.getBoundingClientRect();
+          const priceTail=price.querySelector('[data-aria-price-tail]'),outline=priceTail?.querySelector('path[stroke]');
+          if(!priceTail||!outline)return false;
+          const css=getComputedStyle(price),tail=getComputedStyle(priceTail),r=btn.getBoundingClientRect();
           const greeting=guide.querySelector('[data-aria-bubble-greeting]'), seam=getComputedStyle(greeting,'::after');
           const line=document.createRange();line.setStart(greeting.firstChild,0);line.setEnd(greeting.firstChild,1);
           const glyph=line.getBoundingClientRect(), greetingBounds=greeting.getBoundingClientRect();
@@ -1914,8 +1920,8 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
           const textFits=[...text.getClientRects()].filter(rect=>rect.width>0).every(rect=>rect.left>=label.left-1&&rect.right<=label.right+1);
           return btn.dataset.ariaBubbleQuestion==='pricing'&&price.textContent.trim()==='Koľko stojí deň v škôlke?'&&
             css.backgroundColor==='rgb(245, 216, 233)'&&css.color==='rgb(65, 37, 58)'&&Number(css.fontWeight)===600&&
-            tail.clipPath.startsWith('path(')&&tail.right==='-4px'&&tail.width==='16px'&&tail.transform==='matrix(-1, 0, 0, 1, 0, 0)'&&r.height>=44&&r.left>=0&&r.right<=innerWidth&&
-            textFits&&firstGlyphClear&&getComputedStyle(guide.querySelector('[data-aria-chat-trigger] img')).filter.includes('drop-shadow')&&
+            tail.right==='-5px'&&tail.width===(innerWidth>=1024?'19px':'18px')&&getComputedStyle(outline).stroke==='rgb(198, 175, 188)'&&parseFloat(getComputedStyle(outline).strokeWidth)===1&&seam.width===(innerWidth>=1024?'19px':'18px')&&r.height>=44&&r.left>=0&&r.right<=innerWidth&&
+            textFits&&firstGlyphClear&&(innerWidth<1024||label.left<greetingBounds.left+35&&seam.width==='19px')&&getComputedStyle(guide.querySelector('[data-aria-chat-trigger] img')).filter.includes('drop-shadow')&&
             !guide.querySelector('[data-aria-bubble-interest-cta]');
         })(),
         // Retain original mobile dock bounds plus independent form geometry.
@@ -2763,10 +2769,15 @@ async function assertConversionPreflight(browser,engine) {
         const minimized=page.locator('[data-aria-mobile-minimized] [data-aria-chat-trigger]');
         await minimized.waitFor({state:'visible'});
         const head=await minimized.boundingBox();
+        const placement=await page.locator('[data-paid-hero-inline]').evaluate(form=>{
+          const hero=document.querySelector('main > section.hero-safe-top'), rect=form.getBoundingClientRect();
+          return {inside:hero?.contains(form),heroBottom:hero?.getBoundingClientRect().bottom,formTop:rect.top,
+            anchorGap:(parseFloat(getComputedStyle(form).scrollMarginTop)||0)+(parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0)};
+        });
         if(await greeting.count()||Math.abs(head.width-expandedHead.width)>1||Math.abs(head.height-expandedHead.height)>1||head.x>16||
-          !await page.locator('[data-paid-hero-inline] [data-lead-step="1"]').isVisible()||
-          !await page.locator('main > section.hero-safe-top').evaluate(hero=>hero.getBoundingClientRect().bottom<0))
-          throw Error('Aria did not collapse on the jump to the Monty form without shrinking the portrait');
+          !await page.locator('[data-paid-hero-inline] [data-lead-step="1"]').isVisible()||placement.inside||
+          placement.heroBottom>placement.formTop+1||placement.formTop< -1||placement.formTop>placement.anchorGap+1)
+          throw Error('Aria did not collapse on the jump to Monty without shrinking the portrait at '+width+': '+JSON.stringify({head,expandedHead,placement}));
         const monty=await page.locator('[data-paid-hero-inline] [data-monty-contact]').evaluate(el=>{
           const bubble=el.querySelector('.monty-contact__bubble'),heading=el.querySelector('.monty-contact__question');
           const range=document.createRange();range.selectNodeContents(heading);
@@ -3022,6 +3033,7 @@ async function assertHomeAria(browser,engine){
       if(!bounds||bounds.height<44||bounds.x+bounds.width>390||!bar||bounds.y+bounds.height>bar.y)throw Error('Home Aria overlaps dock '+language);
       const greeting=language==='en'?'Hi, ask me about the dog daycare.':'Ahoj, opýtaj sa ma na informácie o škôlke.';
       if((await prompt.innerText()).trim()!==greeting)throw Error('Incorrect HOME launcher greeting');
+      const chatGreeting=language==='en'?'Hi, what would you like to know?':'Ahoj, čo ťa zaujíma?';
       const launcherPaint=await prompt.evaluate(el=>{
         const head=el.previousElementSibling.getBoundingClientRect(), box=el.getBoundingClientRect(), tip=el.querySelector('svg').getBoundingClientRect();
         const path=getComputedStyle(el.querySelector('path')),text=getComputedStyle(el.querySelector('.home-aria-greeting'));
@@ -3036,7 +3048,7 @@ async function assertHomeAria(browser,engine){
       const statusText=language==='en'?'Paws on the keyboard':'Labky na klávesnici';
       if(!await d.locator('header [data-aria-chat-status]').getByText(statusText,{exact:true}).isVisible())throw Error('Missing localized HOME Aria keyboard status');
       if(await d.locator('[data-aria-chat-question]').count()!==6||
-        !(await d.locator('[data-aria-intro-bubble]').innerText()).includes(greeting)||
+        !(await d.locator('[data-aria-intro-bubble]').innerText()).includes(chatGreeting)||
         !await d.locator('[data-aria-chat-action-panel] [data-aria-chat-interest-cta]').isVisible()||
         !await d.locator('[data-aria-chat-action-panel] [data-aria-chat-other-cta]').isVisible())throw Error('HOME Aria must open the guided chat with greeting, six choices and CTAs');
       if(!await d.locator('[data-aria-chat-question]').evaluateAll(nodes=>nodes.every(el=>getComputedStyle(el).backgroundColor==='rgb(255, 255, 255)')))throw Error('HOME question choices must remain white');
@@ -3070,7 +3082,7 @@ async function assertHomeAria(browser,engine){
       }))throw Error('Desktop HOME Aria needs to sit next to the sidebar with a dark outline');
       await prompt.click();
       await d.locator('[data-aria-intro-bubble]').waitFor({state:'visible'});
-      if(!(await d.locator('[data-aria-intro-bubble] > [aria-hidden="true"]').innerText()).includes(greeting)||
+      if(!(await d.locator('[data-aria-intro-bubble] > [aria-hidden="true"]').innerText()).includes(chatGreeting)||
         await d.locator('[data-aria-intro-composing]').count()||
         !await d.locator('[data-aria-chat-other] textarea').isVisible())
         throw Error('HOME reopen must show the completed intro and preserve conversation');
@@ -3218,7 +3230,27 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
     if(await page.evaluate(()=>window.__bilingualDocument)!==doc)throw new Error('Desktop language switch reloaded document');
     if(!captured.some(r=>r.body?.event_name==='nav_click'&&r.body?.event_source==='mobile_dock_main_language_en')||!captured.some(r=>r.body?.event_name==='nav_click'&&r.body?.event_source==='mobile_dock_en_language_sk'))throw new Error('Language navigation did not preserve its analytics attribution');
     if(await page.evaluate(()=>window.__bilingualPixel.some(a=>a[0]==='track'&&['Lead','CompleteRegistration'].includes(a[1]))))throw new Error('Language navigation emitted conversion');
-    const sidebar=page.locator('[data-home-sidebar]');
+    const sidebar=page.locator('[data-home-sidebar="sk"]');
+    await page.waitForFunction(()=>document.documentElement.lang==='sk');
+    const expectPinnedSidebar=async (sidebar,pinned,reason)=>{
+      await sidebar.waitFor({state:'visible'});
+      // This fixture resizes and switches locales in the same SPA document.
+      // Let the imported CSS, webfonts and scroll restoration settle, but
+      // retain the actual geometry and hit-test assertions.
+      await page.evaluate(()=>document.fonts.ready);
+      for(let attempt=0;attempt<24;attempt++){
+        if(await pinned())return;
+        await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(resolve)));
+      }
+      const state=await sidebar.evaluate(nav=>{
+        const buttons=nav.querySelector('.chv-sidebar-scroll'),visit=nav.querySelector('[data-sidebar-visit]');
+        const topic=nav.querySelector('[data-sidebar-topics] a'),r=visit.getBoundingClientRect(),style=getComputedStyle;
+        return {width:innerWidth,height:innerHeight,scrollY,layout:[buttons.scrollHeight,buttons.clientHeight],
+          visit:[style(visit).backgroundColor,style(visit).color,r.height,visit.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))],
+          topic:[style(topic).color,style(topic).fontSize],palette:style(nav).backgroundColor};
+      });
+      throw Error(reason+': '+JSON.stringify(state));
+    };
     for(const width of [1024,1280,1440,1920]){
       await page.setViewportSize({width,height:900});
       await sidebar.waitFor({state:'visible'});
@@ -3236,18 +3268,19 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
           topics[0]?.textContent==='Čo je psia škôlka?'&&topics[1]?.textContent==='Ako prihlásiť psíka'&&
           [...nav.querySelectorAll('ul[aria-label="Produkty"] a')].map(e=>e.getAttribute('href')).join('|')==='/stojan-na-misky-pre-psa|/target-na-cvicenie-pre-psov'&&
           lang.height<=36&&phone?.getAttribute('href')==='tel:+421951069395'&&
-          getComputedStyle(button).backgroundColor==='rgb(118, 54, 84)'&&getComputedStyle(button).color==='rgb(255, 255, 255)'&&getComputedStyle(nav).backgroundColor==='rgb(255, 164, 20)'&&getComputedStyle(topics[0]).color==='rgb(50, 27, 22)'&&parseFloat(getComputedStyle(topics[0]).fontSize)===14&&
+          getComputedStyle(button).backgroundColor==='rgb(255, 164, 20)'&&getComputedStyle(button).color==='rgb(23, 20, 17)'&&getComputedStyle(nav).backgroundColor==='rgb(255, 243, 229)'&&getComputedStyle(topics[0]).color==='rgb(85, 32, 63)'&&parseFloat(getComputedStyle(topics[0]).fontSize)===14&&!nav.querySelector('.chv-sidebar-group')&&nav.querySelectorAll('[data-sidebar-key]').length===2&&nav.querySelector('.chv-sidebar-scroll').scrollHeight<=nav.querySelector('.chv-sidebar-scroll').clientHeight+1&&
           map?.textContent.trim()==='Poľská 6, Košice'&&map.getAttribute('href')==='https://maps.app.goo.gl/xRzZ8fC3fT8MCzeM7?g_st=ic'&&
           phone.getBoundingClientRect().bottom<=map.getBoundingClientRect().top+1&&map.getBoundingClientRect().bottom<=logo.getBoundingClientRect().top+1;
       });
-      if(!await pinned()||await page.locator('[data-one-row-dock]:visible').count()||await page.locator('header.fixed').count())throw Error('One fixed SK desktop sidebar with reachable visit, bilingual switch, phone and products '+width);
+      await expectPinnedSidebar(sidebar,pinned,'One fixed SK desktop sidebar with reachable visit, bilingual switch, phone and products '+width);
+      if(await page.locator('[data-one-row-dock]:visible').count()||await page.locator('header.fixed').count())throw Error('Unexpected duplicate SK navigation '+width);
       await assertHomeHeroDesktop(page);
       if(await sidebar.locator('a[href$="#recenzie-dalsie"]').count()||
          !await page.locator('#recenzie-dalsie').count())throw Error('Slovak sidebar omits the Reviews link, not the content');
       await sidebar.locator('a[data-sidebar-pricing][href$="#cennik"]').click();
       await page.waitForFunction(()=>location.hash==='#cennik'&&document.getElementById('cennik').getBoundingClientRect().top<240);
       await page.evaluate(()=>window.scrollTo({top:900,behavior:'instant'}));
-      if(!await pinned())throw Error('Slovak desktop sidebar moved after navigation '+width);
+      await expectPinnedSidebar(sidebar,pinned,'Slovak desktop sidebar moved after navigation '+width);
       await page.screenshot({path:path.join(out,'desktop-home-sidebar-'+engine+'-'+width+'.png')});
     }
     for(const id of ['co-je-psia-skolka','prva-navsteva','priebeh-uvodnej-navstevy','cennik','starostlivost','den-v-psej-skolke','priestory']){
@@ -3291,18 +3324,19 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
         const hrefs=[...nav.querySelectorAll('.chv-sidebar-scroll > ul:first-of-type a')].map(e=>e.hash);
         return nav.getAttribute('aria-label')==='Main navigation'&&getComputedStyle(nav).position==='fixed'&&
           r.left===0&&r.top===0&&r.bottom===innerHeight&&nav.firstElementChild===visit&&visit.getBoundingClientRect().height>=44&&
-          getComputedStyle(nav).backgroundRepeat==='no-repeat'&&getComputedStyle(nav).backgroundColor==='rgb(255, 164, 20)'&&getComputedStyle(nav).color==='rgb(50, 27, 22)'&&getComputedStyle(visit).backgroundColor==='rgb(118, 54, 84)'&&logo.right<=r.right&&logo.left+logo.width/2>r.left+r.width/2+2&&
+          getComputedStyle(nav).backgroundRepeat==='no-repeat'&&getComputedStyle(nav).backgroundColor==='rgb(255, 243, 229)'&&getComputedStyle(nav).color==='rgb(85, 32, 63)'&&getComputedStyle(visit).backgroundColor==='rgb(255, 164, 20)'&&!nav.querySelector('.chv-sidebar-group')&&nav.querySelectorAll('[data-sidebar-key]').length===2&&logo.right<=r.right&&logo.left+logo.width/2>r.left+r.width/2+2&&
           hrefs.join('|')==='#en-what-is-daycare|#en-first-visit|#en-introductory-visit|#pricing|#more-reviews|#en-benefits|#about|#care|#en-day-at-daycare|#aria-puppy-check|#requirements|#spaces|#faq'&&
           hrefs.every(h=>document.getElementById(h.slice(1)))&&
           nav.querySelectorAll('[data-language-switch] a').length===2&&!!nav.querySelector('a[href="tel:+421951069395"]')&&
           !nav.querySelector('a[href="/produkty"],a[href="/stojan-na-misky-pre-psa"],a[href="/target-na-cvicenie-pre-psov"]');
       });
-      if(!await pinned()||await page.locator('[data-one-row-dock]:visible,header.fixed').count())throw Error('Only one fixed English desktop navigation '+width);
+      await expectPinnedSidebar(enSidebar,pinned,'Only one fixed English desktop navigation '+width);
+      if(await page.locator('[data-one-row-dock]:visible,header.fixed').count())throw Error('Unexpected duplicate EN navigation '+width);
       const review=enSidebar.getByRole('link',{name:'Reviews',exact:true});
       await review.click();
       await page.waitForFunction(()=>location.hash==='#more-reviews');
       await page.evaluate(()=>window.scrollTo({top:900,behavior:'instant'}));
-      if(!await pinned())throw Error('English sidebar moved after navigation '+width);
+      await expectPinnedSidebar(enSidebar,pinned,'English sidebar moved after navigation '+width);
       await page.screenshot({path:path.join(out,'desktop-home-sidebar-'+engine+'-en-'+width+'.png')});
     }
     const enSidebar=page.locator('[data-home-sidebar="en"]');

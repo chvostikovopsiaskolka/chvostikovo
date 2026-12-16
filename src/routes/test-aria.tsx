@@ -34,7 +34,7 @@ import { FriendshipFeature } from "@/components/site/FriendshipFeature";
 import { EditorialBenefits } from "@/components/site/EditorialBenefits";
 import { Requirements, FirstVisitIntro, FirstVisitCards, DaycarePricingCards, DaycareTaxiNote, FaqList } from "@/components/site/Info";
 import { Footer } from "@/components/site/Contact";
-import { ABOUT_MORE, SafetyCertificates } from "@/components/site/Story";
+import { ABOUT_MORE, OwnerTrustNote, SafetyCertificates } from "@/components/site/Story";
 import { PawTrailBackground } from "@/components/site/PawTrailBackground";
 import { SectionAmbientPaws } from "@/components/site/SectionAmbientPaws";
 import { DAYCARE_GALLERY_EXTRAS, FAQ, PRICING, INQUIRY_TITLE, INQUIRY_SUBTITLE, VISIT_INQUIRY_TITLE, PHONE } from "@/content/site";
@@ -498,7 +498,7 @@ export function AriaPreviewPage() {
                 </p>
               )}
             </div>
-            {isLiveLead && <SafetyCertificates homeLayout />}
+            {isLiveLead && <><div className="mx-auto mt-5 max-w-[680px] text-center text-sm leading-relaxed sm:text-base"><OwnerTrustNote campaign /></div><SafetyCertificates homeLayout /></>}
           </div>
         </section>);
   const earlyFaqSection = (<section id="aria-early-faq" className="relative scroll-mt-24 overflow-hidden bg-secondary/30 pb-5 pt-8 sm:pb-7 sm:pt-10">
