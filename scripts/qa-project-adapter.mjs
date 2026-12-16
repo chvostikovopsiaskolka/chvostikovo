@@ -1,3 +1,46 @@
 // QA-SCOPE-01 v2: inventory mirrors this project's existing runner, no component names.
+import impact from './public-content-impact.cjs';
 import {createSourceAdapter} from './qa-source-graph.mjs';
 export const {approvedScopeVersion,scopeAccepted,reviewGroups,inventory,snapshot,selectedCommand,fullCommand}=createSourceAdapter({groups:{unit:/^scripts\/public-web-impact\.test\.cjs$/,browser:/^scripts\/check-web-runtime\.cjs$/},runner:["node","--test"],fallback:{"unit":["node","--test","scripts/public-web-impact.test.cjs"]}});
+
+// Compare the runtime contract with the *candidate* layout, not the receipt text.
+// The normal browser and form suites still run; this performs no scope narrowing.
+const paidRoute='src/routes/test-aria.tsx';
+const runtime='scripts/check-web-runtime.cjs';
+const ariaPath='src/components/site/AriaLeadAssistant.tsx';
+const runnerJourney=(source,name)=>source.match(new RegExp('^async function '+name+String.raw`\([^\n]*\) \{[\s\S]*?(?=^async function |(?![\s\S]))`,'m'))?.[0]??'';
+export function assertionContractIssues({before,after,changes}) {
+  if(!changes.some(c=>[paidRoute,runtime,ariaPath].includes(c.path)))return [];
+  const readReview=source=>runnerJourney(source,'assertPublicReviews');
+  const oldLayout=before.read(paidRoute);
+  const nextLayout=after.read(paidRoute);
+  const oldRunner=before.read(runtime),nextRunner=after.read(runtime);
+  const review=readReview(nextRunner);
+  const watchedRunners=['assertPublicReviews','assertCampaignContentFlow','assertPaidEnquiryPresentation'];
+  if(oldLayout===nextLayout&&watchedRunners.every(name=>runnerJourney(oldRunner,name)===runnerJourney(nextRunner,name))&&!changes.some(c=>c.path===ariaPath))return [];
+  const next=impact.orderProof(nextLayout);
+  if(!next)return ['paid-lead.section-order: candidate layout is not recognized; update and test its explicit browser contract'];
+  const start=next.order.indexOf('recenzie-dalsie');
+  const orderFromPricing=next.order.slice(start+1);
+  if(start<0||!orderFromPricing.includes('lead-first-visit')||!next.order.includes('co-je-psia-skolka'))
+    return ['paid-lead.section-order: existing consecutive review journey is missing'];
+  const ordered=review && /return \[((?:'#[^'\n]+'(?:,\s*)?)+)\]\.every\(selector=>\{\s*if\(!next\?\.matches\(selector\)\)return false;\s*next=next\.nextElementSibling;\s*return true;\s*\}\)/.exec(review);
+  const readIds=ordered?[...ordered[1].matchAll(/'#([\w-]+)(?:\[[^']*\])?'/g)].map(m=>m[1]):[];
+  const requiredAnchors={'lead-first-visit':'#lead-first-visit[data-paid-enrollment]','lead-friendship-form':'#lead-friendship-form[data-paid-single-visit]'};
+  const weakened=!ordered||orderFromPricing.some(id=>requiredAnchors[id]&&!ordered[1].includes("'"+requiredAnchors[id]+"'"));
+  if(weakened||readIds.join('|')!==orderFromPricing.join('|'))
+    return ['paid-lead.review-order (assertPublicReviews; Chromium + WebKit): expected '+orderFromPricing.join(' → ')+'; found '+(readIds.join(' → ')||'no consecutive assertion')];
+  if(orderFromPricing[0]==='lead-first-visit'&&orderFromPricing[1]==='lead-friendship-form'){
+    const journey=runnerJourney(after.read(runtime),'assertCampaignContentFlow');
+    const enquiry=runnerJourney(after.read(runtime),'assertPaidEnquiryPresentation');
+    if(!journey.includes("?.nextElementSibling?.id==='lead-friendship-form'")||
+       !journey.includes('!structure.singleBelowVisit')||
+       !journey.includes('[data-aria-mobile-minimized]:not([data-aria-launcher-suppressed])')||
+       !enquiry.includes("?.nextElementSibling?.contains(section)"))
+      return ['paid-lead.form-and-launcher (assertCampaignContentFlow + assertPaidEnquiryPresentation; Chromium + WebKit): keep the new form placement and compact Aria assertions'];
+    const aria=after.read('src/components/site/AriaLeadAssistant.tsx');
+    if(!aria.includes('[data-paid-hero-inline]:not([data-paid-single-visit] [data-paid-hero-inline])'))
+      return ['paid-lead.launcher: a detached visit form must not extend the Hero'];
+  }
+  return [];
+}

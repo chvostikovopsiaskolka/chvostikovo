@@ -1,66 +1,46 @@
 {
   "version": 2,
-  "base": "d34a6b2c76cc818faccaaafa08b307fee5d1a592",
-  "fingerprint": "6ef28b8a1b5a7e6165bddba5a8a1a3a49595daac1d17fe74292cfe49c6fb431e",
+  "base": "89a5a620b45e7f116d8eea387523daeaf2e4283d",
+  "fingerprint": "9b5f5e33bacd856725eef33d1e1f7c74afe9e592cc1970d6335f01683f6c793f",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Candidate changes the lead layout, mobile Aria and CTA target; full browser and form checks remain required.",
+  "scopeEvidence": "Project pre-push guard only; full selector fallback, required job identities and form protection remain unchanged.",
   "context": {
-    "source": "github-fallback",
+    "source": "mcp",
     "project": "chvostikovo",
     "snapshotSha": "0181f74f52965de8d46f75c56cbd106dc991d85d",
-    "route": "no_route",
+    "route": "QA-CI",
     "applied": [
       {
-        "reference": "QA-SCOPE-01 and repository AGENTS.md",
-        "decision": "Retain the complete browser and form controls for paid route interaction and CSS changes."
+        "reference": "QA-SCOPE-01 / exact testSync",
+        "decision": "Verify individual dependent assertions from before/after source, not only test file receipt."
       }
-    ],
-    "fallbackReason": "Hive Mind returned no canonical route; inspected current project contract and exact affected assertions."
+    ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "status": "updated",
-      "approvedContract": "One Monty enquiry after the last first-visit stage, single CTA, phone link and zero greeting overlap.",
-      "securityPreserved": true,
-      "evidence": "Inspected affected first-paint, enquiry, conversion preflight, and visual assertions. Existing request interception and unpaid synthetic workflow remain. Also audited review-order and launcher lifecycle assertions, including navigation, one enquiry, focus suppression and both viewport states.",
-      "assertions": [
-        {
-          "scenario": "Placement and focus",
-          "before": "Hidden hero form and separate modal and phone CTA.",
-          "after": "One inline form after visit with Monty and phone; both CTAs jump to it."
-        },
-        {
-          "scenario": "Safety and Aria",
-          "before": "Safety between cards; hard-coded greeting tail offset.",
-          "after": "Safety after all cards; verify tail does not overlay greeting glyph."
-        },
-        {
-          "scenario": "Review and Monty section order",
-          "before": "The lower reviews checks expect the team section immediately after the visit section.",
-          "after": "Require the unique Monty section between introductory visit and team; keep the order of every surrounding section."
-        },
-        {
-          "scenario": "Aria beyond the mobile Hero",
-          "before": "A form inside the Hero could influence the position threshold for compact mode.",
-          "after": "The relocated standalone Monty form does not control the Hero threshold; keep compact portrait available below the Hero and full pricing greeting in the Hero."
-        }
-      ],
-      "retained": [
-        "Marketing/consent checks, existing conversion assertions, form fields and prices."
-      ],
-      "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Existing browser contexts and synthetic request fixtures remain."
-      },
+      "status": "current",
+      "evidence": "Existing campaign and both browser assertions retained byte for byte.",
       "digest": "b3abfd2b0223ca1c6f2000c99397b1ea0914b98124dd50bcb4dbf97f0e177e91"
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
-      "status": "current",
-      "evidence": "Existing safety tests passed, including fail-closed selector and historical order proofs.",
-      "digest": "0937b614fab6db1d6d06279f771f741ac02f7b7a0762cba847b97fb6e3b63fa6"
+      "status": "updated",
+      "approvedContract": "Candidate-bound pre-push checks must reject stale review and form expectations when a detached campaign form moves.",
+      "securityPreserved": true,
+      "evidence": "Real review fixture plus no live submissions; both valid and stale expectations exercised.",
+      "assertions": [
+        {
+          "scenario": "Dependent review-order regression",
+          "before": "A reviewed whole test file could still assert old adjacency.",
+          "after": "Exact ordered sections and actual form anchors must match the candidate even with a complete receipt."
+        }
+      ],
+      "retained": [
+        "Original browser and mandatory form checks remain unchanged."
+      ],
+      "digest": "9b569dcfa161096cf28a340f6e476a0c93249fe73a7f3354ea760db172498dbf"
     }
   ]
 }
