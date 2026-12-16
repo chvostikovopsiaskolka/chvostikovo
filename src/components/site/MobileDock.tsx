@@ -6,7 +6,7 @@ import "./MobileDockHomeOrange.css";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import * as Popover from "@radix-ui/react-popover";
-import { ArrowUp, Dog, Facebook, FilePenLine, Heart, House, Instagram, MapPin, Menu, MessageCircle, Package, Phone, Star, Tag, Users, X } from "lucide-react";
+import { ArrowUp, Dog, Facebook, FilePenLine, Heart, House, Instagram, MapPin, Menu, MessageCircle, Package, Phone, ShieldCheck, Star, Tag, Users, X } from "lucide-react";
 import logo from "@/assets/logo.png";
 import sidebarLogo from "@/assets/logo-home-sidebar.svg";
 import { PHONE_PRETTY, PHONE, INSTAGRAM, FACEBOOK, MAP_LINK } from "@/content/site";
@@ -20,12 +20,13 @@ type MobileDockProps = {
   language?: DockLanguage;
   variant?: DockVariant;
   desktopHome?: boolean;
+  homepage?: boolean;
   onApplicationOpen?: () => void;
   onInterestOpen?: () => void;
   desktopInterestOpen?: boolean;
 };
 
-export function MobileDock({ language = "sk", variant = "main", desktopHome = false, onApplicationOpen, onInterestOpen, desktopInterestOpen }: MobileDockProps) {
+export function MobileDock({ language = "sk", variant = "main", desktopHome = false, homepage = false, onApplicationOpen, onInterestOpen, desktopInterestOpen }: MobileDockProps) {
   const english = language === "en";
   const homeDock = variant === "main" || variant === "en";
   const skHomeSurface = desktopHome && variant === "main" && !english;
@@ -325,7 +326,23 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
         <Icon size={18} strokeWidth={1.9} aria-hidden="true" /><span>{label}</span>
       </a>;
     };
+    const about = english ? "about" : "o-nas";
+    const rules = english ? "requirements" : "podmienky";
     const contactLabel = english ? "Contact" : "Kontakt";
+    const visitLabel = english ? "Free introductory visit" : FIRST_VISIT_HEADING;
+    const menuProduct = homepage ? secondary.find(({ href }) => href === "/produkty") : undefined;
+    const displayedSecondary = secondary.filter(({ href }) => !homepage || ![homePath + "#" + about, homePath + "#" + rules, menuProduct?.href].includes(href));
+    const visitFromMenu = () => {
+      navigatingRef.current = true;
+      setMenuOpen(false);
+      if (english) {
+        void trackCookielessInteraction("nav_click", "mobile_dock_en_first_visit_form", language);
+        requestAnimationFrame(() => requestAnimationFrame(() => onInterestOpen?.()));
+      } else {
+        visitButtonRef.current = menuButtonRef.current;
+        requestAnimationFrame(() => requestAnimationFrame(() => setVisitOpen(true)));
+      }
+    };
     const openContact = () => {
       if (menuOpen) {
         navigatingRef.current = true;
@@ -408,7 +425,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
         setMenuOpen(open);
       }}>
         <nav className="mobile-dock" data-one-row-dock data-variant={variant} data-home-dock={homeDock || undefined} data-sk-home-dock={skHomeSurface || undefined}
-          data-desktop-home-dock data-desktop-floating="true" data-hydrated={hydrated ? "true" : "false"}
+          data-true-home-dock={homepage || undefined} data-desktop-home-dock data-desktop-floating="true" data-hydrated={hydrated ? "true" : "false"}
           aria-label={english ? "Main navigation" : "Hlavná navigácia"}>
           <div className="mobile-dock-bar">
             <img data-desktop-dock-logo src={logo} alt="Chvostíkovo" width={108} height={26} />
@@ -416,17 +433,19 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
             {item(how, english ? "How it works" : "Ako to funguje", Users, true)}
             {item(prices, english ? "Prices" : "Cenník", Tag)}
             {item(spaces, english ? "Facilities" : "Priestory", House, true)}
-            {skHomeSurface && <button type="button" data-dock-visit-trigger aria-haspopup="dialog"
+            {skHomeSurface && !homepage && <button type="button" data-dock-visit-trigger aria-haspopup="dialog"
               aria-expanded={visitOpen} aria-current={activeSection === "intro_visit" ? "location" : undefined}
               onClick={event => { visitButtonRef.current = event.currentTarget; setVisitOpen(true); }} className="mobile-dock-item dock-visit-action">
               <span data-dock-visit-mobile>Bezplatná <span>úvodná návšteva</span></span>
             </button>}
+            {homepage && item(about, english ? "About" : "O nás", Users)}
+            {homepage && item(rules, english ? "Rules" : "Podmienky", ShieldCheck)}
             <button type="button" data-dock-contact-trigger aria-haspopup="dialog"
               aria-expanded={contactPanel === "contact"} onClick={event => { contactButtonRef.current = event.currentTarget; openContact(); }}
               className={"mobile-dock-item" + (contactPanel === "contact" ? " is-active" : "")}>
               <Phone size={18} aria-hidden="true" /><span>{contactLabel}</span>
             </button>
-            {!skHomeSurface && item("faq", english ? "FAQ" : "Časté otázky", MessageCircle)}
+            {!homepage && !skHomeSurface && item("faq", english ? "FAQ" : "Časté otázky", MessageCircle)}
             <DialogPrimitive.Trigger asChild>
               <button ref={menuButtonRef} type="button" className={"mobile-dock-item" + (menuOpen ? " is-active" : "")}
                 onClick={() => { if (!menuOpen) void trackCookielessInteraction("nav_click", `${window.innerWidth >= 1024 ? "desktop_nav" : "mobile_dock"}_${variant}_menu_open`, language); }}>
@@ -448,16 +467,31 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
             <div className="mobile-dock-menu-links">
               <div className="one-row-menu-featured">
                 <button type="button" className="one-row-menu-application" onClick={application}>
-                  <FilePenLine size={18} aria-hidden="true" />{english ? "Apply" : "Prihláška do škôlky"}
+                  {!homepage && <FilePenLine size={18} aria-hidden="true" />}{english ? "Apply" : "Prihláška do škôlky"}
                 </button>
                 <a className="one-row-menu-puppy" href={puppyHref} onClick={(event) => go(event, puppyHref, true, homeDock)}>
-                  <Dog size={18} aria-hidden="true" />{english ? "Have a puppy?" : "Máte šteniatko?"}
+                  {!homepage && <Dog size={18} aria-hidden="true" />}{english ? "Have a puppy?" : "Máte šteniatko?"}
                 </a>
               </div>
-              {secondary.map(({ href, label, mobile }) => (
+              {displayedSecondary.map(({ href, label, mobile }) => (
                 <a key={href} href={href} data-one-row-mobile-only={mobile || undefined} onClick={(event) => go(event, href, true, homeDock)}>{label}</a>
               ))}
-              {skHomeSurface && <a href={homePath + "#faq"} onClick={(event) => go(event, homePath + "#faq", true, homeDock)}>Časté otázky</a>}
+              {(skHomeSurface || homepage) && <a href={homePath + "#faq"} onClick={(event) => go(event, homePath + "#faq", true, homeDock)}>
+                {english ? "FAQ" : "Časté otázky"}
+              </a>}
+              {homepage && <button type="button" data-home-menu-contact aria-haspopup="dialog" onClick={() => {
+                contactButtonRef.current = menuButtonRef.current;
+                navigatingRef.current = true;
+                setMenuOpen(false);
+                requestAnimationFrame(() => requestAnimationFrame(openContact));
+              }}>{contactLabel}</button>}
+              {menuProduct && <a data-home-menu-products href={menuProduct.href} onClick={(event) => go(event, menuProduct.href, true, homeDock)}>{menuProduct.label}</a>}
+              {homepage && <button type="button" data-home-menu-visit aria-haspopup={english ? undefined : "dialog"} onClick={visitFromMenu}>
+                {visitLabel}
+              </button>}
+              {homepage && <div className="one-row-menu-brand" data-home-menu-brand>
+                <img src={sidebarLogo} alt="Chvostíkovo" width={2005} height={400} />
+              </div>}
               <div className="one-row-menu-language">
                 <LanguageSwitch language={language} source={"mobile_dock_" + variant + "_language"} onNavigate={() => {
                   navigatingRef.current = true;

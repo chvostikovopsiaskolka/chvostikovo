@@ -499,3 +499,46 @@ body.site-brand .mobile-dock[data-home-dock][data-one-row-dock] .mobile-dock-ite
   }
   .mobile-dock[data-sk-home-dock] .dock-visit-action { font-weight:700; }
 }
+
+/* Only the two homepages replace the fixed visit CTA with section links. */
+.mobile-dock-menu-links :is([data-home-menu-visit], [data-home-menu-contact]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  border-radius: 13px;
+  padding: 6px 12px;
+}
+.mobile-dock-menu-links [data-home-menu-visit] {
+  border: 1px solid #bc7834;
+  background: #ffca80;
+  color: #381e31;
+  font-weight: 550;
+}
+.mobile-dock-menu-links [data-home-menu-visit]:hover { background: #ffbb65; }
+.mobile-dock-menu-links [data-home-menu-contact] { background: #fff4e5; color: #381e31; }
+.one-row-menu-brand {
+  display: grid;
+  place-items: center;
+  padding: 8px 0 4px;
+}
+.one-row-menu-brand img {
+  display: block;
+  width: min(145px, 100%);
+  height: auto;
+}
+@media (min-width: 360px) {
+  .mobile-dock-menu-links [data-home-menu-contact] { display: none; }
+}
+@media (max-width: 359px) {
+  .mobile-dock[data-one-row-dock][data-home-dock][data-true-home-dock] .mobile-dock-bar {
+    grid-template-columns: repeat(5, minmax(44px, 1fr));
+  }
+  .mobile-dock[data-true-home-dock] [data-dock-contact-trigger] { display: none; }
+}
+@media (min-width: 360px) and (max-width: 1023px) {
+  .mobile-dock[data-one-row-dock][data-home-dock][data-true-home-dock] .mobile-dock-bar {
+    grid-template-columns: repeat(6, minmax(44px, 1fr));
+  }
+}
