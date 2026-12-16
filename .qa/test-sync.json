@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "b045a7cbdd77e1cad9d3a75e8ef0b8827ae6fa39",
-  "fingerprint": "4cc6073014c53d487cb4e2eed70f27fcf3a940b98cd54e1bcca287e62500541f",
+  "fingerprint": "13945bc4fb4ac4bcbee0adb5acc06d21053c02b8b7c18aa3136150701905d6a6",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "SK/EN homepage navigation through shared MobileDock and Header. Keep broad browser/form safeguards where shared consumers may depend on structure. Build, types, SEO, structural and selector tests pass. The separately mandatory mobile-dock-contract.cjs passed and asserts the updated HOME SK/EN opt-in and protects unchanged landing behavior.",
@@ -30,6 +30,11 @@
           "scenario": "SK and EN compact homepage dock",
           "before": "Fixed SK visit CTA/component on homepage, Contact on the smallest dock, old menu order.",
           "after": "Visit now opens from More; About/Rules in dock, narrow Contact fallback, menu logo under CTA and products."
+        },
+        {
+          "scenario": "Shared home visit draft after More",
+          "before": "Immediate heading count can sample before the two-frame dialog mounts in WebKit.",
+          "after": "Wait for the only visible heading, then require the exact Bodka input, focus and subsequent retained form behavior."
         }
       ],
       "retained": [
@@ -39,7 +44,7 @@
         "strategy": "fresh-context",
         "evidence": "Isolated browser context without real form or database writes."
       },
-      "digest": "f663fc8694a5c02101a129d1311a2ea2fd6a9d1567a55c61c2dc59d21c9f23a9"
+      "digest": "6f9f81342c923ae0e4d20850d932ae3e234f5e015347d0abc0c2720207854cdf"
     },
     {
       "path": "scripts/public-web-impact.test.cjs",

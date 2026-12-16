@@ -2972,7 +2972,11 @@ async function assertConversionPreflight(browser,engine) {
         await inline.locator('[name=pes]').fill('Bodka');
         await openCompactMenu(page);
         await nav.click();
-        if(await modal.getByRole('heading',{name:'Bezplatná úvodná návšteva',exact:true}).count()!==1||
+        // Closing the More dialog defers the actual visit sheet by two animation frames.
+        // Observe the sheet before reading the draft; Safari can return from click earlier.
+        const visitHeading=modal.getByRole('heading',{name:'Bezplatná úvodná návšteva',exact:true});
+        await visitHeading.waitFor({state:'visible'});
+        if(await visitHeading.count()!==1||
           await modal.locator('[name=pes]').inputValue()!=='Bodka')throw Error('Visit dialog and inline draft diverged');
         await page.waitForFunction(()=>document.activeElement?.matches('[data-visit-sheet] [name=pes]'));
         await assertSolidVisitContinue(modal);
