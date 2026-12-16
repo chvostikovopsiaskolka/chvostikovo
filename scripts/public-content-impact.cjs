@@ -40,6 +40,10 @@ function orderProof(source){
   const stableHero='<div data-paid-hero-reviews>{upperLeadReviews}</div>\n              <div data-aria-lead-form-spacing';
   const shortTail='{isLiveLead ? <>\n          <div data-paid-hero-reviews>{upperLeadReviews}</div>\n          {pricingSection}\n          <Reviews variant="after-pricing" reviewGroup="lower" />\n          {paidEnrollment}\n          {caretakersSection}\n          {benefitsSection}\n          {conditionsSection}\n          <AriaMosaicGallery paidLead>{leadPhotoGallery}</AriaMosaicGallery>\n          {campaignFaqSection}\n          {paidVisitForm}\n        </> : <>';
   const revealedTail=shortTail.replace("          {paidVisitForm}\n","").replace('          <div data-paid-hero-reviews>','          {paidVisitForm}\n          <div data-paid-hero-reviews>');
+  const visitTail=shortTail.replace("          {paidVisitForm}\n","").replace("          {paidEnrollment}\n","          {paidEnrollment}\n          {paidVisitForm}\n");
+  if(source.split(visitTail).length===2&&source.includes('<DaycareIntro campaign inHero />')) {
+    return {normalized:source,order:['co-je-psia-skolka','recenzie','lead-pricing','recenzie-dalsie','lead-first-visit','lead-friendship-form','aria-caretakers','lead-benefits','lead-knowledge','aria-mosaic','lead-faq']};
+  }
   if(source.split(revealedTail).length===2&&source.includes('<DaycareIntro campaign inHero />')) {
     return {normalized:source,order:['co-je-psia-skolka','lead-friendship-form','recenzie','lead-pricing','recenzie-dalsie','lead-first-visit','aria-caretakers','lead-benefits','lead-knowledge','aria-mosaic','lead-faq']};
   }

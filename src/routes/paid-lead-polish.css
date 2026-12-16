@@ -1,22 +1,9 @@
-/* Only the public paid landing uses this warmer certificate panel and compact desktop sizing. */
+/* Only the public paid landing uses this warmer certificate panel. */
 .lead-brand-live #aria-caretakers #aria-about [data-safety-certificates] > div {
   background-color: #ffe7bd;
 }
 
 @media (min-width: 1024px) {
-  .lead-brand-live #aria-caretakers #aria-about [data-safety-certificates] {
-    max-width: 760px;
-    padding-inline: 1rem;
-  }
-
-  .lead-brand-live #aria-caretakers #aria-about [data-safety-diplomas] {
-    max-width: 28rem;
-  }
-
-  .lead-brand-live #aria-caretakers #aria-about [data-safety-diplomas] img {
-    max-width: 11rem;
-  }
-
   .lead-brand-live main > section [data-aria-friendship-card] > div > p:first-child {
     text-align: center;
   }
@@ -92,13 +79,6 @@
   .lead-brand-live #aria-caretakers [data-safety-certificates] {
     margin-top: 1.25rem;
   }
-  .lead-brand-live #aria-caretakers [data-safety-certificates] > div {
-    gap: .75rem;
-    padding-block: 1rem;
-  }
-  .lead-brand-live #aria-caretakers [data-safety-diplomas] img {
-    max-width: 6rem;
-  }
   .lead-brand-live [data-lead-benefits] > article > img {
     aspect-ratio: 1;
     max-height: 9rem;
@@ -154,8 +134,8 @@
 [data-paid-enrollment-steps] > li { padding-block:0 .75rem; }
 @media (max-width:639px) { [data-paid-enrollment-steps] > li:not(:last-child) { border-block-end:1px solid #fff4; } }
 [data-paid-enrollment-steps] > li > :first-child { block-size:clamp(105px, 32vw, 150px); margin-block:0 .3rem; }
-[data-paid-visit-actions] [data-paid-visit-modal-trigger] { min-inline-size:0; white-space:nowrap; font-size:clamp(13px,3.8vw,16px); }
-[data-paid-campaign-v2].lead-brand-live #aria-caretakers [data-safety-diplomas] img { inline-size:100%; max-width:clamp(7.5rem,25vw,12rem); }
+[data-paid-visit-actions] [data-paid-visit-inline-trigger] { display:inline-flex; align-items:center; min-block-size:44px; min-inline-size:0; white-space:nowrap !important; overflow-wrap:normal !important; font-size:clamp(13px,3.8vw,16px); }
+
 [data-paid-campaign-v2].lead-brand-live [data-aria-lead-chat] [data-aria-bubble-greeting],
 body:has([data-paid-campaign-v2]) [data-aria-chat-lead] :is([data-aria-intro-bubble],[data-aria-chat-turn="aria"] > [data-aria-turn-bubble]) {
   background:#763654;
@@ -214,7 +194,7 @@ body:has([data-paid-campaign-v2]) [data-aria-chat-lead] [data-aria-chat-requirem
 }
 [data-paid-campaign-v2].lead-brand-live [data-aria-price-only-launcher] [data-aria-bubble-greeting]::after {
   z-index:-1;
-  left:-5px;
+  left:-15px;
   bottom:-1px;
 }
 [data-paid-campaign-v2] [data-aria-price-only-launcher] [data-aria-bubble-question="pricing"]:hover [data-aria-price-label] { --paid-price-fill:#ebc5de; }
@@ -257,3 +237,14 @@ body:has([data-paid-campaign-v2]) [data-aria-chat-lead] [data-aria-chat-requirem
   }
 }
 @media (min-width:1024px) { [data-paid-campaign-v2] [data-aria-price-tail] { inline-size:19px; block-size:14px; } }
+
+/* Same portrait widths as the homepage, preserving the campaign panel colors. */
+[data-paid-campaign-v2].lead-brand-live #aria-caretakers [data-home-safety-layout] {
+  max-inline-size: 760px;
+  padding-inline: 1rem;
+}
+[data-paid-campaign-v2].lead-brand-live #aria-caretakers [data-safety-diplomas] { max-inline-size: 28rem; }
+[data-paid-campaign-v2].lead-brand-live #aria-caretakers [data-safety-diplomas] img { max-inline-size: 9rem; }
+@media (min-width:640px) {
+  [data-paid-campaign-v2].lead-brand-live #aria-caretakers [data-safety-diplomas] img { max-inline-size: 11rem; }
+}

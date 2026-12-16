@@ -41,7 +41,7 @@ import { DAYCARE_GALLERY_EXTRAS, FAQ, PRICING, INQUIRY_TITLE, INQUIRY_SUBTITLE, 
 import { LEAD_FAQ } from "@/content/lead-faq";
 import { DAYCARE_ELIGIBILITY_ANSWER } from "@/content/daycare-eligibility";
 import teamPhoto from "@/assets/team-dogs.jpg";
-import { trackMarketingInteraction, trackVisitFormEvent } from "@/lib/analytics";
+import { trackMarketingInteraction } from "@/lib/analytics";
 import { trackCookielessInteraction } from "@/lib/cookieless-interactions";
 
 const BASE_URL = "https://chvostikovo.sk";
@@ -136,8 +136,8 @@ const LEAD_HERO_PHOTOS = [
   { src: leadHeroPhotoTwo, alt: "Psí kamaráti oddychujú v priestoroch Chvostíkova", width: 959, height: 1280 },
 ];
 
-const PAID_VISIT_TITLE = "Dohodnite si úvodnú návštevu";
-const PAID_VISIT_MODAL_SOURCE = "lead_landing_aria_first_visit_modal";
+const PAID_VISIT_TITLE = "Dohodnite si bezplatnú návštevu";
+const PAID_VISIT_INLINE_SOURCE = "lead_landing_aria_first_visit_modal";
 const PAID_ENROLLMENT_STEPS = [
   ["Ozvite sa nám", "Vyplňte formulár alebo nám zavolajte."],
   ["Porozprávame sa po telefóne", "Poviete nám, aký je váš psík, aj o prípadných náročných situáciách. Dohodneme si termín návštevy."],
@@ -161,9 +161,7 @@ export function AriaPreviewPage() {
     </div>
   );
   const [leadModalOpen, setLeadModalOpen] = useState(false);
-  const paidVisitTrigger = useRef<HTMLButtonElement>(null);
   const [paidFormSource, setPaidFormSource] = useState("lead_landing_friendship_20261028");
-  const [paidHeroFormOpen, setPaidHeroFormOpen] = useState(false);
   const ariaChatRef = useRef<{ open: () => void }>(null);
   const adChatOpened = useRef(false);
   const [standaloneIOSSafari, setStandaloneIOSSafari] = useState(false);
@@ -174,7 +172,6 @@ export function AriaPreviewPage() {
       stop?.();
       const hash = window.location.hash;
       if (hash !== "#aria-first-visit-form" && hash !== "#lead-friendship-form" && hash !== "#aria-hero-form") return;
-      setPaidHeroFormOpen(true);
       const visit = document.getElementById(hash === "#aria-hero-form" ? "aria-hero-form" : "aria-first-visit-form");
       const content = visit?.closest("main");
       if (!visit || !content) return;
@@ -255,7 +252,6 @@ export function AriaPreviewPage() {
     trackMarketingInteraction("inquiry_cta", source, label);
     void trackCookielessInteraction("inquiry_cta", source, "sk");
     setPaidFormSource(formSource);
-    setPaidHeroFormOpen(true);
     if (window.location.hash !== "#aria-hero-form") window.history.pushState(window.history.state, "", "#aria-hero-form");
     window.requestAnimationFrame(() => {
       const target = document.getElementById("aria-hero-form");
@@ -264,15 +260,6 @@ export function AriaPreviewPage() {
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
     });
-  }
-
-  function openPaidVisitModal() {
-    trackMarketingInteraction("inquiry_cta", PAID_VISIT_MODAL_SOURCE, PAID_VISIT_TITLE);
-    void trackCookielessInteraction("inquiry_cta", PAID_VISIT_MODAL_SOURCE, "sk");
-    setAriaPreset(undefined);
-    setPuppyCheck(undefined);
-    setLeadModalSource(PAID_VISIT_MODAL_SOURCE);
-    setLeadModalOpen(true);
   }
 
   function openAriaForm(infoOnly: boolean) {
@@ -451,7 +438,6 @@ export function AriaPreviewPage() {
             </div>
           </div>
         </section>);
-  const isPaidVisitModal = isLiveLead && leadModalSource === PAID_VISIT_MODAL_SOURCE;
   const upperLeadReviews = <Reviews variant="lead" reviewGroup="upper" />;
   const visitFormSection = (<section id="aria-first-visit-form" className="relative overflow-hidden bg-card py-10 sm:py-14">
           <SectionAmbientPaws />
@@ -559,7 +545,7 @@ export function AriaPreviewPage() {
           </div>
         </section>);
   const puppyChecker = <AriaPuppyChecker compactFrame={isLiveLead} intro={isLiveLead ? <PuppyCheckerCallout /> : undefined} onInterest={(details) => openPuppyContact(details)} onInfo={(details) => openPuppyContact(details, true)} />;
-  const paidVisitForm = <div id="lead-friendship-form" data-paid-single-visit hidden={!paidHeroFormOpen} className="scroll-mt-24 bg-[#fff4df] pb-10 pt-5 sm:pb-14">
+  const paidVisitForm = <div id="lead-friendship-form" data-paid-single-visit className="scroll-mt-24 bg-[#fff4df] pb-10 pt-5 sm:pb-14">
     <div id="aria-first-visit-form" className="scroll-mt-24">
       <section id="aria-hero-form" tabIndex={-1} data-paid-hero-inline className="relative z-10 scroll-mt-24 px-4 focus:outline-none">
         <MontyContact placement="paid-hero" />
@@ -585,15 +571,18 @@ export function AriaPreviewPage() {
         <div data-paid-visit-stages className="mt-4 grid gap-2 sm:grid-cols-3 sm:gap-3">
           <div className="rounded-2xl border border-white/25 bg-white/10 p-3"><h4 className="font-display font-extrabold">Zoznámime sa</h4><p className="mt-1 text-sm leading-relaxed">Ukážeme vám priestory a psíka postupne zoznámime s kolektívom.</p></div>
           <div className="rounded-2xl border border-white/25 bg-white/10 p-3"><h4 className="font-display font-extrabold">Dáme mu čas</h4><p className="mt-1 text-sm leading-relaxed">Ak je neistý, <strong>môžeme skúsiť ďalšiu návštevu</strong>. Prispôsobíme tempo tomu, ako si zvyká na kolektív a na krátky čas bez vás.</p></div>
+          <div className="rounded-2xl border border-white/25 bg-white/10 p-3"><h4 className="font-display font-extrabold">Dohodneme ďalší postup</h4><p className="mt-1 text-sm leading-relaxed">Ak mu škôlka sadne, ukážeme vám, ako si rezervovať prvý deň.</p></div>
+        </div>
           <p data-paid-visit-safety className="visit-safety-note">
           <strong>Bezpečnosť v škôlke.</strong> Ak psík prejaví známky agresie, pre bezpečnosť psíkov a opatrovateľov ho nemôžeme prijať.
         </p>
-          <div className="rounded-2xl border border-white/25 bg-white/10 p-3"><h4 className="font-display font-extrabold">Dohodneme ďalší postup</h4><p className="mt-1 text-sm leading-relaxed">Ak mu škôlka sadne, ukážeme vám, ako si rezervovať prvý deň.</p></div>
-        </div>
+
         <div data-paid-visit-actions className="mx-auto mt-4 flex max-w-xl items-stretch justify-center gap-2">
-          <button ref={paidVisitTrigger} type="button" className="hero-cta-primary font-display font-bold" data-paid-visit-modal-trigger aria-haspopup="dialog" onClick={openPaidVisitModal}>Dohodnite si návštevu</button>
-          <a data-paid-visit-call href={`tel:${PHONE}`} onClick={() => trackVisitFormEvent("call_click", "inline", PAID_VISIT_MODAL_SOURCE)}
-            className="inline-flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-full border border-white/70 px-2.5 text-center font-display text-xs font-bold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white sm:px-4 sm:text-sm">Zavolajte nám</a>
+          <a href="#aria-first-visit-form" className="hero-cta-primary font-display font-bold" data-paid-visit-inline-trigger onClick={(event) => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            goToPaidForm(PAID_VISIT_INLINE_SOURCE, PAID_VISIT_TITLE, PAID_VISIT_INLINE_SOURCE);
+          }}>{PAID_VISIT_TITLE}</a>
         </div>
         <p className="mt-3 text-center text-sm"><a data-paid-home-visit-link href="/#priebeh-uvodnej-navstevy" className="font-semibold text-cream underline underline-offset-4">Ako prebieha úvodná návšteva podrobne</a></p>
       </div>
@@ -682,7 +671,7 @@ export function AriaPreviewPage() {
               </div>}
               {isLiveLead && <div data-lead-hero-action className="mx-auto w-full max-w-[320px]">
                 <a className="hero-cta-primary flex w-full items-center justify-center font-display font-bold" data-paid-hero-form-jump
-                  href="#aria-hero-form" aria-controls="aria-hero-form" aria-expanded={paidHeroFormOpen} onClick={(event) => {
+                  href="#aria-hero-form" aria-controls="aria-hero-form" onClick={(event) => {
                     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
                     event.preventDefault();
                     goToPaidForm("lead_landing_hero_form_jump", "Dohodnite si úvodnú návštevu");
@@ -716,11 +705,11 @@ export function AriaPreviewPage() {
         </section>
 
         {isLiveLead ? <>
-          {paidVisitForm}
           <div data-paid-hero-reviews>{upperLeadReviews}</div>
           {pricingSection}
           <Reviews variant="after-pricing" reviewGroup="lower" />
           {paidEnrollment}
+          {paidVisitForm}
           {caretakersSection}
           {benefitsSection}
           {conditionsSection}
@@ -769,11 +758,10 @@ export function AriaPreviewPage() {
         paidLeadInterest={isLiveLead && leadModalSource === "lead_landing_aria_interest"}
         open={leadModalOpen}
         onOpenChange={setLeadModalOpen}
-        title={isPaidVisitModal ? PAID_VISIT_TITLE : isLiveLead ? FIRST_VISIT_HEADING : INQUIRY_TITLE}
-        subtitle={isPaidVisitModal ? "Nechajte nám na seba kontakt. Ozveme sa vám a dohodneme si termín." : isLiveLead ? FIRST_VISIT_SUBHEADING : INQUIRY_SUBTITLE}
-        {...(isPaidVisitModal ? { returnFocusRef: paidVisitTrigger, aboveCookieNotice: true } : {})}
+        title={isLiveLead ? FIRST_VISIT_HEADING : INQUIRY_TITLE}
+        subtitle={isLiveLead ? FIRST_VISIT_SUBHEADING : INQUIRY_SUBTITLE}
       >
-        <LeadStepForm key={leadModalSource} questionInHeading ariaPreview={!isPaidVisitModal} compact={isPaidVisitModal || isLiveLead && leadModalSource === "lead_landing_aria_interest"} trackingSource={leadModalSource} surface={isPaidVisitModal ? "nav_modal" : "inline"} presetInterest={ariaPreset} puppyCheck={puppyCheck} />
+        <LeadStepForm key={leadModalSource} questionInHeading ariaPreview compact={isLiveLead && leadModalSource === "lead_landing_aria_interest"} trackingSource={leadModalSource} surface="inline" presetInterest={ariaPreset} puppyCheck={puppyCheck} />
       </FormDialog>
     </div>
   );

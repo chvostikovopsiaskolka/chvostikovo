@@ -1,60 +1,65 @@
 {
   "version": 2,
-  "base": "87f3f54c3b39d146b253cc973a9e782512046889",
-  "fingerprint": "5a89a2ea13e484f088b56853d6a1edea9600401d924871eaf80cff8fc6f5aa0e",
+  "base": "d34a6b2c76cc818faccaaafa08b307fee5d1a592",
+  "fingerprint": "6ef28b8a1b5a7e6165bddba5a8a1a3a49595daac1d17fe74292cfe49c6fb431e",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Full runtime and form validation for product catalog, both product detail routes and shared Home product listing and FormDialog. SEO indexability stays covered. Fresh check-seo-indexability.cjs passes including the approved EUR18 medium Target in Product offers and the existing sitemap/canonical/lead noindex checks.",
+  "scopeEvidence": "Candidate changes the lead layout, mobile Aria and CTA target; full browser and form checks remain required.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
-    "snapshotSha": "dcc37d8d0f04353818fd5ee66515accdc535c65c",
+    "snapshotSha": "0181f74f52965de8d46f75c56cbd106dc991d85d",
     "route": "no_route",
     "applied": [
       {
-        "reference": "01-Chvostikovo/13-Web-PWA-testy-a-rollbacky.md and QA-SCOPE-01",
-        "decision": "Retain shared privacy and synthetic submit guarantees, confirm public compact navigation and forms. Exact full required checks are preserved."
+        "reference": "QA-SCOPE-01 and repository AGENTS.md",
+        "decision": "Retain the complete browser and form controls for paid route interaction and CSS changes."
       }
     ],
-    "fallbackReason": "Hive Mind returned an ambiguous target for products with shared components; canonical Chvostikovo web contract and exact Git adapter were applied."
+    "fallbackReason": "Hive Mind returned no canonical route; inspected current project contract and exact affected assertions."
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
       "status": "updated",
-      "approvedContract": "Both product pages and the catalog reuse compact navigation, preserve mobile navigation, show first price and button immediately, and use the existing enquiry wizard with product-specific controls.",
+      "approvedContract": "One Monty enquiry after the last first-visit stage, single CTA, phone link and zero greeting overlap.",
       "securityPreserved": true,
-      "evidence": "Build and TypeScript pass for exact reconciled content; current fixture exercises visual geometry, wizard and navigation in browser, without real submissions.",
+      "evidence": "Inspected affected first-paint, enquiry, conversion preflight, and visual assertions. Existing request interception and unpaid synthetic workflow remain. Also audited review-order and launcher lifecycle assertions, including navigation, one enquiry, focus suppression and both viewport states.",
       "assertions": [
         {
-          "scenario": "Product and navigation geometry",
-          "before": "Header on top, older higher cards and price action order.",
-          "after": "Desktop side menu, mobile bottom menu, compact first fold and price on left."
+          "scenario": "Placement and focus",
+          "before": "Hidden hero form and separate modal and phone CTA.",
+          "after": "One inline form after visit with Monty and phone; both CTAs jump to it."
         },
         {
-          "scenario": "Product options and enquiries",
-          "before": "Target was 20 EUR by default and enquiry below articles; previous stand colors.",
-          "after": "Medium Target 18 EUR and first, open enquiry before articles, updated stand choices and matching lowercase copy; progress, consent and payload retained."
+          "scenario": "Safety and Aria",
+          "before": "Safety between cards; hard-coded greeting tail offset.",
+          "after": "Safety after all cards; verify tail does not overlay greeting glyph."
         },
         {
-          "scenario": "Gallery content edges and mobile Conditions",
-          "before": "Gallery used viewport edges with the legacy header; Conditions appeared directly in old dock.",
-          "after": "Gallery begins at desktop rail and still ends at viewport edge; mobile remains edge-to-edge and the shared More menu exposes the Conditions anchor."
+          "scenario": "Review and Monty section order",
+          "before": "The lower reviews checks expect the team section immediately after the visit section.",
+          "after": "Require the unique Monty section between introductory visit and team; keep the order of every surrounding section."
+        },
+        {
+          "scenario": "Aria beyond the mobile Hero",
+          "before": "A form inside the Hero could influence the position threshold for compact mode.",
+          "after": "The relocated standalone Monty form does not control the Hero threshold; keep compact portrait available below the Hero and full pricing greeting in the Hero."
         }
       ],
       "retained": [
-        "Native form progression, mandatory privacy choice, synthetic-only submissions, original galleries and retired checkout redirects."
+        "Marketing/consent checks, existing conversion assertions, form fields and prices."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Browser contexts isolate storage; synthetic product requests are intercepted."
+        "evidence": "Existing browser contexts and synthetic request fixtures remain."
       },
-      "digest": "931bf245daff6da97df755ae8eb058b0c6f13e6abc15dbf65fa0dfa7d9d74bba"
+      "digest": "b3abfd2b0223ca1c6f2000c99397b1ea0914b98124dd50bcb4dbf97f0e177e91"
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "status": "current",
-      "evidence": "Shared form and styles select full; do not broaden narrow scope.",
+      "evidence": "Existing safety tests passed, including fail-closed selector and historical order proofs.",
       "digest": "0937b614fab6db1d6d06279f771f741ac02f7b7a0762cba847b97fb6e3b63fa6"
     }
   ]

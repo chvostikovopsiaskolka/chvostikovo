@@ -126,8 +126,9 @@ export function AriaLeadAssistant({
     if (!leadChat || (compactPricingLauncher && !minimizeOutsideHero) || hidden) return;
     const hero = document.querySelector<HTMLElement>("main > section.hero-safe-top");
     if (!hero) return;
+    // A standalone visit form later on the page must not extend the Hero launcher zone.
     const paidForm = minimizeOutsideHero
-      ? hero.parentElement?.querySelector<HTMLElement>("[data-paid-hero-inline]") ?? null
+      ? hero.parentElement?.querySelector<HTMLElement>("[data-paid-hero-inline]:not([data-paid-single-visit] [data-paid-hero-inline])") ?? null
       : null;
     let frame = 0;
     const update = () => {
