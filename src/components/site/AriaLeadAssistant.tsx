@@ -713,7 +713,7 @@ export function AriaLeadAssistant({
                       <>
                         <p data-aria-bubble-greeting className="rounded-[14px_14px_14px_5px] bg-white/90 px-2 py-1.5 font-display font-medium text-[#26322b] shadow-sm">
                           {priceOnlyLauncher && <svg data-aria-greeting-tail aria-hidden="true" focusable="false" viewBox="0 0 16 10" preserveAspectRatio="none">
-                            <path d="M16 0 C12 1 11 4 7 6 C4 7.5 2 8 0 8.5 C4 9.5 8 9.3 11 8 C13 7 15 5.5 16 4.5 Z" fill="currentColor" />
+                            <path d="M16 0 C13 1 13 4 11 6 C10 7.5 9 8 8 8.5 C10.4 9.2 12.6 8.7 14 7.1 C15 6 15.6 5.2 16 4.5 Z" fill="currentColor" />
                           </svg>}
                           {refinedBubbles ? <>Ahoj, <strong className="font-bold">opýtaj sa</strong> ma, čo ťa <strong className="font-bold">zaujíma o škôlke</strong>.</> :
                             <>Ahoj, volám sa <strong className="font-extrabold text-coral-dark">Aria.</strong>
@@ -723,8 +723,8 @@ export function AriaLeadAssistant({
                           <button type="button" data-aria-bubble-question="pricing" onClick={() => openChat("pricing")}
                             className="min-h-11 min-w-0 rounded-xl border border-[#b82e7f]/25 bg-white/85 px-1 py-1 text-center font-display text-[11px] font-bold leading-tight text-[#26322b] shadow-sm hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#9e336f] sm:text-xs">
                             {refinedBubbles ? <span data-aria-price-label>{ARIA_QUESTION_LABELS.pricing}{priceOnlyLauncher && <svg data-aria-price-tail aria-hidden="true" focusable="false" viewBox="0 0 16 10" preserveAspectRatio="none">
-                              <path d="M0 0 C4 1 5 4 9 6 C12 7.5 14 8 16 8.5 C12 9.5 8 9.3 5 8 C3 7 1 5.5 0 4.5 Z" fill="var(--paid-price-fill)" />
-                              <path d="M0 0 C4 1 5 4 9 6 C12 7.5 14 8 16 8.5 C12 9.5 8 9.3 5 8 C3 7 1 5.5 0 4.5" fill="none" stroke="var(--paid-price-outline)" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" />
+                              <path d="M2.5 0.6 C5 1.8 6 4.2 9 6 C12 7.5 14 8 16 8.5 C12 9.5 8 9.3 5 8 C3.8 7.4 3.2 6.7 2.5 6.1 L0 5 L0 0 Z" fill="var(--paid-price-fill)" />
+                              <path d="M2.5 0.6 C5 1.8 6 4.2 9 6 C12 7.5 14 8 16 8.5 C12 9.5 8 9.3 5 8 C3.8 7.4 3.2 6.7 2.5 6.1" fill="none" stroke="var(--paid-price-outline)" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" />
                             </svg>}</span> : ARIA_QUESTION_LABELS.pricing}
                           </button>
                           {!priceOnlyLauncher && (!compactPricingLauncher || desktopRequirements) && (!desktopRequirements && pastLeadHero ? (
