@@ -11,6 +11,7 @@ import rest from "@/assets/care-supervision-original.webp";
 import careGroup from "@/assets/home-care-group-cutout.webp";
 import careIndividual from "@/assets/home-care-individual-cutout.webp";
 import careContact from "@/assets/home-care-contact-cutout.webp";
+import careHealth from "@/assets/daycare-intro-campaign.webp";
 import "./home-daycare-sections.css";
 
 type Language = "sk" | "en";
@@ -34,6 +35,7 @@ const copy = {
       ["Dohliadame na hru v skupine", <>Sme pri psíkoch a sledujeme, či si hru všetci užívajú. Keď je príliš divoká alebo vidíme napätie, <strong>včas ju prerušíme</strong>, aby neprerástla do konfliktu.</>],
       ["Venujeme sa každému psíkovi", <>Ak sa psík nechce zapojiť do spoločnej hry, <strong>dáme mu priestor</strong> a venujeme sa mu aj individuálne.</>],
       ["Sme s vami v kontakte", <>Počas dňa na vášho psíka dávame pozor. Ak sa niečo stane alebo si všimneme niečo nezvyčajné, <strong>hneď vám zavoláme</strong>.</>],
+      ["Dbáme aj na zdravie", <>Ak má váš psík <strong>alergiu, chronické ochorenie alebo iné zdravotné obmedzenie</strong>, povedzte nám o tom ešte pred prvým dňom. Zapíšeme si to do jeho preukazu, aby sme vedeli, ktoré maškrty mu môžeme ponúknuť a na čo si počas dňa dať pozor.</>],
     ],
     day: "Ako vyzerá deň v psej škôlke?",
     daySteps: [
@@ -66,6 +68,7 @@ const copy = {
       ["We supervise group play", <>We watch how the dogs play and <strong>step in if it gets too boisterous</strong>.</>],
       ["We give each dog individual attention", <>If your dog doesn’t feel like joining in, <strong>we give them space</strong> and spend time with them one to one.</>],
       ["We keep in touch with you", <>If your dog seems unwell or we notice anything unusual, <strong>we’ll let you know</strong>.</>],
+      ["We look after your dog’s health", <>If your dog has <strong>allergies, a chronic condition or any other health needs</strong>, please tell us before their first day. We note it in their dog profile so we know which treats are suitable and what to watch for during the day.</>],
     ],
     day: "What does a day at dog daycare look like?",
     daySteps: [
@@ -91,6 +94,7 @@ const carePhotos = [
   { src: careGroup, alt: { sk: "Tri hnedé psíky sediace vedľa seba v škôlke", en: "Three brown dogs sitting side by side at daycare" }, width: 620, height: 424 },
   { src: careIndividual, alt: { sk: "Strakatý psík sa pozerá do fotoaparátu", en: "A spotted dog looking at the camera" }, width: 362, height: 480 },
   { src: careContact, alt: { sk: "Psíky oddychujú spolu v pelechu", en: "Dogs resting together in a dog bed" }, width: 525, height: 480 },
+  { src: careHealth, alt: { sk: "Tri psíky v škôlke", en: "Three dogs at daycare" }, width: 452, height: 550 },
 ] as const;
 
 export function HomeEnrollment({ language = "sk" }: { language?: Language }) {
@@ -138,7 +142,7 @@ export function HomeDaycareCare({ language = "sk" }: { language?: Language }) {
       <ul className="home-care-points mt-7 list-none p-0" role="list">
         {t.careSteps.map(([heading, body], i) => {
           const photo = carePhotos[i]!;
-          return <li key={heading}>
+          return <li key={heading} data-home-care-health={i === 3 || undefined}>
             <img data-home-care-photo src={photo.src} width={photo.width} height={photo.height} alt={photo.alt[language]} loading="lazy" decoding="async" />
             <div>
               <h3 className="font-display font-bold text-forest"><DaycareCheck />{heading}</h3>

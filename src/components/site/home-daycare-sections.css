@@ -40,7 +40,7 @@
   .home-enrollment-paw-pair:nth-child(2) { inset:17px 26% auto auto; }
   .home-enrollment-paw-pair:nth-child(3) { inset:31px 36% auto auto; }
   .home-enrollment-paw-pair:nth-child(4) { inset:45px 46% auto auto; }
-  .home-care-points { grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.3rem; }
+  .home-care-points { grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.3rem; }
   .daycare-day-timeline > li { display:grid; grid-template-columns:minmax(0,1fr) minmax(155px,26%); column-gap:1.3rem; }
   .daycare-day-time,.daycare-day-timeline h3,.daycare-day-copy { grid-column:1; }
   .daycare-day-copy { margin-block-start:.4rem; }
@@ -65,7 +65,7 @@
 [data-home-care-points] li:first-child [data-home-care-photo] {
   filter:saturate(.88) brightness(1.03);
 }
-[data-home-care-points] li:last-child [data-home-care-photo] { filter:brightness(1.14); }
+[data-home-care-points] li:nth-child(3) [data-home-care-photo] { filter:brightness(1.14); }
 [data-home-care-points] h3 {
   display:flex;
   align-items:center;
@@ -88,4 +88,8 @@
 }
 @media (min-width:768px) {
   [data-home-care-points] .home-care-points > li { grid-template-rows:150px auto; }
+}
+@media (min-width:1024px) {
+  [data-home-visit-details] .home-enrollment-visit > [data-home-visit-safety] { grid-column:1 / -1; grid-row:2; }
+  [data-home-care-points] .home-care-points { grid-template-columns:repeat(4,minmax(0,1fr)); }
 }
