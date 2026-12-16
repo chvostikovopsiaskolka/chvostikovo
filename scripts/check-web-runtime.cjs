@@ -1710,9 +1710,9 @@ async function assertFirstVisitJourney(browser, engine) {
         }
       }
       if(en){
-        const priceFaq=page.locator('#faq').getByRole('button',{name:'How much does daycare cost, and should I book in advance?',exact:true});
+        const priceFaq=page.locator('#faq').getByRole('button',{name:'How much does a day at dog daycare cost?',exact:true});
         await centerFixtureControl(priceFaq);await priceFaq.click();
-        const value=await priceFaq.locator('..').textContent();
+        const value=await priceFaq.locator('../..').textContent();
         if(!['25 €','200 €','10-visit pass'].every(text=>value.includes(text))||/from the first visit|pass is valid|pass expiry|pass validity/i.test(value))throw Error('English pricing FAQ must show prices without publishing internal pass expiry');
       }
       console.log('PASS first-visit inline and admission modal '+engine+' '+route+' '+width);
@@ -1802,7 +1802,7 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
   }),expected);
   if(structure.order.filter(id=>expected.order.includes(id)).join('|')!==expected.order.join('|')||
     await page.locator('section.hero-safe-top [data-lead-step-form]').count()||
-    structure.faq.join('|')!=='eligibility|supervision|first-visit|first-group|taxi|puppies'||structure.forms!==1||structure.benefits!==3||structure.requirements!==5||
+    structure.faq.join('|')!=='eligibility|supervision|first-visit|pricing|taxi|puppies'||structure.forms!==1||structure.benefits!==3||structure.requirements!==5||
     structure.carousel!==1||!structure.compactJourney||!structure.singleBelowVisit||!structure.health||structure.mapLinks.length<2||structure.mapLinks.some(link=>link!==expected.MAP_LINK)||structure.robots!=='noindex, follow'||!structure.separated||structure.daily!=='20 € / deň'||
     structure.single.includes('10 vstupov')||/pondelok|7:00|4 mesiacov/i.test(structure.single)||!structure.pricingHoursAbsent||!/Škôlka na rezerváciu\s+Pondelok\s*[–-]\s*piatok\s+7:00\s*[–-]\s*17:00/i.test(structure.contactHours))throw new Error('Campaign content structure: '+JSON.stringify(structure));
   const arrival=page.locator('footer [data-daycare-arrival-map]');
@@ -1944,11 +1944,11 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
   }
   if(await page.locator('[data-lead-faq-cta]').count()||!await page.locator('#lead-requirements [data-admission-actions] button').count())throw Error('Only the redundant information action may be removed');
   await page.setViewportSize({width:390,height:844});
-  await centerFixtureControl(page.locator('[data-lead-faq="first-visit"] > button'));
-  await page.locator('[data-lead-faq="first-visit"] > button').click();
+  await centerFixtureControl(page.locator('[data-lead-faq="first-visit"] > h3 > button'));
+  await page.locator('[data-lead-faq="first-visit"] > h3 > button').click();
   if(await page.locator('[data-lead-faq="first-visit"] a').getAttribute('href')!=='#lead-first-visit'||!await page.locator('[data-lead-faq="first-visit"] p strong').count())throw new Error('Missing first visit detail anchor');
-  await centerFixtureControl(page.locator('[data-lead-faq="puppies"] > button'));
-  await page.locator('[data-lead-faq="puppies"] > button').click();
+  await centerFixtureControl(page.locator('[data-lead-faq="puppies"] > h3 > button'));
+  await page.locator('[data-lead-faq="puppies"] > h3 > button').click();
   const puppyLink=page.locator('[data-lead-faq="puppies"] a');
   if(await puppyLink.getAttribute('href')!=='/psia-skolka-pre-steniatka/#aria-puppy-check'||
      !await puppyLink.evaluate(el=>el.getBoundingClientRect().width>=el.parentElement.getBoundingClientRect().width-50))
@@ -7905,8 +7905,10 @@ async function assertReviewCandidate(browser,engine){
             if (await careToggle.count() !== 1 || await productPage.locator('#starostlivost').getByRole('button', { name: /Ako dbáme na bezpečnosť|Hrajú sa psíkovia/ }).count()) {
               throw new Error('Safety and daily-rhythm FAQ must live in the single homepage FAQ, not Care');
             }
+            const closedAnswer = careToggle.locator('xpath=../..').locator('[data-faq-answer]');
+            if (!(await closedAnswer.textContent()).includes('neustálym dohľadom') || await closedAnswer.isVisible()) throw new Error('Closed FAQ answer missing from HTML or unexpectedly visible');
             await careToggle.click();
-            const careFaq = careToggle.locator('xpath=..');
+            const careFaq = careToggle.locator('xpath=../..');
             if (await careToggle.getAttribute('aria-expanded') !== 'true' ||
                 !(await careFaq.getByText('neustálym dohľadom', { exact: false }).count())) {
               throw new Error('Consolidated safety FAQ must open with its detailed answer');
@@ -7916,28 +7918,31 @@ async function assertReviewCandidate(browser,engine){
             if (!faqBox || !faqLayout || Math.abs(faqBox.width - (faqLayout.width - 32)) > 4) {
               throw new Error('Consolidated FAQ should span its content width');
             }
-            if (await careFaq.getByRole('heading', { name: 'Ako zabezpečujete bezpečnosť psíkov v škôlke?' }).count()) throw new Error('FAQ repeats a second heading inside its answer');
+            if (await careFaq.getByRole('heading', { name: 'Ako zabezpečujete bezpečnosť psíkov v škôlke?' }).count() !== 1) throw new Error('FAQ repeats a second heading inside its answer');
             if (!await careFaq.getByText('Bezpečnosť začína už vstupnou návštevou.', { exact: false }).count()) {
               throw new Error('Safety FAQ answer missing after consolidation');
             }
             await careToggle.click();
             const eligibilityToggle = productPage.locator('#faq').getByRole('button', { name: 'Pre koho je škôlka určená?', exact: true });
             await eligibilityToggle.click();
-            if (await eligibilityToggle.getAttribute('aria-expanded') !== 'true' || !(await eligibilityToggle.locator('xpath=..').locator('p').count())) throw new Error('Eligibility FAQ must retain its answer');
+            if (await eligibilityToggle.getAttribute('aria-expanded') !== 'true' || !(await eligibilityToggle.locator('xpath=../..').locator('p').count())) throw new Error('Eligibility FAQ must retain its answer');
             await eligibilityToggle.click();
             for (const [name, phrases] of [
-              ['Aký je cenník a treba si rezervovať miesto vopred?', ['25 €','200 €','10 vstupov','do nedele 20:00','deň vopred do 19:00']],
-              ['Aké sú otváracie hodiny a ponúkate aj odvoz?', ['7:00 do 17:00','5 € za jednu jazdu']],
+              ['Koľko stojí deň v psej škôlke?', ['25 €','200 €','10 vstupov']],
+              ['Ako si rezervujem miesto v škôlke?', ['do nedele 20:00']],
+              ['Kedy môžem psíka priviesť a vyzdvihnúť?', ['od 7:00 do 8:30','od 14:00 do 17:00']],
+              ['Ako funguje psí taxík?', ['5 € za jednu jazdu','10 €']],
+              ['Musí psík chodiť do škôlky každý týždeň?', ['Nemusí.','ideálne v rovnaký deň','len permanentky']],
               ['Zabezpečujete aj stravu?', ['stravu nepodávame']],
             ]) {
               const item=productPage.locator('#faq').getByRole('button',{name,exact:true});
               await item.click();
-              const answer=await item.locator('xpath=..').innerText();
+              const answer=await item.locator('xpath=../..').innerText();
               if(!phrases.every(p=>answer.includes(p))) throw new Error('Missing practical FAQ content: '+name);
-              if(!await item.locator('xpath=..').locator('p strong').count()) throw new Error('FAQ must highlight essential facts: '+name);
-              if(name.startsWith('Aký je cenník')) {
+              if(!await item.locator('xpath=../..').locator('p strong').count()) throw new Error('FAQ must highlight essential facts: '+name);
+              if(name.startsWith('Koľko stojí deň')) {
                 if(/od prvého vstupu|permanentka platí|platnosť permanentky/i.test(answer)) throw new Error('Slovak pricing FAQ must not publish internal pass expiry');
-                if(!await item.locator('xpath=..').locator('a[href="/#cennik"]').isVisible()) throw new Error('Missing pricing link');
+                if(!await item.locator('xpath=../..').locator('a[href="/#cennik"]').isVisible()) throw new Error('Missing pricing link');
               }
               await item.click();
             }
@@ -8222,7 +8227,7 @@ async function assertReviewCandidate(browser,engine){
             await productPage.locator('#faq [data-home-faq-contact]').waitFor({state:'visible'});
             if(productPage.url()!==new URL('/#faq',base).href)
               throw new Error('FAQ redirect reached an unexpected URL: '+productPage.url());
-            if(await productPage.locator('#faq button[aria-expanded]').count()!==9) throw new Error('FAQ redirect did not land on consolidated home content');
+            if(await productPage.locator('#faq button[aria-expanded]').count()!==13) throw new Error('FAQ redirect did not land on consolidated home content');
             results.push({engine, restricted:false, route:'product-inquiries-' + width, status:'PASS'});
             console.log('PASS product inquiries and retired shop redirects ' + engine + ' ' + width);
           } catch (error) {

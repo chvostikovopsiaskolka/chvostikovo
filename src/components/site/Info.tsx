@@ -402,9 +402,10 @@ export function FaqList({ items, source, homeLayout = false, campaign = false, l
     <div className="mt-8 space-y-3">
       {items.map((f, i) => (
         <div key={f.q} data-lead-faq={campaign ? f.id : undefined} className="overflow-hidden rounded-[2rem] bg-card shadow-card">
-          <button
+          <h3 className="m-0"><button
             type="button"
             aria-expanded={open === i}
+            aria-controls={`faq-${source}-${f.trackingId ?? f.id ?? i}`}
             onClick={() => {
               if (!campaign && open !== i) void trackCookielessInteraction("explore_daycare", `faq_${source}_${f.trackingId ?? i + 1}`, language);
               setOpen(open === i ? null : i);
@@ -415,11 +416,11 @@ export function FaqList({ items, source, homeLayout = false, campaign = false, l
             <span className="flex shrink-0 items-center justify-center text-coral">
               {open === i ? <Minus className="size-5" /> : <Plus className="size-5" />}
             </span>
-          </button>
-          {open === i && (
-            <div className="px-5 pb-5 text-left text-[0.95rem] leading-relaxed text-forest/80 sm:px-6 sm:pb-6">
+          </button></h3>
+            <div id={`faq-${source}-${f.trackingId ?? f.id ?? i}`} hidden={open !== i} data-faq-answer className="px-5 pb-5 text-left text-[0.95rem] leading-relaxed text-forest/80 sm:px-6 sm:pb-6">
               <FaqAnswer question={f.q} answer={f.a} />
-              {f.q === DAYCARE_LOCATION_QUESTION && <a href={MAP_LINK} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-11 items-center font-semibold text-coral-dark underline underline-offset-2">Otvoriť v Google Maps</a>}
+              {(f.q === DAYCARE_LOCATION_QUESTION || f.trackingId === 12) && <a href={MAP_LINK} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-11 items-center font-semibold text-coral-dark underline underline-offset-2">{language === "en" ? "Open in Google Maps" : "Otvoriť v Google Maps"}</a>}
+              {f.trackingId === 16 && <a className="mt-3 inline-block underline underline-offset-4" href={language === "en" ? "#requirements" : "#podmienky"}>{language === "en" ? "See admission requirements" : "Pozrite si podmienky prijatia"}</a>}
               {campaign && f.href && <a href={f.href} className={"mt-4 inline-flex min-h-11 items-center justify-center text-center font-semibold " + (f.id === "puppies" ? "btn-coral w-full px-4 py-3" : "text-coral-dark underline underline-offset-2")}>{f.linkLabel}</a>}
               {homeLayout && language === "en" && f.trackingId === 6 && (
                 <a href="#aria-puppy-check" onClick={() => void trackCookielessInteraction("explore_daycare", "home_requirements_puppy_checker", language)} className="btn-coral mt-4 flex w-fit min-h-11 items-center justify-center px-5 py-3 text-center text-sm font-bold text-white">Check puppy readiness</a>
@@ -432,7 +433,7 @@ export function FaqList({ items, source, homeLayout = false, campaign = false, l
                   Viac o psej škôlke pre šteniatka →
                 </a>
               )}
-              {(f.q === "Aký je cenník služieb?" || f.q === HOME_PRICE_QUESTION || language === "en" && f.trackingId === 8) && (
+              {!campaign && (f.q === "Aký je cenník služieb?" || f.q === HOME_PRICE_QUESTION || language === "en" && f.trackingId === 8) && (
                 <a
                   href={language === "en" ? "#pricing" : "/#cennik"}
                   className="mt-4 inline-flex font-display text-sm font-semibold text-coral underline-offset-4 hover:underline"
@@ -441,7 +442,6 @@ export function FaqList({ items, source, homeLayout = false, campaign = false, l
                 </a>
               )}
             </div>
-          )}
         </div>
       ))}
     </div>

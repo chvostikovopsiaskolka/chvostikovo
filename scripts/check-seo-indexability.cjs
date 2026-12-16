@@ -90,7 +90,7 @@ const faqHtml = fs.readFileSync("dist/client/caste-otazky/index.html", "utf8");
 assert(/http-equiv="refresh"/i.test(faqHtml) && faqHtml.includes("0;url=/#faq"), "FAQ alias must statically redirect to the homepage FAQ");
 assert(faqHtml.includes('content="noindex, follow"') && /<link[^>]*rel="canonical"[^>]*href="https:\/\/chvostikovo\.sk\/"|<link[^>]*href="https:\/\/chvostikovo\.sk\/"[^>]*rel="canonical"/.test(faqHtml), "FAQ alias must be noindex with home canonical");
 assert(!faqHtml.includes('"@type":"FAQPage"'), "Retired alias must not have duplicate FAQ schema");
-assert(homeHtml.includes("FAQPage") && homeHtml.includes("Aký je cenník a treba si rezervovať miesto vopred?") && homeHtml.includes("Aké sú otváracie hodiny a ponúkate aj odvoz?"), "Home must contain the consolidated FAQ");
+assert(homeHtml.includes("FAQPage") && homeHtml.includes("Koľko stojí deň v psej škôlke?") && homeHtml.includes("Kedy môžem psíka priviesť a vyzdvihnúť?"), "Home must contain the consolidated FAQ");
 assert(!homeHtml.includes('href="/caste-otazky"') && !homeHtml.includes("Viac častých otázok"), "No link to retired FAQ from home");
 console.log("[seo] PASS: consolidated FAQ, old URL noindex + instant redirect and no sitemap entry");
 
@@ -328,9 +328,19 @@ assert(homePricing.includes('aria-labelledby="home-pricing-title"') &&
 const homeSchemas = [...homeHtml.matchAll(/<script[^>]+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gu)]
   .map(([, json]) => JSON.parse(json));
 const pricingFaq = homeSchemas.find(schema => schema["@type"] === "FAQPage")?.mainEntity
-  .find(question => question.name === "Aký je cenník a treba si rezervovať miesto vopred?");
+  .find(question => question.name === "Koľko stojí deň v psej škôlke?");
 assert(["25 €", "200 €", "10 vstupov", "20 € za deň", "Úvodná návšteva je bezplatná."].every(
   fact => pricingFaq?.acceptedAnswer?.text.includes(fact)), "FAQ schema must keep exact public pricing and free introductory visit");
+
+for (const [html, question, answer] of [
+  [homeHtml, 'Musí psík chodiť do škôlky každý týždeň?', 'Môže prísť raz za mesiac'],
+  [enHome, 'Does my dog have to attend daycare every week?', 'They can come once a month'],
+]) {
+  const section = html.slice(html.indexOf('id="faq"'));
+  assert(/<h3[^>]*><button[^>]*aria-expanded="false"/u.test(section) && section.includes(question) &&
+    /<div[^>]*data-faq-answer[^>]*>[\s\S]*?<p/u.test(section) && section.includes(answer),
+    "FAQ headings and closed answers must be present in rendered HTML before interaction");
+}
 
 assert(/<html[^>]+lang="en"/.test(enHome) && enHome.includes("Dog daycare in Košice"), "English prerender content/language missing");
 assert(!enHome.includes('content="noindex'), "EN must stay indexable");
