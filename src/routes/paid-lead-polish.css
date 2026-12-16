@@ -188,8 +188,8 @@ body:has([data-paid-campaign-v2]) [data-aria-chat-lead] [data-aria-chat-requirem
   min-height:36px; padding:5px 11px; background:var(--paid-price-fill); color:#41253a; font-weight:600;
   box-shadow:inset 0 0 0 1px var(--paid-price-outline);
 }
-/* Keep the original thin tails but draw their geometry wholly outside the
-   text area, with only a one-pixel overlap at the side of each bubble. */
+/* Anchor the tails on the straight edge, not the transparent rounded corner.
+   A small overlap bridges antialiasing without reaching the label text. */
 [data-paid-campaign-v2].lead-brand-live [data-aria-price-only-launcher] :is([data-aria-bubble-greeting],[data-aria-price-label]) {
   position:relative;
 }
@@ -198,10 +198,17 @@ body:has([data-paid-campaign-v2]) [data-aria-chat-lead] [data-aria-chat-requirem
 }
 [data-paid-campaign-v2] :is([data-aria-greeting-tail],[data-aria-price-tail]) {
   position:absolute; inline-size:12px; block-size:8px;
-  inset-block-end:3px; pointer-events:none; overflow:hidden;
+  inset-block-end:6px; pointer-events:none; overflow:visible;
 }
-[data-paid-campaign-v2] [data-aria-greeting-tail] { inset-inline-end:calc(100% - 1px); color:#763654; }
-[data-paid-campaign-v2] [data-aria-price-tail] { inset-inline-start:calc(100% - 1px); }
+[data-paid-campaign-v2] [data-aria-greeting-tail] { inset-inline-end:calc(100% - 2px); color:#763654; }
+[data-paid-campaign-v2] [data-aria-price-tail] { inset-inline-start:calc(100% - 2px); }
+[data-paid-campaign-v2].lead-brand-live [data-aria-price-only-launcher] [data-aria-bubble-greeting] { border-end-start-radius:4px; }
+[data-paid-campaign-v2].lead-brand-live [data-aria-price-only-launcher] [data-aria-price-label] { border-end-end-radius:4px; }
+@media (max-width:1023px) {
+  [data-paid-campaign-v2].lead-brand-live [data-aria-price-only-launcher] [data-aria-bubble-question="pricing"]:has([data-aria-price-label]) {
+    padding-inline-end:7px;
+  }
+}
 [data-paid-campaign-v2] [data-aria-price-tail] path[stroke] { vector-effect:non-scaling-stroke; }
 [data-paid-campaign-v2] [data-paid-visit-safety] { margin-block-start:1rem; }
 [data-paid-campaign-v2] [data-lead-hero-pill] { box-shadow:0 2px 9px rgb(255 164 20 / 30%); }

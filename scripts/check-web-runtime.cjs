@@ -1913,7 +1913,12 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
           const tailsClear=[left,right].every(t=>[...greetingGlyphs,...priceGlyphs].every(g=>!intersects(t,g)));
           const size=innerWidth>=1024?18:12;
           const visibleTails=left.width===size&&right.width===size&&left.left>=0&&right.right<=innerWidth+1&&
-            Math.abs(left.right-greetingBounds.left)<=1.5&&Math.abs(right.left-label.right)<=1.5&&
+            Math.abs(left.right-greetingBounds.left-2)<=.5&&Math.abs(label.right-right.left-2)<=.5&&
+            (()=>{const shell=helloTail.closest('[data-aria-speech]').getBoundingClientRect();
+              return helloTail.querySelector('path').getBoundingClientRect().left>=shell.left+3&&right.right<=shell.right-3;
+            })()&&
+            greetingBounds.bottom-left.bottom>=5&&label.bottom-right.bottom>=5&&
+            parseFloat(getComputedStyle(greeting).borderBottomLeftRadius)===4&&parseFloat(css.borderBottomRightRadius)===4&&
             !intersects(right,greetingBounds)&&!intersects(left,label)&&
             getComputedStyle(greeting,'::after').content==='none'&&getComputedStyle(price,'::after').content==='none';
           const textFits=priceGlyphs.length>0&&priceGlyphs.every(rect=>rect.left>=label.left-1&&rect.right<=label.right+1);

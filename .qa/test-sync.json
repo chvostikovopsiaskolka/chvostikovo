@@ -1,46 +1,51 @@
 {
   "version": 2,
-  "base": "5c65ead8643bbea1b5afa7d1d81432050a58545e",
-  "fingerprint": "f8a368eca6e4e6e75d2c438fc6c61366d42bf9e6c5441fcbe30a2c9dfb329c43",
+  "base": "286895c53633d31f6020715d97aaa1c6169393cb",
+  "fingerprint": "b976ca7aeb96f9ca0ef2e36f9b177cbe3020ca26fc55a6116ba7ca0e40cbbbd4",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Project assertion-specific pre-push guard. Existing required web runtime and form tests remain in force, with no scope narrowing. Historical FAQ before/after and current navigation candidate checked.",
+  "scopeEvidence": "Shared Aria component plus campaign stylesheet and runtime fixture. Retain proven full fallback and required form protections.",
   "context": {
-    "source": "mcp",
+    "source": "github-fallback",
     "project": "chvostikovo",
     "snapshotSha": "8720806d0fb280aa54ef1f82e2b8a02430bb5baf",
-    "route": "QA-CI",
+    "route": "no_route",
+    "fallbackReason": "Used in-tree AGENTS.md release contract and current candidate assertions.",
     "applied": [
       {
-        "reference": "QA-SCOPE-01 / exact testSync",
-        "decision": "Use the merged core contract before writing Git and diagnose exact scenario expectations while retaining full coverage."
+        "reference": "QA-SCOPE-01 / AGENTS.md",
+        "decision": "Bind both tail checks to the exact candidate and keep Chromium/WebKit and existing form gates."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "status": "current",
-      "evidence": "No change to the executable browser suite or its required Chromium and WebKit checks.",
-      "digest": "6f9f81342c923ae0e4d20850d932ae3e234f5e015347d0abc0c2720207854cdf"
-    },
-    {
-      "path": "scripts/public-web-impact.test.cjs",
+      "digest": "864e58a37de444603ff741eaaa66cade3826fa0c73fe5db1b93b37771923345e",
       "status": "updated",
-      "approvedContract": "Candidate assertions for Monty order and FAQ location must agree with the new layout without weakening functional coverage.",
+      "evidence": "Replaced near-touch assumption with overlap and inward shell clearance checks. Existing label, color, outline and click target checks remain.",
+      "approvedContract": "Keep both campaign launcher tails attached and wholly clear of text and shell outline.",
       "securityPreserved": true,
-      "evidence": "Preserves default suite and adds isolated negative and positive checks. Verified 78/78 with pinned parser.",
       "assertions": [
         {
-          "scenario": "FAQ visible answer and Monty section order",
-          "before": "A candidate-bound receipt could be current despite a stale parent locator or stale adjacent section order.",
-          "after": "Pre-push rejects the affected stale scenario and preserves its corrected version on the exact candidate."
+          "scenario": "campaign compact Aria launcher",
+          "before": "Bounding boxes had at most one-pixel overlap at transparent rounded corners.",
+          "after": "Two-pixel overlap with a smaller solid corner and both painted tails inside the panel."
         }
       ],
       "retained": [
-        "Original route selection, form checks, full fallback and browser launch constraints."
+        "Original price text, fill, contrast, geometry, outline, greeting, minimized/chat and separate forms."
       ],
-      "digest": "5a4547877d0f84d2e2dd266933b08180310011e7c836edd3769e29434b790935"
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Existing isolated browser fixture exercises live-equivalent campaign without real submissions."
+      }
+    },
+    {
+      "path": "scripts/public-web-impact.test.cjs",
+      "digest": "5a4547877d0f84d2e2dd266933b08180310011e7c836edd3769e29434b790935",
+      "status": "current",
+      "evidence": "Existing candidate scope and assertion guard preserved. No selector edits."
     }
   ]
 }
