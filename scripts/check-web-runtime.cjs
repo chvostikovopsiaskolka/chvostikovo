@@ -1745,10 +1745,10 @@ async function assertPaidInlineVisit(page) {
   }));
   const cta=await trigger.evaluate(el=>{
     const r=el.getBoundingClientRect();
-    return r.height>=44&&el.scrollWidth<=el.clientWidth+1&&getComputedStyle(el).whiteSpace==='nowrap'&&
-      el.textContent.trim()==='Dohodnite si bezplatnú návštevu'&&getComputedStyle(el,'::after').backgroundColor==='rgb(184, 46, 127)';
+    return {height:r.height, fits:el.scrollWidth<=el.clientWidth+1, space:getComputedStyle(el).whiteSpace, label:el.textContent.trim(), arrow:getComputedStyle(el,'::after').backgroundColor};
   });
-  if(portraits.length!==3||!portraits.every(Boolean)||!cta||await block.locator('[data-paid-visit-actions] a').count()!==1)throw Error('Paid enrollment portraits or contact action differs');
+  const links=await block.locator('[data-paid-visit-actions] a').count();
+  if(portraits.length!==3||!portraits.every(Boolean)||cta.height<44||!cta.fits||cta.space!=='nowrap'||cta.label!=='Dohodnite si bezplatnú návštevu'||cta.arrow!=='rgb(184, 46, 127)'||links!==1)throw Error('Paid enrollment portraits or contact action differs: '+JSON.stringify({portraits,cta,links}));
   await centerFixtureControl(trigger);await trigger.click();
   await page.waitForFunction(()=>location.hash==='#aria-hero-form'&&document.activeElement?.id==='aria-hero-form');
   const section=page.locator('#aria-hero-form');

@@ -134,7 +134,7 @@
 [data-paid-enrollment-steps] > li { padding-block:0 .75rem; }
 @media (max-width:639px) { [data-paid-enrollment-steps] > li:not(:last-child) { border-block-end:1px solid #fff4; } }
 [data-paid-enrollment-steps] > li > :first-child { block-size:clamp(105px, 32vw, 150px); margin-block:0 .3rem; }
-[data-paid-visit-actions] [data-paid-visit-inline-trigger] { min-inline-size:0; white-space:nowrap; font-size:clamp(13px,3.8vw,16px); overflow-wrap:normal; padding-inline:clamp(8px,3vw,16px); }
+[data-paid-visit-actions] [data-paid-visit-inline-trigger] { display:inline-flex; align-items:center; min-block-size:44px; min-inline-size:0; white-space:nowrap !important; overflow-wrap:normal !important; font-size:clamp(13px,3.8vw,16px); }
 
 [data-paid-campaign-v2].lead-brand-live [data-aria-lead-chat] [data-aria-bubble-greeting],
 body:has([data-paid-campaign-v2]) [data-aria-chat-lead] :is([data-aria-intro-bubble],[data-aria-chat-turn="aria"] > [data-aria-turn-bubble]) {
