@@ -5,7 +5,7 @@ import targetSmallDog from "@/assets/products/target-small-dog.jpeg";
 
 export type TargetSize = "large" | "medium" | "small";
 
-const VARIANTS: Array<{
+export const TARGET_VARIANTS: Array<{
   value: TargetSize;
   label: string;
   dimension: string;
@@ -15,22 +15,22 @@ const VARIANTS: Array<{
   alt: string;
 }> = [
   {
-    value: "large",
-    label: "Veľký",
-    dimension: "40 × 20 cm",
-    description: "Dlhší target s protišmykovým povrchom na tréning postoja a cieleného dotyku labkou. Bežná výška približne 5 cm, na želanie upravíme.",
-    price: "20 €",
-    image: targetLargeDog,
-    alt: "Veľký drevený target 40 × 20 cm pri tréningu psa",
-  },
-  {
     value: "medium",
     label: "Stredný",
     dimension: "30 × 15 cm",
-    description: "Dlhší target s protišmykovým povrchom na tréning postoja a cieleného dotyku labkou. Bežná výška približne 5 cm, na želanie upravíme.",
-    price: "20 €",
+    description: "Tréningová pomôcka s protišmykovým povrchom na nácvik postoja a cieleného dotyku labkou. Bežná výška je približne 5 cm. Na želanie ju prispôsobíme potrebám vášho psíka.",
+    price: "18 €",
     image: targetMedium,
     alt: "Stredný drevený target 30 × 15 cm s protišmykovým povrchom",
+  },
+  {
+    value: "large",
+    label: "Veľký",
+    dimension: "40 × 20 cm",
+    description: "Tréningová pomôcka s protišmykovým povrchom na nácvik postoja a cieleného dotyku labkou. Bežná výška je približne 5 cm. Na želanie ju prispôsobíme potrebám vášho psíka.",
+    price: "20 €",
+    image: targetLargeDog,
+    alt: "Veľký drevený target 40 × 20 cm pri tréningu psa",
   },
   {
     value: "small",
@@ -55,13 +55,13 @@ export function TargetVariantCards({ onInterest }: { onInterest: (size: TargetSi
     <div data-target-variant-cards role="region"
       aria-label="Veľký, stredný a malý drevený target – na mobile posúvajte do strany"
       tabIndex={0}
-      className="-mx-4 mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-4 touch-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-auto md:grid md:max-w-6xl md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0">
-      {VARIANTS.map((variant) => (
+      className="-mx-4 mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-4 touch-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-auto md:grid md:max-w-6xl md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0">
+      {TARGET_VARIANTS.map((variant) => (
         <article key={variant.value} data-target-size={variant.value}
-          className="flex w-[87vw] max-w-[420px] min-w-0 shrink-0 snap-start flex-col overflow-hidden rounded-4xl bg-card shadow-soft sm:w-[58vw] md:w-auto md:max-w-none md:shrink">
+          data-product-variant-edge className="flex w-[87vw] max-w-[420px] min-w-0 shrink-0 snap-start flex-col overflow-hidden rounded-4xl bg-card shadow-soft sm:w-[58vw] md:w-auto md:max-w-none md:shrink">
           <div className="relative isolate overflow-hidden">
             <img src={variant.image} alt={variant.alt} loading="eager" decoding="async"
-              className="h-80 w-full object-cover sm:h-[23rem] lg:h-[24rem]"
+              className="h-[clamp(11rem,42vw,17rem)] w-full object-cover sm:h-[17rem] lg:h-[clamp(13rem,18vw,20rem)]"
               style={{ objectPosition: variant.value === "small" ? "50% 100%" : "50% 90%" }} />
             <div className="pointer-events-none absolute inset-x-2 bottom-2 z-10 sm:inset-x-3 sm:bottom-3">
               <div aria-label="Vlastnosti targetu" className="flex items-stretch gap-1">
@@ -90,15 +90,15 @@ export function TargetVariantCards({ onInterest }: { onInterest: (size: TargetSi
             <h2 className="mt-2 font-display text-2xl font-bold text-forest">{variant.dimension}</h2>
             <p className="mt-3 flex-1 text-sm leading-relaxed text-forest/75">{variant.description}</p>
             <div className="mt-6 flex items-center justify-between gap-2">
+              <span className="min-w-0 text-left">
+                <span className="block text-[11px] text-forest/60">Cena</span>
+                <span className="block font-display text-2xl font-bold text-forest">{variant.price}</span>
+              </span>
               <button type="button" onClick={() => onInterest(variant.value)}
                 aria-label={`Mám záujem o ${variant.label.toLowerCase()} target`}
                 className="btn-coral inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 px-3 py-2 font-display text-xs font-bold sm:px-4 sm:text-sm">
                 Mám záujem <ChevronRight aria-hidden="true" className="size-4" />
               </button>
-              <span className="min-w-0 text-right">
-                <span className="block text-[11px] text-forest/60">Cena</span>
-                <span className="block font-display text-2xl font-bold text-forest">{variant.price}</span>
-              </span>
             </div>
           </div>
         </article>

@@ -1,60 +1,61 @@
 {
   "version": 2,
-  "base": "d31b515e535f736a176c31a78951e8572261b100",
-  "fingerprint": "9cb957fa34ae435f41556d05caabcf5d8682c8ca4c4bf63276562a0e70b91aad",
+  "base": "87f3f54c3b39d146b253cc973a9e782512046889",
+  "fingerprint": "5a89a2ea13e484f088b56853d6a1edea9600401d924871eaf80cff8fc6f5aa0e",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "HOME SK/EN and paid lead enrollment, form positioning/interaction, existing tracking, shared CSS and Aria dialogue. Full browser and form regression. The verified apricot navigation is retained unchanged.",
+  "scopeEvidence": "Full runtime and form validation for product catalog, both product detail routes and shared Home product listing and FormDialog. SEO indexability stays covered. Fresh check-seo-indexability.cjs passes including the approved EUR18 medium Target in Product offers and the existing sitemap/canonical/lead noindex checks.",
   "context": {
-    "source": "mcp",
+    "source": "github-fallback",
     "project": "chvostikovo",
     "snapshotSha": "dcc37d8d0f04353818fd5ee66515accdc535c65c",
-    "route": "CHV-HERO",
+    "route": "no_route",
     "applied": [
       {
-        "reference": "01-Chvostikovo/04-Web-stranky-a-UX.md and QA-SCOPE-01",
-        "decision": "Keep one mounted lead form, two review decks, original submits and source attribution. Use full check for shared form and cross-route behavior."
+        "reference": "01-Chvostikovo/13-Web-PWA-testy-a-rollbacky.md and QA-SCOPE-01",
+        "decision": "Retain shared privacy and synthetic submit guarantees, confirm public compact navigation and forms. Exact full required checks are preserved."
       }
-    ]
+    ],
+    "fallbackReason": "Hive Mind returned an ambiguous target for products with shared components; canonical Chvostikovo web contract and exact Git adapter were applied."
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "a70561c960d250761aac5b8306018299bc628bb9e5eade34e7df75a9ce67db6c",
       "status": "updated",
-      "approvedContract": "Owner approved hidden single campaign enquiry directly after Hero and separate safety note; desktop HOME contact width and stable conversation.",
+      "approvedContract": "Both product pages and the catalog reuse compact navigation, preserve mobile navigation, show first price and button immediately, and use the existing enquiry wizard with product-specific controls.",
       "securityPreserved": true,
-      "evidence": "Pre-rebase exact Chromium conversion and lead-acceptance passed; rebase cleanly preserved the desktop sidebar changes and pending required CI will run exact Chromium/WebKit and forms. Full hosted geometry assertion mistakenly included the intentionally protruding SVG in its text range. Measure the actual text node, keep outline, width, hit target and position checks. The short mobile hero preserves a 14px gap to the visible CTA rather than comparing against the now-hidden form. Desktop computed geometry exposed a centered price chip inside a fixed b400px button despite left grid alignment. Align within that button without shrinking the hit area. Retain one-line CTA via scoped override of shared CTA rules.",
+      "evidence": "Build and TypeScript pass for exact reconciled content; current fixture exercises visual geometry, wizard and navigation in browser, without real submissions.",
       "assertions": [
         {
-          "scenario": "One paid enquiry and existing CTA paths",
-          "before": "The only form was visible below FAQ.",
-          "after": "It starts hidden directly below Hero; CTA, nav and existing deep links reveal it."
+          "scenario": "Product and navigation geometry",
+          "before": "Header on top, older higher cards and price action order.",
+          "after": "Desktop side menu, mobile bottom menu, compact first fold and price on left."
         },
         {
-          "scenario": "Clear introductory visit and contact UI",
-          "before": "Safety copy was in a card or below the group and chat replayed the greeting.",
-          "after": "Safety follows the adaptation card, and HOME chat opens wider on desktop and retains conversation when reopened."
+          "scenario": "Product options and enquiries",
+          "before": "Target was 20 EUR by default and enquiry below articles; previous stand colors.",
+          "after": "Medium Target 18 EUR and first, open enquiry before articles, updated stand choices and matching lowercase copy; progress, consent and payload retained."
         },
         {
-          "scenario": "Paid Aria geometry and persistent guidance",
-          "before": "The moved enquiry briefly left the mobile dock expanded; greeting, tails and trust note needed visual fixes.",
-          "after": "Mobile Aria collapses beside the revealed enquiry and preserves chat state; actual tail dimensions/outline and reused trust note are checked."
+          "scenario": "Gallery content edges and mobile Conditions",
+          "before": "Gallery used viewport edges with the legacy header; Conditions appeared directly in old dock.",
+          "after": "Gallery begins at desktop rail and still ends at viewport edge; mobile remains edge-to-edge and the shared More menu exposes the Conditions anchor."
         }
       ],
       "retained": [
-        "No real lead submit; existing synthetic submit, focus, field validation, marketing attribution, HTTPS routes and both browser engines remain protected."
+        "Native form progression, mandatory privacy choice, synthetic-only submissions, original galleries and retired checkout redirects."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Each route and viewport uses fresh browser fixtures without external submission."
-      }
+        "evidence": "Browser contexts isolate storage; synthetic product requests are intercepted."
+      },
+      "digest": "931bf245daff6da97df755ae8eb058b0c6f13e6abc15dbf65fa0dfa7d9d74bba"
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
-      "digest": "0937b614fab6db1d6d06279f771f741ac02f7b7a0762cba847b97fb6e3b63fa6",
       "status": "current",
-      "evidence": "Impact tests retained; wider shared CSS, form mounting and bilingual changes fall back to full."
+      "evidence": "Shared form and styles select full; do not broaden narrow scope.",
+      "digest": "0937b614fab6db1d6d06279f771f741ac02f7b7a0762cba847b97fb6e3b63fa6"
     }
   ]
 }

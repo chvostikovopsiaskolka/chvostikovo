@@ -32,10 +32,10 @@ export const Route = createFileRoute("/produkty")({
 
 function ProductsPage() {
   return (
-    <div className="min-h-screen bg-background">
-      <Header homeSectionLinks />
+    <div data-product-detail-layout data-home-sidebar-layout className="min-h-screen bg-background">
+      <Header homeSectionLinks desktopHome />
       <main>
-        <section className="bg-background pt-5 pb-5 sm:pt-10 sm:pb-10 lg:pt-32">
+        <section className="bg-background pt-5 pb-5 sm:pt-10 sm:pb-10 lg:pt-12">
           <div className="mx-auto max-w-5xl px-4 text-center">
             <h1 className="mx-auto max-w-4xl text-[1.7rem] leading-[1.07] text-forest sm:text-5xl lg:text-6xl">
               Naše <span className="text-coral-dark">produkty pre psov</span>

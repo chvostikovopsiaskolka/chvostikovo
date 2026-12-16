@@ -244,10 +244,15 @@ for (const spec of [
   // Decorative stars are intentionally not Product reviews or rating schema.
   if (spec.product === "target-na-cvicenie-pre-psov") {
     for (const token of ['data-target-variant-cards', 'data-target-size="large"', 'data-target-size="small"',
-                         'data-target-card-heading', '20 €', '40 × 20 cm', '25 × 25 cm',
+                         'data-target-card-heading', '18 €', '20 €', '30 × 15 cm', '40 × 20 cm', '25 × 25 cm',
                          'Protišmyk', 'Ručná výroba', 'Výška na mieru']) {
       assert(productHtml.includes(token), "Target card content missing: " + token);
     }
+    const productSchema = [...productHtml.matchAll(/<script[^>]+type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs)]
+      .map(match=>JSON.parse(match[1])).find(value=>value['@type']==='Product');
+    assert(JSON.stringify(productSchema?.offers?.map(offer=>[offer.sku,offer.price]))===JSON.stringify([
+      ['target-medium','18'],['target-large','20'],['target-small','20']
+    ]), 'Target pricing structured data must match all three visible prices');
   }
   if (spec.product === "stojan-na-misky-pre-psa") {
     assert(productHtml.includes('Vyberte si variant a objednajte si stojan pre svojho psíka.'), "Stand detail short description missing");
@@ -271,7 +276,7 @@ for (const spec of [
     }
     assert(markup.includes('object-cover'), "Stand guide photo should fill its frame");
   } else {
-    assert(productHtml.includes('Vyberte si variant a objednajte si target pre svojho psíka.'), "Target detail short description missing");
+    assert(!productHtml.includes('Vyberte si variant a objednajte si target pre svojho psíka.') && productHtml.includes('Ako začať s targetom?') && productHtml.includes('data-target-inline-form'), "Target concise purchase and training content missing");
     assert(productHtml.includes('data-photo-carousel="target"'), "Target photo gallery missing");
     assert(productHtml.includes('Rehabilitácia a fyzioterapia'), "Target rehab use case missing");
     assert(productHtml.includes('Poslušnosť a zotrvanie na mieste'), "Target stationing use case missing");
