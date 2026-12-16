@@ -1,56 +1,46 @@
 {
   "version": 2,
-  "base": "b045a7cbdd77e1cad9d3a75e8ef0b8827ae6fa39",
-  "fingerprint": "13945bc4fb4ac4bcbee0adb5acc06d21053c02b8b7c18aa3136150701905d6a6",
+  "base": "5c65ead8643bbea1b5afa7d1d81432050a58545e",
+  "fingerprint": "f8a368eca6e4e6e75d2c438fc6c61366d42bf9e6c5441fcbe30a2c9dfb329c43",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "SK/EN homepage navigation through shared MobileDock and Header. Keep broad browser/form safeguards where shared consumers may depend on structure. Build, types, SEO, structural and selector tests pass. The separately mandatory mobile-dock-contract.cjs passed and asserts the updated HOME SK/EN opt-in and protects unchanged landing behavior.",
+  "scopeEvidence": "Project assertion-specific pre-push guard. Existing required web runtime and form tests remain in force, with no scope narrowing. Historical FAQ before/after and current navigation candidate checked.",
   "context": {
-    "source": "github-fallback",
+    "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "0181f74f52965de8d46f75c56cbd106dc991d85d",
-    "route": "no_route",
+    "snapshotSha": "8720806d0fb280aa54ef1f82e2b8a02430bb5baf",
+    "route": "QA-CI",
     "applied": [
       {
-        "reference": "QA-SCOPE-01 and repository AGENTS.md",
-        "decision": "Verify initial HTML plus public browser and conversion controls for the shared FAQ component."
+        "reference": "QA-SCOPE-01 / exact testSync",
+        "decision": "Use the merged core contract before writing Git and diagnose exact scenario expectations while retaining full coverage."
       }
-    ],
-    "fallbackReason": "Used the current repository contract and shared FAQ routes directly."
+    ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "status": "updated",
-      "approvedContract": "Only public home SK/EN change their dock and visit CTA; landing and product behavior remains intact.",
-      "securityPreserved": true,
-      "evidence": "Inspected affected structural and live browser assertions against the actual candidate, including shared consumers.",
-      "assertions": [
-        {
-          "scenario": "SK and EN compact homepage dock",
-          "before": "Fixed SK visit CTA/component on homepage, Contact on the smallest dock, old menu order.",
-          "after": "Visit now opens from More; About/Rules in dock, narrow Contact fallback, menu logo under CTA and products."
-        },
-        {
-          "scenario": "Shared home visit draft after More",
-          "before": "Immediate heading count can sample before the two-frame dialog mounts in WebKit.",
-          "after": "Wait for the only visible heading, then require the exact Bodka input, focus and subsequent retained form behavior."
-        }
-      ],
-      "retained": [
-        "Cookie consent, contact, focus restore, form, FAQ, Aria, responsive navigation and shared landing and product assertions."
-      ],
-      "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Isolated browser context without real form or database writes."
-      },
+      "status": "current",
+      "evidence": "No change to the executable browser suite or its required Chromium and WebKit checks.",
       "digest": "6f9f81342c923ae0e4d20850d932ae3e234f5e015347d0abc0c2720207854cdf"
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
-      "status": "current",
-      "evidence": "Existing 17 selector cases passed; dependency and mandatory safe fallback unchanged.",
-      "digest": "0937b614fab6db1d6d06279f771f741ac02f7b7a0762cba847b97fb6e3b63fa6"
+      "status": "updated",
+      "approvedContract": "Candidate assertions for Monty order and FAQ location must agree with the new layout without weakening functional coverage.",
+      "securityPreserved": true,
+      "evidence": "Preserves default suite and adds isolated negative and positive checks. Verified 78/78 with pinned parser.",
+      "assertions": [
+        {
+          "scenario": "FAQ visible answer and Monty section order",
+          "before": "A candidate-bound receipt could be current despite a stale parent locator or stale adjacent section order.",
+          "after": "Pre-push rejects the affected stale scenario and preserves its corrected version on the exact candidate."
+        }
+      ],
+      "retained": [
+        "Original route selection, form checks, full fallback and browser launch constraints."
+      ],
+      "digest": "5a4547877d0f84d2e2dd266933b08180310011e7c836edd3769e29434b790935"
     }
   ]
 }

@@ -273,3 +273,82 @@ test('existing HOME SK/EN sidebar paint selects only its navigation; other chang
   assert.equal(selectScope([path],{homeSidebar:{...proof,after:{...proof.after,...change}}}),'full');
  }
 });
+
+test('Monty move: exact receipt is insufficient if the reviews journey still expects the old adjacency',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const {assertionContractIssues}=await import('./qa-project-adapter.mjs');
+ const {assessTestSync,checkFromGit}=await import('./qa-test-sync.mjs');
+ const {createHash}=await import('node:crypto');
+ const hash=text=>createHash('sha256').update(text).digest('hex'),base='a'.repeat(40),head='b'.repeat(40);
+ const v2={version:2,base,complete:true,unresolved:0,scopeEvidence:'full browser and form coverage stays in place',context:{source:'mcp',project:'chvostikovo',route:'QA-CI',snapshotSha:base,applied:[{reference:'QA-SCOPE-01',decision:'preserve consecutive reviews and visit order'}]},tests:[{status:'updated',approvedContract:'correct order retains all review protections',securityPreserved:true,assertions:[{scenario:'reviews order',before:'old arrangement',after:'Monty after visit'}],retained:['both original review carousels'],evidence:'Review order compared to exact candidate'}]};
+ const path='scripts/check-web-runtime.cjs',route='src/routes/test-aria.tsx',unit='scripts/public-web-impact.test.cjs';
+ const nextLayout=readFileSync(require('node:path').join(__dirname,'..',route),'utf8');
+ const nextRunner=readFileSync(require('node:path').join(__dirname,'..',path),'utf8');
+ const oldLayout=nextLayout.replace('          {paidEnrollment}\n          {paidVisitForm}\n','          {paidEnrollment}\n').replace('          <div data-paid-hero-reviews>{upperLeadReviews}</div>','          {paidVisitForm}\n          <div data-paid-hero-reviews>{upperLeadReviews}</div>');
+ assert.notEqual(oldLayout,nextLayout);
+ const aria='src/components/site/AriaLeadAssistant.tsx';
+ const correctAria=readFileSync(require('node:path').join(__dirname,'..',aria),'utf8');
+ const staleRunner=nextRunner.replace("'#lead-friendship-form[data-paid-single-visit]',",'');
+ assert.notEqual(staleRunner,nextRunner);
+ const changes=[{path:route,status:'M'},{path,status:'M'}];
+ const adapter={assertionContractIssues,reviewGroups:['unit','browser'],inventory:(_ctx,group)=>group==='browser'?[path]:[unit],snapshot:async()=>{throw Error('retain full coverage')}};
+ const receipt='.qa/test-sync.json',baseline='.qa/baseline.json';
+ const run=(runner,ariaSource=correctAria)=>{
+   const old={[path]:staleRunner,[route]:oldLayout,[aria]:correctAria,[unit]:'unchanged unit',[baseline]:'{"testSyncReviewVersion":2}'};
+   const next={...old,[path]:runner,[route]:nextLayout,[aria]:ariaSource};
+   const candidate={base,head,changes,read:p=>next[p],expectedTests:[path,unit]};
+   const reviewed={...v2,fingerprint:assessTestSync(candidate).fingerprint,tests:[
+     {...v2.tests[0],path,digest:hash(runner),isolation:{strategy:'fresh-context',evidence:'use existing fixture without live submissions'}},
+     {path:unit,digest:hash(next[unit]),status:'current',evidence:'retain existing selector evidence'}
+   ]};
+   return checkFromGit(base,head,{loadAdapter:async()=>adapter,git:(_cmd,args)=>{
+     if(args[0]==='cat-file')return '';
+     if(args[0]==='rev-parse')return head+'\n';
+     if(args[0]==='diff'&&args[1]==='--name-only')return '';
+     if(args[0]==='diff'&&args[1]==='--name-status')return changes.map(c=>c.status+'\0'+c.path+'\0').join('');
+     if(args[0]==='ls-tree')return Object.keys(args.at(-1)===base?old:{...next,[receipt]:''}).join('\0')+'\0';
+     if(args[0]==='show'){const [ref,p]=args[1].split(':');if(p===receipt)return JSON.stringify(reviewed);return (ref===base?old:next)[p];}
+     throw Error('unexpected Git command '+args.join(' '));
+   }});
+ };
+ assert.match((await run(staleRunner)).reason,/review-order.*assertPublicReviews/);
+ {const result=await run(nextRunner);assert.equal(result.complete,true,result.reason);}
+ assert.match((await run(nextRunner,correctAria.replace(':not([data-paid-single-visit] [data-paid-hero-inline])',''))).reason,/paid-lead.launcher/);
+ assert.match((await run(nextRunner.replace('!structure.singleBelowVisit','false'))).reason,/form-and-launcher/);
+ assert.match((await run(nextRunner.replace('#lead-friendship-form[data-paid-single-visit]','#lead-friendship-form'))).reason,/review-order/);
+ assert.match((await run(nextRunner.replace('if(!next?.matches(selector))return false;','if(false)return false;'))).reason,/review-order/);
+});
+
+test('HOME FAQ H3: a review cannot keep a stale parent locator or weaken answer checks',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const {assertionContractIssues}=await import('./qa-project-adapter.mjs');
+ const runtime='scripts/check-web-runtime.cjs',faq='src/components/site/Info.tsx';
+ const old=readFileSync(require('node:path').join(__dirname,'..',runtime),'utf8');
+ const legacy="const locationCard=locationFaq.locator('..');";
+ const current=[
+  "const locationAnswerId=await locationFaq.getAttribute('aria-controls');",
+  "const locationCard=page.locator('#faq').locator(`[id=${JSON.stringify(locationAnswerId)}]`);",
+  "await locationCard.waitFor({state:'visible'});"
+ ].join('\n');
+ const stale=old.includes(legacy)?old:old.replace(/const locationAnswerId=[\s\S]*?const locationText=/m,legacy+'\nconst locationText=');
+ const repaired=stale.replace(legacy,current);
+ assert.notEqual(stale,repaired);
+ const previous={[runtime]:stale,[faq]:'<button />'};
+ const next={...previous,[faq]:'<h3><button aria-controls="example" /></h3><div data-faq-answer />'};
+ const validate=(runner,changes=[{path:faq,status:'M'}])=>assertionContractIssues({
+  before:{read:p=>previous[p]},after:{read:p=>p===runtime?runner:next[p]},changes});
+ assert.match(validate(stale).join(' '),/home-faq.location-answer/);
+ assert.deepEqual(validate(repaired),[]);
+ const oneJourney=repaired.match(/const locationFaq=page\.locator\('#faq button'\)[\s\S]*?(?=const puppyFaq=)/)[0];
+ for(const [remove,replace] of [
+   ["await locationCard.waitFor({state:'visible'});",''],
+   ["locationCard.locator('strong').allTextContents()","[]"],
+   ["readPublicContent().MAP_LINK","'any-link'"],
+   ["Poľskej 6","only Košice"],
+ ]) {
+   const weakened=repaired.replace(oneJourney,oneJourney.replace(remove,replace));
+   assert.notEqual(weakened,repaired);
+   assert.match(validate(weakened).join(' '),/home-faq.location-answer/);
+ }
+ assert.deepEqual(validate(stale,[{path:'src/routes/products.tsx',status:'M'}]),[]);
+});

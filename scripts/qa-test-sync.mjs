@@ -15,7 +15,7 @@ export function assessTestSync(input={}){
 }
 const nonblank=s=>typeof s==='string'&&s.trim().length>0;
 const contextEvidence=c=>c&&['mcp','local-router','github-fallback'].includes(c.source)&&
- ['chvostikovo','bellaris','client'].includes(c.project)&&sha(c.snapshotSha)&&
+ ['chvostikovo','bellaris','client','workspace'].includes(c.project)&&sha(c.snapshotSha)&&
  typeof c.route==='string'&&/^(?:[A-Z][A-Z0-9-]*|no_route)$/.test(c.route)&&
  (c.source==='mcp'||nonblank(c.fallbackReason))&&Array.isArray(c.applied)&&c.applied.length>0&&
  c.applied.every(x=>x&&nonblank(x.reference)&&nonblank(x.decision));
@@ -64,6 +64,8 @@ export async function checkFromGit(base,head,{git=execFileSync,loadAdapter=()=>i
    const adapter=await loadAdapter();
    const context=ref=>({ref,listPaths:()=>run(['ls-tree','-r','--name-only','-z',ref]).split('\0').filter(Boolean),read:p=>run(['show',ref+':'+p])});
    const ctx=context(head),old=context(base);
+   const issues=await adapter.assertionContractIssues?.({before:old,after:ctx,changes});
+   if(issues?.length)return {complete:false,status:"blocked",reason:issues.join("; ")};
    for(const c of [old,ctx])if(c.listPaths().includes('.qa/baseline.json')){
     const v=JSON.parse(c.read('.qa/baseline.json')).testSyncReviewVersion;
     if(v!==undefined&&v!==2)throw Error('unknown assertion review version');
