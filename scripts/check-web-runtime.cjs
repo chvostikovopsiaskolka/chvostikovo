@@ -1988,7 +1988,8 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
     scrollTo({top:scrollY+hero.getBoundingClientRect().bottom+60,behavior:'instant'});
   });
   const guide=page.locator('[data-aria-lead-chat]');
-  await page.locator('[data-aria-mobile-minimized] [data-aria-chat-trigger]').waitFor({state:'visible',timeout:5000});
+  await page.waitForFunction(()=>document.querySelector('main > section.hero-safe-top').getBoundingClientRect().bottom<=0);
+  await page.locator('[data-aria-lead-chat][data-aria-mobile-minimized]:not([data-aria-launcher-suppressed]) [data-aria-chat-trigger]').waitFor({state:'visible',timeout:5000});
   if(await guide.locator('[data-aria-bubble-question="pricing"]').count()||await guide.locator('[data-aria-chat]').count())
     throw new Error('Below Hero Aria must remain collapsed until explicitly opened');
   await assertHeroAriaEntry(page);
@@ -3895,7 +3896,7 @@ async function assertPublicReviews(page,url) {
         if(pricing?.nextElementSibling!==el)return false;
         if(!isLead)return !!el.nextElementSibling?.matches('section');
         let next=el.nextElementSibling;
-        return ['#lead-first-visit[data-paid-enrollment]','#aria-caretakers','#lead-benefits','#lead-knowledge','#aria-mosaic','#lead-faq'].every(selector=>{
+        return ['#lead-first-visit[data-paid-enrollment]','#lead-friendship-form[data-paid-single-visit]','#aria-caretakers','#lead-benefits','#lead-knowledge','#aria-mosaic','#lead-faq'].every(selector=>{
           if(!next?.matches(selector))return false;
           next=next.nextElementSibling;
           return true;
