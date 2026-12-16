@@ -108,12 +108,12 @@ const PAID_CARE_COPY = [
     content: <>Ak sa psík nechce zapojiť do spoločnej hry, dáme mu <strong>priestor na oddych</strong> a venujeme sa mu aj individuálne.</>,
   },
   {
-    title: "Sme s vami v kontakte",
-    content: <>Ak sa psík necíti dobre alebo si všimneme niečo nezvyčajné, <strong>dáme vám vedieť</strong>.</>,
-  },
-  {
     title: "Dbáme aj na zdravie",
     content: <><strong>Alergie, chronické ochorenia a iné zdravotné obmedzenia</strong> nám povedzte vopred. Podľa toho vyberáme maškrty a vieme, na čo si dať pozor.</>,
+  },
+  {
+    title: "Sme s vami v kontakte",
+    content: <>Ak sa psík necíti dobre alebo si všimneme niečo nezvyčajné, <strong>dáme vám vedieť</strong>.</>,
   },
 ] as const;
 
@@ -309,11 +309,12 @@ export function AriaPreviewPage() {
             {isLiveLead ? <>
               <div data-lead-benefits className="mx-auto mt-7 grid max-w-4xl gap-5 px-4 sm:gap-6">
                 {PAID_CARE_COPY.map(({ title: benefitTitle, content }, i) => {
-                  const health = i === 3;
-                  const Icon = health ? ShieldCheck : BENEFITS[i]!.icon;
-                  const photo = health ? { src: careHealthPhoto, alt: "Tri psíky v priestoroch psej škôlky" } : [DAYCARE_GALLERY_EXTRAS[2]!, DAYCARE_GALLERY_EXTRAS[1]!, DAYCARE_GALLERY_EXTRAS[0]!][i]!;
-                  return <article key={benefitTitle} data-lead-care-health={health || undefined} data-lead-care-rocky={i === 2 || undefined} className="grid grid-cols-2 items-center gap-3 text-left sm:gap-8">
-                    <img src={photo.src} alt={photo.alt} width={health ? 1152 : 720} height={health ? 1536 : 720} loading="lazy" decoding="async" className="aspect-[4/5] w-full rounded-[20px] object-cover shadow-card sm:aspect-[5/3]" style={{ objectPosition: i < 2 ? "50% 20%" : i === 2 ? "50% 43%" : "50% 50%" }} />
+                  const health = i === 2;
+                  const rocky = i === 3;
+                  const Icon = health || rocky ? ShieldCheck : BENEFITS[i]!.icon;
+                  const photo = health ? { src: careHealthPhoto, alt: "Tri psíky v priestoroch psej škôlky" } : [DAYCARE_GALLERY_EXTRAS[2]!, DAYCARE_GALLERY_EXTRAS[1]!, DAYCARE_GALLERY_EXTRAS[0]!][rocky ? 2 : i]!;
+                  return <article key={benefitTitle} data-lead-care-health={health || undefined} data-lead-care-rocky={rocky || undefined} className="grid grid-cols-2 items-center gap-3 text-left sm:gap-8">
+                    <img src={photo.src} alt={photo.alt} width={health ? 1152 : 720} height={health ? 1536 : 720} loading="lazy" decoding="async" className="aspect-[4/5] w-full rounded-[20px] object-cover shadow-card sm:aspect-[5/3]" style={{ objectPosition: i < 2 ? "50% 20%" : rocky ? "50% 43%" : "50% 65%" }} />
                     <div className="min-w-0"><Icon className="mb-2 hidden size-7 text-coral sm:block" aria-hidden="true" />
                       <h3 className="font-display text-sm font-bold leading-snug text-forest min-[390px]:text-base sm:text-xl">{benefitTitle}</h3>
                       <p className="mt-2 text-xs leading-relaxed text-forest/80 min-[390px]:text-[13px] sm:text-base">{content}</p>

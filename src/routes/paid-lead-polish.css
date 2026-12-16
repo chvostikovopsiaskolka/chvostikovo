@@ -79,7 +79,7 @@
   .lead-brand-live #aria-caretakers [data-safety-certificates] {
     margin-top: 1.25rem;
   }
-  .lead-brand-live [data-lead-benefits] > article:not([data-lead-care-health]) > img {
+  .lead-brand-live [data-lead-benefits] > article > img {
     aspect-ratio: 1;
     max-height: 9rem;
   }
@@ -188,8 +188,8 @@ body:has([data-paid-campaign-v2]) [data-aria-chat-lead] [data-aria-chat-requirem
   min-height:36px; padding:5px 11px; background:var(--paid-price-fill); color:#41253a; font-weight:600;
   box-shadow:inset 0 0 0 1px var(--paid-price-outline);
 }
-/* Anchor the tails on the straight edge, not the transparent rounded corner.
-   A small overlap bridges antialiasing without reaching the label text. */
+/* Continue each speaker’s lower outer corner into its tail.
+   The overlap bridges antialiasing without reaching the label text. */
 [data-paid-campaign-v2].lead-brand-live [data-aria-price-only-launcher] :is([data-aria-bubble-greeting],[data-aria-price-label]) {
   position:relative;
 }
@@ -198,12 +198,12 @@ body:has([data-paid-campaign-v2]) [data-aria-chat-lead] [data-aria-chat-requirem
 }
 [data-paid-campaign-v2] :is([data-aria-greeting-tail],[data-aria-price-tail]) {
   position:absolute; inline-size:12px; block-size:8px;
-  inset-block-end:6px; pointer-events:none; overflow:visible;
+  inset-block-end:0; pointer-events:none; overflow:visible;
 }
 [data-paid-campaign-v2] [data-aria-greeting-tail] { inset-inline-end:calc(100% - 2px); color:#763654; }
 [data-paid-campaign-v2] [data-aria-price-tail] { inset-inline-start:calc(100% - 2px); }
-[data-paid-campaign-v2].lead-brand-live [data-aria-lead-chat][data-aria-price-only-launcher] p[data-aria-bubble-greeting] { border-end-start-radius:4px; }
-[data-paid-campaign-v2].lead-brand-live [data-aria-price-only-launcher] [data-aria-price-label] { border-end-end-radius:4px; }
+[data-paid-campaign-v2].lead-brand-live [data-aria-lead-chat][data-aria-price-only-launcher] p[data-aria-bubble-greeting] { border-end-start-radius:2px; }
+[data-paid-campaign-v2].lead-brand-live [data-aria-price-only-launcher] [data-aria-price-label] { border-end-end-radius:2px; }
 @media (max-width:1023px) {
   [data-paid-campaign-v2].lead-brand-live [data-aria-price-only-launcher] [data-aria-bubble-question="pricing"]:has([data-aria-price-label]) {
     padding-inline-end:7px;
@@ -240,9 +240,6 @@ body:has([data-paid-campaign-v2]) [data-aria-chat-lead] [data-aria-chat-requirem
 }
 /* Same portrait widths as the homepage, preserving the campaign panel colors. */
 .lead-brand-live [data-lead-care-rocky] > img { filter:saturate(1.09) brightness(1.06); }
-.lead-brand-live [data-lead-care-health] > img {
-  aspect-ratio:3/4; inline-size:min(100%,240px); block-size:auto; object-fit:contain; justify-self:center;
-}
 
 [data-paid-campaign-v2].lead-brand-live #aria-caretakers [data-home-safety-layout] {
   max-inline-size: 760px;

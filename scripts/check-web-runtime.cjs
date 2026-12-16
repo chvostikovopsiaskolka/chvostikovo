@@ -1779,7 +1779,7 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
     faq:[...document.querySelectorAll('[data-lead-faq]')].map(el=>el.dataset.leadFaq),
     forms:document.querySelectorAll('main [data-lead-step-form]').length,
     benefits:document.querySelectorAll('[data-lead-benefits] h3').length,
-    careHealth:(()=>{const row=document.querySelector('[data-lead-benefits] > article[data-lead-care-health]:last-child');const img=row?.querySelector('img');return !!img&&img.getAttribute('src').includes('care-health-original')&&img.getAttribute('alt')&&img.loading==='lazy'&&getComputedStyle(img).objectFit==='contain'&&row.querySelector('h3')?.textContent==='Dbáme aj na zdravie'&&/Alergie.*chronické.*maškrty/.test(row.textContent);})(),
+    careHealth:(()=>{const rows=[...document.querySelectorAll('[data-lead-benefits] > article')],row=rows[2],img=row?.querySelector('img');if(!row?.hasAttribute('data-lead-care-health')||!img||rows[3]?.querySelector('h3')?.textContent!=='Sme s vami v kontakte')return false;const size=img.getBoundingClientRect();return rows.every(el=>{const rect=el.querySelector('img').getBoundingClientRect();return Math.abs(rect.width-size.width)<=1&&Math.abs(rect.height-size.height)<=1;})&&img.getAttribute('src').includes('care-health-original')&&img.getAttribute('alt')&&img.loading==='lazy'&&getComputedStyle(img).objectFit==='cover'&&getComputedStyle(img).objectPosition==='50% 65%'&&row.querySelector('h3')?.textContent==='Dbáme aj na zdravie'&&/Alergie.*chronické.*maškrty/.test(row.textContent);})(),
     requirements:document.querySelectorAll('#lead-requirements article').length,
     carousel:document.querySelectorAll('#lead-photo-carousel [data-gesture-track="photos"]').length,
     compactJourney:!document.querySelector('main #aria-puppy-check')&&
@@ -1920,8 +1920,8 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
             (()=>{const shell=helloTail.closest('[data-aria-speech]').getBoundingClientRect();
               return helloTail.querySelector('path').getBoundingClientRect().left>=shell.left+3&&right.right<=shell.right-3;
             })()&&
-            greetingBounds.bottom-left.bottom>=5&&label.bottom-right.bottom>=5&&
-            parseFloat(getComputedStyle(greeting).borderBottomLeftRadius)===4&&parseFloat(css.borderBottomRightRadius)===4&&
+            Math.abs(greetingBounds.bottom-left.bottom)<=.5&&Math.abs(label.bottom-right.bottom)<=.5&&
+            parseFloat(getComputedStyle(greeting).borderBottomLeftRadius)===2&&parseFloat(css.borderBottomRightRadius)===2&&
             !intersects(right,greetingBounds)&&!intersects(left,label)&&
             getComputedStyle(greeting,'::after').content==='none'&&getComputedStyle(price,'::after').content==='none';
           const textFits=priceGlyphs.length>0&&priceGlyphs.every(rect=>rect.left>=label.left-1&&rect.right<=label.right+1);
