@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "89a5a620b45e7f116d8eea387523daeaf2e4283d",
-  "fingerprint": "7d54a8227452be601fde85b457cc86a958c877b6a2798eaaf6cc977e2773cd27",
+  "fingerprint": "ebbe891f76c54b760fb9c95efbf56bc75900ad3bd6c851355e5b1f21f7a0715c",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared FAQ UI and public copy reach Home SK/EN, lead and puppy; full required browser and form coverage retained. Built HTML and SEO check passed.",
@@ -35,6 +35,11 @@
           "scenario": "SK/EN and paid FAQ editorial update",
           "before": "Price combined with booking and campaign repeated first visit.",
           "after": "Separate practical answers on HOME; shared concise price and first-visit answers on lead."
+        },
+        {
+          "scenario": "HOME location FAQ disclosure",
+          "before": "The immediate parent of the button used to contain the answer; after the H3 update it contains only the question.",
+          "after": "Use the accessible aria-controls target, require a visible open answer, and retain all phrase, strong emphasis and maps-link assertions."
         }
       ],
       "retained": [
@@ -44,7 +49,7 @@
         "strategy": "fresh-context",
         "evidence": "Uses existing isolated browser fixtures with intercepted form requests."
       },
-      "digest": "8535e262e841c7439664e64d66138365eb4c76d594c7cd968fb18f250e01891b"
+      "digest": "c880d2d5d02fd3823b18111a66e96312879460e343c365cd86ecd36b08882f30"
     },
     {
       "path": "scripts/public-web-impact.test.cjs",

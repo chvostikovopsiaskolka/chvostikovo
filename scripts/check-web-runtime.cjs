@@ -7046,7 +7046,10 @@ async function assertReviewCandidate(browser,engine){
               await dockApplication.waitFor({state:'hidden'});
               const locationFaq=page.locator('#faq button').filter({hasText:'Kde sa škôlka nachádza?'});
               await centerFixtureControl(locationFaq);await locationFaq.click();
-              const locationCard=locationFaq.locator('..');
+              const locationAnswerId=await locationFaq.getAttribute('aria-controls');
+              if(!locationAnswerId)throw new Error('HOME location FAQ is missing its controlled answer');
+              const locationCard=page.locator('#faq').locator(`[id=${JSON.stringify(locationAnswerId)}]`);
+              await locationCard.waitFor({state:'visible'});
               const locationText=await locationCard.innerText();
               const homeLocation=page.locator('#priestory [data-daycare-location-copy]');
               if((await homeLocation.innerText()).includes('bezplatné parkovisko')||!(await page.locator('#priestory').innerText()).includes('Bezplatné parkovanie pri škôlke'))throw new Error('HOME parking should remain in chip only');
