@@ -1,10 +1,10 @@
 {
   "version": 2,
-  "base": "89a5a620b45e7f116d8eea387523daeaf2e4283d",
-  "fingerprint": "ebbe891f76c54b760fb9c95efbf56bc75900ad3bd6c851355e5b1f21f7a0715c",
+  "base": "6def97e8ecf1f351eadcbab88c8a5052b06ffcad",
+  "fingerprint": "80eaa5c4ac60db4bd7ed37a41af95dfbbfd9863b101a8ced0cbbaa2853b3e7d7",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared FAQ UI and public copy reach Home SK/EN, lead and puppy; full required browser and form coverage retained. Built HTML and SEO check passed.",
+  "scopeEvidence": "Campaign launcher CSS and shared SK/EN home safety copy. Keep full browser/form controls; Chromium candidate frames verified, exact rebased candidate pending CI.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
@@ -21,35 +21,30 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
+      "digest": "1857cfeb3f2e7f9ed75a41843e393f9f3641f70a724cad25bad196abf9944cb7",
       "status": "updated",
-      "approvedContract": "Questions use one H3 button and closed answers are in the initial document. Distinct pricing, reservation, frequency and pickup questions; campaign stays at six.",
+      "approvedContract": "Keep both campaign bubble tails outside the bubble text; retain mobile and desktop behavior and align visit safety copy.",
       "securityPreserved": true,
-      "evidence": "Inspected affected article, campaign interaction, FAQ open/close, and existing funnel assertions.",
+      "evidence": "Inspected exact diff after FAQ merge, retaining FAQ accordion, location, campaign funnel and form assertions.",
       "assertions": [
         {
-          "scenario": "FAQ before interaction",
-          "before": "Closed answers absent and button not marked as heading.",
-          "after": "Closed text present but hidden in DOM, single H3 with accessible toggle."
+          "scenario": "Campaign speech tails",
+          "before": "The seam and tail could intersect text; the test only covered the first glyph and legacy tail geometry.",
+          "after": "Both tails fit in viewport without intersecting the text or the other bubble; screen samples saved across breakpoints."
         },
         {
-          "scenario": "SK/EN and paid FAQ editorial update",
-          "before": "Price combined with booking and campaign repeated first visit.",
-          "after": "Separate practical answers on HOME; shared concise price and first-visit answers on lead."
-        },
-        {
-          "scenario": "HOME location FAQ disclosure",
-          "before": "The immediate parent of the button used to contain the answer; after the H3 update it contains only the question.",
-          "after": "Use the accessible aria-controls target, require a visible open answer, and retain all phrase, strong emphasis and maps-link assertions."
+          "scenario": "Visit safety copy and space",
+          "before": "Home and campaign wording diverged; campaign lacked minimum separation.",
+          "after": "Both assert the approved wording and the campaign note must have a 16px minimum top margin."
         }
       ],
       "retained": [
-        "Original marketing consent, pricing, form tracking, and FAQ contacts."
+        "Original campaign Monty order, pricing button, contact geometry, cookie and consent logic, SEO and FAQ assertions."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Uses existing isolated browser fixtures with intercepted form requests."
-      },
-      "digest": "c880d2d5d02fd3823b18111a66e96312879460e343c365cd86ecd36b08882f30"
+        "evidence": "Existing isolated browser fixture; no real form or customer writes."
+      }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",

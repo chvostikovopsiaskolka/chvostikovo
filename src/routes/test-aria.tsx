@@ -1,3 +1,4 @@
+import { VISIT_SAFETY } from "@/content/visit-safety";
 import { DaycareIntro, DAYCARE_TAGLINE_FIRST } from "@/components/site/DaycareIntro";
 import { createFileRoute, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
@@ -574,7 +575,7 @@ export function AriaPreviewPage() {
           <div className="rounded-2xl border border-white/25 bg-white/10 p-3"><h4 className="font-display font-extrabold">Dohodneme ďalší postup</h4><p className="mt-1 text-sm leading-relaxed">Ak mu škôlka sadne, ukážeme vám, ako si rezervovať prvý deň.</p></div>
         </div>
           <p data-paid-visit-safety className="visit-safety-note">
-          <strong>Bezpečnosť v škôlke.</strong> Ak psík prejaví známky agresie, pre bezpečnosť psíkov a opatrovateľov ho nemôžeme prijať.
+          <strong>Bezpečnosť v škôlke.</strong>{" "}{VISIT_SAFETY.sk}
         </p>
 
         <div data-paid-visit-actions className="mx-auto mt-4 flex max-w-xl items-stretch justify-center gap-2">
