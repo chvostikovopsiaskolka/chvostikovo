@@ -1,55 +1,60 @@
 {
   "version": 2,
-  "base": "082c04cdb38a202b80ee29bc7abb681c2e5ed1a4",
-  "fingerprint": "9f29b714f6c69625bc76103adf7e4bc69df62a80f787097041da3c930709889a",
+  "base": "2f12a3e0ad73aada3bf684775534930718d06a72",
+  "fingerprint": "4a405205130c8c7a184f89f748a15eafd77fa352faaf45ace33cf1ee4d3f2c8f",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Paid campaign launcher and four care cards only; the original HOME, FAQ, form analytics and handoff remain unchanged.",
+  "scopeEvidence": "Shared home dock and intro used by SK/EN with DOM and assertion changes. Preserve broad browser, analytics, localization, and form coverage.",
   "context": {
-    "source": "mcp",
+    "source": "github-fallback",
     "project": "chvostikovo",
-    "route": "QA-CI",
     "snapshotSha": "8720806d0fb280aa54ef1f82e2b8a02430bb5baf",
+    "route": "no_route",
+    "fallbackReason": "Used the in-tree AGENTS.md release contract and existing current candidate assertions.",
     "applied": [
       {
-        "reference": "QA-SCOPE-01 and campaign release contract",
-        "decision": "Use exact browser assertion updates for the owner’s screenshot and preserve all required form/analytics tests."
+        "reference": "QA-SCOPE-01 / AGENTS.md",
+        "decision": "Anchor grouped items and compact locale paint without changing visit handler, native links, tracking or landing behavior; retain exact SK copy and both required browser gates."
+      },
+      {
+        "reference": "Campaign exact tree from #816",
+        "decision": "Carry forward the independent campaign photo and speech bubble assertions unchanged before validating HOME."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
+      "digest": "6e2486181676770b079b65dcf3e67ccdeb07b2a04b3473e1ab14b5c2b794d7ae",
       "status": "updated",
-      "approvedContract": "Move both bubbles to their own bottom corners, swap health before contact, size all photos equally, and retain every live form/FAQ/CTA check.",
+      "evidence": "Mobile dock contract passed. Existing browser fixture now checks both columns, link split and alignment, CTA and logo, and locale geometry; exact SK paragraph replaces loose keyword match.",
+      "approvedContract": "Move HOME SK/EN More items into two mobile columns split before spaces, and shorten HOME SK explanation only.",
       "securityPreserved": true,
-      "evidence": "Same fixture, scoped corner clearance, text and label overlap, exact card order, four photo rectangles and lazy source; required browser engines and form tracking unchanged.",
       "assertions": [
         {
-          "scenario": "Paid opener pricing and greeting tails",
-          "before": "Tails were six CSS pixels above the lower corners.",
-          "after": "Both tails meet the lower corners with unchanged text clearance, casing, seam overlap and controls."
+          "scenario": "HOME More",
+          "before": "Homepage text items were one vertical list, directly followed by the visit action and logo.",
+          "after": "Two mobile native-link columns, spaces first on right; CTA and logo centered below, language targets >=44 and painted smaller."
         },
         {
-          "scenario": "Paid photographed health and contact rows",
-          "before": "Health was last and used a taller portrait frame.",
-          "after": "Health precedes contact; the same named photo fills the same frame as the other three."
+          "scenario": "SK intro",
+          "before": "Loose prefix/keyword test allowed extra copy.",
+          "after": "Exactly one visible paragraph with the approved text and meaningful bold phrases."
         }
       ],
       "retained": [
-        "Original first-visit safety wording and mobile order, FAQ, form analytics, reviews, contact and existing three photographed care rows."
+        "Original localized targets, featured links, labels, product placement, nonduplicated navigation, visit form handoff, logo order, route-driven locale, and focus/close checks."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Existing frozen campaign consent and local fixture; read-only asset tests without production writes."
-      },
-      "digest": "2272d639c0989ffb5e6890aa768d9521201f8808371157ba1b72701419819507"
+        "evidence": "Existing home fixtures use fresh browser context with no real form submissions."
+      }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
+      "digest": "5a4547877d0f84d2e2dd266933b08180310011e7c836edd3769e29434b790935",
       "status": "current",
-      "evidence": "Unchanged selection/fail-closed behavior; all 19 guard tests passed.",
-      "digest": "5a4547877d0f84d2e2dd266933b08180310011e7c836edd3769e29434b790935"
+      "evidence": "Existing scope and test-sync safeguards unchanged; no selector edits."
     }
   ]
 }

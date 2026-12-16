@@ -1269,7 +1269,9 @@ async function assertFirstVisitJourney(browser, engine) {
           return {intro:intro.nextElementSibling===enrollment&&intro.querySelector('img').getBoundingClientRect().bottom<=intro.querySelector('h2').getBoundingClientRect().top+1&&
               intro.querySelector('[data-home-daycare-explanation]')&&!/4 mesiacov|four months|Kde nechať/.test(intro.textContent)&&
               intro.querySelector('h2').textContent===(en?'What is dog daycare?':'Čo je psia škôlka?')&&
-              (en||['denné stráženie psíkov v kolektíve','pod celodenným dohľadom','stredné a veľké psy vrátane šteniatok','s kamošmi bez rodičov','psíkovia neprespávajú'].every(term=>intro.textContent.includes(term))),
+              (en || (intro.querySelectorAll('p').length===1 &&
+                intro.querySelector('[data-home-daycare-explanation]').textContent.trim()==='Je to denné stráženie psíkov v kolektíve pod celodenným dohľadom. V Chvostíkove vítame stredné a veľké psy vrátane šteniatok, ktoré si chcú užiť deň s kamošmi bez rodičov. Ráno psíka privediete, popoludní si ho vyzdvihnete. Na rozdiel od psieho hotela u nás psíkovia neprespávajú. Škôlka môže pomôcť, keď psík potrebuje počas vašej neprítomnosti spoločnosť.' &&
+                [...intro.querySelectorAll('[data-home-daycare-explanation] strong')].map(e=>e.textContent).join('|')==='denné stráženie psíkov v kolektíve pod celodenným dohľadom|stredné a veľké psy vrátane šteniatok|u nás psíkovia neprespávajú')),
             steps:rounds.length===3&&rounds.every(r=>!!r.querySelector('p strong'))&&rounds[1].nextElementSibling?.matches('[data-home-visit-safety]')&&rounds[1].nextElementSibling?.nextElementSibling===rounds[2]&&/agres|aggress/.test(rounds[1].nextElementSibling.textContent)&&
               (en?enrollment.querySelector('[data-home-visit-paw-trail]').querySelectorAll('svg').length===8:
               !enrollment.querySelector('[data-home-visit-paw-trail], [data-first-visit-number], .home-enrollment-visit h3 [aria-hidden]')&&
@@ -2534,6 +2536,22 @@ async function openCompactMenu(page,en=false) {
     const visit=links.querySelector('[data-home-menu-visit]');
     const logo=links.querySelector('[data-home-menu-brand] img');
     const product=links.querySelector('[data-home-menu-products]');
+    const columns=links.querySelector('[data-home-menu-columns]');
+    const left=columns?.querySelector('[data-home-menu-column="primary"]');
+    const right=columns?.querySelector('[data-home-menu-column="secondary"]');
+    const center=node=>(rect(node).left+rect(node).right)/2;
+    const mobileMore=Boolean(dock.hasAttribute('data-true-home-dock')&&innerWidth<1024);
+    const columnStyle=right&&getComputedStyle(right);
+    const currentPaint=current&&getComputedStyle(current,'::before');
+    const layoutOk=!mobileMore || Boolean(left&&right&&visit&&logo&&currentPaint&&
+      /^#(?:priestory|spaces)$/.test(right.firstElementChild?.hash||'')&&
+      Math.abs(rect(left).top-rect(right).top)<1&&rect(left).right<=rect(right).left&&
+      columnStyle.borderInlineStartWidth==='1px'&&columnStyle.borderInlineStartColor==='rgba(56, 30, 49, 0.2)'&&
+      [...columns.querySelectorAll('a,button')].filter(e=>e.getClientRects().length).every(e=>getComputedStyle(e).textAlign==='start'&&rect(e).height>=44)&&
+      rect(visit).top>=rect(columns).bottom&&rect(logo).top>=rect(visit).bottom&&
+      Math.abs(center(visit)-center(links))<2&&Math.abs(center(logo)-center(links))<2&&
+      localeLinks.every(a=>rect(a).width>=58)&&getComputedStyle(current).backgroundColor==='rgba(0, 0, 0, 0)'&&parseFloat(currentPaint.top)>=7&&parseFloat(currentPaint.bottom)>=7);
+
     const visible=node=>node.getClientRects().length>0;
     const hrefs=new Set([...dock.querySelectorAll('a[href]')].filter(visible).map(a=>a.getAttribute('href')));
     const duplicates=[...links.querySelectorAll('a[href]')].filter(a=>!language.contains(a)&&visible(a)&&hrefs.has(a.getAttribute('href'))).map(a=>a.getAttribute('href'));
@@ -2542,8 +2560,9 @@ async function openCompactMenu(page,en=false) {
       colors:[applyStyle.backgroundColor,puppyStyle.backgroundColor],
       contactDuplicate:!!menu.querySelector('[data-dock-contact-trigger]'),faqInside:!!menu.querySelector('a[href$="#faq"]'),visit:!!menu.querySelector('[data-home-menu-visit]'), homepage:dock.hasAttribute('data-true-home-dock'),
       duplicates,
-      textOnly:!links.querySelector(':scope > a > svg, :scope > button > svg, .one-row-menu-featured svg'),
-      brand:!!logo && logo.alt==='Chvostíkovo' && rect(logo).width>0 && visit?.nextElementSibling===logo.parentElement && (current?.lang==='en' ? !product : product?.nextElementSibling===visit),
+      textOnly:!links.querySelector(':scope > a > svg, :scope > button > svg, .one-row-menu-featured svg, [data-home-menu-columns] svg'),
+      brand:!!logo && logo.alt==='Chvostíkovo' && rect(logo).width>0 && visit?.nextElementSibling===logo.parentElement && (current?.lang==='en' ? !product : product===right?.lastElementChild && columns?.nextElementSibling===visit),
+      layoutOk,
       current:current?.lang,
       skContents:['#co-je-psia-skolka','#prva-navsteva','#priebeh-uvodnej-navstevy','#starostlivost','#den-v-psej-skolke','#priestory'].every(id=>!!links.querySelector('a[href="/'+id+'"]')),
       localeLabels:localeLinks.map(a=>a.getAttribute('aria-label')),
@@ -2551,7 +2570,7 @@ async function openCompactMenu(page,en=false) {
       centered:Math.abs((rect(language).left+rect(language).right)-(rect(links).left+rect(links).right))<3,
     };
   });
-  if(!detail.fits||detail.colors.join('|')!=='rgb(255, 228, 160)|rgb(249, 213, 232)'||detail.contactDuplicate||detail.visit!==detail.homepage||(detail.homepage&&(!detail.faqInside||!detail.textOnly||!detail.brand))||
+  if(!detail.fits||!detail.layoutOk||detail.colors.join('|')!=='rgb(255, 228, 160)|rgb(249, 213, 232)'||detail.contactDuplicate||detail.visit!==detail.homepage||(detail.homepage&&(!detail.faqInside||!detail.textOnly||!detail.brand))||
     detail.duplicates.length||(!en&&!detail.skContents)||detail.current!==(en?'en':'sk')||detail.localeLabels.join('|')!=='Slovenčina|English'||!detail.targets||!detail.centered)
     throw new Error('More dialog layout/locales/duplicate links '+JSON.stringify(detail));
   return panel;

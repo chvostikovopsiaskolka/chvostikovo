@@ -469,12 +469,17 @@ const oneRowMenu = oneRowDock.slice(oneRowDock.indexOf("<DialogPrimitive.Content
 assert(dock.includes("const oneRow = desktopHome") && oneRowBar.includes('data-one-row-dock') && oneRowBar.includes('data-dock-contact-trigger') &&
        !oneRowBar.includes("<LanguageSwitch"), "One compact row with Contact and no visible language protrusion");
 assert(oneRowMenu.includes('one-row-menu-featured') && oneRowMenu.includes('one-row-menu-application') && oneRowMenu.includes('one-row-menu-puppy') &&
-       oneRowMenu.includes('data-one-row-mobile-only') && oneRowMenu.includes('homePath + "#faq"') && !oneRowMenu.includes('data-dock-contact-trigger') &&
+       oneRowDock.includes('data-one-row-mobile-only={mobile || undefined}') && oneRowMenu.includes('homePath + "#faq"') && !oneRowMenu.includes('data-dock-contact-trigger') &&
        oneRowBar.includes('skHomeSurface && !homepage && <button type="button" data-dock-visit-trigger') && !oneRowBar.includes('<CalendarDays') &&
        oneRowBar.includes('data-true-home-dock') && oneRowMenu.includes('data-home-menu-visit') && oneRowBar.includes('item(rules,') && oneRowBar.includes('item(about,'), "Home dock links to About and Rules; More owns the visit action; other SK routes retain their existing CTA" );
-assert(oneRowMenu.indexOf("displayedSecondary.map") < oneRowMenu.indexOf("one-row-menu-language") &&
+assert(oneRowMenu.indexOf("secondaryLinks(displayedSecondary") < oneRowMenu.indexOf("one-row-menu-language") &&
        oneRowMenu.includes('source={"mobile_dock_" + variant + "_language"}'), "Place accessible language switching after the menu links with its existing analytics source");
 assert(dock.includes('id === "top" ? ""') && dock.includes('"en-first-visit"') && dock.includes('/#steniatka'), "Keep the localized landing destinations");
+assert(oneRowMenu.includes('data-home-menu-columns') &&
+  oneRowMenu.includes('secondaryLinks(displayedSecondary.slice(0, moreSplit))') &&
+  oneRowMenu.includes('secondaryLinks(displayedSecondary.slice(moreSplit))') &&
+  oneRowDock.includes('href === homePath + "#" + spaces') &&
+  oneRowCss.includes('border-inline-start: 1px solid rgb(56 30 49 / 20%)'), "Split only homepage More links before the spaces destination");
 assert(oneRowCss.includes('min-width: 44px') && oneRowCss.includes('min-height: 44px') && oneRowCss.includes('grid-template-columns: repeat(5, minmax(44px, 1fr))'), "Keep single-row controls usable at narrow widths");
 assert(oneRowCss.includes('body:has([data-cookie-before-navigation]) .mobile-dock[data-one-row-dock]') && read("src/components/site/CookieBanner.tsx").includes('oneRowDockPage && !hasSavedConsent'), "First-visit cookie panel does not compete with compact mobile bar");
 assert(!hero.includes('data-home-hero-phone') && dockContact.includes('trackCookielessInteraction("phone_click", phoneSource, language)') && !hero.includes('trackMarketingInteraction("phone_click"'), "Mobile call uses its existing source; delegated Pixel is single");
