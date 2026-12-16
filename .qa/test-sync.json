@@ -1,19 +1,19 @@
 {
   "version": 1,
-  "base": "9caad7ded12f90cee26fa3dd59c5f8c8639f764b",
-  "fingerprint": "a2a197f06cd17dace6a85966251cbbd3e97f014fa1e30591114249d17f9f26fa",
+  "base": "2015062f4695d3b8d869cadabcdc393c569b33cc",
+  "fingerprint": "878a49a04e4e5f48ecb2d4ae18a1d212f6a491d545b156f2d35ad44424613805",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Existing pilot UI including compact calendar counts. Shared client, shell and service worker require full fallback. No production changes to database, admin, approval or access.",
+  "scopeEvidence": "Existing Bella pilot UI and shared shell version stamps only. Preserve existing approval, upload, booking, privacy and account gates. No SQL, Edge, scheduler, typing transport or cohort change. Keep full unit/browser fallback.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "dcc37d8d0f04353818fd5ee66515accdc535c65c",
-    "route": "CHV-VACCINES",
+    "snapshotSha": "8720806d0fb280aa54ef1f82e2b8a02430bb5baf",
+    "route": "CHV-PWA",
     "applied": [
       {
-        "reference": "APP-01, QA-SCOPE-01 and live v542",
-        "decision": "Verify roster stability, record layout, scoped overview, proof upload and pending confirmation via real browser controls. Keep the L4 rule and ordinary account checks."
+        "reference": "APP-01, QA-SCOPE-01, STABILITY.md and v543 customer contract",
+        "decision": "Verify the existing three-type proof API, pilot isolation, early expiry, boot recovery, roster geometry and swipe without changing the backend."
       }
     ]
   },
@@ -146,18 +146,18 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "98d77beece7b538cc1eac6528b97b5db13983af0e40d744eeaa927c628c87d37",
+      "digest": "99e1bbcddbe12db87f61235809415b8ee962db6ec9ca8dbf34ee431702cae8b9",
       "status": "updated",
-      "approvedContract": "v543 pilot overview and passport, two-step proof and date flow",
+      "approvedContract": "v544 existing Bella pilot UI only. Keep the v543 API, owner checks, review queue and booking rules.",
       "securityPreserved": true,
-      "evidence": "Compare measured geometry across image loads, both engines, no save message before confirmation."
+      "evidence": "Profile and overview, fixed photo slots, calendar motion, client renewal window, boot recovery, keyboard focus, locale and reduced motion."
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
-      "digest": "bf37ad4cd97e3eae6e7c28af497695758cc8be0d6c6cf1a919c9384a1e54f5e7",
+      "digest": "8d69a0b969f3c236522526349d667c3611b61144e9d4cdb8847a5890a688e066",
       "status": "updated",
-      "evidence": "Calendar inflection, progress geometry, ordinary user, account change, L4, passport entry and overview controls.",
-      "approvedContract": "v543 pilot overview and passport, two-step proof and date flow",
+      "evidence": "Current pilot presentation with ordinary customer, switch and logout controls retained.",
+      "approvedContract": "v544 existing Bella pilot UI only. Keep the v543 API, owner checks, review queue and booking rules.",
       "securityPreserved": true
     },
     {
@@ -312,10 +312,10 @@
     },
     {
       "path": "tests/customer-passport-single-vaccine-browser.mjs",
-      "digest": "eafabd58f66a569cc277c6ee7fc875f8c6fa7b25b72e8dd2cf24b261ed1c6d7a",
+      "digest": "436b07f9b6429d522ca8160328d3c5759f570abfa73932902d7ba5c9cb97aa54",
       "status": "updated",
-      "evidence": "Database fixture retains pending review, upload and access assertions.",
-      "approvedContract": "v543 pilot overview and passport, two-step proof and date flow",
+      "evidence": "Original isolated private upload, response replay, rejection, approval and unaffected-row checks. No proposed proof from approved URL. Separate L4 stays read only.",
+      "approvedContract": "v544 existing Bella pilot UI only. Keep the v543 API, owner checks, review queue and booking rules.",
       "securityPreserved": true
     },
     {

@@ -84,8 +84,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v543';
-const APP_VERSION='2.0.216';
+const APP_BUILD='v544';
+const APP_VERSION='2.0.217';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -225,7 +225,7 @@ function bratislavaToday(){const parts=new Intl.DateTimeFormat('en-CA',{timeZone
 function dogAgeParts(birthDate,today=bratislavaToday()){if(!birthDate)return null;const b=String(birthDate).slice(0,10).split('-').map(Number),t=String(today).slice(0,10).split('-').map(Number);if(b.length!==3||t.length!==3||b.some(Number.isNaN)||t.some(Number.isNaN))return null;let months=(t[0]-b[0])*12+t[1]-b[1]-(t[2]<b[2]?1:0);if(months<0)return null;return{months,years:Math.floor(months/12)}}
 function dogAgeText(birthDate,today){const age=dogAgeParts(birthDate,today);if(!age)return'';if(age.months<12){if(age.months===0)return'menej ako mesiac';if(age.months===1)return'1 mesiac';if(age.months>=2&&age.months<=4)return age.months+' mesiace';return age.months+' mesiacov'}if(age.years===1)return'1 rok';if(age.years>=2&&age.years<=4)return age.years+' roky';return age.years+' rokov'}
 function toast(msg,duration=3300){const el=$('toast');el.textContent=msg;el.classList.remove('hidden');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.add('hidden'),duration)}
-function loading(on){const el=$('loading');if(!el)return;const inApp=!!on&&!$('appView')?.classList.contains('hidden');el.classList.toggle('in-app',inApp);el.classList.toggle('hidden',!on);if(!on){el.classList.remove('in-app');scheduleCustomerUpdateApply()}}
+function loading(on){const el=$('loading');if(!el)return;const inApp=!!on&&!$('appView')?.classList.contains('hidden');el.classList.toggle('in-app',inApp);el.classList.toggle('hidden',!on);if(!on){window.finishBellinBoot?.();el.classList.remove('in-app');scheduleCustomerUpdateApply()}}
 function box(type,msg){return `<div class="${type}-box">${esc(msg)}</div>`}
 function authMessage(type,msg){$('authMessage').innerHTML=box(type,msg)}
 function currentSession(){for(const s of [localStorage,sessionStorage]){try{const x=JSON.parse(s.getItem(SESSION_KEY)||'null');if(x?.access_token){state.storage=s;return x}}catch(_){}}return null}
@@ -3824,6 +3824,7 @@ function customerLegalDateTime(value){
   document.addEventListener('visibilitychange',refreshPickerCutoffV442);
   window.addEventListener('pageshow',refreshPickerCutoffV442);
   window.customerPickerDaysV393=pickerDaysV393;
+  window.bellinDraftDates=()=>bellinBookingPreview()?[...selectedDatesV37].sort():[];
   window.customerPickerDisplayedDays=()=>pickerDisplayedDays(pickerDaysV393(),bratislavaClockV95());
   function renderPickerV37(showNewestSelection=false){
     ensurePickerV37();
@@ -4552,6 +4553,8 @@ async function togglePushDirect(btn){
       $('supportMessageFormV52').addEventListener('submit',send);
       supportLayout=createCompactChatLayout($('supportChatModalV52'),$('supportChatModalV52').firstElementChild,$('supportMessageThreadV52'),$('supportMessageBodyV52'));
       $('supportMessageBodyV52').addEventListener('input',()=>{$('supportMessageSend').disabled=supportSending||!$('supportMessageBodyV52').value.trim()});
+      $('supportMessageBodyV52').addEventListener('focus',updateChatKeyboard);
+      $('supportMessageBodyV52').addEventListener('blur',updateChatKeyboard);
       $('supportMessageSend').addEventListener('pointerdown',e=>e.preventDefault());
     }
     renderSupportThread();
@@ -4582,7 +4585,7 @@ async function togglePushDirect(btn){
     if(presence.textContent!==copy)presence.textContent=copy;
     presence.dataset.daytime=String(daytime);
     const welcome=$('supportMessageThreadV52')?.querySelector('[data-bellin-chat-welcome] p');
-    if(welcome)welcome.textContent=bellinChatGreeting(daytime,en);
+    if(welcome&&welcome.textContent!==bellinChatGreeting(daytime,en))welcome.textContent=bellinChatGreeting(daytime,en);
 
   }
   document.addEventListener('visibilitychange',refreshBellinChatPresence);
@@ -4645,14 +4648,11 @@ async function togglePushDirect(btn){
       if(!welcome){
         welcome=document.createElement('div');welcome.className='bellin-chat-welcome';
         welcome.setAttribute('data-bellin-chat-welcome','');
-        try{
-          const key='bellin-greeting:'+owner;
-          if(!localStorage.getItem(key)){welcome.classList.add('bellin-first');localStorage.setItem(key,'1');}
-        }catch{}
+
         welcome.innerHTML='<img src="/customer-aria-welcome-v478.webp" alt="" width="32" height="32"><p></p>';
       }
       const en=document.documentElement.lang==='en',daytime=$('bellinChatPresence')?.dataset.daytime!=='false';
-      welcome.lastElementChild.textContent=bellinChatGreeting(daytime,en);
+      if(welcome.lastElementChild.textContent!==bellinChatGreeting(daytime,en))welcome.lastElementChild.textContent=bellinChatGreeting(daytime,en);
       if(root.lastElementChild!==welcome)root.append(welcome);
     }
     requestAnimationFrame(()=>{root.scrollTop=nearBottom?root.scrollHeight:previousTop});
@@ -4674,6 +4674,12 @@ async function togglePushDirect(btn){
     }catch(_){}finally{supportReadInFlight=false}
   }
 
+  function updateChatKeyboard(){
+    const modal=$('supportChatModalV52'),field=$('supportMessageBodyV52');
+    const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+    document.documentElement.toggleAttribute('data-bellin-keyboard',!!(ios&&modal?.hasAttribute('data-bellin-aria-chat')&&!modal.classList.contains('hidden')&&field===document.activeElement&&window.visualViewport&&visualViewport.height<window.innerHeight-110));
+  }
+  window.visualViewport?.addEventListener('resize',updateChatKeyboard);
   let supportPageScrollY=0;
   function open(){
     if(!lateBookingContext)$('supportMessageBodyV52').value='';
@@ -4688,13 +4694,35 @@ async function togglePushDirect(btn){
     refreshBellinChatPresence();
     window.customerDesignChatOpened?.({fromBookingPrompt:!!lateBookingContext});
     supportLayout.open();
+    const greeting=$('supportMessageThreadV52').querySelector('[data-bellin-chat-welcome]');
+    if(greeting){
+      const key='bellin-greeting:'+state.session?.user?.id;
+      try{
+        if(!localStorage.getItem(key)){
+          localStorage.setItem(key,'1');
+          if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+            const copy=greeting.querySelector('p'),sentence=copy.textContent;
+            const letters=Array.from(sentence,(letter,index)=>{
+              const span=document.createElement('span');span.textContent=letter;
+              span.style.animationDelay=index*19+'ms';return span;
+            });
+            copy.replaceChildren(...letters);
+            letters.at(-1)?.addEventListener('animationend',()=>{
+              if(copy.contains(letters[0]))copy.textContent=sentence;
+            },{once:true});
+          }
+        }
+      }catch{}
+    }
+    updateChatKeyboard();
     $('supportMessageSend').disabled=supportSending||!$('supportMessageBodyV52').value.trim();
     requestAnimationFrame(()=>{const root=$('supportMessageThreadV52');root.scrollTop=root.scrollHeight});
     updateButton();if(document.visibilityState==='visible')requestAnimationFrame(()=>{if(!$('supportChatModalV52').classList.contains('hidden'))void markRead();});
   }
 
   function close(){
-    $('supportChatModalV52').classList.add('hidden');
+    $('supportChatModalV52').classList.add('hidden');updateChatKeyboard();const greeting=$('supportMessageThreadV52').querySelector('[data-bellin-chat-welcome] p');
+    if(greeting?.childElementCount)greeting.textContent=greeting.textContent;
     clearTimeout(bellinChatPresenceTimer);
     document.documentElement.classList.remove('support-chat-open-v52');
     document.documentElement.style.removeProperty('--support-chat-lock-top');
@@ -5500,6 +5528,7 @@ function installVaccinationViewerZoomV244(modal){
     const track=el('div','customer-notice-carousel-v376');track.dataset.multiple=String(selected.length>1);track.setAttribute('role','region');track.setAttribute('aria-label','Oznamy škôlky');track.tabIndex=0;
     selected.forEach((row,index)=>{const card=noticeCard(row,false,false,pilot,bellin&&pilot);const fresh=bellin&&pilot&&!row.preview&&!rowsState.read.has(Number(row.id));card.setAttribute('aria-label',(index+1)+' z '+selected.length+': '+(row.title||'Oznam')+(fresh?' · Nový oznam':''));track.append(card)});
     const header=el('div','customer-notice-header-v382'),stage=el('div','customer-notice-stage-v382');stage.dataset.multiple=String(selected.length>1);header.append(heading);stage.append(track);host.replaceChildren(header,stage);
+    if(bellin)window.customerPlaceBellinSectionsV524?.();
     if(selected.length>1){
       const controls=el('div','customer-notice-controls-v381');
       const prev=el('button','','‹'),next=el('button','','›');
@@ -5566,7 +5595,9 @@ function installVaccinationViewerZoomV244(modal){
     ensureModals();
     historyReturn=!!fromHistory;recordLayer('article');$('notificationPopup')?.classList.add('hidden');
     archiveModal.overlay.classList.add('hidden');
-    const pilotArticle=window.customerOverviewPilotEnabledV457?.()===true&&window.customerBellaPilotEnabledV453?.()!==true;
+    const bellinArticle=window.customerBellinBookingPreview?.()===true;
+    articleModal.overlay.toggleAttribute('data-bellin-article',bellinArticle);
+    const pilotArticle=!bellinArticle&&window.customerOverviewPilotEnabledV457?.()===true&&window.customerBellaPilotEnabledV453?.()!==true;
     articleModal.dialog.querySelector('.customer-bulletin-head-v229').prepend(articleModal.h);
     articleModal.overlay.classList.toggle('customer-bulletin-pilot-v460',pilotArticle);
     articleModal.h.textContent=row.title||'Oznam';
@@ -5575,7 +5606,7 @@ function installVaccinationViewerZoomV244(modal){
     const photo=safePhoto(row.image_path);
     // Text is available immediately, even while the original photo loads above it.
     const articleBody=el('div','customer-bulletin-article-v229',row.body||'');
-    if(!pilotArticle)articleModal.scroll.append(articleBody);
+    if(!pilotArticle&&!bellinArticle)articleModal.scroll.append(articleBody);
     let imageSlot=null;
     if(photo){
       imageSlot=el('div','customer-bulletin-photo-slot-v404');
@@ -5586,7 +5617,8 @@ function installVaccinationViewerZoomV244(modal){
       const box=el('section','customer-bulletin-article-box-v460');
       box.append(articleModal.h,articleBody);articleModal.scroll.append(box);
     }
-    if(row.cta_enabled&&(row.cta_title||row.cta_body||safeLink(row.cta_url))){
+    if(bellinArticle)articleModal.scroll.append(articleBody);
+    if(!bellinArticle&&row.cta_enabled&&(row.cta_title||row.cta_body||safeLink(row.cta_url))){
       const cta=el('section','customer-bulletin-cta-v229');cta.append(el('span','heart','♥'));
       const body=el('div','content');
       if(row.cta_title)body.append(el('strong','',row.cta_title));
