@@ -132,7 +132,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  }
  await passportNav.click();
  await passportPage.waitFor({state:'visible'});
- assert.equal(await passportPage.locator('.passport-vaccine').count(),3);
+ assert.equal(await passportPage.locator('.passport-vaccine').count(),4);
  assert.match(await passportPage.locator('.passport-identity').textContent(),/Bella/);
  assert.equal(await page.locator('#bookingDogProfile > #designTicket.passport-embedded-pass').count(),1,'Bellin Overview embeds the existing pass for either dog count');
  assert.equal(await passportPage.locator('.passport-shortcuts button').count(),0);
@@ -201,7 +201,11 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const payload=await page.evaluate(()=>window.__passportSaved[0]);
  assert(payload.dog_id===1&&payload.care_fields_version===2&&payload.dog_name==='Bella'&&!Object.hasOwn(payload,'vaccinations'),'same linked dog; no vaccination write');
  await passportPage.locator('[data-passport-action=reminders]').click();
- await passportPage.locator('.passport-reminders textarea').fill('Kontrola\nPoznámka');
+ const notes=passportPage.locator('.passport-reminders textarea');
+ assert(!await notes.evaluate(el=>el===document.activeElement));
+ await notes.click();await notes.pressSequentially('Kontrola');await notes.press('Enter');await notes.pressSequentially('Poznámka');
+ assert.equal(await notes.inputValue(),'• Kontrola\n• Poznámka');
+ assert.deepEqual(await passportPage.locator('.reminder-marks b').evaluateAll(nodes=>nodes.map(el=>getComputedStyle(el).color)),['rgb(216, 44, 121)','rgb(216, 44, 121)']);
  await passportPage.locator('.passport-reminders button[type=submit]').click();
  assert.deepEqual(await passportPage.locator('.passport-reminder-list li').allTextContents(),['Kontrola','Poznámka']);
  assert(await passportPage.locator('.passport-reminders').evaluate(el=>el.nextElementSibling.matches('.passport-contact')),'personal notes precede owner details');
@@ -220,14 +224,14 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await contact.getByText('Synthetic Owner',{exact:true}).waitFor();
  assert.deepEqual(await page.evaluate(()=>window.__passportSaved[1]),{action:'save_profile',full_name:'Synthetic Owner',phone:'+421901123456'});
  assert.equal(await passportPage.locator('.passport-year-ticks text[y="119"]').count(),12);
- assert.equal(await passportPage.locator('.passport-vaccine [data-passport-vaccine]').count(),3);
+ assert.equal(await passportPage.locator('.passport-vaccine [data-passport-vaccine]').count(),4);
  assert.match(await passportPage.locator('.passport-extra-preview').innerText(),/Alergie.*Povaha/s);
  const vaccineRows=await passportPage.locator('.passport-vaccine').evaluateAll(rows=>rows.map(row=>{
-  const meter=row.querySelector('progress').getBoundingClientRect(),cta=row.querySelector('button').getBoundingClientRect(),label=row.querySelector('.passport-vaccine-head');
+  const meter=row.querySelector('.passport-progress').getBoundingClientRect(),cta=row.querySelector('button').getBoundingClientRect(),label=row.querySelector('.passport-validity');
   return {full:Math.abs(meter.width-cta.width)<=1,beneath:cta.top>=meter.bottom,copy:label.textContent,overflow:label.scrollWidth>label.clientWidth,dot:getComputedStyle(row.querySelector('.passport-progress'),'::after').display!=='none'};
  }));
- for(const row of vaccineRows){assert(row.full&&row.beneath&&!row.overflow&&!row.dot,JSON.stringify(row));assert.match(row.copy,/Platné do:|Zostáva:/);}
- assert.equal(await passportPage.locator('.passport-validity b').count(),3);
+ for(const row of vaccineRows){assert(row.full&&row.beneath&&!row.overflow&&!row.dot,JSON.stringify(row));assert.match(row.copy,/Platné do:|Bez dátumu/);}
+ assert.equal(await passportPage.locator('.passport-vaccine .passport-validity b').count(),4);
  const originalTheme=await page.locator('html').getAttribute('data-customer-theme');
  for(const theme of ['dark','light']){
   await page.locator('html').evaluate((el,value)=>el.setAttribute('data-customer-theme',value),theme);
@@ -297,12 +301,15 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
   },date),eligible,scenario+' leaves existing booking eligibility unchanged');
   await passportTrigger.click();
   const panel=passportPage.locator('#passportVaccine-infectious');
-  assert.equal(await panel.getAttribute('data-status'),tone);
-  if(tone==='missing')assert.equal(await panel.locator('progress').count(),0);
-  if(tone==='soon')assert.match(await panel.locator('.passport-validity').textContent(),/Zostáva:\s*(8|21|30) dní/);
-  await panel.getByRole('button',{name:/Aktualizovať · Infekčné/}).click();
+  const l4=passportPage.locator('#passportVaccine-lepto_l4');
+  assert.equal(await panel.getAttribute('data-status'),'valid');
+  assert.equal(await l4.getAttribute('data-status'),date===undefined?'missing':tone);
+  assert.equal(await page.locator('#overviewVaccine-lepto_l4').count(),date?1:0);
+  if(tone==='missing')assert.equal(await l4.locator('progress').count(),0);
+  if(tone==='soon')assert.match(await l4.locator('.care-remaining').textContent(),/Zostáva:\s*(8|21|30) dní/);
+  await panel.getByRole('button',{name:/Platné · Infekčné/}).click();
   assert.equal(await page.locator('#passportVaccineDialogV503 h2').textContent(),'Infekčné');
-  if(tone==='missing')assert.match(await page.locator('#passportVaccineDialogV503 header + small').innerText(),/leptospiróza/i);
+  if(tone==='missing')assert.match(await page.locator('#passportVaccineDialogV503 .care-info').innerText(),/DHPPi.*leptospiróza.*L4/i);
   await page.locator('#passportVaccineDialogV503 header button').click();
   await page.locator('#customerPassportBackV500').click();
  }
@@ -370,16 +377,21 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await previewFirst.click();
  const article460=page.locator('#customerBulletinArticleV229');
  await article460.waitFor({state:'visible'});
- assert((await article460.getAttribute('class')).includes('customer-bulletin-pilot-v460'));
+ assert.equal(await article460.getAttribute('data-bellin-article'),'');
  const articlePhoto460=article460.locator('.customer-bulletin-photo-v229');
  await articlePhoto460.waitFor({state:'visible'});
  assert(await articlePhoto460.evaluate(img=>img.complete&&img.naturalHeight>0&&getComputedStyle(img).objectFit==='contain'));
- assert(await article460.evaluate(el=>{const photo=el.querySelector('.customer-bulletin-photo-slot-v404'),box=el.querySelector('.customer-bulletin-article-box-v460');return photo.nextElementSibling===box&&photo.getBoundingClientRect().bottom<=box.getBoundingClientRect().top&&box.querySelector('h2')?.id==='customerBulletinArticleV229Title'&&box.querySelector('.customer-bulletin-article-v229')?.textContent==='Fixture';}),'original image first, separate heading/body box');
- assert.equal(await article460.locator('.customer-bulletin-understand-v460').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 116, 22)');
- assert.equal(await article460.locator('.customer-bulletin-understand-v460').textContent(),'Zavrieť oznam');
- assert(await article460.locator('.customer-bulletin-understand-v460').evaluate(el=>{const b=el.getBoundingClientRect(),p=el.parentElement.getBoundingClientRect();return b.height>=44&&b.width<p.width-28&&Math.abs((b.left+b.right-p.left-p.right)/2)<2;}),'compact centered CTA retains touch target');
-
- await article460.locator('.customer-bulletin-understand-v460').click();
+ assert(await article460.evaluate(el=>{
+   const title=el.querySelector('h2'),photo=el.querySelector('.customer-bulletin-photo-v229'),body=el.querySelector('.customer-bulletin-article-v229');
+   return el.querySelectorAll('h2').length===1&&title.getBoundingClientRect().bottom<=photo.getBoundingClientRect().top&&
+     photo.height<=innerHeight*.24+1&&photo.getBoundingClientRect().bottom<=body.getBoundingClientRect().top&&body.textContent==='Fixture'&&
+     getComputedStyle(body).whiteSpace==='pre-wrap'&&!el.querySelector('.customer-bulletin-understand-v460,.customer-bulletin-cta-v229');
+ }));
+ await articlePhoto460.click();
+ await page.locator('#customerBulletinZoomV229').waitFor();
+ await page.locator('#customerBulletinZoomV229 .customer-bulletin-close-v229').click();
+ await page.waitForFunction(()=>history.state?.customerBulletinV363==='article');
+ await article460.locator('.customer-bulletin-close-v229').click();
  await article460.waitFor({state:'hidden'});
  // Closing hides the dialog immediately. Wait for the browser to finish history.back()
  // before opening the next article, otherwise its pending popstate closes the new one.
@@ -387,7 +399,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.evaluate(()=>document.querySelector('#customerNoticeOverviewV376 [data-announcement-id="62"]').click());
  await article460.waitFor({state:'visible'});
  assert.equal(await article460.locator('.customer-bulletin-photo-slot-v404').count(),0,'text-only notice has no empty photo slot');
- assert.equal(await article460.locator('.customer-bulletin-article-box-v460 h2').textContent(),'Ďalší oznam');
+ assert.equal(await article460.locator('h2').textContent(),'Ďalší oznam');
  await article460.locator('.customer-bulletin-close-v229').click();
  await article460.waitFor({state:'hidden'});
  // Simulate stale legacy content with unchanged data; recovery must rebuild the approved layout.
