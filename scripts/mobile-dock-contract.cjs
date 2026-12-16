@@ -19,7 +19,7 @@ const mainDock = dock.slice(dock.indexOf('    : [{ id: "top", label: "Domov"'), 
 assert(mainDock.includes('{ id: "top", label: "Domov"') && mainDock.includes('id: "o-nas"'), "Main dock retains Home and About");
 assert(mainDock.indexOf('id: "top"') < mainDock.indexOf('id: "cennik"') && mainDock.indexOf('id: "cennik"') < mainDock.indexOf('id: "podmienky"') && mainDock.indexOf('id: "podmienky"') < mainDock.indexOf('id: "priestory"') && mainDock.indexOf('id: "priestory"') < mainDock.indexOf('id: "produkty"'), "Main dock order");
 assert(dock.includes('{!homeDock && <button') && dock.includes('const eligible = !homeDock'), "Return arrow stays on other landing pages only");
-assert(dock.includes('{!marketing && (') && dock.includes('mobile-dock-item mobile-dock-apply') && read("src/routes/index.tsx").includes("<Header desktopHome />"), "Homepage retains the dedicated application shortcut");
+assert(dock.includes('{!marketing && (') && dock.includes('mobile-dock-item mobile-dock-apply') && read("src/routes/index.tsx").includes("<Header desktopHome homepage />"), "Homepage retains the dedicated application shortcut");
 assert(dock.includes('id === "produkty" && !marketing ? "/produkty"'), "Products dock item must navigate to the actual catalogue, not a stale anchor");
 
 for (const anchor of ["lead-first-visit", "puppy-first-visit", "dog-sitting-first-visit"]) assert(dock.includes('id: "' + anchor + '"'), "Missing landing first-visit shortcut: " + anchor);
@@ -45,7 +45,7 @@ assert(dock.includes("menuEntries.map"), "Menu must preserve other links");
 assert(dock.includes("PHONE") && dock.includes("<LanguageSwitch language={language}"), "Contacts and language required");
 assert(header.includes("<MobileDock onApplicationOpen="), "Common SK header must expose dock");
 assert(header.includes("<LongForm onSent=") && header.includes("<FormDialog open={open}"), "Use existing application form");
-assert(english.includes('language="en" variant="en" desktopHome onApplicationOpen=') && english.includes('<LongForm language="en"'), "EN uses the shared application");
+assert(english.includes('language="en" variant="en" desktopHome homepage onApplicationOpen=') && english.includes('<LongForm language="en"'), "EN uses the shared application");
 assert(css.includes("max-width: 1023px") && css.includes("min-width: 1024px"), "Mobile/desktop separation");
 assert(css.includes("env(safe-area-inset-bottom") && css.includes("grid-template-columns: repeat(4"), "Safe area and six columns");
 assert(css.includes("body:has([data-form-dialog]) .mobile-dock"), "Hide dock for every existing FormDialog");
@@ -470,9 +470,9 @@ assert(dock.includes("const oneRow = desktopHome") && oneRowBar.includes('data-o
        !oneRowBar.includes("<LanguageSwitch"), "One compact row with Contact and no visible language protrusion");
 assert(oneRowMenu.includes('one-row-menu-featured') && oneRowMenu.includes('one-row-menu-application') && oneRowMenu.includes('one-row-menu-puppy') &&
        oneRowMenu.includes('data-one-row-mobile-only') && oneRowMenu.includes('homePath + "#faq"') && !oneRowMenu.includes('data-dock-contact-trigger') &&
-       oneRowBar.includes('skHomeSurface && <button type="button" data-dock-visit-trigger') && !oneRowBar.includes('<CalendarDays') &&
-       oneRowBar.includes('data-dock-visit-trigger'), "SK dock owns both visit and contact, with FAQ inside More; EN retains direct Contact" );
-assert(oneRowMenu.indexOf("secondary.map") < oneRowMenu.indexOf("one-row-menu-language") &&
+       oneRowBar.includes('skHomeSurface && !homepage && <button type="button" data-dock-visit-trigger') && !oneRowBar.includes('<CalendarDays') &&
+       oneRowBar.includes('data-true-home-dock') && oneRowMenu.includes('data-home-menu-visit') && oneRowBar.includes('item(rules,') && oneRowBar.includes('item(about,'), "Home dock links to About and Rules; More owns the visit action; other SK routes retain their existing CTA" );
+assert(oneRowMenu.indexOf("displayedSecondary.map") < oneRowMenu.indexOf("one-row-menu-language") &&
        oneRowMenu.includes('source={"mobile_dock_" + variant + "_language"}'), "Place accessible language switching after the menu links with its existing analytics source");
 assert(dock.includes('id === "top" ? ""') && dock.includes('"en-first-visit"') && dock.includes('/#steniatka'), "Keep the localized landing destinations");
 assert(oneRowCss.includes('min-width: 44px') && oneRowCss.includes('min-height: 44px') && oneRowCss.includes('grid-template-columns: repeat(5, minmax(44px, 1fr))'), "Keep single-row controls usable at narrow widths");
@@ -483,7 +483,7 @@ assert(switchSource.includes('Link') && switchSource.includes('preload="intent"'
 
 assert(!hero.includes("data-home-hero-desktop-phone") && dockContact.includes("data-home-dock-phone") && dockContact.includes("PHONE_PRETTY"), "Contact has the canonical phone without a duplicate in Hero");
 
-assert(header.includes('<MobileDock desktopHome onApplicationOpen=') && english.includes('variant="en" desktopHome'),"Both locales reuse the same navigation component");
+assert(header.includes('<MobileDock desktopHome homepage={homepage} onApplicationOpen=') && english.includes('variant="en" desktopHome'),"Both locales reuse the same navigation component");
 const bilingualSidebarCss = read("src/components/site/home-desktop-sidebar.css");
 assert(dock.includes("const homeSidebar = desktopHome && homeDock") &&
        dock.includes("data-home-sidebar={language}") && english.includes('data-home-sidebar-layout="en"') &&

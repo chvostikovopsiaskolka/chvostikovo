@@ -101,7 +101,7 @@ function EnglishHeader({onInterestOpen, desktopInterestOpen}: {onInterestOpen: (
   const [sent, setSent] = useState(false);
   const application = () => { setSent(false); setOpen(true); };
   return <>
-    <MobileDock language="en" variant="en" desktopHome onApplicationOpen={application} onInterestOpen={onInterestOpen} desktopInterestOpen={desktopInterestOpen} />
+    <MobileDock language="en" variant="en" desktopHome homepage onApplicationOpen={application} onInterestOpen={onInterestOpen} desktopInterestOpen={desktopInterestOpen} />
     <FormDialog open={open} onOpenChange={setOpen} hideHeader={sent} title={sent ? "Application submitted" : "Daycare application"} subtitle="Tell us more about your dog. We will get in touch to arrange the next steps."><LongForm language="en" onSent={()=>setSent(true)} /></FormDialog>
   </>;
 }
