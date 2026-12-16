@@ -31,7 +31,7 @@ const PAGE_URL = `${BASE_URL}/target-na-cvicenie-pre-psov/`;
 const OG_IMAGE = `${BASE_URL}/og-image.png`;
 const title = "Target na cvičenie pre psov | Ručná výroba | Chvostíkovo";
 const description =
-  "Ručne vyrábaný drevený target s protišmykovým povrchom na tréning správneho postoja, koordinácie a rovnováhy. Veľký 40 × 20 cm, stredný 30 × 15 cm alebo malý 25 × 25 cm. Cena od 18 €.";
+  "Ručne vyrábaný drevený target s protišmykovým povrchom na tréning správneho postoja, koordinácie a rovnováhy. Rozmery 30 × 15 cm, 40 × 20 cm alebo 25 × 25 cm. Cena od 18 €.";
 
 const INSPIRATION = [
   { src: targetMediumSide, alt: "Stredný target 30 × 15 cm – protišmykový povrch" },
@@ -80,9 +80,9 @@ export const Route = createFileRoute("/target-na-cvicenie-pre-psov")({
           ),
           brand: { "@type": "Brand", name: "Chvostíkovo" },
           material: "Drevo a protišmykový gumový povrch",
-          offers: TARGET_VARIANTS.map(({value, label, price, dimension}) => ({
+          offers: TARGET_VARIANTS.map(({value, price, dimension}) => ({
             "@type": "Offer",
-            name: `${label} target ${dimension}`,
+            name: `Target ${dimension}`,
             sku: `target-${value}`,
             url: PAGE_URL,
             priceCurrency: "EUR",
@@ -128,7 +128,7 @@ function TargetPage() {
                 Target na cvičenie <span className="text-coral-dark">pre psov</span>
               </h1>
               <p className="mt-3 leading-relaxed text-forest/80">
-                Každý psík má iné potreby. Naše targety vyrábame ručne a po dohode vieme prispôsobiť ich výšku aj rozmery podľa vašich požiadaviek.
+                Každý psík má iné potreby. Naše targety <strong>vyrábame ručne</strong> a po dohode vieme <strong>prispôsobiť ich výšku aj rozmery</strong> podľa vašich požiadaviek.
               </p>
             </div>
             <TargetVariantCards onInterest={(nextSize) => {

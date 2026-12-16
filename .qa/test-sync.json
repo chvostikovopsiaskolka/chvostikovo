@@ -1,60 +1,56 @@
 {
   "version": 2,
-  "base": "2f12a3e0ad73aada3bf684775534930718d06a72",
-  "fingerprint": "4a405205130c8c7a184f89f748a15eafd77fa352faaf45ace33cf1ee4d3f2c8f",
+  "base": "078f940d6292e83e42dfbf640e5034224a4dd599",
+  "fingerprint": "143d2255b685f2ffd13eef431c4d15bc15601262c6a1c92b132a16ad504dfadf",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared home dock and intro used by SK/EN with DOM and assertion changes. Preserve broad browser, analytics, localization, and form coverage.",
+  "scopeEvidence": "Shared stylesheet edits scoped to product cards, Target surfaces and Stand inline input. Retain required browser and form protections and full fail-closed fallback.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
     "snapshotSha": "8720806d0fb280aa54ef1f82e2b8a02430bb5baf",
     "route": "no_route",
-    "fallbackReason": "Used the in-tree AGENTS.md release contract and existing current candidate assertions.",
+    "fallbackReason": "Used in-tree AGENTS.md release contract and current candidate assertions.",
     "applied": [
       {
         "reference": "QA-SCOPE-01 / AGENTS.md",
-        "decision": "Anchor grouped items and compact locale paint without changing visit handler, native links, tracking or landing behavior; retain exact SK copy and both required browser gates."
-      },
-      {
-        "reference": "Campaign exact tree from #816",
-        "decision": "Carry forward the independent campaign photo and speech bubble assertions unchanged before validating HOME."
+        "decision": "Preserve purchase-interest wire values, product form enablement and existing full browser/form protections."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "6e2486181676770b079b65dcf3e67ccdeb07b2a04b3473e1ab14b5c2b794d7ae",
+      "digest": "98bece428c583f5aeae3eb7d9ddfb9477b3784595cd433adb764896cc258eb67",
       "status": "updated",
-      "evidence": "Mobile dock contract passed. Existing browser fixture now checks both columns, link split and alignment, CTA and logo, and locale geometry; exact SK paragraph replaces loose keyword match.",
-      "approvedContract": "Move HOME SK/EN More items into two mobile columns split before spaces, and shorten HOME SK explanation only.",
+      "evidence": "Chromium 320 and 390 candidate smoke verified CTA width, full photograph, 44px seamless article gap, one inset ring and focused viewport clearance.",
+      "approvedContract": "Keep existing product behavior and visible pricing while updating presentation and moving a focused Stand inline field above a shrunken viewport.",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "HOME More",
-          "before": "Homepage text items were one vertical list, directly followed by the visit action and logo.",
-          "after": "Two mobile native-link columns, spaces first on right; CTA and logo centered below, language targets >=44 and painted smaller."
+          "scenario": "Target CTA selections and photo framing",
+          "before": "Variant names appeared in cards and form options, and medium portrait source placed at 90%.",
+          "after": "Dimensions identify unchanged wire options, medium original reframed at 56%, CTA preserves selected size and prices."
         },
         {
-          "scenario": "SK intro",
-          "before": "Loose prefix/keyword test allowed extra copy.",
-          "after": "Exactly one visible paragraph with the approved text and meaningful bold phrases."
+          "scenario": "Product CTA and mobile form keyboard",
+          "before": "Narrow action, hard section break and layered focus paint; inline height could be covered.",
+          "after": "Wide action and side lip, continuous article separation, one inset focus ring and 20px focused height clearance only during viewport shrink."
         }
       ],
       "retained": [
-        "Original localized targets, featured links, labels, product placement, nonduplicated navigation, visit form handoff, logo order, route-driven locale, and focus/close checks."
+        "Original data keys, article destinations, gallery/autoplay, all three wizard steps, contact validation, consent, CTA handoffs, prices, variant stars and existing browser protection."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Existing home fixtures use fresh browser context with no real form submissions."
+        "evidence": "Browser fixture uses fresh test context and blocks real submissions; synthetic visual viewport property restored after focused test."
       }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "5a4547877d0f84d2e2dd266933b08180310011e7c836edd3769e29434b790935",
       "status": "current",
-      "evidence": "Existing scope and test-sync safeguards unchanged; no selector edits."
+      "evidence": "19 selector and exact original guard tests passed; selector unchanged."
     }
   ]
 }

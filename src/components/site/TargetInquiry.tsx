@@ -78,12 +78,12 @@ export function useTargetInquiry({ sourceRef, phoneId, defaultSize = "large" }: 
                   <p className="font-display text-sm font-bold text-forest">Veľkosť targetu *</p>
                   <div className="mt-3 grid grid-cols-3 gap-2">
                     {TARGET_VARIANTS.map((option) => (
-                      <button key={option.value} type="button" onClick={() => setSize(option.value)}
+                      <button key={option.value} type="button" onClick={() => setSize(option.value)} data-target-size-option={option.value}
                         aria-pressed={size === option.value}
                         className={size === option.value
-                          ? "rounded-2xl border-2 border-coral bg-coral-soft/25 p-3 text-left"
-                          : "rounded-2xl border-2 border-forest/10 bg-background p-3 text-left"}>
-                        <span className="font-display text-sm font-bold text-forest">{option.label}</span>
+                          ? "rounded-2xl border-2 border-coral bg-coral-soft/25 px-2 py-3 text-left sm:px-3"
+                          : "rounded-2xl border-2 border-forest/10 bg-background px-2 py-3 text-left sm:px-3"}>
+                        <span className="font-display text-sm font-bold text-forest">Target</span>
                         <span className="mt-1 block text-xs text-forest/60">{option.dimension}</span><strong className="mt-1 block text-xs text-forest">{option.price}</strong>
                       </button>
                     ))}
@@ -91,7 +91,7 @@ export function useTargetInquiry({ sourceRef, phoneId, defaultSize = "large" }: 
                 </div>
                 <label className="block font-display text-sm font-bold text-forest">
                   Požadovaná výška targetu v cm (voliteľné)
-                  <input value={height} onChange={(event) => { setHeight(event.target.value); setFormError(""); }}
+                  <input data-target-inquiry-field value={height} onChange={(event) => { setHeight(event.target.value); setFormError(""); }}
                     inputMode="decimal" placeholder="5"
                     className="mt-2 w-full rounded-2xl border border-forest/15 bg-background px-4 py-3 font-sans text-base font-normal outline-none focus:border-coral" />
                   <span className="mt-1 block font-sans text-xs font-normal text-forest/55">
@@ -103,7 +103,7 @@ export function useTargetInquiry({ sourceRef, phoneId, defaultSize = "large" }: 
             stepTwo={(
               <label className="block font-display text-sm font-bold text-forest">
                 Poznámka k výrobe (voliteľné)
-                <textarea value={note} onChange={(event) => setNote(event.target.value)}
+                <textarea data-target-inquiry-field value={note} onChange={(event) => setNote(event.target.value)}
                   maxLength={1000} rows={4}
                   className="mt-2 w-full resize-none rounded-2xl border border-forest/15 bg-background px-4 py-3 font-sans text-base font-normal outline-none focus:border-coral"
                   placeholder="Čokoľvek, čo máme pri výrobe vedieť." />
