@@ -1,3 +1,4 @@
+import { DAYCARE_VACCINES_SK } from "@/content/home-faq";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import leadAriaHead from "@/assets/aria-fluffy-head.webp";
@@ -42,8 +43,8 @@ const FAQ = [
     a: "Šteniatka prijímame približne od štyroch mesiacov, podľa ich pripravenosti a platného očkovania. Najprv si dohodneme bezplatnú úvodnú návštevu a skontrolujeme očkovací preukaz. O prijatí rozhodneme po návšteve.",
   },
   {
-    q: "Aké očkovania musí mať šteniatko?",
-    a: "Podmienkou sú platné očkovania proti besnote, infekčným ochoreniam DHPPi+L a kotercovému kašľu. Ak si nie ste istí, pokojne nám napíšte a prejdeme to spolu.",
+    q: "Aké očkovania potrebuje šteniatko do psej škôlky?",
+    a: DAYCARE_VACCINES_SK + " Ak si nie ste istí, pokojne nám napíšte a prejdeme to spolu.",
   },
   {
     q: "Musí byť moje šteniatko zvyknuté na iných psov?",
@@ -58,7 +59,7 @@ const FAQ = [
     a: "Nie. Pohyb a hra sú iba časť dňa. Rovnako dôležité je, aby sa šteniatko vedelo pri ostatných psoch upokojiť a oddýchnuť si.",
   },
   {
-    q: "Ako často odporúčate škôlku pre šteniatko?",
+    q: "Ako často má šteniatko chodiť do psej škôlky?",
     a: PUPPY_VISIT_START + " Tempo prispôsobujeme tomu, ako sa šteniatko v kolektíve cíti a čo už zvláda.",
   },
 ];
@@ -327,10 +328,10 @@ function PuppyDaycarePage() {
                     }
                   }}>
                   <summary className="cursor-pointer list-none font-display text-base font-bold text-forest marker:hidden">
-                    <span className="flex items-center justify-between gap-3">
+                    <h3 className="m-0 flex items-center justify-between gap-3 text-inherit">
                       {item.q}
-                      <span className="text-xl text-coral transition group-open:rotate-45">+</span>
-                    </span>
+                      <span className="text-xl text-coral transition group-open:rotate-45" aria-hidden="true">+</span>
+                    </h3>
                   </summary>
                   <div className="mt-4"><FaqAnswer question={item.q} answer={item.a} compact /></div>
                 </details>

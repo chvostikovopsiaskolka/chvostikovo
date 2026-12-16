@@ -1,10 +1,10 @@
 {
   "version": 2,
-  "base": "d34a6b2c76cc818faccaaafa08b307fee5d1a592",
-  "fingerprint": "6ef28b8a1b5a7e6165bddba5a8a1a3a49595daac1d17fe74292cfe49c6fb431e",
+  "base": "89a5a620b45e7f116d8eea387523daeaf2e4283d",
+  "fingerprint": "ebbe891f76c54b760fb9c95efbf56bc75900ad3bd6c851355e5b1f21f7a0715c",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Candidate changes the lead layout, mobile Aria and CTA target; full browser and form checks remain required.",
+  "scopeEvidence": "Shared FAQ UI and public copy reach Home SK/EN, lead and puppy; full required browser and form coverage retained. Built HTML and SEO check passed.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
@@ -13,53 +13,48 @@
     "applied": [
       {
         "reference": "QA-SCOPE-01 and repository AGENTS.md",
-        "decision": "Retain the complete browser and form controls for paid route interaction and CSS changes."
+        "decision": "Verify initial HTML plus public browser and conversion controls for the shared FAQ component."
       }
     ],
-    "fallbackReason": "Hive Mind returned no canonical route; inspected current project contract and exact affected assertions."
+    "fallbackReason": "Used the current repository contract and shared FAQ routes directly."
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
       "status": "updated",
-      "approvedContract": "One Monty enquiry after the last first-visit stage, single CTA, phone link and zero greeting overlap.",
+      "approvedContract": "Questions use one H3 button and closed answers are in the initial document. Distinct pricing, reservation, frequency and pickup questions; campaign stays at six.",
       "securityPreserved": true,
-      "evidence": "Inspected affected first-paint, enquiry, conversion preflight, and visual assertions. Existing request interception and unpaid synthetic workflow remain. Also audited review-order and launcher lifecycle assertions, including navigation, one enquiry, focus suppression and both viewport states.",
+      "evidence": "Inspected affected article, campaign interaction, FAQ open/close, and existing funnel assertions.",
       "assertions": [
         {
-          "scenario": "Placement and focus",
-          "before": "Hidden hero form and separate modal and phone CTA.",
-          "after": "One inline form after visit with Monty and phone; both CTAs jump to it."
+          "scenario": "FAQ before interaction",
+          "before": "Closed answers absent and button not marked as heading.",
+          "after": "Closed text present but hidden in DOM, single H3 with accessible toggle."
         },
         {
-          "scenario": "Safety and Aria",
-          "before": "Safety between cards; hard-coded greeting tail offset.",
-          "after": "Safety after all cards; verify tail does not overlay greeting glyph."
+          "scenario": "SK/EN and paid FAQ editorial update",
+          "before": "Price combined with booking and campaign repeated first visit.",
+          "after": "Separate practical answers on HOME; shared concise price and first-visit answers on lead."
         },
         {
-          "scenario": "Review and Monty section order",
-          "before": "The lower reviews checks expect the team section immediately after the visit section.",
-          "after": "Require the unique Monty section between introductory visit and team; keep the order of every surrounding section."
-        },
-        {
-          "scenario": "Aria beyond the mobile Hero",
-          "before": "A form inside the Hero could influence the position threshold for compact mode.",
-          "after": "The relocated standalone Monty form does not control the Hero threshold; keep compact portrait available below the Hero and full pricing greeting in the Hero."
+          "scenario": "HOME location FAQ disclosure",
+          "before": "The immediate parent of the button used to contain the answer; after the H3 update it contains only the question.",
+          "after": "Use the accessible aria-controls target, require a visible open answer, and retain all phrase, strong emphasis and maps-link assertions."
         }
       ],
       "retained": [
-        "Marketing/consent checks, existing conversion assertions, form fields and prices."
+        "Original marketing consent, pricing, form tracking, and FAQ contacts."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Existing browser contexts and synthetic request fixtures remain."
+        "evidence": "Uses existing isolated browser fixtures with intercepted form requests."
       },
-      "digest": "b3abfd2b0223ca1c6f2000c99397b1ea0914b98124dd50bcb4dbf97f0e177e91"
+      "digest": "c880d2d5d02fd3823b18111a66e96312879460e343c365cd86ecd36b08882f30"
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "status": "current",
-      "evidence": "Existing safety tests passed, including fail-closed selector and historical order proofs.",
+      "evidence": "Existing web selector suite passes with all prior safety rules unchanged.",
       "digest": "0937b614fab6db1d6d06279f771f741ac02f7b7a0762cba847b97fb6e3b63fa6"
     }
   ]

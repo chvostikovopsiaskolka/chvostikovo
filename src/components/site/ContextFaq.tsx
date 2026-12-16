@@ -5,13 +5,20 @@ import { trackCookielessInteraction } from "@/lib/cookieless-interactions";
 
 // Emphasise only verified words from the canonical FAQ; the underlying answer stays unchanged.
 const HIGHLIGHTS: Record<string, string[]> = {
+  "Koľko stojí deň v psej škôlke?": ["25 €", "200 €", "10 vstupov", "20 € za deň"],
+  "Koľko stojí deň v škôlke?": ["25 €", "200 €", "10 vstupov", "20 € za deň"],
+  "Ako si rezervujem miesto v škôlke?": ["bezplatnú úvodnú návštevu", "do nedele 20:00"],
+  "Kedy môžem psíka priviesť a vyzdvihnúť?": ["od 7:00 do 8:30", "od 14:00 do 17:00"],
+  "Ako funguje psí taxík?": ["5 € za jednu jazdu", "10 €"],
+  "Musí psík chodiť do škôlky každý týždeň?": ["Nemusí.", "permanentky"],
+  "Aké očkovania potrebuje pes do psej škôlky?": ["besnote", "DHPPi+L", "kotercovému kašľu"],
   [DAYCARE_LOCATION_QUESTION]: ["Poľskej 6", "Starou nemocnicou a Verejným cintorínom", "ulice Rastislavova pri autoumyvárke", "bezplatné parkovisko", "zastávka Poľská", "autobusy 12 a 54"],
   "Od akého veku môže šteniatko navštevovať psiu škôlku?": ["približne od štyroch mesiacov", "platného očkovania", "bezplatnú úvodnú návštevu"],
-  "Aké očkovania musí mať šteniatko?": ["besnote", "infekčným ochoreniam DHPPi+L", "kotercovému kašľu"],
+  "Aké očkovania potrebuje šteniatko do psej škôlky?": ["besnote", "infekčným ochoreniam DHPPi+L", "kotercovému kašľu"],
   "Musí byť moje šteniatko zvyknuté na iných psov?": ["Nemusí.", "úvodná návšteva", "ostatných psov, ľudí a nové prostredie"],
   "Nebude sa moje šteniatko báť veľkých psov?": ["úvodnou návštevou", "Zoznamovanie nenútime"],
   "Hrajú sa šteniatka celý deň?": ["iba časť dňa", "upokojiť a oddýchnuť si"],
-  "Ako často odporúčate škôlku pre šteniatko?": ["jednou návštevou týždenne, najviac dvomi", "aspoň jedným voľným dňom"],
+  "Ako často má šteniatko chodiť do psej škôlky?": ["jednou návštevou týždenne, najviac dvomi", "aspoň jedným voľným dňom"],
   "Pre koho je škôlka určená?": ["stredné a veľké psy", "nad 15 kg", "približne od 4 mesiacov", "bezplatnej úvodnej návšteve"],
   "Bude môj psík počas dňa niekedy sám bez dozoru?": ["celodenným dohľadom", "minimálne dvaja skúsení opatrovatelia"],
   "Ako prebieha prvá návšteva psíka v škôlke?": ["Zavolajte nám alebo vyplňte formulár", "Úvodná návšteva je bezplatná", "bezplatná úvodná návšteva", "najviac hodinu a pol", "2–3 kratšie návštevy", "náročné situácie, nielen to dobré", "pravdivo všetko", "zapíšeme ho do škôlky"],
