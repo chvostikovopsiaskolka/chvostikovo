@@ -126,19 +126,13 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const calendarFrame=await tr('#bookingPickerDaysV37[data-bellin-section=calendar]').evaluate(el=>{
    const shell=el.closest('.booking-picker-card-v37'),rect=el.getBoundingClientRect();
    const month=el.querySelector('.calendar-month-v438'),icon=el.querySelector(':scope > .bellin-state-icon svg');
-   const badge=icon.getBoundingClientRect(),heading=month.getBoundingClientRect();
-   const shape=el.querySelector(':scope > .bellin-cutout-shape path').cloneNode();
-   const wrapper=el.querySelector(':scope > .bellin-cutout-shape');
-   shape.style.fill='black';wrapper.append(shape);
-   const cx=badge.left+badge.width/2-rect.left,cy=badge.top+badge.height/2-rect.top;
-   const notchEmpty=!shape.isPointInFill(new DOMPoint(cx,cy));
-   shape.remove();
+   const tray=getComputedStyle(el,'::before'),heading=month.getBoundingClientRect();
    return {shell:getComputedStyle(shell).boxShadow,plate:getComputedStyle(shell).backgroundColor,
-     backdrop:(getComputedStyle(el,'::before').backdropFilter||getComputedStyle(el,'::before').webkitBackdropFilter),iconCenter:[cx,cy],notchEmpty,
+     backdrop:tray.backdropFilter||tray.webkitBackdropFilter,top:parseFloat(tray.top),icon:getComputedStyle(icon.parentElement).display,
      titleGutter:heading.left-rect.left+parseFloat(getComputedStyle(month).paddingInlineStart)};
  });
- assert(calendarFrame.shell==='none'&&calendarFrame.plate==='rgba(0, 0, 0, 0)'&&calendarFrame.backdrop==='none'&&calendarFrame.notchEmpty,JSON.stringify(calendarFrame));
- assert(calendarFrame.iconCenter.every(n=>n>=12&&n<=19)&&calendarFrame.titleGutter>=35&&calendarFrame.titleGutter<=55,JSON.stringify(calendarFrame));
+ assert(calendarFrame.shell==='none'&&calendarFrame.plate==='rgba(0, 0, 0, 0)'&&calendarFrame.backdrop.includes('blur')&&calendarFrame.top>=39,JSON.stringify(calendarFrame));
+ assert(calendarFrame.icon==='none'&&calendarFrame.titleGutter>=8&&calendarFrame.titleGutter<=22,JSON.stringify(calendarFrame));
  const palette = await page.evaluate(() => {
    const root=document.documentElement, prior=root.getAttribute('data-customer-theme');
    const c=hex=>hex.slice(1).match(/.{2}/g).map(x=>parseInt(x,16)/255).reduce((s,v,i)=>s+[.2126,.7152,.0722][i]*(v<=.04045?v/12.92:((v+.055)/1.055)**2.4),0);
@@ -181,6 +175,15 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
 
  await page.evaluate(()=>{state.data.vaccinations.pop();renderAll();});
  await tr('#overviewVaccine-lepto_l4').waitFor({state:'detached'});
+ assert.equal(await tr('#bellaOverviewVaccines').evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
+ for(const [delta,status] of [[15,'Platné'],[14,'Aktualizovať'],[13,'Aktualizovať']]){
+   await page.evaluate(delta=>{
+     state.data.vaccinations.find(row=>row.dog_id===1&&row.vaccination_type==='infectious').valid_until=vaccineDateAddV470(bratislavaToday(),delta);
+     renderAll();
+   },delta);
+   assert.equal(await tr('#overviewVaccine-infectious .passport-vaccine-cta').textContent(),status);
+ }
+ await page.evaluate(()=>{state.data.vaccinations.find(row=>row.dog_id===1&&row.vaccination_type==='infectious').valid_until='2099-12-31';renderAll();});
  const boundaries=await page.evaluate(()=>{
    const {vaccinations,visits,passport_pending}=state.data,today=bratislavaToday(),dog=state.data.dogs[0];
    try{
@@ -744,27 +747,15 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  }),'the higher Overview heading leaves space for the arrows');
  for(const [id,kind] of [['#customerNoticeOverviewV376','notices'],['#bookingPickerDaysV37','calendar'],['#designNearest','bookings']]){
    assert.equal(await tr(id).getAttribute('data-bellin-section'),kind);
-   if(kind==='calendar') assert(await tr(id+' > .bellin-state-icon svg').evaluate(svg=>{
-     const icon=svg.getBoundingClientRect(),circle=svg.parentElement.getBoundingClientRect(),glyph=svg.getBBox();
-     return Math.abs(icon.x+icon.width/2-circle.x-circle.width/2)<.6&&
-       Math.abs(icon.y+icon.height/2-circle.y-circle.height/2)<.6&&glyph.x+glyph.width/2===12&&glyph.y+glyph.height/2===12;
-   }),'calendar glyph and svg align with their circle');
-
-   await tr(id+' > .bellin-cutout-shape > path:first-child[d]').waitFor({state:'attached'});
-   const surface=await tr(id).evaluate(node=>{
-     const css=getComputedStyle(node,'::before'),path=node.querySelector(':scope > .bellin-cutout-shape path');
-     const icon=node.querySelector(':scope > .bellin-state-icon').getBoundingClientRect(),box=node.getBoundingClientRect();
-     const x=icon.left+icon.width/2-box.left,y=icon.top+icon.height/2-box.top;
-     const vector=path.cloneNode();vector.style.fill='black';path.parentElement.append(vector);
-     const points=[[0,0],[-10,0],[10,0],[0,-10],[0,10]];
-     const clear=points.every(([dx,dy])=>!vector.isPointInFill(new DOMPoint(x+dx,y+dy)));vector.remove();
-     const glyph=node.querySelector(':scope > .bellin-state-icon svg').getBoundingClientRect();
-     return {glyph:[glyph.width,glyph.height],clip:css.clipPath,paws:css.backgroundImage.includes('chvostikovo-paws'),clear,
-       glass:css.backgroundImage.startsWith('linear-gradient')&&(css.backdropFilter||css.webkitBackdropFilter||'').includes('blur'),
-       singlePaint:css.content==='none'&&getComputedStyle(path).fill!=='none'&&path.parentElement.getAttribute('preserveAspectRatio')==='none',
-       aligned:Math.abs(x-17.5)<=1&&Math.abs(y-17.5)<=1};
-   });
-   assert(surface.clear&&surface.aligned&&surface.glyph.every(size=>Math.abs(size-21)<.5)&&(kind==='calendar'?surface.singlePaint:surface.clip.startsWith('path(')&&surface.glass)&&!surface.paws,JSON.stringify(surface));
+   assert(await tr(id).evaluate(node=>{
+     const root=getComputedStyle(node),surface=getComputedStyle(node,'::before');
+     const cutouts=[...node.querySelectorAll(':scope > :is(.bellin-state-icon,.bellin-cutout-shape,.lg-v3-material)')];
+     const calendar=node.id==='bookingPickerDaysV37';
+     return cutouts.every(el=>getComputedStyle(el).display==='none')&&
+       root.backgroundColor==='rgba(0, 0, 0, 0)'&&root.boxShadow==='none'&&
+       (calendar?surface.content!=='none'&&parseFloat(surface.top)>=39&&surface.clipPath==='none'&&
+         (surface.backdropFilter||surface.webkitBackdropFilter||'').includes('blur'):surface.content==='none');
+   }),kind+' has a plain overview heading; only the dates have shared glass');
  }
  const snow=await tr('#bookingPickerDaysV37 .calendar-month-pane-v445[data-month$="-12"]').evaluate(pane=>{
    const css=getComputedStyle(pane,'::before');
@@ -882,9 +873,23 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert(await lateFriday.evaluate(el=>Array.from(el.parentElement.parentElement.children).indexOf(el.parentElement)===4),'Friday stays the fifth column in a partial row');
  assert.equal(await tr('[data-bellin-inline] [data-bellin-month-hint]').count(),1,'two expired weeks plus a real next month show the swipe hint');
  assert(await tr('[data-bellin-inline] [data-bellin-month-hint]').evaluate(hint=>{
-   const rail=hint.closest('.calendar-month-rail-v445');
-   return rail.getBoundingClientRect().bottom-hint.getBoundingClientRect().bottom<=12;
- }),'the longer offscreen month does not leave empty space under the compact current dates');
+   const bubble=hint.querySelector('span'),head=hint.querySelector('img');
+   return bubble?.querySelector('br')&&getComputedStyle(bubble,'::before').clipPath.startsWith('polygon(')&&
+     head.getBoundingClientRect().width>=48&&bubble.getBoundingClientRect().width<=235;
+ }),'compact two-line Aria speech bubble follows the visible dates');
+ const monthShape=await tr('[data-bellin-inline] .calendar-month-rail-v445').evaluate(rail=>
+   [...rail.querySelectorAll(':scope > [data-month]')].map(pane=>{
+     const dates=[...pane.querySelectorAll('button[data-date],[data-preview-date]')].map(el=>el.dataset.date||el.dataset.previewDate);
+     return {month:pane.dataset.month,dates};
+   }));
+ assert(monthShape.every(pane=>pane.dates.every(date=>date.startsWith(pane.month+'-'))));
+ assert(monthShape.find(pane=>pane.month==='2026-12').dates.includes('2026-12-31'));
+ assert(monthShape.find(pane=>pane.month==='2027-01').dates.includes('2027-01-01'));
+ const heightBeforeMonth=await tr('#bookingPickerDaysV37').evaluate(el=>el.getBoundingClientRect().height);
+ await tr('#bookingPickerDaysV37 > .bella-month-arrows-fixed [data-bella-month-step=next]').evaluate(el=>el.click());
+ await page.waitForFunction(()=>document.querySelector('#bookingPickerDaysV37 > .bella-month-arrows-fixed [data-bella-month-step=next]').disabled);
+ assert(Math.abs(await tr('#bookingPickerDaysV37').evaluate(el=>el.getBoundingClientRect().height)-heightBeforeMonth)<=1,'December and January reserve the same calendar height');
+ await tr('#bookingPickerDaysV37 > .bella-month-arrows-fixed [data-bella-month-step=previous]').evaluate(el=>el.click());
  await page.evaluate(()=>{state.data.visits=[];window.__calendarTestNowV442='2026-12-09T08:15:00Z';window.customerDesignRefreshCalendarV351();});
  // Re-enter through the actual dock and check an intermediate swipe frame, not only snap endpoints.
  await tr('#bookingDockDogV485').tap();
@@ -919,22 +924,20 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const arrowsBefore=arrows.getBoundingClientRect(),calendarBefore=cal.getBoundingClientRect();
    rail.style.scrollSnapType='none';
    rail.scrollLeft=0;
-   const target=title.getBoundingClientRect().left+parseFloat(getComputedStyle(title).paddingInlineStart)+8;
-   rail.scrollLeft=target-rail.getBoundingClientRect().left-12;
+   rail.scrollLeft=Math.round(rail.clientWidth*.17); // Between snap points, independent of heading inset.
    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-   const a=cal.getBoundingClientRect(),b=shape.getBoundingClientRect(),c=icon.getBoundingClientRect(),r=rail.getBoundingClientRect(),t=title.getBoundingClientRect();
+   const a=cal.getBoundingClientRect(),r=rail.getBoundingClientRect(),t=title.getBoundingClientRect(),tray=getComputedStyle(cal,'::before');
    const top=title.getBoundingClientRect().top+t.height/2;
    const edgeStyle=getComputedStyle(rail),tile=rail.querySelector('.booking-day-v37 strong');
    const arrowsAfter=arrows.getBoundingClientRect();
-   const result={fixedArrows:arrowsBefore.width>=87&&Math.abs(arrowsBefore.left-arrowsAfter.left)<.5&&Math.abs((arrowsBefore.top-calendarBefore.top)-(arrowsAfter.top-a.top))<.5,moved:rail.scrollLeft>20,matched:Math.abs(a.top-b.top)<2&&Math.abs(a.left-b.left)<2,
-      singlePaint:getComputedStyle(shape.firstElementChild).fill!=='none'&&getComputedStyle(cal,'::before').content==='none',
+   const result={fixedArrows:arrowsBefore.width>=87&&Math.abs(arrowsBefore.left-arrowsAfter.left)<.5&&Math.abs((arrowsBefore.top-calendarBefore.top)-(arrowsAfter.top-a.top))<.5,moved:rail.scrollLeft>20,singlePaint:getComputedStyle(shape).display==='none'&&tray.content!=='none'&&parseFloat(tray.top)>=39,
       masked:edgeStyle.clipPath==='none'&&(edgeStyle.maskImage||edgeStyle.webkitMaskImage||'').includes('linear-gradient')&&rail.hasAttribute('data-bellin-edges-moving'),
       alignedTitle:Math.abs(top-(arrowsAfter.top+arrowsAfter.bottom)/2)<=4,
       edgeClearance:Math.abs(r.left-a.left)<=3&&Math.abs(r.right-a.right)<=3,
       arrowsMasked:!pane.contains(document.elementFromPoint(r.right-45,top)),
       unchangedGlyph:getComputedStyle(title).maskImage==='none'&&getComputedStyle(tile).filter==='none',
       innerGap:parseFloat(getComputedStyle(tile.closest('.calendar-row-v438')).paddingInlineStart)===6&&parseFloat(getComputedStyle(tile.closest('.calendar-row-v438')).paddingInlineEnd)===6,
-      iconAligned:Math.abs(c.left-a.left-4)<=1&&Math.abs(c.top-a.top-4)<=1};
+      noIcon:getComputedStyle(icon).display==='none'};
    // Restore snap and finish the synthetic intermediate gesture before a real click.
    rail.style.cssText=previous;
    rail.scrollTo({left:oldMonth,behavior:'instant'});
@@ -991,7 +994,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  ]){
    const tile=tr('#bookingTab [data-bellin-inline] [data-date="'+date+'"]');
    assert.equal(await tile.getAttribute('data-bellin-day-tone'),tone);
-   assert.equal(await tile.evaluate(el=>getComputedStyle(el,'::after').content.includes('×')),tone==='closed');
+   assert.equal(await tile.evaluate(el=>getComputedStyle(el,'::after').content.includes('×')),false,'no closed-day cross in Bellin Overview');
    if(tone==='closed')assert.equal(await tile.evaluate(el=>getComputedStyle(el).borderTopStyle),'dashed');
    assert.equal(await tile.locator(':scope > span').innerText(),copy);
    assert.deepEqual(await tile.evaluate(el=>[getComputedStyle(el).backgroundColor,getComputedStyle(el.querySelector(':scope > span')).color]),[bg,ink]);
@@ -1051,8 +1054,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    'selection opens above dock with swipe above rows: '+JSON.stringify(trayAtDock));
  assert(await tr('#bookingPickerDaysV37[data-bellin-section=calendar]').evaluate(cal=>{
    const shape=cal.querySelector(':scope > .bellin-cutout-shape path'),icon=cal.querySelector(':scope > .bellin-state-icon');
-   return shape&&icon&&getComputedStyle(shape).fill!=='none'&&getComputedStyle(shape).stroke!=='none'&&icon.getBoundingClientRect().width>0;
- }),'selecting days preserves the single calendar contour, fill and icon');
+   return shape&&icon&&getComputedStyle(shape.parentElement).display==='none'&&getComputedStyle(cal,'::before').content!=='none'&&icon.getBoundingClientRect().width===0;
+ }),'selecting days preserves the glass grid without reintroducing a contour or icon');
  assert.equal(await tr('.bellin-selection-close').count(),0);
  assert(await tr('#bookingPickerSubmitV37').evaluate(el=>el.clientWidth>=el.parentElement.clientWidth-24),'full-width swipe');
  if(dogs===1){
@@ -1126,7 +1129,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await archivedPending.getByText('Čaká na schválenie',{exact:true}).count(),1);
  assert.equal(await archivedPending.locator('.design-visit-entries').innerText(),'');
  assert.equal(await archivedPending.locator('.bella-booking-actions button').count(),1);
- assert.equal((await archivedPending.locator('[data-bella-action=cancel]').innerText()).replace(/\s+/g,' '),'× Storno');
+ assert.equal((await archivedPending.locator('[data-bella-action=cancel]').innerText()).trim().replace(/\s+/g,' '),'× Storno');
  assert.equal(await archivedPending.locator('[data-bella-action=taxi],.bella-booking-action-note').count(),0);
  const archivedApproved=tr('#designNearest [data-status=approved]');
  assert.equal(await archivedApproved.locator('.design-nearest-head .design-visit-edit').isVisible(),false);
@@ -1510,7 +1513,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    await page.evaluate(delta=>{state.data.vaccinations.find(row=>row.dog_id===1&&row.vaccination_type==='rabies').valid_until=vaccineDateAddV470(bratislavaToday(),delta);renderAll();},delta);
    await tr('#bookingDockDogV485').click();
    await cutout('#customerPassportVaccinesV501 .passport-vaccine[data-status='+status+']',status);
-   assert.equal(await tr('#passportVaccine-rabies .passport-vaccine-cta').innerText(),delta>=14?'Platné':'Aktualizovať');
+   assert.equal(await tr('#passportVaccine-rabies .passport-vaccine-cta').innerText(),delta>14?'Platné':'Aktualizovať');
    assert(await tr('#passportVaccine-rabies').evaluate(card=>{
      const center=e=>{const r=e.getBoundingClientRect();return r.x+r.width/2;};
      return ['.passport-vaccine-head strong','.passport-validity','.passport-validity b'].every(selector=>Math.abs(center(card.querySelector(selector))-center(card))<1);
@@ -1672,7 +1675,13 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await rabies.locator('button').click();
  const sample=tr('#passportVaccineDialogV503');
  await sample.getByRole('img',{name:'Skúšobný doklad: Besnota'}).waitFor();
- assert(await sample.getByRole('img').evaluate(async el=>{await el.decode();return el.naturalWidth===640;}));
+ // WebKit can report the responsive SVG viewport as its natural size. Verify the source and decoded aspect ratio separately.
+ const proof=await sample.getByRole('img',{name:'Skúšobný doklad: Besnota'}).evaluate(async el=>{
+   await el.decode();
+   const svg=new DOMParser().parseFromString(decodeURIComponent(el.getAttribute('src').split(',').slice(1).join(',')),'image/svg+xml').documentElement;
+   return {svg:svg.localName,width:svg.getAttribute('width'),height:svg.getAttribute('height'),viewBox:svg.getAttribute('viewBox'),decoded:el.complete&&el.naturalWidth>0&&el.naturalHeight>0&&Math.abs(el.naturalWidth/el.naturalHeight-640/232)<.04};
+ });
+ assert.deepEqual(proof,{svg:'svg',width:'640',height:'232',viewBox:'0 0 640 232',decoded:true});
  assert.equal(await sample.locator('input[type=file]').count(),0);
  const closeVaccine=sample.getByRole('button',{name:'Zavrieť'});
  const frame=()=>closeVaccine.evaluate(el=>({width:el.offsetWidth,border:getComputedStyle(el).borderTopWidth,outline:getComputedStyle(el).outlineStyle}));
@@ -1823,6 +1832,12 @@ async function verifyBellinStartup(page,engine,width){
    localStorage.removeItem('chvostikovo_customer_session');
    if(mode!=='login')localStorage.setItem('chvostikovo_customer_session',JSON.stringify({user:{id:account},access_token:'fixture',refresh_token:'session',expires_at:4102444800}));
    const original=window.fetch;
+   const animate=Element.prototype.animate;
+   window.__bellinOverviewReveals=[];
+   Element.prototype.animate=function(frames,options){
+     if(this.id==='bookingTab'&&frames?.[0]?.transform?.startsWith('scale('))window.__bellinOverviewReveals.push({frames,options});
+     return animate.call(this,frames,options);
+   };
    let release;
    const response=new Promise(resolve=>{release=resolve;});
    window.__finishBoot=()=>release();
@@ -1849,7 +1864,21 @@ async function verifyBellinStartup(page,engine,width){
      assert(await brand.evaluate(async img=>{await img.decode();return img.naturalWidth===192&&img.getBoundingClientRect().width<=64;}));
      assert.equal(await wordmark.locator('b').textContent(),'Chvostíkovo');
      assert.equal(await wordmark.evaluate(el=>getComputedStyle(el).textAlign),'left');
-     if(mode!=='reduced')assert.equal(await wordmark.evaluate(el=>getComputedStyle(el).animationDelay),'1s');
+     if(mode!=='reduced'){
+       assert.equal(await wordmark.evaluate(el=>getComputedStyle(el).animationDelay),'1s');
+       assert.equal(await brand.evaluate(el=>getComputedStyle(el).animationDelay),'1s');
+     }
+     assert(await wordmark.evaluate(el=>{
+       const [title,line]=el.children;
+       return getComputedStyle(el).fontFamily.includes('Bella Jakarta')&&
+         parseFloat(getComputedStyle(title).fontSize)>=16&&parseFloat(getComputedStyle(line).fontSize)>=12&&
+         Math.abs(title.getBoundingClientRect().left-line.getBoundingClientRect().left)<1;
+     }), 'same family, larger and left-aligned two-line lockup');
+     assert(await page.locator('#loading').evaluate(el=>{
+       const gradient=getComputedStyle(el).backgroundImage;
+       return gradient.includes('rgb(188, 93, 123)')&&gradient.includes('rgb(238, 154, 96)')&&
+         getComputedStyle(document.body).backgroundColor==='rgb(119, 55, 98)';
+     }), 'icon palette and flush app-controlled top canvas');
      const tracks=page.locator('.bellin-intro .bellin-trails');
      assert.equal(await tracks.locator('svg').count(),24);
      for(const lane of ['up','down'])assert.equal(await tracks.locator('svg[data-lane='+lane+']').count(),12);
@@ -1867,5 +1896,12 @@ async function verifyBellinStartup(page,engine,width){
    await page.locator('#loading').waitFor({state:'hidden',timeout:4500});
    assert.equal(await page.locator('.bellin-intro').count(),0);
    assert.notEqual(await page.locator('meta[name=theme-color]').getAttribute('content'),'#773762');
+   const reveals=await page.evaluate(()=>window.__bellinOverviewReveals);
+   assert.equal(reveals.length,mode==='ready'?1:0,'reveal only after a normal successful pilot cold boot');
+   if(mode==='ready'){
+     assert.equal(reveals[0].frames[0].transform,'scale(.985)');
+     assert.equal(reveals[0].frames[1].transform,'scale(1)');
+     assert.equal(reveals[0].options.duration,220);
+   }
  }
 }

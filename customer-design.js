@@ -650,11 +650,14 @@
       window.addEventListener('offline',finish,{once:true});
       window.addEventListener('pagehide',finish,{once:true});
       window.finishBellinBoot=()=>{
-        const ready=account===bellaAccountV450()&&state.data?.profile?.status==='active'&&
-          !byId('appView')?.classList.contains('hidden')&&byId('bookingTab')?.getClientRects().length;
+        const overview=byId('bookingTab');
+        const ready=!document.hidden&&navigator.onLine!==false&&account===bellaAccountV450()&&
+          state.data?.profile?.status==='active'&&!byId('appView')?.classList.contains('hidden')&&overview?.getClientRects().length;
         finish();
+        // Animate overview content only. The fixed navigation and status-bar paint
+        // never inherit a transform, and auth/recovery need no extra animation.
         if(ready&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
-          byId('appView')?.animate?.([{opacity:.42},{opacity:1}],{duration:180,easing:'ease-out'});
+          overview?.animate?.([{opacity:.45,transform:'scale(.985)',transformOrigin:'50% 0'},{opacity:1,transform:'scale(1)',transformOrigin:'50% 0'}],{duration:220,easing:'ease-out'});
       };
     }).catch(finish);
   }
@@ -695,7 +698,7 @@
   function vaccineRail(entries,overview){
     const tr=passportCopyV500;
     return `<div class="bellin-vaccine-carousel" role="region" aria-label="${tr('Očkovania','Vaccinations')}" tabindex="0">${entries.filter(e=>!overview||e.key!=='lepto_l4'||e.primary||e.submitted).map(entry=>{
-      const {key,label,meter,until,submitted}=entry,view=key!=='lepto_l4'&&!submitted&&meter?.days>=14;
+      const {key,label,meter,until,submitted}=entry,view=key!=='lepto_l4'&&!submitted&&meter?.days>14;
       const tone=submitted?'submitted':entry.tone;
       const cta=submitted?tr('Doklad uložený','Record saved'):view?tr('Platné','Valid'):key==='lepto_l4'?tr('Informácie','Details'):tr('Aktualizovať','Update');
       const value=submitted||until;
@@ -903,7 +906,7 @@
       };
       return;
     }
-    const readOnly=entry.meter?.days>=14&&!entry.submitted;
+    const readOnly=entry.meter?.days>14&&!entry.submitted;
     form.classList.toggle('care-read',readOnly);
     step.hidden=true;
     const slot=document.createElement('div');slot.className='proof-placeholder';slot.setAttribute('aria-busy','true');photo.after(slot);
@@ -2797,14 +2800,10 @@
   const originalDays=customerRenderers.days;
   customerRenderers.days=(...args)=>{const out=originalDays?.(...args);reservationPresentationV360(byId('weekDays'));nearest();if(!byId('bookingPickerV37')?.classList.contains('hidden'))window.customerDesignPickerRender?.();return out;};
   // Controls for the existing snap rail only: no extra month or calendar instance.
-  let bellinMonthHeightObserver;
   function addBellaMonthArrows(calendar){
     const rail=calendar.querySelector('.calendar-month-rail-v445');
     if(!rail||rail.hasAttribute('data-bella-month-arrows'))return;
     const panes=[...rail.querySelectorAll(':scope > .calendar-month-pane-v445')];
-    const inline=!!calendar.closest('#bookingPickerV37[data-bellin-inline]');
-    bellinMonthHeightObserver?.disconnect();
-    bellinMonthHeightObserver=null;
     if(panes.length<2)return;
     const headers=panes.map(pane=>pane.querySelector(':scope > .calendar-month-header-v447'));
     if(headers.some(header=>!header))return;
@@ -2843,15 +2842,6 @@
       const current=active();
       fixedButtons[0].disabled=current===0;fixedButtons[1].disabled=current===panes.length-1;
       buttons.forEach((row,i)=>row.forEach(b=>b.tabIndex=i===current&&!b.disabled?0:-1));
-      if(inline&&Math.abs(offset(current)-rail.scrollLeft)<=1){
-        // Fit only a settled month. Do not trigger layout/snap changes during a gesture.
-        const height=panes[current].offsetHeight;
-        if(height>0){
-          const style=getComputedStyle(rail),padding=parseFloat(style.paddingBlockEnd)||0;
-          const size=Math.ceil(height+(style.boxSizing==='border-box'?padding:0))+'px';
-          if(rail.style.blockSize!==size)rail.style.blockSize=size;
-        }
-      }
     }
     function updateEdges(){
       rail.toggleAttribute('data-bellin-edges-moving',Math.abs(offset(active())-rail.scrollLeft)>.35);
@@ -2861,18 +2851,7 @@
       updateEdges();
     },{passive:true});
     rail.addEventListener('scrollend',updateEdges);
-    if(inline&&'ResizeObserver' in window){
-      // Pane reflow can follow a rail height change. Apply the fit after
-      // resize delivery, not while the browser is notifying the panes.
-      let frame=0;
-      const observer=new ResizeObserver(()=>{
-        if(!rail.isConnected){cleanup();return;}
-        if(!frame)frame=requestAnimationFrame(()=>{frame=0;if(rail.isConnected)setActive();});
-      });
-      function cleanup(){observer.disconnect();if(frame)cancelAnimationFrame(frame);frame=0;}
-      panes.forEach(pane=>observer.observe(pane));
-      bellinMonthHeightObserver={disconnect:cleanup};
-    }
+
     setActive();
   }
   window.customerDesignPickerRender=()=>{
