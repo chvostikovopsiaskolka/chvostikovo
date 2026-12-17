@@ -211,7 +211,8 @@ export function LeadStepForm({trackingSource,onSent,compact=false,chatReceipt=fa
       onChangeCapture={e=>{trackStart();progress.onChangeCapture(e);}}
       onBlurCapture={progress.onBlurCapture} onInvalidCapture={progress.onInvalidCapture}
       className={(compact?"space-y-3":"space-y-4")+" text-left"}>
-      <div data-lead-step-progress className={puppyCheck ? "space-y-2 [[data-form-dialog]_&]:pt-6" : "space-y-2"}>
+      {/* Reserve the close target row in the puppy modal, not in the embedded chat form. */}
+      <div data-lead-step-progress className={puppyCheck ? "space-y-2 [[data-form-dialog]_&]:pt-10" : "space-y-2"}>
         <div className="flex items-center justify-between gap-2 text-xs font-semibold text-forest/75" aria-live="polite">
           <span>{t("Krátky nezáväzný formulár","Short no-obligation enquiry")}</span>
           <span>{t(`Krok ${step} z 2`,`Step ${step} of 2`)}</span>

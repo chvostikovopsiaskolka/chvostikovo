@@ -1,49 +1,54 @@
 {
   "version": 2,
-  "base": "c5a0bb07a6af5f8ce12b85c1fef282b6b5f65575",
-  "fingerprint": "d4e251fb011f5310391233324b8c94e3a8017ef8a6367b1fd4bfa060eef94a40",
+  "base": "049d207a5323f526db1cf7388693c4b39008bb59",
+  "fingerprint": "76f742e4383c4db5400d14940bd39efc79e923eac681f373f5125ccd3ab030ae",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared reviews and desktop CTA validated without weakening mandatory browser and form checks.",
+  "scopeEvidence": "Shared public close and official HOME/campaign surface demand mandatory browser and form coverage. No public backend changes.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
-    "snapshotSha": "5a4cc746592d7e29f3517559a110c4af5b329fe8",
+    "snapshotSha": "eaa98de48c92351e6110dc9ea4c271b99900631c",
     "route": "no_route",
     "fallbackReason": "Use canonical UI controls, release, and QA-SCOPE-01 when no exact route matches.",
     "applied": [
       {
         "reference": "QA-SCOPE-01 / public website and UI-CONTROLS",
-        "decision": "Cover shared carousel surfaces plus desktop SK/EN and leave existing form and Aria mandatory verifications intact."
+        "decision": "Use shared icon and dialog, verify exact mobile interaction while respecting pointer and desktop state, retain all required checks."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "74fa573e30790336f26fe79cd711386b1f2b7c9657df16408f45f34cd9b710d0",
+      "digest": "d556b22d27b8e4271505049e90dcef92286f62202449b5186957487210a319eb",
       "status": "updated",
-      "evidence": "Focused Chromium and WebKit across SK/EN home, official campaign and puppies exercise saved swipe state and fresh startup. CTA checks cover normal and reduced motion.",
-      "approvedContract": "Marek requested a more readable sidebar CTA and stable first reviews even with slow hydration.",
+      "evidence": "Focused Chromium and WebKit verify phone placement and interaction on HOME and paid campaign, desktop remains intact; hosted coverage exercises first paid use and real fallback layout without sending forms.",
+      "approvedContract": "Marek requested a plum mobile chat glyph next to Aria after scrolling or close, a centered campaign mobile dialog without a rectangular speech backplate, and a simple unframed X on shared public dialogs.",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "Persistent horizontal carousel on slow startup",
-          "before": "Native restoration could paint a blurred adjacent pair before the expected first reviews.",
-          "after": "Initial review pair remains visible, in order and crisp through first paint and hydration; subsequent keyboard and swipe remain available."
+          "scenario": "Mobile public launcher after scrolling or close",
+          "before": "The long mobile greeting could vanish leaving only the dog portrait.",
+          "after": "Require the white chat glyph on the plum circle, actual pointer hit testing after the overlay exits, focusable parent with the original dialog action, and no desktop badge."
         },
         {
-          "scenario": "Bilingual desktop sidebar CTA",
-          "before": "Desktop CTA is heavier and does not lift subtly on hover.",
-          "after": "Verify 700 weight and the desktop hover lift respecting reduced motion while retaining the existing navigation and form targets."
+          "scenario": "Paid mobile dialog centering and speech background",
+          "before": "The mobile paid panel was bottom anchored and the launcher could have a rectangular surface behind the speech.",
+          "after": "Require a vertically centered safe-area-aware dialog, scrollable content with expanded form geometry, no rectangular wrapper fill/filter, and an unframed close hit target at least 44 pixels."
+        },
+        {
+          "scenario": "Shared public dialog close",
+          "before": "The common close control used a filled background and visible frame even during ordinary use.",
+          "after": "Normal state is an X without a frame; keep keyboard focus feedback, Escape, numerical hit-size and existing dialog semantics. Preserve the existing no-overlap assertion for stages of the puppy contact form: the progress indicator has its own row below the enlarged close hit target."
         }
       ],
       "retained": [
-        "Original public Aria launcher, phone fallback, form payload, consent, first-click hydration, link targets, tracking, keyboard and mobile isolation."
+        "Original first-click hydration, form payload, consent, design of content, legacy Aria launch logic, desktop compact positioning and modal focus restoration."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Fixture exercises slow hydration and previous scroll state without sending real forms."
+        "evidence": "Fixture allows only same-origin read requests; no real form submission or analytics writes."
       }
     },
     {

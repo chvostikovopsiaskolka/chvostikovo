@@ -779,17 +779,43 @@ async function assertAriaPlainPhone(form, language='sk') {
     throw Error('Aria fallback must be plain text with a clickable number: '+JSON.stringify(contract));
 }
 
+async function assertAriaCompactBadge(launcher,visible){
+  const badge=launcher.locator('[data-aria-chat-badge]');
+  await badge.waitFor({state:visible?'visible':'hidden'});
+  if(!visible)return;
+  // The dialog content can unmount before the overlay's visual exit finishes.
+  // Wait for the real tap target, not for an arbitrary animation delay.
+  await launcher.page().waitForFunction(el=>{
+    const rect=el.getBoundingClientRect();
+    const hit=document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2);
+    return Boolean(hit)&&el.closest('button').contains(hit);
+  },await badge.elementHandle(),{timeout:5000});
+  const state=await badge.evaluate(el=>{
+    const rect=el.getBoundingClientRect(),button=el.closest('button');
+    const head=button.querySelector('img').getBoundingClientRect(),ink=getComputedStyle(el,'::before');
+    const hit=document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2);
+    return rect.width>=44&&rect.height>=44&&rect.right<=innerWidth&&Math.abs(rect.left-(head.right-13))<=2&&ink.insetInlineStart==='8px'&&getComputedStyle(el.querySelector('svg')).width==='16px'&&
+      ink.backgroundColor==='rgb(118, 54, 84)'&&getComputedStyle(el.querySelector('svg path')).fill==='rgb(255, 255, 255)'&&
+      Boolean(hit)&&button.contains(hit)&&button.getAttribute('aria-haspopup')==='dialog';
+  });
+  if(!state)throw Error('Compact Aria badge must be a tappable white chat glyph in a plum circle');
+}
+
 async function assertPublicMobileAria(chat,surface,expanded=false){
   const g=await chat.evaluate((el,{surface,expanded})=>{
-    const rect=el.getBoundingClientRect(),close=el.querySelector(':scope > button:last-child').getBoundingClientRect();
+    const rect=el.getBoundingClientRect(),closeControl=el.querySelector('[data-site-dialog-close]'),close=closeControl.getBoundingClientRect();
+    const ink=getComputedStyle(closeControl);
     const dock=surface==='home'?document.querySelector('[data-home-dock]').getBoundingClientRect():null;
     const history=el.querySelector('[data-aria-chat-history]');
     return {modal:el.getAttribute('aria-modal')==='true'&&document.body.hasAttribute('data-scroll-locked'),
       sheet:rect.left>=13&&rect.right<=innerWidth-13&&rect.top>=10&&rect.bottom<=innerHeight-12&&
         rect.height<=innerHeight*(expanded?.86:.75)+1&&rect.height>Math.min(220,innerHeight*.5),
       size:el.hasAttribute('data-aria-public-expanded')===expanded&&(expanded?rect.height>innerHeight*.745:true),
-      dock:!dock||rect.bottom<=dock.top+1, close:close.width>=44&&close.height>=44&&
-        close.top>=rect.top&&close.right<=rect.right, history:history.clientHeight>0&&getComputedStyle(history).overflowY==='auto'};
+      dock:!dock||rect.bottom<=dock.top+1,
+      center:surface!=='campaign'||Math.abs((rect.top+rect.bottom)/2-innerHeight/2)<=15,
+      close:close.width>=44&&close.height>=44&&close.top>=rect.top&&close.right<=rect.right&&
+        ink.backgroundColor==='rgba(0, 0, 0, 0)'&&ink.borderTopWidth==='0px'&&ink.boxShadow==='none',
+      history:history.clientHeight>0&&getComputedStyle(history).overflowY==='auto'};
   },{surface,expanded});
   if(Object.values(g).some(ok=>!ok))throw Error('Inset mobile Aria must remain a usable scrollable modal '+surface+' '+JSON.stringify(g));
 }
@@ -3204,6 +3230,13 @@ async function assertHomeAria(browser,engine){
       const p=await context.newPage();await p.goto(new URL(route,base).href);
       const root=p.locator('[data-home-aria][data-home-aria-ready]'),prompt=root.locator('.home-aria-prompt');
       await prompt.waitFor({state:'visible'});
+      const head=root.locator('.home-aria-head');
+      await assertAriaCompactBadge(head,false);
+      await p.evaluate(()=>scrollTo({top:95,behavior:'instant'}));
+      await prompt.waitFor({state:'hidden'});
+      await assertAriaCompactBadge(head,true);
+      await p.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+      await prompt.waitFor({state:'visible'});
       const dock=p.locator('[data-home-dock]:visible').first();
       for(const width of [320,360,375,390,430]){
         await p.setViewportSize({width,height:844});
@@ -3259,6 +3292,7 @@ async function assertHomeAria(browser,engine){
       await assertAriaPlainPhone(d.locator('[data-aria-chat-other]'),language);
       if(language==='sk')await assertPublicMobileAria(d,'home',true);
       await p.keyboard.press('Escape');await d.waitFor({state:'hidden'});
+      await assertAriaCompactBadge(head,true);
       await p.evaluate(()=>scrollTo({top:340,behavior:'instant'}));await prompt.waitFor({state:'hidden'});
       if(!await root.locator('.home-aria-head').isVisible())throw Error('HOME Aria head disappears at scroll');
       for(const source of ['launcher_open','question_pricing']){
@@ -3267,6 +3301,7 @@ async function assertHomeAria(browser,engine){
       }
       await p.setViewportSize({width:1440,height:940});
       await prompt.waitFor({state:'visible'});
+      await assertAriaCompactBadge(head,false);
       const desktopGreeting=language==='en'?'Hi, I’m Aria. Click to ask me about dog daycare.':'Ahoj, som Aria. Máš otázku o škôlke?';
       if((await prompt.innerText()).trim()!==desktopGreeting)throw Error('Desktop launcher must show its separate HOME greeting');
       if(!await root.evaluate(el=>{
@@ -3948,6 +3983,14 @@ async function assertTestAriaStatic(browser, engine) {
         },expectedAsset);
         if(!initial.asset||!initial.size||!initial.inside||!(testRoute?initial.greeting.startsWith('Ahoj, volám sa Aria.'):initial.greeting==='Ahoj, som Aria. Máš otázku o škôlke?')||JSON.stringify(initial.choices)!==JSON.stringify(testRoute?['Koľko stojí deň v škôlke?','Čo musí môj psík spĺňať?']:[]))throw Error('Static Aria welcome/portrait '+pathname+' '+JSON.stringify(initial));
         const paidMobile=!testRoute&&width<640;
+        if(!testRoute){
+          await assertAriaCompactBadge(trigger,false);
+          const paint=await speech.evaluate(el=>[el,el.querySelector('.public-aria-invite')].every(node=>{
+            const style=getComputedStyle(node);
+            return style.backgroundColor==='rgba(0, 0, 0, 0)'&&style.backdropFilter==='none'&&style.boxShadow==='none';
+          }));
+          if(!paint)throw Error('The official campaign speech must not be backed by a rectangular filter or fill');
+        }
         if(paidMobile)await assertPaidHeroSwap(page,width);
         const noMotion=async()=>{
           if(await page.locator('[data-aria-test-motion], [data-aria-approved-frame], [data-aria-idle-prompt], [data-aria-idle-chat-cta]').count())throw Error('Retired TEST animation still mounted');
@@ -3959,6 +4002,7 @@ async function assertTestAriaStatic(browser, engine) {
         else if(paidMobile) {
           await guide.locator('[data-aria-chat-trigger]').waitFor({state:'visible'});
           await guide.locator('[data-aria-speech]').waitFor({state:'detached'});
+          await assertAriaCompactBadge(trigger,true);
         } else if(await guide.locator('[data-aria-bubble-interest-cta]').count()||await guide.locator('[data-public-aria-open]:visible').count()!==1||await guide.locator('[data-aria-bubble-question]').count())throw Error('Public Aria greeting changed on scroll');
         if(!paidMobile) await noMotion();
         const after=await trigger.boundingBox();
@@ -3979,8 +4023,15 @@ async function assertTestAriaStatic(browser, engine) {
         if(!avatars.length||avatars.some(src=>!src.includes(expectedAsset)))throw Error('Chat portrait differs from launcher '+pathname);
         await chat.getByRole('button',{name:'Close',exact:true}).click();await chat.waitFor({state:'hidden'});
         await page.waitForFunction(()=>document.documentElement.style.overflow!=='hidden'&&document.body.style.position!=='fixed');
-        if(paidMobile) await speech.waitFor({state:'detached'});
-        else await noMotion();
+        if(paidMobile) {
+          await speech.waitFor({state:'detached'});
+          await assertAriaCompactBadge(trigger,true);
+          await trigger.locator('[data-aria-chat-badge]').click();
+          await chat.waitFor({state:'visible'});
+          await assertPublicMobileAria(chat,'campaign');
+          await chat.getByRole('button',{name:'Close',exact:true}).click();
+          await chat.waitFor({state:'hidden'});
+        } else await noMotion();
         if(!testRoute&&width>=1024){
           await trigger.click();
           await chat.locator('[data-aria-chat-question="requirements"]').click();

@@ -2,6 +2,7 @@ import { PUBLIC_ARIA_GREETING } from "@/content/aria-question-labels";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { AriaChatQuestion } from "./AriaGuidedChat";
 import { AriaChatBoundary } from "./AriaChatBoundary";
+import { AriaChatBadge } from "./AriaChatBadge";
 import { AriaWelcomeShape } from "./AriaWelcomeShape";
 
 import portrait from "@/assets/aria-fluffy-head.webp";
@@ -45,6 +46,7 @@ export function HomeAria({ language = "sk" }: { language?: "sk" | "en" }) {
   const [open, setOpen] = useState(false);
   const [engaged, setEngaged] = useState(false);
   const [pastTop, setPastTop] = useState(false);
+  const [chatDismissed, setChatDismissed] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const invoking = useRef<HTMLButtonElement | null>(null);
@@ -66,6 +68,7 @@ export function HomeAria({ language = "sk" }: { language?: "sk" | "en" }) {
   }
   function close() {
     setOpen(false);
+    setChatDismissed(true);
     requestAnimationFrame(() => {
       const target = invoking.current;
       (target?.getClientRects().length ? target : trigger.current)?.focus({ preventScroll: true });
@@ -73,9 +76,10 @@ export function HomeAria({ language = "sk" }: { language?: "sk" | "en" }) {
   }
   function preload() { void loadAriaChat().catch(() => {}); }
   return <>
-    <div data-home-aria data-home-public-aria={!en || undefined} data-home-aria-ready={hydrated || undefined} data-home-aria-scrolled={pastTop || undefined}>
+    <div data-home-aria data-home-public-aria={!en || undefined} data-home-aria-ready={hydrated || undefined} data-home-aria-scrolled={pastTop || undefined} data-home-aria-minimized={!open && (pastTop || chatDismissed) || undefined}>
       <button ref={trigger} className="home-aria-head" type="button" aria-label={en ? "Ask Aria" : "Opýtajte sa Arie"} aria-haspopup="dialog" aria-expanded={open} onPointerEnter={preload} onFocus={preload} onClick={event => show(event.currentTarget)}>
         <img src={portrait} width="88" height="88" alt="" />
+        <AriaChatBadge />
       </button>
       <button className="home-aria-bubble home-aria-prompt" type="button" aria-haspopup="dialog" aria-expanded={open} onPointerEnter={preload} onFocus={preload} onClick={event => show(event.currentTarget)}>
         <AriaWelcomeShape />
