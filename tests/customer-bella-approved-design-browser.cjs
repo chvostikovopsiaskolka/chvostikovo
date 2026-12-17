@@ -1777,6 +1777,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await tr('#bellaReservationsDock').count(),0);
  assert.equal(await tr('#bellaAriaDock').count(),0);
  if(dogs===1)await verifyBellinStartup(page,engine,width);
+ if(dogs===1&&width===390)await verifySignedOutBellinEntry(page);
  assert(!errors.length,errors.join('\n'));
  console.log(engine.name(), dogs+' dog(s)', width+'px', 'confirmed');
  await context.close();
@@ -1902,6 +1903,47 @@ async function verifyBellinStartup(page,engine,width){
      assert.equal(reveals[0].frames[0].transform,'scale(.985)');
      assert.equal(reveals[0].frames[1].transform,'scale(1)');
      assert.equal(reveals[0].options.duration,220);
+   }
+ }
+}
+
+
+async function verifySignedOutBellinEntry(page){
+ await page.addInitScript(()=>{
+   const mode=new URLSearchParams(location.search).get('entryTest');
+   localStorage.removeItem('chvostikovo_customer_session');
+   localStorage.removeItem('chvostikovo_pending_login_email');
+   sessionStorage.removeItem('chvostikovo_customer_session');
+   Object.defineProperty(navigator,'standalone',{value:mode!=='regular-tab'});
+   if(mode==='offline')Object.defineProperty(navigator,'onLine',{value:false});
+   if(mode==='pending-login')localStorage.setItem('chvostikovo_pending_login_email','fixture@example.test');
+ });
+ for(const mode of ['standalone','pending-login','go-offline','reduced','offline','recovery-error','ordinary-entry','regular-tab','missing-design']){
+   await page.emulateMedia({reducedMotion:mode==='reduced'?'reduce':'no-preference'});
+   if(mode==='missing-design')await page.route('**/customer-design.js*',r=>r.abort(),{times:1});
+   const marker=mode==='ordinary-entry'?'':'&bellin-start=1';
+   const hash=mode==='recovery-error'?'#error=1':'';
+   await page.goto('https://inbox.fixture/?entryTest='+mode+marker+hash,{waitUntil:'domcontentloaded'});
+   const splash=page.locator('#loading .bellin-intro');
+   const auth=page.locator('#authView');
+   if(['standalone','pending-login','go-offline'].includes(mode)){
+     await splash.waitFor({timeout:3500});
+     assert(await auth.evaluate(el=>el.inert),'auth is shown underneath, but cannot take focus during splash');
+     assert.equal(await splash.locator('svg[data-lane]').count(),24);
+     assert.equal(await splash.locator('.bellin-mark b').textContent(),'Chvostíkovo');
+     assert.equal(await page.evaluate(()=>state.session),null,'presentation never creates a session');
+     if(mode==='go-offline')await page.evaluate(()=>dispatchEvent(new Event('offline')));
+   }
+   await page.locator('#loading').waitFor({state:'hidden',timeout:3600});
+   await auth.waitFor({state:'visible'});
+   assert.equal(await splash.count(),0);
+   assert.equal(await auth.evaluate(el=>el.inert),false);
+   assert.equal(await auth.getAttribute('data-auth-mode'),['pending-login','recovery-error'].includes(mode)?'login':'welcome');
+   if(mode==='standalone'){
+     await page.locator('#authCreateAccountV403').click();
+     assert.equal(await auth.getAttribute('data-auth-mode'),'signup');
+     await page.evaluate(()=>dispatchEvent(new Event('pageshow')));
+     assert.equal(await splash.count(),0,'resume and changing auth modes never replay the intro');
    }
  }
 }
