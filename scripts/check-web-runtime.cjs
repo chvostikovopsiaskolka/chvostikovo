@@ -2947,6 +2947,7 @@ async function assertConversionPreflight(browser,engine) {
           await page.evaluate(()=>scrollTo(0,0));
           await minimized.waitFor({state:'visible'});
           if(await welcome.count())throw Error('Aria re-expanded after a manual dismissal');
+          await page.waitForFunction(()=>document.activeElement?.matches('[data-aria-mobile-minimized] [data-aria-chat-trigger]'));
           for(let i=0;i<20&&!ariaEvents.some(event=>event.action==='close');i++) await page.waitForTimeout(25);
           if(ariaEvents.filter(event=>event.action==='close').length!==1)throw Error('Manual close lost its tracking');
           await page.evaluate(()=>{

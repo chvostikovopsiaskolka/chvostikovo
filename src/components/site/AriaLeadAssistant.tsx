@@ -171,8 +171,10 @@ export function AriaLeadAssistant({
       const focused = document.activeElement;
       // DialogContent is portaled, so an input in our open chat is not
       // necessarily a DOM descendant of the floating launcher.
-      const inChat = assistantRef.current?.contains(focused) ||
-        (chatOpen && Boolean(focused?.closest('[data-aria-chat][data-state="open"]')));
+      // Focus is restored to the launcher after closing. The closed
+      // launcher is not the chat, and must still yield to the keyboard.
+      const inChat = chatOpen && Boolean(assistantRef.current?.contains(focused) ||
+        focused?.closest('[data-aria-chat][data-state="open"]'));
       // A heading focused for step announcements is not an active form control.
       const form = focused?.matches("input, select, textarea, button, [contenteditable=true]") &&
         focused.closest("form, [data-aria-puppy-card]");
