@@ -2861,6 +2861,21 @@ async function assertDogSittingNavigation(browser,engine) {
           await active.locator('a[href$="#dog-sitting-pricing"]').count()!==1 ||
           await page.locator('#informacie form').count()!==1)
         throw new Error('Dog-sitting needs one responsive navigation, local pricing and the inline form '+width);
+      const surface=await page.locator('[data-dog-sitting-visual]').evaluate(root=>{
+        const pick=s=>root.querySelector(s), style=s=>getComputedStyle(pick(s));
+        return {hero:style('h1').color,
+          titleFace:style('h1').fontFamily,
+          photos:[...root.querySelectorAll('[data-dog-sitting-hero-photos] img')].map(img=>img.getBoundingClientRect().width),
+          cta:style('#top .hero-cta-primary').backgroundColor,
+          arrow:getComputedStyle(pick('#top .hero-cta-primary'),'::after').backgroundColor,
+          visit:style('#dog-sitting-first-visit').backgroundColor,
+          card:style('#dog-sitting-pricing article').borderBottomColor,
+          count:root.querySelectorAll('#dog-sitting-pricing article').length };
+      });
+      if(surface.hero!=='rgb(184, 46, 127)'||!surface.titleFace.includes('Plus Jakarta Sans')||
+         surface.photos.length!==2||surface.photos.some(w=>w<115)||surface.cta!=='rgb(255, 255, 255)'||surface.arrow!=='rgb(184, 46, 127)'||
+         surface.visit!=='rgb(249, 229, 238)'||surface.card!=='rgb(224, 145, 73)'||surface.count!==2)
+        throw Error('Dog-sitting is missing its shared public styling at '+width+' '+JSON.stringify(surface));
       await aria.click();
       const chat=page.locator('[data-aria-chat]');
       await chat.waitFor({state:'visible'});

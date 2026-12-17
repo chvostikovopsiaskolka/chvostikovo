@@ -1,50 +1,45 @@
 {
   "version": 2,
-  "base": "ca853276cf63033e229053745923f1ecd6923eff",
-  "fingerprint": "654e2f87637ace385ef803cabec28f9f8a5cc25fba6bbe634a4e400d56b593f3",
+  "base": "063af372add64838e098ae391958601ceb13e4d3",
+  "fingerprint": "b3a2684d533d189957c6882dd538b62839d97af1e4a88eaa1a13f26150af4f5d",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Changes span the shared public navigation and guided assistant on HOME and organic subpages. Retain the full mandatory browser, application, inquiry, content, SEO and tracking regressions.",
+  "scopeEvidence": "Route-scoped visual match for the organic dog-sitting page. Keep existing forms, navigation, assistant and organic routing; retain mandatory hosted checks.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
     "snapshotSha": "1342284e105701b3ced5e4180dda028a12c87941",
     "route": "no_route",
-    "fallbackReason": "Hive Mind no_route on public web work, use the canonical QA and release contract plus verified HOME reference.",
+    "fallbackReason": "Use canonical QA and release contract plus verified HOME reference.",
     "applied": [
       {
-        "reference": "QA-SCOPE-01 / public website / verified HOME Aria and navigation",
-        "decision": "Reuse launcher and FAQ patterns, adapt only the routes and one-row controls requested, retain check coverage and existing link destination and form behaviors."
+        "reference": "QA-SCOPE-01 / public website / verified HOME",
+        "decision": "Reuse the HOME style in a single organic route without changing conversion paths or other routes."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "ed163d4f31efdd0d6c47fdf62e60283c3e785584c43f29852904db4f7428f184",
+      "digest": "9074e9f0a7ef7263f4ae069b07b9a635fc036388a0fe99441eb8a44025a57e16",
       "status": "updated",
-      "approvedContract": "Keep links/CTA and language distinct; approved static HOME sidebar group labels, smaller paw decoration, fixed dock height and rounded/clipped Aria parity on puppy. Keep organic dog-sitting separate and do not touch paid or app flows.",
+      "approvedContract": "Marek requested the HOME visual language on individual dog-sitting sections. Keep existing published route, assistant, dock, page sections, links and both form paths.",
       "securityPreserved": true,
-      "evidence": "Live interactions assert scroll-active height, navigation, modal replacement, size, Escape, tab-local links, localized puppy FAQ and meaningful heading/outline fidelity.",
+      "evidence": "Chromium and WebKit inspect the exact computed CSS for the rose hero, existing photos, CTA and section cards across desktop and phone; keep all existing navigation, inquiry and data boundaries.",
       "assertions": [
         {
-          "scenario": "Home section grouping and mobile dock stability",
-          "before": "Homepage sidebar treated headings as links and grouped all sections in one block; active dock wrapping and outlines could change geometry.",
-          "after": "Require the approved group headings to be static and plum, shortcuts to remain interactive and plum, ordered hrefs intact and selected compact bar geometrically stable."
-        },
-        {
-          "scenario": "Slovak and English puppy guided launcher",
-          "before": "Standing SK dual bubble with an outside pricing shortcut, and EN lacked the shared compact public panel.",
-          "after": "Verify initial rounded greeting, badge on mobile scroll, preserved FAQ inside the panel, no duplicate launcher while open and Escape restoration."
+          "scenario": "Organic dog-sitting visual parity",
+          "before": "Route sections retained a narrow independent look.",
+          "after": "Require the HOME-inspired hero, brand CTA, image strip and shared light section rhythm, while preserving all former controls and anchors."
         }
       ],
       "retained": [
-        "Consent, older page journeys and live regional/lead semantics remain in their original mandatory runners.",
-        "Verify the phone, owner contact, product paths, homepage return, pricing, loading, keyboard and all forms independently."
+        "Consent, older page journeys and live regional/lead semantics remain in original mandatory runners.",
+        "Indexability and absence of an inbound link from HOME stay unchanged."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Isolated browser context and blocked outbound/mutating requests for the new geometry checks. Preserve intercepted existing fixture-level checks."
+        "evidence": "Isolated browser context and outbound interception where the existing fixture requires it."
       }
     },
     {
