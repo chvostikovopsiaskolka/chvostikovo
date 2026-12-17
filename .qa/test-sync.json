@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "bd04b18b7111ceefa46d46729d5daf3cb5f5f7a7",
-  "fingerprint": "6bde19f2a2529e6de5e6419ce6638ea360c0fbefaf2421490a534b5e0510a379",
+  "fingerprint": "bfe638b38d1bf43d79903fe69838ee1b4fa93bbc86644c8c0500a45b8638c528",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Existing Bellin pilot only: branded startup, compact calendar, consistent heading badges and placement of vaccine reminders. Keep full coverage and existing booking, vaccination, account and consent boundaries.",
@@ -313,7 +313,7 @@
       "path": "tests/customer-passport-single-vaccine-browser.mjs",
       "digest": "436b07f9b6429d522ca8160328d3c5759f570abfa73932902d7ba5c9cb97aa54",
       "status": "current",
-      "evidence": "Previously reviewed in v544 and byte-identical; retain existing behavior, fixture and required CI without narrowing."
+      "evidence": "Retains full health-data and no-browser-error assertions; readjustment of calendar presentation is deferred outside ResizeObserver delivery."
     },
     {
       "path": "tests/customer-polish-v396-browser.cjs",

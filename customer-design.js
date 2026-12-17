@@ -2862,9 +2862,16 @@
     },{passive:true});
     rail.addEventListener('scrollend',updateEdges);
     if(inline&&'ResizeObserver' in window){
-      const observer=new ResizeObserver(()=>{if(rail.isConnected)setActive();else observer.disconnect();});
+      // Pane reflow can follow a rail height change. Apply the fit after
+      // resize delivery, not while the browser is notifying the panes.
+      let frame=0;
+      const observer=new ResizeObserver(()=>{
+        if(!rail.isConnected){cleanup();return;}
+        if(!frame)frame=requestAnimationFrame(()=>{frame=0;if(rail.isConnected)setActive();});
+      });
+      function cleanup(){observer.disconnect();if(frame)cancelAnimationFrame(frame);frame=0;}
       panes.forEach(pane=>observer.observe(pane));
-      bellinMonthHeightObserver=observer;
+      bellinMonthHeightObserver={disconnect:cleanup};
     }
     setActive();
   }
