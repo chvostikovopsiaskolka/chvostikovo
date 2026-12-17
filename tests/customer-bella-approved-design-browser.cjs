@@ -2008,6 +2008,8 @@ async function verifyBellinStartup(page,engine,width){
 
 
 async function verifySignedOutBellinEntry(page){
+ const csp=JSON.parse(fs.readFileSync('vercel.json','utf8')).headers.find(rule=>rule.source==='/').headers.find(item=>item.key==='Content-Security-Policy').value;
+ await page.route('**/?entryTest=*',r=>r.fulfill({body:fs.readFileSync('index.html'),contentType:'text/html',headers:{'Content-Security-Policy':csp}}));
  await page.addInitScript(()=>{
    const mode=new URLSearchParams(location.search).get('entryTest');
    localStorage.removeItem('chvostikovo_customer_session');

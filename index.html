@@ -4,7 +4,6 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
-  <script src="/customer-theme.js?v=v550"></script>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <style>
@@ -12,22 +11,7 @@
     html[data-bellin-first-paint] #loading.loading-screen.loading-concept:not(.in-app):not(.hidden){background:linear-gradient(173deg,#773762,#994575 27%,#bc5d7b 47%,#dc806a 69%,#ee9a60)!important}
     html[data-bellin-first-paint] #loading>.customer-boot-v474{visibility:hidden}
   </style>
-  <script>
-    // The existing standalone entry flag selects artwork only. It never grants access.
-    (()=>{
-      if(!(navigator.standalone||matchMedia('(display-mode: standalone)').matches)||
-        new URLSearchParams(location.search).get('bellin-start')!=='1'||document.hidden||navigator.onLine===false||
-        matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-      try{if(localStorage.getItem('chvostikovo_customer_session'))return;}catch{return;}
-      const root=document.documentElement,bar=document.querySelector('meta[name=theme-color]'),prior=bar.content;
-      const status=document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]');
-      root.dataset.bellinFirstPaint='';bar.content='#773762';status.content='black-translucent';
-      window.endBellinFirstPaint=()=>{
-        root.removeAttribute('data-bellin-first-paint');bar.content=prior;status.content='default';
-        window.endBellinFirstPaint=null;
-      };
-    })();
-  </script>
+  <script src="/customer-theme.js?v=v550"></script>
   <meta name="apple-mobile-web-app-title" content="Chvostíkovo">
   <meta name="description" content="Zákaznícky portál psej škôlky Chvostíkovo">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">

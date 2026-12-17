@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "ca4de7a4715eab38cb3ef7de3e1398d1d74cbdfc",
-  "fingerprint": "ae72577fb91935b1a26767da43525f5bc33e0bd1b27df37bc873413a4b390eef",
+  "fingerprint": "cbe484b5c462f8afe9850a83be083aaca854a52d8dd948f6da513f3d514b974e",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Bellin v550 pilot changes shared startup, overview, passport and gated vaccine UI. Retain the full verification inventory, including ordinary accounts, ownership and submission checks.",
@@ -146,7 +146,7 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "73beb48905b22adeef545c99bb755359fc803a48d6b25c4532f39caadc9fc0fd",
+      "digest": "b485c40011c647484ec3cdf3f6b51beac28c230a8189c30b1cce960f2b44f947",
       "status": "updated",
       "evidence": "Check the two boot trails, masks, real ticket holes, card and photo geometry, unchanged field grid and admin meter shades.",
       "approvedContract": "Bellin v550 front-end only. Keep the existing pilot boundary, booking rules, D14 renewal and evidence review.",

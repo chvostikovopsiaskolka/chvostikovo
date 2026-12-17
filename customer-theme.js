@@ -37,4 +37,19 @@
   });
   paint();
   window.ChvostikovoTheme=Object.freeze({current:theme});
+  // The existing standalone entry flag selects artwork only. It never grants access.
+  (()=>{
+    if(!window.matchMedia||!(navigator.standalone||matchMedia('(display-mode: standalone)').matches)||
+      new URLSearchParams(location.search).get('bellin-start')!=='1'||document.hidden||navigator.onLine===false||
+      matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    try{if(localStorage.getItem('chvostikovo_customer_session'))return;}catch{return;}
+    const bar=document.querySelector('meta[name=theme-color]');
+    const status=document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]');
+    if(!status||!bar)return;
+    root.dataset.bellinFirstPaint='';bar.content='#773762';status.content='black-translucent';
+    window.endBellinFirstPaint=()=>{
+      root.removeAttribute('data-bellin-first-paint');paintChrome();status.content='default';
+      window.endBellinFirstPaint=null;
+    };
+  })();
 })();
