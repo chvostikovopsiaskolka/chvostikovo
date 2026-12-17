@@ -1,54 +1,49 @@
 {
   "version": 2,
-  "base": "a9085a3f123dc9c8eb9417c1b9145c6f6c8cec5c",
-  "fingerprint": "a2dd100f92724a807362ed00701b01521f07c667459e9b592652e0d32a2d1253",
+  "base": "c5a0bb07a6af5f8ce12b85c1fef282b6b5f65575",
+  "fingerprint": "d4e251fb011f5310391233324b8c94e3a8017ef8a6367b1fd4bfa060eef94a40",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared Aria layout and runtime expectations cover official home and paid routes, with English phone copy, unchanged legacy, and no effect on existing form backend. Existing selection and full fallback remain mandatory.",
+  "scopeEvidence": "Shared reviews and desktop CTA validated without weakening mandatory browser and form checks.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
-    "snapshotSha": "2621ec0e1c61e0e7e27e1cab6470a4772e6ea022",
+    "snapshotSha": "5a4cc746592d7e29f3517559a110c4af5b329fe8",
     "route": "no_route",
     "fallbackReason": "Use canonical UI controls, release, and QA-SCOPE-01 when no exact route matches.",
     "applied": [
       {
         "reference": "QA-SCOPE-01 / public website and UI-CONTROLS",
-        "decision": "Share public welcome geometry while preserving real forms, explicit legacy isolation, and standard mandatory tests."
+        "decision": "Cover shared carousel surfaces plus desktop SK/EN and leave existing form and Aria mandatory verifications intact."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "bf32b415af1d6c3a80269ba21a7e4223ade6462c772670d415eee064b83057fd",
+      "digest": "74fa573e30790336f26fe79cd711386b1f2b7c9657df16408f45f34cd9b710d0",
       "status": "updated",
-      "evidence": "Focused bilingual and paid browser checks preserve actual dialogs, fallback phone navigation, tracking isolation, and the original question wizard; no real form is submitted.",
-      "approvedContract": "Marek explicitly approved a smaller adaptive mobile Aria, a desktop panel replacing its launcher, matching official greetings, and a plain clickable canonical phone number in the question fallback.",
+      "evidence": "Focused Chromium and WebKit across SK/EN home, official campaign and puppies exercise saved swipe state and fresh startup. CTA checks cover normal and reduced motion.",
+      "approvedContract": "Marek requested a more readable sidebar CTA and stable first reviews even with slow hydration.",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "Mobile public chat geometry",
-          "before": "The old modal follows the previous public panel geometry.",
-          "after": "Require visible page and dock, horizontal gutters and shorter introductory panel; allow longer messages and the existing form in a taller inset panel."
+          "scenario": "Persistent horizontal carousel on slow startup",
+          "before": "Native restoration could paint a blurred adjacent pair before the expected first reviews.",
+          "after": "Initial review pair remains visible, in order and crisp through first paint and hydration; subsequent keyboard and swipe remain available."
         },
         {
-          "scenario": "Desktop launcher and panel",
-          "before": "The earlier launcher remained visible behind the opened panel.",
-          "after": "Official desktop chat replaces its head and prompt, restores focus on close and shares the public welcome shape across both pages."
-        },
-        {
-          "scenario": "Question form secondary phone fallback",
-          "before": "The official form displayed a second framed CTA around the entire line.",
-          "after": "Require localized plain text, canonical telephone href and unframed transparent styling; preserve step one and step two data, existing keyboard actions and attribution."
+          "scenario": "Bilingual desktop sidebar CTA",
+          "before": "Desktop CTA is heavier and does not lift subtly on hover.",
+          "after": "Verify 700 weight and the desktop hover lift respecting reduced motion while retaining the existing navigation and form targets."
         }
       ],
       "retained": [
-        "Original public form payload, consent, first-click hydration, scope, checkout, menu, keyboard action, and mobile/desktop isolation."
+        "Original public Aria launcher, phone fallback, form payload, consent, first-click hydration, link targets, tracking, keyboard and mobile isolation."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Each context blocks external production form writes and validates exact layout under Chromium or WebKit."
+        "evidence": "Fixture exercises slow hydration and previous scroll state without sending real forms."
       }
     },
     {

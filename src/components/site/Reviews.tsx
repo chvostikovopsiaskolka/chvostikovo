@@ -471,25 +471,33 @@ function ManualReviewCarousel({ reviews, language, pageSize = 2, depth = false, 
   useLayoutEffect(() => {
     const el = track.current;
     if (!el || !loops) return;
-    // The static page starts on the real first pair, with loop copies out of
-    // layout. Add them and move the native scroll origin before the same paint.
-    el.dataset['reviewLoopReady'] = "true";
-    el.scrollTo({ left: position(el, 1), behavior: "instant" });
-    setPhysical(1);
-    // Keep the selected review at the center when a viewport resizes.
-    const reflow = () => {
-      const current = el.querySelector<HTMLElement>('[data-review-depth-state="center"]');
-      const index = Number(current?.dataset['reviewSlide'] ?? 1);
-      target.current = null;
-      el.scrollTo({ left: position(el, index), behavior: "instant" });
+    // The static track is already visible but non-scrollable. Give the
+    // router's rendered-layout scroll restoration a chance to finish on that
+    // static track, then enable the copies and move to #1 together before paint.
+    let observer: ResizeObserver | undefined;
+    const frame = requestAnimationFrame(() => {
+      el.dataset['reviewLoopReady'] = "true";
+      el.scrollTo({ left: position(el, 1), behavior: "instant" });
+      setPhysical(1);
+      const reflow = () => {
+        const current = el.querySelector<HTMLElement>('[data-review-depth-state="center"]');
+        const index = Number(current?.dataset['reviewSlide'] ?? 1);
+        target.current = null;
+        el.scrollTo({ left: position(el, index), behavior: "instant" });
+      };
+      observer = new ResizeObserver(reflow);
+      observer.observe(el);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      observer?.disconnect();
+      window.clearTimeout(scrollTimer.current);
+      delete el.dataset['reviewLoopReady'];
     };
-    const observer = new ResizeObserver(reflow);
-    observer.observe(el);
-    return () => { observer.disconnect(); window.clearTimeout(scrollTimer.current); delete el.dataset['reviewLoopReady']; };
   }, [loops, count]);
   function updateActive() {
     const el = track.current;
-    if (!el) return;
+    if (!el || (loops && !el.dataset['reviewLoopReady'])) return;
     let best = 0;
     for (let i = 1; i < slides.length; i++) {
       if (Math.abs(el.scrollLeft - position(el, i)) < Math.abs(el.scrollLeft - position(el, best))) best = i;

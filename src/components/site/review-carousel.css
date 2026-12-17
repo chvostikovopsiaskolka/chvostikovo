@@ -15,8 +15,10 @@
   position: relative;
   padding-inline: var(--review-gutter);
 }
-/* A native track starts with scrollLeft=0 before hydration. Do not let a
-   wrap-only copy occupy that visible starting position. */
+/* Static reviews still paint normally. Do not restore an old horizontal
+   offset into a different slide sequence: the wrap copies only enter layout
+   in the same layout effect that activates native scrolling and centers #1. */
+.review-depth-track:not([data-review-loop-ready]) { overflow: clip; scroll-snap-type: none; }
 .review-depth-track:not([data-review-loop-ready]) > [data-review-loop-copy] { display: none; }
 .review-depth-pair {
   flex-basis: 100%;
