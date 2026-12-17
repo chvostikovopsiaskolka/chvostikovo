@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "4806cb9048a46a1d5f339ff021f6b3365a760dd5",
-  "fingerprint": "551d6c22cb883d2b80c04c4e201f97ffade2000996ae08e9eeb82f7cec172f70",
+  "fingerprint": "980273a910137bf8bf5ae2d6b1d7a8a90f765e68af7b5fe9ad3d21e28d4a0a75",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared public web Guided Chat, CSS and HOME/campaign launchers affect desktop and mobile; keep fail-closed full browser and form release checks with existing route and safety coverage.",
@@ -21,11 +21,11 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "0f93cdb5001f634ce529832e55130a9c8d3f3e27bee6f7310e37db5379f5bcdf",
+      "digest": "42ea4dee1acac6ccfc9dce267a0b76b8decfa622739f01227ae768af3dfd045a",
       "status": "updated",
       "approvedContract": "Marek approved unified Slovak public launchers and a compact desktop window; mobile remains a modal; no live messages.",
       "securityPreserved": true,
-      "evidence": "Focused real Chromium/WebKit at existing 11 campaign viewports and HOME; hover color, finite visible desktop geometry, wheel/tab/escape, current mobile modal, and unchanged mock form. Exact legacy /test and public /lead pairs additionally passed at 320/360/390/430/1280 in both Chromium and WebKit with official distinct launchers.",
+      "evidence": "Focused real Chromium/WebKit at existing 11 campaign viewports and HOME; hover color, finite visible desktop geometry, wheel/tab/escape, current mobile modal, and unchanged mock form. Exact legacy /test and public /lead pairs additionally passed at 320/360/390/430/1280 in both Chromium and WebKit with official distinct launchers. Delayed JS reproduces the lost pre-hydration first click; regression checks both native campaign controls start disabled in the SSR response and a single enabled click opens the header.",
       "assertions": [
         {
           "scenario": "Campaign launcher paint and accessible CTA",
@@ -56,6 +56,11 @@
           "scenario": "Separate legacy reference and public campaign choices",
           "before": "The cross-comparison required equal outer teaser choices despite also requiring distinct exact welcome states.",
           "after": "Retain the same measured left edge and baseline cross-check, exact distinct outer teaser choices, and assert the translated price prompt inside both open chats."
+        },
+        {
+          "scenario": "Campaign teaser is actionable only after hydration",
+          "before": "Server painted visibly enabled controls that silently lost a deliberate early first click.",
+          "after": "Check both SSR controls are natively disabled, wait for the real control readiness, then send just one normal click and require chat to open."
         }
       ],
       "retained": [

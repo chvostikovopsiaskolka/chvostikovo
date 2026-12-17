@@ -807,7 +807,14 @@ async function assertCompactCampaignAria(source) {
     if(response?.status()!==200)throw Error('Desktop campaign HTTP '+response?.status());
     const trigger=page.locator('[data-aria-chat-trigger]');
     const welcome=page.locator('[data-public-aria-open]');
-    await welcome.waitFor({state:'visible'});
+    const serverHtml=await response.text();
+    // A cold render may be visible before the component is interactive. The
+    // real control is disabled on the server; a single native click then
+    // auto-waits for its enabled state. Never retry a dropped click.
+    if(!/data-public-aria-ready="false"/.test(serverHtml)||
+      !/<button\b(?=[^>]*\bdata-public-aria-open\b)(?=[^>]*\bdisabled(?:=|[\s>]))[^>]*>/.test(serverHtml)||
+      !/<button\b(?=[^>]*\bdata-aria-chat-trigger\b)(?=[^>]*\bdisabled(?:=|[\s>]))[^>]*>/.test(serverHtml))
+      throw Error('Campaign Aria must not expose an active control before hydration');
     await welcome.click();
     const chat=page.locator('[data-aria-chat]');
     await assertCompactPublicAria(page,chat,'campaign');
