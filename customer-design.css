@@ -3393,6 +3393,7 @@ html[data-bella-redesign] #customerPassportV500 .passport-identity .passport-pho
 html[data-bella-redesign] #customerPassportV500 .passport-year-chart{display:block;width:100%;margin-block:5px;overflow:visible}
 html[data-bella-redesign] #customerPassportV500 .passport-year-ticks text{fill:var(--passport-muted);font-size:9.5px}
 html[data-bella-redesign] #customerPassportV500 .passport-year-ticks line{stroke:var(--passport-track)}
+html[data-bella-redesign] #customerPassportV500 .passport-year-area{fill:var(--passport-chart);opacity:.16;pointer-events:none}
 html[data-bella-redesign] #customerPassportV500 .passport-year-points path{fill:none;stroke:var(--passport-chart);stroke-width:2.4}
 html[data-bella-redesign] #customerPassportV500 .passport-year-points circle{fill:var(--passport-chart)}
 html[data-bella-redesign] #customerPassportV500 :is(.passport-year-counts,.passport-year-empty,.passport-friends-preview p){color:var(--passport-muted);font-size:.76rem}

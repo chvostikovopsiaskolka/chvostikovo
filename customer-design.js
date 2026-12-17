@@ -1302,11 +1302,13 @@
     });
     const high=Math.max(0,...data.map(row=>row.count??0)),step=Math.max(1,Math.ceil(high/3)),x=i=>32+24.8*i,y=n=>101-25*n/step;
     const marks=data.map(({count},i)=>count===null||data[i-1]?.count!=null||data[i+1]?.count!=null?'':`<circle cx="${x(i)}" cy="${y(count)}" r="2"><title>${esc(data[i].name)}: ${count}</title></circle>`).join('');
-    const lines=data.slice(1).map(({count},i)=>{
-      if(count===null||data[i].count===null)return '';
+    const segments=data.slice(1).flatMap(({count},i)=>{
+      if(count===null||data[i].count===null)return [];
       const mid=(x(i)+x(i+1))/2,start=y(data[i].count),end=y(count);
-      return `<path d="M${x(i)} ${start} C${mid} ${start} ${mid} ${end} ${x(i+1)} ${end}"/>`;
-    }).join('');
+      return [{left:x(i),right:x(i+1),path:`M${x(i)} ${start} C${mid} ${start} ${mid} ${end} ${x(i+1)} ${end}`}];
+    });
+    const lines=segments.map(({path})=>`<path d="${path}"/>`).join('');
+    const fills=segments.map(({left,right,path})=>`<path d="${path} L${right} ${y(0)} H${left} Z"/>`).join('');
     const ticks=[0,step,2*step,3*step].map(n=>`<line x1="25" x2="312" y1="${y(n)}" y2="${y(n)}"/><text x="21" y="${y(n)+3}" text-anchor="end">${n}</text>`).join('');
     const archived=new Map([...visits].filter(([key])=>key.slice(0,4)<year));
     for(const item of state.data.monthly_totals||[]){
@@ -1331,6 +1333,7 @@
       <p class="passport-year-description">${tr('Prehľad návštev za jednotlivé mesiace','Visits by month')}</p>
       <svg class="passport-year-chart" viewBox="0 0 320 126" role="img" aria-labelledby="passportYearChartTitle"><title id="passportYearChartTitle">${tr('Počet návštev podľa mesiaca','Visits by month')} · ${year}</title>
         <g class="passport-year-ticks">${ticks}${data.map(({short},i)=>`<text x="${x(i)}" y="119" text-anchor="middle">${short}</text>`).join('')}</g>
+        <g class="passport-year-area" aria-hidden="true">${fills}</g>
         <g class="passport-year-points">${lines}${marks}</g></svg>
       <p class="passport-year-total">${tr('Návštevy spolu','Total visits')} <b>${data.some(row=>row.count!==null)?data.reduce((sum,row)=>sum+(row.count??0),0):'—'}</b></p>
       ${common.length?'<p>'+tr('Najčastejšie dni podľa evidovaných dátumov','Most frequent days by recorded date')+': '+esc(common.join(', '))+'</p>':''}

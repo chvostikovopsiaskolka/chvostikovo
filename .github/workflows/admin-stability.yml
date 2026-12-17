@@ -124,7 +124,9 @@ jobs:
           QA_PROFILE_DIR: ${{ runner.temp }}/qa-customer-unit-observations
           QA_PLAN_FILE: ${{ runner.temp }}/qa-customer-unit-plan.json
           NODE_OPTIONS: --require ${{ github.workspace }}/scripts/qa-profile-io.cjs --require ${{ github.workspace }}/scripts/qa-profile-dom.cjs
-        run: node tests/customer-release-contract.cjs
+        run: |
+          node tests/customer-release-contract.cjs
+          node tests/customer-passport-visit-area.cjs
       - name: Auth registration, confirmation and errors v418
         if: steps.impact.outputs.scope == 'full'
         env:
