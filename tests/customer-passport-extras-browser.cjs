@@ -32,7 +32,9 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const open=()=>page.locator('#bookingDockDogV485').click();
  page.setDefaultTimeout(7500);
  const close=()=>page.locator('#customerPassportBackV500').click();
- const field=page.locator('[data-passport-chip-extras] input');
+ const field=page.getByLabel('Číslo čipu',{exact:true});
+ const scanLabel=page.locator('label[for="passportChipStickerFile"]');
+ const scanInput=page.locator('#passportChipStickerFile');
  const count=()=>page.evaluate(()=>window.__extrasCalls.length);
  await page.evaluate(()=>{
    window.__extrasCalls=[];window.__extrasMode='denied';window.__extrasData={chip_number:null, prevention:[],writes_enabled:true};
@@ -53,13 +55,13 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.evaluate(id=>{state.session.user.id=id;renderAll();},preview);
  await page.waitForFunction(()=>window.customerBellinBookingPreview(),{timeout:8000});
  await open();await page.waitForFunction(()=>window.__extrasCalls.length===1);
- assert.equal(await field.isVisible(),false);await close();
+ assert.equal(await field.isVisible(),false);assert.equal(await scanLabel.isVisible(),false);await close();
  await page.evaluate(()=>{history.replaceState(null,'','/?bella_nahlad=preukaz')});await open();await page.locator('#customerPassportV500').waitFor();
- assert.equal(await field.isVisible(),false);assert.equal(await count(),1);await close();
+ assert.equal(await field.isVisible(),false);assert.equal(await scanLabel.isVisible(),false);assert.equal(await count(),1);await close();
  await page.evaluate(()=>{history.replaceState(null,'','/');window.__extrasMode='available';window.__extrasData.writes_enabled=false;});
- await open();await field.waitFor();assert.equal(await field.isDisabled(),true);await close();
+ await open();await field.waitFor();assert.equal(await field.isDisabled(),true);assert.equal(await scanInput.isDisabled(),true);await close();
  await page.evaluate(()=>window.__extrasData.writes_enabled=true);
- await open();await field.waitFor();await field.fill('000010000123456');
+ await open();await field.waitFor();await scanLabel.waitFor();assert.equal(await scanInput.isEnabled(),true);await field.fill('000010000123456');
  await page.getByRole('button',{name:'Uložiť číslo čipu'}).click();await page.getByText('Číslo čipu uložené.').waitFor();
  await page.locator('[data-passport-prevention-extras] input[type=date]').fill('2026-12-16');
  await page.getByRole('button',{name:'Uložiť záznam'}).click();await page.getByText('Záznam uložený.').waitFor();

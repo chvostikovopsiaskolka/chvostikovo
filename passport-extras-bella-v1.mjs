@@ -24,10 +24,10 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, chi
   const notice=el("p","",{role:"status","aria-live":"polite"});
   const chipNotice=el("p","",{role:"status","aria-live":"polite"});
   const chip=el("input",null,{inputmode:"numeric",pattern:"[0-9]{15}",maxlength:"15",autocomplete:"off"});
-  const camera=el("input",null,{type:"file",accept:"image/*",capture:"environment"}); camera.hidden=true;
+  const camera=el("input",null,{type:"file",accept:"image/*",capture:"environment",id:"passportChipStickerFile"});
   const scanLabel=l("Odfotiť nálepku","Photograph sticker");
   const saveLabel=l("Uložiť číslo čipu","Save chip number");
-  const scanButton=typeof scan==="function"?button(scanLabel,()=>camera.click()):null;
+  const scanButton=typeof scan==="function"?el("label",scanLabel,{for:camera.id,class:"passport-chip-scan-trigger"}):null;
   const save=button(saveLabel,()=>{
     if(!/^[0-9]{15}$/.test(chip.value)){chipNotice.textContent=l("Zadajte presne 15 číslic.","Enter exactly 15 digits.");return;}
     run("save_passport_chip_pilot",{chip_number:chip.value},l("Číslo čipu uložené.","Chip number saved."));
@@ -43,7 +43,7 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, chi
     entry ||= crypto.randomUUID(); // preserve on failed response for idempotent retry
     if(await run("save_passport_prevention_pilot",{entry_id:entry,kind:kind.value,status:state.value,treatment_on:date.value,remind_on:null},l("Záznam uložený.","Record saved."))){date.value="";entry=null;}
   });
-  const controls=[chip,scanButton,save,kind,state,date,add].filter(Boolean);
+  const controls=[chip,camera,save,kind,state,date,add];
   function draw(data,{renderChip=true}={}){
     snapshot=data;
     fieldset.hidden=chipSet.hidden=false;
