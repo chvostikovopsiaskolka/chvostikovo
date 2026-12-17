@@ -1,14 +1,14 @@
 {
   "version": 2,
   "base": "81e16ffbe64716e37b8f61ad756da1c72fa0ffde",
-  "fingerprint": "2cfafdb3779d6bc88e5548de7256151354c34a3184d7ea38b1e853566161e214",
+  "fingerprint": "b34045e2679180a60b41973c7f0c40b438efc5934c7e2f13eb621ee47713950f",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared shell, hero and translated route need full public browser, schema and form checks.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
-    "snapshotSha": "f7ebf9a068f99586d521d380d976e883ff4308bc",
+    "snapshotSha": "f7649ce340483ac15f3a546c7699255bdbdbad10",
     "route": "no_route",
     "fallbackReason": "Use canonical UI controls, release, and QA-SCOPE-01 when no exact route matches.",
     "applied": [
@@ -21,7 +21,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "89f57490f439414e24b7f9b99189fe8668d9b6f2c48f5bbf9d32d0fc0a5b0e98",
+      "digest": "9e7e3f383160621d3c862f1f397ee7a68d6179bddfde7da56250f8182fcff2f6",
       "status": "updated",
       "evidence": "Static built DOM and bilingual route checks; browser tests use the existing isolated form contract and never write production data.",
       "approvedContract": "Marek approved a direct Puppy entry, shared page navigation, English version, dedicated cover/copy, continued checker, and the 4-toe outline.",
@@ -31,6 +31,11 @@
           "scenario": "Direct puppy navigation from main, with the established homepage content still reachable",
           "before": "The SK mobile featured shortcut jumps to an in-page teaser.",
           "after": "Check direct dedicated puppy navigation with browser Back and consent retention. Keep the separately existing homepage puppy teaser, keyboard, forms and localized navigation checks."
+        },
+        {
+          "scenario": "Established homepage rail fits without unnecessary scrolling at normal desktop heights",
+          "before": "The SK homepage rail fits at 900px; EN exposed an inline checker shortcut as a sidebar item.",
+          "after": "Keep the exact fit and all CTA, keyboard and geometry checks, and require exactly one direct, standalone localized Puppy link per language."
         },
         {
           "scenario": "Shared puppy navigation with the existing form and chat",

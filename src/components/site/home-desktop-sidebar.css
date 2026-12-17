@@ -61,6 +61,17 @@
   .chv-sidebar-footer img { width: min(100%, 178px); height: auto; display: block; }
   [data-home-sidebar] :is(button,a):focus-visible { outline: 2px solid #54213e; outline-offset: -2px; }
 
+  /* Allow the standalone Puppy link and longer small-breed label without
+     making the homepage rail scroll at normal desktop heights. */
+  [data-home-sidebar-layout]:has([data-sidebar-puppy]) [data-home-sidebar] {
+    gap: 5px;
+    padding-block: 12px 9px;
+  }
+  [data-home-sidebar-layout]:has([data-sidebar-puppy]) .chv-sidebar-footer {
+    gap: 3px;
+    padding-block-start: 4px;
+  }
+
   @media (max-height: 820px) {
     [data-home-sidebar] { gap:5px; padding-block:12px 9px; }
     .chv-sidebar-branch, .chv-sidebar-mini { min-height:25px; padding-block:3px; }

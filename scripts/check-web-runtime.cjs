@@ -3555,11 +3555,13 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
         const map=nav.querySelector('.chv-sidebar-address');
         const logo=nav.querySelector('img[alt="Chvostíkovo"]');
         const mini=nav.querySelector('[data-sidebar-mini]').getBoundingClientRect();
+        const puppy=nav.querySelector('[data-sidebar-puppy]');
         const list=nav.querySelector('[data-sidebar-topics]').getBoundingClientRect();
         const products=nav.querySelector('a[href="/produkty"]').getBoundingClientRect();
         return getComputedStyle(nav).position==='fixed'&&r.left===0&&r.top===0&&r.bottom===innerHeight&&
           nav.matches('[aria-label="Hlavná navigácia"]')&&nav.firstElementChild===button&&b.height>=44&&
           button.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))&&
+          nav.querySelectorAll('[data-sidebar-puppy]').length===1&&puppy?.getAttribute('href')==='/psia-skolka-pre-steniatka/'&&puppy.parentElement===nav.querySelector('.chv-sidebar-scroll')&&
           topics[0]?.textContent==='Čo je psia škôlka?'&&topics[1]?.textContent==='Ako prihlásiť psíka'&&
           [...nav.querySelectorAll('ul[aria-label="Produkty"] a')].map(e=>e.getAttribute('href')).join('|')==='/stojan-na-misky-pre-psa|/target-na-cvicenie-pre-psov'&&
           lang.height<=36&&phone?.getAttribute('href')==='tel:+421951069395'&&
@@ -3630,11 +3632,13 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
         const r=nav.getBoundingClientRect(), visit=nav.querySelector('[data-sidebar-visit]');
         const logo=nav.querySelector('.chv-sidebar-logo').getBoundingClientRect();
         const hrefs=[...nav.querySelectorAll('.chv-sidebar-scroll > ul:first-of-type a')].map(e=>e.hash);
+        const puppy=nav.querySelector('[data-sidebar-puppy]');
         return nav.getAttribute('aria-label')==='Main navigation'&&getComputedStyle(nav).position==='fixed'&&
           r.left===0&&r.top===0&&r.bottom===innerHeight&&nav.firstElementChild===visit&&visit.getBoundingClientRect().height>=44&&
           getComputedStyle(nav).backgroundRepeat==='no-repeat'&&getComputedStyle(nav).backgroundColor==='rgb(255, 243, 229)'&&getComputedStyle(nav).color==='rgb(85, 32, 63)'&&getComputedStyle(visit).backgroundColor==='rgba(85, 32, 63, 0.7)'&&getComputedStyle(visit).color==='rgb(255, 255, 255)'&&!nav.querySelector('.chv-sidebar-group')&&nav.querySelectorAll('[data-sidebar-key]').length===2&&logo.right<=r.right&&logo.left+logo.width/2>r.left+r.width/2+2&&
-          hrefs.join('|')==='#en-what-is-daycare|#en-first-visit|#en-introductory-visit|#pricing|#more-reviews|#en-benefits|#about|#care|#en-day-at-daycare|#aria-puppy-check|#requirements|#spaces|#faq'&&
-          hrefs.every(h=>document.getElementById(h.slice(1)))&&
+          hrefs.join('|')==='#en-what-is-daycare|#en-first-visit|#en-introductory-visit|#pricing|#more-reviews|#en-benefits|#about|#care|#en-day-at-daycare|#requirements|#spaces|#faq'&&
+          hrefs.every(h=>document.getElementById(h.slice(1)))&&nav.querySelectorAll('[data-sidebar-puppy]').length===1&&
+          puppy?.getAttribute('href')==='/en/puppy-daycare-kosice/'&&puppy.parentElement===nav.querySelector('.chv-sidebar-scroll')&&
           nav.querySelectorAll('[data-language-switch] a').length===2&&!!nav.querySelector('a[href="tel:+421951069395"]')&&
           !nav.querySelector('a[href="/produkty"],a[href="/stojan-na-misky-pre-psa"],a[href="/target-na-cvicenie-pre-psov"]');
       });
@@ -6700,8 +6704,10 @@ async function assertReviewCandidate(browser,engine){
                 robots !== 'index, follow' || !schema.some(value => value.includes('FAQPage')) ||
                 !(await page.title()).includes('šteniatka'))
               throw new Error('Puppy organic SEO canonical, indexing or FAQ contract missing');
-            if (await page.locator('.mobile-dock, [data-puppy-landing] > header').count())
-              throw new Error('Puppy must use Aria without an extra header or dock');
+            if (await page.locator('[data-puppy-landing] > header').count() ||
+                await page.locator('.mobile-dock').count()!==1 ||
+                await page.locator('[data-subpage-dock] [data-subpage-main][href="/"]').count()!==1)
+              throw new Error('Puppy must have one local dock with a homepage return, and no old header');
             for (const width of [320, 375, 390, 430]) {
               await page.setViewportSize({ width, height: 844 });
               // CSS scroll-behavior:smooth can leave the previous width's
