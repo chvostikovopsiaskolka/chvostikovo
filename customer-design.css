@@ -6400,28 +6400,26 @@ html[data-bella-redesign] :is(#customerPassportPageV500 #customerPassportV500,#b
 #passportVaccineDialogV503 .proof-placeholder:not([hidden]){height:min(53dvh,520px)}
 
 /* Cold launch, existing pilot session only. */
-html #loading.loading-screen.loading-concept[data-bellin-boot]:not(.in-app):not(.hidden){background:linear-gradient(154deg,#502c51 0%,#873763 32%,#c84c88 59%,#ffb380 100%)!important}
-@supports(background:linear-gradient(in oklch,red,blue)){
- html #loading.loading-screen.loading-concept[data-bellin-boot]:not(.in-app):not(.hidden){background:linear-gradient(154deg in oklch,#502c51 0%,#873763 32%,#c84c88 59%,#ffb380 100%)!important}
+html #loading.loading-screen.loading-concept[data-bellin-boot]:not(.in-app):not(.hidden){background:linear-gradient(174deg,#773762 0%,#994575 27%,#bb5680 53%,#d66e75 78%,#e5855d 100%)!important}
+@supports(background:linear-gradient(in oklab,red,blue)){
+ html #loading.loading-screen.loading-concept[data-bellin-boot]:not(.in-app):not(.hidden){background:linear-gradient(174deg in oklab,#773762 0%,#994575 27%,#bb5680 53%,#d66e75 78%,#e5855d 100%)!important}
 }
 #loading[data-bellin-boot]>.customer-boot-v474{display:none!important}
 #loading .bellin-intro{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;pointer-events:none}
-.bellin-intro>span{position:absolute;width:clamp(24px,8vw,48px);color:#e2bddb;opacity:.29;transform:rotate(var(--tilt))}
-.bellin-intro>span:nth-child(even){color:#ffd4aa;width:clamp(18px,6vw,32px)}
-.bellin-intro>span svg{display:block;width:100%;fill:currentColor}
-.bellin-mark{width:80vw;max-width:352px;aspect-ratio:4;display:flex;align-items:center;position:relative;isolation:isolate;color:white;container-type:inline-size}
-.bellin-mark i{clip-path:polygon(24% 0,100% 0,100% 100%,0 100%,0 49%,12% 27%,26% 17%);width:17%;aspect-ratio:.69;background:url('/loading-brand.png') right center/auto 100% no-repeat;filter:brightness(0) invert(1);z-index:2;flex:none}
-.bellin-mark div{width:78%;margin-left:5%;display:grid;justify-items:center;overflow:hidden}
-.bellin-mark img{display:block;width:100%;filter:brightness(0) invert(1)}
-.bellin-mark b{font:650 clamp(14px,4.2vw,20px)/1.2 'Bella Jakarta',sans-serif;letter-spacing:.18em;margin-top:-3%}
+html[data-bellin-splash]{background:#773762!important}
+#loading[data-bellin-boot] .bellin-trails{overflow:hidden}
+#loading[data-bellin-boot] .bellin-trails svg{fill:#dabade;width:clamp(18px,6.6vw,29px);height:auto}
+#loading[data-bellin-boot] .bellin-trails svg:nth-child(even){fill:#ffd1a8}
+.bellin-mark{display:grid;place-items:center;position:relative;color:white}
+.bellin-mark img{filter:brightness(0) invert(1);display:block;width:clamp(48px,15vw,64px);height:auto;transform:translateX(-22px)}
+.bellin-mark div{position:absolute;inset-inline-start:calc(50% + 13px);white-space:nowrap;display:grid;gap:2px;text-align:left;font:500 11px/1.2 'Bella Jakarta',system-ui,sans-serif;letter-spacing:.025em}
+.bellin-mark b{font-size:clamp(13px,3.8vw,16px);font-weight:550}
 @media(prefers-reduced-motion:no-preference){
- .bellin-intro>span{animation:bellinDrift 6s ease-in-out infinite alternate}
- .bellin-mark i{animation:bellinMark 940ms cubic-bezier(.3,0,.2,1) both}
- .bellin-mark div{animation:bellinUnfold 730ms 240ms cubic-bezier(.3,0,.2,1) both}
+ .bellin-mark img{animation:bellinMark 300ms 1s ease-out both}
+ .bellin-mark div{animation:bellinUnfold 300ms 1s ease-out both}
 }
-@keyframes bellinDrift{from{transform:translateY(-7px) rotate(var(--tilt))}to{transform:translateY(9px) rotate(calc(var(--tilt) + 10deg))}}
-@keyframes bellinMark{0%,22%{transform:translateX(244%) scale(1.16)}100%{transform:none}}
-@keyframes bellinUnfold{from{clip-path:inset(0 100% 0 0);transform:translateX(24%);opacity:0}to{clip-path:inset(0);transform:none;opacity:1}}
+@keyframes bellinMark{from{transform:translateX(0)}to{transform:translateX(-22px)}}
+@keyframes bellinUnfold{from{transform:translateX(-6px);opacity:0}to{transform:translateX(0);opacity:1}}
 html[data-bella-redesign] #supportChatModalV52[data-bellin-aria-chat] #supportMessageFormV52{box-sizing:border-box;width:100%;padding:0!important;box-shadow:inset 0 0 0 1px #d6c9d4!important;border:0!important;border-radius:22px;background:var(--chv-card,#fff);overflow:hidden}
 html[data-bella-redesign] #supportChatModalV52[data-bellin-aria-chat] #supportMessageFormV52:focus-within{box-shadow:inset 0 0 0 2px #c34a80!important}
 html[data-bella-redesign] #supportChatModalV52[data-bellin-aria-chat] #supportMessageFormV52 #supportMessageBodyV52{border:0!important;background:none!important;box-shadow:none!important;outline:none!important;min-height:44px!important;margin:0!important}
@@ -6443,3 +6441,18 @@ html[data-bella-redesign] #passportDogDetails .passport-extra-preview{position:r
 html[data-bella-redesign]:not([data-customer-theme=dark]) #passportDogDetails .passport-extra-preview::before{inset:auto 6px 0 auto;opacity:.14;transform:rotate(-25deg)}
 html[data-bella-redesign] #customerPassportPageV500 .bella-passport-sections button{-webkit-tap-highlight-color:transparent}
 html[data-bella-redesign] #customerPassportPageV500 .bella-passport-sections button:focus-visible{outline:2px solid #982461!important;outline-offset:-3px}
+/* These headings share the same badge geometry and section contour. */
+html[data-bella-redesign] #bellaOverviewScrollV454 :is(#bookingPickerDaysV37,#designNearest,#customerNoticeOverviewV376)[data-bellin-section]:not([data-bellin-archive]) > .bellin-state-icon {
+  display:grid!important;place-items:center!important;
+  width:27px!important;height:27px!important;inset:4px auto auto 4px!important;
+}
+html[data-bella-redesign] #bellaOverviewScrollV454 :is(#bookingPickerDaysV37,#designNearest,#customerNoticeOverviewV376)[data-bellin-section]:not([data-bellin-archive]) > .bellin-state-icon svg {
+  display:block!important;width:21px!important;height:21px!important;
+}
+html[data-bella-redesign] #bookingPickerV37[data-bellin-inline] .bellin-calendar-swipe-hint {
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  margin:4px 8px 3px;padding:3px 4px;font-size:12px;font-weight:650;
+  color:var(--chv-ink);text-align:center;
+}
+.bellin-calendar-swipe-hint img,.bellin-calendar-swipe-hint svg{display:block;flex:none;width:24px;height:24px;object-fit:contain}
+.bellin-calendar-swipe-hint svg{width:17px;height:17px}
