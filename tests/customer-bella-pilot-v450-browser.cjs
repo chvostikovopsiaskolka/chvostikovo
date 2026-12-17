@@ -337,14 +337,31 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await verifyValidityCycle(page.locator('#designTicket .design-validity .validity-cycle-v503'));
  assert.equal(await page.locator('#designTicket .design-validity .validity-date-v503').textContent(),'Využite do 23.12.2026');
  assert.equal(await page.locator('#designTicket .design-validity .validity-cycle-v503').count(),1);
- assert(await meter.evaluate(el=>{
+ const passLayout=await meter.evaluate(el=>{
    const r=el.closest('#designTicket'),head=r.querySelector('.design-ticket-head'),paws=r.querySelector('.design-paws'),usage=r.querySelector('.design-ticket-usage'),badge=r.querySelector('.design-validity');
-   const b=getComputedStyle(badge),fill=getComputedStyle(el.firstElementChild);
-   const embedded=r.classList.contains('passport-embedded-pass');
-   const layout=embedded?badge.parentElement===head&&head.nextElementSibling===el&&el.nextElementSibling===paws&&paws.nextElementSibling===usage&&(getComputedStyle(paws).borderTopWidth==='0px'&&getComputedStyle(paws,'::before').content==='none'):
-     head.nextElementSibling===usage&&usage.nextElementSibling===paws&&paws.nextElementSibling===el&&el.nextElementSibling===badge&&getComputedStyle(paws).borderBottomStyle==='dashed'&&getComputedStyle(el,'::after').content==='none';
-   return embedded?(head.nextElementSibling===badge&&badge.nextElementSibling===el&&el.nextElementSibling===paws&&paws.nextElementSibling===usage&&(getComputedStyle(paws).borderTopWidth==='0px'&&getComputedStyle(paws,'::before').content==='none')&&fill.backgroundColor==='rgb(105, 60, 153)'&&b.color!==fill.backgroundColor):(layout&&getComputedStyle(el.firstElementChild,'::after').content!=='none'&&b.color===fill.backgroundColor&&b.borderTopWidth==='0px'&&b.backgroundColor==='rgba(0, 0, 0, 0)');
- }),'both private layouts retain the meter and paws and show a plain date');
+   const b=getComputedStyle(badge),fill=getComputedStyle(el.firstElementChild),p=getComputedStyle(paws);
+   const prefix=badge.querySelector('.design-validity-prefix');
+   const date=badge.querySelector('.validity-date-v503');
+   const exactDate=date.textContent.trim().replace(/\s+/g,' ')==='Využite do 23.12.2026';
+   if(r.classList.contains('passport-embedded-pass')){
+     const cut=getComputedStyle(paws,'::before'),label=prefix&&getComputedStyle(prefix);
+     return {
+       layout:'embedded',
+       order:head.nextElementSibling===badge&&badge.nextElementSibling===el&&el.nextElementSibling===paws&&paws.nextElementSibling===usage,
+       meter:fill.backgroundColor==='rgb(105, 60, 153)'&&b.color!==fill.backgroundColor,
+       date:exactDate&&!!prefix&&prefix.parentElement===date&&prefix.textContent==='Využite do'&&label.color==='rgb(121, 54, 101)'&&Number(label.fontWeight)>=800,
+       perforation:p.borderTopWidth==='0px'&&cut.height==='1px'&&cut.backgroundImage.startsWith('repeating-linear-gradient')&&cut.backgroundImage.includes('rgba(0, 0, 0, 0)')
+     };
+   }
+   return {
+     layout:'standalone',
+     order:head.nextElementSibling===usage&&usage.nextElementSibling===paws&&paws.nextElementSibling===el&&el.nextElementSibling===badge,
+     meter:getComputedStyle(el,'::after').content==='none'&&getComputedStyle(el.firstElementChild,'::after').content!=='none'&&b.color===fill.backgroundColor,
+     date:exactDate&&!prefix&&b.borderTopWidth==='0px'&&b.backgroundColor==='rgba(0, 0, 0, 0)',
+     perforation:p.borderBottomStyle==='dashed'
+   };
+ });
+ assert.deepEqual(passLayout,{layout:'embedded',order:true,meter:true,date:true,perforation:true},'the active Bellin pass uses the expected layout, meter, expiry and perforation');
  assert.equal(await page.evaluate(()=>typeof window.customerPollOwnerPreviewV463),'undefined','no owner-only poll preview hook');
  assert.equal(await page.locator('#designTicket .design-pass-preview-v463').count(),0,'owner uses the same pass card as customers');
  await page.evaluate(()=>{state.data.passes[0].total_entries=20;renderAll();});
@@ -662,6 +679,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await article460.locator('.customer-bulletin-close-v229').click();
  await article460.waitFor({state:'hidden'});
  assert.equal(await page.locator('#designTicket .design-paws').evaluate(el=>getComputedStyle(el).borderBottomStyle),'dashed');
+ assert.equal(await page.locator('#designTicket .design-validity-prefix').count(),0,'regular owner retains existing date styling');
+ assert(await page.locator('#designTicket .design-paws').evaluate(el=>!getComputedStyle(el,'::before').backgroundImage.startsWith('repeating-linear-gradient')),'Bellin perforation stays out of the regular pass');
  await page.evaluate(()=>{window.__calendarTestNowV442='2026-11-29T08:00:00.000Z';});
  assert.equal(await page.evaluate(()=>window.customerOverviewBookingGuidanceV442().next.text),'Rezervujte dnes do 20:00.');
  await page.evaluate(()=>{window.__calendarTestNowV442='2026-11-28T08:00:00.000Z';});

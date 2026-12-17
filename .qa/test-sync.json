@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "28596bfafac5d465050237c86b71fb25ee1ac61e",
-  "fingerprint": "7290bf87aa69f8f15a3d935ef4a1e25f870167f5a0e2c70f25fae3acd481d2df",
+  "fingerprint": "13918ca5cfa7db30055e25c222cd3d5aa0f269fbc302c4b4240936f330482ede",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Bella-only cold splash/overview transition and pass/vaccination visuals. Preserve existing other auth/ordinary motion, capabilities, booking data and vaccination action behavior; full required checks.",
@@ -179,9 +179,25 @@
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
-      "digest": "8d69a0b969f3c236522526349d667c3611b61144e9d4cdb8847a5890a688e066",
-      "status": "current",
-      "evidence": "Byte-identical fixture; retain complete mandatory verification and prior boundaries."
+      "digest": "4de91bd37662d037c782811a37fec0db9a918b81a5cdf4842b8cc11420511a86",
+      "status": "updated",
+      "evidence": "Targeted and complete Chromium/WebKit fixtures assert rendering, focus, pilot scope, launch and health, no real uploads or data writes.",
+      "approvedContract": "Marek requested only these Bellin pilot visual refinements; customer bookings, identity, dates, docs and D14 remain unchanged.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Existing private-pass browser fixture",
+          "before": "Embedded paw pseudo-element had to be absent",
+          "after": "Expected exact approved perforation along with exact styled expiry, meter/paws and no artwork or prefix in ordinary layouts."
+        }
+      ],
+      "retained": [
+        "Original data, permission and review guard and normal customer presentation; do not call production mutation in verification."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Synthetic session and valid synthetic image, independent fixture contexts and explicit reduced/offline geometry."
+      }
     },
     {
       "path": "tests/customer-compact-booking-v437.cjs",
