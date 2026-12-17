@@ -1,14 +1,14 @@
 {
   "version": 2,
   "base": "049d207a5323f526db1cf7388693c4b39008bb59",
-  "fingerprint": "c8a288168fe1dba8917661f7aa8b85930564ccca2d902096e240ac7f4f1d4da6",
+  "fingerprint": "76f742e4383c4db5400d14940bd39efc79e923eac681f373f5125ccd3ab030ae",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared public close and official HOME/campaign surface demand mandatory browser and form coverage. No public backend changes.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
-    "snapshotSha": "f662f8065eebf399e84d66558b6182ef20c3cb8b",
+    "snapshotSha": "eaa98de48c92351e6110dc9ea4c271b99900631c",
     "route": "no_route",
     "fallbackReason": "Use canonical UI controls, release, and QA-SCOPE-01 when no exact route matches.",
     "applied": [
@@ -40,7 +40,7 @@
         {
           "scenario": "Shared public dialog close",
           "before": "The common close control used a filled background and visible frame even during ordinary use.",
-          "after": "Normal state is an X without a frame; keep keyboard focus feedback, Escape, numerical hit-size and existing dialog semantics."
+          "after": "Normal state is an X without a frame; keep keyboard focus feedback, Escape, numerical hit-size and existing dialog semantics. Preserve the existing no-overlap assertion for stages of the puppy contact form: the progress indicator has its own row below the enlarged close hit target."
         }
       ],
       "retained": [
