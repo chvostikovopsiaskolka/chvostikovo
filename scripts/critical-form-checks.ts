@@ -180,9 +180,10 @@ for (const marker of [
   'trackCookielessInteraction("explore_daycare", trackingPrefix + "_" + topic)',
 ]) assert(ariaDockTracking.includes(marker), "Aria navigation/FAQ metrics missing: " + marker);
 assert(puppyLandingSource.includes('trackMarketingInteraction("inquiry_cta", source)') &&
-  puppyLandingSource.includes('trackCookielessInteraction("inquiry_cta", source)') &&
-  puppyLandingSource.includes('"puppy_landing_faq_"'),
-  "Puppy CTA/modal and on-page FAQ must retain their distinct click/read events");
+  puppyLandingSource.includes('trackCookielessInteraction("inquiry_cta", source, language)') &&
+  puppyLandingSource.includes('trackCookielessInteraction("explore_daycare", "puppy_landing_faq_" + (faq.indexOf(item) + 1), language)') &&
+  puppyLandingSource.includes('trackCookielessInteraction("nav_click", "puppy_landing_bottom_jump_to_enquiry", language)'),
+  "Puppy CTA/modal, bottom shortcut and FAQ must retain distinct, localized events");
 assert(ariaLandingTracking.includes('"lead_landing_first_visit_details"') &&
   ariaLandingTracking.includes('"lead_landing_first_visit_steps"'),
   "Campaign first-visit explanation and three-step shortcut must remain tracked");
