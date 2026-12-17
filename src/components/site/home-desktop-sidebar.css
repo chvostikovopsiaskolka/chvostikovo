@@ -20,11 +20,16 @@
     box-shadow: inset 1px 0 rgb(255 255 255 / 55%), 3px 0 16px rgb(102 46 12 / 7%);
     background-position: left top; background-size: 100% auto; background-repeat: no-repeat;
   }
+  [data-sidebar-paws] { position: absolute; inset: 64px 0 92px; pointer-events: none; isolation: isolate; overflow: hidden; }
+  [data-sidebar-paws] svg { color: rgb(118 54 84 / 20%); fill: none; }
+  [data-sidebar-paws] svg:nth-child(even) { color: rgb(163 77 19 / 20%); }
+  [data-home-sidebar] > :is(.chv-sidebar-visit, .chv-sidebar-scroll, .chv-sidebar-footer) { position: relative; z-index: 1; }
+  @media (forced-colors: active) { [data-sidebar-paws] { display: none; } }
   .chv-sidebar-visit {
     display: grid; place-items: center;
     flex: none; min-height: 44px; margin-block-end: 1px; padding: 8px; border: 0;
-    border-radius: 12px; color: #fff; background: #b3510a;
-    box-shadow: 0 2px 0 #953b07, 0 3px 9px rgb(145 70 15 / 15%);
+    border-radius: 12px; color: #fff; background: rgb(85 32 63 / 70%);
+    box-shadow: 0 2px 0 rgb(85 32 63 / 83%), 0 3px 9px rgb(85 32 63 / 15%);
     font: 800 13px/1.2 var(--font-display); text-align: center;
   }
   .chv-sidebar-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }

@@ -2623,7 +2623,7 @@ async function openCompactMenu(page,en=false) {
     const [apply,puppy]=[...featured.children].map(rect);
     const applyStyle=getComputedStyle(featured.children[0]),puppyStyle=getComputedStyle(featured.children[1]);
     const links=menu.querySelector('.mobile-dock-menu-links');
-    const language=links.lastElementChild.querySelector('[data-language-switch]');
+    const language=links.querySelector(':scope > .one-row-menu-language > [data-language-switch]');
     const localeLinks=[...language.querySelectorAll('a')], current=localeLinks.find(link=>link.getAttribute('aria-current')==='page');
     const dock=document.querySelector('[data-one-row-dock]');
     const visit=links.querySelector('[data-home-menu-visit]');
@@ -2634,14 +2634,16 @@ async function openCompactMenu(page,en=false) {
     const right=columns?.querySelector('[data-home-menu-column="secondary"]');
     const center=node=>(rect(node).left+rect(node).right)/2;
     const mobileMore=Boolean(dock.hasAttribute('data-true-home-dock')&&innerWidth<1024);
-    const columnStyle=right&&getComputedStyle(right);
+    const columnStyle=right&&getComputedStyle(right,'::before');
+    const alignedColumn=(col,align)=>[...col.querySelectorAll('a,button')].filter(e=>e.getClientRects().length).every(e=>getComputedStyle(e).textAlign===align&&rect(e).height>=44);
     const currentPaint=current&&getComputedStyle(current,'::before');
     const layoutOk=!mobileMore || Boolean(left&&right&&visit&&logo&&currentPaint&&
       /^#(?:priestory|spaces)$/.test(right.firstElementChild?.hash||'')&&
       Math.abs(rect(left).top-rect(right).top)<1&&rect(left).right<=rect(right).left&&
       columnStyle.borderInlineStartWidth==='1px'&&columnStyle.borderInlineStartColor==='rgba(56, 30, 49, 0.2)'&&
-      [...columns.querySelectorAll('a,button')].filter(e=>e.getClientRects().length).every(e=>getComputedStyle(e).textAlign==='start'&&rect(e).height>=44)&&
-      rect(visit).top>=rect(columns).bottom&&rect(logo).top>=rect(visit).bottom&&
+      alignedColumn(left,'start')&&alignedColumn(right,'end')&&
+      rect(visit).top-(rect(right).bottom-parseFloat(columnStyle.bottom))>=8&&
+      rect(language).top>=rect(visit).bottom&&rect(logo).top>=rect(language).bottom&&
       Math.abs(center(visit)-center(links))<2&&Math.abs(center(logo)-center(links))<2&&
       localeLinks.every(a=>rect(a).width>=58)&&getComputedStyle(current).backgroundColor==='rgba(0, 0, 0, 0)'&&parseFloat(currentPaint.top)>=7&&parseFloat(currentPaint.bottom)>=7);
 
@@ -2654,7 +2656,7 @@ async function openCompactMenu(page,en=false) {
       contactDuplicate:!!menu.querySelector('[data-dock-contact-trigger]'),faqInside:!!menu.querySelector('a[href$="#faq"]'),visit:!!menu.querySelector('[data-home-menu-visit]'), homepage:dock.hasAttribute('data-true-home-dock'),
       duplicates,
       textOnly:!links.querySelector(':scope > a > svg, :scope > button > svg, .one-row-menu-featured svg, [data-home-menu-columns] svg'),
-      brand:!!logo && logo.alt==='Chvostíkovo' && rect(logo).width>0 && visit?.nextElementSibling===logo.parentElement && (current?.lang==='en' ? !product : product===right?.lastElementChild && columns?.nextElementSibling===visit),
+      brand:!!logo && logo.alt==='Chvostíkovo' && rect(logo).width>0 && visit?.nextElementSibling===language.parentElement&&language.parentElement.nextElementSibling===logo.parentElement && (current?.lang==='en' ? !product : product===right?.lastElementChild && columns?.nextElementSibling===visit),
       layoutOk,
       current:current?.lang,
       skContents:['#co-je-psia-skolka','#prva-navsteva','#priebeh-uvodnej-navstevy','#starostlivost','#den-v-psej-skolke','#priestory'].every(id=>!!links.querySelector('a[href="/'+id+'"]')),
@@ -3423,6 +3425,14 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
       });
       throw Error(reason+': '+JSON.stringify(state));
     };
+    const assertSidebarPaws=async (sidebar)=>{
+      const state=await sidebar.locator('[data-sidebar-paws]').evaluate(layer=>{
+        const shapes=[...layer.querySelectorAll('svg')];
+        return {decorative:layer.getAttribute('aria-hidden')==='true'&&getComputedStyle(layer).pointerEvents==='none',
+          outlines:shapes.length>2&&shapes.every(svg=>getComputedStyle(svg).fill==='none'&&getComputedStyle(svg).stroke!=='none'&&svg.getBoundingClientRect().width>0)};
+      });
+      if(!state.decorative||!state.outlines)throw Error('Desktop navigation paw decoration must be outline-only, hidden from assistive technology and noninteractive');
+    };
     for(const width of [1024,1280,1440,1920]){
       await page.setViewportSize({width,height:900});
       await sidebar.waitFor({state:'visible'});
@@ -3443,12 +3453,13 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
           topics[0]?.textContent==='Čo je psia škôlka?'&&topics[1]?.textContent==='Ako prihlásiť psíka'&&
           [...nav.querySelectorAll('ul[aria-label="Produkty"] a')].map(e=>e.getAttribute('href')).join('|')==='/stojan-na-misky-pre-psa|/target-na-cvicenie-pre-psov'&&
           lang.height<=36&&phone?.getAttribute('href')==='tel:+421951069395'&&
-          getComputedStyle(button).backgroundColor==='rgb(179, 81, 10)'&&getComputedStyle(button).color==='rgb(255, 255, 255)'&&getComputedStyle(nav).backgroundColor==='rgb(255, 243, 229)'&&getComputedStyle(topics[0]).color==='rgb(85, 32, 63)'&&parseFloat(getComputedStyle(topics[0]).fontSize)===14&&!nav.querySelector('.chv-sidebar-group')&&nav.querySelectorAll('[data-sidebar-key]').length===2&&nav.querySelector('.chv-sidebar-scroll').scrollHeight<=nav.querySelector('.chv-sidebar-scroll').clientHeight+1&&
+          getComputedStyle(button).backgroundColor==='rgba(85, 32, 63, 0.7)'&&getComputedStyle(button).color==='rgb(255, 255, 255)'&&getComputedStyle(nav).backgroundColor==='rgb(255, 243, 229)'&&getComputedStyle(topics[0]).color==='rgb(85, 32, 63)'&&parseFloat(getComputedStyle(topics[0]).fontSize)===14&&!nav.querySelector('.chv-sidebar-group')&&nav.querySelectorAll('[data-sidebar-key]').length===2&&nav.querySelector('.chv-sidebar-scroll').scrollHeight<=nav.querySelector('.chv-sidebar-scroll').clientHeight+1&&
           getComputedStyle(nav).backgroundImage.startsWith('linear-gradient(')&&mini.top-list.bottom>=8&&products.top-mini.bottom>=8&&
           map?.textContent.trim()==='Poľská 6, Košice'&&map.getAttribute('href')==='https://maps.app.goo.gl/xRzZ8fC3fT8MCzeM7?g_st=ic'&&
           phone.getBoundingClientRect().bottom<=map.getBoundingClientRect().top+1&&map.getBoundingClientRect().bottom<=logo.getBoundingClientRect().top+1;
       });
       await expectPinnedSidebar(sidebar,pinned,'One fixed SK desktop sidebar with reachable visit, bilingual switch, phone and products '+width);
+      await assertSidebarPaws(sidebar);
       if(await page.locator('[data-one-row-dock]:visible').count()||await page.locator('header.fixed').count())throw Error('Unexpected duplicate SK navigation '+width);
       await assertHomeHeroDesktop(page);
       if(await sidebar.locator('a[href$="#recenzie-dalsie"]').count()||
@@ -3510,13 +3521,14 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
         const hrefs=[...nav.querySelectorAll('.chv-sidebar-scroll > ul:first-of-type a')].map(e=>e.hash);
         return nav.getAttribute('aria-label')==='Main navigation'&&getComputedStyle(nav).position==='fixed'&&
           r.left===0&&r.top===0&&r.bottom===innerHeight&&nav.firstElementChild===visit&&visit.getBoundingClientRect().height>=44&&
-          getComputedStyle(nav).backgroundRepeat==='no-repeat'&&getComputedStyle(nav).backgroundColor==='rgb(255, 243, 229)'&&getComputedStyle(nav).color==='rgb(85, 32, 63)'&&getComputedStyle(visit).backgroundColor==='rgb(179, 81, 10)'&&getComputedStyle(visit).color==='rgb(255, 255, 255)'&&!nav.querySelector('.chv-sidebar-group')&&nav.querySelectorAll('[data-sidebar-key]').length===2&&logo.right<=r.right&&logo.left+logo.width/2>r.left+r.width/2+2&&
+          getComputedStyle(nav).backgroundRepeat==='no-repeat'&&getComputedStyle(nav).backgroundColor==='rgb(255, 243, 229)'&&getComputedStyle(nav).color==='rgb(85, 32, 63)'&&getComputedStyle(visit).backgroundColor==='rgba(85, 32, 63, 0.7)'&&getComputedStyle(visit).color==='rgb(255, 255, 255)'&&!nav.querySelector('.chv-sidebar-group')&&nav.querySelectorAll('[data-sidebar-key]').length===2&&logo.right<=r.right&&logo.left+logo.width/2>r.left+r.width/2+2&&
           hrefs.join('|')==='#en-what-is-daycare|#en-first-visit|#en-introductory-visit|#pricing|#more-reviews|#en-benefits|#about|#care|#en-day-at-daycare|#aria-puppy-check|#requirements|#spaces|#faq'&&
           hrefs.every(h=>document.getElementById(h.slice(1)))&&
           nav.querySelectorAll('[data-language-switch] a').length===2&&!!nav.querySelector('a[href="tel:+421951069395"]')&&
           !nav.querySelector('a[href="/produkty"],a[href="/stojan-na-misky-pre-psa"],a[href="/target-na-cvicenie-pre-psov"]');
       });
       await expectPinnedSidebar(enSidebar,pinned,'Only one fixed English desktop navigation '+width);
+      await assertSidebarPaws(enSidebar);
       if(await page.locator('[data-one-row-dock]:visible,header.fixed').count())throw Error('Unexpected duplicate EN navigation '+width);
       const review=enSidebar.getByRole('link',{name:'Reviews',exact:true});
       await review.click();

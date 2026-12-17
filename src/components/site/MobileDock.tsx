@@ -1,6 +1,7 @@
 import { FormDialog } from "./FormDialog";
 import { FIRST_VISIT_HEADING, FIRST_VISIT_SUBHEADING, LeadStepForm } from "./LeadStepForm";
 import { LanguageSwitch } from "./LanguageSwitch";
+import { SectionAmbientPaws } from "./SectionAmbientPaws";
 import { DockContactDialog, type DockContactPanel } from "./DockContactDialog";
 import "./MobileDockHomeOrange.css";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
@@ -424,6 +425,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
             <img src={sidebarLogo} alt="Chvostíkovo" width={2005} height={400} />
           </a>
         </div>
+        <div data-sidebar-paws aria-hidden="true"><SectionAmbientPaws /></div>
       </nav>}
       <DialogPrimitive.Root open={menuOpen} onOpenChange={(open) => {
         if (open) navigatingRef.current = false;
@@ -502,15 +504,15 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
               {homepage && <button type="button" data-home-menu-visit aria-haspopup={english ? undefined : "dialog"} onClick={visitFromMenu}>
                 {visitLabel}
               </button>}
-              {homepage && <div className="one-row-menu-brand" data-home-menu-brand>
-                <img src={sidebarLogo} alt="Chvostíkovo" width={2005} height={400} />
-              </div>}
               <div className="one-row-menu-language">
                 <LanguageSwitch language={language} source={"mobile_dock_" + variant + "_language"} onNavigate={() => {
                   navigatingRef.current = true;
                   setMenuOpen(false);
                 }} />
               </div>
+              {homepage && <div className="one-row-menu-brand" data-home-menu-brand>
+                <img src={sidebarLogo} alt="Chvostíkovo" width={2005} height={400} />
+              </div>}
             </div>
           </DialogPrimitive.Content>
         </DialogPrimitive.Portal>
