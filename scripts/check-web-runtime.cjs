@@ -460,10 +460,10 @@ async function assertSlimCookieFirstVisit(browser,engine) {
             await page.setViewportSize({width,height});
             await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
             await assertPaidHeroSwap(page,width);
-            const aria=page.locator('.lead-brand-live [data-aria-bubble-question="pricing"]');
+            const aria=page.locator('.lead-brand-live [data-public-aria-open]');
             await aria.waitFor({state:'visible'});
             await page.waitForFunction(()=>{
-              const a=document.querySelector('.lead-brand-live [data-aria-bubble-question="pricing"]');
+              const a=document.querySelector('.lead-brand-live [data-public-aria-open]');
               if(!a||scrollY>3)return false;
               const r=a.getBoundingClientRect();
               return r.height>=44&&r.top>=0&&r.bottom<=innerHeight+1&&a.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
@@ -766,6 +766,64 @@ async function assertPaidAriaAdEntry(page, freshConsent=false) {
     if(freshConsent&&viewport)await page.setViewportSize(viewport);
   }
 }
+async function assertCompactPublicAria(page,chat,surface) {
+  await chat.locator('[data-aria-chat-header]').waitFor({state:'visible'});
+  await page.waitForFunction(surface=>document.querySelector('[data-aria-chat]')?.getAttribute('data-aria-compact-window')===surface,surface);
+  const geometries=await chat.evaluate((el,surface)=>{
+    const point=el.getBoundingClientRect(), main=document.querySelector('main');
+    const launcher=document.querySelector(surface==='home'?'[data-home-aria] .home-aria-head':'[data-aria-chat-trigger]');
+    const anchor=launcher.getBoundingClientRect();
+    const outside=document.elementFromPoint(innerWidth-40,Math.floor(innerHeight/2));
+    return {shape:point.width===390&&point.height<=500&&point.height>=350&&Math.abs(point.left-anchor.left)<=12&&point.bottom<=anchor.top+14,
+      unlocked: !document.body.hasAttribute('data-scroll-locked')&&!main.closest('[aria-hidden="true"]')&&!el.contains(outside)&&el.getAttribute('aria-modal')==='false',
+      title:getComputedStyle(el.querySelector('[data-aria-chat-header]')).backgroundColor,
+      focus:el.contains(document.activeElement)};
+  },surface);
+  if(!geometries.shape||!geometries.unlocked||!geometries.focus||geometries.title!=='rgb(118, 54, 84)')
+    throw Error('Compact public Aria nonmodal layout '+surface+' '+JSON.stringify(geometries));
+  const before=await page.evaluate(()=>scrollY);
+  await page.mouse.move(page.viewportSize().width-40,Math.floor(page.viewportSize().height/2));
+  await page.mouse.wheel(0,200);
+  await page.waitForFunction(y=>scrollY>y+35,before);
+  if(!await chat.isVisible())throw Error('Desktop Aria closed while reading the page');
+  await chat.getByRole('button',{name:'Close',exact:true}).focus();
+  await page.keyboard.press('Tab');
+  await page.waitForFunction(()=>!document.querySelector('[data-aria-chat]')?.contains(document.activeElement));
+  if(!await chat.isVisible())throw Error('Leaving desktop Aria by keyboard dismissed the chat');
+  await chat.getByRole('button',{name:'Close',exact:true}).focus();
+}
+async function assertCompactCampaignAria(source) {
+  // Resizing an emulated phone does not create a desktop input device:
+  // Mobile WebKit cannot emit a mouse wheel event at any viewport width.
+  const context=await source.context().browser().newContext({viewport:{width:1280,height:844}});
+  try {
+    await context.addInitScript(()=>localStorage.setItem('chvostikovo-cookies',JSON.stringify({version:'2026-10-03-v2',savedAt:new Date().toISOString(),necessary:true,functional:false,analytics:false,marketing:false})));
+    await context.route('**/*',route=>{
+      const req=route.request();
+      return new URL(req.url()).origin===new URL(base).origin&&['GET','HEAD'].includes(req.method())?route.continue():route.abort();
+    });
+    const page=await context.newPage();
+    const response=await page.goto(new URL('/psia-skolka-kosice/',base).href,{waitUntil:'domcontentloaded'});
+    if(response?.status()!==200)throw Error('Desktop campaign HTTP '+response?.status());
+    const trigger=page.locator('[data-aria-chat-trigger]');
+    const welcome=page.locator('[data-public-aria-open]');
+    const serverHtml=await response.text();
+    // A cold render may be visible before the component is interactive. The
+    // real control is disabled on the server; a single native click then
+    // auto-waits for its enabled state. Never retry a dropped click.
+    if(!/data-public-aria-ready="false"/.test(serverHtml)||
+      !/<button\b(?=[^>]*\bdata-public-aria-open\b)(?=[^>]*\bdisabled(?:=|[\s>]))[^>]*>/.test(serverHtml)||
+      !/<button\b(?=[^>]*\bdata-aria-chat-trigger\b)(?=[^>]*\bdisabled(?:=|[\s>]))[^>]*>/.test(serverHtml))
+      throw Error('Campaign Aria must not expose an active control before hydration');
+    await welcome.click();
+    const chat=page.locator('[data-aria-chat]');
+    await assertCompactPublicAria(page,chat,'campaign');
+    await page.keyboard.press('Escape');
+    await chat.waitFor({state:'hidden'});
+    await page.waitForFunction(()=>document.activeElement?.matches('[data-aria-chat-trigger]'));
+    if(!await trigger.isVisible())throw Error('Campaign Aria focus target disappeared');
+  } finally { await context.close(); }
+}
 async function assertPaidAriaChat(page, {visualOnly=false}={}) {
   const posted=[];
   let failNext=false;
@@ -798,11 +856,18 @@ async function assertPaidAriaChat(page, {visualOnly=false}={}) {
       if(posted.length)throw new Error('Opening chat must not submit a form');
     }
     const trigger=page.locator('[data-aria-lead-chat] [data-aria-chat-trigger]');
-    const launcher=page.locator('[data-aria-lead-chat] [data-aria-bubble-question="pricing"]');
+    const launcher=page.locator('[data-aria-lead-chat] [data-public-aria-open]');
     // Use the same settled native touch/mouse fixture as the Hero entry.
     await activateFixtureControl(launcher);
     const chat=page.locator('[data-aria-chat]');
     await chat.waitFor({state:'visible',timeout:1500});
+    if(await chat.getAttribute('aria-modal')!=='true'||!await page.evaluate(()=>document.body.hasAttribute('data-scroll-locked')))
+      throw Error('Mobile paid Aria must retain its modal scroll lock');
+    const offered=chat.locator('[data-aria-chat-question]');
+    await offered.first().waitFor({state:'visible'});
+    if(await offered.first().getAttribute('data-aria-chat-question')!=='pricing' || await offered.first().textContent()!=='Koľko stojí deň v škôlke?')
+      throw Error('Pricing must be the first guided question inside the chat');
+    await offered.first().click();
     const typing=chat.locator('[data-aria-typing="true"]');
     await typing.locator('[data-aria-composing]').waitFor({state:'visible',timeout:2500});
     if(!await typing.locator('.aria-composing-dot').first().evaluate(el=>el.getAnimations().some(a=>a.playState==='running')))throw new Error('Paid composing dots are static');
@@ -824,7 +889,7 @@ async function assertPaidAriaChat(page, {visualOnly=false}={}) {
     });
     if(!refined)throw new Error('Paid chat should render separate rounded incoming and outgoing bubbles with small tails');
     const greeting=(await chat.locator('[id$="-intro"] > [aria-hidden="true"]').innerText()).replace(/\s+/g,' ').trim();
-    if(greeting!=='Ahoj, opýtaj sa ma, čo ťa zaujíma o škôlke.'||!await chat.getByRole('heading',{name:'Aria z Chvostíkova',exact:true}).isVisible())throw new Error('Paid chat must use the current greeting and retain its Aria title');
+    if(greeting!=='Ahoj, som Aria. Máš otázku o škôlke?'||!await chat.getByRole('heading',{name:'Aria z Chvostíkova',exact:true}).isVisible())throw new Error('Paid chat must use the current greeting and retain its Aria title');
     await chat.locator('[data-aria-chat-question="pricing"]').waitFor({state:'detached'});
     await chat.locator('[data-aria-chat-questions]').waitFor({state:'visible',timeout:20000});
     if(await chat.locator('[data-aria-chat-question]').count()!==4||!(await chat.innerText()).includes('20 €/deň'))throw new Error('Paid chat must reuse pricing answer and refill four FAQ');
@@ -999,18 +1064,18 @@ async function assertPaidReturnNavigation(browser,engine) {
     if(await cookie.isVisible())await cookie.click();
     await page.evaluate(()=>history.replaceState(history.state,'',location.pathname+location.search+'#lead-pricing'));
     await assertPaidReturnArrow(page);
-    const pricing=page.locator('[data-aria-bubble-question="pricing"]');
+    const welcome=page.locator('[data-public-aria-open]');
     const expectOne=async()=>{
-      await pricing.waitFor({state:'visible'});
-      if((await page.locator('[data-aria-bubble-greeting]').innerText()).replace(/\s+/g,' ').trim()!=='Ahoj, opýtaj sa ma, čo ťa zaujíma o škôlke.')throw new Error('Public Aria must keep its approved welcome in the Hero');
-      if(await page.locator('[data-aria-bubble-question]').count()!==1||
-          await page.locator('[data-aria-bubble-interest-cta]').count())throw new Error('Public Aria must keep one pricing shortcut during scroll');
+      await welcome.waitFor({state:'visible'});
+      if((await welcome.innerText()).trim()!=='Ahoj, som Aria. Máš otázku o škôlke?'||
+          await page.locator('[data-aria-bubble-question],[data-aria-bubble-interest-cta]').count())
+        throw Error('Public Aria must keep one greeting and no exterior shortcuts');
     };
     await expectOne();
     await page.evaluate(()=>{const h=document.querySelector('main > section.hero-safe-top');scrollTo({top:scrollY+h.getBoundingClientRect().bottom+60,behavior:'instant'});});
     await page.waitForFunction(()=>document.querySelector('main > section.hero-safe-top').getBoundingClientRect().bottom<=0);
     await page.locator('[data-aria-mobile-minimized] [data-aria-chat-trigger]').waitFor({state:'visible'});
-    if(await pricing.count())throw Error('Pricing bubble still covers content outside the Hero');
+    if(await welcome.count())throw Error('Greeting bubble still covers content outside the Hero');
     await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
     await expectOne();
     await assertPaidAriaAdEntry(page);
@@ -1931,40 +1996,12 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
         pillGap:parseFloat(getComputedStyle(document.querySelector('[data-lead-hero-pills]')).columnGap),
         photoCrop:(()=>{const imgs=[...document.querySelectorAll('[data-lead-hero-photo] img')],short=innerWidth<640&&innerHeight<=740;return imgs.length===2&&imgs.every(el=>getComputedStyle(el).objectFit==='cover'&&getComputedStyle(el).objectPosition===(innerWidth>=1024?'50% 0%':short?'50% 35%':innerWidth<640?'50% 58%':'50% 50%'))&&(!short||innerWidth<390||(imgs.every(el=>el.getBoundingClientRect().height>=108)&&pills.top-photos.bottom>=0&&action.top-photos.bottom>=14));})(),
         galleryBelow:box('#lead-photo-carousel').top>=innerHeight-2,
-        greetingFit:(()=>{const speech=document.querySelector('[data-aria-price-only-launcher] [data-aria-speech]'),g=speech?.querySelector('[data-aria-bubble-greeting]'),path=speech?.querySelector('svg path');return !!g&&g.textContent.replace(/\s+/g,' ').trim()==='Ahoj, opýtaj sa ma, čo ťa zaujíma o škôlke.'&&g.scrollWidth<=g.clientWidth+1&&getComputedStyle(path).fill==='rgb(255, 255, 255)'&&getComputedStyle(path).visibility==='visible';})(),
+        greetingFit:(()=>{const speech=document.querySelector('[data-public-aria-launcher] [data-aria-speech]'),g=speech?.querySelector('[data-public-aria-open]'),path=speech?.querySelector('svg path');return !!g&&g.textContent.trim()==='Ahoj, som Aria. Máš otázku o škôlke?'&&g.scrollWidth<=g.clientWidth+1&&getComputedStyle(path).fill==='rgb(118, 54, 84)'&&getComputedStyle(path).stroke==='rgb(73, 33, 58)'&&getComputedStyle(path).visibility==='visible';})(),
         compactLauncher:(()=>{
-          const guide=document.querySelector('[data-aria-price-only-launcher]'),buttons=[...guide.querySelectorAll('[data-aria-bubble-question]')],btn=buttons[0],price=btn?.querySelector('[data-aria-price-label]');
-          if(buttons.length!==1||!price)return false;
-          const priceTail=price.querySelector('[data-aria-price-tail]');
-          if(!priceTail)return false;
-          const css=getComputedStyle(price),r=btn.getBoundingClientRect();
-          const greeting=guide.querySelector('[data-aria-bubble-greeting]'), helloTail=greeting.querySelector('[data-aria-greeting-tail]');
-          if(!helloTail)return false;
-          const greetingBounds=greeting.getBoundingClientRect(),label=price.getBoundingClientRect();
-          const left=helloTail.getBoundingClientRect(),right=priceTail.getBoundingClientRect();
-          const wrapper=document.createRange(),text=document.createRange();
-          wrapper.selectNodeContents(greeting);text.selectNodeContents(price.firstChild);
-          const greetingGlyphs=[...wrapper.getClientRects()].filter(rect=>rect.width>0&&rect.left>=greetingBounds.left);
-          const priceGlyphs=[...text.getClientRects()].filter(rect=>rect.width>0);
-          const intersects=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
-          const tailsClear=[left,right].every(t=>[...greetingGlyphs,...priceGlyphs].every(g=>!intersects(t,g)));
-          const shell=helloTail.closest('[data-aria-speech]').getBoundingClientRect();
-          const visibleTails=left.width===15&&right.width===15&&left.left>=0&&right.right<=innerWidth+1&&
-            Math.abs(left.right-greetingBounds.left-5)<=.5&&Math.abs(label.right-right.left-5)<=.5&&
-            left.left>=shell.left+1&&right.right<=shell.right-1&&
-            Math.abs(greetingBounds.bottom-left.bottom)<=.5&&Math.abs(label.bottom-right.bottom)<=.5&&
-            parseFloat(getComputedStyle(greeting).borderBottomLeftRadius)===3&&parseFloat(css.borderBottomRightRadius)===3&&
-            helloTail.querySelector('path').isPointInFill(new DOMPoint(4,8.5))&&
-            priceTail.querySelector('path').isPointInFill(new DOMPoint(12,8.5))&&
-            !intersects(right,greetingBounds)&&!intersects(left,label)&&
-            getComputedStyle(greeting,'::after').content==='none'&&getComputedStyle(price,'::after').content==='none';
-          const textFits=priceGlyphs.length>0&&priceGlyphs.every(rect=>rect.left>=label.left-1&&rect.right<=label.right+1);
-          return btn.dataset.ariaBubbleQuestion==='pricing'&&price.textContent.trim()==='Koľko stojí deň v škôlke?'&&
-            css.backgroundColor===(btn.matches(':hover')?'rgb(235, 197, 222)':'rgb(245, 216, 233)')&&css.color==='rgb(65, 37, 58)'&&Number(css.fontWeight)===600&&
-            visibleTails&&getComputedStyle(priceTail.querySelector('path')).fill===css.backgroundColor&&r.height>=44&&r.left>=0&&r.right<=innerWidth&&
-            textFits&&tailsClear&&label.left+label.width/2>shell.left+shell.width/2&&shell.right-label.right>=11&&shell.right-label.right<=20&&
-            getComputedStyle(btn).justifyContent==='flex-end'&&getComputedStyle(guide.querySelector('[data-aria-chat-trigger] img')).filter.includes('drop-shadow')&&
-            !guide.querySelector('[data-aria-bubble-interest-cta]');
+          const guide=document.querySelector('[data-public-aria-launcher]'),button=guide.querySelector('[data-public-aria-open]'),r=button.getBoundingClientRect();
+          return r.height>=44&&r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&getComputedStyle(button).color==='rgb(255, 255, 255)'&&
+            getComputedStyle(guide.querySelector('[data-aria-chat-trigger] img')).filter.includes('drop-shadow')&&
+            !guide.querySelector('[data-aria-bubble-interest-cta],[data-aria-bubble-question]');
         })(),
         // Retain original mobile dock bounds plus independent form geometry.
         mobileLauncherLayout:(()=>{if(innerWidth>=640)return true;const speech=box('[data-aria-speech]');const form=document.querySelector('#aria-hero-form [data-lead-step-form]');const rect=form.getBoundingClientRect(),choices=[...form.querySelectorAll('[data-lead-dog-step] input, [data-lead-dog-step] button')];const guide=getComputedStyle(document.querySelector('[data-aria-guide]'));return choices.length===3&&!form.querySelector('[data-lead-contact-step]')&&rect.height>0&&rect.top>innerHeight&&title.top<=64&&guide.position==='fixed'&&parseFloat(guide.bottom)>=16&&speech.bottom<=innerHeight-16;})(),
@@ -1976,38 +2013,38 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
           const narrow=innerWidth<360,portraitWidth=innerWidth>=640?104:narrow?56:Math.min(84,Math.max(60,innerWidth*.2-4));
           return dock.height<=1&&Math.abs(face.width-portraitWidth)<2&&
           speech.left-face.right>=(narrow?0:2)&&speech.left-face.right<=5&&dock.top-speech.bottom>=8&&speech.left>=0&&speech.right<=innerWidth&&
-          (innerWidth<1024||speech.width>=300&&speech.width<=321)&&!!tail&&Number(tail.dataset.tipX)<(narrow?-5:-8)&&
+          (innerWidth<1024||speech.width>=240&&speech.width<=257)&&!!tail&&Number(tail.dataset.tipX)<(narrow?-5:-8)&&
           Number(tail.dataset.tailBaseTop)>=speech.height-25&&Number(tail.dataset.tailBaseBottom)>=speech.height-2&&
-          Number(tail.dataset.tipY)>=speech.height-15&&speech.top<face.top+face.height*.45&&
+          Number(tail.dataset.tipY)>=speech.height-15&&speech.top<face.top+face.height*.65&&
           tail.querySelector('path').isPointInFill(new DOMPoint(Number(tail.dataset.tipX)+6,Number(tail.dataset.tipY)+.25))&&
           document.querySelectorAll('[data-aria-section-navigation]').length===0&&document.querySelectorAll('[data-aria-chat-trigger]').length===1&&document.querySelectorAll('[data-aria-panel], [data-aria-chat]').length===0;})()};
     });
     const browserName=page.context().browser()?.browserType().name()||'browser';
     if([320,390,430,1280,1440].includes(width)){
-      const sample=await page.locator('[data-aria-price-only-launcher]').boundingBox();
+      const sample=await page.locator('[data-public-aria-launcher]').boundingBox();
       if(sample&&sample.width>0&&sample.height>0)
         await page.screenshot({path:path.join(out,'paid-launcher-'+browserName+'-'+width+'x'+height+'.png'),animations:'disabled'});
     }
     if(!fold.formLayout||!fold.galleryEdge||!fold.mobileOrder||!fold.admissionClear||!fold.locationBold||!fold.arrivalLayout||!fold.locationLayout||!fold.headingThreeLines||!fold.introSection||!fold.hoursRemoved||!fold.desktop||!fold.pairedBenefits||!fold.cards||!fold.cleanSections||!fold.certificateWidth||fold.pillCount!==3||!fold.pillBg||fold.overflow||!fold.dockInside||!fold.widget||!fold.actionCorrect||!fold.heroBreathing||!fold.danteHeading||!fold.pillBold||fold.pillGap<5||!fold.photoCrop||!fold.greetingFit||!fold.compactLauncher||!fold.mobileLauncherLayout||width<640&&(!fold.galleryBelow)||
       (width<640&&(!fold.visible||fold.pillRows>2)))throw new Error('Campaign first fold '+width+'x'+height+': '+JSON.stringify(fold));
   }
-  // The full journey can put a pointer over the launcher (even when mobile
-  // is emulated). Exercise both states deliberately so a shared CSS hover
-  // rule cannot paint the label and its SVG tail in different colors.
-  const priceReply=page.locator('[data-aria-price-only-launcher] [data-aria-bubble-question="pricing"]');
-  const assertReplyPaint=async (hovered, expected)=>{
-    const actual=await priceReply.evaluate(button=>{
-      const label=button.querySelector('[data-aria-price-label]');
-      return {hovered:button.matches(':hover'),label:getComputedStyle(label).backgroundColor,
-        tail:getComputedStyle(label.querySelector('[data-aria-price-tail] path')).fill};
+  // The public launcher now has a single plum surface, not a separate
+  // pink price bubble. Check its actual paint with and without a pointer.
+  const invite=page.locator('[data-public-aria-launcher] [data-public-aria-open]');
+  const checkInvitePaint=async hovered=>{
+    const actual=await invite.evaluate(button=>{
+      const path=button.closest('[data-aria-speech]').querySelector('svg path');
+      return {hovered:button.matches(':hover'),color:getComputedStyle(button).color,
+        fill:getComputedStyle(path).fill,stroke:getComputedStyle(path).stroke};
     });
-    if(actual.hovered!==hovered||actual.label!==expected||actual.tail!==expected)
-      throw new Error('Campaign price launcher surface and tail differ: '+JSON.stringify(actual));
+    if(actual.hovered!==hovered||actual.color!=='rgb(255, 255, 255)'||
+       actual.fill!=='rgb(118, 54, 84)'||actual.stroke!=='rgb(73, 33, 58)')
+      throw new Error('Public Aria launcher paint differs: '+JSON.stringify(actual));
   };
   await page.mouse.move(0,0);
-  await assertReplyPaint(false,'rgb(245, 216, 233)');
-  await priceReply.hover();
-  await assertReplyPaint(true,'rgb(235, 197, 222)');
+  await checkInvitePaint(false);
+  await invite.hover();
+  await checkInvitePaint(true);
   await page.mouse.move(0,0);
   await assertPaidReturnArrow(page);
   await page.setViewportSize({width:390,height:844});
@@ -2017,6 +2054,7 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
     await page.setViewportSize({width:390,height:844});
     await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
     await assertPaidAriaChat(page,{visualOnly:true});
+    await assertCompactCampaignAria(page);
     if(!await assertArrivalImage(arrival,'Otvoriť v Google Mapách'))throw new Error('Campaign footer arrival map dimensions');
     await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
     return;
@@ -2069,11 +2107,12 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
   const guide=page.locator('[data-aria-lead-chat]');
   await page.waitForFunction(()=>document.querySelector('main > section.hero-safe-top').getBoundingClientRect().bottom<=0);
   await page.locator('[data-aria-lead-chat][data-aria-mobile-minimized]:not([data-aria-launcher-suppressed]) [data-aria-chat-trigger]').waitFor({state:'visible',timeout:5000});
-  if(await guide.locator('[data-aria-bubble-question="pricing"]').count()||await guide.locator('[data-aria-chat]').count())
+  if(await guide.locator('[data-public-aria-open]').count()||await guide.locator('[data-aria-chat]').count())
     throw new Error('Below Hero Aria must remain collapsed until explicitly opened');
   await assertHeroAriaEntry(page);
-  await guide.locator('[data-aria-bubble-question="pricing"]').waitFor({state:'visible',timeout:5000});
+  await guide.locator('[data-public-aria-open]').waitFor({state:'visible',timeout:5000});
   await assertPaidAriaChat(page);
+  await assertCompactCampaignAria(page);
   if(!await assertArrivalImage(arrival,'Otvoriť v Google Mapách'))throw new Error('Campaign footer arrival map dimensions');
   await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
   await page.waitForFunction(()=>scrollY<5,null,{timeout:5000});
@@ -2855,14 +2894,12 @@ async function assertConversionPreflight(browser,engine) {
       if(paid){
         await assertPaidEnquiryPresentation(page);
         await assertDaycarePricingBenefits(page.locator('#lead-pricing [data-pricing-dante]'),route);
-        const greeting=page.locator('[data-aria-bubble-greeting]');
-        const pricing=page.locator('[data-aria-bubble-question="pricing"]');
-        await pricing.waitFor({state:'visible'});
-        if(!await greeting.isVisible()||await page.locator('[data-aria-bubble-question]').count()!==1||
-          (await pricing.innerText()).trim()!=='Koľko stojí deň v škôlke?'||(await pricing.boundingBox()).height<44)
-          throw Error('Compact pricing-only Aria launcher at '+width);
+        const welcome=page.locator('[data-public-aria-open]');
+        await welcome.waitFor({state:'visible'});
+        if(await page.locator('[data-aria-bubble-question]').count()!==0||
+          (await welcome.innerText()).trim()!=='Ahoj, som Aria. Máš otázku o škôlke?'||(await welcome.boundingBox()).height<44)
+          throw Error('Compact single-greeting Aria launcher at '+width);
         const expandedHead=await page.locator('[data-aria-lead-chat] [data-aria-chat-trigger]').boundingBox();
-        if((await pricing.locator('[data-aria-price-label]').boundingBox()).height>=44)throw Error('Visible price chip must be shorter than its touch target');
         if(await page.locator('main > section.hero-safe-top [data-lead-step-form]').count())throw Error('Fresh paid Hero must not contain a duplicate enquiry');
         await openPaidHeroEnquiry(page);
         const minimized=page.locator('[data-aria-mobile-minimized] [data-aria-chat-trigger]');
@@ -2883,7 +2920,7 @@ async function assertConversionPreflight(browser,engine) {
           return {inside:hero?.contains(form),heroBottom:hero?.getBoundingClientRect().bottom,formTop:rect.top,
             anchorGap:(parseFloat(getComputedStyle(form).scrollMarginTop)||0)+(parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0)};
         });
-        if(await greeting.count()||Math.abs(head.width-expandedHead.width)>1||Math.abs(head.height-expandedHead.height)>1||head.x>16||
+        if(await welcome.count()||Math.abs(head.width-expandedHead.width)>1||Math.abs(head.height-expandedHead.height)>1||head.x>16||
           !await page.locator('[data-paid-hero-inline] [data-lead-step="1"]').isVisible()||placement.inside||
           placement.heroBottom>placement.formTop+1||placement.formTop< -1||placement.formTop>placement.anchorGap+1)
           throw Error('Aria did not collapse on the jump to Monty without shrinking the portrait at '+width+': '+JSON.stringify({head,expandedHead,placement}));
@@ -2916,7 +2953,8 @@ async function assertConversionPreflight(browser,engine) {
           await chat.waitFor({state:'hidden'});
           await page.evaluate(()=>scrollTo(0,0));
           await minimized.waitFor({state:'visible'});
-          if(await greeting.count())throw Error('Aria re-expanded after a manual dismissal');
+          if(await welcome.count())throw Error('Aria re-expanded after a manual dismissal');
+          await page.waitForFunction(()=>document.activeElement?.matches('[data-aria-mobile-minimized] [data-aria-chat-trigger]'));
           for(let i=0;i<20&&!ariaEvents.some(event=>event.action==='close');i++) await page.waitForTimeout(25);
           if(ariaEvents.filter(event=>event.action==='close').length!==1)throw Error('Manual close lost its tracking');
           await page.evaluate(()=>{
@@ -3145,19 +3183,20 @@ async function assertHomeAria(browser,engine){
       await p.setViewportSize({width:390,height:844});
       const bounds=await prompt.boundingBox(),bar=await dock.boundingBox();
       if(!bounds||bounds.height<44||bounds.x+bounds.width>390||!bar||bounds.y+bounds.height>bar.y)throw Error('Home Aria overlaps dock '+language);
-      const greeting=language==='en'?'Hi, ask me about the dog daycare.':'Ahoj, opýtaj sa ma na informácie o škôlke.';
+      const greeting=language==='en'?'Hi, ask me about the dog daycare.':'Ahoj, som Aria. Máš otázku o škôlke?';
       if((await prompt.innerText()).trim()!==greeting)throw Error('Incorrect HOME launcher greeting');
-      const chatGreeting=language==='en'?'Hi, what would you like to know?':'Ahoj, čo ťa zaujíma?';
+      const chatGreeting=language==='en'?'Hi, what would you like to know?':'Ahoj, som Aria. Máš otázku o škôlke?';
       const launcherPaint=await prompt.evaluate(el=>{
         const head=el.previousElementSibling.getBoundingClientRect(), box=el.getBoundingClientRect(), tip=el.querySelector('svg').getBoundingClientRect();
         const path=getComputedStyle(el.querySelector('path')),text=getComputedStyle(el.querySelector('.home-aria-greeting'));
-        return path.fill==='rgb(118, 54, 84)'&&path.stroke==='none'&&text.color==='rgb(255, 255, 255)'&&text.backgroundColor==='rgba(0, 0, 0, 0)'&&
+        return path.fill==='rgb(118, 54, 84)'&&path.stroke===(el.closest('[data-home-public-aria]')?'rgb(73, 33, 58)':'none')&&text.color==='rgb(255, 255, 255)'&&text.backgroundColor==='rgba(0, 0, 0, 0)'&&
           tip.left<head.right&&tip.left>head.left+head.width/2&&box.top+box.height/2<head.top+head.height/2&&
           head.width>=68&&box.left>head.right&&[el.querySelector('svg'),el.previousElementSibling.querySelector('img')].every(node=>getComputedStyle(node).filter.includes('drop-shadow'));
       });
       if(!launcherPaint)throw Error('HOME Aria must have a single plum speech shape by her muzzle');
       await prompt.click();const d=p.locator('[data-aria-chat-home="'+language+'"]');
       await d.waitFor({state:'visible'});
+      if(language==='sk'&&(await d.getAttribute('aria-modal')!=='true'||!await p.evaluate(()=>document.body.hasAttribute('data-scroll-locked'))))throw Error('Mobile SK chat must retain its modal scroll lock');
       await d.locator('[data-aria-chat-questions]').waitFor({state:'visible'});
       const statusText=language==='en'?'Paws on the keyboard':'Labky na klávesnici';
       if(!await d.locator('header [data-aria-chat-status]').getByText(statusText,{exact:true}).isVisible())throw Error('Missing localized HOME Aria keyboard status');
@@ -3186,7 +3225,7 @@ async function assertHomeAria(browser,engine){
       }
       await p.setViewportSize({width:1440,height:940});
       await prompt.waitFor({state:'visible'});
-      const desktopGreeting=language==='en'?'Hi, I’m Aria. Click to ask me about dog daycare.':'Ahoj, volám sa Aria. Klikni a opýtaj sa ma na informácie o škôlke.';
+      const desktopGreeting=language==='en'?'Hi, I’m Aria. Click to ask me about dog daycare.':'Ahoj, som Aria. Máš otázku o škôlke?';
       if((await prompt.innerText()).trim()!==desktopGreeting)throw Error('Desktop launcher must show its separate HOME greeting');
       if(!await root.evaluate(el=>{
         const bar=document.querySelector('[data-home-sidebar]')?.getBoundingClientRect();
@@ -3202,11 +3241,14 @@ async function assertHomeAria(browser,engine){
         throw Error('HOME reopen must show the completed intro and preserve conversation');
       if(!await d.evaluate(el=>{
         const bubble=el.querySelector('[data-aria-intro-bubble]'), rect=el.getBoundingClientRect();
+        const widthOk=el.dataset.ariaChatHome==='sk' ? Math.abs(rect.width-390)<=1&&el.dataset.ariaCompactWindow==='home' : rect.width>=670;
         const form=el.querySelector('[data-aria-chat-inline="other"]'),button=form.querySelector('[data-aria-contact-continue]');
-        return rect.width>=670&&rect.right<=innerWidth&&parseFloat(getComputedStyle(bubble).paddingInlineStart)>=18&&
+        return widthOk&&rect.right<=innerWidth&&parseFloat(getComputedStyle(bubble).paddingInlineStart)>=18&&
           getComputedStyle(form).boxShadow.includes('186, 100, 142')&&getComputedStyle(button).backgroundColor==='rgb(255, 164, 20)';
       }))throw Error('HOME desktop chat width, greeting inset or shared contact styling');
+      if(language==='sk')await assertCompactPublicAria(p,d,'home');
       await p.keyboard.press('Escape');await d.waitFor({state:'hidden'});
+      if(language==='sk')await p.waitForFunction(()=>document.activeElement?.matches('.home-aria-prompt'));
       console.log('PASS '+engine+' HOME Aria '+language);
     }finally{await context.close()}
   }
@@ -3784,7 +3826,7 @@ async function assertApprovedPaidAriaPortrait(page, picture) {
 }
 
 async function assertTestAriaStatic(browser, engine) {
-  // Compare identical production launcher behavior with distinct portrait assets.
+  // TEST retains its reference launcher; public LEAD uses the unified greeting.
   // Each route and viewport owns its own context; all external writes are blocked.
   for(const width of [320,360,390,430,1280]) {
     const sample=async pathname=>{
@@ -3803,7 +3845,7 @@ async function assertTestAriaStatic(browser, engine) {
         const portrait=trigger.locator('img'),speech=guide.locator('[data-aria-speech]');
         const testRoute=pathname==='/test-aria/';
         const expectedAsset=testRoute?'aria-plush-':'aria-fluffy-head-';
-        const externalQuestion=guide.locator(testRoute?'[data-aria-bubble-question="requirements"]':'[data-aria-bubble-question="pricing"]');
+        const externalQuestion=guide.locator(testRoute?'[data-aria-bubble-question="requirements"]':'[data-public-aria-open]');
         await externalQuestion.waitFor({state:'visible'});
         await page.waitForFunction(()=>document.querySelector('[data-aria-speech]')?.dataset.ariaOutlineReady==='true');
         await portrait.evaluate(img=>img.decode());
@@ -3813,7 +3855,7 @@ async function assertTestAriaStatic(browser, engine) {
           return {asset:img.src.includes(expected),size:expected==='aria-fluffy-head-'?img.naturalWidth>=1024&&img.naturalHeight>=850:img.naturalWidth>=400&&img.naturalHeight>=400,head:[head.x,head.y,head.width,head.height],guideBottom:parseFloat(getComputedStyle(el).bottom),inside:head.left>=-1&&head.right<=innerWidth+1&&bubble.left>=-1&&bubble.right<=innerWidth+1,
             choices:[...el.querySelectorAll('[data-aria-bubble-question]')].filter(e=>e.getClientRects().length).map(e=>e.textContent.trim()),greeting:el.querySelector('[data-aria-bubble-greeting]')?.textContent.trim()??''};
         },expectedAsset);
-        if(!initial.asset||!initial.size||!initial.inside||!(testRoute?initial.greeting.startsWith('Ahoj, volám sa Aria.'):initial.greeting==='Ahoj, opýtaj sa ma, čo ťa zaujíma o škôlke.')||JSON.stringify(initial.choices)!==JSON.stringify(testRoute?['Koľko stojí deň v škôlke?','Čo musí môj psík spĺňať?']:['Koľko stojí deň v škôlke?']))throw Error('Static Aria welcome/portrait '+pathname+' '+JSON.stringify(initial));
+        if(!initial.asset||!initial.size||!initial.inside||!(testRoute?initial.greeting.startsWith('Ahoj, volám sa Aria.'):initial.greeting==='Ahoj, som Aria. Máš otázku o škôlke?')||JSON.stringify(initial.choices)!==JSON.stringify(testRoute?['Koľko stojí deň v škôlke?','Čo musí môj psík spĺňať?']:[]))throw Error('Static Aria welcome/portrait '+pathname+' '+JSON.stringify(initial));
         const paidMobile=!testRoute&&width<640;
         if(paidMobile)await assertPaidHeroSwap(page,width);
         const noMotion=async()=>{
@@ -3826,7 +3868,7 @@ async function assertTestAriaStatic(browser, engine) {
         else if(paidMobile) {
           await guide.locator('[data-aria-chat-trigger]').waitFor({state:'visible'});
           await guide.locator('[data-aria-speech]').waitFor({state:'detached'});
-        } else if(await guide.locator('[data-aria-bubble-interest-cta]').count()||await guide.locator('[data-aria-bubble-question]:visible').count()!==1)throw Error('Public Aria question changed on scroll');
+        } else if(await guide.locator('[data-aria-bubble-interest-cta]').count()||await guide.locator('[data-public-aria-open]:visible').count()!==1||await guide.locator('[data-aria-bubble-question]').count())throw Error('Public Aria greeting changed on scroll');
         if(!paidMobile) await noMotion();
         const after=await trigger.boundingBox();
         if(!after||(paidMobile ? after.width<44 || after.height<44 || after.x>16 :
@@ -3837,7 +3879,10 @@ async function assertTestAriaStatic(browser, engine) {
         await trigger.click();
         const chat=page.locator('[data-aria-chat]');
         await chat.waitFor({state:'visible'});
-        await chat.locator('[data-aria-chat-question="pricing"]').waitFor({state:'visible'});
+        const pricing=chat.locator('[data-aria-chat-question="pricing"]');
+        await pricing.waitFor({state:'visible'});
+        if((await pricing.textContent())?.trim()!=='Koľko stojí deň v škôlke?')
+          throw Error('Pricing must remain available inside the Aria chat '+pathname);
         if(await chat.locator('[data-aria-chat-question]').count()!==4)throw Error('Original chat greeting/options missing');
         const avatars=await chat.locator('img').evaluateAll(imgs=>imgs.map(img=>img.src));
         if(!avatars.length||avatars.some(src=>!src.includes(expectedAsset)))throw Error('Chat portrait differs from launcher '+pathname);
@@ -3871,7 +3916,9 @@ async function assertTestAriaStatic(browser, engine) {
       ? lead.head[2]===56&&lead.head[3]===56&&Math.abs(test.head[0]-lead.head[0])<=2&&
         Math.abs(test.head[1]+test.head[3]+yOffset-lead.head[1]-lead.head[3])<=2
       : test.head.every((v,i)=>Math.abs(v+(i===1?yOffset:0)-lead.head[i])<=2);
-    if(!offsetsOk||test.choices[0]!==lead.choices[0]||!headingFits)
+    // Public price is offered inside the popup, not repeated in its welcome.
+    // The test route intentionally keeps its reference choices, checked above.
+    if(!offsetsOk||!headingFits)
       throw Error('TEST and LEAD must retain the original left edge and baseline '+JSON.stringify({width,test,lead,yOffset}));
     results.push({engine,route:'/test-aria/',width,scope:'aria-static-isolated',status:'PASS'});
     console.log('PASS static TEST/LEAD Aria '+engine+' '+width);

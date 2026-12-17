@@ -1,4 +1,4 @@
-import { ARIA_QUESTION_LABELS } from "@/content/aria-question-labels";
+import { PUBLIC_ARIA_GREETING, ARIA_QUESTION_LABELS } from "@/content/aria-question-labels";
 import { PAID_ARIA_GREETING } from "@/content/site";
 import { DAYCARE_VISIT_HOURS_SK, FIRST_VISIT_STEPS_SK } from "@/content/site";
 import { useEffect, useId, useRef, useState } from "react";
@@ -94,13 +94,24 @@ const chatQuestions: AriaChatQuestion[] = [
   },
 ];
 
-export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefix, formPrefix, dockless = false, compactGreeting = false, refinedBubbles = false, briskTyping = false, portraitSrc = ARIA_HEAD_DATA_URI, hidePuppyQuestion = false, home }: {
+export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefix, formPrefix, dockless = false, compactGreeting = false, refinedBubbles = false, briskTyping = false, portraitSrc = ARIA_HEAD_DATA_URI, hidePuppyQuestion = false, home, publicPanel }: {
   open: boolean; onClose: () => void; initialQuestionId: "pricing" | "requirements" | null;
   trackingPrefix: string; formPrefix: string; dockless?: boolean;
   compactGreeting?: boolean; refinedBubbles?: boolean; briskTyping?: boolean; portraitSrc?: string; hidePuppyQuestion?: boolean;
+  publicPanel?: "home" | "campaign" | undefined;
   home?: { language: "sk" | "en"; questions: readonly AriaChatQuestion[] };
 }) {
   const language = home?.language ?? "sk";
+  const [desktop, setDesktop] = useState(() => !!publicPanel && typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches);
+  useEffect(() => {
+    if (!publicPanel) return;
+    const viewport = window.matchMedia("(min-width: 1024px)");
+    const update = () => setDesktop(viewport.matches);
+    update();
+    viewport.addEventListener("change", update);
+    return () => viewport.removeEventListener("change", update);
+  }, [publicPanel]);
+  const compact = !!publicPanel && desktop;
   const t = (sk: string, en: string) => language === "en" ? en : sk;
   const catalogue = home?.questions ?? chatQuestions;
   function track(action: string) {
@@ -111,7 +122,7 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
   const [answered, setAnswered] = useState<string[]>([]);
   const [typingId, setTypingId] = useState<number | null>(null);
   const [typedLength, setTypedLength] = useState(0);
-  const introText = home ? t("Ahoj, čo ťa zaujíma?", "Hi, what would you like to know?") : compactGreeting ? PAID_ARIA_GREETING : dockless ? "Ahoj, volám sa Aria. Čo ťa zaujíma o našej škôlke?" : "Ahoj, volám sa Aria. Čo ťa zaujíma o našej škôlke? Haf! 🐾";
+  const introText = publicPanel ? PUBLIC_ARIA_GREETING : home ? t("Ahoj, čo ťa zaujíma?", "Hi, what would you like to know?") : compactGreeting ? PAID_ARIA_GREETING : dockless ? "Ahoj, volám sa Aria. Čo ťa zaujíma o našej škôlke?" : "Ahoj, volám sa Aria. Čo ťa zaujíma o našej škôlke? Haf! 🐾";
   const introStarted = useRef(false);
   const [introLength, setIntroLength] = useState(0);
   const [introComposing, setIntroComposing] = useState(true);
@@ -337,12 +348,30 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
 
 
   return (
-    <Dialog open={open} onOpenChange={value => { if (!value) closeChat(); }}>
-      <DialogContent positioning="form" data-aria-chat data-aria-chat-home={home?.language} data-aria-chat-lead={dockless || undefined} data-aria-refined-bubbles={refinedBubbles || undefined} aria-describedby={chatId + "-intro"} overlayClassName={dockless ? "!bg-forest-deep/10 !backdrop-blur-[2px]" : "!bg-forest-deep/25 !backdrop-blur-[12px]"}
-        className={"aria-brand-experiment !fixed !flex !gap-0 left-2 right-2 top-auto z-50 min-h-0 w-auto max-w-none flex-col overflow-hidden rounded-[26px] border border-white/70 bg-white/80 backdrop-blur-3xl p-0 text-forest shadow-[0_24px_70px_rgba(25,48,37,.2)] sm:left-1/2 sm:right-auto sm:top-[54%] sm:bottom-auto sm:h-[min(85dvh,750px)] sm:w-[min(620px,calc(100vw-32px))] sm:-translate-x-1/2 sm:-translate-y-1/2 " +
+    <Dialog open={open} modal={!compact} onOpenChange={value => { if (!value) closeChat(); }}>
+      <DialogContent positioning="form" data-aria-chat data-aria-compact-window={compact ? publicPanel : undefined}
+        onInteractOutside={event => { if (compact) event.preventDefault(); }}
+        onKeyDownCapture={event => {
+          if (!compact || event.key !== "Tab" || event.altKey || event.ctrlKey || event.metaKey) return;
+          // Radix loops Tab even in its nonmodal variant. Let a keyboard reader
+          // return to the website at either edge without dismissing the chat.
+          const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(
+            'a[href],button,input:not([type="hidden"]),select,textarea,[tabindex]'
+          )).filter(node => node.tabIndex >= 0 && !node.matches(":disabled") && node.getClientRects().length > 0 && getComputedStyle(node).visibility === "visible");
+          if (event.target !== (event.shiftKey ? controls[0] : controls.at(-1))) return;
+          const launcher = document.querySelector<HTMLElement>(
+            publicPanel === "home" ? "[data-home-aria] .home-aria-head" : "[data-public-aria-launcher] [data-aria-chat-trigger]"
+          );
+          if (!launcher?.getClientRects().length || getComputedStyle(launcher).visibility !== "visible") return;
+          event.preventDefault();
+          launcher.focus({ preventScroll: true });
+        }}
+        aria-modal={publicPanel ? !compact : undefined} data-aria-chat-home={home?.language} data-aria-chat-lead={dockless || undefined} data-aria-refined-bubbles={refinedBubbles || undefined} aria-describedby={chatId + "-intro"} overlayClassName={dockless ? "!bg-forest-deep/10 !backdrop-blur-[2px]" : "!bg-forest-deep/25 !backdrop-blur-[12px]"}
+        className={"aria-brand-experiment !fixed !flex !gap-0 left-2 right-2 top-auto z-50 min-h-0 w-auto max-w-none flex-col overflow-hidden rounded-[26px] border border-white/70 bg-white/80 backdrop-blur-3xl p-0 text-forest shadow-[0_24px_70px_rgba(25,48,37,.2)] " +
+          (compact ? "" : "sm:left-1/2 sm:right-auto sm:top-[54%] sm:bottom-auto sm:h-[min(85dvh,750px)] sm:w-[min(620px,calc(100vw-32px))] sm:-translate-x-1/2 sm:-translate-y-1/2 ") +
           (dockless ? "bottom-[max(8px,env(safe-area-inset-bottom))] h-[min(94dvh,800px)]" :
             "bottom-[max(70px,calc(env(safe-area-inset-bottom)+60px))] h-[min(81dvh,720px)]")}>
-        <header className="flex shrink-0 items-center gap-3 border-b border-white/60 bg-white/45 backdrop-blur-2xl px-4 py-3 pr-12">
+        <header data-aria-chat-header className="flex shrink-0 items-center gap-3 border-b border-white/60 bg-white/45 backdrop-blur-2xl px-4 py-3 pr-12">
           <img src={portraitSrc} alt="" width={48} height={48} className="size-12 shrink-0 object-contain drop-shadow-sm" />
           <div className="min-w-0">
             <DialogTitle className="font-display text-base font-extrabold text-forest sm:text-lg">{t("Aria z Chvostíkova", "Aria from Chvostíkovo")}</DialogTitle>

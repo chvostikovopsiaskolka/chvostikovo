@@ -1,4 +1,4 @@
-import { ARIA_QUESTION_LABELS } from "@/content/aria-question-labels";
+import { ARIA_QUESTION_LABELS, PUBLIC_ARIA_GREETING } from "@/content/aria-question-labels";
 import { lazy, Suspense, useEffect, useId, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { BookOpen, Euro, Menu, PawPrint, ShieldCheck, UsersRound, X, ArrowRight } from "lucide-react";
 import { AriaChatBoundary } from "./AriaChatBoundary";
@@ -98,6 +98,12 @@ export function AriaLeadAssistant({
   const stageRef = useRef<"intro" | "puppy" | "contact">("intro");
   const [panel, setPanel] = useState<Panel>(null);
   const [chatOpen, setChatOpen] = useState(false);
+  const unifiedLauncher = trackingPrefix === "lead_landing_aria";
+  const [launcherHydrated, setLauncherHydrated] = useState(false);
+  useEffect(() => { if (unifiedLauncher) setLauncherHydrated(true); }, [unifiedLauncher]);
+  // Paint the public welcome on the server, but only expose its action once
+  // React can handle the first click. No dependency on storage or the lazy chat.
+  const launcherPending = unifiedLauncher && !launcherHydrated;
   const motion = useAriaTestMotion(testMotion, hidden || chatOpen);
   const idlePrompt = testMotion && motion.mobile && motion.phase === "idle";
   const scrolling = testMotion && motion.mobile && (motion.phase === "scrolling" || motion.blocked);
@@ -171,8 +177,10 @@ export function AriaLeadAssistant({
       const focused = document.activeElement;
       // DialogContent is portaled, so an input in our open chat is not
       // necessarily a DOM descendant of the floating launcher.
-      const inChat = assistantRef.current?.contains(focused) ||
-        (chatOpen && Boolean(focused?.closest('[data-aria-chat][data-state="open"]')));
+      // Focus is restored to the launcher after closing. The closed
+      // launcher is not the chat, and must still yield to the keyboard.
+      const inChat = chatOpen && Boolean(assistantRef.current?.contains(focused) ||
+        focused?.closest('[data-aria-chat][data-state="open"]'));
       // A heading focused for step announcements is not an active form control.
       const form = focused?.matches("input, select, textarea, button, [contenteditable=true]") &&
         focused.closest("form, [data-aria-puppy-card]");
@@ -413,6 +421,9 @@ export function AriaLeadAssistant({
     if (trackingPrefix === "lead_landing_aria") trackAriaChatAction("close");
     setChatDismissed(true);
     setChatOpen(false);
+    if (unifiedLauncher) requestAnimationFrame(() => {
+      assistantRef.current?.querySelector<HTMLButtonElement>("[data-aria-chat-trigger]")?.focus({ preventScroll: true });
+    });
   }
 
   useEffect(() => {
@@ -545,7 +556,7 @@ export function AriaLeadAssistant({
   if (hidden) return null;
 
   return (
-    <aside ref={assistantRef} data-aria-mobile-minimized={minimized || undefined} data-aria-launcher-suppressed={launcherSuppressed || undefined} inert={launcherSuppressed} aria-hidden={launcherSuppressed || undefined} aria-label="Aria – sprievodkyňa Chvostíkovom" data-aria-guide data-aria-price-only-launcher={priceOnlyLauncher || undefined} data-aria-refined-bubbles={refinedBubbles || undefined} data-aria-lead-chat={leadChat || undefined} data-aria-compact-pricing={compactPricingLauncher || undefined} data-aria-test-motion={testMotion ? motion.phase : undefined} data-aria-controls-blocked={testMotion && motion.blocked || undefined} data-aria-motion-ready={testMotion ? motion.ready : undefined} data-intro={stage === "intro" ? "true" : "false"} data-aria-stage={stage}
+    <aside ref={assistantRef} data-aria-mobile-minimized={minimized || undefined} data-aria-launcher-suppressed={launcherSuppressed || undefined} inert={launcherSuppressed} aria-hidden={launcherSuppressed || undefined} aria-label="Aria – sprievodkyňa Chvostíkovom" data-aria-guide data-public-aria-launcher={unifiedLauncher || undefined} data-public-aria-ready={unifiedLauncher ? launcherHydrated : undefined} data-aria-price-only-launcher={priceOnlyLauncher || undefined} data-aria-refined-bubbles={refinedBubbles || undefined} data-aria-lead-chat={leadChat || undefined} data-aria-compact-pricing={compactPricingLauncher || undefined} data-aria-test-motion={testMotion ? motion.phase : undefined} data-aria-controls-blocked={testMotion && motion.blocked || undefined} data-aria-motion-ready={testMotion ? motion.ready : undefined} data-intro={stage === "intro" ? "true" : "false"} data-aria-stage={stage}
       className="pointer-events-none fixed inset-x-0 bottom-[max(94px,calc(env(safe-area-inset-bottom)+78px))] z-40 px-2 sm:bottom-4 sm:px-4">
       <div className="pointer-events-none relative mx-auto w-full max-w-[690px] pb-0">
         {panel && (
@@ -703,10 +714,15 @@ export function AriaLeadAssistant({
                     <stop offset="100%" stopColor="var(--aria-liquid-rose)" stopOpacity=".92" />
                   </linearGradient>
                 </defs>}
-                <path d={speechPath} fill={priceOnlyLauncher ? "#fff" : refinedBubbles ? "#fffaf4" : leadChat ? "url(#" + liquidFillId + ")" : "var(--card)"} stroke={priceOnlyLauncher ? "#231d22" : refinedBubbles ? "rgba(24,18,21,.58)" : "currentColor"} strokeWidth={refinedBubbles ? 1 : sectionNavigation && !portraitOnRight ? 1.4 : 1.8}
+                <path d={speechPath} fill={unifiedLauncher ? "#763654" : priceOnlyLauncher ? "#fff" : refinedBubbles ? "#fffaf4" : leadChat ? "url(#" + liquidFillId + ")" : "var(--card)"} stroke={unifiedLauncher ? "#49213a" : priceOnlyLauncher ? "#231d22" : refinedBubbles ? "rgba(24,18,21,.58)" : "currentColor"} strokeWidth={refinedBubbles ? 1 : sectionNavigation && !portraitOnRight ? 1.4 : 1.8}
                   strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
               </svg>}
-              {idlePrompt ? (
+              {unifiedLauncher ? (
+                <button type="button" className="public-aria-invite" data-aria-bubble-greeting data-public-aria-open
+                  disabled={launcherPending} style={launcherPending ? { cursor: "wait" } : undefined} aria-haspopup="dialog" aria-expanded={chatOpen} onClick={() => openChat()}>
+                  {PUBLIC_ARIA_GREETING}
+                </button>
+              ) : idlePrompt ? (
                 <div className="pointer-events-auto relative z-10 min-w-0">
                   <p data-aria-idle-prompt className="font-display font-medium">Opýtaj sa ma na čokoľvek.</p>
                   <button type="button" data-aria-idle-chat-cta onClick={() => openChat()}
@@ -796,8 +812,8 @@ export function AriaLeadAssistant({
           {leadChat && <AriaReturnToTop enabled={!hidden && !chatOpen && !panel} />}
           {!leadChat && <div className="pointer-events-none absolute inset-x-5 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent" />}
           {leadChat ? (
-            <button type="button" data-aria-chat-trigger aria-label="Porozprávať sa s Ariou" aria-expanded={chatOpen}
-              onClick={() => openChat()} style={{ WebkitTapHighlightColor: "transparent", WebkitTouchCallout: "none", userSelect: "none" }}
+            <button type="button" data-aria-chat-trigger aria-label="Porozprávať sa s Ariou" aria-haspopup="dialog" aria-expanded={chatOpen}
+              disabled={launcherPending} onClick={() => openChat()} style={{ cursor: launcherPending ? "wait" : undefined, WebkitTapHighlightColor: "transparent", WebkitTouchCallout: "none", userSelect: "none" }}
               className="pointer-events-auto absolute bottom-[calc(100%+12px)] left-1 h-[92px] w-[92px] appearance-none rounded-full border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest sm:left-0 sm:h-[104px] sm:w-[104px]">
               <img ref={portraitRef} src={portraitSrc} alt="Aria, psia pomocníčka" width={128} height={128}
                 className="pointer-events-none h-full w-full object-contain contrast-[1.07] saturate-[1.03] drop-shadow-[0_3px_5px_rgba(0,0,0,.25)]" />
@@ -854,7 +870,7 @@ export function AriaLeadAssistant({
         {(guidedChatPreview || leadChat) && (chatActivated || leadChat) && (
           <AriaChatBoundary open={chatOpen} onClose={closeTrackedChat}>
             <Suspense fallback={null}>
-              <AriaGuidedChat open={chatOpen} initialQuestionId={requestedChatQuestion} dockless={leadChat} compactGreeting={refinedBubbles} refinedBubbles={refinedBubbles} briskTyping={compactPricingLauncher} portraitSrc={portraitSrc} hidePuppyQuestion={hidePuppyQuestion}
+              <AriaGuidedChat open={chatOpen} publicPanel={unifiedLauncher ? "campaign" : undefined} initialQuestionId={requestedChatQuestion} dockless={leadChat} compactGreeting={refinedBubbles} refinedBubbles={refinedBubbles} briskTyping={compactPricingLauncher} portraitSrc={portraitSrc} hidePuppyQuestion={hidePuppyQuestion}
                 trackingPrefix={trackingPrefix === "lead_landing_aria" ? "lead_landing_aria_chat" : hidePuppyQuestion ? trackingPrefix + "_chat" : "aria_preview_v3_chat"}
                 formPrefix={trackingPrefix === "lead_landing_aria" ? "lead_landing_aria_chat" : hidePuppyQuestion ? trackingPrefix + "_chat" : "aria_preview_chat"}
                 onClose={closeTrackedChat} />
