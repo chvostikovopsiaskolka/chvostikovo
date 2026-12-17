@@ -6400,13 +6400,13 @@ html[data-bella-redesign] :is(#customerPassportPageV500 #customerPassportV500,#b
 #passportVaccineDialogV503 .proof-placeholder:not([hidden]){height:min(53dvh,520px)}
 
 /* Cold launch, existing pilot session only. */
-html #loading.loading-screen.loading-concept[data-bellin-boot]:not(.in-app):not(.hidden){background:linear-gradient(154deg,#502861 12%,#c84c88 50%,#e37a3c 96%)!important}
-@supports(background:linear-gradient(in oklch,red,blue)){
- html #loading.loading-screen.loading-concept[data-bellin-boot]:not(.in-app):not(.hidden){background:linear-gradient(154deg in oklch,#502861 12%,#c84c88 50%,#e37a3c 96%)!important}
+html #loading.loading-screen.loading-concept[data-bellin-boot]:not(.in-app):not(.hidden){background:linear-gradient(174deg,#773762 0%,#994575 27%,#bb5680 53%,#d66e75 78%,#e5855d 100%)!important}
+@supports(background:linear-gradient(in oklab,red,blue)){
+ html #loading.loading-screen.loading-concept[data-bellin-boot]:not(.in-app):not(.hidden){background:linear-gradient(174deg in oklab,#773762 0%,#994575 27%,#bb5680 53%,#d66e75 78%,#e5855d 100%)!important}
 }
 #loading[data-bellin-boot]>.customer-boot-v474{display:none!important}
 #loading .bellin-intro{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;pointer-events:none}
-html[data-bellin-splash]{background:#502861!important}
+html[data-bellin-splash]{background:#773762!important}
 #loading[data-bellin-boot] .bellin-trails{overflow:hidden}
 #loading[data-bellin-boot] .bellin-trails svg{fill:#dabade;width:clamp(18px,6.6vw,29px);height:auto}
 #loading[data-bellin-boot] .bellin-trails svg:nth-child(even){fill:#ffd1a8}

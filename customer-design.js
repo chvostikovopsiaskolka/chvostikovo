@@ -614,7 +614,7 @@
       if(root.hasAttribute('data-bellin-boot')){
         root.removeAttribute('data-bellin-boot');
         document.documentElement.removeAttribute('data-bellin-splash');
-        if(chrome?.content==='#502861')chrome.content=window.ChvostikovoTheme?.current()==='dark'?'#17131c':'#ffffff';
+        if(chrome?.content==='#773762')chrome.content=window.ChvostikovoTheme?.current()==='dark'?'#17131c':'#ffffff';
       }
       root.querySelector('.bellin-intro')?.remove();
       window.deferBellinBootHide=null;
@@ -636,7 +636,7 @@
       if(trails){trails.classList.add('bellin-trails');stage.prepend(trails);}
       root.append(stage);
       document.documentElement.dataset.bellinSplash='';
-      if(chrome)chrome.content='#502861';
+      if(chrome)chrome.content='#773762';
       const revealUntil=performance.now()+1330;
       window.deferBellinBootHide=hide=>{
         const remaining=revealUntil-performance.now();

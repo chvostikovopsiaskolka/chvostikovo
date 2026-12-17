@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "bd04b18b7111ceefa46d46729d5daf3cb5f5f7a7",
-  "fingerprint": "c0807266a81367ccad47272ef59c141b4b8f427d2bc6bf76176f6804eca3f761",
+  "fingerprint": "6bde19f2a2529e6de5e6419ce6638ea360c0fbefaf2421490a534b5e0510a379",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Existing Bellin pilot only: branded startup, compact calendar, consistent heading badges and placement of vaccine reminders. Keep full coverage and existing booking, vaccination, account and consent boundaries.",
@@ -147,7 +147,7 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "3efd87528c0cd75605fe09d15d4eaec227c5020e0c2878f3c237f4f265a28ecf",
+      "digest": "bbaa3da311082ae9bb4ada59bad1c624e51c25c7e5531779e22dcb926b478c21",
       "status": "updated",
       "approvedContract": "Preserve booking and vaccine semantics and test the approved layout/boot change in the existing fixture.",
       "securityPreserved": true,
