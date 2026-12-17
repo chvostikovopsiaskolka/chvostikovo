@@ -136,15 +136,15 @@
 [data-paid-enrollment-steps] > li > :first-child { block-size:clamp(105px, 32vw, 150px); margin-block:0 .3rem; }
 [data-paid-visit-actions] [data-paid-visit-inline-trigger] { display:inline-flex; align-items:center; min-block-size:44px; min-inline-size:0; white-space:nowrap !important; overflow-wrap:normal !important; font-size:clamp(13px,3.8vw,16px); }
 
-[data-paid-campaign-v2].lead-brand-live [data-aria-lead-chat] [data-aria-bubble-greeting],
-body:has([data-paid-campaign-v2]) [data-aria-chat-lead] :is([data-aria-intro-bubble],[data-aria-chat-turn="aria"] > [data-aria-turn-bubble]) {
+[data-paid-campaign-v2].lead-brand-live [data-aria-lead-chat] [data-aria-bubble-greeting]:not([data-public-aria-open]),
+body:has([data-paid-campaign-v2]) [data-aria-chat-lead] :is([data-aria-intro-bubble]:not([data-aria-public-intro]),[data-aria-chat-turn="aria"] > [data-aria-turn-bubble]) {
   background:#763654;
   color:#fff;
   --aria-chat-bubble-bg:#763654;
 }
 [data-paid-campaign-v2] [data-aria-bubble-greeting] strong { color:inherit; }
-[data-paid-campaign-v2].lead-brand-live [data-aria-lead-chat] [data-aria-bubble-greeting]::after,
-body:has([data-paid-campaign-v2]) [data-aria-chat-lead] :is([data-aria-intro-bubble],[data-aria-chat-turn="aria"] > [data-aria-turn-bubble])::after {
+[data-paid-campaign-v2].lead-brand-live [data-aria-lead-chat] [data-aria-bubble-greeting]:not([data-public-aria-open])::after,
+body:has([data-paid-campaign-v2]) [data-aria-chat-lead] :is([data-aria-intro-bubble]:not([data-aria-public-intro]),[data-aria-chat-turn="aria"] > [data-aria-turn-bubble])::after {
   background-color:#763654;
 }
 body:has([data-paid-campaign-v2]) [data-aria-chat-lead] :is([data-aria-composing],[data-aria-intro-composing]) span { background-color:#fff; }
@@ -228,13 +228,13 @@ body:has([data-paid-campaign-v2]) [data-aria-chat-lead] [data-aria-chat-requirem
 }
 [data-paid-campaign-v2] [data-aria-price-only-launcher] [data-aria-bubble-question="pricing"]:hover [data-aria-price-label] { --paid-price-fill:#ebc5de; }
 
-body:has([data-paid-campaign-v2]) [data-aria-chat-lead][data-aria-refined-bubbles] :is([data-aria-intro-bubble],[data-aria-chat-turn="aria"] > [data-aria-turn-bubble]) {
+body:has([data-paid-campaign-v2]) [data-aria-chat-lead][data-aria-refined-bubbles] :is([data-aria-intro-bubble]:not([data-aria-public-intro]),[data-aria-chat-turn="aria"] > [data-aria-turn-bubble]) {
   border-end-start-radius:3px;
 }
 body:has([data-paid-campaign-v2]) [data-aria-chat-lead][data-aria-refined-bubbles] [data-aria-chat-turn="person"] > [data-aria-turn-bubble] {
   border-end-end-radius:3px;
 }
-body:has([data-paid-campaign-v2]) [data-aria-chat-lead][data-aria-refined-bubbles] :is([data-aria-intro-bubble],[data-aria-chat-turn="aria"] > [data-aria-turn-bubble])::after {
+body:has([data-paid-campaign-v2]) [data-aria-chat-lead][data-aria-refined-bubbles] :is([data-aria-intro-bubble]:not([data-aria-public-intro]),[data-aria-chat-turn="aria"] > [data-aria-turn-bubble])::after {
   inset-inline-start:-7px;
 }
 body:has([data-paid-campaign-v2]) [data-aria-chat-lead][data-aria-refined-bubbles] [data-aria-chat-turn="person"] > [data-aria-turn-bubble]::after {

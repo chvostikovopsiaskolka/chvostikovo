@@ -2,6 +2,7 @@ import { PUBLIC_ARIA_GREETING } from "@/content/aria-question-labels";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { AriaChatQuestion } from "./AriaGuidedChat";
 import { AriaChatBoundary } from "./AriaChatBoundary";
+import { AriaWelcomeShape } from "./AriaWelcomeShape";
 
 import portrait from "@/assets/aria-fluffy-head.webp";
 import { HOME_PRIMARY_FAQ } from "@/content/home-faq";
@@ -77,9 +78,7 @@ export function HomeAria({ language = "sk" }: { language?: "sk" | "en" }) {
         <img src={portrait} width="88" height="88" alt="" />
       </button>
       <button className="home-aria-bubble home-aria-prompt" type="button" aria-haspopup="dialog" aria-expanded={open} onPointerEnter={preload} onFocus={preload} onClick={event => show(event.currentTarget)}>
-        <svg viewBox="0 0 230 42" preserveAspectRatio="none" aria-hidden="true">
-          <path vectorEffect="non-scaling-stroke" d="M42 1 H209 Q229 1 229 21 Q229 41 209 41 H42 Q29 41 24 33 C18 36 10 38 1 38 C12 35 20 30 22 24 V19 Q22 1 42 1 Z" />
-        </svg>
+        <AriaWelcomeShape />
         <span className="home-aria-greeting home-aria-greeting--mobile">{greeting}</span>
         <span className="home-aria-greeting home-aria-greeting--desktop">{desktopGreeting}</span>
       </button>

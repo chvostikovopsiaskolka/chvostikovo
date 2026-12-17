@@ -2,6 +2,7 @@ import { ARIA_QUESTION_LABELS, PUBLIC_ARIA_GREETING } from "@/content/aria-quest
 import { lazy, Suspense, useEffect, useId, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { BookOpen, Euro, Menu, PawPrint, ShieldCheck, UsersRound, X, ArrowRight } from "lucide-react";
 import { AriaChatBoundary } from "./AriaChatBoundary";
+import { AriaWelcomeShape } from "./AriaWelcomeShape";
 import { AriaReturnToTop } from "./AriaReturnToTop";
 import { useAriaTestMotion } from "./useAriaTestMotion";
 import { ARIA_HEAD_DATA_URI } from "@/assets/aria-assistant-head";
@@ -701,7 +702,7 @@ export function AriaLeadAssistant({
             <div ref={speechRef} data-aria-speech data-aria-outline-ready={outlineReady}
               className={"relative isolate inline-flex min-h-[48px] w-fit max-w-[min(75vw,390px)] items-center px-3 py-2 text-forest sm:max-w-[390px]" +
                 (outlineReady || leadChat ? "" : " rounded-[16px] bg-card ring-2 ring-forest/70")}>
-              {(outlineReady || leadChat) && <svg aria-hidden="true" data-aria-initial-outline={leadChat && !outlineReady ? true : undefined} data-aria-tail={outlineReady ? true : undefined} data-tip-x={refinedBubbles ? refinedTipX : guidedChatPreview ? previewTipX : tipX} data-tip-y={priceOnlyLauncher ? paidCornerTipY : refinedBubbles ? refinedTipY : guidedChatPreview ? previewTipY : sectionNavigation && !portraitOnRight ? paidTipY : tipY}
+              {!unifiedLauncher && (outlineReady || leadChat) && <svg aria-hidden="true" data-aria-initial-outline={leadChat && !outlineReady ? true : undefined} data-aria-tail={outlineReady ? true : undefined} data-tip-x={refinedBubbles ? refinedTipX : guidedChatPreview ? previewTipX : tipX} data-tip-y={priceOnlyLauncher ? paidCornerTipY : refinedBubbles ? refinedTipY : guidedChatPreview ? previewTipY : sectionNavigation && !portraitOnRight ? paidTipY : tipY}
                 data-tail-base-top={priceOnlyLauncher ? paidCornerTop : refinedBubbles ? refinedTop : guidedChatPreview ? previewBaseTop : sectionNavigation && !portraitOnRight ? paidLeftBaseTop : rightAlignedBubble ? tailTopY : undefined}
                 data-tail-base-bottom={priceOnlyLauncher ? paidCornerBottom : refinedBubbles ? refinedBottom : guidedChatPreview ? previewBaseBottom : sectionNavigation && !portraitOnRight ? paidLeftBaseBottom : rightAlignedBubble ? tailBottomY : undefined}
                 viewBox={`0 0 ${sw} ${sh}`} preserveAspectRatio="none"
@@ -718,9 +719,10 @@ export function AriaLeadAssistant({
                   strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
               </svg>}
               {unifiedLauncher ? (
-                <button type="button" className="public-aria-invite" data-aria-bubble-greeting data-public-aria-open
+                <button type="button" className="home-aria-bubble home-aria-prompt public-aria-invite" data-aria-bubble-greeting data-public-aria-open
                   disabled={launcherPending} style={launcherPending ? { cursor: "wait" } : undefined} aria-haspopup="dialog" aria-expanded={chatOpen} onClick={() => openChat()}>
-                  {PUBLIC_ARIA_GREETING}
+                  <AriaWelcomeShape outlineReady={outlineReady} />
+                  <span className="home-aria-greeting">{PUBLIC_ARIA_GREETING}</span>
                 </button>
               ) : idlePrompt ? (
                 <div className="pointer-events-auto relative z-10 min-w-0">
