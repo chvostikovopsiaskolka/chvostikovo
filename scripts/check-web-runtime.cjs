@@ -1960,9 +1960,10 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
             getComputedStyle(greeting,'::after').content==='none'&&getComputedStyle(price,'::after').content==='none';
           const textFits=priceGlyphs.length>0&&priceGlyphs.every(rect=>rect.left>=label.left-1&&rect.right<=label.right+1);
           return btn.dataset.ariaBubbleQuestion==='pricing'&&price.textContent.trim()==='Koľko stojí deň v škôlke?'&&
-            css.backgroundColor==='rgb(245, 216, 233)'&&css.color==='rgb(65, 37, 58)'&&Number(css.fontWeight)===600&&
+            css.backgroundColor===(btn.matches(':hover')?'rgb(235, 197, 222)':'rgb(245, 216, 233)')&&css.color==='rgb(65, 37, 58)'&&Number(css.fontWeight)===600&&
             visibleTails&&getComputedStyle(priceTail.querySelector('path')).fill===css.backgroundColor&&r.height>=44&&r.left>=0&&r.right<=innerWidth&&
-            textFits&&tailsClear&&label.right>=greetingBounds.right&&shell.right-label.right>=11&&getComputedStyle(guide.querySelector('[data-aria-chat-trigger] img')).filter.includes('drop-shadow')&&
+            textFits&&tailsClear&&label.left+label.width/2>shell.left+shell.width/2&&shell.right-label.right>=11&&shell.right-label.right<=20&&
+            getComputedStyle(btn).justifyContent==='flex-end'&&getComputedStyle(guide.querySelector('[data-aria-chat-trigger] img')).filter.includes('drop-shadow')&&
             !guide.querySelector('[data-aria-bubble-interest-cta]');
         })(),
         // Retain original mobile dock bounds plus independent form geometry.
@@ -7922,8 +7923,17 @@ async function assertReviewCandidate(browser,engine){
             if (await productPage.locator('[data-blog-article-header] a[href="/stojan-na-misky-pre-psa"], [data-blog-article-header] p').count()) throw new Error('Blog header must not contain product CTA or long intro');
             if (!(await productPage.locator('article section.flow-root p strong').count())) throw new Error('Blog editorial emphasis missing');
             const pair=productPage.locator('[data-blog-cta-pair]').first();
-            const [ctaOne,ctaTwo]=await Promise.all([pair.locator('a').nth(0).boundingBox(),pair.locator('a').nth(1).boundingBox()]);
-            if (!ctaOne||!ctaTwo||Math.abs(ctaOne.y-ctaTwo.y)>3||ctaTwo.x<=ctaOne.x) throw new Error('Article product CTA pair must be side by side');
+            const pairFits=await pair.evaluate(group=>{
+              const links=[...group.querySelectorAll(':scope > a')];
+              if(links.length!==2)return false;
+              const [one,two]=links.map(link=>link.getBoundingClientRect()),grid=group.getBoundingClientRect();
+              // Measure both in the same frame and require overlapping vertical
+              // hit areas; the primary CTA can lift/scale slightly on hover.
+              return links[0].offsetTop===links[1].offsetTop&&two.left>=one.right-2&&
+                Math.min(one.bottom,two.bottom)-Math.max(one.top,two.top)>=40&&
+                one.left>=grid.left-3&&two.right<=grid.right+3;
+            });
+            if (!pairFits) throw new Error('Article product CTA pair must be side by side');
             const guideCarousel = productPage.locator('[data-stand-gallery="autoplay"]');
             if (await guideCarousel.count() !== 1) throw new Error('Stand guide carousel missing above product CTA');
             if (await guideCarousel.locator('figure').count() !== 16) throw new Error('Stand guide must show sixteen distinct realizations');
@@ -8040,10 +8050,13 @@ async function assertReviewCandidate(browser,engine){
             await productPage.keyboard.press('Escape');
             await articleLightbox.waitFor({state:'hidden'});
             {
-              const guideGalleryBox = await guideCarousel.boundingBox();
-              if (!guideGalleryBox || guideGalleryBox.x > 2 || guideGalleryBox.x + guideGalleryBox.width < await productPage.evaluate(()=>document.documentElement.offsetWidth) - 2) {
-                throw new Error('Stand guide gallery must use full layout width on mobile and desktop');
-              }
+              const galleryFits=await guideCarousel.evaluate(gallery=>{
+                const article=gallery.closest('main')?.getBoundingClientRect(),rail=gallery.getBoundingClientRect();
+                // Content must span to both edges of the article, not behind
+                // the fixed desktop sidebar introduced on editorial pages.
+                return !!article&&Math.abs(rail.left-article.left)<=2&&Math.abs(rail.right-article.right)<=2&&rail.width>0;
+              });
+              if (!galleryFits) throw new Error('Stand guide gallery must use full article width on mobile and desktop');
             }
             if (!(await productPage.getByRole('heading', { name: 'Pozrite si naše vyhotovenia', exact: true }).count())) {
               throw new Error('Simplified stand article CTA title missing');
