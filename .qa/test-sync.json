@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "165039aec3eb009c398893abcaff8cff76c28aed",
-  "fingerprint": "8759c062e99905ac11372b9630f3efc579e600637476ae30bc93b1acef90774f",
+  "fingerprint": "74cfea7261c73904b213e49b37cb83606965cfcefaed277e27258f30886d2860",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Bella-only on-device sticker parsing. Keep existing document/service worker policy, allow WebAssembly only within the versioned static OCR worker, retain full required browser and verification checks.",
@@ -14,7 +14,7 @@
     "applied": [
       {
         "reference": "APP-01 / QA-SCOPE-01 / Bella visibility guard",
-        "decision": "Reuse the verified Bella gate and native fields. Do not add a chip field or modify vaccine/consent/notification data."
+        "decision": "Reuse the verified Bella gate and existing numeric field. Do not add permissions or modify vaccine/consent/notification data."
       }
     ]
   },
@@ -567,9 +567,25 @@
     },
     {
       "path": "tests/customer-passport-extras-browser.cjs",
-      "digest": "59b651bb3204f7e0066fc1f923866982770caa03c368c5d27feb4d068579a0f7",
-      "status": "current",
-      "evidence": "Byte-identical fixture; retain complete mandatory verification and prior boundaries."
+      "digest": "1d4ad7ef52dc001f63b27f0d08363b36056a9cebd6d3a2b60050cf49e415f030",
+      "status": "updated",
+      "evidence": "The exact locally served v552 vendor bundle, fixture and deployed CSP shape passed Chromium and WebKit. Local worker reads barcode and printed text, a blank preserves the value, and attempts outside the origin or to upload were absent.",
+      "approvedContract": "Marek approved local chip-sticker camera decoding and separate confirmation only for Bella. No change to vaccines, booking rules, authenticated writes, other users, Edge or global document CSP.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Manual test distinguishes approved numeric and photo controls",
+          "before": "Selector matched all inputs and became ambiguous when the gated native file control was added.",
+          "after": "Check the numeric field by its accessible label and require the separate native scan label and input to be hidden for denied/demo and disabled for read-only; preserve all manual assertions."
+        }
+      ],
+      "retained": [
+        "Original data, permission and review guard and normal customer presentation; do not call production mutation in verification."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Synthetic session and valid synthetic image, independent fixture contexts and explicit reduced/offline geometry."
+      }
     },
     {
       "path": "tests/customer-passport-chip-scanner-browser.cjs",
