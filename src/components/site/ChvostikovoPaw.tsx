@@ -1,7 +1,7 @@
 /** Site paw silhouette shared with the existing PawTrailBackground artwork. */
-export function ChvostikovoPaw({ className = "size-5" }: { className?: string }) {
+export function ChvostikovoPaw({ className = "size-5", outline = false }: { className?: string; outline?: boolean }) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 33 36" fill="currentColor" className={className} focusable="false">
+    <svg aria-hidden="true" viewBox="0 0 33 36" fill={outline ? "none" : "currentColor"} stroke={outline ? "currentColor" : undefined} strokeWidth={outline ? 2 : undefined} strokeLinejoin="round" className={className} focusable="false">
       <ellipse cx="5" cy="15" rx="3.6" ry="5" transform="rotate(-24 5 15)" />
       <ellipse cx="12" cy="7" rx="3.7" ry="5.2" transform="rotate(-8 12 7)" />
       <ellipse cx="21" cy="7" rx="3.7" ry="5.2" transform="rotate(8 21 7)" />

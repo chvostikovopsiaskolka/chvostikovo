@@ -1,3 +1,4 @@
+import { ChvostikovoPaw } from "./ChvostikovoPaw";
 import danteTaxi from "@/assets/dante-dog-taxi.webp";
 import "./pricing-cards.css";
 import { DaycareCheck } from "./DaycareCheck";
@@ -105,7 +106,7 @@ export function Requirements({ id = "podmienky", showContextFaq = false, ariaPre
               <article key={r.title} data-requirements-first-visit={i === 4 || undefined} className={"w-[86%] shrink-0 snap-start rounded-3xl border border-forest/10 bg-card p-6 shadow-card sm:w-auto sm:shrink sm:p-7" + (i === 4 ? " lg:col-span-2" : "")}>
                 <div className="flex items-center gap-3">
                   <span className="grid size-12 shrink-0 place-items-center rounded-full bg-secondary text-forest">
-                    <Icon className="size-6" aria-hidden />
+                    {i === 1 ? <ChvostikovoPaw className="size-6" outline /> : <Icon className="size-6" aria-hidden />}
                   </span>
                   <h3 className="font-display text-lg font-bold text-[#ffa414] sm:text-xl">{r.title}</h3>
                 </div>

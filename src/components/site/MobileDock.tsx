@@ -25,19 +25,22 @@ type MobileDockProps = {
   onApplicationOpen?: () => void;
   onInterestOpen?: () => void;
   desktopInterestOpen?: boolean;
+  subpage?: { heading: string; path: string; sections: { id: string; label: string }[];
+    languagePaths?: Readonly<Record<DockLanguage, string>>; visit: () => void };
+
 };
 
-export function MobileDock({ language = "sk", variant = "main", desktopHome = false, homepage = false, onApplicationOpen, onInterestOpen, desktopInterestOpen }: MobileDockProps) {
+export function MobileDock({ language = "sk", variant = "main", desktopHome = false, homepage = false, onApplicationOpen, onInterestOpen, desktopInterestOpen, subpage }: MobileDockProps) {
   const english = language === "en";
-  const homeDock = variant === "main" || variant === "en";
+  const homeDock = variant === "main" || variant === "en" || !!subpage;
   const skHomeSurface = desktopHome && variant === "main" && !english;
   const homeSidebar = desktopHome && homeDock;
   const marketing = !homeDock;
   const oneRow = desktopHome && homeDock;
-  const homePath = variant === "lead" ? "/psia-skolka-kosice"
+  const homePath = subpage?.path ?? (variant === "lead" ? "/psia-skolka-kosice"
     : variant === "puppy" ? "/psia-skolka-pre-steniatka"
     : variant === "dog-sitting" ? "/strazenie-psov-kosice"
-    : english ? "/en/dog-daycare-kosice" : "/";
+    : english ? "/en/dog-daycare-kosice" : "/");
   const [menuOpen, setMenuOpen] = useState(false);
   const [contactPanel, setContactPanel] = useState<DockContactPanel>(null);
   const [visitOpen, setVisitOpen] = useState(false);
@@ -110,7 +113,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
       let active = homeDock ? "" : "top";
       let lastTop = -Infinity;
       const reviewId = english ? "more-reviews" : "recenzie-dalsie";
-      const sectionIds = sections.map(section => section.id);
+      const sectionIds = (subpage?.sections ?? sections).map(section => section.id);
       if (skHomeSurface) sectionIds.push("steniatka");
       if (desktopHome && homeDock && window.innerWidth >= 1024) {
         sectionIds.push(reviewId);
@@ -172,7 +175,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
       if (frame) window.cancelAnimationFrame(frame);
       window.clearTimeout(idleTimer);
     };
-  }, [homePath, variant, homeDock, desktopHome, skHomeSurface, oneRow, english]);
+  }, [homePath, variant, homeDock, desktopHome, skHomeSurface, oneRow, english, subpage]);
 
   const go = (event: MouseEvent<HTMLAnchorElement>, href: string, fromMenu = false, preserveDockSource = false) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -287,7 +290,8 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
     const prices = english ? "pricing" : "cennik";
     const how = english ? "en-first-visit" : "prva-navsteva";
     const spaces = english ? "spaces" : "priestory";
-    const puppyHref = english ? homePath + "#aria-puppy-check" : "/#steniatka";
+    const puppyHref = english ? "/en/puppy-daycare-kosice/" : "/psia-skolka-pre-steniatka/";
+    const mainHref = english ? "/en/dog-daycare-kosice/" : "/";
     const skHomeSections = [
       { id: "co-je-psia-skolka", label: "Čo je psia škôlka?" },
       { id: "prva-navsteva", label: "Ako prihlásiť psíka" },
@@ -297,7 +301,6 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
       { id: "o-nas", label: "Kto sa bude starať" },
       { id: "starostlivost", label: "Ako sa postaráme" },
       { id: "den-v-psej-skolke", label: "Deň v psej škôlke" },
-      { id: "steniatka", label: "Máte šteniatko?" },
       { id: "podmienky", label: "Podmienky" },
       { id: "priestory", label: "Priestory" },
       { id: "faq", label: "Časté otázky" },
@@ -320,7 +323,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
     };
     const item = (id: string, label: string, Icon: typeof House, desktopOnly = false) => {
       const href = homePath + (id === "top" ? "" : "#" + id);
-      return <a href={href} data-one-row-desktop-only={desktopOnly || undefined}
+      return <a key={id} href={href} data-one-row-desktop-only={desktopOnly || undefined}
         aria-current={activeSection === id ? "location" : undefined}
         className={"mobile-dock-item" + (activeSection === id ? " is-active" : "")}
         onClick={(event) => go(event, href)}>
@@ -367,7 +370,6 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
       { id: "about", label: "About the team" },
       { id: "care", label: "How we care for your dog" },
       { id: "en-day-at-daycare", label: "A day at daycare" },
-      { id: "aria-puppy-check", label: "Have a puppy?" },
       { id: "requirements", label: "Admission requirements" },
       { id: "spaces", label: "Facilities" },
       { id: "faq", label: "FAQ" },
@@ -378,7 +380,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
     ];
     return <>
       {homeSidebar && <nav data-home-sidebar={language} aria-label={english ? "Main navigation" : "Hlavná navigácia"}>
-        {english ? <button type="button" className="chv-sidebar-visit" data-sidebar-visit aria-expanded={desktopInterestOpen}
+        {subpage ? <button type="button" className="chv-sidebar-visit" data-sidebar-visit aria-haspopup="dialog" onClick={subpage.visit}>{visitLabel}</button> : english ? <button type="button" className="chv-sidebar-visit" data-sidebar-visit aria-expanded={desktopInterestOpen}
           aria-controls={desktopInterestOpen ? "home-hero-inline-form" : undefined} onClick={() => {
             void trackCookielessInteraction("nav_click", "desktop_nav_en_first_visit_form", language);
             onInterestOpen?.();
@@ -386,6 +388,16 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
         <button type="button" className="chv-sidebar-visit" data-sidebar-visit aria-haspopup="dialog" aria-expanded={visitOpen}
           onClick={event => { visitButtonRef.current = event.currentTarget; setVisitOpen(true); }}>{FIRST_VISIT_HEADING}</button>}
         <div className="chv-sidebar-scroll">
+          {subpage ? <>
+            <a className="chv-sidebar-branch" data-subpage-heading href={homePath} onClick={event => go(event, homePath)}>{subpage.heading}</a>
+            <ul className="chv-sidebar-links" data-subpage-sections>{subpage.sections.map(({id,label}) => <li key={id}><a href={homePath+"#"+id} onClick={event => go(event, homePath+"#"+id)} aria-current={activeSection === id ? "location" : undefined}>{label}</a></li>)}</ul>
+            <details className="chv-sidebar-fold">
+              <summary className="chv-sidebar-branch">{english ? "Dog daycare" : "Psia škôlka"}</summary>
+              <ul className="chv-sidebar-links"><li><a href={mainHref}>{english ? "Main website" : "Hlavná stránka"}</a></li>
+                {sidebarItems.map(({id,label}) => <li key={id}><a href={mainHref+"#"+id}>{label}</a></li>)}
+              </ul>
+            </details>
+          </> : <>
           <a className="chv-sidebar-branch" data-sidebar-home href={homePath} onClick={event => go(event, homePath)}
             aria-current={activeSection === "top" ? "location" : undefined}><span className="chv-sidebar-caption">{english ? "Dog daycare" : "Psia škôlka"}</span></a>
           <ul className="chv-sidebar-links" data-sidebar-topics>
@@ -398,8 +410,10 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
               onClick={event => { contactButtonRef.current = event.currentTarget; openContact(); }}>{contactLabel}</button></li>
             <li><button type="button" onClick={application}>{english ? "Daycare application" : "Prihláška do škôlky"}</button></li>
           </ul>
+          {homepage && <a className="chv-sidebar-branch" data-sidebar-puppy href={puppyHref} onClick={event => go(event, puppyHref)}>{english ? "Have a puppy?" : "Máte šteniatko?"}</a>}
+          </>}
           <Popover.Root>
-            <Popover.Trigger type="button" className="chv-sidebar-mini" data-sidebar-mini>Chvostíkovo mini</Popover.Trigger>
+            <Popover.Trigger type="button" className="chv-sidebar-mini" data-sidebar-mini>{english ? "Daycare for small breeds" : "Psia škôlka pre malé plemená"}</Popover.Trigger>
             <Popover.Portal>
               <Popover.Content side="right" align="center" sideOffset={10} collisionPadding={14}
                 className="chv-sidebar-mini-popover" aria-label={english ? "Chvostíkovo mini status" : "Stav Chvostíkovo mini"}>
@@ -408,7 +422,13 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
               </Popover.Content>
             </Popover.Portal>
           </Popover.Root>
-          {!english && <>
+          {subpage ? <details className="chv-sidebar-fold">
+            <summary className="chv-sidebar-branch">{english ? "Products" : "Produkty"}</summary>
+            <ul className="chv-sidebar-links">
+              <li><a href="/produkty">{english ? "View products (SK)" : "Všetky produkty"}</a></li>
+              {sidebarProducts.map(({href,label},i) => <li key={href}><a href={href}>{english ? ["Bowl stands (SK)","Training targets (SK)"][i] : label}</a></li>)}
+            </ul>
+          </details> : !english && <>
             <a className="chv-sidebar-branch" href="/produkty" onClick={event => go(event, "/produkty")}>Produkty</a>
             <ul className="chv-sidebar-links" aria-label="Produkty">
               {sidebarProducts.map(({href,label}) => <li key={href}><a href={href} onClick={event => go(event, href)}>{label}</a></li>)}
@@ -416,12 +436,12 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
           </>}
         </div>
         <div className="chv-sidebar-footer">
-          <LanguageSwitch language={language} source={"mobile_dock_" + variant + "_language"} />
+          <LanguageSwitch language={language} {...(subpage?.languagePaths ? { paths: subpage.languagePaths } : {})} source={"mobile_dock_" + variant + "_language"} />
           <a className="chv-sidebar-phone" href={"tel:" + PHONE}>{PHONE_PRETTY}</a>
           <a className="chv-sidebar-address" href={MAP_LINK} target="_blank" rel="noopener noreferrer">
             <MapPin size={15} aria-hidden="true" /><span>Poľská 6, Košice</span>
           </a>
-          <a className="chv-sidebar-logo" href={homePath} aria-label={english ? "Chvostíkovo home" : "Chvostíkovo – domov"} onClick={event => go(event, homePath)}>
+          <a className="chv-sidebar-logo" href={subpage ? mainHref : homePath} aria-label={english ? "Chvostíkovo home" : "Chvostíkovo – domov"} onClick={event => go(event, subpage ? mainHref : homePath)}>
             <img src={sidebarLogo} alt="Chvostíkovo" width={2005} height={400} />
           </a>
         </div>
@@ -431,11 +451,15 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
         if (open) navigatingRef.current = false;
         setMenuOpen(open);
       }}>
-        <nav className="mobile-dock" data-one-row-dock data-variant={variant} data-home-dock={homeDock || undefined} data-sk-home-dock={skHomeSurface || undefined}
+        <nav className="mobile-dock" data-one-row-dock data-subpage-dock={subpage ? true : undefined} data-variant={variant} data-home-dock={homeDock || undefined} data-sk-home-dock={skHomeSurface || undefined}
           data-true-home-dock={homepage || undefined} data-desktop-home-dock data-desktop-floating="true" data-hydrated={hydrated ? "true" : "false"}
           aria-label={english ? "Main navigation" : "Hlavná navigácia"}>
           <div className="mobile-dock-bar">
             <img data-desktop-dock-logo src={logo} alt="Chvostíkovo" width={108} height={26} />
+            {subpage ? <>
+              {subpage.sections.slice(0,4).map(({id,label},i)=>item(id,label,[Dog,Users,Tag,MessageCircle][i]!))}
+              <a href={mainHref} className="mobile-dock-item" data-subpage-main onClick={event => go(event,mainHref)}><House size={18} aria-hidden="true"/><span>{english ? "Main website" : "Hlavná stránka"}</span></a>
+            </> : <>
             {item("top", english ? "Home" : "Domov", House)}
             {item(how, english ? "How it works" : "Ako to funguje", Users, true)}
             {item(prices, english ? "Prices" : "Cenník", Tag)}
@@ -459,6 +483,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
                 <Menu size={18} aria-hidden="true" /><span>{english ? "More" : "Viac"}</span>
               </button>
             </DialogPrimitive.Trigger>
+            </>}
           </div>
         </nav>
         <DialogPrimitive.Portal>

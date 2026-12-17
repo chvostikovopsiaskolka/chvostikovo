@@ -34,6 +34,7 @@ export default defineConfig({
       { path: "/kosik" },
       { path: "/objednavka" },
       { path: "/en/dog-daycare-kosice" },
+      { path: "/en/puppy-daycare-kosice" },
       { path: "/en/cookies" },
       { path: "/en/privacy" },
       { path: "/en/operator-details" },
