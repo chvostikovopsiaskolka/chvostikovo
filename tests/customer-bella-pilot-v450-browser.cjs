@@ -143,20 +143,27 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await passportPage.locator('.passport-prevention-preview button,.passport-prevention-preview input,.passport-prevention-preview progress').count(),0,'never show sample dates, saving or fictional validity');
  const geom=()=>dogEditor.evaluate(form=>{
    const page=form.closest('#customerPassportPageV500');
-   return [...form.querySelectorAll('.passport-photo,[data-passport-dog-fields],.passport-preview-data-tile,.passport-extra-preview')].map(e=>{
+   return [...form.querySelectorAll('.passport-photo,[data-passport-dog-fields],.passport-preview-data-tile')].map(e=>{
      const r=e.getBoundingClientRect();return [r.x,r.y+page.scrollTop,r.width,r.height].map(Math.round);
    });
  });
  const dogBefore=await geom();
  assert(dogBefore[0][1]<dogBefore[dogBefore.length-1][1],'extra details share the card below the photo');
- assert(dogBefore[1][2]<=dogBefore[0][2]&&dogBefore[0][2]-dogBefore[1][2]<=10,'overlay is inset and never wider than portrait');
+ assert(Math.abs(dogBefore[1][0]-dogBefore[0][0])<=1&&Math.abs(dogBefore[1][2]-dogBefore[0][2])<=1,'information sheet lines up with the portrait');
  assert(dogBefore[0][3]<=dogBefore[0][2]*1.12,'the portrait does not become an oversized banner');
- assert(dogBefore[0][1]<dogBefore[1][1]&&dogBefore[1][1]+dogBefore[1][3]<=dogBefore[0][1]+dogBefore[0][3]+1,'details overlap the lower photograph rather than adding a panel below it');
- assert(await dogEditor.locator('[data-passport-dog-fields]').evaluate(el=>getComputedStyle(el).backdropFilter.includes('blur(')));
+ const details=dogEditor.locator('[data-passport-dog-fields]');
+ assert(await details.evaluate(el=>{
+   const identity=el.closest('.passport-identity'),form=identity.closest('form'),portrait=identity.querySelector('.passport-photo'),img=portrait.querySelector('img');
+   const photo=portrait.getBoundingClientRect(),data=el.getBoundingClientRect();
+   const notes=el.querySelector('.passport-identity-notes'),style=getComputedStyle(el);
+   return form.hasAttribute('data-passport-top-card')&&notes?.querySelectorAll('textarea').length===2&&!!img?.currentSrc&&
+     data.top>=photo.bottom&&data.top-photo.bottom<=12&&data.bottom<=identity.getBoundingClientRect().bottom+1&&
+     style.backgroundColor==='rgb(255, 253, 253)'&&style.backdropFilter==='none';
+ }),'the sharp portrait and the opaque sheet containing both notes stay together without covering the photo');
  assert(await pencil.evaluate(button=>{
    const title=button.previousElementSibling,heading=button.parentElement,photo=heading.parentElement.querySelector('.passport-photo');
    return title?.textContent==='Údaje psíka'&&button.getBoundingClientRect().left>=title.getBoundingClientRect().right
-     &&button.getBoundingClientRect().width>=44&&getComputedStyle(button).backgroundColor==='rgba(0, 0, 0, 0)'
+     &&button.getBoundingClientRect().width>=44&&getComputedStyle(button).backgroundColor==='rgb(255, 253, 253)'
      &&heading.getBoundingClientRect().bottom<=photo.getBoundingClientRect().top;
  }), 'pencil is next to the heading above the portrait');
  assert.equal(await dogEditor.getByRole('button',{name:'Upraviť fotku'}).isVisible(),false);
@@ -225,7 +232,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.deepEqual(await page.evaluate(()=>window.__passportSaved[1]),{action:'save_profile',full_name:'Synthetic Owner',phone:'+421901123456'});
  assert.equal(await passportPage.locator('.passport-year-ticks text[y="119"]').count(),12);
  assert.equal(await passportPage.locator('.passport-vaccine [data-passport-vaccine]').count(),4);
- assert.match(await passportPage.locator('.passport-extra-preview').innerText(),/Alergie.*Povaha/s);
+ assert.match(await passportPage.locator('[data-passport-dog-fields] .passport-identity-notes').innerText(),/Alergie.*Povaha/s);
  const vaccineRows=await passportPage.locator('.passport-vaccine').evaluateAll(rows=>rows.map(row=>{
   const meter=row.querySelector('.passport-progress').getBoundingClientRect(),cta=row.querySelector('button').getBoundingClientRect(),label=row.querySelector('.passport-validity');
   return {full:Math.abs(meter.width-cta.width)<=1,beneath:cta.top>=meter.bottom,copy:label.textContent,overflow:label.scrollWidth>label.clientWidth,dot:getComputedStyle(row.querySelector('.passport-progress'),'::after').display!=='none'};

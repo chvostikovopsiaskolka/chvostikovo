@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "bcdcfa7b12d3f7c49eb2d716fc52874edad87142",
-  "fingerprint": "4193a504c4e3c5986b9d14a685a2e6d623f64ee487c5d17acb223657a70c5071",
+  "fingerprint": "f9b00ed9a35b7bb0007de397f231353f53fdfd059958f1f7c90e8cad5fd7aad9",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Bella-only top passport card and in-place existing edit UI. Preserve existing ownership, submission shape, vaccines and default layouts; full required checks.",
@@ -174,9 +174,25 @@
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
-      "digest": "4de91bd37662d037c782811a37fec0db9a918b81a5cdf4842b8cc11420511a86",
-      "status": "current",
-      "evidence": "Byte-identical fixture; retain complete mandatory verification and prior boundaries."
+      "digest": "fff95a72d7aa2402f6aa3b72a298711ac7a71cb6bea98a2aa7038c244930b38c",
+      "status": "updated",
+      "evidence": "Targeted and complete Chromium/WebKit fixtures assert the passport card, focus, Bella isolation, cancel and original request keys with synthetic dogs and intercepted saves.",
+      "approvedContract": "Marek approved only the top Bella passport presentation. Labels, fields and appearance move without new data properties or changes to bookings, vaccination actions or other customers.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Upper dog identity preserves photo and the approved grouped data",
+          "before": "Older fixture required six tiles to physically overlap the photo and separated the two notes.",
+          "after": "Require the real aligned photo above a single opaque identity sheet, both notes inside the card and preserved edit/cancel/upload, spill and customer isolation."
+        }
+      ],
+      "retained": [
+        "Original data, permission and review guard and normal customer presentation; do not call production mutation in verification."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Synthetic session and valid synthetic image, independent fixture contexts and explicit reduced/offline geometry."
+      }
     },
     {
       "path": "tests/customer-compact-booking-v437.cjs",
