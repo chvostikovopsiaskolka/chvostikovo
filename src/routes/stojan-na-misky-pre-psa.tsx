@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   ArrowLeft,
   Check,
@@ -160,6 +160,46 @@ function ChoiceGrid({
 }
 
 function BowlStandPage() {
+  const standInlineRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const section = standInlineRef.current;
+    const viewport = window.visualViewport;
+    if (!section || !viewport) return;
+    let field: HTMLInputElement | null = null;
+    let frame = 0;
+    const adjust = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        if (!field || field !== document.activeElement || !section.contains(field)) return;
+        // Mobile browsers leave the layout viewport tall while the keyboard covers its bottom.
+        if (viewport.scale !== 1 || Math.max(innerHeight, document.documentElement.clientHeight) - viewport.height < 100) return;
+        const overflow = field.getBoundingClientRect().bottom + 20 - (viewport.offsetTop + viewport.height);
+        if (overflow > 1) window.scrollBy({top: Math.ceil(overflow), behavior: "instant"});
+      });
+    };
+    const stop = () => {
+      field = null;
+      cancelAnimationFrame(frame);
+      viewport.removeEventListener("resize", adjust);
+      viewport.removeEventListener("scroll", adjust);
+    };
+    const start = (event: FocusEvent) => {
+      stop();
+      if (!(event.target instanceof HTMLInputElement) || !event.target.matches("[data-stand-height]") || event.target.disabled || event.target.readOnly) return;
+      field = event.target;
+      viewport.addEventListener("resize", adjust);
+      viewport.addEventListener("scroll", adjust);
+      adjust();
+    };
+    section.addEventListener("focusin", start);
+    section.addEventListener("focusout", stop);
+    return () => {
+      stop();
+      section.removeEventListener("focusin", start);
+      section.removeEventListener("focusout", stop);
+    };
+  }, []);
   const submissionId = useRef(crypto.randomUUID());
   const submissionInFlight = useRef(false);
   const [customerName, setCustomerName] = useState("");
@@ -432,7 +472,7 @@ function BowlStandPage() {
             </div>
           </div>
         </section>
-        <section id="objednavka-stojana" data-stand-inline-form className="relative scroll-mt-20 overflow-hidden bg-secondary/60 py-14 sm:py-20">
+        <section ref={standInlineRef} id="objednavka-stojana" data-stand-inline-form className="relative scroll-mt-20 overflow-hidden bg-secondary/60 py-14 sm:py-20">
           <SectionAmbientPaws />
           <div className="relative z-10 mx-auto max-w-3xl px-4">
             <div hidden={step > 1 || isSubmitted} className="text-center">

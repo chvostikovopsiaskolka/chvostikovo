@@ -77,7 +77,7 @@ export function StandVariantCards({ onInterest }: { onInterest: (size: StandSize
             <div className="mt-3 flex-1 space-y-1 text-sm leading-relaxed text-forest/75">
               <p><strong className="text-forest">{variant.breed}</strong></p>
               <p className="whitespace-nowrap text-[clamp(11px,3.3vw,14px)]">Výška nôh <strong className="text-forest">{variant.height}</strong></p>
-              <p>{variant.bowls} {variant.note}</p>
+              <p><strong className="text-forest">{variant.bowls}</strong> {variant.note}</p>
             </div>
             <div className="mt-6 flex items-center justify-between gap-2">
               <span className="min-w-0 text-left">
@@ -85,7 +85,7 @@ export function StandVariantCards({ onInterest }: { onInterest: (size: StandSize
                 <span className="block font-display text-2xl font-bold text-forest">{variant.price}</span>
               </span>
               <button type="button" onClick={() => onInterest(variant.value)}
-                aria-label={`Mám záujem o ${variant.label.toUpperCase()}`}
+                data-product-variant-interest aria-label={`Mám záujem o ${variant.label.toUpperCase()}`}
                 className="btn-coral inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 px-3 py-2 font-display text-xs font-bold sm:px-4 sm:text-sm">
                 Mám záujem <ChevronRight aria-hidden="true" className="size-4" />
               </button>

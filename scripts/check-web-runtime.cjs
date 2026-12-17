@@ -7519,6 +7519,9 @@ async function assertReviewCandidate(browser,engine){
                   const item = cards.locator('article[data-stand-size="' + type + '"]');
                   const photoHeight = await item.locator('img').evaluate(el => el.getBoundingClientRect().height);
                   if (photoHeight < 175) throw new Error('Stand photo must retain usable height in the compact layout: ' + type);
+                  if(!await item.evaluate(el=>{const css=getComputedStyle(el);return css.borderLeftWidth==='1px'&&css.borderRightWidth==='1px'&&css.boxShadow.includes('224, 145, 73');}) ||
+                    (width===390&&!await item.locator('[data-product-variant-interest]').evaluate(el=>el.offsetWidth>=145&&el.offsetHeight>=44)))
+                    throw new Error('Stand variant needs quiet side edges, orange lip and wide mobile CTA');
                   if (await item.locator('svg.lucide-star').count() !== 5) throw new Error('Five decorative filled stars must appear above first feature');
                   const fill=await item.locator('svg.lucide-star').first().getAttribute('class');
                   if (!fill?.includes('fill-current')) throw new Error('Product stars must be filled');
@@ -7544,6 +7547,28 @@ async function assertReviewCandidate(browser,engine){
                     const btn=el.querySelector('button'),link=el.querySelector('a[href^="/blog/"]'),steps=el.querySelector('[data-stand-benefit-steps]');
                     return btn.getBoundingClientRect().bottom<=link.getBoundingClientRect().top+1&&getComputedStyle(steps).backgroundColor==='rgba(0, 0, 0, 0)';
                   }))throw new Error('Stand related reading must follow the form and the related CTA below the offer');
+                if(width===390&&!await productPage.locator('[data-stand-inline-form] [data-stand-height]').evaluate(async field=>{
+                  const viewport=window.visualViewport;
+                  const frame=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+                  field.scrollIntoView({block:'center',behavior:'instant'});
+                  const before=scrollY, real=viewport.height;
+                  Object.defineProperty(viewport,'height',{configurable:true,value:Math.max(200,field.getBoundingClientRect().bottom-60)});
+                  try{
+                    viewport.dispatchEvent(new Event('resize'));await frame();
+                    const silentUnfocused=Math.abs(scrollY-before)<2;
+                    field.focus({preventScroll:true});await frame();
+                    const clear=field.getBoundingClientRect().bottom<=viewport.height+viewport.offsetTop-19&&scrollY>before+5;
+                    const after=scrollY;
+                    field.blur();
+                    viewport.dispatchEvent(new Event('resize'));await frame();
+                    return silentUnfocused&&clear&&Math.abs(scrollY-after)<2;
+                  }finally{
+                    field.blur();
+                    delete viewport.height;
+                    if(viewport.height!==real)throw Error('Stand keyboard fixture did not restore the viewport');
+                    window.scrollTo({top:0,behavior:'instant'});
+                  }
+                }))throw Error('Inline Stand focused height must clear a shrunken viewport without an unfocused jump');
                 const stepList=productPage.locator('[data-stand-benefit-steps] ol');
                 const items=stepList.locator('[data-stand-benefit-step]');
                 if (await items.count()!==3) throw new Error('Three stand benefits expected');
@@ -7616,28 +7641,33 @@ async function assertReviewCandidate(browser,engine){
                 const targetCards=productPage.locator('[data-target-variant-cards]');
                 if(await targetCards.locator('article').first().getAttribute('data-target-size')!=='medium'||
                   !await productPage.locator('[data-target-inline-form]').evaluate(el=>el.nextElementSibling?.matches('[data-product-related-articles]'))||
-                  !await productPage.locator('[data-target-inline-form] [data-product-enquiry-surface] form').isVisible())
+                  !await productPage.locator('[data-target-inline-form] [data-product-enquiry-surface] form').isVisible()||
+                  !await productPage.locator('[data-target-inline-form]').evaluate(el=>{
+                    const next=el.nextElementSibling,heading=next.querySelector('h2'),form=el.querySelector('[data-product-enquiry-surface]');
+                    const gap=heading.getBoundingClientRect().top-form.getBoundingClientRect().bottom;
+                    return getComputedStyle(el).backgroundColor===getComputedStyle(next).backgroundColor&&gap>=24&&gap<=58;
+                  }))
                   throw Error('Target starts from the medium variant and the open form must precede articles');
                 if (await targetCards.locator('article').count() !== 3)
                   throw new Error('Target must have exactly three stand-style size cards');
                 if (width===390 && !(await targetCards.evaluate(el=>el.scrollWidth>el.clientWidth+30)))
                   throw new Error('Target size cards must swipe on mobile');
                 const variants=[
-                  {type:'large',label:'„Veľký“ verzia',size:'40 × 20 cm',photo:'Veľký drevený target'},
-                  {type:'medium',label:'„Stredný“ verzia',size:'30 × 15 cm',photo:'Stredný drevený target'},
-                  {type:'small',label:'„Malý“ verzia',size:'25 × 25 cm',photo:'Malý drevený target'},
+                  {type:'large',size:'40 × 20 cm',photo:'Veľký drevený target'},
+                  {type:'medium',size:'30 × 15 cm',photo:'Stredný drevený target'},
+                  {type:'small',size:'25 × 25 cm',photo:'Malý drevený target'},
                 ];
                 for (const variant of variants){
                   const card=targetCards.locator('article[data-target-size="'+variant.type+'"]');
                   const content=await card.textContent();
-                  if (!content?.includes(variant.label) || !content.includes(variant.size)
+                  if (!content || /„(?:Veľký|Stredný|Malý)“|verzia/u.test(content) || !content.includes(variant.size)
                     || !content.includes(variant.type==='medium'?'18 €':'20 €')) throw new Error('Target size/card copy wrong: '+variant.type);
                   if (!(await card.locator('img').getAttribute('alt'))?.includes(variant.photo))
                     throw new Error('Target photo missing: '+variant.type);
                   const cardImageHeight=await card.locator('img').evaluate(el=>el.getBoundingClientRect().height);
                   if (cardImageHeight < 175)throw new Error('Target photo must retain usable height in the compact layout');
                   const photoPosition=await card.locator('img').evaluate(el=>getComputedStyle(el).objectPosition);
-                  if (photoPosition !== (variant.type === 'small' ? '50% 100%' : '50% 90%'))
+                  if (photoPosition !== (variant.type === 'medium' ? '50% 56%' : variant.type === 'small' ? '50% 100%' : '50% 90%'))
                     throw new Error('Target crop mismatch; all sizes should reveal the product: '+variant.type+' '+photoPosition);
                   const badges=card.locator('[aria-label="Vlastnosti targetu"] span');
                   if (await badges.count()!==3)throw new Error('Target needs three photo badges');
@@ -7653,10 +7683,11 @@ async function assertReviewCandidate(browser,engine){
                   if(!labelBounds||!starBounds||starBounds.x<=labelBounds.x+labelBounds.width||
                     Math.abs(starBounds.y-labelBounds.y)>9)
                     throw new Error('Target stars must align to right of variant label');
-                  const version=heading.locator('p span').nth(1);
-                  if (await version.textContent()!=='verzia' ||
-                      await version.evaluate(el=>getComputedStyle(el).color)!=='rgb(24, 24, 24)')
-                    throw new Error('Target version must be black');
+                  if (await heading.locator('p').textContent()!=='Target' ||
+                      await card.locator('h2').textContent()!==variant.size ||
+                      (width===390&&!await card.locator('[data-product-variant-interest]').evaluate(el=>el.offsetWidth>=145&&el.offsetHeight>=44)) ||
+                      !await card.locator('p strong').count())
+                    throw new Error('Target uses dimensional labels, meaningful emphasis and wider mobile CTA');
                 }
                 if (width===1440){
                   const [a,b]=await Promise.all([
@@ -7669,23 +7700,30 @@ async function assertReviewCandidate(browser,engine){
                 await targetCards.locator('[data-target-size="small"] button').click();
                 const smallDialog=productPage.getByRole('dialog',{name:action});
                 if(!await smallDialog.evaluate(el=>getComputedStyle(el,'::after').boxShadow.includes('173, 82, 125')))throw Error('Target enquiry bottom edge missing');
-                if(!(await smallDialog.locator('button[aria-pressed="true"]').innerText()).includes('Malý'))throw new Error('Small target CTA selection regressed');
+                if(!await smallDialog.locator('button[aria-pressed="true"][data-target-size-option="small"]').getByText('25 × 25 cm',{exact:true}).isVisible())throw new Error('Small target CTA selection regressed');
                 await productPage.keyboard.press('Escape');
                 await smallDialog.waitFor({state:'hidden'});
                 // Select the MEDIUM card and make sure the original wizard receives that size,
                 // rather than resetting to its former default LARGE.
                 await targetCards.locator('[data-target-size="medium"]')
-                  .getByRole('button',{name:/stredný target/i}).click();
+                  .getByRole('button',{name:'Mám záujem o target 30 × 15 cm',exact:true}).click();
                 const dlg=productPage.getByRole('dialog',{name:action});
                 await dlg.waitFor({state:'visible'});
                 if (await dlg.locator('[data-product-inquiry-steps][data-step="1"]').count() !== 1)
                   throw new Error('Target step 1 missing');
                 const selected=dlg.locator('button[aria-pressed="true"]');
-                if (!(await selected.innerText()).includes('Stredný'))
+                if (await selected.getAttribute('data-target-size-option')!=='medium' ||
+                    !await selected.getByText('30 × 15 cm',{exact:true}).isVisible() ||
+                    !(await selected.innerText()).startsWith('Target'))
                   throw new Error('Target medium-card CTA did not select medium variant');
                 await dlg.getByRole('button',{name:'Pokračovať'}).click();
                 if (await dlg.locator('[data-product-inquiry-steps][data-step="2"]').count() !== 1)
                   throw new Error('Target step 2 missing');
+                const note=dlg.locator('textarea[data-target-inquiry-field]');
+                await note.focus();
+                if(!await note.evaluate(el=>{const f=getComputedStyle(el);return f.outlineStyle==='solid'&&f.outlineWidth==='2px'&&f.outlineOffset==='-2px'&&f.boxShadow==='none';}))
+                  throw new Error('Target textarea must retain one unclipped focus ring');
+
                 if(await dlg.locator('[data-lead-dialog-intro]').count() || !(await dlg.evaluate(el=>getComputedStyle(el).backgroundColor==='rgba(255, 252, 248, 0.94)'))) throw new Error('Target step two must hide intro and keep shared light liquid');
                 await dlg.getByRole('button',{name:'Pokračovať'}).click();
                 if (await dlg.locator('[data-product-inquiry-steps][data-step="3"]').count() !== 1)
@@ -7781,7 +7819,7 @@ async function assertReviewCandidate(browser,engine){
             };
             await productPage.route(inquiryUrl,rehabMock);
             try{
-              await rehabForm.getByRole('button',{name:/Stredný/}).click();
+              await rehabForm.getByRole('button',{name:/^Target\s+30 × 15 cm\s/i}).click();
               await rehabForm.getByPlaceholder('5',{exact:true}).fill('4');
               await rehabForm.getByRole('button',{name:'Pokračovať',exact:true}).click();
               await rehabForm.getByRole('button',{name:'Pokračovať',exact:true}).click();
