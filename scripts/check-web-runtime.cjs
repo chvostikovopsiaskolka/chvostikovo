@@ -2861,6 +2861,21 @@ async function assertDogSittingNavigation(browser,engine) {
           await active.locator('a[href$="#dog-sitting-pricing"]').count()!==1 ||
           await page.locator('#informacie form').count()!==1)
         throw new Error('Dog-sitting needs one responsive navigation, local pricing and the inline form '+width);
+      const surface=await page.locator('[data-dog-sitting-visual]').evaluate(root=>{
+        const pick=s=>root.querySelector(s), style=s=>getComputedStyle(pick(s));
+        return {hero:style('h1').color,
+          titleFace:style('h1').fontFamily,
+          photos:[...root.querySelectorAll('[data-dog-sitting-hero-photos] img')].map(img=>img.getBoundingClientRect().width),
+          cta:style('#top .hero-cta-primary').backgroundColor,
+          arrow:getComputedStyle(pick('#top .hero-cta-primary'),'::after').backgroundColor,
+          visit:style('#dog-sitting-first-visit').backgroundColor,
+          card:style('#dog-sitting-pricing article').borderBottomColor,
+          count:root.querySelectorAll('#dog-sitting-pricing article').length };
+      });
+      if(surface.hero!=='rgb(184, 46, 127)'||!surface.titleFace.includes('Plus Jakarta Sans')||
+         surface.photos.length!==2||surface.photos.some(w=>w<115)||surface.cta!=='rgb(255, 255, 255)'||surface.arrow!=='rgb(184, 46, 127)'||
+         surface.visit!=='rgb(249, 229, 238)'||surface.card!=='rgb(224, 145, 73)'||surface.count!==2)
+        throw Error('Dog-sitting is missing its shared public styling at '+width+' '+JSON.stringify(surface));
       await aria.click();
       const chat=page.locator('[data-aria-chat]');
       await chat.waitFor({state:'visible'});
@@ -3627,19 +3642,26 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
         await desktop.addInitScript(()=>localStorage.setItem('chvostikovo-cookies',JSON.stringify({version:'2026-10-03-v2',savedAt:new Date().toISOString(),necessary:true,functional:false,analytics:false,marketing:false})));
         const mousePage=await desktop.newPage();
         await mousePage.goto(new URL(language==='sk'?'/':'/en/dog-daycare-kosice/',base).href,{waitUntil:'domcontentloaded'});
-        const visit=mousePage.locator(`[data-home-sidebar="${language}"] [data-sidebar-visit]`);
+        const visitSelector=`[data-home-sidebar="${language}"] [data-sidebar-visit]`;
+        const visit=mousePage.locator(visitSelector);
+        // The prerendered rail can be visible before the live dock commits. Use
+        // the hydrated node and finish loading layout-affecting fonts before moving the pointer.
+        await mousePage.locator('.mobile-dock[data-hydrated="true"]').waitFor({state:'attached'});
+        await mousePage.evaluate(()=>document.fonts.ready);
         await visit.waitFor({state:'visible'});
         if(!await mousePage.evaluate(()=>matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches))
           throw Error('The desktop CTA fixture requires a real mouse hover media state');
         const weight=await visit.evaluate(button=>getComputedStyle(button).fontWeight);
         if(weight!=='700')throw Error('Desktop introductory-visit weight must be the approved 700');
         await visit.hover();
-        await mousePage.waitForFunction(button=>{
+        await mousePage.waitForFunction(selector=>{
+          const button=document.querySelector(selector);
+          if(!button?.matches(':hover'))return false;
           const transform=getComputedStyle(button).transform;
           if(transform==='none')return false;
           const m=new DOMMatrixReadOnly(transform);
           return Math.abs(m.a-1.02)<.002&&Math.abs(m.f+1)<.06;
-        },await visit.elementHandle(),{timeout:2500});
+        },visitSelector,{timeout:2500});
         await mousePage.mouse.move(900,40);
         await mousePage.emulateMedia({reducedMotion:'reduce'});
         await visit.hover();

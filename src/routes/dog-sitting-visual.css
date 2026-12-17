@@ -1,0 +1,39 @@
+[data-dog-sitting-visual] > main[data-marketing-section-rhythm] { --marketing-section-edge: 8px; }
+[data-dog-sitting-visual] [data-dog-sitting-hero] {
+  background: linear-gradient(172deg, #fff4f8 0%, #fff8f1 44%, #fff 96%);
+}
+[data-dog-sitting-visual] [data-dog-sitting-hero] .paw-trail-background { opacity:.58; }
+[data-dog-sitting-visual] .dog-sitting-eyebrow {
+  display:inline-block; font:750 clamp(.64rem, 2.4vw, .87rem)/1.2 var(--font-display);
+  letter-spacing:.13em; text-transform:uppercase; color:#a95400;
+}
+[data-dog-sitting-visual] [data-dog-sitting-hero] h1 { color:#b82e7f; text-wrap:balance; }
+[data-dog-sitting-visual] [data-dog-sitting-hero] h1 span { color:#a95400; }
+@media (min-width:1024px) {
+  [data-dog-sitting-visual] [data-dog-sitting-hero] h1 { font-size:clamp(2rem, 3.48vw, 3.2rem); }
+}
+[data-dog-sitting-visual] [data-dog-sitting-hero-photos] img {
+  min-width:0; height:clamp(116px, 36vw, 198px); border-radius:20px;
+  box-shadow:0 6px 18px rgb(85 32 63 / 15%);
+}
+[data-dog-sitting-visual] .dog-sitting-moments > span {
+  background:#fff0d6; color:#633f2c; border:1px solid #f1d8ae;
+}
+[data-dog-sitting-visual] #top .hero-cta-secondary { color:#55203f; }
+[data-dog-sitting-visual] #dog-sitting-why {
+  background:linear-gradient(180deg, #fff 2%, #fcf0f7 57%, #fff 100%);
+}
+[data-dog-sitting-visual] .dog-sitting-surface,
+[data-dog-sitting-visual] #dog-sitting-pricing article {
+  border:1px solid rgb(139 84 58 / 20%); border-bottom:3px solid #e09149;
+  border-radius:22px; background:#fffcf8;
+  box-shadow:0 11px 26px -16px rgb(104 43 48 / 38%);
+}
+[data-dog-sitting-visual] .dog-sitting-visit {
+  background:#f9e5ee; border:1px solid #eed1e0; border-radius:25px;
+}
+[data-dog-sitting-visual] #dog-sitting-pricing {
+  padding-block:clamp(38px, 7vw, 76px);
+  background:linear-gradient(180deg,#fff8eb,#fff);
+}
+[data-dog-sitting-visual] #dog-sitting-pricing .btn-coral { border-radius:999px; min-height:46px; }
