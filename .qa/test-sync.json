@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "bcdcfa7b12d3f7c49eb2d716fc52874edad87142",
-  "fingerprint": "83b7a4064a77232cb13eb3472faf3f8f700a5ef54d5e81cf68f26359fa8a476d",
+  "fingerprint": "4193a504c4e3c5986b9d14a685a2e6d623f64ee487c5d17acb223657a70c5071",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Bella-only top passport card and in-place existing edit UI. Preserve existing ownership, submission shape, vaccines and default layouts; full required checks.",
@@ -147,7 +147,7 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "c86e94fd04138ef719366972a7075d5ef3a4272da13a560eb80cdadd4bf91744",
+      "digest": "c05626953e9ef38f41781bd88bc76ba8344ccfed60ac701641540a12c591c73b",
       "status": "updated",
       "evidence": "Targeted and complete Chromium/WebKit fixtures assert the passport card, focus, Bella isolation, cancel and original request keys with synthetic dogs and intercepted saves.",
       "approvedContract": "Marek approved only the top Bella passport presentation. Labels, fields and appearance move without new data properties or changes to bookings, vaccination actions or other customers.",
@@ -161,7 +161,7 @@
         {
           "scenario": "Stable inline editing and existing update contract",
           "before": "Smaller input openings allowed overlap with static text and health fields were outside the main card.",
-          "after": "Assert nonoverlapping, opaque native fields, stable bounds, cancel without requests and save through the same fields for the selected dog only."
+          "after": "Assert nonoverlapping, opaque native fields, stable bounds, cancel without requests and save through the same fields for the selected dog only, including a 44px native hit area inside the rim."
         }
       ],
       "retained": [
@@ -332,7 +332,7 @@
       "path": "tests/customer-passport-single-vaccine-browser.mjs",
       "digest": "95bafb3f1b9bfef777ec5fb2499f702f6df9379c8b6126f9d527889b4dc98700",
       "status": "current",
-      "evidence": "Byte-identical fixture; retain complete mandatory verification and prior boundaries."
+      "evidence": "Exact existing end-to-end fixture including the native 44px guard passed Chromium and WebKit without test changes."
     },
     {
       "path": "tests/customer-polish-v396-browser.cjs",

@@ -1461,7 +1461,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    assert(await control.evaluate(el=>{
      const r=el.getBoundingClientRect(),field=el.closest('dd'),b=field.getBoundingClientRect(),css=getComputedStyle(el);
      const label=el.labels[0],value=field.querySelector('[data-preview-read]');
-     return r.height>=42&&b.height>=44&&r.left>=b.left-.5&&r.right<=b.right+.5&&r.top>=b.top-.5&&r.bottom<=b.bottom+.5&&
+     return r.height>=44&&b.height>=44&&r.left>=b.left-.5&&r.right<=b.right+.5&&r.top>=b.top-.5&&r.bottom<=b.bottom+.5&&
        !!label&&label.control===el&&label.getBoundingClientRect().bottom<=r.top+1&&css.opacity==='1'&&css.backgroundColor==='rgb(255, 255, 255)'&&
        parseFloat(css.fontSize)>=16&&getComputedStyle(value).visibility==='hidden';
    }),'native input fits its stable row and masks the former read value');
