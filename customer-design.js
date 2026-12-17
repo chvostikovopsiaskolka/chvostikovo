@@ -1137,7 +1137,7 @@
     const start=editors.map(el=>el.value);
     const updateValues=values=>editors.forEach(el=>{
       const read=el.closest('[data-preview-edit]')?.previousElementSibling;
-      if(read?.matches('[data-preview-read]'))read.textContent=values[el.name]||'—';
+      if(read?.matches('[data-preview-read]'))read.textContent=values[el.name]||(form.hasAttribute('data-passport-top-card')&&el.tagName==='TEXTAREA'?tr('Zatiaľ nešpecifikované','Not specified yet'):'—');
     });
     const renderDate=()=>{const el=form.querySelector('input[type=date]');form.querySelector('[data-preview-date-label]').textContent=el.value?skDate(el.value):'—';};
     const setEditing=show=>{
@@ -1386,7 +1386,6 @@
         <button type="submit" class="passport-edit" form="${form}" ${kind==='vet'?'data-vet-save':''} aria-label="${tr('Uložiť','Save')}" title="${tr('Uložiť','Save')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button>
       </div>`;
     const field=(sk,en,value)=>`<div><dt>${tr(sk,en)}</dt><dd>${txt(value)}</dd></div>`;
-    const dogOutline=refined?`<svg data-passport-background-paw aria-hidden="true" focusable="false" viewBox="0 0 38 38" fill="currentColor"><ellipse cx="5" cy="13" rx="4" ry="6" transform="rotate(-25 5 13)"/><ellipse cx="14" cy="6" rx="4" ry="6"/><ellipse cx="24" cy="6" rx="4" ry="6"/><ellipse cx="33" cy="13" rx="4" ry="6" transform="rotate(25 33 13)"/><path d="M6 28c0-5 8-14 13-14s13 9 13 14c0 6-7 6-13 3-6 3-13 3-13-3Z"/></svg>`:'';
     const compactChevron='<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg>';
     const previewField=(key,sk,en,value,raw,type='text',options=[])=>{
       const label=tr(sk,en),id='passportPreview-'+key,safe=esc(String(raw??''));
@@ -1395,7 +1394,7 @@
         `<input id="${id}" name="${key}" type="${type}" value="${safe}" ${key==='weight_kg'?'inputmode="decimal"':''} ${type==='date'?'max="'+bratislavaToday()+'"':key==='customer_name'?'required maxlength="100"':'maxlength="150"'} disabled>`;
       const inlineSelect=refined&&type==='select';
       const presentation=inlineSelect?`<span class="passport-select-face" aria-hidden="true"><span data-preview-selected>${txt(value)}</span>${compactChevron}</span>`:'';
-      return `<div class="passport-preview-data-tile"${inlineSelect?' data-passport-inline-select':''}><dt><label for="${id}">${label}</label></dt><dd><span data-preview-read>${!value&&type==='textarea'?tr('Zatiaľ nešpecifikované','Not specified yet'):txt(value)}</span><span class="passport-preview-field" data-preview-edit hidden>${type==='date'?'<span data-preview-date-label aria-hidden="true">'+txt(value)+'</span>':''}${presentation}${editor}</span></dd></div>`;
+      return `<div class="passport-preview-data-tile"${inlineSelect?' data-passport-inline-select':''}${refined&&type==='textarea'?' data-passport-identity-note':''}><dt><label for="${id}">${label}</label></dt><dd><span data-preview-read${refined&&type==='textarea'?' tabindex="0"':''}>${!value&&type==='textarea'?tr('Zatiaľ nešpecifikované','Not specified yet'):txt(value)}</span><span class="passport-preview-field" data-preview-edit hidden>${type==='date'?'<span data-preview-date-label aria-hidden="true">'+txt(value)+'</span>':''}${presentation}${editor}</span></dd></div>`;
     };
     const vetField=(key,sk,en,type,max)=>`<div><dt><label for="passportVet-${key}">${tr(sk,en)}</label></dt><dd>
       <span data-vet-value>—</span>${hasVet?`<input id="passportVet-${key}" name="${key}" type="${type}" required maxlength="${max}" hidden disabled>`:''}</dd></div>`;
@@ -1410,11 +1409,16 @@
       neutered:previewField('neutered','Kastrácia','Neutered',neutered,dog.neutered==null?'':String(dog.neutered),'select',[['','—'],['true',tr('Áno','Yes')],['false',tr('Nie','No')]]),
     };
     const fieldOrder=refined?['name','breed','sex','birth','weight','neutered']:['name','sex','birth','weight','breed','neutered'];
+    const detailNotes=[
+      previewField('allergies',refined?'Alergie, zdravotné obmedzenia':'Alergie, lieky a iné',refined?'Allergies, health restrictions':'Allergies, medication and health restrictions',dog.allergies,dog.allergies,'textarea'),
+      previewField('temperament','Povaha',refined?'Temperament':'Temperament and other information',dog.temperament,dog.temperament,'textarea')
+    ].join('');
+
     root.innerHTML=`
       ${trial?`<aside class="passport-trial-note" data-passport-trial><strong>${tr('Skúšobný preukaz Belly','Bella’s practice record')}</strong><small>${tr('Očkovania a veterinár sú nanečisto. Zmeny ostanú v tomto náhľade do obnovenia stránky.','Vaccinations and vet details are for practice. Changes last until the page is refreshed.')}</small></aside>`:''}
-      <form id="passportDogDetails" class="passport-identity-preview-form" data-passport-tone="${dog.sex==='male'?'male':dog.sex==='female'?'female':'neutral'}">
+      <form id="passportDogDetails" class="passport-identity-preview-form" ${refined?'data-passport-top-card':''} data-passport-tone="${dog.sex==='male'?'male':dog.sex==='female'?'female':'neutral'}">
         <div class="passport-identity">
-          <div class="passport-details-heading"><h3 id="passportDetailsHeadingV512">${dogOutline}${tr('Údaje psíka','Dog details')}</h3>${edit('details','Upraviť údaje psíka','Edit dog details')}${headerActions('dog','passportDogDetails','data-preview-edit')}</div>
+          <div class="passport-details-heading"><h3 id="passportDetailsHeadingV512">${tr('Údaje psíka','Dog details')}</h3>${edit('details','Upraviť údaje psíka','Edit dog details')}${headerActions('dog','passportDogDetails','data-preview-edit')}</div>
           <div class="passport-portrait"><div class="passport-photo"></div></div>
           <div class="passport-portrait-tools">
             <div class="passport-preview-photo-control" data-preview-edit hidden>
@@ -1423,12 +1427,9 @@
           </div>
           <section data-passport-dog-fields aria-labelledby="passportDetailsHeadingV512"><dl>
             ${fieldOrder.map(key=>identityFields[key]).join('')}
-          </dl></section>
+          </dl>${refined?`<dl class="passport-notes passport-identity-notes">${detailNotes}</dl>`:''}</section>
         </div>
-        <section class="passport-extra-preview"><dl class="passport-notes">
-          ${previewField('allergies','Alergie, lieky a iné','Allergies, medication and health restrictions',dog.allergies,dog.allergies,'textarea')}
-          ${previewField('temperament','Povaha','Temperament and other information',dog.temperament,dog.temperament,'textarea')}
-        </dl></section>
+        ${refined?'':`<section class="passport-extra-preview"><dl class="passport-notes">${detailNotes}</dl></section>`}
         <small role="status" data-passport-dog-status></small>
       </form>
       <section class="passport-reminders"><div class="passport-heading"><h3>${tr('Vlastné pripomienky','Personal reminders')}</h3>${edit('reminders','Upraviť pripomienky','Edit reminders')}${headerActions('notes','passportRemindersForm','')}</div>
