@@ -84,8 +84,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v549';
-const APP_VERSION='2.0.222';
+const APP_BUILD='v550';
+const APP_VERSION='2.0.223';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -225,7 +225,7 @@ function bratislavaToday(){const parts=new Intl.DateTimeFormat('en-CA',{timeZone
 function dogAgeParts(birthDate,today=bratislavaToday()){if(!birthDate)return null;const b=String(birthDate).slice(0,10).split('-').map(Number),t=String(today).slice(0,10).split('-').map(Number);if(b.length!==3||t.length!==3||b.some(Number.isNaN)||t.some(Number.isNaN))return null;let months=(t[0]-b[0])*12+t[1]-b[1]-(t[2]<b[2]?1:0);if(months<0)return null;return{months,years:Math.floor(months/12)}}
 function dogAgeText(birthDate,today){const age=dogAgeParts(birthDate,today);if(!age)return'';if(age.months<12){if(age.months===0)return'menej ako mesiac';if(age.months===1)return'1 mesiac';if(age.months>=2&&age.months<=4)return age.months+' mesiace';return age.months+' mesiacov'}if(age.years===1)return'1 rok';if(age.years>=2&&age.years<=4)return age.years+' roky';return age.years+' rokov'}
 function toast(msg,duration=3300){const el=$('toast');el.textContent=msg;el.classList.remove('hidden');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.add('hidden'),duration)}
-function loading(on,finishColdBootstrap=false,skipBellinHold=false){const el=$('loading');if(!el)return;if(!on&&finishColdBootstrap&&!skipBellinHold&&window.deferBellinBootHide?.(()=>loading(false,true,true)))return;const inApp=!!on&&!$('appView')?.classList.contains('hidden');el.classList.toggle('in-app',inApp);el.classList.toggle('hidden',!on);if(!on){window.finishBellinBoot?.(finishColdBootstrap);el.classList.remove('in-app');scheduleCustomerUpdateApply()}}
+function loading(on,finishColdBootstrap=false,skipBellinHold=false){const el=$('loading');if(!el)return;if(!on&&finishColdBootstrap&&!skipBellinHold&&window.deferBellinBootHide?.(()=>loading(false,true,true)))return;const inApp=!!on&&!$('appView')?.classList.contains('hidden');el.classList.toggle('in-app',inApp);el.classList.toggle('hidden',!on);if(!on){window.endBellinFirstPaint?.();window.finishBellinBoot?.(finishColdBootstrap);el.classList.remove('in-app');scheduleCustomerUpdateApply()}}
 function box(type,msg){return `<div class="${type}-box">${esc(msg)}</div>`}
 function authMessage(type,msg){$('authMessage').innerHTML=box(type,msg)}
 function currentSession(){for(const s of [localStorage,sessionStorage]){try{const x=JSON.parse(s.getItem(SESSION_KEY)||'null');if(x?.access_token){state.storage=s;return x}}catch(_){}}return null}
@@ -345,7 +345,7 @@ async function customerReadResponseV367(opts,session,resumeTimeoutRetry=false){
   }finally{clearTimeout(timer)}
  }
 }
-async function apiCore(body=null,retry=true,resumeTimeoutRetry=false){const session=await ensureCustomerSessionV357();if(!state.session)throw new Error('Najprv sa prihláste.');let token=state.session.access_token;const opts={method:body?'POST':'GET',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'}};if(body)opts.body=JSON.stringify(body);const quote=body?.action==='shared_booking_v257'&&!body.operation_id;const result=quote?await sharedQuoteResponseV265(opts):!body?await customerReadResponseV367(opts,session,resumeTimeoutRetry):null;if(result?.token)token=result.token;const r=result?result.response:await fetch(API,opts);const txt=result?result.text:await r.text();let data={};try{data=txt?JSON.parse(txt):{}}catch(_){data={error:txt}}if(!state.session||state.session.user?.id!==session.user?.id)throw Object.assign(new Error('Účet sa zmenil. Skúste znova.'),{code:'session_changed'});if(r.status===401&&retry){if(state.session.access_token===token)await refreshSession();return apiCore(body,false)}if(data.code==='account_blocked'){clearSession();showAuth('login');authMessage('error',data.error);throw new Error(data.error)}if(!r.ok||data.error)throw new Error(data.error||'Požiadavka sa nepodarila.');return data}
+async function apiCore(body=null,retry=true,resumeTimeoutRetry=false){const session=await ensureCustomerSessionV357();if(!state.session)throw new Error('Najprv sa prihláste.');let token=state.session.access_token;const opts={method:body?'POST':'GET',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'}};if(body)opts.body=JSON.stringify(body);const quote=body?.action==='shared_booking_v257'&&!body.operation_id;const result=quote?await sharedQuoteResponseV265(opts):!body?await customerReadResponseV367(opts,session,resumeTimeoutRetry):null;if(result?.token)token=result.token;const r=result?result.response:await fetch(API,opts);const txt=result?result.text:await r.text();let data={};try{data=txt?JSON.parse(txt):{}}catch(_){data={error:txt}}if(!state.session||state.session.user?.id!==session.user?.id)throw Object.assign(new Error('Účet sa zmenil. Skúste znova.'),{code:'session_changed'});if(r.status===401&&retry){if(state.session.access_token===token)await refreshSession();return apiCore(body,false)}if(data.code==='account_blocked'){clearSession();showAuth('login');authMessage('error',data.error);throw new Error(data.error)}if(!r.ok||data.error)throw new Error(data.error||'Požiadavka sa nepodarila.');if(body?.action==='submit_passport_vaccine'&&data?.data?.pending_until)data.confirmedAt=r.headers?.get?.('Date')||null;return data}
 let customerApiMutationsInFlight=0;
 async function api(body=null,retry=true,resumeTimeoutRetry=false){if(body)customerApiMutationsInFlight++;try{const result=await apiCore(body,retry,resumeTimeoutRetry);runCustomerHooks('afterApi',body,result);return result}catch(error){try{window.ChvoTelemetry?.capture('operation.error',{operation:'customer-operation',action:body?.action,error})}catch(_){}throw error}finally{if(body)customerApiMutationsInFlight--;scheduleCustomerUpdateApply()}}
 function showAuth(mode='login'){if($('bookingDockMenuV485')?.open)$('bookingDockMenuV485').close();$('authView').dataset.authMode=mode;$('startupRecoveryV359')?.classList.add('hidden');if($('startupRecoveryV359'))$('startupRecoveryV359').inert=true;$('supportChatBtnV52')?.classList.add('hidden');$('supportChatModalV52')?.classList.add('hidden');document.documentElement.classList.remove('support-chat-open-v52');document.documentElement.classList.remove('customer-awaiting-dog-v107');$('appView').inert=false;$('appView').classList.add('hidden');$('authView').inert=false;$('authView').classList.remove('hidden');const welcome=mode==='welcome';$('authWelcomeBrandV403')?.classList.toggle('hidden',!welcome);$('authWelcomeV403')?.classList.toggle('hidden',!welcome);$('authFormHeaderV403')?.classList.toggle('hidden',welcome);$('authFormTitleV403')?.classList.toggle('hidden',welcome);$('authAccountSwitchV403')?.classList.toggle('hidden',welcome||!['login','signup'].includes(mode));if($('authFormTitleV403'))$('authFormTitleV403').textContent=mode==='signup'?'Vytvoriť účet':mode==='forgot'?'Obnova hesla':mode==='newPassword'?'Nové heslo':'Prihlásenie';$('authBackV403')?.classList.toggle('hidden',mode==='newPassword');if($('authBackV403'))$('authBackV403').setAttribute('aria-label',mode==='forgot'?'Späť na prihlásenie':'Späť na úvod');for(const id of ['loginForm','signupForm','forgotForm','newPasswordForm'])$(id).classList.add('hidden');$('showLogin').classList.toggle('active',mode==='login');$('showSignup').classList.toggle('active',mode==='signup');if(!welcome)$(mode==='signup'?'signupForm':mode==='forgot'?'forgotForm':mode==='newPassword'?'newPasswordForm':'loginForm').classList.remove('hidden')}
@@ -3699,13 +3699,14 @@ function customerLegalDateTime(value){
     window.customerDesignTaxiOpened?.();
   }
 
-  function installBookingSwipeV474(button){
+  function installBookingSwipeV474(button,confirm=null){
+    const activate=()=>confirm?confirm():submitPickerV37();
     // Horizontal drag belongs to booking, not the global back gesture.
     button.setAttribute('data-swipe-ignore','');
     let gesture=null;
     const reset=()=>{gesture=null;button.style.removeProperty('--booking-swipe-x-v474');button.style.removeProperty('--booking-swipe-fill-v476');button.classList.remove('booking-swipe-drag-v474');};
     button.addEventListener('pointerdown',e=>{
-      if(button.disabled||submittingV37||checkingRenewalV157||e.isPrimary===false||e.button!==0)return;
+      if(button.matches(':disabled')||(!confirm&&(submittingV37||checkingRenewalV157))||e.isPrimary===false||e.button!==0)return;
       const rect=button.getBoundingClientRect(),handle=Number.parseFloat(getComputedStyle(button,'::before').width)||54;
       const travel=Math.max(0,rect.width-handle);
       if(!travel||e.clientX-rect.left>handle+14)return;
@@ -3722,12 +3723,13 @@ function customerLegalDateTime(value){
     });
     button.addEventListener('pointerup',e=>{
       if(!gesture||gesture.id!==e.pointerId)return;
-      const done=gesture.moved>=gesture.travel*.82;reset();if(done&&!button.disabled)void submitPickerV37();
+      const done=gesture.moved>=gesture.travel*.82;reset();if(done&&!button.matches(':disabled'))void activate();
     });
     button.addEventListener('pointercancel',reset);button.addEventListener('lostpointercapture',reset);
     // Native keyboard / assistive-technology activation; older pointer-less browsers retain click.
-    button.addEventListener('click',e=>{if(e.detail===0||!window.PointerEvent)void submitPickerV37();else e.preventDefault();});
+    button.addEventListener('click',e=>{e.preventDefault();if(e.detail===0||!window.PointerEvent)void activate();});
   }
+  window.bindPassportSwipe=button=>installBookingSwipeV474(button,()=>button.form?.requestSubmit(button));
   function bookingSubmitPresentationV474(button,count){
     button.classList.add('booking-swipe-v474');
     if(bookingSuccessShowingV474){

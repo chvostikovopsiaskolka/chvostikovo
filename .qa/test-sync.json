@@ -1,20 +1,19 @@
 {
   "version": 1,
-  "base": "bcdcfa7b12d3f7c49eb2d716fc52874edad87142",
-  "fingerprint": "f9b00ed9a35b7bb0007de397f231353f53fdfd059958f1f7c90e8cad5fd7aad9",
+  "base": "ca4de7a4715eab38cb3ef7de3e1398d1d74cbdfc",
+  "fingerprint": "ae72577fb91935b1a26767da43525f5bc33e0bd1b27df37bc873413a4b390eef",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Bella-only top passport card and in-place existing edit UI. Preserve existing ownership, submission shape, vaccines and default layouts; full required checks.",
+  "scopeEvidence": "Bellin v550 pilot changes shared startup, overview, passport and gated vaccine UI. Retain the full verification inventory, including ordinary accounts, ownership and submission checks.",
   "context": {
-    "source": "github-fallback",
+    "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "5c68fa10f249c8e8d78dcadc40c593e0e7ef5b16",
-    "route": "no_route",
-    "fallbackReason": "Use APP-01 and verified earlier Bella release. Do not mix admin/customer data contracts.",
+    "snapshotSha": "1342284e105701b3ced5e4180dda028a12c87941",
+    "route": "CHV-PWA",
     "applied": [
       {
-        "reference": "APP-01 / QA-SCOPE-01 / Bella visibility guard",
-        "decision": "Reuse the verified Bella gate and native fields. Do not add a chip field or modify vaccine/consent/notification data."
+        "reference": "APP-01, QA-SCOPE-01, STABILITY.md, customer-portal-production v549",
+        "decision": "Use existing artwork and passport gates, independent loading slots, existing proof handler and staff queue. No new data access, no schema, admin or booking rule changes."
       }
     ]
   },
@@ -147,10 +146,10 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "c05626953e9ef38f41781bd88bc76ba8344ccfed60ac701641540a12c591c73b",
+      "digest": "73beb48905b22adeef545c99bb755359fc803a48d6b25c4532f39caadc9fc0fd",
       "status": "updated",
-      "evidence": "Targeted and complete Chromium/WebKit fixtures assert the passport card, focus, Bella isolation, cancel and original request keys with synthetic dogs and intercepted saves.",
-      "approvedContract": "Marek approved only the top Bella passport presentation. Labels, fields and appearance move without new data properties or changes to bookings, vaccination actions or other customers.",
+      "evidence": "Check the two boot trails, masks, real ticket holes, card and photo geometry, unchanged field grid and admin meter shades.",
+      "approvedContract": "Bellin v550 front-end only. Keep the existing pilot boundary, booking rules, D14 renewal and evidence review.",
       "securityPreserved": true,
       "assertions": [
         {
@@ -174,10 +173,10 @@
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
-      "digest": "fff95a72d7aa2402f6aa3b72a298711ac7a71cb6bea98a2aa7038c244930b38c",
+      "digest": "fb2dc285825fb234f9c56a4de775b582a5ff8517f1350ef8bd365a6d9fbf1de2",
       "status": "updated",
-      "evidence": "Targeted and complete Chromium/WebKit fixtures assert the passport card, focus, Bella isolation, cancel and original request keys with synthetic dogs and intercepted saves.",
-      "approvedContract": "Marek approved only the top Bella passport presentation. Labels, fields and appearance move without new data properties or changes to bookings, vaccination actions or other customers.",
+      "evidence": "Update DHPPi explanation and UI labels. Preserve account switch, occupancy, signed-out and ordinary user assertions.",
+      "approvedContract": "Bellin v550 front-end only. Keep the existing pilot boundary, booking rules, D14 renewal and evidence review.",
       "securityPreserved": true,
       "assertions": [
         {
@@ -346,9 +345,11 @@
     },
     {
       "path": "tests/customer-passport-single-vaccine-browser.mjs",
-      "digest": "95bafb3f1b9bfef777ec5fb2499f702f6df9379c8b6126f9d527889b4dc98700",
-      "status": "current",
-      "evidence": "Exact existing end-to-end fixture including the native 44px guard passed Chromium and WebKit without test changes."
+      "digest": "8057cb4ec0184faeff3713ea00165fc62d83295241aedd0ee17df75193f8a779",
+      "status": "updated",
+      "evidence": "Exercise real slider, keyboard, image removal, upload failure, idempotent retry, time provenance and isolated staff approval.",
+      "securityPreserved": true,
+      "approvedContract": "Bellin v550 front-end only. Keep the existing pilot boundary, booking rules, D14 renewal and evidence review."
     },
     {
       "path": "tests/customer-polish-v396-browser.cjs",
