@@ -350,6 +350,13 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
   return (
     <Dialog open={open} modal={!compact} onOpenChange={value => { if (!value) closeChat(); }}>
       <DialogContent positioning="form" data-aria-chat data-aria-public-panel={publicPanel} data-aria-public-expanded={publicPanel && messages.length > 0 || undefined} data-aria-compact-window={compact ? publicPanel : undefined}
+        onOpenAutoFocus={event => {
+          if (!publicPanel || compact) return;
+          const title = (event.target as HTMLElement | null)?.querySelector<HTMLElement>("[data-aria-chat-title]");
+          if (!title) return;
+          event.preventDefault();
+          title.focus({ preventScroll: true });
+        }}
         onInteractOutside={event => { if (compact) event.preventDefault(); }}
         onKeyDownCapture={event => {
           if (!compact || event.key !== "Tab" || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -380,7 +387,7 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
         <header data-aria-chat-header className="flex shrink-0 items-center gap-3 border-b border-white/60 bg-white/45 backdrop-blur-2xl px-4 py-3 pr-12">
           <img src={portraitSrc} alt="" width={48} height={48} className="size-12 shrink-0 object-contain drop-shadow-sm" />
           <div className="min-w-0">
-            <DialogTitle className="font-display text-base font-extrabold text-forest sm:text-lg">{t("Aria z Chvostíkova", "Aria from Chvostíkovo")}</DialogTitle>
+            <DialogTitle data-aria-chat-title tabIndex={-1} className="outline-none font-display text-base font-extrabold text-forest sm:text-lg">{t("Aria z Chvostíkova", "Aria from Chvostíkovo")}</DialogTitle>
             {(dockless || home) && <p data-aria-chat-status title={t("Automatická sprievodkyňa", "Automated guide")} className="mt-0.5 flex items-center gap-1.5 text-xs font-medium text-forest/80">
               <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-emerald-500" /> {t("Labky na klávesnici", "Paws on the keyboard")}
             </p>}

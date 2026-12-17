@@ -2,6 +2,7 @@ import { ARIA_QUESTION_LABELS, PUBLIC_ARIA_GREETING } from "@/content/aria-quest
 import { lazy, Suspense, useEffect, useId, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { BookOpen, Euro, Menu, PawPrint, ShieldCheck, UsersRound, X, ArrowRight } from "lucide-react";
 import { AriaChatBoundary } from "./AriaChatBoundary";
+import { AriaChatBadge } from "./AriaChatBadge";
 import { AriaWelcomeShape } from "./AriaWelcomeShape";
 import { AriaReturnToTop } from "./AriaReturnToTop";
 import { useAriaTestMotion } from "./useAriaTestMotion";
@@ -121,10 +122,11 @@ export function AriaLeadAssistant({
   const [pricingVisitOpen, setPricingVisitOpen] = useState(false);
   const [activeLeadSection, setActiveLeadSection] = useState("");
   const [pastLeadHero, setPastLeadHero] = useState(false);
+  const [pastScrollStart, setPastScrollStart] = useState(false);
   const [mobile, setMobile] = useState(false);
   const [formInUse, setFormInUse] = useState(false);
   const [chatDismissed, setChatDismissed] = useState(false);
-  const minimized = minimizeOutsideHero && mobile && !chatOpen && (pastLeadHero || chatDismissed);
+  const minimized = minimizeOutsideHero && mobile && !chatOpen && ((unifiedLauncher ? pastScrollStart : pastLeadHero) || chatDismissed);
   const launcherSuppressed = minimizeOutsideHero && formInUse;
   const assistantRef = useRef<HTMLElement>(null);
 
@@ -146,6 +148,7 @@ export function AriaLeadAssistant({
       // Fold when the fixed bubble would begin to cover the next section,
       // not when the entire padded Hero finally leaves the screen.
       const boundary = openForm ? (viewport?.height ?? window.innerHeight) + (viewport?.offsetTop ?? 0) - 125 : 0;
+      if (unifiedLauncher) setPastScrollStart(window.scrollY > 50);
       setPastLeadHero(previous => previous ? bottom <= boundary + 24 : bottom <= boundary);
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
@@ -165,7 +168,7 @@ export function AriaLeadAssistant({
       window.visualViewport?.removeEventListener("resize", schedule);
       cancelAnimationFrame(frame);
     };
-  }, [leadChat, compactPricingLauncher, hidden, minimizeOutsideHero]);
+  }, [leadChat, compactPricingLauncher, hidden, minimizeOutsideHero, unifiedLauncher]);
 
   useEffect(() => {
     if (!minimizeOutsideHero || hidden) return;
@@ -701,7 +704,7 @@ export function AriaLeadAssistant({
             className={rightAlignedBubble ? "pointer-events-none mb-3 flex w-full justify-end pr-[85px] sm:pr-[110px]" : sectionNavigation ? "pointer-events-none mx-auto mb-3 flex w-[calc(100%-12px)] max-w-[440px] justify-start pl-[106px] sm:max-w-[500px] sm:pl-[120px]" : "pointer-events-none mb-2 flex w-full justify-start pl-[75px] sm:pl-[96px]"}>
             <div ref={speechRef} data-aria-speech data-aria-outline-ready={outlineReady}
               className={"relative isolate inline-flex min-h-[48px] w-fit max-w-[min(75vw,390px)] items-center px-3 py-2 text-forest sm:max-w-[390px]" +
-                (outlineReady || leadChat ? "" : " rounded-[16px] bg-card ring-2 ring-forest/70")}>
+                (unifiedLauncher || outlineReady || leadChat ? "" : " rounded-[16px] bg-card ring-2 ring-forest/70")}>
               {!unifiedLauncher && (outlineReady || leadChat) && <svg aria-hidden="true" data-aria-initial-outline={leadChat && !outlineReady ? true : undefined} data-aria-tail={outlineReady ? true : undefined} data-tip-x={refinedBubbles ? refinedTipX : guidedChatPreview ? previewTipX : tipX} data-tip-y={priceOnlyLauncher ? paidCornerTipY : refinedBubbles ? refinedTipY : guidedChatPreview ? previewTipY : sectionNavigation && !portraitOnRight ? paidTipY : tipY}
                 data-tail-base-top={priceOnlyLauncher ? paidCornerTop : refinedBubbles ? refinedTop : guidedChatPreview ? previewBaseTop : sectionNavigation && !portraitOnRight ? paidLeftBaseTop : rightAlignedBubble ? tailTopY : undefined}
                 data-tail-base-bottom={priceOnlyLauncher ? paidCornerBottom : refinedBubbles ? refinedBottom : guidedChatPreview ? previewBaseBottom : sectionNavigation && !portraitOnRight ? paidLeftBaseBottom : rightAlignedBubble ? tailBottomY : undefined}
@@ -819,6 +822,7 @@ export function AriaLeadAssistant({
               className="pointer-events-auto absolute bottom-[calc(100%+12px)] left-1 h-[92px] w-[92px] appearance-none rounded-full border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest sm:left-0 sm:h-[104px] sm:w-[104px]">
               <img ref={portraitRef} src={portraitSrc} alt="Aria, psia pomocníčka" width={128} height={128}
                 className="pointer-events-none h-full w-full object-contain contrast-[1.07] saturate-[1.03] drop-shadow-[0_3px_5px_rgba(0,0,0,.25)]" />
+              {unifiedLauncher && <AriaChatBadge />}
               {testMotion && <span aria-hidden="true" data-aria-approved-frame={motion.frame} style={{ backgroundPosition: `${motion.frame * 100 / 6}% 0` }} />}
             </button>
           ) : guidedChatPreview ? (

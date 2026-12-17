@@ -2850,7 +2850,7 @@ body:has([data-state="open"][role="dialog"]:not([data-aria-compact-window])) [da
 @media(max-width:1023px){
   [data-home-aria]{max-width:calc(100% - 20px)}
   .home-aria-bubble{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
-  [data-home-aria-scrolled] .home-aria-prompt{display:none}
+  [data-home-aria-minimized] .home-aria-prompt{display:none}
 }
 @media(min-width:1024px){
   [data-home-aria]{left:calc(var(--chv-side-width, 196px) + 10px);bottom:42px}
@@ -3040,3 +3040,33 @@ body:has([data-state="open"][role="dialog"]:not([data-aria-compact-window])) [da
     min-width:44px; min-height:44px; display:grid; place-items:center; top:8px; right:8px;
   }
 }
+
+/* Public mobile Aria: one existing launcher/tap action with a clear compact badge. */
+[data-aria-chat-badge] { display:none; }
+[data-paid-campaign-v2].lead-brand-live [data-public-aria-launcher] :is([data-aria-speech],.public-aria-invite) {
+  background:transparent; box-shadow:none;
+  -webkit-backdrop-filter:none; backdrop-filter:none;
+}
+[data-paid-campaign-v2].lead-brand-live [data-public-aria-launcher] .public-aria-invite > svg {
+  filter:none;
+}
+[data-paid-campaign-v2].lead-brand-live [data-public-aria-launcher] .public-aria-invite > svg path {
+  filter:drop-shadow(0 3px 4px rgb(34 18 27 / 22%));
+}
+@media (max-width:1023px) {
+  :is([data-home-aria-minimized],[data-public-aria-launcher][data-aria-mobile-minimized]) [data-aria-chat-badge] {
+    position:absolute; inset-inline-start:calc(100% - 13px); inset-block-start:50%; transform:translateY(-50%);
+    inline-size:44px; block-size:44px; display:grid; place-items:center; isolation:isolate;
+    pointer-events:auto;
+  }
+  [data-aria-chat-badge]::before {
+    content:""; position:absolute; inset:8px; background:#763654; border-radius:50%;
+    box-shadow:0 3px 7px rgb(34 18 27 / 19%); z-index:-1;
+  }
+  [data-aria-chat][data-aria-public-panel="campaign"] {
+    /* Center between the safe-area bounds without changing the usable form size. */
+    inset-block:var(--aria-mobile-top) var(--aria-mobile-bottom);
+    margin-block:auto;
+  }
+}
+[data-aria-chat] [data-aria-chat-title]:focus { outline:none; }
