@@ -1,81 +1,61 @@
 {
   "version": 2,
-  "base": "4806cb9048a46a1d5f339ff021f6b3365a760dd5",
-  "fingerprint": "980273a910137bf8bf5ae2d6b1d7a8a90f765e68af7b5fe9ad3d21e28d4a0a75",
+  "base": "f90cdf6b8091877009c34cea2647349a5a09f7a0",
+  "fingerprint": "f8ad3313ba47605b3e4b59123d16977bce938df64fbea7fbde4185351ff02930",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared public web Guided Chat, CSS and HOME/campaign launchers affect desktop and mobile; keep fail-closed full browser and form release checks with existing route and safety coverage.",
+  "scopeEvidence": "Shared desktop decoration and mobile HOME More layout; geometry and noninteractive proof preserve original site and form behavior. Keep the standard full fallback and all required checks.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
-    "snapshotSha": "8bf62131887971e6b2529b4e1ff19d66f68dd6c8",
+    "snapshotSha": "6bc437fd1f505c84a5fb6f3ed60d4fd92cd49ee2",
     "route": "no_route",
-    "fallbackReason": "The available matched route described private PWA messages and push, not this public FAQ; retain existing public web contracts and component paths.",
+    "fallbackReason": "No exact Hive Mind route; use canonical QA-SCOPE-01 and project sidebar usage.",
     "applied": [
       {
-        "reference": "QA-SCOPE-01 / public web Aria / form ownership",
-        "decision": "Reuse the existing FAQ and real fallback enquiry form, change only its launcher presentation/window; never add live messages or change the form."
+        "reference": "QA-SCOPE-01 / desktop navigation",
+        "decision": "Reuse the review section paw outline component; preserve functional navigation, update mobile More only, retain paid layouts and the related required checks."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "42ea4dee1acac6ccfc9dce267a0b76b8decfa622739f01227ae768af3dfd045a",
+      "digest": "9a8eb251c9f2fb5266795ff2c138d195a72a252ef298613c6829f5c35f2ee1e0",
       "status": "updated",
-      "approvedContract": "Marek approved unified Slovak public launchers and a compact desktop window; mobile remains a modal; no live messages.",
+      "evidence": "Same anchored bilingual nav fixture in Chromium and WebKit checks exact alpha, text and fixed geometry. Now also asserts decorative noninteractive outlines. Existing mobile, forms, and keyboard assertions are preserved.",
+      "approvedContract": "Marek requested 70% plum on the existing desktop intro CTA and reused site paw outlines in desktop chrome; mobile More divider separation, right alignment and footer ordering.",
       "securityPreserved": true,
-      "evidence": "Focused real Chromium/WebKit at existing 11 campaign viewports and HOME; hover color, finite visible desktop geometry, wheel/tab/escape, current mobile modal, and unchanged mock form. Exact legacy /test and public /lead pairs additionally passed at 320/360/390/430/1280 in both Chromium and WebKit with official distinct launchers. Delayed JS reproduces the lost pre-hydration first click; regression checks both native campaign controls start disabled in the SSR response and a single enabled click opens the header.",
       "assertions": [
         {
-          "scenario": "Campaign launcher paint and accessible CTA",
-          "before": "Closed launcher used a white prompt and extra pink price question that needed separate synchronized paint on hover.",
-          "after": "Closed launcher has one accessible plum prompt; its stable outline/fill and white text are explicitly checked both pointer-off and hovered. Price is verified as the first question inside."
+          "scenario": "Fixed SK and EN desktop visit CTA palette",
+          "before": "The button required the previous opaque orange fill.",
+          "after": "Require the exact approved 70% plum, existing white label and existing 44px geometry."
         },
         {
-          "scenario": "Desktop nonmodal while mobile remains modal",
-          "before": "Aria overlay locked background across phone and desktop.",
-          "after": "Desktop floating 390×500 within viewport permits normal scroll/focus and restores focus on Escape; mobile background focus trap/overlay are preserved."
+          "scenario": "Outlines in the fixed desktop sidebar",
+          "before": "No decoration layer and no outline integrity check.",
+          "after": "Require existing site paw SVG outlines, no fill, no pointer interaction and no assistive-technology exposure."
         },
         {
-          "scenario": "Current scope excludes real messages",
-          "before": "Existing predefined answers and contact fallback.",
-          "after": "Price first and existing form remain reachable, no additional live message writer, no new network route. Verify actual form behavior as before."
-        },
-        {
-          "scenario": "Actual new launcher through the full paid conversion preflight",
-          "before": "Closed launcher renamed to welcome, while two later collapse checks still referenced undeclared greeting.",
-          "after": "Both automatic minimization and manual dismissal test the already verified new welcome locator, retaining sizing, tracking and keyboard suppression assertions."
-        },
-        {
-          "scenario": "Actual keyboard suppression after manual focus return",
-          "before": "The restored portrait focus was treated as focus inside open chat, even after dismissal.",
-          "after": "Assert focus has returned to the launcher, then a resized viewport must still hide it; when chat is truly open its controls remain accessible."
-        },
-        {
-          "scenario": "Separate legacy reference and public campaign choices",
-          "before": "The cross-comparison required equal outer teaser choices despite also requiring distinct exact welcome states.",
-          "after": "Retain the same measured left edge and baseline cross-check, exact distinct outer teaser choices, and assert the translated price prompt inside both open chats."
-        },
-        {
-          "scenario": "Campaign teaser is actionable only after hydration",
-          "before": "Server painted visibly enabled controls that silently lost a deliberate early first click.",
-          "after": "Check both SSR controls are natively disabled, wait for the real control readiness, then send just one normal click and require chat to open."
+          "scenario": "SK/EN mobile More geometry and order",
+          "before": "The logo was before the language switch, the divider connected to the visit CTA and both columns aligned start.",
+          "after": "Require the real separator to end at least 8px before the CTA; primary left, secondary right; CTA then language switch then logo, retaining real links and hit targets."
         }
       ],
       "retained": [
-        "Existing homepage/blog/product geometry, campaign enquiry and analytics, SEO/noindex, forms and mobile modal; fresh browser interactions are synthetic."
+        "Original navigation, focus and CTA operation, menu, forms, campaign and accessibility checks."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "All network writes intercepted; separate desktop context avoids viewport-mode carryover before wheel/tab geometry; hover pointer reset before checkout and other existing form checks."
+        "evidence": "Dedicated browser context intercepts writes; direct entry points validate both SK and EN."
       }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "5a4547877d0f84d2e2dd266933b08180310011e7c836edd3769e29434b790935",
       "status": "current",
-      "evidence": "Unchanged selection fixture and conservative shared-CSS scope."
+      "evidence": "Byte-identical fixture; retain complete mandatory verification and prior boundaries."
     }
   ]
 }
