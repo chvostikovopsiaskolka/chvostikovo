@@ -372,8 +372,10 @@
     return {remaining,elapsedPercent,level:remaining<=3?'red':remaining/total<.25?'yellow':'green'};
   }
   // One fixed-size pair; CSS alternates without timers or network work.
-  function validityCycleV503(date,remaining){
-    return `<span class="validity-cycle-v503"><span class="validity-date-v503">${esc(date)}</span><span class="validity-left-v503">${esc(remaining)}</span></span>`;
+  function validityCycleV503(date,remaining,prefix=''){
+    const dateLabel=prefix&&date.startsWith(prefix)
+      ?`<span class="design-validity-prefix">${esc(prefix.trimEnd())}</span> ${esc(date.slice(prefix.length))}`:esc(date);
+    return `<span class="validity-cycle-v503"><span class="validity-date-v503">${dateLabel}</span><span class="validity-left-v503">${esc(remaining)}</span></span>`;
   }
   function remainingDaysV503(days,isEn){
     return isEn?`${days} ${days===1?'day':'days'} remaining`:'Zostáva '+days+' '+vaccinationDaysWordV96(days);
@@ -409,12 +411,13 @@
     root.classList.toggle('design-pass-validity-v452',!!progress);
     if(progress)root.dataset.validityLevel=progress.level;else delete root.dataset.validityLevel;
     root.classList.toggle('design-pass-stack-v459',compactV459);
-    const exactDate=embed&&date?(isEn?'Use by ':'Využite do ')+date.replace(/\s+/g,''):badge;
+    const validityPrefix=embed&&date?(isEn?'Use by ':'Využite do '):'';
+    const exactDate=validityPrefix?validityPrefix+date.replace(/\s+/g,''):badge;
     const presentationKey=JSON.stringify([originalTitle,counts,small,dog.sex,isEn,progress,compactV459,embed,exactDate]);
     if(root.dataset.presentationKey===presentationKey)return;
     root.dataset.presentationKey=presentationKey;
     const material=root.querySelector(':scope > .lg-v3-material');
-    root.innerHTML=`<div class="design-ticket-head"><h2 aria-label="${esc(originalTitle)}">${icon("ticket")}<span>${esc(originalTitle)}</span></h2></div><div class="design-ticket-usage${compactPass?' design-sr-only':''}">${match?`<p>${usage}</p>`:`<p class="design-single-entry"><strong>${esc(counts==='Jednorazový'?'Jednorazový vstup':counts)}</strong></p>`}${badge?`<span class="design-validity" title="${esc(small)}">${progress?validityCycleV503(exactDate,remainingDaysV503(progress.remaining,isEn)):esc(exactDate)}</span>`:''}</div>${match?`<div class="design-paws" aria-hidden="true">${Array.from({length:Number(match[2])},(_,i)=>`<span class="${i<Number(match[1])?'used':''}">${icon('pass-paw')}</span>`).join('')}</div>`:''}`;
+    root.innerHTML=`<div class="design-ticket-head"><h2 aria-label="${esc(originalTitle)}">${icon("ticket")}<span>${esc(originalTitle)}</span></h2></div><div class="design-ticket-usage${compactPass?' design-sr-only':''}">${match?`<p>${usage}</p>`:`<p class="design-single-entry"><strong>${esc(counts==='Jednorazový'?'Jednorazový vstup':counts)}</strong></p>`}${badge?`<span class="design-validity" title="${esc(small)}">${progress?validityCycleV503(exactDate,remainingDaysV503(progress.remaining,isEn),validityPrefix):esc(exactDate)}</span>`:''}</div>${match?`<div class="design-paws" aria-hidden="true">${Array.from({length:Number(match[2])},(_,i)=>`<span class="${i<Number(match[1])?'used':''}">${icon('pass-paw')}</span>`).join('')}</div>`:''}`;
     if(progress){
       const meter=document.createElement('div');meter.className='design-pass-meter-v452';meter.setAttribute('role','progressbar');meter.setAttribute('aria-label',isEn?'Pass validity elapsed':'Uplynutá platnosť permanentky');meter.setAttribute('aria-valuemin','0');meter.setAttribute('aria-valuemax','100');meter.setAttribute('aria-valuenow',String(Math.round(progress.elapsedPercent)));meter.setAttribute('aria-valuetext',isEn?`${progress.remaining} days remaining, including today`:`Zostávajúce dni vrátane dneška: ${progress.remaining}`);
       const fill=document.createElement('span');fill.style.width=progress.elapsedPercent+'%';meter.dataset.complete=String(progress.elapsedPercent===100);meter.append(fill);root.querySelector('.design-paws')?.before(meter);
@@ -608,7 +611,20 @@
     stage.className='bellin-intro';stage.setAttribute('aria-hidden','true');
     stage.innerHTML='<div class="bellin-mark"><img width="192" height="192" alt="" src="data:image/png;base64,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"><div><b>Chvostíkovo</b><span>'+passportCopyV500('psia škôlka','dog daycare')+'</span></div></div>';
     const trails=root.querySelector('.customer-boot-paws-v474')?.cloneNode(true);
-    if(trails){trails.classList.add('bellin-trails');stage.prepend(trails);}
+    if(trails){
+      trails.classList.add('bellin-trails');
+      const print=trails.querySelector('svg');
+      if(print){
+        // Keep the crossing lane in the open space above the centered lockup.
+        [[30,24],[36,25],[42,29],[48,30],[54,34],[60,35]].forEach(([x,y],i)=>{
+          const paw=print.cloneNode(true);
+          paw.dataset.lane='cross';
+          paw.style.cssText='left:'+x+'%;top:'+y+'%;--angle:110deg;--step:'+(i*.19+.09)+'s';
+          trails.append(paw);
+        });
+      }
+      stage.prepend(trails);
+    }
     root.append(stage);
     document.documentElement.dataset.bellinSplash='';
     if(chrome)chrome.content='#773762';
@@ -678,15 +694,29 @@
       };
       window.addEventListener('offline',finish,{once:true});
       window.addEventListener('pagehide',finish,{once:true});
-      window.finishBellinBoot=()=>{
+      window.finishBellinBoot=completed=>{
         const overview=byId('bookingTab');
-        const ready=!document.hidden&&navigator.onLine!==false&&account===bellaAccountV450()&&
-          state.data?.profile?.status==='active'&&!byId('appView')?.classList.contains('hidden')&&overview?.getClientRects().length;
+        const ready=completed&&!document.hidden&&navigator.onLine!==false&&account===bellaAccountV450()&&
+          state.data?.profile?.status==='active'&&!byId('appView')?.classList.contains('hidden')&&
+          overview&&!overview.matches('.hidden,[hidden]');
+        // Reuse the already verified presentation result before first paint,
+        // rather than briefly showing the regular dock while its digest runs.
+        if(ready)try{applyBellaPresentation(hash,account,bellaEpochV450);}catch{/* visual enhancement must not gate entry */}
         finish();
         // Animate overview content only. The fixed navigation and status-bar paint
         // never inherit a transform, and auth/recovery need no extra animation.
-        if(ready&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
-          overview?.animate?.([{opacity:.45,transform:'scale(.985)',transformOrigin:'50% 0'},{opacity:1,transform:'scale(1)',transformOrigin:'50% 0'}],{duration:220,easing:'ease-out'});
+        if(!ready||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+        // Set the animation on the same render as loader dismissal. No RAF or
+        // geometry read: Safari can commit visibility and animation together.
+        const clear=event=>{
+          if(event.target!==overview||event.animationName!=='bellinOverviewArrival')return;
+          overview.removeAttribute('data-bellin-arrival');
+          overview.removeEventListener('animationend',clear);
+          overview.removeEventListener('animationcancel',clear);
+        };
+        overview.addEventListener('animationend',clear);
+        overview.addEventListener('animationcancel',clear);
+        overview.dataset.bellinArrival='';
       };
     }).catch(finish);
   }
@@ -700,14 +730,17 @@
     // A real authenticated session is needed; browsers without WebCrypto simply see the normal UI.
     if(!globalThis.crypto?.subtle||typeof TextEncoder!=='function')return;
     void crypto.subtle.digest('SHA-256',new TextEncoder().encode(id)).then(bytes=>{
-      if(epoch!==bellaEpochV450||id!==bellaAccountV450()||!bellaReadyV450())return;
       const hash=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
-      const assistant=!!BELLA_ASSISTANT_ACCOUNT_SHA256_V457&&hash===BELLA_ASSISTANT_ACCOUNT_SHA256_V457;
-      if(hash!==BELLA_PILOT_ACCOUNT_SHA256_V450&&!assistant)return;
-      bellaAllowedV450=id;bellaAssistantAllowedV457=assistant;bellaPassportAllowedV500=!assistant;
-      vaccineRenewalCardV470();nearest();bellaMiddleV454();renderNotifications();
-      if(byId('bookingPickerV37')&&!byId('bookingPickerV37').classList.contains('hidden'))window.customerDesignRefreshCalendarV351?.();
+      applyBellaPresentation(hash,id,epoch);
     }).catch(()=>{if(epoch===bellaEpochV450&&id===bellaAccountV450())bellaCheckedV450='';});
+  }
+  function applyBellaPresentation(hash,id,epoch){
+    if(epoch!==bellaEpochV450||id!==bellaAccountV450()||!bellaReadyV450()||bellaAllowedV450===id)return;
+    const assistant=!!BELLA_ASSISTANT_ACCOUNT_SHA256_V457&&hash===BELLA_ASSISTANT_ACCOUNT_SHA256_V457;
+    if(hash!==BELLA_PILOT_ACCOUNT_SHA256_V450&&!assistant)return;
+    bellaCheckedV450=id;bellaAllowedV450=id;bellaAssistantAllowedV457=assistant;bellaPassportAllowedV500=!assistant;
+    vaccineRenewalCardV470();nearest();bellaMiddleV454();renderNotifications();
+    if(byId('bookingPickerV37')&&!byId('bookingPickerV37').classList.contains('hidden'))window.customerDesignRefreshCalendarV351?.();
   }
   // A configured update pilot uses the server-issued dog ID. The existing record still has its presentation gate.
   function passportDogV500(){
