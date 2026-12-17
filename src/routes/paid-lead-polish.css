@@ -195,7 +195,8 @@ body:has([data-paid-campaign-v2]) [data-aria-chat-lead] [data-aria-chat-requirem
 [data-paid-campaign-v2].lead-brand-live [data-aria-price-only-launcher] [data-aria-bubble-question="pricing"]:has([data-aria-price-label]) {
   display:flex; align-items:center; justify-content:flex-end; padding-inline:0;
 }
-[data-paid-campaign-v2] [data-aria-price-only-launcher] [data-aria-price-label] {
+/* Keep the label on the same variable as the SVG over the shared refined-bubble hover rule. */
+[data-paid-campaign-v2].lead-brand-live [data-aria-lead-chat][data-aria-price-only-launcher] [data-aria-price-label] {
   --paid-price-fill:#f5d8e9;
   min-height:32px; padding:4px 11px; background:var(--paid-price-fill);
   color:#41253a; font-weight:600; box-shadow:none;

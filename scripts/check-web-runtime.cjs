@@ -1991,6 +1991,24 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
     if(!fold.formLayout||!fold.galleryEdge||!fold.mobileOrder||!fold.admissionClear||!fold.locationBold||!fold.arrivalLayout||!fold.locationLayout||!fold.headingThreeLines||!fold.introSection||!fold.hoursRemoved||!fold.desktop||!fold.pairedBenefits||!fold.cards||!fold.cleanSections||!fold.certificateWidth||fold.pillCount!==3||!fold.pillBg||fold.overflow||!fold.dockInside||!fold.widget||!fold.actionCorrect||!fold.heroBreathing||!fold.danteHeading||!fold.pillBold||fold.pillGap<5||!fold.photoCrop||!fold.greetingFit||!fold.compactLauncher||!fold.mobileLauncherLayout||width<640&&(!fold.galleryBelow)||
       (width<640&&(!fold.visible||fold.pillRows>2)))throw new Error('Campaign first fold '+width+'x'+height+': '+JSON.stringify(fold));
   }
+  // The full journey can put a pointer over the launcher (even when mobile
+  // is emulated). Exercise both states deliberately so a shared CSS hover
+  // rule cannot paint the label and its SVG tail in different colors.
+  const priceReply=page.locator('[data-aria-price-only-launcher] [data-aria-bubble-question="pricing"]');
+  const assertReplyPaint=async (hovered, expected)=>{
+    const actual=await priceReply.evaluate(button=>{
+      const label=button.querySelector('[data-aria-price-label]');
+      return {hovered:button.matches(':hover'),label:getComputedStyle(label).backgroundColor,
+        tail:getComputedStyle(label.querySelector('[data-aria-price-tail] path')).fill};
+    });
+    if(actual.hovered!==hovered||actual.label!==expected||actual.tail!==expected)
+      throw new Error('Campaign price launcher surface and tail differ: '+JSON.stringify(actual));
+  };
+  await page.mouse.move(0,0);
+  await assertReplyPaint(false,'rgb(245, 216, 233)');
+  await priceReply.hover();
+  await assertReplyPaint(true,'rgb(235, 197, 222)');
+  await page.mouse.move(0,0);
   await assertPaidReturnArrow(page);
   await page.setViewportSize({width:390,height:844});
   await assertPaidInlineVisit(page);

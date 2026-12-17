@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "f10ea9648f6dbfc49991590ef1af68381f409a8d",
-  "fingerprint": "b8608f0ffa131e9ec462d29221c2112ae0d539ed0882d3b2bfe53454998b5b6a",
+  "fingerprint": "ee48aa14dd0641af6e8c27ad0b4849971c71e0a78e2956157e0fb09416cef475",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Changes span the desktop sidebar, SK HOME content, campaign presentation, and related articles on blog and product routes. Use full fail-closed regression and preserve all required existing CI and form controls.",
@@ -24,7 +24,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "8c9d784101b8a9ed62a362e5b8a878d6e2f81398c650924e866631dd8f2ecf86",
+      "digest": "b4d570884f893777ec42a6a2ec31a7721e305ae6ffcc4298881ab38a03764505",
       "status": "updated",
       "evidence": "Reviewed existing SK/EN navigation, HOME section geometry, LEAD Aria/intro and product/blog related-card scenarios against the revised design. Preserve existing controls while adding checks of the requested behavior. Hosted full candidate surfaced three presentation assumptions. Targeted launcher and real mobile/desktop guide evidence used with required full rerun; form tests and security unchanged.",
       "approvedContract": "Keep links, forms and automation behavior; change the presentation and add the existing application anchor as requested.",
@@ -59,6 +59,11 @@
           "scenario": "Article stand gallery alignment and CTA hit areas",
           "before": "Guide gallery was required to start at viewport zero even after layout adds a real desktop sidebar; CTA positions sampled independently after carousel activity.",
           "after": "Guide gallery meets both edges of the actual article main, retaining mobile edge-to-edge; test both CTA targets together and preserve side-by-side overlap and in-bounds behavior."
+        },
+        {
+          "scenario": "Price launcher actual paint with and without a pointer",
+          "before": "The shared refined-bubble hover selector overrode the label but not the SVG fill. Both browsers reproduced #e8c4da against #ebc5de.",
+          "after": "Explicit pointer-off and hovered checks require the label and the attached SVG to share the exact intended palette; restore pointer outside before other interactions."
         }
       ],
       "retained": [
@@ -66,7 +71,7 @@
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Existing browser runner blocks real submission, uses clean context per route or scenario, and restores viewport and navigation state."
+        "evidence": "Existing browser runner blocks real submission, uses clean context per route or scenario, and restores viewport and navigation state. Explicitly moves the pointer out before and after the dedicated launcher hover assertion."
       }
     },
     {
