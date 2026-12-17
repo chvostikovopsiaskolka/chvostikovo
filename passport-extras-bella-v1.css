@@ -11,3 +11,8 @@
 :is([data-passport-chip-extras],[data-passport-prevention-extras]) :is(ul,p) {grid-column:1/-1;margin:0}
 :is([data-passport-chip-extras],[data-passport-prevention-extras]) p:empty {display:none}
 @media (max-width:359px){[data-passport-chip-extras]{grid-template-columns:1fr}}
+
+[data-passport-chip-extras] #passportChipStickerFile{position:absolute;width:1px;min-height:0;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:-1px;padding:0;border:0}
+[data-passport-chip-extras] .passport-chip-scan-trigger{min-height:44px;display:grid;place-items:center;align-self:end;text-align:center;border-radius:10px;border:1px solid rgb(117 54 87 / 50%);color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+[data-passport-chip-extras]:has(#passportChipStickerFile:disabled) .passport-chip-scan-trigger{opacity:.55;cursor:default}
+[data-passport-chip-extras]:has(#passportChipStickerFile:focus-visible) .passport-chip-scan-trigger{outline:2px solid currentColor;outline-offset:2px}

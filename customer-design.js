@@ -1420,6 +1420,7 @@
     void import('/passport-extras-bella-v1.mjs?v='+encodeURIComponent(APP_BUILD)).then(({mountPassportExtras})=>{
       if(!valid(dogId))return;
       mountPassportExtras({root:preventionMount,chipRoot:chipMount,dogId,request:api,isCurrent:valid,
+        scan:async photo=>(await import('/vendor/chip-scanner-v1/scanner.js')).scanChipPhoto(photo),
         locale:document.documentElement.lang,onAvailable:()=>{
           if(!valid(dogId))return;
           if(!byId('passportExtrasV1Style')){
