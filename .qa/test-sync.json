@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "063af372add64838e098ae391958601ceb13e4d3",
-  "fingerprint": "b3a2684d533d189957c6882dd538b62839d97af1e4a88eaa1a13f26150af4f5d",
+  "fingerprint": "21c2fc00117fec0e1415aa8da7fbba8f2a26fbcbc6239e50f344a8f04d70b13e",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Route-scoped visual match for the organic dog-sitting page. Keep existing forms, navigation, assistant and organic routing; retain mandatory hosted checks.",
@@ -21,7 +21,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "9074e9f0a7ef7263f4ae069b07b9a635fc036388a0fe99441eb8a44025a57e16",
+      "digest": "837b801aef3eab8572f52101c2c5325c95ab1228627df738c34afdc6f1bebba0",
       "status": "updated",
       "approvedContract": "Marek requested the HOME visual language on individual dog-sitting sections. Keep existing published route, assistant, dock, page sections, links and both form paths.",
       "securityPreserved": true,
@@ -34,6 +34,7 @@
         }
       ],
       "retained": [
+        "The desktop CTA regression waits for hydration and fonts and reacquires the live node; same pointer hover and matrix, motion media and touch bounds remain required.",
         "Consent, older page journeys and live regional/lead semantics remain in original mandatory runners.",
         "Indexability and absence of an inbound link from HOME stay unchanged."
       ],

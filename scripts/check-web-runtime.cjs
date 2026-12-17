@@ -3642,19 +3642,26 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
         await desktop.addInitScript(()=>localStorage.setItem('chvostikovo-cookies',JSON.stringify({version:'2026-10-03-v2',savedAt:new Date().toISOString(),necessary:true,functional:false,analytics:false,marketing:false})));
         const mousePage=await desktop.newPage();
         await mousePage.goto(new URL(language==='sk'?'/':'/en/dog-daycare-kosice/',base).href,{waitUntil:'domcontentloaded'});
-        const visit=mousePage.locator(`[data-home-sidebar="${language}"] [data-sidebar-visit]`);
+        const visitSelector=`[data-home-sidebar="${language}"] [data-sidebar-visit]`;
+        const visit=mousePage.locator(visitSelector);
+        // The prerendered rail can be visible before the live dock commits. Use
+        // the hydrated node and finish loading layout-affecting fonts before moving the pointer.
+        await mousePage.locator('.mobile-dock[data-hydrated="true"]').waitFor({state:'attached'});
+        await mousePage.evaluate(()=>document.fonts.ready);
         await visit.waitFor({state:'visible'});
         if(!await mousePage.evaluate(()=>matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches))
           throw Error('The desktop CTA fixture requires a real mouse hover media state');
         const weight=await visit.evaluate(button=>getComputedStyle(button).fontWeight);
         if(weight!=='700')throw Error('Desktop introductory-visit weight must be the approved 700');
         await visit.hover();
-        await mousePage.waitForFunction(button=>{
+        await mousePage.waitForFunction(selector=>{
+          const button=document.querySelector(selector);
+          if(!button?.matches(':hover'))return false;
           const transform=getComputedStyle(button).transform;
           if(transform==='none')return false;
           const m=new DOMMatrixReadOnly(transform);
           return Math.abs(m.a-1.02)<.002&&Math.abs(m.f+1)<.06;
-        },await visit.elementHandle(),{timeout:2500});
+        },visitSelector,{timeout:2500});
         await mousePage.mouse.move(900,40);
         await mousePage.emulateMedia({reducedMotion:'reduce'});
         await visit.hover();
