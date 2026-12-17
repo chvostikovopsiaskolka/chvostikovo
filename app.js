@@ -84,8 +84,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v546';
-const APP_VERSION='2.0.219';
+const APP_BUILD='v547';
+const APP_VERSION='2.0.220';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -2154,7 +2154,38 @@ function handleVerifiedEmailReturn(){
   loading(false);
   return true;
 }
-async function init(){registerSW();if(readRememberLoginChoiceV500()==='no')$('rememberLogin').checked=false;if(handleRecoveryHash()||handleVerifiedEmailReturn()){loading(false);return}state.session=currentSession();if(state.session)await bootstrap();else{showAuth(localStorage.getItem('chvostikovo_pending_login_email')?'login':'welcome');loading(false)}}
+// The opt-in installation marker selects only the signed-out introduction.
+// It is neither an account claim nor persisted access to any pilot features.
+function bellinFirstEntryAllowed(){
+  return (navigator.standalone===true||window.matchMedia?.('(display-mode: standalone)').matches===true)&&
+    new URLSearchParams(location.search).get('bellin-start')==='1'&&!document.hidden&&navigator.onLine!==false&&
+    !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+}
+function showCustomerFirstEntry(){
+  if(!bellinFirstEntryAllowed()){loading(false);return;}
+  if(document.readyState!=='loading'){
+    if(!window.startOptInBellinEntry?.(()=>loading(false)))loading(false);
+    return;
+  }
+  // app.js precedes the design script. If that optional script is late or
+  // fails, reveal auth without waiting for the presentation.
+  const unlisten=()=>{
+    clearTimeout(watchdog);
+    document.removeEventListener('DOMContentLoaded',start);
+    document.removeEventListener('visibilitychange',visibility);
+    window.removeEventListener('offline',fallback);
+    window.removeEventListener('pagehide',fallback);
+  };
+  const fallback=()=>{unlisten();loading(false);};
+  const visibility=()=>{if(document.hidden)fallback();};
+  const start=()=>{unlisten();if(!window.startOptInBellinEntry?.(()=>loading(false)))loading(false);};
+  const watchdog=setTimeout(fallback,220);
+  document.addEventListener('DOMContentLoaded',start,{once:true});
+  document.addEventListener('visibilitychange',visibility);
+  window.addEventListener('offline',fallback,{once:true});
+  window.addEventListener('pagehide',fallback,{once:true});
+}
+async function init(){registerSW();if(readRememberLoginChoiceV500()==='no')$('rememberLogin').checked=false;if(handleRecoveryHash()||handleVerifiedEmailReturn()){loading(false);return}state.session=currentSession();if(state.session)await bootstrap();else{showAuth(localStorage.getItem('chvostikovo_pending_login_email')?'login':'welcome');showCustomerFirstEntry()}}
 $('authCreateAccountV403')?.addEventListener('click',()=>showAuth('signup'));$('authHaveAccountV403')?.addEventListener('click',()=>showAuth('login'));$('authBackV403')?.addEventListener('click',()=>showAuth($('authView').dataset.authMode==='forgot'?'login':'welcome'));
 $('showLogin').addEventListener('click',()=>showAuth('login'));$('showSignup').addEventListener('click',()=>showAuth('signup'));$('forgotPasswordBtn').addEventListener('click',()=>showAuth('forgot'));$('backToLogin').addEventListener('click',()=>showAuth('login'));
 const pendingLoginEmail=localStorage.getItem('chvostikovo_pending_login_email');if(pendingLoginEmail&&!$('loginEmail').value)$('loginEmail').value=normalizeCustomerEmailV418(pendingLoginEmail);
