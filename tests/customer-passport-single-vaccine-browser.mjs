@@ -254,7 +254,7 @@ try{
             await new Promise(resolve=>{window.__releasePassportRead=resolve;});
           }
           const outcome=opts.method==='POST'?await window.passportApiFixture(token,JSON.parse(opts.body)):await window.passportGetFixture(token);
-          return new Response(JSON.stringify(outcome.body),{status:outcome.status});
+          return new Response(JSON.stringify(outcome.body),{status:outcome.status,headers:{Date:'Thu, 17 Dec 2026 23:30:00 GMT'}});
         }
         return realFetch(url,opts);
       };
@@ -290,8 +290,14 @@ try{
     const card=type=>page.locator('[data-passport-vaccine="'+type+'"]');
     const close=()=>dialog.getByRole('button',{name:'Zavrieť'}).click();
     const file=dialog.locator('input[type=file]'),date=dialog.locator('input[type=date]');
-    const upload=dialog.getByRole('button',{name:'Nahrať a pokračovať'});
-    const save=dialog.getByRole('button',{name:'Aktualizovať očkovanie'});
+    const upload=dialog.getByRole('button',{name:/Potiahnite pre nahratie/});
+    const save=dialog.getByRole('button',{name:/Potiahnite pre aktualizáciu/});
+    async function slide(control){
+      await control.scrollIntoViewIfNeeded();
+      const b=await control.boundingBox(),y=b.y+b.height/2;
+      await page.mouse.move(b.x+17,y);await page.mouse.down();
+      await page.mouse.move(b.x+b.width-18,y,{steps:10});await page.mouse.up();
+    }
     const syntheticPhoto=await page.evaluate(()=>{
       const canvas=document.createElement('canvas');
       canvas.width=600;canvas.height=960;
@@ -321,7 +327,7 @@ try{
     await page.waitForFunction(()=>typeof window.__releasePassportRead==='function');
     await page.evaluate(()=>{window.__holdPassportRead=false;window.__releasePassportRead();});
     await upload.waitFor();assert.doesNotMatch(await dialog.innerText(),/zatiaľ nie je priradený/);
-    assert.match(await dialog.innerText(),/Infekčné.*DHPPi.*L4.*nálepke/s);
+    assert.match(await dialog.innerText(),/Infekčné ochorenia.*DHPPi.*nálepke.*L4.*Samostatná L4/s);
     assert(await dialog.locator('form > img').isHidden());
     assert(!/Besnota|Kotercový kašeľ/.test(await dialog.innerText()));
     await close();
@@ -330,7 +336,14 @@ try{
     await upload.waitFor();assert.doesNotMatch(await dialog.innerText(),/zatiaľ nie je priradený/);
     assert.match(await dialog.innerText(),/Kotercový kašeľ/);
     await selectPhoto();
-    await upload.click();
+    assert(await dialog.locator('.proof-choice').evaluate(el=>{
+      const photo=el.querySelector('img').getBoundingClientRect(),badge=el.querySelector('button').getBoundingClientRect();
+      return badge.width>=44&&badge.height>=44&&Math.abs(photo.right-badge.right)<=4&&Math.abs(photo.top-badge.top)<=4;
+    }),'remove control anchored to the image');
+    await dialog.getByRole('button',{name:'Odstrániť fotografiu'}).click();
+    assert.equal(await file.evaluate(e=>e.files.length),0);
+    await selectPhoto();
+    await upload.press('Enter');
     await date.waitFor();
     await close(); // A staged upload without a submitted date never enters review.
     assert.deepEqual(await queue(),[]);
@@ -345,25 +358,28 @@ try{
     assert(await date.isHidden());
     failUpload=true;
     await selectPhoto();
-    await upload.click();
+    await upload.press('Enter');
     await dialog.getByText(/Fotografiu sa nepodarilo nahrať/).waitFor();
     assert.equal(await file.evaluate(el=>el.files.length),1);
     assert(await date.isHidden());
     assert.deepEqual(await readApproved(),original);
     assert.deepEqual(await queue(),[]);
     failUpload=false;
-    await upload.click();
+    await slide(upload);
     await date.waitFor();
     assert.deepEqual(await queue(),[],'uploaded image alone does not create a review item');
     await date.fill(renewal);
     loseSubmitResponse=true;
-    await save.click();
+    assert.equal(await dialog.locator('[data-passport-selected-photo]:visible').count(),0);
+    assert(await date.evaluate(e=>e.getBoundingClientRect().height>=44&&e.offsetWidth<=e.parentElement.querySelector('button').offsetWidth));
+    await slide(save);
     await dialog.getByText(/Návrh sa nepodarilo potvrdiť/).waitFor();
     const [draft]=await queue();
     assert.deepEqual({...draft,passport_upload_id:undefined},{dog_id:1,vaccination_type:'rabies',new_valid_until:null,passport_proposed_until:renewal,passport_upload_id:undefined});
     assert.equal(await date.inputValue(),renewal);
-    await save.click();
-    await dialog.getByRole('status').getByText(/Doklad uložený/).waitFor();
+    await save.press('Enter');
+    await dialog.getByText('Doklad skontrolujeme.',{exact:false}).waitFor();
+    assert.doesNotMatch(await dialog.innerText(),/Prijatie potvrdené|2099|Doklad uložený/,'a replay cannot establish the original submission time');
     assert.deepEqual(await queue(),[draft],'replay returns the same pending event');
     assert.deepEqual(await readApproved(),original);
     await db.query("select set_config('fixture.user_id',$1,false)",[other]);
@@ -375,10 +391,15 @@ try{
     await assert.rejects(db.query('select portal_staff_mark_vaccine_review_v234($1)',[staffRows[0].event_id]),/passport_review_fields/);
     await close();
     await card('rabies').click();
-    await dialog.getByText(/Doklad uložený.*31.*12.*2099/).waitFor();
+    await dialog.getByText(/Čaká na kontrolu.*31.*12.*2099/).waitFor();
     assert.equal(await dialog.locator('form > img').getAttribute('src'),null);
     assert.equal(await dialog.locator('fieldset:visible,progress:visible').count(),0);
     assert.equal(await card('rabies').innerText(),'Doklad uložený');
+    for(const id of ['overviewVaccine-rabies','passportVaccine-rabies']){
+      const submitted=page.locator('#'+id);
+      assert.match(await submitted.textContent(),/Čaká na kontrolu.*Navrhovaná platnosť do.*2099/s);
+      assert.equal(await submitted.locator('progress').count(),0);
+    }
 
     // A legacy bulk event with the same proposed date stays in the same queue.
     await db.query("insert into portal_vaccination_review_events_v234(dog_id,vaccination_type,new_valid_until) values (1,'rabies',$1)",[renewal]);
@@ -400,14 +421,16 @@ try{
     await card('infectious').click();
     await upload.waitFor();
     await selectPhoto();
-    await upload.click();
+    await upload.press('Enter');
     await date.waitFor();
     await date.fill(expiry);
-    await save.click();
+    await save.press('Enter');
     await dialog.getByText(/Zadajte nový dátum/).waitFor();
     await date.fill(renewal);
-    await save.click();
-    await dialog.getByRole('status').getByText(/Doklad uložený/).waitFor();
+    await save.press('Enter');
+    await dialog.getByText('Doklad skontrolujeme.',{exact:false}).waitFor();
+    assert.match(await dialog.innerText(),/Očkovanie odoslané[\s\S]*Prijatie potvrdené 18\.\s*12\.\s*2026/,'server confirmation day in Bratislava');
+    assert.doesNotMatch(await dialog.innerText(),/DHPPi|2099|Doklad uložený/);
     const pending=await queue();
     assert.deepEqual(pending.map(row=>[row.dog_id,row.vaccination_type,row.passport_proposed_until]),[
       [1,'infectious',renewal],
@@ -503,8 +526,9 @@ try{
     await dialog.locator('form > img').waitFor();
     assert.match(await dialog.locator('form > img').getAttribute('src'),/approved.png/);
     assert(await dialog.locator('form > img').evaluate(async img=>{await img.decode();return img.naturalHeight>img.naturalWidth&&getComputedStyle(img).objectFit==='contain';}));
-    assert.match(await dialog.innerText(),/2099/);assert.match(await dialog.innerText(),/L4/);
-    assert.equal(await dialog.locator('fieldset:visible,progress:visible').count(),0);
+    assert.match(await dialog.innerText(),/2099/);assert.match(await dialog.innerText(),/Zostáva/);assert.match(await dialog.innerText(),/L4/);
+    assert.equal(await dialog.locator('fieldset:visible,form > progress:visible').count(),0);
+    assert.equal(await dialog.locator('.proof-expiry progress:visible').count(),1);
     if(process.env.PASSPORT_SCREENSHOTS)await page.screenshot({path:process.env.PASSPORT_SCREENSHOTS+'/passport-customer-approved.png'});
     await close();
     await card('rabies').click();
@@ -514,16 +538,16 @@ try{
     // Same date but a new row revision invalidates approval.
     await close();
     await card('kennel_cough').click();
-    await selectPhoto();await upload.click();await date.waitFor();await date.fill(renewal);await save.click();
-    await dialog.getByRole('status').getByText(/Doklad uložený/).waitFor();
+    await selectPhoto();await upload.press('Enter');await date.waitFor();await date.fill(renewal);await save.press('Enter');
+    await dialog.getByText('Doklad skontrolujeme.',{exact:false}).waitFor();
     const staleId=(await db.query("select id from portal_vaccination_review_events_v234 where vaccination_type='kennel_cough' and passport_upload_id is not null")).rows[0].id;
     await db.query("update vaccinations set notes='synthetic revision' where dog_id=1 and vaccination_type='kennel_cough'");
     assert.match((await decision('approved',staleId)).body.error,/od odoslania zmenilo/);
     assert.equal((await decision('rejected',staleId)).status,200);
     await close();
     await card('kennel_cough').click();
-    await upload.waitFor();await selectPhoto();await upload.click();await date.waitFor();await date.fill(renewal);await save.click();
-    await dialog.getByRole('status').getByText(/Doklad uložený/).waitFor();
+    await upload.waitFor();await selectPhoto();await upload.press('Enter');await date.waitFor();await date.fill(renewal);await save.press('Enter');
+    await dialog.getByText('Doklad skontrolujeme.',{exact:false}).waitFor();
     const racingId=(await db.query("select id from portal_vaccination_review_events_v234 where vaccination_type='kennel_cough' and review_status='pending'")).rows[0].id;
     const racing=await Promise.all([decision('rejected',racingId),decision('approved',racingId)]);
     assert.deepEqual(racing.map(outcome=>outcome.status).sort(),[200,400]);

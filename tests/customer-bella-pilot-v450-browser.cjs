@@ -157,9 +157,9 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const photo=portrait.getBoundingClientRect(),data=el.getBoundingClientRect();
    const notes=el.querySelector('.passport-identity-notes'),style=getComputedStyle(el);
    return form.hasAttribute('data-passport-top-card')&&notes?.querySelectorAll('textarea').length===2&&!!img?.currentSrc&&
-     data.top>=photo.bottom&&data.top-photo.bottom<=12&&data.bottom<=identity.getBoundingClientRect().bottom+1&&
+     data.top<photo.bottom-64&&data.top>photo.top+photo.height*.54&&data.bottom<=identity.getBoundingClientRect().bottom+1&&
      style.backgroundColor==='rgb(255, 253, 253)'&&style.backdropFilter==='none';
- }),'the sharp portrait and the opaque sheet containing both notes stay together without covering the photo');
+ }),'the sharp portrait and the opaque sheet containing both notes stay together over the lower part of the portrait');
  assert(await pencil.evaluate(button=>{
    const title=button.previousElementSibling,heading=button.parentElement,photo=heading.parentElement.querySelector('.passport-photo');
    return title?.textContent==='Údaje psíka'&&button.getBoundingClientRect().left>=title.getBoundingClientRect().right
@@ -315,8 +315,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
   if(tone==='missing')assert.equal(await l4.locator('progress').count(),0);
   if(tone==='soon')assert.match(await l4.locator('.care-remaining').textContent(),/Zostáva:\s*(8|21|30) dní/);
   await panel.getByRole('button',{name:/Platné · Infekčné/}).click();
-  assert.equal(await page.locator('#passportVaccineDialogV503 h2').textContent(),'Infekčné');
-  if(tone==='missing')assert.match(await page.locator('#passportVaccineDialogV503 .care-info').innerText(),/DHPPi.*leptospiróza.*L4/i);
+  assert.equal(await page.locator('#passportVaccineDialogV503 h2').textContent(),'Infekčné ochorenia');
+  if(tone==='missing')assert.match(await page.locator('#passportVaccineDialogV503 .care-info').innerText(),/DHPPi.*leptospirózou.*L4.*Infekčné ochorenia\.\s+Samostatná L4 sa zadáva zvlášť\./i);
   await page.locator('#passportVaccineDialogV503 header button').click();
   await page.locator('#customerPassportBackV500').click();
  }
@@ -357,7 +357,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
        order:head.nextElementSibling===badge&&badge.nextElementSibling===el&&el.nextElementSibling===paws&&paws.nextElementSibling===usage,
        meter:fill.backgroundColor==='rgb(105, 60, 153)'&&b.color!==fill.backgroundColor,
        date:exactDate&&!!prefix&&prefix.parentElement===date&&prefix.textContent==='Využite do'&&label.color==='rgb(121, 54, 101)'&&Number(label.fontWeight)>=800,
-       perforation:p.borderTopWidth==='0px'&&cut.height==='1px'&&cut.backgroundImage.startsWith('repeating-linear-gradient')&&cut.backgroundImage.includes('rgba(0, 0, 0, 0)')
+       perforation:p.borderTopWidth==='0px'&&cut.content==='none'&&getComputedStyle(r).maskImage.includes('radial-gradient')
      };
    }
    return {
