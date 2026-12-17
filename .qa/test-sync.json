@@ -1,61 +1,69 @@
 {
   "version": 2,
-  "base": "078f940d6292e83e42dfbf640e5034224a4dd599",
-  "fingerprint": "542948102ee27ae2630c3c28677f4a7fed8070f56715e53ff2ada0a54f2a2585",
+  "base": "f10ea9648f6dbfc49991590ef1af68381f409a8d",
+  "fingerprint": "05822949650ae7893f88cc152fb8f2b959e89a6d601a3b029d06c64c3ada44e0",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared stylesheet edits scoped to product cards, Target surfaces and Stand inline input. Retain required browser and form protections and full fail-closed fallback.",
+  "scopeEvidence": "Changes span the desktop sidebar, SK HOME content, campaign presentation, and related articles on blog and product routes. Use full fail-closed regression and preserve all required existing CI and form controls.",
   "context": {
-    "source": "github-fallback",
+    "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "8720806d0fb280aa54ef1f82e2b8a02430bb5baf",
-    "route": "no_route",
-    "fallbackReason": "Used in-tree AGENTS.md release contract and current candidate assertions.",
+    "snapshotSha": "45b7754fe3c16c11696df0ccb10cfb6e299049d0",
+    "route": "WEB-CAROUSEL",
     "applied": [
       {
+        "reference": "GALLERY-04 / WEB-CAROUSEL",
+        "decision": "Reuse the existing card carousel with an opt-in single native scroll row for related content; keep HOME unchanged."
+      },
+      {
         "reference": "QA-SCOPE-01 / AGENTS.md",
-        "decision": "Preserve purchase-interest wire values, product form enablement and existing full browser/form protections."
+        "decision": "Keep exact candidate-bound review, existing browser matrix and form controls; update only assertions whose approved visual requirements changed."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "867a1af0a04162a0434fa2c553d2d7bd4dc4519d13d79d232e5560dbe1f04b13",
+      "digest": "1e7862cc1be94b271bd07360f2bef2c01b0773191b661c907610826fa07146c3",
       "status": "updated",
-      "evidence": "Chromium 320 and 390 candidate smoke verified CTA width, full photograph, 44px seamless article gap, one inset ring and focused viewport clearance.",
-      "approvedContract": "Keep existing product behavior and visible pricing while updating presentation and moving a focused Stand inline field above a shrunken viewport.",
+      "evidence": "Reviewed existing SK/EN navigation, HOME section geometry, LEAD Aria/intro and product/blog related-card scenarios against the revised design. Preserve existing controls while adding checks of the requested behavior.",
+      "approvedContract": "Keep links, forms and automation behavior; change the presentation and add the existing application anchor as requested.",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "Target CTA selections and photo framing",
-          "before": "Variant names appeared in cards and form options, and medium portrait source placed at 90%.",
-          "after": "Dimensions identify unchanged wire options, medium original reframed at 56%, CTA preserves selected size and prices."
+          "scenario": "Desktop SK/EN navigation",
+          "before": "Dark CTA label, gray active or hover row, adjacent nav groups.",
+          "after": "White CTA label on dark amber, equal translucent amber row highlight for hover/current, and separation around Mini."
         },
         {
-          "scenario": "Product CTA and mobile form keyboard",
-          "before": "Narrow action, hard section break and layered focus paint; inline height could be covered.",
-          "after": "Wide action and side lip, continuous article separation, one inset focus ring and 20px focused height clearance only during viewport shrink."
+          "scenario": "HOME care and trust",
+          "before": "Four wide desktop columns and wider safety panel; trust and inline form had no section break or direct CTA.",
+          "after": "Two equal desktop columns and a single mobile column, aligned checks, compact centered safety box, emphasized trust and accessible application anchor."
         },
         {
-          "scenario": "Target variant selection in rehabilitation article",
-          "before": "The shared form test chose the obsolete size name Stredný.",
-          "after": "Choose the visible medium variant by 30 × 15 cm and verify the same mocked submission preserves medium, source, height and type."
+          "scenario": "LEAD first visit and Aria",
+          "before": "Duplicate intro link, earlier tail placement and question presentation, older condensed About copy.",
+          "after": "Preserve conversion path and mock payload while removing duplicate link; use attached lower-corner tails, aligned reply, and reuse full canonical Slovak About copy."
+        },
+        {
+          "scenario": "Related articles on blog and product routes",
+          "before": "Desktop article top nav and desktop related grid.",
+          "after": "Shared desktop sidebar with mobile dock retained; related cards use one scrollable row, with controls and valid destinations."
         }
       ],
       "retained": [
-        "Original data keys, article destinations, gallery/autoplay, all three wizard steps, contact validation, consent, CTA handoffs, prices, variant stars and existing browser protection."
+        "SK/EN pinned navigation, focus and routes; application and contact actions; LEAD source/route order, noindex, UTM, mocked submit and interactive Aria; existing prices, SEO, articles and product form wire values."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Browser fixture uses fresh test context and blocks real submissions; synthetic visual viewport property restored after focused test."
+        "evidence": "Existing browser runner blocks real submission, uses clean context per route or scenario, and restores viewport and navigation state."
       }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "5a4547877d0f84d2e2dd266933b08180310011e7c836edd3769e29434b790935",
       "status": "current",
-      "evidence": "19 selector and exact original guard tests passed; selector unchanged."
+      "evidence": "Existing change graph is unchanged; relevant shared consumers broaden scope conservatively. Full required browser and form gates remain."
     }
   ]
 }

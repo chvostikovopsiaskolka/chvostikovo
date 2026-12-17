@@ -513,24 +513,32 @@ export function AriaLeadAssistant({
   // A single outline joins the rounded silhouette and the short mouth-side tail.
   const refinedTipX = Math.max(-20, Math.min(-6, tipX));
   const refinedTipY = Math.max(23, Math.min(sh - 23, tipY));
-  const slimPaidTail = priceOnlyLauncher;
-  const refinedTop = refinedTipY - (slimPaidTail ? 3 : 5);
+  const refinedTop = refinedTipY - 5;
   const refinedBottom = refinedTipY + 1;
   const refinedPath = [
     "M 19 .5",
     `H ${sw - 19} Q ${sw - .5} .5 ${sw - .5} 19`,
     `V ${sh - 19} Q ${sw - .5} ${sh - .5} ${sw - 19} ${sh - .5}`,
     `H 19 Q .5 ${sh - .5} .5 ${sh - 19}`,
-    ...(slimPaidTail ? [
-      `V ${refinedBottom} C -.5 ${refinedBottom + 2} -7 ${refinedBottom + 2} ${refinedTipX} ${refinedBottom + 2}`,
-      `C -6 ${refinedBottom} .5 ${refinedTop + 1} .5 ${refinedTop}`,
-    ] : [
-      `V ${refinedBottom} Q -5 ${refinedBottom + .3} ${refinedTipX} ${refinedBottom + .5}`,
-      `Q -4 ${refinedTop + 3} .5 ${refinedTop}`,
-    ]),
+    `V ${refinedBottom} Q -5 ${refinedBottom + .3} ${refinedTipX} ${refinedBottom + .5}`,
+    `Q -4 ${refinedTop + 3} .5 ${refinedTop}`,
     "V 19 Q .5 .5 19 .5 Z",
   ].join(" ");
-  const speechPath = refinedBubbles ? refinedPath : guidedChatPreview ? stablePreviewSpeechPath :
+  // The paid shell has one continuous fill and perimeter: the corner curves
+  // to the portrait instead of adding a pointer to the middle of the side.
+  const paidCornerTop = sh - 24;
+  const paidCornerBottom = sh - 1;
+  const paidCornerTipY = Math.max(sh - 14, Math.min(sh + 1, tipY));
+  const paidCornerPath = [
+    "M 23 .5",
+    `H ${sw - 23} Q ${sw - .5} .5 ${sw - .5} 23`,
+    `V ${sh - 23} Q ${sw - .5} ${sh - .5} ${sw - 23} ${sh - .5}`,
+    `H 21 Q 11 ${sh - .5} 7 ${sh - 5}`,
+    `Q -4 ${sh + 2} ${refinedTipX} ${paidCornerTipY}`,
+    `C -6 ${paidCornerTipY - 2} .5 ${sh - 14} .5 ${paidCornerTop}`,
+    "V 23 Q .5 .5 23 .5 Z",
+  ].join(" ");
+  const speechPath = priceOnlyLauncher ? paidCornerPath : refinedBubbles ? refinedPath : guidedChatPreview ? stablePreviewSpeechPath :
     sectionNavigation && !portraitOnRight ? paidLeftSpeechPath :
     rightAlignedBubble ? rightSpeechPath : leftSpeechPath;
 
@@ -682,9 +690,9 @@ export function AriaLeadAssistant({
             <div ref={speechRef} data-aria-speech data-aria-outline-ready={outlineReady}
               className={"relative isolate inline-flex min-h-[48px] w-fit max-w-[min(75vw,390px)] items-center px-3 py-2 text-forest sm:max-w-[390px]" +
                 (outlineReady || leadChat ? "" : " rounded-[16px] bg-card ring-2 ring-forest/70")}>
-              {(outlineReady || leadChat) && <svg aria-hidden="true" data-aria-initial-outline={leadChat && !outlineReady ? true : undefined} data-aria-tail={outlineReady ? true : undefined} data-tip-x={refinedBubbles ? refinedTipX : guidedChatPreview ? previewTipX : tipX} data-tip-y={refinedBubbles ? refinedTipY : guidedChatPreview ? previewTipY : sectionNavigation && !portraitOnRight ? paidTipY : tipY}
-                data-tail-base-top={refinedBubbles ? refinedTop : guidedChatPreview ? previewBaseTop : sectionNavigation && !portraitOnRight ? paidLeftBaseTop : rightAlignedBubble ? tailTopY : undefined}
-                data-tail-base-bottom={refinedBubbles ? refinedBottom : guidedChatPreview ? previewBaseBottom : sectionNavigation && !portraitOnRight ? paidLeftBaseBottom : rightAlignedBubble ? tailBottomY : undefined}
+              {(outlineReady || leadChat) && <svg aria-hidden="true" data-aria-initial-outline={leadChat && !outlineReady ? true : undefined} data-aria-tail={outlineReady ? true : undefined} data-tip-x={refinedBubbles ? refinedTipX : guidedChatPreview ? previewTipX : tipX} data-tip-y={priceOnlyLauncher ? paidCornerTipY : refinedBubbles ? refinedTipY : guidedChatPreview ? previewTipY : sectionNavigation && !portraitOnRight ? paidTipY : tipY}
+                data-tail-base-top={priceOnlyLauncher ? paidCornerTop : refinedBubbles ? refinedTop : guidedChatPreview ? previewBaseTop : sectionNavigation && !portraitOnRight ? paidLeftBaseTop : rightAlignedBubble ? tailTopY : undefined}
+                data-tail-base-bottom={priceOnlyLauncher ? paidCornerBottom : refinedBubbles ? refinedBottom : guidedChatPreview ? previewBaseBottom : sectionNavigation && !portraitOnRight ? paidLeftBaseBottom : rightAlignedBubble ? tailBottomY : undefined}
                 viewBox={`0 0 ${sw} ${sh}`} preserveAspectRatio="none"
                 className="pointer-events-none absolute inset-0 -z-10 h-full w-full overflow-visible text-forest/70">
                 {leadChat && !refinedBubbles && <defs>
@@ -713,7 +721,7 @@ export function AriaLeadAssistant({
                       <>
                         <p data-aria-bubble-greeting className="rounded-[14px_14px_14px_5px] bg-white/90 px-2 py-1.5 font-display font-medium text-[#26322b] shadow-sm">
                           {priceOnlyLauncher && <svg data-aria-greeting-tail aria-hidden="true" focusable="false" viewBox="0 0 16 10" preserveAspectRatio="none">
-                            <path d="M16 0 C13 1 13 4 11 6 C10 7.5 9 8 8 8.5 C10.4 9.2 12.6 8.7 14 7.1 C15 6 15.6 5.2 16 4.5 Z" fill="currentColor" />
+                            <path d="M16 0 H10 C10 4 6 8 0 9 C5 10 10 9 13 7 L16 8 Z" fill="currentColor" />
                           </svg>}
                           {refinedBubbles ? <>Ahoj, <strong className="font-bold">opýtaj sa</strong> ma, čo ťa <strong className="font-bold">zaujíma o škôlke</strong>.</> :
                             <>Ahoj, volám sa <strong className="font-extrabold text-coral-dark">Aria.</strong>
@@ -723,8 +731,7 @@ export function AriaLeadAssistant({
                           <button type="button" data-aria-bubble-question="pricing" onClick={() => openChat("pricing")}
                             className="min-h-11 min-w-0 rounded-xl border border-[#b82e7f]/25 bg-white/85 px-1 py-1 text-center font-display text-[11px] font-bold leading-tight text-[#26322b] shadow-sm hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#9e336f] sm:text-xs">
                             {refinedBubbles ? <span data-aria-price-label>{ARIA_QUESTION_LABELS.pricing}{priceOnlyLauncher && <svg data-aria-price-tail aria-hidden="true" focusable="false" viewBox="0 0 16 10" preserveAspectRatio="none">
-                              <path d="M2.5 0.6 C5 1.8 6 4.2 9 6 C12 7.5 14 8 16 8.5 C12 9.5 8 9.3 5 8 C3.8 7.4 3.2 6.7 2.5 6.1 L0 5 L0 0 Z" fill="var(--paid-price-fill)" />
-                              <path d="M2.5 0.6 C5 1.8 6 4.2 9 6 C12 7.5 14 8 16 8.5 C12 9.5 8 9.3 5 8 C3.8 7.4 3.2 6.7 2.5 6.1" fill="none" stroke="var(--paid-price-outline)" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" />
+                              <path d="M0 0 H6 C6 4 10 8 16 9 C11 10 6 9 3 7 L0 8 Z" fill="var(--paid-price-fill)" />
                             </svg>}</span> : ARIA_QUESTION_LABELS.pricing}
                           </button>
                           {!priceOnlyLauncher && (!compactPricingLauncher || desktopRequirements) && (!desktopRequirements && pastLeadHero ? (

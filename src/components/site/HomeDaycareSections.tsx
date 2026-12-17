@@ -35,7 +35,7 @@ const copy = {
       ["Dohliadame na hru v skupine", <>Sme pri psíkoch a sledujeme, či si hru všetci užívajú. Keď je príliš divoká alebo vidíme napätie, <strong>včas ju prerušíme</strong>, aby neprerástla do konfliktu.</>],
       ["Venujeme sa každému psíkovi", <>Ak sa psík nechce zapojiť do spoločnej hry, <strong>dáme mu priestor</strong> a venujeme sa mu aj individuálne.</>],
       ["Sme s vami v kontakte", <>Počas dňa na vášho psíka dávame pozor. Ak sa niečo stane alebo si všimneme niečo nezvyčajné, <strong>hneď vám zavoláme</strong>.</>],
-      ["Dbáme aj na zdravie", <>Ak má váš psík <strong>alergiu, chronické ochorenie alebo iné zdravotné obmedzenie</strong>, povedzte nám o tom ešte pred prvým dňom. Zapíšeme si to do jeho preukazu, aby sme vedeli, ktoré maškrty mu môžeme ponúknuť a na čo si počas dňa dať pozor.</>],
+      ["Dbáme aj na zdravie", <>Ak má váš psík <strong>alergiu, chronické ochorenie alebo iné zdravotné obmedzenie</strong>, povedzte nám o tom ešte pred prvým dňom. Je to pre nás veľmi dôležité. <strong>Zapíšeme to do jeho preukazu</strong>, aby sme vedeli, <strong>ktoré maškrty mu môžeme ponúknuť</strong> a <strong>na čo si počas dňa dať pozor</strong>.</>],
     ],
     day: "Ako vyzerá deň v psej škôlke?",
     daySteps: [
@@ -135,7 +135,7 @@ export function HomeEnrollment({ language = "sk" }: { language?: Language }) {
 
 export function HomeDaycareCare({ language = "sk" }: { language?: Language }) {
   const t = copy[language];
-  return <section id={language === "en" ? "care" : "starostlivost"} data-home-care-points aria-labelledby="home-care-heading" className="relative scroll-mt-24 overflow-hidden py-10 sm:py-14">
+  return <section id={language === "en" ? "care" : "starostlivost"} data-home-care-points data-home-sk={language === "sk" || undefined} aria-labelledby="home-care-heading" className="relative scroll-mt-24 overflow-hidden py-10 sm:py-14">
     <SectionAmbientPaws />
     <div className="relative z-10 mx-auto max-w-5xl px-4">
       <h2 id="home-care-heading" className="section-title text-center text-3xl sm:text-4xl">{t.care}</h2>

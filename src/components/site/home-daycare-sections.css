@@ -88,8 +88,29 @@
 }
 @media (min-width:768px) {
   [data-home-care-points] .home-care-points > li { grid-template-rows:150px auto; }
+  [data-home-care-points][data-home-sk] .home-care-points > li {
+    padding-inline:clamp(.65rem,2vw,1.5rem);
+    text-align:start;
+  }
+  [data-home-care-points][data-home-sk] h3 {
+    align-items:flex-start;
+    justify-content:flex-start;
+    text-wrap:wrap;
+  }
+  [data-home-care-points][data-home-sk] li p {
+    margin-inline-start:calc(var(--daycare-check-size) + .4rem);
+  }
+  [data-home-enrollment][data-home-sk] .home-enrollment-visit > [data-home-visit-safety] {
+    grid-column:1 / -1;
+    grid-row:2;
+    justify-self:center;
+    inline-size:min(100%, 44rem);
+    text-align:center;
+  }
 }
 @media (min-width:1024px) {
   [data-home-visit-details] .home-enrollment-visit > [data-home-visit-safety] { grid-column:1 / -1; grid-row:2; }
-  [data-home-care-points] .home-care-points { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  [data-home-care-points]:not([data-home-sk]) .home-care-points { grid-template-columns:repeat(4,minmax(0,1fr)); }
 }
+
+[data-home-enrollment][data-home-sk] .home-enrollment-visit > [data-home-visit-safety] > p { margin:0; }
