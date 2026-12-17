@@ -1,7 +1,6 @@
 import { FormDialog } from "./FormDialog";
 import { FIRST_VISIT_HEADING, FIRST_VISIT_SUBHEADING, LeadStepForm } from "./LeadStepForm";
 import { LanguageSwitch } from "./LanguageSwitch";
-import { SectionAmbientPaws } from "./SectionAmbientPaws";
 import { DockContactDialog, type DockContactPanel } from "./DockContactDialog";
 import "./MobileDockHomeOrange.css";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
@@ -10,6 +9,7 @@ import * as Popover from "@radix-ui/react-popover";
 import { ArrowUp, Dog, Facebook, FilePenLine, Heart, House, Instagram, MapPin, Menu, MessageCircle, Package, Phone, ShieldCheck, Star, Tag, Users, X } from "lucide-react";
 import logo from "@/assets/logo.png";
 import sidebarLogo from "@/assets/logo-home-sidebar.svg";
+import { ChvostikovoPaw } from "./ChvostikovoPaw";
 import { PHONE_PRETTY, PHONE, INSTAGRAM, FACEBOOK, MAP_LINK } from "@/content/site";
 import { trackMarketingInteraction } from "@/lib/analytics";
 import { trackCookielessInteraction } from "@/lib/cookieless-interactions";
@@ -378,8 +378,19 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
       { href: "/stojan-na-misky-pre-psa", label: "Stojany na misky" },
       { href: "/target-na-cvicenie-pre-psov", label: "Targety na cvičenie" },
     ];
+    const groupedHome = homepage && !subpage;
+    const howIds = new Set(english ? ["en-what-is-daycare", "en-first-visit", "en-introductory-visit", "pricing", "requirements"]
+      : ["co-je-psia-skolka", "prva-navsteva", "priebeh-uvodnej-navstevy", "cennik", "podmienky"]);
+    const sidebarLinks = (rows: typeof sidebarItems) => rows.map(({id,label}) => <li key={id}>
+      <a href={homePath + "#" + id} onClick={event => go(event, homePath + "#" + id)}
+        data-sidebar-pricing={id === prices || undefined} data-sidebar-key={id === prices || id === (english ? "requirements" : "podmienky") || undefined}
+        aria-current={activeSection === id ? "location" : undefined}><span className="chv-sidebar-caption">{label}</span></a>
+    </li>);
+    const sidebarApplication = <li><button type="button" onClick={application}>{english ? "Daycare application" : "Prihláška do škôlky"}</button></li>;
+    const sidebarContact = <li><button type="button" data-sidebar-contact aria-haspopup="dialog" aria-expanded={contactPanel === "contact"}
+      onClick={event => { contactButtonRef.current = event.currentTarget; openContact(); }}>{contactLabel}</button></li>;
     return <>
-      {homeSidebar && <nav data-home-sidebar={language} aria-label={english ? "Main navigation" : "Hlavná navigácia"}>
+      {homeSidebar && <nav data-home-sidebar={language} data-home-sidebar-grouped={groupedHome || undefined} aria-label={english ? "Main navigation" : "Hlavná navigácia"}>
         {subpage ? <button type="button" className="chv-sidebar-visit" data-sidebar-visit aria-haspopup="dialog" onClick={subpage.visit}>{visitLabel}</button> : english ? <button type="button" className="chv-sidebar-visit" data-sidebar-visit aria-expanded={desktopInterestOpen}
           aria-controls={desktopInterestOpen ? "home-hero-inline-form" : undefined} onClick={() => {
             void trackCookielessInteraction("nav_click", "desktop_nav_en_first_visit_form", language);
@@ -398,18 +409,20 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
               </ul>
             </details>
           </> : <>
-          <a className="chv-sidebar-branch" data-sidebar-home href={homePath} onClick={event => go(event, homePath)}
-            aria-current={activeSection === "top" ? "location" : undefined}><span className="chv-sidebar-caption">{english ? "Dog daycare" : "Psia škôlka"}</span></a>
-          <ul className="chv-sidebar-links" data-sidebar-topics>
-            {sidebarItems.map(({id,label}) => <li key={id}>
-              <a href={homePath + "#" + id} onClick={event => go(event, homePath + "#" + id)}
-                data-sidebar-pricing={id === prices || undefined} data-sidebar-key={id === prices || id === (english ? "requirements" : "podmienky") || undefined}
-                aria-current={activeSection === id ? "location" : undefined}><span className="chv-sidebar-caption">{label}</span></a>
-            </li>)}
-            <li><button type="button" data-sidebar-contact aria-haspopup="dialog" aria-expanded={contactPanel === "contact"}
-              onClick={event => { contactButtonRef.current = event.currentTarget; openContact(); }}>{contactLabel}</button></li>
-            <li><button type="button" onClick={application}>{english ? "Daycare application" : "Prihláška do škôlky"}</button></li>
-          </ul>
+          {groupedHome ? <>
+            <h2 className="chv-sidebar-group" data-sidebar-home id="chv-sidebar-daycare">{english ? "Dog daycare" : "Psia škôlka"}</h2>
+            <ul className="chv-sidebar-links" data-sidebar-topics aria-labelledby="chv-sidebar-daycare">
+              {sidebarLinks(sidebarItems.filter(({id}) => howIds.has(id)))}{sidebarApplication}
+            </ul>
+            <h2 className="chv-sidebar-group" id="chv-sidebar-about">{english ? "Get to know us" : "Spoznajte nás"}</h2>
+            <ul className="chv-sidebar-links" data-sidebar-about aria-labelledby="chv-sidebar-about">
+              {sidebarLinks(sidebarItems.filter(({id}) => !howIds.has(id)))}{sidebarContact}
+            </ul>
+          </> : <>
+            <a className="chv-sidebar-branch" data-sidebar-home href={homePath} onClick={event => go(event, homePath)}
+              aria-current={activeSection === "top" ? "location" : undefined}><span className="chv-sidebar-caption">{english ? "Dog daycare" : "Psia škôlka"}</span></a>
+            <ul className="chv-sidebar-links" data-sidebar-topics>{sidebarLinks(sidebarItems)}{sidebarContact}{sidebarApplication}</ul>
+          </>}
           {homepage && <a className="chv-sidebar-branch" data-sidebar-puppy href={puppyHref} onClick={event => go(event, puppyHref)}>{english ? "Have a puppy?" : "Máte šteniatko?"}</a>}
           </>}
           <Popover.Root>
@@ -429,8 +442,10 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
               {sidebarProducts.map(({href,label},i) => <li key={href}><a href={href}>{english ? ["Bowl stands (SK)","Training targets (SK)"][i] : label}</a></li>)}
             </ul>
           </details> : !english && <>
-            <a className="chv-sidebar-branch" href="/produkty" onClick={event => go(event, "/produkty")}>Produkty</a>
+            {groupedHome ? <h2 className="chv-sidebar-group" id="chv-sidebar-products">Produkty</h2> :
+              <a className="chv-sidebar-branch" href="/produkty" onClick={event => go(event, "/produkty")}>Produkty</a>}
             <ul className="chv-sidebar-links" aria-label="Produkty">
+              {groupedHome && <li><a href="/produkty" onClick={event => go(event, "/produkty")}>Všetky produkty</a></li>}
               {sidebarProducts.map(({href,label}) => <li key={href}><a href={href} onClick={event => go(event, href)}>{label}</a></li>)}
             </ul>
           </>}
@@ -445,7 +460,13 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
             <img src={sidebarLogo} alt="Chvostíkovo" width={2005} height={400} />
           </a>
         </div>
-        <div data-sidebar-paws aria-hidden="true"><SectionAmbientPaws /></div>
+        <div data-sidebar-paws aria-hidden="true">
+          {["top-[8%] left-[5%] size-9 -rotate-12", "top-[24%] right-[9%] size-8 rotate-[18deg]",
+            "top-[40%] left-[46%] size-6 -rotate-[24deg]", "top-[55%] left-[10%] size-7 rotate-[26deg]",
+            "top-[66%] right-[5%] size-6 rotate-[10deg]", "bottom-[17%] right-[17%] size-9 -rotate-[18deg]",
+            "bottom-[5%] left-[39%] size-7 rotate-12"].map(paw =>
+              <ChvostikovoPaw key={paw} outline className={"absolute " + paw} />)}
+        </div>
       </nav>}
       <DialogPrimitive.Root open={menuOpen} onOpenChange={(open) => {
         if (open) navigatingRef.current = false;

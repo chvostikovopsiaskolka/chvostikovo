@@ -51,6 +51,7 @@ export function AriaLeadAssistant({
   desktopRequirements = false,
   priceOnlyLauncher = false,
   minimizeOutsideHero = false,
+  useHomeLauncher = false,
   useRefinedBubbles = false,
   hidePuppyQuestion = false,
   portraitSrc = ARIA_HEAD_DATA_URI,
@@ -80,6 +81,7 @@ export function AriaLeadAssistant({
   /** Keep the greeting with exactly one external question; the full chat remains available. */
   priceOnlyLauncher?: boolean;
   minimizeOutsideHero?: boolean;
+  useHomeLauncher?: boolean;
   /** Reuse the approved speech design without changing when the launcher is shown. */
   useRefinedBubbles?: boolean;
   /** Puppy landing already has the single eligibility checker in its Hero. */
@@ -100,7 +102,7 @@ export function AriaLeadAssistant({
   const stageRef = useRef<"intro" | "puppy" | "contact">("intro");
   const [panel, setPanel] = useState<Panel>(null);
   const [chatOpen, setChatOpen] = useState(false);
-  const unifiedLauncher = trackingPrefix === "lead_landing_aria";
+  const unifiedLauncher = useHomeLauncher || trackingPrefix === "lead_landing_aria";
   const [launcherHydrated, setLauncherHydrated] = useState(false);
   useEffect(() => { if (unifiedLauncher) setLauncherHydrated(true); }, [unifiedLauncher]);
   // Paint the public welcome on the server, but only expose its action once
@@ -134,6 +136,14 @@ export function AriaLeadAssistant({
   useEffect(() => {
     if (!leadChat || (compactPricingLauncher && !minimizeOutsideHero) || hidden) return;
     const hero = document.querySelector<HTMLElement>("main > section.hero-safe-top");
+    if (useHomeLauncher) {
+      // Puppy uses the same fixed scroll threshold as HOME, not the paid
+      // landing's optional Hero/enquiry geometry.
+      const read = () => setPastScrollStart(window.scrollY > 50);
+      read();
+      window.addEventListener("scroll", read, { passive: true });
+      return () => window.removeEventListener("scroll", read);
+    }
     if (!hero) return;
     // A standalone visit form later on the page must not extend the Hero launcher zone.
     const paidForm = minimizeOutsideHero
@@ -168,11 +178,11 @@ export function AriaLeadAssistant({
       window.visualViewport?.removeEventListener("resize", schedule);
       cancelAnimationFrame(frame);
     };
-  }, [leadChat, compactPricingLauncher, hidden, minimizeOutsideHero, unifiedLauncher]);
+  }, [leadChat, compactPricingLauncher, hidden, minimizeOutsideHero, unifiedLauncher, useHomeLauncher]);
 
   useEffect(() => {
     if (!minimizeOutsideHero || hidden) return;
-    const smallScreen = window.matchMedia("(max-width: 639px)");
+    const smallScreen = window.matchMedia(useHomeLauncher ? "(max-width: 1023px)" : "(max-width: 639px)");
     const viewport = window.visualViewport;
     let frame = 0;
     const measure = () => {
@@ -206,7 +216,7 @@ export function AriaLeadAssistant({
       smallScreen.removeEventListener("change", schedule);
       cancelAnimationFrame(frame);
     };
-  }, [minimizeOutsideHero, hidden, chatOpen]);
+  }, [minimizeOutsideHero, hidden, chatOpen, useHomeLauncher]);
 
   const speechRef = useRef<HTMLDivElement>(null);
   const portraitRef = useRef<HTMLImageElement>(null);
@@ -560,7 +570,7 @@ export function AriaLeadAssistant({
   if (hidden) return null;
 
   return (
-    <aside ref={assistantRef} data-aria-mobile-minimized={minimized || undefined} data-aria-launcher-suppressed={launcherSuppressed || undefined} inert={launcherSuppressed} aria-hidden={launcherSuppressed || undefined} aria-label="Aria – sprievodkyňa Chvostíkovom" data-aria-guide data-public-aria-launcher={unifiedLauncher || undefined} data-public-aria-ready={unifiedLauncher ? launcherHydrated : undefined} data-aria-price-only-launcher={priceOnlyLauncher || undefined} data-aria-refined-bubbles={refinedBubbles || undefined} data-aria-lead-chat={leadChat || undefined} data-aria-compact-pricing={compactPricingLauncher || undefined} data-aria-test-motion={testMotion ? motion.phase : undefined} data-aria-controls-blocked={testMotion && motion.blocked || undefined} data-aria-motion-ready={testMotion ? motion.ready : undefined} data-intro={stage === "intro" ? "true" : "false"} data-aria-stage={stage}
+    <aside ref={assistantRef} data-aria-mobile-minimized={minimized || undefined} data-aria-launcher-suppressed={launcherSuppressed || undefined} inert={launcherSuppressed} aria-hidden={launcherSuppressed || undefined} aria-label="Aria – sprievodkyňa Chvostíkovom" data-aria-guide data-home-public-aria={useHomeLauncher || undefined} data-puppy-aria-parity={useHomeLauncher || undefined} data-public-aria-launcher={unifiedLauncher || undefined} data-public-aria-ready={unifiedLauncher ? launcherHydrated : undefined} data-aria-price-only-launcher={priceOnlyLauncher || undefined} data-aria-refined-bubbles={refinedBubbles || undefined} data-aria-lead-chat={leadChat || undefined} data-aria-compact-pricing={compactPricingLauncher || undefined} data-aria-test-motion={testMotion ? motion.phase : undefined} data-aria-controls-blocked={testMotion && motion.blocked || undefined} data-aria-motion-ready={testMotion ? motion.ready : undefined} data-intro={stage === "intro" ? "true" : "false"} data-aria-stage={stage}
       className="pointer-events-none fixed inset-x-0 bottom-[max(94px,calc(env(safe-area-inset-bottom)+78px))] z-40 px-2 sm:bottom-4 sm:px-4">
       <div className="pointer-events-none relative mx-auto w-full max-w-[690px] pb-0">
         {panel && (
@@ -876,7 +886,7 @@ export function AriaLeadAssistant({
         {(guidedChatPreview || leadChat) && (chatActivated || leadChat) && (
           <AriaChatBoundary open={chatOpen} onClose={closeTrackedChat}>
             <Suspense fallback={null}>
-              <AriaGuidedChat open={chatOpen} publicPanel={unifiedLauncher ? "campaign" : undefined} initialQuestionId={requestedChatQuestion} dockless={leadChat} compactGreeting={refinedBubbles} refinedBubbles={refinedBubbles} briskTyping={compactPricingLauncher} portraitSrc={portraitSrc} hidePuppyQuestion={hidePuppyQuestion}
+              <AriaGuidedChat open={chatOpen} publicPanel={useHomeLauncher ? "home" : unifiedLauncher ? "campaign" : undefined} initialQuestionId={requestedChatQuestion} dockless={leadChat} compactGreeting={refinedBubbles} refinedBubbles={refinedBubbles} briskTyping={compactPricingLauncher} portraitSrc={portraitSrc} hidePuppyQuestion={hidePuppyQuestion}
                 trackingPrefix={trackingPrefix === "lead_landing_aria" ? "lead_landing_aria_chat" : hidePuppyQuestion ? trackingPrefix + "_chat" : "aria_preview_v3_chat"}
                 formPrefix={trackingPrefix === "lead_landing_aria" ? "lead_landing_aria_chat" : hidePuppyQuestion ? trackingPrefix + "_chat" : "aria_preview_chat"}
                 onClose={closeTrackedChat} />

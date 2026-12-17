@@ -41,7 +41,7 @@ function makeHomeQuestions(language: "sk" | "en"): AriaChatQuestion[] {
 }
 const homeQuestions = { sk: makeHomeQuestions("sk"), en: makeHomeQuestions("en") };
 
-export function HomeAria({ language = "sk", trackingPrefix }: { language?: "sk" | "en"; trackingPrefix?: string }) {
+export function HomeAria({ language = "sk", trackingPrefix, usePublicPanel = language === "sk" }: { language?: "sk" | "en"; trackingPrefix?: string; usePublicPanel?: boolean }) {
   const en = language === "en";
   const [open, setOpen] = useState(false);
   const [engaged, setEngaged] = useState(false);
@@ -61,7 +61,7 @@ export function HomeAria({ language = "sk", trackingPrefix }: { language?: "sk" 
     return () => window.removeEventListener("scroll", read);
   }, []);
   function show(button: HTMLButtonElement) {
-    if (!en) invoking.current = button;
+    if (usePublicPanel) invoking.current = button;
     void trackCookielessInteraction("explore_daycare", prefix + "_launcher_open", language);
     setEngaged(true);
     setOpen(true);
@@ -76,7 +76,7 @@ export function HomeAria({ language = "sk", trackingPrefix }: { language?: "sk" 
   }
   function preload() { void loadAriaChat().catch(() => {}); }
   return <>
-    <div data-home-aria data-home-public-aria={!en || undefined} data-home-aria-ready={hydrated || undefined} data-home-aria-scrolled={pastTop || undefined} data-home-aria-minimized={!open && (pastTop || chatDismissed) || undefined}>
+    <div data-home-aria data-home-public-aria={usePublicPanel || undefined} data-home-aria-ready={hydrated || undefined} data-home-aria-scrolled={pastTop || undefined} data-home-aria-minimized={!open && (pastTop || chatDismissed) || undefined}>
       <button ref={trigger} className="home-aria-head" type="button" aria-label={en ? "Ask Aria" : "Opýtajte sa Arie"} aria-haspopup="dialog" aria-expanded={open} onPointerEnter={preload} onFocus={preload} onClick={event => show(event.currentTarget)}>
         <img src={portrait} width="88" height="88" alt="" />
         <AriaChatBadge />
@@ -91,7 +91,7 @@ export function HomeAria({ language = "sk", trackingPrefix }: { language?: "sk" 
       <Suspense fallback={null}>
         <AriaGuidedChat home={{ language, questions: homeQuestions[language] }} open={open}
           onClose={close} initialQuestionId={null} trackingPrefix={prefix} formPrefix={prefix}
-          portraitSrc={portrait} publicPanel={en ? undefined : "home"} refinedBubbles briskTyping />
+          portraitSrc={portrait} publicPanel={usePublicPanel ? "home" : undefined} refinedBubbles briskTyping />
       </Suspense>
     </AriaChatBoundary>}
   </>;

@@ -122,7 +122,7 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
   const [answered, setAnswered] = useState<string[]>([]);
   const [typingId, setTypingId] = useState<number | null>(null);
   const [typedLength, setTypedLength] = useState(0);
-  const introText = publicPanel ? PUBLIC_ARIA_GREETING : home ? t("Ahoj, čo ťa zaujíma?", "Hi, what would you like to know?") : compactGreeting ? PAID_ARIA_GREETING : dockless ? "Ahoj, volám sa Aria. Čo ťa zaujíma o našej škôlke?" : "Ahoj, volám sa Aria. Čo ťa zaujíma o našej škôlke? Haf! 🐾";
+  const introText = publicPanel ? t(PUBLIC_ARIA_GREETING, "Hi, I’m Aria. Do you have a question about daycare?") : home ? t("Ahoj, čo ťa zaujíma?", "Hi, what would you like to know?") : compactGreeting ? PAID_ARIA_GREETING : dockless ? "Ahoj, volám sa Aria. Čo ťa zaujíma o našej škôlke?" : "Ahoj, volám sa Aria. Čo ťa zaujíma o našej škôlke? Haf! 🐾";
   const introStarted = useRef(false);
   const [introLength, setIntroLength] = useState(0);
   const [introComposing, setIntroComposing] = useState(true);
