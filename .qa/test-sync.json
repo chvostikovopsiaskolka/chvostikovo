@@ -1,57 +1,57 @@
 {
   "version": 2,
-  "base": "4c8fd29998005f559cc578093bb830592a58abc2",
-  "fingerprint": "cdfd982abf999855e3cce7b6a256e6e81a76648a6b4f2d6d75c6e93832cbb727",
+  "base": "ca853276cf63033e229053745923f1ecd6923eff",
+  "fingerprint": "654e2f87637ace385ef803cabec28f9f8a5cc25fba6bbe634a4e400d56b593f3",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Local route plus shared navigation and Aria consumed by this route; retain complete mandatory browser, SEO and form regressions.",
+  "scopeEvidence": "Changes span the shared public navigation and guided assistant on HOME and organic subpages. Retain the full mandatory browser, application, inquiry, content, SEO and tracking regressions.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
     "snapshotSha": "1342284e105701b3ced5e4180dda028a12c87941",
     "route": "no_route",
-    "fallbackReason": "Hive Mind no_route; canonical QA and verified shared shell from #831.",
+    "fallbackReason": "Hive Mind no_route on public web work, use the canonical QA and release contract plus verified HOME reference.",
     "applied": [
       {
-        "reference": "QA-SCOPE-01 / public site UI controls and #831",
-        "decision": "Use the verified shared subpage navigation and public Aria; keep this organic entry out of the homepage navigation."
+        "reference": "QA-SCOPE-01 / public website / verified HOME Aria and navigation",
+        "decision": "Reuse launcher and FAQ patterns, adapt only the routes and one-row controls requested, retain check coverage and existing link destination and form behaviors."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "ef8cf3fbb8f76194bd38020de888f04004f5e158771e2b96da2c296270234ab7",
+      "digest": "ed163d4f31efdd0d6c47fdf62e60283c3e785584c43f29852904db4f7428f184",
       "status": "updated",
-      "evidence": "Browser assertion directly exercises both viewport variants, local navigation, and open and close of Aria; leave the unrelated existing suite intact.",
-      "approvedContract": "One responsive navigation with local sections and a return to the homepage, visible guided Aria, existing forms, indexable organic route, no homepage entry.",
+      "approvedContract": "Keep links/CTA and language distinct; approved static HOME sidebar group labels, smaller paw decoration, fixed dock height and rounded/clipped Aria parity on puppy. Keep organic dog-sitting separate and do not touch paid or app flows.",
       "securityPreserved": true,
+      "evidence": "Live interactions assert scroll-active height, navigation, modal replacement, size, Escape, tab-local links, localized puppy FAQ and meaningful heading/outline fidelity.",
       "assertions": [
         {
-          "scenario": "Dog-sitting route navigation and Aria on mobile and desktop",
-          "before": "Separate generic header and mobile menu; no Aria; existing inline inquiry and hero checks.",
-          "after": "Require the single responsive sidebar/dock, local pricing link, mobile homepage return, real Aria launcher and question, and retained inline inquiry."
+          "scenario": "Home section grouping and mobile dock stability",
+          "before": "Homepage sidebar treated headings as links and grouped all sections in one block; active dock wrapping and outlines could change geometry.",
+          "after": "Require the approved group headings to be static and plum, shortcuts to remain interactive and plum, ordered hrefs intact and selected compact bar geometrically stable."
         },
         {
-          "scenario": "Fresh dog-sitting mobile inquiry",
-          "before": "The fresh fixture assumes the retired generic dock Apply button opens the enquiry modal.",
-          "after": "Require the real Hero enquiry link to reveal the inline form without a modal, then run unchanged progression, layout and Escape checks on the existing pricing enquiry modal."
+          "scenario": "Slovak and English puppy guided launcher",
+          "before": "Standing SK dual bubble with an outside pricing shortcut, and EN lacked the shared compact public panel.",
+          "after": "Verify initial rounded greeting, badge on mobile scroll, preserved FAQ inside the panel, no duplicate launcher while open and Escape restoration."
         }
       ],
       "retained": [
-        "Paid navigation, traffic attribution, puppy controls, SEO, inquiry flow and homepage remain separate and unchanged.",
-        "Retain the existing 8 px mobile edge and the exact geometry test; update the route-only static contract to enforce one navigation with real anchors and the same enquiry."
+        "Consent, older page journeys and live regional/lead semantics remain in their original mandatory runners.",
+        "Verify the phone, owner contact, product paths, homepage return, pricing, loading, keyboard and all forms independently."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Separate context blocks external requests and all non-GET/HEAD methods; no real form submission."
+        "evidence": "Isolated browser context and blocked outbound/mutating requests for the new geometry checks. Preserve intercepted existing fixture-level checks."
       }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "5a4547877d0f84d2e2dd266933b08180310011e7c836edd3769e29434b790935",
       "status": "current",
-      "evidence": "Existing impact and mandatory browser selection contracts retained without changes."
+      "evidence": "Existing impact and mandatory browser routing remain checked without weakening scope."
     }
   ]
 }

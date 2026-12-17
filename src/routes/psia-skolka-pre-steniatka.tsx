@@ -239,11 +239,13 @@ export function PuppyDaycarePage({ language = "sk" }: { language?: "sk" | "en" }
         heading:t("Škôlka pre šteniatka","Puppy daycare"), path:PUPPY_PATHS[language],
         sections:puppyNavigation, languagePaths:PUPPY_PATHS, visit:()=>openForm("puppy_landing_sidebar_visit"),
       }} />
-      {en ? (!formOpen && <HomeAria language="en" trackingPrefix="puppy_landing_en_aria" />) : <AriaLeadAssistant
+      {en ? (!formOpen && <HomeAria language="en" trackingPrefix="puppy_landing_en_aria" usePublicPanel />) : <AriaLeadAssistant
         trackingPrefix="puppy_landing_aria"
         requirementsSectionId="puppy-first-visit"
         leadChat
         compactPricingLauncher
+        useHomeLauncher
+        minimizeOutsideHero
         useRefinedBubbles
         sectionNavigation
         portraitSrc={leadAriaHead}
