@@ -1850,7 +1850,7 @@ async function verifyBellinStartup(page,engine,width){
      assert.equal(await tracks.locator('svg').count(),24);
      for(const lane of ['up','down'])assert.equal(await tracks.locator('svg[data-lane='+lane+']').count(),12);
      assert.equal(await tracks.locator('svg').first().evaluate(el=>getComputedStyle(el).animationName==='none'),mode==='reduced');
-     assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'),'#502c51');
+     assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'),'#502861');
      if(process.env.BELLA_REVIEW_DIR&&width===390&&engine===webkit&&mode==='ready'){
        await page.locator('.bellin-mark img').evaluate(img=>img.decode());
        await page.screenshot({path:process.env.BELLA_REVIEW_DIR+'/start-motion.png'});
@@ -1862,6 +1862,6 @@ async function verifyBellinStartup(page,engine,width){
    await page.locator(['ready','reduced'].includes(mode)?'#appView #bookingTab':mode==='login'?'#authView':'#startupRecoveryV359').waitFor({timeout:6000});
    await page.locator('#loading').waitFor({state:'hidden',timeout:4500});
    assert.equal(await page.locator('.bellin-intro').count(),0);
-   assert.notEqual(await page.locator('meta[name=theme-color]').getAttribute('content'),'#502c51');
+   assert.notEqual(await page.locator('meta[name=theme-color]').getAttribute('content'),'#502861');
  }
 }
