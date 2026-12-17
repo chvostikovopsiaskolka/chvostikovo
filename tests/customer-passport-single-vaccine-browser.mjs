@@ -243,7 +243,7 @@ try{
       state.session={...state.session,user:{id:owner},access_token:'fixture-owner'};
       state.data.passport_vaccine_pilot_dog_id=1;
       state.data.dogs[0].name='Synthetic Dog';
-      bratislavaToday=()=> '2097-12-20';
+      bratislavaToday=()=> '2097-12-18'; // Expiry on 2098-01-01 is exactly D14 (Bratislava date).
       state.data.vaccinations.forEach(v=>{v.valid_until=expiry;});
       state.data.vaccinations.push({dog_id:1,vaccination_type:'lepto_l4',valid_until:'2097-01-01'});
       const realFetch=window.fetch;
@@ -313,6 +313,7 @@ try{
     assert.equal(await dialog.locator('form').count(),0);
     await close();
     await page.evaluate(()=>{window.__holdPassportRead=true;});
+    assert.match(await card('infectious').innerText(),/Aktualizovať/,'D14 opens the existing upload flow');
     await card('infectious').click();
     await dialog.locator('.proof-placeholder[aria-busy=true]').waitFor();assert.doesNotMatch(await dialog.innerText(),/Načítavam doklad/);
     assert(await upload.isHidden());

@@ -84,8 +84,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v545';
-const APP_VERSION='2.0.218';
+const APP_BUILD='v546';
+const APP_VERSION='2.0.219';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -3305,16 +3305,16 @@ function customerLegalDateTime(value){
     const open=today>unlock||(today===unlock&&clock.minutes>=1200);
     return new Date(Date.UTC(y,m+(open?1:0),0,12)).toISOString().slice(0,10);
   }
-  function calendarRowsV438(days,today){
+  function calendarRowsV438(days,today,splitMonths=false){
     const current=smartMondayV199(today),next=smartShiftV199(current,7),groups=new Map();
     for(const day of days){
-      const monday=smartMondayV199(day.date),key=monday;
+      const monday=smartMondayV199(day.date),month=day.date.slice(0,7),key=splitMonths?month+'|'+monday:monday;
       if(!groups.has(key))groups.set(key,{month:day.date.slice(0,7),monday,weekEnd:smartShiftV199(monday,6),kind:monday===current?'current':monday===next?'next':'later',days:[]});
       const row=groups.get(key);row.days.push(day);
       // A crossing row belongs to the month of its majority weekday (Wednesday).
       // Thus 30.11.–4.12. is December, and 28.12.–1.1. stays December.
       const middle=smartShiftV199(monday,2).slice(0,7);
-      row.month=row.days.some(d=>d.date.slice(0,7)===middle)?middle:day.date.slice(0,7);
+      if(!splitMonths)row.month=row.days.some(d=>d.date.slice(0,7)===middle)?middle:month;
     }
     const seen=new Set();return [...groups.values()].map(row=>{const first=!seen.has(row.kind);seen.add(row.kind);return {...row,firstForKind:first};});
   }
@@ -3349,7 +3349,7 @@ function customerLegalDateTime(value){
       if(section)section.append(node);
     }
     const en=document.documentElement.lang==='en';
-    if(preview.length){
+    if(preview.length&&(!root.closest('[data-bellin-inline]')||!bellinBookingPreview()||!sections.some(pane=>pane.dataset.month==='2027-01'))){
       const pane=document.createElement('section');pane.className='calendar-month-pane-v445 calendar-opening-preview-v445';pane.dataset.month='2027-01';
       const title=document.createElement('h3');title.className='calendar-month-v438';title.textContent=calendarMonthNameV438(pane.dataset.month);pane.append(title);
       const note=document.createElement('p');note.className='calendar-preview-note-v445';note.textContent=en?'Booking opens later.':'Rezervácie budú sprístupnené neskôr.';pane.append(note);
@@ -3805,8 +3805,8 @@ function customerLegalDateTime(value){
     return [...listed.values()].sort((a,b)=>a.date.localeCompare(b.date));
   }
   function pickerVisibleCalendarRowsV545(days,clock,inline){
-    const rows=calendarRowsV438(pickerDisplayedDays(days,clock),clock.date);
     const bellinInline=inline&&bellinBookingPreview();
+    const rows=calendarRowsV438(pickerDisplayedDays(days,clock),clock.date,bellinInline);
     return {allRows:rows,rows:bellinInline?rows.filter(row=>row.days.some(day=>day.date>clock.date)):rows,bellinInline};
   }
   let pickerCutoffTimerV442=null;
@@ -3859,9 +3859,10 @@ function customerLegalDateTime(value){
     const {allRows,rows,bellinInline}=pickerVisibleCalendarRowsV545(days,clock,$('bookingPickerV37').hasAttribute('data-bellin-inline'));
     const thisMonth=today.slice(0,7);
     const expiredWeeks=allRows.filter(row=>row.month===thisMonth&&row.days.every(day=>day.date<=today)).length;
-    const nextMonthHasDates=rows.some(row=>row.month>thisMonth&&row.days.some(day=>day.date>today));
+    const openingPreview=calendarOpeningPreviewV445(today,clock,state.data?.availability);
+    const nextMonthHasDates=openingPreview.length>0||rows.some(row=>row.month>thisMonth&&row.days.some(day=>day.date>today));
     const showMonthHint=bellinInline&&expiredWeeks>=2&&nextMonthHasDates;
-    const monthHint=()=>'<aside class="bellin-calendar-swipe-hint" data-bellin-month-hint><img src="customer-aria-welcome-v478.webp" alt="" width="25" height="25"><span>'+esc(document.documentElement.lang==='en'?'Swipe left for next month.':'Potiahni doľava na ďalší mesiac.')+'</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H4m0 0 2-2M4 3l2 2m4 0h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm3 13h2"/></svg></aside>';
+    const monthHint=()=>'<aside class="bellin-calendar-swipe-hint" data-bellin-month-hint><img src="customer-aria-welcome-v478.webp" alt="" width="64" height="64"><span>'+ (document.documentElement.lang==='en'?'Swipe left<br>to see the next month':'Potiahnite doľava<br>pre zobrazenie ďalšieho mesiaca')+'</span></aside>';
 
     let activeMonth='';
     for(const row of rows){
@@ -3888,7 +3889,7 @@ function customerLegalDateTime(value){
         return bookingDayMarkupV360(d,{selected,existing,lateContact,full,disabled,ownStatus,closed,stateText,taxiToggle,bellinTone});
       }).join('')}${Array.from({length:Math.max(0,5-(new Date(week[week.length-1].date+'T12:00:00Z').getUTCDay()))},()=>'<div class="calendar-empty-v438" aria-hidden="true"></div>').join('')}</div>${expandedTaxiDateV201&&week.some(d=>d.date===expandedTaxiDateV201)&&selectedDatesV37.has(expandedTaxiDateV201)?`<div class="booking-taxi-inline-v201" data-taxi-date="${expandedTaxiDateV201}"><p class="booking-taxi-inline-title-v201">🚕 Taxi · ${esc(skDay(expandedTaxiDateV201))} ${esc(skDate(expandedTaxiDateV201))}</p>${taxiChoicesV254(expandedTaxiDateV201)}</div>`:' '}</div></div>`);
     }
-    mountCalendarMonthsV445($('bookingPickerDaysV37'),groups,calendarOpeningPreviewV445(today,clock,state.data?.availability));
+    mountCalendarMonthsV445($('bookingPickerDaysV37'),groups,openingPreview);
     $('bookingPickerDaysV37').querySelectorAll('[data-future-toggle]').forEach(b=>b.addEventListener('click',()=>{futureWeekExpandedV235=b.getAttribute('aria-expanded')!=='true';renderPickerV37()}));
     $('bookingPickerDaysV37').querySelectorAll('.booking-day-v37:not(:disabled)').forEach(btn=>btn.addEventListener('click',async()=>{
       if(checkingRenewalV157||submittingV37)return;
