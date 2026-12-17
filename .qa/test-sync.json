@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "ca853276cf63033e229053745923f1ecd6923eff",
-  "fingerprint": "aa4ccb14db921f3da55c36b4d2b0f54c144c720af8ca3d08a4288db21c6802b4",
+  "fingerprint": "654e2f87637ace385ef803cabec28f9f8a5cc25fba6bbe634a4e400d56b593f3",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Changes span the shared public navigation and guided assistant on HOME and organic subpages. Retain the full mandatory browser, application, inquiry, content, SEO and tracking regressions.",

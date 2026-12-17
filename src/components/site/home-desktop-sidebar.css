@@ -36,7 +36,7 @@
     background: #f4dce9; color: #482039; font-size: 15px; border-radius: 6px;
   }
   [data-home-sidebar-grouped] :is([data-sidebar-puppy], [data-sidebar-mini]):is(:hover, [data-state="open"]) { background: #e9c9de; }
-  [data-home-sidebar-grouped] [data-sidebar-mini] { margin-block-end: 7px; }
+  [data-home-sidebar-grouped] [data-sidebar-mini] { margin-block-end: 8px; }
   .chv-sidebar-visit {
     display: grid; place-items: center;
     flex: none; min-height: 44px; margin-block-end: 1px; padding: 8px; border: 0;
