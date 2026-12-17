@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "4806cb9048a46a1d5f339ff021f6b3365a760dd5",
-  "fingerprint": "9e593854c072a1f9d7167764ed23dca0b4377ab227e65864c333c3e1020faa63",
+  "fingerprint": "764cc4960f9d1182ab8215b82d524689d1bbfcac2b6df7807173e3c0119cc202",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared public web Guided Chat, CSS and HOME/campaign launchers affect desktop and mobile; keep fail-closed full browser and form release checks with existing route and safety coverage.",
@@ -21,7 +21,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "e85ba40a6c839bd0a12a7b8ef889e1c0021ad78c5a455cf6af1e1314d2ce294e",
+      "digest": "87a7afa23ec9ea8947c8285b47b6ff76745d657f99dd31a5fe06acd0ec1b7b0c",
       "status": "updated",
       "approvedContract": "Marek approved unified Slovak public launchers and a compact desktop window; mobile remains a modal; no live messages.",
       "securityPreserved": true,
@@ -41,6 +41,11 @@
           "scenario": "Current scope excludes real messages",
           "before": "Existing predefined answers and contact fallback.",
           "after": "Price first and existing form remain reachable, no additional live message writer, no new network route. Verify actual form behavior as before."
+        },
+        {
+          "scenario": "Actual new launcher through the full paid conversion preflight",
+          "before": "Closed launcher renamed to welcome, while two later collapse checks still referenced undeclared greeting.",
+          "after": "Both automatic minimization and manual dismissal test the already verified new welcome locator, retaining sizing, tracking and keyboard suppression assertions."
         }
       ],
       "retained": [

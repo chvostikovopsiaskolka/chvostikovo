@@ -2913,7 +2913,7 @@ async function assertConversionPreflight(browser,engine) {
           return {inside:hero?.contains(form),heroBottom:hero?.getBoundingClientRect().bottom,formTop:rect.top,
             anchorGap:(parseFloat(getComputedStyle(form).scrollMarginTop)||0)+(parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0)};
         });
-        if(await greeting.count()||Math.abs(head.width-expandedHead.width)>1||Math.abs(head.height-expandedHead.height)>1||head.x>16||
+        if(await welcome.count()||Math.abs(head.width-expandedHead.width)>1||Math.abs(head.height-expandedHead.height)>1||head.x>16||
           !await page.locator('[data-paid-hero-inline] [data-lead-step="1"]').isVisible()||placement.inside||
           placement.heroBottom>placement.formTop+1||placement.formTop< -1||placement.formTop>placement.anchorGap+1)
           throw Error('Aria did not collapse on the jump to Monty without shrinking the portrait at '+width+': '+JSON.stringify({head,expandedHead,placement}));
@@ -2946,7 +2946,7 @@ async function assertConversionPreflight(browser,engine) {
           await chat.waitFor({state:'hidden'});
           await page.evaluate(()=>scrollTo(0,0));
           await minimized.waitFor({state:'visible'});
-          if(await greeting.count())throw Error('Aria re-expanded after a manual dismissal');
+          if(await welcome.count())throw Error('Aria re-expanded after a manual dismissal');
           for(let i=0;i<20&&!ariaEvents.some(event=>event.action==='close');i++) await page.waitForTimeout(25);
           if(ariaEvents.filter(event=>event.action==='close').length!==1)throw Error('Manual close lost its tracking');
           await page.evaluate(()=>{
