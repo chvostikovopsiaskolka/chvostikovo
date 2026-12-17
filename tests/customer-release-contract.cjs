@@ -34,3 +34,6 @@ for(const path of ['tests/customer-surface-v361.cjs','tests/customer-magnetic-bo
 }
 console.log('PASS customer release contract: current build/semver/HTML/SW/cache agree; old feature tests stay reusable');
 
+
+require('./opt-in-icon-contract.cjs')({ directory: 'install-preview', defaultManifest: 'manifest.webmanifest', appName: 'Chvostíkovo' });
+console.log('PASS opt-in icon: matching PNGs, no default-manifest change, standalone opens the existing app');
