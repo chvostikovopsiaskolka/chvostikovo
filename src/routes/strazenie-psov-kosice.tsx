@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { ArrowRight, Clock3, MapPin } from "lucide-react";
-import { Header } from "@/components/site/Header";
+import { HomeAria } from "@/components/site/HomeAria";
 import { MobileDock } from "@/components/site/MobileDock";
 import { LandingMobilePricing } from "@/components/site/LandingMobilePricing";
 import { FormDialog } from "@/components/site/FormDialog";
@@ -69,6 +69,13 @@ export const Route = createFileRoute("/strazenie-psov-kosice")({
   component: DogSittingPage,
 });
 
+const DOG_SITTING_NAV = [
+  { id: "dog-sitting-why", label: "Prečo škôlka" },
+  { id: "dog-sitting-first-visit", label: "Prvá návšteva" },
+  { id: "dog-sitting-pricing", label: "Cenník" },
+  { id: "informacie", label: "Mám záujem" },
+];
+
 const MORE_LINKS = [
   { href: "/#starostlivost", title: "Ako sa staráme o psíkov", detail: "Hry, kamaráti a oddych" },
   { href: "/#cennik", title: "Cenník škôlky", detail: "Jednorazové vstupy a permanentky" },
@@ -86,10 +93,13 @@ function DogSittingPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <Header homeSectionLinks hideMobileDock />
-      <MobileDock variant="dog-sitting" onInterestOpen={() => openInterest()} />
-      <main data-marketing-section-rhythm>
+    <div className="aria-brand-experiment min-h-screen overflow-x-clip bg-background" data-home-sidebar-layout="sk">
+      <MobileDock variant="dog-sitting" desktopHome subpage={{
+        heading: "Stráženie psíkov", path: "/strazenie-psov-kosice/",
+        sections: DOG_SITTING_NAV, visit: () => openInterest("dog_sitting_sidebar_visit"),
+      }} />
+      {!interestOpen && <HomeAria trackingPrefix="dog_sitting_aria" />}
+      <main data-marketing-section-rhythm="refined">
         <section id="top" className="hero-safe-top relative overflow-hidden pt-4 sm:pt-6 lg:pt-20">
           <PawTrailBackground landingBottomPaws />
           <div className="relative z-10 mx-auto grid min-w-0 grid-cols-[minmax(0,1fr)] max-w-6xl items-center gap-5 px-4 py-4 sm:gap-7 sm:py-5 lg:min-h-[510px] lg:grid-cols-[1.08fr_0.92fr] lg:gap-8 lg:py-3">
@@ -98,7 +108,7 @@ function DogSittingPage() {
                 Denná starostlivosť o stredných a veľkých psíkov
               </p>
               <h1 className="mt-3 text-[38px] sm:text-[46px] lg:text-[clamp(2.75rem,4.2vw,3.5rem)] leading-[1.12] tracking-[-0.035em] text-forest">
-                Stráženie psov <span className="block text-coral-dark">v Košiciach</span>
+                Denné stráženie psov <span className="block text-coral-dark">v Košiciach</span>
               </h1>
               <p className="mx-auto mt-3 max-w-xl text-base leading-relaxed text-forest/85 sm:text-lg lg:mx-0">
                 Kým ste v práci, váš psík si v našej dennej škôlke užije pohyb,
@@ -121,12 +131,12 @@ function DogSittingPage() {
                 >
                   Mám záujem
                 </a>
-                <a href="/#starostlivost" className="hero-cta-secondary">
+                <a href="#dog-sitting-why" className="hero-cta-secondary">
                   <span>Viac o škôlke</span>
                   <ArrowRight className="hero-cta-icon" aria-hidden="true" />
                 </a>
               </div>
-              <a href="/#starostlivost" className="hero-cta-primary hero-cta-desktop-only mt-5 w-full max-w-[440px] gap-2">
+              <a href="#dog-sitting-why" className="hero-cta-primary hero-cta-desktop-only mt-5 w-full max-w-[440px] gap-2">
                 Viac o škôlke
                 <ArrowRight className="size-4" aria-hidden="true" />
               </a>
@@ -154,13 +164,20 @@ function DogSittingPage() {
           <SectionAmbientPaws />
           <div className="relative z-10 mx-auto max-w-5xl px-4 text-center">
             <h2 className="section-title text-3xl sm:text-4xl">
-              Jeden deň v škôlke. Veľa radosti pre psíka.
+              Prečo si vybrať psiu škôlku namiesto stráženia na súkromí?
             </h2>
-            <p id="dog-sitting-first-visit" className="mx-auto mt-3 max-w-2xl scroll-mt-4 leading-relaxed text-forest/80">
-              Stráženie psov je u nás denná psia škôlka – bezpečný priestor
-              na hry, socializáciu a oddych. Nových psíkov najprv spoznáme
-              na úvodnej návšteve.
+            <p className="mx-auto mt-3 max-w-2xl leading-relaxed text-forest/80">
+              U nás psík nestrávi deň len čakaním, kým sa vrátite z práce. Má spoločnosť psích kamošov,
+              vlastný výbeh a počas dňa sme pri ňom. Vidíme, kedy si hru užíva a kedy už potrebuje pauzu.
+              Podľa toho striedame pohyb a oddych.
             </p>
+            <div id="dog-sitting-first-visit" className="mx-auto mt-7 max-w-2xl scroll-mt-4">
+              <h3 className="font-display text-xl font-bold text-forest">Ako prebieha prvá návšteva?</h3>
+              <p className="mt-2 leading-relaxed text-forest/80">
+                Najprv vás pozveme na bezplatnú úvodnú návštevu. Spoznáme vášho psíka, ukážeme vám priestory
+                a pri zoznamovaní sledujeme, ako reaguje na prostredie a ostatných psíkov.
+              </p>
+            </div>
             <div className="mt-7 grid gap-3 text-left sm:grid-cols-3">
               {MORE_LINKS.map((link) => (
                 <a
