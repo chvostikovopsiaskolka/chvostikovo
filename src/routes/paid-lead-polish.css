@@ -173,65 +173,85 @@ body:has([data-paid-campaign-v2]) [data-aria-chat-lead] [data-aria-chat-requirem
   }
 }
 
-/* Only the external paid launcher. Keep the light shell and use the shared thin conversation tails. */
+/* Keep the paid shell compact. The SVG is one opaque shape, including its
+   lower-left curve, with no overlapping translucent border. */
 [data-paid-campaign-v2] [data-aria-price-only-launcher] [data-aria-chat-trigger] img {
   filter: contrast(1.1) saturate(1.05) drop-shadow(0 5px 8px rgb(34 18 27 / 32%));
 }
-[data-paid-campaign-v2] [data-aria-price-only-launcher] [data-aria-speech] {
+[data-paid-campaign-v2].lead-brand-live [data-aria-price-only-launcher] [data-aria-message] {
+  inset-block-end: 6px;
+}
+[data-paid-campaign-v2].lead-brand-live:not([data-puppy-landing]) [data-aria-price-only-launcher] [data-aria-speech] {
+  inline-size: min(100%, 20rem); flex-basis: auto;
+  padding-inline: 14px; padding-block: 9px 5px;
   -webkit-backdrop-filter:none; backdrop-filter:none;
-  filter: drop-shadow(0 5px 9px rgb(34 18 27 / 19%));
 }
-[data-paid-campaign-v2] [data-aria-price-only-launcher] [data-aria-speech] > svg { visibility:visible; }
-[data-paid-campaign-v2] [data-aria-price-only-launcher] [data-aria-bubble-choices] { margin-top:0; }
-[data-paid-campaign-v2] [data-aria-price-only-launcher] [data-aria-price-label] {
-  --paid-price-fill:#f5d8e9; --paid-price-outline:#c6afbc;
-  min-height:36px; padding:5px 11px; background:var(--paid-price-fill); color:#41253a; font-weight:600;
-  box-shadow:inset 0 0 0 1px var(--paid-price-outline);
+[data-paid-campaign-v2] [data-aria-price-only-launcher] [data-aria-speech] > svg {
+  visibility:visible; filter: drop-shadow(0 5px 9px rgb(34 18 27 / 23%));
 }
-/* Continue each speaker’s lower outer corner into its tail.
-   The overlap bridges antialiasing without reaching the label text. */
+[data-paid-campaign-v2] [data-aria-price-only-launcher] [data-aria-bubble-choices] {
+  margin-top:0; justify-items:end;
+}
+[data-paid-campaign-v2].lead-brand-live [data-aria-price-only-launcher] [data-aria-bubble-question="pricing"]:has([data-aria-price-label]) {
+  display:flex; align-items:center; justify-content:flex-end; padding-inline:0;
+}
+/* Keep the label on the same variable as the SVG over the shared refined-bubble hover rule. */
+[data-paid-campaign-v2].lead-brand-live [data-aria-lead-chat][data-aria-price-only-launcher] [data-aria-price-label] {
+  --paid-price-fill:#f5d8e9;
+  min-height:32px; padding:4px 11px; background:var(--paid-price-fill);
+  color:#41253a; font-weight:600; box-shadow:none;
+}
+/* The opaque curves extend each speaker's lower corner, using the exact
+   same fill as their bubble through the overlap (including hover). */
 [data-paid-campaign-v2].lead-brand-live [data-aria-price-only-launcher] :is([data-aria-bubble-greeting],[data-aria-price-label]) {
-  position:relative;
+  position:relative; box-shadow:none;
 }
 [data-paid-campaign-v2].lead-brand-live [data-aria-price-only-launcher] :is([data-aria-bubble-greeting],[data-aria-price-label])::after {
   content:none;
 }
+[data-paid-campaign-v2].lead-brand-live:not([data-puppy-landing]) [data-aria-price-only-launcher] p[data-aria-bubble-greeting] {
+  padding-inline:8px; margin-inline-end:8px;
+  white-space:normal; letter-spacing:normal; overflow-wrap:break-word;
+}
 [data-paid-campaign-v2] :is([data-aria-greeting-tail],[data-aria-price-tail]) {
-  position:absolute; inline-size:12px; block-size:8px;
+  position:absolute; inline-size:15px; block-size:10px;
   inset-block-end:0; pointer-events:none; overflow:visible;
 }
-[data-paid-campaign-v2] [data-aria-greeting-tail] { inset-inline-end:calc(100% - 2px); color:#763654; }
-[data-paid-campaign-v2] [data-aria-price-tail] { inset-inline-start:calc(100% - 2px); }
-[data-paid-campaign-v2].lead-brand-live [data-aria-lead-chat][data-aria-price-only-launcher] p[data-aria-bubble-greeting] { border-end-start-radius:2px; }
-[data-paid-campaign-v2].lead-brand-live [data-aria-price-only-launcher] [data-aria-price-label] { border-end-end-radius:2px; }
-@media (max-width:1023px) {
-  [data-paid-campaign-v2].lead-brand-live [data-aria-price-only-launcher] [data-aria-bubble-question="pricing"]:has([data-aria-price-label]) {
-    padding-inline-end:7px;
-  }
-}
-[data-paid-campaign-v2] [data-aria-price-tail] path[stroke] { vector-effect:non-scaling-stroke; }
+[data-paid-campaign-v2] [data-aria-greeting-tail] { inset-inline-end:calc(100% - 5px); color:#763654; }
+[data-paid-campaign-v2] [data-aria-price-tail] { inset-inline-start:calc(100% - 5px); }
+[data-paid-campaign-v2].lead-brand-live [data-aria-lead-chat][data-aria-price-only-launcher] p[data-aria-bubble-greeting] { border-end-start-radius:3px; }
+[data-paid-campaign-v2].lead-brand-live [data-aria-price-only-launcher] [data-aria-price-label] { border-end-end-radius:3px; }
 [data-paid-campaign-v2] [data-paid-visit-safety] { margin-block-start:1rem; }
-[data-paid-campaign-v2] [data-lead-hero-pill] { box-shadow:0 2px 9px rgb(255 164 20 / 30%); }
+[data-paid-campaign-v2].lead-brand-live [data-lead-hero-pill] {
+  /* White on the previous #ffa414 was below the minimum for small text. */
+  background-color:#b45107; color:#fff; box-shadow:0 2px 9px rgb(180 81 7 / 22%);
+}
 [data-paid-campaign-v2] [data-aria-price-only-launcher] [data-aria-bubble-question="pricing"]:hover [data-aria-price-label] { --paid-price-fill:#ebc5de; }
 
-@media (min-width:1024px) {
-  [data-paid-campaign-v2] [data-aria-price-only-launcher] [data-aria-bubble-choices] {
-    justify-items:end;
-  }
-  [data-paid-campaign-v2].lead-brand-live [data-aria-price-only-launcher] [data-aria-bubble-question="pricing"]:has([data-aria-price-label]) {
-    display:flex; align-items:center; justify-content:flex-end; padding-inline-end:6px;
-  }
-  [data-paid-campaign-v2] :is([data-aria-greeting-tail],[data-aria-price-tail]) {
-    inline-size:18px; block-size:11px;
-  }
+body:has([data-paid-campaign-v2]) [data-aria-chat-lead][data-aria-refined-bubbles] :is([data-aria-intro-bubble],[data-aria-chat-turn="aria"] > [data-aria-turn-bubble]) {
+  border-end-start-radius:3px;
+}
+body:has([data-paid-campaign-v2]) [data-aria-chat-lead][data-aria-refined-bubbles] [data-aria-chat-turn="person"] > [data-aria-turn-bubble] {
+  border-end-end-radius:3px;
+}
+body:has([data-paid-campaign-v2]) [data-aria-chat-lead][data-aria-refined-bubbles] :is([data-aria-intro-bubble],[data-aria-chat-turn="aria"] > [data-aria-turn-bubble])::after {
+  inset-inline-start:-7px;
+}
+body:has([data-paid-campaign-v2]) [data-aria-chat-lead][data-aria-refined-bubbles] [data-aria-chat-turn="person"] > [data-aria-turn-bubble]::after {
+  inset-inline-end:-7px;
 }
 
-@media (max-width:767px) {
-  [data-paid-campaign-v2] [data-aria-price-only-launcher] [data-aria-chat-trigger] img {
-    filter:contrast(1.1) saturate(1.05) drop-shadow(0 6px 10px rgb(34 18 27 / 45%));
+@media (max-width:639px) {
+  [data-paid-campaign-v2].lead-brand-live:not([data-puppy-landing]) [data-aria-price-only-launcher] [data-aria-speech] {
+    inline-size:min(100%, 17rem);
   }
-  [data-paid-campaign-v2] [data-aria-price-only-launcher] [data-aria-speech] {
-    filter:drop-shadow(0 6px 11px rgb(34 18 27 / 29%));
+  [data-paid-campaign-v2].lead-brand-live [data-aria-price-only-launcher] [data-aria-message] {
+    inset-block-end: 4px;
+  }
+}
+@media (max-width:359px) {
+  [data-paid-campaign-v2].lead-brand-live:not([data-puppy-landing]) [data-aria-price-only-launcher] [data-aria-speech] {
+    padding-inline:12px;
   }
 }
 

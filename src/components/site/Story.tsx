@@ -213,8 +213,8 @@ export function FriendshipApplication({ language = "sk" }: { language?: "sk" | "
     <section id="psie-priatelstva" className="relative bg-card pb-10 sm:pb-12">
       <SectionAmbientPaws />
       <div className="relative z-10 mx-auto max-w-6xl px-4">
-        <FriendshipFeature embedded applicationMode language={language} />
-        <div data-home-friendship-form className="form-liquid-surface mx-auto mt-6 w-full max-w-4xl rounded-3xl bg-card p-4 shadow-card sm:p-6 lg:max-w-3xl lg:p-8">
+        <FriendshipFeature embedded applicationMode language={language} {...(language === "sk" ? { applicationHref: "#prihlaska-do-skolky" } : {})} />
+        <div id={language === "sk" ? "prihlaska-do-skolky" : undefined} tabIndex={language === "sk" ? -1 : undefined} data-home-friendship-form className="scroll-mt-24 form-liquid-surface mx-auto mt-6 w-full max-w-4xl rounded-3xl bg-card p-4 shadow-card sm:p-6 lg:max-w-3xl lg:p-8">
           <h3 className="mb-5 text-center font-display text-xl font-bold text-forest sm:text-2xl">{language === "en" ? "Daycare application" : APPLICATION_TITLE}</h3>
           <LongForm collapsible language={language} onExpand={() => void trackCookielessInteraction("nav_click", "home_friendship_application", language)} />
         </div>
@@ -281,8 +281,12 @@ function OwnerTrustMark() {
 export function OwnerTrustNote({ language = "sk", campaign = false }: { language?: "sk" | "en"; campaign?: boolean }) {
   return <p data-home-owner-trust={!campaign || undefined} data-lead-owner-trust={campaign || undefined} className="rounded-2xl border border-[#e7c8da] bg-[#fff4f8] px-4 py-4 text-forest sm:px-6"><OwnerTrustMark />
     {language === "en" ? <><strong className="font-extrabold">We know it isn’t easy to leave your dog with someone else.</strong> We want you to head to work knowing your dog is in good hands.</> :
-      <><strong className="font-extrabold">Vieme, že zveriť svojho psíka niekomu inému nie je len tak.</strong> Chceme, aby ste od nás odchádzali do práce s pokojom a vedeli, že je oňho dobre postarané.</>}
+      <><strong className="font-extrabold">Vieme, že zveriť svojho psíka niekomu inému nie je len tak.</strong><br />Chceme, aby ste od nás <strong className="font-extrabold">odchádzali do práce</strong> s <strong className="font-extrabold">pokojom</strong> a vedeli, že je oňho <strong className="font-extrabold">dobre postarané</strong>.</>}
   </p>;
+}
+
+export function SlovakDaycareAboutCopy() {
+  return <><strong className="font-extrabold text-forest">Ahojte, sme Adriana a Marek.</strong> Chvostíkovo sme otvorili, pretože máme psíkov radi a už roky s nimi pracujeme. Doma máme <strong className="font-extrabold text-forest">štyroch psíkov</strong>: dvoch írskych vlkodavov, jedného weimarského stavača a jedného ruského barzoja. Chceli sme vytvoriť <strong className="font-extrabold text-forest">miesto, kam by sme aj my s pokojom zverili vlastných psíkov</strong>. Teší nás, že sa už druhý rok môžeme starať aj o tých vašich.</>;
 }
 
 export function About({ language = "sk", homeLayout = false }: { language?: "sk" | "en"; homeLayout?: boolean }) {
@@ -326,7 +330,7 @@ export function About({ language = "sk", homeLayout = false }: { language?: "sk"
           {isEnglish ? <>
             <strong className="font-extrabold text-forest">Hi, we’re Adriana and Marek.</strong> We opened Chvostíkovo dog daycare because we love dogs and have spent years working with them. We have <strong className="font-extrabold text-forest">four dogs</strong> of our own: two Irish Wolfhounds, a Weimaraner and a Russian Borzoi. We wanted to create <strong className="font-extrabold text-forest">a place we’d trust with our own dogs</strong>. We’re now in our second year, and we’re so glad we get to look after yours too.
           </> : <>
-            <strong className="font-extrabold text-forest">Ahojte, sme Adriana a Marek.</strong> Chvostíkovo sme otvorili, pretože máme psíkov radi a už roky s nimi pracujeme. Doma máme <strong className="font-extrabold text-forest">štyroch psíkov</strong>: dvoch írskych vlkodavov, jedného weimarského stavača a jedného ruského barzoja. Chceli sme vytvoriť <strong className="font-extrabold text-forest">miesto, kam by sme aj my s pokojom zverili vlastných psíkov</strong>. Teší nás, že sa už druhý rok môžeme starať aj o tých vašich.
+            <SlovakDaycareAboutCopy />
           </>}
         </p>}
         {homeLayout && teamPhotos}

@@ -1,3 +1,4 @@
+import "@/components/site/home-desktop-sidebar.css";
 import { createFileRoute } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Contact";
@@ -26,10 +27,10 @@ export const Route = createFileRoute("/blog")({
 
 function BlogIndex() {
   return (
-    <div className="min-h-screen bg-background">
-      <Header homeSectionLinks />
+    <div data-home-sidebar-layout data-blog-sidebar-layout className="min-h-screen bg-background">
+      <Header homeSectionLinks desktopHome />
       <main>
-        <section className="bg-secondary/50 px-4 pb-12 pt-10 sm:pt-14 lg:pt-32">
+        <section className="bg-secondary/50 px-4 pb-12 pt-10 sm:pt-14">
           <div className="mx-auto max-w-6xl">
             <nav className="text-sm text-forest/70"><a href="/" className="hover:underline">Domov</a> / Užitočné informácie</nav>
             <h1 className="mt-6 font-display text-4xl text-forest sm:text-5xl">Užitočné informácie</h1>

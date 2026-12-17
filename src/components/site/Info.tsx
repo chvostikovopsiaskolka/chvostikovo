@@ -5,7 +5,7 @@ import { DantePricingCallout } from "./DantePricingCallout";
 import { EnglishInquiryForm } from "./EnglishInquiryForm";
 import { HOME_PRIMARY_FAQ_EN } from "@/content/home-faq-en";
 import { useState, type ReactNode } from "react";
-import { Syringe, PawPrint, Droplets, HeartPulse, Check, Plus, Minus, Car, CalendarDays, ArrowRight } from "lucide-react";
+import { Syringe, PawPrint, Droplets, HeartPulse, Check, Plus, Minus, Car, CalendarDays, ArrowRight, Phone } from "lucide-react";
 import { FormDialog } from "./FormDialog";
 import { HomeFaqContactForm, LongForm } from "./Forms";
 import { FIRST_VISIT_HEADING, FIRST_VISIT_SUBHEADING, LeadStepForm } from "./LeadStepForm";
@@ -64,12 +64,19 @@ function RequirementsContact({ language, source, home = false, onInterest }: { l
   const [open, setOpen] = useState(false);
   const en = language === "en";
   const interestLabel = en ? "Free first visit" : home ? "Mám záujem" : "Dohodnite si návštevu";
-  const call = <a href={`tel:${PHONE}`} onClick={() => void trackCookielessInteraction("phone_click", source + "_phone", language)} className={`inline-flex ${home ? "min-h-12" : "min-h-11"} min-w-0 items-center justify-center rounded-full border border-forest/20 bg-card px-1 text-center text-[11px] font-bold text-forest sm:text-sm`} aria-label={`${en ? "Call" : "Zavolať"} ${PHONE_PRETTY}`}>{en ? PHONE_PRETTY : "Zavolať"}</a>;
+  const call = <a href={`tel:${PHONE}`} onClick={() => void trackCookielessInteraction("phone_click", source + "_phone", language)}
+    className={home
+      ? "inline-flex min-h-12 min-w-0 items-center justify-center gap-2 rounded-full px-1 text-center text-[11px] font-bold text-forest transition hover:bg-[#fff1e0] sm:text-sm"
+      : "inline-flex min-h-11 min-w-0 items-center justify-center rounded-full border border-forest/20 bg-card px-1 text-center text-[11px] font-bold text-forest sm:text-sm"}
+    aria-label={`${en ? "Call" : "Zavolať"} ${PHONE_PRETTY}`}>
+    {home && <span data-home-admission-phone-icon className="grid size-7 shrink-0 place-items-center rounded-full bg-[#ad5000] text-white"><Phone className="size-4" aria-hidden="true" /></span>}
+    {en ? PHONE_PRETTY : "Zavolať"}
+  </a>;
   return <>
     <div data-admission-actions className="mt-4 grid min-w-0 grid-cols-2 gap-2">
-      {en && call}
+      {(en || home) && call}
       <button type="button" onClick={() => { if (onInterest) { onInterest(interestLabel); return; } trackMarketingInteraction("inquiry_cta", source, interestLabel); void trackCookielessInteraction("inquiry_cta", source, language); setOpen(true); }} className={`btn-coral inline-flex ${home ? "min-h-12" : "min-h-11"} min-w-0 items-center justify-center px-1 text-center text-[11px] font-bold sm:text-sm`}>{interestLabel}</button>
-      {!en && call}
+      {!en && !home && call}
     </div>
     {!onInterest && <FormDialog open={open} onOpenChange={setOpen} title={en ? "Interested in daycare?" : FIRST_VISIT_HEADING} subtitle={en ? "Fill in the enquiry form and we’ll get back to you as soon as possible." : FIRST_VISIT_SUBHEADING}>
       {en ? <EnglishInquiryForm questionInHeading trackingSource={source} /> : <LeadStepForm questionInHeading trackingSource={source} />}

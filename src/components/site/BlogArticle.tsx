@@ -1,3 +1,4 @@
+import "@/components/site/home-desktop-sidebar.css";
 import { ArrowLeft, ArrowRight, Clock3 } from "lucide-react";
 import { Header } from "./Header";
 import { Footer } from "./Contact";
@@ -82,10 +83,10 @@ export function BlogArticle({ article }: { article: BlogArticleData }) {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <Header homeSectionLinks />
+    <div data-home-sidebar-layout data-blog-sidebar-layout className="min-h-screen bg-background">
+      <Header homeSectionLinks desktopHome />
       <main>
-        <header data-blog-article-header className="relative overflow-hidden bg-secondary/65 px-4 pb-6 pt-10 sm:pb-8 sm:pt-14 lg:pt-32">
+        <header data-blog-article-header className="relative overflow-hidden bg-secondary/65 px-4 pb-6 pt-10 sm:pb-8 sm:pt-14">
           <div className="mx-auto max-w-5xl">
             <nav aria-label="Drobková navigácia" className="flex flex-wrap items-center gap-2 text-sm text-forest/70">
               <a href="/" className="underline-offset-4 hover:underline">Domov</a><span aria-hidden="true">/</span>
@@ -214,7 +215,7 @@ export function BlogArticle({ article }: { article: BlogArticleData }) {
               <ArrowLeft className="size-4" aria-hidden="true" /> Všetky články
             </a>
             <h2 className="mt-4 font-display text-2xl text-forest">Mohlo by vás zaujímať</h2>
-            <BlogCardCarousel cards={related} label="Mohlo by vás zaujímať – na mobile posúvajte do strany" />
+            <BlogCardCarousel cards={related} label="Mohlo by vás zaujímať" singleRow />
           </div>
         </section>
       </main>

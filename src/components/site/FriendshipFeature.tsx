@@ -7,9 +7,10 @@ type FriendshipFeatureProps = {
   ctaLabel?: string;
   onCtaClick?: () => void;
   applicationMode?: boolean;
+  applicationHref?: string;
 };
 
-export function FriendshipFeature({ language = "sk", embedded = false, ctaLabel, onCtaClick, applicationMode = false }: FriendshipFeatureProps) {
+export function FriendshipFeature({ language = "sk", embedded = false, ctaLabel, onCtaClick, applicationMode = false, applicationHref }: FriendshipFeatureProps) {
   const isEnglish = language === "en";
   const content = (
     <div data-aria-friendship-card className="grid overflow-hidden rounded-4xl bg-secondary/55 shadow-card ring-1 ring-forest/5 md:grid-cols-[1.05fr_0.95fr] md:items-center">
@@ -36,6 +37,11 @@ export function FriendshipFeature({ language = "sk", embedded = false, ctaLabel,
             ? "After playtime with their dog friends, there is also time to rest. At Chvostíkovo, every dog has space to enjoy the day at their own pace."
             : "Po hrách a šantení s kamošmi prichádza aj čas na oddych. V Chvostíkove má každý psík priestor užiť si deň vlastným tempom."}
         </p>
+        {applicationHref && (
+          <a data-home-friendship-cta className="btn-coral mt-5 inline-flex min-h-11 items-center justify-center px-5 text-sm" href={applicationHref}>
+            Prihláška do škôlky
+          </a>
+        )}
       </div>
     </div>
   );
