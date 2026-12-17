@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "81e16ffbe64716e37b8f61ad756da1c72fa0ffde",
-  "fingerprint": "367e32d6400b6e35317c19812f972da34fc0f52bdeda057ca16cc043d73c8609",
+  "fingerprint": "c55b07abafd00511ce5442fa28142208ec33a3eae67d018e9e3ca2b7357bb9dc",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared shell, hero and translated route need full public browser, schema and form checks.",
@@ -24,7 +24,7 @@
       "digest": "1f685d9af96ce33158e7c914dec51cee2dc43b5f68d33e10c32fc3305f7d99fa",
       "status": "updated",
       "evidence": "Static built DOM and bilingual route checks; browser tests use the existing isolated form contract and never write production data.",
-      "approvedContract": "Marek approved a direct Puppy entry, shared page navigation, English version, dedicated cover/copy, continued checker, and the 4-toe outline.",
+      "approvedContract": "Marek approved a direct Puppy entry, shared page navigation, English version, current Slovak copy retained pending review, continued checker, and the 4-toe outline.",
       "securityPreserved": true,
       "assertions": [
         {

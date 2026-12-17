@@ -293,7 +293,7 @@ export function PuppyDaycarePage({ language = "sk" }: { language?: "sk" | "en" }
         <HomePuppyPerspective language={language} detail={<>
           <div>
             <h3 className="font-display font-bold">{t("Nové skúsenosti vlastným tempom","New experiences at their own pace")}</h3>
-            <p className="mt-1">{en ? <>At daycare, puppies learn to <strong>spend time around other dogs</strong>, not just to play with them. We supervise play, introduce dogs gradually and give puppies space to watch or rest whenever they need a break.</> : <>V škôlke sa šteniatko učí <strong>byť medzi inými psami</strong>, nielen sa s nimi hrať. Na hru dohliadame, zoznamovanie nenútime a keď si šteniatko potrebuje dať pauzu, necháme ho pozorovať alebo oddýchnuť si.</>}</p>
+            <p className="mt-1">{en ? <>Daycare helps puppies <strong>meet other dogs</strong> and have new experiences away from home. <strong>We alternate play, movement and rest</strong> to suit what each puppy can manage, without overwhelming them physically or mentally.</> : <>Škôlka pomáha šteniatkam <strong>spoznávať psích kamošov</strong> a získavať skúsenosti aj mimo domova. <strong>Hru, pohyb a oddych striedame</strong> podľa toho, čo šteniatko zvláda, aby sme ho nepreťažili fyzicky ani mentálne.</>}</p>
           </div>
           <div>
             <h3 className="font-display font-bold">{t("Ako často chodiť do škôlky?","How often should puppies attend?")}</h3>
