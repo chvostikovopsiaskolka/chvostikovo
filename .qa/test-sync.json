@@ -1,46 +1,44 @@
 {
   "version": 2,
-  "base": "063af372add64838e098ae391958601ceb13e4d3",
-  "fingerprint": "21c2fc00117fec0e1415aa8da7fbba8f2a26fbcbc6239e50f344a8f04d70b13e",
+  "base": "3697aa61cd4319a1d4523bc4b3c61965f17542ca",
+  "fingerprint": "481c834b21ae03dd3857ce0c88b56f401df3a23fa75e6aae56e55fade9b60f86",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Route-scoped visual match for the organic dog-sitting page. Keep existing forms, navigation, assistant and organic routing; retain mandatory hosted checks.",
+  "scopeEvidence": "Changes span the shared public navigation of homepage, products, blog and articles. Retain the full mandatory browser, application, inquiry, content, SEO and tracking regressions.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
     "snapshotSha": "1342284e105701b3ced5e4180dda028a12c87941",
     "route": "no_route",
-    "fallbackReason": "Use canonical QA and release contract plus verified HOME reference.",
+    "fallbackReason": "Use canonical QA contracts and the verified production navigation.",
     "applied": [
       {
         "reference": "QA-SCOPE-01 / public website / verified HOME",
-        "decision": "Reuse the HOME style in a single organic route without changing conversion paths or other routes."
+        "decision": "Use one shared primary navigation profile for all common public content shells. No copies and no change to the dedicated campaign and local-subpage profiles."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "837b801aef3eab8572f52101c2c5325c95ab1228627df738c34afdc6f1bebba0",
+      "digest": "7dd105b74923b49f9e9938bc9bc8b34fef2afe42f1392a100d2c290b448c8656",
       "status": "updated",
-      "approvedContract": "Marek requested the HOME visual language on individual dog-sitting sections. Keep existing published route, assistant, dock, page sections, links and both form paths.",
+      "approvedContract": "Marek requested the same HOME mobile dock and three grouped desktop headings on products, details, blog and all articles.",
       "securityPreserved": true,
-      "evidence": "Chromium and WebKit inspect the exact computed CSS for the rose hero, existing photos, CTA and section cards across desktop and phone; keep all existing navigation, inquiry and data boundaries.",
+      "evidence": "Chromium and WebKit assert the same six or five visible mobile items as HOME where appropriate and the desktop headings across nine production-format content routes. No external requests or writes are made by this fixture.",
       "assertions": [
         {
-          "scenario": "Organic dog-sitting visual parity",
-          "before": "Route sections retained a narrow independent look.",
-          "after": "Require the HOME-inspired hero, brand CTA, image strip and shared light section rhythm, while preserving all former controls and anchors."
+          "scenario": "Navigation consistency on articles and products",
+          "before": "Header instantiated the shared dock in an old non-home mode, showing a central visit CTA and ungrouped sidebar.",
+          "after": "Require the real shared primary menu, correct home anchors, no central visit CTA, grouped sidebar on desktop and a single visible nav per breakpoint."
         }
       ],
       "retained": [
-        "The desktop CTA regression waits for hydration and fonts and reacquires the live node; same pointer hover and matrix, motion media and touch bounds remain required.",
-        "Consent, older page journeys and live regional/lead semantics remain in original mandatory runners.",
-        "Indexability and absence of an inbound link from HOME stay unchanged."
+        "Existing content-route offer forms, analytics scopes, hero CTA, EN home and dedicated campaign/local navigation remain subject to the original mandatory tests."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Isolated browser context and outbound interception where the existing fixture requires it."
+        "evidence": "Each engine uses a new browser context, only same-origin fixture GET/HEAD."
       }
     },
     {

@@ -2782,6 +2782,37 @@ async function assertCampaignNavigation(browser,engine) {
   }
 }
 
+async function assertSharedContentNavigation(browser,engine) {
+  const routes=['/produkty/','/stojan-na-misky-pre-psa/','/target-na-cvicenie-pre-psov/','/blog/',
+    '/blog/je-psia-skolka-vhodna-pre-kazdeho-psa/','/blog/kam-so-psom-pocas-pracovneho-dna/',
+    '/blog/stojan-na-misky-pre-psa-vyhody-a-vyber/','/blog/target-na-cvicenie-psov-prve-cviky/',
+    '/blog/target-pri-rehabilitacii-psa/'];
+  const context=await browser.newContext({viewport:{width:320,height:844},reducedMotion:'reduce'});
+  try {
+    await context.route("**/*",route=>["GET","HEAD"].includes(route.request().method())&&new URL(route.request().url()).origin===new URL(base).origin?route.continue():route.abort());
+    const page=await context.newPage();
+    for(const route of routes) {
+      await page.setViewportSize({width:320,height:844});
+      await page.goto(new URL(route,base).href);
+      const dock=page.locator('.mobile-dock[data-true-home-dock]');
+      const sidebar=page.locator('[data-home-sidebar-grouped]');
+      await dock.waitFor({state:'visible'});
+      if(await dock.locator('[data-dock-visit-trigger]').count()||
+         await dock.getByRole('link',{name:'Domov',exact:true}).getAttribute('href')!=='/'||
+         await dock.getByRole('link',{name:'Cenník',exact:true}).getAttribute('href')!=='/#cennik'||
+         await sidebar.isVisible())throw new Error('Public content route still has a different mobile dock '+route);
+      await assertCompactDockRow(page,['Domov','Cenník','O nás','Podmienky','Viac']);
+      await page.setViewportSize({width:1280,height:900});
+      await sidebar.waitFor({state:'visible'});
+      if(await dock.isVisible()||await sidebar.locator('h2.chv-sidebar-group').count()!==3||
+         await sidebar.locator('[data-sidebar-puppy]').getAttribute('href')!=='/psia-skolka-pre-steniatka/'||
+         await sidebar.locator('a[href="/produkty"]').count()!==1)
+        throw new Error('Public content route still has different desktop groups '+route);
+    }
+    console.log('PASS '+engine+' shared mobile dock and desktop sidebar on all product/article pages');
+  } finally {await context.close();}
+}
+
 async function assertMobileDockPolish(browser,engine) {
   const context=await browser.newContext({viewport:{width:320,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
   try {
@@ -4805,6 +4836,7 @@ async function assertReviewCandidate(browser,engine){
       await assertCampaignNavigation(browser,engine);
       await assertDogSittingNavigation(browser,engine);
       await assertMobileDockPolish(browser,engine);
+      await assertSharedContentNavigation(browser,engine);
       await assertPaidReturnNavigation(browser,engine);
       results.push({engine,scope:'navigation',status:'PASS'});
       continue;
@@ -4818,6 +4850,7 @@ async function assertReviewCandidate(browser,engine){
       await assertCampaignNavigation(browser,engine);
       await assertDogSittingNavigation(browser,engine);
       await assertMobileDockPolish(browser,engine);
+      await assertSharedContentNavigation(browser,engine);
       // The WebKit target crashed at different steps of first-visit cookie
       // checks after this prefix in CI. Isolate that fixture in its own
       // browser process, retaining all checks and propagating any failure.

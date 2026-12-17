@@ -21,7 +21,6 @@ type MobileDockProps = {
   language?: DockLanguage;
   variant?: DockVariant;
   desktopHome?: boolean;
-  homepage?: boolean;
   onApplicationOpen?: () => void;
   onInterestOpen?: () => void;
   desktopInterestOpen?: boolean;
@@ -30,13 +29,15 @@ type MobileDockProps = {
 
 };
 
-export function MobileDock({ language = "sk", variant = "main", desktopHome = false, homepage = false, onApplicationOpen, onInterestOpen, desktopInterestOpen, subpage }: MobileDockProps) {
+export function MobileDock({ language = "sk", variant = "main", desktopHome = false, onApplicationOpen, onInterestOpen, desktopInterestOpen, subpage }: MobileDockProps) {
   const english = language === "en";
   const homeDock = variant === "main" || variant === "en" || !!subpage;
   const skHomeSurface = desktopHome && variant === "main" && !english;
   const homeSidebar = desktopHome && homeDock;
   const marketing = !homeDock;
   const oneRow = desktopHome && homeDock;
+  // Product/article shells inherit the main chrome. Local-section and campaign navigation stay separate.
+  const useMainNavigation = oneRow && !subpage;
   const homePath = subpage?.path ?? (variant === "lead" ? "/psia-skolka-kosice"
     : variant === "puppy" ? "/psia-skolka-pre-steniatka"
     : variant === "dog-sitting" ? "/strazenie-psov-kosice"
@@ -334,8 +335,8 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
     const rules = english ? "requirements" : "podmienky";
     const contactLabel = english ? "Contact" : "Kontakt";
     const visitLabel = english ? "Free introductory visit" : FIRST_VISIT_HEADING;
-    const menuProduct = homepage ? secondary.find(({ href }) => href === "/produkty") : undefined;
-    const displayedSecondary = secondary.filter(({ href }) => !homepage || ![homePath + "#" + about, homePath + "#" + rules, menuProduct?.href].includes(href));
+    const menuProduct = useMainNavigation ? secondary.find(({ href }) => href === "/produkty") : undefined;
+    const displayedSecondary = secondary.filter(({ href }) => !useMainNavigation || ![homePath + "#" + about, homePath + "#" + rules, menuProduct?.href].includes(href));
     const spacesIndex = displayedSecondary.findIndex(({ href }) => href === homePath + "#" + spaces);
     const moreSplit = spacesIndex < 0 ? displayedSecondary.length : spacesIndex;
     const secondaryLinks = (items: typeof displayedSecondary) => items.map(({ href, label, mobile }) => (
@@ -378,7 +379,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
       { href: "/stojan-na-misky-pre-psa", label: "Stojany na misky" },
       { href: "/target-na-cvicenie-pre-psov", label: "Targety na cvičenie" },
     ];
-    const groupedHome = homepage && !subpage;
+    const groupedHome = useMainNavigation;
     const howIds = new Set(english ? ["en-what-is-daycare", "en-first-visit", "en-introductory-visit", "pricing", "requirements"]
       : ["co-je-psia-skolka", "prva-navsteva", "priebeh-uvodnej-navstevy", "cennik", "podmienky"]);
     const sidebarLinks = (rows: typeof sidebarItems) => rows.map(({id,label}) => <li key={id}>
@@ -423,7 +424,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
               aria-current={activeSection === "top" ? "location" : undefined}><span className="chv-sidebar-caption">{english ? "Dog daycare" : "Psia škôlka"}</span></a>
             <ul className="chv-sidebar-links" data-sidebar-topics>{sidebarLinks(sidebarItems)}{sidebarContact}{sidebarApplication}</ul>
           </>}
-          {homepage && <a className="chv-sidebar-branch" data-sidebar-puppy href={puppyHref} onClick={event => go(event, puppyHref)}>{english ? "Have a puppy?" : "Máte šteniatko?"}</a>}
+          {useMainNavigation && <a className="chv-sidebar-branch" data-sidebar-puppy href={puppyHref} onClick={event => go(event, puppyHref)}>{english ? "Have a puppy?" : "Máte šteniatko?"}</a>}
           </>}
           <Popover.Root>
             <Popover.Trigger type="button" className="chv-sidebar-mini" data-sidebar-mini>{english ? "Daycare for small breeds" : "Psia škôlka pre malé plemená"}</Popover.Trigger>
@@ -473,7 +474,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
         setMenuOpen(open);
       }}>
         <nav className="mobile-dock" data-one-row-dock data-subpage-dock={subpage ? true : undefined} data-variant={variant} data-home-dock={homeDock || undefined} data-sk-home-dock={skHomeSurface || undefined}
-          data-true-home-dock={homepage || undefined} data-desktop-home-dock data-desktop-floating="true" data-hydrated={hydrated ? "true" : "false"}
+          data-true-home-dock={useMainNavigation || undefined} data-desktop-home-dock data-desktop-floating="true" data-hydrated={hydrated ? "true" : "false"}
           aria-label={english ? "Main navigation" : "Hlavná navigácia"}>
           <div className="mobile-dock-bar">
             <img data-desktop-dock-logo src={logo} alt="Chvostíkovo" width={108} height={26} />
@@ -485,19 +486,19 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
             {item(how, english ? "How it works" : "Ako to funguje", Users, true)}
             {item(prices, english ? "Prices" : "Cenník", Tag)}
             {item(spaces, english ? "Facilities" : "Priestory", House, true)}
-            {skHomeSurface && !homepage && <button type="button" data-dock-visit-trigger aria-haspopup="dialog"
+            {skHomeSurface && !useMainNavigation && <button type="button" data-dock-visit-trigger aria-haspopup="dialog"
               aria-expanded={visitOpen} aria-current={activeSection === "intro_visit" ? "location" : undefined}
               onClick={event => { visitButtonRef.current = event.currentTarget; setVisitOpen(true); }} className="mobile-dock-item dock-visit-action">
               <span data-dock-visit-mobile>Bezplatná <span>úvodná návšteva</span></span>
             </button>}
-            {homepage && item(about, english ? "About" : "O nás", Users)}
-            {homepage && item(rules, english ? "Rules" : "Podmienky", ShieldCheck)}
+            {useMainNavigation && item(about, english ? "About" : "O nás", Users)}
+            {useMainNavigation && item(rules, english ? "Rules" : "Podmienky", ShieldCheck)}
             <button type="button" data-dock-contact-trigger aria-haspopup="dialog"
               aria-expanded={contactPanel === "contact"} onClick={event => { contactButtonRef.current = event.currentTarget; openContact(); }}
               className={"mobile-dock-item" + (contactPanel === "contact" ? " is-active" : "")}>
               <Phone size={18} aria-hidden="true" /><span>{contactLabel}</span>
             </button>
-            {!homepage && !skHomeSurface && item("faq", english ? "FAQ" : "Časté otázky", MessageCircle)}
+            {!useMainNavigation && !skHomeSurface && item("faq", english ? "FAQ" : "Časté otázky", MessageCircle)}
             <DialogPrimitive.Trigger asChild>
               <button ref={menuButtonRef} type="button" className={"mobile-dock-item" + (menuOpen ? " is-active" : "")}
                 onClick={() => { if (!menuOpen) void trackCookielessInteraction("nav_click", `${window.innerWidth >= 1024 ? "desktop_nav" : "mobile_dock"}_${variant}_menu_open`, language); }}>
@@ -509,7 +510,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
         </nav>
         <DialogPrimitive.Portal>
           <DialogPrimitive.Overlay className="mobile-dock-overlay one-row-overlay" />
-          <DialogPrimitive.Content className="mobile-dock-menu one-row-menu" data-home-more={homepage || undefined} onCloseAutoFocus={(event) => {
+          <DialogPrimitive.Content className="mobile-dock-menu one-row-menu" data-home-more={useMainNavigation || undefined} onCloseAutoFocus={(event) => {
             if (navigatingRef.current) event.preventDefault();
           }}>
             <div className="mobile-dock-menu-heading">
@@ -520,13 +521,13 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
             <div className="mobile-dock-menu-links">
               <div className="one-row-menu-featured">
                 <button type="button" className="one-row-menu-application" onClick={application}>
-                  {!homepage && <FilePenLine size={18} aria-hidden="true" />}{english ? "Apply" : "Prihláška do škôlky"}
+                  {!useMainNavigation && <FilePenLine size={18} aria-hidden="true" />}{english ? "Apply" : "Prihláška do škôlky"}
                 </button>
                 <a className="one-row-menu-puppy" href={puppyHref} onClick={(event) => go(event, puppyHref, true, homeDock)}>
-                  {!homepage && <Dog size={18} aria-hidden="true" />}{english ? "Have a puppy?" : "Máte šteniatko?"}
+                  {!useMainNavigation && <Dog size={18} aria-hidden="true" />}{english ? "Have a puppy?" : "Máte šteniatko?"}
                 </a>
               </div>
-              {homepage ? <div data-home-menu-columns>
+              {useMainNavigation ? <div data-home-menu-columns>
                 <div data-home-menu-column="primary">{secondaryLinks(displayedSecondary.slice(0, moreSplit))}</div>
                 <div data-home-menu-column="secondary">
                   {secondaryLinks(displayedSecondary.slice(moreSplit))}
@@ -547,7 +548,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
                   {english ? "FAQ" : "Časté otázky"}
                 </a>}
               </>}
-              {homepage && <button type="button" data-home-menu-visit aria-haspopup={english ? undefined : "dialog"} onClick={visitFromMenu}>
+              {useMainNavigation && <button type="button" data-home-menu-visit aria-haspopup={english ? undefined : "dialog"} onClick={visitFromMenu}>
                 {visitLabel}
               </button>}
               <div className="one-row-menu-language">
@@ -556,7 +557,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
                   setMenuOpen(false);
                 }} />
               </div>
-              {homepage && <div className="one-row-menu-brand" data-home-menu-brand>
+              {useMainNavigation && <div className="one-row-menu-brand" data-home-menu-brand>
                 <img src={sidebarLogo} alt="Chvostíkovo" width={2005} height={400} />
               </div>}
             </div>
