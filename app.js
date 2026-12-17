@@ -84,8 +84,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v544';
-const APP_VERSION='2.0.217';
+const APP_BUILD='v545';
+const APP_VERSION='2.0.218';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -225,7 +225,7 @@ function bratislavaToday(){const parts=new Intl.DateTimeFormat('en-CA',{timeZone
 function dogAgeParts(birthDate,today=bratislavaToday()){if(!birthDate)return null;const b=String(birthDate).slice(0,10).split('-').map(Number),t=String(today).slice(0,10).split('-').map(Number);if(b.length!==3||t.length!==3||b.some(Number.isNaN)||t.some(Number.isNaN))return null;let months=(t[0]-b[0])*12+t[1]-b[1]-(t[2]<b[2]?1:0);if(months<0)return null;return{months,years:Math.floor(months/12)}}
 function dogAgeText(birthDate,today){const age=dogAgeParts(birthDate,today);if(!age)return'';if(age.months<12){if(age.months===0)return'menej ako mesiac';if(age.months===1)return'1 mesiac';if(age.months>=2&&age.months<=4)return age.months+' mesiace';return age.months+' mesiacov'}if(age.years===1)return'1 rok';if(age.years>=2&&age.years<=4)return age.years+' roky';return age.years+' rokov'}
 function toast(msg,duration=3300){const el=$('toast');el.textContent=msg;el.classList.remove('hidden');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.add('hidden'),duration)}
-function loading(on){const el=$('loading');if(!el)return;const inApp=!!on&&!$('appView')?.classList.contains('hidden');el.classList.toggle('in-app',inApp);el.classList.toggle('hidden',!on);if(!on){window.finishBellinBoot?.();el.classList.remove('in-app');scheduleCustomerUpdateApply()}}
+function loading(on,finishColdBootstrap=false){const el=$('loading');if(!el)return;if(!on&&finishColdBootstrap&&window.deferBellinBootHide?.(()=>loading(false)))return;const inApp=!!on&&!$('appView')?.classList.contains('hidden');el.classList.toggle('in-app',inApp);el.classList.toggle('hidden',!on);if(!on){window.finishBellinBoot?.();el.classList.remove('in-app');scheduleCustomerUpdateApply()}}
 function box(type,msg){return `<div class="${type}-box">${esc(msg)}</div>`}
 function authMessage(type,msg){$('authMessage').innerHTML=box(type,msg)}
 function currentSession(){for(const s of [localStorage,sessionStorage]){try{const x=JSON.parse(s.getItem(SESSION_KEY)||'null');if(x?.access_token){state.storage=s;return x}}catch(_){}}return null}
@@ -521,7 +521,7 @@ function bootstrapCore(showSpinner=true){
   }})();
   bootstrapInFlight=run.finally(()=>{
     document.removeEventListener('visibilitychange',hidden);window.removeEventListener('pagehide',pagehide);
-    if(showSpinner)loading(false);
+    if(showSpinner)loading(false,first&&bootCompletedV423);
     if(bootCompletedV423&&state.data&&!$('appView')?.classList.contains('hidden')){
       const end=performance.now();
       // Timings only: no account, dog, photo URL or token leaves the app.
@@ -3804,6 +3804,11 @@ function customerLegalDateTime(value){
     }
     return [...listed.values()].sort((a,b)=>a.date.localeCompare(b.date));
   }
+  function pickerVisibleCalendarRowsV545(days,clock,inline){
+    const rows=calendarRowsV438(pickerDisplayedDays(days,clock),clock.date);
+    const bellinInline=inline&&bellinBookingPreview();
+    return {allRows:rows,rows:bellinInline?rows.filter(row=>row.days.some(day=>day.date>clock.date)):rows,bellinInline};
+  }
   let pickerCutoffTimerV442=null;
   function schedulePickerCutoffV442(){
     clearTimeout(pickerCutoffTimerV442);pickerCutoffTimerV442=null;
@@ -3816,7 +3821,7 @@ function customerLegalDateTime(value){
   function refreshPickerCutoffV442(){
     const picker=$('bookingPickerV37');
     if(picker&&!picker.classList.contains('hidden')&&document.visibilityState!=='hidden'&&!submittingV37){
-      const days=pickerDisplayedDays(pickerDaysV393(),bratislavaClockV95()),tiles=$('bookingPickerDaysV37')?.querySelectorAll('.booking-day-v37[data-date]')||[];
+      const clock=bratislavaClockV95(),days=pickerVisibleCalendarRowsV545(pickerDaysV393(),clock,picker.hasAttribute('data-bellin-inline')).rows.flatMap(row=>row.days),tiles=$('bookingPickerDaysV37')?.querySelectorAll('.booking-day-v37[data-date]')||[];
       if((days[0]?.date||'')!==(tiles[0]?.dataset.date||'')||(days[days.length-1]?.date||'')!==(tiles[tiles.length-1]?.dataset.date||''))renderPickerV37();
     }
     schedulePickerCutoffV442();
@@ -3825,7 +3830,7 @@ function customerLegalDateTime(value){
   window.addEventListener('pageshow',refreshPickerCutoffV442);
   window.customerPickerDaysV393=pickerDaysV393;
   window.bellinDraftDates=()=>bellinBookingPreview()?[...selectedDatesV37].sort():[];
-  window.customerPickerDisplayedDays=()=>pickerDisplayedDays(pickerDaysV393(),bratislavaClockV95());
+  window.customerPickerDisplayedDays=()=>pickerVisibleCalendarRowsV545(pickerDaysV393(),bratislavaClockV95(),$('bookingPickerV37')?.hasAttribute('data-bellin-inline')).rows.flatMap(row=>row.days);
   function renderPickerV37(showNewestSelection=false){
     ensurePickerV37();
     const dog=selectedDog(),dogs=state.data?.dogs||[],days=pickerDaysV393();
@@ -3848,11 +3853,21 @@ function customerLegalDateTime(value){
 
     updateBookingDeadlineNoticeV127();
     renderCompactSeedV437();
-    const groups=[],today=clock.date,rows=calendarRowsV438(pickerDisplayedDays(days,clock),today);
+    const groups=[],today=clock.date;
+    // Keep weekdays in place in the remaining partial row; remove only rows
+    // whose tiles are all already hidden as elapsed in the Bellin overview.
+    const {allRows,rows,bellinInline}=pickerVisibleCalendarRowsV545(days,clock,$('bookingPickerV37').hasAttribute('data-bellin-inline'));
+    const thisMonth=today.slice(0,7);
+    const expiredWeeks=allRows.filter(row=>row.month===thisMonth&&row.days.every(day=>day.date<=today)).length;
+    const nextMonthHasDates=rows.some(row=>row.month>thisMonth&&row.days.some(day=>day.date>today));
+    const showMonthHint=bellinInline&&expiredWeeks>=2&&nextMonthHasDates;
+    const monthHint=()=>'<aside class="bellin-calendar-swipe-hint" data-bellin-month-hint><img src="customer-aria-welcome-v478.webp" alt="" width="25" height="25"><span>'+esc(document.documentElement.lang==='en'?'Swipe left for next month.':'Potiahni doľava na ďalší mesiac.')+'</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H4m0 0 2-2M4 3l2 2m4 0h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm3 13h2"/></svg></aside>';
+
     let activeMonth='';
     for(const row of rows){
       const week=row.days,weekEnd=new Date(row.weekEnd+'T12:00:00Z'),currentWeek=row.kind==='current'&&row.firstForKind;
       if(activeMonth!==row.month){
+        if(showMonthHint&&activeMonth===thisMonth)groups.push(monthHint());
         activeMonth=row.month;groups.push('<h3 class="calendar-month-v438" data-month="'+esc(row.month)+'">'+esc(calendarMonthNameV438(row.month))+'</h3>');
       }
       // All real available dates stay visible in one compact calendar.

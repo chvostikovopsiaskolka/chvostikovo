@@ -160,11 +160,25 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  // One combined label never creates a fourth item. Only a separate L4 date does.
  const overviewTypes=()=>tr('#bellaOverviewVaccines [data-overview-vaccine]').evaluateAll(nodes=>nodes.map(el=>el.dataset.overviewVaccine));
  assert.deepEqual(await overviewTypes(),['rabies','infectious','kennel_cough']);
+ const overviewPlacement=()=>page.evaluate(()=>{
+   const vaccines=$('bellaOverviewVaccines'),picker=$('bookingPickerV37');
+   return vaccines.hasAttribute('data-bellin-vaccine-urgent')&&(vaccines.compareDocumentPosition(picker)&Node.DOCUMENT_POSITION_FOLLOWING)!==0;
+ });
+ assert.equal(await overviewPlacement(),false);
+ await page.evaluate(()=>{state.data.vaccinations.push({dog_id:1,vaccination_type:'lepto_l4',valid_until:vaccineDateAddV470(bratislavaToday(),15)});renderAll();});
+ await visible('#overviewVaccine-lepto_l4');
+ assert.equal(await overviewPlacement(),false,'D15 remains later than the calendar');
+ await page.evaluate(()=>{state.data.vaccinations.pop();renderAll();});
+
  await page.evaluate(()=>{state.data.vaccinations.push({dog_id:1,vaccination_type:'lepto_l4',valid_until:vaccineDateAddV470(bratislavaToday(),14)});renderAll();});
  await visible('#overviewVaccine-lepto_l4');
  assert.deepEqual(await overviewTypes(),['rabies','infectious','lepto_l4','kennel_cough']);
  assert.equal(await tr('#overviewVaccine-infectious').getAttribute('data-status'),'valid');
  assert.equal(await tr('#overviewVaccine-lepto_l4').getAttribute('data-status'),'soon');
+ assert.equal(await overviewPlacement(),true,'D14 rises immediately before the calendar');
+ await page.evaluate(()=>{state.data.vaccinations.at(-1).valid_until=vaccineDateAddV470(bratislavaToday(),-1);renderAll();});
+ assert.equal(await overviewPlacement(),true,'expired dated vaccines are urgent too');
+
  await page.evaluate(()=>{state.data.vaccinations.pop();renderAll();});
  await tr('#overviewVaccine-lepto_l4').waitFor({state:'detached'});
  const boundaries=await page.evaluate(()=>{
@@ -744,12 +758,13 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
      const vector=path.cloneNode();vector.style.fill='black';path.parentElement.append(vector);
      const points=[[0,0],[-10,0],[10,0],[0,-10],[0,10]];
      const clear=points.every(([dx,dy])=>!vector.isPointInFill(new DOMPoint(x+dx,y+dy)));vector.remove();
-     return {clip:css.clipPath,paws:css.backgroundImage.includes('chvostikovo-paws'),clear,
+     const glyph=node.querySelector(':scope > .bellin-state-icon svg').getBoundingClientRect();
+     return {glyph:[glyph.width,glyph.height],clip:css.clipPath,paws:css.backgroundImage.includes('chvostikovo-paws'),clear,
        glass:css.backgroundImage.startsWith('linear-gradient')&&(css.backdropFilter||css.webkitBackdropFilter||'').includes('blur'),
        singlePaint:css.content==='none'&&getComputedStyle(path).fill!=='none'&&path.parentElement.getAttribute('preserveAspectRatio')==='none',
        aligned:Math.abs(x-17.5)<=1&&Math.abs(y-17.5)<=1};
    });
-   assert(surface.clear&&surface.aligned&&(kind==='calendar'?surface.singlePaint:surface.clip.startsWith('path(')&&surface.glass)&&!surface.paws,JSON.stringify(surface));
+   assert(surface.clear&&surface.aligned&&surface.glyph.every(size=>Math.abs(size-21)<.5)&&(kind==='calendar'?surface.singlePaint:surface.clip.startsWith('path(')&&surface.glass)&&!surface.paws,JSON.stringify(surface));
  }
  const snow=await tr('#bookingPickerDaysV37 .calendar-month-pane-v445[data-month$="-12"]').evaluate(pane=>{
    const css=getComputedStyle(pane,'::before');
@@ -858,13 +873,18 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await tr('#bookingTab [data-bellin-inline] [data-date="2026-12-08"]').count(),1);
  await page.evaluate(()=>{window.__calendarTestNowV442='2026-12-10T23:00:00Z';window.customerDesignRefreshCalendarV351();});
  const passed=tr('#bookingTab [data-bellin-inline] [data-date="2026-12-08"]');
- assert(await passed.isDisabled());
- assert(await passed.evaluate(el=>!el.checkVisibility({visibilityProperty:true})&&el.offsetHeight>0));
- assert.equal(await passed.getAttribute('data-bellin-day-tone'),'past');
- assert.equal(await passed.evaluate(el=>getComputedStyle(el).visibility),'hidden');
+ assert.equal(await passed.count(),0,'the entirely elapsed row is removed at Friday midnight');
  const decemberRows=tr('#bookingTab [data-bellin-inline] [data-month="2026-12"] .calendar-row-v438');
- assert.equal(await decemberRows.count(),5,'no missing week at the front of December');
- assert(await tr('#bookingTab [data-bellin-inline] [data-date="2026-12-01"]').isDisabled());
+ assert.equal(await decemberRows.count(),3,'only rows with upcoming tiles remain in December');
+ assert.equal(await tr('#bookingTab [data-bellin-inline] [data-date="2026-12-01"]').count(),0);
+ await page.evaluate(()=>{window.__calendarTestNowV442='2026-12-17T20:01:00Z';window.customerDesignRefreshCalendarV351();});
+ const lateFriday=tr('#bookingTab [data-bellin-inline] [data-date="2026-12-18"]');
+ assert(await lateFriday.evaluate(el=>Array.from(el.parentElement.parentElement.children).indexOf(el.parentElement)===4),'Friday stays the fifth column in a partial row');
+ assert.equal(await tr('[data-bellin-inline] [data-bellin-month-hint]').count(),1,'two expired weeks plus a real next month show the swipe hint');
+ assert(await tr('[data-bellin-inline] [data-bellin-month-hint]').evaluate(hint=>{
+   const rail=hint.closest('.calendar-month-rail-v445');
+   return rail.getBoundingClientRect().bottom-hint.getBoundingClientRect().bottom<=12;
+ }),'the longer offscreen month does not leave empty space under the compact current dates');
  await page.evaluate(()=>{state.data.visits=[];window.__calendarTestNowV442='2026-12-09T08:15:00Z';window.customerDesignRefreshCalendarV351();});
  // Re-enter through the actual dock and check an intermediate swipe frame, not only snap endpoints.
  await tr('#bookingDockDogV485').tap();
@@ -1820,7 +1840,17 @@ async function verifyBellinStartup(page,engine,width){
    if(pilot){
      await page.locator('#loading .bellin-intro').waitFor({timeout:3800});
      assert(await page.locator('.customer-boot-aria-v482').first().isHidden());
-     assert.equal(await page.locator('.bellin-mark i').evaluate(el=>getComputedStyle(el).animationName==='none'),mode==='reduced');
+     const brand=page.locator('.bellin-mark img'),wordmark=page.locator('.bellin-mark div');
+     assert.equal(await brand.evaluate(el=>getComputedStyle(el).animationName==='none'),mode==='reduced');
+     assert(await brand.evaluate(async img=>{await img.decode();return img.naturalWidth===192&&img.getBoundingClientRect().width<=64;}));
+     assert.equal(await wordmark.locator('b').textContent(),'Chvostíkovo');
+     assert.equal(await wordmark.evaluate(el=>getComputedStyle(el).textAlign),'left');
+     if(mode!=='reduced')assert.equal(await wordmark.evaluate(el=>getComputedStyle(el).animationDelay),'1s');
+     const tracks=page.locator('.bellin-intro .bellin-trails');
+     assert.equal(await tracks.locator('svg').count(),24);
+     for(const lane of ['up','down'])assert.equal(await tracks.locator('svg[data-lane='+lane+']').count(),12);
+     assert.equal(await tracks.locator('svg').first().evaluate(el=>getComputedStyle(el).animationName==='none'),mode==='reduced');
+     assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'),'#502c51');
      if(process.env.BELLA_REVIEW_DIR&&width===390&&engine===webkit&&mode==='ready'){
        await page.locator('.bellin-mark img').evaluate(img=>img.decode());
        await page.screenshot({path:process.env.BELLA_REVIEW_DIR+'/start-motion.png'});
@@ -1832,5 +1862,6 @@ async function verifyBellinStartup(page,engine,width){
    await page.locator(['ready','reduced'].includes(mode)?'#appView #bookingTab':mode==='login'?'#authView':'#startupRecoveryV359').waitFor({timeout:6000});
    await page.locator('#loading').waitFor({state:'hidden',timeout:4500});
    assert.equal(await page.locator('.bellin-intro').count(),0);
+   assert.notEqual(await page.locator('meta[name=theme-color]').getAttribute('content'),'#502c51');
  }
 }
