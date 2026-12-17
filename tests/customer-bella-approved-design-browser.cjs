@@ -153,6 +153,22 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await tr('#bellaOverviewVaccines [data-overview-vaccine]').count(),3);
  // One combined label never creates a fourth item. Only a separate L4 date does.
  const overviewTypes=()=>tr('#bellaOverviewVaccines [data-overview-vaccine]').evaluateAll(nodes=>nodes.map(el=>el.dataset.overviewVaccine));
+ const careSurface=(card)=>card.evaluate(row=>{
+   const style=(selector)=>getComputedStyle(row.querySelector(selector));
+   const action=style('.passport-vaccine-cta');
+   return {face:style('.bellin-cutout-shape path:first-child').fill,edge:style('.bellin-cutout-shape path:first-child').stroke,
+     lip:style('.bellin-flat-edge').fill,symbol:row.querySelector('.bellin-state-icon svg').innerHTML,
+     ink:action.color,outline:action.borderColor,shape:action.borderStyle,background:action.backgroundColor};
+ });
+ const checkCareOutline=async(card,view)=>{
+   const face=await careSurface(card);
+   assert.equal(face.face,'rgb(255, 255, 255)');
+   assert.equal(face.shape,'solid');
+   assert.equal(face.ink,view?'rgb(31, 107, 70)':'rgb(152, 61, 11)');
+   assert.equal(face.outline,view?'rgb(50, 127, 88)':'rgb(177, 91, 37)');
+   assert.notEqual(face.background,face.outline);
+ };
+
  assert.deepEqual(await overviewTypes(),['rabies','infectious','kennel_cough']);
  const overviewPlacement=()=>page.evaluate(()=>{
    const vaccines=$('bellaOverviewVaccines'),picker=$('bookingPickerV37');
@@ -182,6 +198,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
      renderAll();
    },delta);
    assert.equal(await tr('#overviewVaccine-infectious .passport-vaccine-cta').textContent(),status);
+   await checkCareOutline(tr('#overviewVaccine-infectious'),delta>14);
  }
  await page.evaluate(()=>{state.data.vaccinations.find(row=>row.dog_id===1&&row.vaccination_type==='infectious').valid_until='2099-12-31';renderAll();});
  const boundaries=await page.evaluate(()=>{
@@ -205,7 +222,13 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    assert.equal((await tr('#designTicket .design-validity .validity-date-v503').textContent()).replace(/\s+/g,' '),'Využite do 23.12.2026');
    assert(await tr('#designTicket').evaluate(e=>{
      const badge=getComputedStyle(e.querySelector('.design-validity')),meter=getComputedStyle(e.querySelector('.design-pass-meter-v452>span'));
-     return badge.color!==meter.backgroundColor&&meter.backgroundColor==='rgb(105, 60, 153)';
+     const prefix=e.querySelector('.design-validity-prefix'),label=getComputedStyle(prefix),paws=e.querySelector('.design-paws');
+     const progress=e.querySelector('.design-pass-meter-v452').getBoundingClientRect(),paw=paws.querySelector('svg').getBoundingClientRect();
+     const perforation=getComputedStyle(paws,'::before');
+     return badge.color!==meter.backgroundColor&&meter.backgroundColor==='rgb(105, 60, 153)'&&
+       prefix.textContent==='Využite do'&&label.color==='rgb(121, 54, 101)'&&Number(label.fontWeight)>=800&&
+       progress.top>=prefix.getBoundingClientRect().bottom-1&&paw.top>progress.bottom&&
+       perforation.backgroundImage.startsWith('repeating-linear-gradient')&&perforation.backgroundImage.includes('rgba(0, 0, 0, 0)')&&perforation.height==='1px';
    }));
  }
  assert.equal(await tr('#customerShopV414').isVisible(),false);
@@ -278,7 +301,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
          tracks:getComputedStyle(e).gridTemplateRows.split(' ').length,pawsFit:p.bottom<=panel.bottom,
          rule:getComputedStyle(e.querySelector('.design-paws'),'::before').backgroundImage,shadow:getComputedStyle(e).boxShadow};
      });
-     assert(passGeometry.top&&passGeometry.order&&passGeometry.validityFits&&passGeometry.rule==='none'&&passGeometry.shadow!=='none',JSON.stringify(passGeometry));
+     assert(passGeometry.top&&passGeometry.order&&passGeometry.validityFits&&passGeometry.rule.startsWith('repeating-linear-gradient')&&passGeometry.shadow!=='none',JSON.stringify(passGeometry));
      if(count===20){
        assert(passGeometry.usageClipped&&passGeometry.tracks===3&&passGeometry.pawsFit,JSON.stringify(passGeometry));
        assert.match(await tr('#designTicket .design-ticket-usage').ariaSnapshot(),/Použité.*3 z 20 vstupov/s);
@@ -1519,7 +1542,10 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
      return ['.passport-vaccine-head strong','.passport-validity','.passport-validity b'].every(selector=>Math.abs(center(card.querySelector(selector))-center(card))<1);
    }),'date and heading centered within card');
    if(status==='soon')await verifyCardLip(tr('#passportVaccine-rabies'),'rgb(179, 82, 11)');
-   if(status==='soon')assert(await tr('#passportVaccine-rabies .passport-vaccine-cta').evaluate(e=>{const c=getComputedStyle(e),view=e.closest('article').dataset.viewOnly==='true';return c.color==='rgb(255, 255, 255)'&&c.backgroundColor===(view?'rgb(33, 118, 73)':'rgb(219, 99, 12)')&&e.scrollWidth<=e.clientWidth+1;}),'expiry and renewal have independent tones');
+   const passportCard=tr('#passportVaccine-rabies');
+   await checkCareOutline(passportCard,delta>14);
+   assert.deepEqual(await careSurface(passportCard),await careSurface(tr('#overviewVaccine-rabies')),'same card face and status symbol in Passport and Overview');
+   assert(await passportCard.locator('.passport-vaccine-cta').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'expiry/renewal label fits its action');
  }
  const vaccineRail=tr('#customerPassportV500 .bellin-vaccine-carousel');
  assert(await vaccineRail.evaluate(el=>{
@@ -1828,17 +1854,22 @@ async function verifyMonthSwipe(page,engine,width){
 }
 
 async function verifyBellinStartup(page,engine,width){
- const modes=['ready','reduced','offline','error','ordinary','login'];
+ const modes=['ready','quick','slow','reduced','offline','error','ordinary','ordinary-ready','login'];
  const setup=(mode,account)=>{
    localStorage.removeItem('chvostikovo_customer_session');
    if(mode!=='login')localStorage.setItem('chvostikovo_customer_session',JSON.stringify({user:{id:account},access_token:'fixture',refresh_token:'session',expires_at:4102444800}));
    const original=window.fetch;
-   const animate=Element.prototype.animate;
    window.__bellinOverviewReveals=[];
-   Element.prototype.animate=function(frames,options){
-     if(this.id==='bookingTab'&&frames?.[0]?.transform?.startsWith('scale('))window.__bellinOverviewReveals.push({frames,options});
-     return animate.call(this,frames,options);
-   };
+   document.addEventListener('animationstart',event=>{
+     if(event.target.id!=='bookingTab'||event.animationName!=='bellinOverviewArrival')return;
+     const overview=event.target,dock=document.querySelector('.bottom-nav');
+     const anim=overview.getAnimations().find(a=>a.animationName===event.animationName);
+     const bounds=dock.getBoundingClientRect();
+     window.__bellinOverviewReveals.push({frames:anim.effect.getKeyframes(),duration:anim.effect.getTiming().duration,
+       dock:[bounds.x,bounds.y,bounds.width,bounds.height],dockTransform:getComputedStyle(dock).transform,
+       loadingHidden:document.getElementById('loading').classList.contains('hidden'),
+       underlyingReady:!document.getElementById('appView').classList.contains('hidden')&&overview.getClientRects().length>0});
+   });
    let release;
    const response=new Promise(resolve=>{release=resolve;});
    window.__finishBoot=()=>release();
@@ -1851,13 +1882,15 @@ async function verifyBellinStartup(page,engine,width){
    };
  };
  for(const mode of modes){
-   const account=mode==='ordinary'?'synthetic-browser':'synthetic-overview-owner';
+   const account=mode.startsWith('ordinary')?'synthetic-browser':'synthetic-overview-owner';
    const source='('+setup.toString()+')('+JSON.stringify(mode)+','+JSON.stringify(account)+');\n'+fs.readFileSync('app.js','utf8');
    await page.route('**/app.js*',r=>r.fulfill({contentType:'text/javascript',body:source}),{times:1});
    await page.emulateMedia({reducedMotion:mode==='reduced'?'reduce':'no-preference'});
    await page.goto('https://inbox.fixture/?startup='+mode);
-   const pilot=['ready','reduced','error'].includes(mode);
-   if(pilot){
+   const pilot=['ready','quick','slow','reduced','error'].includes(mode);
+   if(mode==='quick'){
+     await page.locator('#loading .bellin-intro').waitFor({timeout:3800});
+   }else if(pilot){
      await page.locator('#loading .bellin-intro').waitFor({timeout:3800});
      assert(await page.locator('.customer-boot-aria-v482').first().isHidden());
      const brand=page.locator('.bellin-mark img'),wordmark=page.locator('.bellin-mark div');
@@ -1866,7 +1899,7 @@ async function verifyBellinStartup(page,engine,width){
      assert.equal(await wordmark.locator('b').textContent(),'Chvostíkovo');
      assert.equal(await wordmark.evaluate(el=>getComputedStyle(el).textAlign),'left');
      if(mode!=='reduced'){
-       assert.equal(await wordmark.evaluate(el=>getComputedStyle(el).animationDelay),'1s');
+       assert.equal(await wordmark.evaluate(el=>getComputedStyle(el).animationDelay),'1.18s');
        assert.equal(await brand.evaluate(el=>getComputedStyle(el).animationDelay),'1s');
      }
      assert(await wordmark.evaluate(el=>{
@@ -1875,13 +1908,32 @@ async function verifyBellinStartup(page,engine,width){
          parseFloat(getComputedStyle(title).fontSize)>=16&&parseFloat(getComputedStyle(line).fontSize)>=12&&
          Math.abs(title.getBoundingClientRect().left-line.getBoundingClientRect().left)<1;
      }), 'same family, larger and left-aligned two-line lockup');
+     assert(await wordmark.evaluate(async el=>{
+       await document.fonts.ready;
+       await Promise.all(el.parentElement.getAnimations({subtree:true}).map(a=>a.finished));
+       const [title,line]=el.children, img=el.parentElement.querySelector('img');
+       const context=document.createElement('canvas').getContext('2d');
+       function ink(node){
+         const style=getComputedStyle(node), box=node.getBoundingClientRect();
+         context.font=style.fontWeight+' '+style.fontSize+' '+style.fontFamily;
+         const text=context.measureText(node.textContent);
+         return [box.left-text.actualBoundingBoxLeft,box.left+text.actualBoundingBoxRight];
+       }
+       const [a,right]=ink(title),[b]=ink(line), mark=img.getBoundingClientRect();
+       const gap=a-(mark.left+mark.width*162/192);
+       const label=el.parentElement.getBoundingClientRect();
+       const crosses=[...document.querySelectorAll('.bellin-trails svg[data-lane=cross]')];
+       return Math.abs(a-b)<=1&&gap>=6&&gap<=11&&a>0&&right<=innerWidth-12&&
+         crosses.every(paw=>paw.getBoundingClientRect().bottom<label.top);
+     }), 'painted C/p align and sit 6–11px from the visible paw with no clipping or trail overlap');
      assert(await page.locator('#loading').evaluate(el=>{
        const gradient=getComputedStyle(el).backgroundImage;
        return gradient.includes('rgb(188, 93, 123)')&&gradient.includes('rgb(238, 154, 96)')&&
          getComputedStyle(document.body).backgroundColor==='rgb(119, 55, 98)';
      }), 'icon palette and flush app-controlled top canvas');
      const tracks=page.locator('.bellin-intro .bellin-trails');
-     assert.equal(await tracks.locator('svg').count(),24);
+     assert.equal(await tracks.locator('svg').count(),30);
+     assert.equal(await tracks.locator('svg[data-lane=cross]').count(),6);
      for(const lane of ['up','down'])assert.equal(await tracks.locator('svg[data-lane='+lane+']').count(),12);
      assert.equal(await tracks.locator('svg').first().evaluate(el=>getComputedStyle(el).animationName==='none'),mode==='reduced');
      assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'),'#773762');
@@ -1892,17 +1944,32 @@ async function verifyBellinStartup(page,engine,width){
        await page.screenshot({path:process.env.BELLA_REVIEW_DIR+'/start.png'});
      }
    }else assert.equal(await page.locator('.bellin-intro').count(),0);
+   if(mode==='slow')await page.waitForTimeout(1450);
    await page.evaluate(()=>window.__finishBoot());
-   await page.locator(['ready','reduced'].includes(mode)?'#appView #bookingTab':mode==='login'?'#authView':'#startupRecoveryV359').waitFor({timeout:6000});
+   await page.locator(['ready','quick','slow','reduced','ordinary-ready'].includes(mode)?'#appView #bookingTab':mode==='login'?'#authView':'#startupRecoveryV359').waitFor({timeout:6000});
    await page.locator('#loading').waitFor({state:'hidden',timeout:4500});
    assert.equal(await page.locator('.bellin-intro').count(),0);
    assert.notEqual(await page.locator('meta[name=theme-color]').getAttribute('content'),'#773762');
+   const willReveal=['ready','quick','slow'].includes(mode);
+   if(willReveal)await page.waitForFunction(()=>window.__bellinOverviewReveals.length===1,null,{timeout:3500});
    const reveals=await page.evaluate(()=>window.__bellinOverviewReveals);
-   assert.equal(reveals.length,mode==='ready'?1:0,'reveal only after a normal successful pilot cold boot');
-   if(mode==='ready'){
-     assert.equal(reveals[0].frames[0].transform,'scale(.985)');
-     assert.equal(reveals[0].frames[1].transform,'scale(1)');
-     assert.equal(reveals[0].options.duration,220);
+   assert.equal(reveals.length,willReveal?1:0,'reveal only after a normal successful pilot cold boot');
+   if(willReveal){
+     const reveal=reveals[0];
+     assert.match(reveal.frames[0].transform,/^scale\(0?\.955\)$/);
+     assert.equal(reveal.frames[1].transform,'scale(1)');
+     assert.equal(Number(reveal.frames[0].opacity),.14);
+     assert.equal(reveal.duration,380);
+     assert(reveal.loadingHidden&&reveal.underlyingReady,'visible overview animates after loader is hidden');
+     if(process.env.BELLA_REVIEW_DIR&&width===390&&engine===webkit&&mode==='ready')
+       await page.screenshot({path:process.env.BELLA_REVIEW_DIR+'/overview-arrival.png'});
+     await page.locator('#bookingTab[data-bellin-arrival]').waitFor({state:'detached'});
+     const after=await page.locator('.bottom-nav').evaluate(dock=>{
+       const bounds=dock.getBoundingClientRect();
+       return {rect:[bounds.x,bounds.y,bounds.width,bounds.height],transform:getComputedStyle(dock).transform};
+     });
+     assert.deepEqual(after.rect,reveal.dock,'bottom dock stays fixed during overview zoom');
+     assert.equal(after.transform,reveal.dockTransform);
    }
  }
 }
@@ -1929,7 +1996,7 @@ async function verifySignedOutBellinEntry(page){
    if(['standalone','pending-login','go-offline'].includes(mode)){
      await splash.waitFor({timeout:3500});
      assert(await auth.evaluate(el=>el.inert),'auth is shown underneath, but cannot take focus during splash');
-     assert.equal(await splash.locator('svg[data-lane]').count(),24);
+     assert.equal(await splash.locator('svg[data-lane]').count(),30);
      assert.equal(await splash.locator('.bellin-mark b').textContent(),'Chvostíkovo');
      assert.equal(await page.evaluate(()=>state.session),null,'presentation never creates a session');
      if(mode==='go-offline')await page.evaluate(()=>dispatchEvent(new Event('offline')));

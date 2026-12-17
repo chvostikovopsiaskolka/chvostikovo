@@ -1,20 +1,20 @@
 {
   "version": 1,
-  "base": "70eaca7047170d6d2d8cbe4768098123bb40abfc",
-  "fingerprint": "758ce4beb14d7ee0efffbaf70edc0afaa67731142caed9facc7e0feac8cc3576",
+  "base": "28596bfafac5d465050237c86b71fb25ee1ac61e",
+  "fingerprint": "13918ca5cfa7db30055e25c222cd3d5aa0f269fbc302c4b4240936f330482ede",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "New cold startup presentation only for the existing opt-in install entry and existing authenticated Bella scope; ordinary auth, default installation choices, feature scopes and backend unchanged. Artwork changed on opt-in assets only. Preserve both mandatory customer jobs and all prior booking, passport, security, and recovery coverage.",
+  "scopeEvidence": "Bella-only cold splash/overview transition and pass/vaccination visuals. Preserve existing other auth/ordinary motion, capabilities, booking data and vaccination action behavior; full required checks.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
-    "snapshotSha": "8bf62131887971e6b2529b4e1ff19d66f68dd6c8",
+    "snapshotSha": "5c68fa10f249c8e8d78dcadc40c593e0e7ef5b16",
     "route": "no_route",
-    "fallbackReason": "Read installed same-origin app entry contracts and established APP-01; router had no narrow match for signed-out opt-in animation.",
+    "fallbackReason": "Use APP-01 and verified earlier Bella release. Do not mix admin/customer data contracts.",
     "applied": [
       {
-        "reference": "APP-01 / QA-SCOPE-01 / opt-in install contract",
-        "decision": "Use a non-privileged standalone URL to opt into presentation only. Keep the public manifest, auth and backend intact."
+        "reference": "APP-01 / QA-SCOPE-01 / Bella visibility guard",
+        "decision": "Reuse the verified standalone splash and Bella hash gate; use a visible final reveal and only modify scoped ticket/portfolio appearance."
       }
     ]
   },
@@ -147,31 +147,57 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "48313142731bd254f1fa6a5ca8102e0668b5a10637d332c88f8dcdb37cf504df",
+      "digest": "a0cf2cf668c1bfce2b6777481c0a47a7c931d0c2787618e7a5778887899b6932",
       "status": "updated",
-      "evidence": "Run targeted browser and Node controls with synthetic state; use real install manifest and isolated service worker.",
-      "approvedContract": "Marek requested the cold-start visual before first login and lighter separate icons, without a general customer rollout.",
+      "evidence": "Targeted and complete Chromium/WebKit fixtures assert rendering, focus, pilot scope, launch and health, no real uploads or data writes.",
+      "approvedContract": "Marek requested only these Bellin pilot visual refinements; customer bookings, identity, dates, docs and D14 remain unchanged.",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "Opt-in cold launch before sign-in or registration",
-          "before": "Unauthenticated opt-in launch skips the custom intro and immediately shows welcome/login.",
-          "after": "Show the existing Bellin visual once for a fresh standalone opt-in launch before signed-out auth; reduced motion, offline, recovery, ordinary root or tab bypass it. Existing signed-in tests retained."
+          "scenario": "Actual visible Bella successful launch reveal",
+          "before": "Older fixture intercepted a call but did not prove animation at the frame when the boot screen disappeared.",
+          "after": "Verify browser animation, stable fixed navigation, tighter visible label and third trail, reduced-motion and recovery/no-replay routes."
+        },
+        {
+          "scenario": "Consistent Bellin vaccination cards",
+          "before": "Overview showed saturated action fill, profile rendering had differing card layout/shape.",
+          "after": "Match both outlines, state icons and contrast within the Bella-gated design; preserve dates, D14 entry, pending state, focus and protected action behavior."
+        },
+        {
+          "scenario": "Bella pass as a two-tier ticket",
+          "before": "Neutral date label, separate nonperforated progress and paw areas.",
+          "after": "Plum expiry prefix, subtle perforation below progress and paws nearer used pass count, without changing pass model, rails or selected dog. Preserve the other compact variants."
         }
       ],
       "retained": [
-        "Default customer scope, recovery and browser behavior, backend and protected client/owner data unchanged."
+        "Original data, permission and review guard and normal customer presentation; do not call production mutation in verification."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Synthetic session, isolated same-origin fixtures and page host; untouched real account storage."
+        "evidence": "Synthetic session and valid synthetic image, independent fixture contexts and explicit reduced/offline geometry."
       }
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
-      "digest": "8d69a0b969f3c236522526349d667c3611b61144e9d4cdb8847a5890a688e066",
-      "status": "current",
-      "evidence": "Byte-identical fixture; retain complete mandatory verification and prior boundaries."
+      "digest": "4de91bd37662d037c782811a37fec0db9a918b81a5cdf4842b8cc11420511a86",
+      "status": "updated",
+      "evidence": "Targeted and complete Chromium/WebKit fixtures assert rendering, focus, pilot scope, launch and health, no real uploads or data writes.",
+      "approvedContract": "Marek requested only these Bellin pilot visual refinements; customer bookings, identity, dates, docs and D14 remain unchanged.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Existing private-pass browser fixture",
+          "before": "Embedded paw pseudo-element had to be absent",
+          "after": "Expected exact approved perforation along with exact styled expiry, meter/paws and no artwork or prefix in ordinary layouts."
+        }
+      ],
+      "retained": [
+        "Original data, permission and review guard and normal customer presentation; do not call production mutation in verification."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Synthetic session and valid synthetic image, independent fixture contexts and explicit reduced/offline geometry."
+      }
     },
     {
       "path": "tests/customer-compact-booking-v437.cjs",
@@ -578,24 +604,8 @@
     {
       "path": "tests/opt-in-icon-contract.cjs",
       "digest": "d7e7cfa4de1a4246c2bcb8d93f31a5c66150d49c69c246a2b6c17bcb67b89fc7",
-      "status": "updated",
-      "evidence": "Run targeted browser and Node controls with synthetic state; use real install manifest and isolated service worker.",
-      "approvedContract": "Marek requested the cold-start visual before first login and lighter separate icons, without a general customer rollout.",
-      "securityPreserved": true,
-      "assertions": [
-        {
-          "scenario": "Selectable artwork without changing native theme or authentication defaults",
-          "before": "Opt-in icon used the older gradient and unversioned assets; standalone opened ordinary root.",
-          "after": "Use refreshed versioned opt-in PNG, keep icon dimensions and native metadata palette, open existing app with visual-only query, and retain default manifest and no credential handling."
-        }
-      ],
-      "retained": [
-        "Default customer scope, recovery and browser behavior, backend and protected client/owner data unchanged."
-      ],
-      "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Synthetic session, isolated same-origin fixtures and page host; untouched real account storage."
-      }
+      "status": "current",
+      "evidence": "Byte-identical fixture; retain complete mandatory verification and prior boundaries."
     }
   ]
 }
