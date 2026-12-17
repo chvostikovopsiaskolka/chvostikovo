@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "4c8fd29998005f559cc578093bb830592a58abc2",
-  "fingerprint": "088c6603e71a402304f988d7b5a7bd1261456af4a2fedc0efaac8e230a4cb9cd",
+  "fingerprint": "4facb5864e67ddeaa8ba8167511ec96723988d82251d018150d48cceec49aa80",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Local route plus shared navigation and Aria consumed by this route; retain complete mandatory browser, SEO and form regressions.",
@@ -34,7 +34,8 @@
         }
       ],
       "retained": [
-        "Paid navigation, traffic attribution, puppy controls, SEO, inquiry flow and homepage remain separate and unchanged."
+        "Paid navigation, traffic attribution, puppy controls, SEO, inquiry flow and homepage remain separate and unchanged.",
+        "Retain the existing 8 px mobile edge and the exact geometry test; update the route-only static contract to enforce one navigation with real anchors and the same enquiry."
       ],
       "isolation": {
         "strategy": "fresh-context",

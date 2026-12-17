@@ -143,14 +143,16 @@ assert(forms.includes("typ: \"prihlaska\"") && forms.includes("typ: \"informacie
 
 console.log("Mobile dock structural regression guards: PASS");
 
-for (const [route, variant, marker] of [
-  ["src/routes/strazenie-psov-kosice.tsx", "dog-sitting", "openInterest"],
-]) {
-  const source = read(route);
-  assert(source.includes('hideMobileDock'), route + " must not render the normal shared mobile dock");
-  assert(source.includes('variant="' + variant + '" onInterestOpen='), route + " must use route-local interest CTA");
-  assert(source.includes(marker), route + " must call existing interest form logic");
-}
+const dogSitting = read("src/routes/strazenie-psov-kosice.tsx");
+assert((dogSitting.match(/<MobileDock\b/g) || []).length === 1 &&
+  dogSitting.includes('<MobileDock variant="dog-sitting" desktopHome subpage=') &&
+  !dogSitting.includes("<Header") &&
+  dogSitting.includes('visit: () => openInterest("dog_sitting_sidebar_visit")') &&
+  dogSitting.includes('<HomeAria trackingPrefix="dog_sitting_aria"') &&
+  dogSitting.includes('<LeadStepForm questionInHeading trackingSource="dog_sitting_page_inline" />'),
+  "Dog-sitting uses one shared responsive navigation, keeps the route-local enquiry, and adds guided Aria");
+for (const id of ["dog-sitting-first-visit", "dog-sitting-why", "dog-sitting-pricing", "informacie"])
+  assert(dogSitting.includes('id: "' + id + '"') && dogSitting.includes('id="' + id + '"'), "Dog-sitting local section must exist: " + id);
 const puppyAria = read("src/routes/psia-skolka-pre-steniatka.tsx");
 assert(puppyAria.includes("<AriaLeadAssistant") &&
   puppyAria.includes('requirementsSectionId="puppy-first-visit"') &&

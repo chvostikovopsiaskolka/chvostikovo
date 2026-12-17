@@ -99,7 +99,7 @@ function DogSittingPage() {
         sections: DOG_SITTING_NAV, visit: () => openInterest("dog_sitting_sidebar_visit"),
       }} />
       {!interestOpen && <HomeAria trackingPrefix="dog_sitting_aria" />}
-      <main data-marketing-section-rhythm="refined">
+      <main data-marketing-section-rhythm>
         <section id="top" className="hero-safe-top relative overflow-hidden pt-4 sm:pt-6 lg:pt-20">
           <PawTrailBackground landingBottomPaws />
           <div className="relative z-10 mx-auto grid min-w-0 grid-cols-[minmax(0,1fr)] max-w-6xl items-center gap-5 px-4 py-4 sm:gap-7 sm:py-5 lg:min-h-[510px] lg:grid-cols-[1.08fr_0.92fr] lg:gap-8 lg:py-3">
