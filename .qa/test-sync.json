@@ -1,66 +1,57 @@
 {
   "version": 2,
-  "base": "81e16ffbe64716e37b8f61ad756da1c72fa0ffde",
-  "fingerprint": "c55b07abafd00511ce5442fa28142208ec33a3eae67d018e9e3ca2b7357bb9dc",
+  "base": "4c8fd29998005f559cc578093bb830592a58abc2",
+  "fingerprint": "cdfd982abf999855e3cce7b6a256e6e81a76648a6b4f2d6d75c6e93832cbb727",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared shell, hero and translated route need full public browser, schema and form checks.",
+  "scopeEvidence": "Local route plus shared navigation and Aria consumed by this route; retain complete mandatory browser, SEO and form regressions.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
-    "snapshotSha": "f7649ce340483ac15f3a546c7699255bdbdbad10",
+    "snapshotSha": "1342284e105701b3ced5e4180dda028a12c87941",
     "route": "no_route",
-    "fallbackReason": "Use canonical UI controls, release, and QA-SCOPE-01 when no exact route matches.",
+    "fallbackReason": "Hive Mind no_route; canonical QA and verified shared shell from #831.",
     "applied": [
       {
-        "reference": "QA-SCOPE-01 / public website and UI-CONTROLS",
-        "decision": "Reuse the main shell for a new indexable EN version while preserving existing paid, home, forms and language contracts."
+        "reference": "QA-SCOPE-01 / public site UI controls and #831",
+        "decision": "Use the verified shared subpage navigation and public Aria; keep this organic entry out of the homepage navigation."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "1f685d9af96ce33158e7c914dec51cee2dc43b5f68d33e10c32fc3305f7d99fa",
+      "digest": "ef8cf3fbb8f76194bd38020de888f04004f5e158771e2b96da2c296270234ab7",
       "status": "updated",
-      "evidence": "Static built DOM and bilingual route checks; browser tests use the existing isolated form contract and never write production data.",
-      "approvedContract": "Marek approved a direct Puppy entry, shared page navigation, English version, current Slovak copy retained pending review, continued checker, and the 4-toe outline.",
+      "evidence": "Browser assertion directly exercises both viewport variants, local navigation, and open and close of Aria; leave the unrelated existing suite intact.",
+      "approvedContract": "One responsive navigation with local sections and a return to the homepage, visible guided Aria, existing forms, indexable organic route, no homepage entry.",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "Direct puppy navigation from main, with the established homepage content still reachable",
-          "before": "The SK mobile featured shortcut jumps to an in-page teaser.",
-          "after": "Check direct dedicated puppy navigation with browser Back and consent retention. Keep the separately existing homepage puppy teaser, keyboard, forms and localized navigation checks."
+          "scenario": "Dog-sitting route navigation and Aria on mobile and desktop",
+          "before": "Separate generic header and mobile menu; no Aria; existing inline inquiry and hero checks.",
+          "after": "Require the single responsive sidebar/dock, local pricing link, mobile homepage return, real Aria launcher and question, and retained inline inquiry."
         },
         {
-          "scenario": "Established homepage rail fits without unnecessary scrolling at normal desktop heights",
-          "before": "The SK homepage rail fits at 900px; EN exposed an inline checker shortcut as a sidebar item.",
-          "after": "Keep the exact fit and all CTA, keyboard and geometry checks, and require exactly one direct, standalone localized Puppy link per language."
-        },
-        {
-          "scenario": "Paid and Puppy Aria remain tappable with different approved landing shells",
-          "before": "The common campaign fixture forbade a dock on both paid and Puppy pages.",
-          "after": "The paid page still forbids a dock; Puppy requires exactly one visible navigation responsive to width, local anchors and homepage return. Keep both actual launcher hit tests."
-        },
-        {
-          "scenario": "Shared puppy navigation with the existing form and chat",
-          "before": "The puppy landing has no desktop navigation.",
-          "after": "Require the real shared desktop sidebar with local links. Retain the puppy checker gates, consent, request structure and existing Aria question scope."
+          "scenario": "Fresh dog-sitting mobile inquiry",
+          "before": "The fresh fixture assumes the retired generic dock Apply button opens the enquiry modal.",
+          "after": "Require the real Hero enquiry link to reveal the inline form without a modal, then run unchanged progression, layout and Escape checks on the existing pricing enquiry modal."
         }
       ],
       "retained": [
-        "Existing puppy gate, review and enquiry behavior; tracked form submission, cookie handling and paid Aria; no bypass of required checks."
+        "Paid navigation, traffic attribution, puppy controls, SEO, inquiry flow and homepage remain separate and unchanged.",
+        "Retain the existing 8 px mobile edge and the exact geometry test; update the route-only static contract to enforce one navigation with real anchors and the same enquiry."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Build proof and seeded browser fixture use fresh browser contexts, capability checks and synthetic requests."
+        "evidence": "Separate context blocks external requests and all non-GET/HEAD methods; no real form submission."
       }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "5a4547877d0f84d2e2dd266933b08180310011e7c836edd3769e29434b790935",
       "status": "current",
-      "evidence": "Byte-identical fixture; retain complete mandatory verification and prior boundaries."
+      "evidence": "Existing impact and mandatory browser selection contracts retained without changes."
     }
   ]
 }

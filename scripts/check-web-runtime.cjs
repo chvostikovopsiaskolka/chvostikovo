@@ -2781,6 +2781,45 @@ async function assertCampaignNavigation(browser,engine) {
   }
 }
 
+async function assertDogSittingNavigation(browser,engine) {
+  const route='/strazenie-psov-kosice/';
+  const context=await browser.newContext({viewport:{width:320,height:844},reducedMotion:'reduce'});
+  try {
+    await context.route('**/*',r=>['GET','HEAD'].includes(r.request().method())&&new URL(r.request().url()).origin===new URL(base).origin?r.continue():r.abort());
+    const page=await context.newPage();
+    await page.goto(new URL(route,base).href);
+    await page.getByRole('button',{name:'Len nevyhnutné',exact:true}).click();
+    const nav=page.locator('.mobile-dock[data-subpage-dock]');
+    const side=page.locator('[data-home-sidebar]');
+    const aria=page.locator('[data-home-aria] .home-aria-head');
+    for (const width of [320,1280]) {
+      await page.setViewportSize({width,height:844});
+      await nav.locator('[data-subpage-main][href="/"]').waitFor({state:'attached'});
+      const mobile=width<1024, active=mobile?nav:side, inactive=mobile?side:nav;
+      await active.waitFor({state:'visible'});
+      if(await active.count()!==1 || await inactive.isVisible() ||
+          await active.locator('a[href$="#dog-sitting-pricing"]').count()!==1 ||
+          await page.locator('#informacie form').count()!==1)
+        throw new Error('Dog-sitting needs one responsive navigation, local pricing and the inline form '+width);
+      await aria.click();
+      const chat=page.locator('[data-aria-chat]');
+      await chat.waitFor({state:'visible'});
+      await chat.locator('[data-aria-chat-question="pricing"]').waitFor({state:'visible'});
+      await page.keyboard.press('Escape');
+      await chat.waitFor({state:'hidden'});
+      await active.locator('a[href$="#dog-sitting-pricing"]').click();
+      await page.waitForFunction(()=>location.hash==='#dog-sitting-pricing'&&document.getElementById('dog-sitting-pricing')?.getBoundingClientRect().top<240);
+      await page.goto(new URL(route,base).href);
+    }
+    await page.setViewportSize({width:320,height:844});
+    await nav.locator('[data-subpage-main]').click();
+    await page.waitForURL(new URL('/',base).href);
+    if(await page.locator('[data-home-sidebar], .mobile-dock').locator('a[href^="/strazenie-psov-kosice"]').count())
+      throw new Error('Dog-sitting must not become a homepage navigation item');
+    console.log('PASS '+engine+' Dog-sitting responsive navigation and Aria');
+  } finally { await context.close(); }
+}
+
 // Both HOME locales share the white current-section state.
 async function assertHomeDockActiveColor(page,en,section='top') {
   const expectedColor='rgb(255, 164, 20)';
@@ -4678,6 +4717,7 @@ async function assertReviewCandidate(browser,engine){
     if(runtimeScope==='navigation'){
       await assertBilingualNavigation(browser,engine,{navigationOnly:true});
       await assertCampaignNavigation(browser,engine);
+      await assertDogSittingNavigation(browser,engine);
       await assertPaidReturnNavigation(browser,engine);
       results.push({engine,scope:'navigation',status:'PASS'});
       continue;
@@ -4689,6 +4729,7 @@ async function assertReviewCandidate(browser,engine){
       await assertFooterMapGeometry(browser, engine);
       await assertBilingualNavigation(browser,engine);
       await assertCampaignNavigation(browser,engine);
+      await assertDogSittingNavigation(browser,engine);
       // The WebKit target crashed at different steps of first-visit cookie
       // checks after this prefix in CI. Isolate that fixture in its own
       // browser process, retaining all checks and propagating any failure.
@@ -7629,6 +7670,16 @@ async function assertReviewCandidate(browser,engine){
               } else if (url.pathname === '/en/dog-daycare-kosice/' && await page.locator('.mobile-dock[data-one-row-dock]').count()) {
                 await page.locator('.mobile-dock[data-one-row-dock]').getByRole('button',{name:'More',exact:true}).click();
                 await page.getByRole('dialog',{name:'More'}).getByRole('button',{name:'Apply',exact:true}).click();
+              } else if (url.pathname === '/strazenie-psov-kosice/') {
+                // The shared subpage dock links to local sections, not a generic Apply action.
+                // Verify both preserved inquiry entries: inline Hero and the pricing dialog.
+                await page.locator('.hero-cta-pair-mobile a[href="#informacie"]').click();
+                await page.waitForFunction(() => location.hash === '#informacie' &&
+                  document.getElementById('informacie')?.getBoundingClientRect().top < innerHeight - 32);
+                const inline = page.locator('#informacie [data-lead-step-form]');
+                await inline.waitFor({state:'visible', timeout:5000});
+                if (await page.getByRole('dialog').count()) throw new Error('Dog-sitting Hero enquiry must remain inline');
+                await page.locator('#dog-sitting-pricing').getByRole('button',{name:'Chcem sa informovať',exact:true}).click();
               } else {
                 const entry = isPuppyAria ? page.locator('#puppy-pricing [data-daycare-price-cta="single"]')
                   : isAriaPage ? page.locator('[data-aria-guide]').getByRole('button', { name: 'Mám záujem o škôlku' })
