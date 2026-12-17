@@ -1404,6 +1404,35 @@
     };
     show(false);render();if(!trial)void load();
   }
+  function bindBellinPassportExtrasV1(root,dog,trial){
+    const dogId=dog?.id, account=bellaAccountV450();
+    // Require the server-issued exact ID; never use the legacy name fallback or preview.
+    if(trial||!Number.isSafeInteger(dogId)||dogId!==state.data?.passport_vaccine_pilot_dog_id)return;
+    const valid=id=>root.isConnected&&account===bellaAccountV450()&&id===passportDogV500()?.id&&
+      id===state.data?.passport_vaccine_pilot_dog_id;
+    const details=root.querySelector('#passportDogDetails');
+    const vaccines=root.querySelector('#customerPassportVaccinesV501');
+    const placeholder=vaccines?.querySelector('.passport-prevention-preview');
+    if(!details||!vaccines)return;
+    const chipMount=document.createElement('div'), preventionMount=document.createElement('div');
+    chipMount.hidden=preventionMount.hidden=true;
+    details.after(chipMount); vaccines.append(preventionMount);
+    void import('/passport-extras-bella-v1.mjs?v='+encodeURIComponent(APP_BUILD)).then(({mountPassportExtras})=>{
+      if(!valid(dogId))return;
+      mountPassportExtras({root:preventionMount,chipRoot:chipMount,dogId,request:api,isCurrent:valid,
+        locale:document.documentElement.lang,onAvailable:()=>{
+          if(!valid(dogId))return;
+          if(!byId('passportExtrasV1Style')){
+            const stylesheet=document.createElement('link');
+            stylesheet.id='passportExtrasV1Style';stylesheet.rel='stylesheet';stylesheet.href='/passport-extras-bella-v1.css?v='+encodeURIComponent(APP_BUILD);
+            document.head.append(stylesheet);
+          }
+          if(placeholder)placeholder.hidden=true;
+          chipMount.hidden=preventionMount.hidden=false;
+        }});
+    }).catch(()=>{ /* No partial controls on denied or unavailable rollout. */ });
+    return chipMount;
+  }
   function openPassportV500(focusVaccine){
     const dog=passportDogV500();if(!dog)return;
     const tr=passportCopyV500,profile=state.data.profile||{},today=bratislavaToday();
@@ -1566,6 +1595,8 @@
     title.focus({preventScroll:true});
     updatePassportPortrait(root.querySelector('.passport-photo'),dog);
     bindCareRail(root,dog);
+    const chipSection=bindBellinPassportExtrasV1(root,dog,trial);
+    if(chipSection)dogGroup.splice(1,0,chipSection);
     if(trial){
       for(const btn of root.querySelectorAll('[data-passport-action]:not([data-passport-action=trial-vet])'))btn.hidden=true;
     }else bindPassportReminders(root,dog);

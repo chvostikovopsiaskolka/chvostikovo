@@ -1,19 +1,20 @@
 {
   "version": 1,
-  "base": "ca4de7a4715eab38cb3ef7de3e1398d1d74cbdfc",
-  "fingerprint": "cbe484b5c462f8afe9850a83be083aaca854a52d8dd948f6da513f3d514b974e",
+  "base": "d4aacefac67f63cfe8c6dd29049e10c5a451ef70",
+  "fingerprint": "dc195718f787e1eed960d1d0b30206678c7f7b09e127d767ab292114f31455ad",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Bellin v550 pilot changes shared startup, overview, passport and gated vaccine UI. Retain the full verification inventory, including ordinary accounts, ownership and submission checks.",
+  "scopeEvidence": "Bella-only manual chip and prevention with existing authenticated Edge API. Shared customer runtime and health access require complete hosted CI; no scanner/CSP change or database writes.",
   "context": {
-    "source": "mcp",
+    "source": "github-fallback",
     "project": "chvostikovo",
-    "snapshotSha": "1342284e105701b3ced5e4180dda028a12c87941",
-    "route": "CHV-PWA",
+    "snapshotSha": "5c68fa10f249c8e8d78dcadc40c593e0e7ef5b16",
+    "route": "no_route",
+    "fallbackReason": "Use APP-01 and verified earlier Bella release. Do not mix admin/customer data contracts.",
     "applied": [
       {
-        "reference": "APP-01, QA-SCOPE-01, STABILITY.md, customer-portal-production v549",
-        "decision": "Use existing artwork and passport gates, independent loading slots, existing proof handler and staff queue. No new data access, no schema, admin or booking rule changes."
+        "reference": "APP-01 / QA-SCOPE-01 / Bella visibility guard",
+        "decision": "Reuse the verified Bella gate and native fields. Do not add a chip field or modify vaccine/consent/notification data."
       }
     ]
   },
@@ -147,51 +148,14 @@
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
       "digest": "b485c40011c647484ec3cdf3f6b51beac28c230a8189c30b1cce960f2b44f947",
-      "status": "updated",
-      "evidence": "Check the two boot trails, masks, real ticket holes, card and photo geometry, unchanged field grid and admin meter shades.",
-      "approvedContract": "Bellin v550 front-end only. Keep the existing pilot boundary, booking rules, D14 renewal and evidence review.",
-      "securityPreserved": true,
-      "assertions": [
-        {
-          "scenario": "Bellin passport dog identity layout",
-          "before": "The separate health and temperament window was not part of the pastel dog data card.",
-          "after": "Confirm a single framed identity card with the existing paws, strong field labels, paired health and temperament, and the same unfocused document layout for ordinary customers."
-        },
-        {
-          "scenario": "Stable inline editing and existing update contract",
-          "before": "Smaller input openings allowed overlap with static text and health fields were outside the main card.",
-          "after": "Assert nonoverlapping, opaque native fields, stable bounds, cancel without requests and save through the same fields for the selected dog only, including a 44px native hit area inside the rim."
-        }
-      ],
-      "retained": [
-        "Original data, permission and review guard and normal customer presentation; do not call production mutation in verification."
-      ],
-      "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Synthetic session and valid synthetic image, independent fixture contexts and explicit reduced/offline geometry."
-      }
+      "status": "current",
+      "evidence": "Byte-identical fixture; retain complete mandatory verification and prior boundaries."
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
       "digest": "fb2dc285825fb234f9c56a4de775b582a5ff8517f1350ef8bd365a6d9fbf1de2",
-      "status": "updated",
-      "evidence": "Update DHPPi explanation and UI labels. Preserve account switch, occupancy, signed-out and ordinary user assertions.",
-      "approvedContract": "Bellin v550 front-end only. Keep the existing pilot boundary, booking rules, D14 renewal and evidence review.",
-      "securityPreserved": true,
-      "assertions": [
-        {
-          "scenario": "Upper dog identity preserves photo and the approved grouped data",
-          "before": "Older fixture required six tiles to physically overlap the photo and separated the two notes.",
-          "after": "Require the real aligned photo above a single opaque identity sheet, both notes inside the card and preserved edit/cancel/upload, spill and customer isolation."
-        }
-      ],
-      "retained": [
-        "Original data, permission and review guard and normal customer presentation; do not call production mutation in verification."
-      ],
-      "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Synthetic session and valid synthetic image, independent fixture contexts and explicit reduced/offline geometry."
-      }
+      "status": "current",
+      "evidence": "Byte-identical fixture; retain complete mandatory verification and prior boundaries."
     },
     {
       "path": "tests/customer-compact-booking-v437.cjs",
@@ -346,10 +310,8 @@
     {
       "path": "tests/customer-passport-single-vaccine-browser.mjs",
       "digest": "8057cb4ec0184faeff3713ea00165fc62d83295241aedd0ee17df75193f8a779",
-      "status": "updated",
-      "evidence": "Exercise real slider, keyboard, image removal, upload failure, idempotent retry, time provenance and isolated staff approval.",
-      "securityPreserved": true,
-      "approvedContract": "Bellin v550 front-end only. Keep the existing pilot boundary, booking rules, D14 renewal and evidence review."
+      "status": "current",
+      "evidence": "Exact existing end-to-end fixture including the native 44px guard passed Chromium and WebKit without test changes."
     },
     {
       "path": "tests/customer-polish-v396-browser.cjs",
@@ -602,6 +564,28 @@
       "digest": "d7e7cfa4de1a4246c2bcb8d93f31a5c66150d49c69c246a2b6c17bcb67b89fc7",
       "status": "current",
       "evidence": "Byte-identical fixture; retain complete mandatory verification and prior boundaries."
+    },
+    {
+      "path": "tests/customer-passport-extras-browser.cjs",
+      "digest": "59b651bb3204f7e0066fc1f923866982770caa03c368c5d27feb4d068579a0f7",
+      "status": "updated",
+      "evidence": "The exact assembled v551 app, production CSP and synthetic authenticated two-dog state passed Chromium and WebKit at 320 and 390. Denied, preview, read-only and manual confirmed flows were tested through the same request handler.",
+      "approvedContract": "Marek approved manually entering chip and prevention only for Bella. No change to vaccines, booking rules, other users or Edge deployment.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Only the real server-issued pilot identity sees and uses the separately gated fields",
+          "before": "The passport had a local placeholder only.",
+          "after": "Require the real built portal to show nothing for a denied/demo state, support read-only access, preserve leading zero, and record manual chip and prevention through the authenticated existing Edge endpoint."
+        }
+      ],
+      "retained": [
+        "Original data, permission and review guard and normal customer presentation; do not call production mutation in verification."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Synthetic session and valid synthetic image, independent fixture contexts and explicit reduced/offline geometry."
+      }
     }
   ]
 }
