@@ -1,3 +1,4 @@
+import { PUBLIC_ARIA_GREETING } from "@/content/aria-question-labels";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { AriaChatQuestion } from "./AriaGuidedChat";
 import { AriaChatBoundary } from "./AriaChatBoundary";
@@ -45,8 +46,9 @@ export function HomeAria({ language = "sk" }: { language?: "sk" | "en" }) {
   const [pastTop, setPastTop] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
-  const greeting = en ? "Hi, ask me about the dog daycare." : "Ahoj, opýtaj sa ma na informácie o škôlke.";
-  const desktopGreeting = en ? "Hi, I’m Aria. Click to ask me about dog daycare." : "Ahoj, volám sa Aria. Klikni a opýtaj sa ma na informácie o škôlke.";
+  const invoking = useRef<HTMLButtonElement | null>(null);
+  const greeting = en ? "Hi, ask me about the dog daycare." : PUBLIC_ARIA_GREETING;
+  const desktopGreeting = en ? "Hi, I’m Aria. Click to ask me about dog daycare." : PUBLIC_ARIA_GREETING;
   const prefix = "home_" + language + "_aria";
   useEffect(() => {
     const read = () => setPastTop(window.scrollY > 50);
@@ -55,22 +57,26 @@ export function HomeAria({ language = "sk" }: { language?: "sk" | "en" }) {
     window.addEventListener("scroll", read, { passive: true });
     return () => window.removeEventListener("scroll", read);
   }, []);
-  function show() {
+  function show(button: HTMLButtonElement) {
+    if (!en) invoking.current = button;
     void trackCookielessInteraction("explore_daycare", prefix + "_launcher_open", language);
     setEngaged(true);
     setOpen(true);
   }
   function close() {
     setOpen(false);
-    requestAnimationFrame(() => { trigger.current?.focus({ preventScroll: true }); });
+    requestAnimationFrame(() => {
+      const target = invoking.current;
+      (target?.getClientRects().length ? target : trigger.current)?.focus({ preventScroll: true });
+    });
   }
   function preload() { void loadAriaChat().catch(() => {}); }
   return <>
-    <div data-home-aria data-home-aria-ready={hydrated || undefined} data-home-aria-scrolled={pastTop || undefined}>
-      <button ref={trigger} className="home-aria-head" type="button" aria-label={en ? "Ask Aria" : "Opýtajte sa Arie"} aria-haspopup="dialog" aria-expanded={open} onPointerEnter={preload} onFocus={preload} onClick={show}>
+    <div data-home-aria data-home-public-aria={!en || undefined} data-home-aria-ready={hydrated || undefined} data-home-aria-scrolled={pastTop || undefined}>
+      <button ref={trigger} className="home-aria-head" type="button" aria-label={en ? "Ask Aria" : "Opýtajte sa Arie"} aria-haspopup="dialog" aria-expanded={open} onPointerEnter={preload} onFocus={preload} onClick={event => show(event.currentTarget)}>
         <img src={portrait} width="88" height="88" alt="" />
       </button>
-      <button className="home-aria-bubble home-aria-prompt" type="button" aria-haspopup="dialog" aria-expanded={open} onPointerEnter={preload} onFocus={preload} onClick={show}>
+      <button className="home-aria-bubble home-aria-prompt" type="button" aria-haspopup="dialog" aria-expanded={open} onPointerEnter={preload} onFocus={preload} onClick={event => show(event.currentTarget)}>
         <svg viewBox="0 0 230 42" preserveAspectRatio="none" aria-hidden="true">
           <path vectorEffect="non-scaling-stroke" d="M42 1 H209 Q229 1 229 21 Q229 41 209 41 H42 Q29 41 24 33 C18 36 10 38 1 38 C12 35 20 30 22 24 V19 Q22 1 42 1 Z" />
         </svg>
@@ -82,7 +88,7 @@ export function HomeAria({ language = "sk" }: { language?: "sk" | "en" }) {
       <Suspense fallback={null}>
         <AriaGuidedChat home={{ language, questions: homeQuestions[language] }} open={open}
           onClose={close} initialQuestionId={null} trackingPrefix={prefix} formPrefix={prefix}
-          portraitSrc={portrait} refinedBubbles briskTyping />
+          portraitSrc={portrait} publicPanel={en ? undefined : "home"} refinedBubbles briskTyping />
       </Suspense>
     </AriaChatBoundary>}
   </>;

@@ -10,3 +10,5 @@ export const ARIA_QUESTION_LABELS = {
   space: "Kde bude môj psík tráviť deň?",
   taxi: "Viete môjho psíka vyzdvihnúť aj odviezť domov?",
 } as const;
+
+export const PUBLIC_ARIA_GREETING = "Ahoj, som Aria. Máš otázku o škôlke?";

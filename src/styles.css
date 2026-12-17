@@ -2844,7 +2844,7 @@ body:has([data-paid-campaign-v2]) [data-aria-chat-lead][data-aria-refined-bubble
 [data-aria-chat-home] :is([data-aria-composing],[data-aria-intro-composing]) span,
 [data-aria-chat-home] [data-aria-turn-bubble][data-aria-typing="true"] span[aria-hidden="true"].align-middle { background-color:#fff; }
 [data-home-aria] button:focus-visible{outline:2px solid #763654;outline-offset:3px;border-radius:20px}
-body:has([data-state="open"][role="dialog"]) [data-home-aria]{visibility:hidden}
+body:has([data-state="open"][role="dialog"]:not([data-aria-compact-window])) [data-home-aria]{visibility:hidden}
 @media(max-width:1023px){
   [data-home-aria]{max-width:calc(100% - 20px)}
   .home-aria-bubble{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
@@ -2967,4 +2967,46 @@ body:has([data-state="open"][role="dialog"]) [data-home-aria]{visibility:hidden}
   :is([data-target-inline-form], [data-form-dialog]) [data-target-inquiry-field]:focus {
     outline-color:Highlight;
   }
+}
+
+/* These two website entries share the same invitation; the puppy page and EN do not. */
+[data-home-public-aria] .home-aria-bubble path { stroke:#49213a; stroke-width:1px; }
+[data-paid-campaign-v2].lead-brand-live [data-aria-guide][data-public-aria-launcher][data-aria-price-only-launcher] [data-aria-speech] {
+  inline-size: min(100%, 16rem); padding:0;
+}
+[data-paid-campaign-v2] [data-public-aria-launcher] .public-aria-invite {
+  width:100%; position:relative; z-index:1; pointer-events:auto; min-width:0; min-height:48px;
+  padding:.55rem .85rem; border-radius:1rem; text-align:left;
+  color:#fff; font:650 .875rem/1.26 var(--font-display);
+}
+[data-paid-campaign-v2] [data-public-aria-launcher] .public-aria-invite:focus-visible {
+  outline:2px solid #fff; outline-offset:-4px;
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  [data-home-public-aria] .home-aria-bubble,
+  [data-paid-campaign-v2] [data-public-aria-launcher] [data-aria-speech] { transition:translate 150ms ease-out; }
+  [data-home-public-aria] .home-aria-bubble:hover,
+  [data-paid-campaign-v2] [data-public-aria-launcher] [data-aria-speech]:has(.public-aria-invite:hover) { translate:0 -3px; }
+}
+@media (min-width:1024px) {
+  [data-aria-chat][data-aria-compact-window] {
+    inset: auto auto max(122px, calc(env(safe-area-inset-bottom) + 122px)) var(--aria-window-left);
+    width:min(390px, calc(100vw - var(--aria-window-left) - 16px)) !important;
+    height:min(500px, calc(100dvh - 138px)); translate:none !important; transform:none !important;
+    border-radius:22px; background:#fffaf7; -webkit-backdrop-filter:none; backdrop-filter:none;
+    box-shadow:0 12px 35px rgb(34 18 27 / 22%);
+  }
+  /* Match the left edge of the corresponding existing desktop launcher. */
+  [data-aria-compact-window="home"] { --aria-window-left:calc(var(--chv-side-width, 196px) + 14px); }
+  [data-aria-compact-window="campaign"] { --aria-window-left:max(16px, calc(50% - 250px)); }
+  [data-aria-chat][data-aria-compact-window] [data-aria-chat-header] {
+    background:#763654; color:#fff; -webkit-backdrop-filter:none; backdrop-filter:none;
+    padding-block:.55rem;
+  }
+  [data-aria-chat][data-aria-compact-window] [data-aria-chat-header] :is(h2,[data-aria-chat-status]),
+  [data-aria-chat][data-aria-compact-window] > button:last-child { color:#fff; }
+  [data-aria-chat][data-aria-compact-window] > button:last-child { background:transparent; }
+}
+[data-paid-campaign-v2] [data-public-aria-launcher] [data-aria-speech] > svg > path {
+  fill:#763654; stroke:#49213a;
 }
