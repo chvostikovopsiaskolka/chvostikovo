@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "bd04b18b7111ceefa46d46729d5daf3cb5f5f7a7",
-  "fingerprint": "bfe638b38d1bf43d79903fe69838ee1b4fa93bbc86644c8c0500a45b8638c528",
+  "fingerprint": "2bea6623bcea930aabbe2f0db4ce58434d3a36b791adc0856e0c5629c150c3c4",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Existing Bellin pilot only: branded startup, compact calendar, consistent heading badges and placement of vaccine reminders. Keep full coverage and existing booking, vaccination, account and consent boundaries.",
@@ -147,11 +147,11 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "bbaa3da311082ae9bb4ada59bad1c624e51c25c7e5531779e22dcb926b478c21",
+      "digest": "1043f2852adc1b5ada11c758628891d15fab2ae33e4c370fa867741d96b98f37",
       "status": "updated",
       "approvedContract": "Preserve booking and vaccine semantics and test the approved layout/boot change in the existing fixture.",
       "securityPreserved": true,
-      "evidence": "Current existing fixture was updated for the requested Bellin pilot design; baseline nonpilot and failure coverage retained."
+      "evidence": "Retains all approved layout, swipe, month focus and navigation checks; restores the synthetic snap probe before real button interaction to observe the settled DOM."
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",

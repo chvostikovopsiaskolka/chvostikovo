@@ -935,7 +935,11 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
       unchangedGlyph:getComputedStyle(title).maskImage==='none'&&getComputedStyle(tile).filter==='none',
       innerGap:parseFloat(getComputedStyle(tile.closest('.calendar-row-v438')).paddingInlineStart)===6&&parseFloat(getComputedStyle(tile.closest('.calendar-row-v438')).paddingInlineEnd)===6,
       iconAligned:Math.abs(c.left-a.left-4)<=1&&Math.abs(c.top-a.top-4)<=1};
-   rail.scrollLeft=oldMonth;rail.style.cssText=previous;scroller.scrollTo({top:oldTop,behavior:'instant'});
+   // Restore snap and finish the synthetic intermediate gesture before a real click.
+   rail.style.cssText=previous;
+   rail.scrollTo({left:oldMonth,behavior:'instant'});
+   scroller.scrollTo({top:oldTop,behavior:'instant'});
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
    return {...result,arrowDebug:[arrowsBefore.toJSON(),arrowsAfter.toJSON(),getComputedStyle(arrows).display,arrows.childElementCount,arrows.parentElement.id,{titleMid:top,arrowsMid:(arrowsAfter.top+arrowsAfter.bottom)/2,mask:edgeStyle.maskImage,clip:edgeStyle.clipPath,edgesMoving:rail.hasAttribute('data-bellin-edges-moving')}]};
  });
  const {arrowDebug,...swipeChecks}=swipeCutout;
