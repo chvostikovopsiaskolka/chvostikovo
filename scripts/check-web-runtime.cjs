@@ -3469,28 +3469,38 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
       });
       throw Error(reason+': '+JSON.stringify(state));
     };
-    const assertSidebarLift=async visit=>{
-      const reduced=await page.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const assertSidebarLift=async (touchVisit,language)=>{
+      // Resizing the bilingual SPA's touch context does not create hover
+      // capability. Keep its flow intact and assert motion in a mouse context.
+      if(await touchVisit.evaluate(button=>!matchMedia('(hover: hover)').matches&&getComputedStyle(button).transform!=='none'))
+        throw Error('A touch-only viewport must not lift the desktop CTA');
+      const desktop=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'no-preference'});
       try{
-        await page.emulateMedia({reducedMotion:'no-preference'});
+        await desktop.route('**/*',route=>{
+          const req=route.request();
+          return new URL(req.url()).origin===new URL(base).origin&&['GET','HEAD'].includes(req.method())?route.continue():route.abort();
+        });
+        await desktop.addInitScript(()=>localStorage.setItem('chvostikovo-cookies',JSON.stringify({version:'2026-10-03-v2',savedAt:new Date().toISOString(),necessary:true,functional:false,analytics:false,marketing:false})));
+        const mousePage=await desktop.newPage();
+        await mousePage.goto(new URL(language==='sk'?'/':'/en/dog-daycare-kosice/',base).href,{waitUntil:'domcontentloaded'});
+        const visit=mousePage.locator(`[data-home-sidebar="${language}"] [data-sidebar-visit]`);
+        await visit.waitFor({state:'visible'});
+        if(!await mousePage.evaluate(()=>matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches))
+          throw Error('The desktop CTA fixture requires a real mouse hover media state');
         const weight=await visit.evaluate(button=>getComputedStyle(button).fontWeight);
         if(weight!=='700')throw Error('Desktop introductory-visit weight must be the approved 700');
         await visit.hover();
-        await visit.evaluate(button=>new Promise((resolve,reject)=>{
-          const until=performance.now()+700; const check=()=>{
-            const transform=getComputedStyle(button).transform;
-            if(transform!=='none'){
-              const m=new DOMMatrixReadOnly(transform);
-              if(Math.abs(m.a-1.02)<.002&&Math.abs(m.f+1)<.06){resolve();return}
-            }
-            if(performance.now()>until){reject(Error('CTA hover lift did not finish'));return}
-            requestAnimationFrame(check);
-          };check();
-        }));
-        await page.emulateMedia({reducedMotion:'reduce'});
+        await mousePage.waitForFunction(button=>{
+          const transform=getComputedStyle(button).transform;
+          if(transform==='none')return false;
+          const m=new DOMMatrixReadOnly(transform);
+          return Math.abs(m.a-1.02)<.002&&Math.abs(m.f+1)<.06;
+        },await visit.elementHandle(),{timeout:2500});
+        await mousePage.mouse.move(900,40);
+        await mousePage.emulateMedia({reducedMotion:'reduce'});
         await visit.hover();
         if(await visit.evaluate(button=>getComputedStyle(button).transform)!=='none')throw Error('Reduced motion must disable the CTA lift');
-      }finally{await page.mouse.move(900,40);await page.emulateMedia({reducedMotion:reduced?'reduce':'no-preference'});}
+      }finally{await desktop.close();}
     };
     const assertSidebarPaws=async (sidebar)=>{
       const state=await sidebar.locator('[data-sidebar-paws]').evaluate(layer=>{
@@ -3561,7 +3571,7 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
     await miniNote.waitFor({state:'hidden'});
     await page.waitForFunction(()=>document.activeElement?.matches('[data-sidebar-mini]'));
     const sidebarVisit=sidebar.locator('[data-sidebar-visit]');
-    await assertSidebarLift(sidebarVisit);
+    await assertSidebarLift(sidebarVisit,'sk');
     await sidebarVisit.click();
     const visitModal=page.locator('[data-form-dialog="simple-v300"]:visible');
     await visitModal.locator('[data-lead-step-form]').waitFor({state:'visible'});
@@ -3615,7 +3625,7 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
     }
     await checkSidebarHighlight(enSidebar);
     const enVisit=enSidebar.getByRole('button',{name:'Free introductory visit',exact:true});
-    await assertSidebarLift(enVisit);
+    await assertSidebarLift(enVisit,'en');
     if(await enVisit.getAttribute('aria-expanded')!=='false'||await page.locator('#home-hero-inline-form').count())
       throw Error('English sidebar enquiry must start closed');
     await enVisit.click();

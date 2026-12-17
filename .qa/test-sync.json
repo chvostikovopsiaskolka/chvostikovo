@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "c5a0bb07a6af5f8ce12b85c1fef282b6b5f65575",
-  "fingerprint": "c07ea42f52aecd38c4311e5167c7fbf2343f0953578fa4bdaf4cee0971bdb16b",
+  "fingerprint": "d4e251fb011f5310391233324b8c94e3a8017ef8a6367b1fd4bfa060eef94a40",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared reviews and desktop CTA validated without weakening mandatory browser and form checks.",
@@ -21,7 +21,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "919c33eb7f3786370fda78ccbb5734dfd6130adec0a69f1eac9c8d8aae79e55e",
+      "digest": "74fa573e30790336f26fe79cd711386b1f2b7c9657df16408f45f34cd9b710d0",
       "status": "updated",
       "evidence": "Focused Chromium and WebKit across SK/EN home, official campaign and puppies exercise saved swipe state and fresh startup. CTA checks cover normal and reduced motion.",
       "approvedContract": "Marek requested a more readable sidebar CTA and stable first reviews even with slow hydration.",
