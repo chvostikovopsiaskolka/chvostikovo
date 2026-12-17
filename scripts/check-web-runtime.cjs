@@ -3819,7 +3819,7 @@ async function assertApprovedPaidAriaPortrait(page, picture) {
 }
 
 async function assertTestAriaStatic(browser, engine) {
-  // Compare identical production launcher behavior with distinct portrait assets.
+  // TEST retains its reference launcher; public LEAD uses the unified greeting.
   // Each route and viewport owns its own context; all external writes are blocked.
   for(const width of [320,360,390,430,1280]) {
     const sample=async pathname=>{
@@ -3872,7 +3872,10 @@ async function assertTestAriaStatic(browser, engine) {
         await trigger.click();
         const chat=page.locator('[data-aria-chat]');
         await chat.waitFor({state:'visible'});
-        await chat.locator('[data-aria-chat-question="pricing"]').waitFor({state:'visible'});
+        const pricing=chat.locator('[data-aria-chat-question="pricing"]');
+        await pricing.waitFor({state:'visible'});
+        if((await pricing.textContent())?.trim()!=='Koľko stojí deň v škôlke?')
+          throw Error('Pricing must remain available inside the Aria chat '+pathname);
         if(await chat.locator('[data-aria-chat-question]').count()!==4)throw Error('Original chat greeting/options missing');
         const avatars=await chat.locator('img').evaluateAll(imgs=>imgs.map(img=>img.src));
         if(!avatars.length||avatars.some(src=>!src.includes(expectedAsset)))throw Error('Chat portrait differs from launcher '+pathname);
@@ -3906,7 +3909,9 @@ async function assertTestAriaStatic(browser, engine) {
       ? lead.head[2]===56&&lead.head[3]===56&&Math.abs(test.head[0]-lead.head[0])<=2&&
         Math.abs(test.head[1]+test.head[3]+yOffset-lead.head[1]-lead.head[3])<=2
       : test.head.every((v,i)=>Math.abs(v+(i===1?yOffset:0)-lead.head[i])<=2);
-    if(!offsetsOk||test.choices[0]!==lead.choices[0]||!headingFits)
+    // Public price is offered inside the popup, not repeated in its welcome.
+    // The test route intentionally keeps its reference choices, checked above.
+    if(!offsetsOk||!headingFits)
       throw Error('TEST and LEAD must retain the original left edge and baseline '+JSON.stringify({width,test,lead,yOffset}));
     results.push({engine,route:'/test-aria/',width,scope:'aria-static-isolated',status:'PASS'});
     console.log('PASS static TEST/LEAD Aria '+engine+' '+width);
