@@ -349,7 +349,7 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
 
   return (
     <Dialog open={open} modal={!compact} onOpenChange={value => { if (!value) closeChat(); }}>
-      <DialogContent positioning="form" data-aria-chat data-aria-compact-window={compact ? publicPanel : undefined}
+      <DialogContent positioning="form" data-aria-chat data-aria-public-panel={publicPanel} data-aria-public-expanded={publicPanel && messages.length > 0 || undefined} data-aria-compact-window={compact ? publicPanel : undefined}
         onInteractOutside={event => { if (compact) event.preventDefault(); }}
         onKeyDownCapture={event => {
           if (!compact || event.key !== "Tab" || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -359,12 +359,18 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
             'a[href],button,input:not([type="hidden"]),select,textarea,[tabindex]'
           )).filter(node => node.tabIndex >= 0 && !node.matches(":disabled") && node.getClientRects().length > 0 && getComputedStyle(node).visibility === "visible");
           if (event.target !== (event.shiftKey ? controls[0] : controls.at(-1))) return;
-          const launcher = document.querySelector<HTMLElement>(
-            publicPanel === "home" ? "[data-home-aria] .home-aria-head" : "[data-public-aria-launcher] [data-aria-chat-trigger]"
-          );
-          if (!launcher?.getClientRects().length || getComputedStyle(launcher).visibility !== "visible") return;
+          const visiblePageControls = Array.from(document.querySelectorAll<HTMLElement>(
+            'main :is(a[href],button), [data-home-sidebar] a[href]'
+          )).filter(node => {
+            if (node.tabIndex < 0 || node.matches(":disabled") || node.closest('[inert], [data-aria-guide], [data-home-aria]')) return false;
+            const rect = node.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < innerHeight &&
+              getComputedStyle(node).visibility === "visible";
+          });
+          const next = event.shiftKey ? visiblePageControls.at(-1) : visiblePageControls[0];
+          if (!next) return;
           event.preventDefault();
-          launcher.focus({ preventScroll: true });
+          next.focus({ preventScroll: true });
         }}
         aria-modal={publicPanel ? !compact : undefined} data-aria-chat-home={home?.language} data-aria-chat-lead={dockless || undefined} data-aria-refined-bubbles={refinedBubbles || undefined} aria-describedby={chatId + "-intro"} overlayClassName={dockless ? "!bg-forest-deep/10 !backdrop-blur-[2px]" : "!bg-forest-deep/25 !backdrop-blur-[12px]"}
         className={"aria-brand-experiment !fixed !flex !gap-0 left-2 right-2 top-auto z-50 min-h-0 w-auto max-w-none flex-col overflow-hidden rounded-[26px] border border-white/70 bg-white/80 backdrop-blur-3xl p-0 text-forest shadow-[0_24px_70px_rgba(25,48,37,.2)] " +
@@ -385,9 +391,9 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
           data-aria-chat-history className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain [overflow-anchor:none] bg-[linear-gradient(145deg,rgba(255,240,213,.68),rgba(247,233,241,.55),rgba(237,248,240,.7))] backdrop-blur-xl px-3 py-4 sm:px-5">
           <div className="flex items-end gap-2">
             <img src={portraitSrc} alt="" width={36} height={36} className="size-9 shrink-0 object-contain" />
-            <div data-aria-intro-bubble id={chatId + "-intro"} className="max-w-[87%] rounded-[20px_20px_20px_6px] bg-white px-3 py-3 text-[13px] leading-relaxed text-[#26322b] shadow-sm sm:text-sm">
+            <div data-aria-intro-bubble data-aria-public-intro={publicPanel || undefined} id={chatId + "-intro"} className="max-w-[87%] rounded-[20px_20px_20px_6px] bg-white px-3 py-3 text-[13px] leading-relaxed text-[#26322b] shadow-sm sm:text-sm">
               <span className="sr-only">{introText}</span>
-              <span aria-hidden="true">{introComposing ? <span data-aria-intro-composing className="inline-flex items-center gap-1"><span className={dockless ? "aria-composing-dot size-1.5 rounded-full bg-[#9e336f]" : "size-1.5 motion-safe:animate-bounce rounded-full bg-[#9e336f]"} /><span className={dockless ? "aria-composing-dot size-1.5 rounded-full bg-[#9e336f] [animation-delay:160ms]" : "size-1.5 motion-safe:animate-bounce rounded-full bg-[#9e336f] [animation-delay:120ms]"} /><span className={dockless ? "aria-composing-dot size-1.5 rounded-full bg-[#9e336f] [animation-delay:320ms]" : "size-1.5 motion-safe:animate-bounce rounded-full bg-[#9e336f] [animation-delay:240ms]"} /></span> : dockless && !compactGreeting && !home ? renderChatText("Ahoj, volám sa **Aria.** **Čo ťa zaujíma o našej škôlke?**", introLength) : introText.slice(0, introLength)}</span>
+              <span aria-hidden="true">{introComposing ? <span data-aria-intro-composing className="inline-flex items-center gap-1"><span className={dockless && !publicPanel ? "aria-composing-dot size-1.5 rounded-full bg-[#9e336f]" : "size-1.5 motion-safe:animate-bounce rounded-full bg-[#9e336f]"} /><span className={dockless && !publicPanel ? "aria-composing-dot size-1.5 rounded-full bg-[#9e336f] [animation-delay:160ms]" : "size-1.5 motion-safe:animate-bounce rounded-full bg-[#9e336f] [animation-delay:120ms]"} /><span className={dockless && !publicPanel ? "aria-composing-dot size-1.5 rounded-full bg-[#9e336f] [animation-delay:320ms]" : "size-1.5 motion-safe:animate-bounce rounded-full bg-[#9e336f] [animation-delay:240ms]"} /></span> : dockless && !compactGreeting && !home ? renderChatText("Ahoj, volám sa **Aria.** **Čo ťa zaujíma o našej škôlke?**", introLength) : introText.slice(0, introLength)}</span>
             </div>
           </div>
 
@@ -433,9 +439,18 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
                         ? "lead_landing_aria_chat_other" : "aria_preview_chat_other"} language={language} inAriaChat={Boolean(home)} compact
                         onStarted={() => track("other_question_started")}
                         onSent={() => track("other_question_submitted")} />
-                      <a href={"tel:" + PHONE} className="flex min-h-11 items-center justify-center rounded-xl border border-[#9e336f]/30 px-3 text-xs font-bold text-[#9e336f]">
-                        {t("Alebo nám zavolaj na", "Or call us on")} {PHONE_PRETTY}
-                      </a>
+                      {(publicPanel || home) ? (
+                        <p className="m-0 text-center text-xs leading-normal text-forest">
+                          {t("Alebo zavolaj:", "Or call:")}{" "}
+                          <a href={"tel:" + PHONE} className="inline-flex min-h-11 items-center whitespace-nowrap font-semibold text-[#9e336f] hover:underline focus-visible:underline">
+                            {PHONE_PRETTY}
+                          </a>
+                        </p>
+                      ) : (
+                        <a href={"tel:" + PHONE} className="flex min-h-11 items-center justify-center rounded-xl border border-[#9e336f]/30 px-3 text-xs font-bold text-[#9e336f]">
+                          {t("Alebo nám zavolaj na", "Or call us on")} {PHONE_PRETTY}
+                        </a>
+                      )}
                     </div>
                   )}
                 </section>

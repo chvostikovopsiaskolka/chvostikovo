@@ -766,6 +766,34 @@ async function assertPaidAriaAdEntry(page, freshConsent=false) {
     if(freshConsent&&viewport)await page.setViewportSize(viewport);
   }
 }
+async function assertAriaPlainPhone(form, language='sk') {
+  const number = "+421 951 069 395";
+  const link = form.getByRole('link', {name:number, exact:true});
+  if (!await link.isVisible() || await link.getAttribute('href') !== 'tel:+421951069395') throw Error('Aria fallback must only link the canonical phone number');
+  const contract = await link.evaluate(el => {
+    const css = getComputedStyle(el);
+    return {text: el.parentElement.textContent.trim().replace(/\s+/g,' '), border: css.borderTopWidth, background: css.backgroundColor};
+  });
+  const expected = language === 'en' ? 'Or call: ' : 'Alebo zavolaj: ';
+  if (contract.text !== expected + number || contract.border !== '0px' || contract.background !== 'rgba(0, 0, 0, 0)')
+    throw Error('Aria fallback must be plain text with a clickable number: '+JSON.stringify(contract));
+}
+
+async function assertPublicMobileAria(chat,surface,expanded=false){
+  const g=await chat.evaluate((el,{surface,expanded})=>{
+    const rect=el.getBoundingClientRect(),close=el.querySelector(':scope > button:last-child').getBoundingClientRect();
+    const dock=surface==='home'?document.querySelector('[data-home-dock]').getBoundingClientRect():null;
+    const history=el.querySelector('[data-aria-chat-history]');
+    return {modal:el.getAttribute('aria-modal')==='true'&&document.body.hasAttribute('data-scroll-locked'),
+      sheet:rect.left>=13&&rect.right<=innerWidth-13&&rect.top>=10&&rect.bottom<=innerHeight-12&&
+        rect.height<=innerHeight*(expanded?.86:.75)+1&&rect.height>Math.min(220,innerHeight*.5),
+      size:el.hasAttribute('data-aria-public-expanded')===expanded&&(expanded?rect.height>innerHeight*.745:true),
+      dock:!dock||rect.bottom<=dock.top+1, close:close.width>=44&&close.height>=44&&
+        close.top>=rect.top&&close.right<=rect.right, history:history.clientHeight>0&&getComputedStyle(history).overflowY==='auto'};
+  },{surface,expanded});
+  if(Object.values(g).some(ok=>!ok))throw Error('Inset mobile Aria must remain a usable scrollable modal '+surface+' '+JSON.stringify(g));
+}
+
 async function assertCompactPublicAria(page,chat,surface) {
   await chat.locator('[data-aria-chat-header]').waitFor({state:'visible'});
   await page.waitForFunction(surface=>document.querySelector('[data-aria-chat]')?.getAttribute('data-aria-compact-window')===surface,surface);
@@ -777,9 +805,16 @@ async function assertCompactPublicAria(page,chat,surface) {
     return {shape:point.width===390&&point.height<=500&&point.height>=350&&Math.abs(point.left-anchor.left)<=12&&point.bottom<=anchor.top+14,
       unlocked: !document.body.hasAttribute('data-scroll-locked')&&!main.closest('[aria-hidden="true"]')&&!el.contains(outside)&&el.getAttribute('aria-modal')==='false',
       title:getComputedStyle(el.querySelector('[data-aria-chat-header]')).backgroundColor,
+      launcherHidden:getComputedStyle(launcher).visibility==='hidden'&&
+        getComputedStyle(document.querySelector(surface==='home'?'[data-home-public-aria] .home-aria-prompt':'[data-public-aria-launcher]')).visibility==='hidden',
+      intro:(()=>{const bubble=el.querySelector('[data-aria-public-intro]'),css=getComputedStyle(bubble),tip=getComputedStyle(bubble,'::after');return {
+        surface:bubble?.dataset.ariaPublicIntro,color:css.color,background:css.backgroundColor,radius:css.borderTopLeftRadius,
+        padding:css.paddingInlineStart,tail:tip.left,tailHeight:tip.height
+      }})(),
       focus:el.contains(document.activeElement)};
   },surface);
-  if(!geometries.shape||!geometries.unlocked||!geometries.focus||geometries.title!=='rgb(118, 54, 84)')
+  if(!geometries.shape||!geometries.unlocked||!geometries.focus||!geometries.launcherHidden||geometries.title!=='rgb(118, 54, 84)'||
+     JSON.stringify(geometries.intro)!==JSON.stringify({surface,color:'rgb(255, 255, 255)',background:'rgb(118, 54, 84)',radius:'16px',padding:'18px',tail:'-4px',tailHeight:'12px'}))
     throw Error('Compact public Aria nonmodal layout '+surface+' '+JSON.stringify(geometries));
   const before=await page.evaluate(()=>scrollY);
   await page.mouse.move(page.viewportSize().width-40,Math.floor(page.viewportSize().height/2));
@@ -821,7 +856,7 @@ async function assertCompactCampaignAria(source) {
     await page.keyboard.press('Escape');
     await chat.waitFor({state:'hidden'});
     await page.waitForFunction(()=>document.activeElement?.matches('[data-aria-chat-trigger]'));
-    if(!await trigger.isVisible())throw Error('Campaign Aria focus target disappeared');
+    if(!await trigger.isVisible()||!await welcome.isVisible())throw Error('Campaign head and welcome must both restore after closing');
   } finally { await context.close(); }
 }
 async function assertPaidAriaChat(page, {visualOnly=false}={}) {
@@ -861,13 +896,13 @@ async function assertPaidAriaChat(page, {visualOnly=false}={}) {
     await activateFixtureControl(launcher);
     const chat=page.locator('[data-aria-chat]');
     await chat.waitFor({state:'visible',timeout:1500});
-    if(await chat.getAttribute('aria-modal')!=='true'||!await page.evaluate(()=>document.body.hasAttribute('data-scroll-locked')))
-      throw Error('Mobile paid Aria must retain its modal scroll lock');
+    await assertPublicMobileAria(chat,'campaign');
     const offered=chat.locator('[data-aria-chat-question]');
     await offered.first().waitFor({state:'visible'});
     if(await offered.first().getAttribute('data-aria-chat-question')!=='pricing' || await offered.first().textContent()!=='Koľko stojí deň v škôlke?')
       throw Error('Pricing must be the first guided question inside the chat');
     await offered.first().click();
+    await assertPublicMobileAria(chat,'campaign',true);
     const typing=chat.locator('[data-aria-typing="true"]');
     await typing.locator('[data-aria-composing]').waitFor({state:'visible',timeout:2500});
     if(!await typing.locator('.aria-composing-dot').first().evaluate(el=>el.getAnimations().some(a=>a.playState==='running')))throw new Error('Paid composing dots are static');
@@ -883,7 +918,7 @@ async function assertPaidAriaChat(page, {visualOnly=false}={}) {
       const history=el.querySelector('[data-aria-chat-history]'),intro=el.querySelector('[data-aria-intro-bubble]'),question=el.querySelector('[data-aria-chat-turn="person"] [data-aria-turn-bubble]');
       return history&&intro&&question&&getComputedStyle(history).backgroundColor==='rgb(250, 244, 239)'&&
         getComputedStyle(intro).backgroundColor==='rgb(118, 54, 84)'&&getComputedStyle(intro).color==='rgb(255, 255, 255)'&&
-        getComputedStyle(question).backgroundColor==='rgb(245, 216, 233)'&&getComputedStyle(question).color==='rgb(65, 37, 58)'&&getComputedStyle(question,'::after').right==='-7px'&&getComputedStyle(intro,'::after').left==='-7px'&&getComputedStyle(question).borderBottomRightRadius==='3px'&&getComputedStyle(intro).borderBottomLeftRadius==='3px'&&
+        getComputedStyle(question).backgroundColor==='rgb(245, 216, 233)'&&getComputedStyle(question).color==='rgb(65, 37, 58)'&&getComputedStyle(question,'::after').right==='-7px'&&getComputedStyle(intro,'::after').left==='-4px'&&getComputedStyle(question).borderBottomRightRadius==='3px'&&getComputedStyle(intro).borderBottomLeftRadius==='16px'&&
         [...el.querySelectorAll('[data-aria-chat-turn="aria"] [data-aria-turn-bubble]')].every(b=>getComputedStyle(b).backgroundColor==='rgb(118, 54, 84)'&&getComputedStyle(b).color==='rgb(255, 255, 255)')&&
         [intro,question].every(b=>getComputedStyle(b).borderTopLeftRadius==='16px'&&getComputedStyle(b).borderTopRightRadius==='16px'&&getComputedStyle(b,'::after').clipPath.startsWith('path(')&&getComputedStyle(b,'::after').height==='12px');
     });
@@ -930,6 +965,7 @@ async function assertPaidAriaChat(page, {visualOnly=false}={}) {
     const other=chat.locator('[data-aria-chat-other]');
     const question=other.locator('textarea[name="otazka"]');
     await question.waitFor({state:'visible'});
+    await assertAriaPlainPhone(other);
     await question.fill('Aké sú možnosti pre dvoch psíkov?');
     await other.getByRole('button',{name:'Pokračovať',exact:true}).click();
     await other.locator('input[name="meno"]').fill('Test Otázka');
@@ -979,6 +1015,7 @@ async function assertPaidAriaChat(page, {visualOnly=false}={}) {
     await chat.waitFor({state:'hidden'});
     await trigger.click();
     await chat.waitFor({state:'visible'});
+    if(page.viewportSize().width<1024)await assertPublicMobileAria(chat,'campaign',true);
     if(await chat.locator('[data-aria-chat-inline]').count()!==2||!(await chat.innerText()).includes('20 €/deň'))throw new Error('Paid chat must preserve conversation history on reopen');
     const originalReduced=await page.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches);
     await page.emulateMedia({reducedMotion:'reduce'});
@@ -1927,11 +1964,9 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
     await resetPaidHeroViewport(page);
     await page.waitForTimeout(160);
     await assertPaidHeroSwap(page,width);
-    // WebKit can paint the new viewport before the SVG ResizeObserver updates.
-    await page.waitForFunction(()=>scrollY<5&&Number(document.querySelector('[data-aria-speech] [data-aria-tail]')?.dataset.tipX)<(innerWidth<360?-5:-8),null,{timeout:3500}).catch(async cause=>{
-      const state=await page.evaluate(()=>({scrollY,width:innerWidth,minimized:!!document.querySelector('[data-aria-mobile-minimized]'),tip:document.querySelector('[data-aria-speech] [data-aria-tail]')?.dataset.tipX}));
-      throw new Error('Paid Hero leader and tail not settled '+width+'×'+height+': '+JSON.stringify(state),{cause});
-    });
+    // The launcher shares the actual HOME outline; the geometry below
+    // measures the painted tail rather than legacy viewport-dependent SVG data.
+    await page.waitForFunction(()=>scrollY<5&&document.querySelector('[data-public-aria-launcher] [data-aria-welcome-shape] path')?.getScreenCTM(),null,{timeout:3500});
     const fold=await page.evaluate(()=>{
       const box=s=>{
         const node=document.querySelector(s);if(!node)return;
@@ -2007,17 +2042,20 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
         mobileLauncherLayout:(()=>{if(innerWidth>=640)return true;const speech=box('[data-aria-speech]');const form=document.querySelector('#aria-hero-form [data-lead-step-form]');const rect=form.getBoundingClientRect(),choices=[...form.querySelectorAll('[data-lead-dog-step] input, [data-lead-dog-step] button')];const guide=getComputedStyle(document.querySelector('[data-aria-guide]'));return choices.length===3&&!form.querySelector('[data-lead-contact-step]')&&rect.height>0&&rect.top>innerHeight&&title.top<=64&&guide.position==='fixed'&&parseFloat(guide.bottom)>=16&&speech.bottom<=innerHeight-16;})(),
         dockInside:innerWidth<640?dock.top>=photos.bottom:dock.top>=0&&dock.bottom<=innerHeight+1,
         formLayout:proof.width>0&&proof.height>0&&proof.top>innerHeight,proofBottom:proof.bottom,ariaTop:aria.top,faceWidth:face?.width,
-        widgetGeometry:(()=>{const speech=box('[data-aria-speech]'),tail=document.querySelector('[data-aria-speech] [data-aria-tail]');
-          return {dockHeight:dock.height,headWidth:face.width,offset:speech.left-face.right,clearance:dock.top-speech.bottom,tail:tail?.dataset.tipX,width:speech.width,right:speech.right};})(),
-        widget:(()=>{const speech=box('[data-aria-speech]');const tail=document.querySelector('[data-aria-speech] [data-aria-tail]');
+        widgetGeometry:(()=>{const speech=box('[data-aria-speech]'),svg=document.querySelector('[data-aria-speech] [data-aria-welcome-shape]'),b=svg.getBoundingClientRect();
+          return {dockHeight:dock.height,headWidth:face.width,offset:speech.left-face.right,clearance:dock.top-speech.bottom,tailLeft:b.left,width:speech.width,right:speech.right};})(),
+        widget:(()=>{const speech=box('[data-aria-speech]'),svg=document.querySelector('[data-aria-speech] [data-aria-welcome-shape]'),path=svg.querySelector('path');
           const narrow=innerWidth<360,portraitWidth=innerWidth>=640?104:narrow?56:Math.min(84,Math.max(60,innerWidth*.2-4));
+          const tip=new DOMPoint(1,38).matrixTransform(svg.getScreenCTM());
+          const body=new DOMPoint(22,20).matrixTransform(svg.getScreenCTM());
           return dock.height<=1&&Math.abs(face.width-portraitWidth)<2&&
           speech.left-face.right>=(narrow?0:2)&&speech.left-face.right<=5&&dock.top-speech.bottom>=8&&speech.left>=0&&speech.right<=innerWidth&&
-          (innerWidth<1024||speech.width>=240&&speech.width<=257)&&!!tail&&Number(tail.dataset.tipX)<(narrow?-5:-8)&&
-          Number(tail.dataset.tailBaseTop)>=speech.height-25&&Number(tail.dataset.tailBaseBottom)>=speech.height-2&&
-          Number(tail.dataset.tipY)>=speech.height-15&&speech.top<face.top+face.height*.65&&
-          tail.querySelector('path').isPointInFill(new DOMPoint(Number(tail.dataset.tipX)+6,Number(tail.dataset.tipY)+.25))&&
-          document.querySelectorAll('[data-aria-section-navigation]').length===0&&document.querySelectorAll('[data-aria-chat-trigger]').length===1&&document.querySelectorAll('[data-aria-panel], [data-aria-chat]').length===0;})()};
+          (innerWidth<1024||speech.width>=240&&speech.width<=257)&&
+          svg.getAttribute('viewBox')==='0 0 230 42'&&path.getAttribute('vector-effect')==='non-scaling-stroke'&&
+          tip.x<face.right&&tip.x>face.left+face.width/2&&tip.y>face.top&&tip.y<=face.bottom&&body.x>=face.right-1&&
+          speech.top<face.top+face.height*.65&&document.querySelectorAll('[data-aria-section-navigation]').length===0&&
+          document.querySelectorAll('[data-aria-chat-trigger]').length===1&&document.querySelectorAll('[data-aria-panel], [data-aria-chat]').length===0;})()};
+
     });
     const browserName=page.context().browser()?.browserType().name()||'browser';
     if([320,390,430,1280,1440].includes(width)){
@@ -3198,7 +3236,7 @@ async function assertHomeAria(browser,engine){
       if(!launcherPaint)throw Error('HOME Aria must have a single plum speech shape by her muzzle');
       await prompt.click();const d=p.locator('[data-aria-chat-home="'+language+'"]');
       await d.waitFor({state:'visible'});
-      if(language==='sk'&&(await d.getAttribute('aria-modal')!=='true'||!await p.evaluate(()=>document.body.hasAttribute('data-scroll-locked'))))throw Error('Mobile SK chat must retain its modal scroll lock');
+      if(language==='sk')await assertPublicMobileAria(d,'home');
       await d.locator('[data-aria-chat-questions]').waitFor({state:'visible'});
       const statusText=language==='en'?'Paws on the keyboard':'Labky na klávesnici';
       if(!await d.locator('header [data-aria-chat-status]').getByText(statusText,{exact:true}).isVisible())throw Error('Missing localized HOME Aria keyboard status');
@@ -3218,6 +3256,8 @@ async function assertHomeAria(browser,engine){
       if(!chatPalette)throw Error('HOME Aria and visitor must have distinct conversation bubbles');
       await d.locator('[data-aria-chat-other-cta]').click();
       await d.locator('[data-aria-chat-other] textarea').waitFor({state:'visible'});
+      await assertAriaPlainPhone(d.locator('[data-aria-chat-other]'),language);
+      if(language==='sk')await assertPublicMobileAria(d,'home',true);
       await p.keyboard.press('Escape');await d.waitFor({state:'hidden'});
       await p.evaluate(()=>scrollTo({top:340,behavior:'instant'}));await prompt.waitFor({state:'hidden'});
       if(!await root.locator('.home-aria-head').isVisible())throw Error('HOME Aria head disappears at scroll');
@@ -3250,7 +3290,11 @@ async function assertHomeAria(browser,engine){
       }))throw Error('HOME desktop chat width, greeting inset or shared contact styling');
       if(language==='sk')await assertCompactPublicAria(p,d,'home');
       await p.keyboard.press('Escape');await d.waitFor({state:'hidden'});
-      if(language==='sk')await p.waitForFunction(()=>document.activeElement?.matches('.home-aria-prompt'));
+      if(language==='sk'){
+        await p.waitForFunction(()=>document.activeElement?.matches('.home-aria-prompt'));
+        if(!await prompt.isVisible()||!await root.locator('.home-aria-head').isVisible())
+          throw Error('HOME head and welcome must both restore after closing');
+      }
       console.log('PASS '+engine+' HOME Aria '+language);
     }finally{await context.close()}
   }
