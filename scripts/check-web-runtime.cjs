@@ -2748,7 +2748,19 @@ async function assertCampaignNavigation(browser,engine) {
       const check=async width=>{
         await page.setViewportSize({width,height:844});
         await launcher.waitFor({state:'visible'});
-        if(await nav.count())throw new Error('Aria landing must not mount a separate navigation bar '+route);
+        if(route==='/psia-skolka-kosice/'){
+          if(await nav.count())throw new Error('Paid Aria landing must not mount a separate navigation bar '+route);
+        }else{
+          const sidebar=page.locator('[data-home-sidebar]');
+          const mobile=width<1024;
+          if(await nav.count()!==1 || await nav.isVisible()!==mobile ||
+             await sidebar.count()!==1 || await sidebar.isVisible()===mobile ||
+             await nav.locator('[data-subpage-main][href="/"]').count()!==1 ||
+             await sidebar.locator('[data-subpage-sections] a[href$="#puppy-pricing"]').count()!==1 ||
+             await nav.locator('a[href$="#puppy-pricing"]').count()!==1 ||
+             await page.locator('[data-puppy-landing] > header').count())
+            throw new Error('Puppy keeps exactly one shared navigation at each width, with local links '+width);
+        }
         await launcher.click({trial:true});
       };
       await check(320);
@@ -2764,7 +2776,7 @@ async function assertCampaignNavigation(browser,engine) {
             throw Error('Same-origin HOME link must retain paid first-touch attribution');
         }
       }
-      console.log('PASS '+engine+' Aria without a separate navigation bar '+route);
+      console.log('PASS '+engine+' Aria with the correct navigation for '+route);
     }finally{await context.close();}
   }
 }
