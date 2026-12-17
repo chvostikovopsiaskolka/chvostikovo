@@ -156,8 +156,11 @@ assert(puppyAria.includes("<AriaLeadAssistant") &&
   puppyAria.includes('requirementsSectionId="puppy-first-visit"') &&
   puppyAria.includes("<AriaPuppyChecker") &&
   puppyAria.includes("puppy_landing_aria_interest") &&
-  !puppyAria.includes("<MobileDock") && !puppyAria.includes("<Header"),
-  "Puppy keeps Aria and the accessible check/contact handoff without a navigation bar");
+  puppyAria.includes('<MobileDock language={language} variant="puppy" desktopHome subpage=') &&
+  !puppyAria.includes("<Header") && dock.includes('data-subpage-main') &&
+  dock.includes('english ? "Main website" : "Hlavná stránka"') &&
+  read("src/routes/en.puppy-daycare-kosice.tsx").includes('<PuppyDaycarePage language="en"'),
+  "Puppy keeps accessible checker and Aria, adds the shared navigation and a localized route");
 const liveLead = read("src/routes/psia-skolka-kosice.tsx");
 const ariaLead = read("src/routes/test-aria.tsx");
 assert(liveLead.includes("component: AriaPreviewPage") && !liveLead.includes("component: LeadLandingPage") &&
@@ -230,19 +233,19 @@ assert(reviewComponent.includes('data-review-manual="true"') &&
        reviewComponent.includes('pageSize={afterPricing ? 1 : 2}') &&
        reviewComponent.includes('allReviews.slice(0, splitAt)') &&
        reviewComponent.includes('allReviews.slice(splitAt)') &&
-       read('src/routes/psia-skolka-pre-steniatka.tsx').includes('<Reviews reviews={PUPPY_REVIEWS} variant="lead" reviewGroup="upper" />') &&
-       read('src/routes/psia-skolka-pre-steniatka.tsx').includes('<Reviews reviews={PUPPY_REVIEWS} variant="after-pricing" reviewGroup="lower" depthLower />'),
+       read('src/routes/psia-skolka-pre-steniatka.tsx').includes('<Reviews language={language} reviews={en ? REVIEWS_EN : PUPPY_REVIEWS} variant="lead" reviewGroup="upper" />') &&
+       read('src/routes/psia-skolka-pre-steniatka.tsx').includes('<Reviews language={language} reviews={en ? REVIEWS_EN : PUPPY_REVIEWS} variant="after-pricing" reviewGroup="lower" depthLower />'),
        "Home, paid LEAD and puppy use native manual pairs of original reviews");
 const puppyVisitRoute=read('src/routes/psia-skolka-pre-steniatka.tsx');
 assert(firstVisitComponent.includes("export function FirstVisitCards") &&
        paidLeadRoute.includes('<FirstVisitCards />') && !paidLeadRoute.includes('lead_first_visit_to_hero_phone') &&
-       puppyVisitRoute.includes('<FirstVisitCards />') &&
-       puppyVisitRoute.includes('<FirstVisitInlineForm id="puppy-first-visit-form"') &&
+       puppyVisitRoute.includes('<FirstVisitCards language={language} />') &&
+       puppyVisitRoute.includes('<FirstVisitInlineForm language={language} id="puppy-first-visit-form"') &&
        !puppyVisitRoute.includes('<FirstVisitCards formHref=') &&
-       !puppyVisitRoute.includes('data-puppy-visit-check') && puppyVisitRoute.includes('intro={<PuppyCheckerCallout portrait="monty" />}') &&
-       puppyVisitRoute.indexOf('<Reviews reviews={PUPPY_REVIEWS}') < puppyVisitRoute.indexOf('<section id="puppy-first-visit"') &&
+       !puppyVisitRoute.includes('data-puppy-visit-check') && puppyVisitRoute.includes('intro={<PuppyCheckerCallout portrait="monty" language={language} />}') &&
+       puppyVisitRoute.indexOf('<Reviews language={language} reviews={en ? REVIEWS_EN : PUPPY_REVIEWS}') < puppyVisitRoute.indexOf('<section id="puppy-first-visit"') &&
        puppyVisitRoute.indexOf('<section id="puppy-first-visit"') < puppyVisitRoute.indexOf('<section id="puppy-pricing"') &&
-       puppyVisitRoute.includes('<div id="puppy-gallery"><DaycarePhotoCarousel /></div>\n        <FirstVisitInlineForm id="puppy-first-visit-form"') &&
+       puppyVisitRoute.includes('<div id="puppy-gallery"><DaycarePhotoCarousel language={language} /></div>\n        <FirstVisitInlineForm language={language} id="puppy-first-visit-form"') &&
        firstVisitComponent.includes('FIRST_VISIT_STEPS_EN : FIRST_VISIT_STEPS_SK).map') &&
        !firstVisitComponent.includes('data-home-first-visit-notice'),
        "Shared three-step explanation; Puppy retains its checker and removes redundant first-visit CTA");

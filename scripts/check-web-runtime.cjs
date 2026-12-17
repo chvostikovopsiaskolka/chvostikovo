@@ -2748,7 +2748,19 @@ async function assertCampaignNavigation(browser,engine) {
       const check=async width=>{
         await page.setViewportSize({width,height:844});
         await launcher.waitFor({state:'visible'});
-        if(await nav.count())throw new Error('Aria landing must not mount a separate navigation bar '+route);
+        if(route==='/psia-skolka-kosice/'){
+          if(await nav.count())throw new Error('Paid Aria landing must not mount a separate navigation bar '+route);
+        }else{
+          const sidebar=page.locator('[data-home-sidebar]');
+          const mobile=width<1024;
+          if(await nav.count()!==1 || await nav.isVisible()!==mobile ||
+             await sidebar.count()!==1 || await sidebar.isVisible()===mobile ||
+             await nav.locator('[data-subpage-main][href="/"]').count()!==1 ||
+             await sidebar.locator('[data-subpage-sections] a[href$="#puppy-pricing"]').count()!==1 ||
+             await nav.locator('a[href$="#puppy-pricing"]').count()!==1 ||
+             await page.locator('[data-puppy-landing] > header').count())
+            throw new Error('Puppy keeps exactly one shared navigation at each width, with local links '+width);
+        }
         await launcher.click({trial:true});
       };
       await check(320);
@@ -2764,7 +2776,7 @@ async function assertCampaignNavigation(browser,engine) {
             throw Error('Same-origin HOME link must retain paid first-touch attribution');
         }
       }
-      console.log('PASS '+engine+' Aria without a separate navigation bar '+route);
+      console.log('PASS '+engine+' Aria with the correct navigation for '+route);
     }finally{await context.close();}
   }
 }
@@ -3377,11 +3389,9 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
     await page.waitForFunction(()=>scrollY<5);
     if(!navigationOnly)await assertApplicationPreview(page,false);
     const menu=await openCompactMenu(page);
-    const puppyLink=menu.locator('a[href="/#steniatka"]');
-    if(!await puppyLink.isVisible())throw new Error('SK dock does not expose its localized Puppy destination');
-    await puppyLink.click();
-    await page.waitForFunction(()=>location.hash==='#steniatka');
-    await (await openCompactMenu(page)).locator('a[href="/#faq"]').click();
+    const puppyLink=menu.locator('a[href="/psia-skolka-pre-steniatka/"]');
+    if(!await puppyLink.isVisible())throw new Error('SK dock does not expose its direct localized Puppy destination');
+    await menu.locator('a[href="/#faq"]').click();
     await page.waitForFunction(()=>location.hash==='#faq');
     await page.locator('.mobile-dock').getByRole('link',{name:'Domov',exact:true}).click();
     await page.waitForFunction(()=>scrollY<5&&!location.hash&&location.search.includes('utm_campaign=bilingual'));
@@ -3557,11 +3567,13 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
         const map=nav.querySelector('.chv-sidebar-address');
         const logo=nav.querySelector('img[alt="Chvostíkovo"]');
         const mini=nav.querySelector('[data-sidebar-mini]').getBoundingClientRect();
+        const puppy=nav.querySelector('[data-sidebar-puppy]');
         const list=nav.querySelector('[data-sidebar-topics]').getBoundingClientRect();
         const products=nav.querySelector('a[href="/produkty"]').getBoundingClientRect();
         return getComputedStyle(nav).position==='fixed'&&r.left===0&&r.top===0&&r.bottom===innerHeight&&
           nav.matches('[aria-label="Hlavná navigácia"]')&&nav.firstElementChild===button&&b.height>=44&&
           button.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))&&
+          nav.querySelectorAll('[data-sidebar-puppy]').length===1&&puppy?.getAttribute('href')==='/psia-skolka-pre-steniatka/'&&puppy.parentElement===nav.querySelector('.chv-sidebar-scroll')&&
           topics[0]?.textContent==='Čo je psia škôlka?'&&topics[1]?.textContent==='Ako prihlásiť psíka'&&
           [...nav.querySelectorAll('ul[aria-label="Produkty"] a')].map(e=>e.getAttribute('href')).join('|')==='/stojan-na-misky-pre-psa|/target-na-cvicenie-pre-psov'&&
           lang.height<=36&&phone?.getAttribute('href')==='tel:+421951069395'&&
@@ -3632,11 +3644,13 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
         const r=nav.getBoundingClientRect(), visit=nav.querySelector('[data-sidebar-visit]');
         const logo=nav.querySelector('.chv-sidebar-logo').getBoundingClientRect();
         const hrefs=[...nav.querySelectorAll('.chv-sidebar-scroll > ul:first-of-type a')].map(e=>e.hash);
+        const puppy=nav.querySelector('[data-sidebar-puppy]');
         return nav.getAttribute('aria-label')==='Main navigation'&&getComputedStyle(nav).position==='fixed'&&
           r.left===0&&r.top===0&&r.bottom===innerHeight&&nav.firstElementChild===visit&&visit.getBoundingClientRect().height>=44&&
           getComputedStyle(nav).backgroundRepeat==='no-repeat'&&getComputedStyle(nav).backgroundColor==='rgb(255, 243, 229)'&&getComputedStyle(nav).color==='rgb(85, 32, 63)'&&getComputedStyle(visit).backgroundColor==='rgba(85, 32, 63, 0.7)'&&getComputedStyle(visit).color==='rgb(255, 255, 255)'&&!nav.querySelector('.chv-sidebar-group')&&nav.querySelectorAll('[data-sidebar-key]').length===2&&logo.right<=r.right&&logo.left+logo.width/2>r.left+r.width/2+2&&
-          hrefs.join('|')==='#en-what-is-daycare|#en-first-visit|#en-introductory-visit|#pricing|#more-reviews|#en-benefits|#about|#care|#en-day-at-daycare|#aria-puppy-check|#requirements|#spaces|#faq'&&
-          hrefs.every(h=>document.getElementById(h.slice(1)))&&
+          hrefs.join('|')==='#en-what-is-daycare|#en-first-visit|#en-introductory-visit|#pricing|#more-reviews|#en-benefits|#about|#care|#en-day-at-daycare|#requirements|#spaces|#faq'&&
+          hrefs.every(h=>document.getElementById(h.slice(1)))&&nav.querySelectorAll('[data-sidebar-puppy]').length===1&&
+          puppy?.getAttribute('href')==='/en/puppy-daycare-kosice/'&&puppy.parentElement===nav.querySelector('.chv-sidebar-scroll')&&
           nav.querySelectorAll('[data-language-switch] a').length===2&&!!nav.querySelector('a[href="tel:+421951069395"]')&&
           !nav.querySelector('a[href="/produkty"],a[href="/stojan-na-misky-pre-psa"],a[href="/target-na-cvicenie-pre-psov"]');
       });
@@ -6653,10 +6667,16 @@ async function assertReviewCandidate(browser,engine){
             if(faqPosts.length!==1||faqPayload.cta_source!=='home_faq_contact'||faqPayload.marketing_consent!==false||faqPayload.email!=='test@example.com'||faqPayload.raw_payload?.['Otázka návštevníka']!=='Ako vyzerá deň v škôlke?'||faqPayload.dog_breed||trackedEvents.filter(e=>e.name==='explore_daycare'&&e.source==='home_faq_contact_submitted').length!==1||trackedEvents.some(e=>e.name==='form_submit'&&e.source==='home_faq_contact')) throw new Error('FAQ contact source, data, consent or non-conversion tracking regression');
             await page.unroute('**/functions/v1/web-form-submit',handler);
             await page.setViewportSize({ width: 390, height: 844 });
-            const puppyShortcut=(await openCompactMenu(page)).locator('a[href="/#steniatka"]');
+            const puppyMenuPanel=await openCompactMenu(page);
+            const puppyShortcut=puppyMenuPanel.locator('a[href="/psia-skolka-pre-steniatka/"]');
             if(await page.locator('[data-home-puppy-checker]').count())throw new Error('SK Home must not duplicate the Puppy checker');
             await puppyShortcut.click();
-            await page.waitForFunction(()=>location.pathname==='/'&&location.hash==='#steniatka'&&Math.abs(document.getElementById('steniatka').getBoundingClientRect().top-8)<16);
+            await page.waitForURL(u=>u.pathname==='/psia-skolka-pre-steniatka/');
+            await page.locator('[data-subpage-main]').waitFor({state:'visible'});
+            await page.waitForLoadState('load');
+            await page.goBack({waitUntil:'domcontentloaded'});
+            await page.waitForURL(u=>u.pathname==='/');
+            await page.locator('#steniatka').scrollIntoViewIfNeeded();
             const puppyCard=page.locator('#steniatka');
             await puppyCard.getByRole('img',{name:'Falco ako šteniatko'}).waitFor({state:'visible'});
             if(await puppyCard.locator('[data-home-puppy-lead]').count()!==1 || !/vyvaž|fyzicky ani mentálne/.test(await puppyCard.locator('[data-home-puppy-lead]').textContent()))throw Error('SK Home puppy teaser must include one short introduction with Falco and the link');
@@ -6696,8 +6716,10 @@ async function assertReviewCandidate(browser,engine){
                 robots !== 'index, follow' || !schema.some(value => value.includes('FAQPage')) ||
                 !(await page.title()).includes('šteniatka'))
               throw new Error('Puppy organic SEO canonical, indexing or FAQ contract missing');
-            if (await page.locator('.mobile-dock, [data-puppy-landing] > header').count())
-              throw new Error('Puppy must use Aria without an extra header or dock');
+            if (await page.locator('[data-puppy-landing] > header').count() ||
+                await page.locator('.mobile-dock').count()!==1 ||
+                await page.locator('[data-subpage-dock] [data-subpage-main][href="/"]').count()!==1)
+              throw new Error('Puppy must have one local dock with a homepage return, and no old header');
             for (const width of [320, 375, 390, 430]) {
               await page.setViewportSize({ width, height: 844 });
               // CSS scroll-behavior:smooth can leave the previous width's
@@ -6787,7 +6809,7 @@ async function assertReviewCandidate(browser,engine){
             await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
             await page.waitForFunction(()=>{const a=document.querySelector('.footer-bellaris-liquid'),b=document.querySelector('[data-aria-guide] [data-aria-message]'),c=document.querySelector('[data-aria-chat-trigger]');if(!a||!b||!c)return false;const r=a.getBoundingClientRect();return r.top>=0&&r.bottom<=Math.min(b.getBoundingClientRect().top,c.getBoundingClientRect().top)-8&&a.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));},{},{timeout:5000});
             await page.evaluate(()=>window.scrollTo(0,0));
-            if(await page.locator('[data-puppy-landing] > header:visible').count())throw new Error('Puppy desktop navigation must be removed');
+            if(await page.locator('[data-puppy-landing] > header:visible').count() || !await page.locator('[data-puppy-landing] [data-home-sidebar] [data-subpage-sections]').isVisible())throw new Error('Puppy must use the shared desktop sidebar, not the old header');
             await assertPuppyHeroFlow(page);
             await page.setViewportSize({ width: 320, height: 640 });
             const shortButton=page.locator('#aria-puppy-check [data-aria-puppy-step="age"] button').first();
@@ -6844,7 +6866,7 @@ async function assertReviewCandidate(browser,engine){
                await aria.locator('[data-aria-bubble-question]').count()!==1||
                await aria.locator('[data-aria-bubble-question="pricing"]').count()!==1)
               throw new Error('Puppy welcome keeps the question and one pricing shortcut');
-            // The approved puppy route now uses the same dockless chat as LEAD.
+            // The puppy page keeps its existing guided chat when the new dock is present.
             await aria.locator('[data-aria-chat-trigger]').click();
             const puppyChat=page.locator('[data-aria-chat-lead]');
             await puppyChat.waitFor({state:'visible'});
@@ -7218,7 +7240,7 @@ async function assertReviewCandidate(browser,engine){
                         visible(sidebar.querySelector('[data-sidebar-contact][aria-haspopup="dialog"]'))&&
                         sidebar.querySelector('[data-sidebar-home]')?.getAttribute('href')==='/'&&
                         hrefs(sidebar.querySelectorAll('.chv-sidebar-scroll > ul:first-of-type a'))===
-                          '/#co-je-psia-skolka|/#prva-navsteva|/#priebeh-uvodnej-navstevy|/#cennik|/#preco-chvostikovo|/#o-nas|/#starostlivost|/#den-v-psej-skolke|/#steniatka|/#podmienky|/#priestory|/#faq'&&
+                          '/#co-je-psia-skolka|/#prva-navsteva|/#priebeh-uvodnej-navstevy|/#cennik|/#preco-chvostikovo|/#o-nas|/#starostlivost|/#den-v-psej-skolke|/#podmienky|/#priestory|/#faq'&&
                         hrefs(sidebar.querySelectorAll('ul[aria-label="Produkty"] a'))===
                           '/stojan-na-misky-pre-psa|/target-na-cvicenie-pre-psov';
                     })(),

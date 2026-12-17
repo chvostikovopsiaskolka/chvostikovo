@@ -10,9 +10,9 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as BlogRouteImport } from './routes/blog'
 import { Route as CasteOtazkyRouteImport } from './routes/caste-otazky'
 import { Route as CookiesRouteImport } from './routes/cookies'
-import { Route as HeroTestRouteImport } from './routes/hero-test'
 import { Route as KosikRouteImport } from './routes/kosik'
 import { Route as ObjednavkaRouteImport } from './routes/objednavka'
 import { Route as OchranaOsobnychUdajovRouteImport } from './routes/ochrana-osobnych-udajov'
@@ -22,15 +22,27 @@ import { Route as PsiaSkolkaPreSteniatkaRouteImport } from './routes/psia-skolka
 import { Route as StojanNaMiskyPrePsaRouteImport } from './routes/stojan-na-misky-pre-psa'
 import { Route as StrazeniePsovKosiceRouteImport } from './routes/strazenie-psov-kosice'
 import { Route as TargetNaCviceniePrePsovRouteImport } from './routes/target-na-cvicenie-pre-psov'
+import { Route as TestAriaRouteImport } from './routes/test-aria'
 import { Route as UdajePrevadzkovatelaRouteImport } from './routes/udaje-prevadzkovatela'
+import { Route as BlogJePsiaSkolkaVhodnaPreKazdehoPsaRouteImport } from './routes/blog_.je-psia-skolka-vhodna-pre-kazdeho-psa'
+import { Route as BlogKamSoPsomPocasPracovnehoDnaRouteImport } from './routes/blog_.kam-so-psom-pocas-pracovneho-dna'
+import { Route as BlogStojanNaMiskyPrePsaVyhodyAVyberRouteImport } from './routes/blog_.stojan-na-misky-pre-psa-vyhody-a-vyber'
+import { Route as BlogTargetNaCviceniePsovPrveCvikyRouteImport } from './routes/blog_.target-na-cvicenie-psov-prve-cviky'
+import { Route as BlogTargetPriRehabilitaciiPsaRouteImport } from './routes/blog_.target-pri-rehabilitacii-psa'
 import { Route as EnCookiesRouteImport } from './routes/en.cookies'
 import { Route as EnDogDaycareKosiceRouteImport } from './routes/en.dog-daycare-kosice'
 import { Route as EnOperatorDetailsRouteImport } from './routes/en.operator-details'
 import { Route as EnPrivacyRouteImport } from './routes/en.privacy'
+import { Route as EnPuppyDaycareKosiceRouteImport } from './routes/en.puppy-daycare-kosice'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogRoute = BlogRouteImport.update({
+  id: '/blog',
+  path: '/blog',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CasteOtazkyRoute = CasteOtazkyRouteImport.update({
@@ -41,11 +53,6 @@ const CasteOtazkyRoute = CasteOtazkyRouteImport.update({
 const CookiesRoute = CookiesRouteImport.update({
   id: '/cookies',
   path: '/cookies',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HeroTestRoute = HeroTestRouteImport.update({
-  id: '/hero-test',
-  path: '/hero-test',
   getParentRoute: () => rootRouteImport,
 } as any)
 const KosikRoute = KosikRouteImport.update({
@@ -93,11 +100,46 @@ const TargetNaCviceniePrePsovRoute = TargetNaCviceniePrePsovRouteImport.update({
   path: '/target-na-cvicenie-pre-psov',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TestAriaRoute = TestAriaRouteImport.update({
+  id: '/test-aria',
+  path: '/test-aria',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const UdajePrevadzkovatelaRoute = UdajePrevadzkovatelaRouteImport.update({
   id: '/udaje-prevadzkovatela',
   path: '/udaje-prevadzkovatela',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BlogJePsiaSkolkaVhodnaPreKazdehoPsaRoute =
+  BlogJePsiaSkolkaVhodnaPreKazdehoPsaRouteImport.update({
+    id: '/blog_/je-psia-skolka-vhodna-pre-kazdeho-psa',
+    path: '/blog/je-psia-skolka-vhodna-pre-kazdeho-psa',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogKamSoPsomPocasPracovnehoDnaRoute =
+  BlogKamSoPsomPocasPracovnehoDnaRouteImport.update({
+    id: '/blog_/kam-so-psom-pocas-pracovneho-dna',
+    path: '/blog/kam-so-psom-pocas-pracovneho-dna',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogStojanNaMiskyPrePsaVyhodyAVyberRoute =
+  BlogStojanNaMiskyPrePsaVyhodyAVyberRouteImport.update({
+    id: '/blog_/stojan-na-misky-pre-psa-vyhody-a-vyber',
+    path: '/blog/stojan-na-misky-pre-psa-vyhody-a-vyber',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogTargetNaCviceniePsovPrveCvikyRoute =
+  BlogTargetNaCviceniePsovPrveCvikyRouteImport.update({
+    id: '/blog_/target-na-cvicenie-psov-prve-cviky',
+    path: '/blog/target-na-cvicenie-psov-prve-cviky',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogTargetPriRehabilitaciiPsaRoute =
+  BlogTargetPriRehabilitaciiPsaRouteImport.update({
+    id: '/blog_/target-pri-rehabilitacii-psa',
+    path: '/blog/target-pri-rehabilitacii-psa',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnCookiesRoute = EnCookiesRouteImport.update({
   id: '/en/cookies',
   path: '/en/cookies',
@@ -118,12 +160,17 @@ const EnPrivacyRoute = EnPrivacyRouteImport.update({
   path: '/en/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EnPuppyDaycareKosiceRoute = EnPuppyDaycareKosiceRouteImport.update({
+  id: '/en/puppy-daycare-kosice',
+  path: '/en/puppy-daycare-kosice',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/blog': typeof BlogRoute
   '/caste-otazky': typeof CasteOtazkyRoute
   '/cookies': typeof CookiesRoute
-  '/hero-test': typeof HeroTestRoute
   '/kosik': typeof KosikRoute
   '/objednavka': typeof ObjednavkaRoute
   '/ochrana-osobnych-udajov': typeof OchranaOsobnychUdajovRoute
@@ -133,17 +180,24 @@ export interface FileRoutesByFullPath {
   '/stojan-na-misky-pre-psa': typeof StojanNaMiskyPrePsaRoute
   '/strazenie-psov-kosice': typeof StrazeniePsovKosiceRoute
   '/target-na-cvicenie-pre-psov': typeof TargetNaCviceniePrePsovRoute
+  '/test-aria': typeof TestAriaRoute
   '/udaje-prevadzkovatela': typeof UdajePrevadzkovatelaRoute
+  '/blog/je-psia-skolka-vhodna-pre-kazdeho-psa': typeof BlogJePsiaSkolkaVhodnaPreKazdehoPsaRoute
+  '/blog/kam-so-psom-pocas-pracovneho-dna': typeof BlogKamSoPsomPocasPracovnehoDnaRoute
+  '/blog/stojan-na-misky-pre-psa-vyhody-a-vyber': typeof BlogStojanNaMiskyPrePsaVyhodyAVyberRoute
+  '/blog/target-na-cvicenie-psov-prve-cviky': typeof BlogTargetNaCviceniePsovPrveCvikyRoute
+  '/blog/target-pri-rehabilitacii-psa': typeof BlogTargetPriRehabilitaciiPsaRoute
   '/en/cookies': typeof EnCookiesRoute
   '/en/dog-daycare-kosice': typeof EnDogDaycareKosiceRoute
   '/en/operator-details': typeof EnOperatorDetailsRoute
   '/en/privacy': typeof EnPrivacyRoute
+  '/en/puppy-daycare-kosice': typeof EnPuppyDaycareKosiceRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/blog': typeof BlogRoute
   '/caste-otazky': typeof CasteOtazkyRoute
   '/cookies': typeof CookiesRoute
-  '/hero-test': typeof HeroTestRoute
   '/kosik': typeof KosikRoute
   '/objednavka': typeof ObjednavkaRoute
   '/ochrana-osobnych-udajov': typeof OchranaOsobnychUdajovRoute
@@ -153,18 +207,25 @@ export interface FileRoutesByTo {
   '/stojan-na-misky-pre-psa': typeof StojanNaMiskyPrePsaRoute
   '/strazenie-psov-kosice': typeof StrazeniePsovKosiceRoute
   '/target-na-cvicenie-pre-psov': typeof TargetNaCviceniePrePsovRoute
+  '/test-aria': typeof TestAriaRoute
   '/udaje-prevadzkovatela': typeof UdajePrevadzkovatelaRoute
+  '/blog/je-psia-skolka-vhodna-pre-kazdeho-psa': typeof BlogJePsiaSkolkaVhodnaPreKazdehoPsaRoute
+  '/blog/kam-so-psom-pocas-pracovneho-dna': typeof BlogKamSoPsomPocasPracovnehoDnaRoute
+  '/blog/stojan-na-misky-pre-psa-vyhody-a-vyber': typeof BlogStojanNaMiskyPrePsaVyhodyAVyberRoute
+  '/blog/target-na-cvicenie-psov-prve-cviky': typeof BlogTargetNaCviceniePsovPrveCvikyRoute
+  '/blog/target-pri-rehabilitacii-psa': typeof BlogTargetPriRehabilitaciiPsaRoute
   '/en/cookies': typeof EnCookiesRoute
   '/en/dog-daycare-kosice': typeof EnDogDaycareKosiceRoute
   '/en/operator-details': typeof EnOperatorDetailsRoute
   '/en/privacy': typeof EnPrivacyRoute
+  '/en/puppy-daycare-kosice': typeof EnPuppyDaycareKosiceRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/blog': typeof BlogRoute
   '/caste-otazky': typeof CasteOtazkyRoute
   '/cookies': typeof CookiesRoute
-  '/hero-test': typeof HeroTestRoute
   '/kosik': typeof KosikRoute
   '/objednavka': typeof ObjednavkaRoute
   '/ochrana-osobnych-udajov': typeof OchranaOsobnychUdajovRoute
@@ -174,19 +235,26 @@ export interface FileRoutesById {
   '/stojan-na-misky-pre-psa': typeof StojanNaMiskyPrePsaRoute
   '/strazenie-psov-kosice': typeof StrazeniePsovKosiceRoute
   '/target-na-cvicenie-pre-psov': typeof TargetNaCviceniePrePsovRoute
+  '/test-aria': typeof TestAriaRoute
   '/udaje-prevadzkovatela': typeof UdajePrevadzkovatelaRoute
+  '/blog_/je-psia-skolka-vhodna-pre-kazdeho-psa': typeof BlogJePsiaSkolkaVhodnaPreKazdehoPsaRoute
+  '/blog_/kam-so-psom-pocas-pracovneho-dna': typeof BlogKamSoPsomPocasPracovnehoDnaRoute
+  '/blog_/stojan-na-misky-pre-psa-vyhody-a-vyber': typeof BlogStojanNaMiskyPrePsaVyhodyAVyberRoute
+  '/blog_/target-na-cvicenie-psov-prve-cviky': typeof BlogTargetNaCviceniePsovPrveCvikyRoute
+  '/blog_/target-pri-rehabilitacii-psa': typeof BlogTargetPriRehabilitaciiPsaRoute
   '/en/cookies': typeof EnCookiesRoute
   '/en/dog-daycare-kosice': typeof EnDogDaycareKosiceRoute
   '/en/operator-details': typeof EnOperatorDetailsRoute
   '/en/privacy': typeof EnPrivacyRoute
+  '/en/puppy-daycare-kosice': typeof EnPuppyDaycareKosiceRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/blog'
     | '/caste-otazky'
     | '/cookies'
-    | '/hero-test'
     | '/kosik'
     | '/objednavka'
     | '/ochrana-osobnych-udajov'
@@ -196,17 +264,24 @@ export interface FileRouteTypes {
     | '/stojan-na-misky-pre-psa'
     | '/strazenie-psov-kosice'
     | '/target-na-cvicenie-pre-psov'
+    | '/test-aria'
     | '/udaje-prevadzkovatela'
+    | '/blog/je-psia-skolka-vhodna-pre-kazdeho-psa'
+    | '/blog/kam-so-psom-pocas-pracovneho-dna'
+    | '/blog/stojan-na-misky-pre-psa-vyhody-a-vyber'
+    | '/blog/target-na-cvicenie-psov-prve-cviky'
+    | '/blog/target-pri-rehabilitacii-psa'
     | '/en/cookies'
     | '/en/dog-daycare-kosice'
     | '/en/operator-details'
     | '/en/privacy'
+    | '/en/puppy-daycare-kosice'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/blog'
     | '/caste-otazky'
     | '/cookies'
-    | '/hero-test'
     | '/kosik'
     | '/objednavka'
     | '/ochrana-osobnych-udajov'
@@ -216,17 +291,24 @@ export interface FileRouteTypes {
     | '/stojan-na-misky-pre-psa'
     | '/strazenie-psov-kosice'
     | '/target-na-cvicenie-pre-psov'
+    | '/test-aria'
     | '/udaje-prevadzkovatela'
+    | '/blog/je-psia-skolka-vhodna-pre-kazdeho-psa'
+    | '/blog/kam-so-psom-pocas-pracovneho-dna'
+    | '/blog/stojan-na-misky-pre-psa-vyhody-a-vyber'
+    | '/blog/target-na-cvicenie-psov-prve-cviky'
+    | '/blog/target-pri-rehabilitacii-psa'
     | '/en/cookies'
     | '/en/dog-daycare-kosice'
     | '/en/operator-details'
     | '/en/privacy'
+    | '/en/puppy-daycare-kosice'
   id:
     | '__root__'
     | '/'
+    | '/blog'
     | '/caste-otazky'
     | '/cookies'
-    | '/hero-test'
     | '/kosik'
     | '/objednavka'
     | '/ochrana-osobnych-udajov'
@@ -236,18 +318,25 @@ export interface FileRouteTypes {
     | '/stojan-na-misky-pre-psa'
     | '/strazenie-psov-kosice'
     | '/target-na-cvicenie-pre-psov'
+    | '/test-aria'
     | '/udaje-prevadzkovatela'
+    | '/blog_/je-psia-skolka-vhodna-pre-kazdeho-psa'
+    | '/blog_/kam-so-psom-pocas-pracovneho-dna'
+    | '/blog_/stojan-na-misky-pre-psa-vyhody-a-vyber'
+    | '/blog_/target-na-cvicenie-psov-prve-cviky'
+    | '/blog_/target-pri-rehabilitacii-psa'
     | '/en/cookies'
     | '/en/dog-daycare-kosice'
     | '/en/operator-details'
     | '/en/privacy'
+    | '/en/puppy-daycare-kosice'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BlogRoute: typeof BlogRoute
   CasteOtazkyRoute: typeof CasteOtazkyRoute
   CookiesRoute: typeof CookiesRoute
-  HeroTestRoute: typeof HeroTestRoute
   KosikRoute: typeof KosikRoute
   ObjednavkaRoute: typeof ObjednavkaRoute
   OchranaOsobnychUdajovRoute: typeof OchranaOsobnychUdajovRoute
@@ -257,11 +346,18 @@ export interface RootRouteChildren {
   StojanNaMiskyPrePsaRoute: typeof StojanNaMiskyPrePsaRoute
   StrazeniePsovKosiceRoute: typeof StrazeniePsovKosiceRoute
   TargetNaCviceniePrePsovRoute: typeof TargetNaCviceniePrePsovRoute
+  TestAriaRoute: typeof TestAriaRoute
   UdajePrevadzkovatelaRoute: typeof UdajePrevadzkovatelaRoute
+  BlogJePsiaSkolkaVhodnaPreKazdehoPsaRoute: typeof BlogJePsiaSkolkaVhodnaPreKazdehoPsaRoute
+  BlogKamSoPsomPocasPracovnehoDnaRoute: typeof BlogKamSoPsomPocasPracovnehoDnaRoute
+  BlogStojanNaMiskyPrePsaVyhodyAVyberRoute: typeof BlogStojanNaMiskyPrePsaVyhodyAVyberRoute
+  BlogTargetNaCviceniePsovPrveCvikyRoute: typeof BlogTargetNaCviceniePsovPrveCvikyRoute
+  BlogTargetPriRehabilitaciiPsaRoute: typeof BlogTargetPriRehabilitaciiPsaRoute
   EnCookiesRoute: typeof EnCookiesRoute
   EnDogDaycareKosiceRoute: typeof EnDogDaycareKosiceRoute
   EnOperatorDetailsRoute: typeof EnOperatorDetailsRoute
   EnPrivacyRoute: typeof EnPrivacyRoute
+  EnPuppyDaycareKosiceRoute: typeof EnPuppyDaycareKosiceRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -271,6 +367,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog': {
+      id: '/blog'
+      path: '/blog'
+      fullPath: '/blog'
+      preLoaderRoute: typeof BlogRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/caste-otazky': {
@@ -285,13 +388,6 @@ declare module '@tanstack/react-router' {
       path: '/cookies'
       fullPath: '/cookies'
       preLoaderRoute: typeof CookiesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/hero-test': {
-      id: '/hero-test'
-      path: '/hero-test'
-      fullPath: '/hero-test'
-      preLoaderRoute: typeof HeroTestRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/kosik': {
@@ -357,11 +453,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TargetNaCviceniePrePsovRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/test-aria': {
+      id: '/test-aria'
+      path: '/test-aria'
+      fullPath: '/test-aria'
+      preLoaderRoute: typeof TestAriaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/udaje-prevadzkovatela': {
       id: '/udaje-prevadzkovatela'
       path: '/udaje-prevadzkovatela'
       fullPath: '/udaje-prevadzkovatela'
       preLoaderRoute: typeof UdajePrevadzkovatelaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog_/je-psia-skolka-vhodna-pre-kazdeho-psa': {
+      id: '/blog_/je-psia-skolka-vhodna-pre-kazdeho-psa'
+      path: '/blog/je-psia-skolka-vhodna-pre-kazdeho-psa'
+      fullPath: '/blog/je-psia-skolka-vhodna-pre-kazdeho-psa'
+      preLoaderRoute: typeof BlogJePsiaSkolkaVhodnaPreKazdehoPsaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog_/kam-so-psom-pocas-pracovneho-dna': {
+      id: '/blog_/kam-so-psom-pocas-pracovneho-dna'
+      path: '/blog/kam-so-psom-pocas-pracovneho-dna'
+      fullPath: '/blog/kam-so-psom-pocas-pracovneho-dna'
+      preLoaderRoute: typeof BlogKamSoPsomPocasPracovnehoDnaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog_/stojan-na-misky-pre-psa-vyhody-a-vyber': {
+      id: '/blog_/stojan-na-misky-pre-psa-vyhody-a-vyber'
+      path: '/blog/stojan-na-misky-pre-psa-vyhody-a-vyber'
+      fullPath: '/blog/stojan-na-misky-pre-psa-vyhody-a-vyber'
+      preLoaderRoute: typeof BlogStojanNaMiskyPrePsaVyhodyAVyberRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog_/target-na-cvicenie-psov-prve-cviky': {
+      id: '/blog_/target-na-cvicenie-psov-prve-cviky'
+      path: '/blog/target-na-cvicenie-psov-prve-cviky'
+      fullPath: '/blog/target-na-cvicenie-psov-prve-cviky'
+      preLoaderRoute: typeof BlogTargetNaCviceniePsovPrveCvikyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog_/target-pri-rehabilitacii-psa': {
+      id: '/blog_/target-pri-rehabilitacii-psa'
+      path: '/blog/target-pri-rehabilitacii-psa'
+      fullPath: '/blog/target-pri-rehabilitacii-psa'
+      preLoaderRoute: typeof BlogTargetPriRehabilitaciiPsaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en/cookies': {
@@ -392,14 +530,21 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnPrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/puppy-daycare-kosice': {
+      id: '/en/puppy-daycare-kosice'
+      path: '/en/puppy-daycare-kosice'
+      fullPath: '/en/puppy-daycare-kosice'
+      preLoaderRoute: typeof EnPuppyDaycareKosiceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BlogRoute: BlogRoute,
   CasteOtazkyRoute: CasteOtazkyRoute,
   CookiesRoute: CookiesRoute,
-  HeroTestRoute: HeroTestRoute,
   KosikRoute: KosikRoute,
   ObjednavkaRoute: ObjednavkaRoute,
   OchranaOsobnychUdajovRoute: OchranaOsobnychUdajovRoute,
@@ -409,11 +554,21 @@ const rootRouteChildren: RootRouteChildren = {
   StojanNaMiskyPrePsaRoute: StojanNaMiskyPrePsaRoute,
   StrazeniePsovKosiceRoute: StrazeniePsovKosiceRoute,
   TargetNaCviceniePrePsovRoute: TargetNaCviceniePrePsovRoute,
+  TestAriaRoute: TestAriaRoute,
   UdajePrevadzkovatelaRoute: UdajePrevadzkovatelaRoute,
+  BlogJePsiaSkolkaVhodnaPreKazdehoPsaRoute:
+    BlogJePsiaSkolkaVhodnaPreKazdehoPsaRoute,
+  BlogKamSoPsomPocasPracovnehoDnaRoute: BlogKamSoPsomPocasPracovnehoDnaRoute,
+  BlogStojanNaMiskyPrePsaVyhodyAVyberRoute:
+    BlogStojanNaMiskyPrePsaVyhodyAVyberRoute,
+  BlogTargetNaCviceniePsovPrveCvikyRoute:
+    BlogTargetNaCviceniePsovPrveCvikyRoute,
+  BlogTargetPriRehabilitaciiPsaRoute: BlogTargetPriRehabilitaciiPsaRoute,
   EnCookiesRoute: EnCookiesRoute,
   EnDogDaycareKosiceRoute: EnDogDaycareKosiceRoute,
   EnOperatorDetailsRoute: EnOperatorDetailsRoute,
   EnPrivacyRoute: EnPrivacyRoute,
+  EnPuppyDaycareKosiceRoute: EnPuppyDaycareKosiceRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

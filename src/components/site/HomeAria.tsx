@@ -41,7 +41,7 @@ function makeHomeQuestions(language: "sk" | "en"): AriaChatQuestion[] {
 }
 const homeQuestions = { sk: makeHomeQuestions("sk"), en: makeHomeQuestions("en") };
 
-export function HomeAria({ language = "sk" }: { language?: "sk" | "en" }) {
+export function HomeAria({ language = "sk", trackingPrefix }: { language?: "sk" | "en"; trackingPrefix?: string }) {
   const en = language === "en";
   const [open, setOpen] = useState(false);
   const [engaged, setEngaged] = useState(false);
@@ -52,7 +52,7 @@ export function HomeAria({ language = "sk" }: { language?: "sk" | "en" }) {
   const invoking = useRef<HTMLButtonElement | null>(null);
   const greeting = en ? "Hi, ask me about the dog daycare." : PUBLIC_ARIA_GREETING;
   const desktopGreeting = en ? "Hi, I’m Aria. Click to ask me about dog daycare." : PUBLIC_ARIA_GREETING;
-  const prefix = "home_" + language + "_aria";
+  const prefix = trackingPrefix ?? "home_" + language + "_aria";
   useEffect(() => {
     const read = () => setPastTop(window.scrollY > 50);
     read();

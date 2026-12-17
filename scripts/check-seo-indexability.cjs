@@ -350,3 +350,19 @@ for (const html of [homeHtml,enHome]) {
   assert(alternatives.some(tag=>/hreflang="sk"/i.test(tag)&&/href="https:\/\/chvostikovo\.sk\/"/.test(tag)), "SK alternate missing");
 }
 assert(!/href="\/(produkty|psia-skolka-pre-steniatka|blog)(\/|")/.test(enHome), "No untranslated product, puppy or blog destinations on EN home");
+
+const puppyRoutes = { sk: "psia-skolka-pre-steniatka", en: "en/puppy-daycare-kosice" };
+for (const [lang, segment] of Object.entries(puppyRoutes)) {
+  const page = fs.readFileSync("dist/client/" + segment + "/index.html", "utf8");
+  assert(new RegExp('<html[^>]+lang="' + lang + '"').test(page), "Puppy HTML lang must match " + lang);
+  const links = [...page.matchAll(/<link\b[^>]*>/g)].map(m=>m[0]);
+  assert(links.filter(tag=>tag.includes('rel="canonical"')).length===1 &&
+    links.some(tag=>tag.includes('rel="canonical"')&&tag.includes('href="https://chvostikovo.sk/'+segment+'/"')),
+    "Puppy route needs exactly one self-canonical " + lang);
+  assert(!page.includes('content="noindex') && sitemap.includes('<loc>https://chvostikovo.sk/'+segment+'/</loc>'), "Indexable localized puppy route missing from sitemap");
+  for (const [altLang, altPath] of Object.entries(puppyRoutes)) assert(links.some(tag=>tag.includes('rel="alternate"')&&tag.toLowerCase().includes('hreflang="'+altLang+'"')&&tag.includes('href="https://chvostikovo.sk/'+altPath+'/"')), "Missing reciprocal puppy hreflang " + lang + " → " + altLang);
+  assert(page.includes('data-subpage-sections') && page.includes('id="puppy-enquiry-fields"') && page.includes('id="aria-puppy-check"'), "Missing puppy navigation, enquiry or checker in static HTML");
+}
+assert(/data-sidebar-puppy="true"[^>]+href="\/psia-skolka-pre-steniatka\//.test(homeHtml) &&
+  /data-sidebar-puppy="true"[^>]+href="\/en\/puppy-daycare-kosice\//.test(enHome), "Desktop home entry must lead directly to its dedicated puppy page");
+console.log("[seo] PASS: localized puppy prerender, canonicals, reciprocal hreflang and direct home entries");

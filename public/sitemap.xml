@@ -7,6 +7,17 @@
   </url>
   <url>
     <loc>https://chvostikovo.sk/psia-skolka-pre-steniatka/</loc>
+    <xhtml:link rel="alternate" hreflang="sk" href="https://chvostikovo.sk/psia-skolka-pre-steniatka/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://chvostikovo.sk/en/puppy-daycare-kosice/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://chvostikovo.sk/psia-skolka-pre-steniatka/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://chvostikovo.sk/en/puppy-daycare-kosice/</loc>
+    <xhtml:link rel="alternate" hreflang="sk" href="https://chvostikovo.sk/psia-skolka-pre-steniatka/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://chvostikovo.sk/en/puppy-daycare-kosice/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://chvostikovo.sk/psia-skolka-pre-steniatka/" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
