@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "4c8fd29998005f559cc578093bb830592a58abc2",
-  "fingerprint": "4facb5864e67ddeaa8ba8167511ec96723988d82251d018150d48cceec49aa80",
+  "fingerprint": "cdfd982abf999855e3cce7b6a256e6e81a76648a6b4f2d6d75c6e93832cbb727",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Local route plus shared navigation and Aria consumed by this route; retain complete mandatory browser, SEO and form regressions.",
@@ -21,7 +21,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "364e9f5e087bd4ece9e666faff2a7f100beb8a7b9863d2edf3d963a8f68d14ac",
+      "digest": "ef8cf3fbb8f76194bd38020de888f04004f5e158771e2b96da2c296270234ab7",
       "status": "updated",
       "evidence": "Browser assertion directly exercises both viewport variants, local navigation, and open and close of Aria; leave the unrelated existing suite intact.",
       "approvedContract": "One responsive navigation with local sections and a return to the homepage, visible guided Aria, existing forms, indexable organic route, no homepage entry.",
@@ -31,6 +31,11 @@
           "scenario": "Dog-sitting route navigation and Aria on mobile and desktop",
           "before": "Separate generic header and mobile menu; no Aria; existing inline inquiry and hero checks.",
           "after": "Require the single responsive sidebar/dock, local pricing link, mobile homepage return, real Aria launcher and question, and retained inline inquiry."
+        },
+        {
+          "scenario": "Fresh dog-sitting mobile inquiry",
+          "before": "The fresh fixture assumes the retired generic dock Apply button opens the enquiry modal.",
+          "after": "Require the real Hero enquiry link to reveal the inline form without a modal, then run unchanged progression, layout and Escape checks on the existing pricing enquiry modal."
         }
       ],
       "retained": [

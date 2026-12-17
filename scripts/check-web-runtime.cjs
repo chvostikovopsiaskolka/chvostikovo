@@ -7670,6 +7670,16 @@ async function assertReviewCandidate(browser,engine){
               } else if (url.pathname === '/en/dog-daycare-kosice/' && await page.locator('.mobile-dock[data-one-row-dock]').count()) {
                 await page.locator('.mobile-dock[data-one-row-dock]').getByRole('button',{name:'More',exact:true}).click();
                 await page.getByRole('dialog',{name:'More'}).getByRole('button',{name:'Apply',exact:true}).click();
+              } else if (url.pathname === '/strazenie-psov-kosice/') {
+                // The shared subpage dock links to local sections, not a generic Apply action.
+                // Verify both preserved inquiry entries: inline Hero and the pricing dialog.
+                await page.locator('.hero-cta-pair-mobile a[href="#informacie"]').click();
+                await page.waitForFunction(() => location.hash === '#informacie' &&
+                  document.getElementById('informacie')?.getBoundingClientRect().top < innerHeight - 32);
+                const inline = page.locator('#informacie [data-lead-step-form]');
+                await inline.waitFor({state:'visible', timeout:5000});
+                if (await page.getByRole('dialog').count()) throw new Error('Dog-sitting Hero enquiry must remain inline');
+                await page.locator('#dog-sitting-pricing').getByRole('button',{name:'Chcem sa informovať',exact:true}).click();
               } else {
                 const entry = isPuppyAria ? page.locator('#puppy-pricing [data-daycare-price-cta="single"]')
                   : isAriaPage ? page.locator('[data-aria-guide]').getByRole('button', { name: 'Mám záujem o škôlku' })
