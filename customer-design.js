@@ -917,9 +917,11 @@
       <fieldset hidden><legend>${tr('Krok 2 z 2 · Nová platnosť','Step 2 of 2 · New expiry')}</legend>
         <label for="passportVaccineUntil">${tr('Nový dátum platnosti','New expiry date')}</label>
         <input type="date" id="passportVaccineUntil" min="${bratislavaToday()}" disabled required>
-        <button type="submit" class="passport-existing-editor">${tr('Potiahnite pre aktualizáciu','Slide to update')}</button>
+        <label class="bellin-data-review"><input type="checkbox" required> ${tr('Skontroloval/a som zadané údaje','I checked the details I entered')}</label>
+        <button type="submit" class="passport-existing-editor">${tr('Potiahnite pre pokračovanie','Slide to continue')}</button>
       </fieldset>`;
     const [photoStep,dateStep]=form.querySelectorAll('fieldset');
+    const review=dateStep.querySelector('[type=checkbox]');review.disabled=true;
     const photo=form.querySelector('img'),file=form.querySelector('input[type=file]'),date=form.querySelector('input[type=date]');
     const message=form.querySelector('[role=status]');
     const step=document.createElement('progress');step.max=2;step.value=1;step.setAttribute('aria-label',tr('Postup','Progress'));form.prepend(step);
@@ -960,7 +962,7 @@
       dateStep.querySelector('button').textContent=tr('Uložiť skúšobnú zmenu','Save sample change');
       photoStep.querySelector('button').onclick=()=>{
         if(!current())return;
-        photoStep.hidden=true;dateStep.hidden=false;date.disabled=false;date.focus();
+        photoStep.hidden=true;dateStep.hidden=false;date.disabled=false;review.closest('label').hidden=true;date.focus();
         message.textContent=tr('Skúšobná fotografia je pripravená.','The sample photo is ready.');
       };
       form.onsubmit=event=>{
@@ -1054,7 +1056,7 @@
           if(!current())return;
           if(!data?.upload_id)throw Error('Missing receipt');
           uploadId=data.upload_id;step.value=2;photo.hidden=true;
-          photoStep.hidden=true;file.disabled=true;file.value='';dateStep.hidden=false;date.disabled=false;
+          photoStep.hidden=true;file.disabled=true;file.value='';dateStep.hidden=false;date.disabled=false;review.disabled=false;
           preview.removeAttribute('src');preview.hidden=true;
           message.textContent='';
         }else{
@@ -1067,7 +1069,7 @@
             // v549 returns a proposed expiry, never a submission timestamp. A replay may be on a different day.
             const stamp=responseLost?NaN:Date.parse(confirmedAt);
             const confirmation=Number.isFinite(stamp)?tr('Prijatie potvrdené ','Receipt confirmed ')+new Intl.DateTimeFormat(document.documentElement.lang==='en'?'en-GB':'sk-SK',{timeZone:'Europe/Bratislava'}).format(stamp)+'\n':'';
-            message.textContent=confirmation+tr('Doklad skontrolujeme.','We will review your record.');
+            message.textContent=confirmation+tr('Čaká na kontrolu','Pending review');
             dialog.querySelector('header button').focus({preventScroll:true});
           }
         }
@@ -1092,6 +1094,11 @@
       ${entry.key==='infectious'?'<aside class="care-info">'+tr('DHPPi (psinka, infekčná hepatitída, parvoviróza a parainfluenza psov). Pri spoločnej nálepke s leptospirózou (L4) stačí jeden doklad a jeden dátum cez Infekčné ochorenia.','DHPPi (canine distemper, infectious hepatitis, parvovirus and parainfluenza). For a combined label with leptospirosis (L4), use one record and one date under Infectious diseases.')+'<strong>'+tr('Samostatná L4 sa zadáva zvlášť.','Enter a separate L4 on its own.')+'</strong></aside>':''}
       ${entry.key==='lepto_l4'&&!entry.primary?'<aside class="care-info">'+tr('Pri spoločnej nálepke použite ','For a combined label use ')+'<button type="button" class="care-link">'+tr('Infekčné ochorenia','Infectious diseases')+'</button>.</aside>':''}
       ${enabled?'':'<small>'+tr('Samostatná aktualizácia tohto očkovania ešte nie je aktivovaná.','Updating this vaccination separately is not active yet.')+'</small>'}`;
+    if(entry.key!=='infectious'&&entry.key!=='lepto_l4'){
+      const note=document.createElement('aside');note.className='care-info';
+      note.textContent=tr('Pri obnove pridajte fotografiu dokladu a dátum platnosti. Doklad skontroluje tím škôlky.','For renewal, add a photo of the record and its expiry date. The daycare team will review it.');
+      dialog.append(note);
+    }
     const link=dialog.querySelector('.care-link');
     if(link)link.onclick=()=>{dialog.addEventListener('close',()=>showPassportVaccineV503(passportVaccineEntriesV503(dog,bratislavaToday()).find(row=>row.key==='infectious')),{once:true});dialog.close();};
     dialog.querySelector('header button').onclick=()=>dialog.close();
@@ -1112,6 +1119,7 @@
     syncBellaBookingDock();
     if(restoreFocus&&passportReturnV500?.isConnected)passportReturnV500.focus({preventScroll:true});
     passportReturnV500=null;
+    page.onGuideClose?.();
   }
   function passportEditFields(root,dog,mode){
     const tr=passportCopyV500, section=root.querySelector('.passport-contact');
@@ -1234,6 +1242,7 @@
         if(customerName)renderDog();
         animatePassportIcon(pencil,true);
         toast(tr('Údaje sú uložené.','Details saved.'));
+        form.dispatchEvent(new Event('bellin-details-saved'));
       }catch(error){if(current())message.textContent=error?.message||tr('Údaje sa nepodarilo uložiť.','Could not save your details.');}
       finally{save.disabled=cancel.disabled=false;}
     };
@@ -1346,9 +1355,26 @@
     photo.style.removeProperty('--passport-photo-source');
     photo.style.removeProperty('--passport-photo-ratio');
     const img=photo.querySelector('img');
+    const light=document.documentElement.dataset.customerTheme!=='dark';
+    const fallback=()=>{
+      if(!light)return null;
+      const paws=document.createElement('span');
+      paws.className='bellin-photo-paws';paws.setAttribute('role','img');
+      paws.setAttribute('aria-label',passportCopyV500('Bez fotografie','No photo'));
+      paws.innerHTML=icon('paw')+icon('paw');
+      if(!img||img.parentElement!==photo)photo.replaceChildren(paws);
+      else photo.append(paws);
+      return paws;
+    };
+    const paws=fallback();
     if(!img)return;
+    if(light)img.style.visibility='hidden';
+    img.addEventListener('error',()=>{
+      if(photo.classList.contains('dog-photo-missing-v412')&&!photo.querySelector('img'))fallback();
+    });
     const showBackdrop=()=>{
       if(img.parentElement!==photo)return;
+      paws?.remove();if(light)img.style.removeProperty('visibility');
       photo.style.setProperty('--passport-photo-source','url('+JSON.stringify(img.currentSrc)+')');
       photo.style.setProperty('--passport-photo-ratio',String(img.naturalWidth/img.naturalHeight));
     };
@@ -1437,6 +1463,67 @@
     }).catch(()=>{ /* No partial controls on denied or unavailable rollout. */ });
     return chipMount;
   }
+  // Enter only after the existing privacy, assignment, terms and photo
+  // consent steps. The server-issued dog ID is mandatory for this flow.
+  window.openBellinAssignedGuide=(id,stage,finish)=>{
+    const dog=passportDogV500(),account=bellaAccountV450();
+    if(!dog||dog.id!==id||id!==state.data?.passport_vaccine_pilot_dog_id||
+       bellinPassportTrial(dog)||byId('customerPassportPageV500')||document.documentElement.dataset.customerTheme==='dark')return false;
+    openPassportV500();
+    const page=byId('customerPassportPageV500'),tr=passportCopyV500;
+    if(!page)return false;
+    page.querySelector('.bella-passport-sections').hidden=true;
+    const form=byId('passportDogDetails'),vaccines=byId('customerPassportVaccinesV501');
+    const intro=document.createElement('div'),action=document.createElement('div');
+    intro.className='bellin-guide-intro';
+    intro.innerHTML='<img src="/customer-aria-welcome-v478.webp" alt="Aria" width="48" height="48"><p></p>';
+    action.className='bellin-guide-actions';
+    const next=document.createElement('button'),later=document.createElement('button');
+    next.type=later.type='button';next.className='proof-slide';
+    next.textContent=tr('Potiahnite pre pokračovanie','Slide to continue');
+    next.setAttribute('aria-label',next.textContent+' · '+tr('alebo potvrďte klávesom Enter','or press Enter'));
+    later.textContent=tr('Neskôr','Later');
+    action.append(next,later);
+    const valid=()=>page.isConnected&&account===bellaAccountV450()&&id===passportDogV500()?.id&&id===state.data.passport_vaccine_pilot_dog_id;
+    const showVaccines=()=>{
+      if(!valid())return;
+      page.dataset.assignedGuide='vaccinations';
+      intro.lastElementChild.textContent=tr('Doplňte povinné očkovania. Rezervovať môžete až po splnení podmienok. Veterinára a prevenciu môžete doplniť neskôr.','Add the required vaccinations. Booking remains subject to verification. Vet and preventive care details are optional.');
+      vaccines.before(intro);vaccines.after(action);later.hidden=false;
+      intro.scrollIntoView({block:'start',behavior:'instant'});
+      vaccines.querySelector('button')?.focus({preventScroll:true});
+    };
+    const leave=()=>{
+      if(!valid())return;
+      page.dataset.later='true';
+      closePassportV500();
+    };
+    page.onGuideClose=()=>{
+      if(account===bellaAccountV450()&&id===passportDogV500()?.id){
+        finish(page.dataset.later==='true'&&!customerVaccinationsCompleteV96(passportDogV500()));
+      }
+    };
+    later.onclick=leave;
+    window.bindPassportSwipe(next,()=>{
+      if(!valid())return;
+      if(page.dataset.assignedGuide==='vaccinations'){leave();return;}
+      if(form.dataset.editing==='true'){
+        const save=form.querySelector('button[type=submit]');
+        if(!save.disabled)form.requestSubmit(save);
+      }else if(window.customerDogDetailsCompleteV95(passportDogV500()))showVaccines();
+      else form.querySelector('[data-passport-action=details]').click();
+    });
+    if(stage==='vaccinations')showVaccines();
+    else{
+      page.dataset.assignedGuide='details';
+      intro.lastElementChild.textContent=tr('Doplňte údaje psíka. Potom vás prevediem očkovaniami.','Complete your dog’s details. I’ll guide you through vaccinations next.');
+      form.before(intro);form.after(action);later.hidden=true;
+      form.addEventListener('bellin-details-saved',showVaccines,{once:true});
+      form.querySelector('[data-passport-action=details]').click();
+    }
+    return true;
+  };
+
   function openPassportV500(focusVaccine){
     const dog=passportDogV500();if(!dog)return;
     const tr=passportCopyV500,profile=state.data.profile||{},today=bratislavaToday();
@@ -1482,7 +1569,7 @@
       birth:previewField('birth_date','Narodenie','Date of birth',date(dog.birth_date),dog.birth_date,'date'),
       weight:previewField('weight_kg','Váha','Weight',dog.weight_kg==null?'':dog.weight_kg+' kg',dog.weight_kg),
       breed:previewField('breed','Plemeno','Breed',dog.breed,dog.breed),
-      neutered:previewField('neutered','Kastrácia','Neutered',neutered,dog.neutered==null?'':String(dog.neutered),'select',[['','—'],['true',tr('Áno','Yes')],['false',tr('Nie','No')]]),
+      neutered:previewField('neutered','Kastrácia / sterilizácia','Neutered / spayed',neutered,dog.neutered==null?'':String(dog.neutered),'select',[['','—'],['true',tr('Áno','Yes')],['false',tr('Nie','No')]]),
     };
     const fieldOrder=refined?['name','breed','sex','birth','weight','neutered']:['name','sex','birth','weight','breed','neutered'];
     const detailNotes=[
