@@ -149,8 +149,9 @@ assert((dogSitting.match(/<MobileDock\b/g) || []).length === 1 &&
   !dogSitting.includes("<Header") &&
   dogSitting.includes('visit: () => openInterest("dog_sitting_sidebar_visit")') &&
   dogSitting.includes('<HomeAria trackingPrefix="dog_sitting_aria"') &&
-  dogSitting.includes('<LeadStepForm questionInHeading trackingSource="dog_sitting_page_inline" />'),
-  "Dog-sitting uses one shared responsive navigation, keeps the route-local enquiry, and adds guided Aria");
+  /<MontyContact placement="dog-sitting-visit" \/>\s*<div data-lead-form-shell[^>]*>\s*<LeadStepForm trackingSource="dog_sitting_page_inline" \/>/.test(dogSitting) &&
+  (dogSitting.match(/trackingSource="dog_sitting_page_inline"/g) || []).length === 1,
+  "Dog-sitting keeps shared navigation, guided Aria and one route-local enquiry preceded by Monty");
 for (const id of ["dog-sitting-first-visit", "dog-sitting-why", "dog-sitting-pricing", "informacie"])
   assert(dogSitting.includes('id: "' + id + '"') && dogSitting.includes('id="' + id + '"'), "Dog-sitting local section must exist: " + id);
 const puppyAria = read("src/routes/psia-skolka-pre-steniatka.tsx");

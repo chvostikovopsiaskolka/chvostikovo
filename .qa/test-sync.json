@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "de6e0210f2a1e312463ebba56b8ae101536354b9",
-  "fingerprint": "c21efce472c317025d261e2ec1a948e389be6ae18254bdac197af06a76823fa0",
+  "fingerprint": "28bb8ab5de104a106fc7f8f037e00cabcacb6c394cd30dc4045e65bd1e1b2c38",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Approved form presentation on Puppy SK/EN, existing paid and organic dog-sitting surfaces only; existing forms, fields, phone destination, analytics, consent and conversions stay intact. All required hosted controls remain.",
@@ -49,9 +49,25 @@
     },
     {
       "path": "scripts/mobile-dock-contract.cjs",
-      "digest": "9e74d1020c0af7b4d2f7136cc50e441f07891ef6023f722194b32722afe26a32",
-      "status": "current",
-      "evidence": "Existing impact and shared navigation tests remain unchanged; full mandatory browser coverage stays enabled."
+      "digest": "1913b2c78fd1b000e7a1a724ec14abb2db08f7e6afb7642f4aee9ecf9e1deea6",
+      "status": "updated",
+      "approvedContract": "Marek approved Monty immediately above the existing Stráženie inline visit form.",
+      "securityPreserved": true,
+      "evidence": "The original hosted static assertion expected the retired questionInHeading property; retained navigation, Aria, exact single tracking-source and original form mount checks pass with Monty.",
+      "assertions": [
+        {
+          "scenario": "Organic Stráženie keeps route-local enquiry",
+          "before": "A heading was included in the old form via questionInHeading.",
+          "after": "Require the existing same-source inline form once immediately after Monty and the same navigation and guided Aria."
+        }
+      ],
+      "retained": [
+        "Original single-form source, links, legacy route contracts, form and consent checks remain."
+      ],
+      "isolation": {
+        "strategy": "not-stateful",
+        "evidence": "Source assertion only; no data or session state."
+      }
     }
   ]
 }
