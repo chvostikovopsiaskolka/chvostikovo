@@ -84,7 +84,7 @@ function Index() {
     <VisitDraftProvider><div data-home-sidebar-layout className="min-h-screen bg-background">
       <main data-marketing-section-rhythm="refined">
         <VisitDraftProvider><Hero /></VisitDraftProvider>
-        <Header desktopHome homepage />
+        <Header desktopHome />
         <DaycareIntro />
         <HomeEnrollment />
         <Pricing interestMode homeLayout />
