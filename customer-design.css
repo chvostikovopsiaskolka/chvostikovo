@@ -6667,7 +6667,9 @@ html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 [data-
 #passportVaccineDialogV503 .vacc-wizard-add-v470 span{text-decoration:none!important}
 #passportVaccineDialogV503 .proof-formats{display:block;text-align:center;font-size:12px;margin:6px auto}
 #passportVaccineDialogV503 .care-info strong{display:block;margin-top:4px}
+#customerPassportV500 .bellin-guide-actions .proof-slide,
 #passportVaccineDialogV503 form fieldset .proof-slide{position:relative!important;display:block;width:100%;min-height:48px!important;touch-action:pan-y;user-select:none;box-sizing:border-box;padding:5px 12px 5px 50px!important;border-radius:26px!important;border:0!important;font-size:13px!important;font-weight:800!important;line-height:1.2;color:white!important;background:linear-gradient(to right,#992261 var(--booking-swipe-fill-v476,0%),#b82e7f 0)!important}
+#customerPassportV500 .bellin-guide-actions .proof-slide::before,
 #passportVaccineDialogV503 .proof-slide::before{content:'→';position:absolute;left:2px;top:50%;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#fff;color:#992261;font-size:24px;transform:translate(var(--booking-swipe-x-v474,0px),-50%)}
 #passportVaccineDialogV503 form fieldset input[type=date]{box-sizing:border-box;appearance:none;width:100%!important;max-width:100%;min-width:0!important;min-height:46px!important;margin:6px 0 12px!important}
 #passportVaccineDialogV503 .proof-busy:not([hidden]){display:flex;justify-content:center;gap:6px;padding:8px}
@@ -6686,14 +6688,14 @@ html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 [data-
 #passportVaccineDialogV503[data-tone=expired]{--tone:#ae3048}
 html[data-bella-redesign]:not([data-customer-theme=dark]) :is(#customerPassportPageV500 #customerPassportV500,#bellaOverviewScrollV454 #bellaOverviewVaccines) .bellin-vaccine-carousel>.care-card>button:is([data-passport-vaccine=lepto_l4],[data-overview-vaccine=lepto_l4]){color:#743285!important;background:transparent!important;border:1.5px solid currentColor!important;box-shadow:none!important}
 /* Same state palette and elapsed-year meter as admin-dog-detail.css. */
-html[data-bella-redesign]:not([data-customer-theme=dark]) :is(.care-card[data-status=valid],#passportVaccineDialogV503[data-tone=valid]){--meter-ink:#20694a;--meter-track:#a4cfb9;--meter-fill:#f1faf5}
+html[data-bella-redesign]:not([data-customer-theme=dark]) :is(.care-card[data-status=valid],#passportVaccineDialogV503[data-tone=valid]){--meter-ink:#185b3e;--meter-track:rgba(24,91,62,.19);--meter-fill:#f1faf5}
 html[data-bella-redesign]:not([data-customer-theme=dark]) :is(.care-card[data-status=soon],#passportVaccineDialogV503[data-tone=soon]){--meter-ink:#9b4b17;--meter-track:#e5bea2;--meter-fill:#fff7ee}
 html[data-bella-redesign]:not([data-customer-theme=dark]) :is(.care-card[data-status=expired],#passportVaccineDialogV503[data-tone=expired]){--meter-ink:#952f45;--meter-track:#e4b7c1;--meter-fill:#fff3f6}
 html[data-bella-redesign]:not([data-customer-theme=dark]) :is(#customerPassportPageV500 #customerPassportV500,#bellaOverviewScrollV454 #bellaOverviewVaccines,#passportVaccineDialogV503) :is(.care-card,.proof-expiry) progress{display:block;appearance:none;width:100%;height:5px!important;border:0!important;border-radius:20px;overflow:hidden;outline:none!important;background:var(--meter-track)!important;color:var(--meter-ink)!important;accent-color:var(--meter-ink)}
 html[data-bella-redesign]:not([data-customer-theme=dark]) :is(#customerPassportPageV500 #customerPassportV500,#bellaOverviewScrollV454 #bellaOverviewVaccines,#passportVaccineDialogV503) :is(.care-card,.proof-expiry) progress::-webkit-progress-bar{background:var(--meter-track)!important;border-radius:20px}
 html[data-bella-redesign]:not([data-customer-theme=dark]) :is(#customerPassportPageV500 #customerPassportV500,#bellaOverviewScrollV454 #bellaOverviewVaccines,#passportVaccineDialogV503) :is(.care-card,.proof-expiry) progress::-webkit-progress-value{background:var(--meter-ink)!important;border-radius:20px}
 html[data-bella-redesign]:not([data-customer-theme=dark]) :is(#customerPassportPageV500 #customerPassportV500,#bellaOverviewScrollV454 #bellaOverviewVaccines,#passportVaccineDialogV503) :is(.care-card,.proof-expiry) progress::-moz-progress-bar{background:var(--meter-ink);border-radius:20px}
-html[data-bella-redesign]:not([data-customer-theme=dark]) .care-card.passport-vaccine:is([data-status=valid],[data-status=soon],[data-status=expired])::after{content:"";position:absolute;inset:30px 1px 5px;border-radius:0 0 12px 12px;pointer-events:none;background:linear-gradient(145deg,transparent 34%,var(--meter-fill));z-index:-1}
+html[data-bella-redesign]:not([data-customer-theme=dark]) .care-card.passport-vaccine:is([data-status=valid],[data-status=soon],[data-status=expired])::after{content:"";position:absolute;inset:30px 1px 5px;border-radius:0 0 12px 12px;pointer-events:none;background:linear-gradient(to top,var(--meter-fill),transparent 90%);z-index:-1}
 html[data-bella-redesign]:not([data-customer-theme=dark]) #bookingTab #bellaOverviewScrollV454 #bellaOverviewVaccines h3{padding-inline-start:4px}
 html[data-bella-redesign]:not([data-customer-theme=dark]) #bookingTab #bellaOverviewScrollV454 #bellaOverviewVaccines .bellin-vaccine-carousel{padding-inline:7px!important}
 /* v550 · existing light pilot */
@@ -6751,3 +6753,27 @@ html[data-bella-redesign]:not([data-customer-theme=dark]) #bellaOverviewScrollV4
 
 html[data-bella-redesign]:not([data-customer-theme=dark]) #bellaOverviewScrollV454>#designNearest:not([data-bellin-archive]) .design-visit-card[data-bella-card] button[data-bella-action=cancel]{inline-size:70px!important;flex-basis:70px!important}
 html[data-bella-redesign]:not([data-customer-theme=dark]) #bellaOverviewScrollV454>#designNearest:not([data-bellin-archive]) .design-visit-card[data-bella-card] .design-friends-inline{margin-block-start:0!important;padding-block:0 15px!important}
+
+/* Bellin pilot — preserve the identity card and the fixed portrait grid. */
+html[data-bella-redesign]:not([data-customer-theme=dark]) #customerPassportPageV500{
+ background:linear-gradient(165deg,#773762 0%,#bb597b 51%,#ed965e 100%)!important;
+}
+html[data-bella-redesign]:not([data-customer-theme=dark]) #customerPassportPageV500>header :is(h1,button){color:#fff!important}
+html[data-bella-redesign]:not([data-customer-theme=dark]) #customerPassportPageV500 #customerPassportV500 #passportDogDetails[data-passport-top-card] .passport-identity [data-passport-dog-fields] dl:first-child>div:nth-child(n+5){grid-template-rows:30px 44px!important}
+#customerPassportV500 .bellin-guide-actions{scroll-margin-bottom:calc(90px + env(safe-area-inset-bottom))}
+#customerPassportPageV500[data-assigned-guide=details] .bellin-guide-actions{margin-block-end:12px}
+#customerPassportPageV500[data-assigned-guide] .passport-prevention-preview{display:none!important}
+#passportVaccineDialogV503 label.bellin-data-review[hidden]{display:none!important}
+#customerPassportPageV500[data-assigned-guide] .bella-passport-sections[hidden]{display:none!important}
+#customerPassportV500 .passport-photo .bellin-photo-paws{position:absolute;inset:0 0 25%;display:flex;align-items:center;justify-content:center;gap:12px;color:var(--identity-paw);opacity:.58}
+#customerPassportV500 .bellin-photo-paws svg{width:44px;height:44px;transform:rotate(-18deg)}
+#customerPassportV500 .bellin-photo-paws svg+svg{transform:translateY(-20px) rotate(16deg)}
+#customerPassportV500 .bellin-guide-intro,#customerPassportV500 .bellin-guide-actions{
+ display:flex;align-items:center;gap:10px;padding:12px;background:white;border-radius:16px;color:#522541;scroll-margin-top:calc(68px + env(safe-area-inset-top))
+}
+#customerPassportV500 .bellin-guide-intro p{margin:0;font-size:14px;line-height:1.45}
+#customerPassportV500 .bellin-guide-actions{flex-direction:column;gap:4px}
+#customerPassportV500 .bellin-guide-actions button:not(.proof-slide){background:none;border:0;min-height:44px;color:#773762;font-weight:700}
+html[data-bella-redesign]:not([data-customer-theme=dark]) #passportVaccineDialogV503[open]{inset:0!important;margin:auto!important;height:fit-content;max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+#passportVaccineDialogV503 fieldset label.bellin-data-review{display:flex;align-items:center;gap:9px;min-height:44px;margin:0 0 8px;font-size:14px;line-height:1.35}
+#passportVaccineDialogV503 fieldset .bellin-data-review input[type=checkbox]{appearance:auto;flex:none;width:20px!important;height:20px!important;min-height:0!important;accent-color:#982461;margin:0}

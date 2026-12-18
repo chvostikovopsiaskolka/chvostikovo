@@ -1,20 +1,20 @@
 {
   "version": 1,
-  "base": "d7ada4deb2bf701d92e7d90e2ef9279e5161aca3",
-  "fingerprint": "d6fb8a6fa42c80b6d9719b018efd5dec43c6733de5327a9631ec3f6e70a5c9ab",
+  "base": "b5dbea5c171f0eb4809a2d4e8c58a1e4f2d19b99",
+  "fingerprint": "4469bda35f2037af0138891ffa6c35676972e509d35b6c6c1de441945e1a1afa",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Bella-only SVG area; version contract bumped; only adds a test to required customer checks, preserving all prior steps and fallback.",
+  "scopeEvidence": "Bellin assigned guide, passport and saved message state share customer runtime and release stamps. Run full customer fallback and mandatory isolated fixtures. No auth, backend, admin or eligibility changes.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
-    "snapshotSha": "70b6d8a35cadb26a9c01399de3b5abb641c5801d",
+    "snapshotSha": "cfc9ebc853ef42cbe76b1a58b68c72a8880587d9",
     "route": "no_route",
-    "fallbackReason": "Hive Mind unavailable; use project stability and the current canonical PWA runtime guidance.",
+    "fallbackReason": "Connector returned ambiguous. Use current CHV-PWA via exact canonical Git snapshot, application contracts and fixtures.",
     "applied": [
       {
-        "reference": "APP-01 / QA-SCOPE-01 / stable chart data",
-        "decision": "Reuse the existing renderer and dog gating; unavailable and future data remain unavailable."
+        "reference": "APP-01, QA-SCOPE-01, STABILITY.md and v553 customer contract",
+        "decision": "Reuse the gated passport, dog save, photo consent, slider, scanner and booking barrier. Exercise actual customer entry points against isolated services."
       }
     ]
   },
@@ -147,9 +147,11 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "b485c40011c647484ec3cdf3f6b51beac28c230a8189c30b1cce960f2b44f947",
-      "status": "current",
-      "evidence": "Byte-identical existing test; mandatory suite and prior assertions stay intact."
+      "digest": "1f1b645838ccdab4c9211a84a23bae5804293b15b69e009fb8abbb1f61baac9a",
+      "status": "updated",
+      "evidence": "Check the revised valid track, review labels and existing single and multi-dog geometry.",
+      "securityPreserved": true,
+      "approvedContract": "v554 Bellin assigned guide, explicit data review, saved-only messaging and isolated receipts proposal"
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
@@ -309,9 +311,11 @@
     },
     {
       "path": "tests/customer-passport-single-vaccine-browser.mjs",
-      "digest": "8057cb4ec0184faeff3713ea00165fc62d83295241aedd0ee17df75193f8a779",
-      "status": "current",
-      "evidence": "Byte-identical existing test; mandatory suite and prior assertions stay intact."
+      "digest": "049f8aecef4d8ad5d1a09a128e664cdcf7c8b2e25397953a2ad31aea1dfe421d",
+      "status": "updated",
+      "evidence": "Require data review and keep the isolated upload, pending, admin review and replay assertions.",
+      "securityPreserved": true,
+      "approvedContract": "v554 Bellin assigned guide, explicit data review, saved-only messaging and isolated receipts proposal"
     },
     {
       "path": "tests/customer-polish-v396-browser.cjs",
@@ -567,9 +571,11 @@
     },
     {
       "path": "tests/customer-passport-extras-browser.cjs",
-      "digest": "1d4ad7ef52dc001f63b27f0d08363b36056a9cebd6d3a2b60050cf49e415f030",
-      "status": "current",
-      "evidence": "Byte-identical existing test; mandatory suite and prior assertions stay intact."
+      "digest": "c16b1fd0d05391b10537bd03aade7b66e6e24c7f44a91cdd69db6edbbd17d68a",
+      "status": "updated",
+      "evidence": "Exercise the assignment prompt, slow and failed image geometry, save, deferral, booking gate, optional features and synthetic conversation.",
+      "securityPreserved": true,
+      "approvedContract": "v554 Bellin assigned guide, explicit data review, saved-only messaging and isolated receipts proposal"
     },
     {
       "path": "tests/customer-passport-chip-scanner-browser.cjs",
@@ -604,6 +610,14 @@
         "strategy": "fresh-context",
         "evidence": "Synthetic data and an isolated renderer VM in each case."
       }
+    },
+    {
+      "path": "tests/helpers/bellin-receipts-proposal.cjs",
+      "status": "updated",
+      "digest": "d41183f90fa7bb31158fead0171aa51ee5c40cec07f6f5e8aede62ea9ac208e0",
+      "securityPreserved": true,
+      "approvedContract": "v554 Bellin assigned guide, explicit data review, saved-only messaging and isolated receipts proposal",
+      "evidence": "Exercise offline and delayed saves, recipient intake, visibility by ID, unseen arrivals and private typing expiry with synthetic participants."
     }
   ]
 }

@@ -1488,7 +1488,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert(await originalForm.evaluate(node=>node===document.getElementById('passportDogDetails')));
  assert.equal(await tr('#passportDogDetails [name=breed]').inputValue(),'Unsubmitted draft');
  const fields=tr('#passportDogDetails [data-passport-dog-fields]>dl').first();
- assert.deepEqual(await fields.locator('dt').allTextContents(),['Meno','Plemeno','Pohlavie','Narodenie','Váha','Kastrácia']);
+ assert.deepEqual(await fields.locator('dt').allTextContents(),['Meno','Plemeno','Pohlavie','Narodenie','Váha','Kastrácia / sterilizácia']);
  const birth=tr('#passportPreview-birth_date'),select=tr('#passportPreview-sex');
  for(const control of [birth,tr('#passportPreview-breed'),tr('#passportPreview-allergies'),tr('#passportPreview-temperament')]){
    assert(await control.evaluate(el=>{
@@ -1568,7 +1568,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    if(status==='soon')await verifyCardLip(tr('#passportVaccine-rabies'),'rgb(179, 82, 11)');
    const passportCard=tr('#passportVaccine-rabies');
    await checkCareOutline(passportCard,delta>14);
-   const palette={valid:['rgb(32, 105, 74)','rgb(164, 207, 185)'],soon:['rgb(155, 75, 23)','rgb(229, 190, 162)'],expired:['rgb(149, 47, 69)','rgb(228, 183, 193)']}[status];
+   const palette={valid:['rgb(24, 91, 62)','rgba(24, 91, 62, 0.19)'],soon:['rgb(155, 75, 23)','rgb(229, 190, 162)'],expired:['rgb(149, 47, 69)','rgb(228, 183, 193)']}[status];
    for(const card of [passportCard,tr('#overviewVaccine-rabies')]){
      const meter=await card.evaluate(el=>{
        const style=getComputedStyle(el.querySelector('progress'));
@@ -1640,7 +1640,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
      });
    });}finally{row.dataset.status=status;probe.remove();if(theme===null)root.removeAttribute('data-customer-theme');else root.setAttribute('data-customer-theme',theme);}
  });
- assert(colors.every(([state,date,fill,dot,token],index)=>date===token&&fill===(index<3?{valid:'rgb(32, 105, 74)',soon:'rgb(155, 75, 23)',expired:'rgb(149, 47, 69)'}[state]:token)&&dot==='none'),JSON.stringify(colors));
+ assert(colors.every(([state,date,fill,dot,token],index)=>date===token&&fill===(index<3?{valid:'rgb(24, 91, 62)',soon:'rgb(155, 75, 23)',expired:'rgb(149, 47, 69)'}[state]:token)&&dot==='none'),JSON.stringify(colors));
  assert.equal(await tr('.passport-shortcuts button').count(),0);
  assert.equal(await tr('#passportVet a[href^="tel:"],#passportVet button').count(),0);
  assert.match(await tr('#passportVet .passport-vet-contact').innerText(),/nie je k dispozícii/);

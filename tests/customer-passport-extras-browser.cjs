@@ -26,7 +26,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  });
   await page.addInitScript(()=>{const NativeDate=Date;window.Date=class extends NativeDate{constructor(...args){super(...(args.length?args:[window.__calendarTestNowV442||NativeDate.now()]));}static now(){return window.__calendarTestNowV442?new NativeDate(window.__calendarTestNowV442).getTime():NativeDate.now();}};sessionStorage.setItem('chvostikovo_install_guide_seen_v1','1');Object.defineProperty(navigator,'serviceWorker',{value:undefined});window.__noticeFixture=[];window.__noticeReads=[];window.__calls=[];window.fetch=async(url,opts={})=>{window.__calls.push(String(url));let data=[];if(String(url).includes('portal_announcements?'))data=window.__noticeFixture;if(String(url).includes('portal_announcement_dismissals?')){if(opts.method==='POST')window.__noticeReads.push(JSON.parse(opts.body).announcement_id);else data=window.__noticeReads.map(announcement_id=>({announcement_id}));}return {ok:true,status:200,json:async()=>data,text:async()=>JSON.stringify(data),headers:{get:()=>''}};};});
   await page.goto('https://inbox.fixture/');await page.waitForTimeout(400);
-  await page.evaluate(dogs=>{queueCustomerSync=()=>{};window.runCustomerOnboardingV75=()=>{};state.session={user:{id:'synthetic-browser'},access_token:'fixture',expires_at:Date.parse('2100-01-01T00:00:00Z')/1000};state.selectedDogId=1;state.data={profile:{status:'active',intro_guide_eligible:false,privacy_notice_acknowledged_at:'2026-01-01',push_prompt_answered_at:'2026-01-01'},dogs:Array.from({length:dogs},(_,i)=>({id:i+1,name:i?'Iris':'Bella',sex:i?'male':'female',default_entry_type:'single',photo_path:'fixture/dog',photo_url:i?null:'https://inbox.fixture/storage/fixture-dog.png',share_name_photo_at:'2026-01-01'})),messages:[],conversation_id:7,vaccinations:Array.from({length:dogs},(_,i)=>['rabies','infectious','kennel_cough'].map(vaccination_type=>({dog_id:i+1,vaccination_type,valid_until:'2099-12-31'}))).flat(),vaccination_proofs:Array.from({length:dogs},(_,i)=>({id:i+1,dog_id:i+1,storage_path:'fixture'})),dog_onboarding:Array.from({length:dogs},(_,i)=>({dog_id:i+1,details_prompt_answered_at:'2026-01-01'})),passes:[],requests:[],reservations:[],visits:[],pass_requests:[],monthly_totals:[],notifications:[],availability:{days:[]}};showApp();renderAll();loading(false);window.__customerOnboardingCompleteV75=true;return loadAnnouncements(true);},dogs);
+  await page.evaluate(dogs=>{queueCustomerSync=()=>{};window.__assignedRun=window.runCustomerOnboardingV75;window.runCustomerOnboardingV75=()=>{};state.session={user:{id:'synthetic-browser'},access_token:'fixture',expires_at:Date.parse('2100-01-01T00:00:00Z')/1000};state.selectedDogId=1;state.data={profile:{status:'active',intro_guide_eligible:false,privacy_notice_acknowledged_at:'2026-01-01',push_prompt_answered_at:'2026-01-01'},dogs:Array.from({length:dogs},(_,i)=>({id:i+1,name:i?'Iris':'Bella',sex:i?'male':'female',default_entry_type:'single',photo_path:'fixture/dog',photo_url:i?null:'https://inbox.fixture/storage/fixture-dog.png',share_name_photo_at:'2026-01-01'})),messages:[],conversation_id:7,vaccinations:Array.from({length:dogs},(_,i)=>['rabies','infectious','kennel_cough'].map(vaccination_type=>({dog_id:i+1,vaccination_type,valid_until:'2099-12-31'}))).flat(),vaccination_proofs:Array.from({length:dogs},(_,i)=>({id:i+1,dog_id:i+1,storage_path:'fixture'})),dog_onboarding:Array.from({length:dogs},(_,i)=>({dog_id:i+1,details_prompt_answered_at:'2026-01-01'})),passes:[],requests:[],reservations:[],visits:[],pass_requests:[],monthly_totals:[],notifications:[],availability:{days:[]}};showApp();renderAll();loading(false);window.__customerOnboardingCompleteV75=true;return loadAnnouncements(true);},dogs);
 
 
  const open=()=>page.locator('#bookingDockDogV485').click();
@@ -52,6 +52,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  });
  assert.equal(await page.evaluate(()=>window.customerBellinBookingPreview()),false);
  assert.equal(await count(),0);
+ assert.equal(await page.evaluate(()=>window.openBellinAssignedGuide(1,'details',()=>{})),false);
  await page.evaluate(id=>{state.session.user.id=id;renderAll();},preview);
  await page.waitForFunction(()=>window.customerBellinBookingPreview(),{timeout:8000});
  await open();await page.waitForFunction(()=>window.__extrasCalls.length===1);
@@ -69,9 +70,79 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(commands.length,5);assert(commands.every(r=>r.action.dog_id===1&&r.token==='Bearer fixture'));
  assert.equal(commands[3].action.chip_number,'000010000123456');
  assert.match(commands[4].action.entry_id,/^[0-9a-f-]{36}$/);
+ await close();
+ await verifyAssignedGuide(page,width);
+ if(width===390)await require('./helpers/bellin-receipts-proposal.cjs')(browser,page);
  assert.equal(errors.some(e=>/passport-extras|module script|Content Security/.test(e)),false,errors.join('; '));
  console.log('PASS '+engine.name()+' '+width+' assembled app mount, scoped JWT API, no demo writes and manual chip/prevention');
  await context.close();
  }
  } finally {await browser?.close()}
 })().catch(e=>{console.error(e);process.exit(1)});
+
+async function verifyAssignedGuide(page,width){
+ const el=s=>page.locator(s);
+ await page.evaluate(async()=>{
+   window.__extrasMode='denied';
+   ensurePushState=async()=>{};
+   readActiveCustomerTermsV146=async()=>null;
+   const dog=state.data.dogs[0];
+   Object.assign(dog,{photo_path:null,photo_url:null,breed:null,birth_date:null,neutered:null});
+   state.data.dog_onboarding=state.data.dog_onboarding.filter(d=>d.dog_id!==1);
+   state.data.vaccinations=state.data.vaccinations.filter(d=>d.dog_id!==1);
+   state.data.vaccination_proofs=state.data.vaccination_proofs.filter(d=>d.dog_id!==1);
+   const original=api;
+   window.__writes=[];
+   api=async p=>{
+     if(p.action==='save_dog'){window.__writes.push(p);return {data:{customer_name:p.customer_name}}}
+     if(p.action==='get_passport_vaccine')return {data:{writes_enabled:true}};
+     return original(p);
+   };
+   renderAll();
+   await window.__assignedRun();
+ });
+ await el('#dogDetailsOnboardingFillV75').click();
+ const form=el('#passportDogDetails'),photo=form.locator('.passport-photo');
+ await form.waitFor();
+ assert.equal(await form.locator(':is(input,textarea):focus').count(),0);
+ assert.equal(await form.locator('[name=neutered]').inputValue(),'');
+ assert.equal(await photo.locator('svg').count(),2);
+ const slot=()=>photo.evaluate(el=>[el.offsetTop,el.offsetHeight,el.offsetWidth,el.parentElement.nextElementSibling.offsetTop]);
+ const before=await slot();
+ let release;
+ const held=new Promise(resolve=>release=resolve);
+ await page.route('**/portrait-test-*',async r=>{
+   if(r.request().url().endsWith('bad'))return r.abort();
+   await held;return r.fulfill({body:fs.readFileSync('bella-pilot-v450.webp'),contentType:'image/webp'});
+ });
+ const update=kind=>page.evaluate(kind=>{
+   Object.assign(state.data.dogs[0],{photo_path:'test/'+kind,photo_url:location.origin+'/portrait-test-'+kind,photo_updated_at:kind});
+   renderAll();
+ },kind);
+ await update('bad');
+ await photo.locator('.bellin-photo-paws').waitFor();
+ await page.waitForFunction(()=>!document.querySelector('.passport-photo img'));
+ assert.deepEqual(await slot(),before);
+ await update('good');await photo.locator('img').waitFor({state:'attached'});
+ assert.deepEqual(await slot(),before);release();
+ await photo.locator('img').waitFor();assert.deepEqual(await slot(),before);
+ await form.locator('[name=breed]').fill('Fixture');
+ await form.locator('[name=birth_date]').fill('2023-02-01');
+ await form.locator('[data-choice=true]').click();
+ await el('.bellin-guide-actions .proof-slide').press('Enter');
+ await el('[data-assigned-guide=vaccinations]').waitFor();
+ assert.deepEqual(await page.evaluate(()=>window.__writes.map(d=>[d.dog_id,d.neutered])),[[1,true]]);
+ await el('#passportVaccine-infectious button').click();
+ const modal=el('#passportVaccineDialogV503');
+ await modal.locator('input[type=file]').waitFor({state:'attached'});
+ assert(await modal.evaluate(e=>{const r=e.getBoundingClientRect();return Math.abs(r.top+r.bottom-innerHeight)<3&&Math.abs(r.left+r.right-innerWidth)<3;}));
+ await modal.locator('header button').click();
+ await el('.bellin-guide-actions').getByText('Neskôr').click();
+ await el('#customerPassportPageV500').waitFor({state:'detached'});
+ assert(await page.evaluate(()=>bookingVaccineProblemsV307().some(x=>x.dog.id===1)));
+ await el('#bookingDockDogV485').click();
+ await el('#passportVaccine-infectious button').click();
+ await modal.getByText('Vybrať fotografiu').waitFor();
+ await modal.locator('header button').click();await el('#customerPassportBackV500').click();
+ console.log('PASS assigned dog, photo failure/slow, single write, deferred proof, booking gate',width);
+}

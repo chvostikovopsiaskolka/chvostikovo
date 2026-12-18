@@ -291,7 +291,7 @@ try{
     const close=()=>dialog.getByRole('button',{name:'Zavrieť'}).click();
     const file=dialog.locator('input[type=file]'),date=dialog.locator('input[type=date]');
     const upload=dialog.getByRole('button',{name:/Potiahnite pre nahratie/});
-    const save=dialog.getByRole('button',{name:/Potiahnite pre aktualizáciu/});
+    const save=dialog.getByRole('button',{name:/Potiahnite pre pokračovanie/});
     async function slide(control){
       await control.scrollIntoViewIfNeeded();
       const b=await control.boundingBox(),y=b.y+b.height/2;
@@ -372,13 +372,17 @@ try{
     loseSubmitResponse=true;
     assert.equal(await dialog.locator('[data-passport-selected-photo]:visible').count(),0);
     assert(await date.evaluate(e=>e.getBoundingClientRect().height>=44&&e.offsetWidth<=e.parentElement.querySelector('button').offsetWidth));
+    const reviewed=dialog.getByRole('checkbox',{name:'Skontroloval/a som zadané údaje'});
+    await save.press('Enter');
+    assert.deepEqual(await queue(),[],'unchecked confirmation cannot submit a document');
+    await reviewed.check();
     await slide(save);
     await dialog.getByText(/Návrh sa nepodarilo potvrdiť/).waitFor();
     const [draft]=await queue();
     assert.deepEqual({...draft,passport_upload_id:undefined},{dog_id:1,vaccination_type:'rabies',new_valid_until:null,passport_proposed_until:renewal,passport_upload_id:undefined});
     assert.equal(await date.inputValue(),renewal);
     await save.press('Enter');
-    await dialog.getByText('Doklad skontrolujeme.',{exact:false}).waitFor();
+    await dialog.getByText('Čaká na kontrolu',{exact:false}).waitFor();
     assert.doesNotMatch(await dialog.innerText(),/Prijatie potvrdené|2099|Doklad uložený/,'a replay cannot establish the original submission time');
     assert.deepEqual(await queue(),[draft],'replay returns the same pending event');
     assert.deepEqual(await readApproved(),original);
@@ -423,12 +427,13 @@ try{
     await selectPhoto();
     await upload.press('Enter');
     await date.waitFor();
+    await reviewed.check();
     await date.fill(expiry);
     await save.press('Enter');
     await dialog.getByText(/Zadajte nový dátum/).waitFor();
     await date.fill(renewal);
     await save.press('Enter');
-    await dialog.getByText('Doklad skontrolujeme.',{exact:false}).waitFor();
+    await dialog.getByText('Čaká na kontrolu',{exact:false}).waitFor();
     assert.match(await dialog.innerText(),/Očkovanie odoslané[\s\S]*Prijatie potvrdené 18\.\s*12\.\s*2026/,'server confirmation day in Bratislava');
     assert.doesNotMatch(await dialog.innerText(),/DHPPi|2099|Doklad uložený/);
     const pending=await queue();
@@ -538,16 +543,16 @@ try{
     // Same date but a new row revision invalidates approval.
     await close();
     await card('kennel_cough').click();
-    await selectPhoto();await upload.press('Enter');await date.waitFor();await date.fill(renewal);await save.press('Enter');
-    await dialog.getByText('Doklad skontrolujeme.',{exact:false}).waitFor();
+    await selectPhoto();await upload.press('Enter');await date.waitFor();await date.fill(renewal);await reviewed.check();await save.press('Enter');
+    await dialog.getByText('Čaká na kontrolu',{exact:false}).waitFor();
     const staleId=(await db.query("select id from portal_vaccination_review_events_v234 where vaccination_type='kennel_cough' and passport_upload_id is not null")).rows[0].id;
     await db.query("update vaccinations set notes='synthetic revision' where dog_id=1 and vaccination_type='kennel_cough'");
     assert.match((await decision('approved',staleId)).body.error,/od odoslania zmenilo/);
     assert.equal((await decision('rejected',staleId)).status,200);
     await close();
     await card('kennel_cough').click();
-    await upload.waitFor();await selectPhoto();await upload.press('Enter');await date.waitFor();await date.fill(renewal);await save.press('Enter');
-    await dialog.getByText('Doklad skontrolujeme.',{exact:false}).waitFor();
+    await upload.waitFor();await selectPhoto();await upload.press('Enter');await date.waitFor();await date.fill(renewal);await reviewed.check();await save.press('Enter');
+    await dialog.getByText('Čaká na kontrolu',{exact:false}).waitFor();
     const racingId=(await db.query("select id from portal_vaccination_review_events_v234 where vaccination_type='kennel_cough' and review_status='pending'")).rows[0].id;
     const racing=await Promise.all([decision('rejected',racingId),decision('approved',racingId)]);
     assert.deepEqual(racing.map(outcome=>outcome.status).sort(),[200,400]);
