@@ -1,0 +1,62 @@
+name: Isolated Chromium A-B benchmark
+on:
+  push:
+    branches: [experiment/chromium-ab-dec18]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: chromium-ab-dec18
+  cancel-in-progress: false
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 85
+    strategy:
+      fail-fast: false
+      matrix:
+        order: [AB, BA]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          run-id: 50264605786
+          github-token: ${{ github.token }}
+          path: benchmark-pages
+      - name: Confirm exact public website build
+        run: |
+          test "$(git rev-parse HEAD^)" = bf258007bd3995f000de5ac14b21d21b050f853d
+          mkdir -p benchmark-site
+          echo 'a8c05347e91256f40ebe7a981d7054e60e32ea451afddce4b34e8ba20c7f810c  benchmark-pages/artifact.tar' | sha256sum -c -
+          sha256sum benchmark-pages/artifact.tar | tee artifact-sha256.txt
+          tar -xf benchmark-pages/artifact.tar -C benchmark-site
+          test -s benchmark-site/index.html
+      - name: Install same browser versions as the required job
+        timeout-minutes: 8
+        env:
+          PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT: '45000'
+        run: |
+          npm install --prefix /tmp/web-runtime --no-package-lock --no-audit --no-fund playwright@1.56.1
+          /tmp/web-runtime/node_modules/.bin/playwright install --with-deps chromium webkit
+      - name: Full baseline and two split parts; WebKit in both
+        env:
+          NODE_PATH: /tmp/web-runtime/node_modules
+          ORDER: ${{ matrix.order }}
+        run: bash .github/experiments/chromium-ab/run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chromium-ab-${{ matrix.order }}
+          path: |
+            benchmark-results/**/result
+            benchmark-results/**/*.status
+            benchmark-results/**/results.json
+            benchmark-results/**/*.log
+            artifact-sha256.txt
+          retention-days: 3
