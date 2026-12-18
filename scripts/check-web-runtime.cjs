@@ -1234,8 +1234,8 @@ async function assertDaycarePricingBenefits(dante,route) {
 
 async function assertPublicPricingDesign(page,route,width) {
   const applies=route==='/'||route==='/psia-skolka-kosice/';
-  const compactHeading=applies||route==='/psia-skolka-pre-steniatka/';
-  const section=page.locator(route==='/'?'#cennik':route==='/psia-skolka-kosice/'?'#lead-pricing':route.startsWith('/en/')?'#pricing':'#puppy-pricing');
+  const compactHeading=applies;
+  const section=page.locator(route==='/'?'#cennik':route==='/psia-skolka-kosice/'?'#lead-pricing':'#pricing');
   const markers=await section.evaluate(el=>{
     const inclusions=[...el.querySelectorAll('[data-daycare-included] li')];
     const intro=document.querySelector('[data-daycare-intro]');
@@ -1249,9 +1249,7 @@ async function assertPublicPricingDesign(page,route,width) {
         style.color==='rgb(167, 65, 8)'&&bounds.width>=15&&Math.abs(bounds.width-bounds.height)<1&&
         row.scrollWidth<=row.clientWidth+1;
     };
-    const puppyRows=[...document.querySelectorAll('[data-puppy-hero-conditions] > li')];
     return {
-      puppy:puppyRows.length===2&&puppyRows.every(row=>valid(row)),
       pricing:inclusions.length===13&&inclusions.every(row=>valid(row)),
       campaignIntro:intro?.matches('[data-daycare-intro="campaign"]')===true&&introRows.length===3&&!intro.querySelector('.daycare-check'),
       conciseIntro:!!intro?.querySelector('[data-home-daycare-explanation]')&&introRows.length===0,
@@ -1260,7 +1258,7 @@ async function assertPublicPricingDesign(page,route,width) {
     };
   });
   const home=route==='/'||route.startsWith('/en/');
-  if(!markers.pricing||(route==='/psia-skolka-pre-steniatka/')!==markers.puppy||(route==='/psia-skolka-kosice/')!==markers.campaignIntro||markers.conciseIntro!==home||markers.care!==home||markers.outside)throw Error('Round checks and concise introduction must match the route '+route+' @'+width+': '+JSON.stringify(markers));
+  if(!markers.pricing||(route==='/psia-skolka-kosice/')!==markers.campaignIntro||markers.conciseIntro!==home||markers.care!==home||markers.outside)throw Error('Round checks and concise introduction must match the route '+route+' @'+width+': '+JSON.stringify(markers));
   const actual=await section.evaluate(el=>{
     const pass=el.querySelector('.daycare-price-card[data-plan="pass"]'),single=el.querySelector('.daycare-price-card[data-plan="single"]');
     const card=getComputedStyle(pass),amount=getComputedStyle(pass.querySelector('.daycare-price-amount')),ribbon=pass.querySelector('.daycare-price-total > span');
@@ -1316,9 +1314,6 @@ async function assertFirstVisitJourney(browser, engine) {
     ['/',390,'prva-navsteva','prva-navsteva-form','podmienky'],
     ['/',1440,'prva-navsteva','prva-navsteva-form','podmienky'],
     ['/psia-skolka-kosice/',390,'lead-first-visit','aria-first-visit-form','lead-requirements'],
-    ['/psia-skolka-pre-steniatka/',320,'puppy-first-visit','puppy-first-visit-form',null],
-    ['/psia-skolka-pre-steniatka/',390,'puppy-first-visit','puppy-first-visit-form',null],
-    ['/psia-skolka-pre-steniatka/',1440,'puppy-first-visit','puppy-first-visit-form',null],
     ['/en/dog-daycare-kosice/',320,'en-first-visit','prva-navsteva-form','requirements'],
     ['/en/dog-daycare-kosice/',390,'en-first-visit','prva-navsteva-form','requirements'],
     ['/en/dog-daycare-kosice/',1440,'en-first-visit','prva-navsteva-form','requirements'],
@@ -1343,7 +1338,7 @@ async function assertFirstVisitJourney(browser, engine) {
       const section=page.locator('#'+sectionId), target=page.locator('#'+targetId);
       const paid=route==='/psia-skolka-kosice/';
       const intro=paid?section:section.locator('[data-first-visit-intro]');
-      const en=route.startsWith('/en/'), puppy=sectionId==='puppy-first-visit', home=en||route==='/';
+      const en=route.startsWith('/en/'), home=en||route==='/';
       const heading=await intro.locator('h2').textContent();
       if(paid){
         const enrollment=section.locator('[data-paid-enrollment-steps]');
@@ -1357,7 +1352,7 @@ async function assertFirstVisitJourney(browser, engine) {
         const copy=await section.textContent();
         if(!['Úvodná návšteva je bezplatná.','náročných situáciách','postupne zoznámime','rezervovať prvý deň'].every(term=>copy.includes(term))||
            !(await process.locator('[data-paid-visit-safety]').textContent()).includes('známky agresie')||!await process.locator('[data-paid-visit-safety]').evaluate(el=>el.previousElementSibling?.lastElementChild?.querySelector('h4')?.textContent==='Dohodneme ďalší postup'))throw Error('Paid first visit safety or enrollment guidance absent');
-      }else if(heading!==(home?(en?'How do I enrol my dog in daycare?':'Ako prihlásiť psíka do škôlky?'):'Prvá návšteva v 3 krokoch')||await intro.locator('p br').count()!==(puppy||home?0:1)||
+      }else if(heading!==(home?(en?'How do I enrol my dog in daycare?':'Ako prihlásiť psíka do škôlky?'):'Prvá návšteva v 3 krokoch')||await intro.locator('p br').count()!==(home?0:1)||
         /Ako to funguje|How it works/.test(await intro.textContent())||await section.locator('[data-home-first-visit-notice], [data-home-free-visit]').count()||
         await section.locator('[data-first-visit-step]').count()!==3||await section.locator('[data-first-visit-inline-cta]').count())throw Error('Shared first visit structure '+route);
       if(await target.count()!==1)throw Error('Exactly one inline short enquiry '+route);
@@ -1372,8 +1367,8 @@ async function assertFirstVisitJourney(browser, engine) {
             single.nextElementSibling?.id===nextId&&single.nextElementSibling?.nextElementSibling===care;
         }
         return !!wrapper&&el.nextElementSibling?.id===pricingId&&wrapper.previousElementSibling?.id===previousId&&wrapper.nextElementSibling?.id===nextId;
-      },{targetId, previousId:puppy?'puppy-gallery':en?'en-benefits':route==='/'?'preco-chvostikovo':route==='/test-aria/'?null:'lead-photo-carousel',
-        pricingId:puppy?'puppy-pricing':en?'pricing':route==='/'?'cennik':'lead-pricing',nextId:puppy?'puppy-faq':en?'about':route==='/'?'o-nas':'aria-caretakers'});
+      },{targetId, previousId:en?'en-benefits':route==='/'?'preco-chvostikovo':route==='/test-aria/'?null:'lead-photo-carousel',
+        pricingId:en?'pricing':route==='/'?'cennik':'lead-pricing',nextId:en?'about':route==='/'?'o-nas':'aria-caretakers'});
       if(!placement)throw Error('Route-specific visit/pricing order and dedicated short enquiry placement '+route);
       if(home){
         if(!en)await assertHomeEnrollmentDetails(page);
@@ -1546,36 +1541,14 @@ async function assertFirstVisitJourney(browser, engine) {
         if(Object.values(scene).some(ok=>!ok))throw Error('Dante pricing portrait or bubble '+JSON.stringify(scene));
         const falco=page.locator('#steniatka:has(+ #podmienky)');
         if(await falco.getByRole('heading',{name:'Máte šteniatko?',exact:true}).count()!==1 || await falco.locator('[data-home-puppy-lead] strong').count()!==2)throw Error('Falco before admission with visible heading and emphasized copy');
-      }else if(puppy||route==='/psia-skolka-kosice/'){
+      }else if(route==='/psia-skolka-kosice/'){
         if(await dante.count()!==1||(await dante.locator('[data-pricing-dante-copy]').innerText()).replace(/\s+/gu,' ').trim()!=='Koľko stojí deň v škôlke?')throw Error('One shared Dante pricing prompt on '+route);
       }else if(await dante.count())throw Error('Dante art must not change TEST or English prices');
-      if(route==='/'||puppy||route==='/psia-skolka-kosice/'){
+      if(route==='/'||route==='/psia-skolka-kosice/'){
         await assertDaycarePricingBenefits(dante,route);
       }
-      if(puppy){
-        const note=page.locator('#puppy-perspective [data-puppy-benefits-note]');
-        const order=await section.evaluate(el=>{
-          const price=el.nextElementSibling, lowerReview=price?.nextElementSibling;
-          return {review:el.previousElementSibling?.previousElementSibling?.id,perspective:el.previousElementSibling?.id,
-            price:price?.id,lowerReview:lowerReview?.id,benefits:lowerReview?.nextElementSibling?.id,
-            faqBeforeContact:document.getElementById('puppy-faq')?.nextElementSibling?.id==='puppy-bottom-contact',noteOutside:!el.querySelector('[data-puppy-benefits-note]')};
-        });
-        if(order.review!=='recenzie'||order.perspective!=='puppy-perspective'||order.price!=='puppy-pricing'||order.lowerReview!=='recenzie-dalsie'||order.benefits!=='puppy-benefits'||!order.noteOutside||!order.faqBeforeContact)
-          throw Error('Puppy first-visit hierarchy '+JSON.stringify(order));
-        if((await intro.locator('strong').textContent())!=='platné očkovanie'||!/(štyroch mesiacov)/.test(await intro.textContent())||
-          await note.locator('h2').textContent()!=='Náš pohľad na šteniatko v škôlke'||await note.locator('h3').count()!==2||await note.locator('p strong').count()!==3||!await note.getByAltText('Falco ako šteniatko',{exact:true}).count()||
-          /(očkovan|2 mesiace)/i.test(await page.locator('#puppy-pricing').textContent())||
-          await section.locator('[data-puppy-visit-check]').count())throw Error('Puppy vaccine copy, nonduplicated pricing and checker');
-        await page.locator('#puppy-faq summary').first().click();
-        if(!await page.locator('#puppy-faq strong').getByText('platného očkovania',{exact:true}).count())throw Error('Puppy FAQ must highlight admission requirement');
-        await page.locator('#puppy-faq summary').first().click();
-      }
-      if(puppy){
-        const checker=page.locator('#aria-puppy-check');
-        await checker.locator('[data-dog-speech-outline]').waitFor({state:'attached'});
-        const layout=await checker.evaluate((el,puppy)=>{const img=el.querySelector('[data-puppy-checker-portrait]'),intro=el.querySelector('[data-puppy-checker-callout]'),card=el.querySelector('[data-aria-puppy-card]');if(!img||!intro||!card)return false;const a=img.getBoundingClientRect(),b=card.getBoundingClientRect(),r=intro.getBoundingClientRect();return a.width>0&&a.height<=212&&Math.abs((b.left+b.right-r.left-r.right)/2)<3&&Math.abs(a.bottom-b.top)<12&&a.top<b.top&&intro.querySelector('h2').textContent.includes('spĺňa podmienky prijatia')&&img.alt===(puppy?'Monty':'Falco')&&(intro.querySelector('p')?.textContent==='Prijatie potvrdíme po kontrole očkovania a úvodnej návšteve.');},puppy);
-        if(!layout)throw Error('Approved dog must sit over the centered checker on '+route+' '+width);
-      }
+
+
       if(brandPreviewCandidate&&route!=='/test-aria/'){
         // Earlier clicks leave a real desktop pointer position. After layout
         // changes or scrolling it can hover a pricing CTA without a new move.
@@ -1742,7 +1715,7 @@ async function assertFirstVisitJourney(browser, engine) {
       if(await target.getByRole('heading',{name:headingText}).count()!==1 || route!=='/test-aria/'&&await target.getByRole('heading',{name:headingText}).isHidden())throw Error('Wrong visit enquiry heading '+route);
       const montySelectors=route==='/'?['#prva-navsteva-form [data-monty-contact="home-first-visit"]','#informujte-sa [data-monty-contact="home-contact"]']
         :paid?['#aria-hero-form [data-monty-contact="paid-hero"]']
-        :route==='/psia-skolka-pre-steniatka/'?['#puppy-first-visit-form [data-monty-contact="puppy-first-visit"]']:[];
+        :[];
       if(await page.locator('[data-monty-contact]').count()!==montySelectors.length)throw Error('Monty must be isolated to approved SK contact forms '+route);
       if(route==='/psia-skolka-kosice/')await openPaidHeroEnquiry(page);
       for(const selector of montySelectors){
@@ -1819,7 +1792,6 @@ async function assertFirstVisitJourney(browser, engine) {
             }
           }finally{await page.unroute(pattern,intercept);}
         }
-        if(route==='/psia-skolka-pre-steniatka/'&&!await monty.evaluate(el=>{const dog=el.querySelector('img[alt=Monty]'),card=el.parentElement.querySelector('[data-lead-form-shell]');return Boolean(dog&&card&&!el.parentElement.querySelector('img[src*="skolkari-web-4"]')&&el.getBoundingClientRect().bottom<=card.getBoundingClientRect().top+1&&dog.getBoundingClientRect().left>=0&&el.getBoundingClientRect().right<=innerWidth+1&&document.getElementById('aria-puppy-check')&&document.querySelector('#puppy-bottom-contact form'));}))throw Error('Puppy Monty replaces only the visit crown');
       }
       const dog=form.locator('[data-lead-dog-step]');
       if(await dog.count()!==1 || await form.locator('[data-lead-contact-step]').count())throw Error('First visit starts with dog fields, not personal data '+route);
@@ -2757,8 +2729,8 @@ async function assertCampaignNavigation(browser,engine) {
           if(await nav.count()!==1 || await nav.isVisible()!==mobile ||
              await sidebar.count()!==1 || await sidebar.isVisible()===mobile ||
              await nav.locator('[data-subpage-main][href="/"]').count()!==1 ||
-             await sidebar.locator('[data-subpage-sections] a[href$="#puppy-pricing"]').count()!==1 ||
-             await nav.locator('a[href$="#puppy-pricing"]').count()!==1 ||
+             await sidebar.locator('[data-subpage-sections] a[href$="#puppy-benefits"]').count()!==1 ||
+             await nav.locator('a[href$="#puppy-benefits"]').count()!==1 ||
              await page.locator('[data-puppy-landing] > header').count())
             throw new Error('Puppy keeps exactly one shared navigation at each width, with local links '+width);
         }
@@ -3081,7 +3053,7 @@ async function assertConversionPreflight(browser,engine) {
       await consent.locator('[data-cookie-action="necessary"]').click();
       await consent.waitFor({state:'hidden'});
       await page.evaluate(()=>document.fonts.ready);
-      await assertPublicPricingDesign(page,route,width);
+      if (route!==routes[3]) await assertPublicPricingDesign(page,route,width);
       if(route===routes[3]){
         const checker=page.locator('#aria-puppy-check');
         const age=checker.getByRole('slider');
@@ -4240,7 +4212,7 @@ async function assertTestAriaStatic(browser, engine) {
 // Shared assertions: the full and isolated review modes must exercise the
 // exact same release regression, not lightweight copies of it.
 async function assertReviewExcerpts(page,url) {
-  if (['/', '/psia-skolka-kosice/', '/test-aria/', '/en/dog-daycare-kosice/', '/psia-skolka-pre-steniatka/'].includes(url.pathname)) {
+  if (['/', '/psia-skolka-kosice/', '/test-aria/', '/en/dog-daycare-kosice/'].includes(url.pathname)) {
     // APP-01: the Google mark, author and five stars must occupy one
     // compact horizontal row aligned to the quote, in SK and EN.
     const reviewSelector = url.pathname === '/en/dog-daycare-kosice/' ? '#reviews' : '#recenzie';
@@ -4380,16 +4352,22 @@ async function assertReviewExcerpts(page,url) {
   }
 }
 async function assertPublicReviews(page,url) {
+  // The compact guide intentionally omits review sections in both locales.
+  if (['/psia-skolka-pre-steniatka/','/en/puppy-daycare-kosice/'].includes(url.pathname)) {
+    if (await page.locator('#recenzie, #recenzie-dalsie, #reviews, [data-review-card], [data-review-schoolmate]').count())
+      throw new Error('Review sections must not return to the compact puppy guide: '+url.pathname);
+    return;
+  }
   // APP-01 / HERO-MOBILE-01: stateful carousel navigation and viewport
   // changes must run after the existing Hero, modal and form interactions.
   // The page is still the actual hydrated route; do not mock the carousel.
-  if (['/', '/psia-skolka-kosice/', '/en/dog-daycare-kosice/', '/psia-skolka-pre-steniatka/'].includes(url.pathname)) {
+  if (['/', '/psia-skolka-kosice/', '/en/dog-daycare-kosice/'].includes(url.pathname)) {
     await page.waitForFunction(()=>document.body.style.position!=='fixed'&&document.documentElement.style.overflow!=='hidden');
     const reviewSelector = url.pathname === '/en/dog-daycare-kosice/' ? '#reviews' : '#recenzie';
-    const splitReviews=['/', '/psia-skolka-kosice/', '/en/dog-daycare-kosice/', '/psia-skolka-pre-steniatka/'].includes(url.pathname);
+    const splitReviews=['/', '/psia-skolka-kosice/', '/en/dog-daycare-kosice/'].includes(url.pathname);
     const englishReviews=url.pathname==='/en/dog-daycare-kosice/';
     const lowerSelector=englishReviews?'#more-reviews':'#recenzie-dalsie';
-    const depthLower=['/','/psia-skolka-pre-steniatka/'].includes(url.pathname);
+    const depthLower=url.pathname==='/';
     if(splitReviews){
       const upper=page.locator(reviewSelector),lower=page.locator(lowerSelector);
       if(await upper.count()!==1||await lower.count()!==1)throw new Error('Exactly two unique review sections required');
@@ -4405,7 +4383,7 @@ async function assertPublicReviews(page,url) {
       if(JSON.stringify(allNames)!==JSON.stringify(expectedReviewOrder))throw new Error('Review identity order mismatch '+JSON.stringify(allNames));
       const order=await lower.evaluate((el,route)=>{
         const isLead=route==='/psia-skolka-kosice/';
-        const pricing=document.getElementById(isLead?'lead-pricing':route==='/psia-skolka-pre-steniatka/'?'puppy-pricing':el.id==='more-reviews'?'pricing':'cennik');
+        const pricing=document.getElementById(isLead?'lead-pricing':el.id==='more-reviews'?'pricing':'cennik');
         if(pricing?.nextElementSibling!==el)return false;
         if(!isLead)return !!el.nextElementSibling?.matches('section');
         let next=el.nextElementSibling;
@@ -4527,7 +4505,7 @@ async function assertPublicReviews(page,url) {
               const a=el.getBoundingClientRect(),before=[...el.querySelectorAll('[data-review-loop-copy][inert][aria-hidden="true"]')];
               return el.hasAttribute('data-review-depth')&&before.length===2&&before[0].getBoundingClientRect().right>a.left+5;
             });
-            if(!placement)throw Error('SK HOME/Puppy lower 3D carousel must show both adjacent sides and keep copies inert');
+            if(!placement)throw Error('SK HOME lower 3D carousel must show both adjacent sides and keep copies inert');
             const dots=page.locator(lowerSelector+' [data-review-page]');
             const last=await dots.count()-1;
             await activateFixtureControl(dots.last()); await centeredOn(last,lowerSelector);
@@ -4560,7 +4538,7 @@ async function assertPublicReviews(page,url) {
     const testNames=(await page.locator('#recenzie figure figcaption').allTextContents()).map(author=>author.trim());
     if (testNames[0] !== 'Heka & Leraie' || testNames.some(author=>['Danka & Kevin','Daniel & Teo','Dávid & Lara','Zuzana & Paddy'].includes(author))) throw new Error('Test Aria original review order changed');
   }
-  if (['/', '/psia-skolka-kosice/', '/en/dog-daycare-kosice/', '/psia-skolka-pre-steniatka/', '/strazenie-psov-kosice/'].includes(url.pathname)) {
+  if (['/', '/psia-skolka-kosice/', '/en/dog-daycare-kosice/', '/strazenie-psov-kosice/'].includes(url.pathname)) {
     const reviewNotes=await page.locator('[data-review-card]:not([data-review-loop-copy] *)').evaluateAll(cards=>cards.map(card=>{
       const note=card.querySelector('[data-review-schoolmate]'),img=note?.querySelector('img');
       return {author:card.querySelector('figcaption')?.textContent.trim(),dog:note?.dataset.reviewSchoolmate??null,alt:img?.alt??null,src:img?.src??null,copy:note?.querySelector('[data-review-schoolmate-copy]')?.textContent.trim()??null,count:card.querySelectorAll('[data-review-schoolmate]').length};
@@ -4574,7 +4552,7 @@ async function assertPublicReviews(page,url) {
     }
     const pairAuthors=['Danka & Kevin','Daniel & Teo','Dávid & Lara','Zuzana & Paddy'];
     if(pairAuthors.some(author=>reviewNotes.filter(note=>note.author===author).length!==(receivesNewPair?1:0)))
-      throw new Error('Submitted review placement must stay exclusive to the four public hero routes');
+      throw new Error('Submitted review placement must stay exclusive to HOME SK/EN and the paid lead route');
     const expectedNewAuthors=en?["Ľubka & Aron","Martina & Belisha","Richard & Bella"]:["Ľubka & Aron","Martina & Belisha","Richard a Bella","Anita & Bora"];
     if(!expectedNewAuthors.every(author=>reviewNotes.some(note=>note.author===author)))throw new Error('Public original reviews missing from '+url.pathname);
     for(const note of reviewNotes){
@@ -4583,7 +4561,7 @@ async function assertPublicReviews(page,url) {
       if(note.count!==(match?1:0)||note.dog!==(match?match[0]:null)||note.copy!==expectedCopy||(match&&(!note.src||note.alt!==match[0]||!new URL(note.src).pathname.includes('/review-'+match[0].toLowerCase()+'-'))))throw new Error('Review portrait identity/copy mismatch '+JSON.stringify(note));
     }
     if (reviewNotes.filter(note=>note.src).length === 0) throw new Error('Public review portraits are missing');
-    if(['/', '/psia-skolka-kosice/', '/psia-skolka-pre-steniatka/'].includes(url.pathname)){
+    if(['/', '/psia-skolka-kosice/'].includes(url.pathname)){
       const portraitSlots=await page.locator('#recenzie [data-review-pair]').evaluateAll((pairs,count)=>pairs.slice(0,count).map(pair=>[...pair.querySelectorAll('figure')].map(card=>Boolean(card.querySelector('[data-review-schoolmate]')))),6);
       const expectedSlots=Array.from({length:6},()=>[true,true]);
       if(JSON.stringify(portraitSlots)!==JSON.stringify(expectedSlots))throw new Error('Public SK review photo distribution changed '+url.pathname+' '+JSON.stringify(portraitSlots));
@@ -4612,7 +4590,7 @@ async function assertPublicReviews(page,url) {
     if(sizes.some(([w,h])=>w!==256||h!==256))throw new Error('Review portrait assets must decode to 256px square '+JSON.stringify(sizes));
   }
 }
-// Organic Hero is now text, conditions and the unchanged checker, followed by reviews.
+// The puppy route keeps a single entry heading, eligibility checks and Monty before its compact subpage content.
 async function assertPuppyHeroFlow(page) {
   const shape=await page.locator('[data-puppy-hero]').evaluate(root=>{
     const title=root.querySelector('h1'),list=root.querySelector('[data-puppy-hero-conditions]');
@@ -4624,11 +4602,17 @@ async function assertPuppyHeroFlow(page) {
     const range=document.createRange();range.selectNodeContents(question);
     const aria=document.querySelector('[data-aria-message]');
     return {
-      copy:title.textContent.replace(/\s+/gu,' ').trim()==='Kedy môže šteniatko začať chodiť do škôlky?'&&
-        steps.map(el=>el.textContent.trim()).join('|')==='Od 4 mesiacov|Kompletné očkovanie'&&
+      copy:title.textContent.replace(/\s+/gu,' ').trim()==='Odkedy môže šteniatko chodiť do psej škôlky?'&&
+        steps.map(el=>el.textContent.trim()).join('|')==='Približne od 4 mesiacov|Kompletné očkovanie'&&
         /úvodnej návšteve.*pripravenosti.*očkovania/.test(admission.textContent),
-      ordered:rect(title).bottom<=rect(list).top&&rect(list).bottom<=rect(admission).top&&rect(admission).bottom<=rect(check).top&&root.nextElementSibling?.id==='recenzie',
-      photos:!root.querySelector('[data-puppy-hero-photo],[data-puppy-hero-photos]')&&steps.length===2&&steps.every(x=>!!x.querySelector('.daycare-check[aria-hidden="true"] svg')),
+      ordered:rect(title).bottom<=rect(list).top&&rect(list).bottom<=rect(admission).top&&rect(admission).bottom<=rect(check).top&&root.nextElementSibling?.id==='puppy-perspective',
+      photos:!root.querySelector('[data-puppy-hero-photo],[data-puppy-hero-photos]')&&steps.length===2&&steps.every(x=>{
+        const marks=x.querySelectorAll(':scope > .daycare-check[aria-hidden="true"]');
+        if(marks.length!==1||!marks[0].querySelector('svg'))return false;
+        const style=getComputedStyle(marks[0]),bounds=rect(marks[0]);
+        return style.borderRadius==='50%'&&style.backgroundColor==='rgb(255, 234, 217)'&&
+          style.color==='rgb(167, 65, 8)'&&bounds.width>=15&&Math.abs(bounds.width-bounds.height)<1;
+      }),
       fits:[title,list,admission,check].every(fits)&&[...range.getClientRects()].filter(r=>r.width>0).every(r=>r.left>=bubble.left+3&&r.right<=bubble.right-3),
       aria:aria&&rect(aria).top>=0&&rect(aria).bottom<=innerHeight+1,
       noDuplicates:!root.querySelector('.hero-cta-primary,.hero-cta-secondary,[data-lead-step-form],[data-puppy-hero-actions],[data-aria-service-badge]')&&document.querySelectorAll('#aria-puppy-check').length===1,
@@ -4638,7 +4622,7 @@ async function assertPuppyHeroFlow(page) {
 }
 
 async function assertPublicReviewFirstPaint(browser,engine) {
-  for(const [route,width] of [['/',390],['/',1280],['/en/dog-daycare-kosice/',1280],['/psia-skolka-pre-steniatka/',390],['/psia-skolka-kosice/',390],['/psia-skolka-kosice/',1280]]){
+  for(const [route,width] of [['/',390],['/',1280],['/en/dog-daycare-kosice/',1280],['/psia-skolka-kosice/',390],['/psia-skolka-kosice/',1280]]){
     const selector=(route.startsWith('/en/')?'#reviews':'#recenzie')+' [data-review-depth]';
     const context=await browser.newContext({viewport:{width,height:844},isMobile:width<640,hasTouch:width<640});
     let resume;
@@ -4934,7 +4918,7 @@ async function assertReviewCandidate(browser,engine){
               '/':['#prva-navsteva','[data-first-visit-inline-form]','#recenzie-dalsie'],
               '/en/dog-daycare-kosice/':['#en-benefits','[data-first-visit-inline-form]','#more-reviews'],
               '/psia-skolka-kosice/':['#lead-pricing','#recenzie-dalsie','[data-paid-single-visit]'],
-              '/psia-skolka-pre-steniatka/':['#recenzie','#puppy-perspective','#puppy-pricing','#puppy-gallery'],
+              '/psia-skolka-pre-steniatka/':['#puppy-perspective','#puppy-benefits','#puppy-gallery','#puppy-faq','#puppy-bottom-contact'],
               '/strazenie-psov-kosice/':['#recenzie','#dog-sitting-why','#dog-sitting-pricing'],
             }[url.pathname];
             if(afterHero){
@@ -7002,8 +6986,7 @@ async function assertReviewCandidate(browser,engine){
             if(await puppyMenu.locator('[data-aria-chat-question="puppy"]').count())throw new Error('Excluded puppy question reappeared');
             await page.keyboard.press('Escape');
             await puppyChat.waitFor({state:'hidden'});
-            const puppyPriceInterest=page.locator('#puppy-pricing [data-daycare-price-cta="single"]');
-            await puppyPriceInterest.waitFor({state:'visible'});
+
 
             // Simulate failed lead, separate recover_contact, then accepted
             // lead. Every POST is fulfilled within Playwright: no Supabase,
@@ -7034,70 +7017,33 @@ async function assertReviewCandidate(browser,engine){
                 body: JSON.stringify(accepted ? { ok: true } : { ok: false, recovery_saved: false }),
               });
             });
-            await activateFixtureControl(puppyPriceInterest);
-            const conversionDialog = page.locator('[role="dialog"]').filter({ has: page.locator('[data-lead-step-form]') }).last();
-            await conversionDialog.waitFor({ state: 'visible' });
-            await advanceLeadContact(conversionDialog.locator('[data-lead-step-form]'),'Kríženec');
-
-            await conversionDialog.locator('input[name="telefon"]').fill('912345678');
-            await conversionDialog.locator('input[type="checkbox"][required]').check();
-            await conversionDialog.getByRole('button', { name: 'Odoslať' }).click();
-            await conversionDialog.getByRole('alert').waitFor({ state: 'visible' });
-            if (trackedEvents.some(e => e.name === 'form_submit' && e.source === 'puppy_pricing_interest_single'))
-              throw new Error('Failed synthetic lead must not count as conversion');
-            await conversionDialog.getByRole('button', { name: 'Odoslať' }).click();
-            // On success the shared LeadStepForm intentionally replaces its
-            // form node with a receipt. Keep the dialog selector independent
-            // of the removed [data-lead-step-form] element.
-            await page.locator('[role="dialog"] [data-lead-step-success]').last().waitFor({ state: 'visible' });
-            for (let i = 0; i < 12 && !trackedEvents.some(e => e.name === 'form_submit' && e.source === 'puppy_pricing_interest_single'); i++)
-              await page.waitForTimeout(100);
-            const has = (name, source) => trackedEvents.some(e => e.name === name && e.source === source);
-            for (const [name, source] of [
-              ['explore_daycare', 'puppy_landing_aria_chat_open'],
-              ['explore_daycare', 'puppy_landing_aria_chat_question_pricing'],
-              ['inquiry_cta', 'puppy_pricing_interest_single'],
-              ['form_submit', 'puppy_pricing_interest_single'],
-            ]) {
-              if (!has(name, source))
-                throw new Error('Missing isolated CTA/funnel event ' + name + ':' + source);
-            }
-            const submitted = trackedEvents.filter(e => e.name === 'form_submit' && e.source === 'puppy_pricing_interest_single');
-            if (submitted.length !== 1 || syntheticLeads.length !== 2 || syntheticRecoveries.length < 1 ||
-                !syntheticLeads.every(data => data.form_type === 'lead' &&
-                  data.cta_source === 'puppy_pricing_interest_single' &&
-                  data.interest_reason === 'Chcem sa informovať o škôlke' &&
-                  data.dog_name === 'Kríženec'))
-              throw new Error('Synthetic lead/recovery separation failed: ' + JSON.stringify({ leads: syntheticLeads.map(v => ({ action: v.action, type: v.form_type, source: v.cta_source, interest: v.interest_reason, breed: v.dog_breed })), recoveries: syntheticRecoveries.length, submitted: submitted.length }));
-            const receiptDialog = page.getByRole('dialog').last();
-            await receiptDialog.getByRole('button', { name: 'Close' }).click();
-            await receiptDialog.waitFor({ state: 'hidden' });
             const bottom=page.locator('#puppy-bottom-contact [data-lead-step-form]');
-            if(await bottom.getAttribute('data-lead-step')!=='1'||await bottom.locator('[data-lead-contact-step]').count()||
-              await bottom.locator('input[name="zaujem"]').count())
-              throw new Error('Puppy bottom contact must mount only after dog details');
-            if(await page.getByRole('button',{name:'Toto hľadám pre svoje šteniatko',exact:true}).count()!==0||
-              await page.locator('#puppy-benefits').getByRole('button',{name:/Toto hľadám/}).count()||
-              await page.locator('#recenzie-dalsie + #puppy-benefits article h3').count()!==3||
-              await page.locator('#puppy-pricing [data-lead-price-card]').count()!==2||
-              await page.locator('#puppy-first-visit [data-first-visit-step]').count()!==3)
-              throw new Error('Puppy section or CTA contract');
+            if(await bottom.getAttribute('data-lead-step')!=='1'||await bottom.locator('[data-lead-contact-step], input[name="zaujem"]').count()||
+              await page.locator('main [data-lead-step-form]').count()!==1||
+              await page.locator('#puppy-benefits article h3').count()!==3||
+              await page.locator('#recenzie, #recenzie-dalsie, #puppy-pricing, [data-first-visit-step], [data-puppy-visit-check]').count())
+              throw new Error('Puppy must render three benefits, one direct form and none of the retired sections');
             const note=await page.locator('#puppy-perspective [data-puppy-benefits-note]').evaluate(el=>({bg:getComputedStyle(el).backgroundColor,weight:Number(getComputedStyle(el.querySelector('h2')).fontWeight),size:parseFloat(getComputedStyle(el.querySelector('h2')).fontSize)}));
             if(note.bg!=='rgb(255, 231, 189)'||note.weight<700||note.size<16)throw new Error('Puppy benefits note emphasis missing');
-            if(await page.locator('[data-puppy-visit-check]').count())throw new Error('Puppy duplicate eligibility action was not removed');
-            await page.evaluate(()=>document.getElementById('aria-puppy-check').scrollIntoView({block:'start',behavior:'instant'}));
-            await page.waitForFunction(()=>document.getElementById('aria-puppy-check').getBoundingClientRect().top>=-10&&document.getElementById('aria-puppy-check').getBoundingClientRect().top<innerHeight);
             await advanceLeadContact(bottom,'Kríženec');
             await centerFixtureControl(bottom.locator('input[name="telefon"]'));
-
             await bottom.locator('input[name="telefon"]').fill('912345678');
             await centerFixtureControl(bottom.locator('input[type="checkbox"][required]'));
             await bottom.locator('input[type="checkbox"][required]').check();
-            await activateFixtureControl(bottom.getByRole('button',{name:'Odoslať'}));
+            const submit=bottom.getByRole('button',{name:'Odoslať'});
+            await activateFixtureControl(submit);
+            await bottom.getByRole('alert').waitFor({state:'visible'});
+            const source='puppy_landing_bottom';
+            const events=(name, from)=>trackedEvents.filter(e=>e.name===name&&e.source===from);
+            if(events('form_submit',source).length)throw new Error('Failed synthetic lead must not count as conversion');
+            await activateFixtureControl(submit);
             await page.locator('#puppy-bottom-contact [data-lead-step-success]').waitFor({state:'visible'});
-            const bottomLead=syntheticLeads.at(-1);
-            if(bottomLead.cta_source!=='puppy_landing_bottom'||bottomLead.interest_reason!=='Chcem sa informovať o škôlke'||bottomLead.puppy_check)
-              throw new Error('Puppy direct contact lost preset/source or fabricated checker answers');
+            for(let i=0;i<12&&!events('form_submit',source).length;i++)await page.waitForTimeout(100);
+            if(!events('explore_daycare','puppy_landing_aria_chat_open').length || !events('explore_daycare','puppy_landing_aria_chat_question_pricing').length ||
+              events('form_submit',source).length!==1 || syntheticLeads.length!==2 || syntheticRecoveries.length<1 ||
+              !syntheticLeads.every(data=>data.form_type==='lead' && data.cta_source===source &&
+                data.interest_reason==='Chcem sa informovať o škôlke' && data.dog_name==='Kríženec' && !data.puppy_check))
+              throw new Error('Puppy isolated direct lead, event and recovery contract');
             await page.evaluate(() => window.scrollTo(0, 0));
             await page.waitForTimeout(120);
           }
@@ -7740,13 +7686,17 @@ async function assertReviewCandidate(browser,engine){
               await inline.getByRole('button',{name:'Späť',exact:true}).click();
               if(await inline.locator('input[name="pes"]').inputValue()!=='Labrador')throw new Error('Revealed Hero dog details were lost on back');
             } else {
-              if(isPuppyAria) await page.evaluate(()=>document.getElementById('puppy-pricing').scrollIntoView());
               if (url.pathname === '/psia-skolka-kosice/') {
                 await openPaidHeroEnquiry(page);
                 await page.evaluate(()=>document.getElementById('aria-hero-form').scrollIntoView({block:'start',behavior:'instant'}));
               } else if (url.pathname === '/en/dog-daycare-kosice/' && await page.locator('.mobile-dock[data-one-row-dock]').count()) {
                 await page.locator('.mobile-dock[data-one-row-dock]').getByRole('button',{name:'More',exact:true}).click();
                 await page.getByRole('dialog',{name:'More'}).getByRole('button',{name:'Apply',exact:true}).click();
+              } else if (isPuppyAria) {
+                const desktop = await page.locator('[data-sidebar-visit]').isVisible();
+                if (!desktop) await page.setViewportSize({width:1280,height:844});
+                await page.locator('[data-sidebar-visit]').click();
+                if (!desktop) await page.setViewportSize({width:390,height:844});
               } else if (url.pathname === '/strazenie-psov-kosice/') {
                 // The shared subpage dock links to local sections, not a generic Apply action.
                 // Verify both preserved inquiry entries: inline Hero and the pricing dialog.
@@ -7758,8 +7708,7 @@ async function assertReviewCandidate(browser,engine){
                 if (await page.getByRole('dialog').count()) throw new Error('Dog-sitting Hero enquiry must remain inline');
                 await page.locator('#dog-sitting-pricing').getByRole('button',{name:'Chcem sa informovať',exact:true}).click();
               } else {
-                const entry = isPuppyAria ? page.locator('#puppy-pricing [data-daycare-price-cta="single"]')
-                  : isAriaPage ? page.locator('[data-aria-guide]').getByRole('button', { name: 'Mám záujem o škôlku' })
+                const entry = isAriaPage ? page.locator('[data-aria-guide]').getByRole('button', { name: 'Mám záujem o škôlku' })
                   : page.locator('.mobile-dock .mobile-dock-apply').first();
                 await entry.click();
               }

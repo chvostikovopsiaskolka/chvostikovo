@@ -1,70 +1,75 @@
 {
   "version": 2,
-  "base": "3697aa61cd4319a1d4523bc4b3c61965f17542ca",
-  "fingerprint": "183d18add579fca305010813d182dcc48e72f44ac00ccf5e9ea65713ea8c5a13",
+  "base": "652a1733156311da20f455a17a8badf1f57dba00",
+  "fingerprint": "f90bc57d91449b00a2434861da7f4cfd8d4a223168ee1789e27667bc5e186b6b",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Changes span the shared public navigation of homepage, products, blog and articles. Retain the full mandatory browser, application, inquiry, content, SEO and tracking regressions.",
+  "scopeEvidence": "Isolated two-language Puppy route: same URL, one original enquiry and refreshed FAQ. Retain all mandatory browser, application, inquiry, content, SEO and tracking regressions.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
-    "snapshotSha": "f9b06970a16fd29d0063bbaf9783c4cb76ea0687",
+    "snapshotSha": "cca30b667842030778ca5efbf946e6cfa3812310",
     "route": "no_route",
-    "fallbackReason": "Use canonical QA contracts and the verified production navigation.",
+    "fallbackReason": "Use verified shared navigation and the site rollout contract.",
     "applied": [
       {
-        "reference": "QA-SCOPE-01 / public website / verified HOME",
-        "decision": "Use one shared primary navigation profile for all common public content shells. No copies and no change to the dedicated campaign and local-subpage profiles."
+        "reference": "QA-SCOPE-01 / APP-01 / established Puppy organic route",
+        "decision": "Reuse the canonical organic URLs, approved local navigation, existing checker and enquiry, and exact SK/EN browser accessibility expectations."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "16d0034041b81ed4116b868f575db74b3e8e597d0ef113d4a2eb4f1b41cbcd2b",
+      "digest": "d74cc36c91c21cb20218e5e26451e656e9a4292e723bc7665b6218a718f0703d",
       "status": "updated",
-      "approvedContract": "Marek requested the same HOME mobile dock and three grouped desktop headings on products, details, blog and all articles.",
+      "approvedContract": "Marek approved a shorter product-style Puppy page in both languages and one visit form; preserve the existing checker and proof of original pathways.",
       "securityPreserved": true,
-      "evidence": "Chromium and WebKit assert the same six or five visible mobile items as HOME where appropriate and the desktop headings across nine production-format content routes. No external requests or writes are made by this fixture.",
+      "evidence": "Focused production-format browser scenarios cover the reduced Puppy structure, retained introduction, localized anchors, preserved Aria and original form. The full runtime remains mandatory. First hosted CI expected retired Puppy reviews; the exact shared fixture now also checks their absence in both locales, while other routes retain every review assertion.",
       "assertions": [
         {
-          "scenario": "Navigation consistency on articles and products",
-          "before": "Header instantiated the shared dock in an old non-home mode, showing a central visit CTA and ungrouped sidebar.",
-          "after": "Require the real shared primary menu, correct home anchors, no central visit CTA, grouped sidebar on desktop and a single visible nav per breakpoint."
+          "scenario": "Organic Puppy path uses one enquiry without repeated landing content",
+          "before": "The guide showed review strips, pricing and three-step first-visit content and offered a second CTA to the enquiry.",
+          "after": "Require the white compact hero, one H1, age and vaccines, checker, current perspective and benefits, gallery, revised FAQ and a single bottom lead form."
         },
         {
-          "scenario": "Conditions geometry at the narrowest catalogue viewport",
-          "before": "The approved shared dock puts Conditions in the row, while an old locator waited for an entry in More.",
-          "after": "Require the real direct Conditions link at 320px with the same HOME target and enforce no wrap or overflow."
+          "scenario": "SK/EN accessible local navigation and reachability",
+          "before": "Route-local dock linked to the old pricing and first-visit sections.",
+          "after": "Require Overenie/Prínosy/Otázky/Návšteva and localized equivalents, actual scrollable local anchors, link back to exact locale, and preserved modal/inline enquiry."
+        },
+        {
+          "scenario": "Route-specific review contract",
+          "before": "The shared trailing assertion required legacy submitted review pairs on the compact guide.",
+          "after": "Require no cards or review sections on Puppy SK and EN and retain original identities, imagery, order and isolation on every other public route."
         }
       ],
       "retained": [
-        "Existing content-route offer forms, analytics scopes, hero CTA, EN home and dedicated campaign/local navigation remain subject to the original mandatory tests."
+        "No changes to paid lead, consent, other forms, routes, pricing or attribution beyond removal of a duplicate-only Puppy jump event. Existing viewports and scopes remain."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Each engine uses a new browser context, only same-origin fixture GET/HEAD."
+        "evidence": "Both engines use isolated synthetic pages and mock only test enquiry responses; no production writes."
       }
     },
     {
       "path": "scripts/mobile-dock-contract.cjs",
-      "digest": "072cfbf9e42386d73fdf607f038eca5031665807174be357e73438e524e00cf2",
+      "digest": "9e74d1020c0af7b4d2f7136cc50e441f07891ef6023f722194b32722afe26a32",
       "status": "updated",
-      "approvedContract": "Move product and article chrome to the approved primary menu while retaining application and visit actions.",
+      "approvedContract": "Puppy keeps the shared dock with local compact-section anchors and one bottom enquiry.",
       "securityPreserved": true,
-      "evidence": "Static mobile contract passes on the exact candidate; old test expected the obsolete homepage flag.",
+      "evidence": "Exact mobile structural fixture verified after including shared-nav #838 static guard corrections.",
       "assertions": [
         {
-          "scenario": "Application and sidebar stay wired through shared navigation",
-          "before": "Asserted a removed homepage-only prop and a legacy application fallback.",
-          "after": "Require the actual shared Header and MobileDock call chain, same modal handlers, EN routing and active application action inside More."
+          "scenario": "Puppy links refer only to retained local sections",
+          "before": "Old long landing geometry and pricing anchor were required.",
+          "after": "Require defined destination anchors, one compact inquiry and existing navigation adapter without changing other routes."
         }
       ],
       "retained": [
-        "Original local subpage and campaign contracts, form delegates, analytics, responsive and accessibility checks remain."
+        "Original HOME, EN, dog-sitting, article and paid dock/CTA/links remain checked."
       ],
       "isolation": {
-        "strategy": "fresh-context",
+        "strategy": "not-stateful",
         "evidence": "Deterministic source assertions in a fresh Node process."
       }
     },
@@ -72,7 +77,7 @@
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "5a4547877d0f84d2e2dd266933b08180310011e7c836edd3769e29434b790935",
       "status": "current",
-      "evidence": "Existing impact and mandatory browser routing remain checked without weakening scope."
+      "evidence": "Original full fallback and mandatory scope behavior remain unchanged."
     }
   ]
 }
