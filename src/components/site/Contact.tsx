@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { MapPin, Mail, Phone, Clock, Instagram, Facebook } from "lucide-react";
-import logo from "@/assets/logo.png";
+import { publicRasterLogoSources } from "@/lib/public-responsive-images";
 import bellarisFooterLogo from "@/assets/bellaris-footer-credit.svg";
 import { trackCookielessInteraction } from "@/lib/cookieless-interactions";
 import { PHONE, PHONE_PRETTY, EMAIL, MAP_LINK, INSTAGRAM, FACEBOOK, APPLICATION_TITLE, APPLICATION_SUBTITLE } from "@/content/site";
@@ -228,7 +228,7 @@ export function Footer({ language = "sk", staticArrivalMap = false }: { language
         <div className="mx-auto max-w-6xl px-4">
           <div id={staticArrivalMap ? "footer-contact" : undefined} data-footer-contact-card className="rounded-[var(--footer-card-radius)] bg-cream p-[var(--footer-card-padding)] text-forest [--footer-card-radius:calc(var(--radius)_+_12px)] [--footer-card-padding:1.25rem] sm:[--footer-card-padding:1.75rem]">
             <div className="mb-6 flex flex-col items-center gap-4 lg:flex-row lg:justify-between">
-              <img src={logo} alt={isEnglish ? "Chvostíkovo dog daycare" : "Chvostíkovo psia škôlka"} className="h-8 w-auto" loading="lazy" />
+              <img {...publicRasterLogoSources} alt={isEnglish ? "Chvostíkovo dog daycare" : "Chvostíkovo psia škôlka"} className="h-8 w-auto" loading="lazy" />
               <div className="w-full lg:hidden">
                 <SocialLinks language={language} />
               </div>

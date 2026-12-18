@@ -5,7 +5,11 @@ import { useEffect, useRef, useState } from "react";
 import leadAriaHead from "@/assets/aria-fluffy-head.webp";
 import plushAriaHead from "@/assets/aria-plush.webp";
 import leadHeroPhotoOne from "@/assets/lead-hero-user-1.jpg";
+import leadHeroPhotoOne480 from "@/assets/lead-hero-user-1-480w.jpg";
+import leadHeroPhotoOne720 from "@/assets/lead-hero-user-1-720w.jpg";
 import leadHeroPhotoTwo from "@/assets/lead-hero-user-2.jpg";
+import leadHeroPhotoTwo478 from "@/assets/lead-hero-user-2-478w.jpg";
+import leadHeroPhotoTwo720 from "@/assets/lead-hero-user-2-720w.jpg";
 import type { PuppyCheckInput } from "@/lib/inquiry";
 import {
   Car,
@@ -138,8 +142,8 @@ export const Route = createFileRoute("/test-aria")({
 });
 
 const LEAD_HERO_PHOTOS = [
-  { src: leadHeroPhotoOne, alt: "Spokojný psík pri hre v Chvostíkove", width: 1021, height: 1280 },
-  { src: leadHeroPhotoTwo, alt: "Psí kamaráti oddychujú v priestoroch Chvostíkova", width: 959, height: 1280 },
+  { src: leadHeroPhotoOne, srcSet: `${leadHeroPhotoOne480} 480w, ${leadHeroPhotoOne720} 720w, ${leadHeroPhotoOne} 1021w`, alt: "Spokojný psík pri hre v Chvostíkove", width: 1021, height: 1280 },
+  { src: leadHeroPhotoTwo, srcSet: `${leadHeroPhotoTwo478} 478w, ${leadHeroPhotoTwo720} 720w, ${leadHeroPhotoTwo} 959w`, alt: "Psí kamaráti oddychujú v priestoroch Chvostíkova", width: 959, height: 1280 },
 ];
 
 const PAID_VISIT_TITLE = "Dohodnite si bezplatnú návštevu";
@@ -662,8 +666,8 @@ export function AriaPreviewPage() {
                     <button key={photo.src} data-lead-hero-photo={index + 1} type="button"
                       aria-label={"Zobraziť fotografiu: " + photo.alt} onClick={() => setReviewPhotoOpen(index)}
                       className="group h-[144px] min-w-0 overflow-hidden rounded-[20px] bg-secondary shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral min-[390px]:h-40 sm:h-56 lg:h-64">
-                      <img src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} loading="eager"
-                        fetchPriority={index === 0 ? "high" : "auto"} decoding="async"
+                      <img src={photo.src} srcSet={photo.srcSet} sizes="(min-width: 640px) 352px, 50vw" alt={photo.alt} width={photo.width} height={photo.height} loading="eager"
+                        fetchPriority={index === 0 ? "high" : undefined} decoding="async"
                         className="size-full object-cover object-[50%_45%] transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none" />
                     </button>
                   ))}
