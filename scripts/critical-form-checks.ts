@@ -181,7 +181,8 @@ for (const marker of [
 ]) assert(ariaDockTracking.includes(marker), "Aria navigation/FAQ metrics missing: " + marker);
 assert(puppyLandingSource.includes('trackMarketingInteraction("inquiry_cta", source)') &&
   puppyLandingSource.includes('trackCookielessInteraction("inquiry_cta", source, language)') &&
-  puppyLandingSource.includes('trackCookielessInteraction("explore_daycare", "puppy_landing_faq_" + (faq.indexOf(item) + 1), language)') &&
+  /if \(event\.currentTarget\.open\) \{\s+void trackPublicFaqOpen\("puppy", item\.trackingId, language\);\s+\}/.test(puppyLandingSource) &&
+  !puppyLandingSource.includes('trackCookielessInteraction("explore_daycare", "puppy_landing_faq_') &&
   puppyLandingSource.includes('trackingSource="puppy_landing_bottom"') &&
   puppyLandingSource.includes('{id:"puppy-first-visit",label:t("Návšteva","Visit")}'),
   "Puppy keeps localized CTA/modal and FAQ tracking plus the sole original direct lead source");
@@ -235,7 +236,8 @@ assert(locationContent.includes('export const DAYCARE_LOCATION_QUESTION = "Kde s
   ariaChatMobile.includes("**vieme sa dohodnúť aj individuálne**") &&
   !ariaChatMobile.includes("deň vopred do 19:00") &&
   ariaChatMobile.includes('if (question.id === "puppy") track("puppy_check_open")') &&
-  ariaChatMobile.includes('track("question_" + question.id)') &&
+  ariaChatMobile.includes('track((origin === "manual" ? "question_" : "auto_question_") + question.id)') &&
+  ariaChatMobile.includes('trackAriaChatAction(origin === "manual" ? "question" : "auto_question", question.id)') &&
   ariaChatMobile.includes('unanswered.slice(0, 4)'),
   "APP-01 TEST Aria must preserve ordered FAQ catalogue, refreshed choices and analytics.");
 

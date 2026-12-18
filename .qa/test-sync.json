@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "13edc72b1b99ff62905d79338f64d21e3f052c8c",
-  "fingerprint": "a5b05ff880b1ccc5b6c128d9fca2cca82918256102b0409010f2c56612fae664",
+  "fingerprint": "937332809b2cdc4c4570754923b48cc22b9b0b2850835e358304fb41ccf75613",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Approved tracking only: route/language-specific FAQ, actual manual Aria questions separate from automatic, and introductory-visit CTA. Existing consent and advertising integrations remain unchanged.",
+  "scopeEvidence": "Approved tracking only: route/language-specific FAQ, actual manual Aria questions separate from automatic, and introductory-visit CTA. Existing consent and advertising integrations remain unchanged. Two stale critical-form source expectations now require the localized open-only FAQ helper with no legacy duplicate, and explicit manual vs automatic Aria sources while retaining all CTA, FAQ catalogue, action and lead guards.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
