@@ -64,3 +64,7 @@ trackMarketingInteraction("hero_learn_more", "hero_mobile");
 trackLeadFormProgress("lead_phone_corrected", "home_hero_interest_mobile");
 assert.deepEqual([sent.length, layer.length, meta.length], before, "Consent behavior must remain intact");
 console.log("[analytics] PASS: GA4 CTA attribution, Meta parity, consent and lead events");
+
+// Exercise the first-party FAQ transport separately without emitting external events.
+const { execFileSync: runTrackingCheck } = await import("node:child_process");
+runTrackingCheck(process.execPath, ["scripts/public-faq-tracking.test.cjs"], { stdio: "inherit" });

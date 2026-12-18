@@ -345,6 +345,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
     const visitFromMenu = () => {
       navigatingRef.current = true;
       setMenuOpen(false);
+      void trackCookielessInteraction("inquiry_cta", english ? "en_mobile_menu_visit" : "home_mobile_menu_visit", language);
       if (english) {
         void trackCookielessInteraction("nav_click", "mobile_dock_en_first_visit_form", language);
         requestAnimationFrame(() => requestAnimationFrame(() => onInterestOpen?.()));
@@ -395,10 +396,11 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
         {subpage ? <button type="button" className="chv-sidebar-visit" data-sidebar-visit aria-haspopup="dialog" onClick={subpage.visit}>{visitLabel}</button> : english ? <button type="button" className="chv-sidebar-visit" data-sidebar-visit aria-expanded={desktopInterestOpen}
           aria-controls={desktopInterestOpen ? "home-hero-inline-form" : undefined} onClick={() => {
             void trackCookielessInteraction("nav_click", "desktop_nav_en_first_visit_form", language);
+            void trackCookielessInteraction("inquiry_cta", "en_sidebar_visit", language);
             onInterestOpen?.();
           }}>Free introductory visit</button> :
         <button type="button" className="chv-sidebar-visit" data-sidebar-visit aria-haspopup="dialog" aria-expanded={visitOpen}
-          onClick={event => { visitButtonRef.current = event.currentTarget; setVisitOpen(true); }}>{FIRST_VISIT_HEADING}</button>}
+          onClick={event => { void trackCookielessInteraction("inquiry_cta", "home_sidebar_visit", language); visitButtonRef.current = event.currentTarget; setVisitOpen(true); }}>{FIRST_VISIT_HEADING}</button>}
         <div className="chv-sidebar-scroll">
           {subpage ? <>
             <a className="chv-sidebar-branch" data-subpage-heading href={homePath} onClick={event => go(event, homePath)}>{subpage.heading}</a>

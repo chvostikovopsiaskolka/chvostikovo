@@ -11,7 +11,7 @@ import { FormDialog } from "./FormDialog";
 import { HomeFaqContactForm, LongForm } from "./Forms";
 import { FIRST_VISIT_HEADING, FIRST_VISIT_SUBHEADING, LeadStepForm } from "./LeadStepForm";
 import { trackMarketingInteraction } from "@/lib/analytics";
-import { trackCookielessInteraction } from "@/lib/cookieless-interactions";
+import { trackCookielessInteraction, trackPublicFaqOpen } from "@/lib/cookieless-interactions";
 import { REQUIREMENTS, PRICING, INCLUDED, FAQ, PHONE, PHONE_PRETTY, MAP_LINK, DAYCARE_LOCATION_QUESTION, VISIT_INQUIRY_TITLE, FIRST_VISIT_STEPS_SK, FIRST_VISIT_STEPS_EN, DAYCARE_VISIT_HOURS, DAYCARE_WALKS_SK, DAYCARE_WALKS_EN } from "@/content/site";
 import { AdmissionVaccinationList, ARIA_PREVIEW_REQUIREMENTS, AriaHighlightedText } from "@/components/site/AriaPreviewText";
 import { SectionAmbientPaws } from "./SectionAmbientPaws";
@@ -415,7 +415,11 @@ export function FaqList({ items, source, homeLayout = false, campaign = false, l
             aria-expanded={open === i}
             aria-controls={`faq-${source}-${f.trackingId ?? f.id ?? i}`}
             onClick={() => {
-              if (!campaign && open !== i) void trackCookielessInteraction("explore_daycare", `faq_${source}_${f.trackingId ?? i + 1}`, language);
+              if (open !== i) {
+                if (campaign && f.id) void trackPublicFaqOpen("lead", f.id, language);
+                else if (source === "home" && f.trackingId) void trackPublicFaqOpen("home", f.trackingId, language);
+                else if (!campaign) void trackCookielessInteraction("explore_daycare", `faq_${source}_${f.trackingId ?? i + 1}`, language);
+              }
               setOpen(open === i ? null : i);
             }}
             className="flex w-full items-center justify-between gap-4 px-5 py-5 text-left font-display text-[1.05rem] font-bold leading-snug text-forest sm:px-6 sm:py-5 sm:text-lg"

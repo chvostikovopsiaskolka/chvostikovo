@@ -1,20 +1,20 @@
 {
   "version": 2,
-  "base": "de6e0210f2a1e312463ebba56b8ae101536354b9",
-  "fingerprint": "0d47f4f0f0447344f2b79bb5c8581e8917c12a7eeb7907c83bc2b576b3eaa051",
+  "base": "13edc72b1b99ff62905d79338f64d21e3f052c8c",
+  "fingerprint": "937332809b2cdc4c4570754923b48cc22b9b0b2850835e358304fb41ccf75613",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Approved form presentation on Puppy SK/EN, existing paid and organic dog-sitting surfaces only; existing forms, fields, phone destination, analytics, consent and conversions stay intact. All required hosted controls remain.",
+  "scopeEvidence": "Approved tracking only: route/language-specific FAQ, actual manual Aria questions separate from automatic, and introductory-visit CTA. Existing consent and advertising integrations remain unchanged. Two stale critical-form source expectations now require the localized open-only FAQ helper with no legacy duplicate, and explicit manual vs automatic Aria sources while retaining all CTA, FAQ catalogue, action and lead guards.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
-    "snapshotSha": "b10d729f889aab6a0a2690fe20f0f8def6315452",
+    "snapshotSha": "183973f2942d703d21b95ac707663b06d2fb2e18",
     "route": "no_route",
-    "fallbackReason": "Use verified existing compact Puppy and campaign form contracts and same approved Monty asset.",
+    "fallbackReason": "Use canonical shared web and Admin analytics contracts following verified Monty and existing rollup.",
     "applied": [
       {
-        "reference": "QA-SCOPE-01 / APP-01 / canonical production web release",
-        "decision": "Use existing shared Monty, remove only the replaced form introduction, preserve one inline form and no new calls or mutation; verify both languages and viewports."
+        "reference": "QA-SCOPE-01 / APP-01 / public tracking and admin rollup",
+        "decision": "Use existing endpoint and semantic event family, static allowlist and no contact data; keep both mandatory browser and form gates."
       }
     ]
   },
@@ -22,56 +22,41 @@
     {
       "path": "scripts/check-web-runtime.cjs",
       "digest": "ec633df414de3b4c9f18e0e71537899f1879a69f952d23140f9fcf85ab32966f",
-      "status": "updated",
-      "approvedContract": "Marek asked for the existing Monty contact next to the Puppy/Stráženie inline form and split heading colors; paid already has a single mascot.",
-      "securityPreserved": true,
-      "evidence": "Run real hydrated aliases with external requests blocked; check no added form, actual art, accessible telephone, local language, separate heading colors and bubble width. Original paid journey remains. Hosted full browser journey intentionally switches SK Puppy form to a successful receipt; the same exact-one form expectation now runs before sending, preserving the original after-submit checks.",
-      "assertions": [
-        {
-          "scenario": "Inline visit forms on existing public aliases",
-          "before": "Puppy displayed an unstyled plain heading; Stráženie had the schoolmates crown; the paid form already included Monty.",
-          "after": "Require the existing Puppy and Stráženie inline form preceded by one localized Monty bubble, real local photo, original telephone link and a two-tone heading. Paid requires the two tones without a second mascot."
-        },
-        {
-          "scenario": "SK Puppy successful inline enquiry changes from form to receipt",
-          "before": "The fresh runtime journey submitted a mock valid request and the trailing visual test then looked for the retired form DOM.",
-          "after": "Require the exact same Monty plus one real form before sending, then keep the existing failure/retry/receipt and single conversion checks after submit; EN still checks its unsent form."
-        }
-      ],
-      "retained": [
-        "Original single-form, application, contact, consent, attribution, Aria, pricing and shared navigation regression tests stay intact."
-      ],
-      "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Each focused route opens in an isolated Chromium/WebKit context and permits only local GET requests, never production network writes."
-      }
+      "status": "current",
+      "evidence": "Byte-identical: retain existing integrated Aria, Monty, route, consent and form assertions."
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "5a4547877d0f84d2e2dd266933b08180310011e7c836edd3769e29434b790935",
       "status": "current",
-      "evidence": "Existing impact and shared navigation tests remain unchanged; full mandatory browser coverage stays enabled."
+      "evidence": "Byte-identical: retain existing integrated Aria, Monty, route, consent and form assertions."
     },
     {
       "path": "scripts/mobile-dock-contract.cjs",
       "digest": "1913b2c78fd1b000e7a1a724ec14abb2db08f7e6afb7642f4aee9ecf9e1deea6",
+      "status": "current",
+      "evidence": "Byte-identical: retain existing integrated Aria, Monty, route, consent and form assertions."
+    },
+    {
+      "path": "scripts/public-faq-tracking.test.cjs",
+      "digest": "768e41fc6b9cb3d8f48651b526703790b796a49c38380dd97f9887d88c8e3757",
       "status": "updated",
-      "approvedContract": "Marek approved Monty immediately above the existing Stráženie inline visit form.",
+      "approvedContract": "Marek requested internal FAQ reporting and current CTA and Aria attribution.",
       "securityPreserved": true,
-      "evidence": "The original hosted static assertion expected the retired questionInHeading property; retained navigation, Aria, exact single tracking-source and original form mount checks pass with Monty.",
+      "evidence": "Run a synthetic first-party transport with captured payloads only.",
       "assertions": [
         {
-          "scenario": "Organic Stráženie keeps route-local enquiry",
-          "before": "A heading was included in the old form via questionInHeading.",
-          "after": "Require the existing same-source inline form once immediately after Monty and the same navigation and guided Aria."
+          "scenario": "FAQ opening from its actual route and language",
+          "before": "No dedicated minimal transport proof for lead and EN puppy FAQ.",
+          "after": "Require the stable source and exactly four payload keys; deny preview/test and unknown topic; deduplicate success and allow retry after mocked failure."
         }
       ],
       "retained": [
-        "Original single-form source, links, legacy route contracts, form and consent checks remain."
+        "Original GA4 and Meta consent, form lead qualification, Aria and real browser runtime gates unchanged."
       ],
       "isolation": {
-        "strategy": "not-stateful",
-        "evidence": "Source assertion only; no data or session state."
+        "strategy": "fresh-context",
+        "evidence": "Fresh Node VM; all requests are captured by in-memory mock."
       }
     }
   ]
