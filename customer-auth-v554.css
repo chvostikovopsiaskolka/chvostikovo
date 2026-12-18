@@ -67,7 +67,17 @@ html #loading.in-app .concept-center{visibility:hidden}
 html #authView[data-auth-mode=login] #loginForm:not(.hidden){display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr)}
 html #authView #loginForm>:is(div,.full,#resendConfirmationV418){grid-column:1/-1}
 html #authView #loginForm>.remember-row{min-height:44px;margin:0;font-size:12px;gap:6px;line-height:1.28}
-html #authView #loginForm>#forgotPasswordBtn{min-height:44px;text-align:right;padding-inline:0;text-underline-offset:2px;white-space:normal}
+html #authView[data-auth-mode=login] #loginForm>#forgotPasswordBtn{min-height:44px;margin:0;align-self:start;text-align:right;padding-inline:0;text-underline-offset:2px;white-space:normal}
 .auth-aria-v554 .auth-bubble-v554{margin-inline-start:-6px!important}
 .waiting-dog-modal-v75.auth-stage-v554::after{content:'';position:absolute;inset:10% max(14px,calc((100vw - 460px)/2));z-index:-1;pointer-events:none;filter:blur(7px);opacity:.4;background:linear-gradient(#fff9,#fff9) center 3%/90% 21%,linear-gradient(#fff9,#fff9) center 55%/90% 21%,linear-gradient(#fff9,#fff9) center 97%/90% 21%;background-repeat:no-repeat;border-radius:20px}
 .photo-crop-error-v554{text-align:center;color:#8f172a;background:#fff0f2;border-radius:8px;margin:8px 0;padding:7px;font-size:13px;font-weight:700}
+/* Signed-in theme stays untouched; the approved common account screens stay light and consistent. */
+html[data-customer-theme=dark] #authView[data-auth-mode=login] #authAccountSwitchV403{display:block!important}
+html[data-customer-theme=dark] #authView #customerLocaleSwitchV408{background:#fff9!important;border-color:#fff9!important}
+html[data-customer-theme=dark] #authView #customerLocaleSwitchV408 button{color:var(--auth-plum-v554)!important}
+html[data-customer-theme=dark] #authView #customerLocaleSwitchV408 button[aria-pressed=true]{background:#f1e2ee!important;color:#57283f!important}
+html[data-customer-theme=dark] #authView #privacyInfoBtn{color:#66344e!important}
+html[data-customer-theme=dark] #authView #showLogin,html[data-customer-theme=dark] #authView #showSignup{color:var(--auth-plum-v554)!important;text-decoration:none}
+html[data-customer-theme=dark] #authView #showLogin.active,html[data-customer-theme=dark] #authView #showSignup.active{color:#fff!important}
+html[data-customer-theme=dark] :is(#authView,.auth-stage-v554,.email-confirmation-page){color-scheme:light;--theme-panel:#fffdfb;--theme-border:#dcd0da;--theme-ink:#48253d;--theme-raised:#f7edf4;--theme-input:#fff;--theme-muted:#59384d;--theme-accent:#7c3d53}
+html[data-customer-theme=dark].customer-design #authView>.auth-card,html[data-customer-theme=dark].customer-design .auth-stage-v554>.legal-card{background:#fffdfbee!important;color:var(--auth-ink-v554)!important;border-color:#fff!important;box-shadow:0 12px 24px #60264215!important}

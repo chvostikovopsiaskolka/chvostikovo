@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "b5dbea5c171f0eb4809a2d4e8c58a1e4f2d19b99",
-  "fingerprint": "a0c61accfac2dd6d3611da0d6341879da321d070ad2f71a21682a1cbb2ab27a1",
+  "fingerprint": "1ff3eb0baf7daf9286fbf2ef1fbeb7ac3cc68c9b0be9a0dd7decc621297d97af",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared Auth presentation, pending signup confirmation and notification notice, back route, common silent upload transition, and versioned cache. Full required customer checks without workflow changes or Security/DB changes.",
@@ -315,9 +315,25 @@
     },
     {
       "path": "tests/customer-locale-v409.cjs",
-      "digest": "595dd666d7a91175ad919d7bd47f2ea07afffbe04269042a39f86e67e6747f74",
-      "status": "current",
-      "evidence": "Byte-identical existing test; mandatory suite and prior assertions stay intact."
+      "digest": "afca364d2439e11c3d09d018dd27e913290f48d85b00047018c26d1433242cf5",
+      "status": "updated",
+      "evidence": "Require no auth renderer on either platform, unchanged dock and dog profile renderer inventory, explicit static approved theme source, and the original source checks for locale with no fetch, no remount and no unauthorized mutation.",
+      "approvedContract": "Marek approved variant A for all customer accounts, a dedicated post-registration state, an unchanged Auth callback in brand design, and no global paw-ring loader during photo upload.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Static approved auth card with unchanged signed-in rendering rules",
+          "before": "Prior expectations for the superseded layout or locator.",
+          "after": "Require no auth renderer on either platform, unchanged dock and dog profile renderer inventory, explicit static approved theme source, and the original source checks for locale with no fetch, no remount and no unauthorized mutation."
+        }
+      ],
+      "retained": [
+        "Original data, denial/verification boundaries, passwords, locale, upload ownership/security, and required CI remain unchanged."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Existing local browser fixtures use synthetic data and mocked transport. No production mail, registration or upload."
+      }
     },
     {
       "path": "tests/customer-magnetic-board-v362.cjs",

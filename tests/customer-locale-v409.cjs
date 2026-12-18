@@ -9,10 +9,13 @@ assert(!locale.includes('English preview:'));
 assert(html.indexOf(`customer-locale-v409.js?v=${ver.build}`)<html.indexOf(`/app.js?v=${ver.build}`));
 
 assert(optic.includes("root.classList.toggle('customer-ios-auth-v410',authVisible&&ios)"));
-assert(optic.includes("if(authVisible && ios && el.matches('#authView>.auth-card'))"));
-
-
-assert(!optic.includes("if(authVisible && el.matches('#authView>.auth-card'))"),'Android must retain its liquid renderer');
+const rendererInventory=optic.match(/^const selectors=(.+);$/m)?.[1];
+assert(rendererInventory&&!rendererInventory.includes('#authView'),'The approved common auth card never mounts a distortion renderer on Android or iOS');
+assert(rendererInventory.includes('.bottom-nav')&&rendererInventory.includes('#bookingDogProfile'),'Normal customer dock and dog overview stay in the liquid renderer');
+const authCSS=read('customer-auth-v554.css');
+assert(authCSS.includes('--auth-bg-v554:radial-gradient')&&authCSS.includes('linear-gradient(180deg'),'Both platforms use the approved static brand gradient');
+assert(authCSS.includes('html #authView>.auth-card>.lg-v3-material{display:none!important}'),'Auth never paints the old glass material over the new form');
+assert(!optic.includes("if(authVisible && el.matches('#authView>.auth-card'))"),'No stale per-platform auth rendering branch');
 assert(locale.includes("'customerGuideV358'"));
 assert(locale.includes("'appView'"));
 assert(locale.includes("getLanguage: () => lang"));
@@ -20,7 +23,7 @@ assert(!/fetch\(|\.innerHTML\s*=|\.rpc\(/.test(locale.replace(/\/\*[\s\S]*?\*\//
 assert(html.includes(`customer-legal-en-v411.js?v=${ver.build}`),'Legal translation module is loaded before app');
 assert(html.indexOf(`/customer-legal-en-v411.js?v=${ver.build}`)<html.indexOf(`/app.js?v=${ver.build}`));
 
-assert(html.includes('Permanentky, návštevy, rezervácie a novinky na jednom mieste.'));
+assert(html.includes('id="authSloganV554">Škôlka vo vašom vrecku</h1>'),'Approved welcome copy is attached to the visible auth slogan');
 assert(!html.includes('Všetko dôležité na jednom mieste.')); 
 assert(app.includes("window.ChvostikovoLegalENV411?.view(doc)"), 'Server terms are presented through exact-version reading translation');
 assert(app.includes("p_acceptance_text:TERMS_ACCEPTANCE_TEXT"),'Never change original acceptance text');
@@ -37,4 +40,4 @@ assert(app.includes("root.classList.add('dog-photo-missing-v412')"));
 
 
 assert(app.includes("'weekly_booking_reminder_test','announcement_push'"),'iOS icon badge must not duplicate bulletin unread receipts');
-console.log('PASS: SK/EN canonical dog choices, centered placeholders and badge; stable iOS/Android glass, shortened welcome, signup language controls and legal EN module');
+console.log('PASS: SK/EN canonical dog choices, centered placeholders and badge; static iOS/Android auth, signed-in glass retained, approved welcome, signup language controls and legal EN module');
