@@ -1,83 +1,57 @@
 {
   "version": 2,
-  "base": "652a1733156311da20f455a17a8badf1f57dba00",
-  "fingerprint": "f90bc57d91449b00a2434861da7f4cfd8d4a223168ee1789e27667bc5e186b6b",
+  "base": "5a7fa55b95fdd73dd6f55a7f53ea5f250c00dc06",
+  "fingerprint": "270f80318231ad78fac99b6cb5596016906f8d1f6ff2d202aef4984c70b608b9",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Isolated two-language Puppy route: same URL, one original enquiry and refreshed FAQ. Retain all mandatory browser, application, inquiry, content, SEO and tracking regressions.",
+  "scopeEvidence": "Approved copy-only changes affect two HOME answers, not page structure or consent, campaign, Puppy, navigation or any form. Full mandatory hosted controls stay unchanged.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
     "snapshotSha": "cca30b667842030778ca5efbf946e6cfa3812310",
     "route": "no_route",
-    "fallbackReason": "Use verified shared navigation and the site rollout contract.",
+    "fallbackReason": "Use the current shared web release contract and canonical HOME FAQ content.",
     "applied": [
       {
-        "reference": "QA-SCOPE-01 / APP-01 / established Puppy organic route",
-        "decision": "Reuse the canonical organic URLs, approved local navigation, existing checker and enquiry, and exact SK/EN browser accessibility expectations."
+        "reference": "QA-SCOPE-01 / current public web release contract",
+        "decision": "Retain public browser fallback, visible SK and EN answer checks plus structured content; compare unaffected campaign and Puppy data."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "d74cc36c91c21cb20218e5e26451e656e9a4292e723bc7665b6218a718f0703d",
+      "digest": "6c6c03a18ea7b062d12892e448cb4e4004bcd0a9c8a3f8d633ef68c5140b5e90",
       "status": "updated",
-      "approvedContract": "Marek approved a shorter product-style Puppy page in both languages and one visit form; preserve the existing checker and proof of original pathways.",
+      "approvedContract": "Marek approved removal of the pass requirement from the HOME frequency FAQ and precise week-ahead SK booking text.",
       "securityPreserved": true,
-      "evidence": "Focused production-format browser scenarios cover the reduced Puppy structure, retained introduction, localized anchors, preserved Aria and original form. The full runtime remains mandatory. First hosted CI expected retired Puppy reviews; the exact shared fixture now also checks their absence in both locales, while other routes retain every review assertion.",
+      "evidence": "The original hosted product-inquiries scenario failed on the old required phrase. The exact existing FAQ loop was exercised in Chromium and WebKit at 390 and 1440 widths; it checks the required new advice and rejects an injected retired sentence.",
       "assertions": [
         {
-          "scenario": "Organic Puppy path uses one enquiry without repeated landing content",
-          "before": "The guide showed review strips, pricing and three-step first-visit content and offered a second CTA to the enquiry.",
-          "after": "Require the white compact hero, one H1, age and vaccines, checker, current perspective and benefits, gallery, revised FAQ and a single bottom lead form."
-        },
-        {
-          "scenario": "SK/EN accessible local navigation and reachability",
-          "before": "Route-local dock linked to the old pricing and first-visit sections.",
-          "after": "Require Overenie/Prínosy/Otázky/Návšteva and localized equivalents, actual scrollable local anchors, link back to exact locale, and preserved modal/inline enquiry."
-        },
-        {
-          "scenario": "Route-specific review contract",
-          "before": "The shared trailing assertion required legacy submitted review pairs on the compact guide.",
-          "after": "Require no cards or review sections on Puppy SK and EN and retain original identities, imagery, order and isolation on every other public route."
+          "scenario": "HOME FAQ frequency and booking copy in the existing product-inquiries journey",
+          "before": "The Slovak attendance check required the retired pass limitation. Booking only checked the Sunday cut-off.",
+          "after": "Require the attendance recommendation, same-day advice and non-condition wording; reject the retired clause. Require the exact new week-ahead Sunday deadline."
         }
       ],
       "retained": [
-        "No changes to paid lead, consent, other forms, routes, pricing or attribution beyond removal of a duplicate-only Puppy jump event. Existing viewports and scopes remain."
+        "Original real accordion interactions, positive recommendation, bold text, all other HOME FAQ checks, pricing link, and product/enrolment/consent/security flows remain intact."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Both engines use isolated synthetic pages and mock only test enquiry responses; no production writes."
-      }
-    },
-    {
-      "path": "scripts/mobile-dock-contract.cjs",
-      "digest": "9e74d1020c0af7b4d2f7136cc50e441f07891ef6023f722194b32722afe26a32",
-      "status": "updated",
-      "approvedContract": "Puppy keeps the shared dock with local compact-section anchors and one bottom enquiry.",
-      "securityPreserved": true,
-      "evidence": "Exact mobile structural fixture verified after including shared-nav #838 static guard corrections.",
-      "assertions": [
-        {
-          "scenario": "Puppy links refer only to retained local sections",
-          "before": "Old long landing geometry and pricing anchor were required.",
-          "after": "Require defined destination anchors, one compact inquiry and existing navigation adapter without changing other routes."
-        }
-      ],
-      "retained": [
-        "Original HOME, EN, dog-sitting, article and paid dock/CTA/links remain checked."
-      ],
-      "isolation": {
-        "strategy": "not-stateful",
-        "evidence": "Deterministic source assertions in a fresh Node process."
+        "evidence": "Each focused width uses a fresh browser context with only loopback GETs to the isolated production-format test build."
       }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "5a4547877d0f84d2e2dd266933b08180310011e7c836edd3769e29434b790935",
       "status": "current",
-      "evidence": "Original full fallback and mandatory scope behavior remain unchanged."
+      "evidence": "Existing routing and impact assertions unchanged; the approved FAQ content change does not alter selector rules."
+    },
+    {
+      "path": "scripts/mobile-dock-contract.cjs",
+      "digest": "9e74d1020c0af7b4d2f7136cc50e441f07891ef6023f722194b32722afe26a32",
+      "status": "current",
+      "evidence": "No change to the shared menu, link structure or rendered navigation; the existing mobile fixture stays unchanged."
     }
   ]
 }
