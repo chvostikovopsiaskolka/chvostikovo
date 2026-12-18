@@ -1921,10 +1921,7 @@ async function assertPaidInlineVisit(page) {
 }
 
 async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=null}={}) {
-  await page.locator('[data-aria-lead-chat] img[alt^="Aria"]').evaluate(async image=>{
-    await image.decode();
-    if(image.naturalWidth<400||image.naturalHeight<400)throw new Error("Paid Aria must use the approved high-resolution head");
-  });
+  await assertApprovedPaidAriaPortrait(page, page.locator('[data-aria-lead-chat] img[alt^="Aria"]'));
   const expected=readPublicContent();
   await assertPaidEnquiryPresentation(page);
   const places=page.locator('[data-paid-home-places-link]');
