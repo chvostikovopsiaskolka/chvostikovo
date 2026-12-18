@@ -1,20 +1,20 @@
 {
   "version": 1,
-  "base": "d7ada4deb2bf701d92e7d90e2ef9279e5161aca3",
-  "fingerprint": "d6fb8a6fa42c80b6d9719b018efd5dec43c6733de5327a9631ec3f6e70a5c9ab",
+  "base": "b5dbea5c171f0eb4809a2d4e8c58a1e4f2d19b99",
+  "fingerprint": "1ff3eb0baf7daf9286fbf2ef1fbeb7ac3cc68c9b0be9a0dd7decc621297d97af",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Bella-only SVG area; version contract bumped; only adds a test to required customer checks, preserving all prior steps and fallback.",
+  "scopeEvidence": "Shared Auth presentation, pending signup confirmation and notification notice, back route, common silent upload transition, and versioned cache. Full required customer checks without workflow changes or Security/DB changes.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
-    "snapshotSha": "70b6d8a35cadb26a9c01399de3b5abb641c5801d",
+    "snapshotSha": "b5dbea5c171f0eb4809a2d4e8c58a1e4f2d19b99",
     "route": "no_route",
-    "fallbackReason": "Hive Mind unavailable; use project stability and the current canonical PWA runtime guidance.",
+    "fallbackReason": "Hive Mind reauthentication required; use canonical APP-01 stability, QA-SCOPE-01 and PWA onboarding contracts from Bellaris Workspace.",
     "applied": [
       {
-        "reference": "APP-01 / QA-SCOPE-01 / stable chart data",
-        "decision": "Reuse the existing renderer and dog gating; unavailable and future data remain unavailable."
+        "reference": "APP-01 / QA-SCOPE-01 / v418 normalization and verified callback",
+        "decision": "Reuse the real account endpoints, resend cooldown and existing return URL; preserve signed-out, recovery, pending and cross-account checks. Record actual served version and keep native verification separate."
       }
     ]
   },
@@ -129,9 +129,25 @@
     },
     {
       "path": "tests/customer-auth-glass-v386-browser.cjs",
-      "digest": "2833ad2b8698461a863e9d358ba759aacc7d7c5541b838131397c1ca872fa201",
-      "status": "current",
-      "evidence": "Byte-identical existing test; mandatory suite and prior assertions stay intact."
+      "digest": "df491da06df22d08953b0275e70ed301a48703473d7563e6fff1d85d99c66c6d",
+      "status": "updated",
+      "evidence": "Historical live liquid layer and old paw wallpaper assert retired presentation; require the approved static gradient/paw card and no glass engine while keeping keyboard, remembered values, validation, password recovery, narrow scrolling, low-transparency and no app-dock tests.",
+      "approvedContract": "Marek approved variant A for all customer accounts, a dedicated post-registration state, an unchanged Auth callback in brand design, and no global paw-ring loader during photo upload.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Auth card rendering keeps native inputs and avoids expensive backdrop sampling",
+          "before": "Prior expectations for the superseded layout or locator.",
+          "after": "Historical live liquid layer and old paw wallpaper assert retired presentation; require the approved static gradient/paw card and no glass engine while keeping keyboard, remembered values, validation, password recovery, narrow scrolling, low-transparency and no app-dock tests."
+        }
+      ],
+      "retained": [
+        "Original data, denial/verification boundaries, passwords, locale, upload ownership/security, and required CI remain unchanged."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Existing local browser fixtures use synthetic data and mocked transport. No production mail, registration or upload."
+      }
     },
     {
       "path": "tests/customer-auth-recovery-v418.cjs",
@@ -141,9 +157,25 @@
     },
     {
       "path": "tests/customer-auth-v418-browser.cjs",
-      "digest": "0ff5ca5e02ed5c2de4a0571d53c698af7b3d1cfba91c54b25997e3243688b2aa",
-      "status": "current",
-      "evidence": "Byte-identical existing test; mandatory suite and prior assertions stay intact."
+      "digest": "a75cf233eda71f8f99ed0b1d35a1545f0afc7e4d8b8bf82bb54b4050fe4170bc",
+      "status": "updated",
+      "evidence": "Assert distinctive exact SPA registration and original startup paths, centered copy, picture fit and stability, unchanged startup safe motion and dots and visible scroll-to-submit. Keep real login remember flow, SK/EN, validate/password-eye, normalized email and resend cooldown.",
+      "approvedContract": "Marek approved variant A for all customer accounts, a dedicated post-registration state, an unchanged Auth callback in brand design, and no global paw-ring loader during photo upload.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Same portrait and centered curved speech on registration, continued distinct winter start",
+          "before": "Prior expectations for the superseded layout or locator.",
+          "after": "Assert distinctive exact SPA registration and original startup paths, centered copy, picture fit and stability, unchanged startup safe motion and dots and visible scroll-to-submit. Keep real login remember flow, SK/EN, validate/password-eye, normalized email and resend cooldown."
+        }
+      ],
+      "retained": [
+        "Original data, denial/verification boundaries, passwords, locale, upload ownership/security, and required CI remain unchanged."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Existing local browser fixtures use synthetic data and mocked transport. No production mail, registration or upload."
+      }
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
@@ -243,9 +275,25 @@
     },
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
-      "digest": "6665f32ebe11653b89195e772620c58c4e623f3819fbd265b586bc32023ae99a",
-      "status": "current",
-      "evidence": "Byte-identical existing test; mandatory suite and prior assertions stay intact."
+      "digest": "e4a7118fc8e4fad9e21775d52733048f740c51fa83fb7db971dfb06fc10243b9",
+      "status": "updated",
+      "evidence": "Verify original dark body and contrast, remember/recovery row alignment, visible register action and readable auth switch. Dark app surfaces/browser test cases are unchanged.",
+      "approvedContract": "Marek approved variant A for all customer accounts, a dedicated post-registration state, an unchanged Auth callback in brand design, and no global paw-ring loader during photo upload.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Signed-out account selector is visible in dark mode",
+          "before": "Prior expectations for the superseded layout or locator.",
+          "after": "Verify original dark body and contrast, remember/recovery row alignment, visible register action and readable auth switch. Dark app surfaces/browser test cases are unchanged."
+        }
+      ],
+      "retained": [
+        "Original data, denial/verification boundaries, passwords, locale, upload ownership/security, and required CI remain unchanged."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Existing local browser fixtures use synthetic data and mocked transport. No production mail, registration or upload."
+      }
     },
     {
       "path": "tests/customer-liquid-v3.cjs",
@@ -267,9 +315,25 @@
     },
     {
       "path": "tests/customer-locale-v409.cjs",
-      "digest": "595dd666d7a91175ad919d7bd47f2ea07afffbe04269042a39f86e67e6747f74",
-      "status": "current",
-      "evidence": "Byte-identical existing test; mandatory suite and prior assertions stay intact."
+      "digest": "afca364d2439e11c3d09d018dd27e913290f48d85b00047018c26d1433242cf5",
+      "status": "updated",
+      "evidence": "Require no auth renderer on either platform, unchanged dock and dog profile renderer inventory, explicit static approved theme source, and the original source checks for locale with no fetch, no remount and no unauthorized mutation.",
+      "approvedContract": "Marek approved variant A for all customer accounts, a dedicated post-registration state, an unchanged Auth callback in brand design, and no global paw-ring loader during photo upload.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Static approved auth card with unchanged signed-in rendering rules",
+          "before": "Prior expectations for the superseded layout or locator.",
+          "after": "Require no auth renderer on either platform, unchanged dock and dog profile renderer inventory, explicit static approved theme source, and the original source checks for locale with no fetch, no remount and no unauthorized mutation."
+        }
+      ],
+      "retained": [
+        "Original data, denial/verification boundaries, passwords, locale, upload ownership/security, and required CI remain unchanged."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Existing local browser fixtures use synthetic data and mocked transport. No production mail, registration or upload."
+      }
     },
     {
       "path": "tests/customer-magnetic-board-v362.cjs",
@@ -279,9 +343,25 @@
     },
     {
       "path": "tests/customer-mobile-v393-browser.cjs",
-      "digest": "98e7aa03e29038faa7bb1cf36e8c172231b488162b81363041889a96f14fa979",
-      "status": "current",
-      "evidence": "Byte-identical existing test; mandatory suite and prior assertions stay intact."
+      "digest": "75c69d84ca05fbc6451c34dc4111add3a7b357ca637e43f63499417c12b872be",
+      "status": "updated",
+      "evidence": "Verify compact original mark, exact vertical order and signup viewport fit rather than obsolete header placement. Preserve calendar selection, booking dock, responsive form/keyboard and no horizontal overflow.",
+      "approvedContract": "Marek approved variant A for all customer accounts, a dedicated post-registration state, an unchanged Auth callback in brand design, and no global paw-ring loader during photo upload.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Approved Aria → title → form and original mark in footer",
+          "before": "Prior expectations for the superseded layout or locator.",
+          "after": "Verify compact original mark, exact vertical order and signup viewport fit rather than obsolete header placement. Preserve calendar selection, booking dock, responsive form/keyboard and no horizontal overflow."
+        }
+      ],
+      "retained": [
+        "Original data, denial/verification boundaries, passwords, locale, upload ownership/security, and required CI remain unchanged."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Existing local browser fixtures use synthetic data and mocked transport. No production mail, registration or upload."
+      }
     },
     {
       "path": "tests/customer-mobile-v393.cjs",
@@ -489,15 +569,47 @@
     },
     {
       "path": "tests/customer-welcome-v403-browser.cjs",
-      "digest": "a5c46ac55a24e7d6e2010c31b69683da778257ca3cf94e83e565bf1d90a5c599",
-      "status": "current",
-      "evidence": "Byte-identical existing test; mandatory suite and prior assertions stay intact."
+      "digest": "4cc4cc59d95ff98238270a77eab046b97663448b8b76546411ac55cf67317ce0",
+      "status": "updated",
+      "evidence": "Validate active larger mode, original logo, SK/EN, no implicit auth request, retained inputs and drafts, edge back, password mismatch blocks transport, normalized signup payload, explicit resend throttling, email expiry and no token persistence, synthetic slow failed photo and successful retry, recovery unchanged.",
+      "approvedContract": "Marek approved variant A for all customer accounts, a dedicated post-registration state, an unchanged Auth callback in brand design, and no global paw-ring loader during photo upload.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Direct sign-in, two-mode switch, safe account activation and in-place upload",
+          "before": "Prior expectations for the superseded layout or locator.",
+          "after": "Validate active larger mode, original logo, SK/EN, no implicit auth request, retained inputs and drafts, edge back, password mismatch blocks transport, normalized signup payload, explicit resend throttling, email expiry and no token persistence, synthetic slow failed photo and successful retry, recovery unchanged."
+        }
+      ],
+      "retained": [
+        "Original data, denial/verification boundaries, passwords, locale, upload ownership/security, and required CI remain unchanged."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Existing local browser fixtures use synthetic data and mocked transport. No production mail, registration or upload."
+      }
     },
     {
       "path": "tests/loading-motion-v317.cjs",
-      "digest": "52bbed233f02935a8bcfa6a16dbf2252bae02870d0783943b598b4babd9542cd",
-      "status": "current",
-      "evidence": "Byte-identical existing test; mandatory suite and prior assertions stay intact."
+      "digest": "09b3d5ad76d9a2ca7420c5cfcd794a18fb0475544cff2642130bd7a8c61483c5",
+      "status": "updated",
+      "evidence": "Keep registration unaffected by boot portrait animation and its existing motion requirements.",
+      "approvedContract": "Marek approved variant A for all customer accounts, a dedicated post-registration state, an unchanged Auth callback in brand design, and no global paw-ring loader during photo upload.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Use current visible signup portrait selector when checking startup isolation",
+          "before": "Prior expectations for the superseded layout or locator.",
+          "after": "Keep registration unaffected by boot portrait animation and its existing motion requirements."
+        }
+      ],
+      "retained": [
+        "Original data, denial/verification boundaries, passwords, locale, upload ownership/security, and required CI remain unchanged."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Existing local browser fixtures use synthetic data and mocked transport. No production mail, registration or upload."
+      }
     },
     {
       "path": "tests/reservation-taxi-v327.mjs",
@@ -586,24 +698,8 @@
     {
       "path": "tests/customer-passport-visit-area.cjs",
       "digest": "25442666f64ad720555ec6e3d9f1d99ddd86b20c27b270de7e378e5631e0d29b",
-      "status": "updated",
-      "evidence": "The exact actual renderer is called in both locales with missing, future, zero and another dog fixtures.",
-      "approvedContract": "Marek requested a soft fill under the existing curved Bellin attendance chart, with no change to counts or the pilot guard.",
-      "securityPreserved": true,
-      "assertions": [
-        {
-          "scenario": "Shade only actual chart segments down to zero",
-          "before": "The existing curve had no area beneath it.",
-          "after": "Require the exact same curve start and end points, soft fill, gaps and no future or cross-dog counts."
-        }
-      ],
-      "retained": [
-        "Original data, dog access, release gates and other screens unchanged."
-      ],
-      "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Synthetic data and an isolated renderer VM in each case."
-      }
+      "status": "current",
+      "evidence": "Byte-identical existing test; mandatory suite and prior assertions stay intact."
     }
   ]
 }
