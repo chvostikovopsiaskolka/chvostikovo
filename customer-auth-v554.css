@@ -85,3 +85,29 @@ html[data-customer-theme=dark] #authView #showLogin,html[data-customer-theme=dar
 html[data-customer-theme=dark] #authView #showLogin.active,html[data-customer-theme=dark] #authView #showSignup.active{color:#fff!important}
 html[data-customer-theme=dark] :is(#authView,.auth-stage-v554,.email-confirmation-page){color-scheme:light;--theme-panel:#fffdfb;--theme-border:#dcd0da;--theme-ink:#48253d;--theme-raised:#f7edf4;--theme-input:#fff;--theme-muted:#59384d;--theme-accent:#7c3d53}
 html[data-customer-theme=dark].customer-design #authView>.auth-card,html[data-customer-theme=dark].customer-design .auth-stage-v554>.legal-card{background:#fffdfbee!important;color:var(--auth-ink-v554)!important;border-color:#fff!important;box-shadow:0 12px 24px #60264215!important}
+
+/* Approved compact account controls. Visual track is shorter than its hit area. */
+html #authView[data-auth-mode] > #customerLocaleSwitchV408{
+ position:relative;isolation:isolate;width:88px;min-height:44px;gap:0;padding:0;
+ background:transparent!important;border:0!important;
+}
+html #authView[data-auth-mode] > #customerLocaleSwitchV408::before{
+ content:'';position:absolute;inset:6px 0;z-index:-1;pointer-events:none;
+ background:#fff9;border:1px solid #fff9;border-radius:20px;
+}
+html #authView[data-auth-mode] > #customerLocaleSwitchV408 button{
+ position:relative;isolation:isolate;min-width:44px;min-height:44px;background:transparent!important;box-shadow:none!important;
+}
+html #authView[data-auth-mode] > #customerLocaleSwitchV408 button[aria-pressed=true]::before{
+ content:'';position:absolute;inset:9px 5px;z-index:-1;pointer-events:none;
+ background:#e6cce2;border-radius:13px;
+}
+html #authView[data-auth-mode=login] #resendConfirmationV418{
+ background:transparent!important;border:0!important;box-shadow:none!important;
+ min-height:44px;padding:0;text-decoration:underline;text-underline-offset:3px;font-size:12px;
+}
+html #authView[data-auth-mode] :is(#showLogin,#showSignup):not(.active){
+ background:transparent!important;border-color:transparent!important;box-shadow:none!important;
+}
+html #authView[data-auth-mode] :is(#showLogin,#showSignup).active{flex:1.55;border-color:var(--auth-plum-v554)}
+html #authView .auth-bottom-brand-v554 > img{display:block;width:100%;height:auto}

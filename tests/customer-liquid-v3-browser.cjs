@@ -573,10 +573,29 @@ async function assertDarkAppearance(browser,engine){
   assert(!login.back&&login.signup&&login.diff<2);assert(contrast(login.color,'rgb(255, 255, 255)')>=4.5,'brand auth language control stays legible');
   await page.evaluate(()=>showAuth('signup'));
   assert.equal(await page.locator('#signupPhonePrefix').evaluate(e=>getComputedStyle(e).borderLeftWidth),'0px');
-  for(const id of ['privacyInfoBtn','showLogin']){
-   const colors=await page.locator('#'+id).evaluate(e=>[getComputedStyle(e).color,getComputedStyle(e.closest('.auth-card')||e).backgroundColor]);
-   assert(contrast(...colors)>=4.5,'dark signup action is legible: '+id);
+  const privacyColors=await page.locator('#privacyInfoBtn').evaluate(e=>[getComputedStyle(e).color,getComputedStyle(e.closest('.auth-card')||e).backgroundColor]);
+  assert(contrast(...privacyColors)>=4.5,'dark signup action is legible: privacyInfoBtn');
+  // The inactive login switch is transparent; sample its actually painted
+  // gradient backdrop, without the glyphs, rather than treating transparent black as black.
+  const loginSwitch=page.locator('#showLogin');
+  const loginColors=await loginSwitch.evaluate(e=>{const s=getComputedStyle(e);return [s.color,s.backgroundColor]});
+  assert.equal(loginColors[1],'rgba(0, 0, 0, 0)');
+  const loginInlineStyle=await loginSwitch.evaluate(el=>{
+   const style=el.getAttribute('style');
+   el.style.setProperty('color','transparent','important');el.style.setProperty('text-shadow','none','important');
+   if(getComputedStyle(el).color!=='rgba(0, 0, 0, 0)')throw Error('Auth backdrop probe left the foreground painted');
+   return style;
+  });
+  let loginBackground;
+  try{loginBackground=PNG.sync.read(await loginSwitch.screenshot({animations:'disabled',scale:'css'}));}
+  finally{await loginSwitch.evaluate((el,style)=>style===null?el.removeAttribute('style'):el.setAttribute('style',style),loginInlineStyle);}
+  const loginRatios=[];
+  for(const x of [.25,.5,.75])for(const y of [.35,.5,.65]){
+   const off=(Math.floor(loginBackground.width*x)+Math.floor(loginBackground.height*y)*loginBackground.width)*4;
+   const rgb=Array.from(loginBackground.data.subarray(off,off+3)).join(', ');
+   loginRatios.push(contrast(loginColors[0],'rgb('+rgb+')'));
   }
+  assert(Math.min(...loginRatios)>=4.5,'dark signup action is legible over the actual gradient: showLogin '+loginRatios.join(', '));
   await page.emulateMedia({colorScheme:'light'});
   await page.reload({waitUntil:'domcontentloaded'});
   assert.equal(await theme(),'dark','saved setting is applied on the next page load');
