@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "bf258007bd3995f000de5ac14b21d21b050f853d",
-  "fingerprint": "f4a48978ce81fa3d743f1288b6c8ae37315e85abab107418fdecb65673c498a6",
+  "fingerprint": "c86277a75cfecb7b5130c0a173182c92e38502838e061245bcee7c0b641cd774",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Public text only plus a narrow-screen fit of the added price qualifier. Prices, eligibility, analytics, booking logic, consent, indexes and assets unchanged. Retain the full browser and form gates for shared copy.",
@@ -33,7 +33,7 @@
     },
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "6050309ff2c8d7c254983e2cfb6e8b9fda3566bf62f65ec2879b69723751652b",
+      "digest": "f40604fe34078d0b8bd81172ccb505e02ffda1a9a2b3b76107aa656853bbb166",
       "status": "updated",
       "approvedContract": "Marek requested consistent public daycare facts across languages and campaign, with the displayed daily pass price qualified and without a redesign.",
       "securityPreserved": true,
@@ -48,6 +48,11 @@
           "scenario": "Existing Aria booking reply after choosing reservation",
           "before": "The Sunday time and individual-agreement answer were present, but not tested as a recommendation rather than a hard deadline.",
           "after": "Retain emphasis for the exact Sunday time and individual exception, and assert the spoken wording marks Sunday as preferred, not mandatory."
+        },
+        {
+          "scenario": "Dog-sitting existing mobile pricing dialog after inline form inspection",
+          "before": "The physical pricing click ran immediately after a smooth inline anchor; WebKit fresh case at 390 could miss crop-adjusted or still moving control.",
+          "after": "Reuse the existing centered physical click helper to settle the prior scrolling and still require the same real dialog plus the original full form interaction."
         }
       ],
       "retained": [
@@ -55,7 +60,7 @@
       ],
       "isolation": {
         "strategy": "after-existing",
-        "evidence": "Read-only measurements on the already-isolated paid page; inspect the same Aria reply after its existing typing wait without adding new clicks or state."
+        "evidence": "Unchanged isolated paid measurement and Aria reply. Use the existing stabilized physical click for dog-sitting pricing so scrolling left by the preceding form anchor no longer mutates the hit target."
       }
     }
   ]

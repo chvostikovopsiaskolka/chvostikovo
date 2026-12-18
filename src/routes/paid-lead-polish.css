@@ -155,12 +155,15 @@ body:has([data-paid-campaign-v2]) [data-aria-chat-lead] [data-aria-chat-requirem
     padding-inline:clamp(5px,1.7vw,8px);
   }
 }
-/* Keep the pass qualifier readable at the narrowest campaign width. */
-@media (max-width:359px) {
+/* Wrapped words, not clipped letters, when the campaign pills meet the webfont at 320px. */
+@media (max-width:430px) {
   [data-paid-campaign-v2].lead-brand-live [data-lead-hero-pills] {
-    grid-template-columns:minmax(0,1.18fr) minmax(0,.94fr) minmax(0,1fr);
+    grid-template-columns:minmax(0,1.03fr) minmax(0,.9fr) minmax(0,1.14fr);
   }
-  [data-paid-campaign-v2].lead-brand-live [data-lead-hero-pill="3"] { padding-inline:2px; }
+  [data-paid-campaign-v2].lead-brand-live [data-lead-hero-pill] {
+    white-space:normal;
+    padding-inline:3px;
+  }
 }
 @media (min-width:640px) {
   [data-paid-campaign-v2].lead-brand-live [data-marketing-hero-title] { font-size:clamp(37px,5.5vw,47px); }

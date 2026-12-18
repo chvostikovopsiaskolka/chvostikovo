@@ -2007,6 +2007,10 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
         passPriceQualified:visiblePills.length===3&&
           visiblePills[2].innerText.replace(/\s+/gu,' ').trim()==='20 € / deň s permanentkou'&&
           visiblePills.every(el=>el.scrollWidth<=el.clientWidth+1),
+        passPriceGeometry:visiblePills.map(el=>({
+          text:el.innerText.replace(/\s+/gu,' ').trim(),width:el.clientWidth,scrollWidth:el.scrollWidth,
+          font:getComputedStyle(el).fontFamily,whiteSpace:getComputedStyle(el).whiteSpace,
+        })),
         desktop:(()=>{if(innerWidth<1024)return true;
           const images=[...document.querySelectorAll('[data-lead-hero-photo]')].map(e=>e.getBoundingClientRect());
           const [a,b]=images;
@@ -7737,7 +7741,9 @@ async function assertReviewCandidate(browser,engine){
                 const inline = page.locator('#informacie [data-lead-step-form]');
                 await inline.waitFor({state:'visible', timeout:5000});
                 if (await page.getByRole('dialog').count()) throw new Error('Dog-sitting Hero enquiry must remain inline');
-                await page.locator('#dog-sitting-pricing').getByRole('button',{name:'Chcem sa informovať',exact:true}).click();
+                // Finish the previous inline anchor's scroll before the next physical hit.
+                // Keep the real pointer event, modal assertion and form flow below.
+                await activateFixtureControl(page.locator('#dog-sitting-pricing').getByRole('button',{name:'Chcem sa informovať',exact:true}));
               } else {
                 const entry = isAriaPage ? page.locator('[data-aria-guide]').getByRole('button', { name: 'Mám záujem o škôlku' })
                   : page.locator('.mobile-dock .mobile-dock-apply').first();
