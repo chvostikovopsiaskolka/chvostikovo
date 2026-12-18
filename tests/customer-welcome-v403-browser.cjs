@@ -63,6 +63,29 @@ const fixture=require('./liquid-v3-fixture.cjs');
     assert.equal(await page.locator('#signupConfirmAddressV554').textContent(),'synthetic@example.invalid');
     assert(!await page.locator('#signupForm').isVisible());assert(!await page.locator('#loginForm').isVisible());
     assert.match(await page.locator('#signupConfirmV554').textContent(),/odkaz na aktiváciu účtu/);
+    const instruction=page.locator('#signupConfirmInstructionV554'),returnCopy=page.locator('#signupConfirmReturnV554'),help=page.locator('#signupConfirmHelpV554');
+    assert.equal(await instruction.textContent(),'Kliknite na „Potvrdiť e-mail“.');
+    assert.equal(await returnCopy.textContent(),'Potom sa vráťte sem a prihláste sa.');
+    assert.equal(await help.textContent(),'Správa neprišla? Skontrolujte aj spam alebo si vyžiadajte nový odkaz.');
+    for(const viewportWidth of [320,390,430]){
+      await page.setViewportSize({width:viewportWidth,height:844});
+      const hint=await help.evaluate(node=>{
+        const text=document.getElementById('signupConfirmReturnV554'),before=document.getElementById('signupConfirmInstructionV554'),rect=node.getBoundingClientRect();
+        return {size:parseFloat(getComputedStyle(node).fontSize),primary:parseFloat(getComputedStyle(text).fontSize),follows:text.getBoundingClientRect().top>=before.getBoundingClientRect().bottom,fit:rect.left>=0&&rect.right<=innerWidth&&node.scrollWidth<=node.clientWidth+1};
+      });
+      assert(hint.size>=12&&hint.size<hint.primary&&hint.follows&&hint.fit,'separate return and readable secondary help at width '+viewportWidth);
+    }
+    await page.setViewportSize({width,height:844});
+    const weights=await page.locator('#signupConfirmV554').evaluate(card=>['#signupConfirmTitleV554','#signupConfirmAddressV554','#signupConfirmInstructionV554','#signupConfirmReturnV554','#signupConfirmHelpV554'].map(s=>Number(getComputedStyle(card.querySelector(s)).fontWeight)));
+    assert(weights[0]>=750&&weights[1]>=750&&weights.slice(2).every(w=>w<weights[0]&&w<weights[1]),'signup instructions are lighter than title and shown address');
+    assert(await page.locator('#signupConfirmInstructionV554').evaluate(p=>getComputedStyle(p).fontFamily!==getComputedStyle(document.getElementById('signupConfirmTitleV554')).fontFamily),'body avoids the static ExtraBold font');
+    await page.screenshot({path:path.join(dir,'confirm-sent-'+type.name()+'-sk.png'),fullPage:true});
+    await page.locator('#customerLocaleSwitchV408 [data-customer-locale=en]').click();
+    await page.waitForFunction(()=>document.getElementById('signupConfirmReturnV554')?.textContent==='Then return here and sign in.');
+    assert.equal(await instruction.textContent(),'Click “Confirm email”.');
+    assert.equal(await help.textContent(),'Didn’t get the email? Check your spam folder or request a new link.');
+    await page.locator('#customerLocaleSwitchV408 [data-customer-locale=sk]').click();
+    await page.waitForFunction(()=>document.getElementById('signupConfirmReturnV554')?.textContent==='Potom sa vráťte sem a prihláste sa.');
     await page.locator('#signupResendV554').click();
     await page.waitForFunction(()=>__signupV403.length===2);
     assert.deepEqual(await page.evaluate(()=>__signupV403[1].body),{email:'synthetic@example.invalid',type:'signup'});
@@ -105,7 +128,7 @@ const fixture=require('./liquid-v3-fixture.cjs');
     const callbackContext=await browser.newContext({serviceWorkers:'block'});
     try{
       const callback=await callbackContext.newPage();
-      const contentTypes={'/email-confirmed.html':'text/html','/email-confirmed.js':'text/javascript','/styles.css':'text/css','/customer-auth-v554.css':'text/css','/email-logo-800-v1.png':'image/png'};
+      const contentTypes={'/email-confirmed.html':'text/html','/email-confirmed.js':'text/javascript','/styles.css':'text/css','/customer-auth-v554.css':'text/css','/email-logo-800-v1.png':'image/png','/bella-passport-jakarta.ttf':'font/ttf'};
       await callback.route('**/*',async route=>{
         const url=new URL(route.request().url());
         if(url.origin==='https://inbox.fixture'&&Object.hasOwn(contentTypes,url.pathname)){
@@ -116,11 +139,20 @@ const fixture=require('./liquid-v3-fixture.cjs');
         }
         await route.abort();
       });
-      await callback.goto('https://inbox.fixture/email-confirmed.html?lang=sk#type=signup&access_token=synthetic-fixture');
-      await callback.waitForFunction(()=>document.getElementById('confirmationTitle')?.textContent==='Váš e-mail je potvrdený');
-      assert(await callback.locator('.email-confirmation-card .auth-email-logo-v554').isVisible());
-      assert.match(await callback.locator('#confirmationMessage').textContent(),/Vráťte sa do aplikácie/);
-      assert(await callback.evaluate(()=>!location.hash&&!sessionStorage.getItem('chvostikovo_customer_session')&&!localStorage.getItem('chvostikovo_customer_session')),'callback leaves no session or hash tokens');
+      for(const locale of ['sk','en'])for(const callbackWidth of [320,390]){
+        await callback.setViewportSize({width:callbackWidth,height:844});
+        await callback.goto('https://inbox.fixture/email-confirmed.html?lang='+locale+'#type=signup&access_token=synthetic-fixture');
+        await callback.waitForFunction(locale=>document.getElementById('confirmationTitle')?.textContent===(locale==='sk'?'Váš e-mail je potvrdený':'Your email is verified'),locale);
+        assert(await callback.locator('.email-confirmation-card .auth-email-logo-v554').isVisible());
+        assert.match(await callback.locator('#confirmationMessage').textContent(),locale==='sk'?/Vráťte sa do aplikácie/:/Return to Chvostíkovo/);
+        const metrics=await callback.locator('.email-confirmation-card').evaluate(el=>{
+          const title=el.querySelector('h1'),message=el.querySelector('#confirmationMessage');
+          return {heading:Number(getComputedStyle(title).fontWeight),body:Number(getComputedStyle(message).fontWeight),separateFace:getComputedStyle(message).fontFamily!==getComputedStyle(title).fontFamily,gap:message.getBoundingClientRect().top-title.getBoundingClientRect().bottom,fit:document.documentElement.scrollWidth<=innerWidth,controls:el.querySelectorAll('button,a').length};
+        });
+        assert(metrics.heading>=750&&metrics.body<=400&&metrics.separateFace&&metrics.gap>=11&&metrics.fit&&metrics.controls===0,'clear, action-free callback hierarchy at '+locale+' '+callbackWidth);
+        assert(await callback.evaluate(()=>!location.hash&&!sessionStorage.getItem('chvostikovo_customer_session')&&!localStorage.getItem('chvostikovo_customer_session')),'callback leaves no session or hash tokens');
+        if(callbackWidth===390)await callback.screenshot({path:path.join(dir,'email-confirmed-'+type.name()+'-'+locale+'.png'),fullPage:true});
+      }
       await callback.goto('https://inbox.fixture/email-confirmed.html?lang=en#error=expired');
       assert.match(await callback.locator('#confirmationMessage').textContent(),/invalid or has expired/);
     }finally{await callbackContext.close();}

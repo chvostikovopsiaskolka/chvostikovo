@@ -1,20 +1,20 @@
 {
   "version": 1,
-  "base": "3164ea3c48f5ef6a6e280d3f92c294caea5018f6",
-  "fingerprint": "0489c3bafe04d133ca1bf236f5616edddefca95d0c27810fdc122b151d709a12",
+  "base": "59a1e8aec190482366b69c7cd3a0ac11226e4f7d",
+  "fingerprint": "578e9712cf7b2f8222025d55104ac8670bf225f6cf791373b61c619bac7dd954",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Bellin assigned guide, passport and owner data review after v554. Preserve auth, cache inventory, bulk unread behaviour and all staff/customer messaging. No backend, eligibility or account changes.",
+  "scopeEvidence": "Confirmation-sent copy plus font hierarchy on the existing confirmation-sent and verified pages. No handlers, callback links or logic, tokens, data, Billing or Bellin pilot changes. Cache and immutable shell release tags advance to v556. Keep mandatory CI.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
-    "snapshotSha": "7c182c6402d7d174bd93462434f785397fa714bf",
+    "snapshotSha": "59a1e8aec190482366b69c7cd3a0ac11226e4f7d",
     "route": "no_route",
-    "fallbackReason": "CHV-MESSAGES snapshot d26c347 predates the shared v554 auth release. Use current canonical onboarding notes and QA contracts from main.",
+    "fallbackReason": "Preserve approved v554 theme/locale/verification contracts; exact v555 production tree reconstructed from authenticated Git blobs.",
     "applied": [
       {
-        "reference": "APP-01, QA-SCOPE-01 and 07-PWA-ucty-onboarding-a-prava #844",
-        "decision": "Reuse the gated passport, dog save, photo consent, slider, scanner and booking barrier. Preserve the v554 auth assets and original chat without experimental receipts."
+        "reference": "APP-01 / QA-SCOPE-01 / v554 common auth release",
+        "decision": "Reuse the existing local translation system and confirmation-sent node; test copy without actual emails or signup writes."
       }
     ]
   },
@@ -130,24 +130,8 @@
     {
       "path": "tests/customer-auth-glass-v386-browser.cjs",
       "digest": "df491da06df22d08953b0275e70ed301a48703473d7563e6fff1d85d99c66c6d",
-      "status": "updated",
-      "evidence": "Historical live liquid layer and old paw wallpaper assert retired presentation; require the approved static gradient/paw card and no glass engine while keeping keyboard, remembered values, validation, password recovery, narrow scrolling, low-transparency and no app-dock tests.",
-      "approvedContract": "Marek approved variant A for all customer accounts, a dedicated post-registration state, an unchanged Auth callback in brand design, and no global paw-ring loader during photo upload.",
-      "securityPreserved": true,
-      "assertions": [
-        {
-          "scenario": "Auth card rendering keeps native inputs and avoids expensive backdrop sampling",
-          "before": "Prior expectations for the superseded layout or locator.",
-          "after": "Historical live liquid layer and old paw wallpaper assert retired presentation; require the approved static gradient/paw card and no glass engine while keeping keyboard, remembered values, validation, password recovery, narrow scrolling, low-transparency and no app-dock tests."
-        }
-      ],
-      "retained": [
-        "Original data, denial/verification boundaries, passwords, locale, upload ownership/security, and required CI remain unchanged."
-      ],
-      "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Existing local browser fixtures use synthetic data and mocked transport. No production mail, registration or upload."
-      }
+      "status": "current",
+      "evidence": "Byte-identical existing test; mandatory suite and prior assertions stay intact."
     },
     {
       "path": "tests/customer-auth-recovery-v418.cjs",
@@ -158,32 +142,14 @@
     {
       "path": "tests/customer-auth-v418-browser.cjs",
       "digest": "a75cf233eda71f8f99ed0b1d35a1545f0afc7e4d8b8bf82bb54b4050fe4170bc",
-      "status": "updated",
-      "evidence": "Assert distinctive exact SPA registration and original startup paths, centered copy, picture fit and stability, unchanged startup safe motion and dots and visible scroll-to-submit. Keep real login remember flow, SK/EN, validate/password-eye, normalized email and resend cooldown.",
-      "approvedContract": "Marek approved variant A for all customer accounts, a dedicated post-registration state, an unchanged Auth callback in brand design, and no global paw-ring loader during photo upload.",
-      "securityPreserved": true,
-      "assertions": [
-        {
-          "scenario": "Same portrait and centered curved speech on registration, continued distinct winter start",
-          "before": "Prior expectations for the superseded layout or locator.",
-          "after": "Assert distinctive exact SPA registration and original startup paths, centered copy, picture fit and stability, unchanged startup safe motion and dots and visible scroll-to-submit. Keep real login remember flow, SK/EN, validate/password-eye, normalized email and resend cooldown."
-        }
-      ],
-      "retained": [
-        "Original data, denial/verification boundaries, passwords, locale, upload ownership/security, and required CI remain unchanged."
-      ],
-      "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Existing local browser fixtures use synthetic data and mocked transport. No production mail, registration or upload."
-      }
+      "status": "current",
+      "evidence": "Byte-identical existing test; mandatory suite and prior assertions stay intact."
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
       "digest": "2bbc3ae1418bb6a659de2f3a30e506858d3259d45494ae6b4108b89666690a29",
-      "status": "updated",
-      "evidence": "Check pilot geometry and review labels, plus visible v554 login and signup via showSignup after the signed-out intro. Preserve offline, recovery, pending, reduced motion and missing design checks.",
-      "securityPreserved": true,
-      "approvedContract": "v555 Bellin post-assignment guide and explicit owner data review on v554"
+      "status": "current",
+      "evidence": "Byte-identical existing test; mandatory suite and prior assertions stay intact."
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
@@ -278,24 +244,8 @@
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
       "digest": "e4a7118fc8e4fad9e21775d52733048f740c51fa83fb7db971dfb06fc10243b9",
-      "status": "updated",
-      "evidence": "Verify original dark body and contrast, remember/recovery row alignment, visible register action and readable auth switch. Dark app surfaces/browser test cases are unchanged.",
-      "approvedContract": "Marek approved variant A for all customer accounts, a dedicated post-registration state, an unchanged Auth callback in brand design, and no global paw-ring loader during photo upload.",
-      "securityPreserved": true,
-      "assertions": [
-        {
-          "scenario": "Signed-out account selector is visible in dark mode",
-          "before": "Prior expectations for the superseded layout or locator.",
-          "after": "Verify original dark body and contrast, remember/recovery row alignment, visible register action and readable auth switch. Dark app surfaces/browser test cases are unchanged."
-        }
-      ],
-      "retained": [
-        "Original data, denial/verification boundaries, passwords, locale, upload ownership/security, and required CI remain unchanged."
-      ],
-      "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Existing local browser fixtures use synthetic data and mocked transport. No production mail, registration or upload."
-      }
+      "status": "current",
+      "evidence": "Byte-identical existing test; mandatory suite and prior assertions stay intact."
     },
     {
       "path": "tests/customer-liquid-v3.cjs",
@@ -318,24 +268,8 @@
     {
       "path": "tests/customer-locale-v409.cjs",
       "digest": "afca364d2439e11c3d09d018dd27e913290f48d85b00047018c26d1433242cf5",
-      "status": "updated",
-      "evidence": "Require no auth renderer on either platform, unchanged dock and dog profile renderer inventory, explicit static approved theme source, and the original source checks for locale with no fetch, no remount and no unauthorized mutation.",
-      "approvedContract": "Marek approved variant A for all customer accounts, a dedicated post-registration state, an unchanged Auth callback in brand design, and no global paw-ring loader during photo upload.",
-      "securityPreserved": true,
-      "assertions": [
-        {
-          "scenario": "Static approved auth card with unchanged signed-in rendering rules",
-          "before": "Prior expectations for the superseded layout or locator.",
-          "after": "Require no auth renderer on either platform, unchanged dock and dog profile renderer inventory, explicit static approved theme source, and the original source checks for locale with no fetch, no remount and no unauthorized mutation."
-        }
-      ],
-      "retained": [
-        "Original data, denial/verification boundaries, passwords, locale, upload ownership/security, and required CI remain unchanged."
-      ],
-      "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Existing local browser fixtures use synthetic data and mocked transport. No production mail, registration or upload."
-      }
+      "status": "current",
+      "evidence": "Byte-identical existing test; mandatory suite and prior assertions stay intact."
     },
     {
       "path": "tests/customer-magnetic-board-v362.cjs",
@@ -346,24 +280,8 @@
     {
       "path": "tests/customer-mobile-v393-browser.cjs",
       "digest": "75c69d84ca05fbc6451c34dc4111add3a7b357ca637e43f63499417c12b872be",
-      "status": "updated",
-      "evidence": "Verify compact original mark, exact vertical order and signup viewport fit rather than obsolete header placement. Preserve calendar selection, booking dock, responsive form/keyboard and no horizontal overflow.",
-      "approvedContract": "Marek approved variant A for all customer accounts, a dedicated post-registration state, an unchanged Auth callback in brand design, and no global paw-ring loader during photo upload.",
-      "securityPreserved": true,
-      "assertions": [
-        {
-          "scenario": "Approved Aria → title → form and original mark in footer",
-          "before": "Prior expectations for the superseded layout or locator.",
-          "after": "Verify compact original mark, exact vertical order and signup viewport fit rather than obsolete header placement. Preserve calendar selection, booking dock, responsive form/keyboard and no horizontal overflow."
-        }
-      ],
-      "retained": [
-        "Original data, denial/verification boundaries, passwords, locale, upload ownership/security, and required CI remain unchanged."
-      ],
-      "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Existing local browser fixtures use synthetic data and mocked transport. No production mail, registration or upload."
-      }
+      "status": "current",
+      "evidence": "Byte-identical existing test; mandatory suite and prior assertions stay intact."
     },
     {
       "path": "tests/customer-mobile-v393.cjs",
@@ -392,10 +310,8 @@
     {
       "path": "tests/customer-passport-single-vaccine-browser.mjs",
       "digest": "049f8aecef4d8ad5d1a09a128e664cdcf7c8b2e25397953a2ad31aea1dfe421d",
-      "status": "updated",
-      "evidence": "Require data review and keep the isolated upload, pending, admin review and replay assertions.",
-      "securityPreserved": true,
-      "approvedContract": "v555 Bellin post-assignment guide and explicit owner data review on v554"
+      "status": "current",
+      "evidence": "Byte-identical existing test; mandatory suite and prior assertions stay intact."
     },
     {
       "path": "tests/customer-polish-v396-browser.cjs",
@@ -573,47 +489,17 @@
     },
     {
       "path": "tests/customer-welcome-v403-browser.cjs",
-      "digest": "4cc4cc59d95ff98238270a77eab046b97663448b8b76546411ac55cf67317ce0",
+      "digest": "5d6f80defe4f5cfb0dbae7729ffc0f2fe9f3b4e078e2e2ae5bad117010d48af6",
       "status": "updated",
-      "evidence": "Validate active larger mode, original logo, SK/EN, no implicit auth request, retained inputs and drafts, edge back, password mismatch blocks transport, normalized signup payload, explicit resend throttling, email expiry and no token persistence, synthetic slow failed photo and successful retry, recovery unchanged.",
-      "approvedContract": "Marek approved variant A for all customer accounts, a dedicated post-registration state, an unchanged Auth callback in brand design, and no global paw-ring loader during photo upload.",
+      "approvedContract": "Marek asked to separate the return/sign-in sentence and make the spam/resend hint secondary on the current confirmation-sent screen, and improve heading-to-body hierarchy after confirmation without adding a CTA.",
       "securityPreserved": true,
-      "assertions": [
-        {
-          "scenario": "Direct sign-in, two-mode switch, safe account activation and in-place upload",
-          "before": "Prior expectations for the superseded layout or locator.",
-          "after": "Validate active larger mode, original logo, SK/EN, no implicit auth request, retained inputs and drafts, edge back, password mismatch blocks transport, normalized signup payload, explicit resend throttling, email expiry and no token persistence, synthetic slow failed photo and successful retry, recovery unchanged."
-        }
-      ],
-      "retained": [
-        "Original data, denial/verification boundaries, passwords, locale, upload ownership/security, and required CI remain unchanged."
-      ],
-      "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Existing local browser fixtures use synthetic data and mocked transport. No production mail, registration or upload."
-      }
+      "evidence": "Synthetic signup advances to the real confirmation-sent markup; check both language copies and separate lines/helper sizing at 320, 390 and 430. Verified callback typography is checked at 320/390 in SK/EN; existing resend cooldown, verified status, expired-link and recovery assertions remain intact, without new callback actions."
     },
     {
       "path": "tests/loading-motion-v317.cjs",
       "digest": "09b3d5ad76d9a2ca7420c5cfcd794a18fb0475544cff2642130bd7a8c61483c5",
-      "status": "updated",
-      "evidence": "Keep registration unaffected by boot portrait animation and its existing motion requirements.",
-      "approvedContract": "Marek approved variant A for all customer accounts, a dedicated post-registration state, an unchanged Auth callback in brand design, and no global paw-ring loader during photo upload.",
-      "securityPreserved": true,
-      "assertions": [
-        {
-          "scenario": "Use current visible signup portrait selector when checking startup isolation",
-          "before": "Prior expectations for the superseded layout or locator.",
-          "after": "Keep registration unaffected by boot portrait animation and its existing motion requirements."
-        }
-      ],
-      "retained": [
-        "Original data, denial/verification boundaries, passwords, locale, upload ownership/security, and required CI remain unchanged."
-      ],
-      "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Existing local browser fixtures use synthetic data and mocked transport. No production mail, registration or upload."
-      }
+      "status": "current",
+      "evidence": "Byte-identical existing test; mandatory suite and prior assertions stay intact."
     },
     {
       "path": "tests/reservation-taxi-v327.mjs",
@@ -684,10 +570,8 @@
     {
       "path": "tests/customer-passport-extras-browser.cjs",
       "digest": "1f05d98c9d61e30fc677f841b5bea21c4c56101abc1f56f5bd4307a619778935",
-      "status": "updated",
-      "evidence": "Exercise the assignment prompt, slow and failed image geometry, save, deferral, booking gate and existing optional features.",
-      "securityPreserved": true,
-      "approvedContract": "v555 Bellin post-assignment guide and explicit owner data review on v554"
+      "status": "current",
+      "evidence": "Byte-identical existing test; mandatory suite and prior assertions stay intact."
     },
     {
       "path": "tests/customer-passport-chip-scanner-browser.cjs",

@@ -42,6 +42,10 @@ html #authView :is(button,input):focus-visible,.auth-stage-v554 button:focus-vis
 .auth-confirm-v554{text-align:center;color:#503148}
 .auth-confirm-v554 h1,.email-confirmation-card h1{font-size:21px;line-height:1.22;color:var(--auth-ink-v554);margin:5px 0}
 .auth-confirm-v554 p,.email-confirmation-card p{margin:0;line-height:1.5}
+#authView #signupConfirmV554 p.auth-confirm-help-v554{margin-inline:auto;max-inline-size:37ch;font-size:.875em;color:#674c5c}
+#authView #signupConfirmV554 h1,.email-confirmation-page #confirmationTitle{font-weight:800}
+#authView #signupConfirmV554 p:not(#signupConfirmAddressV554),.email-confirmation-page #confirmationMessage{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-weight:400}
+.email-confirmation-page #confirmationMessage{margin-block-start:12px;font-size:16px}
 #signupConfirmAddressV554{padding:8px;background:#f4e8f0;border-radius:10px;font-weight:800;overflow-wrap:anywhere}
 html #authView #signupResendV554{min-height:44px;color:#873615!important;background:transparent!important;border:1px solid #c85a20!important;border-radius:12px;font-weight:800}
 html #authView #signupBackV554{min-height:44px;color:var(--auth-plum-v554)!important}
