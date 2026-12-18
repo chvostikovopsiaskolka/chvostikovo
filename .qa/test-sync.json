@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "06a83e81ff465e8a9151c3267febf02528601f75",
-  "fingerprint": "7fccc9321bdff0e04aba4217ebf22f50e407e4b5110f03b508e227b4d1c5620a",
+  "fingerprint": "d3c96a6e8eacea0725362970d11411b7aa4708c3ab96559c8c0f4ddabbe3c1f4",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Login/registration visual-only follow-up on approved interaction. No production mutation, sign-in logic, native status-bar meta, receipt, data access, Bellin scope, or permissions changes. Keep required QA; all other source changes are version tags.",
@@ -143,7 +143,7 @@
       "path": "tests/customer-auth-v418-browser.cjs",
       "digest": "17bf8d78d910db0f53b352e1a5f95cec0ce93f47316f65e8311597d76e1ba857",
       "status": "updated",
-      "evidence": "Chromium and WebKit 320/390 SK/EN light/dark exercise real controls, accessible dimensions, exact previous logo asset, active state and non-prefilled/no-send synthetic fixture. Original authentication and recovery behaviors are not changed.",
+      "evidence": "Chromium and WebKit 320/390 SK/EN light/dark exercise real controls, accessible dimensions, exact previous logo asset, active state and synthetic fixture. Original authentication and recovery behaviors are not changed.",
       "approvedContract": "Marek requests compact locale, plain login resend, unsubtitled brand and active-only account switch.",
       "securityPreserved": true,
       "retained": [
@@ -248,9 +248,14 @@
     },
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
-      "digest": "e4a7118fc8e4fad9e21775d52733048f740c51fa83fb7db971dfb06fc10243b9",
-      "status": "current",
-      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
+      "digest": "0df0ab81940706497b4d2d9fb6519fd2d91ddff94b7aceca5084bd94be36f48a",
+      "status": "updated",
+      "evidence": "Preserve 4.5:1 dark auth contrast. The now-transparent inactive action is checked against nine pixels of the actual gradient behind the label in the existing browser suite; privacy stays checked against the original card background.",
+      "approvedContract": "Marek requests compact locale, plain login resend, unsubtitled brand and active-only account switch.",
+      "securityPreserved": true,
+      "retained": [
+        "Original first launch, signup, locale switch, remember login and manual-only resend regressions."
+      ]
     },
     {
       "path": "tests/customer-liquid-v3.cjs",
