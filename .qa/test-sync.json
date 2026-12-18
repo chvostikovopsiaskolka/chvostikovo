@@ -581,7 +581,7 @@
     },
     {
       "path": "tests/fixtures/chip-scanner-synthetic-v1.png",
-      "digest": "f8c1b7358665fa5569cacab58df508db105a4f5051e2eaebca0021282b7f1fb9",
+      "digest": "0012777e96547d7fd5e1c8f00fc9797c9dd141bfbace84826dbf5beb42e92ba9",
       "status": "current",
       "evidence": "Byte-identical existing test; mandatory suite and prior assertions stay intact."
     },
