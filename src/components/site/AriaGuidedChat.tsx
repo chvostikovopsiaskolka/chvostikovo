@@ -1,3 +1,4 @@
+import { ariaPortraitSources } from "@/lib/public-responsive-images";
 import { PUBLIC_ARIA_GREETING, ARIA_QUESTION_LABELS } from "@/content/aria-question-labels";
 import { PAID_ARIA_GREETING } from "@/content/site";
 import { DAYCARE_VISIT_HOURS_SK, FIRST_VISIT_STEPS_SK } from "@/content/site";
@@ -384,7 +385,7 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
           (dockless ? "bottom-[max(8px,env(safe-area-inset-bottom))] h-[min(94dvh,800px)]" :
             "bottom-[max(70px,calc(env(safe-area-inset-bottom)+60px))] h-[min(81dvh,720px)]")}>
         <header data-aria-chat-header className="flex shrink-0 items-center gap-3 border-b border-white/60 bg-white/45 backdrop-blur-2xl px-4 py-3 pr-12">
-          <img src={portraitSrc} alt="" width={48} height={48} className="size-12 shrink-0 object-contain drop-shadow-sm" />
+          <img {...ariaPortraitSources(portraitSrc, "48px")} alt="" width={48} height={48} className="size-12 shrink-0 object-contain drop-shadow-sm" />
           <div className="min-w-0">
             <DialogTitle data-aria-chat-title tabIndex={-1} className="outline-none font-display text-base font-extrabold text-forest sm:text-lg">{t("Aria z Chvostíkova", "Aria from Chvostíkovo")}</DialogTitle>
             {(dockless || home) && <p data-aria-chat-status title={t("Automatická sprievodkyňa", "Automated guide")} className="mt-0.5 flex items-center gap-1.5 text-xs font-medium text-forest/80">
@@ -396,7 +397,7 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
         <div ref={scrollRef} role="log" aria-label={t("Konverzácia s Ariou", "Conversation with Aria")} aria-live="polite"
           data-aria-chat-history className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain [overflow-anchor:none] bg-[linear-gradient(145deg,rgba(255,240,213,.68),rgba(247,233,241,.55),rgba(237,248,240,.7))] backdrop-blur-xl px-3 py-4 sm:px-5">
           <div className="flex items-end gap-2">
-            <img src={portraitSrc} alt="" width={36} height={36} className="size-9 shrink-0 object-contain" />
+            <img {...ariaPortraitSources(portraitSrc, "36px")} alt="" width={36} height={36} className="size-9 shrink-0 object-contain" />
             <div data-aria-intro-bubble data-aria-public-intro={publicPanel || undefined} id={chatId + "-intro"} className="max-w-[87%] rounded-[20px_20px_20px_6px] bg-white px-3 py-3 text-[13px] leading-relaxed text-[#26322b] shadow-sm sm:text-sm">
               <span className="sr-only">{introText}</span>
               <span aria-hidden="true">{introComposing ? <span data-aria-intro-composing className="inline-flex items-center gap-1"><span className={dockless && !publicPanel ? "aria-composing-dot size-1.5 rounded-full bg-[#9e336f]" : "size-1.5 motion-safe:animate-bounce rounded-full bg-[#9e336f]"} /><span className={dockless && !publicPanel ? "aria-composing-dot size-1.5 rounded-full bg-[#9e336f] [animation-delay:160ms]" : "size-1.5 motion-safe:animate-bounce rounded-full bg-[#9e336f] [animation-delay:120ms]"} /><span className={dockless && !publicPanel ? "aria-composing-dot size-1.5 rounded-full bg-[#9e336f] [animation-delay:320ms]" : "size-1.5 motion-safe:animate-bounce rounded-full bg-[#9e336f] [animation-delay:240ms]"} /></span> : dockless && !compactGreeting && !home ? renderChatText("Ahoj, volám sa **Aria.** **Čo ťa zaujíma o našej škôlke?**", introLength) : introText.slice(0, introLength)}</span>
@@ -466,7 +467,7 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
             return (
               <div key={message.id} data-aria-chat-turn={message.side} data-aria-chat-message-id={message.id}
                 className={"flex items-end gap-2 " + (message.side === "person" ? "justify-end" : "")}>
-                {message.side === "aria" && <img src={portraitSrc} alt="" width={36} height={36} className="size-9 shrink-0 object-contain" />}
+                {message.side === "aria" && <img {...ariaPortraitSources(portraitSrc, "36px")} alt="" width={36} height={36} className="size-9 shrink-0 object-contain" />}
                 <div data-aria-turn-bubble data-aria-typing={isTyping ? "true" : undefined}
                   className={"whitespace-pre-line px-3 py-3 text-[13px] leading-relaxed shadow-sm sm:text-sm " +
                     (message.questionId === "requirements" ? "min-w-0 w-[calc(100%-44px)] max-w-[calc(100%-44px)] " : "max-w-[85%] ") +

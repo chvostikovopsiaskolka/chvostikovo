@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, type MouseEvent } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import * as Popover from "@radix-ui/react-popover";
 import { ArrowUp, Dog, Facebook, FilePenLine, Heart, House, Instagram, MapPin, Menu, MessageCircle, Package, Phone, ShieldCheck, Star, Tag, Users, X } from "lucide-react";
-import logo from "@/assets/logo.png";
+import { publicRasterLogoSources } from "@/lib/public-responsive-images";
 import sidebarLogo from "@/assets/logo-home-sidebar.svg";
 import { ChvostikovoPaw } from "./ChvostikovoPaw";
 import { PHONE_PRETTY, PHONE, INSTAGRAM, FACEBOOK, MAP_LINK } from "@/content/site";
@@ -479,7 +479,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
           data-true-home-dock={useMainNavigation || undefined} data-desktop-home-dock data-desktop-floating="true" data-hydrated={hydrated ? "true" : "false"}
           aria-label={english ? "Main navigation" : "Hlavná navigácia"}>
           <div className="mobile-dock-bar">
-            <img data-desktop-dock-logo src={logo} alt="Chvostíkovo" width={108} height={26} />
+            <img data-desktop-dock-logo {...publicRasterLogoSources} alt="Chvostíkovo" width={108} height={26} />
             {subpage ? <>
               {subpage.sections.slice(0,4).map(({id,label},i)=>item(id,label,[Dog,Users,Tag,MessageCircle][i]!))}
               <a href={mainHref} className="mobile-dock-item" data-subpage-main onClick={event => go(event,mainHref)}><House size={18} aria-hidden="true"/><span>{english ? "Main website" : "Hlavná stránka"}</span></a>
@@ -589,7 +589,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
             <ArrowUp aria-hidden="true" size={21} strokeWidth={2.1} />
           </button>}
         <div className="mobile-dock-bar">
-          {desktopHome && homeDock && <img data-desktop-dock-logo src={logo} alt="Chvostíkovo" className="hidden lg:block" />}
+          {desktopHome && homeDock && <img data-desktop-dock-logo {...publicRasterLogoSources} alt="Chvostíkovo" className="hidden lg:block" />}
           {homeDock && <div className="mobile-dock-compact-menu" data-home-menu>
             <div className="mobile-dock-compact-links">
               {homeMenuEntries.map(({href,label,icon:Icon,...entry}) => <a key={href} href={href} data-desktop-only-shortcut={"desktopOnly" in entry ? true : undefined} data-mobile-only-shortcut={"mobileOnly" in entry ? true : undefined} aria-current={activeSection && href.endsWith("#" + activeSection) ? "location" : undefined} onClick={event => go(event, href)}><Icon size={17} strokeWidth={1.9} aria-hidden="true" /><span>{label}</span></a>)}
@@ -704,7 +704,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
                   </a>
                 </div>
                 <a href={homePath} aria-label="Chvostíkovo" className="mobile-dock-menu-logo" onClick={() => { void trackCookielessInteraction("nav_click", "mobile_menu_" + variant + "_top", language); }}>
-                  <img src={logo} alt="Chvostíkovo" />
+                  <img {...publicRasterLogoSources} alt="Chvostíkovo" />
                 </a>
               </DialogPrimitive.Content>
             </DialogPrimitive.Portal>

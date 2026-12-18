@@ -4115,12 +4115,35 @@ async function assertPaidInterestModal(browser,engine){
 // Check the owner-approved lossless portrait on both paid surfaces, not just
 // a filename which also matched the earlier color grade. No cross-origin reads.
 async function assertApprovedPaidAriaPortrait(page, picture) {
-  const servedUrl=new URL(await picture.evaluate(img=>img.currentSrc));
-  if(servedUrl.origin!==new URL(page.url()).origin||!/\/assets\/aria-fluffy-head-[^/]+\.webp$/.test(servedUrl.pathname))
-    throw Error('Approved portrait must be a same-origin paid Aria WebP');
-  const response=await page.request.get(servedUrl.href);
-  if(!response.ok()||createHash('sha256').update(await response.body()).digest('hex')!=='3d66c2dbf72203c4ff71c5d0723b5cbe796931edb1fdc40aa5ade8d2e03f2da8')
-    throw Error('Served portrait is not the latest owner-approved lossless paid Aria asset');
+  const originalHash='3d66c2dbf72203c4ff71c5d0723b5cbe796931edb1fdc40aa5ade8d2e03f2da8';
+  const variants={
+    240:'f0c9d5cc8b9d9f94be101c19432111a6ae5171334a54fa3fe174bac7cdcea3d0',
+    360:'5ea4c9acfeb15ab994befc91f42dcfc708edbc316eab843e6eb0c118cf48c965',
+    480:'4453358bc5ff650a2a9e87ef5f6a914551e40d74ff883eb266deacb8bf631760',
+    1024:originalHash,
+  };
+  const asset=await picture.evaluate(async img=>{
+    const rendered=new Image();
+    rendered.src=img.currentSrc;
+    await rendered.decode();
+    return {original:img.src,selected:img.currentSrc,rawWidth:rendered.naturalWidth,rawHeight:rendered.naturalHeight,
+      minimumWidth:Math.min(1024,Math.ceil(img.getBoundingClientRect().width*devicePixelRatio))};
+  });
+  const origin=new URL(page.url()).origin;
+  const original=new URL(asset.original),selected=new URL(asset.selected);
+  if(original.origin!==origin||selected.origin!==origin||
+     !/^\/assets\/aria-fluffy-head-[^/]+\.webp$/.test(original.pathname)||
+     !/^\/assets\/aria-fluffy-head-(?:(?:240|360|480)w-)?[^/]+\.webp$/.test(selected.pathname)||
+     asset.rawWidth<asset.minimumWidth||Math.abs(asset.rawHeight-Math.round(asset.rawWidth*893/1024))>1)
+    throw Error('Approved portrait or its pixel density changed: '+JSON.stringify(asset));
+  const expectedSelected=variants[asset.rawWidth];
+  const check=async (url,expected)=>{
+    const response=await page.request.get(url.href);
+    return response.ok()&&createHash('sha256').update(await response.body()).digest('hex')===expected;
+  };
+  if(!expectedSelected||!await check(original,originalHash)||
+     (asset.original!==asset.selected&&!await check(selected,expectedSelected)))
+    throw Error('Served portrait is not the approved original or its verified lossless resized derivative');
 }
 
 async function assertTestAriaStatic(browser, engine) {
@@ -4150,7 +4173,7 @@ async function assertTestAriaStatic(browser, engine) {
         if(!testRoute&&width===390)await assertApprovedPaidAriaPortrait(page,portrait);
         const initial=await guide.evaluate((el,expected)=>{
           const img=el.querySelector('[data-aria-chat-trigger] img'),head=img.closest('button').getBoundingClientRect(),bubble=el.querySelector('[data-aria-speech]').getBoundingClientRect();
-          return {asset:img.src.includes(expected),size:expected==='aria-fluffy-head-'?img.naturalWidth>=1024&&img.naturalHeight>=850:img.naturalWidth>=400&&img.naturalHeight>=400,head:[head.x,head.y,head.width,head.height],guideBottom:parseFloat(getComputedStyle(el).bottom),inside:head.left>=-1&&head.right<=innerWidth+1&&bubble.left>=-1&&bubble.right<=innerWidth+1,
+          return {asset:img.src.includes(expected),size:expected==='aria-fluffy-head-'?img.naturalWidth>=head.width&&img.naturalHeight>=head.height*0.85:img.naturalWidth>=400&&img.naturalHeight>=400,head:[head.x,head.y,head.width,head.height],guideBottom:parseFloat(getComputedStyle(el).bottom),inside:head.left>=-1&&head.right<=innerWidth+1&&bubble.left>=-1&&bubble.right<=innerWidth+1,
             choices:[...el.querySelectorAll('[data-aria-bubble-question]')].filter(e=>e.getClientRects().length).map(e=>e.textContent.trim()),greeting:el.querySelector('[data-aria-bubble-greeting]')?.textContent.trim()??''};
         },expectedAsset);
         if(!initial.asset||!initial.size||!initial.inside||!(testRoute?initial.greeting.startsWith('Ahoj, volám sa Aria.'):initial.greeting==='Ahoj, som Aria. Máš otázku o škôlke?')||JSON.stringify(initial.choices)!==JSON.stringify(testRoute?['Koľko stojí deň v škôlke?','Čo musí môj psík spĺňať?']:[]))throw Error('Static Aria welcome/portrait '+pathname+' '+JSON.stringify(initial));
@@ -5549,6 +5572,16 @@ async function assertReviewCandidate(browser,engine){
                   const reviewCard=reviews.querySelector('[data-review-card]:not([data-review-loop-copy] *)'),track=reviews.querySelector('[data-gesture-track="reviews"]');
                   return {paidHero:true,floatingDockBottomOffset:dockOffset,checks:{
                     photoAssets:images[0]?.getAttribute('src')?.includes('lead-hero-user-1')&&images[1]?.getAttribute('src')?.includes('lead-hero-user-2')&&images.every(img=>!!img.alt.trim()&&img.complete&&img.naturalWidth>0),
+                    responsivePhotoSources:images.every((img,index)=>{
+                      const selected=new URL(img.currentSrc,location.href);
+                      const source=img.getAttribute('srcset')?.split(',').map(part=>part.trim().split(/\s+/)).find(([url])=>new URL(url,location.href).href===selected.href);
+                      const fullWidth=index===0?1021:959;
+                      const rawWidth=Number(source?.[1]?.replace(/w$/,''));
+                      return selected.origin===location.origin&&selected.pathname.includes('lead-hero-user-'+(index+1)+'-')&&
+                        rawWidth>=Math.min(fullWidth,Math.ceil(Math.max(rects[index].width,rects[index].height*fullWidth/1280)*devicePixelRatio))&&
+                        img.getAttribute('width')===String(fullWidth)&&img.getAttribute('height')==='1280'&&getComputedStyle(img).objectFit==='cover'&&
+                        (index!==0||img.getAttribute('fetchpriority')==='high');
+                    }),
                     minimalCopy:!hero.querySelector('[data-aria-hero-description],[data-aria-hero-dogs]'),
                     order:b.top>=t.bottom+8&&f.top>=b.bottom+8&&c.top>=f.bottom+8&&v.top>=c.bottom+8,
                     paired:Math.abs(rects[0].top-rects[1].top)<=2&&Math.abs(rects[0].width-rects[1].width)<=2&&rects[0].right<=rects[1].left&&rects.every(r=>r.left>=0&&r.right<=innerWidth+1&&r.height>=110),
@@ -6885,8 +6918,6 @@ async function assertReviewCandidate(browser,engine){
             const aria = page.locator('[data-aria-guide]');
             const approvedHead = aria.locator('[data-aria-chat-trigger] img');
             await approvedHead.evaluate(img=>img.decode());
-            if(!await approvedHead.evaluate(img=>img.src.includes('aria-fluffy-head-')&&img.naturalWidth>=1024&&img.naturalHeight>=850))
-              throw new Error('Puppy chatbot must use the approved high-resolution head-only portrait');
             await assertApprovedPaidAriaPortrait(page,approvedHead);
             const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
             const robots = await page.locator('meta[name="robots"]').getAttribute('content');

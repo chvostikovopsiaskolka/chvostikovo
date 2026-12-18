@@ -10,7 +10,7 @@ import { ARIA_HEAD_DATA_URI } from "@/assets/aria-assistant-head";
 // Keep the chat chunk cached; preload on LEAD for an immediate first open.
 const loadAriaChat = () => import("./AriaGuidedChat").then((module) => ({ default: module.AriaGuidedChat }));
 const AriaGuidedChat = lazy(loadAriaChat);
-import brandWordmark from "@/assets/logo.png";
+import { publicRasterLogoSources, ariaPortraitSources } from "@/lib/public-responsive-images";
 import { DAYCARE_ELIGIBILITY_ANSWER } from "@/content/daycare-eligibility";
 import { FIRST_VISIT_ANSWER, PRICING } from "@/content/site";
 import { AdmissionVaccinationList, ARIA_PREVIEW_REQUIREMENTS, AriaHighlightedText } from "@/components/site/AriaPreviewText";
@@ -580,14 +580,14 @@ export function AriaLeadAssistant({
               <div className="flex min-w-0 items-center gap-2">
                 {panel === "menu" ? (
                   <>
-                    <img data-aria-menu-head src={portraitSrc} alt="" width={36} height={36} className="size-8 shrink-0 object-contain sm:size-9" />
+                    <img data-aria-menu-head {...ariaPortraitSources(portraitSrc, "36px")} alt="" width={36} height={36} className="size-8 shrink-0 object-contain sm:size-9" />
                     <h2 className="shrink-0 font-display text-[11px] font-bold min-[390px]:text-sm sm:text-base">Menu Chvostíkova</h2>
-                    <img data-aria-menu-logo src={brandWordmark} alt="Chvostíkovo" width={120} height={24}
+                    <img data-aria-menu-logo {...publicRasterLogoSources} alt="Chvostíkovo" width={120} height={24}
                       className="ml-1 h-4 w-auto max-w-[58px] min-w-0 object-contain min-[390px]:max-w-[82px] sm:max-w-[104px]" />
                   </>
                 ) : (
                   <>
-                    <img src={portraitSrc} alt="" width={48} height={48} className="size-11 shrink-0 object-contain drop-shadow-md" />
+                    <img {...ariaPortraitSources(portraitSrc, "48px")} alt="" width={48} height={48} className="size-11 shrink-0 object-contain drop-shadow-md" />
                     <h2 className="font-display text-base font-bold">
                       {panel === "pricing" ? "Cenník škôlky" : panel === "requirements" ? "Podmienky prijatia" : "Aria odpovedá"}
                     </h2>
@@ -830,7 +830,7 @@ export function AriaLeadAssistant({
             <button type="button" data-aria-chat-trigger aria-label="Porozprávať sa s Ariou" aria-haspopup="dialog" aria-expanded={chatOpen}
               disabled={launcherPending} onClick={() => openChat()} style={{ cursor: launcherPending ? "wait" : undefined, WebkitTapHighlightColor: "transparent", WebkitTouchCallout: "none", userSelect: "none" }}
               className="pointer-events-auto absolute bottom-[calc(100%+12px)] left-1 h-[92px] w-[92px] appearance-none rounded-full border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest sm:left-0 sm:h-[104px] sm:w-[104px]">
-              <img ref={portraitRef} src={portraitSrc} alt="Aria, psia pomocníčka" width={128} height={128}
+              <img ref={portraitRef} {...ariaPortraitSources(portraitSrc, "128px")} alt="Aria, psia pomocníčka" width={128} height={128}
                 className="pointer-events-none h-full w-full object-contain contrast-[1.07] saturate-[1.03] drop-shadow-[0_3px_5px_rgba(0,0,0,.25)]" />
               {unifiedLauncher && <AriaChatBadge />}
               {testMotion && <span aria-hidden="true" data-aria-approved-frame={motion.frame} style={{ backgroundPosition: `${motion.frame * 100 / 6}% 0` }} />}
@@ -839,11 +839,11 @@ export function AriaLeadAssistant({
             <button type="button" aria-label="Porozprávať sa s Ariou" aria-expanded={chatOpen}
               data-aria-chat-trigger onClick={() => openChat()} style={{ WebkitTapHighlightColor: "transparent", WebkitTouchCallout: "none", userSelect: "none" }}
               className={"aria-chat-portrait pointer-events-auto absolute bottom-[calc(100%+12px)] -right-1 h-[92px] w-[92px] max-w-none appearance-none rounded-full border-0 bg-transparent p-0 outline-none transition-none hover:bg-transparent active:bg-transparent focus:bg-transparent focus-visible:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest sm:bottom-[calc(100%+12px)] sm:right-0 sm:h-[104px] sm:w-[104px] " + (panel ? "z-0" : "z-30")}> 
-              <img ref={portraitRef} src={portraitSrc} alt="Aria, psia pomocníčka" width={128} height={128}
+              <img ref={portraitRef} {...ariaPortraitSources(portraitSrc, "128px")} alt="Aria, psia pomocníčka" width={128} height={128}
                 className="pointer-events-none h-full w-full object-contain contrast-[1.1] saturate-[1.05] drop-shadow-[0_3px_5px_rgba(0,0,0,.23)]" />
             </button>
           ) : (
-            <img ref={portraitRef} src={portraitSrc} alt="Aria, psia pomocníčka" width={128} height={128}
+            <img ref={portraitRef} {...ariaPortraitSources(portraitSrc, "128px")} alt="Aria, psia pomocníčka" width={128} height={128}
               className={portraitOnRight ? "pointer-events-none absolute bottom-[calc(100%+12px)] right-1 h-[92px] w-[92px] max-w-none object-contain contrast-[1.07] saturate-[1.03] drop-shadow-[0_3px_5px_rgba(0,0,0,.25)] sm:right-0 sm:h-[104px] sm:w-[104px]" : sectionNavigation ? "pointer-events-none absolute bottom-[calc(100%+12px)] left-1 h-[92px] w-[92px] max-w-none object-contain contrast-[1.07] saturate-[1.03] drop-shadow-[0_3px_5px_rgba(0,0,0,.25)] sm:left-0 sm:h-[104px] sm:w-[104px]" : "pointer-events-none absolute -bottom-1 -left-[86px] h-[84px] w-[84px] max-w-none object-contain contrast-[1.07] saturate-[1.03] drop-shadow-[0_3px_5px_rgba(0,0,0,.25)] sm:-left-[106px] sm:h-[99px] sm:w-[99px]"} />
           )}
           {!leadChat && <div data-aria-section-navigation={sectionNavigation || undefined} className="flex h-[52px] items-center gap-0.5">

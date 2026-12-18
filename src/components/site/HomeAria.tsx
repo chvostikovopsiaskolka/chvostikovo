@@ -1,3 +1,4 @@
+import { ariaPortraitSources } from "@/lib/public-responsive-images";
 import { PUBLIC_ARIA_GREETING } from "@/content/aria-question-labels";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { AriaChatQuestion } from "./AriaGuidedChat";
@@ -78,7 +79,7 @@ export function HomeAria({ language = "sk", trackingPrefix, usePublicPanel = lan
   return <>
     <div data-home-aria data-home-public-aria={usePublicPanel || undefined} data-home-aria-ready={hydrated || undefined} data-home-aria-scrolled={pastTop || undefined} data-home-aria-minimized={!open && (pastTop || chatDismissed) || undefined}>
       <button ref={trigger} className="home-aria-head" type="button" aria-label={en ? "Ask Aria" : "Opýtajte sa Arie"} aria-haspopup="dialog" aria-expanded={open} onPointerEnter={preload} onFocus={preload} onClick={event => show(event.currentTarget)}>
-        <img src={portrait} width="88" height="88" alt="" />
+        <img {...ariaPortraitSources(portrait, "128px")} width="88" height="88" alt="" />
         <AriaChatBadge />
       </button>
       <button className="home-aria-bubble home-aria-prompt" type="button" aria-haspopup="dialog" aria-expanded={open} onPointerEnter={preload} onFocus={preload} onClick={event => show(event.currentTarget)}>

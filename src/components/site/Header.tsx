@@ -1,7 +1,7 @@
 import { LanguageSwitch } from "./LanguageSwitch";
 import { useEffect, useState, type MouseEvent } from "react";
 import { ChevronDown, Menu, Package, Phone, X } from "lucide-react";
-import logo from "@/assets/logo.png";
+import { publicRasterLogoSources } from "@/lib/public-responsive-images";
 import { PHONE, PHONE_PRETTY, APPLICATION_TITLE, APPLICATION_SUBTITLE } from "@/content/site";
 import { FormDialog } from "./FormDialog";
 import { LongForm } from "./Forms";
@@ -149,7 +149,7 @@ export function Header({
       <header className="fixed inset-x-0 top-0 z-50 hidden px-2 pt-2.5 lg:block min-[390px]:px-3 min-[390px]:pt-3">
         <div className="relative mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-full bg-card/95 px-4 py-2.5 shadow-soft backdrop-blur-md min-[390px]:px-5 sm:px-6">
           <a href="/" className="shrink-0" aria-label="Chvostíkovo - domov">
-            <img src={logo} alt="Chvostíkovo – psia škôlka Košice" className="h-5 w-auto sm:h-6" />
+            <img {...publicRasterLogoSources} alt="Chvostíkovo – psia škôlka Košice" className="h-5 w-auto sm:h-6" />
           </a>
 
           <a
@@ -175,7 +175,7 @@ export function Header({
     <header className="fixed inset-x-0 top-0 z-50 hidden px-2 pt-2.5 lg:block min-[390px]:px-3 min-[390px]:pt-3">
       <div className="relative mx-auto flex max-w-6xl items-center justify-between gap-1 rounded-full bg-card/95 px-2.5 py-2 shadow-soft backdrop-blur-md min-[390px]:gap-1.5 min-[390px]:px-4 sm:gap-3 sm:px-6">
         <a href={logoHref} onClick={() => trackDesktopNav("top")} className="shrink-0">
-          <img src={logo} alt="Chvostíkovo – psia škôlka Košice" className="h-[17px] w-auto min-[390px]:h-5 sm:h-6" />
+          <img {...publicRasterLogoSources} alt="Chvostíkovo – psia škôlka Košice" className="h-[17px] w-auto min-[390px]:h-5 sm:h-6" />
         </a>
 
         <nav className="absolute left-[48%] hidden -translate-x-1/2 items-center gap-6 lg:flex">
