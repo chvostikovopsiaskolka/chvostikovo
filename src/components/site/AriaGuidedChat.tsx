@@ -44,7 +44,6 @@ const chatQuestions: AriaChatQuestion[] = [
       ".**\n" + DAYCARE_VISIT_HOURS_SK + "\n\n" +
       "Ak plánuješ pravidelné návštevy, odporúčame **10-vstupovú permanentku**, kde jeden vstup vychádza na **20 €/deň**. " +
       "Oproti jednorazovým vstupom tak **ušetríš 50 €**. Cena permanentky je **" + pricePass + "**.\n\n" +
-      "**Podmienkou kúpy permanentky je návšteva škôlky minimálne 2× týždenne.**\n\n" +
       "**Ak máš záujem o škôlku pre svojho psíka, vyplň nezáväzný formulár a moji rodičia sa ti ozvú späť.**",
   },
   {
@@ -75,7 +74,7 @@ const chatQuestions: AriaChatQuestion[] = [
   {
     id: "reservation",
     title: ARIA_QUESTION_LABELS.reservation,
-    answer: "Haf! 🐾 Áno, **miesto v škôlke je potrebné rezervovať vopred**, pretože máme obmedzenú kapacitu a chceme každému psíkovi zabezpečiť dostatok pozornosti.\n\nNaši škôlkari si rezervujú návštevy jednoducho cez **zákaznícku aplikáciu**, **do nedele 20:00** na nasledujúci týždeň.\n\nAk máš nepravidelný pracovný rozvrh, **vieme sa dohodnúť aj individuálne** podľa voľnej kapacity.\n\nAk k nám tvoj psík ešte nechodí, najprv spolu absolvujeme bezplatnú úvodnú návštevu.",
+    answer: "Haf! 🐾 Áno, **miesto v škôlke je potrebné rezervovať vopred**, pretože máme obmedzenú kapacitu a chceme každému psíkovi zabezpečiť dostatok pozornosti.\n\nNaši škôlkari si rezervujú návštevy cez **zákaznícku aplikáciu**, ideálne **do nedele 20:00** na nasledujúci týždeň.\n\nAk potrebuješ termín neskôr, ozvi sa nám. Podľa voľnej kapacity **vieme sa dohodnúť aj individuálne**.\n\nAk k nám tvoj psík ešte nechodí, najprv spolu absolvujeme bezplatnú úvodnú návštevu.",
   },
   {
     id: "location",
