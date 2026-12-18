@@ -1,14 +1,14 @@
 {
   "version": 2,
   "base": "3697aa61cd4319a1d4523bc4b3c61965f17542ca",
-  "fingerprint": "481c834b21ae03dd3857ce0c88b56f401df3a23fa75e6aae56e55fade9b60f86",
+  "fingerprint": "183d18add579fca305010813d182dcc48e72f44ac00ccf5e9ea65713ea8c5a13",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Changes span the shared public navigation of homepage, products, blog and articles. Retain the full mandatory browser, application, inquiry, content, SEO and tracking regressions.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
-    "snapshotSha": "1342284e105701b3ced5e4180dda028a12c87941",
+    "snapshotSha": "f9b06970a16fd29d0063bbaf9783c4cb76ea0687",
     "route": "no_route",
     "fallbackReason": "Use canonical QA contracts and the verified production navigation.",
     "applied": [
@@ -21,7 +21,7 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "7dd105b74923b49f9e9938bc9bc8b34fef2afe42f1392a100d2c290b448c8656",
+      "digest": "16d0034041b81ed4116b868f575db74b3e8e597d0ef113d4a2eb4f1b41cbcd2b",
       "status": "updated",
       "approvedContract": "Marek requested the same HOME mobile dock and three grouped desktop headings on products, details, blog and all articles.",
       "securityPreserved": true,
@@ -31,6 +31,11 @@
           "scenario": "Navigation consistency on articles and products",
           "before": "Header instantiated the shared dock in an old non-home mode, showing a central visit CTA and ungrouped sidebar.",
           "after": "Require the real shared primary menu, correct home anchors, no central visit CTA, grouped sidebar on desktop and a single visible nav per breakpoint."
+        },
+        {
+          "scenario": "Conditions geometry at the narrowest catalogue viewport",
+          "before": "The approved shared dock puts Conditions in the row, while an old locator waited for an entry in More.",
+          "after": "Require the real direct Conditions link at 320px with the same HOME target and enforce no wrap or overflow."
         }
       ],
       "retained": [
@@ -39,6 +44,28 @@
       "isolation": {
         "strategy": "fresh-context",
         "evidence": "Each engine uses a new browser context, only same-origin fixture GET/HEAD."
+      }
+    },
+    {
+      "path": "scripts/mobile-dock-contract.cjs",
+      "digest": "072cfbf9e42386d73fdf607f038eca5031665807174be357e73438e524e00cf2",
+      "status": "updated",
+      "approvedContract": "Move product and article chrome to the approved primary menu while retaining application and visit actions.",
+      "securityPreserved": true,
+      "evidence": "Static mobile contract passes on the exact candidate; old test expected the obsolete homepage flag.",
+      "assertions": [
+        {
+          "scenario": "Application and sidebar stay wired through shared navigation",
+          "before": "Asserted a removed homepage-only prop and a legacy application fallback.",
+          "after": "Require the actual shared Header and MobileDock call chain, same modal handlers, EN routing and active application action inside More."
+        }
+      ],
+      "retained": [
+        "Original local subpage and campaign contracts, form delegates, analytics, responsive and accessibility checks remain."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Deterministic source assertions in a fresh Node process."
       }
     },
     {

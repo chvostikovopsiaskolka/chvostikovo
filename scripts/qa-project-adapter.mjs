@@ -1,7 +1,7 @@
 // QA-SCOPE-01 v2: inventory mirrors this project's existing runner, no component names.
 import impact from './public-content-impact.cjs';
 import {createSourceAdapter} from './qa-source-graph.mjs';
-export const {approvedScopeVersion,scopeAccepted,reviewGroups,inventory,snapshot,selectedCommand,fullCommand}=createSourceAdapter({groups:{unit:/^scripts\/public-web-impact\.test\.cjs$/,browser:/^scripts\/check-web-runtime\.cjs$/},runner:["node","--test"],fallback:{"unit":["node","--test","scripts/public-web-impact.test.cjs"]}});
+export const {approvedScopeVersion,scopeAccepted,reviewGroups,inventory,snapshot,selectedCommand,fullCommand}=createSourceAdapter({groups:{unit:/^scripts\/(?:public-web-impact\.test|mobile-dock-contract)\.cjs$/,browser:/^scripts\/check-web-runtime\.cjs$/},runner:["node","--test"],fallback:{"unit":["node","--test","scripts/public-web-impact.test.cjs","scripts/mobile-dock-contract.cjs"]}});
 
 // Compare the runtime contract with the *candidate* layout, not the receipt text.
 // The normal browser and form suites still run; this performs no scope narrowing.

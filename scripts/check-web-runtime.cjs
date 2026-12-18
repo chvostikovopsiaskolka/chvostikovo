@@ -8719,15 +8719,14 @@ async function assertReviewCandidate(browser,engine){
               if (pageColors.meta !== 'only light' || !['only light', 'light only'].includes(pageColors.root)) {
                 throw new Error('Android Auto Dark Theme opt-out is missing: ' + JSON.stringify(pageColors));
               }
-              // The shared compact mobile dock now puts Conditions in More, including on the catalog.
+              // Conditions is now in the same 320px shared dock slot as HOME.
               await productPage.setViewportSize({ width: 320, height: 760 });
-              const conditionsMenu=await openCompactMenu(productPage);
-              const conditionsDock=conditionsMenu.getByRole('link',{name:'Podmienky',exact:true});
+              const conditionsDock=productPage.locator('.mobile-dock[data-true-home-dock]').getByRole('link',{name:'Podmienky',exact:true});
               const narrowItem=await conditionsDock.boundingBox();
-              if(!narrowItem||await conditionsDock.getAttribute('href')!=='/#podmienky'||narrowItem.x<0||narrowItem.x+narrowItem.width>321)
-                throw new Error('Narrow shared menu must expose the Conditions anchor with no overflow');
-              await conditionsMenu.getByRole('button',{name:'Zavrieť menu',exact:true}).click();
-              await conditionsMenu.waitFor({state:'hidden'});
+              const narrowLabel=await conditionsDock.locator('span').evaluate(el=>({width:el.clientWidth,scrollWidth:el.scrollWidth,whiteSpace:getComputedStyle(el).whiteSpace}));
+              if(!narrowItem||await conditionsDock.getAttribute('href')!=='/#podmienky'||narrowItem.x<0||narrowItem.x+narrowItem.width>321||
+                 narrowLabel.whiteSpace!=='nowrap'||narrowLabel.scrollWidth>narrowLabel.width+1)
+                throw new Error('Narrow shared dock must expose the Conditions anchor with no wrap or overflow');
               await productPage.setViewportSize({ width: 390, height: 844 });
               const actionRows=await catalog.locator('[data-product-actions]').evaluateAll(nodes=>
                 nodes.map(el=>{const r=el.getBoundingClientRect();return {top:r.top,bottom:r.bottom};}));
