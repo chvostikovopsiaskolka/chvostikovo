@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "3164ea3c48f5ef6a6e280d3f92c294caea5018f6",
-  "fingerprint": "969f9dab83d04b7ae1c029ac1e64eca7b3d7aa5e140a2c0d1c0f68f9819213fb",
+  "fingerprint": "0489c3bafe04d133ca1bf236f5616edddefca95d0c27810fdc122b151d709a12",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Bellin assigned guide, passport and owner data review after v554. Preserve auth, cache inventory, bulk unread behaviour and all staff/customer messaging. No backend, eligibility or account changes.",
@@ -179,9 +179,9 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "1f1b645838ccdab4c9211a84a23bae5804293b15b69e009fb8abbb1f61baac9a",
+      "digest": "2bbc3ae1418bb6a659de2f3a30e506858d3259d45494ae6b4108b89666690a29",
       "status": "updated",
-      "evidence": "Check the revised valid track, review labels and existing single and multi-dog geometry.",
+      "evidence": "Check pilot geometry and review labels, plus visible v554 login and signup via showSignup after the signed-out intro. Preserve offline, recovery, pending, reduced motion and missing design checks.",
       "securityPreserved": true,
       "approvedContract": "v555 Bellin post-assignment guide and explicit owner data review on v554"
     },

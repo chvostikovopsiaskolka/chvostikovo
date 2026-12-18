@@ -2048,10 +2048,13 @@ async function verifySignedOutBellinEntry(page){
    await auth.waitFor({state:'visible'});
    assert.equal(await splash.count(),0);
    assert.equal(await auth.evaluate(el=>el.inert),false);
-   assert.equal(await auth.getAttribute('data-auth-mode'),['pending-login','recovery-error'].includes(mode)?'login':'welcome');
+   assert.equal(await auth.getAttribute('data-auth-mode'),'login',mode);
+   assert(await page.locator('#loginForm').isVisible(),mode);
+   assert(!await page.locator('#signupForm').isVisible(),mode);
    if(mode==='standalone'){
      assert.deepEqual(await page.evaluate(()=>window.__firstLoader),[true,'hidden'],'gradient before the app script starts');
-     await page.locator('#authCreateAccountV403').click();
+     await page.locator('#showSignup').click();
+     assert(await page.locator('#signupForm').isVisible());
      assert.equal(await auth.getAttribute('data-auth-mode'),'signup');
      await page.evaluate(()=>dispatchEvent(new Event('pageshow')));
      assert.equal(await splash.count(),0,'resume and changing auth modes never replay the intro');
