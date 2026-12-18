@@ -1,14 +1,14 @@
 {
   "version": 2,
   "base": "652a1733156311da20f455a17a8badf1f57dba00",
-  "fingerprint": "ade6aa21b497740b31f965157c5327c195f55ab760f5aecb0371be5057d7e9ec",
+  "fingerprint": "f90bc57d91449b00a2434861da7f4cfd8d4a223168ee1789e27667bc5e186b6b",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Isolated two-language Puppy route: same URL, one original enquiry and refreshed FAQ. Retain all mandatory browser, application, inquiry, content, SEO and tracking regressions.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
-    "snapshotSha": "689b8fdae30125d9c657bd3a8d1accf2e7284ab3",
+    "snapshotSha": "cca30b667842030778ca5efbf946e6cfa3812310",
     "route": "no_route",
     "fallbackReason": "Use verified shared navigation and the site rollout contract.",
     "applied": [
@@ -21,11 +21,11 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "d549de8b8bbcc40cbcf1fb3f28cbae140c08e421be3f200dadd7c5bfcac686e6",
+      "digest": "d74cc36c91c21cb20218e5e26451e656e9a4292e723bc7665b6218a718f0703d",
       "status": "updated",
       "approvedContract": "Marek approved a shorter product-style Puppy page in both languages and one visit form; preserve the existing checker and proof of original pathways.",
       "securityPreserved": true,
-      "evidence": "Focused production-format browser scenarios cover the reduced Puppy structure, retained introduction, localized anchors, preserved Aria and original form. The full runtime remains mandatory.",
+      "evidence": "Focused production-format browser scenarios cover the reduced Puppy structure, retained introduction, localized anchors, preserved Aria and original form. The full runtime remains mandatory. First hosted CI expected retired Puppy reviews; the exact shared fixture now also checks their absence in both locales, while other routes retain every review assertion.",
       "assertions": [
         {
           "scenario": "Organic Puppy path uses one enquiry without repeated landing content",
@@ -36,6 +36,11 @@
           "scenario": "SK/EN accessible local navigation and reachability",
           "before": "Route-local dock linked to the old pricing and first-visit sections.",
           "after": "Require Overenie/Prínosy/Otázky/Návšteva and localized equivalents, actual scrollable local anchors, link back to exact locale, and preserved modal/inline enquiry."
+        },
+        {
+          "scenario": "Route-specific review contract",
+          "before": "The shared trailing assertion required legacy submitted review pairs on the compact guide.",
+          "after": "Require no cards or review sections on Puppy SK and EN and retain original identities, imagery, order and isolation on every other public route."
         }
       ],
       "retained": [
