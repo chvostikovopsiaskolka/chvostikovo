@@ -1,7 +1,7 @@
 import "@/components/site/home-desktop-sidebar.css";
 import { MobileDock } from "@/components/site/MobileDock";
 import { HomeAria } from "@/components/site/HomeAria";
-import { DAYCARE_VACCINES_SK, DAYCARE_VACCINES_EN } from "@/content/home-faq";
+import { DAYCARE_VACCINES_EN } from "@/content/home-faq";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import leadAriaHead from "@/assets/aria-fluffy-head.webp";
@@ -15,21 +15,14 @@ import { Footer } from "@/components/site/Contact";
 import { AriaLeadAssistant } from "@/components/site/AriaLeadAssistant";
 import { AriaPuppyChecker } from "@/components/site/AriaPuppyChecker";
 import { PuppyCheckerCallout } from "@/components/site/PuppyCheckerCallout";
-import { DantePricingCallout } from "@/components/site/DantePricingCallout";
 import { FaqAnswer } from "@/components/site/ContextFaq";
 import type { PuppyCheckInput } from "@/lib/inquiry";
 import { LEAD_STEP_INTERESTS } from "@/components/site/LeadStepForm";
-import { DaycarePricingCards, DaycareTaxiNote, FirstVisitCards, FirstVisitInlineForm } from "@/components/site/Info";
 import { DaycarePhotoCarousel } from "@/components/site/DaycarePhotoCarousel";
 import { HomePuppyPerspective } from "@/components/site/HomePuppyPerspective";
-import { FriendshipFeature } from "@/components/site/FriendshipFeature";
-import { PawTrailBackground } from "@/components/site/PawTrailBackground";
 import { SectionAmbientPaws } from "@/components/site/SectionAmbientPaws";
 import { FIRST_VISIT_HEADING, FIRST_VISIT_SUBHEADING, LeadStepForm } from "@/components/site/LeadStepForm";
 import { FormDialog } from "@/components/site/FormDialog";
-import { Reviews } from "@/components/site/Reviews";
-import { REVIEWS } from "@/content/site";
-import { REVIEWS_EN } from "@/content/reviews-en";
 import { trackMarketingInteraction } from "@/lib/analytics";
 import { trackCookielessInteraction } from "@/lib/cookieless-interactions";
 
@@ -59,35 +52,29 @@ const description =
 const PUPPY_VISIT_START = "Ak šteniatku škôlka vyhovuje, odporúčame začať jednou návštevou týždenne, najviac dvomi, s aspoň jedným voľným dňom medzi nimi.";
 const FAQ = [
   {
-    q: "Od akého veku môže šteniatko navštevovať psiu škôlku?",
-    a: "Šteniatka prijímame približne od štyroch mesiacov, podľa ich pripravenosti a platného očkovania. Najprv si dohodneme bezplatnú úvodnú návštevu a skontrolujeme očkovací preukaz. O prijatí rozhodneme po návšteve.",
+    q: "Od akého veku môže šteniatko chodiť do škôlky?",
+    a: "Prijímame približne od štyroch mesiacov, podľa toho, ako je šteniatko pripravené a či má platné očkovanie. Najprv vás pozveme na bezplatnú úvodnú návštevu, pozrieme očkovací preukaz a až potom sa dohodneme, či je škôlka preň dobrý ďalší krok.",
   },
   {
-    q: "Aké očkovania potrebuje šteniatko do psej škôlky?",
-    a: DAYCARE_VACCINES_SK + " Ak si nie ste istí, pokojne nám napíšte a prejdeme to spolu.",
+    q: "Aké očkovania potrebuje?",
+    a: "Potrebuje platné očkovanie proti besnote, kotercovému kašľu a infekčným ochoreniam (DHPPi: psinka, infekčná hepatitída, parvoviróza a parainfluenza; L: leptospiróza). Na prvú návštevu si prineste očkovací preukaz. Ak neviete, čo presne máte zapísané, prejdeme si to spolu.",
   },
   {
-    q: "Musí byť moje šteniatko zvyknuté na iných psov?",
-    a: "Nemusí. Práve úvodná návšteva nám pomôže zistiť, ako reaguje na ostatných psov, ľudí a nové prostredie. Ďalší postup prispôsobíme konkrétnemu šteniatku.",
+    q: "Musí byť zvyknuté na iných psov?",
+    a: "Nemusí. U nás sa veľa šteniatok na nových kamošov teší hneď, ale mali sme aj také, ktoré si najprv držali odstup. Pod dohľadom si môžu postupne skúsiť byť medzi psami, pokojne len pozorovať a zapojiť sa, až keď sa na to cítia. Práve toto sa im zíde aj neskôr: pri iných psoch nemusia byť stále v hre.",
   },
   {
-    q: "Nebude sa moje šteniatko báť veľkých psov?",
-    a: "Rozumieme, že pri malom šteniatku môžete mať zo stretnutia s väčšími psami obavy. Preto začíname úvodnou návštevou, pri ktorej sledujeme jeho reakcie aj správanie ostatných psov. Zoznamovanie nenútime a ďalší postup nastavíme podľa toho, ako sa šteniatko cíti a či mu kolektív vyhovuje.",
+    q: "Nebude sa báť veľkých psov?",
+    a: "Veľkosť psa sama osebe nemusí byť problém. Šteniatko k nám nepríde rovno do plnej skupiny. Najprv ho zoznámime s menšou skupinkou a podľa jeho reakcie postupne pridávame ďalších. Ak už malo zlú skúsenosť a bojí sa, netlačíme ho do kontaktu. Niekedy je prvý dobrý krok len to, že si iného psíka v pokoji obzrie z odstupu.",
   },
   {
     q: "Hrajú sa šteniatka celý deň?",
-    a: "Nie. Pohyb a hra sú iba časť dňa. Rovnako dôležité je, aby sa šteniatko vedelo pri ostatných psoch upokojiť a oddýchnuť si.",
+    a: "Nie. Po pohybe a hre dávame šteniatkam priestor na pokoj a spánok. Keď vidíme, že už majú dosť, neťaháme ich späť do hry a iných aktivít len preto, že ostatní ešte behajú.",
   },
   {
     q: "Ako často má šteniatko chodiť do psej škôlky?",
     a: PUPPY_VISIT_START + " Tempo prispôsobujeme tomu, ako sa šteniatko v kolektíve cíti a čo už zvláda.",
   },
-];
-
-const PUPPY_REVIEW_NAMES = ["Ján & Max", "Dominika & Eros"];
-const PUPPY_REVIEWS = [
-  ...PUPPY_REVIEW_NAMES.flatMap((name) => REVIEWS.filter((review) => review.name === name)),
-  ...REVIEWS.filter((review) => !PUPPY_REVIEW_NAMES.includes(review.name)),
 ];
 
 const BENEFITS = [
@@ -161,13 +148,11 @@ export function PuppyDaycarePage({ language = "sk" }: { language?: "sk" | "en" }
   const visitSubtitle = t(FIRST_VISIT_SUBHEADING,"Send us a short enquiry and we’ll arrange a visit with you.");
   const puppyNavigation = [
     {id:"aria-puppy-check",label:t("Overenie","Check")},
-    {id:"puppy-first-visit",label:t("Prvá návšteva","First visit")},
-    {id:"puppy-pricing",label:t("Cenník","Prices")},
+    {id:"puppy-benefits",label:t("Prínosy","Benefits")},
     {id:"puppy-faq",label:t("Otázky","FAQ")},
+    {id:"puppy-first-visit",label:t("Návšteva","Visit")},
     {id:"puppy-perspective",label:t("Náš pohľad","Our approach")},
-    {id:"puppy-benefits",label:t("Prečo škôlka","Why daycare")},
     {id:"puppy-gallery",label:t("Fotky","Photos")},
-    {id:"puppy-bottom-contact",label:t("Kontakt","Contact")},
   ];
   const [formOpen, setFormOpen] = useState(false);
   const [formSource, setFormSource] = useState("puppy_landing_modal");
@@ -255,6 +240,7 @@ export function PuppyDaycarePage({ language = "sk" }: { language?: "sk" | "en" }
           "lead-first-visit": "puppy-first-visit",
           "lead-faq": "puppy-faq",
           "aria-mosaic": "puppy-gallery",
+          "lead-photo-carousel": "puppy-gallery",
         }}
         onOpenInfo={openAriaInfo}
         onOpenInterest={() => openForm("puppy_landing_aria_interest")}
@@ -263,16 +249,14 @@ export function PuppyDaycarePage({ language = "sk" }: { language?: "sk" | "en" }
       />}
 
       <main data-marketing-section-rhythm="refined">
-        <section id="top" data-puppy-hero className="hero-safe-top relative overflow-hidden bg-white pt-3 pb-6 sm:pt-5 sm:pb-10 lg:pt-8">
-          <PawTrailBackground landingBottomPaws />
+        <section id="top" data-puppy-hero className="hero-safe-top relative overflow-hidden bg-white pb-5 sm:pb-10">
           <div className="relative z-10 mx-auto w-full max-w-5xl px-4 text-center">
-            <div className="mx-auto flex w-full max-w-[640px] min-w-0 flex-col items-center pt-1 sm:pt-3 lg:max-w-[44rem]">
-              <h1 data-marketing-hero-title className="w-full text-[clamp(22px,6.6vw,29px)] leading-[1.08] tracking-[-0.03em] text-[#ffa414] sm:text-3xl lg:text-[clamp(26px,3.8svh,38px)]">
-                {t("Kedy môže šteniatko","When can my puppy")}{" "}
-                <span data-puppy-title-second className="mt-1 block text-[#b82e7f] sm:mt-2">{t("začať chodiť do škôlky?","start dog daycare?")}</span>
+            <div className="mx-auto flex w-full max-w-[640px] min-w-0 flex-col items-center pt-4 sm:pt-7 lg:max-w-[44rem]">
+              <h1 className="mx-auto max-w-4xl text-[1.7rem] leading-[1.07] text-forest sm:text-5xl lg:text-6xl">
+                {t("Odkedy môže šteniatko chodiť do psej škôlky?", "When can my puppy start daycare?")}
               </h1>
               <ul role="list" data-puppy-hero-conditions className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm font-bold text-forest sm:text-base">
-                <li className="inline-flex items-center gap-1.5"><DaycareCheck /> {t("Od 4 mesiacov","From 4 months")}</li>
+                <li className="inline-flex items-center gap-1.5"><DaycareCheck /> {t("Približne od 4 mesiacov","From around 4 months")}</li>
                 <li className="inline-flex items-center gap-1.5"><DaycareCheck /> {t("Kompletné očkovanie","Fully vaccinated")}</li>
               </ul>
               <p data-puppy-hero-admission className="mt-2 max-w-md text-xs leading-relaxed text-forest/85 sm:text-sm">{t("O prijatí rozhodneme po úvodnej návšteve podľa pripravenosti šteniatka a kontroly očkovania.","We decide about admission after an introductory visit, based on your puppy’s readiness and vaccination record.")}</p>
@@ -290,8 +274,6 @@ export function PuppyDaycarePage({ language = "sk" }: { language?: "sk" | "en" }
           </div>
         </section>
 
-        <Reviews language={language} reviews={en ? REVIEWS_EN : PUPPY_REVIEWS} variant="lead" reviewGroup="upper" />
-
         <HomePuppyPerspective language={language} detail={<>
           <div>
             <h3 className="font-display font-bold">{t("Nové skúsenosti vlastným tempom","New experiences at their own pace")}</h3>
@@ -302,28 +284,6 @@ export function PuppyDaycarePage({ language = "sk" }: { language?: "sk" | "en" }
             <p className="mt-1">{en ? <>Daycare is a supplement to <strong>walks, learning to be independent and spending time with you</strong>, not a replacement. {PUPPY_VISIT_START_EN} We adapt the pace as your puppy settles in.</> : <>Škôlka je doplnok. <strong>Nenahrádza prechádzky, tréning samostatnosti ani čas s vami.</strong> {PUPPY_VISIT_START} Ďalšie tempo nastavíme podľa toho, ako sa u nás cíti.</>}</p>
           </div>
         </>} />
-
-        <section id="puppy-first-visit" className="relative scroll-mt-24 overflow-hidden bg-[#91406b] py-10 text-cream sm:py-14">
-          <SectionAmbientPaws tone="dark" />
-          <div className="relative z-10 mx-auto max-w-5xl px-4 text-center">
-            <div data-first-visit-intro className="text-center">
-              <h2 className="font-display text-3xl font-bold sm:text-4xl">{t("Prvá návšteva v 3 krokoch","Your first visit in three steps")}</h2>
-              <p className="mx-auto mt-3 max-w-3xl text-sm leading-relaxed text-white/85 sm:text-base">{t("Najprv sa spolu zoznámime a zistíme, či sa váš psík bude u nás cítiť dobre.","First we get to know your puppy and see if they feel comfortable with us.")}</p>
-              <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-cream/85 sm:text-base">{en ? <>We accept puppies from around four months, if they are ready for a group and have <strong className="font-bold text-white">valid vaccinations</strong>.</> : <>Šteniatka prijímame do škôlky približne od štyroch mesiacov, ak sú na skupinu pripravené a majú <strong className="font-bold text-white">platné očkovanie</strong>.</>}</p>
-            </div>
-            <FirstVisitCards language={language} />
-          </div>
-        </section>
-
-        <section id="puppy-pricing" aria-labelledby="puppy-pricing-title" className="relative scroll-mt-24 overflow-hidden bg-[#ffe7bd] py-10 sm:py-14">
-          <SectionAmbientPaws />
-          <div className="relative z-10 mx-auto max-w-5xl px-4">
-            <DantePricingCallout campaign headingId="puppy-pricing-title" heading={t("Koľko stojí deň v škôlke?","How much does a day at daycare cost?")} />
-            <div className="mx-auto mt-6 max-w-3xl sm:mt-8"><DaycarePricingCards campaign language={language} onInterest={(plan) => openForm(`puppy_pricing_interest_${plan}`)} /><DaycareTaxiNote campaign language={language} /></div>
-          </div>
-        </section>
-
-        <Reviews language={language} reviews={en ? REVIEWS_EN : PUPPY_REVIEWS} variant="after-pricing" reviewGroup="lower" depthLower />
 
         <section id="puppy-benefits" className="relative scroll-mt-20 overflow-hidden bg-card py-10 sm:py-14">
           <SectionAmbientPaws />
@@ -354,10 +314,7 @@ export function PuppyDaycarePage({ language = "sk" }: { language?: "sk" | "en" }
           </div>
         </section>
 
-        <FriendshipFeature language={language} />
-
         <div id="puppy-gallery"><DaycarePhotoCarousel language={language} /></div>
-        <FirstVisitInlineForm language={language} id="puppy-first-visit-form" monty="puppy-first-visit" trackingSource="puppy_landing_first_visit_inline" />
 
         <section id="puppy-faq" className="relative overflow-hidden bg-[#fff0d5] py-10 sm:py-14">
           <SectionAmbientPaws />
@@ -390,18 +347,16 @@ export function PuppyDaycarePage({ language = "sk" }: { language?: "sk" | "en" }
           </div>
         </section>
 
-        <section id="puppy-bottom-contact" className="scroll-mt-24 bg-card py-10 sm:py-16">
-          <div className="mx-auto max-w-2xl px-4">
+        <section id="puppy-bottom-contact" className="scroll-mt-24 bg-card py-8 sm:py-12">
+          <div id="puppy-first-visit" className="mx-auto max-w-2xl scroll-mt-24 px-4">
             <div className="mx-auto mb-5 text-center">
               <h2 className="section-title text-3xl sm:text-4xl">{visitHeading}</h2>
               <p className="mt-2 text-sm leading-relaxed text-forest/70 sm:text-base">{visitSubtitle}</p>
-              <a href="#puppy-enquiry-fields" className="btn-coral mt-4 inline-flex min-h-11 items-center justify-center px-5 py-3"
-                onClick={() => void trackCookielessInteraction("nav_click", "puppy_landing_bottom_jump_to_enquiry", language)}>
-                {t("Dohodnúť bezplatnú úvodnú návštevu", "Arrange a free introductory visit")}
-              </a>
             </div>
-            <div id="puppy-enquiry-fields" data-lead-form-shell className="form-liquid-surface rounded-3xl border border-forest/10 bg-white p-4 shadow-card sm:p-6">
-              <LeadStepForm language={language} trackingSource="puppy_landing_bottom" presetInterest={LEAD_STEP_INTERESTS[0].value} compact />
+            <div id="puppy-first-visit-form" className="scroll-mt-24">
+              <div id="puppy-enquiry-fields" data-lead-form-shell className="form-liquid-surface rounded-3xl border border-forest/10 bg-white p-4 shadow-card sm:p-6">
+                <LeadStepForm language={language} trackingSource="puppy_landing_bottom" presetInterest={LEAD_STEP_INTERESTS[0].value} compact />
+              </div>
             </div>
           </div>
         </section>

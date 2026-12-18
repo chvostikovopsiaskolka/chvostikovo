@@ -234,23 +234,20 @@ assert(reviewComponent.includes('data-review-manual="true"') &&
        reviewComponent.includes('reviews.slice(i * pageSize, i * pageSize + pageSize)') &&
        reviewComponent.includes('pageSize={afterPricing ? 1 : 2}') &&
        reviewComponent.includes('allReviews.slice(0, splitAt)') &&
-       reviewComponent.includes('allReviews.slice(splitAt)') &&
-       read('src/routes/psia-skolka-pre-steniatka.tsx').includes('<Reviews language={language} reviews={en ? REVIEWS_EN : PUPPY_REVIEWS} variant="lead" reviewGroup="upper" />') &&
-       read('src/routes/psia-skolka-pre-steniatka.tsx').includes('<Reviews language={language} reviews={en ? REVIEWS_EN : PUPPY_REVIEWS} variant="after-pricing" reviewGroup="lower" depthLower />'),
-       "Home, paid LEAD and puppy use native manual pairs of original reviews");
+       reviewComponent.includes('allReviews.slice(splitAt)'),
+       "Home and paid LEAD use native manual pairs of original reviews");
 const puppyVisitRoute=read('src/routes/psia-skolka-pre-steniatka.tsx');
 assert(firstVisitComponent.includes("export function FirstVisitCards") &&
        paidLeadRoute.includes('<FirstVisitCards />') && !paidLeadRoute.includes('lead_first_visit_to_hero_phone') &&
-       puppyVisitRoute.includes('<FirstVisitCards language={language} />') &&
-       puppyVisitRoute.includes('<FirstVisitInlineForm language={language} id="puppy-first-visit-form"') &&
-       !puppyVisitRoute.includes('<FirstVisitCards formHref=') &&
-       !puppyVisitRoute.includes('data-puppy-visit-check') && puppyVisitRoute.includes('intro={<PuppyCheckerCallout portrait="monty" language={language} />}') &&
-       puppyVisitRoute.indexOf('<Reviews language={language} reviews={en ? REVIEWS_EN : PUPPY_REVIEWS}') < puppyVisitRoute.indexOf('<section id="puppy-first-visit"') &&
-       puppyVisitRoute.indexOf('<section id="puppy-first-visit"') < puppyVisitRoute.indexOf('<section id="puppy-pricing"') &&
-       puppyVisitRoute.includes('<div id="puppy-gallery"><DaycarePhotoCarousel language={language} /></div>\n        <FirstVisitInlineForm language={language} id="puppy-first-visit-form"') &&
        firstVisitComponent.includes('FIRST_VISIT_STEPS_EN : FIRST_VISIT_STEPS_SK).map') &&
        !firstVisitComponent.includes('data-home-first-visit-notice'),
-       "Shared three-step explanation; Puppy retains its checker and removes redundant first-visit CTA");
+       "Shared three-step explanation remains available to other routes");
+assert(puppyVisitRoute.includes('intro={<PuppyCheckerCallout portrait="monty" language={language} />}') &&
+       puppyVisitRoute.includes('id="puppy-first-visit"') &&
+       puppyVisitRoute.includes('trackingSource="puppy_landing_bottom"') &&
+       puppyVisitRoute.indexOf('id="puppy-faq"') < puppyVisitRoute.indexOf('id="puppy-bottom-contact"') &&
+       !/<(?:Reviews|FirstVisitCards|DaycarePricingCards|FirstVisitInlineForm)\b/u.test(puppyVisitRoute),
+       "Puppy keeps the checker and one direct enquiry after the puppy-specific FAQ");
 assert(paidLeadRoute.includes("!isLiveLead && <details data-aria-visit-details"),
        "Paid LEAD must show the free-visit note without long duplicate accordion");
 assert(firstVisitComponent.includes('text-[#ffa414]'),

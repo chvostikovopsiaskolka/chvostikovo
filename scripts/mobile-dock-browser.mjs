@@ -210,10 +210,35 @@ await run(webkit, 320, 568, "webkit-320-short");
   }
 }
 
+// The puppy route uses the shared subpage dock in both languages.
+for (const [route, localizedHome, labels] of [
+  ["/psia-skolka-pre-steniatka/", "/", ["Overenie","Prínosy","Otázky","Návšteva"]],
+  ["/en/puppy-daycare-kosice/", "/en/dog-daycare-kosice/", ["Check","Benefits","FAQ","Visit"]],
+]) {
+  const browser = await chromium.launch({headless:true});
+  try {
+    const page = await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:"reduce"});
+    await page.route("**/*supabase.co/**", entry => entry.fulfill({status:204,body:""}));
+    await page.goto(base + route, {waitUntil:"domcontentloaded"});
+    const nav = page.locator('.mobile-dock[data-subpage-dock][data-hydrated="true"]');
+    await nav.waitFor({state:"visible"});
+    const necessary = page.locator('[data-cookie-action="necessary"]');
+    if(await necessary.isVisible())await necessary.click();
+    assert.equal(await nav.locator('[data-subpage-main]').getAttribute("href"),localizedHome);
+    for(const [index,id] of ["aria-puppy-check","puppy-benefits","puppy-faq","puppy-first-visit"].entries()){
+      const link = nav.locator('a[href$="#'+id+'"]');
+      assert.equal((await link.innerText()).trim(),labels[index]);
+      await link.click();
+      await page.waitForFunction(hash=>location.hash==="#"+hash&&document.getElementById(hash)?.getBoundingClientRect().top<innerHeight,id);
+      assert.equal(new URL(page.url()).pathname,route);
+    }
+    assert.equal(await page.locator('main [data-lead-step-form]').count(),1);
+  } finally { await browser.close(); }
+}
+
 // Route-local marketing dock: no button navigates unexpectedly to the homepage.
 for (const { route, why, price, first } of [
   { route: "/psia-skolka-kosice", why: "lead-benefits", price: "lead-pricing", first: "lead-first-visit" },
-  { route: "/psia-skolka-pre-steniatka", why: "puppy-benefits", price: "puppy-pricing", first: "puppy-first-visit" },
   { route: "/strazenie-psov-kosice", why: "dog-sitting-why", price: "dog-sitting-pricing", first: "dog-sitting-first-visit" },
 ]) {
   const browser = await chromium.launch({ headless: true });

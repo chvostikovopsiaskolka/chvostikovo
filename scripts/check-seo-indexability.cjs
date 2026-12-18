@@ -104,8 +104,8 @@ const puppySeoHtml = fs.readFileSync("dist/client/psia-skolka-pre-steniatka/inde
 for (const term of [
   "Psia škôlka pre šteniatka v Košiciach",
   "Kedy môže šteniatko",
-  "začať chodiť do škôlky?",
-  "Od 4 mesiacov",
+  "Odkedy môže šteniatko chodiť do psej škôlky?",
+  "Približne od 4 mesiacov",
   "Kompletné očkovanie",
   "https://chvostikovo.sk/psia-skolka-pre-steniatka/",
   "FAQPage",
@@ -113,7 +113,7 @@ for (const term of [
   "sk_SK",
 ]) assert(puppySeoHtml.includes(term), "Puppy prerendered SEO content missing: " + term);
 const puppyHeroMarkup=puppySeoHtml.match(/<section\b[^>]*data-puppy-hero[^>]*>[\s\S]*?<\/h1>/u)?.[0];
-assert(puppyHeroMarkup?.includes('<h1') && puppyHeroMarkup.includes('Kedy môže šteniatko') &&
+assert(puppyHeroMarkup?.includes('<h1') && puppyHeroMarkup.includes('Odkedy môže šteniatko chodiť do psej škôlky?') &&
   !puppySeoHtml.includes('data-puppy-hero-photos'), "Organic puppy question must be one real, photo-free H1 before hydration");
 assert(!puppySeoHtml.includes('content="noindex'),
   "Puppy landing must remain indexable, unlike the paid lead route");
