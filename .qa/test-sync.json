@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "5a7fa55b95fdd73dd6f55a7f53ea5f250c00dc06",
-  "fingerprint": "39fea83a9155abc69ceecd5df392397f29a66bff0e8926b0a99ad483248c550c",
+  "fingerprint": "270f80318231ad78fac99b6cb5596016906f8d1f6ff2d202aef4984c70b608b9",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Approved copy-only changes affect two HOME answers, not page structure or consent, campaign, Puppy, navigation or any form. Full mandatory hosted controls stay unchanged.",
@@ -21,9 +21,25 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "d74cc36c91c21cb20218e5e26451e656e9a4292e723bc7665b6218a718f0703d",
-      "status": "current",
-      "evidence": "Existing accessible controls, route geometry, forms and business checks retained; exact amended copy exercised from production-format SK and EN pages in both engines."
+      "digest": "6c6c03a18ea7b062d12892e448cb4e4004bcd0a9c8a3f8d633ef68c5140b5e90",
+      "status": "updated",
+      "approvedContract": "Marek approved removal of the pass requirement from the HOME frequency FAQ and precise week-ahead SK booking text.",
+      "securityPreserved": true,
+      "evidence": "The original hosted product-inquiries scenario failed on the old required phrase. The exact existing FAQ loop was exercised in Chromium and WebKit at 390 and 1440 widths; it checks the required new advice and rejects an injected retired sentence.",
+      "assertions": [
+        {
+          "scenario": "HOME FAQ frequency and booking copy in the existing product-inquiries journey",
+          "before": "The Slovak attendance check required the retired pass limitation. Booking only checked the Sunday cut-off.",
+          "after": "Require the attendance recommendation, same-day advice and non-condition wording; reject the retired clause. Require the exact new week-ahead Sunday deadline."
+        }
+      ],
+      "retained": [
+        "Original real accordion interactions, positive recommendation, bold text, all other HOME FAQ checks, pricing link, and product/enrolment/consent/security flows remain intact."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Each focused width uses a fresh browser context with only loopback GETs to the isolated production-format test build."
+      }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",

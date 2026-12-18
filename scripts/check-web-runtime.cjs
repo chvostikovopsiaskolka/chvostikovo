@@ -8481,16 +8481,17 @@ async function assertReviewCandidate(browser,engine){
             await eligibilityToggle.click();
             for (const [name, phrases] of [
               ['Koľko stojí deň v psej škôlke?', ['25 €','200 €','10 vstupov']],
-              ['Ako si rezervujem miesto v škôlke?', ['do nedele 20:00']],
+              ['Ako si rezervujem miesto v škôlke?', ['ideálne na nasledujúci týždeň do nedele 20:00']],
               ['Kedy môžem psíka priviesť a vyzdvihnúť?', ['od 7:00 do 8:30','od 14:00 do 17:00']],
               ['Ako funguje psí taxík?', ['5 € za jednu jazdu','10 €']],
-              ['Musí psík chodiť do škôlky každý týždeň?', ['Nemusí.','ideálne v rovnaký deň','len permanentky']],
+              ['Musí psík chodiť do škôlky každý týždeň?', ['Nemusí.','ideálne v rovnaký deň','odporúčanie, nie podmienka.']],
               ['Zabezpečujete aj stravu?', ['stravu nepodávame']],
             ]) {
               const item=productPage.locator('#faq').getByRole('button',{name,exact:true});
               await item.click();
               const answer=await item.locator('xpath=../..').innerText();
               if(!phrases.every(p=>answer.includes(p))) throw new Error('Missing practical FAQ content: '+name);
+              if(name.startsWith('Musí psík chodiť') && /Dve návštevy týždenne sa týkajú|len permanentky/i.test(answer)) throw new Error('Retired pass requirement must not appear in the Slovak attendance FAQ');
               if(!await item.locator('xpath=../..').locator('p strong').count()) throw new Error('FAQ must highlight essential facts: '+name);
               if(name.startsWith('Koľko stojí deň')) {
                 if(/od prvého vstupu|permanentka platí|platnosť permanentky/i.test(answer)) throw new Error('Slovak pricing FAQ must not publish internal pass expiry');
