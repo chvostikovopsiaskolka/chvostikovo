@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "5ef3b2277b7bc1e1ee166afaf35179b2f568961a",
-  "fingerprint": "d5b929e3661e1b5022e94bcec1266311b0c9510d16a0b19d6d8dfa372eab1c20",
+  "fingerprint": "abf16c7c8f81dd0e276a0c280ef3f9ec0f549e4b6c31f81bad30bf3011e798cc",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Puppy SK/EN heading, experience copy, scoped welcome bubble paint and mobile cookie placement; preserve all HOME, paid, storage, tracker and form controls. Both existing browser suites remain. Perspective also retains the owner’s experience of puppies growing up with guided play and introductions.",
+  "scopeEvidence": "Puppy SK/EN heading, experience copy, scoped welcome bubble paint and mobile cookie placement; preserve all HOME, paid, storage, tracker and form controls. Both existing browser suites remain. Perspective also retains the owner’s experience of puppies growing up with guided play and introductions. Preserve the exact Slovak prerendered H1 text, one heading and no hero photos in the separate SEO gate, allowing only the color span and React comments in the text assertion.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
