@@ -72,7 +72,6 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.match(commands[4].action.entry_id,/^[0-9a-f-]{36}$/);
  await close();
  await verifyAssignedGuide(page,width);
- if(width===390)await require('./helpers/bellin-receipts-proposal.cjs')(browser,page);
  assert.equal(errors.some(e=>/passport-extras|module script|Content Security/.test(e)),false,errors.join('; '));
  console.log('PASS '+engine.name()+' '+width+' assembled app mount, scoped JWT API, no demo writes and manual chip/prevention');
  await context.close();

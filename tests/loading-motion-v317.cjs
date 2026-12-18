@@ -38,7 +38,7 @@ async function coldPortraitReadiness(){
    if(finishDecode){assert(!group.hasAttribute('data-portrait-ready'),'load/complete cannot reveal before decode');finishDecode();await new Promise(setImmediate);}
    assert.equal(group.hasAttribute('data-portrait-ready'),!mode.endsWith('error'),mode);
    assert.equal(decodeCalls,mode==='network-error'||mode==='no-decode'?0:1,'at most one decode per cold portrait');
-   const signup=w.document.querySelector('.signup-aria-welcome-v478');assert(!signup.hasAttribute('data-portrait-ready'),'registration is unaffected');
+   const signup=w.document.querySelector('.auth-aria-signup-v554');assert(!signup.hasAttribute('data-portrait-ready'),'registration is unaffected');
   }finally{w.close();}
  }
  console.log('PASS cold portrait cached/load readiness, decode/network failure, no-decode fallback; registration isolated');
