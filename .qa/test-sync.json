@@ -1,10 +1,10 @@
 {
   "version": 2,
-  "base": "fc7012cb643bdeebd5bfe5a6b5948d57f677dbe7",
-  "fingerprint": "38c6827f9860b0b085a942611382dc2bbce41b18aab0fb8ed79ed622d5d50000",
+  "base": "5ef3b2277b7bc1e1ee166afaf35179b2f568961a",
+  "fingerprint": "abf16c7c8f81dd0e276a0c280ef3f9ec0f549e4b6c31f81bad30bf3011e798cc",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Responsive asset variants only: original assets remain unchanged. Launcher/site layout, crops, links, consent, public forms, account/login and customer portal are outside scope. Both browser engines and existing required checks are preserved.",
+  "scopeEvidence": "Puppy SK/EN heading, experience copy, scoped welcome bubble paint and mobile cookie placement; preserve all HOME, paid, storage, tracker and form controls. Both existing browser suites remain. Perspective also retains the owner’s experience of puppies growing up with guided play and introductions. Preserve the exact Slovak prerendered H1 text, one heading and no hero photos in the separate SEO gate, allowing only the color span and React comments in the text assertion.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
@@ -13,43 +13,37 @@
     "fallbackReason": "Hive Mind unavailable; use exact current Git project AGENTS.md, APP-01/QA-SCOPE-01 and unchanged branch protection.",
     "applied": [
       {
-        "reference": "Public site image priority and QA-SCOPE-01",
-        "decision": "Use same-origin width-based versions, preserve highest priority for the first hero image, verify exact approved original and derivative density, and keep both browser/critical-form CI gates."
+        "reference": "Owner 18 December and existing mobile/cookie QA",
+        "decision": "Use one H1, keep Monty/FAQ, one welcome silhouette and dock-based cookie geometry only on puppy mobile; browser checks before merge."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "1235fec433f40a759cdbbb76436dcab4bfe2e5428f4f8f46983e5cba97f5d120",
+      "digest": "49f7aeb765c9bac2bd8fd1e3049a3b64f0406f5c948462c54c47a66c8d9f1137",
       "status": "updated",
-      "evidence": "Static Pages build loads a same-origin original fallback and correctly sized authored responsive derivatives; exact hash and physical density assertions preserve the approved portrait, not just its name.",
-      "approvedContract": "Marek explicitly approved faster responsive delivery while retaining image appearance and high-quality originals.",
+      "evidence": "Add SK and EN contrast colors, mobile stack geometry with scroll and single silhouette after consent; preserve existing full checks.",
+      "approvedContract": "Marek requested two-tone puppy title, restored perspective, stable mobile cookie and Aria bubble without legacy background/tail.",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "Approved Aria portrait on paid and puppy surfaces",
-          "before": "The sole downloaded portrait must be the exact full-size 1024 × 893 original.",
-          "after": "The exact full-size original is still checked at its fallback URL. The selected resource must also match the approved original or a pinned lossless responsive derivative, have the same portrait proportion, and supply sufficient physical pixels."
+          "scenario": "Puppy heading and initial cookie navigation on mobile",
+          "before": "The SK puppy notice used the generic Aria geometry path; tests checked notice controls but not its position relative to the dock.",
+          "after": "320/390 SK and EN verify two heading colors, a visible fixed dock, a separate fixed notice and unchanged geometry while scrolling in both directions."
         },
         {
-          "scenario": "Paired paid hero thumbnail delivery at actual viewport width",
-          "before": "The approved original URLs and nonzero decoded widths were required.",
-          "after": "Preserve both fallback URL checks and additionally confirm selected responsive asset origin, correct photo, sufficient device pixels, unchanged source dimensions and cover crop, and high priority for the first image."
-        },
-        {
-          "scenario": "Hydrated LEAD with fresh or blocked storage",
-          "before": "Required density-corrected img.naturalWidth and naturalHeight of at least 400, an assumption valid only for a single fixed src.",
-          "after": "Reuse the approved-portrait byte hash, same-origin, actual selected file aspect/density and decode checks at this same point on the campaign route in both storage modes."
+          "scenario": "SK puppy welcome silhouette after consent",
+          "before": "The puppy portrait was checked but the CSS greeting could show a second pointer.",
+          "after": "Keep the original portrait check and additionally require one SVG silhouette, transparent button background and no legacy pseudo-element."
         }
       ],
       "retained": [
-        "Original hash is unchanged and separately verified; public Aria launcher paint, location, greeting, opening/chat and focus tests are unchanged.",
-        "Original standalone test-route portrait retains its existing resolution requirement. Review ordering, hero image behavior, form actions, consent and tracking suite unchanged."
+        "All previous content, Aria portrait, fallback image, form, contact details, notice settings and consent assertions, and both browser engines remain."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Existing viewport-specific contexts remain independent and suppress external network writes as before."
+        "evidence": "Existing fresh cookies fixture uses same-origin GET/HEAD only and dedicated viewport contexts; no actual submission."
       }
     },
     {

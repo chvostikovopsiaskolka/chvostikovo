@@ -379,8 +379,35 @@ async function assertCookieBrandSurface(page) {
 
 // Independent first-visit fixtures: no new viewport, scroll or consent state
 // is carried into the established HOME/LEAD/puppy interaction sequences.
+async function assertPuppyFirstVisitStack(page, width) {
+  const snapshot=()=>page.evaluate(()=>{
+    const notice=document.querySelector('[data-cookie-puppy][data-cookie-initial]');
+    const dock=document.querySelector('.mobile-dock[data-variant="puppy"][data-one-row-dock]');
+    const aria=document.querySelector('[data-puppy-landing] [data-home-public-aria]');
+    const title=document.querySelector('[data-puppy-title]');
+    const accent=title?.querySelector('[data-puppy-title-second]');
+    if(!notice||!dock||!aria||!title||!accent)return null;
+    const c=notice.querySelector('[data-cookie-panel]').getBoundingClientRect();
+    const d=dock.querySelector('.mobile-dock-bar').getBoundingClientRect();
+    return {notice:c.bottom,dock:d.top,ariaHidden:getComputedStyle(aria).visibility==='hidden',
+      fixed:getComputedStyle(notice).position==='fixed'&&getComputedStyle(dock).position==='fixed',
+      visible:getComputedStyle(dock).visibility==='visible',title:getComputedStyle(title).color,accent:getComputedStyle(accent).color};
+  });
+  const first=await snapshot();
+  if(!first||!first.visible||!first.fixed||!first.ariaHidden||first.dock-first.notice<4||first.dock-first.notice>35||
+    first.title!=='rgb(169, 84, 0)'||first.accent!=='rgb(184, 46, 127)')
+    throw Error('Puppy dock, cookie and title first-visit contract '+width+' '+JSON.stringify(first));
+  for(const y of [320,0]){
+    await page.evaluate(y=>scrollTo({top:y,behavior:'instant'}),y);
+    await page.waitForFunction(y=>Math.abs(scrollY-y)<3,y,{timeout:5000});
+    const next=await snapshot();
+    if(!next?.visible||!next.fixed||!next.ariaHidden||Math.abs(next.notice-first.notice)>2||Math.abs(next.dock-first.dock)>2)
+      throw Error('Puppy bottom stack moved or disappeared on scroll '+width+' '+JSON.stringify(next));
+  }
+}
+
 async function assertSlimCookieFirstVisit(browser,engine) {
-  for(const [route,reviewId] of [['/','recenzie'],['/en/dog-daycare-kosice/','reviews'],['/psia-skolka-kosice/',null],['/psia-skolka-pre-steniatka/',null],['/cookies/',null],['/en/cookies/',null]]){
+  for(const [route,reviewId] of [['/','recenzie'],['/en/dog-daycare-kosice/','reviews'],['/psia-skolka-kosice/',null],['/psia-skolka-pre-steniatka/',null],['/en/puppy-daycare-kosice/',null],['/cookies/',null],['/en/cookies/',null]]){
     const context=await browser.newContext({viewport:{width:320,height:844},isMobile:true,hasTouch:true});
     try{
       await context.route('**/*',r=>['GET','HEAD'].includes(r.request().method())&&new URL(r.request().url()).origin===new URL(base).origin?r.continue():r.abort());
@@ -416,6 +443,9 @@ async function assertSlimCookieFirstVisit(browser,engine) {
         }
         if(route==='/psia-skolka-kosice/'&&width<640){
           await assertPaidHeroSwap(page,width);
+        }
+        if(route.includes('steniatka')||route.includes('puppy-daycare')){
+          if(width===320||width===390)await assertPuppyFirstVisitStack(page,width);
         }
         if(width<640&&reviewId){
           const fold=await page.evaluate(reviewId=>{
@@ -519,6 +549,13 @@ async function assertSlimCookieFirstVisit(browser,engine) {
       });
       const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('chvostikovo-cookies')));
       if(!saved?.necessary||saved.functional||saved.analytics||saved.marketing)throw new Error('Necessary-only choice changed '+route);
+      if(route==='/psia-skolka-pre-steniatka/'){
+        await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+        const greet=page.locator('[data-puppy-aria-parity] .public-aria-invite');
+        await greet.waitFor({state:'visible'});
+        const paint=await greet.evaluate(el=>({bg:getComputedStyle(el).backgroundColor,tail:getComputedStyle(el,'::after').content,shapes:el.querySelectorAll('[data-aria-welcome-shape] path').length}));
+        if(paint.bg!=='rgba(0, 0, 0, 0)'||paint.tail!=='none'||paint.shapes!==1)throw Error('Puppy Aria should paint a single bubble silhouette '+JSON.stringify(paint));
+      }
       console.log('PASS '+engine+' slim first-visit notice '+route+' 320/360/390/430/1440');
     }finally{await context.close();}
     if(route==='/'||route==='/en/dog-daycare-kosice/'){

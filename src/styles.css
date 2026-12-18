@@ -3102,3 +3102,21 @@ body:has([data-state="open"][role="dialog"]:not([data-aria-compact-window])) [da
   [data-puppy-landing] [data-puppy-aria-parity] [data-aria-message] { inset-inline-start:97px; inset-block-end:21px; }
 }
 body:has([data-state="open"][data-aria-public-panel="home"]) [data-puppy-aria-parity] { visibility:hidden; }
+
+/* Closed puppy welcome is drawn by AriaWelcomeShape alone. */
+[data-puppy-landing] [data-puppy-aria-parity] .public-aria-invite[data-aria-bubble-greeting] {
+  background:transparent; box-shadow:none;
+  -webkit-backdrop-filter:none; backdrop-filter:none;
+}
+[data-puppy-landing] [data-puppy-aria-parity] .public-aria-invite[data-aria-bubble-greeting]::after {
+  content:none;
+}
+@media (max-width:1023px) {
+  /* Use the dock's reserved space, not scrolling Aria geometry. */
+  [data-cookie-puppy].cookie-compact-notice {
+    --cookie-clearance:calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+  body:has([data-cookie-puppy][data-cookie-initial]) [data-puppy-landing] [data-home-public-aria] {
+    visibility:hidden;
+  }
+}

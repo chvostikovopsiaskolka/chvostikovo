@@ -252,8 +252,9 @@ export function PuppyDaycarePage({ language = "sk" }: { language?: "sk" | "en" }
         <section id="top" data-puppy-hero className="hero-safe-top relative overflow-hidden bg-white pb-5 sm:pb-10">
           <div className="relative z-10 mx-auto w-full max-w-5xl px-4 text-center">
             <div className="mx-auto flex w-full max-w-[640px] min-w-0 flex-col items-center pt-4 sm:pt-7 lg:max-w-[44rem]">
-              <h1 className="mx-auto max-w-4xl text-[1.7rem] leading-[1.07] text-forest sm:text-5xl lg:text-6xl">
-                {t("Odkedy môže šteniatko chodiť do psej škôlky?", "When can my puppy start daycare?")}
+              <h1 data-puppy-title className="mx-auto max-w-4xl text-[1.7rem] leading-[1.07] text-[#a95400] sm:text-5xl lg:text-6xl">
+                {t("Odkedy môže šteniatko chodiť", "When can my puppy")}{" "}
+                <span data-puppy-title-second className="text-[#b82e7f]">{t("do psej škôlky?", "start daycare?")}</span>
               </h1>
               <ul role="list" data-puppy-hero-conditions className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm font-bold text-forest sm:text-base">
                 <li className="inline-flex items-center gap-1.5"><DaycareCheck /> {t("Približne od 4 mesiacov","From around 4 months")}</li>
@@ -276,12 +277,12 @@ export function PuppyDaycarePage({ language = "sk" }: { language?: "sk" | "en" }
 
         <HomePuppyPerspective language={language} detail={<>
           <div>
-            <h3 className="font-display font-bold">{t("Nové skúsenosti vlastným tempom","New experiences at their own pace")}</h3>
-            <p className="mt-1">{en ? <>Daycare helps puppies <strong>meet other dogs</strong> and have new experiences away from home. <strong>We alternate play, movement and rest</strong> to suit what each puppy can manage, without overwhelming them physically or mentally.</> : <>Škôlka pomáha šteniatkam <strong>spoznávať psích kamošov</strong> a získavať skúsenosti aj mimo domova. <strong>Hru, pohyb a oddych striedame</strong> podľa toho, čo šteniatko zvláda, aby sme ho nepreťažili fyzicky ani mentálne.</>}</p>
+            <h3 className="font-display font-bold">{t("Prvé návštevy u nás","The first few visits with us")}</h3>
+            <p className="mt-1">{en ? <>We’ve watched several puppies grow up at our daycare and seen how much they got out of it. It wasn’t a free-for-all: we guided their play and introduced them to the group gradually. On the first day, even the routine is new. Some puppies go straight over to say hello; others are happier watching for a while. <strong>We stay with them during introductions and never push them into play.</strong> We often see them settle over the first two or three visits, but we go at their pace.</> : <>U nás už vyrástlo viacero šteniatok a videli sme, ako im škôlka prospela. Nie tým, že sme ich nechali celý deň voľne pobehovať, ale tým, že sme ich zoznamovali postupne a pri hre boli s nimi ľudia, ktorí s tým majú skúsenosti. Prvý deň je nové aj to, ako u nás plynie deň. Niektoré šteniatka sa chcú hneď zoznámiť, iné sa najprv len dívajú. <strong>Pri zoznamovaní sme s nimi a do hry ich netlačíme.</strong> Často vidíme, že sa uvoľnia už po dvoch či troch návštevách, ale tempo nechávame na nich.</>}</p>
           </div>
           <div>
-            <h3 className="font-display font-bold">{t("Ako často chodiť do škôlky?","How often should puppies attend?")}</h3>
-            <p className="mt-1">{en ? <>Daycare is a supplement to <strong>walks, learning to be independent and spending time with you</strong>, not a replacement. {PUPPY_VISIT_START_EN} We adapt the pace as your puppy settles in.</> : <>Škôlka je doplnok. <strong>Nenahrádza prechádzky, tréning samostatnosti ani čas s vami.</strong> {PUPPY_VISIT_START} Ďalšie tempo nastavíme podľa toho, ako sa u nás cíti.</>}</p>
+            <h3 className="font-display font-bold">{t("Nemusí sa stále hrať","They don’t have to play all day")}</h3>
+            <p className="mt-1">{en ? <>To us, a good day isn’t one where a puppy spends it all chasing the other dogs. <strong>It’s a good sign when they can settle down with the group around them.</strong> We adjust the day to the puppy and give them a quiet place to sleep if they’ve had enough.</> : <>Dobrý deň pre nás neznamená, že sa šteniatko celý čas naháňa s ostatnými. <strong>Teší nás aj to, keď si pri nich dokáže ľahnúť a v pokoji oddýchnuť.</strong> Podľa šteniatka prispôsobíme priebeh dňa. Keď už má dosť, necháme ho v pokoji vyspať.</>}</p>
           </div>
         </>} />
 

@@ -118,6 +118,7 @@ export function CookieBanner() {
   const isPaidLead = path === "/psia-skolka-kosice";
   const isHome = ["/", "/en/dog-daycare-kosice"].includes(path);
   const oneRowDockPage = isHome;
+  const isPuppy = ["/psia-skolka-pre-steniatka", "/en/puppy-daycare-kosice"].includes(path);
   // Public routes share the initial card; TEST Aria owns its legacy dialog.
   const nonmodalNotice = path !== "/test-aria";
 
@@ -244,6 +245,10 @@ export function CookieBanner() {
       frame = 0;
       const panel = compactRef.current;
       if (!panel) return;
+      if (isPuppy && window.innerWidth < 1024) {
+        panel.style.removeProperty("--cookie-clearance");
+        return;
+      }
       let clearance = 12;
       for (const node of document.querySelectorAll<HTMLElement>(".mobile-dock, .mobile-dock-bar, [data-aria-guide], [data-aria-speech], [data-aria-dock] img[alt^=\'Aria\']")) {
         const rect = node.getBoundingClientRect();
@@ -277,7 +282,7 @@ export function CookieBanner() {
       window.removeEventListener("scroll", schedule);
       window.visualViewport?.removeEventListener("resize", schedule);
     };
-  }, [open, showDetails, routePath, nonmodalNotice, chatHost, isHome]);
+  }, [open, showDetails, routePath, nonmodalNotice, chatHost, isHome, isPuppy]);
 
   useEffect(() => {
     if (!mounted || !open || !nonmodalNotice) return;
@@ -388,6 +393,7 @@ export function CookieBanner() {
       data-cookie-before-navigation={oneRowDockPage && !hasSavedConsent || undefined}
       data-cookie-slim={slimInitial || undefined}
       data-cookie-home={compact && isHome || undefined}
+      data-cookie-puppy={compact && isPuppy || undefined}
       data-cookie-paid-lead={compact && isPaidLead || undefined}
       data-cookie-chat-overlay={chatHost ? true : undefined}
       className={chatHost ? "cookie-chat-overlay" : compact ? "cookie-compact-notice fixed z-[100]" : "fixed inset-0 z-[100] flex items-end justify-center bg-[#26322b]/35 px-2 pb-2 pt-16 sm:items-center sm:p-6 sm:backdrop-blur-[2px]"}
