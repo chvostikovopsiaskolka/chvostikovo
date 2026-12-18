@@ -83,6 +83,39 @@ async function coldBootProof(browser,engine){
  if(!observe)assert.deepEqual(failures,[],'real cold-start regression');
  console.log((observe?'OBSERVED':'PASS')+' real cold boot cache-miss/delayed/broken/late portrait, 320/390, reduce/normal '+engine+': '+records.length+' cases, '+failures.length+' violated expectations');
 }
+async function authControlFidelity(browser,engine){
+ const approvedLogo=fs.readFileSync('email-logo-800-v1.png').toString('base64');
+ for(const width of [320,390])for(const locale of ['sk','en'])for(const theme of ['light','dark']){
+  const {page,context}=await fixture(browser,1,width,engine);
+  try{
+   await page.evaluate(({locale,theme})=>{
+    window.ChvostikovoLocale.setLanguage(locale);showAuth('login');loading(false);
+    document.documentElement.dataset.customerTheme=theme;
+   },{locale,theme});
+   const logo=page.locator('.auth-bottom-brand-v554 > img');
+   assert.equal(await logo.getAttribute('src'),'data:image/png;base64,'+approvedLogo);
+   assert.equal(await logo.getAttribute('alt'),'Chvostíkovo');
+   const resend=page.locator('#resendConfirmationV418');
+   assert(await resend.isVisible());
+   assert(await resend.evaluate(el=>{const s=getComputedStyle(el);return s.borderTopWidth==='0px'&&s.backgroundColor==='rgba(0, 0, 0, 0)'&&s.boxShadow==='none'&&el.getBoundingClientRect().height>=44;}));
+   const lang=page.locator('#customerLocaleSwitchV408');
+   assert(await lang.evaluate(el=>{
+    const a=el.querySelector('[aria-pressed=true]'),track=getComputedStyle(el,'::before'),pressed=getComputedStyle(a,'::before');
+    return parseFloat(track.height)<=34&&pressed.backgroundColor==='rgb(230, 204, 226)'&&[...el.querySelectorAll('button')].every(b=>b.getBoundingClientRect().height>=44&&b.getBoundingClientRect().width>=44);
+   }));
+   const selected=async(active,inactive)=>assert(await page.evaluate(([active,inactive])=>{
+    const a=document.getElementById(active),b=document.getElementById(inactive),s=getComputedStyle(b);
+    return a.classList.contains('active')&&!b.classList.contains('active')&&a.getBoundingClientRect().width>b.getBoundingClientRect().width&&s.backgroundColor==='rgba(0, 0, 0, 0)'&&s.boxShadow==='none';
+   },[active,inactive]));
+   await selected('showLogin','showSignup');
+   await page.locator('#showSignup').click();await selected('showSignup','showLogin');
+   await page.locator('#showLogin').click();await selected('showLogin','showSignup');
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+   if(width===390&&locale==='sk')await page.screenshot({path:path.join(out,'auth-fidelity-'+engine+'-'+theme+'.png'),animations:'disabled'});
+  }finally{await context.close();}
+ }
+ console.log('PASS existing sign-in, signup and auth controls: '+engine+' 320/390, SK/EN, light/dark');
+}
 // Real interactive sign-in, storage and boot. Only remote data is synthetic.
 async function rememberLoginProof(browser,engine){
  const secret='SyntheticRememberPassword1',sessionKey='chvostikovo_customer_session',choiceKey='chvostikovo_customer_remember_choice';
@@ -171,8 +204,10 @@ async function rememberLoginProof(browser,engine){
  const engine=process.env.V3_ENGINE==='webkit'?webkit:chromium;
  const browser=await engine.launch(engine===chromium?{executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']}:{executablePath:process.env.WEBKIT_PATH||undefined});
  try{
+  if(process.argv.includes('--controls-only')){await authControlFidelity(browser,engine.name());return;}
   if(process.argv.includes('--remember-only')){await rememberLoginProof(browser,engine.name());return;}
   if(process.argv.includes('--cold-only')||process.argv.includes('--cold-observe')){await coldBootProof(browser,engine.name());return;}
+  if(!process.argv.includes('--aria-only'))await authControlFidelity(browser,engine.name());
   if(!process.argv.includes('--aria-only'))await rememberLoginProof(browser,engine.name());
   if(!process.argv.includes('--aria-only'))for(const width of [320,360,390,430]){
    const {page}=await fixture(browser,1,width,engine.name());
