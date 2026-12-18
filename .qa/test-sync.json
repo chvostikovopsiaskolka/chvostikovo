@@ -1,16 +1,16 @@
 {
   "version": 1,
-  "base": "3164ea3c48f5ef6a6e280d3f92c294caea5018f6",
-  "fingerprint": "1e2053ae7899cade791f3c4cff0c2270351afec23f55510c58368ced39ba5775",
+  "base": "59a1e8aec190482366b69c7cd3a0ac11226e4f7d",
+  "fingerprint": "578e9712cf7b2f8222025d55104ac8670bf225f6cf791373b61c619bac7dd954",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Confirmation-sent copy plus font hierarchy on the existing confirmation-sent and verified pages. No handlers, callback links or logic, tokens, deployment version, data, Billing or Bellin pilot changes. Keep current mandatory CI; version increment and race-free base to be handled before any release.",
+  "scopeEvidence": "Confirmation-sent copy plus font hierarchy on the existing confirmation-sent and verified pages. No handlers, callback links or logic, tokens, data, Billing or Bellin pilot changes. Cache and immutable shell release tags advance to v556. Keep mandatory CI.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
-    "snapshotSha": "3164ea3c48f5ef6a6e280d3f92c294caea5018f6",
+    "snapshotSha": "59a1e8aec190482366b69c7cd3a0ac11226e4f7d",
     "route": "no_route",
-    "fallbackReason": "Preserve approved v554 theme/locale/verification contracts; exact v554 production tree reconstructed from authenticated Git blobs.",
+    "fallbackReason": "Preserve approved v554 theme/locale/verification contracts; exact v555 production tree reconstructed from authenticated Git blobs.",
     "applied": [
       {
         "reference": "APP-01 / QA-SCOPE-01 / v554 common auth release",
@@ -147,7 +147,7 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "b485c40011c647484ec3cdf3f6b51beac28c230a8189c30b1cce960f2b44f947",
+      "digest": "2bbc3ae1418bb6a659de2f3a30e506858d3259d45494ae6b4108b89666690a29",
       "status": "current",
       "evidence": "Byte-identical existing test; mandatory suite and prior assertions stay intact."
     },
@@ -309,7 +309,7 @@
     },
     {
       "path": "tests/customer-passport-single-vaccine-browser.mjs",
-      "digest": "8057cb4ec0184faeff3713ea00165fc62d83295241aedd0ee17df75193f8a779",
+      "digest": "049f8aecef4d8ad5d1a09a128e664cdcf7c8b2e25397953a2ad31aea1dfe421d",
       "status": "current",
       "evidence": "Byte-identical existing test; mandatory suite and prior assertions stay intact."
     },
@@ -569,7 +569,7 @@
     },
     {
       "path": "tests/customer-passport-extras-browser.cjs",
-      "digest": "1d4ad7ef52dc001f63b27f0d08363b36056a9cebd6d3a2b60050cf49e415f030",
+      "digest": "1f05d98c9d61e30fc677f841b5bea21c4c56101abc1f56f5bd4307a619778935",
       "status": "current",
       "evidence": "Byte-identical existing test; mandatory suite and prior assertions stay intact."
     },
