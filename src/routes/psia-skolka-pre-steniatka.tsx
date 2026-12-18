@@ -25,7 +25,7 @@ import { SectionAmbientPaws } from "@/components/site/SectionAmbientPaws";
 import { FIRST_VISIT_HEADING, FIRST_VISIT_SUBHEADING, LeadStepForm } from "@/components/site/LeadStepForm";
 import { FormDialog } from "@/components/site/FormDialog";
 import { trackMarketingInteraction } from "@/lib/analytics";
-import { trackCookielessInteraction } from "@/lib/cookieless-interactions";
+import { trackCookielessInteraction, trackPublicFaqOpen } from "@/lib/cookieless-interactions";
 
 const BASE_URL = "https://chvostikovo.sk";
 export const PUPPY_PATHS = { sk: "/psia-skolka-pre-steniatka/", en: "/en/puppy-daycare-kosice/" } as const;
@@ -33,12 +33,12 @@ const englishTitle = "Puppy daycare in Košice: when can puppies start? | Chvost
 const englishDescription = "Find out when your puppy can start daycare in Košice, what vaccinations are needed and how to arrange a free introductory visit.";
 const PUPPY_VISIT_START_EN = "If daycare is a good fit, we recommend starting once a week, twice at most, with at least one day off between visits.";
 const FAQ_EN = [
-  {q:"At what age can my puppy start daycare?",a:"We accept puppies from around four months, depending on their readiness and vaccinations. We check the vaccination record at a free introductory visit and decide about admission afterwards."},
-  {q:"What vaccinations does my puppy need?",a:DAYCARE_VACCINES_EN+" If you are unsure, ask us and we will go through the details with you."},
-  {q:"Does my puppy need to be used to other dogs?",a:"No. The introductory visit lets us see how your puppy responds to other dogs, people and a new setting. We tailor the next steps to your puppy."},
-  {q:"What if my puppy is worried around bigger dogs?",a:"At the introductory visit we observe your puppy and the other dogs. We never force introductions and only proceed if the group is a good fit."},
-  {q:"Do puppies play all day?",a:"No. Activity and play are only part of the day. Settling down and resting around other dogs are just as important."},
-  {q:"How often should my puppy go to daycare?",a:PUPPY_VISIT_START_EN+" We adapt the pace to how comfortable your puppy is in the group."},
+  { trackingId: 1, q:"At what age can my puppy start daycare?",a:"We accept puppies from around four months, depending on their readiness and vaccinations. We check the vaccination record at a free introductory visit and decide about admission afterwards."},
+  { trackingId: 2, q:"What vaccinations does my puppy need?",a:DAYCARE_VACCINES_EN+" If you are unsure, ask us and we will go through the details with you."},
+  { trackingId: 3, q:"Does my puppy need to be used to other dogs?",a:"No. The introductory visit lets us see how your puppy responds to other dogs, people and a new setting. We tailor the next steps to your puppy."},
+  { trackingId: 4, q:"What if my puppy is worried around bigger dogs?",a:"At the introductory visit we observe your puppy and the other dogs. We never force introductions and only proceed if the group is a good fit."},
+  { trackingId: 5, q:"Do puppies play all day?",a:"No. Activity and play are only part of the day. Settling down and resting around other dogs are just as important."},
+  { trackingId: 6, q:"How often should my puppy go to daycare?",a:PUPPY_VISIT_START_EN+" We adapt the pace to how comfortable your puppy is in the group."},
 ];
 const BENEFITS_EN = [
   {title:"Meets other dogs", text:"Puppies get to meet other dogs at their own pace. They can watch first and join in when they are comfortable."},
@@ -52,27 +52,27 @@ const description =
 
 const PUPPY_VISIT_START = "Ak šteniatku škôlka vyhovuje, odporúčame začať jednou návštevou týždenne, najviac dvomi, s aspoň jedným voľným dňom medzi nimi.";
 const FAQ = [
-  {
+  { trackingId: 1,
     q: "Od akého veku môže šteniatko chodiť do škôlky?",
     a: "Prijímame približne od štyroch mesiacov, podľa toho, ako je šteniatko pripravené a či má platné očkovanie. Najprv vás pozveme na bezplatnú úvodnú návštevu, pozrieme očkovací preukaz a až potom sa dohodneme, či je škôlka preň dobrý ďalší krok.",
   },
-  {
+  { trackingId: 2,
     q: "Aké očkovania potrebuje?",
     a: "Potrebuje platné očkovanie proti besnote, kotercovému kašľu a infekčným ochoreniam (DHPPi: psinka, infekčná hepatitída, parvoviróza a parainfluenza; L: leptospiróza). Na prvú návštevu si prineste očkovací preukaz. Ak neviete, čo presne máte zapísané, prejdeme si to spolu.",
   },
-  {
+  { trackingId: 3,
     q: "Musí byť zvyknuté na iných psov?",
     a: "Nemusí. U nás sa veľa šteniatok na nových kamošov teší hneď, ale mali sme aj také, ktoré si najprv držali odstup. Pod dohľadom si môžu postupne skúsiť byť medzi psami, pokojne len pozorovať a zapojiť sa, až keď sa na to cítia. Práve toto sa im zíde aj neskôr: pri iných psoch nemusia byť stále v hre.",
   },
-  {
+  { trackingId: 4,
     q: "Nebude sa báť veľkých psov?",
     a: "Veľkosť psa sama osebe nemusí byť problém. Šteniatko k nám nepríde rovno do plnej skupiny. Najprv ho zoznámime s menšou skupinkou a podľa jeho reakcie postupne pridávame ďalších. Ak už malo zlú skúsenosť a bojí sa, netlačíme ho do kontaktu. Niekedy je prvý dobrý krok len to, že si iného psíka v pokoji obzrie z odstupu.",
   },
-  {
+  { trackingId: 5,
     q: "Hrajú sa šteniatka celý deň?",
     a: "Nie. Po pohybe a hre dávame šteniatkam priestor na pokoj a spánok. Keď vidíme, že už majú dosť, neťaháme ich späť do hry a iných aktivít len preto, že ostatní ešte behajú.",
   },
-  {
+  { trackingId: 6,
     q: "Ako často má šteniatko chodiť do psej škôlky?",
     a: PUPPY_VISIT_START + " Tempo prispôsobujeme tomu, ako sa šteniatko v kolektíve cíti a čo už zvláda.",
   },
@@ -332,7 +332,7 @@ export function PuppyDaycarePage({ language = "sk" }: { language?: "sk" | "en" }
                 <details key={item.q} className="group rounded-3xl bg-card px-5 py-4 shadow-card sm:px-6"
                   onToggle={(event) => {
                     if (event.currentTarget.open) {
-                      void trackCookielessInteraction("explore_daycare", "puppy_landing_faq_" + (faq.indexOf(item) + 1), language);
+                      void trackPublicFaqOpen("puppy", item.trackingId, language);
                     }
                   }}>
                   <summary className="cursor-pointer list-none font-display text-base font-bold text-forest marker:hidden">

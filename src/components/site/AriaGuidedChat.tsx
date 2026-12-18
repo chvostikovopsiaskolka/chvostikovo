@@ -272,7 +272,7 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
   function ask(question: AriaChatQuestion, origin: "manual" | "automatic" = "manual") {
     if (typingId !== null || answered.includes(question.id) || (hidePuppyQuestion && question.id === "puppy")) return;
     if (trackingPrefix === "lead_landing_aria_chat") trackAriaChatAction(origin === "manual" ? "question" : "auto_question", question.id);
-    track("question_" + question.id);
+    track((origin === "manual" ? "question_" : "auto_question_") + question.id);
     if (question.id === "puppy") track("puppy_check_open");
     if (question.id === "puppy" && trackingPrefix === "lead_landing_aria_chat") trackAriaChatAction("puppy_check_open");
     setEngaged(true);

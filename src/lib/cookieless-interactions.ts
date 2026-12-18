@@ -209,6 +209,8 @@ export async function trackCookielessInteraction(
     "/caste-otazky/",
     "/en/dog-daycare-kosice",
     "/en/dog-daycare-kosice/",
+    "/en/puppy-daycare-kosice",
+    "/en/puppy-daycare-kosice/",
   ]);
   // Preview chatbot events are measured in the existing interaction log under
   // /test-aria/, but preview pageviews are NOT inserted into the production
@@ -264,6 +266,32 @@ export async function trackCookielessInteraction(
   } catch {
     releaseSessionGuard(guardKey);
   }
+}
+
+
+// FAQ opens reuse the established event family, without URL fragments, query,
+// identity, click IDs, labels, or a duplicate landing recovery call.
+export async function trackPublicFaqOpen(surface: "home" | "lead" | "puppy", question: number | string, language: "sk" | "en") {
+  if (typeof window === "undefined") return;
+  const url = new URL(window.location.href);
+  if (url.searchParams.get("aria_qa") === "1" || /^(qa|test|demo)$/i.test(url.searchParams.get("utm_source") || "")) return;
+  const path = url.pathname.endsWith("/") ? url.pathname : url.pathname + "/";
+  const expected = surface === "home" ? (language === "en" ? "/en/dog-daycare-kosice/" : "/")
+    : surface === "lead" ? "/psia-skolka-kosice/"
+    : language === "en" ? "/en/puppy-daycare-kosice/" : "/psia-skolka-pre-steniatka/";
+  if (path !== expected) return;
+  if (surface === "lead"
+    ? language !== "sk" || !["eligibility", "supervision", "first-visit", "pricing", "taxi", "puppies"].includes(String(question))
+    : typeof question !== "number" || !Number.isInteger(question) || question < 1 || (surface === "puppy" ? question > 6 : ![2,3,4,6,7,8,9,10,12,13,14,15,16].includes(question))) return;
+  const source = surface === "puppy" ? "puppy_landing_faq_" + question : "faq_" + surface + "_" + question;
+  const eventName = "explore_daycare";
+  const guard = `chvostikovo:interaction:session:${path}:${eventName}:${source}`;
+  if (!claimSessionGuard(guard)) return;
+  try {
+    const result = await fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ path, language, event_name: eventName, event_source: source }), keepalive: true });
+    if (!result.ok) releaseSessionGuard(guard);
+  } catch { releaseSessionGuard(guard); }
 }
 
 export function trackAriaChatAction(action: AriaAction, detail: string | null = null, attemptId?: string) {
