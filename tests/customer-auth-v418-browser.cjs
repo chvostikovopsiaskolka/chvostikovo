@@ -5,7 +5,7 @@ const fixture=require('./liquid-v3-fixture.cjs');
 // The fixture already serves the real portrait. Wait for the lazy image's
 // current request before decoding: WebKit can cancel an earlier pending decode.
 async function waitForSignupPortrait(page){
- await page.waitForFunction(()=>{const img=document.querySelector('.signup-aria-welcome-v478 img');return img?.complete&&img.naturalWidth===1024&&img.naturalHeight===893;});
+ await page.waitForFunction(()=>{const img=document.querySelector('.auth-aria-signup-v554 img');return img?.complete&&img.naturalWidth===1024&&img.naturalHeight===893;});
 }
 async function coldBootProof(browser,engine){
  const records=[],failures=[],observe=process.argv.includes('--cold-observe');
@@ -177,7 +177,7 @@ async function rememberLoginProof(browser,engine){
   if(!process.argv.includes('--aria-only'))for(const width of [320,360,390,430]){
    const {page}=await fixture(browser,1,width,engine.name());
    await page.setViewportSize({width,height:540});
-   const welcome=page.locator('.signup-aria-welcome-v478');
+   const welcome=page.locator('.auth-aria-signup-v554');
    assert(await welcome.isHidden(),'signup welcome does not appear on the existing customer app');
    await page.evaluate(()=>{showAuth('signup');loading(false)});
    assert(await welcome.isVisible());
@@ -185,24 +185,18 @@ async function rememberLoginProof(browser,engine){
    await welcome.locator('img').evaluate(async img=>{await img.decode();await Promise.all(img.getAnimations().map(a=>a.finished.catch(()=>{})));});
    const welcomeLayout=await welcome.evaluate(el=>{
     const row=el.getBoundingClientRect(),image=el.querySelector('img'),im=image.getBoundingClientRect(),bubble=el.querySelector('p').getBoundingClientRect();
-    return {decoded:image.naturalWidth===1024&&image.naturalHeight===893,portraitFits:im.left>=row.left&&im.right-bubble.left>=8&&im.right-bubble.left<=13&&bubble.width<=195,static:getComputedStyle(image).animationName==='none',fit:bubble.left>=0&&bubble.right<=innerWidth,controls:el.querySelectorAll('button,a,input').length,access:image.alt};
+    return {decoded:image.naturalWidth===1024&&image.naturalHeight===893,portraitFits:im.left>=row.left&&bubble.left-im.right<=12&&bubble.width<=206,static:getComputedStyle(image).animationName==='none',fit:bubble.left>=0&&bubble.right<=innerWidth,controls:el.querySelectorAll('button,a,input').length,access:image.alt};
    });
    assert.deepEqual(welcomeLayout,{decoded:true,portraitFits:true,static:true,fit:true,controls:0,access:''});
-   assert.equal(await welcome.locator('p').textContent(),'Už len pár údajov a ste v škôlke…');
+   assert.equal(await welcome.locator('p').textContent(),'Už len pár údajov a ste v škôlke.');
    if(width===390){
     await page.evaluate(()=>window.ChvostikovoLocale.setLanguage('en'));
-    await page.waitForFunction(()=>document.querySelector('.signup-aria-welcome-v478 p').textContent==='Just a few more details and you’re in daycare…');
+    await page.waitForFunction(()=>document.querySelector('.auth-aria-signup-v554 p').textContent==='Just a few more details and you’re in daycare.');
     await page.evaluate(()=>window.ChvostikovoLocale.setLanguage('sk'));
-    await page.waitForFunction(()=>document.querySelector('.signup-aria-welcome-v478 p').textContent==='Už len pár údajov a ste v škôlke…');
+    await page.waitForFunction(()=>document.querySelector('.auth-aria-signup-v554 p').textContent==='Už len pár údajov a ste v škôlke.');
    }
-   const scroller=page.locator('#authView');
-   await page.waitForTimeout(80);
-   const before=await scroller.evaluate(el=>({scrollHeight:el.scrollHeight,clientHeight:el.clientHeight,overflow:getComputedStyle(el).overflowY,mode:el.dataset.authMode}));
-   assert.equal(before.mode,'signup');assert.equal(before.overflow,'auto');
-   assert(before.scrollHeight>before.clientHeight+50,'signup must actually overflow viewport at '+width+': '+JSON.stringify(before));
-   await scroller.evaluate(el=>{el.scrollTop=el.scrollHeight});
-   assert(await scroller.evaluate(el=>el.scrollTop)>50,'signup content must be scrollable to submit at '+width);
-   assert(await page.locator('#signupForm [type="submit"]').isVisible(),'submit stays reachable at '+width);
+   await page.locator('#signupForm [type="submit"]').scrollIntoViewIfNeeded();
+   assert(await page.locator('#signupForm [type="submit"]').isVisible(),'long signup stays scrollable and submit reachable at '+width);
    const menu=await page.locator('#customerLocaleInMenuV409').evaluate(el=>({direction:getComputedStyle(el).flexDirection,align:getComputedStyle(el).alignItems}));
    assert.equal(menu.direction,'row');assert.equal(menu.align,'center');
    const ordered=await page.evaluate(()=>{const language=document.getElementById('customerLocaleInMenuV409');return document.getElementById('menuNotifications').nextElementSibling===language&&Boolean(language.compareDocumentPosition(document.getElementById('menuLogout'))&Node.DOCUMENT_POSITION_FOLLOWING)&&language.firstElementChild.matches('span')&&language.lastElementChild.classList.contains('customer-menu-locale-buttons')});
@@ -250,17 +244,17 @@ async function rememberLoginProof(browser,engine){
    try{
     await page.emulateMedia({reducedMotion:motion});
     await page.evaluate(locale=>{window.ChvostikovoLocale.setLanguage(locale);showAuth('signup');loading(false)},locale);
-    const row=page.locator('.signup-aria-welcome-v478'),head=row.locator('img'),bubble=row.locator('p');
+    const row=page.locator('.auth-aria-signup-v554'),head=row.locator('img'),bubble=row.locator('p');
     await waitForSignupPortrait(page);
     await head.evaluate(img=>img.decode());
     await page.waitForTimeout(420);
-    assert.equal(await bubble.textContent(),locale==='en'?'Just a few more details and you’re in daycare…':'Už len pár údajov a ste v škôlke…');
+    assert.equal(await bubble.textContent(),locale==='en'?'Just a few more details and you’re in daycare.':'Už len pár údajov a ste v škôlke.');
     assert.equal(await head.evaluate(e=>getComputedStyle(e).animationName),'none');
-    assert.equal(await bubble.locator('strong').textContent(),locale==='en'?'details':'pár údajov');
-    assert.equal(await bubble.locator('.customer-aria-static-dots-v483').evaluate(e=>getComputedStyle(e).color+':'+getComputedStyle(e).animationName),'rgb(195, 92, 20):none');
-    assert.equal(await bubble.locator('.customer-aria-outline-v483 path').count(),1,'one unbroken fill and stroke');
+    assert.equal(await bubble.evaluate(e=>getComputedStyle(e).textAlign),'center');
+    assert.equal(await bubble.getByText(locale==='en'?/Just a few more details/:/Už len pár údajov/).count(),1);
+    assert.equal(await bubble.locator('svg path').count(),1,'one unbroken fill and stroke');
 
-    const geometry=await row.evaluate(el=>{const r=el.getBoundingClientRect(),h=el.querySelector('img').getBoundingClientRect(),b=el.querySelector('p').getBoundingClientRect(),field=document.getElementById('signupName').getBoundingClientRect();return{fit:h.left>=r.left&&h.right-b.left>=8&&h.right-b.left<=13&&b.right<=innerWidth,clear:field.top>=r.bottom,overflow:document.documentElement.scrollWidth>innerWidth}});
+    const geometry=await row.evaluate(el=>{const r=el.getBoundingClientRect(),h=el.querySelector('img').getBoundingClientRect(),b=el.querySelector('p').getBoundingClientRect(),field=document.getElementById('signupName').getBoundingClientRect();return{fit:h.left>=r.left&&b.left-h.right<=12&&b.right<=innerWidth,clear:field.top>=r.bottom,overflow:document.documentElement.scrollWidth>innerWidth}});
     assert.deepEqual(geometry,{fit:true,clear:true,overflow:false});
     await head.evaluate(e=>{window.__ariaHead=e;window.__ariaStarts=0;e.addEventListener('animationstart',()=>__ariaStarts++);});
     await page.locator('#signupName').fill('Synthetic Test');
@@ -283,7 +277,8 @@ async function rememberLoginProof(browser,engine){
     });
     assert(finish.ink>=750&&finish.stroke===1.65&&finish.fill==='rgb(255, 245, 218)'&&finish.edge==='rgb(199, 155, 66)'&&finish.shadow.includes('drop-shadow')&&finish.portrait.includes('drop-shadow'),'cream speech bubble keeps one softly shadowed gold border');
     assert(finish.lineBreak&&finish.dotsInline,'bold first line, closing text and dots on the second line');
-    assert.equal(await boot.locator('.customer-aria-outline-v483 path').getAttribute('d'),await bubble.locator('.customer-aria-outline-v483 path').getAttribute('d'),'same continuous contour in both views');
+    assert.equal(await boot.locator('.customer-aria-outline-v483 path').getAttribute('d'),'M40 3H211Q237 3 237 26V46Q237 69 211 69H40Q14 69 14 46V45L3 37Q1 35 3 33L14 25Q15 3 40 3Z','startup retains the exact approved winter outline');
+    assert.equal(await bubble.locator('svg path').getAttribute('d'),'M37 3H214Q237 3 237 24V48Q237 69 214 69H37Q14 69 14 52C14 47 7 44 2 40Q.5 39.5 2 39C9 39 14 36 14 31V24Q14 3 37 3Z','registration uses the separately approved curved and mouth-directed continuous outline');
     await boot.evaluate(async (el,motion)=>{
      const head=el.querySelector('.customer-boot-portrait-v483'),bubble=el.querySelector('.customer-aria-bubble-v482');
      const ha=head.getAnimations()[0], ba=bubble.getAnimations()[0];

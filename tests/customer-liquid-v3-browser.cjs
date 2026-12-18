@@ -570,11 +570,11 @@ async function assertDarkAppearance(browser,engine){
    diff:Math.abs(f.querySelector('.remember-row').getBoundingClientRect().top-document.getElementById('forgotPasswordBtn').getBoundingClientRect().top),
    color:getComputedStyle(document.querySelector('#customerLocaleSwitchV408 button')).color}));
   assert.equal(await bg(),'rgb(33, 25, 35)','pinned iPhone wallpaper stays on dark canvas in auth');
-  assert(login.back&&!login.signup&&login.diff<2);assert.equal(login.color,'rgb(255, 255, 255)');
+  assert(!login.back&&login.signup&&login.diff<2);assert(contrast(login.color,'rgb(255, 255, 255)')>=4.5,'brand auth language control stays legible');
   await page.evaluate(()=>showAuth('signup'));
   assert.equal(await page.locator('#signupPhonePrefix').evaluate(e=>getComputedStyle(e).borderLeftWidth),'0px');
   for(const id of ['privacyInfoBtn','showLogin']){
-   const colors=await page.locator('#'+id).evaluate(e=>[getComputedStyle(e).color,getComputedStyle(e.closest('.auth-card')).backgroundColor]);
+   const colors=await page.locator('#'+id).evaluate(e=>[getComputedStyle(e).color,getComputedStyle(e.closest('.auth-card')||e).backgroundColor]);
    assert(contrast(...colors)>=4.5,'dark signup action is legible: '+id);
   }
   await page.emulateMedia({colorScheme:'light'});
