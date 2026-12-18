@@ -156,3 +156,8 @@
   }
   [data-monty-contact="paid-hero"] .monty-contact__dog { width: 60px; }
 }
+
+/* Keep both heading tones readable on the original light speech bubble. */
+[data-monty-visit-accent] { color: #a74b0c; }
+[data-monty-contact="puppy-first-visit"] .monty-contact__question,
+[data-monty-contact="dog-sitting-visit"] .monty-contact__question { white-space: normal; }

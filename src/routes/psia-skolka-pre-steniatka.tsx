@@ -1,3 +1,4 @@
+import { MontyContact } from "@/components/site/MontyContact";
 import "@/components/site/home-desktop-sidebar.css";
 import { MobileDock } from "@/components/site/MobileDock";
 import { HomeAria } from "@/components/site/HomeAria";
@@ -349,11 +350,8 @@ export function PuppyDaycarePage({ language = "sk" }: { language?: "sk" | "en" }
 
         <section id="puppy-bottom-contact" className="scroll-mt-24 bg-card py-8 sm:py-12">
           <div id="puppy-first-visit" className="mx-auto max-w-2xl scroll-mt-24 px-4">
-            <div className="mx-auto mb-5 text-center">
-              <h2 className="section-title text-3xl sm:text-4xl">{visitHeading}</h2>
-              <p className="mt-2 text-sm leading-relaxed text-forest/70 sm:text-base">{visitSubtitle}</p>
-            </div>
             <div id="puppy-first-visit-form" className="scroll-mt-24">
+              <MontyContact placement="puppy-first-visit" language={language} />
               <div id="puppy-enquiry-fields" data-lead-form-shell className="form-liquid-surface rounded-3xl border border-forest/10 bg-white p-4 shadow-card sm:p-6">
                 <LeadStepForm language={language} trackingSource="puppy_landing_bottom" presetInterest={LEAD_STEP_INTERESTS[0].value} compact />
               </div>

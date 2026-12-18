@@ -10,7 +10,7 @@ import { trackCookielessInteraction } from "@/lib/cookieless-interactions";
 import { Footer } from "@/components/site/Contact";
 import { PawTrailBackground } from "@/components/site/PawTrailBackground";
 import { SectionAmbientPaws } from "@/components/site/SectionAmbientPaws";
-import { SchoolmatesFormCrown } from "@/components/site/SchoolmatesFormCrown";
+import { MontyContact } from "@/components/site/MontyContact";
 import { InfoTicker } from "@/components/site/InfoTicker";
 import { Reviews } from "@/components/site/Reviews";
 import { DaycarePhotoCarousel, LEAD_REVIEW_GAP_PHOTOS } from "@/components/site/DaycarePhotoCarousel";
@@ -148,15 +148,9 @@ function DogSittingPage() {
               </a>
             </div>
             <div id="informacie" className="mx-auto min-w-0 w-full max-w-md scroll-mt-24 lg:mx-0 lg:self-start">
-              <SchoolmatesFormCrown compact />
+              <MontyContact placement="dog-sitting-visit" />
               <div data-lead-form-shell data-home-form-panel className="form-liquid-surface rounded-4xl border border-white/50 bg-white px-5 pt-9 pb-5 shadow-soft ring-1 ring-forest/8 backdrop-blur-[1px] lg:px-7 lg:pb-7">
-                <h2 data-lead-form-intro className="text-center font-display text-xl font-bold text-forest sm:text-2xl">
-                  Čo hľadáte pre svojho psíka?
-                </h2>
-                <p data-lead-form-intro className="mt-2 mb-4 text-center text-sm leading-relaxed text-forest/70">
-                  Vyplňte krátky formulár. Ozveme sa vám.
-                </p>
-                <LeadStepForm questionInHeading trackingSource="dog_sitting_page_inline" />
+                <LeadStepForm trackingSource="dog_sitting_page_inline" />
               </div>
             </div>
           </div>

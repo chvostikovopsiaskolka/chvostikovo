@@ -1873,6 +1873,26 @@ async function assertPaidEnquiryPresentation(page) {
   if(!valid)throw Error('Single Monty below introductory visit must retain its title, enquiry and telephone link');
 }
 
+async function assertLocalizedMontyForm(container, placement, english) {
+  const block=container.locator(`[data-monty-contact="${placement}"]`);
+  if(await block.count()!==1 || await container.locator('[data-lead-step-form]').count()!==1)
+    throw Error('Monty must accompany exactly one existing inline form: '+placement);
+  const title=block.getByRole('heading',{name:english?'Free introductory visit':'Bezplatná úvodná návšteva',exact:true});
+  if(await title.count()!==1 || await title.locator('[data-monty-visit-accent]').count()!==1 ||
+    await block.locator('a[href="tel:+421951069395"]').count()!==1)
+    throw Error('Monty needs a localized two-tone title and original telephone link: '+placement);
+  await block.scrollIntoViewIfNeeded();
+  for(let i=0;i<30 && !await block.locator('img').evaluate(el=>el.complete&&el.naturalWidth>0);i++)
+    await new Promise(resolve=>setTimeout(resolve,100));
+  const shape=await block.evaluate(el=>{
+    const title=el.querySelector('[data-monty-visit-title]'), accent=title.querySelector('[data-monty-visit-accent]');
+    const bubble=el.querySelector('.monty-contact__bubble'), dog=el.querySelector('img');
+    return getComputedStyle(title).color!==getComputedStyle(accent).color &&
+      dog.complete && dog.naturalWidth>0 && bubble.scrollWidth<=bubble.clientWidth+1 &&
+      Boolean(el.nextElementSibling?.matches('[data-lead-form-shell]'));
+  });
+  if(!shape)throw Error('Monty art, colors or form placement invalid: '+placement);
+}
 async function assertPaidInlineVisit(page) {
   const block=page.locator('[data-paid-enrollment]');
   const trigger=block.locator('[data-paid-visit-inline-trigger]');
@@ -1889,6 +1909,9 @@ async function assertPaidInlineVisit(page) {
   await centerFixtureControl(trigger);await trigger.click();
   await page.waitForFunction(()=>location.hash==='#aria-hero-form'&&document.activeElement?.id==='aria-hero-form');
   const section=page.locator('#aria-hero-form');
+  const montyAccent=section.locator('[data-monty-visit-title] [data-monty-visit-accent]');
+  if(await montyAccent.count()!==1 || !await montyAccent.evaluate(el=>getComputedStyle(el).color!==getComputedStyle(el.parentElement).color))
+    throw Error('Paid Monty visit title must retain both heading tones');
   const form=section.locator('[data-lead-step-form]');
   const fields=await form.locator('input').evaluateAll(inputs=>inputs.map(input=>({name:input.name,x:input.getBoundingClientRect().left,y:input.getBoundingClientRect().top})));
   if(fields.map(v=>v.name).join('|')!=='pes|plemeno'||fields[0].x>=fields[1].x||Math.abs(fields[0].y-fields[1].y)>1||
@@ -4356,6 +4379,7 @@ async function assertPublicReviews(page,url) {
   if (['/psia-skolka-pre-steniatka/','/en/puppy-daycare-kosice/'].includes(url.pathname)) {
     if (await page.locator('#recenzie, #recenzie-dalsie, #reviews, [data-review-card], [data-review-schoolmate]').count())
       throw new Error('Review sections must not return to the compact puppy guide: '+url.pathname);
+    await assertLocalizedMontyForm(page.locator('#puppy-first-visit-form'), 'puppy-first-visit', url.pathname.startsWith('/en/'));
     return;
   }
   // APP-01 / HERO-MOBILE-01: stateful carousel navigation and viewport
@@ -8439,6 +8463,7 @@ async function assertReviewCandidate(browser,engine){
             if (!await dogHeading.isVisible() || !await dogForm.isVisible()) {
               throw new Error('Dog-sitting hero or inline inquiry form is missing');
             }
+            await assertLocalizedMontyForm(productPage.locator('#informacie'), 'dog-sitting-visit', false);
             const dogCity = dogHeading.locator('span').first();
             if (await dogCity.evaluate(el => getComputedStyle(el).display) !== 'block') {
               throw new Error('Dog-sitting city line must not wrap unpredictably');
