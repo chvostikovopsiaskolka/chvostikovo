@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "de6e0210f2a1e312463ebba56b8ae101536354b9",
-  "fingerprint": "28bb8ab5de104a106fc7f8f037e00cabcacb6c394cd30dc4045e65bd1e1b2c38",
+  "fingerprint": "0d47f4f0f0447344f2b79bb5c8581e8917c12a7eeb7907c83bc2b576b3eaa051",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Approved form presentation on Puppy SK/EN, existing paid and organic dog-sitting surfaces only; existing forms, fields, phone destination, analytics, consent and conversions stay intact. All required hosted controls remain.",
@@ -21,16 +21,21 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "d01b18c9b8022bf81c1fc7ff80fccb76df2aa66929ef7334474201a6d7db4b9c",
+      "digest": "ec633df414de3b4c9f18e0e71537899f1879a69f952d23140f9fcf85ab32966f",
       "status": "updated",
       "approvedContract": "Marek asked for the existing Monty contact next to the Puppy/Stráženie inline form and split heading colors; paid already has a single mascot.",
       "securityPreserved": true,
-      "evidence": "Run real hydrated aliases with external requests blocked; check no added form, actual art, accessible telephone, local language, separate heading colors and bubble width. Original paid journey remains.",
+      "evidence": "Run real hydrated aliases with external requests blocked; check no added form, actual art, accessible telephone, local language, separate heading colors and bubble width. Original paid journey remains. Hosted full browser journey intentionally switches SK Puppy form to a successful receipt; the same exact-one form expectation now runs before sending, preserving the original after-submit checks.",
       "assertions": [
         {
           "scenario": "Inline visit forms on existing public aliases",
           "before": "Puppy displayed an unstyled plain heading; Stráženie had the schoolmates crown; the paid form already included Monty.",
           "after": "Require the existing Puppy and Stráženie inline form preceded by one localized Monty bubble, real local photo, original telephone link and a two-tone heading. Paid requires the two tones without a second mascot."
+        },
+        {
+          "scenario": "SK Puppy successful inline enquiry changes from form to receipt",
+          "before": "The fresh runtime journey submitted a mock valid request and the trailing visual test then looked for the retired form DOM.",
+          "after": "Require the exact same Monty plus one real form before sending, then keep the existing failure/retry/receipt and single conversion checks after submit; EN still checks its unsent form."
         }
       ],
       "retained": [

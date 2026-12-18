@@ -4379,7 +4379,7 @@ async function assertPublicReviews(page,url) {
   if (['/psia-skolka-pre-steniatka/','/en/puppy-daycare-kosice/'].includes(url.pathname)) {
     if (await page.locator('#recenzie, #recenzie-dalsie, #reviews, [data-review-card], [data-review-schoolmate]').count())
       throw new Error('Review sections must not return to the compact puppy guide: '+url.pathname);
-    await assertLocalizedMontyForm(page.locator('#puppy-first-visit-form'), 'puppy-first-visit', url.pathname.startsWith('/en/'));
+    if(url.pathname.startsWith('/en/'))await assertLocalizedMontyForm(page.locator('#puppy-first-visit-form'), 'puppy-first-visit', true);
     return;
   }
   // APP-01 / HERO-MOBILE-01: stateful carousel navigation and viewport
@@ -7041,6 +7041,8 @@ async function assertReviewCandidate(browser,engine){
                 body: JSON.stringify(accepted ? { ok: true } : { ok: false, recovery_saved: false }),
               });
             });
+            // Check the inline form before the synthetic receipt replaces it.
+            await assertLocalizedMontyForm(page.locator('#puppy-first-visit-form'), 'puppy-first-visit', false);
             const bottom=page.locator('#puppy-bottom-contact [data-lead-step-form]');
             if(await bottom.getAttribute('data-lead-step')!=='1'||await bottom.locator('[data-lead-contact-step], input[name="zaujem"]').count()||
               await page.locator('main [data-lead-step-form]').count()!==1||
