@@ -2004,6 +2004,13 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
       const elements=[title,pills,photos];
       return {overflow:document.documentElement.scrollWidth>innerWidth+1,
         visible:elements.every(r=>r&&r.width>0&&r.top>=0&&r.bottom<=Math.min(aria.top,face.top,dock.top)+1),
+        passPriceQualified:visiblePills.length===3&&
+          visiblePills[2].innerText.replace(/\s+/gu,' ').trim()==='20 € / deň s permanentkou'&&
+          visiblePills.every(el=>el.scrollWidth<=el.clientWidth+1),
+        passPriceGeometry:visiblePills.map(el=>({
+          text:el.innerText.replace(/\s+/gu,' ').trim(),width:el.clientWidth,scrollWidth:el.scrollWidth,
+          font:getComputedStyle(el).fontFamily,whiteSpace:getComputedStyle(el).whiteSpace,
+        })),
         desktop:(()=>{if(innerWidth<1024)return true;
           const images=[...document.querySelectorAll('[data-lead-hero-photo]')].map(e=>e.getBoundingClientRect());
           const [a,b]=images;
@@ -2086,7 +2093,7 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
         await page.screenshot({path:path.join(out,'paid-launcher-'+browserName+'-'+width+'x'+height+'.png'),animations:'disabled'});
     }
     if(!fold.formLayout||!fold.galleryEdge||!fold.mobileOrder||!fold.admissionClear||!fold.locationBold||!fold.arrivalLayout||!fold.locationLayout||!fold.headingThreeLines||!fold.introSection||!fold.hoursRemoved||!fold.desktop||!fold.pairedBenefits||!fold.cards||!fold.cleanSections||!fold.certificateWidth||fold.pillCount!==3||!fold.pillBg||fold.overflow||!fold.dockInside||!fold.widget||!fold.actionCorrect||!fold.heroBreathing||!fold.danteHeading||!fold.pillBold||fold.pillGap<5||!fold.photoCrop||!fold.greetingFit||!fold.compactLauncher||!fold.mobileLauncherLayout||width<640&&(!fold.galleryBelow)||
-      (width<640&&(!fold.visible||fold.pillRows>2)))throw new Error('Campaign first fold '+width+'x'+height+': '+JSON.stringify(fold));
+      !fold.passPriceQualified||(width<640&&(!fold.visible||fold.pillRows>2)))throw new Error('Campaign first fold '+width+'x'+height+': '+JSON.stringify(fold));
   }
   // The public launcher now has a single plum surface, not a separate
   // pink price bubble. Check its actual paint with and without a pointer.
@@ -6034,7 +6041,9 @@ async function assertReviewCandidate(browser,engine){
                   const booking=chat.locator('[data-aria-chat-turn="aria"]').last();
                   if(!await booking.locator('strong').filter({hasText:'do nedele 20:00'}).count()||
                      !await booking.locator('strong').filter({hasText:'vieme sa dohodnúť aj individuálne'}).count())
-                    throw new Error('Booking must preserve approved Sunday deadline and individual agreement');
+                    throw new Error('Booking must preserve approved Sunday planning and individual agreement');
+                  if(!/ideálne do nedele 20:00/u.test((await booking.innerText()).replace(/\s+/gu,' ')))
+                    throw new Error('Booking must distinguish the suggested Sunday planning time from a mandatory deadline');
                   if(JSON.stringify(await ids())!==JSON.stringify(['eligibility','first_visit','location','space']))throw new Error('Reservation refills with space in correct order');
                   await questionMenu.locator('[data-aria-chat-question="eligibility"]').click();
                   await chat.locator('[data-aria-typing="true"]').waitFor({state:'hidden',timeout:20000});
@@ -7732,7 +7741,9 @@ async function assertReviewCandidate(browser,engine){
                 const inline = page.locator('#informacie [data-lead-step-form]');
                 await inline.waitFor({state:'visible', timeout:5000});
                 if (await page.getByRole('dialog').count()) throw new Error('Dog-sitting Hero enquiry must remain inline');
-                await page.locator('#dog-sitting-pricing').getByRole('button',{name:'Chcem sa informovať',exact:true}).click();
+                // Finish the previous inline anchor's scroll before the next physical hit.
+                // Keep the real pointer event, modal assertion and form flow below.
+                await activateFixtureControl(page.locator('#dog-sitting-pricing').getByRole('button',{name:'Chcem sa informovať',exact:true}));
               } else {
                 const entry = isAriaPage ? page.locator('[data-aria-guide]').getByRole('button', { name: 'Mám záujem o škôlku' })
                   : page.locator('.mobile-dock .mobile-dock-apply').first();

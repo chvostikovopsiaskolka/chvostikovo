@@ -320,6 +320,18 @@ for (const [markup, priceHeading, visitHeading] of [
   assert([...markup.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gu)].some(([, html]) => html.replace(/<[^>]+>/gu, '') === visitHeading), "Introductory visit must be its own prerendered H2: " + visitHeading);
 }
 
+const skCampaign = fs.readFileSync("dist/client/psia-skolka-kosice/index.html","utf8");
+const enPuppyAlignment = fs.readFileSync("dist/client/en/puppy-daycare-kosice/index.html","utf8");
+for (const markup of [homeHtml, enHome, skCampaign]) {
+  const clean = markup.replace(/<[^>]+>/gu, ' ').replace(/\s+/gu, ' ');
+  assert(!/A pass requires regular attendance|Podmienkou kúpy permanentky je/u.test(clean),
+    "Public marketing must not present twice-weekly attendance as a pass purchase rule");
+}
+assert(/data-lead-hero-pill="3"[^>]*>20 € \/ deň[\s\S]{0,80}s permanentkou/u.test(skCampaign),
+  "Campaign hero must disclose that the 20 € daily rate is for the pass");
+assert(enPuppyAlignment.includes('DHPPi: distemper, infectious hepatitis, parvovirus and parainfluenza; L: leptospirosis'),
+  "English puppy FAQ must retain the named DHPPi and L diseases from the approved Slovak answer");
+
 const homePricing = /<section\b[^>]*id="cennik"[^>]*>[\s\S]*?<\/section>/u.exec(homeHtml)?.[0] ?? "";
 assert(homePricing.includes('aria-labelledby="home-pricing-title"') &&
   /home-pricing-title[\s\S]*?<h3>Jednorazový vstup<\/h3>[\s\S]*?<h3>Permanentka<\/h3>/u.test(homePricing) &&

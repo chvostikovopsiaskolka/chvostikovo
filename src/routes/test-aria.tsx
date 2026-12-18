@@ -674,7 +674,7 @@ export function AriaPreviewPage() {
               </p>
               )}
               {isLiveLead && <div data-lead-hero-pills className="mx-auto mt-2 flex max-w-md flex-wrap justify-center gap-1">
-                {["Celodenný dohľad", "Vlastný výbeh", "Od 20 € / deň"].map((text,i) => <span key={text} data-lead-hero-pill={i+1} className="rounded-full bg-[#f8ddeb] px-2 py-1 font-display text-[10px] font-semibold leading-tight text-forest">{text}</span>)}
+                {["Celodenný dohľad", "Vlastný výbeh", "20 € / deň"].map((text,i) => <span key={text} data-lead-hero-pill={i+1} className="grid content-center rounded-full bg-[#f8ddeb] px-2 py-1 font-display text-[10px] font-semibold leading-tight text-forest">{text}{i === 2 ? <span className="block"> s permanentkou</span> : null}</span>)}
               </div>}
               {isLiveLead && <div data-lead-hero-action className="mx-auto w-full max-w-[320px]">
                 <a className="hero-cta-primary flex w-full items-center justify-center font-display font-bold" data-paid-hero-form-jump

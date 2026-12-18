@@ -2,7 +2,6 @@ import { MontyContact } from "@/components/site/MontyContact";
 import "@/components/site/home-desktop-sidebar.css";
 import { MobileDock } from "@/components/site/MobileDock";
 import { HomeAria } from "@/components/site/HomeAria";
-import { DAYCARE_VACCINES_EN } from "@/content/home-faq";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import leadAriaHead from "@/assets/aria-fluffy-head.webp";
@@ -34,7 +33,7 @@ const englishDescription = "Find out when your puppy can start daycare in Košic
 const PUPPY_VISIT_START_EN = "If daycare is a good fit, we recommend starting once a week, twice at most, with at least one day off between visits.";
 const FAQ_EN = [
   { trackingId: 1, q:"At what age can my puppy start daycare?",a:"We accept puppies from around four months, depending on their readiness and vaccinations. We check the vaccination record at a free introductory visit and decide about admission afterwards."},
-  { trackingId: 2, q:"What vaccinations does my puppy need?",a:DAYCARE_VACCINES_EN+" If you are unsure, ask us and we will go through the details with you."},
+  { trackingId: 2, q:"What vaccinations does my puppy need?",a:"Your puppy needs valid vaccinations against rabies, kennel cough and infectious diseases (DHPPi: distemper, infectious hepatitis, parvovirus and parainfluenza; L: leptospirosis). Bring the vaccination record to the first visit. If you’re unsure what it says, we’ll go through it with you."},
   { trackingId: 3, q:"Does my puppy need to be used to other dogs?",a:"No. The introductory visit lets us see how your puppy responds to other dogs, people and a new setting. We tailor the next steps to your puppy."},
   { trackingId: 4, q:"What if my puppy is worried around bigger dogs?",a:"At the introductory visit we observe your puppy and the other dogs. We never force introductions and only proceed if the group is a good fit."},
   { trackingId: 5, q:"Do puppies play all day?",a:"No. Activity and play are only part of the day. Settling down and resting around other dogs are just as important."},

@@ -207,9 +207,11 @@ export const FIRST_VISIT_STEPS_EN = [
   { title: "Your dog joins daycare", text: "If your dog feels comfortable with us and gets on with the group, we’ll enrol them. We’ll show you how to book their first day and agree on a pace that suits them." },
 ];
 export const FIRST_VISIT_ANSWER = FIRST_VISIT_STEPS_SK.map(({title,text},i)=>`${i+1}. ${title}: ${text.replace(/\n/g," ")}`).join("\n\n");
+export const DAYCARE_RESERVATION_SK = "Ak k nám ešte nechodíte, najprv si dohodneme bezplatnú úvodnú návštevu. Škôlkari si miesto rezervujú v zákazníckej appke, ideálne na nasledujúci týždeň do nedele 20:00. Ak potrebujete termín neskôr, ozvite sa nám a pozrieme voľné miesta.";
+
 export const REQUIRED_VACCINE_POINTS = [
   "besnote",
-  "infekčným ochoreniam (psinka, parvoviróza, parainfluenza, infekčná hepatitída a leptospiróza)",
+  "infekčným ochoreniam (DHPPi: psinka, infekčná hepatitída, parvoviróza a parainfluenza; L: leptospiróza)",
   "kotercovému kašľu",
 ];
 export const REQUIRED_VACCINE_INTRO = "Potrebujete platný očkovací preukaz s očkovaním proti:";
@@ -218,7 +220,7 @@ export const REQUIRED_PARASITE_COPY = "Psík musí byť pravidelne odčervovaný
 export const REQUIREMENTS = [
   {
     title: "Očkovanie a prevencia",
-    text: "Podmienkou je platný očkovací preukaz so všetkými povinnými vakcínami proti besnote, infekčným ochoreniam (psinka, parvoviróza, parainfluenza, infekčná hepatitída a leptospiróza) a kotercovému kašľu. Psík musí byť pravidelne odčervovaný a chránený proti vonkajším parazitom.",
+    text: "Podmienkou je platný očkovací preukaz so všetkými povinnými vakcínami proti besnote, infekčným ochoreniam (DHPPi: psinka, infekčná hepatitída, parvoviróza a parainfluenza; L: leptospiróza) a kotercovému kašľu. Psík musí byť pravidelne odčervovaný a chránený proti vonkajším parazitom.",
   },
   {
     title: "Správanie psíka",
@@ -280,7 +282,7 @@ export const FAQ = [
   },
   {
     q: "Musím si rezervovať termín vopred?",
-    a: "Áno, vzhľadom na obmedzenú kapacitu a snahu udržať bezpečnú atmosféru je potrebné rezervovať si miesto týždeň dopredu, do nedele 20:00. Samozrejme, ak máte vzhľadom na prácu problém prihlásiť psíka týždeň dopredu, vieme sa dohodnúť aj individuálne – stačí nám zavolať.",
+    a: DAYCARE_RESERVATION_SK,
   },
   {
     q: "Hrajú sa psíkovia v škôlke celý deň?",
