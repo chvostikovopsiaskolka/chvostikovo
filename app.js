@@ -2247,6 +2247,7 @@ $('loginForm').addEventListener('submit',async e=>{
   const checkbox=$('rememberLogin'),password=$('loginPassword');
   // Capture the user's choice at submit, not after a slow request.
   let remember=checkbox.checked;
+  $('loading')?.classList.add('auth-signin-v558');
   loading(true);
   const email=normalizeCustomerEmailV418($('loginEmail').value);
   $('loginEmail').value=email;
@@ -2268,7 +2269,7 @@ $('loginForm').addEventListener('submit',async e=>{
    showCustomerConfirmationV558($('loginEmail').value,'E-mail ešte nie je potvrdený.');
   }else authMessage('error',customerLoginErrorMessageV418(error));
  }
- finally{customerLoginSubmittingV500=false;if(e.submitter)e.submitter.disabled=false;loading(false)}
+ finally{customerLoginSubmittingV500=false;if(e.submitter)e.submitter.disabled=false;loading(false);$('loading')?.classList.remove('auth-signin-v558')}
 });
 function showCustomerConfirmationV558(email,title='Poslali sme vám odkaz na aktiváciu účtu'){
  $('signupConfirmAddressV554').textContent=email;

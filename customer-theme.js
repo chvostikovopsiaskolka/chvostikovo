@@ -11,7 +11,7 @@
   function paintChrome(){
     if(root.hasAttribute('data-bellin-first-paint')||root.hasAttribute('data-bellin-splash'))return;
     const auth=document.querySelector('#authView:not(.hidden)');
-    const background=auth?'#e1c9e6':theme()==='dark'?'#17131c':'#ffffff';
+    const background=theme()==='dark'?'#17131c':auth?'#e1c9e6':'#ffffff';
     const meta=document.querySelector('meta[name="theme-color"]');
     if(meta&&meta.content!==background)meta.content=background;
   }

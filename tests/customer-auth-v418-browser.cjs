@@ -90,14 +90,14 @@ async function authControlFidelity(browser,engine){
   try{
    await page.evaluate(({locale,theme})=>{
     window.ChvostikovoLocale.setLanguage(locale);showAuth('login');loading(false);
-    document.documentElement.dataset.customerTheme=theme;
+    dispatchEvent(new StorageEvent('storage',{key:'chvo.customer.theme.v1',newValue:theme}));
    },{locale,theme});
    const logo=page.locator('.auth-bottom-brand-v554 > img');
    assert.equal(await logo.getAttribute('src'),'data:image/png;base64,'+approvedLogo);
    assert.equal(await logo.getAttribute('alt'),'Chvostíkovo');
    assert.equal(await page.locator('#loginForm #resendConfirmationV418').count(),0);
    assert.equal(await page.locator('#loginForm button[type=submit]').evaluate(el=>getComputedStyle(el).textShadow),'none');
-   assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'),'#e1c9e6');
+   assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'),theme==='dark'?'#17131c':'#e1c9e6');
    const lang=page.locator('#customerLocaleSwitchV408');
    assert(await lang.evaluate(el=>{
     const a=el.querySelector('[aria-pressed=true]'),track=getComputedStyle(el,'::before'),pressed=getComputedStyle(a,'::before');
@@ -124,7 +124,8 @@ async function rememberLoginProof(browser,engine){
  const cookieFreeData={profile:{status:'active',intro_guide_eligible:false,privacy_notice_acknowledged_at:'2099-01-01',push_prompt_answered_at:'2099-01-01'},dogs:[],notifications:[],passes:[],requests:[],reservations:[],messages:[],vaccinations:[],vaccination_proofs:[],availability:{days:[]}};
  for(const kind of ['yes','no','checked','failed','dismiss']){
   const context=await browser.newContext({viewport:{width:320,height:620},hasTouch:true,serviceWorkers:'block',colorScheme:kind==='yes'?'dark':'light'});
-  let authCalls=0,portalCalls=0,authBody;
+  let authCalls=0,portalCalls=0,authBody,releaseAuth;
+  const waitForAuthPreview=kind==='checked'?new Promise(resolve=>{releaseAuth=resolve}):null;
   try{
    await context.addInitScript(()=>{Object.defineProperty(navigator,'serviceWorker',{value:undefined,configurable:true});sessionStorage.setItem('chvostikovo_install_guide_seen_v1','1');});
    await context.route('**/*',async route=>{
@@ -137,6 +138,7 @@ async function rememberLoginProof(browser,engine){
     if(req.method()==='OPTIONS')return route.fulfill(json({}));
     if(u.pathname==='/auth/v1/token'&&u.searchParams.get('grant_type')==='password'){
      authCalls++;authBody=req.postDataJSON();
+     if(authCalls===1&&waitForAuthPreview)await waitForAuthPreview;
      if(kind==='failed')return route.fulfill(json({code:'invalid_credentials',msg:'Invalid login credentials'},400));
      return route.fulfill(json({access_token:'synthetic-remember',refresh_token:'synthetic-refresh',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'synthetic-remember-owner'}}));
     }
@@ -157,6 +159,15 @@ async function rememberLoginProof(browser,engine){
    assert.equal(await page.locator('#rememberLogin').isChecked(),true,kind+' retains previous default');
    if(kind==='yes')await page.evaluate(()=>window.ChvostikovoLocale.setLanguage('en'));
    await logIn(page,kind==='checked');
+   if(releaseAuth){
+    try{
+     const loader=page.locator('#loading.auth-signin-v558');
+     await loader.waitFor({state:'visible'});
+     assert(await loader.locator('.customer-boot-aria-v482').isHidden(),'old Aria is absent from the sign-in loader');
+     assert(await loader.evaluate(el=>getComputedStyle(el).backgroundImage.includes('linear-gradient')&&getComputedStyle(el.querySelector('.customer-boot-v474'),'::after').backgroundImage.includes('email-logo-800-v1.png')),'actual sign-in loader uses gradient and Chvostikovo logo');
+    }finally{releaseAuth()}
+   }
+
    let dialog=page.locator('#rememberLoginDialogV500');
    if(kind==='failed'){
     await page.waitForFunction(()=>document.querySelector('#authMessage')?.textContent.includes('Nesprávny e-mail'));

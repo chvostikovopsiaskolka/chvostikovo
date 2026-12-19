@@ -108,8 +108,8 @@ html #authView[data-auth-mode] :is(#showLogin,#showSignup).active{flex:1.55;bord
 html #authView .auth-bottom-brand-v554 > img{display:block;width:100%;height:auto}
 
 /* Account surfaces only. Color the safe area without changing the signed-in theme. */
-html:not([data-bellin-first-paint],[data-bellin-splash]):has(#authView:not(.hidden)),
-html:not([data-bellin-first-paint],[data-bellin-splash]):has(#authView:not(.hidden)) body,
+html:not([data-customer-theme=dark],[data-bellin-first-paint],[data-bellin-splash]):has(#authView:not(.hidden)),
+html:not([data-customer-theme=dark],[data-bellin-first-paint],[data-bellin-splash]):has(#authView:not(.hidden)) body,
 html:has(.email-confirmation-page){background-color:#e1c9e6!important}
 html #authView.auth-shell::before{content:none}
 .auth-paws-v558{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:-1}
@@ -144,3 +144,12 @@ html #authView :is(#loginForm,#signupForm) button[type=submit].btn{
  background:linear-gradient(165deg,#b34912,#a94210)!important;
 }
 html #authView #signupDogName::placeholder{font-size:.875em}
+
+html #authView[data-auth-mode=confirm]>#customerLocaleSwitchV408{display:none!important}
+html #loading.loading-screen.auth-signin-v558:not(.in-app){background:var(--auth-bg-v554)!important}
+html #loading.auth-signin-v558 .customer-boot-aria-v482,
+html #loading.auth-signin-v558 .customer-boot-message-v474{display:none!important}
+html #loading.auth-signin-v558:not(.in-app)>.customer-boot-v474::after{
+ content:'';position:relative;width:min(54vw,215px);aspect-ratio:5 / 1;
+ background:url('/email-logo-800-v1.png') center / contain no-repeat;
+}

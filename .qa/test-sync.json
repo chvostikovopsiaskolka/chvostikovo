@@ -1,10 +1,10 @@
 {
   "version": 1,
   "base": "084ccd5c5194dea72913c697fc2245dc60d54d10",
-  "fingerprint": "e346cb892b7280dac7d648994dc5d573ab579c50cd8ab3154d182736c1d3ce21",
+  "fingerprint": "f680853df418740e67010a881002e0370a67cfcbc37bed44795ffdf169be2a75",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Common PWA account views across login, signup and pending email. Authentication, cooldown, migrations, production data and pilot flags preserved. Review covers the actual unit and browser inventories.",
+  "scopeEvidence": "Common login and confirmation screens; no security contract or signed-in styling changes. Preserve pinned dark canvas and test deliberate pending sign-in and language-choice behavior.",
   "tests": [
     {
       "path": "tests/admin-access-v336.cjs",
@@ -112,8 +112,8 @@
       "path": "tests/customer-auth-recovery-v418.cjs",
       "digest": "fad15c3239017263695c8f842ae81ee723b083ceb0b4349eca11d3df8f254605",
       "status": "updated",
-      "evidence": "Assert the owner-approved location for manual resend, guarded cooldown, and actual account screen; retain existing synthetic authentication tests.",
-      "approvedContract": "19 Dec account screens: manual resend on confirmation only, no automatic resend; accessible navigation and white labels.",
+      "evidence": "Candidate assertion for explicit user action; no new authentication calls, drops or loss of required regressions.",
+      "approvedContract": "19 Dec account flow: explicit resend only in email view, retain cooldown and active locale. Brand loading after sign-in; preserve dark canvas.",
       "securityPreserved": true
     },
     {
@@ -400,10 +400,10 @@
     },
     {
       "path": "tests/customer-auth-v418-browser.cjs",
-      "digest": "4fa5bd5c5f894c9c9c06c73e030a1cc0eb8a10528bc03d91779bdb8a509237b2",
+      "digest": "a60597b25759364b04a58bb5a23b7711231793a0d975b5a760049c0de0963e66",
       "status": "updated",
-      "evidence": "Assert the owner-approved location for manual resend, guarded cooldown, and actual account screen; retain existing synthetic authentication tests.",
-      "approvedContract": "19 Dec account screens: manual resend on confirmation only, no automatic resend; accessible navigation and white labels.",
+      "evidence": "Candidate assertion for explicit user action; no new authentication calls, drops or loss of required regressions.",
+      "approvedContract": "19 Dec account flow: explicit resend only in email view, retain cooldown and active locale. Brand loading after sign-in; preserve dark canvas.",
       "securityPreserved": true
     },
     {
@@ -422,8 +422,8 @@
       "path": "tests/customer-en-ui-v420-browser.cjs",
       "digest": "da06fbb7d8e47d3f270d68a36d244d7b8d9353e05627cee5ea197f902b59938b",
       "status": "updated",
-      "evidence": "Assert the owner-approved location for manual resend, guarded cooldown, and actual account screen; retain existing synthetic authentication tests.",
-      "approvedContract": "19 Dec account screens: manual resend on confirmation only, no automatic resend; accessible navigation and white labels.",
+      "evidence": "Candidate assertion for explicit user action; no new authentication calls, drops or loss of required regressions.",
+      "approvedContract": "19 Dec account flow: explicit resend only in email view, retain cooldown and active locale. Brand loading after sign-in; preserve dark canvas.",
       "securityPreserved": true
     },
     {
@@ -554,10 +554,10 @@
     },
     {
       "path": "tests/customer-welcome-v403-browser.cjs",
-      "digest": "e0ea8cb9005590538a4d738c0e02ba373a94af4f8677e39f14f1a470e01b7740",
+      "digest": "fd1630f359dcfa2fe1ae2350e991251f9119fcafcb56dabc2560b219a7f3756c",
       "status": "updated",
-      "evidence": "Assert the owner-approved location for manual resend, guarded cooldown, and actual account screen; retain existing synthetic authentication tests.",
-      "approvedContract": "19 Dec account screens: manual resend on confirmation only, no automatic resend; accessible navigation and white labels.",
+      "evidence": "Candidate assertion for explicit user action; no new authentication calls, drops or loss of required regressions.",
+      "approvedContract": "19 Dec account flow: explicit resend only in email view, retain cooldown and active locale. Brand loading after sign-in; preserve dark canvas.",
       "securityPreserved": true
     },
     {
