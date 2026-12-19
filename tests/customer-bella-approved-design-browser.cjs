@@ -1495,6 +1495,19 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await tr('#passportDogDetails [name=breed]').inputValue(),'Unsubmitted draft');
  const fields=tr('#passportDogDetails [data-passport-dog-fields]>dl').first();
  assert.deepEqual(await fields.locator('dt').allTextContents(),['Meno','Plemeno','Pohlavie','Narodenie','Váha','Kastrácia / sterilizácia']);
+ const weightInput=tr('#passportPreview-weight_kg'),originalWeight=await weightInput.inputValue();
+ const savedWeight=await page.evaluate(()=>state.data.dogs[0].weight_kg??null);
+ assert.equal(await weightInput.getAttribute('readonly'),'');
+ await weightInput.click();
+ const weightDialog=tr('[data-passport-weight-dialog][open]');
+ await weightDialog.getByLabel('Kilogramy',{exact:true}).selectOption('12');
+ await weightDialog.getByLabel('Desatinná časť',{exact:true}).selectOption('0.7');
+ await weightDialog.getByRole('button',{name:'Použiť',exact:true}).click();
+ assert.equal(await weightInput.inputValue(),'12.7');
+ assert.equal(await page.evaluate(()=>state.data.dogs[0].weight_kg??null),savedWeight,'picker never writes the dog before the passport is saved');
+ assert.equal(await tr('[data-passport-weight-dialog]').count(),0);
+ assert.equal(await tr('#passportDogDetails [data-passport-chip-preview] strong').textContent(),'—','public screenshot layout shows only an empty chip preview');
+ assert.deepEqual(await tr('.passport-prevention-cards h5').allTextContents(),['Odčervenie','Ochrana proti kliešťom']);
  const birth=tr('#passportPreview-birth_date'),select=tr('#passportPreview-sex');
  for(const control of [birth,tr('#passportPreview-breed'),tr('#passportPreview-allergies'),tr('#passportPreview-temperament')]){
    assert(await control.evaluate(el=>{
@@ -1520,6 +1533,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  }),'both side-by-side notes belong to the same information card');
  await tr('#passportDogDetails [data-preview-cancel]').click();
  assert.equal(await select.inputValue(),'female','cancel restores the native selection');
+ assert.equal(await weightInput.inputValue(),originalWeight,'cancelling the passport edit restores the former weight');
  assert.deepEqual(await passportGeometry(),passportReadBounds,'cancel restores the original stable field slots');
  assert(await fields.evaluate(el=>{
    const [name,breed,sex,birth,w,n]=[...el.children].map(node=>node.getBoundingClientRect());
@@ -1531,6 +1545,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert(await tr('#customerPassportV500 .passport-contact').evaluate(el=>Math.abs(el.getBoundingClientRect().width-el.previousElementSibling.getBoundingClientRect().width)<1));
  assert.equal(await tr('#customerPassportV500 .passport-contact h3 svg').count(),1);
  const owner=tr('#passportOwnerDetails');
+ await modalProof('preukaz-data');
  assert(await owner.evaluate(e=>e.open));
  await owner.locator('summary').click();assert.equal(await owner.locator('[data-passport-owner-read]').isVisible(),false);
  await owner.locator('summary').click();assert.equal(await owner.locator('[data-passport-owner-read]').isVisible(),true);
@@ -1544,6 +1559,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.keyboard.press('Tab');
  await page.keyboard.press('Tab');
  assert(await owner.locator('#passportOwnerForm [name=full_name]').evaluate(el=>el===document.activeElement));
+ assert.equal(await owner.getByRole('textbox',{name:'Medzinárodná telefónna predvoľba'}).inputValue(),'+421');
  await owner.locator('#passportOwnerForm [name=full_name]').fill('Neuložené meno');
  await ownerCancel.tap();
  assert(await editOwner.evaluate(el=>document.activeElement===el));
@@ -1551,6 +1567,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await owner.locator('dl>div').nth(1).evaluate(e=>getComputedStyle(e).borderTopLeftRadius),'0px');
 
  await tr('#customerPassportV500 .passport-photo img').evaluate(img=>img.decode());
+ assert(await tr('#customerPassportV500').evaluate(root=>['#passportDogDetails','#customerPassportVaccinesV501'].every(selector=>getComputedStyle(root.querySelector(selector),'::after').content==='none')),'no left decorative divider');
  assert(await tr('#customerPassportV500 .passport-identity').evaluate(el=>{
    const portrait=el.querySelector('.passport-photo'),photo=portrait.getBoundingClientRect(),fields=el.querySelector('[data-passport-dog-fields]');
    const data=fields.getBoundingClientRect(),img=portrait.querySelector('img'),original=getComputedStyle(img);
@@ -1765,7 +1782,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await tr('#customerPassportPageV500 nav').getByRole('button',{name:'Veterinár'}).click();
  const vet=tr('#passportVet');
  await vet.getByRole('button',{name:'Upraviť veterinára'}).click();
- assert.equal(await vet.locator('dl input:visible').count(),3,'all vet fields are in the same display cards');
+ assert.equal(await vet.locator('dl input:visible').count(),4,'vet phone has a separate dialling code in the same card');
  await vet.getByLabel('Názov ambulancie').fill('Testovacia ambulancia');
  await vet.getByLabel('Adresa ambulancie').fill('Ukážková 1');
  await vet.getByLabel('Telefón na recepciu').fill('1234');
@@ -1776,6 +1793,19 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await vet.locator('input[name=name]').isVisible(),false);
  assert.deepEqual(await vet.locator('[data-vet-value]').allTextContents(),['Testovacia ambulancia','Ukážková 1']);
  assert.equal(await vet.locator('.passport-vet-contact').textContent(),'+421905000000');
+ assert.equal(await vet.locator('.passport-vet-contact a').getAttribute('href'),'tel:+421905000000');
+ await vet.getByRole('button',{name:'Upraviť veterinára'}).click();
+ const intl=vet.getByRole('textbox',{name:'Medzinárodná telefónna predvoľba'});
+ assert.equal(await intl.inputValue(),'+421');
+ assert.equal(await vet.getByLabel('Telefón na recepciu').inputValue(),'905000000');
+ await intl.fill('+44');
+ await vet.getByLabel('Telefón na recepciu').fill('20 7946 0958');
+ await vet.getByRole('button',{name:'Uložiť'}).click();
+ assert.equal(await vet.locator('.passport-vet-contact a').getAttribute('href'),'tel:+442079460958');
+ await vet.getByRole('button',{name:'Upraviť veterinára'}).click();
+ assert.equal(await vet.getByLabel('Telefón na recepciu').inputValue(),'+442079460958','foreign numbers reopen unchanged');
+ await vet.getByRole('button',{name:'Uložiť'}).click();
+ assert.equal(await vet.locator('.passport-vet-contact a').getAttribute('href'),'tel:+442079460958','saving without editing preserves the foreign number');
  await vet.getByRole('button',{name:'Upraviť veterinára'}).click();
  await vet.getByLabel('Názov ambulancie').fill('Neuložené');
  await vet.getByRole('button',{name:'Zrušiť'}).click();
@@ -1808,7 +1838,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const [name,,,birth,weight,neutered]=[...grid.children].map(node=>node.getBoundingClientRect());
    return hit.height>=44&&label.bottom<=hit.top+1&&hit.left>=birth.left&&hit.right<=birth.right
      &&birth.top>name.bottom&&weight.top>=birth.bottom&&Math.abs(neutered.top-weight.top)<1
-     &&getComputedStyle(el).textAlign==='center'&&getComputedStyle(el).backgroundColor==='rgb(255, 255, 255)';
+     &&getComputedStyle(el).textAlign==='left'&&getComputedStyle(el).backgroundColor==='rgb(255, 255, 255)';
  }));
  if(capture&&process.env.V535_PROOF)await tr('#passportDogDetails .passport-identity').screenshot({path:process.env.V535_PROOF+'/03-uprava-preukazu.png'});
  const savingForm=await tr('#passportDogDetails').elementHandle();

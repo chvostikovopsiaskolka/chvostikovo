@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "base": "d05432d147a246496a4f9c51259dde7fb6c7a8e7",
-  "fingerprint": "71a0c76080a9677acdbb25e36e6884afc8bce7f1287ed798505a86689073b87a",
+  "base": "12a09bc0938c41ed27ae083f09097a156463815f",
+  "fingerprint": "d87ef410a180ba0057df68658f1f2d36b8a02473c8491b4b05fb1be7a882730c",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Only Bellin Overview light wallpaper and visual controls, plus release stamps and matched visual assertions. Existing authorization, privacy, booking gestures, dark-mode and all mandatory gates retained. Verified scope comes from the QA selector, not this receipt.",
+  "scopeEvidence": "Bellin passport and menu pilot only. Same owner/vet/auth and document rights, no backend changes. Adjusted older center-date assertion to approved left; size, alignment guard and forward flows remain. Chip and prevention are non-saving previews. Browser pipeline runs actual impacted groups.",
   "tests": [
     {
       "path": "tests/admin-access-v336.cjs",
@@ -560,11 +560,17 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "41b50d494de3a8ac553c13e44d8f7e88d2e8f12a32d112469419ffef006dea4e",
+      "digest": "89f8662707a4c2e2278ec38438ea682a57ca271ee3e6fb9d956fcf8d8e67a8a5",
       "status": "updated",
-      "approvedContract": "Marek 19 December, Bellin Overview visual correction only (second and third parts approved).",
+      "approvedContract": "Marek, 19 Dec: Bellin pilot staged Preukaz and Menu (49bfd8aa and prior parts).",
       "securityPreserved": true,
-      "evidence": "New visual assertions for the pass and fixed card bounds, scoped separators, no overlay, light outlined paws, raised centered labels and lower-strength calendar blur; existing privacy, position, dark theme and data assertions unchanged."
+      "evidence": "Native weight application/cancel, 44 px controls, left-align DOB, no decorative line, international vet no rewrite, stable layout, no trial writes, both engines required."
     }
-  ]
+  ],
+  "context": {
+    "source": "github-fallback",
+    "project": "chvostikovo",
+    "route": "bella-passport-menu-pilot",
+    "fallbackReason": "Reused canonical project contract and exact remote customer-portal-production base."
+  }
 }

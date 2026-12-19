@@ -1121,6 +1121,37 @@
     passportReturnV500=null;
     page.onGuideClose?.();
   }
+  function passportPhoneControl(input,tr){
+    const wrapper=document.createElement('span');wrapper.className='passport-phone-control';
+    const prefix=document.createElement('input');prefix.type='tel';prefix.inputMode='tel';prefix.autocomplete='tel-country-code';prefix.maxLength=5;
+    prefix.setAttribute('aria-label',tr('Medzinárodná telefónna predvoľba','International dialling code'));
+    input.inputMode='tel';input.autocomplete='tel-national';
+    input.before(wrapper);wrapper.append(prefix,input);
+    const compact=raw=>String(raw??'').trim().replace(/[\s().-]/g,'').replace(/^00/,'+');
+    const sync=raw=>{
+      const value=compact(raw);
+      const local=value.startsWith('+421')||/^0\d{9}$/.test(value);
+      prefix.value=local||!value?'+421':'';
+      input.value=local?(value.startsWith('+421')?value.slice(4):value.slice(1)):String(raw??'');
+      input.setCustomValidity('');prefix.setCustomValidity('');
+    };
+    const number=()=>{
+      const value=compact(input.value),code=compact(prefix.value);
+      if(!value||value.startsWith('+')||!/^[+]?[1-9]\d{0,3}$/.test(code)||!/^\d+$/.test(value))return value;
+      const digits=code.replace(/^\+/,'');
+      return '+'+digits+(digits==='421'?value.replace(/^0/,''):value);
+    };
+    for(const field of [input,prefix])field.addEventListener('input',()=>{input.setCustomValidity('');prefix.setCustomValidity('')});
+    return {wrapper,sync,number,setEditing(edit){wrapper.hidden=!edit;prefix.disabled=!edit;}};
+  }
+  function passportPhoneRead(node,raw,empty='—'){
+    const text=String(raw??'').trim(),value=text.replace(/[\s().-]/g,'').replace(/^00/,'+');
+    if(!/^\+?[0-9]{8,15}$/.test(value)){node.textContent=text||empty;return;}
+    const link=document.createElement('a');link.className='passport-phone-read';link.href='tel:'+value;
+    link.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7 3H4a1 1 0 0 0-1 1 17 17 0 0 0 17 17 1 1 0 0 0 1-1v-3l-5-2-2 2c-3-1-6-4-7-7l2-2z"/></svg>';
+    link.append(document.createTextNode(text));node.replaceChildren(link);
+  }
+
   function passportEditFields(root,dog,mode){
     const tr=passportCopyV500, section=root.querySelector('.passport-contact');
     if(!section||section.querySelector('form'))return;
@@ -1128,6 +1159,7 @@
     const editButton=section.querySelector('.passport-edit');
     const form=document.createElement('form');form.className='passport-inline-form';form.id='passportOwnerForm';
     const profile=state.data.profile||{};
+    const refined=document.documentElement.hasAttribute('data-bella-redesign');let phoneControl;
     const fields=[
       ['full_name',tr('Meno','Name'),'text',profile.full_name,150],
       ['phone',tr('Telefón','Phone'),'tel',profile.phone,40],
@@ -1141,6 +1173,7 @@
       if(typeof config==='number')input.maxLength=config;
       if(['full_name','phone','birth_date','breed','sex'].includes(key))input.required=true;
       input.value=value??'';wrap.append(input);grid.append(wrap);
+      if(refined&&key==='phone'){input.id='passportOwner-phone';wrap.htmlFor=input.id;phoneControl=passportPhoneControl(input,tr);phoneControl.sync(value);}
     }
     const actions=section.querySelector('.passport-header-actions');
     const save=actions.querySelector('[type=submit]'),cancel=actions.querySelector('[type=button]');
@@ -1157,18 +1190,54 @@
       save.disabled=cancel.disabled=true;
       message.textContent='';
       try{
-        const body={action:'save_profile',full_name:v('full_name'),phone:v('phone')};
+        const body={action:'save_profile',full_name:v('full_name'),phone:phoneControl?phoneControl.number():v('phone')};
         customerMutationRevisionV145++;
         const result=await api(body);if(!current())return;
         Object.assign(state.data.profile,{full_name:result?.data?.full_name??body.full_name,phone:result?.data?.phone??body.phone});
         const {full_name,phone}=state.data.profile;
         const values=viewer.querySelectorAll('dd');
-        values[0].textContent=full_name||'—';values[1].textContent=phone||'—';
+        values[0].textContent=full_name||'—';if(refined)passportPhoneRead(values[1],phone);else values[1].textContent=phone||'—';
         restore();animatePassportIcon(editButton,true);
         toast(tr('Údaje sú uložené.','Details saved.'));
       }catch(error){if(current())message.textContent=error?.message||tr('Údaje sa nepodarilo uložiť.','Could not save your details.');}
       finally{save.disabled=cancel.disabled=false;}
     };
+  }
+  function bindBellinWeightPicker(form,input,current){
+    if(!form.hasAttribute('data-passport-top-card')||!input)return;
+    const tr=passportCopyV500,page=form.closest('#customerPassportPageV500');
+    input.readOnly=true;input.setAttribute('aria-haspopup','dialog');
+    const open=()=>{
+      if(input.disabled||!current()||!page||page.querySelector('[data-passport-weight-dialog]'))return;
+      const dialog=document.createElement('dialog');dialog.dataset.passportWeightDialog='';
+      const heading=document.createElement('h3');heading.textContent=tr('Vyberte váhu','Choose a weight');
+      heading.id='bellinWeightTitle';dialog.setAttribute('aria-labelledby',heading.id);
+      const values=document.createElement('div');values.className='bellin-weight-columns';
+      const original=Number(input.value.replace(',','.'));
+      const select=(title,choices)=>{const label=document.createElement('label'),control=document.createElement('select');label.textContent=title;control.setAttribute('aria-label',title);control.append(...choices.map(([value,copy])=>new Option(copy,value)));label.append(control);values.append(label);return control;};
+      const kg=select(tr('Kilogramy','Kilograms'),Array.from({length:101},(_,i)=>[String(i),String(i)+' kg']));
+      const decimalSeparator=tr(',','.');
+      const decimals=Array.from({length:10},(_,i)=>[String(i/10),decimalSeparator+i]);
+      const remainder=Number.isFinite(original)&&original>0&&original<100?Number((original-Math.floor(original)).toFixed(6)):0;
+      if(remainder&&!decimals.some(([v])=>Number(v)===remainder)){decimals.push([String(remainder),decimalSeparator+String(remainder).slice(2)]);decimals.sort((a,b)=>Number(a[0])-Number(b[0]));}
+      const fraction=select(tr('Desatinná časť','Decimal part'),decimals);
+      kg.value=String(Number.isFinite(original)&&original>=0?Math.min(100,Math.floor(original)):0);
+      fraction.value=String(remainder);
+      const actions=document.createElement('div');actions.className='bellin-weight-actions';
+      const action=(copy,doIt)=>{const b=document.createElement('button');b.type='button';b.textContent=copy;b.addEventListener('click',doIt);actions.append(b);return b;};
+      action(tr('Bez údaja','Clear weight'),()=>{if(current())input.value='';dialog.close()});
+      action(tr('Zrušiť','Cancel'),()=>dialog.close());
+      const confirm=action(tr('Použiť','Apply'),()=>{if(!current()||confirm.disabled)return;input.value=String(Number((Number(kg.value)+Number(fraction.value)).toFixed(6)));dialog.close()});
+      let touched=false;
+      const sync=()=>{const max=kg.value==='100';if(max)fraction.value='0';fraction.disabled=max;confirm.disabled=(!touched&&(!input.value||original>100))||Number(kg.value)+Number(fraction.value)<.1;};
+      const changed=()=>{touched=true;sync()};kg.addEventListener('change',changed);fraction.addEventListener('change',changed);sync();
+      dialog.append(heading,values,actions);page.append(dialog);
+      dialog.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation()});
+      dialog.addEventListener('close',()=>{dialog.remove();if(current()&&!input.disabled)input.focus({preventScroll:true})},{once:true});
+      dialog.showModal();kg.focus();
+    };
+    input.onclick=open;
+    input.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}};
   }
   function bindPassportDogEditV508(root,dog){
     const tr=passportCopyV500,form=root.querySelector('.passport-identity-preview-form');
@@ -1205,6 +1274,7 @@
       };
       select.onchange=draw;draw();
     }
+    bindBellinWeightPicker(form,form.elements.weight_kg,current);
     setEditing(true);renderDate();
     form.querySelector('input[type=date]').onchange=renderDate;
     cancel.onclick=()=>{if(!current())return;editors.forEach((el,i)=>{el.value=start[i];});setEditing(false);};
@@ -1237,6 +1307,7 @@
           birth_date:skDate(body.birth_date),weight_kg:body.weight_kg==null?'':body.weight_kg+' kg',
           neutered:form.elements.neutered.selectedOptions[0]?.textContent,allergies:body.allergies,temperament:body.temperament});
         form.dataset.passportTone=body.sex;
+        if(root.dataset.passportVisualTone)root.dataset.passportVisualTone=body.sex;
         for(const [index,el] of editors.entries())start[index]=el.value;
         setEditing(false);
         if(customerName)renderDog();
@@ -1391,10 +1462,13 @@
     const account=bellaAccountV450(),current=()=>root.isConnected&&account===bellaAccountV450()&&
       (trial?bellinPassportTrial(dog)===trial:passportDogV500()?.id===dog.id&&state.data?.passport_vaccine_pilot_dog_id===dog.id);
     let contact=trial?.vet||null, loading=false, loaded=!!trial, busy=false;
-    const show=editing=>{actions.hidden=!editing;pencil.hidden=editing;pencil.setAttribute('aria-expanded',String(editing));for(const field of form.querySelectorAll('input'))field.hidden=field.disabled=!editing;for(const value of display)value.hidden=phone.hidden=editing;};
+    const phoneField=form.elements.phone,refined=document.documentElement.hasAttribute('data-bella-redesign');
+    const phoneControl=refined?passportPhoneControl(phoneField,tr):null;
+    const show=editing=>{actions.hidden=!editing;pencil.hidden=editing;pencil.setAttribute('aria-expanded',String(editing));for(const field of [form.elements.name,form.elements.address,phoneField])field.hidden=field.disabled=!editing;phoneControl?.setEditing(editing);for(const value of display)value.hidden=phone.hidden=editing;};
     const render=()=>{
       display[0].textContent=contact?.name||'—';display[1].textContent=contact?.address||'—';
-      if(contact?.phone && /^[+]?[1-9]\d{7,14}$/.test(contact.phone)){
+      if(refined)passportPhoneRead(phone,contact?.phone,tr('Telefón ambulancie zatiaľ nie je k dispozícii.','The clinic phone number is not available yet.'));
+      else if(contact?.phone && /^[+]?[1-9]\d{7,14}$/.test(contact.phone)){
         const link=document.createElement('a');link.href='tel:'+contact.phone;link.textContent=contact.phone;phone.replaceChildren(link);
       }else phone.textContent=tr('Telefón ambulancie zatiaľ nie je k dispozícii.','The clinic phone number is not available yet.');
     };
@@ -1411,14 +1485,15 @@
     };
     pencil.onclick=async()=>{
       if(!current()||!actions.hidden||(!loaded&&!await load())||!current())return;
-      for(const field of form.querySelectorAll('input'))field.value=contact?.[field.name]||'';
+      for(const field of [form.elements.name,form.elements.address,phoneField])field.value=contact?.[field.name]||'';
+      phoneControl?.sync(contact?.phone);
       form.elements.phone.setCustomValidity('');status.textContent='';show(true);cancel.focus({preventScroll:true});
     };
     cancel.onclick=()=>{if(busy)return;show(false);status.textContent='';pencil.focus({preventScroll:true});};
     form.elements.phone.oninput=()=>form.elements.phone.setCustomValidity('');
     form.onsubmit=async event=>{
       event.preventDefault();if(!current()||busy||actions.hidden)return;
-      const name=form.elements.name.value.trim(),address=form.elements.address.value.trim(),phone=form.elements.phone.value.replace(/[\s().-]/g,'').replace(/^00/,'+').replace(/^0(?=\d{9}$)/,'+421');
+      const name=form.elements.name.value.trim(),address=form.elements.address.value.trim(),phone=phoneControl?phoneControl.number():form.elements.phone.value.replace(/[\s().-]/g,'').replace(/^00/,'+').replace(/^0(?=\d{9}$)/,'+421');
       form.elements.phone.setCustomValidity((trial?/^[+]?[1-9]\d{7,14}$/:/^[+][1-9]\d{7,14}$/).test(phone)?'':tr('Zadajte platné telefónne číslo.','Enter a valid phone number.'));
       if(!form.reportValidity()||!name||!address){if(!name||!address)status.textContent=tr('Zadajte názov a adresu ambulancie.','Enter the clinic name and address.');return;}
       busy=save.disabled=cancel.disabled=true;
@@ -1442,9 +1517,11 @@
     const details=root.querySelector('#passportDogDetails');
     const vaccines=root.querySelector('#customerPassportVaccinesV501');
     const placeholder=vaccines?.querySelector('.passport-prevention-preview');
+    const chipPreview=details?.querySelector('[data-passport-chip-preview]');
     if(!details||!vaccines)return;
     const chipMount=document.createElement('div'), preventionMount=document.createElement('div');
     chipMount.hidden=preventionMount.hidden=true;
+    chipMount.dataset.passportPrivateChipMount='';
     details.after(chipMount); vaccines.append(preventionMount);
     void import('/passport-extras-bella-v1.mjs?v='+encodeURIComponent(APP_BUILD)).then(({mountPassportExtras})=>{
       if(!valid(dogId))return;
@@ -1458,6 +1535,7 @@
             document.head.append(stylesheet);
           }
           if(placeholder)placeholder.hidden=true;
+          if(chipPreview)chipPreview.hidden=true;
           chipMount.hidden=preventionMount.hidden=false;
         }});
     }).catch(()=>{ /* No partial controls on denied or unavailable rollout. */ });
@@ -1542,6 +1620,7 @@
     const hasVet=!!trial||dog.id===state.data?.passport_vaccine_pilot_dog_id;
     const refined=document.documentElement.hasAttribute('data-bella-redesign');
     root.toggleAttribute('data-passport-trial-active',!!trial);
+    if(refined)root.dataset.passportVisualTone=dog.sex==='male'?'male':dog.sex==='female'?'female':'neutral';
     const edit=(action,sk,en)=>`<button class="passport-edit" type="button" data-passport-action="${action}" aria-label="${tr(sk,en)}" title="${tr(sk,en)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 20l4-.8L20 7l-4-4L4.8 15z"/></svg></button>`;
     const headerActions=(kind,form,attrs)=>`<div class="passport-header-actions ${kind==='vet'?'passport-vet-header-actions':''}" ${attrs} hidden>
         <button type="button" class="passport-edit" data-${kind==='vet'?'trial-vet':'preview'}-cancel aria-label="${tr('Zrušiť','Cancel')}" title="${tr('Zrušiť','Cancel')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
@@ -1577,6 +1656,16 @@
       previewField('temperament','Povaha',refined?'Temperament':'Temperament and other information',dog.temperament,dog.temperament,'textarea')
     ].join('');
 
+    const chipPreview=refined?`<div data-passport-chip-preview><span>${tr('Číslo čipu','Microchip number')}</span><strong>—</strong><small>${tr('Skenovanie pripravujeme','Scanning is not available yet')}</small></div>`:'';
+    const preventionPreview=refined?`<section class="passport-prevention-preview" aria-label="${tr('Ukážka prevencie','Prevention preview')}">
+      <div class="passport-heading"><h4>${tr('Prevencia','Prevention')}</h4><small>${tr('Ukážka bez ukladania','Preview only')}</small></div>
+      <div class="passport-prevention-cards">
+        <article><h5>${tr('Odčervenie','Deworming')}</h5><p>${trial?tr('Príklad: 15. 12. 2026','Example: 15 Dec 2026'):tr('Zatiaľ len ukážka','Preview only')}</p></article>
+        <article><h5>${tr('Ochrana proti kliešťom','Tick protection')}</h5><p>${trial?tr('Príklad: platí do 15. 1. 2027','Example: valid through 15 Jan 2027'):tr('Zatiaľ len ukážka','Preview only')}</p></article>
+      </div></section>`:`<div class="passport-prevention-preview"><div class="passport-heading"><h4>${tr('Prevencia','Prevention')}</h4><small>${tr('Pripravujeme','Coming later')}</small></div>
+        <p>${tr('Odčervenie a ochranu pred kliešťami a blchami zatiaľ nie je možné uložiť.','Deworming and tick/flea protection cannot be saved yet.')}</p>
+      </div>`;
+
     root.innerHTML=`
       ${trial?`<aside class="passport-trial-note" data-passport-trial><strong>${tr('Skúšobný preukaz Belly','Bella’s practice record')}</strong><small>${tr('Očkovania a veterinár sú nanečisto. Zmeny ostanú v tomto náhľade do obnovenia stránky.','Vaccinations and vet details are for practice. Changes last until the page is refreshed.')}</small></aside>`:''}
       <form id="passportDogDetails" class="passport-identity-preview-form" ${refined?'data-passport-top-card':''} data-passport-tone="${dog.sex==='male'?'male':dog.sex==='female'?'female':'neutral'}">
@@ -1590,7 +1679,7 @@
           </div>
           <section data-passport-dog-fields aria-labelledby="passportDetailsHeadingV512"><dl>
             ${fieldOrder.map(key=>identityFields[key]).join('')}
-          </dl>${refined?`<dl class="passport-notes passport-identity-notes">${detailNotes}</dl>`:''}</section>
+          </dl>${chipPreview}${refined?`<dl class="passport-notes passport-identity-notes">${detailNotes}</dl>`:''}</section>
         </div>
         ${refined?'':`<section class="passport-extra-preview"><dl class="passport-notes">${detailNotes}</dl></section>`}
         <small role="status" data-passport-dog-status></small>
@@ -1608,9 +1697,7 @@
         </div>
       </details>
       <section id="customerPassportVaccinesV501"><h3>${tr('Očkovania','Vaccinations')}</h3>${vaccineRail(entries,false)}
-      <div class="passport-prevention-preview"><div class="passport-heading"><h4>${tr('Prevencia','Prevention')}</h4><small>${tr('Pripravujeme','Coming later')}</small></div>
-        <p>${tr('Odčervenie a ochranu pred kliešťami a blchami zatiaľ nie je možné uložiť.','Deworming and tick/flea protection cannot be saved yet.')}</p>
-      </div></section>
+      ${preventionPreview}</section>
       <section id="passportVet" class="passport-vet-section" aria-labelledby="passportVetTitle">
         <div class="passport-heading"><h3 id="passportVetTitle">${tr('Môj veterinár','My vet')}</h3>
           ${hasVet?edit('trial-vet','Upraviť veterinára','Edit vet')+headerActions('vet','passportVetForm',''):`<span class="passport-vet-edit-status">
@@ -1637,6 +1724,7 @@
     const trialNote=root.querySelector('[data-passport-trial]');
     const dogGroup=[root.querySelector('#passportDogDetails'),root.querySelector('#customerPassportVaccinesV501'),root.querySelector('.passport-reminders')];
     root.querySelector('#passportOwnerDetails').before(...dogGroup);
+    if(refined)passportPhoneRead(root.querySelector('[data-passport-owner-read] div:nth-child(2) dd'),profile.phone);
     const originalOrder=[...root.children].filter(node=>node!==trialNote);
     const motion=matchMedia('(prefers-reduced-motion: reduce)');
     let animation;
