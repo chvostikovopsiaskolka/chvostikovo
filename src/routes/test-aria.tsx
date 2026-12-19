@@ -326,6 +326,9 @@ export function AriaPreviewPage() {
                   </article>;
                 })}
               </div>
+              <p data-lead-care-rest className="mx-auto mt-6 max-w-2xl px-4 text-center text-sm leading-relaxed text-forest sm:text-base">
+                <strong>Naučiť sa oddychovať je rovnako dôležité ako naučiť sa hrať.</strong>{" "}Psíkom dávame priestor oddýchnuť si na svojom mieste, aj keď sú okolo ďalšie psy. Zíde sa vám to aj mimo škôlky, keď si napríklad chcete v pokoji dopiť kávu alebo posedieť na lavičke v parku a psík si pri vás ľahne.
+              </p>
             </> : <>            {/* Mobile: one real photo paired with each benefit, with no overlapping rows. */}
             <div className="mt-7 space-y-5 sm:hidden">
               {BENEFITS.map(({ title: benefitTitle, content }, i) => {

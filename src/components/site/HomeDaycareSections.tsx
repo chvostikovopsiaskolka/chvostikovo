@@ -151,6 +151,11 @@ export function HomeDaycareCare({ language = "sk" }: { language?: Language }) {
           </li>;
         })}
       </ul>
+      <p data-home-care-rest className="mx-auto mt-6 max-w-2xl text-center text-sm leading-relaxed text-forest sm:text-base">
+        {language === "en"
+          ? <><strong>Learning to settle is just as important as learning to play.</strong>{" "}We give dogs space to rest in their own spot, even with other dogs nearby. It comes in handy outside daycare, too, when you’d like to finish your coffee or sit on a park bench while your dog lies down beside you.</>
+          : <><strong>Naučiť sa oddychovať je rovnako dôležité ako naučiť sa hrať.</strong>{" "}Psíkom dávame priestor oddýchnuť si na svojom mieste, aj keď sú okolo ďalšie psy. Zíde sa vám to aj mimo škôlky, keď si napríklad chcete v pokoji dopiť kávu alebo posedieť na lavičke v parku a psík si pri vás ľahne.</>}
+      </p>
       {language === "sk" && <div id="preco" className="mt-7 scroll-mt-24 text-center">
         <a href="/blog/je-psia-skolka-vhodna-pre-kazdeho-psa/" onClick={() => void trackCookielessInteraction("nav_click", "home_why_suitability_article")}
           className="inline-flex min-h-11 items-center justify-center gap-2 text-center font-display text-sm font-semibold leading-snug text-forest underline underline-offset-4 transition hover:text-coral-dark sm:text-base">

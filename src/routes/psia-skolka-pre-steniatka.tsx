@@ -36,13 +36,13 @@ const FAQ_EN = [
   { trackingId: 2, q:"What vaccinations does my puppy need?",a:"Your puppy needs valid vaccinations against rabies, kennel cough and infectious diseases (DHPPi: distemper, infectious hepatitis, parvovirus and parainfluenza; L: leptospirosis). Bring the vaccination record to the first visit. If you’re unsure what it says, we’ll go through it with you."},
   { trackingId: 3, q:"Does my puppy need to be used to other dogs?",a:"No. The introductory visit lets us see how your puppy responds to other dogs, people and a new setting. We tailor the next steps to your puppy."},
   { trackingId: 4, q:"What if my puppy is worried around bigger dogs?",a:"At the introductory visit we observe your puppy and the other dogs. We never force introductions and only proceed if the group is a good fit."},
-  { trackingId: 5, q:"Do puppies play all day?",a:"No. Activity and play are only part of the day. Settling down and resting around other dogs are just as important."},
+  { trackingId: 5, q:"Do puppies play all day?",a:"No. Activity and play are only part of the day. Settling down and resting around other dogs are just as important. It comes in handy outside daycare, too, for example when your puppy lies down next to you while you finish your coffee."},
   { trackingId: 6, q:"How often should my puppy go to daycare?",a:PUPPY_VISIT_START_EN+" We adapt the pace to how comfortable your puppy is in the group."},
 ];
 const BENEFITS_EN = [
-  {title:"Meets other dogs", text:"Puppies get to meet other dogs at their own pace. They can watch first and join in when they are comfortable."},
-  {title:"Discovers the world away from home",text:"We introduce new people and surroundings gradually, guided by what your puppy can comfortably handle."},
-  {title:"Enjoys both play and rest",text:"We alternate activity and breaks. Your puppy has time and space to settle, even with other dogs around."},
+  {title:"Meets other dogs", text:"Puppies get to meet other dogs at their own pace. We don’t rush introductions. They can watch first and join in when they feel comfortable."},
+  {title:"Discovers the world away from home",text:"Your puppy meets new people and explores new surroundings while you’re away. We take it at their pace and tell you how they got on when you pick them up."},
+  {title:"Enjoys play and learns to settle",text:"We alternate play and quiet time. If you practise basic cues at home, tell us the words and signals you use so we don’t confuse your puppy. They also learn to settle in their own spot, even with other dogs around."},
 ];
 const OG_IMAGE = BASE_URL + "/og-image.png";
 const title = "Psia škôlka pre šteniatka v Košiciach: kedy začať? | Chvostíkovo";
@@ -69,7 +69,7 @@ const FAQ = [
   },
   { trackingId: 5,
     q: "Hrajú sa šteniatka celý deň?",
-    a: "Nie. Po pohybe a hre dávame šteniatkam priestor na pokoj a spánok. Keď vidíme, že už majú dosť, neťaháme ich späť do hry a iných aktivít len preto, že ostatní ešte behajú.",
+    a: "Nie. Po pohybe a hre dávame šteniatkam priestor na pokoj a spánok. Keď vidíme, že už majú dosť, neťaháme ich späť do hry a iných aktivít len preto, že ostatní ešte behajú. Vedieť si oddýchnuť je rovnako dôležité ako vedieť sa hrať. Zíde sa vám to aj mimo škôlky, napríklad keď si v kaviarni chcete v pokoji dopiť kávu a psík si pri vás ľahne.",
   },
   { trackingId: 6,
     q: "Ako často má šteniatko chodiť do psej škôlky?",
@@ -81,17 +81,17 @@ const BENEFITS = [
   {
     icon: Users,
     title: "Spoznáva psích kamošov",
-    text: "Zoznamuje sa s ostatnými psami vlastným tempom. Najprv môže len pozorovať a do hry sa pridá, keď sa na to cíti.",
+    text: "Zoznamuje sa s ostatnými psami vlastným tempom. Netlačíme na pílu od prvého dňa. Najprv môže len pozorovať a do hry sa pridá, keď sa na to cíti.",
   },
   {
     icon: Heart,
     title: "Objavuje svet aj mimo domova",
-    text: "Spoznáva nových ľudí a prostredie mimo domova. Sledujeme, čo zvláda v pohode, a podľa toho ho postupne zapájame.",
+    text: "Spoznáva nové prostredie a ľudí, aj keď práve nie ste pri ňom. Sledujeme, čo zvláda v pohode, a podľa toho ho postupne zapájame. Po dni v škôlke vám povieme, čo mu išlo a na čo si ešte zvyká.",
   },
   {
     icon: Moon,
-    title: "Užije si hru aj oddych",
-    text: "Hru a pohyb striedame s prestávkami. Keď potrebuje pokoj, má priestor oddýchnuť si aj v prítomnosti ostatných psíkov.",
+    title: "Užije si hru a naučí sa aj oddychovať",
+    text: "Hru a pohyb striedame s pokojnejšími chvíľami. Ak doma precvičujete základné povely, ukážte nám, aké slová a signály používate, aby sme ho nemiatli. Učíme ho aj oddýchnuť si na svojom mieste, pokojne aj vtedy, keď sú okolo ďalší psíkovia.",
   },
 ];
 
@@ -252,7 +252,7 @@ export function PuppyDaycarePage({ language = "sk" }: { language?: "sk" | "en" }
         <section id="top" data-puppy-hero className="hero-safe-top relative overflow-hidden bg-white pb-5 sm:pb-10">
           <div className="relative z-10 mx-auto w-full max-w-5xl px-4 text-center">
             <div className="mx-auto flex w-full max-w-[640px] min-w-0 flex-col items-center pt-4 sm:pt-7 lg:max-w-[44rem]">
-              <h1 data-puppy-title className="mx-auto max-w-4xl text-[1.7rem] leading-[1.07] text-[#a95400] sm:text-5xl lg:text-6xl">
+              <h1 data-puppy-title className="mx-auto max-w-4xl text-[1.7rem] leading-[1.07] text-[#d8791c] sm:text-5xl lg:text-6xl">
                 {t("Odkedy môže šteniatko chodiť", "When can my puppy")}{" "}
                 <span data-puppy-title-second className="text-[#b82e7f]">{t("do psej škôlky?", "start daycare?")}</span>
               </h1>
@@ -260,7 +260,6 @@ export function PuppyDaycarePage({ language = "sk" }: { language?: "sk" | "en" }
                 <li className="inline-flex items-center gap-1.5"><DaycareCheck /> {t("Približne od 4 mesiacov","From around 4 months")}</li>
                 <li className="inline-flex items-center gap-1.5"><DaycareCheck /> {t("Kompletné očkovanie","Fully vaccinated")}</li>
               </ul>
-              <p data-puppy-hero-admission className="mt-2 max-w-md text-xs leading-relaxed text-forest/85 sm:text-sm">{t("O prijatí rozhodneme po úvodnej návšteve podľa pripravenosti šteniatka a kontroly očkovania.","We decide about admission after an introductory visit, based on your puppy’s readiness and vaccination record.")}</p>
             </div>
             <div className="mx-auto mt-4 w-full max-w-[min(640px,70svh)] text-center sm:mt-5">
               <AriaPuppyChecker
@@ -278,11 +277,11 @@ export function PuppyDaycarePage({ language = "sk" }: { language?: "sk" | "en" }
         <HomePuppyPerspective language={language} detail={<>
           <div>
             <h3 className="font-display font-bold">{t("Prvé návštevy u nás","The first few visits with us")}</h3>
-            <p className="mt-1">{en ? <>We’ve watched several puppies grow up at our daycare and seen how much they got out of it. It wasn’t a free-for-all: we guided their play and introduced them to the group gradually. On the first day, even the routine is new. Some puppies go straight over to say hello; others are happier watching for a while. <strong>We stay with them during introductions and never push them into play.</strong> We often see them settle over the first two or three visits, but we go at their pace.</> : <>U nás už vyrástlo viacero šteniatok a videli sme, ako im škôlka prospela. Nie tým, že sme ich nechali celý deň voľne pobehovať, ale tým, že sme ich zoznamovali postupne a pri hre boli s nimi ľudia, ktorí s tým majú skúsenosti. Prvý deň je nové aj to, ako u nás plynie deň. Niektoré šteniatka sa chcú hneď zoznámiť, iné sa najprv len dívajú. <strong>Pri zoznamovaní sme s nimi a do hry ich netlačíme.</strong> Často vidíme, že sa uvoľnia už po dvoch či troch návštevách, ale tempo nechávame na nich.</>}</p>
+            <p className="mt-1">{en ? <>We’ve watched several puppies grow up at our daycare and seen how it helped them. They learnt to be around other dogs, rest with them nearby and get used to new people and experiences. It didn’t happen overnight, and it wasn’t a free-for-all. <strong>We introduced them gradually and stayed with them during play.</strong></> : <>V škôlke s nami vyrástlo už viacero šteniatok a videli sme, ako im to prospelo. Postupne sa naučili byť medzi inými psami, oddýchnuť si aj v ich blízkosti a zvyknúť si na nových ľudí a rôzne podnety. Nestalo sa to zo dňa na deň ani tak, že sme ich nechali celý deň voľne pobehovať medzi psami. <strong>Od prvého dňa sme ich zoznamovali postupne. Pri hre aj ostatných aktivitách s nimi boli ľudia, ktorí majú skúsenosti s výchovou psov.</strong></>}</p>
           </div>
           <div>
             <h3 className="font-display font-bold">{t("Nemusí sa stále hrať","They don’t have to play all day")}</h3>
-            <p className="mt-1">{en ? <>To us, a good day isn’t one where a puppy spends it all chasing the other dogs. <strong>It’s a good sign when they can settle down with the group around them.</strong> We adjust the day to the puppy and give them a quiet place to sleep if they’ve had enough.</> : <>Dobrý deň pre nás neznamená, že sa šteniatko celý čas naháňa s ostatnými. <strong>Teší nás aj to, keď si pri nich dokáže ľahnúť a v pokoji oddýchnuť.</strong> Podľa šteniatka prispôsobíme priebeh dňa. Keď už má dosť, necháme ho v pokoji vyspať.</>}</p>
+            <p className="mt-1">{en ? <>Some puppies want to say hello right away; others prefer to watch first. If they’ve had enough, we let them rest even when the others are still playing. <strong>We often see them settle over the first two or three visits, but we go at their pace.</strong> We recommend starting with one visit a week. If it suits your puppy, you can try two, ideally two or three days apart.</> : <>Niektoré šteniatka sa chcú zoznámiť hneď, iné sa najprv len dívajú. Je to ako u ľudí, každý má svoje tempo. Psíkov máme pod dohľadom celý deň. Keď šteniatko ešte nie je pripravené zapojiť sa do hry, môže ostatných len pozorovať. A keď má dosť, necháme ho oddýchnuť si, aj keď ostatní ešte behajú. <strong>Často vidíme, že sa šteniatka uvoľnia už po dvoch či troch návštevách, ale netlačíme na to.</strong> Na začiatok odporúčame jednu návštevu týždenne. Ak šteniatku škôlka sedí, môžete skúsiť dve, ideálne s dvoj- až trojdňovým odstupom.</>}</p>
           </div>
         </>} />
 
