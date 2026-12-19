@@ -449,9 +449,12 @@ export function AriaLeadAssistant({
     return () => { window.removeEventListener("pagehide", leave); window.removeEventListener("pageshow", resume); };
   }, [chatOpen, trackingPrefix]);
 
-  function openChat(questionId?: "pricing" | "requirements") {
+  function openChat(questionId?: "pricing" | "requirements", launcher = false) {
     if ((!guidedChatPreview && !leadChat) || chatOpen) return;
-    if (trackingPrefix === "lead_landing_aria") trackAriaChatAction("open");
+    if (trackingPrefix === "lead_landing_aria") {
+      trackAriaChatAction("open");
+      if (launcher) trackAriaChatAction("launcher_click");
+    }
     setPanel(null);
     setRequestedChatQuestion(questionId ?? null);
     setChatActivated(true);
@@ -733,14 +736,14 @@ export function AriaLeadAssistant({
               </svg>}
               {unifiedLauncher ? (
                 <button type="button" className="home-aria-bubble home-aria-prompt public-aria-invite" data-aria-bubble-greeting data-public-aria-open
-                  disabled={launcherPending} style={launcherPending ? { cursor: "wait" } : undefined} aria-haspopup="dialog" aria-expanded={chatOpen} onClick={() => openChat()}>
+                  disabled={launcherPending} style={launcherPending ? { cursor: "wait" } : undefined} aria-haspopup="dialog" aria-expanded={chatOpen} onClick={() => openChat(undefined, true)}>
                   <AriaWelcomeShape outlineReady={outlineReady} />
                   <span className="home-aria-greeting">{PUBLIC_ARIA_GREETING}</span>
                 </button>
               ) : idlePrompt ? (
                 <div className="pointer-events-auto relative z-10 min-w-0">
                   <p data-aria-idle-prompt className="font-display font-medium">Opýtaj sa ma na čokoľvek.</p>
-                  <button type="button" data-aria-idle-chat-cta onClick={() => openChat()}
+                  <button type="button" data-aria-idle-chat-cta onClick={() => openChat(undefined, true)}
                     className="mt-1.5 min-h-11 w-full rounded-xl border border-[#b82e7f]/25 bg-white/85 px-3 py-1 text-center font-display text-xs font-bold text-[#26322b] shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#9e336f]">
                     Opýtaj sa Arie
                   </button>
@@ -759,7 +762,7 @@ export function AriaLeadAssistant({
                             {compactPricingLauncher ? <>{" "}<strong className="font-extrabold">Čo ťa zaujíma o škôlke?</strong></> : <>{" "}<strong className="font-extrabold sm:hidden">Čo ťa zaujíma?</strong><strong className="hidden font-extrabold sm:inline">Čo ťa zaujíma v našej škôlke?</strong></>}</>}
                         </p>
                         <div data-aria-bubble-choices className={"mt-1.5 grid gap-1.5 " + (priceOnlyLauncher ? "grid-cols-1" : compactPricingLauncher ? (desktopRequirements ? "grid-cols-1 lg:grid-cols-2" : "grid-cols-1") : "grid-cols-2")}>
-                          <button type="button" data-aria-bubble-question="pricing" onClick={() => openChat("pricing")}
+                          <button type="button" data-aria-bubble-question="pricing" onClick={() => openChat("pricing", true)}
                             className="min-h-11 min-w-0 rounded-xl border border-[#b82e7f]/25 bg-white/85 px-1 py-1 text-center font-display text-[11px] font-bold leading-tight text-[#26322b] shadow-sm hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#9e336f] sm:text-xs">
                             {refinedBubbles ? <span data-aria-price-label>{ARIA_QUESTION_LABELS.pricing}{priceOnlyLauncher && <svg data-aria-price-tail aria-hidden="true" focusable="false" viewBox="0 0 16 10" preserveAspectRatio="none">
                               <path d="M0 0 H6 C6 4 10 8 16 9 C11 10 6 9 3 7 L0 8 Z" fill="var(--paid-price-fill)" />
@@ -771,7 +774,7 @@ export function AriaLeadAssistant({
                               Mám záujem
                             </button>
                           ) : (
-                            <button type="button" data-aria-bubble-question="requirements" onClick={() => openChat("requirements")}
+                            <button type="button" data-aria-bubble-question="requirements" onClick={() => openChat("requirements", true)}
                               className={"min-h-11 min-w-0 rounded-xl border border-[#b82e7f]/25 bg-white/85 px-1 py-1 text-center font-display text-[11px] font-bold leading-tight text-[#26322b] shadow-sm hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#9e336f] sm:text-xs" + (desktopRequirements ? " hidden lg:block" : "")}>
                               {ARIA_QUESTION_LABELS.requirements}
                             </button>
@@ -784,7 +787,7 @@ export function AriaLeadAssistant({
                           Ahoj, volám sa <strong className="font-extrabold text-coral-dark">Aria.</strong>{" "}
                           <strong className="font-extrabold text-forest">Čo ťa zaujíma o škôlke?</strong>
                         </p>
-                        <button type="button" data-aria-bubble-chat-cta onClick={() => openChat()}
+                        <button type="button" data-aria-bubble-chat-cta onClick={() => openChat(undefined, true)}
                           className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#ffa414] px-3 py-2 text-center text-[11px] font-extrabold leading-snug text-[#26322b] shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9e336f] sm:text-xs">
                           Klikni a zisti viac <ArrowRight aria-hidden size={15} className="shrink-0" />
                         </button>
@@ -828,7 +831,7 @@ export function AriaLeadAssistant({
           {!leadChat && <div className="pointer-events-none absolute inset-x-5 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent" />}
           {leadChat ? (
             <button type="button" data-aria-chat-trigger aria-label="Porozprávať sa s Ariou" aria-haspopup="dialog" aria-expanded={chatOpen}
-              disabled={launcherPending} onClick={() => openChat()} style={{ cursor: launcherPending ? "wait" : undefined, WebkitTapHighlightColor: "transparent", WebkitTouchCallout: "none", userSelect: "none" }}
+              disabled={launcherPending} onClick={() => openChat(undefined, true)} style={{ cursor: launcherPending ? "wait" : undefined, WebkitTapHighlightColor: "transparent", WebkitTouchCallout: "none", userSelect: "none" }}
               className="pointer-events-auto absolute bottom-[calc(100%+12px)] left-1 h-[92px] w-[92px] appearance-none rounded-full border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest sm:left-0 sm:h-[104px] sm:w-[104px]">
               <img ref={portraitRef} {...ariaPortraitSources(portraitSrc, "128px")} alt="Aria, psia pomocníčka" width={128} height={128}
                 className="pointer-events-none h-full w-full object-contain contrast-[1.07] saturate-[1.03] drop-shadow-[0_3px_5px_rgba(0,0,0,.25)]" />
@@ -837,7 +840,7 @@ export function AriaLeadAssistant({
             </button>
           ) : guidedChatPreview ? (
             <button type="button" aria-label="Porozprávať sa s Ariou" aria-expanded={chatOpen}
-              data-aria-chat-trigger onClick={() => openChat()} style={{ WebkitTapHighlightColor: "transparent", WebkitTouchCallout: "none", userSelect: "none" }}
+              data-aria-chat-trigger onClick={() => openChat(undefined, true)} style={{ WebkitTapHighlightColor: "transparent", WebkitTouchCallout: "none", userSelect: "none" }}
               className={"aria-chat-portrait pointer-events-auto absolute bottom-[calc(100%+12px)] -right-1 h-[92px] w-[92px] max-w-none appearance-none rounded-full border-0 bg-transparent p-0 outline-none transition-none hover:bg-transparent active:bg-transparent focus:bg-transparent focus-visible:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest sm:bottom-[calc(100%+12px)] sm:right-0 sm:h-[104px] sm:w-[104px] " + (panel ? "z-0" : "z-30")}> 
               <img ref={portraitRef} {...ariaPortraitSources(portraitSrc, "128px")} alt="Aria, psia pomocníčka" width={128} height={128}
                 className="pointer-events-none h-full w-full object-contain contrast-[1.1] saturate-[1.05] drop-shadow-[0_3px_5px_rgba(0,0,0,.23)]" />

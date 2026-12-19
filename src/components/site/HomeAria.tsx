@@ -9,7 +9,7 @@ import { AriaWelcomeShape } from "./AriaWelcomeShape";
 import portrait from "@/assets/aria-fluffy-head.webp";
 import { HOME_PRIMARY_FAQ } from "@/content/home-faq";
 import { HOME_PRIMARY_FAQ_EN } from "@/content/home-faq-en";
-import { trackCookielessInteraction } from "@/lib/cookieless-interactions";
+import { trackCookielessInteraction, trackAriaChatAction } from "@/lib/cookieless-interactions";
 
 const loadAriaChat = () => import("./AriaGuidedChat").then(module => ({ default: module.AriaGuidedChat }));
 const AriaGuidedChat = lazy(loadAriaChat);
@@ -61,13 +61,24 @@ export function HomeAria({ language = "sk", trackingPrefix, usePublicPanel = lan
     window.addEventListener("scroll", read, { passive: true });
     return () => window.removeEventListener("scroll", read);
   }, []);
+  useEffect(() => {
+    if (!open || prefix !== "home_sk_aria") return;
+    const leave = () => trackAriaChatAction("leave");
+    const resume = (event: PageTransitionEvent) => { if (event.persisted) trackAriaChatAction("resume"); };
+    window.addEventListener("pagehide", leave);
+    window.addEventListener("pageshow", resume);
+    return () => { window.removeEventListener("pagehide", leave); window.removeEventListener("pageshow", resume); };
+  }, [open, prefix]);
   function show(button: HTMLButtonElement) {
+    if (open) return;
+    if (prefix === "home_sk_aria") { trackAriaChatAction("open"); trackAriaChatAction("launcher_click"); }
     if (usePublicPanel) invoking.current = button;
     void trackCookielessInteraction("explore_daycare", prefix + "_launcher_open", language);
     setEngaged(true);
     setOpen(true);
   }
   function close() {
+    if (prefix === "home_sk_aria") trackAriaChatAction("close");
     setOpen(false);
     setChatDismissed(true);
     requestAnimationFrame(() => {

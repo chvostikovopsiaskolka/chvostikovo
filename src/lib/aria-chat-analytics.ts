@@ -1,15 +1,17 @@
-// In-memory, LEAD-only conversational analytics; no cookie, storage or contact data.
+// In-memory, per-page conversational analytics; no cookie, storage or contact data.
+export type AriaSurface = "home" | "lead";
+export const ARIA_HOME_CHAT_PREFIX = "home_sk_aria_chat_";
 export const ARIA_CHAT_PREFIX = "lead_landing_aria_chat_";
 export const ARIA_IDLE_MS = 30 * 60 * 1000;
-export const ARIA_QUESTIONS = ["pricing","requirements","caretakers","puppy","eligibility","first_visit","reservation","location","space","taxi"] as const;
+export const ARIA_QUESTIONS = ["pricing","requirements","caretakers","puppy","eligibility","first_visit","reservation","location","space","taxi","vaccinations","day"] as const;
 export const ARIA_FORMS = ["interest","other","puppy_contact"] as const;
-export type AriaAction = "open" | "reopen" | "resume" | "close" | "leave" | "question" | "auto_question" | "question_offer" | "interest_open" | "other_open" | "puppy_check_open" | "puppy_precheck_passed" | "puppy_precheck_info" | "form_open" | "form_start" | "form_attempt" | "form_error" | "form_submit";
+export type AriaAction = "launcher_click" | "open" | "reopen" | "resume" | "close" | "leave" | "question" | "auto_question" | "question_offer" | "interest_open" | "other_open" | "puppy_check_open" | "puppy_precheck_passed" | "puppy_precheck_info" | "form_open" | "form_start" | "form_attempt" | "form_error" | "form_submit";
 export type AriaEvent = { chat_id: string; visit_id: string; sequence: number; action: AriaAction; detail: string | null; form_attempt_id: string | null };
 type Conversation = { id: string; seq: number; lastAt: number; open: boolean; offered: Set<string> };
-const simpleActions = new Set(["open","resume","close","leave","interest_open","other_open","puppy_check_open","puppy_precheck_passed","puppy_precheck_info"]);
+const simpleActions = new Set(["launcher_click","open","resume","close","leave","interest_open","other_open","puppy_check_open","puppy_precheck_passed","puppy_precheck_info"]);
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-export function ariaEventSource(action: AriaAction, detail: string | null) {
-  return ARIA_CHAT_PREFIX + action + (detail ? "_" + detail : "");
+export function ariaEventSource(action: AriaAction, detail: string | null, surface: AriaSurface = "lead") {
+  return (surface === "home" ? ARIA_HOME_CHAT_PREFIX : ARIA_CHAT_PREFIX) + action + (detail ? "_" + detail : "");
 }
 export function ariaFormKind(source: string) {
   const key = source.split(":")[0] ?? "";
@@ -18,6 +20,9 @@ export function ariaFormKind(source: string) {
 }
 export function isLeadAriaPath(path: string) {
   return path === "/psia-skolka-kosice" || path === "/psia-skolka-kosice/";
+}
+export function ariaSurface(path: string): AriaSurface | null {
+  return path === "/" ? "home" : isLeadAriaPath(path) ? "lead" : null;
 }
 export function createAriaChatAnalytics(now = () => Date.now(), uuid = () => globalThis.crypto.randomUUID()) {
   let visitId: string | null = null;

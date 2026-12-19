@@ -1,24 +1,24 @@
 {
   "version": 2,
-  "base": "8b2e0ece7bea66a819a259f969268d66d1b6bd2a",
-  "fingerprint": "0651f44d0f0c5d1858bc22504994a089d9afe0432f54beec65db34aadf5824f3",
+  "base": "04dc1c8324f19bc6392f806c02ffa673cb7bb3ef",
+  "fingerprint": "ece02a88fc3269da331996985c2c7556899f4d0619a3d0cddb92fc0f2a7c636f",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "HOME and paid care paragraph, explicit seventh paid FAQ, localized puppy copy and lighter accessible H1 accent, remove subtitle only. Preserve vaccinations, checker, SEO H1 text, CTA and tracking allowlist.",
+  "scopeEvidence": "Approved separation of Aria events on exact Home and Lead routes; same table and role, Home analytics consent and coarse action allowlist, no forms/paid conversion modifications. Enable existing public campaign FAQ open event for play-rest.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
-    "snapshotSha": "8b2e0ece7bea66a819a259f969268d66d1b6bd2a",
+    "snapshotSha": "04dc1c8324f19bc6392f806c02ffa673cb7bb3ef",
     "route": "no_route",
-    "fallbackReason": "Hive Mind unavailable; use exact current Git project AGENTS.md, APP-01/QA-SCOPE-01 and unchanged branch protection.",
+    "fallbackReason": "Hive Mind unavailable; exact repo and canonical prior analytics/release rules reused.",
     "applied": [
       {
-        "reference": "Owner 19 Dec and exact existing HOME/paid care checks",
-        "decision": "Use bold rest copy only inside the existing care sections; preserve generated FAQ, form and consent behavior."
+        "reference": "Aria v2 approved no-schema-change adapter and verified existing staff RPC activity aggregate",
+        "decision": "Reuse the approved validator/envelope/store with scoped v3 and old LEAD compatibility; no new DB objects or tracking attributes."
       },
       {
-        "reference": "Owner 19 Dec puppy and paid FAQ correction",
-        "decision": "Keep eligibility checkmarks, remove only hero subtitle, stable old FAQ keys, add standalone paid question."
+        "reference": "Marek approval 19 Dec: Sentinel_68636e62bbfc81919aa1bf67889b6e3a",
+        "decision": "Count deliberate launcher sessions and follow-up separately, campaign and Home by exact pathname; only current QA-gated instrumentation."
       }
     ]
   },
@@ -26,57 +26,51 @@
     {
       "path": "scripts/check-web-runtime.cjs",
       "digest": "979f7bdd14c10f6c2d67c677daeef703764bdbef7ab7373c1e00760a2ba5b896",
-      "status": "updated",
-      "evidence": "Existing Chromium and WebKit routes check bold text within actual care section.",
-      "approvedContract": "Marek 19 December: rest is as important as play; highlight that exact meaning on HOME and campaign.",
-      "securityPreserved": true,
-      "assertions": [
-        {
-          "scenario": "Care-section rest copy",
-          "before": "Four existing care items and healthcare text without a dedicated bold rest statement.",
-          "after": "Same cards plus a visible localized, bold statement; paid statement remains inside care."
-        },
-        {
-          "scenario": "Puppy first paint and hero order",
-          "before": "Dark orange first H1 part; subtitle before Monty required.",
-          "after": "Lighter orange first part, original pink second part; two checks then Monty with no subtitle."
-        },
-        {
-          "scenario": "Paid FAQ order",
-          "before": "Six existing question keys.",
-          "after": "Same six in order with play-rest appended."
-        }
-      ],
-      "retained": [
-        "Existing form journey",
-        "Consent isolation",
-        "FAQ ordering and analytics",
-        "Care card count and order",
-        "Puppy fixed first-visit cookie/dock and no duplicate hero forms",
-        "Exact prior six campaign FAQ keys retained"
-      ],
-      "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Uses the existing isolated candidate fixtures and reads existing page text only; no external mutation."
-      }
+      "status": "current",
+      "evidence": "Byte-identical existing test fixture; retains interaction, visual and consent assertions."
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "5a4547877d0f84d2e2dd266933b08180310011e7c836edd3769e29434b790935",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no dependencies or behaviors removed."
+      "evidence": "Byte-identical existing test fixture; retains interaction, visual and consent assertions."
     },
     {
       "path": "scripts/mobile-dock-contract.cjs",
       "digest": "1913b2c78fd1b000e7a1a724ec14abb2db08f7e6afb7642f4aee9ecf9e1deea6",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no dependencies or behaviors removed."
+      "evidence": "Byte-identical existing test fixture; retains interaction, visual and consent assertions."
     },
     {
       "path": "scripts/public-faq-tracking.test.cjs",
       "digest": "768e41fc6b9cb3d8f48651b526703790b796a49c38380dd97f9887d88c8e3757",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no dependencies or behaviors removed."
+      "evidence": "Byte-identical existing test fixture; retains interaction, visual and consent assertions."
+    },
+    {
+      "path": "scripts/check-aria-analytics-contract.test.mjs",
+      "digest": "b882cf437ea5302ac95d7fbb51976a5b65040bb94f2340a619885dc7484ff4b9",
+      "status": "updated",
+      "approvedContract": "Marek: separate current Aria interaction and campaign FAQ measurements.",
+      "securityPreserved": true,
+      "evidence": "Run the actual Edge handler in an isolated VM and record only writes to a fake receiver.",
+      "assertions": [
+        {
+          "scenario": "scope and legacy compatibility",
+          "before": "Dedicated codec accepted only Lead v2.",
+          "after": "Root-specific v3 plus LEAD v3 and v2; model checks native manual click and synthetic QA rows."
+        },
+        {
+          "scenario": "full isolated receiver",
+          "before": "New form would have been rejected on Home and no current question key existed.",
+          "after": "Root and Lead stored through separate envelopes, Home drops attribution, Lead FAQ play-rest uses existing event class."
+        }
+      ],
+      "retained": [
+        "Existing Lead v2 payload, exact path and allowed origin.",
+        "No credentials, requests or rows enter production in fixtures.",
+        "No typed text, no DB migration, no Meta conversion change."
+      ]
     }
   ]
 }
