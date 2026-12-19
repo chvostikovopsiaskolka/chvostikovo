@@ -128,10 +128,10 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const month=el.querySelector('.calendar-month-v438'),icon=el.querySelector(':scope > .bellin-state-icon svg');
    const tray=getComputedStyle(el,'::before'),heading=month.getBoundingClientRect();
    return {shell:getComputedStyle(shell).boxShadow,plate:getComputedStyle(shell).backgroundColor,
-     backdrop:tray.backdropFilter||tray.webkitBackdropFilter,top:parseFloat(tray.top),icon:getComputedStyle(icon.parentElement).display,
+     backdrop:tray.backdropFilter||tray.webkitBackdropFilter,edge:tray.borderTopWidth,snow:getComputedStyle(el.querySelector('.calendar-month-pane-v445[data-month$="-12"]'),'::before').content,wall:getComputedStyle(document.body).backgroundImage,paws:getComputedStyle(document.querySelector('#bellaOverviewScrollV454'),'::before').backgroundImage.includes("fill='none'"),top:parseFloat(tray.top),icon:getComputedStyle(icon.parentElement).display,
      titleGutter:heading.left-rect.left+parseFloat(getComputedStyle(month).paddingInlineStart)};
  });
- assert(calendarFrame.shell==='none'&&calendarFrame.plate==='rgba(0, 0, 0, 0)'&&calendarFrame.backdrop.includes('blur')&&calendarFrame.top>=39,JSON.stringify(calendarFrame));
+ assert(calendarFrame.shell==='none'&&calendarFrame.plate==='rgba(0, 0, 0, 0)'&&calendarFrame.backdrop.includes('blur(2px)')&&calendarFrame.edge==='1px'&&calendarFrame.snow==='none'&&calendarFrame.wall.includes('rgb(225, 201, 230)')&&calendarFrame.paws&&calendarFrame.top>=39,JSON.stringify(calendarFrame));
  assert(calendarFrame.icon==='none'&&calendarFrame.titleGutter>=8&&calendarFrame.titleGutter<=22,JSON.stringify(calendarFrame));
  const palette = await page.evaluate(() => {
    const root=document.documentElement, prior=root.getAttribute('data-customer-theme');
@@ -151,6 +151,12 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await tr('#bookingDogProfile #bellaOverviewMessages').count(),1);
  assert.equal(await tr('#bellaOverviewShortcuts,#customerPassportOpenV500').count(),0);
  assert.equal(await tr('#bellaOverviewVaccines [data-overview-vaccine]').count(),3);
+ const raisedTitles=await tr('#bellaOverviewVaccines .passport-vaccine-head strong').evaluateAll(nodes=>nodes.map(el=>{
+   const range=document.createRange();range.selectNodeContents(el);
+   const lines=[...range.getClientRects()];return [el.closest('article').id,lines.length,Math.round(lines[0].top)];
+ }));
+ assert.equal(raisedTitles.find(([id])=>id==='overviewVaccine-infectious')[1],2,'infectious heading wraps to two lines');
+ assert(raisedTitles.every(([,,top])=>Math.abs(top-raisedTitles[0][2])<=1),JSON.stringify(raisedTitles));
  // One combined label never creates a fourth item. Only a separate L4 date does.
  const overviewTypes=()=>tr('#bellaOverviewVaccines [data-overview-vaccine]').evaluateAll(nodes=>nodes.map(el=>el.dataset.overviewVaccine));
  const careSurface=(card)=>card.evaluate(row=>{
@@ -668,7 +674,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const shape=card.querySelector(':scope > .bellin-cutout-shape');
    const actionLabel=document.createRange();actionLabel.selectNode(card.querySelector('.design-friends-inline').firstChild);
    return {width:panel.width,divider:getComputedStyle(card.querySelector('.design-visit-footer')).borderBlockEndWidth,photoCenter:Math.abs((photos[0].left+photos.at(-1).right-panel.left-panel.right)/2),headerHeight:header.height,actionCaptionHeight:card.querySelector('.bella-action-direction')?.getBoundingClientRect().height||0,center:Math.abs(panel.left+panel.width/2-wrap.left-wrap.width/2),dateGap:date.left-day.right,
-     dateFits:date.right<=header.right,photos:photos.map(p=>[p.width,p.height]),
+     dateFits:date.right<=header.right,shortRule:getComputedStyle(card.querySelector('.design-nearest-head>strong'),'::after').content!== 'none'&&getComputedStyle(card.querySelector('.design-nearest-head')).boxShadow==='none',actionRule:getComputedStyle(card.querySelector('.bella-booking-actions')).boxShadow!=='none',hats:[...card.querySelectorAll('.design-friend-strip .design-friend-photo')].every(e=>getComputedStyle(e,'::after').content==='none'),photos:photos.map(p=>[p.width,p.height]),
      gaps:photos.slice(1).map((p,i)=>p.left-photos[i].right),photoGap:photos[0].top-box(card.querySelector('.design-nearest-head')).bottom,cta:cta.width>=panel.width-23&&cta.top>=Math.max(...photos.map(p=>p.bottom))&&cta.height>=44&&getComputedStyle(card.querySelector('.design-friends-inline'),'::before').content==='none',
      labelGap:actionLabel.getBoundingClientRect().top-Math.max(...photos.map(p=>p.bottom)),
      ordered:box(cancel).right<=box(taxi).left&&!!(cancel.compareDocumentPosition(taxi)&Node.DOCUMENT_POSITION_FOLLOWING),
@@ -680,7 +686,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  });
  const heightLimit=engine===webkit?120+singleReservation.headerHeight+singleReservation.actionCaptionHeight+Math.max(...singleReservation.photos.map(([,height])=>height)):dogs===1?189:203;
  assert(singleReservation.width<=189&&singleReservation.height<=heightLimit+12&&singleReservation.center<=2&&singleReservation.dateGap<=3&&singleReservation.dateFits,JSON.stringify(singleReservation));
- assert(singleReservation.photos.length===3&&singleReservation.photos.every(([w,h])=>w>=32&&w<=42&&w===h)&&singleReservation.gaps.every(v=>v===4)&&singleReservation.cta&&singleReservation.photoCenter<=2&&singleReservation.divider==='0px',JSON.stringify(singleReservation));
+ assert(singleReservation.photos.length===3&&singleReservation.photos.every(([w,h])=>w>=34&&w<=44&&w===h)&&singleReservation.gaps.every(v=>v===4)&&singleReservation.cta&&singleReservation.photoCenter<=2&&singleReservation.divider==='0px'&&singleReservation.shortRule&&singleReservation.actionRule&&singleReservation.hats,JSON.stringify(singleReservation));
  assert(singleReservation.taxi[0]<145&&singleReservation.taxi[1]>=44,JSON.stringify(singleReservation));
  assert(singleReservation.photoGap>=5&&singleReservation.labelGap>=2&&singleReservation.labelGap<=17,JSON.stringify(singleReservation));
  assert.equal(singleReservation.taxi.at(-1),'none','no painted taxi border on the compact overview');
