@@ -1,4 +1,4 @@
-name: Isolated WebKit verification with failure evidence
+name: Repeat isolated Chromium A-B benchmark
 on:
   push:
     branches: [experiment/chromium-ab-dec18]
@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        phase: [webkit]
+        phase: [whole, prefix, body, webkit]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -59,7 +59,7 @@ jobs:
         run: |
           rc=0
           bash ../.github/experiments/chromium-ab/run.sh || rc=$?
-          grep -E '^(FAIL |CAUSE )' ../benchmark-results/A/webkit.log | sed -E 's#https?://[^ ]+#[URL]#g' | head -30 || true
+          grep -hE '^(FAIL |CAUSE )' ../benchmark-results/{A,B}/${PHASE}.log | sed -E 's#https?://[^ ]+#[URL]#g' | head -30 || true
           exit "$rc"
       - uses: actions/upload-artifact@v4
         if: always()
@@ -80,20 +80,9 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          github-token: ${{ github.token }}
-          run-id: 50475742068
           pattern: benchmark-*
           merge-multiple: true
           path: benchmark-results
-      - uses: actions/download-artifact@v4
-        with:
-          name: benchmark-webkit
-          path: retry-results
-      - name: Replace only the WebKit result with the isolated retry
-        run: |
-          test -s retry-results/A/webkit.status
-          rm -rf benchmark-results/A/webkit
-          cp -a retry-results/. benchmark-results/
       - name: Require exact same passing checks before reporting a comparison
         run: |
           set -o pipefail
