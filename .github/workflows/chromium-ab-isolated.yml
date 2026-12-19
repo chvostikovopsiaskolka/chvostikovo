@@ -1,12 +1,77 @@
-name: Diagnose isolated browser benchmark
+name: Isolated WebKit verification with failure evidence
 on:
   push:
     branches: [experiment/chromium-ab-dec18]
 permissions:
   contents: read
   actions: read
+concurrency:
+  group: chromium-ab-dec18
+  cancel-in-progress: false
 jobs:
-  diagnose:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        phase: [webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/checkout@v4
+        with:
+          ref: 04dc1c8324f19bc6392f806c02ffa673cb7bb3ef
+          persist-credentials: false
+          path: comparison-src
+      - name: Verify the exact deployed Pages artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(git -C comparison-src rev-parse HEAD)" = 04dc1c8324f19bc6392f806c02ffa673cb7bb3ef
+          mkdir -p benchmark-pages comparison-src/benchmark-site benchmark-results
+          curl --retry 2 --max-time 120 -fsSL -H "Authorization: Bearer $GH_TOKEN" \
+            https://api.github.com/repos/chvostikovopsiaskolka/chvostikovo/actions/artifacts/17301528096/zip -o benchmark-pages/artifact.zip
+          echo 'de7b622484ce2aa9ee1ce6eb62cb3aa92e7b719630113a2a1d5e6aca6ca6e879  benchmark-pages/artifact.zip' | sha256sum -c -
+          sha256sum benchmark-pages/artifact.zip | tee "benchmark-results/artifact-${{ matrix.phase }}.sha256"
+          python3 -m zipfile -e benchmark-pages/artifact.zip benchmark-pages
+          tar -xf benchmark-pages/artifact.tar -C comparison-src/benchmark-site
+          test -s comparison-src/benchmark-site/index.html
+      - name: Install the pinned browser on this isolated runner
+        timeout-minutes: 8
+        env:
+          PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT: '45000'
+        run: |
+          npm install --prefix /tmp/web-runtime --no-package-lock --no-audit --no-fund playwright@1.56.1
+          engine=chromium
+          if [[ "${{ matrix.phase }}" == webkit ]]; then engine=webkit; fi
+          /tmp/web-runtime/node_modules/.bin/playwright install --with-deps "$engine"
+      - name: Run one browser phase on its own runner
+        env:
+          NODE_PATH: /tmp/web-runtime/node_modules
+          PHASE: ${{ matrix.phase }}
+        working-directory: comparison-src
+        run: |
+          rc=0
+          bash ../.github/experiments/chromium-ab/run.sh || rc=$?
+          grep -E '^(FAIL |CAUSE )' ../benchmark-results/A/webkit.log | sed -E 's#https?://[^ ]+#[URL]#g' | head -30 || true
+          exit "$rc"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: benchmark-${{ matrix.phase }}
+          path: benchmark-results/
+          if-no-files-found: warn
+          retention-days: 3
+
+  equivalence:
+    if: always()
+    needs: compare
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -20,28 +85,16 @@ jobs:
           pattern: benchmark-*
           merge-multiple: true
           path: benchmark-results
-      - name: Show the exact failed scenario and check Chromium-only result parity
+      - uses: actions/download-artifact@v4
+        with:
+          name: benchmark-webkit
+          path: retry-results
+      - name: Replace only the WebKit result with the isolated retry
         run: |
-          python3 - <<'PY'
-          from collections import Counter
-          import json, re
-          from pathlib import Path
-          p=Path('benchmark-results')
-          log=(p/'A/webkit.log').read_text(errors='replace').splitlines()
-          for line in log:
-              if re.search(r'error|fail|expected|actual|timeout|assert|cannot|page.goto', line, re.I):
-                  print(re.sub(r'https?://\S+', '[URL]', line)[:350])
-          rows={}
-          expected_markers={'whole':['prefix','body'],'prefix':['prefix'],'body':['body']}
-          for phase, arm in [('whole','A'),('prefix','B'),('body','B')]:
-              assert (p/f'artifact-{phase}.sha256').read_text().split()[0]=='de7b622484ce2aa9ee1ce6eb62cb3aa92e7b719630113a2a1d5e6aca6ca6e879'
-              name, rc, seconds=(p/arm/f'{phase}.status').read_text().split()
-              assert name==phase and rc=='0' and int(seconds)>0
-              assert [line for line in (p/arm/f'{phase}.log').read_text().splitlines() if line.startswith('QA_SPLIT_PHASE ')]==['QA_SPLIT_PHASE '+m+' PASS' for m in expected_markers[phase]]
-              d=json.loads((p/arm/phase/'results.json').read_text())['results']
-              assert d and all(x['status']=='PASS' for x in d)
-              rows[phase]=Counter(json.dumps(x,sort_keys=True) for x in d)
-          assert rows['whole']==rows['prefix']+rows['body']
-          print('CHROMIUM-ONLY PARITY:', {k:sum(v.values()) for k,v in rows.items()})
-          print('Original experiment still failed WebKit. No full-browser qualification.')
-          PY
+          test -s retry-results/A/webkit.status
+          rm -rf benchmark-results/A/webkit
+          cp -a retry-results/. benchmark-results/
+      - name: Require exact same passing checks before reporting a comparison
+        run: |
+          set -o pipefail
+          python3 .github/experiments/chromium-ab/verify.py benchmark-results | tee -a "$GITHUB_STEP_SUMMARY"

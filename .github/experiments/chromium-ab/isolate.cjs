@@ -9,6 +9,12 @@ for (const type of [chromium,webkit]) {
     const browser = await launch(...args), open = browser.newContext.bind(browser);
     browser.newContext = async (...opts) => {
       const ctx = await open({...opts[0], serviceWorkers:'block'});
+      if (type === webkit) ctx.on('page', page => {
+        page.on('pageerror', err => {
+          const clean = item => String(item?.message || item || '').replace(/https?:\/\/[^\s]+/g,'[URL]').slice(0,320);
+          if (/React error #520/.test(err.message)) console.error('CAUSE React #520 inner: ' + clean(err.cause) + ' stack: ' + clean(err.stack));
+        });
+      });
       await ctx.route(u => u.origin !== origin, route => route.abort('blockedbyclient'));
       return ctx;
     };
