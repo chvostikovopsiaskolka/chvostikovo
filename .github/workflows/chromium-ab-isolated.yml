@@ -11,53 +11,75 @@ concurrency:
 jobs:
   compare:
     runs-on: ubuntu-24.04
-    timeout-minutes: 85
+    timeout-minutes: 55
     strategy:
       fail-fast: false
       matrix:
-        order: [AB, BA]
+        phase: [whole, prefix, body, webkit]
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          fetch-depth: 3
+          fetch-depth: 4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v4
         with:
-          name: github-pages
-          run-id: 50264605786
-          github-token: ${{ github.token }}
-          path: benchmark-pages
-      - name: Confirm exact public website build
+          ref: 04dc1c8324f19bc6392f806c02ffa673cb7bb3ef
+          persist-credentials: false
+          path: comparison-src
+      - name: Verify the exact deployed Pages artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          test "$(git rev-parse HEAD~2)" = bf258007bd3995f000de5ac14b21d21b050f853d
-          mkdir -p benchmark-site
-          echo 'a8c05347e91256f40ebe7a981d7054e60e32ea451afddce4b34e8ba20c7f810c  benchmark-pages/artifact.tar' | sha256sum -c -
-          sha256sum benchmark-pages/artifact.tar | tee artifact-sha256.txt
-          tar -xf benchmark-pages/artifact.tar -C benchmark-site
-          test -s benchmark-site/index.html
-      - name: Install same browser versions as the required job
+          test "$(git -C comparison-src rev-parse HEAD)" = 04dc1c8324f19bc6392f806c02ffa673cb7bb3ef
+          mkdir -p benchmark-pages comparison-src/benchmark-site benchmark-results
+          curl --retry 2 --max-time 120 -fsSL -H "Authorization: Bearer $GH_TOKEN" \
+            https://api.github.com/repos/chvostikovopsiaskolka/chvostikovo/actions/artifacts/17301528096/zip -o benchmark-pages/artifact.zip
+          echo 'de7b622484ce2aa9ee1ce6eb62cb3aa92e7b719630113a2a1d5e6aca6ca6e879  benchmark-pages/artifact.zip' | sha256sum -c -
+          sha256sum benchmark-pages/artifact.zip | tee "benchmark-results/artifact-${{ matrix.phase }}.sha256"
+          python3 -m zipfile -e benchmark-pages/artifact.zip benchmark-pages
+          tar -xf benchmark-pages/artifact.tar -C comparison-src/benchmark-site
+          test -s comparison-src/benchmark-site/index.html
+      - name: Install the pinned browser on this isolated runner
         timeout-minutes: 8
         env:
           PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT: '45000'
         run: |
           npm install --prefix /tmp/web-runtime --no-package-lock --no-audit --no-fund playwright@1.56.1
-          /tmp/web-runtime/node_modules/.bin/playwright install --with-deps chromium webkit
-      - name: Full baseline and two split parts; WebKit in both
+          engine=chromium
+          if [[ "${{ matrix.phase }}" == webkit ]]; then engine=webkit; fi
+          /tmp/web-runtime/node_modules/.bin/playwright install --with-deps "$engine"
+      - name: Run one browser phase on its own runner
         env:
           NODE_PATH: /tmp/web-runtime/node_modules
-          ORDER: ${{ matrix.order }}
-        run: bash .github/experiments/chromium-ab/run.sh
+          PHASE: ${{ matrix.phase }}
+        working-directory: comparison-src
+        run: bash ../.github/experiments/chromium-ab/run.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: chromium-ab-${{ matrix.order }}
-          path: |
-            benchmark-results/**/result
-            benchmark-results/**/*.status
-            benchmark-results/**/results.json
-            benchmark-results/**/*.log
-            artifact-sha256.txt
+          name: benchmark-${{ matrix.phase }}
+          path: benchmark-results/
+          if-no-files-found: warn
           retention-days: 3
+
+  equivalence:
+    if: always()
+    needs: compare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: benchmark-*
+          merge-multiple: true
+          path: benchmark-results
+      - name: Require exact same passing checks before reporting a comparison
+        run: |
+          set -o pipefail
+          python3 .github/experiments/chromium-ab/verify.py benchmark-results | tee -a "$GITHUB_STEP_SUMMARY"

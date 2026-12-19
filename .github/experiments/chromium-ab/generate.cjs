@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const {execFileSync} = require('node:child_process');
 const [source, target] = process.argv.slice(2);
 const actual = execFileSync('git', ['hash-object', source], {encoding:'utf8'}).trim();
-if (actual !== 'a2159dbedc2a80eb1d67e86986e7518508cebf91') throw Error('Unexpected public web runtime source');
+if (actual !== '42ea7601ece4ef4acd36690b0f2a5f9953dda52e') throw Error('Unexpected public web runtime source');
 let js = fs.readFileSync(source, 'utf8');
 const replace = (old, value) => {
   if (js.split(old).length !== 2) throw Error('Ambiguous split point: ' + old);
