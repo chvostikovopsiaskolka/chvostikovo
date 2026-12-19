@@ -1409,6 +1409,11 @@ async function assertFirstVisitJourney(browser, engine) {
       if(!placement)throw Error('Route-specific visit/pricing order and dedicated short enquiry placement '+route);
       if(home){
         if(!en)await assertHomeEnrollmentDetails(page);
+        const homeRest=page.locator('[data-home-care-points] [data-home-care-rest]');
+        const restCopy=en?'Learning to settle is just as important as learning to play.':'Naučiť sa oddychovať je rovnako dôležité ako naučiť sa hrať.';
+        if(await homeRest.locator('strong').textContent()!==restCopy||!await homeRest.isVisible())
+          throw Error('HOME care must emphasize rest in the active language');
+
         const content=await page.evaluate(({en})=>{
           const enrollment=document.querySelector('[data-home-enrollment]');
           const details=enrollment.querySelector('[data-home-visit-details]');
@@ -1966,6 +1971,9 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
     throw Error('Invalid contextual HOME facilities link');
   if(await page.locator('[data-paid-home-visit-link], [data-paid-visit-process] a[href="/#priebeh-uvodnej-navstevy"]').count())
     throw Error('Campaign intro visit should keep its own free-visit CTA without the competing HOME link');
+  const careRest=page.locator('#lead-benefits [data-lead-care-rest]');
+  if(await careRest.locator('strong').textContent()!=='Naučiť sa oddychovať je rovnako dôležité ako naučiť sa hrať.'||!await careRest.isVisible())
+    throw Error('Campaign care must emphasize rest');
   const structure=await page.evaluate(expected=>({
     order:[...document.querySelector('main').children].map(el=>el.matches('[data-paid-intro-hero]')?'co-je-psia-skolka':el.matches('[data-paid-hero-reviews]')?'recenzie':el.id),
     faq:[...document.querySelectorAll('[data-lead-faq]')].map(el=>el.dataset.leadFaq),

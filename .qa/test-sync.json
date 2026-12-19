@@ -1,68 +1,66 @@
 {
   "version": 2,
-  "base": "5ef3b2277b7bc1e1ee166afaf35179b2f568961a",
-  "fingerprint": "abf16c7c8f81dd0e276a0c280ef3f9ec0f549e4b6c31f81bad30bf3011e798cc",
+  "base": "8b2e0ece7bea66a819a259f969268d66d1b6bd2a",
+  "fingerprint": "a45e1c3a92a638f56216107cd37a85b026ba0cd1a6a7344a4581acb0aae19859",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Puppy SK/EN heading, experience copy, scoped welcome bubble paint and mobile cookie placement; preserve all HOME, paid, storage, tracker and form controls. Both existing browser suites remain. Perspective also retains the owner’s experience of puppies growing up with guided play and introductions. Preserve the exact Slovak prerendered H1 text, one heading and no hero photos in the separate SEO gate, allowing only the color span and React comments in the text assertion.",
+  "scopeEvidence": "HOME SK/EN and paid landing care copy only; preserve four cards, order, FAQ, form and data paths. Read both wherever markup is consumed.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
-    "snapshotSha": "7c182c6402d7d174bd93462434f785397fa714bf",
+    "snapshotSha": "8b2e0ece7bea66a819a259f969268d66d1b6bd2a",
     "route": "no_route",
     "fallbackReason": "Hive Mind unavailable; use exact current Git project AGENTS.md, APP-01/QA-SCOPE-01 and unchanged branch protection.",
     "applied": [
       {
-        "reference": "Owner 18 December and existing mobile/cookie QA",
-        "decision": "Use one H1, keep Monty/FAQ, one welcome silhouette and dock-based cookie geometry only on puppy mobile; browser checks before merge."
+        "reference": "Owner 19 Dec and exact existing HOME/paid care checks",
+        "decision": "Use bold rest copy only inside the existing care sections; preserve generated FAQ, form and consent behavior."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "49f7aeb765c9bac2bd8fd1e3049a3b64f0406f5c948462c54c47a66c8d9f1137",
+      "digest": "656a414e1c7040690d91426d495c108f1279e142d802e242160183c5c5bf40f1",
       "status": "updated",
-      "evidence": "Add SK and EN contrast colors, mobile stack geometry with scroll and single silhouette after consent; preserve existing full checks.",
-      "approvedContract": "Marek requested two-tone puppy title, restored perspective, stable mobile cookie and Aria bubble without legacy background/tail.",
+      "evidence": "Existing Chromium and WebKit routes check bold text within actual care section.",
+      "approvedContract": "Marek 19 December: rest is as important as play; highlight that exact meaning on HOME and campaign.",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "Puppy heading and initial cookie navigation on mobile",
-          "before": "The SK puppy notice used the generic Aria geometry path; tests checked notice controls but not its position relative to the dock.",
-          "after": "320/390 SK and EN verify two heading colors, a visible fixed dock, a separate fixed notice and unchanged geometry while scrolling in both directions."
-        },
-        {
-          "scenario": "SK puppy welcome silhouette after consent",
-          "before": "The puppy portrait was checked but the CSS greeting could show a second pointer.",
-          "after": "Keep the original portrait check and additionally require one SVG silhouette, transparent button background and no legacy pseudo-element."
+          "scenario": "Care-section rest copy",
+          "before": "Four existing care items and healthcare text without a dedicated bold rest statement.",
+          "after": "Same cards plus a visible localized, bold statement; paid statement remains inside care."
         }
       ],
       "retained": [
-        "All previous content, Aria portrait, fallback image, form, contact details, notice settings and consent assertions, and both browser engines remain."
+        "Existing form journey",
+        "Consent isolation",
+        "FAQ ordering and analytics",
+        "Care card count and order"
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Existing fresh cookies fixture uses same-origin GET/HEAD only and dedicated viewport contexts; no actual submission."
+        "evidence": "Uses the existing isolated candidate fixtures and reads existing page text only; no external mutation."
       }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "5a4547877d0f84d2e2dd266933b08180310011e7c836edd3769e29434b790935",
       "status": "current",
-      "evidence": "Byte-identical compared with current production: preserve existing route, navigation, attribution, consent and forms assertions."
+      "evidence": "Byte-identical existing test fixture; no dependencies or behaviors removed."
     },
     {
       "path": "scripts/mobile-dock-contract.cjs",
       "digest": "1913b2c78fd1b000e7a1a724ec14abb2db08f7e6afb7642f4aee9ecf9e1deea6",
       "status": "current",
-      "evidence": "Byte-identical compared with current production: preserve existing route, navigation, attribution, consent and forms assertions."
+      "evidence": "Byte-identical existing test fixture; no dependencies or behaviors removed."
     },
     {
       "path": "scripts/public-faq-tracking.test.cjs",
       "digest": "768e41fc6b9cb3d8f48651b526703790b796a49c38380dd97f9887d88c8e3757",
       "status": "current",
-      "evidence": "Byte-identical compared with current production: preserve existing route, navigation, attribution, consent and forms assertions."
+      "evidence": "Byte-identical existing test fixture; no dependencies or behaviors removed."
     }
   ]
 }
