@@ -395,7 +395,7 @@ async function assertPuppyFirstVisitStack(page, width) {
   });
   const first=await snapshot();
   if(!first||!first.visible||!first.fixed||!first.ariaHidden||first.dock-first.notice<4||first.dock-first.notice>35||
-    first.title!=='rgb(169, 84, 0)'||first.accent!=='rgb(184, 46, 127)')
+    first.title!=='rgb(216, 121, 28)'||first.accent!=='rgb(184, 46, 127)')
     throw Error('Puppy dock, cookie and title first-visit contract '+width+' '+JSON.stringify(first));
   for(const y of [320,0]){
     await page.evaluate(y=>scrollTo({top:y,behavior:'instant'}),y);
@@ -2005,7 +2005,7 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
   }),expected);
   if(structure.order.filter(id=>expected.order.includes(id)).join('|')!==expected.order.join('|')||
     await page.locator('section.hero-safe-top [data-lead-step-form]').count()||
-    structure.faq.join('|')!=='eligibility|supervision|first-visit|pricing|taxi|puppies'||structure.forms!==1||structure.benefits!==4||!structure.careHealth||structure.requirements!==5||
+    structure.faq.join('|')!=='eligibility|supervision|first-visit|pricing|taxi|puppies|play-rest'||structure.forms!==1||structure.benefits!==4||!structure.careHealth||structure.requirements!==5||
     structure.carousel!==1||!structure.compactJourney||!structure.singleBelowVisit||!structure.health||structure.mapLinks.length<2||structure.mapLinks.some(link=>link!==expected.MAP_LINK)||structure.robots!=='noindex, follow'||!structure.separated||structure.daily!=='20 € / deň'||
     structure.single.includes('10 vstupov')||/pondelok|7:00|4 mesiacov/i.test(structure.single)||!structure.pricingHoursAbsent||!/Škôlka na rezerváciu\s+Pondelok\s*[–-]\s*piatok\s+7:00\s*[–-]\s*17:00/i.test(structure.contactHours))throw new Error('Campaign content structure: '+JSON.stringify(structure));
   const arrival=page.locator('footer [data-daycare-arrival-map]');
@@ -4700,8 +4700,8 @@ async function assertPuppyHeroFlow(page) {
     return {
       copy:title.textContent.replace(/\s+/gu,' ').trim()==='Odkedy môže šteniatko chodiť do psej škôlky?'&&
         steps.map(el=>el.textContent.trim()).join('|')==='Približne od 4 mesiacov|Kompletné očkovanie'&&
-        /úvodnej návšteve.*pripravenosti.*očkovania/.test(admission.textContent),
-      ordered:rect(title).bottom<=rect(list).top&&rect(list).bottom<=rect(admission).top&&rect(admission).bottom<=rect(check).top&&root.nextElementSibling?.id==='puppy-perspective',
+        !admission,
+      ordered:rect(title).bottom<=rect(list).top&&rect(list).bottom<=rect(check).top&&root.nextElementSibling?.id==='puppy-perspective',
       photos:!root.querySelector('[data-puppy-hero-photo],[data-puppy-hero-photos]')&&steps.length===2&&steps.every(x=>{
         const marks=x.querySelectorAll(':scope > .daycare-check[aria-hidden="true"]');
         if(marks.length!==1||!marks[0].querySelector('svg'))return false;
@@ -4709,7 +4709,7 @@ async function assertPuppyHeroFlow(page) {
         return style.borderRadius==='50%'&&style.backgroundColor==='rgb(255, 234, 217)'&&
           style.color==='rgb(167, 65, 8)'&&bounds.width>=15&&Math.abs(bounds.width-bounds.height)<1;
       }),
-      fits:[title,list,admission,check].every(fits)&&[...range.getClientRects()].filter(r=>r.width>0).every(r=>r.left>=bubble.left+3&&r.right<=bubble.right-3),
+      fits:[title,list,check].every(fits)&&[...range.getClientRects()].filter(r=>r.width>0).every(r=>r.left>=bubble.left+3&&r.right<=bubble.right-3),
       aria:aria&&rect(aria).top>=0&&rect(aria).bottom<=innerHeight+1,
       noDuplicates:!root.querySelector('.hero-cta-primary,.hero-cta-secondary,[data-lead-step-form],[data-puppy-hero-actions],[data-aria-service-badge]')&&document.querySelectorAll('#aria-puppy-check').length===1,
     };

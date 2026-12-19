@@ -23,4 +23,5 @@ export const LEAD_FAQ: readonly LeadFaq[] = [
   { id: "pricing", q: "Koľko stojí deň v škôlke?", a: DAYCARE_PRICE_SK, href: "#lead-pricing", linkLabel: "Prejsť na cenník" },
   { id: "taxi", q: "Ako funguje psí taxík?", a: sharedHomeAnswer("Ako funguje psí taxík?") },
   { id: "puppies", q: "Prijímate aj šteniatka?", a: sharedHomeAnswer("Prijímate aj šteniatka?"), href: "#aria-puppy-check", linkLabel: "Zistite, či šteniatko spĺňa podmienky" },
+  { id: "play-rest", q: "Hrajú sa psíkovia v škôlke celý deň?", a: "Nie. Hru a pohyb striedame s pokojnejšími chvíľami a do hry psíkov netlačíme. Naučiť sa oddychovať je rovnako dôležité ako naučiť sa hrať. Zíde sa vám to aj mimo škôlky, napríklad keď si v kaviarni chcete v pokoji dopiť kávu a psík si pri vás ľahne." },
 ];
