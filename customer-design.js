@@ -1940,16 +1940,23 @@
     // No fabricated vaccination or seen state is written to the account or browser.
     const demoKey='preview:vaccine';
     const demo=new URLSearchParams(location.search).get('bella_nahlad')==='ockovanie'&&eligible(demoKey);
-
+    const notices=window.customerBellinAriaNoticeRowsV561?.()||[];
+    const change=notices.find(n=>n.type!=='pass_expiry');
     const vaccineKey=entry=>'vaccine:'+dog.id+':'+entry.key+':'+entry.until;
     const vaccine=demo?{key:'rabies',label:tr('Besnota','Rabies'),meter:{days:5}}:passportVaccineEntriesV503(dog,bratislavaToday())
       .filter(entry=>!entry.submitted&&entry.meter&&entry.meter.days>=0&&entry.meter.days<=7&&eligible(vaccineKey(entry)))
       .sort((a,b)=>a.meter.days-b.meter.days)[0];
-    if(!vaccine){closeBellinAriaPresentation();return;}
-    const key=demo?demoKey:vaccineKey(vaccine);
-    const when=new Intl.RelativeTimeFormat(tr('sk','en'),{numeric:'auto'}).format(vaccine.meter.days,'day');
-    const vaccinationText=tr('Platnosť očkovania „'+vaccine.label+'“ končí '+when+'.',vaccine.label+' vaccination expires '+when+'.');
-    const text=demo?tr('Ukážka: ','Preview: ')+vaccinationText:vaccinationText;
+    const notification=demo?null:(change||(!vaccine?notices.find(n=>n.type==='pass_expiry'):null));
+    if(!vaccine&&!notification){closeBellinAriaPresentation();return;}
+    const key=notification?'notice:'+notification.id:(demo?demoKey:vaccineKey(vaccine));
+    let text;
+    if(notification){
+      text=notification.body.trim()||notification.title.trim();
+    }else{
+      const when=new Intl.RelativeTimeFormat(tr('sk','en'),{numeric:'auto'}).format(vaccine.meter.days,'day');
+      const vaccinationText=tr('Platnosť očkovania „'+vaccine.label+'“ končí '+when+'.',vaccine.label+' vaccination expires '+when+'.');
+      text=demo?tr('Ukážka: ','Preview: ')+vaccinationText:vaccinationText;
+    }
     let host=byId('bellaAriaDock');
     if(!host){
       host=document.createElement('aside');host.id='bellaAriaDock';host.setAttribute('aria-label','Aria');
@@ -1957,20 +1964,22 @@
       document.body.append(host);
     }
     ariaActive=key;
-    if(!demo&&!ariaPresented.has(key)){
+    if(!notification&&!demo&&!ariaPresented.has(key)){
       ariaPresented.add(key);
       try{localStorage.setItem('bellin:aria:seen:'+owner,JSON.stringify([...ariaPresented].slice(-60)));}catch(_){}
     }
     const bubble=host.querySelector('.bella-aria-bubble'),copy=bubble.firstElementChild;
-    bubble.dataset.reason='vaccine';
-    bubble.toggleAttribute('data-urgent',true);
+    bubble.dataset.reason=notification?(notification.type==='pass_expiry'?'pass':'reservation'):'vaccine';
+    bubble.toggleAttribute('data-urgent',notification?.type!=='pass_expiry');
     if(copy.textContent!==text)copy.textContent=text;
     const cta=bubble.querySelector('.bella-aria-action');
     cta.hidden=false;
-    cta.textContent=tr('Aktualizovať očkovanie','Update vaccination');
+    cta.textContent=notification?(notification.type==='pass_expiry'?tr('Vybrať termín','Choose a date'):tr('Rozumiem','Got it')):tr('Aktualizovať očkovanie','Update vaccination');
     cta.onclick=()=>{
       if(owner!==bellaAccountV450()||dog.id!==passportDogV500()?.id||ariaActive!==key)return;
-      if(demo){
+      if(notification){
+        window.customerBellinActAriaNoticeV561?.(notification.id,true);
+      }else if(demo){
         closeBellinAriaPresentation();
         openPassportV500();
         byId('customerPassportV500')?.querySelector('#passportVaccine-rabies')?.scrollIntoView?.({block:'center'});
@@ -1984,7 +1993,11 @@
     const close=bubble.querySelector('.bella-aria-close');
     close.setAttribute('aria-label',tr('Zavrieť oznam','Dismiss notification'));
     placeBellaInlineCalendar();
-    close.onclick=closeBellinAriaPresentation;
+    close.onclick=()=>{
+      if(owner!==bellaAccountV450()||dog.id!==passportDogV500()?.id||ariaActive!==key)return;
+      if(notification)window.customerBellinActAriaNoticeV561?.(notification.id,false);
+      else closeBellinAriaPresentation();
+    };
   };
   window.addEventListener('pagehide',closeBellinAriaPresentation);
   document.addEventListener('visibilitychange',()=>{

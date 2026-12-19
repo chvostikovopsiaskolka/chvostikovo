@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "base": "12a09bc0938c41ed27ae083f09097a156463815f",
-  "fingerprint": "04692061e7b29c9e1ae298f8f5cbe0ca43077965daf92705286b695ef0f10654",
+  "base": "38edb78a13719c041ce56367c82d44e72b6b4ef7",
+  "fingerprint": "57fa6b480cb876ccff43e050166c7c4f85681df8380cc01be7c0e92c522b3d77",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Bellin passport and menu pilot only. Same owner/vet/auth and document rights, no backend changes. Adjusted older center-date assertion to approved left; size, alignment guard and forward flows remain. Chip and prevention are non-saving previews. Browser pipeline runs actual impacted groups. Legacy browser now verifies the new prevention wording in both cards and submits via the visible local phone split while asserting the same normalized payload.",
+  "scopeEvidence": "Bellin-only presentation of existing authenticated short booking cancellation/closure and eligible active pass notices. Preserves normal account routing, existing vaccine and approval behavior, established booking picker and exact acknowledgement endpoint. No new notification production, timing, access, data or device scope.",
   "tests": [
     {
       "path": "tests/admin-access-v336.cjs",
@@ -405,10 +405,8 @@
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
       "digest": "a53d09c435e7c747fd0313bc5a95c8ef3a0bb68bc2d68a677fc21dce8765b9fc",
-      "status": "updated",
-      "evidence": "Require both named prevention cards with explicit no-save copy and unchanged no input, progress or button assertion. Exercise visible country and national phone fields and keep exact profile-write assertion; scope and other authorization guards unchanged.",
-      "approvedContract": "Marek requested a visibly read-only preview of both prevention cards and a country-code field (Sentinel_3a42268dc3a881919f0d9d182f5f4609 and Sentinel_b9f02430ebc48191b784ee3471d49a0d).",
-      "securityPreserved": true
+      "status": "current",
+      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
     },
     {
       "path": "tests/customer-en-nav-bulletins-v422-browser.cjs",
@@ -562,11 +560,11 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "89f8662707a4c2e2278ec38438ea682a57ca271ee3e6fb9d956fcf8d8e67a8a5",
+      "digest": "b172abb3a1e002fb915a7667469f7c91d18c9446f2688975d8ccdcb0981408ba",
       "status": "updated",
-      "approvedContract": "Marek, 19 Dec: Bellin pilot staged Preukaz and Menu (49bfd8aa and prior parts).",
+      "approvedContract": "Marek requested existing reservation and pass notifications presented by Aria in Bellin pilot only.",
       "securityPreserved": true,
-      "evidence": "Native weight application/cancel, 44 px controls, left-align DOB, no decorative line, international vet no rewrite, stable layout, no trial writes, both engines required."
+      "evidence": "Synthetic one/two-dog 320/390 cases cover ordinary routing, explicit single acknowledgement and independent vaccine workflow and original booking picker."
     }
   ],
   "context": {

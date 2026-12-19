@@ -84,8 +84,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v560';
-const APP_VERSION='2.0.233';
+const APP_BUILD='v561';
+const APP_VERSION='2.0.234';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -711,11 +711,39 @@ async function acknowledgeAssignedDogNoticeV312(){
   return task;
 }
 function hideBellinPassExpiryNotice(n){return n.notification_type==='pass_expiry'&&window.customerBellinBookingPreview?.()===true}
+function bellinAriaNoticeRowsV561(){
+  if(window.__customerOnboardingCompleteV75!==true||window.customerBellinBookingPreview?.()!==true
+    ||!state.session?.user?.id||typeof window.customerRefreshBellinAria!=='function'
+    ||matchMedia('(max-height:420px) and (orientation:landscape)').matches)return [];
+  const allowed=new Set(['booking_cancelled_by_staff','day_closed','pass_expiry']);
+  const rows=(state.data?.notifications||[]).filter(n=>{
+    const id=Number(n.id);
+    if(!allowed.has(n.notification_type)||n.read_at||!Number.isSafeInteger(id)||id<=0
+      ||customerClosedNotificationIdsV59.has(id)||!careNotificationIsCurrent(n)
+      ||!(String(n.title||'').trim()||String(n.body||'').trim())
+      ||String(n.title||'').length+String(n.body||'').length>240)return false;
+    if(n.notification_type!=='pass_expiry')return true;
+    const pass=(state.data?.passes||[]).find(p=>Number(p.id)===Number(n.entity_id));
+    return !!pass&&passAllowsDogV244(pass,state.selectedDogId);
+  });
+  return rows.sort((a,b)=>Number(a.notification_type==='pass_expiry')-Number(b.notification_type==='pass_expiry'));
+}
+window.customerBellinAriaNoticeRowsV561=()=>bellinAriaNoticeRowsV561().map(n=>({
+  id:Number(n.id),type:n.notification_type,title:String(n.title||''),body:String(n.body||'')
+}));
+window.customerBellinActAriaNoticeV561=(id,selectDate)=>{
+  const row=bellinAriaNoticeRowsV561().find(n=>Number(n.id)===id);
+  if(!row)return;
+  void acknowledgeCustomerPopupRowsV454([id]);renderNotifications();
+  if(selectDate===true&&row.notification_type==='pass_expiry')window.openBookingPickerV37?.();
+};
+
 function customerPopupRowsV454(){return (state.data?.notifications||[]).filter(n=>!hideBellinPassExpiryNotice(n)&&!n.read_at&&!customerClosedNotificationIdsV59.has(Number(n.id))&&!['pass_interest_registered','dog_approved','weekly_booking_reminder','weekly_booking_reminder_test','staff_message_customer','announcement_push','vaccination_expiry','vaccination_milestone_push'].includes(n.notification_type)&&careNotificationIsCurrent(n)).slice(0,5)}
 function bellaPopupRowsV454(){
   if(window.__customerOnboardingCompleteV75!==true||window.customerBellaPilotEnabledV453?.()!==true||matchMedia('(max-height:420px) and (orientation:landscape)').matches)return [];
   // Only short informational rows that the old popup could acknowledge. Retain the vaccine policy and lengthy notices in their original UI.
-  return customerPopupRowsV454().filter(n=>!(window.customerBellinBookingPreview?.()===true&&n.notification_type==='day_closed')&&Number.isSafeInteger(Number(n.id))&&Number(n.id)>0&&n.notification_type!=='vaccination_expiry'&&String(n.title||'').length+String(n.body||'').length<=240&&(n.notification_type!=='poll_invitation'||window.customerPollPriorityV454?.()));
+  const docked=new Set(bellinAriaNoticeRowsV561().map(n=>Number(n.id)));
+  return customerPopupRowsV454().filter(n=>!docked.has(Number(n.id))&&!(window.customerBellinBookingPreview?.()===true&&n.notification_type==='day_closed')&&Number.isSafeInteger(Number(n.id))&&Number(n.id)>0&&n.notification_type!=='vaccination_expiry'&&String(n.title||'').length+String(n.body||'').length<=240&&(n.notification_type!=='poll_invitation'||window.customerPollPriorityV454?.()));
 }
 window.customerBellaNotificationsV454=()=>bellaPopupRowsV454().map(n=>({id:Number(n.id),type:String(n.notification_type||''),title:String(n.title||''),body:vaccinationCopyV234(n)}));
 async function acknowledgeCustomerPopupRowsV454(ids){
@@ -748,7 +776,7 @@ function renderNotifications(){
   }
   notice.innerHTML=[...groups.values()].map(group=>`<div class="care-notice"><strong>${esc(group[0].title)}</strong><p>${group.map(n=>esc(vaccinationCopyV234(n))).join('<br>')}</p>${group[0].notification_type==='vaccination_expiry'?`<p class="vacc-policy-note-v233">${esc(vaccinationCarePolicyV233)}</p>`:''}<button class="btn secondary compact" type="button" data-care-notice="${Number(group[0].id)}">${group[0].notification_type==='pass_expiry'?'Vybrať termín':'Pozrieť očkovania'}</button></div>`).join('');
   notice.querySelectorAll('[data-care-notice]').forEach(b=>b.addEventListener('click',()=>{const row=careRows.find(n=>Number(n.id)===Number(b.dataset.careNotice));if(row)customerCareAction(row)}));
-  const routed=new Set(bellaPopupRowsV454().map(n=>Number(n.id)));
+  const routed=new Set([...bellaPopupRowsV454(),...bellinAriaNoticeRowsV561()].map(n=>Number(n.id)));
   const bellin=window.customerBellinBookingPreview?.()===true;
   const rows=customerPopupRowsV454().filter(n=>!routed.has(Number(n.id))&&!(bellin&&n.notification_type==='booking_approved'));
   window.customerRefreshBellinAria?.();
