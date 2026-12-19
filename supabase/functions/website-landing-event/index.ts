@@ -267,8 +267,12 @@ const ARIA_QUESTION_IDS = new Set(["pricing","requirements","caretakers","puppy"
 const ARIA_FORM_IDS = new Set(["interest","other","puppy_contact"]);
 const ARIA_SIMPLE = new Set(["open","reopen","resume","close","leave","interest_open","other_open","puppy_check_open","puppy_precheck_passed","puppy_precheck_info"]);
 const ARIA_FORM_ACTIONS = new Set(["form_open","form_start","form_attempt","form_error","form_submit"]);
+const ARIA_HOME_QUESTIONS = new Set(["pricing","eligibility","first_visit","vaccinations","day","taxi"]);
+const ARIA_HOME_LIFECYCLE = new Set(["open","reopen","resume","close","leave","launcher_click"]);
 function parseAriaEvent(input: Json, path: string, origin: string) {
-  if (!["/psia-skolka-kosice","/psia-skolka-kosice/"].includes(path) || input.attempt_id || input.meta_click_hash) return null;
+  const surface = path === "/" ? "home" : ["/psia-skolka-kosice","/psia-skolka-kosice/"].includes(path) ? "lead" : null;
+  const edition = input.aria_edition === "guided_dec19" ? "v3" : input.aria_edition == null ? "v2" : null;
+  if (!surface || !edition || (surface === "home" && edition !== "v3") || input.attempt_id || input.meta_click_hash) return null;
   const x = input.aria;
   if (!x || typeof x !== "object" || Array.isArray(x)) return null;
   const a = x as Json;
@@ -278,20 +282,21 @@ function parseAriaEvent(input: Json, path: string, origin: string) {
       typeof a.action !== "string") return null;
   const question = a.action === "question" || a.action === "auto_question" || a.action === "question_offer";
   const form = ARIA_FORM_ACTIONS.has(a.action);
-  if (question ? typeof a.detail !== "string" || !ARIA_QUESTION_IDS.has(a.detail) :
+  if (surface === "home" && (question ? a.action !== "question" : !ARIA_HOME_LIFECYCLE.has(a.action))) return null;
+  if (question ? typeof a.detail !== "string" || !(surface === "home" ? ARIA_HOME_QUESTIONS : ARIA_QUESTION_IDS).has(a.detail) :
       form ? typeof a.detail !== "string" || !ARIA_FORM_IDS.has(a.detail) :
-      !ARIA_SIMPLE.has(a.action) || a.detail !== null) return null;
+      !(ARIA_SIMPLE.has(a.action) || (edition === "v3" && a.action === "launcher_click")) || a.detail !== null) return null;
   if (a.form_attempt_id !== null && (typeof a.form_attempt_id !== "string" || !ARIA_UUID.test(a.form_attempt_id) ||
       !["form_attempt","form_error","form_submit"].includes(a.action))) return null;
   if ((a.action === "form_attempt" || a.action === "form_submit") && !a.form_attempt_id) return null;
-  const source = "lead_landing_aria_chat_" + a.action + (a.detail ? "_" + a.detail : "");
+  const source = (surface === "home" ? "home_sk_aria_chat_" : "lead_landing_aria_chat_") + a.action + (a.detail ? "_" + a.detail : "");
   if (input.event_source !== source || !["production","qa"].includes(String(input.aria_environment))) return null;
   const qa = input.aria_environment === "qa" || /^(qa|test|demo)$/i.test(String(input.utm_source || "")) || origin === "https://chvostikovopsiaskolka.github.io";
-  return { aria_chat_id: a.chat_id, aria_visit_id: a.visit_id, aria_sequence: a.sequence, aria_action: a.action,
+  return { surface, edition, aria_chat_id: a.chat_id, aria_visit_id: a.visit_id, aria_sequence: a.sequence, aria_action: a.action,
     aria_detail: a.detail, aria_form_attempt_id: a.form_attempt_id, aria_environment: qa ? "qa" : "production" };
 }
 function encodeAriaObservation(a: NonNullable<ReturnType<typeof parseAriaEvent>>) {
-  return ["lead_landing_aria_chat_v2", a.aria_environment === "qa" ? "q" : "p",
+  return [(a.surface === "home" ? "home_sk_aria_chat_" : "lead_landing_aria_chat_") + a.edition, a.aria_environment === "qa" ? "q" : "p",
     a.aria_chat_id, a.aria_visit_id, a.aria_sequence, a.aria_action,
     a.aria_detail || "-", a.aria_form_attempt_id || "-"].join("|");
 }
@@ -367,14 +372,14 @@ Deno.serve(async (req: Request) => {
         const aria = parseAriaEvent(input, path, origin);
         if (!aria) return response(origin, 400, { ok: false, error: "invalid_aria_event" });
         // Accept only approved coarse creative labels, never arbitrary UTM values.
-        const attribution = sourceChannel === "meta_paid" && input.utm_campaign === "lead_web" && typeof input.utm_content === "string" && ARIA_CREATIVE_LABELS.has(input.utm_content)
+        const attribution = aria.surface === "lead" && sourceChannel === "meta_paid" && input.utm_campaign === "lead_web" && typeof input.utm_content === "string" && ARIA_CREATIVE_LABELS.has(input.utm_content)
           ? { utm_campaign: "lead_web", utm_content: input.utm_content } : {};
         const insert = await fetch(`${SUPABASE_URL}/rest/v1/website_interaction_events`, {
           method: "POST",
           headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, "Content-Type": "application/json", Prefer: "return=minimal" },
-          body: JSON.stringify({ path: "/psia-skolka-kosice/", language: "sk", event_name: eventName,
+          body: JSON.stringify({ path: aria.surface === "home" ? "/" : "/psia-skolka-kosice/", language: "sk", event_name: eventName,
             // Versioned envelope for the new event type only; existing schema and report.
-            event_source: encodeAriaObservation(aria), source_channel: sourceChannel, ...attribution, has_fbclid: input.has_fbclid === true,
+            event_source: encodeAriaObservation(aria), source_channel: aria.surface === "home" ? "direct" : sourceChannel, ...attribution, has_fbclid: aria.surface === "lead" && input.has_fbclid === true,
             browser_context, browser_family, device_type, navigation_type: navigationType }),
         });
         if (!insert.ok && insert.status !== 409) return response(origin, 500, { ok: false, error: "aria_insert_failed" });

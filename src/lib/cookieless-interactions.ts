@@ -1,4 +1,4 @@
-import { ariaEventSource, ariaFormKind, createAriaChatAnalytics, isLeadAriaPath, type AriaAction, type AriaEvent } from "./aria-chat-analytics";
+import { ariaEventSource, ariaFormKind, createAriaChatAnalytics, isLeadAriaPath, ariaSurface, type AriaAction, type AriaEvent } from "./aria-chat-analytics";
 
 import { hasAnalyticsConsent } from "./consent";
 
@@ -176,7 +176,8 @@ export async function trackCookielessInteraction(
   // Dedicated event type, same endpoint/table. Old aggregates and dedup remain
   // untouched; detailed events do not masquerade as form or CTA conversions.
   if (eventName === "aria_chat_event") {
-    if (!aria || !isLeadAriaPath(url.pathname) || eventSource !== ariaEventSource(aria.action, aria.detail)) return;
+    const surface = ariaSurface(url.pathname);
+    if (!aria || !surface || (surface === "home" && !hasAnalyticsConsent()) || eventSource !== ariaEventSource(aria.action, aria.detail, surface)) return;
     const safeTag = (value: string | null) => value && /^[a-zA-Z0-9_-]{1,80}$/.test(value) && !/\d{7,}/.test(value) ? value : "";
     const qa = url.searchParams.get("aria_qa") === "1" || /^(qa|test|demo)$/i.test(url.searchParams.get("utm_source") || "");
     const creative = url.searchParams.get("utm_content") || "";
@@ -184,10 +185,11 @@ export async function trackCookielessInteraction(
       ? { utm_campaign: "lead_web", utm_content: creative } : {};
     try {
       await fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true,
-        body: JSON.stringify({ path: "/psia-skolka-kosice/", event_name: eventName, event_source: eventSource,
-          language: "sk", aria, aria_environment: qa ? "qa" : "production", ...attribution,
+        body: JSON.stringify({ path: surface === "home" ? "/" : "/psia-skolka-kosice/", event_name: eventName, event_source: eventSource,
+          language: "sk", aria, aria_edition: "guided_dec19", aria_environment: qa ? "qa" : "production",
+          ...(surface === "lead" ? { ...attribution,
           utm_source: safeTag(url.searchParams.get("utm_source")), utm_medium: safeTag(url.searchParams.get("utm_medium")),
-          has_fbclid: Boolean(url.searchParams.get("fbclid")), referrer_host: safeReferrerHost(), navigation_type: navigationType() }) });
+          has_fbclid: Boolean(url.searchParams.get("fbclid")), referrer_host: safeReferrerHost(), navigation_type: navigationType() } : {}) }) });
     } catch { /* best effort, no UI dependency */ }
     return;
   }
@@ -281,7 +283,7 @@ export async function trackPublicFaqOpen(surface: "home" | "lead" | "puppy", que
     : language === "en" ? "/en/puppy-daycare-kosice/" : "/psia-skolka-pre-steniatka/";
   if (path !== expected) return;
   if (surface === "lead"
-    ? language !== "sk" || !["eligibility", "supervision", "first-visit", "pricing", "taxi", "puppies"].includes(String(question))
+    ? language !== "sk" || !["eligibility", "supervision", "first-visit", "pricing", "taxi", "puppies", "play-rest"].includes(String(question))
     : typeof question !== "number" || !Number.isInteger(question) || question < 1 || (surface === "puppy" ? question > 6 : ![2,3,4,6,7,8,9,10,12,13,14,15,16].includes(question))) return;
   const source = surface === "puppy" ? "puppy_landing_faq_" + question : "faq_" + surface + "_" + question;
   const eventName = "explore_daycare";
@@ -296,9 +298,11 @@ export async function trackPublicFaqOpen(surface: "home" | "lead" | "puppy", que
 
 export function trackAriaChatAction(action: AriaAction, detail: string | null = null, attemptId?: string) {
   try {
-    if (typeof window === "undefined" || !isLeadAriaPath(window.location.pathname)) return;
+    if (typeof window === "undefined") return;
+    const surface = ariaSurface(window.location.pathname);
+    if (!surface || (surface === "home" && !hasAnalyticsConsent())) return;
     const event = ariaAnalytics.record(action, detail, attemptId);
-    if (event) void trackCookielessInteraction("aria_chat_event", ariaEventSource(event.action, event.detail), "sk", undefined, event);
+    if (event) void trackCookielessInteraction("aria_chat_event", ariaEventSource(event.action, event.detail, surface), "sk", undefined, event);
   } catch { /* optional analytics */ }
 }
 
