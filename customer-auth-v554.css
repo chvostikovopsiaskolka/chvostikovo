@@ -29,7 +29,6 @@ html #authView .signup-phone-field{background:#fff!important;color:#442638!impor
 html #authView .signup-phone-field .input{border:none!important}
 html #authView .auth-card :is(label,.remember-row,.hint,.text-btn){color:#59384d!important}
 html #authView [type=submit].btn,.auth-stage-v554 #pushOnboardingEnableV75{min-height:44px;color:#fff!important;background:var(--auth-orange-v554)!important;border:0!important;box-shadow:0 6px 18px #f9731661;text-shadow:0 1px 2px #4f200d,0 0 2px #64250b;font-size:15px;font-weight:800}
-html #authView #resendConfirmationV418{width:100%;min-height:44px;border:1px solid #c85a20;color:#873615!important;border-radius:12px;text-align:center;font-weight:700}
 html #authView .auth-footer-v554{width:min(100%,420px);margin-top:auto;padding-top:22px;text-align:center}
 html #authView .auth-bottom-brand-v554{margin:0 auto 12px;width:123px;max-width:60%;height:auto}
 html #authView .auth-account-switch-v403{padding:0;margin:0;border:0}
@@ -69,7 +68,7 @@ html #loading.in-app .concept-center{visibility:hidden}
 
 
 html #authView[data-auth-mode=login] #loginForm:not(.hidden){display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr)}
-html #authView #loginForm>:is(div,.full,#resendConfirmationV418){grid-column:1/-1}
+html #authView #loginForm>:is(div,.full){grid-column:1/-1}
 html #authView #loginForm>.remember-row{min-height:44px;margin:0;font-size:12px;gap:6px;line-height:1.28}
 html #authView[data-auth-mode=login] #loginForm>#forgotPasswordBtn{min-height:44px;margin:0;align-self:start;text-align:right;padding-inline:0;text-underline-offset:2px;white-space:normal}
 .auth-aria-v554 .auth-bubble-v554{margin-inline-start:-6px!important}
@@ -102,12 +101,46 @@ html #authView[data-auth-mode] > #customerLocaleSwitchV408 button[aria-pressed=t
  content:'';position:absolute;inset:9px 5px;z-index:-1;pointer-events:none;
  background:#e6cce2;border-radius:13px;
 }
-html #authView[data-auth-mode=login] #resendConfirmationV418{
- background:transparent!important;border:0!important;box-shadow:none!important;
- min-height:44px;padding:0;text-decoration:underline;text-underline-offset:3px;font-size:12px;
-}
 html #authView[data-auth-mode] :is(#showLogin,#showSignup):not(.active){
  background:transparent!important;border-color:transparent!important;box-shadow:none!important;
 }
 html #authView[data-auth-mode] :is(#showLogin,#showSignup).active{flex:1.55;border-color:var(--auth-plum-v554)}
 html #authView .auth-bottom-brand-v554 > img{display:block;width:100%;height:auto}
+
+/* Account surfaces only. Color the safe area without changing the signed-in theme. */
+html:not([data-bellin-first-paint],[data-bellin-splash]):has(#authView:not(.hidden)),
+html:not([data-bellin-first-paint],[data-bellin-splash]):has(#authView:not(.hidden)) body,
+html:has(.email-confirmation-page){background-color:#e1c9e6!important}
+html #authView.auth-shell::before{content:none}
+.auth-paws-v558{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:-1}
+.auth-paws-v558 i{position:absolute;display:block;width:var(--size);aspect-ratio:8/9;background:var(--auth-paw-v554) center/contain no-repeat;opacity:.32;transform:rotate(var(--angle))}
+.auth-paws-v558 i:nth-child(even){background-image:var(--auth-paw-orange-v554)}
+.auth-paws-v558 i:nth-child(1){top:4%;left:5%;--size:34px;--angle:-23deg}
+.auth-paws-v558 i:nth-child(2){top:13%;right:5%;--size:46px;--angle:22deg}
+.auth-paws-v558 i:nth-child(3){top:31%;left:2%;--size:29px;--angle:-34deg}
+.auth-paws-v558 i:nth-child(4){top:41%;right:2%;--size:35px;--angle:34deg}
+.auth-paws-v558 i:nth-child(5){top:58%;left:1%;--size:43px;--angle:-16deg}
+.auth-paws-v558 i:nth-child(6){top:69%;right:1%;--size:31px;--angle:28deg}
+.auth-paws-v558 i:nth-child(7){bottom:9%;left:11%;--size:38px;--angle:-28deg}
+.auth-paws-v558 i:nth-child(8){bottom:2%;right:12%;--size:26px;--angle:17deg}
+html #authView[data-auth-mode]>#customerLocaleSwitchV408{align-self:flex-end;margin-inline-end:max(0px,calc((100% - 420px)/2))}
+html #authView[data-auth-mode] > #customerLocaleSwitchV408::before{background:#ffffff55;border-color:#ffffff72}
+html #authView[data-auth-mode=login]>.auth-card,
+html[data-customer-theme=dark].customer-design #authView[data-auth-mode=login]>.auth-card{
+ background:linear-gradient(145deg,#fffdfaeb,#fff6f7a8 74%,#fffdfa88)!important;
+ border-color:#fffc!important;
+ -webkit-backdrop-filter:blur(14px) saturate(135%);
+ backdrop-filter:blur(14px) saturate(135%);
+ box-shadow:inset 0 1px 2px #fff,inset 0 -2px 6px #fff8,0 13px 28px #60264220!important;
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
+ html #authView[data-auth-mode=login]>.auth-card,
+ html[data-customer-theme=dark].customer-design #authView[data-auth-mode=login]>.auth-card{
+  background:#fffdf9!important;-webkit-backdrop-filter:none;backdrop-filter:none;
+ }
+}
+html #authView :is(#loginForm,#signupForm) button[type=submit].btn{
+ color:#fff!important;text-shadow:none!important;
+ background:linear-gradient(165deg,#b34912,#a94210)!important;
+}
+html #authView #signupDogName::placeholder{font-size:.875em}

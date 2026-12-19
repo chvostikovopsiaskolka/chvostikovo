@@ -9,7 +9,9 @@
   try {const saved=localStorage.getItem(key);if(valid(saved))preference=saved;} catch {}
   const theme=()=>preference||(media?.matches?'dark':'light');
   function paintChrome(){
-    const background=theme()==='dark'?'#17131c':'#ffffff';
+    if(root.hasAttribute('data-bellin-first-paint')||root.hasAttribute('data-bellin-splash'))return;
+    const auth=document.querySelector('#authView:not(.hidden)');
+    const background=auth?'#e1c9e6':theme()==='dark'?'#17131c':'#ffffff';
     const meta=document.querySelector('meta[name="theme-color"]');
     if(meta&&meta.content!==background)meta.content=background;
   }
@@ -36,7 +38,7 @@
     if(button)choose(button.dataset.customerThemeChoice);
   });
   paint();
-  window.ChvostikovoTheme=Object.freeze({current:theme});
+  window.ChvostikovoTheme=Object.freeze({current:theme,paintChrome});
   // The existing standalone entry flag selects artwork only. It never grants access.
   (()=>{
     if(!window.matchMedia||!(navigator.standalone||matchMedia('(display-mode: standalone)').matches)||

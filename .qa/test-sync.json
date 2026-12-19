@@ -1,23 +1,10 @@
 {
   "version": 1,
-  "base": "06a83e81ff465e8a9151c3267febf02528601f75",
-  "fingerprint": "d3c96a6e8eacea0725362970d11411b7aa4708c3ab96559c8c0f4ddabbe3c1f4",
+  "base": "084ccd5c5194dea72913c697fc2245dc60d54d10",
+  "fingerprint": "e346cb892b7280dac7d648994dc5d573ab579c50cd8ab3154d182736c1d3ce21",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Login/registration visual-only follow-up on approved interaction. No production mutation, sign-in logic, native status-bar meta, receipt, data access, Bellin scope, or permissions changes. Keep required QA; all other source changes are version tags.",
-  "context": {
-    "source": "github-fallback",
-    "project": "chvostikovo",
-    "snapshotSha": "06a83e81ff465e8a9151c3267febf02528601f75",
-    "route": "no_route",
-    "fallbackReason": "Used exact live version and witness screenshot plus approved author reference; reusable internal connector unavailable.",
-    "applied": [
-      {
-        "reference": "APP-01 / QA-SCOPE-01 / common auth",
-        "decision": "Visual-only change; preserve all authentication, email, cache, accessibility and offline brand behaviors."
-      }
-    ]
-  },
+  "scopeEvidence": "Common PWA account views across login, signup and pending email. Authentication, cooldown, migrations, production data and pilot flags preserved. Review covers the actual unit and browser inventories.",
   "tests": [
     {
       "path": "tests/admin-access-v336.cjs",
@@ -122,45 +109,12 @@
       "evidence": "Byte-identical existing test fixture, all required release regressions retained."
     },
     {
-      "path": "tests/customer-android-dock-v389-browser.cjs",
-      "digest": "0f1b2c7a89009bf03bb842c0a0de4160b95e9a7ae9d8c50ac0ec36b02debe29a",
-      "status": "current",
-      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
-    },
-    {
-      "path": "tests/customer-auth-glass-v386-browser.cjs",
-      "digest": "df491da06df22d08953b0275e70ed301a48703473d7563e6fff1d85d99c66c6d",
-      "status": "current",
-      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
-    },
-    {
       "path": "tests/customer-auth-recovery-v418.cjs",
-      "digest": "b92da34ec98568b9eb7229fb8051d4ffb6d675fece49062c95d8e9852fe2cdfc",
-      "status": "current",
-      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
-    },
-    {
-      "path": "tests/customer-auth-v418-browser.cjs",
-      "digest": "17bf8d78d910db0f53b352e1a5f95cec0ce93f47316f65e8311597d76e1ba857",
+      "digest": "fad15c3239017263695c8f842ae81ee723b083ceb0b4349eca11d3df8f254605",
       "status": "updated",
-      "evidence": "Chromium and WebKit 320/390 SK/EN light/dark exercise real controls, accessible dimensions, exact previous logo asset, active state and synthetic fixture. Original authentication and recovery behaviors are not changed.",
-      "approvedContract": "Marek requests compact locale, plain login resend, unsubtitled brand and active-only account switch.",
-      "securityPreserved": true,
-      "retained": [
-        "Original first launch, signup, locale switch, remember login and manual-only resend regressions."
-      ]
-    },
-    {
-      "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "2bbc3ae1418bb6a659de2f3a30e506858d3259d45494ae6b4108b89666690a29",
-      "status": "current",
-      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
-    },
-    {
-      "path": "tests/customer-bella-pilot-v450-browser.cjs",
-      "digest": "fb2dc285825fb234f9c56a4de775b582a5ff8517f1350ef8bd365a6d9fbf1de2",
-      "status": "current",
-      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
+      "evidence": "Assert the owner-approved location for manual resend, guarded cooldown, and actual account screen; retain existing synthetic authentication tests.",
+      "approvedContract": "19 Dec account screens: manual resend on confirmation only, no automatic resend; accessible navigation and white labels.",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-compact-booking-v437.cjs",
@@ -171,30 +125,6 @@
     {
       "path": "tests/customer-design.cjs",
       "digest": "5021736f356863e9d9f6edb99890ac2f03603effe47469adcffbe6f37e26d6fd",
-      "status": "current",
-      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
-    },
-    {
-      "path": "tests/customer-en-nav-bulletins-v422-browser.cjs",
-      "digest": "4738730026f238ab5fc41881dc1c897b32565d7a0ddb15a02d0d8a28d79427af",
-      "status": "current",
-      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
-    },
-    {
-      "path": "tests/customer-en-ui-v420-browser.cjs",
-      "digest": "4c915178ccc3f80174949daaf84e6c55170353dba78a2ac9dff6284b2d5b648c",
-      "status": "current",
-      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
-    },
-    {
-      "path": "tests/customer-followup-v376-browser.cjs",
-      "digest": "c7356417c90302e803ac16a947d3e17280f727d8cab80e84abf0d740c6ce9016",
-      "status": "current",
-      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
-    },
-    {
-      "path": "tests/customer-guide-browser-v358.cjs",
-      "digest": "b6a997b9807aeb541501779d44229194a47daeca1b5e117ed45a5561991f059a",
       "status": "current",
       "evidence": "Byte-identical existing test fixture, all required release regressions retained."
     },
@@ -217,20 +147,8 @@
       "evidence": "Byte-identical existing test fixture, all required release regressions retained."
     },
     {
-      "path": "tests/customer-inbox-browser-v363.cjs",
-      "digest": "6ee6ff0a7ecbb0643a90fa2ebe3a1e361026be3158c7b4337b29ec0360deb5d6",
-      "status": "current",
-      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
-    },
-    {
       "path": "tests/customer-inbox-v363.cjs",
       "digest": "76ca7de30466595bba79eb7a02c1b17b685fbca670a179f04737e7470332af50",
-      "status": "current",
-      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
-    },
-    {
-      "path": "tests/customer-ios-menu-v426-browser.cjs",
-      "digest": "29174e37e228298eb74a1898f3e36df87c22645c30e32cba42500afbc5d3e60a",
       "status": "current",
       "evidence": "Byte-identical existing test fixture, all required release regressions retained."
     },
@@ -239,23 +157,6 @@
       "digest": "f5f2badec5865d962bb89786c3dc6dc7516c5028a647a4a192dfc21e0d54864f",
       "status": "current",
       "evidence": "Byte-identical existing test fixture, all required release regressions retained."
-    },
-    {
-      "path": "tests/customer-liquid-browser-v364.cjs",
-      "digest": "d8ea15269f36f119e7cd3b04c75c8e4df31871d50f889d703e6adf18e283bd1b",
-      "status": "current",
-      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
-    },
-    {
-      "path": "tests/customer-liquid-v3-browser.cjs",
-      "digest": "0df0ab81940706497b4d2d9fb6519fd2d91ddff94b7aceca5084bd94be36f48a",
-      "status": "updated",
-      "evidence": "Preserve 4.5:1 dark auth contrast. The now-transparent inactive action is checked against nine pixels of the actual gradient behind the label in the existing browser suite; privacy stays checked against the original card background.",
-      "approvedContract": "Marek requests compact locale, plain login resend, unsubtitled brand and active-only account switch.",
-      "securityPreserved": true,
-      "retained": [
-        "Original first launch, signup, locale switch, remember login and manual-only resend regressions."
-      ]
     },
     {
       "path": "tests/customer-liquid-v3.cjs",
@@ -288,12 +189,6 @@
       "evidence": "Byte-identical existing test fixture, all required release regressions retained."
     },
     {
-      "path": "tests/customer-mobile-v393-browser.cjs",
-      "digest": "75c69d84ca05fbc6451c34dc4111add3a7b357ca637e43f63499417c12b872be",
-      "status": "current",
-      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
-    },
-    {
       "path": "tests/customer-mobile-v393.cjs",
       "digest": "76b42a33591fafd728e43cafb5a7894be27395450085015770669db98c24d845",
       "status": "current",
@@ -306,32 +201,14 @@
       "evidence": "Byte-identical existing test fixture, all required release regressions retained."
     },
     {
-      "path": "tests/customer-native-push-v426-browser.cjs",
-      "digest": "4cd99cd97305c4d0b28c6f7a5364a859bc72fe943dd6fa4c435a7a13e7dc3ae9",
-      "status": "current",
-      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
-    },
-    {
       "path": "tests/customer-onboarding-v413.cjs",
       "digest": "1fc60044d56c90d9304a40ea867be05ab80b90ae466df5f3ca2d2c1f5731577c",
       "status": "current",
       "evidence": "Byte-identical existing test fixture, all required release regressions retained."
     },
     {
-      "path": "tests/customer-passport-single-vaccine-browser.mjs",
-      "digest": "049f8aecef4d8ad5d1a09a128e664cdcf7c8b2e25397953a2ad31aea1dfe421d",
-      "status": "current",
-      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
-    },
-    {
-      "path": "tests/customer-polish-v396-browser.cjs",
-      "digest": "93d88cc916c5af8fee3b84d0bd8b04c7ddc95e3ef2a1237ec49a3fea6787e549",
-      "status": "current",
-      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
-    },
-    {
-      "path": "tests/customer-polls-pilot-v432-browser.cjs",
-      "digest": "99e9485b988d29f466388611ef1f44b6a346f3b7fab281864da20b436dd0e0d8",
+      "path": "tests/customer-passport-visit-area.cjs",
+      "digest": "25442666f64ad720555ec6e3d9f1d99ddd86b20c27b270de7e378e5631e0d29b",
       "status": "current",
       "evidence": "Byte-identical existing test fixture, all required release regressions retained."
     },
@@ -348,12 +225,6 @@
       "evidence": "Byte-identical existing test fixture, all required release regressions retained."
     },
     {
-      "path": "tests/customer-proof-delete-v392-browser.cjs",
-      "digest": "bfecae9ce163146f723e64bcb518c85d626733636da4eaab310e542754ed2b9a",
-      "status": "current",
-      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
-    },
-    {
       "path": "tests/customer-proof-delete-v392.cjs",
       "digest": "31341c27dbe14551d98297a1eae4666a1af76a4c2681f29c0bd3db41c8250292",
       "status": "current",
@@ -366,12 +237,6 @@
       "evidence": "Byte-identical existing test fixture, all required release regressions retained."
     },
     {
-      "path": "tests/customer-push-onboarding-v398-browser.cjs",
-      "digest": "85856dd3b740b9f22203844973902b9a91d6dbfcb1ccd18b9524c21adfa9dd3b",
-      "status": "current",
-      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
-    },
-    {
       "path": "tests/customer-push-routing-v363.cjs",
       "digest": "3fef79c4850b425f8731686ee220db16d4bed5a6b9fec630393db897553a81a1",
       "status": "current",
@@ -380,12 +245,6 @@
     {
       "path": "tests/customer-read-recovery-v367.cjs",
       "digest": "9259e8b2cf5d41b22d46765648f2c0bd0e453dc3b97550a7257166eb4cc44a1a",
-      "status": "current",
-      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
-    },
-    {
-      "path": "tests/customer-reels-v385-browser.cjs",
-      "digest": "c21ebb8cfb394a17714d8dae565b817bfa4b3afdad8ce7380a357ba066e57bd7",
       "status": "current",
       "evidence": "Byte-identical existing test fixture, all required release regressions retained."
     },
@@ -404,18 +263,6 @@
     {
       "path": "tests/customer-roster-unlinked-v389.cjs",
       "digest": "4a7b635545dbfbad20340c20d3d4107bf8e94264044d0aca83f713ab5f21282c",
-      "status": "current",
-      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
-    },
-    {
-      "path": "tests/customer-scroll-optics-v389-browser.cjs",
-      "digest": "a2fa6b1b3e3589a8d330895fea75b3143afdf923753f9da9349dfea31a9ccdfe",
-      "status": "current",
-      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
-    },
-    {
-      "path": "tests/customer-session-rotation-browser.cjs",
-      "digest": "6dfdad1e451fff99453f30f90b28db28b84d42412dae264882fc09bb75ff807c",
       "status": "current",
       "evidence": "Byte-identical existing test fixture, all required release regressions retained."
     },
@@ -468,12 +315,6 @@
       "evidence": "Byte-identical existing test fixture, all required release regressions retained."
     },
     {
-      "path": "tests/customer-vaccination-actions-v416-browser.cjs",
-      "digest": "b559930e3b7201e458959912c3f03db3f02477553931b1f5f4ad18a0d0a6968c",
-      "status": "current",
-      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
-    },
-    {
       "path": "tests/customer-vaccine-date-proof-v470.cjs",
       "digest": "1d2f8c8cff9232b4003f9aaf6fc3f7d85a0e7b2a9cd7ccfabb2239340bf05a72",
       "status": "current",
@@ -483,26 +324,6 @@
       "path": "tests/customer-vaccine-v287.cjs",
       "digest": "5e142733a7b342276e29d6f34b72f15f204b0d213714341c530cc9a67998f971",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
-    },
-    {
-      "path": "tests/customer-vaccine-wizard-v470-browser.cjs",
-      "digest": "18daf17110375b174760678ed4faa0b2ec1a1ee7b5cc92df5e7ea5bda4ee5103",
-      "status": "current",
-      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
-    },
-    {
-      "path": "tests/customer-weight-v415-browser.cjs",
-      "digest": "20f4876e9178c61727d5cb0fe4edb561165f6594f470586592d6297da553d99c",
-      "status": "current",
-      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
-    },
-    {
-      "path": "tests/customer-welcome-v403-browser.cjs",
-      "digest": "5d6f80defe4f5cfb0dbae7729ffc0f2fe9f3b4e078e2e2ae5bad117010d48af6",
-      "status": "current",
-      "approvedContract": "Marek asked to separate the return/sign-in sentence and make the spam/resend hint secondary on the current confirmation-sent screen, and improve heading-to-body hierarchy after confirmation without adding a CTA.",
-      "securityPreserved": true,
       "evidence": "Byte-identical existing test fixture, all required release regressions retained."
     },
     {
@@ -548,12 +369,6 @@
       "evidence": "Byte-identical existing test fixture, all required release regressions retained."
     },
     {
-      "path": "tests/telemetry-browser-v345.cjs",
-      "digest": "6b336c820dc7a2fd0ebebd4c8a9c8d2d84fd14266575a6439cd23bf65cfdf5fb",
-      "status": "current",
-      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
-    },
-    {
       "path": "tests/telemetry-db-v345.cjs",
       "digest": "462f14de8afa7b29cb406af3056d5fb8779b359db864019dcd273b21e6d58069",
       "status": "current",
@@ -572,14 +387,90 @@
       "evidence": "Byte-identical existing test fixture, all required release regressions retained."
     },
     {
-      "path": "tests/opt-in-icon-contract.cjs",
-      "digest": "d7e7cfa4de1a4246c2bcb8d93f31a5c66150d49c69c246a2b6c17bcb67b89fc7",
+      "path": "tests/customer-android-dock-v389-browser.cjs",
+      "digest": "0f1b2c7a89009bf03bb842c0a0de4160b95e9a7ae9d8c50ac0ec36b02debe29a",
       "status": "current",
       "evidence": "Byte-identical existing test fixture, all required release regressions retained."
     },
     {
-      "path": "tests/customer-passport-extras-browser.cjs",
-      "digest": "1f05d98c9d61e30fc677f841b5bea21c4c56101abc1f56f5bd4307a619778935",
+      "path": "tests/customer-auth-glass-v386-browser.cjs",
+      "digest": "df491da06df22d08953b0275e70ed301a48703473d7563e6fff1d85d99c66c6d",
+      "status": "current",
+      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
+    },
+    {
+      "path": "tests/customer-auth-v418-browser.cjs",
+      "digest": "4fa5bd5c5f894c9c9c06c73e030a1cc0eb8a10528bc03d91779bdb8a509237b2",
+      "status": "updated",
+      "evidence": "Assert the owner-approved location for manual resend, guarded cooldown, and actual account screen; retain existing synthetic authentication tests.",
+      "approvedContract": "19 Dec account screens: manual resend on confirmation only, no automatic resend; accessible navigation and white labels.",
+      "securityPreserved": true
+    },
+    {
+      "path": "tests/customer-bella-pilot-v450-browser.cjs",
+      "digest": "fb2dc285825fb234f9c56a4de775b582a5ff8517f1350ef8bd365a6d9fbf1de2",
+      "status": "current",
+      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
+    },
+    {
+      "path": "tests/customer-en-nav-bulletins-v422-browser.cjs",
+      "digest": "4738730026f238ab5fc41881dc1c897b32565d7a0ddb15a02d0d8a28d79427af",
+      "status": "current",
+      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
+    },
+    {
+      "path": "tests/customer-en-ui-v420-browser.cjs",
+      "digest": "da06fbb7d8e47d3f270d68a36d244d7b8d9353e05627cee5ea197f902b59938b",
+      "status": "updated",
+      "evidence": "Assert the owner-approved location for manual resend, guarded cooldown, and actual account screen; retain existing synthetic authentication tests.",
+      "approvedContract": "19 Dec account screens: manual resend on confirmation only, no automatic resend; accessible navigation and white labels.",
+      "securityPreserved": true
+    },
+    {
+      "path": "tests/customer-followup-v376-browser.cjs",
+      "digest": "c7356417c90302e803ac16a947d3e17280f727d8cab80e84abf0d740c6ce9016",
+      "status": "current",
+      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
+    },
+    {
+      "path": "tests/customer-guide-browser-v358.cjs",
+      "digest": "b6a997b9807aeb541501779d44229194a47daeca1b5e117ed45a5561991f059a",
+      "status": "current",
+      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
+    },
+    {
+      "path": "tests/customer-inbox-browser-v363.cjs",
+      "digest": "6ee6ff0a7ecbb0643a90fa2ebe3a1e361026be3158c7b4337b29ec0360deb5d6",
+      "status": "current",
+      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
+    },
+    {
+      "path": "tests/customer-ios-menu-v426-browser.cjs",
+      "digest": "29174e37e228298eb74a1898f3e36df87c22645c30e32cba42500afbc5d3e60a",
+      "status": "current",
+      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
+    },
+    {
+      "path": "tests/customer-liquid-browser-v364.cjs",
+      "digest": "d8ea15269f36f119e7cd3b04c75c8e4df31871d50f889d703e6adf18e283bd1b",
+      "status": "current",
+      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
+    },
+    {
+      "path": "tests/customer-liquid-v3-browser.cjs",
+      "digest": "0df0ab81940706497b4d2d9fb6519fd2d91ddff94b7aceca5084bd94be36f48a",
+      "status": "current",
+      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
+    },
+    {
+      "path": "tests/customer-mobile-v393-browser.cjs",
+      "digest": "75c69d84ca05fbc6451c34dc4111add3a7b357ca637e43f63499417c12b872be",
+      "status": "current",
+      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
+    },
+    {
+      "path": "tests/customer-native-push-v426-browser.cjs",
+      "digest": "4cd99cd97305c4d0b28c6f7a5364a859bc72fe943dd6fa4c435a7a13e7dc3ae9",
       "status": "current",
       "evidence": "Byte-identical existing test fixture, all required release regressions retained."
     },
@@ -590,14 +481,88 @@
       "evidence": "Byte-identical existing test fixture, all required release regressions retained."
     },
     {
-      "path": "tests/fixtures/chip-scanner-synthetic-v1.png",
-      "digest": "0012777e96547d7fd5e1c8f00fc9797c9dd141bfbace84826dbf5beb42e92ba9",
+      "path": "tests/customer-passport-extras-browser.cjs",
+      "digest": "1f05d98c9d61e30fc677f841b5bea21c4c56101abc1f56f5bd4307a619778935",
       "status": "current",
       "evidence": "Byte-identical existing test fixture, all required release regressions retained."
     },
     {
-      "path": "tests/customer-passport-visit-area.cjs",
-      "digest": "25442666f64ad720555ec6e3d9f1d99ddd86b20c27b270de7e378e5631e0d29b",
+      "path": "tests/customer-passport-single-vaccine-browser.mjs",
+      "digest": "049f8aecef4d8ad5d1a09a128e664cdcf7c8b2e25397953a2ad31aea1dfe421d",
+      "status": "current",
+      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
+    },
+    {
+      "path": "tests/customer-polish-v396-browser.cjs",
+      "digest": "93d88cc916c5af8fee3b84d0bd8b04c7ddc95e3ef2a1237ec49a3fea6787e549",
+      "status": "current",
+      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
+    },
+    {
+      "path": "tests/customer-polls-pilot-v432-browser.cjs",
+      "digest": "99e9485b988d29f466388611ef1f44b6a346f3b7fab281864da20b436dd0e0d8",
+      "status": "current",
+      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
+    },
+    {
+      "path": "tests/customer-proof-delete-v392-browser.cjs",
+      "digest": "bfecae9ce163146f723e64bcb518c85d626733636da4eaab310e542754ed2b9a",
+      "status": "current",
+      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
+    },
+    {
+      "path": "tests/customer-push-onboarding-v398-browser.cjs",
+      "digest": "85856dd3b740b9f22203844973902b9a91d6dbfcb1ccd18b9524c21adfa9dd3b",
+      "status": "current",
+      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
+    },
+    {
+      "path": "tests/customer-reels-v385-browser.cjs",
+      "digest": "c21ebb8cfb394a17714d8dae565b817bfa4b3afdad8ce7380a357ba066e57bd7",
+      "status": "current",
+      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
+    },
+    {
+      "path": "tests/customer-scroll-optics-v389-browser.cjs",
+      "digest": "a2fa6b1b3e3589a8d330895fea75b3143afdf923753f9da9349dfea31a9ccdfe",
+      "status": "current",
+      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
+    },
+    {
+      "path": "tests/customer-session-rotation-browser.cjs",
+      "digest": "6dfdad1e451fff99453f30f90b28db28b84d42412dae264882fc09bb75ff807c",
+      "status": "current",
+      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
+    },
+    {
+      "path": "tests/customer-vaccination-actions-v416-browser.cjs",
+      "digest": "b559930e3b7201e458959912c3f03db3f02477553931b1f5f4ad18a0d0a6968c",
+      "status": "current",
+      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
+    },
+    {
+      "path": "tests/customer-vaccine-wizard-v470-browser.cjs",
+      "digest": "18daf17110375b174760678ed4faa0b2ec1a1ee7b5cc92df5e7ea5bda4ee5103",
+      "status": "current",
+      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
+    },
+    {
+      "path": "tests/customer-weight-v415-browser.cjs",
+      "digest": "20f4876e9178c61727d5cb0fe4edb561165f6594f470586592d6297da553d99c",
+      "status": "current",
+      "evidence": "Byte-identical existing test fixture, all required release regressions retained."
+    },
+    {
+      "path": "tests/customer-welcome-v403-browser.cjs",
+      "digest": "e0ea8cb9005590538a4d738c0e02ba373a94af4f8677e39f14f1a470e01b7740",
+      "status": "updated",
+      "evidence": "Assert the owner-approved location for manual resend, guarded cooldown, and actual account screen; retain existing synthetic authentication tests.",
+      "approvedContract": "19 Dec account screens: manual resend on confirmation only, no automatic resend; accessible navigation and white labels.",
+      "securityPreserved": true
+    },
+    {
+      "path": "tests/telemetry-browser-v345.cjs",
+      "digest": "6b336c820dc7a2fd0ebebd4c8a9c8d2d84fd14266575a6439cd23bf65cfdf5fb",
       "status": "current",
       "evidence": "Byte-identical existing test fixture, all required release regressions retained."
     }

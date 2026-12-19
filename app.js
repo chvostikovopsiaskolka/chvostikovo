@@ -84,8 +84,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v557';
-const APP_VERSION='2.0.230';
+const APP_BUILD='v558';
+const APP_VERSION='2.0.231';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -348,10 +348,10 @@ async function customerReadResponseV367(opts,session,resumeTimeoutRetry=false){
 async function apiCore(body=null,retry=true,resumeTimeoutRetry=false){const session=await ensureCustomerSessionV357();if(!state.session)throw new Error('Najprv sa prihláste.');let token=state.session.access_token;const opts={method:body?'POST':'GET',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'}};if(body)opts.body=JSON.stringify(body);const quote=body?.action==='shared_booking_v257'&&!body.operation_id;const result=quote?await sharedQuoteResponseV265(opts):!body?await customerReadResponseV367(opts,session,resumeTimeoutRetry):null;if(result?.token)token=result.token;const r=result?result.response:await fetch(API,opts);const txt=result?result.text:await r.text();let data={};try{data=txt?JSON.parse(txt):{}}catch(_){data={error:txt}}if(!state.session||state.session.user?.id!==session.user?.id)throw Object.assign(new Error('Účet sa zmenil. Skúste znova.'),{code:'session_changed'});if(r.status===401&&retry){if(state.session.access_token===token)await refreshSession();return apiCore(body,false)}if(data.code==='account_blocked'){clearSession();showAuth('login');authMessage('error',data.error);throw new Error(data.error)}if(!r.ok||data.error)throw new Error(data.error||'Požiadavka sa nepodarila.');if(body?.action==='submit_passport_vaccine'&&data?.data?.pending_until)data.confirmedAt=r.headers?.get?.('Date')||null;return data}
 let customerApiMutationsInFlight=0;
 async function api(body=null,retry=true,resumeTimeoutRetry=false){if(body)customerApiMutationsInFlight++;try{const result=await apiCore(body,retry,resumeTimeoutRetry);runCustomerHooks('afterApi',body,result);return result}catch(error){try{window.ChvoTelemetry?.capture('operation.error',{operation:'customer-operation',action:body?.action,error})}catch(_){}throw error}finally{if(body)customerApiMutationsInFlight--;scheduleCustomerUpdateApply()}}
-function showAuth(mode='login'){if(mode==='welcome')mode='login';if($('bookingDockMenuV485')?.open)$('bookingDockMenuV485').close();$('authView').dataset.authMode=mode;$('authView').setAttribute('aria-labelledby',mode==='confirm'?'signupConfirmTitleV554':['forgot','newPassword'].includes(mode)?'authFormTitleV403':'authSloganV554');$('startupRecoveryV359')?.classList.add('hidden');if($('startupRecoveryV359'))$('startupRecoveryV359').inert=true;$('supportChatBtnV52')?.classList.add('hidden');$('supportChatModalV52')?.classList.add('hidden');document.documentElement.classList.remove('support-chat-open-v52');document.documentElement.classList.remove('customer-awaiting-dog-v107');$('appView').inert=false;$('appView').classList.add('hidden');$('authView').inert=false;$('authView').classList.remove('hidden');const welcome=mode==='welcome';$('authWelcomeV403')?.classList.toggle('hidden',!welcome);$('authFormHeaderV403')?.classList.toggle('hidden',mode!=='forgot');$('authFormTitleV403')?.classList.toggle('hidden',!['forgot','newPassword'].includes(mode));$('signupConfirmV554')?.classList.toggle('hidden',mode!=='confirm');$('authMessage').replaceChildren();$('authAccountSwitchV403')?.classList.toggle('hidden',welcome||!['login','signup'].includes(mode));if($('authFormTitleV403'))$('authFormTitleV403').textContent=mode==='signup'?'Vytvoriť účet':mode==='forgot'?'Obnova hesla':mode==='newPassword'?'Nové heslo':'Prihlásenie';$('authBackV403')?.classList.toggle('hidden',mode==='newPassword');if($('authBackV403'))$('authBackV403').setAttribute('aria-label',mode==='forgot'?'Späť na prihlásenie':'Späť na úvod');for(const id of ['loginForm','signupForm','forgotForm','newPasswordForm'])$(id).classList.add('hidden');$('showLogin').classList.toggle('active',mode==='login');$('showSignup').classList.toggle('active',mode==='signup');$('showLogin').setAttribute('aria-pressed',String(mode==='login'));$('showSignup').setAttribute('aria-pressed',String(mode==='signup'));if(mode!=='confirm')$(mode==='signup'?'signupForm':mode==='forgot'?'forgotForm':mode==='newPassword'?'newPasswordForm':'loginForm').classList.remove('hidden')}
-function showApp(){$('startupRecoveryV359')?.classList.add('hidden');if($('startupRecoveryV359'))$('startupRecoveryV359').inert=true;$('authView').classList.add('hidden');$('authView').inert=true;$('appView').classList.remove('hidden')}
+function showAuth(mode='login'){if(mode==='welcome')mode='login';if($('bookingDockMenuV485')?.open)$('bookingDockMenuV485').close();$('authView').dataset.authMode=mode;$('authView').setAttribute('aria-labelledby',mode==='confirm'?'signupConfirmTitleV554':['forgot','newPassword'].includes(mode)?'authFormTitleV403':'authSloganV554');$('startupRecoveryV359')?.classList.add('hidden');if($('startupRecoveryV359'))$('startupRecoveryV359').inert=true;$('supportChatBtnV52')?.classList.add('hidden');$('supportChatModalV52')?.classList.add('hidden');document.documentElement.classList.remove('support-chat-open-v52');document.documentElement.classList.remove('customer-awaiting-dog-v107');$('appView').inert=false;$('appView').classList.add('hidden');$('authView').inert=false;$('authView').classList.remove('hidden');window.ChvostikovoTheme?.paintChrome();const welcome=mode==='welcome';$('authWelcomeV403')?.classList.toggle('hidden',!welcome);$('authFormHeaderV403')?.classList.toggle('hidden',mode!=='forgot');$('authFormTitleV403')?.classList.toggle('hidden',!['forgot','newPassword'].includes(mode));$('signupConfirmV554')?.classList.toggle('hidden',mode!=='confirm');$('authMessage').replaceChildren();$('authAccountSwitchV403')?.classList.toggle('hidden',welcome||!['login','signup'].includes(mode));if($('authFormTitleV403'))$('authFormTitleV403').textContent=mode==='signup'?'Vytvoriť účet':mode==='forgot'?'Obnova hesla':mode==='newPassword'?'Nové heslo':'Prihlásenie';$('authBackV403')?.classList.toggle('hidden',mode==='newPassword');if($('authBackV403'))$('authBackV403').setAttribute('aria-label',mode==='forgot'?'Späť na prihlásenie':'Späť na úvod');for(const id of ['loginForm','signupForm','forgotForm','newPasswordForm'])$(id).classList.add('hidden');$('showLogin').classList.toggle('active',mode==='login');$('showSignup').classList.toggle('active',mode==='signup');$('showLogin').setAttribute('aria-pressed',String(mode==='login'));$('showSignup').setAttribute('aria-pressed',String(mode==='signup'));if(mode!=='confirm')$(mode==='signup'?'signupForm':mode==='forgot'?'forgotForm':mode==='newPassword'?'newPasswordForm':'loginForm').classList.remove('hidden')}
+function showApp(){$('startupRecoveryV359')?.classList.add('hidden');if($('startupRecoveryV359'))$('startupRecoveryV359').inert=true;$('authView').classList.add('hidden');$('authView').inert=true;$('appView').classList.remove('hidden');window.ChvostikovoTheme?.paintChrome()}
 function showStartupRecoveryV359(){
-  $('authView').classList.add('hidden');$('authView').inert=true;
+  $('authView').classList.add('hidden');$('authView').inert=true;window.ChvostikovoTheme?.paintChrome();
   const view=$('startupRecoveryV359');view.inert=false;view.classList.remove('hidden');
   $('startupRetryV359').onclick=async()=>{const button=$('startupRetryV359');if(button.disabled||!state.session)return;button.disabled=true;try{await bootstrap()}finally{button.disabled=false}};
 }
@@ -2196,7 +2196,7 @@ function showCustomerFirstEntry(){
 }
 async function init(){registerSW();if(readRememberLoginChoiceV500()==='no')$('rememberLogin').checked=false;if(handleRecoveryHash()||handleVerifiedEmailReturn()){loading(false);return}state.session=currentSession();if(state.session)await bootstrap();else{showAuth('login');showCustomerFirstEntry()}}
 $('authCreateAccountV403')?.addEventListener('click',()=>showAuth('signup'));$('authHaveAccountV403')?.addEventListener('click',()=>showAuth('login'));$('authBackV403')?.addEventListener('click',()=>showAuth('login'));
-$('showLogin').addEventListener('click',()=>showAuth('login'));$('showSignup').addEventListener('click',()=>showAuth('signup'));$('forgotPasswordBtn').addEventListener('click',()=>showAuth('forgot'));$('backToLogin').addEventListener('click',()=>showAuth('login'));
+$('showLogin').addEventListener('click',()=>showAuth('login'));$('showSignup').addEventListener('click',()=>{showAuth('signup');const view=$('authView');view.focus({preventScroll:true});view.scrollTop=0;window.scrollTo({top:0,left:0,behavior:'instant'})});$('forgotPasswordBtn').addEventListener('click',()=>showAuth('forgot'));$('backToLogin').addEventListener('click',()=>showAuth('login'));
 const pendingLoginEmail=localStorage.getItem('chvostikovo_pending_login_email');if(pendingLoginEmail&&!$('loginEmail').value)$('loginEmail').value=normalizeCustomerEmailV418(pendingLoginEmail);
 (function customerSignupPasswordV19(){
   if(window.__customerSignupPasswordV19)return;window.__customerSignupPasswordV19=true;
@@ -2213,9 +2213,10 @@ const pendingLoginEmail=localStorage.getItem('chvostikovo_pending_login_email');
 })();
 // v418: normalize common mixed-case email input without changing stored identities or passwords.
 function normalizeCustomerEmailV418(value){return String(value||'').trim().toLowerCase()}
+function isUnconfirmedCustomerEmailV558(error){return String(error?.code||'').toLowerCase()==='email_not_confirmed'||/email not confirmed/i.test(String(error?.message||''))}
 function customerLoginErrorMessageV418(error){
  const code=String(error?.code||'').toLowerCase(),message=String(error?.message||'');
- if(code==='email_not_confirmed'||/email not confirmed/i.test(message))return 'E-mail ešte nie je potvrdený. Otvorte najnovší potvrdzovací e-mail. Ak odkaz nefunguje, požiadajte nižšie o nový.';
+ if(isUnconfirmedCustomerEmailV558(error))return 'E-mail ešte nie je potvrdený.';
  if(code==='invalid_credentials'||/invalid login credentials/i.test(message))return 'Nesprávny e-mail alebo heslo. Ak ste ešte nepotvrdili e-mail, najprv použite najnovší potvrdzovací odkaz. Inak skúste obnoviť heslo.';
  if(code==='email_address_invalid'||/invalid e-?mail/i.test(message))return 'Skontrolujte formát e-mailovej adresy a skúste to znova.';
  if(error?.status===429||/rate limit|too many requests/i.test(message))return 'Priveľa pokusov. Chvíľu počkajte a skúste to znova.';
@@ -2261,14 +2262,25 @@ $('loginForm').addEventListener('submit',async e=>{
   saveSession(session,remember);
   localStorage.removeItem('chvostikovo_pending_login_email');
   await bootstrap(false);
- }catch(error){authMessage('error',customerLoginErrorMessageV418(error))}
+ }catch(error){
+  if(isUnconfirmedCustomerEmailV558(error)){
+   $('loginPassword').value='';
+   showCustomerConfirmationV558($('loginEmail').value,'E-mail ešte nie je potvrdený.');
+  }else authMessage('error',customerLoginErrorMessageV418(error));
+ }
  finally{customerLoginSubmittingV500=false;if(e.submitter)e.submitter.disabled=false;loading(false)}
 });
+function showCustomerConfirmationV558(email,title='Poslali sme vám odkaz na aktiváciu účtu'){
+ $('signupConfirmAddressV554').textContent=email;
+ $('signupConfirmTitleV554').textContent=title;
+ showAuth('confirm');
+ $('signupConfirmV554').focus();
+}
 let confirmationResendPendingV554=false;
 async function resendCustomerConfirmationV554(e){
  if(confirmationResendPendingV554)return;
  const input=$('loginEmail'),button=e.currentTarget,address=$('signupConfirmAddressV554');
- const email=normalizeCustomerEmailV418(button.id==='signupResendV554'?address.textContent:input.value);
+ const email=normalizeCustomerEmailV418(address.textContent);
  input.value=email;
  if(!email||!input.checkValidity()){authMessage('error','Najprv zadajte platný e-mail použitý pri registrácii.');input.focus();return}
  const last=Number(sessionStorage.getItem('chvostikovo_confirmation_resend_v418')||0);
@@ -2281,7 +2293,6 @@ async function resendCustomerConfirmationV554(e){
  }catch(error){authMessage('error',customerLoginErrorMessageV418(error))}
  finally{button.disabled=false;confirmationResendPendingV554=false}
 }
-$('resendConfirmationV418')?.addEventListener('click',resendCustomerConfirmationV554);
 $('signupResendV554')?.addEventListener('click',resendCustomerConfirmationV554);
 $('signupBackV554')?.addEventListener('click',()=>{showAuth('login');$('loginEmail').focus()});
 function showExistingSignupAccount(email){
@@ -2290,7 +2301,7 @@ function showExistingSignupAccount(email){
   $('forgotEmail').value=email;
   authMessage('info','Pre tento e-mail už máte účet. Prihláste sa alebo si obnovte heslo.');
 }
-$('signupForm').addEventListener('submit',async e=>{e.preventDefault();if(e.submitter?.disabled)return;const password=$('signupPassword').value,passwordAgain=$('signupPasswordAgain')?.value||'',signupEmail=normalizeCustomerEmailV418($('signupEmail').value);$('signupEmail').value=signupEmail;if(!PASSWORD_STRONG_RE.test(password)){authMessage('error',PASSWORD_MIN_MESSAGE);$('signupPassword').focus();return}if(password!==passwordAgain){authMessage('error','Heslá sa nezhodujú.');$('signupPasswordAgain')?.focus();return}try{if(e.submitter)e.submitter.disabled=true;loading(true);localStorage.setItem('chvostikovo_pending_login_email',signupEmail);const data=await authFetch('/auth/v1/signup?redirect_to='+encodeURIComponent(CUSTOMER_PUBLIC_URL),{method:'POST',body:JSON.stringify({email:signupEmail,password,data:{full_name:$('signupName').value.trim(),phone:$('signupPhone').value.trim(),dog_name:$('signupDogName').value.trim(),privacy_notice_version:'privacy-v1',privacy_notice_acknowledged_at:new Date().toISOString()}})});const identities=data?.identities??data?.user?.identities;if(!data?.access_token&&Array.isArray(identities)&&identities.length===0){showExistingSignupAccount(signupEmail)}else if(data?.access_token){saveSession(data,true);localStorage.removeItem('chvostikovo_pending_login_email');await bootstrap(false)}else{$('loginEmail').value=signupEmail;$('signupPassword').value='';$('signupPasswordAgain').value='';$('signupConfirmAddressV554').textContent=signupEmail;showAuth('confirm');$('signupConfirmV554').focus()}}catch(e){if(e.code==='user_already_exists'||/^User already registered[.!]?$/i.test(e.message||''))showExistingSignupAccount(signupEmail);else authMessage('error',e.message)}finally{if(e.submitter)e.submitter.disabled=false;loading(false)}});
+$('signupForm').addEventListener('submit',async e=>{e.preventDefault();if(e.submitter?.disabled)return;const password=$('signupPassword').value,passwordAgain=$('signupPasswordAgain')?.value||'',signupEmail=normalizeCustomerEmailV418($('signupEmail').value);$('signupEmail').value=signupEmail;if(!PASSWORD_STRONG_RE.test(password)){authMessage('error',PASSWORD_MIN_MESSAGE);$('signupPassword').focus();return}if(password!==passwordAgain){authMessage('error','Heslá sa nezhodujú.');$('signupPasswordAgain')?.focus();return}try{if(e.submitter)e.submitter.disabled=true;loading(true);localStorage.setItem('chvostikovo_pending_login_email',signupEmail);const data=await authFetch('/auth/v1/signup?redirect_to='+encodeURIComponent(CUSTOMER_PUBLIC_URL),{method:'POST',body:JSON.stringify({email:signupEmail,password,data:{full_name:$('signupName').value.trim(),phone:$('signupPhone').value.trim(),dog_name:$('signupDogName').value.trim(),privacy_notice_version:'privacy-v1',privacy_notice_acknowledged_at:new Date().toISOString()}})});const identities=data?.identities??data?.user?.identities;if(!data?.access_token&&Array.isArray(identities)&&identities.length===0){showExistingSignupAccount(signupEmail)}else if(data?.access_token){saveSession(data,true);localStorage.removeItem('chvostikovo_pending_login_email');await bootstrap(false)}else{$('loginEmail').value=signupEmail;$('signupPassword').value='';$('signupPasswordAgain').value='';showCustomerConfirmationV558(signupEmail)}}catch(e){if(e.code==='user_already_exists'||/^User already registered[.!]?$/i.test(e.message||''))showExistingSignupAccount(signupEmail);else authMessage('error',e.message)}finally{if(e.submitter)e.submitter.disabled=false;loading(false)}});
 $('forgotForm').addEventListener('submit',async e=>{e.preventDefault();try{await authFetch('/auth/v1/recover?redirect_to='+encodeURIComponent(CUSTOMER_PUBLIC_URL),{method:'POST',body:JSON.stringify({email:normalizeCustomerEmailV418($('forgotEmail').value)})});authMessage('success','Odkaz na obnovu hesla sme poslali na váš e-mail.')}catch(e){authMessage('error',e.message)}});
 $('newPasswordForm').addEventListener('submit',async e=>{e.preventDefault();const password=$('newPassword').value;if(!PASSWORD_STRONG_RE.test(password)){authMessage('error',PASSWORD_MIN_MESSAGE);$('newPassword').focus();return}if(password!==$('newPasswordAgain').value){authMessage('error','Heslá sa nezhodujú.');return}try{await authFetch('/auth/v1/user',{method:'PUT',headers:{Authorization:'Bearer '+state.session.access_token},body:JSON.stringify({password})});authMessage('success','Heslo je zmenené.');await bootstrap()}catch(e){authMessage('error',e.message)}});
 $('logoutBtn').addEventListener('click',async()=>{

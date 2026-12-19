@@ -641,7 +641,7 @@
       root.removeAttribute('data-bellin-boot');
       if(status)status.content='default';
       document.documentElement.removeAttribute('data-bellin-splash');
-      if(chrome?.content==='#773762')chrome.content=window.ChvostikovoTheme?.current()==='dark'?'#17131c':'#ffffff';
+      if(chrome?.content==='#773762')window.ChvostikovoTheme?.paintChrome();
       stage.remove();
     };
   }

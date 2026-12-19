@@ -95,9 +95,9 @@ async function authControlFidelity(browser,engine){
    const logo=page.locator('.auth-bottom-brand-v554 > img');
    assert.equal(await logo.getAttribute('src'),'data:image/png;base64,'+approvedLogo);
    assert.equal(await logo.getAttribute('alt'),'Chvostíkovo');
-   const resend=page.locator('#resendConfirmationV418');
-   assert(await resend.isVisible());
-   assert(await resend.evaluate(el=>{const s=getComputedStyle(el);return s.borderTopWidth==='0px'&&s.backgroundColor==='rgba(0, 0, 0, 0)'&&s.boxShadow==='none'&&el.getBoundingClientRect().height>=44;}));
+   assert.equal(await page.locator('#loginForm #resendConfirmationV418').count(),0);
+   assert.equal(await page.locator('#loginForm button[type=submit]').evaluate(el=>getComputedStyle(el).textShadow),'none');
+   assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'),'#e1c9e6');
    const lang=page.locator('#customerLocaleSwitchV408');
    assert(await lang.evaluate(el=>{
     const a=el.querySelector('[aria-pressed=true]'),track=getComputedStyle(el,'::before'),pressed=getComputedStyle(a,'::before');
@@ -250,12 +250,12 @@ async function rememberLoginProof(browser,engine){
     await page.locator('#loginEmail').fill('  GaJl.TEST@GMAIL.com  '.trim());
     await page.locator('#loginPassword').fill('SyntheticPassword1');
     await page.locator('#loginForm button[type="submit"]').click();
-    await page.waitForFunction(()=>document.querySelector('#authMessage')?.textContent.includes('E-mail ešte nie je potvrdený'));
+    await page.waitForFunction(()=>document.querySelector('#signupConfirmTitleV554')?.textContent.includes('E-mail ešte nie je potvrdený'));
     assert.equal(await page.evaluate(()=>__v418AuthCalls[0].payload.email),'gajl.test@gmail.com','mixed case normalized before Supabase login');
-    await page.locator('#resendConfirmationV418').click();
+    await page.locator('#signupResendV554').click();
     await page.waitForFunction(()=>__v418AuthCalls.length===2);
     assert.equal(await page.evaluate(()=>__v418AuthCalls[1].payload.type),'signup');
-    await page.locator('#resendConfirmationV418').click();
+    await page.locator('#signupResendV554').click();
     assert.equal(await page.evaluate(()=>__v418AuthCalls.length),2,'cooldown prevents duplicate emails');
     await page.evaluate(()=>{showAuth('signup');loading(false)});
     assert.equal(await page.locator('.password-eye-v19').count(),0,'legacy signup eye is removed');

@@ -24,6 +24,12 @@ const fixture=require('./liquid-v3-fixture.cjs');
    assert.equal(await page.locator('#privacyInfoBtn').textContent(),'privacy policy');
    assert.match(await page.locator('.privacy-ack-row').textContent(),/I have read the/);
    assert(await page.locator('#signupForm').isVisible());
+   assert.equal(await page.locator('#signupName').getAttribute('placeholder'),'Janko Hraško');
+   assert.equal(await page.locator('#signupEmail').getAttribute('placeholder'),'jankohrasko@email.sk');
+   assert.equal(await page.locator('#signupForm button[type=submit]').evaluate(el=>getComputedStyle(el).textShadow),'none');
+   assert(await page.locator('.auth-aria-signup-v554').evaluate(el=>el.getBoundingClientRect().top>=0),'registration starts at Aria');
+   assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'),'#e1c9e6');
+
    for(const id of ['signupName','signupEmail','signupPhone','signupDogName','signupPassword','signupPasswordAgain'])assert(await page.locator('#'+id).isVisible(),id+' retained');
    await page.locator('#signupName').fill('Synthetic owner');
    await page.locator('#customerLocaleSwitchV408 [data-customer-locale=sk]').click();

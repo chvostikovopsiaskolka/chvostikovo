@@ -68,11 +68,11 @@ const fixture=require('./liquid-v3-fixture.cjs');
       await page.waitForTimeout(100);
       assert.match(await page.locator('[data-v420-onboarding]').textContent(),/Your dog's basic details are saved/,'Modal text is translated, not only heading');
 
-      await page.evaluate(()=>{showAuth('login');loading(false)});
-      const resend=page.locator('#resendConfirmationV418');
+      await page.evaluate(()=>{showCustomerConfirmationV558('synthetic@example.invalid');loading(false)});
+      const resend=page.locator('#signupResendV554');
       assert.equal(await resend.textContent(),'Resend verification link');
       const dimensions=await resend.evaluate(el=>({font:parseFloat(getComputedStyle(el).fontSize),nowrap:getComputedStyle(el).whiteSpace,client:el.clientWidth,scroll:el.scrollWidth}));
-      assert(dimensions.font<=13.1&&dimensions.nowrap==='nowrap'&&dimensions.scroll<=dimensions.client+2,'one-line resend at '+width+': '+JSON.stringify(dimensions));
+      assert(dimensions.font<=16&&dimensions.scroll<=dimensions.client+2,'one-line resend at '+width+': '+JSON.stringify(dimensions));
       assert.equal(errors.length,0,'No browser JS errors at '+width+': '+errors.join('; '));
       await context.close();
     }
