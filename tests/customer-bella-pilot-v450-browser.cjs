@@ -139,7 +139,10 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const dogEditor=passportPage.locator('.passport-identity-preview-form'),pencil=dogEditor.locator('[data-passport-action=details]');
  await page.evaluate(()=>document.fonts.ready);
  assert(await passportPage.locator('h1').evaluate(el=>getComputedStyle(el).fontFamily.includes('Bella Jakarta')&&document.fonts.check('800 16px "Bella Jakarta"')));
- assert.match(await passportPage.locator('.passport-prevention-preview').innerText(),/Pripravujeme.*nedá|Pripravujeme.*nie je možné/s);
+ const prevention=passportPage.locator('.passport-prevention-preview');
+ assert.equal(await prevention.getByText('Ukážka bez ukladania',{exact:true}).isVisible(),true,'the preview explicitly cannot save');
+ assert.deepEqual(await prevention.locator('article h5').allTextContents(),['Odčervenie','Ochrana proti kliešťom']);
+ assert.equal(await prevention.getByText('Zatiaľ len ukážka',{exact:true}).count(),2);
  assert.equal(await passportPage.locator('.passport-prevention-preview button,.passport-prevention-preview input,.passport-prevention-preview progress').count(),0,'never show sample dates, saving or fictional validity');
  const geom=()=>dogEditor.evaluate(form=>{
    const page=form.closest('#customerPassportPageV500');
@@ -225,7 +228,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await contact.evaluate(el=>el===el.parentElement.firstElementChild),true,'owner section moves to the top without remounting');
  await contact.locator('[data-passport-action=contact]').click();
  await contact.locator('input[name=full_name]').fill('Synthetic Owner');
- await contact.locator('input[name=phone]').fill('+421901123456');
+ assert.equal(await contact.getByRole('textbox',{name:'Medzinárodná telefónna predvoľba'}).inputValue(),'+421');
+ await contact.locator('input[name=phone]').fill('901123456');
  await page.evaluate(()=>{const original=api;api=body=>body.action==='save_profile'?(window.__passportSaved.push(body),Promise.resolve({data:body})):original(body);});
  await contact.locator('button[type=submit]').click();
  await contact.getByText('Synthetic Owner',{exact:true}).waitFor();
