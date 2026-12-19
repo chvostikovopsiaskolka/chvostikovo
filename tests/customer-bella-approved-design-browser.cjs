@@ -70,6 +70,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
      renderNotifications();
    });
    assert.equal(await tr('#notificationList .care-notice').count(),1,'ordinary accounts keep the same pass expiry prompt');
+   assert.deepEqual(await page.evaluate(()=>window.customerBellinAriaNoticeRowsV561()),[],'ordinary accounts never use the pilot router');
    await page.evaluate(()=>{state.data.notifications=[];renderNotifications();});
  }
  assert.equal(await tr('#bellaCalendarDock').count(),0);
@@ -401,11 +402,24 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await tr('#supportChatCloseV52').tap();
  await tr('#supportChatModalV52').waitFor({state:'hidden',timeout:4500});
  await page.evaluate(()=>{
-   state.data.notifications=[{id:790,entity_id:81,notification_type:'pass_expiry',event_key:'pass_expiry:81:2026-12-23:14',title:'Permanentka končí',body:'Vyberte termín.'}];
+   const original=api;window.__ariaNotificationReads=[];api=body=>body.action==='mark_notifications_read'
+     ?(window.__ariaNotificationReads.push(body.notification_ids),Promise.resolve({data:true})):original(body);
+   state.data.notifications=[{id:790,entity_id:81,notification_type:'pass_expiry',event_key:'pass_expiry:81:2026-12-23:14',title:'Permanentka končí',body:'Permanentku využite do 23.12.'}];
    renderNotifications();
  });
- assert.equal(await tr('#notificationList .care-notice').count(),0,'Bellin pilot omits the old in-app pass expiry');
+ assert.equal(await tr('#notificationList .care-notice').count(),0,'Bellin pilot replaces the old in-app pass expiry');
  assert.equal(await tr('#notificationPopup').isVisible(),false);
+ await visible('#bellaAriaDock [data-reason=pass]');
+ assert.match(await tr('#bellaAriaDock p').innerText(),/Permanentku využite do 23\.12/);
+ assert.equal(await tr('#bellaAriaDock').getByRole('button',{name:'Vybrať termín',exact:true}).isEnabled(),true);
+ if(dogs===1){
+   await page.evaluate(()=>{window.__ariaOldBookingPicker=window.openBookingPickerV37;window.__ariaOpenedBookingPicker=0;window.openBookingPickerV37=()=>window.__ariaOpenedBookingPicker++});
+   await tr('#bellaAriaDock').getByRole('button',{name:'Vybrať termín',exact:true}).click();
+   assert.equal(await page.evaluate(()=>{window.openBookingPickerV37=window.__ariaOldBookingPicker;return window.__ariaOpenedBookingPicker}),1,'the pass action opens the existing picker once');
+ }else{
+   await tr('#bellaAriaDock').getByRole('button',{name:'Zavrieť oznam'}).click();
+ }
+ assert.deepEqual(await page.evaluate(()=>window.__ariaNotificationReads),[[790]]);
  assert.equal(await tr('#bellaAriaDock').count(),0);
  if(dogs===1)assert.equal((await tr('#designTicket .design-validity .validity-date-v503').textContent()).replace(/\s+/g,' '),'Využite do 23.12.2026');
  assert(await page.evaluate(()=>{const b=document.querySelector('.bottom-nav'),n=b.getBoundingClientRect(),items=[...b.querySelectorAll('button')].filter(el=>el.getClientRects().length);return items.length===4&&n.left>=0&&n.right<=innerWidth&&Math.abs(n.left-(innerWidth-n.right))<2&&items.every(el=>{const r=el.getBoundingClientRect();return r.width>=44&&r.height>=44&&el.scrollWidth<=el.clientWidth+1;});}));
@@ -437,12 +451,22 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await tr('#customerPassportBackV500').click();
  await page.evaluate(()=>renderNotifications());
  assert.equal(await aria.count(),0,'unread notices never wake vaccine-only Aria');
- await page.evaluate(()=>{state.data.notifications=[{id:795,notification_type:'day_closed',title:'Škôlka zatvorená',body:'Dnes je zatvorené.'}];renderNotifications();});
- await visible('#notificationPopup');
- assert.match(await tr('#notificationPopup').innerText(),/zatvorená/);
- assert.equal(await aria.count(),0,'closure uses the ordinary notification, not Aria');
- await tr('#notificationPopupClose').click();
- await tr('#notificationPopup').waitFor({state:'hidden'});
+ await page.evaluate(()=>{
+   state.data.notifications=[
+    {id:794,notification_type:'booking_cancelled_by_staff',title:'Rezervácia bola zrušená',body:'Rezerváciu pre Bellu sme zrušili.'},
+    {id:795,notification_type:'day_closed',title:'Škôlka zatvorená',body:'Dnes je zatvorené.'},
+   ];renderNotifications();
+ });
+ await visible('#bellaAriaDock [data-reason=reservation]');
+ assert.match(await aria.locator('p').innerText(),/Rezerváciu pre Bellu sme zrušili/);
+ assert.equal(await tr('#notificationPopup').isVisible(),false,'no duplicate old modal');
+ await aria.getByRole('button',{name:'Rozumiem',exact:true}).click();
+ assert.match(await aria.locator('p').innerText(),/Dnes je zatvorené/);
+ await aria.getByRole('button',{name:'Zavrieť oznam'}).click();
+ assert.equal(await aria.count(),0);
+ await page.evaluate(()=>renderNotifications());
+ assert.deepEqual(await page.evaluate(()=>window.__ariaNotificationReads),[[790],[794],[795]],'acknowledge only the visible row once');
+ assert.equal(await aria.count(),0,'ordinary refresh does not show acknowledged rows');
  await page.evaluate(()=>document.querySelector('#customerNoticeOverviewV376 [data-announcement-id="797"]').click());
  await visible('#customerBulletinArticleV229');
  assert.match(await tr('#customerBulletinArticleV229').innerText(),/Skúšobný oznam Arie/);
