@@ -2246,6 +2246,25 @@ if (!bellaris && brandPreviewCandidate) {
   }
 }
 
+// Static font-backed geometry depends on the active surface, not on fonts
+// another responsive widget might begin loading after the viewport changes.
+async function waitForFixtureFonts(surface, selectors) {
+  await surface.evaluate(async (root, selector) => {
+    const samples = new Map();
+    for (const el of root.querySelectorAll(selector)) {
+      if (!el.getClientRects().length) continue;
+      const {fontStyle, fontWeight, fontSize, fontFamily} = getComputedStyle(el);
+      const font = `${fontStyle} ${fontWeight} ${fontSize} ${fontFamily}`;
+      const sample = el.textContent + (el.getAttribute('placeholder') || '');
+      samples.set(font, (samples.get(font)||'') + sample);
+    }
+    await Promise.race([
+      Promise.all([...samples].map(([font, sample]) => document.fonts.load(font, [...new Set(sample)].join('')))),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('Fixture fonts did not resolve: '+selector)), 5000)),
+    ]);
+  }, selectors);
+}
+
 // Shared footer: test the real responsive wrapper and an isolated interactive
 // iframe fixture. Never contact Google or send real consent/analytics requests.
 // The shared application responds to the available form width, not the
@@ -2262,7 +2281,7 @@ async function assertApplicationDogLayout(surface, engine, label) {
     await form.locator('input[name="pes2"]').waitFor({state:'visible'});
     for(const width of [320,375,390,430,1440]) {
       await page.setViewportSize({width,height:width>=1024?900:844});
-      await page.evaluate(()=>document.fonts.ready);
+      await waitForFixtureFonts(form,'label, legend, input, select, button');
       const sample=await form.evaluate(el=>{
         const expected=['identity','age-weight','sex-neuter'];
         const pairs=[['pes','plemeno'],['vek','vaha'],['pohlavie','kastrovana']];
@@ -2882,7 +2901,7 @@ async function assertMobileDockPolish(browser,engine) {
       });
       for(const width of [320,360,390,430]){
         await page.setViewportSize({width,height:844});
-        await page.evaluate(()=>document.fonts.ready);
+        await waitForFixtureFonts(dock,'.mobile-dock-item > span');
         const item=route==='/' ? dock.locator('a[href$="#podmienky"]') : dock.locator('a[href*="#"]:not([data-subpage-main])').last();
         const other=route==='/' ? dock.getByRole('link',{name:'Domov',exact:true}) : dock.locator('a[href*="#"]:not([data-subpage-main])').first();
         await other.click();

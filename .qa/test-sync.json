@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "9dfcb0351bf225a6969b29206e4e6328978b48de",
-  "fingerprint": "8ad4c9664236c7e269a1a62570191e5757638d9fa12bf1a54e4d549aa4a147e9",
+  "fingerprint": "f435f76f92145d95d88f1c54f2126c6b6361684df21aec56565c6ff4aea478ed",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared root and stylesheet affect every public route. Keep full Chromium and WebKit and form guards; no consent, form, application or tracking changes. Existing Pages build guard also requires exact font binaries and zero Google font loader origins. The first protected Chromium pass surfaced Monty 320px overflow and a compact review font-set lifecycle bug. Repair preserves original typography, excerpt handling, review card design, focus, forms, and both test thresholds.",
+  "scopeEvidence": "Shared root and stylesheet affect every public route. Keep full Chromium and WebKit and form guards; no consent, form, application or tracking changes. Existing Pages build guard also requires exact font binaries and zero Google font loader origins. The first protected Chromium pass surfaced Monty 320px overflow and a compact review font-set lifecycle bug. Repair preserves original typography, excerpt handling, review card design, focus, forms, and both test thresholds. Second protected Chromium pass exposed global font-wait navigation context loss in dock and active two-dog form; explicit face readiness preserves their requirements, and a 360–430px SK grid allocation prevents real-Poppins clipping of Podmienky.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
@@ -23,13 +23,17 @@
       {
         "reference": "Protected runtime run 50573063647 and reproduced delayed-font review case",
         "decision": "Retain the real-font assertions; add narrow campaign speech width without reducing type and remeasure existing review excerpts upon late font readiness."
+      },
+      {
+        "reference": "Protected runtime run 50575461219 and real pinned Chromium dock fixture",
+        "decision": "Use active-surface font readiness for mobile dock and two-dog geometry, and allocate more of the existing six-slot row to the longest Slovak label without changing wording or type."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "cba0b59ca779a18e76626b638c3188b6c3418d24ede833f8ef54373d9cddbd02",
+      "digest": "5c86258055addf27de8287eb9381a6def748ac333fd2b8dc38effc7af62ee8a6",
       "status": "updated",
       "evidence": "Existing browser and unit regressions remain byte-identical to current base; local and legacy Pages artifacts compared for font glyph metrics, initial typography geometry, and requests. Mandatory Pages guard checks compiled local font bytes and licenses.",
       "approvedContract": "Self-hosted public fonts must not change user-facing typography, readable 320px Monty or compact review behavior.",
@@ -39,6 +43,11 @@
           "scenario": "Responsive review layout with local fonts",
           "before": "The recipe had a global readiness promise that can be affected by unrelated responsive content, and animation-frame polling after switching viewport sizes.",
           "after": "Require the exact quote/action faces to resolve, and independently wait for current width and measured geometry before exactly the same geometry, controls and interaction checks."
+        },
+        {
+          "scenario": "Font-backed mobile dock and selected two-dog form",
+          "before": "A whole-document font wait is unrelated to the active geometry and lost the execution context when other fixtures were loading fonts.",
+          "after": "Require the real faces that render the visible controls in the same fixture before the existing selected state, layout, history, focus, form data and submit guards."
         }
       ],
       "retained": [
@@ -46,7 +55,7 @@
       ],
       "isolation": {
         "strategy": "reset",
-        "evidence": "Resize within the same existing reduced-motion fixture, explicitly require current width and captured quote/action fonts; retain the route test’s restoration of reduced motion and viewport."
+        "evidence": "Resize within the same existing reduced-motion fixture, explicitly require current width and captured quote/action fonts; retain the route test’s restoration of reduced motion and viewport. Scoped locators now require actual visible form/dock faces without altering page state."
       }
     },
     {
