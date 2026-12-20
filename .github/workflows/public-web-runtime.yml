@@ -17,17 +17,14 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  runtime:
+  prepare:
     # Use the same Noble OS directly: avoid a blocking pre-checkout registry pull.
     runs-on: ubuntu-24.04
-    # Bound the complete two-engine regression and paired review proof together.
-    # Run 49635557901 reached the 35-minute job cap during passing Chromium cases,
-    # before the paired review proof. Keep all existing tests and step limits.
     timeout-minutes: 50
-    strategy:
-      fail-fast: false
-      matrix:
-        site: [ "chvostikovo" ]
+    outputs:
+      mode: ${{ steps.candidate.outputs.mode }}
+      digest: ${{ steps.candidate.outputs.digest }}
+      artifact: ${{ steps.candidate.outputs.artifact }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -138,47 +135,182 @@ jobs:
         timeout-minutes: 2
         env:
           NODE_PATH: /tmp/web-runtime/node_modules
-          WEB_SITE: ${{ matrix.site }}
+          WEB_SITE: chvostikovo
           WEB_BASE_URL: http://127.0.0.1:4173
           WEB_RUNTIME_SCOPE: contact-preflight
         # Both engines must pass; a red preflight must not start the long step.
         # This environment is step-local, so the existing scope below is unchanged.
         run: bash scripts/run-public-web-browsers.sh runtime-report/contact-preflight
+      - name: Bind browser work to one candidate
+        id: candidate
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT_NAME" = pull_request ]; then
+            test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+            test -n "$WEB_RUNTIME_SCOPE"
+            if [ "$WEB_RUNTIME_SCOPE" = full ]; then
+              mkdir -p runtime-candidate
+              tar -C dist/client -cf runtime-candidate/site.tar .
+              sha256sum runtime-candidate/site.tar | cut -d' ' -f1 | sed 's/^/digest=/' >> "$GITHUB_OUTPUT"
+              printf '%s\n' "$GITHUB_SHA" > runtime-candidate/commit
+              echo "artifact=browser-candidate-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+              echo mode=split >> "$GITHUB_OUTPUT"
+              exit
+            fi
+          fi
+          echo mode=serial >> "$GITHUB_OUTPUT"
+      - name: Upload the exact candidate once
+        if: steps.candidate.outputs.mode == 'split'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.candidate.outputs.artifact }}
+          path: runtime-candidate/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 2
       - name: Verify hydrated pages in Chromium and Safari WebKit
+        if: steps.candidate.outputs.mode == 'serial'
         shell: bash
         env:
-          IMPACT_BASE: ${{ github.event.pull_request.base.sha || github.sha }}
-          IMPACT_HEAD: ${{ github.sha }}
-          EVENT_NAME: ${{ github.event_name }}
           NODE_PATH: /tmp/web-runtime/node_modules
-          WEB_SITE: ${{ matrix.site }}
+          WEB_SITE: chvostikovo
           WEB_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://chvostikovo.sk' }}
-        # Keep the original required job identity. Both engines have independent
-        # output directories and processes; neither success can mask a failure.
-        run: |
-          start=$SECONDS
-          bash scripts/run-public-web-browsers.sh
-          full_elapsed=$((SECONDS-start))
-          if [ "$EVENT_NAME" = "pull_request" ] && [ "$WEB_RUNTIME_SCOPE" = "full" ] &&
-             git diff --name-only "$IMPACT_BASE" "$IMPACT_HEAD" -- scripts/public-web-impact.cjs | grep -Fxq scripts/public-web-impact.cjs &&
-             git diff --name-only "$IMPACT_BASE" "$IMPACT_HEAD" -- scripts/check-web-runtime.cjs | grep -Fxq scripts/check-web-runtime.cjs; then
-            # One paired proof on changes to both selector and runtime. Reuse
-            # the exact built candidate, runner image and engine concurrency;
-            # never replace or relax the full check for these changes.
-            node scripts/mobile-dock-contract.cjs
-            bun run check:types
-            node scripts/check-seo-indexability.cjs
-            start=$SECONDS
-            WEB_RUNTIME_SCOPE=reviews bash scripts/run-public-web-browsers.sh runtime-report/review-proof
-            printf '%s\n' "Exact-candidate paired browsers: full=${full_elapsed}s, review proof=$((SECONDS-start))s" >> "$GITHUB_STEP_SUMMARY"
-          fi
+        run: bash scripts/run-public-web-browsers.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: public-web-runtime-${{ matrix.site }}-${{ github.run_id }}
+          name: public-web-runtime-prepare-${{ github.run_id }}-${{ github.run_attempt }}
           path: runtime-report
           retention-days: 7
     env:
       GIT_CONFIG_COUNT: "1"
       GIT_CONFIG_KEY_0: safe.directory
       GIT_CONFIG_VALUE_0: ${{ github.workspace }}
+
+
+  partition:
+    needs: prepare
+    if: needs.prepare.outputs.mode == 'split'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { phase: chromium-prefix, engine: chromium, part: prefix }
+          - { phase: chromium-body, engine: chromium, part: body }
+          - { phase: webkit-whole, engine: webkit, part: whole }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.prepare.outputs.artifact }}
+          path: runtime-candidate
+      - name: Verify commit and digest before serving the shared candidate
+        env:
+          CANDIDATE_DIGEST: ${{ needs.prepare.outputs.digest }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(cat runtime-candidate/commit)" = "$GITHUB_SHA"
+          [[ "$CANDIDATE_DIGEST" =~ ^[0-9a-f]{64}$ ]]
+          echo "$CANDIDATE_DIGEST  runtime-candidate/site.tar" | sha256sum -c -
+          mkdir -p dist/client
+          tar -xf runtime-candidate/site.tar -C dist/client
+          test -s dist/client/index.html
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory dist/client > /tmp/web-runtime-server.log 2>&1 &
+          for attempt in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          curl -fsS http://127.0.0.1:4173/ >/dev/null
+      - name: Detect the existing paired review proof on its owning runner
+        id: proof
+        if: matrix.phase == 'webkit-whole'
+        env:
+          IMPACT_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git cat-file -e "$IMPACT_BASE^{commit}"
+          paths="$(git diff --name-only "$IMPACT_BASE" "$GITHUB_SHA" -- scripts/public-web-impact.cjs scripts/check-web-runtime.cjs)"
+          if grep -Fxq scripts/public-web-impact.cjs <<< "$paths" &&
+             grep -Fxq scripts/check-web-runtime.cjs <<< "$paths"; then
+            echo required=true >> "$GITHUB_OUTPUT"
+          fi
+      - name: Install only needed pinned browsers
+        timeout-minutes: 8
+        env:
+          PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT: '45000'
+          ENGINE: ${{ matrix.engine }}
+          PAIRED_PROOF: ${{ steps.proof.outputs.required }}
+        run: |
+          npm install --prefix /tmp/web-runtime --no-package-lock --no-audit --no-fund playwright@1.56.1
+          browsers=("$ENGINE")
+          if [ "$PAIRED_PROOF" = true ]; then browsers+=(chromium); fi
+          /tmp/web-runtime/node_modules/.bin/playwright install --with-deps "${browsers[@]}"
+      - name: Run and require the complete assigned phase
+        shell: bash
+        env:
+          NODE_PATH: /tmp/web-runtime/node_modules
+          WEB_SITE: chvostikovo
+          WEB_BASE_URL: http://127.0.0.1:4173
+          WEB_RUNTIME_SCOPE: full
+          RUNTIME_ENGINE: ${{ matrix.engine }}
+          WEB_CHROMIUM_PART: ${{ matrix.part }}
+          RUNTIME_REPORT_DIR: runtime-report/${{ matrix.phase }}
+        run: |
+          mkdir -p "$RUNTIME_REPORT_DIR"
+          start=$SECONDS
+          node scripts/check-web-runtime.cjs 2>&1 | tee "$RUNTIME_REPORT_DIR/runtime.log"
+          if [ "$RUNTIME_ENGINE" = chromium ]; then
+            grep -Fx "QA_CHROMIUM_PHASE $WEB_CHROMIUM_PART PASS" "$RUNTIME_REPORT_DIR/runtime.log"
+          fi
+          node -e 'const r=require("./"+process.env.RUNTIME_REPORT_DIR+"/results.json"); if(r.base!==process.env.WEB_BASE_URL||!r.results.length||r.results.some(x=>x.engine!==process.env.RUNTIME_ENGINE||x.status!=="PASS")) process.exit(1)'
+          printf '%s: %ss (commit %s)\n' "$RUNTIME_REPORT_DIR" "$((SECONDS-start))" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+      - uses: oven-sh/setup-bun@v2
+        if: steps.proof.outputs.required == 'true'
+      - name: Verify the paired review proof on the same candidate
+        if: steps.proof.outputs.required == 'true'
+        env:
+          NODE_PATH: /tmp/web-runtime/node_modules
+          WEB_SITE: chvostikovo
+          WEB_BASE_URL: http://127.0.0.1:4173
+        run: |
+          bun install --frozen-lockfile
+          node scripts/mobile-dock-contract.cjs
+          bun run check:types
+          node scripts/check-seo-indexability.cjs
+          start=$SECONDS
+          WEB_RUNTIME_SCOPE=reviews bash scripts/run-public-web-browsers.sh runtime-report/review-proof
+          printf 'Exact-candidate paired review proof: %ss\n' "$((SECONDS-start))" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-web-runtime-${{ matrix.phase }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: runtime-report
+          retention-days: 7
+
+  runtime:
+    # Preserve the protected check identity. Skipped shards are permitted only
+    # after the unchanged scoped/live launcher actually succeeded in prepare.
+    if: always()
+    needs: [prepare, partition]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      matrix:
+        site: [ "chvostikovo" ]
+    steps:
+      - name: Require every applicable browser result
+        env:
+          PREPARE: ${{ needs.prepare.result }}
+          MODE: ${{ needs.prepare.outputs.mode }}
+          PARTITION: ${{ needs.partition.result }}
+        run: |
+          test "$PREPARE" = success
+          case "$MODE:$PARTITION" in
+            split:success|serial:skipped) ;;
+            *) echo "Required browser checks incomplete: $MODE/$PARTITION" >&2; exit 1 ;;
+          esac

@@ -1,76 +1,81 @@
 {
   "version": 2,
-  "base": "04dc1c8324f19bc6392f806c02ffa673cb7bb3ef",
-  "fingerprint": "ece02a88fc3269da331996985c2c7556899f4d0619a3d0cddb92fc0f2a7c636f",
+  "base": "c20d77c841fb7b230cbac09117854ced621cc63d",
+  "fingerprint": "9848143b22d28e5735f26301d3e09d6972d65695cc6f7f41627e537863b871c6",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Approved separation of Aria events on exact Home and Lead routes; same table and role, Home analytics consent and coarse action allowlist, no forms/paid conversion modifications. Enable existing public campaign FAQ open event for play-rest.",
+  "scopeEvidence": "Workflow-only change with approved separate Chromium partitions when the already-selected PR scope is full. Same tests, required check and artifact; product source untouched.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
-    "snapshotSha": "04dc1c8324f19bc6392f806c02ffa673cb7bb3ef",
+    "snapshotSha": "c20d77c841fb7b230cbac09117854ced621cc63d",
     "route": "no_route",
-    "fallbackReason": "Hive Mind unavailable; exact repo and canonical prior analytics/release rules reused.",
+    "fallbackReason": "Hive Mind requires reconnect; used canonical GitHub AGENTS and existing candidate browser contract.",
     "applied": [
       {
-        "reference": "Aria v2 approved no-schema-change adapter and verified existing staff RPC activity aggregate",
-        "decision": "Reuse the approved validator/envelope/store with scoped v3 and old LEAD compatibility; no new DB objects or tracking attributes."
+        "reference": "PR #855 and Bellaris web release policy",
+        "decision": "Preserve protected runtime identity, fallback scope and preflight; compare the exact candidate once."
       },
       {
-        "reference": "Marek approval 19 Dec: Sentinel_68636e62bbfc81919aa1bf67889b6e3a",
-        "decision": "Count deliberate launcher sessions and follow-up separately, campaign and Home by exact pathname; only current QA-gated instrumentation."
+        "reference": "Isolated comparison run 50480660664",
+        "decision": "Reuse the measured phase boundary and run Chromium phases on independent runners. WebKit remains one full worker."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "979f7bdd14c10f6c2d67c677daeef703764bdbef7ab7373c1e00760a2ba5b896",
-      "status": "current",
-      "evidence": "Byte-identical existing test fixture; retains interaction, visual and consent assertions."
+      "digest": "463faf71aef854e5735832d1311963a027e7a6e0da3ef5e226cc0a28c5d23dbf",
+      "status": "updated",
+      "evidence": "Existing browser checks and scope policy are retained; test inventory checked on exact source and base.",
+      "approvedContract": "Marek: split full public Chromium work by stable phase in mandatory CI, retain WebKit and scope boundaries.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "full browser preparation and all regression phases",
+          "before": "One Chromium process covered the prefix and body sequentially while WebKit ran in parallel.",
+          "after": "Full PR runs the same prefix and body separately against the same candidate; gate tests fail on red, cancelled, missing or mismatched applicability."
+        }
+      ],
+      "retained": [
+        "No assertion expressions, navigation or submissions were removed. Focused scopes and daily/manual live browser coverage still use the existing launcher.",
+        "The required check identity, contact preflight and the paired reviews conditions survive."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Phase workers run independent Chromium processes on separate runners. Prefix test contexts do not carry state into body contexts; WebKit remains whole."
+      }
     },
     {
-      "path": "scripts/public-web-impact.test.cjs",
-      "digest": "5a4547877d0f84d2e2dd266933b08180310011e7c836edd3769e29434b790935",
-      "status": "current",
-      "evidence": "Byte-identical existing test fixture; retains interaction, visual and consent assertions."
+      "path": "scripts/run-public-web-browsers.test.cjs",
+      "digest": "6ff3619f509956104e49d1aca772cd3d6ab77c0e367c36d28a9bf0eaa3c4dfc6",
+      "status": "updated",
+      "evidence": "Existing browser checks and scope policy are retained; test inventory checked on exact source and base.",
+      "approvedContract": "Marek: split full public Chromium work by stable phase in mandatory CI, retain WebKit and scope boundaries.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "full browser preparation and all regression phases",
+          "before": "One Chromium process covered the prefix and body sequentially while WebKit ran in parallel.",
+          "after": "Full PR runs the same prefix and body separately against the same candidate; gate tests fail on red, cancelled, missing or mismatched applicability."
+        }
+      ],
+      "retained": [
+        "No assertion expressions, navigation or submissions were removed. Focused scopes and daily/manual live browser coverage still use the existing launcher.",
+        "The required check identity, contact preflight and the paired reviews conditions survive."
+      ]
     },
     {
       "path": "scripts/mobile-dock-contract.cjs",
       "digest": "1913b2c78fd1b000e7a1a724ec14abb2db08f7e6afb7642f4aee9ecf9e1deea6",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; retains interaction, visual and consent assertions."
+      "evidence": "Existing browser checks and scope policy are retained; test inventory checked on exact source and base."
     },
     {
-      "path": "scripts/public-faq-tracking.test.cjs",
-      "digest": "768e41fc6b9cb3d8f48651b526703790b796a49c38380dd97f9887d88c8e3757",
+      "path": "scripts/public-web-impact.test.cjs",
+      "digest": "5a4547877d0f84d2e2dd266933b08180310011e7c836edd3769e29434b790935",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; retains interaction, visual and consent assertions."
-    },
-    {
-      "path": "scripts/check-aria-analytics-contract.test.mjs",
-      "digest": "b882cf437ea5302ac95d7fbb51976a5b65040bb94f2340a619885dc7484ff4b9",
-      "status": "updated",
-      "approvedContract": "Marek: separate current Aria interaction and campaign FAQ measurements.",
-      "securityPreserved": true,
-      "evidence": "Run the actual Edge handler in an isolated VM and record only writes to a fake receiver.",
-      "assertions": [
-        {
-          "scenario": "scope and legacy compatibility",
-          "before": "Dedicated codec accepted only Lead v2.",
-          "after": "Root-specific v3 plus LEAD v3 and v2; model checks native manual click and synthetic QA rows."
-        },
-        {
-          "scenario": "full isolated receiver",
-          "before": "New form would have been rejected on Home and no current question key existed.",
-          "after": "Root and Lead stored through separate envelopes, Home drops attribution, Lead FAQ play-rest uses existing event class."
-        }
-      ],
-      "retained": [
-        "Existing Lead v2 payload, exact path and allowed origin.",
-        "No credentials, requests or rows enter production in fixtures.",
-        "No typed text, no DB migration, no Meta conversion change."
-      ]
+      "evidence": "Existing browser checks and scope policy are retained; test inventory checked on exact source and base."
     }
   ]
 }
