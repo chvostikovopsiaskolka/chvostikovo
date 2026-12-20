@@ -6820,7 +6820,7 @@ html[data-bella-redesign].customer-winter-v480.customer-design #bellaOverviewScr
 html[data-bella-redesign]:not([data-customer-theme=dark]) #bellaOverviewScrollV454 #bookingPickerV37[data-bellin-inline] #bookingPickerDaysV37[data-bellin-section=calendar]:not([data-bellin-archive])::before {
  border:1px solid #75466124!important;
  box-shadow:0 3px 11px #713d4d13,inset 0 1px #fffc!important;
- background:linear-gradient(145deg,#fffffffa,#ffffffe6)!important;
+ background:linear-gradient(145deg,#ffffff91,#ffffff70)!important;
  -webkit-backdrop-filter:blur(2px) saturate(112%)!important;backdrop-filter:blur(2px) saturate(112%)!important;
 }
 @media (forced-colors:none){
@@ -7035,3 +7035,27 @@ html[data-bella-redesign] #customerPassportV500 .passport-prevention-cards h5{
 }
 html[data-bella-redesign] #customerPassportV500 .passport-prevention-cards .bellin-flat-edge{fill:var(--bellin-lip-tone)}
 html[data-bella-redesign] #customerPassportV500 .passport-prevention-cards .bellin-card-lip{fill:none}
+
+/* Pilot-only spacing: leave day hit targets and all booking states intact. */
+html[data-bella-redesign] #bellaOverviewScrollV454 #bookingPickerV37[data-bellin-inline] #bookingPickerDaysV37 .calendar-row-v438 .booking-picker-week-days-v127{
+ padding-inline:5px!important;gap:6px!important;box-sizing:border-box
+}
+html[data-bella-redesign]:not([data-customer-theme=dark]) #customerPassportPageV500 #customerPassportV500 .passport-prevention-cards{
+ grid-template-columns:repeat(2,minmax(0,var(--care-width)));justify-content:center;gap:10px
+}
+html[data-bella-redesign]:not([data-customer-theme=dark]) #customerPassportPageV500 #customerPassportV500 .passport-prevention-cards article[data-bellin-cutout]{
+ --bellin-lip-tone:#775772;--bellin-cutout-ink:#775772;--bellin-cutout-fill:var(--chv-card,#fff);color:#775772;
+ display:grid;grid-template-rows:36px 1fr 44px;align-items:center;min-height:194px;padding:8px 9px 10px
+}
+html[data-bella-redesign]:not([data-customer-theme=dark]) #customerPassportPageV500 #customerPassportV500 .passport-prevention-cards h5{
+ min-height:0;padding-inline-start:24px;line-height:1.15;font-size:clamp(11px,3.35vw,14px)
+}
+html[data-bella-redesign]:not([data-customer-theme=dark]) #customerPassportPageV500 #customerPassportV500 .passport-prevention-cards button:disabled{
+ background:#775772;color:white;border:0;border-radius:11px
+}
+html[data-bella-redesign]:not([data-customer-theme=dark]) #customerPassportPageV500 #customerPassportV500 #passportDogDetails[data-passport-top-card] .passport-identity [data-passport-dog-fields] dl:first-child>div{
+ grid-template-rows:minmax(24px,auto) 44px!important
+}
+html[data-bella-redesign]:not([data-customer-theme=dark]) #customerPassportPageV500 #customerPassportV500 #passportDogDetails[data-passport-top-card] [data-passport-dog-fields] dt{
+ align-self:end
+}

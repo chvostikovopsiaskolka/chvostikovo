@@ -155,10 +155,12 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const tray=getComputedStyle(el,'::before'),heading=month.getBoundingClientRect();
    return {shell:getComputedStyle(shell).boxShadow,plate:getComputedStyle(shell).backgroundColor,
      backdrop:tray.backdropFilter||tray.webkitBackdropFilter,edge:tray.borderTopWidth,snow:getComputedStyle(el.querySelector('.calendar-month-pane-v445[data-month$="-12"]'),'::before').content,wall:getComputedStyle(document.body).backgroundImage,paws:getComputedStyle(document.querySelector('#bellaOverviewScrollV454'),'::before').backgroundImage.includes("fill='none'"),top:parseFloat(tray.top),icon:getComputedStyle(icon.parentElement).display,
-     titleGutter:heading.left-rect.left+parseFloat(getComputedStyle(month).paddingInlineStart)};
+     titleGutter:heading.left-rect.left+parseFloat(getComputedStyle(month).paddingInlineStart),
+     glass:tray.backgroundImage, tileGutter:getComputedStyle(el.querySelector('.calendar-row-v438 .booking-picker-week-days-v127')).paddingInlineStart};
  });
  assert(calendarFrame.shell==='none'&&calendarFrame.plate==='rgba(0, 0, 0, 0)'&&calendarFrame.backdrop.includes('blur(2px)')&&calendarFrame.edge==='1px'&&calendarFrame.snow==='none'&&calendarFrame.wall.includes('rgb(225, 201, 230)')&&calendarFrame.paws&&calendarFrame.top>=39,JSON.stringify(calendarFrame));
  assert(calendarFrame.icon==='none'&&calendarFrame.titleGutter>=8&&calendarFrame.titleGutter<=22,JSON.stringify(calendarFrame));
+ assert([...calendarFrame.glass.matchAll(/rgba\(255, 255, 255, ([0-9.]+)\)/g)].filter(m=>+m[1]>=0.4&&+m[1]<=0.65).length===2&&calendarFrame.tileGutter==='5px',JSON.stringify(calendarFrame));
  const palette = await page.evaluate(() => {
    const root=document.documentElement, prior=root.getAttribute('data-customer-theme');
    const c=hex=>hex.slice(1).match(/.{2}/g).map(x=>parseInt(x,16)/255).reduce((s,v,i)=>s+[.2126,.7152,.0722][i]*(v<=.04045?v/12.92:((v+.055)/1.055)**2.4),0);
@@ -299,7 +301,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const p=await layoutState();
    assert(p.first&&p.actions.every(r=>r.height===0),JSON.stringify(p));
    assert.equal(await tr('#bookingDogProfile').evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(255, 255, 255, 0.7)');
-   assert.equal(await tr('meta[name=theme-color]').getAttribute('content'),'#ffffff');
+   assert.equal(await tr('meta[name=theme-color]').getAttribute('content'),'#e1c9e6');
    assert.equal(await tr('#bookingDogProfile').evaluate(el=>getComputedStyle(el,'::before').content),'none');
    assert.equal(await tr('#bookingDogProfile #bellaOverviewMeta:visible,#bookingDogProfile .bella-dual-photo-meta:visible').count(),0);
    if(count){

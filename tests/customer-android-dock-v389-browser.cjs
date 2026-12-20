@@ -209,9 +209,9 @@ if(width===390){
  assert.deepEqual(await nav.boundingBox(),before,'whole-menu press leaves permanent dock fixed');
 }
 if(type===webkit){await page.waitForFunction(()=>document.querySelector('.bottom-nav>.lg-v3-material')?.dataset.renderer==='fallback');assert.equal(await nav.locator('.lg-v3-output').count(),0);assert.equal(await nav.locator(':scope>.lg-v3-material').evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(255, 252, 250, 0.91)');}
-assert.deepEqual(errors,[]);assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'),'#ffffff');
+assert.deepEqual(errors,[]);assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'),'#e1c9e6');
 console.log('PASS dock milk/platform isolation/notice scroll/menu geometry',type.name(),width);
 await context.close();}
 }finally{await browser.close();}}
-const manifest=require('node:fs').readFileSync('manifest.webmanifest','utf8');assert.equal(JSON.parse(manifest).background_color,'#ffffff');assert.equal(JSON.parse(manifest).theme_color,'#ffffff');
+const manifest=require('node:fs').readFileSync('manifest.webmanifest','utf8');assert.equal(JSON.parse(manifest).background_color,'#e1c9e6');assert.equal(JSON.parse(manifest).theme_color,'#e1c9e6');
 })().catch(e=>{console.error(e);process.exitCode=1});
