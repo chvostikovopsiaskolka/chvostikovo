@@ -1,576 +1,578 @@
 {
   "version": 1,
-  "base": "38edb78a13719c041ce56367c82d44e72b6b4ef7",
-  "fingerprint": "57fa6b480cb876ccff43e050166c7c4f85681df8380cc01be7c0e92c522b3d77",
+  "base": "6f7c31aa724199d66124717d6e4300690c0a4f0d",
+  "fingerprint": "1ea60f52202c0cd21dc5e8ce26edc429d76f707547945a39313715a0deba70bb",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Bellin-only presentation of existing authenticated short booking cancellation/closure and eligible active pass notices. Preserves normal account routing, existing vaccine and approval behavior, established booking picker and exact acknowledgement endpoint. No new notification production, timing, access, data or device scope.",
+  "scopeEvidence": "Bellin-only overview and expiry presentation. Retain all mandatory functional/browser checks because shared runtime and UI assertions change. No backend, vaccine eligibility, reservation writes, push timing, auth, billing or account-scope changes.",
   "tests": [
     {
       "path": "tests/admin-access-v336.cjs",
       "digest": "194d988197e324c4505e02291ed257c6a3c6b2e9e1ef93b92fc276729fabdbb7",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/admin-attendance-v283.cjs",
       "digest": "ce71951da5fd5c212b3140e1d2c7418de7b3c91b72a196902f0ca74813bfd7c7",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/admin-batch-approval-v284.cjs",
       "digest": "ac4ee32c1313cbac5207be05834aea134fad44376982b2434399b53bcfd0a5d4",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/admin-capacity-db-v322.mjs",
       "digest": "18ff37b66fe686bcb0d202942ab6cf9d3fe9f3ebb736c7d77ad0b5c5c8d84cc8",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/admin-capacity-ui-v322.cjs",
       "digest": "fdbf4026f6b5e03d82516ab18490c3757b4c7fae8a0e77456456e5fac7977316",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/admin-chat-v325.cjs",
       "digest": "e9345f3e0cf62399610d33a608ac953f122b6003a09a745d8133ec6bc07ebd78",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/admin-existing-v275.cjs",
       "digest": "5eae6469c8c13312da6c3c863ec34fd929502ddbc00941eef1b586111f7231ec",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/admin-loader-auth-v323.cjs",
       "digest": "361440a74dd71c7c60b5105995f8235225a6e75ccb6bb73483430b2f80925e96",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/admin-mobile-v287.cjs",
       "digest": "378c9b23743fc32ca593bc6de5ad9e758ea1b2bf955fb06d26a705a82f1e3013",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/admin-nav-v275.cjs",
       "digest": "2d25e4065a2d99699dcb99e81287c00bb51e77a6b424e7817a1c927a7bc66486",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/admin-owner-review-v334.cjs",
       "digest": "9d00cf06d11869ddbadade463e6ca7a1bd269d4c63b1a718c3a991fd81d30d29",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/admin-proofs-api-v321.mjs",
       "digest": "191b84245a93bf81665f3a6af3caa6ef57de3950efc6d2aa2bb4ffb8a2af0fe4",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/admin-proofs-v321.cjs",
       "digest": "11c3e359520634651d9fbfdce52b6b04568c6e947afcd48b4fbbc8f34ac7a7ae",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/admin-push-v275.cjs",
       "digest": "ed8ed3717a0e3498d062b21cf36e8d280e090ee1df831ff10ba74b6bd163770b",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/admin-runtime-v275.cjs",
       "digest": "c2ebcae043a347ac7aca63ae0575778c00b588fa10895cafcadcfd53b8821d93",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/admin-taxi-v329.cjs",
       "digest": "bc8d5fbcee148ce5ec9bee2114d824ca5882f873f851b3d302da5024b5154897",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/booking-deadline-v331.mjs",
       "digest": "3fb8347273463aec00f437c39f84117954d9b5c6fac2fa329610253e567582d0",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-auth-recovery-v418.cjs",
       "digest": "fad15c3239017263695c8f842ae81ee723b083ceb0b4349eca11d3df8f254605",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-compact-booking-v437.cjs",
       "digest": "adea2678bf05a4f370b3aa811ffc8cafdb79488955184f86a0c9b83edd9106d7",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-design.cjs",
       "digest": "5021736f356863e9d9f6edb99890ac2f03603effe47469adcffbe6f37e26d6fd",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-guide-db-v358.cjs",
       "digest": "01bd67a3e9cbae8ef4d90e580804ac6818c3543af3325ee1b893b7d3d629a3fb",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-guide-v358.cjs",
       "digest": "ebd9bd655a8d71e86ef3087d0f73b4373f7bc791fe19a9bd760a861b18d3aae8",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-image-network-v404.cjs",
       "digest": "14ef09c9b098705c3c43e078b5d548b86fce1620f4e625fe9b4292ded04e318f",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-inbox-v363.cjs",
       "digest": "76ca7de30466595bba79eb7a02c1b17b685fbca670a179f04737e7470332af50",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-legal-v411.cjs",
       "digest": "f5f2badec5865d962bb89786c3dc6dc7516c5028a647a4a192dfc21e0d54864f",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-liquid-v3.cjs",
       "digest": "4e848ec7acfc88ddae8fdc414d3d6d4e9c3ca466ef27705a1c11b9748e6043e3",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-liquid-v364.cjs",
       "digest": "e383ba676d39ce859b2a8120db9409afc6be0b3702a5a8d0c8e0631993c07fcb",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-locale-v409-browser.cjs",
       "digest": "698a1db7e07ab0380223cb5cc48f1a8840ea1feca885de40aff7851c91b21d84",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-locale-v409.cjs",
       "digest": "afca364d2439e11c3d09d018dd27e913290f48d85b00047018c26d1433242cf5",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-magnetic-board-v362.cjs",
       "digest": "120185d706be887cbdac83c138f3eb9d14186e6cc3692608f4b49444344a55b7",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-mobile-v393.cjs",
       "digest": "76b42a33591fafd728e43cafb5a7894be27395450085015770669db98c24d845",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-native-photo-input-v302.cjs",
       "digest": "18e109a818a85df93326f65e20ad9fff86c561a9f1cc59e014e125b07e914867",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-onboarding-v413.cjs",
       "digest": "1fc60044d56c90d9304a40ea867be05ab80b90ae466df5f3ca2d2c1f5731577c",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-passport-visit-area.cjs",
       "digest": "25442666f64ad720555ec6e3d9f1d99ddd86b20c27b270de7e378e5631e0d29b",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-proof-delete-db-v392.cjs",
       "digest": "3e7d8efeeb6a1ab7142a0219bcdbddf94debacea85d26adcd150d9a5b83060d7",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-proof-delete-db-v427.cjs",
       "digest": "01466c79bd8c2997490d642b436281f1e661333a18848f1d6836c298c67e66f4",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-proof-delete-v392.cjs",
       "digest": "31341c27dbe14551d98297a1eae4666a1af76a4c2681f29c0bd3db41c8250292",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-proof-delete-v392.mjs",
       "digest": "93f162c62799d1f2f872c6f7c775d0fc4e26be7ce45ddad8b3a4023bd36ada4d",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-push-routing-v363.cjs",
       "digest": "3fef79c4850b425f8731686ee220db16d4bed5a6b9fec630393db897553a81a1",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-read-recovery-v367.cjs",
       "digest": "9259e8b2cf5d41b22d46765648f2c0bd0e453dc3b97550a7257166eb4cc44a1a",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-release-contract.cjs",
       "digest": "737e5b6d70a46e4c9727d79e8e2fe193e34f9bdc26aabbd032706c6fec44a523",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-replan-auto-v327.mjs",
       "digest": "47f51abcf4cb8f3e325abdcfc8dd039a478ba5eed420f1606894e194b68536ad",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-roster-unlinked-v389.cjs",
       "digest": "4a7b635545dbfbad20340c20d3d4107bf8e94264044d0aca83f713ab5f21282c",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-session-rotation.cjs",
       "digest": "3300f9cd2c17be0a8a804bd9f5d7c571b50d4f0a079ed3cd9f6bc02e2c616ade",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-session-startup-v357.cjs",
       "digest": "1cdbea7162285a9510ed0db1a5ef843c2927df54bde6e8b9418dc0ebfcf52473",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-settings-heading-v427.cjs",
       "digest": "e0efb93ee8ca265a8a41c285654697610495608d5b16f5625843bfc57e7c52af",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-shop-v414.cjs",
       "digest": "e0a9213448addf866d62fcdddf55abd0f58a94be66dfcece02d5432a8759b414",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-stable-vaccine-photos-v259.cjs",
       "digest": "72072fa773bc00b03a98af982bd7ad2ea9aa5f256ffab60527ea1a467850357a",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-surface-v361.cjs",
       "digest": "117966ad733bdaaa5139d25ca395c95f426530d2676589ab02c0cab028c307d5",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-taxi-cancel-v326.mjs",
       "digest": "2c99234ffb09c56bc5c8905e183bbdd9e06be34c743cc583bbad1096a3bc0077",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-transient-reads-v391.cjs",
       "digest": "5d4975d298168edb19250a487c6ad7ddb2635617863a60e22f37b269aae9e70f",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-vaccine-date-proof-v470.cjs",
       "digest": "1d2f8c8cff9232b4003f9aaf6fc3f7d85a0e7b2a9cd7ccfabb2239340bf05a72",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-vaccine-v287.cjs",
       "digest": "5e142733a7b342276e29d6f34b72f15f204b0d213714341c530cc9a67998f971",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/loading-motion-v317.cjs",
       "digest": "09b3d5ad76d9a2ca7420c5cfcd794a18fb0475544cff2642130bd7a8c61483c5",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/reservation-taxi-v327.mjs",
       "digest": "39b13ad7307adee88e7a9cf7064440c66ca7b975c12f7572b1cf164f9acaec0b",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/security-access-v336.mjs",
       "digest": "b869f9a4db3e64e2bb19861cf2b2481b852caa9fdbfa483d26cb05da27ea82ef",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/security-handlers-v336.mjs",
       "digest": "4805d936e0128057fe92a0a82e08b789458f64c02be9075df5873d696c89a2a7",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/taxi-directions-v329.mjs",
       "digest": "d39802d375651b1e0a33527d95cfaa60841124ab363912c0cc9dffff1f0f613d",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/taxi-notification-v326.cjs",
       "digest": "eadd48a16aab0713acc8f405b8a171115521c7956b1b81c6dc2c3f1a4e322bf8",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/taxi-notification-v329.cjs",
       "digest": "739a8462d9842c62766705eea5eceb05a14cd9762eb4c28f07c29308a1679de8",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/telemetry-db-v345.cjs",
       "digest": "462f14de8afa7b29cb406af3056d5fb8779b359db864019dcd273b21e6d58069",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/vaccination-first-review-l4-v420.cjs",
       "digest": "94ac4b21ee17f63cb71ccfe1eb6655096694f87c0d41bc4944e3386ba79af6d1",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/vaccine-push-batch-v343.cjs",
       "digest": "1d61002abe85f16d8eab97aae72564ecf3883ec8ba30ad0393a7ed83641b78a3",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-android-dock-v389-browser.cjs",
       "digest": "0f1b2c7a89009bf03bb842c0a0de4160b95e9a7ae9d8c50ac0ec36b02debe29a",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-auth-glass-v386-browser.cjs",
       "digest": "df491da06df22d08953b0275e70ed301a48703473d7563e6fff1d85d99c66c6d",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-auth-v418-browser.cjs",
       "digest": "a60597b25759364b04a58bb5a23b7711231793a0d975b5a760049c0de0963e66",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
-      "digest": "a53d09c435e7c747fd0313bc5a95c8ef3a0bb68bc2d68a677fc21dce8765b9fc",
-      "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "digest": "3f185192db66487c01338720652948c8e97304219e35f8d1f21781daae8bed15",
+      "status": "updated",
+      "evidence": "D7 now expresses the authorized vaccine pilot dog contract; also proves missing authorization cannot strand the customer in a persistent reminder. Empty announcements now verify the approved separate Bellin booking prompt and actual guidance.",
+      "approvedContract": "Bellin-only expiry reminders and existing proof dialog navigation, with server-authorized dog scope unchanged.",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-en-nav-bulletins-v422-browser.cjs",
       "digest": "4738730026f238ab5fc41881dc1c897b32565d7a0ddb15a02d0d8a28d79427af",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-en-ui-v420-browser.cjs",
       "digest": "da06fbb7d8e47d3f270d68a36d244d7b8d9353e05627cee5ea197f902b59938b",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-followup-v376-browser.cjs",
       "digest": "c7356417c90302e803ac16a947d3e17280f727d8cab80e84abf0d740c6ce9016",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-guide-browser-v358.cjs",
       "digest": "b6a997b9807aeb541501779d44229194a47daeca1b5e117ed45a5561991f059a",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-inbox-browser-v363.cjs",
       "digest": "6ee6ff0a7ecbb0643a90fa2ebe3a1e361026be3158c7b4337b29ec0360deb5d6",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-ios-menu-v426-browser.cjs",
       "digest": "29174e37e228298eb74a1898f3e36df87c22645c30e32cba42500afbc5d3e60a",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-liquid-browser-v364.cjs",
       "digest": "d8ea15269f36f119e7cd3b04c75c8e4df31871d50f889d703e6adf18e283bd1b",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
       "digest": "0df0ab81940706497b4d2d9fb6519fd2d91ddff94b7aceca5084bd94be36f48a",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-mobile-v393-browser.cjs",
       "digest": "75c69d84ca05fbc6451c34dc4111add3a7b357ca637e43f63499417c12b872be",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-native-push-v426-browser.cjs",
       "digest": "4cd99cd97305c4d0b28c6f7a5364a859bc72fe943dd6fa4c435a7a13e7dc3ae9",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-passport-chip-scanner-browser.cjs",
       "digest": "5ac7adc8773d403d795e79d9271318dd4a64a2c98e02541f09e6631cc779c93a",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-passport-extras-browser.cjs",
       "digest": "1f05d98c9d61e30fc677f841b5bea21c4c56101abc1f56f5bd4307a619778935",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-passport-single-vaccine-browser.mjs",
       "digest": "049f8aecef4d8ad5d1a09a128e664cdcf7c8b2e25397953a2ad31aea1dfe421d",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-polish-v396-browser.cjs",
       "digest": "93d88cc916c5af8fee3b84d0bd8b04c7ddc95e3ef2a1237ec49a3fea6787e549",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-polls-pilot-v432-browser.cjs",
       "digest": "99e9485b988d29f466388611ef1f44b6a346f3b7fab281864da20b436dd0e0d8",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-proof-delete-v392-browser.cjs",
       "digest": "bfecae9ce163146f723e64bcb518c85d626733636da4eaab310e542754ed2b9a",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-push-onboarding-v398-browser.cjs",
       "digest": "85856dd3b740b9f22203844973902b9a91d6dbfcb1ccd18b9524c21adfa9dd3b",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-reels-v385-browser.cjs",
       "digest": "c21ebb8cfb394a17714d8dae565b817bfa4b3afdad8ce7380a357ba066e57bd7",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-scroll-optics-v389-browser.cjs",
       "digest": "a2fa6b1b3e3589a8d330895fea75b3143afdf923753f9da9349dfea31a9ccdfe",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-session-rotation-browser.cjs",
       "digest": "6dfdad1e451fff99453f30f90b28db28b84d42412dae264882fc09bb75ff807c",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-vaccination-actions-v416-browser.cjs",
       "digest": "b559930e3b7201e458959912c3f03db3f02477553931b1f5f4ad18a0d0a6968c",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-vaccine-wizard-v470-browser.cjs",
       "digest": "18daf17110375b174760678ed4faa0b2ec1a1ee7b5cc92df5e7ea5bda4ee5103",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-weight-v415-browser.cjs",
       "digest": "20f4876e9178c61727d5cb0fe4edb561165f6594f470586592d6297da553d99c",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-welcome-v403-browser.cjs",
       "digest": "fd1630f359dcfa2fe1ae2350e991251f9119fcafcb56dabc2560b219a7f3756c",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/telemetry-browser-v345.cjs",
       "digest": "6b336c820dc7a2fd0ebebd4c8a9c8d2d84fd14266575a6439cd23bf65cfdf5fb",
       "status": "current",
-      "evidence": "Byte-identical existing test fixture; no disabling of required checks."
+      "evidence": "Unchanged fixture bytes and behavior; mandatory full relevant candidate checks remain in force. Only release identifiers and isolated Bellin UI were changed."
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "b172abb3a1e002fb915a7667469f7c91d18c9446f2688975d8ccdcb0981408ba",
+      "digest": "4d6d85760a5b5d67f63fad6d8c8d0723708e25fcac9d238a8807f30804f7028b",
       "status": "updated",
-      "approvedContract": "Marek requested existing reservation and pass notifications presented by Aria in Bellin pilot only.",
+      "approvedContract": "Marek explicitly requested the combined Bellin D7 expiry reminder and empty Overview section order, including urgent order and no X until submitted.",
       "securityPreserved": true,
-      "evidence": "Synthetic one/two-dog 320/390 cases cover ordinary routing, explicit single acknowledgement and independent vaccine workflow and original booking picker."
+      "evidence": "Synthetic one/two-dog Chromium/WebKit fixture covers D8/D7/0/expired, no close, abandon, pending/approved/rejected, actual network-blocked interactions, unchanged pass/cancellation, locale-aware cutoff, closed-week suppression, ordinary isolation and no reservation write."
     }
   ],
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
-    "route": "bella-passport-menu-pilot",
-    "fallbackReason": "Reused canonical project contract and exact remote customer-portal-production base."
+    "route": "BELLIN-VACCINE-AND-EMPTY-OVERVIEW",
+    "fallbackReason": "Read production v561, exact branch and Bellaris stability/release contracts."
   }
 }

@@ -99,11 +99,36 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await tr('.customer-winter-lights-v479:visible').count(),0,'Bellin Overview has no winter light strand');
  assert.equal(await tr('#designWeekDeadline').isVisible(),false,'pilot gate immediately suppresses the Sunday promo');
  await visible('#designNearest .design-empty-heading');
- await visible('#designNearest #bookingOverviewActionV485');
+ const bookPrompt=tr('#bellinOverviewBook');
+ const bookDog=bookPrompt.getByRole('button',{name:'Prihlásiť Bellu do škôlky',exact:true});
+ await bookDog.waitFor();
+ assert.equal(await tr('#designNearest .design-empty-heading').innerText(),'Nemáte rezerváciu.');
+ assert.equal(await tr('#designNearest .design-booking-guidance-v442,#designNearest #bookingOverviewActionV485').count(),0);
+ assert.match(await bookPrompt.locator('p').innerText(),/Prosíme o rezerváciu do nedele 13\.\s*12\. do 20:00/);
+ assert.equal(await bookPrompt.locator('h1,h2,h3').count(),0);
+ assert(await page.evaluate(()=>{
+   const order=[...$('bellaOverviewScrollV454').children].map(e=>e.id);
+   const news=order.indexOf('customerNoticeOverviewV376'),prompt=order.indexOf('bellinOverviewBook'),calendar=order.indexOf('bookingPickerV37');
+   return prompt>=0&&prompt<calendar&&(news<0||prompt<news&&news<calendar)
+     &&calendar<order.indexOf('designNearest');
+ }));
+ await page.evaluate(()=>{
+   window.__bookPromptOriginal=state.data.availability.days;
+   state.data.availability.days=window.__bookPromptOriginal.map(day=>day.date>='2026-12-14'&&day.date<='2026-12-20'?{...day,bookings_open:false}:day);
+   renderAll();
+ });
+ await bookPrompt.locator('p').waitFor({state:'hidden'});
+ await page.evaluate(()=>{
+   state.data.availability.days=window.__bookPromptOriginal;
+   window.__calendarTestNowV442='2026-12-13T19:00:00Z';renderAll();
+ });
+ await bookPrompt.locator('p').waitFor({state:'hidden'});
+ await page.evaluate(()=>{window.__calendarTestNowV442='2026-12-09T08:15:00Z';renderAll();});
+ await bookPrompt.locator('p').waitFor({state:'visible'});
  await visible('#bookingTab [data-bellin-inline] .booking-day-v37:visible');
  if(dogs===1){
    const initialRequests=await page.evaluate(()=>JSON.stringify([state.data.requests,state.data.reservations]));
-   await tr('#bookingOverviewActionV485').click();
+   await bookDog.click();
    await page.waitForFunction(()=>{
      const scroller=document.querySelector('#bellaOverviewScrollV454'),box=document.querySelector('#bookingPickerDaysV37').getBoundingClientRect();
      const top=document.querySelector('#bookingDogProfile').getBoundingClientRect().bottom;
@@ -119,7 +144,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    await draft.locator('button').click();
    await draft.waitFor({state:'detached'});
    await tr('#bookingSelectionTrayV498').waitFor({state:'hidden'});
-   await visible('#designNearest #bookingOverviewActionV485');
+   await bookDog.waitFor();
    assert.equal(await page.evaluate(()=>JSON.stringify([state.data.requests,state.data.reservations])),initialRequests);
    await page.evaluate(()=>document.querySelector('#bellaOverviewScrollV454').scrollTo({top:0,behavior:'instant'}));
  }
@@ -177,14 +202,17 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  };
 
  assert.deepEqual(await overviewTypes(),['rabies','infectious','kennel_cough']);
- const overviewPlacement=()=>page.evaluate(()=>{
-   const vaccines=$('bellaOverviewVaccines'),picker=$('bookingPickerV37');
-   return vaccines.hasAttribute('data-bellin-vaccine-urgent')&&(vaccines.compareDocumentPosition(picker)&Node.DOCUMENT_POSITION_FOLLOWING)!==0;
- });
- assert.equal(await overviewPlacement(),false);
+ const orderWithVaccines=(urgent=false)=>page.evaluate(urgent=>{
+   const vaccines=$('bellaOverviewVaccines'),picker=$('bookingPickerV37'),notices=$('customerNoticeOverviewV376');
+   return vaccines?.parentElement===picker?.parentElement&&
+     (urgent?!!(vaccines.compareDocumentPosition(picker)&Node.DOCUMENT_POSITION_FOLLOWING):!!(picker.compareDocumentPosition(vaccines)&Node.DOCUMENT_POSITION_FOLLOWING))&&
+     (!notices?.parentElement||!!(notices.compareDocumentPosition(vaccines)&Node.DOCUMENT_POSITION_FOLLOWING));
+ },urgent);
+ assert.equal(await orderWithVaccines(),true,'all valid cards stay under notices and calendar');
+ const sameVaccineBlock=await tr('#bellaOverviewVaccines').elementHandle();
  await page.evaluate(()=>{state.data.vaccinations.push({dog_id:1,vaccination_type:'lepto_l4',valid_until:vaccineDateAddV470(bratislavaToday(),15)});renderAll();});
  await visible('#overviewVaccine-lepto_l4');
- assert.equal(await overviewPlacement(),false,'D15 remains later than the calendar');
+ assert.equal(await orderWithVaccines(),true,'D15 does not reorder the rail');
  await page.evaluate(()=>{state.data.vaccinations.pop();renderAll();});
 
  await page.evaluate(()=>{state.data.vaccinations.push({dog_id:1,vaccination_type:'lepto_l4',valid_until:vaccineDateAddV470(bratislavaToday(),14)});renderAll();});
@@ -192,9 +220,10 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.deepEqual(await overviewTypes(),['rabies','infectious','lepto_l4','kennel_cough']);
  assert.equal(await tr('#overviewVaccine-infectious').getAttribute('data-status'),'valid');
  assert.equal(await tr('#overviewVaccine-lepto_l4').getAttribute('data-status'),'soon');
- assert.equal(await overviewPlacement(),true,'D14 rises immediately before the calendar');
+ assert.equal(await orderWithVaccines(),true,'D14 does not raise the section');
  await page.evaluate(()=>{state.data.vaccinations.at(-1).valid_until=vaccineDateAddV470(bratislavaToday(),-1);renderAll();});
- assert.equal(await overviewPlacement(),true,'expired dated vaccines are urgent too');
+ assert.equal(await orderWithVaccines(),true,'even expiry keeps the section in place');
+ assert(await sameVaccineBlock.evaluate(node=>node===document.getElementById('bellaOverviewVaccines')));
 
  await page.evaluate(()=>{state.data.vaccinations.pop();renderAll();});
  await tr('#overviewVaccine-lepto_l4').waitFor({state:'detached'});
@@ -425,18 +454,27 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert(await page.evaluate(()=>{const b=document.querySelector('.bottom-nav'),n=b.getBoundingClientRect(),items=[...b.querySelectorAll('button')].filter(el=>el.getClientRects().length);return items.length===4&&n.left>=0&&n.right<=innerWidth&&Math.abs(n.left-(innerWidth-n.right))<2&&items.every(el=>{const r=el.getBoundingClientRect();return r.width>=44&&r.height>=44&&el.scrollWidth<=el.clientWidth+1;});}));
  await page.evaluate(()=>{
    const rabies=state.data.vaccinations.find(row=>row.dog_id===1&&row.vaccination_type==='rabies');
+   state.data.passport_vaccine_pilot_dog_id=1;
    rabies.valid_until=vaccineDateAddV470(bratislavaToday(),8);renderAll();
  });
  assert.equal(await tr('#bellaAriaDock').count(),0,'a vaccine 8 days away stays quiet');
  await page.evaluate(async()=>{
    const rabies=state.data.vaccinations.find(row=>row.dog_id===1&&row.vaccination_type==='rabies');
    rabies.valid_until=vaccineDateAddV470(bratislavaToday(),7);
+   localStorage.setItem('bellin:aria:seen:'+state.session.user.id,JSON.stringify(['vaccine:1:rabies:'+rabies.valid_until]));
    window.__noticeFixture=[{id:797,active:true,title:'Skúšobný oznam Arie',body:'Syntetický oznam.',valid_from:'2020-01-01',show_in_overview:true}];
    renderAll();await loadAnnouncements(true);
  });
  const aria=tr('#bellaAriaDock');
  await visible('#bellaAriaDock [data-reason=vaccine]');
  assert.match(await aria.locator('p').innerText(),/Besnota.*o 7 dní/);
+ assert.equal(await aria.getByRole('button',{name:'Zavrieť oznam'}).count(),0,'the real vaccine reminder cannot be dismissed');
+ assert.equal(await orderWithVaccines(true),true,'D7 raises actionable cards immediately before calendar, after notices');
+ assert(await page.evaluate(()=>{
+   const order=[...$('bellaOverviewScrollV454').children].map(e=>e.id);
+   const sequence=['bellinOverviewBook','customerNoticeOverviewV376','bellaOverviewVaccines','bookingPickerV37','designNearest'];
+   return sequence.every((id,i)=>order.includes(id)&&(!i||order.indexOf(sequence[i-1])<order.indexOf(id)));
+ }),'when urgent, empty overview keeps CTA → announcements → vaccines → calendar → reservations');
  assert.equal(await aria.locator('.bella-aria-bubble').count(),1,'only the highest priority bubble');
  assert.equal(await tr('#customerVaccineRenewalV470').count(),0);
  assert.deepEqual(await tr('.bottom-nav').boundingBox(),restingDock,'Aria does not move the dock');
@@ -450,7 +488,46 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await tr('#passportVaccineDialogV503 header button').click();
  await tr('#customerPassportBackV500').click();
  await page.evaluate(()=>renderNotifications());
- assert.equal(await aria.count(),0,'unread notices never wake vaccine-only Aria');
+ await visible('#bellaAriaDock [data-reason=vaccine]');
+ assert.match(await aria.locator('p').innerText(),/Besnota.*o 7 dní/,'opening and leaving without submitting does not dismiss the reminder');
+ await page.evaluate(()=>{
+   Object.defineProperty(document,'hidden',{configurable:true,value:true});
+   document.dispatchEvent(new Event('visibilitychange'));
+   delete document.hidden;document.dispatchEvent(new Event('visibilitychange'));
+ });
+ await visible('#bellaAriaDock [data-reason=vaccine]');
+ const vaccineDay=day=>page.evaluate(day=>{
+   state.data.vaccinations.find(row=>row.dog_id===1&&row.vaccination_type==='rabies').valid_until=vaccineDateAddV470(bratislavaToday(),day);
+   renderAll();renderNotifications();
+ },day);
+ await vaccineDay(0);
+ assert.match(await aria.locator('p').innerText(),/končí dnes/);
+ await vaccineDay(-1);
+ assert.match(await aria.locator('p').innerText(),/je po platnosti/);
+ assert.equal(await orderWithVaccines(true),true);
+ await page.evaluate(()=>{
+   const until=vaccineDateAddV470(bratislavaToday(),200);
+   state.data={...state.data,passport_pending:{rabies:until}};
+   renderAll();renderNotifications();
+ });
+ await page.waitForFunction(()=>document.querySelector('#overviewVaccine-rabies')?.dataset.status==='submitted');
+ assert.match(await tr('#overviewVaccine-rabies').innerText(),/Čaká na kontrolu.*Doklad uložený/s);
+ assert.equal(await aria.count(),0,'a pending proof appears on its card, not the dock');
+ assert.equal(await orderWithVaccines(),true,'pending cards return below the calendar when nothing else is urgent');
+ await page.evaluate(()=>{
+   // A rejected proof restores the last approved expiry; an optional L4 never blocks the dock.
+   state.data={...state.data,passport_pending:{}};
+   state.data.vaccinations.push({dog_id:1,vaccination_type:'lepto_l4',valid_until:vaccineDateAddV470(bratislavaToday(),-10)});
+   renderAll();renderNotifications();
+ });
+ await visible('#bellaAriaDock [data-reason=vaccine]');
+ assert.match(await aria.locator('p').innerText(),/Besnota.*po platnosti/);
+ await vaccineDay(200);
+ assert.equal(await aria.count(),0,'approval with a new valid date only refreshes the card');
+ await page.waitForFunction(()=>document.querySelector('#overviewVaccine-rabies')?.dataset.status==='valid');
+ assert.match(await tr('#overviewVaccine-rabies').innerText(),/Platné/);
+ await page.evaluate(()=>{state.data.vaccinations.pop();renderAll();});
+
  await page.evaluate(()=>{
    state.data.notifications=[
     {id:794,notification_type:'booking_cancelled_by_staff',title:'Rezervácia bola zrušená',body:'Rezerváciu pre Bellu sme zrušili.'},
@@ -487,6 +564,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await aria.count(),0);
  await page.evaluate(()=>{
    state.data.vaccinations.find(row=>row.dog_id===1&&row.vaccination_type==='rabies').valid_until='2099-12-31';
+   delete state.data.passport_vaccine_pilot_dog_id;
    state.data.notifications=[];renderAll();
  });
  await page.evaluate(async()=>{window.__noticeFixture=[{id:61,active:true,title:'Otváracie dni počas sviatkov 🎄✨',body:'Skúšobný oznam',image_path:'fixture/notice.png',overview_text:'Viacriadkový popis skúšobného oznamu pre kontrolu zobrazenia iba dvoch riadkov.',valid_from:'2026-12-01',show_in_overview:true},{id:63,active:true,title:'Zbierka',body:'Prvá veta. Druhá veta! Tretia veta do upútavky nepatrí.',image_path:'7d062ba9-eb65-4586-9623-9a67f33a2706/81b2588c-1f51-4e16-9d65-16c288c0b054.png',valid_from:'2026-11-30',show_in_overview:true}];await loadAnnouncements(true);});
