@@ -1701,7 +1701,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const portrait=el.querySelector('.passport-photo'),photo=portrait.getBoundingClientRect(),fields=el.querySelector('[data-passport-dog-fields]');
    const data=fields.getBoundingClientRect(),img=portrait.querySelector('img'),original=getComputedStyle(img);
    const form=el.closest('form'),shell=getComputedStyle(el,'::before'),title=el.querySelector('.passport-details-heading');
-   return data.top<photo.top+photo.height*.86&&data.top>photo.top+photo.height*.65&&Math.abs(data.left-photo.left)<1&&Math.abs(data.right-photo.right)<1&&
+   const overlap=photo.bottom-data.top;
+   return overlap>=20&&overlap<=40&&data.top>=photo.top+photo.height*.8&&Math.abs(data.left-photo.left)<1&&Math.abs(data.right-photo.right)<1&&
      fields.querySelectorAll('dl>div').length===8&&getComputedStyle(fields).backgroundColor==='rgb(255, 253, 253)'&&
      shell.maskImage.includes('data:image/svg+xml')&&getComputedStyle(title,'::before').content==='none'&&form.dataset.passportTone==='female'&&
      getComputedStyle(portrait).borderTopWidth==='0px'&&getComputedStyle(portrait,'::before').content==='none'&&
