@@ -611,7 +611,10 @@ async function assertStableHomeCookie(browser,engine) {
         const desktop=width>=1024, pinned=wantsInitialDesktopDock&&desktop, sidebar=desktop;
         const settle=async y=>{
           await page.evaluate(y=>scrollTo({top:y,behavior:'instant'}),y);
-          await page.waitForFunction(y=>Math.abs(scrollY-y)<3,y,{timeout:5000});
+          await waitForFixtureSample(
+            ()=>page.evaluate(target=>Math.abs(scrollY-target)<3,y),
+            5000,`HOME cookie scroll did not settle: ${route} ${width}px, y=${y}`,
+          );
           await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
         };
         const sample=()=>page.evaluate(sidebar=>{
@@ -1671,14 +1674,11 @@ async function assertFirstVisitJourney(browser, engine) {
           await page.emulateMedia({reducedMotion:'no-preference'});
           try{
             await primary.dispatchEvent('pointerdown',gesture);
-            const deadline=Date.now()+3000;
-            let animated=false;
-            do {
-              animated=await primary.evaluate(el=>el.hasAttribute('data-cta-touch-pressed')&&
-                new DOMMatrixReadOnly(getComputedStyle(el).transform).a<.985);
-              if(!animated)await new Promise(resolve=>setTimeout(resolve,50));
-            }while(!animated&&Date.now()<deadline);
-            if(!animated)throw Error('Mobile HOME CTA did not show animated touch press feedback');
+            await waitForFixtureSample(
+              ()=>primary.evaluate(el=>el.hasAttribute('data-cta-touch-pressed')&&
+                new DOMMatrixReadOnly(getComputedStyle(el).transform).a<.985),
+              3000,'Mobile HOME CTA did not show animated touch press feedback',
+            );
           }finally{
             await primary.dispatchEvent('pointercancel',gesture);
             await page.emulateMedia({reducedMotion:'reduce'});
@@ -1695,16 +1695,16 @@ async function assertFirstVisitJourney(browser, engine) {
             if(await cta.evaluate(el=>getComputedStyle(el).transform!=='none'))throw Error('Reduced motion must keep CTA still '+route+' '+selector);
             await page.emulateMedia({reducedMotion:'no-preference'});
             try{
-              await page.waitForFunction(sel=>{
-                const el=document.querySelector(sel), t=getComputedStyle(el).transform;
+              await waitForFixtureSample(()=>cta.evaluate(el=>{
+                const t=getComputedStyle(el).transform;
                 return t!=='none'&&new DOMMatrixReadOnly(t).a>1.009;
-              },selector,{timeout:3000});
+              }),3000,`Desktop pricing CTA did not animate on hover: ${route} ${selector}`);
               await page.mouse.down();
               try{
-                await page.waitForFunction(sel=>{
-                  const el=document.querySelector(sel), t=getComputedStyle(el).transform;
+                await waitForFixtureSample(()=>cta.evaluate(el=>{
+                  const t=getComputedStyle(el).transform;
                   return t!=='none'&&new DOMMatrixReadOnly(t).a<.985;
-                },selector,{timeout:3000});
+                }),3000,`Desktop pricing CTA did not animate on press: ${route} ${selector}`);
               }finally{await page.mouse.move(0,0);await page.mouse.up();}
             }finally{await page.emulateMedia({reducedMotion:'reduce'});}
           }
@@ -1745,13 +1745,22 @@ async function assertFirstVisitJourney(browser, engine) {
         }
       }
       await page.goto(new URL(route+'#'+targetId,base).href,{waitUntil:'domcontentloaded'});
-      await page.waitForFunction(id=>{const b=document.getElementById(id).getBoundingClientRect();return b.height>0&&b.top>=-2&&b.top<innerHeight*0.55;},targetId,{timeout:6500}).catch(async cause=>{
+      const inFirstVisitViewport=el=>{
+        const b=el.getBoundingClientRect();return b.height>0&&b.top>=-2&&b.top<innerHeight*0.55;
+      };
+      await waitForFixtureSample(
+        ()=>page.locator('#'+targetId).evaluate(inFirstVisitViewport),
+        6500,'First-visit form target not in viewport',
+      ).catch(async cause=>{
         const position=await page.locator('#'+targetId).evaluate(el=>({top:el.getBoundingClientRect().top,scrollY,hash:location.hash})).catch(()=>null);
         throw Error('First-visit fragment does not reach the form: '+route+' '+width+' '+JSON.stringify(position),{cause});
       });
       if(route==='/psia-skolka-kosice/'){
         await page.goto(new URL(route+'#lead-friendship-form',base).href,{waitUntil:'domcontentloaded'});
-        await page.waitForFunction(()=>{const b=document.getElementById('aria-first-visit-form').getBoundingClientRect();return b.height>0&&b.top>=-2&&b.top<innerHeight*0.55;},null,{timeout:6500});
+        await waitForFixtureSample(
+          ()=>page.locator('#aria-first-visit-form').evaluate(inFirstVisitViewport),
+          6500,'Paid friendship form target not in viewport',
+        );
       }
       if(route==='/'&&width>=1024){
         const desktopDialog=await openHomeDesktopVisit(page);
@@ -2248,6 +2257,17 @@ if (!bellaris && brandPreviewCandidate) {
   if (styles.split(correctGradient).length !== 3) {
     failures.push('Puppy age range must fill orange from left to thumb, gray from thumb to right in Chromium and Firefox');
   }
+}
+
+// Sample the rendered state without running the poll inside the page frame scheduler.
+async function waitForFixtureSample(sample, timeout, failure) {
+  const deadline=Date.now()+timeout;
+  do {
+    if(await sample())return;
+    if(Date.now()>=deadline)break;
+    await new Promise(resolve=>setTimeout(resolve,50));
+  }while(Date.now()<deadline);
+  throw Error(failure);
 }
 
 // Static font-backed geometry depends on the active surface, not on fonts

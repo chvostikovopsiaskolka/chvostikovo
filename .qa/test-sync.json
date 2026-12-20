@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "9dfcb0351bf225a6969b29206e4e6328978b48de",
-  "fingerprint": "de1a4f0bc41bc9753056178b56224a50a633e810601ca0e0b4eedd1e8bcb5ae0",
+  "fingerprint": "01dcb2e06e496f209fbd885444ecc6828015d71e8480be024ccfa2113333d3c2",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared root and stylesheet affect every public route. Keep full Chromium and WebKit and form guards; no consent, form, application or tracking changes. Existing Pages build guard also requires exact font binaries and zero Google font loader origins. The first protected Chromium pass surfaced Monty 320px overflow and a compact review font-set lifecycle bug. Repair preserves original typography, excerpt handling, review card design, focus, forms, and both test thresholds. Second protected Chromium pass exposed global font-wait navigation context loss in dock and active two-dog form; explicit face readiness preserves their requirements, and a 360–430px SK grid allocation prevents real-Poppins clipping of Podmienky. Third Chromium run exposed the first-visit cookie global-font wait and a CTA polling failure despite computed 0.97 scale. Local pinned Chromium reproduced both; the repaired homepage cookie geometry passed 320/360/390/430/1440 and the 390 first-visit journey passed. Full required gates retained.",
+  "scopeEvidence": "Shared root and stylesheet affect every public route. Keep full Chromium and WebKit and form guards; no consent, form, application or tracking changes. Existing Pages build guard also requires exact font binaries and zero Google font loader origins. The first protected Chromium pass surfaced Monty 320px overflow and a compact review font-set lifecycle bug. Repair preserves original typography, excerpt handling, review card design, focus, forms, and both test thresholds. Second protected Chromium pass exposed global font-wait navigation context loss in dock and active two-dog form; explicit face readiness preserves their requirements, and a 360–430px SK grid allocation prevents real-Poppins clipping of Podmienky. Third Chromium run exposed the first-visit cookie global-font wait and a CTA polling failure despite computed 0.97 scale. Local pinned Chromium reproduced both; the repaired homepage cookie geometry passed 320/360/390/430/1440 and the 390 first-visit journey passed. Full required gates retained. Protected run 50580075162 passed the repaired 390px first-visit flow but saw failures in later Chromium scroll and desktop price-hover polling. Local pinned baseline passed; the candidate reproduced the hover timeout with the correct 1.02 scale present and later reproduced a fragment timeout with the form already at y=107.61 inside the required viewport. Revised exact 1440px journey and Slovak HOME scroll at all four widths passed locally. No product-code or thresholds changed in this follow-up.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
@@ -31,15 +31,19 @@
       {
         "reference": "Protected runtime 50577410389 and pinned Chromium first-visit reproduction",
         "decision": "Use active notice faces and sample the same visible pressed CTA from the test runner without altering feedback, its threshold, timeout or cancellation."
+      },
+      {
+        "reference": "Protected runtime 50580075162 and pinned installed Chromium computed style and fragment positions",
+        "decision": "Use the same bounded direct sampling for scroll, hover, press and first-visit fragment geometry while retaining existing rendering, access, form and cancellation assertions."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "58f89e34abdb2a86ee90292bef9bce700d1570dc1d5e2a9fbce42c0dccaa7b32",
+      "digest": "b3eb9b3424ab34763968ab286a90d86927058ae5e51ccb7757c5cf4789d4e371",
       "status": "updated",
-      "evidence": "Pinned Chromium reproduced the CI failures on the preceding candidate and passed the repaired 390px first-visit journey and all five homepage cookie widths. Hosted gates still required.",
+      "evidence": "Pinned Chromium checked exact preceding and repaired candidate. Desktop pricing CTA and first-visit hash geometry were observed at their expected values. The repaired 1440px journey and isolated Slovak HOME cookie scroll at all four widths pass. Hosted gates still required.",
       "approvedContract": "Self-hosted public fonts must not change user-facing typography, readable 320px Monty or compact review behavior.",
       "securityPreserved": true,
       "assertions": [
@@ -57,6 +61,11 @@
           "scenario": "First-visit cookie geometry and 390px mobile CTA press",
           "before": "A whole-document font wait lost the context, and page-side polling timed out while computed CTA feedback was present.",
           "after": "Require the notice’s actual fonts and sample its real pressed CTA scale with the same threshold and 3-second deadline."
+        },
+        {
+          "scenario": "HOME resize scroll, desktop price hover/press and first-visit form anchors",
+          "before": "Renderer-frame wait timed out in protected Chromium; diagnostics show the expected desktop scale and first-visit form position despite earlier timer failures.",
+          "after": "Read the same actual scrollY, CTA transform and form rectangle from the fixture, preserving the existing tolerances, deadlines and user interaction/cancellation checks."
         }
       ],
       "retained": [
