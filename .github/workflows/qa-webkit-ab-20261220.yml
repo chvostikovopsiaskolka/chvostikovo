@@ -4,6 +4,9 @@ on:
     branches: [qa/webkit-ab-20261220]
 permissions:
   contents: read
+defaults:
+  run:
+    shell: bash
 jobs:
   prepare:
     runs-on: ubuntu-24.04
@@ -12,10 +15,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: oven-sh/setup-bun@v2
       - run: |
-          test "$(git rev-parse HEAD^)" = a783e9a60ff9da8fb873b09d789f54968dab0210
-          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/qa-webkit-ab-20261220.yml
+          git merge-base --is-ancestor a783e9a60ff9da8fb873b09d789f54968dab0210 HEAD
+          test "$(git diff --name-only a783e9a60ff9da8fb873b09d789f54968dab0210 HEAD)" = .github/workflows/qa-webkit-ab-20261220.yml
           bun install --frozen-lockfile
           node scripts/restore-cori-image.mjs
           bun run build:pages
