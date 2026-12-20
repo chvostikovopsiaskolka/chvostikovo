@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "a783e9a60ff9da8fb873b09d789f54968dab0210",
-  "fingerprint": "6e4d3ae77d9c0e2917700b74e6303ad530d3e735e64f51edd6884cca1e71dc5c",
+  "fingerprint": "6a64715a45d7cea280d4198dd5f8e0867afe9d8ddab318af7ba420567e162291",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared MobileDock JSX and desktop CSS group geometry require full Chromium/WebKit coverage and form gates. Scope is desktop only; no forms, analytics, route or mobile behavior changed.",
@@ -37,16 +37,21 @@
     },
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "00f2e5b9cbd0fd4824dcc5f3f7f0c8b483b4bb0f690189b2babe89c12371e44b",
+      "digest": "b6453f37fc8689959e010d255ca4bc14040ffd97a940ae60ab2de8f701b64f46",
       "status": "updated",
       "approvedContract": "Only the desktop rail loses its catalog-index row, increases subsection text and spacing, and removes resting heading fills; preserve both product links and mobile.",
       "securityPreserved": true,
-      "evidence": "Same isolated contexts and origin-only traffic; update computed geometry and exact navigation expectations for shared home, catalog/articles, and puppy pages.",
+      "evidence": "Same isolated contexts and origin-only traffic; update computed geometry and exact navigation expectations for shared home, catalog/articles, and puppy pages. Hosted runtime 50623674085 Chromium body and WebKit independently exposed one extra HOME desktop condition still requiring the removed /produkty row.",
       "assertions": [
         {
           "scenario": "Desktop navigation hierarchy and Products links",
           "before": "Dark and pink headings at 14px subsection size, with a duplicated product-index row.",
           "after": "Plain bold headings, 15px subsection links, greater group gap; retain only the stands and targets leaf links in Products."
+        },
+        {
+          "scenario": "HOME mainMenuOrder in fresh or storage-blocked desktop session",
+          "before": "Older inline composite assertion required /produkty before stands and targets.",
+          "after": "Require the exact remaining stands-then-targets desktop order. Retain the independent exact mobile item order unchanged."
         }
       ],
       "retained": [

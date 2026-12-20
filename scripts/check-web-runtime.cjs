@@ -7490,7 +7490,7 @@ async function assertReviewCandidate(browser,engine){
                         hrefs(sidebar.querySelectorAll(':is([data-sidebar-topics],[data-sidebar-about]) a'))===
                           '/#co-je-psia-skolka|/#prva-navsteva|/#priebeh-uvodnej-navstevy|/#cennik|/#podmienky|/#preco-chvostikovo|/#o-nas|/#starostlivost|/#den-v-psej-skolke|/#priestory|/#faq'&&
                         hrefs(sidebar.querySelectorAll('ul[aria-label="Produkty"] a'))===
-                          '/produkty|/stojan-na-misky-pre-psa|/target-na-cvicenie-pre-psov';
+                          '/stojan-na-misky-pre-psa|/target-na-cvicenie-pre-psov';
                     })(),
                     certs:document.querySelectorAll('#o-nas [data-safety-certificates] img').length===2 &&
                       (() => {
