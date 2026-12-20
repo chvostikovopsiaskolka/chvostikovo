@@ -1,0 +1,123 @@
+name: QA experiment - WebKit whole versus split
+on:
+  push:
+    branches: [qa/webkit-ab-20261220]
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+      - run: |
+          test "$(git rev-parse HEAD^)" = a783e9a60ff9da8fb873b09d789f54968dab0210
+          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/qa-webkit-ab-20261220.yml
+          bun install --frozen-lockfile
+          node scripts/restore-cori-image.mjs
+          bun run build:pages
+          mkdir artifact
+          tar -cf artifact/site.tar -C dist/client .
+          (cd artifact && sha256sum site.tar > digest)
+          git rev-parse HEAD > artifact/commit
+      - uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-candidate
+          path: artifact/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+  webkit:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 42
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [whole, prefix, body]
+    env:
+      WEB_BASE_URL: http://127.0.0.1:4173
+      WEB_SITE: chvostikovo
+      WEB_RUNTIME_SCOPE: full
+      RUNTIME_ENGINE: webkit
+      NODE_PATH: /tmp/web-runtime/node_modules
+      RUNTIME_REPORT_DIR: qa-benchmark-result
+      QA_BENCH_PART: ${{ matrix.part }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: benchmark-candidate
+          path: artifact
+      - name: Install same browser and verify candidate
+        run: |
+          npm install --prefix /tmp/web-runtime --no-package-lock --no-audit --no-fund playwright@1.56.1
+          /tmp/web-runtime/node_modules/.bin/playwright install --with-deps webkit
+          test "$(cat artifact/commit)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          (cd artifact && sha256sum -c digest)
+          mkdir -p dist/client "$RUNTIME_REPORT_DIR"
+          tar -xf artifact/site.tar -C dist/client
+      - name: Run exact full test inventory
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory dist/client >/tmp/webkit-http.log 2>&1 &
+          for attempt in $(seq 1 30); do curl -fsS "$WEB_BASE_URL/" >/dev/null && break; sleep 1; done
+          curl -fsS "$WEB_BASE_URL/" >/dev/null
+          python3 - <<'PY'
+          from pathlib import Path
+          s=Path("scripts/check-web-runtime.cjs").read_text()
+          old="engineSelection !== 'chromium' || runtimeScope !== 'full'"
+          assert s.count(old)==1
+          Path("scripts/check-web-runtime.ab.cjs").write_text(s.replace(old, "engineSelection !== 'webkit' || runtimeScope !== 'full'", 1))
+          PY
+          export WEB_CHROMIUM_PART="$QA_BENCH_PART"
+          start=$SECONDS
+          node scripts/check-web-runtime.ab.cjs 2>&1 | tee "$RUNTIME_REPORT_DIR/runtime.log"
+          if [[ "$QA_BENCH_PART" != whole ]]; then
+            grep -Fx "QA_CHROMIUM_PHASE $QA_BENCH_PART PASS" "$RUNTIME_REPORT_DIR/runtime.log"
+          fi
+          node -e 'const r=require("./qa-benchmark-result/results.json"); if(r.base!==process.env.WEB_BASE_URL||!r.results.length||r.results.some(x=>x.engine!=="webkit"||x.status!=="PASS")) process.exit(1)'
+          echo "$((SECONDS-start))" > "$RUNTIME_REPORT_DIR/seconds"
+          cp artifact/commit artifact/digest "$RUNTIME_REPORT_DIR"
+          echo "$QA_BENCH_PART: $(cat "$RUNTIME_REPORT_DIR/seconds") seconds" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: benchmark-${{ matrix.part }}
+          path: qa-benchmark-result
+          retention-days: 2
+  compare:
+    needs: webkit
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: benchmark-*
+          path: evidence
+      - name: Require exact coverage and release-neutral timings
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from collections import Counter
+          from pathlib import Path
+          def job(part): return Path("evidence/benchmark-"+part)
+          for f in ["commit", "digest"]:
+            assert len({(job(p)/f).read_text() for p in ["whole","prefix","body"]}) == 1
+          def rows(part):
+            return Counter(json.dumps(x, sort_keys=True) for x in json.loads((job(part)/"results.json").read_text())["results"])
+          def checkpoints(part):
+            return Counter(l for l in (job(part)/"runtime.log").read_text().splitlines() if l.startswith("PASS "))
+          assert rows("whole") == rows("prefix")+rows("body"), "Structured check mismatch"
+          assert checkpoints("whole") == checkpoints("prefix")+checkpoints("body"), "Logged checkpoint mismatch"
+          times = {p:int((job(p)/"seconds").read_text()) for p in ["whole","prefix","body"]}
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+            print(f"WebKit: whole {times['whole']} s, prefix {times['prefix']} s, body {times['body']} s, concurrent critical browser step {max(times['prefix'],times['body'])} s. Equal coverage: {sum(rows('whole').values())} result rows, {sum(checkpoints('whole').values())} logged checkpoints. No deployment.", file=summary)
+          PY
