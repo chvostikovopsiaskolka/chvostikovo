@@ -1,92 +1,61 @@
 {
   "version": 2,
-  "base": "9dfcb0351bf225a6969b29206e4e6328978b48de",
-  "fingerprint": "01dcb2e06e496f209fbd885444ecc6828015d71e8480be024ccfa2113333d3c2",
+  "base": "a783e9a60ff9da8fb873b09d789f54968dab0210",
+  "fingerprint": "6e4d3ae77d9c0e2917700b74e6303ad530d3e735e64f51edd6884cca1e71dc5c",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared root and stylesheet affect every public route. Keep full Chromium and WebKit and form guards; no consent, form, application or tracking changes. Existing Pages build guard also requires exact font binaries and zero Google font loader origins. The first protected Chromium pass surfaced Monty 320px overflow and a compact review font-set lifecycle bug. Repair preserves original typography, excerpt handling, review card design, focus, forms, and both test thresholds. Second protected Chromium pass exposed global font-wait navigation context loss in dock and active two-dog form; explicit face readiness preserves their requirements, and a 360–430px SK grid allocation prevents real-Poppins clipping of Podmienky. Third Chromium run exposed the first-visit cookie global-font wait and a CTA polling failure despite computed 0.97 scale. Local pinned Chromium reproduced both; the repaired homepage cookie geometry passed 320/360/390/430/1440 and the 390 first-visit journey passed. Full required gates retained. Protected run 50580075162 passed the repaired 390px first-visit flow but saw failures in later Chromium scroll and desktop price-hover polling. Local pinned baseline passed; the candidate reproduced the hover timeout with the correct 1.02 scale present and later reproduced a fragment timeout with the form already at y=107.61 inside the required viewport. Revised exact 1440px journey and Slovak HOME scroll at all four widths passed locally. No product-code or thresholds changed in this follow-up.",
+  "scopeEvidence": "Shared MobileDock JSX and desktop CSS group geometry require full Chromium/WebKit coverage and form gates. Scope is desktop only; no forms, analytics, route or mobile behavior changed.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
-    "snapshotSha": "9dfcb0351bf225a6969b29206e4e6328978b48de",
+    "snapshotSha": "a783e9a60ff9da8fb873b09d789f54968dab0210",
     "route": "no_route",
-    "fallbackReason": "Reuse canonical checked Pages flow and live Google Fonts source; Hive Mind connector requires reconnect.",
+    "fallbackReason": "Canonical Bellaris #903 ordered QA workflow and live repository adapter checked through GitHub because the Hive session is unavailable.",
     "applied": [
       {
-        "reference": "Marek approval of public first-party WOFF2, preserving the existing typography",
-        "decision": "Use exact upstream stable subset bytes, descriptors, fallback and legal notices. No new font-family or mock assets."
+        "reference": "Bellaris #903 and Chvostikovo AGENTS.md; QA-SCOPE-01",
+        "decision": "Use the standard exact candidate gate; keep shared-layout fallbacks, preserve browser/form guards, and verify production commit publication."
       },
       {
-        "reference": "Public Pages release contract and existing SEO build guard",
-        "decision": "Validate all compiled route markup in the existing built artifact; visual checks on both real browser engines."
-      },
-      {
-        "reference": "Protected runtime run 50573063647 and reproduced delayed-font review case",
-        "decision": "Retain the real-font assertions; add narrow campaign speech width without reducing type and remeasure existing review excerpts upon late font readiness."
-      },
-      {
-        "reference": "Protected runtime run 50575461219 and real pinned Chromium dock fixture",
-        "decision": "Use active-surface font readiness for mobile dock and two-dog geometry, and allocate more of the existing six-slot row to the longest Slovak label without changing wording or type."
-      },
-      {
-        "reference": "Protected runtime 50577410389 and pinned Chromium first-visit reproduction",
-        "decision": "Use active notice faces and sample the same visible pressed CTA from the test runner without altering feedback, its threshold, timeout or cancellation."
-      },
-      {
-        "reference": "Protected runtime 50580075162 and pinned installed Chromium computed style and fragment positions",
-        "decision": "Use the same bounded direct sampling for scroll, hover, press and first-visit fragment geometry while retaining existing rendering, access, form and cancellation assertions."
+        "reference": "Modern Web Guidance navbar and existing shared MobileDock",
+        "decision": "Keep semantic link/disclosure elements and keyboard focus; restrict desktop styling to the existing media query without mobile DOM changes."
       }
     ]
   },
   "tests": [
     {
-      "path": "scripts/check-web-runtime.cjs",
-      "digest": "b3eb9b3424ab34763968ab286a90d86927058ae5e51ccb7757c5cf4789d4e371",
-      "status": "updated",
-      "evidence": "Pinned Chromium checked exact preceding and repaired candidate. Desktop pricing CTA and first-visit hash geometry were observed at their expected values. The repaired 1440px journey and isolated Slovak HOME cookie scroll at all four widths pass. Hosted gates still required.",
-      "approvedContract": "Self-hosted public fonts must not change user-facing typography, readable 320px Monty or compact review behavior.",
-      "securityPreserved": true,
-      "assertions": [
-        {
-          "scenario": "Responsive review layout with local fonts",
-          "before": "The recipe had a global readiness promise that can be affected by unrelated responsive content, and animation-frame polling after switching viewport sizes.",
-          "after": "Require the exact quote/action faces to resolve, and independently wait for current width and measured geometry before exactly the same geometry, controls and interaction checks."
-        },
-        {
-          "scenario": "Font-backed mobile dock and selected two-dog form",
-          "before": "A whole-document font wait is unrelated to the active geometry and lost the execution context when other fixtures were loading fonts.",
-          "after": "Require the real faces that render the visible controls in the same fixture before the existing selected state, layout, history, focus, form data and submit guards."
-        },
-        {
-          "scenario": "First-visit cookie geometry and 390px mobile CTA press",
-          "before": "A whole-document font wait lost the context, and page-side polling timed out while computed CTA feedback was present.",
-          "after": "Require the notice’s actual fonts and sample its real pressed CTA scale with the same threshold and 3-second deadline."
-        },
-        {
-          "scenario": "HOME resize scroll, desktop price hover/press and first-visit form anchors",
-          "before": "Renderer-frame wait timed out in protected Chromium; diagnostics show the expected desktop scale and first-visit form position despite earlier timer failures.",
-          "after": "Read the same actual scrollY, CTA transform and form rectangle from the fixture, preserving the existing tolerances, deadlines and user interaction/cancellation checks."
-        }
-      ],
-      "retained": [
-        "Existing 5-second geometry timeout and required quotes, dimensions, line-clamps, read-more text, focus, cookie, submit, route, and all engine coverage."
-      ],
-      "isolation": {
-        "strategy": "reset",
-        "evidence": "Resize within the same existing reduced-motion fixture, explicitly require current width and captured quote/action fonts; retain the route test’s restoration of reduced motion and viewport. Scoped locators now require actual visible form/dock faces without altering page state."
-      }
-    },
-    {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "5a4547877d0f84d2e2dd266933b08180310011e7c836edd3769e29434b790935",
       "status": "current",
-      "evidence": "Existing browser and unit regressions remain byte-identical to current base; local and legacy Pages artifacts compared for font glyph metrics, initial typography geometry, and requests. Mandatory Pages guard checks compiled local font bytes and licenses."
+      "evidence": "Ran unchanged selector and mobile dock contract successfully; shared navigation dependencies still select full."
     },
     {
       "path": "scripts/mobile-dock-contract.cjs",
       "digest": "1913b2c78fd1b000e7a1a724ec14abb2db08f7e6afb7642f4aee9ecf9e1deea6",
       "status": "current",
-      "evidence": "Existing browser and unit regressions remain byte-identical to current base; local and legacy Pages artifacts compared for font glyph metrics, initial typography geometry, and requests. Mandatory Pages guard checks compiled local font bytes and licenses."
+      "evidence": "Ran unchanged selector and mobile dock contract successfully; shared navigation dependencies still select full."
+    },
+    {
+      "path": "scripts/check-web-runtime.cjs",
+      "digest": "00f2e5b9cbd0fd4824dcc5f3f7f0c8b483b4bb0f690189b2babe89c12371e44b",
+      "status": "updated",
+      "approvedContract": "Only the desktop rail loses its catalog-index row, increases subsection text and spacing, and removes resting heading fills; preserve both product links and mobile.",
+      "securityPreserved": true,
+      "evidence": "Same isolated contexts and origin-only traffic; update computed geometry and exact navigation expectations for shared home, catalog/articles, and puppy pages.",
+      "assertions": [
+        {
+          "scenario": "Desktop navigation hierarchy and Products links",
+          "before": "Dark and pink headings at 14px subsection size, with a duplicated product-index row.",
+          "after": "Plain bold headings, 15px subsection links, greater group gap; retain only the stands and targets leaf links in Products."
+        }
+      ],
+      "retained": [
+        "Fixed sidebar, mobile dock layout and touch affordances, active states, original Puppy, small-breed popover, map, phone, SK/EN switch, visit CTA, and no external network in rendered test fixtures."
+      ],
+      "isolation": {
+        "strategy": "after-existing",
+        "evidence": "New measurements read only the already rendered sidebar in existing per-journey contexts; no new stateful setup or weakened requirements."
+      }
     }
   ]
 }
