@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "27466d17ab00e26fd0ce6cb8359ea37cb001626b",
-  "fingerprint": "a0f062157d050ae0a11423122aacf397327c5b91a48d640b0e7a142f03b196da",
+  "fingerprint": "577af8c43a88597992b2f14a7736497bbc90aef5a31b84cb44d304d8c8af00c3",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared manifest, startup CSS and theme are intentionally in full QA. Bella-only calendar and passport styles preserve booking states, consent, eligibility, no-write prevention and 44px input targets.",
@@ -386,9 +386,9 @@
     },
     {
       "path": "tests/customer-android-dock-v389-browser.cjs",
-      "digest": "26b2695a4f5f67b8e0c504f22674eaf6bf537ebfe8a7e09455d6c48b6c7c1ebf",
+      "digest": "bce878d5a59221d8bbf290d3830a27927f32e8d9b32ba8b03b4b2da889647f2a",
       "status": "updated",
-      "evidence": "Updated only approved launch color expectations and added tray tint and day inset assertions. Retain all authentication, booking and layout coverage.",
+      "evidence": "Replace old solid white splash expectation with exact approved gradient endpoints. Keep reduced-motion, staggered dots, moving paws, opacity and layout assertions as-is.",
       "approvedContract": "Marek approved consistent colored launch chrome, softer Bellin calendar plus spacing and passport visual correction.",
       "securityPreserved": true
     },
