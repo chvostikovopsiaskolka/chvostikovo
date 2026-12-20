@@ -1,24 +1,24 @@
 {
   "version": 2,
-  "base": "a783e9a60ff9da8fb873b09d789f54968dab0210",
-  "fingerprint": "6a64715a45d7cea280d4198dd5f8e0867afe9d8ddab318af7ba420567e162291",
+  "base": "d05a65a22dffdba6950d362e9a23c0d7828cf4e1",
+  "fingerprint": "1242d97deb69e27285e50d27362b8116dff9bf2249f92f982fda9fd90c18b5f3",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared MobileDock JSX and desktop CSS group geometry require full Chromium/WebKit coverage and form gates. Scope is desktop only; no forms, analytics, route or mobile behavior changed.",
+  "scopeEvidence": "Full affected browser workflow, common exact candidate, pinned engines and original assertions. A/B #50608992561 verified that the two WebKit halves cover the whole inventory.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
-    "snapshotSha": "a783e9a60ff9da8fb873b09d789f54968dab0210",
+    "snapshotSha": "2c4578553453eede52818f3430982b84e33294b3",
     "route": "no_route",
     "fallbackReason": "Canonical Bellaris #903 ordered QA workflow and live repository adapter checked through GitHub because the Hive session is unavailable.",
     "applied": [
       {
-        "reference": "Bellaris #903 and Chvostikovo AGENTS.md; QA-SCOPE-01",
-        "decision": "Use the standard exact candidate gate; keep shared-layout fallbacks, preserve browser/form guards, and verify production commit publication."
+        "reference": "Bellaris QA-SCOPE-01 and PR #903",
+        "decision": "Keep exact-candidate mandatory aggregate; partition only full local PR mode and preserve scoped/live paths."
       },
       {
-        "reference": "Modern Web Guidance navbar and existing shared MobileDock",
-        "decision": "Keep semantic link/disclosure elements and keyboard focus; restrict desktop styling to the existing media query without mobile DOM changes."
+        "reference": "Chvostíkovo exact WebKit A/B #50608992561",
+        "decision": "Use the proven prefix/body boundary. Continue to require every shard and exact artifact checks."
       }
     ]
   },
@@ -27,39 +27,34 @@
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "5a4547877d0f84d2e2dd266933b08180310011e7c836edd3769e29434b790935",
       "status": "current",
-      "evidence": "Ran unchanged selector and mobile dock contract successfully; shared navigation dependencies still select full."
+      "evidence": "Unchanged canonical affected test; required on this exact candidate in hosted validation."
     },
     {
       "path": "scripts/mobile-dock-contract.cjs",
       "digest": "1913b2c78fd1b000e7a1a724ec14abb2db08f7e6afb7642f4aee9ecf9e1deea6",
       "status": "current",
-      "evidence": "Ran unchanged selector and mobile dock contract successfully; shared navigation dependencies still select full."
+      "evidence": "Unchanged canonical affected test; required on this exact candidate in hosted validation."
     },
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "b6453f37fc8689959e010d255ca4bc14040ffd97a940ae60ab2de8f701b64f46",
+      "digest": "e2054d8e1aecddc057b5bba428f81863639ceae663a2cb77a5d2cc47e1f49db2",
       "status": "updated",
-      "approvedContract": "Only the desktop rail loses its catalog-index row, increases subsection text and spacing, and removes resting heading fills; preserve both product links and mobile.",
+      "approvedContract": "Run otherwise unchanged WebKit fixtures as two required partitions only on the exact locally served full public web PR candidate.",
       "securityPreserved": true,
-      "evidence": "Same isolated contexts and origin-only traffic; update computed geometry and exact navigation expectations for shared home, catalog/articles, and puppy pages. Hosted runtime 50623674085 Chromium body and WebKit independently exposed one extra HOME desktop condition still requiring the removed /produkty row.",
+      "evidence": "Identical fixture assertions and unchanged prefix/body boundary; prior exact A/B compared structured result and PASS checkpoint multisets (110 checkpoints).",
       "assertions": [
         {
-          "scenario": "Desktop navigation hierarchy and Products links",
-          "before": "Dark and pink headings at 14px subsection size, with a duplicated product-index row.",
-          "after": "Plain bold headings, 15px subsection links, greater group gap; retain only the stands and targets leaf links in Products."
-        },
-        {
-          "scenario": "HOME mainMenuOrder in fresh or storage-blocked desktop session",
-          "before": "Older inline composite assertion required /produkty before stands and targets.",
-          "after": "Require the exact remaining stands-then-targets desktop order. Retain the independent exact mobile item order unchanged."
+          "scenario": "Full WebKit launch on a shared exact candidate",
+          "before": "WebKit full suite is dispatched to one worker; split WebKit is rejected.",
+          "after": "WebKit prefix/body run on two required workers with independent phase proof."
         }
       ],
       "retained": [
-        "Fixed sidebar, mobile dock layout and touch affordances, active states, original Puppy, small-breed popover, map, phone, SK/EN switch, visit CTA, and no external network in rendered test fixtures."
+        "All existing WebKit and Chromium assertions; full serial mode; focused browser and live monitoring; proof and required aggregate."
       ],
       "isolation": {
-        "strategy": "after-existing",
-        "evidence": "New measurements read only the already rendered sidebar in existing per-journey contexts; no new stateful setup or weakened requirements."
+        "strategy": "fresh-context",
+        "evidence": "The existing independent worker processes, Playwright contexts, and WebKit cookie fixture's separate browser remain untouched."
       }
     }
   ]
