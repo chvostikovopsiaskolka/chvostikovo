@@ -1,24 +1,24 @@
 {
   "version": 2,
-  "base": "0ee46646efa847bd8afbbe08a6c858b582dddd68",
-  "fingerprint": "e3035ac616356d8a4d7172761d61d8521128f1984c4287ea002fbf9072153c31",
+  "base": "9dfcb0351bf225a6969b29206e4e6328978b48de",
+  "fingerprint": "69f9d3de18b89c22fbf497684207717d106002a76217f63259057a92653eee4e",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Only sitemap language annotations and their additive assertion: all 14 canonical URLs unchanged. Full + form required by current impact policy; no product HTML, form, analytics, robots or canonical change.",
+  "scopeEvidence": "Shared root and stylesheet affect every public route. Keep full Chromium and WebKit and form guards; no consent, form, application or tracking changes. Existing Pages build guard also requires exact font binaries and zero Google font loader origins.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
-    "snapshotSha": "0ee46646efa847bd8afbbe08a6c858b582dddd68",
+    "snapshotSha": "9dfcb0351bf225a6969b29206e4e6328978b48de",
     "route": "no_route",
-    "fallbackReason": "Hive Mind required reconnection; used canonical Chvostikovo deployment and SEO contracts on GitHub.",
+    "fallbackReason": "Reuse canonical checked Pages flow and live Google Fonts source; Hive Mind connector requires reconnect.",
     "applied": [
       {
-        "reference": "Google Search localized-version guidance and Chvostikovo web SEO contract",
-        "decision": "Both homepage language URLs enumerate the same self and reciprocal SK, EN and x-default set; both puppy URLs stay untouched; untranslated sitting remains standalone."
+        "reference": "Marek approval of public first-party WOFF2, preserving the existing typography",
+        "decision": "Use exact upstream stable subset bytes, descriptors, fallback and legal notices. No new font-family or mock assets."
       },
       {
-        "reference": "Existing check-seo-indexability.cjs and QA-SCOPE-01",
-        "decision": "Retain old assertions and add exact map comparison against prerender HTML, with valid baseline and three intentional negatives plus original mismatch. Preserve full and form checks."
+        "reference": "Public Pages release contract and existing SEO build guard",
+        "decision": "Validate all compiled route markup in the existing built artifact; visual checks on both real browser engines."
       }
     ]
   },
@@ -27,25 +27,19 @@
       "path": "scripts/check-web-runtime.cjs",
       "digest": "463faf71aef854e5735832d1311963a027e7a6e0da3ef5e226cc0a28c5d23dbf",
       "status": "current",
-      "evidence": "No route implementation, runtime guard, browser launcher or functional assertion changed. The full public workflow and form guard remain required."
-    },
-    {
-      "path": "scripts/run-public-web-browsers.test.cjs",
-      "digest": "6ff3619f509956104e49d1aca772cd3d6ab77c0e367c36d28a9bf0eaa3c4dfc6",
-      "status": "current",
-      "evidence": "No route implementation, runtime guard, browser launcher or functional assertion changed. The full public workflow and form guard remain required."
-    },
-    {
-      "path": "scripts/mobile-dock-contract.cjs",
-      "digest": "1913b2c78fd1b000e7a1a724ec14abb2db08f7e6afb7642f4aee9ecf9e1deea6",
-      "status": "current",
-      "evidence": "No route implementation, runtime guard, browser launcher or functional assertion changed. The full public workflow and form guard remain required."
+      "evidence": "Existing browser and unit regressions remain byte-identical to current base; local and legacy Pages artifacts compared for font glyph metrics, initial typography geometry, and requests. Mandatory Pages guard checks compiled local font bytes and licenses."
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "5a4547877d0f84d2e2dd266933b08180310011e7c836edd3769e29434b790935",
       "status": "current",
-      "evidence": "No route implementation, runtime guard, browser launcher or functional assertion changed. The full public workflow and form guard remain required."
+      "evidence": "Existing browser and unit regressions remain byte-identical to current base; local and legacy Pages artifacts compared for font glyph metrics, initial typography geometry, and requests. Mandatory Pages guard checks compiled local font bytes and licenses."
+    },
+    {
+      "path": "scripts/mobile-dock-contract.cjs",
+      "digest": "1913b2c78fd1b000e7a1a724ec14abb2db08f7e6afb7642f4aee9ecf9e1deea6",
+      "status": "current",
+      "evidence": "Existing browser and unit regressions remain byte-identical to current base; local and legacy Pages artifacts compared for font glyph metrics, initial typography geometry, and requests. Mandatory Pages guard checks compiled local font bytes and licenses."
     }
   ]
 }
