@@ -524,10 +524,15 @@ jobs:
         with:
           path: ${{ runner.temp }}/qa-customer-unit-cache
           key: qa-customer-unit-${{ steps.qa-profile-keys.outputs.head }}
-  liquid-v3-browser:
+  customer-browser-lanes:
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: [other, webkit]
     runs-on: ubuntu-latest
     env:
       LIBGL_ALWAYS_SOFTWARE: "1"
+      QA_ENGINE_LANE: ${{ matrix.lane }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -643,62 +648,71 @@ jobs:
           QA_PLAN_FILE: ${{ runner.temp }}/qa-customer-browser-plan.json
           NODE_OPTIONS: --require ${{ github.workspace }}/scripts/qa-profile-io.cjs --require ${{ github.workspace }}/scripts/qa-profile-dom.cjs
         run: |
-          node tests/customer-session-rotation-browser.cjs
-          V3_ENGINE=webkit node tests/customer-session-rotation-browser.cjs
-          node tools/build-admin-telemetry-v345.cjs
-          node tests/telemetry-browser-v345.cjs
-          node tests/customer-welcome-v403-browser.cjs
-          V3_ENGINE=webkit node tests/customer-welcome-v403-browser.cjs
-          node tests/customer-auth-v418-browser.cjs
-          V3_ENGINE=webkit node tests/customer-auth-v418-browser.cjs
-          node tests/customer-en-ui-v420-browser.cjs
-          V3_ENGINE=webkit node tests/customer-en-ui-v420-browser.cjs
-          node tests/customer-en-nav-bulletins-v422-browser.cjs
-          V3_ENGINE=webkit node tests/customer-en-nav-bulletins-v422-browser.cjs
-          node tests/customer-push-onboarding-v398-browser.cjs
-          V3_ENGINE=webkit node tests/customer-push-onboarding-v398-browser.cjs
-          node tests/customer-native-push-v426-browser.cjs
-          V3_ENGINE=webkit node tests/customer-native-push-v426-browser.cjs
-          node tests/customer-polls-pilot-v432-browser.cjs
-          V3_ENGINE=webkit node tests/customer-polls-pilot-v432-browser.cjs
-          V3_ENGINE=webkit node tests/customer-ios-menu-v426-browser.cjs
-          node tests/customer-polish-v396-browser.cjs
-          V3_ENGINE=webkit node tests/customer-polish-v396-browser.cjs
-          node tests/customer-mobile-v393-browser.cjs
-          V3_ENGINE=webkit node tests/customer-mobile-v393-browser.cjs
-          node tests/customer-weight-v415-browser.cjs
-          V3_ENGINE=webkit node tests/customer-weight-v415-browser.cjs
-          node tests/customer-vaccine-wizard-v470-browser.cjs
-          V3_ENGINE=webkit node tests/customer-vaccine-wizard-v470-browser.cjs
-          node tests/customer-passport-extras-browser.cjs
-          V3_ENGINE=webkit node tests/customer-passport-extras-browser.cjs
-          node tests/customer-passport-chip-scanner-browser.cjs
-          V3_ENGINE=webkit node tests/customer-passport-chip-scanner-browser.cjs
-          PASSPORT_PGLITE_PATH="$CODEX_PRIMARY_RUNTIME_NODE_MODULES/@electric-sql/pglite" node tests/customer-passport-single-vaccine-browser.mjs
-          PASSPORT_PGLITE_PATH="$CODEX_PRIMARY_RUNTIME_NODE_MODULES/@electric-sql/pglite" V3_ENGINE=webkit node tests/customer-passport-single-vaccine-browser.mjs
-          node tests/customer-vaccination-actions-v416-browser.cjs
-          V3_ENGINE=webkit node tests/customer-vaccination-actions-v416-browser.cjs
-          node tests/customer-proof-delete-v392-browser.cjs
-          V3_ENGINE=webkit node tests/customer-proof-delete-v392-browser.cjs
-          node tests/customer-android-dock-v389-browser.cjs
-          node tests/customer-auth-glass-v386-browser.cjs
-          V3_ENGINE=webkit node tests/customer-auth-glass-v386-browser.cjs
-          node tests/customer-scroll-optics-v389-browser.cjs
-          V3_ENGINE=webkit node tests/customer-scroll-optics-v389-browser.cjs
-          node tests/customer-reels-v385-browser.cjs
-          V3_ENGINE=webkit node tests/customer-reels-v385-browser.cjs
-          node tests/customer-liquid-browser-v364.cjs
-          node tests/customer-liquid-v3-browser.cjs
-          node tests/customer-followup-v376-browser.cjs
-          V3_ENGINE=webkit node tests/customer-followup-v376-browser.cjs
-          V3_ENGINE=webkit V3_LOW_CONTEXT=1 node tests/customer-liquid-v3-browser.cjs
-          node tests/customer-inbox-browser-v363.cjs
-          node tests/customer-guide-browser-v358.cjs
-          V3_ENGINE=webkit node tests/customer-guide-browser-v358.cjs
-          node tests/customer-bella-pilot-v450-browser.cjs
-          V3_ENGINE=webkit node tests/customer-bella-pilot-v450-browser.cjs
+          mkdir -p "$QA_PROFILE_DIR"
+          qa_lane() {
+            local lane="$1" ordinal="$2"
+            shift 2
+            if [[ "$QA_ENGINE_LANE" == "$lane" ]]; then
+              "$@"
+              echo "$ordinal" >> "$QA_PROFILE_DIR/passed"
+            fi
+          }
+          qa_lane other 1 node tests/customer-session-rotation-browser.cjs
+          qa_lane webkit 2 env V3_ENGINE=webkit node tests/customer-session-rotation-browser.cjs
+          qa_lane other 3 node tools/build-admin-telemetry-v345.cjs
+          qa_lane other 4 node tests/telemetry-browser-v345.cjs
+          qa_lane other 5 node tests/customer-welcome-v403-browser.cjs
+          qa_lane webkit 6 env V3_ENGINE=webkit node tests/customer-welcome-v403-browser.cjs
+          qa_lane other 7 node tests/customer-auth-v418-browser.cjs
+          qa_lane webkit 8 env V3_ENGINE=webkit node tests/customer-auth-v418-browser.cjs
+          qa_lane other 9 node tests/customer-en-ui-v420-browser.cjs
+          qa_lane webkit 10 env V3_ENGINE=webkit node tests/customer-en-ui-v420-browser.cjs
+          qa_lane other 11 node tests/customer-en-nav-bulletins-v422-browser.cjs
+          qa_lane webkit 12 env V3_ENGINE=webkit node tests/customer-en-nav-bulletins-v422-browser.cjs
+          qa_lane other 13 node tests/customer-push-onboarding-v398-browser.cjs
+          qa_lane webkit 14 env V3_ENGINE=webkit node tests/customer-push-onboarding-v398-browser.cjs
+          qa_lane other 15 node tests/customer-native-push-v426-browser.cjs
+          qa_lane webkit 16 env V3_ENGINE=webkit node tests/customer-native-push-v426-browser.cjs
+          qa_lane other 17 node tests/customer-polls-pilot-v432-browser.cjs
+          qa_lane webkit 18 env V3_ENGINE=webkit node tests/customer-polls-pilot-v432-browser.cjs
+          qa_lane webkit 19 env V3_ENGINE=webkit node tests/customer-ios-menu-v426-browser.cjs
+          qa_lane other 20 node tests/customer-polish-v396-browser.cjs
+          qa_lane webkit 21 env V3_ENGINE=webkit node tests/customer-polish-v396-browser.cjs
+          qa_lane other 22 node tests/customer-mobile-v393-browser.cjs
+          qa_lane webkit 23 env V3_ENGINE=webkit node tests/customer-mobile-v393-browser.cjs
+          qa_lane other 24 node tests/customer-weight-v415-browser.cjs
+          qa_lane webkit 25 env V3_ENGINE=webkit node tests/customer-weight-v415-browser.cjs
+          qa_lane other 26 node tests/customer-vaccine-wizard-v470-browser.cjs
+          qa_lane webkit 27 env V3_ENGINE=webkit node tests/customer-vaccine-wizard-v470-browser.cjs
+          qa_lane other 28 node tests/customer-passport-extras-browser.cjs
+          qa_lane webkit 29 env V3_ENGINE=webkit node tests/customer-passport-extras-browser.cjs
+          qa_lane other 30 node tests/customer-passport-chip-scanner-browser.cjs
+          qa_lane webkit 31 env V3_ENGINE=webkit node tests/customer-passport-chip-scanner-browser.cjs
+          qa_lane other 32 env PASSPORT_PGLITE_PATH="$CODEX_PRIMARY_RUNTIME_NODE_MODULES/@electric-sql/pglite" node tests/customer-passport-single-vaccine-browser.mjs
+          qa_lane webkit 33 env PASSPORT_PGLITE_PATH="$CODEX_PRIMARY_RUNTIME_NODE_MODULES/@electric-sql/pglite" V3_ENGINE=webkit node tests/customer-passport-single-vaccine-browser.mjs
+          qa_lane other 34 node tests/customer-vaccination-actions-v416-browser.cjs
+          qa_lane webkit 35 env V3_ENGINE=webkit node tests/customer-vaccination-actions-v416-browser.cjs
+          qa_lane other 36 node tests/customer-proof-delete-v392-browser.cjs
+          qa_lane webkit 37 env V3_ENGINE=webkit node tests/customer-proof-delete-v392-browser.cjs
+          qa_lane other 38 node tests/customer-android-dock-v389-browser.cjs
+          qa_lane other 39 node tests/customer-auth-glass-v386-browser.cjs
+          qa_lane webkit 40 env V3_ENGINE=webkit node tests/customer-auth-glass-v386-browser.cjs
+          qa_lane other 41 node tests/customer-scroll-optics-v389-browser.cjs
+          qa_lane webkit 42 env V3_ENGINE=webkit node tests/customer-scroll-optics-v389-browser.cjs
+          qa_lane other 43 node tests/customer-reels-v385-browser.cjs
+          qa_lane webkit 44 env V3_ENGINE=webkit node tests/customer-reels-v385-browser.cjs
+          qa_lane other 45 node tests/customer-liquid-browser-v364.cjs
+          qa_lane other 46 node tests/customer-liquid-v3-browser.cjs
+          qa_lane other 47 node tests/customer-followup-v376-browser.cjs
+          qa_lane webkit 48 env V3_ENGINE=webkit node tests/customer-followup-v376-browser.cjs
+          qa_lane webkit 49 env V3_ENGINE=webkit V3_LOW_CONTEXT=1 node tests/customer-liquid-v3-browser.cjs
+          qa_lane other 50 node tests/customer-inbox-browser-v363.cjs
+          qa_lane other 51 node tests/customer-guide-browser-v358.cjs
+          qa_lane webkit 52 env V3_ENGINE=webkit node tests/customer-guide-browser-v358.cjs
+          qa_lane other 53 node tests/customer-bella-pilot-v450-browser.cjs
+          qa_lane webkit 54 env V3_ENGINE=webkit node tests/customer-bella-pilot-v450-browser.cjs
       - name: Run only proven affected product regressions
-        if: steps.impact.outputs.scope == 'scoped'
+        if: steps.impact.outputs.scope == 'scoped' && matrix.lane == 'other'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           HEAD_SHA: ${{ github.sha }}
@@ -708,6 +722,109 @@ jobs:
           QA_PLAN_FILE: ${{ runner.temp }}/qa-customer-browser-plan.json
           NODE_OPTIONS: --require ${{ github.workspace }}/scripts/qa-profile-io.cjs --require ${{ github.workspace }}/scripts/qa-profile-dom.cjs
         run: node tools/customer-ci-impact.cjs --run browser "$QA_PLAN_FILE"
+      - name: Record lane proof
+        env:
+          QA_SCOPE: ${{ steps.impact.outputs.scope }}
+          QA_HEAD_KEY: ${{ steps.qa-profile-keys.outputs.head }}
+        run: |
+          evidence="$RUNNER_TEMP/qa-customer-browser-observations"
+          mkdir -p "$evidence"
+          printf '%s\n' "$QA_SCOPE" > "$evidence/scope"
+          printf '%s\n' "$QA_HEAD_KEY" > "$evidence/key"
+          git rev-parse HEAD > "$evidence/candidate"
+          if [[ -f "$RUNNER_TEMP/qa-customer-browser-plan.json" ]]; then
+            cp "$RUNNER_TEMP/qa-customer-browser-plan.json" "$evidence/plan.json"
+          fi
+          if [[ "$QA_SCOPE" == scoped && "$QA_ENGINE_LANE" == other ]]; then
+            cp "$RUNNER_TEMP/qa-customer-browser-cache/evidence.json" "$evidence/previous.json"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: customer-browser-lane-${{ matrix.lane }}
+          path: ${{ runner.temp }}/qa-customer-browser-observations
+          if-no-files-found: error
+          retention-days: 2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: liquid-v3-browser-evidence-${{ matrix.lane }}
+          path: |
+            /tmp/chvo-v403-auth/
+            /tmp/chvo-v392-proof/
+            /tmp/chvo-v389-screenshots/
+            /tmp/chvo-v386-auth/
+            /tmp/chvo-v385-screenshots/
+            /tmp/chvo-v3-screenshots/
+            /tmp/chvo-v376-screenshots/
+  liquid-v3-browser:
+    needs: customer-browser-lanes
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require both browser lanes to succeed
+        env:
+          RESULT: ${{ needs.customer-browser-lanes.result }}
+        run: test "$RESULT" = success
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Reuse pinned QA parser
+        uses: actions/cache@v4
+        id: qa-parser-cache
+        with:
+          path: ${{ runner.temp }}/qa-parser/node_modules
+          key: qa-parser-5.8.3-${{ runner.os }}-${{ runner.arch }}
+      - name: Install QA parser only on cache miss
+        if: steps.qa-parser-cache.outputs.cache-hit != 'true'
+        run: npm install --prefix "$RUNNER_TEMP/qa-parser" --no-save --no-package-lock --ignore-scripts --no-audit --no-fund typescript@5.8.3
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: customer-browser-lane-*
+          path: ${{ runner.temp }}/customer-browser-lanes
+      - name: Verify exact candidate coverage and combine observations
+        id: qa-profile-keys
+        env:
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          lanes="$RUNNER_TEMP/customer-browser-lanes"
+          a="$lanes/customer-browser-lane-other"
+          b="$lanes/customer-browser-lane-webkit"
+          for lane in "$a" "$b"; do
+            test "$(cat "$lane/candidate")" = "$HEAD_SHA"
+          done
+          cmp "$a/scope" "$b/scope"
+          cmp "$a/key" "$b/key"
+          scope="$(cat "$a/scope")"
+          if [[ "$scope" == full ]]; then
+            diff -u <(seq 1 54) <(cat "$a/passed" "$b/passed" | sort -n)
+          elif [[ "$scope" == scoped ]]; then
+            cmp "$a/plan.json" "$b/plan.json"
+            test -f "$a/previous.json"
+          else
+            echo "Unexpected browser coverage scope: $scope" >&2
+            exit 1
+          fi
+          if [[ -f "$a/plan.json" ]]; then
+            cp "$a/plan.json" "$RUNNER_TEMP/qa-customer-browser-plan.json"
+          fi
+          profiles="$RUNNER_TEMP/qa-customer-browser-observations"
+          mkdir -p "$profiles/io" "$profiles/dom" "$RUNNER_TEMP/qa-customer-browser-cache"
+          if [[ -f "$a/previous.json" ]]; then
+            cp "$a/previous.json" "$RUNNER_TEMP/qa-customer-browser-cache/evidence.json"
+          fi
+          for lane in "$a" "$b"; do
+            for kind in io dom; do
+              for observation in "$lane/$kind/"*.json; do
+                [[ -f "$observation" ]] || continue
+                cp "$observation" "$profiles/$kind/$(basename "$lane")-$(basename "$observation")"
+              done
+            done
+          done
+          printf 'head=%s\n' "$(cat "$a/key")" >> "$GITHUB_OUTPUT"
+          echo "Browser coverage: $scope; both lanes verified on $HEAD_SHA" >> "$GITHUB_STEP_SUMMARY"
       - name: Refresh bounded dependency observations after successful tests
         id: qa-profile
         if: success() && steps.qa-profile-keys.outputs.head != 'unavailable'
@@ -734,15 +851,3 @@ jobs:
         with:
           path: ${{ runner.temp }}/qa-customer-browser-cache
           key: qa-customer-browser-${{ steps.qa-profile-keys.outputs.head }}
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: liquid-v3-browser-evidence
-          path: |
-            /tmp/chvo-v403-auth/
-            /tmp/chvo-v392-proof/
-            /tmp/chvo-v389-screenshots/
-            /tmp/chvo-v386-auth/
-            /tmp/chvo-v385-screenshots/
-            /tmp/chvo-v3-screenshots/
-            /tmp/chvo-v376-screenshots/
