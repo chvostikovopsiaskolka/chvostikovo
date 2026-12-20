@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "d05a65a22dffdba6950d362e9a23c0d7828cf4e1",
-  "fingerprint": "1242d97deb69e27285e50d27362b8116dff9bf2249f92f982fda9fd90c18b5f3",
+  "fingerprint": "a37416d190ef582a4c3596acde0328e1d2cf5c656044907ec547b07de3b33bbc",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Full affected browser workflow, common exact candidate, pinned engines and original assertions. A/B #50608992561 verified that the two WebKit halves cover the whole inventory.",
@@ -55,6 +55,28 @@
       "isolation": {
         "strategy": "fresh-context",
         "evidence": "The existing independent worker processes, Playwright contexts, and WebKit cookie fixture's separate browser remain untouched."
+      }
+    },
+    {
+      "path": "scripts/run-public-web-browsers.test.cjs",
+      "digest": "c8700eb32909928755de5881358ed47b3260af6a17bf3edb91f3199a4928d562",
+      "status": "updated",
+      "approvedContract": "Require explicit prefix and body shards for both engines and engine-specific completion markers.",
+      "securityPreserved": true,
+      "evidence": "Hosted run 50662113745 showed the stale webkit-whole assertion. The rewritten exact matrix check requires four distinct shards and enforces both phase markers.",
+      "assertions": [
+        {
+          "scenario": "Full release matrix",
+          "before": "Exact three-job inventory required Chromium prefix/body and one whole WebKit worker.",
+          "after": "Exact four-job inventory now requires Chromium and WebKit prefix/body; marker must be present for each phase."
+        }
+      ],
+      "retained": [
+        "Exact candidate commit and archive digest, mandatory paired proof, serial launcher, no ignored errors, required aggregate and all nine failure cases."
+      ],
+      "isolation": {
+        "strategy": "not-stateful",
+        "evidence": "Workflow text contract plus independent Bash subprocesses for aggregate cases."
       }
     }
   ]

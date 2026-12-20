@@ -51,16 +51,16 @@ test('candidate contact preflight is required before either browser mode', () =>
   assert.doesNotMatch(serial, /continue-on-error|WEB_RUNTIME_SCOPE:/);
 });
 
-test('full candidate binds exact checkout and archive to two Chromium parts and full WebKit', () => {
+test('full candidate binds exact checkout and archive to two required parts for each engine', () => {
   const partition = workflow.split(/^  partition:\n/m)[1].split(/^  runtime:\n/m)[0];
   assert.match(partition, /needs: prepare[\s\S]*if: needs.prepare.outputs.mode == 'split'/);
   assert.deepEqual([...partition.matchAll(/phase: ([a-z-]+), engine: ([a-z]+), part: ([a-z]+)/g)].map(x => x.slice(1)), [
-    ['chromium-prefix', 'chromium', 'prefix'], ['chromium-body', 'chromium', 'body'], ['webkit-whole', 'webkit', 'whole']
+    ['chromium-prefix', 'chromium', 'prefix'], ['chromium-body', 'chromium', 'body'], ['webkit-prefix', 'webkit', 'prefix'], ['webkit-body', 'webkit', 'body']
   ]);
   assert.match(partition, /needs.prepare.outputs.artifact/);
   assert.match(partition, /needs.prepare.outputs.digest/);
   assert.match(partition, /git rev-parse HEAD[\s\S]*runtime-candidate\/commit[\s\S]*sha256sum -c/);
-  assert.match(partition, /shell: bash[\s\S]*QA_CHROMIUM_PHASE[\s\S]*results.json/);
+  assert.match(partition, /shell: bash[\s\S]*QA_CHROMIUM_PHASE[\s\S]*QA_WEBKIT_PHASE[\s\S]*grep -Fx "\$marker \$WEB_RUNTIME_PART PASS"[\s\S]*results.json/);
   assert.match(partition, /scripts\/public-web-impact.cjs[\s\S]*scripts\/check-web-runtime.cjs[\s\S]*WEB_RUNTIME_SCOPE=reviews bash scripts\/run-public-web-browsers.sh/);
   assert.doesNotMatch(partition, /continue-on-error|\|\| true/);
 });
