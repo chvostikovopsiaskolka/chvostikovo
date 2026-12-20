@@ -441,14 +441,12 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
           {subpage ? <details className="chv-sidebar-fold">
             <summary className="chv-sidebar-branch">{english ? "Products" : "Produkty"}</summary>
             <ul className="chv-sidebar-links">
-              <li><a href="/produkty">{english ? "View products (SK)" : "Všetky produkty"}</a></li>
               {sidebarProducts.map(({href,label},i) => <li key={href}><a href={href}>{english ? ["Bowl stands (SK)","Training targets (SK)"][i] : label}</a></li>)}
             </ul>
           </details> : !english && <>
             {groupedHome ? <h2 className="chv-sidebar-group" id="chv-sidebar-products">Produkty</h2> :
               <a className="chv-sidebar-branch" href="/produkty" onClick={event => go(event, "/produkty")}>Produkty</a>}
             <ul className="chv-sidebar-links" aria-label="Produkty">
-              {groupedHome && <li><a href="/produkty" onClick={event => go(event, "/produkty")}>Všetky produkty</a></li>}
               {sidebarProducts.map(({href,label}) => <li key={href}><a href={href} onClick={event => go(event, href)}>{label}</a></li>)}
             </ul>
           </>}

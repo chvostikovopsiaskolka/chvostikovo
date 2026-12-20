@@ -2902,7 +2902,8 @@ async function assertSharedContentNavigation(browser,engine) {
       await sidebar.waitFor({state:'visible'});
       if(await dock.isVisible()||await sidebar.locator('h2.chv-sidebar-group').count()!==3||
          await sidebar.locator('[data-sidebar-puppy]').getAttribute('href')!=='/psia-skolka-pre-steniatka/'||
-         await sidebar.locator('a[href="/produkty"]').count()!==1)
+         await sidebar.locator('a[href="/produkty"]').count()!==0||
+         (await sidebar.locator('ul[aria-label="Produkty"] a').evaluateAll(links=>links.map(a=>a.getAttribute('href')))).join('|')!=='/stojan-na-misky-pre-psa|/target-na-cvicenie-pre-psov')
         throw new Error('Public content route still has different desktop groups '+route);
     }
     console.log('PASS '+engine+' shared mobile dock and desktop sidebar on all product/article pages');
@@ -3820,16 +3821,17 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
         const products=nav.querySelector('#chv-sidebar-products').getBoundingClientRect();
         const headers=[...nav.querySelectorAll('h2.chv-sidebar-group')];
         const backgrounds=headers.length===3&&headers.map(h=>h.textContent).join('|')==='Psia škôlka|Spoznajte nás|Produkty'&&
-          [...headers,puppy,nav.querySelector('[data-sidebar-mini]')].every(el=>getComputedStyle(el).backgroundColor==='rgb(244, 220, 233)')&&
+          [...headers,puppy,nav.querySelector('[data-sidebar-mini]')].every(el=>getComputedStyle(el).backgroundColor==='rgba(0, 0, 0, 0)'&&Number(getComputedStyle(el).fontWeight)>=800)&&
+          headers[1].getBoundingClientRect().top-list.bottom>=9&&
           headers.every(h=>!h.matches('a,button,[tabindex],[aria-current]')&&!h.querySelector('a,button'));
         return getComputedStyle(nav).position==='fixed'&&r.left===0&&r.top===0&&r.bottom===innerHeight&&
           nav.matches('[aria-label="Hlavná navigácia"]')&&nav.firstElementChild===button&&b.height>=44&&
           button.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))&&
           nav.querySelectorAll('[data-sidebar-puppy]').length===1&&puppy?.getAttribute('href')==='/psia-skolka-pre-steniatka/'&&puppy.parentElement===nav.querySelector('.chv-sidebar-scroll')&&
           topics[0]?.textContent==='Čo je psia škôlka?'&&topics[1]?.textContent==='Ako prihlásiť psíka'&&
-          [...nav.querySelectorAll('ul[aria-label="Produkty"] a')].map(e=>e.getAttribute('href')).join('|')==='/produkty|/stojan-na-misky-pre-psa|/target-na-cvicenie-pre-psov'&&
+          [...nav.querySelectorAll('ul[aria-label="Produkty"] a')].map(e=>e.getAttribute('href')).join('|')==='/stojan-na-misky-pre-psa|/target-na-cvicenie-pre-psov'&&
           lang.height<=36&&phone?.getAttribute('href')==='tel:+421951069395'&&
-          getComputedStyle(button).backgroundColor==='rgba(85, 32, 63, 0.7)'&&getComputedStyle(button).color==='rgb(255, 255, 255)'&&getComputedStyle(nav).backgroundColor==='rgb(255, 243, 229)'&&getComputedStyle(topics[0]).color==='rgb(85, 32, 63)'&&parseFloat(getComputedStyle(topics[0]).fontSize)===14&&backgrounds&&nav.querySelectorAll('[data-sidebar-key]').length===2&&nav.querySelector('.chv-sidebar-scroll').scrollHeight<=nav.querySelector('.chv-sidebar-scroll').clientHeight+1&&
+          getComputedStyle(button).backgroundColor==='rgba(85, 32, 63, 0.7)'&&getComputedStyle(button).color==='rgb(255, 255, 255)'&&getComputedStyle(nav).backgroundColor==='rgb(255, 243, 229)'&&getComputedStyle(topics[0]).color==='rgb(85, 32, 63)'&&parseFloat(getComputedStyle(topics[0]).fontSize)===15&&topics[0].getBoundingClientRect().height>=25&&backgrounds&&nav.querySelectorAll('[data-sidebar-key]').length===2&&nav.querySelector('.chv-sidebar-scroll').scrollHeight<=nav.querySelector('.chv-sidebar-scroll').clientHeight+1&&
           getComputedStyle(nav).backgroundImage.startsWith('linear-gradient(')&&mini.top-list.bottom>=8&&products.top-mini.bottom>=8&&
           map?.textContent.trim()==='Poľská 6, Košice'&&map.getAttribute('href')==='https://maps.app.goo.gl/xRzZ8fC3fT8MCzeM7?g_st=ic'&&
           phone.getBoundingClientRect().bottom<=map.getBoundingClientRect().top+1&&map.getBoundingClientRect().bottom<=logo.getBoundingClientRect().top+1;
@@ -7092,6 +7094,8 @@ async function assertReviewCandidate(browser,engine){
             await page.waitForFunction(()=>{const a=document.querySelector('.footer-bellaris-liquid'),b=document.querySelector('[data-aria-guide] [data-aria-message]'),c=document.querySelector('[data-aria-chat-trigger]');if(!a||!b||!c)return false;const r=a.getBoundingClientRect();return r.top>=0&&r.bottom<=Math.min(b.getBoundingClientRect().top,c.getBoundingClientRect().top)-8&&a.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));},{},{timeout:5000});
             await page.evaluate(()=>window.scrollTo(0,0));
             if(await page.locator('[data-puppy-landing] > header:visible').count() || !await page.locator('[data-puppy-landing] [data-home-sidebar] [data-subpage-sections]').isVisible())throw new Error('Puppy must use the shared desktop sidebar, not the old header');
+            const productLinks=page.locator('[data-puppy-landing] [data-home-sidebar] .chv-sidebar-fold:last-child a');
+            if((await productLinks.evaluateAll(links=>links.map(a=>a.getAttribute('href')))).join('|')!=='/stojan-na-misky-pre-psa|/target-na-cvicenie-pre-psov')throw new Error('Puppy desktop Products must retain stands and targets without a catalog row');
             await assertPuppyHeroFlow(page);
             await page.setViewportSize({ width: 320, height: 640 });
             const shortButton=page.locator('#aria-puppy-check [data-aria-puppy-step="age"] button').first();
@@ -7486,7 +7490,7 @@ async function assertReviewCandidate(browser,engine){
                         hrefs(sidebar.querySelectorAll(':is([data-sidebar-topics],[data-sidebar-about]) a'))===
                           '/#co-je-psia-skolka|/#prva-navsteva|/#priebeh-uvodnej-navstevy|/#cennik|/#podmienky|/#preco-chvostikovo|/#o-nas|/#starostlivost|/#den-v-psej-skolke|/#priestory|/#faq'&&
                         hrefs(sidebar.querySelectorAll('ul[aria-label="Produkty"] a'))===
-                          '/produkty|/stojan-na-misky-pre-psa|/target-na-cvicenie-pre-psov';
+                          '/stojan-na-misky-pre-psa|/target-na-cvicenie-pre-psov';
                     })(),
                     certs:document.querySelectorAll('#o-nas [data-safety-certificates] img').length===2 &&
                       (() => {
