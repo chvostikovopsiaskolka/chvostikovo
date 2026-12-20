@@ -6,12 +6,35 @@ const fixture=require('./liquid-v3-fixture.cjs');
  const browser=await type.launch(type===chromium?{executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']}:{});
  try{
   for(const width of process.env.AUTH_TEST_WIDTH?[Number(process.env.AUTH_TEST_WIDTH)]:[320,360,390,430,844,1280]){
-   const {page,context,errors}=await fixture(browser,1,width,type.name());
+   const outboundFont=[],localFont=[];
+   const {page,context,errors}=await fixture(browser,1,width,type.name(),'',{beforeNavigate:page=>{
+     page.on('request',req=>{
+       const u=new URL(req.url());
+       if(/(^|\.)(?:googleapis|gstatic)\.com$/i.test(u.hostname)&&/font/.test(u.hostname))outboundFont.push(req.url());
+       if(u.pathname==='/portal-auth-plus-jakarta.woff2')localFont.push(req.url());
+     });
+   }});
    assert.equal(await page.locator('#authView').getAttribute('data-auth-mode'),'login','cold unauthenticated startup opens login');
    await page.evaluate(()=>{state.session=null;showAuth('login');loading(false)});
    for(const selector of ['.auth-aria-login-v554','#authSloganV554','#loginForm','#authWelcomeBrandV403','#authAccountSwitchV403'])assert(await page.locator(selector).isVisible(),selector);
    assert.equal(await page.locator('#authWelcomeBrandV403 img').count(),1,'one full original brand mark');
    assert(!await page.locator('#signupForm').isVisible());
+   if(width===390){
+     const result=await page.evaluate(async()=>{
+       const copy='ÁäČďÉÍĽĺŇÓôŔŠťÚÝŽ € Škôlka',c=document.createElement('canvas').getContext('2d');
+       const widths=[];
+       for(const weight of [200,800]){
+         const spec=weight+' 28px ChvoAuthJakarta';
+         const faces=await document.fonts.load(spec,copy);
+         if(!faces.some(face=>face.status==='loaded'&&face.weight==='200 800'))return null;
+         c.font=spec;widths.push(c.measureText(copy).width);
+       }
+       return widths;
+     });
+     assert(result&&Math.abs(result[0]-result[1])>1,'the browser loads the real local range, not a single static 800 face');
+     assert(localFont.length>0&&localFont.every(url=>url.startsWith('https://inbox.fixture/')),'the portal loads the local WOFF2');
+     assert.deepEqual(outboundFont,[],'no Google Fonts request on customer login');
+   }
    assert.equal(await page.evaluate(()=>__calls.filter(u=>u.includes('/auth/v1/')).length),0,'auth view makes no authentication request');
    const loginButton=page.locator('#showLogin'),signupButton=page.locator('#showSignup');
    assert((await loginButton.boundingBox()).width>(await signupButton.boundingBox()).width);
@@ -135,7 +158,7 @@ const fixture=require('./liquid-v3-fixture.cjs');
     const callbackContext=await browser.newContext({serviceWorkers:'block'});
     try{
       const callback=await callbackContext.newPage();
-      const contentTypes={'/email-confirmed.html':'text/html','/email-confirmed.js':'text/javascript','/styles.css':'text/css','/customer-auth-v554.css':'text/css','/email-logo-800-v1.png':'image/png','/bella-passport-jakarta.ttf':'font/ttf'};
+      const contentTypes={'/email-confirmed.html':'text/html','/email-confirmed.js':'text/javascript','/styles.css':'text/css','/customer-auth-v554.css':'text/css','/email-logo-800-v1.png':'image/png','/portal-auth-plus-jakarta.woff2':'font/woff2'};
       await callback.route('**/*',async route=>{
         const url=new URL(route.request().url());
         if(url.origin==='https://inbox.fixture'&&Object.hasOwn(contentTypes,url.pathname)){
@@ -151,6 +174,7 @@ const fixture=require('./liquid-v3-fixture.cjs');
         await callback.goto('https://inbox.fixture/email-confirmed.html?lang='+locale+'#type=signup&access_token=synthetic-fixture');
         await callback.waitForFunction(locale=>document.getElementById('confirmationTitle')?.textContent===(locale==='sk'?'Váš e-mail je potvrdený':'Your email is verified'),locale);
         assert(await callback.locator('.email-confirmation-card .auth-email-logo-v554').isVisible());
+        assert(await callback.evaluate(async()=>document.fonts.load('800 28px ChvoAuthJakarta','Potvrdený €').then(faces=>faces.some(face=>face.status==='loaded'))),'email callback uses the same local family');
         assert.match(await callback.locator('#confirmationMessage').textContent(),locale==='sk'?/Vráťte sa do aplikácie/:/Return to Chvostíkovo/);
         const metrics=await callback.locator('.email-confirmation-card').evaluate(el=>{
           const title=el.querySelector('h1'),message=el.querySelector('#confirmationMessage');
