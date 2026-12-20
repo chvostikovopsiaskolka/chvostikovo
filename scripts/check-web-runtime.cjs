@@ -426,7 +426,7 @@ async function assertSlimCookieFirstVisit(browser,engine) {
       await notice.waitFor({state:'visible'});
       for(const width of [320,360,390,430,1440]){
         await page.setViewportSize({width,height:width>=1024?900:844});
-        await page.evaluate(()=>document.fonts.ready);
+        await waitForFixtureFonts(notice,'h2, p, button, a');
         await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
         await assertCookieBrandSurface(page);
         if(!route.startsWith('/en/')){
@@ -1671,10 +1671,14 @@ async function assertFirstVisitJourney(browser, engine) {
           await page.emulateMedia({reducedMotion:'no-preference'});
           try{
             await primary.dispatchEvent('pointerdown',gesture);
-            await page.waitForFunction(()=>{
-              const el=document.querySelector('#top .hero-cta-primary[data-cta-touch-pressed]');
-              return !!el&&new DOMMatrixReadOnly(getComputedStyle(el).transform).a<.985;
-            },null,{timeout:3000});
+            const deadline=Date.now()+3000;
+            let animated=false;
+            do {
+              animated=await primary.evaluate(el=>el.hasAttribute('data-cta-touch-pressed')&&
+                new DOMMatrixReadOnly(getComputedStyle(el).transform).a<.985);
+              if(!animated)await new Promise(resolve=>setTimeout(resolve,50));
+            }while(!animated&&Date.now()<deadline);
+            if(!animated)throw Error('Mobile HOME CTA did not show animated touch press feedback');
           }finally{
             await primary.dispatchEvent('pointercancel',gesture);
             await page.emulateMedia({reducedMotion:'reduce'});
