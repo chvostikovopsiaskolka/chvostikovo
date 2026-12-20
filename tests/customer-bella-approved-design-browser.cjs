@@ -212,12 +212,13 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const sameVaccineBlock=await tr('#bellaOverviewVaccines').elementHandle();
  await page.evaluate(()=>{state.data.vaccinations.push({dog_id:1,vaccination_type:'lepto_l4',valid_until:vaccineDateAddV470(bratislavaToday(),15)});renderAll();});
  await visible('#overviewVaccine-lepto_l4');
- assert.equal(await orderWithVaccines(),true,'D15 does not reorder the rail');
+ assert.equal(await orderWithVaccines(),true,'D15 does not move the section');
+ assert.equal((await overviewTypes())[0],'lepto_l4','earliest confirmed date first');
  await page.evaluate(()=>{state.data.vaccinations.pop();renderAll();});
 
  await page.evaluate(()=>{state.data.vaccinations.push({dog_id:1,vaccination_type:'lepto_l4',valid_until:vaccineDateAddV470(bratislavaToday(),14)});renderAll();});
  await visible('#overviewVaccine-lepto_l4');
- assert.deepEqual(await overviewTypes(),['rabies','infectious','lepto_l4','kennel_cough']);
+ assert.deepEqual(await overviewTypes(),['lepto_l4','rabies','infectious','kennel_cough']);
  assert.equal(await tr('#overviewVaccine-infectious').getAttribute('data-status'),'valid');
  assert.equal(await tr('#overviewVaccine-lepto_l4').getAttribute('data-status'),'soon');
  assert.equal(await orderWithVaccines(),true,'D14 does not raise the section');
@@ -233,6 +234,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
      state.data.vaccinations.find(row=>row.dog_id===1&&row.vaccination_type==='infectious').valid_until=vaccineDateAddV470(bratislavaToday(),delta);
      renderAll();
    },delta);
+   assert.equal((await overviewTypes())[0],'infectious');
    assert.equal(await tr('#overviewVaccine-infectious .passport-vaccine-cta').textContent(),status);
    await checkCareOutline(tr('#overviewVaccine-infectious'),delta>14);
  }
@@ -382,6 +384,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await tr('#supportChatTitleV52').innerText(),'Aria z Chvostíkova');
  assert.equal(await tr('#customerMessagesV363>span:not(.customer-inbox-count-v363)').evaluate(el=>getComputedStyle(el,'::after').content),'none');
  const composer=tr('#supportMessageBodyV52'),sendArrow=tr('#supportMessageSend');
+ assert(await tr('.bottom-nav').isHidden());
+ assert.equal(await tr('#supportChatModalV52 input:visible,#supportChatModalV52 textarea:visible').count(),1);
  const emptyWidth=(await composer.boundingBox()).width;
  assert(await sendArrow.isHidden());
  await composer.fill('R');
@@ -399,7 +403,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    await page.evaluate(()=>{Object.defineProperty(visualViewport,'height',{configurable:true,value:innerHeight-270});visualViewport.dispatchEvent(new Event('resize'));});
    assert(await tr('.bottom-nav').isHidden());
    await page.evaluate(()=>{delete visualViewport.height;visualViewport.dispatchEvent(new Event('resize'));});
-   assert(await tr('.bottom-nav').isVisible());
+   assert(await tr('.bottom-nav').isHidden());
  }
  assert.match(await tr('#supportChatStaffAvatarV180 img').getAttribute('src'),/customer-aria-welcome-v478/);
  assert.equal(await tr('#supportChatCallV182').isVisible(),false);
@@ -1539,8 +1543,10 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    await visible('#supportChatModalV52');
    assert.deepEqual(await activeTone('#customerMessagesV363'),overviewTone,theme+' active dock colour');
    assert.deepEqual(await activeDock(),['customerMessagesV363']);
-   await tr('#navBooking').click();
+   assert(await tr('.bottom-nav').isHidden());
+   await tr('#supportChatCloseV52').click();
    await tr('#supportChatModalV52').waitFor({state:'hidden',timeout:4500});
+   assert(await tr('.bottom-nav').isVisible());
    assert.deepEqual(await activeDock(),['navBooking']);
  }
  await page.evaluate(theme=>theme===null?document.documentElement.removeAttribute('data-customer-theme'):document.documentElement.dataset.customerTheme=theme,savedTheme);
@@ -1552,7 +1558,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  });
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.waitForFunction(()=>matchMedia('(prefers-reduced-motion: reduce)').matches);
- await tr("#navBooking").click();
+ await tr("#supportChatCloseV52").click();
  await tr("#supportChatModalV52").waitFor({state:"hidden",timeout:4500});
  await tr('#bookingDockDogV485').click();
  await visible('#customerPassportPageV500');
@@ -1596,7 +1602,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert(await originalForm.evaluate(node=>node===document.getElementById('passportDogDetails')));
  assert.equal(await tr('#passportDogDetails [name=breed]').inputValue(),'Unsubmitted draft');
  const fields=tr('#passportDogDetails [data-passport-dog-fields]>dl').first();
- assert.deepEqual(await fields.locator('dt').allTextContents(),['Meno','Plemeno','Pohlavie','Narodenie','Váha','Kastrácia / sterilizácia']);
+ assert.deepEqual(await fields.locator('dt').allTextContents(),['Meno','Plemeno','Pohlavie','Kastrácia / sterilizácia','Váha','Narodenie']);
  const weightInput=tr('#passportPreview-weight_kg'),originalWeight=await weightInput.inputValue();
  const savedWeight=await page.evaluate(()=>state.data.dogs[0].weight_kg??null);
  assert.equal(await weightInput.getAttribute('readonly'),'');
@@ -1609,6 +1615,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await page.evaluate(()=>state.data.dogs[0].weight_kg??null),savedWeight,'picker never writes the dog before the passport is saved');
  assert.equal(await tr('[data-passport-weight-dialog]').count(),0);
  assert.equal(await tr('#passportDogDetails [data-passport-chip-preview] strong').textContent(),'—','public screenshot layout shows only an empty chip preview');
+ assert.equal(await tr('.passport-prevention-cards button:disabled').count(),2);
  assert.deepEqual(await tr('.passport-prevention-cards h5').allTextContents(),['Odčervenie','Ochrana proti kliešťom']);
  const birth=tr('#passportPreview-birth_date'),select=tr('#passportPreview-sex');
  for(const control of [birth,tr('#passportPreview-breed'),tr('#passportPreview-allergies'),tr('#passportPreview-temperament')]){
@@ -1624,10 +1631,15 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert(await select.isHidden());
  const pair=tr('#passportDogDetails [data-choice=male]');
  assert((await pair.boundingBox()).height>=44);
+ assert(await pair.evaluate(el=>{
+   const field=el.closest('.passport-preview-field'),second=el.nextElementSibling;
+   return getComputedStyle(field,'::after').content==='none'&&getComputedStyle(field).boxShadow==='none'&&
+     el.getBoundingClientRect().right<second.getBoundingClientRect().left;
+ }));
  await pair.click();assert.equal(await pair.getAttribute('aria-pressed'),'true');
  assert.equal(await select.inputValue(),'male');
  const notes=tr('#passportDogDetails [data-passport-dog-fields] .passport-identity-notes');
- assert.deepEqual(await notes.locator('dt').allTextContents(),['Alergie, zdravotné obmedzenia','Povaha']);
+ assert.deepEqual(await notes.locator('dt').allTextContents(),['Alergie','Povaha']);
  assert(await notes.evaluate(el=>{
    const [health,nature]=el.children;
    return health.getBoundingClientRect().right<=nature.getBoundingClientRect().left&&health.offsetTop===nature.offsetTop&&
@@ -1638,10 +1650,11 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await weightInput.inputValue(),originalWeight,'cancelling the passport edit restores the former weight');
  assert.deepEqual(await passportGeometry(),passportReadBounds,'cancel restores the original stable field slots');
  assert(await fields.evaluate(el=>{
-   const [name,breed,sex,birth,w,n]=[...el.children].map(node=>node.getBoundingClientRect());
-   return name.right<=breed.left&&name.top===breed.top&&sex.right<=birth.left&&sex.top===birth.top&&
-     w.right<=n.left&&w.top===n.top&&breed.bottom<birth.top&&birth.bottom<n.top;
- }),'the original field order fits in equal two-column rows');
+   if(el.querySelector('select[name=neutered]').closest('.passport-preview-data-tile')!==el.children[3])return false;
+   const [name,breed,sex,n,w,birth]=[...el.children].map(node=>node.getBoundingClientRect());
+   return name.right<=breed.left&&name.top===breed.top&&sex.right<=n.left&&sex.top===n.top&&
+     w.right<=birth.left&&w.top===birth.top&&breed.bottom<n.top&&n.bottom<birth.top;
+ }),'sex and neutering share the second row, birth and weight fit in equal two-column rows');
  await originalForm.dispose();
  await page.emulateMedia({reducedMotion:'no-preference'});
  assert(await tr('#customerPassportV500 .passport-contact').evaluate(el=>Math.abs(el.getBoundingClientRect().width-el.previousElementSibling.getBoundingClientRect().width)<1));
@@ -1651,8 +1664,11 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert(await owner.evaluate(e=>e.open));
  await owner.locator('summary').click();assert.equal(await owner.locator('[data-passport-owner-read]').isVisible(),false);
  await owner.locator('summary').click();assert.equal(await owner.locator('[data-passport-owner-read]').isVisible(),true);
+ const ownerGeometry=()=>owner.evaluate(section=>[section.offsetHeight,section.querySelector('.passport-owner-email').offsetTop]);
+ const ownerBefore=await ownerGeometry();
  const editOwner=owner.getByRole('button',{name:'Upraviť meno a telefón'});
  await editOwner.tap();
+ assert.deepEqual(await ownerGeometry(),ownerBefore,'owner edit keeps email and section geometry');
  assert.equal(await owner.locator('input:focus').count(),0,'opening contact edit does not request the keyboard');
  assert.equal(await owner.locator('input[type=email]').count(),0);
  assert(await owner.locator('.passport-owner-email').isVisible());
@@ -1674,7 +1690,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const portrait=el.querySelector('.passport-photo'),photo=portrait.getBoundingClientRect(),fields=el.querySelector('[data-passport-dog-fields]');
    const data=fields.getBoundingClientRect(),img=portrait.querySelector('img'),original=getComputedStyle(img);
    const form=el.closest('form'),shell=getComputedStyle(el,'::before'),title=el.querySelector('.passport-details-heading');
-   return data.top<photo.bottom-64&&data.top>photo.top+photo.height*.54&&Math.abs(data.left-photo.left)<1&&Math.abs(data.right-photo.right)<1&&
+   return data.top<photo.top+photo.height*.86&&data.top>photo.top+photo.height*.65&&Math.abs(data.left-photo.left)<1&&Math.abs(data.right-photo.right)<1&&
      fields.querySelectorAll('dl>div').length===8&&getComputedStyle(fields).backgroundColor==='rgb(255, 253, 253)'&&
      shell.maskImage.includes('data:image/svg+xml')&&getComputedStyle(title,'::before').content==='none'&&form.dataset.passportTone==='female'&&
      getComputedStyle(portrait).borderTopWidth==='0px'&&getComputedStyle(portrait,'::before').content==='none'&&
@@ -1894,18 +1910,20 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await vet.getByRole('button',{name:'Uložiť'}).click();
  assert.equal(await vet.locator('input[name=name]').isVisible(),false);
  assert.deepEqual(await vet.locator('[data-vet-value]').allTextContents(),['Testovacia ambulancia','Ukážková 1']);
- assert.equal(await vet.locator('.passport-vet-contact').textContent(),'+421905000000');
+ assert.equal(await vet.locator('.passport-vet-contact>span').textContent(),'+421905000000');
+ assert.equal(await vet.locator('.passport-vet-contact a').innerText(),'Zavolať na recepciu');
  assert.equal(await vet.locator('.passport-vet-contact a').getAttribute('href'),'tel:+421905000000');
  await vet.getByRole('button',{name:'Upraviť veterinára'}).click();
  const intl=vet.getByRole('textbox',{name:'Medzinárodná telefónna predvoľba'});
  assert.equal(await intl.inputValue(),'+421');
  assert.equal(await vet.getByLabel('Telefón na recepciu').inputValue(),'905000000');
- await intl.fill('+44');
+ await vet.getByLabel('Krajina predvoľby').selectOption('+44');
+   assert.equal(await intl.inputValue(),'+44');
  await vet.getByLabel('Telefón na recepciu').fill('20 7946 0958');
  await vet.getByRole('button',{name:'Uložiť'}).click();
  assert.equal(await vet.locator('.passport-vet-contact a').getAttribute('href'),'tel:+442079460958');
  await vet.getByRole('button',{name:'Upraviť veterinára'}).click();
- assert.equal(await vet.getByLabel('Telefón na recepciu').inputValue(),'+442079460958','foreign numbers reopen unchanged');
+ assert.equal(await vet.getByLabel('Telefón na recepciu').inputValue(),'2079460958','international number is split without loss');
  await vet.getByRole('button',{name:'Uložiť'}).click();
  assert.equal(await vet.locator('.passport-vet-contact a').getAttribute('href'),'tel:+442079460958','saving without editing preserves the foreign number');
  await vet.getByRole('button',{name:'Upraviť veterinára'}).click();
@@ -1937,10 +1955,10 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const hit=el.getBoundingClientRect();
    const field=el.closest('dd'),tile=field.parentElement,grid=tile.parentElement;
    const label=field.previousElementSibling.getBoundingClientRect();
-   const [name,,,birth,weight,neutered]=[...grid.children].map(node=>node.getBoundingClientRect());
+   const [name,,,neutered,weight,birth]=[...grid.children].map(node=>node.getBoundingClientRect());
    return hit.height>=44&&label.bottom<=hit.top+1&&hit.left>=birth.left&&hit.right<=birth.right
-     &&birth.top>name.bottom&&weight.top>=birth.bottom&&Math.abs(neutered.top-weight.top)<1
-     &&getComputedStyle(el).textAlign==='left'&&getComputedStyle(el).backgroundColor==='rgb(255, 255, 255)';
+     &&neutered.top>name.bottom&&weight.top>=neutered.bottom&&Math.abs(birth.top-weight.top)<1
+     &&getComputedStyle(el).textAlign==='right'&&getComputedStyle(el).backgroundColor==='rgb(255, 255, 255)';
  }));
  if(capture&&process.env.V535_PROOF)await tr('#passportDogDetails .passport-identity').screenshot({path:process.env.V535_PROOF+'/03-uprava-preukazu.png'});
  const savingForm=await tr('#passportDogDetails').elementHandle();

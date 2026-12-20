@@ -70,6 +70,8 @@
       return;
     }
     const passportVaccine=document.getElementById('passportVaccineDialogV503');
+    const proof=passportVaccine?.querySelector('.bellin-proof-viewer[open]');
+    if(proof){event.preventDefault();proof.close();return;}
     if(passportVaccine?.open){event.preventDefault();passportVaccine.close();return;}
     const dock=document.getElementById('bookingDockMenuV485');
     const top=dock?.open&&visible(dock)?dock:visibleLayers().at(-1);

@@ -105,7 +105,7 @@ async function authControlFidelity(browser,engine){
    }));
    const selected=async(active,inactive)=>assert(await page.evaluate(([active,inactive])=>{
     const a=document.getElementById(active),b=document.getElementById(inactive),s=getComputedStyle(b);
-    return a.classList.contains('active')&&!b.classList.contains('active')&&a.getBoundingClientRect().width>b.getBoundingClientRect().width&&s.backgroundColor==='rgba(0, 0, 0, 0)'&&s.boxShadow==='none';
+    return a.classList.contains('active')&&!b.classList.contains('active')&&a.getBoundingClientRect().width>b.getBoundingClientRect().width*1.25&&b.scrollWidth<=b.clientWidth+1&&s.backgroundColor==='rgba(0, 0, 0, 0)'&&s.boxShadow==='none';
    },[active,inactive]));
    await selected('showLogin','showSignup');
    await page.locator('#showSignup').click();await selected('showSignup','showLogin');
@@ -164,7 +164,7 @@ async function rememberLoginProof(browser,engine){
      const loader=page.locator('#loading.auth-signin-v558');
      await loader.waitFor({state:'visible'});
      assert(await loader.locator('.customer-boot-aria-v482').isHidden(),'old Aria is absent from the sign-in loader');
-     assert(await loader.evaluate(el=>getComputedStyle(el).backgroundImage.includes('linear-gradient')&&getComputedStyle(el.querySelector('.customer-boot-v474'),'::after').backgroundImage.includes('email-logo-800-v1.png')),'actual sign-in loader uses gradient and Chvostikovo logo');
+     assert(await loader.evaluate(el=>getComputedStyle(el).backgroundImage.includes('linear-gradient')&&getComputedStyle(el.querySelector('.customer-boot-v474'),'::after').backgroundImage.includes('data:image/png')&&!el.querySelector('.bellin-mark div')),'sign-in uses the white paw without a wordmark');
     }finally{releaseAuth()}
    }
 
