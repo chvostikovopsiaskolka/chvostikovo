@@ -426,7 +426,7 @@ async function assertSlimCookieFirstVisit(browser,engine) {
       await notice.waitFor({state:'visible'});
       for(const width of [320,360,390,430,1440]){
         await page.setViewportSize({width,height:width>=1024?900:844});
-        await page.evaluate(()=>document.fonts.ready);
+        await waitForFixtureFonts(notice,'h2, p, button, a');
         await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
         await assertCookieBrandSurface(page);
         if(!route.startsWith('/en/')){
@@ -611,7 +611,10 @@ async function assertStableHomeCookie(browser,engine) {
         const desktop=width>=1024, pinned=wantsInitialDesktopDock&&desktop, sidebar=desktop;
         const settle=async y=>{
           await page.evaluate(y=>scrollTo({top:y,behavior:'instant'}),y);
-          await page.waitForFunction(y=>Math.abs(scrollY-y)<3,y,{timeout:5000});
+          await waitForFixtureSample(
+            ()=>page.evaluate(target=>Math.abs(scrollY-target)<3,y),
+            5000,`HOME cookie scroll did not settle: ${route} ${width}px, y=${y}`,
+          );
           await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
         };
         const sample=()=>page.evaluate(sidebar=>{
@@ -1671,10 +1674,11 @@ async function assertFirstVisitJourney(browser, engine) {
           await page.emulateMedia({reducedMotion:'no-preference'});
           try{
             await primary.dispatchEvent('pointerdown',gesture);
-            await page.waitForFunction(()=>{
-              const el=document.querySelector('#top .hero-cta-primary[data-cta-touch-pressed]');
-              return !!el&&new DOMMatrixReadOnly(getComputedStyle(el).transform).a<.985;
-            },null,{timeout:3000});
+            await waitForFixtureSample(
+              ()=>primary.evaluate(el=>el.hasAttribute('data-cta-touch-pressed')&&
+                new DOMMatrixReadOnly(getComputedStyle(el).transform).a<.985),
+              3000,'Mobile HOME CTA did not show animated touch press feedback',
+            );
           }finally{
             await primary.dispatchEvent('pointercancel',gesture);
             await page.emulateMedia({reducedMotion:'reduce'});
@@ -1691,16 +1695,16 @@ async function assertFirstVisitJourney(browser, engine) {
             if(await cta.evaluate(el=>getComputedStyle(el).transform!=='none'))throw Error('Reduced motion must keep CTA still '+route+' '+selector);
             await page.emulateMedia({reducedMotion:'no-preference'});
             try{
-              await page.waitForFunction(sel=>{
-                const el=document.querySelector(sel), t=getComputedStyle(el).transform;
+              await waitForFixtureSample(()=>cta.evaluate(el=>{
+                const t=getComputedStyle(el).transform;
                 return t!=='none'&&new DOMMatrixReadOnly(t).a>1.009;
-              },selector,{timeout:3000});
+              }),3000,`Desktop pricing CTA did not animate on hover: ${route} ${selector}`);
               await page.mouse.down();
               try{
-                await page.waitForFunction(sel=>{
-                  const el=document.querySelector(sel), t=getComputedStyle(el).transform;
+                await waitForFixtureSample(()=>cta.evaluate(el=>{
+                  const t=getComputedStyle(el).transform;
                   return t!=='none'&&new DOMMatrixReadOnly(t).a<.985;
-                },selector,{timeout:3000});
+                }),3000,`Desktop pricing CTA did not animate on press: ${route} ${selector}`);
               }finally{await page.mouse.move(0,0);await page.mouse.up();}
             }finally{await page.emulateMedia({reducedMotion:'reduce'});}
           }
@@ -1741,13 +1745,22 @@ async function assertFirstVisitJourney(browser, engine) {
         }
       }
       await page.goto(new URL(route+'#'+targetId,base).href,{waitUntil:'domcontentloaded'});
-      await page.waitForFunction(id=>{const b=document.getElementById(id).getBoundingClientRect();return b.height>0&&b.top>=-2&&b.top<innerHeight*0.55;},targetId,{timeout:6500}).catch(async cause=>{
+      const inFirstVisitViewport=el=>{
+        const b=el.getBoundingClientRect();return b.height>0&&b.top>=-2&&b.top<innerHeight*0.55;
+      };
+      await waitForFixtureSample(
+        ()=>page.locator('#'+targetId).evaluate(inFirstVisitViewport),
+        6500,'First-visit form target not in viewport',
+      ).catch(async cause=>{
         const position=await page.locator('#'+targetId).evaluate(el=>({top:el.getBoundingClientRect().top,scrollY,hash:location.hash})).catch(()=>null);
         throw Error('First-visit fragment does not reach the form: '+route+' '+width+' '+JSON.stringify(position),{cause});
       });
       if(route==='/psia-skolka-kosice/'){
         await page.goto(new URL(route+'#lead-friendship-form',base).href,{waitUntil:'domcontentloaded'});
-        await page.waitForFunction(()=>{const b=document.getElementById('aria-first-visit-form').getBoundingClientRect();return b.height>0&&b.top>=-2&&b.top<innerHeight*0.55;},null,{timeout:6500});
+        await waitForFixtureSample(
+          ()=>page.locator('#aria-first-visit-form').evaluate(inFirstVisitViewport),
+          6500,'Paid friendship form target not in viewport',
+        );
       }
       if(route==='/'&&width>=1024){
         const desktopDialog=await openHomeDesktopVisit(page);
@@ -2246,6 +2259,36 @@ if (!bellaris && brandPreviewCandidate) {
   }
 }
 
+// Sample the rendered state without running the poll inside the page frame scheduler.
+async function waitForFixtureSample(sample, timeout, failure) {
+  const deadline=Date.now()+timeout;
+  do {
+    if(await sample())return;
+    if(Date.now()>=deadline)break;
+    await new Promise(resolve=>setTimeout(resolve,50));
+  }while(Date.now()<deadline);
+  throw Error(failure);
+}
+
+// Static font-backed geometry depends on the active surface, not on fonts
+// another responsive widget might begin loading after the viewport changes.
+async function waitForFixtureFonts(surface, selectors) {
+  await surface.evaluate(async (root, selector) => {
+    const samples = new Map();
+    for (const el of root.querySelectorAll(selector)) {
+      if (!el.getClientRects().length) continue;
+      const {fontStyle, fontWeight, fontSize, fontFamily} = getComputedStyle(el);
+      const font = `${fontStyle} ${fontWeight} ${fontSize} ${fontFamily}`;
+      const sample = el.textContent + (el.getAttribute('placeholder') || '');
+      samples.set(font, (samples.get(font)||'') + sample);
+    }
+    await Promise.race([
+      Promise.all([...samples].map(([font, sample]) => document.fonts.load(font, [...new Set(sample)].join('')))),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('Fixture fonts did not resolve: '+selector)), 5000)),
+    ]);
+  }, selectors);
+}
+
 // Shared footer: test the real responsive wrapper and an isolated interactive
 // iframe fixture. Never contact Google or send real consent/analytics requests.
 // The shared application responds to the available form width, not the
@@ -2262,7 +2305,7 @@ async function assertApplicationDogLayout(surface, engine, label) {
     await form.locator('input[name="pes2"]').waitFor({state:'visible'});
     for(const width of [320,375,390,430,1440]) {
       await page.setViewportSize({width,height:width>=1024?900:844});
-      await page.evaluate(()=>document.fonts.ready);
+      await waitForFixtureFonts(form,'label, legend, input, select, button');
       const sample=await form.evaluate(el=>{
         const expected=['identity','age-weight','sex-neuter'];
         const pairs=[['pes','plemeno'],['vek','vaha'],['pohlavie','kastrovana']];
@@ -2882,7 +2925,7 @@ async function assertMobileDockPolish(browser,engine) {
       });
       for(const width of [320,360,390,430]){
         await page.setViewportSize({width,height:844});
-        await page.evaluate(()=>document.fonts.ready);
+        await waitForFixtureFonts(dock,'.mobile-dock-item > span');
         const item=route==='/' ? dock.locator('a[href$="#podmienky"]') : dock.locator('a[href*="#"]:not([data-subpage-main])').last();
         const other=route==='/' ? dock.getByRole('link',{name:'Domov',exact:true}) : dock.locator('a[href*="#"]:not([data-subpage-main])').first();
         await other.click();
@@ -4335,14 +4378,32 @@ async function assertReviewExcerpts(page,url) {
       if (url.pathname !== '/test-aria/') {
         // A previous-width excerpt can have a working button while React
         // has not yet committed the new ResizeObserver measurement.
-        await page.evaluate(() => document.fonts.ready);
+        // Settle the responsive fixture at the intended viewport, then
+        // wait on the fonts that actually render the quotes and actions.
+        // Another widget's requests must not gate this geometry assertion.
+        const quoteSelector = reviewSelector+' [data-review-compact]';
+        await page.locator(quoteSelector).first().waitFor({state:'visible'});
+        await page.evaluate(async selector => {
+          const samples = new Map();
+          for (const card of document.querySelectorAll(selector)) {
+            for (const el of card.querySelectorAll('blockquote, blockquote button')) {
+              const {fontStyle, fontWeight, fontSize, fontFamily} = getComputedStyle(el);
+              const font = `${fontStyle} ${fontWeight} ${fontSize} ${fontFamily}`;
+              samples.set(font, (samples.get(font)||'') + el.textContent);
+            }
+          }
+          await Promise.race([
+            Promise.all([...samples].map(([font, sample]) => document.fonts.load(font, sample))),
+            new Promise((_, reject) => setTimeout(() => reject(new Error('Review fonts did not resolve')), 5000)),
+          ]);
+        }, quoteSelector);
         await page.waitForFunction(({selector, width}) => {
-          const reviews = [...document.querySelectorAll(selector+' [data-review-compact]')];
+          const reviews = [...document.querySelectorAll(selector)];
           return innerWidth === width && reviews.length > 0 && reviews.every(review => {
             const quoteWidth = review.querySelector('blockquote')?.clientWidth;
             return quoteWidth > 0 && Number(review.dataset.reviewMeasuredWidth) === quoteWidth;
           });
-        }, {selector: reviewSelector, width: reviewWidth}, {timeout: 5000});
+        }, {selector: quoteSelector, width: reviewWidth}, {timeout: 5000, polling: 50});
         const compact = await page.locator(reviewSelector+' [data-review-compact]').evaluateAll(quotes=>quotes.map(wrapper=>{
           const quote=wrapper.querySelector('blockquote'), snippet=quote.querySelector('[data-review-final-fragment]')||quote.querySelector('[data-review-excerpt]');
           const control=quote.querySelector('button');

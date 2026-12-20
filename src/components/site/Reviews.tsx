@@ -185,8 +185,17 @@ function CompactReviewQuote({ text, language }: { text: string; language: "sk" |
       if (!active || body.clientWidth === 0) return;
       const width = body.clientWidth;
       lastWidth = width;
-      const fontsReady = !document.fonts || document.fonts.status === "loaded";
+      const fontAvailable = (element: HTMLElement, sample: string) => {
+        if (!document.fonts) return true;
+        const {fontStyle, fontWeight, fontSize, fontFamily} = getComputedStyle(element);
+        return document.fonts.check(`${fontStyle} ${fontWeight} ${fontSize} ${fontFamily}`, sample);
+      };
       const publish = (next: NonNullable<typeof measurement>["excerpt"]) => {
+        const action = tail.querySelector("button");
+        // A later font on another widget must not invalidate an already
+        // measured quote. Only gate the faces that draw this excerpt/action.
+        const fontsReady = fontAvailable(body, `„${text}…“`)
+          && (!next || !action || fontAvailable(action, more + less));
         setMeasurement(previous =>
           previous?.width === width && previous.fontsReady === fontsReady &&
           previous.excerpt?.prefix === next?.prefix && previous.excerpt?.last === next?.last
@@ -231,9 +240,18 @@ function CompactReviewQuote({ text, language }: { text: string; language: "sk" |
     observer?.observe(body);
     const onResize = () => { if (body.clientWidth !== lastWidth) schedule(); };
     window.addEventListener("resize", onResize);
-    void document.fonts?.ready.then(schedule);
+    const fonts = document.fonts;
+    void fonts?.ready.then(schedule);
+    // A responsive width can request further faces after the first ready
+    // promise settles. Font events are outside ResizeObserver delivery, so
+    // re-measure at readiness without waiting for another resize/paint.
+    const onFontsSettled = () => { void fonts?.ready.then(measure); };
+    fonts?.addEventListener("loadingdone", onFontsSettled);
+    fonts?.addEventListener("loadingerror", onFontsSettled);
     return () => {
       active = false;
+      fonts?.removeEventListener("loadingdone", onFontsSettled);
+      fonts?.removeEventListener("loadingerror", onFontsSettled);
       cancelAnimationFrame(frame);
       observer?.disconnect();
       window.removeEventListener("resize", onResize);

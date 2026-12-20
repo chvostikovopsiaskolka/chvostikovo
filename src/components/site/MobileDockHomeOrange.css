@@ -542,6 +542,12 @@ body.site-brand .mobile-dock[data-home-dock][data-one-row-dock] .mobile-dock-ite
     grid-template-columns: repeat(6, minmax(44px, 1fr));
   }
 }
+@media (min-width: 360px) and (max-width: 430px) {
+  /* Podmienky uses the longest actual Poppins label in the six-slot SK row. */
+  .mobile-dock[data-one-row-dock][data-sk-home-dock][data-true-home-dock] .mobile-dock-bar {
+    grid-template-columns: repeat(3, minmax(44px, 1fr)) minmax(62px, 1.15fr) repeat(2, minmax(44px, 1fr));
+  }
+}
 
 /* The portal sits outside the dock; scope the layout to the two homepage menus. */
 [data-home-more] :is([data-home-menu-columns], [data-home-menu-column]) { display: contents; }

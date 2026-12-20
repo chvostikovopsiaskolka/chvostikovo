@@ -2,6 +2,8 @@
 // Run after "bun run build:pages". No network or customer data required.
 const fs = require("node:fs");
 const assert = require("node:assert/strict");
+// Check the local font contract on the same built Pages artifact.
+require("./check-public-font-assets.cjs");
 const url = "https://chvostikovo.sk/psia-skolka-kosice/";
 const route = "/psia-skolka-kosice";
 const sitemap = fs.readFileSync("public/sitemap.xml", "utf8");
