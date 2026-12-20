@@ -200,7 +200,8 @@ jobs:
         include:
           - { phase: chromium-prefix, engine: chromium, part: prefix }
           - { phase: chromium-body, engine: chromium, part: body }
-          - { phase: webkit-whole, engine: webkit, part: whole }
+          - { phase: webkit-prefix, engine: webkit, part: prefix }
+          - { phase: webkit-body, engine: webkit, part: body }
     steps:
       - uses: actions/checkout@v4
         with:
@@ -229,7 +230,7 @@ jobs:
           curl -fsS http://127.0.0.1:4173/ >/dev/null
       - name: Detect the existing paired review proof on its owning runner
         id: proof
-        if: matrix.phase == 'webkit-whole'
+        if: matrix.phase == 'webkit-prefix'
         env:
           IMPACT_BASE: ${{ github.event.pull_request.base.sha }}
         run: |
@@ -258,15 +259,18 @@ jobs:
           WEB_BASE_URL: http://127.0.0.1:4173
           WEB_RUNTIME_SCOPE: full
           RUNTIME_ENGINE: ${{ matrix.engine }}
-          WEB_CHROMIUM_PART: ${{ matrix.part }}
+          WEB_RUNTIME_PART: ${{ matrix.part }}
           RUNTIME_REPORT_DIR: runtime-report/${{ matrix.phase }}
         run: |
           mkdir -p "$RUNTIME_REPORT_DIR"
           start=$SECONDS
           node scripts/check-web-runtime.cjs 2>&1 | tee "$RUNTIME_REPORT_DIR/runtime.log"
-          if [ "$RUNTIME_ENGINE" = chromium ]; then
-            grep -Fx "QA_CHROMIUM_PHASE $WEB_CHROMIUM_PART PASS" "$RUNTIME_REPORT_DIR/runtime.log"
-          fi
+          case "$RUNTIME_ENGINE" in
+            chromium) marker=QA_CHROMIUM_PHASE ;;
+            webkit) marker=QA_WEBKIT_PHASE ;;
+            *) exit 1 ;;
+          esac
+          grep -Fx "$marker $WEB_RUNTIME_PART PASS" "$RUNTIME_REPORT_DIR/runtime.log"
           node -e 'const r=require("./"+process.env.RUNTIME_REPORT_DIR+"/results.json"); if(r.base!==process.env.WEB_BASE_URL||!r.results.length||r.results.some(x=>x.engine!==process.env.RUNTIME_ENGINE||x.status!=="PASS")) process.exit(1)'
           printf '%s: %ss (commit %s)\n' "$RUNTIME_REPORT_DIR" "$((SECONDS-start))" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
       - uses: oven-sh/setup-bun@v2

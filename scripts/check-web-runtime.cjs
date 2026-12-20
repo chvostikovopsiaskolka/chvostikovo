@@ -27,13 +27,14 @@ if (!["all", "chromium", "webkit"].includes(engineSelection)) {
   throw new Error("Invalid RUNTIME_ENGINE: " + engineSelection);
 }
 const selectedEngines = engines.filter(([name]) => engineSelection === "all" || name === engineSelection);
-// Parallel Chromium is allowed only for a locally served full PR candidate.
-// Unset (or whole) leaves WebKit, focused checks and live monitoring unchanged.
-const chromiumPart = process.env.WEB_CHROMIUM_PART || 'whole';
-if (!['whole', 'prefix', 'body'].includes(chromiumPart) ||
-    chromiumPart !== 'whole' && (engineSelection !== 'chromium' || runtimeScope !== 'full' ||
+// Browser partitioning is allowed only for a locally served full PR candidate.
+// Unset (or whole) leaves focused checks and live monitoring unchanged.
+const browserPart = process.env.WEB_RUNTIME_PART || process.env.WEB_CHROMIUM_PART || 'whole';
+const phaseMarker = engineSelection === 'webkit' ? 'QA_WEBKIT_PHASE' : 'QA_CHROMIUM_PHASE';
+if (!['whole', 'prefix', 'body'].includes(browserPart) ||
+    browserPart !== 'whole' && (engineSelection === 'all' || runtimeScope !== 'full' ||
       bellaris || !brandPreviewCandidate || !process.env.RUNTIME_REPORT_DIR)) {
-  throw new Error('Invalid full Chromium partition configuration');
+  throw new Error('Invalid full browser partition configuration');
 }
 
 
@@ -4993,7 +4994,7 @@ async function assertReviewCandidate(browser,engine){
       results.push({engine,scope:'navigation',status:'PASS'});
       continue;
     }
-    if (chromiumPart !== 'body' && !bellaris && brandPreviewCandidate && runtimeScope==='full') {
+    if (browserPart !== 'body' && !bellaris && brandPreviewCandidate && runtimeScope==='full') {
       await assertConversionPreflight(browser,engine);
       await assertHomeAria(browser,engine);
       await assertBilingualLegalFooter(browser, engine);
@@ -5014,9 +5015,9 @@ async function assertReviewCandidate(browser,engine){
         await assertSlimCookieFirstVisit(browser,engine);
       }
       await assertStableHomeCookie(browser,engine);
-      if (chromiumPart === 'prefix') console.log('QA_CHROMIUM_PHASE prefix PASS');
+      if (browserPart === 'prefix') console.log(`${phaseMarker} prefix PASS`);
     }
-    if (chromiumPart === 'prefix') continue;
+    if (browserPart === 'prefix') continue;
     for (const restricted of (runtimeScope==='aria-visual'?[false]:[false,true])) {
       const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
       // Each URL must start without a saved choice from the preceding URL.
@@ -8984,7 +8985,7 @@ async function assertReviewCandidate(browser,engine){
     if(!bellaris && urls.some(url=>url.pathname==='/test-aria/')) await assertTestAriaStatic(browser,engine);
     if(!bellaris && brandPreviewCandidate && runtimeScope==='full') await assertFirstVisitJourney(browser,engine);
     if(!bellaris && brandPreviewCandidate && runtimeScope==='full'){await assertDirectHomeInquiry(browser,engine);await assertPublicReviewFirstPaint(browser,engine);}
-    if (chromiumPart === 'body' && !failures.length) console.log('QA_CHROMIUM_PHASE body PASS');
+    if (browserPart === 'body' && !failures.length) console.log(`${phaseMarker} body PASS`);
     } finally { await browser.close(); }
   }
   fs.writeFileSync(path.join(out, 'results.json'), JSON.stringify({ checkedAt: new Date().toISOString(), base, results }, null, 2));
