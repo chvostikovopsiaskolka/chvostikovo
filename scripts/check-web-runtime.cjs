@@ -4335,14 +4335,32 @@ async function assertReviewExcerpts(page,url) {
       if (url.pathname !== '/test-aria/') {
         // A previous-width excerpt can have a working button while React
         // has not yet committed the new ResizeObserver measurement.
-        await page.evaluate(() => document.fonts.ready);
+        // Settle the responsive fixture at the intended viewport, then
+        // wait on the fonts that actually render the quotes and actions.
+        // Another widget's requests must not gate this geometry assertion.
+        const quoteSelector = reviewSelector+' [data-review-compact]';
+        await page.locator(quoteSelector).first().waitFor({state:'visible'});
+        await page.evaluate(async selector => {
+          const samples = new Map();
+          for (const card of document.querySelectorAll(selector)) {
+            for (const el of card.querySelectorAll('blockquote, blockquote button')) {
+              const {fontStyle, fontWeight, fontSize, fontFamily} = getComputedStyle(el);
+              const font = `${fontStyle} ${fontWeight} ${fontSize} ${fontFamily}`;
+              samples.set(font, (samples.get(font)||'') + el.textContent);
+            }
+          }
+          await Promise.race([
+            Promise.all([...samples].map(([font, sample]) => document.fonts.load(font, sample))),
+            new Promise((_, reject) => setTimeout(() => reject(new Error('Review fonts did not resolve')), 5000)),
+          ]);
+        }, quoteSelector);
         await page.waitForFunction(({selector, width}) => {
-          const reviews = [...document.querySelectorAll(selector+' [data-review-compact]')];
+          const reviews = [...document.querySelectorAll(selector)];
           return innerWidth === width && reviews.length > 0 && reviews.every(review => {
             const quoteWidth = review.querySelector('blockquote')?.clientWidth;
             return quoteWidth > 0 && Number(review.dataset.reviewMeasuredWidth) === quoteWidth;
           });
-        }, {selector: reviewSelector, width: reviewWidth}, {timeout: 5000});
+        }, {selector: quoteSelector, width: reviewWidth}, {timeout: 5000, polling: 50});
         const compact = await page.locator(reviewSelector+' [data-review-compact]').evaluateAll(quotes=>quotes.map(wrapper=>{
           const quote=wrapper.querySelector('blockquote'), snippet=quote.querySelector('[data-review-final-fragment]')||quote.querySelector('[data-review-excerpt]');
           const control=quote.querySelector('button');

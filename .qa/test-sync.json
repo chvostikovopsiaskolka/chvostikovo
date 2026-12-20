@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "9dfcb0351bf225a6969b29206e4e6328978b48de",
-  "fingerprint": "69f9d3de18b89c22fbf497684207717d106002a76217f63259057a92653eee4e",
+  "fingerprint": "8ad4c9664236c7e269a1a62570191e5757638d9fa12bf1a54e4d549aa4a147e9",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared root and stylesheet affect every public route. Keep full Chromium and WebKit and form guards; no consent, form, application or tracking changes. Existing Pages build guard also requires exact font binaries and zero Google font loader origins.",
+  "scopeEvidence": "Shared root and stylesheet affect every public route. Keep full Chromium and WebKit and form guards; no consent, form, application or tracking changes. Existing Pages build guard also requires exact font binaries and zero Google font loader origins. The first protected Chromium pass surfaced Monty 320px overflow and a compact review font-set lifecycle bug. Repair preserves original typography, excerpt handling, review card design, focus, forms, and both test thresholds.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
@@ -19,15 +19,35 @@
       {
         "reference": "Public Pages release contract and existing SEO build guard",
         "decision": "Validate all compiled route markup in the existing built artifact; visual checks on both real browser engines."
+      },
+      {
+        "reference": "Protected runtime run 50573063647 and reproduced delayed-font review case",
+        "decision": "Retain the real-font assertions; add narrow campaign speech width without reducing type and remeasure existing review excerpts upon late font readiness."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "463faf71aef854e5735832d1311963a027e7a6e0da3ef5e226cc0a28c5d23dbf",
-      "status": "current",
-      "evidence": "Existing browser and unit regressions remain byte-identical to current base; local and legacy Pages artifacts compared for font glyph metrics, initial typography geometry, and requests. Mandatory Pages guard checks compiled local font bytes and licenses."
+      "digest": "cba0b59ca779a18e76626b638c3188b6c3418d24ede833f8ef54373d9cddbd02",
+      "status": "updated",
+      "evidence": "Existing browser and unit regressions remain byte-identical to current base; local and legacy Pages artifacts compared for font glyph metrics, initial typography geometry, and requests. Mandatory Pages guard checks compiled local font bytes and licenses.",
+      "approvedContract": "Self-hosted public fonts must not change user-facing typography, readable 320px Monty or compact review behavior.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Responsive review layout with local fonts",
+          "before": "The recipe had a global readiness promise that can be affected by unrelated responsive content, and animation-frame polling after switching viewport sizes.",
+          "after": "Require the exact quote/action faces to resolve, and independently wait for current width and measured geometry before exactly the same geometry, controls and interaction checks."
+        }
+      ],
+      "retained": [
+        "Existing 5-second geometry timeout and required quotes, dimensions, line-clamps, read-more text, focus, cookie, submit, route, and all engine coverage."
+      ],
+      "isolation": {
+        "strategy": "reset",
+        "evidence": "Resize within the same existing reduced-motion fixture, explicitly require current width and captured quote/action fonts; retain the route test’s restoration of reduced motion and viewport."
+      }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
