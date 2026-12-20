@@ -35,10 +35,24 @@ export function inlineShadowContext(ctx){
  }})};
 }
 export const cssInputs=ctx=>ctx.listPaths().filter(p=>p.endsWith('.css')).sort().map(p=>[p,blobDigest(ctx,p)]);
+// The required aggregate does not run fixtures itself. Parse the actual
+// worker and normalize only its explicit, shell-executed lane calls.
+function executionJob(source,group){
+ return group==='unit'?'verify':group==='browser'?(/^  customer-browser-lanes:\s*$/m.test(source)?'customer-browser-lanes':'liquid-v3-browser'):null;
+}
+function executionLine(line,job){
+ if(job!=='customer-browser-lanes')return line;
+ if(line.trim()==='source scripts/qa-customer-browser-lane.sh')return '          |';
+ const m=/^(\s*)qa_lane (other|webkit) [1-9]\d* (?:(env) )?((?:[A-Z][A-Z0-9_]*=[^\s]+\s+)*node .+)$/.exec(line);
+ if(!m)return line;
+ if(Boolean(m[3])!==!m[4].startsWith('node ')||(m[2]==='webkit')!==m[4].includes('V3_ENGINE=webkit '))throw Error('Invalid browser lane command');
+ return m[1]+m[4];
+}
 export function commands(ctx,group){
- const job=group==='unit'?'verify':group==='browser'?'liquid-v3-browser':null;if(!job)throw Error('Unknown group');
+ const source=ctx.read(workflow),job=executionJob(source,group);if(!job)throw Error('Unknown group');
  const found=new Map(),lines=[];let current;
- for(const line of ctx.read(workflow).split(/\r?\n/)){
+ for(const original of source.split(/\r?\n/)){
+  const line=executionLine(original,job);
   const heading=/^  ([A-Za-z][\w-]*):\s*$/.exec(line);if(heading)current=heading[1];if(current!==job)continue;
   lines.push(line);
  }
@@ -63,9 +77,10 @@ export function commands(ctx,group){
 }
 export const key=c=>JSON.stringify([c.args,Object.entries(c.env).sort()]);
 export function prerequisites(ctx,rows,group){
- const job=group==='unit'?'verify':group==='browser'?'liquid-v3-browser':null;if(!job)throw Error('Unknown prerequisite group');
+ const source=ctx.read(workflow),job=executionJob(source,group);if(!job)throw Error('Unknown prerequisite group');
  const wanted=new Set(rows.map(key)),found=new Set(),pending=[],result=[],dedup=new Set();let current,active=false,fullStep=false,inRun=false,impactStep=false;
- for(const line of ctx.read(workflow).split(/\r?\n/)){
+ for(const original of source.split(/\r?\n/)){
+  const line=executionLine(original,job);
   const heading=/^  ([A-Za-z][\w-]*):\s*$/.exec(line);if(heading)current=heading[1];if(current!==job)continue;
   if(/^\s+id:\s*impact\s*$/.test(line)){active=true;impactStep=true;continue;}if(!active)continue;
   if(/^\s{6}- (?:name|uses):/.test(line)){fullStep=false;inRun=false;impactStep=false;}
@@ -107,7 +122,7 @@ export function inlineStyleBasis(ctx,exact=basis(ctx)){
   return [p,units.length?hash(shell):digest];
  });
 }
-export function producer(ctx){return hash(JSON.stringify([workflow,...ctx.listPaths().filter(p=>/^scripts\/qa-(?:profile-|customer-|github-evidence|css-transport|css-units|source-graph|assertions)/.test(p)).sort()].map(p=>[p,hash(normalize(ctx.read(p)))])));}
+export function producer(ctx){return hash(JSON.stringify([workflow,...ctx.listPaths().filter(p=>p==='scripts/qa-customer-browser-lane.sh'||/^scripts\/qa-(?:profile-|customer-|github-evidence|css-transport|css-units|source-graph|assertions)/.test(p)).sort()].map(p=>[p,hash(normalize(ctx.read(p)))])));}
 export function styleBasis(ctx){return ctx.listPaths().filter(p=>p.endsWith('.css')).sort().map(p=>{const css=cssUnits(normalize(ctx.read(p)));return [p,hash(JSON.stringify([css.shell,css.units.filter(u=>u.risk!=='local').map(u=>[u.id,u.digest])]))];});}
 export function dependencyInventory(ctx,group,evidence,runtime){
  const baseline=ctx.base?cssInputs({ref:ctx.base,listPaths:()=>[...tree(ctx.base).keys()]}):ctx.baselineCSS||cssInputs(ctx);

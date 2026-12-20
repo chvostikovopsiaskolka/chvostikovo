@@ -648,15 +648,7 @@ jobs:
           QA_PLAN_FILE: ${{ runner.temp }}/qa-customer-browser-plan.json
           NODE_OPTIONS: --require ${{ github.workspace }}/scripts/qa-profile-io.cjs --require ${{ github.workspace }}/scripts/qa-profile-dom.cjs
         run: |
-          mkdir -p "$QA_PROFILE_DIR"
-          qa_lane() {
-            local lane="$1" ordinal="$2"
-            shift 2
-            if [[ "$QA_ENGINE_LANE" == "$lane" ]]; then
-              "$@"
-              echo "$ordinal" >> "$QA_PROFILE_DIR/passed"
-            fi
-          }
+          source scripts/qa-customer-browser-lane.sh
           qa_lane other 1 node tests/customer-session-rotation-browser.cjs
           qa_lane webkit 2 env V3_ENGINE=webkit node tests/customer-session-rotation-browser.cjs
           qa_lane other 3 node tools/build-admin-telemetry-v345.cjs
