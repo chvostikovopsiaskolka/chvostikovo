@@ -1,0 +1,102 @@
+name: QA experiment - customer browser whole versus two lanes
+on:
+  push:
+    branches: [qa/customer-browser-ab-20261220]
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: [whole, webkit-tagged, other]
+    env:
+      QA_BENCH_LANE: ${{ matrix.lane }}
+      QA_BENCH_BASE: 9b882f677ef1a9488bc8fb28ee1c5c261d2b8b94
+      CODEX_PRIMARY_RUNTIME_NODE_MODULES: ${{ runner.temp }}/chvo-v3-browser/node_modules
+      QA_PROFILE_DIR: ${{ runner.temp }}/profile
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify identical source and extract exact required command order
+        run: |
+          git merge-base --is-ancestor "$QA_BENCH_BASE" HEAD
+          test "$(git diff --name-only "$QA_BENCH_BASE" HEAD)" = .github/workflows/qa-customer-browser-ab-20261220.yml
+          mkdir results
+          git rev-parse HEAD > results/commit
+          python3 - <<'PY'
+          from pathlib import Path
+          import os,re
+          workflow=Path(".github/workflows/admin-stability.yml").read_text()
+          match=re.search(r"^      - name: Current customer browser regression and pixel proof\n(.+?)^      - name:", workflow, re.M | re.S)
+          assert match
+          raw=match[1].split("        run: |\n",1)[1]
+          lines=[v[10:] for v in raw.splitlines() if v.startswith("          ") and v.strip()]
+          assert len(lines)==54 and sum("V3_ENGINE=webkit" in x for x in lines)==25
+          assert sum("node tools/build-admin-telemetry-v345.cjs" == x for x in lines)==1
+          part=os.environ["QA_BENCH_LANE"]
+          selected=[x for x in lines if part=="whole" or ("V3_ENGINE=webkit" in x)==(part=="webkit-tagged")]
+          Path("results/plan").write_text("\n".join(selected)+"\n")
+          PY
+      - name: Install same browser runtime and reproduce bundle
+        run: |
+          npm install --prefix "$RUNNER_TEMP/chvo-v3-browser" --no-save --no-package-lock --no-audit --no-fund playwright@1.62.1 pngjs@7.0.0 @electric-sql/pglite@0.5.10
+          "$CODEX_PRIMARY_RUNTIME_NODE_MODULES/.bin/playwright" install --with-deps chromium webkit
+          npm ci --prefix tools/liquid-v3 --ignore-scripts
+          node tools/build-liquid-v3.cjs
+          git diff --exit-code -- vendor/simple-liquid-glass/webgl.js
+      - name: Run existing test invocations for the lane
+        env:
+          NODE_OPTIONS: --require ${{ github.workspace }}/scripts/qa-profile-io.cjs --require ${{ github.workspace }}/scripts/qa-profile-dom.cjs
+        run: |
+          start=$SECONDS
+          n=0
+          while IFS= read -r line; do
+            n=$((n+1))
+            step_start=$SECONDS
+            echo "QA [$n] $line"
+            bash -eo pipefail -c "$line"
+            printf '%s\t%s\n' "$((SECONDS-step_start))" "$line" >> results/passed
+          done < results/plan
+          echo "$((SECONDS-start))" > results/seconds
+          echo "$QA_BENCH_LANE: $(cat results/seconds) s ($n invocations)" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: customer-qa-${{ matrix.lane }}
+          path: results/
+          retention-days: 2
+  compare:
+    needs: browser
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: customer-qa-*
+          path: evidence
+      - run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from collections import Counter
+          import os
+          def job(lane): return Path("evidence/customer-qa-"+lane)
+          lanes=["whole","webkit-tagged","other"]
+          assert len({(job(l)/"commit").read_text() for l in lanes})==1
+          def planned(l): return Counter((job(l)/"plan").read_text().splitlines())
+          def passed(l): return Counter(x.split("\t",1)[1] for x in (job(l)/"passed").read_text().splitlines())
+          for l in lanes: assert planned(l)==passed(l), l
+          assert sum(passed("whole").values())==54 and passed("whole")==passed("webkit-tagged")+passed("other")
+          t={l:int((job(l)/"seconds").read_text()) for l in lanes}
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as summary:
+            print(f"Identical coverage: 53 tests and one fixture build. Whole {t['whole']} s; tagged WebKit {t['webkit-tagged']} s, other {t['other']} s; concurrent critical browser step {max(t['webkit-tagged'],t['other'])} s. No deployment.",file=summary)
+          PY
