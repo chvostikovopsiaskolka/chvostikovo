@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "9b882f677ef1a9488bc8fb28ee1c5c261d2b8b94",
-  "fingerprint": "a45582c4a8a5e25c488c1dfbe21e831dc820f4ad01aef1b5cb9bfb70b57dce6a",
+  "fingerprint": "f91824b4a04226476cf5e4178b5bda57b45a5c3d01d448310cb600c40e438ee1",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Bellin pilot changes plus shared sign-in presentation, shell assets and chrome. Preserve all required checks with full fallback for shared code.",
@@ -406,9 +406,11 @@
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
-      "digest": "3f185192db66487c01338720652948c8e97304219e35f8d1f21781daae8bed15",
-      "status": "current",
-      "evidence": "Existing assertions retained. Shared sign-in and startup presentation require full regression coverage. Pilot edits preserve eligibility, data contracts, consent and navigation outside the pilot."
+      "digest": "f94eeb88265a7326d43c203c3774a3b2080efea6c27eb4d5459605c857e1adc8",
+      "status": "updated",
+      "evidence": "Both preview actions must remain disabled and visibly disavow saving and alerts. Require 65–86% of the portrait visible above the shared sheet.",
+      "securityPreserved": true,
+      "approvedContract": "v564 Bellin overview and passport, shared auth presentation"
     },
     {
       "path": "tests/customer-en-nav-bulletins-v422-browser.cjs",
