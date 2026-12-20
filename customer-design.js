@@ -230,7 +230,8 @@
     const generation=++friendOpenGenerationV404;
     if(!refreshing)openFriends(date,[],true);
     if(button)modalReturn=button;
-    const current=()=>generation===friendOpenGenerationV404&&rosterDate===date;
+    const current=()=>generation===friendOpenGenerationV404&&rosterDate===date&&
+      pendingModalScope===scope&&!approvedForDate(date);
     void pendingClassmates(date,false,rows=>{
       if(!current())return false;
       openFriends(date,rows);
@@ -256,7 +257,10 @@
     pendingCardObserver.observe(card);
   }
   function paintPendingCard(card){
-    const current=()=>card.isConnected&&card.dataset.status==='pending'&&card.hasAttribute('data-pending-roster');
+    const date=card.dataset.visitDate,request=Symbol();
+    card.rosterRequest=request;
+    const current=()=>card.isConnected&&card.rosterRequest===request&&card.dataset.visitDate===date&&
+      card.dataset.status==='pending'&&card.hasAttribute('data-pending-roster');
     const strip=card.querySelector('.design-friend-strip');
     if(!strip.children.length)strip.setAttribute('aria-busy','true');
     void pendingClassmates(card.dataset.visitDate,true,rows=>{
@@ -291,11 +295,13 @@
       img.alt = dog.name || 'Psík'; img.decoding='async'; img.loading='eager'; img.fetchPriority='low';
       const reveal = async () => {
         try { if (typeof img.decode === 'function') await img.decode(); } catch (_) {}
-        if (el.contains(img) && img.naturalWidth > 0) el.classList.add('design-photo-ready-v404');
+        if(el.contains(img)&&img.naturalWidth>0)el.classList.add('design-photo-ready-v404');
       };
       img.addEventListener('load', () => { void reveal(); }, {once:true});
       img.addEventListener('error', () => {
+        if(!el.contains(img))return;
         el.classList.add('design-photo-failed-v404');
+        if(!dog.anonymous)el.dataset.namedFallback='true';
         if(document.documentElement.hasAttribute('data-bella-redesign')){
           el.dataset.bellinPaws='';el.innerHTML=icon('paw')+icon('paw');
         }
@@ -315,7 +321,7 @@
     dogs.forEach((dog,i) => {
       const key=String(dog.dog_id || dog.key || dog.name),version=String(dog.photo_updated_at || dog.photo_path || dog.photo_url?.split('?')[0] || '');
       let node=[...root.children].find(n=>n.dataset.friendKey===key);
-      if (!node || (!dog.loadingPhoto&&node.dataset.photoVersion!==version) || (dog.has_photo&&dog.photo_url&&node.querySelector('img')?.getAttribute('src')!==dog.photo_url)) { const next=photoNode(dog,'design-friend-photo'); if(node)node.replaceWith(next); node=next; }
+      if (!node || (dog.loadingPhoto&&node.dataset.namedFallback) || (!dog.loadingPhoto&&node.dataset.photoVersion!==version) || (dog.has_photo&&dog.photo_url&&node.querySelector('img')?.getAttribute('src')!==dog.photo_url)) { const next=photoNode(dog,'design-friend-photo'); if(node)node.replaceWith(next); node=next; }
       if(root.children[i]!==node)root.insertBefore(node,root.children[i]||null);
     });
     if(root.closest('[data-bella-card]'))watchBellinRail(root);
@@ -362,8 +368,10 @@
     const rows=pendingRows===undefined?friends(date):pendingRows;
     if(!rows?.length){
       const message=document.createElement('p');message.setAttribute('role','status');
-      if(loading)message.className='bellin-roster-loading';
-      message.textContent=loading?tr('Načítavam spolužiakov…','Loading classmates…'):
+      if(loading){
+        message.className='bellin-roster-loading';message.setAttribute('aria-busy','true');
+      }
+      message.textContent=loading?'':
         rows===null?tr('Spolužiaci teraz nie sú k dispozícii.','Classmates are unavailable right now.'):
         pilot?tr('Zatiaľ tu nie sú ďalší spolužiaci.','No other classmates yet.'):'Zatiaľ tu nie sú ďalší spolužiaci.';
       body.replaceChildren(message);return;
@@ -371,7 +379,7 @@
     body.querySelector('p')?.remove();
     const wanted=new Set(rows.map(d=>String(d.dog_id||d.key||d.name)));
     [...body.children].forEach(row=>{if(!wanted.has(row.dataset.rosterKey))row.remove();});
-    rows.forEach((d,i)=>{const key=String(d.dog_id||d.key||d.name);let row=[...body.children].find(row=>row.dataset.rosterKey===key);if(!row){row=document.createElement('div');row.className='design-roster-row';row.dataset.rosterKey=key;row.append(photoNode(d,'design-friend-photo'),document.createElement('strong'));}else{const version=String(d.photo_updated_at||d.photo_path||d.photo_url?.split('?')[0]||'');const oldPhoto=row.querySelector('.design-friend-photo');if((!d.loadingPhoto&&oldPhoto?.dataset.photoVersion!==version)||(d.has_photo&&d.photo_url&&oldPhoto?.querySelector('img')?.getAttribute('src')!==d.photo_url))oldPhoto?.replaceWith(photoNode(d,'design-friend-photo'));}row.dataset.anonymous=String(!!d.anonymous);row.querySelector('strong').textContent=d.name||'Prihlásený škôlkar';if(body.children[i]!==row)body.insertBefore(row,body.children[i]||null);});
+    rows.forEach((d,i)=>{const key=String(d.dog_id||d.key||d.name);let row=[...body.children].find(row=>row.dataset.rosterKey===key);if(!row){row=document.createElement('div');row.className='design-roster-row';row.dataset.rosterKey=key;row.append(photoNode(d,'design-friend-photo'),document.createElement('strong'));}else{const version=String(d.photo_updated_at||d.photo_path||d.photo_url?.split('?')[0]||'');const oldPhoto=row.querySelector('.design-friend-photo');if((d.loadingPhoto&&oldPhoto?.dataset.namedFallback)||(!d.loadingPhoto&&oldPhoto?.dataset.photoVersion!==version)||(d.has_photo&&d.photo_url&&oldPhoto?.querySelector('img')?.getAttribute('src')!==d.photo_url))oldPhoto?.replaceWith(photoNode(d,'design-friend-photo'));}row.dataset.anonymous=String(!!d.anonymous);row.querySelector('strong').textContent=d.name||'Prihlásený škôlkar';if(body.children[i]!==row)body.insertBefore(row,body.children[i]||null);});
   }
   // Calendar days in Bratislava; inclusive validity, independent of visits and DST.
   function passValidityV452(source){
@@ -623,6 +631,8 @@
     if(!bellaReadyV450())document.querySelectorAll('.bella-capacity-v450').forEach(el=>el.remove());
   }
   window.customerBellaPilotClearV450=()=>{passportTrialV519=null;++bellaEpochV450;bellaCheckedV450='';bellaAllowedV450='';bellaAssistantAllowedV457=false;bellaPassportAllowedV500=false;clearBellaUiV450();syncPassportV500();};
+  const bellinEmblem='data:image/png;base64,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';
+  byId('loading')?.style.setProperty('--signin-emblem','url("'+bellinEmblem+'")');
   function mountBellinLaunchArt(root){
     const chrome=document.querySelector('meta[name="theme-color"]');
     window.endBellinFirstPaint?.();
@@ -631,7 +641,7 @@
     root.dataset.bellinBoot='';
     const stage=document.createElement('div');
     stage.className='bellin-intro';stage.setAttribute('aria-hidden','true');
-    stage.innerHTML='<div class="bellin-mark"><img width="192" height="192" alt="" src="data:image/png;base64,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"><div><b>Chvostíkovo</b><span>'+passportCopyV500('psia škôlka','dog daycare')+'</span></div></div>';
+    stage.innerHTML='<div class="bellin-mark"><img width="192" height="192" alt="" src="'+bellinEmblem+'"><div><b>Chvostíkovo</b><span>'+passportCopyV500('psia škôlka','dog daycare')+'</span></div></div>';
     const trails=root.querySelector('.customer-boot-paws-v474')?.cloneNode(true);
     if(trails){
       trails.classList.add('bellin-trails');
@@ -676,7 +686,7 @@
   // This hash only selects artwork. Data and app access still require the authenticated bootstrap.
   function prepareBellinBoot(){
     const root=byId('loading'),session=state.session,account=bellaAccountV450();
-    if(!root||root.classList.contains('hidden')||!account||!session?.access_token||!globalThis.crypto?.subtle||
+    if(!root||root.classList.contains('auth-signin-v558')||root.classList.contains('hidden')||!account||!session?.access_token||!globalThis.crypto?.subtle||
        typeof TextEncoder!=='function'||navigator.onLine===false||!bootstrapInFlight||customerBootAttemptsV423!==1)return;
     let readyTimer=0,waitingHide=null,unpaint=null;
     const finish=()=>{
@@ -830,6 +840,7 @@
   function bindCareRail(root,dog){
     bindProofIntent(root,dog);
     root.querySelectorAll('.passport-vaccine').forEach(node=>decorateBellinCutout(node,node.dataset.status));
+    root.querySelectorAll('.passport-prevention-cards article').forEach(node=>decorateBellinCutout(node,'missing'));
     root.querySelectorAll('[data-passport-vaccine]').forEach(btn=>btn.onclick=()=>{
       const current=passportDogV500();
       if(current?.id===dog.id)showPassportVaccineV503(trialVaccineEntries(bellinPassportTrial(current),current,bratislavaToday()).find(item=>item.key===btn.dataset.passportVaccine));
@@ -842,7 +853,9 @@
   function overviewVaccines(){
     const dog=passportDogV500();
     if(!dog)return null;
-    const entries=passportVaccineEntriesV503(dog,bratislavaToday());
+    // Sort this rail only. For equal or missing dates keep the passport priority.
+    const entries=passportVaccineEntriesV503(dog,bratislavaToday())
+      .sort((a,b)=>(a.meter?.days??Infinity)-(b.meter?.days??Infinity));
     const block=byId('bellaOverviewVaccines')||document.createElement('section');
     block.id='bellaOverviewVaccines';
     block.toggleAttribute('data-bellin-vaccine-urgent',bellinUrgentVaccines(dog,entries).length>0);
@@ -904,6 +917,57 @@
   }
   function trialProof(entry){
     return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="232" viewBox="0 0 640 232"><rect width="640" height="232" rx="28" fill="#f3e7f7"/><path d="M66 70h508M66 161h508" stroke="#cfb6db" stroke-width="2"/><text x="320" y="46" text-anchor="middle" fill="#633653" font-family="sans-serif" font-size="21">SKÚŠOBNÝ DOKLAD • NIE JE PLATNÝ</text><text x="320" y="132" text-anchor="middle" fill="#46243b" font-family="sans-serif" font-size="40" font-weight="700">'+esc(entry.label)+'</text><text x="320" y="200" text-anchor="middle" fill="#633653" font-family="sans-serif" font-size="20">'+esc(entry.until)+'</text></svg>');
+  }
+  function enlargeProof(dialog,photo){
+    if(!photo.naturalWidth||dialog.querySelector('.bellin-proof-viewer'))return;
+    const tr=passportCopyV500,viewer=document.createElement('dialog');
+    viewer.className='bellin-proof-viewer';
+    viewer.setAttribute('aria-label',photo.alt);
+    const viewport=document.createElement('div'),image=new Image(),tools=document.createElement('div');
+    image.alt=photo.alt;image.src=photo.currentSrc||photo.src;image.draggable=false;
+    viewport.tabIndex=0;viewport.append(image);viewer.append(viewport,tools);
+    let scale=1,x=0,y=0;
+    const points=new Map();
+    function paint(next=scale){
+      scale=Math.min(4,Math.max(1,next));
+      const fit=Math.min(viewport.clientWidth/photo.naturalWidth,viewport.clientHeight/photo.naturalHeight);
+      const clamp=(v,bound)=>Math.sign(v)*Math.min(Math.abs(v),Math.max(0,bound/2));
+      x=clamp(x,photo.naturalWidth*fit*scale-viewport.clientWidth);
+      y=clamp(y,photo.naturalHeight*fit*scale-viewport.clientHeight);
+      image.style.transform='translate('+x+'px,'+y+'px) scale('+scale+')';
+    }
+    function button(symbol,label,action){
+      const b=document.createElement('button');b.type='button';b.textContent=symbol;
+      b.setAttribute('aria-label',label);b.onclick=action;tools.append(b);
+    }
+    button('−',tr('Oddialiť fotografiu','Zoom out'),()=>paint(scale-.5));
+    button('+',tr('Priblížiť fotografiu','Zoom in'),()=>paint(scale+.5));
+    button('×',tr('Zavrieť','Close'),()=>viewer.close());
+    viewport.ondblclick=()=>paint(scale>1?1:2);
+    viewport.onpointerdown=e=>{
+      if(points.size>=2)return;
+      viewport.setPointerCapture(e.pointerId);points.set(e.pointerId,e);
+    };
+    viewport.onlostpointercapture=e=>points.delete(e.pointerId);
+    viewport.onpointermove=e=>{
+      const prev=points.get(e.pointerId);if(!prev)return;
+      const other=[...points.values()].find(p=>p!==prev);
+      points.set(e.pointerId,e);
+      if(other){
+        const distance=p=>Math.hypot(p.clientX-other.clientX,p.clientY-other.clientY);
+        paint(scale*distance(e)/Math.max(1,distance(prev)));
+      }else{x+=e.clientX-prev.clientX;y+=e.clientY-prev.clientY;paint();}
+    };
+    viewer.onkeydown=e=>{
+      if(e.key==='+'||e.key==='-')paint(scale+(e.key==='+' ? .5 : -.5));
+      else if(e.key.startsWith('Arrow')){
+        if(e.key==='ArrowLeft')x+=36;if(e.key==='ArrowRight')x-=36;
+        if(e.key==='ArrowUp')y+=36;if(e.key==='ArrowDown')y-=36;paint();
+      }else return;
+      e.preventDefault();
+    };
+    viewer.onclose=()=>viewer.remove();
+    dialog.append(viewer);viewer.showModal();
   }
   function mountPassportVaccineUpdate(dialog,entry,dog,trial=null){
     const tr=passportCopyV500,account=bellaAccountV450();
@@ -1003,7 +1067,7 @@
     form.classList.toggle('care-read',readOnly);
     step.hidden=true;
     const slot=document.createElement('div');slot.className='proof-placeholder';slot.setAttribute('aria-busy','true');photo.after(slot);
-    slot.innerHTML='<div></div><div></div>';
+    if(readOnly)dialog.querySelector('.care-info')?.remove();
     dialog.dataset.tone=entry.tone;
     const expiry=document.createElement('p');expiry.className='proof-expiry';
     const dateStamp=document.createElement('strong');dateStamp.textContent=skDate(entry.until);
@@ -1014,12 +1078,16 @@
       const line=document.createElement('progress');line.max=100;line.value=Math.round(entry.meter.percent);
       line.setAttribute('aria-label',tr('Platnosť','Validity'));expiry.append(left,right,line);
     }
-    photo.onload=()=>{if(current()){slot.hidden=true;photo.hidden=false;}};
+    if(readOnly)form.append(expiry);
+    const finishPhoto=()=>{slot.hidden=true;slot.removeAttribute('aria-busy')};
+    photo.onload=()=>{if(current()){finishPhoto();photo.hidden=false;}};
     const unavailable=document.createElement('p');
     unavailable.textContent=tr('Fotografia dokladu nie je dostupná.','Record photo unavailable.');
-    photo.onerror=()=>{if(current()){photo.hidden=slot.hidden=true;slot.after(unavailable);}};
+    photo.onerror=()=>{if(current()&&photo.hasAttribute('src')){
+      finishPhoto();photo.hidden=true;unavailable.setAttribute('role','status');slot.after(unavailable);
+    }};
     function showSubmission(data){
-      stop(data.pending_until);
+      expiry.remove();stop(data.pending_until);
       form.classList.add('care-read');
       photo.hidden=true;
       // The production API signs only the approved proof. Never pair it with the proposed date.
@@ -1027,11 +1095,11 @@
       if(data.pending_until!==entry.submitted)recordSubmission(dog,entry.key,data.pending_until);
     }
     photo.tabIndex=0;photo.setAttribute('role','button');photo.setAttribute('aria-label',tr('Zväčšiť doklad','Enlarge record'));
-    photo.onclick=()=>dialog.classList.toggle('care-zoom');
+    photo.onclick=()=>{if(current()&&readOnly)enlargeProof(dialog,photo)};
     photo.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();photo.click();}};
     (readOnly?proofDetail(dog,entry.key):request('get_passport_vaccine')).then(({data})=>{
       if(!current())return;
-      slot.removeAttribute('aria-busy');slot.hidden=true;
+      if(!readOnly||!data.proof_url||data.pending_until)finishPhoto();
       if(data.pending_until){
         showSubmission(data);
         return;
@@ -1039,14 +1107,13 @@
       if(entry.submitted)recordSubmission(dog,entry.key,null);
       if(readOnly){
         form.classList.add('care-read');
-        form.append(expiry);
-        if(data.proof_url){slot.hidden=false;photo.src=data.proof_url;}
+        if(data.proof_url)photo.src=data.proof_url;
         else message.textContent=tr('Doklad nie je k dispozícii.','Record unavailable.');
         return;
       }
       if(data.writes_enabled){step.hidden=false;photoStep.hidden=false;}
       else message.textContent=tr('Príjem návrhov je pozastavený.','New submissions are paused.');
-    }).catch(()=>{if(current()){slot.hidden=true;message.textContent=tr('Detail sa nepodarilo načítať. Zavrite ho a skúste znova.','Could not load the details. Close and try again.');}});
+    }).catch(()=>{if(current()){finishPhoto();message.textContent=tr('Detail sa nepodarilo načítať. Zavrite ho a skúste znova.','Could not load the details. Close and try again.');}});
     form.onsubmit=async event=>{
       event.preventDefault();
       if(!current()||busy)return;
@@ -1135,13 +1202,32 @@
     const prefix=document.createElement('input');prefix.type='tel';prefix.inputMode='tel';prefix.autocomplete='tel-country-code';prefix.maxLength=5;
     prefix.setAttribute('aria-label',tr('Medzinárodná telefónna predvoľba','International dialling code'));
     input.inputMode='tel';input.autocomplete='tel-national';
-    input.before(wrapper);wrapper.append(prefix,input);
+    const country=document.createElement('select'),picker=document.createElement('span');
+    picker.className='passport-phone-country';
+    country.setAttribute('aria-label',tr('Krajina predvoľby','Dialling country'));
+    const names=typeof Intl.DisplayNames==='function'?new Intl.DisplayNames([tr('sk','en')],{type:'region'}):null;
+    const codes=['SK421','CZ420','AT43','HU36','PL48','UA380','DE49','GB44','FR33','IT39','ES34','CH41','NL31','IE353','US1'];
+    for(const entry of codes){
+      const iso=entry.slice(0,2),code='+'+entry.slice(2);
+      country.add(new Option((names?.of(iso)||iso)+' '+code,code));
+    }
+    country.add(new Option(tr('Iná predvoľba','Other code'),''));
+    country.onchange=()=>{
+      prefix.value=country.value;
+      prefix.dispatchEvent(new Event('input',{bubbles:true}));
+      if(!country.value)prefix.focus();
+    };
+    prefix.oninput=()=>{country.value=[...country.options].some(o=>o.value===prefix.value)?prefix.value:''};
+    picker.append(country);
+    input.before(wrapper);wrapper.append(prefix,picker,input);
     const compact=raw=>String(raw??'').trim().replace(/[\s().-]/g,'').replace(/^00/,'+');
     const sync=raw=>{
       const value=compact(raw);
       const local=value.startsWith('+421')||/^0\d{9}$/.test(value);
-      prefix.value=local||!value?'+421':'';
-      input.value=local?(value.startsWith('+421')?value.slice(4):value.slice(1)):String(raw??'');
+      const known=[...country.options].find(o=>o.value&&value.startsWith(o.value))?.value;
+      prefix.value=local||!value?'+421':known||'';
+      prefix.oninput();
+      input.value=known?value.slice(known.length):local?value.slice(1):String(raw??'');
       input.setCustomValidity('');prefix.setCustomValidity('');
     };
     const number=()=>{
@@ -1151,14 +1237,18 @@
       return '+'+digits+(digits==='421'?value.replace(/^0/,''):value);
     };
     for(const field of [input,prefix])field.addEventListener('input',()=>{input.setCustomValidity('');prefix.setCustomValidity('')});
-    return {wrapper,sync,number,setEditing(edit){wrapper.hidden=!edit;prefix.disabled=!edit;}};
+    return {wrapper,sync,number,setEditing(edit){wrapper.hidden=!edit;country.disabled=prefix.disabled=!edit;}};
   }
   function passportPhoneRead(node,raw,empty='—'){
     const text=String(raw??'').trim(),value=text.replace(/[\s().-]/g,'').replace(/^00/,'+');
     if(!/^\+?[0-9]{8,15}$/.test(value)){node.textContent=text||empty;return;}
     const link=document.createElement('a');link.className='passport-phone-read';link.href='tel:'+value;
     link.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7 3H4a1 1 0 0 0-1 1 17 17 0 0 0 17 17 1 1 0 0 0 1-1v-3l-5-2-2 2c-3-1-6-4-7-7l2-2z"/></svg>';
-    link.append(document.createTextNode(text));node.replaceChildren(link);
+    if(node.classList.contains('passport-vet-contact')){
+      const number=document.createElement('span');number.textContent=text;
+      link.append(document.createTextNode(passportCopyV500('Zavolať na recepciu','Call reception')));
+      node.replaceChildren(number,link);
+    }else{link.append(document.createTextNode(text));node.replaceChildren(link);}
   }
 
   function passportEditFields(root,dog,mode){
@@ -1175,14 +1265,14 @@
     ];
     const grid=document.createElement('div');grid.className='passport-field-grid';form.append(grid);
     for(const [key,label,type,value,config] of fields){
-      const wrap=document.createElement('label'), title=document.createElement('span');
-      title.textContent=label;wrap.append(title);
+      const wrap=document.createElement('div'), title=document.createElement('label');
+      title.textContent=label;title.htmlFor='passportOwner-'+key;wrap.append(title);
       const input=document.createElement(type==='select'||type==='textarea'?type:'input');
-      input.name=key;if(input.tagName==='INPUT')input.type=type;
+      input.id=title.htmlFor;input.name=key;if(input.tagName==='INPUT')input.type=type;
       if(typeof config==='number')input.maxLength=config;
       if(['full_name','phone','birth_date','breed','sex'].includes(key))input.required=true;
       input.value=value??'';wrap.append(input);grid.append(wrap);
-      if(refined&&key==='phone'){input.id='passportOwner-phone';wrap.htmlFor=input.id;phoneControl=passportPhoneControl(input,tr);phoneControl.sync(value);}
+      if(refined&&key==='phone'){phoneControl=passportPhoneControl(input,tr);phoneControl.sync(value);}
     }
     const actions=section.querySelector('.passport-header-actions');
     const save=actions.querySelector('[type=submit]'),cancel=actions.querySelector('[type=button]');
@@ -1219,11 +1309,11 @@
     const open=()=>{
       if(input.disabled||!current()||!page||page.querySelector('[data-passport-weight-dialog]'))return;
       const dialog=document.createElement('dialog');dialog.dataset.passportWeightDialog='';
-      const heading=document.createElement('h3');heading.textContent=tr('Vyberte váhu','Choose a weight');
+      const heading=document.createElement('h3');heading.textContent=tr('Váha','Weight');
       heading.id='bellinWeightTitle';dialog.setAttribute('aria-labelledby',heading.id);
       const values=document.createElement('div');values.className='bellin-weight-columns';
       const original=Number(input.value.replace(',','.'));
-      const select=(title,choices)=>{const label=document.createElement('label'),control=document.createElement('select');label.textContent=title;control.setAttribute('aria-label',title);control.append(...choices.map(([value,copy])=>new Option(copy,value)));label.append(control);values.append(label);return control;};
+      const select=(title,choices)=>{const label=document.createElement('label'),control=document.createElement('select');control.size=3;label.textContent=title;control.setAttribute('aria-label',title);control.append(...choices.map(([value,copy])=>new Option(copy,value)));label.append(control);values.append(label);return control;};
       const kg=select(tr('Kilogramy','Kilograms'),Array.from({length:101},(_,i)=>[String(i),String(i)+' kg']));
       const decimalSeparator=tr(',','.');
       const decimals=Array.from({length:10},(_,i)=>[String(i/10),decimalSeparator+i]);
@@ -1244,9 +1334,13 @@
       dialog.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation()});
       dialog.addEventListener('close',()=>{dialog.remove();if(current()&&!input.disabled)input.focus({preventScroll:true})},{once:true});
       dialog.showModal();kg.focus();
+      for(const wheel of [kg,fraction])wheel.selectedOptions[0]?.scrollIntoView({block:'nearest'});
     };
     input.onclick=open;
     input.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}};
+  }
+  function passportNoteHint(key){
+    return key==='allergies'?passportCopyV500('Ak má psík alergie alebo iné zdravotné obmedzenia, napíšte nám ich sem.','Tell us about any allergies or other health restrictions your dog has.'):passportCopyV500('Zatiaľ nešpecifikované','Not specified yet');
   }
   function bindPassportDogEditV508(root,dog){
     const tr=passportCopyV500,form=root.querySelector('.passport-identity-preview-form');
@@ -1258,7 +1352,11 @@
     const start=editors.map(el=>el.value);
     const updateValues=values=>editors.forEach(el=>{
       const read=el.closest('[data-preview-edit]')?.previousElementSibling;
-      if(read?.matches('[data-preview-read]'))read.textContent=values[el.name]||(form.hasAttribute('data-passport-top-card')&&el.tagName==='TEXTAREA'?tr('Zatiaľ nešpecifikované','Not specified yet'):'—');
+      if(read?.matches('[data-preview-read]')){
+        const note=form.hasAttribute('data-passport-top-card')&&el.tagName==='TEXTAREA';
+        read.toggleAttribute('data-note-empty',note&&!values[el.name]);
+        read.textContent=values[el.name]||(note?passportNoteHint(el.name):'—');
+      }
     });
     const renderDate=()=>{const el=form.querySelector('input[type=date]');form.querySelector('[data-preview-date-label]').textContent=el.value?skDate(el.value):'—';};
     const setEditing=show=>{
@@ -1640,12 +1738,12 @@
     const previewField=(key,sk,en,value,raw,type='text',options=[])=>{
       const label=tr(sk,en),id='passportPreview-'+key,safe=esc(String(raw??''));
       const editor=type==='select'?`<select id="${id}" name="${key}" disabled>${options.map(([val,copy])=>`<option value="${val}" ${String(raw??'')===val?'selected':''}>${esc(copy)}</option>`).join('')}</select>`:
-        type==='textarea'?`<textarea id="${id}" name="${key}" rows="2" maxlength="3000" disabled>${safe}</textarea>`:
+        type==='textarea'?`<textarea id="${id}" name="${key}" rows="2" maxlength="3000" placeholder="${esc(passportNoteHint(key))}" disabled>${safe}</textarea>`:
         `<input id="${id}" name="${key}" type="${type}" value="${safe}" ${key==='weight_kg'?'inputmode="decimal"':''} ${type==='date'?'max="'+bratislavaToday()+'"':key==='customer_name'?'required maxlength="100"':'maxlength="150"'} disabled>`;
       const inlineSelect=refined&&type==='select';
       const choices=inlineSelect?'<span class="passport-pair" role="group" aria-label="'+esc(label)+'">'+options.filter(([v])=>v).map(([v,copy])=>'<button type="button" data-choice="'+v+'">'+esc(copy)+'</button>').join('')+'</span>':'';
       const presentation=inlineSelect?`<span class="passport-select-face" aria-hidden="true"><span data-preview-selected>${txt(value)}</span>${compactChevron}</span>`:'';
-      return `<div class="passport-preview-data-tile"${inlineSelect?' data-passport-inline-select':''}${refined&&type==='textarea'?' data-passport-identity-note':''}><dt><label for="${id}">${label}</label></dt><dd><span data-preview-read${refined&&type==='textarea'?' tabindex="0"':''}>${!value&&type==='textarea'?tr('Zatiaľ nešpecifikované','Not specified yet'):txt(value)}</span><span class="passport-preview-field" data-preview-edit hidden>${type==='date'?'<span data-preview-date-label aria-hidden="true">'+txt(value)+'</span>':''}${presentation}${editor}${choices}</span></dd></div>`;
+      return `<div class="passport-preview-data-tile"${inlineSelect?' data-passport-inline-select':''}${refined&&type==='textarea'?' data-passport-identity-note':''}><dt><label for="${id}">${label}</label></dt><dd><span data-preview-read${refined&&type==='textarea'?' tabindex="0"'+(!value?' data-note-empty':''):''}>${!value&&type==='textarea'?passportNoteHint(key):txt(value)}</span><span class="passport-preview-field" data-preview-edit hidden>${type==='date'?'<span data-preview-date-label aria-hidden="true">'+txt(value)+'</span>':''}${presentation}${editor}${choices}</span></dd></div>`;
     };
     const vetField=(key,sk,en,type,max)=>`<div><dt><label for="passportVet-${key}">${tr(sk,en)}</label></dt><dd>
       <span data-vet-value>—</span>${hasVet?`<input id="passportVet-${key}" name="${key}" type="${type}" required maxlength="${max}" hidden disabled>`:''}</dd></div>`;
@@ -1659,18 +1757,18 @@
       breed:previewField('breed','Plemeno','Breed',dog.breed,dog.breed),
       neutered:previewField('neutered','Kastrácia / sterilizácia','Neutered / spayed',neutered,dog.neutered==null?'':String(dog.neutered),'select',[['','—'],['true',tr('Áno','Yes')],['false',tr('Nie','No')]]),
     };
-    const fieldOrder=refined?['name','breed','sex','birth','weight','neutered']:['name','sex','birth','weight','breed','neutered'];
+    const fieldOrder=refined?['name','breed','sex','neutered','weight','birth']:['name','sex','birth','weight','breed','neutered'];
     const detailNotes=[
-      previewField('allergies',refined?'Alergie, zdravotné obmedzenia':'Alergie, lieky a iné',refined?'Allergies, health restrictions':'Allergies, medication and health restrictions',dog.allergies,dog.allergies,'textarea'),
+      previewField('allergies',refined?'Alergie':'Alergie, lieky a iné',refined?'Allergies':'Allergies, medication and health restrictions',dog.allergies,dog.allergies,'textarea'),
       previewField('temperament','Povaha',refined?'Temperament':'Temperament and other information',dog.temperament,dog.temperament,'textarea')
     ].join('');
 
     const chipPreview=refined?`<div data-passport-chip-preview><span>${tr('Číslo čipu','Microchip number')}</span><strong>—</strong><small>${tr('Skenovanie pripravujeme','Scanning is not available yet')}</small></div>`:'';
     const preventionPreview=refined?`<section class="passport-prevention-preview" aria-label="${tr('Ukážka prevencie','Prevention preview')}">
-      <div class="passport-heading"><h4>${tr('Prevencia','Prevention')}</h4><small>${tr('Ukážka bez ukladania','Preview only')}</small></div>
+      <div class="passport-heading"><h4>${tr('Prevencia','Prevention')}</h4><small>${tr('Ukážka bez ukladania a upozornení','Preview only, no saving or reminders')}</small></div>
       <div class="passport-prevention-cards">
-        <article><h5>${tr('Odčervenie','Deworming')}</h5><p>${trial?tr('Príklad: 15. 12. 2026','Example: 15 Dec 2026'):tr('Zatiaľ len ukážka','Preview only')}</p></article>
-        <article><h5>${tr('Ochrana proti kliešťom','Tick protection')}</h5><p>${trial?tr('Príklad: platí do 15. 1. 2027','Example: valid through 15 Jan 2027'):tr('Zatiaľ len ukážka','Preview only')}</p></article>
+        <article><h5>${tr('Odčervenie','Deworming')}</h5><p>${trial?tr('Príklad: 15. 12. 2026','Example: 15 Dec 2026'):tr('Zatiaľ len ukážka','Preview only')}</p><button disabled type="button">${tr('Doplniť údaje','Add details')}</button></article>
+        <article><h5>${tr('Ochrana proti kliešťom','Tick protection')}</h5><p>${trial?tr('Príklad: platí do 15. 1. 2027','Example: valid through 15 Jan 2027'):tr('Zatiaľ len ukážka','Preview only')}</p><button disabled type="button">${tr('Doplniť údaje','Add details')}</button></article>
       </div></section>`:`<div class="passport-prevention-preview"><div class="passport-heading"><h4>${tr('Prevencia','Prevention')}</h4><small>${tr('Pripravujeme','Coming later')}</small></div>
         <p>${tr('Odčervenie a ochranu pred kliešťami a blchami zatiaľ nie je možné uložiť.','Deworming and tick/flea protection cannot be saved yet.')}</p>
       </div>`;
@@ -2113,7 +2211,7 @@
     if(node.dataset.bellinSection==='calendar')vector.setAttribute('preserveAspectRatio','none');
     path.setAttribute('d',d);
     path.setAttribute('transform',node.dataset.bellinSide==='end'?`translate(${w} 0) scale(-1 1)`:'');
-    if(node.matches('#bellaOverviewScrollV454 > #designNearest:not([data-bellin-archive]) .design-visit-card:is([data-status=approved],[data-status=pending]), :is(#customerPassportV500,#bellaOverviewVaccines) .bellin-vaccine-carousel > .passport-vaccine, [data-prevention-row]')){
+    if(node.matches('#bellaOverviewScrollV454 > #designNearest:not([data-bellin-archive]) .design-visit-card:is([data-status=approved],[data-status=pending]), :is(#customerPassportV500,#bellaOverviewVaccines) .bellin-vaccine-carousel > .passport-vaccine, .passport-prevention-cards article, [data-prevention-row]')){
       let lip=vector.querySelector('.bellin-card-lip');
       if(!lip){
         lip=document.createElementNS('http://www.w3.org/2000/svg','path');

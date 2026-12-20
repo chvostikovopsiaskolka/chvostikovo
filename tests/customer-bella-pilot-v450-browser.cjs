@@ -140,10 +140,11 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.evaluate(()=>document.fonts.ready);
  assert(await passportPage.locator('h1').evaluate(el=>getComputedStyle(el).fontFamily.includes('Bella Jakarta')&&document.fonts.check('800 16px "Bella Jakarta"')));
  const prevention=passportPage.locator('.passport-prevention-preview');
- assert.equal(await prevention.getByText('Ukážka bez ukladania',{exact:true}).isVisible(),true,'the preview explicitly cannot save');
+ assert.equal(await prevention.getByText('Ukážka bez ukladania a upozornení',{exact:true}).isVisible(),true,'the preview explicitly cannot save');
  assert.deepEqual(await prevention.locator('article h5').allTextContents(),['Odčervenie','Ochrana proti kliešťom']);
  assert.equal(await prevention.getByText('Zatiaľ len ukážka',{exact:true}).count(),2);
- assert.equal(await passportPage.locator('.passport-prevention-preview button,.passport-prevention-preview input,.passport-prevention-preview progress').count(),0,'never show sample dates, saving or fictional validity');
+ assert.deepEqual(await prevention.locator('article button[type=button]:disabled').allTextContents(),['Doplniť údaje','Doplniť údaje']);
+ assert.equal(await prevention.locator('button:not(:disabled),button[type=submit],input,a,progress,time').count(),0,'no active actions, saving, sample dates or fictional validity');
  const geom=()=>dogEditor.evaluate(form=>{
    const page=form.closest('#customerPassportPageV500');
    return [...form.querySelectorAll('.passport-photo,[data-passport-dog-fields],.passport-preview-data-tile')].map(e=>{
@@ -160,7 +161,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const photo=portrait.getBoundingClientRect(),data=el.getBoundingClientRect();
    const notes=el.querySelector('.passport-identity-notes'),style=getComputedStyle(el);
    return form.hasAttribute('data-passport-top-card')&&notes?.querySelectorAll('textarea').length===2&&!!img?.currentSrc&&
-     data.top<photo.bottom-64&&data.top>photo.top+photo.height*.54&&data.bottom<=identity.getBoundingClientRect().bottom+1&&
+     data.top<photo.top+photo.height*.86&&data.top>photo.top+photo.height*.65&&data.bottom<=identity.getBoundingClientRect().bottom+1&&
      style.backgroundColor==='rgb(255, 253, 253)'&&style.backdropFilter==='none';
  }),'the sharp portrait and the opaque sheet containing both notes stay together over the lower part of the portrait');
  assert(await pencil.evaluate(button=>{

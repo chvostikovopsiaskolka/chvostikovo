@@ -10,7 +10,9 @@
   const theme=()=>preference||(media?.matches?'dark':'light');
   function paintChrome(){
     if(root.hasAttribute('data-bellin-first-paint')||root.hasAttribute('data-bellin-splash'))return;
-    const auth=document.querySelector('#authView:not(.hidden)');
+    const auth=document.querySelector('#authView:not(.hidden),#loading.auth-signin-v558:not(.hidden)');
+    const status=document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]');
+    if(status&&document.body)status.content=auth?'black-translucent':'default';
     const background=theme()==='dark'?'#17131c':auth?'#e1c9e6':'#ffffff';
     const meta=document.querySelector('meta[name="theme-color"]');
     if(meta&&meta.content!==background)meta.content=background;
@@ -39,6 +41,8 @@
   });
   paint();
   window.ChvostikovoTheme=Object.freeze({current:theme,paintChrome});
+  window.addEventListener('pageshow',paintChrome);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)paintChrome()});
   // The existing standalone entry flag selects artwork only. It never grants access.
   (()=>{
     if(!window.matchMedia||!(navigator.standalone||matchMedia('(display-mode: standalone)').matches)||
@@ -50,7 +54,7 @@
     if(!status||!bar)return;
     root.dataset.bellinFirstPaint='';bar.content='#773762';status.content='black-translucent';
     window.endBellinFirstPaint=()=>{
-      root.removeAttribute('data-bellin-first-paint');paintChrome();status.content='default';
+      root.removeAttribute('data-bellin-first-paint');paintChrome();
       window.endBellinFirstPaint=null;
     };
   })();
