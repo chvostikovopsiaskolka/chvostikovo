@@ -379,3 +379,35 @@ for (const [lang, segment] of Object.entries(puppyRoutes)) {
 assert(/data-sidebar-puppy="true"[^>]+href="\/psia-skolka-pre-steniatka\//.test(homeHtml) &&
   /data-sidebar-puppy="true"[^>]+href="\/en\/puppy-daycare-kosice\//.test(enHome), "Desktop home entry must lead directly to its dedicated puppy page");
 console.log("[seo] PASS: localized puppy prerender, canonicals, reciprocal hreflang and direct home entries");
+
+const sitemapRows = new Map([...sitemap.matchAll(/<url>\s*<loc>([^<]+)<\/loc>([\s\S]*?)<\/url>/g)].map(([, loc, body]) => [loc, body]));
+const origin = "https://chvostikovo.sk";
+function hreflangSet(text, pattern) {
+  const links = [...text.matchAll(pattern)].map(([tag]) => tag);
+  const linksByLang = {};
+  for (const tag of links) {
+    if (!/\brel="alternate"/.test(tag) || !/\bhreflang="/i.test(tag)) continue;
+    const lang = tag.match(/\bhreflang="([^"]+)"/i)?.[1];
+    const href = tag.match(/\bhref="([^"]+)"/)?.[1];
+    assert(lang && href && !Object.hasOwn(linksByLang, lang), "Invalid or duplicate hreflang: " + tag);
+    linksByLang[lang] = href;
+  }
+  return linksByLang;
+}
+for (const [skPath, enPath] of [["/", "/en/dog-daycare-kosice/"], ["/psia-skolka-pre-steniatka/", "/en/puppy-daycare-kosice/"]]) {
+  const expected = { sk: origin + skPath, en: origin + enPath, "x-default": origin + skPath };
+  for (const path of [skPath, enPath]) {
+    const loc = origin + path;
+    assert(sitemapRows.has(loc), "Missing sitemap locale " + loc);
+    assert.deepEqual(hreflangSet(sitemapRows.get(loc), /<xhtml:link\b[^>]*>/g), expected, "Sitemap must list an identical, reciprocal locale set for " + loc);
+    const page = fs.readFileSync("dist/client" + path + "index.html", "utf8");
+    assert.deepEqual(hreflangSet(page, /<link\b[^>]*>/g), expected, "HTML must agree with the sitemap for " + loc);
+  }
+}
+const sitting = origin + "/strazenie-psov-kosice/";
+assert(sitemapRows.has(sitting), "Sitting must stay in the sitemap");
+assert.deepEqual(hreflangSet(sitemapRows.get(sitting), /<xhtml:link\b[^>]*>/g), {}, "Sitting has no translated counterpart");
+const sittingPage = fs.readFileSync("dist/client/strazenie-psov-kosice/index.html", "utf8");
+assert([...sittingPage.matchAll(/<link\b[^>]*>/g)].some(([tag]) => tag.includes('rel="canonical"') && tag.includes('href="' + sitting + '"')), "Sitting must stay self-canonical");
+assert.deepEqual(hreflangSet(sittingPage, /<link\b[^>]*>/g), {}, "Sitting HTML must not claim a locale pair");
+console.log("[seo] PASS: sitemap/HTML agree for both locale pairs; sitting stays separate");

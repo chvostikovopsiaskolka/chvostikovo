@@ -1,24 +1,24 @@
 {
   "version": 2,
-  "base": "c20d77c841fb7b230cbac09117854ced621cc63d",
-  "fingerprint": "9848143b22d28e5735f26301d3e09d6972d65695cc6f7f41627e537863b871c6",
+  "base": "0ee46646efa847bd8afbbe08a6c858b582dddd68",
+  "fingerprint": "e3035ac616356d8a4d7172761d61d8521128f1984c4287ea002fbf9072153c31",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Workflow-only change with approved separate Chromium partitions when the already-selected PR scope is full. Same tests, required check and artifact; product source untouched.",
+  "scopeEvidence": "Only sitemap language annotations and their additive assertion: all 14 canonical URLs unchanged. Full + form required by current impact policy; no product HTML, form, analytics, robots or canonical change.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
-    "snapshotSha": "c20d77c841fb7b230cbac09117854ced621cc63d",
+    "snapshotSha": "0ee46646efa847bd8afbbe08a6c858b582dddd68",
     "route": "no_route",
-    "fallbackReason": "Hive Mind requires reconnect; used canonical GitHub AGENTS and existing candidate browser contract.",
+    "fallbackReason": "Hive Mind required reconnection; used canonical Chvostikovo deployment and SEO contracts on GitHub.",
     "applied": [
       {
-        "reference": "PR #855 and Bellaris web release policy",
-        "decision": "Preserve protected runtime identity, fallback scope and preflight; compare the exact candidate once."
+        "reference": "Google Search localized-version guidance and Chvostikovo web SEO contract",
+        "decision": "Both homepage language URLs enumerate the same self and reciprocal SK, EN and x-default set; both puppy URLs stay untouched; untranslated sitting remains standalone."
       },
       {
-        "reference": "Isolated comparison run 50480660664",
-        "decision": "Reuse the measured phase boundary and run Chromium phases on independent runners. WebKit remains one full worker."
+        "reference": "Existing check-seo-indexability.cjs and QA-SCOPE-01",
+        "decision": "Retain old assertions and add exact map comparison against prerender HTML, with valid baseline and three intentional negatives plus original mismatch. Preserve full and form checks."
       }
     ]
   },
@@ -26,56 +26,26 @@
     {
       "path": "scripts/check-web-runtime.cjs",
       "digest": "463faf71aef854e5735832d1311963a027e7a6e0da3ef5e226cc0a28c5d23dbf",
-      "status": "updated",
-      "evidence": "Existing browser checks and scope policy are retained; test inventory checked on exact source and base.",
-      "approvedContract": "Marek: split full public Chromium work by stable phase in mandatory CI, retain WebKit and scope boundaries.",
-      "securityPreserved": true,
-      "assertions": [
-        {
-          "scenario": "full browser preparation and all regression phases",
-          "before": "One Chromium process covered the prefix and body sequentially while WebKit ran in parallel.",
-          "after": "Full PR runs the same prefix and body separately against the same candidate; gate tests fail on red, cancelled, missing or mismatched applicability."
-        }
-      ],
-      "retained": [
-        "No assertion expressions, navigation or submissions were removed. Focused scopes and daily/manual live browser coverage still use the existing launcher.",
-        "The required check identity, contact preflight and the paired reviews conditions survive."
-      ],
-      "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Phase workers run independent Chromium processes on separate runners. Prefix test contexts do not carry state into body contexts; WebKit remains whole."
-      }
+      "status": "current",
+      "evidence": "No route implementation, runtime guard, browser launcher or functional assertion changed. The full public workflow and form guard remain required."
     },
     {
       "path": "scripts/run-public-web-browsers.test.cjs",
       "digest": "6ff3619f509956104e49d1aca772cd3d6ab77c0e367c36d28a9bf0eaa3c4dfc6",
-      "status": "updated",
-      "evidence": "Existing browser checks and scope policy are retained; test inventory checked on exact source and base.",
-      "approvedContract": "Marek: split full public Chromium work by stable phase in mandatory CI, retain WebKit and scope boundaries.",
-      "securityPreserved": true,
-      "assertions": [
-        {
-          "scenario": "full browser preparation and all regression phases",
-          "before": "One Chromium process covered the prefix and body sequentially while WebKit ran in parallel.",
-          "after": "Full PR runs the same prefix and body separately against the same candidate; gate tests fail on red, cancelled, missing or mismatched applicability."
-        }
-      ],
-      "retained": [
-        "No assertion expressions, navigation or submissions were removed. Focused scopes and daily/manual live browser coverage still use the existing launcher.",
-        "The required check identity, contact preflight and the paired reviews conditions survive."
-      ]
+      "status": "current",
+      "evidence": "No route implementation, runtime guard, browser launcher or functional assertion changed. The full public workflow and form guard remain required."
     },
     {
       "path": "scripts/mobile-dock-contract.cjs",
       "digest": "1913b2c78fd1b000e7a1a724ec14abb2db08f7e6afb7642f4aee9ecf9e1deea6",
       "status": "current",
-      "evidence": "Existing browser checks and scope policy are retained; test inventory checked on exact source and base."
+      "evidence": "No route implementation, runtime guard, browser launcher or functional assertion changed. The full public workflow and form guard remain required."
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "5a4547877d0f84d2e2dd266933b08180310011e7c836edd3769e29434b790935",
       "status": "current",
-      "evidence": "Existing browser checks and scope policy are retained; test inventory checked on exact source and base."
+      "evidence": "No route implementation, runtime guard, browser launcher or functional assertion changed. The full public workflow and form guard remain required."
     }
   ]
 }
