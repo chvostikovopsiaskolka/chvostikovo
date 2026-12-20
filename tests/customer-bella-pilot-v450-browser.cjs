@@ -296,13 +296,15 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  }
  await page.evaluate(()=>{state.data.vaccinations.find(v=>v.dog_id===1&&v.vaccination_type==='rabies').valid_until=vaccineDateAddV470(bratislavaToday(),7);renderAll();});
  const expiringCard=page.locator('#bellaAriaDock [data-reason=vaccine]');
+ assert.equal(await expiringCard.count(),0,'no unresolved vaccine nudge without server-authorized updates');
+ await page.evaluate(()=>{state.data.passport_vaccine_pilot_dog_id=1;window.customerRefreshBellinAria();});
  await expiringCard.getByRole('button',{name:/Aktualizovať očkovanie|Zobraziť doklad/}).click();
  assert.equal(await page.locator('#dogDetailsModal').isVisible(),false,'passport button does not activate the dual-dog editor');
  await page.locator('#passportVaccineDialogV503[open]').waitFor();
  assert.equal(await page.locator('#passportVaccineDialogV503 h2').textContent(),'Besnota');
  await page.locator('#passportVaccineDialogV503 header button').click();
  await page.locator('#customerPassportBackV500').click();
- await page.evaluate(()=>{state.data.vaccinations.find(v=>v.dog_id===1&&v.vaccination_type==='rabies').valid_until='2099-12-31';renderAll();});
+ await page.evaluate(()=>{state.data.vaccinations.find(v=>v.dog_id===1&&v.vaccination_type==='rabies').valid_until='2099-12-31';delete state.data.passport_vaccine_pilot_dog_id;renderAll();});
  for(const [scenario,date,tone,eligible] of [['no L4',undefined,'valid',true],['L4 missing date',null,'missing',false],['L4 expired','2026-11-27','expired',false],['L4 seven days','2026-12-05','expired',true],['L4 eight days','2026-12-06','soon',true],['L4 thirty days','2026-12-28','soon',true],['L4 thirty-one days','2026-12-29','valid',true],['L4 expires in 21 days','2026-12-19','soon',true]]){
   assert.equal(await page.evaluate(date=>{
    state.data.vaccinations=state.data.vaccinations.filter(v=>v.vaccination_type!=='lepto_l4');
@@ -435,8 +437,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await previewNotice.locator('.customer-notice-megaphone-v454').textContent(),'📣');
  await page.evaluate(()=>{window.__noticeFixture=[];return loadAnnouncements(true);});
  assert.equal(await page.evaluate(()=>window.customerBellaPilotEnabledV453()),false);
- assert.equal(await page.locator('#designNearest .design-booking-guidance-v442').isVisible(),true,'original guidance restored');
- assert.match(await page.locator('#designNearest #designReservationNotice').textContent(),/1 deň.*20:00/);
+ assert.equal(await page.locator('#designNearest .design-booking-guidance-v442').isVisible(),false,'the Bellin prompt retains only the new guidance, even without announcements');
+ assert.match(await page.locator('#bellinOverviewBook').textContent(),/Prosíme o rezerváciu do nedele.*20:00.*Prihlásiť Bellu do škôlky/);
  await page.evaluate(()=>{window.__calendarTestNowV442='2026-11-29T08:00:00.000Z';renderAll();});
  assert.equal(await page.evaluate(()=>window.customerOverviewBookingGuidanceV442().next.text),'Rezervujte dnes do 20:00.');
  await page.evaluate(()=>{window.__calendarTestNowV442='2026-11-28T08:00:00.000Z';renderAll();});
