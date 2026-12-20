@@ -339,9 +339,10 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
          usageDocked:Math.abs(u.right-p.right)<4&&p.bottom<=u.top+1,
          usageClipped:getComputedStyle(usage).position==='absolute'&&getComputedStyle(usage).clipPath!=='none',
          tracks:getComputedStyle(e).gridTemplateRows.split(' ').length,pawsFit:p.bottom<=panel.bottom,
-         rule:getComputedStyle(e).maskImage,shadow:getComputedStyle(e).boxShadow};
+         rule:getComputedStyle(e).maskImage,shadow:getComputedStyle(e).boxShadow,
+         pitch:getComputedStyle(e).maskSize,ring:getComputedStyle(e,'::after').backgroundImage,ringVisible:getComputedStyle(e,'::after').display!=='none'};
      });
-     assert(passGeometry.top&&passGeometry.order&&passGeometry.validityFits&&passGeometry.rule.includes('radial-gradient')&&passGeometry.shadow!=='none',JSON.stringify(passGeometry));
+     assert(passGeometry.top&&passGeometry.order&&passGeometry.validityFits&&passGeometry.rule.includes('radial-gradient')&&passGeometry.pitch.includes('22px')&&passGeometry.ring.includes('radial-gradient')&&passGeometry.ringVisible&&passGeometry.shadow!=='none',JSON.stringify(passGeometry));
      if(count===20){
        assert(passGeometry.usageClipped&&passGeometry.tracks===3&&passGeometry.pawsFit,JSON.stringify(passGeometry));
        assert.match(await tr('#designTicket .design-ticket-usage').ariaSnapshot(),/Použité.*3 z 20 vstupov/s);
@@ -1619,6 +1620,14 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await tr('#passportDogDetails [data-passport-chip-preview] strong').textContent(),'—','public screenshot layout shows only an empty chip preview');
  assert.equal(await tr('.passport-prevention-cards button:disabled').count(),2);
  assert.deepEqual(await tr('.passport-prevention-cards h5').allTextContents(),['Odčervenie','Ochrana proti kliešťom']);
+ assert(await tr('.passport-prevention-cards').evaluate(el=>{
+   const shot=document.querySelector('#passportVaccine-lepto_l4'),c=shot.getBoundingClientRect();
+   return [...el.querySelectorAll('article')].every(card=>{
+     const b=card.getBoundingClientRect(),h=card.querySelector('h5'),btn=card.querySelector('button');
+     return Math.abs(b.height-c.height)<=1&&Math.abs(b.width-c.width)<=1&&getComputedStyle(h).textAlign==='center'&&
+       !!card.querySelector('.bellin-state-icon')&&getComputedStyle(btn).borderTopStyle==='solid'&&btn.disabled;
+   });
+ }),'prevention uses the vaccine geometry and remains preview-only');
  const birth=tr('#passportPreview-birth_date'),select=tr('#passportPreview-sex');
  for(const control of [birth,tr('#passportPreview-breed'),tr('#passportPreview-allergies'),tr('#passportPreview-temperament')]){
    assert(await control.evaluate(el=>{
@@ -1766,6 +1775,12 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
          dot.content==='none'&&p.width>0)};
  }));
  assert.deepEqual(vaccineGeometry.map(x=>[x.name,x.value]),[['Besnota',0],['Infekčné ochorenia',100],['Leptospiróza',null],['Kotercový kašeľ',null]]);
+ for(const key of ['infectious','kennel_cough']){
+   assert(await tr('#passportVaccine-'+key+' strong').evaluate(el=>{
+     const lines=[...el.querySelectorAll('[data-bellin-two-line]>span')];
+     return lines.length===2&&getComputedStyle(el).textAlign==='center'&&lines[0].getBoundingClientRect().bottom<=lines[1].getBoundingClientRect().top+.5;
+   }),'long Slovak vaccine names use two centered lines');
+ }
  assert(vaccineGeometry.every(x=>x.titleInside&&x.inside&&x.ctaHeight>=44&&
    ['dateTop','statusTop','ctaTop'].every(key=>Math.abs(x[key]-vaccineGeometry[0][key])<=1)),JSON.stringify(vaccineGeometry));
  await tr('#customerPassportBackV500').click();
@@ -1912,7 +1927,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await vet.getByRole('button',{name:'Uložiť'}).click();
  assert.equal(await vet.locator('input[name=name]').isVisible(),false);
  assert.deepEqual(await vet.locator('[data-vet-value]').allTextContents(),['Testovacia ambulancia','Ukážková 1']);
- assert.equal(await vet.locator('.passport-vet-contact>span').textContent(),'+421905000000');
+ assert.equal(await vet.locator('.passport-vet-contact>span').count(),0,'saved vet number is only in the call action, not written above it');
+ assert(!await vet.locator('.passport-vet-phone dt').isVisible(),'phone label is hidden in read mode only');
  assert.equal(await vet.locator('.passport-vet-contact a').innerText(),'Zavolať na recepciu');
  assert.equal(await vet.locator('.passport-vet-contact a').getAttribute('href'),'tel:+421905000000');
  await vet.getByRole('button',{name:'Upraviť veterinára'}).click();

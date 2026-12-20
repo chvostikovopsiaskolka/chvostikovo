@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "base": "27466d17ab00e26fd0ce6cb8359ea37cb001626b",
-  "fingerprint": "689724c20978a57fb9c885c565679536dd05ca7d07db3ff660b94f606f9175f9",
+  "base": "1d955c7f36fa16789dabf45d0685a1b86bad7710",
+  "fingerprint": "7c3b25728a1a2b9e571e924055a27a4bf28dac60b4954706f4381cb9a86efeda",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared manifest, startup CSS and theme are intentionally in full QA. Bella-only calendar and passport styles preserve booking states, consent, eligibility, no-write prevention and 44px input targets.",
+  "scopeEvidence": "Bellin-only presentation. Shared JS/CSS and versioned assets preserve full guards; no booking, data, audience, chip or prevention activation.",
   "tests": [
     {
       "path": "tests/admin-access-v336.cjs",
@@ -387,10 +387,8 @@
     {
       "path": "tests/customer-android-dock-v389-browser.cjs",
       "digest": "d82571f6ebd61c43ede07ac570f97fa84b62674e86d98920edb3e4c4cf362787",
-      "status": "updated",
-      "evidence": "Assert exact approved gradient endpoints including direction, accepting omitted CSS default direction from WebKit and explicit 180deg from Chromium. Motion and layout checks unchanged.",
-      "approvedContract": "Marek approved consistent colored launch chrome, softer Bellin calendar plus spacing and passport visual correction.",
-      "securityPreserved": true
+      "status": "current",
+      "evidence": "No assertion behavior changes. Retained existing browser and functional checks."
     },
     {
       "path": "tests/customer-auth-glass-v386-browser.cjs",
@@ -562,11 +560,11 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "9b757b79ba6e0394bb82cd3873544e8b282adede113d42618354afc3f49dbba2",
+      "digest": "fc25f4267ee6b208de3938fcae610c4a6aad154e718f7528c319a365d9ce3527",
       "status": "updated",
-      "evidence": "Updated only approved launch color expectations and added tray tint and day inset assertions. Retain all authentication, booking and layout coverage.",
+      "evidence": "Assert visible wide-interval pass tear line, centered two-line vaccination headings, shared preview-only prevention geometry and one saved vet phone CTA while preserving country code edit and href proofs.",
       "securityPreserved": true,
-      "approvedContract": "Marek approved consistent colored launch chrome, softer Bellin calendar plus spacing and passport visual correction."
+      "approvedContract": "Marek approved pilot visual polish on the supplied 20 December screenshots."
     },
     {
       "path": "tests/liquid-v3-fixture.cjs",
@@ -578,13 +576,13 @@
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
-    "snapshotSha": "0719a9789211abdcfd976a17e2b82d0bcbaf5ac9",
+    "snapshotSha": "1d955c7f36fa16789dabf45d0685a1b86bad7710",
     "route": "CHV-VACCINES",
-    "fallbackReason": "Connector matched CHV-VACCINES, CHV-BOOKING, CHV-MESSAGES and QA-CI. Verified requirements against current canonical Git snapshot, application contracts and fixtures.",
+    "fallbackReason": "Hive requires reauthentication; verified current canonical AGENTS, SCHEMA and wiki index over GitHub, and current app safety and QA contract.",
     "applied": [
       {
-        "reference": "APP-01, UI-CONTROLS-01, QA-SCOPE-01, STABILITY.md and v563 customer contract",
-        "decision": "Use native dialog focus, stable media and field geometry, reuse eligibility and seven-day section order, preserve auth flow and stamps."
+        "reference": "QA-SCOPE-01, APP-01, UI-CONTROLS-01, STABILITY.md, v565 release",
+        "decision": "Reuse existing pass, passbook, veterinary and vaccine UI. Keep approved read/edit geometry and mock boundaries with full exact candidate checks."
       }
     ]
   }
