@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "9dfcb0351bf225a6969b29206e4e6328978b48de",
-  "fingerprint": "f435f76f92145d95d88f1c54f2126c6b6361684df21aec56565c6ff4aea478ed",
+  "fingerprint": "de1a4f0bc41bc9753056178b56224a50a633e810601ca0e0b4eedd1e8bcb5ae0",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared root and stylesheet affect every public route. Keep full Chromium and WebKit and form guards; no consent, form, application or tracking changes. Existing Pages build guard also requires exact font binaries and zero Google font loader origins. The first protected Chromium pass surfaced Monty 320px overflow and a compact review font-set lifecycle bug. Repair preserves original typography, excerpt handling, review card design, focus, forms, and both test thresholds. Second protected Chromium pass exposed global font-wait navigation context loss in dock and active two-dog form; explicit face readiness preserves their requirements, and a 360–430px SK grid allocation prevents real-Poppins clipping of Podmienky.",
+  "scopeEvidence": "Shared root and stylesheet affect every public route. Keep full Chromium and WebKit and form guards; no consent, form, application or tracking changes. Existing Pages build guard also requires exact font binaries and zero Google font loader origins. The first protected Chromium pass surfaced Monty 320px overflow and a compact review font-set lifecycle bug. Repair preserves original typography, excerpt handling, review card design, focus, forms, and both test thresholds. Second protected Chromium pass exposed global font-wait navigation context loss in dock and active two-dog form; explicit face readiness preserves their requirements, and a 360–430px SK grid allocation prevents real-Poppins clipping of Podmienky. Third Chromium run exposed the first-visit cookie global-font wait and a CTA polling failure despite computed 0.97 scale. Local pinned Chromium reproduced both; the repaired homepage cookie geometry passed 320/360/390/430/1440 and the 390 first-visit journey passed. Full required gates retained.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
@@ -27,15 +27,19 @@
       {
         "reference": "Protected runtime run 50575461219 and real pinned Chromium dock fixture",
         "decision": "Use active-surface font readiness for mobile dock and two-dog geometry, and allocate more of the existing six-slot row to the longest Slovak label without changing wording or type."
+      },
+      {
+        "reference": "Protected runtime 50577410389 and pinned Chromium first-visit reproduction",
+        "decision": "Use active notice faces and sample the same visible pressed CTA from the test runner without altering feedback, its threshold, timeout or cancellation."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "5c86258055addf27de8287eb9381a6def748ac333fd2b8dc38effc7af62ee8a6",
+      "digest": "58f89e34abdb2a86ee90292bef9bce700d1570dc1d5e2a9fbce42c0dccaa7b32",
       "status": "updated",
-      "evidence": "Existing browser and unit regressions remain byte-identical to current base; local and legacy Pages artifacts compared for font glyph metrics, initial typography geometry, and requests. Mandatory Pages guard checks compiled local font bytes and licenses.",
+      "evidence": "Pinned Chromium reproduced the CI failures on the preceding candidate and passed the repaired 390px first-visit journey and all five homepage cookie widths. Hosted gates still required.",
       "approvedContract": "Self-hosted public fonts must not change user-facing typography, readable 320px Monty or compact review behavior.",
       "securityPreserved": true,
       "assertions": [
@@ -48,6 +52,11 @@
           "scenario": "Font-backed mobile dock and selected two-dog form",
           "before": "A whole-document font wait is unrelated to the active geometry and lost the execution context when other fixtures were loading fonts.",
           "after": "Require the real faces that render the visible controls in the same fixture before the existing selected state, layout, history, focus, form data and submit guards."
+        },
+        {
+          "scenario": "First-visit cookie geometry and 390px mobile CTA press",
+          "before": "A whole-document font wait lost the context, and page-side polling timed out while computed CTA feedback was present.",
+          "after": "Require the notice’s actual fonts and sample its real pressed CTA scale with the same threshold and 3-second deadline."
         }
       ],
       "retained": [
