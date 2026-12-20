@@ -159,9 +159,9 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert(await details.evaluate(el=>{
    const identity=el.closest('.passport-identity'),form=identity.closest('form'),portrait=identity.querySelector('.passport-photo'),img=portrait.querySelector('img');
    const photo=portrait.getBoundingClientRect(),data=el.getBoundingClientRect();
-   const notes=el.querySelector('.passport-identity-notes'),style=getComputedStyle(el);
+   const notes=el.querySelector('.passport-identity-notes'),style=getComputedStyle(el),overlap=photo.bottom-data.top;
    return form.hasAttribute('data-passport-top-card')&&notes?.querySelectorAll('textarea').length===2&&!!img?.currentSrc&&
-     data.top<photo.top+photo.height*.86&&data.top>photo.top+photo.height*.65&&data.bottom<=identity.getBoundingClientRect().bottom+1&&
+     overlap>=20&&overlap<=40&&data.top>=photo.top+photo.height*.8&&data.bottom<=identity.getBoundingClientRect().bottom+1&&
      style.backgroundColor==='rgb(255, 253, 253)'&&style.backdropFilter==='none';
  }),'the sharp portrait and the opaque sheet containing both notes stay together over the lower part of the portrait');
  assert(await pencil.evaluate(button=>{

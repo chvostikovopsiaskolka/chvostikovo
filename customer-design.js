@@ -788,8 +788,10 @@
       const cta=submitted?tr('Doklad uložený','Record saved'):view?tr('Platné','Valid'):key==='lepto_l4'?tr('Doplniť','Add details'):tr('Aktualizovať','Update');
       const value=submitted||until;
       const note=submitted?tr('Navrhovaná platnosť do','Proposed expiry'):meter?tr('Platné do:','Valid until:'):tr('Bez dátumu','No date');
+      const split=!overview&&document.documentElement.lang!=='en'&&['infectious','kennel_cough'].includes(key);
+      const head=split?label.split(' ').map(esc).join('</span> <span>'):'';
       return `<article class="passport-vaccine care-card" data-view-only="${!!view}" id="${overview?'overview':'passport'}Vaccine-${key}" data-status="${tone}">
-        <div class="passport-vaccine-head"><strong>${label}</strong></div>
+        <div class="passport-vaccine-head"><strong${split?' data-bellin-two-line':''}>${split?'<span>'+head+'</span>':label}</strong></div>
         <div class="care-remaining">${submitted?tr('Čaká na kontrolu','Pending review'):meter?meter.days<0?tr('Po platnosti','Expired'):tr('Zostáva: ','Remaining: ')+careDays(meter.days):key==='lepto_l4'?tr('Máte ju zaočkovanú zvlášť?','Given separately?'):tr('Chýba platnosť','No expiry yet')}</div>
         <div class="passport-validity">${note}<b>${value?esc(skDate(value)):'—'}</b></div>
         <div class="passport-progress">${meter&&!submitted?`<progress max="100" value="${Math.round(meter.percent)}" aria-label="${label} · ${tr('Platnosť','Validity')}"></progress>`:''}</div>
@@ -1241,14 +1243,12 @@
   }
   function passportPhoneRead(node,raw,empty='—'){
     const text=String(raw??'').trim(),value=text.replace(/[\s().-]/g,'').replace(/^00/,'+');
-    if(!/^\+?[0-9]{8,15}$/.test(value)){node.textContent=text||empty;return;}
+    const vet=node.classList.contains('passport-vet-contact');
+    if(!/^\+?[0-9]{8,15}$/.test(value)){node.textContent=vet?empty:text||empty;return;}
     const link=document.createElement('a');link.className='passport-phone-read';link.href='tel:'+value;
     link.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7 3H4a1 1 0 0 0-1 1 17 17 0 0 0 17 17 1 1 0 0 0 1-1v-3l-5-2-2 2c-3-1-6-4-7-7l2-2z"/></svg>';
-    if(node.classList.contains('passport-vet-contact')){
-      const number=document.createElement('span');number.textContent=text;
-      link.append(document.createTextNode(passportCopyV500('Zavolať na recepciu','Call reception')));
-      node.replaceChildren(number,link);
-    }else{link.append(document.createTextNode(text));node.replaceChildren(link);}
+    link.append(document.createTextNode(vet?passportCopyV500('Zavolať na recepciu','Call reception'):text));
+    node.replaceChildren(link);
   }
 
   function passportEditFields(root,dog,mode){
@@ -1767,8 +1767,8 @@
     const preventionPreview=refined?`<section class="passport-prevention-preview" aria-label="${tr('Ukážka prevencie','Prevention preview')}">
       <div class="passport-heading"><h4>${tr('Prevencia','Prevention')}</h4><small>${tr('Ukážka bez ukladania a upozornení','Preview only, no saving or reminders')}</small></div>
       <div class="passport-prevention-cards">
-        <article><h5>${tr('Odčervenie','Deworming')}</h5><p>${trial?tr('Príklad: 15. 12. 2026','Example: 15 Dec 2026'):tr('Zatiaľ len ukážka','Preview only')}</p><button disabled type="button">${tr('Doplniť údaje','Add details')}</button></article>
-        <article><h5>${tr('Ochrana proti kliešťom','Tick protection')}</h5><p>${trial?tr('Príklad: platí do 15. 1. 2027','Example: valid through 15 Jan 2027'):tr('Zatiaľ len ukážka','Preview only')}</p><button disabled type="button">${tr('Doplniť údaje','Add details')}</button></article>
+        <article class="care-card" data-status="missing"><h5>${tr('Odčervenie','Deworming')}</h5><p>${trial?tr('Príklad: 15. 12. 2026','Example: 15 Dec 2026'):tr('Zatiaľ len ukážka','Preview only')}</p><button disabled type="button">${tr('Doplniť údaje','Add details')}</button></article>
+        <article class="care-card" data-status="missing"><h5>${tr('Ochrana proti kliešťom','Tick protection')}</h5><p>${trial?tr('Príklad: platí do 15. 1. 2027','Example: valid through 15 Jan 2027'):tr('Zatiaľ len ukážka','Preview only')}</p><button disabled type="button">${tr('Doplniť údaje','Add details')}</button></article>
       </div></section>`:`<div class="passport-prevention-preview"><div class="passport-heading"><h4>${tr('Prevencia','Prevention')}</h4><small>${tr('Pripravujeme','Coming later')}</small></div>
         <p>${tr('Odčervenie a ochranu pred kliešťami a blchami zatiaľ nie je možné uložiť.','Deworming and tick/flea protection cannot be saved yet.')}</p>
       </div>`;
