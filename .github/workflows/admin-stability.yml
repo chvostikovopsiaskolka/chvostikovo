@@ -772,6 +772,18 @@ jobs:
       - name: Install QA parser only on cache miss
         if: steps.qa-parser-cache.outputs.cache-hit != 'true'
         run: npm install --prefix "$RUNNER_TEMP/qa-parser" --no-save --no-package-lock --ignore-scripts --no-audit --no-fund typescript@5.8.3
+      - name: Reuse pinned playwright1.62.1-pngjs7.0.0-pglite0.5.10
+        uses: actions/cache@v4
+        id: customer-runtime-cache
+        with:
+          path: ${{ runner.temp }}/chvo-v3-browser/node_modules
+          key: customer-playwright1.62.1-pngjs7.0.0-pglite0.5.10-${{ runner.os }}-${{ runner.arch }}-node22
+      - name: Install browser test runtime
+        run: |-
+          if [ "${{ steps.customer-runtime-cache.outputs.cache-hit }}" != "true" ]; then
+            npm install --prefix "$RUNNER_TEMP/chvo-v3-browser" --no-save --no-package-lock playwright@1.62.1 pngjs@7.0.0 @electric-sql/pglite@0.5.10 --no-audit --no-fund
+          fi
+          echo "CODEX_PRIMARY_RUNTIME_NODE_MODULES=$RUNNER_TEMP/chvo-v3-browser/node_modules" >> "$GITHUB_ENV"
       - uses: actions/download-artifact@v4
         with:
           pattern: customer-browser-lane-*
