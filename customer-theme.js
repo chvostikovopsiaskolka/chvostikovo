@@ -10,10 +10,9 @@
   const theme=()=>preference||(media?.matches?'dark':'light');
   function paintChrome(){
     if(root.hasAttribute('data-bellin-first-paint')||root.hasAttribute('data-bellin-splash'))return;
-    const auth=document.querySelector('#authView:not(.hidden),#loading.auth-signin-v558:not(.hidden)');
-    const status=document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]');
-    if(status&&document.body)status.content=auth?'black-translucent':'default';
-    const background=theme()==='dark'?'#17131c':auth?'#e1c9e6':'#ffffff';
+    // Keep the installed iOS status bar mode fixed. Match the launch canvas even
+    // before auth is visible, and the light top of the overview after resume.
+    const background=theme()==='dark'?'#17131c':'#e1c9e6';
     const meta=document.querySelector('meta[name="theme-color"]');
     if(meta&&meta.content!==background)meta.content=background;
   }
