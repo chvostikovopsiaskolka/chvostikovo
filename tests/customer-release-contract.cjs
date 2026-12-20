@@ -32,6 +32,14 @@ for(const path of ['tests/customer-surface-v361.cjs','tests/customer-magnetic-bo
  assert(!/assert\.equal\(\s*ver\.(build|version)\s*,\s*['"][^'"]+['"]/.test(code),path+' hardcodes release identifier');
  assert(!/assert\(\s*(?:app|js|sw|html)\.includes\((?:'|")const APP_BUILD=(?:'|")v[0-9]+/.test(code),path+' pins old app build');
 }
+const authFont='/portal-auth-plus-jakarta.woff2?v='+ver.build;
+const authCss=read('customer-auth-v554.css');
+assert(authCss.includes(authFont)&&authCss.includes('font-weight:200 800'),'auth CSS points to the exact local variable font for this release');
+assert(!/fonts\.(?:googleapis|gstatic)\.com/.test(authCss),'auth font is self-hosted');
+assert.equal(fs.readFileSync(authFont.split('?')[0].slice(1)).subarray(0,4).toString(),'wOF2');
+assert(read('bella-passport-jakarta-OFL.txt').includes('SIL OPEN FONT LICENSE'));
+assert(read('email-confirmed.html').includes('/customer-auth-v554.css?v='+ver.build),'confirmation and login use the same release stylesheet');
+assert(sw.includes("'"+authFont+"'")&&sw.includes("if(['/portal-auth-plus-jakarta.woff2'"),'offline shell and fetch handler both cover the exact locally bundled font');
 console.log('PASS customer release contract: current build/semver/HTML/SW/cache agree; old feature tests stay reusable');
 
 
