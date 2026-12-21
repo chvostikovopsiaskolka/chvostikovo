@@ -154,7 +154,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const month=el.querySelector('.calendar-month-v438'),icon=el.querySelector(':scope > .bellin-state-icon svg');
    const tray=getComputedStyle(el,'::before'),heading=month.getBoundingClientRect();
    return {shell:getComputedStyle(shell).boxShadow,plate:getComputedStyle(shell).backgroundColor,
-     backdrop:tray.backdropFilter||tray.webkitBackdropFilter,edge:tray.borderTopWidth,snow:getComputedStyle(el.querySelector('.calendar-month-pane-v445[data-month$="-12"]'),'::before').content,wall:getComputedStyle(document.body).backgroundImage,paws:getComputedStyle(document.querySelector('#bellaOverviewScrollV454'),'::before').backgroundImage.includes("fill='none'"),top:parseFloat(tray.top),icon:getComputedStyle(icon.parentElement).display,
+     backdrop:tray.backdropFilter||tray.webkitBackdropFilter,edge:tray.borderTopWidth,snow:getComputedStyle(el.querySelector('.calendar-month-pane-v445[data-month$="-12"]'),'::before').content,wall:getComputedStyle(document.body).backgroundImage,paws:getComputedStyle(document.body,'::before').backgroundImage.includes("fill='none'"),top:parseFloat(tray.top),icon:getComputedStyle(icon.parentElement).display,
      titleGutter:heading.left-rect.left+parseFloat(getComputedStyle(month).paddingInlineStart),
      glass:tray.backgroundImage, tileGutter:getComputedStyle(el.querySelector('.calendar-row-v438 .booking-picker-week-days-v127')).paddingInlineStart};
  });
@@ -268,7 +268,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
      return badge.color!==meter.backgroundColor&&meter.backgroundColor==='rgb(105, 60, 153)'&&
        prefix.textContent==='Využite do'&&label.color==='rgb(121, 54, 101)'&&Number(label.fontWeight)>=800&&
        progress.top>=prefix.getBoundingClientRect().bottom-1&&paw.top>progress.bottom&&
-       perforation.content==='none'&&getComputedStyle(e).maskImage.includes('radial-gradient');
+       perforation.content==='none'&&getComputedStyle(e).maskImage.includes('data:image/svg+xml');
    }));
  }
  assert.equal(await tr('#customerShopV414').isVisible(),false);
@@ -303,6 +303,17 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    assert.equal(await tr('#bookingDogProfile').evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(255, 255, 255, 0.7)');
    assert.equal(await tr('meta[name=theme-color]').getAttribute('content'),'#e1c9e6');
    assert.equal(await tr('meta[name=apple-mobile-web-app-status-bar-style]').getAttribute('content'),'black-translucent');
+   if(count===10){
+     const paint=await page.evaluate(()=>{
+       const wallpaper=getComputedStyle(document.body,'::before');
+       const safe=getComputedStyle(document.querySelector('#appView'),'::before');
+       const tray=getComputedStyle(document.querySelector('#bookingPickerDaysV37'),'::before');
+       return {paws:wallpaper.backgroundImage.split('data:image/svg+xml').length-1,anchored:wallpaper.position,
+         pointer:wallpaper.pointerEvents,safePaint:safe.backgroundColor,safeAnchor:safe.position,trayShadow:tray.boxShadow};
+     });
+     assert(paint.paws>=8&&paint.anchored==='fixed'&&paint.pointer==='none'&&paint.safePaint==='rgb(225, 201, 230)'&&
+       paint.safeAnchor==='fixed'&&paint.trayShadow.includes('13px'),JSON.stringify(paint));
+   }
    assert.equal(await tr('#bookingDogProfile').evaluate(el=>getComputedStyle(el,'::before').content),'none');
    assert.equal(await tr('#bookingDogProfile #bellaOverviewMeta:visible,#bookingDogProfile .bella-dual-photo-meta:visible').count(),0);
    if(count){
@@ -343,7 +354,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
          rule:getComputedStyle(e).maskImage,shadow:getComputedStyle(e).boxShadow,
          notches:getComputedStyle(e).maskRepeat,seam:getComputedStyle(e,'::after').backgroundImage,seamVisible:getComputedStyle(e,'::after').display!=='none'};
      });
-     assert(passGeometry.top&&passGeometry.order&&passGeometry.validityFits&&passGeometry.rule.includes('radial-gradient')&&passGeometry.rule.split('radial-gradient').length===3&&/^no-repeat,\s*no-repeat$/.test(passGeometry.notches)&&passGeometry.seam.includes('repeating-linear-gradient')&&passGeometry.seamVisible&&passGeometry.shadow!=='none',JSON.stringify(passGeometry));
+     assert(passGeometry.top&&passGeometry.order&&passGeometry.validityFits&&decodeURIComponent(passGeometry.rule).includes('fill-rule="evenodd"')&&passGeometry.notches==='no-repeat'&&decodeURIComponent(passGeometry.seam).includes('vector-effect="non-scaling-stroke"')&&passGeometry.seamVisible&&passGeometry.shadow!=='none',JSON.stringify(passGeometry));
      if(count===20){
        assert(passGeometry.usageClipped&&passGeometry.tracks===3&&passGeometry.pawsFit,JSON.stringify(passGeometry));
        assert.match(await tr('#designTicket .design-ticket-usage').ariaSnapshot(),/Použité.*3 z 20 vstupov/s);

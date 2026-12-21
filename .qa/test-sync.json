@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "base": "8f8c326a2068f69259c66f7749439bbadffbee3d",
-  "fingerprint": "bb069f1e82401e27c76676f2538c3f4c25f8b9413c3bc3543352eee2a58d6bc9",
+  "base": "92ab4bd27ee12b2357747b6de02ddcbd3a8144f1",
+  "fingerprint": "e6daca926f76f2562afb79714e688dcd9de7d7fe81b266fbf26229f31d6fd91e",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Bellin-only chat geometry, ticket tear-off edge and subdued app canvas; keep shared app and browser coverage. No form transport, data, booking calendar material, or backend change. Stop changing the iOS status mode during launch cleanup.",
+  "scopeEvidence": "Bellin Overview only: transparent ticket apertures and rims, viewport-fixed outline paws, painted in-document safe area, stronger date-tray shadow. No business, backend or auth behavior changes. Shared asset/version contract maintains existing regressions.",
   "tests": [
     {
       "path": "tests/admin-access-v336.cjs",
@@ -404,15 +404,19 @@
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
-      "digest": "53655b6d8f4efa26719f0b876b8aec18356f2492c09a3a7a92ccb6db279474c0",
-      "status": "current",
-      "evidence": "Retain existing behavior; shared app/assets version bump keeps its existing regressions mandatory."
+      "digest": "8a9b666ca0ef9f9896bd2ed56218c5e48577aa904d1d2f143ab002862bd0cfe1",
+      "status": "updated",
+      "evidence": "Historical browser fixture retains pass order, meter and expiry and asserts real holes on both edges and the center plus solid paper and traced rims. Prior hosted exact head failed because the fixture expected radial-gradient syntax.",
+      "approvedContract": "Marek 21 December 2026: real transparent perforations and outlined side notches on the existing Bellin pass; preserve expiry, meter and both pass styles.",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-en-nav-bulletins-v422-browser.cjs",
-      "digest": "4738730026f238ab5fc41881dc1c897b32565d7a0ddb15a02d0d8a28d79427af",
-      "status": "current",
-      "evidence": "Retain existing behavior; shared app/assets version bump keeps its existing regressions mandatory."
+      "digest": "c425d1bea0bce87076a0f18a4fabb55be4ed3ed9fdd8aef4915f9ab36fbb5c7f",
+      "status": "updated",
+      "evidence": "Reproduced hosted press sampling race in isolated Chromium. Save settled-frame metrics from the same atomic poll read at rest and pressed. Tested one and two dogs at 320 and 390 CSS px; keep exact scale, width, colors and motion expectations.",
+      "approvedContract": "Preserve existing V477 press feedback, stable paint, bookings, both languages and accessibility while correcting frame sampling.",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-en-ui-v420-browser.cjs",
@@ -560,10 +564,10 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "0c2db764319f37d9bb6eeac40978f4c440707eec2f3ed722aacb84887934b7f6",
+      "digest": "04bd239ab4793d4b132e3bd8a7b6a785705f86ad728bae513e4b61788877e207",
       "status": "updated",
-      "evidence": "Checks two edge notches with a dashed seam instead of painted holes, tight deckless chat geometry, exact single editable field, WebKit visualViewport keyboard-height simulation, circular send button and unchanged app status-bar mode; preserves other scenarios.",
-      "approvedContract": "Signed-in Bellin pilot screenshots and Marek request 21 December 2026: no dock gap, round arrow, tear-off notches, softer background; keep calendar.",
+      "evidence": "Asserts cutout-mask and vector rims, eight viewport-fixed outline paws, safe-area paint, enhanced calendar shadow, and retains ticket, booking, chat and auth geometry/behavior checks.",
+      "approvedContract": "Marek 21 December 2026: outline both side notches and transparent perforations, fix upper strip, more background paws, calendar shadow.",
       "securityPreserved": true
     },
     {

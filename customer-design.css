@@ -6780,18 +6780,27 @@ html[data-bella-redesign]:not([data-customer-theme=dark]){
 html[data-bella-redesign]:not([data-customer-theme=dark]).customer-design:not(.design-reservations-open) body:has(#bookingTab:not(.hidden) > #bellaOverviewScrollV454 > [data-bellin-inline]){
  background:var(--bellin-app-canvas) fixed!important;background-size:100% 100% !important;
 }
-html[data-bella-redesign]:not([data-customer-theme=dark]).customer-design #bellaOverviewScrollV454{
- isolation:isolate;position:relative;
+/* Anchor the outlined paws to the viewport, not to the moving reservations. */
+html[data-bella-redesign]:not([data-customer-theme=dark]).customer-design:not(.design-reservations-open) body:has(#bookingTab:not(.hidden) > #bellaOverviewScrollV454 > [data-bellin-inline])::before{
+ content:"";position:fixed;inset:0;pointer-events:none;z-index:0;filter:none;opacity:.34;
+ background:var(--auth-paw-v554) 5% 22%/32px 36px no-repeat,
+            var(--auth-paw-orange-v554) 94% 19%/25px 28px no-repeat,
+            var(--auth-paw-v554) 98% 38%/21px 24px no-repeat,
+            var(--auth-paw-orange-v554) 2% 48%/26px 30px no-repeat,
+            var(--auth-paw-v554) 96% 58%/35px 39px no-repeat,
+            var(--auth-paw-orange-v554) 4% 68%/23px 26px no-repeat,
+            var(--auth-paw-v554) 12% 83%/28px 32px no-repeat,
+            var(--auth-paw-orange-v554) 92% 87%/34px 38px no-repeat;
 }
-html[data-bella-redesign]:not([data-customer-theme=dark]).customer-design #bellaOverviewScrollV454::before{
- content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;opacity:.24;
- background:var(--auth-paw-v554) 8% 71px/19px 22px no-repeat,
-            var(--auth-paw-orange-v554) 93% 244px/26px 29px no-repeat,
-            var(--auth-paw-v554) 12% 490px/24px 27px no-repeat,
-            var(--auth-paw-orange-v554) 87% 622px/17px 20px no-repeat,
-            var(--auth-paw-orange-v554) 97% 116px/20px 23px no-repeat,
-            var(--auth-paw-v554) 2% 332px/21px 23px no-repeat,
-            var(--auth-paw-v554) 94% 770px/24px 28px no-repeat;
+/* Web content owns only this safe area; installed browser chrome is separate. */
+html[data-bella-redesign].customer-design:has(#appView:not(.hidden)) #appView::before{
+ content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);
+ background:#e1c9e6;z-index:20;pointer-events:none
+}
+html[data-bella-redesign][data-customer-theme=dark].customer-design #appView::before{background:#17131c}
+@media (display-mode:standalone){
+ html.customer-design:has(#loading:not(.hidden)){background-color:#e1c9e6}
+ html.customer-design[data-customer-theme=dark]:has(#loading:not(.hidden)){background-color:#17131c}
 }
 html[data-bella-redesign]:not([data-customer-theme=dark]).customer-design #bookingTab:has(>#bellaOverviewScrollV454>[data-bellin-inline]) #bookingDogProfile[data-bellin-profile-layout]>#designTicket.passport-embedded-pass{
  outline:1px solid rgb(88 36 68 / .10);outline-offset:-1px;
@@ -6824,7 +6833,7 @@ html[data-bella-redesign] #bellaOverviewScrollV454 #bellaOverviewVaccines .passp
 html[data-bella-redesign].customer-winter-v480.customer-design #bellaOverviewScrollV454 #bookingPickerV37[data-bellin-inline] .calendar-month-pane-v445[data-month$="-12"]::before{content:none!important}
 html[data-bella-redesign]:not([data-customer-theme=dark]) #bellaOverviewScrollV454 #bookingPickerV37[data-bellin-inline] #bookingPickerDaysV37[data-bellin-section=calendar]:not([data-bellin-archive])::before {
  border:1px solid #75466124!important;
- box-shadow:0 3px 11px #713d4d13,inset 0 1px #fffc!important;
+ box-shadow:0 5px 13px rgb(92 45 70 / .19),0 1px 3px rgb(92 45 70 / .10),inset 0 1px #fffc!important;
  background:linear-gradient(145deg,#ffffff91,#ffffff70)!important;
  -webkit-backdrop-filter:blur(2px) saturate(112%)!important;backdrop-filter:blur(2px) saturate(112%)!important;
 }
@@ -6834,7 +6843,7 @@ html[data-bella-redesign]:not([data-customer-theme=dark]) #bellaOverviewScrollV4
  }
 }
 @media (forced-colors:active){
- html[data-bella-redesign] #bellaOverviewScrollV454::before{display:none}
+ html[data-bella-redesign].customer-design:not(.design-reservations-open) body:has(#bookingTab:not(.hidden) > #bellaOverviewScrollV454 > [data-bellin-inline])::before{display:none}
 }
 
 /* Bellin pilot — joined passport colours; keep the gradient behind readable cards. */
@@ -7041,20 +7050,21 @@ html[data-bella-redesign]:not([data-customer-theme=dark]) #customerPassportPageV
  align-self:end
 }
 
-/* Bellin pilot: a tear-off stub, with two real edge notches and no printed dots. */
+/* One SVG silhouette defines the real holes; the second traces their rims. */
 html[data-bella-redesign].customer-design #bookingTab #bookingDogProfile #designTicket.passport-embedded-pass{
- --bellin-ticket-tear-y:43%;--bellin-ticket-seam:rgb(115 52 91 / .36);
- --bellin-ticket-left:radial-gradient(circle 5px at 0 var(--bellin-ticket-tear-y),transparent 90%,#000 100%);
- --bellin-ticket-right:radial-gradient(circle 5px at 100% var(--bellin-ticket-tear-y),transparent 90%,#000 100%);
- mask:var(--bellin-ticket-left) left/51% 100% no-repeat,var(--bellin-ticket-right) right/51% 100% no-repeat!important;
+ --bellin-ticket-cutout:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 280 110%22 preserveAspectRatio=%22none%22%3E%3Cpath fill=%22white%22 fill-rule=%22evenodd%22 d=%22M0 0H280V42A6 5 0 0 0 280 52V110H0V52A6 5 0 0 0 0 42Z M17 45h11a2 2 0 0 1 0 4h-11a2 2 0 0 1 0 -4Z M43 45h11a2 2 0 0 1 0 4h-11a2 2 0 0 1 0 -4Z M69 45h11a2 2 0 0 1 0 4h-11a2 2 0 0 1 0 -4Z M95 45h11a2 2 0 0 1 0 4h-11a2 2 0 0 1 0 -4Z M121 45h11a2 2 0 0 1 0 4h-11a2 2 0 0 1 0 -4Z M147 45h11a2 2 0 0 1 0 4h-11a2 2 0 0 1 0 -4Z M173 45h11a2 2 0 0 1 0 4h-11a2 2 0 0 1 0 -4Z M199 45h11a2 2 0 0 1 0 4h-11a2 2 0 0 1 0 -4Z M225 45h11a2 2 0 0 1 0 4h-11a2 2 0 0 1 0 -4Z%22/%3E%3C/svg%3E");
+ --bellin-ticket-rims:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 280 110%22 preserveAspectRatio=%22none%22%3E%3Cpath fill=%22none%22 stroke=%22%23794965%22 stroke-width=%221.6%22 vector-effect=%22non-scaling-stroke%22 d=%22M0 42A6 5 0 0 1 0 52 M280 42A6 5 0 0 0 280 52 M17 45h11a2 2 0 0 1 0 4h-11a2 2 0 0 1 0 -4Z M43 45h11a2 2 0 0 1 0 4h-11a2 2 0 0 1 0 -4Z M69 45h11a2 2 0 0 1 0 4h-11a2 2 0 0 1 0 -4Z M95 45h11a2 2 0 0 1 0 4h-11a2 2 0 0 1 0 -4Z M121 45h11a2 2 0 0 1 0 4h-11a2 2 0 0 1 0 -4Z M147 45h11a2 2 0 0 1 0 4h-11a2 2 0 0 1 0 -4Z M173 45h11a2 2 0 0 1 0 4h-11a2 2 0 0 1 0 -4Z M199 45h11a2 2 0 0 1 0 4h-11a2 2 0 0 1 0 -4Z M225 45h11a2 2 0 0 1 0 4h-11a2 2 0 0 1 0 -4Z%22/%3E%3C/svg%3E");
+ -webkit-mask:var(--bellin-ticket-cutout) center/100% 100% no-repeat!important;
+ mask:var(--bellin-ticket-cutout) center/100% 100% no-repeat!important;
  outline:1px solid rgb(117 55 88 / .15);outline-offset:-1px;
 }
 html[data-bella-redesign].customer-design #bookingTab #bookingDogProfile #designTicket.passport-embedded-pass::after{
- content:""!important;display:block!important;position:absolute;inset:var(--bellin-ticket-tear-y) 7px auto;width:auto;height:1px;z-index:2;pointer-events:none;border:0;
- background:repeating-linear-gradient(90deg,var(--bellin-ticket-seam) 0 4px,transparent 4px 8px);
+ content:""!important;display:block!important;position:absolute;inset:0;width:100%;height:100%;
+ z-index:2;pointer-events:none;border:0;opacity:.68;
+ background:var(--bellin-ticket-rims) center/100% 100% no-repeat;
 }
-html[data-bella-redesign][data-customer-theme=dark].customer-design #bookingTab #bookingDogProfile #designTicket.passport-embedded-pass{
- --bellin-ticket-seam:rgb(237 179 221 / .56);
+html[data-bella-redesign][data-customer-theme=dark].customer-design #bookingTab #bookingDogProfile #designTicket.passport-embedded-pass::after{
+ filter:brightness(1.75);
 }
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 .bellin-vaccine-carousel>.care-card.passport-vaccine .passport-vaccine-head{
  align-self:center;text-align:center!important;padding:0!important;
