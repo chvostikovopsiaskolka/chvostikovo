@@ -268,7 +268,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
      return badge.color!==meter.backgroundColor&&meter.backgroundColor==='rgb(105, 60, 153)'&&
        prefix.textContent==='Využite do'&&label.color==='rgb(121, 54, 101)'&&Number(label.fontWeight)>=800&&
        progress.top>=prefix.getBoundingClientRect().bottom-1&&paw.top>progress.bottom&&
-       perforation.content==='none'&&getComputedStyle(e).maskImage.includes('data:image/svg+xml');
+       perforation.height==='1px'&&perforation.backgroundImage==='none'&&perforation.backgroundColor==='rgba(120, 58, 92, 0.18)'&&getComputedStyle(e).maskImage==='none';
    }));
  }
  assert.equal(await tr('#customerShopV414').isVisible(),false);
@@ -305,13 +305,21 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    assert.equal(await tr('meta[name=apple-mobile-web-app-status-bar-style]').getAttribute('content'),'black-translucent');
    if(count===10){
      const paint=await page.evaluate(()=>{
+       // Exercise the iOS paint branch in Chromium too, not only a desktop UA.
+       const html=document.documentElement;
+       const isIOS=html.classList.contains('customer-ios-v171');
+       html.classList.add('customer-ios-v171');
        const wallpaper=getComputedStyle(document.body,'::before');
        const safe=getComputedStyle(document.querySelector('#appView'),'::before');
        const tray=getComputedStyle(document.querySelector('#bookingPickerDaysV37'),'::before');
-       return {paws:wallpaper.backgroundImage.split('data:image/svg+xml').length-1,anchored:wallpaper.position,
-         pointer:wallpaper.pointerEvents,safePaint:safe.backgroundColor,safeAnchor:safe.position,trayShadow:tray.boxShadow};
+       const rootPaint=getComputedStyle(html).backgroundColor;
+       const result={paws:wallpaper.backgroundImage.split('data:image/svg+xml').length-1,anchored:wallpaper.position,
+         attachedToViewport:wallpaper.top==='0px'&&wallpaper.left==='0px'&&wallpaper.right==='0px'&&wallpaper.bottom==='0px',
+         pointer:wallpaper.pointerEvents,rootPaint,safePaint:safe.backgroundColor,safeAnchor:safe.position,trayShadow:tray.boxShadow};
+       if(!isIOS)html.classList.remove('customer-ios-v171');
+       return result;
      });
-     assert(paint.paws>=8&&paint.anchored==='fixed'&&paint.pointer==='none'&&paint.safePaint==='rgb(225, 201, 230)'&&
+     assert(paint.paws===8&&paint.anchored==='fixed'&&paint.attachedToViewport&&paint.pointer==='none'&&paint.rootPaint==='rgb(225, 201, 230)'&&paint.safePaint===paint.rootPaint&&
        paint.safeAnchor==='fixed'&&paint.trayShadow.includes('13px'),JSON.stringify(paint));
    }
    assert.equal(await tr('#bookingDogProfile').evaluate(el=>getComputedStyle(el,'::before').content),'none');
@@ -352,9 +360,9 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
          usageClipped:getComputedStyle(usage).position==='absolute'&&getComputedStyle(usage).clipPath!=='none',
          tracks:getComputedStyle(e).gridTemplateRows.split(' ').length,pawsFit:p.bottom<=panel.bottom,
          rule:getComputedStyle(e).maskImage,shadow:getComputedStyle(e).boxShadow,
-         notches:getComputedStyle(e).maskRepeat,seam:getComputedStyle(e,'::after').backgroundImage,seamVisible:getComputedStyle(e,'::after').display!=='none'};
+         sideDecor:getComputedStyle(e,'::after').display,divider:getComputedStyle(e.querySelector('.design-paws'),'::before').backgroundColor};
      });
-     assert(passGeometry.top&&passGeometry.order&&passGeometry.validityFits&&decodeURIComponent(passGeometry.rule).includes('fill-rule="evenodd"')&&passGeometry.notches==='no-repeat'&&decodeURIComponent(passGeometry.seam).includes('vector-effect="non-scaling-stroke"')&&passGeometry.seamVisible&&passGeometry.shadow!=='none',JSON.stringify(passGeometry));
+     assert(passGeometry.top&&passGeometry.order&&passGeometry.validityFits&&passGeometry.rule==='none'&&passGeometry.sideDecor==='none'&&passGeometry.divider==='rgba(120, 58, 92, 0.18)'&&passGeometry.shadow!=='none',JSON.stringify(passGeometry));
      if(count===20){
        assert(passGeometry.usageClipped&&passGeometry.tracks===3&&passGeometry.pawsFit,JSON.stringify(passGeometry));
        assert.match(await tr('#designTicket .design-ticket-usage').ariaSnapshot(),/Použité.*3 z 20 vstupov/s);
