@@ -163,11 +163,11 @@ assert(checkerSource.includes('onInterest(snapshot())') &&
   !checkerSource.includes('Plemeno (voliteľné)'),
   "Puppy wizard must pass age and vaccination answers directly to shared contact without duplicate breed collection");
 const puppyLandingSource = readFileSync(new URL("../src/routes/psia-skolka-pre-steniatka.tsx", import.meta.url), "utf8");
-assert(puppyLandingSource.includes("<AriaLeadAssistant") &&
+assert(!puppyLandingSource.includes("<AriaLeadAssistant") && !puppyLandingSource.includes("<HomeAria") &&
   puppyLandingSource.includes("<AriaPuppyChecker") &&
   puppyLandingSource.includes("setPuppyCheck(details)") &&
   puppyLandingSource.includes("puppy_landing_checker_eligible"),
-  "Puppy landing must track and retain the checker-to-contact handoff");
+  "Puppy landing must retain the tracked checker-to-contact handoff without a floating chat");
 
 // Replacing the old mobile dock must not remove its distinct funnel metrics.
 const ariaDockTracking = readFileSync(new URL("../src/components/site/AriaLeadAssistant.tsx", import.meta.url), "utf8");

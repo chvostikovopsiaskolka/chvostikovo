@@ -155,15 +155,14 @@ assert((dogSitting.match(/<MobileDock\b/g) || []).length === 1 &&
 for (const id of ["dog-sitting-first-visit", "dog-sitting-why", "dog-sitting-pricing", "informacie"])
   assert(dogSitting.includes('id: "' + id + '"') && dogSitting.includes('id="' + id + '"'), "Dog-sitting local section must exist: " + id);
 const puppyAria = read("src/routes/psia-skolka-pre-steniatka.tsx");
-assert(puppyAria.includes("<AriaLeadAssistant") &&
-  puppyAria.includes('requirementsSectionId="puppy-first-visit"') &&
+assert(!puppyAria.includes("<AriaLeadAssistant") && !puppyAria.includes("<HomeAria") &&
   puppyAria.includes("<AriaPuppyChecker") &&
-  puppyAria.includes("puppy_landing_aria_interest") &&
+  puppyAria.includes("puppy_landing_checker_eligible") &&
   puppyAria.includes('<MobileDock language={language} variant="puppy" desktopHome subpage=') &&
   !puppyAria.includes("<Header") && dock.includes('data-subpage-main') &&
   dock.includes('english ? "Main website" : "Hlavná stránka"') &&
   read("src/routes/en.puppy-daycare-kosice.tsx").includes('<PuppyDaycarePage language="en"'),
-  "Puppy keeps accessible checker and Aria, adds the shared navigation and a localized route");
+  "Puppy keeps the accessible inline checker and localized shared navigation without floating Aria");
 const liveLead = read("src/routes/psia-skolka-kosice.tsx");
 const ariaLead = read("src/routes/test-aria.tsx");
 assert(liveLead.includes("component: AriaPreviewPage") && !liveLead.includes("component: LeadLandingPage") &&

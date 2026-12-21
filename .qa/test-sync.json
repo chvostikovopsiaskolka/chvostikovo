@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "13449dc53b841f9c4a8e22a07de0e39001b28166",
-  "fingerprint": "9b831eea43e62d7b441e3210ed949188ec5366843846dc120e3bbf175cc330ce",
+  "fingerprint": "49c7950a42821f7e7e74a2af293f2ff7cbee2e888a963d20913d50cd68a18a16",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Both Puppy locales use one same route component: remove discontinued floating chat, retain checker and lead flows; typography shared by SK and EN homepage and subpages. Existing consent, attribution, route behavior and all hosted verification retained.",
+  "scopeEvidence": "Both Puppy locales use one same route component: remove discontinued floating chat, retain checker and lead flows; typography shared by SK and EN homepage and subpages. Existing consent, attribution, route behavior and all hosted verification retained. Direct local browser smoke confirmed mobile Puppy checker/footer and absent Aria on both locales and Poppins 800/17px across Puppy, home, product and blog. Existing structural and mandatory form guard assertions for discontinued are replaced, all handoff and validation preserved.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -24,9 +24,21 @@
   "tests": [
     {
       "path": "scripts/mobile-dock-contract.cjs",
-      "digest": "23831c52015c1e81d90e0ba34936ca4f92eda80b2fa491a239ad4a5f2994a153",
-      "status": "current",
-      "evidence": "Existing exact-diff safety and fail-closed cases unchanged; reviewed and passed the local selector checks."
+      "digest": "8eda355f91dc6e5f9f04a361f2b78c3d2504551a948a0f9aa1e1391722abbcfe",
+      "status": "updated",
+      "evidence": "Replace the obsolete positive floating-chat assertions with absence, retain inline checker, shared localized navigation, and the separate campaign chat.",
+      "approvedContract": "Marek explicitly requested no floating Aria on the dedicated SK and EN Puppy routes.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Dedicated Puppy home mount",
+          "before": "Route required AriaLeadAssistant alongside its inline checker.",
+          "after": "Both locales share the dedicated route with inline checker and no floating assistant."
+        }
+      ],
+      "retained": [
+        "SK/EN shared sidebar links, approved homepage and campaign paths, contact tracking and existing consent"
+      ]
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
