@@ -313,13 +313,20 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
        const safe=getComputedStyle(document.querySelector('#appView'),'::before');
        const tray=getComputedStyle(document.querySelector('#bookingPickerDaysV37'),'::before');
        const rootPaint=getComputedStyle(html).backgroundColor;
-       const result={paws:wallpaper.backgroundImage.split('data:image/svg+xml').length-1,anchored:wallpaper.position,
+       const source=decodeURIComponent(wallpaper.backgroundImage);
+       const scrollPaws=getComputedStyle(document.getElementById('bellaOverviewScrollV454'),'::after');
+       const rail=document.getElementById('designNearest');
+       const stamps=[...source.matchAll(/translate\((\d+) (\d+)\) rotate\((-?\d+)\) scale\(([^)]+)\)/g)];
+       const result={paws:stamps.length,distinctXs:new Set(stamps.map(x=>x[1])).size,
+         rotations:new Set(stamps.map(x=>x[3])).size,sizes:new Set(stamps.map(x=>x[4])).size,
+         ink:Number(wallpaper.opacity),scrollLayer:scrollPaws.content,railPaws:getComputedStyle(rail,'::before').backgroundImage.includes('chvostikovo-paws'),
+         anchored:wallpaper.position,
          attachedToViewport:wallpaper.top==='0px'&&wallpaper.left==='0px'&&wallpaper.right==='0px'&&wallpaper.bottom==='0px',
          pointer:wallpaper.pointerEvents,rootPaint,safePaint:safe.backgroundColor,safeAnchor:safe.position,trayShadow:tray.boxShadow};
        if(!isIOS)html.classList.remove('customer-ios-v171');
        return result;
      });
-     assert(paint.paws===8&&paint.anchored==='fixed'&&paint.attachedToViewport&&paint.pointer==='none'&&paint.rootPaint==='rgb(225, 201, 230)'&&paint.safePaint===paint.rootPaint&&
+     assert(paint.paws===11&&paint.distinctXs>=8&&paint.rotations>=8&&paint.sizes>=7&&paint.ink>.57&&paint.scrollLayer==='none'&&!paint.railPaws&&paint.anchored==='fixed'&&paint.attachedToViewport&&paint.pointer==='none'&&paint.rootPaint==='rgb(225, 201, 230)'&&paint.safePaint===paint.rootPaint&&
        paint.safeAnchor==='fixed'&&paint.trayShadow.includes('13px'),JSON.stringify(paint));
    }
    assert.equal(await tr('#bookingDogProfile').evaluate(el=>getComputedStyle(el,'::before').content),'none');
