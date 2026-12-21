@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "92ab4bd27ee12b2357747b6de02ddcbd3a8144f1",
-  "fingerprint": "50e571a4f8d62bb253cd5546bb511260e3a7e77a8f397f201099fe411520e429",
+  "fingerprint": "d7213cbb99b2fd246cc8d839b41a0190b07347bb75639e5d9b60665cee88b724",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Bellin Overview only: transparent ticket apertures and rims, viewport-fixed outline paws, painted in-document safe area, stronger date-tray shadow. No business, backend or auth behavior changes. Shared asset/version contract maintains existing regressions.",
@@ -404,9 +404,11 @@
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
-      "digest": "53655b6d8f4efa26719f0b876b8aec18356f2492c09a3a7a92ccb6db279474c0",
-      "status": "current",
-      "evidence": "Retain existing behavior; shared app/assets version bump keeps its existing regressions mandatory."
+      "digest": "8a9b666ca0ef9f9896bd2ed56218c5e48577aa904d1d2f143ab002862bd0cfe1",
+      "status": "updated",
+      "evidence": "Historical browser fixture retains pass order, meter and expiry and asserts real holes on both edges and the center plus solid paper and traced rims. Prior hosted exact head failed because the fixture expected radial-gradient syntax.",
+      "approvedContract": "Marek 21 December 2026: real transparent perforations and outlined side notches on the existing Bellin pass; preserve expiry, meter and both pass styles.",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-en-nav-bulletins-v422-browser.cjs",
