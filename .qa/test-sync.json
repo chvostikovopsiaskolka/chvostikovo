@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "base": "8f8c326a2068f69259c66f7749439bbadffbee3d",
-  "fingerprint": "bb069f1e82401e27c76676f2538c3f4c25f8b9413c3bc3543352eee2a58d6bc9",
+  "base": "92ab4bd27ee12b2357747b6de02ddcbd3a8144f1",
+  "fingerprint": "50e571a4f8d62bb253cd5546bb511260e3a7e77a8f397f201099fe411520e429",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Bellin-only chat geometry, ticket tear-off edge and subdued app canvas; keep shared app and browser coverage. No form transport, data, booking calendar material, or backend change. Stop changing the iOS status mode during launch cleanup.",
+  "scopeEvidence": "Bellin Overview only: transparent ticket apertures and rims, viewport-fixed outline paws, painted in-document safe area, stronger date-tray shadow. No business, backend or auth behavior changes. Shared asset/version contract maintains existing regressions.",
   "tests": [
     {
       "path": "tests/admin-access-v336.cjs",
@@ -560,10 +560,10 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "0c2db764319f37d9bb6eeac40978f4c440707eec2f3ed722aacb84887934b7f6",
+      "digest": "04bd239ab4793d4b132e3bd8a7b6a785705f86ad728bae513e4b61788877e207",
       "status": "updated",
-      "evidence": "Checks two edge notches with a dashed seam instead of painted holes, tight deckless chat geometry, exact single editable field, WebKit visualViewport keyboard-height simulation, circular send button and unchanged app status-bar mode; preserves other scenarios.",
-      "approvedContract": "Signed-in Bellin pilot screenshots and Marek request 21 December 2026: no dock gap, round arrow, tear-off notches, softer background; keep calendar.",
+      "evidence": "Asserts cutout-mask and vector rims, eight viewport-fixed outline paws, safe-area paint, enhanced calendar shadow, and retains ticket, booking, chat and auth geometry/behavior checks.",
+      "approvedContract": "Marek 21 December 2026: outline both side notches and transparent perforations, fix upper strip, more background paws, calendar shadow.",
       "securityPreserved": true
     },
     {
