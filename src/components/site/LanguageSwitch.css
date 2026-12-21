@@ -35,7 +35,17 @@
   }
   body:has(.hero-safe-top) .site-mobile-language-row { padding-block-start: env(safe-area-inset-top, 0px); }
   body:has([data-mobile-language]) .hero-safe-top { --hero-safe-inset: 0px; }
-  body:has([data-mobile-language]) .hero-safe-top.hero-safe-top-main { --hero-content-top: 5px; }
+  /* On home, place the control inside the first fold without inserting a
+     second header row. The 42px hero inset clears the 44px touch area plus
+     the existing eyebrow margin, and retains the hero's own safe area. */
+  main:has(> .hero-safe-top-main) > .site-mobile-language-row {
+    position: absolute; inset-block-start: 0; inset-inline: 0; pointer-events: none;
+  }
+  main:has(> .hero-safe-top-main) > .site-mobile-language-row > .site-language-switch { pointer-events: auto; }
+  body:has(main > .site-mobile-language-row) .hero-safe-top.hero-safe-top-main {
+    --hero-safe-inset: env(safe-area-inset-top, 0px);
+    --hero-content-top: 42px;
+  }
   .site-language-switch-mobile > summary { display: grid; align-items: center; min-block-size: 44px; }
   .site-language-switch-mobile .site-language-pill { min-block-size: 30px; }
 }

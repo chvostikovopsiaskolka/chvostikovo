@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "1b9f58e1e88ed0b635c5b3a260637410494c76f2",
-  "fingerprint": "4636591cd21e657fe017e221dd1855c51e9e0615bbfbb25e3ca99f8f4ff91497",
+  "fingerprint": "54582aed4270a827e2deca99cc13a49d5e4aa39aa9f686c3cd84d08fb3580816",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared locale chooser and main-header flow affect multiple public routes and both engines. Keep fail-closed candidate workflow; no changes to attribution/consent, suite selection or provider settings.",
+  "scopeEvidence": "Shared locale chooser and main-header flow affect multiple public routes and both engines. Keep fail-closed candidate workflow; no changes to attribution/consent, suite selection or provider settings. First Chromium and WebKit body partitions identified insufficient bottom-of-switch-to-hero spacing; use a 42px homepage inset and overlay only the small control with existing safe-area logic. Keep the existing first-fold assertion unchanged.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
@@ -15,6 +15,10 @@
       {
         "reference": "QA-SCOPE-01 / APP-01",
         "decision": "Use existing shared nav on both locales and existing bilingual and subpage browser fixtures; preserve a 44px mobile target with compact design and focus state."
+      },
+      {
+        "reference": "PR #870 hosted both-engine report 50886199683, mobileHeroBreathingAndThinCta",
+        "decision": "Correct the observed 5px padding regression in CSS instead of weakening the existing 30px / 16px minimum, avoiding a second flow row on home."
       }
     ]
   },
