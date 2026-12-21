@@ -225,7 +225,7 @@ async function assertHomeHeroDesktop(page,en=false) {
     const title = hero.querySelector('.home-hero-column h1');
     const actions = hero.querySelector('.home-hero-desktop-cta');
     const activate = actions?.querySelector('[data-home-hero-desktop-interest-cta]');
-    const a=box(activate), h=box(title), reviews=box(hero.querySelector('#recenzie'));
+    const a=box(activate), h=box(title), reviews=box(hero.querySelector(en?'#reviews':'#recenzie'));
     const sidebar=box(document.querySelector('[data-home-sidebar]'));
     const auxiliary=actions?.querySelector('#home-hero-learn-more');
     const heroBox=box(hero);

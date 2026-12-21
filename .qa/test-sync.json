@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "88aaa2a62a4527906f6d41250199829695e93030",
-  "fingerprint": "4858a164c86d74989424f6dd7bed619e2914a3feb588ab6a1b53adb89e1aa4c8",
+  "fingerprint": "68934dac37b76076fc2f972a94ded5e3ba1cb49cd1873a63ba5ccb1455da0cc3",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared hero and locale chooser CSS change affects both website locales and existing responsive navigation. Keep fail-closed mandatory two-engine runtime and form tests; no API, auth, cookie or tracking-handler changes.",
@@ -15,6 +15,10 @@
       {
         "reference": "QA-SCOPE-01 / APP-01 / Modern Web Guidance responsive-design",
         "decision": "Reuse the approved centered desktop structure and bounded responsive font sizes, retain mobile behavior, keep the same language route options with matched pressed/open appearance and validate against the existing bilingual fixtures."
+      },
+      {
+        "reference": "Exact archived browser candidate 07973715 / QA-SCOPE-01",
+        "decision": "Use the locale-owned review ID without modifying the app after both engine checks flagged an absent SK element on EN."
       }
     ]
   },
@@ -33,9 +37,9 @@
     },
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "7d3f5c797d67c3d7f7a6118ff617a0ac722d947467121cbfd539e9e25a812015",
+      "digest": "bca426007ec0b35f706bdce932ce61ac237bc3135450feff85b123c595c07e0f",
       "status": "updated",
-      "evidence": "The current bilingual runtime fixture compares centered heading, primary CTA and expanded inline form geometry with the sidebar and reviews at 1024–1920px. The existing switch interaction requires matching radii in both surfaces.",
+      "evidence": "The current bilingual runtime fixture compares centered heading, primary CTA and expanded inline form geometry with the sidebar and reviews at 1024–1920px. The existing switch interaction requires matching radii in both surfaces. Hosted Chromium and WebKit #50898144319 failed the new English desktop check because it sought the Slovak #recenzie block. Exact archived candidate measured with Chromium confirms English renders #reviews and heading center offset is at most 0.008 CSS px. Locale-specific selector restores the same invariant, not a bypass.",
       "approvedContract": "Marek requested a rounded alternate language pill and repaired English desktop website layout. Use the existing Slovak desktop hero pattern while retaining the English enquiry and auxiliary destination.",
       "securityPreserved": true,
       "assertions": [
@@ -48,6 +52,11 @@
           "scenario": "Alternate language option shape",
           "before": "Dropdown geometry only validates position and reachability.",
           "after": "Dropdown action must have the same pill radius as its trigger, without changing keyboard or destination checks."
+        },
+        {
+          "scenario": "Review geometry in localized desktop hero",
+          "before": "The Slovak #recenzie selector returned no English element, failing before comparing bounding boxes.",
+          "after": "The identical heading, CTA and review bounds test reads #reviews on EN and #recenzie on SK."
         }
       ],
       "retained": [
