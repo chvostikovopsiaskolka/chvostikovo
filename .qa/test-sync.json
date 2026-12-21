@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "92ab4bd27ee12b2357747b6de02ddcbd3a8144f1",
-  "fingerprint": "d7213cbb99b2fd246cc8d839b41a0190b07347bb75639e5d9b60665cee88b724",
+  "fingerprint": "e6daca926f76f2562afb79714e688dcd9de7d7fe81b266fbf26229f31d6fd91e",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Bellin Overview only: transparent ticket apertures and rims, viewport-fixed outline paws, painted in-document safe area, stronger date-tray shadow. No business, backend or auth behavior changes. Shared asset/version contract maintains existing regressions.",
@@ -412,9 +412,11 @@
     },
     {
       "path": "tests/customer-en-nav-bulletins-v422-browser.cjs",
-      "digest": "4738730026f238ab5fc41881dc1c897b32565d7a0ddb15a02d0d8a28d79427af",
-      "status": "current",
-      "evidence": "Retain existing behavior; shared app/assets version bump keeps its existing regressions mandatory."
+      "digest": "c425d1bea0bce87076a0f18a4fabb55be4ed3ed9fdd8aef4915f9ab36fbb5c7f",
+      "status": "updated",
+      "evidence": "Reproduced hosted press sampling race in isolated Chromium. Save settled-frame metrics from the same atomic poll read at rest and pressed. Tested one and two dogs at 320 and 390 CSS px; keep exact scale, width, colors and motion expectations.",
+      "approvedContract": "Preserve existing V477 press feedback, stable paint, bookings, both languages and accessibility while correcting frame sampling.",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-en-ui-v420-browser.cjs",
