@@ -359,31 +359,14 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const exactDate=date.textContent.trim().replace(/\s+/g,' ')==='Využite do 23.12.2026';
    if(r.classList.contains('passport-embedded-pass')){
      const cut=getComputedStyle(paws,'::before'),label=prefix&&getComputedStyle(prefix);
-     const css=getComputedStyle(r), rim=getComputedStyle(r,'::after');
-     const maskMarkup=decodeURIComponent(css.maskImage).split('data:image/svg+xml,')[1]?.split('</svg>')[0];
-     let holes=false;
-     if(maskMarkup){
-       const parsed=new DOMParser().parseFromString(maskMarkup+'</svg>','image/svg+xml');
-       if(parsed.documentElement.localName==='svg'){
-         const svg=document.importNode(parsed.documentElement,true);
-         svg.style.cssText='position:fixed;left:-1000px;top:0;width:280px;height:110px;pointer-events:none';
-         document.body.append(svg);
-         try{
-           const path=svg.querySelector('path');
-           holes=path?.getAttribute('fill-rule')==='evenodd'&&
-             [[2,47],[277,47],[21,47]].every(([x,y])=>!path.isPointInFill(new DOMPoint(x,y)))&&
-             path.isPointInFill(new DOMPoint(40,70));
-         }finally{svg.remove();}
-       }
-     }
 
      return {
        layout:'embedded',
        order:head.nextElementSibling===badge&&badge.nextElementSibling===el&&el.nextElementSibling===paws&&paws.nextElementSibling===usage,
        meter:fill.backgroundColor==='rgb(105, 60, 153)'&&b.color!==fill.backgroundColor,
        date:exactDate&&!!prefix&&prefix.parentElement===date&&prefix.textContent==='Využite do'&&label.color==='rgb(121, 54, 101)'&&Number(label.fontWeight)>=800,
-       perforation:p.borderTopWidth==='0px'&&cut.content==='none'&&holes&&rim.display!=='none'&&
-         decodeURIComponent(rim.backgroundImage).includes('vector-effect="non-scaling-stroke"')
+       perforation:p.borderTopWidth==='0px'&&cut.height==='1px'&&cut.backgroundImage==='none'&&
+         cut.backgroundColor==='rgba(120, 58, 92, 0.18)'&&getComputedStyle(r).maskImage==='none'&&getComputedStyle(r,'::after').display==='none'
      };
    }
    return {
