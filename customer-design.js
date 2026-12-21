@@ -3537,7 +3537,8 @@
   window.customerDesignChatOpened=({fromBookingPrompt=false}={})=>{
     const useDock=!!state.session&&!!byId('bookingDockMenuV485')&&!fromBookingPrompt;
     setDockMessageV500(useDock);
-    byId('supportChatModalV52')?.setAttribute('aria-modal',String(!useDock));
+    const modal=byId('supportChatModalV52');
+    modal?.setAttribute('aria-modal',String(!useDock||modal.hasAttribute('data-bellin-aria-chat')));
     return window.customerDesignKeepPickerForChat();
   };
   window.customerDesignChatClosed=()=>{setDockMessageV500(false);byId('supportChatModalV52')?.setAttribute('aria-modal','true');const picker=byId('bookingPickerV37');if(chatPickerScroll!==null&&picker&&!picker.classList.contains('hidden')){picker.inert=false;picker.scrollTop=chatPickerScroll;if(!picker.hasAttribute('data-bellin-inline')){document.documentElement.classList.add('design-reservations-open');byId('bookingTab').inert=true;}}chatPickerScroll=null;};
