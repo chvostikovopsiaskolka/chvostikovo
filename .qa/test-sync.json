@@ -1,10 +1,10 @@
 {
   "version": 2,
-  "base": "88aaa2a62a4527906f6d41250199829695e93030",
-  "fingerprint": "68934dac37b76076fc2f972a94ded5e3ba1cb49cd1873a63ba5ccb1455da0cc3",
+  "base": "cd859ce31e5dcdcc6a0c58d51507f8b910aa6af4",
+  "fingerprint": "9a3af94e4e2ca94ee36842fb7a69671c88663d57d932c119b4a23d8658ac5782",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared hero and locale chooser CSS change affects both website locales and existing responsive navigation. Keep fail-closed mandatory two-engine runtime and form tests; no API, auth, cookie or tracking-handler changes.",
+  "scopeEvidence": "Shared hero and locale chooser CSS change affects both website locales and existing responsive navigation. Keep fail-closed mandatory two-engine runtime and form tests; no API, auth, cookie or tracking-handler changes. Integrate published Lead PR #873 with no edits against its phone, consent, attribution, style or test contract; update both engines and form gate against the newly exact base.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
@@ -19,6 +19,10 @@
       {
         "reference": "Exact archived browser candidate 07973715 / QA-SCOPE-01",
         "decision": "Use the locale-owned review ID without modifying the app after both engine checks flagged an absent SK element on EN."
+      },
+      {
+        "reference": "Published Lead #873 / base cd859ce / QA-SCOPE-01",
+        "decision": "Use a non-rewriting merge and preserve the original Lead form scan and assertions. Regenerate candidate-bound evidence against new main before hosted runtime and form tests."
       }
     ]
   },
@@ -37,7 +41,7 @@
     },
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "bca426007ec0b35f706bdce932ce61ac237bc3135450feff85b123c595c07e0f",
+      "digest": "6e17b444296ef763a11b724ef40e1b87a66b776b3785680a6c4b96e4b80bebf2",
       "status": "updated",
       "evidence": "The current bilingual runtime fixture compares centered heading, primary CTA and expanded inline form geometry with the sidebar and reviews at 1024–1920px. The existing switch interaction requires matching radii in both surfaces. Hosted Chromium and WebKit #50898144319 failed the new English desktop check because it sought the Slovak #recenzie block. Exact archived candidate measured with Chromium confirms English renders #reviews and heading center offset is at most 0.008 CSS px. Locale-specific selector restores the same invariant, not a bypass.",
       "approvedContract": "Marek requested a rounded alternate language pill and repaired English desktop website layout. Use the existing Slovak desktop hero pattern while retaining the English enquiry and auxiliary destination.",

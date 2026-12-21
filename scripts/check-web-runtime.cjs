@@ -315,6 +315,20 @@ async function advanceLeadContact(form, breed = 'Labrador') {
   await form.locator('[data-lead-contact-step]').waitFor({state:'visible',timeout:5000});
   if(await dogs.isVisible())throw new Error('The contact step must not expose the dog step');
   await waitForLeadHeadingFocus(form,2);
+  const design=await form.evaluate(el=>{
+    const prefix=el.querySelector('[data-phone-prefix]'),phone=el.querySelector('[data-visit-phone]');
+    const consent=el.querySelector('[name=visit_consent]'),cta=el.querySelector('[data-lead-contact-step] button[type=submit]');
+    const css=getComputedStyle(cta),panel=el.closest('[data-form-dialog]');
+    const closer=panel?.querySelector(':scope > [data-site-dialog-close]');
+    const bar=el.querySelector('[data-lead-step-progress]');
+    return {prefix:prefix?.value,example:phone?.placeholder,
+      above:!!(consent.compareDocumentPosition(cta)&Node.DOCUMENT_POSITION_FOLLOWING),
+      fill:css.backgroundColor,ink:css.color,legacy:!!el.closest('.aria-brand-experiment:not(.lead-brand-live)'),
+      fits:!closer||closer.getBoundingClientRect().bottom<=bar.getBoundingClientRect().top+1};
+  });
+  if(design.prefix!=='+421'||design.example!=='912 345 675'||!design.above||!design.fits||
+    (!design.legacy&&(!['rgb(255, 164, 20)','rgb(244, 154, 19)'].includes(design.fill)||design.ink!=='rgb(51, 30, 43)')))
+    throw Error('Lead contact controls must stay reachable and ordered: '+JSON.stringify(design));
 }
 
 async function assertLeadContactIntro(form) {
