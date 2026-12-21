@@ -42,7 +42,7 @@ assert(!/submitInquiry|fetch\(|createClient|supabase/i.test(dock), "Dock must no
 assert(dock.includes("window.requestAnimationFrame(() => window.requestAnimationFrame(execute))"), "Close sheet before routing");
 assert(dock.includes("DialogPrimitive.Overlay") && dock.includes("DialogPrimitive.Content"), "Accessible menu required");
 assert(dock.includes("menuEntries.map"), "Menu must preserve other links");
-assert(dock.includes("PHONE") && dock.includes("<LanguageSwitch language={language}"), "Contacts and language required");
+assert(dock.includes("PHONE") && dock.includes("<LanguageSwitch mobile language={language}"), "Contacts and language required");
 assert(header.includes("<MobileDock onApplicationOpen="), "Common SK header must expose dock");
 assert(header.includes("<LongForm onSent=") && header.includes("<FormDialog open={open}"), "Use existing application form");
 assert(english.includes('language="en" variant="en" desktopHome onApplicationOpen=') && english.includes('<LongForm language="en"'), "EN uses the shared application");
@@ -204,16 +204,15 @@ assert(dock.includes("homePath + \"#dog-sitting-first-visit\""), "Local dog visi
 assert(read("src/components/site/LandingMobilePricing.tsx").includes("PRICING"), "Reuse current prices");
 
 assert(dock.includes('className="mobile-dock-menu-title'), "Menu title must be visible");
-assert(read("src/components/site/LanguageSwitch.tsx").includes('label:"English"') && read("src/components/site/LanguageSwitch.tsx").includes('label:"Slovenčina"'), "Menu languages must be spelled out");
+assert(read("src/components/site/LanguageSwitch.tsx").includes('en: "English"') && read("src/components/site/LanguageSwitch.tsx").includes('sk: "Slovenčina"'), "Compact language controls retain complete accessible names");
 assert(!dock.includes('{ label: "Stráženie psov"') && !dock.includes('{ label: "Dog sitting"'), "Dog-sitting link removed from menu");
 assert(css.includes("min-height: 61px") && css.includes("padding: 16px 5px 2px"), "Logo needs separation from footer actions");
-// Menu now exposes four compact icon-only actions, with localized accessible
-// names and full-size touch targets (the visible language icon is EN/SK).
+// The contact row keeps all three icon links, without the relocated language control.
 const menuActions = dock.slice(dock.indexOf('className="mobile-dock-menu-actions"'), dock.indexOf('className="mobile-dock-menu-logo"'));
-assert(menuActions.includes('href={"tel:" + PHONE}') && menuActions.includes("<LanguageSwitch language={language}"), "Mobile phone and language actions required");
+assert(menuActions.includes('href={"tel:" + PHONE}') && !menuActions.includes("<LanguageSwitch"), "Mobile phone remains; language is not duplicated inside More");
 assert(menuActions.includes("href={INSTAGRAM}") && menuActions.includes("href={FACEBOOK}"), "Mobile social icons must use the canonical destinations");
 assert(menuActions.includes("aria-label={english ?") && menuActions.includes("<Phone aria-hidden=") && menuActions.includes("<Instagram aria-hidden=") && menuActions.includes("<Facebook aria-hidden="), "Icon actions need accessible labels");
-assert(css.includes(".mobile-dock-menu-actions {\n    display: grid;\n    grid-template-columns: repeat(2, minmax(0, 1fr))") && css.includes("min-height: 50px;") && css.includes("border-radius: 14px;"), "Four equally sized rounded icon actions must fit mobile screens");
+assert(css.includes(".mobile-dock-menu-actions {\n    display: grid;\n    grid-template-columns: repeat(3, minmax(0, 1fr))") && css.includes("min-height: 50px;") && css.includes("border-radius: 14px;"), "Three equally sized rounded contact actions must fit mobile screens");
 
 
 /* 23 Nov approved web finish gate: reusable soft shadow and unique first visit. */
@@ -475,8 +474,10 @@ assert(oneRowMenu.includes('one-row-menu-featured') && oneRowMenu.includes('one-
        oneRowDock.includes('data-one-row-mobile-only={mobile || undefined}') && oneRowMenu.includes('homePath + "#faq"') && !oneRowMenu.includes('data-dock-contact-trigger') &&
        oneRowBar.includes('skHomeSurface && !useMainNavigation && <button type="button" data-dock-visit-trigger') && !oneRowBar.includes('<CalendarDays') &&
        oneRowBar.includes('data-true-home-dock') && oneRowMenu.includes('data-home-menu-visit') && oneRowBar.includes('item(rules,') && oneRowBar.includes('item(about,'), "Shared primary dock links to About and Rules; More owns the visit action" );
-assert(oneRowMenu.indexOf("secondaryLinks(displayedSecondary") < oneRowMenu.indexOf("one-row-menu-language") &&
-       oneRowMenu.includes('source={"mobile_dock_" + variant + "_language"}'), "Place accessible language switching after the menu links with its existing analytics source");
+assert(!oneRowMenu.includes("<LanguageSwitch") && dock.includes('data-mobile-language') &&
+       dock.includes('<LanguageSwitch upward language={language} paths={subpage?.languagePaths}') &&
+       dock.includes('(oneRow || homeDock ? "mobile_dock_" : "mobile_menu_") + variant + "_language"'),
+       "Language sits above the page on mobile, in the same footer on desktop and retains the prior event sources and translation pair");
 assert(dock.includes('id === "top" ? ""') && dock.includes('"en-first-visit"') && dock.includes('/#steniatka'), "Keep the localized landing destinations");
 assert(oneRowMenu.includes('data-home-menu-columns') &&
   oneRowMenu.includes('secondaryLinks(displayedSecondary.slice(0, moreSplit))') &&
@@ -487,7 +488,10 @@ assert(oneRowCss.includes('min-width: 44px') && oneRowCss.includes('min-height: 
 assert(oneRowCss.includes('body:has([data-cookie-before-navigation]) .mobile-dock[data-one-row-dock]') && read("src/components/site/CookieBanner.tsx").includes('oneRowDockPage && !hasSavedConsent'), "First-visit cookie panel does not compete with compact mobile bar");
 assert(!hero.includes('data-home-hero-phone') && dockContact.includes('trackCookielessInteraction("phone_click", phoneSource, language)') && !hero.includes('trackMarketingInteraction("phone_click"'), "Mobile call uses its existing source; delegated Pixel is single");
 const switchSource = read("src/components/site/LanguageSwitch.tsx");
-assert(switchSource.includes('Link') && switchSource.includes('preload="intent"') && switchSource.includes('hrefLang={code}'), "Language switch must preserve accessible router links");
+assert(switchSource.includes('<details') && switchSource.includes('<summary') && switchSource.includes('aria-label={label + ": " + LABELS[language]}') &&
+       switchSource.includes('Link') && switchSource.includes('preload="intent"') && switchSource.includes('hrefLang={code}') &&
+       switchSource.includes('trackCookielessInteraction("nav_click", source + "_" + code, language)'),
+       "Native compact disclosure must preserve accessible router links and the existing interaction");
 
 assert(!hero.includes("data-home-hero-desktop-phone") && dockContact.includes("data-home-dock-phone") && dockContact.includes("PHONE_PRETTY"), "Contact has the canonical phone without a duplicate in Hero");
 

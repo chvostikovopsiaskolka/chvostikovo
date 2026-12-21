@@ -660,7 +660,7 @@
   .mobile-dock-menu-links a:hover { background: var(--peach); }
   .mobile-dock-menu-actions {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
     margin-top: 8px;
     padding-top: 9px;

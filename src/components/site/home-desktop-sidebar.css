@@ -70,9 +70,6 @@
   [data-home-sidebar] .chv-sidebar-links a[aria-current="location"],
   [data-home-sidebar] .chv-sidebar-branch:not([data-sidebar-home])[aria-current="location"] { background-color:var(--sidebar-row-highlight); }
   .chv-sidebar-footer { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: none; padding-block-start: 7px; }
-  .chv-sidebar-footer [data-language-switch] { padding: 1px 2px; border: 1px solid rgb(77 39 20 / 30%); background: rgb(118 54 84 / 13%); }
-  .chv-sidebar-footer [data-language-switch]>a { min-height: 28px; min-width: 37px; font-size: 11px; color: var(--sidebar-ink); }
-  .chv-sidebar-footer [data-language-switch]>a[aria-current="page"] { color: #fff; background: var(--sidebar-rose); }
   .chv-sidebar-phone { color: inherit; font-weight: 800; font-size: 14px; min-height: 29px; display: grid; place-items: center; }
   .chv-sidebar-address { color:inherit; display:inline-flex; align-items:center; gap:5px; font-size:13px; font-weight:700; min-height:30px; }
   .chv-sidebar-address:hover { text-decoration:underline; text-underline-offset:3px; }
