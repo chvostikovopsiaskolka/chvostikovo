@@ -3,7 +3,7 @@ import {createSourceAdapter} from './qa-source-graph.mjs';
 import {workflowInventory} from './qa-workflow-inventory.mjs';
 import {readFileSync} from 'node:fs';
 import {dependencyRuntime,dependencyInventory,dependencySnapshot,inlineShadowContext} from './qa-customer-dependencies.mjs';
-const adapter=createSourceAdapter({groups:{unit:ctx=>workflowInventory(ctx,'.github/workflows/admin-stability.yml','verify'),browser:ctx=>workflowInventory(ctx,'.github/workflows/admin-stability.yml','liquid-v3-browser')},runner:['node','scripts/qa-run-list.mjs']});
+const adapter=createSourceAdapter({groups:{unit:ctx=>workflowInventory(ctx,'.github/workflows/admin-stability.yml','verify'),browser:ctx=>{const file='.github/workflows/admin-stability.yml';return workflowInventory(ctx,file,/^  customer-browser-lanes:\s*$/m.test(ctx.read(file))?'customer-browser-lanes':'liquid-v3-browser');}},runner:['node','scripts/qa-run-list.mjs']});
 export const approvedScopeVersion=1,scopeAccepted=true;
 // Assertion review always covers real physical fixtures, including every
 // native case in a reviewed file; execution may select individual native cases.

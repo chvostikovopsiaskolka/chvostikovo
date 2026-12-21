@@ -382,23 +382,31 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await tr('#bellaOverviewMessages').getAttribute('aria-label'),'Napíšte nám správu');
  await page.evaluate(()=>{window.__calendarTestNowV442='2026-12-09T08:15:00Z';state.data.chat_staff_phone='+421 951 069 395';renderAll();});
  assert.equal(await availabilityDot(),'rgb(69, 132, 92)');
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ assert.equal(await tr('#customerMessagesV363>span:not(.customer-inbox-count-v363)').evaluate(el=>getComputedStyle(el,'::after').animationIterationCount),'infinite');
  await tr('#customerMessagesV363').tap();
  await visible('#supportChatModalV52[data-bellin-aria-chat]');
  assert.equal(await tr('#supportChatTitleV52').innerText(),'Aria z Chvostíkova');
  assert.equal(await tr('#customerMessagesV363>span:not(.customer-inbox-count-v363)').evaluate(el=>getComputedStyle(el,'::after').content),'none');
  const composer=tr('#supportMessageBodyV52'),sendArrow=tr('#supportMessageSend');
  assert(await tr('.bottom-nav').isHidden());
+ assert.equal(await tr('#appView').evaluate(el=>el.inert),true);
+ assert.equal(await tr('#supportChatModalV52').getAttribute('aria-modal'),'true');
+ assert.equal(await tr('#bellinChatPresence').evaluate(el=>getComputedStyle(el,'::before').animationIterationCount),'infinite');
+ await page.emulateMedia({reducedMotion:'reduce'});
+ assert.notEqual(await tr('#bellinChatPresence').evaluate(el=>getComputedStyle(el,'::before').animationName),'bellin-daytime-ring');
+ await page.emulateMedia({reducedMotion:'no-preference'});
  assert.equal(await tr('#supportChatModalV52 input:visible,#supportChatModalV52 textarea:visible').count(),1);
  const emptyWidth=(await composer.boundingBox()).width;
  assert(await sendArrow.isHidden());
  await composer.fill('R');
  assert(await sendArrow.evaluate(el=>{
    const form=el.closest('form'),bounds=form.getBoundingClientRect(),arrow=el.getBoundingClientRect();
-   return getComputedStyle(form).boxShadow.includes('inset')&&getComputedStyle(el).backgroundColor==='rgba(0, 0, 0, 0)'&&arrow.left>=bounds.left&&arrow.bottom<=bounds.bottom+1&&arrow.width>=44;
+   return getComputedStyle(form).boxShadow.includes('inset')&&getComputedStyle(el).backgroundColor==='rgb(215, 83, 11)'&&getComputedStyle(el).color==='rgb(255, 255, 255)'&&el.querySelector('path').getAttribute('d')==='M12 19V5m-6 6 6-6 6 6'&&arrow.left>=bounds.left&&arrow.right<=bounds.right&&arrow.bottom<=bounds.bottom+1&&arrow.width>=44&&arrow.height>=44;
  }));
  await composer.fill('Rozpísaná správa');
  assert(await sendArrow.isVisible());
- assert((await sendArrow.boundingBox()).x+(await sendArrow.boundingBox()).width<=(await composer.boundingBox()).x+1);
+ assert((await sendArrow.boundingBox()).x>=(await composer.boundingBox()).x+(await composer.boundingBox()).width-1);
  await composer.fill('');
  assert(await sendArrow.isHidden()&&Math.abs((await composer.boundingBox()).width-emptyWidth)<1);
  if(engine===webkit){
@@ -411,7 +419,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.match(await tr('#supportChatStaffAvatarV180 img').getAttribute('src'),/customer-aria-welcome-v478/);
  assert.equal(await tr('#supportChatCallV182').isVisible(),false);
  assert.equal(await tr('#supportChatCallV182').getAttribute('href'),null);
- assert.match(await tr('#supportMessageThreadV52 [data-bellin-chat-welcome]').innerText(),/Ahoj! Potrebuješ poradiť/);
+ assert.match(await tr('#supportMessageThreadV52 [data-bellin-chat-welcome]').innerText(),/Napíš mi správu, rada ti poradím/);
  assert.equal(await page.evaluate(()=>state.data.messages.length),0,'greeting is not a real or stored staff message');
  const ariaPresence=tr('#bellinChatPresence');
  assert.equal(await ariaPresence.innerText(),'Labky na klávesnici');
@@ -421,7 +429,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const pane=box('.support-chat-card-v52'),photo=box('.bellin-chat-welcome img'),bubble=box('.bellin-chat-welcome p');
    const field=box('#supportMessageBodyV52'),dock=document.querySelector('.bottom-nav').getBoundingClientRect();
    return {avatar:getComputedStyle(avatar).borderTopWidth,wrapper:getComputedStyle(welcome).backgroundColor,
-     gap:bubble.left-photo.right,top:pane.top,pane:pane.height,viewport:innerHeight,safe:field.bottom<dock.top-16,field:field.height};
+     gap:bubble.left-photo.right,top:pane.top,pane:pane.height,viewport:innerHeight,safe:field.bottom<=pane.bottom&&pane.bottom<=innerHeight&&dock.height===0,field:field.height};
  });
  assert(geometry.avatar==='0px'&&geometry.wrapper==='rgba(0, 0, 0, 0)'&&geometry.gap>=6&&geometry.top>=17&&geometry.pane<geometry.viewport*0.75&&geometry.safe&&geometry.field>=44,JSON.stringify(geometry));
  if(capture&&process.env.BELLA_SHOT_DIR)await page.screenshot({path:process.env.BELLA_SHOT_DIR+'/chat-aria-den.png',animations:'disabled'});
