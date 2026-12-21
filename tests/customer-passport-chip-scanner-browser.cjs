@@ -14,7 +14,7 @@ const setup=`
 import {mountPassportExtras} from "/passport-extras-bella-v1.mjs";
 const scan=async photo=>(await import("/vendor/chip-scanner-v1/scanner.js")).scanChipPhoto(photo);
 window.__calls=[];window.dog=1;window.__saved=null;
-mountPassportExtras({root:document.querySelector("#fixture"),dogId:1,isCurrent:id=>id===window.dog,scan,request:async cmd=>{
+mountPassportExtras({root:document.querySelector("#fixture"),dogId:1,isCurrent:id=>id===window.dog,scan,inlineChip:true,request:async cmd=>{
  window.__calls.push(cmd);if(cmd.action==="save_passport_chip_pilot")window.__saved=cmd.chip_number;
  return {data:{chip_number:window.__saved,prevention:[],writes_enabled:true}};
 }});
@@ -46,6 +46,7 @@ const blank=Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="300" hei
  const control=page.locator('[data-passport-chip-extras]'),field=control.locator('input:not([type=file])'),upload=control.locator('input[type=file]'),note=control.locator('p[role=status]');
  await field.waitFor();assert(!observed.some(x=>x.endsWith('/scanner.js')));
  const labels=control.locator("label[for=passportChipStickerFile]");assert.equal(await labels.count(),1);
+ assert(await labels.isVisible());assert.equal(await upload.getAttribute('capture'),null);
  await upload.setInputFiles('tests/fixtures/chip-scanner-synthetic-v1.png');
  await note.getByText('Porovnajte číslo s nálepkou',{exact:false}).waitFor({timeout:20000});assert.equal(await field.inputValue(),chip);
  await field.fill('');
@@ -54,8 +55,9 @@ const blank=Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="300" hei
  await upload.setInputFiles({name:'empty.svg',mimeType:'image/svg+xml',buffer:blank});
  await note.getByText('Skúste ostrejšiu fotku',{exact:false}).waitFor({timeout:35000});assert.equal(await field.inputValue(),chip);
  assert.equal(await page.evaluate(()=>window.__calls.length),1,'Scan is not a write');
+ assert.equal(await labels.isVisible(),false,'a scanned draft replaces camera with explicit Save');
  await page.getByRole('button',{name:'Uložiť číslo čipu'}).click();await note.getByText('Číslo čipu uložené.').waitFor();
- assert.equal(await page.evaluate(()=>window.__saved),chip);assert.deepEqual(denied,[]);
+ assert.equal(await page.evaluate(()=>window.__saved),chip);assert(await labels.isVisible());assert.deepEqual(denied,[]);
  console.log('PASS '+engine.name()+': lazy on-device barcode, OCR, empty photo, no upload, explicit save');
  }finally{await b?.close();server.close()}
 })().catch(e=>{console.error(e);process.exit(1)});

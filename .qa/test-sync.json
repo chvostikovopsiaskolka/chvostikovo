@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "base": "92ab4bd27ee12b2357747b6de02ddcbd3a8144f1",
-  "fingerprint": "e6daca926f76f2562afb79714e688dcd9de7d7fe81b266fbf26229f31d6fd91e",
+  "base": "780b161ee7875b5d12ae1e22acf11921a6f254ce",
+  "fingerprint": "e8e18ab04e27ad6f48f878d059667d6364f07aec3fcb168543725f84aca20ff2",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Bellin Overview only: transparent ticket apertures and rims, viewport-fixed outline paws, painted in-document safe area, stronger date-tray shadow. No business, backend or auth behavior changes. Shared asset/version contract maintains existing regressions.",
+  "scopeEvidence": "Bellin passport exact assigned dog only; preserve implicit and explicit writes isolation, existing API/validation, full browser lanes and file decoder, update visual assertions and guarded chip picker only. Rebased on verified LIVE v569 squash; preserve its updated historical browser fixture.",
   "tests": [
     {
       "path": "tests/admin-access-v336.cjs",
@@ -413,10 +413,8 @@
     {
       "path": "tests/customer-en-nav-bulletins-v422-browser.cjs",
       "digest": "c425d1bea0bce87076a0f18a4fabb55be4ed3ed9fdd8aef4915f9ab36fbb5c7f",
-      "status": "updated",
-      "evidence": "Reproduced hosted press sampling race in isolated Chromium. Save settled-frame metrics from the same atomic poll read at rest and pressed. Tested one and two dogs at 320 and 390 CSS px; keep exact scale, width, colors and motion expectations.",
-      "approvedContract": "Preserve existing V477 press feedback, stable paint, bookings, both languages and accessibility while correcting frame sampling.",
-      "securityPreserved": true
+      "status": "current",
+      "evidence": "Retain the production v569 same-frame press regression verbatim; this candidate does not change it."
     },
     {
       "path": "tests/customer-en-ui-v420-browser.cjs",
@@ -474,15 +472,19 @@
     },
     {
       "path": "tests/customer-passport-chip-scanner-browser.cjs",
-      "digest": "5ac7adc8773d403d795e79d9271318dd4a64a2c98e02541f09e6631cc779c93a",
-      "status": "current",
-      "evidence": "Retain existing behavior; shared app/assets version bump keeps its existing regressions mandatory."
+      "digest": "c8f44c39c8a4f9606fc7db86043e3506ad0de98818aadc00ef872ea8b14698a9",
+      "status": "updated",
+      "evidence": "Run existing local-only barcode/OCR/invalid image regression on accepted inline variant, assert native image chooser and camera/SAVE transition; explicit save remains only network-shaped write fixture.",
+      "approvedContract": "Marek 21 December 2026 requested approved Bellin passport layout without choice-group outer rims and inline chip field with camera/image picker and explicit Save, section-border titles and two prevention cards matching empty leptospirosis.",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-passport-extras-browser.cjs",
-      "digest": "1f05d98c9d61e30fc677f841b5bea21c4c56101abc1f56f5bd4307a619778935",
-      "status": "current",
-      "evidence": "Retain existing behavior; shared app/assets version bump keeps its existing regressions mandatory."
+      "digest": "e02d84a631fe47b760dd535bf03a2e6b58dc5edf5012302e40363ad6a4b9d68d",
+      "status": "updated",
+      "evidence": "Assembled account fixture at 320/390 checks stable positions and 14px type, left date, 0px outer toggle rim, chip under details with no attached dog form, camera/save action switch, scoped extras/denial and guide preserved; additionally checks all 3 border titles, shared purple prevention paint, both card actions and unchanged authenticated save.",
+      "approvedContract": "Marek 21 December 2026 requested approved Bellin passport layout without choice-group outer rims and inline chip field with camera/image picker and explicit Save, section-border titles and two prevention cards matching empty leptospirosis.",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-passport-single-vaccine-browser.mjs",
@@ -564,10 +566,10 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "04bd239ab4793d4b132e3bd8a7b6a785705f86ad728bae513e4b61788877e207",
+      "digest": "15cdb74ba884f54bc68024d2c86ba70fd8443187c76164309f8aee75595d9cca",
       "status": "updated",
-      "evidence": "Asserts cutout-mask and vector rims, eight viewport-fixed outline paws, safe-area paint, enhanced calendar shadow, and retains ticket, booking, chat and auth geometry/behavior checks.",
-      "approvedContract": "Marek 21 December 2026: outline both side notches and transparent perforations, fix upper strip, more background paws, calendar shadow.",
+      "evidence": "Check visible native-date mirror left aligned with invisible 44px native control, keep geometry, focus and save E2E.",
+      "approvedContract": "Marek 21 December 2026 requested approved Bellin passport layout without choice-group outer rims and inline chip field with camera/image picker and explicit Save, section-border titles and two prevention cards matching empty leptospirosis.",
       "securityPreserved": true
     },
     {

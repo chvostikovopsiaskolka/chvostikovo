@@ -16,3 +16,33 @@
 [data-passport-chip-extras] .passport-chip-scan-trigger{min-height:44px;display:grid;place-items:center;align-self:end;text-align:center;border-radius:10px;border:1px solid rgb(117 54 87 / 50%);color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 [data-passport-chip-extras]:has(#passportChipStickerFile:disabled) .passport-chip-scan-trigger{opacity:.55;cursor:default}
 [data-passport-chip-extras]:has(#passportChipStickerFile:focus-visible) .passport-chip-scan-trigger{outline:2px solid currentColor;outline-offset:2px}
+
+/* Inline card keeps its geometry while the camera icon switches to Save. */
+[data-passport-chip-extras][data-passport-chip-inline]:not([hidden]){
+ display:block;margin:0;padding:0 8px 3px;border:1px solid var(--identity-edge,#d6bdcd);
+ border-radius:10px;background:var(--identity-edit,var(--chv-card,white));
+}
+[data-passport-chip-inline]>legend{
+ color:inherit;font:750 11px/14px "Bella Jakarta",system-ui,sans-serif;
+}
+[data-passport-chip-inline] [data-passport-chip-row]{
+ display:flex;align-items:center;gap:4px;min-height:44px;
+}
+[data-passport-chip-extras][data-passport-chip-inline] input:not([type=file]){
+ flex:1;min-width:0;margin:0;padding:0;border:0;border-radius:4px;
+ background:transparent;font:600 14px/19px "Bella Jakarta",system-ui,sans-serif;
+}
+[data-passport-chip-extras][data-passport-chip-inline] input::placeholder{
+ color:var(--chv-muted,#554953);opacity:.78;font-size:13px;
+}
+[data-passport-chip-extras][data-passport-chip-inline] :is(.passport-chip-scan-trigger,button){
+ display:grid;place-items:center;min-height:44px;min-width:44px;flex:none;padding:0 5px;
+ border:0;background:transparent;color:var(--chv-purple-700,#7f285f);font-size:13px;
+}
+[data-customer-theme=dark] [data-passport-chip-extras][data-passport-chip-inline] :is(.passport-chip-scan-trigger,button){color:#f2c7e4}
+[data-passport-chip-extras][data-passport-chip-inline] :is(button,.passport-chip-scan-trigger)[hidden]{display:none}
+[data-passport-chip-inline] .passport-chip-scan-trigger svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+[data-passport-chip-inline]>p{font-size:12px;line-height:1.4;padding-bottom:5px}
+[data-passport-prevention-cards]>h4{margin:12px 0 8px}
+[data-passport-prevention-cards] [data-passport-prevention-extras] label[hidden]{display:none}
+#customerPassportPageV500[data-assigned-guide] [data-passport-prevention-cards]{display:none!important}
