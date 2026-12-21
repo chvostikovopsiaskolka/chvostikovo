@@ -2785,8 +2785,7 @@ async function openCompactMenu(page,en=false) {
     const [apply,puppy]=[...featured.children].map(rect);
     const applyStyle=getComputedStyle(featured.children[0]),puppyStyle=getComputedStyle(featured.children[1]);
     const links=menu.querySelector('.mobile-dock-menu-links');
-    const language=links.querySelector(':scope > .one-row-menu-language > [data-language-switch]');
-    const localeLinks=[...language.querySelectorAll('a')], current=localeLinks.find(link=>link.getAttribute('aria-current')==='page');
+    const duplicateLanguage=!!links.querySelector('[data-language-switch]');
     const dock=document.querySelector('[data-one-row-dock]');
     const visit=links.querySelector('[data-home-menu-visit]');
     const logo=links.querySelector('[data-home-menu-brand] img');
@@ -2798,39 +2797,78 @@ async function openCompactMenu(page,en=false) {
     const mobileMore=Boolean(dock.hasAttribute('data-true-home-dock')&&innerWidth<1024);
     const columnStyle=right&&getComputedStyle(right,'::before');
     const alignedColumn=(col,align)=>[...col.querySelectorAll('a,button')].filter(e=>e.getClientRects().length).every(e=>getComputedStyle(e).textAlign===align&&rect(e).height>=44);
-    const currentPaint=current&&getComputedStyle(current,'::before');
-    const layoutOk=!mobileMore || Boolean(left&&right&&visit&&logo&&currentPaint&&
+    const layoutOk=!mobileMore || Boolean(left&&right&&visit&&logo&&
       /^#(?:priestory|spaces)$/.test(right.firstElementChild?.hash||'')&&
       Math.abs(rect(left).top-rect(right).top)<1&&rect(left).right<=rect(right).left&&
       columnStyle.borderInlineStartWidth==='1px'&&columnStyle.borderInlineStartColor==='rgba(56, 30, 49, 0.2)'&&
       alignedColumn(left,'start')&&alignedColumn(right,'end')&&
       rect(visit).top-(rect(right).bottom-parseFloat(columnStyle.bottom))>=8&&
-      rect(language).top>=rect(visit).bottom&&rect(logo).top>=rect(language).bottom&&
-      Math.abs(center(visit)-center(links))<2&&Math.abs(center(logo)-center(links))<2&&
-      localeLinks.every(a=>rect(a).width>=58)&&getComputedStyle(current).backgroundColor==='rgba(0, 0, 0, 0)'&&parseFloat(currentPaint.top)>=7&&parseFloat(currentPaint.bottom)>=7);
+      rect(logo).top>=rect(visit).bottom &&
+      Math.abs(center(visit)-center(links))<2&&Math.abs(center(logo)-center(links))<2);
 
     const visible=node=>node.getClientRects().length>0;
     const hrefs=new Set([...dock.querySelectorAll('a[href]')].filter(visible).map(a=>a.getAttribute('href')));
-    const duplicates=[...links.querySelectorAll('a[href]')].filter(a=>!language.contains(a)&&visible(a)&&hrefs.has(a.getAttribute('href'))).map(a=>a.getAttribute('href'));
+    const duplicates=[...links.querySelectorAll('a[href]')].filter(a=>visible(a)&&hrefs.has(a.getAttribute('href'))).map(a=>a.getAttribute('href'));
     return {
       fits:links.scrollWidth<=links.clientWidth+1&&apply.height>=44&&puppy.height>=44&&Math.abs(apply.top-puppy.top)<2&&apply.right<=puppy.left,
       colors:[applyStyle.backgroundColor,puppyStyle.backgroundColor],
       contactDuplicate:!!menu.querySelector('[data-dock-contact-trigger]'),faqInside:!!menu.querySelector('a[href$="#faq"]'),visit:!!menu.querySelector('[data-home-menu-visit]'), homepage:dock.hasAttribute('data-true-home-dock'),
       duplicates,
       textOnly:!links.querySelector(':scope > a > svg, :scope > button > svg, .one-row-menu-featured svg, [data-home-menu-columns] svg'),
-      brand:!!logo && logo.alt==='Chvostíkovo' && rect(logo).width>0 && visit?.nextElementSibling===language.parentElement&&language.parentElement.nextElementSibling===logo.parentElement && (current?.lang==='en' ? !product : product===right?.lastElementChild && columns?.nextElementSibling===visit),
+      brand:!!logo && logo.alt==='Chvostíkovo' && rect(logo).width>0 && visit?.nextElementSibling===logo.parentElement && (dock.getAttribute('data-variant')==='en' ? !product : product===right?.lastElementChild && columns?.nextElementSibling===visit),
       layoutOk,
-      current:current?.lang,
+      duplicateLanguage,
       skContents:['#co-je-psia-skolka','#prva-navsteva','#priebeh-uvodnej-navstevy','#starostlivost','#den-v-psej-skolke','#priestory'].every(id=>!!links.querySelector('a[href="/'+id+'"]')),
-      localeLabels:localeLinks.map(a=>a.getAttribute('aria-label')),
-      targets:localeLinks.every(a=>a.offsetWidth>=44&&a.offsetHeight>=44),
-      centered:Math.abs((rect(language).left+rect(language).right)-(rect(links).left+rect(links).right))<3,
     };
   });
   if(!detail.fits||!detail.layoutOk||detail.colors.join('|')!=='rgb(255, 228, 160)|rgb(249, 213, 232)'||detail.contactDuplicate||detail.visit!==detail.homepage||(detail.homepage&&(!detail.faqInside||!detail.textOnly||!detail.brand))||
-    detail.duplicates.length||(!en&&!detail.skContents)||detail.current!==(en?'en':'sk')||detail.localeLabels.join('|')!=='Slovenčina|English'||!detail.targets||!detail.centered)
+    detail.duplicates.length||(!en&&!detail.skContents)||detail.duplicateLanguage)
     throw new Error('More dialog layout/locales/duplicate links '+JSON.stringify(detail));
   return panel;
+}
+
+async function openLanguageDropdown(page, current, mobile, verifyKeyboard=false) {
+  const selector=mobile?'[data-mobile-language]':'[data-home-sidebar] .chv-sidebar-footer';
+  const switcher=page.locator(selector+' details[data-language-switch="'+current+'"]');
+  const summary=switcher.locator('summary');
+  const other=current==='sk'?'en':'sk';
+  const link=switcher.locator('a[lang="'+other+'"][hreflang="'+other+'"]');
+  await summary.waitFor({state:'visible'});
+  if(await link.isVisible() || await link.getAttribute('aria-label')!==(other==='en'?'English':'Slovenčina') ||
+     await summary.getAttribute('aria-label')!==(current==='sk'?'Jazyk webu: Slovenčina':'Website language: English'))
+    throw new Error('Language dropdown must start collapsed with full localized accessible names');
+  if(mobile){
+    await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+    const placement=await summary.evaluate(summary=>{
+      const r=summary.getBoundingClientRect(),pill=summary.firstElementChild.getBoundingClientRect();
+      const title=document.querySelector('main h1')?.getBoundingClientRect();
+      return r.width>=44&&r.width<=80&&r.height>=44&&pill.height<=32&&r.top>=0&&r.top<=50&&
+        innerWidth-r.right>=8&&innerWidth-r.right<40&&(!title||title.top>=r.bottom);
+    });
+    if(!placement) throw new Error('Mobile language control must be compact, top-right and not overlap title when closed');
+  }
+  if(verifyKeyboard){
+    await summary.focus();
+    await page.keyboard.press('Enter');
+    await link.waitFor({state:'visible'});
+    await page.keyboard.press('Tab');
+    if(!await link.evaluate(el=>document.activeElement===el)) throw Error('Language option is not next in keyboard order');
+    await page.keyboard.press('Escape');
+    await link.waitFor({state:'hidden'});
+    if(!await summary.evaluate(el=>document.activeElement===el)) throw Error('Closing language choice must restore trigger focus');
+    await summary.click();
+    await page.mouse.click(3,3);
+    await link.waitFor({state:'hidden'});
+  }
+  await summary.click();
+  await link.waitFor({state:'visible'});
+  const geometry=await link.evaluate((a,mobile)=>{
+    const r=a.getBoundingClientRect(),s=a.parentElement.querySelector('summary').getBoundingClientRect();
+    return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&r.height>=44&&
+      (mobile?r.top>=s.bottom:r.bottom<=s.top);
+  },mobile);
+  if(!geometry)throw Error('Language option must fit inside the viewport '+selector);
+  return link;
 }
 
 async function assertCampaignNavigation(browser,engine) {
@@ -2863,6 +2901,12 @@ async function assertCampaignNavigation(browser,engine) {
       };
       await check(320);
       await check(1280);
+      if(route==='/psia-skolka-pre-steniatka/'){
+        await page.setViewportSize({width:320,height:844});
+        const translation=await openLanguageDropdown(page,'sk',true);
+        if(new URL(await translation.getAttribute('href'),base).pathname.replace(/\/$/,'')!=='/en/puppy-daycare-kosice')
+          throw new Error('The mobile language option must lead to the paired puppy translation');
+      }
       if(route==='/psia-skolka-kosice/'){
         await page.setViewportSize({width:390,height:844});
         for(const [selector,id] of [['[data-paid-home-places-link]','priestory']]){
@@ -3679,7 +3723,7 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
     await contact.waitFor({state:'hidden'});
     await page.waitForFunction(()=>document.activeElement?.textContent?.trim()==='Viac');
 
-    await (await openCompactMenu(page)).locator('[data-language-switch] a[lang="en"]').click();
+    await (await openLanguageDropdown(page,'sk',true,true)).click();
     await page.waitForURL(/\/en\/dog-daycare-kosice\/?$/);
     await page.waitForFunction(()=>document.documentElement.lang==='en');
     if(!navigationOnly)await assertApplicationPreview(page,true);
@@ -3730,7 +3774,7 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
     await page.waitForFunction(()=>location.hash==='#spaces');
     await page.setViewportSize({width:1440,height:900});
     const pv=await page.evaluate(()=>window.__bilingualPixel.filter(a=>a[0]==='track'&&a[1]==='PageView').length);
-    await page.locator('[data-home-sidebar] [data-language-switch] a[lang="sk"]').click();
+    await (await openLanguageDropdown(page,'en',false)).click();
     await page.waitForURL(u=>u.pathname==='/');
     await page.waitForFunction(n=>window.__bilingualPixel.filter(a=>a[0]==='track'&&a[1]==='PageView').length===n+1,pv);
     if(await page.evaluate(()=>window.__bilingualDocument)!==doc)throw new Error('Desktop language switch reloaded document');
@@ -3887,7 +3931,7 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
     await sidebarContact.getByRole('heading',{name:'Kontakt',exact:true}).waitFor({state:'visible'});
     await page.keyboard.press('Escape');
     await page.waitForFunction(()=>document.activeElement?.matches('[data-sidebar-contact]'));
-    await sidebar.locator('[data-language-switch] a[lang="en"]').click();
+    await (await openLanguageDropdown(page,'sk',false,true)).click();
     await page.waitForFunction(()=>document.documentElement.lang==='en');
     if(await page.evaluate(()=>window.__bilingualDocument)!==doc)throw Error('Sidebar language switch reloaded document');
     for(const width of [1024,1280,1440,1920]){
@@ -3906,7 +3950,7 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
           hrefs.join('|')==='#en-what-is-daycare|#en-first-visit|#en-introductory-visit|#pricing|#requirements|#more-reviews|#en-benefits|#about|#care|#en-day-at-daycare|#spaces|#faq'&&
           hrefs.every(h=>document.getElementById(h.slice(1)))&&nav.querySelectorAll('[data-sidebar-puppy]').length===1&&
           puppy?.getAttribute('href')==='/en/puppy-daycare-kosice/'&&puppy.parentElement===nav.querySelector('.chv-sidebar-scroll')&&
-          nav.querySelectorAll('[data-language-switch] a').length===2&&!!nav.querySelector('a[href="tel:+421951069395"]')&&
+          nav.querySelectorAll('details[data-language-switch="en"] summary').length===1&&nav.querySelectorAll('[data-language-switch] a[lang="sk"][hreflang="sk"]').length===1&&!!nav.querySelector('a[href="tel:+421951069395"]')&&
           !nav.querySelector('a[href="/produkty"],a[href="/stojan-na-misky-pre-psa"],a[href="/target-na-cvicenie-pre-psov"]');
       });
       await expectPinnedSidebar(enSidebar,pinned,'Only one fixed English desktop navigation '+width);
@@ -7514,7 +7558,7 @@ async function assertReviewCandidate(browser,engine){
                     heroFormOrDesktopCta: innerWidth < 1024
                       ? !!document.getElementById('home-hero-interest')?.hidden && heroCta?.getBoundingClientRect().height>=44
                       : getComputedStyle(document.querySelector('#top .home-hero-desktop-cta .hero-cta-primary')).boxShadow!=='none',
-                    earlyVisitAndAdmissionOrder:document.getElementById('top').contains(document.getElementById('recenzie')) && document.querySelector('main > #top + nav[data-home-sidebar] + nav[data-home-dock] + #co-je-psia-skolka + #prva-navsteva, main > #top + nav[data-home-sidebar] + nav[data-home-dock] + #home-hero-interest + #co-je-psia-skolka + #prva-navsteva')?.id==='prva-navsteva' &&
+                    earlyVisitAndAdmissionOrder:document.getElementById('top').contains(document.getElementById('recenzie')) && document.querySelector('main > [data-mobile-language] + nav[data-home-sidebar] + nav[data-home-dock] + #top + #co-je-psia-skolka + #prva-navsteva, main > [data-mobile-language] + nav[data-home-sidebar] + nav[data-home-dock] + #top + #home-hero-interest + #co-je-psia-skolka + #prva-navsteva')?.id==='prva-navsteva' &&
                       document.querySelector('#prva-navsteva + #cennik')?.id==='cennik' &&
                       document.querySelector('#steniatka + #podmienky')?.id==='podmienky' &&
                       !!document.querySelector('#o-nas + #starostlivost + #den-v-psej-skolke + section[aria-label^="Fotogaléria"]') &&

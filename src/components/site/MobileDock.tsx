@@ -287,6 +287,13 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
   ];
 
 
+  const mobileLanguage = (
+    <div className="site-mobile-language-row" data-mobile-language>
+      <LanguageSwitch mobile language={language} paths={subpage?.languagePaths}
+        source={(oneRow || homeDock ? "mobile_dock_" : "mobile_menu_") + variant + "_language"} />
+    </div>
+  );
+
   if (oneRow) {
     const prices = english ? "pricing" : "cennik";
     const how = english ? "en-first-visit" : "prva-navsteva";
@@ -392,6 +399,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
     const sidebarContact = <li><button type="button" data-sidebar-contact aria-haspopup="dialog" aria-expanded={contactPanel === "contact"}
       onClick={event => { contactButtonRef.current = event.currentTarget; openContact(); }}>{contactLabel}</button></li>;
     return <>
+      {mobileLanguage}
       {homeSidebar && <nav data-home-sidebar={language} data-home-sidebar-grouped={groupedHome || undefined} aria-label={english ? "Main navigation" : "Hlavná navigácia"}>
         {subpage ? <button type="button" className="chv-sidebar-visit" data-sidebar-visit aria-haspopup="dialog" onClick={subpage.visit}>{visitLabel}</button> : english ? <button type="button" className="chv-sidebar-visit" data-sidebar-visit aria-expanded={desktopInterestOpen}
           aria-controls={desktopInterestOpen ? "home-hero-inline-form" : undefined} onClick={() => {
@@ -452,7 +460,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
           </>}
         </div>
         <div className="chv-sidebar-footer">
-          <LanguageSwitch language={language} {...(subpage?.languagePaths ? { paths: subpage.languagePaths } : {})} source={"mobile_dock_" + variant + "_language"} />
+          <LanguageSwitch upward language={language} paths={subpage?.languagePaths} source={"mobile_dock_" + variant + "_language"} />
           <a className="chv-sidebar-phone" href={"tel:" + PHONE}>{PHONE_PRETTY}</a>
           <a className="chv-sidebar-address" href={MAP_LINK} target="_blank" rel="noopener noreferrer">
             <MapPin size={15} aria-hidden="true" /><span>Poľská 6, Košice</span>
@@ -551,12 +559,6 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
               {useMainNavigation && <button type="button" data-home-menu-visit aria-haspopup={english ? undefined : "dialog"} onClick={visitFromMenu}>
                 {visitLabel}
               </button>}
-              <div className="one-row-menu-language">
-                <LanguageSwitch language={language} source={"mobile_dock_" + variant + "_language"} onNavigate={() => {
-                  navigatingRef.current = true;
-                  setMenuOpen(false);
-                }} />
-              </div>
               {useMainNavigation && <div className="one-row-menu-brand" data-home-menu-brand>
                 <img src={sidebarLogo} alt="Chvostíkovo" width={2005} height={400} />
               </div>}
@@ -574,6 +576,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
 
   return (
     <>
+      {mobileLanguage}
       <nav className="mobile-dock" data-variant={variant} data-home-dock={homeDock || undefined} data-sk-home-dock={skHomeSurface || undefined} data-desktop-home-dock={desktopHome && homeDock || undefined} data-hydrated={hydrated ? "true" : "false"} aria-label={english ? "Main navigation" : "Hlavná navigácia"}>
         {!homeDock && <button
             type="button"
@@ -593,7 +596,6 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
               {homeMenuEntries.map(({href,label,icon:Icon,...entry}) => <a key={href} href={href} data-desktop-only-shortcut={"desktopOnly" in entry ? true : undefined} data-mobile-only-shortcut={"mobileOnly" in entry ? true : undefined} aria-current={activeSection && href.endsWith("#" + activeSection) ? "location" : undefined} onClick={event => go(event, href)}><Icon size={17} strokeWidth={1.9} aria-hidden="true" /><span>{label}</span></a>)}
             </div>
             <a data-home-dock-phone className="mobile-dock-compact-phone" href={"tel:" + PHONE} aria-label={english ? "Call Chvostíkovo" : "Zavolať do Chvostíkova"} data-tracking-source={english ? "en_mobile_dock_phone" : "home_mobile_dock_phone"} onClick={() => void trackCookielessInteraction("phone_click", english ? "en_mobile_dock_phone" : "home_mobile_dock_phone", language)}><Phone size={19} strokeWidth={1.9} aria-hidden="true" /></a>
-            <LanguageSwitch language={language} source={"mobile_dock_" + variant + "_language"} />
           </div>}
           {sections.map(({ id, icon: Icon, label }) => id === "interest" ? (
             <button key={id} type="button" className="mobile-dock-item mobile-dock-apply" onClick={openApplication}>
@@ -675,7 +677,6 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
                   >
                     <Phone aria-hidden="true" size={20} />
                   </a>
-                  <LanguageSwitch language={language} source={"mobile_menu_" + variant + "_language"} onNavigate={() => { navigatingRef.current = true; setMenuOpen(false); }} />
                   <a
                     href={INSTAGRAM}
                     target="_blank"
