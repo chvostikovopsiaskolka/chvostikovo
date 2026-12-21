@@ -219,20 +219,28 @@ async function activateMovingDaycarePhoto(track) {
 
 // Exercise the actual visible radio and next button; settle scrolling before
 // clicking so a moving viewport or fixed mobile dock cannot intercept it.
-async function assertHomeHeroDesktop(page) {
-  const layout = await page.locator('#top').evaluate(hero => {
+async function assertHomeHeroDesktop(page,en=false) {
+  const layout = await page.locator('#top').evaluate((hero,en) => {
     const box = el => el?.getBoundingClientRect();
     const title = hero.querySelector('.home-hero-column h1');
     const actions = hero.querySelector('.home-hero-desktop-cta');
     const activate = actions?.querySelector('[data-home-hero-desktop-interest-cta]');
     const a=box(activate), h=box(title), reviews=box(hero.querySelector('#recenzie'));
     const sidebar=box(document.querySelector('[data-home-sidebar]'));
+    const auxiliary=actions?.querySelector('#home-hero-learn-more');
+    const heroBox=box(hero);
+    const secondary=en&&auxiliary&&box(auxiliary),helpStyle=secondary&&getComputedStyle(auxiliary);
     return !!a?.height&&!!sidebar?.width&&!!reviews?.height&&a.left>=sidebar.right&&
       h.bottom<a.top&&Math.abs((h.left+h.right-a.left-a.right)/2)<3&&a.bottom<=reviews.top+1&&
-      actions.querySelectorAll('a,button').length===1&&activate.textContent.trim()==='Bezplatná úvodná návšteva'&&
-      activate.getAttribute('aria-expanded')==='false'&&!hero.querySelector('#home-hero-inline-form');
-  });
-  if(!layout)throw Error('Desktop HOME must center the heading and show one CTA above reviews, with the enquiry closed');
+      Math.abs((h.left+h.right-heroBox.left-heroBox.right)/2)<3&&
+      actions.querySelectorAll('button').length===1&&actions.querySelectorAll('a').length===Number(en)&&
+      activate.textContent.trim()===(en?'Arrange a first visit':'Bezplatná úvodná návšteva')&&
+      activate.getAttribute('aria-expanded')==='false'&&!hero.querySelector('#home-hero-inline-form')&&
+      (!en||secondary?.height>0&&secondary.top>=a.bottom&&secondary.bottom<=reviews.top+1&&
+       auxiliary.getAttribute('href')==='#en-benefits'&&helpStyle.backgroundColor==='rgba(0, 0, 0, 0)'&&
+       helpStyle.boxShadow==='none'&&helpStyle.textDecorationLine==='underline');
+  },en);
+  if(!layout)throw Error('Desktop '+(en?'EN':'SK')+' HOME must center the heading and primary CTA above reviews, with the enquiry closed');
 }
 async function openHomeDesktopVisit(page) {
   const button=page.locator('#top [data-home-hero-desktop-interest-cta]');
@@ -2864,7 +2872,10 @@ async function openLanguageDropdown(page, current, mobile, verifyKeyboard=false)
   await link.waitFor({state:'visible'});
   const geometry=await link.evaluate((a,mobile)=>{
     const r=a.getBoundingClientRect(),s=a.parentElement.querySelector('summary').getBoundingClientRect();
+    const pill=a.parentElement.querySelector('.site-language-pill');
     return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&r.height>=44&&
+      getComputedStyle(a).borderTopLeftRadius===getComputedStyle(pill).borderTopLeftRadius&&
+      parseFloat(getComputedStyle(a).borderTopLeftRadius)>=r.height/2&&
       (mobile?r.top>=s.bottom:r.bottom<=s.top);
   },mobile);
   if(!geometry)throw Error('Language option must fit inside the viewport '+selector);
@@ -3954,6 +3965,7 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
           !nav.querySelector('a[href="/produkty"],a[href="/stojan-na-misky-pre-psa"],a[href="/target-na-cvicenie-pre-psov"]');
       });
       await expectPinnedSidebar(enSidebar,pinned,'Only one fixed English desktop navigation '+width);
+      await assertHomeHeroDesktop(page,true);
       await assertSidebarPaws(enSidebar);
       if(await page.locator('[data-one-row-dock]:visible,header.fixed').count())throw Error('Unexpected duplicate EN navigation '+width);
       const review=enSidebar.getByRole('link',{name:'Reviews',exact:true});
@@ -3980,6 +3992,12 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
     await page.locator('#home-hero-inline-form [data-lead-step-form]').waitFor({state:'visible'});
     if(await enVisit.getAttribute('aria-expanded')!=='true'||await modalDialogsOutsideNotice(page).count())
       throw Error('English sidebar must reveal the existing inline enquiry without opening a new dialog');
+    const centeredForm=await page.locator('#home-hero-inline-form').evaluate(form=>{
+      const r=form.getBoundingClientRect(),hero=form.closest('#top');
+      const h=hero.getBoundingClientRect(), b=hero.querySelector('.home-hero-desktop-cta').getBoundingClientRect();
+      return r.width>0&&r.width<=560&&Math.abs((r.left+r.right-h.left-h.right)/2)<3&&r.top>=b.bottom;
+    });
+    if(!centeredForm)throw Error('English enquiry must expand below the centered hero, not resurrect an empty side column');
     await enVisit.click();
     if(await page.locator('#home-hero-inline-form [data-lead-step-form]').count()!==1)
       throw Error('English sidebar must not duplicate the enquiry on repeated click');
