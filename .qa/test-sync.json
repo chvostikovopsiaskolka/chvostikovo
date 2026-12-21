@@ -1,27 +1,28 @@
 {
   "version": 2,
-  "base": "88aaa2a62a4527906f6d41250199829695e93030",
-  "fingerprint": "d97d95dfa07ddabdbc90840b2e25803150e037833f08451016abe2e1bcc7d36e",
+  "base": "cd859ce31e5dcdcc6a0c58d51507f8b910aa6af4",
+  "fingerprint": "9a3af94e4e2ca94ee36842fb7a69671c88663d57d932c119b4a23d8658ac5782",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared LeadStepForm and public CSS affect SK/EN, campaign, puppy, sitting, article, inline/dialog and guided chat surfaces. The selected prefix impacts normalization: keep required form and browser regressions. Backend, analytics, application consent and copy untouched.",
+  "scopeEvidence": "Shared hero and locale chooser CSS change affects both website locales and existing responsive navigation. Keep fail-closed mandatory two-engine runtime and form tests; no API, auth, cookie or tracking-handler changes. Integrate published Lead PR #873 with no edits against its phone, consent, attribution, style or test contract; update both engines and form gate against the newly exact base.",
   "context": {
-    "source": "mcp",
+    "source": "github-fallback",
     "project": "chvostikovo",
     "snapshotSha": "4d098c1e794289c512f7e1e64036925344eeb521",
-    "route": "APP-INCIDENT",
+    "route": "no_route",
+    "fallbackReason": "Hive Mind connection returned 401; inspected canonical wiki and project contracts through GitHub directly.",
     "applied": [
       {
-        "reference": "APP-01 / QA-SCOPE-01",
-        "decision": "Verify the actual dialog overlap and all shared form consumers; keep the existing masked submission and phone state/focus protections."
+        "reference": "QA-SCOPE-01 / APP-01 / Modern Web Guidance responsive-design",
+        "decision": "Reuse the approved centered desktop structure and bounded responsive font sizes, retain mobile behavior, keep the same language route options with matched pressed/open appearance and validate against the existing bilingual fixtures."
       },
       {
-        "reference": "Existing PhoneField and COUNTRY_CODES",
-        "decision": "Reuse the approved country list and transport normalization; retain one actual telephone input and adapt the existing shared draft across inline and modal."
+        "reference": "Exact archived browser candidate 07973715 / QA-SCOPE-01",
+        "decision": "Use the locale-owned review ID without modifying the app after both engine checks flagged an absent SK element on EN."
       },
       {
-        "reference": "Modern Web Guidance forms/dialog",
-        "decision": "Keep one native type=tel capable of full autofill, native select, keyboard focus and the existing 44px Radix close target above progress."
+        "reference": "Published Lead #873 / base cd859ce / QA-SCOPE-01",
+        "decision": "Use a non-rewriting merge and preserve the original Lead form scan and assertions. Regenerate candidate-bound evidence against new main before hosted runtime and form tests."
       }
     ]
   },
@@ -30,34 +31,44 @@
       "path": "scripts/mobile-dock-contract.cjs",
       "digest": "23831c52015c1e81d90e0ba34936ca4f92eda80b2fa491a239ad4a5f2994a153",
       "status": "current",
-      "evidence": "Existing navigation and impact selector regressions stay unchanged and remain required."
+      "evidence": "Existing exact-diff safety and fail-closed cases unchanged; reviewed and passed the local selector checks."
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "5a4547877d0f84d2e2dd266933b08180310011e7c836edd3769e29434b790935",
       "status": "current",
-      "evidence": "Existing navigation and impact selector regressions stay unchanged and remain required."
+      "evidence": "Existing exact-diff safety and fail-closed cases unchanged; reviewed and passed the local selector checks."
     },
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "e3f958515668c9c1ff74925fe9d2909c71fafc51382774f7353aa647d9961933",
+      "digest": "6e17b444296ef763a11b724ef40e1b87a66b776b3785680a6c4b96e4b80bebf2",
       "status": "updated",
-      "evidence": "Checks localized shortcode, approved placeholder, light CTA, consent before submit, and dialog close geometry in existing first-visit browser journeys.",
-      "approvedContract": "Marek 21 December 2026: light orange lead buttons, close above step progress, default country code with 912 345 675 example, and consent before the action row.",
+      "evidence": "The current bilingual runtime fixture compares centered heading, primary CTA and expanded inline form geometry with the sidebar and reviews at 1024–1920px. The existing switch interaction requires matching radii in both surfaces. Hosted Chromium and WebKit #50898144319 failed the new English desktop check because it sought the Slovak #recenzie block. Exact archived candidate measured with Chromium confirms English renders #reviews and heading center offset is at most 0.008 CSS px. Locale-specific selector restores the same invariant, not a bypass.",
+      "approvedContract": "Marek requested a rounded alternate language pill and repaired English desktop website layout. Use the existing Slovak desktop hero pattern while retaining the English enquiry and auxiliary destination.",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "Step 2 shared contact and modal geometry",
-          "before": "Telephone had no visible selector; consent followed the actions and the close could overlap the step progress.",
-          "after": "Native country selector starts at +421, the sample is 912 345 675, consent renders above orange CTA, and close ends above step indicator."
+          "scenario": "English desktop hero and enquiry",
+          "before": "Closed layout leaves the secondary grid column blank and the primary heading/CTA left of center.",
+          "after": "Both locales use the centered hero; the existing English form opens centrally underneath the local CTA without losing its independent enquiry behavior."
+        },
+        {
+          "scenario": "Alternate language option shape",
+          "before": "Dropdown geometry only validates position and reachability.",
+          "after": "Dropdown action must have the same pill radius as its trigger, without changing keyboard or destination checks."
+        },
+        {
+          "scenario": "Review geometry in localized desktop hero",
+          "before": "The Slovak #recenzie selector returned no English element, failing before comparing bounding boxes.",
+          "after": "The identical heading, CTA and review bounds test reads #reviews on EN and #recenzie on SK."
         }
       ],
       "retained": [
-        "Step 1 contains dog fields only, focus follows step, short number blocked, privacy and payload stay unchanged, optional details and corrections use the original lead, no live submissions."
+        "Existing Slovak centered CTA/measured geometry, English form accessibility and only one mounted response form, consent conversion and attribution assertions, localized routes and real links, mobile layout."
       ],
       "isolation": {
         "strategy": "after-existing",
-        "evidence": "Appearance is inspected after the existing step transition and focus assertion; no extra click, calls, cookies or changes to fixture data."
+        "evidence": "Assert closed EN geometry while the established bilingual fixture has no active enquiry; assert opened layout only after its existing sidebar CTA confirms a single inline form."
       }
     }
   ]

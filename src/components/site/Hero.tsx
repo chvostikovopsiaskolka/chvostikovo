@@ -95,7 +95,7 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
         </div>
 
         {/* Desktop layout */}
-        <div data-home-desktop-hero={isHome || undefined} className={isHome ? "hidden lg:block" : "hidden lg:grid lg:grid-cols-[1.05fr_0.95fr] lg:items-end lg:gap-10"}>
+        <div data-home-desktop-hero className="hidden lg:block">
           <div className="home-hero-column self-start flex min-w-0 flex-col lg:pt-12">
             <p className="order-1 mx-0 mb-3 mt-0 font-display text-sm font-bold uppercase tracking-[0.16em] text-coral-dark">
               {t("Denná starostlivosť o stredných a veľkých psíkov", "Daycare for medium and large dogs")}
@@ -122,7 +122,7 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
             </div>
           </div>
 
-          {!isHome && mobileInquiryOpen && <div id="home-hero-inline-form" className="min-w-0 scroll-mt-24 lg:w-[95%] lg:justify-self-end">
+          {!isHome && mobileInquiryOpen && <div id="home-hero-inline-form" className="mx-auto mt-8 w-full min-w-0 max-w-[560px] scroll-mt-24">
             {language === "en" && <SchoolmatesFormCrown compact />}
             <div data-lead-form-shell data-home-form-panel data-compact-hero-form className="form-liquid-surface rounded-4xl border border-white/50 bg-card/20 px-8 pt-9 pb-8 shadow-soft ring-1 ring-forest/8 backdrop-blur-[1px]">
               <h2 data-lead-form-intro tabIndex={-1} className="text-center text-xl text-forest focus:outline-none">

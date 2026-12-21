@@ -97,7 +97,15 @@
     .chv-sidebar-footer { gap:3px; padding-block-start:4px; }
   }
 
-  [data-home-sidebar-layout]:not([data-home-sidebar-layout="en"]) #top { padding-block-start: 43px; }
+  [data-home-sidebar-layout]:not([data-home-sidebar-layout="en"]) #top,
+  [data-home-sidebar-layout="en"] #top.hero-safe-top-main { padding-block-start: 43px; }
+  body.site-brand [data-home-sidebar-layout="en"] #top #home-hero-learn-more {
+    min-block-size: 32px; border: 0; background: none; box-shadow: none;
+    color: #763654; text-decoration: underline; text-underline-offset: .15em;
+  }
+  @media (forced-colors: active) {
+    body.site-brand [data-home-sidebar-layout="en"] #top #home-hero-learn-more { color: LinkText; }
+  }
   [data-home-desktop-hero] .home-hero-column { max-width: 920px; align-items: center; text-align: center; margin-inline: auto; padding-top: 0; }
   [data-home-desktop-hero] h1 { font-size: clamp(2rem,4vw,3.8rem); max-width: 920px; }
   [data-home-desktop-hero] .home-hero-desktop-cta { justify-items: center; }

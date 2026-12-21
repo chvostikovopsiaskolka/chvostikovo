@@ -14,7 +14,7 @@
 .site-language-pill { border-radius: 999px; }
 .site-language-switch .site-language-option {
   position: absolute; inset-block-start: calc(100% + 3px); inset-inline-end: 0;
-  min-inline-size: 100%; min-block-size: 44px; border-radius: 11px;
+  min-inline-size: 100%; min-block-size: 44px; border-radius: 999px;
 }
 .site-language-switch:not([open]) > .site-language-option { display: none; }
 .site-language-switch[data-language-upward] .site-language-option {
