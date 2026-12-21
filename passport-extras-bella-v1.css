@@ -43,3 +43,6 @@
 [data-passport-chip-extras][data-passport-chip-inline] :is(button,.passport-chip-scan-trigger)[hidden]{display:none}
 [data-passport-chip-inline] .passport-chip-scan-trigger svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 [data-passport-chip-inline]>p{font-size:12px;line-height:1.4;padding-bottom:5px}
+[data-passport-prevention-cards]>h4{margin:12px 0 8px}
+[data-passport-prevention-cards] [data-passport-prevention-extras] label[hidden]{display:none}
+#customerPassportPageV500[data-assigned-guide] [data-passport-prevention-cards]{display:none!important}

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "d708ee10ff8e32144af84b5a3664a189065a8948",
-  "fingerprint": "08f92e224d88d8bd2ef94c30864a0afcb421c3203f24a674067e293a3a73e6fe",
+  "fingerprint": "3f2a58c120338b9b9e09ec7f9e4e7a1880534099bf24b04edb7426a465b5b963",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Bellin passport exact assigned dog only; preserve implicit and explicit writes isolation, existing API/validation, full browser lanes and file decoder, update visual assertions and guarded chip picker only.",
@@ -475,15 +475,15 @@
       "digest": "c8f44c39c8a4f9606fc7db86043e3506ad0de98818aadc00ef872ea8b14698a9",
       "status": "updated",
       "evidence": "Run existing local-only barcode/OCR/invalid image regression on accepted inline variant, assert native image chooser and camera/SAVE transition; explicit save remains only network-shaped write fixture.",
-      "approvedContract": "Marek 21 December 2026 requested approved Bellin passport layout without choice-group outer rims and inline chip field with camera/image picker and explicit Save.",
+      "approvedContract": "Marek 21 December 2026 requested approved Bellin passport layout without choice-group outer rims and inline chip field with camera/image picker and explicit Save, section-border titles and two prevention cards matching empty leptospirosis.",
       "securityPreserved": true
     },
     {
       "path": "tests/customer-passport-extras-browser.cjs",
-      "digest": "6f7b0fbed4a2ae6de5f67a7a5c677c49581efae58f14ebdeadfcd18e958151c0",
+      "digest": "e02d84a631fe47b760dd535bf03a2e6b58dc5edf5012302e40363ad6a4b9d68d",
       "status": "updated",
-      "evidence": "Assembled account fixture at 320/390 checks stable positions and 14px type, left date, 0px outer toggle rim, chip under details with no attached dog form, camera/save action switch, scoped extras/denial and guide preserved.",
-      "approvedContract": "Marek 21 December 2026 requested approved Bellin passport layout without choice-group outer rims and inline chip field with camera/image picker and explicit Save.",
+      "evidence": "Assembled account fixture at 320/390 checks stable positions and 14px type, left date, 0px outer toggle rim, chip under details with no attached dog form, camera/save action switch, scoped extras/denial and guide preserved; additionally checks all 3 border titles, shared purple prevention paint, both card actions and unchanged authenticated save.",
+      "approvedContract": "Marek 21 December 2026 requested approved Bellin passport layout without choice-group outer rims and inline chip field with camera/image picker and explicit Save, section-border titles and two prevention cards matching empty leptospirosis.",
       "securityPreserved": true
     },
     {
@@ -569,7 +569,7 @@
       "digest": "15cdb74ba884f54bc68024d2c86ba70fd8443187c76164309f8aee75595d9cca",
       "status": "updated",
       "evidence": "Check visible native-date mirror left aligned with invisible 44px native control, keep geometry, focus and save E2E.",
-      "approvedContract": "Marek 21 December 2026 requested approved Bellin passport layout without choice-group outer rims and inline chip field with camera/image picker and explicit Save.",
+      "approvedContract": "Marek 21 December 2026 requested approved Bellin passport layout without choice-group outer rims and inline chip field with camera/image picker and explicit Save, section-border titles and two prevention cards matching empty leptospirosis.",
       "securityPreserved": true
     },
     {

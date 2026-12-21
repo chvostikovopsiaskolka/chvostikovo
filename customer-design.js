@@ -1635,7 +1635,7 @@
     vaccines.append(preventionMount);
     void import('/passport-extras-bella-v1.mjs?v='+encodeURIComponent(APP_BUILD)).then(({mountPassportExtras})=>{
       if(!valid(dogId))return;
-      mountPassportExtras({root:preventionMount,chipRoot:chipMount,dogId,request:api,isCurrent:valid,inlineChip:inline,
+      mountPassportExtras({root:preventionMount,chipRoot:chipMount,dogId,request:api,isCurrent:valid,inlineChip:inline,decoratePrevention:inline?card=>decorateBellinCutout(card,"missing"):undefined,
         scan:async photo=>(await import('/vendor/chip-scanner-v1/scanner.js')).scanChipPhoto(photo),
         locale:document.documentElement.lang,onAvailable:()=>{
           if(!valid(dogId))return;
@@ -1730,6 +1730,9 @@
     const hasVet=!!trial||dog.id===state.data?.passport_vaccine_pilot_dog_id;
     const refined=document.documentElement.hasAttribute('data-bella-redesign');
     const fieldsPilot=refined&&!trial&&state.data?.passport_classmates_and_name===true&&dog.id===state.data?.passport_vaccine_pilot_dog_id;
+    root.toggleAttribute('data-bellin-passport-section-design',fieldsPilot);
+    const sectionTitle=fieldsPilot?' data-bellin-passport-heading':'';
+
     root.toggleAttribute('data-passport-trial-active',!!trial);
     if(refined)root.dataset.passportVisualTone=dog.sex==='male'?'male':dog.sex==='female'?'female':'neutral';
     const edit=(action,sk,en)=>`<button class="passport-edit" type="button" data-passport-action="${action}" aria-label="${tr(sk,en)}" title="${tr(sk,en)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 20l4-.8L20 7l-4-4L4.8 15z"/></svg></button>`;
@@ -1782,7 +1785,7 @@
       ${trial?`<aside class="passport-trial-note" data-passport-trial><strong>${tr('Skúšobný preukaz Belly','Bella’s practice record')}</strong><small>${tr('Očkovania a veterinár sú nanečisto. Zmeny ostanú v tomto náhľade do obnovenia stránky.','Vaccinations and vet details are for practice. Changes last until the page is refreshed.')}</small></aside>`:''}
       <form id="passportDogDetails" class="passport-identity-preview-form" ${refined?'data-passport-top-card':''} ${fieldsPilot?'data-bellin-passport-fields':''} data-passport-tone="${dog.sex==='male'?'male':dog.sex==='female'?'female':'neutral'}">
         <div class="passport-identity">
-          <div class="passport-details-heading"><h3 id="passportDetailsHeadingV512">${tr('Údaje psíka','Dog details')}</h3>${edit('details','Upraviť údaje psíka','Edit dog details')}${headerActions('dog','passportDogDetails','data-preview-edit')}</div>
+          <div class="passport-details-heading"><h3 id="passportDetailsHeadingV512"${sectionTitle}>${tr('Údaje psíka','Dog details')}</h3>${edit('details','Upraviť údaje psíka','Edit dog details')}${headerActions('dog','passportDogDetails','data-preview-edit')}</div>
           <div class="passport-portrait"><div class="passport-photo"></div></div>
           <div class="passport-portrait-tools">
             <div class="passport-preview-photo-control" data-preview-edit hidden>
@@ -1808,10 +1811,10 @@
           <dl class="passport-owner-email">${field('E-mail','Email',state.session?.user?.email)}</dl>
         </div>
       </details>
-      <section id="customerPassportVaccinesV501"><h3>${tr('Očkovania','Vaccinations')}</h3>${vaccineRail(entries,false)}
+      <section id="customerPassportVaccinesV501" aria-labelledby="passportVaccinesTitleV570"><h3 id="passportVaccinesTitleV570"${sectionTitle}>${tr('Očkovania','Vaccinations')}</h3>${vaccineRail(entries,false)}
       ${preventionPreview}</section>
       <section id="passportVet" class="passport-vet-section" aria-labelledby="passportVetTitle">
-        <div class="passport-heading"><h3 id="passportVetTitle">${tr('Môj veterinár','My vet')}</h3>
+        <div class="passport-heading"><h3 id="passportVetTitle"${sectionTitle}>${tr('Môj veterinár','My vet')}</h3>
           ${hasVet?edit('trial-vet','Upraviť veterinára','Edit vet')+headerActions('vet','passportVetForm',''):`<span class="passport-vet-edit-status">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 20l4-.8L20 7l-4-4L4.8 15z"/></svg>
             <small>${tr('Úprava zatiaľ nedostupná','Editing is unavailable')}</small>

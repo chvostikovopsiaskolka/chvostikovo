@@ -92,6 +92,30 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await field.fill('000010000123456');
  assert.equal(await scanLabel.isVisible(),false,'inline save replaces the camera after typing');
  await page.getByRole('button',{name:'Uložiť číslo čipu'}).click();await page.getByText('Číslo čipu uložené.').waitFor();
+ const cards=page.locator('[data-passport-prevention-cards] .care-card');
+ assert.deepEqual(await cards.locator('strong').allTextContents(),['Odčervenie','Vonkajšie parazity']);
+ assert.equal(await page.locator('#passportPreventionEditorV570').isVisible(),false);
+ const design=await page.evaluate(()=>{
+   const root=document.getElementById('customerPassportV500');
+   const headings=Array.from(root.querySelectorAll('[data-bellin-passport-heading]')).map(h=>{
+     const block=h.closest('#passportDogDetails,#customerPassportVaccinesV501,#passportVet');
+     const r=h.getBoundingClientRect(),b=block.getBoundingClientRect();
+     return {id:block.id,offset:((r.top+r.bottom)/2)-b.top};
+   });
+   const paint=n=>{
+     const b=n.querySelector('.passport-vaccine-cta'),s=getComputedStyle(b),r=n.getBoundingClientRect();
+     return {width:r.width,height:r.height,color:s.color,bg:s.backgroundColor,border:s.borderTopColor,edge:!!n.querySelector('svg.bellin-cutout-shape')};
+   };
+   const vaccine=root.querySelector('#passportVaccine-lepto_l4'),c=root.querySelector('[data-passport-prevention-cards] .care-card');
+   return {headings,vaccine:vaccine&&paint(vaccine),prevention:paint(c)};
+ });
+ assert.equal(design.headings.length,3,JSON.stringify(design));
+ assert(design.headings.every(h=>Math.abs(h.offset)<=3),JSON.stringify(design));
+ assert.deepEqual(design.prevention,design.vaccine,JSON.stringify(design));
+ await page.locator('[data-prevention-edit=external_parasites]').click();
+ assert.equal(await page.locator('#passportPreventionEditorV570 select').first().inputValue(),'external_parasites');
+ await page.locator('[data-prevention-edit=deworming]').click();
+ assert.equal(await page.locator('#passportPreventionEditorV570 select').first().inputValue(),'deworming');
  await page.locator('[data-passport-prevention-extras] input[type=date]').fill('2026-12-16');
  await page.getByRole('button',{name:'Uložiť záznam'}).click();await page.getByText('Záznam uložený.').waitFor();
  const commands=await page.evaluate(()=>window.__extrasCalls);
