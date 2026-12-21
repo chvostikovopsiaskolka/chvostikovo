@@ -2589,6 +2589,20 @@ main[data-marketing-section-rhythm="refined"] :is(h1, h2, h3, h4, h5, h6):not(:w
   display:inline-flex;align-items:center;justify-content:center;border-radius:999px;
   padding:.65rem 1rem;background:#b74e14;color:#fff;font:inherit;font-weight:750;
 }
+/* All live short-form CTAs share the light orange and readable brand ink. */
+[data-visit-form-surface] .visit-submit { background:#ffa414; color:#331e2b; }
+[data-visit-form-surface] .visit-submit:hover { background:#f49a13; }
+[data-visit-phone-control] { min-height:44px; }
+[data-visit-phone-control]:has(input[aria-invalid="true"]) { border-color:var(--color-destructive); }
+[data-visit-phone-control] > :is(input, select):focus-visible {
+  outline:2px solid #703054;outline-offset:-3px;
+}
+/* Step 2 hides the intro visually, so reserve a dedicated close row
+   inside the modal instead of putting the X on top of step progress. */
+[data-form-dialog]:not([data-paid-lead-interest-modal]):has([data-lead-step="2"]) { padding-block-start:52px; }
+[data-form-dialog]:not([data-paid-lead-interest-modal]):has([data-lead-step="2"]) > [data-site-dialog-close] {
+  inset-block-start:4px;
+}
 /* Keep the short-form first step solid even inside themed form surfaces. */
 [data-visit-continue] {
   position:relative;border:1px solid #ffa414;
@@ -2602,10 +2616,10 @@ main[data-marketing-section-rhythm="refined"] :is(h1, h2, h3, h4, h5, h6):not(:w
 .visit-submit:hover { background:#a14310; }
 [data-visit-continue]:hover { background:#f49a13; }
 /* The noindex Aria experiment keeps its approved, separate dark CTA palette. */
-.aria-brand-experiment:not(.lead-brand-live) [data-visit-continue] {
+.aria-brand-experiment:not(.lead-brand-live) [data-visit-form-surface] .visit-submit {
   border-color:#b74e14;background:#b74e14;color:#fff;
 }
-.aria-brand-experiment:not(.lead-brand-live) [data-visit-continue]:hover { background:#a14310; }
+.aria-brand-experiment:not(.lead-brand-live) [data-visit-form-surface] .visit-submit:hover { background:#a14310; }
 .visit-submit:disabled { opacity:.65; }
 .visit-submit:focus-visible,.visit-contact-button:focus-visible { outline:2px solid #703054;outline-offset:3px; }
 .visit-contact-button {
