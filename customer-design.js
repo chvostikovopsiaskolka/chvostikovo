@@ -636,8 +636,6 @@
   function mountBellinLaunchArt(root){
     const chrome=document.querySelector('meta[name="theme-color"]');
     window.endBellinFirstPaint?.();
-    const status=document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]');
-    if(status)status.content='black-translucent';
     root.dataset.bellinBoot='';
     const stage=document.createElement('div');
     stage.className='bellin-intro';stage.setAttribute('aria-hidden','true');
@@ -652,7 +650,6 @@
     if(chrome)chrome.content='#773762';
     return ()=>{
       root.removeAttribute('data-bellin-boot');
-      if(status)status.content='default';
       document.documentElement.removeAttribute('data-bellin-splash');
       if(chrome?.content==='#773762')window.ChvostikovoTheme?.paintChrome();
       stage.remove();

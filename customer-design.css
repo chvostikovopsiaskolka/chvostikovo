@@ -4195,7 +4195,7 @@ html[data-bella-redesign] #supportChatModalV52[data-bellin-aria-chat] #supportMe
  html.customer-design.booking-dock-v485[data-dock-screen=messages] #supportChatModalV52[data-bellin-aria-chat]:not([data-chat-keyboard=true]) .support-chat-card-v52{
    top:max(calc(env(safe-area-inset-top) + 12px),8dvh)!important;
    width:calc(100% - 20px)!important;max-width:calc(100% - 20px)!important;
-   height:min(70dvh,calc(100dvh - 105px - max(calc(env(safe-area-inset-top) + 12px),8dvh) - env(safe-area-inset-bottom)))!important;
+   height:calc(100dvh - max(calc(env(safe-area-inset-top) + 12px),8dvh) - max(10px,env(safe-area-inset-bottom)))!important;
    border-radius:22px!important;padding-top:17px!important;
  }
 }
@@ -6471,7 +6471,7 @@ html #loading.loading-screen.loading-concept[data-bellin-boot]:not(.in-app):not(
 html[data-bella-redesign] #supportChatModalV52[data-bellin-aria-chat] #supportMessageFormV52{box-sizing:border-box;width:100%;padding:0!important;box-shadow:inset 0 0 0 1px #d6c9d4!important;border:0!important;border-radius:22px;background:var(--chv-card,#fff);overflow:hidden}
 html[data-bella-redesign] #supportChatModalV52[data-bellin-aria-chat] #supportMessageFormV52:focus-within{box-shadow:inset 0 0 0 2px #c34a80!important}
 html[data-bella-redesign] #supportChatModalV52[data-bellin-aria-chat] #supportMessageFormV52 #supportMessageBodyV52{border:0!important;background:none!important;box-shadow:none!important;outline:none!important;min-height:44px!important;margin:0!important}
-html[data-bella-redesign] #supportChatModalV52[data-bellin-aria-chat] #supportMessageFormV52 #supportMessageSend{height:44px!important;background:#d7530b!important;color:#fff!important;border:0!important;box-shadow:none!important;margin:0 4px 4px 2px!important;border-radius:16px!important}
+html[data-bella-redesign] #supportChatModalV52[data-bellin-aria-chat] #supportMessageFormV52 #supportMessageSend{height:44px!important;background:#d7530b!important;color:#fff!important;border:0!important;box-shadow:none!important;margin:0 4px 4px 2px!important;border-radius:50%!important}
 html[data-bella-redesign] #supportMessageFormV52 #supportMessageSend svg{stroke:currentColor!important}
 html[data-bella-redesign] #supportChatModalV52[data-bellin-aria-chat] #supportMessageFormV52:has(#supportMessageSend:enabled) #supportMessageBodyV52{min-height:52px!important}
 #supportChatModalV52[data-bellin-aria-chat] .bellin-chat-welcome p{--bellin-chat-answer:#593552;--bellin-chat-ink:white}
@@ -6773,9 +6773,12 @@ html[data-bella-redesign]:not([data-customer-theme=dark]) #passportVaccineDialog
 #passportVaccineDialogV503 fieldset label.bellin-data-review{display:flex;align-items:center;gap:9px;min-height:44px;margin:0 0 8px;font-size:14px;line-height:1.35}
 #passportVaccineDialogV503 fieldset .bellin-data-review input[type=checkbox]{appearance:auto;flex:none;width:20px!important;height:20px!important;min-height:0!important;accent-color:#982461;margin:0}
 
-/* Bellin pilot — Overview visual refresh only; keep the booking rail and dark canvas intact. */
+/* Bellin light canvas only; keep the calendar's own material and dark mode. */
+html[data-bella-redesign]:not([data-customer-theme=dark]){
+ --bellin-app-canvas:linear-gradient(180deg,#e1c9e6,#eee0ed 23%,#f8eff2 51%,#fcf2eb 72%,#f9dfcb);
+}
 html[data-bella-redesign]:not([data-customer-theme=dark]).customer-design:not(.design-reservations-open) body:has(#bookingTab:not(.hidden) > #bellaOverviewScrollV454 > [data-bellin-inline]){
- background:var(--auth-bg-v554) fixed!important;background-size:100% 100% !important;
+ background:var(--bellin-app-canvas) fixed!important;background-size:100% 100% !important;
 }
 html[data-bella-redesign]:not([data-customer-theme=dark]).customer-design #bellaOverviewScrollV454{
  isolation:isolate;position:relative;
@@ -6785,7 +6788,10 @@ html[data-bella-redesign]:not([data-customer-theme=dark]).customer-design #bella
  background:var(--auth-paw-v554) 8% 71px/19px 22px no-repeat,
             var(--auth-paw-orange-v554) 93% 244px/26px 29px no-repeat,
             var(--auth-paw-v554) 12% 490px/24px 27px no-repeat,
-            var(--auth-paw-orange-v554) 87% 622px/17px 20px no-repeat;
+            var(--auth-paw-orange-v554) 87% 622px/17px 20px no-repeat,
+            var(--auth-paw-orange-v554) 97% 116px/20px 23px no-repeat,
+            var(--auth-paw-v554) 2% 332px/21px 23px no-repeat,
+            var(--auth-paw-v554) 94% 770px/24px 28px no-repeat;
 }
 html[data-bella-redesign]:not([data-customer-theme=dark]).customer-design #bookingTab:has(>#bellaOverviewScrollV454>[data-bellin-inline]) #bookingDogProfile[data-bellin-profile-layout]>#designTicket.passport-embedded-pass{
  outline:1px solid rgb(88 36 68 / .10);outline-offset:-1px;
@@ -6833,7 +6839,7 @@ html[data-bella-redesign]:not([data-customer-theme=dark]) #bellaOverviewScrollV4
 
 /* Bellin pilot — joined passport colours; keep the gradient behind readable cards. */
 html[data-bella-redesign]:not([data-customer-theme=dark]) #customerPassportPageV500{
- background:var(--auth-bg-v554)!important;
+ background:var(--bellin-app-canvas)!important;
 }
 html[data-bella-redesign]:not([data-customer-theme=dark]) #customerPassportPageV500>header :is(h1,button){color:var(--auth-ink-v554,#48253d)!important}
 html[data-bella-redesign]:not([data-customer-theme=dark]) #customerPassportV500[data-passport-visual-tone=male]{--passport-dog-tint:#eaf3fb;--passport-dog-edge:#749bc4;--passport-dog-ink:#315e8b}
@@ -6926,7 +6932,8 @@ html[data-bella-redesign]:not([data-customer-theme=dark]) #bellaOverviewScrollV4
  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;opacity:.23;
  background:var(--auth-paw-orange-v554) 70% 8px/18px 21px no-repeat,
             var(--auth-paw-v554) 2% 174px/29px 33px no-repeat,
-            var(--auth-paw-orange-v554) 57% 367px/15px 17px no-repeat;
+            var(--auth-paw-orange-v554) 57% 367px/15px 17px no-repeat,
+            var(--auth-paw-v554) 97% 527px/17px 20px no-repeat;
  transform:scaleX(-1);
 }
 @media(forced-colors:active){html[data-bella-redesign] #bellaOverviewScrollV454::after{display:none}}
@@ -7034,18 +7041,20 @@ html[data-bella-redesign]:not([data-customer-theme=dark]) #customerPassportPageV
  align-self:end
 }
 
-/* Bellin pilot: readable tear line, one passport card system and stable field rhythm. */
+/* Bellin pilot: a tear-off stub, with two real edge notches and no printed dots. */
 html[data-bella-redesign].customer-design #bookingTab #bookingDogProfile #designTicket.passport-embedded-pass{
- --bellin-ticket-hole-size:22px;--bellin-ticket-hole-y:43%;
- mask:radial-gradient(ellipse 4px 2.8px at 50% var(--bellin-ticket-hole-y),transparent 82%,#000 100%) 0 0/var(--bellin-ticket-hole-size) 100% repeat-x!important;
- outline:1px solid rgb(117 55 88 / .15);outline-offset:-1px
+ --bellin-ticket-tear-y:43%;--bellin-ticket-seam:rgb(115 52 91 / .36);
+ --bellin-ticket-left:radial-gradient(circle 5px at 0 var(--bellin-ticket-tear-y),transparent 90%,#000 100%);
+ --bellin-ticket-right:radial-gradient(circle 5px at 100% var(--bellin-ticket-tear-y),transparent 90%,#000 100%);
+ mask:var(--bellin-ticket-left) left/51% 100% no-repeat,var(--bellin-ticket-right) right/51% 100% no-repeat!important;
+ outline:1px solid rgb(117 55 88 / .15);outline-offset:-1px;
 }
 html[data-bella-redesign].customer-design #bookingTab #bookingDogProfile #designTicket.passport-embedded-pass::after{
- content:""!important;display:block!important;position:absolute;inset:0;width:auto;height:auto;z-index:2;pointer-events:none;border:0;border-radius:inherit;
- background:radial-gradient(ellipse 4.8px 3.6px at 50% var(--bellin-ticket-hole-y),transparent 72%,rgb(115 52 91 / .45) 82% 94%,transparent 100%) 0 0/var(--bellin-ticket-hole-size) 100% repeat-x
+ content:""!important;display:block!important;position:absolute;inset:var(--bellin-ticket-tear-y) 7px auto;width:auto;height:1px;z-index:2;pointer-events:none;border:0;
+ background:repeating-linear-gradient(90deg,var(--bellin-ticket-seam) 0 4px,transparent 4px 8px);
 }
-html[data-bella-redesign][data-customer-theme=dark].customer-design #bookingTab #bookingDogProfile #designTicket.passport-embedded-pass::after{
- background:radial-gradient(ellipse 4.8px 3.6px at 50% var(--bellin-ticket-hole-y),transparent 72%,rgb(237 179 221 / .6) 82% 94%,transparent 100%) 0 0/var(--bellin-ticket-hole-size) 100% repeat-x
+html[data-bella-redesign][data-customer-theme=dark].customer-design #bookingTab #bookingDogProfile #designTicket.passport-embedded-pass{
+ --bellin-ticket-seam:rgb(237 179 221 / .56);
 }
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 .bellin-vaccine-carousel>.care-card.passport-vaccine .passport-vaccine-head{
  align-self:center;text-align:center!important;padding:0!important;
@@ -7107,4 +7116,9 @@ html[data-bella-redesign]:not([data-customer-theme=dark]) #customerPassportPageV
 /* The Bellin chat obscures the dock entirely, even before IME/viewport changes. */
 html[data-bella-redesign].support-chat-open-v52:has(#supportChatModalV52[data-bellin-aria-chat]:not(.hidden)) nav.bottom-nav:has(#customerMessagesV363){
  display:none!important;
+}
+
+/* During editing follow the usable viewport, not the space of the removed dock. */
+html.customer-design.booking-dock-v485[data-dock-screen=messages] #supportChatModalV52[data-bellin-aria-chat][data-chat-keyboard=true] .support-chat-card-v52{
+ height:var(--chat-card-height)!important;
 }
