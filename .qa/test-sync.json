@@ -1,24 +1,27 @@
 {
   "version": 2,
-  "base": "1b9f58e1e88ed0b635c5b3a260637410494c76f2",
-  "fingerprint": "54582aed4270a827e2deca99cc13a49d5e4aa39aa9f686c3cd84d08fb3580816",
+  "base": "88aaa2a62a4527906f6d41250199829695e93030",
+  "fingerprint": "d97d95dfa07ddabdbc90840b2e25803150e037833f08451016abe2e1bcc7d36e",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared locale chooser and main-header flow affect multiple public routes and both engines. Keep fail-closed candidate workflow; no changes to attribution/consent, suite selection or provider settings. First Chromium and WebKit body partitions identified insufficient bottom-of-switch-to-hero spacing; use a 42px homepage inset and overlay only the small control with existing safe-area logic. Keep the existing first-fold assertion unchanged.",
+  "scopeEvidence": "Shared LeadStepForm and public CSS affect SK/EN, campaign, puppy, sitting, article, inline/dialog and guided chat surfaces. The selected prefix impacts normalization: keep required form and browser regressions. Backend, analytics, application consent and copy untouched.",
   "context": {
-    "source": "github-fallback",
+    "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "1b029fce2661ef6698bde646e8781ac40c8c131e",
-    "route": "no_route",
-    "fallbackReason": "Hive Mind connection returned 401; inspected main project and canonical Bellaris wiki independently.",
+    "snapshotSha": "4d098c1e794289c512f7e1e64036925344eeb521",
+    "route": "APP-INCIDENT",
     "applied": [
       {
-        "reference": "QA-SCOPE-01 / APP-01",
-        "decision": "Use existing shared nav on both locales and existing bilingual and subpage browser fixtures; preserve a 44px mobile target with compact design and focus state."
+        "reference": "APP-01 / QA-SCOPE-01",
+        "decision": "Verify the actual dialog overlap and all shared form consumers; keep the existing masked submission and phone state/focus protections."
       },
       {
-        "reference": "PR #870 hosted both-engine report 50886199683, mobileHeroBreathingAndThinCta",
-        "decision": "Correct the observed 5px padding regression in CSS instead of weakening the existing 30px / 16px minimum, avoiding a second flow row on home."
+        "reference": "Existing PhoneField and COUNTRY_CODES",
+        "decision": "Reuse the approved country list and transport normalization; retain one actual telephone input and adapt the existing shared draft across inline and modal."
+      },
+      {
+        "reference": "Modern Web Guidance forms/dialog",
+        "decision": "Keep one native type=tel capable of full autofill, native select, keyboard focus and the existing 44px Radix close target above progress."
       }
     ]
   },
@@ -26,56 +29,35 @@
     {
       "path": "scripts/mobile-dock-contract.cjs",
       "digest": "23831c52015c1e81d90e0ba34936ca4f92eda80b2fa491a239ad4a5f2994a153",
-      "status": "updated",
-      "evidence": "Static checks enforce one shared dropdown in proper surfaces, accessible real links, equivalent touch/phone/social controls and unchanged analytics.",
-      "approvedContract": "Marek approved a smaller top-right mobile SK/EN dropdown out of Viac; desktop retains its left-sidebar location with the same dropdown pattern.",
-      "securityPreserved": true,
-      "assertions": [
-        {
-          "scenario": "Responsive bilingual navigation",
-          "before": "Both locale links were in the More panel and rendered as a segmented pill in the desktop sidebar.",
-          "after": "Native disclosure appears only above mobile content and in the desktop sidebar footer, with paired link inside; More has no duplicate switch."
-        }
-      ],
-      "retained": [
-        "Bilingual client routing without document reload, legacy click sources (one interaction), distinct consent and marketing events, correct translation context, no synthetic production writes, local More links, contact and desktop sidebar checks."
-      ],
-      "isolation": {
-        "strategy": "not-stateful",
-        "evidence": "No browser state; source contract comparisons only."
-      }
+      "status": "current",
+      "evidence": "Existing navigation and impact selector regressions stay unchanged and remain required."
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "5a4547877d0f84d2e2dd266933b08180310011e7c836edd3769e29434b790935",
       "status": "current",
-      "evidence": "Existing exact-diff safety and fail-closed cases unchanged; reviewed and passed the local selector checks."
+      "evidence": "Existing navigation and impact selector regressions stay unchanged and remain required."
     },
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "e44be94d9c044c2071462c2a566b70e8f769aab51dadd17c06a302b1e9ab9000",
+      "digest": "e3f958515668c9c1ff74925fe9d2909c71fafc51382774f7353aa647d9961933",
       "status": "updated",
-      "evidence": "Existing bilingual and campaign fixtures exercise real dropdown geometry, mouse and keyboard interaction, navigation, tracking and restoration in the same locale journey.",
-      "approvedContract": "Marek approved a smaller top-right mobile SK/EN dropdown out of Viac; desktop retains its left-sidebar location with the same dropdown pattern.",
+      "evidence": "Checks localized shortcode, approved placeholder, light CTA, consent before submit, and dialog close geometry in existing first-visit browser journeys.",
+      "approvedContract": "Marek 21 December 2026: light orange lead buttons, close above step progress, default country code with 912 345 675 example, and consent before the action row.",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "Responsive bilingual navigation",
-          "before": "Both locale links were in the More panel and rendered as a segmented pill in the desktop sidebar.",
-          "after": "Native disclosure appears only above mobile content and in the desktop sidebar footer, with paired link inside; More has no duplicate switch."
-        },
-        {
-          "scenario": "Keyboard and live geometry",
-          "before": "Two locale anchors were always visible without disclosure state.",
-          "after": "Enter reveals one option, Tab reaches it, Escape restores trigger, outside click closes, list fits the viewport."
+          "scenario": "Step 2 shared contact and modal geometry",
+          "before": "Telephone had no visible selector; consent followed the actions and the close could overlap the step progress.",
+          "after": "Native country selector starts at +421, the sample is 912 345 675, consent renders above orange CTA, and close ends above step indicator."
         }
       ],
       "retained": [
-        "Bilingual client routing without document reload, legacy click sources (one interaction), distinct consent and marketing events, correct translation context, no synthetic production writes, local More links, contact and desktop sidebar checks."
+        "Step 1 contains dog fields only, focus follows step, short number blocked, privacy and payload stay unchanged, optional details and corrections use the original lead, no live submissions."
       ],
       "isolation": {
         "strategy": "after-existing",
-        "evidence": "Native language interactions follow the existing More/Contact escape and focus assertions in exact fixture contexts; Escape and outside click each leave a closed locale dropdown before real navigation."
+        "evidence": "Appearance is inspected after the existing step transition and focus assertion; no extra click, calls, cookies or changes to fixture data."
       }
     }
   ]

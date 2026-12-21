@@ -7,7 +7,7 @@ import { submitInquiry, correctInquiryPhone, supplementVisitInquiry } from "@/li
 import { getTrafficAttribution } from "@/lib/traffic-source";
 import { trackFormSubmit, trackLeadFormProgress, trackMetaFormConversion, trackVisitFormEvent } from "@/lib/analytics";
 import { InquirySubmissionError, inquiryDiagnosticSuffix, reportInquiryError, runFormTelemetry } from "@/lib/form-errors";
-import { normalizeVisitPhone } from "@/lib/phone";
+import { COUNTRY_CODES, normalizeVisitPhone } from "@/lib/phone";
 import { hasAnalyticsConsent } from "@/lib/consent";
 import { useFormProgress } from "@/lib/form-progress";
 import { startFormAttempt, trackCookielessInteraction } from "@/lib/cookieless-interactions";
@@ -28,11 +28,11 @@ type Auth = { id: number; token: string } | null;
 type ErrorState = { field?: "dog" | "breed" | "phone" | "consent"; text: string };
 type Receipt = {phone: string; correction: Auth; supplement: Auth};
 type VisitState = {
-  step: 1 | 2; dog: string; breed: string; phone: string; consent: boolean;
+  step: 1 | 2; dog: string; breed: string; phone: string; phonePrefix: string; consent: boolean;
   phase: "draft" | "submitting" | "sent"; receipt: Receipt | null; error: ErrorState | null;
 };
 function useVisitDraft(initialDog = "", initialBreed = "") {
-  const [state, set] = useState<VisitState>({step:1,dog:initialDog,breed:initialBreed,phone:"",consent:false,phase:"draft",receipt:null,error:null});
+  const [state, set] = useState<VisitState>({step:1,dog:initialDog,breed:initialBreed,phone:"",phonePrefix:"+421",consent:false,phase:"draft",receipt:null,error:null});
   const busy = useRef(false);
   const started = useRef(false);
   const continued = useRef(false);
@@ -116,8 +116,8 @@ export function LeadStepForm({trackingSource,onSent,compact=false,chatReceipt=fa
     update({step:next,error:null});
     window.requestAnimationFrame(()=>stepHeading.current?.focus({preventScroll:true}));
   }
-  function validatePhone(value:string):string {
-    try {normalizeVisitPhone(value);return "";} catch {
+  function validatePhone(value:string,prefix=state.phonePrefix):string {
+    try {normalizeVisitPhone(value,prefix);return "";} catch {
       return t("Zadajte celé telefónne číslo.","Enter a complete phone number.");
     }
   }
@@ -142,16 +142,17 @@ export function LeadStepForm({trackingSource,onSent,compact=false,chatReceipt=fa
       }
       move(2);return;
     }
-    const raw=String(values.get("telefon") ?? state.phone), error=validatePhone(raw);
-    if(error){update({phone:raw,error:{field:"phone",text:error}});form.querySelector<HTMLInputElement>('[name="telefon"]')?.focus();return;}
+    const raw=String(values.get("telefon") ?? state.phone);
+    const prefix=String(values.get("telefon_predvolba") ?? state.phonePrefix), error=validatePhone(raw,prefix);
+    if(error){update({phone:raw,phonePrefix:prefix,error:{field:"phone",text:error}});form.querySelector<HTMLInputElement>('[name="telefon"]')?.focus();return;}
     if(values.get("visit_consent")!=="yes"){
       update({error:{field:"consent",text:t("Potvrďte súhlas s kontaktovaním.","Confirm that we may contact you.")}});
       form.querySelector<HTMLInputElement>('[name="visit_consent"]')?.focus();return;
     }
-    const phone=normalizeVisitPhone(raw);
+    const phone=normalizeVisitPhone(raw,prefix);
     const attemptId=hasAnalyticsConsent()?startFormAttempt(trackingSource, language):undefined;
     progress.markAttempt();
-    busy.current=true;update({phase:"submitting",error:null,phone:raw,dog,breed,consent:true});
+    busy.current=true;update({phase:"submitting",error:null,phone:raw,phonePrefix:prefix,dog,breed,consent:true});
     try{
       const attribution=getTrafficAttribution(), source_ref=currentSourceRef("/");
       const result=await submitInquiry({
@@ -211,8 +212,7 @@ export function LeadStepForm({trackingSource,onSent,compact=false,chatReceipt=fa
       onChangeCapture={e=>{trackStart();progress.onChangeCapture(e);}}
       onBlurCapture={progress.onBlurCapture} onInvalidCapture={progress.onInvalidCapture}
       className={(compact?"space-y-3":"space-y-4")+" text-left"}>
-      {/* Reserve the close target row in the puppy modal, not in the embedded chat form. */}
-      <div data-lead-step-progress className={puppyCheck ? "space-y-2 [[data-form-dialog]_&]:pt-10" : "space-y-2"}>
+      <div data-lead-step-progress className="space-y-2">
         <div className="flex items-center justify-between gap-2 text-xs font-semibold text-forest/75" aria-live="polite">
           <span>{t("Krátky nezáväzný formulár","Short no-obligation enquiry")}</span>
           <span>{t(`Krok ${step} z 2`,`Step ${step} of 2`)}</span>
@@ -234,18 +234,23 @@ export function LeadStepForm({trackingSource,onSent,compact=false,chatReceipt=fa
         {fixedContact&&dogFields}
         {puppyCheck&&<p data-puppy-check-disclosure className="text-xs text-forest/75">{t("Výsledok predbežnej kontroly odošleme spolu s kontaktom až po potvrdení formulára.","We’ll send the preliminary check result with your contact details.")}</p>}
         <div className="space-y-1">
-        <input data-visit-phone id={telId} name="telefon" type="tel" inputMode="tel" autoComplete="tel" className="field" required
-          placeholder="0912 345 678" maxLength={30} value={state.phone} aria-invalid={!!phoneError} aria-describedby={phoneError?`${telId}-error`:undefined}
-          onBlur={e=>{const value=e.target.value,error=value.trim()?validatePhone(value):"";
-            if(error)update({error:{field:"phone",text:error}});}}
-          onChange={e=>update({phone:e.target.value,...(phoneError?{error:validatePhone(e.target.value)?{field:"phone",text:validatePhone(e.target.value)}:null}:{})})} />
-        <p id={`${telId}-error`} role={phoneError?"alert":undefined} className="min-h-4 text-xs leading-4 text-destructive">{phoneError}</p>
+        <div data-visit-phone-control className="flex min-w-0 items-stretch overflow-hidden rounded-[0.85rem] border border-border bg-card">
+          <select name="telefon_predvolba" data-phone-prefix aria-label={t("Predvoľba krajiny","Country calling code")}
+            autoComplete="tel-country-code" value={state.phonePrefix}
+            onChange={e=>{const prefix=e.target.value,error=phoneError?validatePhone(state.phone,prefix):"";
+              update({phonePrefix:prefix,...(phoneError?{error:error?{field:"phone",text:error}:null}:{})});}}
+            className="shrink-0 rounded-none border-r border-border bg-secondary/55 px-2 text-base font-semibold text-forest">
+            {COUNTRY_CODES.map(code=><option key={code} value={code}>{code}</option>)}
+          </select>
+          <input data-visit-phone id={telId} name="telefon" type="tel" inputMode="tel" autoComplete="tel" required
+            className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-base text-foreground"
+            placeholder="912 345 675" maxLength={30} value={state.phone} aria-invalid={!!phoneError} aria-describedby={phoneError?`${telId}-error`:undefined}
+            onBlur={e=>{const value=e.target.value,error=value.trim()?validatePhone(value):"";
+              if(error)update({error:{field:"phone",text:error}});}}
+            onChange={e=>{const phone=e.target.value,error=phoneError?validatePhone(phone):"";
+              update({phone,...(phoneError?{error:error?{field:"phone",text:error}:null}:{})});}} />
         </div>
-        <div className={fixedContact?"grid gap-2":"grid grid-cols-[auto_minmax(0,1fr)] gap-2"}>
-          {!fixedContact&&<button type="button" onClick={()=>move(1)} disabled={state.phase==="submitting"} className="min-h-12 rounded-full border border-forest/20 px-4 font-semibold text-forest">{t("Späť","Back")}</button>}
-          <button type="submit" disabled={state.phase==="submitting"} className="visit-submit min-h-12">
-            {state.phase==="submitting"?t("Odosielam…","Sending…"):t("Odoslať","Send")}
-          </button>
+        <p id={`${telId}-error`} role={phoneError?"alert":undefined} className="min-h-4 text-xs leading-4 text-destructive">{phoneError}</p>
         </div>
         <div className="flex items-start gap-2 text-xs leading-snug text-forest">
           <input id={consentId} name="visit_consent" value="yes" type="checkbox" required className="mt-0.5 shrink-0" checked={state.consent}
@@ -255,6 +260,12 @@ export function LeadStepForm({trackingSource,onSent,compact=false,chatReceipt=fa
             <a href={t("/ochrana-osobnych-udajov","/en/privacy")} target="_blank" rel="noreferrer" className="underline">{t("Zásady ochrany údajov","Privacy policy")}</a></span>
         </div>
         {state.error && !["dog","breed","phone"].includes(state.error.field||"") && <p id={`${consentId}-error`} role="alert" className="text-sm text-destructive">{state.error.text}</p>}
+        <div className={fixedContact?"grid gap-2":"grid grid-cols-[auto_minmax(0,1fr)] gap-2"}>
+          {!fixedContact&&<button type="button" onClick={()=>move(1)} disabled={state.phase==="submitting"} className="min-h-12 rounded-full border border-forest/20 px-4 font-semibold text-forest">{t("Späť","Back")}</button>}
+          <button type="submit" disabled={state.phase==="submitting"} className="visit-submit min-h-12">
+            {state.phase==="submitting"?t("Odosielam…","Sending…"):t("Odoslať","Send")}
+          </button>
+        </div>
       </fieldset>}
     </form>}
   </div>;
