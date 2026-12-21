@@ -1,5 +1,5 @@
 // Separate fixture-ready module; callers supply the existing authenticated portal RPC.
-export function mountPassportExtras({ root, dogId, request, isCurrent, scan, chipRoot = root, onAvailable = () => {}, locale = "sk" }) {
+export function mountPassportExtras({ root, dogId, request, isCurrent, scan, chipRoot = root, inlineChip = false, decoratePrevention, onAvailable = () => {}, locale = "sk" }) {
   const en = locale === "en";
   const l = (sk, english) => en ? english : sk;
   let alive = true, operation = 0, pending = false, snapshot;
@@ -23,21 +23,78 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, chi
   const error=l("Údaje sa nepodarilo načítať alebo uložiť. Skúste znova.","Could not load or save. Try again.");
   const notice=el("p","",{role:"status","aria-live":"polite"});
   const chipNotice=el("p","",{role:"status","aria-live":"polite"});
-  const chip=el("input",null,{inputmode:"numeric",pattern:"[0-9]{15}",maxlength:"15",autocomplete:"off"});
-  const camera=el("input",null,{type:"file",accept:"image/*",capture:"environment",id:"passportChipStickerFile"});
-  const scanLabel=l("Odfotiť nálepku","Photograph sticker");
+  const chip=el("input",null,{id:"passportChipNumberV1",inputmode:"numeric",pattern:"[0-9]{15}",maxlength:"15",autocomplete:"off",
+    ...(inlineChip?{form:"passportChipStandaloneV1",placeholder:l("Zadajte alebo odfoťte číslo","Enter or photograph the number")}: {})});
+  const camera=el("input",null,{type:"file",accept:"image/*",...(inlineChip?{form:"passportChipStandaloneV1"}:{capture:"environment"}),id:"passportChipStickerFile"});
+  const scanLabel=inlineChip?l("Odfotiť alebo vybrať obrázok","Photograph or choose an image"):l("Odfotiť nálepku","Photograph sticker");
   const saveLabel=l("Uložiť číslo čipu","Save chip number");
-  const scanButton=typeof scan==="function"?el("label",scanLabel,{for:camera.id,class:"passport-chip-scan-trigger"}):null;
-  const save=button(saveLabel,()=>{
+  const scanButton=typeof scan==="function"?el("label",inlineChip?"":scanLabel,{for:camera.id,class:"passport-chip-scan-trigger","aria-label":scanLabel}):null;
+  const save=button(inlineChip?l("Uložiť","Save"):saveLabel,()=>{
     if(!/^[0-9]{15}$/.test(chip.value)){chipNotice.textContent=l("Zadajte presne 15 číslic.","Enter exactly 15 digits.");return;}
     run("save_passport_chip_pilot",{chip_number:chip.value},l("Číslo čipu uložené.","Chip number saved."));
   });
   const list=el("ul");
+  if(inlineChip){
+    chipSet.dataset.passportChipInline="";
+    chip.setAttribute("aria-label",l("Číslo čipu","Microchip number"));
+    camera.setAttribute("aria-label",scanLabel);
+    save.setAttribute("aria-label",saveLabel);
+    if(scanButton){
+      const icon=root.ownerDocument.createElementNS("http://www.w3.org/2000/svg","svg");
+      icon.setAttribute("viewBox","0 0 24 24");icon.setAttribute("aria-hidden","true");
+      icon.innerHTML='<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="3.3"/>';
+      scanButton.append(icon);
+    }
+    chip.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();if(!save.hidden&&!save.disabled)save.click();}});
+  }
+  function showChipAction(){
+    if(!inlineChip)return;
+    const edited=!!chip.value&&chip.value!==(snapshot?.chip_number??"");
+    save.hidden=!edited||snapshot?.writes_enabled!==true;
+    if(scanButton)scanButton.hidden=!save.hidden;
+  }
   const choose=(options)=>{const s=el("select");for(const [id,title] of options)s.append(el("option",title,{value:id}));return s;};
   const kinds={deworming:l("Odčervenie","Deworming"),external_parasites:l("Vonkajšie parazity","External parasites")};
   const states={done:l("Vykonané","Completed"),planned:l("Plánované","Planned")};
   const kind=choose(Object.entries(kinds)), state=choose(Object.entries(states)), date=el("input",null,{type:"date",min:"1900-01-01",max:"2199-12-31"});
   let entry=null;
+  const cardMode=typeof decoratePrevention==="function", cards=[];
+  const rail=cardMode?el("div",null,{class:"bellin-vaccine-carousel",role:"region","aria-label":l("Prevencia","Prevention")}):null;
+  const title=cardMode?el("h4",l("Prevencia","Prevention")):null;
+  const editorTitle=el("legend",l("Prevencia","Prevention"));
+  const typeLabel=textBox(l("Typ","Type"),kind);
+  function history(){
+    const items=(snapshot?.prevention??[]).filter(row=>!cardMode||row.kind===kind.value);
+    list.replaceChildren(...items.map(row=>{
+      const li=el("li",`${kinds[row.kind]} · ${row.treatment_on} · ${states[row.status]}`);
+      if(snapshot.writes_enabled)li.append(button(l("Upraviť","Edit"),()=>{if(pending)return;entry=row.entry_id;kind.value=row.kind;state.value=row.status;date.value=row.treatment_on;date.focus();}));
+      return li;
+    }));
+  }
+  if(cardMode){
+    root.dataset.passportPreventionCards="";
+    typeLabel.hidden=true;fieldset.id="passportPreventionEditorV570";list.tabIndex=-1;
+    for(const [id,title] of Object.entries(kinds)){
+      const card=el("article",null,{class:"passport-vaccine care-card","data-status":"missing"});
+      const head=el("div",null,{class:"passport-vaccine-head"});head.append(el("strong",title));
+      const status=el("div",null,{class:"care-remaining"});
+      const details=el("div",null,{class:"passport-validity"});
+      const action=button(l("Doplniť údaje","Add details"),()=>{
+        if(!valid()||pending)return;
+        if(!fieldset.hidden&&kind.value===id){fieldset.hidden=true;action.setAttribute("aria-expanded","false");return;}
+        entry=null;kind.value=id;state.value="done";date.value="";notice.textContent="";
+        editorTitle.textContent=title;history();fieldset.hidden=false;
+        for(const c of cards)c.action.setAttribute("aria-expanded",String(c.id===id));
+        if(snapshot.writes_enabled)date.focus();else list.focus();
+      });
+      action.className="passport-vaccine-cta";
+      action.setAttribute("data-prevention-edit",id);
+      action.setAttribute("aria-expanded","false");action.setAttribute("aria-controls",fieldset.id);
+      card.append(head,status,details,el("div",null,{class:"passport-progress"}),action);
+      rail.append(card);cards.push({id,title,card,status,details,action});
+    }
+  }
+
   const add=button(l("Uložiť záznam","Save record"),async()=>{
     if(!date.value){notice.textContent=l("Zadajte dátum ošetrenia.","Enter the treatment date.");return;}
     entry ||= crypto.randomUUID(); // preserve on failed response for idempotent retry
@@ -46,16 +103,26 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, chi
   const controls=[chip,camera,save,kind,state,date,add];
   function draw(data,{renderChip=true}={}){
     snapshot=data;
-    fieldset.hidden=chipSet.hidden=false;
+    if(!cardMode)fieldset.hidden=false;
+    chipSet.hidden=false;
     onAvailable();
     if(renderChip)chip.value=data.chip_number??"";
-    list.replaceChildren(...data.prevention.map(row=>{
-      const li=el("li",`${kinds[row.kind]} · ${row.treatment_on} · ${states[row.status]}`);
-      if(data.writes_enabled)li.append(button(l("Upraviť","Edit"),()=>{if(pending)return;entry=row.entry_id;kind.value=row.kind;state.value=row.status;date.value=row.treatment_on;date.focus();}));
-      return li;
-    }));
+    showChipAction();
+    history();
+    for(const c of cards){
+      const today=data.prevention.filter(row=>row.kind===c.id)
+        .reduce((latest,row)=>!latest||row.treatment_on>latest.treatment_on?row:latest,null);
+      const copy=today?(data.writes_enabled?l("Zobraziť a upraviť","View and edit"):l("Zobraziť záznamy","View records")):l("Doplniť údaje","Add details");
+      c.status.textContent=today?states[today.status]:l("Zatiaľ bez záznamu","No entry yet");
+      c.details.replaceChildren(el("span",l("Dátum ošetrenia","Treatment date")),el("b",today?.treatment_on??"—"));
+      c.action.textContent=copy;c.action.setAttribute("aria-label",copy+" · "+c.title);
+      decoratePrevention(c.card);
+    }
   }
-  function toggle(){for(const c of controls)c.disabled=pending||snapshot?.writes_enabled!==true;}
+  function toggle(){
+    for(const c of controls)c.disabled=pending||snapshot?.writes_enabled!==true;
+    for(const c of cards)c.action.disabled=pending||!(snapshot?.writes_enabled||snapshot?.prevention.some(row=>row.kind===c.id));
+  }
   async function run(action,args={},done=""){
     if(!valid()||pending)return false;
     const statusNode=action==="save_passport_chip_pilot"?chipNotice:notice;
@@ -71,7 +138,7 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, chi
     } catch { if(valid()&&snapshot)statusNode.textContent=error; return false; }
     finally { pending=false;if(valid())toggle(); }
   }
-  chip.addEventListener("input",()=>{operation++;});
+  chip.addEventListener("input",()=>{operation++;showChipAction();});
   camera.addEventListener("change",async()=>{
     const file=camera.files?.[0]; camera.value="";
     if(!file||!valid()||pending||!snapshot?.writes_enabled)return;
@@ -82,13 +149,22 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, chi
       if(!valid()||generation!==operation||chip.value!==original)return;
       if(!/^[0-9]{15}$/.test(candidate??""))throw Error("No unique chip");
       if(original && original!==candidate && !root.ownerDocument.defaultView.confirm(l("Nahradiť číslo vo formulári?","Replace the number in this field?"))){chipNotice.textContent="";return;}
-      chip.value=candidate;
+      chip.value=candidate;showChipAction();
       chipNotice.textContent=l("Porovnajte číslo s nálepkou a potvrďte uloženie.","Compare the number with the sticker, then confirm save.");
     } catch { if(valid()&&generation===operation)chipNotice.textContent=l("Skúste ostrejšiu fotku alebo zadajte číslo ručne.","Try a clearer photo, or enter the number manually."); }
   });
-  chipSet.append(el("legend",l("Čip","Microchip")),textBox(l("Číslo čipu","Microchip number"),chip),save,chipNotice);
-  if(scanButton)chipSet.insertBefore(scanButton,save),chipSet.append(camera);
-  fieldset.append(el("legend",l("Prevencia","Prevention")),list,textBox(l("Typ","Type"),kind),textBox(l("Stav","Status"),state),textBox(l("Dátum","Date"),date),add,notice);
+  if(inlineChip){
+    const row=el("div",null,{"data-passport-chip-row":""});
+    const legend=el("legend",l("Číslo čipu","Microchip number"));
+    row.append(chip);
+    if(scanButton)row.append(scanButton,camera);
+    row.append(save);chipSet.append(legend,row,chipNotice);showChipAction();
+  }else{
+    chipSet.append(el("legend",l("Čip","Microchip")),textBox(l("Číslo čipu","Microchip number"),chip),save,chipNotice);
+    if(scanButton)chipSet.insertBefore(scanButton,save),chipSet.append(camera);
+  }
+  fieldset.append(editorTitle,list,typeLabel,textBox(l("Stav","Status"),state),textBox(l("Dátum","Date"),date),add,notice);
+  if(rail)root.append(title,rail);
   chipRoot.append(chipSet);root.append(fieldset);toggle();void run("get_passport_extras_pilot");
-  return ()=>{alive=false;operation++;fieldset.remove();chipSet.remove();};
+  return ()=>{alive=false;operation++;fieldset.remove();chipSet.remove();title?.remove();rail?.remove();if(cardMode)delete root.dataset.passportPreventionCards;};
 }

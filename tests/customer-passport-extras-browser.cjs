@@ -61,9 +61,61 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await field.isVisible(),false);assert.equal(await scanLabel.isVisible(),false);assert.equal(await count(),1);await close();
  await page.evaluate(()=>{history.replaceState(null,'','/');window.__extrasMode='available';window.__extrasData.writes_enabled=false;});
  await open();await field.waitFor();assert.equal(await field.isDisabled(),true);assert.equal(await scanInput.isDisabled(),true);await close();
- await page.evaluate(()=>window.__extrasData.writes_enabled=true);
- await open();await field.waitFor();await scanLabel.waitFor();assert.equal(await scanInput.isEnabled(),true);await field.fill('000010000123456');
+ await page.evaluate(()=>{
+   window.__extrasData.writes_enabled=true;
+   Object.assign(state.data.dogs[0],{birth_date:'2019-11-07',breed:'Irish Wolfhound',weight_kg:25,neutered:true,temperament:'Aktívna a zvedavá.'});
+ });
+ await open();await field.waitFor();await scanLabel.waitFor();assert.equal(await scanInput.isEnabled(),true);
+ assert.equal(await scanInput.getAttribute('accept'),'image/*');
+ assert.equal(await scanInput.getAttribute('capture'),null,'allow the device picker to offer library or camera');
+ assert.equal(await field.evaluate(e=>e.form===null),true,'editing the chip cannot submit the dog form');
+ assert.equal(await page.locator('[data-passport-dog-fields] [data-passport-chip-inline]').count(),1);
+ const fields=page.locator('#passportDogDetails[data-bellin-passport-fields]');
+ const detailGeometry=()=>fields.evaluate(form=>{
+   const birth=form.querySelector('input[name=birth_date]').closest('dd');
+   const breed=form.querySelector('input[name=breed]').closest('dd');
+   const field=form.querySelector('[data-passport-chip-row]');
+   const choose=dd=>dd.querySelector('[data-preview-edit]:not([hidden]) :is([data-preview-date-label],input[type=text])')||dd.querySelector('[data-preview-read]');
+   const box=el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return [r.left+parseFloat(s.paddingLeft),r.top+parseFloat(s.paddingTop),s.fontSize,s.textAlign]};
+   const bounds=e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height]};
+   return {date:box(choose(birth)),breed:box(choose(breed)),chip:bounds(field),birthCaption:birth.previousElementSibling.innerText,
+     choiceBorders:Array.from(form.querySelectorAll('[data-passport-inline-select]')).map(e=>getComputedStyle(e).borderTopWidth)};
+ });
+ const read=await detailGeometry();
+ await fields.getByRole('button',{name:'Upraviť údaje psíka'}).click();
+ const edit=await detailGeometry();
+ assert.deepEqual(edit,read,'read and edit keep the same text baseline, size and chip slot');
+ assert.equal(edit.birthCaption,'Dátum narodenia');assert.equal(edit.date.at(-1),'left');
+ assert(edit.choiceBorders.every(color=>color==='0px'),'choice blocks have no outer rim');
+ await fields.getByRole('button',{name:'Zrušiť'}).click();
+ assert.equal(await page.getByRole('button',{name:'Uložiť číslo čipu'}).count(),0);
+ await field.fill('000010000123456');
+ assert.equal(await scanLabel.isVisible(),false,'inline save replaces the camera after typing');
  await page.getByRole('button',{name:'Uložiť číslo čipu'}).click();await page.getByText('Číslo čipu uložené.').waitFor();
+ const cards=page.locator('[data-passport-prevention-cards] .care-card');
+ assert.deepEqual(await cards.locator('strong').allTextContents(),['Odčervenie','Vonkajšie parazity']);
+ assert.equal(await page.locator('#passportPreventionEditorV570').isVisible(),false);
+ const design=await page.evaluate(()=>{
+   const root=document.getElementById('customerPassportV500');
+   const headings=Array.from(root.querySelectorAll('[data-bellin-passport-heading]')).map(h=>{
+     const block=h.closest('#passportDogDetails,#customerPassportVaccinesV501,#passportVet');
+     const r=h.getBoundingClientRect(),b=block.getBoundingClientRect();
+     return {id:block.id,offset:((r.top+r.bottom)/2)-b.top};
+   });
+   const paint=n=>{
+     const b=n.querySelector('.passport-vaccine-cta'),s=getComputedStyle(b),r=n.getBoundingClientRect();
+     return {width:r.width,height:r.height,color:s.color,bg:s.backgroundColor,border:s.borderTopColor,edge:!!n.querySelector('svg.bellin-cutout-shape')};
+   };
+   const vaccine=root.querySelector('#passportVaccine-lepto_l4'),c=root.querySelector('[data-passport-prevention-cards] .care-card');
+   return {headings,vaccine:vaccine&&paint(vaccine),prevention:paint(c)};
+ });
+ assert.equal(design.headings.length,3,JSON.stringify(design));
+ assert(design.headings.every(h=>Math.abs(h.offset)<=3),JSON.stringify(design));
+ assert.deepEqual(design.prevention,design.vaccine,JSON.stringify(design));
+ await page.locator('[data-prevention-edit=external_parasites]').click();
+ assert.equal(await page.locator('#passportPreventionEditorV570 select').first().inputValue(),'external_parasites');
+ await page.locator('[data-prevention-edit=deworming]').click();
+ assert.equal(await page.locator('#passportPreventionEditorV570 select').first().inputValue(),'deworming');
  await page.locator('[data-passport-prevention-extras] input[type=date]').fill('2026-12-16');
  await page.getByRole('button',{name:'Uložiť záznam'}).click();await page.getByText('Záznam uložený.').waitFor();
  const commands=await page.evaluate(()=>window.__extrasCalls);
