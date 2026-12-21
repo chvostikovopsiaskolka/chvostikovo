@@ -524,7 +524,7 @@ html.customer-bulletin-open-v229 body{position:fixed!important;top:var(--bulleti
  --liquid-orange-v364:#fff;
  --liquid-paws-v364:url('/vendor/liquidlens/chvostikovo-paws-soft-v383.png');
 }
-html.customer-liquid-v364{background:#fff!important}
+html.customer-liquid-v364{background:var(--customer-chrome-surface,#e1c9e6)!important}
 html.customer-liquid-v364 body,
 .customer-design #bookingPickerV37.design-reservations-page{
  background-color:var(--liquid-orange-v364)!important;

@@ -1,10 +1,10 @@
 {
   "version": 1,
   "base": "31ff0d739ca0533a19a0921270fb9d85ee205a1e",
-  "fingerprint": "945278313082b6fb3ce195d9af439568348bed619332bc1ee8d7b54c25e2b059",
+  "fingerprint": "e97b98e81bda08e6faa82805c1bf7725586f86d65f8e8ba6d3bd6f25ed539f39",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Bellin Overview only: fix overlapping iOS background rules and remove decorative masks; retain reservations, pass meters, data, identity and v570 passport. Root first paint and release asset changes keep full gates.",
+  "scopeEvidence": "Bellin Overview only: fix overlapping iOS background rules and remove decorative masks; retain reservations, pass meters, data, identity and v570 passport. Root first paint and release asset changes keep full gates. Local browser reproduced root white: historical Liquid html rule painted hardcoded white. Reuse shared token in owning rule and keep the regression asserting root paint.",
   "tests": [
     {
       "path": "tests/admin-access-v336.cjs",
