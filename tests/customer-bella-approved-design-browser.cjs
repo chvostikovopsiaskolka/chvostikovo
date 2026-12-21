@@ -2006,7 +2006,9 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const [name,,,neutered,weight,birth]=[...grid.children].map(node=>node.getBoundingClientRect());
    return hit.height>=44&&label.bottom<=hit.top+1&&hit.left>=birth.left&&hit.right<=birth.right
      &&neutered.top>name.bottom&&weight.top>=neutered.bottom&&Math.abs(birth.top-weight.top)<1
-     &&getComputedStyle(el).textAlign==='right'&&getComputedStyle(el).backgroundColor==='rgb(255, 255, 255)';
+     &&getComputedStyle(el).textAlign==='left'&&getComputedStyle(el).opacity==='0'
+     &&getComputedStyle(el.previousElementSibling).textAlign==='left'
+     &&getComputedStyle(el.previousElementSibling).display!=='none';
  }));
  if(capture&&process.env.V535_PROOF)await tr('#passportDogDetails .passport-identity').screenshot({path:process.env.V535_PROOF+'/03-uprava-preukazu.png'});
  const savingForm=await tr('#passportDogDetails').elementHandle();

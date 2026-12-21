@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "base": "92ab4bd27ee12b2357747b6de02ddcbd3a8144f1",
-  "fingerprint": "d7213cbb99b2fd246cc8d839b41a0190b07347bb75639e5d9b60665cee88b724",
+  "base": "d708ee10ff8e32144af84b5a3664a189065a8948",
+  "fingerprint": "08f92e224d88d8bd2ef94c30864a0afcb421c3203f24a674067e293a3a73e6fe",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Bellin Overview only: transparent ticket apertures and rims, viewport-fixed outline paws, painted in-document safe area, stronger date-tray shadow. No business, backend or auth behavior changes. Shared asset/version contract maintains existing regressions.",
+  "scopeEvidence": "Bellin passport exact assigned dog only; preserve implicit and explicit writes isolation, existing API/validation, full browser lanes and file decoder, update visual assertions and guarded chip picker only.",
   "tests": [
     {
       "path": "tests/admin-access-v336.cjs",
@@ -472,15 +472,19 @@
     },
     {
       "path": "tests/customer-passport-chip-scanner-browser.cjs",
-      "digest": "5ac7adc8773d403d795e79d9271318dd4a64a2c98e02541f09e6631cc779c93a",
-      "status": "current",
-      "evidence": "Retain existing behavior; shared app/assets version bump keeps its existing regressions mandatory."
+      "digest": "c8f44c39c8a4f9606fc7db86043e3506ad0de98818aadc00ef872ea8b14698a9",
+      "status": "updated",
+      "evidence": "Run existing local-only barcode/OCR/invalid image regression on accepted inline variant, assert native image chooser and camera/SAVE transition; explicit save remains only network-shaped write fixture.",
+      "approvedContract": "Marek 21 December 2026 requested approved Bellin passport layout without choice-group outer rims and inline chip field with camera/image picker and explicit Save.",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-passport-extras-browser.cjs",
-      "digest": "1f05d98c9d61e30fc677f841b5bea21c4c56101abc1f56f5bd4307a619778935",
-      "status": "current",
-      "evidence": "Retain existing behavior; shared app/assets version bump keeps its existing regressions mandatory."
+      "digest": "6f7b0fbed4a2ae6de5f67a7a5c677c49581efae58f14ebdeadfcd18e958151c0",
+      "status": "updated",
+      "evidence": "Assembled account fixture at 320/390 checks stable positions and 14px type, left date, 0px outer toggle rim, chip under details with no attached dog form, camera/save action switch, scoped extras/denial and guide preserved.",
+      "approvedContract": "Marek 21 December 2026 requested approved Bellin passport layout without choice-group outer rims and inline chip field with camera/image picker and explicit Save.",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-passport-single-vaccine-browser.mjs",
@@ -562,10 +566,10 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "04bd239ab4793d4b132e3bd8a7b6a785705f86ad728bae513e4b61788877e207",
+      "digest": "15cdb74ba884f54bc68024d2c86ba70fd8443187c76164309f8aee75595d9cca",
       "status": "updated",
-      "evidence": "Asserts cutout-mask and vector rims, eight viewport-fixed outline paws, safe-area paint, enhanced calendar shadow, and retains ticket, booking, chat and auth geometry/behavior checks.",
-      "approvedContract": "Marek 21 December 2026: outline both side notches and transparent perforations, fix upper strip, more background paws, calendar shadow.",
+      "evidence": "Check visible native-date mirror left aligned with invisible 44px native control, keep geometry, focus and save E2E.",
+      "approvedContract": "Marek 21 December 2026 requested approved Bellin passport layout without choice-group outer rims and inline chip field with camera/image picker and explicit Save.",
       "securityPreserved": true
     },
     {
