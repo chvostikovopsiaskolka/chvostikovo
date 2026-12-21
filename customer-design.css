@@ -524,7 +524,7 @@ html.customer-bulletin-open-v229 body{position:fixed!important;top:var(--bulleti
  --liquid-orange-v364:#fff;
  --liquid-paws-v364:url('/vendor/liquidlens/chvostikovo-paws-soft-v383.png');
 }
-html.customer-liquid-v364{background:var(--customer-chrome-surface,#e1c9e6)!important}
+html.customer-liquid-v364{background:var(--bellin-viewport-paint,#fff)!important}
 html.customer-liquid-v364 body,
 .customer-design #bookingPickerV37.design-reservations-page{
  background-color:var(--liquid-orange-v364)!important;
@@ -6774,6 +6774,7 @@ html[data-bella-redesign]:not([data-customer-theme=dark]) #passportVaccineDialog
 
 /* Bellin light canvas only; keep the calendar's own material and dark mode. */
 html[data-bella-redesign]:not([data-customer-theme=dark]){
+ --bellin-viewport-paint:var(--customer-chrome-surface,#e1c9e6);
  --bellin-app-canvas:linear-gradient(180deg,var(--customer-chrome-surface,#e1c9e6),#eee0ed 23%,#f8eff2 51%,#fcf2eb 72%,#f9dfcb);
 }
 html[data-bella-redesign]:not([data-customer-theme=dark]).customer-design:not(.design-reservations-open) body:has(#bookingTab:not(.hidden) > #bellaOverviewScrollV454 > [data-bellin-inline]){
