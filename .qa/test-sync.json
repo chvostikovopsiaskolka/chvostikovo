@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "base": "7c943ec346feff74cdfdec6915ed559d10a7096d",
-  "fingerprint": "072df8dd1e53df5e8b97a49f4db57ad03008eb3a79b478ba151160b46ce01e45",
+  "base": "d941b7d3b7c5331af0756ddc71957ac70ac052d7",
+  "fingerprint": "4797b6d173ba98da80ef2d544c52d00c16657c3af43dbb1499e50f334a1afea9",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared customer upload UI and exact live Edge v79 hardening; preserve all auth, ownership, file privacy, booking and photo flow behavior, no SQL or policy changes. Full verify + all existing browser lanes are mandatory.",
+  "scopeEvidence": "Existing reviewed Bellin vet catalogue candidate 458dae2cccdd3b4ea1699c8542092813307ce94a with original PMTiles archive SHA256 f17bfeab25cae9aa5038509358dbcdfa4f4b92fef9defd405dfb2490ff709bd8 and explicit original opener focus restoration after WebKit reproduced a failure. No tests removed or weakened. All full required checks preserved; exact runtime release remains pending. ",
   "tests": [
     {
       "path": "tests/admin-access-v336.cjs",
@@ -75,10 +75,8 @@
     {
       "path": "tests/admin-proofs-api-v321.mjs",
       "digest": "5f1fcdef00b4b6807307e5cb3a09b29d0d7a885b3d5707f1da33fb60ac9311f8",
-      "status": "updated",
-      "approvedContract": "Marek approved photo-only upload UX and server validation; reuse real guard dependencies in existing isolated fixtures without changing auth, storage, dates or dog ownership contracts.",
-      "securityPreserved": true,
-      "evidence": "Preserves original assertions; actual image guard bound into VM transports and a generated raster replaces legacy marker-only inert sample. New tests cover authentic JPEG, omitted/wrong type refusal, metadata stripping, staff/customer/foreign scoping and count limits."
+      "status": "current",
+      "evidence": "Preserve the current v574 photo and upload safety contract, synthetic images, ownership checks and historical assertions."
     },
     {
       "path": "tests/admin-proofs-v321.cjs",
@@ -197,10 +195,8 @@
     {
       "path": "tests/customer-history-api-v268.mjs",
       "digest": "79c0c3012f84ceb0bff4b3f95ec344746cbe87bd4462a77641a77bb23b10414f",
-      "status": "updated",
-      "approvedContract": "Marek approved photo-only upload UX and server validation; reuse real guard dependencies in existing isolated fixtures without changing auth, storage, dates or dog ownership contracts.",
-      "securityPreserved": true,
-      "evidence": "Preserves original assertions; actual image guard bound into VM transports and a generated raster replaces legacy marker-only inert sample. New tests cover authentic JPEG, omitted/wrong type refusal, metadata stripping, staff/customer/foreign scoping and count limits."
+      "status": "current",
+      "evidence": "Preserve the current v574 photo and upload safety contract, synthetic images, ownership checks and historical assertions."
     },
     {
       "path": "tests/customer-image-network-v404.cjs",
@@ -312,17 +308,19 @@
     },
     {
       "path": "tests/customer-passport-extras-browser.cjs",
-      "digest": "c18918bbffb7bcd75d94ba5ccb3f22d8a30c24ca539ddbef0526d48d8bbb9665",
-      "status": "current",
-      "evidence": "Existing behavior retained; shared Edge and workflow changes require the full mandatory regression suite."
+      "digest": "f26a47e11ae78cfacaceee9702af8c00ea6e5a98b2ccc65833abf5d7e707e299",
+      "status": "updated",
+      "evidence": "Open and cancel on a null contact before the original single dog write, vaccine proof, deferral, booking and demo isolation assertions.",
+      "approvedContract": "Optional vet entry in the existing assigned pilot guide after consents. It cannot change the mandatory vaccine or booking checks.",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-passport-single-vaccine-browser.mjs",
-      "digest": "bae60297e00a116ab91cadd2c2494d8f95fd0c31ebb3e0317c00e7d83978acc5",
+      "digest": "57751340833befd5deec9aea759e34d7b14c91cd252b27cbf08ca28bee11b9ea",
       "status": "updated",
-      "approvedContract": "Marek approved photo-only upload UX and server validation; reuse real guard dependencies in existing isolated fixtures without changing auth, storage, dates or dog ownership contracts.",
+      "approvedContract": "Use an accessible searchable combobox with counts, touch and keyboard selection, explicit confirmation and an independent manual path for the authorized pilot dog. The 30 verified pins have a red body and a white medical cross.",
       "securityPreserved": true,
-      "evidence": "Preserves original assertions; actual image guard bound into VM transports and a generated raster replaces legacy marker-only inert sample. New tests cover authentic JPEG, omitted/wrong type refusal, metadata stripping, staff/customer/foreign scoping and count limits."
+      "evidence": "Checks listbox, 44px targets, arrow focus/scroll, immediate accent-insensitive filtering, Enter without a write and Escape restoration. Retains 403, stale dog and paused-write checks, contact round trips, map and vaccine flow. Checks SVG pin colours, sizing and selection while retaining the v574 guard and synthetic image path. The existing focus restoration assertion reproduced a WebKit failure when clicking did not naturally focus the opener; pass explicit opener and retain the assertion. Original range fixture now reads the verified archive."
     },
     {
       "path": "tests/customer-passport-visit-area.cjs",
@@ -333,10 +331,8 @@
     {
       "path": "tests/customer-personal-photos-v161.cjs",
       "digest": "839ecb7282bbb540729f6769da4c4131218bf2dcca22ce87a4e26481f6379a15",
-      "status": "updated",
-      "approvedContract": "Marek approved photo-only upload UX and server validation; reuse real guard dependencies in existing isolated fixtures without changing auth, storage, dates or dog ownership contracts.",
-      "securityPreserved": true,
-      "evidence": "Preserves original assertions; actual image guard bound into VM transports and a generated raster replaces legacy marker-only inert sample. New tests cover authentic JPEG, omitted/wrong type refusal, metadata stripping, staff/customer/foreign scoping and count limits."
+      "status": "current",
+      "evidence": "Preserve the current v574 photo and upload safety contract, synthetic images, ownership checks and historical assertions."
     },
     {
       "path": "tests/customer-polish-v396-browser.cjs",
@@ -377,10 +373,8 @@
     {
       "path": "tests/customer-proof-delete-v392.mjs",
       "digest": "a16ff3fe60ad26ea0d36c58aed37a83f975c8ce0bdff3f86c4c5d00706dbd0f0",
-      "status": "updated",
-      "approvedContract": "Marek approved photo-only upload UX and server validation; reuse real guard dependencies in existing isolated fixtures without changing auth, storage, dates or dog ownership contracts.",
-      "securityPreserved": true,
-      "evidence": "Preserves original assertions; actual image guard bound into VM transports and a generated raster replaces legacy marker-only inert sample. New tests cover authentic JPEG, omitted/wrong type refusal, metadata stripping, staff/customer/foreign scoping and count limits."
+      "status": "current",
+      "evidence": "Preserve the current v574 photo and upload safety contract, synthetic images, ownership checks and historical assertions."
     },
     {
       "path": "tests/customer-push-onboarding-v398-browser.cjs",
@@ -433,10 +427,8 @@
     {
       "path": "tests/customer-second-owner-v162.cjs",
       "digest": "4197ab22c00c3f13c3f81af492ed28fff9981faad0dfa56f8fbbb547874c249b",
-      "status": "updated",
-      "approvedContract": "Marek approved photo-only upload UX and server validation; reuse real guard dependencies in existing isolated fixtures without changing auth, storage, dates or dog ownership contracts.",
-      "securityPreserved": true,
-      "evidence": "Preserves original assertions; actual image guard bound into VM transports and a generated raster replaces legacy marker-only inert sample. New tests cover authentic JPEG, omitted/wrong type refusal, metadata stripping, staff/customer/foreign scoping and count limits."
+      "status": "current",
+      "evidence": "Preserve the current v574 photo and upload safety contract, synthetic images, ownership checks and historical assertions."
     },
     {
       "path": "tests/customer-session-rotation-browser.cjs",
@@ -495,10 +487,8 @@
     {
       "path": "tests/customer-upload-image-guard-v574.mjs",
       "digest": "a1f3e8e6fc05e03ee8076b3756be4f5919bbdd17817e94302d0e25ea5d8469b4",
-      "status": "updated",
-      "approvedContract": "Marek approved photo-only upload UX and server validation; reuse real guard dependencies in existing isolated fixtures without changing auth, storage, dates or dog ownership contracts.",
-      "securityPreserved": true,
-      "evidence": "Preserves original assertions; actual image guard bound into VM transports and a generated raster replaces legacy marker-only inert sample. New tests cover authentic JPEG, omitted/wrong type refusal, metadata stripping, staff/customer/foreign scoping and count limits."
+      "status": "current",
+      "evidence": "Preserve the current v574 photo and upload safety contract, synthetic images, ownership checks and historical assertions."
     },
     {
       "path": "tests/customer-vaccination-actions-v416-browser.cjs",
@@ -515,10 +505,8 @@
     {
       "path": "tests/customer-vaccine-photo-picker-v573.cjs",
       "digest": "92d1edaf17edc8ba96cda97cb718aeb80def8c20d37cee5880d107d629ca6003",
-      "status": "updated",
-      "approvedContract": "Marek approved photo-only upload UX and server validation; reuse real guard dependencies in existing isolated fixtures without changing auth, storage, dates or dog ownership contracts.",
-      "securityPreserved": true,
-      "evidence": "Preserves original assertions; actual image guard bound into VM transports and a generated raster replaces legacy marker-only inert sample. New tests cover authentic JPEG, omitted/wrong type refusal, metadata stripping, staff/customer/foreign scoping and count limits."
+      "status": "current",
+      "evidence": "Preserve the current v574 photo and upload safety contract, synthetic images, ownership checks and historical assertions."
     },
     {
       "path": "tests/customer-vaccine-v287.cjs",
@@ -547,24 +535,22 @@
     {
       "path": "tests/fixtures/upload-jpeg-synthetic-v574.jpg",
       "digest": "812352d4c6637a310913741ee00df6eefcab500e29a7c544db791c53d34d78dd",
-      "status": "updated",
-      "approvedContract": "Marek approved photo-only upload UX and server validation; reuse real guard dependencies in existing isolated fixtures without changing auth, storage, dates or dog ownership contracts.",
-      "securityPreserved": true,
-      "evidence": "Preserves original assertions; actual image guard bound into VM transports and a generated raster replaces legacy marker-only inert sample. New tests cover authentic JPEG, omitted/wrong type refusal, metadata stripping, staff/customer/foreign scoping and count limits."
+      "status": "current",
+      "evidence": "Preserve the current v574 photo and upload safety contract, synthetic images, ownership checks and historical assertions."
     },
     {
       "path": "tests/helpers/upload-image-edge-fixture.cjs",
       "digest": "67ed20f5d6ebcaf7ed563f3f1def6744f569b9a2cc83987a24d671f894e741a2",
-      "status": "updated",
-      "approvedContract": "Marek approved photo-only upload UX and server validation; reuse real guard dependencies in existing isolated fixtures without changing auth, storage, dates or dog ownership contracts.",
-      "securityPreserved": true,
-      "evidence": "Preserves original assertions; actual image guard bound into VM transports and a generated raster replaces legacy marker-only inert sample. New tests cover authentic JPEG, omitted/wrong type refusal, metadata stripping, staff/customer/foreign scoping and count limits."
+      "status": "current",
+      "evidence": "Preserve the current v574 photo and upload safety contract, synthetic images, ownership checks and historical assertions."
     },
     {
       "path": "tests/liquid-v3-fixture.cjs",
-      "digest": "70753abf12335c0bb62934cbd567700d37eddea1baf96ff3a2af5f1636b60f7b",
-      "status": "current",
-      "evidence": "Existing behavior retained; shared Edge and workflow changes require the full mandatory regression suite."
+      "digest": "412212ff4e10b635d712ad837228b3f994ef4f9060a4b2cecda91994fcb105de",
+      "status": "updated",
+      "evidence": "The Playwright catch-all remains in force. PMTiles is intercepted by the pilot test with fixed origin, path and byte ranges. Backend stubs, denied URLs and service-worker isolation remain in place.",
+      "approvedContract": "Only the same-origin vet map directory may reach the local static fixture from fetch. No external API or new permission.",
+      "securityPreserved": true
     },
     {
       "path": "tests/loading-motion-v317.cjs",
@@ -587,18 +573,14 @@
     {
       "path": "tests/security-handlers-v336.mjs",
       "digest": "a04909047fc8f38b43216094c12d7fc75b7ba5eb4ee68a87f453d0f46cd35dfa",
-      "status": "updated",
-      "approvedContract": "Marek approved photo-only upload UX and server validation; reuse real guard dependencies in existing isolated fixtures without changing auth, storage, dates or dog ownership contracts.",
-      "securityPreserved": true,
-      "evidence": "Preserves original assertions; actual image guard bound into VM transports and a generated raster replaces legacy marker-only inert sample. New tests cover authentic JPEG, omitted/wrong type refusal, metadata stripping, staff/customer/foreign scoping and count limits."
+      "status": "current",
+      "evidence": "Preserve the current v574 photo and upload safety contract, synthetic images, ownership checks and historical assertions."
     },
     {
       "path": "tests/shared-api-v260.mjs",
       "digest": "8a8f3e89721778e293e82deb381a335336f22d3a25a352857e343fcb3b724bae",
-      "status": "updated",
-      "approvedContract": "Marek approved photo-only upload UX and server validation; reuse real guard dependencies in existing isolated fixtures without changing auth, storage, dates or dog ownership contracts.",
-      "securityPreserved": true,
-      "evidence": "Preserves original assertions; actual image guard bound into VM transports and a generated raster replaces legacy marker-only inert sample. New tests cover authentic JPEG, omitted/wrong type refusal, metadata stripping, staff/customer/foreign scoping and count limits."
+      "status": "current",
+      "evidence": "Preserve the current v574 photo and upload safety contract, synthetic images, ownership checks and historical assertions."
     },
     {
       "path": "tests/taxi-directions-v329.mjs",
@@ -642,5 +624,26 @@
       "status": "current",
       "evidence": "Existing behavior retained; shared Edge and workflow changes require the full mandatory regression suite."
     }
-  ]
+  ],
+  "context": {
+    "source": "github-fallback",
+    "project": "chvostikovo",
+    "snapshotSha": "433e1fbf0177264a537af7644cfeb5ee6f0d00de",
+    "route": "no_route",
+    "fallbackReason": "Hive Mind returned no_route. Used the current workspace index, project rules and repository contracts to narrow the feature manually.",
+    "applied": [
+      {
+        "reference": "APP-01, QA-SCOPE-01, UI-CONTROLS-01, STABILITY.md",
+        "decision": "Retain authenticated pilot dog access and existing phone control, use an isolated same-origin map and list, run full checks on the release candidate."
+      },
+      {
+        "reference": "Starter upload safety, customer v574 and Edge v80",
+        "decision": "No new upload endpoint or change to the image guard. Preserve the negative image and dog ownership checks in the current workflow."
+      },
+      {
+        "reference": "QA-SCOPE-01 and real WebKit focus failure",
+        "decision": "Local release continuation from verified bundle, no duplicate implementation, fix actual opener focus rather than weaken regression; verified archive added."
+      }
+    ]
+  }
 }

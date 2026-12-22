@@ -1,0 +1,201 @@
+import clinics from './bella-vet-catalogue-v1.js';
+
+const normalize=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const index=clinics.map(c=>normalize([c.name,c.alias,c.address].join(' ')));
+
+export function openVet({contact,tr,passportPhoneControl,current,opener,save}){
+  const dialog=document.createElement('dialog');
+  dialog.id='bellaVetDialog';
+  dialog.setAttribute('role','dialog');
+  dialog.setAttribute('aria-labelledby','bellaVetTitle');
+  dialog.setAttribute('data-swipe-ignore','');
+  dialog.innerHTML=`
+    <header><h2 id="bellaVetTitle" tabindex="-1" autofocus>${tr('Môj veterinár','My vet')}</h2>
+      <button type="button" id="bellaVetClose" aria-label="${tr('Zavrieť','Close')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    </header>
+    <div class="vet-body">
+      <label for="vetSearch" hidden>${tr('Názov ambulancie','Clinic name')}</label>
+      <div class="vet-query">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15.2 15.2 5.3 5.3"/></svg>
+        <input id="vetSearch" maxlength="150" type="search" autocomplete="off">
+      </div>
+      <form hidden>
+        <label for="vetAddress">${tr('Adresa ambulancie','Clinic address')}</label>
+        <input id="vetAddress" required maxlength="300" autocomplete="off" placeholder="${tr('Ulica, číslo a mesto','Street, number and town')}">
+        <label for="vetNumber">${tr('Telefón na recepciu','Reception phone')}</label>
+        <input id="vetNumber" type="tel" required maxlength="30">
+        <small>${tr('Kontakt sa uloží iba do preukazu psíka.','This contact is saved only in the dog record.')}</small>
+        <button type="submit" class="vet-primary">${tr('Uložiť veterinára','Save vet')}</button>
+      </form>
+      <div class="vet-browse">
+        <div id="vetCount" aria-live="polite" aria-atomic="true"></div>
+        <div class="vet-results" id="vetResults" role="listbox" aria-label="${tr('Ambulancie','Clinics')}"></div>
+        <div class="vet-map" data-swipe-ignore hidden>
+          <div class="vet-canvas"></div>
+          <span class="vet-credit">© Protomaps · © OpenStreetMap contributors</span>
+        </div>
+        <section class="vet-choice" hidden>
+          <strong id="vetChosen"></strong><span id="vetStreet"></span><span id="vetTel"></span>
+          <button type="button" class="vet-primary" aria-describedby="vetChosen vetStreet vetTel">${tr('Pridať ako môjho veterinára','Add as my vet')}</button>
+        </section>
+      </div>
+      <div role="status"></div>
+      <button type="button" class="vet-manual"></button>
+    </div>`;
+  const el=sel=>dialog.querySelector(sel);
+  const close=el('#bellaVetClose'),search=el('#vetSearch'),manual=el('.vet-manual');
+  const results=el('.vet-results'),choice=el('.vet-choice'),browse=el('.vet-browse');
+  const count=el('#vetCount');
+  const status=el('[role=status]'),form=el('form'),address=el('#vetAddress'),number=el('#vetNumber');
+  const phone=passportPhoneControl(number,tr),mapBox=el('.vet-map');
+  const initial=clinics.find(c=>c.name===contact?.name&&c.address===contact.address&&c.phone===contact.phone);
+  let selected=initial,items=clinics,busy=false,map,focusAfter=opener,active=-1;
+  const alive=()=>dialog.open&&current();
+  const controller=new AbortController();
+  function label(){
+    if(!form.hidden)manual.textContent=tr('Späť na vyhľadávanie','Back to search');
+    else manual.textContent=items.length?tr('Nenašli ste ambulanciu? Zadať ručne','Clinic missing? Add manually'):tr('Zadať ručne','Add manually');
+  }
+  function highlight(i){
+    results.children[active]?.setAttribute('aria-selected','false');
+    active=i;
+    const option=results.children[i];
+    if(!option){search.removeAttribute('aria-activedescendant');return;}
+    option.setAttribute('aria-selected','true');
+    search.setAttribute('aria-activedescendant',option.id);
+    const row=option.getBoundingClientRect(),list=results.getBoundingClientRect();
+    if(row.top<list.top)results.scrollTop+=row.top-list.top;
+    if(row.bottom>list.bottom)results.scrollTop+=row.bottom-list.bottom;
+  }
+  function expand(open){
+    results.hidden=count.hidden=!open;
+    search.setAttribute('aria-expanded',String(open));
+    if(!open)highlight(-1);
+  }
+  function choose(clinic,focus=false){
+    selected=clinic;
+    choice.hidden=!clinic;
+    expand(!clinic);
+    if(clinic){
+      [clinic.name,clinic.address,clinic.phone].forEach((value,i)=>choice.children[i].textContent=value);
+      if(focus){
+        el('.vet-choice button').focus({preventScroll:true});
+        el('.vet-body').scrollTop=0;
+      }
+    }
+    map?.update(items,selected);
+  }
+  function filter(){
+    const term=normalize(search.value);
+    items=clinics.filter((_,i)=>index[i].includes(term));
+    highlight(-1);
+    results.replaceChildren(...items.map((c,i)=>{
+      const b=document.createElement('button'),title=document.createElement('strong'),sub=document.createElement('small');
+      b.type='button';b.id='vetOption-'+i;b.tabIndex=-1;
+      b.setAttribute('role','option');b.setAttribute('aria-selected','false');
+      title.textContent=c.name;sub.textContent=c.address;
+      b.append(title,sub);b.onclick=()=>{if(!busy)choose(c,true);};
+      return b;
+    }));
+    const n=items.length;
+    label();
+    count.textContent=n+' '+tr(n===1?'výsledok':n>=2&&n<=4?'výsledky':'výsledkov',n===1?'result':'results');
+    status.textContent=n?'':tr('Ambulanciu sme nenašli.','No clinics found.');
+    results.scrollTop=0;
+    choose(null);
+  }
+  function mode(edit){
+    form.hidden=!edit;browse.hidden=edit;
+    search.type=edit?'text':'search';
+    el('label[for=vetSearch]').hidden=!edit;
+    el('.vet-query svg').toggleAttribute('hidden',edit);
+    if(edit)highlight(-1);
+    const attrs={role:'combobox','aria-label':tr('Hľadať ambulanciu alebo obec','Search clinics or towns'),
+      'aria-controls':'vetResults','aria-autocomplete':'list','aria-expanded':'false',enterkeyhint:'search'};
+    for(const [key,value] of Object.entries(attrs)){
+      if(edit)search.removeAttribute(key);else search.setAttribute(key,value);
+    }
+    search.setCustomValidity('');address.setCustomValidity('');
+    search.required=edit;
+    status.textContent='';
+    if(edit){
+      const editing=contact&&!initial&&!search.value;
+      if(editing)search.value=contact.name;
+      address.value=editing?contact.address:'';phone.sync(editing?contact.phone:null);
+      search.placeholder=tr('Názov ambulancie','Clinic name');
+    }else{
+      search.value='';search.placeholder=tr('Ambulancia alebo obec','Clinic or town');
+      filter();if(initial)choose(initial);
+    }
+    label();el('.vet-body').scrollTop=0;
+  }
+  async function submit(data){
+    if(busy||!alive()||!data)return;
+    busy=true;status.textContent='';
+    const controls=dialog.querySelectorAll('button,input,select');
+    controls.forEach(node=>node.disabled=true);
+    try{
+      focusAfter=await save(data);
+      dialog.close();
+    }catch{
+      if(alive())status.textContent=tr('Kontakt sa nepodarilo uložiť. Skúste znova.','Could not save this contact. Try again.');
+    }finally{
+      busy=false;controls.forEach(node=>node.disabled=false);
+    }
+  }
+  search.oninput=()=>{search.setCustomValidity('');if(form.hidden)filter();};
+  search.onfocus=search.onclick=()=>{if(form.hidden&&results.hidden)expand(true);};
+  search.onkeydown=event=>{
+    if(!form.hidden||busy||event.isComposing||event.altKey||event.metaKey||event.ctrlKey)return;
+    const key=event.key;
+    if(key==='Escape'){
+      event.preventDefault();
+      if(results.hidden)dialog.close();else expand(false);
+    }else if(key==='ArrowDown'||key==='ArrowUp'){
+      event.preventDefault();
+      expand(true);
+      const n=items.length;
+      if(n)highlight(key==='ArrowDown'?Math.min(active+1,n-1):active<0?n-1:Math.max(0,active-1));
+    }else if(key==='Enter'&&!results.hidden){
+      event.preventDefault();
+      const match=active>=0?items[active]:normalize(search.value)&&items[0];
+      if(match&&!event.repeat)choose(match,true);
+    }
+  };
+  address.oninput=()=>address.setCustomValidity('');
+  form.onsubmit=event=>{
+    event.preventDefault();
+    const tel=phone.number();
+    for(const field of [search,address]){
+      field.setCustomValidity(field.value.trim()?'':tr('Vyplňte toto pole.','Please fill in this field.'));
+      if(!field.reportValidity())return;
+    }
+    number.setCustomValidity(/^\+[1-9]\d{7,14}$/.test(tel)?'':tr('Zadajte platné telefónne číslo.','Enter a valid phone number.'));
+    if(form.reportValidity())void submit({name:search.value.trim(),address:address.value.trim(),phone:tel});
+  };
+  manual.onclick=()=>{mode(form.hidden);search.focus();if(form.hidden)startMap();};
+  el('.vet-choice button').onclick=()=>submit(selected);
+  close.onclick=()=>dialog.close();
+  dialog.oncancel=event=>{if(busy)event.preventDefault();};
+  dialog.onclose=()=>{
+    controller.abort();map?.destroy();dialog.remove();
+    if(current())focusAfter?.focus({preventScroll:true});
+  };
+  document.body.append(dialog);
+  mode(!!contact&&!initial);
+  dialog.showModal();
+  // Keep the list and manual form usable while WebGL and the first ranges load.
+  let started=false;
+  async function startMap(){
+    if(started)return;
+    started=true;
+    try{
+      const {mountMap}=await import('./bella-vet-map-v1.js');
+      if(!alive())return;
+      map=await mountMap(mapBox,tr,c=>{if(alive()&&!busy)choose(c,true);},controller.signal);
+      if(alive())map?.update(items,selected);
+      else map?.destroy();
+    }catch{mapBox.hidden=true;}
+  }
+  if(form.hidden)startMap();
+}

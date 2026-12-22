@@ -1,0 +1,107 @@
+// The CSP distribution uses an explicit same-origin worker (no blob: or eval).
+const path='/vendor/vet-map-v1/';
+const archive=location.origin+path+'kosice-okolie-20261220.pmtiles';
+let ready;
+function asset(file){
+  return new Promise((resolve,reject)=>{
+    const css=file.endsWith('.css'),node=document.createElement(css?'link':'script');
+    if(css){node.rel='stylesheet';node.href=path+file;}
+    else node.src=path+file;
+    node.onload=resolve;
+    node.onerror=()=>{node.remove();reject(Error('Map asset unavailable'));};
+    document.head.append(node);
+  });
+}
+function load(){
+  return ready??=Promise.all(['maplibre-gl.css','maplibre-gl-csp.js','pmtiles.js'].map(asset)).then(()=>{
+    const gl=window.maplibregl;
+    gl.setWorkerUrl(path+'maplibre-gl-csp-worker.js');
+    gl.setWorkerCount(1);
+    const protocol=new window.pmtiles.Protocol();
+    gl.addProtocol('pmtiles',protocol.tile);
+    return {gl,protocol};
+  }).catch(error=>{ready=null;throw error;});
+}
+
+function style(){
+  const layer=(source,type,paint,extra={})=>({id:source,type,source:'local','source-layer':source,paint,...extra});
+  return {version:8,sources:{local:{type:'vector',url:'pmtiles://'+archive}},layers:[
+    {id:'base',type:'background',paint:{'background-color':'#f6f1e9'}},
+    layer('earth','fill',{'fill-color':'#f5f1e8'}),
+    layer('landcover','fill',{'fill-color':'#d7e9ca'}),
+    layer('landuse','fill',{'fill-color':['match',['get','kind'],['park','grass','forest','wood','nature_reserve','garden'],'#cce2c0','industrial','#e7e1df','#eceae2']}),
+    layer('water','fill',{'fill-color':'#a7d7e8'}),
+    layer('buildings','fill',{'fill-color':'#dcd3ce'},{minzoom:13}),
+    {...layer('roads','line',{'line-color':'#d8cfc5','line-width':['interpolate',['linear'],['zoom'],9,0.5,15,7]}),id:'road-edge'},
+    layer('roads','line',{'line-color':['match',['get','kind'],['highway','major_road'],'#ffcc7c','#fff'],
+      'line-width':['interpolate',['linear'],['zoom'],9,0.3,15,5.5]})
+  ]};
+}
+
+export async function mountMap(box,tr,select,signal){
+  const {gl,protocol}=await load();
+  if(signal.aborted)return;
+  // PMTiles caches rejected header promises too. A new opening must retry after an outage.
+  const lifetime=new AbortController();
+  protocol.add(new window.pmtiles.PMTiles({
+    getKey:()=>archive,
+    async getBytes(offset,length,signal){
+      const end=offset+length-1;
+      const response=await fetch(archive,{signal:signal||lifetime.signal,mode:'same-origin',credentials:'omit',
+        headers:{Range:'bytes='+offset+'-'+end}});
+      // A proxy that ignores Range must not turn every tile into a full download.
+      if(response.status!==206||response.headers.get('content-range')!=='bytes '+offset+'-'+end+'/10889230'){
+        await response.body?.cancel();
+        throw Error('Map range unavailable');
+      }
+      const data=await response.arrayBuffer();
+      if(data.byteLength!==length)throw Error('Incomplete map range');
+      return {data};
+    }
+  }));
+  const canvas=box.querySelector('.vet-canvas');
+  box.hidden=false;
+  const center=[21.258,48.719],zoom=11;
+  const map=new gl.Map({container:canvas,style:style(),center,zoom,minZoom:9,maxZoom:17,
+    maxBounds:[[20.96,48.55],[21.59,48.89]],renderWorldCopies:false,attributionControl:false,
+    dragRotate:false,pitchWithRotate:false,touchPitch:false,fadeDuration:0});
+  map.touchZoomRotate.disableRotation();
+  map.getCanvas().setAttribute('aria-label',tr('Košice a okolie','Košice area'));
+  const zoomer=document.createElement('div');
+  zoomer.className='vet-zoom';
+  for(const [text,delta,title] of [['+',1,tr('Priblížiť','Zoom in')],['−',-1,tr('Oddialiť','Zoom out')]]){
+    const button=document.createElement('button');
+    button.type='button';button.textContent=text;button.setAttribute('aria-label',title);
+    button.onclick=()=>map.jumpTo({zoom:map.getZoom()+delta});
+    zoomer.append(button);
+  }
+  box.append(zoomer);
+  let dead=false,markers=[];
+  const resize=new ResizeObserver(()=>{if(!dead&&box.clientWidth)map.resize();});
+  resize.observe(box);
+  const destroy=()=>{
+    if(dead)return;
+    dead=true;lifetime.abort();clearTimeout(timer);resize.disconnect();box.hidden=true;
+    markers.forEach(marker=>marker.remove());map.remove();
+  };
+  const timer=setTimeout(destroy,12000);
+  map.once('load',()=>{clearTimeout(timer);box.dataset.loaded='';});
+  map.on('error',()=>queueMicrotask(destroy));
+  map.once('webglcontextlost',destroy);
+  return {destroy,update(items,selected){
+    if(dead)return;
+    markers.forEach(marker=>marker.remove());
+    markers=items.filter(c=>c.point).map(c=>{
+      const pin=document.createElement('button');
+      pin.type='button';pin.className='vet-pin';pin.setAttribute('aria-label',c.name);
+      pin.setAttribute('aria-pressed',String(c===selected));
+      pin.innerHTML='<svg viewBox="0 0 24 30" aria-hidden="true" focusable="false">'+
+        '<path fill="currentColor" stroke="white" stroke-width="1.6" stroke-linejoin="round" d="M12 29C10 26 1 19 1 12a11 11 0 1 1 22 0c0 7-9 14-11 17Z"/>'+
+        '<path fill="white" d="M10 6h4v4h4v4h-4v4h-4v-4H6v-4h4Z"/></svg>';
+      // The adjacent list presents every result, including coincident and offscreen pins.
+      pin.tabIndex=-1;pin.onclick=()=>select(c);
+      return new gl.Marker({element:pin,anchor:'bottom',offset:[0,8]}).setLngLat(c.point).addTo(map);
+    });
+    map.jumpTo(selected?.point?{center:selected.point,zoom:15}:{center,zoom});
+  }};
+}

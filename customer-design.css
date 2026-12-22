@@ -7038,6 +7038,100 @@ html[data-bella-redesign] #customerPassportPageV500 [data-passport-weight-dialog
 html[data-bella-redesign] #customerPassportV500 .passport-prevention-preview .passport-heading{display:grid;justify-items:start;gap:3px;margin-bottom:8px}
 html[data-bella-redesign] #customerPassportV500 .passport-prevention-cards .bellin-card-lip{fill:none}
 
+/* Only the authenticated pilot mounts this picker. */
+#customerPassportV500 #passportVet :is(.bella-vet-add,dl,.passport-edit)[hidden],
+#bellaVetDialog [hidden]{display:none!important}
+#customerPassportV500 #passportVet .bella-vet-add,
+#bellaVetDialog button.vet-primary{
+  display:block;margin:0 auto;width:fit-content;max-width:100%;padding:10px 16px;
+  min-height:46px;color:white;background:#763654;border:0;border-radius:14px;
+  line-height:1.35;font-family:inherit;font-weight:700;font-size:14px;
+}
+#customerPassportV500 #passportVet .bella-vet-add{margin-top:10px}
+#customerPassportV500 #passportVet .bella-vet-hint{margin:0 auto 10px;text-align:center;font-size:14px;line-height:1.45}
+#bellaVetDialog{
+  --plum:#763654;box-sizing:border-box;width:min(440px,calc(100vw - 24px));
+  max-width:none;max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  border:0;border-radius:23px;background:#fffafb;color:#42283a;padding:0;
+  font:500 15px/1.4 "Plus Jakarta Sans",system-ui,sans-serif;
+  box-shadow:0 12px 55px #2b0d282b;overflow:hidden;z-index:2147483646;
+}
+#bellaVetDialog[open]{display:flex;flex-direction:column}
+#bellaVetDialog::backdrop{background:#32182887}
+#bellaVetDialog *{box-sizing:border-box}
+#bellaVetDialog header{display:flex;flex:none;align-items:center;justify-content:space-between;padding:6px 6px 0 16px}
+#bellaVetDialog h2{margin:0;font-weight:800;line-height:1.2;font-size:20px;letter-spacing:-.04em;color:var(--plum);outline:none}
+#bellaVetDialog .vet-body{overflow-y:auto;overscroll-behavior:contain;padding:0 16px 10px;min-height:0}
+#bellaVetDialog button,#customerPassportV500 #passportVet .bella-vet-add{
+  -webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;cursor:pointer;touch-action:manipulation;
+}
+#bellaVetDialog button{
+  display:grid;place-items:center;min-height:44px;min-width:44px;background:transparent;
+  border:0;box-shadow:none;color:var(--plum);padding:0;font:inherit;font-weight:700;
+}
+#bellaVetDialog button:disabled{opacity:.6}
+#bellaVetDialog :is(button,input,select):focus-visible,#customerPassportV500 #passportVet .bella-vet-add:focus-visible{
+  outline:2px solid #783158;outline-offset:-3px;
+}
+#bellaVetDialog button.vet-primary:focus-visible,#customerPassportV500 #passportVet .bella-vet-add:focus-visible{outline-color:white}
+#bellaVetDialog #bellaVetClose{border-radius:0;width:44px;height:44px}
+#bellaVetClose svg{width:24px;height:24px;stroke:currentColor;stroke-width:2;stroke-linecap:round;fill:none}
+#bellaVetDialog label{display:block;color:#624058;font-size:13px;font-weight:700;margin:4px 0}
+#bellaVetDialog input,#bellaVetDialog .passport-phone-control{
+  display:block;width:100%;min-width:0;height:46px;margin:0;background:#fff;border:1px solid #d6bdcd;
+  border-radius:12px;padding:0 11px;font:inherit;font-size:16px;color:#42283a;box-shadow:none;
+}
+#bellaVetDialog .passport-phone-control{display:grid;grid-template-columns:58px 44px minmax(0,1fr);padding:0}
+#bellaVetDialog .passport-phone-control input{padding:0 5px;text-align:center;border:0;height:44px}
+#bellaVetDialog .passport-phone-control:focus-within,#bellaVetDialog input:focus-visible{border-color:var(--plum);box-shadow:0 0 0 1px var(--plum);outline:0}
+#bellaVetDialog .passport-phone-control input:focus-visible{outline:0;box-shadow:none;background:#fff2f8}
+#bellaVetDialog .passport-phone-control input:last-child{text-align:left;padding-left:9px}
+#bellaVetDialog .passport-phone-country{position:relative;display:grid;place-items:center;border-right:1px solid #d6bdcd}
+#bellaVetDialog .passport-phone-country::before{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+#bellaVetDialog select{position:absolute;inset:0;width:44px;height:44px;opacity:0}
+#bellaVetDialog .passport-phone-country:focus-within{outline:2px solid var(--plum);outline-offset:-3px}
+#bellaVetDialog form label{margin-top:10px}
+#bellaVetDialog form small{display:block;margin:12px 0;color:#6b5264}
+#bellaVetDialog .vet-map{position:relative;margin:10px 0 0;border-radius:15px;overflow:hidden;background:#eceae2}
+#bellaVetDialog .vet-map:not([data-loaded]){position:absolute;width:calc(100% - 32px);visibility:hidden;pointer-events:none}
+#bellaVetDialog .vet-canvas{height:clamp(145px,26dvh,230px)}
+#bellaVetDialog .vet-credit{position:absolute;bottom:0;right:0;font:10px/1.5 system-ui;background:#fffffff0;color:#322331;padding:1px 5px;border-top-left-radius:7px;pointer-events:none}
+#bellaVetDialog .vet-zoom{position:absolute;right:7px;top:7px;border-radius:12px;background:white;box-shadow:0 2px 7px #42283a22}
+#bellaVetDialog .vet-zoom button{font:500 23px/1 system-ui}
+#bellaVetDialog .vet-pin{width:44px;height:44px;position:absolute;pointer-events:auto}
+#bellaVetDialog .vet-pin svg{
+  position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:22px;height:27.5px;
+  color:#d6273d;filter:drop-shadow(0 2px 2px #48041e55);pointer-events:none;
+}
+#bellaVetDialog .vet-pin[aria-pressed=true]{z-index:1}
+#bellaVetDialog .vet-pin[aria-pressed=true] svg{width:28px;height:35px;color:#b3092d}
+#bellaVetDialog .vet-query{position:relative}
+#bellaVetDialog .vet-query svg{
+  position:absolute;left:12px;top:13px;width:20px;height:20px;pointer-events:none;
+  fill:none;stroke:var(--plum);stroke-width:2;stroke-linecap:round;
+}
+#bellaVetDialog #vetSearch[role=combobox]{padding-left:40px}
+#bellaVetDialog #vetCount{padding:10px 4px 4px;font-size:12px;color:#72566a;font-weight:600}
+#bellaVetDialog .vet-results{
+  max-height:200px;overflow-y:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:#d6bdcd transparent;
+}
+@media (max-height:720px){#bellaVetDialog .vet-results{max-height:150px}}
+@media (max-height:500px){#bellaVetDialog .vet-results{max-height:100px}}
+#bellaVetDialog .vet-results button{
+  width:100%;min-height:50px;padding:6px 8px;gap:2px;text-align:left;
+  justify-items:start;border-radius:9px;overflow-wrap:anywhere;line-height:1.25;
+}
+#bellaVetDialog .vet-results strong{font-size:14px;color:#49283b}
+#bellaVetDialog .vet-results small{color:#6a5363;font-weight:500;font-size:12px}
+@media (hover:hover){#bellaVetDialog .vet-results button:hover{background:#f8edf3}}
+#bellaVetDialog .vet-results button[aria-selected=true]{background:#f5e1eb;box-shadow:inset 3px 0 var(--plum)}
+#bellaVetDialog .vet-choice{display:grid;gap:3px;padding:10px 0 4px;overflow-wrap:anywhere;font-size:14px}
+#bellaVetDialog .vet-choice strong{color:var(--plum);font-size:16px}
+#bellaVetDialog .vet-choice button{margin-top:7px;width:100%}
+#bellaVetDialog [role=status]:not(:empty){margin-top:10px;font-size:14px;color:#8e2144}
+#bellaVetDialog .vet-manual{margin:4px auto 0;font-size:14px}
+
 /* Pilot-only spacing: leave day hit targets and all booking states intact. */
 html[data-bella-redesign] #bellaOverviewScrollV454 #bookingPickerV37[data-bellin-inline] #bookingPickerDaysV37 .calendar-row-v438 .booking-picker-week-days-v127{
  padding-inline:5px!important;gap:6px!important;box-sizing:border-box

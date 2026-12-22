@@ -229,7 +229,27 @@ async function decideInAdmin(eventLabel,decision){
 try{
   const digest=createHash('sha256').update(owner).digest('hex');
   const design=fs.readFileSync('customer-design.js','utf8').replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{64}'/,"BELLA_PILOT_ACCOUNT_SHA256_V450='"+digest+"'");
+  let mapMode='slow',ranges=0,release,requested;
+  const firstRange=new Promise(resolve=>{requested=resolve;});
+  const hold=new Promise(resolve=>{release=resolve;});
   const {page,context,errors}=await fixture(browser,2,width,engine.name(),'',{beforeNavigate:async page=>{
+    await page.route('https://inbox.fixture/',route=>route.fulfill({
+      body:fs.readFileSync('index.html'),contentType:'text/html',
+      headers:{'Content-Security-Policy':require('../vercel.json').headers.find(h=>h.source==='/').headers.find(h=>h.key==='Content-Security-Policy').value}
+    }));
+    await page.route('**/*.pmtiles',async route=>{
+      const req=route.request(),url=new URL(req.url());
+      assert.equal(url.origin,'https://inbox.fixture');
+      assert.equal(url.pathname,'/vendor/vet-map-v1/kosice-okolie-20261220.pmtiles');
+      const [,start,end]=/^bytes=(\d+)-(\d+)$/.exec(req.headers().range);
+      ranges++;requested();
+      if(mapMode==='slow')await hold;
+      if(mapMode==='failed')return route.fulfill({status:503,body:''});
+      const bytes=fs.readFileSync('.'+url.pathname);
+      return route.fulfill({status:206,body:bytes.subarray(+start,+end+1),headers:{
+        'Content-Range':'bytes '+start+'-'+end+'/'+bytes.length,'Content-Type':'application/octet-stream',
+      }});
+    });
     await page.route('**/customer-design.js?*',route=>route.fulfill({body:design,contentType:'text/javascript'}));
     await page.route('**/storage/approved.png?*',route=>{
       const bytes=uploadedImages.get(new URL(route.request().url()).searchParams.get('fixture'));
@@ -268,15 +288,185 @@ try{
     assert(await birth.evaluate(el=>{const r=el.getBoundingClientRect(),p=el.closest('dd').getBoundingClientRect();return r.width>0&&r.right<=p.right+1&&r.height>=44;}));
     await details.locator('.passport-details-heading').getByRole('button',{name:'Zrušiť'}).click();
     await details.getByRole('button',{name:'Upraviť údaje psíka'}).waitFor();
-    const vet=page.locator('#passportVet');
-    await vet.getByRole('button',{name:'Upraviť veterinára'}).click();
-    await vet.locator('input[name=name]').fill('Izolovaná skúšobná ambulancia');
-    await vet.locator('input[name=address]').fill('Fiktívna 1');
-    await vet.locator('input[name=phone]').fill('0905 000 000');
-    await vet.getByRole('button',{name:'Uložiť'}).click();
-    await vet.getByText('Údaje ambulancie sú uložené.').waitFor();
-    assert.equal(await vet.locator('a').getAttribute('href'),'tel:+421905000000');
-    assert.equal((await db.query('select clinic_name from private.passport_vet_contact where dog_id=1')).rows[0].clinic_name,'Izolovaná skúšobná ambulancia');
+    {
+      const vet=page.locator('#passportVet'),picker=page.locator('#bellaVetDialog');
+      const add=vet.getByRole('button',{name:'Pridať svojho veterinára'});
+      const shot=async label=>{
+        if(process.env.PASSPORT_SCREENSHOTS)await page.screenshot({path:process.env.PASSPORT_SCREENSHOTS+'/vet-'+width+'-'+label+'.png'});
+      };
+      await page.locator('#customerPassportPageV500 nav').getByRole('button',{name:'Veterinár'}).click();
+      await add.waitFor();
+      assert.equal(await vet.locator('button:visible').count(),1);
+      assert.equal(await vet.locator('dl:visible').count(),0);
+      assert.equal(await page.evaluate(()=>performance.getEntriesByType('resource').some(e=>e.name.includes('vet-map'))),false);
+      await shot('empty');
+      await add.click();
+      const search=picker.locator('#vetSearch'),close=picker.getByRole('button',{name:'Zavrieť'});
+      await search.waitFor({timeout:5000});
+      assert.equal(await picker.locator('.vet-results button').count(),33);
+      const combo=picker.getByRole('combobox',{name:'Hľadať ambulanciu alebo obec'});
+      const list=picker.getByRole('listbox',{name:'Ambulancie'}),count=picker.locator('#vetCount');
+      const selectedOption=list.getByRole('option',{selected:true});
+      assert.equal(await combo.getAttribute('aria-controls'),await list.getAttribute('id'));
+      assert.equal(await combo.getAttribute('aria-expanded'),'true');
+      assert.equal(await combo.getAttribute('aria-autocomplete'),'list');
+      assert.equal(await count.innerText(),'33 výsledkov');
+      assert(await picker.locator('.vet-query svg').isVisible());
+      assert(await list.evaluate(l=>l.scrollHeight>l.clientHeight&&l.scrollWidth<=l.clientWidth&&
+        [...l.children].every(b=>b.offsetHeight>=44&&b.offsetWidth>=44&&b.tabIndex===-1)));
+      await shot('list');
+      await combo.press('ArrowUp');
+      assert(await list.evaluate(l=>l.scrollTop>0&&l.lastElementChild.getBoundingClientRect().bottom<=l.getBoundingClientRect().bottom+1));
+      assert.equal(await combo.getAttribute('aria-activedescendant'),await selectedOption.getAttribute('id'));
+      assert(await combo.evaluate(input=>document.activeElement===input));
+      await combo.press('Escape');
+      assert.equal(await combo.getAttribute('aria-expanded'),'false');
+      assert.equal(await combo.getAttribute('aria-activedescendant'),null);
+      assert(await picker.isVisible());
+      assert(await close.evaluate(b=>b.offsetWidth>=44&&b.offsetHeight>=44&&getComputedStyle(b).backgroundColor==='rgba(0, 0, 0, 0)'));
+      await search.fill('dr dog');
+      assert.equal(await picker.locator('.vet-results button').count(),2);
+      assert.equal(await count.innerText(),'2 výsledky');
+      await combo.press('ArrowDown');
+      assert.match(await selectedOption.innerText(),/Košice/);
+      await combo.press('ArrowDown');
+      assert.match(await selectedOption.innerText(),/Geča/);
+      await shot('filter');
+      await combo.press('Enter');
+      const detail=picker.locator('.vet-choice');
+      assert.match(await detail.innerText(),/Geča/);
+      assert.equal(await combo.getAttribute('aria-expanded'),'false');
+      assert(await detail.locator('button').evaluate(button=>button===document.activeElement));
+      assert.equal((await db.query('select * from private.passport_vet_contact')).rows.length,0);
+      await combo.fill('GEČA');
+      assert.equal(await count.innerText(),'1 výsledok');
+      await combo.press('Enter');
+      assert.match(await detail.innerText(),/486\/67/);
+      await search.fill('geca');
+      assert.match(await picker.locator('.vet-results').innerText(),/486\/67/);
+      await search.fill('kysak');
+      assert.match(await picker.locator('.vet-results').innerText(),/327\/37/);
+      await search.fill('pILECKA');
+      assert.match(await picker.locator('.vet-results').innerText(),/Bukovecká 18/);
+      await search.fill('cana');
+      assert.equal(await picker.locator('.vet-results button').count(),1);
+      assert.equal(await picker.locator('.vet-pin').count(),0);
+      await search.fill('nenajdena');
+      await picker.getByText('Ambulanciu sme nenašli.').waitFor();
+      assert.equal(await count.innerText(),'0 výsledkov');
+      await combo.press('Enter');
+      assert(await detail.isHidden());
+      await shot('none');
+      const webgl=await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'));
+      if(webgl){
+        await picker.locator('.vet-canvas canvas').waitFor({state:'attached',timeout:5000});
+        await Promise.race([firstRange,page.waitForTimeout(3000)]);assert(ranges>0);
+        mapMode='failed';release();
+        await picker.locator('.vet-map[hidden]').waitFor({state:'attached',timeout:4500});
+      }
+      await search.fill('cassovet');
+      await picker.locator('.vet-results button').click();
+      await picker.getByText('+421556435848').waitFor();
+      await shot('fallback');
+      await close.click();
+      await picker.waitFor({state:'detached'});
+      assert(await add.evaluate(b=>document.activeElement===b));
+      await add.click();
+      await combo.fill('dr dog');
+      await combo.press('Escape');
+      assert.equal(await combo.inputValue(),'dr dog');
+      assert(await picker.isVisible());
+      await combo.press('Escape');
+      await picker.waitFor({state:'detached'});
+      assert(await add.evaluate(b=>document.activeElement===b));
+      if(webgl)assert(fs.existsSync('vendor/vet-map-v1/kosice-okolie-20261220.pmtiles'),'Missing Košice PMTiles archive for the WebGL test');
+      mapMode='available';
+      await add.click();
+      if(webgl){
+        const map=picker.locator('.vet-map[data-loaded]');
+        await map.waitFor({timeout:14000});
+        assert.equal(await map.locator('.vet-pin').count(),30);
+        assert.equal(await map.locator('.vet-pin svg[aria-hidden=true] path[fill=white]').count(),30);
+        assert(await map.locator('.vet-pin svg').first().evaluate(svg=>{
+          const fill=node=>getComputedStyle(node).fill;
+          return svg.getBoundingClientRect().width>=20&&fill(svg.firstElementChild)==='rgb(214, 39, 61)'&&fill(svg.lastElementChild)==='rgb(255, 255, 255)';
+        }));
+        assert(ranges>1);
+        assert(await map.locator('.vet-credit').isVisible());
+        assert.equal(await map.locator('.vet-pin').first().evaluate(b=>b.offsetWidth>=44&&b.offsetHeight>=44),true);
+        await shot('map');
+        await map.getByRole('button',{name:'Priblížiť'}).click();
+        await page.setViewportSize({width:844,height:390});
+        await picker.locator('.vet-zoom button').last().click();
+        assert(await picker.evaluate(d=>d.scrollWidth<=d.clientWidth&&d.offsetHeight<=innerHeight));
+        await page.setViewportSize({width,height:844});
+      }else console.log('No WebGL2 in this engine — exercising list fallback');
+      await search.fill('mvet');
+      await picker.locator('.vet-results button').click();
+      await picker.getByText('+421556710785').waitFor();
+      if(webgl){
+        const pin=picker.locator('.vet-pin');
+        assert.equal(await pin.getAttribute('aria-pressed'),'true');
+        assert(await pin.locator('svg').evaluate(svg=>svg.getBoundingClientRect().width>=28));
+        await pin.click({timeout:5000});
+      }
+      if(webgl)await picker.locator('.vet-map[data-loaded]').waitFor();
+      await shot('choice');
+      await picker.getByRole('button',{name:'Pridať ako môjho veterinára'}).click();
+      await vet.locator('a[href="tel:+421556710785"]').waitFor();
+      assert.equal(await vet.locator('a').innerText(),'Zavolať na recepciu');
+      assert.equal(await vet.innerText().then(s=>s.includes('+421')),false);
+      await shot('saved');
+      const edit=vet.getByRole('button',{name:'Upraviť veterinára'});
+      await edit.click();
+      await picker.locator('.vet-manual').click();
+      assert.equal(await search.getAttribute('role'),null);
+      assert.equal(await search.getAttribute('aria-controls'),null);
+      assert(await picker.locator('.vet-query svg').isHidden());
+      assert.equal(await picker.locator('#vetNumber').inputValue(),'','a new clinic must not inherit the previous reception number');
+      await search.fill('Izolovaná skúšobná ambulancia');
+      await picker.locator('#vetAddress').fill('Fiktívna 1');
+      const number=picker.locator('#vetNumber'),confirm=picker.getByRole('button',{name:'Uložiť veterinára'});
+      await number.fill('123');
+      await confirm.click();
+      assert(await number.evaluate(el=>!el.validity.valid));
+      await picker.getByLabel('Krajina predvoľby').selectOption('+44');
+      await number.fill('20 7946 0958');
+      assert(await number.evaluate(n=>n.offsetHeight>=44&&n.getBoundingClientRect().top===n.parentNode.firstChild.getBoundingClientRect().top));
+      await shot('manual');
+      await confirm.click();
+      await vet.locator('a[href="tel:+442079460958"]').waitFor();
+      await edit.click();
+      assert.equal(await number.inputValue(),'2079460958');
+      await confirm.click();
+      await picker.waitFor({state:'detached'});
+      assert.equal(await vet.locator('a').getAttribute('href'),'tel:+442079460958');
+      await edit.click();
+      await search.fill('Neuložené');
+      await page.keyboard.press('Escape');
+      await picker.waitFor({state:'detached'});
+      assert.equal(await vet.locator('[data-vet-value]').first().innerText(),'Izolovaná skúšobná ambulancia');
+      await edit.click();
+      await confirm.evaluate(button=>{
+        const original=state.selectedDogId;
+        try{state.selectedDogId=2;button.click();}
+        finally{state.selectedDogId=original;}
+      });
+      assert(await picker.isVisible(),'stale dog cannot submit');
+      await picker.getByLabel('Krajina predvoľby').selectOption('+421');
+      await number.fill('0905 000 000');
+      environment.PASSPORT_VET_PILOT_WRITES_ENABLED='false';
+      await confirm.click();
+      await picker.getByText('Kontakt sa nepodarilo uložiť. Skúste znova.').waitFor();
+      assert.equal(await number.inputValue(),'0905 000 000');
+      environment.PASSPORT_VET_PILOT_WRITES_ENABLED='true';
+      await confirm.click();
+      await picker.waitFor({state:'detached'});
+      assert.equal((await db.query('select dog_id::int from private.passport_vet_contact')).rows.map(r=>r.dog_id).join(','),'1');
+      await vet.getByText('Údaje ambulancie sú uložené.').waitFor();
+      assert.equal(await vet.locator('a').getAttribute('href'),'tel:+421905000000');
+      assert.equal((await db.query('select clinic_name from private.passport_vet_contact where dog_id=1')).rows[0].clinic_name,'Izolovaná skúšobná ambulancia');
+    }
     for(const [actor,dog] of [['fixture-other',1],['fixture-owner',2]]){
       assert.equal((await post(actor,{action:'get_passport_vet',dog_id:dog})).status,403);
       assert.equal((await post(actor,{action:'save_passport_vet',dog_id:dog,name:'Denied',address:'Denied',phone:'+421905000000'})).status,403);
