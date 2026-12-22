@@ -4958,9 +4958,9 @@ html[data-bella-redesign] #customerNoticeOverviewV376[data-pilot-v453=true] .cus
 }
 html[data-bella-redesign] #customerNoticeOverviewV376[data-pilot-v453=true] .customer-notice-footer-v453{padding:0!important;align-self:end}
 
-/* Bellin overview: decoration stays inside each section's painted shape. */
+/* Bellin Overview sections only own their material; paws belong to the viewport. */
 html[data-bella-redesign] #bellaOverviewScrollV454>[data-bellin-section]:is([data-bellin-section=notices],[data-bellin-section=bookings]):not([data-bellin-archive])::before{
- background:linear-gradient(145deg,color-mix(in srgb,var(--chv-card) 76%,transparent),color-mix(in srgb,var(--chv-raised) 64%,transparent)),var(--liquid-paws-v364) center/146px auto repeat!important;
+ background:linear-gradient(145deg,color-mix(in srgb,var(--chv-card) 76%,transparent),color-mix(in srgb,var(--chv-raised) 64%,transparent))!important;
 }
 html[data-bella-redesign] #bookingPickerV37[data-bellin-inline] [data-bellin-section=calendar]::before{
  background:var(--chv-card)!important;
@@ -6780,17 +6780,34 @@ html[data-bella-redesign]:not([data-customer-theme=dark]){
 html[data-bella-redesign]:not([data-customer-theme=dark]).customer-design:not(.design-reservations-open) body:has(#bookingTab:not(.hidden) > #bellaOverviewScrollV454 > [data-bellin-inline]){
  background:var(--bellin-app-canvas) fixed!important;background-size:100% 100% !important;
 }
-/* Anchor the outlined paws to the viewport, not to the moving reservations. */
+/* Bellin Overview: only the section titles carry paw accents. */
 html[data-bella-redesign]:not([data-customer-theme=dark]).customer-design:not(.design-reservations-open) body:has(#bookingTab:not(.hidden) > #bellaOverviewScrollV454 > [data-bellin-inline])::before{
- content:"";position:fixed;inset:0;pointer-events:none;z-index:0;filter:none;opacity:.57;
- background:var(--auth-paw-v554) 5% 22%/38px 43px no-repeat,
-            var(--auth-paw-orange-v554) 90% 17%/31px 35px no-repeat,
-            var(--auth-paw-v554) 94% 38%/30px 34px no-repeat,
-            var(--auth-paw-orange-v554) 5% 48%/33px 37px no-repeat,
-            var(--auth-paw-v554) 92% 59%/40px 45px no-repeat,
-            var(--auth-paw-orange-v554) 6% 67%/29px 33px no-repeat,
-            var(--auth-paw-v554) 12% 82%/32px 36px no-repeat,
-            var(--auth-paw-orange-v554) 88% 85%/36px 41px no-repeat;
+ content:none!important;display:none!important;
+}
+html[data-bella-redesign]:not([data-customer-theme=dark]) #bellaOverviewScrollV454 :is(
+ #designNearest:not([data-bellin-archive])>.design-visits-title>h2,
+ #bookingPickerV37[data-bellin-inline] .calendar-month-header-v447>.calendar-month-v438,
+ #customerNoticeOverviewV376:not([data-bellin-archive]) .customer-notice-title-v381,
+ #bellaOverviewVaccines>h3
+){
+ position:relative;isolation:isolate;
+}
+html[data-bella-redesign]:not([data-customer-theme=dark]) #bellaOverviewScrollV454 :is(
+ #designNearest:not([data-bellin-archive])>.design-visits-title>h2,
+ #bookingPickerV37[data-bellin-inline] .calendar-month-header-v447>.calendar-month-v438,
+ #customerNoticeOverviewV376:not([data-bellin-archive]) .customer-notice-title-v381,
+ #bellaOverviewVaccines>h3
+)::before{
+ content:"";position:absolute;inset-inline-start:var(--bellin-paw-start,12px);inset-block-start:50%;
+ inline-size:var(--bellin-paw-size,28px);block-size:var(--bellin-paw-size,28px);z-index:-1;pointer-events:none;
+ transform:translateY(-56%) rotate(var(--bellin-paw-turn,-20deg));
+ background:var(--bellin-paw-ink,var(--auth-paw-v554)) center/contain no-repeat;opacity:.34;
+}
+#bellaOverviewScrollV454 .calendar-month-v438{--bellin-paw-start:26px;--bellin-paw-size:26px;--bellin-paw-turn:17deg;--bellin-paw-ink:var(--auth-paw-orange-v554)}
+#bellaOverviewScrollV454 .customer-notice-title-v381{--bellin-paw-start:9px;--bellin-paw-size:23px;--bellin-paw-turn:-27deg;--bellin-paw-ink:var(--auth-paw-orange-v554)}
+#bellaOverviewScrollV454 #bellaOverviewVaccines>h3{--bellin-paw-start:20px;--bellin-paw-size:25px;--bellin-paw-turn:29deg}
+@media (forced-colors:active){
+ #bellaOverviewScrollV454 :is(.design-visits-title>h2,.calendar-month-header-v447>.calendar-month-v438,.customer-notice-title-v381,#bellaOverviewVaccines>h3)::before{display:none!important}
 }
 /* Web content owns only this safe area; installed browser chrome is separate. */
 html[data-bella-redesign].customer-design:has(#appView:not(.hidden)) #appView::before{
@@ -6837,9 +6854,7 @@ html[data-bella-redesign]:not([data-customer-theme=dark]) #bellaOverviewScrollV4
   --bellin-days-mask:linear-gradient(90deg,transparent 1px,#000 6px,#000 calc(100% - 6px),transparent calc(100% - 1px));
  }
 }
-@media (forced-colors:active){
- html[data-bella-redesign].customer-design:not(.design-reservations-open) body:has(#bookingTab:not(.hidden) > #bellaOverviewScrollV454 > [data-bellin-inline])::before{display:none}
-}
+
 
 /* Bellin pilot — joined passport colours; keep the gradient behind readable cards. */
 html[data-bella-redesign]:not([data-customer-theme=dark]) #customerPassportPageV500{
@@ -6931,16 +6946,6 @@ html[data-bella-redesign]:not([data-customer-theme=dark]) #customerPassportPageV
  font-size:clamp(12px,3.3vw,13px)!important;font-weight:650!important;align-content:start!important;padding-block-start:5px!important;
 }
 
-/* Overview decorations belong to the stationary plane behind the rails. */
-html[data-bella-redesign]:not([data-customer-theme=dark]) #bellaOverviewScrollV454::after{
- content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;opacity:.23;
- background:var(--auth-paw-orange-v554) 70% 8px/18px 21px no-repeat,
-            var(--auth-paw-v554) 2% 174px/29px 33px no-repeat,
-            var(--auth-paw-orange-v554) 57% 367px/15px 17px no-repeat,
-            var(--auth-paw-v554) 97% 527px/17px 20px no-repeat;
- transform:scaleX(-1);
-}
-@media(forced-colors:active){html[data-bella-redesign] #bellaOverviewScrollV454::after{display:none}}
 html[data-bella-redesign].support-chat-open-v52:has(#supportChatModalV52[data-bellin-aria-chat]:not(.hidden)) nav.bottom-nav:has(#customerMessagesV363){
  visibility:hidden!important;opacity:0!important;pointer-events:none!important
 }
