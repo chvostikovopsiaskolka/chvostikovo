@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "base": "41e889fcc553a7b493fb29185f6ecf642e75a3ca",
-  "fingerprint": "a71b0834dbbf24853f25f02a74b9b3b31f562c4e3eb480853f16db4701b26d96",
+  "base": "66cd6ece77a6843e9a288fcfb541386d2bd5a99d",
+  "fingerprint": "239dda3de69a7f78bae53bedb835e3e42130015885f2f922b2776f876d5c9634",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Latest approved Bellin Overview scope: small paws belong only to section titles. Remove viewport and swipe rail decoration, preserve root safe-area paint, existing passport, reservation, pass and calendar flow. Run mandatory exact candidate CI.",
+  "scopeEvidence": "Marek approved Bellin-only compact Passport preview and date-only prevention deployment. Preserve exact ownership, proof, staff review, image and reservation regressions; no database or notification change.",
   "tests": [
     {
       "path": "tests/admin-access-v336.cjs",
@@ -476,15 +476,19 @@
     },
     {
       "path": "tests/customer-passport-extras-browser.cjs",
-      "digest": "e02d84a631fe47b760dd535bf03a2e6b58dc5edf5012302e40363ad6a4b9d68d",
-      "status": "current",
-      "evidence": "Existing behavior retained; keep its mandatory project regressions."
+      "digest": "c18918bbffb7bcd75d94ba5ccb3f22d8a30c24ca539ddbef0526d48d8bbb9665",
+      "status": "updated",
+      "evidence": "Assembled test proves geometry, same chip slot, native weight chooser, no write before save, modal focus and centered close, date save and existing photo failure privacy.",
+      "approvedContract": "Approved compact borders, no secondary modal, date-only prevention and original section headings.",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-passport-single-vaccine-browser.mjs",
-      "digest": "d5a71646c6acf8c9521a601f235b17f5d487bdc52e2ed9918de5251e01ff8fc0",
-      "status": "current",
-      "evidence": "Existing behavior retained; keep its mandatory project regressions."
+      "digest": "9efd921514ed7302be53e13fb7285467caba278514838d3d997d96d5b0371c3c",
+      "status": "updated",
+      "evidence": "Added compact renewal loader, progress order, 44px centered close, return focus and retained synthetic proof/admin security and no queued incomplete upload.",
+      "approvedContract": "Approved smaller single-vaccine modal and focus restoration without changing vaccination verification.",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-polish-v396-browser.cjs",
@@ -560,10 +564,10 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "4c075afab46f847ad5ce24c2f76d2c372e42cf5b26ce7620fa83d483cd33e449",
+      "digest": "121a657cfcef6454964a00f38ef1973e9070e597632ea8ea4ea525b7e5698ea9",
       "status": "updated",
-      "evidence": "Real assembled page checks title-owned, noninteractive decoration; no viewport/scroll/rail art and unchanged safe-top.",
-      "approvedContract": "The two verified title accents differ in size and rotation, no broad viewport or swipe rail paw layer; preserve safe top and all behavior.",
+      "evidence": "Retained anonymous image prohibition and avatar geometry, now asserts compact admin-style paw; retains native date semantics and compact inset label alignment.",
+      "approvedContract": "Approved compact fields and same stable paw fallback; rest of existing design untouched.",
       "securityPreserved": true
     },
     {
@@ -574,16 +578,7 @@
     }
   ],
   "context": {
-    "source": "github-fallback",
-    "project": "chvostikovo",
-    "snapshotSha": "1d955c7f36fa16789dabf45d0685a1b86bad7710",
-    "route": "CHV-VACCINES",
-    "fallbackReason": "Hive requires reauthentication; verified current canonical AGENTS, SCHEMA and wiki index over GitHub, and current app safety and QA contract.",
-    "applied": [
-      {
-        "reference": "QA-SCOPE-01, APP-01, UI-CONTROLS-01, STABILITY.md, v565 release",
-        "decision": "Reuse existing pass, passbook, veterinary and vaccine UI. Keep approved read/edit geometry and mock boundaries with full exact candidate checks."
-      }
-    ]
+    "scope": "Bellin pilot; approved visual design plus modal accessibility; date-only prevention; no DB writes/migration/notification changes",
+    "review": "Three browser fixtures updated to assert approved behavior; previous exact patch Chromium 320/390 and broader one/two-dog PASS; release version contract passed; hosted checks mandatory."
   }
 }

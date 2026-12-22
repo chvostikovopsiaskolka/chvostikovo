@@ -79,6 +79,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const box=el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return [r.left+parseFloat(s.paddingLeft),r.top+parseFloat(s.paddingTop),s.fontSize,s.textAlign]};
    const bounds=e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height]};
    return {date:box(choose(birth)),breed:box(choose(breed)),chip:bounds(field),birthCaption:birth.previousElementSibling.innerText,
+     textBorders:Array.from(form.querySelectorAll('[data-passport-dog-fields] dl>div:not([data-passport-inline-select])')).map(e=>getComputedStyle(e).borderTopWidth),
      choiceBorders:Array.from(form.querySelectorAll('[data-passport-inline-select]')).map(e=>getComputedStyle(e).borderTopWidth)};
  });
  const read=await detailGeometry();
@@ -87,9 +88,21 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.deepEqual(edit,read,'read and edit keep the same text baseline, size and chip slot');
  assert.equal(edit.birthCaption,'Dátum narodenia');assert.equal(edit.date.at(-1),'left');
  assert(edit.choiceBorders.every(color=>color==='0px'),'choice blocks have no outer rim');
+ assert(edit.textBorders.every(width=>width==='1px'),'text frames remain visible in both modes');
+ const line=fields.locator('input[name=breed]').locator('../../..');
+ assert((await line.boundingBox()).height<=48,'single-line fields have a compact frame');
+ assert((await fields.locator('input[name=breed]').boundingBox()).height>=44,'compact fields retain the tap area');
+ const editWeight=fields.locator('select[data-native-weight]');
+ await editWeight.selectOption('12.7');
+ assert.equal(await fields.locator('[data-passport-weight-dialog]').count(),0,'weight uses the OS chooser, not an app modal');
+ assert.equal(await page.evaluate(()=>state.data.dogs[0].weight_kg),25,'weight is not written until saving dog details');
  await fields.getByRole('button',{name:'Zrušiť'}).click();
  assert.equal(await page.getByRole('button',{name:'Uložiť číslo čipu'}).count(),0);
+ const chipRow=page.locator('[data-passport-chip-row]');
+ const chipBounds=await chipRow.boundingBox();
+ assert.equal(await field.evaluate(e=>getComputedStyle(e).borderTopWidth),'0px','no second frame inside the chip field');
  await field.fill('000010000123456');
+ assert.deepEqual(await chipRow.boundingBox(),chipBounds,'camera and Save occupy the same inline space');
  assert.equal(await scanLabel.isVisible(),false,'inline save replaces the camera after typing');
  await page.getByRole('button',{name:'Uložiť číslo čipu'}).click();await page.getByText('Číslo čipu uložené.').waitFor();
  const cards=page.locator('[data-passport-prevention-cards] .care-card');
@@ -97,7 +110,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await page.locator('#passportPreventionEditorV570').isVisible(),false);
  const design=await page.evaluate(()=>{
    const root=document.getElementById('customerPassportV500');
-   const headings=Array.from(root.querySelectorAll('[data-bellin-passport-heading]')).map(h=>{
+   const headings=Array.from(root.querySelectorAll('#passportDetailsHeadingV512,#passportVaccinesTitleV570,#passportVetTitle')).map(h=>{
      const block=h.closest('#passportDogDetails,#customerPassportVaccinesV501,#passportVet');
      const r=h.getBoundingClientRect(),b=block.getBoundingClientRect();
      return {id:block.id,offset:((r.top+r.bottom)/2)-b.top};
@@ -110,14 +123,25 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    return {headings,vaccine:vaccine&&paint(vaccine),prevention:paint(c)};
  });
  assert.equal(design.headings.length,3,JSON.stringify(design));
- assert(design.headings.every(h=>Math.abs(h.offset)<=3),JSON.stringify(design));
+ assert(design.headings.every(h=>h.offset>5),JSON.stringify(design));
  assert.deepEqual(design.prevention,design.vaccine,JSON.stringify(design));
  await page.locator('[data-prevention-edit=external_parasites]').click();
  assert.equal(await page.locator('#passportPreventionEditorV570 select').first().inputValue(),'external_parasites');
+ const preventiveEditor=page.getByRole('dialog',{name:'Vonkajšie parazity'});
+ await preventiveEditor.waitFor();
+ assert.equal(await page.evaluate(()=>document.activeElement?.id),'passportPreventionTitle','opening does not launch the native date picker');
+ const preventionClose=preventiveEditor.getByRole('button',{name:'Zavrieť'});
+ assert(await preventionClose.evaluate(button=>{
+   const a=button.getBoundingClientRect(),b=button.querySelector('svg').getBoundingClientRect();
+   return a.width>=44&&a.height>=44&&b.width===18&&b.height===18
+     &&Math.abs(a.left+a.right-b.left-b.right)<=2&&Math.abs(a.top+a.bottom-b.top-b.bottom)<=2;
+ }),'prevention close icon centered in a 44px target');
+ await preventionClose.click();
  await page.locator('[data-prevention-edit=deworming]').click();
  assert.equal(await page.locator('#passportPreventionEditorV570 select').first().inputValue(),'deworming');
  await page.locator('[data-passport-prevention-extras] input[type=date]').fill('2026-12-16');
- await page.getByRole('button',{name:'Uložiť záznam'}).click();await page.getByText('Záznam uložený.').waitFor();
+ await page.getByRole('button',{name:'Uložiť záznam'}).click();await page.getByRole('dialog',{name:'Odčervenie'}).waitFor({state:'hidden'});
+ await cards.first().getByText('2026-12-16').waitFor();
  const commands=await page.evaluate(()=>window.__extrasCalls);
  assert.equal(commands.length,5);assert(commands.every(r=>r.action.dog_id===1&&r.token==='Bearer fixture'));
  assert.equal(commands[3].action.chip_number,'000010000123456');
@@ -157,7 +181,7 @@ async function verifyAssignedGuide(page,width){
  await form.waitFor();
  assert.equal(await form.locator(':is(input,textarea):focus').count(),0);
  assert.equal(await form.locator('[name=neutered]').inputValue(),'');
- assert.equal(await photo.locator('svg').count(),2);
+ assert.equal(await photo.locator('.bellin-photo-fallback-mark').textContent(),'🐾');
  const slot=()=>photo.evaluate(el=>[el.offsetTop,el.offsetHeight,el.offsetWidth,el.parentElement.nextElementSibling.offsetTop]);
  const before=await slot();
  let release;
@@ -172,6 +196,8 @@ async function verifyAssignedGuide(page,width){
  },kind);
  await update('bad');
  await photo.locator('.bellin-photo-paws').waitFor();
+ assert.equal(await photo.locator('.bellin-photo-fallback-mark').textContent(),'🐾');
+ assert(await photo.locator('.bellin-photo-fallback-mark').evaluate(e=>parseFloat(getComputedStyle(e).fontSize)<=36));
  await page.waitForFunction(()=>!document.querySelector('.passport-photo img'));
  assert.deepEqual(await slot(),before);
  await update('good');await photo.locator('img').waitFor({state:'attached'});

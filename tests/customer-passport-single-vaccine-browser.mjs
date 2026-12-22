@@ -321,7 +321,10 @@ try{
     await page.evaluate(()=>{window.__holdPassportRead=true;});
     assert.match(await card('infectious').innerText(),/Aktualizovať/,'D14 opens the existing upload flow');
     await card('infectious').click();
-    await dialog.locator('.proof-placeholder[aria-busy=true]').waitFor();assert.doesNotMatch(await dialog.innerText(),/Načítavam doklad/);
+    const renewalPlaceholder=dialog.locator('.proof-placeholder[aria-busy=true]');
+    await renewalPlaceholder.waitFor();
+    assert((await renewalPlaceholder.boundingBox()).height<=32,'renewal check never reserves a large photo area');
+    assert.doesNotMatch(await dialog.innerText(),/Načítavam doklad/);
     assert(await upload.isHidden());
     assert(await dialog.locator('form > img').isHidden());
     await page.waitForFunction(()=>typeof window.__releasePassportRead==='function');
@@ -334,6 +337,13 @@ try{
 
     await card('kennel_cough').click();
     await upload.waitFor();assert.doesNotMatch(await dialog.innerText(),/zatiaľ nie je priradený/);
+    const stepCounter=dialog.getByText('Krok 1 z 2',{exact:true}),stepLine=dialog.locator('form > progress:visible');
+    assert((await stepCounter.boundingBox()).y<(await stepLine.boundingBox()).y,'step count precedes its progress line');
+    assert.equal(await stepCounter.evaluate(node=>getComputedStyle(node).textAlign),'end');
+    assert(await dialog.getByRole('button',{name:'Zavrieť'}).evaluate(button=>{
+      const a=button.getBoundingClientRect(),b=button.querySelector('svg').getBoundingClientRect();
+      return a.width>=44&&a.height>=44&&Math.abs((a.left+a.right)-(b.left+b.right))<=2&&Math.abs((a.top+a.bottom)-(b.top+b.bottom))<=2;
+    }),'close icon centered inside an accessible 44px control');
     assert.match(await dialog.innerText(),/Kotercový kašeľ/);
     await selectPhoto();
     assert(await dialog.locator('.proof-choice').evaluate(el=>{
@@ -346,6 +356,7 @@ try{
     await upload.press('Enter');
     await date.waitFor();
     await close(); // A staged upload without a submitted date never enters review.
+    assert(await card('kennel_cough').evaluate(button=>document.activeElement===button),'close returns to the one card, not the vaccine grid');
     assert.deepEqual(await queue(),[]);
     assert.deepEqual(await readApproved(),original);
 

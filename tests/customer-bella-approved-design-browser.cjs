@@ -762,15 +762,13 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await classmates.locator('.design-roster-row img').waitFor();
  assert.equal(await classmates.getByRole('heading').innerText(),'Spolužiaci v škôlke');
  assert.equal(await classmates.locator('.design-roster-row[data-anonymous=true] img').count(),0);
- assert.equal(await classmates.locator('.design-roster-row[data-anonymous=true] [data-bellin-paws]>svg').count(),2);
+ assert.equal(await classmates.locator('.design-roster-row[data-anonymous=true] .bellin-photo-fallback-mark').textContent(),'🐾');
  assert.equal(await classmates.locator('.design-friend-photo.male').evaluate(e=>getComputedStyle(e).outlineColor),'rgb(103, 153, 207)');
  assert(await classmates.locator('.design-roster-row[data-anonymous=true] [data-bellin-paws]').evaluate(el=>{
    const frame=el.getBoundingClientRect();
-   return [...el.querySelectorAll('svg')].every(svg=>{
-     const r=svg.getBoundingClientRect();
-     return r.width>18&&r.height>18&&r.left>=frame.left&&r.right<=frame.right&&r.top>=frame.top&&r.bottom<=frame.bottom;
-   });
- }),'both fallback paws inside the photo frame');
+   const r=el.querySelector('.bellin-photo-fallback-mark').getBoundingClientRect();
+   return r.width>18&&r.height>18&&r.left>=frame.left&&r.right<=frame.right&&r.top>=frame.top&&r.bottom<=frame.bottom;
+ }),'compact fallback paw pair is contained in the original avatar frame');
  if(process.env.BELLA_REVIEW_DIR&&width===390&&dogs===1&&engine===webkit)await page.screenshot({path:process.env.BELLA_REVIEW_DIR+'/friends.png'});
  const photoFit=await classmates.locator('.design-roster-row img').evaluate(async img=>{
    await img.decode();const a=img.getBoundingClientRect(),b=img.parentElement.getBoundingClientRect();
@@ -797,7 +795,12 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
      await page.waitForFunction(()=>typeof window.__releasePendingPhoto==='function');
      assert.equal(await slots.count(),count);
      if(count>1)await slots.nth(1).locator('img').waitFor();
-     if(count===3)await slots.nth(2).locator('svg').first().waitFor();
+     if(count===3){
+       const placeholder=slots.nth(2).locator('.bellin-photo-fallback-mark');
+       await placeholder.waitFor();
+       assert.equal(await placeholder.textContent(),'🐾');
+       assert.equal(await slots.nth(2).locator('img').count(),0);
+     }
      const before=await boxes();
      assert.equal(await slots.first().getAttribute('data-loading-photo'),'');
      await page.evaluate(()=>{window.__holdPendingPhoto=false;window.__releasePendingPhoto()});
@@ -2019,17 +2022,22 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await tr('[data-passport-action=details]').tap();
  const dogName=tr('#passportPreview-customer_name');
  await dogName.fill('Bella Skúšobná');
- assert(await tr('#passportPreview-birth_date').evaluate(el=>{
+ const dateGeometry=await tr('#passportPreview-birth_date').evaluate(el=>{
    const hit=el.getBoundingClientRect();
    const field=el.closest('dd'),tile=field.parentElement,grid=tile.parentElement;
    const label=field.previousElementSibling.getBoundingClientRect();
+   const labelText=field.previousElementSibling.textContent;
    const [name,,,neutered,weight,birth]=[...grid.children].map(node=>node.getBoundingClientRect());
-   return hit.height>=44&&label.bottom<=hit.top+1&&hit.left>=birth.left&&hit.right<=birth.right
-     &&neutered.top>name.bottom&&weight.top>=neutered.bottom&&Math.abs(birth.top-weight.top)<1
-     &&getComputedStyle(el).textAlign==='left'&&getComputedStyle(el).opacity==='0'
-     &&getComputedStyle(el.previousElementSibling).textAlign==='left'
-     &&getComputedStyle(el.previousElementSibling).display!=='none';
- }));
+   const visibleDate=el.previousElementSibling,display=visibleDate.getBoundingClientRect(),displayCSS=getComputedStyle(visibleDate);
+   return {
+     compact: hit.height>=44&&birth.height<=46.5&&hit.left>=birth.left&&hit.right<=birth.right,
+     insetLabel:label.top<birth.top&&label.bottom>birth.top&&label.bottom<=hit.top+10&&labelText==='Dátum narodenia',
+     fieldOrder:neutered.top>name.bottom&&weight.top>=neutered.bottom&&Math.abs(birth.top-weight.top)<1,
+     native:el.type==='date'&&getComputedStyle(el).textAlign==='left'&&getComputedStyle(el).opacity==='0',
+     visibleDate:displayCSS.textAlign==='left'&&displayCSS.visibility==='visible'&&displayCSS.pointerEvents==='none'&&display.height>=44&&display.left>=birth.left&&display.right<=birth.right
+   };
+ });
+ assert(Object.values(dateGeometry).every(Boolean),JSON.stringify(dateGeometry));
  if(capture&&process.env.V535_PROOF)await tr('#passportDogDetails .passport-identity').screenshot({path:process.env.V535_PROOF+'/03-uprava-preukazu.png'});
  const savingForm=await tr('#passportDogDetails').elementHandle();
  await tr('#passportDogDetails').getByRole('button',{name:'Uložiť'}).tap();
