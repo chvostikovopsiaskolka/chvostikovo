@@ -507,10 +507,13 @@ async function assertSlimCookieFirstVisit(browser,engine) {
         }
       }
       await page.setViewportSize({width:390,height:844});
-      if(route==='/psia-skolka-kosice/'||route==='/psia-skolka-pre-steniatka/'){
+      if(route==='/psia-skolka-pre-steniatka/'||route==='/en/puppy-daycare-kosice/'){
+        await assertPuppyHasNoFloatingAria(page);
+      }
+      if(route==='/psia-skolka-kosice/'){
         const head=page.locator('[data-aria-lead-chat] [data-aria-chat-trigger] > img');
         const appearance=await head.evaluate(el=>({filter:getComputedStyle(el).filter, size:el.getBoundingClientRect().width, src:el.currentSrc}));
-        const expectedSize=route==='/psia-skolka-pre-steniatka/' ? 69 : 74;
+        const expectedSize=74;
         if(!appearance.filter.includes('0px 5px 8px')||!appearance.filter.includes('brightness(0.96)')||Math.abs(appearance.size-expectedSize)>0.5||!appearance.src.includes('aria-fluffy-head-'))
           throw new Error('Public Aria portrait or contour shadow changed unexpectedly '+JSON.stringify(appearance));
       }
