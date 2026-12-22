@@ -85,8 +85,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v575';
-const APP_VERSION='2.0.248';
+const APP_BUILD='v576';
+const APP_VERSION='2.0.249';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -716,7 +716,7 @@ function bellinAriaNoticeRowsV561(){
   if(window.__customerOnboardingCompleteV75!==true||window.customerBellinBookingPreview?.()!==true
     ||!state.session?.user?.id||typeof window.customerRefreshBellinAria!=='function'
     ||matchMedia('(max-height:420px) and (orientation:landscape)').matches)return [];
-  const allowed=new Set(['booking_cancelled_by_staff','day_closed','pass_expiry']);
+  const allowed=new Set(['booking_cancelled_by_staff','booking_rejected','day_closed','pass_expiry']);
   const rows=(state.data?.notifications||[]).filter(n=>{
     const id=Number(n.id);
     if(!allowed.has(n.notification_type)||n.read_at||!Number.isSafeInteger(id)||id<=0
@@ -732,10 +732,13 @@ function bellinAriaNoticeRowsV561(){
 window.customerBellinAriaNoticeRowsV561=()=>bellinAriaNoticeRowsV561().map(n=>({
   id:Number(n.id),type:n.notification_type,title:String(n.title||''),body:String(n.body||'')
 }));
-window.customerBellinActAriaNoticeV561=(id,selectDate)=>{
-  const row=bellinAriaNoticeRowsV561().find(n=>Number(n.id)===id);
+// Only acknowledge the exact set presented, even if a refresh brings new rows.
+window.customerBellinActAriaNoticeV561=(id,selectDate,group=[id])=>{
+  const rows=bellinAriaNoticeRowsV561(),row=rows.find(n=>Number(n.id)===id);
   if(!row)return;
-  void acknowledgeCustomerPopupRowsV454([id]);renderNotifications();
+  const ids=row.notification_type==='booking_rejected'
+    ?[...new Set(rows.filter(n=>n.notification_type===row.notification_type&&group.includes(Number(n.id))).map(n=>Number(n.id)))]:[id];
+  void acknowledgeCustomerPopupRowsV454(ids);renderNotifications();
   if(selectDate===true&&row.notification_type==='pass_expiry')window.openBookingPickerV37?.();
 };
 

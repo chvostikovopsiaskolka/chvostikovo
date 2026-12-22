@@ -10,7 +10,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
 (async()=>{
  let browser;try{
  browser=await engine.launch(engine===webkit?{headless:true,executablePath:process.env.WEBKIT_PATH||undefined}:{headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
- for(const dogs of [2])for(const width of [320,390]){
+ for(const dogs of [2])for(const width of [320,360,390,430]){
  const context=await browser.newContext({viewport:{width,height:844},hasTouch:true,serviceWorkers:'block',...(engine===webkit?{userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1'}:{})}),page=await context.newPage(),errors=[];
  page.on('pageerror',e=>errors.push(page.url().split('?').at(-1).slice(0,40)+' '+e.message));
  await page.route('**/*',async route=>{
@@ -42,6 +42,10 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const orig=window.fetch;
    window.fetch=async (url, opts={})=>{
      const action=opts.body&&typeof opts.body==='string'&&JSON.parse(opts.body);
+     if(action?.action==='save_profile'||action?.action==='save_dog'){
+       window.__profileCalls??=[];window.__profileCalls.push(action);
+       return new Response(JSON.stringify({data:action}),{status:200});
+     }
      if(!action||!/(passport_extras|passport_chip|passport_prevention)_pilot/.test(action.action))return orig(url,opts);
      window.__extrasCalls.push({action,token:opts.headers.Authorization});
      if(window.__extrasMode==='denied')return new Response('{"error":"unavailable"}',{status:403});
@@ -60,15 +64,18 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.evaluate(()=>{history.replaceState(null,'','/?bella_nahlad=preukaz')});await open();await page.locator('#customerPassportV500').waitFor();
  assert.equal(await field.isVisible(),false);assert.equal(await scanLabel.isVisible(),false);assert.equal(await count(),1);await close();
  await page.evaluate(()=>{history.replaceState(null,'','/');window.__extrasMode='available';window.__extrasData.writes_enabled=false;});
- await open();await field.waitFor();assert.equal(await field.isDisabled(),true);assert.equal(await scanInput.isDisabled(),true);await close();
+
+ await open();await page.getByRole('button',{name:'Upraviť údaje psíka'}).click();await field.waitFor();assert.equal(await field.isDisabled(),true);assert.equal(await scanInput.isDisabled(),true);await page.keyboard.press('Escape');await close();
  await page.evaluate(()=>{
    window.__extrasData.writes_enabled=true;
+   state.session.user.email='owner@example.invalid';
+   Object.assign(state.data.profile,{full_name:'Testovací majiteľ',phone:'+421905000000'});
    Object.assign(state.data.dogs[0],{birth_date:'2019-11-07',breed:'Irish Wolfhound',weight_kg:25,neutered:true,temperament:'Aktívna a zvedavá.'});
  });
- await open();await field.waitFor();await scanLabel.waitFor();assert.equal(await scanInput.isEnabled(),true);
- assert.equal(await scanInput.getAttribute('accept'),'image/*');
- assert.equal(await scanInput.getAttribute('capture'),null,'allow the device picker to offer library or camera');
- assert.equal(await field.evaluate(e=>e.form===null),true,'editing the chip cannot submit the dog form');
+
+ const shot=async label=>{if(process.env.PASSPORT_SCREENSHOTS)await page.screenshot({path:process.env.PASSPORT_SCREENSHOTS+'/'+engine.name()+'-'+width+'-'+label+'.png'});};
+ await open();await page.locator('[data-chip-summary]').waitFor();await shot('read');
+ assert.equal(await scanInput.getAttribute('capture'),null);assert.equal(await field.evaluate(e=>e.form===null),true);
  assert.equal(await page.locator('[data-passport-dog-fields] [data-passport-chip-inline]').count(),1);
  const fields=page.locator('#passportDogDetails[data-bellin-passport-fields]');
  const detailGeometry=()=>fields.evaluate(form=>{
@@ -85,18 +92,24 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const read=await detailGeometry();
  await fields.getByRole('button',{name:'Upraviť údaje psíka'}).click();
  const edit=await detailGeometry();
- assert.deepEqual(edit,read,'read and edit keep the same text baseline, size and chip slot');
- assert.equal(edit.birthCaption,'Dátum narodenia');assert.equal(edit.date.at(-1),'left');
- assert(edit.choiceBorders.every(color=>color==='0px'),'choice blocks have no outer rim');
- assert(edit.textBorders.every(width=>width==='1px'),'text frames remain visible in both modes');
- const line=fields.locator('input[name=breed]').locator('../../..');
- assert((await line.boundingBox()).height<=48,'single-line fields have a compact frame');
+ await scanLabel.waitFor();assert.equal(await scanInput.isEnabled(),true);
+ assert.equal(await scanInput.getAttribute('accept'),'image/*');
+ await shot('dog');
+ assert.equal(edit.birthCaption,'Dátum narodenia');
+ assert(read.textBorders.every(width=>width==='0px')&&edit.choiceBorders.every(width=>width==='0px'));
+ assert(await fields.locator('dialog').evaluate(d=>d.open&&d.scrollWidth<=d.clientWidth));
+ assert.equal(await fields.locator('[name=sex]').inputValue(),'female');
+ assert.equal(await fields.locator('[data-choice]:visible').count(),4);
+ await fields.locator('[data-choice=male]').click();
  assert((await fields.locator('input[name=breed]').boundingBox()).height>=44,'compact fields retain the tap area');
  const editWeight=fields.locator('select[data-native-weight]');
  await editWeight.selectOption('12.7');
  assert.equal(await fields.locator('[data-passport-weight-dialog]').count(),0,'weight uses the OS chooser, not an app modal');
  assert.equal(await page.evaluate(()=>state.data.dogs[0].weight_kg),25,'weight is not written until saving dog details');
  await fields.getByRole('button',{name:'Zrušiť'}).click();
+ assert.equal(await page.evaluate(()=>state.data.dogs[0].sex),'female');
+ await fields.getByRole('button',{name:'Upraviť údaje psíka'}).click();
+ assert.equal(await fields.locator('[name=sex]').inputValue(),'female');
  assert.equal(await page.getByRole('button',{name:'Uložiť číslo čipu'}).count(),0);
  const chipRow=page.locator('[data-passport-chip-row]');
  const chipBounds=await chipRow.boundingBox();
@@ -105,6 +118,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.deepEqual(await chipRow.boundingBox(),chipBounds,'camera and Save occupy the same inline space');
  assert.equal(await scanLabel.isVisible(),false,'inline save replaces the camera after typing');
  await page.getByRole('button',{name:'Uložiť číslo čipu'}).click();await page.getByText('Číslo čipu uložené.').waitFor();
+ await page.keyboard.press('Escape');
+ await page.locator('[data-chip-summary]').getByText('000010000123456').waitFor();
  const cards=page.locator('[data-passport-prevention-cards] .care-card');
  assert.deepEqual(await cards.locator('strong').allTextContents(),['Odčervenie','Vonkajšie parazity']);
  assert.equal(await page.locator('#passportPreventionEditorV570').isVisible(),false);
@@ -130,6 +145,14 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const preventiveEditor=page.getByRole('dialog',{name:'Vonkajšie parazity'});
  await preventiveEditor.waitFor();
  assert.equal(await page.evaluate(()=>document.activeElement?.id),'passportPreventionTitle','opening does not launch the native date picker');
+ await shot('prevention');
+ assert(await preventiveEditor.evaluate(d=>{
+   const focus=getComputedStyle(document.activeElement);
+   const date=d.querySelector('input[type=date]').getBoundingClientRect(),box=d.getBoundingClientRect();
+   return focus.outlineStyle==='none'&&date.right<=box.right&&date.left>=box.left&&d.scrollWidth<=d.clientWidth;
+ }));
+ await page.keyboard.press('Tab');
+ assert(await preventiveEditor.evaluate(d=>d.contains(document.activeElement)&&document.activeElement.matches('button:focus-visible')&&getComputedStyle(document.activeElement).outlineStyle!=='none'));
  const preventionClose=preventiveEditor.getByRole('button',{name:'Zavrieť'});
  assert(await preventionClose.evaluate(button=>{
    const a=button.getBoundingClientRect(),b=button.querySelector('svg').getBoundingClientRect();
@@ -146,6 +169,38 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(commands.length,5);assert(commands.every(r=>r.action.dog_id===1&&r.token==='Bearer fixture'));
  assert.equal(commands[3].action.chip_number,'000010000123456');
  assert.match(commands[4].action.entry_id,/^[0-9a-f-]{36}$/);
+ await fields.getByRole('button',{name:'Upraviť údaje psíka'}).click();
+ await field.fill('123456789012345');
+ await fields.locator('[name=breed]').fill('Fixture breed');
+ await fields.locator('[name=weight_kg]').selectOption('12.7');
+ await fields.locator('[name=allergies]').fill('Dlhá poznámka '.repeat(24));
+ await fields.locator('dialog button[type=submit]').tap();
+ await fields.locator('dialog').waitFor({state:'detached'});
+ assert.equal(await count(),5);
+ const write=await page.evaluate(()=>window.__profileCalls[0]);
+ assert.deepEqual([write.dog_id,write.breed,write.sex,write.neutered,write.weight_kg,write.birth_date],[1,'Fixture breed','female',true,12.7,'2019-11-07']);
+ assert(!('chip_number' in write));
+ assert(await fields.locator('[data-passport-identity-note] [data-preview-read]').first().evaluate(n=>n.scrollHeight<=n.clientHeight+1));
+ await page.locator('#customerPassportPageV500 nav').getByRole('button',{name:'Majiteľ'}).tap();
+ const owner=page.locator('#passportOwnerDetails');
+ await shot('owner-read');
+ await owner.locator('[data-passport-action=contact]').tap();
+ const dialog=owner.locator('dialog');
+ await dialog.waitFor();await shot('owner');
+ assert(await dialog.evaluate(d=>d.scrollWidth<=d.clientWidth));
+ assert.equal(await dialog.locator('[readonly]').inputValue(),'owner@example.invalid');
+ assert.equal(await dialog.locator('input[name=phone]').inputValue(),'905000000');
+ await dialog.locator('input[name=full_name]').fill('Zmena');
+ await page.keyboard.press('Escape');
+ assert.equal(await page.evaluate(()=>state.data.profile.full_name),'Testovací majiteľ');
+ await owner.locator('[data-passport-action=contact]').tap();
+ await dialog.locator('input[name=full_name]').fill('Test Owner');
+ await dialog.getByLabel('Krajina predvoľby').selectOption('+44');
+ await dialog.locator('input[name=phone]').fill('20 7946 0958');
+ await dialog.locator('button[type=submit]').tap();
+ await dialog.waitFor({state:'detached'});
+ assert.deepEqual(await page.evaluate(()=>window.__profileCalls[1]),{action:'save_profile',full_name:'Test Owner',phone:'+442079460958'});
+ assert.equal(await owner.locator('a[href="tel:+442079460958"] svg').count(),0);
  await close();
  await verifyAssignedGuide(page,width);
  assert.equal(errors.some(e=>/passport-extras|module script|Content Security/.test(e)),false,errors.join('; '));
