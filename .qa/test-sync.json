@@ -1,10 +1,10 @@
 {
   "version": 1,
   "base": "41e889fcc553a7b493fb29185f6ecf642e75a3ca",
-  "fingerprint": "40b5aab10ef0724169dfceba04bfab59c5bcf93f3886f2050cd30bba8d239385",
+  "fingerprint": "a71b0834dbbf24853f25f02a74b9b3b31f562c4e3eb480853f16db4701b26d96",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Bellin Overview only: remove legacy scrolling decorative plane and scatter outlined paws on the one existing fixed viewport layer. Production source confirms shared top paint contract; do not layer more CSS over physical system chrome. Preserve functionality and full existing CI.",
+  "scopeEvidence": "Latest approved Bellin Overview scope: small paws belong only to section titles. Remove viewport and swipe rail decoration, preserve root safe-area paint, existing passport, reservation, pass and calendar flow. Run mandatory exact candidate CI.",
   "tests": [
     {
       "path": "tests/admin-access-v336.cjs",
@@ -560,10 +560,10 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "c40b925fee4ce5fff18116fcfed0a32a06c47dd48e1a64c4816afba596a67761",
+      "digest": "4c075afab46f847ad5ce24c2f76d2c372e42cf5b26ce7620fa83d483cd33e449",
       "status": "updated",
-      "evidence": "Verify 11 paw transforms, rotation and size variation, opacity, fixed viewport, no scroll-layer and consistent safe top.",
-      "approvedContract": "One stationary irregular viewport paw layer; no paw artwork on the moving reservations; existing safe-area and runtime checks retained.",
+      "evidence": "Real assembled page checks title-owned, noninteractive decoration; no viewport/scroll/rail art and unchanged safe-top.",
+      "approvedContract": "The two verified title accents differ in size and rotation, no broad viewport or swipe rail paw layer; preserve safe top and all behavior.",
       "securityPreserved": true
     },
     {
