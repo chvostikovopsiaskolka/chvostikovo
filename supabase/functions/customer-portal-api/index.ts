@@ -866,6 +866,61 @@ async function passportVet(user: Json, payload: Json, action: string) {
   }})});
 }
 
+// Separate pilot storage: no changes to the ordinary passport, vaccines or bookings.
+function passportExtrasDate(value: unknown): string | null {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) ||
+      value < '1900-01-01' || value > '2199-12-31') return null;
+  const stamp = new Date(value + 'T00:00:00.000Z');
+  return Number.isFinite(stamp.getTime()) && stamp.toISOString().slice(0,10) === value ? value : null;
+}
+
+async function passportExtrasPilot(user: Json, payload: Json, action: string) {
+  const dogId = payload.dog_id;
+  if (Deno.env.get('PASSPORT_EXTRAS_PILOT_ENABLED') !== 'true' ||
+      !await authorizedPassportDog(user, dogId)) return fail('Preukaz nie je dostupný.', 403);
+  const allowWrites = Deno.env.get('PASSPORT_EXTRAS_PILOT_WRITES_ENABLED') === 'true';
+  const scope = {p_user_id:String(user.id),p_dog_id:dogId};
+  let rpc = 'portal_passport_extras_pilot_get_v1';
+  let input: Json = scope;
+  if (action !== 'get_passport_extras_pilot') {
+    if (!allowWrites) return fail('Ukladanie je pozastavené.',403);
+    if (action === 'save_passport_chip_pilot') {
+      const chip = payload.chip_number;
+      // null is an explicit user-confirmed clear; missing or numeric input is invalid.
+      if (chip !== null && (typeof chip !== 'string' || !/^[0-9]{15}$/.test(chip)))
+        return fail('Číslo čipu musí mať 15 číslic.');
+      rpc = 'portal_passport_extras_pilot_chip_v1';
+      input = {...scope,p_chip_number:chip};
+    } else {
+      const {entry_id,kind,status,remind_on} = payload;
+      const treatmentOn = passportExtrasDate(payload.treatment_on);
+      const remindOn = remind_on == null ? null : passportExtrasDate(remind_on);
+      if (typeof entry_id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(entry_id) ||
+          (kind !== 'deworming' && kind !== 'external_parasites') ||
+          (status !== 'planned' && status !== 'done') || !treatmentOn ||
+          (status === 'done' && treatmentOn > localDateIso()) ||
+          (remind_on != null && (!remindOn || status !== 'planned' || remindOn > treatmentOn)))
+        return fail('Skontrolujte údaje prevencie.');
+      rpc = 'portal_passport_extras_pilot_prevention_v1';
+      input = {...scope,p_entry_id:entry_id,p_kind:kind,p_status:status,p_treatment_on:treatmentOn,p_remind_on:remindOn};
+    }
+  }
+  try {
+    const data = await rest('rpc/'+rpc,{method:'POST',body:input}) as Json;
+    const validChip = data?.chip_number===null ||
+      (typeof data?.chip_number==='string' && /^[0-9]{15}$/.test(data.chip_number));
+    if (!validChip || !Array.isArray(data?.prevention) || typeof data?.writes_enabled!=='boolean')
+      return fail('Údaje preukazu sa nepodarilo načítať.',503);
+    return json({data:{chip_number:data.chip_number,prevention:data.prevention,writes_enabled:allowWrites && data.writes_enabled}});
+  } catch (error) {
+    // Don't return raw database/infra error text or payload details to the client.
+    const msg = error instanceof Error ? error.message : '';
+    if (msg === 'Preukaz nie je dostupný.') return fail(msg,403);
+    if (msg === 'História prevencie je plná.') return fail(msg,409);
+    return fail('Údaje preukazu sa nepodarilo načítať alebo uložiť.',503);
+  }
+}
+
 async function passportVaccine(user: Json, payload: Json, action: string) {
   const userId=String(user.id);
   const dogId=payload.dog_id;
@@ -1482,6 +1537,9 @@ Deno.serve(async (req: Request) => {
     if(!staff){const scope=action==='send_message'?'message_user':action.startsWith('upload_')?'upload_user':'mutation_user';const limited=await securityLimitV336(req,scope,String(user.id),SUPABASE_URL,SERVICE_KEY,CORS);if(limited)return limited;}
     if (action === 'get_passport_pending_classmates') return await pendingPassportClassmates(user, body);
     if (action === 'get_passport_vet' || action === 'save_passport_vet') return await passportVet(user, body, action);
+    if (action === 'get_passport_extras_pilot' || action === 'save_passport_chip_pilot' || action === 'save_passport_prevention_pilot') {
+      return await passportExtrasPilot(user, body, action);
+    }
     if (action === 'get_passport_vaccine' || action === 'upload_passport_vaccine_proof' || action === 'submit_passport_vaccine') {
       return await passportVaccine(user, body, action);
     }
