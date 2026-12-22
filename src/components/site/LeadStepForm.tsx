@@ -189,14 +189,14 @@ export function LeadStepForm({trackingSource,onSent,compact=false,chatReceipt=fa
   const dogFields = <div data-visit-dog-fields className="grid min-w-0 grid-cols-2 gap-2">
           <div className="grid min-w-0 grid-rows-[1fr_auto] gap-1">
             {step===1 ? <h3 ref={stepHeading} tabIndex={-1} className="self-end text-xs font-semibold text-forest">
-              <label htmlFor={dogId}>{t("Ako sa volá váš psík?","What’s your dog’s name?")}</label>
-            </h3> : <label htmlFor={dogId} className="self-end text-xs font-semibold text-forest">{t("Ako sa volá váš psík?","What’s your dog’s name?")}</label>}
+              <label htmlFor={dogId}>{t("Ako sa volá váš psík?","What’s your dog’s name?")}<span aria-hidden="true"> *</span></label>
+            </h3> : <label htmlFor={dogId} className="self-end text-xs font-semibold text-forest">{t("Ako sa volá váš psík?","What’s your dog’s name?")}<span aria-hidden="true"> *</span></label>}
             <input data-visit-dog-name id={dogId} name="pes" className="field min-w-0 !px-2.5" placeholder={t("Napr. Rocky","e.g. Rocky")}
               value={state.dog} onChange={e=>update({dog:e.target.value,error:null})} required maxLength={70} autoComplete="off"
               aria-invalid={!!dogError} aria-describedby={dogError?`${dogId}-error`:undefined} />
           </div>
           <div className="grid min-w-0 grid-rows-[1fr_auto] gap-1">
-            <label htmlFor={breedId} className="self-end text-xs font-semibold text-forest">{t("Plemeno psíka","Dog breed")}</label>
+            <label htmlFor={breedId} className="self-end text-xs font-semibold text-forest">{t("Plemeno psíka (nepovinné)","Dog breed (optional)")}</label>
             <input id={breedId} name="plemeno" className="field min-w-0 !px-2.5" placeholder={t("Napr. labrador","e.g. Labrador")}
               value={state.breed} onChange={e=>update({breed:e.target.value,error:null})} maxLength={80}
               aria-invalid={!!breedError} aria-describedby={breedError?`${breedId}-error`:undefined} />
