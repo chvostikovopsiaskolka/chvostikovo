@@ -1,3 +1,4 @@
+import {uploadImageEdgeBindings,jpegDataUrl} from './helpers/upload-image-edge-fixture.cjs';
 import {securityEdgeSourceV336} from './helpers/security-edge-source-v336.mjs';
 import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';import {stripTypeScriptTypes} from 'node:module';
 let handler,failUpload=false,next=10;const proofs=[1,2,3].map(id=>({id,dog_id:1,batch_id:'batch',storage_path:'dogs/1/old'+id+'.jpg',is_current:true,source:'customer'}));
@@ -26,9 +27,9 @@ const transport=async(url,options={})=>{
  }
  return response([]);
 };
-const context={Deno:{env:{get:k=>k==='SUPABASE_URL'?'https://fixture.invalid':'fixture-secret'},serve:f=>handler=f},Request,Response,URL,URLSearchParams,console,crypto,TextEncoder,AbortSignal,atob,fetch:transport};vm.createContext(context);vm.runInContext(stripTypeScriptTypes(securityEdgeSourceV336('customer-portal-api')),context);
+const context={...uploadImageEdgeBindings,Deno:{env:{get:k=>k==='SUPABASE_URL'?'https://fixture.invalid':'fixture-secret'},serve:f=>handler=f},Request,Response,URL,URLSearchParams,console,crypto,TextEncoder,AbortSignal,atob,fetch:transport};vm.createContext(context);vm.runInContext(stripTypeScriptTypes(securityEdgeSourceV336('customer-portal-api')),context);
 const post=async(token,body)=>{const r=await handler(new Request('https://fixture.invalid/',{method:'POST',headers:{authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)}));return {status:r.status,data:await r.json()}};
-const jpeg='data:image/jpeg;base64,/9j/2Q==';
+const jpeg=jpegDataUrl();
 let r=await post('staff',{action:'upload_vaccination_proofs',dog_id:1,images:[jpeg],append:true});assert.equal(r.status,200);assert.equal(r.data.data.proofs.length,4);assert.equal(proofs.at(-1).source,'staff');
 const added=proofs.at(-1).id;
 r=await post('staff',{action:'upload_vaccination_proofs',dog_id:1,images:[jpeg],replace_proof_id:2});assert.equal(r.status,200);assert.equal(r.data.data.proofs.length,4);assert(!proofs.find(p=>p.id===2)?.is_current);assert(proofs.find(p=>p.id===1).is_current&&proofs.find(p=>p.id===3).is_current);

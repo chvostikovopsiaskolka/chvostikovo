@@ -1,3 +1,4 @@
+import {verifiedJpeg, PROFILE_JPEG_BYTES, VACCINE_JPEG_BYTES, boundedBody, BodyLimitError} from "./upload-image-guard.ts";
 import {securityLimitV336,securityAccessV336} from "./security-v336.ts";
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') || '';
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
@@ -137,17 +138,7 @@ async function staffChatPhotoUrl() {
 }
 
 async function uploadStaffChatPhoto(payload: Json) {
-  const imageData = String(payload.image_data || '');
-  const match = imageData.match(/^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/);
-  if (!match) throw new Error('Fotografia musí byť vo formáte JPEG.');
-  let bytes: Uint8Array;
-  try {
-    const binary = atob(match[1]);
-    bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
-  } catch {
-    throw new Error('Fotografiu sa nepodarilo načítať.');
-  }
-  if (!bytes.length || bytes.length > 1048576) throw new Error('Fotografia môže mať najviac 1 MB.');
+  const bytes = await verifiedJpeg(payload.image_data, PROFILE_JPEG_BYTES);
 
   const previousPath = await getAppSetting('chat_staff_photo_path');
   const path = 'staff/chat/' + crypto.randomUUID() + '.jpg';
@@ -866,6 +857,61 @@ async function passportVet(user: Json, payload: Json, action: string) {
   }})});
 }
 
+// Separate pilot storage: no changes to the ordinary passport, vaccines or bookings.
+function passportExtrasDate(value: unknown): string | null {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) ||
+      value < '1900-01-01' || value > '2199-12-31') return null;
+  const stamp = new Date(value + 'T00:00:00.000Z');
+  return Number.isFinite(stamp.getTime()) && stamp.toISOString().slice(0,10) === value ? value : null;
+}
+
+async function passportExtrasPilot(user: Json, payload: Json, action: string) {
+  const dogId = payload.dog_id;
+  if (Deno.env.get('PASSPORT_EXTRAS_PILOT_ENABLED') !== 'true' ||
+      !await authorizedPassportDog(user, dogId)) return fail('Preukaz nie je dostupný.', 403);
+  const allowWrites = Deno.env.get('PASSPORT_EXTRAS_PILOT_WRITES_ENABLED') === 'true';
+  const scope = {p_user_id:String(user.id),p_dog_id:dogId};
+  let rpc = 'portal_passport_extras_pilot_get_v1';
+  let input: Json = scope;
+  if (action !== 'get_passport_extras_pilot') {
+    if (!allowWrites) return fail('Ukladanie je pozastavené.',403);
+    if (action === 'save_passport_chip_pilot') {
+      const chip = payload.chip_number;
+      // null is an explicit user-confirmed clear; missing or numeric input is invalid.
+      if (chip !== null && (typeof chip !== 'string' || !/^[0-9]{15}$/.test(chip)))
+        return fail('Číslo čipu musí mať 15 číslic.');
+      rpc = 'portal_passport_extras_pilot_chip_v1';
+      input = {...scope,p_chip_number:chip};
+    } else {
+      const {entry_id,kind,status,remind_on} = payload;
+      const treatmentOn = passportExtrasDate(payload.treatment_on);
+      const remindOn = remind_on == null ? null : passportExtrasDate(remind_on);
+      if (typeof entry_id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(entry_id) ||
+          (kind !== 'deworming' && kind !== 'external_parasites') ||
+          (status !== 'planned' && status !== 'done') || !treatmentOn ||
+          (status === 'done' && treatmentOn > localDateIso()) ||
+          (remind_on != null && (!remindOn || status !== 'planned' || remindOn > treatmentOn)))
+        return fail('Skontrolujte údaje prevencie.');
+      rpc = 'portal_passport_extras_pilot_prevention_v1';
+      input = {...scope,p_entry_id:entry_id,p_kind:kind,p_status:status,p_treatment_on:treatmentOn,p_remind_on:remindOn};
+    }
+  }
+  try {
+    const data = await rest('rpc/'+rpc,{method:'POST',body:input}) as Json;
+    const validChip = data?.chip_number===null ||
+      (typeof data?.chip_number==='string' && /^[0-9]{15}$/.test(data.chip_number));
+    if (!validChip || !Array.isArray(data?.prevention) || typeof data?.writes_enabled!=='boolean')
+      return fail('Údaje preukazu sa nepodarilo načítať.',503);
+    return json({data:{chip_number:data.chip_number,prevention:data.prevention,writes_enabled:allowWrites && data.writes_enabled}});
+  } catch (error) {
+    // Don't return raw database/infra error text or payload details to the client.
+    const msg = error instanceof Error ? error.message : '';
+    if (msg === 'Preukaz nie je dostupný.') return fail(msg,403);
+    if (msg === 'História prevencie je plná.') return fail(msg,409);
+    return fail('Údaje preukazu sa nepodarilo načítať alebo uložiť.',503);
+  }
+}
+
 async function passportVaccine(user: Json, payload: Json, action: string) {
   const userId=String(user.id);
   const dogId=payload.dog_id;
@@ -883,14 +929,7 @@ async function passportVaccine(user: Json, payload: Json, action: string) {
   if (action === 'upload_passport_vaccine_proof') {
     const {pending_until} = await details();
     if (pending_until) return fail('Návrh už čaká na kontrolu.', 409);
-    const encoded = String(payload.image_data || '');
-    const match = encoded.length <= 1677750 && encoded.match(/^data:image\/jpeg;base64,([A-Za-z0-9+/]+={0,2})$/);
-    if (!match) return fail('Vyberte fotografiu vo formáte JPEG.');
-    let bytes: Uint8Array;
-    try { bytes = Uint8Array.from(atob(match[1]), char => char.charCodeAt(0)); }
-    catch { return fail('Fotografiu sa nepodarilo načítať.'); }
-    const n = bytes.length;
-    if (n < 5 || n > 1258291 || bytes[0] !== 255 || bytes[1] !== 216 || bytes[n-2] !== 255 || bytes[n-1] !== 217) return fail('Fotografia musí byť platný JPEG do 1,2 MB.');
+    const bytes = await verifiedJpeg(payload.image_data, VACCINE_JPEG_BYTES);
     const uploadId = crypto.randomUUID();
     const path = 'dogs/' + dogId + '/passport-drafts/' + kind + '/' + uploadId + '.jpg';
     const response = await fetch(SUPABASE_URL + '/storage/v1/object/vaccination-proof-photos/' + path, {
@@ -1133,22 +1172,7 @@ async function uploadVaccinationProofs(userId: string, staff: boolean, payload: 
   if (images.length > 5) throw new Error('Naraz môžete nahrať najviac 5 fotografií.');
 
   const decoded: Uint8Array[] = [];
-  for (const value of images) {
-    const imageData = String(value || '');
-    const match = imageData.match(/^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/);
-    if (!match) throw new Error('Fotografie musia byť vo formáte JPEG.');
-    let bytes: Uint8Array;
-    try {
-      const binary = atob(match[1]);
-      bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
-    } catch {
-      throw new Error('Fotografiu sa nepodarilo načítať.');
-    }
-    if (!bytes.length || bytes.length > 1258291) {
-      throw new Error('Jedna fotografia môže mať po úprave najviac 1,2 MB.');
-    }
-    decoded.push(bytes);
-  }
+  for (const value of images) decoded.push(await verifiedJpeg(value, VACCINE_JPEG_BYTES));
 
   const append = payload.append === true;
   const replaceId = payload.replace_proof_id == null ? 0 : Number(payload.replace_proof_id);
@@ -1312,19 +1336,7 @@ async function uploadDogPhoto(userId: string, staff: boolean, payload: Json) {
     throw new Error('Tento psík nie je priradený k vášmu účtu.');
   }
 
-  const imageData = String(payload.image_data || '');
-  const match = imageData.match(/^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/);
-  if (!match) throw new Error('Fotografia musí byť vo formáte JPEG.');
-  let bytes: Uint8Array;
-  try {
-    const binary = atob(match[1]);
-    bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
-  } catch {
-    throw new Error('Fotografiu sa nepodarilo načítať.');
-  }
-  if (!bytes.length || bytes.length > 1048576) {
-    throw new Error('Fotografia môže mať najviac 1 MB.');
-  }
+  const bytes = await verifiedJpeg(payload.image_data, PROFILE_JPEG_BYTES);
 
   const currentRows = await rest(
     staff ? 'dogs?id=eq.' + dogId + '&select=photo_path&limit=1' : 'customer_dog_photos?dog_id=eq.' + dogId + '&user_id=eq.' + encodeURIComponent(userId) + '&select=photo_path&limit=1',
@@ -1475,13 +1487,16 @@ Deno.serve(async (req: Request) => {
     }
     if (req.method !== 'POST') return fail('Nepodporovaná metóda.', 405);
 
-    const rawBody=await req.text();
-    if(rawBody.length>9_000_000)return fail('Požiadavka je príliš veľká.',413);
+    let rawBody:string;
+    try { rawBody=await boundedBody(req,9_000_000); } catch(error) { if(error instanceof BodyLimitError)return fail(error.message,413); throw error; }
     let body:Json={};try{body=JSON.parse(rawBody)}catch{}
     const action = String(body.action || '');
     if(!staff){const scope=action==='send_message'?'message_user':action.startsWith('upload_')?'upload_user':'mutation_user';const limited=await securityLimitV336(req,scope,String(user.id),SUPABASE_URL,SERVICE_KEY,CORS);if(limited)return limited;}
     if (action === 'get_passport_pending_classmates') return await pendingPassportClassmates(user, body);
     if (action === 'get_passport_vet' || action === 'save_passport_vet') return await passportVet(user, body, action);
+    if (action === 'get_passport_extras_pilot' || action === 'save_passport_chip_pilot' || action === 'save_passport_prevention_pilot') {
+      return await passportExtrasPilot(user, body, action);
+    }
     if (action === 'get_passport_vaccine' || action === 'upload_passport_vaccine_proof' || action === 'submit_passport_vaccine') {
       return await passportVaccine(user, body, action);
     }
