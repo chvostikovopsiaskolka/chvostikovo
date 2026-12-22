@@ -1,37 +1,44 @@
 {
   "version": 2,
-  "base": "cd859ce31e5dcdcc6a0c58d51507f8b910aa6af4",
-  "fingerprint": "9a3af94e4e2ca94ee36842fb7a69671c88663d57d932c119b4a23d8658ac5782",
+  "base": "13449dc53b841f9c4a8e22a07de0e39001b28166",
+  "fingerprint": "a5ae54ce72fe85426279148025081838853d6b97d082f21b25a073489eca3c40",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared hero and locale chooser CSS change affects both website locales and existing responsive navigation. Keep fail-closed mandatory two-engine runtime and form tests; no API, auth, cookie or tracking-handler changes. Integrate published Lead PR #873 with no edits against its phone, consent, attribution, style or test contract; update both engines and form gate against the newly exact base.",
+  "scopeEvidence": "Both Puppy locales use one same route component: remove discontinued floating chat, retain checker and lead flows; typography shared by SK and EN homepage and subpages. Existing consent, attribution, route behavior and all hosted verification retained. Direct local browser smoke confirmed mobile Puppy checker/footer and absent Aria on both locales and Poppins 800/17px across Puppy, home, product and blog. Existing structural and mandatory form guard assertions for discontinued are replaced, all handoff and validation preserved.",
   "context": {
-    "source": "github-fallback",
+    "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "4d098c1e794289c512f7e1e64036925344eeb521",
-    "route": "no_route",
-    "fallbackReason": "Hive Mind connection returned 401; inspected canonical wiki and project contracts through GitHub directly.",
+    "snapshotSha": "1fe0067352a42bb9ea5c0529701482d78fbc3577",
+    "route": "WEB-FONTS",
     "applied": [
       {
-        "reference": "QA-SCOPE-01 / APP-01 / Modern Web Guidance responsive-design",
-        "decision": "Reuse the approved centered desktop structure and bounded responsive font sizes, retain mobile behavior, keep the same language route options with matched pressed/open appearance and validate against the existing bilingual fixtures."
+        "reference": "WEB-FONTS / canonical Anti-AI typography",
+        "decision": "Use one existing Poppins 800 file-backed role for all desktop sidebar headings without importing a font."
       },
       {
-        "reference": "Exact archived browser candidate 07973715 / QA-SCOPE-01",
-        "decision": "Use the locale-owned review ID without modifying the app after both engine checks flagged an absent SK element on EN."
-      },
-      {
-        "reference": "Published Lead #873 / base cd859ce / QA-SCOPE-01",
-        "decision": "Use a non-rewriting merge and preserve the original Lead form scan and assertions. Regenerate candidate-bound evidence against new main before hosted runtime and form tests."
+        "reference": "APP-01 / QA-SCOPE-01 / existing public-web binding",
+        "decision": "Puppy coverage binds to URL rather than the retired launcher, retains same consent and checker/contact tests and checks both locales plus desktop heading consistency."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/mobile-dock-contract.cjs",
-      "digest": "23831c52015c1e81d90e0ba34936ca4f92eda80b2fa491a239ad4a5f2994a153",
-      "status": "current",
-      "evidence": "Existing exact-diff safety and fail-closed cases unchanged; reviewed and passed the local selector checks."
+      "digest": "8eda355f91dc6e5f9f04a361f2b78c3d2504551a948a0f9aa1e1391722abbcfe",
+      "status": "updated",
+      "evidence": "Replace the obsolete positive floating-chat assertions with absence, retain inline checker, shared localized navigation, and the separate campaign chat.",
+      "approvedContract": "Marek explicitly requested no floating Aria on the dedicated SK and EN Puppy routes.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Dedicated Puppy home mount",
+          "before": "Route required AriaLeadAssistant alongside its inline checker.",
+          "after": "Both locales share the dedicated route with inline checker and no floating assistant."
+        }
+      ],
+      "retained": [
+        "SK/EN shared sidebar links, approved homepage and campaign paths, contact tracking and existing consent"
+      ]
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
@@ -41,34 +48,40 @@
     },
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "6e17b444296ef763a11b724ef40e1b87a66b776b3785680a6c4b96e4b80bebf2",
+      "digest": "26bd4f31de87ed95009b9449b7991a15a1f2ae2a2e89905706b1edc7e518a7ca",
       "status": "updated",
-      "evidence": "The current bilingual runtime fixture compares centered heading, primary CTA and expanded inline form geometry with the sidebar and reviews at 1024–1920px. The existing switch interaction requires matching radii in both surfaces. Hosted Chromium and WebKit #50898144319 failed the new English desktop check because it sought the Slovak #recenzie block. Exact archived candidate measured with Chromium confirms English renders #reviews and heading center offset is at most 0.008 CSS px. Locale-specific selector restores the same invariant, not a bypass.",
-      "approvedContract": "Marek requested a rounded alternate language pill and repaired English desktop website layout. Use the existing Slovak desktop hero pattern while retaining the English enquiry and auxiliary destination.",
+      "evidence": "Replace discontinued chat interactions with negative mount assertions without bypassing direct form, checker, SEO, cookies, navigation or analytics. Check actual computed local title face across templates. CI reproduced two stale expectations (positive launcher visibility in navigation and hero) plus one first-visit cookie/dock check still relying on a hidden Aria DOM node; each now asserts DOM absence on Puppy while paid Aria remains a visible clickable launcher. CI 50935151323 exposed another old first-visit portrait fit assertion; assert no launcher on both Puppy languages while retaining exact image, size and shadow for campaign. Unrelated HOME review width and retired product redirect checks had already passed on identical implementation and are kept byte-identical.",
+      "approvedContract": "Marek explicitly requested no floating Aria on dedicated SK and EN Puppy and the same more legible sidebar title styles everywhere.",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "English desktop hero and enquiry",
-          "before": "Closed layout leaves the secondary grid column blank and the primary heading/CTA left of center.",
-          "after": "Both locales use the centered hero; the existing English form opens centrally underneath the local CTA without losing its independent enquiry behavior."
+          "scenario": "Dedicated Puppy launch",
+          "before": "The Slovak and English routes mount floating Aria.",
+          "after": "Both routes render their own checker and consent, but neither mounts a floating Aria launcher nor a chat dialog."
         },
         {
-          "scenario": "Alternate language option shape",
-          "before": "Dropdown geometry only validates position and reachability.",
-          "after": "Dropdown action must have the same pill radius as its trigger, without changing keyboard or destination checks."
+          "scenario": "Public desktop sidebar typography",
+          "before": "Titles inherit different families and weights depending on tag and route.",
+          "after": "All visible title types use the shared locally served Poppins 800 face, same size and leading."
         },
         {
-          "scenario": "Review geometry in localized desktop hero",
-          "before": "The Slovak #recenzie selector returned no English element, failing before comparing bounding boxes.",
-          "after": "The identical heading, CTA and review bounds test reads #reviews on EN and #recenzie on SK."
+          "scenario": "Puppy first visit and paid navigation",
+          "before": "Legacy fixtures required floating Aria on Puppy, both before and after consent.",
+          "after": "Puppy explicitly has no floating Aria, independent fixed cookie/dock and hero fit checks remain, paid campaign still requires a visible clickable launcher."
+        },
+        {
+          "scenario": "Cookie first-visit portrait",
+          "before": "Legacy Puppy first visit waited for a 69px chat portrait.",
+          "after": "SK and EN Puppy first visit assert the launcher absent; campaign still validates the 74px portrait, asset and shadow."
         }
       ],
       "retained": [
-        "Existing Slovak centered CTA/measured geometry, English form accessibility and only one mounted response form, consent conversion and attribution assertions, localized routes and real links, mobile layout."
+        "Puppy canonical and SK/EN language paths, reachable footer, and necessary-only cookie choice",
+        "Mobile dock, checkout-free synthetic direct forms/recovery, independent checker progression, healthy credit link, main and campaign Aria still covered"
       ],
       "isolation": {
         "strategy": "after-existing",
-        "evidence": "Assert closed EN geometry while the established bilingual fixture has no active enquiry; assert opened layout only after its existing sidebar CTA confirms a single inline form."
+        "evidence": "Verify absence after the existing hydrated consent workflow; bind the form and FAQ transitions to the route and keep earlier independent visit/form contexts."
       }
     }
   ]

@@ -1,10 +1,8 @@
 import { MontyContact } from "@/components/site/MontyContact";
 import "@/components/site/home-desktop-sidebar.css";
 import { MobileDock } from "@/components/site/MobileDock";
-import { HomeAria } from "@/components/site/HomeAria";
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
-import leadAriaHead from "@/assets/aria-fluffy-head.webp";
+import { useState } from "react";
 import {
   Heart,
   Moon,
@@ -12,7 +10,6 @@ import {
 } from "lucide-react";
 import { DaycareCheck } from "@/components/site/DaycareCheck";
 import { Footer } from "@/components/site/Contact";
-import { AriaLeadAssistant } from "@/components/site/AriaLeadAssistant";
 import { AriaPuppyChecker } from "@/components/site/AriaPuppyChecker";
 import { PuppyCheckerCallout } from "@/components/site/PuppyCheckerCallout";
 import { FaqAnswer } from "@/components/site/ContextFaq";
@@ -158,52 +155,11 @@ export function PuppyDaycarePage({ language = "sk" }: { language?: "sk" | "en" }
   const [formSource, setFormSource] = useState("puppy_landing_modal");
   const [puppyCheck, setPuppyCheck] = useState<PuppyCheckInput | undefined>(undefined);
   const [formPreset, setFormPreset] = useState<string | undefined>(undefined);
-  const landingRef = useRef<HTMLDivElement>(null);
-
-  // Reserve the actual collapsed floating launcher, not the height of its
-  // zero-height dock. Keep the last footer link above the speech and portrait.
-  useEffect(() => {
-    const root = landingRef.current;
-    if (!root || formOpen) return;
-    const guide = root.querySelector<HTMLElement>("[data-aria-guide]");
-    if (!guide) return;
-    let frame = 0;
-    const measure = () => {
-      frame = 0;
-      if (guide.querySelector("[data-aria-chat-lead], [data-aria-panel]")) return;
-      const boxes = [guide, ...guide.querySelectorAll<HTMLElement>("[data-aria-message], [data-aria-chat-trigger]")].map(el => el.getBoundingClientRect());
-      const top = Math.min(...boxes.filter(box => box.height > 0).map(box => box.top));
-      if (Number.isFinite(top)) root.style.setProperty("--puppy-aria-clearance", `${Math.max(136, Math.ceil(window.innerHeight - top + 20))}px`);
-    };
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(measure); };
-    const resize = typeof ResizeObserver !== "undefined" ? new ResizeObserver(schedule) : null;
-    resize?.observe(guide);
-    window.addEventListener("resize", schedule);
-    window.visualViewport?.addEventListener("resize", schedule);
-    schedule();
-    return () => {
-      resize?.disconnect();
-      window.removeEventListener("resize", schedule);
-      window.visualViewport?.removeEventListener("resize", schedule);
-      if (frame) cancelAnimationFrame(frame);
-    };
-  }, [formOpen]);
-
   function openForm(source: string) {
     trackMarketingInteraction("inquiry_cta", source);
     void trackCookielessInteraction("inquiry_cta", source, language);
     setFormSource(source);
     setFormPreset(undefined);
-    setPuppyCheck(undefined);
-    setFormOpen(true);
-  }
-
-  function openAriaInfo() {
-    const source = "puppy_landing_aria_info";
-    trackMarketingInteraction("inquiry_cta", source);
-    void trackCookielessInteraction("inquiry_cta", source, language);
-    setFormSource(source);
-    setFormPreset(LEAD_STEP_INTERESTS[0].value);
     setPuppyCheck(undefined);
     setFormOpen(true);
   }
@@ -219,35 +175,11 @@ export function PuppyDaycarePage({ language = "sk" }: { language?: "sk" | "en" }
   }
 
   return (
-    <div ref={landingRef} className="aria-brand-experiment lead-brand-live min-h-screen overflow-x-clip bg-background [&>footer]:pb-[var(--puppy-aria-clearance,180px)]" data-puppy-landing data-home-sidebar-layout={language}>
+    <div className="aria-brand-experiment lead-brand-live min-h-screen overflow-x-clip bg-background [&>footer]:pb-[calc(6rem+env(safe-area-inset-bottom))] lg:[&>footer]:pb-9" data-puppy-landing data-home-sidebar-layout={language}>
       <MobileDock language={language} variant="puppy" desktopHome subpage={{
         heading:t("Škôlka pre šteniatka","Puppy daycare"), path:PUPPY_PATHS[language],
         sections:puppyNavigation, languagePaths:PUPPY_PATHS, visit:()=>openForm("puppy_landing_sidebar_visit"),
       }} />
-      {en ? (!formOpen && <HomeAria language="en" trackingPrefix="puppy_landing_en_aria" usePublicPanel />) : <AriaLeadAssistant
-        trackingPrefix="puppy_landing_aria"
-        requirementsSectionId="puppy-first-visit"
-        leadChat
-        compactPricingLauncher
-        useHomeLauncher
-        minimizeOutsideHero
-        useRefinedBubbles
-        sectionNavigation
-        portraitSrc={leadAriaHead}
-        hidePuppyQuestion
-        anchorOverrides={{
-          "lead-benefits": "puppy-benefits",
-          "lead-first-visit": "puppy-first-visit",
-          "lead-faq": "puppy-faq",
-          "aria-mosaic": "puppy-gallery",
-          "lead-photo-carousel": "puppy-gallery",
-        }}
-        onOpenInfo={openAriaInfo}
-        onOpenInterest={() => openForm("puppy_landing_aria_interest")}
-        onOpenPuppyChecker={() => document.getElementById("aria-puppy-check")?.scrollIntoView({ block: "start" })}
-        hidden={formOpen}
-      />}
-
       <main data-marketing-section-rhythm="refined">
         <section id="top" data-puppy-hero className="hero-safe-top relative overflow-hidden bg-white pb-5 sm:pb-10">
           <div className="relative z-10 mx-auto w-full max-w-5xl px-4 text-center">

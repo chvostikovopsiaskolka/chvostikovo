@@ -3086,52 +3086,10 @@ body:has([data-state="open"][role="dialog"]:not([data-aria-compact-window])) [da
 }
 [data-aria-chat] [data-aria-chat-title]:focus { outline:none; }
 
-/* Puppy pages use the HOME launcher dimensions/edge without changing their FAQ or checker. */
-[data-puppy-landing] [data-puppy-aria-parity] {
-  inset-inline-start:10px; inset-inline-end:auto; width:min(340px,calc(100% - 20px));
-  bottom:calc(var(--site-safe-bottom,env(safe-area-inset-bottom,0px)) + 64px);
-  padding:0;
-}
-[data-puppy-landing] [data-puppy-aria-parity] [data-aria-dock] {
-  width:100%; margin:0;
-}
-[data-puppy-landing] [data-puppy-aria-parity] [data-aria-chat-trigger] {
-  inset-inline-start:0; inset-block-end:0; inline-size:69px; block-size:69px;
-}
-[data-puppy-landing] [data-puppy-aria-parity] [data-aria-message] {
-  position:absolute; inset-inline:74px 0; inset-block-end:15px;
-  width:auto; padding:0; margin:0;
-}
-[data-puppy-landing] [data-puppy-aria-parity] [data-aria-speech] {
-  width:auto; min-width:0; padding:0; background:none; box-shadow:none;
-  -webkit-backdrop-filter:none; backdrop-filter:none;
-}
-[data-puppy-landing] [data-puppy-aria-parity] .public-aria-invite {
-  width:100%; pointer-events:auto; margin:0; white-space:normal;
-}
-@media (min-width:1024px) {
-  [data-puppy-landing] [data-puppy-aria-parity] {
-    inset-inline-start:calc(var(--chv-side-width, 196px) + 10px); bottom:42px;
-  }
-  [data-puppy-landing] [data-puppy-aria-parity] [data-aria-chat-trigger] { inline-size:92px; block-size:92px; }
-  [data-puppy-landing] [data-puppy-aria-parity] [data-aria-message] { inset-inline-start:97px; inset-block-end:21px; }
-}
-body:has([data-state="open"][data-aria-public-panel="home"]) [data-puppy-aria-parity] { visibility:hidden; }
-
-/* Closed puppy welcome is drawn by AriaWelcomeShape alone. */
-[data-puppy-landing] [data-puppy-aria-parity] .public-aria-invite[data-aria-bubble-greeting] {
-  background:transparent; box-shadow:none;
-  -webkit-backdrop-filter:none; backdrop-filter:none;
-}
-[data-puppy-landing] [data-puppy-aria-parity] .public-aria-invite[data-aria-bubble-greeting]::after {
-  content:none;
-}
 @media (max-width:1023px) {
   /* Use the dock's reserved space, not scrolling Aria geometry. */
   [data-cookie-puppy].cookie-compact-notice {
     --cookie-clearance:calc(76px + env(safe-area-inset-bottom, 0px));
   }
-  body:has([data-cookie-puppy][data-cookie-initial]) [data-puppy-landing] [data-home-public-aria] {
-    visibility:hidden;
-  }
+
 }
