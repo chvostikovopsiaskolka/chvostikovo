@@ -418,22 +418,22 @@ async function assertPuppyFirstVisitStack(page, width) {
     const aria=document.querySelector('[data-puppy-landing] [data-home-public-aria]');
     const title=document.querySelector('[data-puppy-title]');
     const accent=title?.querySelector('[data-puppy-title-second]');
-    if(!notice||!dock||!aria||!title||!accent)return null;
+    if(!notice||!dock||!title||!accent)return null;
     const c=notice.querySelector('[data-cookie-panel]').getBoundingClientRect();
     const d=dock.querySelector('.mobile-dock-bar').getBoundingClientRect();
-    return {notice:c.bottom,dock:d.top,ariaHidden:getComputedStyle(aria).visibility==='hidden',
+    return {notice:c.bottom,dock:d.top,ariaAbsent:!aria,
       fixed:getComputedStyle(notice).position==='fixed'&&getComputedStyle(dock).position==='fixed',
       visible:getComputedStyle(dock).visibility==='visible',title:getComputedStyle(title).color,accent:getComputedStyle(accent).color};
   });
   const first=await snapshot();
-  if(!first||!first.visible||!first.fixed||!first.ariaHidden||first.dock-first.notice<4||first.dock-first.notice>35||
+  if(!first||!first.visible||!first.fixed||!first.ariaAbsent||first.dock-first.notice<4||first.dock-first.notice>35||
     first.title!=='rgb(216, 121, 28)'||first.accent!=='rgb(184, 46, 127)')
     throw Error('Puppy dock, cookie and title first-visit contract '+width+' '+JSON.stringify(first));
   for(const y of [320,0]){
     await page.evaluate(y=>scrollTo({top:y,behavior:'instant'}),y);
     await page.waitForFunction(y=>Math.abs(scrollY-y)<3,y,{timeout:5000});
     const next=await snapshot();
-    if(!next?.visible||!next.fixed||!next.ariaHidden||Math.abs(next.notice-first.notice)>2||Math.abs(next.dock-first.dock)>2)
+    if(!next?.visible||!next.fixed||!next.ariaAbsent||Math.abs(next.notice-first.notice)>2||Math.abs(next.dock-first.dock)>2)
       throw Error('Puppy bottom stack moved or disappeared on scroll '+width+' '+JSON.stringify(next));
   }
 }
@@ -2906,10 +2906,12 @@ async function assertCampaignNavigation(browser,engine) {
       const launcher=page.locator('[data-aria-chat-trigger]');
       const check=async width=>{
         await page.setViewportSize({width,height:844});
-        await launcher.waitFor({state:'visible'});
         if(route==='/psia-skolka-kosice/'){
+          await launcher.waitFor({state:'visible'});
+          await launcher.click({trial:true});
           if(await nav.count())throw new Error('Paid Aria landing must not mount a separate navigation bar '+route);
         }else{
+          await assertPuppyHasNoFloatingAria(page);
           const sidebar=page.locator('[data-home-sidebar]');
           const mobile=width<1024;
           if(await nav.count()!==1 || await nav.isVisible()!==mobile ||
@@ -2920,7 +2922,6 @@ async function assertCampaignNavigation(browser,engine) {
              await page.locator('[data-puppy-landing] > header').count())
             throw new Error('Puppy keeps exactly one shared navigation at each width, with local links '+width);
         }
-        await launcher.click({trial:true});
       };
       await check(320);
       await check(1280);
@@ -2941,7 +2942,7 @@ async function assertCampaignNavigation(browser,engine) {
             throw Error('Same-origin HOME link must retain paid first-touch attribution');
         }
       }
-      console.log('PASS '+engine+' Aria with the correct navigation for '+route);
+      console.log('PASS '+engine+' scoped Aria and navigation for '+route);
     }finally{await context.close();}
   }
 }
@@ -4594,7 +4595,7 @@ async function assertReviewExcerpts(page,url) {
   }
 }
 async function assertPuppyHasNoFloatingAria(page) {
-  if(await page.locator('[data-aria-guide], [data-aria-chat-trigger], [data-public-aria-launcher], [data-aria-chat]').count())
+  if(await page.locator('[data-home-public-aria], [data-aria-guide], [data-aria-chat-trigger], [data-public-aria-launcher], [data-aria-chat]').count())
     throw new Error('Neither Puppy locale may mount the floating Aria or its chat dialog: '+page.url());
 }
 
@@ -4855,6 +4856,7 @@ async function assertPublicReviews(page,url) {
 }
 // The puppy route keeps a single entry heading, eligibility checks and Monty before its compact subpage content.
 async function assertPuppyHeroFlow(page) {
+  await assertPuppyHasNoFloatingAria(page);
   const shape=await page.locator('[data-puppy-hero]').evaluate(root=>{
     const title=root.querySelector('h1'),list=root.querySelector('[data-puppy-hero-conditions]');
     const admission=root.querySelector('[data-puppy-hero-admission]');
@@ -4863,7 +4865,6 @@ async function assertPuppyHeroFlow(page) {
     const steps=[...list.querySelectorAll('li')];
     const question=check.querySelector('h2'), bubble=rect(question.parentElement);
     const range=document.createRange();range.selectNodeContents(question);
-    const aria=document.querySelector('[data-aria-message]');
     return {
       copy:title.textContent.replace(/\s+/gu,' ').trim()==='Odkedy môže šteniatko chodiť do psej škôlky?'&&
         steps.map(el=>el.textContent.trim()).join('|')==='Približne od 4 mesiacov|Kompletné očkovanie'&&
@@ -4877,7 +4878,6 @@ async function assertPuppyHeroFlow(page) {
           style.color==='rgb(167, 65, 8)'&&bounds.width>=15&&Math.abs(bounds.width-bounds.height)<1;
       }),
       fits:[title,list,check].every(fits)&&[...range.getClientRects()].filter(r=>r.width>0).every(r=>r.left>=bubble.left+3&&r.right<=bubble.right-3),
-      aria:aria&&rect(aria).top>=0&&rect(aria).bottom<=innerHeight+1,
       noDuplicates:!root.querySelector('.hero-cta-primary,.hero-cta-secondary,[data-lead-step-form],[data-puppy-hero-actions],[data-aria-service-badge]')&&document.querySelectorAll('#aria-puppy-check').length===1,
     };
   });

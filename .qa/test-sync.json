@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "13449dc53b841f9c4a8e22a07de0e39001b28166",
-  "fingerprint": "49c7950a42821f7e7e74a2af293f2ff7cbee2e888a963d20913d50cd68a18a16",
+  "fingerprint": "1d67904c8bec63dcc8732fb8b80111148360ff3b624b6308bcacf614b0d67eb5",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Both Puppy locales use one same route component: remove discontinued floating chat, retain checker and lead flows; typography shared by SK and EN homepage and subpages. Existing consent, attribution, route behavior and all hosted verification retained. Direct local browser smoke confirmed mobile Puppy checker/footer and absent Aria on both locales and Poppins 800/17px across Puppy, home, product and blog. Existing structural and mandatory form guard assertions for discontinued are replaced, all handoff and validation preserved.",
@@ -48,9 +48,9 @@
     },
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "e51d8476c9ddc5ee7e0caa4bdbc1b70acde3fb6a06a9dd04df38fa0bac97ad2d",
+      "digest": "5ea301148e3da639e31b648cbf16001ed65ac02dc5946c7b5939161c7e18e5e6",
       "status": "updated",
-      "evidence": "Replace discontinued chat interactions with negative mount assertions without bypassing direct form, checker, SEO, cookies, navigation or analytics. Check actual computed local title face across templates.",
+      "evidence": "Replace discontinued chat interactions with negative mount assertions without bypassing direct form, checker, SEO, cookies, navigation or analytics. Check actual computed local title face across templates. CI reproduced two stale expectations (positive launcher visibility in navigation and hero) plus one first-visit cookie/dock check still relying on a hidden Aria DOM node; each now asserts DOM absence on Puppy while paid Aria remains a visible clickable launcher.",
       "approvedContract": "Marek explicitly requested no floating Aria on dedicated SK and EN Puppy and the same more legible sidebar title styles everywhere.",
       "securityPreserved": true,
       "assertions": [
@@ -63,6 +63,11 @@
           "scenario": "Public desktop sidebar typography",
           "before": "Titles inherit different families and weights depending on tag and route.",
           "after": "All visible title types use the shared locally served Poppins 800 face, same size and leading."
+        },
+        {
+          "scenario": "Puppy first visit and paid navigation",
+          "before": "Legacy fixtures required floating Aria on Puppy, both before and after consent.",
+          "after": "Puppy explicitly has no floating Aria, independent fixed cookie/dock and hero fit checks remain, paid campaign still requires a visible clickable launcher."
         }
       ],
       "retained": [
