@@ -62,6 +62,16 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, chi
   const rail=cardMode?el("div",null,{class:"bellin-vaccine-carousel",role:"region","aria-label":l("Prevencia","Prevention")}):null;
   const title=cardMode?el("h4",l("Prevencia","Prevention")):null;
   const editorTitle=el("legend",l("Prevencia","Prevention"));
+  const dialog=cardMode?el("dialog",null,{id:"passportPreventionDialog","aria-labelledby":"passportPreventionTitle"}):null;
+  const dialogTitle=dialog?el("h2","",{id:"passportPreventionTitle",tabindex:"-1",autofocus:""}):null;
+  if(dialog){
+    const header=el("header");
+    const dismiss=button("",()=>dialog.close());
+    dismiss.innerHTML='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4.5 4.5l9 9m0-9-9 9"/></svg>';
+    dismiss.setAttribute("aria-label",l("Zavrieť","Close"));
+    header.append(dialogTitle,dismiss);dialog.append(header,fieldset);
+    dialog.addEventListener("close",()=>{for(const c of cards)c.action.setAttribute("aria-expanded","false");});
+  }
   const typeLabel=textBox(l("Typ","Type"),kind);
   function history(){
     const items=(snapshot?.prevention??[]).filter(row=>!cardMode||row.kind===kind.value);
@@ -81,15 +91,15 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, chi
       const details=el("div",null,{class:"passport-validity"});
       const action=button(l("Doplniť údaje","Add details"),()=>{
         if(!valid()||pending)return;
-        if(!fieldset.hidden&&kind.value===id){fieldset.hidden=true;action.setAttribute("aria-expanded","false");return;}
+        if(dialog.open)return;
         entry=null;kind.value=id;state.value="done";date.value="";notice.textContent="";
-        editorTitle.textContent=title;history();fieldset.hidden=false;
+        dialogTitle.textContent=title;history();fieldset.hidden=false;dialog.showModal();
         for(const c of cards)c.action.setAttribute("aria-expanded",String(c.id===id));
-        if(snapshot.writes_enabled)date.focus();else list.focus();
+        dialogTitle.focus({preventScroll:true});
       });
       action.className="passport-vaccine-cta";
       action.setAttribute("data-prevention-edit",id);
-      action.setAttribute("aria-expanded","false");action.setAttribute("aria-controls",fieldset.id);
+      action.setAttribute("aria-expanded","false");action.setAttribute("aria-haspopup","dialog");action.setAttribute("aria-controls",dialog.id);
       card.append(head,status,details,el("div",null,{class:"passport-progress"}),action);
       rail.append(card);cards.push({id,title,card,status,details,action});
     }
@@ -98,7 +108,7 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, chi
   const add=button(l("Uložiť záznam","Save record"),async()=>{
     if(!date.value){notice.textContent=l("Zadajte dátum ošetrenia.","Enter the treatment date.");return;}
     entry ||= crypto.randomUUID(); // preserve on failed response for idempotent retry
-    if(await run("save_passport_prevention_pilot",{entry_id:entry,kind:kind.value,status:state.value,treatment_on:date.value,remind_on:null},l("Záznam uložený.","Record saved."))){date.value="";entry=null;}
+    if(await run("save_passport_prevention_pilot",{entry_id:entry,kind:kind.value,status:state.value,treatment_on:date.value,remind_on:null},l("Záznam uložený.","Record saved."))){date.value="";entry=null;if(dialog?.open)dialog.close();}
   });
   const controls=[chip,camera,save,kind,state,date,add];
   function draw(data,{renderChip=true}={}){
@@ -163,8 +173,9 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, chi
     chipSet.append(el("legend",l("Čip","Microchip")),textBox(l("Číslo čipu","Microchip number"),chip),save,chipNotice);
     if(scanButton)chipSet.insertBefore(scanButton,save),chipSet.append(camera);
   }
-  fieldset.append(editorTitle,list,typeLabel,textBox(l("Stav","Status"),state),textBox(l("Dátum","Date"),date),add,notice);
+  if(!dialog)fieldset.append(editorTitle);
+  fieldset.append(list,typeLabel,textBox(l("Stav","Status"),state),textBox(l("Dátum","Date"),date),add,notice);
   if(rail)root.append(title,rail);
-  chipRoot.append(chipSet);root.append(fieldset);toggle();void run("get_passport_extras_pilot");
-  return ()=>{alive=false;operation++;fieldset.remove();chipSet.remove();title?.remove();rail?.remove();if(cardMode)delete root.dataset.passportPreventionCards;};
+  chipRoot.append(chipSet);root.append(dialog||fieldset);toggle();void run("get_passport_extras_pilot");
+  return ()=>{alive=false;operation++;(dialog||fieldset).remove();chipSet.remove();title?.remove();rail?.remove();if(cardMode)delete root.dataset.passportPreventionCards;};
 }
