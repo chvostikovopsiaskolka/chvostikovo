@@ -95,9 +95,12 @@ export async function mountMap(box,tr,select,signal){
       const pin=document.createElement('button');
       pin.type='button';pin.className='vet-pin';pin.setAttribute('aria-label',c.name);
       pin.setAttribute('aria-pressed',String(c===selected));
+      pin.innerHTML='<svg viewBox="0 0 24 30" aria-hidden="true" focusable="false">'+
+        '<path fill="currentColor" stroke="white" stroke-width="1.6" stroke-linejoin="round" d="M12 29C10 26 1 19 1 12a11 11 0 1 1 22 0c0 7-9 14-11 17Z"/>'+
+        '<path fill="white" d="M10 6h4v4h4v4h-4v4h-4v-4H6v-4h4Z"/></svg>';
       // The adjacent list presents every result, including coincident and offscreen pins.
       pin.tabIndex=-1;pin.onclick=()=>select(c);
-      return new gl.Marker({element:pin,anchor:'center'}).setLngLat(c.point).addTo(map);
+      return new gl.Marker({element:pin,anchor:'bottom',offset:[0,8]}).setLngLat(c.point).addTo(map);
     });
     map.jumpTo(selected?.point?{center:selected.point,zoom:15}:{center,zoom});
   }};

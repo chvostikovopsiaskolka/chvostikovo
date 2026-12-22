@@ -386,6 +386,11 @@ try{
         const map=picker.locator('.vet-map[data-loaded]');
         await map.waitFor({timeout:14000});
         assert.equal(await map.locator('.vet-pin').count(),30);
+        assert.equal(await map.locator('.vet-pin svg[aria-hidden=true] path[fill=white]').count(),30);
+        assert(await map.locator('.vet-pin svg').first().evaluate(svg=>{
+          const fill=node=>getComputedStyle(node).fill;
+          return svg.getBoundingClientRect().width>=20&&fill(svg.firstElementChild)==='rgb(214, 39, 61)'&&fill(svg.lastElementChild)==='rgb(255, 255, 255)';
+        }));
         assert(ranges>1);
         assert(await map.locator('.vet-credit').isVisible());
         assert.equal(await map.locator('.vet-pin').first().evaluate(b=>b.offsetWidth>=44&&b.offsetHeight>=44),true);
@@ -402,6 +407,7 @@ try{
       if(webgl){
         const pin=picker.locator('.vet-pin');
         assert.equal(await pin.getAttribute('aria-pressed'),'true');
+        assert(await pin.locator('svg').evaluate(svg=>svg.getBoundingClientRect().width>=28));
         await pin.click({timeout:5000});
       }
       if(webgl)await picker.locator('.vet-map[data-loaded]').waitFor();
