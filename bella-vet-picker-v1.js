@@ -3,7 +3,7 @@ import clinics from './bella-vet-catalogue-v1.js';
 const normalize=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const index=clinics.map(c=>normalize([c.name,c.alias,c.address].join(' ')));
 
-export function openVet({contact,tr,passportPhoneControl,current,save}){
+export function openVet({contact,tr,passportPhoneControl,current,opener,save}){
   const dialog=document.createElement('dialog');
   dialog.id='bellaVetDialog';
   dialog.setAttribute('role','dialog');
@@ -49,7 +49,7 @@ export function openVet({contact,tr,passportPhoneControl,current,save}){
   const status=el('[role=status]'),form=el('form'),address=el('#vetAddress'),number=el('#vetNumber');
   const phone=passportPhoneControl(number,tr),mapBox=el('.vet-map');
   const initial=clinics.find(c=>c.name===contact?.name&&c.address===contact.address&&c.phone===contact.phone);
-  let selected=initial,items=clinics,busy=false,map,focusAfter,active=-1;
+  let selected=initial,items=clinics,busy=false,map,focusAfter=opener,active=-1;
   const alive=()=>dialog.open&&current();
   const controller=new AbortController();
   function label(){

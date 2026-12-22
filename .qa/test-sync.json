@@ -1,10 +1,10 @@
 {
   "version": 1,
   "base": "d941b7d3b7c5331af0756ddc71957ac70ac052d7",
-  "fingerprint": "e6fa707b0640311d459e34327f63d303537bcd7d7b07525524ef58c22ccd1e7e",
+  "fingerprint": "4797b6d173ba98da80ef2d544c52d00c16657c3af43dbb1499e50f334a1afea9",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Bellin-only authenticated vet contact, local catalogue, keyboard and touch selection and red cross markers. Preserve v573 Passport, v574 upload security, all historical and authorization assertions. Complete workflow required. Review evidence only. Real archive and release verification pending.",
+  "scopeEvidence": "Existing reviewed Bellin vet catalogue candidate 458dae2cccdd3b4ea1699c8542092813307ce94a with original PMTiles archive SHA256 f17bfeab25cae9aa5038509358dbcdfa4f4b92fef9defd405dfb2490ff709bd8 and explicit original opener focus restoration after WebKit reproduced a failure. No tests removed or weakened. All full required checks preserved; exact runtime release remains pending. ",
   "tests": [
     {
       "path": "tests/admin-access-v336.cjs",
@@ -320,7 +320,7 @@
       "status": "updated",
       "approvedContract": "Use an accessible searchable combobox with counts, touch and keyboard selection, explicit confirmation and an independent manual path for the authorized pilot dog. The 30 verified pins have a red body and a white medical cross.",
       "securityPreserved": true,
-      "evidence": "Checks listbox, 44px targets, arrow focus/scroll, immediate accent-insensitive filtering, Enter without a write and Escape restoration. Retains 403, stale dog and paused-write checks, contact round trips, map and vaccine flow. Checks SVG pin colours, sizing and selection while retaining the v574 guard and synthetic image path."
+      "evidence": "Checks listbox, 44px targets, arrow focus/scroll, immediate accent-insensitive filtering, Enter without a write and Escape restoration. Retains 403, stale dog and paused-write checks, contact round trips, map and vaccine flow. Checks SVG pin colours, sizing and selection while retaining the v574 guard and synthetic image path. The existing focus restoration assertion reproduced a WebKit failure when clicking did not naturally focus the opener; pass explicit opener and retain the assertion. Original range fixture now reads the verified archive."
     },
     {
       "path": "tests/customer-passport-visit-area.cjs",
@@ -639,6 +639,10 @@
       {
         "reference": "Starter upload safety, customer v574 and Edge v80",
         "decision": "No new upload endpoint or change to the image guard. Preserve the negative image and dog ownership checks in the current workflow."
+      },
+      {
+        "reference": "QA-SCOPE-01 and real WebKit focus failure",
+        "decision": "Local release continuation from verified bundle, no duplicate implementation, fix actual opener focus rather than weaken regression; verified archive added."
       }
     ]
   }

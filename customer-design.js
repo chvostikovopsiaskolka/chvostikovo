@@ -1624,14 +1624,15 @@
         await load();
         if(current())update();
       };
-      add.onclick=pencil.onclick=async()=>{
+      add.onclick=pencil.onclick=async event=>{
+        const opener=event.currentTarget;
         if(!current()||busy||byId('bellaVetDialog'))return;
         if(!loaded)return refresh();
         busy=true;status.textContent='';
         try{
           const {openVet}=await import('./bella-vet-picker-v1.js');
           if(!current())return;
-          openVet({contact,tr,passportPhoneControl,current,save:async({name,address,phone})=>{
+          openVet({contact,tr,passportPhoneControl,current,opener,save:async({name,address,phone})=>{
             if(!current())return;
             const result=await api({action:'save_passport_vet',dog_id:dog.id,name,address,phone});
             if(!current())return;
