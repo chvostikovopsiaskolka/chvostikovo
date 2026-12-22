@@ -3393,13 +3393,18 @@ async function assertConversionPreflight(browser,engine) {
       const fields=await form.locator('[data-visit-dog-fields]').evaluate(el=>{
         const i=[...el.querySelectorAll('input')], r=i.map(x=>x.getBoundingClientRect()), host=el.getBoundingClientRect();
         return i.length===2&&i[0].name==='pes'&&i[1].name==='plemeno'&&i.every(x=>x.labels.length===1)&&
+          i[0].required&&!i[1].required&&i[0].labels[0].innerText.trim().endsWith('*')&&/\((nepovinné|optional)\)$/.test(i[1].labels[0].innerText.trim())&&
           r.every(x=>x.width>0&&x.left>=host.left-1&&x.right<=host.right+1)&&Math.abs(r[0].top-r[1].top)<2&&r[0].right<r[1].left;
       });
       if(!fields||!await form.getByRole('progressbar').isVisible())throw Error('Two adjacent labelled dog fields and visible progress required');
       await assertSolidVisitContinue(form);
       if(await form.locator('[type="tel"],[type="email"],[name="meno"],[name="pohlavie"]').count())throw Error('Unexpected first-step fields');
       await activateFixtureControl(form.getByRole('button',{name:en?'Continue':'Pokračovať',exact:true}));
-      if(await form.getAttribute('data-lead-step')!=='1')throw Error('Empty breed advanced');
+      if(await form.getAttribute('data-lead-step')!=='1'||posts.length)throw Error('Empty dog name advanced');
+      await breed.fill('   ');
+      await activateFixtureControl(form.getByRole('button',{name:en?'Continue':'Pokračovať',exact:true}));
+      if(await form.getAttribute('data-lead-step')!=='1'||posts.length)throw Error('Whitespace-only dog name advanced');
+      await form.getByRole('alert').filter({hasText:en?'Enter your dog’s name.':'Vyplňte meno psíka.'}).waitFor();
       const desktopColumn=page.locator('#top .home-hero-column');
       const desktopPosition=()=>desktopColumn.evaluate(el=>{const r=el.getBoundingClientRect();return [r.left,r.top+scrollY,r.width,r.height];});
       const before=width>=1024?await desktopPosition():null;
@@ -3511,7 +3516,7 @@ async function assertConversionPreflight(browser,engine) {
         await modal.locator('[name=age]').fill('2 roky');
         await modal.getByRole('button',{name:'Odoslať doplnenie'}).click();
         await modal.getByText('Ďakujeme, údaje sme doplnili.').waitFor();
-        if(posts.length!==4||posts[2].cta_source!=='home_bottom_nav_visit'||posts[2].dog_name!=='Bodka'||
+        if(posts.length!==4||posts[2].cta_source!=='home_bottom_nav_visit'||posts[2].dog_name!=='Bodka'||'dog_breed' in posts[2]||
           posts[3].action!=='supplement_intro_visit'||posts[3].submission_id!==73||
           posts[3].dog_breed!=='Labrador'||posts[3].dog_age_text!=='2 roky')throw Error('Optional dog details must update original lead only');
         const event=await page.evaluate(()=>window.__visitFormFixtureEvents.filter(e=>e[0]==='event'&&e[1]==='form_submit'&&e[2]?.source==='nav_modal'));
