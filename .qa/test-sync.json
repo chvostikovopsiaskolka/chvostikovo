@@ -628,13 +628,17 @@
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
-    "snapshotSha": "5a87ae8c61f64308049919f3180591f77378018f",
+    "snapshotSha": "433e1fbf0177264a537af7644cfeb5ee6f0d00de",
     "route": "no_route",
     "fallbackReason": "Hive Mind returned no_route. Used the current workspace index, project rules and repository contracts to narrow the feature manually.",
     "applied": [
       {
         "reference": "APP-01, QA-SCOPE-01, UI-CONTROLS-01, STABILITY.md",
-        "decision": "Use the existing phone control and authenticated dog contact API. Review the complete test inventory and retain the full workflow where exact dependency evidence is unavailable. No version or deployment."
+        "decision": "Retain authenticated pilot dog access and existing phone control, use an isolated same-origin map and list, run full checks on the release candidate."
+      },
+      {
+        "reference": "Starter upload safety, customer v574 and Edge v80",
+        "decision": "No new upload endpoint or change to the image guard. Preserve the negative image and dog ownership checks in the current workflow."
       }
     ]
   }
