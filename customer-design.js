@@ -1197,6 +1197,7 @@
   function closePassportV500(restoreFocus=true){
     const page=byId('customerPassportPageV500');if(!page)return;
     byId('passportVaccineDialogV503')?.remove();
+    byId('bellaVetDialog')?.close();
     page.remove();
     if(dockRootV500.dataset.dockScreen==='passport')delete dockRootV500.dataset.dockScreen;
     byId('bookingDockDogV485')?.removeAttribute('aria-current');
@@ -1584,7 +1585,8 @@
       (trial?bellinPassportTrial(dog)===trial:passportDogV500()?.id===dog.id&&state.data?.passport_vaccine_pilot_dog_id===dog.id);
     let contact=trial?.vet||null, loading=false, loaded=!!trial, busy=false;
     const phoneField=form.elements.phone,refined=document.documentElement.hasAttribute('data-bella-redesign');
-    const phoneControl=refined?passportPhoneControl(phoneField,tr):null;
+    const catalogue=!trial&&refined&&Number.isSafeInteger(dog.id);
+    const phoneControl=refined&&!catalogue?passportPhoneControl(phoneField,tr):null;
     const show=editing=>{actions.hidden=!editing;pencil.hidden=editing;pencil.setAttribute('aria-expanded',String(editing));for(const field of [form.elements.name,form.elements.address,phoneField])field.hidden=field.disabled=!editing;phoneControl?.setEditing(editing);for(const value of display)value.hidden=phone.hidden=editing;};
     const render=()=>{
       display[0].textContent=contact?.name||'—';display[1].textContent=contact?.address||'—';
@@ -1600,10 +1602,50 @@
       try{
         const result=await api({action:'get_passport_vet',dog_id:dog.id});
         if(!current())return false;
-        contact=result.data;loaded=true;render();status.textContent='';return true;
+        contact=result.data;loaded=true;if(!catalogue)render();status.textContent='';return true;
       }catch{if(current())status.textContent=tr('Údaje ambulancie sa nepodarilo načítať. Skúste znova.','Could not load clinic details. Try again.');return false;}
       finally{loading=pencil.disabled=false;}
     };
+    if(catalogue){
+      const add=document.createElement('button'),box=form.querySelector('dl');
+      add.type='button';add.className='bella-vet-add';form.prepend(add);
+      actions.remove();
+      for(const field of form.querySelectorAll('input'))field.remove();
+      for(const label of box.querySelectorAll('label'))label.replaceWith(label.textContent);
+      for(const button of [add,pencil])button.setAttribute('aria-haspopup','dialog');
+      const update=()=>{
+        box.hidden=pencil.hidden=!contact;
+        add.hidden=!!contact;
+        add.textContent=loaded?tr('Pridať svojho veterinára','Add my vet'):tr('Skúsiť znova','Retry');
+        if(contact)render();
+      };
+      const refresh=async()=>{
+        add.hidden=pencil.hidden=box.hidden=true;
+        await load();
+        if(current())update();
+      };
+      add.onclick=pencil.onclick=async()=>{
+        if(!current()||busy||byId('bellaVetDialog'))return;
+        if(!loaded)return refresh();
+        busy=true;status.textContent='';
+        try{
+          const {openVet}=await import('./bella-vet-picker-v1.js');
+          if(!current())return;
+          openVet({contact,tr,passportPhoneControl,current,save:async({name,address,phone})=>{
+            if(!current())return;
+            const result=await api({action:'save_passport_vet',dog_id:dog.id,name,address,phone});
+            if(!current())return;
+            if(!result.data?.phone)throw Error();
+            contact=result.data;update();
+            status.textContent=tr('Údaje ambulancie sú uložené.','Clinic details saved.');
+            return pencil;
+          }});
+        }catch{if(current())status.textContent=tr('Výber sa nepodarilo otvoriť. Skúste znova.','Could not open the picker. Try again.');}
+        finally{busy=false;}
+      };
+      void refresh();
+      return;
+    }
     pencil.onclick=async()=>{
       if(!current()||!actions.hidden||(!loaded&&!await load())||!current())return;
       for(const field of [form.elements.name,form.elements.address,phoneField])field.value=contact?.[field.name]||'';
@@ -1690,7 +1732,12 @@
       if(!valid())return;
       page.dataset.assignedGuide='vaccinations';
       intro.lastElementChild.textContent=tr('Doplňte povinné očkovania. Rezervovať môžete až po splnení podmienok. Veterinára a prevenciu môžete doplniť neskôr.','Add the required vaccinations. Booking remains subject to verification. Vet and preventive care details are optional.');
-      vaccines.before(intro);vaccines.after(action);later.hidden=false;
+      const vet=byId('passportVet');
+      const hint=document.createElement('p');
+      hint.className='bella-vet-hint';
+      hint.textContent=tr('Nepovinné. Pridajte ambulanciu, aby ste na ňu mohli rýchlo zavolať z preukazu.','Optional. Add a clinic so you can call it from the dog record.');
+      vet.querySelector('form').before(hint);
+      vaccines.before(intro);vaccines.after(vet,action);later.hidden=false;
       intro.scrollIntoView({block:'start',behavior:'instant'});
       vaccines.querySelector('button')?.focus({preventScroll:true});
     };

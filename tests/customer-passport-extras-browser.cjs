@@ -170,6 +170,7 @@ async function verifyAssignedGuide(page,width){
    window.__writes=[];
    api=async p=>{
      if(p.action==='save_dog'){window.__writes.push(p);return {data:{customer_name:p.customer_name}}}
+     if(p.action==='get_passport_vet')return {data:null};
      if(p.action==='get_passport_vaccine')return {data:{writes_enabled:true}};
      return original(p);
    };
@@ -208,6 +209,9 @@ async function verifyAssignedGuide(page,width){
  await form.locator('[data-choice=true]').click();
  await el('.bellin-guide-actions .proof-slide').press('Enter');
  await el('[data-assigned-guide=vaccinations]').waitFor();
+ await el('#passportVet').getByText(/Nepovinné/).waitFor();
+ await el('#passportVet .bella-vet-add').click();
+ await el('#bellaVetClose').click();
  assert.deepEqual(await page.evaluate(()=>window.__writes.map(d=>[d.dog_id,d.neutered])),[[1,true]]);
  await el('#passportVaccine-infectious button').click();
  const modal=el('#passportVaccineDialogV503');
