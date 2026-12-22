@@ -1,3 +1,4 @@
+import {uploadImageEdgeBindings,jpegDataUrl} from './helpers/upload-image-edge-fixture.cjs';
 import fs from 'node:fs';import vm from 'node:vm';import {stripTypeScriptTypes} from 'node:module';import {webcrypto} from 'node:crypto';import assert from 'node:assert/strict';
 const uuid='20000000-0000-0000-0000-000000000001';
 function boot(slug,customer=null){let handler;const calls=[];const fixture={allow:true,access:true};
@@ -19,7 +20,7 @@ function boot(slug,customer=null){let handler;const calls=[];const fixture={allo
   if(url.includes('/portal_push_subscriptions?on_conflict'))return Response.json([{id:1}]);
   return Response.json([]);
  };
- const sandbox={Request,Response,Date: customer?FixtureDate:Date,Headers,URL,AbortSignal,crypto:webcrypto,TextEncoder,Uint8Array,atob,btoa,fetch,console:{log(){},error(){},warn(){}},setTimeout,clearTimeout,EdgeRuntime:{waitUntil(){}},Deno:{env:{get:k=>({SUPABASE_URL:'https://fixture.invalid',SUPABASE_SERVICE_ROLE_KEY:'fixture-service',
+ const sandbox={...uploadImageEdgeBindings,Request,Response,Date: customer?FixtureDate:Date,Headers,URL,AbortSignal,crypto:webcrypto,TextEncoder,Uint8Array,atob,btoa,fetch,console:{log(){},error(){},warn(){}},setTimeout,clearTimeout,EdgeRuntime:{waitUntil(){}},Deno:{env:{get:k=>({SUPABASE_URL:'https://fixture.invalid',SUPABASE_SERVICE_ROLE_KEY:'fixture-service',
       PASSPORT_VACCINE_PILOT_USER_ID:customer?.pilot===false?undefined:uuid,
       PASSPORT_VACCINE_PILOT_DOG_ID:customer?'7':undefined}[k])},serve:h=>handler=h},webpush:{setVapidDetails(){},sendNotification(){throw Error('No sends allowed')}}};
  const helper=fs.readFileSync('supabase/functions/'+slug+'/security-v336.ts','utf8').replace(/export /g,'');

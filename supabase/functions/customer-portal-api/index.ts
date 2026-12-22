@@ -1,3 +1,4 @@
+import {verifiedJpeg, PROFILE_JPEG_BYTES, VACCINE_JPEG_BYTES, boundedBody, BodyLimitError} from "./upload-image-guard.ts";
 import {securityLimitV336,securityAccessV336} from "./security-v336.ts";
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') || '';
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
@@ -137,17 +138,7 @@ async function staffChatPhotoUrl() {
 }
 
 async function uploadStaffChatPhoto(payload: Json) {
-  const imageData = String(payload.image_data || '');
-  const match = imageData.match(/^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/);
-  if (!match) throw new Error('Fotografia musí byť vo formáte JPEG.');
-  let bytes: Uint8Array;
-  try {
-    const binary = atob(match[1]);
-    bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
-  } catch {
-    throw new Error('Fotografiu sa nepodarilo načítať.');
-  }
-  if (!bytes.length || bytes.length > 1048576) throw new Error('Fotografia môže mať najviac 1 MB.');
+  const bytes = await verifiedJpeg(payload.image_data, PROFILE_JPEG_BYTES);
 
   const previousPath = await getAppSetting('chat_staff_photo_path');
   const path = 'staff/chat/' + crypto.randomUUID() + '.jpg';
@@ -938,14 +929,7 @@ async function passportVaccine(user: Json, payload: Json, action: string) {
   if (action === 'upload_passport_vaccine_proof') {
     const {pending_until} = await details();
     if (pending_until) return fail('Návrh už čaká na kontrolu.', 409);
-    const encoded = String(payload.image_data || '');
-    const match = encoded.length <= 1677750 && encoded.match(/^data:image\/jpeg;base64,([A-Za-z0-9+/]+={0,2})$/);
-    if (!match) return fail('Vyberte fotografiu vo formáte JPEG.');
-    let bytes: Uint8Array;
-    try { bytes = Uint8Array.from(atob(match[1]), char => char.charCodeAt(0)); }
-    catch { return fail('Fotografiu sa nepodarilo načítať.'); }
-    const n = bytes.length;
-    if (n < 5 || n > 1258291 || bytes[0] !== 255 || bytes[1] !== 216 || bytes[n-2] !== 255 || bytes[n-1] !== 217) return fail('Fotografia musí byť platný JPEG do 1,2 MB.');
+    const bytes = await verifiedJpeg(payload.image_data, VACCINE_JPEG_BYTES);
     const uploadId = crypto.randomUUID();
     const path = 'dogs/' + dogId + '/passport-drafts/' + kind + '/' + uploadId + '.jpg';
     const response = await fetch(SUPABASE_URL + '/storage/v1/object/vaccination-proof-photos/' + path, {
@@ -1188,22 +1172,7 @@ async function uploadVaccinationProofs(userId: string, staff: boolean, payload: 
   if (images.length > 5) throw new Error('Naraz môžete nahrať najviac 5 fotografií.');
 
   const decoded: Uint8Array[] = [];
-  for (const value of images) {
-    const imageData = String(value || '');
-    const match = imageData.match(/^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/);
-    if (!match) throw new Error('Fotografie musia byť vo formáte JPEG.');
-    let bytes: Uint8Array;
-    try {
-      const binary = atob(match[1]);
-      bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
-    } catch {
-      throw new Error('Fotografiu sa nepodarilo načítať.');
-    }
-    if (!bytes.length || bytes.length > 1258291) {
-      throw new Error('Jedna fotografia môže mať po úprave najviac 1,2 MB.');
-    }
-    decoded.push(bytes);
-  }
+  for (const value of images) decoded.push(await verifiedJpeg(value, VACCINE_JPEG_BYTES));
 
   const append = payload.append === true;
   const replaceId = payload.replace_proof_id == null ? 0 : Number(payload.replace_proof_id);
@@ -1367,19 +1336,7 @@ async function uploadDogPhoto(userId: string, staff: boolean, payload: Json) {
     throw new Error('Tento psík nie je priradený k vášmu účtu.');
   }
 
-  const imageData = String(payload.image_data || '');
-  const match = imageData.match(/^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/);
-  if (!match) throw new Error('Fotografia musí byť vo formáte JPEG.');
-  let bytes: Uint8Array;
-  try {
-    const binary = atob(match[1]);
-    bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
-  } catch {
-    throw new Error('Fotografiu sa nepodarilo načítať.');
-  }
-  if (!bytes.length || bytes.length > 1048576) {
-    throw new Error('Fotografia môže mať najviac 1 MB.');
-  }
+  const bytes = await verifiedJpeg(payload.image_data, PROFILE_JPEG_BYTES);
 
   const currentRows = await rest(
     staff ? 'dogs?id=eq.' + dogId + '&select=photo_path&limit=1' : 'customer_dog_photos?dog_id=eq.' + dogId + '&user_id=eq.' + encodeURIComponent(userId) + '&select=photo_path&limit=1',
@@ -1530,8 +1487,8 @@ Deno.serve(async (req: Request) => {
     }
     if (req.method !== 'POST') return fail('Nepodporovaná metóda.', 405);
 
-    const rawBody=await req.text();
-    if(rawBody.length>9_000_000)return fail('Požiadavka je príliš veľká.',413);
+    let rawBody:string;
+    try { rawBody=await boundedBody(req,9_000_000); } catch(error) { if(error instanceof BodyLimitError)return fail(error.message,413); throw error; }
     let body:Json={};try{body=JSON.parse(rawBody)}catch{}
     const action = String(body.action || '');
     if(!staff){const scope=action==='send_message'?'message_user':action.startsWith('upload_')?'upload_user':'mutation_user';const limited=await securityLimitV336(req,scope,String(user.id),SUPABASE_URL,SERVICE_KEY,CORS);if(limited)return limited;}

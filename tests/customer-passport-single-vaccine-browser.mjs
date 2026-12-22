@@ -1,3 +1,4 @@
+import {uploadImageEdgeBindings,jpegDataUrl} from './helpers/upload-image-edge-fixture.cjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -173,7 +174,7 @@ const environment={
   PASSPORT_VACCINE_PILOT_USER_ID:owner,PASSPORT_VACCINE_PILOT_DOG_ID:'1',
   PASSPORT_VACCINE_PILOT_WRITES_ENABLED:'true',PASSPORT_VET_PILOT_WRITES_ENABLED:'true',
 };
-vm.runInNewContext(stripTypeScriptTypes(securityEdgeSourceV336('customer-portal-api')),{
+vm.runInNewContext(stripTypeScriptTypes(securityEdgeSourceV336('customer-portal-api')),{...uploadImageEdgeBindings,
   Deno:{env:{get:key=>enabled||!key.startsWith('PASSPORT_')?environment[key]:undefined},serve:fn=>{handler=fn;}},
   Request,Response,URL,URLSearchParams,AbortSignal,TextEncoder,crypto,atob,fetch:transport,console,
 });

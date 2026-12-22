@@ -85,8 +85,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v573';
-const APP_VERSION='2.0.246';
+const APP_BUILD='v574';
+const APP_VERSION='2.0.247';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -5075,8 +5075,23 @@ async function v105DecodeImage(file){
   if(!img.naturalWidth||!img.naturalHeight)throw new Error('Fotografia nemá platné rozmery.');
   return {source:img,width:img.naturalWidth,height:img.naturalHeight,close:()=>{}};
 }
+// UI preflight only. Decode/re-encode and server validation still decide what can be stored.
+function v105VaccinationPhotoCandidate(file){
+  if(!file)return false;
+  const type=String(file.type||'').trim().toLowerCase().split(';',1)[0].trim();
+  const ext=String(file.name||'').trim().toLowerCase().match(/\.([a-z0-9]+)$/)?.[1];
+  if(ext&&!/^(?:jpe?g|jfif|png|webp|heic|heif)$/.test(ext))return false;
+  // Some iPhone pickers and camera captures do not supply a specific MIME type.
+  return !type||type==='application/octet-stream'||/^image\/(?:jpeg|jpg|pjpeg|png|x-png|webp|heic(?:-sequence)?|heif(?:-sequence)?)$/.test(type);
+}
+function v105VaccinationPhotoTypeMessage(){
+  return document.documentElement.lang==='en'
+    ?'Choose a JPG, PNG, WebP or HEIC photo, or take a photo with the camera. PDFs and documents are not supported.'
+    :'Vyberte fotku JPG, PNG, WebP alebo HEIC, prípadne použite fotoaparát. PDF ani dokumenty nie sú podporované.';
+}
 async function v105PrepareProof(file){
   if(!file)throw new Error('Fotografia sa nenašla.');
+  if(!v105VaccinationPhotoCandidate(file))throw new Error(v105VaccinationPhotoTypeMessage());
   window.__customerPhotoDecodeV88=true;
   let decoded=null;
   try{
@@ -5253,7 +5268,7 @@ function ensureVaccProofEditorV244(){
         '<div id="vaccProofEditGridV244" class="vacc-proof-edit-grid-v244"></div>'+
         '<p id="vaccProofEditMessageV244" class="vacc-proof-edit-message-v244" role="status" aria-live="polite">Vyberte fotografiu na výmenu.</p>'+
         '<div id="vaccProofActionsV392" class="hidden"><label class="btn secondary" for="vaccProofEditFileV244">Nahradiť fotku</label><button type="button" class="btn secondary" id="vaccProofDeleteV392">Vymazať fotku</button><button type="button" class="btn secondary" id="vaccProofActionsCancelV392">Zrušiť</button></div>'+
-        '<input type="file" accept="image/*" id="vaccProofEditFileV244" style="position:absolute;width:1px;height:1px;opacity:0;clip-path:inset(50%)">'+
+        '<p id="vaccProofEditFormatsV244">Len fotografie: JPG, PNG, WebP alebo HEIC (podľa prehliadača), prípadne z fotoaparátu. Nie PDF ani dokumenty.</p><input type="file" accept="image/*" id="vaccProofEditFileV244" aria-describedby="vaccProofEditFormatsV244" style="position:absolute;width:1px;height:1px;opacity:0;clip-path:inset(50%)">'+
       '</section></div>');
   modal=$('vaccProofEditorV244');
   const close=()=>{if(vaccProofEditBusyV244)return;$('vaccProofActionsV392').classList.add('hidden');modal.classList.add('hidden')};

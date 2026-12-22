@@ -187,6 +187,8 @@ jobs:
         run: |
           node tests/security-access-v336.mjs
           node tests/security-handlers-v336.mjs
+          node tests/customer-upload-image-guard-v574.mjs
+          node tests/customer-vaccine-photo-picker-v573.cjs
           node tests/admin-access-v336.cjs
       - name: Customer proof deletion and grouped errors v392
         if: steps.impact.outputs.scope == 'full'
@@ -497,6 +499,8 @@ jobs:
           node tests/customer-release-contract.cjs
           node tests/security-access-v336.mjs
           node tests/security-handlers-v336.mjs
+          node tests/customer-upload-image-guard-v574.mjs
+          node tests/customer-vaccine-photo-picker-v573.cjs
           node tests/admin-access-v336.cjs
       - name: Refresh bounded dependency observations after successful tests
         id: qa-profile

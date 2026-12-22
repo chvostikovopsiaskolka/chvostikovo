@@ -984,9 +984,9 @@
     form.innerHTML=`<img class="passport-vaccine-proof" alt="${tr('Priradený doklad','Linked record')}" hidden>
       <div role="status" class="passport-vaccine-message"></div>
       <fieldset hidden><legend>${tr('Nová fotografia','New photo')}</legend>
-        <input type="file" id="passportVaccineFile" accept="image/*" required>
+        <input type="file" id="passportVaccineFile" accept="image/*" aria-describedby="passportVaccineFormats" required>
         <label class="vacc-wizard-add-v470" for="passportVaccineFile"><span aria-hidden="true">+</span><span>${tr('Vybrať fotografiu','Choose photo')}</span></label>
-        <small class="proof-formats">${tr('JPG, PNG alebo WebP. Po úprave JPEG do 1,15 MB.','JPG, PNG or WebP. Converted to JPEG up to 1.15 MB.')}</small>
+        <small id="passportVaccineFormats" class="proof-formats">${tr('Len fotografie: JPG, PNG, WebP alebo HEIC (podľa prehliadača), prípadne z fotoaparátu. Nie PDF ani dokumenty. Po úprave JPEG do 1,15 MB.','Photos only: JPG, PNG, WebP or HEIC (browser support varies), or take a photo. No PDFs or documents. Converted to JPEG up to 1.15 MB.')}</small>
         <div class="proof-choice">
         <img class="passport-vaccine-proof" data-passport-selected-photo alt="${tr('Vybraná fotografia','Selected photo')}" hidden>
         <button type="button" class="bella-replace" hidden aria-label="${tr('Odstrániť fotografiu','Remove photo')}">×</button></div>
@@ -1016,7 +1016,11 @@
       preview.hidden=true;
       preview.removeAttribute('src');
       replace.hidden=!selected;
+      message.textContent='';
       if(!selected)return;
+      if(!v105VaccinationPhotoCandidate(selected)){
+        file.value='';replace.hidden=true;message.textContent=v105VaccinationPhotoTypeMessage();return;
+      }
       try{
         const url=await v105BlobToDataUrl(selected);
         if(!current()||file.files[0]!==selected)return;

@@ -1,8 +1,10 @@
+const {uploadImageEdgeBindings,jpegDataUrl}=require('./helpers/upload-image-edge-fixture.cjs');
+const {securityEdgeSourceV336}=require('./helpers/security-edge-source-v336.mjs');
 const fs=require('fs'),vm=require('vm'),assert=require('assert'),{stripTypeScriptTypes}=require('node:module');
-const source=fs.readFileSync('supabase/functions/customer-portal-api/index.ts','utf8');
+const source=securityEdgeSourceV336('customer-portal-api');
 const photos=new Map(),writes=[],removed=[];let handler,failSave=false;
 const dog={id:77,owner_id:60,photo_path:'dogs/common.jpg',photo_updated_at:'old'};
-const context={console,Request,Response,URL,Uint8Array,atob,crypto:require('crypto').webcrypto,Deno:{env:{get:k=>k==='SUPABASE_URL'?'https://test.invalid':'test'},serve:fn=>handler=fn},fetch:async(url,options)=>{if(options.method==='DELETE')removed.push(...JSON.parse(options.body).prefixes);return new Response(JSON.stringify({signedURL:'/object/sign/'+url.split('/').pop()}),{status:200})}};
+const context={...uploadImageEdgeBindings,console,Request,Response,URL,Uint8Array,atob,crypto:require('crypto').webcrypto,Deno:{env:{get:k=>k==='SUPABASE_URL'?'https://test.invalid':'test'},serve:fn=>handler=fn},fetch:async(url,options)=>{if(/\/rest\/v1\/rpc\/(?:consume_request_limit_v336|portal_customer_access_allowed_v336)$/.test(new URL(url).pathname))return new Response('true');if(options.method==='DELETE')removed.push(...JSON.parse(options.body).prefixes);return new Response(JSON.stringify({signedURL:'/object/sign/'+url.split('/').pop()}),{status:200})}};
 vm.createContext(context);vm.runInContext(stripTypeScriptTypes(source),context);
 context.ownsDog=async(user,id)=>['alice','bob'].includes(user)&&id===77;
 context.rest=async(path,options={})=>{
@@ -15,7 +17,7 @@ context.rest=async(path,options={})=>{
 };
 (async()=>{
  const initial=await context.withSignedPhotos([dog],'alice');assert.equal(initial[0].photo_path,'dogs/common.jpg');
- const payload={dog_id:77,image_data:'data:image/jpeg;base64,/9j/2Q=='};
+ const payload={dog_id:77,image_data:jpegDataUrl()};
  await context.uploadDogPhoto('alice',false,payload);const alice=photos.get('alice').photo_path;assert(alice.startsWith('customers/alice/77/'));assert.equal(dog.photo_path,'dogs/common.jpg');assert.equal(removed.length,0);
  await context.uploadDogPhoto('bob',false,payload);const bob=photos.get('bob').photo_path;assert.notEqual(alice,bob);assert.equal((await context.withSignedPhotos([dog],'alice'))[0].photo_path,alice);assert.equal((await context.withSignedPhotos([dog],'bob'))[0].photo_path,bob);
  await context.uploadDogPhoto('alice',false,payload);assert(removed.includes(alice));assert(!removed.includes(bob));assert(!removed.includes('dogs/common.jpg'));

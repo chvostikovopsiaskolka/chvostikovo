@@ -1,3 +1,5 @@
+const {uploadImageEdgeBindings,jpegDataUrl}=require('./helpers/upload-image-edge-fixture.cjs');
+const {securityEdgeSourceV336}=require('./helpers/security-edge-source-v336.mjs');
 const fs=require('fs'),assert=require('assert'),{JSDOM}=require('jsdom'),vm=require('vm'),{stripTypeScriptTypes}=require('node:module');const app=fs.readFileSync('app.js','utf8');const section=(a,b)=>app.slice(app.indexOf(a),app.indexOf(b,app.indexOf(a)));
 (async()=>{
  const dom=new JSDOM('<div id="schoolTermsModal" class="hidden"></div><div id="dogDetailsModal" class="hidden"></div><div id="waitingDogAssignmentModalV75" class="hidden"></div>',{url:'https://app.chvostikovo.sk',runScripts:'outside-only'}),w=dom.window;let accepted=[],shown=[],ran=0;
@@ -6,7 +8,7 @@ const fs=require('fs'),assert=require('assert'),{JSDOM}=require('jsdom'),vm=requ
  await w.evaluate();assert.deepEqual(shown,['terms']);accepted=[{dog_id:77}];shown=[];await w.evaluate();assert.equal(shown.length,0);assert(!w.$('personalPhotoOnboardingV162').classList.contains('hidden'));w.$('personalPhotoSkipV162').click();assert.equal(ran,1);await w.evaluate();assert(w.__customerOnboardingCompleteV75);assert(w.$('personalPhotoOnboardingV162').classList.contains('hidden'));assert(!shown.includes('details'));
  w.state.data.profile.push_prompt_answered_at=null;await w.evaluate();assert(shown.includes('push'));dom.window.close();
  // Real API bootstrap merges dog-wide pending interest while exposing only dog IDs for prior onboarding.
- const source=fs.readFileSync('supabase/functions/customer-portal-api/index.ts','utf8');const c={console,Request,Response,URL,Uint8Array,Deno:{env:{get:()=> 'test'},serve:()=>{}},fetch:async()=>new Response('[]')};vm.createContext(c);vm.runInContext(stripTypeScriptTypes(source),c);
+ const source=securityEdgeSourceV336('customer-portal-api');const c={...uploadImageEdgeBindings,console,Request,Response,URL,Uint8Array,Deno:{env:{get:()=> 'test'},serve:()=>{}},fetch:async()=>new Response('[]')};vm.createContext(c);vm.runInContext(stripTypeScriptTypes(source),c);
  c.ensureProfile=async()=>({});c.ensureDogSubmission=async()=>[];c.linkedDogs=async()=>[{id:77}];c.getAvailability=async()=>({});c.withSignedPhotos=async rows=>rows;c.withSignedVaccinationProofs=async rows=>rows;
  c.rest=async path=>path.startsWith('customer_pass_requests?dog_id=')?[{id:8,dog_id:77,total_entries:10,status:'pending'}]:path.startsWith('portal_dog_onboarding?dog_id=')?[{dog_id:77,details_prompt_answered_at:'server'}]:[];
  const data=await c.customerBootstrap({id:'second-owner'});assert.equal(data.pass_requests[0].id,8);assert.deepEqual(Array.from(data.other_owner_onboarded_dog_ids),[77]);assert(!JSON.stringify(data.other_owner_onboarded_dog_ids).includes('user'));
