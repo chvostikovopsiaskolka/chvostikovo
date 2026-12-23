@@ -1310,7 +1310,7 @@
     syncBellaBookingDock();
     if(restoreFocus&&passportReturnV500?.isConnected)passportReturnV500.focus({preventScroll:true});
     passportReturnV500=null;
-    page.onGuideClose?.();
+    page.onGuideClose?.();vetPromptIntent=null;
     window.customerRefreshBellinAria?.();
   }
   function passportPhoneControl(input,tr){
@@ -1844,9 +1844,9 @@
         try{
           const {mountVetAppointment}=await import('./bella-vet-appointment-v1.mjs');
           if(!current()||miniClosed||appointment)return;
-          appointment=mountVetAppointment({root:section,dogId:dog.id,request:api,current,tr,today:bratislavaToday,decorateSuccess:node=>decorateBellinCutout(node,'valid'),
+          appointment=mountVetAppointment({root:section,dogId:dog.id,request:api,current,tr,today:bratislavaToday,decorateSuccess:node=>decorateBellinCutout(node,'valid'),onState:(data,clinic)=>vetPromptRemember(dog,data,clinic),
             onVaccines:()=>{const vaccineSection=root.querySelector('#customerPassportVaccinesV501');vaccineSection?.scrollIntoView({block:'start'});vaccineSection?.querySelector('button')?.focus({preventScroll:true});}});
-          appointment.setContact(contact);void appointment.load();
+          appointment.setContact(contact);await appointment.load();if(current()&&vetPromptIntent?.scope===vetPromptScope(dog)&&vetPromptIntent.action==='appointment'){vetPromptIntent=null;section.scrollIntoView({block:'start'});appointment.openAdd();}
         }catch{/* newer backend or optional module unavailable: old vet card remains functional */}
       };
       const prepareMini=async()=>{
@@ -1893,7 +1893,7 @@
       const refresh=async()=>{
         add.hidden=pencil.hidden=box.hidden=true;
         await load();
-        if(current())update();
+        if(current()){update();if(loaded&&vetPromptIntent?.scope===vetPromptScope(dog)&&vetPromptIntent.action==='vet'){vetPromptIntent=null;section.scrollIntoView({block:'start'});(contact?pencil:add).click();}}
       };
       add.onclick=pencil.onclick=async event=>{
         const opener=event.currentTarget;
@@ -1908,7 +1908,7 @@
             const result=await api({action:'save_passport_vet',dog_id:dog.id,name,address,phone});
             if(!current())return;
             if(!result.data?.phone)throw Error();
-            contact=result.data;update();
+            contact=result.data;vetPromptInvalidate(dog);update();
             status.textContent=tr('Údaje ambulancie sú uložené.','Clinic details saved.');
             return pencil;
           }});
@@ -2391,6 +2391,36 @@
     if(calendar){calendar.hidden=true;calendar.lastElementChild.textContent=passportCopyV500('Kalendár','Calendar');}
     syncBellaBookingDock();
   }
+  let vetPromptCache=null,vetPromptPolicy=null,vetPromptIntent=null,vetPromptReturn=null,vetPromptReturnReady=false;
+  const vetPromptSeen=new Set(),vetPromptDay=new Set();
+  const vetPromptScope=dog=>bellaAccountV450()+':'+dog.id;
+  const vetPromptAllowed=dog=>!!dog&&state.data?.passport_vet_appointment_pilot===true&&dog.id===state.data?.passport_vaccine_pilot_dog_id;
+  const vetPromptStorage=(scope,key,until,stage)=>'chvo-vet-prompt-v580:'+scope+':'+key+':'+until+':'+stage;
+  const vetPromptSeenOnDevice=(scope,key,until,stage)=>{const k=vetPromptStorage(scope,key,until,stage);if(vetPromptSeen.has(k))return true;try{return localStorage.getItem(k)==='1';}catch{return false;}};
+  const vetPromptDaySeen=(scope,today)=>{if(vetPromptDay.has(scope+':'+today))return true;try{return localStorage.getItem('chvo-vet-prompt-day-v580:'+scope)===today;}catch{return false;}};
+  function vetPromptDismiss(scope,entry){const k=vetPromptStorage(scope,entry.key,entry.until,entry.stage),today=bratislavaToday();vetPromptSeen.add(k);vetPromptDay.add(scope+':'+today);try{localStorage.setItem(k,'1');localStorage.setItem('chvo-vet-prompt-day-v580:'+scope,today);}catch{}}
+  function vetPromptRemember(dog,appointment,contact){if(!vetPromptAllowed(dog))return;vetPromptCache={scope:vetPromptScope(dog),at:Date.now(),appointment,contact};}
+  function vetPromptInvalidate(dog){if(vetPromptCache?.scope===vetPromptScope(dog))vetPromptCache=null;}
+  function vetPromptGo(dog,action){if(!vetPromptAllowed(dog)||dog.id!==passportDogV500()?.id)return;vetPromptIntent={scope:vetPromptScope(dog),action};openPassportV500();window.openVetAppointmentNoticeV580?.(dog.id,false);}
+  function vetPromptChoice(dog,entries){if(!vetPromptAllowed(dog)||!byId('navBooking')?.classList.contains('active')||document.documentElement.dataset.bellaScreen||document.documentElement.dataset.dockScreen)return null;const scope=vetPromptScope(dog),today=bratislavaToday();
+    if(!vetPromptPolicy){if(!vetPromptChoice.loading){vetPromptChoice.loading=true;import('./bella-vet-prompt-v1.mjs').then(m=>{vetPromptPolicy=m.selectVetPrompt;window.customerRefreshBellinAria?.();}).catch(()=>{}).finally(()=>{vetPromptChoice.loading=false;});}return null;}
+    const returning=vetPromptReturnReady&&vetPromptReturn?.scope===scope&&vetPromptReturn.entry.until&&entries.some(e=>e.key===vetPromptReturn.entry.key&&e.until===vetPromptReturn.entry.until&&e.meter?.days>=0);
+    const entry=returning?vetPromptReturn.entry:vetPromptDaySeen(scope,today)?null:vetPromptPolicy(entries,today,(key,until,stage)=>vetPromptSeenOnDevice(scope,key,until,stage));
+    if(!entry)return null;
+    if(vetPromptCache?.scope!==scope||Date.now()-vetPromptCache.at>60000){if(vetPromptCache?.scope===scope&&vetPromptCache.loading&&Date.now()-vetPromptCache.at<=60000)return null;
+      const pending={scope,at:Date.now(),loading:true};vetPromptCache=pending;
+      Promise.all([api({action:'get_passport_vet_appointment_pilot',dog_id:dog.id}),api({action:'get_passport_vet',dog_id:dog.id})]).then(([a,c])=>{
+        if(vetPromptCache!==pending)return;if(!vetPromptAllowed(passportDogV500())||vetPromptScope(passportDogV500())!==scope){vetPromptCache=null;return;}
+        if(typeof a.data?.writes_enabled!=='boolean'||(!a.data.appointment&&a.data.appointment!==null)||!(c.data===null||typeof c.data?.name==='string'))throw Error();
+        vetPromptRemember(dog,a.data,c.data);window.customerRefreshBellinAria?.();
+      }).catch(()=>{if(vetPromptCache===pending)vetPromptCache={scope,at:Date.now(),error:true};});return null;}
+    if(vetPromptCache.loading||vetPromptCache.error||vetPromptCache.appointment?.writes_enabled!==true)return null;
+    const a=vetPromptCache.appointment.appointment;if(a?.status==='planned'&&a.scheduled_on>=today){if(returning){vetPromptReturn=null;vetPromptReturnReady=false;}return null;}
+    return {entry,scope,contact:vetPromptCache.contact,returning};
+  }
+  function vetPromptReturned(){if(vetPromptReturn&&vetPromptReturn.wentAway){vetPromptReturnReady=true;window.customerRefreshBellinAria?.();}}
+  window.addEventListener('blur',()=>{if(vetPromptReturn)vetPromptReturn.wentAway=true;});window.addEventListener('focus',vetPromptReturned);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&vetPromptReturn)vetPromptReturn.wentAway=true;else if(!document.hidden)vetPromptReturned();});
   let ariaDemoDismissed=false,ariaOwner='',ariaActive='';
   function closeBellinAriaPresentation(){
     ariaActive='';byId('bellaAriaDock')?.remove();
@@ -2398,7 +2428,7 @@
   window.customerRefreshBellinAria=()=>{
     const dog=passportDogV500(),owner=bellaAccountV450();
     if(ariaOwner!==owner){
-      closeBellinAriaPresentation();ariaOwner=owner;ariaDemoDismissed=false;
+      closeBellinAriaPresentation();vetPromptCache=null;vetPromptIntent=null;vetPromptReturn=null;vetPromptReturnReady=false;ariaOwner=owner;ariaDemoDismissed=false;
     }
     if(!dog||document.hidden||byId('customerPassportPageV500')){closeBellinAriaPresentation();return;}
     const tr=passportCopyV500;
@@ -2407,13 +2437,14 @@
     const demo=!ariaDemoDismissed&&new URLSearchParams(location.search).get('bella_nahlad')==='ockovanie';
     const notices=window.customerBellinAriaNoticeRowsV561?.()||[];
     const change=notices.find(n=>n.type!=='pass_expiry');
+    const allVaccines=passportVaccineEntriesV503(dog,bratislavaToday());const appointmentPrompt=!demo&&!change?vetPromptChoice(dog,allVaccines):null;
     const vaccineKey=entry=>'vaccine:'+dog.id+':'+entry.key+':'+entry.until;
     // Only put a persistent reminder on a dated vaccination actionable via this pilot.
     const vaccine=demo?{key:'rabies',label:tr('Besnota','Rabies'),meter:{days:5}}
-      :bellinUrgentVaccines(dog,passportVaccineEntriesV503(dog,bratislavaToday())).sort((a,b)=>a.meter.days-b.meter.days)[0];
-    const notification=demo?null:(change||(!vaccine?notices.find(n=>n.type==='pass_expiry'):null));
-    if(!vaccine&&!notification){closeBellinAriaPresentation();return;}
-    const key=notification?'notice:'+notification.id:(demo?demoKey:vaccineKey(vaccine));
+      :bellinUrgentVaccines(dog,allVaccines).sort((a,b)=>a.meter.days-b.meter.days)[0];
+    const notification=demo?null:(change||(!vaccine&&!appointmentPrompt?notices.find(n=>n.type==='pass_expiry'):null));
+    if(!vaccine&&!notification&&!appointmentPrompt){closeBellinAriaPresentation();return;}
+    const key=notification?'notice:'+notification.id:appointmentPrompt?'appointment:'+appointmentPrompt.scope+':'+appointmentPrompt.entry.key+':'+appointmentPrompt.entry.until+':'+appointmentPrompt.entry.stage+':'+appointmentPrompt.returning:(demo?demoKey:vaccineKey(vaccine));
     let text,group=notification?[notification.id]:[];
     if(notification){
       text=notification.body.trim()||notification.title.trim();
@@ -2425,6 +2456,9 @@
         const dates=[...new Set(matches.map(n=>n.body.trim().match(rejection)[1]))];
         if(dates.length>1)text=tr('Rezervácie na '+dates.join(', ')+' neboli schválené.','Bookings for '+dates.join(', ')+' were declined.');
       }
+    }else if(appointmentPrompt){
+      const p=appointmentPrompt;const phone=/^\+[1-9]\d{7,14}$/.test(p.contact?.phone||'');
+      text=p.returning?tr('Podarilo sa vám dohodnúť termín?','Did you arrange a date?'):!p.contact?tr('Blíži sa koniec platnosti očkovania. Pridajte svojho veterinára.','Vaccination expires soon. Add your veterinarian.'):!phone?tr('Overte kontaktné údaje ambulancie, aby ste si mohli dohodnúť termín očkovania.','Check clinic contact details to arrange vaccination.'):tr('Chcete zavolať na recepciu a dohodnúť termín očkovania?','Would you like to call reception to arrange vaccination?');
     }else{
       const when=new Intl.RelativeTimeFormat(tr('sk','en'),{numeric:'auto'}).format(vaccine.meter.days,'day');
       const vaccinationText=vaccine.meter.days<0
@@ -2444,6 +2478,23 @@
     bubble.toggleAttribute('data-urgent',notification?.type!=='pass_expiry');
     if(copy.textContent!==text)copy.textContent=text;
     const cta=bubble.querySelector('.bella-aria-action');
+    let choices=bubble.querySelector('.bella-aria-vet-actions');
+    if(appointmentPrompt){
+      cta.hidden=true;bubble.querySelector('.bella-aria-close').hidden=true;bubble.dataset.reason='appointment';bubble.removeAttribute('data-urgent');
+      if(!choices){choices=document.createElement('div');choices.className='bella-aria-vet-actions';bubble.append(choices);}
+      const choiceKey=key+':'+JSON.stringify(appointmentPrompt.contact||null);if(choices.dataset.key===choiceKey){placeBellaInlineCalendar();return;}choices.dataset.key=choiceKey;choices.replaceChildren();
+      const p=appointmentPrompt,still=()=>owner===bellaAccountV450()&&dog.id===passportDogV500()?.id&&ariaActive===key;
+      const dismiss=()=>{vetPromptDismiss(p.scope,p.entry);vetPromptReturn=null;vetPromptReturnReady=false;closeBellinAriaPresentation();};
+      const make=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{if(still())fn();};choices.append(b);return b;};
+      const phone=/^\+[1-9]\d{7,14}$/.test(p.contact?.phone||'');
+      if(!p.returning&&phone){const a=document.createElement('a');a.textContent=tr('Zavolať na recepciu','Call reception');a.href='tel:'+p.contact.phone;a.className='bella-aria-vet-primary';a.onclick=e=>{if(!still()){e.preventDefault();return;}vetPromptDismiss(p.scope,p.entry);vetPromptReturn={scope:p.scope,entry:p.entry,wentAway:false};vetPromptReturnReady=false;setTimeout(()=>{if(ariaActive===key&&!vetPromptReturnReady)closeBellinAriaPresentation();},0);};choices.append(a);}
+      if(!p.contact||!phone){make(!p.contact?tr('Pridať veterinára','Add vet'):tr('Overiť kontakt','Check contact'),()=>{dismiss();vetPromptGo(dog,'vet');}).className='bella-aria-vet-primary';}
+      else make(tr('Zapísať termín','Record appointment'),()=>{dismiss();vetPromptGo(dog,'appointment');}).className=p.returning?'bella-aria-vet-primary':'';
+      make(tr('Neskôr','Later'),()=>{dismiss();window.customerRefreshBellinAria?.();});
+      if(p.entry.stage===30&&!p.returning){const note=document.createElement('small');note.textContent=tr('Pripomeniem vám to 7 dní pred koncom platnosti.','I will remind you 7 days before expiry.');choices.append(note);}
+      placeBellaInlineCalendar();return;
+    }
+    choices?.remove();
     cta.hidden=false;
     cta.textContent=notification?(notification.type==='pass_expiry'?tr('Vybrať termín','Choose a date'):tr('Rozumiem','Got it')):tr('Aktualizovať očkovanie','Update vaccination');
     cta.onclick=()=>{

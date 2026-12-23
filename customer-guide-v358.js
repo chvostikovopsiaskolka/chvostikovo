@@ -124,7 +124,7 @@
     if(index===5)tour.targets=[document.querySelector('.bottom-nav')];
     const target=tour.targets.find(Boolean);
     if(index!==4&&index!==5&&target)target.scrollIntoView({block:'start',behavior:'instant'});
-    $('guideTitleV358').textContent=titles[index];$('guideTextV358').textContent=texts[index];
+    $('guideTitleV358').textContent=titles[index];$('guideTextV358').textContent=texts[index]+(index===0&&state.data?.passport_vet_appointment_pilot===true?' Ak sa blíži koniec platnosti očkovania, môžete zavolať svojmu veterinárovi a zapísať dohodnutý termín.':'');
     $('guideProgressV358').textContent=(index+1)+' z 6';$('guideBackV358').hidden=index===0;
     next.textContent=index===5?'Dokončiť':'Pokračovať';next.disabled=false;position();next.focus({preventScroll:true});
   }

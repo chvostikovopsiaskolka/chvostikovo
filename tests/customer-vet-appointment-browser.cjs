@@ -32,28 +32,42 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const open=()=>page.locator('#bookingDockDogV485').click();
  await page.evaluate(id=>{state.session.user.id=id;state.data.passport_vaccine_pilot_dog_id=1;state.data.passport_classmates_and_name=true;state.data.passport_vet_appointment_pilot=true;window.__appointmentCalls=[];window.__appointment=null;window.__calendarTestNowV442='2026-12-23T09:00:00+01:00';const original=window.fetch;
  window.fetch=async (url,opts={})=>{let p;try{p=JSON.parse(opts.body)}catch{};if(!p)return original(url,opts);
- if(p.action==='get_passport_vet')return new Response(JSON.stringify({data:{name:'Synthetic clinic',address:'Fixture street',phone:'+421905000000'}}));
+ if(p.action==='get_passport_vet')return new Response(JSON.stringify({data:window.__vetFixture===undefined?{name:'Synthetic clinic',address:'Fixture street',phone:'+421905000000'}:window.__vetFixture}));
  if(!p.action?.includes('vet_appointment_pilot'))return original(url,opts);
  window.__appointmentCalls.push(p);
  if(window.__appointmentFail)return new Response('{"error":"fixture failure"}',{status:503});
  if(p.action==='save_passport_vet_appointment_pilot'){window.__appointment={...p,clinic_name:'Synthetic clinic',status:'planned',revision:p.expected_revision+1};}
  if(p.action==='cancel_passport_vet_appointment_pilot'){window.__appointment={...window.__appointment,status:'cancelled',revision:p.expected_revision+1};}
  return new Response(JSON.stringify({data:{appointment:window.__appointment,writes_enabled:true,reminders_enabled:true}}));};renderAll();},preview);
- await page.waitForFunction(()=>window.customerBellinBookingPreview());await open();
+ await page.waitForFunction(()=>window.customerBellinBookingPreview());
+ await page.evaluate(()=>{state.data.vaccinations.find(v=>v.dog_id===1&&v.vaccination_type==='rabies').valid_until='2027-01-15';window.customerRefreshBellinAria();});
+ const aria=page.locator('#bellaAriaDock');await aria.getByText('Chcete zavolať na recepciu a dohodnúť termín očkovania?').waitFor();
+ assert.equal(await aria.getByRole('link',{name:'Zavolať na recepciu'}).getAttribute('href'),'tel:+421905000000');if(process.env.PASSPORT_SCREENSHOTS)await page.screenshot({path:process.env.PASSPORT_SCREENSHOTS+'/'+engine.name()+'-'+width+'-vet-overview-prompt.png'});
+ await aria.getByRole('button',{name:'Neskôr'}).click();await page.evaluate(()=>window.customerRefreshBellinAria());assert.equal(await aria.getByText('Chcete zavolať na recepciu a dohodnúť termín očkovania?').count(),0);
+ await page.evaluate(()=>{window.__calendarTestNowV442='2027-01-08T09:00:00+01:00';window.customerRefreshBellinAria();});await aria.getByRole('link',{name:'Zavolať na recepciu'}).waitFor();
+ await aria.getByRole('link',{name:'Zavolať na recepciu'}).evaluate(el=>el.addEventListener('click',e=>e.preventDefault(),{once:true}));await aria.getByRole('link',{name:'Zavolať na recepciu'}).click();
+ await page.evaluate(()=>{window.dispatchEvent(new Event('blur'));window.dispatchEvent(new Event('focus'));});await aria.getByText('Podarilo sa vám dohodnúť termín?').waitFor();
+ await page.evaluate(()=>{window.__calendarTestNowV442='2026-12-23T09:00:00+01:00';});
+ if(process.env.PASSPORT_SCREENSHOTS)await page.screenshot({path:process.env.PASSPORT_SCREENSHOTS+'/'+engine.name()+'-'+width+'-vet-return.png'});
+ await aria.getByRole('button',{name:'Zapísať termín'}).click();
  const card=page.locator('.vet-appointment-card');const add=card.getByRole('button',{name:'Pridať termín'});await add.waitFor();
  assert.equal(await page.evaluate(()=>window.__appointmentCalls[0].dog_id),1);
- await add.click();const modal=page.locator('#vetAppointmentDialog');await modal.waitFor();
+ const modal=page.locator('#vetAppointmentDialog');await modal.waitFor();assert.equal(await card.locator('.vet-appointment-heading').isVisible(),false);
  await modal.locator('#vetAppointmentDate').fill('2026-12-24');await modal.locator('#vetAppointmentTime').fill('14:30');if(process.env.PASSPORT_SCREENSHOTS)await page.screenshot({path:process.env.PASSPORT_SCREENSHOTS+'/'+engine.name()+'-'+width+'-editor.png'});
  await page.evaluate(()=>window.__appointmentFail=true);await modal.getByRole('button',{name:'Uložiť termín'}).click();await modal.getByRole('status').getByText(/nepodarilo/).waitFor();
  assert.equal(await modal.isVisible(),true);assert.equal(await modal.locator('#vetAppointmentDate').inputValue(),'2026-12-24');
  await page.evaluate(()=>window.__appointmentFail=false);await modal.getByRole('button',{name:'Uložiť termín'}).click();await modal.waitFor({state:'hidden'});
- assert.equal(await page.evaluate(()=>window.__appointmentCalls[1].appointment_id===window.__appointmentCalls[2].appointment_id),true);
+ assert.equal(await page.evaluate(()=>(()=>{const saves=window.__appointmentCalls.filter(x=>x.action==='save_passport_vet_appointment_pilot');return saves[0].appointment_id===saves[1].appointment_id})()),true);
  assert.match(await card.innerText(),/14:30/);assert.match(await card.innerText(),/Synthetic clinic/);const success=page.locator('.vet-appointment-success');await success.waitFor();assert.equal(await success.getAttribute('data-bellin-cutout'),'valid');assert.equal(await success.locator('.bellin-state-icon').count(),1);
  const edit=card.getByRole('button',{name:'Upraviť',exact:true});const menu=page.locator('#vetAppointmentOptions');await edit.scrollIntoViewIfNeeded();const before=await card.boundingBox();await edit.click();await menu.waitFor();const bounds=await menu.boundingBox(),anchor=await edit.boundingBox();assert.ok(Math.abs(bounds.y-(anchor.y+anchor.height+3))<2);assert.equal((await card.boundingBox()).height,before.height);assert.ok(bounds.width>=44);assert.equal(await edit.getAttribute('aria-expanded'),'true');
  if(process.env.PASSPORT_SCREENSHOTS)await page.screenshot({path:process.env.PASSPORT_SCREENSHOTS+'/'+engine.name()+'-'+width+'-appointment-menu-success.png'});
  await page.keyboard.press('Escape');await menu.waitFor({state:'hidden'});assert.equal(await edit.getAttribute('aria-expanded'),'false');await edit.focus();await page.keyboard.press('Enter');await menu.waitFor();assert.equal(await menu.getByRole('button',{name:'Zmeniť dátum/čas'}).evaluate(el=>document.activeElement===el),true);await page.keyboard.press('Escape');await menu.waitFor({state:'hidden'});assert.equal(await edit.evaluate(el=>document.activeElement===el),true);await edit.click();await page.mouse.click(10,10);await menu.waitFor({state:'hidden'});await edit.click();await menu.getByRole('button',{name:'Zmeniť dátum/čas'}).click();await modal.locator('#vetAppointmentTime').fill('15:00');await modal.getByRole('button',{name:'Uložiť termín'}).click();await modal.waitFor({state:'hidden'});assert.match(await card.innerText(),/15:00/);
- await edit.click();await menu.getByRole('button',{name:'Zrušiť termín'}).click();assert.match(await modal.innerText(),/iba vaša pripomienka/);await modal.getByRole('button',{name:'Zrušiť termín'}).click();await add.waitFor();assert.equal(await page.evaluate(()=>window.__appointment.status),'cancelled');
- await page.locator('#customerPassportBackV500').click();await page.evaluate(()=>{state.data.passport_vet_appointment_pilot=false;});await open();await page.waitForTimeout(500);assert.equal(await card.count(),0);
+ await page.locator('#customerPassportBackV500').click();await page.evaluate(()=>{window.__calendarTestNowV442='2026-12-24T09:00:00+01:00';window.customerRefreshBellinAria();});await page.waitForTimeout(300);assert.equal(await aria.getByRole('link',{name:'Zavolať na recepciu'}).count(),0,'planned appointment suppresses new prompt');await open();await edit.waitFor();await edit.click();await menu.getByRole('button',{name:'Zrušiť termín'}).click();assert.match(await modal.innerText(),/iba vaša pripomienka/);await modal.getByRole('button',{name:'Zrušiť termín'}).click();await add.waitFor();assert.equal(await page.evaluate(()=>window.__appointment.status),'cancelled');
+ await page.locator('#customerPassportBackV500').click();await page.evaluate(()=>{window.__calendarTestNowV442='2026-12-25T09:00:00+01:00';window.__vetFixture=null;state.data.vaccinations.find(v=>v.dog_id===1&&v.vaccination_type==='rabies').valid_until='2027-01-20';window.customerRefreshBellinAria();});
+ await aria.getByRole('button',{name:'Pridať veterinára'}).waitFor();assert.equal(await aria.locator('a[href^="tel:"]').count(),0);await aria.getByRole('button',{name:'Neskôr'}).click();
+ await page.evaluate(()=>{window.__calendarTestNowV442='2026-12-26T09:00:00+01:00';window.__vetFixture={name:'Synthetic clinic',address:'Fixture street',phone:''};state.data.vaccinations.find(v=>v.dog_id===1&&v.vaccination_type==='rabies').valid_until='2027-01-21';window.customerRefreshBellinAria();});
+ await aria.getByRole('button',{name:'Overiť kontakt'}).waitFor();assert.equal(await aria.locator('a[href^="tel:"]').count(),0);await aria.getByRole('button',{name:'Neskôr'}).click();
+ await page.evaluate(()=>{state.data.passport_vet_appointment_pilot=false;});await open();await page.waitForTimeout(500);assert.equal(await card.count(),0);
  assert.equal(errors.length,0,errors.join('\n'));console.log('PASS actual passport appointment card, save retry/edit/cancel/access gate',engine.name(),width);await context.close();
  }
  }finally{await browser?.close()}

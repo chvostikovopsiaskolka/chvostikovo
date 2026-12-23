@@ -396,6 +396,7 @@ jobs:
           node tests/customer-image-network-v404.cjs
           node tests/customer-push-routing-v363.cjs
           node tests/customer-vet-appointment-edge.mjs
+          node tests/customer-vet-prompt-policy.mjs
           PGLITE_MODULE="$RUNNER_TEMP/chvo-admin-deps/node_modules/@electric-sql/pglite" node tests/customer-vet-appointment-db.mjs
           node tests/customer-mobile-v393.cjs
           node tests/customer-compact-booking-v437.cjs
