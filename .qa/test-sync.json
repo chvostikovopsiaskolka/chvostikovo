@@ -1,10 +1,10 @@
 {
-  "version": 1,
+  "version": 2,
   "base": "e96436d06b786cc9c20124a12e6018019981dda1",
-  "fingerprint": "d9195d7bfde8f0cb6ed750f571cf4766c4456a1ee2b95b1584f33d59bda6b4ab",
+  "fingerprint": "9d31dce81c90b3942fdf4712d965d1a27673442caab7568849cbdb336d0c9d0d",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "CHV-PWA / CHV-VACCINES APP-01 / QA-SCOPE-01: shared customer shell, health data, auth, Edge, database, notifications and CI change require full fail-closed suite. Unchanged historical assertions preserved from verified v579; five updated/new test files reviewed and targeted local tests passed. Exact candidate full CI required before LIVE. Exact deployed admin-push v49 reconciled; verified full live-to-candidate diff is only nine appointment lines and previously-live admin badge code retained. Assembled dispatch/Edge/PGlite rerun passed on reconciled candidate.",
+  "scopeEvidence": "CHV-PWA / CHV-VACCINES APP-01 / QA-SCOPE-01: shared customer shell, health data, auth, Edge, database, notifications and CI change require full fail-closed suite. Unchanged historical assertions preserved from verified v579; five updated/new test files reviewed and targeted local tests passed. Exact candidate full CI required before LIVE. Exact deployed admin-push v49 reconciled; verified full live-to-candidate diff is only nine appointment lines and previously-live admin badge code retained. Assembled dispatch/Edge/PGlite rerun passed on reconciled candidate. CI run 51442325923 exposed stale locale-sensitive receipt sorter on Windows sk-SK versus Ubuntu en-US with identical tested tree. Synchronized canonical deterministic Guard #917 exact files and pins; semantic v2 receipt now records named before/after and retained assertions.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -13,7 +13,7 @@
     "applied": [
       {
         "reference": "QA-SCOPE-01 / APP-01",
-        "decision": "CHV-PWA / CHV-VACCINES APP-01 / QA-SCOPE-01: shared customer shell, health data, auth, Edge, database, notifications and CI change require full fail-closed suite. Unchanged historical assertions preserved from verified v579; five updated/new test files reviewed and targeted local tests passed. Exact candidate full CI required before LIVE. Exact deployed admin-push v49 reconciled; verified full live-to-candidate diff is only nine appointment lines and previously-live admin badge code retained. Assembled dispatch/Edge/PGlite rerun passed on reconciled candidate."
+        "decision": "CHV-PWA / CHV-VACCINES APP-01 / QA-SCOPE-01: shared customer shell, health data, auth, Edge, database, notifications and CI change require full fail-closed suite. Unchanged historical assertions preserved from verified v579; five updated/new test files reviewed and targeted local tests passed. Exact candidate full CI required before LIVE. Exact deployed admin-push v49 reconciled; verified full live-to-candidate diff is only nine appointment lines and previously-live admin badge code retained. Assembled dispatch/Edge/PGlite rerun passed on reconciled candidate. CI run 51442325923 exposed stale locale-sensitive receipt sorter on Windows sk-SK versus Ubuntu en-US with identical tested tree. Synchronized canonical deterministic Guard #917 exact files and pins; semantic v2 receipt now records named before/after and retained assertions."
       }
     ]
   },
@@ -396,7 +396,19 @@
       "status": "updated",
       "approvedContract": "Marek-approved Bella-only veterinary appointment and reminder pilot; no third-party reservation, approved migration/Edge/cron scope; existing security and booking protections preserved.",
       "securityPreserved": true,
-      "evidence": "Existing route scenarios unchanged; added exact current-event, disabled/generic reminder route checks; isolated assembled dispatcher passed. Rerun after exact live admin-push v49 source reconciliation: existing admin route behavior preserved and narrow appointment dispatch passed."
+      "evidence": "Existing route scenarios unchanged; added exact current-event, disabled/generic reminder route checks; isolated assembled dispatcher passed. Rerun after exact live admin-push v49 source reconciliation: existing admin route behavior preserved and narrow appointment dispatch passed.",
+      "assertions": [
+        {
+          "scenario": "Appointment notification dispatch",
+          "before": "No appointment event path in existing webhook test.",
+          "after": "Asserts disabled/stale deny, generic current event push and exact dog/account deep link."
+        }
+      ],
+      "retained": [
+        "Existing customer message/announcement routing",
+        "Admin route and one-send behavior",
+        "Same-origin and SW cold/warm deep link protection"
+      ]
     },
     {
       "path": "tests/customer-read-recovery-v367.cjs",
@@ -536,7 +548,24 @@
       "status": "updated",
       "approvedContract": "Marek-approved Bella-only veterinary appointment and reminder pilot; no third-party reservation, approved migration/Edge/cron scope; existing security and booking protections preserved.",
       "securityPreserved": true,
-      "evidence": "New actual passport/overview fixture includes 320/390 Chromium/WebKit, native call link without call, return prompt, missing vet/no phone, active appointment suppression, stable CTA save, cancel and capability isolation; passed."
+      "evidence": "New actual passport/overview fixture includes 320/390 Chromium/WebKit, native call link without call, return prompt, missing vet/no phone, active appointment suppression, stable CTA save, cancel and capability isolation; passed.",
+      "assertions": [
+        {
+          "scenario": "Owner enters appointment from actual vaccination overview",
+          "before": "No appointment UI, Aria call-to-record flow or interaction assertions.",
+          "after": "Actual fixture verifies D30/D7, later, native tel without call, return prompt, missing vet/no phone, active suppression, stable save CTA and cancellation."
+        }
+      ],
+      "retained": [
+        "Actual passport fixture and existing two-dog selection",
+        "Existing modal/keyboard and vaccination status controls",
+        "Pilot capability off hides feature",
+        "No real bookings or notifications"
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Each Chromium/WebKit 320/390 scenario creates a fresh browser context with service workers blocked, synthetic state and mocked Edge requests; context closes at case end."
+      }
     },
     {
       "path": "tests/customer-vet-appointment-db.mjs",
@@ -544,7 +573,19 @@
       "status": "updated",
       "approvedContract": "Marek-approved Bella-only veterinary appointment and reminder pilot; no third-party reservation, approved migration/Edge/cron scope; existing security and booking protections preserved.",
       "securityPreserved": true,
-      "evidence": "New isolated PGlite checks private grants/RLS, dog owner scope, idempotency, revisions, before/day-of queue dedupe, cancellation and revoked link; passed."
+      "evidence": "New isolated PGlite checks private grants/RLS, dog owner scope, idempotency, revisions, before/day-of queue dedupe, cancellation and revoked link; passed.",
+      "assertions": [
+        {
+          "scenario": "Private appointment lifecycle and reminder queue",
+          "before": "No private appointment table or appointment queue assertions.",
+          "after": "Tests grants, owner scope, per-dog row, idempotency, revision, before/day-of, cancel, expiry, other visit and revoked link."
+        }
+      ],
+      "retained": [
+        "No mutation of existing reservation or permanentka tables",
+        "No push dispatch on synthetic data",
+        "Existing notification unique-event ledger"
+      ]
     },
     {
       "path": "tests/customer-vet-appointment-edge.mjs",
@@ -552,7 +593,18 @@
       "status": "updated",
       "approvedContract": "Marek-approved Bella-only veterinary appointment and reminder pilot; no third-party reservation, approved migration/Edge/cron scope; existing security and booking protections preserved.",
       "securityPreserved": true,
-      "evidence": "New assembled Edge checks exact pilot owner/dog, default-off/write gates, forged scope and malformed payload; passed."
+      "evidence": "New assembled Edge checks exact pilot owner/dog, default-off/write gates, forged scope and malformed payload; passed.",
+      "assertions": [
+        {
+          "scenario": "Exact authenticated pilot eligibility",
+          "before": "No appointment Edge request handler or gate test.",
+          "after": "Assembled handler rejects forbidden dog, disabled feature/write gates, malformed data and forged scope."
+        }
+      ],
+      "retained": [
+        "Existing authenticated user identity protects scope",
+        "Other customer Edge routes unchanged"
+      ]
     },
     {
       "path": "tests/customer-vet-prompt-policy.mjs",
@@ -560,7 +612,18 @@
       "status": "updated",
       "approvedContract": "Marek-approved Bella-only veterinary appointment and reminder pilot; no third-party reservation, approved migration/Edge/cron scope; existing security and booking protections preserved.",
       "securityPreserved": true,
-      "evidence": "New pure D30/D7 selection, expiry validation, pending/expired exclusion and local dedupe policy; passed."
+      "evidence": "New pure D30/D7 selection, expiry validation, pending/expired exclusion and local dedupe policy; passed.",
+      "assertions": [
+        {
+          "scenario": "D30 and D7 expiry reminder selection",
+          "before": "No dedicated owner-entered appointment prompt policy assertions.",
+          "after": "Valid expiry thresholds, pending/expired exclusion, priority and stage dedupe checked."
+        }
+      ],
+      "retained": [
+        "Existing mandatory vaccination status remains independent",
+        "No actual scheduling or phone action in pure policy"
+      ]
     },
     {
       "path": "tests/customer-weight-v415-browser.cjs",

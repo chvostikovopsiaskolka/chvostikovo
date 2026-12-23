@@ -9,15 +9,20 @@
     "qa-css-units.mjs": "145cc080e83470d6f97c9b923237276c7787c9ce89391f7495b4bf3fed5f4c27",
     "qa-workflow-inventory.mjs": "ad0032ca6f5196ef885aae06d4ba408596b5e208f3aa7be2b5643013a2254001",
     "qa-baseline-check.mjs": "120528b1d76d0cbe32b222387e2aa5cd19f07765595d944dbabf36ad78099870",
-    "qa-test-sync.mjs": "d4923308818c250bdaecb34030edad82868a032bf14a2e1e782d3c7a2067ad17",
+    "qa-test-sync.mjs": "3392dd2b127c3bd384f81a856c9f6339f460f7a33345d41849171fc6a21238ee",
     "qa-release.mjs": "0e23e12a2413582ab629f6642fe19f1bf1eed4a814ea1893f9ccd0b57d66cc16",
     "qa-run-list.mjs": "7466e65a0a3f5f9b36035c9434f0b1e3a29d8f51ec8d5d5ace97f383fc475f83",
     "qa-impact-core.test.mjs": "c273748fcc4d8f91679974b02a94d5f056b3a5d1048adb8e8d283da837221fb6",
     "qa-impact-ci.test.mjs": "eb8d0bdca525c8c635bf60e064a45a90e93812163c6f835b812f78a7eaf0034d",
     "qa-source-graph.test.mjs": "02684c3158b47f1b698d1d6cc6d934bc240e8403fb2d2ff82d24275fcbad498e",
-    "qa-test-sync.test.mjs": "ba51df15df304bfbcea1c39d8c7adffc6e56e38ec01e89104978dbf92ceceb47",
+    "qa-test-sync.test.mjs": "6610bb1805d3b0621cba88abb0afbd3e6714596a4e3e23241de20161a02afb1d",
     "qa-github-evidence.mjs": "2cff97b150023435dbbcd1a191d3f1fef32a0ae5ff9b7c383fad845d98554010",
     "qa-github-evidence.test.mjs": "ac6d535b8c86e8d344554c633a4a37db37774a53143ec68fcac138409970f7d6"
   },
-  "sourceCommit": "dbc87a15b707721efa170b1b9cdb7b82291655fc"
+  "sourceCommit": "dbc87a15b707721efa170b1b9cdb7b82291655fc",
+  "testSyncReviewVersion": 2,
+  "sourceOverrides": {
+    "qa-test-sync.mjs": "3c27c10706bbdcf3324e641f55d70a69deed6dae",
+    "qa-test-sync.test.mjs": "3c27c10706bbdcf3324e641f55d70a69deed6dae"
+  }
 }
