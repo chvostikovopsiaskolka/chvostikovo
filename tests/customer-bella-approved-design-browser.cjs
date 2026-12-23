@@ -106,7 +106,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await bookPrompt.locator('img').count(),0);
  assert(await bookPrompt.locator('p').evaluate(p=>getComputedStyle(p).backgroundColor==='rgba(0, 0, 0, 0)'&&p.getBoundingClientRect().bottom<=p.nextElementSibling.getBoundingClientRect().top));
  assert(await bookPrompt.evaluate(el=>parseFloat(getComputedStyle(el).marginBlockStart)>=12));
- assert(await bookDog.evaluate(el=>getComputedStyle(el).backgroundColor==='rgb(198, 242, 74)'&&getComputedStyle(el).color==='rgb(75, 29, 79)'&&el.getBoundingClientRect().height>=44));
+ assert(await bookDog.evaluate(el=>getComputedStyle(el).backgroundColor==='rgb(184, 46, 127)'&&getComputedStyle(el).color==='rgb(255, 255, 255)'&&el.getBoundingClientRect().height>=44));
  if(process.env.PASSPORT_SCREENSHOTS)await page.screenshot({path:process.env.PASSPORT_SCREENSHOTS+'/'+engine.name()+'-'+width+'-'+dogs+'-overview.png'});
  assert.equal(await tr('#designNearest .design-booking-guidance-v442,#designNearest #bookingOverviewActionV485').count(),0);
  assert.match(await bookPrompt.locator('p').innerText(),/Prosíme o rezerváciu do nedele 13\.\s*12\. do 20:00/);

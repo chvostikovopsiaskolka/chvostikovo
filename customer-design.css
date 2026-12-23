@@ -6360,7 +6360,7 @@ html[data-bella-redesign] #bellaOverviewScrollV454 #bellinOverviewBook{
  display:grid;justify-items:center;gap:7px;max-width:348px;width:100%;margin:12px auto 0;padding:0 8px;box-sizing:border-box
 }
 html[data-bella-redesign] #bellinOverviewBook p{margin:0;color:var(--chv-ink);font:650 13px/1.35 "Bella Jakarta",system-ui;text-align:center}
-html[data-bella-redesign] #bellinOverviewBook .booking-overview-cta{margin:0 auto;width:min(100%,280px);min-height:44px;padding:8px 12px;font-size:15px;background:#c6f24a;color:#4b1d4f;border-radius:14px;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+html[data-bella-redesign] #bellinOverviewBook .booking-overview-cta{margin:0 auto;width:min(100%,280px);min-height:44px;padding:8px 12px;font-size:15px;background:var(--bella-reservation-accent);color:var(--chv-brand-action-text);border-radius:14px;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 html[data-bella-redesign] #bellinOverviewBook .booking-overview-cta:focus-visible{outline:2px solid var(--chv-focus);outline-offset:2px}
 html[data-bella-redesign] #bellaOverviewScrollV454 #designNearest[data-has-drafts] :is(.design-visit-empty,#bookingOverviewActionV485,.design-week-deadline){display:none!important}
 .care-drafts{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory}

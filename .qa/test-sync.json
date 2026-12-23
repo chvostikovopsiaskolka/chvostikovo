@@ -1,10 +1,10 @@
 {
   "version": 1,
   "base": "71c738537879a09622fd04b410c27c8eb3e4b8ac",
-  "fingerprint": "f0d91a65aa1068e2c0680e4d64e59ef3cdd59a9bd0d0520b1a2256dddb8b7aec",
+  "fingerprint": "f08374dcd8e354f9bf8d45fc6e62ad1beee5d6df07c21fef9e40c95a27dbdef6",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Canonical Bellaris CHV-PWA/APP-01/QA-SCOPE-01: shared app shell, cache/version transport and pilot design changes invoke full fail-closed review. No database or Edge route changes, no map redesign, no broadened eligibility. Local release/DOM/Edge security and atomic vaccine proof checks passed. Required browser job must run on exact candidate; cloud browser executable is missing and its pinned download is denied.",
+  "scopeEvidence": "Canonical Bellaris CHV-PWA/APP-01/QA-SCOPE-01: shared app shell, cache/version transport and pilot design changes invoke full fail-closed review. No database or Edge route changes, no map redesign, no broadened eligibility. Exact original v577 CTA color tokens retained; only spacing updated. Local release/DOM/Edge security and atomic vaccine proof checks passed; notebook browser baseline checks confirmed actual layout and safety; required CI remains mandatory on exact final candidate.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -13,7 +13,7 @@
     "applied": [
       {
         "reference": "QA-SCOPE-01 and APP-01 / UX #932",
-        "decision": "Canonical Bellaris CHV-PWA/APP-01/QA-SCOPE-01: shared app shell, cache/version transport and pilot design changes invoke full fail-closed review. No database or Edge route changes, no map redesign, no broadened eligibility. Local release/DOM/Edge security and atomic vaccine proof checks passed. Required browser job must run on exact candidate; cloud browser executable is missing and its pinned download is denied."
+        "decision": "Canonical Bellaris CHV-PWA/APP-01/QA-SCOPE-01: shared app shell, cache/version transport and pilot design changes invoke full fail-closed review. No database or Edge route changes, no map redesign, no broadened eligibility. Exact original v577 CTA color tokens retained; only spacing updated. Local release/DOM/Edge security and atomic vaccine proof checks passed; notebook browser baseline checks confirmed actual layout and safety; required CI remains mandatory on exact final candidate."
       }
     ]
   },
@@ -146,18 +146,18 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "68a286439f740a01c3b5751fe80fde75d5aeda0b83e736c3336a521a5e07feb1",
+      "digest": "65dea212213d800f251d01701307346083cb58f88323600f61ead73e64ceede4",
       "status": "updated",
-      "evidence": "Add regression assertions for Marek’s approved precise v578 Bellin UX contract, retaining existing read/write scope, photo validation, input, account and navigation assertions. Browser execution remains mandatory in authoritative CI.",
-      "approvedContract": "Marek, 23 December 2026: v578 Bella-only Overview and passport UX; no broader release or map changes.",
+      "evidence": "Regression assertions for final approved v578 Bellin UX, preserving existing read/write, photo security, input, account and navigation assertions. Final decision: keep exact v577 brand CTA tokens; only spacing changed. Browser execution mandatory on final candidate.",
+      "approvedContract": "Marek, 23 December 2026: v578 Bella-only Overview and passport UX; original brand CTA retained, no lime, rollout or map changes.",
       "securityPreserved": true
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
-      "digest": "0f810504d273ae02ada4b87ad8a165bcbebd59d6f600ed1736cb4d2ec61dc939",
+      "digest": "4bee2ac8ef8a84191de356deb5ccc4398c14e9f0dbba8ebaa148732ff64a3c60",
       "status": "updated",
-      "evidence": "Add regression assertions for Marek’s approved precise v578 Bellin UX contract, retaining existing read/write scope, photo validation, input, account and navigation assertions. Browser execution remains mandatory in authoritative CI.",
-      "approvedContract": "Marek, 23 December 2026: v578 Bella-only Overview and passport UX; no broader release or map changes.",
+      "evidence": "Regression assertions for final approved v578 Bellin UX, preserving existing read/write, photo security, input, account and navigation assertions. Final decision: keep exact v577 brand CTA tokens; only spacing changed. Browser execution mandatory on final candidate.",
+      "approvedContract": "Marek, 23 December 2026: v578 Bella-only Overview and passport UX; original brand CTA retained, no lime, rollout or map changes.",
       "securityPreserved": true
     },
     {
@@ -326,16 +326,16 @@
       "path": "tests/customer-passport-extras-browser.cjs",
       "digest": "c63be0aeb10ccdc243d60300d11729f4aeeafd7b862e1828b95f973913940b4e",
       "status": "updated",
-      "evidence": "Add regression assertions for Marek’s approved precise v578 Bellin UX contract, retaining existing read/write scope, photo validation, input, account and navigation assertions. Browser execution remains mandatory in authoritative CI.",
-      "approvedContract": "Marek, 23 December 2026: v578 Bella-only Overview and passport UX; no broader release or map changes.",
+      "evidence": "Regression assertions for final approved v578 Bellin UX, preserving existing read/write, photo security, input, account and navigation assertions. Final decision: keep exact v577 brand CTA tokens; only spacing changed. Browser execution mandatory on final candidate.",
+      "approvedContract": "Marek, 23 December 2026: v578 Bella-only Overview and passport UX; original brand CTA retained, no lime, rollout or map changes.",
       "securityPreserved": true
     },
     {
       "path": "tests/customer-passport-single-vaccine-browser.mjs",
       "digest": "f3ee40a692c679f9570fdb8ee3d0707edce5d926c0a8931779ad90934f47eddb",
       "status": "updated",
-      "evidence": "Add regression assertions for Marek’s approved precise v578 Bellin UX contract, retaining existing read/write scope, photo validation, input, account and navigation assertions. Browser execution remains mandatory in authoritative CI.",
-      "approvedContract": "Marek, 23 December 2026: v578 Bella-only Overview and passport UX; no broader release or map changes.",
+      "evidence": "Regression assertions for final approved v578 Bellin UX, preserving existing read/write, photo security, input, account and navigation assertions. Final decision: keep exact v577 brand CTA tokens; only spacing changed. Browser execution mandatory on final candidate.",
+      "approvedContract": "Marek, 23 December 2026: v578 Bella-only Overview and passport UX; original brand CTA retained, no lime, rollout or map changes.",
       "securityPreserved": true
     },
     {
