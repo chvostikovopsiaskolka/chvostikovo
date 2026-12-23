@@ -389,6 +389,38 @@ try{
       await picker.waitFor({state:'detached'});
       assert(await add.evaluate(b=>document.activeElement===b));
       if(webgl)assert(fs.existsSync('vendor/vet-map-v1/kosice-okolie-20261220.pmtiles'),'Missing Košice PMTiles archive for the WebGL test');
+      // Observe the actual GL frame as well as the composited page. Windows
+      // WebKit can return a stale canvas in a full-page screenshot after resize.
+      if(webgl)await page.evaluate(()=>{
+        const proto=window.maplibregl.Map.prototype,original=proto.getCanvas;
+        proto.getCanvas=function(...args){
+          proto.getCanvas=original;
+          window.__fixtureVetMap=this;
+          return original.apply(this,args);
+        };
+      });
+      const verifyFrame=async label=>{
+        const {png,roads,water,zoom}=await page.evaluate(()=>new Promise(resolve=>{
+          const map=window.__fixtureVetMap;
+          map.once('render',()=>{
+            const canvas=map.getCanvas(),gl=canvas.getContext('webgl2');
+            const data=new Uint8Array(canvas.width*canvas.height*4);
+            gl.readPixels(0,0,canvas.width,canvas.height,gl.RGBA,gl.UNSIGNED_BYTE,data);
+            let roads=0,water=0;
+            for(let i=0;i<data.length;i+=4){
+              const r=data[i],g=data[i+1],b=data[i+2];
+              if(r>=250&&g>=250&&b>=250||r>=250&&g>=195&&g<220&&b<155)roads++;
+              if(b>r+35&&g>r+25)water++;
+            }
+            resolve({png:canvas.toDataURL(),roads,water:water/(canvas.width*canvas.height),zoom:map.getZoom()});
+          });
+          map.triggerRepaint();
+        }));
+        assert(roads>20,'the actual archive draws streets at zoom '+zoom);
+        if(label==='regional')assert(water>0&&water<0.15,'regional rivers and lakes without filled open lines: '+water);
+        if(label==='choice')assert.equal(zoom,15);
+        if(process.env.PASSPORT_SCREENSHOTS)fs.writeFileSync(process.env.PASSPORT_SCREENSHOTS+'/vet-'+width+'-'+label+'-frame.png',Buffer.from(png.split(',')[1],'base64'));
+      };
       mapMode='available';
       await add.click();
       if(webgl){
@@ -405,7 +437,7 @@ try{
         assert.equal(await map.locator('.vet-pin').first().evaluate(b=>b.offsetWidth>=44&&b.offsetHeight>=44),true);
         await shot('map');
         await map.getByRole('button',{name:'Oddialiť'}).click({clickCount:2});
-        await page.waitForTimeout(500);await shot('regional');
+        await picker.locator('.vet-map[data-settled]').waitFor({timeout:12000});await shot('regional');await verifyFrame('regional');
         await map.getByRole('button',{name:'Priblížiť'}).click();
         await page.setViewportSize({width:844,height:390});
         await picker.locator('.vet-zoom button').last().click();
@@ -420,13 +452,19 @@ try{
         assert.equal(await pin.getAttribute('aria-pressed'),'true');
         assert(await pin.locator('svg').evaluate(svg=>svg.getBoundingClientRect().width>=28));
         await pin.click({timeout:5000});
-        await picker.locator('.vet-pin-name:visible').waitFor({timeout:4000});
+        await picker.locator('.vet-pin-name:visible').waitFor({timeout:12000});
+        await verifyFrame('choice');
         const canvas=await picker.locator('.vet-canvas canvas').elementHandle();
         await picker.locator('.vet-manual').click();
         await picker.locator('.vet-manual').click();
         assert(await canvas.evaluate(c=>c===document.querySelector('.vet-canvas canvas')));
         assert.equal(await picker.locator('.vet-zoom').count(),1);
-        assert(await picker.locator('.vet-pin-name').isVisible());
+        await picker.locator('.vet-map[data-settled]').waitFor({timeout:12000});
+        await verifyFrame('return');
+        assert(await picker.locator('.vet-pin-name').evaluate(label=>{
+          const rect=label.getBoundingClientRect(),box=label.closest('.vet-map').getBoundingClientRect();
+          return rect.width>0&&rect.left>=box.left-1&&rect.right<=box.right+1;
+        }),'zoom label remains inside the map on return');
       }
       if(webgl)await picker.locator('.vet-map[data-loaded]').waitFor();
       await shot('choice');

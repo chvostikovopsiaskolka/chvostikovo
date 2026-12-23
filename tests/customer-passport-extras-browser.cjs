@@ -250,13 +250,20 @@ async function verifyAssignedGuide(page,width){
    Object.assign(state.data.dogs[0],{photo_path:'test/'+kind,photo_url:location.origin+'/portrait-test-'+kind,photo_updated_at:kind});
    renderAll();
  },kind);
+ const verifyPaws=async()=>{
+   const mark=photo.locator('.bellin-photo-fallback-mark');
+   await mark.waitFor({state:'visible'});
+   assert.equal(await mark.textContent(),'🐾');
+   const px=await mark.evaluate(e=>parseFloat(getComputedStyle(e).fontSize));
+   assert(px>=29&&px<=36,engine.name()+' '+width+' fallback size '+px);
+ };
  await update('bad');
- await photo.locator('.bellin-photo-paws').waitFor();
- assert.equal(await photo.locator('.bellin-photo-fallback-mark').textContent(),'🐾');
- assert(await photo.locator('.bellin-photo-fallback-mark').evaluate(e=>parseFloat(getComputedStyle(e).fontSize)<=36));
+ // The image error replaces the loading mark. Measure its connected replacement.
  await page.waitForFunction(()=>!document.querySelector('.passport-photo img'));
+ await verifyPaws();
  assert.deepEqual(await slot(),before);
  await update('good');await photo.locator('img').waitFor({state:'attached'});
+ await verifyPaws();
  assert.deepEqual(await slot(),before);release();
  await photo.locator('img').waitFor();assert.deepEqual(await slot(),before);
  await form.locator('[name=breed]').fill('Fixture');

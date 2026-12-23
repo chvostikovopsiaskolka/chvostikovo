@@ -101,7 +101,13 @@ export async function mountMap(box,tr,select,signal){
       }
     }
   }
-  map.on('moveend',labels);map.on('resize',labels);map.on('idle',labels);
+  map.on('movestart',()=>{delete box.dataset.settled;});
+  map.on('resize',()=>{delete box.dataset.settled;});
+  map.on('idle',()=>{
+    if(dead||!box.clientWidth)return;
+    labels();
+    box.dataset.settled='';
+  });
   const resize=new ResizeObserver(()=>{if(!dead&&box.clientWidth)map.resize();});
   resize.observe(box);
   const destroy=()=>{
@@ -113,7 +119,11 @@ export async function mountMap(box,tr,select,signal){
   map.once('load',()=>{clearTimeout(timer);box.dataset.loaded='';});
   map.on('error',()=>queueMicrotask(destroy));
   map.once('webglcontextlost',destroy);
-  return {destroy,update(items,selected){
+  return {destroy,resume(){
+    if(dead)return;
+    delete box.dataset.settled;
+    map.resize();map.triggerRepaint();
+  },update(items,selected){
     if(dead)return;
     markers.forEach(marker=>marker.remove());
     markers=items.filter(c=>c.point).map(c=>{
@@ -129,7 +139,8 @@ export async function mountMap(box,tr,select,signal){
       pin.tabIndex=-1;pin.onclick=()=>select(c);
       return new gl.Marker({element:pin,anchor:'bottom',offset:[0,8]}).setLngLat(c.point).addTo(map);
     });
+    delete box.dataset.settled;
     if(selected?.point)map.jumpTo({center:selected.point,zoom:15});
-    labels();
+    map.triggerRepaint();
   }};
 }

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "59bc58e6f8c71f6b0021b458796c6e99b105f2b2",
-  "fingerprint": "3d5e6cb5362365e0bceaead8d029be458d2385d325a8c7f3c313204e9cd12472",
+  "fingerprint": "b4aab3fa3bc03f4670bf7721152123ec2b0d6f7d88dbea4b3a1db607346a7677",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared app shell, vaccine proof display and passport actions require full inventory. Review pilot assertions, no changes to eligibility, storage, permissions, server, staff or delivery. Historical gates preserved.",
@@ -142,9 +142,11 @@
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
-      "digest": "f710e8db90cb7a334e7a4a199d66cb52f2a3770bbb649b0efac662bcd1913d9f",
-      "status": "current",
-      "evidence": "Existing behavior retained; shared Edge and workflow changes require the full mandatory regression suite."
+      "digest": "768c2045855019716fe943a48f243789802bdc4b6f827f81046c37d323d8df70",
+      "status": "updated",
+      "evidence": "Check the two expiry texts have the same font and color, keep exact date, order and entry meter.",
+      "approvedContract": "Marek 22 December 2026, authorized Bellin pilot only",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-compact-booking-v437.cjs",
@@ -310,19 +312,19 @@
     },
     {
       "path": "tests/customer-passport-extras-browser.cjs",
-      "digest": "26efede40ee31655bcd25e4945fd9ce64a3a1a87f8b3f5676c65adb4cc866295",
+      "digest": "058a9fa49390592c73b5de3965e295600b3181f7c0d8ec13641fb50e276203be",
       "status": "updated",
       "approvedContract": "Marek 22 December 2026, authorized Bellin pilot only",
       "securityPreserved": true,
-      "evidence": "Separate dog and owner dialogs, cancel, phone, chip isolation, no programmatic title outline, focus-visible and date containment across four widths."
+      "evidence": "Separate dog and owner dialogs, cancel, phone, chip isolation, programmatic focus and keyboard, date containment. Check connected photo mark on both slow and failed loads at four widths."
     },
     {
       "path": "tests/customer-passport-single-vaccine-browser.mjs",
-      "digest": "3c6ea4061da36e58c66009f671043397d952fbb7a7833d19139e455ec5cf9117",
+      "digest": "0c77b63ff8388745bafe992eddf7f29c046665d62d1b3cc087983f5be6e697ea",
       "status": "updated",
       "approvedContract": "Marek 22 December 2026, authorized Bellin pilot only",
       "securityPreserved": true,
-      "evidence": "Query-only catalogue with 33 clinics, stable manual return and labels. Immediate disabled renewal and unshifted approved expiry. Owner, revision, review, rollback and upload denial retained."
+      "evidence": "Query-only catalogue, 33 clinics, 30 pins and real archive. Manual return, visible roads and labels. Immediate disabled renewal, unshifted approved expiry. Owner, revision, review, rollback and upload denial retained."
     },
     {
       "path": "tests/customer-passport-visit-area.cjs",

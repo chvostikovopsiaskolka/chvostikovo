@@ -364,7 +364,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
        layout:'embedded',
        order:head.nextElementSibling===badge&&badge.nextElementSibling===el&&el.nextElementSibling===paws&&paws.nextElementSibling===usage,
        meter:fill.backgroundColor==='rgb(105, 60, 153)'&&b.color!==fill.backgroundColor,
-       date:exactDate&&!!prefix&&prefix.parentElement===date&&prefix.textContent==='Využite do'&&label.color==='rgb(121, 54, 101)'&&Number(label.fontWeight)>=800,
+       date:exactDate&&!!prefix&&prefix.parentElement===date&&prefix.textContent==='Využite do'&&label.color===getComputedStyle(date.nextElementSibling).color&&label.font===getComputedStyle(date.nextElementSibling).font,
        perforation:p.borderTopWidth==='0px'&&cut.height==='1px'&&cut.backgroundImage==='none'&&
          cut.backgroundColor==='rgba(120, 58, 92, 0.18)'&&getComputedStyle(r).maskImage==='none'&&getComputedStyle(r,'::after').display==='none'
      };

@@ -178,7 +178,7 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save}){
     number.setCustomValidity(/^\+[1-9]\d{7,14}$/.test(tel)?'':tr('Zadajte platné telefónne číslo.','Enter a valid phone number.'));
     if(form.reportValidity())void submit({name:search.value.trim(),address:address.value.trim(),phone:tel});
   };
-  manual.onclick=()=>{mode(form.hidden);if(form.hidden){close.focus({preventScroll:true});startMap();}else search.focus();};
+  manual.onclick=()=>{mode(form.hidden);if(form.hidden){close.focus({preventScroll:true});if(map)map.resume();else startMap();}else search.focus();};
   el('.vet-choice button').onclick=()=>submit(selected);
   close.onclick=()=>dialog.close();
   dialog.oncancel=event=>{if(busy)event.preventDefault();};
