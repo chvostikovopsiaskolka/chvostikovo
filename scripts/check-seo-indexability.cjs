@@ -413,3 +413,31 @@ const sittingPage = fs.readFileSync("dist/client/strazenie-psov-kosice/index.htm
 assert([...sittingPage.matchAll(/<link\b[^>]*>/g)].some(([tag]) => tag.includes('rel="canonical"') && tag.includes('href="' + sitting + '"')), "Sitting must stay self-canonical");
 assert.deepEqual(hreflangSet(sittingPage, /<link\b[^>]*>/g), {}, "Sitting HTML must not claim a locale pair");
 console.log("[seo] PASS: sitemap/HTML agree for both locale pairs; sitting stays separate");
+
+// AI-readable navigation index: optional discovery aid, same published content.
+// Do not treat it as a ranking signal or create duplicate product/pricing pages.
+const llmsPath = "dist/client/llms.txt";
+assert(fs.existsSync(llmsPath), "AI navigation index missing from static artifact");
+const llms = fs.readFileSync(llmsPath, "utf8");
+assert.equal(llms, fs.readFileSync("public/llms.txt", "utf8"));
+const sitemapUrls = new Set([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]));
+let aiLinks = 0;
+for (const match of llms.matchAll(/\]\((https:\/\/[^)]+)\)/g)) {
+  const target = new URL(match[1]);
+  assert.equal(target.origin, "https://chvostikovo.sk");
+  assert(!target.search, "AI navigation index must not contain tracking parameters");
+  const fragment = target.hash.slice(1);
+  target.hash = "";
+  assert(sitemapUrls.has(target.href), "AI navigation link must point to a public sitemap URL: " + target.href);
+  const local = "dist/client" + target.pathname + (target.pathname.endsWith("/") ? "index.html" : "/index.html");
+  assert(fs.existsSync(local), "Missing prerendered AI navigation target: " + local);
+  if (fragment) assert(fs.readFileSync(local,"utf8").includes('id="'+fragment+'"'), "Missing public fragment: " + match[1]);
+  aiLinks++;
+}
+assert(aiLinks >= 10, "Expected public AI navigation routes");
+assert(!/\b(?:app|admin)\.chvostikovo\.sk\b/i.test(llms), "No private/admin routes");
+for (const path of ["/", "/en/dog-daycare-kosice/", "/psia-skolka-pre-steniatka/", "/en/puppy-daycare-kosice/"]) {
+  const entry = [...sitemap.matchAll(/<url>\s*<loc>(.*?)<\/loc>([\s\S]*?)<\/url>/g)].find(m=>m[1]==="https://chvostikovo.sk"+path);
+  assert(entry && /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/.test(entry[2]), "Verified content freshness missing: " + path);
+}
+console.log("[seo] PASS: public AI navigation index, existing canonical targets and freshness dates");
