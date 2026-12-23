@@ -612,14 +612,16 @@ try{
     await page.evaluate(()=>{window.__holdPassportRead=true;});
     assert.match(await card('infectious').innerText(),/Aktualizovať/,'D14 opens the existing upload flow');
     await card('infectious').click();
-    await upload.waitFor();
-    assert(await upload.isDisabled(),'write disabled until the server confirms the pilot');
-    assert(await dialog.getByText('Krok 1 z 2').isVisible());
+    await dialog.waitFor();
+    assert(await upload.isHidden(),'write controls remain hidden until the server confirms the pilot');
+    assert(await dialog.getByText('Krok 1 z 2').isHidden());
+    assert.match(await dialog.innerText(),/Načítavam údaje/);
     assert.doesNotMatch(await dialog.innerText(),/Načítavam doklad|Len fotografie:|Pri obnove pridajte/);
     assert.equal(await dialog.locator('.proof-placeholder').count(),0);
     assert(await dialog.locator('form > img').isHidden());
     await page.waitForFunction(()=>typeof window.__releasePassportRead==='function');
     await page.evaluate(()=>{window.__holdPassportRead=false;window.__releasePassportRead();});
+    await upload.waitFor();
     await page.waitForFunction(()=>!document.querySelector('#passportVaccineFile').matches(':disabled'));assert.doesNotMatch(await dialog.innerText(),/zatiaľ nie je priradený/);
     assert.match(await dialog.innerText(),/Infekčné ochorenia.*DHPPi.*nálepke.*L4.*Samostatná L4/s);
     assert(await dialog.locator('form > img').isHidden());
@@ -636,6 +638,22 @@ try{
       return a.width>=44&&a.height>=44&&Math.abs((a.left+a.right)-(b.left+b.right))<=2&&Math.abs((a.top+a.bottom)-(b.top+b.bottom))<=2;
     }),'close icon centered inside an accessible 44px control');
     assert.match(await dialog.innerText(),/Kotercový kašeľ/);
+    const swipeBox=await upload.boundingBox();
+    await page.mouse.move(swipeBox.x+12,swipeBox.y+swipeBox.height/2);
+    await page.mouse.down();await page.mouse.move(swipeBox.x+swipeBox.width*.46,swipeBox.y+swipeBox.height/2,{steps:5});await page.mouse.up();
+    assert.equal(await dialog.locator('form').evaluate(el=>el.noValidate),true);
+    assert(await dialog.getByText('Najprv vyberte fotografiu.').isHidden(),'partial swipe does not trigger validation');
+    await upload.evaluate(button=>{
+      const r=button.getBoundingClientRect(),y=r.top+r.height/2;
+      for(const [type,x] of [['pointerdown',r.left+10],['pointermove',r.left+r.width*.43],['pointercancel',r.left+r.width*.43]]){
+        button.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerType:'touch',pointerId:72,isPrimary:true,clientX:x,clientY:y}));
+      }
+      button.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:0}));
+    });
+    assert(await dialog.getByText('Najprv vyberte fotografiu.').isHidden(),'canceled touch gesture suppresses synthetic click without submitting');
+
+    await upload.press('Enter');
+    assert(await dialog.getByText('Najprv vyberte fotografiu.').isVisible(),'explicit activation validates inline without file picker');
     await selectPhoto();
     assert(await dialog.locator('.proof-choice').evaluate(el=>{
       const photo=el.querySelector('img').getBoundingClientRect(),badge=el.querySelector('button').getBoundingClientRect();

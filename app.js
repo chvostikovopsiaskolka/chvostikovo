@@ -85,8 +85,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v577';
-const APP_VERSION='2.0.250';
+const APP_BUILD='v578';
+const APP_VERSION='2.0.251';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -368,7 +368,7 @@ function authorizeOwnThumbsV474(data){
  media.activate(account,data?.dogs||[],state.storage===localStorage,(id)=>state.session?.user?.id===account&&(state.data?.dogs||[]).some(d=>String(d.id)===id&&identities.get(id)===dogPhotoIdentityV260(d)));
 }
 function dogPhotoIdentityV260(dog){return [state.session?.user?.id||'',dog?.id,dog?.photo_path||String(dog?.photo_url||'').split('?')[0],dog?.photo_updated_at||''].join('|')}
-function updateDogPhotoV260(root,dog,alt='Fotka psíka',{fullSize=false}={}){
+function updateDogPhotoV260(root,dog,alt='Fotka psíka',{fullSize=false,reuseDecoded=false}={}){
   if(!root)return;
   const key=dogPhotoIdentityV260(dog);
   if(root.dataset.dogPhotoV260!==key){
@@ -377,8 +377,12 @@ function updateDogPhotoV260(root,dog,alt='Fotka psíka',{fullSize=false}={}){
       const img=document.createElement('img');
       img.decoding='async';img.fetchPriority='high';img.alt=alt;
       const cached=window.ChvoCustomerOwnMediaV474?.source(dog);
-      const primary=fullSize?dog.photo_url:cached||dog.photo_url;
-      let fallback=fullSize?cached:dog.photo_url;
+      // A passport can start with the already-decoded authorized Overview photo.
+      // Keep that visible while upgrading to the full signed URL if necessary.
+      const reusable=reuseDecoded?[...document.querySelectorAll('#bookingDogProfile [data-dog-photo-v260]')].find(node=>node.dataset.dogPhotoV260===key&&node.querySelector('img')?.complete&&node.querySelector('img')?.naturalWidth>0)?.querySelector('img'):null;
+      const decodedSource=reusable?.currentSrc||reusable?.src;
+      const primary=fullSize?decodedSource||dog.photo_url:cached||dog.photo_url;
+      let fallback=fullSize?(decodedSource||cached):dog.photo_url;
       img.addEventListener('error',()=>{
         if(root.dataset.dogPhotoV260!==key||img.parentElement!==root)return;
         if(fallback&&fallback!==img.getAttribute('src')){
@@ -392,6 +396,13 @@ function updateDogPhotoV260(root,dog,alt='Fotka psíka',{fullSize=false}={}){
       root.append(img);
       img.src=primary;
       root.classList.remove('dog-photo-missing-v412');
+      if(fullSize&&decodedSource&&decodedSource!==dog.photo_url){
+        const full=new Image();full.referrerPolicy='no-referrer';full.src=dog.photo_url;
+        const authorized=()=>root.isConnected&&root.dataset.dogPhotoV260===key&&img.parentElement===root&&state.session?.user?.id&&
+          (state.data?.dogs||[]).some(candidate=>dogPhotoIdentityV260(candidate)===key&&candidate.photo_url===dog.photo_url);
+        const ready=typeof full.decode==='function'?full.decode():new Promise((resolve,reject)=>{full.onload=resolve;full.onerror=reject;});
+        ready.then(()=>{if(authorized())img.src=full.src;}).catch(()=>{});
+      }
     }else{
       root.textContent='🐾';
       root.classList.add('dog-photo-missing-v412');
@@ -3769,10 +3780,12 @@ function customerLegalDateTime(value){
     const activate=()=>confirm?confirm():submitPickerV37();
     // Horizontal drag belongs to booking, not the global back gesture.
     button.setAttribute('data-swipe-ignore','');
-    let gesture=null;
+    let gesture=null,suppressProofClick=false;
+    const proof=button.hasAttribute('data-passport-proof-swipe');
     const reset=()=>{gesture=null;button.style.removeProperty('--booking-swipe-x-v474');button.style.removeProperty('--booking-swipe-fill-v476');button.classList.remove('booking-swipe-drag-v474');};
     button.addEventListener('pointerdown',e=>{
       if(button.matches(':disabled')||(!confirm&&(submittingV37||checkingRenewalV157))||e.isPrimary===false||e.button!==0)return;
+      if(proof){suppressProofClick=true;e.preventDefault();}
       const rect=button.getBoundingClientRect(),handle=Number.parseFloat(getComputedStyle(button,'::before').width)||54;
       const travel=Math.max(0,rect.width-handle);
       if(!travel||e.clientX-rect.left>handle+14)return;
@@ -3793,7 +3806,8 @@ function customerLegalDateTime(value){
     });
     button.addEventListener('pointercancel',reset);button.addEventListener('lostpointercapture',reset);
     // Native keyboard / assistive-technology activation; older pointer-less browsers retain click.
-    button.addEventListener('click',e=>{e.preventDefault();if(e.detail===0||!window.PointerEvent)void activate();});
+    if(proof)button.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')suppressProofClick=false;});
+    button.addEventListener('click',e=>{e.preventDefault();if(proof&&suppressProofClick){suppressProofClick=false;return;}if(e.detail===0||!window.PointerEvent)void activate();});
   }
   window.bindPassportSwipe=(button,confirm)=>installBookingSwipeV474(button,confirm||(()=>button.form?.requestSubmit(button)));
   function bookingSubmitPresentationV474(button,count){

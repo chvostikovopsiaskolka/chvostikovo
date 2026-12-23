@@ -105,6 +105,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await tr('#designNearest').isVisible(),false);
  assert.equal(await bookPrompt.locator('img').count(),0);
  assert(await bookPrompt.locator('p').evaluate(p=>getComputedStyle(p).backgroundColor==='rgba(0, 0, 0, 0)'&&p.getBoundingClientRect().bottom<=p.nextElementSibling.getBoundingClientRect().top));
+ assert(await bookPrompt.evaluate(el=>parseFloat(getComputedStyle(el).marginBlockStart)>=12));
+ assert(await bookDog.evaluate(el=>getComputedStyle(el).backgroundColor==='rgb(184, 46, 127)'&&getComputedStyle(el).color==='rgb(255, 255, 255)'&&el.getBoundingClientRect().height>=44));
  if(process.env.PASSPORT_SCREENSHOTS)await page.screenshot({path:process.env.PASSPORT_SCREENSHOTS+'/'+engine.name()+'-'+width+'-'+dogs+'-overview.png'});
  assert.equal(await tr('#designNearest .design-booking-guidance-v442,#designNearest #bookingOverviewActionV485').count(),0);
  assert.match(await bookPrompt.locator('p').innerText(),/Prosíme o rezerváciu do nedele 13\.\s*12\. do 20:00/);
@@ -325,13 +327,14 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
          return {drawing:ink.backgroundImage.includes("fill='none'"),size:ink.width,turn:ink.transform,
            position:ink.position,pointer:ink.pointerEvents,back:ink.zIndex};
        });
-       const result={wallpaper:wallpaper.position,pattern:wallpaper.backgroundImage.includes('svg'),accents,scrollLayer:scrollPaws.content,
+       const raw=decodeURIComponent(wallpaper.backgroundImage);
+       const result={wallpaper:wallpaper.position,pattern:wallpaper.backgroundImage.includes('svg'),glyph:raw.includes('M8 25C9 21 12 17 16 17S23 21 25 25C28 32 23 35 19 32Q16 30 13 32C8 35 4 31 8 25Z')&&raw.includes('fill=\'none\''),pawCount:(raw.match(/<use /g)||[]).length,opacity:Number(wallpaper.opacity),accents,scrollLayer:scrollPaws.content,
          railPaws:getComputedStyle(rail,'::before').backgroundImage.includes('chvostikovo-paws'),
          rootPaint,safePaint:safe.backgroundColor,safeAnchor:safe.position,trayShadow:tray.boxShadow};
        if(!isIOS)html.classList.remove('customer-ios-v171');
        return result;
      });
-     assert(paint.wallpaper==='fixed'&&paint.pattern&&paint.scrollLayer==='none'&&!paint.railPaws&&
+     assert(paint.wallpaper==='fixed'&&paint.pattern&&paint.glyph&&paint.pawCount>=14&&paint.opacity<=.25&&paint.scrollLayer==='none'&&!paint.railPaws&&
        paint.accents.every(a=>!a.drawing)&&
        paint.rootPaint==='rgb(225, 201, 230)'&&paint.safePaint===paint.rootPaint&&
        paint.safeAnchor==='fixed'&&paint.trayShadow.includes('13px'),JSON.stringify(paint));
@@ -368,7 +371,11 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
        const h=bounds('h2'),b=bounds('.design-validity'),m=bounds('.design-pass-meter-v452'),p=bounds('.design-paws');
        const usage=e.querySelector('.design-ticket-usage'),u=bounds('.design-ticket-usage p');
        const date=bounds('.validity-date-v503'),remaining=bounds('.validity-left-v503'),panel=e.getBoundingClientRect();
-       return {top:h.right<=b.left+1&&b.top>h.top&&b.top-h.top<8,order:b.bottom<=m.top+1&&m.bottom<=p.top+1,
+       const labels=[e.querySelector('.validity-date-v503'),e.querySelector('.validity-left-v503')];
+       const transparent=labels.every(node=>getComputedStyle(node).backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(node).borderTopWidth==='0px')&&
+        getComputedStyle(labels[0]).fontSize===getComputedStyle(labels[1]).fontSize&&getComputedStyle(labels[0]).fontWeight===getComputedStyle(labels[1]).fontWeight;
+
+       return {transparent,top:h.right<=b.left+1&&b.top>h.top&&b.top-h.top<8,order:b.bottom<=m.top+1&&m.bottom<=p.top+1,
          validityFits:[date,remaining].every(text=>text.left>=h.right-1&&text.right<=panel.right-4),
          usageDocked:Math.abs(u.right-p.right)<4&&p.bottom<=u.top+1,
          usageClipped:getComputedStyle(usage).position==='absolute'&&getComputedStyle(usage).clipPath!=='none',
@@ -376,7 +383,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
          rule:getComputedStyle(e).maskImage,shadow:getComputedStyle(e).boxShadow,
          sideDecor:getComputedStyle(e,'::after').display,divider:getComputedStyle(e.querySelector('.design-paws'),'::before').backgroundColor};
      });
-     assert(passGeometry.top&&passGeometry.order&&passGeometry.validityFits&&passGeometry.rule==='none'&&passGeometry.sideDecor==='none'&&passGeometry.divider==='rgba(120, 58, 92, 0.18)'&&passGeometry.shadow!=='none',JSON.stringify(passGeometry));
+     assert(passGeometry.transparent&&passGeometry.top&&passGeometry.order&&passGeometry.validityFits&&passGeometry.rule==='none'&&passGeometry.sideDecor==='none'&&passGeometry.divider==='rgba(120, 58, 92, 0.18)'&&passGeometry.shadow!=='none',JSON.stringify(passGeometry));
      if(count===20){
        assert(passGeometry.usageClipped&&passGeometry.tracks===3&&passGeometry.pawsFit,JSON.stringify(passGeometry));
        assert.match(await tr('#designTicket .design-ticket-usage').ariaSnapshot(),/Použité.*3 z 20 vstupov/s);
@@ -1758,6 +1765,9 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.keyboard.press('Tab');
  await page.keyboard.press('Tab');
  assert(await owner.locator('#passportOwnerForm [name=full_name]').evaluate(el=>el===document.activeElement));
+ assert(await page.evaluate(()=>{const html=document.documentElement;
+   return getComputedStyle(html).backgroundColor==='rgb(225, 201, 230)'&&getComputedStyle(html,'::after').backgroundColor==='rgb(225, 201, 230)'&&document.querySelector('meta[name=theme-color]').content==='#e1c9e6';
+ }),'passport keeps the same light status-bar surface as Overview');
  assert.equal(await owner.getByRole('textbox',{name:'Medzinárodná telefónna predvoľba'}).inputValue(),'+421');
  await owner.locator('#passportOwnerForm [name=full_name]').fill('Neuložené meno');
  await ownerCancel.tap();
