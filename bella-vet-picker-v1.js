@@ -1,9 +1,9 @@
-import clinics from './bella-vet-catalogue-v1.js';
+import clinics,{matchClinicContact} from './bella-vet-catalogue-v1.js';
 
 const normalize=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const index=clinics.map(c=>normalize([c.name,c.alias,c.address].join(' ')));
 
-export function openVet({contact,tr,passportPhoneControl,current,opener,save}){
+export function openVet({contact,tr,passportPhoneControl,current,opener,save,onClose}){
   const dialog=document.createElement('dialog');
   dialog.id='bellaVetDialog';
   dialog.setAttribute('role','dialog');
@@ -14,6 +14,14 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save}){
       <button type="button" id="bellaVetClose" aria-label="${tr('Zavrieť','Close')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
     </header>
     <div class="vet-body">
+        <div class="vet-map" data-swipe-ignore>
+          <div class="vet-canvas"></div>
+          <span class="vet-map-loading">${tr('Načítavam mapu…','Loading map…')}</span>
+          <span class="vet-credit">© Protomaps · © OpenStreetMap contributors</span>
+        </div>
+      <div class="vet-panel" data-expanded="false">
+        <button type="button" class="vet-panel-handle" aria-controls="vetResults" aria-expanded="false" aria-label="${tr('Rozbaliť výsledky','Expand results')}" data-swipe-ignore><span aria-hidden="true"></span></button>
+
       <label for="vetSearch" hidden>${tr('Názov ambulancie','Clinic name')}</label>
       <div class="vet-query">
         <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15.2 15.2 5.3 5.3"/></svg>
@@ -30,10 +38,6 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save}){
       <div class="vet-browse">
         <div id="vetCount" aria-live="polite" aria-atomic="true"></div>
         <div class="vet-results" id="vetResults" role="listbox" aria-label="${tr('Ambulancie','Clinics')}"></div>
-        <div class="vet-map" data-swipe-ignore hidden>
-          <div class="vet-canvas"></div>
-          <span class="vet-credit">© Protomaps · © OpenStreetMap contributors</span>
-        </div>
         <section class="vet-choice" hidden>
           <strong id="vetChosen"></strong><span id="vetStreet"></span><span id="vetTel"></span>
           <button type="button" class="vet-primary" aria-describedby="vetChosen vetStreet vetTel">${tr('Pridať ako môjho veterinára','Add as my vet')}</button>
@@ -41,20 +45,41 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save}){
       </div>
       <div role="status"></div>
       <button type="button" class="vet-manual"></button>
+      </div>
     </div>`;
   const el=sel=>dialog.querySelector(sel);
   const close=el('#bellaVetClose'),search=el('#vetSearch'),manual=el('.vet-manual');
   const results=el('.vet-results'),choice=el('.vet-choice'),browse=el('.vet-browse');
   const count=el('#vetCount');
   const status=el('[role=status]'),form=el('form'),address=el('#vetAddress'),number=el('#vetNumber');
-  const phone=passportPhoneControl(number,tr),mapBox=el('.vet-map');
+  const phone=passportPhoneControl(number,tr),mapBox=el('.vet-map'),panel=el('.vet-panel'),handle=el('.vet-panel-handle');
   // A manually saved contact is never placed by name alone.
-  const matches=clinics.filter(c=>c.name===contact?.name&&c.address===contact.address&&c.phone===contact.phone);
-  const initial=matches.length===1?matches[0]:null;
+
+  const initial=matchClinicContact(contact);
   const saved=initial||(contact&&{name:contact.name,address:contact.address,phone:contact.phone});
   let selected,items=clinics,busy=false,map,focusAfter=opener,active=-1;
   const alive=()=>dialog.open&&current();
   const controller=new AbortController();
+  let dragged=false,dragStart=null,mapWasVisible=true;
+  const setExpanded=value=>{
+    panel.dataset.expanded=String(value);
+    handle.setAttribute('aria-expanded',String(value));
+    handle.setAttribute('aria-label',value?tr('Zmenšiť výsledky','Collapse results'):tr('Rozbaliť výsledky','Expand results'));
+  };
+  handle.onpointerdown=event=>{
+    if(event.button!==0&&event.pointerType==='mouse')return;
+    dragStart=event.clientY;dragged=false;
+    try{handle.setPointerCapture(event.pointerId);}catch(_){}
+  };
+  handle.onpointerup=event=>{
+    if(dragStart===null)return;
+    const dy=event.clientY-dragStart;dragStart=null;
+    if(Math.abs(dy)>22){dragged=true;setExpanded(dy<0);}
+  };
+  handle.onpointercancel=()=>{dragStart=null;dragged=false;};
+  handle.onkeydown=()=>{dragged=false;};
+  handle.onclick=()=>{if(dragged){dragged=false;return;}setExpanded(panel.dataset.expanded!=='true');};
+
   function label(){
     if(!form.hidden)manual.textContent=tr('Späť na vyhľadávanie','Back to search');
     else manual.textContent=items.length?tr('Nenašli ste ambulanciu? Zadať ručne','Clinic missing? Add manually'):tr('Zadať ručne','Add manually');
@@ -73,6 +98,7 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save}){
   function expand(open){
     open=!!open&&!!normalize(search.value);
     results.hidden=count.hidden=!open;
+    setExpanded(open);
     search.setAttribute('aria-expanded',String(open));
     if(!open)highlight(-1);
   }
@@ -116,10 +142,11 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save}){
   }
   let query;
   function mode(edit){
-    if(edit&&form.hidden&&dialog.open)query=search.value;
+    if(edit&&form.hidden&&dialog.open){query=search.value;mapWasVisible=!mapBox.hidden;}
+    if(edit){mapBox.hidden=true;handle.hidden=true;}else{handle.hidden=false;if(query!==undefined)mapBox.hidden=!mapWasVisible;}
     form.hidden=!edit;browse.hidden=edit;
     if(edit)el('.vet-actions').prepend(manual);
-    else el('.vet-body').append(manual);
+    else panel.append(manual);
     search.type=edit?'text':'search';
     el('label[for=vetSearch]').hidden=!edit;
     el('.vet-query svg').toggleAttribute('hidden',edit);
@@ -212,7 +239,7 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save}){
   dialog.oncancel=event=>{if(busy)event.preventDefault();};
   dialog.onclose=()=>{
     controller.abort();map?.destroy();dialog.remove();
-    if(current())focusAfter?.focus({preventScroll:true});
+    if(current()){focusAfter?.focus({preventScroll:true});onClose?.();}
   };
   document.body.append(dialog);
   mode(false);

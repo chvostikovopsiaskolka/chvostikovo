@@ -233,6 +233,17 @@ try{
   const firstRange=new Promise(resolve=>{requested=resolve;});
   const hold=new Promise(resolve=>{release=resolve;});
   const {page,context,errors}=await fixture(browser,2,width,engine.name(),'',{beforeNavigate:async page=>{
+    // No browser location detection or permission query belongs to the pilot map.
+    await page.addInitScript(()=>{
+      window.__geoCalls=0;
+      const fail=()=>{window.__geoCalls++;throw new Error('Location access is not part of this fixture');};
+      if(navigator.geolocation)Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition:fail,watchPosition:fail,clearWatch:fail}});
+      if(navigator.permissions?.query){
+        const original=navigator.permissions.query.bind(navigator.permissions);
+        navigator.permissions.query=entry=>entry?.name==='geolocation'?fail():original(entry);
+      }
+    });
+
     await page.route('https://inbox.fixture/',route=>route.fulfill({
       body:fs.readFileSync('index.html'),contentType:'text/html',
       headers:{'Content-Security-Policy':require('../vercel.json').headers.find(h=>h.source==='/').headers.find(h=>h.key==='Content-Security-Policy').value}
@@ -316,6 +327,19 @@ try{
       const height=await picker.evaluate(d=>d.offsetHeight);
       await search.fill('a');
       assert.equal(await picker.evaluate(d=>d.offsetHeight),height);
+      assert(await picker.evaluate(d=>{
+        const map=d.querySelector('.vet-map'),q=d.querySelector('.vet-query'),list=d.querySelector('.vet-results');
+        const a=map.getBoundingClientRect(),b=q.getBoundingClientRect(),c=list.getBoundingClientRect();
+        return a.height>0&&a.bottom<=b.top+1&&b.bottom<=c.top+1;
+      }),'map remains above search and list in the fixed dialog');
+      const handle=picker.locator('.vet-panel-handle');
+      assert(await handle.evaluate(b=>b.offsetWidth>=44&&b.offsetHeight>=44&&b.getAttribute('aria-expanded')==='true'));
+      await handle.click();
+      assert.equal(await handle.getAttribute('aria-expanded'),'false');
+      await handle.click();
+      assert.equal(await handle.getAttribute('aria-expanded'),'true');
+      assert.equal(await picker.evaluate(d=>d.offsetHeight),height,'sliding panel changes only the interior map/list split');
+
       const combo=picker.getByRole('combobox',{name:'Hľadať ambulanciu alebo obec'});
       const list=picker.getByRole('listbox',{name:'Ambulancie'}),count=picker.locator('#vetCount');
       const selectedOption=list.getByRole('option',{selected:true});
@@ -414,7 +438,7 @@ try{
             let roads=0,water=0;
             for(let i=0;i<data.length;i+=4){
               const r=data[i],g=data[i+1],b=data[i+2];
-              if(r>=250&&g>=250&&b>=250||r>=250&&g>=195&&g<220&&b<155)roads++;
+              if([[245,194,126],[252,224,169],[255,245,220],[255,255,255]].some(c=>Math.abs(r-c[0])<=4&&Math.abs(g-c[1])<=4&&Math.abs(b-c[2])<=4))roads++;
               if(b>r+35&&g>r+25)water++;
             }
             resolve({png:canvas.toDataURL(),roads,water:water/(canvas.width*canvas.height),zoom:map.getZoom()});
@@ -450,21 +474,44 @@ try{
             await new Promise(done=>{m.once('idle',done);m.jumpTo({center,zoom});m.triggerRepaint();});
             return m.queryRenderedFeatures();
           };
+          const districts=await frame([21.258,48.7205],13);
           const center=await frame([21.258,48.7205],15);
           const station=await frame([21.2695,48.7228],16);
           const river=await frame([21.275,48.7127],15);
-          return [center.some(f=>f.layer.id==='street-names'&&f.properties.name),
-            center.every(f=>f.layer.id!=='waterways'||!(f.properties.layer<0)),
-            station.some(f=>f.layer.id==='rail'),station.every(f=>f.properties.kind!=='rail'||f.layer.id==='rail'),
-            m.getPaintProperty('rail','line-opacity'),river.some(f=>f.properties.name==='Hornád'),
-            !!m.getStyle().glyphs,performance.getEntriesByType('resource').some(r=>/glyph|\.pbf/.test(r.name))];
+          return {
+            district:districts.some(f=>f.layer.id==='district-names'&&f.properties.name),
+            majorStreet:districts.some(f=>f.layer.id==='street-names'&&f.properties.name)||center.some(f=>f.layer.id==='street-names'&&f.properties.name),
+            localStreet:center.some(f=>f.layer.id==='local-street-names'&&f.properties.name),
+            noUnderground:center.every(f=>f.layer.id!=='waterways'||!(f.properties.layer<0)&&!['yes','true','culvert'].includes(String(f.properties.tunnel))),
+            mainRail:station.some(f=>f.layer.id==='rail'),
+            exclusiveRail:station.every(f=>f.properties.kind!=='rail'||['rail','rail-aux'].includes(f.layer.id)),
+            mainOpacity:m.getPaintProperty('rail','line-opacity'),
+            auxOpacity:m.getPaintProperty('rail-aux','line-opacity'),
+            railWidth:m.getPaintProperty('rail','line-width'),
+            river:river.some(f=>f.properties.name==='Hornád'),
+            glyphs:!!m.getStyle().glyphs,
+            externalGlyphs:performance.getEntriesByType('resource').some(r=>/glyph|\.pbf/.test(r.name))
+          };
         });
-        assert.deepEqual(layers,[true,true,true,true,.2,true,false,false]);
+        assert(layers.district&&layers.majorStreet&&layers.localStreet&&layers.noUnderground&&layers.mainRail&&layers.exclusiveRail&&layers.river&&!layers.glyphs&&!layers.externalGlyphs,JSON.stringify(layers));
+        assert.deepEqual(layers.mainOpacity,['interpolate',['linear'],['zoom'],10.75,0,12,.2,17,.2]);
+        assert.deepEqual(layers.auxOpacity,['interpolate',['linear'],['zoom'],13.5,0,15,.11,17,.14]);
+        assert.deepEqual(layers.railWidth,['interpolate',['linear'],['zoom'],11,.42,14,.62,17,.83]);
+        for(const [label,center,zoom] of [['rail-entry',[21.2695,48.7228],11],['district-labels',[21.258,48.7205],13],['city-streets',[21.258,48.7205],15],['rail-yard',[21.2695,48.7228],16],['furca-streets',[21.278646,48.741196],17]]){
+          await page.evaluate(({center,zoom})=>new Promise(done=>{const m=window.__fixtureVetMap;m.once('idle',done);m.jumpTo({center,zoom});m.triggerRepaint();}),{center,zoom});
+          await shot(label);await verifyFrame(label);
+        }
         await page.setViewportSize({width:844,height:390});
         await picker.locator('.vet-zoom button').last().click();
         assert(await picker.evaluate(d=>d.scrollWidth<=d.clientWidth&&d.offsetHeight<=innerHeight));
         await page.setViewportSize({width,height:844});
       }else console.log('No WebGL2 in this engine — exercising list fallback');
+      await search.fill('vet');
+      assert(await picker.locator('.vet-results button').count()>1);
+      const manualAction=picker.locator('.vet-manual');
+      assert(await manualAction.evaluate(b=>{const r=b.getBoundingClientRect(),d=b.closest('dialog').getBoundingClientRect();return r.height>=44&&r.bottom<=d.bottom+1;}),'manual entry stays available below the scrolling result list');
+      if(webgl)await picker.locator('.vet-map[data-settled]').waitFor({timeout:12000});
+      await shot('search-live');
       await search.fill('mvet');
       await picker.locator('.vet-results button').click();
       await picker.getByText('+421556710785').waitFor();
@@ -499,6 +546,16 @@ try{
       await picker.getByRole('button',{name:'Pridať ako môjho veterinára'}).click();
       await vet.locator('a[href="tel:+421556710785"]').waitFor();
       assert.equal(await vet.locator('a').innerText(),'Zavolať na recepciu');
+      if(webgl){
+        const mini=vet.locator('.vet-mini-map[data-loaded]');
+        await mini.waitFor({timeout:14000});
+        assert.equal(await mini.locator('.vet-pin[aria-pressed=true]').count(),1);
+        assert(await mini.evaluate(box=>box.getBoundingClientRect().bottom<=box.nextElementSibling.getBoundingClientRect().top+1));
+        assert.equal(await mini.locator('.vet-zoom').count(),0,'compact selected map has no duplicate zoom controls');
+        assert(await mini.locator('.vet-pin').evaluate(pin=>{const c=getComputedStyle(pin);return c.backgroundColor==='rgba(0, 0, 0, 0)'&&c.borderTopWidth==='0px';}),'compact map pin is the same clean red cross without button frame');
+        await shot('selected-mini-map');
+      }
+
       assert.equal(await vet.innerText().then(s=>s.includes('+421')),false);
       await shot('saved');
       const edit=vet.getByRole('button',{name:'Upraviť veterinára'});
@@ -510,6 +567,17 @@ try{
       if(webgl)await picker.locator('.vet-map[data-loaded] .vet-pin[aria-pressed=true]').waitFor();
       await shot('selected');
       await change.click();
+      await search.fill('SiVet');
+      await picker.locator('.vet-results button').click();
+      assert.equal(await picker.locator('.vet-results .vet-opening-hours').count(),0,'search results contain no hours');
+      await picker.locator('.vet-choice .vet-primary').click();
+      await vet.locator('a[href="tel:+421949253323"]').waitFor();
+      const verified=vet.locator('.vet-opening-hours');
+      await verified.locator('.vet-hours-row').first().waitFor();
+      assert.equal(await verified.locator('.vet-hours-row').count(),4);
+      assert.match(await verified.innerText(),/13:00\u201319:00/);
+      assert.match(await verified.innerText(),/23\.12\.2026/);
+      await edit.click();await change.waitFor();await change.click();
       await picker.locator('.vet-manual').click();
       assert.equal(await search.getAttribute('role'),null);
       assert.equal(await search.getAttribute('aria-controls'),null);
@@ -529,6 +597,10 @@ try{
       await shot('manual');
       await confirm.click();
       await vet.locator('a[href="tel:+442079460958"]').waitFor();
+      assert(await vet.locator('.vet-mini-map').isHidden(),'an unmatched manual clinic has no invented pin or mini map');
+      await vet.locator('.vet-opening-hours small').waitFor();
+      assert.equal(await vet.locator('.vet-hours-row').count(),0,'manual contact never inherits another clinic hours');
+      assert.equal(await page.evaluate(()=>window.__geoCalls),0,'map search and selected preview never request location');
       const editManual=async()=>{
         await edit.click();await change.waitFor();
         assert.equal(await picker.locator('#vetChosen').innerText(),'Izolovaná skúšobná ambulancia');
