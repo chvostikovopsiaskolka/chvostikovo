@@ -1,10 +1,10 @@
 {
   "version": 1,
   "base": "e96436d06b786cc9c20124a12e6018019981dda1",
-  "fingerprint": "0b8464efef243d8ec6e318b43b367f4c85e22b926e39731a45bb77bd5b95a24d",
+  "fingerprint": "d9195d7bfde8f0cb6ed750f571cf4766c4456a1ee2b95b1584f33d59bda6b4ab",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "CHV-PWA / CHV-VACCINES APP-01 / QA-SCOPE-01: shared customer shell, health data, auth, Edge, database, notifications and CI change require full fail-closed suite. Unchanged historical assertions preserved from verified v579; five updated/new test files reviewed and targeted local tests passed. Exact candidate full CI required before LIVE.",
+  "scopeEvidence": "CHV-PWA / CHV-VACCINES APP-01 / QA-SCOPE-01: shared customer shell, health data, auth, Edge, database, notifications and CI change require full fail-closed suite. Unchanged historical assertions preserved from verified v579; five updated/new test files reviewed and targeted local tests passed. Exact candidate full CI required before LIVE. Exact deployed admin-push v49 reconciled; verified full live-to-candidate diff is only nine appointment lines and previously-live admin badge code retained. Assembled dispatch/Edge/PGlite rerun passed on reconciled candidate.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -13,7 +13,7 @@
     "applied": [
       {
         "reference": "QA-SCOPE-01 / APP-01",
-        "decision": "CHV-PWA / CHV-VACCINES APP-01 / QA-SCOPE-01: shared customer shell, health data, auth, Edge, database, notifications and CI change require full fail-closed suite. Unchanged historical assertions preserved from verified v579; five updated/new test files reviewed and targeted local tests passed. Exact candidate full CI required before LIVE."
+        "decision": "CHV-PWA / CHV-VACCINES APP-01 / QA-SCOPE-01: shared customer shell, health data, auth, Edge, database, notifications and CI change require full fail-closed suite. Unchanged historical assertions preserved from verified v579; five updated/new test files reviewed and targeted local tests passed. Exact candidate full CI required before LIVE. Exact deployed admin-push v49 reconciled; verified full live-to-candidate diff is only nine appointment lines and previously-live admin badge code retained. Assembled dispatch/Edge/PGlite rerun passed on reconciled candidate."
       }
     ]
   },
@@ -396,7 +396,7 @@
       "status": "updated",
       "approvedContract": "Marek-approved Bella-only veterinary appointment and reminder pilot; no third-party reservation, approved migration/Edge/cron scope; existing security and booking protections preserved.",
       "securityPreserved": true,
-      "evidence": "Existing route scenarios unchanged; added exact current-event, disabled/generic reminder route checks; isolated assembled dispatcher passed."
+      "evidence": "Existing route scenarios unchanged; added exact current-event, disabled/generic reminder route checks; isolated assembled dispatcher passed. Rerun after exact live admin-push v49 source reconciliation: existing admin route behavior preserved and narrow appointment dispatch passed."
     },
     {
       "path": "tests/customer-read-recovery-v367.cjs",
