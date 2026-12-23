@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {selectVetPrompt} from '../bella-vet-prompt-v1.mjs';
+const e=(key,until,days,submitted=false)=>({key,until,meter:{days},submitted});
+const entries=[e('rabies','2027-01-15',23),e('infectious','2027-01-01',9),e('lepto_l4','2027-02-01',40),e('kennel_cough','2026-12-22',-1)];
+assert.equal(selectVetPrompt(entries,'2026-12-23',()=>false).key,'infectious');
+assert.equal(selectVetPrompt(entries,'2026-12-23',k=>k==='infectious').key,'rabies');
+assert.equal(selectVetPrompt([e('rabies','2027-01-15',7)],'2027-01-08',(_k,_u,stage)=>stage===30).stage,7);
+assert.equal(selectVetPrompt([e('rabies','2027-01-15',7)],'2027-01-08',()=>true),null);
+assert.equal(selectVetPrompt([e('rabies','2027-02-30',1),e('infection','2027-01-01',9,true),e('kennel','2026-12-22',-1),e('none','foo',1)],'2026-12-23',()=>false),null);
+assert.equal(selectVetPrompt([e('rabies','2027-01-22',30)],'2026-12-23',()=>false).stage,30);
+assert.equal(selectVetPrompt([e('rabies','2027-01-23',31)],'2026-12-23',()=>false),null);
+console.log('PASS vet prompt policy valid dates, thresholds 30/7, dedupe, pending/expired exclusion');

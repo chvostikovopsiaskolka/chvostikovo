@@ -94,6 +94,8 @@ function customerNotificationUrlV363(record: Json): string {
   const suffix = "&recipient=" + encodeURIComponent(recipient);
   if (type === "staff_message_customer" && record.entity_type === "conversation")
     return "/?open=messages&conversation=" + id + suffix;
+  if (['vet_appointment_before','vet_appointment_vaccination'].includes(type) && record.entity_type === 'dog')
+    return '/?open=vet-appointment&dog=' + id + '&section=' + (type === 'vet_appointment_vaccination' ? 'vaccines' : 'vet') + suffix;
   if (type === "announcement_push" && record.entity_type === "announcement")
     return "/?open=announcement&announcement=" + id + suffix;
   return "/";
@@ -353,6 +355,13 @@ async function messageForWebhook(body: Json) {
   }
 
   if (table === "portal_notifications") {
+    if (["vet_appointment_before","vet_appointment_vaccination"].includes(String(record.notification_type))) {
+      if (Deno.env.get("PASSPORT_VET_APPOINTMENT_REMINDERS_ENABLED") !== "true" || body.type!=="INSERT" || record.entity_type!=="dog") return null;
+      try {
+        const allowed=await rest("rpc/portal_vet_appointment_push_current_v1",{method:"POST",body:JSON.stringify({p_user_id:record.recipient_user_id,p_dog_id:record.entity_id,p_event_key:record.event_key})});
+        if(allowed!==true)return null;
+      }catch{return null;}
+    }
     const isAdminMessage = ["customer_message_admin", "taxi_cancelled_admin", "app_diagnostics_admin"].includes(String(record.notification_type));
     const isCustomerMessage = record.notification_type === "staff_message_customer";
     const notificationBody = isCustomerMessage ? customerMessagePreviewV364(record.body) : String(record.push_body || record.body || "Máte nové upozornenie.");
@@ -436,7 +445,8 @@ async function dispatchAdminDailySummary(body: Json) {
     tag: `admin-daily-summary-${day}`,
   };
 
-  const subscriptions = await rest("admin_push_subscriptions?active=eq.true&select=id,endpoint,p256dh,auth");
+  const subscriptions = await rest("admin_push_subscriptions?active=eq.true&select=id,user_id,endpoint,p256dh,auth");
+  const adminBadge=await adminBadgeForExistingPush(Array.isArray(subscriptions)?subscriptions:[]);
   let sent = 0;
   let removed = 0;
   const payload = JSON.stringify({
@@ -450,7 +460,7 @@ async function dispatchAdminDailySummary(body: Json) {
       await webpush.sendNotification({
         endpoint: row.endpoint,
         keys: { p256dh: row.p256dh, auth: row.auth },
-      }, payload, { TTL: 21600, urgency: "normal" });
+      }, adminBadge?.users.has(String(row.user_id)) ? JSON.stringify({...JSON.parse(payload),...adminBadge.badge}) : payload, { TTL: 21600, urgency: "normal" });
       sent += 1;
     } catch (error) {
       const status = Number((error as { statusCode?: number }).statusCode || 0);
@@ -558,6 +568,49 @@ async function customerUnreadBadgeCountV186(userId: string) {
   return messages.length + currentNotices.length;
 }
 
+
+type AdminBadge = { badgeCount: number; badgeComputedAt: string };
+async function adminBadgeRows(path: string, signal?:AbortSignal): Promise<Array<Json>> {
+  const size=250, results: Array<Json>=[];
+  for(let offset=0;offset<5000;offset+=size){
+    const rows=await rest(path+'&limit='+size+'&offset='+offset,{signal});
+    if(!Array.isArray(rows))throw new Error('Invalid admin badge query response');
+    results.push(...rows);
+    if(rows.length<size)return results;
+  }
+  throw new Error('Admin badge query exceeded safety bound');
+}
+function adminPendingBookingGroups(rows:Array<Json>):number {
+  const units=new Map<string,{kind:string;account:string;dogs:Set<number>}>();
+  for(const row of rows){
+    if(row.status!=='pending'&&row.taxi_change_status!=='pending')continue;
+    const kind=row.taxi_change_status==='pending'?'taxi':'booking';
+    const dog=row.dog as Json|undefined, owner=dog?.owner_id;
+    const account=row.user_id?String(row.user_id)+':'+(owner?String(owner):'account'):'dog:'+row.dog_id;
+    const key=JSON.stringify([kind,account,row.reservation_date,kind==='taxi'?row.id:'']);
+    if(!units.has(key))units.set(key,{kind,account,dogs:new Set<number>()});
+    units.get(key)!.dogs.add(Number(row.dog_id));
+  }
+  return new Set([...units.values()].map(({kind,account,dogs})=>JSON.stringify([kind,account,kind==='taxi'?[...dogs].sort((a,b)=>a-b):[]]))).size;
+}
+async function adminBadgeSnapshot(signal=AbortSignal.timeout(3000)): Promise<AdminBadge> {
+  const badgeComputedAt=new Date().toISOString();
+  const [unread,bookings,vaccines]=await Promise.all([
+    adminBadgeRows('portal_messages?sender_role=eq.customer&read_at=is.null&select=id&order=id.asc',signal),
+    adminBadgeRows('customer_booking_requests?or=(status.eq.pending,taxi_change_status.eq.pending)&select=id,user_id,dog_id,reservation_date,status,taxi_change_status,dog:dogs!customer_booking_requests_dog_id_fkey(owner_id)&order=id.asc',signal),
+    adminBadgeRows('portal_vaccination_review_events_v234?review_status=eq.pending&select=id,dog:dogs!inner(id)&order=id.asc',signal)
+  ]);
+  return {badgeCount:unread.length+adminPendingBookingGroups(bookings)+Math.min(vaccines.length,50),badgeComputedAt};
+}
+async function adminBadgeForExistingPush(rows:Array<Json>):Promise<{badge:AdminBadge;users:Set<string>}|null>{
+  if(!rows.length)return null;
+  try {
+    const signal=AbortSignal.timeout(1500);
+    const [badge,staff]=await Promise.all([adminBadgeSnapshot(signal),adminBadgeRows('staff?active=eq.true&select=user_id&order=user_id.asc',signal)]);
+    return {badge,users:new Set(staff.map(row=>String(row.user_id)))};
+  }catch(_){console.error('Admin badge count unavailable');return null;}
+}
+
 async function dispatch(body: Json) {
   const message = await messageForWebhook(body);
   if (!message) return { sent: 0, removed: 0, ignored: true };
@@ -565,7 +618,7 @@ async function dispatch(body: Json) {
   if (customer && !message.recipientUserId) return { sent: 0, removed: 0, ignored: true };
   const subscriptionTable = customer ? "portal_push_subscriptions" : "admin_push_subscriptions";
   const userFilter = message.recipientUserId ? `&user_id=eq.${encodeURIComponent(message.recipientUserId)}` : "";
-  const rows = await rest(`${subscriptionTable}?active=eq.true${userFilter}&select=id,endpoint,p256dh,auth`);
+  const rows = await rest(`${subscriptionTable}?active=eq.true${userFilter}&select=id,user_id,endpoint,p256dh,auth`);
   let sent = 0;
   let removed = 0;
   let badgeCount: number | null = null;
@@ -573,6 +626,7 @@ async function dispatch(body: Json) {
     try { badgeCount = await customerUnreadBadgeCountV186(String(message.recipientUserId)); }
     catch(error) { console.error('Customer unread badge query failed',error instanceof Error ? error.message : String(error)); }
   }
+  const adminBadge=customer?null:await adminBadgeForExistingPush(Array.isArray(rows)?rows:[]);
   const payload = JSON.stringify({
     ...message,
     ...(badgeCount === null ? {} : { badgeCount, badgeComputedAt: new Date().toISOString() }),
@@ -585,7 +639,7 @@ async function dispatch(body: Json) {
       await webpush.sendNotification({
         endpoint: row.endpoint,
         keys: { p256dh: row.p256dh, auth: row.auth },
-      }, payload, { TTL: 86400, urgency: "high" });
+      }, adminBadge?.users.has(String(row.user_id)) ? JSON.stringify({...JSON.parse(payload),...adminBadge.badge}) : payload, { TTL: 86400, urgency: "high" });
       sent += 1;
     } catch (error) {
       const status = Number((error as { statusCode?: number }).statusCode || 0);
@@ -622,6 +676,7 @@ Deno.serve(async (req: Request) => {
     if(audience==='customer'){const denied=await securityAccessV336(req,SUPABASE_URL,SERVICE_KEY,CORS);if(denied)return denied;const limited=await securityLimitV336(req,'push_user',userId,SUPABASE_URL,SERVICE_KEY,CORS);if(limited)return limited;}
     const subscriptionTable = audience === "customer" ? "portal_push_subscriptions" : "admin_push_subscriptions";
     const action = String(body.action || "subscribe");
+    if(action==="admin_badge_snapshot")return audience==="admin" ? response(await adminBadgeSnapshot()) : response({error:"Not allowed"},403);
     if (action === "unsubscribe") {
       const endpoint = String(body.endpoint || "");
       if (endpoint) {

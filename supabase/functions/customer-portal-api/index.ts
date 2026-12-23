@@ -568,7 +568,7 @@ async function customerBootstrap(user: Json, token: string) {
   return {
     profile,
     dogs,
-    ...(passportDogId ? {passport_vaccine_pilot_dog_id:passportDogId,passport_classmates_and_name:true} : {}),
+    ...(passportDogId ? {passport_vaccine_pilot_dog_id:passportDogId,passport_classmates_and_name:true,passport_vet_appointment_pilot:Deno.env.get('PASSPORT_VET_APPOINTMENT_PILOT_ENABLED') === 'true'} : {}),
     submissions,
     requests,
     shared_passes_enabled: sharedInfo.enabled === true,
@@ -912,6 +912,39 @@ async function passportExtrasPilot(user: Json, payload: Json, action: string) {
   }
 }
 
+// Bella-only private appointment; no booking/reservation, no direct clinic communication.
+async function passportVetAppointment(user: Json, payload: Json, action: string) {
+  const dogId=payload.dog_id;
+  if (Deno.env.get('PASSPORT_VET_APPOINTMENT_PILOT_ENABLED')!=='true' || !await authorizedPassportDog(user,dogId))
+    return fail('Termín nie je dostupný.',403);
+  const writes=Deno.env.get('PASSPORT_VET_APPOINTMENT_PILOT_WRITES_ENABLED')==='true';
+  const reminders=Deno.env.get('PASSPORT_VET_APPOINTMENT_REMINDERS_ENABLED')==='true';
+  const scope={p_user_id:String(user.id),p_dog_id:dogId};
+  let input:Json={...scope,p_action:'get'};
+  if (action!=='get_passport_vet_appointment_pilot') {
+    if(!writes)return fail('Ukladanie termínov je pozastavené.',403);
+    const {appointment_id,expected_revision}=payload;
+    if(typeof appointment_id!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(appointment_id)||
+       !Number.isSafeInteger(expected_revision)||Number(expected_revision)<0)return fail('Skontrolujte údaje termínu.');
+    input={...scope,p_action:action==='cancel_passport_vet_appointment_pilot'?'cancel':'save',p_appointment_id:appointment_id,p_expected_revision:expected_revision};
+    if(action==='save_passport_vet_appointment_pilot'){
+      const date=passportExtrasDate(payload.scheduled_on),time=payload.scheduled_time,purpose=payload.purpose;
+      if(!date||date<localDateIso()||typeof time!=='string'||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)||
+          (purpose!=='vaccination'&&purpose!=='other'))return fail('Skontrolujte dátum a čas termínu.');
+      input={...input,p_scheduled_on:date,p_scheduled_time:time,p_purpose:purpose};
+    }
+  }
+  try {
+    const data=await rest('rpc/portal_passport_vet_appointment_v1',{method:'POST',body:input});
+    return json({data:{appointment:data,writes_enabled:writes,reminders_enabled:reminders}});
+  }catch(error){
+    const message=error instanceof Error?error.message:'';
+    if(message==='Termín nie je dostupný.')return fail(message,403);
+    if(message==='Termín sa zmenil. Znova otvorte preukaz.')return fail(message,409);
+    if(message==='Skontrolujte dátum a čas termínu.'||message==='Najprv pridajte svojho veterinára.')return fail(message,400);
+    return fail('Termín sa nepodarilo načítať alebo uložiť.',503);
+  }
+}
 async function passportVaccine(user: Json, payload: Json, action: string) {
   const userId=String(user.id);
   const dogId=payload.dog_id;
@@ -1494,6 +1527,7 @@ Deno.serve(async (req: Request) => {
     if(!staff){const scope=action==='send_message'?'message_user':action.startsWith('upload_')?'upload_user':'mutation_user';const limited=await securityLimitV336(req,scope,String(user.id),SUPABASE_URL,SERVICE_KEY,CORS);if(limited)return limited;}
     if (action === 'get_passport_pending_classmates') return await pendingPassportClassmates(user, body);
     if (action === 'get_passport_vet' || action === 'save_passport_vet') return await passportVet(user, body, action);
+    if (['get_passport_vet_appointment_pilot','save_passport_vet_appointment_pilot','cancel_passport_vet_appointment_pilot'].includes(action)) return await passportVetAppointment(user,body,action);
     if (action === 'get_passport_extras_pilot' || action === 'save_passport_chip_pilot' || action === 'save_passport_prevention_pilot') {
       return await passportExtrasPilot(user, body, action);
     }
