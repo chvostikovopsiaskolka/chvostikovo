@@ -1,0 +1,31 @@
+import {createRequire} from 'node:module';import assert from 'node:assert/strict';import fs from 'node:fs';
+const require=createRequire(import.meta.url),{PGlite}=require((process.env.PGLITE_MODULE||'@electric-sql/pglite'));const db=new PGlite();
+const U='00000000-0000-4000-8000-000000000001',V='00000000-0000-4000-8000-000000000002',A='00000000-0000-4000-8000-000000000101',B='00000000-0000-4000-8000-000000000102';
+try{
+await db.exec(`create role anon;create role authenticated;create role service_role;create schema auth;create schema private;
+create table auth.users(id uuid primary key,email_confirmed_at timestamptz);create table public.dogs(id bigint primary key,owner_id bigint,active boolean);
+create table public.customer_owner_links(user_id uuid,owner_id bigint,allowed_dog_ids bigint[]);create table public.customer_profiles(user_id uuid,status text);
+create table private.passport_vet_contact(dog_id bigint primary key,clinic_name text);create table public.portal_notifications(id bigint generated always as identity,recipient_user_id uuid,notification_type text,title text,body text,entity_type text,entity_id bigint,event_key text,visible_from date,visible_until date,push_title text,push_body text,read_at timestamptz);create unique index on public.portal_notifications(recipient_user_id,event_key) where event_key is not null;
+insert into auth.users values('${U}',now()),('${V}',now());insert into dogs values(1,10,true),(2,10,true);insert into customer_owner_links values('${U}',10,array[1]),('${V}',10,array[2]);insert into customer_profiles values('${U}','active'),('${V}','active');insert into private.passport_vet_contact values(1,'Synthetic clinic'),(2,'Other clinic');`);
+await db.exec(fs.readFileSync('supabase/changes/passport-vet-appointment-pilot.sql','utf8'));
+const q=async(sql,params=[])=> (await db.query(sql,params)).rows[0];
+const d=(await q("select ((now() at time zone 'Europe/Bratislava')::date+1)::text d")).d;
+const d2=(await q("select ((now() at time zone 'Europe/Bratislava')::date+2)::text d")).d;
+const call=async(u,dog,action,id=null,rev=null,day=null,time=null,purpose=null)=>(await q('select public.portal_passport_vet_appointment_v1($1,$2,$3,$4,$5,$6,$7,$8) as a',[u,dog,action,id,rev,day,time,purpose])).a;
+await assert.rejects(call(V,1,'get'),/Termín nie je dostupný/);await assert.rejects(call(U,2,'get'),/Termín nie je dostupný/);assert.equal(await call(U,1,'get'),null);
+assert.equal((await q("select has_function_privilege('authenticated','public.portal_passport_vet_appointment_v1(uuid,bigint,text,uuid,integer,date,time,text)','execute') as allowed")).allowed,false);
+assert.equal((await q("select has_table_privilege('authenticated','private.passport_vet_appointment_v1','select') as allowed")).allowed,false);
+const a=await call(U,1,'save',A,0,d,'12:30','vaccination');assert.equal(a.revision,1);assert.equal(a.scheduled_time,'12:30');assert.ok(!('recipient_user_id' in a));
+assert.deepEqual(await call(U,1,'save',A,0,d,'12:30','vaccination'),a);
+await assert.rejects(call(U,1,'save',A,0,d2,'12:30','vaccination'),/Termín sa zmenil/);
+await assert.rejects(call(U,1,'save',B,1,d2,'12:30','vaccination'),/Termín sa zmenil/);
+const push=async (day,time,offset=0)=>(await q("select private.enqueue_vet_appointment_v1((($1::date+$2::time) at time zone 'Europe/Bratislava')+($3::int*interval '1 day')) n",[day,time,offset])).n;
+assert.equal(await push(d,'07:59',-1),0);assert.equal(await push(d,'08:15',-1),1);assert.equal(await push(d,'09:15',-1),0);
+assert.equal(await push(d,'12:29'),0);assert.equal(await push(d,'12:30'),1);assert.equal(await push(d,'13:00'),0);
+const cancelled=await call(U,1,'cancel',A,1);assert.equal(cancelled.status,'cancelled');assert.equal(cancelled.revision,2);assert.deepEqual(await call(U,1,'cancel',A,1),cancelled);assert.equal(await push(d,'14:00'),0);
+assert.equal((await q('select count(*)::int n from portal_notifications where read_at is not null')).n,2);
+assert.equal((await q("select public.portal_vet_appointment_push_current_v1($1,1,$2) valid",[U,'vet-appointment:'+A+':1:before'])).valid,false);
+const next=await call(U,1,'save',B,2,d2,'15:00','other');assert.equal(next.revision,3);assert.equal(await push(d2,'08:15',-1),1);assert.equal(await push(d2,'15:00'),0);
+await db.exec(`update public.customer_owner_links set allowed_dog_ids=array[2] where user_id='${U}';`);assert.equal(await push(d2,'10:00',-1),0);await assert.rejects(call(U,1,'get'),/Termín nie je dostupný/);
+console.log('PASS isolated appointment: exact owner scope, per-dog row, idempotent retry, revision, before/day-of, cancel, expiry, other visit, revoked link. No push dispatch.');
+}finally{await db.close();}

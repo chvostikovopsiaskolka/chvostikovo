@@ -85,8 +85,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v579';
-const APP_VERSION='2.0.252';
+const APP_BUILD='v580';
+const APP_VERSION='2.0.253';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -773,6 +773,7 @@ window.customerBellaActNotificationV454=id=>{
   const row=bellaPopupRowsV454().find(n=>Number(n.id)===Number(id));if(!row)return;
   void acknowledgeCustomerPopupRowsV454([Number(row.id)]);renderNotifications();
   if(row.notification_type==='pass_expiry')customerCareAction(row);
+  else if(['vet_appointment_before','vet_appointment_vaccination'].includes(row.notification_type)&&state.data?.passport_vet_appointment_pilot===true&&state.data?.passport_vaccine_pilot_dog_id===Number(row.entity_id)){state.selectedDogId=Number(row.entity_id);renderDogSelector();renderDog();switchTab('booking');window.openVetAppointmentNoticeV580?.(Number(row.entity_id),row.notification_type==='vet_appointment_vaccination');}
   else if(row.notification_type==='poll_invitation')window.customerPollOpenOverviewV454?.();
 };
 function renderNotifications(){
@@ -2085,7 +2086,7 @@ function openNativeNotificationV426(){
   const params=new URLSearchParams(query);
   if(params.get('recipient')!==state.session.user.id){toast('Toto upozornenie patrí inému účtu.');return;}
   const url=new URL(location.href);
-  ['open','conversation','announcement','recipient'].forEach(key=>url.searchParams.delete(key));
+  ['open','conversation','announcement','recipient','dog','section'].forEach(key=>url.searchParams.delete(key));
   for(const [key,value] of params)url.searchParams.set(key,value);
   history.replaceState(history.state,'',url.pathname+url.search+url.hash);
   window.dispatchEvent(new Event('chvo-native-notification-v426'));
@@ -5868,12 +5869,12 @@ function installVaccinationViewerZoomV244(modal){
   let running=false;
   function target(){
     const p=new URLSearchParams(location.search),kind=p.get('open');
-    if(kind!=='messages'&&kind!=='announcement')return null;
-    const raw=p.get(kind==='messages'?'conversation':'announcement'),id=Number(raw);
+    if(!['messages','announcement','vet-appointment'].includes(kind))return null;
+    const raw=p.get(kind==='messages'?'conversation':kind==='announcement'?'announcement':'dog'),id=Number(raw);
     if(!raw||!Number.isSafeInteger(id)||id<=0)return null;
-    return {kind,id,recipient:p.get('recipient')||''};
+    return {kind,id,recipient:p.get('recipient')||'',section:p.get('section')||''};
   }
-  function consume(){const u=new URL(location.href);['open','conversation','announcement','recipient'].forEach(k=>u.searchParams.delete(k));history.replaceState(history.state,'',u.pathname+u.search+u.hash);}
+  function consume(){const u=new URL(location.href);['open','conversation','announcement','recipient','dog','section'].forEach(k=>u.searchParams.delete(k));history.replaceState(history.state,'',u.pathname+u.search+u.hash);}
   async function openPending(){
     const t=target();
     if(running||!t||!state.session?.user?.id||!state.data||state.data.profile?.status!=='active'||$('appView')?.classList.contains('hidden')||window.__customerOnboardingCompleteV75!==true||document.visibilityState==='hidden')return;
@@ -5885,6 +5886,11 @@ function installVaccinationViewerZoomV244(modal){
       if(t.kind==='messages'){
         if(Number(state.data.conversation_id)!==t.id){consume();toast('Táto konverzácia nie je dostupná pre váš účet.');return;}
         consume();openCustomerChat();
+      }else if(t.kind==='vet-appointment'){
+        if(t.recipient!==account||state.data.passport_vet_appointment_pilot!==true||state.data.passport_vaccine_pilot_dog_id!==t.id||
+           !(state.data.dogs||[]).some(d=>d.active!==false&&Number(d.id)===t.id)){consume();return;}
+        state.selectedDogId=t.id;renderDogSelector();renderDog();switchTab('booking');
+        if(window.openVetAppointmentNoticeV580?.(t.id,t.section==='vaccines'))consume();
       }else{
         const opened=await window.openCustomerAnnouncementV363?.(t.id,()=>{if(state.session?.user?.id===account)consume();});
         if(opened&&state.session?.user?.id===account)consume();

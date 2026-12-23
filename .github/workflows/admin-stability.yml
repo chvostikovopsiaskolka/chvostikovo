@@ -395,6 +395,8 @@ jobs:
           node tests/customer-inbox-v363.cjs
           node tests/customer-image-network-v404.cjs
           node tests/customer-push-routing-v363.cjs
+          node tests/customer-vet-appointment-edge.mjs
+          PGLITE_MODULE="$RUNNER_TEMP/chvo-admin-deps/node_modules/@electric-sql/pglite" node tests/customer-vet-appointment-db.mjs
           node tests/customer-mobile-v393.cjs
           node tests/customer-compact-booking-v437.cjs
           node tests/customer-design.cjs
@@ -707,6 +709,8 @@ jobs:
           qa_lane webkit 52 env V3_ENGINE=webkit node tests/customer-guide-browser-v358.cjs
           qa_lane other 53 node tests/customer-bella-pilot-v450-browser.cjs
           qa_lane webkit 54 env V3_ENGINE=webkit node tests/customer-bella-pilot-v450-browser.cjs
+          qa_lane other 55 node tests/customer-vet-appointment-browser.cjs
+          qa_lane webkit 56 env V3_ENGINE=webkit node tests/customer-vet-appointment-browser.cjs
       - name: Run only proven affected product regressions
         if: steps.impact.outputs.scope == 'scoped' && matrix.lane == 'other'
         env:

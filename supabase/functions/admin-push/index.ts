@@ -94,6 +94,8 @@ function customerNotificationUrlV363(record: Json): string {
   const suffix = "&recipient=" + encodeURIComponent(recipient);
   if (type === "staff_message_customer" && record.entity_type === "conversation")
     return "/?open=messages&conversation=" + id + suffix;
+  if (['vet_appointment_before','vet_appointment_vaccination'].includes(type) && record.entity_type === 'dog')
+    return '/?open=vet-appointment&dog=' + id + '&section=' + (type === 'vet_appointment_vaccination' ? 'vaccines' : 'vet') + suffix;
   if (type === "announcement_push" && record.entity_type === "announcement")
     return "/?open=announcement&announcement=" + id + suffix;
   return "/";
@@ -353,6 +355,13 @@ async function messageForWebhook(body: Json) {
   }
 
   if (table === "portal_notifications") {
+    if (["vet_appointment_before","vet_appointment_vaccination"].includes(String(record.notification_type))) {
+      if (Deno.env.get("PASSPORT_VET_APPOINTMENT_REMINDERS_ENABLED") !== "true" || body.type!=="INSERT" || record.entity_type!=="dog") return null;
+      try {
+        const allowed=await rest("rpc/portal_vet_appointment_push_current_v1",{method:"POST",body:JSON.stringify({p_user_id:record.recipient_user_id,p_dog_id:record.entity_id,p_event_key:record.event_key})});
+        if(allowed!==true)return null;
+      }catch{return null;}
+    }
     const isAdminMessage = ["customer_message_admin", "taxi_cancelled_admin", "app_diagnostics_admin"].includes(String(record.notification_type));
     const isCustomerMessage = record.notification_type === "staff_message_customer";
     const notificationBody = isCustomerMessage ? customerMessagePreviewV364(record.body) : String(record.push_body || record.body || "Máte nové upozornenie.");

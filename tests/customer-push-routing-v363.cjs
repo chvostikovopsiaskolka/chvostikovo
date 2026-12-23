@@ -1,14 +1,15 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict'),{stripTypeScriptTypes}=require('node:module');
-const dir='supabase/functions/admin-push/',sent=[],queries=[],native=[];let handler;
+const dir='supabase/functions/admin-push/',sent=[],queries=[],native=[];let handler,vetEnabled=false,vetCurrent=false;
 const source=fs.readFileSync(process.env.ADMIN_PUSH_SOURCE||dir+'index.ts','utf8').replace(/^import[^\n]+\n/gm,'');
 const helper=fs.readFileSync(dir+'security-v336.ts','utf8').replace(/^export /gm,'');
 const ctx={Request,Response,URL,console,crypto,async dispatchNative(message){native.push(message);return {sent:0}},fetch:async(url)=>{const u=new URL(url);queries.push(u.pathname+u.search);
+ if(u.pathname.endsWith('/rpc/portal_vet_appointment_push_current_v1'))return Response.json(vetCurrent);
  if(u.pathname.endsWith('/rpc/admin_push_runtime_config'))return Response.json({vapid_public_key:'fixture',vapid_private_key:'fixture',webhook_secret:'fixture-secret'});
  if(u.pathname.endsWith('/portal_push_subscriptions')||u.pathname.endsWith('/admin_push_subscriptions'))return Response.json([{endpoint:'https://synthetic.invalid/device',p256dh:'fake',auth:'fake'}]);
  if(u.pathname.endsWith('/portal_conversations'))return Response.json([{id:7}]);
  if(u.pathname.endsWith('/portal_messages')||u.pathname.endsWith('/portal_notifications'))return Response.json([]);
  throw Error('Unexpected query '+u.pathname);
- },webpush:{setVapidDetails(){},async sendNotification(device,payload){sent.push(JSON.parse(payload));}},Deno:{env:{get:k=>({SUPABASE_URL:'https://synthetic.invalid',SUPABASE_SERVICE_ROLE_KEY:'fixture-service'}[k])},serve:h=>handler=h}};
+ },webpush:{setVapidDetails(){},async sendNotification(device,payload){sent.push(JSON.parse(payload));}},Deno:{env:{get:k=>({SUPABASE_URL:'https://synthetic.invalid',SUPABASE_SERVICE_ROLE_KEY:'fixture-service',PASSPORT_VET_APPOINTMENT_REMINDERS_ENABLED:String(vetEnabled)}[k])},serve:h=>handler=h}};
 vm.createContext(ctx);vm.runInContext(stripTypeScriptTypes(helper+'\n'+source,{mode:'transform'}),ctx);
 (async()=>{
  for(const [type,entity,id,expected] of [['staff_message_customer','conversation',7,'/?open=messages&conversation=7&recipient=synthetic-user'],['announcement_push','announcement',9,'/?open=announcement&announcement=9&recipient=synthetic-user'],['staff_message_customer','conversation',-1,'/'],['staff_message_customer','announcement',9,'/'],['dog_approved','dog',1,'/'],['customer_message_admin','conversation',7,'/']]){
@@ -18,6 +19,9 @@ vm.createContext(ctx);vm.runInContext(stripTypeScriptTypes(helper+'\n'+source,{m
  for(const [body,expected] of [['Dobrý deň, zajtrajšiu návštevu Belly máme potvrdenú. Tešíme sa na ňu! 🐾','Dobrý deň, zajtrajšiu návštevu Belly máme potvrdenú. Tešíme sa na ňu! 🐾'],['  ahoj'+String.fromCharCode(10)+' svet  ','ahoj svet'],['','Máte novú správu od Chvostíkova.'],[null,'Máte novú správu od Chvostíkova.'],[{},'Máte novú správu od Chvostíkova.'],['🐾'.repeat(250),'🐾'.repeat(240)+'…']]){
   sent.length=0;const r=await handler(new Request('https://synthetic.invalid/push',{method:'POST',headers:{'x-push-secret':'fixture-secret'},body:JSON.stringify({table:'portal_notifications',type:'INSERT',record:{id:100,recipient_user_id:'synthetic-user',notification_type:'staff_message_customer',entity_type:'conversation',entity_id:7,title:'old title',push_body:'unrelated override',body}})}));
   assert.equal(r.status,200);assert.equal(sent.length,1);assert.equal(sent[0].title,'Chvostíkovo');assert.equal(sent[0].body,expected);assert.equal(sent[0].data.url,'/?open=messages&conversation=7&recipient=synthetic-user');
+ }
+ for(const [enabled,current,type,expected] of [[false,true,'vet_appointment_before',null],[true,false,'vet_appointment_before',null],[true,true,'vet_appointment_before','/?open=vet-appointment&dog=1&section=vet&recipient=synthetic-user'],[true,true,'vet_appointment_vaccination','/?open=vet-appointment&dog=1&section=vaccines&recipient=synthetic-user']]){
+  vetEnabled=enabled;vetCurrent=current;sent.length=0;const r=await handler(new Request('https://synthetic.invalid/push',{method:'POST',headers:{'x-push-secret':'fixture-secret'},body:JSON.stringify({table:'portal_notifications',type:'INSERT',record:{id:110,recipient_user_id:'synthetic-user',notification_type:type,entity_type:'dog',entity_id:1,event_key:'vet-appointment:fixture',title:'Private in-app title',body:'Private in-app body',push_title:'Chvostíkovo',push_body:'Máte pripomienku k preukazu psíka.'}})}));assert.equal(r.status,200);assert.equal(sent.length,expected?1:0);if(expected){assert.equal(sent[0].data.url,expected);assert.equal(sent[0].title,'Chvostíkovo');assert.equal(sent[0].body,'Máte pripomienku k preukazu psíka.');}
  }
  const handlers={},navigations=[],opens=[];
  const self={location:{origin:'https://app.fixture'},navigator:{},addEventListener:(k,f)=>handlers[k]=f,clients:{matchAll:async()=>[],openWindow:async url=>opens.push(url)},registration:{showNotification:async()=>{}}};

@@ -1836,7 +1836,19 @@
         miniObserver?.disconnect();miniObserver=null;
         miniMap?.destroy();miniMap=null;mini.hidden=true;
       };
-      section.disposeVetPreview=()=>{miniClosed=true;stopMini();};
+      let appointment;
+      section.disposeVetPreview=()=>{miniClosed=true;stopMini();appointment?.dispose();};
+      const prepareAppointment=async()=>{
+        if(state.data?.passport_vet_appointment_pilot!==true||!contact||!current()||miniClosed)return;
+        if(appointment){appointment.setContact(contact);return;}
+        try{
+          const {mountVetAppointment}=await import('./bella-vet-appointment-v1.mjs');
+          if(!current()||miniClosed||appointment)return;
+          appointment=mountVetAppointment({root:section,dogId:dog.id,request:api,current,tr,today:bratislavaToday,
+            onVaccines:()=>{const vaccineSection=root.querySelector('#customerPassportVaccinesV501');vaccineSection?.scrollIntoView({block:'start'});vaccineSection?.querySelector('button')?.focus({preventScroll:true});}});
+          appointment.setContact(contact);void appointment.load();
+        }catch{/* newer backend or optional module unavailable: old vet card remains functional */}
+      };
       const prepareMini=async()=>{
         stopMini();const version=miniVersion;
         if(!contact||!current()||miniClosed||byId('bellaVetDialog')?.open)return;
@@ -1876,7 +1888,7 @@
         add.textContent=loaded?tr('Pridať svojho veterinára','Add my vet'):tr('Skúsiť znova','Retry');
         if(contact)render();
         hours.hidden=true;hours.replaceChildren();
-        void prepareMini();
+        void prepareMini();void prepareAppointment();
       };
       const refresh=async()=>{
         add.hidden=pencil.hidden=box.hidden=true;
@@ -2032,6 +2044,16 @@
     return true;
   };
 
+  window.openVetAppointmentNoticeV580=(id,focusVaccines)=>{
+    const dog=passportDogV500();
+    if(!dog||Number(dog.id)!==id||state.data?.passport_vet_appointment_pilot!==true||
+       state.data?.passport_vaccine_pilot_dog_id!==id||bellinPassportTrial(dog))return false;
+    openPassportV500();
+    const page=byId('customerPassportPageV500');if(!page)return false;
+    const section=page.querySelector(focusVaccines?'#customerPassportVaccinesV501':'#passportVet');
+    section?.scrollIntoView({block:'start'});section?.querySelector('button')?.focus({preventScroll:true});
+    return !!section;
+  };
   function openPassportV500(focusVaccine){
     const dog=passportDogV500();if(!dog)return;
     const tr=passportCopyV500,profile=state.data.profile||{},today=bratislavaToday();
