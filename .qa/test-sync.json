@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "59bc58e6f8c71f6b0021b458796c6e99b105f2b2",
-  "fingerprint": "b4aab3fa3bc03f4670bf7721152123ec2b0d6f7d88dbea4b3a1db607346a7677",
+  "fingerprint": "1cf5e9602cfdb08d734c678597951f36fa8f7be63005020f16914d851f7bf376",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared app shell, vaccine proof display and passport actions require full inventory. Review pilot assertions, no changes to eligibility, storage, permissions, server, staff or delivery. Historical gates preserved.",
@@ -312,11 +312,11 @@
     },
     {
       "path": "tests/customer-passport-extras-browser.cjs",
-      "digest": "058a9fa49390592c73b5de3965e295600b3181f7c0d8ec13641fb50e276203be",
+      "digest": "335a5c953f31bc89657c6b96e92a0d3571bdd0084dada1fb24347d45f3c0fa6d",
       "status": "updated",
       "approvedContract": "Marek 22 December 2026, authorized Bellin pilot only",
       "securityPreserved": true,
-      "evidence": "Separate dog and owner dialogs, cancel, phone, chip isolation, programmatic focus and keyboard, date containment. Check connected photo mark on both slow and failed loads at four widths."
+      "evidence": "Separate dog and owner dialogs, cancel, phone, chip isolation, programmatic focus and keyboard, date containment. Check complete editable notes, long text and space for the year. Check connected photo mark on both slow and failed loads at four widths."
     },
     {
       "path": "tests/customer-passport-single-vaccine-browser.mjs",

@@ -1453,7 +1453,29 @@
       pencil.setAttribute('aria-expanded',String(show));pencil.hidden=show;
       if(show&&modal){
         const fields=form.querySelector('[data-passport-dog-fields]');
-        closeEditor=passportEditor(fields.parentElement,tr('Údaje psíka','Dog details'),form.querySelector('.passport-header-actions'),[fields,message]);
+        const dismiss=passportEditor(fields.parentElement,tr('Údaje psíka','Dog details'),form.querySelector('.passport-header-actions'),[fields,message]);
+        // Keep both notes in the dialog's scroll flow, including long placeholders.
+        const notes=fields.querySelectorAll('textarea');
+        const fit=event=>{
+          for(const note of notes){
+            if(event&&event.target!==note)continue;
+            const cell=note.closest('dd');
+            cell.style.removeProperty('--note-height');
+            if(note.scrollHeight>note.clientHeight)cell.style.setProperty('--note-height',note.scrollHeight+2+'px');
+          }
+        };
+        fit();
+        fields.addEventListener('input',fit);
+        const observer=new ResizeObserver(([entry])=>{
+          if(entry.contentRect.width!==width){width=entry.contentRect.width;fit();}
+        });
+        let width=fields.clientWidth;
+        observer.observe(fields);
+        closeEditor=()=>{
+          observer.disconnect();
+          fields.removeEventListener('input',fit);
+          dismiss();
+        };
       }
       animatePassportIcon(show?save:pencil);
       (show?(modal?cancel:save):pencil).focus({preventScroll:true});

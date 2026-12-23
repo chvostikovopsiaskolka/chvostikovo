@@ -95,6 +95,17 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await scanLabel.waitFor();assert.equal(await scanInput.isEnabled(),true);
  assert.equal(await scanInput.getAttribute('accept'),'image/*');
  await shot('dog');
+ const notesFit=()=>fields.locator('dialog textarea').evaluateAll(nodes=>nodes.length===2&&nodes.every(n=>
+   n.clientHeight>=80&&n.scrollHeight<=n.clientHeight+1&&n.scrollWidth<=n.clientWidth+1));
+ assert(await notesFit(),'fit both notes including placeholders');
+ assert(await fields.locator('dialog [name=birth_date]').evaluate(input=>input.clientWidth>=136),'leave room for full year and calendar control');
+ const allergy=fields.locator('dialog textarea[name=allergies]');
+ await allergy.fill('Dlhá poznámka s ďalším riadkom. '.repeat(11));
+ assert(await notesFit(),'notes expand without independent scrolling');
+ await fields.locator('dialog button[type=submit]').scrollIntoViewIfNeeded();
+ assert(await fields.locator('dialog').evaluate(d=>d.scrollTop>0&&d.scrollWidth<=d.clientWidth));
+ await allergy.fill('');
+ assert(await notesFit(),'empty hint is still fully visible after clearing');
  assert.equal(edit.birthCaption,'Dátum narodenia');
  assert(read.textBorders.every(width=>width==='0px')&&edit.choiceBorders.every(width=>width==='0px'));
  assert(await fields.locator('dialog').evaluate(d=>d.open&&d.scrollWidth<=d.clientWidth));
