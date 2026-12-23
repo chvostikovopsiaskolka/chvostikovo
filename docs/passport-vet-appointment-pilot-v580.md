@@ -17,5 +17,8 @@ The owner records an already agreed visit at the selected vet; no clinic message
 - Chromium and WebKit actual customer passport fixture, 320/390 px: modal, input, failure retains draft, retry ID, revision, cancel, feature gate and screenshot.
 - Production CI, live metadata, live deployment, actual push delivery and physical iPhone are pending; no claim of LIVE. No operational or real customer writes during tests.
 
+## Appointment feedback (pilot only)
+Successful saves briefly show “Uložené ✓” directly in the same locked CTA, and successful cancellation shows “Zrušené ✓”; the modal closes automatically after the acknowledgement. No separate toast and no verified-clinic badge are shown for owner-entered records. A cutout badge would require future real confirmation by the clinic.
+
 ## Overview call-to-arrange UX (pilot only)
 The compact passport CTA replaces the empty appointment panel. The existing Aria dock prompts from a valid, pending-free vaccination expiry at 30 days or fewer; an active appointment suppresses the prompt. After dismissal the 7-day threshold can appear separately. The local device remembers the account/dog/vaccine/expiry/threshold and one dismissal per local date. No remote storage, analytics, call monitoring or cross-device deduplication is introduced. Existing vaccination status and mandatory booking conditions stay independent. The contact link uses the clinic's validated native `tel:` URL; on a return to the app after the owner selected that link, the optional question asks whether a date was arranged. Recording opens the existing editor. A missing clinic links to the existing vetted picker, and an unavailable number prompts contact verification. No third-party booking or clinic notification is implied.

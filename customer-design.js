@@ -1844,7 +1844,7 @@
         try{
           const {mountVetAppointment}=await import('./bella-vet-appointment-v1.mjs');
           if(!current()||miniClosed||appointment)return;
-          appointment=mountVetAppointment({root:section,dogId:dog.id,request:api,current,tr,today:bratislavaToday,decorateSuccess:node=>decorateBellinCutout(node,'valid'),onState:(data,clinic)=>vetPromptRemember(dog,data,clinic),
+          appointment=mountVetAppointment({root:section,dogId:dog.id,request:api,current,tr,today:bratislavaToday,onState:(data,clinic)=>vetPromptRemember(dog,data,clinic),
             onVaccines:()=>{const vaccineSection=root.querySelector('#customerPassportVaccinesV501');vaccineSection?.scrollIntoView({block:'start'});vaccineSection?.querySelector('button')?.focus({preventScroll:true});}});
           appointment.setContact(contact);await appointment.load();if(current()&&vetPromptIntent?.scope===vetPromptScope(dog)&&vetPromptIntent.action==='appointment'){vetPromptIntent=null;section.scrollIntoView({block:'start'});appointment.openAdd();}
         }catch{/* newer backend or optional module unavailable: old vet card remains functional */}
@@ -2482,7 +2482,7 @@
     if(appointmentPrompt){
       cta.hidden=true;bubble.querySelector('.bella-aria-close').hidden=true;bubble.dataset.reason='appointment';bubble.removeAttribute('data-urgent');
       if(!choices){choices=document.createElement('div');choices.className='bella-aria-vet-actions';bubble.append(choices);}
-      const choiceKey=key+':'+JSON.stringify(appointmentPrompt.contact||null);if(choices.dataset.key===choiceKey){placeBellaInlineCalendar();return;}choices.dataset.key=choiceKey;choices.replaceChildren();
+      choices.toggleAttribute('data-returning',appointmentPrompt.returning);const choiceKey=key+':'+JSON.stringify(appointmentPrompt.contact||null);if(choices.dataset.key===choiceKey){placeBellaInlineCalendar();return;}choices.dataset.key=choiceKey;choices.replaceChildren();
       const p=appointmentPrompt,still=()=>owner===bellaAccountV450()&&dog.id===passportDogV500()?.id&&ariaActive===key;
       const dismiss=()=>{vetPromptDismiss(p.scope,p.entry);vetPromptReturn=null;vetPromptReturnReady=false;closeBellinAriaPresentation();};
       const make=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{if(still())fn();};choices.append(b);return b;};
