@@ -44,6 +44,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
      const action=opts.body&&typeof opts.body==='string'&&JSON.parse(opts.body);
      if(action?.action==='save_profile'||action?.action==='save_dog'){
        window.__profileCalls??=[];window.__profileCalls.push(action);
+       if(window.__holdProfileSave)await new Promise(resolve=>window.__releaseProfileSave=resolve);
        return new Response(JSON.stringify({data:action}),{status:200});
      }
      if(!action||!/(passport_extras|passport_chip|passport_prevention)_pilot/.test(action.action))return orig(url,opts);
@@ -75,6 +76,10 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
 
  const shot=async label=>{if(process.env.PASSPORT_SCREENSHOTS)await page.screenshot({path:process.env.PASSPORT_SCREENSHOTS+'/'+engine.name()+'-'+width+'-'+label+'.png'});};
  await open();await page.locator('[data-chip-summary]').waitFor();await shot('read');
+ const reminderAdd=page.locator('.passport-reminders [data-passport-action=reminders]');
+ assert.equal(await reminderAdd.textContent(),'Pridať');
+ assert(await reminderAdd.evaluate(button=>button.getBoundingClientRect().height>=44&&button.querySelector('svg')===null));
+
  assert.equal(await scanInput.getAttribute('capture'),null);assert.equal(await field.evaluate(e=>e.form===null),true);
  assert.equal(await page.locator('[data-passport-dog-fields] [data-passport-chip-inline]').count(),1);
  const fields=page.locator('#passportDogDetails[data-bellin-passport-fields]');
@@ -110,6 +115,12 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert(await notesFit(),'fit both notes including placeholders');
  assert(await fields.locator('dialog [name=birth_date]').evaluate(input=>input.clientWidth>=136),'leave room for full year and calendar control');
  const allergy=fields.locator('dialog textarea[name=allergies]');
+ await allergy.focus();
+ assert(await allergy.evaluate(el=>{
+   const ctrl=getComputedStyle(el),wrapper=getComputedStyle(el.closest('.passport-preview-field')),tile=getComputedStyle(el.closest('.passport-preview-data-tile'));
+   return ctrl.outlineStyle==='solid'&&parseFloat(ctrl.outlineWidth)<=2&&wrapper.outlineStyle==='none'&&tile.outlineStyle==='none'&&parseFloat(ctrl.fontSize)>=16&&parseFloat(getComputedStyle(el,'::placeholder').fontSize)<=14;
+ }),'only the note input receives a subtle focus indication; editing text avoids iOS zoom');
+
  await allergy.fill('Dlhá poznámka s ďalším riadkom. '.repeat(11));
  assert(await notesFit(),'notes expand without independent scrolling');
  await fields.locator('dialog button[type=submit]').scrollIntoViewIfNeeded();
@@ -143,6 +154,15 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.getByRole('button',{name:'Uložiť číslo čipu'}).click();await page.getByText('Číslo čipu uložené.').waitFor();
  await page.keyboard.press('Escape');
  await page.locator('[data-chip-summary]').getByText('000010000123456').waitFor();
+ assert(await page.locator('[data-chip-summary]').evaluate(row=>{
+   const text=row.querySelector('span'),copy=row.querySelector('button'),v=text.getBoundingClientRect(),c=copy.getBoundingClientRect();
+   return parseFloat(getComputedStyle(text).fontSize)>=14&&c.left-v.right<=10&&c.width>=44&&c.height>=44;
+ }),'saved chip stays legible with its adjacent 44px copy target');
+ assert(await page.locator('#customerPassportV500').evaluate(root=>{
+   const fields=root.querySelector('#passportDogDetails'),vaccines=root.querySelector('#customerPassportVaccinesV501'),a=fields.getBoundingClientRect(),b=vaccines.getBoundingClientRect(),ac=getComputedStyle(fields),bc=getComputedStyle(vaccines);
+   return Math.abs(a.bottom-b.top)<=1&&ac.backgroundColor===bc.backgroundColor&&ac.borderBottomWidth==='0px'&&bc.borderTopWidth==='0px'&&ac.borderBottomRightRadius==='0px'&&bc.borderTopRightRadius==='0px';
+ }),'dog data and vaccination cards share one continuous outer panel');
+
  await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.__clip=text;}}}));
  await page.getByRole('button',{name:'Kopírovať číslo čipu'}).tap();
  assert.equal(await page.evaluate(()=>window.__clip),'000010000123456');
@@ -231,7 +251,17 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await dialog.locator('input[name=full_name]').fill('Test Owner');
  await dialog.getByLabel('Krajina predvoľby').selectOption('+44');
  await dialog.locator('input[name=phone]').fill('20 7946 0958');
- await dialog.locator('button[type=submit]').tap();
+ const saveOwner=dialog.locator('button[type=submit]');
+ await saveOwner.scrollIntoViewIfNeeded();
+ const saveBefore=await saveOwner.boundingBox();
+ await page.evaluate(()=>window.__holdProfileSave=true);
+ await saveOwner.tap();
+ await page.waitForFunction(()=>typeof window.__releaseProfileSave==='function');
+ assert(await saveOwner.isDisabled()&&await saveOwner.getAttribute('aria-busy')==='true'&&await dialog.isVisible());
+ const saveDuring=await saveOwner.boundingBox();
+ assert(Math.abs(saveBefore.width-saveDuring.width)<=1&&Math.abs(saveBefore.height-saveDuring.height)<=1,
+  'saving does not resize the CTA and keeps the editor on screen');
+ await page.evaluate(()=>{window.__holdProfileSave=false;window.__releaseProfileSave();});
  await dialog.waitFor({state:'detached'});
  assert.deepEqual(await page.evaluate(()=>window.__profileCalls[1]),{action:'save_profile',full_name:'Test Owner',phone:'+442079460958'});
  assert.equal(await owner.locator('a[href="tel:+442079460958"] svg').count(),0);

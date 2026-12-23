@@ -147,6 +147,8 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save}){
   async function submit(data){
     if(busy||!alive()||!data)return;
     busy=true;status.textContent='';
+    const saving=form.hidden?choice.querySelector('button'):form.querySelector('[type=submit]');
+    saving.dataset.passportSaving='';saving.setAttribute('aria-busy','true');
     const controls=dialog.querySelectorAll('button,input,select');
     controls.forEach(node=>node.disabled=true);
     try{
@@ -155,7 +157,7 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save}){
     }catch{
       if(alive())status.textContent=tr('Kontakt sa nepodarilo uložiť. Skúste znova.','Could not save this contact. Try again.');
     }finally{
-      busy=false;controls.forEach(node=>node.disabled=false);
+      busy=false;delete saving.dataset.passportSaving;saving.removeAttribute('aria-busy');controls.forEach(node=>node.disabled=false);
     }
   }
   search.oninput=()=>{search.setCustomValidity('');if(form.hidden)filter();};
@@ -179,6 +181,12 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save}){
     }
   };
   address.oninput=()=>address.setCustomValidity('');
+  const invalidMessage=field=>field===number?!/^\+[1-9]\d{7,14}$/.test(phone.number())?tr('Zadajte platné telefónne číslo.','Enter a valid phone number.'):'':!field.value.trim()?tr('Vyplňte toto pole.','Please fill in this field.'):'';
+  for(const field of [search,address,number]){
+    let shown='';
+    field.addEventListener('blur',()=>{if(form.hidden)return;const error=invalidMessage(field);if(error){shown=error;status.textContent=error;}else if(shown&&status.textContent===shown)status.textContent='';});
+    field.addEventListener('input',()=>{if(shown&&status.textContent===shown)status.textContent='';});
+  }
   form.onsubmit=event=>{
     event.preventDefault();
     const tel=phone.number();

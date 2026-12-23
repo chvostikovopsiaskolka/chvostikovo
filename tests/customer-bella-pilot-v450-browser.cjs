@@ -92,6 +92,16 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await passportTrigger.waitFor({state:'visible'});
  await page.locator('#bookingTab > #bellaOverviewScrollV454 > #bookingPickerV37[data-bellin-inline]').waitFor({state:'visible'});
  assert.equal(await page.locator('#bookingDogProfile .passport-overview-status').count(),0,'Overview has no vaccination strip');
+ const overviewCTA=page.locator('#bellinOverviewBook button');
+ await overviewCTA.waitFor({state:'visible'});
+ assert(await overviewCTA.evaluate(el=>getComputedStyle(el).backgroundColor==='rgb(198, 242, 74)'&&getComputedStyle(el).color==='rgb(75, 29, 79)'&&el.getBoundingClientRect().height>=44&&parseFloat(getComputedStyle(el.parentElement).marginBlockStart)>=12));
+ const fixedInk=await page.evaluate(()=>{const ink=getComputedStyle(document.body,'::before'),svg=decodeURIComponent(ink.backgroundImage);
+   return ink.position==='fixed'&&Number(ink.opacity)<=.25&&(svg.match(/<use /g)||[]).length>=14&&svg.includes('M8 25C9 21 12 17 16 17S23 21 25 25C28 32 23 35 19 32Q16 30 13 32C8 35 4 31 8 25Z');
+ });
+ assert(fixedInk,'reuse the subtle fixed-outline paw wallpaper');
+ const expiryLabels=page.locator('#designTicket .validity-cycle-v503 span');
+ assert(await expiryLabels.evaluateAll(rows=>rows.length===2&&rows.every(node=>getComputedStyle(node).backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(node).borderTopWidth==='0px')&&getComputedStyle(rows[0]).font===getComputedStyle(rows[1]).font),'pilot validity labels match without a filled pill');
+
  assert.match(await passportNav.innerText(),/Preukaz psíka/);
  await page.evaluate(()=>{state.data.chat_staff_phone='+421 951 069 395';renderAll();});
  const chat=page.locator('#supportChatModalV52');
