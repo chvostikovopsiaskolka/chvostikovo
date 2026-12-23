@@ -1250,16 +1250,25 @@
     const link=dialog.querySelector('.care-link');
     if(link)link.onclick=()=>{dialog.addEventListener('close',()=>showPassportVaccineV503(passportVaccineEntriesV503(dog,bratislavaToday()).find(row=>row.key==='infectious')),{once:true});dialog.close();};
     dialog.querySelector('header button').onclick=()=>dialog.close();
-    dialog.addEventListener('close',()=>{dialog.remove();if(trigger?.isConnected&&!trigger.matches(':focus'))trigger.focus({preventScroll:true});},{once:true});
+    dialog.addEventListener('close',()=>{if(!dialog.isConnected)return;dialog.remove();if(trigger?.isConnected&&!trigger.matches(':focus'))trigger.focus({preventScroll:true});},{once:true});
     document.body.append(dialog);dialog.showModal();
     if(enabled)mountPassportVaccineUpdate(dialog,entry,dog,trial);
+  }
+  // Context switches must remove private media before renderAll returns.
+  // The native close event is queued and may run after a new account renders.
+  function disposeProofDialog(dialog){
+    if(!dialog)return;
+    dialog.querySelector('.bellin-proof-viewer[open]')?.close();
+    dialog.querySelectorAll('img').forEach(image=>image.removeAttribute('src'));
+    dialog.close();
+    dialog.remove();
   }
   let passportReturnV500=null,passportAppWasInertV500=false;
   function closePassportV500(restoreFocus=true){
     purgeProofs(!passportDogV500());
     const page=byId('customerPassportPageV500');if(!page)return;
     page.querySelectorAll('[data-passport-vaccine]').forEach(button=>button.stopPreload?.());
-    byId('passportVaccineDialogV503')?.close();
+    disposeProofDialog(byId('passportVaccineDialogV503'));
     byId('bellaVetDialog')?.close();
     page.remove();
     if(dockRootV500.dataset.dockScreen==='passport')delete dockRootV500.dataset.dockScreen;
@@ -2193,7 +2202,7 @@
   function syncBellaShell(dog){
     purgeProofs(!dog);
     const proof=byId('passportVaccineDialogV503');
-    if(proof?.open&&(!dog||proof.proofCurrent&&!proof.proofCurrent()))proof.close();
+    if(proof&&(!dog||proof.open&&proof.proofCurrent&&!proof.proofCurrent()))disposeProofDialog(proof);
     const root=document.documentElement;
     const leaving=root.hasAttribute('data-bella-redesign')&&!dog;
     root.toggleAttribute('data-bella-redesign',!!dog);

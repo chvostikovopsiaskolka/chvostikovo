@@ -958,7 +958,10 @@ try{
     await db.exec('rollback');
     assert.deepEqual(await readApproved(),beforePause);
 
-    await page.evaluate(()=>{state.selectedDogId=2;renderAll();});
+    assert(await page.evaluate(()=>{
+      state.selectedDogId=2;renderAll();
+      return !document.querySelector('#passportVaccineDialogV503,.bellin-proof-viewer');
+    }),'dog switch removes private dialogs synchronously before the next task');
     assert.equal(await dialog.count(),0);
     assert.equal(await page.locator('html[data-bella-redesign] #bookingDockDogV485').count(),0);
     await page.evaluate(other=>{state.session.user.id=other;state.selectedDogId=1;renderAll();},other);

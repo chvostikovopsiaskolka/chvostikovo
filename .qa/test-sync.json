@@ -1,7 +1,7 @@
 {
   "version": 1,
   "base": "b6d5354f55fbe246ece66c2fe4c0fe903c901fcb",
-  "fingerprint": "213f423c963e0a41d4c7a26b290ef03242e290be2d499988131a622aa8586e07",
+  "fingerprint": "a128fe33857339a5862386fe4d6a1d820c5cd64d7d6f9f95b96c48cb1d64dfce",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "CHV-PWA via Bellaris Connector and exact local CBM. Pilot visual and proof read changes plus shared shell and cache release identifiers require the full fail-closed inventory. Retain all security, rollback, staff, data, release and browser gates. No server, schema, delivery, eligibility or customer rollout changes.",
@@ -358,16 +358,16 @@
     },
     {
       "path": "tests/customer-passport-single-vaccine-browser.mjs",
-      "digest": "47b9483ba25b21dbc1135c27f4e197c8234592af16f2655f795067d8b2e64aeb",
+      "digest": "8f11b227613beb8e6d63beed37cc35f10c595d9cc19a96163936d4b96c6d4dea",
       "status": "updated",
       "approvedContract": "Marek 23 December 2026, Bellin pilot v577 only",
       "securityPreserved": true,
-      "evidence": "Assert the single close control, keyboard and touch zoom, pan, first tap close, TTL and proof invalidation. Verify real tiles, local labels, rail and river, saved and unpinned vet, explicit change and return.",
+      "evidence": "Assert the single close control, keyboard and touch zoom, pan, first tap close, TTL, proof invalidation and synchronous disposal before renderAll returns on a dog switch. Verify real tiles, local labels, rail and river, saved and unpinned vet, explicit change and return.",
       "assertions": [
         {
           "scenario": "customer-passport-single-vaccine-browser.mjs",
           "before": "Viewer included zoom controls and selected vet allowed direct manual entry.",
-          "after": "Assert the single close control, keyboard and touch zoom, pan, first tap close, TTL and proof invalidation. Verify real tiles, local labels, rail and river, saved and unpinned vet, explicit change and return."
+          "after": "Assert the single close control, keyboard and touch zoom, pan, first tap close, TTL, proof invalidation and synchronous disposal before renderAll returns on a dog switch. Verify real tiles, local labels, rail and river, saved and unpinned vet, explicit change and return."
         }
       ],
       "retained": [
