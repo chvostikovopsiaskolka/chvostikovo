@@ -1844,7 +1844,7 @@
         try{
           const {mountVetAppointment}=await import('./bella-vet-appointment-v1.mjs');
           if(!current()||miniClosed||appointment)return;
-          appointment=mountVetAppointment({root:section,dogId:dog.id,request:api,current,tr,today:bratislavaToday,
+          appointment=mountVetAppointment({root:section,dogId:dog.id,request:api,current,tr,today:bratislavaToday,decorateSuccess:node=>decorateBellinCutout(node,'valid'),
             onVaccines:()=>{const vaccineSection=root.querySelector('#customerPassportVaccinesV501');vaccineSection?.scrollIntoView({block:'start'});vaccineSection?.querySelector('button')?.focus({preventScroll:true});}});
           appointment.setContact(contact);void appointment.load();
         }catch{/* newer backend or optional module unavailable: old vet card remains functional */}
