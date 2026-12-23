@@ -1,23 +1,23 @@
 {
   "version": 2,
-  "base": "398633dc97455d31b09e8c268c391098078d7825",
-  "fingerprint": "9b9597e8303e583f0065c2ada9a03113f388a28f837679e7a995236ce0a9df96",
+  "base": "e9fe67a06fd24c78219a849e13f89a4b3644474a",
+  "fingerprint": "f5541112cda75456078643da8cc8e2abe54df00e1d2071fae68247b8b16174a9",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared LeadStepForm is a public-web form used on multiple routes. Existing dog-name and optional breed behavior/payload retained. Only visible labels changed and a named existing preflight regression is expanded. Mandatory full form and Chromium/WebKit checks retained; do not touch backend, customer portal or analytics.",
+  "scopeEvidence": "Public crawl navigation and sitemap freshness only. No UI, forms, routes, tracking, prices, app, or backend source changes. Existing full CI retained where dependency mapping cannot prove a narrower impact. SEO regression extends existing artifact assertions for public same-origin sitemap and anchor targets, unchanged old assertions.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "46cc057d089e18292882e6676ab3a1fdeb9669c4",
-    "route": "CHV-FORM-UI",
+    "snapshotSha": "d54ae83de77f2b6e1f3ea9fe3abb98ea45cd90b7",
+    "route": "SEO-AUDIT",
     "applied": [
       {
-        "reference": "01-Chvostikovo/05-Web-formulare-a-CRM / shared short first visit contract",
-        "decision": "Use existing SK/EN LeadStepForm; retain its already enforced trimmed dog identity and optional breed transport."
+        "reference": "SEO-AUDIT / URL HTML indexability verification",
+        "decision": "Use current public HTML, verified indexed canonical routes and observed anchors; no private paths, duplicate prices or paid pages."
       },
       {
-        "reference": "QA-SCOPE-01 / public web form regression",
-        "decision": "Retain shared form and native validation tests and extend existing mocked browser conversion check including labels, whitespace and absent breed."
+        "reference": "QA-SCOPE-01 / exact Git diff",
+        "decision": "Preserve existing runner assertions and add artifact-only SEO checks; mandatory full checks on unknown impact."
       }
     ]
   },
@@ -26,40 +26,19 @@
       "path": "scripts/mobile-dock-contract.cjs",
       "digest": "8eda355f91dc6e5f9f04a361f2b78c3d2504551a948a0f9aa1e1391722abbcfe",
       "status": "current",
-      "evidence": "Existing exact impact and mobile dock form/CTA contracts unchanged; existing checks retained."
+      "evidence": "No navigation component, CTA or layout source changes; mobile dock contract unchanged."
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "5a4547877d0f84d2e2dd266933b08180310011e7c836edd3769e29434b790935",
       "status": "current",
-      "evidence": "Existing exact impact and mobile dock form/CTA contracts unchanged; existing checks retained."
+      "evidence": "Impact classification unchanged; full fallback retained for unrecognized public and test files."
     },
     {
       "path": "scripts/check-web-runtime.cjs",
       "digest": "b573599abffbea22cea5e50d8fd1603948fb2695b130d301b26124220b1cfe7b",
-      "status": "updated",
-      "evidence": "The existing conversion preflight now proves native required vs optional semantics and visible localized markers, blocks both empty and whitespace-only dog names before any mock posts, and requires absence of dog_breed in the no-breed menu-modal payload. All existing form and visual assertions remain.",
-      "approvedContract": "Marek explicitly requested required dog name marker and optional breed label on public lead forms.",
-      "securityPreserved": true,
-      "assertions": [
-        {
-          "scenario": "Existing home and campaign first-step dog fields in SK and EN",
-          "before": "Both fields have labels; input geometry and empty submission behavior checked.",
-          "after": "Native required only on dog name, visible asterisk and localized optional breed label; reject both empty and whitespace-only dog names before any transport."
-        },
-        {
-          "scenario": "SK mobile shared visit modal optional breed",
-          "before": "Verify exact existing lead identity, subsequent correction/supplement flow.",
-          "after": "Also require dog_breed to be omitted from the original mock lead when not provided."
-        }
-      ],
-      "retained": [
-        "Native focus and progress geometry, responsive field resizing, phone+consent validation, source/referrer attribution and isolated synthetic transport, existing recovery/supplement, privacy/consent events, both languages"
-      ],
-      "isolation": {
-        "strategy": "after-existing",
-        "evidence": "Extend the existing independently scoped mocked conversion journey; no production requests, more assertions before progression and in existing no-breed submit."
-      }
+      "status": "current",
+      "evidence": "No runtime route, view, form, navigation or analytics changes; retain Chromium and WebKit assertions without modifications."
     }
   ]
 }
