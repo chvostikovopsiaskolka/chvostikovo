@@ -24,41 +24,49 @@ function load(){
 }
 
 function style(){
-  const layer=(source,type,paint,extra={})=>({id:source,type,source:'local','source-layer':source,paint,...extra});
-  const kind=['get','kind'];
-  const zoom=(...stops)=>['interpolate',['linear'],['zoom'],...stops];
-  const street=['in',kind,['literal',['highway','major_road','minor_road']]];
-  const widths=(main,artery,local)=>['match',kind,'highway',main,'major_road',artery,local];
-  const roadWidth=edge=>zoom(9,widths(1.1+edge,.6+edge,.15),13,widths(2.4+edge,1.8+edge,.9+edge),
-    15,widths(4.4+edge,3.3+edge,2+edge),17,widths(8+edge,6+edge,4+edge));
+  const L=(source,type,paint,extra={})=>({id:source,type,source:'local','source-layer':source,paint,...extra});
+  const z=(...stops)=>['interpolate',['linear'],['zoom'],...stops];
+  const k=['get','kind'], d=['coalesce',['get','kind_detail'],''], svc=['coalesce',['get','service'],''];
+  const one=(p,a)=>['in',p,['literal',a]], and=(...xs)=>['all',...xs], or=(...xs)=>['any',...xs], not=x=>['!',x];
+  const name=['coalesce',['get','name:sk'],['get','name'],''];
+  const named=['!=',name,''];
+  const major=and(one(k,['highway','major_road']),not(one(d,['motorway_link','trunk_link','primary_link','secondary_link','tertiary_link'])));
+  const arterial=one(k,['highway','major_road']);
+  const local=or(['==',k,'minor_road'],['==',d,'living_street'],['==',d,'pedestrian']);
+  const street=or(arterial,local);
+  const mainRail=and(['==',k,'rail'],['==',d,'rail'],not(one(svc,['yard','spur','siding','crossover'])));
+  const auxRail=and(['==',k,'rail'],not(mainRail));
+  const w=(h,m,l)=>['case',['==',k,'highway'],h,one(d,['trunk','trunk_link','primary','primary_link']),m,one(k,['major_road']),m*.78,l];
+  const roadWidth=edge=>z(9,w(.95+edge,.55+edge,.08),12,w(1.7+edge,1.05+edge,.38+edge*.4),14,w(2.8+edge,1.95+edge,.85+edge*.6),17,w(5.1+edge,3.55+edge,2+edge));
+  const roadInk=['case',['==',k,'highway'],'#f5c27e',one(d,['trunk','primary','trunk_link','primary_link']),'#fce0a9',['==',k,'major_road'],'#fff5dc','#fff'];
+  const town=and(['==',k,'locality'],one(d,['city','town','village']),named);
+  const district=and(['==',k,'neighbourhood'],one(d,['suburb','neighbourhood']),named);
+  const placeLayout={'symbol-placement':'point','text-field':name,'text-font':['Arial'],'text-padding':2,'text-max-width':10};
+  const roadLayout={'symbol-placement':'line','symbol-spacing':160,'text-field':name,'text-font':['Arial'],'text-padding':1.5,'text-max-angle':40};
+  const textInk={'text-color':'#534d47','text-halo-color':'#fffdf9','text-halo-width':1.05};
   return {version:8,sources:{local:{type:'vector',url:'pmtiles://'+archive}},layers:[
     {id:'base',type:'background',paint:{'background-color':'#f6f1e9'}},
-    layer('earth','fill',{'fill-color':'#f5f1e8'}),
-    layer('landcover','fill',{'fill-color':'#d7e9ca'}),
-    layer('landuse','fill',{'fill-color':['match',['get','kind'],['park','grass','forest','wood','nature_reserve','garden'],'#cce2c0','industrial','#e7e1df','#eceae2']}),
-    // Protomaps stores open waterways alongside polygons. Filling an open
-    // river would connect its endpoints across the entire tile.
-    layer('water','fill',{'fill-color':'#a7d7e8'},{filter:['==',['geometry-type'],'Polygon']}),
-    // Below-grade canal segments (e.g. Mlynský náhon) are not surface water.
-    layer('water','line',{'line-color':'#89c8e1','line-width':zoom(9,.5,15,['case',['==',kind,'river'],2.4,1],17,3)},
-      {id:'waterways',filter:['all',['==',['geometry-type'],'LineString'],
-        ['>=',['to-number',['get','layer'],0],0],['!=',['get','is_tunnel'],true]]}),
-    layer('buildings','fill',{'fill-color':'#dcd3ce'},{minzoom:13}),
-    layer('roads','line',{'line-color':'#b1a69a','line-width':zoom(13,.45,17,1.4),'line-dasharray':[2,2]},
-      {id:'paths',minzoom:13,filter:['in',kind,['literal',['path','other']]]}),
-    layer('roads','line',{'line-color':'#000','line-opacity':.2,'line-width':zoom(10,.5,17,1.2)},
-      {id:'rail',filter:['==',kind,'rail']}),
-    layer('roads','line',{'line-color':'#d8cfc5','line-width':roadWidth(.85)},{id:'road-edge',filter:street}),
-    layer('roads','line',{'line-color':widths('#fbb761','#ffdb95','#fff'),'line-width':roadWidth(0)},{filter:street}),
-    // With no glyphs URL MapLibre rasterizes the local system font on-device.
-    layer('roads','symbol',{'text-color':'#4c4542','text-halo-color':'#fffdf9','text-halo-width':1.4},
-      {id:'street-names',minzoom:13,filter:['all',street,['has','name']],layout:{
-        'symbol-placement':'line','symbol-spacing':270,'text-field':['get','name'],'text-font':['Arial'],
-        'text-size':zoom(13,10,17,13),'text-padding':4,'text-max-angle':26}})
+    L('earth','fill',{'fill-color':'#f5f1e8'}),L('landcover','fill',{'fill-color':'#d7e9ca'}),
+    L('landuse','fill',{'fill-color':['match',k,['park','grass','forest','wood','nature_reserve','garden'],'#cce2c0','industrial','#e7e1df','#eceae2']}),
+    // Polygon water must never fill an open line; retain only actual surface channels.
+    L('water','fill',{'fill-color':'#a7d7e8'},{filter:['==',['geometry-type'],'Polygon']}),
+    L('water','line',{'line-color':'#89c8e1','line-width':z(9,.5,15,['case',['==',k,'river'],2.4,1],17,3)},
+      {id:'waterways',filter:and(['==',['geometry-type'],'LineString'],['>=',['to-number',['get','layer'],0],0],['!=',['get','is_tunnel'],true],not(one(['to-string',['coalesce',['get','tunnel'],'']],['yes','true','culvert'])))}),
+    L('buildings','fill',{'fill-color':'#dcd3ce'},{minzoom:13}),
+    L('roads','line',{'line-color':'#b1a69a','line-width':z(13,.3,17,.8),'line-dasharray':[2,2],'line-opacity':z(13,.25,15,.55,17,.7)},{id:'paths',minzoom:13,filter:and(one(k,['path','other']),not(local))}),
+    // The local archive contains rail from z11 and yard detail from z13; fade rather than inventing low-zoom lines.
+    L('roads','line',{'line-color':'#000','line-opacity':z(10.75,0,12,.2,17,.2),'line-width':z(11,.42,14,.62,17,.83)},{id:'rail',filter:mainRail,layout:{'line-cap':'round','line-join':'round'}}),
+    L('roads','line',{'line-color':'#000','line-opacity':z(13.5,0,15,.11,17,.14),'line-width':z(14,.3,17,.58)},{id:'rail-aux',minzoom:13.5,filter:auxRail,layout:{'line-cap':'round','line-join':'round'}}),
+    L('roads','line',{'line-color':'#d8cfc5','line-width':roadWidth(.4),'line-opacity':z(9,['case',arterial,1,0],12,['case',arterial,1,.6],14,1)},{id:'road-edge',filter:street,layout:{'line-cap':'round','line-join':'round'}}),
+    L('roads','line',{'line-color':roadInk,'line-width':roadWidth(0),'line-opacity':z(9,['case',arterial,1,0],12,['case',arterial,1,.65],14,1)},{filter:street,layout:{'line-cap':'round','line-join':'round'}}),
+    // Native local labels; no remote glyph source, no external map queries.
+    L('places','symbol',{...textInk,'text-opacity':z(9,1,12.5,1,13.6,0)},{id:'place-names',maxzoom:13.7,filter:town,layout:{...placeLayout,'text-size':z(9,['case',['==',d,'city'],14,10],12,['case',['==',d,'city'],16,11]),'symbol-sort-key':['case',['==',d,'city'],0,['==',d,'town'],1,2]}}),
+    L('places','symbol',{...textInk,'text-opacity':z(12,0,12.8,.85,14,.8,15.8,0)},{id:'district-names',minzoom:12,maxzoom:16,filter:district,layout:{...placeLayout,'text-size':z(12,11,14,13,16,12),'symbol-sort-key':['case',['==',d,'suburb'],0,1]}}),
+    L('roads','symbol',{...textInk,'text-opacity':z(14,.65,15,1,17,1)},{id:'local-street-names',minzoom:14,filter:and(local,named),layout:{...roadLayout,'text-size':z(14,10,17,11.5)}}),
+    L('roads','symbol',{...textInk,'text-opacity':z(12,.6,13,1,17,1)},{id:'street-names',minzoom:12,filter:and(major,named),layout:{...roadLayout,'text-size':z(12,10,14,11,17,12)}})
   ]};
 }
-
-export async function mountMap(box,tr,select,signal){
+export async function mountMap(box,tr,select,signal,{preview=false}={}){
   const {gl,protocol}=await load();
   if(signal.aborted)return;
   // PMTiles caches rejected header promises too. A new opening must retry after an outage.
@@ -80,32 +88,36 @@ export async function mountMap(box,tr,select,signal){
     }
   }));
   const canvas=box.querySelector('.vet-canvas');
+  delete box.dataset.loaded;delete box.dataset.settled;
   box.hidden=false;
   const center=[21.258,48.719],zoom=11;
   const map=new gl.Map({container:canvas,style:style(),center,zoom,minZoom:9,maxZoom:17,
     maxBounds:[[20.96,48.55],[21.59,48.89]],renderWorldCopies:false,attributionControl:false,
-    dragRotate:false,pitchWithRotate:false,touchPitch:false,fadeDuration:0});
-  map.touchZoomRotate.disableRotation();
+    interactive:!preview,dragRotate:false,pitchWithRotate:false,touchPitch:false,fadeDuration:matchMedia("(prefers-reduced-motion: reduce)").matches?0:180});
+  map.touchZoomRotate?.disableRotation();
   map.getCanvas().setAttribute('aria-label',tr('Košice a okolie','Košice area'));
   const zoomer=document.createElement('div');
   zoomer.className='vet-zoom';
+  let zoomTarget=zoom;
+  map.on('zoomend',()=>{zoomTarget=map.getZoom();});
   for(const [text,delta,title] of [['+',1,tr('Priblížiť','Zoom in')],['−',-1,tr('Oddialiť','Zoom out')]]){
     const button=document.createElement('button');
     button.type='button';button.textContent=text;button.setAttribute('aria-label',title);
-    button.onclick=()=>map.jumpTo({zoom:map.getZoom()+delta});
+    button.onclick=()=>{const next=Math.max(9,Math.min(17,zoomTarget+delta));map.easeTo({zoom:next,duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:220});zoomTarget=next;};
     zoomer.append(button);
   }
-  box.append(zoomer);
+  if(!preview)box.append(zoomer);
   let dead=false,markers=[];
   // Lay out labels in screen space without fetching glyphs or address data.
   function labels(){
     const frame=box.getBoundingClientRect();
-    const pins=markers.map(m=>m.getElement());
+    if(preview)return;
+    const pins=markers.map(m=>m.getElement()).sort((a,b)=>Number(b.getAttribute('aria-pressed')==='true')-Number(a.getAttribute('aria-pressed')==='true'));
     const occupied=[zoomer,box.querySelector('.vet-credit'),...pins].map(el=>el.getBoundingClientRect());
     for(const pin of pins){
       const label=pin.lastElementChild;
       label.hidden=true;
-      if(map.getZoom()<14)continue;
+      if(map.getZoom()<(pin.getAttribute('aria-pressed')==='true'?14:15))continue;
       for(const side of ['right','left']){
         label.dataset.side=side;label.hidden=false;
         const b=label.getBoundingClientRect();
@@ -128,7 +140,7 @@ export async function mountMap(box,tr,select,signal){
   resize.observe(box);
   const destroy=()=>{
     if(dead)return;
-    dead=true;lifetime.abort();clearTimeout(timer);resize.disconnect();box.hidden=true;
+    dead=true;lifetime.abort();clearTimeout(timer);resize.disconnect();delete box.dataset.loaded;delete box.dataset.settled;box.hidden=true;zoomer.remove();
     markers.forEach(marker=>marker.remove());map.remove();
   };
   const timer=setTimeout(destroy,12000);

@@ -1299,6 +1299,7 @@
     const page=byId('customerPassportPageV500');if(!page)return;
     page.querySelectorAll('[data-passport-vaccine]').forEach(button=>button.stopPreload?.());
     disposeProofDialog(byId('passportVaccineDialogV503'));
+    page.querySelector('#passportVet')?.disposeVetPreview?.();
     byId('bellaVetDialog')?.close();
     page.remove();
     if(dockRootV500.dataset.dockScreen==='passport')delete dockRootV500.dataset.dockScreen;
@@ -1809,7 +1810,62 @@
     };
     if(catalogue){
       const add=document.createElement('button'),box=form.querySelector('dl');
-      add.type='button';add.className='bella-vet-add';form.prepend(add);
+      add.type='button';add.className='bella-vet-add';
+      const mini=document.createElement('div'),miniCanvas=document.createElement('div'),credit=document.createElement('span'),miniOpen=document.createElement('button');
+      mini.className='vet-map vet-mini-map';mini.hidden=true;
+      miniCanvas.className='vet-canvas';credit.className='vet-credit';credit.textContent='© Protomaps · © OpenStreetMap contributors';
+      miniOpen.type='button';miniOpen.className='vet-mini-open';miniOpen.textContent=tr('Otvoriť mapu','Open map');miniOpen.setAttribute('aria-label',tr('Otvoriť mapu veterinára','Open vet map'));
+      miniOpen.onclick=()=>pencil.click();
+      mini.append(miniCanvas,miniOpen,credit);form.prepend(add,mini);
+      const hours=document.createElement('section');hours.className='vet-opening-hours';hours.hidden=true;box.after(hours);
+      const renderHours=clinic=>{
+        hours.replaceChildren();hours.hidden=!contact;if(!contact)return;
+        const heading=document.createElement('strong');heading.textContent=tr('Ordinačné hodiny','Opening hours');hours.append(heading);
+        const info=clinic?.hours;
+        if(info){
+          for(const [sk,en,time,englishTime] of info.rows){
+            const row=document.createElement('div'),day=document.createElement('span'),value=document.createElement('span');row.className='vet-hours-row';day.textContent=tr(sk,en);value.textContent=tr(time,englishTime||time);row.append(day,value);hours.append(row);
+          }
+          if(info.notice){const notice=document.createElement('p');notice.textContent=tr(...info.notice);hours.append(notice);}
+        }
+        const note=document.createElement('small');note.textContent=info?tr('Overené '+info.checked.split('-').reverse().join('.')+'. Sviatky a zmeny overte telefonicky.','Verified '+info.checked+'. Confirm holiday hours and changes by phone.'):tr('Overte telefonicky.','Confirm by phone.');hours.append(note);
+      };
+      let miniController,miniMap,miniObserver,miniVersion=0,miniClosed=false;
+      const stopMini=()=>{
+        ++miniVersion;miniController?.abort();miniController=null;
+        miniObserver?.disconnect();miniObserver=null;
+        miniMap?.destroy();miniMap=null;mini.hidden=true;
+      };
+      section.disposeVetPreview=()=>{miniClosed=true;stopMini();};
+      const prepareMini=async()=>{
+        stopMini();const version=miniVersion;
+        if(!contact||!current()||miniClosed||byId('bellaVetDialog')?.open)return;
+        try{
+          const {matchClinicContact}=await import('./bella-vet-catalogue-v1.js');
+          if(version!==miniVersion||!current()||miniClosed)return;
+          const clinic=matchClinicContact(contact);
+          renderHours(clinic);
+          if(!clinic?.point)return;
+          mini.hidden=false;
+          const start=async()=>{
+            if(version!==miniVersion||!current()||miniClosed||miniController)return;
+            miniObserver?.disconnect();miniObserver=null;
+            const controller=miniController=new AbortController();
+            try{
+              const {mountMap}=await import('./bella-vet-map-v1.js');
+              if(controller.signal.aborted||version!==miniVersion||!current())return;
+              const mounted=await mountMap(mini,tr,()=>{},controller.signal,{preview:true});
+              if(!mounted)return;
+              if(controller.signal.aborted||version!==miniVersion||!current()){mounted.destroy();return;}
+              miniMap=mounted;mounted.update([clinic],clinic);
+            }catch{if(version===miniVersion)mini.hidden=true;}
+          };
+          if(typeof IntersectionObserver==='function'){
+            miniObserver=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting))void start();},{root:root.closest('#customerPassportPageV500')||null,rootMargin:'100px'});
+            miniObserver.observe(mini);
+          }else void start();
+        }catch{if(version===miniVersion)mini.hidden=true;}
+      };
       actions.remove();
       for(const field of form.querySelectorAll('input'))field.remove();
       for(const label of box.querySelectorAll('label'))label.replaceWith(label.textContent);
@@ -1819,6 +1875,8 @@
         add.hidden=!!contact;
         add.textContent=loaded?tr('Pridať svojho veterinára','Add my vet'):tr('Skúsiť znova','Retry');
         if(contact)render();
+        hours.hidden=true;hours.replaceChildren();
+        void prepareMini();
       };
       const refresh=async()=>{
         add.hidden=pencil.hidden=box.hidden=true;
@@ -1829,11 +1887,11 @@
         const opener=event.currentTarget;
         if(!current()||busy||byId('bellaVetDialog'))return;
         if(!loaded)return refresh();
-        busy=true;status.textContent='';
+        busy=true;status.textContent='';stopMini();
         try{
           const {openVet}=await import('./bella-vet-picker-v1.js');
           if(!current())return;
-          openVet({contact,tr,passportPhoneControl,current,opener,save:async({name,address,phone})=>{
+          openVet({contact,tr,passportPhoneControl,current,opener,onClose:()=>void prepareMini(),save:async({name,address,phone})=>{
             if(!current())return;
             const result=await api({action:'save_passport_vet',dog_id:dog.id,name,address,phone});
             if(!current())return;
@@ -1842,7 +1900,7 @@
             status.textContent=tr('Údaje ambulancie sú uložené.','Clinic details saved.');
             return pencil;
           }});
-        }catch{if(current())status.textContent=tr('Výber sa nepodarilo otvoriť. Skúste znova.','Could not open the picker. Try again.');}
+        }catch{if(current()){status.textContent=tr('Výber sa nepodarilo otvoriť. Skúste znova.','Could not open the picker. Try again.');void prepareMini();}}
         finally{busy=false;}
       };
       void refresh();
