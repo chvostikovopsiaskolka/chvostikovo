@@ -1,19 +1,19 @@
 {
   "version": 1,
-  "base": "71c738537879a09622fd04b410c27c8eb3e4b8ac",
-  "fingerprint": "f08374dcd8e354f9bf8d45fc6e62ad1beee5d6df07c21fef9e40c95a27dbdef6",
+  "base": "27fb0ad45e4e43209cf18464e5cfb1e627eaa1db",
+  "fingerprint": "6312531fd504ac0c4a7fb24ca665be087719c8e4971b0ea497296775bbd6f6b0",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Canonical Bellaris CHV-PWA/APP-01/QA-SCOPE-01: shared app shell, cache/version transport and pilot design changes invoke full fail-closed review. No database or Edge route changes, no map redesign, no broadened eligibility. Exact original v577 CTA color tokens retained; only spacing updated. Local release/DOM/Edge security and atomic vaccine proof checks passed; notebook browser baseline checks confirmed actual layout and safety; required CI remains mandatory on exact final candidate.",
+  "scopeEvidence": "CHV-PWA APP-01 / QA-SCOPE-01: shared customer shell/cache release and pilot map, search and selected clinic card require full fail-closed review. No database or Edge route change, no broadened eligibility, no location requests. Actual notebook Chromium 390 and WebKit 320 map+proof suites passed; final exact candidate required CI on both browser lanes.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "110851759ae4e656c515a102eef2c82d32141138",
+    "snapshotSha": "a03020f45cf25b0b4ad17e179229c5fe4ae8f322",
     "route": "CHV-PWA",
     "applied": [
       {
-        "reference": "QA-SCOPE-01 and APP-01 / UX #932",
-        "decision": "Canonical Bellaris CHV-PWA/APP-01/QA-SCOPE-01: shared app shell, cache/version transport and pilot design changes invoke full fail-closed review. No database or Edge route changes, no map redesign, no broadened eligibility. Exact original v577 CTA color tokens retained; only spacing updated. Local release/DOM/Edge security and atomic vaccine proof checks passed; notebook browser baseline checks confirmed actual layout and safety; required CI remains mandatory on exact final candidate."
+        "reference": "QA-SCOPE-01 / APP-01",
+        "decision": "CHV-PWA APP-01 / QA-SCOPE-01: shared customer shell/cache release and pilot map, search and selected clinic card require full fail-closed review. No database or Edge route change, no broadened eligibility, no location requests. Actual notebook Chromium 390 and WebKit 320 map+proof suites passed; final exact candidate required CI on both browser lanes."
       }
     ]
   },
@@ -49,14 +49,14 @@
       "evidence": "Existing assertion source is unchanged; retain this check in the shared fail-closed review inventory."
     },
     {
-      "path": "tests/admin-chat-v325.cjs",
-      "digest": "e9345f3e0cf62399610d33a608ac953f122b6003a09a745d8133ec6bc07ebd78",
+      "path": "tests/admin-existing-v275.cjs",
+      "digest": "5eae6469c8c13312da6c3c863ec34fd929502ddbc00941eef1b586111f7231ec",
       "status": "current",
       "evidence": "Existing assertion source is unchanged; retain this check in the shared fail-closed review inventory."
     },
     {
-      "path": "tests/admin-existing-v275.cjs",
-      "digest": "5eae6469c8c13312da6c3c863ec34fd929502ddbc00941eef1b586111f7231ec",
+      "path": "tests/admin-chat-v325.cjs",
+      "digest": "e9345f3e0cf62399610d33a608ac953f122b6003a09a745d8133ec6bc07ebd78",
       "status": "current",
       "evidence": "Existing assertion source is unchanged; retain this check in the shared fail-closed review inventory."
     },
@@ -147,18 +147,14 @@
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
       "digest": "65dea212213d800f251d01701307346083cb58f88323600f61ead73e64ceede4",
-      "status": "updated",
-      "evidence": "Regression assertions for final approved v578 Bellin UX, preserving existing read/write, photo security, input, account and navigation assertions. Final decision: keep exact v577 brand CTA tokens; only spacing changed. Browser execution mandatory on final candidate.",
-      "approvedContract": "Marek, 23 December 2026: v578 Bella-only Overview and passport UX; original brand CTA retained, no lime, rollout or map changes.",
-      "securityPreserved": true
+      "status": "current",
+      "evidence": "Prior retained regression source unchanged; carry forward the additional review evidence."
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
       "digest": "4bee2ac8ef8a84191de356deb5ccc4398c14e9f0dbba8ebaa148732ff64a3c60",
-      "status": "updated",
-      "evidence": "Regression assertions for final approved v578 Bellin UX, preserving existing read/write, photo security, input, account and navigation assertions. Final decision: keep exact v577 brand CTA tokens; only spacing changed. Browser execution mandatory on final candidate.",
-      "approvedContract": "Marek, 23 December 2026: v578 Bella-only Overview and passport UX; original brand CTA retained, no lime, rollout or map changes.",
-      "securityPreserved": true
+      "status": "current",
+      "evidence": "Existing assertion source is unchanged; retain this check in the shared fail-closed review inventory."
     },
     {
       "path": "tests/customer-compact-booking-v437.cjs",
@@ -212,7 +208,7 @@
       "path": "tests/customer-history-api-v268.mjs",
       "digest": "79c0c3012f84ceb0bff4b3f95ec344746cbe87bd4462a77641a77bb23b10414f",
       "status": "current",
-      "evidence": "Existing assertion source is unchanged; retain this check in the shared fail-closed review inventory."
+      "evidence": "Prior retained regression source unchanged; carry forward the additional review evidence."
     },
     {
       "path": "tests/customer-image-network-v404.cjs",
@@ -317,25 +313,23 @@
       "evidence": "Existing assertion source is unchanged; retain this check in the shared fail-closed review inventory."
     },
     {
+      "path": "tests/customer-passport-extras-browser.cjs",
+      "digest": "c63be0aeb10ccdc243d60300d11729f4aeeafd7b862e1828b95f973913940b4e",
+      "status": "current",
+      "evidence": "Existing assertion source is unchanged; retain this check in the shared fail-closed review inventory."
+    },
+    {
       "path": "tests/customer-passport-chip-scanner-browser.cjs",
       "digest": "c8f44c39c8a4f9606fc7db86043e3506ad0de98818aadc00ef872ea8b14698a9",
       "status": "current",
       "evidence": "Existing assertion source is unchanged; retain this check in the shared fail-closed review inventory."
     },
     {
-      "path": "tests/customer-passport-extras-browser.cjs",
-      "digest": "c63be0aeb10ccdc243d60300d11729f4aeeafd7b862e1828b95f973913940b4e",
-      "status": "updated",
-      "evidence": "Regression assertions for final approved v578 Bellin UX, preserving existing read/write, photo security, input, account and navigation assertions. Final decision: keep exact v577 brand CTA tokens; only spacing changed. Browser execution mandatory on final candidate.",
-      "approvedContract": "Marek, 23 December 2026: v578 Bella-only Overview and passport UX; original brand CTA retained, no lime, rollout or map changes.",
-      "securityPreserved": true
-    },
-    {
       "path": "tests/customer-passport-single-vaccine-browser.mjs",
-      "digest": "f3ee40a692c679f9570fdb8ee3d0707edce5d926c0a8931779ad90934f47eddb",
+      "digest": "392b2cf6ec2f64895c95b41517d27f0462b9da28d4defe34f9a5cd4d0f1ae89f",
       "status": "updated",
-      "evidence": "Regression assertions for final approved v578 Bellin UX, preserving existing read/write, photo security, input, account and navigation assertions. Final decision: keep exact v577 brand CTA tokens; only spacing changed. Browser execution mandatory on final candidate.",
-      "approvedContract": "Marek, 23 December 2026: v578 Bella-only Overview and passport UX; original brand CTA retained, no lime, rollout or map changes.",
+      "evidence": "Preserves private vaccine proof and clinic manual/save/ownership checks; verifies actual map layers, zoom, layout, selected mini-map, absence of geolocation, verified routine hours and unknown fallback.",
+      "approvedContract": "Marek accepted v579 pilot map visual at 20:24 and asked for verified opening hours.",
       "securityPreserved": true
     },
     {
@@ -348,7 +342,7 @@
       "path": "tests/customer-personal-photos-v161.cjs",
       "digest": "839ecb7282bbb540729f6769da4c4131218bf2dcca22ce87a4e26481f6379a15",
       "status": "current",
-      "evidence": "Existing assertion source is unchanged; retain this check in the shared fail-closed review inventory."
+      "evidence": "Prior retained regression source unchanged; carry forward the additional review evidence."
     },
     {
       "path": "tests/customer-polish-v396-browser.cjs",
@@ -444,7 +438,7 @@
       "path": "tests/customer-second-owner-v162.cjs",
       "digest": "4197ab22c00c3f13c3f81af492ed28fff9981faad0dfa56f8fbbb547874c249b",
       "status": "current",
-      "evidence": "Existing assertion source is unchanged; retain this check in the shared fail-closed review inventory."
+      "evidence": "Prior retained regression source unchanged; carry forward the additional review evidence."
     },
     {
       "path": "tests/customer-session-rotation-browser.cjs",
@@ -552,19 +546,19 @@
       "path": "tests/fixtures/upload-jpeg-synthetic-v574.jpg",
       "digest": "812352d4c6637a310913741ee00df6eefcab500e29a7c544db791c53d34d78dd",
       "status": "current",
-      "evidence": "Existing assertion source is unchanged; retain this check in the shared fail-closed review inventory."
+      "evidence": "Prior retained regression source unchanged; carry forward the additional review evidence."
     },
     {
       "path": "tests/helpers/upload-image-edge-fixture.cjs",
       "digest": "67ed20f5d6ebcaf7ed563f3f1def6744f569b9a2cc83987a24d671f894e741a2",
       "status": "current",
-      "evidence": "Existing assertion source is unchanged; retain this check in the shared fail-closed review inventory."
+      "evidence": "Prior retained regression source unchanged; carry forward the additional review evidence."
     },
     {
       "path": "tests/liquid-v3-fixture.cjs",
       "digest": "412212ff4e10b635d712ad837228b3f994ef4f9060a4b2cecda91994fcb105de",
       "status": "current",
-      "evidence": "Existing assertion source is unchanged; retain this check in the shared fail-closed review inventory."
+      "evidence": "Prior retained regression source unchanged; carry forward the additional review evidence."
     },
     {
       "path": "tests/loading-motion-v317.cjs",
@@ -594,7 +588,7 @@
       "path": "tests/shared-api-v260.mjs",
       "digest": "8a8f3e89721778e293e82deb381a335336f22d3a25a352857e343fcb3b724bae",
       "status": "current",
-      "evidence": "Existing assertion source is unchanged; retain this check in the shared fail-closed review inventory."
+      "evidence": "Prior retained regression source unchanged; carry forward the additional review evidence."
     },
     {
       "path": "tests/taxi-directions-v329.mjs",
