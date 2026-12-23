@@ -37,7 +37,24 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, chi
   if(inlineChip){
     chipSet.dataset.passportChipInline="";
     const summary=el("div",null,{"data-chip-summary":""});
-    summary.append(el("strong",l("Číslo čipu","Microchip number")),el("span","—"));
+    const feedback=el("small","",{role:"status"});
+    let reset;
+    const copy=button("",async()=>{
+      const saved=snapshot?.chip_number;
+      if(!valid()||!/^\d{15}$/.test(saved??""))return;
+      let status;
+      try{
+        await root.ownerDocument.defaultView.navigator.clipboard.writeText(saved);
+        status=l("Skopírované","Copied");
+      }catch{status=l("Vyberte a skopírujte číslo ručne.","Select and copy the number manually.");}
+      if(!valid()||snapshot?.chip_number!==saved)return;
+      clearTimeout(reset);feedback.textContent=status;
+      reset=setTimeout(()=>{feedback.textContent="";},2200);
+    });
+    copy.hidden=true;
+    copy.setAttribute("aria-label",l("Kopírovať číslo čipu","Copy microchip number"));
+    copy.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></svg>';
+    summary.append(el("strong",l("Číslo čipu","Microchip number")),el("span","—"),copy,feedback);
     chipRoot.append(summary);
     chipRoot.addEventListener("passport-edit-end",()=>{
       operation++;chip.value=snapshot?.chip_number??"";camera.value="";chipNotice.textContent="";showChipAction();
@@ -124,7 +141,11 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, chi
     onAvailable();
     if(renderChip)chip.value=data.chip_number??"";
     const summary=chipRoot.querySelector("[data-chip-summary] span");
-    if(summary)summary.textContent=data.chip_number??"—";
+    if(summary){
+      summary.textContent=data.chip_number??"—";
+      summary.nextElementSibling.hidden=!data.chip_number;
+      summary.parentElement.querySelector("small").textContent="";
+    }
     showChipAction();
     history();
     for(const c of cards){

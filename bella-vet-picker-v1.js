@@ -10,8 +10,8 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save}){
   dialog.setAttribute('aria-labelledby','bellaVetTitle');
   dialog.setAttribute('data-swipe-ignore','');
   dialog.innerHTML=`
-    <header><h2 id="bellaVetTitle" tabindex="-1">${tr('Môj veterinár','My vet')}</h2>
-      <button type="button" id="bellaVetClose" autofocus aria-label="${tr('Zavrieť','Close')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <header><h2 id="bellaVetTitle" tabindex="-1" autofocus>${tr('Môj veterinár','My vet')}</h2>
+      <button type="button" id="bellaVetClose" aria-label="${tr('Zavrieť','Close')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
     </header>
     <div class="vet-body">
       <label for="vetSearch" hidden>${tr('Názov ambulancie','Clinic name')}</label>
@@ -25,7 +25,7 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save}){
         <label for="vetNumber">${tr('Telefón na recepciu','Reception phone')}</label>
         <input id="vetNumber" type="tel" required maxlength="30">
         <small>${tr('Kontakt sa uloží iba do preukazu psíka.','This contact is saved only in the dog record.')}</small>
-        <button type="submit" class="vet-primary">${tr('Uložiť veterinára','Save vet')}</button>
+        <div class="vet-actions"><button type="submit" class="vet-primary">${tr('Uložiť','Save')}</button></div>
       </form>
       <div class="vet-browse">
         <div id="vetCount" aria-live="polite" aria-atomic="true"></div>
@@ -48,8 +48,11 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save}){
   const count=el('#vetCount');
   const status=el('[role=status]'),form=el('form'),address=el('#vetAddress'),number=el('#vetNumber');
   const phone=passportPhoneControl(number,tr),mapBox=el('.vet-map');
-  const initial=clinics.find(c=>c.name===contact?.name&&c.address===contact.address&&c.phone===contact.phone);
-  let selected=initial,items=clinics,busy=false,map,focusAfter=opener,active=-1;
+  // A manually saved contact is never placed by name alone.
+  const matches=clinics.filter(c=>c.name===contact?.name&&c.address===contact.address&&c.phone===contact.phone);
+  const initial=matches.length===1?matches[0]:null;
+  const saved=initial||(contact&&{name:contact.name,address:contact.address,phone:contact.phone});
+  let selected,items=clinics,busy=false,map,focusAfter=opener,active=-1;
   const alive=()=>dialog.open&&current();
   const controller=new AbortController();
   function label(){
@@ -75,7 +78,13 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save}){
   }
   function choose(clinic,focus=false){
     selected=clinic;
+    const viewing=!!clinic&&clinic===saved;
     choice.hidden=!clinic;
+    manual.hidden=!!clinic;
+    el('.vet-query').hidden=viewing;
+    if(viewing)items=initial?[initial]:[];
+    el('.vet-choice button').textContent=viewing?tr('Zmeniť veterinára','Change vet'):
+      contact?tr('Uložiť','Save'):tr('Pridať ako môjho veterinára','Add as my vet');
     expand(!clinic);
     if(clinic){
       [clinic.name,clinic.address,clinic.phone].forEach((value,i)=>choice.children[i].textContent=value);
@@ -109,6 +118,8 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save}){
   function mode(edit){
     if(edit&&form.hidden&&dialog.open)query=search.value;
     form.hidden=!edit;browse.hidden=edit;
+    if(edit)el('.vet-actions').prepend(manual);
+    else el('.vet-body').append(manual);
     search.type=edit?'text':'search';
     el('label[for=vetSearch]').hidden=!edit;
     el('.vet-query svg').toggleAttribute('hidden',edit);
@@ -128,7 +139,7 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save}){
       search.placeholder=tr('Názov ambulancie','Clinic name');
     }else{
       search.value=query??'';search.placeholder=tr('Ambulancia alebo obec','Clinic or town');
-      if(query===undefined){filter();if(initial)choose(initial);}
+      if(query===undefined){if(saved)choose(saved);else filter();}
       else expand(!selected);
     }
     label();el('.vet-body').scrollTop=0;
@@ -178,8 +189,17 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save}){
     number.setCustomValidity(/^\+[1-9]\d{7,14}$/.test(tel)?'':tr('Zadajte platné telefónne číslo.','Enter a valid phone number.'));
     if(form.reportValidity())void submit({name:search.value.trim(),address:address.value.trim(),phone:tel});
   };
-  manual.onclick=()=>{mode(form.hidden);if(form.hidden){close.focus({preventScroll:true});if(map)map.resume();else startMap();}else search.focus();};
-  el('.vet-choice button').onclick=()=>submit(selected);
+  manual.onclick=()=>{
+    mode(form.hidden);
+    el('#bellaVetTitle').focus({preventScroll:true});
+    if(form.hidden){if(map)map.resume();else startMap();}
+  };
+  el('.vet-choice button').onclick=()=>{
+    if(saved&&selected===saved){
+      search.value='';filter();
+      el('#bellaVetTitle').focus({preventScroll:true});
+    }else void submit(selected);
+  };
   close.onclick=()=>dialog.close();
   dialog.oncancel=event=>{if(busy)event.preventDefault();};
   dialog.onclose=()=>{
@@ -187,7 +207,7 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save}){
     if(current())focusAfter?.focus({preventScroll:true});
   };
   document.body.append(dialog);
-  mode(!!contact&&!initial);
+  mode(false);
   dialog.showModal();
   // Keep the list and manual form usable while WebGL and the first ranges load.
   let started=false;

@@ -92,8 +92,18 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const read=await detailGeometry();
  await fields.getByRole('button',{name:'Upraviť údaje psíka'}).click();
  const edit=await detailGeometry();
+ assert(await fields.locator('dialog').evaluate(d=>d.querySelector('h2')===document.activeElement&&getComputedStyle(document.activeElement).outlineStyle==='none'));
+ await page.keyboard.press('Tab');
+ assert(await fields.locator('dialog header button').evaluate(b=>b===document.activeElement&&getComputedStyle(b).outlineStyle!=='none'));
+ assert(await fields.locator('dialog input[type=date]').evaluate(el=>{
+   const label=el.getBoundingClientRect(),dd=el.closest('dd').getBoundingClientRect();
+   return label.height>=44&&Math.abs(label.top+label.bottom-dd.top-dd.bottom)<3&&getComputedStyle(el).alignItems==='center'&&parseFloat(getComputedStyle(el).paddingTop)===0;
+ }),'date label is centered');
  await scanLabel.waitFor();assert.equal(await scanInput.isEnabled(),true);
  assert.equal(await scanInput.getAttribute('accept'),'image/*');
+ await shot('dog-keyboard');
+ await fields.locator('dialog h2').tap();
+ assert(await fields.locator('dialog header button').evaluate(b=>getComputedStyle(b).outlineStyle==='none'));
  await shot('dog');
  const notesFit=()=>fields.locator('dialog textarea').evaluateAll(nodes=>nodes.length===2&&nodes.every(n=>
    n.clientHeight>=80&&n.scrollHeight<=n.clientHeight+1&&n.scrollWidth<=n.clientWidth+1));
@@ -124,6 +134,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await page.getByRole('button',{name:'Uložiť číslo čipu'}).count(),0);
  const chipRow=page.locator('[data-passport-chip-row]');
  const chipBounds=await chipRow.boundingBox();
+ assert(await chipRow.evaluate(row=>row.clientWidth>=row.closest('[data-passport-dog-fields]').clientWidth-24),'full-width chip row at every viewport');
+ assert(await chipRow.evaluate(row=>row.previousElementSibling.getBoundingClientRect().bottom<=row.getBoundingClientRect().top));
  assert.equal(await field.evaluate(e=>getComputedStyle(e).borderTopWidth),'0px','no second frame inside the chip field');
  await field.fill('000010000123456');
  assert.deepEqual(await chipRow.boundingBox(),chipBounds,'camera and Save occupy the same inline space');
@@ -131,6 +143,10 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.getByRole('button',{name:'Uložiť číslo čipu'}).click();await page.getByText('Číslo čipu uložené.').waitFor();
  await page.keyboard.press('Escape');
  await page.locator('[data-chip-summary]').getByText('000010000123456').waitFor();
+ await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.__clip=text;}}}));
+ await page.getByRole('button',{name:'Kopírovať číslo čipu'}).tap();
+ assert.equal(await page.evaluate(()=>window.__clip),'000010000123456');
+ await page.getByText('Skopírované',{exact:true}).waitFor();
  const cards=page.locator('[data-passport-prevention-cards] .care-card');
  assert.deepEqual(await cards.locator('strong').allTextContents(),['Odčervenie','Vonkajšie parazity']);
  assert.equal(await page.locator('#passportPreventionEditorV570').isVisible(),false);
@@ -195,12 +211,19 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.locator('#customerPassportPageV500 nav').getByRole('button',{name:'Majiteľ'}).tap();
  const owner=page.locator('#passportOwnerDetails');
  await shot('owner-read');
+ assert(await owner.locator('dl>div').evaluateAll(rows=>rows.every(row=>{
+   const title=row.querySelector('dt'),value=row.querySelector('dd');
+   return value.getBoundingClientRect().top-title.getBoundingClientRect().bottom<=5&&Number(getComputedStyle(title).fontWeight)>Number(getComputedStyle(value).fontWeight);
+ })),'consistent owner field spacing and type');
  await owner.locator('[data-passport-action=contact]').tap();
  const dialog=owner.locator('dialog');
  await dialog.waitFor();await shot('owner');
  assert(await dialog.evaluate(d=>d.scrollWidth<=d.clientWidth));
+ assert(await dialog.evaluate(d=>d.querySelector('h2')===document.activeElement&&getComputedStyle(document.activeElement).outlineStyle==='none'));
+ assert.equal(await dialog.locator('.passport-phone-control input').first().inputValue(),'+421');
  assert.equal(await dialog.locator('[readonly]').inputValue(),'owner@example.invalid');
  assert.equal(await dialog.locator('input[name=phone]').inputValue(),'905000000');
+ assert(await dialog.locator('.passport-phone-control').evaluate(el=>getComputedStyle(el).backgroundColor==='rgb(255, 255, 255)'&&getComputedStyle(el.querySelector('.passport-phone-country')).backgroundColor==='rgba(0, 0, 0, 0)'));
  await dialog.locator('input[name=full_name]').fill('Zmena');
  await page.keyboard.press('Escape');
  assert.equal(await page.evaluate(()=>state.data.profile.full_name),'Testovací majiteľ');

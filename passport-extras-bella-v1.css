@@ -19,18 +19,18 @@
 
 /* Inline card keeps its geometry while the camera icon switches to Save. */
 [data-passport-chip-extras][data-passport-chip-inline]:not([hidden]){
- display:block;margin:0;padding:0 8px 3px;border:1px solid var(--identity-edge,#d6bdcd);
- border-radius:10px;background:var(--identity-edit,var(--chv-card,white));
+ display:block;min-width:0;margin:10px 0;padding:0;border:0;background:none;
 }
 [data-passport-chip-inline]>legend{
- color:inherit;font:750 11px/14px "Bella Jakarta",system-ui,sans-serif;
+ padding:0;margin:0 0 3px;color:inherit;font:800 13px/1.2 "Bella Jakarta",system-ui,sans-serif;
 }
 [data-passport-chip-inline] [data-passport-chip-row]{
- display:flex;align-items:center;gap:4px;min-height:44px;
+ display:flex;align-items:center;gap:4px;min-height:44px;padding-inline:8px;
+ border:1px solid var(--identity-edge,#d6bdcd);border-radius:10px;background:var(--identity-edit,var(--chv-card,white));
 }
 #customerPassportV500 #passportDogDetails [data-passport-chip-inline] #passportChipNumberV1{
  flex:1;min-width:0;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;border-radius:0!important;
- background:transparent!important;font:600 16px/19px "Bella Jakarta",system-ui,sans-serif!important;
+ background:transparent!important;font:450 16px/19px ChvoAuthJakarta,system-ui,sans-serif!important;
 }
 #customerPassportV500 #passportDogDetails [data-passport-chip-inline] #passportChipNumberV1:focus{outline:none!important}
 #customerPassportV500 #passportDogDetails [data-passport-chip-inline] [data-passport-chip-row]:has(#passportChipNumberV1:focus-visible){outline:2px solid currentColor;outline-offset:1px;border-radius:8px}

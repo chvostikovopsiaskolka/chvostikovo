@@ -1447,9 +1447,9 @@ html.customer-design.overview-pilot-active-v457.design-reservations-open .bottom
 
 /* v459: account-scoped reservation layout and stacked pass, no pricing or capacity changes. */
 html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459 .design-pass-meter-v452{margin:6px 0 0;border-radius:6px 6px 0 6px}
-html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459>.design-validity{display:block;width:fit-content;max-width:100%;margin:0 0 0 auto;border:1px solid #b9ddc4!important;background:#edf9ef!important;color:var(--pass-time-color,#247646)!important;padding:4px 8px;font-size:11px;font-weight:650;box-sizing:border-box;overflow-wrap:anywhere;border-radius:8px}
-html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459.design-pass-validity-v452>.design-validity{border-color:color-mix(in srgb,var(--pass-time-color) 20%,var(--pass-time-track))!important;border-top:0!important;border-radius:0 0 8px 8px!important;background:var(--pass-time-track)!important}
-html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459.design-pass-validity-v452:has(.design-pass-meter-v452[data-complete=true])>.design-validity{background:var(--pass-time-color)!important;color:#fff!important}
+html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459:not(.passport-embedded-pass)>.design-validity{display:block;width:fit-content;max-width:100%;margin:0 0 0 auto;border:1px solid #b9ddc4!important;background:#edf9ef!important;color:var(--pass-time-color,#247646)!important;padding:4px 8px;font-size:11px;font-weight:650;box-sizing:border-box;overflow-wrap:anywhere;border-radius:8px}
+html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459:not(.passport-embedded-pass).design-pass-validity-v452>.design-validity{border-color:color-mix(in srgb,var(--pass-time-color) 20%,var(--pass-time-track))!important;border-top:0!important;border-radius:0 0 8px 8px!important;background:var(--pass-time-track)!important}
+html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459:not(.passport-embedded-pass).design-pass-validity-v452:has(.design-pass-meter-v452[data-complete=true])>.design-validity{background:var(--pass-time-color)!important;color:#fff!important}
 html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459 .design-ticket-usage{margin:1px 0 0;justify-content:flex-end;text-align:right}
 html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459 .design-paws{border-top:0!important;border-bottom:2px dashed #9c5b7d99;padding:1px 0 7px!important;margin-top:0}
 html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-v459.male .design-paws{border-bottom-color:#477aa699}
@@ -4912,7 +4912,7 @@ html[data-bella-redesign].customer-design #bookingTab #bookingDogProfile #design
 }
 html[data-bella-redesign].customer-design #bookingTab #bookingDogProfile #designTicket.passport-embedded-pass>.design-validity{
  grid-area:1/2!important;align-self:center!important;justify-self:end!important;width:max-content;max-width:none!important;
- font-size:clamp(.55rem,2.55vw,.74rem)!important;color:var(--bellin-top-ink)!important;
+ font:650 clamp(.55rem,2.55vw,.74rem)/1.3 "Bella Jakarta",system-ui!important;color:var(--bellin-top-ink)!important;
 }
 html[data-bella-redesign].customer-design #bookingTab #bookingDogProfile #designTicket.passport-embedded-pass .design-pass-meter-v452{
  grid-area:2/1/3/3!important;align-self:center!important;
@@ -4921,10 +4921,9 @@ html[data-bella-redesign].customer-design #bookingTab #bookingDogProfile #design
  grid-area:3/1/4/3!important;padding-top:3px!important;border-top:1px dashed var(--bellin-pass-rule)!important;
 }
 /* Pass expiry is tied to the progress row; dashed ink leaves the visible ticket finish between marks. */
-html[data-bella-redesign] #bookingDogProfile #designTicket.passport-embedded-pass .design-validity-prefix{
- color:inherit;font:inherit
+html[data-bella-redesign] #bookingDogProfile #designTicket.passport-embedded-pass .validity-cycle-v503 span{
+ color:inherit;font:inherit;background:none
 }
-html[data-bella-redesign][data-customer-theme=dark] #bookingDogProfile #designTicket.passport-embedded-pass .design-validity-prefix{color:#efb6d8}
 html[data-bella-redesign] #bookingDogProfile #designTicket.passport-embedded-pass .design-paws svg{
  width:clamp(14px,4.7vw,21px)!important;max-width:100%!important;max-height:21px!important;
 }
@@ -6300,7 +6299,7 @@ html[data-bella-redesign][data-customer-theme=dark] :is(#customerPassportPageV50
 html[data-bella-redesign][data-customer-theme=dark] :is(#customerPassportPageV500 #customerPassportV500,#bellaOverviewScrollV454 #bellaOverviewVaccines) .bellin-vaccine-carousel>.care-card.passport-vaccine[data-view-only=true]:not([data-status=submitted])>.passport-vaccine-cta:not([data-overview-vaccine=lepto_l4],[data-passport-vaccine=lepto_l4],[data-prevention-edit]){
  --care-action-ink:#b5edc7;--care-action-edge:#7cbd96;--care-action-glass:#27433a
 }
-html[data-bella-redesign] :is(#customerPassportV500,#bellaOverviewVaccines) .passport-vaccine-cta:focus-visible{
+html[data-bella-redesign]:not([data-bellin-pointer]) :is(#customerPassportV500,#bellaOverviewVaccines) .passport-vaccine-cta:focus-visible{
  outline:2px solid currentColor!important;outline-offset:2px
 }
 html[data-bella-redesign] :is(#customerPassportV500,#bellaOverviewVaccines) .passport-vaccine-cta:disabled{opacity:.59!important;cursor:not-allowed!important}
@@ -6357,11 +6356,9 @@ html[data-bella-redesign] #bookingPickerDaysV37 [data-bellin-day-tone=closed]::a
 html[data-bella-redesign] #bookingPickerDaysV37 .calendar-month-rail-v445{overflow-x:auto!important;overflow-y:hidden!important;isolation:isolate;contain:paint}
 html[data-bella-redesign]:not([data-customer-theme=dark]) #bookingPickerV37[data-bellin-inline] #bookingPickerDaysV37 .calendar-month-rail-v445[data-bellin-edges-moving]{--bellin-days-mask:linear-gradient(90deg,transparent 4px,#000 16px,#000 calc(100% - 16px),transparent calc(100% - 4px))}
 html[data-bella-redesign] #bellaOverviewScrollV454 #bellinOverviewBook{
- display:grid;grid-template-columns:48px minmax(0,1fr);align-items:center;gap:7px;max-width:348px;width:100%;margin:auto;padding:0 8px;box-sizing:border-box
+ display:grid;justify-items:center;gap:7px;max-width:348px;width:100%;margin:auto;padding:0 8px;box-sizing:border-box
 }
-html[data-bella-redesign] #bellinOverviewBook img{grid-column:1}
-html[data-bella-redesign] #bellinOverviewBook p{grid-column:2;position:relative;margin:0;padding:9px 12px;border-radius:16px;background:#21834e;color:#fff;font-size:13px;font-weight:700;line-height:1.35;text-align:center}
-html[data-bella-redesign] #bellinOverviewBook p::after{content:"";position:absolute;left:-6px;bottom:-6px;background:inherit;width:22px;height:20px;clip-path:polygon(55% 0,100% 35%,0 100%)}
+html[data-bella-redesign] #bellinOverviewBook p{margin:0;color:var(--chv-ink);font:650 13px/1.35 "Bella Jakarta",system-ui;text-align:center}
 html[data-bella-redesign] #bellinOverviewBook .booking-overview-cta{margin:0 auto;width:min(100%,280px);min-height:44px;padding:8px 12px;font-size:15px;background:var(--bella-reservation-accent);color:var(--chv-brand-action-text);border-radius:14px;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 html[data-bella-redesign] #bellinOverviewBook .booking-overview-cta:focus-visible{outline:2px solid var(--chv-focus);outline-offset:2px}
 html[data-bella-redesign] #bellaOverviewScrollV454 #designNearest[data-has-drafts] :is(.design-visit-empty,#bookingOverviewActionV485,.design-week-deadline){display:none!important}
@@ -6907,7 +6904,7 @@ html[data-bella-redesign][data-customer-theme=dark] #bookingDockMenuV485[data-be
 #customerPassportPageV500 [data-passport-weight-dialog] button{min-height:44px}
 html[data-bella-redesign] #customerPassportV500 .passport-phone-control:not([hidden]){
  display:grid;grid-template-columns:clamp(54px,17vw,72px) minmax(0,1fr);align-items:center;
- border:1px solid var(--theme-border,#ddc6d2);border-radius:11px;background:var(--theme-input,#fff);overflow:hidden;
+ border:1px solid var(--theme-border,#ddc6d2);border-radius:11px;background:var(--chv-card,#fff);overflow:hidden;
 }
 html[data-bella-redesign] #customerPassportV500 .passport-phone-control input{
  min-width:0!important;width:100%!important;min-height:44px!important;margin:0!important;border:0!important;
@@ -6951,16 +6948,16 @@ html[data-bella-redesign] #bellaOverviewScrollV454 #designNearest:not([data-bell
 #passportVaccineDialogV503 .care-read>img:not([hidden]){width:100%;height:min(34dvh,340px)!important;margin:0 auto;object-fit:contain}
 #passportVaccineDialogV503 .bellin-proof-viewer[open]{
  position:fixed;inset:0;box-sizing:border-box;margin:auto;padding:0;width:100vw;max-width:none;height:100dvh;max-height:none;overflow:hidden;
- border:0;border-radius:0;background:#211a23;display:grid;grid-template-rows:minmax(0,1fr) auto;
+ border:0;border-radius:0;background:#211a23;display:grid;grid-template-rows:minmax(0,1fr);
  padding-block:env(safe-area-inset-top) env(safe-area-inset-bottom)
 }
 #passportVaccineDialogV503 .bellin-proof-viewer>div:first-child{touch-action:none;overflow:hidden;cursor:grab}
 #passportVaccineDialogV503 .bellin-proof-viewer img{display:block;width:100%;height:100%;max-height:none;object-fit:contain;pointer-events:none}
-#passportVaccineDialogV503 .bellin-proof-viewer>div:last-child{display:flex;justify-content:center;gap:14px;padding:12px}
+#passportVaccineDialogV503 .bellin-proof-viewer>div:last-child{position:absolute;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right))}
 #passportVaccineDialogV503 .bellin-proof-viewer button{width:48px;height:48px;padding:0;background:#fff;color:#532641;border:0;border-radius:50%;font:700 23px system-ui}
-#passportVaccineDialogV503 :is(img,button):focus:not(:focus-visible),html[data-bella-redesign] .bellin-vaccine-carousel:focus:not(:focus-visible),
-html[data-bella-redesign] .passport-vaccine-cta:focus:not(:focus-visible){outline:none!important}
-#passportVaccineDialogV503 :is(img,button):focus-visible{outline:3px solid #ee9b51!important;outline-offset:-3px}
+html[data-bella-redesign] :is(#passportVaccineDialogV503 img,#passportVaccineDialogV503 button,.bellin-vaccine-carousel,.passport-vaccine-cta):focus:not(:focus-visible),
+html[data-bella-redesign][data-bellin-pointer] :is(#customerPassportPageV500 #customerPassportV500,#bellaOverviewVaccines,#passportVaccineDialogV503,#bellaVetDialog,#bookingDockMenuV485) :is(button,img,[role=button]):focus{outline:none!important}
+html[data-bella-redesign]:not([data-bellin-pointer]) #passportVaccineDialogV503 :is(img,button):focus-visible{outline:3px solid #ee9b51!important;outline-offset:-3px}
 
 /* Compact Bellin passport. Keep the same slots while editing. */
 html[data-bella-redesign]:not([data-customer-theme=dark]) #customerPassportPageV500 #customerPassportV500 #passportOwnerDetails .passport-owner-fields{grid-template-columns:minmax(0,1fr) 92px;align-items:end;row-gap:6px}
@@ -6970,7 +6967,7 @@ html[data-bella-redesign]:not([data-customer-theme=dark]) #customerPassportPageV
 html[data-bella-redesign]:not([data-customer-theme=dark]) #customerPassportPageV500 #customerPassportV500 #passportOwnerDetails :is([data-passport-owner-read]:not([hidden]),#passportOwnerForm .passport-field-grid){
  display:grid!important;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,68px);gap:6px;margin:0!important;padding:0!important
 }
-html[data-bella-redesign]:not([data-customer-theme=dark]) #customerPassportPageV500 #customerPassportV500 #passportOwnerDetails :is([data-passport-owner-read],.passport-field-grid,.passport-owner-email)>div{
+html[data-bella-redesign]:not([data-customer-theme=dark]) #customerPassportPageV500 #customerPassportV500 #passportOwnerDetails .passport-field-grid>div{
  display:grid!important;grid-template-rows:20px 46px;gap:2px!important;align-items:center;padding:0!important;margin:0;min-width:0;border:0!important;background:none!important
 }
 html[data-bella-redesign]:not([data-customer-theme=dark]) #customerPassportPageV500 #customerPassportV500 #passportOwnerDetails #passportOwnerForm{margin:0;padding:0!important;border:0;display:block}
@@ -7044,11 +7041,15 @@ html[data-bella-redesign] #customerPassportV500 .passport-prevention-cards .bell
   box-shadow:0 12px 55px #2b0d282b;overflow:hidden;z-index:2147483646;
 }
 #bellaVetDialog[open]{display:flex;flex-direction:column}
+#bellaVetDialog:has(form:not([hidden])){height:fit-content}
+#bellaVetDialog form:not([hidden]){padding-bottom:4px}
+#bellaVetDialog .vet-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin-top:8px}
+#bellaVetDialog .vet-actions .vet-manual{margin:0;padding:4px;line-height:1.3}
 #bellaVetDialog::backdrop{background:#32182887}
 #bellaVetDialog *{box-sizing:border-box}
 #bellaVetDialog header{display:flex;flex:none;align-items:center;justify-content:space-between;padding:6px 6px 0 16px}
 #bellaVetDialog h2{margin:0;font-weight:800;line-height:1.2;font-size:20px;letter-spacing:-.04em;color:var(--plum);outline:none}
-#bellaVetDialog .vet-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:3px 16px 10px;min-height:0}
+#bellaVetDialog .vet-body{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;padding:3px 16px 10px;min-height:0}
 #bellaVetDialog button,#customerPassportV500 #passportVet .bella-vet-add{
   -webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;cursor:pointer;touch-action:manipulation;
 }
@@ -7071,9 +7072,9 @@ html[data-bella-redesign] #customerPassportV500 .passport-prevention-cards .bell
 #bellaVetDialog .passport-phone-control{display:grid;grid-template-columns:52px 32px minmax(0,1fr);padding:0}
 #bellaVetDialog .passport-phone-control input{padding:0 5px;text-align:center;border:0;height:44px}
 #bellaVetDialog .passport-phone-control:focus-within,#bellaVetDialog input:focus-visible{border-color:var(--plum);box-shadow:0 0 0 1px var(--plum);outline:0}
-#bellaVetDialog .passport-phone-control input:focus-visible{outline:0;box-shadow:none;background:#fff2f8}
+#bellaVetDialog .passport-phone-control input:focus-visible{outline:0;box-shadow:none;background:transparent}
 #bellaVetDialog .passport-phone-control input:last-child{text-align:left;padding-left:9px}
-#bellaVetDialog .passport-phone-country{position:relative;display:grid;place-items:center;border-right:1px solid #d6bdcd}
+#bellaVetDialog .passport-phone-country{position:relative;display:grid;place-items:center;background:transparent;border-right:1px solid #d6bdcd}
 #bellaVetDialog .passport-phone-country::before{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
 #bellaVetDialog select{position:absolute;inset:0;width:100%;height:44px;opacity:0}
 #bellaVetDialog .passport-phone-country:focus-within{outline:2px solid var(--plum);outline-offset:-3px}
@@ -7082,6 +7083,7 @@ html[data-bella-redesign] #customerPassportV500 .passport-prevention-cards .bell
 #bellaVetDialog .vet-map{position:relative;margin:10px 0 0;border-radius:15px;overflow:hidden;background:#eceae2}
 #bellaVetDialog .vet-map:not([data-loaded]){position:absolute;width:calc(100% - 32px);visibility:hidden;pointer-events:none}
 #bellaVetDialog .vet-canvas{height:clamp(194px,41dvh,364px)}
+#bellaVetDialog .vet-body:has(.vet-query[hidden]) .vet-canvas{height:clamp(194px,calc(100dvh - 286px),480px)}
 #bellaVetDialog .vet-browse:not(:has(.vet-choice:not([hidden]),.vet-results:not([hidden]))) .vet-canvas{height:clamp(194px,calc(100dvh - 204px),538px)}
 #bellaVetDialog .vet-choice{background:#f9edf3;border-radius:14px;margin-top:8px}
 #bellaVetDialog .vet-credit{position:absolute;bottom:0;right:0;font:10px/1.5 system-ui;background:#fffffff0;color:#322331;padding:1px 5px;border-top-left-radius:7px;pointer-events:none}
@@ -7204,41 +7206,53 @@ html.customer-design.booking-dock-v485[data-dock-screen=messages] #supportChatMo
 
 /* The authorized fields pilot reuses the same controls in the native dialog.
    The assigned-dog guide keeps its inline controls and own navigation. */
-html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] .edit-text:not([hidden]){width:auto!important;min-width:66px;padding:4px!important;font:750 14px "Bella Jakarta",system-ui;color:var(--identity-paw,#85345f);background:none!important;border:0!important;box-shadow:none!important}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 .passport-edit.edit-text:not([hidden]){width:auto!important;min-width:66px;padding:4px!important;font:750 14px "Bella Jakarta",system-ui;color:var(--identity-paw,#85345f);background:none!important;border:0!important;box-shadow:none!important}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportOwnerDetails .passport-owner-fields{display:block;position:relative}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportOwnerDetails .passport-owner-fields>.passport-heading{position:absolute;inset:auto 0 100% auto;display:flex;align-items:center;width:auto}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportOwnerDetails[open] summary{padding-right:70px!important;min-height:50px}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportOwnerDetails[open] summary::after{display:none!important}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportOwnerDetails .passport-owner-email{display:block;width:100%!important;margin:10px 0 4px!important}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportOwnerDetails [data-passport-owner-read]:not([hidden]){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:auto!important;align-items:start}
-html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportOwnerDetails :is([data-passport-owner-read],.passport-owner-email)>div{grid-template-rows:auto auto}
-html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportOwnerDetails dd{display:block;min-height:0;overflow-wrap:anywhere;overflow:visible}
-html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportOwnerDetails .passport-owner-fields dd{font-size:13px!important;font-weight:550!important}
-html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportOwnerDetails .passport-owner-fields dd .passport-phone-read{display:inline!important;overflow-wrap:anywhere;font-size:13px!important}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500:not([data-passport-trial-active]) :is(#passportOwnerDetails,#passportVet) dl>div{display:grid;grid-template-rows:auto auto;gap:3px;align-content:start;align-items:start;min-width:0;padding:0;border:0}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500:not([data-passport-trial-active]) :is(#passportOwnerDetails,#passportVet) :is(dt,dt label){font:800 13px/1.2 "Bella Jakarta",system-ui!important}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportVet .passport-vet{row-gap:10px}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500:not([data-passport-trial-active]) #passportOwnerDetails dd{display:block;min-height:0;overflow-wrap:anywhere;overflow:visible}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500:not([data-passport-trial-active]) :is(#passportOwnerDetails,#passportVet) :is(dd,[data-vet-value],.passport-owner-fields .passport-phone-read){font:450 13px/1.35 ChvoAuthJakarta,system-ui!important;margin:0}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportOwnerDetails .passport-owner-fields dd .passport-phone-read{display:inline!important;overflow-wrap:anywhere}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportOwnerDetails #passportOwnerForm .passport-field-grid{grid-template-rows:auto auto auto;gap:12px!important}
-html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportOwnerDetails #passportOwnerForm .passport-phone-control:not([hidden]){grid-template-columns:52px 32px minmax(0,1fr)}
-html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportOwnerDetails #passportOwnerForm .passport-phone-country{width:32px}
-html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportOwnerDetails #passportOwnerForm .passport-phone-country select{width:32px!important}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportOwnerDetails #passportOwnerForm .passport-phone-control:not([hidden]){display:grid;grid-template-columns:52px 32px minmax(0,1fr)}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportOwnerDetails #passportOwnerForm .passport-phone-country{width:32px;position:relative;display:grid;place-items:center;background:transparent}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportOwnerDetails #passportOwnerForm .passport-phone-country select{width:32px;height:44px;position:absolute;inset:0;opacity:0!important}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportOwnerDetails #passportOwnerForm input:not([type=tel]){border:1px solid var(--chv-edge,#dbbfce)!important;border-radius:10px!important;padding:8px!important;margin-top:3px}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportOwnerDetails #passportOwnerForm input[name=phone]{padding-inline-start:8px!important}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportOwnerDetails .passport-owner-outline{stroke-width:1.9}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields] .passport-identity [data-passport-dog-fields]{margin:0!important;border:none!important;background:var(--chv-card,#fff)!important;box-shadow:none!important}
-html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields] .passport-identity [data-passport-dog-fields] dl.passport-identity-notes{grid-template-columns:repeat(2,minmax(0,1fr))!important;border:none!important;margin-top:8px!important;padding-top:0!important}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields] .passport-identity [data-passport-dog-fields] dl{row-gap:10px!important}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields] .passport-identity [data-passport-dog-fields] dl.passport-identity-notes{grid-template-columns:repeat(2,minmax(0,1fr))!important;border:none!important;margin-top:10px!important;padding-top:0!important}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields] .passport-identity [data-passport-dog-fields] dl>div{display:grid!important;grid-template-rows:auto auto!important;align-content:start!important;gap:3px!important;height:auto!important;min-width:0!important;border:none!important;box-shadow:none!important}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields] .passport-identity [data-passport-dog-fields] dl>div>dt{font:800 13px/1.2 "Bella Jakarta",system-ui!important;padding:0!important;white-space:normal!important;text-align:left!important}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields] .passport-identity [data-passport-dog-fields] dl>div>dt label{font:inherit!important}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields] .passport-identity [data-passport-dog-fields] dl>div>dd{position:relative;display:block!important;block-size:auto!important;overflow:visible!important}
-html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields] .passport-identity [data-passport-dog-fields] dl>div>dd>[data-preview-read]{position:static!important;display:block!important;max-height:none!important;height:auto!important;overflow:visible!important;white-space:pre-wrap!important;overflow-wrap:anywhere;font:500 13px/1.35 "Bella Jakarta",system-ui!important;padding:0!important;text-align:left!important}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields] .passport-identity [data-passport-dog-fields] dl>div>dd>[data-preview-read]{position:static!important;display:block!important;max-height:none!important;height:auto!important;overflow:visible!important;white-space:pre-wrap!important;overflow-wrap:anywhere;font:450 13px/1.35 ChvoAuthJakarta,system-ui!important;padding:0!important;text-align:left!important}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields] .passport-identity [data-passport-dog-fields] dl>div:has([data-preview-edit]:not([hidden]))>dd{min-height:44px!important}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields] .passport-identity [data-passport-dog-fields] dl:not(.passport-identity-notes):has([data-preview-edit]:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(min(142px,59%),1fr)!important}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields] .passport-identity [data-passport-dog-fields] dl>div[data-passport-identity-note]:has([data-preview-edit]:not([hidden]))>dd{min-height:max(84px,var(--note-height,0px))!important}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields] .passport-identity [data-passport-dog-fields] dl>div:has([data-preview-edit]:not([hidden])) [data-preview-read],html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-bellin-passport-fields] .passport-identity [data-passport-dog-fields] [data-passport-inline-select] .passport-preview-field select,html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-bellin-passport-fields] .passport-identity [data-passport-dog-fields] [data-passport-inline-select] .passport-select-face{display:none!important}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields] .passport-identity [data-passport-dog-fields] [data-passport-inline-select] .passport-preview-field::after{content:none!important}
-html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields] .passport-identity [data-passport-dog-fields] dl>div[data-passport-inline-select] dt{min-height:2.4em!important}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields] .passport-identity [data-passport-dog-fields] .passport-preview-field :is(input,textarea,select){font-family:ChvoAuthJakarta,system-ui!important;font-weight:450!important}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields] .passport-identity [data-passport-dog-fields] .passport-preview-field textarea::placeholder{font-size:13px;font-weight:400;color:var(--chv-muted);opacity:1}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields] .passport-identity [data-passport-dog-fields] .passport-preview-field input[type=date]{display:flex!important;align-items:center;padding-block:0!important;line-height:normal!important}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields] .passport-identity [data-passport-dog-fields] .passport-preview-field input[type=date]::-webkit-date-and-time-value{margin-block:auto;line-height:1.2}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields] .passport-identity [data-passport-dog-fields] dl>div[data-passport-identity-note]>dd>[data-preview-read]{font-size:12px!important;font-weight:500!important}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields] .passport-identity [data-passport-dog-fields] dl>div[data-passport-identity-note]>dd>[data-note-empty]{font-weight:400!important;opacity:.72}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields] .passport-identity [data-passport-dog-fields] .passport-preview-field .passport-pair{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px!important;align-items:center;width:100%;height:44px;background:var(--chv-success-bg);border-radius:10px;overflow:visible!important}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields] .passport-identity [data-passport-dog-fields] .passport-pair button{display:block!important;position:static!important;min-width:0!important;width:100%!important;height:44px!important;padding:0!important;border:0;border-radius:9px;font:700 12px "Bella Jakarta",system-ui!important;color:var(--chv-ink);background:none}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields] .passport-identity [data-passport-dog-fields] .passport-pair button[aria-pressed=true]{background:var(--identity-paw,#a32a70)!important;color:var(--chv-card)!important}
-html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields] .passport-identity [data-passport-dog-fields] [data-chip-summary]{display:grid;margin:10px 0;gap:3px;font-size:13px;overflow-wrap:anywhere}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields] .passport-identity [data-passport-dog-fields] [data-chip-summary]{display:grid;grid-template-columns:1fr auto;align-content:center;margin:10px 0;gap:3px;overflow-wrap:anywhere;font:450 13px/1.35 ChvoAuthJakarta,system-ui}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields] .passport-identity [data-passport-dog-fields] [data-chip-summary] strong{font:800 13px/1.2 "Bella Jakarta",system-ui}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields] .passport-identity [data-passport-dog-fields] [data-chip-summary] button:not([hidden]){grid-area:1/2/3/3;width:44px;height:44px;background:transparent;color:inherit;padding:0;border:0;box-shadow:none}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields] .passport-identity [data-passport-dog-fields] [data-chip-summary] span{grid-column:1;user-select:text;-webkit-user-select:text}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields] .passport-identity [data-passport-dog-fields] [data-chip-summary] small:empty{display:none}
 #passportDogDetails:not([data-editing=true]) [data-passport-private-chip-mount] fieldset,#passportDogDetails[data-editing=true] [data-chip-summary]{display:none!important}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] .passport-editor{box-sizing:border-box;width:min(440px,calc(100vw - 28px));max-width:none;max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain;border:0;border-radius:21px;padding:14px;background:var(--chv-card,#fff);color:var(--chv-ink);margin:auto}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] .passport-editor::backdrop{background:#32182887}
@@ -7248,11 +7262,11 @@ html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-p
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] .passport-editor>button[type=submit]{display:flex!important;position:static!important;align-items:center;justify-content:center;gap:6px;width:auto!important;min-height:44px!important;margin:14px auto 0!important;border-radius:13px!important;background:#763654!important;padding:8px 18px!important;color:white!important;font:700 15px "Bella Jakarta",system-ui!important}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] .passport-editor>button svg{width:18px;height:18px;filter:none!important;opacity:1!important;stroke:currentColor!important}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] .passport-editor .passport-field-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
-html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] .passport-editor .passport-field-grid input{box-sizing:border-box;width:100%;text-align:left!important;min-height:44px;font-size:16px}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportOwnerForm .passport-field-grid input{box-sizing:border-box;width:100%;text-align:left!important;min-height:44px;font:450 16px/1.2 ChvoAuthJakarta,system-ui!important}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] .passport-editor input[readonly]{background:var(--chv-success-bg);color:var(--chv-ink)}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] .passport-editor label small{display:block;font-weight:500;margin-top:4px}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] .passport-editor :is(input,textarea,button,select):focus-visible{outline:2px solid var(--chv-focus,currentColor)!important;outline-offset:-2px}
-html[data-bella-redesign] :is(#passportPreventionTitle,#passportVaccineTitleV503,#bellaVetTitle):focus{outline:none!important;box-shadow:none!important}
+html[data-bella-redesign] :is(#passportPreventionTitle,#passportVaccineTitleV503,#bellaVetTitle,.passport-editor header h2[tabindex]):focus{outline:none!important;box-shadow:none!important}
 html[data-bella-redesign][data-customer-theme=dark] #customerPassportPageV500 #customerPassportV500 .bellin-vaccine-carousel>.care-card>button:is([data-passport-vaccine=lepto_l4],[data-prevention-edit]){
  color:#e2b9ec!important;background:transparent!important;border:1.5px solid currentColor!important;box-shadow:none!important;
 }

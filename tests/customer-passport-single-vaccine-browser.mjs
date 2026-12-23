@@ -271,6 +271,8 @@ try{
       window.fetch=async (url,opts)=>{
         if(String(url).endsWith('/customer-portal-api')){
           const token=opts.headers.Authorization.slice(7);
+          if(opts.method==='POST'&&JSON.parse(opts.body).action==='get_passport_vaccine'&&JSON.parse(opts.body).vaccination_type==='infectious')
+            window.__infectiousReads=(window.__infectiousReads||0)+1;
           if(opts.method==='POST'&&JSON.parse(opts.body).action==='get_passport_vaccine'&&window.__holdPassportRead){
             await new Promise(resolve=>{window.__releasePassportRead=resolve;});
           }
@@ -305,6 +307,9 @@ try{
       await search.waitFor({timeout:5000});
       assert.equal(await picker.locator('.vet-results button').count(),0);
       assert(await search.evaluate(el=>document.activeElement!==el),'opening must not summon keyboard');
+      assert(await picker.locator('h2').evaluate(el=>document.activeElement===el&&getComputedStyle(el).outlineStyle==='none'));
+      await page.keyboard.press('Tab');
+      assert(await close.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')&&getComputedStyle(el).outlineStyle!=='none'));
       assert.equal(await search.getAttribute('aria-expanded'),'false');
       await search.focus();
       assert.equal(await picker.locator('.vet-results:visible').count(),0);
@@ -439,6 +444,22 @@ try{
         await map.getByRole('button',{name:'Oddialiť'}).click({clickCount:2});
         await picker.locator('.vet-map[data-settled]').waitFor({timeout:12000});await shot('regional');await verifyFrame('regional');
         await map.getByRole('button',{name:'Priblížiť'}).click();
+        const layers=await page.evaluate(async()=>{
+          const m=window.__fixtureVetMap;
+          const frame=async(center,zoom)=>{
+            await new Promise(done=>{m.once('idle',done);m.jumpTo({center,zoom});m.triggerRepaint();});
+            return m.queryRenderedFeatures();
+          };
+          const center=await frame([21.258,48.7205],15);
+          const station=await frame([21.2695,48.7228],16);
+          const river=await frame([21.275,48.7127],15);
+          return [center.some(f=>f.layer.id==='street-names'&&f.properties.name),
+            center.every(f=>f.layer.id!=='waterways'||!(f.properties.layer<0)),
+            station.some(f=>f.layer.id==='rail'),station.every(f=>f.properties.kind!=='rail'||f.layer.id==='rail'),
+            m.getPaintProperty('rail','line-opacity'),river.some(f=>f.properties.name==='Hornád'),
+            !!m.getStyle().glyphs,performance.getEntriesByType('resource').some(r=>/glyph|\.pbf/.test(r.name))];
+        });
+        assert.deepEqual(layers,[true,true,true,true,.2,true,false,false]);
         await page.setViewportSize({width:844,height:390});
         await picker.locator('.vet-zoom button').last().click();
         assert(await picker.evaluate(d=>d.scrollWidth<=d.clientWidth&&d.offsetHeight<=innerHeight));
@@ -455,12 +476,19 @@ try{
         await picker.locator('.vet-pin-name:visible').waitFor({timeout:12000});
         await verifyFrame('choice');
         const canvas=await picker.locator('.vet-canvas canvas').elementHandle();
+        assert(await picker.locator('.vet-manual').isHidden());
+        const camera=()=>page.evaluate(()=>{const m=window.__fixtureVetMap;return [...m.getCenter().toArray(),m.getZoom()].map(n=>n.toFixed(5));});
+        const before=await camera();
+        await search.fill('mvet ');
         await picker.locator('.vet-manual').click();
-        await picker.locator('.vet-manual').click();
+        await picker.getByRole('button',{name:'Späť na vyhľadávanie'}).click();
+        assert.deepEqual(await camera(),before);
         assert(await canvas.evaluate(c=>c===document.querySelector('.vet-canvas canvas')));
         assert.equal(await picker.locator('.vet-zoom').count(),1);
         await picker.locator('.vet-map[data-settled]').waitFor({timeout:12000});
         await verifyFrame('return');
+        await picker.locator('.vet-results button').click();
+        await picker.locator('.vet-pin-name:visible').waitFor({timeout:12000});
         assert(await picker.locator('.vet-pin-name').evaluate(label=>{
           const rect=label.getBoundingClientRect(),box=label.closest('.vet-map').getBoundingClientRect();
           return rect.width>0&&rect.left>=box.left-1&&rect.right<=box.right+1;
@@ -474,7 +502,14 @@ try{
       assert.equal(await vet.innerText().then(s=>s.includes('+421')),false);
       await shot('saved');
       const edit=vet.getByRole('button',{name:'Upraviť veterinára'});
+      assert.equal(await edit.innerText(),'Upraviť');
+      const change=picker.getByRole('button',{name:'Zmeniť veterinára'});
       await edit.click();
+      await change.waitFor();
+      assert(await search.isHidden()&&await picker.locator('.vet-manual').isHidden());
+      if(webgl)await picker.locator('.vet-map[data-loaded] .vet-pin[aria-pressed=true]').waitFor();
+      await shot('selected');
+      await change.click();
       await picker.locator('.vet-manual').click();
       assert.equal(await search.getAttribute('role'),null);
       assert.equal(await search.getAttribute('aria-controls'),null);
@@ -482,7 +517,9 @@ try{
       assert.equal(await picker.locator('#vetNumber').inputValue(),'','a new clinic must not inherit the previous reception number');
       await search.fill('Izolovaná skúšobná ambulancia');
       await picker.locator('#vetAddress').fill('Fiktívna 1');
-      const number=picker.locator('#vetNumber'),confirm=picker.getByRole('button',{name:'Uložiť veterinára'});
+      const number=picker.locator('#vetNumber'),confirm=picker.getByRole('button',{name:'Uložiť'});
+      const back=picker.getByRole('button',{name:'Späť na vyhľadávanie'});
+      assert(Math.abs((await back.boundingBox()).y-(await confirm.boundingBox()).y)<12);
       await number.fill('123');
       await confirm.click();
       assert(await number.evaluate(el=>!el.validity.valid));
@@ -492,17 +529,24 @@ try{
       await shot('manual');
       await confirm.click();
       await vet.locator('a[href="tel:+442079460958"]').waitFor();
-      await edit.click();
+      const editManual=async()=>{
+        await edit.click();await change.waitFor();
+        assert.equal(await picker.locator('#vetChosen').innerText(),'Izolovaná skúšobná ambulancia');
+        if(webgl)await picker.locator('.vet-map[data-loaded]').waitFor();
+        assert.equal(await picker.locator('.vet-pin').count(),0);
+        await change.click();await picker.locator('.vet-manual').click();
+      };
+      await editManual();
       assert.equal(await number.inputValue(),'2079460958');
       await confirm.click();
       await picker.waitFor({state:'detached'});
       assert.equal(await vet.locator('a').getAttribute('href'),'tel:+442079460958');
-      await edit.click();
+      await editManual();
       await search.fill('Neuložené');
       await page.keyboard.press('Escape');
       await picker.waitFor({state:'detached'});
       assert.equal(await vet.locator('[data-vet-value]').first().innerText(),'Izolovaná skúšobná ambulancia');
-      await edit.click();
+      await editManual();
       await confirm.evaluate(button=>{
         const original=state.selectedDogId;
         try{state.selectedDogId=2;button.click();}
@@ -783,11 +827,12 @@ try{
     const bootstrap=await get('fixture-owner');
     assert.equal(bootstrap.status,200);
     assert.deepEqual(bootstrap.body.vaccinations.slice().sort((a,b)=>a.dog_id-b.dog_id||a.vaccination_type.localeCompare(b.vaccination_type)),approved.vaccination);
-    await page.evaluate(async()=>{customerPendingScopes.add('dog');await flushCustomerSync();});
-    await page.locator('html[data-bella-redesign] #bookingDockDogV485').click();
     let resumePhoto;
     const heldPhoto=new Promise(done=>{resumePhoto=done});
     await page.route('**/storage/approved.png?*',async route=>{await heldPhoto;await route.fallback()},{times:1});
+    await page.evaluate(async()=>{window.__infectiousReads=0;customerPendingScopes.add('dog');await flushCustomerSync();});
+    await page.locator('html[data-bella-redesign] #bookingDockDogV485').click();
+    await page.waitForFunction(()=>window.__infectiousReads===1);
     await card('infectious').click();
     await dialog.locator('form[aria-busy=true]').waitFor();
     assert.equal(await dialog.locator('.proof-placeholder').count(),0);
@@ -804,20 +849,59 @@ try{
     const viewer=dialog.locator('.bellin-proof-viewer[open]');
     await viewer.waitFor();
     assert(await viewer.locator('img').evaluate(img=>getComputedStyle(img).objectFit==='contain'&&getComputedStyle(img).transform==='none'));
-    await viewer.getByRole('button',{name:'Priblížiť fotografiu'}).click();
+    assert.equal(await viewer.getByRole('button').count(),1);
+    const exitViewer=viewer.getByRole('button',{name:'Zavrieť'});
+    assert(await exitViewer.evaluate(b=>{const box=b.getBoundingClientRect(),css=getComputedStyle(b);
+      return css.backgroundColor==='rgb(255, 255, 255)'&&css.borderRadius==='50%'&&box.top<65&&box.right>innerWidth-32;}));
+    await page.keyboard.press('+');
     assert(await viewer.locator('img').evaluate(img=>getComputedStyle(img).transform.startsWith('matrix(1.5')));
     await page.keyboard.press('Escape');
     await viewer.waitFor({state:'detached'});
     assert.deepEqual(await dialog.boundingBox(),initial);
     assert(await proof.evaluate(img=>document.activeElement===img));
+    assert(await proof.evaluate(img=>getComputedStyle(img).outlineStyle!=='none'));
+    await proof.tap();
+    await viewer.waitFor();
+    if(engine===chromium){
+      const touch=await context.newCDPSession(page);
+      const send=(type,points)=>touch.send('Input.dispatchTouchEvent',{type,touchPoints:points.map(([x,y],id)=>({x,y,id}))});
+      await send('touchStart',[[80,380],[180,380]]);
+      await send('touchMove',[[55,380],[205,380]]);
+      await send('touchEnd',[]);
+      await page.waitForFunction(()=>new DOMMatrix(getComputedStyle(document.querySelector('.bellin-proof-viewer img')).transform).a>1.3);
+      // At phone widths the portrait still fits vertically at 1.5x. Pan across its overflowing width.
+      await send('touchStart',[[110,360]]);await send('touchMove',[[165,360]]);await send('touchEnd',[]);
+      await page.waitForFunction(()=>new DOMMatrix(getComputedStyle(document.querySelector('.bellin-proof-viewer img')).transform).e>20);
+      await touch.detach();
+    }
+    await exitViewer.tap();
+    await viewer.waitFor({state:'detached'});
+    assert(await proof.evaluate(img=>document.activeElement===img&&getComputedStyle(img).outlineStyle==='none'));
     assert.equal(await dialog.locator('fieldset:visible,form > progress:visible').count(),0);
     assert.equal(await dialog.locator('.proof-expiry progress:visible').count(),1);
     if(process.env.PASSPORT_SCREENSHOTS)await page.screenshot({path:process.env.PASSPORT_SCREENSHOTS+'/passport-customer-approved.png'});
     await close();
+    assert(await card('infectious').evaluate(b=>getComputedStyle(b).outlineStyle==='none'));
     await page.route('**/storage/unavailable.png',route=>route.fulfill({status:404,body:''}),{times:1});
     await card('infectious').click();
     // Use a distinct URL: the approved image was decoded and cached on first open.
     await dialog.locator('form > img').waitFor();
+    assert.equal(await page.evaluate(()=>window.__infectiousReads),1,'same authorized revision reuses the warmed proof within TTL');
+    await close();
+    const reopen=async count=>{
+      await card('infectious').tap();
+      await proof.waitFor();
+      assert.equal(await page.evaluate(()=>window.__infectiousReads),count);
+      assert.match(await proof.getAttribute('src'),/approved.png/);
+    };
+    // Advance the read TTL only in this page. No waits or production writes.
+    await page.evaluate(()=>{window.__clock=Date.now;Date.now=()=>window.__clock()+46000;});
+    try{await reopen(2);}finally{await page.evaluate(()=>{Date.now=window.__clock;delete window.__clock;});}
+    await close();
+    await page.evaluate(()=>{state.data.vaccinations.find(v=>v.dog_id==1&&v.vaccination_type==='infectious').fixtureRevision=2;});
+    await reopen(3);await close();
+    await page.evaluate(()=>{state.data.vaccination_proofs=[...(state.data.vaccination_proofs||[]),{dog_id:1,fixtureRevision:3}];});
+    await reopen(4);
     await dialog.locator('form > img').evaluate(img=>{img.src='/storage/unavailable.png'});
     await dialog.getByText('Fotografia dokladu nie je dostupná.').waitFor();
     assert.equal(await dialog.locator('.proof-placeholder:visible').count(),0);
