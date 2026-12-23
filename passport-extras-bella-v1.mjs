@@ -36,6 +36,12 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, chi
   const list=el("ul");
   if(inlineChip){
     chipSet.dataset.passportChipInline="";
+    const summary=el("div",null,{"data-chip-summary":""});
+    summary.append(el("strong",l("Číslo čipu","Microchip number")),el("span","—"));
+    chipRoot.append(summary);
+    chipRoot.addEventListener("passport-edit-end",()=>{
+      operation++;chip.value=snapshot?.chip_number??"";camera.value="";chipNotice.textContent="";showChipAction();
+    });
     chip.setAttribute("aria-label",l("Číslo čipu","Microchip number"));
     camera.setAttribute("aria-label",scanLabel);
     save.setAttribute("aria-label",saveLabel);
@@ -117,6 +123,8 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, chi
     chipSet.hidden=false;
     onAvailable();
     if(renderChip)chip.value=data.chip_number??"";
+    const summary=chipRoot.querySelector("[data-chip-summary] span");
+    if(summary)summary.textContent=data.chip_number??"—";
     showChipAction();
     history();
     for(const c of cards){

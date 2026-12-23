@@ -303,14 +303,23 @@ try{
       await add.click();
       const search=picker.locator('#vetSearch'),close=picker.getByRole('button',{name:'Zavrieť'});
       await search.waitFor({timeout:5000});
-      assert.equal(await picker.locator('.vet-results button').count(),33);
+      assert.equal(await picker.locator('.vet-results button').count(),0);
+      assert(await search.evaluate(el=>document.activeElement!==el),'opening must not summon keyboard');
+      assert.equal(await search.getAttribute('aria-expanded'),'false');
+      await search.focus();
+      assert.equal(await picker.locator('.vet-results:visible').count(),0);
+      const height=await picker.evaluate(d=>d.offsetHeight);
+      await search.fill('a');
+      assert.equal(await picker.evaluate(d=>d.offsetHeight),height);
       const combo=picker.getByRole('combobox',{name:'Hľadať ambulanciu alebo obec'});
       const list=picker.getByRole('listbox',{name:'Ambulancie'}),count=picker.locator('#vetCount');
       const selectedOption=list.getByRole('option',{selected:true});
       assert.equal(await combo.getAttribute('aria-controls'),await list.getAttribute('id'));
       assert.equal(await combo.getAttribute('aria-expanded'),'true');
       assert.equal(await combo.getAttribute('aria-autocomplete'),'list');
-      assert.equal(await count.innerText(),'33 výsledkov');
+      const matches=await list.getByRole('option').count();
+      assert(matches>4);assert.equal(await count.innerText(),matches+' výsledkov');
+      assert.equal((await import('../bella-vet-catalogue-v1.js')).default.length,33);
       assert(await picker.locator('.vet-query svg').isVisible());
       assert(await list.evaluate(l=>l.scrollHeight>l.clientHeight&&l.scrollWidth<=l.clientWidth&&
         [...l.children].every(b=>b.offsetHeight>=44&&b.offsetWidth>=44&&b.tabIndex===-1)));
@@ -380,6 +389,38 @@ try{
       await picker.waitFor({state:'detached'});
       assert(await add.evaluate(b=>document.activeElement===b));
       if(webgl)assert(fs.existsSync('vendor/vet-map-v1/kosice-okolie-20261220.pmtiles'),'Missing Košice PMTiles archive for the WebGL test');
+      // Observe the actual GL frame as well as the composited page. Windows
+      // WebKit can return a stale canvas in a full-page screenshot after resize.
+      if(webgl)await page.evaluate(()=>{
+        const proto=window.maplibregl.Map.prototype,original=proto.getCanvas;
+        proto.getCanvas=function(...args){
+          proto.getCanvas=original;
+          window.__fixtureVetMap=this;
+          return original.apply(this,args);
+        };
+      });
+      const verifyFrame=async label=>{
+        const {png,roads,water,zoom}=await page.evaluate(()=>new Promise(resolve=>{
+          const map=window.__fixtureVetMap;
+          map.once('render',()=>{
+            const canvas=map.getCanvas(),gl=canvas.getContext('webgl2');
+            const data=new Uint8Array(canvas.width*canvas.height*4);
+            gl.readPixels(0,0,canvas.width,canvas.height,gl.RGBA,gl.UNSIGNED_BYTE,data);
+            let roads=0,water=0;
+            for(let i=0;i<data.length;i+=4){
+              const r=data[i],g=data[i+1],b=data[i+2];
+              if(r>=250&&g>=250&&b>=250||r>=250&&g>=195&&g<220&&b<155)roads++;
+              if(b>r+35&&g>r+25)water++;
+            }
+            resolve({png:canvas.toDataURL(),roads,water:water/(canvas.width*canvas.height),zoom:map.getZoom()});
+          });
+          map.triggerRepaint();
+        }));
+        assert(roads>20,'the actual archive draws streets at zoom '+zoom);
+        if(label==='regional')assert(water>0&&water<0.15,'regional rivers and lakes without filled open lines: '+water);
+        if(label==='choice')assert.equal(zoom,15);
+        if(process.env.PASSPORT_SCREENSHOTS)fs.writeFileSync(process.env.PASSPORT_SCREENSHOTS+'/vet-'+width+'-'+label+'-frame.png',Buffer.from(png.split(',')[1],'base64'));
+      };
       mapMode='available';
       await add.click();
       if(webgl){
@@ -395,6 +436,8 @@ try{
         assert(await map.locator('.vet-credit').isVisible());
         assert.equal(await map.locator('.vet-pin').first().evaluate(b=>b.offsetWidth>=44&&b.offsetHeight>=44),true);
         await shot('map');
+        await map.getByRole('button',{name:'Oddialiť'}).click({clickCount:2});
+        await picker.locator('.vet-map[data-settled]').waitFor({timeout:12000});await shot('regional');await verifyFrame('regional');
         await map.getByRole('button',{name:'Priblížiť'}).click();
         await page.setViewportSize({width:844,height:390});
         await picker.locator('.vet-zoom button').last().click();
@@ -409,6 +452,19 @@ try{
         assert.equal(await pin.getAttribute('aria-pressed'),'true');
         assert(await pin.locator('svg').evaluate(svg=>svg.getBoundingClientRect().width>=28));
         await pin.click({timeout:5000});
+        await picker.locator('.vet-pin-name:visible').waitFor({timeout:12000});
+        await verifyFrame('choice');
+        const canvas=await picker.locator('.vet-canvas canvas').elementHandle();
+        await picker.locator('.vet-manual').click();
+        await picker.locator('.vet-manual').click();
+        assert(await canvas.evaluate(c=>c===document.querySelector('.vet-canvas canvas')));
+        assert.equal(await picker.locator('.vet-zoom').count(),1);
+        await picker.locator('.vet-map[data-settled]').waitFor({timeout:12000});
+        await verifyFrame('return');
+        assert(await picker.locator('.vet-pin-name').evaluate(label=>{
+          const rect=label.getBoundingClientRect(),box=label.closest('.vet-map').getBoundingClientRect();
+          return rect.width>0&&rect.left>=box.left-1&&rect.right<=box.right+1;
+        }),'zoom label remains inside the map on return');
       }
       if(webgl)await picker.locator('.vet-map[data-loaded]').waitFor();
       await shot('choice');
@@ -512,15 +568,15 @@ try{
     await page.evaluate(()=>{window.__holdPassportRead=true;});
     assert.match(await card('infectious').innerText(),/Aktualizovať/,'D14 opens the existing upload flow');
     await card('infectious').click();
-    const renewalPlaceholder=dialog.locator('.proof-placeholder[aria-busy=true]');
-    await renewalPlaceholder.waitFor();
-    assert((await renewalPlaceholder.boundingBox()).height<=32,'renewal check never reserves a large photo area');
-    assert.doesNotMatch(await dialog.innerText(),/Načítavam doklad/);
-    assert(await upload.isHidden());
+    await upload.waitFor();
+    assert(await upload.isDisabled(),'write disabled until the server confirms the pilot');
+    assert(await dialog.getByText('Krok 1 z 2').isVisible());
+    assert.doesNotMatch(await dialog.innerText(),/Načítavam doklad|Len fotografie:|Pri obnove pridajte/);
+    assert.equal(await dialog.locator('.proof-placeholder').count(),0);
     assert(await dialog.locator('form > img').isHidden());
     await page.waitForFunction(()=>typeof window.__releasePassportRead==='function');
     await page.evaluate(()=>{window.__holdPassportRead=false;window.__releasePassportRead();});
-    await upload.waitFor();assert.doesNotMatch(await dialog.innerText(),/zatiaľ nie je priradený/);
+    await page.waitForFunction(()=>!document.querySelector('#passportVaccineFile').matches(':disabled'));assert.doesNotMatch(await dialog.innerText(),/zatiaľ nie je priradený/);
     assert.match(await dialog.innerText(),/Infekčné ochorenia.*DHPPi.*nálepke.*L4.*Samostatná L4/s);
     assert(await dialog.locator('form > img').isHidden());
     assert(!/Besnota|Kotercový kašeľ/.test(await dialog.innerText()));
@@ -733,9 +789,8 @@ try{
     const heldPhoto=new Promise(done=>{resumePhoto=done});
     await page.route('**/storage/approved.png?*',async route=>{await heldPhoto;await route.fallback()},{times:1});
     await card('infectious').click();
-    const awaitingPhoto=dialog.locator('.proof-placeholder[aria-busy=true]');
-    await awaitingPhoto.waitFor();
-    assert.equal(await awaitingPhoto.locator('div').count(),0);
+    await dialog.locator('form[aria-busy=true]').waitFor();
+    assert.equal(await dialog.locator('.proof-placeholder').count(),0);
     assert(await dialog.locator('.proof-expiry progress').isVisible());
     const beforeImage=await dialog.locator('.proof-expiry').boundingBox();
     resumePhoto();

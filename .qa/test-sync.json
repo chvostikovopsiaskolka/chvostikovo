@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "base": "d941b7d3b7c5331af0756ddc71957ac70ac052d7",
-  "fingerprint": "4797b6d173ba98da80ef2d544c52d00c16657c3af43dbb1499e50f334a1afea9",
+  "base": "59bc58e6f8c71f6b0021b458796c6e99b105f2b2",
+  "fingerprint": "1cf5e9602cfdb08d734c678597951f36fa8f7be63005020f16914d851f7bf376",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Existing reviewed Bellin vet catalogue candidate 458dae2cccdd3b4ea1699c8542092813307ce94a with original PMTiles archive SHA256 f17bfeab25cae9aa5038509358dbcdfa4f4b92fef9defd405dfb2490ff709bd8 and explicit original opener focus restoration after WebKit reproduced a failure. No tests removed or weakened. All full required checks preserved; exact runtime release remains pending. ",
+  "scopeEvidence": "Shared app shell, vaccine proof display and passport actions require full inventory. Review pilot assertions, no changes to eligibility, storage, permissions, server, staff or delivery. Historical gates preserved.",
   "tests": [
     {
       "path": "tests/admin-access-v336.cjs",
@@ -134,15 +134,19 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "121a657cfcef6454964a00f38ef1973e9070e597632ea8ea4ea525b7e5698ea9",
-      "status": "current",
-      "evidence": "Existing behavior retained; shared Edge and workflow changes require the full mandatory regression suite."
+      "digest": "f31183d6821bc48efcf854bf399d78d0c027a36616988c39d00ccb00f455e8af",
+      "status": "updated",
+      "approvedContract": "Marek 22 December 2026, authorized Bellin pilot only",
+      "securityPreserved": true,
+      "evidence": "Viewport paws instead of title accents, hidden empty block with draft actions, pass typography, chat centering, grouped rejections, scoped preloads and native dialog date."
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
-      "digest": "f710e8db90cb7a334e7a4a199d66cb52f2a3770bbb649b0efac662bcd1913d9f",
-      "status": "current",
-      "evidence": "Existing behavior retained; shared Edge and workflow changes require the full mandatory regression suite."
+      "digest": "768c2045855019716fe943a48f243789802bdc4b6f827f81046c37d323d8df70",
+      "status": "updated",
+      "evidence": "Check the two expiry texts have the same font and color, keep exact date, order and entry meter.",
+      "approvedContract": "Marek 22 December 2026, authorized Bellin pilot only",
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-compact-booking-v437.cjs",
@@ -308,19 +312,19 @@
     },
     {
       "path": "tests/customer-passport-extras-browser.cjs",
-      "digest": "f26a47e11ae78cfacaceee9702af8c00ea6e5a98b2ccc65833abf5d7e707e299",
+      "digest": "335a5c953f31bc89657c6b96e92a0d3571bdd0084dada1fb24347d45f3c0fa6d",
       "status": "updated",
-      "evidence": "Open and cancel on a null contact before the original single dog write, vaccine proof, deferral, booking and demo isolation assertions.",
-      "approvedContract": "Optional vet entry in the existing assigned pilot guide after consents. It cannot change the mandatory vaccine or booking checks.",
-      "securityPreserved": true
+      "approvedContract": "Marek 22 December 2026, authorized Bellin pilot only",
+      "securityPreserved": true,
+      "evidence": "Separate dog and owner dialogs, cancel, phone, chip isolation, programmatic focus and keyboard, date containment. Check complete editable notes, long text and space for the year. Check connected photo mark on both slow and failed loads at four widths."
     },
     {
       "path": "tests/customer-passport-single-vaccine-browser.mjs",
-      "digest": "57751340833befd5deec9aea759e34d7b14c91cd252b27cbf08ca28bee11b9ea",
+      "digest": "0c77b63ff8388745bafe992eddf7f29c046665d62d1b3cc087983f5be6e697ea",
       "status": "updated",
-      "approvedContract": "Use an accessible searchable combobox with counts, touch and keyboard selection, explicit confirmation and an independent manual path for the authorized pilot dog. The 30 verified pins have a red body and a white medical cross.",
+      "approvedContract": "Marek 22 December 2026, authorized Bellin pilot only",
       "securityPreserved": true,
-      "evidence": "Checks listbox, 44px targets, arrow focus/scroll, immediate accent-insensitive filtering, Enter without a write and Escape restoration. Retains 403, stale dog and paused-write checks, contact round trips, map and vaccine flow. Checks SVG pin colours, sizing and selection while retaining the v574 guard and synthetic image path. The existing focus restoration assertion reproduced a WebKit failure when clicking did not naturally focus the opener; pass explicit opener and retain the assertion. Original range fixture now reads the verified archive."
+      "evidence": "Query-only catalogue, 33 clinics, 30 pins and real archive. Manual return, visible roads and labels. Immediate disabled renewal, unshifted approved expiry. Owner, revision, review, rollback and upload denial retained."
     },
     {
       "path": "tests/customer-passport-visit-area.cjs",
@@ -504,9 +508,11 @@
     },
     {
       "path": "tests/customer-vaccine-photo-picker-v573.cjs",
-      "digest": "92d1edaf17edc8ba96cda97cb718aeb80def8c20d37cee5880d107d629ca6003",
-      "status": "current",
-      "evidence": "Preserve the current v574 photo and upload safety contract, synthetic images, ownership checks and historical assertions."
+      "digest": "0c02094cccde9d896a55738a4f667a0285ab30c790c310daaaeb5e85f0b60366",
+      "status": "updated",
+      "approvedContract": "Marek 22 December 2026, authorized Bellin pilot only",
+      "securityPreserved": true,
+      "evidence": "Replace permanent format hint with accessible error linked to file input. Keep v574 rejection before decode and nonpilot hints."
     },
     {
       "path": "tests/customer-vaccine-v287.cjs",
@@ -547,10 +553,8 @@
     {
       "path": "tests/liquid-v3-fixture.cjs",
       "digest": "412212ff4e10b635d712ad837228b3f994ef4f9060a4b2cecda91994fcb105de",
-      "status": "updated",
-      "evidence": "The Playwright catch-all remains in force. PMTiles is intercepted by the pilot test with fixed origin, path and byte ranges. Backend stubs, denied URLs and service-worker isolation remain in place.",
-      "approvedContract": "Only the same-origin vet map directory may reach the local static fixture from fetch. No external API or new permission.",
-      "securityPreserved": true
+      "status": "current",
+      "evidence": "Prior behavior and historical assertions retained. Full workflow selection required."
     },
     {
       "path": "tests/loading-motion-v317.cjs",
@@ -624,26 +628,5 @@
       "status": "current",
       "evidence": "Existing behavior retained; shared Edge and workflow changes require the full mandatory regression suite."
     }
-  ],
-  "context": {
-    "source": "github-fallback",
-    "project": "chvostikovo",
-    "snapshotSha": "433e1fbf0177264a537af7644cfeb5ee6f0d00de",
-    "route": "no_route",
-    "fallbackReason": "Hive Mind returned no_route. Used the current workspace index, project rules and repository contracts to narrow the feature manually.",
-    "applied": [
-      {
-        "reference": "APP-01, QA-SCOPE-01, UI-CONTROLS-01, STABILITY.md",
-        "decision": "Retain authenticated pilot dog access and existing phone control, use an isolated same-origin map and list, run full checks on the release candidate."
-      },
-      {
-        "reference": "Starter upload safety, customer v574 and Edge v80",
-        "decision": "No new upload endpoint or change to the image guard. Preserve the negative image and dog ownership checks in the current workflow."
-      },
-      {
-        "reference": "QA-SCOPE-01 and real WebKit focus failure",
-        "decision": "Local release continuation from verified bundle, no duplicate implementation, fix actual opener focus rather than weaken regression; verified archive added."
-      }
-    ]
-  }
+  ]
 }

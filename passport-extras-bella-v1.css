@@ -55,5 +55,5 @@
 #passportPreventionDialog [data-passport-prevention-extras]{display:grid;grid-template-columns:1fr;margin:8px 0 0;padding:0;border:0;gap:12px}
 #passportPreventionDialog [data-passport-prevention-extras] label[hidden],#passportPreventionDialog ul:empty{display:none}
 #passportPreventionDialog [data-passport-prevention-extras]>button{background:#763654;color:#fff;padding-inline:12px}
-#passportPreventionDialog [data-passport-prevention-extras] :is(input,select){background:var(--chv-card,#fff);padding-inline:10px}
+#passportPreventionDialog [data-passport-prevention-extras] :is(input,select){box-sizing:border-box;min-inline-size:0;max-inline-size:100%;width:100%;background:var(--chv-card,#fff);padding-inline:10px}
 html[data-customer-theme=dark] #passportPreventionDialog{color:#f7eaf3;background:#30232f;border-color:#78536e}

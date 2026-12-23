@@ -30,7 +30,11 @@ function style(){
     layer('earth','fill',{'fill-color':'#f5f1e8'}),
     layer('landcover','fill',{'fill-color':'#d7e9ca'}),
     layer('landuse','fill',{'fill-color':['match',['get','kind'],['park','grass','forest','wood','nature_reserve','garden'],'#cce2c0','industrial','#e7e1df','#eceae2']}),
-    layer('water','fill',{'fill-color':'#a7d7e8'}),
+    // Protomaps stores open waterways alongside polygons. Filling an open
+    // river would connect its endpoints across the entire tile.
+    layer('water','fill',{'fill-color':'#a7d7e8'},{filter:['==',['geometry-type'],'Polygon']}),
+    layer('water','line',{'line-color':'#89c8e1','line-width':['interpolate',['linear'],['zoom'],9,0.8,15,3]},
+      {id:'waterways',filter:['==',['geometry-type'],'LineString']}),
     layer('buildings','fill',{'fill-color':'#dcd3ce'},{minzoom:13}),
     {...layer('roads','line',{'line-color':'#d8cfc5','line-width':['interpolate',['linear'],['zoom'],9,0.5,15,7]}),id:'road-edge'},
     layer('roads','line',{'line-color':['match',['get','kind'],['highway','major_road'],'#ffcc7c','#fff'],
@@ -77,6 +81,33 @@ export async function mountMap(box,tr,select,signal){
   }
   box.append(zoomer);
   let dead=false,markers=[];
+  // Lay out labels in screen space without fetching glyphs or address data.
+  function labels(){
+    const frame=box.getBoundingClientRect();
+    const pins=markers.map(m=>m.getElement());
+    const occupied=[zoomer,box.querySelector('.vet-credit'),...pins].map(el=>el.getBoundingClientRect());
+    for(const pin of pins){
+      const label=pin.lastElementChild;
+      label.hidden=true;
+      if(map.getZoom()<14)continue;
+      for(const side of ['right','left']){
+        label.dataset.side=side;label.hidden=false;
+        const b=label.getBoundingClientRect();
+        if(b.left>=frame.left&&b.right<=frame.right&&b.top>=frame.top&&b.bottom<=frame.bottom&&
+          !occupied.some(a=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top)){
+          occupied.push(b);break;
+        }
+        label.hidden=true;
+      }
+    }
+  }
+  map.on('movestart',()=>{delete box.dataset.settled;});
+  map.on('resize',()=>{delete box.dataset.settled;});
+  map.on('idle',()=>{
+    if(dead||!box.clientWidth)return;
+    labels();
+    box.dataset.settled='';
+  });
   const resize=new ResizeObserver(()=>{if(!dead&&box.clientWidth)map.resize();});
   resize.observe(box);
   const destroy=()=>{
@@ -88,7 +119,11 @@ export async function mountMap(box,tr,select,signal){
   map.once('load',()=>{clearTimeout(timer);box.dataset.loaded='';});
   map.on('error',()=>queueMicrotask(destroy));
   map.once('webglcontextlost',destroy);
-  return {destroy,update(items,selected){
+  return {destroy,resume(){
+    if(dead)return;
+    delete box.dataset.settled;
+    map.resize();map.triggerRepaint();
+  },update(items,selected){
     if(dead)return;
     markers.forEach(marker=>marker.remove());
     markers=items.filter(c=>c.point).map(c=>{
@@ -99,9 +134,13 @@ export async function mountMap(box,tr,select,signal){
         '<path fill="currentColor" stroke="white" stroke-width="1.6" stroke-linejoin="round" d="M12 29C10 26 1 19 1 12a11 11 0 1 1 22 0c0 7-9 14-11 17Z"/>'+
         '<path fill="white" d="M10 6h4v4h4v4h-4v4h-4v-4H6v-4h4Z"/></svg>';
       // The adjacent list presents every result, including coincident and offscreen pins.
+      const label=document.createElement('span');label.className='vet-pin-name';
+      label.textContent=c.name;label.hidden=true;label.setAttribute('aria-hidden','true');pin.append(label);
       pin.tabIndex=-1;pin.onclick=()=>select(c);
       return new gl.Marker({element:pin,anchor:'bottom',offset:[0,8]}).setLngLat(c.point).addTo(map);
     });
-    map.jumpTo(selected?.point?{center:selected.point,zoom:15}:{center,zoom});
+    delete box.dataset.settled;
+    if(selected?.point)map.jumpTo({center:selected.point,zoom:15});
+    map.triggerRepaint();
   }};
 }

@@ -10,8 +10,8 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save}){
   dialog.setAttribute('aria-labelledby','bellaVetTitle');
   dialog.setAttribute('data-swipe-ignore','');
   dialog.innerHTML=`
-    <header><h2 id="bellaVetTitle" tabindex="-1" autofocus>${tr('Môj veterinár','My vet')}</h2>
-      <button type="button" id="bellaVetClose" aria-label="${tr('Zavrieť','Close')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <header><h2 id="bellaVetTitle" tabindex="-1">${tr('Môj veterinár','My vet')}</h2>
+      <button type="button" id="bellaVetClose" autofocus aria-label="${tr('Zavrieť','Close')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
     </header>
     <div class="vet-body">
       <label for="vetSearch" hidden>${tr('Názov ambulancie','Clinic name')}</label>
@@ -68,6 +68,7 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save}){
     if(row.bottom>list.bottom)results.scrollTop+=row.bottom-list.bottom;
   }
   function expand(open){
+    open=!!open&&!!normalize(search.value);
     results.hidden=count.hidden=!open;
     search.setAttribute('aria-expanded',String(open));
     if(!open)highlight(-1);
@@ -89,7 +90,7 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save}){
     const term=normalize(search.value);
     items=clinics.filter((_,i)=>index[i].includes(term));
     highlight(-1);
-    results.replaceChildren(...items.map((c,i)=>{
+    results.replaceChildren(...(term?items:[]).map((c,i)=>{
       const b=document.createElement('button'),title=document.createElement('strong'),sub=document.createElement('small');
       b.type='button';b.id='vetOption-'+i;b.tabIndex=-1;
       b.setAttribute('role','option');b.setAttribute('aria-selected','false');
@@ -104,7 +105,9 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save}){
     results.scrollTop=0;
     choose(null);
   }
+  let query;
   function mode(edit){
+    if(edit&&form.hidden&&dialog.open)query=search.value;
     form.hidden=!edit;browse.hidden=edit;
     search.type=edit?'text':'search';
     el('label[for=vetSearch]').hidden=!edit;
@@ -124,8 +127,9 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save}){
       address.value=editing?contact.address:'';phone.sync(editing?contact.phone:null);
       search.placeholder=tr('Názov ambulancie','Clinic name');
     }else{
-      search.value='';search.placeholder=tr('Ambulancia alebo obec','Clinic or town');
-      filter();if(initial)choose(initial);
+      search.value=query??'';search.placeholder=tr('Ambulancia alebo obec','Clinic or town');
+      if(query===undefined){filter();if(initial)choose(initial);}
+      else expand(!selected);
     }
     label();el('.vet-body').scrollTop=0;
   }
@@ -153,6 +157,7 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save}){
       if(results.hidden)dialog.close();else expand(false);
     }else if(key==='ArrowDown'||key==='ArrowUp'){
       event.preventDefault();
+      if(!normalize(search.value))return;
       expand(true);
       const n=items.length;
       if(n)highlight(key==='ArrowDown'?Math.min(active+1,n-1):active<0?n-1:Math.max(0,active-1));
@@ -173,7 +178,7 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save}){
     number.setCustomValidity(/^\+[1-9]\d{7,14}$/.test(tel)?'':tr('Zadajte platné telefónne číslo.','Enter a valid phone number.'));
     if(form.reportValidity())void submit({name:search.value.trim(),address:address.value.trim(),phone:tel});
   };
-  manual.onclick=()=>{mode(form.hidden);search.focus();if(form.hidden)startMap();};
+  manual.onclick=()=>{mode(form.hidden);if(form.hidden){close.focus({preventScroll:true});if(map)map.resume();else startMap();}else search.focus();};
   el('.vet-choice button').onclick=()=>submit(selected);
   close.onclick=()=>dialog.close();
   dialog.oncancel=event=>{if(busy)event.preventDefault();};

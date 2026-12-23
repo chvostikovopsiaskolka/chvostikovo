@@ -30,7 +30,7 @@ test('all vaccination picker entries announce photo-only formats and Bella previ
   assert.match(app,/id="vaccProofEditFormatsV244">Len fotografie:[^<]*Nie PDF ani dokumenty\./);
   assert.match(app,/id="vaccProofEditFileV244" aria-describedby="vaccProofEditFormatsV244"/);
   assert.match(locale,/Photos only:[^"]*No PDFs or documents\./);
-  assert.match(design,/id="passportVaccineFile" accept="image\/\*" aria-describedby="passportVaccineFormats"/);
+  assert.match(design,/id="passportVaccineFile" accept="image\/\*" aria-describedby="passportVaccineError"/);
   const change=design.slice(design.indexOf('file.onchange=async()=>'),design.indexOf('photo.onerror=',design.indexOf('file.onchange=async()=>')));
   assert.ok(change.indexOf('v105VaccinationPhotoCandidate(selected)')>=0);
   assert.ok(change.indexOf('v105VaccinationPhotoCandidate(selected)')<change.indexOf('v105BlobToDataUrl(selected)'));
