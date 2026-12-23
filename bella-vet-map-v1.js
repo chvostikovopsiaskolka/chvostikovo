@@ -25,6 +25,12 @@ function load(){
 
 function style(){
   const layer=(source,type,paint,extra={})=>({id:source,type,source:'local','source-layer':source,paint,...extra});
+  const kind=['get','kind'];
+  const zoom=(...stops)=>['interpolate',['linear'],['zoom'],...stops];
+  const street=['in',kind,['literal',['highway','major_road','minor_road']]];
+  const widths=(main,artery,local)=>['match',kind,'highway',main,'major_road',artery,local];
+  const roadWidth=edge=>zoom(9,widths(1.1+edge,.6+edge,.15),13,widths(2.4+edge,1.8+edge,.9+edge),
+    15,widths(4.4+edge,3.3+edge,2+edge),17,widths(8+edge,6+edge,4+edge));
   return {version:8,sources:{local:{type:'vector',url:'pmtiles://'+archive}},layers:[
     {id:'base',type:'background',paint:{'background-color':'#f6f1e9'}},
     layer('earth','fill',{'fill-color':'#f5f1e8'}),
@@ -33,12 +39,22 @@ function style(){
     // Protomaps stores open waterways alongside polygons. Filling an open
     // river would connect its endpoints across the entire tile.
     layer('water','fill',{'fill-color':'#a7d7e8'},{filter:['==',['geometry-type'],'Polygon']}),
-    layer('water','line',{'line-color':'#89c8e1','line-width':['interpolate',['linear'],['zoom'],9,0.8,15,3]},
-      {id:'waterways',filter:['==',['geometry-type'],'LineString']}),
+    // Below-grade canal segments (e.g. Mlynský náhon) are not surface water.
+    layer('water','line',{'line-color':'#89c8e1','line-width':zoom(9,.5,15,['case',['==',kind,'river'],2.4,1],17,3)},
+      {id:'waterways',filter:['all',['==',['geometry-type'],'LineString'],
+        ['>=',['to-number',['get','layer'],0],0],['!=',['get','is_tunnel'],true]]}),
     layer('buildings','fill',{'fill-color':'#dcd3ce'},{minzoom:13}),
-    {...layer('roads','line',{'line-color':'#d8cfc5','line-width':['interpolate',['linear'],['zoom'],9,0.5,15,7]}),id:'road-edge'},
-    layer('roads','line',{'line-color':['match',['get','kind'],['highway','major_road'],'#ffcc7c','#fff'],
-      'line-width':['interpolate',['linear'],['zoom'],9,0.3,15,5.5]})
+    layer('roads','line',{'line-color':'#b1a69a','line-width':zoom(13,.45,17,1.4),'line-dasharray':[2,2]},
+      {id:'paths',minzoom:13,filter:['in',kind,['literal',['path','other']]]}),
+    layer('roads','line',{'line-color':'#000','line-opacity':.2,'line-width':zoom(10,.5,17,1.2)},
+      {id:'rail',filter:['==',kind,'rail']}),
+    layer('roads','line',{'line-color':'#d8cfc5','line-width':roadWidth(.85)},{id:'road-edge',filter:street}),
+    layer('roads','line',{'line-color':widths('#fbb761','#ffdb95','#fff'),'line-width':roadWidth(0)},{filter:street}),
+    // With no glyphs URL MapLibre rasterizes the local system font on-device.
+    layer('roads','symbol',{'text-color':'#4c4542','text-halo-color':'#fffdf9','text-halo-width':1.4},
+      {id:'street-names',minzoom:13,filter:['all',street,['has','name']],layout:{
+        'symbol-placement':'line','symbol-spacing':270,'text-field':['get','name'],'text-font':['Arial'],
+        'text-size':zoom(13,10,17,13),'text-padding':4,'text-max-angle':26}})
   ]};
 }
 

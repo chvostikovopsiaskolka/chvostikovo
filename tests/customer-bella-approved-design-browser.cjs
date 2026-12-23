@@ -103,7 +103,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const bookDog=bookPrompt.getByRole('button',{name:'Prihlásiť Bellu do škôlky',exact:true});
  await bookDog.waitFor();
  assert.equal(await tr('#designNearest').isVisible(),false);
- assert(await bookPrompt.locator('img').isVisible());
+ assert.equal(await bookPrompt.locator('img').count(),0);
+ assert(await bookPrompt.locator('p').evaluate(p=>getComputedStyle(p).backgroundColor==='rgba(0, 0, 0, 0)'&&p.getBoundingClientRect().bottom<=p.nextElementSibling.getBoundingClientRect().top));
  if(process.env.PASSPORT_SCREENSHOTS)await page.screenshot({path:process.env.PASSPORT_SCREENSHOTS+'/'+engine.name()+'-'+width+'-'+dogs+'-overview.png'});
  assert.equal(await tr('#designNearest .design-booking-guidance-v442,#designNearest #bookingOverviewActionV485').count(),0);
  assert.match(await bookPrompt.locator('p').innerText(),/Prosíme o rezerváciu do nedele 13\.\s*12\. do 20:00/);
@@ -267,7 +268,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
      const prefix=e.querySelector('.design-validity-prefix'),label=getComputedStyle(prefix),paws=e.querySelector('.design-paws');
      const progress=e.querySelector('.design-pass-meter-v452').getBoundingClientRect(),paw=paws.querySelector('svg').getBoundingClientRect();
      const perforation=getComputedStyle(paws,'::before');
-     return badge.color!==meter.backgroundColor&&meter.backgroundColor==='rgb(105, 60, 153)'&&
+   return badge.backgroundColor==='rgba(0, 0, 0, 0)'&&badge.color!==meter.backgroundColor&&meter.backgroundColor==='rgb(105, 60, 153)'&&
        prefix.textContent==='Využite do'&&label.color===getComputedStyle(e.querySelector('.validity-left-v503')).color&&label.font===getComputedStyle(e.querySelector('.validity-left-v503')).font&&
        progress.top>=prefix.getBoundingClientRect().bottom-1&&paw.top>progress.bottom&&
        perforation.height==='1px'&&perforation.backgroundImage==='none'&&perforation.backgroundColor==='rgba(120, 58, 92, 0.18)'&&getComputedStyle(e).maskImage==='none';
