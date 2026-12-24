@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "b97b3c454a9f395a7149369854d0fac7d64e32e0",
-  "fingerprint": "b384aa98604a7d856a806f3fe4102f75f688d58cb4c0daeb9d1388dc70307ae6",
+  "fingerprint": "0a25084948e95abf5f355b573e22333504e71ea1ba604bcd49f1ef54f0cf8d75",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared navigation, private authentication/Edge/DB and new CI tests: full fail-closed regression and release contract are mandatory. Existing assertions unchanged; only new isolated gradebook tests added. Preview/PR-only, no rollout or vet activation.",
@@ -13,7 +13,7 @@
     "applied": [
       {
         "reference": "Bezpečnostný audit / APP-01 / QA-SCOPE-01",
-        "decision": "Use exact role/owner isolation and empty private scope, verify genuine RLS/grants and stale event checks, no real data tests or activation, full CI and immutable approved published record until explicit correction scope."
+        "decision": "Use exact role/owner isolation and empty private scope, verify genuine RLS/grants and stale event checks, no real data tests or activation, full CI and approved revisioned correction with prior/after audit and no duplicate push."
       }
     ]
   },
@@ -182,7 +182,7 @@
     },
     {
       "path": "tests/customer-gradebook-browser-candidate.cjs",
-      "digest": "d698477585af71f682697761abf7f448866f9239e6e6d124c4dbbcf9d66f90ab",
+      "digest": "abecc1152f9c5c2479a5b6041870e7cb2d9d4773c7f2941baad31009ee98b756",
       "status": "updated",
       "evidence": "New isolated synthetic fixture went through local verification; candidate adds new gradebook contract, existing tests retained.",
       "approvedContract": "Marek approved Bellin pilot with separate gradebook tab, eight subjects, per-day review/auto approval and scoped private no-leak notifications; feature activation separate.",
@@ -201,6 +201,24 @@
         "strategy": "fresh-context",
         "evidence": "Each Chromium/WebKit width uses a fresh browser context with service workers blocked, synthetic identities/network routes and context teardown."
       }
+    },
+    {
+      "path": "tests/customer-gradebook-catalog-correction-db-candidate.mjs",
+      "digest": "5c6ef6ba46dfed5fe26dab4ee9a621581da4d96d53f80a1263eb29b4b660b2ad",
+      "status": "updated",
+      "evidence": "New isolated synthetic fixture went through local verification; candidate adds new gradebook contract, existing tests retained.",
+      "approvedContract": "Marek approved Bellin pilot with separate gradebook tab, eight subjects, per-day review/auto approval and scoped private no-leak notifications; feature activation separate.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "New dynamic catalog and audited correction SQL",
+          "before": "Existing pilot accepted only eight fixed subjects and immutable published entries.",
+          "after": "Default off, private RLS/grants, seeded exact subjects, stable editable/archivable definitions, historical grade preservation, staff role and scope, valid revision and explicit reason, atomic audit before/after, no duplicate event, no-show and revoked owner denied."
+        }
+      ],
+      "retained": [
+        "All existing functional/security assertions remain; no production writes or test notification."
+      ]
     },
     {
       "path": "tests/customer-gradebook-db-candidate.mjs",
@@ -222,7 +240,7 @@
     },
     {
       "path": "tests/customer-gradebook-edge-candidate.mjs",
-      "digest": "0bebfa39cb72b5668bcbd19e638921fdb4a4a7a03268f1f496e726fdb9d83439",
+      "digest": "21acf2006f9cae62a4fabbc94154890619b50244baa711ff526b5e9fe8113455",
       "status": "updated",
       "evidence": "New isolated synthetic fixture went through local verification; candidate adds new gradebook contract, existing tests retained.",
       "approvedContract": "Marek approved Bellin pilot with separate gradebook tab, eight subjects, per-day review/auto approval and scoped private no-leak notifications; feature activation separate.",
@@ -258,7 +276,7 @@
     },
     {
       "path": "tests/customer-gradebook-ui-candidate.mjs",
-      "digest": "38561fcb4adb23b2813252ceb920fde450e1de4942cb8f7ef0d99dfb2725cffd",
+      "digest": "3f881104a1a5da0a468c8819b798d1f3d595ad54237f649f5baa0b0564be17ab",
       "status": "updated",
       "evidence": "New isolated synthetic fixture went through local verification; candidate adds new gradebook contract, existing tests retained.",
       "approvedContract": "Marek approved Bellin pilot with separate gradebook tab, eight subjects, per-day review/auto approval and scoped private no-leak notifications; feature activation separate.",
