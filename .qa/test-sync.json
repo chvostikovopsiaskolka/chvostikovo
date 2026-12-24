@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "e3c561dd33a55c3e0bfedbebd0e7fe6ff1c3a312",
-  "fingerprint": "e78ed574283c893cab07e6bfc4b869e50f2f68ab94c0022d030c04e22ac2f30d",
+  "fingerprint": "6b55b9362bf4d08f3af7f9a40db3fc9c5c40f128d6e987029a61697c55e29668",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared visual CTA, navigation CSS and paid/home proof markup affect all public consumers. Preserve required full Chromium/WebKit, form security and attribution suite. Existing desktop hero inquiry entry is explicitly retired; the active sidebar inquiry is exercised instead, including focus recovery, native payload, consent and original sidebar source. No database or form API logic change. SEO artifact assertion recognizes the price in strong markup with the same qualifier; sitemap/llms unchanged.",
