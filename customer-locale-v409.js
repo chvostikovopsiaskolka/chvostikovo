@@ -916,8 +916,18 @@
     lang=chosen;try{localStorage.setItem(STORAGE_KEY,lang)}catch(_){}
     apply();
     window.customerDesignRefreshLocaleV420?.();
+    if(event.currentTarget===controls&&controls.tagName==='DETAILS')controls.open=false;
   };
   controls.addEventListener('click',clickLocale);
+  if(controls.tagName==='DETAILS'){
+    const closeOutside=event=>{if(controls.open&&!controls.contains(event.target))controls.open=false};
+    // WebKit can focus the enclosing main before a native button click. Keep an inside pointer activation open until click; keyboard focus outside still closes.
+    let pointerInside=false;
+    document.addEventListener('pointerdown',event=>{pointerInside=controls.contains(event.target);if(!pointerInside)closeOutside(event);});
+    document.addEventListener('focusin',event=>{if(!pointerInside)closeOutside(event);});
+    document.addEventListener('click',()=>{pointerInside=false;});document.addEventListener('pointercancel',()=>{pointerInside=false;});
+    controls.addEventListener('keydown',event=>{if(event.key!=='Escape'||!controls.open)return;event.preventDefault();event.stopPropagation();controls.open=false;controls.querySelector('summary')?.focus();});
+  }
   document.getElementById('customerLocaleInMenuV409')?.addEventListener('click',clickLocale);
   const observer=new MutationObserver(records=>{
     if(records.some(record=>{

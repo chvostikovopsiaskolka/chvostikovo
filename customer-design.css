@@ -7384,3 +7384,13 @@ html[data-gradebook-pilot][data-bella-redesign].customer-design.booking-dock-v48
 #gradebookTab .gradebook-report-result-v2{text-align:right;font-size:.72rem;color:var(--bella-ink,#392a3c)}
 html[data-customer-theme=dark] #gradebookTab .gradebook-overall-v1 .gradebook-count-v1{background:#46273f;color:#fff}
 @media(max-width:350px){#gradebookTab .gradebook-overall-v1 .gradebook-count-v1{grid-template-columns:48px minmax(0,1fr);padding:7px;min-height:72px}#gradebookTab .gradebook-overall-v1 .gradebook-count-v1 img{width:54px;height:54px}#gradebookTab .gradebook-overall-v1 .gradebook-count-v1 span{font-size:.69rem}#gradebookTab .gradebook-card-v1 summary{gap:4px;font-size:.78rem}#gradebookTab .gradebook-day-count-v2{gap:4px}}
+/* Only menu footer branding; original copyright and version stay intact. */
+.customer-design #bookingDockMenuV485[data-bella-menu] .booking-dock-footer .customer-menu-wordmark-v582{display:block;width:123px;max-width:60%;height:auto;object-fit:contain;margin:9px auto 4px;filter:none}
+/* Exact server-issued Bella menu pilot only; preserve existing social destinations. */
+html[data-bella-redesign] #bookingDockMenuV485[data-bella-menu] .bella-menu-social[data-pilot-brand]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;justify-content:stretch}
+html[data-bella-redesign] #bookingDockMenuV485[data-bella-menu] .bella-menu-social[data-pilot-brand] a{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:0;padding:4px 6px;border:0;border-radius:0;text-decoration:none;font-size:.79rem;font-weight:750;color:#24659d;line-height:1.15;background:transparent}
+html[data-bella-redesign] #bookingDockMenuV485[data-bella-menu] .bella-menu-social[data-pilot-brand] a[data-platform=instagram]{color:#a52e70}
+html[data-bella-redesign] #bookingDockMenuV485[data-bella-menu] .bella-menu-social[data-pilot-brand] .bella-menu-social-icon{display:grid;place-items:center;flex:0 0 20px;width:20px;height:20px;border:0;border-radius:0}
+html[data-bella-redesign] #bookingDockMenuV485[data-bella-menu] .bella-menu-social[data-pilot-brand] .bella-menu-social-icon svg{width:18px;height:18px;display:block}
+html[data-customer-theme=dark][data-bella-redesign] #bookingDockMenuV485[data-bella-menu] .bella-menu-social[data-pilot-brand] a[data-platform=facebook]{color:#d4deff}
+html[data-customer-theme=dark][data-bella-redesign] #bookingDockMenuV485[data-bella-menu] .bella-menu-social[data-pilot-brand] a[data-platform=instagram]{color:#f5cada}

@@ -16,8 +16,8 @@ const fixture=require('./liquid-v3-fixture.cjs');
    }});
    assert.equal(await page.locator('#authView').getAttribute('data-auth-mode'),'login','cold unauthenticated startup opens login');
    await page.evaluate(()=>{state.session=null;showAuth('login');loading(false)});
-   for(const selector of ['.auth-aria-login-v554','#authSloganV554','#loginForm','#authWelcomeBrandV403','#authAccountSwitchV403'])assert(await page.locator(selector).isVisible(),selector);
-   assert.equal(await page.locator('#authWelcomeBrandV403 img').count(),1,'one full original brand mark');
+   for(const selector of ['.auth-aria-login-v554','#authSloganV554','#loginForm','.auth-paw-cutout-v582','#authAccountSwitchV403'])assert(await page.locator(selector).isVisible(),selector);
+   assert.equal(await page.locator('#authWelcomeBrandV403 img').count(),1,'retain exact original brand source for scoped menu');assert(await page.locator('#authWelcomeBrandV403').isHidden(),'bottom login wordmark removed as approved');
    assert(!await page.locator('#signupForm').isVisible());
    if(width===390){
      const result=await page.evaluate(async()=>{
@@ -38,7 +38,7 @@ const fixture=require('./liquid-v3-fixture.cjs');
    assert.equal(await page.evaluate(()=>__calls.filter(u=>u.includes('/auth/v1/')).length),0,'auth view makes no authentication request');
    const loginButton=page.locator('#showLogin'),signupButton=page.locator('#showSignup');
    assert((await loginButton.boundingBox()).width>(await signupButton.boundingBox()).width);
-   await page.locator('#customerLocaleSwitchV408 [data-customer-locale=en]').click();
+   await page.locator('#customerLocaleSwitchV408 summary').click();await page.locator('#customerLocaleSwitchV408 [data-customer-locale=en]').click();
    await page.waitForFunction(()=>document.querySelector('#authSloganV554')?.textContent.trim()==='Daycare in your pocket');
    await signupButton.click();
    assert((await signupButton.boundingBox()).width>(await loginButton.boundingBox()).width);
@@ -55,7 +55,7 @@ const fixture=require('./liquid-v3-fixture.cjs');
 
    for(const id of ['signupName','signupEmail','signupPhone','signupDogName','signupPassword','signupPasswordAgain'])assert(await page.locator('#'+id).isVisible(),id+' retained');
    await page.locator('#signupName').fill('Synthetic owner');
-   await page.locator('#customerLocaleSwitchV408 [data-customer-locale=sk]').click();
+   await page.locator('#customerLocaleSwitchV408 summary').click();await page.locator('#customerLocaleSwitchV408 [data-customer-locale=sk]').click();
    await page.waitForFunction(()=>document.querySelector('label[for=signupPasswordAgain]')?.textContent==='Zopakujte heslo');
    await loginButton.click();
    await page.locator('#loginEmail').fill('synthetic@example.invalid');

@@ -1,6 +1,6 @@
 /* Common account screens, not part of Bellin pilot. */
 /* Plus Jakarta Sans variable 2.071, locally hosted. OFL: /bella-passport-jakarta-OFL.txt */
-@font-face{font-family:ChvoAuthJakarta;src:url('/portal-auth-plus-jakarta.woff2?v=v582') format('woff2');font-style:normal;font-weight:200 800;font-display:swap}
+@font-face{font-family:ChvoAuthJakarta;src:url('/portal-auth-plus-jakarta.woff2?v=v583') format('woff2');font-style:normal;font-weight:200 800;font-display:swap}
 :root{--auth-plum-v554:#763654;--auth-ink-v554:#48253d;--auth-milk-v554:#fffdf9;--auth-orange-v554:#f97316;--auth-bg-v554:radial-gradient(ellipse at 86% 30%,#f7d8e74d,transparent 58%),linear-gradient(180deg,#e1c9e6 0%,#ebd4eb 24%,#f4e0eb 47%,#fce8df 69%,#f9d1b3 100%);--auth-paw-v554:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 36' fill='none' stroke='%23763654' stroke-width='1.25'%3E%3Cellipse cx='5' cy='15' rx='3.6' ry='5' transform='rotate(-24 5 15)'/%3E%3Cellipse cx='12' cy='7' rx='3.7' ry='5.2' transform='rotate(-8 12 7)'/%3E%3Cellipse cx='21' cy='7' rx='3.7' ry='5.2' transform='rotate(8 21 7)'/%3E%3Cellipse cx='28' cy='15' rx='3.6' ry='5' transform='rotate(24 28 15)'/%3E%3Cpath d='M8 25C9 21 12 17 16 17S23 21 25 25C28 32 23 35 19 32Q16 30 13 32C8 35 4 31 8 25Z'/%3E%3C/svg%3E");--auth-paw-orange-v554:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 36' fill='none' stroke='%23ca590c' stroke-width='1.25'%3E%3Cellipse cx='5' cy='15' rx='3.6' ry='5' transform='rotate(-24 5 15)'/%3E%3Cellipse cx='12' cy='7' rx='3.7' ry='5.2' transform='rotate(-8 12 7)'/%3E%3Cellipse cx='21' cy='7' rx='3.7' ry='5.2' transform='rotate(8 21 7)'/%3E%3Cellipse cx='28' cy='15' rx='3.6' ry='5' transform='rotate(24 28 15)'/%3E%3Cpath d='M8 25C9 21 12 17 16 17S23 21 25 25C28 32 23 35 19 32Q16 30 13 32C8 35 4 31 8 25Z'/%3E%3C/svg%3E")}
 html #authView.auth-shell:not(.hidden){box-sizing:border-box;position:relative;isolation:isolate;width:100%;margin:0;justify-content:flex-start;min-height:100svh!important;padding:calc(16px + env(safe-area-inset-top)) 20px calc(17px + env(safe-area-inset-bottom))!important;background:var(--auth-bg-v554)!important;color:var(--auth-ink-v554);font-family:ChvoAuthJakarta,system-ui,sans-serif}
 html #authView.auth-shell::before,.email-confirmation-page::before,.auth-stage-v554::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;opacity:.27;background:var(--auth-paw-v554) 5% 13%/44px 49px,var(--auth-paw-orange-v554) 93% 22%/35px 39px,var(--auth-paw-orange-v554) 9% 62%/40px 45px,var(--auth-paw-v554) 96% 76%/44px 49px,var(--auth-paw-v554) 15% 92%/31px 35px;background-repeat:no-repeat}
@@ -159,3 +159,30 @@ html #loading.auth-signin-v558:not(.in-app)>.customer-boot-v474::after{
  background:var(--signin-emblem,none) center / contain no-repeat;
  filter:brightness(0) invert(1) drop-shadow(0 3px 8px #76365450);
 }
+
+/* Approved login visual only: reuse the existing paw, warm gradient and website language disclosure. */
+html #authView[data-auth-mode=login]>.auth-card{position:relative;overflow:visible!important;margin-top:44px!important;padding-top:46px!important}
+#authView .auth-paw-cutout-v582{display:none}
+html #authView[data-auth-mode=login] .auth-paw-cutout-v582{position:absolute;isolation:isolate;width:88px;height:88px;left:50%;top:-44px;transform:translateX(-50%);border-radius:50%;background:#f2dce8;display:grid;place-items:center;pointer-events:none;z-index:2}
+#authView .auth-paw-disc-v582{display:grid;place-items:center;width:70px;height:70px;border-radius:50%;background:linear-gradient(155deg,#a84f82,#763654);box-shadow:none}
+#authView .auth-paw-disc-v582::after{content:'';display:block;width:48px;height:48px;background:var(--signin-emblem,none) center/contain no-repeat;filter:brightness(0) invert(1)}
+@media(max-height:700px){html #authView[data-auth-mode=login]>.auth-card{margin-top:40px!important;padding-top:44px!important}html #authView .auth-paw-disc-v582{width:68px;height:68px}}
+html #authView #rememberLogin{accent-color:#ff9543!important}
+html #authView[data-auth-mode=login] .auth-slogan-v554 li::before{content:none}
+html #authView .auth-bottom-brand-v554{display:none!important}
+/* Website LanguageSwitch.css/tsx geometry, native disclosure and existing app locale buttons. */
+html #authView[data-auth-mode]>#customerLocaleSwitchV408{display:block!important;position:relative;isolation:auto;z-index:4;flex:none;box-sizing:border-box;width:76px;min-width:76px;min-height:44px;padding:0;background:transparent!important;border:0!important;font:800 12px/1 ChvoAuthJakarta,sans-serif;color:#55203f}
+html #authView[data-auth-mode]>#customerLocaleSwitchV408::before{content:none}
+html #authView[data-auth-mode]>#customerLocaleSwitchV408>summary{display:grid;align-items:center;min-height:44px;cursor:pointer;list-style:none;border-radius:999px}
+#authView #customerLocaleSwitchV408>summary::-webkit-details-marker{display:none}
+#authView #customerLocaleSwitchV408 .auth-language-pill,#authView #customerLocaleSwitchV408 .auth-language-option{display:flex;align-items:center;gap:5px;box-sizing:border-box;width:76px;min-inline-size:76px;max-inline-size:76px;padding-inline:8px;min-block-size:30px;background:#fff!important;color:#55203f!important;border:1px solid #e8d4c7!important;box-shadow:0 2px 6px rgb(85 32 63 / 7%)!important;border-radius:999px}
+#authView #customerLocaleSwitchV408 .auth-language-current{display:flex;align-items:center;gap:5px}
+html[lang=sk] #authView #customerLocaleSwitchV408 .auth-language-en,html[lang=en] #authView #customerLocaleSwitchV408 .auth-language-sk{display:none}
+#authView #customerLocaleSwitchV408 .auth-language-flag{inline-size:17px;block-size:17px;flex:none;border-radius:50%;border:1px solid rgb(85 32 63 / 15%)}
+#authView #customerLocaleSwitchV408 .auth-language-chevron{inline-size:13px;block-size:13px;margin-inline-start:1px}
+#authView #customerLocaleSwitchV408[open] .auth-language-chevron{transform:rotate(180deg)}
+html #authView[data-auth-mode]>#customerLocaleSwitchV408>button.auth-language-option{position:absolute;isolation:isolate;inset-block-start:100%;inset-inline-end:0;box-sizing:border-box;width:76px;min-inline-size:76px;max-inline-size:76px;min-block-size:44px;padding-inline:9px!important;background:transparent!important;color:#55203f!important;border:0!important;box-shadow:none!important;font:inherit}
+html #authView[data-auth-mode]>#customerLocaleSwitchV408:not([open])>button,html #authView[data-auth-mode]>#customerLocaleSwitchV408>button[aria-pressed=true]{display:none!important}
+html #authView[data-auth-mode]>#customerLocaleSwitchV408>button.auth-language-option::before{content:''!important;position:absolute;inset:7px 0;z-index:-1;pointer-events:none;border:1px solid #e8d4c7;border-radius:999px;background:#fff;box-shadow:0 2px 6px rgb(85 32 63 / 7%);box-sizing:border-box}
+#authView #customerLocaleSwitchV408 :is(summary,button):focus-visible{outline:2px solid #a34a72;outline-offset:2px}
+html #authView[data-auth-mode=confirm]>#customerLocaleSwitchV408{display:none!important}
