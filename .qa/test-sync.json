@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "e3c561dd33a55c3e0bfedbebd0e7fe6ff1c3a312",
-  "fingerprint": "6b55b9362bf4d08f3af7f9a40db3fc9c5c40f128d6e987029a61697c55e29668",
+  "fingerprint": "1be1f06a0ea508d758b38cb1c02432282343f308c44da69f6a0a021a28f03ae6",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared visual CTA, navigation CSS and paid/home proof markup affect all public consumers. Preserve required full Chromium/WebKit, form security and attribution suite. Existing desktop hero inquiry entry is explicitly retired; the active sidebar inquiry is exercised instead, including focus recovery, native payload, consent and original sidebar source. No database or form API logic change. SEO artifact assertion recognizes the price in strong markup with the same qualifier; sitemap/llms unchanged.",
@@ -48,7 +48,7 @@
     },
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "7de124adbe0d59b4b3197a32231ae0d7b00df599b5dadcea73d7dde1004ce296",
+      "digest": "02175955b5bfa9ece4de220a7c25860888fb34b14a43e5fcddaab121d25421bf",
       "status": "updated",
       "evidence": "Review affected desktop home, paid hero proof cards/ratings, CTA paint and dock state. Keep geometry, responsive targets, exact lead payload and consent, focus, pricing, section order and form error scenarios.",
       "approvedContract": "Approved Dec 24 visual design of proof, primary CTA and bottom/side navigation; unchanged form semantics, routes and tracking.",
@@ -75,7 +75,7 @@
       ],
       "isolation": {
         "strategy": "after-existing",
-        "evidence": "Existing fresh fixture contexts remain; desktop route uses the one actual visible sidebar button and closes the same modal before independent contact test. No duplicate event/state injection."
+        "evidence": "Existing fresh fixture contexts remain; desktop route uses the one actual visible sidebar button and scopes the receipt to that active dialog because the underlying inline form shares its submitted draft; both engines passed desktop conversion with one transport. Closes the same modal before independent contact test. No duplicate event/state injection."
       }
     }
   ]
