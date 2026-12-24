@@ -348,8 +348,12 @@ async function assertLeadContactIntro(form) {
     const step=el.querySelector('[data-lead-contact-step]');
     const breed=step?.querySelector('input[name="pes"]');
     const phone=step?.querySelector('input[type="tel"]');
-    return phone?.required && phone.getBoundingClientRect().width >= 60 &&
-      !!step?.querySelector('input[name="meno"]:not([required])') && !el.querySelector('input[name="name"],input[type="email"],input[name="pohlavie"]') &&
+    const owner=step?.querySelector('input[name="meno"]:not([required])');
+    const ownerRect=owner?.getBoundingClientRect(),phoneRect=phone?.getBoundingClientRect();
+    const row=ownerRect&&phoneRect&&ownerRect.right<=phoneRect.left;
+    return phone?.required && phoneRect.width >= 60 && ownerRect?.height>=44 && phoneRect.height>=44 &&
+      (row ? Math.abs(ownerRect.top-phoneRect.top)<=1 : ownerRect.bottom<=phoneRect.top) &&
+      !!owner && !el.querySelector('input[name="name"],input[type="email"],input[name="pohlavie"]') &&
       (el.hasAttribute('data-lead-contact-only') ? breed?.required && breed.getBoundingClientRect().bottom <= phone.getBoundingClientRect().top : !breed) &&
       step.scrollWidth <= step.clientWidth + 1;
   });

@@ -245,16 +245,17 @@ export function LeadStepForm({trackingSource,onSent,compact=false,chatReceipt=fa
         </h3>
         {fixedContact&&dogFields}
         {puppyCheck&&<p data-puppy-check-disclosure className="text-xs text-forest/75">{t("Výsledok predbežnej kontroly odošleme spolu s kontaktom až po potvrdení formulára.","We’ll send the preliminary check result with your contact details.")}</p>}
-        <div className="space-y-1">
-          <label htmlFor={ownerId} className="block text-xs font-semibold text-forest">{t("Meno a priezvisko (nepovinné)","Full name (optional)")}</label>
-          <input id={ownerId} name="meno" className="field w-full" autoComplete="name" maxLength={160} value={state.owner}
+        <div className="flex flex-wrap items-start gap-3">
+        <div className="min-w-[min(100%,118px)] flex-[1_1_118px] space-y-1">
+          <label htmlFor={ownerId} className="block text-xs font-semibold text-forest">{t("Meno a priezvisko","Full name")}</label>
+          <input id={ownerId} name="meno" className="field min-h-11 w-full min-w-0" aria-label={t("Meno a priezvisko (nepovinné)","Full name (optional)")} autoComplete="name" maxLength={160} value={state.owner}
             aria-invalid={!!ownerError} aria-describedby={ownerError?`${ownerId}-error`:undefined}
             onChange={e=>update({owner:e.target.value,...(ownerError?{error:null}:{})})} />
           {ownerError&&<p id={`${ownerId}-error`} role="alert" className="text-sm text-destructive">{ownerError}</p>}
         </div>
-        <div className="space-y-1">
+        <div className="min-w-[min(100%,195px)] flex-[1.4_1_195px] space-y-1">
         <label htmlFor={telId} className="block text-xs font-semibold text-forest">{t("Telefónne číslo","Phone number")}<span aria-hidden="true"> *</span></label>
-        <div data-visit-phone-control className="flex min-w-0 items-stretch overflow-hidden rounded-[0.85rem] border border-border bg-card">
+        <div data-visit-phone-control className="flex min-h-11 min-w-0 items-stretch overflow-hidden rounded-[0.85rem] border border-border bg-card">
           <select name="telefon_predvolba" data-phone-prefix aria-label={t("Predvoľba krajiny","Country calling code")}
             autoComplete="tel-country-code" value={state.phonePrefix}
             onChange={e=>{const prefix=e.target.value,error=phoneError?validatePhone(state.phone,prefix):"";
@@ -271,6 +272,7 @@ export function LeadStepForm({trackingSource,onSent,compact=false,chatReceipt=fa
               update({phone,...(phoneError?{error:error?{field:"phone",text:error}:null}:{})});}} />
         </div>
         <p id={`${telId}-error`} role={phoneError?"alert":undefined} className="min-h-4 text-xs leading-4 text-destructive">{phoneError}</p>
+        </div>
         </div>
         <div className="flex items-start gap-2 text-xs leading-snug text-forest">
           <input id={consentId} name="visit_consent" value="yes" type="checkbox" required className="mt-0.5 shrink-0" checked={state.consent}

@@ -264,7 +264,7 @@ try {
     assert.equal(errors.length, 2);
     assert.notEqual(attempts[0]!.body.attempt_id, attempts[1]!.body.attempt_id);
     assert.deepEqual(attempts.map((r) => r.body.attempt_id), errors.map((r) => r.body.attempt_id));
-    assert(errors.every((r) => r.body.event_source.endsWith(":backend_http:500")));
+    assert(errors.every((r) => r.body.event_source.endsWith(":backend_http:500")), JSON.stringify(errors.map(r=>r.body.event_source)));
     assert(!JSON.stringify(events).includes("PRIVATE NAME"));
     assert(!JSON.stringify(events).includes("915349028"));
     assert(!events.some((r) => r.body.event_name === "form_submit"));
