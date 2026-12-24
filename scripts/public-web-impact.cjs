@@ -242,9 +242,97 @@ function selectScope(files, css={}) {
   if(files.every(file=>tooling.has(file)||(file==='src/styles.css'&&scopedCss)||(file==='src/components/site/AriaGuidedChat.tsx'&&greeting)) && (scopedCss||greeting))return 'aria-visual';
   return files.some(file=>ariaSources.has(file))&&files.every(file=>ariaSources.has(file)||plumbing.has(file)||(file==='src/styles.css'&&scopedCss))?'aria':'full';
 }
-// The form gate uses the same proven source scope as browser CI. A shared
+// Social-proof display copy and paint are not form/consent/attribution dependencies.
+// Encode only reviewed line shapes. Unmatched lines, imports, callbacks, CTA/route
+// wiring, arbitrary markup and style tokens must remain byte-identical; unknown
+// browser route consumers still receive the full browser suite. The same proof
+// permits future paint-only revisions of these known summary lines, not a path
+// allowlist for Hero, Reviews, InfoTicker or the dog-sitting page.
+const proofDisplayLines={
+  "src/components/site/Hero.tsx": [
+    [
+      "            {t(\"Denná starostlivosť o stredných a veľkých psíkov\", \"Daycare for medium and large dogs\")}",
+      "            {t(\"Profesionálna denná starostlivosť o psíkov\", \"Professional dog daycare\")}"
+    ],
+    [
+      "              {t(\"Denná starostlivosť o stredných a veľkých psíkov\", \"Daycare for medium and large dogs\")}",
+      "              {t(\"Profesionálna denná starostlivosť o psíkov\", \"Professional dog daycare\")}"
+    ]
+  ],
+  "src/components/site/InfoTicker.tsx": [
+    [
+      "    { icon: \"★★★★★\", text: \"5.0 na Google zo 43 hodnotení\", accent: true },",
+      "    { icon: \"★\", text: \"5 z 5 na Google\", accent: true },"
+    ],
+    [
+      "    { icon: \"★★★★★\", text: \"5.0 on Google from 43 reviews\", accent: true },",
+      "    { icon: \"★\", text: \"5/5 on Google\", accent: true },"
+    ],
+    [
+      "            className={`flex items-center gap-2 whitespace-nowrap font-display font-bold leading-none ${compact ? \"text-[10px]\" : \"text-xs sm:text-sm\"} ${item.accent ? \"text-coral-dark\" : \"text-forest\"}`}",
+      "            className={`flex items-center gap-2 whitespace-nowrap font-display font-bold leading-none ${compact ? \"text-[10px]\" : \"text-xs sm:text-sm\"} ${item.accent ? \"text-[#26322b]\" : \"text-forest\"}`}"
+    ],
+    [
+      "                className={`leading-none ${item.accent ? \"text-[0.65rem] tracking-normal sm:text-xs\" : \"text-sm sm:text-base\"}`}",
+      "                className={`leading-none ${item.accent ? \"text-sm text-[#F5B301] sm:text-base\" : \"text-sm sm:text-base\"}`}"
+    ]
+  ],
+  "src/components/site/Reviews.tsx": [
+    [
+      "  return <div data-schoolmates-proof className=\"mx-auto flex w-fit max-w-full items-center justify-center gap-2 px-2 font-display font-bold text-[#763654] sm:gap-3\">",
+      "  return <div data-schoolmates-proof className=\"mx-auto flex w-fit max-w-full items-center justify-center gap-2 px-2 font-display font-bold text-[#26322b] sm:gap-3\">"
+    ],
+    [
+      "          <div data-lead-review-heading={variant === \"lead\" || undefined}><h2 data-aria-review-proof className=\"mx-auto flex w-fit max-w-full items-center justify-center gap-2 font-display text-sm font-bold text-[#763654] sm:text-base\"><span>{t(\"5 z 5 na Google\", \"5/5 on Google\")}</span><span className=\"text-lg tracking-wide text-[#F5B301]\" aria-hidden=\"true\">★★★★★</span></h2></div>",
+      "          <div data-lead-review-heading={variant === \"lead\" || undefined}><h2 data-aria-review-proof className=\"mx-auto flex w-fit max-w-full items-center justify-center gap-2 font-display text-sm font-bold text-[#26322b] sm:text-base\"><span>{t(\"5 z 5 na Google\", \"5/5 on Google\")}</span><span className=\"text-lg text-[#F5B301]\" aria-hidden=\"true\">★</span></h2></div>"
+    ],
+    [
+      "            <p className=\"flex items-center justify-center gap-2 text-sm font-semibold text-forest sm:text-base\"><span className=\"text-lg tracking-wide text-[#F5B301]\" aria-hidden=\"true\">★★★★★</span>{t(\"5 z 5 na Google\", \"5/5 on Google\")}</p>",
+      "            <p className=\"flex items-center justify-center gap-2 text-sm font-semibold text-[#26322b] sm:text-base\"><span className=\"text-lg text-[#F5B301]\" aria-hidden=\"true\">★</span>{t(\"5 z 5 na Google\", \"5/5 on Google\")}</p>"
+    ],
+    [
+      "            <span className=\"font-semibold text-forest/80\">{t(\"⭐ 5 z 5 na Google\", \"⭐ 5/5 on Google\")}</span>",
+      "            <span className=\"font-semibold text-[#26322b]\"><span className=\"text-[#F5B301]\" aria-hidden=\"true\">★</span>{\" \"}{t(\"5 z 5 na Google\", \"5/5 on Google\")}</span>"
+    ],
+    [
+      "            <p className=\"mt-2.5 text-sm text-forest/80 sm:text-base\">{t(\"⭐ 5.0 z 5 na Google\", \"⭐ 5.0/5 on Google\")}</p>",
+      "            <p className=\"mt-2.5 text-sm text-[#26322b] sm:text-base\"><span className=\"text-[#F5B301]\" aria-hidden=\"true\">★</span>{\" \"}{t(\"5 z 5 na Google\", \"5/5 on Google\")}</p>"
+    ]
+  ],
+  "src/routes/strazenie-psov-kosice.tsx": [
+    [
+      "                Denná starostlivosť o stredných a veľkých psíkov",
+      "                Profesionálna denná starostlivosť o psíkov"
+    ]
+  ]
+};
+const proofReceipt='.qa/test-sync.json';
+const proofRuntime='scripts/check-web-runtime.cjs';
+function proofDisplayOnly(files,evidence){
+  if(!Array.isArray(files)||!evidence||!files.some(p=>Object.hasOwn(proofDisplayLines,p)))return false;
+  if(!files.every(p=>Object.hasOwn(proofDisplayLines,p)||p===proofRuntime||p===proofReceipt))return false;
+  // Changed browser assertions require the independent exact-candidate receipt.
+  if((files.includes(proofRuntime)||files.includes(proofReceipt))&&
+      (!files.includes(proofReceipt)||evidence.reviewed!==true))return false;
+  return files.filter(p=>Object.hasOwn(proofDisplayLines,p)).every(p=>{
+    const pair=evidence.sources?.[p];
+    if(typeof pair?.before!=='string'||typeof pair.after!=='string'||pair.before===pair.after)return false;
+    const rules=proofDisplayLines[p];
+    // Only literal text colours in already-recognized line shapes are variable.
+    const paint=line=>line.replace(/text-\[#[0-9a-fA-F]{6}\]/g,'text-<proof-paint>');
+    const variants=rules.map(lines=>lines.map(paint));
+    const normalize=source=>source.split('\n').map(line=>{
+      const key=variants.findIndex(lines=>lines.includes(paint(line)));
+      return key<0?line:'<proof-display-'+key+'>';
+    }).join('\n');
+    if([pair.before,pair.after].some(src=>src.includes('<proof-display-')))return false;
+    return normalize(pair.before)===normalize(pair.after);
+  });
+}
+// The form gate normally uses the same proven source scope as browser CI. A shared
 // stylesheet, missing before/after evidence, or CI change is not visual-only.
 function formChecksRequired(files, css={}) {
+  if(proofDisplayOnly(files,css.proofDisplay))return false;
   const scope=selectScope(files,css);
   if(scope==='content'||scope==='aria-visual'||scope==='home-sidebar')return false;
   if(scope==='navigation'&&files.every(file=>file==='src/styles.css'||contentFixtures.has(file)))return false;
@@ -314,6 +402,12 @@ if(require.main===module){
       const reviewed=!files.includes(homeSidebarReceipt)||JSON.parse(execFileSync(process.execPath,['scripts/qa-test-sync.mjs',base,head],
         {encoding:'utf8',maxBuffer:1024*1024})).status==='pass';
       css.homeSidebar={before:snapshot(base),after:snapshot(head),reviewed};
+    }
+    if(files.some(p=>Object.hasOwn(proofDisplayLines,p))&&files.every(p=>Object.hasOwn(proofDisplayLines,p)||p===proofRuntime||p===proofReceipt)){
+      const reviewed=!files.includes(proofReceipt)||JSON.parse(execFileSync(process.execPath,['scripts/qa-test-sync.mjs',base,head],
+        {encoding:'utf8',maxBuffer:1024*1024,env:{...process.env,QA_RUNTIME_NODE_MODULES:process.env.QA_RUNTIME_NODE_MODULES||
+          (process.env.RUNNER_TEMP?require('node:path').join(process.env.RUNNER_TEMP,'qa-parser','node_modules'):'')}})).status==='pass';
+      css.proofDisplay={reviewed,sources:Object.fromEntries(files.filter(p=>Object.hasOwn(proofDisplayLines,p)).map(p=>[p,{before:read(p,base),after:read(p,head)}]))};
     }
     const scope=selectScope(files,css);
     console.error('QA-SCOPE-01 base='+base+' head='+head+' scope='+scope+' ('+files.length+' changed paths)');

@@ -352,3 +352,37 @@ test('HOME FAQ H3: a review cannot keep a stale parent locator or weaken answer 
  }
  assert.deepEqual(validate(stale,[{path:'src/routes/products.tsx',status:'M'}]),[]);
 });
+
+test('PR894 proof copy/paint skips only form gate; shared browser route scope remains full',()=>{
+ const {execFileSync}=require('node:child_process');
+ const base='9d6f908cc3713ed4d4b31af6c84c74ee611c2c18',head='2cb56e91583cafcf0fa1481e215714e04e2df860';
+ const files=execFileSync('git',['diff','--name-only',base,head],{encoding:'utf8'}).trim().split(/\r?\n/);
+ const sourceFiles=files.filter(p=>p.startsWith('src/'));
+ assert.equal(files.length,6);assert.equal(sourceFiles.length,4);
+ const read=(p,ref)=>execFileSync('git',['show',ref+':'+p],{encoding:'utf8'});
+ const proofDisplay={reviewed:true,sources:Object.fromEntries(sourceFiles.map(p=>[p,{before:read(p,base),after:read(p,head)}]))};
+ const decide=(paths=files,proof=proofDisplay)=>formChecksRequired(paths,{proofDisplay:proof});
+ assert.equal(selectScope(files,{proofDisplay}),'full');
+ assert.equal(decide(),false);
+ // A future colour adjustment on these exact presentation-only line shapes
+ // remains safe (full browser checks still inspect shared consumers).
+ const reviews=sourceFiles.find(p=>p.endsWith('/Reviews.tsx'));
+ const altered=(p,fn)=>({...proofDisplay,sources:{...proofDisplay.sources,[p]:{...proofDisplay.sources[p],after:fn(proofDisplay.sources[p].after)}}});
+ assert.equal(decide(files,altered(reviews,s=>s.replace('text-[#26322b] sm:gap-3','text-[#123456] sm:gap-3'))),false);
+ // No unrelated change, unknown file, shared style, form/receipt or policy
+ // can opt into this exception.
+ for(const path of ['src/components/site/LeadStepForm.tsx','src/styles.css','src/lib/tracking.ts','scripts/critical-form-checks.ts','scripts/public-web-impact.cjs','.github/workflows/check-form-funnel.yml','src/unknown.tsx'])assert.equal(decide([...files,path]),true,path);
+ for(const transform of [
+   s=>s+'\nsubmitForm();',
+   s=>s.replace('data-schoolmates-proof className','data-schoolmates-proof onClick={sendLead} className'),
+   s=>s.replace('data-schoolmates-proof className','data-schoolmates-proof role="button" className'),
+   s=>s.replace('text-[#26322b] sm:gap-3','hidden sm:gap-3'),
+   s=>s+'\nimport "unexpected";',
+   s=>s+'\ntrack("new_event");'
+ ]){const changed=altered(reviews,transform);assert.notEqual(changed.sources[reviews].after,proofDisplay.sources[reviews].after);assert.equal(decide(files,changed),true);}
+ assert.equal(decide(files,{...proofDisplay,reviewed:false}),true);
+ assert.equal(decide(files.filter(p=>p!=='.qa/test-sync.json')),true);
+ assert.equal(decide(files,{...proofDisplay,sources:{...proofDisplay.sources,[reviews]:undefined}}),true);
+ assert.equal(decide(files,{...proofDisplay,sources:{...proofDisplay.sources,[reviews]:{before:'',after:proofDisplay.sources[reviews].after}}}),true);
+ assert.equal(decide(['scripts/check-web-runtime.cjs','.qa/test-sync.json']),true);
+});
