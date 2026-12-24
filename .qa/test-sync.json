@@ -1,62 +1,98 @@
 {
   "version": 2,
-  "base": "0e40724bec560cf953fad0cb3ef07fbdf56fb530",
-  "fingerprint": "7db490bd76e93b0519a9e293f503d58e1813eb3042e7faf918acffec43fa6e7f",
+  "base": "a67cbdbd6901fbda697ca56cfe409953eb622bd2",
+  "fingerprint": "8db7eb57734e3af340158b89f26198d84066e0b285c331f2f90319055f6c3f27",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared direct form observer and analytics Edge contract changed, not visual layout. Full mandatory Chromium/WebKit, form security and attribution checks remain; no DB migration, form submit, CRM, booking, price or private payload changes. Existing Aria separate. Historical view coverage missing, not zero.",
+  "scopeEvidence": "Shared public form shell, SK/EN copy/hero disclosure and approved HOME visit/pricing action intent changed. Preserve full required browser, form/security, consent and attribution; existing native submit APIs, payloads, consent observers and shared draft unchanged. Existing campaign pricing routes unchanged. Local 30 earlier actual geometry/focus checks plus revised rim 4 checks and final 12 native SK/EN CTA routes/widths/engines, actual focus restoration, warning order, one form, no overflow, TypeScript, Pages build and mobile structural PASS. Synthetic no writes.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "0fdfca4c75850d41898ec4673a4446ddf06edc11",
-    "route": "CHV-FORM-UI",
+    "snapshotSha": "a241cba7ab391a382ce24b6e45d007ad0cbe55b7",
+    "route": "CHV-FORM-CRM",
     "applied": [
       {
-        "reference": "CHV-FORM-UI expand_if / CHV-FORM-CRM and Web SEO tracking consent",
-        "decision": "Shared tracking means full relevant functional and privacy checks. Reuse existing direct visible observer and first-party event route/storage, no duplicate Aria or CRM."
+        "reference": "CHV-FORM-CRM / CHV-FORM-UI / QA-SCOPE-01",
+        "decision": "Reuse Monty, native short LeadStepForm/EnglishInquiryForm and full LongForm in distinct new contextual CTA actions; retain existing submission types, analytics/security gates, broad CI where shared form CSS and entry changes affect multiple pages. Inventory affected retired selectors and literals before push."
       },
       {
-        "reference": "QA-SCOPE-01 / exact candidate diff",
-        "decision": "Preserve existing runner and form assertions; inspect actual changed helper and add narrow synthetic event shape tests; no production test writes."
+        "reference": "Modern Web Guidance css, shaped-cutouts",
+        "decision": "One adjacent decorative masked rim, not mask on text; existing painted radius, reduced layer count and fallback forced colors preserved."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/mobile-dock-contract.cjs",
-      "digest": "2ca0da70ace2acb8fa79445a297368a68785027b9aa34877617a18d4b008921b",
-      "status": "current",
-      "evidence": "Verified exact unchanged base test digest; retain complete public runtime and conversion checks."
+      "digest": "312741c448436ebf76de2eeb97953139b2e7daffe970f76c2b336e47dfd51013",
+      "status": "updated",
+      "evidence": "Static source recognizes Monty in SK/EN revealed hero panels and focusable heading, new approved visit short enquiry and native pricing full application; all existing route/marketing/modal/dock guards preserved; local PASS.",
+      "approvedContract": "Approved Monty disclosure, no redundant hero note and distinct contextual visit/pricing actions.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Home enquiry source contract",
+          "before": "Generic focusable intro h2 markup in Hero and English route.",
+          "after": "Both use MontyContact with focusHeading; existing Monty h2 data-lead-form-intro and tabindex preserved; redundant visitNote absent."
+        },
+        {
+          "scenario": "Visit and pricing form type",
+          "before": "No contextual visit modal, homepage pricing short enquiry.",
+          "after": "Visit details opens only short enquiry; HOME pricing opens native LongForm; standalone old pricing and campaign forms retained."
+        }
+      ],
+      "retained": [
+        "Paid/TEST separate layout, native routing, CTA markers, shared VisitDraft provider, analytics and all existing navigation/form contracts."
+      ]
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "5a4547877d0f84d2e2dd266933b08180310011e7c836edd3769e29434b790935",
       "status": "current",
-      "evidence": "Verified exact unchanged base test digest; retain complete public runtime and conversion checks."
+      "evidence": "Exact test source unchanged from current Git base; full relevant required form, consent, route and attribution regressions retained."
     },
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "dced2066d128fbb43cd3d14cb2ab7d9bfc082857c44c712d0b8f67813d417a1a",
-      "status": "current",
-      "evidence": "Verified exact unchanged base test digest; retain complete public runtime and conversion checks."
+      "digest": "29b57195eefe72749f92535d32c2f8f017339262afd786ebc6869c476f8e35ae",
+      "status": "updated",
+      "evidence": "Two supported language paragraphs with same exact approved wording and emphasis; existing click reveals actual Monty heading focus, one native form, retained sources and flow; direct rim zero insets, transparent border, no competing shadow; intro stages unboxed with warning below all 3 and single short inquiry, price section one native full application below taxi and campaign pricing unchanged. Actual local final candidate 12/12 native SK/EN route/width/engine journeys passed. CI WebKit body showed 2 historical duplicate expectations for removed form boxShadow and forbidden CTA; both exact replacements locally pass on 320/390 Chromium/WebKit (8/8); product unchanged.",
+      "approvedContract": "Marek approved exact final double previews: split paragraph retaining original emphasis, no redundant hero note, existing Monty, flush rim, three unboxed visit steps, safety after third and one short enquiry CTA; pricing one full application CTA below taxi, no card-level duplicated controls.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Home daycare explanation",
+          "before": "Exactly one paragraph",
+          "after": "Two semantic paragraphs; second begins with drop-off in SK/EN; identical text and emphasis retained."
+        },
+        {
+          "scenario": "SK/EN hero enquiry disclosure",
+          "before": "Generic focused heading inside shell and redundant note below CTA",
+          "after": "Focus existing Monty heading outside shell, no redundant note, exactly one visible form; existing shared draft, routing, native CTA and all submit/consent assertions retained."
+        },
+        {
+          "scenario": "Form surface lower rim",
+          "before": "Transparent border plus masked 1/4px raised outer edge and shadow",
+          "after": "Same blush surface, 2px single flush lower gradient, transparent top and no separate shadow on direct forms, pointer events none."
+        },
+        {
+          "scenario": "SK/EN intro visit and pricing actions",
+          "before": "Three framed stages, safety before third step; two plan-specific enquiry buttons on HOME.",
+          "after": "Unboxed three stages with heading dividers, safety after all three, one short enquiry button; pricing one full native application after taxi. Both restore trigger focus and show exactly one form in dialog; campaign plan buttons retained."
+        }
+      ],
+      "retained": [
+        "Native form submit, correction, payload/source/UTM, consent and duplicate prevention; focused step heading and input persistence; card fit and accessibility; campaign plan pricing, factual price amounts and SEO."
+      ],
+      "isolation": {
+        "strategy": "after-existing",
+        "evidence": "Updated assertions use existing fresh context and native control clicks; same viewport changes and modal handling preserved; local actual browser fixture blocks all writes and checks focus and draft back navigation."
+      }
     },
     {
       "path": "scripts/check-aria-analytics-contract.test.mjs",
       "digest": "4596586314698a10b8e469c6a982040072ebd243be041f8e6a47eef81ddbe616",
-      "status": "updated",
-      "approvedContract": "Marek explicitly approved distinguishing existing direct form visibility, starts and server-confirmed submissions in admin. Keep consent, existing event store, Aria and CRM unchanged.",
-      "securityPreserved": true,
-      "evidence": "Added synthetic consent, actual-visible helper, remount dedup, route/Aria/QA exclusion and strict minimal Edge payload assertions. Existing test scenarios unchanged.",
-      "assertions": [
-        {
-          "scenario": "Consented direct form viewport measurement",
-          "before": "Direct form view only GA4; existing first-party event store does not accept direct form_view.",
-          "after": "Only consented visible direct forms emit one allowlisted minimized form_view per route/session; strict server rejects arbitrary data and QA/Aria, no change to submit or CRM."
-        }
-      ],
-      "retained": [
-        "Original Aria codec/handler, route, consent, no free text, recovery, UTM, existing lead/backwards compatibility, synthetic Edge write stub and campaign FAQ checks"
-      ]
+      "status": "current",
+      "evidence": "Exact test source unchanged from current Git base; full relevant required form, consent, route and attribution regressions retained."
     }
   ]
 }

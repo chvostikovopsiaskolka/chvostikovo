@@ -14,6 +14,7 @@ import { Gallery } from "@/components/site/Gallery";
 import { HomePuppyChecker } from "@/components/site/HomePuppyChecker";
 import { InquirySection } from "@/components/site/InquirySection";
 import { EnglishInquiryForm } from "@/components/site/EnglishInquiryForm";
+import { MontyContact } from "@/components/site/MontyContact";
 import { SectionAmbientPaws } from "@/components/site/SectionAmbientPaws";
 import { PhotoStrip } from "@/components/site/PhotoStrip";
 import { Footer } from "@/components/site/Contact";
@@ -127,10 +128,11 @@ function EnglishDogDaycarePage() {
       <Hero language="en" mobileInquiryOpen={heroInquiryOpen} onMobileInquiryOpen={showHeroInquiry} />
       {heroInquiryOpen && <section id="home-hero-interest" ref={heroInquiryRef} data-home-hero-revealed-form data-compact-hero-form className="relative scroll-mt-20 overflow-hidden bg-card px-4 pb-11 pt-6 lg:hidden">
         <SectionAmbientPaws />
-        <div data-lead-form-shell className="form-liquid-surface relative z-10 mx-auto max-w-xl overflow-hidden rounded-[26px] px-4 py-6 min-[390px]:px-6">
-          <h2 data-lead-form-intro tabIndex={-1} className="font-display text-center text-lg font-bold text-forest focus:outline-none">Would you and your dog like to meet us?</h2>
-          <p data-lead-form-intro className="mt-2 mb-4 text-center text-sm text-muted-foreground">Fill in a short <strong className="font-bold text-forest">no-obligation enquiry</strong> and we’ll be in touch.</p>
-          <EnglishInquiryForm trackingSource="en_hero_mobile_form" questionInHeading compact />
+        <div className="relative z-10 mx-auto max-w-xl">
+          <MontyContact placement="home-hero" language="en" focusHeading />
+          <div data-lead-form-shell data-compact-hero-form className="form-liquid-surface relative z-10 overflow-hidden rounded-[26px] px-4 py-6 min-[390px]:px-6">
+            <EnglishInquiryForm trackingSource="en_hero_mobile_form" questionInHeading compact />
+          </div>
         </div>
       </section>}
       <DaycareIntro language="en" />

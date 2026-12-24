@@ -1,12 +1,11 @@
 import { EnglishInquiryForm } from "./EnglishInquiryForm";
 import { useEffect, useRef, useState } from "react";
-import { FIRST_VISIT_HEADING, FIRST_VISIT_SUBHEADING, LeadStepForm } from "./LeadStepForm";
+import { LeadStepForm } from "./LeadStepForm";
 import { LEAD_REVIEW_GAP_PHOTOS } from "./DaycarePhotoCarousel";
 import { PhotoLightbox } from "./PhotoLightbox";
-import { LeadFormIntro } from "./LeadFormIntro";
+import { MontyContact } from "./MontyContact";
 import { Reviews, SchoolmatesProof } from "./Reviews";
 import { PawTrailBackground } from "./PawTrailBackground";
-import { SchoolmatesFormCrown } from "./SchoolmatesFormCrown";
 import { trackMarketingInteraction } from "@/lib/analytics";
 import { trackCookielessInteraction } from "@/lib/cookieless-interactions";
 
@@ -18,7 +17,6 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
   const t = (sk: string, en: string) => language === "en" ? en : sk;
   const mobileSource = t("home_hero_interest_mobile", "en_hero_mobile_form");
   const visitCta = t("Dohodnite si úvodnú návštevu", "Arrange a first visit");
-  const visitNote = t("Úvodná návšteva je bezplatná.", "The first visit is free.");
   const isHome = language === "sk";
   const [homeMobileInquiryOpen, setHomeMobileInquiryOpen] = useState(false);
   const homeMobileInquiryRef = useRef<HTMLDivElement>(null);
@@ -79,7 +77,6 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
               className="hero-cta-primary min-h-[46px] w-full rounded-full font-display text-base font-bold">
               {visitCta}
             </button>
-            <p className="mt-1 text-xs text-forest/80">{visitNote}</p>
           </div>
 
         </div>
@@ -100,15 +97,8 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
           </div>
 
           {!isHome && mobileInquiryOpen && <div id="home-hero-inline-form" className="mx-auto mt-8 w-full min-w-0 max-w-[560px] scroll-mt-24">
-            {language === "en" && <SchoolmatesFormCrown compact />}
-            <div data-lead-form-shell data-home-form-panel data-compact-hero-form className="form-liquid-surface rounded-4xl border border-white/50 bg-card/20 px-8 pt-9 pb-8 shadow-soft ring-1 ring-forest/8 backdrop-blur-[1px]">
-              <h2 data-lead-form-intro tabIndex={-1} className="text-center text-xl text-forest focus:outline-none">
-                {t(FIRST_VISIT_HEADING, "Would you and your dog like to meet us?")}
-              </h2>
-              <p data-lead-form-intro className="mt-2 mb-4 text-center text-sm text-muted-foreground">
-                <LeadFormIntro text={t(FIRST_VISIT_SUBHEADING, "Fill in a short, no-obligation enquiry and we’ll be in touch.")} />
-              </p>
-
+            <MontyContact placement="home-hero" language="en" focusHeading />
+            <div data-lead-form-shell data-home-form-panel data-compact-hero-form className="form-liquid-surface rounded-4xl border border-white/50 bg-card/20 px-8 py-6 shadow-soft ring-1 ring-forest/8 backdrop-blur-[1px]">
               <EnglishInquiryForm questionInHeading compact trackingSource="en_hero_desktop_inline" />
             </div>
           </div>}
@@ -126,10 +116,11 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
 
 
 function HomeHeroVisitPanel({trackingSource}:{trackingSource:string}) {
-  return <div data-lead-form-shell data-home-form-panel data-compact-hero-form
-    className="form-liquid-surface rounded-[26px] border border-white/50 bg-card/20 px-4 py-5 shadow-soft ring-1 ring-forest/8 min-[390px]:px-6 lg:rounded-4xl lg:px-8 lg:py-7">
-    <h2 data-lead-form-intro tabIndex={-1} className="text-center text-xl text-forest focus:outline-none">{FIRST_VISIT_HEADING}</h2>
-    <p data-lead-form-intro className="mb-4 mt-2 text-center text-sm text-muted-foreground"><LeadFormIntro text={FIRST_VISIT_SUBHEADING} /></p>
-    <LeadStepForm questionInHeading compact sharedVisit trackingSource={trackingSource} />
-  </div>;
+  return <>
+    <MontyContact placement="home-hero" focusHeading />
+    <div data-lead-form-shell data-home-form-panel data-compact-hero-form
+      className="form-liquid-surface rounded-[26px] border border-white/50 bg-card/20 px-4 py-5 shadow-soft ring-1 ring-forest/8 min-[390px]:px-6 lg:rounded-4xl lg:px-8 lg:py-7">
+      <LeadStepForm montyIntro questionInHeading compact sharedVisit trackingSource={trackingSource} />
+    </div>
+  </>;
 }

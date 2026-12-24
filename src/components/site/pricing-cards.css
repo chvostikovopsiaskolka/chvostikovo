@@ -147,3 +147,9 @@
   }
   .daycare-taxi-card img { width: 43%; right: 3%; }
 }
+
+/* On HOME the entire price section has a single application action. Keep the
+   original plan controls and four-row subgrid on paid routes. */
+[data-home-single-application] .daycare-price-card { grid-row:span 3; }
+[data-home-single-application] .daycare-price-included { grid-row:3; }
+@supports not (grid-template-rows:subgrid) { [data-home-single-application] .daycare-price-card { grid-row:auto; grid-template-rows:minmax(2.4em,auto) auto 1fr; } }
