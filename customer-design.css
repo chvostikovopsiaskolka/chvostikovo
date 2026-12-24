@@ -7394,3 +7394,42 @@ html[data-bella-redesign] #bookingDockMenuV485[data-bella-menu] .bella-menu-soci
 html[data-bella-redesign] #bookingDockMenuV485[data-bella-menu] .bella-menu-social[data-pilot-brand] .bella-menu-social-icon svg{width:18px;height:18px;display:block}
 html[data-customer-theme=dark][data-bella-redesign] #bookingDockMenuV485[data-bella-menu] .bella-menu-social[data-pilot-brand] a[data-platform=facebook]{color:#d4deff}
 html[data-customer-theme=dark][data-bella-redesign] #bookingDockMenuV485[data-bella-menu] .bella-menu-social[data-pilot-brand] a[data-platform=instagram]{color:#f5cada}
+
+/* Bellin pilot — native page/sheet geometry; reuse actual dialogs and reservation controls. */
+@media(max-width:700px){
+ html[data-bella-redesign] :is(#passportVaccineDialogV503,#bellaVetDialog)[open]{
+  box-sizing:border-box!important;position:fixed!important;inset:0!important;
+  width:100%!important;max-width:none!important;height:100dvh!important;max-height:100dvh!important;
+  margin:0!important;border:0!important;border-radius:0!important;
+  padding-top:env(safe-area-inset-top)!important;padding-bottom:env(safe-area-inset-bottom)!important;
+  overflow:auto;overscroll-behavior:contain;
+ }
+ html[data-bella-redesign] #passportVaccineDialogV503[open]{padding-inline:16px!important}
+ html[data-bella-redesign] #bellaVetDialog[open]{overflow:hidden}
+ html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] .passport-editor[open],
+ html[data-bella-redesign] :is(#passportPreventionDialog,#vetAppointmentDialog)[open]{
+  box-sizing:border-box!important;position:fixed!important;inset:auto 0 0!important;
+  margin:0 auto!important;width:100%!important;max-width:none!important;
+  max-height:calc(100dvh - env(safe-area-inset-top) - 16px)!important;
+  padding:16px 16px calc(16px + env(safe-area-inset-bottom))!important;
+  border:0!important;border-radius:22px 22px 0 0!important;overflow:auto;overscroll-behavior:contain;
+ }
+ html[data-bella-redesign]:has(:is(.passport-editor,#passportVaccineDialogV503,#passportPreventionDialog,#vetAppointmentDialog,#bellaVetDialog,.bellin-proof-viewer)[open]) .bottom-nav,
+ html[data-bella-redesign]:has(#bookingPickerV37[data-bellin-inline] #bookingSelectionTrayV498:not([hidden]):not([data-bellin-closing])) .bottom-nav{
+  visibility:hidden!important;pointer-events:none!important;
+ }
+ html[data-bella-redesign] #bookingPickerV37[data-bellin-inline] #bookingSelectionTrayV498:not([hidden]){
+  inset:auto 0 0!important;width:100%!important;max-width:730px!important;
+  margin:0 auto!important;transform:none!important;border-radius:22px 22px 0 0!important;
+  padding-bottom:calc(12px + env(safe-area-inset-bottom))!important;
+  max-height:52dvh!important;overflow:auto;
+ }
+ html[data-bella-redesign] #bookingPickerV37[data-bellin-inline] #bookingPickerSubmitV37{order:10!important;flex-shrink:0}
+ html[data-bella-redesign].customer-design #bookingPickerV37[data-bellin-inline] #bookingSelectionTrayV498 #bookingPickerTaxiByDayV91{
+  max-height:min(var(--bellin-pilot-list-cap,calc(3 * var(--bellin-selection-row-height) + 32px)),34dvh)!important;
+  overflow-y:auto;overscroll-behavior:contain;
+ }
+ html[data-bella-redesign].overview-pilot-active-v457.customer-design #bookingTab:not(.hidden):has(>#bellaOverviewScrollV454>[data-bellin-inline])>#bellaOverviewScrollV454:has(#bookingSelectionTrayV498:not([hidden])){
+  bottom:var(--bellin-sheet-height,220px)!important;height:auto!important;min-height:0!important; padding-block-end:8px!important;
+ }
+}

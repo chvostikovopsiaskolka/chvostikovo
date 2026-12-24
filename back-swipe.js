@@ -4,6 +4,37 @@
   const layerSelector='[role="dialog"],.legal-modal,.overlay,.v41-dashboard-modal,.settings-modal-v36,.booking-picker-v37:not([data-bellin-inline]),.photo-modal,.notification-popup,.vacc-proof-viewer-v104';
   const visible=el=>el&&!el.closest('.hidden')&&el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden';
   const customerActive=()=>document.getElementById('appView')&&!document.getElementById('appView').classList.contains('hidden')&&typeof state!=='undefined';
+  const pilot=()=>customerActive()&&document.documentElement.hasAttribute('data-bella-redesign');
+  const nativePilotSelector='dialog:is(.passport-editor,#passportVaccineDialogV503,#passportPreventionDialog,#vetAppointmentDialog,#bellaVetDialog,.bellin-proof-viewer,[data-passport-weight-dialog])[open]';
+  const dirty=new WeakSet();
+  document.addEventListener('input',markDirty,true);
+  document.addEventListener('change',markDirty,true);
+  document.addEventListener('close',e=>dirty.delete(e.target),true);
+  function markDirty(e){
+    if(!pilot()||!e.target.matches('input:not([type=search]),textarea,select'))return;
+    const dialog=e.target.closest(nativePilotSelector);if(dialog)dirty.add(dialog);
+  }
+  function pilotDialog(){
+    const dialogs=[...document.querySelectorAll('dialog[open]')].filter(visible);
+    // Focus identifies the native top layer; proof is nested above its parent.
+    return document.activeElement?.closest('dialog[open]')||dialogs.at(-1);
+  }
+  function closePilotDialog(dialog){
+    if(!dialog.matches(nativePilotSelector))return;
+    // A native back/edge gesture must not discard edits or bypass busy guards.
+    if(dirty.has(dialog)){
+      if(typeof toast==='function')toast(document.documentElement.lang==='en'?'Save or close your changes first.':'Najprv uložte alebo zatvorte rozpracované zmeny.');
+      return;
+    }
+    const button=dialog.querySelector(':scope > header button, :scope > div:last-child > button[aria-label]');
+    if(button){if(!button.disabled)button.click();return;}
+    if(typeof dialog.requestClose==='function')dialog.requestClose();
+    else if(dialog.dispatchEvent(new Event('cancel',{cancelable:true})))dialog.close();
+  }
+  function ignoredPilotSurface(target){
+    const ignored=target.closest('[data-swipe-ignore]');
+    return ignored&&!ignored.matches(nativePilotSelector);
+  }
   const closeButton=top=>{
     // The compact reservation page hides its header; keep its original guarded close action.
     if(top.id==='bookingPickerV37'&&top.classList.contains('design-reservations-page')){
@@ -24,7 +55,7 @@
   }
   function horizontalSurface(target){
     for(let el=target;el&&el!==document.body;el=el.parentElement){
-      if(el.matches('.design-overview-carousel,#designBookingCarousel,.photo-modal,.photo-actions-modal,[data-swipe-ignore]'))return true;
+      if(el.matches('.design-overview-carousel,#designBookingCarousel,.photo-modal,.photo-actions-modal')||(el.hasAttribute('data-swipe-ignore')&&!(pilot()&&el.matches(nativePilotSelector))))return true;
       if(el.scrollWidth>el.clientWidth+2&&/auto|scroll/.test(getComputedStyle(el).overflowX))return true;
     }
     return false;
@@ -69,6 +100,10 @@
       else if(remember.dispatchEvent(new Event('cancel',{cancelable:true})))remember.close();
       return;
     }
+    if(pilot()){
+      const native=pilotDialog();
+      if(native&&native.id!=='bookingDockMenuV485'){event.preventDefault();closePilotDialog(native);return;}
+    }
     const passportVaccine=document.getElementById('passportVaccineDialogV503');
     const proof=passportVaccine?.querySelector('.bellin-proof-viewer[open]');
     if(proof){event.preventDefault();proof.close();return;}
@@ -84,6 +119,16 @@
     }
     const passport= document.getElementById('customerPassportBackV500');
     if(visible(passport)){event.preventDefault();passport.click();return;}
+    if(pilot()){
+      const selected=document.querySelector('#bookingPickerV37[data-bellin-inline] #bookingSelectionTrayV498:not([hidden]):not([data-bellin-closing])');
+      if(visible(selected)){event.preventDefault();return;}
+      if(state.activeTab!=='booking'||document.documentElement.dataset.bellaScreen==='reservations'){
+        event.preventDefault();
+        const overview=document.getElementById('navBooking');
+        if(overview)overview.click();else switchTab('booking');
+      }
+      return;
+    }
     const action=backAction();
     if(action){event.preventDefault();action();}
   }
@@ -92,11 +137,11 @@
   let start=null;
   document.addEventListener('touchstart',e=>{
     start=null;if(e.touches.length!==1)return;
-    const t=e.touches[0];if(e.target.closest('input,textarea,select,[contenteditable="true"],canvas,[data-swipe-ignore],#photoCropModal,#photoActionsModalV89,.vacc-proof-viewer-v104'))return;
-    if(ios&&customerActive()){
+    const t=e.touches[0];if(e.target.closest('input,textarea,select,[contenteditable="true"],canvas,#photoCropModal,#photoActionsModalV89,.vacc-proof-viewer-v104')||(pilot()?ignoredPilotSurface(e.target):e.target.closest('[data-swipe-ignore]'))||e.target.closest('.bellin-proof-viewer > div:first-child'))return;
+    if((ios||pilot())&&customerActive()){
       if(t.clientX>24||horizontalSurface(e.target)||e.target.closest('#bookingPickerSubmitV37,#bookingCalendarScrollV498,.taxi-switch-v479'))return;
       const dock=document.getElementById('bookingDockMenuV485');
-      if(!visibleLayers().length&&!dock?.open&&!visible(document.getElementById('customerPassportBackV500'))&&!backAction())return;
+      if(!visibleLayers().length&&!dock?.open&&!visible(document.getElementById('customerPassportBackV500'))&&!(pilot()&&(pilotDialog()||document.documentElement.dataset.bellaScreen==='reservations'||visible(document.querySelector('#bookingSelectionTrayV498:not([hidden])'))))&&!backAction())return;
       start={x:t.clientX,y:t.clientY,id:t.identifier,time:Date.now(),action:()=>awayOneLayer(new Event('chvo-native-back',{cancelable:true}))};
       return;
     }
