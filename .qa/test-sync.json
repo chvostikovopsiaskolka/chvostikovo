@@ -1,67 +1,88 @@
 {
   "version": 2,
-  "base": "9d6f908cc3713ed4d4b31af6c84c74ee611c2c18",
-  "fingerprint": "ed23bd0af18851df51ce29350dab2d76d6304faa900a9f7fab228ccaf2e18c56",
+  "base": "87adc7bc673ff355f8b135ebe2584fa7fb879ea9",
+  "fingerprint": "d13a5ca6de3371674cac2e911fabd6a9c32623a4212a15bd7dbcc5371c51bcf9",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Only existing hero eyebrow copy and review/ticker social proof text color/star count; no CTA, form logic, tracking, data or global CSS change. Actual Pages candidate 24/24 read-only Chromium/WebKit at 320/390/1440 on home SK/EN, paid and dog sitting; one star in summary, individual five stars, text neutral and no horizontal overflow. Existing required CI preserved, full when shared component dependency proof requires.",
+  "scopeEvidence": "Shared Slovak/English introductory lead form optional owner name and contact heading, compatible Edge and consented recovery storage use existing nullable owner_name only; no migration, no new marketing sharing or telemetry values. Browser layout and exact mock submissions 8/8 Chromium/WebKit at 320/390/430/1440 on existing paid form; no actual submission. Browser and critical functional/recovery/CRM/consent/security CI remain full because shared backend and request contracts change.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
     "snapshotSha": "6b3f94987ac0d13af346ac5a76bc1df22e170f75",
-    "route": "CHV-HERO",
+    "route": "CHV-FORM-CRM",
     "applied": [
       {
-        "reference": "CHV-HERO / CHV-WEB-REVIEWS / QA-SCOPE-01",
-        "decision": "Reuse existing Hero, Reviews, SchoolmatesProof and InfoTicker, preserve real review cards, translations, layout and existing colors; update only old summary-star assertions with exact color and individual-review preservation. Candidate read-only browser 24/24."
+        "reference": "CHV-FORM-UI / CHV-FORM-CRM / QA-SCOPE-01",
+        "decision": "Reuse LeadStepForm, VisitDraft, existing inquiry schema and buildDbPayload, existing owner_name column and operational recovery; optional name on current dog_name identity only, no migration, old unnamed clients supported, no consent or conversion widening; full critical CI."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/mobile-dock-contract.cjs",
-      "digest": "312741c448436ebf76de2eeb97953139b2e7daffe970f76c2b336e47dfd51013",
-      "status": "current",
-      "evidence": "Exact test source unchanged from current Git base; required form, consent, route and attribution regressions retained."
+      "digest": "58ef8db0f49368761e96a225323f90997d0ef370801b215098d64fd07c6b4859",
+      "status": "updated",
+      "evidence": "Existing form oracle now checks optional owner name distinct from required dog name, required telephone, SK/EN revised heading, persistence through Back, CRM payload separates owner/dog and retains no email/sex; browser fixture checks 44px geometry and one mocked lead only. Existing consent and conversion protections retained.",
+      "approvedContract": "Marek explicitly requested returning customer name to step 2 for personalized calls, pairing it beside phone when space permits, retaining optional name, and updating the heading.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Step 2 shared form",
+          "before": "Contact heading asks number and field excludes owner name.",
+          "after": "Contact heading asks how to contact; optional owner name and required phone are separate, paired when available width allows, stacked on narrow layouts; no personal fields mounted before step 2."
+        },
+        {
+          "scenario": "Name-bearing enquiry",
+          "before": "Owner_name explicitly omitted from current named-dog lead.",
+          "after": "Only a visitor-entered owner name is included in existing CRM lead and recovery; blank remains omitted; no new email/sex/analytics values or Meta name mapping."
+        }
+      ],
+      "retained": [
+        "Original first step, route/source attribution, consent, phone normalization, recovery, idempotency, phone correction, native modality, source selectors, existing campaign and home layout and review assertions."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Existing browser conversion fixture mocks all form posts and telemetry, opens fresh context per route/width; no real records, messages or conversions."
+      }
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "5a4547877d0f84d2e2dd266933b08180310011e7c836edd3769e29434b790935",
       "status": "current",
-      "evidence": "Exact test source unchanged from current Git base; required form, consent, route and attribution regressions retained."
+      "evidence": "Exact test source unchanged from current Git base and reviewed: keep mandatory route, privacy, source, consent and attribution assertions."
     },
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "05120026083557c269bf23a25571a6e5900643066e6047dfd42735ec3b150a6b",
+      "digest": "0e8f914283dd1c6a80930c32032b926ab81712f0cac462800998016eda35e01c",
       "status": "updated",
-      "evidence": "Existing desktop HOME and LEAD review assertions now require single star, neutral text and actual retained individual five stars; HOME tests also check approved SK/EN eyebrow. Existing geometry, route, CTA, form, consent, attribution and security kept. Actual 24 route/width/engine checks pass.",
-      "approvedContract": "Marek explicitly requested professional daily care wording, new proof color and only one summary star on the website, individual reviews unchanged.",
+      "evidence": "Existing form oracle now checks optional owner name distinct from required dog name, required telephone, SK/EN revised heading, persistence through Back, CRM payload separates owner/dog and retains no email/sex; browser fixture checks 44px geometry and one mocked lead only. Existing consent and conversion protections retained.",
+      "approvedContract": "Marek explicitly requested returning customer name to step 2 for personalized calls, pairing it beside phone when space permits, retaining optional name, and updating the heading.",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "Desktop SK/EN HOME proof",
-          "before": "Five decorative stars in aggregate rating; purple proof, prior eyebrow copy",
-          "after": "Exactly one decorative star, neutral #26322b proof/rating, approved SK/EN professional eyebrow, individual cards still show five stars."
+          "scenario": "Step 2 shared form",
+          "before": "Contact heading asks number and field excludes owner name.",
+          "after": "Contact heading asks how to contact; optional owner name and required phone are separate, paired when available width allows, stacked on narrow layouts; no personal fields mounted before step 2."
         },
         {
-          "scenario": "Paid LEAD summary",
-          "before": "Aggregate h2 includes five stars",
-          "after": "Exactly one star, neutral color, individual card still contains five stars."
+          "scenario": "Name-bearing enquiry",
+          "before": "Owner_name explicitly omitted from current named-dog lead.",
+          "after": "Only a visitor-entered owner name is included in existing CRM lead and recovery; blank remains omitted; no new email/sex/analytics values or Meta name mapping."
         }
       ],
       "retained": [
-        "Original geometry, photos, CTA placement, individual review content, form payload/consent/security/analytics, campaign structure and SEO."
+        "Original first step, route/source attribution, consent, phone normalization, recovery, idempotency, phone correction, native modality, source selectors, existing campaign and home layout and review assertions."
       ],
       "isolation": {
-        "strategy": "not-stateful",
-        "evidence": "Only read-only DOM text and computed-style assertions in existing fresh fixtures; no new interaction, persistence mutation or state reuse."
+        "strategy": "fresh-context",
+        "evidence": "Existing browser conversion fixture mocks all form posts and telemetry, opens fresh context per route/width; no real records, messages or conversions."
       }
     },
     {
       "path": "scripts/check-aria-analytics-contract.test.mjs",
       "digest": "4596586314698a10b8e469c6a982040072ebd243be041f8e6a47eef81ddbe616",
       "status": "current",
-      "evidence": "Exact test source unchanged from current Git base; required form, consent, route and attribution regressions retained."
+      "evidence": "Exact test source unchanged from current Git base and reviewed: keep mandatory route, privacy, source, consent and attribution assertions."
     }
   ]
 }
