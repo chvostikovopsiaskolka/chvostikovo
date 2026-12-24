@@ -1471,6 +1471,7 @@ async function assertFirstVisitJourney(browser, engine) {
               intro.querySelector('h2').textContent===(en?'What is dog daycare?':'Čo je psia škôlka?')&&
               intro.querySelectorAll('[data-home-daycare-explanation] > p').length===2 &&
               intro.querySelector('[data-home-daycare-explanation] > p:nth-of-type(2)').textContent.startsWith(en?'Drop your dog off in the morning':'Ráno psíka privediete') &&
+              [...intro.querySelectorAll('[data-home-daycare-explanation] strong')].every(e=>Number(getComputedStyle(e).fontWeight)>=700) &&
               (en || (
                 [...intro.querySelectorAll('[data-home-daycare-explanation] > p')].map(e=>e.textContent.trim()).join(' ')==='Je to denné stráženie psíkov v kolektíve pod celodenným dohľadom. V Chvostíkove vítame stredné a veľké psy vrátane šteniatok, ktoré si chcú užiť deň s kamošmi bez rodičov. Ráno psíka privediete, popoludní si ho vyzdvihnete. Na rozdiel od psieho hotela u nás psíkovia neprespávajú. Škôlka môže pomôcť, keď psík potrebuje počas vašej neprítomnosti spoločnosť.' &&
                 [...intro.querySelectorAll('[data-home-daycare-explanation] strong')].map(e=>e.textContent).join('|')==='denné stráženie psíkov v kolektíve pod celodenným dohľadom|stredné a veľké psy vrátane šteniatok|u nás psíkovia neprespávajú')),
@@ -7612,7 +7613,7 @@ async function assertReviewCandidate(browser,engine){
                       return el.classList.contains('form-liquid-surface') &&
                         style.backdropFilter.includes('blur') &&
                         style.backgroundColor === 'rgba(255, 252, 248, 0.94)' &&
-                        style.borderTopColor==='rgba(0, 0, 0, 0)' && style.boxShadow==='none' && getComputedStyle(el,'::after').backgroundImage.includes('rgb(186, 100, 142)')&&getComputedStyle(el,'::after').pointerEvents==='none' && ['top','right','bottom','left'].every(side=>getComputedStyle(el,'::after').getPropertyValue(side)==='0px') && getComputedStyle(el,'::after').paddingTop==='0px' &&
+                        style.borderTopColor==='rgba(0, 0, 0, 0)' && style.boxShadow==='none' && getComputedStyle(el,'::after').backgroundImage.includes('rgb(186, 100, 142)')&&getComputedStyle(el,'::after').pointerEvents==='none' && ['top','right','bottom','left'].every(side=>getComputedStyle(el,'::after').getPropertyValue(side)==='0px') && getComputedStyle(el,'::after').paddingTop==='2px' && getComputedStyle(el,'::after').backgroundImage.includes('rgba(0, 0, 0, 0) 38px') &&
                         links.length===1 && monty?.contains(links[0]) && !el.contains(links[0]) &&
                         [...links].every(link=>link.getAttribute('href')==='tel:+421951069395'&&link.getBoundingClientRect().height>=44);
                     })(),

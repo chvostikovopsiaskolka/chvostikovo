@@ -2783,6 +2783,7 @@ html:has(:is([data-home-sidebar-layout],[data-paid-campaign-v2])) :is([data-visi
 .aria-brand-experiment[data-paid-campaign-v2] [data-paid-hero-inline] [data-lead-inline-card] {
   position:relative;
   --chv-edge-tone:#ba648e;
+  border-width:0;
   border-color:transparent;
   box-shadow:none;
 }
@@ -2796,12 +2797,12 @@ html:has(:is([data-home-sidebar-layout],[data-paid-campaign-v2])) :is([data-visi
 }
 :is([data-lead-form-shell],[data-home-friendship-form],[data-home-faq-contact],[data-form-dialog]).form-liquid-surface::after {
   content:""; position:absolute; inset:0; border-radius:inherit;
-  pointer-events:none; box-shadow:inset 0 -3px var(--chv-edge-tone,#ba648e);
+  pointer-events:none; box-shadow:inset 0 -2px var(--chv-edge-tone,#ba648e);
 }
 @supports ((mask-composite:exclude) or (-webkit-mask-composite:xor)) {
   :is([data-lead-form-shell],[data-home-friendship-form],[data-home-faq-contact],[data-form-dialog]).form-liquid-surface::after {
-    box-shadow:none; padding:0 1px 3px;
-    background:linear-gradient(180deg,transparent 65%,transparent 86%,var(--chv-edge-tone,#ba648e) 100%);
+    box-shadow:none; padding:2px;
+    background:linear-gradient(to top,var(--chv-edge-tone,#ba648e) 0px, rgb(186 100 142 / 42%) 18px, transparent 38px);
     -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
     -webkit-mask-composite:xor;
     mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
@@ -2812,7 +2813,7 @@ html:has(:is([data-home-sidebar-layout],[data-paid-campaign-v2])) :is([data-visi
   :is(.site-brand,.aria-brand-experiment,body) :is([data-lead-form-shell],[data-home-friendship-form],[data-home-faq-contact],[data-form-dialog]).form-liquid-surface,
   .site-brand [data-home-sidebar-layout] :is([data-home-inquiry-card],[data-home-form-panel],[data-home-friendship-form],[data-home-faq-contact]).form-liquid-surface,
   [data-home-sidebar-layout] [data-home-hero-revealed-form] .form-liquid-surface,
-  .aria-brand-experiment[data-paid-campaign-v2] [data-paid-hero-inline] [data-lead-inline-card] { background:Canvas; border-color:CanvasText; box-shadow:none; }
+  .aria-brand-experiment[data-paid-campaign-v2] [data-paid-hero-inline] [data-lead-inline-card] { background:Canvas; border:1px solid CanvasText; box-shadow:none; }
   :is([data-lead-form-shell],[data-home-friendship-form],[data-home-faq-contact],[data-form-dialog]).form-liquid-surface::after {display:none}
 }
 
