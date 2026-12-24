@@ -49,7 +49,7 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
         {/* Mobile layout */}
         <div className="lg:hidden">
           <p className="mx-auto mt-1 min-[360px]:whitespace-nowrap font-display text-[8.5px] font-bold uppercase tracking-[0.12em] text-coral-dark min-[390px]:mt-2 min-[390px]:text-[9px] min-[430px]:text-[10px] sm:text-sm sm:tracking-[0.16em]">
-            {t("Denná starostlivosť o stredných a veľkých psíkov", "Daycare for medium and large dogs")}
+            {t("Profesionálna denná starostlivosť o psíkov", "Professional dog daycare")}
           </p>
 
           <h1 data-marketing-hero-title className="mt-4 text-[clamp(22px,7.2vw,33px)] leading-[1.06] tracking-[-0.035em] text-forest min-[480px]:text-[37px] min-[560px]:text-[43px] sm:text-5xl">
@@ -85,7 +85,7 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
         <div data-home-desktop-hero className="hidden lg:block">
           <div className="home-hero-column self-start flex min-w-0 flex-col lg:pt-12">
             <p className="order-1 mx-0 mb-3 mt-0 font-display text-sm font-bold uppercase tracking-[0.16em] text-coral-dark">
-              {t("Denná starostlivosť o stredných a veľkých psíkov", "Daycare for medium and large dogs")}
+              {t("Profesionálna denná starostlivosť o psíkov", "Professional dog daycare")}
             </p>
 
             <h1 data-marketing-hero-title className="order-2 text-[clamp(2rem,3.2vw,2.95rem)] leading-[1.06] tracking-[-0.035em] text-forest">
