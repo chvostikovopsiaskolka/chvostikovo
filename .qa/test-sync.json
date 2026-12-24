@@ -1,19 +1,19 @@
 {
   "version": 2,
   "base": "a67cbdbd6901fbda697ca56cfe409953eb622bd2",
-  "fingerprint": "7c26558ddda6d86ce1421a2739c8f4cd1edc722634e620ce548d60e6bf678faa",
+  "fingerprint": "32a85694c2ed6598dd70dedb1a9e0b179dc7cf1df79d9c2c129735afb05e75a3",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared public form visual shell, SK/EN home copy/hero disclosure changed. Preserve full required browser and form/security/consent/attribution. Existing submission, source, analytics observers, shared draft and navigation logic unchanged. Local 30 real route/width/engine geometry observations, actual focus and next/back, no duplicate visible form, exact text paragraphs, mobile structural, TypeScript, Pages build and SEO pass; only local synthetic data.",
+  "scopeEvidence": "Shared public form shell, SK/EN copy/hero disclosure and approved HOME visit/pricing action intent changed. Preserve full required browser, form/security, consent and attribution; existing native submit APIs, payloads, consent observers and shared draft unchanged. Existing campaign pricing routes unchanged. Local 30 earlier actual geometry/focus checks plus revised rim 4 checks and final 12 native SK/EN CTA routes/widths/engines, actual focus restoration, warning order, one form, no overflow, TypeScript, Pages build and mobile structural PASS. Synthetic no writes.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
     "snapshotSha": "a241cba7ab391a382ce24b6e45d007ad0cbe55b7",
-    "route": "CHV-FORM-UI",
+    "route": "CHV-FORM-CRM",
     "applied": [
       {
-        "reference": "CHV-FORM-UI / QA-SCOPE-01",
-        "decision": "Reuse existing Monty and form shell; shared CSS and form entry changes preserve broader required browser, form and consent checks. Inventory affected literals and retired intro locator before push."
+        "reference": "CHV-FORM-CRM / CHV-FORM-UI / QA-SCOPE-01",
+        "decision": "Reuse Monty, native short LeadStepForm/EnglishInquiryForm and full LongForm in distinct new contextual CTA actions; retain existing submission types, analytics/security gates, broad CI where shared form CSS and entry changes affect multiple pages. Inventory affected retired selectors and literals before push."
       },
       {
         "reference": "Modern Web Guidance css, shaped-cutouts",
@@ -24,16 +24,21 @@
   "tests": [
     {
       "path": "scripts/mobile-dock-contract.cjs",
-      "digest": "c2a017aa7534655055c24f7ff639c3c08a31ca360501613100960d3306b4c932",
+      "digest": "312741c448436ebf76de2eeb97953139b2e7daffe970f76c2b336e47dfd51013",
       "status": "updated",
-      "evidence": "Static source now recognizes existing Monty component in SK/EN revealed hero panels and its actual focusable heading; all existing route/marketing/modal/dock guards preserved; local PASS.",
-      "approvedContract": "Approved revealed Monty form and no redundant hero note.",
+      "evidence": "Static source recognizes Monty in SK/EN revealed hero panels and focusable heading, new approved visit short enquiry and native pricing full application; all existing route/marketing/modal/dock guards preserved; local PASS.",
+      "approvedContract": "Approved Monty disclosure, no redundant hero note and distinct contextual visit/pricing actions.",
       "securityPreserved": true,
       "assertions": [
         {
           "scenario": "Home enquiry source contract",
           "before": "Generic focusable intro h2 markup in Hero and English route.",
           "after": "Both use MontyContact with focusHeading; existing Monty h2 data-lead-form-intro and tabindex preserved; redundant visitNote absent."
+        },
+        {
+          "scenario": "Visit and pricing form type",
+          "before": "No contextual visit modal, homepage pricing short enquiry.",
+          "after": "Visit details opens only short enquiry; HOME pricing opens native LongForm; standalone old pricing and campaign forms retained."
         }
       ],
       "retained": [
@@ -48,10 +53,10 @@
     },
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "ad2d47c300f443843e6f5c37caefd805546998959c223945ecafc0c7761cd87d",
+      "digest": "6391130d6bf09862c7de58e11c0968bd0d1a846c13c2b7ed08ee265f30ae105f",
       "status": "updated",
-      "evidence": "Two supported language paragraphs with same exact approved wording and emphasis; existing click reveals actual Monty heading focus, one native form, retained sources and flow; direct rim zero insets, transparent border, no competing shadow plus unchanged responsive and geometry assertions. Local synthetic two-engine real candidate checks 30 route/width combos passed.",
-      "approvedContract": "Marek explicitly requested split paragraph, remove redundant visit note, reuse Monty revealed form and remove layered visible rim.",
+      "evidence": "Two supported language paragraphs with same exact approved wording and emphasis; existing click reveals actual Monty heading focus, one native form, retained sources and flow; direct rim zero insets, transparent border, no competing shadow; intro stages unboxed with warning below all 3 and single short inquiry, price section one native full application below taxi and campaign pricing unchanged. Actual local final candidate 12/12 native SK/EN route/width/engine journeys passed.",
+      "approvedContract": "Marek approved exact final double previews: split paragraph retaining original emphasis, no redundant hero note, existing Monty, flush rim, three unboxed visit steps, safety after third and one short enquiry CTA; pricing one full application CTA below taxi, no card-level duplicated controls.",
       "securityPreserved": true,
       "assertions": [
         {
@@ -67,11 +72,16 @@
         {
           "scenario": "Form surface lower rim",
           "before": "Transparent border plus masked 1/4px raised outer edge and shadow",
-          "after": "Same blush surface, 3px single flush lower gradient, transparent top and no separate shadow on direct forms, pointer events none."
+          "after": "Same blush surface, 2px single flush lower gradient, transparent top and no separate shadow on direct forms, pointer events none."
+        },
+        {
+          "scenario": "SK/EN intro visit and pricing actions",
+          "before": "Three framed stages, safety before third step; two plan-specific enquiry buttons on HOME.",
+          "after": "Unboxed three stages with heading dividers, safety after all three, one short enquiry button; pricing one full native application after taxi. Both restore trigger focus and show exactly one form in dialog; campaign plan buttons retained."
         }
       ],
       "retained": [
-        "Native form submit, correction, payload/source/UTM, consent and duplicate prevention; focused step heading and input persistence; card fit and accessibility; unrelated sections, pricing and SEO."
+        "Native form submit, correction, payload/source/UTM, consent and duplicate prevention; focused step heading and input persistence; card fit and accessibility; campaign plan pricing, factual price amounts and SEO."
       ],
       "isolation": {
         "strategy": "after-existing",
