@@ -6,5 +6,7 @@ const input={typ:'informacie',consent:true,meno:'Synthetic Contact',telefon:'+42
  assert.equal(await m.preserveFailedContact(intro),true);
  assert.equal(calls.at(-1).dog_breed,'Labrador');assert(!('owner_name' in calls.at(-1)));
  assert.equal(await m.preserveFailedContact({...intro,plemeno:''}),false);
+ assert.equal(await m.preserveFailedContact({...intro,intro_visit_identity:'dog_name',pes:'Fixture Dog',meno:'Fixture Owner'}),true);
+ assert.equal(calls.at(-1).owner_name,'Fixture Owner');assert.equal(calls.at(-1).dog_name,'Fixture Dog');
  console.log('PASS client recovery: contact staged, offline retained, online delivery acknowledged, no-consent excluded, successful form clears draft');
 })().catch(e=>{console.error(e);process.exitCode=1});

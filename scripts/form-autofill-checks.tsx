@@ -140,7 +140,9 @@ try {
       assert.equal(submission[0]!.body.dog_name, "Bodka");
       assert(!("dog_breed" in submission[0]!.body));
       assert.equal(gaCalls.filter(([command,event,params])=>command==="event"&&event==="form_submit"&&params.source==="inline").length,1);
-      assert(!("owner_name" in submission[0]!.body) && !("email" in submission[0]!.body) && !("dog_sex" in submission[0]!.body));
+      assert.equal(submission[0]!.body.owner_name, "TEST – autofill regression");
+      assert(!("email" in submission[0]!.body) && !("dog_sex" in submission[0]!.body));
+      assert(!requests.filter(r=>r.url.endsWith("/website-landing-event")).some(r=>JSON.stringify(r.body).includes("TEST – autofill regression")), "Never transmit owner name to analytics");
     } else {
       assert.equal(submission[0]!.body.owner_name, "TEST – autofill regression");
     }
@@ -262,7 +264,7 @@ try {
     assert.equal(errors.length, 2);
     assert.notEqual(attempts[0]!.body.attempt_id, attempts[1]!.body.attempt_id);
     assert.deepEqual(attempts.map((r) => r.body.attempt_id), errors.map((r) => r.body.attempt_id));
-    assert(errors.every((r) => r.body.event_source.endsWith(":backend_http:500")));
+    assert(errors.every((r) => r.body.event_source.endsWith(":backend_http:500")), JSON.stringify(errors.map(r=>r.body.event_source)));
     assert(!JSON.stringify(events).includes("PRIVATE NAME"));
     assert(!JSON.stringify(events).includes("915349028"));
     assert(!events.some((r) => r.body.event_name === "form_submit"));

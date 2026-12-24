@@ -91,7 +91,10 @@ export const inquirySchema = z.discriminatedUnion("typ", [shortSchema, longSchem
       if (!data.pes) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["pes"], message: "Vyplňte meno psíka." });
       if (data.plemeno && (data.plemeno.length > 80 || /[\u0000-\u001F\u007F]/.test(data.plemeno))) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["plemeno"], message: "Skontrolujte plemeno psíka." });
     } else if (!data.plemeno || data.plemeno.length > 80) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["plemeno"], message: "Vyplňte plemeno psíka." });
-    if (data.meno || data.email || data.pohlavie || data.otazka) {
+    if (data.intro_visit_identity === "dog_name" && data.meno && (data.meno.length > 160 || /[\u0000-\u001F\u007F]/.test(data.meno))) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["meno"], message: "Skontrolujte meno a priezvisko." });
+    }
+    if ((data.intro_visit_identity !== "dog_name" && data.meno) || data.email || data.pohlavie || data.otazka) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["typ"], message: "Krátky formulár prijíma údaje o psíkovi a telefóne." });
     }
   } else if (data.typ === "informacie" && data.meno === undefined) {

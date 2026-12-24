@@ -400,10 +400,10 @@ assert(hero.includes('<Reviews variant="hero" language={language} manualPairs re
        campaignOrder.includes('{campaignFaqSection}'),
        "One paid enquiry follows the introductory visit. Hero links to it, both review decks remain, and the TEST enquiry remains separate.");
 assert(leadContact.includes('data-visit-dog-name') && leadContact.includes('name="pes"') &&
-       leadContact.includes('name="telefon"') && leadContact.includes('name="plemeno"') && !leadContact.includes('name="meno"') &&
+       leadContact.includes('name="telefon"') && leadContact.includes('name="plemeno"') && leadContact.includes('name="meno"') && leadContact.includes('Full name (optional)') &&
        !leadContact.includes('name="email"') &&
        read('src/components/site/EnglishInquiryForm.tsx').includes('<LeadStepForm language="en"'),
-       "Both languages share the dog-name and breed first step and phone-only second step.");
+       "Both languages share the dog-name and breed first step and optional owner-name and required telephone second step.");
 assert(leadContact.includes("compact=false") && leadContact.includes("data-lead-dog-step") &&
        leadContact.includes("{step===2 && <fieldset") && !leadContact.includes('name="zaujem"'),
        "Compact enquiries start with dog details and mount contact only after continuing");
