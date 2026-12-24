@@ -2375,7 +2375,7 @@
     const status=document.createElement('p');status.role='status';status.textContent=passportCopyV500('Načítava sa žiacka knižka…','Loading report card…');
     container.replaceChildren(status);
     try {
-      const [m,response]=await Promise.all([import('./bella-gradebook-v1-CANDIDATE.mjs'),api({action:'get_gradebook_pilot',dog_id:dog.id})]);
+      const [m,response]=await Promise.all([import('./bella-gradebook-v1.mjs?v='+APP_BUILD),api({action:'get_gradebook_pilot',dog_id:dog.id})]);
       if(!current())return;
       const entries=m.validateEntries(response.data?.entries);
       m.renderGradebook(container,entries,{lang:document.documentElement.lang});

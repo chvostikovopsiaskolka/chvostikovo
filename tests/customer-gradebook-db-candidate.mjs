@@ -31,6 +31,7 @@ try{
  await db.query("select set_config('request.jwt.claim.sub',$1,false)",[staff]);
  assert.equal((await q("select public.admin_gradebook_day_v1(1,'get') n")).n.revision,1);
  assert.equal((await q("select public.admin_gradebook_today_v1() n")).n.days.length,1);
+ const held=(await q("select public.admin_gradebook_day_v1(1,'hold',1) n")).n;assert.equal(held.touched,true);assert.equal(held.revision,1);assert.deepEqual(held.marks,{});
  await assert.rejects(q("select public.admin_gradebook_day_v1(1,'save',1,$1,'')",['{"unknown":{"mark":"bee"}}']),/Invalid gradebook entry/);
  const saved=(await q("select public.admin_gradebook_day_v1(1,'save',1,$1,'Draft') n",['{"rest":{"mark":"bee","note":"Fixture"}}'])).n;
  assert.equal(saved.revision,2);assert.equal(saved.touched,true);assert.deepEqual(await read(owner,1),[]);

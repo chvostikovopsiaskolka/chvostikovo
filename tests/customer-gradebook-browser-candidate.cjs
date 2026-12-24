@@ -45,6 +45,11 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.evaluate(()=>window.__gradebookDelay=true);await grade.click();await page.evaluate(()=>{state.selectedDogId=2;renderDog();});await page.waitForTimeout(500);
  assert.equal(await grade.isVisible(),false);assert.equal(await page.locator('#gradebookViewV1').innerText(),'');assert.equal(await page.locator('#gradebookTab').isVisible(),false);
  await page.evaluate(()=>{state.selectedDogId=1;state.data.gradebook_pilot=true;renderDog();});await grade.waitFor();await grade.click();await page.getByText('Synthetic note',{exact:true}).waitFor();await page.evaluate(()=>{state.data.gradebook_pilot=false;renderDog();});assert.equal(await grade.isVisible(),false);assert.equal(await page.locator('#gradebookViewV1').innerText(),'');
+
+ await page.evaluate(id=>{state.data.gradebook_pilot=true;state.data.gradebook_badge=2;state.data.notifications=[{id:77,notification_type:'gradebook_entry',entity_id:42,read_at:null,created_at:'2026-12-24T10:00:00Z'}];history.replaceState(null,'','/?open=gradebook&visit=42&recipient='+id);renderDog();window.dispatchEvent(new Event('pageshow'));},preview);
+ await page.getByText('Synthetic note',{exact:true}).waitFor();assert.equal(await page.evaluate(()=>location.search),'');await page.locator('#navBooking').click();
+ await page.evaluate(()=>{history.replaceState(null,'','/?open=gradebook&visit=42&recipient=other-account');window.dispatchEvent(new Event('pageshow'));});await page.waitForTimeout(100);assert.equal(await page.locator('#gradebookTab').isVisible(),false);assert.equal(await page.evaluate(()=>location.search),'');
+
  assert.equal(errors.length,0,errors.join('\n'));console.log('PASS actual PWA pilot nav and content, gated scope, mobile geometry, retry, tab switch and stale response disposal',engine.name(),width);await context.close();
  }
  }finally{await browser?.close()}

@@ -13,6 +13,7 @@ const fetch=async(url,opts={})=>{
  if(t==='dogs')return json([{id:1,owner_id:10,name:'Synthetic dog',active:true,photo_path:null}]);
  if(t==='customer_profiles')return json([{user_id:'owner',status:'active'}]);
  if(t==='portal_gradebook_capability_v1'){calls.push({t,body});return json(capability);}
+ if(t==='portal_gradebook_read_v1'){calls.push({t,body});return json(0);}
  if(t==='portal_gradebook_entries_v1'){calls.push({t,body});if(failRead)return json({message:'fake secret'},503);return json([{...row,recipient_user_id:'private-not-returned',draft:'private-not-returned'}]);}
  return json([]);
 };
@@ -23,5 +24,6 @@ assert.equal((await post('other',get)).status,403);assert.equal((await post('own
 env.GRADEBOOK_PILOT_ENABLED='false';assert.equal((await post('owner',get)).status,403);assert.equal(calls.length,0);env.GRADEBOOK_PILOT_ENABLED='true';
 capability=false;assert.equal((await post('owner',get)).status,403);assert.equal(calls.length,1);capability=true;
 const published=await post('owner',{...get,user_id:'forged',recipient:'forged'});assert.equal(published.status,200);assert.deepEqual(published.data,{data:{entries:[row]}});assert.deepEqual(calls.at(-1),{t:'portal_gradebook_entries_v1',body:{p_user:'owner',p_dog:1}});
+const mark={action:'mark_gradebook_read',dog_id:1,visit_ids:[42,42]};assert.equal((await post('other',mark)).status,403);assert.equal((await post('owner',{...mark,visit_ids:[0]})).status,400);assert.equal((await post('owner',{...mark,visit_ids:['42']})).status,400);assert.deepEqual((await post('owner',{...mark,user_id:'forged'})).data,{data:{badge:0}});assert.deepEqual(calls.at(-1),{t:'portal_gradebook_read_v1',body:{p_user:'owner',p_dog:1,p_visit_ids:[42]}});
 failRead=true;assert.equal((await post('owner',get)).status,503);assert.ok(!JSON.stringify((await post('owner',get)).data).includes('fake secret'));
 console.log('PASS actual Edge read handler: default-off, exact authenticated pilot and DOG ID, database gate required, no forged recipient, explicit field projection, generic error.');

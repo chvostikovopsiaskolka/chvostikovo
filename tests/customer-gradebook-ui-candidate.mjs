@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';import {createRequire} from 'node:module';
-import {subjects,validateEntries,entryCounts,gradebookBadge,subjectReport,renderGradebook} from '../bella-gradebook-v1-CANDIDATE.mjs';
+import {subjects,validateEntries,entryCounts,gradebookBadge,subjectReport,renderGradebook} from '../bella-gradebook-v1.mjs';
 const require=createRequire(import.meta.url),{JSDOM}=require(process.env.JSDOM_MODULE||'jsdom');
 const a={date:'2026-12-24',visit_id:1,revision:2,marks:{civics:{mark:'pig',note:'<img src=x onerror=alert(1)>'},rest:{mark:'bee'}},note:'Synthetic note',day_bee:false},b={date:'2026-12-23',visit_id:2,revision:2,marks:{},note:'',day_bee:true};
 const list=validateEntries([b,a]);assert.deepEqual(list.map(x=>x.visit_id),[1,2]);assert.equal(subjects.length,8);
