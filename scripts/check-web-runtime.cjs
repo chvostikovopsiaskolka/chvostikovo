@@ -7697,14 +7697,16 @@ async function assertReviewCandidate(browser,engine){
                     throw new Error('Desktop Hero benefit badges not aligned with text left edge: ' + delta);
                 }
               }
-              // Preserve the approved CTA feedback on mobile and desktop.
+              // The approved primary surface is now solid brand orange with readable dark text.
+              // Keep native hover/focus feedback; a resting halo or pink arrow disk is not required.
               {
-                const primaryShadow = await primary.evaluate(el => getComputedStyle(el).boxShadow);
-                if (url.pathname === '/' && width >= 1024) {
-                  if (primaryShadow === 'none') throw new Error('Main desktop amber CTA glow missing: ' + width);
-                } else if (primaryShadow === 'none') {
-                  throw new Error('Landing primary CTA glow missing: ' + width);
-                }
+                const paint = await primary.evaluate(el => {
+                  const css=getComputedStyle(el),arrow=getComputedStyle(el,'::after');
+                  const lum=color=>color.match(/\d+/g).slice(0,3).map(n=>Number(n)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((sum,n,i)=>sum+n*[.2126,.7152,.0722][i],0);
+                  return {fill:css.backgroundColor,contrast:(lum(css.backgroundColor)+.05)/(lum(css.color)+.05),height:el.getBoundingClientRect().height,rest:el.matches(':hover,:active,:focus-visible')||css.boxShadow==='none',arrow:el.hasAttribute('data-sidebar-visit')||arrow.backgroundColor==='rgba(0, 0, 0, 0)'&&arrow.backgroundImage.includes('url(')};
+                });
+                if(paint.fill!=='rgb(255, 164, 20)'||paint.contrast<4.5||paint.height<44||!paint.rest||!paint.arrow)
+                  throw new Error('Approved solid primary CTA palette or affordance changed: '+width+' '+JSON.stringify(paint));
               }
             }
             if(url.pathname==='/' && !restricted) {
