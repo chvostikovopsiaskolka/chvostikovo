@@ -3178,10 +3178,10 @@
         addRow('menuLogout','ci-logout','Odhlásiť sa','Sign out');
         if(pilot){
           const social=document.createElement('div');social.className='bella-menu-social';const scoped=customerMenuWordmarkAllowedV582();if(scoped)social.dataset.pilotBrand='';
-          for(const [selector,label,sk,en,platform] of [['.customer-social-facebook-v223','Facebook','Facebook škôlky','Daycare Facebook','facebook'],['.customer-social-instagram-v223','Instagram','Instagram škôlky','Daycare Instagram','instagram']]){
+          for(const [selector,label,platform] of [['.customer-social-facebook-v223','Facebook','facebook'],['.customer-social-instagram-v223','Instagram','instagram']]){
             const source=document.querySelector(selector);if(!source)continue;
             const link=document.createElement('a');link.href=source.href;link.target=source.target;link.rel=source.rel;
-            if(scoped){link.dataset.platform=platform;const circle=document.createElement('span');circle.className='bella-menu-social-icon';circle.setAttribute('aria-hidden','true');const svg=source.querySelector('svg');if(svg)circle.append(svg.cloneNode(true));const text=document.createElement('span');text.textContent=bookingDockLabelV485(sk,en);link.append(circle,text);}
+            if(scoped){link.dataset.platform=platform;const circle=document.createElement('span');circle.className='bella-menu-social-icon';circle.setAttribute('aria-hidden','true');const svg=source.querySelector('svg');if(svg)circle.append(svg.cloneNode(true));const text=document.createElement('span');text.textContent=label;link.append(circle,text);}
             else link.textContent=label;
             social.append(link);
           }
