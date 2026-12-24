@@ -1,10 +1,10 @@
 {
   "version": 2,
-  "base": "b97b3c454a9f395a7149369854d0fac7d64e32e0",
-  "fingerprint": "47b5e0a8a4b0c6a4ad14652fb048c2689016758d234f00939c2bf98e1139d2c7",
+  "base": "79cfc1c87381ab823be1379b898e9876eae10f94",
+  "fingerprint": "663a97f01809c433f786465cb9a7f2db5ac5c697dec79551790d9325f10af547",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared authentication surface, locale presentation and signed-in scoped menu: full fail-closed regression and release contract mandatory. Login visual global only; exact Bella menu footer and social links scope; no gradebook or vet activation.",
+  "scopeEvidence": "Shared navigation, private authentication/Edge/DB and new CI tests: full fail-closed regression and release contract are mandatory. Existing assertions unchanged; only new isolated gradebook tests added. Preview/PR-only, no rollout or vet activation.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -13,7 +13,7 @@
     "applied": [
       {
         "reference": "Bezpečnostný audit / APP-01 / QA-SCOPE-01",
-        "decision": "Reuse exact server-issued Bella dog ID and hashed account gate; reject missing ID/name fallback; test logout/account/dog stale scope; no real data fixture."
+        "decision": "Use exact role/owner isolation and empty private scope, verify genuine RLS/grants and stale event checks, no real data tests or activation, full CI and approved revisioned correction with prior/after audit and no duplicate push."
       }
     ]
   },
@@ -141,24 +141,8 @@
     {
       "path": "tests/customer-auth-v418-browser.cjs",
       "digest": "dc05549dd36f38a1bd623e0bef6b568a4f32c2c23b204d07051975144406d369",
-      "status": "updated",
-      "evidence": "Approved visual expectations updated or new focused isolated synthetic fixture; prior behavioral and security assertions retained.",
-      "approvedContract": "Marek approved global login visuals and Bella-only signed-in menu wordmark Sentinel_34a42a547fd48191be72e9e386baa691. No authentication, registration, booking, database or production feature activation logic changed.",
-      "securityPreserved": true,
-      "assertions": [
-        {
-          "scenario": "Approved global login language disclosure visual",
-          "before": "Prior two-choice always-visible track geometry.",
-          "after": "Native selected pill and alternate option equal width, 44px target and no overflow; old original logo source retained, auth/sign-up controls and security assertions retained."
-        }
-      ],
-      "retained": [
-        "All existing functional/security assertions remain; no production writes or test notification."
-      ],
-      "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Each Chromium/WebKit width uses a fresh browser context with service workers blocked, synthetic identities/network routes and context teardown."
-      }
+      "status": "current",
+      "evidence": "Exact assertion digest unchanged from approved v581 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
@@ -195,6 +179,118 @@
       "digest": "c7356417c90302e803ac16a947d3e17280f727d8cab80e84abf0d740c6ce9016",
       "status": "current",
       "evidence": "Exact assertion digest unchanged from approved v581 full review; existing behavior and full regression preserved."
+    },
+    {
+      "path": "tests/customer-gradebook-browser-candidate.cjs",
+      "digest": "970e9eb15377c606cbabcae432812366bcf803e9765fa948a40dc81da124ef45",
+      "status": "updated",
+      "evidence": "New isolated synthetic fixture went through local verification; candidate adds new gradebook contract, existing tests retained.",
+      "approvedContract": "Marek approved Bellin pilot with separate gradebook tab, eight subjects, per-day review/auto approval and scoped private no-leak notifications; feature activation separate.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Actual PWA Bellin gate, dock geometry, navigation and notification scope",
+          "before": "No independently gated gradebook navigation/read fixture existed.",
+          "after": "Exact authenticated Bella+server flag shows fifth entry only; gradebook note/retry/badge acknowledgement, approved mascot SVG loads, exactly one active dock highlight; wrong-recipient deep link denied, dog/scope changes erase stale response."
+        }
+      ],
+      "retained": [
+        "All existing functional/security assertions remain; no production writes or test notification."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Each Chromium/WebKit width uses a fresh browser context with service workers blocked, synthetic identities/network routes and context teardown."
+      }
+    },
+    {
+      "path": "tests/customer-gradebook-catalog-correction-db-candidate.mjs",
+      "digest": "5c6ef6ba46dfed5fe26dab4ee9a621581da4d96d53f80a1263eb29b4b660b2ad",
+      "status": "updated",
+      "evidence": "New isolated synthetic fixture went through local verification; candidate adds new gradebook contract, existing tests retained.",
+      "approvedContract": "Marek approved Bellin pilot with separate gradebook tab, eight subjects, per-day review/auto approval and scoped private no-leak notifications; feature activation separate.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "New dynamic catalog and audited correction SQL",
+          "before": "Existing pilot accepted only eight fixed subjects and immutable published entries.",
+          "after": "Default off, private RLS/grants, seeded exact subjects, stable editable/archivable definitions, historical grade preservation, staff role and scope, valid revision and explicit reason, atomic audit before/after, no duplicate event, no-show and revoked owner denied."
+        }
+      ],
+      "retained": [
+        "All existing functional/security assertions remain; no production writes or test notification."
+      ]
+    },
+    {
+      "path": "tests/customer-gradebook-db-candidate.mjs",
+      "digest": "9dcf5a3864072b8daf8e902438b8cb9ed49654d9bb274cf7c010bebd34a6ed86",
+      "status": "updated",
+      "evidence": "New isolated synthetic fixture went through local verification; candidate adds new gradebook contract, existing tests retained.",
+      "approvedContract": "Marek approved Bellin pilot with separate gradebook tab, eight subjects, per-day review/auto approval and scoped private no-leak notifications; feature activation separate.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "New gradebook RLS, confirmed visit and review deadline",
+          "before": "No gradebook tables, RPC or test existed.",
+          "after": "Two private RLS tables; empty scope off; exact pilot and staff grants, no-show excluded, revision/hold/17:15/dedupe; pig+notes badge and scoped read."
+        }
+      ],
+      "retained": [
+        "All existing functional/security assertions remain; no production writes or test notification."
+      ]
+    },
+    {
+      "path": "tests/customer-gradebook-edge-candidate.mjs",
+      "digest": "21acf2006f9cae62a4fabbc94154890619b50244baa711ff526b5e9fe8113455",
+      "status": "updated",
+      "evidence": "New isolated synthetic fixture went through local verification; candidate adds new gradebook contract, existing tests retained.",
+      "approvedContract": "Marek approved Bellin pilot with separate gradebook tab, eight subjects, per-day review/auto approval and scoped private no-leak notifications; feature activation separate.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "New gradebook read and read-receipt Edge actions",
+          "before": "No gradebook action existed.",
+          "after": "Default off, exact pilot/owner and dog type, separate database cap, forged identity/invalid IDs denied, explicit safe output and generic errors."
+        }
+      ],
+      "retained": [
+        "All existing functional/security assertions remain; no production writes or test notification."
+      ]
+    },
+    {
+      "path": "tests/customer-gradebook-push-candidate.cjs",
+      "digest": "00896256a886dab9a9e98a8af810a695309736f7f6d4da96270f556351767997",
+      "status": "updated",
+      "evidence": "New isolated synthetic fixture went through local verification; candidate adds new gradebook contract, existing tests retained.",
+      "approvedContract": "Marek approved Bellin pilot with separate gradebook tab, eight subjects, per-day review/auto approval and scoped private no-leak notifications; feature activation separate.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Generic gradebook push with exact event recheck",
+          "before": "Existing dispatcher had no separate gradebook routing/guard.",
+          "after": "Default off, only current INSERT and verified owner event, hardcoded neutral body, no note/grade in push; previous message/announcement/vet/customer and admin routes remain."
+        }
+      ],
+      "retained": [
+        "All existing functional/security assertions remain; no production writes or test notification."
+      ]
+    },
+    {
+      "path": "tests/customer-gradebook-ui-candidate.mjs",
+      "digest": "3f881104a1a5da0a468c8819b798d1f3d595ad54237f649f5baa0b0564be17ab",
+      "status": "updated",
+      "evidence": "New isolated synthetic fixture went through local verification; candidate adds new gradebook contract, existing tests retained.",
+      "approvedContract": "Marek approved Bellin pilot with separate gradebook tab, eight subjects, per-day review/auto approval and scoped private no-leak notifications; feature activation separate.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Published gradebook subjects counts and view model",
+          "before": "No real gradebook model or rendering tests.",
+          "after": "Exact eight approved subjects; pig first, unread pig+note count, day-level bee excluded from grade rate, small sample/empty state and Slovak declension, SK/EN tabs and safe DOM text."
+        }
+      ],
+      "retained": [
+        "All existing functional/security assertions remain; no production writes or test notification."
+      ]
     },
     {
       "path": "tests/customer-guide-browser-v358.cjs",
@@ -283,24 +379,8 @@
     {
       "path": "tests/customer-login-cutout-preview.cjs",
       "digest": "9f6fb90f7485dd61250140df8079dfa944f4ed29f7be9fcdd1fa198e5b2acf9b",
-      "status": "updated",
-      "evidence": "Approved visual expectations updated or new focused isolated synthetic fixture; prior behavioral and security assertions retained.",
-      "approvedContract": "Marek approved global login visuals and Bella-only signed-in menu wordmark Sentinel_34a42a547fd48191be72e9e386baa691. No authentication, registration, booking, database or production feature activation logic changed.",
-      "securityPreserved": true,
-      "assertions": [
-        {
-          "scenario": "Approved global login and Bella-only colored menu footer",
-          "before": "No precise scope proof fixture for footer or native dropdown.",
-          "after": "Actual login visual, equal 76px width both selections, 44px hit areas, locale and remember toggles; ordinary account denied, name-only fallback denied, exact hashed account and server dog id eligible, dog/account/logout clears logo and social links. Original destinations intact, plain borderless platform logo/labels and 44px social targets; ordinary and name fallback unchanged."
-        }
-      ],
-      "retained": [
-        "All existing functional/security assertions remain; no production writes or test notification."
-      ],
-      "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Each Chromium/WebKit width uses a fresh browser context with service workers blocked, synthetic identities/network routes and context teardown."
-      }
+      "status": "current",
+      "evidence": "Exact assertion digest unchanged from approved v581 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-magnetic-board-v362.cjs",
@@ -311,24 +391,8 @@
     {
       "path": "tests/customer-mobile-v393-browser.cjs",
       "digest": "1fc1b20e2cae8383776c74ed9c380ccca2923022e41610e02bf04283c6378c61",
-      "status": "updated",
-      "evidence": "Approved visual expectations updated or new focused isolated synthetic fixture; prior behavioral and security assertions retained.",
-      "approvedContract": "Marek approved global login visuals and Bella-only signed-in menu wordmark Sentinel_34a42a547fd48191be72e9e386baa691. No authentication, registration, booking, database or production feature activation logic changed.",
-      "securityPreserved": true,
-      "assertions": [
-        {
-          "scenario": "Approved removed auth footer wordmark",
-          "before": "Previous compact visible logo assertion reads bounding box; both CI lanes correctly failed on hidden logo.",
-          "after": "New assertion validates hidden original footer and exact compact 88×88 central paw. All original booking calendar, selections, dock, registration input/keyboard/overflow tests retained; screenshot uses os.tmpdir for same Linux path and Windows permission-safe temp."
-        }
-      ],
-      "retained": [
-        "All existing functional/security assertions remain; no production writes or test notification."
-      ],
-      "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Each Chromium/WebKit width uses a fresh browser context with service workers blocked, synthetic identities/network routes and context teardown."
-      }
+      "status": "current",
+      "evidence": "Exact assertion digest unchanged from approved v581 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-mobile-v393.cjs",
@@ -591,24 +655,8 @@
     {
       "path": "tests/customer-welcome-v403-browser.cjs",
       "digest": "8d577bdf5b01e9ba9fd652bb92f179e073911f37feb041a27d2f476660126bd9",
-      "status": "updated",
-      "evidence": "Approved visual expectations updated or new focused isolated synthetic fixture; prior behavioral and security assertions retained.",
-      "approvedContract": "Marek approved global login visuals and Bella-only signed-in menu wordmark Sentinel_34a42a547fd48191be72e9e386baa691. No authentication, registration, booking, database or production feature activation logic changed.",
-      "securityPreserved": true,
-      "assertions": [
-        {
-          "scenario": "Approved global login paw cutout and removed footer wordmark",
-          "before": "Prior footer wordmark visibly rendered and always-visible language buttons.",
-          "after": "Actual visible existing paw, exact original source retained hidden, native disclosure opens then locale choice; all original registration inputs/drafts, password mismatch, confirmation/resend/back preserved."
-        }
-      ],
-      "retained": [
-        "All existing functional/security assertions remain; no production writes or test notification."
-      ],
-      "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Each Chromium/WebKit width uses a fresh browser context with service workers blocked, synthetic identities/network routes and context teardown."
-      }
+      "status": "current",
+      "evidence": "Exact assertion digest unchanged from approved v581 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/loading-motion-v317.cjs",
