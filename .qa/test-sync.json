@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "a67cbdbd6901fbda697ca56cfe409953eb622bd2",
-  "fingerprint": "32a85694c2ed6598dd70dedb1a9e0b179dc7cf1df79d9c2c129735afb05e75a3",
+  "fingerprint": "8db7eb57734e3af340158b89f26198d84066e0b285c331f2f90319055f6c3f27",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared public form shell, SK/EN copy/hero disclosure and approved HOME visit/pricing action intent changed. Preserve full required browser, form/security, consent and attribution; existing native submit APIs, payloads, consent observers and shared draft unchanged. Existing campaign pricing routes unchanged. Local 30 earlier actual geometry/focus checks plus revised rim 4 checks and final 12 native SK/EN CTA routes/widths/engines, actual focus restoration, warning order, one form, no overflow, TypeScript, Pages build and mobile structural PASS. Synthetic no writes.",
@@ -53,9 +53,9 @@
     },
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "6391130d6bf09862c7de58e11c0968bd0d1a846c13c2b7ed08ee265f30ae105f",
+      "digest": "29b57195eefe72749f92535d32c2f8f017339262afd786ebc6869c476f8e35ae",
       "status": "updated",
-      "evidence": "Two supported language paragraphs with same exact approved wording and emphasis; existing click reveals actual Monty heading focus, one native form, retained sources and flow; direct rim zero insets, transparent border, no competing shadow; intro stages unboxed with warning below all 3 and single short inquiry, price section one native full application below taxi and campaign pricing unchanged. Actual local final candidate 12/12 native SK/EN route/width/engine journeys passed.",
+      "evidence": "Two supported language paragraphs with same exact approved wording and emphasis; existing click reveals actual Monty heading focus, one native form, retained sources and flow; direct rim zero insets, transparent border, no competing shadow; intro stages unboxed with warning below all 3 and single short inquiry, price section one native full application below taxi and campaign pricing unchanged. Actual local final candidate 12/12 native SK/EN route/width/engine journeys passed. CI WebKit body showed 2 historical duplicate expectations for removed form boxShadow and forbidden CTA; both exact replacements locally pass on 320/390 Chromium/WebKit (8/8); product unchanged.",
       "approvedContract": "Marek approved exact final double previews: split paragraph retaining original emphasis, no redundant hero note, existing Monty, flush rim, three unboxed visit steps, safety after third and one short enquiry CTA; pricing one full application CTA below taxi, no card-level duplicated controls.",
       "securityPreserved": true,
       "assertions": [
