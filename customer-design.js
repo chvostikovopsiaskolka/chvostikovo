@@ -643,7 +643,7 @@
   byId('authView')?.style.setProperty('--signin-emblem','url("'+bellinEmblem+'")');
   function customerMenuWordmarkAllowedV582(){const id=state.data?.passport_vaccine_pilot_dog_id;return Number.isSafeInteger(id)&&id>0&&passportDogV500()?.id===id;}
   function customerMenuWordmarkV582(){if(!customerMenuWordmarkAllowedV582())return null;const source=byId('authWelcomeBrandV403')?.querySelector('img');if(!source)return null;const mark=source.cloneNode(false);mark.className='customer-menu-wordmark-v582';mark.alt='Chvostíkovo';return mark;}
-  function syncCustomerMenuWordmarkV582(){if(!customerMenuWordmarkAllowedV582())document.querySelectorAll('.customer-menu-wordmark-v582').forEach(mark=>mark.remove());}
+  function syncCustomerMenuWordmarkV582(){if(!customerMenuWordmarkAllowedV582())document.querySelectorAll('.customer-menu-wordmark-v582,.bella-menu-social[data-pilot-brand]').forEach(mark=>mark.remove());}
   function mountBellinLaunchArt(root){
     const chrome=document.querySelector('meta[name="theme-color"]');
     window.endBellinFirstPaint?.();
@@ -3177,10 +3177,13 @@
         }
         addRow('menuLogout','ci-logout','Odhlásiť sa','Sign out');
         if(pilot){
-          const social=document.createElement('div');social.className='bella-menu-social';
-          for(const [selector,label] of [['.customer-social-facebook-v223','Facebook'],['.customer-social-instagram-v223','Instagram']]){
+          const social=document.createElement('div');social.className='bella-menu-social';const scoped=customerMenuWordmarkAllowedV582();if(scoped)social.dataset.pilotBrand='';
+          for(const [selector,label,sk,en,platform] of [['.customer-social-facebook-v223','Facebook','Facebook škôlky','Daycare Facebook','facebook'],['.customer-social-instagram-v223','Instagram','Instagram škôlky','Daycare Instagram','instagram']]){
             const source=document.querySelector(selector);if(!source)continue;
-            const link=document.createElement('a');link.href=source.href;link.target='_blank';link.rel='noopener noreferrer';link.textContent=label;social.append(link);
+            const link=document.createElement('a');link.href=source.href;link.target=source.target;link.rel=source.rel;
+            if(scoped){link.dataset.platform=platform;const circle=document.createElement('span');circle.className='bella-menu-social-icon';circle.setAttribute('aria-hidden','true');const svg=source.querySelector('svg');if(svg)circle.append(svg.cloneNode(true));const text=document.createElement('span');text.textContent=bookingDockLabelV485(sk,en);link.append(circle,text);}
+            else link.textContent=label;
+            social.append(link);
           }
           card.append(social);
         }
