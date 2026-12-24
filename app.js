@@ -85,8 +85,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v580';
-const APP_VERSION='2.0.253';
+const APP_BUILD='v581';
+const APP_VERSION='2.0.254';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -453,8 +453,18 @@ async function preloadFirstScreenFriendsV404(data=state.data){
   })));
 }
 
-async function settleCustomerFirstPhotosV291(limit=850){
- const images=[...($('appView')?.querySelectorAll('img')||[])].filter(img=>img.getAttribute('src')&&!img.closest('.hidden,.design-friend-strip,.design-friend-photo')).slice(0,24);
+async function settleCustomerFirstPhotosV291(limit=850,viewport=null){
+ let images=[...($('appView')?.querySelectorAll('img')||[])].filter(img=>img.getAttribute('src')&&!img.closest('.hidden,.design-friend-strip,.design-friend-photo'));
+ // PERF-UX pilot: the loader must never wait for an offscreen photo.
+ // Fail closed to existing behaviour when real layout geometry is not available.
+ if(viewport&&viewport.width>0&&viewport.height>0){
+   images=images.filter(img=>{
+     const box=img.getBoundingClientRect?.();
+     if(!box||!Number.isFinite(box.top)||!Number.isFinite(box.left)||!(box.width>0&&box.height>0))return true;
+     return box.bottom>0&&box.right>0&&box.top<viewport.height&&box.left<viewport.width;
+   });
+ }
+ images=images.slice(0,24);
  if(!images.length)return true;
  const decoded=new Set();
  const ready=Promise.allSettled(images.map(async img=>{
@@ -502,7 +512,10 @@ function bootstrapCore(showSpinner=true){
     ]);
     if(!state.session||state.session.user?.id!==account)throw Object.assign(new Error('Účet sa zmenil. Skúste znova.'),{code:'session_changed'});
     showApp();renderAll();dataReadyAtV423=performance.now();
-    photosReadyV424=await settleCustomerFirstPhotosV291(850);photosReadyAtV424=performance.now();
+    const firstPhotoViewportV581=d.passport_classmates_and_name===true&&
+      (d.dogs||[]).some(dog=>dog.id===d.passport_vaccine_pilot_dog_id)
+      ?{width:document.documentElement.clientWidth,height:document.documentElement.clientHeight}:null;
+    photosReadyV424=await settleCustomerFirstPhotosV291(850,firstPhotoViewportV581);photosReadyAtV424=performance.now();
     if(state.session?.user?.id!==account)throw Object.assign(new Error('Účet sa zmenil. Skúste znova.'),{code:'session_changed'});
     bootCompletedV423=true;
     startCustomerLive();
