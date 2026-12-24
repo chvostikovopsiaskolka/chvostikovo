@@ -5,7 +5,7 @@ import { DaycareCheck } from "./DaycareCheck";
 import { DantePricingCallout } from "./DantePricingCallout";
 import { EnglishInquiryForm } from "./EnglishInquiryForm";
 import { HOME_PRIMARY_FAQ_EN } from "@/content/home-faq-en";
-import { useState, type ReactNode } from "react";
+import { useState, useRef, type ReactNode } from "react";
 import { Syringe, PawPrint, Droplets, HeartPulse, Check, Plus, Minus, Car, CalendarDays, ArrowRight, Phone } from "lucide-react";
 import { FormDialog } from "./FormDialog";
 import { HomeFaqContactForm, LongForm } from "./Forms";
@@ -219,11 +219,11 @@ const PRICE_BENEFITS = {
 export function DaycarePricingCards({ campaign = false, language = "sk", onInterest }: {
   campaign?: boolean;
   language?: "sk" | "en";
-  onInterest: (plan: "single" | "pass") => void;
+  onInterest?: (plan: "single" | "pass") => void;
 }) {
   const en = language === "en";
   const included = PRICE_BENEFITS[language];
-  return (<div data-home-prices={!campaign || undefined} data-lead-prices={campaign || undefined} className="daycare-price-grid grid">
+  return (<div data-home-prices={!campaign || undefined} data-lead-prices={campaign || undefined} className="daycare-price-grid grid" data-home-single-application={!campaign && !onInterest || undefined}>
     <div className="daycare-price-paws" aria-hidden="true">
       <PawPrint /><PawPrint /><PawPrint /><PawPrint />
     </div>
@@ -236,10 +236,10 @@ export function DaycarePricingCards({ campaign = false, language = "sk", onInter
         <p data-home-price={!campaign || undefined} data-lead-price={campaign || undefined} data-lead-price-per-day={campaign && item.highlight || undefined} className="daycare-price-amount">
           {item.highlight ? <>{Number.parseInt(item.price, 10) / 10}&nbsp;€</> : item.price.replace(" ", "\u00a0")}<span>{en ? " / day" : " / deň"}</span>
         </p>
-        <button type="button" className="daycare-price-cta" data-daycare-price-cta={plan} onClick={() => onInterest(plan)}>
+        {onInterest && <button type="button" className="daycare-price-cta" data-daycare-price-cta={plan} onClick={() => onInterest(plan)}>
           <span>{en ? "Free first visit" : "Mám záujem"}</span>
           <span className="daycare-price-cta-arrow" aria-hidden="true"><ArrowRight size={17} /></span>
-        </button>
+        </button>}
         <div data-daycare-included className="daycare-price-included">
           <h4>{en ? "Included with every visit" : "Čo je v cene zahrnuté:"}</h4>
           <ul role="list">{included.map(([label, detail]) => <li key={label}><DaycareCheck /><span><strong>{label}</strong>{detail}</span></li>)}
@@ -267,12 +267,11 @@ export function DaycareTaxiNote({ campaign = false, language = "sk" }: { campaig
 export function Pricing({ interestMode = false, homeLayout = false, language = "sk" }: { interestMode?: boolean; homeLayout?: boolean; language?: "sk" | "en" } = {}) {
   const [open, setOpen] = useState(false);
 
-  const [pricingSource, setPricingSource] = useState("");
-  const openPricing = (plan: "single" | "pass") => {
-    const source = `${language === "en" ? "en" : "home"}_pricing_interest_${plan}`;
-    trackMarketingInteraction("inquiry_cta", source, language === "en" ? "Free first visit" : "Mám záujem");
-    void trackCookielessInteraction("inquiry_cta", source, language);
-    setPricingSource(source);
+  const [applicationSent, setApplicationSent] = useState(false);
+  const applicationTrigger = useRef<HTMLButtonElement>(null);
+  const openApplication = () => {
+    void trackCookielessInteraction("nav_click", language === "en" ? "en_pricing_application" : "home_pricing_application", language);
+    setApplicationSent(false);
     setOpen(true);
   };
 
@@ -286,15 +285,15 @@ export function Pricing({ interestMode = false, homeLayout = false, language = "
           <h2 id="home-pricing-title" className="section-title text-center text-3xl sm:text-4xl">How much does a day at dog daycare cost?</h2>
           <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-forest/80 sm:text-base">Every visit includes the same care. A pass simply offers better value. <DaycareVisitHours language="en" /></p></>}
         <div data-home-pricing-columns className="mx-auto mt-6 max-w-3xl sm:mt-8">
-          <DaycarePricingCards language={language} onInterest={openPricing} />
+          <DaycarePricingCards language={language} />
           <DaycareTaxiNote language={language} />
+          <div className="mt-5 text-center"><button ref={applicationTrigger} type="button" className="home-section-cta" data-home-pricing-application-cta onClick={openApplication}>{language === "en" ? "Enrol your dog" : "Prihlásiť psíka"}<ArrowRight size={19} aria-hidden="true" /></button></div>
         </div>
       </div>
-      <FormDialog open={open} onOpenChange={setOpen}
-        title={language === "en" ? "What are you looking for for your dog?" : FIRST_VISIT_HEADING}
-        subtitle={language === "en" ? "Fill in a short, no-obligation enquiry. We will be in touch." : FIRST_VISIT_SUBHEADING}>
-        {language === "en" ? <EnglishInquiryForm key={pricingSource} questionInHeading compact trackingSource={pricingSource} />
-          : <LeadStepForm key={pricingSource} questionInHeading compact trackingSource={pricingSource} />}
+      <FormDialog open={open} onOpenChange={setOpen} returnFocusRef={applicationTrigger} hideHeader={applicationSent}
+        title={language === "en" ? applicationSent ? "Application submitted" : "Daycare application" : applicationSent ? "Prihláška odoslaná" : "Prihláška do škôlky"}
+        subtitle={language === "en" ? "Tell us more about your dog. We will get in touch to arrange the next steps." : "Povedzte nám viac o svojom psíkovi. Po odoslaní prihlášky sa vám ozveme a dohodneme ďalší postup."}>
+        <LongForm language={language} onSent={() => setApplicationSent(true)} />
       </FormDialog>
     </section>
   );

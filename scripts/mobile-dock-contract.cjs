@@ -120,10 +120,10 @@ const reviewHomepage = read("src/routes/index.tsx");
 const englishVisitRoute = read("src/routes/en.dog-daycare-kosice.tsx");
 const homeSections = read("src/components/site/HomeDaycareSections.tsx");
 assert(homeSections.includes('data-home-enrollment') && homeSections.includes('data-home-visit-details') &&
-       homeSections.includes('data-home-visit-paw-trail') && !homeSections.includes('<FormDialog') && !homeSections.includes('<LeadStepForm') &&
+       homeSections.includes('data-home-visit-paw-trail') && homeSections.includes('data-home-visit-interest-cta') && homeSections.includes('<FormDialog open={visitOpen}') && homeSections.includes('<LeadStepForm questionInHeading compact sharedVisit trackingSource={source}') && !homeSections.includes('<LongForm') &&
        englishVisitRoute.includes('<DaycareIntro language="en" />\n      <HomeEnrollment language="en" />') &&
        englishVisitRoute.includes('<About language="en" homeLayout />\n      <HomeDaycareCare language="en" />\n      <HomeDaycareDay language="en" />'),
-       "Localised explanation, one two-part enrollment block and separate care/day; no added form");
+       "Localised explanation, one two-part enrollment block with one contextual short enquiry, and separate care/day");
 
 assert(!info.includes('data-first-visit-inline-cta') &&
        !first.slice(0, first.indexOf('export function FirstVisitInlineForm')).includes('<FirstVisitInlineForm') &&
@@ -136,7 +136,7 @@ assert(reviewHomepage.includes('<ReviewReasons variant="home" withVideo showCta=
 assert(reviewHomepage.includes('<Pricing interestMode homeLayout />') && pricing.includes('data-home-pricing-columns') && pricing.includes('grid-cols-2'), "Homepage pricing must preserve two columns including narrow phones");
 assert(info.includes('flex-nowrap items-center') && info.includes('sm:gap-2') && info.includes('Odvoz / vyzdvihnutie: 5 € / jazda'), "Taxi note must stay one-line and preserve 5 euro fare");
 assert(info.includes('!text-[clamp(10px,2.75vw,14px)] !leading-tight whitespace-nowrap'), "Homepage inquiry CTA must stay one line on narrow phones");
-assert(pricing.includes("Prihláška do škôlky") && pricing.includes("<LongForm />") && pricing.includes("<FormDialog") && pricing.includes('interestMode ? <LeadStepForm questionInHeading trackingSource="home_pricing_interest_20261028" />'), "Pricing must preserve canonical full-form mode and approved homepage short enquiry");
+assert(pricing.includes("Prihláška do škôlky") && pricing.includes("<LongForm />") && pricing.includes("<FormDialog") && pricing.includes('interestMode ? <LeadStepForm questionInHeading trackingSource="home_pricing_interest_20261028" />') && pricing.includes('data-home-pricing-application-cta') && pricing.includes('<LongForm language={language} onSent={() => setApplicationSent(true)} />'), "Pricing must preserve canonical full application for HOME and the legacy standalone pricing mode");
 assert(!pricing.includes('href="#kontakt"'), "Pricing CTA must not misroute to generic contact");
 assert(css.includes("margin-inline-start: 4px") && css.includes("margin-inline: 2px"), "Active dock and orange CTA must not touch");
 assert(forms.includes("typ: \"prihlaska\"") && forms.includes("typ: \"informacie\""), "Preserve distinct lead and application types");

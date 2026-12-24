@@ -1,5 +1,10 @@
 import { VISIT_SAFETY } from "@/content/visit-safety";
-import { BookOpen } from "lucide-react";
+import { useState, useRef } from "react";
+import { FormDialog } from "./FormDialog";
+import { FIRST_VISIT_HEADING, FIRST_VISIT_SUBHEADING, LeadStepForm } from "./LeadStepForm";
+import { EnglishInquiryForm } from "./EnglishInquiryForm";
+import { trackMarketingInteraction } from "@/lib/analytics";
+import { BookOpen, ArrowRight } from "lucide-react";
 import { ChvostikovoPaw } from "./ChvostikovoPaw";
 import { DaycareCheck } from "./DaycareCheck";
 import { FirstVisitPhoto } from "./FirstVisitPhoto";
@@ -100,6 +105,15 @@ const carePhotos = [
 export function HomeEnrollment({ language = "sk" }: { language?: Language }) {
   const t = copy[language];
   const english = language === "en";
+  const [visitOpen, setVisitOpen] = useState(false);
+  const visitTrigger = useRef<HTMLButtonElement>(null);
+  const source = english ? "en_visit_details_interest" : "home_visit_details_interest";
+  const visitLabel = english ? "Arrange an introductory visit" : "Dohodnúť úvodnú návštevu";
+  const openVisit = () => {
+    trackMarketingInteraction("inquiry_cta", source, visitLabel);
+    void trackCookielessInteraction("inquiry_cta", source, language);
+    setVisitOpen(true);
+  };
   return <section id={english ? "en-first-visit" : "prva-navsteva"} data-home-enrollment data-home-sk={!english || undefined} aria-labelledby="home-enrollment-heading" className="relative scroll-mt-24 overflow-hidden bg-[#91406b] py-10 text-white sm:py-14">
     <SectionAmbientPaws tone="dark" />
     <div className="relative z-10 mx-auto max-w-6xl px-4">
@@ -121,15 +135,19 @@ export function HomeEnrollment({ language = "sk" }: { language?: Language }) {
       <div id={english ? "en-introductory-visit" : "priebeh-uvodnej-navstevy"} data-home-visit-details className={english ? "scroll-mt-24" : "mt-8 scroll-mt-24 sm:mt-10"}>
         <h2 className="font-display text-center text-3xl font-bold sm:text-4xl">{english ? t.visit : <>Ako prebieha <span data-home-visit-accent>úvodná návšteva</span> v psej škôlke?</>}</h2>
         <ol className="home-enrollment-grid home-enrollment-visit mt-5">
-          {t.visitSteps.flatMap(([heading, body], i) => [
+          {t.visitSteps.map(([heading, body], i) => (
             <li key={heading} data-home-visit-stage={i + 1}>
               <h3>{english && <span aria-hidden="true">0{i + 1}</span>}{heading}</h3><p>{body}</p>
-            </li>,
-            ...(i === 1 ? [<li key="safety" data-home-visit-safety className="visit-safety-note"><p><strong>{english ? "Safety at daycare." : "Bezpečnosť v škôlke."}</strong>{" "}{t.visitSafety}</p></li>] : []),
-          ])}
+            </li>
+          ))}
+          <li data-home-visit-safety className="visit-safety-note"><p><strong>{english ? "Safety at daycare." : "Bezpečnosť v škôlke."}</strong>{" "}{t.visitSafety}</p></li>
         </ol>
+        <div className="mt-5 text-center"><button ref={visitTrigger} type="button" className="home-section-cta" data-home-visit-interest-cta onClick={openVisit}>{visitLabel}<ArrowRight size={19} aria-hidden="true" /></button></div>
       </div>
     </div>
+    <FormDialog open={visitOpen} onOpenChange={setVisitOpen} returnFocusRef={visitTrigger} title={english ? "What are you looking for for your dog?" : FIRST_VISIT_HEADING} subtitle={english ? "Fill in a short, no-obligation enquiry. We will be in touch." : FIRST_VISIT_SUBHEADING}>
+      {english ? <EnglishInquiryForm questionInHeading compact trackingSource={source} /> : <LeadStepForm questionInHeading compact sharedVisit trackingSource={source} />}
+    </FormDialog>
   </section>;
 }
 

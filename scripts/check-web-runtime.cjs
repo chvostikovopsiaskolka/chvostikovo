@@ -1475,7 +1475,7 @@ async function assertFirstVisitJourney(browser, engine) {
               (en || (
                 [...intro.querySelectorAll('[data-home-daycare-explanation] > p')].map(e=>e.textContent.trim()).join(' ')==='Je to denné stráženie psíkov v kolektíve pod celodenným dohľadom. V Chvostíkove vítame stredné a veľké psy vrátane šteniatok, ktoré si chcú užiť deň s kamošmi bez rodičov. Ráno psíka privediete, popoludní si ho vyzdvihnete. Na rozdiel od psieho hotela u nás psíkovia neprespávajú. Škôlka môže pomôcť, keď psík potrebuje počas vašej neprítomnosti spoločnosť.' &&
                 [...intro.querySelectorAll('[data-home-daycare-explanation] strong')].map(e=>e.textContent).join('|')==='denné stráženie psíkov v kolektíve pod celodenným dohľadom|stredné a veľké psy vrátane šteniatok|u nás psíkovia neprespávajú')),
-            steps:rounds.length===3&&rounds.every(r=>!!r.querySelector('p strong'))&&rounds[1].nextElementSibling?.matches('[data-home-visit-safety]')&&rounds[1].nextElementSibling?.nextElementSibling===rounds[2]&&/agres|aggress/.test(rounds[1].nextElementSibling.textContent)&&
+            steps:rounds.length===3&&rounds.every(r=>!!r.querySelector('p strong'))&&rounds[1].nextElementSibling===rounds[2]&&rounds[2].nextElementSibling?.matches('[data-home-visit-safety]')&&/agres|aggress/.test(rounds[2].nextElementSibling.textContent)&&rounds.every(r=>{const style=getComputedStyle(r);return style.borderTopWidth==='0px'&&style.backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(r.querySelector('h3')).borderBottomWidth==='1px'})&&details.querySelectorAll('[data-home-visit-interest-cta]').length===1&&details.querySelector('[data-home-visit-interest-cta]').getBoundingClientRect().top>=rounds[2].nextElementSibling.getBoundingClientRect().bottom&&
               (en?enrollment.querySelector('[data-home-visit-paw-trail]').querySelectorAll('svg').length===8:
               !enrollment.querySelector('[data-home-visit-paw-trail], [data-first-visit-number], .home-enrollment-visit h3 [aria-hidden]')&&
               getComputedStyle(details.querySelector('[data-home-visit-accent]')).color==='rgb(255, 198, 108)')&&
@@ -1638,12 +1638,13 @@ async function assertFirstVisitJourney(browser, engine) {
           const taxi=grid.nextElementSibling,image=taxi?.querySelector('img');
           const boxes=cards.map(card=>card.getBoundingClientRect());
           const ctas=cards.map(card=>card.querySelector('[data-daycare-price-cta]'));
+          const singleApplication=grid.hasAttribute('data-home-single-application'), application=grid.parentElement.querySelector('[data-home-pricing-application-cta]');
           const style=el=>getComputedStyle(el);
           const isEn=document.documentElement.lang==='en';
           return {equal:boxes.length===2&&Math.abs(boxes[0].bottom-boxes[1].bottom)<2&&boxes[0].right<=boxes[1].left,
             benefits:cards.every(card=>card.querySelector('li:nth-child(2) strong')?.textContent===(isEn?'A family environment':'Rodinné prostredie')&&card.querySelectorAll('[data-price-app-booking]').length===(card.dataset.plan==='pass'?1:0)&&[...card.querySelectorAll('li')].every(li=>li.querySelector('strong'))),
-            neutralCta:ctas.every(c=>c&&!c.matches(':hover,:active')),
-            sameCta:ctas.length===2&&ctas.every(c=>c.clientHeight>=42&&style(c).backgroundColor===style(ctas[0]).backgroundColor&&c.scrollWidth<=c.clientWidth+1&&(()=>{const arrow=c.querySelector('.daycare-price-cta-arrow'),r=arrow.getBoundingClientRect();return style(arrow).backgroundColor==='rgb(184, 46, 127)'&&style(arrow).borderRadius==='50%'&&Math.abs(r.width-r.height)<2;})()),
+            neutralCta:singleApplication?!!application&&!application.matches(':hover,:active'):ctas.every(c=>c&&!c.matches(':hover,:active')),
+            sameCta:singleApplication?ctas.every(c=>!c)&&!!application&&application.getBoundingClientRect().height>=44&&application.scrollWidth<=application.clientWidth+1&&application.getBoundingClientRect().top>=taxi.getBoundingClientRect().bottom:ctas.length===2&&ctas.every(c=>c.clientHeight>=42&&style(c).backgroundColor===style(ctas[0]).backgroundColor&&c.scrollWidth<=c.clientWidth+1&&(()=>{const arrow=c.querySelector('.daycare-price-cta-arrow'),r=arrow.getBoundingClientRect();return style(arrow).backgroundColor==='rgb(184, 46, 127)'&&style(arrow).borderRadius==='50%'&&Math.abs(r.width-r.height)<2;})()),
             passTotal:(()=>{
               const pass=cards.find(card=>card.dataset.plan==='pass'), badge=pass?.querySelector('.daycare-price-total'),
                 title=pass?.querySelector('h3'),amount=pass?.querySelector('.daycare-price-amount'),
@@ -1711,7 +1712,7 @@ async function assertFirstVisitJourney(browser, engine) {
           if(await primary.getAttribute('data-cta-touch-pressed')!==null)throw Error('Mobile CTA did not reset after cancelling the animated press');
         }
         if(width===1440){
-          const priceCta='.daycare-price-grid [data-daycare-price-cta="single"]';
+          const priceCta=paid?'.daycare-price-grid [data-daycare-price-cta="single"]':'[data-home-pricing-application-cta]';
           const controls=[priceCta];
           for (const selector of controls) {
             const cta=page.locator(selector).first();
@@ -1753,20 +1754,25 @@ async function assertFirstVisitJourney(browser, engine) {
         });
         if(typography.editorial<3||typography.wrong.length)
           throw Error('Display font only on editorial headings '+route+' '+JSON.stringify(typography));
-        for(const plan of ['single','pass']){
-          const control=cards.locator('[data-daycare-price-cta="'+plan+'"]');
-          await activateFixtureControl(control);
-          if(paid){
+        if(paid){
+          for(const plan of ['single','pass']){
+            const control=cards.locator('[data-daycare-price-cta="'+plan+'"]');
+            await activateFixtureControl(control);
             await page.waitForFunction(()=>location.hash==='#aria-hero-form'&&document.activeElement?.id==='aria-hero-form');
             if(await page.getByRole('dialog').count()||await page.locator('main [data-lead-step-form]').count()!==1)throw Error('Paid pricing must use the single inline form '+plan);
-            continue;
           }
+        } else {
           const enquiry=page.locator('[data-form-dialog="simple-v300"]');
-          await enquiry.waitFor({state:'visible'});
-          if(await enquiry.locator('form').count()!==1 || await enquiry.locator('[data-long-form]').count())
-            throw Error('Price CTA must open the short enquiry, not the application '+route+' '+plan);
-          await enquiry.getByRole('button',{name:'Close',exact:true}).click();
-          await enquiry.waitFor({state:'hidden'});
+          for(const [selector,application] of [['[data-home-visit-interest-cta]',false],['[data-home-pricing-application-cta]',true]]){
+            const control=page.locator(selector);
+            await activateFixtureControl(control);
+            await enquiry.waitFor({state:'visible'});
+            if(await enquiry.locator('form').count()!==1 || (await enquiry.locator('[data-application-form]').count()===1)!==application)
+              throw Error('HOME contextual action must open its intended native form '+route+' '+selector);
+            await enquiry.getByRole('button',{name:'Close',exact:true}).click();
+            await enquiry.waitFor({state:'hidden'});
+            if(!await control.evaluate(el=>document.activeElement===el))throw Error('HOME contextual action must restore focus '+route+' '+selector);
+          }
         }
       }
       await page.goto(new URL(route+'#'+targetId,base).href,{waitUntil:'domcontentloaded'});
@@ -7473,8 +7479,9 @@ async function assertReviewCandidate(browser,engine){
                     firstVisitUsesOneFreeStatement:!document.querySelector('#prva-navsteva [data-home-free-visit]')&&document.querySelector('#prva-navsteva [data-first-visit-step="2"]').querySelector('p > strong:last-child')?.textContent==='Úvodná návšteva je bezplatná.',
                     decorativePawsClearHeading:(()=>{const title=document.querySelector('#preco-chvostikovo h2').getBoundingClientRect();const layer=document.querySelector('#preco-chvostikovo [data-review-reasons-paws]');return !!layer?.closest('[data-schoolmates-frame]')&&layer.getBoundingClientRect().top>=title.bottom;})(),
                     pricing:cards.length===2 && Math.abs(cards[0].top-cards[1].top)<2 && Math.abs(cards[0].bottom-cards[1].bottom)<2 && cards[1].left>=cards[0].right+7 &&
-                      [...document.querySelectorAll('#cennik [data-daycare-price-cta]')].length===2 &&
-                      [...document.querySelectorAll('#cennik [data-daycare-price-cta]')].every(e=>e.getBoundingClientRect().height>=44) &&
+                      !document.querySelector('#cennik [data-daycare-price-cta]') &&
+                      document.querySelectorAll('#cennik [data-home-pricing-application-cta]').length===1 &&
+                      document.querySelector('#cennik [data-home-pricing-application-cta]').getBoundingClientRect().height>=44 &&
                       !!document.querySelector('#cennik [data-home-price-card="pass"] [data-pass-app-benefit]'),
                     pricingAmounts:(()=>{const pass=document.querySelector('[data-home-price-card="pass"]'),single=document.querySelector('[data-home-price-card="single"]');
                       const value=pass.querySelector('[data-home-price]'),sv=single.querySelector('[data-home-price]'),saving=pass.querySelector('[data-home-best-value]');
