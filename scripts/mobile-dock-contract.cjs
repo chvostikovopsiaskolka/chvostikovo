@@ -383,9 +383,9 @@ assert(hero.includes('<Reviews variant="hero" language={language} manualPairs re
        read('src/routes/index.tsx').includes('<VisitDraftProvider><Hero /></VisitDraftProvider>') &&
        english.includes('{heroInquiryOpen && <section') &&
        !read('src/routes/index.tsx').includes('<Reviews variant="hero" />') &&
-       hero.includes('data-lead-form-intro tabIndex={-1} className="text-center text-xl text-forest') &&
+       hero.includes('<MontyContact placement="home-hero" focusHeading />') && !hero.includes('visitNote') &&
        hero.includes('function HomeHeroVisitPanel') &&
-       english.includes('data-lead-form-intro tabIndex={-1} className="font-display text-center') &&
+       english.includes('<MontyContact placement="home-hero" language="en" focusHeading />') && read('src/components/site/MontyContact.tsx').includes('data-lead-form-intro={focusHeading || undefined} tabIndex={focusHeading ? -1 : undefined}') &&
        read('src/components/site/AriaGuidedChat.tsx').includes('trackingSource={formPrefix + "_interest"} questionInHeading compact chatReceipt') &&
        paid.includes('<MontyContact placement="paid-hero" />') && !paid.includes('data-lead-form-intro className="sr-only"') &&
        paid.includes('data-paid-hero-inline') && paid.includes('data-paid-single-visit') && paid.includes('target.focus({ preventScroll: true })') &&

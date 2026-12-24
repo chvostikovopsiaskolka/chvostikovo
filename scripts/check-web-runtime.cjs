@@ -261,6 +261,7 @@ function modalDialogsOutsideNotice(page) {
 async function openHomeHeroMobile(page) {
   const entry = page.locator('#top [data-home-hero-interest-cta]');
   const panel = page.locator('#top #home-hero-interest');
+  if(await entry.locator('xpath=..').locator(':scope > p').count())throw Error('HOME Hero CTA must omit redundant free visit note');
   if(await entry.getAttribute('aria-expanded') !== 'false' || await panel.isVisible() ||
     !/^Dohodnite si úvodnú návštevu$/.test((await entry.innerText()).trim()) ||
     await entry.getAttribute('aria-controls') !== 'home-hero-interest') {
@@ -268,7 +269,8 @@ async function openHomeHeroMobile(page) {
   }
   await activateFixtureControl(entry);
   await panel.locator('[data-lead-step-form]').waitFor({state:'visible',timeout:5000});
-  await page.waitForFunction(() => document.activeElement?.matches('#home-hero-interest [data-lead-form-intro][tabindex="-1"]'));
+  await page.waitForFunction(() => document.activeElement?.matches('#home-hero-interest [data-monty-contact="home-hero"] [data-lead-form-intro][tabindex="-1"]'));
+  if(await panel.locator('[data-monty-contact="home-hero"]').count()!==1 || await panel.locator('[data-lead-step-form]').count()!==1 || await panel.locator('[data-lead-form-shell] [data-lead-form-intro]').count())throw Error('Revealed HOME enquiry must reuse one Monty bubble and one plain form');
   const visibleForms=await page.locator('#top [data-lead-step-form]:visible').count();
   const unexpectedDialogs=await modalDialogsOutsideNotice(page).count();
   if(await entry.getAttribute('aria-expanded')!=='true' || visibleForms!==1 || unexpectedDialogs || await page.locator('[data-form-dialog]').count())
@@ -1467,8 +1469,10 @@ async function assertFirstVisitJourney(browser, engine) {
           return {intro:intro.nextElementSibling===enrollment&&intro.querySelector('img').getBoundingClientRect().bottom<=intro.querySelector('h2').getBoundingClientRect().top+1&&
               intro.querySelector('[data-home-daycare-explanation]')&&!/4 mesiacov|four months|Kde nechať/.test(intro.textContent)&&
               intro.querySelector('h2').textContent===(en?'What is dog daycare?':'Čo je psia škôlka?')&&
-              (en || (intro.querySelectorAll('p').length===1 &&
-                intro.querySelector('[data-home-daycare-explanation]').textContent.trim()==='Je to denné stráženie psíkov v kolektíve pod celodenným dohľadom. V Chvostíkove vítame stredné a veľké psy vrátane šteniatok, ktoré si chcú užiť deň s kamošmi bez rodičov. Ráno psíka privediete, popoludní si ho vyzdvihnete. Na rozdiel od psieho hotela u nás psíkovia neprespávajú. Škôlka môže pomôcť, keď psík potrebuje počas vašej neprítomnosti spoločnosť.' &&
+              intro.querySelectorAll('[data-home-daycare-explanation] > p').length===2 &&
+              intro.querySelector('[data-home-daycare-explanation] > p:nth-of-type(2)').textContent.startsWith(en?'Drop your dog off in the morning':'Ráno psíka privediete') &&
+              (en || (
+                [...intro.querySelectorAll('[data-home-daycare-explanation] > p')].map(e=>e.textContent.trim()).join(' ')==='Je to denné stráženie psíkov v kolektíve pod celodenným dohľadom. V Chvostíkove vítame stredné a veľké psy vrátane šteniatok, ktoré si chcú užiť deň s kamošmi bez rodičov. Ráno psíka privediete, popoludní si ho vyzdvihnete. Na rozdiel od psieho hotela u nás psíkovia neprespávajú. Škôlka môže pomôcť, keď psík potrebuje počas vašej neprítomnosti spoločnosť.' &&
                 [...intro.querySelectorAll('[data-home-daycare-explanation] strong')].map(e=>e.textContent).join('|')==='denné stráženie psíkov v kolektíve pod celodenným dohľadom|stredné a veľké psy vrátane šteniatok|u nás psíkovia neprespávajú')),
             steps:rounds.length===3&&rounds.every(r=>!!r.querySelector('p strong'))&&rounds[1].nextElementSibling?.matches('[data-home-visit-safety]')&&rounds[1].nextElementSibling?.nextElementSibling===rounds[2]&&/agres|aggress/.test(rounds[1].nextElementSibling.textContent)&&
               (en?enrollment.querySelector('[data-home-visit-paw-trail]').querySelectorAll('svg').length===8:
@@ -4148,9 +4152,10 @@ async function assertLeadAcceptance(browser, engine) {
       if(route==='/')await openHomeHeroMobile(page);
       else await activateFixtureControl(entry);
       await page.locator('#home-hero-interest [data-lead-step-form]').waitFor({state:'visible'});
+      if(await entry.locator('xpath=..').locator(':scope > p').count() || await page.locator('#home-hero-interest [data-monty-contact="home-hero"]').count()!==1 || await page.locator('#home-hero-interest [data-lead-step-form]').count()!==1)throw Error('HOME mobile must reveal one Monty form without redundant CTA copy '+route);
       await page.setViewportSize({width:1440,height:900});
       if(route==='/'){await assertHomeHeroDesktop(page);const visit=await openHomeDesktopVisit(page);await closeHomeDesktopVisit(page,visit);}
-      else await hero.locator('#home-hero-inline-form [data-lead-step-form]').waitFor({state:'visible'});
+      else {await hero.locator('#home-hero-inline-form [data-lead-step-form]').waitFor({state:'visible'});if(await hero.locator('#home-hero-inline-form [data-monty-contact="home-hero"] [data-monty-visit-title]').textContent()!=='Free introductory visit')throw Error('English desktop enquiry must reuse localized Monty');}
       if(!await hero.locator('#'+reviewId).isVisible()||await page.locator('#home-hero-interest').isVisible())throw Error('HOME desktop layout not restored');
       console.log('PASS '+engine+' restored HOME '+route+' mobile + desktop');
     }finally{await context.close();}
@@ -7607,7 +7612,7 @@ async function assertReviewCandidate(browser,engine){
                       return el.classList.contains('form-liquid-surface') &&
                         style.backdropFilter.includes('blur') &&
                         style.backgroundColor === 'rgba(255, 252, 248, 0.94)' &&
-                        style.borderTopColor==='rgba(0, 0, 0, 0)' && getComputedStyle(el,'::after').backgroundImage.includes('rgb(186, 100, 142)')&&getComputedStyle(el,'::after').pointerEvents==='none' &&
+                        style.borderTopColor==='rgba(0, 0, 0, 0)' && style.boxShadow==='none' && getComputedStyle(el,'::after').backgroundImage.includes('rgb(186, 100, 142)')&&getComputedStyle(el,'::after').pointerEvents==='none' && ['top','right','bottom','left'].every(side=>getComputedStyle(el,'::after').getPropertyValue(side)==='0px') && getComputedStyle(el,'::after').paddingTop==='0px' &&
                         links.length===1 && monty?.contains(links[0]) && !el.contains(links[0]) &&
                         [...links].every(link=>link.getAttribute('href')==='tel:+421951069395'&&link.getBoundingClientRect().height>=44);
                     })(),
