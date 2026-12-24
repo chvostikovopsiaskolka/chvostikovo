@@ -7317,3 +7317,6 @@ html[data-bella-redesign] .passport-vaccine-cta[data-proof-pointer-return]:focus
 #customerPassportV500 #passportVet .vet-opening-hours p,#customerPassportV500 #passportVet .vet-opening-hours small{margin:0;font:inherit}
 #customerPassportV500 #passportVet .vet-opening-hours small{font-size:11px;opacity:.85}
 #bellaVetDialog #vetSearch::-webkit-search-cancel-button{filter:grayscale(1);opacity:.7}
+
+/* Only menu footer branding; original copyright and version stay intact. */
+.customer-design #menuSettingsGroup .customer-menu-wordmark-v582,.customer-design .booking-dock-footer .customer-menu-wordmark-v582{display:block;width:123px;max-width:60%;height:auto;object-fit:contain;margin:9px auto 4px;filter:none}
