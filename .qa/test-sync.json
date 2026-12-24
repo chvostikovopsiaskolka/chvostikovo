@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "b97b3c454a9f395a7149369854d0fac7d64e32e0",
-  "fingerprint": "3bbb647a6d246f7a8588d1fdb1ac32f47e351dfd31fb4e9435b083c142785a53",
+  "fingerprint": "e8f098aae90e3c3d622ad523acd3cbf7be3f567e33cf87ad14a9a74158e47310",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared authentication surface, locale presentation and signed-in scoped menu: full fail-closed regression and release contract mandatory. Login visual global only; exact Bella menu footer scope; no gradebook or vet activation.",
+  "scopeEvidence": "Shared authentication surface, locale presentation and signed-in scoped menu: full fail-closed regression and release contract mandatory. Login visual global only; exact Bella menu footer and social links scope; no gradebook or vet activation.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -282,7 +282,7 @@
     },
     {
       "path": "tests/customer-login-cutout-preview.cjs",
-      "digest": "90938507285948c16a57e7089e5df3c6761cf6e9f7d0f2dfc11a78de08518634",
+      "digest": "e8f25f39c8b86b5c2c94c1a1cd54551dfd8b8233817f8ebb458c3e0ddb91aad7",
       "status": "updated",
       "evidence": "Approved visual expectations updated or new focused isolated synthetic fixture; prior behavioral and security assertions retained.",
       "approvedContract": "Marek approved global login visuals and Bella-only signed-in menu wordmark Sentinel_34a42a547fd48191be72e9e386baa691. No authentication, registration, booking, database or production feature activation logic changed.",
@@ -291,7 +291,7 @@
         {
           "scenario": "Approved global login and Bella-only colored menu footer",
           "before": "No precise scope proof fixture for footer or native dropdown.",
-          "after": "Actual login visual, equal 76px width both selections, 44px hit areas, locale and remember toggles; ordinary account denied, name-only fallback denied, exact hashed account and server dog id eligible, dog/account/logout clears logo."
+          "after": "Actual login visual, equal 76px width both selections, 44px hit areas, locale and remember toggles; ordinary account denied, name-only fallback denied, exact hashed account and server dog id eligible, dog/account/logout clears logo and social links. Original destinations intact, localized labels and 44px social targets; ordinary and name fallback unchanged."
         }
       ],
       "retained": [
