@@ -3574,7 +3574,7 @@ async function assertHomeAria(browser,engine){
           const inset=chip.left-shell.left;
           return inset>0&&Math.abs(chip.top-shell.top-inset)<.6&&Math.abs(shell.bottom-chip.bottom-inset)<.6&&
             Math.abs(parseFloat(outer.borderTopLeftRadius)-parseFloat(inner.borderTopLeftRadius)-inset)<.6&&chip.height>=44&&
-            inner.backgroundColor==='rgb(255, 164, 20)';
+            inner.backgroundColor==='rgb(184, 46, 127)'&&inner.color==='rgb(255, 255, 255)';
         });
         if(!concentric)throw Error('HOME active dock end does not match the bar corners '+language+' '+width);
         const box=await prompt.boundingBox();
