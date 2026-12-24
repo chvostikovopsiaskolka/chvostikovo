@@ -9,6 +9,7 @@ const INTERACTION_EVENTS = new Set([
   "nav_click",
   "explore_daycare",
   "inquiry_cta",
+  "form_view",
   "form_start",
   "form_attempt",
   "form_submit",
@@ -20,6 +21,12 @@ const INTERACTION_EVENTS = new Set([
   "success_conditions_click",
   "success_pricing_click",
   "aria_chat_event",
+]);
+
+const PUBLIC_FORM_VIEW_PATHS = new Set([
+  "/", "/psia-skolka-kosice/", "/psia-skolka-pre-steniatka/",
+  "/strazenie-psov-kosice/", "/caste-otazky/", "/en/dog-daycare-kosice/",
+  "/en/puppy-daycare-kosice/",
 ]);
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") || "";
@@ -386,6 +393,16 @@ Deno.serve(async (req: Request) => {
         return response(origin, 201, { ok: true });
       }
 
+      // Direct consented public form view: a route-level observation, never an
+      // ad conversion or Aria event. Reject all uncontrolled attribution/PII fields.
+      if (eventName === "form_view" && (
+        origin === "https://chvostikovopsiaskolka.github.io" ||
+        input.event_source !== "public_form_view" ||
+        !PUBLIC_FORM_VIEW_PATHS.has(path) ||
+        input.language !== (path.startsWith("/en/") ? "en" : "sk") ||
+        Object.keys(input).some(key => !["path", "language", "event_name", "event_source"].includes(key))
+      )) return response(origin, 400, { ok: false, error: "invalid_form_view" });
+
       // Fine-grained analytics only permits predetermined field identifiers.
       if (FORM_PROGRESS_EVENTS.has(eventName)) {
         const source = text(input.event_source, 200) || "";
@@ -399,7 +416,10 @@ Deno.serve(async (req: Request) => {
         return response(origin, 400, { ok: false, error: "invalid_meta_click_hash" });
       }
 
-      const interactionPayload = {
+      const interactionPayload = eventName === "form_view" ? {
+        path, language, source_channel: "unknown", has_fbclid: false,
+        event_name: "form_view", event_source: "public_form_view",
+      } : {
         ...sharedPayload,
         event_name: eventName,
         event_source: text(input.event_source, 200),

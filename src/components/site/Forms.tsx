@@ -1,6 +1,6 @@
 import { currentSourceRef } from "@/lib/tracking-sanitization";
 import { HOME_FAQ_CONTACT_SOURCE, type PuppyCheckInput } from "@/lib/inquiry";
-import { useFormProgress } from "@/lib/form-progress";
+import { useFormProgress, usePublicFormView } from "@/lib/form-progress";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Check } from "lucide-react";
 import { submitInquiry } from "@/lib/submit-inquiry";
@@ -53,6 +53,7 @@ export function ShortForm({
   const [error, setError] = useState<string | null>(null);
   const formStarted = useRef(false);
   const progress = useFormProgress(trackingSource || "informational_form");
+  const viewRef = usePublicFormView(trackingSource || "", "sk", Boolean(trackingSource) && !showChatDogFields && !showQuestionField);
   const shouldTrackForm = Boolean(trackingSource);
   const isTrackedLanding =
     trackingSource?.startsWith("lead_landing_") === true ||
@@ -173,7 +174,7 @@ export function ShortForm({
   }
 
   return (
-    <form onSubmit={onSubmit} onInputCapture={progress.onInputCapture} onBlurCapture={progress.onBlurCapture} onInvalidCapture={progress.onInvalidCapture} onChangeCapture={(e) => { onFormChange(); progress.onChangeCapture(e); }} className="space-y-3 text-left sm:space-y-3.5">
+    <form ref={viewRef} onSubmit={onSubmit} onInputCapture={progress.onInputCapture} onBlurCapture={progress.onBlurCapture} onInvalidCapture={progress.onInvalidCapture} onChangeCapture={(e) => { onFormChange(); progress.onChangeCapture(e); }} className="space-y-3 text-left sm:space-y-3.5">
       <InquiryDogFields idPrefix={`s-${formId}`} />
       {showChatDogFields && (
         <>
@@ -445,6 +446,7 @@ export function LongForm({ onSent, collapsible = false, onExpand, language = "sk
   const formStarted = useRef(false);
   const trackingSource = "application_form";
   const progress = useFormProgress(trackingSource, language);
+  const viewRef = usePublicFormView(trackingSource, language);
 
   function onFormChange() {
     if (formStarted.current) return;
@@ -689,7 +691,7 @@ export function LongForm({ onSent, collapsible = false, onExpand, language = "sk
   );
 
   return (
-    <form noValidate data-application-form data-application-step={step} onSubmit={onSubmit} onInputCapture={progress.onInputCapture} onBlurCapture={progress.onBlurCapture} onInvalidCapture={progress.onInvalidCapture} onChangeCapture={(e) => { onFormChange(); progress.onChangeCapture(e); }} className="@container min-w-0 space-y-3 text-left sm:space-y-3.5">
+    <form ref={viewRef} noValidate data-application-form data-application-step={step} onSubmit={onSubmit} onInputCapture={progress.onInputCapture} onBlurCapture={progress.onBlurCapture} onInvalidCapture={progress.onInvalidCapture} onChangeCapture={(e) => { onFormChange(); progress.onChangeCapture(e); }} className="@container min-w-0 space-y-3 text-left sm:space-y-3.5">
       <div id={`l-${formId}-details`} className="min-w-0 space-y-3.5">
         <div className="space-y-1.5">
           <div className="flex items-center justify-between text-xs font-semibold text-forest/75">

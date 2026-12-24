@@ -271,6 +271,42 @@ export async function trackCookielessInteraction(
 }
 
 
+// Consent-only, direct public form views. Separate from Aria chat and from
+// ad attribution. Reuse the same event table; send only route and language.
+const PUBLIC_FORM_VIEW_PATHS = new Set([
+  "/", "/psia-skolka-kosice/", "/psia-skolka-pre-steniatka/",
+  "/strazenie-psov-kosice/", "/caste-otazky/", "/en/dog-daycare-kosice/",
+  "/en/puppy-daycare-kosice/",
+]);
+const formViewPageMemory = new Set<string>();
+export function isVisiblePublicForm(target: HTMLElement) {
+  if (typeof window === "undefined" || document.visibilityState === "hidden" ||
+      !target.isConnected || target.closest('[hidden],[inert],[aria-hidden="true"]')) return false;
+  const r = target.getBoundingClientRect();
+  const style = window.getComputedStyle(target);
+  return Boolean(r.width && r.height && r.bottom > 0 && r.right > 0 &&
+    r.top < window.innerHeight && r.left < window.innerWidth &&
+    style.visibility !== "hidden" && style.display !== "none");
+}
+export async function trackPublicFormView(source: string, language: "sk" | "en" = "sk") {
+  if (typeof window === "undefined" || !hasAnalyticsConsent() || !source ||
+      /^(?:home_sk_aria_chat_|lead_landing_aria_chat_|aria_preview)/.test(source)) return;
+  const url = new URL(window.location.href);
+  if (url.searchParams.get("aria_qa") === "1" || /^(qa|test|demo)$/i.test(url.searchParams.get("utm_source") || "")) return;
+  const path = url.pathname.endsWith("/") ? url.pathname : url.pathname + "/";
+  if (!PUBLIC_FORM_VIEW_PATHS.has(path) || (path.startsWith("/en/") !== (language === "en"))) return;
+  const key = "chvostikovo:interaction:session:" + path + ":form_view:any_form";
+  if (formViewPageMemory.has(key) || !claimSessionGuard(key)) return;
+  formViewPageMemory.add(key);
+  try {
+    const result = await fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true,
+      body: JSON.stringify({ path, language, event_name: "form_view", event_source: "public_form_view" }) });
+    if (result.ok) return;
+  } catch { /* optional analytics, never block a form */ }
+  formViewPageMemory.delete(key);
+  releaseSessionGuard(key);
+}
+
 // FAQ opens reuse the established event family, without URL fragments, query,
 // identity, click IDs, labels, or a duplicate landing recovery call.
 export async function trackPublicFaqOpen(surface: "home" | "lead" | "puppy", question: number | string, language: "sk" | "en") {

@@ -1,6 +1,6 @@
-import { useEffect, useRef, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { hasAnalyticsConsent } from "./consent";
-import { trackCookielessInteraction, type CookielessInteractionName } from "./cookieless-interactions";
+import { trackCookielessInteraction, trackPublicFormView, isVisiblePublicForm, type CookielessInteractionName } from "./cookieless-interactions";
 
 // Only field identifiers. Never record values, text, phone numbers or keystrokes.
 export const FORM_PROGRESS_FIELDS = new Set([
@@ -20,6 +20,40 @@ function fieldFromEvent(event: FormEvent<HTMLFormElement>): InputField | null {
   if (!target || typeof target.name !== "string" || !FORM_PROGRESS_FIELDS.has(target.name)) return null;
   if (!["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return null;
   return target;
+}
+
+// For direct forms that do not already use the shared LeadStepForm observer.
+export function usePublicFormView(source: string, language: "sk" | "en" = "sk", enabled = true) {
+  const [target, setTarget] = useState<HTMLFormElement | null>(null);
+  const seen = useRef(false);
+  useEffect(() => {
+    if (!enabled || !target || seen.current) return;
+    const visible = () => {
+      if (!seen.current && safeConsent() && isVisiblePublicForm(target)) {
+        seen.current = true;
+        void trackPublicFormView(source, language);
+      }
+    };
+    const observer = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) visible();
+    }) : null;
+    observer?.observe(target);
+    if (!observer) {
+      window.addEventListener("scroll", visible, { passive: true });
+      window.addEventListener("resize", visible);
+    }
+    window.addEventListener("chvostikovo-consent-changed", visible);
+    document.addEventListener("visibilitychange", visible);
+    visible();
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("scroll", visible);
+      window.removeEventListener("resize", visible);
+      window.removeEventListener("chvostikovo-consent-changed", visible);
+      document.removeEventListener("visibilitychange", visible);
+    };
+  }, [target, source, language, enabled]);
+  return setTarget;
 }
 
 /** Opt-in, aggregate form diagnostics. Never used to validate or submit forms. */
