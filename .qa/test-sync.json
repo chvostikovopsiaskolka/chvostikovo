@@ -1,44 +1,82 @@
 {
   "version": 2,
-  "base": "e9fe67a06fd24c78219a849e13f89a4b3644474a",
-  "fingerprint": "f5541112cda75456078643da8cc8e2abe54df00e1d2071fae68247b8b16174a9",
+  "base": "e3c561dd33a55c3e0bfedbebd0e7fe6ff1c3a312",
+  "fingerprint": "e78ed574283c893cab07e6bfc4b869e50f2f68ab94c0022d030c04e22ac2f30d",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Public crawl navigation and sitemap freshness only. No UI, forms, routes, tracking, prices, app, or backend source changes. Existing full CI retained where dependency mapping cannot prove a narrower impact. SEO regression extends existing artifact assertions for public same-origin sitemap and anchor targets, unchanged old assertions.",
+  "scopeEvidence": "Shared visual CTA, navigation CSS and paid/home proof markup affect all public consumers. Preserve required full Chromium/WebKit, form security and attribution suite. Existing desktop hero inquiry entry is explicitly retired; the active sidebar inquiry is exercised instead, including focus recovery, native payload, consent and original sidebar source. No database or form API logic change. SEO artifact assertion recognizes the price in strong markup with the same qualifier; sitemap/llms unchanged.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "d54ae83de77f2b6e1f3ea9fe3abb98ea45cd90b7",
+    "snapshotSha": "b74a61bfdc1852306b8a0c6ecfa1b84156525970",
     "route": "SEO-AUDIT",
     "applied": [
       {
-        "reference": "SEO-AUDIT / URL HTML indexability verification",
-        "decision": "Use current public HTML, verified indexed canonical routes and observed anchors; no private paths, duplicate prices or paid pages."
+        "reference": "SEO-AUDIT / existing HTML and route verification",
+        "decision": "Use real existing review portraits and canonical public page content; preserve indexability and llms.txt / sitemap / external attribution."
       },
       {
-        "reference": "QA-SCOPE-01 / exact Git diff",
-        "decision": "Preserve existing runner assertions and add artifact-only SEO checks; mandatory full checks on unknown impact."
+        "reference": "QA-SCOPE-01 / exact Git diff and approved owner contract",
+        "decision": "Do not narrow shared visual changes to an unsafe route subset; update stale appearance assertions only, retain relevant current and historical conversion and privacy tests."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/mobile-dock-contract.cjs",
-      "digest": "8eda355f91dc6e5f9f04a361f2b78c3d2504551a948a0f9aa1e1391722abbcfe",
-      "status": "current",
-      "evidence": "No navigation component, CTA or layout source changes; mobile dock contract unchanged."
+      "digest": "2ca0da70ace2acb8fa79445a297368a68785027b9aa34877617a18d4b008921b",
+      "status": "updated",
+      "evidence": "Replace retired desktop hero button and duplicate rating/legacy learn-more appearance assertions with proof and retained native sidebar visit; preserve both forms and all route/link checks.",
+      "approvedContract": "Marek explicitly approved replacing desktop hero visit CTA with the social proof row; mobile photos/CTA and sidebar logic remain.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Home layout and desktop inquiry entry",
+          "before": "Desktop hero has its own form and learn-more CTA; shared review header includes duplicate count.",
+          "after": "Desktop has one proof row and existing sidebar form; mobile disclosure and both review decks retained."
+        }
+      ],
+      "retained": [
+        "Native routing, analytics interaction markers, forms, privacy/consent, locale, accessibility and navigation-order source assertions"
+      ]
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "5a4547877d0f84d2e2dd266933b08180310011e7c836edd3769e29434b790935",
       "status": "current",
-      "evidence": "Impact classification unchanged; full fallback retained for unrecognized public and test files."
+      "evidence": "No scope selector changes; tests retain full fallback for shared source/CSS and runtime fixture edits."
     },
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "b573599abffbea22cea5e50d8fd1603948fb2695b130d301b26124220b1cfe7b",
-      "status": "current",
-      "evidence": "No runtime route, view, form, navigation or analytics changes; retain Chromium and WebKit assertions without modifications."
+      "digest": "7de124adbe0d59b4b3197a32231ae0d7b00df599b5dadcea73d7dde1004ce296",
+      "status": "updated",
+      "evidence": "Review affected desktop home, paid hero proof cards/ratings, CTA paint and dock state. Keep geometry, responsive targets, exact lead payload and consent, focus, pricing, section order and form error scenarios.",
+      "approvedContract": "Approved Dec 24 visual design of proof, primary CTA and bottom/side navigation; unchanged form semantics, routes and tracking.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Desktop SK/EN home visible entry and inquiry submission",
+          "before": "Centered hero button and old modal required; old source hero_desktop_inline.",
+          "after": "Center proof, verify real sidebar action; preserve existing sidebar modal source home_bottom_nav_visit and EN inline source."
+        },
+        {
+          "scenario": "Paid and Home proof and cards",
+          "before": "Duplicated 100+ review heading and warm solid badges.",
+          "after": "Rating directly above original review deck, count once, three outlined contrast-tested fact cards and actual portraits before action."
+        },
+        {
+          "scenario": "Primary CTA and mobile navigation",
+          "before": "White CTA with filled pink arrow; orange glass dock active.",
+          "after": "Existing orange fill with contrast, simple arrow; white dock dark inactive and accessible pink active."
+        }
+      ],
+      "retained": [
+        "Same browser contexts and all critical existing form payload, correction, idempotency, privacy, navigation and accessibility regressions; no unrelated suite removed."
+      ],
+      "isolation": {
+        "strategy": "after-existing",
+        "evidence": "Existing fresh fixture contexts remain; desktop route uses the one actual visible sidebar button and closes the same modal before independent contact test. No duplicate event/state injection."
+      }
     }
   ]
 }

@@ -19,6 +19,7 @@ import reviewBora from "@/assets/review-bora.webp";
 import reviewBecky from "@/assets/review-becky.webp";
 import reviewEros from "@/assets/review-eros.webp";
 import reviewArsi from "@/assets/review-arsi.webp";
+import reviewKevin from "@/assets/review-kevin.webp";
 import { trackMarketingInteraction } from "@/lib/analytics";
 import { trackCookielessInteraction } from "@/lib/cookieless-interactions";
 import { SectionAmbientPaws } from "./SectionAmbientPaws";
@@ -795,7 +796,17 @@ export function ReviewReasons({
   );
 }
 
-export function Reviews({ reviews, variant = "default", language = "sk", manualPairs = false, reviewGroup, depthLower = false }: { reviews?: typeof REVIEWS; variant?: "default" | "hero" | "lead" | "after-pricing"; language?: "sk" | "en"; manualPairs?: boolean; reviewGroup?: "upper" | "lower"; depthLower?: boolean } = {}) {
+/** Existing authentic review portraits are reused as decorative social proof. */
+export function SchoolmatesProof({ language = "sk" }: { language?: "sk" | "en" }) {
+  return <div data-schoolmates-proof className="mx-auto flex w-fit max-w-full items-center justify-center gap-2 px-2 font-display font-bold text-[#763654] sm:gap-3">
+    <span aria-hidden="true" className="flex shrink-0 -space-x-2">
+      {[reviewMonty, reviewArsi, reviewKevin].map(src => <img key={src} src={src} alt="" width={36} height={36} decoding="async" className="size-8 rounded-full border-2 border-white object-cover sm:size-10" />)}
+    </span>
+    <span className="text-[clamp(13px,3.8vw,18px)] leading-tight">{language === "en" ? "100+ happy dogs" : "100+ spokojných psíkov"}</span>
+  </div>;
+}
+
+export function Reviews({ reviews, variant = "default", language = "sk", manualPairs = false, reviewGroup, depthLower = false, ratingOnly = false }: { reviews?: typeof REVIEWS; variant?: "default" | "hero" | "lead" | "after-pricing"; language?: "sk" | "en"; manualPairs?: boolean; reviewGroup?: "upper" | "lower"; depthLower?: boolean; ratingOnly?: boolean } = {}) {
   const pathname = useRouterState({ select: state => state.location.pathname.replace(/\/$/, "") || "/" });
   const editorialUpdates = EDITORIAL_REVIEW_PATHS.has(pathname);
   const t = (sk: string, en: string) => language === "en" ? en : sk;
@@ -826,7 +837,9 @@ export function Reviews({ reviews, variant = "default", language = "sk", manualP
     <section id={reviewGroup === "lower" ? t("recenzie-dalsie", "more-reviews") : t("recenzie", "reviews")} data-review-group={reviewGroup} className={"relative scroll-mt-24 " + (afterPricing ? "overflow-hidden bg-white pt-6 pb-8 sm:pt-10 sm:pb-10" : variant === "lead" ? "overflow-hidden bg-white pt-8 pb-6 sm:pt-12 sm:pb-9" : variant === "hero" ? "overflow-visible bg-transparent pt-1 pb-12 sm:pt-2 sm:pb-14" : "overflow-hidden bg-secondary/50 pt-3 pb-9 sm:pt-8 sm:pb-14")}>
       <SectionAmbientPaws />
       <div className="relative z-10 mx-auto max-w-6xl px-4 text-center">
-        {afterPricing ? (
+        {ratingOnly ? (
+          <div data-lead-review-heading={variant === "lead" || undefined}><h2 data-aria-review-proof className="mx-auto flex w-fit max-w-full items-center justify-center gap-2 font-display text-sm font-bold text-[#763654] sm:text-base"><span>{t("5 z 5 na Google", "5/5 on Google")}</span><span className="text-lg tracking-wide text-[#F5B301]" aria-hidden="true">★★★★★</span></h2></div>
+        ) : afterPricing ? (
           <div className="space-y-2">
             <h2 className="font-display text-xl font-bold leading-tight text-forest sm:text-3xl">{t("Čo hovoria ďalší majitelia psíkov", "What other dog owners say")}</h2>
             <p className="flex items-center justify-center gap-2 text-sm font-semibold text-forest sm:text-base"><span className="text-lg tracking-wide text-[#F5B301]" aria-hidden="true">★★★★★</span>{t("5 z 5 na Google", "5/5 on Google")}</p>

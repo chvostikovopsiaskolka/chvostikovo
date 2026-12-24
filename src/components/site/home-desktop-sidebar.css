@@ -45,8 +45,8 @@
   .chv-sidebar-visit {
     display: grid; place-items: center;
     flex: none; min-height: 44px; margin-block-end: 1px; padding: 8px; border: 0;
-    border-radius: 12px; color: #fff; background: rgb(85 32 63 / 70%);
-    box-shadow: 0 2px 0 rgb(85 32 63 / 83%), 0 3px 9px rgb(85 32 63 / 15%);
+    border-radius: 12px; color: #26322b; background: var(--coral, #ffa414);
+    box-shadow: none;
     font: 700 13px/1.2 var(--font-display); text-align: center;
   }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
