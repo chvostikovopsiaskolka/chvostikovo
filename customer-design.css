@@ -7354,3 +7354,33 @@ html[data-gradebook-pilot][data-bella-redesign].customer-design.booking-dock-v48
 html[data-gradebook-pilot][data-bella-redesign].customer-design.booking-dock-v485:not([data-bella-screen]):not([data-dock-screen]):not(.design-reservations-open) .bottom-nav:has(#navGradebook[aria-current=page]) #navBooking :is(span,svg,path,use){color:var(--bella-ink)!important}
 html[data-gradebook-pilot][data-bella-redesign].customer-design.booking-dock-v485 .bottom-nav #navGradebook[aria-current=page]{background:var(--bella-selection)!important;color:var(--bella-selection-text)!important;border-radius:12px!important}
 html[data-gradebook-pilot][data-bella-redesign].customer-design.booking-dock-v485 .bottom-nav #navGradebook[aria-current=page] :is(span,svg,path){color:var(--bella-selection-text)!important;fill:currentColor!important}
+/* Compact gradebook: clear mascot cutouts, expandable day and subject rows. */
+#gradebookTab .gradebook-overall-v1{margin:8px 0 0;gap:12px;padding-top:10px}
+#gradebookTab .gradebook-overall-v1 .gradebook-count-v1{position:relative;grid-template-columns:66px minmax(0,1fr);min-height:84px;gap:2px 6px;padding:8px 9px;border-radius:20px;overflow:visible}
+#gradebookTab .gradebook-overall-v1 .gradebook-count-pig{background:#f7e6ef}
+#gradebookTab .gradebook-overall-v1 .gradebook-count-bee{background:#fff0d6}
+#gradebookTab .gradebook-overall-v1 .gradebook-count-v1 img{width:72px;height:72px;transform:translate(-5px,-8px)}
+#gradebookTab .gradebook-overall-v1 .gradebook-count-v1 strong{font-size:clamp(23px,6.5vw,32px)}
+#gradebookTab .gradebook-overall-v1 .gradebook-count-v1 span{font-size:.77rem;line-height:1.13;font-weight:650}
+#gradebookTab .gradebook-card-v1:is(.gradebook-day-v2,.gradebook-subject-v2){padding:0 12px}
+#gradebookTab .gradebook-card-v1 summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:54px;padding:8px 0;cursor:pointer;font-size:.86rem}
+#gradebookTab .gradebook-card-v1 summary::-webkit-details-marker{display:none}
+#gradebookTab .gradebook-card-v1 summary:after{content:'';border-right:2px solid currentColor;border-bottom:2px solid currentColor;width:7px;height:7px;transform:rotate(45deg);flex:none;margin:0 3px 4px 0}
+#gradebookTab .gradebook-card-v1[open] summary:after{transform:rotate(225deg);margin:4px 3px 0 0}
+#gradebookTab .gradebook-day-count-v2{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+#gradebookTab .gradebook-mini-count-v2{display:flex;align-items:center;gap:2px;font-size:.8rem}
+#gradebookTab .gradebook-mark-icon-v1{width:28px;height:28px;object-fit:contain;flex:none}
+#gradebookTab .gradebook-mini-count-v2 .gradebook-mark-icon-v1{width:23px;height:23px}
+#gradebookTab .gradebook-note-count-v2{font-size:.67rem;color:#6b5368;white-space:nowrap}
+#gradebookTab .gradebook-expanded-v2{padding:0 0 12px;display:grid;gap:7px}
+#gradebookTab .gradebook-entry-row-v2{padding:0 0 5px;border-bottom:1px solid #e8dce6}
+#gradebookTab .gradebook-entry-row-v2:last-child{border-bottom:0}
+#gradebookTab .gradebook-subject-line-v1{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:28px}
+#gradebookTab .gradebook-history-v2{display:flex;gap:8px;overflow-x:auto;padding:3px 1px 5px;max-width:100%;scrollbar-width:thin}
+#gradebookTab .gradebook-history-item-v2{display:grid;flex:0 0 auto;min-width:40px;justify-items:center;gap:4px}
+#gradebookTab .gradebook-history-item-v2 .gradebook-mark-icon-v1{width:33px;height:33px}
+#gradebookTab .gradebook-report-row-v2{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;min-height:50px}
+#gradebookTab .gradebook-report-row-v2 h2{margin:0;font-size:.88rem}
+#gradebookTab .gradebook-report-result-v2{text-align:right;font-size:.72rem;color:var(--bella-ink,#392a3c)}
+html[data-customer-theme=dark] #gradebookTab .gradebook-overall-v1 .gradebook-count-v1{background:#46273f;color:#fff}
+@media(max-width:350px){#gradebookTab .gradebook-overall-v1 .gradebook-count-v1{grid-template-columns:48px minmax(0,1fr);padding:7px;min-height:72px}#gradebookTab .gradebook-overall-v1 .gradebook-count-v1 img{width:54px;height:54px}#gradebookTab .gradebook-overall-v1 .gradebook-count-v1 span{font-size:.69rem}#gradebookTab .gradebook-card-v1 summary{gap:4px;font-size:.78rem}#gradebookTab .gradebook-day-count-v2{gap:4px}}

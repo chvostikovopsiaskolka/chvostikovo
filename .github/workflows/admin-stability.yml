@@ -401,6 +401,7 @@ jobs:
           node tests/customer-gradebook-edge-candidate.mjs
           node tests/customer-gradebook-push-candidate.cjs
           PGLITE_MODULE="$RUNNER_TEMP/chvo-admin-deps/node_modules/@electric-sql/pglite" node tests/customer-gradebook-db-candidate.mjs
+          PGLITE_MODULE="$RUNNER_TEMP/chvo-admin-deps/node_modules/@electric-sql/pglite" node tests/customer-gradebook-catalog-correction-db-candidate.mjs
           JSDOM_MODULE="$RUNNER_TEMP/chvo-admin-deps/node_modules/jsdom" node tests/customer-gradebook-ui-candidate.mjs
           node tests/customer-mobile-v393.cjs
           node tests/customer-compact-booking-v437.cjs

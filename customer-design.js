@@ -2377,20 +2377,22 @@
     try {
       const [m,response]=await Promise.all([import('./bella-gradebook-v1.mjs?v='+APP_BUILD),api({action:'get_gradebook_pilot',dog_id:dog.id})]);
       if(!current())return;
-      const entries=m.validateEntries(response.data?.entries);
-      const icon=kind=>()=>{const img=document.createElement("img");img.src="/bella-gradebook-"+kind+"-v1.svg?v="+APP_BUILD;img.alt="";img.width=44;img.height=44;return img;}; m.renderGradebook(container,entries,{lang:document.documentElement.lang,icons:{pig:icon("pig"),bee:icon("bee")}});
-      if(entries.length&&(state.data?.gradebook_badge>0||(state.data.notifications||[]).some(n=>n.notification_type==='gradebook_entry'&&!n.read_at))){
+      const catalog=m.validateCatalog(response.data?.subjects),entries=m.validateEntries(response.data?.entries,catalog);
+      const icon=kind=>()=>{const img=document.createElement('img');img.src='/bella-gradebook-'+kind+'-v1.svg?v='+APP_BUILD;img.alt='';img.width=44;img.height=44;return img;};
+      const acknowledged=new Set();let reads=Promise.resolve();
+      const onOpenEntry=visitId=>{reads=reads.then(async()=>{
+        if(!current()||acknowledged.has(visitId))return;
+        if(!state.data?.gradebook_badge&&!(state.data.notifications||[]).some(n=>n.notification_type==='gradebook_entry'&&Number(n.entity_id)===visitId&&!n.read_at))return;
         try {
-          const seen=await api({action:'mark_gradebook_read',dog_id:dog.id,visit_ids:entries.map(e=>e.visit_id)});
+          const seen=await api({action:'mark_gradebook_read',dog_id:dog.id,visit_ids:[visitId]});
           if(!current())return;
-          if(Number.isSafeInteger(seen.data?.badge)&&seen.data.badge>=0){state.data.gradebook_badge=seen.data.badge;paintGradebookBadgeV1(seen.data.badge);
-            const ids=new Set(entries.map(e=>e.visit_id)),stamp=new Date().toISOString();
-            for(const notice of state.data.notifications||[])if(notice.notification_type==='gradebook_entry'&&ids.has(Number(notice.entity_id)))notice.read_at=stamp;
+          if(Number.isSafeInteger(seen.data?.badge)&&seen.data.badge>=0){acknowledged.add(visitId);state.data.gradebook_badge=seen.data.badge;paintGradebookBadgeV1(seen.data.badge);
+            const stamp=new Date().toISOString();for(const notice of state.data.notifications||[])if(notice.notification_type==='gradebook_entry'&&Number(notice.entity_id)===visitId)notice.read_at=stamp;
             syncCustomerAppBadgeV186();
           }
-        }catch{/* Successful view remains usable; badge stays until the read receipt is confirmed. */}
-      }
-
+        }catch{/* Failed receipt is retryable on next open; badge remains. */}
+      });};
+      m.renderGradebook(container,entries,{lang:document.documentElement.lang,catalog,icons:{pig:icon('pig'),bee:icon('bee')},onOpenEntry});
     }catch{
       if(!current())return;
       status.textContent=passportCopyV500('Žiacku knižku sa nepodarilo načítať.','Could not load the report card.');

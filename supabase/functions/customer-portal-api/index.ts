@@ -949,9 +949,9 @@ async function gradebookPilotEntries(user: Json, payload: Json) {
   if(!await gradebookPilotCapability(scope.p_user,dogId as number))
     return fail('Gradebook unavailable.',403);
   try{
-    const rows=await rest('rpc/portal_gradebook_entries_v1',{method:'POST',body:scope}) as Array<Json>;
-    if(!Array.isArray(rows))return fail('Gradebook could not load.',503);
-    return json({data:{entries:rows.map(r=>({date:r.date,visit_id:r.visit_id,revision:r.revision,marks:r.marks,note:r.note,day_bee:r.day_bee}))}});
+    const [rows,subjects]=await Promise.all([rest('rpc/portal_gradebook_entries_v1',{method:'POST',body:scope}),rest('rpc/portal_gradebook_catalog_v2',{method:'POST',body:scope})]) as [Array<Json>,Array<Json>];
+    if(!Array.isArray(rows)||!Array.isArray(subjects))return fail('Gradebook could not load.',503);
+    return json({data:{entries:rows.map(r=>({date:r.date,visit_id:r.visit_id,revision:r.revision,marks:r.marks,note:r.note,day_bee:r.day_bee})),subjects:subjects.map(s=>({id:s.id,sk:s.sk,en:s.en,description_sk:s.description_sk,description_en:s.description_en,active:s.active,sort_order:s.sort_order,revision:s.revision}))}});
   }catch{return fail('Gradebook could not load.',503);}
 }
 

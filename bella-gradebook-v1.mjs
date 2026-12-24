@@ -4,13 +4,26 @@ export const subjects=Object.freeze([
  ['relationships','Vzťahová výchova','Relationships'],['music','Hudobná výchova','Music'],['geography','Geografia','Geography'],
  ['fur','Chlpatológia','Fur studies'],['rest','Výchova k oddychu','Rest practice']
 ].map(Object.freeze));
-const keys=new Set(subjects.map(([id])=>id));
+const descriptions=Object.freeze([
+ ['Správanie v kolektíve','Behaviour in the group'],['Počet zhltnutých maškŕt','Number of treats gobbled'],['Beh za loptičkou','Chasing a ball'],['Psie priateľstvá','Dog friendships'],['Zvukové prejavy','Vocal expressions'],['Čítanie SMS-iek vo výbehu','Reading messages outdoors'],['Environmentálny prínos srsti','Environmental contribution of fur'],['Pokoj','Calm']]);
+export const defaultCatalog=Object.freeze(subjects.map(([id,sk,en],i)=>Object.freeze({id,sk,en,description_sk:descriptions[i][0],description_en:descriptions[i][1],active:true,sort_order:i,revision:1})));
+export function validateCatalog(raw){
+ if(!Array.isArray(raw)||raw.length>200)throw Error('Invalid gradebook catalog');
+ const ids=new Set(),allowed=new Set(['id','sk','en','description_sk','description_en','active','sort_order','revision']);
+ return raw.map(item=>{
+  if(!item||Object.keys(item).some(k=>!allowed.has(k))||typeof item.id!=='string'||!/^([a-z][a-z0-9_]{0,62})$/.test(item.id)||['constructor','prototype'].includes(item.id)||ids.has(item.id)||
+   typeof item.sk!=='string'||!item.sk.trim()||item.sk.length>100||typeof item.en!=='string'||!item.en.trim()||item.en.length>100||
+   typeof item.description_sk!=='string'||item.description_sk.length>500||typeof item.description_en!=='string'||item.description_en.length>500||typeof item.active!=='boolean'||!Number.isSafeInteger(item.sort_order)||!positiveInt(item.revision))throw Error('Invalid gradebook subject');
+  ids.add(item.id);return {...item};
+ }).sort((a,b)=>a.sort_order-b.sort_order||a.id.localeCompare(b.id));
+}
 const dayPattern=/^\d{4}-\d{2}-\d{2}$/;
 const validDate=value=>typeof value==='string'&&dayPattern.test(value)&&!Number.isNaN(Date.parse(value))&&new Date(value).toISOString().slice(0,10)===value;
 const positiveInt=value=>Number.isSafeInteger(value)&&value>0;
 const note=value=>typeof value==='string'&&value.length<=500;
 const rowKeys=new Set(['date','visit_id','revision','marks','note','day_bee']);
-export function validateEntries(raw) {
+export function validateEntries(raw,catalog=defaultCatalog) {
+ const keys=new Set(catalog.map(x=>x.id));
  if(!Array.isArray(raw)) throw Error('Invalid gradebook response');
  const ids=new Set(),dates=new Set();
  const entries=raw.map(entry=>{
@@ -37,16 +50,16 @@ export function gradebookBadge(entries,unreadIds) {
  // New pig and note count only. A bee-only entry still produces a generic new-entry notification.
  return entries.filter(e=>unreadIds.has(e.visit_id)).reduce((count,e)=>{const a=entryCounts(e);return count+a.pig+a.notes},0);
 }
-export function subjectReport(entries) {
- return subjects.map(([id,sk,en])=>{
-  const grades=entries.map(e=>e.marks[id]).filter(Boolean);
-  return {id,sk,en,bees:grades.filter(g=>g.mark==='bee').length,count:grades.length,ungraded:entries.length-grades.length,
+export function subjectReport(entries,catalog=defaultCatalog) {
+ return catalog.filter(item=>item.active||entries.some(e=>e.marks[item.id])).map(({id,sk,en})=>{
+  const grades=entries.map(e=>e.marks[id]).filter(Boolean),bees=grades.filter(g=>g.mark==='bee').length;const mark=grades.length<3||bees*2===grades.length?null:bees*2>grades.length?'bee':'pig';
+  return {id,sk,en,bees,mark,count:grades.length,ungraded:entries.length-grades.length,
    status:grades.length===0?'none':grades.length<3?'small-sample':'rated'};
  });
 }
 // Render safe, actual published data only. Icons are supplied from the approved original assets, not drawn here.
 // No hidden draft, no dog/account name interpolation into HTML, no network caching or speculative grades.
-export function renderGradebook(container,entries,{lang='sk',icons={}}={}) {
+export function renderGradebook(container,entries,{lang='sk',icons={},catalog=defaultCatalog,onOpenEntry=()=>{}}={}) {
  const doc=container.ownerDocument,en=lang==='en',tr=(sk,english)=>en?english:sk;
  const node=(name,caption,cls)=>{const e=doc.createElement(name);if(caption!=null)e.textContent=caption;if(cls)e.className=cls;return e};
  container.replaceChildren();container.classList.add('gradebook-view-v1');
@@ -64,34 +77,47 @@ export function renderGradebook(container,entries,{lang='sk',icons={}}={}) {
  }});
  pick(0);
  const [entryPanel,subjectPanel,reportPanel]=panels.map(({panel})=>panel);
- if(!entries.length)entryPanel.append(node('p',tr('Zatiaľ nemáte žiadny zverejnený zápis.','No published entries yet.')));
+ const labelMark=kind=>kind==='bee'?tr('Včelička','Bee'):tr('Ešte trénujeme','Still practising');
+ const icon=(kind,decorative=false)=>{const img=icons[kind]?.();if(!img)return node('span',labelMark(kind));img.alt=decorative?'':labelMark(kind);img.removeAttribute('aria-hidden');if(decorative)img.setAttribute('aria-hidden','true');img.classList.add('gradebook-mark-icon-v1');return img};
+ const total=entries.map(entryCounts).reduce((a,b)=>({pig:a.pig+b.pig,bee:a.bee+b.bee,notes:a.notes+b.notes}),{pig:0,bee:0,notes:0});
+ const overview=node('div',null,'gradebook-counts-v1 gradebook-overall-v1');
  function countBox(kind,n) {
   const box=node('div',null,'gradebook-count-v1 gradebook-count-'+kind); const label=kind==='pig'?tr('Ešte trénujeme','Still practising'):tr('Včeličky','Bees');
-  const img=icons[kind]?.();if(img){img.setAttribute('aria-hidden','true');box.append(img)}
-  box.append(node('strong',String(n)),node('span',label));return box;
+  box.append(icon(kind,true),node('strong',String(n)),node('span',label));return box;
  }
+ overview.append(countBox('pig',total.pig),countBox('bee',total.bee));container.insertBefore(overview,tabs);
+ const dateFormat=new Intl.DateTimeFormat(en?'en-GB':'sk-SK',{dateStyle:'long',timeZone:'UTC'});
+ const shortDate=new Intl.DateTimeFormat(en?'en-GB':'sk-SK',{day:'numeric',month:'numeric',timeZone:'UTC'});
+ const asDate=date=>new Date(date+'T12:00:00Z');
+ const detail=(label,cls)=>{const box=node('details',null,'gradebook-card-v1 '+cls),summary=node('summary');summary.append(node('strong',label));box.append(summary);return {box,summary};};
+ const subjectCatalog=catalog.filter(item=>item.active||entries.some(e=>e.marks[item.id]));
+ if(!entries.length)entryPanel.append(node('p',tr('Zatiaľ nemáte žiadny zverejnený zápis.','No published entries yet.')));
  for(const entry of entries){
-  const card=node('article',null,'gradebook-card-v1');
-  const date=new Intl.DateTimeFormat(en?'en-GB':'sk-SK',{dateStyle:'long',timeZone:'UTC'}).format(new Date(entry.date+'T12:00:00Z'));
-  card.append(node('h2',date));const counts=entryCounts(entry),rail=node('div',null,'gradebook-counts-v1');
-  if(counts.pig)rail.append(countBox('pig',counts.pig));if(counts.bee)rail.append(countBox('bee',counts.bee));if(rail.children.length)card.append(rail);
-  if(entry.day_bee)card.append(node('p',tr('Pochvala za dnešnú návštevu.','Praise for today’s visit.')));
-  for(const [id,sk,english] of subjects){
-   const value=entry.marks[id];if(!value)continue;
-   const line=node('p',null,'gradebook-subject-line-v1');line.append(node('strong',tr(sk,english)),node('span',value.mark==='bee'?tr('Včelička','Bee'):tr('Ešte trénujeme','Still practising')));
-   card.append(line);if(value.note?.trim())card.append(node('p',value.note,'gradebook-note-v1'));
+  const {box,summary}=detail(dateFormat.format(asDate(entry.date)),'gradebook-day-v2');
+  const counts=entryCounts(entry),rail=node('span',null,'gradebook-day-count-v2');
+  for(const kind of ['pig','bee'])if(counts[kind]){const chunk=node('span',null,'gradebook-mini-count-v2');chunk.append(icon(kind),node('b',String(counts[kind])));rail.append(chunk);}
+  if(counts.notes){const badge=node('span',String(counts.notes)+' '+tr(counts.notes===1?'poznámka':counts.notes<5?'poznámky':'poznámok','notes'),'gradebook-note-count-v2');rail.append(badge);}
+  summary.append(rail);const body=node('div',null,'gradebook-expanded-v2');
+  if(entry.day_bee)body.append(node('p',tr('Pochvala za dnešnú návštevu.','Praise for today’s visit.')));
+  for(const item of subjectCatalog){
+   const value=entry.marks[item.id];if(!value)continue;
+   const row=node('div',null,'gradebook-entry-row-v2'),line=node('p',null,'gradebook-subject-line-v1');line.append(node('strong',tr(item.sk,item.en)),icon(value.mark));row.append(line);if(value.note?.trim())row.append(node('p',value.note,'gradebook-note-v1'));body.append(row);
   }
-  if(entry.note.trim()){card.append(node('h3',tr('Poznámka zo škôlky','Note from daycare')),node('p',entry.note,'gradebook-note-v1'))}
-  if(!counts.bee&&!counts.pig&&!counts.notes)card.append(node('p',tr('Absolvovaná návšteva bez hodnotenia.','Completed visit without a grade.')));
-  entryPanel.append(card);
+  if(entry.note.trim())body.append(node('h3',tr('Poznámka zo škôlky','Note from daycare')),node('p',entry.note,'gradebook-note-v1'));
+  if(!counts.bee&&!counts.pig&&!counts.notes)body.append(node('p',tr('Absolvovaná návšteva bez hodnotenia.','Completed visit without a grade.')));
+  box.append(body);box.addEventListener("toggle",()=>{if(box.open)onOpenEntry(entry.visit_id);});entryPanel.append(box);
  }
- for(const [,sk,english] of subjects)subjectPanel.append(node('p',tr(sk,english),'gradebook-card-v1'));
- for(const item of subjectReport(entries)){
-  const card=node('article',null,'gradebook-card-v1');card.append(node('h2',tr(item.sk,item.en)));
-  card.append(node('p',item.status==='none'?tr('Zatiaľ nehodnotené','Not assessed yet'):tr(item.bees+' '+(item.bees===1?'včelička':item.bees>=2&&item.bees<=4?'včeličky':'včeličiek')+' z '+item.count+' '+(item.count===1?'hodnotenia':'hodnotení'),item.bees+' '+(item.bees===1?'bee':'bees')+' from '+item.count+' '+(item.count===1?'assessment':'assessments'))));
-  if(item.status==='small-sample')card.append(node('small',tr('Málo pozorovaní','Too few observations')));
-  if(item.ungraded)card.append(node('small',tr(item.ungraded+' bez hodnotenia',item.ungraded+' without a grade')));
-  reportPanel.append(card);
+ for(const item of subjectCatalog){
+  const {box,summary}=detail(tr(item.sk,item.en),'gradebook-subject-v2');if(!item.active)summary.append(node('small',tr('Archivované','Archived')));
+  const body=node('div',null,'gradebook-expanded-v2');body.append(node('p',tr(item.description_sk,item.description_en),'gradebook-note-v1'));
+  const row=node('div',null,'gradebook-history-v2');row.setAttribute('role','list');row.setAttribute('aria-label',tr('História hodnotení','Grade history'));
+  for(const entry of entries){const value=entry.marks[item.id];if(!value)continue;const grade=node('span',null,'gradebook-history-item-v2');grade.setAttribute('role','listitem');grade.append(icon(value.mark),node('small',shortDate.format(asDate(entry.date))));row.append(grade);}
+  if(row.children.length)body.append(row);else body.append(node('small',tr('Zatiaľ nehodnotené','Not assessed yet')));box.append(body);subjectPanel.append(box);
+ }
+ for(const item of subjectReport(entries,catalog)){
+  const card=node('article',null,'gradebook-card-v1 gradebook-report-row-v2');card.append(node('h2',tr(item.sk,item.en)));
+  // Approved majority: min 3 published rated observations; exact tie = no final mark.
+  const result=node('span',item.mark?null:'—','gradebook-report-result-v2');if(item.mark)result.append(icon(item.mark));if(!item.mark)result.setAttribute('aria-label',item.status==='none'?tr('Zatiaľ nehodnotené','Not assessed yet'):item.status==='small-sample'?tr('Menej ako tri hodnotenia','Fewer than three grades'):tr('Rovnaký počet hodnotení','Equal number of grades'));card.append(result);reportPanel.append(card);
  }
  return {dispose:()=>container.replaceChildren()};
 }
