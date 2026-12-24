@@ -107,7 +107,7 @@ function DogSittingPage() {
           <div className="relative z-10 mx-auto grid min-w-0 grid-cols-[minmax(0,1fr)] max-w-6xl items-start gap-8 px-4 pb-8 pt-2 sm:gap-9 sm:pb-10 lg:grid-cols-[1.08fr_0.92fr] lg:gap-10 lg:py-10">
             <div className="min-w-0 max-w-2xl text-center">
               <p className="dog-sitting-eyebrow">
-                Denná starostlivosť o stredných a veľkých psíkov
+                Profesionálna denná starostlivosť o psíkov
               </p>
               <h1 data-marketing-hero-title className="mt-3 text-[clamp(28px,7vw,39px)] sm:text-[46px] lg:text-[clamp(2.4rem,4.2vw,3.5rem)] leading-[1.06] tracking-[-0.035em] text-forest">
                 Denné stráženie psov <span className="block text-coral-dark">v Košiciach</span>

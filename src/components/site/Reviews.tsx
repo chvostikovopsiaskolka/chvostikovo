@@ -798,7 +798,7 @@ export function ReviewReasons({
 
 /** Existing authentic review portraits are reused as decorative social proof. */
 export function SchoolmatesProof({ language = "sk" }: { language?: "sk" | "en" }) {
-  return <div data-schoolmates-proof className="mx-auto flex w-fit max-w-full items-center justify-center gap-2 px-2 font-display font-bold text-[#763654] sm:gap-3">
+  return <div data-schoolmates-proof className="mx-auto flex w-fit max-w-full items-center justify-center gap-2 px-2 font-display font-bold text-[#26322b] sm:gap-3">
     <span aria-hidden="true" className="flex shrink-0 -space-x-2">
       {[reviewMonty, reviewArsi, reviewKevin].map(src => <img key={src} src={src} alt="" width={36} height={36} decoding="async" className="size-8 rounded-full border-2 border-white object-cover sm:size-10" />)}
     </span>
@@ -838,27 +838,27 @@ export function Reviews({ reviews, variant = "default", language = "sk", manualP
       <SectionAmbientPaws />
       <div className="relative z-10 mx-auto max-w-6xl px-4 text-center">
         {ratingOnly ? (
-          <div data-lead-review-heading={variant === "lead" || undefined}><h2 data-aria-review-proof className="mx-auto flex w-fit max-w-full items-center justify-center gap-2 font-display text-sm font-bold text-[#763654] sm:text-base"><span>{t("5 z 5 na Google", "5/5 on Google")}</span><span className="text-lg tracking-wide text-[#F5B301]" aria-hidden="true">★★★★★</span></h2></div>
+          <div data-lead-review-heading={variant === "lead" || undefined}><h2 data-aria-review-proof className="mx-auto flex w-fit max-w-full items-center justify-center gap-2 font-display text-sm font-bold text-[#26322b] sm:text-base"><span>{t("5 z 5 na Google", "5/5 on Google")}</span><span className="text-lg text-[#F5B301]" aria-hidden="true">★</span></h2></div>
         ) : afterPricing ? (
           <div className="space-y-2">
             <h2 className="font-display text-xl font-bold leading-tight text-forest sm:text-3xl">{t("Čo hovoria ďalší majitelia psíkov", "What other dog owners say")}</h2>
-            <p className="flex items-center justify-center gap-2 text-sm font-semibold text-forest sm:text-base"><span className="text-lg tracking-wide text-[#F5B301]" aria-hidden="true">★★★★★</span>{t("5 z 5 na Google", "5/5 on Google")}</p>
+            <p className="flex items-center justify-center gap-2 text-sm font-semibold text-[#26322b] sm:text-base"><span className="text-lg text-[#F5B301]" aria-hidden="true">★</span>{t("5 z 5 na Google", "5/5 on Google")}</p>
           </div>
         ) : variant === "lead" ? (
           <div data-lead-review-heading className="space-y-2">
             <h2 data-aria-review-proof className="font-display text-xl font-bold leading-tight text-forest sm:text-3xl">{t("Viac ako 100 spokojných psíkov", "Over 100 happy dogs")}</h2>
-            <p className="flex items-center justify-center gap-2 text-sm font-semibold text-forest sm:text-base"><span className="text-lg tracking-wide text-[#F5B301]" aria-hidden="true">★★★★★</span>{t("5 z 5 na Google", "5/5 on Google")}</p>
+            <p className="flex items-center justify-center gap-2 text-sm font-semibold text-[#26322b] sm:text-base"><span className="text-lg text-[#F5B301]" aria-hidden="true">★</span>{t("5 z 5 na Google", "5/5 on Google")}</p>
           </div>
         ) : variant === "hero" ? (
           <h2 data-aria-review-proof className="mx-auto flex w-fit max-w-full items-center justify-center gap-1 whitespace-nowrap font-display text-[clamp(9px,2.8vw,16px)] font-bold leading-tight tracking-[-0.02em] text-forest sm:gap-2 sm:text-base">
             <span>{t("Viac ako 100 spokojných psíkov", "Over 100 happy dogs")}</span>
             <span aria-hidden="true" className="text-forest/55">·</span>
-            <span className="font-semibold text-forest/80">{t("⭐ 5 z 5 na Google", "⭐ 5/5 on Google")}</span>
+            <span className="font-semibold text-[#26322b]"><span className="text-[#F5B301]" aria-hidden="true">★</span>{" "}{t("5 z 5 na Google", "5/5 on Google")}</span>
           </h2>
         ) : (
           <>
             <h2 className="section-title whitespace-nowrap text-[clamp(14px,4.7vw,36px)] leading-tight">{t("Viac ako 100 spokojných psíkov", "Over 100 happy dogs")}</h2>
-            <p className="mt-2.5 text-sm text-forest/80 sm:text-base">{t("⭐ 5.0 z 5 na Google", "⭐ 5.0/5 on Google")}</p>
+            <p className="mt-2.5 text-sm text-[#26322b] sm:text-base"><span className="text-[#F5B301]" aria-hidden="true">★</span>{" "}{t("5 z 5 na Google", "5/5 on Google")}</p>
           </>
         )}
 
