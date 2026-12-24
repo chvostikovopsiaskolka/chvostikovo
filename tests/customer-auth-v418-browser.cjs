@@ -99,10 +99,8 @@ async function authControlFidelity(browser,engine){
    assert.equal(await page.locator('#loginForm button[type=submit]').evaluate(el=>getComputedStyle(el).textShadow),'none');
    assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'),theme==='dark'?'#17131c':'#e1c9e6');
    const lang=page.locator('#customerLocaleSwitchV408');
-   assert(await lang.evaluate(el=>{
-    const a=el.querySelector('[aria-pressed=true]'),track=getComputedStyle(el,'::before'),pressed=getComputedStyle(a,'::before');
-    return parseFloat(track.height)<=34&&pressed.backgroundColor==='rgb(230, 204, 226)'&&[...el.querySelectorAll('button')].every(b=>b.getBoundingClientRect().height>=44&&b.getBoundingClientRect().width>=44);
-   }));
+   assert(await lang.evaluate(el=>{const pill=el.querySelector('.auth-language-pill'),summary=el.querySelector('summary');return el.tagName==='DETAILS'&&!el.open&&pill.getBoundingClientRect().width===76&&summary.getBoundingClientRect().height>=44;}));
+   await lang.locator('summary').click();assert(await lang.evaluate(el=>{const option=el.querySelector('button[aria-pressed=false]'),pill=el.querySelector('.auth-language-pill'),o=option.getBoundingClientRect(),p=pill.getBoundingClientRect();return el.open&&o.height>=44&&o.width===p.width&&o.x===p.x;}));await lang.locator('summary').click();
    const selected=async(active,inactive)=>assert(await page.evaluate(([active,inactive])=>{
     const a=document.getElementById(active),b=document.getElementById(inactive),s=getComputedStyle(b);
     return a.classList.contains('active')&&!b.classList.contains('active')&&a.getBoundingClientRect().width>b.getBoundingClientRect().width*1.25&&b.scrollWidth<=b.clientWidth+1&&s.backgroundColor==='rgba(0, 0, 0, 0)'&&s.boxShadow==='none';
