@@ -169,19 +169,19 @@ html #authView[data-auth-mode=login] .auth-paw-cutout-v582{position:absolute;iso
 @media(max-height:700px){html #authView[data-auth-mode=login]>.auth-card{margin-top:40px!important;padding-top:44px!important}html #authView .auth-paw-disc-v582{width:68px;height:68px}}
 html #authView #rememberLogin{accent-color:#ff9543!important}
 html #authView[data-auth-mode=login] .auth-slogan-v554 li::before{content:none}
-html #authView .auth-bottom-brand-v554>img{filter:brightness(0) invert(1)}
+html #authView .auth-bottom-brand-v554{display:none!important}
 /* Website LanguageSwitch.css/tsx geometry, native disclosure and existing app locale buttons. */
-html #authView[data-auth-mode]>#customerLocaleSwitchV408{display:block!important;position:relative;isolation:auto;z-index:4;flex:none;width:max-content;min-height:44px;padding:0;background:transparent!important;border:0!important;font:800 12px/1 ChvoAuthJakarta,sans-serif;color:#55203f}
+html #authView[data-auth-mode]>#customerLocaleSwitchV408{display:block!important;position:relative;isolation:auto;z-index:4;flex:none;box-sizing:border-box;width:76px;min-width:76px;min-height:44px;padding:0;background:transparent!important;border:0!important;font:800 12px/1 ChvoAuthJakarta,sans-serif;color:#55203f}
 html #authView[data-auth-mode]>#customerLocaleSwitchV408::before{content:none}
 html #authView[data-auth-mode]>#customerLocaleSwitchV408>summary{display:grid;align-items:center;min-height:44px;cursor:pointer;list-style:none;border-radius:999px}
 #authView #customerLocaleSwitchV408>summary::-webkit-details-marker{display:none}
-#authView #customerLocaleSwitchV408 .auth-language-pill,#authView #customerLocaleSwitchV408 .auth-language-option{display:flex;align-items:center;gap:5px;min-inline-size:64px;padding-inline:8px;min-block-size:30px;background:#fff!important;color:#55203f!important;border:1px solid #e8d4c7!important;box-shadow:0 2px 6px rgb(85 32 63 / 7%)!important;border-radius:999px}
+#authView #customerLocaleSwitchV408 .auth-language-pill,#authView #customerLocaleSwitchV408 .auth-language-option{display:flex;align-items:center;gap:5px;box-sizing:border-box;width:76px;min-inline-size:76px;max-inline-size:76px;padding-inline:8px;min-block-size:30px;background:#fff!important;color:#55203f!important;border:1px solid #e8d4c7!important;box-shadow:0 2px 6px rgb(85 32 63 / 7%)!important;border-radius:999px}
 #authView #customerLocaleSwitchV408 .auth-language-current{display:flex;align-items:center;gap:5px}
 html[lang=sk] #authView #customerLocaleSwitchV408 .auth-language-en,html[lang=en] #authView #customerLocaleSwitchV408 .auth-language-sk{display:none}
 #authView #customerLocaleSwitchV408 .auth-language-flag{inline-size:17px;block-size:17px;flex:none;border-radius:50%;border:1px solid rgb(85 32 63 / 15%)}
 #authView #customerLocaleSwitchV408 .auth-language-chevron{inline-size:13px;block-size:13px;margin-inline-start:1px}
 #authView #customerLocaleSwitchV408[open] .auth-language-chevron{transform:rotate(180deg)}
-html #authView[data-auth-mode]>#customerLocaleSwitchV408>button.auth-language-option{position:absolute;inset-block-start:calc(100% + 3px);inset-inline-end:0;min-inline-size:100%;min-block-size:44px;padding-inline:8px!important;background:#fff!important;color:#55203f!important;border:1px solid #e8d4c7!important;box-shadow:0 2px 6px rgb(85 32 63 / 7%)!important;font:inherit}
+html #authView[data-auth-mode]>#customerLocaleSwitchV408>button.auth-language-option{position:absolute;inset-block-start:calc(100% + 3px);inset-inline-end:0;box-sizing:border-box;width:76px;min-inline-size:76px;max-inline-size:76px;min-block-size:44px;padding-inline:8px!important;background:#fff!important;color:#55203f!important;border:1px solid #e8d4c7!important;box-shadow:0 2px 6px rgb(85 32 63 / 7%)!important;font:inherit}
 html #authView[data-auth-mode]>#customerLocaleSwitchV408:not([open])>button,html #authView[data-auth-mode]>#customerLocaleSwitchV408>button[aria-pressed=true]{display:none!important}
 html #authView[data-auth-mode]>#customerLocaleSwitchV408>button::before{content:none!important}
 #authView #customerLocaleSwitchV408 :is(summary,button):focus-visible{outline:2px solid #a34a72;outline-offset:2px}
