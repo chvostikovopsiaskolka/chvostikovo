@@ -3405,32 +3405,13 @@
     if(!scroll||!picker?.hasAttribute('data-bellin-inline')||!nearest)return;
     const reserved=!!nearest.querySelector('.design-visit-card:is([data-status=approved],[data-status=pending])');
     const empty=!reserved&&nearest.dataset.date==='empty'&&!!nearest.querySelector('.design-visit-empty');
-    const drafts=empty?(window.bellinDraftDates?.()||[]):[];
-    const changed=nearest.hasAttribute('data-has-drafts')!==!!drafts.length;
+    // Draft dates belong only to the selection tray. Overview shows persisted reservations.
     const prompt=empty?bellinOverviewBookingPrompt():null;
     if(!prompt)byId('bellinOverviewBook')?.remove();
     nearest.toggleAttribute('data-bellin-empty',empty);
-    nearest.toggleAttribute('data-has-drafts',!!drafts.length);
-    let list=nearest.querySelector('.care-drafts');
-    if(!drafts.length)list?.remove();
-    else{
-      if(!list){list=document.createElement('div');list.className='care-drafts';nearest.append(list);}
-      const key=drafts.join()+document.documentElement.lang;
-      if(list.dataset.key!==key){
-        list.dataset.key=key;list.replaceChildren();
-        for(const day of drafts){
-          const article=document.createElement('article');
-          article.innerHTML='<i aria-hidden="true">?</i><span>'+passportCopyV500('Vybraný deň','Selected day')+'<b>'+esc(skDate(day))+'</b></span><button type="button">×</button>';
-          const remove=article.querySelector('button');
-          remove.setAttribute('aria-label',passportCopyV500('Odobrať deň ','Remove day ')+skDate(day));
-          remove.onclick=()=>byId('bookingPickerTaxiByDayV91')?.querySelector('[data-bella-remove-day="'+day+'"]')?.click();
-          list.append(article);
-        }
-      }
-    }
-    if(changed&&!matchMedia('(prefers-reduced-motion: reduce)').matches)nearest.animate([{opacity:.55,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:180});
-    const order=empty?[prompt,notice,picker,nearest]:reserved&&notice?.dataset.bellinUnread!=='true'
-      ?[nearest,picker,notice]:[notice,picker,nearest];
+    nearest.removeAttribute('data-has-drafts');
+    nearest.querySelector('.care-drafts')?.remove();
+    const order=empty?[prompt,nearest,notice,picker]:[nearest,notice,picker];
     if(passportDogV500()){
       const vaccines=overviewVaccines();
       if(vaccines){
@@ -3803,6 +3784,14 @@
     }
     const offset=i=>panes[i].getBoundingClientRect().left-panes[0].getBoundingClientRect().left;
     const active=()=>panes.reduce((best,pane,i)=>Math.abs(offset(i)-rail.scrollLeft)<Math.abs(offset(best)-rail.scrollLeft)?i:best,0);
+    function revealMonthHeader(target){
+      const scroll=byId('bellaOverviewScrollV454');
+      if(!scroll?.contains(rail)||!calendar.closest('[data-bellin-inline]'))return;
+      const rect=headers[target].getBoundingClientRect(),clip=scroll.getBoundingClientRect();
+      const dock=document.querySelector('.bottom-nav'),tray=byId('bookingSelectionTrayV498');
+      const limit=Math.min(clip.bottom,dock&&getComputedStyle(dock).visibility!=='hidden'?dock.getBoundingClientRect().top:clip.bottom,tray&&!tray.hidden?tray.getBoundingClientRect().top:clip.bottom)-8;
+      if(rect.bottom>limit)scroll.scrollTop+=rect.bottom-limit;
+    }
     const buttons=headers.map((header,i)=>{
       const group=document.createElement('div');group.className='bella-month-arrows';header.append(group);
       return [-1,1].map(delta=>{
@@ -3812,7 +3801,7 @@
         button.disabled=target<0||target>=panes.length;
         button.addEventListener('click',event=>{
           if(button.disabled)return;
-          rail.scrollTo({left:offset(target),behavior:'instant'});setActive();
+          rail.scrollTo({left:offset(target),behavior:'instant'});setActive();revealMonthHeader(target);
           if(event.detail===0)buttons[target].find(b=>!b.disabled)?.focus({preventScroll:true});
         });
         group.append(button);return button;
@@ -3826,7 +3815,7 @@
       button.addEventListener('click',event=>{
         const target=active()+delta;
         if(target<0||target>=panes.length)return;
-        rail.scrollTo({left:offset(target),behavior:'instant'});setActive();
+        rail.scrollTo({left:offset(target),behavior:'instant'});setActive();revealMonthHeader(target);
         if(event.detail===0&&button.disabled)fixedButtons.find(b=>!b.disabled)?.focus({preventScroll:true});
       });
       fixed.append(button);return button;
@@ -3898,13 +3887,16 @@
         const fit=()=>{
           if(tray.hidden||tray.hasAttribute('data-bellin-closing'))return;
           const inline=picker.hasAttribute('data-bellin-inline'),overview=inline?byId('bellaOverviewScrollV454'):null;
-          if(overview){
-            const reserve=Math.ceil(tray.getBoundingClientRect().height+8)+'px';
-            if(overview.style.getPropertyValue('--bellin-sheet-height')!==reserve)overview.style.setProperty('--bellin-sheet-height',reserve);
-          }
           const rows=[...list.children],first=rows[0],second=rows[1],dock=picker.ownerDocument.querySelector('.bottom-nav');
           const bottom=pendingDockBottom(dock);
           if(bottom!==null&&picker.style.getPropertyValue('--booking-dock-clear-v498')!==bottom+'px')picker.style.setProperty('--booking-dock-clear-v498',bottom+'px');
+          if(first&&inline&&passportDogV500()){
+            const third=rows[Math.min(2,rows.length-1)];
+            const box=list.getBoundingClientRect(),r=third.getBoundingClientRect();
+            const style=getComputedStyle(list);
+            const cap=Math.ceil(r.bottom-box.top+list.scrollTop+(parseFloat(style.paddingBottom)||0)+(parseFloat(style.borderBottomWidth)||0)+2)+'px';
+            if(list.style.getPropertyValue('--bellin-pilot-list-cap')!==cap)list.style.setProperty('--bellin-pilot-list-cap',cap);
+          }
           if(first&&!inline){
             const ordinary=first.querySelector('.taxi-switch-v479')?.offsetHeight||44;
             const activeRow=rows.find(row=>row.querySelector('.taxi-directions-v459,.calendar-taxi-popover-v438'));
@@ -3914,6 +3906,10 @@
               (second?second.offsetTop+second.offsetHeight-first.offsetTop:first.offsetHeight);
             const cap=Math.max(44,target+20)+'px';
             if(list.style.getPropertyValue('--booking-list-cap-v498')!==cap)list.style.setProperty('--booking-list-cap-v498',cap);
+          }
+          if(overview){
+            const reserve=Math.ceil(tray.getBoundingClientRect().height+8)+'px';
+            if(overview.style.getPropertyValue('--bellin-sheet-height')!==reserve)overview.style.setProperty('--bellin-sheet-height',reserve);
           }
         };
         function pendingDockBottom(dock){
@@ -3931,6 +3927,10 @@
         taxiTitle.textContent='Vybraté dni';
         tray.fitBookingTrayV498=fit;
       }
+      // Keep native controls and handlers; pilot ordering only.
+      if(picker.hasAttribute('data-bellin-inline')&&passportDogV500()){
+        if(tray.lastElementChild!==submit)tray.append(submit);
+      }else if(tray.firstElementChild!==submit)tray.prepend(submit);
       const visible=selected||!submit.hidden||!error.classList.contains('hidden');
       const wasVisible=picker.classList.contains('booking-tray-open-v498');
       const previousScroll=wasVisible?calendarScroll.scrollTop:picker.scrollTop;
