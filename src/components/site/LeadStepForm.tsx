@@ -10,7 +10,7 @@ import { InquirySubmissionError, inquiryDiagnosticSuffix, reportInquiryError, ru
 import { COUNTRY_CODES, normalizeVisitPhone } from "@/lib/phone";
 import { hasAnalyticsConsent } from "@/lib/consent";
 import { useFormProgress } from "@/lib/form-progress";
-import { startFormAttempt, trackCookielessInteraction } from "@/lib/cookieless-interactions";
+import { startFormAttempt, trackCookielessInteraction, trackPublicFormView, isVisiblePublicForm } from "@/lib/cookieless-interactions";
 
 // Shared Slovak two-step enquiry across the public website. The stored interest_reason
 // intentionally matches the existing production Edge allowlist; route context stays in cta_source.
@@ -86,18 +86,25 @@ export function LeadStepForm({trackingSource,onSent,compact=false,chatReceipt=fa
     const target=shell.current;
     if(!target||seen.current)return;
     const visible=()=>{
-      const r=target.getBoundingClientRect();
-      if(r.width&&r.height&&r.bottom>0&&r.top<window.innerHeight&&!target.closest('[aria-hidden="true"]'))
+      if (!seen.current && !state.receipt && isVisiblePublicForm(target)) {
         seen.current=trackVisitFormEvent("form_view",surface,trackingSource);
+        if (seen.current && !chatReceipt) void trackPublicFormView(trackingSource,language);
+      }
     };
     const observer=typeof IntersectionObserver!=="undefined"?new IntersectionObserver(es=>{
       if(!seen.current&&es.some(e=>e.isIntersecting))visible();
     }):null;
     observer?.observe(target);
-    if(!observer)visible();
+    if (!observer) {
+      window.addEventListener("scroll",visible,{passive:true});
+      window.addEventListener("resize",visible);
+    }
     window.addEventListener("chvostikovo-consent-changed",visible);
-    return ()=>{observer?.disconnect();window.removeEventListener("chvostikovo-consent-changed",visible);};
-  },[surface,trackingSource]);
+    document.addEventListener("visibilitychange",visible);
+    visible();
+    return ()=>{observer?.disconnect();window.removeEventListener("scroll",visible);window.removeEventListener("resize",visible);
+      window.removeEventListener("chvostikovo-consent-changed",visible);document.removeEventListener("visibilitychange",visible);};
+  },[surface,trackingSource,language,chatReceipt,state.receipt]);
 
   useEffect(()=>{
     const parent=shell.current?.closest("[data-lead-form-shell]");

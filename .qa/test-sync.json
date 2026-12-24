@@ -1,23 +1,23 @@
 {
   "version": 2,
-  "base": "e3c561dd33a55c3e0bfedbebd0e7fe6ff1c3a312",
-  "fingerprint": "2e7bd9f1273061c4d49d64daf9717887be60cfe3dc5f0138df6baf8d6f070ddc",
+  "base": "0e40724bec560cf953fad0cb3ef07fbdf56fb530",
+  "fingerprint": "7db490bd76e93b0519a9e293f503d58e1813eb3042e7faf918acffec43fa6e7f",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared visual CTA, navigation CSS and paid/home proof markup affect all public consumers. Preserve required full Chromium/WebKit, form security and attribution suite. Existing desktop hero inquiry entry is explicitly retired; the active sidebar inquiry is exercised instead, including focus recovery, native payload, consent and original sidebar source. No database or form API logic change. SEO artifact assertion recognizes the price in strong markup with the same qualifier; sitemap/llms unchanged.",
+  "scopeEvidence": "Shared direct form observer and analytics Edge contract changed, not visual layout. Full mandatory Chromium/WebKit, form security and attribution checks remain; no DB migration, form submit, CRM, booking, price or private payload changes. Existing Aria separate. Historical view coverage missing, not zero.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "b74a61bfdc1852306b8a0c6ecfa1b84156525970",
-    "route": "SEO-AUDIT",
+    "snapshotSha": "0fdfca4c75850d41898ec4673a4446ddf06edc11",
+    "route": "CHV-FORM-UI",
     "applied": [
       {
-        "reference": "SEO-AUDIT / existing HTML and route verification",
-        "decision": "Use real existing review portraits and canonical public page content; preserve indexability and llms.txt / sitemap / external attribution."
+        "reference": "CHV-FORM-UI expand_if / CHV-FORM-CRM and Web SEO tracking consent",
+        "decision": "Shared tracking means full relevant functional and privacy checks. Reuse existing direct visible observer and first-party event route/storage, no duplicate Aria or CRM."
       },
       {
-        "reference": "QA-SCOPE-01 / exact Git diff and approved owner contract",
-        "decision": "Do not narrow shared visual changes to an unsafe route subset; update stale appearance assertions only, retain relevant current and historical conversion and privacy tests."
+        "reference": "QA-SCOPE-01 / exact candidate diff",
+        "decision": "Preserve existing runner and form assertions; inspect actual changed helper and add narrow synthetic event shape tests; no production test writes."
       }
     ]
   },
@@ -25,58 +25,38 @@
     {
       "path": "scripts/mobile-dock-contract.cjs",
       "digest": "2ca0da70ace2acb8fa79445a297368a68785027b9aa34877617a18d4b008921b",
-      "status": "updated",
-      "evidence": "Replace retired desktop hero button and duplicate rating/legacy learn-more appearance assertions with proof and retained native sidebar visit; preserve both forms and all route/link checks.",
-      "approvedContract": "Marek explicitly approved replacing desktop hero visit CTA with the social proof row; mobile photos/CTA and sidebar logic remain.",
-      "securityPreserved": true,
-      "assertions": [
-        {
-          "scenario": "Home layout and desktop inquiry entry",
-          "before": "Desktop hero has its own form and learn-more CTA; shared review header includes duplicate count.",
-          "after": "Desktop has one proof row and existing sidebar form; mobile disclosure and both review decks retained."
-        }
-      ],
-      "retained": [
-        "Native routing, analytics interaction markers, forms, privacy/consent, locale, accessibility and navigation-order source assertions"
-      ]
+      "status": "current",
+      "evidence": "Verified exact unchanged base test digest; retain complete public runtime and conversion checks."
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "5a4547877d0f84d2e2dd266933b08180310011e7c836edd3769e29434b790935",
       "status": "current",
-      "evidence": "No scope selector changes; tests retain full fallback for shared source/CSS and runtime fixture edits."
+      "evidence": "Verified exact unchanged base test digest; retain complete public runtime and conversion checks."
     },
     {
       "path": "scripts/check-web-runtime.cjs",
       "digest": "dced2066d128fbb43cd3d14cb2ab7d9bfc082857c44c712d0b8f67813d417a1a",
+      "status": "current",
+      "evidence": "Verified exact unchanged base test digest; retain complete public runtime and conversion checks."
+    },
+    {
+      "path": "scripts/check-aria-analytics-contract.test.mjs",
+      "digest": "4596586314698a10b8e469c6a982040072ebd243be041f8e6a47eef81ddbe616",
       "status": "updated",
-      "evidence": "Review affected desktop home, paid hero proof cards/ratings, CTA paint and dock state. Keep geometry, responsive targets, exact lead payload and consent, focus, pricing, section order and form error scenarios.",
-      "approvedContract": "Approved Dec 24 visual design of proof, primary CTA and bottom/side navigation; unchanged form semantics, routes and tracking.",
+      "approvedContract": "Marek explicitly approved distinguishing existing direct form visibility, starts and server-confirmed submissions in admin. Keep consent, existing event store, Aria and CRM unchanged.",
       "securityPreserved": true,
+      "evidence": "Added synthetic consent, actual-visible helper, remount dedup, route/Aria/QA exclusion and strict minimal Edge payload assertions. Existing test scenarios unchanged.",
       "assertions": [
         {
-          "scenario": "Desktop SK/EN home visible entry and inquiry submission",
-          "before": "Centered hero button and old modal required; old source hero_desktop_inline.",
-          "after": "Center proof, verify real sidebar action; preserve existing sidebar modal source home_bottom_nav_visit and EN inline source."
-        },
-        {
-          "scenario": "Paid and Home proof and cards",
-          "before": "Duplicated 100+ review heading and warm solid badges.",
-          "after": "Rating directly above original review deck, count once, three outlined contrast-tested fact cards and actual portraits before action."
-        },
-        {
-          "scenario": "Primary CTA and mobile navigation",
-          "before": "White CTA with filled pink arrow and resting glow; orange glass dock active.",
-          "after": "Existing orange fill with measured contrast and simple arrow; no resting halo requirement, native interaction feedback retained; white dock dark inactive and accessible pink active, including Home Aria concentric active-chip visual check."
+          "scenario": "Consented direct form viewport measurement",
+          "before": "Direct form view only GA4; existing first-party event store does not accept direct form_view.",
+          "after": "Only consented visible direct forms emit one allowlisted minimized form_view per route/session; strict server rejects arbitrary data and QA/Aria, no change to submit or CRM."
         }
       ],
       "retained": [
-        "Same browser contexts and all critical existing form payload, correction, idempotency, privacy, navigation and accessibility regressions; no unrelated suite removed."
-      ],
-      "isolation": {
-        "strategy": "after-existing",
-        "evidence": "Existing fresh fixture contexts remain; desktop route uses the one actual visible sidebar button and scopes the receipt to that active dialog because the underlying inline form shares its submitted draft; both engines passed desktop conversion with one transport. Closes the same modal before independent contact test. No duplicate event/state injection."
-      }
+        "Original Aria codec/handler, route, consent, no free text, recovery, UTM, existing lead/backwards compatibility, synthetic Edge write stub and campaign FAQ checks"
+      ]
     }
   ]
 }
