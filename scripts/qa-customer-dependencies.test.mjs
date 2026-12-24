@@ -178,3 +178,8 @@ test('inline shadow rejects stored fingerprint substituted for the exact old cod
  const forged={...evidence,basis:basis(baseline),inlineStyleBasis:inlineStyleBasis(next)};
  assert.throws(()=>dependencyInventory(next,'unit',forged,runtime),/stale source\/test inputs/);
 });
+
+
+test('all declared full browser lanes exactly match the aggregation coverage range',async()=>{
+ const {readFileSync}=await import('node:fs');const source=readFileSync(workflow,'utf8');const ids=[...source.matchAll(/^\s*qa_lane (?:other|webkit) (\d+) /gm)].map(x=>Number(x[1])).sort((a,b)=>a-b);const max=Number(source.match(/diff -u <\(seq 1 (\d+)\) <\(cat "\$a\/passed" "\$b\/passed"/)[1]);assert.deepEqual(ids,Array.from({length:max},(_,i)=>i+1),'new browser lanes must be included exactly once in full aggregation coverage');
+});

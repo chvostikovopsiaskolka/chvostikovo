@@ -819,7 +819,7 @@ jobs:
           cmp "$a/key" "$b/key"
           scope="$(cat "$a/scope")"
           if [[ "$scope" == full ]]; then
-            diff -u <(seq 1 56) <(cat "$a/passed" "$b/passed" | sort -n)
+            diff -u <(seq 1 58) <(cat "$a/passed" "$b/passed" | sort -n)
           elif [[ "$scope" == scoped ]]; then
             cmp "$a/plan.json" "$b/plan.json"
             test -f "$a/previous.json"
