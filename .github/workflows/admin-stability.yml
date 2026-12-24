@@ -398,6 +398,11 @@ jobs:
           node tests/customer-vet-appointment-edge.mjs
           node tests/customer-vet-prompt-policy.mjs
           PGLITE_MODULE="$RUNNER_TEMP/chvo-admin-deps/node_modules/@electric-sql/pglite" node tests/customer-vet-appointment-db.mjs
+          node tests/customer-gradebook-edge-candidate.mjs
+          node tests/customer-gradebook-push-candidate.cjs
+          PGLITE_MODULE="$RUNNER_TEMP/chvo-admin-deps/node_modules/@electric-sql/pglite" node tests/customer-gradebook-db-candidate.mjs
+          PGLITE_MODULE="$RUNNER_TEMP/chvo-admin-deps/node_modules/@electric-sql/pglite" node tests/customer-gradebook-catalog-correction-db-candidate.mjs
+          JSDOM_MODULE="$RUNNER_TEMP/chvo-admin-deps/node_modules/jsdom" node tests/customer-gradebook-ui-candidate.mjs
           node tests/customer-mobile-v393.cjs
           node tests/customer-compact-booking-v437.cjs
           node tests/customer-design.cjs
@@ -712,7 +717,9 @@ jobs:
           qa_lane webkit 54 env V3_ENGINE=webkit node tests/customer-bella-pilot-v450-browser.cjs
           qa_lane other 55 node tests/customer-vet-appointment-browser.cjs
           qa_lane webkit 56 env V3_ENGINE=webkit node tests/customer-vet-appointment-browser.cjs
-          qa_lane other 57 node tests/customer-login-cutout-preview.cjs
+          qa_lane other 57 node tests/customer-gradebook-browser-candidate.cjs
+          qa_lane webkit 58 env V3_ENGINE=webkit node tests/customer-gradebook-browser-candidate.cjs
+          qa_lane other 59 node tests/customer-login-cutout-preview.cjs
       - name: Run only proven affected product regressions
         if: steps.impact.outputs.scope == 'scoped' && matrix.lane == 'other'
         env:
@@ -813,7 +820,7 @@ jobs:
           cmp "$a/key" "$b/key"
           scope="$(cat "$a/scope")"
           if [[ "$scope" == full ]]; then
-            diff -u <(seq 1 57) <(cat "$a/passed" "$b/passed" | sort -n)
+            diff -u <(seq 1 59) <(cat "$a/passed" "$b/passed" | sort -n)
           elif [[ "$scope" == scoped ]]; then
             cmp "$a/plan.json" "$b/plan.json"
             test -f "$a/previous.json"

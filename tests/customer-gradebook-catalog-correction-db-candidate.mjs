@@ -1,0 +1,56 @@
+// Isolated PGlite only. No Supabase connection or production IDs.
+import {createRequire} from 'node:module';import assert from 'node:assert/strict';import fs from 'node:fs';
+const require=createRequire(import.meta.url),{PGlite}=require(process.env.PGLITE_MODULE||'@electric-sql/pglite');
+const db=new PGlite();
+const owner='00000000-0000-4000-8000-000000000001',other='00000000-0000-4000-8000-000000000002',staff='00000000-0000-4000-8000-000000000003';
+const q=async(sql,params=[]) => (await db.query(sql,params)).rows[0];
+const date=(new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Bratislava',year:'numeric',month:'2-digit',day:'2-digit'})).format(new Date());
+const when=time=>date+'T'+time+':00';
+const sync=async(time)=>(await q("select private.gradebook_sync_today_v1($1::timestamp at time zone 'Europe/Bratislava') n",[when(time)])).n;
+const auto=async(time)=>(await q("select coalesce(jsonb_agg(x),'[]'::jsonb) n from private.gradebook_auto_publish_v1($1::timestamp at time zone 'Europe/Bratislava') x",[when(time)])).n;
+const read=async(u,dog)=>(await q('select public.portal_gradebook_entries_v1($1,$2) n',[u,dog])).n;
+try{
+ await db.exec("create role anon;create role authenticated;create role service_role;create schema auth;create schema private;create table auth.users(id uuid primary key,email_confirmed_at timestamptz);create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;create table public.dogs(id bigint primary key,owner_id bigint,active boolean);create table public.staff(user_id uuid,active boolean);create table public.customer_owner_links(user_id uuid, owner_id bigint,allowed_dog_ids bigint[]);create table public.customer_profiles(user_id uuid,status text);create table public.reservations(id bigint primary key,dog_id bigint,reservation_date date,status text);create table public.visits(id bigint primary key,dog_id bigint,reservation_id bigint,visit_date date);create table public.portal_notifications(recipient_user_id uuid,notification_type text,title text,body text,entity_type text,entity_id bigint,event_key text,visible_from date,push_title text,push_body text,read_at timestamptz);create unique index on public.portal_notifications(recipient_user_id,event_key) where event_key is not null;");
+ await db.exec(fs.readFileSync('supabase/changes/gradebook-pilot-v1-CANDIDATE.sql','utf8'));
+ await db.exec("insert into auth.users values ('"+owner+"',now()),('"+other+"',now()),('"+staff+"',now()); insert into dogs values(1,10,true),(2,10,true),(3,30,true);insert into customer_owner_links values('"+owner+"',10,array[1]),('"+other+"',10,array[2]);insert into customer_profiles values('"+owner+"','active'),('"+other+"','active');insert into staff values('"+staff+"',true);");
+ await db.query("insert into reservations values(10,1,$1,'attended'),(20,2,$1,'no_show'),(30,3,$1,'booked')",[date]);
+ await db.query("insert into visits values(100,1,10,$1),(200,2,20,$1),(300,3,30,$1),(400,1,null,$1::date-1)",[date]);
+ await db.exec(fs.readFileSync('supabase/changes/gradebook-catalog-correction-v2-CANDIDATE.sql','utf8'));
+ assert.equal((await q('select count(*)::int n from private.gradebook_subject_v2')).n,8);
+ assert.equal((await q('select count(*)::int n from private.gradebook_audit_v2')).n,0);
+ assert.equal((await q('select count(*)::int n from private.gradebook_day_v1')).n,0);
+ assert.equal((await q('select count(*)::int n from portal_notifications')).n,0);
+ const roleChecks=await db.query("select relrowsecurity,relacl::text acl from pg_class where oid in ('private.gradebook_subject_v2'::regclass,'private.gradebook_audit_v2'::regclass)");assert.equal(roleChecks.rows.length,2);assert.ok(roleChecks.rows.every(x=>x.relrowsecurity));assert.equal((await q("select count(*)::int n from pg_class c cross join lateral aclexplode(c.relacl) acl where c.oid in ('private.gradebook_subject_v2'::regclass,'private.gradebook_audit_v2'::regclass) and acl.grantee<>c.relowner" )).n,0);
+ for(const role of ['anon','authenticated','service_role']) for(const table of ['private.gradebook_subject_v2','private.gradebook_audit_v2']) for(const privilege of ['select','insert','update','delete'])assert.equal((await q('select has_table_privilege($1,$2,$3) n',[role,table,privilege])).n,false);
+ await assert.rejects(q('select public.portal_gradebook_catalog_v2($1,1)',[owner]),/unavailable/);
+ await q("select set_config('request.jwt.claim.sub',$1,false)",[staff]);await assert.rejects(q("select public.admin_gradebook_subject_v2('list')"),/unavailable/);
+ await db.query('insert into private.gradebook_pilot_scope_v1(dog_id,recipient_user_id,starts_on,enabled,auto_publish_enabled) values(1,$1,$2,true,true),(2,$3,$2,true,true)',[owner,date,other]);
+ await q("select set_config('request.jwt.claim.sub',$1,false)",[other]);await assert.rejects(q("select public.admin_gradebook_subject_v2('list')"),/unavailable/);await assert.rejects(q('select public.admin_gradebook_history_v2(1)'),/unavailable/);await assert.rejects(q('select public.portal_gradebook_catalog_v2($1,1)',[other]),/unavailable/);
+ const catalog=(await q('select public.portal_gradebook_catalog_v2($1,1) n',[owner])).n;assert.equal(catalog.length,8);assert.ok(!('updated_at' in catalog[0]));
+ await q("select set_config('request.jwt.claim.sub',$1,false)",[staff]);const list=async()=>(await q("select public.admin_gradebook_subject_v2('list') n")).n;
+ assert.equal((await list()).length,8);assert.deepEqual((await q('select public.admin_gradebook_pilot_dogs_v2() n')).n,[1,2]);for(const role of ['anon','authenticated','service_role']){assert.equal((await q("select has_function_privilege($1,'public.portal_gradebook_catalog_v2(uuid,bigint)','execute') n",[role])).n,role==='service_role');assert.equal((await q("select has_function_privilege($1,'public.admin_gradebook_correct_v2(bigint,bigint,integer,jsonb,text,text)','execute') n",[role])).n,role==='authenticated');}
+ await assert.rejects(q("select public.admin_gradebook_subject_v2('create',null,null,'Civics','Civics','','',10,null)"),/Invalid subject/);
+ const created=(await q("select public.admin_gradebook_subject_v2('create',null,null,'Nový predmet','New subject','Popis','Description',10,'Pilot test') n")).n;const item=created.find(x=>x.sk==='Nový predmet');assert.ok(item.id.startsWith('subject_'));assert.equal(item.revision,1);
+ await assert.rejects(q("select public.admin_gradebook_subject_v2('edit',$1,99,'Nový predmet','New subject','Upravené','Edited',10,'Pilot test')",[item.id]),/revision changed/);
+ const edited=(await q("select public.admin_gradebook_subject_v2('edit',$1,1,'Nový predmet','New subject','Upravené','Edited',10,'Pilot test') n",[item.id])).n.find(x=>x.id===item.id);assert.equal(edited.description_sk,'Upravené');assert.equal(edited.revision,2);
+ const marks={civics:{mark:'pig',note:'Old note'},[item.id]:{mark:'bee'}};
+ assert.equal(await sync('17:00'),1);
+ const saved=(await q("select public.admin_gradebook_day_v1(1,'save',1,$1,'Draft') n",[JSON.stringify(marks)])).n;assert.equal(saved.revision,2);
+ const archived=(await q("select public.admin_gradebook_subject_v2('archive',$1,2,null,null,null,null,null,'Archive') n",[item.id])).n.find(x=>x.id===item.id);assert.equal(archived.active,false);assert.equal(archived.revision,3);assert.equal((await list()).length,9);
+ await assert.rejects(q("select public.admin_gradebook_day_v1(1,'save',2,$1,'Draft')",[JSON.stringify({...marks,[item.id]:{mark:'pig'}})]),/Invalid gradebook entry/);
+ assert.equal((await q("select public.admin_gradebook_day_v1(1,'save',2,$1,'Draft') n",[JSON.stringify(marks)])).n.revision,3);
+ await db.query("update private.gradebook_day_v1 set edited_at=$1::timestamp at time zone 'Europe/Bratislava' where dog_id=1",[when('17:00')]);assert.deepEqual(await auto('17:15'),[100]);
+ const hist=(await q('select public.admin_gradebook_history_v2(1) n')).n;assert.equal(hist.length,1);assert.equal(hist[0].revision,4);assert.deepEqual((await read(owner,1))[0].marks,marks);
+ await db.exec('update private.gradebook_pilot_scope_v1 set notifications_enabled=true where dog_id=1');
+ const enqueue=async(time)=>(await q("select private.gradebook_enqueue_published_v1($1::timestamp at time zone 'Europe/Bratislava') n",[when(time)])).n;assert.equal(await enqueue('17:16'),1);
+ await assert.rejects(q('select public.admin_gradebook_correct_v2(1,100,3,$1,$2,$3)',[JSON.stringify({civics:{mark:'bee'}}),'Corrected','Reason']),/revision changed/);
+ await assert.rejects(q('select public.admin_gradebook_correct_v2(1,100,4,$1,$2,$3)',[JSON.stringify({civics:{mark:'bee'}}),'Corrected','']),/Invalid correction/);
+ const corrected=(await q('select public.admin_gradebook_correct_v2(1,100,4,$1,$2,$3) n',[JSON.stringify({civics:{mark:'bee'}}),'Corrected','Wrong mark'])).n;assert.equal(corrected.revision,5);assert.equal(corrected.published_at,hist[0].published_at);assert.equal(corrected.marks.civics.mark,'bee');assert.ok(!(item.id in corrected.marks));assert.equal(corrected.day_bee,false);
+ assert.equal(await enqueue('17:17'),0);assert.equal((await q('select count(*)::int n from portal_notifications')).n,1);
+ assert.equal((await read(owner,1))[0].revision,5);assert.equal((await read(owner,1))[0].note,'Corrected');assert.ok(!('actor_user_id' in (await read(owner,1))[0]));
+ const audit=(await q('select public.admin_gradebook_audit_v2(1,100) n')).n;assert.equal(audit.length,1);assert.equal(audit[0].actor_user_id,staff);assert.equal(audit[0].reason,'Wrong mark');assert.equal(audit[0].before_state.revision,4);assert.equal(audit[0].before_state.marks.civics.mark,'pig');assert.equal(audit[0].after_state.revision,5);assert.equal(audit[0].after_state.marks.civics.mark,'bee');assert.ok(!('recipient_user_id' in audit[0].before_state));
+ assert.equal((await q('select count(*)::int n from private.gradebook_audit_v2')).n,4);
+ await db.exec("update reservations set status='no_show' where id=10");await assert.rejects(q("select public.admin_gradebook_correct_v2(1,100,5,'{}','Removed','No show')"),/unavailable/);assert.deepEqual((await q('select public.admin_gradebook_history_v2(1) n')).n,[]);await assert.rejects(q('select public.admin_gradebook_audit_v2(1,100)'),/unavailable/);
+ await db.exec("update customer_owner_links set allowed_dog_ids=array[9] where user_id='"+owner+"'");await assert.rejects(q('select public.portal_gradebook_catalog_v2($1,1)',[owner]),/unavailable/);
+ console.log('PASS isolated additive catalog/correction: default-off, RLS/grants, exact owner/staff, dynamic stable subject IDs and revision, archive preserves old marks, correction atomically records old/new actor reason, stale/no-show/revocation denied, no duplicate pushes.');
+}finally{await db.close();}

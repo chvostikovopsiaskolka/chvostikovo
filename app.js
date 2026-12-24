@@ -85,8 +85,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v582';
-const APP_VERSION='2.0.255';
+const APP_BUILD='v583';
+const APP_VERSION='2.0.256';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -230,8 +230,8 @@ function loading(on,finishColdBootstrap=false,skipBellinHold=false){const el=$('
 function box(type,msg){return `<div class="${type}-box">${esc(msg)}</div>`}
 function authMessage(type,msg){$('authMessage').innerHTML=box(type,msg)}
 function currentSession(){for(const s of [localStorage,sessionStorage]){try{const x=JSON.parse(s.getItem(SESSION_KEY)||'null');if(x?.access_token){state.storage=s;return x}}catch(_){}}return null}
-function saveSession(s,remember=true){if(state.session?.user?.id!==s?.user?.id){window.ChvoCustomerOwnMediaV474?.release();window.customerBellaPilotClearV450?.();}state.storage=remember?localStorage:sessionStorage;state.storage.setItem(SESSION_KEY,JSON.stringify(s));(remember?sessionStorage:localStorage).removeItem(SESSION_KEY);state.session=s}
-function clearSession(){window.ChvoCustomerOwnMediaV474?.release();document.documentElement.classList.remove('customer-liquid-v364');window.customerGuideAbortV358?.();window.customerBulletinAbortV358?.();void clearCustomerAppBadgeV171();localStorage.removeItem(SESSION_KEY);sessionStorage.removeItem(SESSION_KEY);state.session=null;state.data=null;vaccineRenewalQueueV470=null;window.customerBellaPilotClearV450?.();state.selectedDogId=0;clearVaccinationProofStageV104();stopCustomerLive();['passInterestConfirmationV44','schoolTermsModal','schoolRulesModalV55','dogDetailsModal','privacyInfoModal','waitingDogAssignmentModalV75','pushOnboardingModalV75','shareOnboardingModalV75','dogDetailsOnboardingModalV75','announcementModalV75','betaVersionModal'].forEach(id=>$(id)?.classList.add('hidden'));window.__customerOnboardingCompleteV75=false}
+function saveSession(s,remember=true){if(state.session?.user?.id!==s?.user?.id){window.clearGradebookPilotV1?.();window.ChvoCustomerOwnMediaV474?.release();window.customerBellaPilotClearV450?.();}state.storage=remember?localStorage:sessionStorage;state.storage.setItem(SESSION_KEY,JSON.stringify(s));(remember?sessionStorage:localStorage).removeItem(SESSION_KEY);state.session=s}
+function clearSession(){window.clearGradebookPilotV1?.();window.ChvoCustomerOwnMediaV474?.release();document.documentElement.classList.remove('customer-liquid-v364');window.customerGuideAbortV358?.();window.customerBulletinAbortV358?.();void clearCustomerAppBadgeV171();localStorage.removeItem(SESSION_KEY);sessionStorage.removeItem(SESSION_KEY);state.session=null;state.data=null;vaccineRenewalQueueV470=null;window.customerBellaPilotClearV450?.();state.selectedDogId=0;clearVaccinationProofStageV104();stopCustomerLive();['passInterestConfirmationV44','schoolTermsModal','schoolRulesModalV55','dogDetailsModal','privacyInfoModal','waitingDogAssignmentModalV75','pushOnboardingModalV75','shareOnboardingModalV75','dogDetailsOnboardingModalV75','announcementModalV75','betaVersionModal'].forEach(id=>$(id)?.classList.add('hidden'));window.__customerOnboardingCompleteV75=false}
 async function authFetch(path,opts={}){const r=await fetch(SUPABASE_URL+path,{...opts,headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json',...(opts.headers||{})}});const txt=await r.text();let data=null;try{data=txt?JSON.parse(txt):null}catch(_){data=txt}if(!r.ok){const error=new Error(data?.msg||data?.error_description||data?.message||'Požiadavka sa nepodarila.');error.status=r.status;error.code=data?.code||data?.error_code||'';if(error.code==='user_banned'||/user is banned/i.test(error.message))error.message='Prístup k účtu je zablokovaný. Kontaktujte Chvostíkovo.';throw error}return data}
 let sessionRefreshInFlight=null,sessionRefreshOwnerV357=null;
 // A suspended tab must adopt the token another tab rotated before using its copy.
@@ -766,7 +766,7 @@ window.customerBellinActAriaNoticeV561=(id,selectDate,group=[id])=>{
   if(selectDate===true&&row.notification_type==='pass_expiry')window.openBookingPickerV37?.();
 };
 
-function customerPopupRowsV454(){return (state.data?.notifications||[]).filter(n=>!hideBellinPassExpiryNotice(n)&&!n.read_at&&!customerClosedNotificationIdsV59.has(Number(n.id))&&!['pass_interest_registered','dog_approved','weekly_booking_reminder','weekly_booking_reminder_test','staff_message_customer','announcement_push','vaccination_expiry','vaccination_milestone_push'].includes(n.notification_type)&&careNotificationIsCurrent(n)).slice(0,5)}
+function customerPopupRowsV454(){return (state.data?.notifications||[]).filter(n=>!hideBellinPassExpiryNotice(n)&&!n.read_at&&!customerClosedNotificationIdsV59.has(Number(n.id))&&!['pass_interest_registered','dog_approved','weekly_booking_reminder','weekly_booking_reminder_test','staff_message_customer','announcement_push','vaccination_expiry','vaccination_milestone_push','gradebook_entry'].includes(n.notification_type)&&careNotificationIsCurrent(n)).slice(0,5)}
 function bellaPopupRowsV454(){
   if(window.__customerOnboardingCompleteV75!==true||window.customerBellaPilotEnabledV453?.()!==true||matchMedia('(max-height:420px) and (orientation:landscape)').matches)return [];
   // Only short informational rows that the old popup could acknowledge. Retain the vaccine policy and lengthy notices in their original UI.
@@ -2099,7 +2099,7 @@ function openNativeNotificationV426(){
   const params=new URLSearchParams(query);
   if(params.get('recipient')!==state.session.user.id){toast('Toto upozornenie patrí inému účtu.');return;}
   const url=new URL(location.href);
-  ['open','conversation','announcement','recipient','dog','section'].forEach(key=>url.searchParams.delete(key));
+  ['open','conversation','announcement','recipient','dog','section','visit'].forEach(key=>url.searchParams.delete(key));
   for(const [key,value] of params)url.searchParams.set(key,value);
   history.replaceState(history.state,'',url.pathname+url.search+url.hash);
   window.dispatchEvent(new Event('chvo-native-notification-v426'));
@@ -2188,7 +2188,7 @@ function repairCustomerScrollV60(){
   for(const [cls,sel] of pairs){const el=document.querySelector(sel);if(!el||el.classList.contains('hidden'))html.classList.remove(cls)}
   document.body.style.touchAction='pan-y';
 }
-function switchTabCore(tab){const changed=state.activeTab!==tab;repairCustomerScrollV60();if(tab==='menu'&&state.activeTab!=='menu'){const dog=$('menuDogGroup'),settings=$('menuSettingsGroup');if(dog)dog.open=false;if(settings)settings.open=false}state.activeTab=tab;for(const t of ['booking','messages','dog','menu','staff'])$(t+'Tab').classList.toggle('hidden',t!==tab);for(const t of ['Booking','Messages','Staff'])$('nav'+t)?.classList.toggle('active',t.toLowerCase()===tab);$('navDog')?.classList.toggle('active',tab==='menu');if(changed)window.scrollTo({top:0,left:0,behavior:'instant'})}
+function switchTabCore(tab){const changed=state.activeTab!==tab;repairCustomerScrollV60();if(tab==='menu'&&state.activeTab!=='menu'){const dog=$('menuDogGroup'),settings=$('menuSettingsGroup');if(dog)dog.open=false;if(settings)settings.open=false}state.activeTab=tab;for(const t of ['booking','messages','dog','menu','staff','gradebook'])$(t+'Tab').classList.toggle('hidden',t!==tab);for(const t of ['Booking','Messages','Staff','Gradebook'])$('nav'+t)?.classList.toggle('active',t.toLowerCase()===tab);$('navDog')?.classList.toggle('active',tab==='menu');if(changed)window.scrollTo({top:0,left:0,behavior:'instant'})}
 function switchTab(tab){const openChat=tab==='messages';if(tab==='dog'||openChat)tab='menu';const out=switchTabCore(tab);runCustomerHooks('afterSwitchTab',tab,out);if(openChat)openCustomerChat();return out}
 function openCustomerChat(){if(typeof window.openCustomerSupportChatV176==='function')return window.openCustomerSupportChatV176();$('supportChatBtnV52')?.click()}
 async function sendMessage(e){e.preventDefault();const body=$('messageBody').value.trim();if(!body)return;try{const btn=e.submitter;btn.disabled=true;const result=await api({action:'send_message',message:body,booking_request_id:Number($('messageBooking').value)||null}),row=result?.data||result?.message||{id:-Date.now(),body,sender_role:'customer',created_at:new Date().toISOString()};(state.data.messages||(state.data.messages=[])).push(row);$('messageBody').value='';renderMessages();updateUnread();switchTab('messages');toast('Správa bola odoslaná.');queueCustomerSync('messages',80)}catch(e){toast(e.message)}finally{e.submitter&&(e.submitter.disabled=false)}}
@@ -2398,7 +2398,7 @@ $('bookingVaccinationStatus').addEventListener('click',()=>openDogWithChoiceV276
 $('bookingVisitCount').addEventListener('click',()=>window.openDogVisitsV99?.());
 function openCustomerRules(){return window.openCustomerRulesV55?.()}
 function closeCustomerSmallModal(id){$(id).classList.add('hidden');document.documentElement.classList.remove('customer-modal-open')}
-function openCustomerGradebook(){$('customerGradebookModal').classList.remove('hidden');document.documentElement.classList.add('customer-modal-open')}
+function openCustomerGradebook(){if(document.documentElement.hasAttribute('data-gradebook-pilot')){window.openGradebookPilotV1?.();return;}$('customerGradebookModal').classList.remove('hidden');document.documentElement.classList.add('customer-modal-open')}
 $('menuRules').addEventListener('click',openCustomerRules);
 $('bookingGradebook').addEventListener('click',openCustomerGradebook);
 $('menuGradebook').addEventListener('click',openCustomerGradebook);
@@ -5882,12 +5882,12 @@ function installVaccinationViewerZoomV244(modal){
   let running=false;
   function target(){
     const p=new URLSearchParams(location.search),kind=p.get('open');
-    if(!['messages','announcement','vet-appointment'].includes(kind))return null;
-    const raw=p.get(kind==='messages'?'conversation':kind==='announcement'?'announcement':'dog'),id=Number(raw);
+    if(!['messages','announcement','vet-appointment','gradebook'].includes(kind))return null;
+    const raw=p.get(kind==='messages'?'conversation':kind==='announcement'?'announcement':kind==='gradebook'?'visit':'dog'),id=Number(raw);
     if(!raw||!Number.isSafeInteger(id)||id<=0)return null;
     return {kind,id,recipient:p.get('recipient')||'',section:p.get('section')||''};
   }
-  function consume(){const u=new URL(location.href);['open','conversation','announcement','recipient','dog','section'].forEach(k=>u.searchParams.delete(k));history.replaceState(history.state,'',u.pathname+u.search+u.hash);}
+  function consume(){const u=new URL(location.href);['open','conversation','announcement','recipient','dog','section','visit'].forEach(k=>u.searchParams.delete(k));history.replaceState(history.state,'',u.pathname+u.search+u.hash);}
   async function openPending(){
     const t=target();
     if(running||!t||!state.session?.user?.id||!state.data||state.data.profile?.status!=='active'||$('appView')?.classList.contains('hidden')||window.__customerOnboardingCompleteV75!==true||document.visibilityState==='hidden')return;
@@ -5904,6 +5904,13 @@ function installVaccinationViewerZoomV244(modal){
            !(state.data.dogs||[]).some(d=>d.active!==false&&Number(d.id)===t.id)){consume();return;}
         state.selectedDogId=t.id;renderDogSelector();renderDog();switchTab('booking');
         if(window.openVetAppointmentNoticeV580?.(t.id,t.section==='vaccines'))consume();
+      }else if(t.kind==='gradebook'){
+        const dog=state.data.passport_vaccine_pilot_dog_id;
+        if(t.recipient!==account||state.data.gradebook_pilot!==true||
+          !(state.data.notifications||[]).some(n=>n.notification_type==='gradebook_entry'&&Number(n.entity_id)===t.id)||
+          !(state.data.dogs||[]).some(d=>d.active!==false&&Number(d.id)===dog)){consume();return;}
+        state.selectedDogId=dog;renderDogSelector();renderDog();switchTab('booking');
+        if(document.documentElement.hasAttribute('data-gradebook-pilot')&&window.openGradebookPilotV1){consume();void window.openGradebookPilotV1();}
       }else{
         const opened=await window.openCustomerAnnouncementV363?.(t.id,()=>{if(state.session?.user?.id===account)consume();});
         if(opened&&state.session?.user?.id===account)consume();
@@ -5914,5 +5921,6 @@ function installVaccinationViewerZoomV244(modal){
   document.addEventListener('customer-onboarding-ready-v358',()=>{void openPending();});
   window.addEventListener('pageshow',()=>{void openPending();});
   window.addEventListener('chvo-native-notification-v426',()=>{void openPending();});
+  window.addEventListener('customer-gradebook-ready-v1',()=>{void openPending();});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void openPending();});
 })();
