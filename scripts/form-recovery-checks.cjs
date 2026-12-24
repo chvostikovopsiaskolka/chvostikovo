@@ -135,6 +135,17 @@ for (const bad of [{ dog_breed:' ' }, { phone:'+0123456789' }, { owner_name:'Syn
   assert.equal(b.saved.dog_breed,'Labrador');assert.equal(b.saved.dog_age_text,'2 roky');
   assert.equal(b.calls.filter(([url,o])=>url.endsWith('/web_form_submissions')&&o.method==='POST').length,1);
   assert.equal(b.emails.length,1);assert.match(b.emails[0].text,/Bodka/);assert.equal(b.conversions.length,0);
+  const owner=boot({notifications:true});
+  assert.equal((await post(owner,{...named,owner_name:"Fixture Owner"}))[0],201);
+  assert.equal(owner.saved.owner_name,"Fixture Owner");assert.equal(owner.saved.dog_name,"Bodka");
+  assert.equal(owner.stored[0].owner_name,"Fixture Owner");
+  assert.match(owner.emails[0].text,/Fixture Owner/);
+  const recover=boot();
+  assert.equal((await post(recover,{...named,owner_name:"Fixture Owner",action:"recover_contact"}))[0],202);
+  assert.equal(recover.stored[0].owner_name,"Fixture Owner");assert.equal(recover.stored[0].recovery_payload.owner_name,"Fixture Owner");
+  for(const bad of [{owner_name:"x".repeat(161)},{owner_name:"A\nB"}]){
+    const rejected=boot();assert.equal((await post(rejected,{...named,...bad}))[0],400);assert(!rejected.calls.length);
+  }
   for(const bad of [{dog_name:' '},{phone:'+42191234'},{dog_name:'x'.repeat(71)}]){
     const rejected=boot();assert.equal((await post(rejected,{...named,...bad}))[0],400);
     assert(!rejected.calls.length);

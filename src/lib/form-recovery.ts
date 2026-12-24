@@ -32,6 +32,7 @@ function contact(input: InquiryInput, attemptId: string): Contact | null {
     form_attempt_id: attemptId,
     form_type: input.typ === "prihlaska" ? "application" : "lead",
     ...(introVisit ? { lead_variant: INTRO_VISIT_VARIANT, ...(byName ? { intro_visit_identity: "dog_name" as const } : breed ? { dog_breed: breed } : {}) } : (ownerName ? { owner_name: ownerName } : {})),
+    ...(byName && ownerName ? { owner_name: ownerName } : {}),
     phone,
     email: input.typ === "informacie" ? String(input.email ?? "").slice(0, 254) : "",
     dog_name: input.typ === "prihlaska" ? String(input.pes ?? "").slice(0, 160) : dogName,

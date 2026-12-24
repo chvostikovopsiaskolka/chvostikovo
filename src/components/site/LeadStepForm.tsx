@@ -25,14 +25,14 @@ export const FIRST_VISIT_HEADING = "Bezplatná úvodná návšteva";
 export const FIRST_VISIT_SUBHEADING = "Chcete nás s vaším psíkom spoznať?";
 export type VisitSurface = "inline" | "nav_modal";
 type Auth = { id: number; token: string } | null;
-type ErrorState = { field?: "dog" | "breed" | "phone" | "consent"; text: string };
+type ErrorState = { field?: "dog" | "breed" | "owner" | "phone" | "consent"; text: string };
 type Receipt = {phone: string; correction: Auth; supplement: Auth};
 type VisitState = {
-  step: 1 | 2; dog: string; breed: string; phone: string; phonePrefix: string; consent: boolean;
+  step: 1 | 2; dog: string; breed: string; owner: string; phone: string; phonePrefix: string; consent: boolean;
   phase: "draft" | "submitting" | "sent"; receipt: Receipt | null; error: ErrorState | null;
 };
 function useVisitDraft(initialDog = "", initialBreed = "") {
-  const [state, set] = useState<VisitState>({step:1,dog:initialDog,breed:initialBreed,phone:"",phonePrefix:"+421",consent:false,phase:"draft",receipt:null,error:null});
+  const [state, set] = useState<VisitState>({step:1,dog:initialDog,breed:initialBreed,owner:"",phone:"",phonePrefix:"+421",consent:false,phase:"draft",receipt:null,error:null});
   const busy = useRef(false);
   const started = useRef(false);
   const continued = useRef(false);
@@ -77,7 +77,8 @@ export function LeadStepForm({trackingSource,onSent,compact=false,chatReceipt=fa
   // A separate puppy suitability checker keeps its already-completed answers.
   const fixedContact = Boolean(puppyCheck && presetInterest);
   const step = fixedContact ? 2 : state.step;
-  const dogId=`${id}-dog`, breedId=`${id}-breed`, telId=`${id}-tel`, consentId=`${id}-consent`;
+  const dogId=`${id}-dog`, breedId=`${id}-breed`, ownerId=`${id}-owner`, telId=`${id}-tel`, consentId=`${id}-consent`;
+  const ownerError = state.error?.field==="owner" ? state.error.text : "";
   const phoneError = state.error?.field==="phone" ? state.error.text : "";
   const breedError = state.error?.field==="breed" ? state.error.text : "";
   const dogError = state.error?.field==="dog" ? state.error.text : "";
@@ -149,6 +150,10 @@ export function LeadStepForm({trackingSource,onSent,compact=false,chatReceipt=fa
       }
       move(2);return;
     }
+    const owner=String(values.get("meno") ?? state.owner).trim();
+    if(owner.length>160||/[\u0000-\u001F\u007F]/.test(owner)){
+      update({error:{field:"owner",text:t("Skontrolujte meno a priezvisko.","Check your full name.")}});form.querySelector<HTMLInputElement>('[name="meno"]')?.focus();return;
+    }
     const raw=String(values.get("telefon") ?? state.phone);
     const prefix=String(values.get("telefon_predvolba") ?? state.phonePrefix), error=validatePhone(raw,prefix);
     if(error){update({phone:raw,phonePrefix:prefix,error:{field:"phone",text:error}});form.querySelector<HTMLInputElement>('[name="telefon"]')?.focus();return;}
@@ -159,12 +164,12 @@ export function LeadStepForm({trackingSource,onSent,compact=false,chatReceipt=fa
     const phone=normalizeVisitPhone(raw,prefix);
     const attemptId=hasAnalyticsConsent()?startFormAttempt(trackingSource, language):undefined;
     progress.markAttempt();
-    busy.current=true;update({phase:"submitting",error:null,phone:raw,phonePrefix:prefix,dog,breed,consent:true});
+    busy.current=true;update({phase:"submitting",error:null,phone:raw,phonePrefix:prefix,dog,breed,owner,consent:true});
     try{
       const attribution=getTrafficAttribution(), source_ref=currentSourceRef("/");
       const result=await submitInquiry({
         typ:"informacie",lead_variant:INTRO_VISIT_VARIANT,intro_visit_identity:"dog_name",
-        pes:dog,...(breed?{plemeno:breed}:{}),telefon:phone,consent:true,source_ref,cta_source: trackingSource,
+        pes:dog,...(breed?{plemeno:breed}:{}),...(owner?{meno:owner}:{}),telefon:phone,consent:true,source_ref,cta_source: trackingSource,
         landing_page:attribution.landing_page,referrer:attribution.referrer,
         traffic_source:attribution.source,traffic_medium:attribution.medium,
         utm_campaign:attribution.campaign,utm_term:attribution.term,utm_content:attribution.content,
@@ -236,11 +241,19 @@ export function LeadStepForm({trackingSource,onSent,compact=false,chatReceipt=fa
       </fieldset>}
       {step===2 && <fieldset data-lead-contact-step className="min-w-0 space-y-3 border-0 p-0">
         <h3 ref={stepHeading} tabIndex={-1} className="font-display text-lg font-bold text-forest">
-          <label htmlFor={telId}>{t("Na aké číslo sa vám môžeme ozvať?","What number can we call you on?")}</label>
+          {t("Ako vás môžeme kontaktovať?","How can we contact you?")}
         </h3>
         {fixedContact&&dogFields}
         {puppyCheck&&<p data-puppy-check-disclosure className="text-xs text-forest/75">{t("Výsledok predbežnej kontroly odošleme spolu s kontaktom až po potvrdení formulára.","We’ll send the preliminary check result with your contact details.")}</p>}
         <div className="space-y-1">
+          <label htmlFor={ownerId} className="block text-xs font-semibold text-forest">{t("Meno a priezvisko (nepovinné)","Full name (optional)")}</label>
+          <input id={ownerId} name="meno" className="field w-full" autoComplete="name" maxLength={160} value={state.owner}
+            aria-invalid={!!ownerError} aria-describedby={ownerError?`${ownerId}-error`:undefined}
+            onChange={e=>update({owner:e.target.value,...(ownerError?{error:null}:{})})} />
+          {ownerError&&<p id={`${ownerId}-error`} role="alert" className="text-sm text-destructive">{ownerError}</p>}
+        </div>
+        <div className="space-y-1">
+        <label htmlFor={telId} className="block text-xs font-semibold text-forest">{t("Telefónne číslo","Phone number")}<span aria-hidden="true"> *</span></label>
         <div data-visit-phone-control className="flex min-w-0 items-stretch overflow-hidden rounded-[0.85rem] border border-border bg-card">
           <select name="telefon_predvolba" data-phone-prefix aria-label={t("Predvoľba krajiny","Country calling code")}
             autoComplete="tel-country-code" value={state.phonePrefix}
@@ -266,7 +279,7 @@ export function LeadStepForm({trackingSource,onSent,compact=false,chatReceipt=fa
           <span><label htmlFor={consentId}>{t("Súhlasím so spracovaním údajov na účel kontaktovania.","I agree to my details being used to contact me.")}</label>{" "}
             <a href={t("/ochrana-osobnych-udajov","/en/privacy")} target="_blank" rel="noreferrer" className="underline">{t("Zásady ochrany údajov","Privacy policy")}</a></span>
         </div>
-        {state.error && !["dog","breed","phone"].includes(state.error.field||"") && <p id={`${consentId}-error`} role="alert" className="text-sm text-destructive">{state.error.text}</p>}
+        {state.error && !["dog","breed","owner","phone"].includes(state.error.field||"") && <p id={`${consentId}-error`} role="alert" className="text-sm text-destructive">{state.error.text}</p>}
         <div className={fixedContact?"grid gap-2":"grid grid-cols-[auto_minmax(0,1fr)] gap-2"}>
           {!fixedContact&&<button type="button" onClick={()=>move(1)} disabled={state.phase==="submitting"} className="min-h-12 rounded-full border border-forest/20 px-4 font-semibold text-forest">{t("Späť","Back")}</button>}
           <button type="submit" disabled={state.phase==="submitting"} className="visit-submit min-h-12">

@@ -403,19 +403,21 @@ async function notifyWebFormSms(submissionId: number) {
 async function saveFormRecoveryV273(input: Record<string, unknown>, payload: Record<string, unknown> | null, stage: string): Promise<boolean> {
   const url=Deno.env.get('SUPABASE_URL'),key=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   const kind=payload?.form_type??input.form_type;if(!['lead','application'].includes(String(kind)))return false;
-  const name=text(payload?.owner_name ?? input.owner_name,160),phone=text(payload?.phone ?? input.phone,40);
+  const name=text(payload?.owner_name ?? input.owner_name,161),phone=text(payload?.phone ?? input.phone,40);
   const introVisit = kind === 'lead' && input.lead_variant === INTRO_VISIT_VARIANT &&
     !ARIA_QUESTION_SOURCES.has(text(input.cta_source, 100));
   const breed = text(payload?.dog_breed ?? input.dog_breed, 81);
   const namedIntro = introVisit && input.intro_visit_identity === 'dog_name';
   const leadDogName = text(payload?.dog_name ?? input.dog_name, 71);
+  if (namedIntro && (name.length > 160 || /[\u0000-\u001F\u007F]/.test(name))) return false;
   if(!url||!key||input.consent!==true||(introVisit ? namedIntro ? !leadDogName || leadDogName.length > 70 || breed.length > 80 || /[\u0000-\u001F\u007F]/.test(breed) : !breed || breed.length > 80 : !name)||!/^\+[1-9]\d{6,14}$/.test(phone))return false;
   const id=String(input.form_attempt_id||'');if(!/^[0-9a-f-]{36}$/i.test(id))return false;
   const dogs=Array.isArray((payload?.raw_payload as Record<string,unknown>)?.dogs)?(payload!.raw_payload as Record<string,unknown>).dogs as Array<Record<string,unknown>>:[];
   const clean=payload?Object.fromEntries(Object.entries(payload).filter(([k])=>!['raw_payload','status','source'].includes(k))):{};
   if(dogs.length)clean.dogs=dogs;
+  if (namedIntro && name) clean.owner_name = name;
   if (introVisit) Object.assign(clean, { lead_variant: INTRO_VISIT_VARIANT, ...(namedIntro ? { intro_visit_identity: 'dog_name', dog_name: leadDogName, ...(breed ? { dog_breed: breed } : {}) } : { dog_breed: breed }) });
-  const row={attempt_id:id,form_type:kind==='application'?'application':'lead',owner_name:introVisit ? null : name,phone,
+  const row={attempt_id:id,form_type:kind==='application'?'application':'lead',owner_name:introVisit && !namedIntro ? null : name.slice(0,160) || null,phone,
     email:introVisit ? null : text(input.email,254)||null,dog_names:text(dogs.map(d=>text(d.dog_name,160)).join(' a ')||input.dog_name,330),
     interest_reason:text(payload?.interest_reason??input.interest_reason,300),source_ref:text(input.source_ref||'/',500),error_stage:stage,
     recovery_payload:clean};
@@ -524,7 +526,8 @@ Deno.serve(async (req: Request) => {
     if (text(input.company || input.website, 200)) return response(origin, 200, { ok: true });
 
     const formType = text(input.form_type || input.formType, 20);
-    const ownerName = text(input.owner_name ?? input.meno, 160);
+    const rawOwnerName = text(input.owner_name ?? input.meno, 161);
+    const ownerName = rawOwnerName.slice(0, 160);
     const phone = text(input.phone ?? input.telefon, 40);
     const rawEmail = formType === 'lead' ? String(input.email ?? '').trim() : '';
     if (rawEmail.length > 254 || (rawEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail))) {
@@ -542,7 +545,7 @@ Deno.serve(async (req: Request) => {
     }
     if (introVisit && ((namedIntro ? !leadDogName || leadDogName.length > 70 || leadBreed.length > 80 || /[\u0000-\u001F\u007F]/.test(leadBreed) ||
         /[\u0000-\u001F\u007F]/.test(leadDogName) || phone.startsWith('+421') && !/^\+421[1-9]\d{8}$/.test(phone) :
-        !leadBreed || leadBreed.length > 80) || ownerName || leadEmail ||
+        !leadBreed || leadBreed.length > 80) || (namedIntro ? rawOwnerName.length > 160 || /[\u0000-\u001F\u007F]/.test(rawOwnerName) : !!ownerName) || leadEmail ||
         input.dog_sex != null || input.pohlavie != null || ARIA_QUESTION_SOURCES.has(text(input.cta_source, 100)))) {
       return response(origin, 400, { ok: false, error: 'invalid_intro_visit' });
     }
@@ -565,7 +568,7 @@ Deno.serve(async (req: Request) => {
     let payload: Record<string, unknown> = {
       form_type: formType,
       status: 'new',
-      owner_name: introVisit ? null : ownerName,
+      owner_name: introVisit && !namedIntro ? null : ownerName || null,
       phone,
       ...(formType === 'lead' && leadEmail ? { email: leadEmail } : {}),
       consent: true,

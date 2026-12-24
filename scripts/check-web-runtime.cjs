@@ -331,9 +331,9 @@ async function advanceLeadContact(form, breed = 'Labrador') {
 
 async function assertLeadContactIntro(form) {
   // Wait for the real React/CSS transition, especially on Safari WebKit.
-  await form.getByRole('heading',{name:'Na aké číslo sa vám môžeme ozvať?',exact:true}).waitFor({state:'visible',timeout:5000});
+  await form.getByRole('heading',{name:'Ako vás môžeme kontaktovať?',exact:true}).waitFor({state:'visible',timeout:5000});
   if (await form.getAttribute('data-lead-step') !== '2' ||
-      !await form.getByRole('heading', {name:'Na aké číslo sa vám môžeme ozvať?', exact:true}).isVisible())
+      !await form.getByRole('heading', {name:'Ako vás môžeme kontaktovať?', exact:true}).isVisible())
     throw new Error('Shared contact step must have its concise heading');
   const state=await form.evaluate(el=>{
     const shell=el.closest('[data-lead-form-shell]');
@@ -349,7 +349,7 @@ async function assertLeadContactIntro(form) {
     const breed=step?.querySelector('input[name="pes"]');
     const phone=step?.querySelector('input[type="tel"]');
     return phone?.required && phone.getBoundingClientRect().width >= 60 &&
-      !el.querySelector('input[name="meno"],input[name="name"],input[type="email"],input[name="pohlavie"]') &&
+      !!step?.querySelector('input[name="meno"]:not([required])') && !el.querySelector('input[name="name"],input[type="email"],input[name="pohlavie"]') &&
       (el.hasAttribute('data-lead-contact-only') ? breed?.required && breed.getBoundingClientRect().bottom <= phone.getBoundingClientRect().top : !breed) &&
       step.scrollWidth <= step.clientWidth + 1;
   });
@@ -3276,7 +3276,7 @@ async function assertConversionPreflight(browser,engine) {
         await dialog.waitFor();
         await assertCompactPuppyContact(dialog);
         const form=dialog.locator('[data-lead-contact-only]');
-        if(await form.locator('[data-lead-dog-step], [name="meno"], [type="email"], [name="pohlavie"]').count())throw Error('Puppy form contains an extra step or retired fields');
+        if(await form.locator('[data-lead-dog-step], [type="email"], [name="pohlavie"]').count())throw Error('Puppy form contains an extra step or retired fields');
         await form.locator('input[name="pes"]').fill('Bodka');
         await form.locator('input[type="tel"]').fill('912 345 678');
         await form.locator('input[type="checkbox"][required]').check();
@@ -3461,11 +3461,13 @@ async function assertConversionPreflight(browser,engine) {
       await form.getByRole('alert').filter({hasText:en?'Enter a complete phone number':'Zadajte celé telefónne číslo'}).waitFor();
       if(posts.length)throw Error('Invalid phone reached transport');
       await phone.fill('912 345 678');
+      await form.locator('[name="meno"]').fill('Fixture Owner');
       await activateFixtureControl(form.getByRole('button',{name:en?'Back':'Späť',exact:true}));
       if(await breed.inputValue()!=='Bodka'||await breedField.inputValue()!=='Írsky vlkodav')throw Error('Dog details lost on Back');
       await advanceLeadContact(form,'Bodka');
       if(await phone.inputValue()!=='912 345 678')throw Error('Phone lost on Back');
-      if(await form.locator('[name="meno"],[type="email"],[name="pohlavie"]').count())throw Error('Unexpected personal fields');
+      if(!await form.locator('[name="meno"]').isVisible()||await form.locator('[type="email"],[name="pohlavie"]').count())throw Error('Unexpected personal fields');
+      if(await form.locator('[name="meno"]').inputValue()!=='Fixture Owner')throw Error('Owner name lost on Back');
       await activateFixtureControl(submit);
       const receipt=!paid&&!en&&width>=1024 ? page.locator('[data-form-dialog][data-visit-sheet] [data-lead-step-success]:visible') : page.locator('[data-lead-step-success]:visible');
       await receipt.waitFor();
@@ -3473,7 +3475,7 @@ async function assertConversionPreflight(browser,engine) {
       const lead=posts[0];
       if(posts.length!==1||lead.phone!=='+421912345678'||lead.dog_name!=='Bodka'||lead.dog_breed!=='Írsky vlkodav'||lead.lead_variant!=='intro_visit'||
         lead.cta_source!==source||lead.utm_campaign!=='intro_visit'||lead.marketing_consent!==false||
-        'owner_name' in lead||'email' in lead||'dog_sex' in lead)throw Error('Lead payload/source/consent mismatch');
+        lead.owner_name!=='Fixture Owner'||'email' in lead||'dog_sex' in lead)throw Error('Lead payload/source/consent mismatch');
       await receipt.getByRole('button',{name:en?'Edit':'Upraviť',exact:true}).click();
       await receipt.locator('input[type="tel"]').fill('+421912345679');
       await receipt.getByRole('button',{name:en?'Save number':'Uložiť opravu',exact:true}).click();
@@ -7857,7 +7859,7 @@ async function assertReviewCandidate(browser,engine){
               throw new Error('Hero interest CTA must scroll to form with reviews still visible: ' + JSON.stringify(placement));
 
             await advanceLeadContact(wizard);
-            if (await wizard.locator('input[name="meno"]').count() || !await wizard.locator('input[name="telefon"]').isVisible())
+            if (!await wizard.locator('input[name="meno"]').isVisible() || !await wizard.locator('input[name="telefon"]').isVisible())
               throw new Error('Lead contact fields missing');
             await wizard.getByRole('button', { name: 'Späť' }).click();
             if(await wizard.locator('input[name="pes"]').inputValue()!=='Labrador')throw new Error('Wizard lost dog details on back');
@@ -8031,7 +8033,7 @@ async function assertReviewCandidate(browser,engine){
               const form=forms.nth(i);
               if(await form.getAttribute('data-lead-step')==='1')await advanceLeadContact(form);
               if(url.pathname.startsWith('/en/')) {
-                await form.getByRole('heading',{name:'What number can we call you on?',exact:true}).waitFor({state:'visible'});
+                await form.getByRole('heading',{name:'How can we contact you?',exact:true}).waitFor({state:'visible'});
                 if(await form.getAttribute('data-lead-step')!=='2')throw new Error('EN contact step missing');
               } else await assertLeadContactIntro(form);
               const sharedBack=form.getByRole('button',{name:url.pathname.startsWith('/en/')?'Back':'Späť',exact:true});

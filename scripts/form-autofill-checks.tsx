@@ -140,7 +140,9 @@ try {
       assert.equal(submission[0]!.body.dog_name, "Bodka");
       assert(!("dog_breed" in submission[0]!.body));
       assert.equal(gaCalls.filter(([command,event,params])=>command==="event"&&event==="form_submit"&&params.source==="inline").length,1);
-      assert(!("owner_name" in submission[0]!.body) && !("email" in submission[0]!.body) && !("dog_sex" in submission[0]!.body));
+      assert.equal(submission[0]!.body.owner_name, "TEST – autofill regression");
+      assert(!("email" in submission[0]!.body) && !("dog_sex" in submission[0]!.body));
+      assert(!requests.filter(r=>r.url.endsWith("/website-landing-event")).some(r=>JSON.stringify(r.body).includes("TEST – autofill regression")), "Never transmit owner name to analytics");
     } else {
       assert.equal(submission[0]!.body.owner_name, "TEST – autofill regression");
     }

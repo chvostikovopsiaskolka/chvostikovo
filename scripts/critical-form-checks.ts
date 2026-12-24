@@ -495,6 +495,9 @@ const namedVisitPayload = buildDbPayload(inquirySchema.parse(namedVisit));
 assert(namedVisitPayload.dog_name==="Bodka" && !("dog_breed" in namedVisitPayload) &&
   !("owner_name" in namedVisitPayload) && !("email" in namedVisitPayload) && !("dog_sex" in namedVisitPayload),
   "Name-only contract must not fabricate or add data.");
+const namedWithOwner = buildDbPayload(inquirySchema.parse({...namedVisit, meno:"Fixture Owner"}));
+assert(namedWithOwner.owner_name==="Fixture Owner" && namedWithOwner.dog_name==="Bodka","Optional owner name maps independently of the dog name.");
+for(const meno of ["x".repeat(161),"A\nB"]){assert(!inquirySchema.safeParse({...namedVisit,meno}).success,"Owner name must be bounded and single-line");}
 const namedWithBreed = buildDbPayload(inquirySchema.parse({...namedVisit, plemeno:"Írsky vlkodav"}));
 assert(namedWithBreed.dog_name==="Bodka" && namedWithBreed.dog_breed==="Írsky vlkodav", "Name and optional breed map to separate CRM fields.");
 for (const plemeno of ["x".repeat(81), "A\nB"]) {
@@ -527,11 +530,11 @@ assert(stagedLeadSource.includes("zaujem:presetInterest") &&
   stagedLeadSource.includes('trackMetaFormConversion("informacie"') &&
   stagedLeadSource.includes("VisitReceipt"),
   "All lead routes must preserve consent, CRM interest, successful-conversion tracking and receipt");
-assert(!stagedLeadSource.includes('name="meno"') &&
+assert(stagedLeadSource.includes('name="meno"') && stagedLeadSource.includes('Full name (optional)') &&
   stagedLeadSource.includes('name="pes"') &&
   !stagedLeadSource.includes('name="email"') &&
   stagedLeadSource.includes('type="tel" inputMode="tel" autoComplete="tel"'),
-  "Paid and homepage enquiry must expose only required dog name and phone.");
+  "Paid and homepage enquiry must retain required dog name and phone and offer optional owner name.");
 assert(stagedLeadSource.includes('{step===2 && <fieldset') &&
   stagedLeadSource.includes('{step===1 && <fieldset') &&
   stagedLeadSource.includes('const fixedContact = Boolean(puppyCheck && presetInterest)'),
@@ -560,7 +563,7 @@ assert(!homePage.includes("<HomePuppyChecker") &&
 assert(!releasedLeadRoute.includes("submitInquiry(") &&
   !homePuppy.includes("submitInquiry(") && !puppyLandingSource.includes("submitInquiry("),
   "Routes/checker must not bypass the single existing backend submission gate");
-assert(stagedLeadSource.includes('pes:dog,...(breed?{plemeno:breed}:{}),telefon:phone') &&
+assert(stagedLeadSource.includes('pes:dog,...(breed?{plemeno:breed}:{}),...(owner?{meno:owner}:{}),telefon:phone') &&
   stagedLeadSource.includes("cta_source: trackingSource") &&
   stagedLeadSource.includes('trackVisitFormEvent("form_submit"'),
   "Dog name, source and successful conversion must be retained inside shared LeadStepForm");
@@ -589,7 +592,7 @@ assert(!shortSchema.safeParse({ typ: "informacie", consent: true, meno: "Test", 
 // v306: typography-only changes in the three option groups; input value attributes are unchanged.
 assert(applicationSource.includes('option.value === "Občas podľa potreby"') && applicationSource.includes("text-xs font-bold sm:text-[13px]") && applicationSource.includes("text-[10px] font-normal sm:text-[11px]"), "Application choice titles must be bold and descriptions smaller; occasional full title bold.");
 assert(shortFormSource.includes('option.value === "Potrebujem škôlku občas"') && shortFormSource.includes("text-xs font-bold sm:text-[13px]") && shortFormSource.includes("text-[10px] font-normal sm:text-[11px]"), "SK enquiry choice titles must stand out without changing option values.");
-assert(sharedLeadForm.includes("What’s your dog’s name?") && sharedLeadForm.includes("What number can we call you on?") &&
+assert(sharedLeadForm.includes("What’s your dog’s name?") && sharedLeadForm.includes("How can we contact you?") &&
   sharedLeadForm.includes('type="submit"') && sharedLeadForm.includes('"Continue"'), "EN two-step enquiry must show clear, native step controls.");
 assert(applicationSource.includes("min-h-20") && !applicationSource.includes("min-h-24"), "Only application usage cards should be more compact.");
 
