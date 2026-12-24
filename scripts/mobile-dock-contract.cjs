@@ -374,12 +374,12 @@ assert(hero.includes('data-home-hero-photos') &&
        hero.includes('data-home-hero-interest-cta') &&
        hero.includes('LEAD_REVIEW_GAP_PHOTOS') &&
        hero.includes('data-home-form-panel') &&
-       hero.includes('data-home-hero-desktop-interest-cta') && hero.includes('data-home-hero-desktop-form') &&
+       !hero.includes('data-home-hero-desktop-interest-cta') && hero.includes('<SchoolmatesProof language={language} />') &&
        hero.includes('hidden={!homeMobileInquiryOpen}') &&
        hero.includes('{homeMobileInquiryOpen && <HomeHeroVisitPanel trackingSource={mobileSource}') &&
        dock.includes('data-home-sidebar') && dock.includes('data-sidebar-visit'),
-       "SK Home keeps photos and mobile disclosure; desktop opens the correctly labeled form from one CTA and left navigation");
-assert(hero.includes('<Reviews variant="hero" language={language} manualPairs reviewGroup="upper" />') &&
+       "SK Home keeps photos and mobile disclosure; desktop uses proof and retains the actual sidebar visit action");
+assert(hero.includes('<Reviews variant="hero" language={language} manualPairs reviewGroup="upper" ratingOnly />') &&
        read('src/routes/index.tsx').includes('<VisitDraftProvider><Hero /></VisitDraftProvider>') &&
        english.includes('{heroInquiryOpen && <section') &&
        !read('src/routes/index.tsx').includes('<Reviews variant="hero" />') &&
@@ -394,7 +394,7 @@ assert(hero.includes('<Reviews variant="hero" language={language} manualPairs re
        campaignOrder.indexOf('{pricingSection}') < campaignOrder.indexOf('<Reviews variant="after-pricing" reviewGroup="lower" />') &&
        campaignOrder.includes('{paidEnrollment}\n          {paidVisitForm}\n          {caretakersSection}\n          {benefitsSection}') &&
        campaignOrder.indexOf('<Reviews variant="after-pricing" reviewGroup="lower" />') < campaignOrder.indexOf('{leadPhotoGallery}</AriaMosaicGallery>') &&
-       paidLeadCurrent.includes('<Reviews variant="lead" reviewGroup="upper" />') &&
+       paidLeadCurrent.includes('<Reviews variant="lead" reviewGroup="upper" ratingOnly />') &&
        english.includes('<HomeEnrollment language="en" />\n      <Pricing interestMode homeLayout language="en" />\n      <Reviews variant="after-pricing" language="en" reviewGroup="lower" />') &&
        paid.includes('data-paid-visit-inline-trigger') &&
        campaignOrder.includes('{campaignFaqSection}'),
@@ -425,7 +425,7 @@ for (const path of ["src/components/site/Hero.tsx","src/components/site/InquiryS
 
 // APP-01 mobile Hero media/CTA/review order + existing liquid panels.
 assert(hero.includes('data-home-hero-photo={index + 1}') &&
-       hero.includes('data-home-hero-learn') &&
+       hero.includes('<SchoolmatesProof language={language} />') &&
        hero.indexOf('data-home-hero-photos') < hero.indexOf('id="home-hero-interest"') &&
        hero.indexOf('<Reviews variant="hero"') < hero.indexOf('id="home-hero-interest"') &&
        css.includes('.site-brand #top [data-home-hero-photos]') &&
@@ -440,7 +440,7 @@ assert(homePage.indexOf('<About homeLayout />') < homePage.indexOf('<DaycarePhot
        homePage.indexOf('<DaycarePhotoCarousel fadeTrackEdges />') < homePage.indexOf('<HomePuppyPerspective />') &&
        homePage.split('<DaycarePhotoCarousel fadeTrackEdges />').length === 2,
        "Existing carousel belongs just below the Home Why/About sequence, once only");
-assert(hero.includes('hero-cta-primary min-h-11 max-w-[320px]') &&
+assert(hero.includes('hero-cta-primary min-h-[46px] w-full') &&
        css.includes('--hero-content-top: 2.25rem; /* mobile home Hero') &&
        css.includes('[data-home-hero-interest-cta] { min-height: 46px; padding-block: 0.5rem; }') &&
        css.includes('margin-top: clamp(1.75rem, 6.5vw, 2.25rem)'),

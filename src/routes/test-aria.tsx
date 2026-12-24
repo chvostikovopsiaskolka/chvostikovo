@@ -26,7 +26,7 @@ import { SchoolmatesFormCrown } from "@/components/site/SchoolmatesFormCrown";
 import { FormDialog } from "@/components/site/FormDialog";
 import { FirstVisitPhoto } from "@/components/site/FirstVisitPhoto";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { Reviews } from "@/components/site/Reviews";
+import { Reviews, SchoolmatesProof } from "@/components/site/Reviews";
 import { DaycarePhotoCarousel, LEAD_REVIEW_GAP_PHOTOS } from "@/components/site/DaycarePhotoCarousel";
 import { PhotoLightbox } from "@/components/site/PhotoLightbox";
 import { AriaMosaicGallery } from "@/components/site/AriaMosaicGallery";
@@ -453,7 +453,7 @@ export function AriaPreviewPage() {
             </div>
           </div>
         </section>);
-  const upperLeadReviews = <Reviews variant="lead" reviewGroup="upper" />;
+  const upperLeadReviews = <Reviews variant="lead" reviewGroup="upper" ratingOnly />;
   const visitFormSection = (<section id="aria-first-visit-form" className="relative overflow-hidden bg-card py-10 sm:py-14">
           <SectionAmbientPaws />
           <div data-lead-form-shell={!isLiveLead || undefined} className="relative z-10 mx-auto max-w-2xl px-4">
@@ -681,8 +681,9 @@ export function AriaPreviewPage() {
               </p>
               )}
               {isLiveLead && <div data-lead-hero-pills className="mx-auto mt-2 flex max-w-md flex-wrap justify-center gap-1">
-                {["Celodenný dohľad", "Vlastný výbeh", "20 € / deň"].map((text,i) => <span key={text} data-lead-hero-pill={i+1} className="grid content-center rounded-full bg-[#f8ddeb] px-2 py-1 font-display text-[10px] font-semibold leading-tight text-forest">{text}{i === 2 ? <span className="block"> s permanentkou</span> : null}</span>)}
+                {[["2+", "opatrovatelia celý deň"], ["≈ 80 m²", "vlastný výbeh"], ["20 € / deň", "s permanentkou"]].map(([value,label],i) => <span key={value} data-lead-hero-pill={i+1} className="grid content-center gap-1 font-display text-[10px] font-semibold leading-tight text-forest"><strong>{value}</strong><span>{label}</span></span>)}
               </div>}
+              {isLiveLead && <div data-lead-hero-proof><SchoolmatesProof /></div>}
               {isLiveLead && <div data-lead-hero-action className="mx-auto w-full max-w-[320px]">
                 <a className="hero-cta-primary flex w-full items-center justify-center font-display font-bold" data-paid-hero-form-jump
                   href="#aria-hero-form" aria-controls="aria-hero-form" onClick={(event) => {

@@ -1,12 +1,10 @@
-import { DAYCARE_INTRO_ID } from "./DaycareIntro";
 import { EnglishInquiryForm } from "./EnglishInquiryForm";
 import { useEffect, useRef, useState } from "react";
 import { FIRST_VISIT_HEADING, FIRST_VISIT_SUBHEADING, LeadStepForm } from "./LeadStepForm";
 import { LEAD_REVIEW_GAP_PHOTOS } from "./DaycarePhotoCarousel";
 import { PhotoLightbox } from "./PhotoLightbox";
-import { FormDialog } from "./FormDialog";
 import { LeadFormIntro } from "./LeadFormIntro";
-import { Reviews } from "./Reviews";
+import { Reviews, SchoolmatesProof } from "./Reviews";
 import { PawTrailBackground } from "./PawTrailBackground";
 import { SchoolmatesFormCrown } from "./SchoolmatesFormCrown";
 import { trackMarketingInteraction } from "@/lib/analytics";
@@ -18,14 +16,11 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
   language?: "sk" | "en";
 }) {
   const t = (sk: string, en: string) => language === "en" ? en : sk;
-  const desktopSource = t("hero_desktop_inline", "en_hero_desktop_inline");
   const mobileSource = t("home_hero_interest_mobile", "en_hero_mobile_form");
   const visitCta = t("Dohodnite si úvodnú návštevu", "Arrange a first visit");
   const visitNote = t("Úvodná návšteva je bezplatná.", "The first visit is free.");
   const isHome = language === "sk";
   const [homeMobileInquiryOpen, setHomeMobileInquiryOpen] = useState(false);
-  const [homeDesktopInquiryOpen, setHomeDesktopInquiryOpen] = useState(false);
-  const desktopInquiryButtonRef = useRef<HTMLButtonElement>(null);
   const homeMobileInquiryRef = useRef<HTMLDivElement>(null);
   function focusHomeMobileInquiry() {
     const panel = homeMobileInquiryRef.current;
@@ -46,11 +41,6 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
       onMobileInquiryOpen?.();
     }
   }
-  const learnMore = () => <a id="home-hero-learn-more" data-home-hero-learn={isHome || undefined}
-    href={isHome ? "#" + DAYCARE_INTRO_ID : "#en-benefits"} onClick={() => {
-      trackMarketingInteraction("hero_learn_more", t("hero_desktop", "en_hero_desktop_cta"));
-      void trackCookielessInteraction("explore_daycare", t("home_hero_desktop_20261028", "en_hero_desktop_cta"), language);
-    }} className={isHome ? "hero-cta-primary min-h-11 max-w-[320px]" : "min-h-11 inline-flex items-center font-semibold text-forest hover:underline"}>{t("Chcem zistiť viac", "Learn more")}</a>;
   const [activePhoto, setActivePhoto] = useState<number | null>(null);
 
   return (
@@ -106,20 +96,7 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
               <span data-home-hero-title-line className="block">{t("ktorú si váš psík ", "your dog ")}<span className="text-coral-dark">{t("zamiluje", "will love")}</span></span>
             </h1>
 
-            <div className="home-hero-desktop-cta order-3 mt-5 grid justify-items-start gap-1">
-              {!isHome && <>
-                <button type="button" className="hero-cta-primary" data-home-hero-desktop-interest-cta
-                  aria-expanded={mobileInquiryOpen} aria-controls="home-hero-inline-form"
-                  onClick={() => openInquiry(desktopSource)}>{visitCta}</button>
-                <p className="text-sm text-forest/80">{visitNote}</p>
-              </>}
-              {isHome ? <button type="button" ref={desktopInquiryButtonRef} className="hero-cta-primary min-h-11 max-w-[360px]"
-                data-home-hero-desktop-interest-cta aria-haspopup="dialog" aria-expanded={homeDesktopInquiryOpen} onClick={() => {
-                  trackMarketingInteraction("inquiry_cta", desktopSource, FIRST_VISIT_HEADING);
-                  void trackCookielessInteraction("inquiry_cta", desktopSource, language);
-                  setHomeDesktopInquiryOpen(true);
-                }}>{FIRST_VISIT_HEADING}</button> : learnMore()}
-            </div>
+
           </div>
 
           {!isHome && mobileInquiryOpen && <div id="home-hero-inline-form" className="mx-auto mt-8 w-full min-w-0 max-w-[560px] scroll-mt-24">
@@ -137,16 +114,10 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
           </div>}
         </div>
       </div>
-      <div className="relative z-10 mt-6 sm:mt-10 lg:mt-5"><Reviews variant="hero" language={language} manualPairs reviewGroup="upper" /></div>
+      <div className="relative z-10 mt-3 sm:mt-5 lg:mt-5"><SchoolmatesProof language={language} /><Reviews variant="hero" language={language} manualPairs reviewGroup="upper" ratingOnly /></div>
       {isHome && <div id="home-hero-interest" ref={homeMobileInquiryRef} hidden={!homeMobileInquiryOpen} data-home-hero-revealed-form className="relative z-10 mx-auto mt-5 w-full max-w-xl scroll-mt-24 px-4 lg:hidden">
         {homeMobileInquiryOpen && <HomeHeroVisitPanel trackingSource={mobileSource} />}
       </div>}
-      {isHome && <FormDialog open={homeDesktopInquiryOpen} onOpenChange={setHomeDesktopInquiryOpen}
-        title={FIRST_VISIT_HEADING} subtitle={FIRST_VISIT_SUBHEADING} returnFocusRef={desktopInquiryButtonRef}>
-        <div data-home-hero-desktop-form>
-          <LeadStepForm questionInHeading compact sharedVisit trackingSource={desktopSource} />
-        </div>
-      </FormDialog>}
       <PhotoLightbox photos={LEAD_REVIEW_GAP_PHOTOS} active={activePhoto}
         onChange={setActivePhoto} onClose={() => setActivePhoto(null)} language={language} />
     </section>

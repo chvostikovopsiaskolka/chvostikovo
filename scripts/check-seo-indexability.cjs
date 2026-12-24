@@ -330,7 +330,7 @@ for (const markup of [homeHtml, enHome, skCampaign]) {
   assert(!/A pass requires regular attendance|Podmienkou kúpy permanentky je/u.test(clean),
     "Public marketing must not present twice-weekly attendance as a pass purchase rule");
 }
-assert(/data-lead-hero-pill="3"[^>]*>20 € \/ deň[\s\S]{0,80}s permanentkou/u.test(skCampaign),
+assert(/data-lead-hero-pill="3"[^>]*><strong>20 € \/ deň<\/strong>[\s\S]{0,80}s permanentkou/u.test(skCampaign),
   "Campaign hero must disclose that the 20 € daily rate is for the pass");
 assert(enPuppyAlignment.includes('DHPPi: distemper, infectious hepatitis, parvovirus and parainfluenza; L: leptospirosis'),
   "English puppy FAQ must retain the named DHPPi and L diseases from the approved Slovak answer");

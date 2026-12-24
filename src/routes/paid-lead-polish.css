@@ -100,7 +100,7 @@
   --paid-photo-width: min(100%, 42rem);
   display: grid;
   grid-template-columns:minmax(0,1fr);
-  grid-template-areas: "title" "photos" "pills" "action";
+  grid-template-areas: "title" "photos" "pills" "proof" "action";
   justify-items: center;
   row-gap: 0;
 }
@@ -125,7 +125,7 @@
   margin:12px auto 0;
 }
 [data-paid-campaign-v2].lead-brand-live [data-lead-hero-photos] { grid-area:photos; }
-[data-paid-campaign-v2].lead-brand-live [data-lead-hero-pills] { grid-area:pills; display:grid; grid-template-columns:minmax(0,1.22fr) minmax(0,.96fr) minmax(0,.89fr); gap:clamp(5px,1.5vw,12px); }
+[data-paid-campaign-v2].lead-brand-live [data-lead-hero-pills] { grid-area:pills; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(5px,1.5vw,12px); }
 [data-paid-campaign-v2].lead-brand-live [data-lead-hero-pill] { min-inline-size:0; white-space:nowrap; text-align:center; }
 [data-paid-campaign-v2].lead-brand-live [data-lead-hero-action] { grid-area:action; margin:clamp(16px,4vw,25px) auto 0; max-width:320px; }
 [data-paid-campaign-v2].lead-brand-live [data-daycare-intro-in-hero] .daycare-intro__points { text-align:center; }
@@ -158,7 +158,7 @@ body:has([data-paid-campaign-v2]) [data-aria-chat-lead] [data-aria-chat-requirem
 /* Wrapped words, not clipped letters, when the campaign pills meet the webfont at 320px. */
 @media (max-width:430px) {
   [data-paid-campaign-v2].lead-brand-live [data-lead-hero-pills] {
-    grid-template-columns:minmax(0,1.03fr) minmax(0,.9fr) minmax(0,1.14fr);
+    grid-template-columns:repeat(3,minmax(0,1fr));
   }
   [data-paid-campaign-v2].lead-brand-live [data-lead-hero-pill] {
     white-space:normal;
@@ -233,8 +233,7 @@ body:has([data-paid-campaign-v2]) [data-aria-chat-lead] [data-aria-chat-requirem
 [data-paid-campaign-v2].lead-brand-live [data-aria-price-only-launcher] [data-aria-price-label] { border-end-end-radius:3px; }
 [data-paid-campaign-v2] [data-paid-visit-safety] { margin-block-start:1rem; }
 [data-paid-campaign-v2].lead-brand-live [data-lead-hero-pill] {
-  /* White on the previous #ffa414 was below the minimum for small text. */
-  background-color:#b45107; color:#fff; box-shadow:0 2px 9px rgb(180 81 7 / 22%);
+  background-color:#fff; color:#54213e; border:1px solid rgb(84 33 62 / 18%); border-radius:12px; box-shadow:none; white-space:normal; padding-block:8px;
 }
 [data-paid-campaign-v2] [data-aria-price-only-launcher] [data-aria-bubble-question="pricing"]:hover [data-aria-price-label] { --paid-price-fill:#ebc5de; }
 
@@ -280,3 +279,6 @@ body:has([data-paid-campaign-v2]) [data-aria-chat-lead][data-aria-refined-bubble
 @media (min-width:640px) {
   [data-paid-campaign-v2].lead-brand-live #aria-caretakers [data-safety-diplomas] img { max-inline-size: 11rem; }
 }
+
+[data-paid-campaign-v2].lead-brand-live [data-lead-hero-pill] strong { font-size:clamp(14px,4vw,20px); line-height:1.15; }
+[data-paid-campaign-v2].lead-brand-live [data-lead-hero-proof] { grid-area:proof; margin-block-start:12px; }
