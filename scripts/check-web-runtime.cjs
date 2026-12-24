@@ -3456,7 +3456,7 @@ async function assertConversionPreflight(browser,engine) {
       if(await phone.inputValue()!=='912 345 678')throw Error('Phone lost on Back');
       if(await form.locator('[name="meno"],[type="email"],[name="pohlavie"]').count())throw Error('Unexpected personal fields');
       await activateFixtureControl(submit);
-      const receipt=page.locator('[data-lead-step-success]:visible');
+      const receipt=!paid&&!en&&width>=1024 ? page.locator('[data-form-dialog][data-visit-sheet] [data-lead-step-success]:visible') : page.locator('[data-lead-step-success]:visible');
       await receipt.waitFor();
       if(!en&&await receipt.locator('a[href^="tel:"]').count())throw Error('Slovak receipt must not duplicate Monty or Contact');
       const lead=posts[0];
