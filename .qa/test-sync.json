@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "e3c561dd33a55c3e0bfedbebd0e7fe6ff1c3a312",
-  "fingerprint": "1be1f06a0ea508d758b38cb1c02432282343f308c44da69f6a0a021a28f03ae6",
+  "fingerprint": "159f13fdbdd6870c4e090d5aaadb036c10e86a39a3ce1842b05514662a1a3938",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared visual CTA, navigation CSS and paid/home proof markup affect all public consumers. Preserve required full Chromium/WebKit, form security and attribution suite. Existing desktop hero inquiry entry is explicitly retired; the active sidebar inquiry is exercised instead, including focus recovery, native payload, consent and original sidebar source. No database or form API logic change. SEO artifact assertion recognizes the price in strong markup with the same qualifier; sitemap/llms unchanged.",
@@ -48,7 +48,7 @@
     },
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "02175955b5bfa9ece4de220a7c25860888fb34b14a43e5fcddaab121d25421bf",
+      "digest": "a61c76a7bdc270ae1a3aba45fe4da53dcb620518a75ce54767733a6027ffc841",
       "status": "updated",
       "evidence": "Review affected desktop home, paid hero proof cards/ratings, CTA paint and dock state. Keep geometry, responsive targets, exact lead payload and consent, focus, pricing, section order and form error scenarios.",
       "approvedContract": "Approved Dec 24 visual design of proof, primary CTA and bottom/side navigation; unchanged form semantics, routes and tracking.",
@@ -66,8 +66,8 @@
         },
         {
           "scenario": "Primary CTA and mobile navigation",
-          "before": "White CTA with filled pink arrow; orange glass dock active.",
-          "after": "Existing orange fill with contrast, simple arrow; white dock dark inactive and accessible pink active."
+          "before": "White CTA with filled pink arrow and resting glow; orange glass dock active.",
+          "after": "Existing orange fill with measured contrast and simple arrow; no resting halo requirement, native interaction feedback retained; white dock dark inactive and accessible pink active."
         }
       ],
       "retained": [
