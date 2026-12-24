@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';import vm from 'node:vm';import {stripTypeScriptTypes} from 'node:module';
+import {securityEdgeSourceV336} from './helpers/security-edge-source-v336.mjs';
+import {uploadImageEdgeBindings} from './helpers/upload-image-edge-fixture.cjs';
+const env={SUPABASE_URL:'https://synthetic.invalid',SUPABASE_SERVICE_ROLE_KEY:'synthetic-secret',PASSPORT_VACCINE_PILOT_USER_ID:'owner',PASSPORT_VACCINE_PILOT_DOG_ID:'1',GRADEBOOK_PILOT_ENABLED:'true'};
+let handler,calls=[],capability=true,failRead=false;
+const json=(x,s=200)=>new Response(JSON.stringify(x),{status:s});
+const row={date:'2026-12-24',visit_id:42,revision:2,marks:{civics:{mark:'pig',note:'Synthetic'}},note:'',day_bee:false};
+const fetch=async(url,opts={})=>{
+ const u=new URL(String(url));assert.equal(u.origin,'https://synthetic.invalid');const p=u.pathname,t=p.split('/').at(-1),body=typeof opts.body==='string'?JSON.parse(opts.body):opts.body;
+ if(p==='/auth/v1/user'){const token=new Headers(opts.headers).get('authorization');return token==='Bearer expired'?json({},401):json({id:token==='Bearer other'?'other':'owner',email:'synthetic@example.invalid',email_confirmed_at:'2026-01-01'})}
+ if(t==='consume_request_limit_v336'||t==='portal_customer_access_allowed_v336')return json(true);if(t==='staff')return json([]);
+ if(t==='customer_owner_links')return json([{owner_id:10,allowed_dog_ids:[1]}]);
+ if(t==='dogs')return json([{id:1,owner_id:10,name:'Synthetic dog',active:true,photo_path:null}]);
+ if(t==='customer_profiles')return json([{user_id:'owner',status:'active'}]);
+ if(t==='portal_gradebook_capability_v1'){calls.push({t,body});return json(capability);}
+ if(t==='portal_gradebook_entries_v1'){calls.push({t,body});if(failRead)return json({message:'fake secret'},503);return json([{...row,recipient_user_id:'private-not-returned',draft:'private-not-returned'}]);}
+ return json([]);
+};
+vm.runInNewContext(stripTypeScriptTypes(securityEdgeSourceV336('customer-portal-api')),{...uploadImageEdgeBindings,Deno:{env:{get:key=>env[key]},serve:fn=>handler=fn},fetch,Request,Response,URL,URLSearchParams,crypto,Uint8Array,console});
+const post=async(token,body)=>{const r=await handler(new Request('https://synthetic.invalid',{method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify(body)}));return {status:r.status,data:await r.json()}};
+const get={action:'get_gradebook_pilot',dog_id:1};
+assert.equal((await post('other',get)).status,403);assert.equal((await post('owner',{...get,dog_id:2})).status,403);assert.equal((await post('owner',{...get,dog_id:'1'})).status,403);assert.equal(calls.length,0);
+env.GRADEBOOK_PILOT_ENABLED='false';assert.equal((await post('owner',get)).status,403);assert.equal(calls.length,0);env.GRADEBOOK_PILOT_ENABLED='true';
+capability=false;assert.equal((await post('owner',get)).status,403);assert.equal(calls.length,1);capability=true;
+const published=await post('owner',{...get,user_id:'forged',recipient:'forged'});assert.equal(published.status,200);assert.deepEqual(published.data,{data:{entries:[row]}});assert.deepEqual(calls.at(-1),{t:'portal_gradebook_entries_v1',body:{p_user:'owner',p_dog:1}});
+failRead=true;assert.equal((await post('owner',get)).status,503);assert.ok(!JSON.stringify((await post('owner',get)).data).includes('fake secret'));
+console.log('PASS actual Edge read handler: default-off, exact authenticated pilot and DOG ID, database gate required, no forged recipient, explicit field projection, generic error.');

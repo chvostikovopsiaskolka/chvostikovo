@@ -7317,3 +7317,33 @@ html[data-bella-redesign] .passport-vaccine-cta[data-proof-pointer-return]:focus
 #customerPassportV500 #passportVet .vet-opening-hours p,#customerPassportV500 #passportVet .vet-opening-hours small{margin:0;font:inherit}
 #customerPassportV500 #passportVet .vet-opening-hours small{font-size:11px;opacity:.85}
 #bellaVetDialog #vetSearch::-webkit-search-cancel-button{filter:grayscale(1);opacity:.7}
+
+
+/* Gradebook pilot candidate. Existing palette/cutouts; final mascot files still required. */
+html[data-gradebook-pilot][data-bella-redesign].customer-design.booking-dock-v485 .bottom-nav:has(#navBookAddV220){grid-template-columns:repeat(5,minmax(0,1fr))!important}
+html.customer-design.booking-dock-v485 .bottom-nav #navGradebook[hidden]{display:none!important}
+html[data-gradebook-pilot] #menuGradebook,html[data-gradebook-pilot] [data-dock-action=menuGradebook]{display:none!important}
+html[data-gradebook-pilot][data-bella-redesign].customer-design.booking-dock-v485 .bottom-nav #navGradebook:not([hidden]){display:grid!important;position:relative;place-items:center;min-height:44px;min-width:0;gap:2px;color:var(--bella-ink);padding:0!important}
+html[data-gradebook-pilot] .bottom-nav #navGradebook>svg{width:21px;height:21px}
+html[data-gradebook-pilot] .bottom-nav #navGradebook>span{font-size:.64rem;line-height:1.05;font-weight:800;white-space:nowrap}
+#gradebookTab .gradebook-view-v1{color:var(--bella-ink,#392a3c);display:grid;gap:12px;padding:12px 0}
+#gradebookTab .gradebook-view-v1 h1{font-size:clamp(23px,6vw,32px);margin:0}
+#gradebookTab .gradebook-tabs-v1{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#gradebookTab .gradebook-tabs-v1 button{min-height:44px;min-width:0;border:0;border-radius:14px;background:var(--chv-card,#fff);color:var(--bella-ink,#392a3c);font:inherit;font-weight:650;font-size:.81rem;padding:4px;-webkit-tap-highlight-color:transparent}
+#gradebookTab .gradebook-tabs-v1 button[aria-selected=true]{background:#5c2a52;color:#fff}
+#gradebookTab .gradebook-card-v1{border-radius:18px;background:var(--chv-card,#fff);padding:12px;margin:0 0 10px;overflow-wrap:anywhere;box-shadow:0 1px 5px #5c2a5215}
+#gradebookTab .gradebook-card-v1 h2{font-size:1rem;margin:0 0 9px}
+#gradebookTab .gradebook-card-v1 h3{font-size:.85rem;margin:10px 0 4px}
+#gradebookTab .gradebook-card-v1 p{margin:4px 0;color:inherit}
+#gradebookTab .gradebook-counts-v1{display:flex;gap:10px;margin-bottom:8px;align-items:stretch}
+#gradebookTab .gradebook-count-v1{min-width:0;flex:1;display:grid;justify-items:center;align-content:center;gap:2px;padding:8px;background:#f7edf3;border-radius:15px;color:#5c2a52}
+#gradebookTab .gradebook-count-v1 strong{font-size:1.5rem;line-height:1}
+#gradebookTab .gradebook-count-v1 span{font-size:.82rem;text-align:center}
+#gradebookTab .gradebook-subject-line-v1{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:.82rem}
+#gradebookTab .gradebook-note-v1{font-size:.83rem}
+#gradebookTab .gradebook-card-v1 small{display:block;font-size:.76rem}
+#gradebookTab [hidden]{display:none!important}
+html[data-customer-theme=dark] #gradebookTab .gradebook-count-v1{background:#46273f;color:#fff}
+
+html[data-gradebook-pilot] .bottom-nav #gradebookBadgeV1[hidden]{display:none!important}
+html[data-gradebook-pilot] .bottom-nav #gradebookBadgeV1:not([hidden]){display:grid!important;place-items:center;position:absolute;top:3px;right:4px;min-width:16px;height:16px;border-radius:20px;background:#ae2040;color:white;font-size:10px;}

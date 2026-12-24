@@ -453,6 +453,8 @@ async function customerBootstrap(user: Json, token: string) {
     ensureDogSubmission(user),
   ]);
   const passportDogId = passportPilotDog(user, profile, linkedDogRows);
+  const gradebookCapability = gradebookPilotCapability(userId,passportDogId);
+  const gradebookBadge = gradebookPilotBadge(userId,passportDogId,gradebookCapability);
   const dogIds = linkedDogRows.map((dog) => Number(dog.id)).filter(Boolean);
   const sharedActiveRequests = dogIds.length
     ? rest(
@@ -569,6 +571,8 @@ async function customerBootstrap(user: Json, token: string) {
     profile,
     dogs,
     ...(passportDogId ? {passport_vaccine_pilot_dog_id:passportDogId,passport_classmates_and_name:true,passport_vet_appointment_pilot:Deno.env.get('PASSPORT_VET_APPOINTMENT_PILOT_ENABLED') === 'true'} : {}),
+    gradebook_pilot: await gradebookCapability,
+    gradebook_badge: await gradebookBadge,
     submissions,
     requests,
     shared_passes_enabled: sharedInfo.enabled === true,
@@ -910,6 +914,45 @@ async function passportExtrasPilot(user: Json, payload: Json, action: string) {
     if (msg === 'História prevencie je plná.') return fail(msg,409);
     return fail('Údaje preukazu sa nepodarilo načítať alebo uložiť.',503);
   }
+}
+
+// Read-only gradebook pilot. Never use payload identity and never expose drafts.
+async function gradebookPilotCapability(userId: string, dogId: number | null) {
+  if(Deno.env.get('GRADEBOOK_PILOT_ENABLED')!=='true'||!Number.isSafeInteger(dogId))return false;
+  try {
+    return await rest('rpc/portal_gradebook_capability_v1',{method:'POST',body:{p_user:userId,p_dog:dogId}})===true;
+  }catch{return false;}
+}
+async function gradebookPilotBadge(userId: string,dogId: number | null,enabled: Promise<boolean>) {
+  if(!await enabled)return 0;
+  try {
+    const n=await rest('rpc/portal_gradebook_badge_v1',{method:'POST',body:{p_user:userId,p_dog:dogId}});
+    return Number.isSafeInteger(n)&&Number(n)>=0?Number(n):0;
+  }catch{return 0;}
+}
+async function gradebookPilotRead(user: Json,payload: Json) {
+  const dogId=payload.dog_id,ids=payload.visit_ids;
+  if(Deno.env.get('GRADEBOOK_PILOT_ENABLED')!=='true'||!await authorizedPassportDog(user,dogId)||
+    !await gradebookPilotCapability(String(user.id),dogId as number))return fail('Gradebook unavailable.',403);
+  if(!Array.isArray(ids)||ids.length>500||ids.some(id=>!Number.isSafeInteger(id)||Number(id)<=0))return fail('Invalid gradebook visit list.');
+  try{
+    const n=await rest('rpc/portal_gradebook_read_v1',{method:'POST',body:{p_user:String(user.id),p_dog:dogId,p_visit_ids:[...new Set(ids)]}});
+    if(!Number.isSafeInteger(n)||Number(n)<0)return fail('Gradebook could not load.',503);
+    return json({data:{badge:n}});
+  }catch{return fail('Gradebook could not load.',503);}
+}
+async function gradebookPilotEntries(user: Json, payload: Json) {
+  const dogId=payload.dog_id;
+  if(Deno.env.get('GRADEBOOK_PILOT_ENABLED')!=='true'||!await authorizedPassportDog(user,dogId))
+    return fail('Gradebook unavailable.',403);
+  const scope={p_user:String(user.id),p_dog:dogId};
+  if(!await gradebookPilotCapability(scope.p_user,dogId as number))
+    return fail('Gradebook unavailable.',403);
+  try{
+    const rows=await rest('rpc/portal_gradebook_entries_v1',{method:'POST',body:scope}) as Array<Json>;
+    if(!Array.isArray(rows))return fail('Gradebook could not load.',503);
+    return json({data:{entries:rows.map(r=>({date:r.date,visit_id:r.visit_id,revision:r.revision,marks:r.marks,note:r.note,day_bee:r.day_bee}))}});
+  }catch{return fail('Gradebook could not load.',503);}
 }
 
 // Bella-only private appointment; no booking/reservation, no direct clinic communication.
@@ -1525,6 +1568,8 @@ Deno.serve(async (req: Request) => {
     let body:Json={};try{body=JSON.parse(rawBody)}catch{}
     const action = String(body.action || '');
     if(!staff){const scope=action==='send_message'?'message_user':action.startsWith('upload_')?'upload_user':'mutation_user';const limited=await securityLimitV336(req,scope,String(user.id),SUPABASE_URL,SERVICE_KEY,CORS);if(limited)return limited;}
+    if (action === 'get_gradebook_pilot') return await gradebookPilotEntries(user,body);
+    if (action === 'mark_gradebook_read') return await gradebookPilotRead(user,body);
     if (action === 'get_passport_pending_classmates') return await pendingPassportClassmates(user, body);
     if (action === 'get_passport_vet' || action === 'save_passport_vet') return await passportVet(user, body, action);
     if (['get_passport_vet_appointment_pilot','save_passport_vet_appointment_pilot','cancel_passport_vet_appointment_pilot'].includes(action)) return await passportVetAppointment(user,body,action);

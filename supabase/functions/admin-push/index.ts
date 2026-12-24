@@ -96,6 +96,7 @@ function customerNotificationUrlV363(record: Json): string {
     return "/?open=messages&conversation=" + id + suffix;
   if (['vet_appointment_before','vet_appointment_vaccination'].includes(type) && record.entity_type === 'dog')
     return '/?open=vet-appointment&dog=' + id + '&section=' + (type === 'vet_appointment_vaccination' ? 'vaccines' : 'vet') + suffix;
+  if (type === "gradebook_entry" && record.entity_type === "gradebook_visit") return '/?open=gradebook&visit=' + id + suffix;
   if (type === "announcement_push" && record.entity_type === "announcement")
     return "/?open=announcement&announcement=" + id + suffix;
   return "/";
@@ -355,6 +356,18 @@ async function messageForWebhook(body: Json) {
   }
 
   if (table === "portal_notifications") {
+    if (record.notification_type === 'gradebook_entry') {
+      if(Deno.env.get('GRADEBOOK_PILOT_NOTIFICATIONS_ENABLED')!=='true'||body.type!=='INSERT'||record.entity_type!=='gradebook_visit')return null;
+      const visit=Number(record.entity_id);
+      if(!Number.isSafeInteger(visit)||visit<=0||typeof record.recipient_user_id!=='string'||!record.recipient_user_id)return null;
+      try{
+        const allowed=await rest('rpc/portal_gradebook_push_current_v1',{method:'POST',body:JSON.stringify({p_user:record.recipient_user_id,p_visit:visit,p_event_key:record.event_key})});
+        if(allowed!==true)return null;
+      }catch{return null;}
+      return {title:'Chvostíkovo',body:'V žiackej knižke pribudol nový zápis.',tag:'portal-'+id,
+        recipientUserId:String(record.recipient_user_id),audience:'customer',customerUrl:customerNotificationUrlV363(record)};
+    }
+
     if (["vet_appointment_before","vet_appointment_vaccination"].includes(String(record.notification_type))) {
       if (Deno.env.get("PASSPORT_VET_APPOINTMENT_REMINDERS_ENABLED") !== "true" || body.type!=="INSERT" || record.entity_type!=="dog") return null;
       try {

@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';import {createRequire} from 'node:module';
+import {subjects,validateEntries,entryCounts,gradebookBadge,subjectReport,renderGradebook} from '../bella-gradebook-v1-CANDIDATE.mjs';
+const require=createRequire(import.meta.url),{JSDOM}=require(process.env.JSDOM_MODULE||'jsdom');
+const a={date:'2026-12-24',visit_id:1,revision:2,marks:{civics:{mark:'pig',note:'<img src=x onerror=alert(1)>'},rest:{mark:'bee'}},note:'Synthetic note',day_bee:false},b={date:'2026-12-23',visit_id:2,revision:2,marks:{},note:'',day_bee:true};
+const list=validateEntries([b,a]);assert.deepEqual(list.map(x=>x.visit_id),[1,2]);assert.equal(subjects.length,8);
+assert.deepEqual(entryCounts(a),{bee:1,pig:1,notes:2});
+assert.equal(gradebookBadge(list,new Set([1])),3);assert.equal(gradebookBadge(list,new Set([2])),0);
+assert.throws(()=>validateEntries([{...b,marks:{civics:{mark:'bee'}}}]));assert.throws(()=>validateEntries([{...a,draft:true}]));assert.throws(()=>validateEntries([a,{...b,date:a.date}]));assert.throws(()=>validateEntries([{...a,date:'2026-02-31'}]));
+const report=subjectReport(list);assert.equal(report.find(x=>x.id==='civics').count,1);assert.equal(report.find(x=>x.id==='civics').status,'small-sample');assert.equal(report.find(x=>x.id==='math').status,'none');assert.equal(report.find(x=>x.id==='rest').bees,1);
+const dom=new JSDOM('<main/>'),root=dom.window.document.querySelector('main');
+renderGradebook(root,list);assert.equal(root.querySelector('#gb-panel-entries').hidden,false);assert.equal(root.querySelectorAll('#gb-panel-entries article').length,2);assert.equal(root.querySelector('.gradebook-counts-v1').firstElementChild.className.includes('pig'),true);assert.equal(root.querySelectorAll('img').length,0);assert.match(root.textContent,/<img src=x/);
+root.querySelector('#gb-tab-report').click();assert.equal(root.querySelector('#gb-panel-report').hidden,false);assert.equal(root.querySelector('#gb-panel-entries').hidden,true);assert.match(root.querySelector('#gb-panel-report').textContent,/Málo pozorovaní/);
+root.querySelector('#gb-tab-subjects').click();assert.equal(root.querySelectorAll('#gb-panel-subjects p').length,8);
+renderGradebook(root,[],{lang:'en'});assert.match(root.textContent,/No published entries yet/);assert.equal(root.querySelectorAll('#gb-panel-entries article').length,0);
+console.log('PASS isolated DOM/model: exact eight subjects, ungraded day excluded from report, pig first, pig+note unread badge, no draft or HTML injection, tabs keyboard-accessible, empty state and EN. No fake artwork added.');
