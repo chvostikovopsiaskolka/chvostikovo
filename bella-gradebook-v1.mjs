@@ -88,7 +88,7 @@ export function renderGradebook(container,entries,{lang='sk',icons={}}={}) {
  for(const [,sk,english] of subjects)subjectPanel.append(node('p',tr(sk,english),'gradebook-card-v1'));
  for(const item of subjectReport(entries)){
   const card=node('article',null,'gradebook-card-v1');card.append(node('h2',tr(item.sk,item.en)));
-  card.append(node('p',item.status==='none'?tr('Zatiaľ nehodnotené','Not assessed yet'):tr(item.bees+' včeličiek z '+item.count+' hodnotení',item.bees+' bees from '+item.count+' assessments')));
+  card.append(node('p',item.status==='none'?tr('Zatiaľ nehodnotené','Not assessed yet'):tr(item.bees+' '+(item.bees===1?'včelička':item.bees>=2&&item.bees<=4?'včeličky':'včeličiek')+' z '+item.count+' '+(item.count===1?'hodnotenia':'hodnotení'),item.bees+' '+(item.bees===1?'bee':'bees')+' from '+item.count+' '+(item.count===1?'assessment':'assessments'))));
   if(item.status==='small-sample')card.append(node('small',tr('Málo pozorovaní','Too few observations')));
   if(item.ungraded)card.append(node('small',tr(item.ungraded+' bez hodnotenia',item.ungraded+' without a grade')));
   reportPanel.append(card);

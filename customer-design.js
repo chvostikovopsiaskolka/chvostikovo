@@ -2378,7 +2378,7 @@
       const [m,response]=await Promise.all([import('./bella-gradebook-v1.mjs?v='+APP_BUILD),api({action:'get_gradebook_pilot',dog_id:dog.id})]);
       if(!current())return;
       const entries=m.validateEntries(response.data?.entries);
-      m.renderGradebook(container,entries,{lang:document.documentElement.lang});
+      const icon=kind=>()=>{const img=document.createElement("img");img.src="/bella-gradebook-"+kind+"-v1.svg?v="+APP_BUILD;img.alt="";img.width=44;img.height=44;return img;}; m.renderGradebook(container,entries,{lang:document.documentElement.lang,icons:{pig:icon("pig"),bee:icon("bee")}});
       if(entries.length&&(state.data?.gradebook_badge>0||(state.data.notifications||[]).some(n=>n.notification_type==='gradebook_entry'&&!n.read_at))){
         try {
           const seen=await api({action:'mark_gradebook_read',dog_id:dog.id,visit_ids:entries.map(e=>e.visit_id)});
