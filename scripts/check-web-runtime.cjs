@@ -7561,7 +7561,7 @@ async function assertReviewCandidate(browser,engine){
                           (innerWidth>=640 || parseFloat(getComputedStyle(heading).fontSize)<=14) &&
                           Math.abs(box.left-text.left)<=48 && Math.abs(box.right-text.right)<=48;
                       })(),
-                    formDepth:getComputedStyle(document.querySelector('#informujte-sa [data-home-inquiry-card]')).boxShadow.includes('rgb'),
+                    formDepth:(()=>{const el=document.querySelector('#informujte-sa [data-home-inquiry-card]'),style=getComputedStyle(el),rim=getComputedStyle(el,'::after');return style.boxShadow==='none'&&style.borderTopWidth==='0px'&&rim.backgroundImage.includes('rgb(186, 100, 142)')&&rim.paddingTop==='2px'&&rim.pointerEvents==='none';})(),
                     heroFormOrDesktopCta: innerWidth < 1024
                       ? !!document.getElementById('home-hero-interest')?.hidden && heroCta?.getBoundingClientRect().height>=44
                       : !!document.querySelector('#top [data-schoolmates-proof]') && !!document.querySelector('[data-home-sidebar] [data-sidebar-visit]'),
@@ -7624,7 +7624,7 @@ async function assertReviewCandidate(browser,engine){
                         links.length===1 && monty?.contains(links[0]) && !el.contains(links[0]) &&
                         [...links].every(link=>link.getAttribute('href')==='tel:+421951069395'&&link.getBoundingClientRect().height>=44);
                     })(),
-                    firstVisit:getComputedStyle(document.getElementById('prva-navsteva')).backgroundColor==='rgb(145, 64, 107)' && ![...document.querySelectorAll('#prva-navsteva button')].some(el=>el.textContent.includes('Dohodnúť úvodnú návštevu')),
+                    firstVisit:(()=>{const section=document.getElementById('prva-navsteva'),steps=[...section.querySelectorAll('[data-home-visit-stage]')],note=section.querySelector('[data-home-visit-safety]'),controls=[...section.querySelectorAll('[data-home-visit-interest-cta]')];return getComputedStyle(section).backgroundColor==='rgb(145, 64, 107)'&&steps.length===3&&steps[2].nextElementSibling===note&&controls.length===1&&controls[0].textContent==='Dohodnúť úvodnú návštevu'&&controls[0].getBoundingClientRect().height>=44&&controls[0].getBoundingClientRect().top>=note.getBoundingClientRect().bottom&&steps.every(step=>getComputedStyle(step).backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(step.querySelector('h3')).borderBottomWidth==='1px');})(),
                     pricingFits:[...document.querySelectorAll('[data-home-pricing-columns] *')].every(el=>el.scrollWidth<=el.clientWidth+2),
                     paws:!!document.querySelector('#top .paw-trail-background'),
                   };
