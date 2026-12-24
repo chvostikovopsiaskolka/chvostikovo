@@ -673,6 +673,7 @@ body.site-brand .mobile-dock[data-home-dock][data-one-row-dock] .mobile-dock-ite
    safe area, focus and handlers. Keep the active state accessible and distinct. */
 @media (max-width:1023px) and (forced-colors:none) {
   body .mobile-dock .mobile-dock-bar,
+  body .mobile-dock[data-one-row-dock] .mobile-dock-bar,
   body.site-brand .mobile-dock[data-home-dock][data-one-row-dock] .mobile-dock-bar,
   body.site-brand:has(#top) .mobile-dock[data-home-dock][data-one-row-dock] .mobile-dock-bar,
   [data-puppy-landing] .mobile-dock[data-subpage-dock] .mobile-dock-bar {
