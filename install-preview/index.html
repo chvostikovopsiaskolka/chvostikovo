@@ -8,7 +8,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; script-src 'self'; style-src 'unsafe-inline'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="theme-color" content="#773762">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Chvostíkovo">
   <link rel="apple-touch-icon" sizes="180x180" href="/install-preview/install-preview-180.png?v=20261217-v2">
   <link rel="icon" type="image/png" sizes="192x192" href="/install-preview/install-preview-192.png?v=20261217-v2">
@@ -17,6 +17,8 @@
   <script defer src="/install-preview/install-preview.js"></script>
   <style>
     * { box-sizing: border-box }
+    html { background: #773762 }
+    body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top,0px); background: #773762; pointer-events: none; z-index: 3 }
     body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 1.5rem; background: #fff5f1; color: #381e35; font: 1rem/1.5 system-ui, sans-serif }
     main { max-width: 24rem; width: 100%; padding: 2rem; background: white; border-radius: 1.5rem; text-align: center }
     img { border-radius: 1.25rem }

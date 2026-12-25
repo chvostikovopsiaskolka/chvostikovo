@@ -172,7 +172,7 @@ export async function mountMap(box,tr,select,signal,{preview=false,onFailure=()=
   resize.observe(box);
   const destroy=()=>{
     if(dead)return;
-    dead=true;signal.removeEventListener('abort',destroy);lifetime.abort();clearTimeout(timer);resize.disconnect();delete box.dataset.loaded;delete box.dataset.settled;box.hidden=true;zoomer.remove();
+    dead=true;signal.removeEventListener('abort',destroy);lifetime.abort();clearTimeout(timer);resize.disconnect();delete box.dataset.loaded;delete box.dataset.settled;if(!preview)box.hidden=true;zoomer.remove();
     markers.forEach(marker=>marker.remove());map.remove();
   };
   const fail=()=>{if(dead)return;destroy();if(!signal.aborted)onFailure();};
