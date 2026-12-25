@@ -106,12 +106,31 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await mini.scrollIntoViewIfNeeded();
  const loading=mini.locator('.vet-map-spinner');await loading.waitFor();
  assert.ok((await mini.evaluate(el=>getComputedStyle(el).boxShadow))!=='none');
+ const geometry=()=>mini.evaluate(el=>{const a=el.getBoundingClientRect(),b=el.parentElement.getBoundingClientRect();return [a.width,a.height,b.height]});
+ const pendingGeometry=await geometry();
+ assert.ok(pendingGeometry[1]>=125,'known mapped clinic reserves full frame before tiles');
+ await page.evaluate(()=>{window.__miniPendingCanvas=document.querySelector('#passportVet .maplibregl-canvas');Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));});
+ assert.deepEqual(await geometry(),pendingGeometry,'background pending map retains frame');
+ await page.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event('visibilitychange'));});
+ assert.deepEqual(await geometry(),pendingGeometry,'resume during slow tiles retains frame');
+ assert.equal(await page.evaluate(()=>!window.__miniPendingCanvas||window.__miniPendingCanvas===document.querySelector('#passportVet .maplibregl-canvas')),true);
  if(process.env.PASSPORT_SCREENSHOTS)await page.screenshot({path:process.env.PASSPORT_SCREENSHOTS+'/'+engine.name()+'-'+width+'-vet-warm.png'});
  rangeMode='ok';headerRelease();
  // The local WebKit port may not offer WebGL: deliberate honest failure is acceptable only if no context is created.
  const outcome=await mini.evaluate(async el=>{for(let i=0;i<120;i++){if(el.hasAttribute('data-loaded'))return 'loaded';if(el.hasAttribute('data-map-error'))return 'error';await new Promise(r=>setTimeout(r,100));}return 'timeout';});
  assert.ok(outcome==='loaded'||outcome==='error','map must reach genuine loaded or unavailable state');
- if(outcome==='loaded'){assert.equal(await mini.locator('.vet-map-loading').isVisible(),false);if(process.env.PASSPORT_SCREENSHOTS){await page.screenshot({path:process.env.PASSPORT_SCREENSHOTS+'/'+engine.name()+'-'+width+'-vet-ready.png'});await emergency.scrollIntoViewIfNeeded();await page.screenshot({path:process.env.PASSPORT_SCREENSHOTS+'/'+engine.name()+'-'+width+'-vet-emergency.png'});}}
+ if(outcome==='loaded'){assert.equal(await mini.locator('.vet-map-loading').isVisible(),false);
+ const readyGeometry=await geometry();const requestCount=mapRequests.filter(r=>r.path.endsWith('.pmtiles')).length;
+ await page.evaluate(()=>{window.__miniReadyCanvas=document.querySelector('#passportVet .maplibregl-canvas');Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));});
+ assert.deepEqual(await geometry(),readyGeometry,'ready map retains geometry in background');
+ rangeMode='fail';
+ await page.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event('visibilitychange'));});await page.waitForTimeout(300);
+ assert.deepEqual(await geometry(),readyGeometry,'ready map retains geometry on foreground');
+ assert.equal(await page.evaluate(()=>window.__miniReadyCanvas===document.querySelector('#passportVet .maplibregl-canvas')),true,'same canvas after resume');
+ assert.equal(await mini.locator('.vet-map-loading').isVisible(),false,'ready map does not flash spinner');
+ assert.equal(await mini.getAttribute('data-loaded'),'');
+ assert.equal(mapRequests.filter(r=>r.path.endsWith('.pmtiles')).length,requestCount,'no new range requests for unchanged preview on resume');
+ rangeMode='ok';if(process.env.PASSPORT_SCREENSHOTS){await page.screenshot({path:process.env.PASSPORT_SCREENSHOTS+'/'+engine.name()+'-'+width+'-vet-ready.png'});await emergency.scrollIntoViewIfNeeded();await page.screenshot({path:process.env.PASSPORT_SCREENSHOTS+'/'+engine.name()+'-'+width+'-vet-emergency.png'});}}
  else assert.equal(await mini.locator('.vet-mini-open').innerText(),'Mapa je nedostupná. Otvoriť mapu');
  assert.equal(mapRequests.filter(r=>r.range==='bytes=0-16383').length,1,'warm public header was reused');
  rangeMode='fail';await mini.locator('.vet-mini-open').click();const picker=page.locator('#bellaVetDialog');await picker.waitFor();
@@ -122,8 +141,16 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await picker.locator('#vetSearch').fill('CURA');await picker.getByRole('option',{name:/CURA Animalis/}).click();assert.equal(await picker.locator('#vetTel').innerText(),'+421911660616');assert.match(await picker.locator('#vetContactVerification').innerText(),/Poloha na mape nie je overená/);assert.equal(await picker.locator('.vet-panel-handle').isVisible(),false);assert.equal(await picker.locator('.vet-map .vet-pin').count(),0);assert.equal(await picker.locator('.vet-choice-hours-v591 .vet-hours-row').count(),0);assert.match(await picker.locator('.vet-choice-hours-v591').innerText(),/hodiny nie sú overené/);await picker.locator('#vetSearch').fill('');
  const retryMap=picker.locator('.vet-map-retry');await retryMap.waitFor({timeout:15000});assert.equal(await picker.locator('#vetSearch').isVisible(),true);rangeMode='ok';await retryMap.click();assert.equal(await picker.locator('.vet-map-retry').isVisible(),false);
  await picker.locator('#bellaVetClose').click();await picker.waitFor({state:'hidden'});
- await mini.waitFor();await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));});assert.equal(await mini.isVisible(),false);
+ await mini.waitFor();const beforeResumeHeight=await mini.evaluate(el=>el.getBoundingClientRect().height);
+ await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));});
+ assert.equal(await mini.isVisible(),true);assert.equal(await mini.evaluate(el=>el.getBoundingClientRect().height),beforeResumeHeight);
  await page.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event('visibilitychange'));});await mini.waitFor();
+ assert.equal(await mini.evaluate(el=>el.getBoundingClientRect().height),beforeResumeHeight);
+ // Revoking identity must end retention, even without a native page unload.
+ await page.evaluate(()=>{window.__mapOwner=state.session.user.id;state.session.user.id='other-map-fixture';document.dispatchEvent(new Event('visibilitychange'));});
+ assert.equal(await mini.isVisible(),false);assert.equal(await mini.locator('.maplibregl-canvas').count(),0);
+ await page.evaluate(()=>{state.session.user.id=window.__mapOwner;});
+ console.log('PASS stable mini-map pending/resume and changed-owner disposal',engine.name(),width,outcome,pendingGeometry);
  await page.locator('#customerPassportBackV500').click();assert.equal(await page.locator('.maplibregl-canvas').count(),0);
  await page.evaluate(()=>{window.ChvostikovoLocale.setLanguage('en');state.data.passport_vet_appointment_pilot=true;});await open();await page.getByText('Planning a vet visit?').waitFor();assert.equal(await page.getByText('Save the date, time and reason for your visit. We will remind you the day before, and on the day of a vaccination update.').isVisible(),true);assert.equal(await page.locator('.vet-catalogue-call a').innerText(),'Daytime reception');assert.equal(await page.locator('[data-vet-today]').textContent(),'Emergency service');const emergencyEN=page.locator('.vet-emergency-call');await emergencyEN.waitFor();assert.match(await emergencyEN.innerText(),/Night emergency\s+20:00–8:00/);assert.equal(await emergencyEN.getAttribute('href'),'tel:+421905579559');await page.locator('.vet-appointment-card').getByRole('button',{name:'Add appointment'}).click();await page.getByText('Please arrange the appointment with the clinic. This reminder is just for you.',{exact:true}).waitFor();await page.locator('#vetAppointmentDialog').getByText(/We will remind you the day before/).waitFor();await page.locator('#vetAppointmentDialog').getByRole('button',{name:'Close'}).click();await page.locator('#customerPassportBackV500').click();
  assert.equal(await page.evaluate(()=>document.querySelectorAll('script[src*="maplibre-gl-csp.js"]').length),1);

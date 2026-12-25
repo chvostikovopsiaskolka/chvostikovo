@@ -7151,6 +7151,7 @@ html[data-bella-redesign] #customerPassportV500 .passport-prevention-cards .bell
 #bellaVetDialog .vet-zoom{position:absolute;right:7px;top:7px;border-radius:12px;background:white;box-shadow:0 2px 7px #42283a22}
 #bellaVetDialog .vet-zoom button{font:500 23px/1 system-ui}
 :is(#bellaVetDialog,#customerPassportV500 .vet-mini-map) .vet-pin{width:44px;height:44px;position:absolute;pointer-events:auto}
+#customerPassportV500 .vet-mini-map:not([data-loaded]) .vet-pin{visibility:hidden}
 #customerPassportV500 .vet-mini-map .vet-pin{background:transparent!important;border:0!important;box-shadow:none!important;outline:none!important;padding:0!important;pointer-events:none}
 :is(#bellaVetDialog,#customerPassportV500 .vet-mini-map) .vet-pin svg{
   position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:22px;height:27.5px;
