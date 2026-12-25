@@ -6797,13 +6797,13 @@ html[data-bella-redesign]:not([data-customer-theme=dark]){
  --bellin-viewport-paint:var(--customer-chrome-surface,#e1c9e6);
  --bellin-app-canvas:linear-gradient(180deg,var(--customer-chrome-surface,#e1c9e6),#eee0ed 23%,#f8eff2 51%,#fcf2eb 72%,#f9dfcb);
 }
-html[data-bella-redesign]:not([data-customer-theme=dark]).customer-design:not(.design-reservations-open):not([data-bellin-passport-chrome]) body:has(#bookingTab:not(.hidden) > #bellaOverviewScrollV454 > [data-bellin-inline]),
-html[data-bella-redesign][data-gradebook-pilot]:not([data-customer-theme=dark]).customer-design:not([data-bellin-passport-chrome]) body:has(#gradebookTab:not(.hidden)){
+html[data-bella-redesign]:not([data-customer-theme=dark]).customer-design:not(.design-reservations-open):not([data-bellin-passport-chrome]):not([data-bellin-launch-chrome]) body:has(#bookingTab:not(.hidden) > #bellaOverviewScrollV454 > [data-bellin-inline]),
+html[data-bella-redesign][data-gradebook-pilot]:not([data-customer-theme=dark]).customer-design:not([data-bellin-passport-chrome]):not([data-bellin-launch-chrome]) body:has(#gradebookTab:not(.hidden)){
  background:var(--bellin-app-canvas) fixed!important;background-size:100% 100% !important;
 }
 /* Fixed layer behind the independent overview scroller. */
-html[data-bella-redesign].customer-design:not(.design-reservations-open):not([data-bellin-passport-chrome]) body:has(#bookingTab:not(.hidden) > #bellaOverviewScrollV454 > [data-bellin-inline])::before,
-html[data-bella-redesign][data-gradebook-pilot].customer-design:not([data-bellin-passport-chrome]) body:has(#gradebookTab:not(.hidden))::before{
+html[data-bella-redesign].customer-design:not(.design-reservations-open):not([data-bellin-passport-chrome]):not([data-bellin-launch-chrome]) body:has(#bookingTab:not(.hidden) > #bellaOverviewScrollV454 > [data-bellin-inline])::before,
+html[data-bella-redesign][data-gradebook-pilot].customer-design:not([data-bellin-passport-chrome]):not([data-bellin-launch-chrome]) body:has(#gradebookTab:not(.hidden))::before{
  content:""!important;display:block!important;position:fixed!important;inset:0!important;pointer-events:none;
  width:100%;height:100%;z-index:0;transform:none!important;opacity:.24!important;
  background:url("data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox%3D'0 0 360 800' preserveAspectRatio%3D'none'%3E%3Cdefs%3E%3Cg id%3D'paw' fill%3D'none' stroke-width%3D'1.25'%3E%3Cellipse cx%3D'5' cy%3D'15' rx%3D'3.6' ry%3D'5' transform%3D'rotate(-24 5 15)'%2F%3E%3Cellipse cx%3D'12' cy%3D'7' rx%3D'3.7' ry%3D'5.2' transform%3D'rotate(-8 12 7)'%2F%3E%3Cellipse cx%3D'21' cy%3D'7' rx%3D'3.7' ry%3D'5.2' transform%3D'rotate(8 21 7)'%2F%3E%3Cellipse cx%3D'28' cy%3D'15' rx%3D'3.6' ry%3D'5' transform%3D'rotate(24 28 15)'%2F%3E%3Cpath d%3D'M8 25C9 21 12 17 16 17S23 21 25 25C28 32 23 35 19 32Q16 30 13 32C8 35 4 31 8 25Z'%2F%3E%3C%2Fg%3E%3C%2Fdefs%3E%3Cuse href%3D'%23paw' stroke%3D'%23763654' transform%3D'translate(16 18) scale(0.9) rotate(-22 16 18)'%2F%3E%3Cuse href%3D'%23paw' stroke%3D'%23f97316' transform%3D'translate(268 80) scale(0.85) rotate(23 16 18)'%2F%3E%3Cuse href%3D'%23paw' stroke%3D'%23763654' transform%3D'translate(311 210) scale(1.26) rotate(-28 16 18)'%2F%3E%3Cuse href%3D'%23paw' stroke%3D'%23f97316' transform%3D'translate(52 285) scale(1.05) rotate(22 16 18)'%2F%3E%3Cuse href%3D'%23paw' stroke%3D'%23763654' transform%3D'translate(171 378) scale(0.9) rotate(-10 16 18)'%2F%3E%3Cuse href%3D'%23paw' stroke%3D'%23f97316' transform%3D'translate(308 463) scale(1.1) rotate(30 16 18)'%2F%3E%3Cuse href%3D'%23paw' stroke%3D'%23763654' transform%3D'translate(10 567) scale(1.15) rotate(-19 16 18)'%2F%3E%3Cuse href%3D'%23paw' stroke%3D'%23f97316' transform%3D'translate(219 651) scale(0.81) rotate(36 16 18)'%2F%3E%3Cuse href%3D'%23paw' stroke%3D'%23763654' transform%3D'translate(73 736) scale(0.9) rotate(-8 16 18)'%2F%3E%3Cuse href%3D'%23paw' stroke%3D'%23763654' transform%3D'translate(107 80) scale(0.53) rotate(12 16 18)'%2F%3E%3Cuse href%3D'%23paw' stroke%3D'%23f97316' transform%3D'translate(299 137) scale(0.55) rotate(-30 16 18)'%2F%3E%3Cuse href%3D'%23paw' stroke%3D'%23763654' transform%3D'translate(16 347) scale(0.64) rotate(-15 16 18)'%2F%3E%3Cuse href%3D'%23paw' stroke%3D'%23f97316' transform%3D'translate(132 493) scale(0.49) rotate(33 16 18)'%2F%3E%3Cuse href%3D'%23paw' stroke%3D'%23763654' transform%3D'translate(272 744) scale(0.62) rotate(-24 16 18)'%2F%3E%3C%2Fsvg%3E") center / 100% 100% no-repeat!important;
@@ -6816,7 +6816,7 @@ html[data-bella-redesign] #bookingDogProfile :is(#bookingDogAvatar,.dual-dog-pho
 /* One viewport mask, matched to the actual top of each canvas. The launch
    surface is separate from signed-in content and the dark passport's page. */
 html[data-bella-redesign]{--bellin-safe-top-paint:var(--customer-chrome-surface,#e1c9e6)}
-html[data-bella-redesign][data-customer-theme=dark]:has(#customerPassportPageV500){--bellin-safe-top-paint:var(--chv-page,#211923)}
+html[data-bella-redesign][data-customer-theme=dark]:not([data-bellin-launch-chrome]):has(#customerPassportPageV500){--bellin-safe-top-paint:var(--chv-page,#211923)}
 html:is([data-bellin-splash],[data-bellin-first-paint]){--bellin-safe-top-paint:#773762}
 html[data-bella-redesign] dialog::backdrop{top:env(safe-area-inset-top,0px)}
 html[data-bella-redesign].customer-design:has(#appView:not(.hidden))::after,
@@ -7680,4 +7680,21 @@ html[data-bella-redesign] body>dialog#bellaAriaDock .bella-aria-action{backgroun
 html[data-bella-redesign] body>dialog#bellaAriaDock :is(.bella-aria-vet-primary,.bella-aria-action):focus-visible{outline-color:#763654}
 html[data-bella-redesign] body>dialog#bellaAriaDock .bella-aria-bubble,
 html[data-bella-redesign] body>dialog#bellaAriaDock .bella-aria-bubble p{color:#fff!important;background:transparent!important;border:0!important;box-shadow:none!important}
-)
+
+/* Use the portrait canvas length, not the physical desktop viewport. Avoid a
+   containment context that could re-anchor the viewport-fixed booking tray. */
+@media(min-width:720px) and (hover:hover) and (pointer:fine){
+ html[data-bella-redesign] #bellaOverviewScrollV454{--care-width:min(208px,calc((var(--bella-desktop-canvas,400px) - 72px)/2))}
+ html[data-bella-redesign]:not([data-customer-theme=dark]) #bellaOverviewScrollV454{--care-width:clamp(172px,calc((var(--bella-desktop-canvas,400px) - 72px)/2),188px)}
+}
+/* The actual native canvas and safe inset belong to the branded launch until
+   it ends; signed-in Overview can already exist underneath the loading art. */
+html.customer-design[data-bellin-launch-chrome]:has(#loading){--bellin-launch-safe-top:env(safe-area-inset-top,0px);--bellin-safe-top-paint:#773762;background:#773762!important}
+html.customer-design[data-bellin-launch-chrome]:has(#loading) body{background:#773762!important}
+html.customer-design[data-bellin-launch-chrome]::after,
+html.customer-design[data-bellin-launch-chrome]:has(#appView:not(.hidden))::after{content:"";position:fixed;inset:0 0 auto;height:var(--bellin-launch-safe-top);background:#773762;z-index:2147483646;pointer-events:none}
+
+/* Shared title row geometry, same existing passport font and safe-inset level. */
+html[data-bella-redesign] #gradebookTab .gradebook-view-v1{padding-top:max(0px,calc(max(16px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-top))))}
+html[data-bella-redesign] #gradebookTab .gradebook-view-v1 h1{display:grid;align-content:center;min-height:44px;margin-inline:4px;font-family:"Bella Jakarta",system-ui,sans-serif;font-weight:800}
+html[data-bella-redesign].customer-design #bookingTab #bookingDogProfile[data-bellin-profile-layout=pass][data-passport-overview] #bellaOverviewPortrait #bookingDogName{box-sizing:border-box;width:100%!important;max-width:100%!important;text-align:center!important}
