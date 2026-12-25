@@ -1,3 +1,4 @@
+import { criticalMarketingFontLinks } from "@/lib/critical-marketing-fonts";
 import { createFileRoute } from "@tanstack/react-router";
 import { AriaPreviewPage } from "./test-aria";
 
@@ -22,7 +23,7 @@ export const Route = createFileRoute("/psia-skolka-kosice")({
       { name: "twitter:description", content: description },
       { name: "twitter:image", content: `${BASE_URL}/og-image.png` },
     ],
-    links: [{ rel: "canonical", href: URL }],
+    links: [...criticalMarketingFontLinks, { rel: "canonical", href: URL }],
   }),
   // Approved Aria preview becomes the actual paid lead experience. The
   // route-specific noindex/canonical head remains owned by this route.

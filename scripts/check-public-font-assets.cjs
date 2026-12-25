@@ -42,4 +42,15 @@ for (const [name, expected] of Object.entries(provenance.files)) {
   if (isLicense) assert.deepEqual(fs.readFileSync(path.join(output, 'font-licenses', name)), actual);
   else assert(emitted.has(expected.sha256), 'Missing exact published local subset: ' + name);
 }
+// Real Pages HTML: preload exactly the existing first-view font files only on
+// the three marketing entry routes (404.html is the existing HOME SPA copy).
+const expectedCritical = ["plus-jakarta-sans-v12-latin-500-800.woff2", "plus-jakarta-sans-v12-latin-ext-500-800.woff2", "poppins-v24-latin-700.woff2", "poppins-v24-latin-ext-700.woff2", "nunito-sans-v19-latin.woff2", "nunito-sans-v19-latin-ext.woff2"].map(name => path.basename(emitted.get(provenance.files[name].sha256))).sort();
+const criticalRoutes = new Set(["index.html","404.html","psia-skolka-kosice/index.html","en/dog-daycare-kosice/index.html"]);
+for (const file of html) {
+  const relative = path.relative(output,file).replace(/\\/g,"/");
+  const links = [...fs.readFileSync(file,'utf8').matchAll(/<link\b[^>]*>/gi)].map(([tag]) => Object.fromEntries([...tag.matchAll(/([\w-]+)="([^"]*)"/g)].map(([,key,value])=>[key.toLowerCase(),value]))).filter(link => link.rel==='preload' && link.as==='font');
+  if (!criticalRoutes.has(relative)) { assert.equal(links.length,0,'Unexpected other-route font preload: '+relative); continue; }
+  assert.deepEqual(links.map(link=>path.basename(link.href)).sort(),expectedCritical,'Wrong critical font files: '+relative);
+  assert(links.every(link=>link.href.startsWith('/') && !link.href.startsWith('//') && link.type==='font/woff2' && link.crossorigin==='anonymous' && faces.some(face=>face.includes(link.href))), 'Preload must match a local existing CSS font request: '+relative);
+}
 console.log(`[fonts] PASS: ${html.length} Pages routes, no Google font origin, exact WOFF2 and all OFL notices.`);

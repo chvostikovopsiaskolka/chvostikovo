@@ -5052,9 +5052,9 @@ async function assertPuppyHeroFlow(page) {
 }
 
 async function assertPublicReviewFirstPaint(browser,engine) {
-  for(const [route,width] of [['/',390],['/',1280],['/en/dog-daycare-kosice/',1280],['/psia-skolka-kosice/',390],['/psia-skolka-kosice/',1280]]){
+  for(const [route,width,reducedMotion='no-preference'] of [['/',390],['/',1280],['/en/dog-daycare-kosice/',1280],['/psia-skolka-kosice/',390],['/psia-skolka-kosice/',1280],['/',320,'reduce'],['/en/dog-daycare-kosice/',390,'reduce'],['/psia-skolka-kosice/',320,'reduce']]){
     const selector=(route.startsWith('/en/')?'#reviews':'#recenzie')+' [data-review-depth]';
-    const context=await browser.newContext({viewport:{width,height:844},isMobile:width<640,hasTouch:width<640});
+    const context=await browser.newContext({viewport:{width,height:844},isMobile:width<640,hasTouch:width<640,reducedMotion});
     let resume;
     let scriptGate=new Promise(resolve=>{resume=resolve;});
     try{
@@ -5080,11 +5080,15 @@ async function assertPublicReviewFirstPaint(browser,engine) {
         });
         if(!covering)return null;
         const box=covering.getBoundingClientRect();
+        const left=el.querySelector(':scope > [data-review-loop-copy]:first-child'),right=el.querySelector(':scope > [data-review-pair="1"]');
+        const overlap=slide=>{const r=slide?.getBoundingClientRect();return r?Math.max(0,Math.min(r.right,rect.right)-Math.max(r.left,rect.left)):0;};
+        const peeks=[overlap(left),overlap(right)];
         return {
           pair:covering.dataset.reviewPair??'copy',
           names:[...covering.querySelectorAll('figcaption')].map(e=>e.textContent.trim()),
           centered:Math.abs((box.left+box.right)/2-center)<3,
           crisp:getComputedStyle(covering).filter==='none',
+          peeks,symmetric:Math.min(...peeks)>4&&Math.abs(peeks[0]-peeks[1])<2,decorative:left?.inert&&left?.getAttribute('aria-hidden')==='true',
           images:[...covering.querySelectorAll('img')].map(img=>[img.alt,img.loading,img.complete&&img.naturalWidth>0]),
         };
       };
@@ -5109,7 +5113,7 @@ async function assertPublicReviewFirstPaint(browser,engine) {
       if(paid&&!await page.evaluate(verifyPaidFirstPaint,true))
         throw Error('Paid first paint: expected a single Monty form below the introductory visit and the unchanged first review deck before pricing at '+width);
       const first=await track.evaluate(measure);
-      if(!first||first.pair!=='0'||!first.centered||!first.crisp||first.names.join('|')!=='Danka & Kevin|Daniel & Teo')
+      if(!first||first.pair!=='0'||!first.centered||!first.crisp||!first.symmetric||!first.decorative||first.names.join('|')!=='Danka & Kevin|Daniel & Teo')
         throw Error('Wrong initial review pair '+route+' '+width+': '+JSON.stringify(first));
       if(first.images.map(i=>i[0]+':'+i[1]).join('|')!=='Kevin:eager|Teo:eager')
         throw Error('First two review photos are not requested before hydration: '+JSON.stringify(first.images));
@@ -5126,7 +5130,9 @@ async function assertPublicReviewFirstPaint(browser,engine) {
           const visible=[...el.querySelectorAll(':scope > [data-review-slide]')].find(slide=>{
             const b=slide.getBoundingClientRect();return b.left<x&&b.right>x;
           });
-          frames.push(visible&&getComputedStyle(visible).filter==='none'?visible.dataset.reviewPair??'copy':'blur-or-gap');
+          const overlap=slide=>{const b=slide?.getBoundingClientRect();return b?Math.max(0,Math.min(b.right,root.right)-Math.max(b.left,root.left)):0;};
+          const left=overlap(el.querySelector(':scope > [data-review-loop-copy]:first-child')),right=overlap(el.querySelector(':scope > [data-review-pair="1"]'));
+          frames.push({pair:visible&&getComputedStyle(visible).filter==='none'?visible.dataset.reviewPair??'copy':'blur-or-gap',left,right});
           requestAnimationFrame(sample);
         };
         requestAnimationFrame(sample);
@@ -5139,7 +5145,7 @@ async function assertPublicReviewFirstPaint(browser,engine) {
       if(paid&&!await page.evaluate(verifyPaidFirstPaint,false))
         throw Error('Paid first paint: hydration changed the Hero order, swapped the form/review nodes, or opened the form at '+width);
       const frames=await page.evaluate(()=>{window.__recordHomeReviewPaint=false;return window.__homeReviewPaintFrames;});
-      if(!after||after.pair!=='0'||!after.centered||!after.crisp||!after.images.every(i=>i[2])||!frames.length||frames.some(i=>i!=='0'))
+      if(!after||after.pair!=='0'||!after.centered||!after.crisp||!after.symmetric||!after.decorative||after.peeks.some((x,i)=>Math.abs(x-first.peeks[i])>2)||!after.images.every(i=>i[2])||!frames.length||frames.some(f=>f.pair!=='0'||Math.min(f.left,f.right)<4||Math.abs(f.left-f.right)>2||Math.abs(f.left-first.peeks[0])>2||Math.abs(f.right-first.peeks[1])>2))
         throw Error('Review carousel shifted during hydration '+route+' '+width+': '+JSON.stringify({after,frames}));
       if(width>=1024&&(route==='/'||route.startsWith('/en/'))){
         // A real horizontal position is saved by the inline router/browser
@@ -5161,7 +5167,7 @@ async function assertPublicReviewFirstPaint(browser,engine) {
         },selector);
         await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
         const restored=await track.evaluate(measure);
-        if(!restored||restored.pair!=='0'||!restored.centered||!restored.crisp)
+        if(!restored||restored.pair!=='0'||!restored.centered||!restored.crisp||!restored.symmetric||!restored.decorative)
           throw Error('A previous review swipe changed the reload first paint '+route+': '+JSON.stringify(restored));
         await recordPaint();
         resume();
@@ -5169,7 +5175,7 @@ async function assertPublicReviewFirstPaint(browser,engine) {
         await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
         const settled=await track.evaluate(measure);
         const reloadFrames=await page.evaluate(()=>{window.__recordHomeReviewPaint=false;return window.__homeReviewPaintFrames;});
-        if(!settled||settled.pair!=='0'||!settled.centered||!settled.crisp||!reloadFrames.length||reloadFrames.some(i=>i!=='0'))
+        if(!settled||settled.pair!=='0'||!settled.centered||!settled.crisp||!settled.symmetric||!settled.decorative||settled.peeks.some((x,i)=>Math.abs(x-restored.peeks[i])>2)||!reloadFrames.length||reloadFrames.some(f=>f.pair!=='0'||Math.min(f.left,f.right)<4||Math.abs(f.left-f.right)>2||Math.abs(f.left-restored.peeks[0])>2||Math.abs(f.right-restored.peeks[1])>2))
           throw Error('Reloaded review carousel moved while enabling native scroll '+route+': '+JSON.stringify({settled,reloadFrames}));
       }
       console.log('PASS '+engine+' reviews first paint and hydration '+route+' '+width);

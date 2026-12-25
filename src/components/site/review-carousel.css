@@ -15,11 +15,14 @@
   position: relative;
   padding-inline: var(--review-gutter);
 }
-/* Static reviews still paint normally. Do not restore an old horizontal
-   offset into a different slide sequence: the wrap copies only enter layout
-   in the same layout effect that activates native scrolling and centers #1. */
+/* Keep the SSR center and both peeks at their hydrated positions. Only the
+   inert leading wrap copy enters the static layout, offset by its own width
+   and the track gap. The layout effect resets this offset before paint. */
+.review-depth-track { --review-static-gap: .75rem; gap: var(--review-static-gap); }
 .review-depth-track:not([data-review-loop-ready]) { overflow: clip; scroll-snap-type: none; }
 .review-depth-track:not([data-review-loop-ready]) > [data-review-loop-copy] { display: none; }
+.review-depth-track:not([data-review-loop-ready]) > [data-review-loop-copy]:first-child { display: flex; margin-inline-start: calc(-100% - var(--review-static-gap)); }
+.review-depth-track:not([data-review-loop-ready]) > .review-depth-pair { transition: none; }
 .review-depth-pair {
   flex-basis: 100%;
   transform-origin: center top;
@@ -32,7 +35,7 @@
 }
 @media (max-width: 639px) {
   .review-depth-stage { --review-gutter: 2.25rem; }
-  .review-depth-track { gap: 0.375rem; }
+  .review-depth-track { --review-static-gap: .375rem; }
 }
 @media (min-width: 640px) {
   .review-depth-stage { mask-image: linear-gradient(90deg, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent); }
