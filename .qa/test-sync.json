@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "e778a883ab5021f4c4961f29c27e5c30bf193201",
-  "fingerprint": "65705430107d840de47d8e6265783ac55e93a856e3caa146012214bf338f3628",
+  "fingerprint": "5b0016c183544f2b28ac664142bc88036132b503b3da03060cab6792850b6640",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared review and quote, home/campaign CTA and real campaign form relocation; no payload, endpoint, consent, attribution ID or data changes. One keyed form retains mount and draft; initial/nonhero lower position preserved. Existing active browser and static checks updated; historical cta-funnel-browser label synchronized; form-related functional change and shared source retain full mandatory gates.",
@@ -28,9 +28,9 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "daf590e194e1cd0c029ce4ca5b00cde9192bbf39a85375e32a3d579eb239a7a8",
+      "digest": "8eaa7a641520d068d1ad1cb6b34d4f74d17117bec5a2895bbcad69a12c080204",
       "status": "updated",
-      "evidence": "Exact hero rating+star spacing, approved quote and signature in both locales, rest marker, centered application CTA. Campaign single keyed form actual hero move/close/reopen, retained draft and DOM identity, original click and submit attribution, exact three unboxed stages, warning beneath, pink Monty heading and four care parts. Historical geometry and interaction assertions preserved.",
+      "evidence": "Exact hero rating+star spacing, approved quote and signature in both locales, rest marker, centered application CTA. Campaign single keyed form actual hero move/close/reopen, retained draft and DOM identity, original click and submit attribution, exact three unboxed stages, warning beneath, pink Monty heading and four care parts. Historical geometry and interaction assertions preserved. CI #900 WebKit body failures diagnosed: 320px hero text had insufficient cross-platform font-width reserve; hero lane now 304px with 8px gutters, no text shrink; campaign reopened submission receipt is the same mounted terminal surface, not an input form; hover fixture re-centers and issues physical new hover after motion media change without reducing transform thresholds.",
       "approvedContract": "Marek explicitly approved hero rating spacing, same 3 homepage steps campaign, single under-hero Monty interest form on hero click, exact contextual CTA copy and width, two caregivers, quote, remove only campaign rest paragraph, main rest checkmark and centered application CTA.",
       "securityPreserved": true,
       "assertions": [
@@ -43,14 +43,30 @@
           "scenario": "Campaign introductory form location and stages",
           "before": "Hero scrolls to lower single form, boxed shorter visit stages and two-tone title",
           "after": "Same mounted form moves directly after hero with close/draft proof, nonhero/default lower preserved, shared three divider stages, single pink heading and existing sources"
+        },
+        {
+          "scenario": "Cross-platform 320px hero rating",
+          "before": "288px inherited lane, Linux WebKit longer approved text wrapped",
+          "after": "304px lane, 8px gutters, exact same text size and star, one-line check retained; actual both-engine metric stress passed"
+        },
+        {
+          "scenario": "Successful campaign receipt reopen",
+          "before": "Helper required one input form even after synthetic successful receipt",
+          "after": "Helper requires exactly one existing form or terminal receipt, same node after move, focus/hash/adjacency/expanded unchanged, no duplicate submit"
+        },
+        {
+          "scenario": "Desktop CTA actual motion preference",
+          "before": "Fixture changed media preference while pointer remained in stale hover state",
+          "after": "Leave and real new hover after explicit stable centering, preserve reduced stillness, hover and active scale thresholds with native :hover/:active and no dialog leak"
         }
       ],
       "retained": [
-        "Original review order, five-star individual proof, Test Aria, all original submit/validation/consent/attribution, pricing and enrollment intents, care photos and warnings"
+        "Original review order, five-star individual proof, Test Aria, all original submit/validation/consent/attribution, pricing and enrollment intents, care photos and warnings",
+        "No weakening of 320px one-line/overflow, active form or terminal receipt uniqueness, focus, consent, attribution, original CTA motion thresholds or post-press modal cleanup."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Existing conversion fixtures intercept all external network and use synthetic form submit; new movement assertions close and reopen in the same fixture without losing draft, no production submission."
+        "evidence": "Existing conversion fixtures intercept all external network and use synthetic form submit; new movement assertions close and reopen in the same fixture without losing draft, no production submission. Hover correction uses only existing fixture-scoped instant scrolling and re-centers native pointer after media change, restoring preference and style in finally. Receipt actual synthetic tests verify no second request."
       }
     },
     {
