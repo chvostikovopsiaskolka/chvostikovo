@@ -1,89 +1,69 @@
 {
   "version": 2,
-  "base": "4dc68128eb588fae5d15ba72f8ea29ffdb7fd11e",
-  "fingerprint": "52d7eb1df752268edf7e2f7948c505ef01d399605ea0152b0d45bbf8caf1df93",
+  "base": "62d0fe7b67c578a29cf6cef1f9c79866862ca376",
+  "fingerprint": "6a979af9893050e14e26b8d3c971130a2ae9bb25e4d4bc2931c55501c2a3b82e",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Owner-approved visual follow-up to #900: desktop/mobile one-line contextual CTA with actual icon clearance, application CTA centered in text column, enrollment spacing and exact campaign heading style, campaign hero rating proof moved from upper carousel to the existing 100+ row, carousel title and smaller preceding gap. Existing endpoint, handlers, href, form identity, UTM, attribution, consent, gallery data/order and security unchanged. Shared global CSS and Review component consumers and route markup retain mandatory full checks under the existing fail-closed selector.",
+  "scopeEvidence": "Owner-authorized slow-start stability correction: preserve exact brand typography, review identities, colors, layout, native controls, form sources and backend; accelerate already-requested critical font delivery, show equally visible inert review side peeks around original first pair from initial SSR. No data, consent, attribution, animation, unrelated route changes or new external calls. Shared component and head source use full existing fail-closed regression. Rebased on checked #902 squash 62d0fe7, exact tree 007208d5…; font/review product patch ID remains 5dff2b5ad0904e2628fa0dbef62ac0dafe1d47d7; CSS font/carousel and head blobs identical to measured candidate, only previously approved contextual CTA CSS and its test differ from measured base. The updated #902 pressure and diagnostics are retained verbatim; new final Pages build is verified.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "route": "CHV-HERO",
-    "snapshotSha": "da77c23d2a0a7b3bc4fe5e44261d0aabe81454f8",
+    "route": "CHV-WEB-REVIEWS",
+    "snapshotSha": "125d89f47ba321dd4d203cb8310fdaaf2b7dc823",
     "applied": [
       {
-        "reference": "01-Chvostikovo/04-Web-stranky-a-UX#Recenzie na verejnom webe — rozsah a kontrola pred pushom",
-        "decision": "Reuse the existing genuine SchoolmatesProof/ReviewRating; paid-only new position, existing upper carousel heading, all original review cards and Test Aria remain."
+        "reference": "CHV-WEB-REVIEWS / HERO-MOBILE-01",
+        "decision": "Use existing SSR and native carousel layout; prove all initial and hydrated frames, preserve inert copies, first pair, review photos and interactions."
       },
       {
-        "reference": "03-Spolocne-znalosti/10-Bellaris-Component-Library#HERO-MOBILE-01",
-        "decision": "Actual text Range instead of overflow-only, exact arrow gap and measured column center; preserve single-line proof after hydration and classic scrollbar with body usable width, natural wrap accessibility and original star."
+        "reference": "WEB-FONTS / Modern Web Guidance",
+        "decision": "Prioritize six already-requested same-host subset URLs, retain provenance and unicode ranges, no font-face alteration or unproven fallback metrics."
       },
       {
-        "reference": "QA-SCOPE-01",
-        "decision": "Review actual current/historical runner assertions, preserve exact CTA source and form tests; no workflow bypass."
+        "reference": "PERF-UX / QA-SCOPE-01",
+        "decision": "Measured repeated deterministic comparison; no whole-page loader, no broad dependency removal, no causal claim for paw stutter. Existing CI and relevant regression retained."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "dafcac1f156a2ec6e1ef6c79f242ba183bd74e4f2b08fd4b95610a663318b33d",
+      "digest": "e08215fa885d4c8cb559b172c018516952d1075fa2d4535dd9bbb47e13ff6d80",
       "status": "updated",
-      "evidence": "Owner screenshot reproduced at both engines on 320/390/1280/1366/1440 baseline: 308px button with 38.4+38.4 padding wraps text into two Range rects, height ~64; friendship CTA offset ~113px, campaign process title 24px/800 vs home 36px/700 on desktop. New shared geometric helper measures a single real label rect, native target, arrow clearance, exact font family/size/weight/accent, enrollment spacing, whole-page overflow, and real card-column center. Current candidate browser matrix before final narrow correction ran 28 completed cases, no geometry failures, remaining two interrupted by local load timeout. Hydrated classic scrollbar 320 case provably reduced usable body to 305px while documentElement.clientWidth still 320. Reallocate only narrow CTA padding and compact the new paid rating to existing 11px lower font bound with -.025em tracking, preserving one line and gutters; actual strict final 320 Chromium passed (273x46 CTA, 6.5px icon clearance, rating 282.56px in 289px lane, 32px info-card gap vs 42px baseline). Existing upper carousel review assertion now checks title, no duplicate rating, actual 5-star cards, original order/background and hero proof star; prior payload/consent/security assertions retained. Prepare/Pages build and TypeScript, mobile dock and 20 selector tests passed; all required CI preserved. Final actual hydrated layout: Chromium 320 and 390, WebKit 320 and 390 pass with measured rating single line and 32px info-card gap. Desktop Chromium 1280 measured obsolete 104px bottom breathing on the paid hero (140px info-card-to-heading gap after other reductions); scoped only this hero to 24px bottom padding, final rebuilt actual gap 60px and exact original helper passes. All scope stays visual; no ordinary runtime changes or analytics/SEO. Final Pages rebuild successful. Exact #902 Linux WebKit full journey exposed a test state assumption: the already-approved mounted Monty surface is relocated between hero and original reviews. Windows WebKit reproduced old check failing at 320/390/1280 only while open, with (raw span - actual rendered form height) = 32/32/60px, same before and after close, same single DOM form. State-aware assertion preserves 42/80px whitespace bounds, requires exact adjacency, one existing form or terminal receipt, correct expanded state and nonoverlap on each side; original heading, proof/5-star and review order remain unchanged. Actual WebKit checks pass closed/open/reclosed at 320/390/1280. No production source changes from f9c36c3 and no fixture network writes. Exact second #902 Chromium Linux CI run 51780850070 body job 160080993543 passed all preceding fresh/blocked routes and first-visit HOME 320, then HOME 390 failed real label width: CTA 308x64, first rect x94.297 width175 height21. Local exact old Pages normally fit at 390 (240.64px label, 10.875px arrow clearance), no local font failure when all WOFF2 blocked; controlled extra .65px width pressure reproduced near-identical 308x64 geometry x94.422 width174.766, without claiming exact Linux cause. Scoped contextual CTA font uses same existing 14px narrow style plus 8px leading pad at >=360, original 308 width, arrow and native handlers, no truncation or forced nowrap; retain accessibility wrapping under stronger text scaling. Controlled old->new prototype 308x46, one rect239.84px and 13.28px arrow clearance, both loaded/fallback font passes. Actual final source-built Chromium HOME /390 one line, 308x46, 22.375px natural clearance; strict prior geometry and .65px pressure passed HOME SK/EN/paid 390, all three routes at 320 (paid classic scrollbar gap6.48). Exact original full journey local Chromium 320 passed, later unrelated laptop timeout waiting cookie notice before CTA; targeted hydration-ready contexts isolate geometry without changing original required full journey. Existing test adds diagnostics (computed CTA font, spacing, padding/readiness) and one width-pressure check at failing HOME 390, restores style before original interactions. No form, attribution/consent/security changes. All existing mandatory gates retained.",
-      "approvedContract": "Marek explicitly approved 12:16–12:21 visual corrections: contextual CTA one line main/campaign, correct application card alignment and section spacing, same responsive campaign heading typography and orange phrase, rating directly under 100+ in campaign hero, title above original carousel and smaller earlier whitespace.",
+      "evidence": "Actual source-built Pages candidate, existing first-paint fixture: 16/16 cases PASS WebKit+Chromium HOME SK/EN/paid at 320/390/1280 including reduced motion, initial SSR and every hydration paint frame, correct center names and eager image decode, exact symmetric left/right peek difference <2px, no jump >2px, inert aria-hidden wrap clone, original native keyboard swipe/reload; paid exact form / reviews node identity and section placement retained. Existing review interaction, attribution, consent and full required gates retained. Actual repeated cold/warm-simulated network delay lab, n=2 each engine/route/variant, 32 runs, max responseEnd of same six WOFF2: webkit / cold: 3208 -> 2068 ms; webkit / warm-simulated: 1607.5 -> 723.5 ms; webkit /psia-skolka-kosice/ cold: 2997.5 -> 2050 ms; webkit /psia-skolka-kosice/ warm-simulated: 922.5 -> 337.5 ms; chromium / cold: 3064.5 -> 2076 ms; chromium / warm-simulated: 959.5 -> 443 ms; chromium /psia-skolka-kosice/ cold: 2889.5 -> 2063 ms; chromium /psia-skolka-kosice/ warm-simulated: 865.5 -> 419.5 ms. Every run 6 unique critical requests + 4 other existing WOFF2, 1 blocked existing outbound each, matched loaded computed family/weight/size. 1800ms font/2600ms JS/200ms CSS/120ms other cold, 40ms all warm-simulated (routing disables actual cache). Not field timings; hydration remained variable, cannot claim entire page or paw animation acceleration. Existing compiled-font guard extended, PASS 26 Pages HTML, identical CSS href/hash, provenance/OFL, no external Google fonts, exactly six marketing preloads and existing HOME 404 copy only. TypeScript, mobile dock and 20 selector tests PASS (local Windows CRLF normalized from exact Git blobs); product source changes only route links + static review CSS. Additional reused actual campaign form fixture on final build: WebKit and Chromium 390 both PASS real validation, entered synthetic dog/owner draft survives close/reopen and contextual move, focus on close, exact single mounted form, one isolated intercepted submission with expected hero CTA source/UTM and marketing consent false, same mounted terminal receipt on reopening, no duplicate posts; original contextual attribution event remains. No request reached real backend. Rebase proof: actual Git patch ID before/after identical, source diff vs measured f065648 only #902 styles.css and pressure fixture. All font-related assets and carousel/route code byte-identical; no repeated 32 timing runs necessary. Final Pages rebuild and existing font-provenance checker again PASS (26 HTML routes, exact hashes and local preload scope). Final exact rebase focused browser repeat 6/6 PASS: each engine HOME SK390, EN1280 (real keyboard navigation and reload), paid390 (same Monty DOM and order), all original crisp center/eager photos plus stable symmetric side-peek frame assertions. Final actual isolated campaign form conversion at 390 WebKit/Chromium both PASS initial native validation, entered draft preserved, close focus, contextual location, hero source/UTM and consent false, one synthetic intercepted POST, exact terminal mounted receipt on reopen and no duplicate. Existing #902 CTA pressure code and latest CSS retained; no backend/network writes. Measurements are prior same patch lab, not field performance or a benchmark of #902 CSS.",
+      "approvedContract": "Owner-authorized slow-start stability correction: preserve exact brand typography, review identities, colors, layout, native controls, form sources and backend; accelerate already-requested critical font delivery, show equally visible inert review side peeks around original first pair from initial SSR.",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "Intro CTA actual label and icon geometry",
-          "before": "Button fit only by scrollWidth and min height, could wrap label to 2 lines",
-          "after": "Actual label Range has one rect fully contained before arrow, at least 4px gap and native height >=44; SVG and original handlers retained"
+          "scenario": "Initial carousel paint and hydration",
+          "before": "The entire leading inert loop clone was display:none until hydration; 390px actual peek left 0px, right 23.64px, center fixed.",
+          "after": "Left wrap copy visible but aria-hidden/inert, exact width+gap negative margin; every frame before/after real hydration remains original crisp pair and both equal side peeks, each >4px, difference and displacement <=2px. Prior identity, eager photos, reload and native controls retained."
         },
         {
-          "scenario": "Application visual alignment",
-          "before": "Pricing CTA centered but distinct friendship application link left in text column",
-          "after": "Geometric center relative to actual application text-column bounds within 2px, original native anchor retained"
-        },
-        {
-          "scenario": "Paid introductory visit heading and spacing",
-          "before": "Campaign h3 24px/800 vs HOME 36px/700 at desktop",
-          "after": "Shared computed responsive 26–36px weight 700, Plus Jakarta Sans, orange phrase and exact label; more stage spacing"
-        },
-        {
-          "scenario": "Paid hero and original carousel",
-          "before": "Rating immediately above upper carousel, none in existing hero 100+ row",
-          "after": "One hero rating directly following 100+ and before CTA/info, new heading with canonical section typography and bounded preceding gap; original carousel data/order and lower summary retained"
-        },
-        {
-          "scenario": "Actual campaign review gap while earlier form is relocated",
-          "before": "Closed layout cap erroneously counted full mounted form height when open (390: 489.73px raw)",
-          "after": "Exact hero/form/review adjacency, one surface, expanded state, positive spacing on both sides; subtract actual mounted surface height, 32px mobile/60px desktop retained. All original text and star conditions preserved."
-        },
-        {
-          "scenario": "Cross-platform contextual CTA width budget",
-          "before": "Linux Chromium HOME 390 308x64, first Poppins-like line175px; old local forced .65px width pressure reproduced 308x64 width174.77.",
-          "after": "14px existing narrow size and 8px leading padding preserve one real text Range line, button308x46, ≥4px actual arrow clearance at natural layout and the calibrated 390 pressure. Natural wrapping still permitted at accessibility scaling. Strict existing actual geometry and original interactions retained."
+          "scenario": "Route-specific already-used font loading",
+          "before": "No local font preloads in rendered HOME/paid HTML. CSS discovers same 6 essential WOFF2 later.",
+          "after": "Exactly 6 hashed CSS-identical preload URLs, anonymous font CORS and MIME, existing Latin/Latin-ext; only HOME SK/EN and paid, 404 existing HOME copy. No new requested fonts or duplicated requests in 32 lab observations."
         }
       ],
       "retained": [
-        "Actual form moves/reopens same draft or terminal success receipt; exact source and referer/consent safeguards; original native links, review card 5-star and independent lower summary; Test Aria unchanged; original motion and input validation, all SEO and runtime required checks."
+        "Original first review identity, crisp center, eager first review photos, no-autoplay, keyboard/reload, existing reduced motion; exact paid form/receipt relocation and source, existing submission and consent/security regression, all original CI gates. No fallback font metrics, paw or modulepreload edits."
       ],
       "isolation": {
-        "strategy": "after-existing",
-        "evidence": "New assertions read actual computed layout and Range only, no extra clicks or changes to existing journey state. Await actual fonts. Reuse original form journey and actual review tests; no mock modifications or weakened interaction thresholds."
+        "strategy": "fresh-context",
+        "evidence": "Extend same prior browser fixture with its own separate, fully isolated context; hold only actual JS requests then release, measure real layout without synthetic DOM / click changes. Reduced-motion cases exercise native browser preferences. Block all nonlocal and non-GET traffic; no real contact."
       }
     },
     {
       "path": "scripts/mobile-dock-contract.cjs",
       "digest": "9920f9a4e72e62fb01a510f2eadf76d043be4138d83816342179588f759fa30e",
       "status": "current",
-      "evidence": "Existing source structure checks passed, paid upper Reviews invocation, keyed Monty tail, mobile native navigation and route structure unchanged."
+      "evidence": "Existing static dock structural guard PASS; routes head only, no dock change."
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "ee80aff6c6be9534d2451126da2c408dd2ec6e87006c00b85992281ada622e66",
       "status": "current",
-      "evidence": "20/20 existing tests passed after using normalized Git LF source on Windows. The same shared-source fail-closed selector remains; no classifier or policy change."
+      "evidence": "20/20 existing selector tests PASS; new route and shared review styling not isolated in old narrow classifier, all existing required gates retained."
     }
   ]
 }
