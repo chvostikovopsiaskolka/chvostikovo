@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "e778a883ab5021f4c4961f29c27e5c30bf193201",
-  "fingerprint": "5b0016c183544f2b28ac664142bc88036132b503b3da03060cab6792850b6640",
+  "fingerprint": "a6717797ea31ba0e4a971822e730b04e3e0083aadca9961f064e6fda20c1fd18",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared review and quote, home/campaign CTA and real campaign form relocation; no payload, endpoint, consent, attribution ID or data changes. One keyed form retains mount and draft; initial/nonhero lower position preserved. Existing active browser and static checks updated; historical cta-funnel-browser label synchronized; form-related functional change and shared source retain full mandatory gates.",
@@ -28,9 +28,9 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "8eaa7a641520d068d1ad1cb6b34d4f74d17117bec5a2895bbcad69a12c080204",
+      "digest": "d0cc631def2049a690b4e684ab4f2cdd7d0c129e8bea1306dbf7c83d6c510035",
       "status": "updated",
-      "evidence": "Exact hero rating+star spacing, approved quote and signature in both locales, rest marker, centered application CTA. Campaign single keyed form actual hero move/close/reopen, retained draft and DOM identity, original click and submit attribution, exact three unboxed stages, warning beneath, pink Monty heading and four care parts. Historical geometry and interaction assertions preserved. CI #900 WebKit body failures diagnosed: 320px hero text had insufficient cross-platform font-width reserve; hero lane now 304px with 8px gutters, no text shrink; campaign reopened submission receipt is the same mounted terminal surface, not an input form; hover fixture re-centers and issues physical new hover after motion media change without reducing transform thresholds.",
+      "evidence": "Exact hero rating+star spacing, approved quote and signature in both locales, rest marker, centered application CTA. Campaign single keyed form actual hero move/close/reopen, retained draft and DOM identity, original click and submit attribution, exact three unboxed stages, warning beneath, pink Monty heading and four care parts. Historical geometry and interaction assertions preserved. CI #900 WebKit body failures diagnosed: 320px hero text had insufficient cross-platform font-width reserve; hero lane now 304px with 8px gutters, no text shrink; campaign reopened submission receipt is the same mounted terminal surface, not an input form; hover fixture re-centers and issues physical new hover after motion media change without reducing transform thresholds. Final hover isolation: dynamic media switching and pre-hydration router scroll restoration reproduced stale target despite actual CSS. Test reduced motion on original journey; open a fresh no-preference page, await existing actual route hydration and load, center and native hit-test, then real hover and press. WebKit SK/EN/campaign original scale thresholds pass.",
       "approvedContract": "Marek explicitly approved hero rating spacing, same 3 homepage steps campaign, single under-hero Monty interest form on hero click, exact contextual CTA copy and width, two caregivers, quote, remove only campaign rest paragraph, main rest checkmark and centered application CTA.",
       "securityPreserved": true,
       "assertions": [
@@ -57,7 +57,7 @@
         {
           "scenario": "Desktop CTA actual motion preference",
           "before": "Fixture changed media preference while pointer remained in stale hover state",
-          "after": "Leave and real new hover after explicit stable centering, preserve reduced stillness, hover and active scale thresholds with native :hover/:active and no dialog leak"
+          "after": "Reduced stillness on original journey and fresh hydrated no-preference page with stable native target, actual pointer hover/active, unchanged scale thresholds, no modal leak"
         }
       ],
       "retained": [
@@ -66,7 +66,7 @@
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Existing conversion fixtures intercept all external network and use synthetic form submit; new movement assertions close and reopen in the same fixture without losing draft, no production submission. Hover correction uses only existing fixture-scoped instant scrolling and re-centers native pointer after media change, restoring preference and style in finally. Receipt actual synthetic tests verify no second request."
+        "evidence": "Existing conversion fixtures intercept all external network and use synthetic form submit; new movement assertions close and reopen in the same fixture without losing draft, no production submission. Hover correction uses only existing fixture-scoped instant scrolling and re-centers native pointer after media change, restoring preference and style in finally. Receipt actual synthetic tests verify no second request. Final motion fixture isolates no-preference in a separate page using inherited synthetic context; wait existing route hydration and document load before centering, close page in finally, original reduced journey remains unchanged."
       }
     },
     {
