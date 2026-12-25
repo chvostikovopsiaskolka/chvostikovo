@@ -7817,3 +7817,15 @@ html[data-bella-redesign] #supportChatModalV52[data-bellin-aria-chat] #supportMe
 #supportChatModalV52[data-bellin-aria-chat] .bellin-chat-welcome img{border-radius:50%;background:var(--bellin-chat-answer)}
 #supportChatModalV52[data-bellin-aria-chat] .bellin-chat-welcome p{border-radius:20px}
 #supportChatModalV52[data-bellin-aria-chat] .bellin-chat-welcome p::before{content:none!important;display:none!important}
+/* January art asset: fixed aspect and an independent 44px action beneath. */
+#bellaOverviewSingleV589[data-offer]{position:relative;isolation:isolate;overflow:visible;align-content:center;gap:0;padding:3px 4px;background:transparent;box-shadow:none}
+#bellaOverviewSingleV589[data-offer] .banner-offer-art{display:block;width:100%;height:auto;aspect-ratio:800/160;max-height:48px;object-fit:contain;min-width:0;border-radius:8px}
+#bellaOverviewSingleV589[data-offer] [hidden]{display:none!important}
+#bellaOverviewSingleV589[data-offer] > strong{font-family:"Bella Jakarta",system-ui,sans-serif;font-size:13px;font-weight:800;line-height:1.16;color:#49223d}
+#bellaOverviewSingleV589[data-offer] .banner-amount{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 4px;font-size:12px;line-height:1.16}
+#bellaOverviewSingleV589[data-offer] .banner-amount small{font-size:1em;font-weight:750;color:#49223d}
+#bellaOverviewSingleV589[data-offer] .banner-amount b{font-size:1.5em;color:#9e316f;line-height:1.1}
+#bellaOverviewSingleV589[data-offer] button{min-height:44px;font-size:12px;font-weight:750;color:#9e316f;text-decoration:none;text-align:center;padding:0 2px}
+html[data-bella-redesign][data-customer-theme=dark] #bellaOverviewSingleV589[data-offer]{background:transparent}
+html[data-bella-redesign][data-customer-theme=dark] #bellaOverviewSingleV589[data-offer] :is(strong,b,small,button){color:#ffe5ef}
+@media(max-width:340px){#bellaOverviewSingleV589[data-offer]{padding:0 4px}#bellaOverviewSingleV589[data-offer] .banner-offer-art{max-height:35px}}
