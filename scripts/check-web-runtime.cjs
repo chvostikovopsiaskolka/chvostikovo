@@ -4672,7 +4672,8 @@ async function assertReviewSummary(page,url) {
       const r=summary.getBoundingClientRect(),s=getComputedStyle(summary),star=summary.querySelector('[data-review-summary-star]');
       const hero=summary.hasAttribute('data-hero-review-summary'),starStyle=star&&getComputedStyle(star);
       const spacing=!hero||innerWidth<640||Math.min(parseFloat(starStyle.marginLeft),parseFloat(starStyle.marginRight))>=5;
-      return {hero,expected:hero?expectedHeroText:expectedText,spacing,text:summary.textContent.trim(),single:r.height<=parseFloat(s.lineHeight)+2,within:r.left>=0&&r.right<=innerWidth+1&&summary.scrollWidth<=summary.clientWidth+1,visible:r.height>0,star:star?.textContent==='★'&&star?.getAttribute('aria-hidden')==='true'&&getComputedStyle(star).color==='rgb(245, 179, 1)'&&summary.querySelectorAll('[data-review-summary-star]').length===1};
+      const lane=hero?summary.closest('[data-hero-review-lane]')?.getBoundingClientRect():null; const reserve=!hero||innerWidth>339||!!lane&&lane.width>=innerWidth-17&&lane.left>=7&&lane.right<=innerWidth-7;
+      return {hero,expected:hero?expectedHeroText:expectedText,spacing,reserve,text:summary.textContent.trim(),single:r.height<=parseFloat(s.lineHeight)+2,within:r.left>=0&&r.right<=innerWidth+1&&summary.scrollWidth<=summary.clientWidth+1,visible:r.height>0,star:star?.textContent==='★'&&star?.getAttribute('aria-hidden')==='true'&&getComputedStyle(star).color==='rgb(245, 179, 1)'&&summary.querySelectorAll('[data-review-summary-star]').length===1};
     });
     let homeGaps=null;
     if(home&&innerWidth<1024){
@@ -4684,7 +4685,7 @@ async function assertReviewSummary(page,url) {
     const ticker=sitting?[...document.querySelectorAll('.info-ticker-track > div')].some(track=>track.textContent.includes(expectedText)):true;
     return {measurements,homeGaps,ticker,width:innerWidth,expectedText};
   },{en,home,sitting});
-  if(actual.measurements.length!==expected||actual.measurements.filter(m=>m.hero).length!==(home?1:0)||actual.measurements.some(m=>m.text!==m.expected||!m.single||!m.within||!m.visible||!m.star||!m.spacing)||!actual.ticker||
+  if(actual.measurements.length!==expected||actual.measurements.filter(m=>m.hero).length!==(home?1:0)||actual.measurements.some(m=>m.text!==m.expected||!m.single||!m.within||!m.visible||!m.star||!m.spacing||!m.reserve)||!actual.ticker||
       home&&actual.width<1024&&(!actual.homeGaps||actual.homeGaps.photoCta<14||actual.homeGaps.ctaProof<18))
     throw Error('Public review summary, single line, star and mobile Hero spacing '+route+' '+JSON.stringify(actual));
 }
