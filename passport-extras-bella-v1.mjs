@@ -1,5 +1,5 @@
 // Separate fixture-ready module; callers supply the existing authenticated portal RPC.
-export function mountPassportExtras({ root, dogId, request, isCurrent, scan, chipRoot = root, inlineChip = false, decoratePrevention, onAvailable = () => {}, locale = "sk" }) {
+export function mountPassportExtras({ root, dogId, request, isCurrent, scan, chipRoot = root, inlineChip = false, decoratePrevention, onAvailable = () => {}, onUnavailable = () => {}, locale = "sk" }) {
   const en = locale === "en";
   const l = (sk, english) => en ? english : sk;
   let alive = true, operation = 0, pending = false, snapshot;
@@ -174,7 +174,7 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, chi
          !(data.chip_number===null||typeof data.chip_number==="string"&&/^[0-9]{15}$/.test(data.chip_number))||
          !Array.isArray(data.prevention))throw Error("Invalid pilot response");
       draw(data,{renderChip:action!=="save_passport_prevention_pilot"}); statusNode.textContent=done; return true;
-    } catch { if(valid()&&snapshot)statusNode.textContent=error; return false; }
+    } catch { if(valid()){if(snapshot)statusNode.textContent=error;else onUnavailable();} return false; }
     finally { pending=false;if(valid())toggle(); }
   }
   chip.addEventListener("input",()=>{operation++;showChipAction();});

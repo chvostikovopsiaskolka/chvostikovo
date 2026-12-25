@@ -2006,10 +2006,10 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
 
  await page.evaluate(()=>{
    history.replaceState(null,'','/?bella_nahlad=preukaz');
-   window.__trialActions=[];window.__proofReads=[];window.__pendingReadScopes=[];
+   window.__trialActions=[];window.__proofReads=[];window.__pendingReadScopes=[];window.__extrasReadScopes=[];
    window.__trialRealVaccines=JSON.stringify(state.data.vaccinations);
    const realApi=api;
-   api=(payload,...rest)=>{window.__trialActions.push(payload.action);if(payload.action==='get_passport_vaccine')window.__proofReads.push([payload.dog_id,payload.vaccination_type]);if(payload.action==='get_passport_pending_classmates')window.__pendingReadScopes.push({dog:payload.dog_id,pilot:state.data.passport_vaccine_pilot_dog_id,allowed:state.data.passport_classmates_and_name===true,pending:[...state.data.requests,...state.data.reservations].some(r=>r.status==='pending'&&r.can_manage===true&&Number(r.dog_id)===payload.dog_id&&r.reservation_date===payload.date)});return realApi(payload,...rest);};
+   api=(payload,...rest)=>{window.__trialActions.push(payload?.action||'bootstrap');if(payload?.action==='get_passport_vaccine')window.__proofReads.push([payload.dog_id,payload.vaccination_type]);if(payload?.action==='get_passport_extras_pilot')window.__extrasReadScopes.push([payload.dog_id,state.data.passport_vaccine_pilot_dog_id]);if(payload?.action==='get_passport_pending_classmates')window.__pendingReadScopes.push({dog:payload.dog_id,pilot:state.data.passport_vaccine_pilot_dog_id,allowed:state.data.passport_classmates_and_name===true,pending:[...state.data.requests,...state.data.reservations].some(r=>r.status==='pending'&&r.can_manage===true&&Number(r.dog_id)===payload.dog_id&&r.reservation_date===payload.date)});return realApi(payload,...rest);};
  });
  await tr('#bookingDockDogV485').click();
  await visible('#customerPassportV500 [data-passport-trial]');
@@ -2098,6 +2098,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const original=window.fetch;
    window.fetch=async(url,opts={})=>{
      const body=opts.body&&JSON.parse(opts.body);
+     if(!body&&String(url)===API&&opts.method==='GET')return {ok:true,status:200,text:async()=>JSON.stringify({...state.data,dogs:state.data.dogs.map(d=>({...d,temperament:d.temperament??null}))})};
      if(body?.action!=='save_dog')return original(url,opts);
      window.__savedDogName=body;
      await new Promise(resolve=>{window.__releaseDogSave=resolve;});
@@ -2157,7 +2158,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert(reads.every(([dog,type])=>dog===1&&['rabies','infectious','kennel_cough'].includes(type)),'preload only for the authorized dog and supported proofs');
  assert.equal(new Set(reads.map(row=>row[1])).size,reads.length,'no repeated preloads for unchanged proofs');
  assert(await page.evaluate(()=>window.__pendingReadScopes.every(r=>r.dog===1&&r.pilot===1&&r.allowed&&r.pending)),'incidental roster reads retain pilot ownership and pending-date gate');
- assert.deepEqual(await page.evaluate(()=>window.__trialActions.filter(action=>!['get_passport_vet','get_passport_vaccine','get_passport_pending_classmates'].includes(action))),['save_dog'],'only the intended pilot write was sent');
+ assert(await page.evaluate(()=>window.__extrasReadScopes.every(([dog,pilot])=>dog===1&&pilot===1)),'scoped extras reads remain read-only for the authorized dog');
+ assert.deepEqual(await page.evaluate(()=>window.__trialActions.filter(action=>!['bootstrap','get_passport_extras_pilot','get_passport_vet','get_passport_vaccine','get_passport_pending_classmates'].includes(action))),['save_dog'],'only the intended pilot write was sent');
  await tr('#navBooking').click();
  await tr('#bookingDockSettingsV485').click();
  await visible('#bookingDockMenuV485[data-bella-menu]');

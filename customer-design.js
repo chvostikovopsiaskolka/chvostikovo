@@ -1620,11 +1620,21 @@
       if((weightText&&(!/^\d+(?:\.\d+)?$/.test(weightText)||weight<.1||weight>150))||v('birth_date')>bratislavaToday()){
         message.textContent=tr('Skontrolujte dátum narodenia a váhu (0,1 až 150 kg).','Check birth date and weight (0.1 to 150 kg).');return;
       }
+      const hiddenTemperament=form.hasAttribute('data-bellin-passport-fields')&&!inputs.has('temperament');
       const body={action:'save_dog',dog_id:dog.id,dog_name:passportDogV500().name,
         ...(inputs.has('customer_name')?{customer_name:v('customer_name')} : {}),birth_date:v('birth_date'),age_text:dogAgeText(v('birth_date'))||'',breed:v('breed'),weight_kg:weight,sex:v('sex'),neutered:v('neutered')===''?null:v('neutered')==='true',allergies:v('allergies'),temperament:v('temperament'),care_fields_version:2};
       save.disabled=cancel.disabled=true;passportSavePending(save,true);
       message.textContent='';
       try{
+        if(hiddenTemperament){
+          // Existing v2 API requires both care fields. Refresh the authorized dog immediately before the write; never send stale/unknown data.
+          const owner=state.session?.user?.id,latest=await api();
+          if(!current()||owner!==state.session?.user?.id)return;
+          const fresh=latest?.dogs?.find(item=>Number(item.id)===dog.id);
+          if(latest?.profile?.status!=='active'||latest.passport_vaccine_pilot_dog_id!==dog.id||latest.passport_classmates_and_name!==true||!fresh||!Object.hasOwn(fresh,'temperament')||!(fresh.temperament===null||typeof fresh.temperament==='string'&&fresh.temperament===fresh.temperament.trim()&&fresh.temperament.length<=3000))
+            throw Error(tr('Nepodarilo sa overiť aktuálne údaje psíka. Skúste znova.','Could not verify the current dog details. Try again.'));
+          body.temperament=fresh.temperament;
+        }
         customerMutationRevisionV145++;
         const result=await api(body);
         if(!current())return;
@@ -1947,11 +1957,32 @@
     };
     show(false);render();if(!trial)void load();
   }
+  let passportExtrasWarmV585=null,passportExtrasBootV585=null,passportExtrasWarmTimerV585=0;
+  const passportExtrasLifetimeV585=15000;
+  function clearPassportExtrasWarmV585(){clearTimeout(passportExtrasWarmTimerV585);passportExtrasWarmTimerV585=0;passportExtrasWarmV585=null;passportExtrasBootV585=null;}
+  function passportExtrasCurrentV585(entry){return !!entry&&entry.session===state.session&&entry.token===state.session?.access_token&&entry.owner===state.session?.user?.id&&entry.data===state.data&&passportDogV500()?.id===entry.dogId&&state.data?.passport_classmates_and_name===true&&state.data?.passport_vaccine_pilot_dog_id===entry.dogId&&document.visibilityState!=='hidden'&&Date.now()-entry.started<=passportExtrasLifetimeV585;}
+  function startPassportExtrasWarmV585(){
+    const dog=passportDogV500(),boot=passportExtrasBootV585;
+    if(!dog||!boot||boot.used||boot.session!==state.session||boot.owner!==state.session?.user?.id||boot.data!==state.data||state.data?.passport_classmates_and_name!==true||dog.id!==state.data?.passport_vaccine_pilot_dog_id||document.hidden||navigator.onLine===false||byId('customerPassportPageV500')||bellinPassportTrial(dog))return;
+    boot.used=true;const entry={session:state.session,token:state.session.access_token,owner:state.session.user.id,data:state.data,dogId:dog.id,started:Date.now(),promise:null};
+    passportExtrasWarmV585=entry;
+    // Load the existing module and authorized read in parallel; no account or chip data is persisted.
+    void import('/passport-extras-bella-v1.mjs?v='+encodeURIComponent(APP_BUILD)).catch(()=>{});
+    entry.promise=api({action:'get_passport_extras_pilot',dog_id:dog.id}).then(result=>passportExtrasCurrentV585(entry)?result:null).catch(()=>{if(passportExtrasWarmV585===entry)passportExtrasWarmV585=null;return null;});
+    passportExtrasWarmTimerV585=setTimeout(()=>{if(passportExtrasWarmV585===entry)passportExtrasWarmV585=null;},passportExtrasLifetimeV585);
+  }
+  window.customerPreloadPassportExtrasV585=data=>{
+    if(!state.session?.user?.id||state.data!==data||data?.profile?.status!=='active'||data.passport_classmates_and_name!==true||!Number.isSafeInteger(data.passport_vaccine_pilot_dog_id)||document.hidden)return;
+    if(passportExtrasBootV585?.session===state.session&&passportExtrasBootV585?.owner===state.session?.user?.id&&passportExtrasBootV585?.data===data)return;
+    clearPassportExtrasWarmV585();passportExtrasBootV585={session:state.session,owner:state.session.user.id,data,used:false};startPassportExtrasWarmV585();
+  };
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)clearPassportExtrasWarmV585();});
+  window.addEventListener('pagehide',clearPassportExtrasWarmV585);
   function bindBellinPassportExtrasV1(root,dog,trial){
-    const dogId=dog?.id, account=bellaAccountV450();
+    const dogId=dog?.id, account=bellaAccountV450(),owner=state.session?.user?.id;
     // Require the server-issued exact ID; never use the legacy name fallback or preview.
     if(trial||!Number.isSafeInteger(dogId)||dogId!==state.data?.passport_vaccine_pilot_dog_id)return;
-    const valid=id=>root.isConnected&&account===bellaAccountV450()&&id===passportDogV500()?.id&&
+    const valid=id=>root.isConnected&&owner===state.session?.user?.id&&account===bellaAccountV450()&&id===passportDogV500()?.id&&
       id===state.data?.passport_vaccine_pilot_dog_id;
     const details=root.querySelector('#passportDogDetails');
     const vaccines=root.querySelector('#customerPassportVaccinesV501');
@@ -1963,10 +1994,21 @@
     chipMount.dataset.passportPrivateChipMount='';
     const inline=details.hasAttribute('data-bellin-passport-fields')&&!!chipPreview;
     if(inline)chipPreview.before(chipMount);else details.after(chipMount);
+    if(inline){chipPreview.querySelector('strong').textContent=passportCopyV500('Načítavam…','Loading…');chipPreview.querySelector('small')?.remove();}
+    const warm=passportExtrasCurrentV585(passportExtrasWarmV585)?passportExtrasWarmV585:null;
+    if(warm){passportExtrasWarmV585=null;clearTimeout(passportExtrasWarmTimerV585);passportExtrasWarmTimerV585=0;}
+    let consumed=false;
+    const request=async payload=>{
+      if(!valid(dogId))throw Error('Stale passport extras');
+      if(!consumed&&payload.action==='get_passport_extras_pilot'&&warm){consumed=true;const result=await warm.promise;if(valid(dogId)&&passportExtrasCurrentV585(warm)&&result)return result;}
+      if(!valid(dogId))throw Error('Stale passport extras');
+      return api(payload);
+    };
+    const unavailable=()=>{if(inline&&valid(dogId))chipPreview.querySelector('strong').textContent=passportCopyV500('Údaj nedostupný','Unavailable');};
     vaccines.append(preventionMount);
     void import('/passport-extras-bella-v1.mjs?v='+encodeURIComponent(APP_BUILD)).then(({mountPassportExtras})=>{
       if(!valid(dogId))return;
-      mountPassportExtras({root:preventionMount,chipRoot:chipMount,dogId,request:api,isCurrent:valid,inlineChip:inline,decoratePrevention:inline?card=>decorateBellinCutout(card,"missing"):undefined,
+      mountPassportExtras({root:preventionMount,chipRoot:chipMount,dogId,request,isCurrent:valid,inlineChip:inline,onUnavailable:unavailable,decoratePrevention:inline?card=>decorateBellinCutout(card,"missing"):undefined,
         scan:async photo=>(await import('/vendor/chip-scanner-v1/scanner.js')).scanChipPhoto(photo),
         locale:document.documentElement.lang,onAvailable:()=>{
           if(!valid(dogId))return;
@@ -1979,7 +2021,7 @@
           if(chipPreview)chipPreview.hidden=true;
           chipMount.hidden=preventionMount.hidden=false;
         }});
-    }).catch(()=>{ /* No partial controls on denied or unavailable rollout. */ });
+    }).catch(unavailable);
     return inline?null:chipMount;
   }
   // Enter only after the existing privacy, assignment, terms and photo
@@ -2118,7 +2160,7 @@
     const fieldOrder=refined?['name','breed','sex','neutered','weight','birth']:['name','sex','birth','weight','breed','neutered'];
     const detailNotes=[
       previewField('allergies',refined?'Alergie':'Alergie, lieky a iné',refined?'Allergies':'Allergies, medication and health restrictions',dog.allergies,dog.allergies,'textarea'),
-      previewField('temperament','Povaha',refined?'Temperament':'Temperament and other information',dog.temperament,dog.temperament,'textarea')
+      ...(!fieldsPilot?[previewField('temperament','Povaha',refined?'Temperament':'Temperament and other information',dog.temperament,dog.temperament,'textarea')]:[])
     ].join('');
 
     const chipPreview=refined?`<div data-passport-chip-preview><span>${tr('Číslo čipu','Microchip number')}</span><strong>—</strong><small>${tr('Skenovanie pripravujeme','Scanning is not available yet')}</small></div>`:'';
@@ -2144,7 +2186,7 @@
           </div>
           <section data-passport-dog-fields aria-labelledby="passportDetailsHeadingV512"><dl>
             ${fieldOrder.map(key=>identityFields[key]).join('')}
-          </dl>${chipPreview}${refined?`<dl class="passport-notes passport-identity-notes">${detailNotes}</dl>`:''}</section>
+          </dl>${fieldsPilot?`<dl class="passport-notes passport-identity-notes" data-chip-allergies-row><div data-passport-chip-slot>${chipPreview}</div>${detailNotes}</dl>`:chipPreview}${refined&&!fieldsPilot?`<dl class="passport-notes passport-identity-notes">${detailNotes}</dl>`:''}</section>
         </div>
         ${refined?'':`<section class="passport-extra-preview"><dl class="passport-notes">${detailNotes}</dl></section>`}
         <small role="status" data-passport-dog-status></small>
@@ -2451,6 +2493,7 @@
 
   function syncBellaShell(dog){
     syncGradebookPilotV1(dog);
+    if(!dog||dog.id!==state.data?.passport_vaccine_pilot_dog_id)clearPassportExtrasWarmV585();else startPassportExtrasWarmV585();
     purgeProofs(!dog);
     const proof=byId('passportVaccineDialogV503');
     if(proof&&(!dog||proof.open&&proof.proofCurrent&&!proof.proofCurrent()))disposeProofDialog(proof);

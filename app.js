@@ -526,6 +526,7 @@ function bootstrapCore(showSpinner=true){
         void window.ChvoCustomerOwnMediaV474?.warm(d.dogs||[]);
         void preloadFirstScreenFriendsV404(d).catch(()=>{});
         window.customerPreloadGradebookV585?.(d);
+        window.customerPreloadPassportExtrasV585?.(d);
       }
     },0);
     if(typeof ensurePushState==='function')Promise.resolve(ensurePushState()).finally(()=>{
