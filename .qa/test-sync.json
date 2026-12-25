@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "b4a4179766815c71e6db7733ba9bdfd40ea3f026",
-  "fingerprint": "50080eed4c120cddcb217dccf8a02da80acae6d2b3289c247fe7cb4dcd0a33a6",
+  "fingerprint": "3e3b0ee5ae5eb8d8d3393301628f5890aae421f0de16e46b8a0775d78ec0c0e3",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Approved Bella-only overview, verified call target, and critical Aria modal. Existing reservation quote/mutation, account gates, analytics hard-off/consent, and map data preserved. New interest uses existing read-only eligibility and explicit request only when eligible; first-time fallback contact, no false sale. January savings shown only effective date. Verified public phone target re-evaluates synchronously on focus, pointerdown and click; no network or live availability claim. New actual unit/browser fixtures in required inventory; shared functional app.js/runtime/CSS/workflow changes require full original CI.",
@@ -154,7 +154,7 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "3eb7218d527e6e66ec4ae9adefa7bbac6eb04b2dc8fe0808d9d52137160c9062",
+      "digest": "358af9f1b1b0f49514a6cc59ef320032124f770655fe87602d1242bcf0f7f22e",
       "status": "updated",
       "approvedContract": "Approved always-signup overview ordering, single notices rail, verified critical Aria dialog and retained 30/7 reminder, without changing booking or read semantics.",
       "securityPreserved": true,
@@ -169,6 +169,11 @@
           "scenario": "Single visit header without a pass",
           "before": "Older tests expected translucent photo-only header and name over photo.",
           "after": "Approved white full card, name to the right, no duplicate caption, equal photo-height and 44px action; existing active/multi portrait unchanged."
+        },
+        {
+          "scenario": "Menu interaction while dock hidden",
+          "before": "Older fixture attempted to click an invisible bottom dock while the approved settings menu remained open.",
+          "after": "Assert hidden dock, close actual X, await native close and trigger focus, then continue unchanged navigation assertions."
         },
         {
           "scenario": "Aria critical modal",
