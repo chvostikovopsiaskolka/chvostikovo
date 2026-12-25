@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "b4a4179766815c71e6db7733ba9bdfd40ea3f026",
-  "fingerprint": "c855941deeb20eea722e082e486be62085e760694c612833f225de7d70e8eddb",
+  "fingerprint": "441e1b04ac720f5fc9f5cd8c7ef3ec343565eaac5335a71c65dbeeb03d8dad5f",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Approved Bella-only overview, verified call target, and critical Aria modal. Existing reservation quote/mutation, account gates, analytics hard-off/consent, and map data preserved. New interest uses existing read-only eligibility and explicit request only when eligible; first-time fallback contact, no false sale. January savings shown only effective date. Verified public phone target re-evaluates synchronously on focus, pointerdown and click; no network or live availability claim. New actual unit/browser fixtures in required inventory; shared functional app.js/runtime/CSS/workflow changes require full original CI. PR #906 CI (new 60/61 lanes) identified aggregate expected 1–59; production assertions unchanged. Full browser aggregation now requires exact 1–61, no omissions or duplicates. Pinned TypeScript 5.8.3 guard suites 22/22 and 57/57 passed, plus exact unit/lane inclusion proof. #906 CI follow-up: test-only early pending-response hold aligns fixture with v589 existing Overview authorized prefetch, no product changes. Actual request dedup, pending skeleton, release, read and error/retry/account isolation assertions retained.",
+  "scopeEvidence": "Approved Bella-only overview, verified call target, and critical Aria modal. Existing reservation quote/mutation, account gates, analytics hard-off/consent, and map data preserved. New interest uses existing read-only eligibility and explicit request only when eligible; first-time fallback contact, no false sale. January savings shown only effective date. Verified public phone target re-evaluates synchronously on focus, pointerdown and click; no network or live availability claim. New actual unit/browser fixtures in required inventory; shared functional app.js/runtime/CSS/workflow changes require full original CI. PR #906 CI (new 60/61 lanes) identified aggregate expected 1–59; production assertions unchanged. Full browser aggregation now requires exact 1–61, no omissions or duplicates. Pinned TypeScript 5.8.3 guard suites 22/22 and 57/57 passed, plus exact unit/lane inclusion proof. #906 CI follow-up: test-only early pending-response hold aligns fixture with v589 existing Overview authorized prefetch, no product changes. Actual request dedup, pending skeleton, release, read and error/retry/account isolation assertions retained. #906 CI WebKit 320 January layout failed on wrapped savings (photo 112, card 121.828). Equivalent two-line bilingual source copy, natural overflow-wrap and auto-height keep normal compact invariant and accessibility. Syntax/diff and 15 vet-target unit cases pass; font raster metrics confirm shorter lines fit the observed 146px column (not browser proof). Native browser runner unavailable in isolated cloud (missing browser binaries, official pinned CDN returns HTTP403); mandatory exact CI must verify this candidate, no browser-pass claim.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -421,7 +421,7 @@
     },
     {
       "path": "tests/customer-overview-care-browser.cjs",
-      "digest": "26f0cd5e995e5862fee209508fbaaa9aaa8d57da9dd9a8e7bd2617dc39f65a0b",
+      "digest": "30297f2037882a66ac444338e6ea0a96d9645726ee106cd12730335a7f73ad0b",
       "status": "updated",
       "approvedContract": "New Bella-only overview coverage against actual product source in required Chromium 390 and WebKit 320 lanes.",
       "securityPreserved": true,
@@ -431,6 +431,11 @@
           "scenario": "Actual overview care, interest and date-aware layout",
           "before": "No dedicated end-to-end assertion for new care sections or no-pass CTA.",
           "after": "Native fixture validates signup/one notice rail order, last published marks, no extra initial vet/appointment/gradebook reads, actual appointment dialog, eligibility false fallback, exact no-pass photo/card geometry before/after Jan1, native selected dates and nonpilot isolation; real activation across UVLF 20:00/08:00 switches exact verified phone with no external dial, and unassigned vet/no published grade show empty states."
+        },
+        {
+          "scenario": "January savings bilingual normal-size fit and larger-text safeguard",
+          "before": "Normal photo/card height was checked before and after Jan1 only in Slovak; Linux WebKit 320 measured 112 versus 121.83 due text wrapping.",
+          "after": "Retain exact <=photo+3 normal invariant and 44px CTA, additionally require two actual savings text rects in SK and EN, no text or card overflow; double font sizes independently test natural measured card growth without clipping and restore before subsequent empty/account checks."
         }
       ],
       "retained": [
@@ -438,7 +443,7 @@
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Entire new synthetic auth context per invocation, all network routes locally mocked. Date change, booking selection and ordinary switch occur in isolated sequence; actual app implementation served, no private production calls."
+        "evidence": "Entire new synthetic auth context per invocation, all network routes locally mocked. Date change, booking selection and ordinary switch occur in isolated sequence; actual app implementation served, no private production calls. Existing locale button switches to EN then back to SK; inline enlarged font sizes are removed and original geometry restored before continuing."
       }
     },
     {
@@ -764,6 +769,28 @@
       "digest": "1d61002abe85f16d8eab97aae72564ecf3883ec8ba30ad0393a7ed83641b78a3",
       "status": "current",
       "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
+    },
+    {
+      "path": "tests/customer-bella-desktop-browser.cjs",
+      "digest": "c646903b43ee3618905760876e89820c2df57e422a6f9db9d7b106194aae9dc3",
+      "status": "updated",
+      "approvedContract": "Bella-only January effective-date savings must not exceed the actual fixed portrait photo at normal text size in desktop canvas.",
+      "securityPreserved": true,
+      "evidence": "Same existing desktop fixture imported by required native pilot suite; preserve preauth, ordinary account, pass/no-pass, vaccine and focus checks; add January geometry and native SK/EN language controls.",
+      "assertions": [
+        {
+          "scenario": "Fine-pointer desktop 1280 / 400px canvas January savings",
+          "before": "Existing desktop fixture measures no-pass and pass geometry only at Dec25.",
+          "after": "At Jan1, check full actual portrait square, right card <=photo+3, no overlap, 44px CTA, contained in same 376px profile. Switch native menu locale to EN and restore SK and date before existing passport checks."
+        }
+      ],
+      "retained": [
+        "Original desktop/mobile auth, ordinary isolation, exact native menu and photo/pass checks, existing reservation and vaccine logic untouched."
+      ],
+      "isolation": {
+        "strategy": "reset",
+        "evidence": "Existing isolated synthetic desktop context, temporarily switch fixed clock and locale, restore both before remaining historical paths; all network intercepted."
+      }
     }
   ]
 }

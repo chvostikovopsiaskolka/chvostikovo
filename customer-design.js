@@ -3586,7 +3586,7 @@
     if(card&&overviewSingleBindingV589?.owner===owner&&overviewSingleBindingV589.token===token&&overviewSingleBindingV589.key===key)return;card?.remove();card=document.createElement('div');card.id='bellaOverviewSingleV589';overviewSingleBindingV589={owner,token,key};
     const make=(tag,txt)=>{const e=document.createElement(tag);e.textContent=txt;return e};
     card.append(make('strong',dog.name),make('small',tr('Jednorazový vstup','Single visit')));
-    if(today>='2027-01-01'){card.dataset.offer='1';card.append(make('span',tr('S permanentkou ušetríte pri 10 vstupoch 50 €','Save €50 on 10 visits with a pass')));}
+    if(today>='2027-01-01'){card.dataset.offer='1';const savings=make('span','');savings.append(tr('S permanentkou ušetríte ','Save €50 with a pass '),document.createElement('br'),tr('50 € pri 10 vstupoch','on 10 visits'));card.append(savings);}
     if(pending||queued)card.append(make('span',pending?tr('Záujem evidujeme','Interest recorded'):tr('Permanentka je pripravená','Pass is prepared')));
     else{const button=make('button',tr('Mám záujem o permanentku','I am interested in a pass'));button.type='button';button.onclick=async()=>{
       const current=()=>state.session?.user?.id===owner&&state.session?.access_token===token&&passportDogV500()?.id===dog.id&&!activePassFor(dog.id)&&card.isConnected;
