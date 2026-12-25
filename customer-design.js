@@ -3178,8 +3178,14 @@
       if(restoreFocus&&dialog.open&&pilotOverlay&&lightPilotMotion(dialog)){
         if(dialog.hasAttribute('data-bellin-closing'))return;
         dialog.setAttribute('data-bellin-closing','');dialog.inert=true;
-        resetDock(true);
-        animateSheet(dialog,false,()=>{if(dialog.open)dialog.close();dialog.inert=false;dialog.removeAttribute('data-bellin-closing');});
+        const previous=trigger;
+        resetDock(false);
+        // The dock is hidden while the native sheet is open. Restore its trigger
+        // only after close has made it visible and native focus restoration has run.
+        animateSheet(dialog,false,()=>{
+          if(dialog.open)dialog.close();dialog.inert=false;dialog.removeAttribute('data-bellin-closing');
+          if(!dialog.open&&previous?.isConnected)previous.focus({preventScroll:true});
+        });
         return;
       }
       stopSheetMotion(dialog);
