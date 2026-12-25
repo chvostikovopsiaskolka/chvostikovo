@@ -55,6 +55,19 @@
   gap:.2rem;
   text-align:center;
 }
+/* The transparent 2:1 cutout is a delivery derivative of Marek's real photo.
+   Reserve its aspect ratio before lazy loading; preserve the full silhouette. */
+[data-home-care-rest-photo] {
+  inline-size:min(100%, 20rem);
+  aspect-ratio:2/1;
+  margin:1.5rem auto 0;
+}
+[data-home-care-rest-photo] img {
+  display:block;
+  inline-size:100%;
+  block-size:auto;
+  object-fit:contain;
+}
 [data-home-care-points] [data-home-care-photo] {
   display:block;
   inline-size:100%;

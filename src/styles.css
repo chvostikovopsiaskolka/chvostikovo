@@ -1456,9 +1456,9 @@ body.site-brand:has(#top) #recenzie [data-gesture-track="reviews"],
    carousel/cards over the dock with transforms or absolute positioning. */
 @media (max-width: 379px) and (max-height: 800px) {
   .site-brand .hero-safe-top-main { --hero-content-top: 1.05rem; }
-  .site-brand #top h1 { margin-top: 0.65rem; }
+  .site-brand #top h1 { margin-top: 0.45rem; }
   .site-brand #top .home-hero-copy { margin-top: 0.75rem; padding: 0.8rem 0.95rem; }
-  .site-brand #top .home-hero-cta { margin-top: 0.7rem; }
+  .site-brand #top .home-hero-cta { margin-top: 0.95rem; }
   .site-brand #top > div.relative.z-10.mt-11 { margin-top: 0.6rem; }
 }
 @media (max-width: 379px) {

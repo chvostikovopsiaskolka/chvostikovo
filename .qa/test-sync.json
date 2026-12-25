@@ -1,69 +1,69 @@
 {
   "version": 2,
-  "base": "143d916a05ec9a5d246ca27f9f1bcc9d9c08f806",
-  "fingerprint": "37f57cd27d807b01045b20a1a53da9c285ac1a3018fa9d13aa03a1573f61c217",
+  "base": "044ebd25d18e7ca2be327df418e53dcbd3ab1549",
+  "fingerprint": "3ffa7f4c93a558375907b3638e1428852b4187f3a564c640944c60e5149b85b1",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Project-only public web impact adapter: exact PR894 before/after static hero, ticker, and review proof nodes; no blanket path allowance and no changes to source, form logic, tracking, secure regression or required statuses. Recognized proof lines compare all other bytes; independent exact receipt required for changed browser assertion. Historical lead PR895 remains full/true; this policy-change candidate itself remains full/true. Full browser scope retains premerge static checks (mobile dock, TypeScript, SEO, footer). Local selector and launcher 27/27 and six guard matrix cases pass in LF CI-equivalent shell; GitHub full CI still required.",
+  "scopeEvidence": "Shared review component, surfaces and CSS together with existing home care image placement; keep the project selector fail-closed and all required CI runtime and critical form checks. Non-mutating exact browser assertions supplement the existing review and home geometry contracts.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "a8053617cb8bc8b83b7de0b270d6ab6ba693117e",
-    "route": "QA-CI",
+    "route": "CHV-WEB-REVIEWS",
+    "snapshotSha": "5680195c8a7be117f86836cef7c9e61bdcdbd600",
     "applied": [
       {
-        "reference": "QA-SCOPE-01 — exact Git diff, dependency proof, fail-closed, required checks and builds retained",
-        "decision": "Use existing project impact adapter and candidate-bound assertion review; separate form dependency evidence from shared browser route coverage only for the exact recognized noninteractive proof line shapes, preserving all other controls and static checks. No global weakening."
+        "reference": "01-Chvostikovo/04-Web-stranky-a-UX#Recenzie na verejnom webe",
+        "decision": "Retain authentic review gallery, scope approved rating copy only to current public summaries and preserve existing Aria experiment."
+      },
+      {
+        "reference": "QA-SCOPE-01 and Modern Web Guidance fluid scaling",
+        "decision": "Do not bypass required gates; responsive rem/viewport clamp without preventing accessible reflow."
+      },
+      {
+        "reference": "Codebase Memory exact base preflight",
+        "decision": "Six tracked source symbols and paths confirmed against origin/main; CSS checked directly."
       }
     ]
   },
   "tests": [
     {
+      "path": "scripts/check-web-runtime.cjs",
+      "digest": "91b6576ff004e7d151dbdd8d1ccfd9f732b9ba44df6174622268e8d68ff259fd",
+      "status": "updated",
+      "evidence": "Exact public summary copy, one gold star, viewport line fit, mobile hero gap and authentic transparent rest photo geometry; historical visual expectations updated only for the approved contract.",
+      "approvedContract": "Marek approved public rating summary with 52 combined reviews at 5/5, mobile hero spacing and user-supplied genuine three resting dogs photo above the care paragraph; retain prior interactions and analytics.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Public rating summaries across SK/EN existing surfaces",
+          "before": "Existing 5/5 Google-only proof with one star",
+          "after": "Exact 52 reviews and 5/5 Google/Facebook proof, one gold star, mobile fit and no new puppy summaries"
+        },
+        {
+          "scenario": "Home spacing and rest section",
+          "before": "Hero CTA/proof tighter; rest paragraph had no photo",
+          "after": "Minimum mobile spacing and decoded authentic transparent lazy rest image above existing paragraph with reserved aspect ratio"
+        }
+      ],
+      "retained": [
+        "Original review cards and order, 3D gallery, individual five-star proof, Test Aria experiment copy, form and consent behavior, desktop CTA/nav contracts"
+      ],
+      "isolation": {
+        "strategy": "after-existing",
+        "evidence": "Summary geometry reads do not change app state. Rest photo lazy decode temporarily scrolls then restores original scroll; no form submissions, no extra external requests."
+      }
+    },
+    {
       "path": "scripts/mobile-dock-contract.cjs",
       "digest": "58ef8db0f49368761e96a225323f90997d0ef370801b215098d64fd07c6b4859",
       "status": "current",
-      "evidence": "Exact source unchanged from current main; review preserves the existing runtime, mobile dock, source attribution, security and functional assertions; full policy-change CI still runs."
+      "evidence": "Navigation/dock unchanged and original contract passes."
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "397ef16da3ffd1c27a536f179ba13255b062565acdc8860e375bcfff3bd47225",
-      "status": "updated",
-      "evidence": "Supplemental test uses exact PR894 four before/after snapshots and complete changed-path evidence. Asserts full browser scope/false form gate only for known noninteractive proof lines and valid review; negative cases retain true for unknown, shared CSS, lead, tracking, handler, role, hidden layout, import, policy, stale receipt and missing proof. Existing tests unmodified; local selector plus launcher 27/27 passed.",
-      "approvedContract": "Marek explicitly requested that isolated visual changes not run unrelated form tests, while retaining functional/security suites and required CI for actual form/analytics/privacy/unknown effects.",
-      "securityPreserved": true,
-      "assertions": [
-        {
-          "scenario": "PR894 noninteractive social proof copy and paint",
-          "before": "Selector selected full browser and form regression for six changed paths despite no dependency on form logic.",
-          "after": "Exact historical source proof with receipt selects full browsers but skips only unrelated form regression; premerge static checks still run."
-        },
-        {
-          "scenario": "Known benign family vs unknown or critical changes",
-          "before": "Unknown and critical changes retain full.",
-          "after": "Known reviewed static line shapes allow exact proof and color variations; unknown/critical/form/consent/analytics/policy or stale evidence retain full and form regression."
-        }
-      ],
-      "retained": [
-        "Original selector tests and required status gates, critical regressions, form/CRM/security/consent paths, runtime Chromium and WebKit phase integrity, all static type/SEO/mobile dock/footer checks."
-      ]
-    },
-    {
-      "path": "scripts/check-web-runtime.cjs",
-      "digest": "0e8f914283dd1c6a80930c32032b926ab81712f0cac462800998016eda35e01c",
       "status": "current",
-      "evidence": "Exact source unchanged from current main; review preserves the existing runtime, mobile dock, source attribution, security and functional assertions; full policy-change CI still runs."
-    },
-    {
-      "path": "scripts/check-aria-analytics-contract.test.mjs",
-      "digest": "4596586314698a10b8e469c6a982040072ebd243be041f8e6a47eef81ddbe616",
-      "status": "current",
-      "evidence": "Exact source unchanged from current main; review preserves the existing runtime, mobile dock, source attribution, security and functional assertions; full policy-change CI still runs."
-    },
-    {
-      "path": "scripts/run-public-web-browsers.test.cjs",
-      "digest": "c8700eb32909928755de5881358ed47b3260af6a17bf3edb91f3199a4928d562",
-      "status": "current",
-      "evidence": "Exact test source unchanged; all launcher and protected aggregate gate tests passed locally in LF CI-equivalent Git Bash environment; no changed isolation or waiver."
+      "evidence": "Original 20 selector tests pass; scope remains fail-closed for shared source changes."
     }
   ]
 }

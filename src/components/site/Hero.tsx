@@ -52,7 +52,7 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
             {t("Profesionálna denná starostlivosť o psíkov", "Professional dog daycare")}
           </p>
 
-          <h1 data-marketing-hero-title className="mt-4 text-[clamp(22px,7.2vw,33px)] leading-[1.06] tracking-[-0.035em] text-forest min-[480px]:text-[37px] min-[560px]:text-[43px] sm:text-5xl">
+          <h1 data-marketing-hero-title className="mt-2.5 text-[clamp(22px,7.2vw,33px)] leading-[1.06] tracking-[-0.035em] text-forest min-[480px]:text-[37px] min-[560px]:text-[43px] sm:text-5xl">
             <span className="block">{t("Psia škôlka v Košiciach,", "Dog daycare in Košice")}</span>
             <span className="block">{t("ktorú si ", "your dog ")}<span data-home-mobile-orange-phrase className="text-coral-dark">{t("váš psík zamiluje", "will love")}</span></span>
           </h1>
@@ -70,7 +70,7 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
               </button>
             ))}
           </div>
-          <div className="home-hero-cta mx-auto mt-4 flex w-full max-w-[320px] flex-col items-center">
+          <div className="home-hero-cta mx-auto mt-5 flex w-full max-w-[320px] flex-col items-center">
             <button type="button" data-home-hero-interest-cta aria-controls="home-hero-interest"
               aria-expanded={isHome ? homeMobileInquiryOpen : (mobileInquiryOpen ?? false)}
               onClick={() => openInquiry(mobileSource)}
@@ -104,7 +104,7 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
           </div>}
         </div>
       </div>
-      <div className="relative z-10 mt-3 sm:mt-5 lg:mt-5"><SchoolmatesProof language={language} /><Reviews variant="hero" language={language} manualPairs reviewGroup="upper" ratingOnly /></div>
+      <div className="relative z-10 mt-5 sm:mt-5 lg:mt-5"><SchoolmatesProof language={language} /><Reviews variant="hero" language={language} manualPairs reviewGroup="upper" ratingOnly /></div>
       {isHome && <div id="home-hero-interest" ref={homeMobileInquiryRef} hidden={!homeMobileInquiryOpen} data-home-hero-revealed-form className="relative z-10 mx-auto mt-5 w-full max-w-xl scroll-mt-24 px-4 lg:hidden">
         {homeMobileInquiryOpen && <HomeHeroVisitPanel trackingSource={mobileSource} />}
       </div>}
