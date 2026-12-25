@@ -169,11 +169,29 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.getByRole('button',{name:'Uložiť číslo čipu'}).click();await page.getByText('Číslo čipu uložené.').waitFor();
  await page.keyboard.press('Escape');
  await page.locator('[data-chip-summary]').getByText('000010000123456').waitFor();
- const chipGeometry=await page.locator('[data-chip-summary]').evaluate(row=>{
+ const measureChip=()=>page.locator('[data-chip-summary]').evaluate(row=>{
    const text=row.querySelector('span'),copy=row.querySelector('button'),v=text.getBoundingClientRect(),c=copy.getBoundingClientRect();
    const title=row.querySelector('strong').getBoundingClientRect(),allergy=row.closest('[data-passport-chip-slot]').previousElementSibling.querySelector('dt').getBoundingClientRect(),svg=copy.querySelector('svg').getBoundingClientRect();
-   const chars=document.createRange();chars.selectNodeContents(text);const ranges=[...chars.getClientRects()];return {rects:{v:v.toJSON(),c:c.toJSON(),title:title.toJSON(),allergy:allergy.toJSON(),svg:svg.toJSON(),ranges:ranges.map(r=>r.toJSON())},ok:text.textContent==='000010000123456'&&c.width>=44&&c.height>=44&&Math.abs(title.top-allergy.top)<=2&&svg.width===15&&svg.height===15&&Math.abs(svg.top-v.top)<=3&&ranges.length===1&&ranges.every(r=>r.left>=v.left-1&&r.right<=v.right+1&&r.bottom<=v.bottom+1)&&c.left-v.right<=3&&allergy.right<=title.left+1&&c.right<=row.closest('[data-passport-dog-fields]').getBoundingClientRect().right+1&&svg.left-ranges[0].right>=-1&&svg.left-ranges[0].right<=5};
- });await shot('chip-allergy');assert(chipGeometry.ok,JSON.stringify(chipGeometry));
+   const allergyValue=row.closest('[data-passport-chip-slot]').previousElementSibling.querySelector('dd [data-preview-read]').getBoundingClientRect();const chars=document.createRange();chars.selectNodeContents(text);const ranges=[...chars.getClientRects()];return {rects:{v:v.toJSON(),c:c.toJSON(),title:title.toJSON(),allergy:allergy.toJSON(),svg:svg.toJSON(),ranges:ranges.map(r=>r.toJSON()),allergyValue:allergyValue.toJSON(),tracking:getComputedStyle(text).letterSpacing},ok:text.textContent==='000010000123456'&&c.width>=44&&c.height>=44&&Math.abs(title.top-allergy.top)<=2&&svg.width===15&&svg.height===15&&Math.abs(svg.top-v.top)<=3&&ranges.length===1&&ranges.every(r=>r.left>=v.left-1&&r.right<=v.right+1&&r.bottom<=v.bottom+1)&&c.left-v.right>=5&&allergy.right<=title.left+1&&c.right<=row.closest('[data-passport-dog-fields]').getBoundingClientRect().right+1&&svg.left-ranges[0].right>=5&&svg.left-ranges[0].right<=12&&Math.abs((v.top-title.top)-(allergyValue.top-allergy.top))<=1};
+ });
+ const chipGeometry=await measureChip();await shot('chip-allergy');assert(chipGeometry.ok,JSON.stringify(chipGeometry));
+ const assertReadableChipAtLargeText=async()=>{
+   const large=await page.locator('[data-chip-summary]').evaluate(row=>{
+     const root=document.documentElement,value=row.querySelector('span'),copy=row.querySelector('button'),old=root.style.fontSize;
+     const regular=parseFloat(getComputedStyle(value).fontSize);root.style.fontSize='24px';
+     try{
+       const range=document.createRange();range.selectNodeContents(value);
+       const b=value.getBoundingClientRect(),c=copy.getBoundingClientRect(),slot=row.closest('[data-passport-chip-slot]').getBoundingClientRect();
+       return parseFloat(getComputedStyle(value).fontSize)>regular&&[...range.getClientRects()].every(r=>r.right<=b.right+1&&r.bottom<=b.bottom+1)&&b.right+5<=c.left&&c.right<=slot.right+1;
+     }finally{root.style.fontSize=old}
+   });assert(large,'chip digits grow with text size, fit when wrapped, and stay outside the copy hitbox');
+ };
+ if(width===320)await assertReadableChipAtLargeText();
+ if(width===390){
+   const scroll=await page.addStyleTag({content:'html { overflow-y: scroll !important }'});
+   try{await page.setViewportSize({width:1280,height:844});const desktop=await measureChip();assert(desktop.ok,JSON.stringify(desktop));await assertReadableChipAtLargeText();await shot('chip-desktop');}
+   finally{await page.setViewportSize({width,height:844});await scroll.evaluate(e=>e.remove());}
+ }
  assert(await page.locator('#customerPassportV500').evaluate(root=>{
    const fields=root.querySelector('#passportDogDetails'),vaccines=root.querySelector('#customerPassportVaccinesV501'),a=fields.getBoundingClientRect(),b=vaccines.getBoundingClientRect(),ac=getComputedStyle(fields),bc=getComputedStyle(vaccines);
    return Math.abs(a.bottom-b.top)<=1&&ac.backgroundColor===bc.backgroundColor&&ac.borderBottomWidth==='0px'&&bc.borderTopWidth==='0px'&&ac.borderBottomRightRadius==='0px'&&bc.borderTopRightRadius==='0px';
