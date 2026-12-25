@@ -1258,6 +1258,42 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  for(const key of ['top','calendar','reservations'])assert(Math.abs(afterThird[key]-beforeThird[key])<=1,JSON.stringify({key,beforeThird,afterThird}));
  assert.deepEqual(afterThird.visible,[true,true,true],'three complete rows fit initially: '+JSON.stringify(afterThird));
  assert(afterThird.height>=beforeThird.height,'tray grows only to the third row');
+ if(engine===webkit){
+   // A viewport-fixed tray inside a translated picker was clipped by the
+   // Overview scrollport even with non-zero geometry and visible:true.
+   const trayHitState=()=>inlineList.evaluate(list=>{
+     const overview=document.querySelector('#bellaOverviewScrollV454'),picker=document.querySelector('#bookingPickerV37'),sheet=list.closest('#bookingSelectionTrayV498');
+     const hit=node=>{
+       const r=node.getBoundingClientRect();
+       return r.width>0&&r.height>0&&node.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+     };
+     return {bottom:sheet.getBoundingClientRect().bottom,viewport:innerHeight,
+       pickerTranslate:getComputedStyle(picker).translate,position:getComputedStyle(sheet).position,
+       hits:[...list.querySelectorAll('.bella-selected-compact'),sheet.querySelector('#bookingPickerSubmitV37')].map(hit),
+       dockHidden:getComputedStyle(document.querySelector('.bottom-nav')).visibility==='hidden',
+       separated:overview.getBoundingClientRect().bottom<=sheet.getBoundingClientRect().top+2};
+   });
+   try{
+     for(const [phase,offset] of [['rubber-drag-v468','26px'],['rubber-return-v468','0px']]){
+       await page.evaluate(([phase,offset])=>{
+         const overview=document.querySelector('#bellaOverviewScrollV454');
+         overview.classList.remove('rubber-drag-v468','rubber-return-v468');
+         overview.classList.add(phase);
+         overview.style.setProperty('--overview-rubber-y-v468',offset);
+       },[phase,offset]);
+       const actual=await trayHitState();
+       assert.equal(actual.pickerTranslate,'none','fixed sheet ancestor must not be transformed during '+phase);
+       assert(actual.position==='fixed'&&Math.abs(actual.bottom-actual.viewport)<=4&&actual.dockHidden&&actual.separated,
+         'selected days stays anchored to the viewport during '+phase+': '+JSON.stringify(actual));
+       assert.deepEqual(actual.hits,[true,true,true,true],'all three row centers and the real swipe CTA must hit the sheet during '+phase+': '+JSON.stringify(actual));
+     }
+   }finally{
+     await page.evaluate(()=>{
+       const overview=document.querySelector('#bellaOverviewScrollV454');
+       overview.classList.remove('rubber-drag-v468','rubber-return-v468');overview.style.removeProperty('--overview-rubber-y-v468');
+     });
+   }
+ }
  await inlineDate('17').evaluate(date=>date.click());
  assert.deepEqual(await dateOrder(),['2026-12-17','2026-12-18','2026-12-14','2026-12-16']);
  const fourth=await inlineGeometry();

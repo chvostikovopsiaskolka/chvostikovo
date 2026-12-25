@@ -1603,6 +1603,18 @@ html.overview-pilot-active-v457.customer-design #designTicket.design-pass-stack-
  }
  html.customer-ios-v171.overview-pilot-active-v457 #bellaOverviewScrollV454.rubber-drag-v468>*{transition:translate 0s}
  html.customer-ios-v171.overview-pilot-active-v457 #bellaOverviewScrollV454.rubber-return-v468>*{transition:translate 230ms cubic-bezier(.2,.8,.25,1)}
+ /* Bellin inline picker owns the viewport-fixed selected-days tray. Moving
+    the picker itself (even translate:0 0) establishes a new fixed containing
+    block inside the clipped Overview scrollport on iOS. Move only its
+    calendar child; the untransformed picker keeps the real tray fixed. */
+ html[data-bella-redesign].customer-ios-v171.overview-pilot-active-v457 #bellaOverviewScrollV454:is(.rubber-drag-v468,.rubber-return-v468)>#bookingPickerV37[data-bellin-inline]{
+  translate:none!important;transition:none!important;
+ }
+ html[data-bella-redesign].customer-ios-v171.overview-pilot-active-v457 #bellaOverviewScrollV454:is(.rubber-drag-v468,.rubber-return-v468)>#bookingPickerV37[data-bellin-inline] #bookingCalendarScrollV498{
+  translate:0 var(--overview-rubber-y-v468,0px);
+ }
+ html[data-bella-redesign].customer-ios-v171.overview-pilot-active-v457 #bellaOverviewScrollV454.rubber-drag-v468>#bookingPickerV37[data-bellin-inline] #bookingCalendarScrollV498{transition:translate 0s}
+ html[data-bella-redesign].customer-ios-v171.overview-pilot-active-v457 #bellaOverviewScrollV454.rubber-return-v468>#bookingPickerV37[data-bellin-inline] #bookingCalendarScrollV498{transition:translate 230ms cubic-bezier(.2,.8,.25,1)}
 }
 
 /* v469: claim only vertical gestures on an actually short iOS Overview before
