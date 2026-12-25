@@ -303,7 +303,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    await page.waitForFunction(([n,d])=>$('bookingDogProfile').dataset.bellinProfileLayout===(d>1?'multi':n?'pass':'single')&&$('bookingDogProfile').querySelectorAll('#designTicket .design-paws span').length===n,[count,dogs]);
    const p=await layoutState();
    assert(p.first&&p.actions.every(r=>r.height===0),JSON.stringify(p));
-   assert.equal(await tr('#bookingDogProfile').evaluate(el=>getComputedStyle(el).backgroundColor),dogs===1&&!count?'rgb(255, 255, 255)':'rgba(255, 255, 255, 0.7)');
+   assert.equal(await tr('#bookingDogProfile').evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(255, 255, 255, 0.7)');
    assert.equal(await tr('meta[name=theme-color]').getAttribute('content'),'#e1c9e6');
    assert.equal(await tr('meta[name=apple-mobile-web-app-status-bar-style]').getAttribute('content'),'black-translucent');
    if(count===10){
@@ -401,7 +401,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
        &&Math.abs(p.portrait.top+p.portrait.bottom-p.pass.top-p.pass.bottom)<=2,JSON.stringify(p));
    }else{assert(!p.pass,JSON.stringify(p));passPortraits.set(0,p.portrait);}
    if(dogs===1&&count)assert(p.caption.width>0&&p.caption.left>=p.portrait.left&&p.caption.right<=p.portrait.right&&p.caption.top>p.portrait.top+p.portrait.height/2&&p.caption.bottom<=p.portrait.bottom,JSON.stringify(p));
-   if(dogs===1&&!count){assert.equal(p.caption.width,0,'no duplicate name over photo in single-visit card');const single=await tr('#bellaOverviewSingleV589').evaluate(e=>{const r=e.getBoundingClientRect(),name=e.querySelector('strong'),cta=e.querySelector('button');return {x:r.x,height:r.height,name:name?.textContent,ctaHeight:cta?.getBoundingClientRect().height||0};});assert(single.x>=p.portrait.right-1&&single.height<=p.portrait.height+3&&single.name==='Bella'&&single.ctaHeight>=44,JSON.stringify({single,p}));}
+   if(dogs===1&&!count){assert(p.caption.width>0&&p.caption.left>=p.portrait.left&&p.caption.right<=p.portrait.right&&p.caption.top>p.portrait.top+p.portrait.height/2&&p.caption.bottom<=p.portrait.bottom,JSON.stringify(p));const single=await tr('#bellaOverviewSingleV589').evaluate(e=>{const r=e.getBoundingClientRect(),name=e.querySelector('strong'),cta=e.querySelector('button');return {x:r.x,height:r.height,name:name?.textContent,ctaHeight:cta?.getBoundingClientRect().height||0};});assert(single.x>=p.portrait.right-1&&single.height<=p.portrait.height+3&&single.name==='Jednorazov\u00fd vstup'&&single.ctaHeight>=44,JSON.stringify({single,p}));}
  }
  if(dogs===1){
    const ten=passPortraits.get(10),twenty=passPortraits.get(20),single=passPortraits.get(0);
