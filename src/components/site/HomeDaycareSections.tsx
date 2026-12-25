@@ -113,7 +113,7 @@ export function HomeEnrollment({ language = "sk" }: { language?: Language }) {
   const [visitOpen, setVisitOpen] = useState(false);
   const visitTrigger = useRef<HTMLButtonElement>(null);
   const source = english ? "en_visit_details_interest" : "home_visit_details_interest";
-  const visitLabel = english ? "Arrange an introductory visit" : "Dohodnúť úvodnú návštevu";
+  const visitLabel = english ? "Arrange an introductory visit" : "Dohodnite si úvodnú návštevu";
   const openVisit = () => {
     trackMarketingInteraction("inquiry_cta", source, visitLabel);
     void trackCookielessInteraction("inquiry_cta", source, language);
@@ -179,8 +179,8 @@ export function HomeDaycareCare({ language = "sk" }: { language?: Language }) {
       </figure>
       <p data-home-care-rest className="mx-auto mt-2 max-w-2xl text-center text-sm leading-relaxed text-forest sm:text-base">
         {language === "en"
-          ? <><strong>Learning to settle is just as important as learning to play.</strong>{" "}We give dogs space to rest in their own spot, even with other dogs nearby. It comes in handy outside daycare, too, when you’d like to finish your coffee or sit on a park bench while your dog lies down beside you.</>
-          : <><strong>Naučiť sa oddychovať je rovnako dôležité ako naučiť sa hrať.</strong>{" "}Psíkom dávame priestor oddýchnuť si na svojom mieste, aj keď sú okolo ďalšie psy. Zíde sa vám to aj mimo škôlky, keď si napríklad chcete v pokoji dopiť kávu alebo posedieť na lavičke v parku a psík si pri vás ľahne.</>}
+          ? <><strong data-rest-heading className="inline-flex items-center justify-center gap-1.5"><DaycareCheck /><span>Learning to settle is just as important as learning to play.</span></strong>{" "}We give dogs space to rest in their own spot, even with other dogs nearby. It comes in handy outside daycare, too, when you’d like to finish your coffee or sit on a park bench while your dog lies down beside you.</>
+          : <><strong data-rest-heading className="inline-flex items-center justify-center gap-1.5"><DaycareCheck /><span>Naučiť sa oddychovať je rovnako dôležité ako naučiť sa hrať.</span></strong>{" "}Psíkom dávame priestor oddýchnuť si na svojom mieste, aj keď sú okolo ďalšie psy. Zíde sa vám to aj mimo škôlky, keď si napríklad chcete v pokoji dopiť kávu alebo posedieť na lavičke v parku a psík si pri vás ľahne.</>}
       </p>
       {language === "sk" && <div id="preco" className="mt-7 scroll-mt-24 text-center">
         <a href="/blog/je-psia-skolka-vhodna-pre-kazdeho-psa/" onClick={() => void trackCookielessInteraction("nav_click", "home_why_suitability_article")}

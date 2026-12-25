@@ -1449,7 +1449,7 @@ async function assertFirstVisitJourney(browser, engine) {
         if(!en)await assertHomeEnrollmentDetails(page);
         const homeRest=page.locator('[data-home-care-points] [data-home-care-rest]');
         const restCopy=en?'Learning to settle is just as important as learning to play.':'Naučiť sa oddychovať je rovnako dôležité ako naučiť sa hrať.';
-        if(await homeRest.locator('strong').textContent()!==restCopy||!await homeRest.isVisible())
+        if(await homeRest.locator('strong').textContent()!==restCopy||!await homeRest.isVisible()||await homeRest.locator('[data-rest-heading] .daycare-check[aria-hidden=true]').count()!==1)
           throw Error('HOME care must emphasize rest in the active language');
         const restPhoto=page.locator('[data-home-care-rest-photo]');
         const beforeRestScroll=await page.evaluate(()=>window.scrollY);
@@ -1544,11 +1544,11 @@ async function assertFirstVisitJourney(browser, engine) {
               !document.querySelector((en?'#about':'#o-nas')+' [data-hero-benefits]'),
             homeTrustSurfaces:(()=>{
               const trust=document.querySelector('[data-home-owner-trust]'), mark=trust.querySelector('[data-home-trust-mark]');
-              const lineBreak=trust.querySelector('br');
+              const quote=trust.querySelector('[data-owner-quote]'),signature=trust.querySelector('[data-owner-signature]');
               const cards=[...document.querySelectorAll((en?'#requirements':'#podmienky')+' [role="region"] > article')];
               const inquiry=[...document.querySelectorAll('[data-home-inquiry-card]')];
               return mark?.getAttribute('aria-hidden')==='true'&&mark.tagName.toLowerCase()==='svg'&&mark.querySelectorAll('g ellipse').length===4&&
-                (en||lineBreak?.nextSibling?.textContent?.startsWith('Chceme, aby ste od nás')&&['odchádzali do práce','pokojom','dobre postarané'].every(phrase=>[...trust.querySelectorAll('strong')].some(s=>s.textContent===phrase)))&&
+                quote?.textContent===(en?'“We know it isn’t easy to leave your dog with someone else. We want you to leave us with peace of mind, knowing your dog is in good hands.”':'„Vieme, že zveriť svojho psíka niekomu inému nie je len tak. Chceme, aby ste od nás odchádzali s pokojom a vedeli, že váš psík je v dobrých rukách.“')&&signature?.textContent===(en?'Adriana, Marek and our four-legged companions':'Adriana, Marek a naši štvornohí parťáci')&&getComputedStyle(signature).color==='rgb(147, 67, 105)'&&getComputedStyle(trust).textAlign==='center'&&
                 cards.length===5&&cards.every(card=>getComputedStyle(card).backgroundColor==='rgb(255, 253, 250)'&&getComputedStyle(card.querySelector('h3')).color==='rgb(147, 69, 0)')&&
                 inquiry.length===2&&inquiry.every(card=>getComputedStyle(card).backgroundColor==='rgba(255, 252, 248, 0.94)'&&getComputedStyle(card,'::after').backgroundImage.includes('rgb(186, 100, 142)')&&getComputedStyle(card,'::after').pointerEvents==='none'&&getComputedStyle(card).borderTopColor==='rgba(0, 0, 0, 0)');
             })(),
@@ -1661,7 +1661,7 @@ async function assertFirstVisitJourney(browser, engine) {
           return {equal:boxes.length===2&&Math.abs(boxes[0].bottom-boxes[1].bottom)<2&&boxes[0].right<=boxes[1].left,
             benefits:cards.every(card=>card.querySelector('li:nth-child(2) strong')?.textContent===(isEn?'A family environment':'Rodinné prostredie')&&card.querySelectorAll('[data-price-app-booking]').length===(card.dataset.plan==='pass'?1:0)&&[...card.querySelectorAll('li')].every(li=>li.querySelector('strong'))),
             neutralCta:singleApplication?!!application&&!application.matches(':hover,:active'):ctas.every(c=>c&&!c.matches(':hover,:active')),
-            sameCta:singleApplication?ctas.every(c=>!c)&&!!application&&application.getBoundingClientRect().height>=44&&application.scrollWidth<=application.clientWidth+1&&application.getBoundingClientRect().top>=taxi.getBoundingClientRect().bottom:ctas.length===2&&ctas.every(c=>c.clientHeight>=42&&style(c).backgroundColor===style(ctas[0]).backgroundColor&&c.scrollWidth<=c.clientWidth+1&&(()=>{const arrow=c.querySelector('.daycare-price-cta-arrow'),r=arrow.getBoundingClientRect();return style(arrow).backgroundColor==='rgb(184, 46, 127)'&&style(arrow).borderRadius==='50%'&&Math.abs(r.width-r.height)<2;})()),
+            sameCta:singleApplication?ctas.every(c=>!c)&&!!application&&application.getBoundingClientRect().height>=44&&application.scrollWidth<=application.clientWidth+1&&application.getBoundingClientRect().top>=taxi.getBoundingClientRect().bottom&&Math.abs((application.getBoundingClientRect().left+application.getBoundingClientRect().right-grid.getBoundingClientRect().left-grid.getBoundingClientRect().right)/2)<3:ctas.length===2&&ctas.every(c=>c.clientHeight>=42&&style(c).backgroundColor===style(ctas[0]).backgroundColor&&c.scrollWidth<=c.clientWidth+1&&(()=>{const arrow=c.querySelector('.daycare-price-cta-arrow'),r=arrow.getBoundingClientRect();return style(arrow).backgroundColor==='rgb(184, 46, 127)'&&style(arrow).borderRadius==='50%'&&Math.abs(r.width-r.height)<2;})()),
             passTotal:(()=>{
               const pass=cards.find(card=>card.dataset.plan==='pass'), badge=pass?.querySelector('.daycare-price-total'),
                 title=pass?.querySelector('h3'),amount=pass?.querySelector('.daycare-price-amount'),
@@ -7677,7 +7677,7 @@ async function assertReviewCandidate(browser,engine){
                         links.length===1 && monty?.contains(links[0]) && !el.contains(links[0]) &&
                         [...links].every(link=>link.getAttribute('href')==='tel:+421951069395'&&link.getBoundingClientRect().height>=44);
                     })(),
-                    firstVisit:(()=>{const section=document.getElementById('prva-navsteva'),steps=[...section.querySelectorAll('[data-home-visit-stage]')],note=section.querySelector('[data-home-visit-safety]'),controls=[...section.querySelectorAll('[data-home-visit-interest-cta]')];return getComputedStyle(section).backgroundColor==='rgb(145, 64, 107)'&&steps.length===3&&steps[2].nextElementSibling===note&&controls.length===1&&controls[0].textContent==='Dohodnúť úvodnú návštevu'&&controls[0].getBoundingClientRect().height>=44&&controls[0].getBoundingClientRect().top>=note.getBoundingClientRect().bottom&&steps.every(step=>getComputedStyle(step).backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(step.querySelector('h3')).borderBottomWidth==='1px');})(),
+                    firstVisit:(()=>{const section=document.getElementById('prva-navsteva'),steps=[...section.querySelectorAll('[data-home-visit-stage]')],note=section.querySelector('[data-home-visit-safety]'),controls=[...section.querySelectorAll('[data-home-visit-interest-cta]')];return getComputedStyle(section).backgroundColor==='rgb(145, 64, 107)'&&steps.length===3&&steps[2].nextElementSibling===note&&controls.length===1&&controls[0].textContent==='Dohodnite si úvodnú návštevu'&&controls[0].getBoundingClientRect().height>=44&&controls[0].getBoundingClientRect().top>=note.getBoundingClientRect().bottom&&steps.every(step=>getComputedStyle(step).backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(step.querySelector('h3')).borderBottomWidth==='1px');})(),
                     pricingFits:[...document.querySelectorAll('[data-home-pricing-columns] *')].every(el=>el.scrollWidth<=el.clientWidth+2),
                     paws:!!document.querySelector('#top .paw-trail-background'),
                   };

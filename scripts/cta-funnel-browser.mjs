@@ -44,7 +44,7 @@ for (const { engine, type, width, height } of [
     }
 
     const pairs = [
-      { id: "prva-navsteva", name: "Dohodnúť úvodnú návštevu", title: /Dohodnúť bezplatnú úvodnú návštevu/, kind: "short" },
+      { id: "prva-navsteva", name: "Dohodnite si úvodnú návštevu", title: /Dohodnúť bezplatnú úvodnú návštevu/, kind: "short" },
       { id: "preco", name: "Hľadám škôlku pre psíka", title: /Máte záujem o škôlku/, kind: "short" },
       { id: "cennik", name: "Prihláška do škôlky", title: /Prihláška do škôlky/, kind: "long" },
     ];
