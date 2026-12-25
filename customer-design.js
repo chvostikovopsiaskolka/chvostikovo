@@ -1425,8 +1425,9 @@
     const account=bellaAccountV450(),current=()=>root.isConnected&&account===bellaAccountV450()&&passportDogV500()?.id===dog.id;
     let closeEditor;
     const restore=()=>{closeEditor?.();form.remove();actions.hidden=true;viewer.hidden=false;editButton.hidden=false;editButton.focus({preventScroll:true});};
-    cancel.onclick=restore;actions.hidden=false;editButton.hidden=true;viewer.hidden=true;viewer.before(form);
-    if(refined&&root.querySelector('[data-bellin-passport-fields]')){
+    const modalEditor=refined&&!!root.querySelector('[data-bellin-passport-fields]');
+    cancel.onclick=restore;actions.hidden=false;editButton.hidden=true;viewer.hidden=!modalEditor;viewer.before(form);
+    if(modalEditor){
       const email=document.createElement('label'),value=document.createElement('input'),hint=document.createElement('small');
       email.textContent=tr('E-mail','Email');value.readOnly=true;value.value=state.session?.user?.email||'';
       hint.textContent=tr('E-mail je súčasťou prihlasovacieho účtu.','Email is part of your sign-in account.');

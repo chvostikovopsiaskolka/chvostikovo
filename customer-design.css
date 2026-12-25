@@ -7330,6 +7330,21 @@ html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-p
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] .passport-editor input[readonly]{background:var(--chv-success-bg);color:var(--chv-ink)}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] .passport-editor label small{display:block;font-weight:500;margin-top:4px}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] .passport-editor :is(input,textarea,button,select):focus-visible{outline:2px solid var(--chv-focus,currentColor)!important;outline-offset:-2px}
+/* Owner and vet native country select: one accessible focus ring around the entire phone control. */
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 :is(#passportOwnerDetails,#passportVet) .passport-phone-control:not([hidden]),
+html[data-bella-redesign] #bellaVetDialog .passport-phone-control{grid-template-columns:44px 44px minmax(0,1fr)!important}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 :is(#passportOwnerDetails,#passportVet) .passport-phone-control>input:first-child,
+html[data-bella-redesign] #bellaVetDialog .passport-phone-control>input:first-child{padding-inline:1px!important;text-align:center!important;border-inline-end:0!important}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 :is(#passportOwnerDetails,#passportVet) .passport-phone-country,
+html[data-bella-redesign] #bellaVetDialog .passport-phone-country{width:44px!important;height:44px!important;justify-items:start;padding-inline-start:5px;box-sizing:border-box}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 :is(#passportOwnerDetails,#passportVet) .passport-phone-country select,
+html[data-bella-redesign] #bellaVetDialog .passport-phone-country select{position:absolute;inset:0;width:44px!important;height:44px!important;margin:0;padding:0;opacity:0!important}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 :is(#passportOwnerDetails,#passportVet) .passport-phone-control :is(input,select,.passport-phone-country):is(:focus,:focus-within),
+html[data-bella-redesign] #bellaVetDialog .passport-phone-control :is(input,select,.passport-phone-country):is(:focus,:focus-within){outline:none!important;box-shadow:none!important}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 :is(#passportOwnerDetails,#passportVet) .passport-phone-control:focus-within,
+html[data-bella-redesign] #bellaVetDialog .passport-phone-control:focus-within{outline:none!important;box-shadow:none!important}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 :is(#passportOwnerDetails,#passportVet) .passport-phone-control:has(:focus-visible),
+html[data-bella-redesign] #bellaVetDialog .passport-phone-control:has(:focus-visible){outline:2px solid var(--chv-focus,currentColor)!important;outline-offset:-1px!important}
 /* Pilot modal: focus is a single indication at the real control, never around its label. */
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-bellin-passport-fields] .passport-editor :is(.passport-preview-data-tile,.passport-preview-field):focus-within{outline:none!important;box-shadow:none!important}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-bellin-passport-fields] .passport-editor .passport-preview-field :is(input,textarea,select):focus{outline:1.5px solid var(--chv-focus,#a12063)!important;outline-offset:-2px!important}
