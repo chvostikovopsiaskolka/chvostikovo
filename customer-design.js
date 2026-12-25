@@ -470,7 +470,7 @@
     else{delete root.dataset.bellinCutout;delete root.dataset.bellinSide;}
   }
   // A locale switch doesn't change the account data; repaint just its pass presentation.
-  window.customerDesignRefreshLocaleV420=()=>{if(state.data){ticket();vaccineRenewalCardV470();const gradebook=byId('navGradebook');if(gradebook&&!gradebook.hidden)paintGradebookDockLabel(gradebook);if(byId('dogDetailsModal')?.dataset.mode==='vaccinations')updateVaccinationStatusesV96();}};
+  window.customerDesignRefreshLocaleV420=()=>{if(state.data){ticket();vaccineRenewalCardV470();const gradebook=byId('navGradebook');if(gradebook&&!gradebook.hidden)paintGradebookDockLabel(gradebook);if(byId('dogDetailsModal')?.dataset.mode==='vaccinations')updateVaccinationStatusesV96();/* Only repaint the existing single-visit card. Its binding already includes the current locale and exact pilot scope. */if(byId('bellaOverviewSingleV589'))overviewSingleV589(passportDogV500());}};
   // Presentation only; booking eligibility and capacity enforcement remain server-owned.
   function calendarCapacityLevelV439(day){
     return day.bookings_open===false?'closed':Number(day.available)<=0?'full':Number(day.occupied)>=6?'limited':'free';
