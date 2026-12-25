@@ -1,110 +1,79 @@
 {
   "version": 2,
-  "base": "e778a883ab5021f4c4961f29c27e5c30bf193201",
-  "fingerprint": "6d8954842de4ac16c365d3e5f1cf8127e633f0051bac9ab610ad04be1ec80be4",
+  "base": "4dc68128eb588fae5d15ba72f8ea29ffdb7fd11e",
+  "fingerprint": "dd630c3fd86e13aff742b02838d54f387952a984e3c7d378c8364146f663c927",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared review and quote, home/campaign CTA and real campaign form relocation; no payload, endpoint, consent, attribution ID or data changes. One keyed form retains mount and draft; initial/nonhero lower position preserved. Existing active browser and static checks updated; historical cta-funnel-browser label synchronized; form-related functional change and shared source retain full mandatory gates.",
+  "scopeEvidence": "Owner-approved visual follow-up to #900: desktop/mobile one-line contextual CTA with actual icon clearance, application CTA centered in text column, enrollment spacing and exact campaign heading style, campaign hero rating proof moved from upper carousel to the existing 100+ row, carousel title and smaller preceding gap. Existing endpoint, handlers, href, form identity, UTM, attribution, consent, gallery data/order and security unchanged. Shared global CSS and Review component consumers and route markup retain mandatory full checks under the existing fail-closed selector.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
     "route": "CHV-HERO",
-    "snapshotSha": "d1ce5f81d1bf44b99612e60c415679e7eada299c",
+    "snapshotSha": "da77c23d2a0a7b3bc4fe5e44261d0aabe81454f8",
     "applied": [
       {
         "reference": "01-Chvostikovo/04-Web-stranky-a-UX#Recenzie na verejnom webe — rozsah a kontrola pred pushom",
-        "decision": "Hero-only rating copy and margins; gallery and other summaries stay as approved."
+        "decision": "Reuse the existing genuine SchoolmatesProof/ReviewRating; paid-only new position, existing upper carousel heading, all original review cards and Test Aria remain."
       },
       {
-        "reference": "CHV-HERO + HERO-MOBILE-01",
-        "decision": "Reuse existing Monty and shared introductory step text; preserve same form component and source IDs while relocatable keyed list retains draft/DOM identity. Contextual and hero intents remain distinct."
+        "reference": "03-Spolocne-znalosti/10-Bellaris-Component-Library#HERO-MOBILE-01",
+        "decision": "Actual text Range instead of overflow-only, exact arrow gap and measured column center; preserve single-line proof after hydration and classic scrollbar with body usable width, natural wrap accessibility and original star."
       },
       {
-        "reference": "QA-SCOPE-01 and typography",
-        "decision": "No bypass of CI or critical form suite; bounded local real browser fixture with synthetic intercepted receiver and all original review/order/geometry checks."
+        "reference": "QA-SCOPE-01",
+        "decision": "Review actual current/historical runner assertions, preserve exact CTA source and form tests; no workflow bypass."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "d0cc631def2049a690b4e684ab4f2cdd7d0c129e8bea1306dbf7c83d6c510035",
+      "digest": "b69a03ef98b0bf8f137db70b0277420945a035afa67488fc13282adf8b4e3d10",
       "status": "updated",
-      "evidence": "Exact hero rating+star spacing, approved quote and signature in both locales, rest marker, centered application CTA. Campaign single keyed form actual hero move/close/reopen, retained draft and DOM identity, original click and submit attribution, exact three unboxed stages, warning beneath, pink Monty heading and four care parts. Historical geometry and interaction assertions preserved. CI #900 WebKit body failures diagnosed: 320px hero text had insufficient cross-platform font-width reserve; hero lane now 304px with 8px gutters, no text shrink; campaign reopened submission receipt is the same mounted terminal surface, not an input form; hover fixture re-centers and issues physical new hover after motion media change without reducing transform thresholds. Final hover isolation: dynamic media switching and pre-hydration router scroll restoration reproduced stale target despite actual CSS. Test reduced motion on original journey; open a fresh no-preference page, await existing actual route hydration and load, center and native hit-test, then real hover and press. WebKit SK/EN/campaign original scale thresholds pass. Follow-up exact Linux CI run 51769003403 cleared earlier three failures, but campaign 390 editorial check caught our new h4 shorthand overriding the canonical Plus Jakarta Sans. Removed only the shorthand family override, preserving divider, size, weight and line-height. The original, unchanged complete first-visit journey on rebuilt local Pages passed campaign 390 WebKit including its editorial check, pricing CTA and native form/consent checks. No assertion weakened.",
-      "approvedContract": "Marek explicitly approved hero rating spacing, same 3 homepage steps campaign, single under-hero Monty interest form on hero click, exact contextual CTA copy and width, two caregivers, quote, remove only campaign rest paragraph, main rest checkmark and centered application CTA.",
+      "evidence": "Owner screenshot reproduced at both engines on 320/390/1280/1366/1440 baseline: 308px button with 38.4+38.4 padding wraps text into two Range rects, height ~64; friendship CTA offset ~113px, campaign process title 24px/800 vs home 36px/700 on desktop. New shared geometric helper measures a single real label rect, native target, arrow clearance, exact font family/size/weight/accent, enrollment spacing, whole-page overflow, and real card-column center. Current candidate browser matrix before final narrow correction ran 28 completed cases, no geometry failures, remaining two interrupted by local load timeout. Hydrated classic scrollbar 320 case provably reduced usable body to 305px while documentElement.clientWidth still 320. Reallocate only narrow CTA padding and compact the new paid rating to existing 11px lower font bound with -.025em tracking, preserving one line and gutters; actual strict final 320 Chromium passed (273x46 CTA, 6.5px icon clearance, rating 282.56px in 289px lane, 32px info-card gap vs 42px baseline). Existing upper carousel review assertion now checks title, no duplicate rating, actual 5-star cards, original order/background and hero proof star; prior payload/consent/security assertions retained. Prepare/Pages build and TypeScript, mobile dock and 20 selector tests passed; all required CI preserved.",
+      "approvedContract": "Marek explicitly approved 12:16–12:21 visual corrections: contextual CTA one line main/campaign, correct application card alignment and section spacing, same responsive campaign heading typography and orange phrase, rating directly under 100+ in campaign hero, title above original carousel and smaller earlier whitespace.",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "Public HOME hero proof and trust",
-          "before": "Dot-separated rating, tight star, previous trust text",
-          "after": "Approved hero-only wording with separate star spacing; centered exact quote/signature and retained gallery"
+          "scenario": "Intro CTA actual label and icon geometry",
+          "before": "Button fit only by scrollWidth and min height, could wrap label to 2 lines",
+          "after": "Actual label Range has one rect fully contained before arrow, at least 4px gap and native height >=44; SVG and original handlers retained"
         },
         {
-          "scenario": "Campaign introductory form location and stages",
-          "before": "Hero scrolls to lower single form, boxed shorter visit stages and two-tone title",
-          "after": "Same mounted form moves directly after hero with close/draft proof, nonhero/default lower preserved, shared three divider stages, single pink heading and existing sources"
+          "scenario": "Application visual alignment",
+          "before": "Pricing CTA centered but distinct friendship application link left in text column",
+          "after": "Geometric center relative to actual application text-column bounds within 2px, original native anchor retained"
         },
         {
-          "scenario": "Cross-platform 320px hero rating",
-          "before": "288px inherited lane, Linux WebKit longer approved text wrapped",
-          "after": "304px lane, 8px gutters, exact same text size and star, one-line check retained; actual both-engine metric stress passed"
+          "scenario": "Paid introductory visit heading and spacing",
+          "before": "Campaign h3 24px/800 vs HOME 36px/700 at desktop",
+          "after": "Shared computed responsive 26–36px weight 700, Plus Jakarta Sans, orange phrase and exact label; more stage spacing"
         },
         {
-          "scenario": "Successful campaign receipt reopen",
-          "before": "Helper required one input form even after synthetic successful receipt",
-          "after": "Helper requires exactly one existing form or terminal receipt, same node after move, focus/hash/adjacency/expanded unchanged, no duplicate submit"
-        },
-        {
-          "scenario": "Desktop CTA actual motion preference",
-          "before": "Fixture changed media preference while pointer remained in stale hover state",
-          "after": "Reduced stillness on original journey and fresh hydrated no-preference page with stable native target, actual pointer hover/active, unchanged scale thresholds, no modal leak"
+          "scenario": "Paid hero and original carousel",
+          "before": "Rating immediately above upper carousel, none in existing hero 100+ row",
+          "after": "One hero rating directly following 100+ and before CTA/info, new heading with canonical section typography and bounded preceding gap; original carousel data/order and lower summary retained"
         }
       ],
       "retained": [
-        "Original review order, five-star individual proof, Test Aria, all original submit/validation/consent/attribution, pricing and enrollment intents, care photos and warnings",
-        "No weakening of 320px one-line/overflow, active form or terminal receipt uniqueness, focus, consent, attribution, original CTA motion thresholds or post-press modal cleanup.",
-        "Original editorial-heading typography check rejects wrong font on any non-form/non-dialog editorial heading; only campaign step h4 CSS family was corrected."
+        "Actual form moves/reopens same draft or terminal success receipt; exact source and referer/consent safeguards; original native links, review card 5-star and independent lower summary; Test Aria unchanged; original motion and input validation, all SEO and runtime required checks."
       ],
       "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Existing conversion fixtures intercept all external network and use synthetic form submit; new movement assertions close and reopen in the same fixture without losing draft, no production submission. Hover correction uses only existing fixture-scoped instant scrolling and re-centers native pointer after media change, restoring preference and style in finally. Receipt actual synthetic tests verify no second request. Final motion fixture isolates no-preference in a separate page using inherited synthetic context; wait existing route hydration and document load before centering, close page in finally, original reduced journey remains unchanged."
+        "strategy": "after-existing",
+        "evidence": "New assertions read actual computed layout and Range only, no extra clicks or changes to existing journey state. Await actual fonts. Reuse original form journey and actual review tests; no mock modifications or weakened interaction thresholds."
       }
     },
     {
       "path": "scripts/mobile-dock-contract.cjs",
       "digest": "9920f9a4e72e62fb01a510f2eadf76d043be4138d83816342179588f759fa30e",
-      "status": "updated",
-      "evidence": "Original HOME review and navigation structure retained; exact conditional keyed campaign tail checked, default lower placement and same single form identifiers preserved.",
-      "approvedContract": "Approved single campaign form relocation while initial and nonhero location remain unchanged",
-      "securityPreserved": true,
-      "assertions": [
-        {
-          "scenario": "Paid campaign structural order",
-          "before": "Literal static fragment tail with lower form only",
-          "after": "Exact keyed conditional tail and retained default order/lower placement; single mounted form source verified"
-        }
-      ],
-      "retained": [
-        "Original HOME review structural assertions and all mobile dock/CTA/Aria guards"
-      ]
+      "status": "current",
+      "evidence": "Existing source structure checks passed, paid upper Reviews invocation, keyed Monty tail, mobile native navigation and route structure unchanged."
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "ee80aff6c6be9534d2451126da2c408dd2ec6e87006c00b85992281ada622e66",
-      "status": "updated",
-      "evidence": "Historical Monty section-order stale expectation remains negative, fixture derives exact keyed candidate and verifies relocation contract, original selector checks preserved.",
-      "approvedContract": "Approved keyed single paid form move without changing default layout or CTA routing",
-      "securityPreserved": true,
-      "assertions": [
-        {
-          "scenario": "Historical Monty order/review receipt gate",
-          "before": "Legacy literal tail fixture only",
-          "after": "Exact candidate keyed tail and old incorrect adjacency rejected, all other fail-closed behaviors retained"
-        }
-      ],
-      "retained": [
-        "Original 20 selector checks including critical form/full CI fallback and prior visual rules"
-      ]
+      "status": "current",
+      "evidence": "20/20 existing tests passed after using normalized Git LF source on Windows. The same shared-source fail-closed selector remains; no classifier or policy change."
     }
   ]
 }
