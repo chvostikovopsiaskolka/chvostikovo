@@ -645,7 +645,6 @@
   function customerMenuWordmarkV582(){if(!customerMenuWordmarkAllowedV582())return null;const source=byId('authWelcomeBrandV403')?.querySelector('img');if(!source)return null;const mark=source.cloneNode(false);mark.className='customer-menu-wordmark-v582';mark.alt='Chvostíkovo';return mark;}
   function syncCustomerMenuWordmarkV582(){if(!customerMenuWordmarkAllowedV582())document.querySelectorAll('.customer-menu-wordmark-v582,.bella-menu-social[data-pilot-brand]').forEach(mark=>mark.remove());}
   function mountBellinLaunchArt(root){
-    const chrome=document.querySelector('meta[name="theme-color"]');
     window.endBellinFirstPaint?.();
     root.dataset.bellinBoot='';
     const stage=document.createElement('div');
@@ -658,11 +657,11 @@
     }
     root.append(stage);
     document.documentElement.dataset.bellinSplash='';
-    if(chrome)chrome.content='#773762';
+    window.ChvostikovoTheme?.paintChrome();
     return ()=>{
       root.removeAttribute('data-bellin-boot');
       document.documentElement.removeAttribute('data-bellin-splash');
-      if(chrome?.content==='#773762')window.ChvostikovoTheme?.paintChrome();
+      window.ChvostikovoTheme?.paintChrome();
       stage.remove();
     };
   }
@@ -1287,6 +1286,7 @@
     },{once:true});
     document.body.append(dialog);dialog.showModal();
     if(enabled)mountPassportVaccineUpdate(dialog,entry,dog,trial);
+    if(matchMedia('(max-width:700px)').matches)animateSheet(dialog,true);
   }
   // Context switches must remove private media before renderAll returns.
   // The native close event is queued and may run after a new account renders.
@@ -2234,6 +2234,7 @@
     const app=byId('appView');passportReturnV500=document.activeElement;passportAppWasInertV500=!!app?.inert;
     if(app)app.inert=true;
     dockRootV500.dataset.dockScreen='passport';
+    window.ChvostikovoTheme?.paintChrome();
     byId('navBooking')?.removeAttribute('aria-current');
     byId('bookingDockDogV485')?.setAttribute('aria-current','page');
     title.focus({preventScroll:true});
@@ -2287,6 +2288,7 @@
       else button.removeAttribute('aria-current');
     }
     byId('bellaCalendarDock')?.setAttribute('aria-expanded',String(booking));
+    window.ChvostikovoTheme?.paintChrome();
   }
 
   // Observe only mounted rails. Re-rendered notices and photos replace their children.
@@ -2342,10 +2344,39 @@
   document.addEventListener('keydown',pilotInput,true);
   // Isolated pilot UI; the backend capability and existing account/dog pilot must both pass.
   let gradebookGenerationV1=0,gradebookScopeV1=null;
+  let gradebookWarmV585=null,gradebookBootV585=null,gradebookWarmTimerV585=0;
+  const gradebookWarmLifetimeV585=15000;
   function gradebookPilotDogV1(dog=passportDogV500()){
     return state.session?.user?.id&&state.data?.profile?.status==='active'&&state.data?.gradebook_pilot===true&&dog&&
       dog.id===state.data?.passport_vaccine_pilot_dog_id?dog:null;
   }
+  function gradebookClearWarmV585(){
+    clearTimeout(gradebookWarmTimerV585);gradebookWarmTimerV585=0;gradebookWarmV585=null;gradebookBootV585=null;
+  }
+  function gradebookWarmCurrentV585(entry){
+    return !!entry&&entry.session===state.session&&entry.token===state.session?.access_token&&entry.owner===state.session?.user?.id&&
+      entry.data===state.data&&gradebookPilotDogV1()?.id===entry.dogId&&entry.badge===(state.data.gradebook_badge||0)&&
+      document.visibilityState!=='hidden'&&Date.now()-entry.started<=gradebookWarmLifetimeV585;
+  }
+  function gradebookFetchV585(dog){return Promise.all([import('./bella-gradebook-v1.mjs?v='+APP_BUILD),api({action:'get_gradebook_pilot',dog_id:dog.id})]);}
+  function gradebookStartWarmV585(){
+    const dog=gradebookPilotDogV1(),boot=gradebookBootV585;
+    if(!dog||!boot||boot.used||boot.session!==state.session||boot.data!==state.data||document.visibilityState==='hidden'||navigator.onLine===false||state.activeTab==='gradebook')return;
+    boot.used=true;
+    const entry={session:state.session,token:state.session.access_token,owner:state.session.user.id,data:state.data,dogId:dog.id,badge:state.data.gradebook_badge||0,started:Date.now(),promise:null};
+    gradebookWarmV585=entry;
+    entry.promise=gradebookFetchV585(dog).then(result=>gradebookWarmCurrentV585(entry)?result:null).catch(()=>{if(gradebookWarmV585===entry)gradebookWarmV585=null;return null;});
+    gradebookWarmTimerV585=setTimeout(()=>{if(gradebookWarmV585===entry)gradebookWarmV585=null;},gradebookWarmLifetimeV585);
+  }
+  // Called only by the optional background warmup branch of a successful bootstrap.
+  // No local storage, receipts, extra writes, or loading delay. Scope may be confirmed asynchronously.
+  window.customerPreloadGradebookV585=data=>{
+    if(!state.session?.user?.id||state.data!==data||data?.profile?.status!=='active'||data.gradebook_pilot!==true||!Number.isSafeInteger(data.passport_vaccine_pilot_dog_id)||document.visibilityState==='hidden')return;
+    if(gradebookBootV585?.session===state.session&&gradebookBootV585?.data===data)return;
+    gradebookClearWarmV585();gradebookBootV585={session:state.session,data,used:false};gradebookStartWarmV585();
+  };
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)gradebookClearWarmV585();});
+  window.addEventListener('pagehide',gradebookClearWarmV585);
   function paintGradebookBadgeV1(value){
     const badge=byId('gradebookBadgeV1'),count=Number(value);
     if(!badge)return;
@@ -2354,8 +2385,8 @@
     if(!badge.hidden)badge.setAttribute('aria-label',passportCopyV500(count+' nových poznámok alebo hodnotení',count+' new notes or marks'));
   }
   function clearGradebookPilotV1(){
-    gradebookGenerationV1++;gradebookScopeV1=null;paintGradebookBadgeV1(0);
-    byId('gradebookViewV1')?.replaceChildren();
+    gradebookGenerationV1++;gradebookScopeV1=null;gradebookClearWarmV585();paintGradebookBadgeV1(0);
+    byId('gradebookViewV1')?.replaceChildren();byId('gradebookViewV1')?.removeAttribute('aria-busy');
     byId('navGradebook')?.removeAttribute('aria-current');
     const nav=byId('navGradebook');if(nav)nav.hidden=true;
     document.documentElement.removeAttribute('data-gradebook-pilot');
@@ -2369,6 +2400,7 @@
     if(gradebookScopeV1&&gradebookScopeV1!==scope){clearGradebookPilotV1();}
     const first=!root.hasAttribute('data-gradebook-pilot');gradebookScopeV1=scope;root.setAttribute('data-gradebook-pilot','');paintGradebookBadgeV1(state.data.gradebook_badge||0);if(first)queueMicrotask(()=>window.dispatchEvent(new Event('customer-gradebook-ready-v1')));
     if(nav){nav.hidden=false;nav.setAttribute('aria-label',passportCopyV500('Žiacka knižka','Report card'));nav.setAttribute('aria-controls','gradebookTab');nav.querySelector('span').textContent=passportCopyV500('Knižka','Report card');}
+    gradebookStartWarmV585();
   }
   async function openGradebookPilotV1(){
     const dog=gradebookPilotDogV1(),container=byId('gradebookViewV1');if(!dog||!container)return;
@@ -2376,11 +2408,18 @@
     const current=()=>generation===gradebookGenerationV1&&state.session===session&&state.session?.access_token===token&&
       state.activeTab==='gradebook'&&gradebookPilotDogV1()?.id===dog.id;
     switchTab('gradebook');
-    const status=document.createElement('p');status.role='status';status.textContent=passportCopyV500('Načítava sa žiacka knižka…','Loading report card…');
-    container.replaceChildren(status);
+    const status=document.createElement('p');status.role='status';status.className='gradebook-loading-status-v585';status.textContent=passportCopyV500('Načítava sa žiacka knižka…','Loading report card…');
+    const skeleton=document.createElement('div');skeleton.className='gradebook-loading-v585';skeleton.setAttribute('aria-hidden','true');
+    skeleton.innerHTML='<i></i><div><i></i><i></i></div><i></i><i></i>';
+    container.replaceChildren(status,skeleton);container.setAttribute('aria-busy','true');
+    const warm=gradebookWarmCurrentV585(gradebookWarmV585)?gradebookWarmV585:null;
+    clearTimeout(gradebookWarmTimerV585);gradebookWarmTimerV585=0;gradebookWarmV585=null;
     try {
-      const [m,response]=await Promise.all([import('./bella-gradebook-v1.mjs?v='+APP_BUILD),api({action:'get_gradebook_pilot',dog_id:dog.id})]);
+      let result=warm?await warm.promise:null;
       if(!current())return;
+      if(!result||!gradebookWarmCurrentV585(warm))result=await gradebookFetchV585(dog);
+      if(!current())return;
+      const [m,response]=result;
       const catalog=m.validateCatalog(response.data?.subjects),entries=m.validateEntries(response.data?.entries,catalog);
       const icon=kind=>()=>{const img=document.createElement('img');img.src='/bella-gradebook-'+kind+'-v1.svg?v='+APP_BUILD;img.alt='';img.width=44;img.height=44;return img;};
       const acknowledged=new Set();let reads=Promise.resolve();
@@ -2397,15 +2436,16 @@
         }catch{/* Failed receipt is retryable on next open; badge remains. */}
       });};
       m.renderGradebook(container,entries,{lang:document.documentElement.lang,catalog,icons:{pig:icon('pig'),bee:icon('bee')},onOpenEntry});
+      container.removeAttribute('aria-busy');
     }catch{
       if(!current())return;
-      status.textContent=passportCopyV500('Žiacku knižku sa nepodarilo načítať.','Could not load the report card.');
+      container.removeAttribute('aria-busy');status.className='';status.textContent=passportCopyV500('Žiacku knižku sa nepodarilo načítať.','Could not load the report card.');
       const retry=document.createElement('button');retry.type='button';retry.textContent=passportCopyV500('Skúsiť znova','Try again');retry.onclick=openGradebookPilotV1;container.replaceChildren(status,retry);
     }
   }
   window.openGradebookPilotV1=openGradebookPilotV1;
   addCustomerHook('afterSwitchTab',tab=>{
-    if(tab!=='gradebook'){gradebookGenerationV1++;byId('gradebookViewV1')?.replaceChildren();}
+    if(tab!=='gradebook'){gradebookGenerationV1++;byId('gradebookViewV1')?.replaceChildren();byId('gradebookViewV1')?.removeAttribute('aria-busy');}
     syncBellaBookingDock();
   });
 
@@ -2417,6 +2457,7 @@
     const root=document.documentElement;
     const leaving=root.hasAttribute('data-bella-redesign')&&!dog;
     root.toggleAttribute('data-bella-redesign',!!dog);
+    window.ChvostikovoTheme?.paintChrome();
     if(dog)watchBellinRail(byId('vaccProofCurrentV104'));
     window.customerRefreshBellinAria?.();
     if(!dog){
@@ -2513,9 +2554,8 @@
     const change=notices.find(n=>n.type!=='pass_expiry');
     const allVaccines=passportVaccineEntriesV503(dog,bratislavaToday());const appointmentPrompt=!demo&&!change?vetPromptChoice(dog,allVaccines):null;
     const vaccineKey=entry=>'vaccine:'+dog.id+':'+entry.key+':'+entry.until;
-    // Only put a persistent reminder on a dated vaccination actionable via this pilot.
-    const vaccine=demo?{key:'rabies',label:tr('Besnota','Rabies'),meter:{days:5}}
-      :bellinUrgentVaccines(dog,allVaccines).sort((a,b)=>a.meter.days-b.meter.days)[0];
+    // Real expiry stays on the actionable overview cards; never duplicate it in the floating Aria dock.
+    const vaccine=demo?{key:'rabies',label:tr('Besnota','Rabies'),meter:{days:5}}:null;
     const notification=demo?null:(change||(!vaccine&&!appointmentPrompt?notices.find(n=>n.type==='pass_expiry'):null));
     if(!vaccine&&!notification&&!appointmentPrompt){closeBellinAriaPresentation();return;}
     const key=notification?'notice:'+notification.id:appointmentPrompt?'appointment:'+appointmentPrompt.scope+':'+appointmentPrompt.entry.key+':'+appointmentPrompt.entry.until+':'+appointmentPrompt.entry.stage+':'+appointmentPrompt.returning:(demo?demoKey:vaccineKey(vaccine));

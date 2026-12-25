@@ -540,44 +540,36 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    renderAll();await loadAnnouncements(true);
  });
  const aria=tr('#bellaAriaDock');
- await visible('#bellaAriaDock [data-reason=vaccine]');
- assert.match(await aria.locator('p').innerText(),/Besnota.*o 7 dní/);
- assert.equal(await aria.getByRole('button',{name:'Zavrieť oznam'}).count(),0,'the real vaccine reminder cannot be dismissed');
+ assert.equal(await aria.count(),0,'real expiry no longer duplicates the overview card in a floating dock');
  assert.equal(await orderWithVaccines(true),true,'D7 raises actionable cards immediately before calendar, after notices');
  assert(await page.evaluate(()=>{
    const order=[...$('bellaOverviewScrollV454').children].map(e=>e.id);
    const sequence=['bellinOverviewBook','designNearest','customerNoticeOverviewV376','bellaOverviewVaccines','bookingPickerV37'];
    return sequence.every((id,i)=>order.includes(id)&&(!i||order.indexOf(sequence[i-1])<order.indexOf(id)));
  }),'when urgent, empty overview keeps CTA → reservations → announcements → vaccines → calendar');
- assert.equal(await aria.locator('.bella-aria-bubble').count(),1,'only the highest priority bubble');
  assert.equal(await tr('#customerVaccineRenewalV470').count(),0);
- assert.deepEqual(await tr('.bottom-nav').boundingBox(),restingDock,'Aria does not move the dock');
- assert(await aria.evaluate(host=>{
-   const face=host.querySelector('img').getBoundingClientRect(),bubble=host.querySelector('.bella-aria-bubble').getBoundingClientRect(),profile=document.querySelector('#bookingDogProfile').getBoundingClientRect();
-   const nav=document.querySelector('.bottom-nav').getBoundingClientRect();return face.right<=bubble.left&&bubble.right<=innerWidth&&face.bottom<=nav.top+1&&face.top>=profile.bottom-1;
- }));
- await aria.getByRole('button',{name:'Aktualizovať očkovanie'}).click();
+ assert.deepEqual(await tr('.bottom-nav').boundingBox(),restingDock,'expiry card does not move the dock');
+ assert.match(await tr('#overviewVaccine-rabies .care-remaining').innerText(),/7 dní/);
+ await tr('#overviewVaccine-rabies [data-overview-vaccine=rabies]').click();
  await visible('#passportVaccineDialogV503[open]');
  assert.equal(await tr('#passportVaccineDialogV503 h2').innerText(),'Besnota');
  await tr('#passportVaccineDialogV503 header button').click();
- await tr('#customerPassportBackV500').click();
  await page.evaluate(()=>renderNotifications());
- await visible('#bellaAriaDock [data-reason=vaccine]');
- assert.match(await aria.locator('p').innerText(),/Besnota.*o 7 dní/,'opening and leaving without submitting does not dismiss the reminder');
+ assert.equal(await aria.count(),0,'returning without submitting does not restore the duplicate overlay');
  await page.evaluate(()=>{
    Object.defineProperty(document,'hidden',{configurable:true,value:true});
    document.dispatchEvent(new Event('visibilitychange'));
    delete document.hidden;document.dispatchEvent(new Event('visibilitychange'));
  });
- await visible('#bellaAriaDock [data-reason=vaccine]');
+ assert.equal(await aria.count(),0,'resume does not restore the duplicate overlay');
  const vaccineDay=day=>page.evaluate(day=>{
    state.data.vaccinations.find(row=>row.dog_id===1&&row.vaccination_type==='rabies').valid_until=vaccineDateAddV470(bratislavaToday(),day);
    renderAll();renderNotifications();
  },day);
  await vaccineDay(0);
- assert.match(await aria.locator('p').innerText(),/končí dnes/);
+ assert.match(await tr('#overviewVaccine-rabies .care-remaining').innerText(),/0 dní/);assert.equal(await aria.count(),0);
  await vaccineDay(-1);
- assert.match(await aria.locator('p').innerText(),/je po platnosti/);
+ assert.match(await tr('#overviewVaccine-rabies .care-remaining').innerText(),/Po platnosti/);assert.equal(await aria.count(),0);
  assert.equal(await orderWithVaccines(true),true);
  await page.evaluate(()=>{
    const until=vaccineDateAddV470(bratislavaToday(),200);
@@ -594,8 +586,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    state.data.vaccinations.push({dog_id:1,vaccination_type:'lepto_l4',valid_until:vaccineDateAddV470(bratislavaToday(),-10)});
    renderAll();renderNotifications();
  });
- await visible('#bellaAriaDock [data-reason=vaccine]');
- assert.match(await aria.locator('p').innerText(),/Besnota.*po platnosti/);
+ assert.equal(await aria.count(),0);assert.match(await tr('#overviewVaccine-rabies .care-remaining').innerText(),/Po platnosti/);
  await vaccineDay(200);
  assert.equal(await aria.count(),0,'approval with a new valid date only refreshes the card');
  await page.waitForFunction(()=>document.querySelector('#overviewVaccine-rabies')?.dataset.status==='valid');
@@ -1977,7 +1968,9 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const otherDate=await tr('#passportVaccine-infectious .passport-validity').textContent();
  await rabies.locator('button').click();
  const sample=tr('#passportVaccineDialogV503');
- assert(await sample.evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=-1&&r.top<=2&&Math.abs(r.bottom-innerHeight)<=2&&Math.abs(r.width-innerWidth)<=2&&getComputedStyle(document.querySelector('.bottom-nav')).visibility==='hidden';}),'vaccine is a full-screen native page');
+ await sample.evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished.catch(()=>{}))));
+ const assertVaccineSheet=()=>sample.evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=14&&Math.abs(r.bottom-innerHeight)<=2&&Math.abs(r.width-innerWidth)<=2&&getComputedStyle(el).borderTopLeftRadius==='22px'&&getComputedStyle(document.querySelector('.bottom-nav')).visibility==='hidden';});
+ assert(await assertVaccineSheet(),'valid vaccine opens as a bottom sheet');
  await sample.getByRole('img',{name:'Skúšobný doklad: Besnota'}).waitFor();
  // WebKit can report the responsive SVG viewport as its natural size. Verify the source and decoded aspect ratio separately.
  const proof=await sample.getByRole('img',{name:'Skúšobný doklad: Besnota'}).evaluate(async el=>{
@@ -1993,6 +1986,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.keyboard.press('Tab');
  assert.equal((await frame()).outline,'solid');
  await sample.getByRole('button',{name:'Použiť skúšobnú fotografiu'}).click();
+ assert(await assertVaccineSheet(),'vaccine update is a bottom sheet too');
  const expiry=sample.getByLabel('Nový dátum platnosti');
  assert(await expiry.evaluate(el=>{const r=el.getBoundingClientRect(),p=el.closest('fieldset').getBoundingClientRect();return r.left>=p.left&&r.right<=p.right&&r.height>=44;}));
  await expiry.fill('2097-01-21');
