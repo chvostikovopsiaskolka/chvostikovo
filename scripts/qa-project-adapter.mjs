@@ -61,5 +61,12 @@ export function assertionContractIssues({before,after,changes}) {
     if(!aria.includes('[data-paid-hero-inline]:not([data-paid-single-visit] [data-paid-hero-inline])'))
       return ['paid-lead.launcher: a detached visit form must not extend the Hero'];
   }
+  if(next.relocatable){
+    const open=runnerJourney(nextRunner,'openPaidHeroEnquiry');
+    const journey=runnerJourney(nextRunner,'assertCampaignContentFlow');
+    if(!['[data-paid-hero-relocated]','hero?.nextElementSibling','aria-expanded','main [data-lead-step-form]'].every(part=>open.includes(part))||
+       !['[data-paid-hero-form-close]','mountedForm.evaluate','Closing Hero enquiry must retain','Reopening Hero enquiry must retain'].every(part=>journey.includes(part)))
+      return ['paid-lead.form-relocation: retain the click, exact single mounted form, close focus and draft proof in Chromium and WebKit'];
+  }
   return [];
 }
