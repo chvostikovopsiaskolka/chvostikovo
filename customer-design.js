@@ -2562,6 +2562,13 @@
     let text,group=notification?[notification.id]:[];
     if(notification){
       text=notification.body.trim()||notification.title.trim();
+      // Standard production cancellation notices already carry the reservation date in their body.
+      // Preserve staff notes; localize only the canonical notification without guessing dog-name declension.
+      const cancellation=notification.type==='booking_cancelled_by_staff'&&text.match(/^Rezerváciu pre (.+) na (\d{2})\.(\d{2})\.(\d{4}) sme zrušili\.$/u);
+      if(cancellation){
+        const [,name,day,month,year]=cancellation,date=new Date(Date.UTC(Number(year),Number(month)-1,Number(day)));
+        if(date.getUTCFullYear()===Number(year)&&date.getUTCMonth()===Number(month)-1&&date.getUTCDate()===Number(day))text=tr('Rezerváciu na '+day+'.'+month+'.'+year+' sme zrušili ('+name+').','We cancelled the booking for '+name+' on '+new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(date)+'.');
+      }
       // A staff note is significant. Combine only the server's standard dated rejection.
       const rejection=/^Rezerváciu na (\d{2}\.\d{2}\.\d{4}) nebolo možné schváliť\.$/;
       if(notification.type==='booking_rejected'&&rejection.test(text)){
@@ -2583,7 +2590,7 @@
     let host=byId('bellaAriaDock');
     if(!host){
       host=document.createElement('aside');host.id='bellaAriaDock';host.setAttribute('aria-label','Aria');
-      host.innerHTML='<img src="/customer-aria-welcome-v478.webp" alt="" width="56" height="56"><div class="bella-aria-bubble"><p role="status"></p><button class="bella-aria-action" type="button"></button><button class="bella-aria-close" type="button">×</button></div>';
+      host.innerHTML='<img src="/customer-aria-welcome-v478.webp" alt="" width="56" height="56"><div class="bella-aria-bubble"><p role="status"></p><button class="bella-aria-action" type="button"></button><button class="bella-aria-close" type="button">×</button><svg class="bella-aria-tail" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><path class="bella-aria-tail-fill" d="M15.5 .5 C15.5 8 8 12 .5 13.5 C5 15 13 15.5 24 15.5 L24 .5 Z"/><path class="bella-aria-tail-line" d="M15.5 .5 C15.5 8 8 12 .5 13.5 C5 15 13 15.5 24 15.5"/></svg></div>';
       document.body.append(host);
     }
     ariaActive=key;
@@ -2592,6 +2599,8 @@
     bubble.toggleAttribute('data-urgent',notification?.type!=='pass_expiry');
     if(copy.textContent!==text)copy.textContent=text;
     const cta=bubble.querySelector('.bella-aria-action');
+    const dismissOnly=!!notification&&notification.type!=='pass_expiry';
+    bubble.toggleAttribute('data-dismiss-only',dismissOnly);
     let choices=bubble.querySelector('.bella-aria-vet-actions');
     if(appointmentPrompt){
       cta.hidden=true;bubble.querySelector('.bella-aria-close').hidden=true;bubble.dataset.reason='appointment';bubble.removeAttribute('data-urgent');
@@ -2609,7 +2618,7 @@
       placeBellaInlineCalendar();return;
     }
     choices?.remove();
-    cta.hidden=false;
+    cta.hidden=dismissOnly;
     cta.textContent=notification?(notification.type==='pass_expiry'?tr('Vybrať termín','Choose a date'):tr('Rozumiem','Got it')):tr('Aktualizovať očkovanie','Update vaccination');
     cta.onclick=()=>{
       if(owner!==bellaAccountV450()||dog.id!==passportDogV500()?.id||ariaActive!==key)return;

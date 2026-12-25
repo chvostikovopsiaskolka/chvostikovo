@@ -3711,10 +3711,11 @@ html[data-bella-redesign] #bellaAriaDock{
  box-shadow:var(--bella-shadow);font:750 13px/1.35 "Bella Jakarta",system-ui,sans-serif;pointer-events:auto;
 }
 /* Same curved, tapered Aria tail as the public website (refined speech bubbles). */
-#bellaAriaDock .bella-aria-bubble{border-end-start-radius:3px}
-#bellaAriaDock .bella-aria-bubble::before,#bellaAriaDock .bella-aria-bubble::after{content:"";position:absolute;bottom:-1px;left:-15px;width:22px;height:12px;pointer-events:none}
-#bellaAriaDock .bella-aria-bubble::before{background:var(--chv-control);clip-path:path("M 22 0 H 15 C 15 5 9 10 0 11 C 6 12 13 12 22 12 Z")}
-#bellaAriaDock .bella-aria-bubble::after{background:inherit;clip-path:path("M 22 0 H 16 C 16 5 11 9 4 11 C 9 11 14 11 22 11 Z")}
+#bellaAriaDock .bella-aria-bubble{border-end-start-radius:3px;margin-block-end:clamp(18px,5.7vw,22px)}
+#bellaAriaDock .bella-aria-bubble[data-dismiss-only]{min-height:44px;align-content:center}
+#bellaAriaDock .bella-aria-tail{position:absolute;bottom:-1px;left:-15px;width:24px;height:16px;pointer-events:none;overflow:visible}
+#bellaAriaDock .bella-aria-tail-fill{fill:var(--chv-card)}
+#bellaAriaDock .bella-aria-tail-line{fill:none;stroke:var(--chv-control);stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
 #bellaAriaDock p{margin:0;color:inherit;position:relative;z-index:1}
 #bellaAriaDock .bella-aria-close{position:absolute;right:0;top:0;width:44px;height:44px;border:0;background:none;color:inherit;font:23px/1 system-ui;cursor:pointer}
 #bellaAriaDock .bella-aria-action{min-height:44px;margin-top:4px;padding:5px 10px;border:0;border-radius:9px;background:var(--chv-brand-action);color:var(--chv-brand-action-text);font:inherit;cursor:pointer}
@@ -6576,7 +6577,7 @@ html[data-bella-redesign] #bookingPickerV37[data-bellin-inline] .bellin-calendar
 }
 html[data-bella-redesign] #bookingPickerV37[data-bellin-inline] .bellin-calendar-swipe-hint span {
  position:relative;max-width:min(235px,calc(100% - 76px));
- padding:7px 10px;border-radius:13px;border-end-start-radius:3px;
+ padding:7px 10px;border-radius:13px;border-end-start-radius:3px;margin-block-end:clamp(22px,7vw,28px);
  background:#763654;color:#fff
 }
 html[data-bella-redesign] #bookingPickerV37[data-bellin-inline] .bellin-calendar-swipe-hint span::before {

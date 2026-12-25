@@ -515,9 +515,9 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await visible('#bellaAriaDock [data-reason=pass]');
  const assertAriaTail=async()=>{
    const tail=await tr('#bellaAriaDock .bella-aria-bubble').evaluate(el=>{
-     const style=getComputedStyle(el,'::after'),outer=getComputedStyle(el,'::before'),bubble=getComputedStyle(el);return {clip:style.clipPath,outer:outer.clipPath,transform:style.transform,width:style.width,height:style.height,left:style.left,bottom:style.bottom,fill:style.backgroundColor,bubble:bubble.backgroundColor,edge:outer.backgroundColor,border:bubble.borderLeftColor,corner:bubble.borderBottomLeftRadius,ink:bubble.color,events:style.pointerEvents};
+     const svg=el.querySelector('.bella-aria-tail'),fill=svg?.querySelector('.bella-aria-tail-fill'),line=svg?.querySelector('.bella-aria-tail-line'),bubble=getComputedStyle(el),rect=el.getBoundingClientRect(),head=el.previousElementSibling.getBoundingClientRect(),tail=svg?.getBoundingClientRect();return {path:line?.getAttribute('d'),width:tail?.width,height:tail?.height,fill:getComputedStyle(fill).fill,bubble:bubble.backgroundColor,edge:getComputedStyle(line).stroke,stroke:getComputedStyle(line).strokeWidth,border:bubble.borderLeftColor,borderWidth:bubble.borderLeftWidth,corner:bubble.borderBottomLeftRadius,ink:bubble.color,events:getComputedStyle(svg).pointerEvents,raise:head.bottom-rect.bottom};
    });
-   assert(tail.clip.includes('C 16 5 11 9 4 11')&&tail.outer.includes('C 15 5 9 10 0 11')&&tail.transform==='none'&&tail.width==='22px'&&tail.height==='12px'&&tail.left==='-15px'&&tail.bottom==='-1px'&&tail.fill===tail.bubble&&tail.bubble==='rgb(255, 255, 255)'&&tail.ink==='rgb(43, 32, 42)'&&tail.edge===tail.border&&tail.corner==='3px'&&tail.events==='none',JSON.stringify(tail));
+   assert(tail.path.includes('C15.5 8 8 12 .5 13.5')&&tail.width===24&&tail.height===16&&tail.fill===tail.bubble&&tail.bubble==='rgb(255, 255, 255)'&&tail.ink==='rgb(43, 32, 42)'&&tail.edge===tail.border&&tail.stroke===tail.borderWidth&&tail.corner==='3px'&&tail.events==='none'&&tail.raise>=17&&tail.raise<=23,JSON.stringify(tail));
  };
  await assertAriaTail();
  assert.match(await tr('#bellaAriaDock p').innerText(),/Permanentku využite do 23\.12/);
@@ -603,7 +603,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.evaluate(()=>{
    state.data.notifications=[
     ...[28,29,30].map((day,i)=>({id:801+i,notification_type:'booking_rejected',title:'Rezervácia nebola schválená',body:'Rezerváciu na '+day+'.12.2026 nebolo možné schváliť.'})),
-    {id:794,notification_type:'booking_cancelled_by_staff',title:'Rezervácia bola zrušená',body:'Rezerváciu pre Bellu sme zrušili.'},
+    {id:794,notification_type:'booking_cancelled_by_staff',title:'Rezervácia bola zrušená',body:'Rezerváciu pre Bella na 28.12.2026 sme zrušili.'},
     {id:795,notification_type:'day_closed',title:'Škôlka zatvorená',body:'Dnes je zatvorené.'},
    ];renderNotifications();
  });
@@ -611,10 +611,15 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await assertAriaTail();
  assert.match(await aria.locator('p').innerText(),/28.12.2026.*29.12.2026.*30.12.2026.*neboli schválené/);
  assert.equal(await tr('#notificationPopup').isVisible(),false);
- await aria.getByRole('button',{name:'Rozumiem',exact:true}).click();
- assert.match(await aria.locator('p').innerText(),/Rezerváciu pre Bellu sme zrušili/);
+ assert.equal(await aria.locator('.bella-aria-action').isVisible(),false,'informational notices have only the existing dismiss X');
+ await aria.getByRole('button',{name:'Zavrieť oznam'}).click();
+ assert.equal(await aria.locator('p').innerText(),'Rezerváciu na 28.12.2026 sme zrušili (Bella).');
+ await page.evaluate(()=>{document.documentElement.lang='en';window.customerRefreshBellinAria();});
+ assert.equal(await aria.locator('p').innerText(),'We cancelled the booking for Bella on 28 December 2026.');
+ await page.evaluate(()=>{document.documentElement.lang='sk';window.customerRefreshBellinAria();});
  assert.equal(await tr('#notificationPopup').isVisible(),false,'no duplicate old modal');
- await aria.getByRole('button',{name:'Rozumiem',exact:true}).click();
+ assert.equal(await aria.locator('.bella-aria-action').isVisible(),false,'informational notices have only the existing dismiss X');
+ await aria.getByRole('button',{name:'Zavrieť oznam'}).click();
  assert.match(await aria.locator('p').innerText(),/Dnes je zatvorené/);
  await aria.getByRole('button',{name:'Zavrieť oznam'}).click();
  assert.equal(await aria.count(),0);
@@ -1114,7 +1119,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert(await tr('[data-bellin-inline] [data-bellin-month-hint]').evaluate(hint=>{
    const bubble=hint.querySelector('span'),head=hint.querySelector('img');
    return hint.hasAttribute('data-fits')&&getComputedStyle(hint).visibility==='visible'&&bubble?.querySelector('br')&&getComputedStyle(bubble,'::before').clipPath.includes('C 15 5 9 10 0 11')&&getComputedStyle(bubble,'::before').bottom==='0px'&&getComputedStyle(bubble,'::before').width==='22px'&&getComputedStyle(bubble).borderBottomLeftRadius==='3px'&&getComputedStyle(bubble,'::before').height==='12px'&&getComputedStyle(bubble,'::before').pointerEvents==='none'&&getComputedStyle(bubble,'::before').backgroundColor===getComputedStyle(bubble).backgroundColor&&
-     head.getBoundingClientRect().width>=48&&bubble.getBoundingClientRect().width<=235;
+     head.getBoundingClientRect().width>=48&&bubble.getBoundingClientRect().width<=235&&head.getBoundingClientRect().bottom-bubble.getBoundingClientRect().bottom>=8;
  }),'centered Aria speech bubble follows the visible dates');
  const monthShape=await tr('[data-bellin-inline] .calendar-month-rail-v445').evaluate(rail=>
    [...rail.querySelectorAll(':scope > [data-month]')].map(pane=>{
