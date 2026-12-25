@@ -29,7 +29,7 @@ import { SchoolmatesFormCrown } from "@/components/site/SchoolmatesFormCrown";
 import { FormDialog } from "@/components/site/FormDialog";
 import { FirstVisitPhoto } from "@/components/site/FirstVisitPhoto";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { Reviews, SchoolmatesProof } from "@/components/site/Reviews";
+import { Reviews, ReviewRating, SchoolmatesProof } from "@/components/site/Reviews";
 import { DaycarePhotoCarousel, LEAD_REVIEW_GAP_PHOTOS } from "@/components/site/DaycarePhotoCarousel";
 import { PhotoLightbox } from "@/components/site/PhotoLightbox";
 import { AriaMosaicGallery } from "@/components/site/AriaMosaicGallery";
@@ -591,8 +591,8 @@ export function AriaPreviewPage() {
           <p className="mt-1 leading-relaxed">{copy}</p>
         </li>)}
       </ol>
-      <div data-paid-visit-process className="mt-6 pt-5 sm:mt-8 sm:pt-6">
-        <h3 className="text-center font-display text-xl font-extrabold sm:text-2xl">Ako prebieha úvodná návšteva?</h3>
+      <div data-paid-visit-process className="mt-8 pt-5 sm:mt-10 sm:pt-6">
+        <h3 className="font-display text-center text-3xl font-bold sm:text-4xl">Ako prebieha <span data-home-visit-accent>úvodná návšteva</span> v psej škôlke?</h3>
         <ol data-paid-visit-stages className="home-enrollment-grid mt-4">
           {introductoryVisitSteps("sk").map(([heading, body], i) => <li key={heading} data-paid-visit-stage={i + 1}>
             <h4>{heading}</h4><p>{body}</p>
@@ -693,7 +693,7 @@ export function AriaPreviewPage() {
               {isLiveLead && <div data-lead-hero-pills className="mx-auto mt-2 flex max-w-md flex-wrap justify-center gap-1">
                 {[["2", "opatrovatelia celý deň"], ["≈ 80 m²", "vlastný výbeh"], ["20 € / deň", "s permanentkou"]].map(([value,label],i) => <span key={value} data-lead-hero-pill={i+1} className="grid content-center gap-1 font-display text-[10px] font-semibold leading-tight text-forest"><strong>{value}</strong><span>{label}</span></span>)}
               </div>}
-              {isLiveLead && <div data-lead-hero-proof><SchoolmatesProof /></div>}
+              {isLiveLead && <div data-lead-hero-proof><SchoolmatesProof /><div data-hero-review-lane className="-mx-2 mt-1 text-center font-display font-bold text-[#26322b] sm:mx-0"><ReviewRating language="sk" hero /></div></div>}
               {isLiveLead && <div data-lead-hero-action className="mx-auto w-full max-w-[320px]">
                 <a ref={paidHeroTrigger} aria-expanded={paidHeroExpanded} className="hero-cta-primary flex w-full items-center justify-center font-display font-bold" data-paid-hero-form-jump
                   href="#aria-hero-form" aria-controls="aria-hero-form" onClick={(event) => {

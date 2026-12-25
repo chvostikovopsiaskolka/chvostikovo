@@ -38,9 +38,9 @@ export function FriendshipFeature({ language = "sk", embedded = false, ctaLabel,
             : "Po hrách a šantení s kamošmi prichádza aj čas na oddych. V Chvostíkove má každý psík priestor užiť si deň vlastným tempom."}
         </p>
         {applicationHref && (
-          <a data-home-friendship-cta className="btn-coral mt-5 inline-flex min-h-11 items-center justify-center px-5 text-sm" href={applicationHref}>
+          <div className="mt-5 flex justify-center"><a data-home-friendship-cta className="btn-coral inline-flex min-h-11 items-center justify-center px-5 text-sm" href={applicationHref}>
             Prihláška do škôlky
-          </a>
+          </a></div>
         )}
       </div>
     </div>
