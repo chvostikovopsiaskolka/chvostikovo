@@ -16,6 +16,7 @@
     const brandLaunch=root.hasAttribute('data-bellin-first-paint')||root.hasAttribute('data-bellin-splash');
     const passport=root.hasAttribute('data-bella-redesign')&&!!document.getElementById('customerPassportPageV500');
     // Explicit route ownership: the native web-view canvas may be sampled outside the fixed scroller.
+    root.toggleAttribute('data-bellin-launch-chrome',brandLaunch);
     root.toggleAttribute('data-bellin-passport-chrome',passport&&!brandLaunch);
     const background=brandLaunch?'#773762':theme()==='dark'?(passport?'#211923':'#17131c'):'#e1c9e6';
     const meta=document.querySelector('meta[name="theme-color"]');
@@ -56,7 +57,7 @@
     const bar=document.querySelector('meta[name=theme-color]');
     const status=document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]');
     if(!status||!bar)return;
-    root.dataset.bellinFirstPaint='';bar.content='#773762';status.content='black-translucent';
+    root.dataset.bellinFirstPaint='';status.content='black-translucent';paintChrome();
     window.endBellinFirstPaint=()=>{
       root.removeAttribute('data-bellin-first-paint');paintChrome();
       window.endBellinFirstPaint=null;

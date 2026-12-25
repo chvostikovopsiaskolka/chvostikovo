@@ -647,6 +647,9 @@
   function customerMenuWordmarkV582(){if(!customerMenuWordmarkAllowedV582())return null;const source=byId('authWelcomeBrandV403')?.querySelector('img');if(!source)return null;const mark=source.cloneNode(false);mark.className='customer-menu-wordmark-v582';mark.alt='Chvostíkovo';return mark;}
   function syncCustomerMenuWordmarkV582(){if(!customerMenuWordmarkAllowedV582())document.querySelectorAll('.customer-menu-wordmark-v582,.bella-menu-social[data-pilot-brand]').forEach(mark=>mark.remove());}
   function mountBellinLaunchArt(root){
+    // Transfer launch ownership before ending the initial paint; native chrome
+    // must not see an overview-colour step between two brand-gradient phases.
+    document.documentElement.dataset.bellinSplash='';
     window.endBellinFirstPaint?.();
     root.dataset.bellinBoot='';
     const stage=document.createElement('div');
@@ -658,7 +661,6 @@
       stage.prepend(trails);
     }
     root.append(stage);
-    document.documentElement.dataset.bellinSplash='';
     window.ChvostikovoTheme?.paintChrome();
     return ()=>{
       root.removeAttribute('data-bellin-boot');
@@ -3667,7 +3669,7 @@ function overviewCareSectionsV589(dog){
     nearest.querySelector('.care-drafts')?.remove();
     const dog=passportDogV500(),[vet,grade]=overviewCareSectionsV589(dog)||[];overviewSingleV589(dog);
     const selecting=!!picker.querySelector('#bookingSelectionTrayV498:not([hidden])'),unread=notice?.dataset.bellinUnread==='true';
-    const order=selecting?[prompt,nearest,unread?notice:null,picker,vet,grade,unread?null:notice]:[prompt,nearest,unread?notice:null,vet,grade,unread?null:notice,picker];
+    const order=selecting?[prompt,nearest,unread?notice:null,picker,vet,grade,unread?null:notice]:[prompt,nearest,unread?notice:null,vet,grade,picker,unread?null:notice];
     if(passportDogV500()){
       const vaccines=overviewVaccines();
       if(vaccines){

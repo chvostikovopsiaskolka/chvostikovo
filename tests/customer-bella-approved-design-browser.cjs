@@ -211,7 +211,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const vaccines=$('bellaOverviewVaccines'),picker=$('bookingPickerV37'),notices=$('customerNoticeOverviewV376');
    return vaccines?.parentElement===picker?.parentElement&&
      (urgent?!!(vaccines.compareDocumentPosition(picker)&Node.DOCUMENT_POSITION_FOLLOWING):!!(picker.compareDocumentPosition(vaccines)&Node.DOCUMENT_POSITION_FOLLOWING))&&
-     (!notices?.parentElement||!!(notices.compareDocumentPosition(vaccines)&Node.DOCUMENT_POSITION_FOLLOWING));
+     (!notices?.parentElement||(urgent&&notices.dataset.bellinUnread!=='true'?!!(picker.compareDocumentPosition(notices)&Node.DOCUMENT_POSITION_FOLLOWING):!!(notices.compareDocumentPosition(vaccines)&Node.DOCUMENT_POSITION_FOLLOWING)));
  },urgent);
  assert.equal(await orderWithVaccines(),true,'all valid cards stay under notices and calendar');
  const sameVaccineBlock=await tr('#bellaOverviewVaccines').elementHandle();
@@ -542,9 +542,9 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await orderWithVaccines(true),true,'D7 raises actionable cards immediately before calendar, after notices');
  assert(await page.evaluate(()=>{
    const order=[...$('bellaOverviewScrollV454').children].map(e=>e.id);
-   const sequence=['bellinOverviewBook','designNearest','customerNoticeOverviewV376','bellaOverviewVaccines','bookingPickerV37'];
+   const unread=$('customerNoticeOverviewV376').dataset.bellinUnread==='true';const sequence=unread?['bellinOverviewBook','designNearest','customerNoticeOverviewV376','bellaOverviewVaccines','bookingPickerV37']:['bellinOverviewBook','designNearest','bellaOverviewVaccines','bookingPickerV37','customerNoticeOverviewV376'];
    return sequence.every((id,i)=>order.includes(id)&&(!i||order.indexOf(sequence[i-1])<order.indexOf(id)));
- }),'when urgent, empty overview keeps CTA → reservations → announcements → vaccines → calendar');
+ }),'when urgent, empty overview keeps CTA, reservations, urgent vaccines before calendar and notice priority');
  assert.equal(await tr('#customerVaccineRenewalV470').count(),0);
  assert.deepEqual(await tr('.bottom-nav').boundingBox(),restingDock,'expiry card does not move the dock');
  assert.match(await tr('#overviewVaccine-rabies .care-remaining').innerText(),/7 dní/);
@@ -1019,7 +1019,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const nav=document.querySelector('.bottom-nav'),pick=$('bookingPickerV37'),near=$('designNearest');
    const signup=$('bellinOverviewBook'),vet=$('bellaOverviewVetV589'),grade=$('bellaOverviewGradeV589'),order=[...tab.children];
    const idx=e=>order.indexOf(e),previous=order.slice(0,idx(pick)).reverse().find(e=>!e.hidden&&getComputedStyle(e).display!=='none');
-   return {first:tab.firstElementChild===signup&&signup.nextElementSibling===near&&tab.previousElementSibling===profile,calendarFollows:idx(near)<idx(notice)&&idx(notice)<idx(pick)&&(!vet||idx(vet)<idx(pick))&&(!grade||idx(grade)<idx(pick))&&(notice.dataset.bellinUnread==='true'?(!vet||idx(notice)<idx(vet))&&(!grade||idx(notice)<idx(grade)):(!vet||idx(vet)<idx(notice))&&(!grade||idx(grade)<idx(notice))),
+   return {first:tab.firstElementChild===signup&&signup.nextElementSibling===near&&tab.previousElementSibling===profile,calendarFollows:idx(near)<idx(notice)&&(!vet||idx(vet)<idx(pick))&&(!grade||idx(grade)<idx(pick))&&(notice.dataset.bellinUnread==='true'?idx(notice)<idx(pick)&&(!vet||idx(notice)<idx(vet))&&(!grade||idx(notice)<idx(grade)):idx(pick)<idx(notice)),
      carouselGap:parseFloat(getComputedStyle(notice.querySelector('.customer-notice-carousel-v376')).columnGap),
      sectionGap:pick.getBoundingClientRect().top-previous.getBoundingClientRect().bottom,expectedGap:8+(previous.classList.contains('overview-care-card')?parseFloat(getComputedStyle(previous).marginBottom):0),
      profileTop:profile.getBoundingClientRect().top,profileBottom:profile.getBoundingClientRect().bottom,scrollClipTop:tab.getBoundingClientRect().top, separate:profile.parentElement===tab.parentElement&&!tab.contains(nav),
@@ -1059,7 +1059,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert(Math.abs(topLayout.noticeTop-scrolled.noticeTop-scrolled.y)<=1&&Math.abs(topLayout.calendarTop-scrolled.calendarTop-scrolled.y)<=1,'notice and calendar move together, exactly with the shared scroll');
  await page.evaluate(async()=>{window.__noticeReads.push(61,63);await loadAnnouncements(true);});
  await page.waitForFunction(()=>$('bellaOverviewScrollV454').firstElementChild.id==='bellinOverviewBook'&&$('bellinOverviewBook').nextElementSibling.id==='designNearest');
- assert.equal(await noticeCards.locator('.customer-bulletin-new-v229').count(),0,'read cards do not advertise a new notice');assert((await dockLayout()).calendarFollows,'read-only notices move below care without duplicating rail');
+ assert.equal(await noticeCards.locator('.customer-bulletin-new-v229').count(),0,'read cards do not advertise a new notice');assert((await dockLayout()).calendarFollows,'read-only notices move below calendar without duplicating rail');
  await page.evaluate(async()=>{window.__noticeFixture=[{...window.__noticeFixture[0],id:62}];await loadAnnouncements(true);});
  await page.waitForFunction(()=>$('bellaOverviewScrollV454').firstElementChild.id==='bellinOverviewBook'&&$('bellinOverviewBook').nextElementSibling.id==='designNearest');
  const afterPriority=await dockLayout();
@@ -2317,6 +2317,7 @@ async function verifyBellinStartup(page,engine,width){
      for(const lane of ['up','down'])assert.equal(await tracks.locator('svg[data-lane='+lane+']').count(),12);
      assert.equal(await tracks.locator('svg').first().evaluate(el=>getComputedStyle(el).animationName==='none'),mode==='reduced');
      assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'),'#773762');
+     assert.deepEqual(await page.evaluate(()=>{const root=document.documentElement;root.style.setProperty('--bellin-launch-safe-top','59px');window.dispatchEvent(new Event('pageshow'));const mask=getComputedStyle(root,'::after');const measured=[getComputedStyle(root).backgroundColor,getComputedStyle(document.body).backgroundColor,mask.backgroundColor,mask.height];root.style.removeProperty('--bellin-launch-safe-top');return measured;}),['rgb(119, 55, 98)','rgb(119, 55, 98)','rgb(119, 55, 98)','59px']);
      if(process.env.BELLA_REVIEW_DIR&&width===390&&engine===webkit&&mode==='ready'){
        await page.locator('.bellin-mark img').evaluate(img=>img.decode());
        await page.screenshot({path:process.env.BELLA_REVIEW_DIR+'/start-motion.png'});
@@ -2373,7 +2374,7 @@ async function verifySignedOutBellinEntry(page){
    if(mode==='standalone'){
      const measure=()=>{
        const el=document.querySelector('#loading');
-       window.__firstLoader=[getComputedStyle(el).backgroundImage.includes('linear-gradient'),getComputedStyle(el.querySelector('.customer-boot-v474')).visibility];
+       window.__firstLoader=[getComputedStyle(el).backgroundImage.includes('linear-gradient'),getComputedStyle(el.querySelector('.customer-boot-v474')).visibility,document.querySelector('meta[name=theme-color]').content,getComputedStyle(document.documentElement).backgroundColor];
      };
      await page.route('**/app.js*',r=>r.fulfill({contentType:'text/javascript',body:'('+measure.toString()+')();\n'+fs.readFileSync('app.js','utf8')}),{times:1});
    }
@@ -2400,7 +2401,7 @@ async function verifySignedOutBellinEntry(page){
    assert(await page.locator('#loginForm').isVisible(),mode);
    assert(!await page.locator('#signupForm').isVisible(),mode);
    if(mode==='standalone'){
-     assert.deepEqual(await page.evaluate(()=>window.__firstLoader),[true,'hidden'],'gradient before the app script starts');
+     assert.deepEqual(await page.evaluate(()=>window.__firstLoader),[true,'hidden','#773762','rgb(119, 55, 98)'],'gradient and native canvas before the app script starts');
      await page.locator('#showSignup').click();
      assert(await page.locator('#signupForm').isVisible());
      assert.equal(await auth.getAttribute('data-auth-mode'),'signup');
