@@ -7813,8 +7813,8 @@ html[data-customer-theme=dark] #bellaVaccineVisitChoiceV591 .vaccine-choice-opti
  * outgoing messages intentionally contain no portrait. */
 html[data-bella-redesign] #supportChatModalV52[data-bellin-aria-chat] #supportMessageThreadV52 .message-bubble:not(.mine){position:relative;margin-inline-start:40px!important;max-width:calc(100% - 40px);min-height:32px}
 html[data-bella-redesign] #supportChatModalV52[data-bellin-aria-chat] #supportMessageThreadV52 .message-bubble.mine{padding-inline-end:10px!important}
-#supportChatModalV52[data-bellin-aria-chat] #supportMessageThreadV52 .bellin-chat-avatar-v591{position:absolute;inset-inline-start:-40px;bottom:0;width:32px;height:32px;object-fit:contain;display:block;border-radius:50%;background:var(--bellin-chat-answer);overflow:hidden}
-#supportChatModalV52[data-bellin-aria-chat] .bellin-chat-welcome img{border-radius:50%;background:var(--bellin-chat-answer)}
+#supportChatModalV52[data-bellin-aria-chat] #supportMessageThreadV52 .bellin-chat-avatar-v591{position:absolute;inset-inline-start:-40px;bottom:0;width:32px;height:32px;object-fit:contain;display:block;border-radius:0;background:transparent;overflow:visible}
+#supportChatModalV52[data-bellin-aria-chat] .bellin-chat-welcome img{border-radius:0;background:transparent;overflow:visible}
 #supportChatModalV52[data-bellin-aria-chat] .bellin-chat-welcome p{border-radius:20px}
 #supportChatModalV52[data-bellin-aria-chat] .bellin-chat-welcome p::before{content:none!important;display:none!important}
 /* January art asset: fixed aspect and an independent 44px action beneath. */
