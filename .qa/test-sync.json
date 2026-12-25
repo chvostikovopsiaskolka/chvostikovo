@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "a3902d3d05dc3734bb08a604bef87889a009f243",
-  "fingerprint": "f39d9f6b754637075dfcfdb0ff73c337f12df1ec1b51fafee607f48f622336ec",
+  "fingerprint": "97bf6eb35f8d35f7b57245554555c2f81e808d00d83c649fcccdb6470a42debf",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Bella-only v591 updated: calendar and persisted reservations priority, <=7 urgent vaccine, one notice rail, conditional care sections, same liquid profile with localized separate Jan savings artwork, verified daily vet hours in overview/passport and full weekly picker, slightly wider chip digits with adjacent copy, existing proof/dial/return paths, keyboard edge and circular incoming Aria only, optional hard-off clinic hours UI. No production DB/Edge/notification writes, user account and other pilot flags unchanged. Actual targeted source browser checks completed; shared runtime retains all mandatory CI, physical iOS not claimed. Follow-up exact CI failure at D7 old orange expectation corrected: inclusive <=7 red and D8 orange. Desktop neutral single photo now exactly matches active 98.8px; same liquid no-pass surface and in-photo name. Desktop Jan artwork localization/geometry replaces obsolete text checks; historical source fixture targeted pass. All mandatory CI retained.",
+  "scopeEvidence": "Bella-only v591 updated: calendar and persisted reservations priority, <=7 urgent vaccine, one notice rail, conditional care sections, same liquid profile with localized separate Jan savings artwork, verified daily vet hours in overview/passport and full weekly picker, slightly wider chip digits with adjacent copy, existing proof/dial/return paths, keyboard edge and transparent incoming Aria head only, optional hard-off clinic hours UI. No production DB/Edge/notification writes, user account and other pilot flags unchanged. Actual targeted source browser checks completed; shared runtime retains all mandatory CI, physical iOS not claimed. Follow-up exact CI failure at D7 old orange expectation corrected: inclusive <=7 red and D8 orange. Desktop neutral single photo now exactly matches active 98.8px; same liquid no-pass surface and in-photo name. Desktop Jan artwork localization/geometry replaces obsolete text checks; historical source fixture targeted pass. All mandatory CI retained. Follow-up Marek appearance correction removes circle, fill and clipping from incoming/greeting Aria head, without changing source asset, message semantics, own avatar absence, ordinary account or header. Final focused actual source 8/8; prior exact candidate Chromium overview-care flake remains separate required CI investigation, not cleared by chat checks.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -22,6 +22,10 @@
       {
         "reference": "QA-SCOPE-01 / exact CI D7 regression",
         "decision": "Correct obsolete exact color/text assertions only when user-approved behavior changes; fix actual desktop single photo disparity and reproduce both engines at 320/390/1280; retain historical targeted fixture and mandatory scope."
+      },
+      {
+        "reference": "CHV-MESSAGES / QA-SCOPE-01 / owner correction",
+        "decision": "Only CSS appearance and stale specific assertion changed; retain existing auth, ordinary isolation, native chat and mandatory CI. Focused actual source verifies asset alpha and both themes."
       }
     ]
   },
@@ -154,21 +158,26 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "f49db4cdece72777f8fadd156b58b409031b9ae9313434453bb70d227d078bff",
+      "digest": "c19d5ecb6dd99ac01bcf910ba27ce49f29d84da3ce4f08ed537619d296fbdf52",
       "status": "updated",
       "approvedContract": "Marek-approved Bella-only overview/chat UX, explicit daily and weekly vet hours, disabled suggestion flow; no new notification writes.",
       "securityPreserved": true,
-      "evidence": "Both 8/8 focused Chromium/WebKit 320/390 light/dark product candidates passed; full mandatory integrated CI retained. Actual isolated Chromium single dog 390px full historical fixture PASS including inclusive threshold, equal liquid profile and incoming Aria.",
+      "evidence": "Both 8/8 focused Chromium/WebKit 320/390 light/dark product candidates passed; full mandatory integrated CI retained. Actual isolated Chromium single dog 390px full historical fixture PASS including inclusive threshold, equal liquid profile and incoming Aria. Follow-up exact source Chromium/WebKit 320/390 light/dark 8/8 PASS: WebP decode and alpha=0, both Aria cutouts transparent/unclipped, ordinary account no avatar, own message absent, composer still at keyboard edge.",
       "assertions": [
         {
           "scenario": "Composer at visual keyboard edge and incoming-only Aria portrait",
           "before": "Card gap instead of actual input; different heights empty/typed; tail shape on normal messages and no portrait.",
-          "after": "Actual keyboard input edge <1px, single line 44px, multiline and viewport offsets plus normal bubble shape, 32px round Aria incoming only and ordinary account isolation."
+          "after": "Actual keyboard input edge <1px, single line 44px, multiline and viewport offsets plus normal bubble shape, 32px transparent Aria cutout incoming only and ordinary account isolation."
         },
         {
           "scenario": "Same photo overlay, liquid background and inclusive urgency",
           "before": "No-pass solid white card and hidden name expected, D7 legacy orange.",
           "after": "No-pass same translucent surface as pass and name within photo, separate single-entry label, 44px CTA. D7 inclusive red and D8 unchanged, native other checks retained."
+        },
+        {
+          "scenario": "Transparent real Aria cutout inside chat",
+          "before": "Incoming and greeting had CSS circle with bubble-colored fill and overflow clipping.",
+          "after": "Both use original transparent cutout WebP with radius 0, transparent fill and visible overflow; native 32px outside-bubble geometry and own avatar absence retained."
         }
       ],
       "retained": [
