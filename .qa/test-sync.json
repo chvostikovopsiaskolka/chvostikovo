@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "b4a4179766815c71e6db7733ba9bdfd40ea3f026",
-  "fingerprint": "7707ce7447dfa6ba6dc9ef051e92ec42e2424e166979463b51a4e1c8a200bedb",
+  "fingerprint": "a7e79304146c4dc74a7a6d5d10cfc7c448b9e520daf5f62e993e99704df26c6f",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Approved Bella-only overview, verified call target, and critical Aria modal. Existing reservation quote/mutation, account gates, analytics hard-off/consent, and map data preserved. New interest uses existing read-only eligibility and explicit request only when eligible; first-time fallback contact, no false sale. January savings shown only effective date. Verified public phone target re-evaluates synchronously on focus, pointerdown and click; no network or live availability claim. New actual unit/browser fixtures in required inventory; shared functional app.js/runtime/CSS/workflow changes require full original CI. PR #906 CI (new 60/61 lanes) identified aggregate expected 1–59; production assertions unchanged. Full browser aggregation now requires exact 1–61, no omissions or duplicates. Pinned TypeScript 5.8.3 guard suites 22/22 and 57/57 passed, plus exact unit/lane inclusion proof. #906 CI follow-up: test-only early pending-response hold aligns fixture with v589 existing Overview authorized prefetch, no product changes. Actual request dedup, pending skeleton, release, read and error/retry/account isolation assertions retained. #906 CI WebKit 320 January layout failed on wrapped savings (photo 112, card 121.828). Equivalent two-line bilingual source copy, natural overflow-wrap and auto-height keep normal compact invariant and accessibility. Syntax/diff and 15 vet-target unit cases pass; font raster metrics confirm shorter lines fit the observed 146px column (not browser proof). Native browser runner unavailable in isolated cloud (missing browser binaries, official pinned CDN returns HTTP403); mandatory exact CI must verify this candidate, no browser-pass claim. #906 CI 51798820068 both engines confirmed new desktop actual native locale transition timed out while normal Jan geometry passed. Existing locale controller sets html.lang and invokes customerDesignRefreshLocaleV420, which omitted new no-pass renderer. Single guarded rebind uses existing owner/dog/pilot and date/locale binding; no account or API changes. Exact source-executed in-memory DOM stub reproduces old SK, new EN/SK and pilot clear with zero fetch. Actual fixtures assert both locale and label, single card, geometry and no new actions. Native browser CI pending; do not claim local browser pass.",
+  "scopeEvidence": "Approved Bella-only overview, verified call target, and critical Aria modal. Existing reservation quote/mutation, account gates, analytics hard-off/consent, and map data preserved. New interest uses existing read-only eligibility and explicit request only when eligible; first-time fallback contact, no false sale. January savings shown only effective date. Verified public phone target re-evaluates synchronously on focus, pointerdown and click; no network or live availability claim. New actual unit/browser fixtures in required inventory; shared functional app.js/runtime/CSS/workflow changes require full original CI. PR #906 CI (new 60/61 lanes) identified aggregate expected 1–59; production assertions unchanged. Full browser aggregation now requires exact 1–61, no omissions or duplicates. Pinned TypeScript 5.8.3 guard suites 22/22 and 57/57 passed, plus exact unit/lane inclusion proof. #906 CI follow-up: test-only early pending-response hold aligns fixture with v589 existing Overview authorized prefetch, no product changes. Actual request dedup, pending skeleton, release, read and error/retry/account isolation assertions retained. #906 CI WebKit 320 January layout failed on wrapped savings (photo 112, card 121.828). Equivalent two-line bilingual source copy, natural overflow-wrap and auto-height keep normal compact invariant and accessibility. Syntax/diff and 15 vet-target unit cases pass; font raster metrics confirm shorter lines fit the observed 146px column (not browser proof). Native browser runner unavailable in isolated cloud (missing browser binaries, official pinned CDN returns HTTP403); mandatory exact CI must verify this candidate, no browser-pass claim. #906 CI 51798820068 both engines confirmed new desktop actual native locale transition timed out while normal Jan geometry passed. Existing locale controller sets html.lang and invokes customerDesignRefreshLocaleV420, which omitted new no-pass renderer. Single guarded rebind uses existing owner/dog/pilot and date/locale binding; no account or API changes. Exact source-executed in-memory DOM stub reproduces old SK, new EN/SK and pilot clear with zero fetch. Actual fixtures assert both locale and label, single card, geometry and no new actions. Native browser CI pending; do not claim local browser pass. #906 CI WebKit 320 again measured exactly 121.828125px card versus 112px photo (Chromium, verification pass); equal to 19.1875 name +14.390625 small +41.25 three savings lines +44 CTA +3 gaps. Earlier first line in DejaVu Sans Bold 11px is 155.03px, exceeds 146px observed zero-padding card. Equivalent copy now narrower: embedded Jakarta 115.85/107.33, DejaVu Bold 133.84/127.24, regular DejaVu 117.61/113.80, Liberation Sans bold 112.48/105.76, Noto Sans bold 118.92/108.59; EN max 98.21. Font raster metrics support hypothesis, not measured browser computed style. No font downsizing, clipping, assertion relaxation or API changes; existing overflow-wrap and natural enlarged-text guard remain. Existing actual native fixtures assert exact new SK/EN labels and report detailed failed box/font/text/viewport metrics. Static source syntax/diff, locale/release, 15 vet-target units pass. Native browser unavailable locally; exact mandatory CI required.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -421,11 +421,11 @@
     },
     {
       "path": "tests/customer-overview-care-browser.cjs",
-      "digest": "04354c031a3ceba8946563e839c7227ebdcd102e96c1837a5814493954b0322c",
+      "digest": "21d03ca9b2d4f3683723015720857785fbc35a8657325541c25829fef0a1ff46",
       "status": "updated",
       "approvedContract": "New Bella-only overview coverage against actual product source in required Chromium 390 and WebKit 320 lanes.",
       "securityPreserved": true,
-      "evidence": "Named approved semantic delta with retained regression evidence, actual fixture or deterministic policy checks. Native locale hook now rebinds only existing card; extracted source hook deterministic in-memory DOM probe old SK stays vs corrected EN/SK and pilot scope cleanup, zero fetch. Static locale/release policy pass. Browser unavailable locally, mandatory exact CI required.",
+      "evidence": "Named approved semantic delta with retained regression evidence, actual fixture or deterministic policy checks. Native locale hook now rebinds only existing card; extracted source hook deterministic in-memory DOM probe old SK stays vs corrected EN/SK and pilot scope cleanup, zero fetch. Static locale/release policy pass. Browser unavailable locally, mandatory exact CI required. Embedded Jakarta and common local Linux fallback metrics measured at exactly 11px, worst new DejaVu Sans Bold lines 133.84/127.24 vs observed 146px no-padding column, old first 155.03. No native local browser; mandatory exact CI is definitive.",
       "assertions": [
         {
           "scenario": "Actual overview care, interest and date-aware layout",
@@ -441,6 +441,11 @@
           "scenario": "Actual native locale change rebinds mounted January card",
           "before": "Both CI engines timed out waiting for EN savings because native locale hook never invoked the newly added card renderer, even though its binding key included locale.",
           "after": "Native menu locale button must update root language and localized savings/CTA, a single mounted non-pass card, retain normal geometry and restore SK. Mobile fixture checks zero additional API actions from local repaint; line groups use text rect vertical positions, ignoring zero-width <br> and same-line font runs. Existing enlarged-text and date/account assertions retained."
+        },
+        {
+          "scenario": "Compact savings copy remains within the actual January photo with fallback fonts",
+          "before": "CI 51801988234 Linux WebKit 320 still measured card 121.828125 vs portrait 112, consistent exactly with a third 13.75px savings line; previous first SK line measured 155.03px in DejaVu Sans Bold at 11px, wider than observed 146px column.",
+          "after": "Shorter equivalent SK Permanentka: úspora / 50 € pri 10 vstupoch, EN Pass savings / €50 on 10 visits; assert exact strings and native locale, retain <=photo+3 and 44px CTA without truncation. Mobile failure-only diagnostic captures component/child rects, font metrics, text rects, viewport, padding, and adjustment; existing doubled text natural growth remains."
         }
       ],
       "retained": [
@@ -777,11 +782,11 @@
     },
     {
       "path": "tests/customer-bella-desktop-browser.cjs",
-      "digest": "85654418f9dc194c31ba9d38fd84ec5bf444165888c60ebc3e06237e502eedfb",
+      "digest": "c0218c559ee0ac3074bb74935aff082b14ecbe3160c9d815c5fa0664be6482ab",
       "status": "updated",
       "approvedContract": "Bella-only January effective-date savings must not exceed the actual fixed portrait photo at normal text size in desktop canvas.",
       "securityPreserved": true,
-      "evidence": "Same existing desktop fixture imported by required native pilot suite; preserve preauth, ordinary account, pass/no-pass, vaccine and focus checks; add January geometry and native SK/EN language controls. Native locale hook now rebinds only existing card; extracted source hook deterministic in-memory DOM probe old SK stays vs corrected EN/SK and pilot scope cleanup, zero fetch. Static locale/release policy pass. Browser unavailable locally, mandatory exact CI required.",
+      "evidence": "Same existing desktop fixture imported by required native pilot suite; preserve preauth, ordinary account, pass/no-pass, vaccine and focus checks; add January geometry and native SK/EN language controls. Native locale hook now rebinds only existing card; extracted source hook deterministic in-memory DOM probe old SK stays vs corrected EN/SK and pilot scope cleanup, zero fetch. Static locale/release policy pass. Browser unavailable locally, mandatory exact CI required. Embedded Jakarta and common local Linux fallback metrics measured at exactly 11px, worst new DejaVu Sans Bold lines 133.84/127.24 vs observed 146px no-padding column, old first 155.03. No native local browser; mandatory exact CI is definitive.",
       "assertions": [
         {
           "scenario": "Fine-pointer desktop 1280 / 400px canvas January savings",
@@ -792,6 +797,11 @@
           "scenario": "Actual native locale change rebinds mounted January card",
           "before": "Both CI engines timed out waiting for EN savings because native locale hook never invoked the newly added card renderer, even though its binding key included locale.",
           "after": "Native menu locale button must update root language and localized savings/CTA, a single mounted non-pass card, retain normal geometry and restore SK. Mobile fixture checks zero additional API actions from local repaint; line groups use text rect vertical positions, ignoring zero-width <br> and same-line font runs. Existing enlarged-text and date/account assertions retained."
+        },
+        {
+          "scenario": "Compact savings copy remains within the actual January photo with fallback fonts",
+          "before": "CI 51801988234 Linux WebKit 320 still measured card 121.828125 vs portrait 112, consistent exactly with a third 13.75px savings line; previous first SK line measured 155.03px in DejaVu Sans Bold at 11px, wider than observed 146px column.",
+          "after": "Shorter equivalent SK Permanentka: úspora / 50 € pri 10 vstupoch, EN Pass savings / €50 on 10 visits; assert exact strings and native locale, retain <=photo+3 and 44px CTA without truncation. Mobile failure-only diagnostic captures component/child rects, font metrics, text rects, viewport, padding, and adjustment; existing doubled text natural growth remains."
         }
       ],
       "retained": [
