@@ -2435,6 +2435,8 @@ async function verifyRememberedBellinFirstPaint(page,engine){
 
 async function verifySignedOutBellinEntry(page){
  const csp=JSON.parse(fs.readFileSync('vercel.json','utf8')).headers.find(rule=>rule.source==='/').headers.find(item=>item.key==='Content-Security-Policy').value;
+ // Exact v591 already fell back on slow local WebKit asset delivery. Freeze fixture time during parser delivery and advance existing timeouts explicitly.
+ const clockStart=new Date();await page.clock.install({time:clockStart});await page.clock.pauseAt(new Date(clockStart.getTime()+100));
  await page.route('**/?entryTest=*',r=>r.fulfill({body:fs.readFileSync('index.html'),contentType:'text/html',headers:{'Content-Security-Policy':csp}}));
  await page.addInitScript(()=>{
    const mode=new URLSearchParams(location.search).get('entryTest');
@@ -2445,9 +2447,18 @@ async function verifySignedOutBellinEntry(page){
    if(mode==='offline')Object.defineProperty(navigator,'onLine',{value:false});
    if(mode==='pending-login')localStorage.setItem('chvostikovo_pending_login_email','fixture@example.test');
  });
- for(const mode of ['standalone','pending-login','go-offline','reduced','offline','recovery-error','ordinary-entry','regular-tab','missing-design']){
+ for(const mode of ['standalone','pending-login','go-offline','reduced','offline','recovery-error','ordinary-entry','regular-tab','missing-design','late-design']){
    await page.emulateMedia({reducedMotion:mode==='reduced'?'reduce':'no-preference'});
    if(mode==='missing-design')await page.route('**/customer-design.js*',r=>r.abort(),{times:1});
+   if(mode==='late-design'){
+     let reached,release;const requested=new Promise(resolve=>{reached=resolve;});const hold=new Promise(resolve=>{release=resolve;});
+     await page.route('**/customer-design.js*',async r=>{reached();await hold;return r.fulfill({contentType:'text/javascript',body:syntheticDesign});},{times:1});
+     await page.goto('https://inbox.fixture/?entryTest=late-design&bellin-start=1',{waitUntil:'commit'});await requested;
+     assert(await page.locator('#loading').isVisible(),'optional design has not arrived; real watchdog is pending');
+     await page.clock.runFor(219);assert(await page.locator('#loading').isVisible(),'watchdog cannot fire before 220ms');
+     await page.clock.runFor(1);assert(!await page.locator('#loading').isVisible(),'real 220ms design watchdog reveals auth');
+     release();await page.waitForLoadState('domcontentloaded');assert(await page.locator('#authView').isVisible());assert.equal(await page.locator('#loading .bellin-intro').count(),0,'late optional script cannot replay entry');continue;
+   }
    if(mode==='standalone'){
      const measure=()=>{
        const el=document.querySelector('#loading');
@@ -2470,6 +2481,7 @@ async function verifySignedOutBellinEntry(page){
      assert.equal(await page.evaluate(()=>state.session),null,'presentation never creates a session');
      if(mode==='go-offline')await page.evaluate(()=>dispatchEvent(new Event('offline')));
    }
+   await page.clock.runFor(1500);
    await page.locator('#loading').waitFor({state:'hidden',timeout:3600});
    await auth.waitFor({state:'visible'});
    assert.equal(await splash.count(),0);
