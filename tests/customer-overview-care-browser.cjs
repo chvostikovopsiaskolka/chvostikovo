@@ -63,6 +63,21 @@ await page.locator('#bellaOverviewSingleV589').evaluate(e=>{for(const child of e
 await page.locator('#bellaOverviewSingleV589').evaluate(e=>{for(const child of e.children)child.style.removeProperty('font-size');});await page.waitForTimeout(100);await assertOfferGeometry();await assertLocaleNoOps();
 await page.evaluate(()=>{window.__fixtureNow='2027-01-03T10:00:00Z';window.__fixtureVet=null;window.__fixtureEntries=[];state.data={...state.data};renderAll();window.customerPreloadGradebookV585(state.data);});await page.locator('#bellaOverviewVetV589').getByText('Zatiaľ nemáte vybraného veterinára.').waitFor();await page.locator('#bellaOverviewGradeV589').getByText('Zatiaľ bez zverejneného zápisu.').waitFor();assert.equal(await page.locator('#bellaOverviewVetV589 a[href^="tel:"]').count(),0);assert.equal(await page.locator('#bellaOverviewGradeV589 .overview-care-mark').count(),0);
 // Read-only fail-closed / empty variant; no UI claim of confirmed appointment.
+// Explicit vaccination choice uses the exact existing editor; no proof, call,
+// appointment, or notification is actually sent by the fixture.
+await page.evaluate(()=>{window.__fixtureVet={name:'Klinika mal\u00fdch zvierat UVLF',address:'Komensk\u00e9ho 73, Ko\u0161ice',phone:'+421915991474'};window.__fixtureNow='2027-01-03T10:01:01Z';state.data={...state.data,vaccinations:state.data.vaccinations.map(v=>v.vaccination_type==='kennel_cough'?{...v,valid_until:'2027-01-07'}:v)};renderAll();});
+await page.locator('#overviewVaccine-kennel_cough [data-overview-vaccine]').waitFor();
+const choose=page.locator('#overviewVaccine-kennel_cough [data-overview-vaccine]');
+await choose.evaluate(e=>e.click());const choiceSheet=page.locator('#bellaVaccineVisitChoiceV591[open]');await choiceSheet.waitFor();
+assert.equal(await page.locator('.bottom-nav').evaluate(e=>getComputedStyle(e).visibility),'hidden');
+assert.equal(await choiceSheet.locator('a[href^="tel:"]').getAttribute('href'),'tel:+421915991474');
+await choiceSheet.locator('.vaccine-choice-close').click();await choiceSheet.waitFor({state:'detached'});
+await choose.evaluate(e=>e.click());await choiceSheet.waitFor();await choiceSheet.locator('.vaccine-choice-option.primary').click();await page.locator('#passportVaccineDialogV503[open]').waitFor();await page.locator('#passportVaccineDialogV503 header button').click();
+await page.locator('#passportVaccineDialogV503[open]').waitFor({state:'detached'});
+await choose.evaluate(e=>e.click());await choiceSheet.waitFor();await choiceSheet.locator('a[href^="tel:"]').waitFor();await page.evaluate(()=>{document.addEventListener('click',e=>{if(e.target.closest('#bellaVaccineVisitChoiceV591 a'))e.preventDefault();},{capture:true,once:true});});
+const actionsBeforeCall=await page.evaluate(()=>window.__actions.length);await choiceSheet.locator('a[href^="tel:"]').click();await choiceSheet.waitFor({state:'detached'});await page.evaluate(()=>{window.dispatchEvent(new Event('blur'));window.dispatchEvent(new Event('focus'));});await page.waitForTimeout(200);
+assert.equal(await page.evaluate(start=>window.__actions.slice(start).some(x=>/^submit_|^save_|^create_|^send_/.test(x.action)),actionsBeforeCall),false);
+await page.locator('#bellaAriaDock[open] .bella-aria-vet-actions[data-returning]').waitFor({timeout:5000});await page.locator('#bellaAriaDock[open] .bella-aria-vet-actions button').last().click();
 await page.evaluate(()=>{state.session.user.id='synthetic-browser';renderAll();});await page.waitForTimeout(200);assert.equal(await page.locator('#bellaOverviewVetV589').count(),0);assert.equal(await page.locator('#bellaOverviewGradeV589').count(),0);assert.equal(await page.locator('#prototypeOldNotice').count(),0);
 assert.deepEqual(errors,[]);console.log('PASS actual synthetic source-backed overview product: reserved/empty/selected/ordinary & most recent only',engine.name(),width,'errors',errors);await context.close();
 }finally{await b?.close()}})().catch(e=>{console.error(e);process.exitCode=1;});

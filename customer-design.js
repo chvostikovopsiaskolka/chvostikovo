@@ -928,10 +928,44 @@
       block.onclick=event=>{
         const trigger=event.target.closest('[data-overview-vaccine]'),key=trigger?.dataset.overviewVaccine;
         const current=passportDogV500();
-        if(key&&current?.id===dog.id)showPassportVaccineV503(passportVaccineEntriesV503(current,bratislavaToday()).find(item=>item.key===key),trigger);
+        if(key&&current?.id===dog.id){const entry=passportVaccineEntriesV503(current,bratislavaToday()).find(item=>item.key===key);if(entry&&vetPromptAllowed(current)&&key!=='lepto_l4'&&!entry.submitted&&!(entry.meter?.days>14))showOverviewVaccineChoiceV591(current,entry,trigger);else showPassportVaccineV503(entry,trigger);}
       };
     }
     return block;
+  }
+  // One explicit choice before the existing proof editor or the native dialler.
+  // Local click intent is not evidence that a call or appointment happened.
+  function showOverviewVaccineChoiceV591(dog,entry,trigger){
+    if(byId('bellaVaccineVisitChoiceV591')||!vetPromptAllowed(dog))return;
+    const owner=state.session?.user?.id,token=state.session?.access_token,scope=vetPromptScope(dog),revision=proofRevision(dog.id,entry.key),tr=passportCopyV500;
+    const current=()=>owner===state.session?.user?.id&&token===state.session?.access_token&&vetPromptAllowed(dog)&&passportDogV500()?.id===dog.id&&proofRevision(dog.id,entry.key)===revision&&passportVaccineEntriesV503(dog,bratislavaToday()).some(e=>e.key===entry.key&&e.until===entry.until&&!e.submitted);
+    const dialog=document.createElement('dialog');dialog.id='bellaVaccineVisitChoiceV591';dialog.setAttribute('aria-labelledby','bellaVaccineVisitTitleV591');
+    const make=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;if(tag==='button')e.type='button';return e;};
+    const title=make('h2',entry.label);title.id='bellaVaccineVisitTitleV591';title.tabIndex=-1;
+    const close=make('button','\u00d7','vaccine-choice-close');close.setAttribute('aria-label',tr('Zavrie\u0165','Close'));
+    const head=make('header','');head.append(title,close);const body=make('div','','vaccine-choice-body');
+    const callLabel=make('h3',tr('Chcete si dohodn\u00fa\u0165 term\u00edn?','Would you like to arrange an appointment?'));
+    const contact=make('button',tr('Zavola\u0165 na veterinu','Call your vet'),'vaccine-choice-option');contact.disabled=true;
+    const call=make('a',tr('Zavola\u0165 na recepciu','Call reception'),'vaccine-choice-option');call.hidden=true;
+    const status=make('small','','vaccine-choice-status');
+    const updateLabel=make('h3',tr('U\u017e ste boli na o\u010dkovan\u00ed?','Already had the vaccination?'));
+    const update=make('button',tr('Aktualizova\u0165 o\u010dkovanie','Update vaccination'),'vaccine-choice-option primary');
+    body.append(callLabel,contact,call,status,updateLabel,update);dialog.append(head,body);let action=null;
+    close.onclick=()=>dialog.close();
+    update.onclick=()=>{if(current()){action='proof';dialog.close();}};
+    contact.onclick=()=>{if(current()){action='vet';dialog.close();}};
+    dialog.addEventListener('close',()=>{dialog.remove();if(!current())return;if(action==='proof')showPassportVaccineV503(entry,trigger);else if(action==='vet')vetPromptGo(dog,'vet');else trigger?.focus({preventScroll:true});},{once:true});
+    document.body.append(dialog);dialog.showModal();title.focus({preventScroll:true});
+    loadOverviewVetV589(dog).then(async({contact:clinicContact})=>{
+      if(!current()||!dialog.open)return;
+      if(!/^\+[1-9]\d{7,14}$/.test(clinicContact?.phone||'')){contact.disabled=false;contact.textContent=clinicContact?tr('Overi\u0165 kontakt','Check contact'):tr('Prida\u0165 veterin\u00e1ra','Add vet');return;}
+      let getTarget=()=>({phone:clinicContact.phone,kind:'reception'});
+      try{const [catalogue,policy]=await Promise.all([import('./bella-vet-catalogue-v1.js'),import('./bella-vet-overview-call-v1.mjs?v='+APP_BUILD)]);const verified=catalogue.matchClinicContact(clinicContact);getTarget=()=>policy.vetOverviewCall(clinicContact,verified)||{phone:clinicContact.phone,kind:'reception'};}catch{}
+      if(!current()||!dialog.open)return;
+      const paint=event=>{if(!current()){event?.preventDefault();return;}const selected=getTarget(),href='tel:'+selected.phone;if(call.getAttribute('href')!==href)call.setAttribute('href',href);const label=selected.kind==='night'?tr('No\u010dn\u00e1 pohotovos\u0165','Night emergency'):selected.kind==='emergency'||selected.kind==='emergency_contact'?tr('Zavola\u0165 na pohotovos\u0165','Call emergency vet'):tr('Zavola\u0165 na recepciu','Call reception');if(call.textContent!==label)call.textContent=label;};
+      paint();call.hidden=false;contact.hidden=true;for(const event of ['pointerdown','focus'])call.addEventListener(event,paint);
+      call.addEventListener('click',event=>{paint(event);if(!current()){event.preventDefault();return;}const intent={...entry,stage:entry.meter?.days>7?30:7};vetPromptDismiss(scope,intent);vetPromptReturn={scope,entry:intent,wentAway:false,explicit:true,revision};vetPromptReturnReady=false;dialog.close();});
+    }).catch(()=>{if(current()&&dialog.open){contact.disabled=false;contact.textContent=tr('Overi\u0165 kontakt','Check contact');status.textContent=tr('Kontakt sa nepodarilo na\u010d\u00edta\u0165.','Could not load clinic contact.');}});
   }
   function passportVaccineTone(meter){
     return !meter?'missing':meter.days<=7?'expired':meter.days<=30?'soon':'valid';
@@ -2613,7 +2647,7 @@
   function vetPromptGo(dog,action){if(!vetPromptAllowed(dog)||dog.id!==passportDogV500()?.id)return;vetPromptIntent={scope:vetPromptScope(dog),action};openPassportV500();window.openVetAppointmentNoticeV580?.(dog.id,false);}
   function vetPromptChoice(dog,entries){if(!vetPromptAllowed(dog)||!byId('navBooking')?.classList.contains('active')||document.documentElement.dataset.bellaScreen||document.documentElement.dataset.dockScreen)return null;const scope=vetPromptScope(dog),today=bratislavaToday();
     if(!vetPromptPolicy){if(!vetPromptChoice.loading){vetPromptChoice.loading=true;import('./bella-vet-prompt-v1.mjs').then(m=>{vetPromptPolicy=m.selectVetPrompt;window.customerRefreshBellinAria?.();}).catch(()=>{}).finally(()=>{vetPromptChoice.loading=false;});}return null;}
-    const returning=vetPromptReturnReady&&vetPromptReturn?.scope===scope&&vetPromptReturn.entry.until&&entries.some(e=>e.key===vetPromptReturn.entry.key&&e.until===vetPromptReturn.entry.until&&e.meter?.days>=0);
+    const returning=vetPromptReturnReady&&vetPromptReturn?.scope===scope&&entries.some(e=>e.key===vetPromptReturn.entry.key&&e.until===vetPromptReturn.entry.until&&!e.submitted&&(vetPromptReturn.explicit?proofRevision(dog.id,e.key)===vetPromptReturn.revision:!!vetPromptReturn.entry.until&&e.meter?.days>=0));
     const entry=returning?vetPromptReturn.entry:vetPromptDaySeen(scope,today)?null:vetPromptPolicy(entries,today,(key,until,stage)=>vetPromptSeenOnDevice(scope,key,until,stage));
     if(!entry)return null;
     if(vetPromptCache?.scope!==scope||vetPromptCache.token!==state.session?.access_token||Date.now()-vetPromptCache.at>60000){void loadOverviewVetV589(dog).then(()=>window.customerRefreshBellinAria?.()).catch(()=>{});return null;}
@@ -3613,7 +3647,7 @@
   }
 
 let overviewCareStateV589;
-function clearOverviewCareV589(){byId('bellaOverviewVetV589')?.remove();byId('bellaOverviewGradeV589')?.remove();byId('bellaOverviewSingleV589')?.remove();overviewSingleBindingV589=null;overviewCareStateV589=null;}
+function clearOverviewCareV589(){byId('bellaVaccineVisitChoiceV591')?.close();byId('bellaOverviewVetV589')?.remove();byId('bellaOverviewGradeV589')?.remove();byId('bellaOverviewSingleV589')?.remove();overviewSingleBindingV589=null;overviewCareStateV589=null;}
 function overviewCareSectionsV589(dog){
   if(!dog||!state.data?.passport_classmates_and_name||dog.id!==state.data?.passport_vaccine_pilot_dog_id){clearOverviewCareV589();return [];}
   const tr=passportCopyV500,make=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt)e.textContent=txt;if(cls)e.className=cls;return e};
