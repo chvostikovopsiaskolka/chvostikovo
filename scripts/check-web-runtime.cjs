@@ -1739,9 +1739,20 @@ async function assertFirstVisitJourney(browser, engine) {
           const controls=[priceCta];
           for (const selector of controls) {
             const cta=page.locator(selector).first();
-            // Media emulation can re-enable smooth scrolling or retain a stale
-            // hovered style (WebKit). Isolate native scrolling as in the other
-            // fixture controls and issue a real new hover after the media change.
+            // Test real pointer feedback in both user motion preferences. Changing
+            // the preference after hover can retain a stale WebKit transform or
+            // move the long page underneath the native pointer. Keep the existing
+            // journey in reduced-motion and navigate a fresh page for animation.
+            const centerAndHover=async (target)=>{
+              await centerFixtureControl(target);
+              const point=await target.evaluate(el=>{
+                const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+                const hit=document.elementFromPoint(x,y);
+                return {x,y,ready:x>=0&&y>=0&&x<innerWidth&&y<innerHeight&&!!hit&&el.contains(hit)};
+              });
+              if(!point.ready)throw Error('Desktop pricing CTA is not a native hit target: '+route+' '+selector+' '+JSON.stringify(point));
+              await target.page().mouse.move(point.x,point.y);
+            };
             const priorScroll=await page.evaluate(()=>{
               const root=document.documentElement;
               const prior=[root.style.getPropertyValue('scroll-behavior'),root.style.getPropertyPriority('scroll-behavior')];
@@ -1749,32 +1760,38 @@ async function assertFirstVisitJourney(browser, engine) {
               return prior;
             });
             try{
-              await centerFixtureControl(cta);
-              await cta.hover();
+              await centerAndHover(cta);
               if(await cta.evaluate(el=>!el.matches(':hover')||getComputedStyle(el).transform!=='none'))throw Error('Reduced motion must keep the actual hovered CTA still '+route+' '+selector);
-              await page.mouse.move(0,0);
-              await page.emulateMedia({reducedMotion:'no-preference'});
-              await centerFixtureControl(cta);
-              await cta.hover();
-              await waitForFixtureSample(()=>cta.evaluate(el=>{
-                const t=getComputedStyle(el).transform;
-                return el.matches(':hover')&&t!=='none'&&new DOMMatrixReadOnly(t).a>1.009;
-              }),3000,`Desktop pricing CTA did not animate on hover: ${route} ${selector}`);
-              await page.mouse.down();
-              try{
-                await waitForFixtureSample(()=>cta.evaluate(el=>{
-                  const t=getComputedStyle(el).transform;
-                  return el.matches(':active')&&t!=='none'&&new DOMMatrixReadOnly(t).a<.985;
-                }),3000,`Desktop pricing CTA did not animate on press: ${route} ${selector}`);
-              }finally{await page.mouse.move(0,0);await page.mouse.up();}
             }finally{
-              await page.emulateMedia({reducedMotion:'reduce'});
+              await page.mouse.move(0,0);
               await page.evaluate(prior=>{
                 const root=document.documentElement;
                 if(prior[0])root.style.setProperty('scroll-behavior',prior[0],prior[1]);
                 else root.style.removeProperty('scroll-behavior');
               },priorScroll);
             }
+            const motionPage=await context.newPage();
+            try{
+              await motionPage.emulateMedia({reducedMotion:'no-preference'});
+              await motionPage.goto(new URL(route,base).href,{waitUntil:'domcontentloaded'});
+              const motionCta=motionPage.locator(selector).first();
+              await motionCta.waitFor({state:'visible'});
+              await motionPage.evaluate(()=>document.fonts.ready);
+              await motionPage.evaluate(()=>document.documentElement.style.setProperty('scroll-behavior','auto','important'));
+              await centerAndHover(motionCta);
+              await waitForFixtureSample(()=>motionCta.evaluate(el=>{
+                const t=getComputedStyle(el).transform;
+                return el.matches(':hover')&&t!=='none'&&new DOMMatrixReadOnly(t).a>1.009;
+              }),3000,`Desktop pricing CTA did not animate on hover: ${route} ${selector}`);
+              await motionPage.mouse.down();
+              try{
+                await waitForFixtureSample(()=>motionCta.evaluate(el=>{
+                  const t=getComputedStyle(el).transform;
+                  return el.matches(':active')&&t!=='none'&&new DOMMatrixReadOnly(t).a<.985;
+                }),3000,`Desktop pricing CTA did not animate on press: ${route} ${selector}`);
+              }finally{await motionPage.mouse.move(0,0);await motionPage.mouse.up();}
+              if(await motionPage.locator('[data-form-dialog]').count())throw Error('Testing CTA press must not leave the enquiry open '+route);
+            }finally{await motionPage.close();}
           }
           if(await page.locator('[data-form-dialog]').count())throw Error('Testing CTA press must not leave the enquiry open '+route);
         }
