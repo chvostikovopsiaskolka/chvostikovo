@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "a3902d3d05dc3734bb08a604bef87889a009f243",
-  "fingerprint": "97bf6eb35f8d35f7b57245554555c2f81e808d00d83c649fcccdb6470a42debf",
+  "fingerprint": "e4405e5bdb8290010ad98c8b0411003318334bd1d523635703f9d68dfb5a14c3",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Bella-only v591 updated: calendar and persisted reservations priority, <=7 urgent vaccine, one notice rail, conditional care sections, same liquid profile with localized separate Jan savings artwork, verified daily vet hours in overview/passport and full weekly picker, slightly wider chip digits with adjacent copy, existing proof/dial/return paths, keyboard edge and transparent incoming Aria head only, optional hard-off clinic hours UI. No production DB/Edge/notification writes, user account and other pilot flags unchanged. Actual targeted source browser checks completed; shared runtime retains all mandatory CI, physical iOS not claimed. Follow-up exact CI failure at D7 old orange expectation corrected: inclusive <=7 red and D8 orange. Desktop neutral single photo now exactly matches active 98.8px; same liquid no-pass surface and in-photo name. Desktop Jan artwork localization/geometry replaces obsolete text checks; historical source fixture targeted pass. All mandatory CI retained. Follow-up Marek appearance correction removes circle, fill and clipping from incoming/greeting Aria head, without changing source asset, message semantics, own avatar absence, ordinary account or header. Final focused actual source 8/8; prior exact candidate Chromium overview-care flake remains separate required CI investigation, not cleared by chat checks.",
+  "scopeEvidence": "Bella-only v591 updated: calendar and persisted reservations priority, <=7 urgent vaccine, one notice rail, conditional care sections, same liquid profile with localized separate Jan savings artwork, verified daily vet hours in overview/passport and full weekly picker, slightly wider chip digits with adjacent copy, existing proof/dial/return paths, keyboard edge and transparent incoming Aria head only, optional hard-off clinic hours UI. No production DB/Edge/notification writes, user account and other pilot flags unchanged. Actual targeted source browser checks completed; shared runtime retains all mandatory CI, physical iOS not claimed. Follow-up exact CI failure at D7 old orange expectation corrected: inclusive <=7 red and D8 orange. Desktop neutral single photo now exactly matches active 98.8px; same liquid no-pass surface and in-photo name. Desktop Jan artwork localization/geometry replaces obsolete text checks; historical source fixture targeted pass. All mandatory CI retained. Follow-up Marek appearance correction removes circle, fill and clipping from incoming/greeting Aria head, without changing source asset, message semantics, own avatar absence, ordinary account or header. Final focused actual source 8/8; prior exact candidate Chromium overview-care flake remains separate required CI investigation, not cleared by chat checks. Final owner corrections: no Aria circle, wider centered send pill and neutral liquid field; actual desktop scrollport geometry, no initial notice outer surface; test waits for actual native dialog teardown instead of [open] detachment. Preserve full required CI, all authorization and native paths.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -26,6 +26,10 @@
       {
         "reference": "CHV-MESSAGES / QA-SCOPE-01 / owner correction",
         "decision": "Only CSS appearance and stale specific assertion changed; retain existing auth, ordinary isolation, native chat and mandatory CI. Focused actual source verifies asset alpha and both themes."
+      },
+      {
+        "reference": "CHV-MESSAGES / QA-SCOPE-01 / owner real desktop and iOS visual",
+        "decision": "Use actual source renders, local classic-scrollbar geometry and pre-decoration paint hold. Retain all mandatory checks; no new DB, calls or push; do not infer physical iOS proof."
       }
     ]
   },
@@ -158,11 +162,11 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "c19d5ecb6dd99ac01bcf910ba27ce49f29d84da3ce4f08ed537619d296fbdf52",
+      "digest": "ec639264ca4628897234e94bc472dea4233fed2f385a1655221292c8acce790f",
       "status": "updated",
       "approvedContract": "Marek-approved Bella-only overview/chat UX, explicit daily and weekly vet hours, disabled suggestion flow; no new notification writes.",
       "securityPreserved": true,
-      "evidence": "Both 8/8 focused Chromium/WebKit 320/390 light/dark product candidates passed; full mandatory integrated CI retained. Actual isolated Chromium single dog 390px full historical fixture PASS including inclusive threshold, equal liquid profile and incoming Aria. Follow-up exact source Chromium/WebKit 320/390 light/dark 8/8 PASS: WebP decode and alpha=0, both Aria cutouts transparent/unclipped, ordinary account no avatar, own message absent, composer still at keyboard edge.",
+      "evidence": "Both 8/8 focused Chromium/WebKit 320/390 light/dark product candidates passed; full mandatory integrated CI retained. Actual isolated Chromium single dog 390px full historical fixture PASS including inclusive threshold, equal liquid profile and incoming Aria. Follow-up exact source Chromium/WebKit 320/390 light/dark 8/8 PASS: WebP decode and alpha=0, both Aria cutouts transparent/unclipped, ordinary account no avatar, own message absent, composer still at keyboard edge. Final wider orange send pill + themed liquid composer actual 8/8 focused Chromium/WebKit 320/390 light/dark PASS; 50x34 visual fill inside 58x44 click target, SVG zero center delta, 4/5px inset, keyboard gap <.02px, 220px text area at 320px.",
       "assertions": [
         {
           "scenario": "Composer at visual keyboard edge and incoming-only Aria portrait",
@@ -178,6 +182,11 @@
           "scenario": "Transparent real Aria cutout inside chat",
           "before": "Incoming and greeting had CSS circle with bubble-colored fill and overflow clipping.",
           "after": "Both use original transparent cutout WebP with radius 0, transparent fill and visible overflow; native 32px outside-bubble geometry and own avatar absence retained."
+        },
+        {
+          "scenario": "Native-inspired wide send pill and neutral liquid composer",
+          "before": "Circular fill inside pink outlined composer, visually asymmetric before correction.",
+          "after": "50x34 orange pill, 58x44 target, centered white up arrow, neutral thin light rim/shadow and dark subtle light halo; keyboard 44px geometry and multiline unchanged."
         }
       ],
       "retained": [
@@ -190,9 +199,9 @@
     },
     {
       "path": "tests/customer-bella-desktop-browser.cjs",
-      "digest": "e56907f36652d2366b406221ea5272c3943b943a347431bf8a7a8903f4dbee0f",
+      "digest": "97768aed71533c68ebee32d0eed7e59df846ea0a3ee7d73ca909eab433ce2a33",
       "status": "updated",
-      "evidence": "Actual source Chromium/WebKit 320,390,1280 6/6 PASS after exact boundary and desktop pre-Jan parity correction.",
+      "evidence": "Actual source Chromium/WebKit 320,390,1280 6/6 PASS after exact boundary and desktop pre-Jan parity correction. Final exact isolated complete browser fixture Chromium/WebKit 320/390/1280 6/6 PASS: actual classic scrollport desktop 400/385/385, cards156.5, WebKit overlay400/400/400 cards164, mobile124/159 unchanged; before/after deferred notice decoration transparent, card unchanged, zero writes.",
       "approvedContract": "Marek-approved inclusive seven-day urgency, same photo geometry and liquid surface with/without pass, localized standalone graphic with separate CTA.",
       "securityPreserved": true,
       "assertions": [
@@ -200,6 +209,11 @@
           "scenario": "Day 7/8 visual boundary and desktop photo size",
           "before": "Day7 old orange expectation, pre-January desktop single avatar 103px vs active 98.8px. Old inline text savings assertion.",
           "after": "Day7 red in overview and passport, D8 orange then restore D7; both photos exactly 98.8px on desktop, localized graphic src/alt/decoded asset and CTA remains under same compact frame."
+        },
+        {
+          "scenario": "Desktop Passport width and cold notice first paint",
+          "before": "Actual desktop page outer400/client385/scroll406, fixed208px care cards overflowed; announcement host white rgba(255,255,255,.72) until deferred section decoration.",
+          "after": "Care grid fits scrollport (classic 385px, overlay400px); native vertical scroll unchanged, no horizontal overflow even after attempted scroll, vaccine and prevention tracks aligned; initial and final outer notice surface transparent, actual inner card unchanged, zero write. Mobile original card widths retained."
         }
       ],
       "retained": [
@@ -410,16 +424,21 @@
     },
     {
       "path": "tests/customer-overview-care-browser.cjs",
-      "digest": "7e2ba4c4d1de74115ab04f7acf2fe4485e472424cd508536e334abbefd68c34b",
+      "digest": "cc9046b07bfa271bf00f22c714eab33bf95ed8f0032c9df149673948ab1778b6",
       "status": "updated",
       "approvedContract": "Marek-approved Bella-only overview/chat UX, explicit daily and weekly vet hours, disabled suggestion flow; no new notification writes.",
       "securityPreserved": true,
-      "evidence": "Latest actual full integrated overview Chromium390 and WebKit320 PASS including exact compact 320 photo/card79.03, image error fallback, timing boundaries and call return.",
+      "evidence": "Latest actual full integrated overview Chromium390 and WebKit320 PASS including exact compact 320 photo/card79.03, image error fallback, timing boundaries and call return. Exact CI e837 other lane had timeout reopening #bellaVaccineVisitChoiceV591 because [open] disappears before queued close handler removes whole node. Strengthened to wait for actual teardown before user interaction; full Chromium390 and WebKit320 actual source both PASS.",
       "assertions": [
         {
           "scenario": "Overview card, reservation/calendar priority, verified hours and selected vaccine action",
           "before": "No-pass white frame, grade/vet always above calendar, prior holiday labels and pre-change savings string, direct proof editor.",
           "after": "Same width/paint as active pass, name in photo; Jan-only authentic separate localized art with separate 44px CTA and image failure text; current-day grade after 17 only in eligible reserved layout, read notice below calendar, urgent vaccine threshold <=7, verified UVLF emergency phone and label, explicit vaccine call/update choice before existing editor and one return prompt."
+        },
+        {
+          "scenario": "Native dialog teardown and repeated vaccine opening",
+          "before": "Waited for [open] selector detachment, which can settle before the native close event removes the dialog id.",
+          "after": "Wait for actual dialog node teardown, then reopen and still assert existing proof/call path and one return prompt. No product or permission change."
         }
       ],
       "retained": [
