@@ -4,7 +4,7 @@ import {stripTypeScriptTypes} from 'node:module';
 import {securityEdgeSourceV336} from './helpers/security-edge-source-v336.mjs';
 import {uploadImageEdgeBindings,syntheticJpeg,jpegDataUrl} from './helpers/upload-image-edge-fixture.cjs';
 const env={SUPABASE_URL:'https://synthetic.invalid',SUPABASE_SERVICE_ROLE_KEY:'synthetic-secret',PASSPORT_VACCINE_PILOT_USER_ID:'owner',PASSPORT_VACCINE_PILOT_DOG_ID:'1',PASSPORT_VACCINE_PILOT_WRITES_ENABLED:'true',PASSPORT_VET_APPOINTMENT_PILOT_ENABLED:'true',PASSPORT_VET_APPOINTMENT_PILOT_WRITES_ENABLED:'true',PASSPORT_VET_APPOINTMENT_REMINDERS_ENABLED:'false'};
-let handler,appointmentCalls=[];
+let handler,appointmentCalls=[],detailCalls=[],resolveCalls=[],capability=false;
 let storageWrites=0,dbWrites=0,failUpload=false, proofs=[], uploaded=[];
 const json=(x,s=200)=>new Response(JSON.stringify(x),{status:s});
 const fetch=async (url, opts={})=>{const u=new URL(String(url));assert.equal(u.origin,'https://synthetic.invalid');const p=u.pathname,m=opts.method??'GET',body=typeof opts.body==='string'?JSON.parse(opts.body):opts.body;
@@ -17,6 +17,9 @@ const fetch=async (url, opts={})=>{const u=new URL(String(url));assert.equal(u.o
  if(t==='customer_owner_links')return json([{owner_id:10,allowed_dog_ids:[1]}]);
  if(t==='dogs'){if(m==='PATCH')dbWrites++;return json([{id:1,owner_id:10,name:'Synthetic dog',active:true,photo_path:null}])}
  if(t==='customer_profiles')return json([{user_id:'owner',status:'active'}]);
+ if(t==='portal_passport_vet_details_capability_v1')return json(capability);
+ if(t==='portal_passport_vet_appointment_details_v1'){detailCalls.push(body);return json(body.p_action==='get'?null:{appointment_id:body.p_appointment_id,revision:1,scheduled_on:body.p_scheduled_on,scheduled_time:body.p_scheduled_time,purpose:body.p_purpose,clinic_name:'Fixture clinic',status:'planned',vaccination_type:body.p_vaccination_type??null,other_reason:body.p_other_reason??null});}
+ if(t==='portal_passport_vet_notice_details_v1'){resolveCalls.push(body);return json(body.p_notice===42?{route:'vaccines',vaccination_type:'infectious'}:null);}
  if(t==='portal_passport_vet_appointment_v1'){appointmentCalls.push(body);return json(body.p_action==='get'?null:{appointment_id:body.p_appointment_id,revision:1,scheduled_on:body.p_scheduled_on,scheduled_time:body.p_scheduled_time,purpose:body.p_purpose,clinic_name:'Fixture clinic',status:'planned'});}
  if(t==='portal_passport_vaccine_detail')return json({pending_until:null});
  if(t==='vaccination_proofs'){if(m==='POST'){dbWrites++;const rows=body.map((x,i)=>({...x,id:proofs.length+i+1}));proofs.push(...rows);return json(rows)}if(m==='DELETE'){dbWrites++;return json([])}return json(proofs);}
@@ -36,3 +39,29 @@ env.PASSPORT_VET_APPOINTMENT_PILOT_WRITES_ENABLED='false';assert.equal((await po
 for(const delta of [{scheduled_time:'24:00'},{scheduled_on:'2099-02-31'},{purpose:'arbitrary'},{expected_revision:'0'},{appointment_id:'hacked'}])assert.equal((await post('owner',{...save,...delta})).status,400);
 assert.equal(appointmentCalls.length,1);const response=await post('owner',{...save,user_id:'forged',clinic_name:'forged'});assert.equal(response.status,200);assert.equal(appointmentCalls.length,2);assert.equal(appointmentCalls[1].p_user_id,'owner');assert.equal(appointmentCalls[1].p_dog_id,1);assert.equal(appointmentCalls[1].p_action,'save');assert.ok(!('clinic_name' in appointmentCalls[1]));
 console.log('PASS actual edge handler: exact pilot, forbidden dog, disabled feature/write gates, datetime validation, forged scope rejected, generic response');
+const typedGet={...get,action:'get_passport_vet_appointment_details_v1'};
+const typedSave={...save,action:'save_passport_vet_appointment_details_v1',vaccination_type:'infectious'};
+assert.equal((await post('owner',typedGet)).status,403);assert.equal(detailCalls.length,0);
+env.PASSPORT_VET_APPOINTMENT_DETAILS_ENABLED='true';
+assert.equal((await post('owner',typedGet)).status,403);assert.equal(detailCalls.length,0);
+capability=true;
+assert.equal((await post('other',typedGet)).status,403);
+assert.equal((await post('owner',{...typedGet,dog_id:2})).status,403);
+assert.equal((await post('owner',typedGet)).status,200);
+for(const delta of [{vaccination_type:null},{vaccination_type:'fake'},{vaccination_type:['infectious']},{other_reason:'private'},{purpose:'other',other_reason:'x'},{purpose:'other',vaccination_type:null,other_reason:'x'.repeat(201)},{purpose:'other',vaccination_type:null,other_reason:'x\ny'},{purpose:'other',vaccination_type:null,other_reason:{}}])assert.equal((await post('owner',{...typedSave,...delta})).status,400);
+assert.equal(detailCalls.length,1);
+env.PASSPORT_VET_APPOINTMENT_PILOT_WRITES_ENABLED='false';assert.equal((await post('owner',typedSave)).status,403);env.PASSPORT_VET_APPOINTMENT_PILOT_WRITES_ENABLED='true';
+let typedResult=await post('owner',{...typedSave,user_id:'forged',clinic_name:'forged'});assert.equal(typedResult.status,200);assert.equal(typedResult.data.data.appointment.vaccination_type,'infectious');assert.equal(detailCalls.at(-1).p_user_id,'owner');assert.ok(!('clinic_name' in detailCalls.at(-1)));
+typedResult=await post('owner',{...typedSave,purpose:'other',vaccination_type:null,other_reason:'  Kontrola  '});assert.equal(typedResult.status,200);assert.equal(typedResult.data.data.appointment.other_reason,'Kontrola');assert.equal(detailCalls.at(-1).p_vaccination_type,null);
+const resolve={action:'resolve_passport_vet_notice_details_v1',dog_id:1,notice_id:42};
+assert.equal((await post('owner',resolve)).status,403);assert.equal(resolveCalls.length,0);
+env.PASSPORT_VET_APPOINTMENT_REMINDERS_ENABLED='true';assert.equal((await post('other',resolve)).status,403);
+assert.equal((await post('owner',{...resolve,notice_id:'42'})).status,400);
+assert.deepEqual((await post('owner',{...resolve,user_id:'forged',vaccination_type:'rabies'})).data,{data:{route:'vaccines',vaccination_type:'infectious'}});
+assert.deepEqual(resolveCalls.at(-1),{p_user:'owner',p_dog:1,p_notice:42});
+assert.deepEqual((await post('owner',{...resolve,notice_id:43})).data,{data:null});
+assert.equal((await post('owner',{...typedSave,action:'cancel_passport_vet_appointment_details_v1'})).status,200);
+assert.equal(detailCalls.at(-1).p_action,'cancel');assert.ok(!('p_other_reason' in detailCalls.at(-1)));
+env.PASSPORT_VET_APPOINTMENT_DETAILS_ENABLED='false';assert.equal((await post('owner',typedGet)).status,403);
+assert.equal((await post('owner',get)).status,200);
+console.log('PASS actual Edge typed details: dual capability gate, legacy fallback, strict input, separate write/reminder gates, server-bound opaque resolver, no forged scope.');
