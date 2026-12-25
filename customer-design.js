@@ -792,6 +792,7 @@
     return `<div class="bellin-vaccine-carousel" role="region" aria-label="${tr('Očkovania','Vaccinations')}" tabindex="0">${entries.filter(e=>!overview||e.key!=='lepto_l4'||e.primary||e.submitted).map(entry=>{
       const {key,label,meter,until,submitted}=entry,view=key!=='lepto_l4'&&!submitted&&meter?.days>14;
       const tone=submitted?'submitted':entry.tone;
+      const urgentAction=!submitted&&!view&&key!=='lepto_l4'&&meter&&meter.days<7;
       const cta=submitted?tr('Doklad uložený','Record saved'):view?tr('Platné','Valid'):key==='lepto_l4'?tr('Doplniť','Add details'):tr('Aktualizovať','Update');
       const value=submitted||until;
       const note=submitted?tr('Navrhovaná platnosť do','Proposed expiry'):meter?tr('Platné do:','Valid until:'):tr('Bez dátumu','No date');
@@ -802,7 +803,7 @@
         <div class="care-remaining">${submitted?tr('Čaká na kontrolu','Pending review'):meter?meter.days<0?tr('Po platnosti','Expired'):tr('Zostáva: ','Remaining: ')+careDays(meter.days):key==='lepto_l4'?tr('Máte ju zaočkovanú zvlášť?','Given separately?'):tr('Chýba platnosť','No expiry yet')}</div>
         <div class="passport-validity">${note}<b>${value?esc(skDate(value)):'—'}</b></div>
         <div class="passport-progress">${meter&&!submitted?`<progress max="100" value="${Math.round(meter.percent)}" aria-label="${label} · ${tr('Platnosť','Validity')}"></progress>`:''}</div>
-        <button type="button" class="passport-vaccine-cta" data-${overview?'overview':'passport'}-vaccine="${key}" aria-label="${cta} · ${label}">${cta}</button>
+        <button type="button" class="passport-vaccine-cta"${urgentAction?' data-urgent-action':''} data-${overview?'overview':'passport'}-vaccine="${key}" aria-label="${cta} · ${label}">${cta}</button>
       </article>`;
     }).join('')}</div>`;
   }

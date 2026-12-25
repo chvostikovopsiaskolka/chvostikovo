@@ -2,6 +2,8 @@
 (() => {
   'use strict';
   const root=document.documentElement;
+  // URL opt-in is pre-auth layout only. Never infer identity, session or pilot access.
+  if(new URLSearchParams(location.search).get('portrait')==='1')root.setAttribute('data-customer-desktop-preview','');
   const key='chvo.customer.theme.v1';
   const media=window.matchMedia?.('(prefers-color-scheme: dark)');
   const valid=value=>value==='light'||value==='dark';
