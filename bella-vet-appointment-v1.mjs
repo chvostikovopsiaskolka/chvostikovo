@@ -41,8 +41,9 @@ export function mountVetAppointment({root, dogId, request, current, tr, today, o
     input.addEventListener('input',input.syncEmpty);input.addEventListener('change',input.syncEmpty);input.syncEmpty();return label;
   };
   const fields=el('div',null,{'class':'vet-appointment-fields'});fields.append(field(tr('Dátum','Date'),date,tr('Vyberte dátum','Choose date')),field(tr('Čas','Time'),time,tr('Vyberte čas','Choose time')),field(tr('Dôvod návštevy','Purpose'),purpose));
-  const note=el('p',tr('Termín si dohodnite s ambulanciou. Pripomienka je iba pre vás.','Please arrange the appointment with the clinic. This reminder is just for you.'),{'class':'vet-appointment-note'});
-  const notify=el('p','',{'class':'vet-appointment-note'});
+  const note=el('p',tr('Termín si dohodnite s ambulanciou.','Please arrange the appointment with the clinic.'),{'class':'vet-appointment-note'});
+  note.append(el('br'),doc.createTextNode(tr('Pripomienka je iba pre vás.','This reminder is just for you.')));
+  const notify=el('p','',{'class':'vet-appointment-note vet-appointment-notify'});
   const status=el('p',null,{role:'status','aria-live':'polite'});
   const saveLabel=tr('Uložiť termín','Save appointment'),cancelLabel=tr('Zrušiť termín','Cancel appointment');
   const save=el('button',saveLabel,{type:'submit','class':'vet-appointment-primary'});

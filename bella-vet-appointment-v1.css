@@ -40,3 +40,5 @@ html[data-bella-redesign] .vet-appointment-intro p{font-size:13px;margin:0 0 10p
 #vetAppointmentDialog .vet-appointment-native-hint{position:absolute;inset:0;display:none;place-items:center;pointer-events:none;text-align:center;font-size:12px;font-weight:600;line-height:1.2;color:#796c76;padding:0 6px}
 #vetAppointmentDialog .vet-appointment-native-control[data-empty] .vet-appointment-native-hint{display:grid}
 #vetAppointmentDialog :is(input,select,button):focus-visible{outline:2px solid var(--chv-focus,#783158)!important;outline-offset:1px}
+
+#vetAppointmentDialog .vet-appointment-notify{color:#54354e;font-weight:600}
