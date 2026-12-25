@@ -734,10 +734,19 @@ try{
     await upload.press('Enter');
     assert(await dialog.getByText('Najprv vyberte fotografiu.').isVisible(),'explicit activation validates inline without file picker');
     await selectPhoto();
-    assert(await dialog.locator('.proof-choice').evaluate(el=>{
-      const photo=el.querySelector('img').getBoundingClientRect(),badge=el.querySelector('button').getBoundingClientRect();
-      return badge.width>=44&&badge.height>=44&&Math.abs(photo.right-badge.right)<=4&&Math.abs(photo.top-badge.top)<=4;
-    }),'remove control anchored to the image');
+    // Visibility alone does not establish a settled box: the light pilot sheet
+    // has finite entrance motion (same readiness contract used below for its bounds).
+    await dialog.evaluate(el=>Promise.allSettled(el.getAnimations({subtree:true}).filter(a=>Number.isFinite(a.effect?.getComputedTiming().endTime)).map(a=>a.finished)));
+    const proofGeo=await dialog.locator('.proof-choice').evaluate(el=>{
+      const img=el.querySelector('img'),button=el.querySelector('button'),sheet=el.closest('dialog');
+      const photo=img.getBoundingClientRect(),badge=button.getBoundingClientRect();
+      return {pass:badge.width>=44&&badge.height>=44&&Math.abs(photo.right-badge.right)<=4&&Math.abs(photo.top-badge.top)<=4,
+        photo:photo.toJSON(),badge:badge.toJSON(),wrapper:el.getBoundingClientRect().toJSON(),
+        image:[img.naturalWidth,img.naturalHeight,img.complete],viewport:[innerWidth,innerHeight,devicePixelRatio],
+        sheetTranslate:getComputedStyle(sheet).translate,buttonTransform:getComputedStyle(button).transform,
+        buttonSize:[getComputedStyle(button).width,getComputedStyle(button).height],animations:sheet.getAnimations({subtree:true}).map(a=>({name:a.animationName,state:a.playState,time:a.currentTime}))};
+    });
+    assert(proofGeo.pass,'remove control anchored to the image: '+JSON.stringify(proofGeo));
     await dialog.getByRole('button',{name:'Odstrániť fotografiu'}).click();
     assert.equal(await file.evaluate(e=>e.files.length),0);
     await selectPhoto();
