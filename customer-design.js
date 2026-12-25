@@ -470,7 +470,7 @@
     else{delete root.dataset.bellinCutout;delete root.dataset.bellinSide;}
   }
   // A locale switch doesn't change the account data; repaint just its pass presentation.
-  window.customerDesignRefreshLocaleV420=()=>{if(state.data){ticket();vaccineRenewalCardV470();if(byId('dogDetailsModal')?.dataset.mode==='vaccinations')updateVaccinationStatusesV96();}};
+  window.customerDesignRefreshLocaleV420=()=>{if(state.data){ticket();vaccineRenewalCardV470();const gradebook=byId('navGradebook');if(gradebook&&!gradebook.hidden)paintGradebookDockLabel(gradebook);if(byId('dogDetailsModal')?.dataset.mode==='vaccinations')updateVaccinationStatusesV96();}};
   // Presentation only; booking eligibility and capacity enforcement remain server-owned.
   function calendarCapacityLevelV439(day){
     return day.bookings_open===false?'closed':Number(day.available)<=0?'full':Number(day.occupied)>=6?'limited':'free';
@@ -2435,13 +2435,16 @@
     if(state.activeTab==='gradebook')switchTab('booking');
   }
   window.clearGradebookPilotV1=clearGradebookPilotV1;
+  function paintGradebookDockLabel(nav){
+    nav.setAttribute('aria-label',passportCopyV500('Žiacka knižka','Report card'));nav.querySelector('.gradebook-dock-label').textContent=passportCopyV500('Žiacka\nknižka','Report\ncard');
+  }
   function syncGradebookPilotV1(dog){
     const allowed=gradebookPilotDogV1(dog),nav=byId('navGradebook'),root=document.documentElement;
     if(!allowed){if(gradebookScopeV1||root.hasAttribute('data-gradebook-pilot'))clearGradebookPilotV1();return;}
     const scope=String(state.session.user.id)+':'+allowed.id;
     if(gradebookScopeV1&&gradebookScopeV1!==scope){clearGradebookPilotV1();}
     const first=!root.hasAttribute('data-gradebook-pilot');gradebookScopeV1=scope;root.setAttribute('data-gradebook-pilot','');paintGradebookBadgeV1(state.data.gradebook_badge||0);if(first)queueMicrotask(()=>window.dispatchEvent(new Event('customer-gradebook-ready-v1')));
-    if(nav){nav.hidden=false;nav.setAttribute('aria-label',passportCopyV500('Žiacka knižka','Report card'));nav.setAttribute('aria-controls','gradebookTab');nav.querySelector('span').textContent=passportCopyV500('Knižka','Report card');}
+    if(nav){nav.hidden=false;nav.setAttribute('aria-controls','gradebookTab');paintGradebookDockLabel(nav);}
     gradebookStartWarmV585();
   }
   async function openGradebookPilotV1(){
